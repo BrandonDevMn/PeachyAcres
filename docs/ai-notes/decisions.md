@@ -58,3 +58,12 @@ Newest first. Format: what we chose, why, and what we rejected.
 - **Server is authoritative.** The browser displays state and sends actions only.
 - **Vitest 5 in both packages**, with `@cloudflare/vitest-plugin` for the backend so tests
   run in the Workers runtime against a real local D1.
+
+- **PWA-only gate (2026-12-18).** Phones not running the game as an installed app see an
+  "install to play" page with steps (iPhone or Android) and nothing else. Phone = touch screen
+  with a short side of 600 points or less. Desktops are not gated. Only localhost skips the
+  gate; the live site has no bypass. The gate replaced the dismissible install hint. The game
+  component only mounts when not gated, so a gated phone makes no API requests. The service
+  worker still registers, so Android can install. Spec: 001, "PWA-only gate".
+- **Page lock (2026-12-18).** `html` and `body` are locked (`overflow: hidden`, body
+  `position: fixed`) so only the content area scrolls. See bugs.md.

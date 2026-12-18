@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 
-// Covers docs/specs/001-mobile-pwa.md, AC-4, AC-6, AC-7, AC-8, AC-10 as wired into the app.
+// Covers docs/specs/001-mobile-pwa.md, AC-4, AC-6, AC-8, AC-10 and the PWA-only gate as wired into the app.
 
 const registerMock = vi.hoisted(() => vi.fn(async () => undefined));
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: registerMock }));
@@ -119,15 +119,94 @@ describe("AC-8: landscape", () => {
   });
 });
 
-describe("AC-7: install hint", () => {
-  it("shows in a normal iPhone browser tab", () => {
+describe("PWA-only gate", () => {
+  const LIVE_HOST = "peachyacres.2cgyzybd7r.workers.dev";
+  const ANDROID_UA = "Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/130 Mobile Safari/537.36";
+
+  // The media queries the app asks, answered one by one.
+  function stubPhone(opts: { phone: boolean; standalone?: boolean; sideways?: boolean }) {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("display-mode")
+        ? Boolean(opts.standalone)
+        : query.includes("orientation")
+          ? Boolean(opts.sideways)
+          : opts.phone,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+  }
+
+  function onHost(hostname: string) {
+    vi.stubGlobal("location", { ...window.location, hostname });
+  }
+
+  it("G-AC-1: shows the install page instead of the game, and asks the server nothing", () => {
     vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue(IPHONE_UA);
-    stubMatchMedia(false);
+    stubPhone({ phone: true });
+    onHost(LIVE_HOST);
+    const fetchMock = mockFetch(() => new Promise(() => {}));
+    render(<App />);
+    expect(screen.getByRole("heading", { name: "Peachy Acres plays as an app" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("G-AC-2: shows the game when launched from the Home Screen", async () => {
+    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue(IPHONE_UA);
+    stubPhone({ phone: true, standalone: true });
+    onHost(LIVE_HOST);
+    mockFetch(async () => Response.json({ ok: true, db: true }));
+    render(<App />);
+    expect(await screen.findByText("The farm is open!")).toBeInTheDocument();
+    expect(screen.queryByText("Peachy Acres plays as an app")).not.toBeInTheDocument();
+  });
+
+  it("G-AC-4: the old install hint banner is gone", () => {
+    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue(IPHONE_UA);
+    stubPhone({ phone: true, standalone: true });
+    onHost(LIVE_HOST);
     mockFetch(() => new Promise(() => {}));
     render(<App />);
-    expect(screen.getByText(/Add to Home Screen/)).toBeInTheDocument();
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
+    expect(screen.queryByText(/Install Peachy Acres/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Dismiss" })).not.toBeInTheDocument();
+  });
+
+  it("G-AC-5: the rotate screen still covers the install page on a sideways phone", () => {
+    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue(IPHONE_UA);
+    stubPhone({ phone: true, sideways: true });
+    onHost(LIVE_HOST);
+    mockFetch(() => new Promise(() => {}));
+    render(<App />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Please rotate your phone");
+    expect(screen.getByRole("heading", { name: "Peachy Acres plays as an app" })).toBeInTheDocument();
+  });
+
+  it("G-AC-7: desktop browsers are not gated", async () => {
+    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Windows NT 10.0) Chrome/130");
+    stubPhone({ phone: false });
+    onHost(LIVE_HOST);
+    mockFetch(async () => Response.json({ ok: true, db: true }));
+    render(<App />);
+    expect(await screen.findByText("The farm is open!")).toBeInTheDocument();
+  });
+
+  it("G-AC-8: local dev skips the gate on a phone-sized browser", async () => {
+    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue(IPHONE_UA);
+    stubPhone({ phone: true });
+    onHost("localhost");
+    mockFetch(async () => Response.json({ ok: true, db: true }));
+    render(<App />);
+    expect(await screen.findByText("The farm is open!")).toBeInTheDocument();
+  });
+
+  it("G-AC-9: Android gets the Android steps", () => {
+    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue(ANDROID_UA);
+    stubPhone({ phone: true });
+    onHost(LIVE_HOST);
+    mockFetch(() => new Promise(() => {}));
+    render(<App />);
+    expect(screen.getByText(/Install app/)).toBeInTheDocument();
   });
 });
 
@@ -158,7 +237,6 @@ describe("AC-10: updates", () => {
 describe("AC-4: tap targets across every screen state", () => {
   it("keeps all buttons at least 44 x 44 points", async () => {
     vi.stubEnv("PROD", true);
-    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue(IPHONE_UA);
     stubMatchMedia(false);
     mockFetch(async () => {
       throw new Error("network down");
@@ -170,7 +248,7 @@ describe("AC-4: tap targets across every screen state", () => {
     await screen.findByRole("button", { name: "Reload" });
 
     const buttons = screen.getAllByRole("button");
-    expect(buttons.length).toBeGreaterThanOrEqual(4); // Farm, Try again, Dismiss, Reload
+    expect(buttons.length).toBeGreaterThanOrEqual(3); // Farm, Try again, Reload
     for (const b of buttons) {
       expect(b.className, b.textContent ?? "").toContain("min-h-11");
       expect(b.className, b.textContent ?? "").toContain("min-w-11");

@@ -2,12 +2,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AppShell from "../../src/components/AppShell";
-import InstallHint from "../../src/components/InstallHint";
 import OfflineScreen from "../../src/components/OfflineScreen";
 import RotatePrompt from "../../src/components/RotatePrompt";
 import UpdateBanner from "../../src/components/UpdateBanner";
 
-// Covers docs/specs/001-mobile-pwa.md, AC-3, AC-4, AC-6, AC-7, AC-8, AC-10.
+// Covers docs/specs/001-mobile-pwa.md, AC-3, AC-4, AC-6, AC-8, AC-10.
 
 const IPHONE_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
@@ -125,45 +124,6 @@ describe("AC-8: RotatePrompt", () => {
     render(<RotatePrompt />);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     vi.unstubAllGlobals();
-  });
-});
-
-describe("AC-7: InstallHint", () => {
-  beforeEach(() => {
-    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue(IPHONE_UA);
-    stubMatchMedia(false);
-  });
-
-  it("explains Share, then Add to Home Screen, in a normal iPhone browser tab", () => {
-    render(<InstallHint />);
-    expect(screen.getByText(/Add to Home Screen/)).toBeInTheDocument();
-    expect(screen.getByText(/Share/)).toBeInTheDocument();
-  });
-
-  it("is hidden once the game is installed", () => {
-    stubMatchMedia(true);
-    render(<InstallHint />);
-    expect(screen.queryByText(/Add to Home Screen/)).not.toBeInTheDocument();
-  });
-
-  it("is hidden on browsers that are not iOS", () => {
-    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Windows NT 10.0) Chrome/130");
-    render(<InstallHint />);
-    expect(screen.queryByText(/Add to Home Screen/)).not.toBeInTheDocument();
-  });
-
-  it("can be dismissed, stays dismissed, and the button is at least 44 x 44 points", async () => {
-    const { unmount } = render(<InstallHint />);
-    const button = screen.getByRole("button", { name: "Dismiss" });
-    expect(button.className).toContain("min-h-11");
-    expect(button.className).toContain("min-w-11");
-
-    await userEvent.click(button);
-    expect(screen.queryByText(/Add to Home Screen/)).not.toBeInTheDocument();
-
-    unmount();
-    render(<InstallHint />);
-    expect(screen.queryByText(/Add to Home Screen/)).not.toBeInTheDocument();
   });
 });
 

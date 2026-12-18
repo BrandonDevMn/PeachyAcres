@@ -1,6 +1,6 @@
 # 001 Mobile layout and PWA
 
-**Status:** Changed (bounce fix and PWA-only gate in progress; code does not match yet)
+**Status:** Changed (PWA-only gate and bounce fix built; AC-9 on-device check pending)
 **Last updated:** 2026-12-18
 **Tests:** `frontend/tests/mobile-pwa/` and `frontend/tests/App.test.tsx`
 
@@ -54,8 +54,9 @@ and loads fast. It is a Progressive Web App (PWA) served by the existing Cloudfl
    the farm" screen with a retry button, instead of a browser error page.
 8. **Updates.** When a new version is deployed, the app picks it up on the next launch and
    tells the player when a reload is needed.
-9. **Install help.** A small, dismissible hint for players in Safari who have not installed,
-   explaining Share, then Add to Home Screen. Hidden once installed.
+9. **Install gate.** On a phone that is not running the game as an installed app, the whole
+   screen is an "Install to play" page with steps (see "PWA-only gate" below). It replaces the
+   old dismissible install hint.
 
 ## Data
 
@@ -71,7 +72,7 @@ None. No new endpoints.
   (above the home indicator).
 - Offline screen.
 - Rotate overlay (landscape).
-- Install hint banner.
+- Install gate page (phones only, not installed).
 - Exact menus and screens come from later specs.
 
 ## Edge cases
@@ -95,7 +96,7 @@ None. No new endpoints.
 - [x] AC-4: Every interactive control meets the 44 x 44 point minimum.
 - [x] AC-5: The service worker caches the app shell and never caches `/api/*` responses.
 - [x] AC-6: With the network down, the app shows the offline screen and a retry button.
-- [x] AC-7: The install hint shows in a normal browser tab and not in installed mode.
+- [x] AC-7: ~~Install hint banner.~~ Replaced by the install gate (G-AC-1 to G-AC-10).
 - [x] AC-8: In landscape the rotate overlay covers the app, and it disappears in portrait.
 - [ ] AC-9: Manual check on a real iPhone 17 Pro Max: installs, opens full screen, nothing
       hidden by the Dynamic Island or home indicator, no accidental zoom.
@@ -132,7 +133,7 @@ None. Waiting for the user to approve the spec.
 
 Run on the iPhone 17 Pro Max after the deploy. Send screenshots of anything that looks wrong.
 
-1. Open the live site in Safari. A hint about Share, then Add to Home Screen should show.
+1. Open the live site in Safari. The "Peachy Acres plays as an app" page with the iPhone steps should show instead of the game.
 2. Share, then Add to Home Screen. Leave "Open as Web App" on.
 3. Open the new Peachy Acres icon. There should be no Safari bars.
 4. The peach top bar should reach the very top of the screen, behind the clock and the Dynamic
@@ -143,7 +144,7 @@ Run on the iPhone 17 Pro Max after the deploy. Send screenshots of anything that
    disappear when upright again.
 8. Turn on airplane mode, close the app, and open it again: "Can't reach the farm" with a
    "Try again" button should show. Turn airplane mode off and tap Try again.
-9. The install hint should not appear inside the installed app.
+9. The install page should not appear inside the installed app, and the game should load.
 10. After a later deploy, open the app twice: a "new version is ready" bar with a Reload
     button should show, and Reload should load the new version.
 
@@ -156,11 +157,11 @@ Run on the iPhone 17 Pro Max after the deploy. Send screenshots of anything that
   `frontend/public` with real artwork any time, keeping names and sizes.
 - The service worker is built as its own entry to `/sw.js` by `vite.config.ts`.
 
-## Change request 2026-12-18: PWA-only gate (Draft, not approved)
+## Change request 2026-12-18: PWA-only gate (Approved 2026-12-18)
 
 > Requested by the user: if the game is not running as an installed app, it should say the game
-> must be played as an installed app and show the steps. Everything here is a proposal until
-> the user approves it. No code is written yet.
+> must be played as an installed app and show the steps. Approved by the user on 2026-12-18
+> ("sounds good, start the work"), including the phone check below.
 
 ### Proposed rules
 
@@ -193,22 +194,23 @@ G5. This page replaces the small install hint banner (rule 9), which is then rem
 4. **Wording:** headline "Peachy Acres plays as an app", then a line saying to add it to the
    Home Screen, then the steps.
 
-### Still to confirm when you review
+### How a phone is detected
 
-- How the page tells a phone from a desktop (proposal: a touch screen with a small screen, the
-  same idea as the rotate screen's `pointer: coarse` check). Tell me if you want something else.
+A phone is a touch screen (`pointer: coarse`) whose short side is 600 points or less. That is
+true upright and sideways, and false for iPads, laptops and desktops. Android steps show unless
+the browser says it is an iPhone, iPad or iPod.
 
-### Acceptance criteria (draft)
+### Acceptance criteria
 
-- [ ] G-AC-1: In a normal browser tab (not installed), the install page shows instead of the
+- [x] G-AC-1: In a normal browser tab (not installed), the install page shows instead of the
       game, and no game request is made.
-- [ ] G-AC-2: When launched from the Home Screen (standalone), the game shows and the install
+- [x] G-AC-2: When launched from the Home Screen (standalone), the game shows and the install
       page does not.
-- [ ] G-AC-3: The page lists the install steps for the player's device.
-- [ ] G-AC-4: The old install hint banner is gone.
-- [ ] G-AC-5: The rotate screen still covers the install page on a sideways phone.
-- [ ] G-AC-6: The install page's controls meet the 44 x 44 point minimum.
-- [ ] G-AC-7: Desktop browsers (non-phones) are not gated.
-- [ ] G-AC-8: On localhost the gate is skipped; on any other host it applies.
-- [ ] G-AC-9: iPhone shows the iPhone steps and Android shows the Android steps.
-- [ ] G-AC-10: The headline reads "Peachy Acres plays as an app".
+- [x] G-AC-3: The page lists the install steps for the player's device.
+- [x] G-AC-4: The old install hint banner is gone.
+- [x] G-AC-5: The rotate screen still covers the install page on a sideways phone.
+- [x] G-AC-6: The install page's controls meet the 44 x 44 point minimum.
+- [x] G-AC-7: Desktop browsers (non-phones) are not gated.
+- [x] G-AC-8: On localhost the gate is skipped; on any other host it applies.
+- [x] G-AC-9: iPhone shows the iPhone steps and Android shows the Android steps.
+- [x] G-AC-10: The headline reads "Peachy Acres plays as an app".

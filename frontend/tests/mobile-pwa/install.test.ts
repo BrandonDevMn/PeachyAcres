@@ -1,17 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  dismissInstallHint,
-  isInstallHintDismissed,
-  isIos,
-  isStandalone,
-} from "../../src/pwa/install";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { isIos, isStandalone } from "../../src/pwa/install";
 
-// Covers docs/specs/001-mobile-pwa.md, AC-7 (install hint) helpers.
+// Covers docs/specs/001-mobile-pwa.md, the PWA-only gate helpers (more in install-gate.test.tsx).
 
 const IPHONE_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
 
-beforeEach(() => localStorage.clear());
 afterEach(() => vi.restoreAllMocks());
 
 describe("isIos", () => {
@@ -54,27 +48,5 @@ describe("isStandalone", () => {
     vi.stubGlobal("matchMedia", undefined);
     expect(isStandalone()).toBe(false);
     vi.unstubAllGlobals();
-  });
-});
-
-describe("install hint dismissal", () => {
-  it("starts not dismissed", () => {
-    expect(isInstallHintDismissed()).toBe(false);
-  });
-
-  it("remembers a dismissal", () => {
-    dismissInstallHint();
-    expect(isInstallHintDismissed()).toBe(true);
-  });
-
-  it("treats unavailable storage as not dismissed and does not throw", () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-      throw new Error("blocked");
-    });
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new Error("blocked");
-    });
-    expect(isInstallHintDismissed()).toBe(false);
-    expect(() => dismissInstallHint()).not.toThrow();
   });
 });
