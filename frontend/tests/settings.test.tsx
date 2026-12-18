@@ -60,7 +60,7 @@ describe("AC-1: your page", () => {
     const rows = within(screen.getByRole("list", { name: "Your things" })).getAllByRole("button");
     expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Inventory", "Profile", "Settings"]); // Profile from spec 010
     expect(rows[2]).toHaveTextContent("Game options");
-    expect(rows[2]!.querySelector("img")?.getAttribute("src")).toBe("/menus/settings.png");
+    expect(rows[2]!.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-settings.png");
   });
 });
 
@@ -68,7 +68,7 @@ describe("AC-2: the Settings menu", () => {
   it("bar, pop-up, back row, Info, Source code, Delete my character", async () => {
     await inSettings();
     expect(within(bar()).getByRole("heading", { name: "Settings" })).toBeInTheDocument();
-    expect(within(bar()).getAllByRole("img")[1]!.getAttribute("src")).toBe("/menus/settings.png");
+    expect(within(bar()).getAllByRole("img")[1]!.getAttribute("src")).toBe("/icons/menu-settings.png");
     const controls = [...main().querySelectorAll("button, a")].map((el) => el.getAttribute("aria-label") ?? el.textContent);
     expect(controls).toEqual([
       "Back to your page",

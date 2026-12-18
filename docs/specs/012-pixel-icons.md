@@ -1,6 +1,6 @@
 # 012 Pixel-art icons
 
-**Status:** Draft
+**Status:** Built (2026-12-18; old image folders to delete in a later release)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -44,13 +44,21 @@ user's original files (said by the user 2026-12-18).
 
 ## Acceptance criteria
 
-- [ ] AC-1: Every icon in the list has `frontend/public/icons/<id>.png`, 48 x 48, at most 32
+- [x] AC-1: Every icon in the list has `frontend/public/icons/<id>.png`, 48 x 48, at most 32
       colours, under 10 KB; no icon file exists that is not in the list.
-- [ ] AC-2: Every place in the game that shows an icon gets it from the list by id.
-- [ ] AC-3: Icons are drawn with `image-rendering: pixelated`.
-- [ ] AC-4: A hand-made file in `frontend/art/pixel/` replaces the automatic one.
-- [ ] AC-5: The old image folders still exist in this release.
-- [ ] AC-6: The game looks the same as today apart from the sharper, pixel-art icons.
+- [x] AC-2: Every place in the game that shows an icon gets it from the list by id.
+- [x] AC-3: Icons are drawn with `image-rendering: pixelated`.
+- [x] AC-4: A hand-made file in `frontend/art/pixel/` replaces the automatic one.
+- [x] AC-5: The old image folders still exist in this release.
+- [x] AC-6: The game looks the same as today apart from the sharper, pixel-art icons.
+
+Built: 33 icons at about 1.3 KB each (was about 4 MB in all). List: `frontend/src/icons.ts`.
+Script: `frontend/scripts/make-pixel-icons.py` (inputs `frontend/art/cut/<id>.png`, overrides
+`frontend/art/pixel/<id>.png`). Tests: `frontend/tests/pixel-icons.test.ts`.
+
+**Follow-up release:** delete `frontend/public/{characters,farms,items,menus}` and the old cutting
+scripts (`make-character-icons.py`, `make-farm-icons.py`, `make-menu-icons.py`; `art/cut` keeps
+their output), and change AC-5's test to check the folders are gone.
 
 ## Open questions
 

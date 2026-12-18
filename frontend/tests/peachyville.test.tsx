@@ -40,7 +40,7 @@ describe("AC-1: the Crossroads lists Go to Peachyville", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).toHaveTextContent("Go to Peachyville");
     expect(rows[0]).toHaveTextContent("The town square, shops and neighbours");
-    expect(rows[0]!.querySelector("img")?.getAttribute("src")).toBe("/menus/peachyville.png");
+    expect(rows[0]!.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-peachyville.png");
     expect(screen.getByText("More paths coming soon.")).toBeInTheDocument();
   });
 });
@@ -55,7 +55,7 @@ describe("AC-2: Peachyville", () => {
     const main = screen.getByRole("main");
     expect(within(main).getAllByRole("button")[0]).toBe(within(main).getByRole("button", { name: "Back to the Crossroads" }));
     const images = within(bar()).getAllByRole("img");
-    expect(images.map((i) => i.getAttribute("src"))).toEqual(["/characters/fox.png", "/menus/peachyville.png"]);
+    expect(images.map((i) => i.getAttribute("src"))).toEqual(["/icons/character-fox.png", "/icons/menu-peachyville.png"]);
     expect(screen.getByText("Coming soon")).toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Paths" })).not.toBeInTheDocument();
   });

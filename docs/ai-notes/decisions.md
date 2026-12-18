@@ -2,6 +2,14 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Spec 012 pixel-art icons
+
+- 48 x 48 palette PNGs (at most 32 colours), shown with `image-rendering: pixelated`, for every
+  in-game icon including farms (user's choice). PNG over SVG (smaller and easier to edit for pixel art).
+- Automatic conversion from the old art; hand-made art in `frontend/art/pixel/` wins. Crossroads and
+  Peachyville marked for redrawing (Claude's call; the user said "whatever you think is best").
+- Old image folders kept for one release so old cached pages keep working; delete them next.
+
 ## 2026-12-18: Spec 011 API rules
 
 - Everything under `/api/v1`, player things under `/api/v1/me`, one error shape with stable codes,

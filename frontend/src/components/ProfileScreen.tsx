@@ -2,6 +2,7 @@ import type { Character } from "@shared/types";
 import { ICON_IDS } from "@shared/icons";
 import { useState } from "react";
 import { suggestName, updateCharacter } from "../api";
+import { characterIcon } from "../icons";
 import { TAKEN_MESSAGE, iconLabel } from "./CharacterScreen";
 
 // The Profile content, docs/specs/010-profile.md rules 2 and 3 (after the back row). Nothing
@@ -89,7 +90,7 @@ export default function ProfileScreen({
                 icon === id ? "ring-4 ring-peach-600" : "ring-1 ring-peach-100"
               }`}
             >
-              <img src={`/characters/${id}.png`} alt="" width={72} height={72} className="block aspect-square w-full" />
+              <img src={characterIcon(id)} alt="" width={72} height={72} className="block aspect-square w-full" />
             </button>
           </li>
         ))}

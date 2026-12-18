@@ -1,0 +1,63 @@
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { ALL_ICONS, characterIcon, farmIcon, iconSrc, itemIcon, menuIcon } from "../src/icons";
+
+// Covers docs/specs/012-pixel-icons.md, AC-1, AC-3 and AC-5. AC-2 and AC-6 are checked by every
+// screen's tests, which now expect /icons/<id>.png. AC-4 (hand-made art wins) is in the script.
+
+const publicDir = path.resolve(import.meta.dirname, "../public");
+const iconsDir = path.join(publicDir, "icons");
+
+/** Width, height, colour type and palette size from a PNG's chunks. */
+function pngInfo(file: string) {
+  const buf = readFileSync(file);
+  const width = buf.readUInt32BE(16);
+  const height = buf.readUInt32BE(20);
+  const colourType = buf[25]!;
+  let paletteColours = 0;
+  for (let i = 8; i < buf.length; ) {
+    const len = buf.readUInt32BE(i);
+    const type = buf.subarray(i + 4, i + 8).toString("ascii");
+    if (type === "PLTE") paletteColours = len / 3;
+    i += 12 + len;
+  }
+  return { width, height, colourType, paletteColours };
+}
+
+describe("AC-1: one folder, one list", () => {
+  it("has exactly one icon file per listed icon", () => {
+    expect(ALL_ICONS).toHaveLength(33);
+    expect(readdirSync(iconsDir).sort()).toEqual(ALL_ICONS.map((id) => `${id}.png`).sort());
+  });
+
+  it.each(ALL_ICONS)("%s is 48 x 48, a palette PNG with at most 33 entries, under 10 KB", (id) => {
+    const file = path.join(iconsDir, `${id}.png`);
+    const info = pngInfo(file);
+    expect([info.width, info.height]).toEqual([48, 48]);
+    expect(info.colourType).toBe(3); // palette
+    expect(info.paletteColours).toBeLessThanOrEqual(33); // 32 colours + transparent
+    expect(statSync(file).size).toBeLessThan(10 * 1024);
+  });
+
+  it("builds paths from ids", () => {
+    expect(iconSrc("menu-crossroads")).toBe("/icons/menu-crossroads.png");
+    expect(menuIcon("your-page")).toBe("/icons/menu-your-page.png");
+    expect(itemIcon("gold")).toBe("/icons/item-gold.png");
+    expect(farmIcon("cottage")).toBe("/icons/farm-cottage.png");
+    expect(characterIcon("fox")).toBe("/icons/character-fox.png");
+  });
+});
+
+describe("AC-3: crisp scaling", () => {
+  it("draws every /icons/ image with image-rendering: pixelated", () => {
+    const css = readFileSync(path.resolve(import.meta.dirname, "../src/index.css"), "utf8");
+    expect(css).toMatch(/img\[src\^="\/icons\/"\]\s*\{[^}]*image-rendering:\s*pixelated/);
+  });
+});
+
+describe("AC-5: old images stay for one release", () => {
+  it.each(["characters", "farms", "items", "menus"])("public/%s still exists", (dir) => {
+    expect(existsSync(path.join(publicDir, dir))).toBe(true);
+  });
+});

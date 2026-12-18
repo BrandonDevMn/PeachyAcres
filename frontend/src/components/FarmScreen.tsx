@@ -1,6 +1,7 @@
 import { FARM_ICONS } from "@shared/farm-icons";
 import { useEffect, useState } from "react";
 import { saveFarm, suggestFarmName } from "../api";
+import { farmIcon } from "../icons";
 
 // Farm setup, docs/specs/004-farm-setup.md. Shown after character creation to a farm that is not
 // set up. The server makes every name; the player rerolls and picks a picture (looks only).
@@ -65,7 +66,7 @@ export default function FarmScreen({ onDone, onOffline }: { onDone: () => void; 
                 icon === id ? "bg-peach-100 ring-4 ring-peach-600" : "ring-1 ring-peach-100"
               }`}
             >
-              <img src={`/farms/${id}.png`} alt="" width={144} height={144} className="block aspect-square w-full" />
+              <img src={farmIcon(id)} alt="" width={144} height={144} className="block aspect-square w-full" />
               <span className="pb-1 text-sm font-semibold">{label}</span>
             </button>
           </li>

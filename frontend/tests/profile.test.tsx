@@ -71,7 +71,7 @@ describe("AC-1: your page rows", () => {
     const rows = within(screen.getByRole("list", { name: "Your things" })).getAllByRole("button");
     expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Inventory", "Profile", "Settings"]);
     expect(rows[1]).toHaveTextContent("Your name and picture");
-    expect(rows[1]!.querySelector("img")?.getAttribute("src")).toBe("/menus/profile.png");
+    expect(rows[1]!.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-profile.png");
   });
 });
 
@@ -79,7 +79,7 @@ describe("AC-2: the Profile menu", () => {
   it("shows your name, your icon outlined, and a disabled Save changes", async () => {
     await inProfile(ME());
     expect(within(bar()).getByRole("heading", { name: "Profile" })).toBeInTheDocument();
-    expect(within(bar()).getAllByRole("img")[1]!.getAttribute("src")).toBe("/menus/profile.png");
+    expect(within(bar()).getAllByRole("img")[1]!.getAttribute("src")).toBe("/icons/menu-profile.png");
     expect(screen.getByLabelText("Your name")).toHaveTextContent("SunnyPeach42");
     expect(within(grid()).getAllByRole("button")).toHaveLength(21);
     expect(within(grid()).getByRole("button", { name: "Fox" })).toHaveAttribute("aria-pressed", "true");
@@ -118,7 +118,7 @@ describe("AC-3: saving", () => {
       expect.objectContaining({ method: "PATCH", body: JSON.stringify({ userName: "MossyBadger817", iconId: "frog" }) }),
     );
     const images = within(bar()).getAllByRole("img");
-    expect(images[0]!.getAttribute("src")).toBe("/characters/frog.png");
+    expect(images[0]!.getAttribute("src")).toBe("/icons/character-frog.png");
     expect(images[0]!.getAttribute("alt")).toBe("MossyBadger817");
     expect(save()).toBeDisabled();
     await userEvent.click(screen.getByRole("button", { name: "Back to your page" }));

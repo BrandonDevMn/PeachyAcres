@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { Character } from "@shared/types";
 import { OUTDATED_EVENT, getCharacter, getFarm, getHealth, getSession } from "./api";
 import { BACK_TO, PAGES, type Page } from "./menus";
+import { menuIcon } from "./icons";
 import MenuItemRow, { BackRow } from "./components/MenuItemRow";
 import CharacterScreen from "./components/CharacterScreen";
 import FarmScreen from "./components/FarmScreen";
@@ -168,7 +169,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           <ul aria-label="Paths" className="flex flex-col gap-3">
             <li>
               <MenuItemRow
-                iconSrc="/menus/peachyville.png"
+                iconSrc={menuIcon("peachyville")}
                 name="Go to Peachyville"
                 description="The town square, shops and neighbours"
                 onClick={() => setPage("peachyville")}
@@ -190,7 +191,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               <ul aria-label="Your things" className="flex flex-col gap-3">
                 <li>
                   <MenuItemRow
-                    iconSrc="/menus/inventory.png"
+                    iconSrc={menuIcon("inventory")}
                     name="Inventory"
                     description="Everything you carry"
                     onClick={() => setPage("inventory")}
@@ -198,7 +199,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 </li>
                 <li>
                   <MenuItemRow
-                    iconSrc="/menus/profile.png"
+                    iconSrc={menuIcon("profile")}
                     name="Profile"
                     description="Your name and picture"
                     onClick={() => setPage("profile")}
@@ -206,7 +207,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 </li>
                 <li>
                   <MenuItemRow
-                    iconSrc="/menus/settings.png"
+                    iconSrc={menuIcon("settings")}
                     name="Settings"
                     description="Game options"
                     onClick={() => setPage("settings")}

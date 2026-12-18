@@ -1,6 +1,7 @@
 import { ICON_IDS } from "@shared/icons";
 import { useEffect, useState } from "react";
 import { saveCharacter, suggestName } from "../api";
+import { characterIcon } from "../icons";
 
 // Character creation, docs/specs/003-character-creation.md. Shown to a signed-in farm that has
 // no character yet. The server makes every name; the player only rerolls and picks an icon.
@@ -90,7 +91,7 @@ export default function CharacterScreen({ onDone, onOffline }: { onDone: () => v
                 icon === id ? "ring-4 ring-peach-600" : "ring-1 ring-peach-100"
               }`}
             >
-              <img src={`/characters/${id}.png`} alt="" width={72} height={72} className="block aspect-square w-full" />
+              <img src={characterIcon(id)} alt="" width={72} height={72} className="block aspect-square w-full" />
             </button>
           </li>
         ))}

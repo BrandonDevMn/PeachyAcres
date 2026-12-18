@@ -62,3 +62,8 @@ select {
   -webkit-user-select: text;
   user-select: text;
 }
+
+/* Pixel-art icons (spec 012): every art pixel becomes a sharp block, never blurred. */
+img[src^="/icons/"] {
+  image-rendering: pixelated;
+}

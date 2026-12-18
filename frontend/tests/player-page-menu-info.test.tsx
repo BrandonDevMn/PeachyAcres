@@ -46,8 +46,8 @@ describe("AC-2 and AC-7: your page's top bar", () => {
     const pageBar = screen.getByRole("banner");
     const images = within(pageBar).getAllByRole("img");
     expect(images.map((i) => [i.getAttribute("src"), i.getAttribute("alt")])).toEqual([
-      ["/characters/fox.png", "SunnyPeach42"],
-      ["/menus/your-page.png", "Your page"],
+      ["/icons/character-fox.png", "SunnyPeach42"],
+      ["/icons/menu-your-page.png", "Your page"],
     ]);
     expect(within(pageBar).getByText("Peachy Acres").compareDocumentPosition(within(pageBar).getByRole("heading"))).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
@@ -69,7 +69,7 @@ describe("AC-3 and AC-8: back to the Crossroads", () => {
     expect(back.textContent?.trim().startsWith("‹")).toBe(true);
     expect(back).toHaveTextContent("Crossroads");
     expect(back).toHaveTextContent("Back to the main menu");
-    expect(back.querySelector("img")?.getAttribute("src")).toBe("/menus/crossroads.png");
+    expect(back.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-crossroads.png");
     expect(back.className).toContain("min-h-11");
     await userEvent.click(back);
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();

@@ -47,8 +47,8 @@ describe("AC-2: the menu top bar", () => {
     const bar = screen.getByRole("banner");
     const images = within(bar).getAllByRole("img");
     expect(images.map((i) => [i.getAttribute("alt"), i.getAttribute("src")])).toEqual([
-      ["SunnyPeach42", "/characters/plague-doctor.png"],
-      ["Crossroads", "/menus/crossroads.png"],
+      ["SunnyPeach42", "/icons/character-plague-doctor.png"],
+      ["Crossroads", "/icons/menu-crossroads.png"],
     ]);
     const heading = within(bar).getByRole("heading", { name: "Crossroads" });
     const title = within(bar).getByText("Peachy Acres");
@@ -64,7 +64,7 @@ describe("AC-2: the menu top bar", () => {
       <AppShell
         menu={{
           name: "A very long menu name indeed",
-          icon: { src: "/menus/crossroads.png", label: "About it", alt: "It" },
+          icon: { src: "/icons/menu-crossroads.png", label: "About it", alt: "It" },
           info: { title: "Long", text: "Long." },
           player: CHARACTER,
           onPlayer: () => {},

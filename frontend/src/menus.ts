@@ -1,3 +1,5 @@
+import { menuIcon } from "./icons";
+
 // Menu screens and their pop-up texts, docs/specs/005-menus-crossroads.md,
 // docs/specs/006-player-page-menu-info.md, 007-peachyville.md, 008-inventory.md and 009-settings.md. Change the spec before changing the wording.
 
@@ -66,13 +68,13 @@ export interface PageConfig {
 }
 
 export const PAGES: Record<Page, PageConfig> = {
-  crossroads: { info: CROSSROADS, iconSrc: "/menus/crossroads.png" },
-  player: { info: PLAYER_PAGE, iconSrc: "/menus/your-page.png", parent: "crossroads" },
-  peachyville: { info: PEACHYVILLE, iconSrc: "/menus/peachyville.png", parent: "crossroads" },
-  inventory: { info: INVENTORY, iconSrc: "/menus/inventory.png", parent: "player" },
-  profile: { info: PROFILE, iconSrc: "/menus/profile.png", parent: "player" },
-  settings: { info: SETTINGS, iconSrc: "/menus/settings.png", parent: "player" },
-  info: { info: INFO, iconSrc: "/menus/settings.png", parent: "settings" },
+  crossroads: { info: CROSSROADS, iconSrc: menuIcon("crossroads") },
+  player: { info: PLAYER_PAGE, iconSrc: menuIcon("your-page"), parent: "crossroads" },
+  peachyville: { info: PEACHYVILLE, iconSrc: menuIcon("peachyville"), parent: "crossroads" },
+  inventory: { info: INVENTORY, iconSrc: menuIcon("inventory"), parent: "player" },
+  profile: { info: PROFILE, iconSrc: menuIcon("profile"), parent: "player" },
+  settings: { info: SETTINGS, iconSrc: menuIcon("settings"), parent: "player" },
+  info: { info: INFO, iconSrc: menuIcon("settings"), parent: "settings" },
 };
 
 /** How a back row to each parent reads (spec 006 changes, spec 008 rule 5). */

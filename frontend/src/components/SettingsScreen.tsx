@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { deleteAccount } from "../api";
+import { menuIcon } from "../icons";
 import { SOURCE_CODE_URL } from "../menus";
 import ConfirmDialog from "./ConfirmDialog";
 import MenuItemRow from "./MenuItemRow";
@@ -29,14 +30,14 @@ export default function SettingsScreen({
 
   return (
     <>
-      <MenuItemRow iconSrc="/menus/settings.png" name="Info" description="Build details" onClick={onInfo} />
+      <MenuItemRow iconSrc={menuIcon("settings")} name="Info" description="Build details" onClick={onInfo} />
       <a
         href={SOURCE_CODE_URL}
         target="_blank"
         rel="noopener noreferrer"
         className="flex min-h-11 min-w-11 w-full items-center gap-3 rounded-2xl bg-white p-2 text-left shadow-sm ring-1 ring-peach-100 active:bg-peach-100"
       >
-        <img src="/menus/settings.png" alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-xl" />
+        <img src={menuIcon("settings")} alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-xl" />
         <span className="min-w-0 flex-1">
           <span className="block font-bold">Source code</span>
           <span className="block text-sm text-stone-600">See how the game is made</span>

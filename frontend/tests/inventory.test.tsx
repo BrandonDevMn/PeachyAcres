@@ -63,7 +63,7 @@ describe("AC-4: your page", () => {
       expect.stringContaining("Settings"), // added by spec 009
     ]);
     expect(buttons[1]).toHaveTextContent("Everything you carry");
-    expect(buttons[1]!.querySelector("img")?.getAttribute("src")).toBe("/menus/inventory.png");
+    expect(buttons[1]!.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-inventory.png");
     expect(screen.getByText("More coming soon.")).toBeInTheDocument();
   });
 });
@@ -74,7 +74,7 @@ describe("AC-5: the Inventory menu", () => {
     expect(within(bar()).getByRole("heading", { name: "Inventory" })).toBeInTheDocument();
     expect(within(bar()).getByText("Peachy Acres")).toBeInTheDocument();
     const images = within(bar()).getAllByRole("img");
-    expect(images.map((i) => i.getAttribute("src"))).toEqual(["/characters/fox.png", "/menus/inventory.png"]);
+    expect(images.map((i) => i.getAttribute("src"))).toEqual(["/icons/character-fox.png", "/icons/menu-inventory.png"]);
     await userEvent.click(within(bar()).getByRole("button", { name: "About your inventory" }));
     expect(screen.getByRole("dialog", { name: "Inventory" })).toHaveTextContent(INVENTORY.info);
     expect(INVENTORY.info).toBe("Your backpack holds everything you carry. Items you find, buy and catch will show up here.");
@@ -87,15 +87,15 @@ describe("AC-6: the grid", () => {
     const grid = await screen.findByRole("list", { name: "Your items" });
     const tiles = within(grid).getAllByRole("listitem");
     expect(tiles.map((t) => t.textContent)).toEqual(["10Gold", "1Fishing pole"]);
-    expect(tiles.map((t) => t.querySelector("img")?.getAttribute("src"))).toEqual(["/items/gold.png", "/items/fishing-pole.png"]);
+    expect(tiles.map((t) => t.querySelector("img")?.getAttribute("src"))).toEqual(["/icons/item-gold.png", "/icons/item-fishing-pole.png"]);
     expect(grid.className).toContain("grid-cols-3");
     expect(within(grid).queryByRole("button")).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/me/inventory", expect.anything());
   });
 
-  it("has a PNG for every item, and no others", () => {
-    const dir = path.resolve(import.meta.dirname, "../public/items");
-    expect(readdirSync(dir).sort()).toEqual(ITEMS.map(({ id }) => `${id}.png`).sort());
+  it("has a pixel icon in public/icons for every item, and no others (spec 012)", () => {
+    const dir = path.resolve(import.meta.dirname, "../public/icons"); // spec 012
+    expect(readdirSync(dir).filter((f) => f.startsWith("item-")).sort()).toEqual(ITEMS.map(({ id }) => `item-${id}.png`).sort());
   });
 });
 
@@ -113,7 +113,7 @@ describe("AC-8: back to your page", () => {
     const back = within(main).getAllByRole("button")[0]!;
     expect(back).toHaveAccessibleName("Back to your page");
     expect(back).toHaveTextContent("Your page");
-    expect(back.querySelector("img")?.getAttribute("src")).toBe("/menus/your-page.png");
+    expect(back.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-your-page.png");
     await userEvent.click(back);
     expect(within(bar()).getByRole("heading", { name: "SunnyPeach42" })).toBeInTheDocument();
   });

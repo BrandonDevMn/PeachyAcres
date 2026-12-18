@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from "react";
+import { characterIcon } from "../icons";
 import InfoDialog from "./InfoDialog";
 
 // Top bar and scrolling content. The top bar and the bottom of the content pad themselves with
@@ -33,7 +34,7 @@ export default function AppShell({ children, menu }: { children: ReactNode; menu
               className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg"
             >
               <img
-                src={`/characters/${menu.player.iconId}.png`}
+                src={characterIcon(menu.player.iconId)}
                 alt={menu.player.userName}
                 width={40}
                 height={40}
