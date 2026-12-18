@@ -53,9 +53,6 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
 ## Not decided yet (ask the user, do not invent)
 
 - How the version number should be bumped (by hand per request, or on every push).
-- What to do with the leftover placeholder code from the deleted farming spec
-  (`backend/src/game/crops.ts`, the schema, `backend/migrations/0001_init.sql`). Claude
-  recommended removing it; the user never answered.
 - The next real feature. The plan was a farming spec, starting with how many plots and how
   planting works. The user writes game rules together with Claude, one question at a time.
 - Open deployment questions in `docs/deployment.md` (staging, custom domain, backups, cost
