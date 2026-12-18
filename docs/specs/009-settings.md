@@ -17,6 +17,8 @@ Split from the first draft of spec 009 at the user's request; the profile is spe
 - Settings contains "Delete my character".
 - Settings also has an **Info page** that shows the frontend and backend version (added by the
   user 2026-12-18).
+- Settings also links to the **source code**: https://github.com/BrandonDevMn/PeachyAcres (added by
+  the user 2026-12-18).
 - **Build stamps replace version numbers** (user's choice, option 2): an automatic stamp of build
   time and commit, shown only on the Info page. The hand-bumped "v0.14" goes away everywhere.
 - **"Delete my character" erases everything:** character, farm, items, sign-in. The player lands
@@ -28,8 +30,8 @@ Split from the first draft of spec 009 at the user's request; the profile is spe
    soon." (Spec 010 puts Profile between Inventory and Settings.)
 2. **Settings menu.** Bar: your icon, "Peachy Acres" above "Settings", the gears icon (pop-up:
    "Settings for your game. More options are coming soon."). Content: the back row (to your
-   page), then an "Info" row ("Build details", gears icon), then a red "Delete my character"
-   button.
+   page), then an "Info" row ("Build details", gears icon), then a "Source code" row ("See how the
+   game is made", gears icon, "›"), then a red "Delete my character" button.
 3. **Delete.** Tapping it opens a pop-up: "Delete everything?" / "This erases your character, your
    farm and everything in your backpack. It cannot be undone." with "Delete everything" (red) and
    "Keep playing". "Keep playing", tapping outside or Escape closes it and nothing happens.
@@ -49,7 +51,9 @@ Split from the first draft of spec 009 at the user's request; the profile is spe
 7. **Build stamps are automatic.** Cloudflare's build writes the time and commit
    (`WORKERS_CI_COMMIT_SHA`) into one shared file before building, so the page and the server get
    the same stamp from the same build. When they differ, the phone is running an old cached page.
-8. **No more version numbers.** "v0.14" leaves the plain top bar (sign-in, setup, offline) and
+8. **Source code row** is a link to https://github.com/BrandonDevMn/PeachyAcres. It opens outside
+   the game (a new browser tab or Safari sheet), so the game stays where it was.
+9. **No more version numbers.** "v0.14" leaves the plain top bar (sign-in, setup, offline) and
    `frontend/src/version.ts` is removed. Spec 001 rule 10 and AC-13 are retired.
 
 ## API (needs a session)
@@ -87,6 +91,8 @@ No database changes.
       phone's timezone; "unknown" when the server can't be reached; "Development build" for a
       local build.
 - [ ] AC-9: No screen shows a "v0.xx" version any more.
+- [ ] AC-10: Settings has a "Source code" link to https://github.com/BrandonDevMn/PeachyAcres that
+      opens outside the game, and is at least 44 x 44 points.
 
 ## Open questions
 
