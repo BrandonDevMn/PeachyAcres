@@ -22,9 +22,9 @@ unique on the server, and a profile icon picked from a preset list.
 - **Name format:** an adjective, a noun and a number, joined, each word capitalized, for example
   "SunnyPeach42" or "MossyBadger817". Farm-themed word lists. (Number range and the word lists
   to agree before approval.)
-- **Both can change anytime:** the player can reroll a new name and pick another icon later. A
-  name given up becomes free for others. (Where the change screen lives is still open: there is
-  no menu yet.)
+- **Changing name or icon later** is wanted (both, anytime, a name given up becomes free), but
+  it is **not in this spec**: it comes with the first menu spec. This spec covers first-time
+  creation only.
 - **Icons:** cut from the reference sheet, **21 icons**. The mermaid, the princess with a crown
   and the green-capped elf archer are left out because they look too close to famous characters.
   The user may add replacements later.
@@ -33,20 +33,58 @@ unique on the server, and a profile icon picked from a preset list.
 
 ## Rules
 
-Draft. Nothing below the "Decided" list is a rule until the open questions are answered.
+1. **When.** A signed-in farm without a character sees the character screen instead of the game,
+   every time, until it saves one. A farm with a character goes straight to the game.
+2. **Name.** The server makes the name: one adjective + one noun + a number from 1 to 999, no
+   spaces, no leading zeros, for example "SunnyPeach42". The word lists are below (40 x 40 x 999
+   = about 1.6 million names). Names are unique ignoring upper and lower case.
+3. **Reroll.** "New name" asks the server for another unused name. As many rerolls as the player
+   likes. A suggestion is not reserved: if someone else saves it first, saving answers with a
+   fresh suggestion and the message "That name was just taken. Here is a new one."
+4. **Icon.** The player picks one of the 21 icons. None is picked at the start; "Start farming"
+   stays disabled until one is.
+5. **Save.** "Start farming" sends the name and icon id. The server checks that the name has the
+   right shape, uses only words from the lists, is free, and that the icon id exists. Then it
+   saves the character and the game opens. The client never decides a name is valid.
+6. **One character per farm.** Saving twice does not make a second character (409).
+
+### Word lists
+
+Adjectives (40): Amber, Breezy, Bright, Calm, Clever, Cozy, Crisp, Dapper, Dewy, Fancy, Fuzzy,
+Gentle, Golden, Happy, Humble, Jolly, Kind, Lucky, Mellow, Merry, Misty, Mossy, Nimble, Peachy,
+Plucky, Quiet, Rosy, Rustic, Sleepy, Snappy, Sparkly, Speedy, Starry, Sunny, Sweet, Tidy, Velvet,
+Witty, Zesty, Brave.
+
+Nouns (40): Acorn, Badger, Barley, Basil, Bee, Berry, Biscuit, Bramble, Calf, Clover, Daisy,
+Duckling, Fern, Finch, Goose, Hazel, Hedgehog, Juniper, Lamb, Lantern, Maple, Meadow, Muffin,
+Orchard, Otter, Peach, Pebble, Plum, Pony, Pumpkin, Rabbit, Radish, Robin, Sage, Sparrow, Sprout,
+Thistle, Tulip, Turnip, Willow.
+
+### Icons
+
+21 icons, ids in reading order of the sheet: robot, farmer, knight, witch, wizard, vampire, ghost,
+fairy, archer, pirate, viking, soldier, plague-doctor, mushroom, fox, dryad, frog, beekeeper,
+cactus, rogue, lilac. Each is cut from the sheet as a square PNG and shown at 72 points.
 
 ## Data
 
-Proposed: a `characters` table, one row per farm: `farm_id`, `user_name`, `user_name_key`
-(lower case, unique), `icon_id`, `created_at`.
+New migration: `characters`, one row per farm: `farm_id` (primary key, points at `farms`),
+`user_name`, `user_name_key` (lower case, unique), `icon_id`, `created_at`. No personal data.
 
-## API
+## API (all need a session, spec 002)
 
-To write once the rules are settled.
+| Method | Path | Request | Response | Errors |
+| ------ | ---- | ------- | -------- | ------ |
+| GET | `/api/character` | none | `{ character: { userName, iconId } }` or `{ character: null }` | 401 |
+| POST | `/api/character/name` | none | `{ userName }` (an unused suggestion) | 401 |
+| POST | `/api/character` | `{ userName, iconId }` | `{ character }` | 400 bad name or icon, 409 name taken (with `{ suggestion }`) or farm already has one, 401 |
 
 ## UI
 
-To write once the rules are settled.
+- Character screen (in the app shell): heading "Create your character", the suggested name in
+  large text with a "New name" button, a grid of the 21 icons (3 or 4 per row, each a 44 point or
+  larger tap target, the picked one outlined), and a "Start farming" button at the bottom.
+- After saving, the game screen ("The farm is open!").
 
 ## Edge cases
 
@@ -61,14 +99,27 @@ To write once the rules are settled.
 
 ## Acceptance criteria
 
-Written once the open questions are answered.
+- [ ] AC-1: A signed-in farm without a character gets the character screen, also after closing
+      and reopening the app; with a character it gets the game.
+- [ ] AC-2: The suggested name matches the format and word lists, and is not already used.
+- [ ] AC-3: "New name" shows a different unused name.
+- [ ] AC-4: All 21 icons show; picking one outlines it; "Start farming" is disabled until then.
+- [ ] AC-5: Saving stores the character and opens the game.
+- [ ] AC-6: The server rejects a name of the wrong shape or with words not on the lists, an
+      unknown icon, and requests without a session.
+- [ ] AC-7: A name taken first by someone else (any case) gives 409 with a fresh suggestion; the
+      screen shows it with "That name was just taken. Here is a new one."
+- [ ] AC-8: A farm cannot save a second character.
+- [ ] AC-9: Every tap target is at least 44 x 44 points.
 
 ## Open questions
 
 1. ~~Typed or generated~~ Answered 2026-12-18: generated, with reroll.
 2. ~~Name format~~ Answered 2026-12-18: AdjectiveNoun + number. Still to agree: the number
    range and the word lists.
-3. ~~Changes later~~ Answered 2026-12-18: both, anytime. Still open: where the change screen
-   lives, and whether other players ever see names and icons.
+3. ~~Changes later~~ Answered 2026-12-18: both, anytime, but in a later spec with the first
+   menu. Whether other players see names and icons is for the spec that adds other players.
 4. ~~Icons~~ Answered 2026-12-18: the sheet, minus the 3 look-alikes (21 icons).
 5. ~~Order~~ Answered 2026-12-18: after the passkey.
+6. **To confirm at approval:** the number range 1 to 999, the two word lists, no icon picked at
+   the start, and the screen wording.
