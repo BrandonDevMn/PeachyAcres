@@ -1,0 +1,34 @@
+import type { ReactNode } from "react";
+
+// Top bar, scrolling content, and bottom menu. Both bars pad themselves with the safe-area
+// insets so nothing sits under the Dynamic Island or the home indicator.
+// On wide screens the game stays a phone-width column in the middle of the page.
+// Menu entries beyond "Farm" come from later specs.
+export default function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="mx-auto flex h-dvh w-full max-w-[440px] flex-col bg-cream text-bark shadow-xl">
+      <header className="bg-peach-600 pt-[env(safe-area-inset-top)] text-white">
+        <h1 className="flex min-h-11 items-center justify-center px-4 text-xl font-bold">Peachy Acres</h1>
+      </header>
+
+      <main className="flex-1 overflow-y-auto overscroll-contain p-4">{children}</main>
+
+      <nav
+        aria-label="Main menu"
+        className="border-t border-peach-100 bg-white pb-[env(safe-area-inset-bottom)]"
+      >
+        <ul className="flex">
+          <li className="flex-1">
+            <button
+              type="button"
+              aria-current="page"
+              className="flex min-h-11 min-w-11 w-full items-center justify-center text-base font-semibold text-peach-600"
+            >
+              Farm
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  );
+}

@@ -2,6 +2,33 @@
 
 Tooling and environment problems, newest first. For game bugs see [bugs.md](bugs.md).
 
+## Vite 8: building a service worker as a second entry
+
+- **Goal:** serve the worker at exactly `/sw.js`, unhashed, with no imports.
+- **Fix:** `build.rollupOptions.input` with `main` (index.html) and `sw` (`src/sw/worker.ts`),
+  and `output.entryFileNames` returning `sw.js` for the `sw` chunk. The sw must only import
+  code it alone uses, or the bundler may split a shared chunk and `sw.js` will import it.
+  After a build, check `frontend/dist/sw.js` has no `import` statements.
+- The Worker config sends only `/api/*` to the Worker first, so `/sw.js` and
+  `/manifest.json` are served as static assets (verified locally with `wrangler dev`).
+
+## Testing browser-only code in jsdom
+
+- `new Request(url, { mode: "navigate" })` throws. Create the request, then
+  `Object.defineProperty(req, "mode", { value: "navigate" })` (see `tests/helpers/fakeCaches.ts`).
+- `navigator.standalone` does not exist in jsdom, so `vi.spyOn(navigator, "standalone", "get")`
+  fails. Use `Object.defineProperty`, then `Reflect.deleteProperty` afterwards.
+- `matchMedia` does not exist in jsdom. Stub it with `vi.stubGlobal` and unstub afterwards.
+- `window.location.reload()` logs "not implemented" in jsdom. Silence `console.error` in the
+  one test that calls it.
+- Test files that read repo files (manifest, index.html) need `"node"` in the `types` list of
+  `frontend/tsconfig.json`.
+
+## Stray local `wrangler dev` processes
+
+- Starting `wrangler dev` in the background with `( ... & echo $! )` records the wrong pid.
+  Find it with `pgrep -fa "wrangler dev|workerd"` and stop it by pid when finished.
+
 ## Workers Builds fails: Worker name does not match
 
 - **Cause:** the dashboard created the Worker as `peachyacres` (from the repo name) while

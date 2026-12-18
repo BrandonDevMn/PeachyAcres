@@ -2,6 +2,26 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Mobile layout and PWA (spec 001)
+
+- **Status bar:** `black-translucent` with a deep peach top bar (`#c4552f`) so the white status
+  text is readable and the bar can extend under the Dynamic Island. If the on-device check
+  shows a problem, this is the first thing to change.
+- **Manifest file is `manifest.json`** (served as `application/json`), not `.webmanifest`,
+  to be certain of the content type on Cloudflare. Verified locally.
+- **Service worker strategy:** navigations are network first with the cached `/` shell as the
+  offline fallback; `/assets/*` (hashed) are cache first; everything else network first;
+  `/api/*` is never touched. Updates wait for the player to tap Reload (SKIP_WAITING message).
+  The cache name is `peachy-shell-v1`; bump it only if the caching rules change.
+- **Rotate overlay** uses `(orientation: landscape) and (pointer: coarse) and (max-height: 600px)`
+  so desktop windows never see it.
+- **Install hint** shows only on iOS, in a browser tab, and can be dismissed (remembered in
+  localStorage).
+- **Placeholder icon** is a peach drawn by `frontend/scripts/make-icons.py` (needs `cairocffi`).
+- **The bottom menu has one placeholder button, "Farm".** Real menus come from later specs.
+- **Manifest `id` and `start_url` are both `/`.** Do not change them after players install:
+  iOS treats a change as a different app.
+
 ## 2026-12-18: Automatic deploys from GitHub (Workers Builds)
 
 - Chosen over manual `wrangler deploy` and over uploading through the connector, because it

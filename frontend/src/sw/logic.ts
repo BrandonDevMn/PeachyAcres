@@ -1,0 +1,86 @@
+// Service worker logic, kept free of browser globals so it can be unit tested.
+// The entry file that connects it to browser events is ./worker.ts.
+//
+// Rules from docs/specs/001-mobile-pwa.md: cache the app shell so the game opens instantly,
+// never touch /api/*, and never keep game state offline.
+
+export const CACHE_NAME = "peachy-shell-v1";
+
+export interface CacheLike {
+  match(key: string | Request): Promise<Response | undefined>;
+  put(key: string | Request, response: Response): Promise<void>;
+}
+
+export interface CacheStorageLike {
+  open(name: string): Promise<CacheLike>;
+  keys(): Promise<string[]>;
+  delete(name: string): Promise<boolean>;
+}
+
+export interface Deps {
+  caches: CacheStorageLike;
+  fetch: (request: Request) => Promise<Response>;
+}
+
+/** Only same-origin GET requests, and never the API. */
+export function shouldHandle(request: Request, origin: string): boolean {
+  if (request.method !== "GET") return false;
+  const url = new URL(request.url);
+  if (url.origin !== origin) return false;
+  return url.pathname !== "/api" && !url.pathname.startsWith("/api/");
+}
+
+export async function handleRequest(request: Request, deps: Deps): Promise<Response> {
+  const url = new URL(request.url);
+  if (request.mode === "navigate") {
+    return networkFirst(request, deps, new URL("/", url.origin).href, offlineFallback);
+  }
+  if (url.pathname.startsWith("/assets/")) {
+    return cacheFirst(request, deps);
+  }
+  return networkFirst(request, deps, request.url);
+}
+
+/** Network first. Successful responses are stored under `key` and used when offline. */
+async function networkFirst(
+  request: Request,
+  deps: Deps,
+  key: string,
+  whenNothingCached?: () => Response,
+): Promise<Response> {
+  const cache = await deps.caches.open(CACHE_NAME);
+  try {
+    const response = await deps.fetch(request);
+    if (response.ok) await cache.put(key, response.clone());
+    return response;
+  } catch (error) {
+    const cached = await cache.match(key);
+    if (cached) return cached;
+    if (whenNothingCached) return whenNothingCached();
+    throw error;
+  }
+}
+
+/** Built files have a content hash in their name, so a cached copy never goes stale. */
+async function cacheFirst(request: Request, deps: Deps): Promise<Response> {
+  const cache = await deps.caches.open(CACHE_NAME);
+  const cached = await cache.match(request.url);
+  if (cached) return cached;
+  const response = await deps.fetch(request);
+  if (response.ok) await cache.put(request.url, response.clone());
+  return response;
+}
+
+function offlineFallback(): Response {
+  return new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } });
+}
+
+/** Removes caches left behind by older versions of the service worker. */
+export async function cleanupOldCaches(caches: CacheStorageLike): Promise<void> {
+  const names = await caches.keys();
+  await Promise.all(names.filter((name) => name !== CACHE_NAME).map((name) => caches.delete(name)));
+}
+
+export function isSkipWaitingMessage(data: unknown): boolean {
+  return typeof data === "object" && data !== null && (data as { type?: unknown }).type === "SKIP_WAITING";
+}

@@ -1,16 +1,43 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 
+// Covers docs/specs/001-mobile-pwa.md, AC-4, AC-6, AC-7, AC-8, AC-10 as wired into the app.
+
+const registerMock = vi.hoisted(() => vi.fn(async () => undefined));
+vi.mock("../src/pwa/register", () => ({ registerServiceWorker: registerMock }));
+
+const IPHONE_UA =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
+
 function mockFetch(impl: () => Promise<Response>) {
-  vi.stubGlobal("fetch", vi.fn(impl));
+  const fn = vi.fn(impl);
+  vi.stubGlobal("fetch", fn);
+  return fn;
 }
 
+function stubMatchMedia(matches: boolean) {
+  vi.stubGlobal("matchMedia", () => ({
+    matches,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  registerMock.mockClear();
+});
+afterEach(() => vi.unstubAllEnvs());
+
 describe("App", () => {
-  it("shows the game title", () => {
+  it("shows the game title inside the app shell", () => {
     mockFetch(() => new Promise(() => {})); // never resolves
     render(<App />);
     expect(screen.getByRole("heading", { name: "Peachy Acres" })).toBeInTheDocument();
+    expect(screen.getByRole("banner")).toBeInTheDocument();
+    expect(screen.getByRole("navigation")).toBeInTheDocument();
   });
 
   it("shows a checking message while waiting for the server", () => {
@@ -27,14 +54,6 @@ describe("App", () => {
 
   it("says the farm is closed when the database is down", async () => {
     mockFetch(async () => Response.json({ ok: true, db: false }));
-    render(<App />);
-    expect(await screen.findByText("The farm is closed. Try again soon.")).toBeInTheDocument();
-  });
-
-  it("says the farm is closed when the request fails", async () => {
-    mockFetch(async () => {
-      throw new Error("network down");
-    });
     render(<App />);
     expect(await screen.findByText("The farm is closed. Try again soon.")).toBeInTheDocument();
   });
@@ -56,6 +75,107 @@ describe("App", () => {
     unmount();
     reject(new Error("late failure"));
     await Promise.resolve();
-    expect(screen.queryByText("The farm is closed. Try again soon.")).not.toBeInTheDocument();
+    expect(screen.queryByText("Can't reach the farm")).not.toBeInTheDocument();
+  });
+});
+
+describe("AC-6: offline", () => {
+  it("shows the offline screen when the request fails", async () => {
+    mockFetch(async () => {
+      throw new Error("network down");
+    });
+    render(<App />);
+    expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
+  });
+
+  it("shows the offline screen when the server answers with an error", async () => {
+    mockFetch(async () => new Response("bad gateway", { status: 502 }));
+    render(<App />);
+    expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
+  });
+
+  it("retries when the player taps Try again, and recovers", async () => {
+    const fetchMock = mockFetch(async () => {
+      throw new Error("network down");
+    });
+    render(<App />);
+    await screen.findByText("Can't reach the farm");
+
+    fetchMock.mockImplementation(async () => Response.json({ ok: true, db: true }));
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByText("The farm is open!")).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("AC-8: landscape", () => {
+  it("covers the app with the rotate prompt when a phone is sideways", async () => {
+    stubMatchMedia(true);
+    mockFetch(async () => Response.json({ ok: true, db: true }));
+    render(<App />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Please rotate your phone");
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("AC-7: install hint", () => {
+  it("shows in a normal iPhone browser tab", () => {
+    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue(IPHONE_UA);
+    stubMatchMedia(false);
+    mockFetch(() => new Promise(() => {}));
+    render(<App />);
+    expect(screen.getByText(/Add to Home Screen/)).toBeInTheDocument();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+});
+
+describe("AC-10: updates", () => {
+  it("does not register the service worker outside production builds", () => {
+    mockFetch(() => new Promise(() => {}));
+    render(<App />);
+    expect(registerMock).not.toHaveBeenCalled();
+  });
+
+  it("registers the service worker in production and offers the reload prompt", async () => {
+    vi.stubEnv("PROD", true);
+    mockFetch(async () => Response.json({ ok: true, db: true }));
+    render(<App />);
+    expect(registerMock).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/new version/i)).not.toBeInTheDocument();
+
+    const apply = vi.fn();
+    const call = registerMock.mock.calls[0] as unknown as [{ onUpdate: (apply: () => void) => void }];
+    act(() => call[0].onUpdate(apply));
+
+    const button = await screen.findByRole("button", { name: "Reload" });
+    await userEvent.click(button);
+    expect(apply).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("AC-4: tap targets across every screen state", () => {
+  it("keeps all buttons at least 44 x 44 points", async () => {
+    vi.stubEnv("PROD", true);
+    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue(IPHONE_UA);
+    stubMatchMedia(false);
+    mockFetch(async () => {
+      throw new Error("network down");
+    });
+    render(<App />);
+    const call = registerMock.mock.calls[0] as unknown as [{ onUpdate: (apply: () => void) => void }];
+    act(() => call[0].onUpdate(() => {}));
+    await screen.findByText("Can't reach the farm");
+    await screen.findByRole("button", { name: "Reload" });
+
+    const buttons = screen.getAllByRole("button");
+    expect(buttons.length).toBeGreaterThanOrEqual(4); // Farm, Try again, Dismiss, Reload
+    for (const b of buttons) {
+      expect(b.className, b.textContent ?? "").toContain("min-h-11");
+      expect(b.className, b.textContent ?? "").toContain("min-w-11");
+    }
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 });

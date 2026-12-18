@@ -1,10 +1,10 @@
 # 001 Mobile layout and PWA
 
-**Status:** Draft
+**Status:** Built (AC-9, the on-device check, is still pending)
 **Last updated:** 2026-12-18
+**Tests:** `frontend/tests/mobile-pwa/` and `frontend/tests/App.test.tsx`
 
-> Draft for discussion. Facts come from research (listed under Background). Everything under
-> "Proposed" is a suggestion, not a decision. Nothing here is built until the user approves it.
+> Approved by the user on 2026-12-18. Facts come from research (listed under Background).
 
 ## Goal
 
@@ -30,7 +30,7 @@ and loads fast. It is a Progressive Web App (PWA) served by the existing Cloudfl
 - **Storage** for the installed app can be separate from Safari. Whether the login carries
   over must be tested on a real device.
 
-## Proposed rules
+## Rules
 
 1. **Layout.** Portrait, designed at 440 x 956 points first. Works down to 375 points wide
    (small iPhones) without horizontal scrolling. Desktop browsers show the same layout
@@ -74,7 +74,8 @@ None. No new endpoints.
 ## Edge cases
 
 - Landscape orientation: the rotate overlay covers the whole app and must hide again as soon
-  as the phone is upright.
+  as the phone is upright. It shows only on touch phones (coarse pointer, short screen), never
+  on desktop browsers, which are always wider than tall.
 - Keyboard open: the bottom menu must not cover input fields.
 - Pull down on iOS standalone can reveal a blank area behind the page: background color must
   match the theme.
@@ -83,20 +84,22 @@ None. No new endpoints.
 
 ## Acceptance criteria
 
-- [ ] AC-1: The manifest is valid and served with the right content type, with the fields
+- [x] AC-1: The manifest is valid and served with the right content type, with the fields
       listed in rule 5.
-- [ ] AC-2: The page has the viewport, theme color, and Apple touch icon tags, and uses
+- [x] AC-2: The page has the viewport, theme color, and Apple touch icon tags, and uses
       `viewport-fit=cover`.
-- [ ] AC-3: Top and bottom bars include safe-area padding.
-- [ ] AC-4: Every interactive control meets the 44 x 44 point minimum.
-- [ ] AC-5: The service worker caches the app shell and never caches `/api/*` responses.
-- [ ] AC-6: With the network down, the app shows the offline screen and a retry button.
-- [ ] AC-7: The install hint shows in a normal browser tab and not in installed mode.
-- [ ] AC-8: In landscape the rotate overlay covers the app, and it disappears in portrait.
+- [x] AC-3: Top and bottom bars include safe-area padding.
+- [x] AC-4: Every interactive control meets the 44 x 44 point minimum.
+- [x] AC-5: The service worker caches the app shell and never caches `/api/*` responses.
+- [x] AC-6: With the network down, the app shows the offline screen and a retry button.
+- [x] AC-7: The install hint shows in a normal browser tab and not in installed mode.
+- [x] AC-8: In landscape the rotate overlay covers the app, and it disappears in portrait.
 - [ ] AC-9: Manual check on a real iPhone 17 Pro Max: installs, opens full screen, nothing
       hidden by the Dynamic Island or home indicator, no accidental zoom.
+- [x] AC-10: When a new version is waiting, the app shows a reload prompt, and tapping it
+      activates the new version. (Added 2026-12-18 to cover rule 8.)
 
-Automated tests cover AC-1 to AC-8. AC-9 is a checklist the user runs on the device, because
+Automated tests cover AC-1 to AC-8 and AC-10. AC-9 is a checklist the user runs on the device, because
 a real iPhone cannot be driven from here. The user sends screenshots from the phone.
 
 ## Decisions (2026-12-18)
@@ -118,3 +121,31 @@ a real iPhone cannot be driven from here. The user sends screenshots from the ph
 ## Open questions
 
 None. Waiting for the user to approve the spec.
+
+## On-device checklist (AC-9)
+
+Run on the iPhone 17 Pro Max after the deploy. Send screenshots of anything that looks wrong.
+
+1. Open the live site in Safari. A hint about Share, then Add to Home Screen should show.
+2. Share, then Add to Home Screen. Leave "Open as Web App" on.
+3. Open the new Peachy Acres icon. There should be no Safari bars.
+4. The peach top bar should reach the very top of the screen, behind the clock and the Dynamic
+   Island, with the title fully visible below them. The status bar text should be readable.
+5. The bottom "Farm" menu should sit above the home indicator bar, not behind it.
+6. The game should not zoom on double tap or pinch, and not bounce or refresh when pulled down.
+7. Turn the phone sideways: a "Please rotate your phone" screen should cover the game, and
+   disappear when upright again.
+8. Turn on airplane mode, close the app, and open it again: "Can't reach the farm" with a
+   "Try again" button should show. Turn airplane mode off and tap Try again.
+9. The install hint should not appear inside the installed app.
+10. After a later deploy, open the app twice: a "new version is ready" bar with a Reload
+    button should show, and Reload should load the new version.
+
+## Implementation notes
+
+- Files: `frontend/src/components/` (AppShell, OfflineScreen, RotatePrompt, InstallHint,
+  UpdateBanner), `frontend/src/pwa/`, `frontend/src/sw/` (service worker), `frontend/public/`
+  (manifest and icons).
+- The placeholder icons are drawn by `frontend/scripts/make-icons.py`. Replace the PNGs in
+  `frontend/public` with real artwork any time, keeping names and sizes.
+- The service worker is built as its own entry to `/sw.js` by `vite.config.ts`.

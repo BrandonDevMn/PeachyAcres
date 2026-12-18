@@ -14,7 +14,20 @@ export default defineConfig({
     // In development the API runs as a local Worker (npm run dev in backend).
     proxy: { "/api": "http://localhost:8787" },
   },
-  build: { outDir: "dist" },
+  build: {
+    outDir: "dist",
+    rollupOptions: {
+      // Two entries: the game page, and the service worker, which must be served as /sw.js
+      // (not hashed, and not inside /assets) so it can control the whole site.
+      input: {
+        main: path.resolve(import.meta.dirname, "index.html"),
+        sw: path.resolve(import.meta.dirname, "src/sw/worker.ts"),
+      },
+      output: {
+        entryFileNames: (chunk) => (chunk.name === "sw" ? "sw.js" : "assets/[name]-[hash].js"),
+      },
+    },
+  },
   test: {
     environment: "jsdom",
     include: ["tests/**/*.test.{ts,tsx}"],

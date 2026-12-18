@@ -1,17 +1,45 @@
 @import "tailwindcss";
 
+/* Warm peach and cream palette (docs/specs/001-mobile-pwa.md, decision 5). */
+@theme {
+  --color-cream: #fff8ef;
+  --color-peach-100: #fdeadd;
+  --color-peach-500: #e8744a;
+  --color-peach-600: #c4552f;
+  --color-bark: #4a2c1d;
+}
+
 html,
 body,
 #root {
   height: 100%;
 }
 
+html {
+  /* Shown behind the page when iOS bounces or the keyboard moves things. */
+  background: var(--color-cream);
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
-  background: #fffbeb;
-  color: #292524;
+  background: var(--color-cream);
+  color: var(--color-bark);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  /* Menu-based game: stop accidental text selection and double-tap zoom on taps. */
+  /* Menu game: no accidental text selection, callouts, zoom on double tap, or pull-to-refresh. */
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
   touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+/* iOS zooms the page when a focused field uses text smaller than 16px. */
+input,
+textarea,
+select {
+  font-size: 16px;
+  -webkit-user-select: text;
+  user-select: text;
 }
