@@ -1,6 +1,8 @@
 # 001 iOS bottom gap in the installed app
 
-**Status:** Open. Paused by the user on 2026-12-18 in the middle of an attempt.
+**Status:** Open, **parked by the user on 2026-12-18** ("ditch the bottom bar for now and move on,
+we'll come back to it"). The bottom menu was removed in v0.04 (spec 001, AC-16). Do not work on
+this again until the user brings it back.
 **Specs:** `docs/specs/001-mobile-pwa.md`, AC-12 (open), AC-14 and AC-15 (built, did not fix it).
 **Device:** the user's iPhone 17 Pro Max, iOS 26, game installed to the Home Screen with
 "Open as Web App" on. Claude cannot see the phone: the user sends screenshots.
@@ -38,7 +40,15 @@
 | after AC-11 | html and body locked, shell `h-full` | Bounce gone, strip stayed. |
 | v0.01 (AC-12) | shell `fixed inset-0`, removed percentage heights | Strip stayed. Menu visible. |
 | v0.02 (AC-14, AC-15) | shell height = max(window height, screen height) on installed phones, plus readout | Strip stayed, menu cut off. Proved the web view itself is 894 tall. |
-| v0.03 | AC-14 reverted: shell `fixed inset-0`, no inline height. Readout kept. | Waiting for screenshot. |
+| v0.03 | AC-14 reverted: shell `fixed inset-0`, no inline height. Readout kept. | Farm button back. Strip still about 62 points. **Readout now `h956 s956 b34`**, not `h894` as in v0.02. |
+| v0.04 | Bottom menu removed (parked). | Strip should now be the same cream as the content. |
+
+**v0.03 fact, unexplained:** `innerHeight` read 956 this time, yet the `fixed inset-0` shell still
+ended about 62 points short (menu bottom at about 894 of 956 on the screenshot). So "the web view is
+894 tall" is not proven: iOS may size fixed elements to a shorter area than the page (see the
+Safari 26.1 note), or `innerHeight` may differ between launches. When we come back: print the
+shell's measured height and `visualViewport.height` in the readout, and give `html`/`body` a
+different color from the cream to see whether the strip belongs to our page.
 
 ## What research says (not verified on this phone)
 

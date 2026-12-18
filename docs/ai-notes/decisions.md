@@ -2,6 +2,11 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Bottom menu removed for now
+
+- The user chose to drop the bottom menu and move on instead of chasing the iOS bottom gap.
+  Spec 001 AC-16. The gap issue stays open but parked. Menus come back with later specs.
+
 ## 2026-12-18: Mobile layout and PWA (spec 001)
 
 - **Status bar:** `black-translucent` with a deep peach top bar (`#c4552f`) so the white status

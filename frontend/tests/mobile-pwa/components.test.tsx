@@ -26,7 +26,7 @@ function stubMatchMedia(matches: boolean) {
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.restoreAllMocks());
 
-describe("AC-3 and AC-4: AppShell", () => {
+describe("AC-3 and AC-16: AppShell", () => {
   it("shows the game title and the page content", () => {
     render(
       <AppShell>
@@ -42,19 +42,15 @@ describe("AC-3 and AC-4: AppShell", () => {
     expect(screen.getByRole("banner").className).toContain("pt-[env(safe-area-inset-top)]");
   });
 
-  it("AC-3: pads the bottom menu above the home indicator", () => {
+  it("AC-3: pads the bottom of the content area above the home indicator", () => {
     render(<AppShell>x</AppShell>);
-    expect(screen.getByRole("navigation").className).toContain("pb-[env(safe-area-inset-bottom)]");
+    expect(screen.getByRole("main").className).toContain("pb-[calc(env(safe-area-inset-bottom)+1rem)]");
   });
 
-  it("AC-4: every menu button is at least 44 x 44 points", () => {
+  it("AC-16: has no bottom menu and no controls of its own", () => {
     render(<AppShell>x</AppShell>);
-    const buttons = screen.getAllByRole("button");
-    expect(buttons.length).toBeGreaterThan(0);
-    for (const b of buttons) {
-      expect(b.className).toContain("min-h-11");
-      expect(b.className).toContain("min-w-11");
-    }
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });
 

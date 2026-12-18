@@ -6,20 +6,16 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
 
 - Live site: https://peachyacres.2cgyzybd7r.workers.dev (one Cloudflare Worker serves the API
   and the built frontend). Every push to `main` builds, tests and deploys it.
-- Latest build is **v0.03** (AC-14 reverted so the Farm button shows again). Waiting for the
-  user's screenshot to confirm. The cream strip under the menu is still open.
+- Latest build is **v0.04**: the bottom menu is removed (user's call) and the iOS bottom gap is
+  parked in `docs/issues/001-ios-bottom-gap.md`. Do not pick it up until the user asks.
 - Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 135 frontend and 20 backend,
   100% coverage in both. Typecheck and build are clean.
-- The game has no gameplay yet. The screen says "The farm is open!" and has one "Farm" menu
-  button. Only spec 001 (mobile layout, PWA, install gate) exists, and it is built.
+- The game has no gameplay yet. The screen says "The farm is open!" with no menu. Only spec 001 (mobile layout, PWA, install gate) exists, and it is built.
 
 ## Do first
 
-1. Ask for the v0.03 screenshot: the Farm button should be visible again, and the readout
-   should still say `h894 s956 b34`. Then follow "Start here" in
-   [`docs/issues/001-ios-bottom-gap.md`](../issues/001-ios-bottom-gap.md) (candidate fix 1 next).
-2. Then work through the candidate fixes with the user, one build at a time, asking for a
-   screenshot after each.
+1. New app icon from the user's pixel-art peach, and the icon on the install page (in progress
+   2026-12-18).
 
 ## Built and working (confirmed on the user's iPhone)
 
@@ -27,7 +23,7 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   app" with iPhone or Android steps. Desktops and localhost are not gated.
 - No bouncing: `html` and `body` are locked, only the content area scrolls (AC-11).
 - Top bar with the version number next to the title (`frontend/src/version.ts`, changed by
-  hand, v0.03 now). The user chose the "v0.01" format: "v" plus two decimals.
+  hand, v0.04 now). The user chose the "v0.01" format: "v" plus two decimals.
 - Offline screen, rotate-your-phone screen, update prompt, service worker, icons, manifest.
 
 ## Not decided yet (ask the user, do not invent)

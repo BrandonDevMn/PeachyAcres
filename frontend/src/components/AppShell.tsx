@@ -2,14 +2,14 @@ import type { ReactNode } from "react";
 import { useViewportInfo } from "../pwa/viewport";
 import { APP_VERSION } from "../version";
 
-// Top bar, scrolling content, and bottom menu. Both bars pad themselves with the safe-area
-// insets so nothing sits under the Dynamic Island or the home indicator.
+// Top bar and scrolling content. The top bar and the bottom of the content pad themselves with
+// the safe-area insets so nothing sits under the Dynamic Island or the home indicator.
+// No bottom menu for now (AC-16): removed while the iOS bottom gap is unsolved.
 // On wide screens the game stays a phone-width column in the middle of the page.
-// Menu entries beyond "Farm" come from later specs.
 export default function AppShell({ children }: { children: ReactNode }) {
   const viewport = useViewportInfo();
   // The shell is pinned to the web view's edges and never given its own height (AC-14). In the
-  // installed app iOS ends the web view above the screen bottom; a taller shell hides the menu.
+  // installed app iOS ends the web view above the screen bottom; a taller shell gets cut off.
 
   return (
     <div
@@ -26,24 +26,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="flex-1 overflow-y-auto overscroll-contain p-4">{children}</main>
+      <main className="flex-1 overflow-y-auto overscroll-contain p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">{children}</main>
 
-      <nav
-        aria-label="Main menu"
-        className="border-t border-peach-100 bg-white pb-[env(safe-area-inset-bottom)]"
-      >
-        <ul className="flex">
-          <li className="flex-1">
-            <button
-              type="button"
-              aria-current="page"
-              className="flex min-h-11 min-w-11 w-full items-center justify-center text-base font-semibold text-peach-600"
-            >
-              Farm
-            </button>
-          </li>
-        </ul>
-      </nav>
     </div>
   );
 }

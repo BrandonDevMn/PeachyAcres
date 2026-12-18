@@ -36,13 +36,12 @@ and loads fast. It is a Progressive Web App (PWA) served by the existing Cloudfl
    (small iPhones) without horizontal scrolling. Desktop browsers show the same layout
    centered in a phone-width column.
 2. **Safe areas.** `viewport-fit=cover` and `env(safe-area-inset-*)` padding on the top bar and
-   bottom menu so nothing sits under the Dynamic Island or home indicator.
+   the bottom of the content area so nothing sits under the Dynamic Island or home indicator.
 3. **Touch.** Every tappable control is at least 44 x 44 points. No hover-only interactions.
    Primary actions sit in the lower half of the screen, in thumb reach on a 6.9 inch phone.
 4. **Display.** No pinch zoom, no double-tap zoom, no text selection on game UI. The page
    itself never scrolls, stretches, or bounces, so the game feels like a native iOS app: the
-   top bar and bottom menu stay fixed to the screen edges, and only the content area between
-   them scrolls (with its normal iOS stretch at the ends of long content, contained so it never
+   top bar stays fixed to the top edge, and only the content area below it scrolls (with its normal iOS stretch at the ends of long content, contained so it never
    drags the rest of the page along). Form inputs use at least 16 px text so
    iOS does not auto-zoom on focus.
 5. **Manifest.** `display: standalone`, name "Peachy Acres", short name, theme and
@@ -58,7 +57,7 @@ and loads fast. It is a Progressive Web App (PWA) served by the existing Cloudfl
    screen is an "Install to play" page with steps (see "PWA-only gate" below). It replaces the
    old dismissible install hint.
 10. **Version number.** The top bar shows the game version next to the title, as "v" and two
-    decimals (it started at v0.01 and was v0.02 with the height diagnostic, v0.03 after reverting AC-14). It exists so a screenshot always says which build the phone
+    decimals (it started at v0.01 and was v0.02 with the height diagnostic, v0.03 after reverting AC-14, v0.04 without the bottom menu). It exists so a screenshot always says which build the phone
     is running. The number lives in one place, `frontend/src/version.ts`, and is changed by
     hand. (Requested by the user 2026-12-18.)
 
@@ -72,8 +71,9 @@ None. No new endpoints.
 
 ## UI
 
-- App shell: top bar (under the Dynamic Island), main content, bottom menu bar
-  (above the home indicator).
+- App shell: top bar (under the Dynamic Island) and main content. No bottom menu for now:
+  the user removed it on 2026-12-18 while the iOS bottom gap is unsolved
+  (`docs/issues/001-ios-bottom-gap.md`). Menus come back with later specs.
 - Offline screen.
 - Rotate overlay (landscape).
 - Install gate page (phones only, not installed).
@@ -84,7 +84,7 @@ None. No new endpoints.
 - Landscape orientation: the rotate overlay covers the whole app and must hide again as soon
   as the phone is upright. It shows only on touch phones (coarse pointer, short screen), never
   on desktop browsers, which are always wider than tall.
-- Keyboard open: the bottom menu must not cover input fields.
+- Keyboard open: a bottom menu, once one comes back, must not cover input fields.
 - Pull down on iOS standalone can reveal a blank area behind the page: background color must
   match the theme.
 - Old cached service worker serving a stale app after a deploy.
@@ -96,7 +96,7 @@ None. No new endpoints.
       listed in rule 5.
 - [x] AC-2: The page has the viewport, theme color, and Apple touch icon tags, and uses
       `viewport-fit=cover`.
-- [x] AC-3: Top and bottom bars include safe-area padding.
+- [x] AC-3: The top bar and the bottom of the content area include safe-area padding.
 - [x] AC-4: Every interactive control meets the 44 x 44 point minimum.
 - [x] AC-5: The service worker caches the app shell and never caches `/api/*` responses.
 - [x] AC-6: With the network down, the app shows the offline screen and a retry button.
@@ -124,10 +124,13 @@ None. No new endpoints.
 - [x] AC-15: Temporary diagnostic: next to the version, the top bar prints the window height,
       the screen height, and the bottom safe-area size in points (for example "h874 s956 b34").
       Removed once the gap bug is confirmed fixed on the device.
-- [x] AC-13: The top bar shows the version (now "v0.03") next to the title "Peachy Acres". It
+- [x] AC-16: The app shell has no bottom menu. (Added 2026-12-18: removed by the user while the
+      iOS bottom gap is unsolved. With no menu, the strip under the web view is the same cream
+      as the content, so it should not show.)
+- [x] AC-13: The top bar shows the version (now "v0.04") next to the title "Peachy Acres". It
       does not change the title's accessible name, and it is not a control.
 
-Automated tests cover AC-1 to AC-8 and AC-10 to AC-15 (as far as code can: iOS itself is only checked on the device). AC-9 is a checklist the user runs on the device, because
+Automated tests cover AC-1 to AC-8 and AC-10 to AC-16 (as far as code can: iOS itself is only checked on the device). AC-9 is a checklist the user runs on the device, because
 a real iPhone cannot be driven from here. The user sends screenshots from the phone.
 
 ## Decisions (2026-12-18)
@@ -159,7 +162,8 @@ Run on the iPhone 17 Pro Max after the deploy. Send screenshots of anything that
 3. Open the new Peachy Acres icon. There should be no Safari bars.
 4. The peach top bar should reach the very top of the screen, behind the clock and the Dynamic
    Island, with the title fully visible below them. The status bar text should be readable.
-5. The bottom "Farm" menu should sit above the home indicator bar, not behind it.
+5. There is no bottom menu for now. The bottom of the screen should be plain cream, with no
+   white bar or two-color strip.
 6. The game should not zoom on double tap or pinch, and not bounce or refresh when pulled down.
 7. Turn the phone sideways: a "Please rotate your phone" screen should cover the game, and
    disappear when upright again.

@@ -24,7 +24,7 @@ describe("AC-13: version number", () => {
     expect(screen.getByText(`v${APP_VERSION}`).closest("button")).toBeNull();
   });
 
-  it("is v0.03, the build that reverts the screen-height shell", () => {
-    expect(APP_VERSION).toBe("0.03");
+  it("is v0.04, the build without the bottom menu", () => {
+    expect(APP_VERSION).toBe("0.04");
   });
 });

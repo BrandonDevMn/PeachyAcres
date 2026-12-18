@@ -79,10 +79,9 @@ describe("AC-11: only the content area scrolls", () => {
     expect(main.className).toContain("overscroll-contain");
   });
 
-  it("the top bar and bottom menu do not scroll with the content", () => {
+  it("the top bar does not scroll with the content", () => {
     render(<AppShell>x</AppShell>);
     expect(screen.getByRole("main").className).toContain("flex-1");
     expect(screen.getByRole("banner").className).not.toContain("overflow-y-auto");
-    expect(screen.getByRole("navigation").className).not.toContain("overflow-y-auto");
   });
 });

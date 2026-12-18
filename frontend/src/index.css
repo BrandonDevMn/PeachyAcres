@@ -15,7 +15,7 @@
  * AppShell scrolls. Fixing the body is what stops iOS from rubber-banding the whole app;
  * overscroll-behavior alone does not. The shell and the install page pin themselves to the
  * screen edges (fixed, inset 0) instead of using percentage heights, because iOS can report a
- * short height for the page in installed mode and leave a gap under the menu (AC-12).
+ * short height for the page in installed mode and leave a gap at the bottom (AC-12).
  */
 html {
   height: 100%;

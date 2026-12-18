@@ -37,7 +37,7 @@ describe("App", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: "Peachy Acres" })).toBeInTheDocument();
     expect(screen.getByRole("banner")).toBeInTheDocument();
-    expect(screen.getByRole("navigation")).toBeInTheDocument();
+    expect(screen.getByRole("main")).toBeInTheDocument();
   });
 
   it("shows a checking message while waiting for the server", () => {
@@ -147,7 +147,7 @@ describe("PWA-only gate", () => {
     const fetchMock = mockFetch(() => new Promise(() => {}));
     render(<App />);
     expect(screen.getByRole("heading", { name: "Peachy Acres plays as an app" })).toBeInTheDocument();
-    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Peachy Acres" })).not.toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -248,7 +248,7 @@ describe("AC-4: tap targets across every screen state", () => {
     await screen.findByRole("button", { name: "Reload" });
 
     const buttons = screen.getAllByRole("button");
-    expect(buttons.length).toBeGreaterThanOrEqual(3); // Farm, Try again, Reload
+    expect(buttons.length).toBeGreaterThanOrEqual(2); // Try again, Reload
     for (const b of buttons) {
       expect(b.className, b.textContent ?? "").toContain("min-h-11");
       expect(b.className, b.textContent ?? "").toContain("min-w-11");

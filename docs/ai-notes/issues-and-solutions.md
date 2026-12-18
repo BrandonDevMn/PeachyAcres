@@ -26,6 +26,12 @@
 
 Tooling and environment problems, newest first. For game bugs see [bugs.md](bugs.md).
 
+## Python scripts that read and write the same file
+
+- `open(p,'w').write(open(p).read()...)` empties the file: write mode truncates it before the
+  read runs. It emptied `frontend/src/version.ts` once (2026-12-18); the tests caught it. Read
+  into a variable first, then write.
+
 ## Python one-liners that read and write the same file
 
 - `open(p,'w').write(open(p).read()...)` empties the file: the write mode truncates it before
