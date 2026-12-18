@@ -54,6 +54,9 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
    iPhone (specs 015 to 017).
 3. Still waiting on device checks for specs 002 to 012 (passkey sign-in on a fresh install and
    on a desktop, character and farm setup, menus, settings, profile, pixel icons).
+4. Queued from the user (write each spec, ask one question at a time): 022 sleep at the farm
+   (full energy and health, +1 day, a little animation); 023 Gill McReel in Peachyville, who
+   buys fish ("You hook 'em, I book 'em!").
 5. Waiting on the user: 48 x 48 art for Crossroads and Peachyville, the edge-swipe-back spec,
    three more character icons, and when to start gameplay.
 
