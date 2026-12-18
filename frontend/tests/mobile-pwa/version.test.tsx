@@ -24,7 +24,7 @@ describe("AC-13: version number", () => {
     expect(screen.getByText(`v${APP_VERSION}`).closest("button")).toBeNull();
   });
 
-  it("is v0.05, the build with the new peach icon", () => {
-    expect(APP_VERSION).toBe("0.05");
+  it("is v0.06, the build with passkey sign-in", () => {
+    expect(APP_VERSION).toBe("0.06");
   });
 });

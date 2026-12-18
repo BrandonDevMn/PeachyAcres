@@ -10,7 +10,7 @@ export default defineConfig({
       wrangler: { configPath: "./wrangler.jsonc" },
       miniflare: {
         // Exposed to tests so tests/apply-migrations.ts can build the schema.
-        bindings: { TEST_MIGRATIONS: migrations },
+        bindings: { TEST_MIGRATIONS: migrations, ALLOW_LOCALHOST: "true" },
       },
     }),
   ],

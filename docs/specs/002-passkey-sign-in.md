@@ -1,6 +1,6 @@
 # 002 Passkey sign-in
 
-**Status:** Draft
+**Status:** Built (2026-12-18, v0.06; AC-11 on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -37,7 +37,7 @@ passwords and no payment cards. More sign-in features come in later specs.
 2. **Create my farm** makes a new farm and a new passkey for it, labelled "Peachy Acres farmer",
    then signs the player in. **Sign in** asks the device for an existing Peachy Acres passkey and
    signs in to its farm.
-3. **What the server stores:** per farm a random player id and creation time; per passkey its
+3. **What the server stores:** per farm a random farm id and creation time; per passkey its
    credential id, public key, signature counter and creation time; per session only a hash of
    the session token. No names, emails, phone numbers, passwords or cards.
 4. **Checks happen on the server.** The server makes each challenge, accepts it only once, and
@@ -56,10 +56,13 @@ passwords and no payment cards. More sign-in features come in later specs.
 
 New migration `0002_passkey_auth.sql`:
 
-- `players`: `id` (random), `created_at`.
-- `passkeys`: `credential_id`, `player_id`, `public_key`, `sign_count`, `created_at`.
-- `sessions`: `id` (random, stored hashed), `player_id`, `created_at`, `expires_at`.
-- `auth_challenges`: `challenge`, `kind` (register or login), `expires_at`. Deleted when used.
+- `farms`: `id` (random), `created_at`. (Named `farms`, not `players`: the placeholder
+  `players` table from migration 0001 has a required `name` column. Leaving it alone until the
+  user decides what to do with the placeholder schema.)
+- `passkeys`: `credential_id`, `farm_id`, `public_key`, `sign_count`, `created_at`.
+- `sessions`: `token_hash` (SHA-256 of the random token), `farm_id`, `created_at`, `expires_at`.
+- `auth_challenges`: `challenge`, `kind` (register or login), `farm_id` (the new farm's id, for
+  register only), `expires_at`. Deleted when used.
 
 ## API
 
@@ -94,23 +97,28 @@ New migration `0002_passkey_auth.sql`:
 
 ## Acceptance criteria
 
-- [ ] AC-1: An installed app, desktop or localhost that is not signed in shows the sign-in
+- [x] AC-1: An installed app, desktop or localhost that is not signed in shows the sign-in
       screen; a phone browser tab still shows the install page and makes no auth requests.
-- [ ] AC-2: "Create my farm" creates a farm and a passkey labelled "Peachy Acres farmer", signs
+- [x] AC-2: "Create my farm" creates a farm and a passkey labelled "Peachy Acres farmer", signs
       in and shows the game.
-- [ ] AC-3: "Sign in" with a known passkey signs in to that farm and shows the game.
-- [ ] AC-4: The server rejects an unknown passkey, a bad signature, a passkey for another site,
+- [x] AC-3: "Sign in" with a known passkey signs in to that farm and shows the game.
+- [x] AC-4: The server rejects an unknown passkey, a bad signature, a passkey for another site,
       a reused challenge and a challenge older than 5 minutes.
-- [ ] AC-5: The database holds no personal data: only the fields listed under Data.
-- [ ] AC-6: The session token is stored only as a hash; the cookie is `HttpOnly`, `Secure`,
+- [x] AC-5: The database holds no personal data: only the fields listed under Data.
+- [x] AC-6: The session token is stored only as a hash; the cookie is `HttpOnly`, `Secure`,
       `SameSite=Lax`, lasts 365 days and is renewed on every visit.
-- [ ] AC-7: A game request without a valid session gets 401 and the app shows the sign-in screen.
-- [ ] AC-8: Both buttons are disabled while a sign-in runs; one tap makes at most one farm.
-- [ ] AC-9: Cancel, failed passkey and no passkey support each show their message and stay on
+- [x] AC-7: A game request without a valid session gets 401 and the app shows the sign-in screen.
+- [x] AC-8: Both buttons are disabled while a sign-in runs; one tap makes at most one farm.
+- [x] AC-9: Cancel, failed passkey and no passkey support each show their message and stay on
       the sign-in screen.
-- [ ] AC-10: Reopening the app while signed in goes straight to the game with no Face ID prompt.
+- [x] AC-10: Reopening the app while signed in goes straight to the game with no Face ID prompt.
 - [ ] AC-11: On-device check (user): create a farm on the iPhone app, close it, reopen it (no
       prompt), delete and reinstall it, then "Sign in" with Face ID gets the same farm.
+
+Tests: `backend/tests/auth/passkey-sign-in.test.ts` (server checks, with a software passkey that
+signs like a phone) and `frontend/tests/passkey-sign-in.test.tsx` (screens and flow). Local
+development accepts `localhost` passkeys only because `npm run dev` starts wrangler with
+`ALLOW_LOCALHOST=true`; the live Worker never has it.
 
 ## Open questions
 

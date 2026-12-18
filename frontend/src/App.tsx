@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
-import { getHealth } from "./api";
+import { getHealth, getSession } from "./api";
 import AppShell from "./components/AppShell";
 import InstallGate from "./components/InstallGate";
 import OfflineScreen from "./components/OfflineScreen";
 import RotatePrompt from "./components/RotatePrompt";
+import SignInScreen from "./components/SignInScreen";
 import UpdateBanner from "./components/UpdateBanner";
 import { useMediaQuery } from "./hooks/useMediaQuery";
 import { PHONE_QUERY, isStandalone, shouldShowInstallGate } from "./pwa/install";
 import { useServiceWorkerUpdate } from "./pwa/useServiceWorkerUpdate";
 
-type Status = "checking" | "online" | "closed" | "offline";
+type Status = "checking" | "signedOut" | "online" | "closed" | "offline";
 
-const STATUS_TEXT: Record<Exclude<Status, "offline">, string> = {
+const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut">, string> = {
   checking: "Checking the farm gate...",
   online: "The farm is open!",
   closed: "The farm is closed. Try again soon.",
@@ -41,8 +42,14 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
 
   useEffect(() => {
     let cancelled = false;
-    getHealth()
-      .then((h) => !cancelled && setStatus(h.db ? "online" : "closed"))
+    // Signed in first (spec 002), then the farm's health.
+    getSession()
+      .then(async (session) => {
+        if (session === "signedOut") return "signedOut" as const;
+        const h = await getHealth();
+        return h.db ? ("online" as const) : ("closed" as const);
+      })
+      .then((next) => !cancelled && setStatus(next))
       .catch(() => !cancelled && setStatus("offline"));
     return () => {
       cancelled = true;
@@ -59,6 +66,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       {applyUpdate && <UpdateBanner onReload={applyUpdate} />}
       {status === "offline" ? (
         <OfflineScreen onRetry={retry} />
+      ) : status === "signedOut" ? (
+        <SignInScreen onSignedIn={retry} onOffline={() => setStatus("offline")} />
       ) : (
         <p role="status" className="pt-8 text-center text-stone-600">
           {STATUS_TEXT[status]}

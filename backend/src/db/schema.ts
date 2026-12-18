@@ -33,3 +33,37 @@ export const inventory = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.playerId, t.itemId] })],
 );
+
+// Passkey sign-in, docs/specs/002-passkey-sign-in.md and migrations/0002_passkey_auth.sql.
+// No personal data: random ids, public keys, counters, hashes and times only.
+
+export const farms = sqliteTable("farms", {
+  id: text("id").primaryKey(),
+  createdAt: integer("created_at").notNull(),
+});
+
+export const passkeys = sqliteTable("passkeys", {
+  credentialId: text("credential_id").primaryKey(),
+  farmId: text("farm_id")
+    .notNull()
+    .references(() => farms.id),
+  publicKey: text("public_key").notNull(),
+  signCount: integer("sign_count").notNull(),
+  createdAt: integer("created_at").notNull(),
+});
+
+export const sessions = sqliteTable("sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  farmId: text("farm_id")
+    .notNull()
+    .references(() => farms.id),
+  createdAt: integer("created_at").notNull(),
+  expiresAt: integer("expires_at").notNull(),
+});
+
+export const authChallenges = sqliteTable("auth_challenges", {
+  challenge: text("challenge").primaryKey(),
+  kind: text("kind", { enum: ["register", "login"] }).notNull(),
+  farmId: text("farm_id"),
+  expiresAt: integer("expires_at").notNull(),
+});

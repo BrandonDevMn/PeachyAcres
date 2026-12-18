@@ -2,7 +2,20 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
-## 2026-12-18: Sign-in is passkeys only (spec 002, Draft)
+## 2026-12-18: Spec 002 built
+
+- Library: `@simplewebauthn/server` and `@simplewebauthn/browser` (v14). Discoverable passkeys,
+  `none` attestation, user verification preferred. One passkey per farm.
+- Answers to spec questions: stay on workers.dev for good, no recovery, fixed label
+  "Peachy Acres farmer", 365-day session renewed on each visit, no sign out yet, desktop allowed.
+- New table `farms` instead of reusing the placeholder `players` (has a required `name`).
+- Challenges live in D1 (`auth_challenges`), deleted on use, 5 minutes. Sessions store only the
+  SHA-256 of the token.
+- `createApp(now)` in `backend/src/index.ts` takes the clock so tests control time.
+- `requireSession` in `backend/src/auth/session.ts` guards future game routes (401 without a
+  valid session).
+
+## 2026-12-18: Sign-in is passkeys only (spec 002)
 
 - Options discussed: passkeys, guest account on the device, Apple/Google sign-in, email links.
   The user wants no personal info, passwords or cards stored, simple setup, works almost

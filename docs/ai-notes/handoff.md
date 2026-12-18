@@ -6,19 +6,22 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
 
 - Live site: https://peachyacres.2cgyzybd7r.workers.dev (one Cloudflare Worker serves the API
   and the built frontend). Every push to `main` builds, tests and deploys it.
-- Latest build is **v0.05**: the user's pixel-art peach is the app icon and shows on the install
+- Latest build is **v0.06**: passkey sign-in (spec 002) is built and live; waiting for the
+  user's on-device check (AC-11). v0.05: the user's pixel-art peach is the app icon and shows on the install
   page. v0.04 removed the bottom menu (user's call); the iOS bottom gap is parked in `docs/issues/001-ios-bottom-gap.md`. Do not pick it up until the user asks.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 136 frontend and 20 backend,
-  100% coverage in both. Typecheck and build are clean.
-- The game has no gameplay yet. The screen says "The farm is open!" with no menu. Only spec 001 (mobile layout, PWA, install gate) exists, and it is built.
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 152 frontend and 38 backend;
+  coverage 99.5% frontend, 97.6% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
+- The game has no gameplay yet. After sign-in the screen says "The farm is open!" with no menu. Only spec 001 (mobile layout, PWA, install gate) exists, and it is built.
 
 ## Do first
 
 1. Ask for a screenshot of v0.05: the install page in Safari (icon above the headline) and the
    Home Screen icon. iOS keeps the old icon until the app is deleted and added again.
-2. Spec 002 passkey sign-in is **Draft**. The user chose passkeys only (no guest, no email, no
-   Apple/Google), flow: install gate, then passkey sign-in, then the game. Work through its open
-   questions one at a time. No code until the user approves it.
+2. Ask the user to run spec 002 AC-11 on the iPhone: Create my farm, close and reopen (no
+   prompt), delete and reinstall, Sign in with Face ID gets the same farm. Plus once on a desktop.
+3. Still open: what to do with the placeholder schema (`players`, `plots`, `inventory` from
+   migration 0001 and `backend/src/game/crops.ts`). Spec 002 used a new `farms` table instead
+   of `players` (which has a required `name` column) to avoid touching it.
 
 ## Built and working (confirmed on the user's iPhone)
 
@@ -26,7 +29,7 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   app" with iPhone or Android steps. Desktops and localhost are not gated.
 - No bouncing: `html` and `body` are locked, only the content area scrolls (AC-11).
 - Top bar with the version number next to the title (`frontend/src/version.ts`, changed by
-  hand, v0.05 now). The user chose the "v0.01" format: "v" plus two decimals.
+  hand, v0.06 now). The user chose the "v0.01" format: "v" plus two decimals.
 - Offline screen, rotate-your-phone screen, update prompt, service worker, icons, manifest.
 
 ## Not decided yet (ask the user, do not invent)

@@ -105,7 +105,8 @@ describe("AC-6: offline", () => {
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 
     expect(await screen.findByText("The farm is open!")).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    // One failed session check, then the session check and the health check (spec 002).
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });
 

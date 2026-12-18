@@ -26,6 +26,23 @@
 
 Tooling and environment problems, newest first. For game bugs see [bugs.md](bugs.md).
 
+## Testing passkeys without a phone
+
+- `backend/tests/auth/soft-passkey.ts` builds real WebAuthn answers (ES256 key from WebCrypto,
+  CBOR via `isoCBOR` from `@simplewebauthn/server/helpers`, DER signature), so the server's
+  checks run for real in the Workers test runtime.
+- Check that a test fails for the right reason: the first "challenge used once" test passed even
+  with single use broken, because a duplicate farm id and the passkey counter also rejected the
+  replay. The fixed test signs a fresh answer to the same challenge and checks the row is gone.
+
+## Applying a migration to the live D1 from the sandbox
+
+- Run the SQL through the Cloudflare connector (`POST /accounts/{id}/d1/database/{db}/query`) and
+  in the same call `INSERT INTO d1_migrations (name) VALUES ('<file>.sql')`. Done for
+  `0002_passkey_auth.sql` on 2026-12-18. Database id `925d34c6-b9f6-4aa4-8f76-fd7539ff40ee`.
+- `wrangler deploy --dry-run` works offline for checking the bundle; it complains about
+  `sparrow.cloudflare.com` (telemetry), which is harmless.
+
 ## Python scripts that read and write the same file
 
 - `open(p,'w').write(open(p).read()...)` empties the file: write mode truncates it before the
