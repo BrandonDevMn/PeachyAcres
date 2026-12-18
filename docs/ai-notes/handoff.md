@@ -16,6 +16,9 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
 
 1. Ask for a screenshot of v0.05: the install page in Safari (icon above the headline) and the
    Home Screen icon. iOS keeps the old icon until the app is deleted and added again.
+2. Spec 002 passkey sign-in is **Draft**. The user chose passkeys only (no guest, no email, no
+   Apple/Google), flow: install gate, then passkey sign-in, then the game. Work through its open
+   questions one at a time. No code until the user approves it.
 
 ## Built and working (confirmed on the user's iPhone)
 

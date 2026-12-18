@@ -1,0 +1,86 @@
+# 002 Passkey sign-in
+
+**Status:** Draft
+**Last updated:** 2026-12-18
+
+## Goal
+
+Players sign in with a passkey (Face ID, Touch ID, fingerprint or the device code), so the game
+knows whose farm is whose. Peachy Acres stores no personally identifiable information, no
+passwords and no payment cards. More sign-in features come in later specs.
+
+## Decided with the user (2026-12-18)
+
+- Passkeys only. No guest accounts, email, passwords, or Apple/Google sign-in.
+- Flow: the install gate from spec 001 first (phones must install the app), then sign in with a
+  passkey, then the game.
+- No personally identifiable information, passwords or cards are stored.
+
+## Rules
+
+Draft. Only what is decided above is a rule. Everything else waits on the open questions.
+
+1. **Order of screens.** Phone in a browser tab: install page (spec 001). Installed app, or a
+   desktop, or localhost: the sign-in screen until the player is signed in, then the game.
+2. **What the server stores per player:** a random player id, and for each passkey its credential
+   id, public key, signature counter and creation time. Nothing typed by the player that could
+   identify them (see open question 3).
+3. **Passkey checks happen on the server.** The server makes each challenge, accepts it once,
+   and rejects it after it expires. The browser never decides who is signed in.
+
+## Data
+
+Proposed, not final:
+
+- `players`: `id` (random), `created_at`.
+- `passkeys`: `credential_id`, `player_id`, `public_key`, `sign_count`, `created_at`.
+- `sessions`: `id` (random, stored hashed), `player_id`, `created_at`, `expires_at`.
+- Challenges: short-lived, single use (table or KV, to decide while building).
+
+## API
+
+Proposed, not final:
+
+| Method | Path | Request | Response | Errors |
+| ------ | ---- | ------- | -------- | ------ |
+| POST | `/api/auth/register/options` | none | passkey creation options | |
+| POST | `/api/auth/register/verify` | the new passkey | signed in (session cookie) | 400 bad or expired challenge |
+| POST | `/api/auth/login/options` | none | passkey request options | |
+| POST | `/api/auth/login/verify` | the passkey answer | signed in (session cookie) | 401 unknown passkey or bad signature |
+| GET | `/api/auth/me` | session cookie | `{ signedIn, playerId }` | |
+
+## UI
+
+- Sign-in screen: title, the icon, a "Create my farm" button (new passkey) and a "Sign in"
+  button (existing passkey). Exact wording to agree.
+
+## Edge cases
+
+- **Passkeys belong to the domain.** A passkey made on `peachyacres.2cgyzybd7r.workers.dev`
+  will not work on any other domain. Moving to a custom domain later would lock every player
+  out. The domain has to be decided before anyone makes a real passkey (open question 1).
+- The player cancels the Face ID prompt, or the device has no passkey support.
+- The player deletes the app: the session cookie is gone, the passkey is not; they sign in again.
+- A new phone: Apple and Google sync passkeys within their own devices. iPhone to Android does not
+  sync.
+- The player taps "Create my farm" twice and ends up with two farms.
+- Installed iPhone apps keep storage separate from Safari, so signing in in Safari does not sign
+  in the app.
+- Cloudflare request logs can hold IP addresses; keep logs off or minimal.
+
+## Acceptance criteria
+
+Written once the open questions are answered.
+
+## Open questions
+
+1. **Domain:** stay on the `workers.dev` address for good, or buy a custom domain before
+   passkeys go live? (Passkeys cannot move between domains.)
+2. **Lost passkey:** no recovery (the farm is gone), or a recovery code shown once at sign-up?
+3. **Name in the Passwords app:** iOS shows a name next to each saved passkey. A fixed label
+   ("Peachy Acres farmer"), or a farm name the player types (which could be a real name)?
+4. **How long a sign-in lasts** before Face ID is asked again.
+5. **Sign out:** needed now? There is no menu yet.
+6. **More than one passkey per farm** (for example an iPhone and an Android tablet): now or later?
+7. **Desktop:** allowed to sign in (a computer can use the phone's passkey through a QR code),
+   or phones only?

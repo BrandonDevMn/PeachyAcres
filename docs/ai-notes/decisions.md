@@ -2,6 +2,14 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Sign-in is passkeys only (spec 002, Draft)
+
+- Options discussed: passkeys, guest account on the device, Apple/Google sign-in, email links.
+  The user wants no personal info, passwords or cards stored, simple setup, works almost
+  anywhere. Claude suggested guest first plus passkey later; the user chose passkeys only.
+  Email was ruled out (personal info); Apple/Google ruled out (cost, setup, redirects in an
+  installed iPhone app).
+
 ## 2026-12-18: App icon is the user's pixel-art peach
 
 - Source art is in `frontend/art/peach-icon-source.png`; `frontend/scripts/make-icons.py`
