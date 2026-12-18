@@ -157,9 +157,8 @@ describe("AC-8: a cast", () => {
     await atPond();
     const started = Date.now();
     await userEvent.click(fishButton());
-    const motion = screen.getByTestId("motion");
-    expect(motion).toHaveAttribute("src", "/icons/item-fishing-pole.png");
-    expect(motion.className).toContain("rod-cast");
+    // Spec 028: the cast's own frames, not the item icon.
+    expect(screen.getByTestId("motion")).toHaveAttribute("src", "/icons/anim-cast-1.png");
     expect(fishButton()).toBeDisabled();
     expect(fishButton()).toHaveTextContent("Casting…");
     expect(await screen.findByText("You caught a Trout!", {}, { timeout: 3000 })).toBeInTheDocument();
@@ -300,13 +299,13 @@ describe("AC-11: Reduce Motion", () => {
     const css = readFileSync(path.join(import.meta.dirname, "../src/index.css"), "utf8");
     const calm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
     expect(calm).toMatch(/\.pond-ripple\s*{\s*animation: none;/);
-    expect(calm).toMatch(/\.rod-cast,\s*\.pick-swing\s*{\s*animation: none;/);
     expect(CALM_MS).toBeLessThan(MOTION_MS);
     reduceMotion(true);
     fakeServer();
     await atPond();
     const started = Date.now();
     await userEvent.click(fishButton());
+    expect(screen.queryByTestId("motion")).not.toBeInTheDocument(); // spec 028: no frames play
     await screen.findByText("You caught a Trout!");
     expect(Date.now() - started).toBeLessThan(MOTION_MS);
   });

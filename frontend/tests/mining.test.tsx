@@ -112,8 +112,7 @@ describe("AC-7: a swing", () => {
     expect(screen.getByTestId("scene").querySelector("img")?.getAttribute("src")).toBe("/scenes/sproutstone-tunnel-1.png");
     const started = Date.now();
     await userEvent.click(mineButton());
-    expect(screen.getByTestId("motion")).toHaveAttribute("src", "/icons/item-pickaxe.png");
-    expect(screen.getByTestId("motion").className).toContain("pick-swing");
+    expect(screen.getByTestId("motion")).toHaveAttribute("src", "/icons/anim-swing-1.png"); // spec 028
     expect(mineButton()).toHaveTextContent("Swinging…");
     expect(await screen.findByText("You found Stone!", {}, { timeout: 3000 })).toBeInTheDocument();
     expect(Date.now() - started).toBeGreaterThanOrEqual(MOTION_MS - 50);

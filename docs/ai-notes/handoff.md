@@ -49,7 +49,7 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   title; v0.12 Peachyville; v0.11 player page and menu pop-ups; v0.09 Crossroads, after setup
   (004), character (003) and passkey sign-in (002); v0.05 the pixel peach app icon; v0.04 removed
   the bottom menu. Issue 001 (iOS bottom gap) is closed: the strip is peach.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 451 frontend and 286 backend;
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 463 frontend and 286 backend;
   coverage 99.0% frontend, 99.6% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
 - The game has no gameplay yet. After sign-in, character and farm setup players land on the
   Crossroads (menu top bar: their icon left, small "Peachy Acres" above the menu name, menu icon
@@ -65,13 +65,10 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
    iPhone (specs 015 to 017).
 3. Still waiting on device checks for specs 002 to 012 (passkey sign-in on a fresh install and
    on a desktop, character and farm setup, menus, settings, profile, pixel icons).
-4. Art from the user's artist, first batch in (2026-12-18): places, characters and scenes are
-   live. Still to come: sheet 3 (items and interface) and sheet 4 (animation frames, for spec 028).
-   Earlier note: waiting on the user's art: they took `docs/art/brief.md` and the sheets in `docs/art/sheets/`
-   to another AI (all 64 icons, 16 scenes, and 8 new animation frames). When sheets come back:
-   `python3 frontend/scripts/import-art-sheet.py <sheet> <file>`, then `make-pixel-icons.py`,
-   look at them, run the tests, push. Spec 028 (4-frame cast and swing animations) stays Draft
-   until that art arrives (user: "wait for the art").
+4. Art from the user's artist is in (2026-12-18): every icon (places, characters, items,
+   interface, people) and the eight animation frames (spec 028 built: a farmer casting and
+   swinging, 4 frames of 250 ms). Scenes are the painted first-delivery ones (user's choice).
+   More art comes back through `docs/art/brief.md`, the sheets and the two importers.
 5. Also waiting on the user: 48 x 48 art for Crossroads and Peachyville, the edge-swipe-back spec,
    three more character icons, and when to start gameplay.
 

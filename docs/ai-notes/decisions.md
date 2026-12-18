@@ -2,6 +2,13 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Second art delivery; spec 028 built
+
+- The artist sent all five sheets exactly on the template (4x pixel grid, 32 colours). Imported
+  sheets 1-4 (72 icons). The user kept the painted 256 x 240 scenes over the new 128 x 120
+  two-frame ones (sharper; no ripple).
+- Spec 028 had waited for the art: the cast and swing now play the artist's four frames.
+
 ## 2026-12-18: First art from the user's artist
 
 - Sheets 1 (places) and 2 (characters) came back in the template's grid and imported cleanly.

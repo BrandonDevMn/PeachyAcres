@@ -84,3 +84,6 @@ Changed 2026-12-18: the user's artist redrew the places (21) and characters (21)
 `import-art-sheet.py`, and the eight scenes, imported with `import-scene-panels.py`. Scenes are now
 256 x 240 with up to 64 colours (painted scenes need the detail); both frames are the same picture
 until a second frame is drawn.
+Changed 2026-12-18 (second delivery): all icons are now the artist's, on an exact 4x pixel grid, plus
+the eight `anim-` frames (72 icons). The painted scenes from the first delivery stay (user's choice
+over the second delivery's 128 x 120 two-frame scenes).

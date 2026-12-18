@@ -137,41 +137,6 @@ a:active {
 .pond-ripple {
   animation: pond-flip 1.6s infinite;
 }
-/* Specs 020 and 025: one simple motion instead of dice (they made players dizzy). */
-@keyframes rod-cast {
-  0% {
-    transform: rotate(-35deg);
-  }
-  35% {
-    transform: rotate(-60deg);
-  }
-  70%,
-  100% {
-    transform: rotate(25deg);
-  }
-}
-.rod-cast {
-  transform-origin: 20% 85%;
-  animation: rod-cast 0.9s ease-out both;
-}
-@keyframes pick-swing {
-  0% {
-    transform: rotate(-20deg);
-  }
-  45% {
-    transform: rotate(-55deg);
-  }
-  75% {
-    transform: rotate(30deg);
-  }
-  100% {
-    transform: rotate(20deg);
-  }
-}
-.pick-swing {
-  transform-origin: 20% 85%;
-  animation: pick-swing 0.9s ease-in both;
-}
 .result-in {
   animation: peachy-fade-in 0.2s ease-out both;
 }
@@ -232,10 +197,6 @@ a:active {
   .pond-ripple {
     animation: none;
     opacity: 0;
-  }
-  .rod-cast,
-  .pick-swing {
-    animation: none;
   }
   .hint-bubble {
     animation: peachy-fade-in 0.15s ease-out 0.5s both;

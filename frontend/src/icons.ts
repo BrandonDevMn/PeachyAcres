@@ -43,6 +43,10 @@ export type GameIcon = (typeof GAME_ICONS)[number];
 export const PEOPLE_ICONS = ["gill", "rocky"] as const;
 export type PersonIcon = (typeof PEOPLE_ICONS)[number];
 
+/** Action animation frames, docs/specs/028-action-animations.md: 4 per action. */
+export const ANIM_ICONS = ["cast-1", "cast-2", "cast-3", "cast-4", "swing-1", "swing-2", "swing-3", "swing-4"] as const;
+export type AnimIcon = (typeof ANIM_ICONS)[number];
+
 /** The months, docs/specs/019-calendar.md. */
 export const MONTH_ICONS = ["sprong", "soomer", "fumble", "winturr"] as const;
 export type MonthIcon = (typeof MONTH_ICONS)[number];
@@ -53,6 +57,7 @@ export type IconName =
   | `month-${MonthIcon}`
   | `game-${GameIcon}`
   | `person-${PersonIcon}`
+  | `anim-${AnimIcon}`
   | `item-${(typeof ITEMS)[number]["id"]}`
   | `farm-${(typeof FARM_ICONS)[number]["id"]}`
   | `character-${(typeof ICON_IDS)[number]}`;
@@ -64,6 +69,7 @@ export const ALL_ICONS: readonly string[] = [
   ...MONTH_ICONS.map((id) => `month-${id}`),
   ...GAME_ICONS.map((id) => `game-${id}`),
   ...PEOPLE_ICONS.map((id) => `person-${id}`),
+  ...ANIM_ICONS.map((id) => `anim-${id}`),
   ...ITEMS.map(({ id }) => `item-${id}`),
   ...FARM_ICONS.map(({ id }) => `farm-${id}`),
   ...ICON_IDS.map((id) => `character-${id}`),
@@ -83,6 +89,7 @@ export function iconSrc(name: IconName): string {
 
 /** Icon ids that come from the server or shared lists as plain strings. */
 export const menuIcon = (id: MenuIcon) => iconSrc(`menu-${id}`);
+export const animIcon = (id: AnimIcon) => iconSrc(`anim-${id}`);
 export const personIcon = (id: PersonIcon) => iconSrc(`person-${id}`);
 export const gameIcon = (id: GameIcon) => iconSrc(`game-${id}`);
 export const monthIcon = (id: MonthIcon) => iconSrc(`month-${id}`);

@@ -3,17 +3,19 @@ import { ITEMS, type InventoryItem } from "@shared/items";
 import type { PlayerStats } from "@shared/types";
 import type { Activity } from "../activities";
 import { getInventory } from "../api";
-import { itemIcon, sceneSrc } from "../icons";
+import { animIcon, itemIcon, sceneSrc } from "../icons";
 
 // A pond or a tunnel, docs/specs/020-fishing.md, 021-seasonal-ponds.md and 025-mining.md. The
-// scene fills the top half; one press costs 10 energy; the tool moves once (a rod cast or a
-// pickaxe swing, about a second), then only the result shows. No dice and no roll numbers on
-// screen (user, 2026-12-18: the dice made players dizzy).
+// scene fills the top half; one press costs 10 energy; a 4-frame animation plays (a cast or a
+// pickaxe swing, spec 028), then only the result shows. No dice and no roll numbers on screen
+// (user, 2026-12-18: the dice made players dizzy).
 
 /** Energy one go costs (the server decides; this only greys out the button early). */
 export const ACT_ENERGY = 10;
-/** How long the cast or swing lasts before the result shows. */
-export const MOTION_MS = 1000;
+/** How long each animation frame shows (spec 028 rule 2). */
+export const FRAME_MS = 250;
+/** How long the cast or swing lasts before the result shows: four frames. */
+export const MOTION_MS = 4 * FRAME_MS;
 /** With Reduce Motion: no movement, a short pause and a fade. */
 export const CALM_MS = 300;
 
@@ -43,6 +45,8 @@ export default function ActivityScreen({
 }) {
   const [hasTool, setHasTool] = useState<boolean | null>(null);
   const [moving, setMoving] = useState(false);
+  // Which frame of the animation shows; null with Reduce Motion (spec 028 rule 4).
+  const [frame, setFrame] = useState<number | null>(null);
   const [shown, setShown] = useState<Shown>(null);
   const alive = useRef(true);
 
@@ -68,8 +72,22 @@ export default function ActivityScreen({
     if (disabled) return;
     setMoving(true);
     setShown(null);
+    const calm = prefersCalm();
+    // Spec 028 rule 2: the frames play in order, FRAME_MS each, then the last one holds.
+    let timer: number | undefined;
+    if (!calm) {
+      setFrame(0);
+      let next = 0;
+      timer = window.setInterval(() => {
+        next = Math.min(next + 1, activity.frames.length - 1);
+        if (alive.current) setFrame(next);
+      }, FRAME_MS);
+    }
     try {
-      const [answer] = await Promise.all([activity.act(), wait(prefersCalm() ? CALM_MS : MOTION_MS)]);
+      const [answer] = await Promise.all([activity.act(), wait(calm ? CALM_MS : MOTION_MS)]).finally(() => {
+        window.clearInterval(timer);
+        setFrame(null);
+      });
       if (!alive.current) return;
       if (answer.kind === "done") {
         onStats(answer.stats);
@@ -95,14 +113,17 @@ export default function ActivityScreen({
 
       <div className="flex min-h-28 flex-col items-center justify-center gap-1 text-center">
         {moving ? (
-          <img
-            data-testid="motion"
-            src={itemIcon(activity.tool)}
-            alt=""
-            width={72}
-            height={72}
-            className={`h-18 w-18 ${activity.motion === "cast" ? "rod-cast" : "pick-swing"}`}
-          />
+          frame !== null && (
+            <img
+              data-testid="motion"
+              data-frame={frame + 1}
+              src={animIcon(activity.frames[frame]!)}
+              alt=""
+              width={96}
+              height={96}
+              className="h-24 w-24"
+            />
+          )
         ) : shown && "found" in shown ? (
           <div role="status" className="result-in flex flex-col items-center gap-1">
             {shown.found ? (
