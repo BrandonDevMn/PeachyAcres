@@ -40,3 +40,13 @@ Bug: find cause -> update spec if wrong -> write failing test -> watch it fail -
 - Coverage thresholds are enforced in each `vitest.config.ts`: 100% for `backend/src/game/**`,
   90% or higher elsewhere. Never lower them or exclude files. Write the test.
 - Test files are named after the spec they cover. Every acceptance criterion has a test.
+
+## Images (user's rule, 2026-12-18)
+
+- **Never draw or generate images.** No new pixel art from scripts, no generated pictures. When a
+  feature needs art, list exactly what is needed (ids, sizes, what each shows) and ask the user;
+  they get it made and send it back. Import it with `frontend/scripts/import-art-sheet.py` or
+  `import-scene-panels.py` (add a sheet to `art_sheets.py` and regenerate the templates with
+  `make-art-sheets.py`). Until art arrives, show what exists (item icons, plain tiles).
+- The old drawing scripts (`draw-*.py`) are history: don't run them to make new art.
+

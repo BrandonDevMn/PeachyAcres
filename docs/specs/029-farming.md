@@ -24,7 +24,9 @@ and after 10 watered days harvested. Each crop grows only in its own season.
 - Seeds come from a new seller in town (spec 030), **10 Gold** each; **1 crop per slot**; crops
   sell for **40 Gold**.
 - **Water daily:** a crop ripens after **10 days on which it was watered**. Watering costs **1
-  energy per slot**, no tool; tap a slot or "Water all".
+  energy per slot**; tap a slot or "Water all".
+- **Watering needs a Watering can.** Nobody starts with one; Clementine (spec 030) gives a free
+  starter to anyone without one (like spec 027's poles and pickaxes).
 - **When its season ends, an unripe crop withers** and its slot is cleared. Ripe crops can still
   be harvested.
 
@@ -40,7 +42,9 @@ and after 10 watered days harvested. Each crop grows only in its own season.
    backpack. Planting costs no energy. If the player has no seed: "You need Strawberry seeds.
    Clementine sells them in Peachyville." In Winturr: "The ground is frozen. Nothing grows in
    Winturr."
-3. **Watering.** 1 energy per slot, once per slot per day, only growing (not ripe) crops. "Water
+3. **Watering.** Needs a Watering can in the backpack (else "You need a watering can. Clementine
+   has one for you in Peachyville."). 1 energy per slot, once per slot per day, only growing
+   (not ripe) crops. "Water
    all" waters every growing slot not yet watered today, in slot order, as many as the player's
    energy allows. Under 1 energy: "Too tired to water."
 4. **Growing and ripening.** Each day a crop is watered counts once. A crop is ripe the morning
@@ -54,12 +58,22 @@ and after 10 watered days harvested. Each crop grows only in its own season.
    the plant screen warns "Only {n} days left this season." but allows it.
 7. **The server owns it all:** what is planted, the days, the watering, the energy.
 
+## Art (the user supplies it; Claude doesn't draw or generate images)
+
+48 x 48 icons: `item-watering-can`, `item-strawberry-seeds`, `item-peach-seeds`,
+`item-pumpkin-seeds`, `item-strawberry`, `item-peach`, `item-pumpkin`; field slot pictures
+`field-soil`, `field-sprout`, `field-strawberry-plant`, `field-peach-plant`, `field-pumpkin-plant`
+(growing, after 5 days), `field-strawberry-ripe`, `field-peach-ripe`, `field-pumpkin-ripe`;
+`menu-field`. Until they arrive the field shows the item icons where they exist and plain
+coloured tiles otherwise.
+
 ## Data
 
 Migration `0008_field.sql`: table `field_slots (farm_id, slot 1-10, crop, planted_day,
 watered_days, last_watered_day)`, primary key (farm_id, slot). An empty slot has no row.
 
-New items: `strawberry-seeds`, `peach-seeds`, `pumpkin-seeds`, `strawberry`, `peach`, `pumpkin`.
+New items: `watering-can`, `strawberry-seeds`, `peach-seeds`, `pumpkin-seeds`, `strawberry`,
+`peach`, `pumpkin`.
 
 ## API
 
@@ -67,7 +81,7 @@ New items: `strawberry-seeds`, `peach-seeds`, `pumpkin-seeds`, `strawberry`, `pe
 | ------ | ---- | ------- | -------- | ------ |
 | GET | `/api/v1/me/field` | none | 200 `{ "slots": [{ "slot", "crop", "wateredDays", "wateredToday", "ripe" }] }` (10 slots) | 401 |
 | POST | `/api/v1/me/field/plantings` | `{ "slot": 3 }` | 200 `{ "slots", "items" }` | 400, 409 `slot_taken` / `no_seed` / `out_of_season` |
-| POST | `/api/v1/me/field/waterings` | `{ "slot": 3 }` or `{}` (all) | 200 `{ "slots", "stats", "watered": n }` | 409 `already_watered` / `too_tired` |
+| POST | `/api/v1/me/field/waterings` | `{ "slot": 3 }` or `{}` (all) | 200 `{ "slots", "stats", "watered": n }` | 409 `no_watering_can` / `already_watered` / `too_tired` |
 | POST | `/api/v1/me/field/harvests` | `{ "slot": 3 }` | 200 `{ "slots", "items", "harvested" }` | 409 `not_ripe` |
 
 All have player-isolation cases (spec 024).
@@ -77,13 +91,15 @@ All have player-isolation cases (spec 024).
 - [ ] AC-1: Pure logic: which crop grows in which month; ripe after 10 watered days and a new
       day; withering at season change; Water all stops at the energy left.
 - [ ] AC-2: Planting takes a seed and only this season's crop; Winturr and no seed are refused.
-- [ ] AC-3: Watering costs 1 energy per slot, once a day; Water all; too tired.
+- [ ] AC-3: Watering needs a Watering can and costs 1 energy per slot, once a day; Water all; too
+      tired.
 - [ ] AC-4: Harvesting a ripe slot adds the crop and empties the slot; unripe is refused.
 - [ ] AC-5: Unripe crops of a past season are gone when the field is read; ripe ones stay.
 - [ ] AC-6: The farm page shows the 10-slot field with empty, growing (n/10, drop or tick) and
       ripe slots, and the messages.
 - [ ] AC-7: Saving is atomic: two waterings at once never take energy twice or count a day twice.
-- [ ] AC-8: Shapes pinned; isolation cases; new art listed (seeds, crops, growth stages, soil).
+- [ ] AC-8: Shapes pinned; isolation cases; the new pictures listed (the user supplies them; see
+      Art).
 
 ## Open questions
 

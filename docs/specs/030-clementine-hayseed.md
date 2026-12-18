@@ -25,8 +25,10 @@ Catchphrase: "Water today, harvest someday!"
 Like Gill and Rocky (specs 023, 026, 027), with:
 
 1. **Peachyville** lists her third: "Clementine Hayseed", "Sells seeds, buys crops", her portrait
-   (straw hat, gardening gloves, a seed pouch; Bartholomew in the background).
-2. **For sale:** only **this season's** seeds, 10 Gold each, with "Buy 1 (10 Gold)" and "Buy 5
+   (`person-clementine`, supplied by the user: straw hat, gardening gloves, a seed pouch;
+   Bartholomew the scarecrow in the background).
+2. **For sale:** a starter **Watering can**, free to anyone without one (spec 027's rule: "Take
+   one (free)", or "You have one"); then only **this season's** seeds, 10 Gold each, with "Buy 1 (10 Gold)" and "Buy 5
    (50 Gold)". In Winturr: "The ground's frozen, dear. Come back in Sprong!" Not enough Gold: the
    button is greyed out; the server answers 409 `not_enough_gold`.
 3. **She buys** Strawberries, Peaches and Pumpkins for 40 Gold each (Sell 1 / Sell all).
@@ -48,7 +50,8 @@ priced items take Gold). New error `not_enough_gold`. Isolation cases (spec 024)
 ## Acceptance criteria
 
 - [ ] AC-1: Peachyville lists Clementine third; her page, bio pop-up, greeting and lines.
-- [ ] AC-2: She sells only this season's seeds at 10 Gold; none in Winturr.
+- [ ] AC-2: She gives a free starter Watering can to anyone without one, and sells only this
+      season's seeds at 10 Gold; no seeds in Winturr.
 - [ ] AC-3: Buying 1 or 5 takes 10 or 50 Gold and adds the seeds together; not enough Gold is
       refused and changes nothing; parallel buys never go below 0 Gold.
 - [ ] AC-4: She buys the three crops for 40 Gold each.
