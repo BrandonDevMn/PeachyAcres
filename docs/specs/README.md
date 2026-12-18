@@ -25,6 +25,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [002 Passkey sign-in](002-passkey-sign-in.md) | Built (on-device check pending) |
 | [003 Character creation](003-character-creation.md) | Built (on-device check pending) |
 | [004 Farm setup](004-farm-setup.md) | Built (on-device check pending) |
+| [005 Menus and the Crossroads](005-menus-crossroads.md) | Draft |
 
 ## Process
 
