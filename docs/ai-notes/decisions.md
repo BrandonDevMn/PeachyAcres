@@ -2,6 +2,13 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Spec 022 sleep
+
+- User: sleep any time, as often as wanted (the cost is a day); a Sleep row, a confirm sheet,
+  ~2 s starry night, then "Good morning!". One SQL update adds the day and refills both stats.
+- The app works out "tomorrow" for the confirm text with `dateFromDayCount` (display only; the
+  server's answer is what shows after waking).
+
 ## 2026-12-18: Spec 021 seasonal ponds
 
 - User: delete the Trout pond; one pond per month, each with Trout and its own fish; d100 51+

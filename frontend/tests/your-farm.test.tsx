@@ -29,7 +29,7 @@ describe("AC-1: the farm is the first path", () => {
 });
 
 describe("AC-2: the farm menu", () => {
-  it("is titled with the farm name, shows its picture, the back row first and Coming soon", async () => {
+  it("is titled with the farm name, shows its picture, the back row first and (spec 022) the Sleep row", async () => {
     await atCrossroads();
     await userEvent.click(goToFarm());
     expect(within(bar()).getByRole("heading", { name: "Bramble Farm" })).toBeInTheDocument();
@@ -39,7 +39,7 @@ describe("AC-2: the farm menu", () => {
     expect(images.map((i) => i.getAttribute("src"))).toEqual(["/icons/character-fox.png", "/icons/farm-cottage.png"]); // top-bar buttons
     const main = screen.getByRole("main");
     expect(within(main).getAllByRole("button")[0]).toBe(within(main).getByRole("button", { name: "Back to the Crossroads" }));
-    expect(within(main).getByText("Coming soon")).toBeInTheDocument();
+    expect(within(main).getByRole("button", { name: /Sleep/ })).toBeInTheDocument();
   });
 });
 
@@ -49,10 +49,10 @@ describe("AC-3: the farm pop-up", () => {
     await userEvent.click(goToFarm());
     await userEvent.click(within(bar()).getByRole("button", { name: "About your farm" }));
     expect(screen.getByRole("dialog", { name: "Bramble Farm" })).toHaveTextContent(
-      "Bramble Farm is your farm. Soon you will plant, water and harvest here.",
+      "Bramble Farm is your farm. Sleep here to get your energy and health back. Soon you will plant, water and harvest here.",
     );
     expect(farmMenu({ name: "X", iconSrc: "/x.png" })).toEqual({
-      info: { name: "X", aboutLabel: "About your farm", info: "X is your farm. Soon you will plant, water and harvest here." },
+      info: { name: "X", aboutLabel: "About your farm", info: "X is your farm. Sleep here to get your energy and health back. Soon you will plant, water and harvest here." },
       iconSrc: "/x.png",
       parent: "crossroads",
     });

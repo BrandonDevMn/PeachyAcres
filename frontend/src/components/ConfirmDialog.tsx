@@ -1,8 +1,9 @@
 import { useRef } from "react";
 import Sheet from "./Sheet";
 
-// A yes/no pop-up, used for "Delete everything?" (docs/specs/009-settings.md rule 3), shown as a
-// sheet (spec 014). Cancel, a tap outside, or Escape all mean no.
+// A yes/no pop-up, shown as a sheet (spec 014): "Delete everything?" (spec 009 rule 3, tone
+// "danger") and "Sleep until tomorrow?" (spec 022, tone "normal"). Cancel, a tap outside, or
+// Escape all mean no.
 export default function ConfirmDialog({
   title,
   text,
@@ -10,6 +11,7 @@ export default function ConfirmDialog({
   cancelLabel,
   onConfirm,
   onCancel,
+  tone = "danger",
 }: {
   title: string;
   text: string;
@@ -17,7 +19,9 @@ export default function ConfirmDialog({
   cancelLabel: string;
   onConfirm: () => void;
   onCancel: () => void;
+  tone?: "danger" | "normal";
 }) {
+  const danger = tone === "danger";
   // Which way the sheet was closed decides what happens once it has slid away.
   const confirmed = useRef(false);
 
@@ -25,7 +29,7 @@ export default function ConfirmDialog({
     <Sheet labelledBy="confirm-dialog-title" onClosed={() => (confirmed.current ? onConfirm() : onCancel())}>
       {(close) => (
         <>
-          <h2 id="confirm-dialog-title" className="text-xl font-bold text-red-700">
+          <h2 id="confirm-dialog-title" className={`text-xl font-bold ${danger ? "text-red-700" : "text-peach-600"}`}>
             {title}
           </h2>
           <p className="mt-3">{text}</p>
@@ -36,7 +40,7 @@ export default function ConfirmDialog({
                 confirmed.current = true;
                 close();
               }}
-              className="min-h-11 min-w-11 w-full rounded-xl bg-red-700 px-6 font-semibold text-white active:bg-red-600"
+              className={`min-h-11 min-w-11 w-full rounded-xl px-6 font-semibold text-white ${danger ? "bg-red-700 active:bg-red-600" : "bg-peach-600 active:bg-peach-500"}`}
             >
               {confirmLabel}
             </button>

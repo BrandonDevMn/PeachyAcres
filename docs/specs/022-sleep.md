@@ -1,6 +1,6 @@
 # 022 Sleep
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -64,20 +64,24 @@ Farm page: the Sleep row. A confirm sheet. A full-screen night, then the morning
 
 ## Acceptance criteria
 
-- [ ] AC-1: The farm page shows the Sleep row with its bed icon; the pop-up has the new text.
-- [ ] AC-2: The Sleep row opens the confirm sheet with the next date; "Not now" closes it and
+- [x] AC-1: The farm page shows the Sleep row with its bed icon; the pop-up has the new text.
+- [x] AC-2: The Sleep row opens the confirm sheet with the next date; "Not now" closes it and
       nothing changes.
-- [ ] AC-3: Sleeping adds a day and fills energy and health to their maximums, saved on the
+- [x] AC-3: Sleeping adds a day and fills energy and health to their maximums, saved on the
       server; the answer's shape is pinned by a test.
-- [ ] AC-4: Day 29 (Sprong 30) wakes on Soomer 01; day 119 (Winturr 30, Year 01) wakes on Sprong
+- [x] AC-4: Day 29 (Sprong 30) wakes on Soomer 01; day 119 (Winturr 30, Year 01) wakes on Sprong
       01, Year 02.
-- [ ] AC-5: The night shows for about 2 seconds, then "Good morning!" with the new date; "Start
+- [x] AC-5: The night shows for about 2 seconds, then "Good morning!" with the new date; "Start
       the day" returns to the farm page; the top bar shows the new date and full bars.
-- [ ] AC-6: After sleeping into a new month, Go fishing lists that month's pond.
-- [ ] AC-7: With Reduce Motion, no twinkle or float.
-- [ ] AC-8: The bed (row) and moon (night) icons are 48 x 48 pixel icons listed in `icons.ts`.
+- [x] AC-6: After sleeping into a new month, Go fishing lists that month's pond.
+- [x] AC-7: With Reduce Motion, no twinkle or float.
+- [x] AC-8: The bed (row) and moon (night) icons are 48 x 48 pixel icons listed in `icons.ts`.
+
+Tests: `backend/tests/game/sleep.test.ts`, `backend/tests/routes/sleep.test.ts`,
+`frontend/tests/sleep.test.tsx`. Code: `backend/src/game/sleep.ts`, `backend/src/routes/sleep.ts`,
+`frontend/src/components/SleepNight.tsx`, the farm page and sleep steps in `frontend/src/App.tsx`.
+Icons: `frontend/scripts/draw-sleep-art.py`. The confirm sheet gained a normal (peach) tone.
 
 ## Open questions
 
-1. **To confirm at approval:** the texts (row line, confirm sheet, "Good morning!", "Start the
-   day") and replacing the farm page's "Coming soon" with the Sleep row.
+None. Approved as written.

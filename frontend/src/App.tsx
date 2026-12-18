@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Character, FarmProfile } from "@shared/types";
-import { OUTDATED_EVENT, RATE_LIMITED_EVENT, getCharacter, getFarm, getHealth, getSession, prefetchInventory } from "./api";
+import type { Character, FarmProfile, GameDate } from "@shared/types";
+import { OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getSession, prefetchInventory } from "./api";
 import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
 import { BACK_TO, PAGES, farmMenu, pondMenu, type Page } from "./menus";
@@ -8,6 +8,9 @@ import { pondFor } from "@shared/ponds";
 import { farmIcon, menuIcon } from "./icons";
 import ShareButton from "./components/ShareButton";
 import FishingScreen from "./components/FishingScreen";
+import ConfirmDialog from "./components/ConfirmDialog";
+import { Morning, Night } from "./components/SleepNight";
+import { dateFromDayCount, formatDate } from "./calendar";
 import { hintSeen, markHintSeen } from "./pwa/hints";
 import MenuItemRow, { BackRow } from "./components/MenuItemRow";
 import CharacterScreen from "./components/CharacterScreen";
@@ -67,6 +70,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [attempt, setAttempt] = useState(0);
   const [player, setPlayer] = useState<Character | null>(null);
   const [farm, setFarm] = useState<FarmProfile | null>(null);
+  // Spec 022: sleeping at the farm. confirm (the sheet), night (the cover), morning (new date).
+  const [sleepStep, setSleepStep] = useState<null | "confirm" | "night" | GameDate>(null);
   // Spec 015: the one-time "Tap to see your page" hint.
   const [showHint, setShowHint] = useState(() => !hintSeen());
   const [page, setPage] = useState<Page>("crossroads");
@@ -146,6 +151,20 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       setShowHint(false);
     }
     setPage(next);
+  };
+
+  // Spec 022 rule 4: the night lasts about 2 seconds (longer only if the server is slow).
+  const goToSleep = async () => {
+    setSleepStep("night");
+    const calm = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try {
+      const [woke] = await Promise.all([sleep(), new Promise((r) => window.setTimeout(r, calm ? CALM_NIGHT_MS : NIGHT_MS))]);
+      setPlayer((p) => (p ? { ...p, stats: woke.stats, date: woke.date } : p));
+      setSleepStep(woke.date);
+    } catch {
+      setSleepStep(null);
+      goOffline();
+    }
   };
 
   // After "Delete everything" (spec 009): forget the player and start from the top later.
@@ -350,6 +369,18 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             <SettingsScreen onInfo={() => go("info")} onDeleted={onDeleted} onOffline={goOffline} />
           ) : page === "info" ? (
             <InfoScreen />
+          ) : page === "farm" ? (
+            // Spec 022 rule 1: the farm's first action.
+            <ul aria-label="Farm" className="flex flex-col gap-3">
+              <li>
+                <MenuItemRow
+                  iconSrc={menuIcon("sleep")}
+                  name="Sleep"
+                  description="Rest until tomorrow"
+                  onClick={() => setSleepStep("confirm")}
+                />
+              </li>
+            </ul>
           ) : (
             <p role="status" className="pt-5 text-center text-stone-600">
               {STATUS_TEXT.online}
@@ -362,9 +393,26 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         </p>
       )}
       </div>
+      {sleepStep === "confirm" && (
+        <ConfirmDialog
+          tone="normal"
+          title="Sleep until tomorrow?"
+          text={`Your energy and health fill up, and it becomes ${formatDate(dateFromDayCount((player?.date?.dayCount ?? 0) + 1))}.`}
+          confirmLabel="Sleep"
+          cancelLabel="Not now"
+          onConfirm={() => void goToSleep()}
+          onCancel={() => setSleepStep(null)}
+        />
+      )}
+      {sleepStep === "night" && <Night />}
+      {sleepStep !== null && typeof sleepStep === "object" && <Morning date={sleepStep} onStart={() => setSleepStep(null)} />}
     </AppShell>
   );
 }
+
+/** How long the night lasts (spec 022 rule 4), and with Reduce Motion (rule 6). */
+export const NIGHT_MS = 2000;
+export const CALM_NIGHT_MS = 600;
 
 /** How deep a menu page is: the Crossroads is 0, your page 1, Inventory 2 (spec 014). */
 function depth(page: Page): number {

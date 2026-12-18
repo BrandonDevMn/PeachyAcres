@@ -112,7 +112,7 @@ export function farmMenu(farm: { name: string; iconSrc: string }): PageConfig {
     info: {
       name: farm.name,
       aboutLabel: "About your farm",
-      info: `${farm.name} is your farm. Soon you will plant, water and harvest here.`,
+      info: `${farm.name} is your farm. Sleep here to get your energy and health back. Soon you will plant, water and harvest here.`,
     },
     iconSrc: farm.iconSrc,
     parent: "crossroads",

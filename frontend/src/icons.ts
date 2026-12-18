@@ -19,6 +19,8 @@ export const MENU_ICONS = [
   "sizzlewater-pond",
   "tumbleleaf-pond",
   "shiverdeep-pond",
+  // Spec 022.
+  "sleep",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 
@@ -27,7 +29,7 @@ export const STAT_ICONS = ["energy", "health"] as const;
 export type StatIcon = (typeof STAT_ICONS)[number];
 
 /** Pieces of mini games: the d10 die, docs/specs/020-fishing.md. */
-export const GAME_ICONS = ["d10", "d6"] as const;
+export const GAME_ICONS = ["d10", "d6", "moon"] as const;
 export type GameIcon = (typeof GAME_ICONS)[number];
 
 /** The months, docs/specs/019-calendar.md. */

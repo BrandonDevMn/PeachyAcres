@@ -10,6 +10,7 @@ import type {
   ApiErrorBody,
   CastRequest,
   CastResponse,
+  SleepResponse,
 } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { InventoryItem } from "@shared/items";
@@ -161,6 +162,13 @@ export async function castLine(spotId: CastRequest["spotId"]): Promise<CastResul
   }
   if (!res.ok) throw new Error(`Cast failed: ${res.status}`);
   return { kind: "cast", result: (await res.json()) as CastResponse };
+}
+
+/** Sleep at the farm (spec 022): a day passes, energy and health fill up. */
+export async function sleep(): Promise<SleepResponse> {
+  const res = await post("/me/sleep");
+  if (!res.ok) throw new Error(`Sleep failed: ${res.status}`);
+  return (await res.json()) as SleepResponse;
 }
 
 export async function getFarm(): Promise<FarmProfile | null> {

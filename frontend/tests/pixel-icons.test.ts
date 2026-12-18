@@ -27,7 +27,7 @@ function pngInfo(file: string) {
 
 describe("AC-1: one folder, one list", () => {
   it("has exactly one icon file per listed icon", () => {
-    expect(ALL_ICONS).toHaveLength(51); // 33 + 2 stats (018) + 4 months (019) + 3 fishing (020) + 9 ponds, fish, d6 (021)
+    expect(ALL_ICONS).toHaveLength(53); // 33 + 2 stats (018) + 4 months (019) + 3 fishing (020) + 9 ponds, fish, d6 (021) + bed, moon (022)
     expect(readdirSync(iconsDir).sort()).toEqual(ALL_ICONS.map((id) => `${id}.png`).sort());
   });
 

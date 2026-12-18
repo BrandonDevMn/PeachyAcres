@@ -10,6 +10,17 @@ export const MONTH_NAMES: Record<Month, string> = {
   winturr: "Winturr",
 };
 
+const MONTH_ORDER: readonly Month[] = ["sprong", "soomer", "fumble", "winturr"];
+
+/**
+ * The date a day count falls on (spec 019 rule 1). The server owns the calendar; the app uses
+ * this only to say what tomorrow will be before asking it (spec 022 rule 2).
+ */
+export function dateFromDayCount(dayCount: number): GameDate {
+  const inYear = dayCount % 120;
+  return { dayCount, year: Math.floor(dayCount / 120) + 1, month: MONTH_ORDER[Math.floor(inYear / 30)]!, day: (inYear % 30) + 1 };
+}
+
 const two = (n: number) => String(n).padStart(2, "0");
 
 /** "Sprong 01, Year 01". */

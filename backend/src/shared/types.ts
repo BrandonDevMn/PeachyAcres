@@ -53,6 +53,15 @@ export interface CastResponse {
   stats: PlayerStats;
 }
 
+// Sleep, docs/specs/022-sleep.md.
+
+export interface SleepResponse {
+  /** Energy and health after sleeping: both full. */
+  stats: PlayerStats;
+  /** The new date, one day later. */
+  date: GameDate;
+}
+
 // Calendar, docs/specs/019-calendar.md.
 
 export type Month = "sprong" | "soomer" | "fumble" | "winturr";

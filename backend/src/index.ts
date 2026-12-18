@@ -11,6 +11,7 @@ import { characterRoutes, cryptoRandomInt } from "./routes/character";
 import { farmRoutes } from "./routes/farm";
 import { fishingRoutes } from "./routes/fishing";
 import { inventoryRoutes } from "./routes/inventory";
+import { sleepRoutes } from "./routes/sleep";
 import { BUILD_INFO } from "./shared/build-info";
 import type { HealthResponse, SignedInResponse } from "./shared/types";
 
@@ -67,6 +68,7 @@ export function createApp(
   me.route("/farm", farmRoutes(now, randomInt));
   me.route("/inventory", inventoryRoutes());
   me.route("/fishing", fishingRoutes(randomInt));
+  me.route("/sleep", sleepRoutes());
   v1.route("/me", me);
 
   app.route("/api/v1", v1);

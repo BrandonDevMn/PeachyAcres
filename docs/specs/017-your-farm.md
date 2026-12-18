@@ -63,3 +63,6 @@ Tests: `frontend/tests/your-farm.test.tsx`. Code: `farmMenu()` in `frontend/src/
 ## Open questions
 
 None. Approved as written.
+
+Changed 2026-12-18 (spec 022): the farm page shows a Sleep row instead of "Coming soon", and the farm
+pop-up mentions sleeping.
