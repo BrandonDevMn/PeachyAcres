@@ -43,6 +43,17 @@ body {
   touch-action: manipulation;
 }
 
+/*
+ * Installed app only (spec 001 AC-17): iOS leaves a strip under the web view. Colour the page
+ * behind the game peach so that strip matches the top bar instead of showing cream.
+ */
+@media (display-mode: standalone) {
+  html,
+  body {
+    background: var(--color-peach-600);
+  }
+}
+
 /* iOS zooms the page when a focused field uses text smaller than 16px. */
 input,
 textarea,

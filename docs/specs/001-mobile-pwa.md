@@ -111,6 +111,10 @@ None. No new endpoints.
 - [x] AC-11: The page itself cannot scroll or bounce: `html` and `body` are locked to the
       screen, the app fills them, and only the content area scrolls, with overscroll contained.
       (Added 2026-12-18 after the on-device check showed the whole page rubber-banding.)
+- [x] AC-17: In the installed app the page behind the game (`html` and `body`) and the manifest
+      `background_color` (launch screen) are peach (#c4552f), so the strip iOS leaves under the
+      web view is peach instead of cream. Browser tabs and desktops keep cream. (Asked by the
+      user 2026-12-18; the fade iOS draws behind the status bar stays: it is iOS's, not ours.)
 - [ ] AC-12: The app fills the whole screen with no gap: the app shell and the install page are
       pinned to all four screen edges (`position: fixed; inset: 0`) and do not get their height
       from a chain of percentage heights. The bottom menu's bottom edge is the bottom of the

@@ -8,7 +8,8 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   and the built frontend). Every push to `main` builds, tests and deploys it.
 - **No more version numbers** (spec 009): builds are identified by an automatic stamp (build time
   + short commit) on Settings > Info. Latest work: Settings (Info, Source code link, Delete my
-  character). Spec 010 Profile is approved and next. Before that, v0.14: inventory (spec 008). Your page lists an Inventory row (backpack)
+  character). Next: API rules spec (user chose), then Profile (010, approved), then the icon plan
+  (real small-grid pixel art; show the user a comparison first). Before that, v0.14: inventory (spec 008). Your page lists an Inventory row (backpack)
   that opens a 3-wide grid of item tiles. New characters start with 10 Gold and 1 Fishing pole
   (saved together with the character). The user's test farm has an empty backpack (their choice).
   The placeholder tables and `crops.ts` are gone (migration 0005, applied live). v0.13: your page's top-right icon is the waving farmer; "back" is now the

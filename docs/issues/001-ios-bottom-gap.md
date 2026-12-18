@@ -34,6 +34,10 @@ room for the menu top bar; bring back `frontend/src/pwa/viewport.ts` from git hi
 - v0.02 (shell given an inline `height: 956px`): the shell is taller than the web view, so the
   menu bar is cut off. Only the 34 points of white safe-area padding show above the strip.
 
+**2026-12-18:** the user chose to fill the strip with peach (spec 001 AC-17): `html`/`body` peach in
+installed mode, and the manifest `background_color` peach. Waiting for a screenshot. iOS draws a
+light fade behind the status bar at the top; the user chose to leave it (web pages can't remove it).
+
 ## What we tried
 
 | Build | Change | Result |

@@ -37,7 +37,8 @@ describe("AC-1: web app manifest", () => {
 
   it("uses the warm peach and cream colors", () => {
     expect(manifest.theme_color).toBe("#c4552f");
-    expect(manifest.background_color).toBe("#fff8ef");
+    // Peach since spec 001 AC-17: the launch screen and the strip under the web view.
+    expect(manifest.background_color).toBe("#c4552f");
   });
 
   it("lists 192 and 512 pixel icons, including a maskable one", () => {

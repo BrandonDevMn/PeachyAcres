@@ -2,6 +2,16 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Peach strip, iOS fade stays, API next
+
+- The strip iOS leaves under the web view is now peach in the installed app (html/body peach under
+  `display-mode: standalone`, manifest `background_color` peach, which also colours the launch
+  screen; user chose both). Spec 001 AC-17.
+- The light fade behind the status bar is iOS 26's own; the user chose to leave it rather than try
+  a solid status bar (that needs a reinstall and may not work).
+- Next: an API rules spec (`/api/v1`, error codes, compatibility rules). The user chose to switch
+  addresses at once, not keep the old ones alive. Then Profile (010), then the icon plan.
+
 ## 2026-12-18: Spec 009 settings, build stamps instead of version numbers
 
 - Settings (under Inventory on your page): Info (build stamps), Source code link, Delete my
