@@ -21,7 +21,7 @@ Test files are named after the feature: `farming.test.ts`.
 
 | Spec | Status |
 | ---- | ------ |
-| [001 Mobile layout and PWA](001-mobile-pwa.md) | Changed (bottom gap on iPhone open: docs/issues/001) |
+| [001 Mobile layout and PWA](001-mobile-pwa.md) | Built (AC-9 on-device checklist pending) |
 | [002 Passkey sign-in](002-passkey-sign-in.md) | Built (on-device check pending) |
 | [003 Character creation](003-character-creation.md) | Built (on-device check pending) |
 | [004 Farm setup](004-farm-setup.md) | Built (on-device check pending) |
@@ -32,7 +32,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [009 Settings](009-settings.md) | Built (on-device check pending) |
 | [010 Profile](010-profile.md) | Built (on-device check pending) |
 | [011 API rules](011-api-rules.md) | Built |
-| [012 Pixel-art icons](012-pixel-icons.md) | Built (old folders to delete next release) |
+| [012 Pixel-art icons](012-pixel-icons.md) | Built |
 
 ## Process
 

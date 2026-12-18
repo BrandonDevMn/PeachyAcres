@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ALL_ICONS, characterIcon, farmIcon, iconSrc, itemIcon, menuIcon } from "../src/icons";
 
-// Covers docs/specs/012-pixel-icons.md, AC-1, AC-3 and AC-5. AC-2 and AC-6 are checked by every
+// Covers docs/specs/012-pixel-icons.md, AC-1, AC-3 and AC-5 (now: the old folders are gone). AC-2 and AC-6 are checked by every
 // screen's tests, which now expect /icons/<id>.png. AC-4 (hand-made art wins) is in the script.
 
 const publicDir = path.resolve(import.meta.dirname, "../public");
@@ -56,8 +56,8 @@ describe("AC-3: crisp scaling", () => {
   });
 });
 
-describe("AC-5: old images stay for one release", () => {
-  it.each(["characters", "farms", "items", "menus"])("public/%s still exists", (dir) => {
-    expect(existsSync(path.join(publicDir, dir))).toBe(true);
+describe("AC-5: old images removed in the follow-up release", () => {
+  it.each(["characters", "farms", "items", "menus"])("public/%s is gone", (dir) => {
+    expect(existsSync(path.join(publicDir, dir))).toBe(false);
   });
 });

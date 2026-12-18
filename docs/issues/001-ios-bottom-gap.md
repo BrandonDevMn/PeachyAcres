@@ -1,6 +1,8 @@
 # 001 iOS bottom gap in the installed app
 
-**Status:** Open, **parked by the user on 2026-12-18** ("ditch the bottom bar for now and move on,
+**Status:** Solved 2026-12-18 by a workaround: the strip is coloured peach (spec 001 AC-17), and
+the user confirmed on the iPhone that it looks right. iOS still ends the web view above the screen
+bottom; we stopped fighting that. Earlier status: open, **parked by the user on 2026-12-18** ("ditch the bottom bar for now and move on,
 we'll come back to it"). The bottom menu was removed in v0.04 (spec 001, AC-16). Do not work on
 this again until the user brings it back. The height readout (AC-15) was removed in v0.09 to make
 room for the menu top bar; bring back `frontend/src/pwa/viewport.ts` from git history (commit

@@ -1,6 +1,6 @@
 # 012 Pixel-art icons
 
-**Status:** Built (2026-12-18; old image folders to delete in a later release)
+**Status:** Built (2026-12-18; old image folders deleted in the follow-up release)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -56,9 +56,10 @@ Built: 33 icons at about 1.3 KB each (was about 4 MB in all). List: `frontend/sr
 Script: `frontend/scripts/make-pixel-icons.py` (inputs `frontend/art/cut/<id>.png`, overrides
 `frontend/art/pixel/<id>.png`). Tests: `frontend/tests/pixel-icons.test.ts`.
 
-**Follow-up release:** delete `frontend/public/{characters,farms,items,menus}` and the old cutting
-scripts (`make-character-icons.py`, `make-farm-icons.py`, `make-menu-icons.py`; `art/cut` keeps
-their output), and change AC-5's test to check the folders are gone.
+**Follow-up release (done 2026-12-18):** deleted `frontend/public/{characters,farms,items,menus}`
+and the old cutting scripts (`make-character-icons.py`, `make-farm-icons.py`, `make-menu-icons.py`);
+`art/cut` keeps their output. AC-5's test now checks the folders are gone. Icon paths and scripts
+named in specs 003 to 010 are replaced by this spec.
 
 ## Open questions
 

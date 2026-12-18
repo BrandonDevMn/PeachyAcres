@@ -1,6 +1,6 @@
 # 001 Mobile layout and PWA
 
-**Status:** Changed (bottom gap NOT solved: see `docs/issues/001-ios-bottom-gap.md`; AC-14 reverted in v0.03, AC-12 and AC-9 on-device checks pending)
+**Status:** Built (bottom gap solved by a workaround, issue 001; AC-9 on-device checklist pending)
 **Last updated:** 2026-12-18
 **Tests:** `frontend/tests/mobile-pwa/` and `frontend/tests/App.test.tsx`
 
@@ -115,7 +115,8 @@ None. No new endpoints.
       `background_color` (launch screen) are peach (#c4552f), so the strip iOS leaves under the
       web view is peach instead of cream. Browser tabs and desktops keep cream. (Asked by the
       user 2026-12-18; the fade iOS draws behind the status bar stays: it is iOS's, not ours.)
-- [ ] AC-12: The app fills the whole screen with no gap: the app shell and the install page are
+- [x] AC-12: ~~Replaced by AC-17 (issue 001 solved by colouring the strip; confirmed on the device
+      2026-12-18).~~ The app fills the whole screen with no gap: the app shell and the install page are
       pinned to all four screen edges (`position: fixed; inset: 0`) and do not get their height
       from a chain of percentage heights. The bottom menu's bottom edge is the bottom of the
       screen. (Added 2026-12-18: on the device a cream strip about 60 points tall showed under

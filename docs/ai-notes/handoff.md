@@ -11,8 +11,7 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   character). API moved to /api/v1 with error codes and compatibility rules (spec 011, see
   CLAUDE.md). Profile (010) is built: your page lists Inventory, Profile, Settings.
   Spec 012 pixel-art icons is built: 33 icons, 48 x 48, in `frontend/public/icons`, listed in
-  `frontend/src/icons.ts`. **Next release must delete the old image folders and cutting scripts**
-  (see spec 012). Crossroads and Peachyville are marked for redrawing; the user can send 48 x 48
+  `frontend/src/icons.ts`. The old image folders and cutting scripts are deleted (follow-up release). Crossroads and Peachyville are marked for redrawing; the user can send 48 x 48
   art for any icon (drop it in `frontend/art/pixel/<id>.png`, rerun the script). Before that, v0.14: inventory (spec 008). Your page lists an Inventory row (backpack)
   that opens a 3-wide grid of item tiles. New characters start with 10 Gold and 1 Fishing pole
   (saved together with the character). The user's test farm has an empty backpack (their choice).

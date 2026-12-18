@@ -18,6 +18,14 @@ Game bugs we have hit, newest first. Every entry follows the test-driven bug wor
 
 ## Log
 
+## 2026-12-18: Bottom strip solved by a workaround (issue 001)
+
+- **Outcome:** after several fixes failed (pinning, screen-height sizing), the user removed the bottom
+  menu (v0.04) and later asked for the strip to be peach. `html`/`body` peach under
+  `display-mode: standalone` plus a peach manifest `background_color` did it; confirmed on the device.
+- **Lesson:** when the platform owns the problem (iOS sizing the installed web view), design around it
+  instead of fighting it, and ask the user early which outcome they care about.
+
 ## 2026-12-18: Cream strip under the bottom menu in the installed app
 
 - **Symptom:** in the Home Screen app at rest, the white menu stopped about 60 points above
