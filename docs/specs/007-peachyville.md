@@ -1,6 +1,6 @@
 # 007 Peachyville
 
-**Status:** Draft
+**Status:** Built (2026-12-18, v0.12; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -45,14 +45,17 @@ Cut from the reference art like the Crossroads icon (rounded tile, transparent c
 
 ## Acceptance criteria
 
-- [ ] AC-1: The Crossroads shows a "Go to Peachyville" row with its icon and description, and
+- [x] AC-1: The Crossroads shows a "Go to Peachyville" row with its icon and description, and
       "More paths coming soon." under the list.
-- [ ] AC-2: Tapping the row opens Peachyville: "‹ Crossroads" above "Peachyville", the Peachyville
+- [x] AC-2: Tapping the row opens Peachyville: "‹ Crossroads" above "Peachyville", the Peachyville
       icon at the right, "Coming soon" in the content.
-- [ ] AC-3: The Peachyville icon opens its pop-up with the Peachyville text.
-- [ ] AC-4: "‹ Crossroads" returns to the Crossroads; your icon opens your page from Peachyville.
-- [ ] AC-5: Rows and buttons are at least 44 x 44 points.
-- [ ] AC-6: With the database down, the Crossroads shows the closed message and no rows.
+- [x] AC-3: The Peachyville icon opens its pop-up with the Peachyville text.
+- [x] AC-4: "‹ Crossroads" returns to the Crossroads; your icon opens your page from Peachyville.
+- [x] AC-5: Rows and buttons are at least 44 x 44 points.
+- [x] AC-6: With the database down, the Crossroads shows the closed message and no rows.
+
+Tests: `frontend/tests/peachyville.test.tsx`. Row: `frontend/src/components/MenuItemRow.tsx`. Icon:
+`frontend/scripts/make-menu-icons.py` (now cuts both menu icons).
 
 ## Open questions
 

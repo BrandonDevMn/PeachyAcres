@@ -1,0 +1,103 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import App from "../src/App";
+import { PEACHYVILLE } from "../src/menus";
+
+// Covers docs/specs/007-peachyville.md, AC-1 to AC-6.
+
+vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
+
+function fakeServer(db = true) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      if (url === "/api/auth/me") return Response.json({ signedIn: true });
+      if (url === "/api/character") return Response.json({ character: { userName: "SunnyPeach42", iconId: "fox" } });
+      if (url === "/api/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
+      if (url === "/api/health") return Response.json({ ok: true, db });
+      throw new Error(`unexpected ${url}`);
+    }),
+  );
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+async function atCrossroads(db = true) {
+  fakeServer(db);
+  render(<App />);
+  await screen.findByRole("heading", { name: "Crossroads" });
+}
+
+const bar = () => screen.getByRole("banner");
+const goToPeachyville = () => screen.getByRole("button", { name: /Go to Peachyville/ });
+
+describe("AC-1: the Crossroads lists Go to Peachyville", () => {
+  it("as a row with icon, name and description, then the more-paths note", async () => {
+    await atCrossroads();
+    const list = screen.getByRole("list", { name: "Paths" });
+    const rows = within(list).getAllByRole("button");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toHaveTextContent("Go to Peachyville");
+    expect(rows[0]).toHaveTextContent("The town square, shops and neighbours");
+    expect(rows[0]!.querySelector("img")?.getAttribute("src")).toBe("/menus/peachyville.png");
+    expect(screen.getByText("More paths coming soon.")).toBeInTheDocument();
+  });
+});
+
+describe("AC-2: Peachyville", () => {
+  it("opens with ‹ Crossroads above Peachyville, its icon, and Coming soon", async () => {
+    await atCrossroads();
+    await userEvent.click(goToPeachyville());
+    expect(within(bar()).getByRole("heading", { name: "Peachyville" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("button", { name: "Back to the Crossroads" })).toHaveTextContent("‹ Crossroads");
+    const images = within(bar()).getAllByRole("img");
+    expect(images.map((i) => i.getAttribute("src"))).toEqual(["/characters/fox.png", "/menus/peachyville.png"]);
+    expect(screen.getByText("Coming soon")).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Paths" })).not.toBeInTheDocument();
+  });
+});
+
+describe("AC-3: the Peachyville pop-up", () => {
+  it("explains the town", async () => {
+    await atCrossroads();
+    await userEvent.click(goToPeachyville());
+    await userEvent.click(within(bar()).getByRole("button", { name: "About Peachyville" }));
+    expect(screen.getByRole("dialog", { name: "Peachyville" })).toHaveTextContent(PEACHYVILLE.info);
+    expect(PEACHYVILLE.info).toBe(
+      "Peachyville is the town down the road from your farm. Soon you will shop, trade and meet your neighbours here.",
+    );
+  });
+});
+
+describe("AC-4: getting around", () => {
+  it("‹ Crossroads goes back; your icon opens your page from Peachyville", async () => {
+    await atCrossroads();
+    await userEvent.click(goToPeachyville());
+    await userEvent.click(within(bar()).getByRole("button", { name: "Back to the Crossroads" }));
+    expect(within(bar()).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
+    await userEvent.click(goToPeachyville());
+    await userEvent.click(within(bar()).getByRole("button", { name: "Open your page" }));
+    expect(within(bar()).getByRole("heading", { name: "SunnyPeach42" })).toBeInTheDocument();
+  });
+});
+
+describe("AC-5: tap targets", () => {
+  it("the row and every top-bar button are at least 44 x 44 points", async () => {
+    await atCrossroads();
+    for (const b of screen.getAllByRole("button")) {
+      expect(b.className, b.getAttribute("aria-label") ?? b.textContent ?? "").toContain("min-h-11");
+      expect(b.className).toContain("min-w-11");
+    }
+    await userEvent.click(goToPeachyville());
+    for (const b of within(bar()).getAllByRole("button")) expect(b.className).toContain("min-h-11");
+  });
+});
+
+describe("AC-6: database down", () => {
+  it("shows the closed message and no rows", async () => {
+    await atCrossroads(false);
+    expect(screen.getByText("The farm is closed. Try again soon.")).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Paths" })).not.toBeInTheDocument();
+  });
+});

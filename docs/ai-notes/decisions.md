@@ -2,6 +2,13 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Spec 007 Peachyville
+
+- Menu items are rows (icon 56 pt, bold name, one line, ›), the pattern for all menus. The user
+  chose rows over picture tiles and full-width cards.
+- Pages are still app state in `App.tsx` (`crossroads | player | peachyville`). With a few more
+  menus, move to a small menu registry or a router instead of growing the if/else.
+
 ## 2026-12-18: Spec 006 player page and menu info
 
 - Top-left icon opens the player page ("Coming soon"); its bar is your icon, "‹ Crossroads" above

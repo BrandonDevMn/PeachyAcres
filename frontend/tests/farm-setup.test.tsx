@@ -56,7 +56,7 @@ describe("AC-1: who sees the farm screen", () => {
     fakeServer({ character: CHARACTER, farm: null, names: ["Bramble Farm"] });
     render(<App />);
     expect(await screen.findByRole("heading", { name: "Choose your farm" })).toBeInTheDocument();
-    expect(screen.queryByText("Coming soon")).not.toBeInTheDocument();
+    expect(screen.queryByText("More paths coming soon.")).not.toBeInTheDocument();
   });
 
   it("not a farm without a character: the character screen comes first", async () => {
@@ -69,7 +69,7 @@ describe("AC-1: who sees the farm screen", () => {
   it("not a farm that is set up", async () => {
     fakeServer({ character: CHARACTER, farm: { name: "Oak Acres", iconId: "cottage" }, names: [] });
     render(<App />);
-    expect(await screen.findByText("Coming soon")).toBeInTheDocument();
+    expect(await screen.findByText("More paths coming soon.")).toBeInTheDocument();
   });
 
   it("follows straight on from creating the character", async () => {
@@ -121,7 +121,7 @@ describe("AC-5: Move in", () => {
     await screen.findByText("Bramble Farm");
     await userEvent.click(screen.getByRole("button", { name: "Desert oasis" }));
     await userEvent.click(moveIn());
-    expect(await screen.findByText("Coming soon")).toBeInTheDocument();
+    expect(await screen.findByText("More paths coming soon.")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/farm",
       expect.objectContaining({ method: "POST", body: JSON.stringify({ name: "Bramble Farm", iconId: "desert-oasis" }) }),

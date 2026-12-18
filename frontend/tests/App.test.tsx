@@ -61,7 +61,7 @@ describe("App", () => {
   it("says the farm is open when the server and database are healthy", async () => {
     mockFetch(async () => Response.json({ ok: true, db: true }));
     render(<App />);
-    expect(await screen.findByText("Coming soon")).toBeInTheDocument();
+    expect(await screen.findByText("More paths coming soon.")).toBeInTheDocument();
   });
 
   it("says the farm is closed when the database is down", async () => {
@@ -77,7 +77,7 @@ describe("App", () => {
     unmount();
     resolve(Response.json({ ok: true, db: true }));
     await Promise.resolve();
-    expect(screen.queryByText("Coming soon")).not.toBeInTheDocument();
+    expect(screen.queryByText("More paths coming soon.")).not.toBeInTheDocument();
   });
 
   it("ignores a failure that arrives after unmounting", async () => {
@@ -116,7 +116,7 @@ describe("AC-6: offline", () => {
     fetchMock.use(async () => Response.json({ ok: true, db: true }));
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 
-    expect(await screen.findByText("Coming soon")).toBeInTheDocument();
+    expect(await screen.findByText("More paths coming soon.")).toBeInTheDocument();
     // One failed session check, then session, character (spec 003), farm (spec 004) and health.
     expect(fetchMock).toHaveBeenCalledTimes(5);
   });
@@ -171,7 +171,7 @@ describe("PWA-only gate", () => {
     onHost(LIVE_HOST);
     mockFetch(async () => Response.json({ ok: true, db: true }));
     render(<App />);
-    expect(await screen.findByText("Coming soon")).toBeInTheDocument();
+    expect(await screen.findByText("More paths coming soon.")).toBeInTheDocument();
     expect(screen.queryByText("Peachy Acres plays as an app")).not.toBeInTheDocument();
   });
 
@@ -201,7 +201,7 @@ describe("PWA-only gate", () => {
     onHost(LIVE_HOST);
     mockFetch(async () => Response.json({ ok: true, db: true }));
     render(<App />);
-    expect(await screen.findByText("Coming soon")).toBeInTheDocument();
+    expect(await screen.findByText("More paths coming soon.")).toBeInTheDocument();
   });
 
   it("G-AC-8: local dev skips the gate on a phone-sized browser", async () => {
@@ -210,7 +210,7 @@ describe("PWA-only gate", () => {
     onHost("localhost");
     mockFetch(async () => Response.json({ ok: true, db: true }));
     render(<App />);
-    expect(await screen.findByText("Coming soon")).toBeInTheDocument();
+    expect(await screen.findByText("More paths coming soon.")).toBeInTheDocument();
   });
 
   it("G-AC-9: Android gets the Android steps", () => {

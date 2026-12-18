@@ -59,7 +59,7 @@ saved as `frontend/public/menus/crossroads.png`.
 ## Acceptance criteria
 
 - [x] AC-1: After sign-in with a character and a set-up farm, the Crossroads shows with "Coming
-      soon"; "The farm is open!" is gone.
+      soon"; "The farm is open!" is gone. (Spec 007: the Crossroads now lists items, with "More paths coming soon.")
 - [x] AC-2: The top bar shows the player's icon (alt text: their user name) at the left, "Peachy
       Acres" in small text above "Crossroads" in the middle, no version number, and the
       Crossroads icon at the right.

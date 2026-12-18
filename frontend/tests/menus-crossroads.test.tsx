@@ -35,7 +35,7 @@ describe("AC-1: the Crossroads after setup", () => {
   it("shows Coming soon where the placeholder used to be", async () => {
     fakeServer();
     render(<App />);
-    expect(await screen.findByText("Coming soon")).toBeInTheDocument();
+    expect(await screen.findByText("More paths coming soon.")).toBeInTheDocument();
     expect(screen.queryByText("The farm is open!")).not.toBeInTheDocument();
   });
 });
@@ -44,7 +44,7 @@ describe("AC-2: the menu top bar", () => {
   it("player icon left, small Peachy Acres above the menu name, no version, menu icon right", async () => {
     fakeServer();
     render(<App />);
-    await screen.findByText("Coming soon");
+    await screen.findByText("More paths coming soon.");
     const bar = screen.getByRole("banner");
     const images = within(bar).getAllByRole("img");
     expect(images.map((i) => [i.getAttribute("alt"), i.getAttribute("src")])).toEqual([
@@ -109,7 +109,7 @@ describe("AC-5: database down", () => {
     fakeServer({ db: false });
     render(<App />);
     expect(await screen.findByText("The farm is closed. Try again soon.")).toBeInTheDocument();
-    expect(screen.queryByText("Coming soon")).not.toBeInTheDocument();
+    expect(screen.queryByText("More paths coming soon.")).not.toBeInTheDocument();
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
   });
 });
@@ -118,7 +118,7 @@ describe("AC-6: no height readout", () => {
   it("is not in the menu bar", async () => {
     fakeServer();
     render(<App />);
-    await screen.findByText("Coming soon");
+    await screen.findByText("More paths coming soon.");
     expect(screen.getByRole("banner").textContent).not.toMatch(/h\d+ s\d+ b\d+/);
   });
 });

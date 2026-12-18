@@ -4,7 +4,7 @@
 Run from the repo root:  python3 frontend/scripts/make-menu-icons.py
 Needs: pip install opencv-python-headless numpy
 
-Source: frontend/art/crossroads-icon-source.png, one rounded tile on black. The black outside the
+Sources: frontend/art/*-icon-source.png, each one rounded tile on black. The black outside the
 rounded corners becomes transparent. Saved at 240 x 240 (enough for 40 points at 3x, and larger).
 """
 
@@ -18,7 +18,10 @@ OUT = ROOT / "public" / "menus"
 SIZE = 240
 
 # (id, source file, tile edges top, bottom, left, right measured from the art)
-ICONS = [("crossroads", ROOT / "art" / "crossroads-icon-source.png", (44, 1207, 45, 1204))]
+ICONS = [
+    ("crossroads", ROOT / "art" / "crossroads-icon-source.png", (44, 1207, 45, 1204)),
+    ("peachyville", ROOT / "art" / "peachyville-icon-source.png", (24, 1213, 34, 1220)),
+]
 
 
 def cut(img: np.ndarray, top: int, bottom: int, left: int, right: int) -> np.ndarray:

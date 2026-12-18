@@ -27,7 +27,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [004 Farm setup](004-farm-setup.md) | Built (on-device check pending) |
 | [005 Menus and the Crossroads](005-menus-crossroads.md) | Built (on-device check pending) |
 | [006 Player page and menu info](006-player-page-menu-info.md) | Built (on-device check pending) |
-| [007 Peachyville](007-peachyville.md) | Draft |
+| [007 Peachyville](007-peachyville.md) | Built (on-device check pending) |
 
 ## Process
 

@@ -26,7 +26,7 @@ afterEach(() => vi.unstubAllGlobals());
 async function atCrossroads() {
   fakeServer();
   render(<App />);
-  await screen.findByText("Coming soon");
+  await screen.findByText("More paths coming soon.");
   return screen.getByRole("banner");
 }
 
