@@ -31,6 +31,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [008 Inventory](008-inventory.md) | Built (on-device check pending) |
 | [009 Settings](009-settings.md) | Built (on-device check pending) |
 | [010 Profile](010-profile.md) | Approved |
+| [011 API rules](011-api-rules.md) | Draft |
 
 ## Process
 
