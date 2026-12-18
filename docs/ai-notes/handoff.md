@@ -8,7 +8,8 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   and the built frontend). Every push to `main` builds, tests and deploys it.
 - **No more version numbers** (spec 009): builds are identified by an automatic stamp (build time
   + short commit) on Settings > Info. Latest work: Settings (Info, Source code link, Delete my
-  character). Next: API rules spec (user chose), then Profile (010, approved), then the icon plan
+  character). API moved to /api/v1 with error codes and compatibility rules (spec 011, see
+  CLAUDE.md). Next: Profile (010, approved; PATCH /api/v1/me/character), then the icon plan
   (real small-grid pixel art; show the user a comparison first). Before that, v0.14: inventory (spec 008). Your page lists an Inventory row (backpack)
   that opens a 3-wide grid of item tiles. New characters start with 10 Gold and 1 Fishing pole
   (saved together with the character). The user's test farm has an empty backpack (their choice).
@@ -22,7 +23,7 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   farm setup (004), character creation (003) and passkey sign-in (002). All wait for the
   user's on-device check. v0.05: the user's pixel-art peach is the app icon and shows on the install
   page. v0.04 removed the bottom menu (user's call); the iOS bottom gap is parked in `docs/issues/001-ios-bottom-gap.md`. Do not pick it up until the user asks.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 223 frontend and 77 backend;
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 229 frontend and 105 backend;
   coverage 99.0% frontend, 99.6% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
 - The game has no gameplay yet. After sign-in, character and farm setup players land on the
   Crossroads (menu top bar: their icon left, small "Peachy Acres" above the menu name, menu icon

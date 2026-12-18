@@ -11,9 +11,6 @@ export interface SignedInResponse {
   signedIn: true;
 }
 
-export interface AuthErrorResponse {
-  error: string;
-}
 
 // Character creation, docs/specs/003-character-creation.md.
 
@@ -30,11 +27,6 @@ export interface NameSuggestionResponse {
   userName: string;
 }
 
-/** 409 when the name was saved by someone else first. `suggestion` is a fresh unused name. */
-export interface NameTakenResponse {
-  error: "Name taken";
-  suggestion: string | null;
-}
 
 // Farm setup, docs/specs/004-farm-setup.md.
 
@@ -56,3 +48,31 @@ export interface FarmNameResponse {
 export interface InventoryResponse {
   items: import("./items").InventoryItem[];
 }
+
+// API rules, docs/specs/011-api-rules.md rule 4: one error shape. `code` is stable; `message` is
+// for people and may change.
+
+export type ErrorCode =
+  | "not_found"
+  | "bad_request"
+  | "not_signed_in"
+  | "invalid_name"
+  | "invalid_icon"
+  | "name_taken"
+  | "already_exists"
+  | "passkey_rejected"
+  | "challenge_expired"
+  | "no_free_name"
+  | "client_outdated";
+
+export interface ApiErrorBody {
+  error: {
+    code: ErrorCode;
+    message: string;
+    /** Only with `name_taken`: a fresh unused name, or null. */
+    suggestion?: string | null;
+  };
+}
+
+/** The header the page sends with every request (rule 6). */
+export const BUILD_HEADER = "X-Peachy-Build";

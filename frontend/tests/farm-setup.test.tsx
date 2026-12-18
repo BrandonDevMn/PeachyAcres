@@ -22,24 +22,24 @@ interface Server {
 
 function fakeServer(server: Server) {
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === "/api/auth/me") return Response.json({ signedIn: true });
-    if (url === "/api/health") return Response.json({ ok: true, db: true });
-    if (url === "/api/character" && init?.method === "POST") {
+    if (url === "/api/v1/me") return Response.json({ signedIn: true });
+    if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
+    if (url === "/api/v1/me/character" && init?.method === "POST") {
       server.character = JSON.parse(String(init.body)) as object;
       return Response.json({ character: server.character });
     }
-    if (url === "/api/character") return Response.json({ character: server.character });
-    if (url === "/api/character/name") return Response.json({ userName: "CozyOtter7" });
-    if (url === "/api/farm/name") {
+    if (url === "/api/v1/me/character") return Response.json({ character: server.character });
+    if (url === "/api/v1/me/character/name-suggestion") return Response.json({ userName: "CozyOtter7" });
+    if (url === "/api/v1/me/farm/name-suggestion") {
       if (server.nameStatus) return new Response("", { status: server.nameStatus });
       return Response.json({ name: server.names.shift() });
     }
-    if (url === "/api/farm" && init?.method === "POST") {
+    if (url === "/api/v1/me/farm" && init?.method === "POST") {
       if (server.saveStatus) return new Response("", { status: server.saveStatus });
       server.farm = JSON.parse(String(init.body)) as object;
       return Response.json({ farm: server.farm });
     }
-    if (url === "/api/farm") return Response.json({ farm: server.farm });
+    if (url === "/api/v1/me/farm") return Response.json({ farm: server.farm });
     throw new Error(`unexpected ${url}`);
   });
   vi.stubGlobal("fetch", fetchMock);
@@ -123,7 +123,7 @@ describe("AC-5: Move in", () => {
     await userEvent.click(moveIn());
     expect(await screen.findByText("More paths coming soon.")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
-      "/api/farm",
+      "/api/v1/me/farm",
       expect.objectContaining({ method: "POST", body: JSON.stringify({ name: "Bramble Farm", iconId: "desert-oasis" }) }),
     );
   });

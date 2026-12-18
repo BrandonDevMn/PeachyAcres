@@ -2,6 +2,13 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Spec 011 API rules
+
+- Everything under `/api/v1`, player things under `/api/v1/me`, one error shape with stable codes,
+  201/204, `no-store`, `X-Peachy-Build` header, 426 shows a reload screen (server doesn't send it yet).
+- Switched at once (user's choice): old `/api/...` addresses now 404.
+- Compatibility rules are in CLAUDE.md (additive within v1, two-step database changes).
+
 ## 2026-12-18: Peach strip, iOS fade stays, API next
 
 - The strip iOS leaves under the web view is now peach in the installed app (html/body peach under

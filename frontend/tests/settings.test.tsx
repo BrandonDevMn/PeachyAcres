@@ -18,18 +18,18 @@ const SERVER_STAMP = { time: "2026-12-18T21:42:00.000Z", commit: "6ead015" };
 function fakeServer(opts: { deleteStatus?: number; versionStatus?: number } = {}) {
   let signedIn = true;
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === "/api/auth/me") return signedIn ? Response.json({ signedIn: true }) : Response.json({ error: "x" }, { status: 401 });
-    if (url === "/api/character") return Response.json({ character: { userName: "SunnyPeach42", iconId: "fox" } });
-    if (url === "/api/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
-    if (url === "/api/health") return Response.json({ ok: true, db: true });
-    if (url === "/api/version") {
-      if (opts.versionStatus) return new Response("", { status: opts.versionStatus });
-      return Response.json(SERVER_STAMP);
-    }
-    if (url === "/api/account" && init?.method === "DELETE") {
+    if (url === "/api/v1/me" && init?.method === "DELETE") {
       if (opts.deleteStatus) return new Response("", { status: opts.deleteStatus });
       signedIn = false;
-      return Response.json({ deleted: true });
+      return new Response(null, { status: 204 });
+    }
+    if (url === "/api/v1/me") return signedIn ? Response.json({ signedIn: true }) : Response.json({ error: "x" }, { status: 401 });
+    if (url === "/api/v1/me/character") return Response.json({ character: { userName: "SunnyPeach42", iconId: "fox" } });
+    if (url === "/api/v1/me/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
+    if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
+    if (url === "/api/v1/version") {
+      if (opts.versionStatus) return new Response("", { status: opts.versionStatus });
+      return Response.json(SERVER_STAMP);
     }
     throw new Error(`unexpected ${url}`);
   });
@@ -130,7 +130,7 @@ describe("AC-5: after Delete everything", () => {
     expect(
       screen.getByText("To finish, remove the Peachy Acres passkey from your phone: Settings, Passwords, Peachy Acres."),
     ).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledWith("/api/account", expect.objectContaining({ method: "DELETE" }));
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/me", expect.objectContaining({ method: "DELETE" }));
     expect(within(bar()).getByRole("heading", { name: "Peachy Acres" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Start over" }));
     expect(await screen.findByRole("button", { name: "Create my farm" })).toBeInTheDocument();

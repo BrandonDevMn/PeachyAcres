@@ -11,9 +11,10 @@ import { and, eq, lte } from "drizzle-orm";
 import { Hono } from "hono";
 import { getDb } from "../db/client";
 import { authChallenges, farms, passkeys } from "../db/schema";
-import type { AuthErrorResponse, SignedInResponse } from "../shared/types";
+import { apiError } from "../http/errors";
+import type { SignedInResponse } from "../shared/types";
 import { CHALLENGE_TTL_MS, PASSKEY_LABEL, RP_NAME, siteFor } from "./rules";
-import { type AuthEnv, randomToken, requireSession, startSession } from "./session";
+import { type AuthEnv, randomToken, startSession } from "./session";
 
 type Kind = "register" | "login";
 
@@ -43,7 +44,6 @@ async function saveChallenge(db: ReturnType<typeof getDb>, challenge: string, ki
 
 export function authRoutes(now: () => number) {
   const auth = new Hono<AuthEnv>();
-  const fail = (error: string): AuthErrorResponse => ({ error });
   const ok: SignedInResponse = { signedIn: true };
 
   auth.post("/register/options", async (c) => {
@@ -70,7 +70,7 @@ export function authRoutes(now: () => number) {
     try {
       const body = await c.req.json<RegistrationResponseJSON>();
       const row = await useChallenge(db, challengeOf(body), "register", at);
-      if (!row?.farmId) return c.json(fail("Sign-in expired. Try again."), 400);
+      if (!row?.farmId) return apiError(c, 400, "challenge_expired", "Sign-in expired. Try again.");
       const result = await verifyRegistrationResponse({
         response: body,
         expectedChallenge: row.challenge,
@@ -78,7 +78,7 @@ export function authRoutes(now: () => number) {
         expectedRPID: site.rpID,
         requireUserVerification: false,
       });
-      if (!result.verified) return c.json(fail("That passkey didn't work."), 400);
+      if (!result.verified) return apiError(c, 400, "passkey_rejected", "That passkey didn't work.");
       const { credential } = result.registrationInfo;
       await db.batch([
         db.insert(farms).values({ id: row.farmId, createdAt: at }),
@@ -91,9 +91,9 @@ export function authRoutes(now: () => number) {
         }),
       ]);
       await startSession(c, row.farmId, at);
-      return c.json(ok);
+      return c.json(ok, 201);
     } catch {
-      return c.json(fail("That passkey didn't work."), 400);
+      return apiError(c, 400, "passkey_rejected", "That passkey didn't work.");
     }
   });
 
@@ -112,9 +112,9 @@ export function authRoutes(now: () => number) {
     try {
       const body = await c.req.json<AuthenticationResponseJSON>();
       const row = await useChallenge(db, challengeOf(body), "login", at);
-      if (!row) return c.json(fail("Sign-in expired. Try again."), 401);
+      if (!row) return apiError(c, 401, "challenge_expired", "Sign-in expired. Try again.");
       const passkey = await db.query.passkeys.findFirst({ where: eq(passkeys.credentialId, body.id) });
-      if (!passkey) return c.json(fail("That passkey didn't work."), 401);
+      if (!passkey) return apiError(c, 401, "passkey_rejected", "That passkey didn't work.");
       const result = await verifyAuthenticationResponse({
         response: body,
         expectedChallenge: row.challenge,
@@ -127,7 +127,7 @@ export function authRoutes(now: () => number) {
         },
         requireUserVerification: false,
       });
-      if (!result.verified) return c.json(fail("That passkey didn't work."), 401);
+      if (!result.verified) return apiError(c, 401, "passkey_rejected", "That passkey didn't work.");
       await db
         .update(passkeys)
         .set({ signCount: result.authenticationInfo.newCounter })
@@ -135,11 +135,9 @@ export function authRoutes(now: () => number) {
       await startSession(c, passkey.farmId, at);
       return c.json(ok);
     } catch {
-      return c.json(fail("That passkey didn't work."), 401);
+      return apiError(c, 401, "passkey_rejected", "That passkey didn't work.");
     }
   });
-
-  auth.get("/me", requireSession(now), (c) => c.json(ok));
 
   return auth;
 }

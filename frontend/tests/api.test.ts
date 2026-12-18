@@ -7,7 +7,7 @@ describe("getHealth", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(getHealth()).resolves.toEqual({ ok: true, db: true });
-    expect(fetchMock).toHaveBeenCalledWith("/api/health");
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/health", expect.anything());
   });
 
   it("throws when the server answers with an error status", async () => {

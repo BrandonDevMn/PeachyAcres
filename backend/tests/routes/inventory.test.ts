@@ -8,7 +8,7 @@ import { NOW, call, signedInFarm } from "../helpers/session";
 const app = createApp(() => NOW);
 
 async function farmIdOf(cookie: string) {
-  const res = await call(app, "GET", "/api/character", cookie);
+  const res = await call(app, "GET", "/api/v1/me/character", cookie);
   expect(res.status).toBe(200);
   const token = cookie.replace("pa_session=", "");
   const { hashToken } = await import("../../src/auth/session");
@@ -19,9 +19,9 @@ async function farmIdOf(cookie: string) {
 describe("AC-1: starting items", () => {
   it("a new character's farm gets 10 Gold and 1 Fishing pole", async () => {
     const cookie = await signedInFarm();
-    expect(await (await call(app, "GET", "/api/inventory", cookie)).json()).toEqual({ items: [] });
-    await call(app, "POST", "/api/character", cookie, { userName: "SunnyPeach42", iconId: "fox" });
-    expect(await (await call(app, "GET", "/api/inventory", cookie)).json()).toEqual({
+    expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({ items: [] });
+    await call(app, "POST", "/api/v1/me/character", cookie, { userName: "SunnyPeach42", iconId: "fox" });
+    expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({
       items: [
         { itemId: "gold", quantity: 10 },
         { itemId: "fishing-pole", quantity: 1 },
@@ -33,21 +33,21 @@ describe("AC-1: starting items", () => {
 describe("AC-2: no items without a character, and only once", () => {
   it("a rejected save gives nothing", async () => {
     const cookie = await signedInFarm();
-    expect((await call(app, "POST", "/api/character", cookie, { userName: "Bad Name", iconId: "fox" })).status).toBe(400);
-    expect(await (await call(app, "GET", "/api/inventory", cookie)).json()).toEqual({ items: [] });
+    expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: "Bad Name", iconId: "fox" })).status).toBe(400);
+    expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({ items: [] });
   });
 
   it("a name taken by someone else gives nothing", async () => {
-    await call(app, "POST", "/api/character", await signedInFarm(), { userName: "CozyOtter7", iconId: "fox" });
+    await call(app, "POST", "/api/v1/me/character", await signedInFarm(), { userName: "CozyOtter7", iconId: "fox" });
     const cookie = await signedInFarm();
-    expect((await call(app, "POST", "/api/character", cookie, { userName: "CozyOtter7", iconId: "frog" })).status).toBe(409);
-    expect(await (await call(app, "GET", "/api/inventory", cookie)).json()).toEqual({ items: [] });
+    expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: "CozyOtter7", iconId: "frog" })).status).toBe(409);
+    expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({ items: [] });
   });
 
   it("a second save gives no more items", async () => {
     const cookie = await signedInFarm();
-    await call(app, "POST", "/api/character", cookie, { userName: "TidyTulip5", iconId: "fox" });
-    await call(app, "POST", "/api/character", cookie, { userName: "TidyTulip6", iconId: "fox" });
+    await call(app, "POST", "/api/v1/me/character", cookie, { userName: "TidyTulip5", iconId: "fox" });
+    await call(app, "POST", "/api/v1/me/character", cookie, { userName: "TidyTulip6", iconId: "fox" });
     const farmId = await farmIdOf(cookie);
     const rows = await env.DB.prepare("select item_id, quantity from inventory where farm_id = ? order by item_id").bind(farmId).all();
     expect(rows.results).toEqual([
@@ -59,18 +59,18 @@ describe("AC-2: no items without a character, and only once", () => {
 
 describe("AC-3: reading the inventory", () => {
   it("needs a session", async () => {
-    expect((await call(app, "GET", "/api/inventory")).status).toBe(401);
+    expect((await call(app, "GET", "/api/v1/me/inventory")).status).toBe(401);
   });
 
   it("returns only this farm's items, in list order", async () => {
     const mine = await signedInFarm();
     const other = await signedInFarm();
-    await call(app, "POST", "/api/character", other, { userName: "JollyRobin12", iconId: "fox" });
+    await call(app, "POST", "/api/v1/me/character", other, { userName: "JollyRobin12", iconId: "fox" });
     const farmId = await farmIdOf(mine);
     await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'fishing-pole', 2), (?, 'gold', 3)")
       .bind(farmId, farmId)
       .run();
-    expect(await (await call(app, "GET", "/api/inventory", mine)).json()).toEqual({
+    expect(await (await call(app, "GET", "/api/v1/me/inventory", mine)).json()).toEqual({
       items: [
         { itemId: "gold", quantity: 3 },
         { itemId: "fishing-pole", quantity: 2 },

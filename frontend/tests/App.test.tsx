@@ -18,8 +18,8 @@ const IPHONE_UA =
 function mockFetch(impl: () => Promise<Response>) {
   let current = impl;
   const SET_UP: Record<string, object> = {
-    "/api/character": { character: { userName: "SunnyPeach42", iconId: "fox" } },
-    "/api/farm": { farm: { name: "Bramble Farm", iconId: "cottage" } },
+    "/api/v1/me/character": { character: { userName: "SunnyPeach42", iconId: "fox" } },
+    "/api/v1/me/farm": { farm: { name: "Bramble Farm", iconId: "cottage" } },
   };
   const fn = vi.fn((url: string) =>
     SET_UP[url] ? current().then((r) => (r.ok ? Response.json(SET_UP[url]) : r)) : current(),

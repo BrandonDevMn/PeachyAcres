@@ -11,18 +11,18 @@ const app = createApp(() => NOW);
 
 describe("AC-6: every character route needs a session", () => {
   it("answers 401 without one", async () => {
-    expect((await call(app, "GET", "/api/character")).status).toBe(401);
-    expect((await call(app, "POST", "/api/character/name")).status).toBe(401);
-    expect((await call(app, "POST", "/api/character", undefined, { userName: "SunnyPeach42", iconId: "fox" })).status).toBe(401);
+    expect((await call(app, "GET", "/api/v1/me/character")).status).toBe(401);
+    expect((await call(app, "GET", "/api/v1/me/character/name-suggestion")).status).toBe(401);
+    expect((await call(app, "POST", "/api/v1/me/character", undefined, { userName: "SunnyPeach42", iconId: "fox" })).status).toBe(401);
   });
 });
 
 describe("AC-1: does this farm have a character?", () => {
   it("is null before saving and the character after", async () => {
     const cookie = await signedInFarm();
-    expect(await (await call(app, "GET", "/api/character", cookie)).json()).toEqual({ character: null });
-    await call(app, "POST", "/api/character", cookie, { userName: "CozyOtter7", iconId: "frog" });
-    expect(await (await call(app, "GET", "/api/character", cookie)).json()).toEqual({
+    expect(await (await call(app, "GET", "/api/v1/me/character", cookie)).json()).toEqual({ character: null });
+    await call(app, "POST", "/api/v1/me/character", cookie, { userName: "CozyOtter7", iconId: "frog" });
+    expect(await (await call(app, "GET", "/api/v1/me/character", cookie)).json()).toEqual({
       character: { userName: "CozyOtter7", iconId: "frog" },
     });
   });
@@ -32,29 +32,29 @@ describe("AC-2 and AC-3: name suggestions", () => {
   it("suggests a valid name, and a different one on the next try", async () => {
     const cookie = await signedInFarm();
     const seq = createApp(() => NOW, picks(0, 0, 0, 1, 1, 1));
-    const first = (await (await call(seq, "POST", "/api/character/name", cookie)).json()) as { userName: string };
-    const second = (await (await call(seq, "POST", "/api/character/name", cookie)).json()) as { userName: string };
+    const first = (await (await call(seq, "GET", "/api/v1/me/character/name-suggestion", cookie)).json()) as { userName: string };
+    const second = (await (await call(seq, "GET", "/api/v1/me/character/name-suggestion", cookie)).json()) as { userName: string };
     expect(first.userName).toBe("AmberAcorn1");
     expect(second.userName).toBe("BreezyBadger2");
     expect(isValidName(first.userName)).toBe(true);
   });
 
   it("skips names that are already used (any case)", async () => {
-    await call(app, "POST", "/api/character", await signedInFarm(), { userName: "DapperClover4", iconId: "fox" });
+    await call(app, "POST", "/api/v1/me/character", await signedInFarm(), { userName: "DapperClover4", iconId: "fox" });
     // Dapper=7, Clover=9, 4 -> taken; then Dapper Clover 5 -> free
     const seq = createApp(() => NOW, picks(7, 9, 3, 7, 9, 4));
-    const res = (await (await call(seq, "POST", "/api/character/name", await signedInFarm())).json()) as { userName: string };
+    const res = (await (await call(seq, "GET", "/api/v1/me/character/name-suggestion", await signedInFarm())).json()) as { userName: string };
     expect(res.userName).toBe("DapperClover5");
   });
 
   it("gives up with 503 after the set number of tries", async () => {
-    await call(app, "POST", "/api/character", await signedInFarm(), { userName: "AmberAcorn1", iconId: "fox" });
+    await call(app, "POST", "/api/v1/me/character", await signedInFarm(), { userName: "AmberAcorn1", iconId: "fox" });
     let tries = 0;
     const stuck = createApp(() => NOW, () => {
       tries++;
       return 0;
     });
-    const res = await call(stuck, "POST", "/api/character/name", await signedInFarm());
+    const res = await call(stuck, "GET", "/api/v1/me/character/name-suggestion", await signedInFarm());
     expect(res.status).toBe(503);
     expect(tries).toBe(NAME_TRIES * 3);
   });
@@ -71,8 +71,8 @@ describe("AC-2 and AC-3: name suggestions", () => {
 describe("AC-5: saving", () => {
   it("stores the character with a lower-case key and returns it", async () => {
     const cookie = await signedInFarm();
-    const res = await call(app, "POST", "/api/character", cookie, { userName: "MistyMaple300", iconId: "plague-doctor" });
-    expect(res.status).toBe(200);
+    const res = await call(app, "POST", "/api/v1/me/character", cookie, { userName: "MistyMaple300", iconId: "plague-doctor" });
+    expect(res.status).toBe(201);
     expect(await res.json()).toEqual({ character: { userName: "MistyMaple300", iconId: "plague-doctor" } });
     const row = await env.DB.prepare("select user_name, user_name_key, icon_id, created_at from characters where user_name = ?")
       .bind("MistyMaple300")
@@ -94,23 +94,23 @@ describe("AC-6: the server rejects bad input", () => {
       { userName: 42, iconId: "fox" },
       "not json",
     ];
-    for (const body of bad) expect((await call(app, "POST", "/api/character", cookie, body)).status, JSON.stringify(body)).toBe(400);
-    expect(await (await call(app, "GET", "/api/character", cookie)).json()).toEqual({ character: null });
+    for (const body of bad) expect((await call(app, "POST", "/api/v1/me/character", cookie, body)).status, JSON.stringify(body)).toBe(400);
+    expect(await (await call(app, "GET", "/api/v1/me/character", cookie)).json()).toEqual({ character: null });
   });
 });
 
 describe("AC-7: a name someone else saved first", () => {
   it("answers 409 with a fresh suggestion, ignoring case", async () => {
-    await call(app, "POST", "/api/character", await signedInFarm(), { userName: "JollyRobin12", iconId: "fox" });
+    await call(app, "POST", "/api/v1/me/character", await signedInFarm(), { userName: "JollyRobin12", iconId: "fox" });
     const seq = createApp(() => NOW, picks(19, 32, 0));
-    const res = await call(seq, "POST", "/api/character", await signedInFarm(), { userName: "JollyRobin12", iconId: "ghost" });
+    const res = await call(seq, "POST", "/api/v1/me/character", await signedInFarm(), { userName: "JollyRobin12", iconId: "ghost" });
     expect(res.status).toBe(409);
-    const body = (await res.json()) as { error: string; suggestion: string };
-    expect(body.error).toBe("Name taken");
-    expect(body.suggestion).toBe("MerryRobin1");
+    const body = (await res.json()) as { error: { code: string; suggestion: string } };
+    expect(body.error.code).toBe("name_taken");
+    expect(body.error.suggestion).toBe("MerryRobin1");
     // Same name in different case is also taken (spec rule 2).
-    await call(app, "POST", "/api/character", await signedInFarm(), { userName: "LuckyLamb9", iconId: "fox" });
-    const lower = await call(app, "POST", "/api/character", await signedInFarm(), { userName: "LuckyLamb9", iconId: "fox" });
+    await call(app, "POST", "/api/v1/me/character", await signedInFarm(), { userName: "LuckyLamb9", iconId: "fox" });
+    const lower = await call(app, "POST", "/api/v1/me/character", await signedInFarm(), { userName: "LuckyLamb9", iconId: "fox" });
     expect(lower.status).toBe(409);
   });
 });
@@ -118,19 +118,19 @@ describe("AC-7: a name someone else saved first", () => {
 describe("AC-8: one character per farm", () => {
   it("refuses a second save", async () => {
     const cookie = await signedInFarm();
-    await call(app, "POST", "/api/character", cookie, { userName: "TidyTulip5", iconId: "fox" });
-    const again = await call(app, "POST", "/api/character", cookie, { userName: "TidyTurnip6", iconId: "frog" });
+    await call(app, "POST", "/api/v1/me/character", cookie, { userName: "TidyTulip5", iconId: "fox" });
+    const again = await call(app, "POST", "/api/v1/me/character", cookie, { userName: "TidyTurnip6", iconId: "frog" });
     expect(again.status).toBe(409);
-    expect(await again.json()).toEqual({ error: "Character already exists" });
+    expect(await again.json()).toEqual({ error: { code: "already_exists", message: "Character already exists" } });
   });
 
   it("refuses the loser of two saves sent at the same moment", async () => {
     const cookie = await signedInFarm();
     const [a, b] = await Promise.all([
-      call(app, "POST", "/api/character", cookie, { userName: "WittyWillow8", iconId: "fox" }),
-      call(app, "POST", "/api/character", cookie, { userName: "ZestyWillow8", iconId: "frog" }),
+      call(app, "POST", "/api/v1/me/character", cookie, { userName: "WittyWillow8", iconId: "fox" }),
+      call(app, "POST", "/api/v1/me/character", cookie, { userName: "ZestyWillow8", iconId: "frog" }),
     ]);
-    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    expect([a.status, b.status].sort()).toEqual([201, 409]);
     const count = await env.DB.prepare("select count(*) as n from characters where user_name in ('WittyWillow8','ZestyWillow8')").first();
     expect(count).toEqual({ n: 1 });
   });

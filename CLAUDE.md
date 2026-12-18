@@ -40,6 +40,25 @@ Specs are written together with the user. Never invent game rules and treat them
   compute state when asked. Always pass "now" in as a parameter so tests can control time.
 - Shared request/response types live in `backend/src/shared/` and are imported by the frontend.
 
+## API rules (docs/specs/011-api-rules.md)
+
+- Every endpoint lives under `/api/v1`; the signed-in player's things under `/api/v1/me`.
+- Errors are always `{ "error": { "code", "message" } }` with a stable `code`. Use `apiError()`.
+- 200 read/update, 201 created, 204 deleted, 400/401/404/409/426/503 as in the spec.
+- Every API answer is `Cache-Control: no-store`. The page sends `X-Peachy-Build` on every call
+  (via `apiFetch`); a 426 shows the reload screen.
+- Request and response types live in `backend/src/shared/` and are used by both sides.
+
+## Backwards compatibility (installed apps run old pages until they reload)
+
+1. Within v1, only add: new endpoints, new optional request fields, new response fields. Never
+   remove or rename a field, change its type or meaning, or make an optional field required.
+2. A breaking change needs a spec, `/api/v2`, and a written decision on how long v1 stays.
+3. Database changes in two steps: first add (new tables, nullable columns) in a release that works
+   with old and new code; remove only in a later release. Never rename a column in place.
+4. Apply migrations before the code that needs them; old code must keep working on the new schema.
+5. Every endpoint has a test that pins its response shape.
+
 ## Feature workflow
 
 1. The user asks for a feature.

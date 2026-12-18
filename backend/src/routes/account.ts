@@ -2,14 +2,14 @@ import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { deleteCookie } from "hono/cookie";
 import { SESSION_COOKIE } from "../auth/rules";
-import { type AuthEnv, requireSession } from "../auth/session";
+import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
 import { characters, farmProfiles, farms, inventory, passkeys, sessions } from "../db/schema";
 
-// Delete my character, docs/specs/009-settings.md rule 4. Erases this farm only, in one write.
-export function accountRoutes(now: () => number) {
+// Delete my character, docs/specs/009-settings.md rule 4: DELETE /api/v1/me (spec 011). Erases
+// this farm only, in one write. Mounted behind the session check.
+export function accountRoutes() {
   const routes = new Hono<AuthEnv>();
-  routes.use("*", requireSession(now));
 
   routes.delete("/", async (c) => {
     const db = getDb(c.env.DB);
@@ -23,7 +23,7 @@ export function accountRoutes(now: () => number) {
       db.delete(farms).where(eq(farms.id, farmId)),
     ]);
     deleteCookie(c, SESSION_COOKIE, { path: "/", secure: true, httpOnly: true, sameSite: "Lax" });
-    return c.json({ deleted: true });
+    return c.body(null, 204);
   });
 
   return routes;

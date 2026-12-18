@@ -1,6 +1,6 @@
 # 011 API rules
 
-**Status:** Draft
+**Status:** Built (2026-12-18)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -74,14 +74,18 @@ the new shape in one go.
 
 ## Acceptance criteria
 
-- [ ] AC-1: Every endpoint in the table answers under `/api/v1`; the old addresses answer 404 with
+- [x] AC-1: Every endpoint in the table answers under `/api/v1`; the old addresses answer 404 with
       the error shape.
-- [ ] AC-2: Name suggestions are GETs; DELETE `/api/v1/me` answers 204; creating answers 201.
-- [ ] AC-3: Every error has `error.code` and `error.message`; a name conflict adds `suggestion`.
-- [ ] AC-4: Every `/api/v1` answer has `Cache-Control: no-store`.
-- [ ] AC-5: The page sends `X-Peachy-Build` on every request, and a 426 shows the reload screen.
-- [ ] AC-6: The app works as before on the new addresses (all existing tests pass after the move).
-- [ ] AC-7: CLAUDE.md has the compatibility rules.
+- [x] AC-2: Name suggestions are GETs; DELETE `/api/v1/me` answers 204; creating answers 201.
+- [x] AC-3: Every error has `error.code` and `error.message`; a name conflict adds `suggestion`.
+- [x] AC-4: Every `/api/v1` answer has `Cache-Control: no-store`.
+- [x] AC-5: The page sends `X-Peachy-Build` on every request, and a 426 shows the reload screen.
+- [x] AC-6: The app works as before on the new addresses (all existing tests pass after the move).
+- [x] AC-7: CLAUDE.md has the compatibility rules.
+
+Tests: `backend/tests/routes/api-rules.test.ts`, `frontend/tests/api-rules.test.tsx`, plus every
+endpoint's own tests on the new addresses. Error helper: `backend/src/http/errors.ts`. Client:
+`apiFetch` in `frontend/src/api.ts`.
 
 ## Open questions
 

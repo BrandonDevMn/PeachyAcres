@@ -24,24 +24,24 @@ interface Server {
 /** A signed-in farm's server. Saving moves `character` from null to the saved one. */
 function fakeServer(server: Server) {
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === "/api/auth/me") return Response.json({ signedIn: true });
-    if (url === "/api/health") return Response.json({ ok: true, db: true });
-    if (url === "/api/character/name") {
+    if (url === "/api/v1/me") return Response.json({ signedIn: true });
+    if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
+    if (url === "/api/v1/me/character/name-suggestion") {
       if (server.nameStatus) return new Response("", { status: server.nameStatus });
       return Response.json({ userName: server.names.shift() });
     }
-    if (url === "/api/character" && init?.method === "POST") {
+    if (url === "/api/v1/me/character" && init?.method === "POST") {
       const body = JSON.parse(String(init.body)) as { userName: string; iconId: string };
       if (server.saveStatus === 409) {
         server.saveStatus = undefined;
-        return Response.json({ error: "Name taken", suggestion: server.takenSuggestion }, { status: 409 });
+        return Response.json({ error: { code: "name_taken", message: "Name taken", suggestion: server.takenSuggestion } }, { status: 409 });
       }
       if (server.saveStatus) return new Response("", { status: server.saveStatus });
       server.character = body;
       return Response.json({ character: body });
     }
-    if (url === "/api/character") return Response.json({ character: server.character });
-    if (url === "/api/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
+    if (url === "/api/v1/me/character") return Response.json({ character: server.character });
+    if (url === "/api/v1/me/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
     throw new Error(`unexpected ${url}`);
   });
   vi.stubGlobal("fetch", fetchMock);
@@ -118,7 +118,7 @@ describe("AC-5: Start farming", () => {
     await userEvent.click(startButton());
     expect(await screen.findByText("More paths coming soon.")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
-      "/api/character",
+      "/api/v1/me/character",
       expect.objectContaining({ method: "POST", body: JSON.stringify({ userName: "CozyOtter7", iconId: "frog" }) }),
     );
   });
@@ -185,13 +185,13 @@ describe("api: character calls", () => {
     await expect(suggestName()).rejects.toThrow("Name suggestion failed: 500");
   });
 
-  it("saveCharacter treats a 409 that is not 'Name taken' as an error", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: "Character already exists" }, { status: 409 })));
+  it("saveCharacter treats a 409 that is not name_taken as an error", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: { code: "already_exists", message: "Character already exists" } }, { status: 409 })));
     await expect(saveCharacter("CozyOtter7", "frog")).rejects.toThrow("Saving the character failed: 409");
   });
 
   it("saveCharacter reads a missing suggestion as null", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: "Name taken" }, { status: 409 })));
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: { code: "name_taken", message: "Name taken" } }, { status: 409 })));
     await expect(saveCharacter("CozyOtter7", "frog")).resolves.toEqual({ taken: null });
   });
 });

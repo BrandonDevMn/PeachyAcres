@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Character } from "@shared/types";
-import { getCharacter, getFarm, getHealth, getSession } from "./api";
+import { OUTDATED_EVENT, getCharacter, getFarm, getHealth, getSession } from "./api";
 import { BACK_TO, PAGES, type Page } from "./menus";
 import MenuItemRow, { BackRow } from "./components/MenuItemRow";
 import CharacterScreen from "./components/CharacterScreen";
@@ -18,9 +18,18 @@ import { useMediaQuery } from "./hooks/useMediaQuery";
 import { PHONE_QUERY, isStandalone, shouldShowInstallGate } from "./pwa/install";
 import { useServiceWorkerUpdate } from "./pwa/useServiceWorkerUpdate";
 
-type Status = "checking" | "signedOut" | "noCharacter" | "noFarm" | "online" | "closed" | "offline" | "deleted";
+type Status =
+  | "checking"
+  | "signedOut"
+  | "noCharacter"
+  | "noFarm"
+  | "online"
+  | "closed"
+  | "offline"
+  | "deleted"
+  | "outdated";
 
-const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "noCharacter" | "noFarm" | "deleted">, string> = {
+const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "noCharacter" | "noFarm" | "deleted" | "outdated">, string> = {
   checking: "Checking the farm gate...",
   online: "Coming soon",
   closed: "The farm is closed. Try again soon.",
@@ -49,6 +58,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [attempt, setAttempt] = useState(0);
   const [player, setPlayer] = useState<Character | null>(null);
   const [page, setPage] = useState<Page>("crossroads");
+  const goOffline = useCallback(() => setStatus((now) => (now === "outdated" ? now : "offline")), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -65,11 +75,19 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         return h.db ? ("online" as const) : ("closed" as const);
       })
       .then((next) => !cancelled && setStatus(next))
-      .catch(() => !cancelled && setStatus("offline"));
+      .catch(() => !cancelled && goOffline());
     return () => {
       cancelled = true;
     };
   }, [attempt]);
+
+  // Spec 011 rule 6: the server can say this page is too old. That wins over every other screen,
+  // so going offline never covers it up.
+  useEffect(() => {
+    const onOutdated = () => setStatus("outdated");
+    window.addEventListener(OUTDATED_EVENT, onOutdated);
+    return () => window.removeEventListener(OUTDATED_EVENT, onOutdated);
+  }, []);
 
   const retry = () => {
     setStatus("checking");
@@ -83,7 +101,6 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     setStatus("deleted");
   };
 
-  const goOffline = useCallback(() => setStatus("offline"), []);
 
   // Menu screens get the menu top bar (spec 005). Each page's icon, pop-up text and back row come
   // from PAGES in menus.ts (specs 006 to 008).
@@ -112,7 +129,18 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   return (
     <AppShell menu={menu}>
       {applyUpdate && <UpdateBanner onReload={applyUpdate} />}
-      {status === "offline" ? (
+      {status === "outdated" ? (
+        <section className="flex flex-col items-center gap-4 pt-8 text-center">
+          <h2 className="text-2xl font-bold">A new version of Peachy Acres is ready.</h2>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-6 font-semibold text-white active:bg-peach-500"
+          >
+            Reload
+          </button>
+        </section>
+      ) : status === "offline" ? (
         <OfflineScreen onRetry={retry} />
       ) : status === "deleted" ? (
         <section className="flex flex-col items-center gap-4 pt-8 text-center">
@@ -129,11 +157,11 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           </button>
         </section>
       ) : status === "signedOut" ? (
-        <SignInScreen onSignedIn={retry} onOffline={() => setStatus("offline")} />
+        <SignInScreen onSignedIn={retry} onOffline={goOffline} />
       ) : status === "noCharacter" ? (
-        <CharacterScreen onDone={retry} onOffline={() => setStatus("offline")} />
+        <CharacterScreen onDone={retry} onOffline={goOffline} />
       ) : status === "noFarm" ? (
-        <FarmScreen onDone={retry} onOffline={() => setStatus("offline")} />
+        <FarmScreen onDone={retry} onOffline={goOffline} />
       ) : status === "online" && page === "crossroads" ? (
         <section>
           <ul aria-label="Paths" className="flex flex-col gap-3">

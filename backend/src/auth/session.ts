@@ -2,6 +2,7 @@ import { and, eq, gt } from "drizzle-orm";
 import type { Context, MiddlewareHandler } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import { getDb } from "../db/client";
+import { apiError } from "../http/errors";
 import { sessions } from "../db/schema";
 import { SESSION_COOKIE, SESSION_TTL_MS } from "./rules";
 
@@ -48,7 +49,7 @@ export async function startSession(c: Context, farmId: string, now: number): Pro
 export function requireSession(now: () => number): MiddlewareHandler<AuthEnv> {
   return async (c, next) => {
     const token = getCookie(c, SESSION_COOKIE);
-    if (!token) return c.json({ error: "Not signed in" }, 401);
+    if (!token) return apiError(c, 401, "not_signed_in", "Not signed in");
     const db = getDb(c.env.DB);
     const at = now();
     const tokenHash = await hashToken(token);
@@ -57,7 +58,7 @@ export function requireSession(now: () => number): MiddlewareHandler<AuthEnv> {
       .set({ expiresAt: at + SESSION_TTL_MS })
       .where(and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, at)))
       .returning({ farmId: sessions.farmId });
-    if (!row) return c.json({ error: "Not signed in" }, 401);
+    if (!row) return apiError(c, 401, "not_signed_in", "Not signed in");
     writeCookie(c, token);
     c.set("farmId", row.farmId);
     await next();

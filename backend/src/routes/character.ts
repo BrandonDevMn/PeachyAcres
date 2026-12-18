@@ -1,13 +1,15 @@
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { type AuthEnv, requireSession } from "../auth/session";
+import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
 import { characters, inventory } from "../db/schema";
 import { type RandomInt, isIconId, isValidName, makeName, nameKey } from "../game/character";
 import { STARTING_ITEMS } from "../game/inventory";
-import type { CharacterResponse, NameSuggestionResponse, NameTakenResponse } from "../shared/types";
+import { apiError } from "../http/errors";
+import type { CharacterResponse, NameSuggestionResponse } from "../shared/types";
 
-// Character creation, docs/specs/003-character-creation.md. Every route needs a session.
+// Character creation, docs/specs/003-character-creation.md. Mounted under /api/v1/me/character,
+// behind the session check (docs/specs/011-api-rules.md).
 
 /** How many random names to try before giving up (1.6 million names, so this never runs out). */
 export const NAME_TRIES = 20;
@@ -19,7 +21,6 @@ export function cryptoRandomInt(max: number): number {
 
 export function characterRoutes(now: () => number, randomInt: RandomInt) {
   const routes = new Hono<AuthEnv>();
-  routes.use("*", requireSession(now));
 
   async function unusedName(db: ReturnType<typeof getDb>): Promise<string | null> {
     for (let i = 0; i < NAME_TRIES; i++) {
@@ -40,9 +41,9 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
     return c.json(body);
   });
 
-  routes.post("/name", async (c) => {
+  routes.get("/name-suggestion", async (c) => {
     const name = await unusedName(getDb(c.env.DB));
-    if (!name) return c.json({ error: "No free name right now. Try again." }, 503);
+    if (!name) return apiError(c, 503, "no_free_name", "No free name right now. Try again.");
     const body: NameSuggestionResponse = { userName: name };
     return c.json(body);
   });
@@ -54,12 +55,12 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
     try {
       input = await c.req.json();
     } catch {
-      return c.json({ error: "Bad request" }, 400);
+      return apiError(c, 400, "bad_request", "Bad request");
     }
     const { userName, iconId } = input;
-    if (typeof userName !== "string" || !isValidName(userName)) return c.json({ error: "Bad name" }, 400);
-    if (!isIconId(iconId)) return c.json({ error: "Bad icon" }, 400);
-    if (await characterOf(db, farmId)) return c.json({ error: "Character already exists" }, 409);
+    if (typeof userName !== "string" || !isValidName(userName)) return apiError(c, 400, "invalid_name", "Bad name");
+    if (!isIconId(iconId)) return apiError(c, 400, "invalid_icon", "Bad icon");
+    if (await characterOf(db, farmId)) return apiError(c, 409, "already_exists", "Character already exists");
 
     try {
       // The character and its starting items are saved together, or not at all (spec 008).
@@ -69,12 +70,11 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
       ]);
     } catch {
       // The unique name index (or a second save racing this one) said no.
-      if (await characterOf(db, farmId)) return c.json({ error: "Character already exists" }, 409);
-      const body: NameTakenResponse = { error: "Name taken", suggestion: await unusedName(db) };
-      return c.json(body, 409);
+      if (await characterOf(db, farmId)) return apiError(c, 409, "already_exists", "Character already exists");
+      return apiError(c, 409, "name_taken", "Name taken", { suggestion: await unusedName(db) });
     }
     const body: CharacterResponse = { character: { userName, iconId } };
-    return c.json(body);
+    return c.json(body, 201);
   });
 
   return routes;

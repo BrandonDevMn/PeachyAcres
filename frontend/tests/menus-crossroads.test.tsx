@@ -13,16 +13,16 @@ function fakeServer(opts: { db?: boolean; character?: object | null; farm?: obje
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string) => {
-      if (url === "/api/auth/me") {
+      if (url === "/api/v1/me") {
         return opts.signedIn === false ? Response.json({ error: "Not signed in" }, { status: 401 }) : Response.json({ signedIn: true });
       }
-      if (url === "/api/character") return Response.json({ character: opts.character === undefined ? CHARACTER : opts.character });
-      if (url === "/api/character/name") return Response.json({ userName: "CozyOtter7" });
-      if (url === "/api/farm") {
+      if (url === "/api/v1/me/character") return Response.json({ character: opts.character === undefined ? CHARACTER : opts.character });
+      if (url === "/api/v1/me/character/name-suggestion") return Response.json({ userName: "CozyOtter7" });
+      if (url === "/api/v1/me/farm") {
         return Response.json({ farm: opts.farm === undefined ? { name: "Bramble Farm", iconId: "cottage" } : opts.farm });
       }
-      if (url === "/api/farm/name") return Response.json({ name: "Juniper Ranch" });
-      if (url === "/api/health") return Response.json({ ok: true, db: opts.db ?? true });
+      if (url === "/api/v1/me/farm/name-suggestion") return Response.json({ name: "Juniper Ranch" });
+      if (url === "/api/v1/health") return Response.json({ ok: true, db: opts.db ?? true });
       throw new Error(`unexpected ${url}`);
     }),
   );

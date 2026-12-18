@@ -23,7 +23,7 @@ const ANSWER = { id: "cred" };
 function fakeServer(opts: { signedIn?: boolean; verifyStatus?: number; meStatus?: number; hasCharacter?: boolean } = {}) {
   let signedIn = opts.signedIn ?? false;
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === "/api/auth/me") {
+    if (url === "/api/v1/me") {
       if (opts.meStatus) return new Response("", { status: opts.meStatus });
       return signedIn ? Response.json({ signedIn: true }) : Response.json({ error: "Not signed in" }, { status: 401 });
     }
@@ -34,12 +34,12 @@ function fakeServer(opts: { signedIn?: boolean; verifyStatus?: number; meStatus?
       if (status === 200) signedIn = true;
       return status === 200 ? Response.json({ signedIn: true }) : Response.json({ error: "no" }, { status });
     }
-    if (url === "/api/character") {
+    if (url === "/api/v1/me/character") {
       return Response.json({ character: opts.hasCharacter === false ? null : { userName: "SunnyPeach42", iconId: "fox" } });
     }
-    if (url === "/api/character/name") return Response.json({ userName: "CozyOtter7" });
-    if (url === "/api/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
-    if (url === "/api/health") return Response.json({ ok: true, db: true });
+    if (url === "/api/v1/me/character/name-suggestion") return Response.json({ userName: "CozyOtter7" });
+    if (url === "/api/v1/me/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
+    if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
     throw new Error(`unexpected ${url}`);
   });
   vi.stubGlobal("fetch", fetchMock);
@@ -85,7 +85,7 @@ describe("AC-2: Create my farm", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Create my farm" }));
     expect(await screen.findByRole("heading", { name: "Create your character" })).toBeInTheDocument();
     expect(webauthn.startRegistration).toHaveBeenCalledWith({ optionsJSON: OPTIONS });
-    expect(fetchMock).toHaveBeenCalledWith("/api/auth/register/options", expect.objectContaining({ method: "POST" }));
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/auth/register/options", expect.objectContaining({ method: "POST" }));
   });
 });
 
@@ -96,7 +96,7 @@ describe("AC-3: Sign in", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Sign in" }));
     expect(await screen.findByText("More paths coming soon.")).toBeInTheDocument();
     expect(webauthn.startAuthentication).toHaveBeenCalledWith({ optionsJSON: OPTIONS });
-    expect(fetchMock).toHaveBeenCalledWith("/api/auth/login/verify", expect.objectContaining({ method: "POST" }));
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/auth/login/verify", expect.objectContaining({ method: "POST" }));
   });
 });
 
@@ -203,19 +203,21 @@ describe("api: sign-in calls", () => {
 
   it("throw a plain error on other server failures", async () => {
     fakeServer({ verifyStatus: 500 });
-    await expect(createFarm()).rejects.toThrow("/api/auth/register/verify failed: 500");
+    await expect(createFarm()).rejects.toThrow("/auth/register/verify failed: 500");
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })));
-    await expect(signIn()).rejects.toThrow("/api/auth/login/options failed: 503");
+    await expect(signIn()).rejects.toThrow("/auth/login/options failed: 503");
   });
 
   it("send the passkey answer as JSON", async () => {
     const fetchMock = fakeServer();
     await createFarm();
-    await waitFor(() =>
-      expect(fetchMock).toHaveBeenCalledWith(
-        "/api/auth/register/verify",
-        expect.objectContaining({ headers: { "content-type": "application/json" }, body: JSON.stringify(ANSWER) }),
-      ),
-    );
+    const call = await waitFor(() => {
+      const found = fetchMock.mock.calls.find(([url]) => url === "/api/v1/auth/register/verify");
+      expect(found).toBeDefined();
+      return found!;
+    });
+    const init = call[1] as RequestInit;
+    expect(new Headers(init.headers).get("content-type")).toBe("application/json");
+    expect(init.body).toBe(JSON.stringify(ANSWER));
   });
 });

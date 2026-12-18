@@ -34,7 +34,7 @@ Split from the first draft of spec 009 at the user's request.
 
 | Method | Path | Request | Response | Errors |
 | ------ | ---- | ------- | -------- | ------ |
-| PATCH | `/api/character` | `{ userName, iconId }` | `{ character }` | 400 bad name or icon, 404 no character, 409 name taken (with `{ suggestion }`), 401 |
+| PATCH | `/api/v1/me/character` (spec 011) | `{ userName, iconId }` | `{ character }` | 400 bad name or icon, 404 no character, 409 name taken (with `{ suggestion }`), 401 |
 
 No database changes.
 

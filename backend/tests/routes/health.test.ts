@@ -4,7 +4,7 @@ import app from "../../src/index";
 
 describe("GET /api/health", () => {
   it("reports ok and a working database", async () => {
-    const res = await app.request("/api/health", {}, env);
+    const res = await app.request("/api/v1/health", {}, env);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true, db: true });
   });
@@ -14,7 +14,7 @@ describe("unknown API routes", () => {
   it("return a JSON 404", async () => {
     const res = await app.request("/api/nope", {}, env);
     expect(res.status).toBe(404);
-    expect(await res.json()).toEqual({ error: "Not found" });
+    expect(await res.json()).toEqual({ error: { code: "not_found", message: "Not found" } });
   });
 });
 

@@ -20,11 +20,11 @@ const STARTING = [
 
 function fakeServer(opts: { items?: object[]; inventoryStatus?: number; db?: boolean } = {}) {
   const fetchMock = vi.fn(async (url: string) => {
-    if (url === "/api/auth/me") return Response.json({ signedIn: true });
-    if (url === "/api/character") return Response.json({ character: { userName: "SunnyPeach42", iconId: "fox" } });
-    if (url === "/api/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
-    if (url === "/api/health") return Response.json({ ok: true, db: opts.db ?? true });
-    if (url === "/api/inventory") {
+    if (url === "/api/v1/me") return Response.json({ signedIn: true });
+    if (url === "/api/v1/me/character") return Response.json({ character: { userName: "SunnyPeach42", iconId: "fox" } });
+    if (url === "/api/v1/me/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
+    if (url === "/api/v1/health") return Response.json({ ok: true, db: opts.db ?? true });
+    if (url === "/api/v1/me/inventory") {
       if (opts.inventoryStatus) return new Response("", { status: opts.inventoryStatus });
       return Response.json({ items: opts.items ?? STARTING });
     }
@@ -89,7 +89,7 @@ describe("AC-6: the grid", () => {
     expect(tiles.map((t) => t.querySelector("img")?.getAttribute("src"))).toEqual(["/items/gold.png", "/items/fishing-pole.png"]);
     expect(grid.className).toContain("grid-cols-3");
     expect(within(grid).queryByRole("button")).not.toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledWith("/api/inventory");
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/me/inventory", expect.anything());
   });
 
   it("has a PNG for every item, and no others", () => {

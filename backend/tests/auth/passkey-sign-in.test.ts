@@ -37,13 +37,13 @@ function sessionCookie(res: Response): string {
 }
 
 async function createFarm(passkey: SoftPasskey, where: Where = LOCAL) {
-  const options = await (await post("/api/auth/register/options")).json();
-  return post("/api/auth/register/verify", await passkey.register(options as never, where));
+  const options = await (await post("/api/v1/auth/register/options")).json();
+  return post("/api/v1/auth/register/verify", await passkey.register(options as never, where));
 }
 
 async function signIn(passkey: SoftPasskey, where: Where = LOCAL, bindings: object = env) {
-  const options = await (await post("/api/auth/login/options", undefined, undefined, bindings)).json();
-  return post("/api/auth/login/verify", await passkey.login(options as never, where), undefined, bindings);
+  const options = await (await post("/api/v1/auth/login/options", undefined, undefined, bindings)).json();
+  return post("/api/v1/auth/login/verify", await passkey.login(options as never, where), undefined, bindings);
 }
 
 async function farmOfToken(token: string) {
@@ -54,7 +54,7 @@ async function farmOfToken(token: string) {
 
 describe("AC-2: Create my farm", () => {
   it("offers a passkey labelled 'Peachy Acres farmer' for this site", async () => {
-    const options = (await (await post("/api/auth/register/options")).json()) as {
+    const options = (await (await post("/api/v1/auth/register/options")).json()) as {
       rp: { id: string; name: string };
       user: { name: string; displayName: string };
       authenticatorSelection: { residentKey: string };
@@ -68,7 +68,7 @@ describe("AC-2: Create my farm", () => {
   it("creates a farm and its passkey, and signs in", async () => {
     const passkey = await SoftPasskey.create();
     const res = await createFarm(passkey);
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(201);
     expect(await res.json()).toEqual({ signedIn: true });
 
     const session = await farmOfToken(sessionCookie(res));
@@ -92,7 +92,7 @@ describe("AC-3: Sign in", () => {
   });
 
   it("asks for any passkey on this device (no list of credentials)", async () => {
-    const options = (await (await post("/api/auth/login/options")).json()) as { rpId: string; allowCredentials?: unknown[] };
+    const options = (await (await post("/api/v1/auth/login/options")).json()) as { rpId: string; allowCredentials?: unknown[] };
     expect(options.rpId).toBe("localhost");
     expect(options.allowCredentials ?? []).toEqual([]);
   });
@@ -108,12 +108,12 @@ describe("AC-4: the server rejects bad passkeys and challenges", () => {
   it("rejects a bad signature", async () => {
     const passkey = await SoftPasskey.create();
     await createFarm(passkey);
-    const options = await (await post("/api/auth/login/options")).json();
+    const options = await (await post("/api/v1/auth/login/options")).json();
     const answer = await passkey.login(options as never, LOCAL);
     const other = await SoftPasskey.create();
     const forged = await other.login(options as never, LOCAL);
     answer.response.signature = forged.response.signature;
-    expect((await post("/api/auth/login/verify", answer)).status).toBe(401);
+    expect((await post("/api/v1/auth/login/verify", answer)).status).toBe(401);
   });
 
   it("rejects a passkey made for another site", async () => {
@@ -127,15 +127,15 @@ describe("AC-4: the server rejects bad passkeys and challenges", () => {
 
   it("accepts a challenge only once", async () => {
     const passkey = await SoftPasskey.create();
-    const options = await (await post("/api/auth/register/options")).json();
+    const options = await (await post("/api/v1/auth/register/options")).json();
     const answer = await passkey.register(options as never, LOCAL);
-    expect((await post("/api/auth/register/verify", answer)).status).toBe(200);
-    expect((await post("/api/auth/register/verify", answer)).status).toBe(400);
+    expect((await post("/api/v1/auth/register/verify", answer)).status).toBe(201);
+    expect((await post("/api/v1/auth/register/verify", answer)).status).toBe(400);
 
     // A second, freshly signed answer (higher counter) to the same challenge must still fail.
-    const loginOptions = (await (await post("/api/auth/login/options")).json()) as { challenge: string };
-    expect((await post("/api/auth/login/verify", await passkey.login(loginOptions as never, LOCAL))).status).toBe(200);
-    expect((await post("/api/auth/login/verify", await passkey.login(loginOptions as never, LOCAL))).status).toBe(401);
+    const loginOptions = (await (await post("/api/v1/auth/login/options")).json()) as { challenge: string };
+    expect((await post("/api/v1/auth/login/verify", await passkey.login(loginOptions as never, LOCAL))).status).toBe(200);
+    expect((await post("/api/v1/auth/login/verify", await passkey.login(loginOptions as never, LOCAL))).status).toBe(401);
     const left = await env.DB.prepare("select count(*) as n from auth_challenges where challenge = ?")
       .bind(loginOptions.challenge)
       .first();
@@ -144,38 +144,38 @@ describe("AC-4: the server rejects bad passkeys and challenges", () => {
 
   it("rejects a challenge older than 5 minutes", async () => {
     const passkey = await SoftPasskey.create();
-    const options = await (await post("/api/auth/register/options")).json();
+    const options = await (await post("/api/v1/auth/register/options")).json();
     const answer = await passkey.register(options as never, LOCAL);
     now = START + 5 * 60 * 1000;
-    expect((await post("/api/auth/register/verify", answer)).status).toBe(400);
+    expect((await post("/api/v1/auth/register/verify", answer)).status).toBe(400);
 
     now = START;
     await createFarm(passkey);
-    const loginOptions = await (await post("/api/auth/login/options")).json();
+    const loginOptions = await (await post("/api/v1/auth/login/options")).json();
     const login = await passkey.login(loginOptions as never, LOCAL);
     now = START + 5 * 60 * 1000 - 1;
-    expect((await post("/api/auth/login/verify", login)).status).toBe(200);
+    expect((await post("/api/v1/auth/login/verify", login)).status).toBe(200);
   });
 
   it("rejects a login challenge used to create a farm, and the other way round", async () => {
     const passkey = await SoftPasskey.create();
-    const loginOptions = (await (await post("/api/auth/login/options")).json()) as { challenge: string };
-    const regOptions = await (await post("/api/auth/register/options")).json();
+    const loginOptions = (await (await post("/api/v1/auth/login/options")).json()) as { challenge: string };
+    const regOptions = await (await post("/api/v1/auth/register/options")).json();
     const answer = await passkey.register({ ...(regOptions as object), challenge: loginOptions.challenge } as never, LOCAL);
-    expect((await post("/api/auth/register/verify", answer)).status).toBe(400);
+    expect((await post("/api/v1/auth/register/verify", answer)).status).toBe(400);
   });
 
   it("rejects answers that are not passkey answers", async () => {
-    expect((await post("/api/auth/register/verify", "not json")).status).toBe(400);
-    expect((await post("/api/auth/login/verify", "not json")).status).toBe(401);
+    expect((await post("/api/v1/auth/register/verify", "not json")).status).toBe(400);
+    expect((await post("/api/v1/auth/login/verify", "not json")).status).toBe(401);
     const noChallenge = { id: "x", response: { clientDataJSON: "e30" } }; // "{}"
-    expect((await post("/api/auth/register/verify", noChallenge)).status).toBe(400);
-    expect((await post("/api/auth/login/verify", noChallenge)).status).toBe(401);
+    expect((await post("/api/v1/auth/register/verify", noChallenge)).status).toBe(400);
+    expect((await post("/api/v1/auth/login/verify", noChallenge)).status).toBe(401);
   });
 
   it("on the live site, only accepts passkeys for the workers.dev address", async () => {
     const live = { ...env, ALLOW_LOCALHOST: undefined };
-    const options = (await (await post("/api/auth/register/options", undefined, undefined, live)).json()) as { rp: { id: string } };
+    const options = (await (await post("/api/v1/auth/register/options", undefined, undefined, live)).json()) as { rp: { id: string } };
     expect(options.rp.id).toBe(LIVE_SITE.rpID);
     const passkey = await SoftPasskey.create();
     await createFarm(passkey);
@@ -216,7 +216,7 @@ describe("AC-6: session cookie and storage", () => {
   it("pushes the session back to 365 days on every visit", async () => {
     const token = sessionCookie(await createFarm(await SoftPasskey.create()));
     now = START + 300 * 24 * 60 * 60 * 1000;
-    const res = await app.request("/api/auth/me", { headers: { cookie: `pa_session=${token}` } }, env);
+    const res = await app.request("/api/v1/me", { headers: { cookie: `pa_session=${token}` } }, env);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ signedIn: true });
     expect(res.headers.get("set-cookie")).toContain(`pa_session=${token}`);
@@ -225,11 +225,11 @@ describe("AC-6: session cookie and storage", () => {
 });
 
 describe("AC-7: requests without a valid session get 401", () => {
-  const me = (cookie?: string) => app.request("/api/auth/me", { headers: cookie ? { cookie } : {} }, env);
+  const me = (cookie?: string) => app.request("/api/v1/me", { headers: cookie ? { cookie } : {} }, env);
 
   it("without a cookie, with an unknown token, or with an expired session", async () => {
     expect((await me()).status).toBe(401);
-    expect(await (await me()).json()).toEqual({ error: "Not signed in" });
+    expect(await (await me()).json()).toEqual({ error: { code: "not_signed_in", message: "Not signed in" } });
     expect((await me("pa_session=nope")).status).toBe(401);
     const token = sessionCookie(await createFarm(await SoftPasskey.create()));
     now = START + SESSION_TTL_MS;

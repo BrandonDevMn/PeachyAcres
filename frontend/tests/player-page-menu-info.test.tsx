@@ -12,10 +12,10 @@ function fakeServer() {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string) => {
-      if (url === "/api/auth/me") return Response.json({ signedIn: true });
-      if (url === "/api/character") return Response.json({ character: { userName: "SunnyPeach42", iconId: "fox" } });
-      if (url === "/api/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
-      if (url === "/api/health") return Response.json({ ok: true, db: true });
+      if (url === "/api/v1/me") return Response.json({ signedIn: true });
+      if (url === "/api/v1/me/character") return Response.json({ character: { userName: "SunnyPeach42", iconId: "fox" } });
+      if (url === "/api/v1/me/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
+      if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
       throw new Error(`unexpected ${url}`);
     }),
   );

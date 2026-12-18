@@ -7,14 +7,41 @@ import type {
   HealthResponse,
   InventoryResponse,
   NameSuggestionResponse,
-  NameTakenResponse,
+  ApiErrorBody,
 } from "@shared/types";
+import { BUILD_HEADER } from "@shared/types";
 import type { InventoryItem } from "@shared/items";
-import type { BuildInfo } from "@shared/build-info";
+import { BUILD_INFO, type BuildInfo } from "@shared/build-info";
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
 
+// Every call to the server goes through apiFetch (docs/specs/011-api-rules.md): the /api/v1
+// prefix, the page's build stamp in a header (rule 6), and "app too old" handling.
+
+export const API_BASE = "/api/v1";
+
+/** Fired on window when the server answers 426: the page is too old and must reload. */
+export const OUTDATED_EVENT = "peachy:outdated";
+
+export class ClientOutdatedError extends Error {
+  constructor() {
+    super("This copy of the game is too old");
+    this.name = "ClientOutdatedError";
+  }
+}
+
+export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers);
+  headers.set(BUILD_HEADER, BUILD_INFO.commit);
+  const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
+  if (res.status === 426) {
+    window.dispatchEvent(new Event(OUTDATED_EVENT));
+    throw new ClientOutdatedError();
+  }
+  return res;
+}
+
 export async function getHealth(): Promise<HealthResponse> {
-  const res = await fetch("/api/health");
+  const res = await apiFetch("/health");
   if (!res.ok) {
     throw new Error(`Health check failed: ${res.status}`);
   }
@@ -33,14 +60,14 @@ export class PasskeyRejectedError extends Error {
 
 /** Whether this device has a valid session. Throws when the server can't be reached. */
 export async function getSession(): Promise<"signedIn" | "signedOut"> {
-  const res = await fetch("/api/auth/me");
+  const res = await apiFetch("/me");
   if (res.status === 401) return "signedOut";
   if (!res.ok) throw new Error(`Session check failed: ${res.status}`);
   return "signedIn";
 }
 
 async function post(path: string, body?: unknown): Promise<Response> {
-  return fetch(path, {
+  return apiFetch(path, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -61,40 +88,40 @@ async function verify(path: string, answer: unknown, rejected: number): Promise<
 
 /** "Create my farm": a new farm and a new passkey on this device, then signed in. */
 export async function createFarm(): Promise<void> {
-  const optionsJSON = await options<Parameters<typeof startRegistration>[0]["optionsJSON"]>("/api/auth/register/options");
+  const optionsJSON = await options<Parameters<typeof startRegistration>[0]["optionsJSON"]>("/auth/register/options");
   const answer = await startRegistration({ optionsJSON });
-  await verify("/api/auth/register/verify", answer, 400);
+  await verify("/auth/register/verify", answer, 400);
 }
 
 /** "Sign in": an existing Peachy Acres passkey on this device, then signed in. */
 export async function signIn(): Promise<void> {
-  const optionsJSON = await options<Parameters<typeof startAuthentication>[0]["optionsJSON"]>("/api/auth/login/options");
+  const optionsJSON = await options<Parameters<typeof startAuthentication>[0]["optionsJSON"]>("/auth/login/options");
   const answer = await startAuthentication({ optionsJSON });
-  await verify("/api/auth/login/verify", answer, 401);
+  await verify("/auth/login/verify", answer, 401);
 }
 
 // Character creation, docs/specs/003-character-creation.md.
 
 /** The farm's character, or null when it has none yet. */
 export async function getCharacter(): Promise<Character | null> {
-  const res = await fetch("/api/character");
+  const res = await apiFetch("/me/character");
   if (!res.ok) throw new Error(`Character check failed: ${res.status}`);
   return ((await res.json()) as CharacterResponse).character;
 }
 
 /** An unused name from the server. */
 export async function suggestName(): Promise<string> {
-  const res = await post("/api/character/name");
+  const res = await apiFetch("/me/character/name-suggestion");
   if (!res.ok) throw new Error(`Name suggestion failed: ${res.status}`);
   return ((await res.json()) as NameSuggestionResponse).userName;
 }
 
 /** Saves the character. When someone else took the name first, returns a fresh suggestion. */
 export async function saveCharacter(userName: string, iconId: string): Promise<{ saved: true } | { taken: string | null }> {
-  const res = await post("/api/character", { userName, iconId });
+  const res = await post("/me/character", { userName, iconId });
   if (res.status === 409) {
-    const body = (await res.json()) as Partial<NameTakenResponse>;
-    if (body.error === "Name taken") return { taken: body.suggestion ?? null };
+    const body = (await res.json()) as Partial<ApiErrorBody>;
+    if (body.error?.code === "name_taken") return { taken: body.error.suggestion ?? null };
   }
   if (!res.ok) throw new Error(`Saving the character failed: ${res.status}`);
   return { saved: true };
@@ -104,27 +131,27 @@ export async function saveCharacter(userName: string, iconId: string): Promise<{
 
 /** The farm's name and icon, or null when it is not set up yet. */
 export async function getFarm(): Promise<FarmProfile | null> {
-  const res = await fetch("/api/farm");
+  const res = await apiFetch("/me/farm");
   if (!res.ok) throw new Error(`Farm check failed: ${res.status}`);
   return ((await res.json()) as FarmResponse).farm;
 }
 
 /** A random farm name from the server. */
 export async function suggestFarmName(): Promise<string> {
-  const res = await post("/api/farm/name");
+  const res = await apiFetch("/me/farm/name-suggestion");
   if (!res.ok) throw new Error(`Farm name failed: ${res.status}`);
   return ((await res.json()) as FarmNameResponse).name;
 }
 
 export async function saveFarm(name: string, iconId: string): Promise<void> {
-  const res = await post("/api/farm", { name, iconId });
+  const res = await post("/me/farm", { name, iconId });
   if (!res.ok) throw new Error(`Saving the farm failed: ${res.status}`);
 }
 
 // Inventory, docs/specs/008-inventory.md.
 
 export async function getInventory(): Promise<InventoryItem[]> {
-  const res = await fetch("/api/inventory");
+  const res = await apiFetch("/me/inventory");
   if (!res.ok) throw new Error(`Inventory failed: ${res.status}`);
   return ((await res.json()) as InventoryResponse).items;
 }
@@ -133,13 +160,13 @@ export async function getInventory(): Promise<InventoryItem[]> {
 
 /** The server's build stamp (no session needed). */
 export async function getBuildInfo(): Promise<BuildInfo> {
-  const res = await fetch("/api/version");
+  const res = await apiFetch("/version");
   if (!res.ok) throw new Error(`Version failed: ${res.status}`);
   return (await res.json()) as BuildInfo;
 }
 
-/** Delete my character: erases this farm on the server and ends the session. */
+/** Delete my character: erases this farm on the server and ends the session (204). */
 export async function deleteAccount(): Promise<void> {
-  const res = await fetch("/api/account", { method: "DELETE" });
+  const res = await apiFetch("/me", { method: "DELETE" });
   if (!res.ok) throw new Error(`Delete failed: ${res.status}`);
 }
