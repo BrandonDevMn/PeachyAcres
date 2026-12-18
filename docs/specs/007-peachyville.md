@@ -14,10 +14,29 @@ menu that says "Coming soon" for now.
   (`docs/specs/art/007-peachyville-icon-reference.png`: a town square with a fountain, a town hall
   with a bell tower and clock, a fruit shop, a tavern, a notice board, a market cart).
 - It opens the Peachyville menu, which shows "Coming soon".
+- **Menu items are rows:** icon, name, and one line of description. This is the pattern for all
+  menus from now on.
 
 ## Rules
 
-Draft. Waiting on the open questions.
+1. **Menu item rows.** Each item is one full-width button: the icon (56 points, rounded) at the
+   left, the name in bold, one line of description under it, and a "›" at the right. At least
+   44 points tall. Items are listed top to bottom.
+2. **The Crossroads** lists one item:
+   - Name "Go to Peachyville", description "The town square, shops and neighbours", Peachyville icon.
+   Under the list, small text: "More paths coming soon." (replaces the old "Coming soon").
+3. **Peachyville** is a menu (spec 005 top bar): left your icon, middle a small "‹ Crossroads"
+   button above "Peachyville", right the Peachyville icon, which opens its info pop-up (spec 006).
+   Content: "Coming soon".
+4. **Peachyville pop-up text:** "Peachyville is the town down the road from your farm. Soon you
+   will shop, trade and meet your neighbours here."
+5. **"‹ Crossroads"** goes back to the Crossroads. Your icon still opens your page from Peachyville.
+6. **Farm closed** (database down): the Crossroads shows the closed message instead of the list.
+
+### Icon
+
+Cut from the reference art like the Crossroads icon (rounded tile, transparent corners):
+`frontend/public/menus/peachyville.png`.
 
 ## Edge cases
 
@@ -26,9 +45,16 @@ Draft. Waiting on the open questions.
 
 ## Acceptance criteria
 
-Written once the open questions are answered.
+- [ ] AC-1: The Crossroads shows a "Go to Peachyville" row with its icon and description, and
+      "More paths coming soon." under the list.
+- [ ] AC-2: Tapping the row opens Peachyville: "‹ Crossroads" above "Peachyville", the Peachyville
+      icon at the right, "Coming soon" in the content.
+- [ ] AC-3: The Peachyville icon opens its pop-up with the Peachyville text.
+- [ ] AC-4: "‹ Crossroads" returns to the Crossroads; your icon opens your page from Peachyville.
+- [ ] AC-5: Rows and buttons are at least 44 x 44 points.
+- [ ] AC-6: With the database down, the Crossroads shows the closed message and no rows.
 
 ## Open questions
 
-1. How do menu items look in the Crossroads?
-2. Wording: the item's label, the Peachyville pop-up text, the Crossroads' remaining message.
+1. ~~How items look~~ Answered 2026-12-18: rows with icon, name and one line.
+2. **To confirm at approval:** the wording below.
