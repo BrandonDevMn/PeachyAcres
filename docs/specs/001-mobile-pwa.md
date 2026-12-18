@@ -164,7 +164,7 @@ Run on the iPhone 17 Pro Max after the deploy. Send screenshots of anything that
 
 ### Proposed rules
 
-G1. When the game is not running as an installed Home Screen app, the whole screen is a
+G1. When a phone is not running the game as an installed Home Screen app, the whole screen is a
     "Install to play" page. The game itself, its menus, and its data requests do not run.
 G2. "Installed" means the page was launched from the Home Screen icon: `display-mode:
     standalone` matches, or Safari's `navigator.standalone` is true. This is the same check as
@@ -182,15 +182,21 @@ G4. The page follows the same look as the rest of the app (peach and cream, 44 p
     phone is sideways.
 G5. This page replaces the small install hint banner (rule 9), which is then removed.
 
-### Open questions
+### Decisions (answered by the user)
 
-1. **Desktop and other non-phone browsers:** show the same install page there, or let them
-   play in the browser?
-2. **Testing bypass:** the local dev server (localhost) should skip the gate so we can build
-   and test. Should the live site have any bypass, or none?
-3. **Which devices get steps:** iPhone steps only, or also Android (Chrome menu, then Install
-   app)?
-4. **Wording:** is "Peachy Acres plays as an app" okay, or do you want different text?
+1. **Who is gated:** phones only. Desktop browsers are not gated and can play in the browser.
+   (Gate applies to phones and tablets that are not running as an installed app.)
+2. **Bypass:** local dev (localhost) only. The live site has no bypass.
+3. **Devices with steps:** iPhone and Android. The page picks the steps for the player's phone.
+   - Android draft steps: open the page in Chrome, tap the menu (three dots), tap
+     "Install app" or "Add to Home screen", confirm, then open Peachy Acres from the Home screen.
+4. **Wording:** headline "Peachy Acres plays as an app", then a line saying to add it to the
+   Home Screen, then the steps.
+
+### Still to confirm when you review
+
+- How the page tells a phone from a desktop (proposal: a touch screen with a small screen, the
+  same idea as the rotate screen's `pointer: coarse` check). Tell me if you want something else.
 
 ### Acceptance criteria (draft)
 
@@ -202,4 +208,7 @@ G5. This page replaces the small install hint banner (rule 9), which is then rem
 - [ ] G-AC-4: The old install hint banner is gone.
 - [ ] G-AC-5: The rotate screen still covers the install page on a sideways phone.
 - [ ] G-AC-6: The install page's controls meet the 44 x 44 point minimum.
-- [ ] G-AC-7: Outcomes for the open questions above are implemented as decided.
+- [ ] G-AC-7: Desktop browsers (non-phones) are not gated.
+- [ ] G-AC-8: On localhost the gate is skipped; on any other host it applies.
+- [ ] G-AC-9: iPhone shows the iPhone steps and Android shows the Android steps.
+- [ ] G-AC-10: The headline reads "Peachy Acres plays as an app".
