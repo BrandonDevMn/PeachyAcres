@@ -20,6 +20,7 @@ generated farm name and a farm icon picked from a preset list.
   get their own spec.
 - **Farm name format:** one word + a place word, for example "Bramble Farm" or "Juniper Ranch".
   (Word lists to agree.)
+- **Farm names are not unique.** Many players can own a "Bramble Farm".
 
 ## Rules
 
@@ -52,7 +53,7 @@ Written once the open questions are answered.
 ## Open questions
 
 1. ~~Looks or farm type~~ Answered 2026-12-18: looks only.
-2. ~~Name format~~ Answered 2026-12-18: one word + place word. Still open: unique or not.
+2. ~~Name format, unique~~ Answered 2026-12-18: one word + place word; not unique.
 3. Reroll the name, like character names?
 4. Only these 4 icons, or more later?
 5. Can the farm name and icon change later?
