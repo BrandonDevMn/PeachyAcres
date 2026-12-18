@@ -1,6 +1,4 @@
 import type { ReactNode } from "react";
-import { useMediaQuery } from "../hooks/useMediaQuery";
-import { PHONE_QUERY, isStandalone } from "../pwa/install";
 import { useViewportInfo } from "../pwa/viewport";
 import { APP_VERSION } from "../version";
 
@@ -10,14 +8,11 @@ import { APP_VERSION } from "../version";
 // Menu entries beyond "Farm" come from later specs.
 export default function AppShell({ children }: { children: ReactNode }) {
   const viewport = useViewportInfo();
-  const isPhone = useMediaQuery(PHONE_QUERY);
-  // iOS can report a window shorter than the screen in installed mode, which leaves a cream gap
-  // under the menu (AC-14). On an installed phone the shell takes the larger of the two heights.
-  const style = isPhone && isStandalone() ? { height: `${Math.max(viewport.inner, viewport.screen)}px` } : undefined;
+  // The shell is pinned to the web view's edges and never given its own height (AC-14). In the
+  // installed app iOS ends the web view above the screen bottom; a taller shell hides the menu.
 
   return (
     <div
-      style={style}
       className="fixed inset-0 mx-auto flex w-full max-w-[440px] flex-col bg-cream text-bark shadow-xl"
     >
       <header className="bg-peach-600 pt-[env(safe-area-inset-top)] text-white">

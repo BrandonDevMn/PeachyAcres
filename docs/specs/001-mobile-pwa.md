@@ -1,6 +1,6 @@
 # 001 Mobile layout and PWA
 
-**Status:** Changed (bottom gap NOT solved: see `docs/issues/001-ios-bottom-gap.md`; AC-14 should be reverted, AC-12 and AC-9 on-device checks pending)
+**Status:** Changed (bottom gap NOT solved: see `docs/issues/001-ios-bottom-gap.md`; AC-14 reverted in v0.03, AC-12 and AC-9 on-device checks pending)
 **Last updated:** 2026-12-18
 **Tests:** `frontend/tests/mobile-pwa/` and `frontend/tests/App.test.tsx`
 
@@ -58,7 +58,7 @@ and loads fast. It is a Progressive Web App (PWA) served by the existing Cloudfl
    screen is an "Install to play" page with steps (see "PWA-only gate" below). It replaces the
    old dismissible install hint.
 10. **Version number.** The top bar shows the game version next to the title, as "v" and two
-    decimals (it started at v0.01 and is v0.02 with the height diagnostic). It exists so a screenshot always says which build the phone
+    decimals (it started at v0.01 and was v0.02 with the height diagnostic, v0.03 after reverting AC-14). It exists so a screenshot always says which build the phone
     is running. The number lives in one place, `frontend/src/version.ts`, and is changed by
     hand. (Requested by the user 2026-12-18.)
 
@@ -115,15 +115,16 @@ None. No new endpoints.
       screen. (Added 2026-12-18: on the device a cream strip about 60 points tall showed under
       the menu while the page was at rest.) **Failed on the device at v0.01** (the strip stayed
       after the app was pinned to the screen edges): see AC-14.
-- [x] AC-14: On a phone running as an installed app, the app shell's height is the larger of
-      the browser's reported window height and the real screen height, so it reaches the bottom
-      of the screen even when iOS reports a short window. It follows resizes and rotation.
-      Everywhere else (Safari tabs, desktops, the install page) the shell is not given a height.
-      (Added 2026-12-18 after AC-12's first fix did not remove the strip on the device.)
+- [x] AC-14: The app shell is never given a height of its own, on any device or mode. It is
+      pinned to the web view's edges (`fixed inset-0`), so on an installed iPhone it ends where
+      iOS ends the web view (894 points on a 956 point Pro Max) and the bottom menu stays fully
+      visible and tappable. (Rewritten 2026-12-18. The first AC-14 sized the shell to the screen
+      height on installed phones; on the device that made the shell taller than the web view and
+      cut off the Farm button, so it was reverted in v0.03.)
 - [x] AC-15: Temporary diagnostic: next to the version, the top bar prints the window height,
       the screen height, and the bottom safe-area size in points (for example "h874 s956 b34").
       Removed once the gap bug is confirmed fixed on the device.
-- [x] AC-13: The top bar shows the version (now "v0.02") next to the title "Peachy Acres". It
+- [x] AC-13: The top bar shows the version (now "v0.03") next to the title "Peachy Acres". It
       does not change the title's accessible name, and it is not a control.
 
 Automated tests cover AC-1 to AC-8 and AC-10 to AC-15 (as far as code can: iOS itself is only checked on the device). AC-9 is a checklist the user runs on the device, because

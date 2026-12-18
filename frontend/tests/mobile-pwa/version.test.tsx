@@ -24,7 +24,7 @@ describe("AC-13: version number", () => {
     expect(screen.getByText(`v${APP_VERSION}`).closest("button")).toBeNull();
   });
 
-  it("is v0.02, the build that adds the height diagnostic", () => {
-    expect(APP_VERSION).toBe("0.02");
+  it("is v0.03, the build that reverts the screen-height shell", () => {
+    expect(APP_VERSION).toBe("0.03");
   });
 });

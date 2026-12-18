@@ -7,13 +7,10 @@
 
 ## Start here (next steps)
 
-1. **The live build is currently broken in one way.** v0.02 sizes the app shell to the screen
-   height (956 points) but the web view is only 894 points tall, so the bottom 62 points of the
-   shell, including the **Farm menu button, are cut off and cannot be tapped** (see the v0.02
-   screenshot below). Either revert AC-14 or fix the real cause. Do not leave it as it is.
-2. Revert AC-14 first (test first: change the AC-14 tests, then the code). The shell should size
-   to the real web view (`fixed inset-0`, no inline height), as in v0.01, where the Farm button
-   was visible.
+1. **Done in v0.03 (2026-12-18):** AC-14 reverted, test first. The shell is `fixed inset-0`
+   with no inline height again. Waiting for the user's screenshot to confirm the Farm button is
+   back (expected: same as v0.01, menu visible, cream strip below it).
+2. (merged into 1)
 3. Then make the strip under the menu look intentional instead of broken. Try these one at a
    time, each as a small build with a new version number, and ask the user for a screenshot of
    the whole screen after each (see "Candidate fixes").
@@ -41,6 +38,7 @@
 | after AC-11 | html and body locked, shell `h-full` | Bounce gone, strip stayed. |
 | v0.01 (AC-12) | shell `fixed inset-0`, removed percentage heights | Strip stayed. Menu visible. |
 | v0.02 (AC-14, AC-15) | shell height = max(window height, screen height) on installed phones, plus readout | Strip stayed, menu cut off. Proved the web view itself is 894 tall. |
+| v0.03 | AC-14 reverted: shell `fixed inset-0`, no inline height. Readout kept. | Waiting for screenshot. |
 
 ## What research says (not verified on this phone)
 

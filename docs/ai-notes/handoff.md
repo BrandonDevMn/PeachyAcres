@@ -6,7 +6,8 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
 
 - Live site: https://peachyacres.2cgyzybd7r.workers.dev (one Cloudflare Worker serves the API
   and the built frontend). Every push to `main` builds, tests and deploys it.
-- Latest build is **v0.02**. It has a known problem: see "Do first".
+- Latest build is **v0.03** (AC-14 reverted so the Farm button shows again). Waiting for the
+  user's screenshot to confirm. The cream strip under the menu is still open.
 - Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 135 frontend and 20 backend,
   100% coverage in both. Typecheck and build are clean.
 - The game has no gameplay yet. The screen says "The farm is open!" and has one "Farm" menu
@@ -14,9 +15,9 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
 
 ## Do first
 
-1. Open [`docs/issues/001-ios-bottom-gap.md`](../issues/001-ios-bottom-gap.md) and follow
-   "Start here". The live v0.02 hides the Farm menu button on the iPhone, because the shell is
-   taller than the 894 point web view. Revert AC-14 (tests first) before anything else.
+1. Ask for the v0.03 screenshot: the Farm button should be visible again, and the readout
+   should still say `h894 s956 b34`. Then follow "Start here" in
+   [`docs/issues/001-ios-bottom-gap.md`](../issues/001-ios-bottom-gap.md) (candidate fix 1 next).
 2. Then work through the candidate fixes with the user, one build at a time, asking for a
    screenshot after each.
 
@@ -26,7 +27,7 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   app" with iPhone or Android steps. Desktops and localhost are not gated.
 - No bouncing: `html` and `body` are locked, only the content area scrolls (AC-11).
 - Top bar with the version number next to the title (`frontend/src/version.ts`, changed by
-  hand, v0.02 now). The user chose the "v0.01" format: "v" plus two decimals.
+  hand, v0.03 now). The user chose the "v0.01" format: "v" plus two decimals.
 - Offline screen, rotate-your-phone screen, update prompt, service worker, icons, manifest.
 
 ## Not decided yet (ask the user, do not invent)

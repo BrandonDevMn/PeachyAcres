@@ -40,6 +40,9 @@ Game bugs we have hit, newest first. Every entry follows the test-driven bug wor
   `max(window.innerHeight, screen.height)`, and the top bar temporarily prints
   `h<window> s<screen> b<safe bottom>` so a screenshot shows what iOS reports. Waiting for the
   user's screenshot. Remove the readout (AC-15) once the gap is confirmed fixed.
+- **v0.02 result:** readout `h894 s956 b34`. The web view really is 894 tall, and the taller
+  shell cut off the Farm button. **v0.03** reverts AC-14 (tests changed first and failed, then
+  the inline height was removed). The strip is still open.
 - **Lesson:** two fixes in a row were guesses about iOS. For device-only behavior, ship a
   measurement with the fix.
 
