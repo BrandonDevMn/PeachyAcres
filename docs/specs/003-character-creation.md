@@ -25,6 +25,9 @@ unique on the server, and a profile icon picked from a preset list.
 - **Both can change anytime:** the player can reroll a new name and pick another icon later. A
   name given up becomes free for others. (Where the change screen lives is still open: there is
   no menu yet.)
+- **Icons:** cut from the reference sheet, **21 icons**. The mermaid, the princess with a crown
+  and the green-capped elf archer are left out because they look too close to famous characters.
+  The user may add replacements later.
 
 ## Rules
 
@@ -52,9 +55,7 @@ To write once the rules are settled.
   on their next visit.
 - The player closes the app halfway through: the farm exists, the character does not. They come
   back to character creation, not the game.
-- **Some reference portraits look very close to well-known characters** (the red-haired mermaid,
-  the blonde princess with a crown, the green-capped elf). Using look-alikes of protected
-  characters is a legal risk. See open question 4.
+- Three reference portraits looked too close to famous characters and are not used.
 
 ## Acceptance criteria
 
@@ -67,5 +68,5 @@ Written once the open questions are answered.
    range and the word lists.
 3. ~~Changes later~~ Answered 2026-12-18: both, anytime. Still open: where the change screen
    lives, and whether other players ever see names and icons.
-4. Icons: use this sheet's art (cut into 24 icons) with the look-alikes replaced, or new art?
+4. ~~Icons~~ Answered 2026-12-18: the sheet, minus the 3 look-alikes (21 icons).
 5. Order: character right after the passkey is made, or before it?
