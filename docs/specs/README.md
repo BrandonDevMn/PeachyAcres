@@ -38,6 +38,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [015 Tap hints](015-tap-hints.md) | Built (on-device check pending) |
 | [016 Share the game](016-share.md) | Built (on-device check pending) |
 | [017 Go to your farm](017-your-farm.md) | Built (on-device check pending) |
+| [018 Energy and health](018-energy-health.md) | Draft |
 
 ## Process
 

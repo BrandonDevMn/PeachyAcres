@@ -1,0 +1,84 @@
+# 018 Energy and health bars
+
+**Status:** Draft
+**Last updated:** 2026-12-18
+
+## Goal
+
+Show the player's energy and health in the top bar. They are the first player stats. For now they
+only show; spending and refilling them comes with the gameplay specs (farming, fishing, food,
+sleep).
+
+## Decided with the user (2026-12-18)
+
+- An energy bar and a health bar in the top bar. Both start at 10. Energy is blue, health is green.
+- **Show only for now:** stored on the server at 10/10. Nothing spends or refills them yet.
+- **Maximum 10 for now, may grow later** (for example with levels): store the current value and
+  the maximum for each.
+- **Layout:** a slim row under the menu title, across the top bar: energy on the left, health on
+  the right.
+- **Icons:** Claude draws 48 x 48 pixel art like the other icons (spec 012): a blue lightning
+  bolt for energy, a green heart for health. The user can swap in their own art later.
+
+## Rules
+
+1. **Values.** Each player has energy and health, each with a current value and a maximum. New
+   and existing characters start at 10 of 10. Values are whole numbers, never below 0 or above the
+   maximum. The server owns them (architecture rules); the app only shows them.
+2. **The row.** On every menu screen (spec 005 top bar), under the menu title, one row:
+   - Left half: the energy icon (20 points), a bar, and "10/10".
+   - Right half: the health icon, a bar, and "10/10".
+   The bar's fill is the share of the maximum (10 of 10 is full). Energy fill is blue, health fill
+   is green, on a light see-through track so both read on the peach bar.
+3. **Not shown** on sign-in, character or farm setup, or the offline, slow-down and reload
+   screens (they have no menu bar).
+4. **Read aloud** (VoiceOver): "Energy, 10 of 10" and "Health, 10 of 10".
+5. **Nothing changes them yet.** A later spec says what spends and refills them.
+
+## Data
+
+Migration `0006_player_stats.sql` adds four columns to `characters`, each
+`INTEGER NOT NULL DEFAULT 10`: `energy`, `energy_max`, `health`, `health_max`. Adding columns with
+a default works with the old code and gives existing characters 10/10 (compatibility rule 3).
+Applied live before the code that reads them (rule 4).
+
+## API
+
+No new endpoint. `GET /api/v1/me/character` gets a new response field (allowed within v1):
+
+```json
+{ "character": { "userName": "...", "iconId": "...",
+  "stats": { "energy": { "current": 10, "max": 10 }, "health": { "current": 10, "max": 10 } } } }
+```
+
+Changing name or icon (spec 010) answers with the same shape.
+
+## UI
+
+Top bar on every menu screen: the new row under the title. The bar gets about 24 points taller.
+
+## Edge cases
+
+- The smallest iPhone (375 points wide): both halves fit on one line with "10/10" in full.
+- Later, a maximum above 10 (say 25/25) must still fit; the numbers use tabular digits.
+- An old copy of the app that doesn't know `stats` ignores it (new field only).
+- Text stays readable with the iPhone's larger text sizes up to the default largest (no wrapping
+  into the title).
+
+## Acceptance criteria
+
+- [ ] AC-1: A new character has energy 10/10 and health 10/10, stored on the server.
+- [ ] AC-2: Existing characters read 10/10 after the migration.
+- [ ] AC-3: `GET /api/v1/me/character` (and the profile save) answers with `stats`, shape pinned
+      by a test.
+- [ ] AC-4: Every menu screen shows the row: energy icon, blue bar, "10/10" left; health icon,
+      green bar, "10/10" right.
+- [ ] AC-5: The bars' fill matches current over maximum (tested with values other than 10/10).
+- [ ] AC-6: Setup, offline, slow-down and reload screens show no stats row.
+- [ ] AC-7: VoiceOver reads "Energy, 10 of 10" and "Health, 10 of 10".
+- [ ] AC-8: Both icons are 48 x 48 palette PNGs listed in `frontend/src/icons.ts` (spec 012).
+
+## Open questions
+
+1. **To confirm at approval:** the layout details (icons 20 points, numbers as "10/10") and the
+   bolt and heart.
