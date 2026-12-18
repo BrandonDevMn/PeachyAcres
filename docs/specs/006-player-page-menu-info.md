@@ -36,6 +36,21 @@ player page. The menu icon (top right) opens a pop-up that explains the menu the
    "Got it" are at least 44 x 44 points too.
 7. Screens before the menu (sign-in, character, farm, offline) are unchanged.
 
+## Changes (2026-12-18, v0.13, asked by the user)
+
+- **Your page icon:** the top-right icon on your page is the waving farmer
+  (`docs/specs/art/006-your-page-icon-reference.png`, `frontend/public/menus/your-page.png`), not
+  your character icon. The top-left icon stays your character.
+- **Back is a row, not in the top bar.** On every menu below the Crossroads, the first row of the
+  content is the back row: "‹" at the left, the Crossroads icon, "Crossroads" in bold and "Back to
+  the main menu" under it. Same size and style as menu item rows (spec 007), arrow on the left.
+- The top bar on those menus shows "Peachy Acres" small above the title, like the Crossroads.
+- Replaces rules 2 and 3 and AC-2 and AC-3 below where they differ.
+- AC-7: Your page's top-right icon is the waving farmer; the bar has "Peachy Acres" above your
+  user name and no back button. [x]
+- AC-8: The first content row on your page and in Peachyville is the back row, arrow on the left;
+  tapping it returns to the Crossroads. [x]
+
 ## Edge cases
 
 - Both icons are 40 points; tap targets must be at least 44 x 44 points.

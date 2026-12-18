@@ -1,4 +1,4 @@
-// One item in a menu list, docs/specs/007-peachyville.md: icon, name, one line, and "›".
+// Menu list rows, docs/specs/007-peachyville.md: icon, name, one line, and "›".
 export default function MenuItemRow({
   iconSrc,
   name,
@@ -23,6 +23,27 @@ export default function MenuItemRow({
       </span>
       <span aria-hidden="true" className="pr-2 text-2xl text-peach-600">
         ›
+      </span>
+    </button>
+  );
+}
+
+/** The first row of every menu below the Crossroads: back, with the arrow on the left (spec 006). */
+export function BackRow({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label="Back to the Crossroads"
+      onClick={onClick}
+      className="flex min-h-11 min-w-11 w-full items-center gap-3 rounded-2xl bg-white p-2 text-left shadow-sm ring-1 ring-peach-100 active:bg-peach-100"
+    >
+      <span aria-hidden="true" className="pl-2 text-2xl text-peach-600">
+        ‹
+      </span>
+      <img src="/menus/crossroads.png" alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-xl" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-bold">Crossroads</span>
+        <span className="block text-sm text-stone-600">Back to the main menu</span>
       </span>
     </button>
   );

@@ -2,6 +2,13 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Back row and your-page icon (v0.13)
+
+- The user asked for the back button to be the top row of the menu instead of in the header,
+  arrow on the left. Read as: a row like the menu rows, "‹" left, Crossroads icon, "Crossroads",
+  "Back to the main menu". Told the user this reading; easy to adjust.
+- Your page's top-right icon is the user's waving-farmer art, not the character icon.
+
 ## 2026-12-18: Spec 007 Peachyville
 
 - Menu items are rows (icon 56 pt, bold name, one line, ›), the pattern for all menus. The user

@@ -21,6 +21,7 @@ SIZE = 240
 ICONS = [
     ("crossroads", ROOT / "art" / "crossroads-icon-source.png", (44, 1207, 45, 1204)),
     ("peachyville", ROOT / "art" / "peachyville-icon-source.png", (24, 1213, 34, 1220)),
+    ("your-page", ROOT / "art" / "your-page-icon-source.png", (39, 1211, 45, 1210)),
 ]
 
 

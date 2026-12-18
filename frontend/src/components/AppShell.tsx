@@ -9,10 +9,8 @@ import { APP_VERSION } from "../version";
 /** A menu screen's top bar, docs/specs/005-menus-crossroads.md and 006-player-page-menu-info.md. */
 export interface MenuBar {
   name: string;
-  /** Small line above the name: plain text, or a back button. */
-  above: string | { label: string; ariaLabel: string; onClick: () => void };
-  /** The top-right icon; tapping it opens the info pop-up. */
-  icon: { src: string; label: string };
+  /** The top-right icon; tapping it opens the info pop-up. `alt` names the picture. */
+  icon: { src: string; label: string; alt: string };
   info: { title: string; text: string };
   player: { userName: string; iconId: string };
   /** Tapping the top-left icon opens the player page. */
@@ -26,7 +24,8 @@ export default function AppShell({ children, menu }: { children: ReactNode; menu
     <div className="fixed inset-0 mx-auto flex w-full max-w-[440px] flex-col bg-cream text-bark shadow-xl">
       <header className="bg-peach-600 pt-[env(safe-area-inset-top)] text-white">
         {menu ? (
-          // Player icon left, a small line above the menu name, menu icon right (specs 005, 006).
+          // Player icon left, small "Peachy Acres" above the menu name, menu icon right (specs
+          // 005, 006). Back to the Crossroads is a content row, not here (spec 006 changes, v0.13).
           // No version here; the plain bar below keeps it.
           <div className="flex min-h-14 items-center gap-2 px-2 py-1">
             <button
@@ -44,18 +43,7 @@ export default function AppShell({ children, menu }: { children: ReactNode; menu
               />
             </button>
             <div className="flex min-w-0 flex-1 flex-col items-center leading-tight">
-              {typeof menu.above === "string" ? (
-                <p className="text-xs text-white/80">{menu.above}</p>
-              ) : (
-                <button
-                  type="button"
-                  aria-label={menu.above.ariaLabel}
-                  onClick={menu.above.onClick}
-                  className="-my-3 min-h-11 min-w-11 px-2 text-xs font-semibold text-white/90 underline-offset-2 active:underline"
-                >
-                  {menu.above.label}
-                </button>
-              )}
+              <p className="text-xs text-white/80">Peachy Acres</p>
               <h1 className="max-w-full truncate text-xl font-bold">{menu.name}</h1>
             </div>
             <button
@@ -64,7 +52,7 @@ export default function AppShell({ children, menu }: { children: ReactNode; menu
               onClick={() => setInfoOpen(true)}
               className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg"
             >
-              <img src={menu.icon.src} alt={menu.name} width={40} height={40} className="h-10 w-10 shrink-0 rounded-lg" />
+              <img src={menu.icon.src} alt={menu.icon.alt} width={40} height={40} className="h-10 w-10 shrink-0 rounded-lg" />
             </button>
           </div>
         ) : (

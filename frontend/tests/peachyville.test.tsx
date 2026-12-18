@@ -46,11 +46,14 @@ describe("AC-1: the Crossroads lists Go to Peachyville", () => {
 });
 
 describe("AC-2: Peachyville", () => {
-  it("opens with ‹ Crossroads above Peachyville, its icon, and Coming soon", async () => {
+  it("opens with Peachy Acres above Peachyville, its icon, the back row first, and Coming soon", async () => {
     await atCrossroads();
     await userEvent.click(goToPeachyville());
     expect(within(bar()).getByRole("heading", { name: "Peachyville" })).toBeInTheDocument();
-    expect(within(bar()).getByRole("button", { name: "Back to the Crossroads" })).toHaveTextContent("‹ Crossroads");
+    expect(within(bar()).getByText("Peachy Acres")).toBeInTheDocument();
+    expect(within(bar()).queryByRole("button", { name: "Back to the Crossroads" })).not.toBeInTheDocument();
+    const main = screen.getByRole("main");
+    expect(within(main).getAllByRole("button")[0]).toBe(within(main).getByRole("button", { name: "Back to the Crossroads" }));
     const images = within(bar()).getAllByRole("img");
     expect(images.map((i) => i.getAttribute("src"))).toEqual(["/characters/fox.png", "/menus/peachyville.png"]);
     expect(screen.getByText("Coming soon")).toBeInTheDocument();
@@ -71,10 +74,10 @@ describe("AC-3: the Peachyville pop-up", () => {
 });
 
 describe("AC-4: getting around", () => {
-  it("‹ Crossroads goes back; your icon opens your page from Peachyville", async () => {
+  it("the back row goes back; your icon opens your page from Peachyville", async () => {
     await atCrossroads();
     await userEvent.click(goToPeachyville());
-    await userEvent.click(within(bar()).getByRole("button", { name: "Back to the Crossroads" }));
+    await userEvent.click(screen.getByRole("button", { name: "Back to the Crossroads" }));
     expect(within(bar()).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
     await userEvent.click(goToPeachyville());
     await userEvent.click(within(bar()).getByRole("button", { name: "Open your page" }));
@@ -90,7 +93,7 @@ describe("AC-5: tap targets", () => {
       expect(b.className).toContain("min-w-11");
     }
     await userEvent.click(goToPeachyville());
-    for (const b of within(bar()).getAllByRole("button")) expect(b.className).toContain("min-h-11");
+    for (const b of screen.getAllByRole("button")) expect(b.className).toContain("min-h-11");
   });
 });
 

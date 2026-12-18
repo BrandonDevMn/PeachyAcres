@@ -6,7 +6,9 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
 
 - Live site: https://peachyacres.2cgyzybd7r.workers.dev (one Cloudflare Worker serves the API
   and the built frontend). Every push to `main` builds, tests and deploys it.
-- Latest build is **v0.12**: the Crossroads lists its first item, "Go to Peachyville" (row:
+- Latest build is **v0.13**: your page's top-right icon is the waving farmer; "back" is now the
+  first content row (‹ on the left, Crossroads icon, "Back to the main menu") on every menu below
+  the Crossroads, and every menu bar shows "Peachy Acres" above the title. v0.12: the Crossroads lists its first item, "Go to Peachyville" (row:
   icon, name, one line, ›), which opens the Peachyville menu ("Coming soon"), spec 007.
   v0.11: the player page (your icon, top left; "Coming soon"; "‹ Crossroads"
   back) and menu-info pop-ups (menu icon, top right), spec 006. v0.10 (menu bar: small "Peachy Acres" above the menu name, no version;
@@ -44,7 +46,7 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   app" with iPhone or Android steps. Desktops and localhost are not gated.
 - No bouncing: `html` and `body` are locked, only the content area scrolls (AC-11).
 - Top bar with the version number next to the title (`frontend/src/version.ts`, changed by
-  hand, v0.12 now). The user chose the "v0.01" format: "v" plus two decimals.
+  hand, v0.13 now). The user chose the "v0.01" format: "v" plus two decimals.
 - Offline screen, rotate-your-phone screen, update prompt, service worker, icons, manifest.
 
 ## Not decided yet (ask the user, do not invent)

@@ -39,28 +39,39 @@ describe("AC-1: your icon opens your page", () => {
   });
 });
 
-describe("AC-2: your page's top bar", () => {
-  it("your icon left, ‹ Crossroads above your name, your icon right", async () => {
+describe("AC-2 and AC-7: your page's top bar", () => {
+  it("your icon left, Peachy Acres above your name, the waving farmer right, no back button", async () => {
     const bar = await atCrossroads();
     await userEvent.click(within(bar).getByRole("button", { name: "Open your page" }));
     const pageBar = screen.getByRole("banner");
     const images = within(pageBar).getAllByRole("img");
-    expect(images.map((i) => i.getAttribute("src"))).toEqual(["/characters/fox.png", "/characters/fox.png"]);
-    const back = within(pageBar).getByRole("button", { name: "Back to the Crossroads" });
-    expect(back).toHaveTextContent("‹ Crossroads");
-    expect(back.compareDocumentPosition(within(pageBar).getByRole("heading"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(within(pageBar).queryByText("Peachy Acres")).not.toBeInTheDocument();
+    expect(images.map((i) => [i.getAttribute("src"), i.getAttribute("alt")])).toEqual([
+      ["/characters/fox.png", "SunnyPeach42"],
+      ["/menus/your-page.png", "Your page"],
+    ]);
+    expect(within(pageBar).getByText("Peachy Acres").compareDocumentPosition(within(pageBar).getByRole("heading"))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(within(pageBar).queryByRole("button", { name: "Back to the Crossroads" })).not.toBeInTheDocument();
     // Tapping your icon again keeps you on your page.
     await userEvent.click(within(pageBar).getByRole("button", { name: "Open your page" }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "SunnyPeach42" })).toBeInTheDocument();
   });
 });
 
-describe("AC-3: back to the Crossroads", () => {
-  it("‹ Crossroads returns", async () => {
+describe("AC-3 and AC-8: back to the Crossroads", () => {
+  it("is the first content row, arrow on the left, and returns", async () => {
     const bar = await atCrossroads();
     await userEvent.click(within(bar).getByRole("button", { name: "Open your page" }));
-    await userEvent.click(screen.getByRole("button", { name: "Back to the Crossroads" }));
+    const main = screen.getByRole("main");
+    const back = within(main).getByRole("button", { name: "Back to the Crossroads" });
+    expect(within(main).getAllByRole("button")[0]).toBe(back);
+    expect(back.textContent?.trim().startsWith("‹")).toBe(true);
+    expect(back).toHaveTextContent("Crossroads");
+    expect(back).toHaveTextContent("Back to the main menu");
+    expect(back.querySelector("img")?.getAttribute("src")).toBe("/menus/crossroads.png");
+    expect(back.className).toContain("min-h-11");
+    await userEvent.click(back);
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
     expect(within(screen.getByRole("banner")).getByText("Peachy Acres")).toBeInTheDocument();
   });

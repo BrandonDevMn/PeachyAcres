@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { Character } from "@shared/types";
 import { getCharacter, getFarm, getHealth, getSession } from "./api";
 import { CROSSROADS, PEACHYVILLE, PLAYER_PAGE } from "./menus";
-import MenuItemRow from "./components/MenuItemRow";
+import MenuItemRow, { BackRow } from "./components/MenuItemRow";
 import CharacterScreen from "./components/CharacterScreen";
 import FarmScreen from "./components/FarmScreen";
 import AppShell, { type MenuBar } from "./components/AppShell";
@@ -77,13 +77,11 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // Peachyville (spec 007).
   const inMenu = (status === "online" || status === "closed") && player;
   const openPlayerPage = () => setPage("player");
-  const back = { label: "‹ Crossroads", ariaLabel: "Back to the Crossroads", onClick: () => setPage("crossroads") };
   let menu: MenuBar | undefined;
   if (inMenu && page === "player") {
     menu = {
       name: player.userName,
-      above: back,
-      icon: { src: `/characters/${player.iconId}.png`, label: PLAYER_PAGE.aboutLabel },
+      icon: { src: "/menus/your-page.png", label: PLAYER_PAGE.aboutLabel, alt: PLAYER_PAGE.name },
       info: { title: PLAYER_PAGE.name, text: PLAYER_PAGE.info },
       player,
       onPlayer: openPlayerPage,
@@ -91,8 +89,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   } else if (inMenu && page === "peachyville") {
     menu = {
       name: PEACHYVILLE.name,
-      above: back,
-      icon: { src: "/menus/peachyville.png", label: PEACHYVILLE.aboutLabel },
+      icon: { src: "/menus/peachyville.png", label: PEACHYVILLE.aboutLabel, alt: PEACHYVILLE.name },
       info: { title: PEACHYVILLE.name, text: PEACHYVILLE.info },
       player,
       onPlayer: openPlayerPage,
@@ -100,8 +97,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   } else if (inMenu) {
     menu = {
       name: CROSSROADS.name,
-      above: "Peachy Acres",
-      icon: { src: "/menus/crossroads.png", label: CROSSROADS.aboutLabel },
+      icon: { src: "/menus/crossroads.png", label: CROSSROADS.aboutLabel, alt: CROSSROADS.name },
       info: { title: CROSSROADS.name, text: CROSSROADS.info },
       player,
       onPlayer: openPlayerPage,
@@ -132,6 +128,14 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             </li>
           </ul>
           <p className="pt-4 text-center text-sm text-stone-600">More paths coming soon.</p>
+        </section>
+      ) : menu && page !== "crossroads" ? (
+        // Menus below the Crossroads start with the back row (spec 006 changes, v0.13).
+        <section className="flex flex-col gap-3">
+          <BackRow onClick={() => setPage("crossroads")} />
+          <p role="status" className="pt-5 text-center text-stone-600">
+            {STATUS_TEXT[status as "online" | "closed"]}
+          </p>
         </section>
       ) : (
         <p role="status" className="pt-8 text-center text-stone-600">

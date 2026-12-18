@@ -66,8 +66,7 @@ describe("AC-2: the menu top bar", () => {
       <AppShell
         menu={{
           name: "A very long menu name indeed",
-          above: "Peachy Acres",
-          icon: { src: "/menus/crossroads.png", label: "About it" },
+          icon: { src: "/menus/crossroads.png", label: "About it", alt: "It" },
           info: { title: "Long", text: "Long." },
           player: CHARACTER,
           onPlayer: () => {},

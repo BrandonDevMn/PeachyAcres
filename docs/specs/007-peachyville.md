@@ -33,6 +33,9 @@ menu that says "Coming soon" for now.
 5. **"‹ Crossroads"** goes back to the Crossroads. Your icon still opens your page from Peachyville.
 6. **Farm closed** (database down): the Crossroads shows the closed message instead of the list.
 
+Changed 2026-12-18 (v0.13): the "‹ Crossroads" button left the top bar. Peachyville's bar shows
+"Peachy Acres" above "Peachyville", and the back row is the first content row (spec 006 changes).
+
 ### Icon
 
 Cut from the reference art like the Crossroads icon (rounded tile, transparent corners):

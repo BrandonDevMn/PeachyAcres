@@ -24,7 +24,7 @@ describe("AC-13: version number", () => {
     expect(screen.getByText(`v${APP_VERSION}`).closest("button")).toBeNull();
   });
 
-  it("is v0.12, the build with Peachyville", () => {
-    expect(APP_VERSION).toBe("0.12");
+  it("is v0.13, the build with the back row and the your-page icon", () => {
+    expect(APP_VERSION).toBe("0.13");
   });
 });
