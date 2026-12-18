@@ -69,3 +69,4 @@ Tests: `frontend/tests/peachyville.test.tsx`. Row: `frontend/src/components/Menu
 2. **To confirm at approval:** the wording below.
 
 Changed 2026-12-18 (spec 020): "Go fishing" is the third Crossroads row.
+Changed 2026-12-18 (spec 023): Peachyville lists Gill McReel instead of "Coming soon".

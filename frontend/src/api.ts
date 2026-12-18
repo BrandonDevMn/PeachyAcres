@@ -11,6 +11,9 @@ import type {
   CastRequest,
   CastResponse,
   SleepResponse,
+  GillResponse,
+  SaleRequest,
+  SaleResponse,
 } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { InventoryItem } from "@shared/items";
@@ -169,6 +172,21 @@ export async function sleep(): Promise<SleepResponse> {
   const res = await post("/me/sleep");
   if (!res.ok) throw new Error(`Sleep failed: ${res.status}`);
   return (await res.json()) as SleepResponse;
+}
+
+/** Gill's prices (spec 023): the server's, never the app's. */
+export async function getGillPrices(): Promise<GillResponse["prices"]> {
+  const res = await apiFetch("/me/gill");
+  if (!res.ok) throw new Error(`Gill failed: ${res.status}`);
+  return ((await res.json()) as GillResponse).prices;
+}
+
+/** Sell fish to Gill: the sale, or "not enough" if the backpack changed meanwhile. */
+export async function sellToGill(sale: SaleRequest): Promise<{ kind: "sold"; sale: SaleResponse } | { kind: "not_enough" }> {
+  const res = await post("/me/gill/sales", sale);
+  if (res.status === 409) return { kind: "not_enough" };
+  if (!res.ok) throw new Error(`Sale failed: ${res.status}`);
+  return { kind: "sold", sale: (await res.json()) as SaleResponse };
 }
 
 export async function getFarm(): Promise<FarmProfile | null> {

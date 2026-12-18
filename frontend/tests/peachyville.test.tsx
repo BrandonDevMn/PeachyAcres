@@ -48,7 +48,7 @@ describe("AC-1: the Crossroads lists Go to Peachyville", () => {
 });
 
 describe("AC-2: Peachyville", () => {
-  it("opens with Peachy Acres above Peachyville, its icon, the back row first, and Coming soon", async () => {
+  it("opens with Peachy Acres above Peachyville, its icon, the back row first, and (spec 023) Gill", async () => {
     await atCrossroads();
     await userEvent.click(goToPeachyville());
     expect(within(bar()).getByRole("heading", { name: "Peachyville" })).toBeInTheDocument();
@@ -58,7 +58,7 @@ describe("AC-2: Peachyville", () => {
     expect(within(main).getAllByRole("button")[0]).toBe(within(main).getByRole("button", { name: "Back to the Crossroads" }));
     const images = within(bar()).getAllByRole("img");
     expect(images.map((i) => i.getAttribute("src"))).toEqual(["/icons/character-fox.png", "/icons/menu-peachyville.png"]);
-    expect(screen.getByText("Coming soon")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Gill McReel/ })).toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Paths" })).not.toBeInTheDocument();
   });
 });

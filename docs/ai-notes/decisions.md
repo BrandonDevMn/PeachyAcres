@@ -2,6 +2,15 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Spec 023 Gill McReel
+
+- User: Trout 5 Gold, the four seasonal fish 20; Sell 1 / Sell all per fish, no confirm; a
+  pixel portrait; greetings written from his bio (approved) and his catchphrase after a sale.
+- Prices live only on the server (`backend/src/game/gill.ts`); the app reads them from
+  `GET /api/v1/me/gill`. A sale is one D1 batch whose three statements share the "has at least N"
+  check, so concurrent sales can't oversell (tested with five at once).
+- People get their own icon kind: `person-<id>`.
+
 ## 2026-12-18: Spec 022 sleep
 
 - User: sleep any time, as often as wanted (the cost is a day); a Sleep row, a confirm sheet,

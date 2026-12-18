@@ -5,9 +5,10 @@ import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
 import { BACK_TO, PAGES, farmMenu, pondMenu, type Page } from "./menus";
 import { pondFor } from "@shared/ponds";
-import { farmIcon, menuIcon } from "./icons";
+import { farmIcon, menuIcon, personIcon } from "./icons";
 import ShareButton from "./components/ShareButton";
 import FishingScreen from "./components/FishingScreen";
+import GillScreen from "./components/GillScreen";
 import ConfirmDialog from "./components/ConfirmDialog";
 import { Morning, Night } from "./components/SleepNight";
 import { dateFromDayCount, formatDate } from "./calendar";
@@ -369,6 +370,15 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             <SettingsScreen onInfo={() => go("info")} onDeleted={onDeleted} onOffline={goOffline} />
           ) : page === "info" ? (
             <InfoScreen />
+          ) : page === "peachyville" ? (
+            // Spec 023 rule 1: the town's first person.
+            <ul aria-label="People" className="flex flex-col gap-3">
+              <li>
+                <MenuItemRow iconSrc={personIcon("gill")} name="Gill McReel" description="Buys anything with fins" onClick={() => go("gill")} />
+              </li>
+            </ul>
+          ) : page === "gill" ? (
+            <GillScreen onOffline={goOffline} />
           ) : page === "farm" ? (
             // Spec 022 rule 1: the farm's first action.
             <ul aria-label="Farm" className="flex flex-col gap-3">

@@ -26,6 +26,8 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   Spec 019 is built: each player's own calendar (Sprong, Soomer, Fumble, Winturr; 30 days; day
   count on `characters`, migration 0007 applied live), shown as "{month icon} Sprong 01, Year 01"
   above the menu name. Nothing moves time yet; resting will (ask the user, its own spec).
+  Spec 023 is built: Gill McReel in Peachyville buys fish (Trout 5 Gold, seasonal fish 20) with
+  Sell 1 / Sell all.
   Spec 022 is built: Sleep on the farm page (confirm, ~2 s night, "Good morning!"); a day passes
   and energy and health fill up. It is the first thing that moves time.
   Spec 021 replaced the Trout pond with four seasonal ponds (only the current month's is listed;
@@ -40,7 +42,7 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   title; v0.12 Peachyville; v0.11 player page and menu pop-ups; v0.09 Crossroads, after setup
   (004), character (003) and passkey sign-in (002); v0.05 the pixel peach app icon; v0.04 removed
   the bottom menu. Issue 001 (iOS bottom gap) is closed: the strip is peach.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 402 frontend and 194 backend;
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 414 frontend and 213 backend;
   coverage 99.0% frontend, 99.6% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
 - The game has no gameplay yet. After sign-in, character and farm setup players land on the
   Crossroads (menu top bar: their icon left, small "Peachy Acres" above the menu name, menu icon
@@ -56,9 +58,7 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
    iPhone (specs 015 to 017).
 3. Still waiting on device checks for specs 002 to 012 (passkey sign-in on a fresh install and
    on a desktop, character and farm setup, menus, settings, profile, pixel icons).
-4. Queued from the user (write the spec, ask one question at a time): 023 Gill McReel in Peachyville, who
-   buys fish ("You hook 'em, I book 'em!").
-5. Waiting on the user: 48 x 48 art for Crossroads and Peachyville, the edge-swipe-back spec,
+4. Waiting on the user: 48 x 48 art for Crossroads and Peachyville, the edge-swipe-back spec,
    three more character icons, and when to start gameplay.
 
 ## Built and working (confirmed on the user's iPhone)

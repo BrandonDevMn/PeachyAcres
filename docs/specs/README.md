@@ -43,7 +43,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [020 Go fishing](020-fishing.md) | Built; Trout pond replaced by 021 |
 | [021 Seasonal ponds](021-seasonal-ponds.md) | Built (on-device check pending) |
 | [022 Sleep](022-sleep.md) | Built (on-device check pending) |
-| [023 Gill McReel](023-gill-mcreel.md) | Draft |
+| [023 Gill McReel](023-gill-mcreel.md) | Built (on-device check pending) |
 
 ## Process
 

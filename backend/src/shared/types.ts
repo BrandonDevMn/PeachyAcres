@@ -53,6 +53,27 @@ export interface CastResponse {
   stats: PlayerStats;
 }
 
+// Gill McReel, docs/specs/023-gill-mcreel.md.
+
+export interface GillResponse {
+  /** What Gill pays per item, in Gold. */
+  prices: { itemId: import("./items").ItemId; price: number }[];
+}
+
+export interface SaleRequest {
+  itemId: import("./items").ItemId;
+  /** How many to sell: 1 or more. */
+  quantity: number;
+}
+
+export interface SaleResponse {
+  itemId: import("./items").ItemId;
+  quantity: number;
+  goldEarned: number;
+  /** The backpack after the sale. */
+  items: import("./items").InventoryItem[];
+}
+
 // Sleep, docs/specs/022-sleep.md.
 
 export interface SleepResponse {
@@ -123,7 +144,9 @@ export type ErrorCode =
   | "rate_limited"
   | "no_fishing_pole"
   | "too_tired"
-  | "out_of_season";
+  | "out_of_season"
+  | "not_for_sale"
+  | "not_enough";
 
 export interface ApiErrorBody {
   error: {

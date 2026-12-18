@@ -1,6 +1,6 @@
 # 023 Gill McReel, fish buyer
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -72,21 +72,24 @@ Peachyville: Gill's row. Gill's page as above.
 
 ## Acceptance criteria
 
-- [ ] AC-1: Peachyville lists Gill McReel with his portrait and line; his page has the bar, the
+- [x] AC-1: Peachyville lists Gill McReel with his portrait and line; his page has the bar, the
       pop-up bio and the back row.
-- [ ] AC-2: The greeting is one of the four lines.
-- [ ] AC-3: `GET /api/v1/me/gill` answers the five prices (Trout 5, the seasonal fish 20); shape
+- [x] AC-2: The greeting is one of the four lines.
+- [x] AC-3: `GET /api/v1/me/gill` answers the five prices (Trout 5, the seasonal fish 20); shape
       pinned.
-- [ ] AC-4: Selling 1 and selling all move fish out and Gold in, together; the answer is pinned.
-- [ ] AC-5: Selling something that isn't a fish is 400 `not_for_sale`; more than you have is 409
+- [x] AC-4: Selling 1 and selling all move fish out and Gold in, together; the answer is pinned.
+- [x] AC-5: Selling something that isn't a fish is 400 `not_for_sale`; more than you have is 409
       `not_enough`; nothing changes.
-- [ ] AC-6: Two sales at once never oversell.
-- [ ] AC-7: The page lists only fish you carry, with prices and both buttons; no fish shows "Come
+- [x] AC-6: Two sales at once never oversell.
+- [x] AC-7: The page lists only fish you carry, with prices and both buttons; no fish shows "Come
       back when you've hooked something!"
-- [ ] AC-8: After a sale, the bubble says "You hook 'em, I book 'em!" and the Gold and rows update.
-- [ ] AC-9: Gill's portrait is a 48 x 48 pixel icon listed in `icons.ts`.
+- [x] AC-8: After a sale, the bubble says "You hook 'em, I book 'em!" and the Gold and rows update.
+- [x] AC-9: Gill's portrait is a 48 x 48 pixel icon listed in `icons.ts`.
+
+Tests: `backend/tests/game/gill.test.ts`, `backend/tests/routes/gill.test.ts`,
+`frontend/tests/gill-mcreel.test.tsx`. Code: `backend/src/game/gill.ts`, `backend/src/routes/gill.ts`,
+`frontend/src/components/GillScreen.tsx`. Portrait: `frontend/scripts/draw-people.py` (`person-gill`).
 
 ## Open questions
 
-1. **To confirm at approval:** the four greeting lines (written from the bio), the row texts, and
-   "Come back when you've hooked something!".
+None. Approved as written.

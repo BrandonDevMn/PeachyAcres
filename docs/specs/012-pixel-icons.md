@@ -77,3 +77,4 @@ first scenes (`/scenes/trout-pond-1.png`, `-2.png`, 128 x 120), preloaded and ca
 Changed 2026-12-18: spec 021 removes `menu-trout-pond` and the Trout pond scene, and adds a menu icon and
 two scene frames per seasonal pond, four fish and `game-d6` (51 icons, 8 scenes).
 Changed 2026-12-18: spec 022 adds `menu-sleep` (bed) and `game-moon` (53 icons).
+Changed 2026-12-18: spec 023 adds `person-gill`, the first of the people icons (54 icons).

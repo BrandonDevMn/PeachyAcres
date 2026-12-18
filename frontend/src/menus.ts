@@ -1,6 +1,6 @@
 import { ITEMS } from "@shared/items";
 import type { Pond } from "@shared/ponds";
-import { menuIcon } from "./icons";
+import { menuIcon, personIcon } from "./icons";
 
 // Menu screens and their pop-up texts, docs/specs/005-menus-crossroads.md,
 // docs/specs/006-player-page-menu-info.md, 007-peachyville.md, 008-inventory.md and 009-settings.md. Change the spec before changing the wording.
@@ -80,9 +80,17 @@ export function pondMenu(pond: Pond): PageConfig {
   };
 }
 
+// Gill McReel, docs/specs/023-gill-mcreel.md.
+
+export const GILL: MenuInfo = {
+  name: "Gill McReel",
+  aboutLabel: "About Gill McReel",
+  info: "A jolly, slightly fish-smelling merchant who buys anything with fins. Gill claims to have caught a fish bigger than the town hall, though the story gets longer every time he tells it. Nobody knows what he does with all the fish he buys, and nobody really wants to ask.",
+};
+
 export const SOURCE_CODE_URL = "https://github.com/BrandonDevMn/PeachyAcres";
 
-export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "inventory" | "profile" | "settings" | "info";
+export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   info: MenuInfo;
@@ -99,6 +107,7 @@ export const PAGES: Record<Page, PageConfig> = {
   fishing: { info: FISHING, iconSrc: menuIcon("fishing"), parent: "crossroads" },
   // The pond menu takes its name and picture from this season's pond (spec 021); see pondMenu().
   pond: { info: { name: "Pond", aboutLabel: "About the pond", info: "" }, iconSrc: "", parent: "fishing" },
+  gill: { info: GILL, iconSrc: personIcon("gill"), parent: "peachyville" },
   peachyville: { info: PEACHYVILLE, iconSrc: menuIcon("peachyville"), parent: "crossroads" },
   inventory: { info: INVENTORY, iconSrc: menuIcon("inventory"), parent: "player" },
   profile: { info: PROFILE, iconSrc: menuIcon("profile"), parent: "player" },
@@ -125,4 +134,5 @@ export const BACK_TO: Partial<Record<Page, { name: string; description: string; 
   player: { name: "Your page", description: "Back to your page", ariaLabel: "Back to your page" },
   settings: { name: "Settings", description: "Back to settings", ariaLabel: "Back to settings" },
   fishing: { name: "Go fishing", description: "Back to the fishing spots", ariaLabel: "Back to Go fishing" },
+  peachyville: { name: "Peachyville", description: "Back to town", ariaLabel: "Back to Peachyville" },
 };
