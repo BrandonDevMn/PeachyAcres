@@ -26,6 +26,15 @@
 
 Tooling and environment problems, newest first. For game bugs see [bugs.md](bugs.md).
 
+## Tests must not assume the build stamp
+
+- Cloudflare's build writes the real stamp into `backend/src/shared/build-info.ts` *before* the
+  typecheck and tests run. A test that expected "Development build" passed locally and failed the
+  deploy (2026-12-18, commit f0ff707; the live site stayed on the old build). Assert against
+  `formatStamp(BUILD_INFO)`, never a fixed value. To check locally like Cloudflare does:
+  `WORKERS_CI=1 WORKERS_CI_COMMIT_SHA=feedbeef node scripts/write-build-info.mjs`, run the tests,
+  then `git checkout backend/src/shared/build-info.ts`.
+
 ## Looking at a screen from the sandbox
 
 - Google Chrome is at `/usr/bin/google-chrome` and Python Playwright is installed. Serve

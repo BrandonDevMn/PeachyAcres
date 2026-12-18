@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { BUILD_INFO } from "@shared/build-info";
 import { getBuildInfo } from "../src/api";
 import App from "../src/App";
 import AppShell from "../src/components/AppShell";
@@ -166,8 +167,9 @@ describe("AC-7 and AC-8: the Info page", () => {
     expect(await screen.findByText(formatStamp(SERVER_STAMP))).toBeInTheDocument();
     expect(screen.getByText("Game (frontend)")).toBeInTheDocument();
     expect(screen.getByText("Server (backend)")).toBeInTheDocument();
-    // This test build is a development build, so the page's own stamp says so.
-    expect(screen.getByText("Development build")).toBeInTheDocument();
+    // The page's own stamp: "Development build" locally, the real stamp on Cloudflare's build (which
+    // writes it before the tests run). Never assert a fixed value here.
+    expect(screen.getByText(formatStamp(BUILD_INFO))).toBeInTheDocument();
     await userEvent.click(within(bar()).getByRole("button", { name: "About this build" }));
     expect(screen.getByRole("dialog", { name: "Info" })).toHaveTextContent(INFO.info);
     expect(INFO.info).toBe("When this copy of the game was built. Handy when something looks wrong.");
