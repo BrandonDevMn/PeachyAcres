@@ -41,6 +41,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [018 Energy and health](018-energy-health.md) | Built (on-device check pending) |
 | [019 Calendar](019-calendar.md) | Built (on-device check pending) |
 | [020 Go fishing](020-fishing.md) | Built (on-device check pending) |
+| [021 Seasonal ponds](021-seasonal-ponds.md) | Draft |
 
 ## Process
 
