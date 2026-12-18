@@ -22,6 +22,9 @@ unique on the server, and a profile icon picked from a preset list.
 - **Name format:** an adjective, a noun and a number, joined, each word capitalized, for example
   "SunnyPeach42" or "MossyBadger817". Farm-themed word lists. (Number range and the word lists
   to agree before approval.)
+- **Both can change anytime:** the player can reroll a new name and pick another icon later. A
+  name given up becomes free for others. (Where the change screen lives is still open: there is
+  no menu yet.)
 
 ## Rules
 
@@ -62,6 +65,7 @@ Written once the open questions are answered.
 1. ~~Typed or generated~~ Answered 2026-12-18: generated, with reroll.
 2. ~~Name format~~ Answered 2026-12-18: AdjectiveNoun + number. Still to agree: the number
    range and the word lists.
-3. Can the name and the icon be changed later? Do other players ever see them?
+3. ~~Changes later~~ Answered 2026-12-18: both, anytime. Still open: where the change screen
+   lives, and whether other players ever see names and icons.
 4. Icons: use this sheet's art (cut into 24 icons) with the look-alikes replaced, or new art?
 5. Order: character right after the passkey is made, or before it?
