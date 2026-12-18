@@ -1,6 +1,8 @@
 import { type ReactNode, useState } from "react";
 import { characterIcon } from "../icons";
 import InfoDialog from "./InfoDialog";
+import StatsRow from "./StatsRow";
+import type { PlayerStats } from "@shared/types";
 
 // Top bar and scrolling content. The top bar and the bottom of the content pad themselves with
 // the safe-area insets so nothing sits under the Dynamic Island or the home indicator.
@@ -12,7 +14,7 @@ export interface MenuBar {
   /** The top-right icon; tapping it opens the info pop-up. `alt` names the picture. */
   icon: { src: string; label: string; alt: string };
   info: { title: string; text: string };
-  player: { userName: string; iconId: string };
+  player: { userName: string; iconId: string; stats?: PlayerStats };
   /** Tapping the top-left icon opens the player page. */
   onPlayer: () => void;
   /** Show the one-time "Tap to see your page" bubble (spec 015). */
@@ -56,7 +58,10 @@ export default function AppShell({ children, menu }: { children: ReactNode; menu
               <img src={menu.icon.src} alt={menu.icon.alt} width={40} height={40} className="h-10 w-10 shrink-0 rounded-lg bg-peach-100 shadow-md ring-2 ring-white" />
             </button>
           </div>
-        ) : (
+        ) : null}
+        {/* Spec 018: energy and health under the title, on menu screens only. */}
+        {menu?.player.stats && <StatsRow stats={menu.player.stats} />}
+        {menu ? null : (
           <div className="flex min-h-11 items-center justify-center gap-2 px-4">
             <h1 className="text-xl font-bold">Peachy Acres</h1>
           </div>

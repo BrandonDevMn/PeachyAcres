@@ -17,6 +17,20 @@ export interface SignedInResponse {
 export interface Character {
   userName: string;
   iconId: string;
+  /** Energy and health, spec 018. Always sent by the server; optional so older pages still fit. */
+  stats?: PlayerStats;
+}
+
+// Energy and health, docs/specs/018-energy-health.md.
+
+export interface Stat {
+  current: number;
+  max: number;
+}
+
+export interface PlayerStats {
+  energy: Stat;
+  health: Stat;
 }
 
 export interface CharacterResponse {

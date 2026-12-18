@@ -27,7 +27,7 @@ function pngInfo(file: string) {
 
 describe("AC-1: one folder, one list", () => {
   it("has exactly one icon file per listed icon", () => {
-    expect(ALL_ICONS).toHaveLength(33);
+    expect(ALL_ICONS).toHaveLength(35); // 33 + energy and health (spec 018)
     expect(readdirSync(iconsDir).sort()).toEqual(ALL_ICONS.map((id) => `${id}.png`).sort());
   });
 

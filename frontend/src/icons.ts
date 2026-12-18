@@ -8,8 +8,13 @@ import { ITEMS } from "@shared/items";
 export const MENU_ICONS = ["crossroads", "peachyville", "your-page", "inventory", "profile", "settings"] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 
+/** Energy and health, docs/specs/018-energy-health.md. */
+export const STAT_ICONS = ["energy", "health"] as const;
+export type StatIcon = (typeof STAT_ICONS)[number];
+
 export type IconName =
   | `menu-${MenuIcon}`
+  | `stat-${StatIcon}`
   | `item-${(typeof ITEMS)[number]["id"]}`
   | `farm-${(typeof FARM_ICONS)[number]["id"]}`
   | `character-${(typeof ICON_IDS)[number]}`;
@@ -17,6 +22,7 @@ export type IconName =
 /** Every icon the game uses. A test checks each has its file, and that there are no extras. */
 export const ALL_ICONS: readonly string[] = [
   ...MENU_ICONS.map((id) => `menu-${id}`),
+  ...STAT_ICONS.map((id) => `stat-${id}`),
   ...ITEMS.map(({ id }) => `item-${id}`),
   ...FARM_ICONS.map(({ id }) => `farm-${id}`),
   ...ICON_IDS.map((id) => `character-${id}`),
@@ -28,6 +34,7 @@ export function iconSrc(name: IconName): string {
 
 /** Icon ids that come from the server or shared lists as plain strings. */
 export const menuIcon = (id: MenuIcon) => iconSrc(`menu-${id}`);
+export const statIcon = (id: StatIcon) => iconSrc(`stat-${id}`);
 export const itemIcon = (id: string) => `/icons/item-${id}.png`;
 export const farmIcon = (id: string) => `/icons/farm-${id}.png`;
 export const characterIcon = (id: string) => `/icons/character-${id}.png`;

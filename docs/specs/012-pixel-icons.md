@@ -69,3 +69,5 @@ named in specs 003 to 010 are replaced by this spec.
    converts well enough. More can be added any time by dropping in hand-made art.
 3. ~~Display sizes~~ Keep today's (Claude's call, as the comparison showed the uneven scaling is
    barely visible).
+
+Changed 2026-12-18: spec 018 adds `stat-energy` and `stat-health` (35 icons).

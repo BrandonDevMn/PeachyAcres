@@ -20,6 +20,8 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   Specs 015 to 017 are built: ringed top-bar icons with a one-time "Tap to see your page" hint;
   a "Share Peachy Acres" button at the bottom of your page; "Go to {farm name}" as the first
   Crossroads row, opening a "Coming soon" farm menu.
+  Spec 018 is built: energy (blue bolt) and health (green heart) bars, 10/10, under the title on
+  every menu; stored on `characters` (migration 0006, applied live). Nothing spends them yet.
   Gameplay (farming, shop, fishing) waits until the user is ready. The farm menu is where it
   will start.
   Older history: v0.14 inventory (spec 008: 10 Gold and a Fishing pole at character creation;
@@ -27,7 +29,7 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   title; v0.12 Peachyville; v0.11 player page and menu pop-ups; v0.09 Crossroads, after setup
   (004), character (003) and passkey sign-in (002); v0.05 the pixel peach app icon; v0.04 removed
   the bottom menu. Issue 001 (iOS bottom gap) is closed: the strip is peach.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 332 frontend and 128 backend;
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 346 frontend and 139 backend;
   coverage 99.0% frontend, 99.6% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
 - The game has no gameplay yet. After sign-in, character and farm setup players land on the
   Crossroads (menu top bar: their icon left, small "Peachy Acres" above the menu name, menu icon

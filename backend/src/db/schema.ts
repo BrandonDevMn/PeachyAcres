@@ -47,6 +47,11 @@ export const characters = sqliteTable(
     userNameKey: text("user_name_key").notNull(),
     iconId: text("icon_id").notNull(),
     createdAt: integer("created_at").notNull(),
+    // Energy and health, docs/specs/018-energy-health.md and migrations/0006_player_stats.sql.
+    energy: integer("energy").notNull().default(10),
+    energyMax: integer("energy_max").notNull().default(10),
+    health: integer("health").notNull().default(10),
+    healthMax: integer("health_max").notNull().default(10),
   },
   (t) => [uniqueIndex("characters_user_name_key").on(t.userNameKey)],
 );

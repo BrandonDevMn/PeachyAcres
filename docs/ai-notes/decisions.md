@@ -2,6 +2,13 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Spec 018 energy and health
+
+- Show only for now; current and max stored for each (max may grow with levels). Columns on
+  `characters` with DEFAULT 10, so old code and old rows keep working. `stats` is a new field on
+  the character response (optional in the shared type so older pages still type-check).
+- Icons are hand-drawn 48 x 48 pixel art in `frontend/art/pixel/` (bolt, heart).
+
 ## 2026-12-18: Specs 015 to 017 (user's answers, one question at a time)
 
 - Tappable icons: white ring and shadow on both top-bar icons, plus a one-time "Tap to see your

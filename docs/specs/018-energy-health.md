@@ -1,6 +1,6 @@
 # 018 Energy and health bars
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -67,18 +67,23 @@ Top bar on every menu screen: the new row under the title. The bar gets about 24
 
 ## Acceptance criteria
 
-- [ ] AC-1: A new character has energy 10/10 and health 10/10, stored on the server.
-- [ ] AC-2: Existing characters read 10/10 after the migration.
-- [ ] AC-3: `GET /api/v1/me/character` (and the profile save) answers with `stats`, shape pinned
+- [x] AC-1: A new character has energy 10/10 and health 10/10, stored on the server.
+- [x] AC-2: Existing characters read 10/10 after the migration.
+- [x] AC-3: `GET /api/v1/me/character` (and the profile save) answers with `stats`, shape pinned
       by a test.
-- [ ] AC-4: Every menu screen shows the row: energy icon, blue bar, "10/10" left; health icon,
+- [x] AC-4: Every menu screen shows the row: energy icon, blue bar, "10/10" left; health icon,
       green bar, "10/10" right.
-- [ ] AC-5: The bars' fill matches current over maximum (tested with values other than 10/10).
-- [ ] AC-6: Setup, offline, slow-down and reload screens show no stats row.
-- [ ] AC-7: VoiceOver reads "Energy, 10 of 10" and "Health, 10 of 10".
-- [ ] AC-8: Both icons are 48 x 48 palette PNGs listed in `frontend/src/icons.ts` (spec 012).
+- [x] AC-5: The bars' fill matches current over maximum (tested with values other than 10/10).
+- [x] AC-6: Setup, offline, slow-down and reload screens show no stats row.
+- [x] AC-7: VoiceOver reads "Energy, 10 of 10" and "Health, 10 of 10".
+- [x] AC-8: Both icons are 48 x 48 palette PNGs listed in `frontend/src/icons.ts` (spec 012).
+
+Tests: `backend/tests/game/stats.test.ts`, `backend/tests/routes/energy-health.test.ts`,
+`frontend/tests/energy-health.test.tsx`. Code: `backend/src/game/stats.ts`,
+`frontend/src/components/StatsRow.tsx`. Icons drawn by `frontend/scripts/draw-stat-icons.py`
+into `frontend/art/pixel/stat-energy.png` and `stat-health.png` (hand-made 48 x 48 art wins in
+`make-pixel-icons.py`). Migration 0006 applied live on 2026-12-18 before the code.
 
 ## Open questions
 
-1. **To confirm at approval:** the layout details (icons 20 points, numbers as "10/10") and the
-   bolt and heart.
+None. Approved as written.
