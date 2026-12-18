@@ -1,0 +1,30 @@
+import path from "node:path";
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    // Shared request/response types live in the backend and are imported by the frontend.
+    alias: { "@shared": path.resolve(import.meta.dirname, "../backend/src/shared") },
+  },
+  server: {
+    port: 5173,
+    // In development the API runs as a local Worker (npm run dev in backend).
+    proxy: { "/api": "http://localhost:8787" },
+  },
+  build: { outDir: "dist" },
+  test: {
+    environment: "jsdom",
+    include: ["tests/**/*.test.{ts,tsx}"],
+    setupFiles: ["./tests/setup.ts"],
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      reporter: ["text", "html"],
+      // Never lower these or exclude files to make coverage pass. Write the test.
+      thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },
+    },
+  },
+});

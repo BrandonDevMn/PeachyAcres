@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.wrangler/
+.dev.vars
+.env
+.env.*
+# Local npm override from the dependency install troubleshooting; not needed.
+.npmrc
+*.log
+.DS_Store

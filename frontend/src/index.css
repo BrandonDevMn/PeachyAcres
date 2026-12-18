@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #fffbeb;
+  color: #292524;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Menu-based game: stop accidental text selection and double-tap zoom on taps. */
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}

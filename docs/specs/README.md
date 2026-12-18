@@ -1,0 +1,32 @@
+# Specs
+
+Specs are the source of truth for how Peachy Acres behaves. Code and tests follow the spec,
+never the other way around. If the game design changes, the spec changes first.
+
+## Status legend
+
+| Status   | Meaning                                              |
+| -------- | ---------------------------------------------------- |
+| Draft    | Being written or discussed. No code yet.             |
+| Approved | Signed off by the user. Ready to build.              |
+| Built    | Implemented, tests passing, coverage thresholds met. |
+| Changed  | Approved change in progress; code does not match yet. |
+
+## Naming
+
+`NNN-short-name.md`, numbered in the order they were created, for example `001-farming.md`.
+Test files are named after the feature: `farming.test.ts`.
+
+## Index
+
+| Spec                      | Status |
+| ------------------------- | ------ |
+| [001 Farming](001-farming.md) | Draft  |
+
+## Process
+
+1. Copy `TEMPLATE.md` to a new numbered file.
+2. Fill it in. Keep rules exact: numbers, units, and edge cases.
+3. Resolve every open question before approving.
+4. Each acceptance criterion gets an ID (AC-1, AC-2, ...) and at least one test that
+   references that ID in its name.

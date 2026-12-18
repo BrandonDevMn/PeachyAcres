@@ -1,0 +1,28 @@
+import { env } from "cloudflare:workers";
+import { describe, expect, it } from "vitest";
+import app from "../../src/index";
+
+describe("GET /api/health", () => {
+  it("reports ok and a working database", async () => {
+    const res = await app.request("/api/health", {}, env);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, db: true });
+  });
+});
+
+describe("unknown API routes", () => {
+  it("return a JSON 404", async () => {
+    const res = await app.request("/api/nope", {}, env);
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "Not found" });
+  });
+});
+
+describe("test database", () => {
+  it("has the schema from the migrations applied", async () => {
+    const { results } = await env.DB.prepare(
+      "select name from sqlite_master where type = 'table' and name in ('players','plots','inventory') order by name",
+    ).all<{ name: string }>();
+    expect(results.map((r) => r.name)).toEqual(["inventory", "players", "plots"]);
+  });
+});

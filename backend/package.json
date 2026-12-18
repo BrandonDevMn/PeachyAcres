@@ -1,0 +1,31 @@
+{
+  "name": "@peachy/backend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply peachy-acres --local",
+    "db:migrate:remote": "wrangler d1 migrations apply peachy-acres --remote"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.0",
+    "hono": "^5.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.0",
+    "@cloudflare/workers-types": "^4.20260101.0",
+    "@vitest/coverage-istanbul": "^5.1.0",
+    "drizzle-kit": "^0.31.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.0",
+    "wrangler": "^4.0.0",
+    "@types/node": "^22.0.0"
+  }
+}
