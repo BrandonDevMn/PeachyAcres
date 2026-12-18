@@ -15,6 +15,8 @@ passwords and no payment cards. More sign-in features come in later specs.
 - Flow: the install gate from spec 001 first (phones must install the app), then sign in with a
   passkey, then the game.
 - No personally identifiable information, passwords or cards are stored.
+- **Domain:** the game stays on `peachyacres.2cgyzybd7r.workers.dev` for good. Passkeys are
+  tied to it, so this address can never change once players sign up.
 
 ## Rules
 
@@ -58,7 +60,7 @@ Proposed, not final:
 
 - **Passkeys belong to the domain.** A passkey made on `peachyacres.2cgyzybd7r.workers.dev`
   will not work on any other domain. Moving to a custom domain later would lock every player
-  out. The domain has to be decided before anyone makes a real passkey (open question 1).
+  out. Decided: the game stays on `workers.dev` for good.
 - The player cancels the Face ID prompt, or the device has no passkey support.
 - The player deletes the app: the session cookie is gone, the passkey is not; they sign in again.
 - A new phone: Apple and Google sync passkeys within their own devices. iPhone to Android does not
@@ -74,8 +76,7 @@ Written once the open questions are answered.
 
 ## Open questions
 
-1. **Domain:** stay on the `workers.dev` address for good, or buy a custom domain before
-   passkeys go live? (Passkeys cannot move between domains.)
+1. ~~Domain~~ Answered 2026-12-18: stay on `workers.dev` for good.
 2. **Lost passkey:** no recovery (the farm is gone), or a recovery code shown once at sign-up?
 3. **Name in the Passwords app:** iOS shows a name next to each saved passkey. A fixed label
    ("Peachy Acres farmer"), or a farm name the player types (which could be a real name)?
