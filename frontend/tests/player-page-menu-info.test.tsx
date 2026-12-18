@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
@@ -110,7 +110,8 @@ describe("AC-5: closing the pop-up", () => {
   it("Got it", async () => {
     const dialog = await openInfo();
     await userEvent.click(within(dialog).getByRole("button", { name: "Got it" }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    // The sheet slides down first (spec 014), then goes away.
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
   it("tapping outside, but not tapping inside", async () => {
@@ -118,7 +119,8 @@ describe("AC-5: closing the pop-up", () => {
     await userEvent.click(within(dialog).getByText(CROSSROADS.info));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     await userEvent.click(screen.getByTestId("dialog-backdrop"));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    // The sheet slides down first (spec 014), then goes away.
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
   it("Escape, and other keys do nothing", async () => {
@@ -126,7 +128,8 @@ describe("AC-5: closing the pop-up", () => {
     await userEvent.keyboard("a");
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    // The sheet slides down first (spec 014), then goes away.
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 });
 

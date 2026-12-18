@@ -13,8 +13,9 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   Spec 012 pixel-art icons is built: 33 icons, 48 x 48, in `frontend/public/icons`, listed in
   `frontend/src/icons.ts`. The old image folders and cutting scripts are deleted (follow-up release). Crossroads and Peachyville are marked for redrawing; the user can send 48 x 48
   art for any icon (drop it in `frontend/art/pixel/<id>.png`, rerun the script).
-  Spec 013 rate limits is Draft (per farm when signed in, per IP for sign-in, IP never stored;
-  user chose both). Gameplay (farming, shop, fishing) waits until the user is ready. Before that, v0.14: inventory (spec 008). Your page lists an Inventory row (backpack)
+  Spec 014 UX polish is built (preloaded and cached icons, no loading flashes, iOS slides, sheets,
+  press feedback, Reduce Motion, launch pictures and a full-screen loading screen). Ask the user
+  for a new screen recording (AC-9). Spec 013 rate limits is approved and next. Gameplay (farming, shop, fishing) waits until the user is ready. Before that, v0.14: inventory (spec 008). Your page lists an Inventory row (backpack)
   that opens a 3-wide grid of item tiles. New characters start with 10 Gold and 1 Fishing pole
   (saved together with the character). The user's test farm has an empty backpack (their choice).
   The placeholder tables and `crops.ts` are gone (migration 0005, applied live). v0.13: your page's top-right icon is the waving farmer; "back" is now the
@@ -27,7 +28,7 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   farm setup (004), character creation (003) and passkey sign-in (002). All wait for the
   user's on-device check. v0.05: the user's pixel-art peach is the app icon and shows on the install
   page. v0.04 removed the bottom menu (user's call); the iOS bottom gap is parked in `docs/issues/001-ios-bottom-gap.md`. Do not pick it up until the user asks.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 279 frontend and 112 backend;
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 303 frontend and 112 backend;
   coverage 99.0% frontend, 99.6% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
 - The game has no gameplay yet. After sign-in, character and farm setup players land on the
   Crossroads (menu top bar: their icon left, small "Peachy Acres" above the menu name, menu icon

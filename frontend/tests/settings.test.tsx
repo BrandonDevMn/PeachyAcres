@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BUILD_INFO } from "@shared/build-info";
@@ -102,21 +102,24 @@ describe("AC-3: cancelling the delete", () => {
   it("Keep playing", async () => {
     const { fetchMock, dialog } = await openConfirm();
     await userEvent.click(within(dialog).getByRole("button", { name: "Keep playing" }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    // The sheet slides down first (spec 014), then goes away.
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(deleted(fetchMock)).toBe(false);
   });
 
   it("tapping outside", async () => {
     const { fetchMock } = await openConfirm();
     await userEvent.click(screen.getByTestId("dialog-backdrop"));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    // The sheet slides down first (spec 014), then goes away.
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(deleted(fetchMock)).toBe(false);
   });
 
   it("Escape", async () => {
     const { fetchMock } = await openConfirm();
     await userEvent.keyboard("{Escape}");
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    // The sheet slides down first (spec 014), then goes away.
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(deleted(fetchMock)).toBe(false);
   });
 });

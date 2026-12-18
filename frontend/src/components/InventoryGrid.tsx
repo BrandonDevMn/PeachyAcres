@@ -1,6 +1,6 @@
 import { ITEMS, type InventoryItem } from "@shared/items";
 import { useEffect, useState } from "react";
-import { getInventory } from "../api";
+import { takeInventory } from "../api";
 import { itemIcon } from "../icons";
 
 // The Inventory grid, docs/specs/008-inventory.md rule 5. The server sends the items; this only
@@ -13,7 +13,7 @@ export default function InventoryGrid({ onOffline }: { onOffline: () => void }) 
 
   useEffect(() => {
     let cancelled = false;
-    getInventory()
+    takeInventory()
       .then((list) => !cancelled && setItems(list))
       .catch(() => !cancelled && onOffline());
     return () => {
@@ -21,7 +21,16 @@ export default function InventoryGrid({ onOffline }: { onOffline: () => void }) 
     };
   }, [onOffline]);
 
-  if (!items) return <p className="pt-5 text-center text-stone-600">Opening your backpack…</p>;
+  // Not ready yet: soft placeholder tiles, never a loading text (spec 014 rule 2).
+  if (!items) {
+    return (
+      <ul aria-label="Loading your items" aria-busy="true" className="grid grid-cols-3 gap-3">
+        {[0, 1, 2].map((i) => (
+          <li key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-peach-100" />
+        ))}
+      </ul>
+    );
+  }
   if (items.length === 0) return <p className="pt-5 text-center text-stone-600">Your backpack is empty.</p>;
 
   return (
@@ -29,7 +38,7 @@ export default function InventoryGrid({ onOffline }: { onOffline: () => void }) 
       {items.map(({ itemId, quantity }) => (
         <li key={itemId} className="flex flex-col items-center gap-1 rounded-2xl bg-white p-2 shadow-sm ring-1 ring-peach-100">
           <span className="relative block w-full">
-            <img src={itemIcon(itemId)} alt="" width={96} height={96} className="block aspect-square w-full rounded-xl" />
+            <img src={itemIcon(itemId)} alt="" width={96} height={96} className="block aspect-square w-full rounded-xl bg-peach-100" />
             <span
               aria-label={`${quantity}`}
               className="absolute -right-1 -bottom-1 min-w-7 rounded-full bg-peach-600 px-1.5 text-center text-sm font-bold text-white ring-2 ring-white"

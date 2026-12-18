@@ -90,7 +90,7 @@ export default function ProfileScreen({
                 icon === id ? "ring-4 ring-peach-600" : "ring-1 ring-peach-100"
               }`}
             >
-              <img src={characterIcon(id)} alt="" width={72} height={72} className="block aspect-square w-full" />
+              <img src={characterIcon(id)} alt="" width={72} height={72} className="block aspect-square w-full bg-peach-100" />
             </button>
           </li>
         ))}

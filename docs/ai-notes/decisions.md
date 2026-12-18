@@ -2,6 +2,20 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Spec 014 UX polish
+
+- From the user's screen recordings: icons popped in (fetched per screen, never cached), loading text
+  flashed between steps, screens jumped. Fixes: preload all icons at start; service worker keeps
+  icons cache-first in a per-build cache (`peachy-icons-<commit>`, set by a Vite define because the
+  service worker must not import shared modules); setup steps keep the current screen busy instead
+  of a loading screen; inventory prefetched on your page; iOS-style CSS slides (push/pop by menu
+  depth), sheets for pop-ups, press feedback, Reduce Motion fades.
+- Launch: iOS launch pictures per iPhone size plus a matching full-screen loading screen that waits
+  up to 1.5 s for icons (user asked for a professional loading page with the app icon).
+- Edge-swipe-back: later, its own spec (user's choice).
+- External links in the installed iPhone app open in iOS's Safari panel (✕ to return, compass for
+  full Safari). Web apps can't change that; the user saw it on the device.
+
 ## 2026-12-18: Queue review answers
 
 - Issue 001 closed: the peach strip looks right on the user's iPhone.

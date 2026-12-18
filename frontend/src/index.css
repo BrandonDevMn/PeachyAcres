@@ -67,3 +67,75 @@ select {
 img[src^="/icons/"] {
   image-rendering: pixelated;
 }
+
+/*
+ * iOS-style motion (spec 014). Screens slide in from the right when going deeper and from the
+ * left when going back; setup steps rise in gently; pop-ups are sheets that slide up from the
+ * bottom. The curve is close to iOS's own.
+ */
+@keyframes peachy-push-in {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+@keyframes peachy-pop-in {
+  from { transform: translateX(-30%); opacity: 0.4; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes peachy-step-in {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes peachy-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes peachy-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes peachy-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes peachy-sheet-down {
+  from { transform: none; }
+  to { transform: translateY(100%); }
+}
+
+.screen-push { animation: peachy-push-in 0.35s cubic-bezier(0.32, 0.72, 0, 1) both; }
+.screen-pop { animation: peachy-pop-in 0.35s cubic-bezier(0.32, 0.72, 0, 1) both; }
+.screen-step { animation: peachy-step-in 0.3s ease-out both; }
+.title-fade { animation: peachy-fade-in 0.25s ease-out both; }
+.sheet-backdrop { animation: peachy-fade-in 0.25s ease-out both; }
+.sheet-backdrop.closing { animation: peachy-fade-out 0.25s ease-in both; }
+.sheet-panel { animation: peachy-sheet-up 0.35s cubic-bezier(0.32, 0.72, 0, 1) both; }
+.sheet-panel.closing { animation: peachy-sheet-down 0.25s ease-in both; }
+
+/* Tap feedback (spec 014 rule 5): pressed controls dim and shrink a little, like iOS. */
+button,
+a {
+  transition: transform 0.1s ease-out, opacity 0.1s ease-out;
+}
+button:active:not(:disabled),
+a:active {
+  transform: scale(0.97);
+  opacity: 0.8;
+}
+
+/* Reduce Motion (spec 014 rule 6): no slides, only short fades. */
+@media (prefers-reduced-motion: reduce) {
+  .screen-push,
+  .screen-pop,
+  .screen-step,
+  .sheet-panel {
+    animation: peachy-fade-in 0.15s ease-out both;
+  }
+  .sheet-panel.closing,
+  .sheet-backdrop.closing {
+    animation: peachy-fade-out 0.15s ease-in both;
+  }
+  button:active:not(:disabled),
+  a:active {
+    transform: none;
+  }
+}

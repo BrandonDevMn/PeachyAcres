@@ -1,6 +1,6 @@
 # 014 UX polish: instant images and iOS-style motion
 
-**Status:** Draft
+**Status:** Built (2026-12-18; AC-9 on-device recording pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -47,25 +47,43 @@ Frames: `docs/specs/art/014-video-popin-frames.png` (10 frames a second at three
    backdrop fading in, and slide down when closed.
 5. **Tap feedback.** Rows and buttons dim and shrink very slightly while pressed, like iOS.
 6. **Reduce Motion.** If the iPhone's Reduce Motion setting is on, slides become quick fades.
-7. **Not in this spec:** swipe-from-the-edge to go back (a later spec if wanted), sounds,
+7. **Launch and loading screen** (added by the user 2026-12-18, from a second screen recording that
+   showed a black screen, then a plain "Checking the farm gate..." page, then pictures arriving):
+   - iOS shows a **launch picture** instead of black while the app opens: peach (#c4552f) with the
+     app icon in the middle. One picture per iPhone screen size (`apple-touch-startup-image`).
+   - While the game checks the sign-in on a cold start, the **loading screen** looks the same: full
+     screen peach, the app icon, "Peachy Acres", a small spinner and "Checking the farm gate...". No
+     top bar.
+   - It stays until the first screen is ready **and** the icons have loaded, at most 1.5 seconds
+     longer, so the first screen appears complete.
+8. **Not in this spec:** swipe-from-the-edge to go back (a later spec if wanted), sounds,
    vibration (not available to web apps on iOS).
 
 ## Acceptance criteria
 
-- [ ] AC-1: On start the game requests every icon once; the service worker serves icons from its
+- [x] AC-1: On start the game requests every icon once; the service worker serves icons from its
       cache after that, and a new build uses a new cache name.
-- [ ] AC-2: Pictures have a fixed size and a placeholder background.
-- [ ] AC-3: Saving the character or farm, or signing in, keeps the current screen (button busy)
+- [x] AC-2: Pictures have a fixed size and a placeholder background.
+- [x] AC-3: Saving the character or farm, or signing in, keeps the current screen (button busy)
       until the next screen is ready; no "Checking the farm gate..." in between.
-- [ ] AC-4: Opening the inventory from your page shows the items without a loading text; if not
+- [x] AC-4: Opening the inventory from your page shows the items without a loading text; if not
       ready, placeholder tiles.
-- [ ] AC-5: Going deeper slides in from the right; going back slides the other way; the top bar
+- [x] AC-5: Going deeper slides in from the right; going back slides the other way; the top bar
       title cross-fades.
-- [ ] AC-6: Pop-ups slide up from the bottom and down when closed; the backdrop fades.
-- [ ] AC-7: Pressed rows and buttons show feedback.
-- [ ] AC-8: With Reduce Motion on, there are no slides, only short fades.
+- [x] AC-6: Pop-ups slide up from the bottom and down when closed; the backdrop fades.
+- [x] AC-7: Pressed rows and buttons show feedback.
+- [x] AC-8: With Reduce Motion on, there are no slides, only short fades.
+- [x] AC-10: The page links a launch picture for each iPhone screen size; each file exists at that
+      size, peach with the app icon.
+- [x] AC-11: A cold start shows the full-screen loading screen (icon, title, spinner, status text,
+      no top bar), and it waits for the icons for at most 1.5 seconds.
 - [ ] AC-9: Checked on the user's iPhone with a new screen recording.
+
+Tests: `frontend/tests/ux-polish.test.tsx`. Pieces: `frontend/src/pwa/preload.ts`, the icon cache
+in `frontend/src/sw/logic.ts` (name set per build in `vite.config.ts`), `Sheet.tsx`,
+`LoadingScreen.tsx`, motion styles at the end of `frontend/src/index.css`, launch pictures from
+`frontend/scripts/make-launch-images.py` linked in `frontend/index.html`.
 
 ## Open questions
 
-1. **To confirm at approval:** the 0.35 second slide, and leaving edge-swipe-back for later.
+1. ~~Slide length, edge swipe~~ Approved 2026-12-18 as written; edge-swipe-back later, in its own spec.

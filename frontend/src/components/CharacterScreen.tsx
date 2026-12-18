@@ -63,7 +63,7 @@ export default function CharacterScreen({ onDone, onOffline }: { onDone: () => v
       <h2 className="text-2xl font-bold">Create your character</h2>
       <div className="flex flex-col items-center gap-2">
         <p aria-live="polite" aria-label="Your name" className="text-2xl font-semibold text-peach-600">
-          {name ?? "…"}
+          {name ?? <span data-testid="name-placeholder" className="inline-block h-7 w-48 animate-pulse rounded-lg bg-peach-100 align-middle" />}
         </p>
         <button
           type="button"
@@ -91,7 +91,7 @@ export default function CharacterScreen({ onDone, onOffline }: { onDone: () => v
                 icon === id ? "ring-4 ring-peach-600" : "ring-1 ring-peach-100"
               }`}
             >
-              <img src={characterIcon(id)} alt="" width={72} height={72} className="block aspect-square w-full" />
+              <img src={characterIcon(id)} alt="" width={72} height={72} className="block aspect-square w-full bg-peach-100" />
             </button>
           </li>
         ))}

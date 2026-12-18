@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Character } from "@shared/types";
-import { OUTDATED_EVENT, getCharacter, getFarm, getHealth, getSession } from "./api";
+import { OUTDATED_EVENT, getCharacter, getFarm, getHealth, getSession, prefetchInventory } from "./api";
+import { preloadIcons } from "./pwa/preload";
+import LoadingScreen from "./components/LoadingScreen";
 import { BACK_TO, PAGES, type Page } from "./menus";
 import { menuIcon } from "./icons";
 import MenuItemRow, { BackRow } from "./components/MenuItemRow";
@@ -60,7 +62,20 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [attempt, setAttempt] = useState(0);
   const [player, setPlayer] = useState<Character | null>(null);
   const [page, setPage] = useState<Page>("crossroads");
+  // Which way the last menu change went, for the iOS-style slide (spec 014 rule 3).
+  const [direction, setDirection] = useState<"push" | "pop">("push");
   const goOffline = useCallback(() => setStatus((now) => (now === "outdated" ? now : "offline")), []);
+
+  // Spec 014 rules 1 and 7: fetch every icon in the background once; the loading screen waits for
+  // them (at most 1.5 seconds) so the first screen appears complete.
+  const [iconsReady, setIconsReady] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    void preloadIcons().then(() => !cancelled && setIconsReady(true));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -91,9 +106,21 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     return () => window.removeEventListener(OUTDATED_EVENT, onOutdated);
   }, []);
 
+  // A cold (re)start: the full-screen "Checking the farm gate..." (offline retry, Start over).
   const retry = () => {
     setStatus("checking");
     setAttempt((n) => n + 1);
+  };
+
+  // Moving on after sign-in or a setup step (spec 014 rule 2): the current screen stays, its
+  // button busy, until the next one is ready. No loading screen in between.
+  const advance = () => setAttempt((n) => n + 1);
+
+  // Going to another menu page slides the way iOS does: deeper from the right, back from the left.
+  const go = (next: Page) => {
+    setDirection(depth(next) > depth(page) ? "push" : "pop");
+    if (next === "player") prefetchInventory(); // spec 014 rule 2: the backpack opens filled
+    setPage(next);
   };
 
   // After "Delete everything" (spec 009): forget the player and start from the top later.
@@ -114,7 +141,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         icon: { src: config.iconSrc, label: config.info.aboutLabel, alt: config.info.name },
         info: { title: config.info.name, text: config.info.info },
         player,
-        onPlayer: () => setPage("player"),
+        onPlayer: () => go("player"),
       }
     : undefined;
   const back = config.parent && BACK_TO[config.parent];
@@ -124,13 +151,30 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       name={back.name}
       description={back.description}
       ariaLabel={back.ariaLabel}
-      onClick={() => setPage(config.parent!)}
+      onClick={() => go(config.parent!)}
     />
   );
+
+  // Each screen gets its entrance (spec 014 rule 3): menu to menu slides by direction, anything
+  // else (setup steps, first arrival at the Crossroads) rises in gently. Decided once per screen,
+  // so later re-renders never restart the animation.
+  const screenKey = inMenu ? `menu-${page}` : status;
+  const motionRef = useRef({ key: screenKey, cls: "screen-step" });
+  if (motionRef.current.key !== screenKey) {
+    const fromMenu = motionRef.current.key.startsWith("menu-");
+    motionRef.current = { key: screenKey, cls: inMenu && fromMenu ? `screen-${direction}` : "screen-step" };
+  }
+
+  // Cold start (spec 014 rule 7): the full-screen loading screen, until the first screen is ready
+  // and the icons have loaded.
+  if (status === "checking" || (!iconsReady && status !== "offline" && status !== "outdated")) {
+    return <LoadingScreen />;
+  }
 
   return (
     <AppShell menu={menu}>
       {applyUpdate && <UpdateBanner onReload={applyUpdate} />}
+      <div key={screenKey} data-testid="screen" className={motionRef.current.cls}>
       {status === "outdated" ? (
         <section className="flex flex-col items-center gap-4 pt-8 text-center">
           <h2 className="text-2xl font-bold">A new version of Peachy Acres is ready.</h2>
@@ -159,11 +203,11 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           </button>
         </section>
       ) : status === "signedOut" ? (
-        <SignInScreen onSignedIn={retry} onOffline={goOffline} />
+        <SignInScreen onSignedIn={advance} onOffline={goOffline} />
       ) : status === "noCharacter" ? (
-        <CharacterScreen onDone={retry} onOffline={goOffline} />
+        <CharacterScreen onDone={advance} onOffline={goOffline} />
       ) : status === "noFarm" ? (
-        <FarmScreen onDone={retry} onOffline={goOffline} />
+        <FarmScreen onDone={advance} onOffline={goOffline} />
       ) : status === "online" && page === "crossroads" ? (
         <section>
           <ul aria-label="Paths" className="flex flex-col gap-3">
@@ -172,7 +216,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 iconSrc={menuIcon("peachyville")}
                 name="Go to Peachyville"
                 description="The town square, shops and neighbours"
-                onClick={() => setPage("peachyville")}
+                onClick={() => go("peachyville")}
               />
             </li>
           </ul>
@@ -194,7 +238,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                     iconSrc={menuIcon("inventory")}
                     name="Inventory"
                     description="Everything you carry"
-                    onClick={() => setPage("inventory")}
+                    onClick={() => go("inventory")}
                   />
                 </li>
                 <li>
@@ -202,7 +246,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                     iconSrc={menuIcon("profile")}
                     name="Profile"
                     description="Your name and picture"
-                    onClick={() => setPage("profile")}
+                    onClick={() => go("profile")}
                   />
                 </li>
                 <li>
@@ -210,7 +254,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                     iconSrc={menuIcon("settings")}
                     name="Settings"
                     description="Game options"
-                    onClick={() => setPage("settings")}
+                    onClick={() => go("settings")}
                   />
                 </li>
               </ul>
@@ -221,7 +265,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           ) : page === "profile" ? (
             <ProfileScreen player={player!} onSaved={setPlayer} onOffline={goOffline} />
           ) : page === "settings" ? (
-            <SettingsScreen onInfo={() => setPage("info")} onDeleted={onDeleted} onOffline={goOffline} />
+            <SettingsScreen onInfo={() => go("info")} onDeleted={onDeleted} onOffline={goOffline} />
           ) : page === "info" ? (
             <InfoScreen />
           ) : (
@@ -235,6 +279,13 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           {STATUS_TEXT[status]}
         </p>
       )}
+      </div>
     </AppShell>
   );
+}
+
+/** How deep a menu page is: the Crossroads is 0, your page 1, Inventory 2 (spec 014). */
+function depth(page: Page): number {
+  const parent = PAGES[page].parent;
+  return parent ? depth(parent) + 1 : 0;
 }

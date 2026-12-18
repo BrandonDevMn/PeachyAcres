@@ -26,6 +26,14 @@
 
 Tooling and environment problems, newest first. For game bugs see [bugs.md](bugs.md).
 
+## Service worker bundle must stay import-free
+
+- `frontend/dist/sw.js` must have no `import`: anything it shares with the page becomes a shared
+  chunk. That's why the icon cache name comes from a Vite `define` (`__ICON_CACHE__`) instead of
+  importing `build-info.ts`. Check after a build: `grep -c import frontend/dist/sw.js` is 0.
+- Cloudflare's build sets `WORKERS_CI_COMMIT_SHA` for the tests too, so the icon cache name is
+  `peachy-icons-<commit>` there; tests must not expect "dev".
+
 ## Tests must not assume the build stamp
 
 - Cloudflare's build writes the real stamp into `backend/src/shared/build-info.ts` *before* the

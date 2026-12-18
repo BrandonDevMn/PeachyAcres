@@ -3,7 +3,11 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
+// Icon cache name for the service worker (spec 014): one per build, so changed art arrives.
+const ICON_CACHE = `peachy-icons-${(process.env.WORKERS_CI_COMMIT_SHA ?? "dev").slice(0, 7)}`;
+
 export default defineConfig({
+  define: { __ICON_CACHE__: JSON.stringify(ICON_CACHE) },
   plugins: [react(), tailwindcss()],
   resolve: {
     // Shared request/response types live in the backend and are imported by the frontend.

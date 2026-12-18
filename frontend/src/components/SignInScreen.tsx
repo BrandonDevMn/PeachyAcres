@@ -39,9 +39,13 @@ export default function SignInScreen({ onSignedIn, onOffline }: { onSignedIn: ()
     } catch (error) {
       outcome = outcomeOf(error);
     }
+    // On success the buttons stay busy until the next screen takes over (spec 014 rule 2).
+    if (outcome === "ok") {
+      onSignedIn();
+      return;
+    }
     setBusy(false);
-    if (outcome === "ok") onSignedIn();
-    else if (outcome === "offline") onOffline();
+    if (outcome === "offline") onOffline();
     else setMessage(MESSAGES[outcome]);
   };
 

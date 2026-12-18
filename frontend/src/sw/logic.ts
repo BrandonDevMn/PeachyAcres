@@ -6,6 +6,11 @@
 
 export const CACHE_NAME = "peachy-shell-v1";
 
+// Spec 014: icons are kept on the phone (cache first) in a cache named after the build, so a new
+// build with changed art fetches the new pictures. Set by vite.config.ts.
+declare const __ICON_CACHE__: string;
+export const ICON_CACHE: string = __ICON_CACHE__;
+
 export interface CacheLike {
   match(key: string | Request): Promise<Response | undefined>;
   put(key: string | Request, response: Response): Promise<void>;
@@ -36,7 +41,10 @@ export async function handleRequest(request: Request, deps: Deps): Promise<Respo
     return networkFirst(request, deps, new URL("/", url.origin).href, offlineFallback);
   }
   if (url.pathname.startsWith("/assets/")) {
-    return cacheFirst(request, deps);
+    return cacheFirst(request, deps, CACHE_NAME);
+  }
+  if (url.pathname.startsWith("/icons/")) {
+    return cacheFirst(request, deps, ICON_CACHE);
   }
   return networkFirst(request, deps, request.url);
 }
@@ -61,9 +69,12 @@ async function networkFirst(
   }
 }
 
-/** Built files have a content hash in their name, so a cached copy never goes stale. */
-async function cacheFirst(request: Request, deps: Deps): Promise<Response> {
-  const cache = await deps.caches.open(CACHE_NAME);
+/**
+ * Cache first. Built files have a content hash in their name, and icons live in a per-build cache,
+ * so a cached copy never goes stale.
+ */
+async function cacheFirst(request: Request, deps: Deps, cacheName: string): Promise<Response> {
+  const cache = await deps.caches.open(cacheName);
   const cached = await cache.match(request.url);
   if (cached) return cached;
   const response = await deps.fetch(request);
@@ -78,7 +89,8 @@ function offlineFallback(): Response {
 /** Removes caches left behind by older versions of the service worker. */
 export async function cleanupOldCaches(caches: CacheStorageLike): Promise<void> {
   const names = await caches.keys();
-  await Promise.all(names.filter((name) => name !== CACHE_NAME).map((name) => caches.delete(name)));
+  const keep = new Set([CACHE_NAME, ICON_CACHE]);
+  await Promise.all(names.filter((name) => !keep.has(name)).map((name) => caches.delete(name)));
 }
 
 export function isSkipWaitingMessage(data: unknown): boolean {

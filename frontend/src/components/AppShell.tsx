@@ -38,12 +38,12 @@ export default function AppShell({ children, menu }: { children: ReactNode; menu
                 alt={menu.player.userName}
                 width={40}
                 height={40}
-                className="h-10 w-10 shrink-0 rounded-lg ring-2 ring-white/80"
+                className="h-10 w-10 shrink-0 rounded-lg bg-peach-100 ring-2 ring-white/80"
               />
             </button>
             <div className="flex min-w-0 flex-1 flex-col items-center leading-tight">
               <p className="text-xs text-white/80">Peachy Acres</p>
-              <h1 className="max-w-full truncate text-xl font-bold">{menu.name}</h1>
+              <h1 key={menu.name} className="title-fade max-w-full truncate text-xl font-bold">{menu.name}</h1>
             </div>
             <button
               type="button"
@@ -51,7 +51,7 @@ export default function AppShell({ children, menu }: { children: ReactNode; menu
               onClick={() => setInfoOpen(true)}
               className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg"
             >
-              <img src={menu.icon.src} alt={menu.icon.alt} width={40} height={40} className="h-10 w-10 shrink-0 rounded-lg" />
+              <img src={menu.icon.src} alt={menu.icon.alt} width={40} height={40} className="h-10 w-10 shrink-0 rounded-lg bg-peach-100" />
             </button>
           </div>
         ) : (
@@ -63,7 +63,7 @@ export default function AppShell({ children, menu }: { children: ReactNode; menu
 
       {menu && infoOpen && <InfoDialog title={menu.info.title} text={menu.info.text} onClose={() => setInfoOpen(false)} />}
 
-      <main className="flex-1 overflow-y-auto overscroll-contain p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">{children}</main>
+      <main className="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">{children}</main>
     </div>
   );
 }

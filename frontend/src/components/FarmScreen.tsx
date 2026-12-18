@@ -44,7 +44,7 @@ export default function FarmScreen({ onDone, onOffline }: { onDone: () => void; 
       <h2 className="text-2xl font-bold">Choose your farm</h2>
       <div className="flex flex-col items-center gap-2">
         <p aria-live="polite" aria-label="Your farm's name" className="text-2xl font-semibold text-peach-600">
-          {name ?? "…"}
+          {name ?? <span data-testid="name-placeholder" className="inline-block h-7 w-48 animate-pulse rounded-lg bg-peach-100 align-middle" />}
         </p>
         <button
           type="button"
@@ -66,7 +66,7 @@ export default function FarmScreen({ onDone, onOffline }: { onDone: () => void; 
                 icon === id ? "bg-peach-100 ring-4 ring-peach-600" : "ring-1 ring-peach-100"
               }`}
             >
-              <img src={farmIcon(id)} alt="" width={144} height={144} className="block aspect-square w-full" />
+              <img src={farmIcon(id)} alt="" width={144} height={144} className="block aspect-square w-full rounded-[12%] bg-peach-100" />
               <span className="pb-1 text-sm font-semibold">{label}</span>
             </button>
           </li>

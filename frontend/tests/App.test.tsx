@@ -44,11 +44,18 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("App", () => {
-  it("shows the game title inside the app shell", () => {
+  it("shows the game title on the full-screen loading screen, without the top bar (spec 014)", () => {
     mockFetch(() => new Promise(() => {})); // never resolves
     render(<App />);
     expect(screen.getByRole("heading", { name: "Peachy Acres" })).toBeInTheDocument();
-    expect(screen.getByRole("banner")).toBeInTheDocument();
+    expect(screen.getByTestId("loading-screen")).toBeInTheDocument();
+    expect(screen.queryByRole("banner")).not.toBeInTheDocument();
+  });
+
+  it("shows the game inside the app shell once it is ready", async () => {
+    mockFetch(async () => Response.json({ ok: true, db: true }));
+    render(<App />);
+    expect(await screen.findByRole("banner")).toBeInTheDocument();
     expect(screen.getByRole("main")).toBeInTheDocument();
   });
 

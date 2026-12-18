@@ -150,6 +150,21 @@ export async function saveFarm(name: string, iconId: string): Promise<void> {
 
 // Inventory, docs/specs/008-inventory.md.
 
+// Spec 014 rule 2: the inventory starts loading when your page opens, so the backpack opens filled.
+let prefetchedInventory: Promise<InventoryItem[]> | null = null;
+
+export function prefetchInventory(): void {
+  prefetchedInventory = getInventory();
+  prefetchedInventory.catch(() => {}); // a failed early load is retried when the backpack opens
+}
+
+/** The prefetched inventory if there is one (used once), otherwise a fresh load. */
+export function takeInventory(): Promise<InventoryItem[]> {
+  const early = prefetchedInventory;
+  prefetchedInventory = null;
+  return early ? early.catch(() => getInventory()) : getInventory();
+}
+
 export async function getInventory(): Promise<InventoryItem[]> {
   const res = await apiFetch("/me/inventory");
   if (!res.ok) throw new Error(`Inventory failed: ${res.status}`);
