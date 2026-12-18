@@ -29,8 +29,11 @@ Open http://localhost:5173 during development.
 ```bash
 npx wrangler login
 npx wrangler d1 create peachy-acres        # then put the id in backend/wrangler.jsonc
+npm run db:migrate:remote
 npm run deploy
 ```
+
+Full plan, release checklist, and open questions: [docs/deployment.md](docs/deployment.md).
 
 ## How we work
 

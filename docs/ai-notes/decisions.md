@@ -2,6 +2,15 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Deployment plan documented
+
+- The plan is in [docs/deployment.md](../deployment.md). Only the target (one Worker, one D1
+  database, GitHub `main`) is decided. The release steps are proposed, and six questions
+  are open: manual vs automatic deploys, staging, custom domain, account owner, backups,
+  cost alerts.
+- `npm run deploy` does not apply migrations on purpose. Run `npm run db:migrate:remote`
+  first when there are new migrations.
+
 ## 2026-12-18: Stack
 
 - **One Cloudflare Worker serves everything.** The Worker handles `/api/*` and serves the built

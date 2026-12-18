@@ -1,0 +1,74 @@
+# Deployment
+
+How Peachy Acres gets from this repo to the internet. Parts marked **Decided** are settled.
+Parts marked **Proposed** are Claude's suggestion and need the user's approval. Parts marked
+**Open** are questions we still have to answer together.
+
+## Target (Decided)
+
+- **One Cloudflare Worker** named `peachy-acres` serves everything: the API on `/api/*` and
+  the built frontend (`frontend/dist`) as static assets. Single page app fallback is on.
+- **One D1 database** named `peachy-acres`, bound to the Worker as `DB`.
+- **Source of truth is GitHub**, branch `main`.
+- Config lives in `backend/wrangler.jsonc`.
+
+## One-time setup (Proposed)
+
+1. Log in: `npx wrangler login`
+2. Create the database: `npx wrangler d1 create peachy-acres`
+3. Copy the printed `database_id` into `backend/wrangler.jsonc`
+   (it currently holds a placeholder of all zeros) and commit it. The id is not a secret.
+4. Apply migrations to the remote database: `npm run db:migrate:remote`
+5. First deploy: `npm run deploy`
+
+After step 5 the game is live at `https://peachy-acres.<account-subdomain>.workers.dev`.
+
+## Every release (Proposed)
+
+Always in this order, because a new Worker may expect new tables:
+
+1. `npm run typecheck`
+2. `npm run test:coverage`. Do not deploy if this fails.
+3. `npm run db:migrate:remote`. Only needed when `backend/migrations/` has new files.
+4. `npm run deploy`. This builds the frontend, then runs `wrangler deploy`.
+5. Smoke test: open the site, and `curl https://<your-url>/api/health` should return
+   `{"ok":true,"db":true}`.
+
+Note: `npm run deploy` does **not** apply migrations. Step 3 is separate on purpose so a
+schema change is a deliberate action.
+
+## Migrations rules
+
+- Create a new file in `backend/migrations/` for every schema change. Never edit one that
+  has been applied anywhere.
+- Test locally first: `npm run db:migrate:local`.
+- D1 migrations are not automatically reversible. Prefer additive changes (new column or
+  table) and avoid destructive ones until we have a backup habit.
+
+## Rollback (Proposed)
+
+- **Code:** in the Cloudflare dashboard, open the Worker, go to Deployments, and roll back to
+  the previous version. Or `git revert` the bad commit and redeploy.
+- **Data:** D1 has Time Travel, which can restore the database to a point in the last
+  30 days. Use it if a bad migration or bug corrupts data. Check the current Cloudflare docs
+  for the exact command before relying on it.
+
+## Secrets and config (Proposed)
+
+- No secrets exist yet. When login is added, set them with `npx wrangler secret put NAME`
+  for production, and use `backend/.dev.vars` locally. `.dev.vars` is git-ignored.
+- Never commit tokens, keys, or `.dev.vars`.
+
+## Open questions
+
+1. **Manual or automatic deploys?** Either we run `npm run deploy` ourselves, or we connect the
+   GitHub repo to Cloudflare Workers Builds so every push to `main` deploys. Automatic is
+   less work but means a push to `main` goes live. With our rule of pushing to `main` after
+   every change, this needs a decision.
+2. **Staging environment?** One live environment is simplest. A second Worker and database
+   for staging costs nothing extra but doubles the setup.
+3. **Custom domain?** Start on `workers.dev`, or buy a domain now?
+4. **Who owns the Cloudflare account?** Personal account is fine for now; flag if that changes.
+5. **Backups.** Do we want a scheduled D1 export, or rely on Time Travel?
+6. **Cost guardrails.** The free tier should cover early play. Do we want billing alerts set up
+   before sharing the link?
