@@ -35,6 +35,21 @@ export interface PlayerStats {
   health: Stat;
 }
 
+// Fishing, docs/specs/020-fishing.md.
+
+export interface CastRequest {
+  spotId: "trout-pond";
+}
+
+export interface CastResponse {
+  /** The d100 roll, 1 to 100. */
+  roll: number;
+  /** What was caught, or null. */
+  catch: import("./items").InventoryItem | null;
+  /** Energy and health after the cast. */
+  stats: PlayerStats;
+}
+
 // Calendar, docs/specs/019-calendar.md.
 
 export type Month = "sprong" | "soomer" | "fumble" | "winturr";
@@ -93,7 +108,9 @@ export type ErrorCode =
   | "challenge_expired"
   | "no_free_name"
   | "client_outdated"
-  | "rate_limited";
+  | "rate_limited"
+  | "no_fishing_pole"
+  | "too_tired";
 
 export interface ApiErrorBody {
   error: {

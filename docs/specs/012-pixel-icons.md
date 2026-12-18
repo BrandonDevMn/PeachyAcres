@@ -72,3 +72,5 @@ named in specs 003 to 010 are replaced by this spec.
 
 Changed 2026-12-18: spec 018 adds `stat-energy` and `stat-health` (35 icons).
 Changed 2026-12-18: spec 019 adds `month-sprong`, `month-soomer`, `month-fumble`, `month-winturr` (39 icons).
+Changed 2026-12-18: spec 020 adds `menu-fishing`, `menu-trout-pond`, `item-trout`, `game-d10` (43 icons) and the
+first scenes (`/scenes/trout-pond-1.png`, `-2.png`, 128 x 120), preloaded and cached like icons.

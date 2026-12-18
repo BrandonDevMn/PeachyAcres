@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
-import { ALL_ICONS } from "../src/icons";
+import { ALL_ICONS, PRELOAD_IMAGES } from "../src/icons";
 import { preloadIcons } from "../src/pwa/preload";
 import { CACHE_NAME, ICON_CACHE, cleanupOldCaches, handleRequest } from "../src/sw/logic";
 import { makeCaches } from "./helpers/fakeCaches";
@@ -62,7 +62,10 @@ describe("AC-1: pictures are ready before they are needed", () => {
       made.push(img);
       return img as unknown as HTMLImageElement;
     });
-    expect(made.map((i) => i.src)).toEqual(ALL_ICONS.map((id) => `/icons/${id}.png`));
+    // Every icon, plus the scenes (spec 020).
+    expect(made.map((i) => i.src)).toEqual(PRELOAD_IMAGES);
+    expect(PRELOAD_IMAGES).toEqual(expect.arrayContaining(ALL_ICONS.map((id) => `/icons/${id}.png`)));
+    expect(PRELOAD_IMAGES).toEqual(expect.arrayContaining(["/scenes/trout-pond-1.png", "/scenes/trout-pond-2.png"]));
     expect(made.every((i) => i.decoding === "async")).toBe(true);
   });
 
@@ -88,6 +91,16 @@ describe("AC-1: pictures are ready before they are needed", () => {
     const storage = makeCaches();
     const fetchFn = vi.fn(async () => new Response("png", { status: 200 }));
     const req = new Request("https://peachy.test/icons/item-gold.png");
+    await handleRequest(req, { caches: storage, fetch: fetchFn });
+    await handleRequest(req, { caches: storage, fetch: fetchFn });
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    expect(await (await storage.open(ICON_CACHE)).match(req.url)).toBeDefined();
+  });
+
+  it("scenes (spec 020) are kept the same way", async () => {
+    const storage = makeCaches();
+    const fetchFn = vi.fn(async () => new Response("png", { status: 200 }));
+    const req = new Request("https://peachy.test/scenes/trout-pond-1.png");
     await handleRequest(req, { caches: storage, fetch: fetchFn });
     await handleRequest(req, { caches: storage, fetch: fetchFn });
     expect(fetchFn).toHaveBeenCalledTimes(1);

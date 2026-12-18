@@ -5,12 +5,26 @@ import { ITEMS } from "@shared/items";
 // Every in-game icon, docs/specs/012-pixel-icons.md. Each id is a 48 x 48 pixel-art PNG in
 // /icons/<id>.png, built by frontend/scripts/make-pixel-icons.py. Screens ask for icons by id.
 
-export const MENU_ICONS = ["crossroads", "peachyville", "your-page", "inventory", "profile", "settings"] as const;
+export const MENU_ICONS = [
+  "crossroads",
+  "peachyville",
+  "your-page",
+  "inventory",
+  "profile",
+  "settings",
+  // Spec 020.
+  "fishing",
+  "trout-pond",
+] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 
 /** Energy and health, docs/specs/018-energy-health.md. */
 export const STAT_ICONS = ["energy", "health"] as const;
 export type StatIcon = (typeof STAT_ICONS)[number];
+
+/** Pieces of mini games: the d10 die, docs/specs/020-fishing.md. */
+export const GAME_ICONS = ["d10"] as const;
+export type GameIcon = (typeof GAME_ICONS)[number];
 
 /** The months, docs/specs/019-calendar.md. */
 export const MONTH_ICONS = ["sprong", "soomer", "fumble", "winturr"] as const;
@@ -20,6 +34,7 @@ export type IconName =
   | `menu-${MenuIcon}`
   | `stat-${StatIcon}`
   | `month-${MonthIcon}`
+  | `game-${GameIcon}`
   | `item-${(typeof ITEMS)[number]["id"]}`
   | `farm-${(typeof FARM_ICONS)[number]["id"]}`
   | `character-${(typeof ICON_IDS)[number]}`;
@@ -29,10 +44,19 @@ export const ALL_ICONS: readonly string[] = [
   ...MENU_ICONS.map((id) => `menu-${id}`),
   ...STAT_ICONS.map((id) => `stat-${id}`),
   ...MONTH_ICONS.map((id) => `month-${id}`),
+  ...GAME_ICONS.map((id) => `game-${id}`),
   ...ITEMS.map(({ id }) => `item-${id}`),
   ...FARM_ICONS.map(({ id }) => `farm-${id}`),
   ...ICON_IDS.map((id) => `character-${id}`),
 ];
+
+/** Bigger pixel-art scenes (not 48 x 48), in /scenes/. The Trout pond has two frames (spec 020). */
+export const SCENES = ["trout-pond-1", "trout-pond-2"] as const;
+export type Scene = (typeof SCENES)[number];
+export const sceneSrc = (id: Scene) => `/scenes/${id}.png`;
+
+/** Every picture the game loads up front (spec 014 rule 1): the icons and the scenes. */
+export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...SCENES.map(sceneSrc)];
 
 export function iconSrc(name: IconName): string {
   return `/icons/${name}.png`;
@@ -40,6 +64,7 @@ export function iconSrc(name: IconName): string {
 
 /** Icon ids that come from the server or shared lists as plain strings. */
 export const menuIcon = (id: MenuIcon) => iconSrc(`menu-${id}`);
+export const gameIcon = (id: GameIcon) => iconSrc(`game-${id}`);
 export const monthIcon = (id: MonthIcon) => iconSrc(`month-${id}`);
 export const statIcon = (id: StatIcon) => iconSrc(`stat-${id}`);
 export const itemIcon = (id: string) => `/icons/item-${id}.png`;

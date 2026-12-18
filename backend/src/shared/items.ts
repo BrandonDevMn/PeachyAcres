@@ -4,6 +4,8 @@
 export const ITEMS = [
   { id: "gold", name: "Gold" },
   { id: "fishing-pole", name: "Fishing pole" },
+  // Caught at the Trout pond, docs/specs/020-fishing.md.
+  { id: "trout", name: "Trout" },
 ] as const;
 
 export type ItemId = (typeof ITEMS)[number]["id"];

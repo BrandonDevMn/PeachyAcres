@@ -1,0 +1,143 @@
+import { env } from "cloudflare:workers";
+import { describe, expect, it } from "vitest";
+import { createApp } from "../../src/index";
+import { NOW, call, picks, signedInFarm } from "../helpers/session";
+
+// Covers docs/specs/020-fishing.md, AC-4 to AC-7 and AC-10 (server side).
+
+const CASTS = "/api/v1/me/fishing/casts";
+const CAST = { spotId: "trout-pond" };
+
+async function farmIdOf(cookie: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(cookie.split("=")[1]!));
+  const hash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const row = await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(hash).first<{ farm_id: string }>();
+  return row!.farm_id;
+}
+
+/** A signed-in farm with a character made the normal way (100 energy, a pole, 10 gold). */
+let anglers = 0;
+
+async function angler(app: ReturnType<typeof createApp>): Promise<{ cookie: string; farmId: string }> {
+  // Names are unique, so each test's angler gets its own number.
+  const name = `SunnyPeach${900 + ++anglers}`;
+  const cookie = await signedInFarm();
+  expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: name, iconId: "fox" })).status).toBe(201);
+  return { cookie, farmId: await farmIdOf(cookie) };
+}
+
+async function state(farmId: string) {
+  const c = await env.DB.prepare("select energy, day_count from characters where farm_id = ?").bind(farmId).first<{ energy: number; day_count: number }>();
+  const t = await env.DB.prepare("select quantity from inventory where farm_id = ? and item_id = 'trout'").bind(farmId).first<{ quantity: number }>();
+  return { energy: c!.energy, trout: t?.quantity ?? 0, dayCount: c!.day_count };
+}
+
+// The app's random source picks 0..max-1; the roll is that + 1. Name generation also draws, but
+// these tests make characters by name, so every draw here is a roll.
+const rolling = (...rolls: number[]) => createApp(() => NOW, picks(...rolls.map((r) => r - 1)));
+
+describe("AC-4: a cast takes 10 energy and adds a trout on a catch", () => {
+  it("a catch (roll 74): 200, the roll, one trout, energy 90", async () => {
+    const app = rolling(74);
+    const { cookie, farmId } = await angler(app);
+    const res = await call(app, "POST", CASTS, cookie, CAST);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(await res.json()).toEqual({
+      roll: 74,
+      catch: { itemId: "trout", quantity: 1 },
+      stats: { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } },
+    });
+    expect(await state(farmId)).toEqual({ energy: 90, trout: 1, dayCount: 0 });
+  });
+
+  it("a miss (roll 50): no trout, energy still goes down", async () => {
+    const app = rolling(50);
+    const { cookie, farmId } = await angler(app);
+    expect(await (await call(app, "POST", CASTS, cookie, CAST)).json()).toEqual({
+      roll: 50,
+      catch: null,
+      stats: { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } },
+    });
+    expect(await state(farmId)).toEqual({ energy: 90, trout: 0, dayCount: 0 });
+  });
+
+  it("trout add up", async () => {
+    const app = rolling(51, 100, 3);
+    const { cookie, farmId } = await angler(app);
+    for (let i = 0; i < 3; i++) await call(app, "POST", CASTS, cookie, CAST);
+    expect(await state(farmId)).toEqual({ energy: 70, trout: 2, dayCount: 0 });
+    const inv = (await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()) as { items: { itemId: string }[] };
+    expect(inv.items.map((i) => i.itemId)).toEqual(["gold", "fishing-pole", "trout"]);
+  });
+});
+
+describe("AC-5: under 10 energy", () => {
+  it("409 too_tired, nothing changes", async () => {
+    const app = rolling(99);
+    const { cookie, farmId } = await angler(app);
+    await env.DB.prepare("update characters set energy = 9 where farm_id = ?").bind(farmId).run();
+    const res = await call(app, "POST", CASTS, cookie, CAST);
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: { code: "too_tired", message: "Too tired to fish. You need 10 energy." } });
+    expect(await state(farmId)).toEqual({ energy: 9, trout: 0, dayCount: 0 });
+  });
+
+  it("exactly 10 is enough, then 0 is not", async () => {
+    const app = rolling(80);
+    const { cookie, farmId } = await angler(app);
+    await env.DB.prepare("update characters set energy = 10 where farm_id = ?").bind(farmId).run();
+    expect((await call(app, "POST", CASTS, cookie, CAST)).status).toBe(200);
+    expect((await call(app, "POST", CASTS, cookie, CAST)).status).toBe(409);
+    expect(await state(farmId)).toEqual({ energy: 0, trout: 1, dayCount: 0 });
+  });
+});
+
+describe("AC-6: without a fishing pole", () => {
+  it("409 no_fishing_pole, nothing changes (checked before energy)", async () => {
+    const app = rolling(99);
+    const { cookie, farmId } = await angler(app);
+    await env.DB.prepare("delete from inventory where farm_id = ? and item_id = 'fishing-pole'").bind(farmId).run();
+    await env.DB.prepare("update characters set energy = 0 where farm_id = ?").bind(farmId).run();
+    const res = await call(app, "POST", CASTS, cookie, CAST);
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: { code: "no_fishing_pole", message: "You need a fishing pole." } });
+    expect(await state(farmId)).toEqual({ energy: 0, trout: 0, dayCount: 0 });
+  });
+});
+
+describe("AC-7: casts at the same time never take energy below 0", () => {
+  it("five casts at once with energy for two: two succeed, energy 0", async () => {
+    const app = rolling(90);
+    const { cookie, farmId } = await angler(app);
+    await env.DB.prepare("update characters set energy = 20 where farm_id = ?").bind(farmId).run();
+    const results = await Promise.all(Array.from({ length: 5 }, () => call(app, "POST", CASTS, cookie, CAST)));
+    expect(results.map((r) => r.status).sort()).toEqual([200, 200, 409, 409, 409]);
+    expect(await state(farmId)).toEqual({ energy: 0, trout: 2, dayCount: 0 });
+  });
+});
+
+describe("AC-10: fishing doesn't move time", () => {
+  it("the date stays", async () => {
+    const app = rolling(60);
+    const { cookie } = await angler(app);
+    await call(app, "POST", CASTS, cookie, CAST);
+    const body = (await (await call(app, "GET", "/api/v1/me/character", cookie)).json()) as { character: { date: unknown } };
+    expect(body.character.date).toEqual({ dayCount: 0, year: 1, month: "sprong", day: 1 });
+  });
+});
+
+describe("Bad requests", () => {
+  it("an unknown spot is 404, bad JSON or no spot is 400, no character is 404, signed out is 401", async () => {
+    const app = rolling(60);
+    const { cookie } = await angler(app);
+    expect((await call(app, "POST", CASTS, cookie, { spotId: "ocean" })).status).toBe(404);
+    expect((await call(app, "POST", CASTS, cookie, "{nope")).status).toBe(400);
+    expect((await call(app, "POST", CASTS, cookie, {})).status).toBe(404);
+    const bare = await signedInFarm();
+    const res = await call(app, "POST", CASTS, bare, CAST);
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: { code: "not_found", message: "No character yet" } });
+    expect((await call(app, "POST", CASTS, undefined, CAST)).status).toBe(401);
+  });
+});

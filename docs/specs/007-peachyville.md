@@ -67,3 +67,5 @@ Tests: `frontend/tests/peachyville.test.tsx`. Row: `frontend/src/components/Menu
 
 1. ~~How items look~~ Answered 2026-12-18: rows with icon, name and one line.
 2. **To confirm at approval:** the wording below.
+
+Changed 2026-12-18 (spec 020): "Go fishing" is the third Crossroads row.

@@ -1,6 +1,6 @@
 # 020 Go fishing: Trout pond
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -94,30 +94,35 @@ Crossroads: a new row. New menu pages: "Go fishing" and "Trout pond" (slides lik
 
 ## Acceptance criteria
 
-- [ ] AC-1: The Crossroads shows "Go fishing" after Peachyville; it opens the fishing spots menu
+- [x] AC-1: The Crossroads shows "Go fishing" after Peachyville; it opens the fishing spots menu
       with its icon, pop-up, back row and one row, "Trout pond".
-- [ ] AC-2: Trout pond opens the pond screen: back row to Go fishing, the pond scene on the top
+- [x] AC-2: Trout pond opens the pond screen: back row to Go fishing, the pond scene on the top
       half, the Fish button with "10 energy".
-- [ ] AC-3: The server's roll is 1 to 100; 51 to 100 catches a Trout, 1 to 50 catches nothing
+- [x] AC-3: The server's roll is 1 to 100; 51 to 100 catches a Trout, 1 to 50 catches nothing
       (pure logic, tested at 1, 50, 51, 100).
-- [ ] AC-4: A cast takes 10 energy, caught or not, and adds 1 Trout on a catch, all saved
+- [x] AC-4: A cast takes 10 energy, caught or not, and adds 1 Trout on a catch, all saved
       together; the answer's shape is pinned by a test.
-- [ ] AC-5: Under 10 energy the server answers 409 `too_tired` and nothing changes; the app greys
+- [x] AC-5: Under 10 energy the server answers 409 `too_tired` and nothing changes; the app greys
       the button out with "Too tired to fish. You need 10 energy."
-- [ ] AC-6: Without a Fishing pole the server answers 409 `no_fishing_pole` and nothing changes;
+- [x] AC-6: Without a Fishing pole the server answers 409 `no_fishing_pole` and nothing changes;
       the app says "You need a fishing pole."
-- [ ] AC-7: Two casts at the same time never take energy below 0.
-- [ ] AC-8: The app tumbles the dice for about 1 second, then shows the roll and "You caught a
+- [x] AC-7: Two casts at the same time never take energy below 0.
+- [x] AC-8: The app tumbles the dice for about 1 second, then shows the roll and "You caught a
       Trout!" (with the trout picture) or "Nothing bit. Try again."; the top-bar energy drops by 10;
       a second press while busy does nothing.
-- [ ] AC-9: The Trout shows in the inventory after the Fishing pole.
-- [ ] AC-10: Fishing doesn't change the date.
-- [ ] AC-11: With Reduce Motion, no ripple and no tumble.
-- [ ] AC-12: The new pictures are 48 x 48 pixel icons (Go fishing, Trout pond, Trout, the d10)
+- [x] AC-9: The Trout shows in the inventory after the Fishing pole.
+- [x] AC-10: Fishing doesn't change the date.
+- [x] AC-11: With Reduce Motion, no ripple and no tumble.
+- [x] AC-12: The new pictures are 48 x 48 pixel icons (Go fishing, Trout pond, Trout, the d10)
       plus the pond scene, listed in `frontend/src/icons.ts`.
+
+Tests: `backend/tests/game/fishing.test.ts`, `backend/tests/routes/fishing.test.ts`,
+`frontend/tests/fishing.test.tsx`. Code: `backend/src/game/fishing.ts`, `backend/src/routes/fishing.ts`,
+`frontend/src/components/FishingScreen.tsx`. Art: `frontend/scripts/draw-fishing-art.py` (icons into
+`frontend/art/pixel`, the two 128 x 120 pond frames into `frontend/public/scenes`, cached and preloaded
+like icons). The pond is drawn nearly square so a phone's pond box shows all of it.
 
 ## Open questions
 
-1. **To confirm at approval:** the row texts, pop-up texts, and "Go fishing" as the third row.
-2. **Later, not now:** more spots and fish, what trout are for (selling, eating), and whether
+1. **Later, not now:** more spots and fish, what trout are for (selling, eating), and whether
    fishing should move time.

@@ -8,6 +8,8 @@ import type {
   InventoryResponse,
   NameSuggestionResponse,
   ApiErrorBody,
+  CastRequest,
+  CastResponse,
 } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { InventoryItem } from "@shared/items";
@@ -144,6 +146,23 @@ export async function saveCharacter(userName: string, iconId: string): Promise<{
 // Farm setup, docs/specs/004-farm-setup.md.
 
 /** The farm's name and icon, or null when it is not set up yet. */
+/** A cast at a fishing spot (spec 020): the result, or why the server said no. */
+export type CastResult =
+  | { kind: "cast"; result: CastResponse }
+  | { kind: "refused"; code: "no_fishing_pole" | "too_tired"; message: string };
+
+export async function castLine(spotId: CastRequest["spotId"]): Promise<CastResult> {
+  const res = await post("/me/fishing/casts", { spotId } satisfies CastRequest);
+  if (res.status === 409) {
+    const { error } = (await res.json()) as ApiErrorBody;
+    if (error.code === "no_fishing_pole" || error.code === "too_tired") {
+      return { kind: "refused", code: error.code, message: error.message };
+    }
+  }
+  if (!res.ok) throw new Error(`Cast failed: ${res.status}`);
+  return { kind: "cast", result: (await res.json()) as CastResponse };
+}
+
 export async function getFarm(): Promise<FarmProfile | null> {
   const res = await apiFetch("/me/farm");
   if (!res.ok) throw new Error(`Farm check failed: ${res.status}`);

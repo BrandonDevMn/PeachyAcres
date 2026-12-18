@@ -2,6 +2,19 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Spec 020 fishing
+
+- User's answers: can't fish under 10 energy; a Fishing pole is required (never used up); the two
+  d10 dice are just for show, the real roll is one d100 from the server; catch and miss lines;
+  Claude draws the art with light motion.
+- The cast is atomic without a read-then-write race: the trout insert and the energy update both
+  carry `energy >= 10` and run in one D1 batch, so both happen or neither, and parallel casts
+  can't go below 0 (tested with five casts at once).
+- 200 for a cast (an action, nothing created at an address). New 409 codes `no_fishing_pole`,
+  `too_tired`.
+- Scenes are a new picture kind (`/scenes/`), not 48 x 48 icons; same per-build cache and
+  preload. Drawn nearly square (128 x 120) because the pond box on a phone is nearly square.
+
 ## 2026-12-18: New characters start with energy 100
 
 - User's call: starting energy 100 (so max 100 too, since energy can't exceed its max). Health

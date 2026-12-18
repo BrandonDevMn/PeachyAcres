@@ -6,6 +6,7 @@ import LoadingScreen from "./components/LoadingScreen";
 import { BACK_TO, PAGES, farmMenu, type Page } from "./menus";
 import { farmIcon, menuIcon } from "./icons";
 import ShareButton from "./components/ShareButton";
+import FishingScreen from "./components/FishingScreen";
 import { hintSeen, markHintSeen } from "./pwa/hints";
 import MenuItemRow, { BackRow } from "./components/MenuItemRow";
 import CharacterScreen from "./components/CharacterScreen";
@@ -261,6 +262,14 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 onClick={() => go("peachyville")}
               />
             </li>
+            <li>
+              <MenuItemRow
+                iconSrc={menuIcon("fishing")}
+                name="Go fishing"
+                description="Ponds to cast a line in"
+                onClick={() => go("fishing")}
+              />
+            </li>
           </ul>
           <p className="pt-4 text-center text-sm text-stone-600">More paths coming soon.</p>
         </section>
@@ -303,6 +312,31 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               <p className="pt-1 text-center text-sm text-stone-600">More coming soon.</p>
               <ShareButton />
             </>
+          ) : page === "fishing" ? (
+            <>
+              <ul aria-label="Fishing spots" className="flex flex-col gap-3">
+                <li>
+                  <MenuItemRow
+                    iconSrc={menuIcon("trout-pond")}
+                    name="Trout pond"
+                    description="Calm water, full of trout"
+                    onClick={() => go("trout-pond")}
+                  />
+                </li>
+              </ul>
+              <p className="pt-1 text-center text-sm text-stone-600">More spots coming soon.</p>
+            </>
+          ) : page === "trout-pond" ? (
+            <FishingScreen
+              stats={player!.stats}
+              onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
+              onRefresh={() => {
+                void getCharacter()
+                  .then((c) => c && setPlayer(c))
+                  .catch(goOffline);
+              }}
+              onOffline={goOffline}
+            />
           ) : page === "inventory" ? (
             <InventoryGrid onOffline={goOffline} />
           ) : page === "profile" ? (

@@ -22,7 +22,7 @@ describe("AC-1: the farm is the first path", () => {
   it("shows Go to {farm name} with the farm picture and line, then Peachyville", async () => {
     await atCrossroads();
     const rows = within(screen.getByRole("list", { name: "Paths" })).getAllByRole("button");
-    expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Go to Bramble Farm", "Go to Peachyville"]);
+    expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Go to Bramble Farm", "Go to Peachyville", "Go fishing"]); // Go fishing: spec 020
     expect(rows[0]).toHaveTextContent("Your home and fields");
     expect(rows[0]!.querySelector("img")?.getAttribute("src")).toBe("/icons/farm-cottage.png");
   });

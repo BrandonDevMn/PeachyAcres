@@ -56,9 +56,23 @@ export const PROFILE: MenuInfo = {
   info: "Your profile is your name and picture. Change them here whenever you like.",
 };
 
+// Fishing, docs/specs/020-fishing.md.
+
+export const FISHING: MenuInfo = {
+  name: "Go fishing",
+  aboutLabel: "About fishing",
+  info: "Places to fish. Each cast costs 10 energy, and you need a fishing pole. More spots are coming soon.",
+};
+
+export const TROUT_POND: MenuInfo = {
+  name: "Trout pond",
+  aboutLabel: "About the Trout pond",
+  info: "Cast a line for 10 energy. Roll 51 or higher and you catch a trout.",
+};
+
 export const SOURCE_CODE_URL = "https://github.com/BrandonDevMn/PeachyAcres";
 
-export type Page = "crossroads" | "player" | "farm" | "peachyville" | "inventory" | "profile" | "settings" | "info";
+export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "trout-pond" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   info: MenuInfo;
@@ -72,6 +86,8 @@ export const PAGES: Record<Page, PageConfig> = {
   player: { info: PLAYER_PAGE, iconSrc: menuIcon("your-page"), parent: "crossroads" },
   // The farm menu takes its name and picture from the player's farm (spec 017); see farmMenu().
   farm: { info: { name: "Your farm", aboutLabel: "About your farm", info: "" }, iconSrc: "", parent: "crossroads" },
+  fishing: { info: FISHING, iconSrc: menuIcon("fishing"), parent: "crossroads" },
+  "trout-pond": { info: TROUT_POND, iconSrc: menuIcon("trout-pond"), parent: "fishing" },
   peachyville: { info: PEACHYVILLE, iconSrc: menuIcon("peachyville"), parent: "crossroads" },
   inventory: { info: INVENTORY, iconSrc: menuIcon("inventory"), parent: "player" },
   profile: { info: PROFILE, iconSrc: menuIcon("profile"), parent: "player" },
@@ -97,4 +113,5 @@ export const BACK_TO: Partial<Record<Page, { name: string; description: string; 
   crossroads: { name: "Crossroads", description: "Back to the main menu", ariaLabel: "Back to the Crossroads" },
   player: { name: "Your page", description: "Back to your page", ariaLabel: "Back to your page" },
   settings: { name: "Settings", description: "Back to settings", ariaLabel: "Back to settings" },
+  fishing: { name: "Go fishing", description: "Back to the fishing spots", ariaLabel: "Back to Go fishing" },
 };

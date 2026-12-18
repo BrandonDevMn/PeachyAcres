@@ -123,6 +123,48 @@ a:active {
 }
 
 /* Reduce Motion (spec 014 rule 6): no slides, only short fades. */
+/* Spec 020: the Trout pond's second frame blinks in and out, and the dice tumble. */
+@keyframes pond-flip {
+  0%,
+  49% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+.pond-ripple {
+  animation: pond-flip 1.6s infinite;
+}
+@keyframes dice-tumble {
+  0% {
+    transform: rotate(0deg) translateY(0);
+  }
+  25% {
+    transform: rotate(90deg) translateY(-6px);
+  }
+  50% {
+    transform: rotate(180deg) translateY(0);
+  }
+  75% {
+    transform: rotate(270deg) translateY(-4px);
+  }
+  100% {
+    transform: rotate(360deg) translateY(0);
+  }
+}
+.dice-tumble {
+  animation: dice-tumble 0.45s steps(4) infinite;
+}
+.dice-tumble-2 {
+  animation-direction: reverse;
+  animation-duration: 0.38s;
+}
+.result-in {
+  animation: peachy-fade-in 0.2s ease-out both;
+}
+
 /* Spec 015: the one-time hint fades in half a second after the Crossroads appears. */
 @keyframes hint-in {
   from {
@@ -139,6 +181,13 @@ a:active {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .pond-ripple {
+    animation: none;
+    opacity: 0;
+  }
+  .dice-tumble {
+    animation: none;
+  }
   .hint-bubble {
     animation: peachy-fade-in 0.15s ease-out 0.5s both;
   }

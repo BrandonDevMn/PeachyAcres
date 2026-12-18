@@ -46,7 +46,7 @@ the new shape in one go.
    app; `message` is for people and may change. Codes: `not_found`, `bad_request`, `not_signed_in`,
    `invalid_name`, `invalid_icon`, `name_taken`, `already_exists`, `passkey_rejected`,
    `challenge_expired`, `no_free_name`, `client_outdated`,
-   `rate_limited` (spec 013).
+   `rate_limited` (spec 013), `no_fishing_pole`, `too_tired` (spec 020).
 5. **No caching.** Every `/api/v1` answer has `Cache-Control: no-store`.
 6. **The app says which build it is.** Every request from the page carries `X-Peachy-Build: <commit>`
    (spec 009's stamp). If the server ever answers 426 `client_outdated`, the app shows "A new version

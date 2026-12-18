@@ -1,6 +1,6 @@
-import { ALL_ICONS } from "../icons";
+import { PRELOAD_IMAGES } from "../icons";
 
-// Spec 014 rule 1: load every icon in the background when the game starts (33 small files), so
+// Spec 014 rule 1: load every icon (and scene, spec 020) in the background when the game starts, so
 // pictures are already there when a screen opens instead of popping in.
 
 /** How long the loading screen waits for icons at most (spec 014 rule 7). */
@@ -11,10 +11,10 @@ export const ICON_WAIT_MS = 1500;
  * ICON_WAIT_MS, whichever is first; it never rejects.
  */
 export function preloadIcons(makeImage: () => HTMLImageElement = () => new Image()): Promise<void> {
-  const ready = ALL_ICONS.map((id) => {
+  const ready = PRELOAD_IMAGES.map((src) => {
     const img = makeImage();
     img.decoding = "async";
-    img.src = `/icons/${id}.png`;
+    img.src = src;
     // decode() resolves once the picture can be drawn. Where it doesn't exist, don't wait.
     return typeof img.decode === "function" ? img.decode().catch(() => undefined) : Promise.resolve();
   });
