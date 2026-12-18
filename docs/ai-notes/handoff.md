@@ -24,7 +24,9 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
    one farm in the live database (the user's test farm) has no character and will see the
    character screen. Changing name/icon later is wanted, in the first menu spec. The user kept
    spec 002's two buttons on purpose (asked about one button, chose to keep two).
-4. Still open: what to do with the placeholder schema (`players`, `plots`, `inventory` from
+4. Spec 004 farm setup is **Draft** (random farm name + farm icon, after the character).
+   Work through its open questions one at a time.
+5. Still open: what to do with the placeholder schema (`players`, `plots`, `inventory` from
    migration 0001 and `backend/src/game/crops.ts`). Spec 002 used a new `farms` table instead
    of `players` (which has a required `name` column) to avoid touching it.
 
