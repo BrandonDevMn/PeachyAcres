@@ -1,0 +1,60 @@
+# 012 Pixel-art icons
+
+**Status:** Draft
+**Last updated:** 2026-12-18
+
+## Goal
+
+Replace today's large, blurry icon images with real pixel art on a small grid: one list, one
+folder, tiny files, crisp on every screen. The art can be re-imagined; it does not have to be the
+user's original files (said by the user 2026-12-18).
+
+## Background
+
+- Today: 33 in-game icons (6 menus, 2 items, 4 farms, 21 characters) cut from large images by
+  hand-tuned scripts into 216 to 432 px PNGs, about 80 to 140 KB each, about 4 MB in all. They are
+  smooth images made to look pixelated, so they blur when scaled.
+- Comparison (`docs/specs/art/012-icon-comparison.png`): automatic conversion gives 2 KB (32 grid)
+  or 4 to 5 KB (48 grid) per icon. Simple subjects convert well; busy scenes go muddy, worst at 32.
+- All 33 converted to 48 x 48: `docs/specs/art/012-all-icons-48.png`.
+- Decided with the user: store as PNG, not SVG (pixel art as SVG is bigger and harder to edit).
+
+## Rules
+
+1. **Grid.** Every in-game icon is pixel art on a **48 x 48** grid, saved as a PNG with at most 32
+   colours and a transparent background where the icon is not a full tile.
+2. **Crisp scaling.** The game shows icons with `image-rendering: pixelated`, so each art pixel
+   becomes a sharp block. Display sizes stay as today (40 point top bar, 56 point rows, 72 point
+   character grid, 96 point items, about 150 point farms).
+3. **One list, one folder.** All icons live in `frontend/public/icons/<id>.png` with ids like
+   `menu-crossroads`, `item-gold`, `farm-cottage`, `character-fox`. One list in code names every
+   icon; screens ask for an icon by id instead of a file path.
+4. **Where the art comes from.** For each icon, a hand-made 48 x 48 PNG in
+   `frontend/art/pixel/<id>.png` wins. Without one, a script converts the current large art
+   automatically (shrink to 48 x 48, reduce to 32 colours, no dithering). Source art stays in
+   `frontend/art/`.
+5. **Hand-made art guidance** (for the user's image tool): "48×48 pixel art icon, one subject, thick
+   dark outline, limited palette, no anti-aliasing, transparent background".
+6. **Needs redrawing** (proposed): `menu-crossroads` and `menu-peachyville`, which are busy scenes
+   that convert poorly. They use the automatic version until new art arrives.
+7. **Old files.** The old `characters/`, `farms/`, `items/` and `menus/` images stay in place for one
+   release, so an installed app still running the old page keeps working (compatibility rule 3, in
+   spirit), then a later release deletes them.
+8. **Not included:** the Home Screen app icon and the install-page icon (spec 001) stay as they are.
+
+## Acceptance criteria
+
+- [ ] AC-1: Every icon in the list has `frontend/public/icons/<id>.png`, 48 x 48, at most 32
+      colours, under 10 KB; no icon file exists that is not in the list.
+- [ ] AC-2: Every place in the game that shows an icon gets it from the list by id.
+- [ ] AC-3: Icons are drawn with `image-rendering: pixelated`.
+- [ ] AC-4: A hand-made file in `frontend/art/pixel/` replaces the automatic one.
+- [ ] AC-5: The old image folders still exist in this release.
+- [ ] AC-6: The game looks the same as today apart from the sharper, pixel-art icons.
+
+## Open questions
+
+1. 48 x 48 for everything, including the farms (shown large, so their pixels are big), or a larger
+   grid just for farms?
+2. Redraw list: just the Crossroads and Peachyville, or others too (see the all-icons sheet)?
+3. Keep today's display sizes?

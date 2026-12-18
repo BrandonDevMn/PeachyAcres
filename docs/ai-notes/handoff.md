@@ -10,8 +10,8 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   + short commit) on Settings > Info. Latest work: Settings (Info, Source code link, Delete my
   character). API moved to /api/v1 with error codes and compatibility rules (spec 011, see
   CLAUDE.md). Profile (010) is built: your page lists Inventory, Profile, Settings.
-  Next: the icon plan (real small-grid pixel art; convert three icons to 32 and 48 px and show
-  the user a comparison before any spec). Before that, v0.14: inventory (spec 008). Your page lists an Inventory row (backpack)
+  Spec 012 pixel-art icons is Draft (48 grid PNGs, one list and folder); comparison and all-icons
+  sheets in docs/specs/art/012-*. Waiting for the user's answers and approval. Before that, v0.14: inventory (spec 008). Your page lists an Inventory row (backpack)
   that opens a 3-wide grid of item tiles. New characters start with 10 Gold and 1 Fishing pole
   (saved together with the character). The user's test farm has an empty backpack (their choice).
   The placeholder tables and `crops.ts` are gone (migration 0005, applied live). v0.13: your page's top-right icon is the waving farmer; "back" is now the

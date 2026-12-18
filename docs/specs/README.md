@@ -32,6 +32,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [009 Settings](009-settings.md) | Built (on-device check pending) |
 | [010 Profile](010-profile.md) | Built (on-device check pending) |
 | [011 API rules](011-api-rules.md) | Built |
+| [012 Pixel-art icons](012-pixel-icons.md) | Draft |
 
 ## Process
 
