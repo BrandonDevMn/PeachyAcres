@@ -47,6 +47,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [024 Player isolation](024-player-isolation.md) | Built |
 | [025 Go mining](025-mining.md) | Built (on-device check pending) |
 | [026 Rocky McPebble](026-rocky-mcpebble.md) | Built (on-device check pending) |
+| [027 Tools in the shops](027-shop-tools.md) | Draft |
 
 ## Process
 
