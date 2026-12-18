@@ -1,0 +1,56 @@
+# Issues and solutions
+
+Tooling and environment problems, newest first. For game bugs see [bugs.md](bugs.md).
+
+## npm install fails: `Cannot read properties of null (reading 'edgesOut')`
+
+- **When:** 2026-12-18, npm 10.9.9, Node 22, installing `vitest@4.1.x`.
+- **Cause:** an npm resolver bug with the peer dependency set of Vitest 4.1.x. Reproduced
+  with `vitest` alone in an empty folder.
+- **Fix:** use Vitest 5 (`^5.1.0`), which installs cleanly. A temporary workaround was
+  `--legacy-peer-deps`, but it is not needed.
+
+## `@cloudflare/vitest-pool-workers` is deprecated
+
+- **Fix:** use `@cloudflare/vitest-plugin` (`^1.13.0`), its renamed successor. It supports
+  Vitest 4.1 and 5. Import `cloudflareTest` and `readD1Migrations` from it.
+- Test code imports `env` from `cloudflare:workers` and `applyD1Migrations` from
+  `cloudflare:test`.
+
+## Backend coverage fails on `schema.ts` (functions below 90%)
+
+- **Cause:** Drizzle `.references(() => players.id)` callbacks never run unless something
+  calls them.
+- **Fix:** `backend/tests/db/schema.test.ts` uses `getTableConfig()` and calls `fk.reference()`.
+  Do not exclude the file.
+
+## Backend coverage must use istanbul
+
+- The Workers runtime cannot use V8 coverage. `backend/vitest.config.ts` sets
+  `provider: "istanbul"` and the frontend uses `v8`.
+
+## `tsc` error on `vitest.config.ts` ("No overload matches this call")
+
+- **Cause:** passing an `async` function to `defineConfig` widened `provider` to `string`.
+- **Fix:** use top-level `await` and pass a plain object.
+
+## `wrangler dev` or tests need `frontend/dist` to exist
+
+- `wrangler.jsonc` points `assets.directory` at `../frontend/dist`. Run
+  `npm run build` first, or create the folder, or the Worker may fail to start.
+
+## Shell blocked from deleting `.npmrc`
+
+- The environment treats `.npmrc` as a sensitive file and blocked a command that removed it.
+  A leftover `.npmrc` with `legacy-peer-deps=true` exists locally and is in `.gitignore`.
+  It can be deleted by hand. Do not try to work around the block.
+
+## wrangler prints proxy errors for `workers.cloudflare.com` and `sparrow.cloudflare.com`
+
+- These are telemetry and update checks blocked by the sandbox network allowlist.
+  They are harmless. Local dev still works.
+
+## npm `postinstall` and dev servers in the sandbox
+
+- Background processes are stopped a few minutes after a reply ends. Kill `wrangler dev`
+  when done testing (`pkill -f "wrangler dev"; pkill -f workerd`).

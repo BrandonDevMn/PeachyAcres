@@ -19,9 +19,9 @@ Test files are named after the feature: `farming.test.ts`.
 
 ## Index
 
-| Spec                      | Status |
-| ------------------------- | ------ |
-| [001 Farming](001-farming.md) | Draft  |
+| Spec | Status |
+| ---- | ------ |
+| None yet. We write them together. | |
 
 ## Process
 

@@ -3,6 +3,18 @@
 A menu-based farming RPG (Farm RPG / Stardew style) that runs in the browser on Cloudflare.
 Read this file at the start of every session. These rules are not optional.
 
+## Memory: `docs/ai-notes/`
+
+Do not use Claude's memory feature. Everything worth remembering goes in `docs/ai-notes/`.
+Read it at the start of every session and update it often, in the same commit as the work:
+
+- `how-we-work.md`: preferences and working agreements
+- `decisions.md`: choices we made and why
+- `issues-and-solutions.md`: tooling problems and what fixed them
+- `bugs.md`: game bugs, with cause, test, and fix
+
+Specs are written together with the user. Never invent game rules and treat them as decided.
+
 ## Stack
 
 - **Frontend** (`frontend/`): React + Vite + TypeScript + Tailwind CSS. Tests in `frontend/tests`.
