@@ -15,6 +15,7 @@ fishing pole.
 - After character creation the player has two things in their inventory: 10 gold
   (`008-gold-reference.png`, a gold coin with a sprout) and a fishing pole
   (`008-fishing-pole-reference.png`).
+- **Gold is an item like any other:** a stack of "Gold" in the item list, quantity 10.
 
 ## Rules
 
@@ -33,7 +34,7 @@ Written once the open questions are answered.
 
 ## Open questions
 
-1. Is gold an item in the inventory, or a separate money count?
+1. ~~Gold~~ Answered 2026-12-18: an item like any other.
 2. How the inventory looks and opens from the player page.
 3. Do existing characters get the starting items too?
 4. The placeholder tables from migration 0001: drop them, or leave them?
