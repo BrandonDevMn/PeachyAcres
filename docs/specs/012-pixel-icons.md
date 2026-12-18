@@ -80,3 +80,7 @@ Changed 2026-12-18: spec 022 adds `menu-sleep` (bed) and `game-moon` (53 icons).
 Changed 2026-12-18: spec 023 adds `person-gill`, the first of the people icons (54 icons).
 
 Changed 2026-12-18: the dice icons are gone (no dice on screen); spec 025 adds the mining icons and four tunnel scenes, spec 026 `person-rocky` (64 icons, 16 scenes).
+Changed 2026-12-18: the user's artist redrew the places (21) and characters (21), imported with
+`import-art-sheet.py`, and the eight scenes, imported with `import-scene-panels.py`. Scenes are now
+256 x 240 with up to 64 colours (painted scenes need the detail); both frames are the same picture
+until a second frame is drawn.

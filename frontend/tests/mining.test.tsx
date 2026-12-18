@@ -184,9 +184,9 @@ describe("AC-8 and AC-10: items and pictures", () => {
       for (const frame of [1, 2]) {
         expect(SCENES).toContain(`${t.id}-${frame}`);
         const file = path.join(import.meta.dirname, `../public/scenes/${t.id}-${frame}.png`);
-        expect(statSync(file).size).toBeLessThan(10_000);
+        expect(statSync(file).size).toBeLessThan(40_000);
         const png = readFileSync(file);
-        expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([128, 120]);
+        expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([256, 240]); // painted scenes since 2026-12-18
       }
     }
   });

@@ -65,7 +65,9 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
    iPhone (specs 015 to 017).
 3. Still waiting on device checks for specs 002 to 012 (passkey sign-in on a fresh install and
    on a desktop, character and farm setup, menus, settings, profile, pixel icons).
-4. Waiting on the user's art: they took `docs/art/brief.md` and the sheets in `docs/art/sheets/`
+4. Art from the user's artist, first batch in (2026-12-18): places, characters and scenes are
+   live. Still to come: sheet 3 (items and interface) and sheet 4 (animation frames, for spec 028).
+   Earlier note: waiting on the user's art: they took `docs/art/brief.md` and the sheets in `docs/art/sheets/`
    to another AI (all 64 icons, 16 scenes, and 8 new animation frames). When sheets come back:
    `python3 frontend/scripts/import-art-sheet.py <sheet> <file>`, then `make-pixel-icons.py`,
    look at them, run the tests, push. Spec 028 (4-frame cast and swing animations) stays Draft

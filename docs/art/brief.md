@@ -15,7 +15,7 @@ picture inside its magenta square and send back the whole sheet.
 | `2-characters` | 21 player portraits | 1264 x 976 | 192 x 192 |
 | `3-items-and-ui` | 22 items, stats, months, people | 1264 x 976 | 192 x 192 |
 | `4-animations` | 8 animation frames (new) | 848 x 496 | 192 x 192 |
-| `5-scenes` | 16 scene frames | 1616 x 1648 | 384 x 360 (a 128 x 120 scene at 3x) |
+| `5-scenes` | 16 scene frames | 1616 x 1648 | 384 x 360 (a 256 x 240 scene at 1.5x) |
 
 Rules for the returned sheet (so it can be cut up automatically):
 
@@ -30,7 +30,7 @@ Rules for the returned sheet (so it can be cut up automatically):
 
 ## Style
 
-- **Pixel art**, made to be shown at 48 x 48 (icons) or 128 x 120 (scenes). Each "pixel" of the
+- **Pixel art**, made to be shown at 48 x 48 (icons) or 256 x 240 (scenes, up to 64 colours). Each "pixel" of the
   art should be a clear 4 x 4 block on the icon sheets (3 x 3 on scenes). Hard edges, no blur, no
   anti-aliasing, no gradients that need more than a few shades.
 - **At most 32 colours per picture.** A dark brown outline (#34241C) around shapes reads best on
@@ -139,6 +139,10 @@ steam rises, sparkles twinkle). If that's too hard, draw frame 1 only and copy i
 
 Scenes are shown about 400 points wide and 380 tall on a phone (cropped a little at the sides on
 narrow phones), so keep the important things in the middle 80%.
+
+Scenes can also come back as a grid of tall panels, one per place (as the first delivery did):
+`python3 frontend/scripts/import-scene-panels.py <image> <columns> <rows> <ids in reading order>`
+cuts a 256 x 240 window from each and uses it for both frames.
 
 ## Bringing it back into the game
 

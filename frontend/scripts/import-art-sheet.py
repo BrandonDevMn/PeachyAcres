@@ -7,7 +7,7 @@
 The finished sheet must keep the template's grid; any uniform size works (it is scaled to the
 template first). Each square is cut out, the magenta background (and anything close to it) is
 made transparent, and it is shrunk to its game size: icons to 48 x 48 into frontend/art/pixel
-(hand-made art wins in make-pixel-icons.py), scenes to 128 x 120 into frontend/public/scenes.
+(hand-made art wins in make-pixel-icons.py), scenes to 256 x 240 into frontend/public/scenes.
 A square left plain magenta is skipped, so a sheet can be done in parts.
 """
 import sys
@@ -17,7 +17,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from art_sheets import SHEETS, layout, native_size  # noqa: E402
+from art_sheets import SCENE_COLORS, SHEETS, layout, native_size  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 # PEACHY_ART_OUT sends the output somewhere else (used to test the importer).
@@ -43,7 +43,7 @@ def shrink(img: Image.Image, size, scene: bool) -> Image.Image:
         arr[..., 3] = np.where(arr[..., 3] > 128, 255, 0)  # hard edges: fully clear or fully solid
     out = Image.fromarray(arr, "RGBA")
     if scene:
-        return out.convert("RGB").quantize(colors=32, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+        return out.convert("RGB").quantize(colors=SCENE_COLORS, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     return out
 
 

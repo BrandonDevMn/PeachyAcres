@@ -328,9 +328,9 @@ describe("AC-12: the pictures", () => {
     expect(SCENES).toEqual(expect.arrayContaining(PONDS.flatMap((p) => [`${p.id}-1`, `${p.id}-2`])));
     for (const id of SCENES.filter((s) => s.includes("pond"))) {
       const file = path.join(import.meta.dirname, `../public/scenes/${id}.png`);
-      expect(statSync(file).size).toBeLessThan(10_000);
+      expect(statSync(file).size).toBeLessThan(40_000);
       const png = readFileSync(file);
-      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([128, 120]);
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([256, 240]); // painted scenes since 2026-12-18
     }
   });
 });

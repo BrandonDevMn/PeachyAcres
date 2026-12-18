@@ -4,7 +4,9 @@ game). Each sheet is a grid of cells; each cell is the picture's square plus a l
 """
 
 SCALE = 4          # icons are drawn 4x on the sheets: a 48 x 48 icon is a 192 x 192 square
-SCENE_SCALE = 3    # scenes (128 x 120) are drawn 3x: 384 x 360
+SCENE_SIZE = (256, 240)   # scenes since 2026-12-18 (were 128 x 120)
+SCENE_COLORS = 64         # painted scenes need more shades than icons
+SCENE_CELL = (384, 360)   # a scene's square on the sheet: 1.5x
 LABEL = 32         # label band under each cell, in sheet pixels
 GUTTER = 16        # space between cells and around the edge
 
@@ -52,11 +54,11 @@ SHEETS = [
 
 def cell_size(sheet):
     """(width, height) of one cell's picture square on the sheet."""
-    return (128 * SCENE_SCALE, 120 * SCENE_SCALE) if sheet["kind"] == "scene" else (48 * SCALE, 48 * SCALE)
+    return SCENE_CELL if sheet["kind"] == "scene" else (48 * SCALE, 48 * SCALE)
 
 
 def native_size(sheet):
-    return (128, 120) if sheet["kind"] == "scene" else (48, 48)
+    return SCENE_SIZE if sheet["kind"] == "scene" else (48, 48)
 
 
 def layout(sheet):

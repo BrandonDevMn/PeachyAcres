@@ -2,6 +2,13 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: First art from the user's artist
+
+- Sheets 1 (places) and 2 (characters) came back in the template's grid and imported cleanly.
+- Scenes came back as eight tall panels (one frame each), not the two-frame template. Imported
+  with `import-scene-panels.py`: a 256 x 240 window per panel (ponds from 36% down, tunnels from
+  28%), 64 colours, frame 2 = frame 1. Scenes moved from 128 x 120 to 256 x 240 to keep detail.
+
 ## 2026-12-18: Art kit for an outside artist
 
 - The user will have another AI draw the art. Claude made `docs/art/brief.md` (style, rules, a
