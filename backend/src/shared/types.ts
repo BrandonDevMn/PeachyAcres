@@ -19,6 +19,8 @@ export interface Character {
   iconId: string;
   /** Energy and health, spec 018. Always sent by the server; optional so older pages still fit. */
   stats?: PlayerStats;
+  /** The player's own date, spec 019. Always sent by the server; optional for older pages. */
+  date?: GameDate;
 }
 
 // Energy and health, docs/specs/018-energy-health.md.
@@ -31,6 +33,19 @@ export interface Stat {
 export interface PlayerStats {
   energy: Stat;
   health: Stat;
+}
+
+// Calendar, docs/specs/019-calendar.md.
+
+export type Month = "sprong" | "soomer" | "fumble" | "winturr";
+
+export interface GameDate {
+  /** Days since the player started; 0 is Sprong 01, Year 01. */
+  dayCount: number;
+  year: number;
+  month: Month;
+  /** 1 to 30. */
+  day: number;
 }
 
 export interface CharacterResponse {

@@ -8,6 +8,8 @@ import { NOW, call, signedInFarm } from "../helpers/session";
 const app = createApp(() => NOW, () => 0);
 const PATH = "/api/v1/me/character";
 const FULL = { energy: { current: 10, max: 10 }, health: { current: 10, max: 10 } };
+/** Sprong 01, Year 01, spec 019. */
+const START = { dayCount: 0, year: 1, month: "sprong", day: 1 };
 
 async function farmIdOf(cookie: string): Promise<string> {
   const token = cookie.split("=")[1]!;
@@ -39,7 +41,7 @@ describe("AC-2: existing characters read 10 of 10 after the migration", () => {
       .bind(farmId, "OldTimer1", "oldtimer1", "fox", NOW)
       .run();
     expect(await (await call(app, "GET", PATH, cookie)).json()).toEqual({
-      character: { userName: "OldTimer1", iconId: "fox", stats: FULL },
+      character: { userName: "OldTimer1", iconId: "fox", stats: FULL, date: START },
     });
   });
 });
@@ -56,6 +58,7 @@ describe("AC-3: the response shape", () => {
         userName: "MossyBadger11",
         iconId: "fox",
         stats: { energy: { current: 3, max: 12 }, health: { current: 7, max: 10 } },
+        date: START,
       },
     });
   });
@@ -66,7 +69,7 @@ describe("AC-3: the response shape", () => {
     await env.DB.prepare("update characters set health = 4 where farm_id = ?").bind(await farmIdOf(cookie)).run();
     const res = await call(app, "PATCH", PATH, cookie, { userName: "CozyOtter12", iconId: "frog" });
     expect(await res.json()).toEqual({
-      character: { userName: "CozyOtter12", iconId: "frog", stats: { ...FULL, health: { current: 4, max: 10 } } },
+      character: { userName: "CozyOtter12", iconId: "frog", stats: { ...FULL, health: { current: 4, max: 10 } }, date: START },
     });
   });
 });

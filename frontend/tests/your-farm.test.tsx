@@ -33,9 +33,10 @@ describe("AC-2: the farm menu", () => {
     await atCrossroads();
     await userEvent.click(goToFarm());
     expect(within(bar()).getByRole("heading", { name: "Bramble Farm" })).toBeInTheDocument();
-    expect(within(bar()).getByText("Peachy Acres")).toBeInTheDocument();
+    // Spec 019: the date replaces "Peachy Acres" above the title.
+    expect(within(bar()).getByText("Sprong 01, Year 01")).toBeInTheDocument();
     const images = within(bar()).getAllByRole("img");
-    expect(images.map((i) => i.getAttribute("src"))).toEqual(["/icons/character-fox.png", "/icons/farm-cottage.png"]);
+    expect(images.map((i) => i.getAttribute("src"))).toEqual(["/icons/character-fox.png", "/icons/farm-cottage.png"]); // top-bar buttons
     const main = screen.getByRole("main");
     expect(within(main).getAllByRole("button")[0]).toBe(within(main).getByRole("button", { name: "Back to the Crossroads" }));
     expect(within(main).getByText("Coming soon")).toBeInTheDocument();

@@ -1,8 +1,9 @@
 import { type ReactNode, useState } from "react";
-import { characterIcon } from "../icons";
+import { characterIcon, monthIcon } from "../icons";
+import { formatDate, spokenDate } from "../calendar";
 import InfoDialog from "./InfoDialog";
 import StatsRow from "./StatsRow";
-import type { PlayerStats } from "@shared/types";
+import type { GameDate, PlayerStats } from "@shared/types";
 
 // Top bar and scrolling content. The top bar and the bottom of the content pad themselves with
 // the safe-area insets so nothing sits under the Dynamic Island or the home indicator.
@@ -14,7 +15,7 @@ export interface MenuBar {
   /** The top-right icon; tapping it opens the info pop-up. `alt` names the picture. */
   icon: { src: string; label: string; alt: string };
   info: { title: string; text: string };
-  player: { userName: string; iconId: string; stats?: PlayerStats };
+  player: { userName: string; iconId: string; stats?: PlayerStats; date?: GameDate };
   /** Tapping the top-left icon opens the player page. */
   onPlayer: () => void;
   /** Show the one-time "Tap to see your page" bubble (spec 015). */
@@ -46,7 +47,15 @@ export default function AppShell({ children, menu }: { children: ReactNode; menu
               />
             </button>
             <div className="flex min-w-0 flex-1 flex-col items-center leading-tight">
-              <p className="text-xs text-white/80">Peachy Acres</p>
+              {menu.player.date ? (
+                // Spec 019 rule 6: the player's own date in place of "Peachy Acres".
+                <p data-testid="game-date" aria-label={spokenDate(menu.player.date)} className="flex items-center gap-1 text-xs font-semibold text-white/90">
+                  <img src={monthIcon(menu.player.date.month)} alt="" width={16} height={16} className="h-4 w-4 shrink-0" />
+                  <span className="whitespace-nowrap tabular-nums">{formatDate(menu.player.date)}</span>
+                </p>
+              ) : (
+                <p className="text-xs text-white/80">Peachy Acres</p>
+              )}
               <h1 key={menu.name} className="title-fade max-w-full truncate text-xl font-bold">{menu.name}</h1>
             </div>
             <button

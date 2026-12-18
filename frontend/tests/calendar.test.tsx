@@ -1,0 +1,89 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import App from "../src/App";
+import { MONTH_NAMES, formatDate, spokenDate } from "../src/calendar";
+import { ALL_ICONS, monthIcon } from "../src/icons";
+import { fakePlayerServer } from "./helpers/fakePlayer";
+
+// Covers docs/specs/019-calendar.md, AC-4 to AC-8 (browser side). AC-1 to AC-3 are in
+// backend/tests/game/calendar.test.ts and backend/tests/routes/calendar.test.ts.
+
+vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
+
+const bar = () => screen.getByRole("banner");
+
+async function atCrossroads(options?: Parameters<typeof fakePlayerServer>[0]) {
+  fakePlayerServer(options);
+  render(<App />);
+  await screen.findByRole("heading", { name: "Crossroads" });
+}
+
+describe("AC-4: the date above the menu name, on every menu", () => {
+  it("shows the month icon and Sprong 01, Year 01 instead of Peachy Acres", async () => {
+    await atCrossroads();
+    const check = () => {
+      const line = within(bar()).getByTestId("game-date");
+      expect(line).toHaveTextContent("Sprong 01, Year 01");
+      expect(line.querySelector("img")?.getAttribute("src")).toBe("/icons/month-sprong.png");
+      expect(line.compareDocumentPosition(within(bar()).getByRole("heading"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(within(bar()).queryByText("Peachy Acres")).not.toBeInTheDocument();
+    };
+    check();
+    await userEvent.click(screen.getByRole("button", { name: /Go to Peachyville/ }));
+    check();
+    await userEvent.click(within(bar()).getByRole("button", { name: "Open your page" }));
+    check();
+  });
+});
+
+describe("AC-5: each month has its own icon and name; long years show in full", () => {
+  it.each([
+    [{ dayCount: 35, year: 1, month: "soomer", day: 6 }, "Soomer 06, Year 01", "soomer"],
+    [{ dayCount: 179, year: 2, month: "fumble", day: 30 }, "Fumble 30, Year 02", "fumble"],
+    [{ dayCount: 11_999, year: 100, month: "winturr", day: 30 }, "Winturr 30, Year 100", "winturr"],
+  ])("%o reads %s", async (date, text, month) => {
+    await atCrossroads({ date });
+    const line = within(bar()).getByTestId("game-date");
+    expect(line).toHaveTextContent(text);
+    expect(line.querySelector("img")?.getAttribute("src")).toBe(`/icons/month-${month}.png`);
+  });
+
+  it("names the four months", () => {
+    expect(Object.values(MONTH_NAMES)).toEqual(["Sprong", "Soomer", "Fumble", "Winturr"]);
+    expect(formatDate({ dayCount: 0, year: 1, month: "sprong", day: 1 })).toBe("Sprong 01, Year 01");
+  });
+});
+
+describe("AC-6: without the menu bar, Peachy Acres stays", () => {
+  it("on setup", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) =>
+      url === "/api/v1/me" ? Response.json({ error: { code: "not_signed_in", message: "x" } }, { status: 401 }) : Response.json({}),
+    ));
+    render(<App />);
+    await screen.findByRole("button", { name: "Create my farm" });
+    expect(within(bar()).getByText("Peachy Acres")).toBeInTheDocument();
+    expect(screen.queryByTestId("game-date")).not.toBeInTheDocument();
+  });
+
+  it("and when an older server sends no date", async () => {
+    await atCrossroads({ date: null });
+    expect(within(bar()).getByText("Peachy Acres")).toBeInTheDocument();
+    expect(screen.queryByTestId("game-date")).not.toBeInTheDocument();
+  });
+});
+
+describe("AC-7: read aloud", () => {
+  it("as Sprong 1, Year 1", async () => {
+    await atCrossroads();
+    expect(within(bar()).getByTestId("game-date")).toHaveAccessibleName("Sprong 1, Year 1");
+    expect(spokenDate({ dayCount: 11_999, year: 100, month: "winturr", day: 30 })).toBe("Winturr 30, Year 100");
+  });
+});
+
+describe("AC-8: the month icons", () => {
+  it("are listed with the other pixel icons", () => {
+    expect(ALL_ICONS).toEqual(expect.arrayContaining(["month-sprong", "month-soomer", "month-fumble", "month-winturr"]));
+    expect(monthIcon("fumble")).toBe("/icons/month-fumble.png");
+  });
+});

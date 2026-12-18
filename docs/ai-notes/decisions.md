@@ -2,6 +2,13 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Spec 019 calendar
+
+- One number per player (`day_count`, days since starting); the date is worked out in
+  `backend/src/game/calendar.ts`. Unrelated to real time (user confirmed). Day only, no clock.
+- The date replaces the small "Peachy Acres" line on menu screens so the bar keeps its height.
+- Month names are shown by the app from the `month` id; the server sends ids, not words.
+
 ## 2026-12-18: Spec 018 energy and health
 
 - Show only for now; current and max stored for each (max may grow with levels). Columns on

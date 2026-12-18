@@ -5,6 +5,7 @@ import { getDb } from "../db/client";
 import { characters, inventory } from "../db/schema";
 import { type RandomInt, isIconId, isValidName, makeName, nameKey } from "../game/character";
 import { STARTING_ITEMS } from "../game/inventory";
+import { dateOf } from "../game/calendar";
 import { STARTING_STATS, toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import type { CharacterResponse, NameSuggestionResponse } from "../shared/types";
@@ -39,7 +40,7 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
   routes.get("/", async (c) => {
     const row = await characterOf(getDb(c.env.DB), c.get("farmId"));
     const body: CharacterResponse = {
-      character: row ? { userName: row.userName, iconId: row.iconId, stats: toStats(row) } : null,
+      character: row ? { userName: row.userName, iconId: row.iconId, stats: toStats(row), date: dateOf(row.dayCount) } : null,
     };
     return c.json(body);
   });
@@ -78,7 +79,7 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
       if (await characterOf(db, farmId)) return apiError(c, 409, "already_exists", "Character already exists");
       return apiError(c, 409, "name_taken", "Name taken", { suggestion: await unusedName(db) });
     }
-    const body: CharacterResponse = { character: { userName, iconId, stats: toStats(STARTING_STATS) } };
+    const body: CharacterResponse = { character: { userName, iconId, stats: toStats(STARTING_STATS), date: dateOf(0) } };
     return c.json(body, 201);
   });
 
@@ -108,7 +109,7 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
       // The unique name index said no: someone else has this name.
       return apiError(c, 409, "name_taken", "Name taken", { suggestion: await unusedName(db) });
     }
-    const body: CharacterResponse = { character: { userName, iconId, stats: toStats(current) } };
+    const body: CharacterResponse = { character: { userName, iconId, stats: toStats(current), date: dateOf(current.dayCount) } };
     return c.json(body);
   });
 

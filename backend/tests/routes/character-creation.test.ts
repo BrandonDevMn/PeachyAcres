@@ -7,6 +7,8 @@ import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
 /** A fresh character's energy and health, spec 018. */
 const FULL = { energy: { current: 10, max: 10 }, health: { current: 10, max: 10 } };
+/** Sprong 01, Year 01, spec 019. */
+const START = { dayCount: 0, year: 1, month: "sprong", day: 1 };
 
 // Covers docs/specs/003-character-creation.md, AC-1 to AC-3 and AC-5 to AC-8 (server side).
 
@@ -26,7 +28,7 @@ describe("AC-1: does this farm have a character?", () => {
     expect(await (await call(app, "GET", "/api/v1/me/character", cookie)).json()).toEqual({ character: null });
     await call(app, "POST", "/api/v1/me/character", cookie, { userName: "CozyOtter7", iconId: "frog" });
     expect(await (await call(app, "GET", "/api/v1/me/character", cookie)).json()).toEqual({
-      character: { userName: "CozyOtter7", iconId: "frog", stats: FULL },
+      character: { userName: "CozyOtter7", iconId: "frog", stats: FULL, date: START },
     });
   });
 });
@@ -76,7 +78,7 @@ describe("AC-5: saving", () => {
     const cookie = await signedInFarm();
     const res = await call(app, "POST", "/api/v1/me/character", cookie, { userName: "MistyMaple300", iconId: "plague-doctor" });
     expect(res.status).toBe(201);
-    expect(await res.json()).toEqual({ character: { userName: "MistyMaple300", iconId: "plague-doctor", stats: FULL } });
+    expect(await res.json()).toEqual({ character: { userName: "MistyMaple300", iconId: "plague-doctor", stats: FULL, date: START } });
     const row = await env.DB.prepare("select user_name, user_name_key, icon_id, created_at from characters where user_name = ?")
       .bind("MistyMaple300")
       .first();
@@ -153,6 +155,8 @@ describe("AC-5 (data): no personal data", () => {
       "energy_max",
       "health",
       "health_max",
+      // Added by spec 019.
+      "day_count",
     ]);
   });
 });

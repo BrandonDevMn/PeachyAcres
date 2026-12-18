@@ -5,6 +5,8 @@ import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
 /** A fresh character's energy and health, spec 018. */
 const FULL = { energy: { current: 10, max: 10 }, health: { current: 10, max: 10 } };
+/** Sprong 01, Year 01, spec 019. */
+const START = { dayCount: 0, year: 1, month: "sprong", day: 1 };
 
 // Covers docs/specs/010-profile.md, AC-3 and AC-4 (server side): PATCH /api/v1/me/character.
 
@@ -22,15 +24,15 @@ describe("AC-3: saving changes", () => {
     const cookie = await withCharacter("SunnyPeach42");
     const res = await call(app, "PATCH", PATH, cookie, { userName: "MossyBadger817", iconId: "frog" });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ character: { userName: "MossyBadger817", iconId: "frog", stats: FULL } });
-    expect(await (await call(app, "GET", PATH, cookie)).json()).toEqual({ character: { userName: "MossyBadger817", iconId: "frog", stats: FULL } });
+    expect(await res.json()).toEqual({ character: { userName: "MossyBadger817", iconId: "frog", stats: FULL, date: START } });
+    expect(await (await call(app, "GET", PATH, cookie)).json()).toEqual({ character: { userName: "MossyBadger817", iconId: "frog", stats: FULL, date: START } });
   });
 
   it("can change only the icon (keeping your own name is allowed)", async () => {
     const cookie = await withCharacter("CozyOtter7");
     const res = await call(app, "PATCH", PATH, cookie, { userName: "CozyOtter7", iconId: "ghost" });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ character: { userName: "CozyOtter7", iconId: "ghost", stats: FULL } });
+    expect(await res.json()).toEqual({ character: { userName: "CozyOtter7", iconId: "ghost", stats: FULL, date: START } });
   });
 
   it("frees the old name for others, and keeps the inventory", async () => {
@@ -65,7 +67,7 @@ describe("AC-4: the server rejects bad changes", () => {
     expect(await codeOf({ userName: "WittyWillow8", iconId: "mermaid" })).toBe("invalid_icon");
     expect(await codeOf({ iconId: "fox" })).toBe("invalid_name");
     expect(await codeOf("not json")).toBe("bad_request");
-    expect(await (await call(app, "GET", PATH, cookie)).json()).toEqual({ character: { userName: "WittyWillow8", iconId: "fox", stats: FULL } });
+    expect(await (await call(app, "GET", PATH, cookie)).json()).toEqual({ character: { userName: "WittyWillow8", iconId: "fox", stats: FULL, date: START } });
   });
 
   it("a name someone else has: 409 name_taken with a fresh suggestion, nothing changes", async () => {
@@ -75,7 +77,7 @@ describe("AC-4: the server rejects bad changes", () => {
     const res = await call(seq, "PATCH", PATH, cookie, { userName: "zestywillow9".replace("z", "Z").replace("w", "W"), iconId: "frog" });
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({ error: { code: "name_taken", message: "Name taken", suggestion: "AmberAcorn1" } });
-    expect(await (await call(app, "GET", PATH, cookie)).json()).toEqual({ character: { userName: "BrightBee3", iconId: "fox", stats: FULL } });
+    expect(await (await call(app, "GET", PATH, cookie)).json()).toEqual({ character: { userName: "BrightBee3", iconId: "fox", stats: FULL, date: START } });
   });
 
   it("no character yet: 404 not_found; no session: 401", async () => {

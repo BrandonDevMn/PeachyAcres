@@ -52,6 +52,8 @@ export const characters = sqliteTable(
     energyMax: integer("energy_max").notNull().default(10),
     health: integer("health").notNull().default(10),
     healthMax: integer("health_max").notNull().default(10),
+    // Days since the player started, docs/specs/019-calendar.md and migrations/0007_calendar.sql.
+    dayCount: integer("day_count").notNull().default(0),
   },
   (t) => [uniqueIndex("characters_user_name_key").on(t.userNameKey)],
 );

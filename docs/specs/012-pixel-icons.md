@@ -71,3 +71,4 @@ named in specs 003 to 010 are replaced by this spec.
    barely visible).
 
 Changed 2026-12-18: spec 018 adds `stat-energy` and `stat-health` (35 icons).
+Changed 2026-12-18: spec 019 adds `month-sprong`, `month-soomer`, `month-fumble`, `month-winturr` (39 icons).

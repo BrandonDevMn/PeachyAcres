@@ -12,9 +12,14 @@ export type MenuIcon = (typeof MENU_ICONS)[number];
 export const STAT_ICONS = ["energy", "health"] as const;
 export type StatIcon = (typeof STAT_ICONS)[number];
 
+/** The months, docs/specs/019-calendar.md. */
+export const MONTH_ICONS = ["sprong", "soomer", "fumble", "winturr"] as const;
+export type MonthIcon = (typeof MONTH_ICONS)[number];
+
 export type IconName =
   | `menu-${MenuIcon}`
   | `stat-${StatIcon}`
+  | `month-${MonthIcon}`
   | `item-${(typeof ITEMS)[number]["id"]}`
   | `farm-${(typeof FARM_ICONS)[number]["id"]}`
   | `character-${(typeof ICON_IDS)[number]}`;
@@ -23,6 +28,7 @@ export type IconName =
 export const ALL_ICONS: readonly string[] = [
   ...MENU_ICONS.map((id) => `menu-${id}`),
   ...STAT_ICONS.map((id) => `stat-${id}`),
+  ...MONTH_ICONS.map((id) => `month-${id}`),
   ...ITEMS.map(({ id }) => `item-${id}`),
   ...FARM_ICONS.map(({ id }) => `farm-${id}`),
   ...ICON_IDS.map((id) => `character-${id}`),
@@ -34,6 +40,7 @@ export function iconSrc(name: IconName): string {
 
 /** Icon ids that come from the server or shared lists as plain strings. */
 export const menuIcon = (id: MenuIcon) => iconSrc(`menu-${id}`);
+export const monthIcon = (id: MonthIcon) => iconSrc(`month-${id}`);
 export const statIcon = (id: StatIcon) => iconSrc(`stat-${id}`);
 export const itemIcon = (id: string) => `/icons/item-${id}.png`;
 export const farmIcon = (id: string) => `/icons/farm-${id}.png`;

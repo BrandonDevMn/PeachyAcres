@@ -1,6 +1,6 @@
 # 019 Calendar
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -71,21 +71,25 @@ Top bar: the date line above the menu name.
 
 ## Acceptance criteria
 
-- [ ] AC-1: A new character, and every existing one after the migration, is on day 0: Sprong 01,
+- [x] AC-1: A new character, and every existing one after the migration, is on day 0: Sprong 01,
       Year 01.
-- [ ] AC-2: Day counts map to dates as in rule 1 (0, 29, 30, 119, 120, 479 and more), tested in
+- [x] AC-2: Day counts map to dates as in rule 1 (0, 29, 30, 119, 120, 479 and more), tested in
       pure logic.
-- [ ] AC-3: `GET /api/v1/me/character` and the profile save answer with `date`, shape pinned by a
+- [x] AC-3: `GET /api/v1/me/character` and the profile save answer with `date`, shape pinned by a
       test.
-- [ ] AC-4: Every menu screen shows the month icon and "Sprong 01, Year 01" above the menu name,
+- [x] AC-4: Every menu screen shows the month icon and "Sprong 01, Year 01" above the menu name,
       in place of "Peachy Acres".
-- [ ] AC-5: Each month shows its own icon and name; years over 99 show in full.
-- [ ] AC-6: Screens without the menu bar still show "Peachy Acres".
-- [ ] AC-7: VoiceOver reads "Sprong 1, Year 1".
-- [ ] AC-8: The four month icons are 48 x 48 palette PNGs listed in `frontend/src/icons.ts`.
+- [x] AC-5: Each month shows its own icon and name; years over 99 show in full.
+- [x] AC-6: Screens without the menu bar still show "Peachy Acres".
+- [x] AC-7: VoiceOver reads "Sprong 1, Year 1".
+- [x] AC-8: The four month icons are 48 x 48 palette PNGs listed in `frontend/src/icons.ts`.
+
+Tests: `backend/tests/game/calendar.test.ts`, `backend/tests/routes/calendar.test.ts`,
+`frontend/tests/calendar.test.tsx`. Code: `backend/src/game/calendar.ts`, `frontend/src/calendar.ts`,
+the date line in `frontend/src/components/AppShell.tsx`. Icons: `frontend/scripts/draw-month-icons.py`.
+Migration 0007 applied live on 2026-12-18 before the code.
 
 ## Open questions
 
-1. **To confirm at approval:** the date format and the icons.
-2. **Later, not now:** what moves time (resting first), and whether anything happens when a month
+1. **Later, not now:** what moves time (resting first), and whether anything happens when a month
    or year turns over (seasons for crops, birthdays, festivals).

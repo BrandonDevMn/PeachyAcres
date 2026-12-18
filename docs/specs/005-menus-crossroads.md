@@ -80,3 +80,6 @@ lives in `frontend/src/components/AppShell.tsx` (`menu` prop).
 4. ~~Changing name and icons~~ Later, in a profile spec.
 5. ~~Height readout~~ Answered 2026-12-18: remove it.
 6. **To confirm at approval:** the wording "Coming soon" and the icon sizes.
+
+Changed 2026-12-18: the small "Peachy Acres" line above the menu name now shows the player's date
+(spec 019), and an energy and health row sits under the title (spec 018).
