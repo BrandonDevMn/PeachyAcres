@@ -18,6 +18,8 @@ now it is empty and says "Coming soon".
   (`docs/specs/art/005-crossroads-icon-reference.png`).
 - The Crossroads starts empty with a "Coming soon" message.
 - It replaces the "The farm is open!" placeholder after sign-in and setup.
+- **Middle of the top bar: the menu's name** ("Crossroads"), with the version on a small line
+  under it.
 
 ## Rules
 
@@ -37,7 +39,7 @@ Written once the open questions are answered.
 
 ## Open questions
 
-1. What goes in the middle of the top bar: "Peachy Acres", or the menu's name ("Crossroads")?
+1. ~~Middle of the top bar~~ Answered 2026-12-18: the menu's name, version under it.
 2. What happens when the player taps their icon (top left)?
 3. What happens when the player taps the menu icon (top right)?
 4. Changing name and icons: in this spec, or later?
