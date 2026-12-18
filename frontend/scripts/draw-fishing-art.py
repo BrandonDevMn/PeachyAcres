@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Draws the fishing art, docs/specs/020-fishing.md and 021-seasonal-ponds.md: the Go fishing icon,
-a menu icon per seasonal pond, the Trout and the four seasonal fish, the d10 and d6 dice (48 x 48
+a menu icon per seasonal pond, the Trout and the four seasonal fish (48 x 48
 icons into art/pixel), and a two-frame scene per pond (128 x 120, into public/scenes). Hard
 pixels, no anti-aliasing.
 
@@ -203,49 +203,6 @@ def pond_icon(pond):
     save_icon(rgba, f"menu-{pond}")
 
 
-def d6():
-    """A die seen a little from above: the top face and the front face, five pips in front."""
-    rgba = np.zeros((48, 48, 4), np.uint8)
-    top = poly(48, 48, [(8, 12), (20, 4), (44, 4), (32, 12)])
-    side = poly(48, 48, [(32, 12), (44, 4), (44, 32), (32, 42)])
-    front = poly(48, 48, [(4, 12), (32, 12), (32, 44), (4, 44)])
-    rgba[top] = (252, 248, 238, 255)
-    rgba[side] = (206, 190, 166, 255)
-    rgba[front] = (238, 228, 210, 255)
-    for cx, cy in [(10, 18), (26, 18), (18, 28), (10, 38), (26, 38)]:
-        rgba[cy - 2:cy + 2, cx - 2:cx + 2] = (198, 84, 45, 255)
-    for y, x in [(7, 30), (9, 25)]:
-        rgba[y, x:x + 3] = (198, 84, 45, 255)
-    die = top | side | front
-    rgba[line(48, 48, [(32, 12), (32, 44)]) & die] = (150, 120, 96, 255)
-    rgba[line(48, 48, [(4, 12), (32, 12), (44, 4)]) & die] = (150, 120, 96, 255)
-    rgba[ring(die)] = (*INK, 255)
-    save_icon(rgba, "game-d6")
-
-
-def d10():
-    rgba = np.zeros((48, 48, 4), np.uint8)
-    top, left, right, bottom, mid_l, mid_r = (24, 2), (4, 22), (44, 22), (24, 46), (13, 27), (35, 27)
-    face_top = poly(48, 48, [top, mid_l, (24, 31), mid_r])
-    face_left = poly(48, 48, [top, left, (6, 26), mid_l])
-    face_right = poly(48, 48, [top, mid_r, (42, 26), right])
-    face_bl = poly(48, 48, [left, (6, 26), bottom, mid_l]) | poly(48, 48, [mid_l, (24, 31), bottom])
-    face_br = poly(48, 48, [right, (42, 26), bottom, mid_r]) | poly(48, 48, [mid_r, (24, 31), bottom])
-    rgba[face_bl] = (214, 196, 170, 255)
-    rgba[face_br] = (190, 168, 140, 255)
-    rgba[face_left] = (240, 230, 212, 255)
-    rgba[face_right] = (226, 212, 190, 255)
-    rgba[face_top] = (252, 248, 238, 255)
-    die = face_top | face_left | face_right | face_bl | face_br
-    edges = line(48, 48, [top, mid_l, (24, 31), mid_r, top]) | line(48, 48, [mid_l, bottom]) | line(48, 48, [mid_r, bottom]) | line(48, 48, [(24, 31), bottom])
-    rgba[edges & die] = (150, 120, 96, 255)
-    # A "7" on the top face, 3 x 5 pixels per stroke, in peach.
-    for y, x in [(15, 21), (15, 22), (15, 23), (15, 24), (15, 25), (16, 25), (17, 24), (18, 24), (19, 23), (20, 23), (21, 23)]:
-        rgba[y, x] = (198, 84, 45, 255)
-    rgba[ring(die)] = (*INK, 255)
-    save_icon(rgba, "game-d10")
-
-
 def pond_scene(pond):
     """128 x 120, nearly square to fill the phone's pond box without cropping: sky, far trees,
     grass bank, the pond with lily pads and reeds, a little dock. Frame 2 moves the water glints,
@@ -319,8 +276,6 @@ def pond_scene(pond):
 if __name__ == "__main__":
     fish_items()
     go_fishing()
-    d10()
-    d6()
     for pond in SEASONS:
         pond_icon(pond)
         pond_scene(pond)

@@ -1,6 +1,6 @@
 # 025 Go mining
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -53,8 +53,10 @@ Like fishing (spec 020 rules 4 to 9 and spec 021), with these differences:
    need a pickaxe."), at least 10 energy (409 `too_tired`, "Too tired to mine. You need 10
    energy."). Then takes 10 energy, rolls the d100 and on 51 or more the d6, and adds 1 Stone (d6
    1 to 5) or 1 of the jewel (6). Saved together, never below 0 energy.
-5. **On screen:** the d10s tumble, the number shows; on a find the d6 tumbles, then "You found
-   Stone!" or "You found a Bloomstone!" with the picture. On 1 to 50: "Just dust. Try again."
+5. **On screen:** a pickaxe swings once (about 1 second), then "You found Stone!" or "You found
+   a Bloomstone!" with the picture, or on 1 to 50 "Just dust. Try again." No dice and no roll
+   numbers on screen (user, 2026-12-18: the dice made players dizzy); the server still sends
+   them.
 6. **New items**, after the seasonal fish: Pickaxe, Stone, Bloomstone, Sunburst Ruby, Amberleaf,
    Frost Sapphire (ids `pickaxe`, `stone`, `bloomstone`, `sunburst-ruby`, `amberleaf`,
    `frost-sapphire`). New characters start with 10 Gold, a Fishing pole and a Pickaxe (spec 008
@@ -71,21 +73,27 @@ Like fishing (spec 020 rules 4 to 9 and spec 021), with these differences:
 
 ## Acceptance criteria
 
-- [ ] AC-1: Go mining after Go fishing; lists only this season's tunnel; the pop-ups.
-- [ ] AC-2: Each month maps to its tunnel and jewel (pure logic).
-- [ ] AC-3: d100 51+ finds; d6 1 to 5 Stone, 6 the jewel; 1 to 50 nothing (pure logic).
-- [ ] AC-4: A swing takes 10 energy and adds the find, saved together; shape pinned.
-- [ ] AC-5: Off-season 409 `out_of_season`, no pickaxe 409 `no_pickaxe`, under 10 energy 409
+- [x] AC-1: Go mining after Go fishing; lists only this season's tunnel; the pop-ups.
+- [x] AC-2: Each month maps to its tunnel and jewel (pure logic).
+- [x] AC-3: d100 51+ finds; d6 1 to 5 Stone, 6 the jewel; 1 to 50 nothing (pure logic).
+- [x] AC-4: A swing takes 10 energy and adds the find, saved together; shape pinned.
+- [x] AC-5: Off-season 409 `out_of_season`, no pickaxe 409 `no_pickaxe`, under 10 energy 409
       `too_tired`; nothing changes.
-- [ ] AC-6: Parallel swings never go below 0 energy.
-- [ ] AC-7: The screen: dice, number, d6, the find or "Just dust. Try again."; greyed out with the
-      reason when tired or without a pickaxe.
-- [ ] AC-8: New characters get a Pickaxe; the new items show in the inventory in order.
-- [ ] AC-9: Every `/me` route added here has a player-isolation case (spec 024).
-- [ ] AC-10: New art (Go mining icon, four tunnel icons and scenes, Pickaxe, Stone, four jewels)
+- [x] AC-6: Parallel swings never go below 0 energy.
+- [x] AC-7: The screen: one pickaxe swing, then the find or "Just dust. Try again." (no dice or
+      numbers); greyed out with the reason when tired or without a pickaxe.
+- [x] AC-8: New characters get a Pickaxe; the new items show in the inventory in order.
+- [x] AC-9: Every `/me` route added here has a player-isolation case (spec 024).
+- [x] AC-10: New art (Go mining icon, four tunnel icons and scenes, Pickaxe, Stone, four jewels)
       listed and preloaded.
+
+Tests: `backend/tests/game/mining.test.ts`, `backend/tests/routes/mining.test.ts`,
+`frontend/tests/mining.test.tsx`, plus isolation cases. Code: `backend/src/shared/tunnels.ts`,
+`backend/src/game/mining.ts`, `backend/src/routes/mining.ts` (energy and find saved by
+`routes/energy-action.ts`, shared with fishing), `frontend/src/activities.ts` and
+`frontend/src/components/ActivityScreen.tsx` (one screen for ponds and tunnels). Art:
+`frontend/scripts/draw-mining-art.py`.
 
 ## Open questions
 
-1. **To confirm at approval:** the tunnel lines, "Just dust. Try again.", and Go mining as the
-   fourth Crossroads row.
+None. Approved as written.

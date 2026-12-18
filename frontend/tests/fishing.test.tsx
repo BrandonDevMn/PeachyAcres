@@ -2,7 +2,7 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
-import { CALM_MS, TUMBLE_MS } from "../src/components/FishingScreen";
+import { CALM_MS, MOTION_MS } from "../src/components/ActivityScreen";
 import { FISHING, pondMenu } from "../src/menus";
 import { PONDS, pondFor } from "@shared/ponds";
 import { ALL_ICONS, SCENES } from "../src/icons";
@@ -100,10 +100,12 @@ describe("AC-1: the Go fishing path", () => {
     fakeServer();
     await atCrossroads();
     const rows = within(screen.getByRole("list", { name: "Paths" })).getAllByRole("button");
-    expect(rows.at(-1)).toHaveTextContent("Go fishing");
-    expect(rows.at(-1)).toHaveTextContent("Ponds to cast a line in");
-    expect(rows.at(-1)!.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-fishing.png");
-    await userEvent.click(rows.at(-1)!);
+    // Third, after Peachyville (Go mining came fourth in spec 025).
+    const row = rows[2]!;
+    expect(row).toHaveTextContent("Go fishing");
+    expect(row).toHaveTextContent("Ponds to cast a line in");
+    expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-fishing.png");
+    await userEvent.click(row);
     expect(within(bar()).getByRole("heading", { name: "Go fishing" })).toBeInTheDocument();
     await userEvent.click(within(bar()).getByRole("button", { name: "About fishing" }));
     expect(screen.getByRole("dialog", { name: "Go fishing" })).toHaveTextContent(FISHING.info);
@@ -130,10 +132,10 @@ describe("AC-2: the pond screen", () => {
     const main = screen.getByRole("main");
     const back = within(main).getByRole("button", { name: "Back to Go fishing" });
     expect(within(main).getAllByRole("button")[0]).toBe(back);
-    const pond = screen.getByTestId("pond");
+    const pond = screen.getByTestId("scene");
     expect(pond.className).toContain("h-[40vh]");
     expect(within(pond).getByRole("img", { name: "Puddlewick Pond" })).toHaveAttribute("src", "/scenes/puddlewick-pond-1.png");
-    expect(screen.getByTestId("pond-ripple")).toHaveAttribute("src", "/scenes/puddlewick-pond-2.png");
+    expect(screen.getByTestId("scene-frame-2")).toHaveAttribute("src", "/scenes/puddlewick-pond-2.png");
     expect(pond.compareDocumentPosition(fishButton())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(fishButton()).toHaveTextContent("10 energy");
     expect(fishButton().className).toContain("min-h-11");
@@ -148,23 +150,24 @@ describe("AC-2: the pond screen", () => {
 });
 
 describe("AC-8: a cast", () => {
-  it("tumbles the d10s about a second, shows the roll, then the d6, then the catch; energy drops by 10", async () => {
+  // Changed 2026-12-18: no dice on screen. One rod cast (about a second), then only the result.
+  it("casts the rod once, about a second, then shows the catch without numbers; energy drops by 10", async () => {
     reduceMotion(false);
     fakeServer({ rolls: [74], d6s: [3] });
     await atPond();
     const started = Date.now();
     await userEvent.click(fishButton());
-    expect(screen.getByTestId("dice").querySelectorAll("img.dice-tumble")).toHaveLength(2);
+    const motion = screen.getByTestId("motion");
+    expect(motion).toHaveAttribute("src", "/icons/item-fishing-pole.png");
+    expect(motion.className).toContain("rod-cast");
     expect(fishButton()).toBeDisabled();
-    // 021 rule 4: the d100 shows while the d6 tumbles.
-    expect(await screen.findByTestId("d6", {}, { timeout: 3000 })).toBeInTheDocument();
-    expect(screen.getByTestId("roll")).toHaveTextContent("74");
-    expect(screen.queryByTestId("dice")).not.toBeInTheDocument();
-    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("90/100");
+    expect(fishButton()).toHaveTextContent("Casting…");
     expect(await screen.findByText("You caught a Trout!", {}, { timeout: 3000 })).toBeInTheDocument();
-    expect(Date.now() - started).toBeGreaterThanOrEqual(2 * TUMBLE_MS - 50);
-    expect(screen.getByTestId("d6-roll")).toHaveTextContent("3");
-    expect(screen.getByTestId("roll")).toHaveTextContent("74");
+    expect(Date.now() - started).toBeGreaterThanOrEqual(MOTION_MS - 50);
+    expect(screen.queryByTestId("motion")).not.toBeInTheDocument();
+    // No dice and no numbers anywhere.
+    expect(screen.getByRole("main").textContent).not.toMatch(/74|rolled|then 3/);
+    expect(document.querySelector("img[src*='game-d']")).toBeNull();
     expect(screen.getByRole("status").querySelector("img")?.getAttribute("src")).toBe("/icons/item-trout.png");
     expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("90/100");
   });
@@ -175,9 +178,7 @@ describe("AC-8: a cast", () => {
     await atPond();
     await userEvent.click(fishButton());
     expect(await screen.findByText("Nothing bit. Try again.")).toBeInTheDocument();
-    expect(screen.getByTestId("roll")).toHaveTextContent("50");
-    expect(screen.queryByTestId("d6")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("d6-roll")).not.toBeInTheDocument();
+    expect(screen.getByRole("main").textContent).not.toContain("50");
     expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("90/100");
   });
 
@@ -286,7 +287,11 @@ describe("AC-9: the trout in the inventory", () => {
       expect.stringContaining("Bloom Bass"),
     ]);
     // 021 AC-8: the seasonal fish come after Trout.
-    expect(ITEMS.map((i) => i.id)).toEqual(["gold", "fishing-pole", "trout", "bloom-bass", "sunburn-trout", "pumpkin-perch", "frostbite-flounder"]);
+    expect(ITEMS.map((i) => i.id)).toEqual([
+      "gold", "fishing-pole", "trout", "bloom-bass", "sunburn-trout", "pumpkin-perch", "frostbite-flounder",
+      // Spec 025.
+      "pickaxe", "stone", "bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire",
+    ]);
   });
 });
 
@@ -295,15 +300,15 @@ describe("AC-11: Reduce Motion", () => {
     const css = readFileSync(path.join(import.meta.dirname, "../src/index.css"), "utf8");
     const calm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
     expect(calm).toMatch(/\.pond-ripple\s*{\s*animation: none;/);
-    expect(calm).toMatch(/\.dice-tumble\s*{\s*animation: none;/);
-    expect(CALM_MS).toBeLessThan(TUMBLE_MS);
+    expect(calm).toMatch(/\.rod-cast,\s*\.pick-swing\s*{\s*animation: none;/);
+    expect(CALM_MS).toBeLessThan(MOTION_MS);
     reduceMotion(true);
     fakeServer();
     await atPond();
     const started = Date.now();
     await userEvent.click(fishButton());
     await screen.findByText("You caught a Trout!");
-    expect(Date.now() - started).toBeLessThan(TUMBLE_MS);
+    expect(Date.now() - started).toBeLessThan(MOTION_MS);
   });
 });
 
@@ -313,15 +318,15 @@ describe("AC-12: the pictures", () => {
       expect.arrayContaining([
         "menu-fishing",
         "item-trout",
-        "game-d10",
-        "game-d6",
         ...PONDS.map((p) => `menu-${p.id}`),
         ...PONDS.map((p) => `item-${p.fish}`),
       ]),
     );
     expect(ALL_ICONS).not.toContain("menu-trout-pond");
-    expect(SCENES).toEqual(PONDS.flatMap((p) => [`${p.id}-1`, `${p.id}-2`]));
-    for (const id of SCENES) {
+    // No dice pictures any more (2026-12-18).
+    expect(ALL_ICONS.filter((id) => id === "game-d10" || id === "game-d6")).toEqual([]);
+    expect(SCENES).toEqual(expect.arrayContaining(PONDS.flatMap((p) => [`${p.id}-1`, `${p.id}-2`])));
+    for (const id of SCENES.filter((s) => s.includes("pond"))) {
       const file = path.join(import.meta.dirname, `../public/scenes/${id}.png`);
       expect(statSync(file).size).toBeLessThan(10_000);
       const png = readFileSync(file);

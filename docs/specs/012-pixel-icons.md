@@ -78,3 +78,5 @@ Changed 2026-12-18: spec 021 removes `menu-trout-pond` and the Trout pond scene,
 two scene frames per seasonal pond, four fish and `game-d6` (51 icons, 8 scenes).
 Changed 2026-12-18: spec 022 adds `menu-sleep` (bed) and `game-moon` (53 icons).
 Changed 2026-12-18: spec 023 adds `person-gill`, the first of the people icons (54 icons).
+
+Changed 2026-12-18: the dice icons are gone (no dice on screen); spec 025 adds the mining icons and four tunnel scenes, spec 026 `person-rocky` (64 icons, 16 scenes).

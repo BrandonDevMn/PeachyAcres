@@ -28,6 +28,15 @@ and 51 or more catches a Trout, which goes into the inventory. Every cast costs 
 - **Art:** Claude draws pixel art (Go fishing icon, Trout pond icon, the pond scene, the two d10s,
   the Trout item). Light motion: the pond ripples, the dice tumble for about 1 second.
 
+## Changed 2026-12-18: no dice on screen
+
+The dice tumbles made players dizzy (user's report). The screen now shows one simple motion,
+about 1 second: a fishing rod being cast (fishing) or a pickaxe swing (mining). Then only the
+result shows: the catch or find with its picture, or the miss line. **The roll numbers are not
+shown** (user's choice). The server rolls exactly as before and still sends `roll` and `d6` in
+its answer (compatibility rule 1); the app just doesn't display them. Reduce Motion: no motion,
+the result fades in after a short pause.
+
 ## Rules
 
 1. **Crossroads.** A third row after Peachyville: "Go fishing", "Ponds to cast a line in", the

@@ -2,6 +2,7 @@ import { FARM_ICONS } from "@shared/farm-icons";
 import { ICON_IDS } from "@shared/icons";
 import { ITEMS } from "@shared/items";
 import { PONDS, type PondId } from "@shared/ponds";
+import { TUNNELS, type TunnelId } from "@shared/tunnels";
 
 // Every in-game icon, docs/specs/012-pixel-icons.md. Each id is a 48 x 48 pixel-art PNG in
 // /icons/<id>.png, built by frontend/scripts/make-pixel-icons.py. Screens ask for icons by id.
@@ -21,6 +22,12 @@ export const MENU_ICONS = [
   "shiverdeep-pond",
   // Spec 022.
   "sleep",
+  // Spec 025.
+  "mining",
+  "sproutstone-tunnel",
+  "sizzlepeak-tunnel",
+  "crumblebrook-tunnel",
+  "shiverrock-tunnel",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 
@@ -28,12 +35,12 @@ export type MenuIcon = (typeof MENU_ICONS)[number];
 export const STAT_ICONS = ["energy", "health"] as const;
 export type StatIcon = (typeof STAT_ICONS)[number];
 
-/** Pieces of mini games: the d10 die, docs/specs/020-fishing.md. */
-export const GAME_ICONS = ["d10", "d6", "moon"] as const;
+/** Pieces of mini games: the night's moon (spec 022). The dice are gone (no dice on screen). */
+export const GAME_ICONS = ["moon"] as const;
 export type GameIcon = (typeof GAME_ICONS)[number];
 
 /** People of Peachyville: Gill McReel, docs/specs/023-gill-mcreel.md. */
-export const PEOPLE_ICONS = ["gill"] as const;
+export const PEOPLE_ICONS = ["gill", "rocky"] as const;
 export type PersonIcon = (typeof PEOPLE_ICONS)[number];
 
 /** The months, docs/specs/019-calendar.md. */
@@ -62,9 +69,9 @@ export const ALL_ICONS: readonly string[] = [
   ...ICON_IDS.map((id) => `character-${id}`),
 ];
 
-/** Bigger pixel-art scenes (not 48 x 48), in /scenes/: two frames per seasonal pond (spec 021). */
-export const SCENES = PONDS.flatMap((p) => [`${p.id}-1`, `${p.id}-2`] as const);
-export type Scene = `${PondId}-${1 | 2}`;
+/** Bigger pixel-art scenes (not 48 x 48), in /scenes/: two frames per pond (021) and tunnel (025). */
+export const SCENES = [...PONDS, ...TUNNELS].flatMap((p) => [`${p.id}-1`, `${p.id}-2`] as const);
+export type Scene = `${PondId | TunnelId}-${1 | 2}`;
 export const sceneSrc = (id: Scene) => `/scenes/${id}.png`;
 
 /** Every picture the game loads up front (spec 014 rule 1): the icons and the scenes. */

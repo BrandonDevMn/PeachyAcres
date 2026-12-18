@@ -14,13 +14,21 @@ describe("items (spec 008)", () => {
       { id: "sunburn-trout", name: "Sunburn Trout" },
       { id: "pumpkin-perch", name: "Pumpkin Perch" },
       { id: "frostbite-flounder", name: "Frostbite Flounder" },
+      // Spec 025.
+      { id: "pickaxe", name: "Pickaxe" },
+      { id: "stone", name: "Stone" },
+      { id: "bloomstone", name: "Bloomstone" },
+      { id: "sunburst-ruby", name: "Sunburst Ruby" },
+      { id: "amberleaf", name: "Amberleaf" },
+      { id: "frost-sapphire", name: "Frost Sapphire" },
     ]);
   });
 
-  it("starts a new character with 10 Gold and 1 Fishing pole", () => {
+  it("starts a new character with 10 Gold, 1 Fishing pole and (spec 025) 1 Pickaxe", () => {
     expect(STARTING_ITEMS).toEqual([
       { itemId: "gold", quantity: 10 },
       { itemId: "fishing-pole", quantity: 1 },
+      { itemId: "pickaxe", quantity: 1 },
     ]);
   });
 

@@ -8,6 +8,7 @@ import type { RandomInt } from "../game/character";
 import { CAST_ENERGY, castOutcome, castRefusal, pondOf, rollCast } from "../game/fishing";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
+import { spendEnergyAndAdd, statColumns } from "./energy-action";
 import type { CastResponse, Month } from "../shared/types";
 
 // Fishing, docs/specs/020-fishing.md and 021-seasonal-ponds.md. Mounted under /api/v1/me/fishing,
@@ -48,28 +49,8 @@ export function fishingRoutes(randomInt: RandomInt) {
     const { d100, d6 } = rollCast(randomInt);
     const caught = castOutcome(pond, d6);
 
-    // Rule 3.2: the catch and the energy are saved together. Both statements carry the same
-    // "energy >= 10" condition and run in one transaction, so either both happen or neither does,
-    // and two casts at once can never take energy below 0.
-    const statements = [];
-    if (caught) {
-      statements.push(
-        c.env.DB.prepare(
-          `insert into inventory (farm_id, item_id, quantity)
-             select farm_id, ?, ? from characters where farm_id = ? and energy >= ?
-           on conflict (farm_id, item_id) do update set quantity = quantity + excluded.quantity`,
-        ).bind(caught.itemId, caught.quantity, farmId, CAST_ENERGY),
-      );
-    }
-    statements.push(
-      c.env.DB.prepare("update characters set energy = energy - ? where farm_id = ? and energy >= ? returning *").bind(
-        CAST_ENERGY,
-        farmId,
-        CAST_ENERGY,
-      ),
-    );
-    const results = await c.env.DB.batch<Record<string, number>>(statements);
-    const updated = results.at(-1)!.results[0];
+    // Rule 3.2: the catch and the energy are saved together (see energy-action.ts).
+    const updated = await spendEnergyAndAdd(c, farmId, CAST_ENERGY, caught);
     // Another cast took the last energy between the check and now.
     if (!updated) return apiError(c, 409, "too_tired", TOO_TIRED_MESSAGE);
 
@@ -77,12 +58,7 @@ export function fishingRoutes(randomInt: RandomInt) {
       roll: d100,
       d6,
       catch: caught,
-      stats: toStats({
-        energy: updated.energy!,
-        energyMax: updated.energy_max!,
-        health: updated.health!,
-        healthMax: updated.health_max!,
-      }),
+      stats: toStats(statColumns(updated)),
     };
     return c.json(body);
   });

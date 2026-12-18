@@ -1,32 +1,32 @@
 import { useEffect, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
-import type { GillResponse } from "@shared/types";
-import { getGillPrices, getInventory, sellToGill } from "../api";
+import type { MerchantResponse } from "@shared/types";
+import { getInventory, getMerchantPrices, sellTo } from "../api";
 import { itemIcon, personIcon } from "../icons";
+import type { Merchant } from "../merchants";
 
-// Gill McReel buys fish, docs/specs/023-gill-mcreel.md rules 2 to 4. The server sets the prices
-// and does the sale; this screen shows them.
-
-export const GREETINGS = [
-  "Ahoy! Did I ever tell you about the fish bigger than the town hall?",
-  "Fins? I'll buy 'em. Don't ask what for.",
-  "Smell that? That's the smell of business!",
-  "That fish story? It got bigger since yesterday. So did the fish.",
-] as const;
-export const CATCHPHRASE = "You hook 'em, I book 'em!";
-export const NO_FISH = "Come back when you've hooked something!";
+// A town buyer: Gill McReel (docs/specs/023-gill-mcreel.md) and Rocky McPebble (026). The server
+// sets the prices and does each sale; this screen shows them.
 
 const NAMES: Record<string, string> = Object.fromEntries(ITEMS.map((i) => [i.id, i.name]));
 
-export default function GillScreen({ onOffline, random = Math.random }: { onOffline: () => void; random?: () => number }) {
-  const [greeting] = useState(() => GREETINGS[Math.floor(random() * GREETINGS.length)]!);
+export default function MerchantScreen({
+  merchant,
+  onOffline,
+  random = Math.random,
+}: {
+  merchant: Merchant;
+  onOffline: () => void;
+  random?: () => number;
+}) {
+  const [greeting] = useState(() => merchant.greetings[Math.floor(random() * merchant.greetings.length)]!);
   const [said, setSaid] = useState<string>(greeting);
-  const [prices, setPrices] = useState<GillResponse["prices"] | null>(null);
+  const [prices, setPrices] = useState<MerchantResponse["prices"] | null>(null);
   const [items, setItems] = useState<InventoryItem[] | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = () =>
-    Promise.all([getGillPrices(), getInventory()])
+    Promise.all([getMerchantPrices(merchant.id), getInventory()])
       .then(([p, i]) => {
         setPrices(p);
         setItems(i);
@@ -41,10 +41,10 @@ export default function GillScreen({ onOffline, random = Math.random }: { onOffl
     if (busy) return;
     setBusy(true);
     try {
-      const answer = await sellToGill({ itemId, quantity });
+      const answer = await sellTo(merchant.id, { itemId, quantity });
       if (answer.kind === "sold") {
         setItems(answer.sale.items);
-        setSaid(CATCHPHRASE);
+        setSaid(merchant.catchphrase);
       } else {
         await load(); // the backpack changed elsewhere: show what's really there
       }
@@ -56,18 +56,14 @@ export default function GillScreen({ onOffline, random = Math.random }: { onOffl
 
   const gold = items?.find((i) => i.itemId === "gold")?.quantity ?? 0;
   const priceOf = (id: string) => prices?.find((p) => p.itemId === id)?.price;
-  const fish = (items ?? []).filter((i) => priceOf(i.itemId) !== undefined);
+  const wares = (items ?? []).filter((i) => priceOf(i.itemId) !== undefined);
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-start gap-3">
-        <img src={personIcon("gill")} alt="Gill McReel" width={96} height={96} className="h-24 w-24 shrink-0 rounded-2xl bg-peach-100" />
-        <p
-          data-testid="gill-says"
-          aria-live="polite"
-          className="relative flex-1 rounded-2xl bg-white p-3 font-semibold shadow-sm ring-1 ring-peach-100"
-        >
-          <span aria-hidden="true" className="absolute -left-1.5 top-6 h-3 w-3 rotate-45 bg-white ring-0" />
+        <img src={personIcon(merchant.portrait)} alt={merchant.name} width={96} height={96} className="h-24 w-24 shrink-0 rounded-2xl bg-peach-100" />
+        <p data-testid="merchant-says" aria-live="polite" className="relative flex-1 rounded-2xl bg-white p-3 font-semibold shadow-sm ring-1 ring-peach-100">
+          <span aria-hidden="true" className="absolute -left-1.5 top-6 h-3 w-3 rotate-45 bg-white" />
           {said}
         </p>
       </div>
@@ -83,11 +79,11 @@ export default function GillScreen({ onOffline, random = Math.random }: { onOffl
           <p className="text-center font-semibold">
             You have <span data-testid="gold">{gold}</span> Gold
           </p>
-          {fish.length === 0 ? (
-            <p className="pt-2 text-center text-stone-600">{NO_FISH}</p>
+          {wares.length === 0 ? (
+            <p className="pt-2 text-center text-stone-600">{merchant.empty}</p>
           ) : (
-            <ul aria-label="Your fish" className="flex flex-col gap-3">
-              {fish.map(({ itemId, quantity }) => {
+            <ul aria-label={merchant.listLabel} className="flex flex-col gap-3">
+              {wares.map(({ itemId, quantity }) => {
                 const price = priceOf(itemId)!;
                 return (
                   <li key={itemId} className="flex flex-col gap-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-peach-100">

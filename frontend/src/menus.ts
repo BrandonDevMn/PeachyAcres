@@ -1,5 +1,6 @@
 import { ITEMS } from "@shared/items";
 import type { Pond } from "@shared/ponds";
+import type { Tunnel } from "@shared/tunnels";
 import { menuIcon, personIcon } from "./icons";
 
 // Menu screens and their pop-up texts, docs/specs/005-menus-crossroads.md,
@@ -66,6 +67,32 @@ export const FISHING: MenuInfo = {
   info: "Each season has its own pond, with trout and one fish you can only catch there. Each cast costs 10 energy, and you need a fishing pole.",
 };
 
+export const MINING: MenuInfo = {
+  name: "Go mining",
+  aboutLabel: "About mining",
+  info: "Each season has its own tunnel, with stone and one jewel you can only find there. Each swing costs 10 energy, and you need a pickaxe.",
+};
+
+export const ROCKY: MenuInfo = {
+  name: "Rocky McPebble",
+  aboutLabel: "About Rocky McPebble",
+  info: "An eccentric geologist who insists every rock has feelings. He buys stone and precious jewels, keeps a pet pebble named Gerald, and gets unreasonably excited about shiny objects.",
+};
+
+/** A seasonal tunnel's menu (spec 025 rule 3). */
+export function tunnelMenu(tunnel: Tunnel): PageConfig {
+  const jewel = ITEMS.find((i) => i.id === tunnel.jewel)!.name;
+  return {
+    info: {
+      name: tunnel.name,
+      aboutLabel: `About ${tunnel.name}`,
+      info: `${tunnel.about} Swing for 10 energy. Roll 51 or higher to find something: usually stone, sometimes a ${jewel}.`,
+    },
+    iconSrc: menuIcon(tunnel.id),
+    parent: "mining",
+  };
+}
+
 /** A seasonal pond's menu (spec 021 rule 2). */
 export function pondMenu(pond: Pond): PageConfig {
   const fish = ITEMS.find((i) => i.id === pond.fish)!.name;
@@ -90,7 +117,7 @@ export const GILL: MenuInfo = {
 
 export const SOURCE_CODE_URL = "https://github.com/BrandonDevMn/PeachyAcres";
 
-export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "inventory" | "profile" | "settings" | "info";
+export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "mining" | "tunnel" | "rocky" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   info: MenuInfo;
@@ -108,6 +135,10 @@ export const PAGES: Record<Page, PageConfig> = {
   // The pond menu takes its name and picture from this season's pond (spec 021); see pondMenu().
   pond: { info: { name: "Pond", aboutLabel: "About the pond", info: "" }, iconSrc: "", parent: "fishing" },
   gill: { info: GILL, iconSrc: personIcon("gill"), parent: "peachyville" },
+  rocky: { info: ROCKY, iconSrc: personIcon("rocky"), parent: "peachyville" },
+  mining: { info: MINING, iconSrc: menuIcon("mining"), parent: "crossroads" },
+  // The tunnel menu takes its name and picture from this season's tunnel (spec 025); see tunnelMenu().
+  tunnel: { info: { name: "Tunnel", aboutLabel: "About the tunnel", info: "" }, iconSrc: "", parent: "mining" },
   peachyville: { info: PEACHYVILLE, iconSrc: menuIcon("peachyville"), parent: "crossroads" },
   inventory: { info: INVENTORY, iconSrc: menuIcon("inventory"), parent: "player" },
   profile: { info: PROFILE, iconSrc: menuIcon("profile"), parent: "player" },
@@ -135,4 +166,5 @@ export const BACK_TO: Partial<Record<Page, { name: string; description: string; 
   settings: { name: "Settings", description: "Back to settings", ariaLabel: "Back to settings" },
   fishing: { name: "Go fishing", description: "Back to the fishing spots", ariaLabel: "Back to Go fishing" },
   peachyville: { name: "Peachyville", description: "Back to town", ariaLabel: "Back to Peachyville" },
+  mining: { name: "Go mining", description: "Back to the tunnels", ariaLabel: "Back to Go mining" },
 };

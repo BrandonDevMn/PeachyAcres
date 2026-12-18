@@ -38,7 +38,7 @@ describe("AC-1: the Crossroads lists Go to Peachyville", () => {
     const list = screen.getByRole("list", { name: "Paths" });
     const rows = within(list).getAllByRole("button");
     // Spec 017 put the farm row first; Peachyville is second; spec 020 added Go fishing third.
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(4); // + Go mining, spec 025
     const row = rows[1]!;
     expect(row).toHaveTextContent("Go to Peachyville");
     expect(row).toHaveTextContent("The town square, shops and neighbours");

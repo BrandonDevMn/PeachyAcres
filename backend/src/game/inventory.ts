@@ -6,6 +6,8 @@ import { ITEMS, type InventoryItem, type ItemId } from "../shared/items";
 export const STARTING_ITEMS: readonly InventoryItem[] = [
   { itemId: "gold", quantity: 10 },
   { itemId: "fishing-pole", quantity: 1 },
+  // Spec 025: new characters can mine from the start.
+  { itemId: "pickaxe", quantity: 1 },
 ];
 
 const ORDER: readonly string[] = ITEMS.map((item) => item.id);

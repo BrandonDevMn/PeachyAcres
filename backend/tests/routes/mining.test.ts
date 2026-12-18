@@ -1,0 +1,119 @@
+import { env } from "cloudflare:workers";
+import { describe, expect, it } from "vitest";
+import { createApp } from "../../src/index";
+import { NOW, call, picks, signedInFarm } from "../helpers/session";
+
+// Covers docs/specs/025-mining.md, AC-4 to AC-6 and AC-8 (server side). Everyone starts in Sprong,
+// so the open tunnel is Sproutstone.
+
+const SWINGS = "/api/v1/me/mining/swings";
+const SWING = { tunnelId: "sproutstone-tunnel" };
+let miners = 0;
+
+async function farmIdOf(cookie: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(cookie.split("=")[1]!));
+  const hash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const row = await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(hash).first<{ farm_id: string }>();
+  return row!.farm_id;
+}
+
+/** Dice as the player would see them: the d100, then on a find the d6. */
+const rolling = (...dice: number[]) => createApp(() => NOW, picks(...dice.map((r) => r - 1)));
+
+async function miner(app: ReturnType<typeof createApp>) {
+  const cookie = await signedInFarm();
+  expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: `CozyOtter${500 + ++miners}`, iconId: "fox" })).status).toBe(201);
+  return { cookie, farmId: await farmIdOf(cookie) };
+}
+
+async function state(farmId: string) {
+  const c = await env.DB.prepare("select energy from characters where farm_id = ?").bind(farmId).first<{ energy: number }>();
+  const rows = await env.DB.prepare("select item_id, quantity from inventory where farm_id = ? and item_id in ('stone', 'bloomstone')").bind(farmId).all<{ item_id: string; quantity: number }>();
+  return { energy: c!.energy, ...Object.fromEntries(rows.results.map((r) => [r.item_id, r.quantity])) };
+}
+
+describe("AC-8: new characters start with a Pickaxe", () => {
+  it("in the backpack after the Fishing pole", async () => {
+    const app = rolling(1);
+    const { cookie } = await miner(app);
+    const inv = (await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()) as { items: unknown };
+    expect(inv.items).toEqual([
+      { itemId: "gold", quantity: 10 },
+      { itemId: "fishing-pole", quantity: 1 },
+      { itemId: "pickaxe", quantity: 1 },
+    ]);
+  });
+});
+
+describe("AC-4: a swing takes 10 energy and adds the find", () => {
+  it("d100 74, d6 3: Stone", async () => {
+    const app = rolling(74, 3);
+    const { cookie, farmId } = await miner(app);
+    const res = await call(app, "POST", SWINGS, cookie, SWING);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      roll: 74,
+      d6: 3,
+      find: { itemId: "stone", quantity: 1 },
+      stats: { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } },
+    });
+    expect(await state(farmId)).toEqual({ energy: 90, stone: 1 });
+  });
+
+  it("a 6 finds the jewel; a miss finds nothing but costs energy", async () => {
+    const app = rolling(99, 6, 20);
+    const { cookie, farmId } = await miner(app);
+    expect(((await (await call(app, "POST", SWINGS, cookie, SWING)).json()) as { find: unknown }).find).toEqual({ itemId: "bloomstone", quantity: 1 });
+    expect(await (await call(app, "POST", SWINGS, cookie, SWING)).json()).toMatchObject({ roll: 20, d6: null, find: null });
+    expect(await state(farmId)).toEqual({ energy: 80, bloomstone: 1 });
+  });
+});
+
+describe("AC-5: what stops a swing, nothing changes", () => {
+  it("another season's tunnel: 409 out_of_season", async () => {
+    const app = rolling(99, 6);
+    const { cookie, farmId } = await miner(app);
+    const res = await call(app, "POST", SWINGS, cookie, { tunnelId: "shiverrock-tunnel" });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: { code: "out_of_season", message: "This tunnel is closed until Winturr." } });
+    expect(await state(farmId)).toEqual({ energy: 100 });
+  });
+
+  it("no pickaxe: 409 no_pickaxe (checked before energy)", async () => {
+    const app = rolling(99, 6);
+    const { cookie, farmId } = await miner(app);
+    await env.DB.prepare("delete from inventory where farm_id = ? and item_id = 'pickaxe'").bind(farmId).run();
+    await env.DB.prepare("update characters set energy = 0 where farm_id = ?").bind(farmId).run();
+    const res = await call(app, "POST", SWINGS, cookie, SWING);
+    expect(await res.json()).toEqual({ error: { code: "no_pickaxe", message: "You need a pickaxe." } });
+    expect(await state(farmId)).toEqual({ energy: 0 });
+  });
+
+  it("under 10 energy: 409 too_tired", async () => {
+    const app = rolling(99, 6);
+    const { cookie, farmId } = await miner(app);
+    await env.DB.prepare("update characters set energy = 9 where farm_id = ?").bind(farmId).run();
+    const res = await call(app, "POST", SWINGS, cookie, SWING);
+    expect(await res.json()).toEqual({ error: { code: "too_tired", message: "Too tired to mine. You need 10 energy." } });
+    expect(await state(farmId)).toEqual({ energy: 9 });
+  });
+
+  it("bad requests", async () => {
+    const app = rolling(60, 1);
+    const { cookie } = await miner(app);
+    expect((await call(app, "POST", SWINGS, cookie, { tunnelId: "mine-shaft" })).status).toBe(404);
+    expect((await call(app, "POST", SWINGS, cookie, "{nope")).status).toBe(400);
+    expect((await call(app, "POST", SWINGS, await signedInFarm(), SWING)).status).toBe(404);
+  });
+});
+
+describe("AC-6: parallel swings never go below 0 energy", () => {
+  it("five at once with energy for two", async () => {
+    const app = rolling(80, 2);
+    const { cookie, farmId } = await miner(app);
+    await env.DB.prepare("update characters set energy = 20 where farm_id = ?").bind(farmId).run();
+    const results = await Promise.all(Array.from({ length: 5 }, () => call(app, "POST", SWINGS, cookie, SWING)));
+    expect(results.map((r) => r.status).sort()).toEqual([200, 200, 409, 409, 409]);
+    expect(await state(farmId)).toEqual({ energy: 0, stone: 2 });
+  });
+});

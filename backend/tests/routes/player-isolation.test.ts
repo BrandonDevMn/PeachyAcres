@@ -27,7 +27,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   const farmName = (await (await call(app, "GET", "/api/v1/me/farm/name-suggestion", cookie)).json()) as { name: string };
   if (level !== "bare") {
     expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName, iconId: "fox" })).status).toBe(201);
-    await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'trout', 4)").bind(farmId).run();
+    await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'trout', 4), (?, 'stone', 3)").bind(farmId, farmId).run();
     await env.DB.prepare("update characters set energy = 70, day_count = 5 where farm_id = ?").bind(farmId).run();
   }
   if (level === "full") {
@@ -75,6 +75,10 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/sleep", a: "full" },
   { method: "GET", path: "/api/v1/me/gill", a: "full" },
   { method: "POST", path: "/api/v1/me/gill/sales", a: "full", body: () => ({ itemId: "trout", quantity: 4 }) },
+  // Spec 025 and 026.
+  { method: "POST", path: "/api/v1/me/mining/swings", a: "full", body: () => ({ tunnelId: "sproutstone-tunnel" }) },
+  { method: "GET", path: "/api/v1/me/rocky", a: "full" },
+  { method: "POST", path: "/api/v1/me/rocky/sales", a: "full", body: () => ({ itemId: "stone", quantity: 3 }) },
 ];
 
 describe("AC-1: player A can't read or change player B", () => {

@@ -25,6 +25,7 @@ describe("AC-1: starting items", () => {
       items: [
         { itemId: "gold", quantity: 10 },
         { itemId: "fishing-pole", quantity: 1 },
+        { itemId: "pickaxe", quantity: 1 }, // spec 025
       ],
     });
   });
@@ -53,6 +54,7 @@ describe("AC-2: no items without a character, and only once", () => {
     expect(rows.results).toEqual([
       { item_id: "fishing-pole", quantity: 1 },
       { item_id: "gold", quantity: 10 },
+      { item_id: "pickaxe", quantity: 1 }, // spec 025
     ]);
   });
 });

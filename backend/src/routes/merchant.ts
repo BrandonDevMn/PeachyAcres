@@ -3,20 +3,20 @@ import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
 import { inventory } from "../db/schema";
-import { GILL_PRICES, gillPrice, isSaleQuantity } from "../game/gill";
+import { MERCHANTS, type MerchantId, isSaleQuantity, priceAt } from "../game/merchants";
 import { inventoryView } from "../game/inventory";
 import { apiError } from "../http/errors";
 import type { ItemId } from "../shared/items";
-import type { GillResponse, SaleResponse } from "../shared/types";
+import type { MerchantResponse, SaleResponse } from "../shared/types";
 
-// Gill McReel, docs/specs/023-gill-mcreel.md. Mounted under /api/v1/me/gill, behind the session
-// check.
-export function gillRoutes() {
+// The town's buyers: Gill McReel (spec 023) at /api/v1/me/gill and Rocky McPebble (spec 026) at
+// /api/v1/me/rocky, behind the session check.
+export function merchantRoutes(merchant: MerchantId) {
   const routes = new Hono<AuthEnv>();
 
   routes.get("/", (c) => {
-    const body: GillResponse = {
-      prices: Object.entries(GILL_PRICES).map(([itemId, price]) => ({ itemId: itemId as ItemId, price: price! })),
+    const body: MerchantResponse = {
+      prices: Object.entries(MERCHANTS[merchant]).map(([itemId, price]) => ({ itemId: itemId as ItemId, price })),
     };
     return c.json(body);
   });
@@ -29,8 +29,8 @@ export function gillRoutes() {
       return apiError(c, 400, "bad_request", "Bad request");
     }
     if (!isSaleQuantity(input.quantity)) return apiError(c, 400, "bad_request", "Bad quantity");
-    const price = gillPrice(input.itemId);
-    if (price === null) return apiError(c, 400, "not_for_sale", "Gill doesn't buy that.");
+    const price = priceAt(merchant, input.itemId);
+    if (price === null) return apiError(c, 400, "not_for_sale", merchant === "gill" ? "Gill doesn't buy that." : "Rocky doesn't buy that.");
     const itemId = input.itemId as ItemId;
     const quantity = input.quantity;
     const farmId = c.get("farmId");

@@ -90,3 +90,5 @@ Tests: `backend/tests/game/inventory.test.ts`, `backend/tests/routes/inventory.t
 4. ~~Placeholder tables~~ Answered 2026-12-18: drop them now.
 5. **To confirm at approval:** item names, the Inventory pop-up text, the empty message, and
    the back row going to your page.
+
+Changed 2026-12-18 (spec 025): new characters also start with a Pickaxe. Existing characters are unchanged.

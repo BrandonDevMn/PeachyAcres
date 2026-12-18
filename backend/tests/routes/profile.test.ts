@@ -43,6 +43,7 @@ describe("AC-3: saving changes", () => {
       items: [
         { itemId: "gold", quantity: 10 },
         { itemId: "fishing-pole", quantity: 1 },
+        { itemId: "pickaxe", quantity: 1 }, // spec 025
       ],
     });
   });

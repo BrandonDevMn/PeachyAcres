@@ -1,0 +1,47 @@
+import type { Month } from "./types";
+
+// The seasonal mining tunnels, docs/specs/025-mining.md. Shared with the frontend for names and
+// pictures; the find rules live in src/game/mining.ts.
+
+export const TUNNELS = [
+  {
+    id: "sproutstone-tunnel",
+    month: "sprong",
+    name: "Sproutstone Tunnel",
+    line: "Roots, vines and pink crystals",
+    about: "An overgrown cavern filled with tangled roots, flowering vines, and sparkling pink crystals.",
+    jewel: "bloomstone",
+  },
+  {
+    id: "sizzlepeak-tunnel",
+    month: "soomer",
+    name: "Sizzlepeak Tunnel",
+    line: "Warm rocks and steaming cracks",
+    about: "A suspiciously warm tunnel with glowing orange rocks, steaming cracks, and shimmering red jewels.",
+    jewel: "sunburst-ruby",
+  },
+  {
+    id: "crumblebrook-tunnel",
+    month: "fumble",
+    name: "Crumblebrook Tunnel",
+    line: "Fallen leaves and giant mushrooms",
+    about: "A rustic cavern covered in fallen leaves, golden minerals, and oversized mushrooms.",
+    jewel: "amberleaf",
+  },
+  {
+    id: "shiverrock-tunnel",
+    month: "winturr",
+    name: "Shiverrock Tunnel",
+    line: "Icicles and frozen pools",
+    about: "A freezing cavern filled with icicles, frozen pools, and brilliant blue crystals.",
+    jewel: "frost-sapphire",
+  },
+] as const satisfies readonly { id: string; month: Month; name: string; line: string; about: string; jewel: string }[];
+
+export type Tunnel = (typeof TUNNELS)[number];
+export type TunnelId = Tunnel["id"];
+
+/** The tunnel open in a month. */
+export function tunnelFor(month: Month): Tunnel {
+  return TUNNELS.find((t) => t.month === month)!;
+}

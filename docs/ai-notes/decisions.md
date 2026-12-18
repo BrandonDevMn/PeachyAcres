@@ -2,6 +2,17 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Specs 025 mining and 026 Rocky; no dice on screen
+
+- User: mining copies fishing (10 energy, a tool, d100 51+ then d6; here 1-5 Stone, 6 the jewel);
+  new characters get a Pickaxe, existing ones don't. Rocky: Stone 2, jewels 50.
+- User: the dice tumbles made people dizzy. Now one rod cast or pickaxe swing (the tool's own
+  item icon, rotated with CSS, about 1 s) and only the result; the roll numbers are hidden (user's
+  choice). The server still rolls and sends `roll` and `d6` (compatibility).
+- One screen for both activities (`ActivityScreen` + `activities.ts`), one for both merchants
+  (`MerchantScreen` + `merchants.ts`), one server route for both merchants, and one atomic
+  energy-and-item helper (`routes/energy-action.ts`) for fishing and mining.
+
 ## 2026-12-18: Spec 024 player isolation
 
 - The user asked whether players are kept apart. They are by design (the session decides the

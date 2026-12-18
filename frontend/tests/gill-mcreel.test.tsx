@@ -2,7 +2,12 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import App from "../src/App";
-import GillScreen, { CATCHPHRASE, GREETINGS, NO_FISH } from "../src/components/GillScreen";
+import MerchantScreen from "../src/components/MerchantScreen";
+import { GILL_MCREEL } from "../src/merchants";
+
+const GREETINGS = GILL_MCREEL.greetings;
+const CATCHPHRASE = GILL_MCREEL.catchphrase;
+const NO_FISH = GILL_MCREEL.empty;
 import { GILL } from "../src/menus";
 import { ALL_ICONS } from "../src/icons";
 
@@ -71,7 +76,7 @@ describe("AC-1: Gill in Peachyville", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
     await userEvent.click(screen.getByRole("button", { name: /Go to Peachyville/ }));
-    const row = within(await screen.findByRole("list", { name: "People" })).getByRole("button");
+    const row = within(await screen.findByRole("list", { name: "People" })).getAllByRole("button")[0]!; // Rocky is second (spec 026)
     expect(row).toHaveTextContent("Gill McReel");
     expect(row).toHaveTextContent("Buys anything with fins");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/person-gill.png");
@@ -96,8 +101,8 @@ describe("AC-2: the greeting", () => {
     [0.99, 3],
   ])("random %s gives line %s", async (r, line) => {
     fakeServer([]);
-    render(<GillScreen onOffline={() => {}} random={() => r} />);
-    expect(screen.getByTestId("gill-says")).toHaveTextContent(GREETINGS[line]!);
+    render(<MerchantScreen merchant={GILL_MCREEL} onOffline={() => {}} random={() => r} />);
+    expect(screen.getByTestId("merchant-says")).toHaveTextContent(GREETINGS[line]!);
     await screen.findByText(NO_FISH);
   });
 });
@@ -142,7 +147,7 @@ describe("AC-8: after a sale", () => {
     await atGill();
     await userEvent.click(await screen.findByRole("button", { name: "Sell 1" }));
     await waitFor(() => expect(screen.getByTestId("gold")).toHaveTextContent("15"));
-    expect(screen.getByTestId("gill-says")).toHaveTextContent(CATCHPHRASE);
+    expect(screen.getByTestId("merchant-says")).toHaveTextContent(CATCHPHRASE);
     expect(screen.getByRole("listitem")).toHaveTextContent("Trout ×2");
     await userEvent.click(screen.getByRole("button", { name: "Sell all (10 Gold)" }));
     expect(await screen.findByText(NO_FISH)).toBeInTheDocument();
@@ -169,7 +174,7 @@ describe("AC-8: after a sale", () => {
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
     const offline = vi.fn();
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 500 })));
-    render(<GillScreen onOffline={offline} />);
+    render(<MerchantScreen merchant={GILL_MCREEL} onOffline={offline} />);
     await waitFor(() => expect(offline).toHaveBeenCalled());
   });
 });

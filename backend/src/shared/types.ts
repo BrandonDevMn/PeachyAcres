@@ -56,7 +56,7 @@ export interface CastResponse {
 // Gill McReel, docs/specs/023-gill-mcreel.md.
 
 export interface GillResponse {
-  /** What Gill pays per item, in Gold. */
+  /** What the merchant pays per item, in Gold. */
   prices: { itemId: import("./items").ItemId; price: number }[];
 }
 
@@ -72,6 +72,25 @@ export interface SaleResponse {
   goldEarned: number;
   /** The backpack after the sale. */
   items: import("./items").InventoryItem[];
+}
+
+/** Any town buyer's prices: Gill (spec 023) and Rocky (spec 026). */
+export type MerchantResponse = GillResponse;
+
+// Mining, docs/specs/025-mining.md.
+
+export interface SwingRequest {
+  tunnelId: import("./tunnels").TunnelId;
+}
+
+export interface SwingResponse {
+  /** The d100 roll, 1 to 100 (not shown on screen). */
+  roll: number;
+  /** On a find, the d6 that picked it; null on a miss. */
+  d6: number | null;
+  /** What was found, or null. */
+  find: import("./items").InventoryItem | null;
+  stats: PlayerStats;
 }
 
 // Sleep, docs/specs/022-sleep.md.
@@ -147,7 +166,8 @@ export type ErrorCode =
   | "out_of_season"
   | "not_for_sale"
   | "not_enough"
-  | "forbidden_origin";
+  | "forbidden_origin"
+  | "no_pickaxe";
 
 export interface ApiErrorBody {
   error: {

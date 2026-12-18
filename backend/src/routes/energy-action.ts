@@ -1,0 +1,35 @@
+import type { Context } from "hono";
+import type { AuthEnv } from "../auth/session";
+import type { InventoryItem } from "../shared/items";
+
+// Spend energy and maybe add an item, saved together: fishing (spec 020) and mining (spec 025).
+// Both statements carry the same "energy >= cost" condition and run in one D1 batch
+// (one transaction), so either both happen or neither does, and two actions at once can never
+// take energy below 0. Returns the character's row after, or null if there wasn't enough energy.
+export async function spendEnergyAndAdd(
+  c: Context<AuthEnv>,
+  farmId: string,
+  cost: number,
+  item: InventoryItem | null,
+): Promise<Record<string, number> | null> {
+  const statements = [];
+  if (item) {
+    statements.push(
+      c.env.DB.prepare(
+        `insert into inventory (farm_id, item_id, quantity)
+           select farm_id, ?, ? from characters where farm_id = ? and energy >= ?
+         on conflict (farm_id, item_id) do update set quantity = quantity + excluded.quantity`,
+      ).bind(item.itemId, item.quantity, farmId, cost),
+    );
+  }
+  statements.push(
+    c.env.DB.prepare("update characters set energy = energy - ? where farm_id = ? and energy >= ? returning *").bind(cost, farmId, cost),
+  );
+  const results = await c.env.DB.batch<Record<string, number>>(statements);
+  return results.at(-1)!.results[0] ?? null;
+}
+
+/** The stats columns of a returned row, for toStats(). */
+export function statColumns(row: Record<string, number>) {
+  return { energy: row.energy!, energyMax: row.energy_max!, health: row.health!, healthMax: row.health_max! };
+}

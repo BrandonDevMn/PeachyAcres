@@ -1,6 +1,6 @@
 # 026 Rocky McPebble, jewel merchant
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -41,13 +41,18 @@ Exactly like Gill (spec 023 rules 2 to 6), with:
 
 ## Acceptance criteria
 
-- [ ] AC-1: Peachyville lists Rocky after Gill; his page, bio pop-up and back row.
-- [ ] AC-2: The greeting is one of the four lines; the catchphrase after a sale; the no-rocks line.
-- [ ] AC-3: Prices: Stone 2, the four jewels 50; shape pinned.
-- [ ] AC-4: Sales move items out and Gold in together; can't oversell; refuses fish and tools.
-- [ ] AC-5: Both new routes have player-isolation cases (spec 024).
-- [ ] AC-6: Rocky's portrait is a pixel icon listed in `icons.ts`.
+- [x] AC-1: Peachyville lists Rocky after Gill; his page, bio pop-up and back row.
+- [x] AC-2: The greeting is one of the four lines; the catchphrase after a sale; the no-rocks line.
+- [x] AC-3: Prices: Stone 2, the four jewels 50; shape pinned.
+- [x] AC-4: Sales move items out and Gold in together; can't oversell; refuses fish and tools.
+- [x] AC-5: Both new routes have player-isolation cases (spec 024).
+- [x] AC-6: Rocky's portrait is a pixel icon listed in `icons.ts`.
+
+Tests: `backend/tests/game/merchants.test.ts`, `backend/tests/routes/rocky-mcpebble.test.ts`,
+`frontend/tests/rocky-mcpebble.test.tsx`, plus isolation cases. Code: `backend/src/game/merchants.ts`
+and `backend/src/routes/merchant.ts` (one route for Gill and Rocky), `frontend/src/merchants.ts` and
+`frontend/src/components/MerchantScreen.tsx`. Portrait: `frontend/scripts/draw-people.py`.
 
 ## Open questions
 
-1. **To confirm at approval:** the four greetings, the no-rocks line, and the portrait idea.
+None. Approved as written.

@@ -11,8 +11,10 @@ import type {
   CastRequest,
   CastResponse,
   SleepResponse,
-  GillResponse,
+  MerchantResponse,
   SaleRequest,
+  SwingRequest,
+  SwingResponse,
   SaleResponse,
 } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
@@ -174,19 +176,39 @@ export async function sleep(): Promise<SleepResponse> {
   return (await res.json()) as SleepResponse;
 }
 
-/** Gill's prices (spec 023): the server's, never the app's. */
-export async function getGillPrices(): Promise<GillResponse["prices"]> {
-  const res = await apiFetch("/me/gill");
-  if (!res.ok) throw new Error(`Gill failed: ${res.status}`);
-  return ((await res.json()) as GillResponse).prices;
+/** A town buyer's prices (specs 023, 026): the server's, never the app's. */
+export async function getMerchantPrices(merchant: "gill" | "rocky"): Promise<MerchantResponse["prices"]> {
+  const res = await apiFetch(`/me/${merchant}`);
+  if (!res.ok) throw new Error(`${merchant} failed: ${res.status}`);
+  return ((await res.json()) as MerchantResponse).prices;
 }
 
-/** Sell fish to Gill: the sale, or "not enough" if the backpack changed meanwhile. */
-export async function sellToGill(sale: SaleRequest): Promise<{ kind: "sold"; sale: SaleResponse } | { kind: "not_enough" }> {
-  const res = await post("/me/gill/sales", sale);
+/** Sell to a town buyer: the sale, or "not enough" if the backpack changed meanwhile. */
+export async function sellTo(
+  merchant: "gill" | "rocky",
+  sale: SaleRequest,
+): Promise<{ kind: "sold"; sale: SaleResponse } | { kind: "not_enough" }> {
+  const res = await post(`/me/${merchant}/sales`, sale);
   if (res.status === 409) return { kind: "not_enough" };
   if (!res.ok) throw new Error(`Sale failed: ${res.status}`);
   return { kind: "sold", sale: (await res.json()) as SaleResponse };
+}
+
+/** A pickaxe swing in a tunnel (spec 025): the result, or why the server said no. */
+export type SwingResult =
+  | { kind: "swing"; result: SwingResponse }
+  | { kind: "refused"; code: "no_pickaxe" | "too_tired" | "out_of_season"; message: string };
+
+export async function swingPick(tunnelId: SwingRequest["tunnelId"]): Promise<SwingResult> {
+  const res = await post("/me/mining/swings", { tunnelId } satisfies SwingRequest);
+  if (res.status === 409) {
+    const { error } = (await res.json()) as ApiErrorBody;
+    if (error.code === "no_pickaxe" || error.code === "too_tired" || error.code === "out_of_season") {
+      return { kind: "refused", code: error.code, message: error.message };
+    }
+  }
+  if (!res.ok) throw new Error(`Swing failed: ${res.status}`);
+  return { kind: "swing", result: (await res.json()) as SwingResponse };
 }
 
 export async function getFarm(): Promise<FarmProfile | null> {

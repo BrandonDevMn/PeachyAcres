@@ -72,7 +72,7 @@ describe("AC-4: a cast takes 10 energy and adds a trout on a catch", () => {
     for (let i = 0; i < 3; i++) await call(app, "POST", CASTS, cookie, CAST);
     expect(await state(farmId)).toEqual({ energy: 70, trout: 2, dayCount: 0 });
     const inv = (await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()) as { items: { itemId: string }[] };
-    expect(inv.items.map((i) => i.itemId)).toEqual(["gold", "fishing-pole", "trout"]);
+    expect(inv.items.map((i) => i.itemId)).toEqual(["gold", "fishing-pole", "trout", "pickaxe"]); // pickaxe after the fish: spec 025
   });
 });
 

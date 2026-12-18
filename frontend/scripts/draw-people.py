@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Draws the people of Peachyville as 48 x 48 pixel portraits into art/pixel. First: Gill McReel,
-the fish buyer (docs/specs/023-gill-mcreel.md): a jolly, bearded old angler in a yellow
-sou'wester, rosy nose, a big grin, and a fish peeking over his shoulder.
+"""Draws the people of Peachyville as 48 x 48 pixel portraits into art/pixel: Gill McReel, the
+fish buyer (docs/specs/023-gill-mcreel.md), a jolly, bearded old angler in a yellow sou'wester with
+a fish peeking over his shoulder; and Rocky McPebble, the jewel merchant (spec 026).
 
 Run from the repo root:  python3 frontend/scripts/draw-people.py
 then python3 frontend/scripts/make-pixel-icons.py. Hand-made art can replace it."""
@@ -83,5 +83,55 @@ def gill():
     Image.fromarray(rgba, "RGBA").save(PIXEL / "person-gill.png")
 
 
+def rocky():
+    """Rocky McPebble (spec 026): wild grey hair, round glasses, a magnifying glass, and Gerald the
+    pebble (with a tiny smile) in his palm."""
+    rgba = np.zeros((48, 48, 4), np.uint8)
+    inside = tile()
+    rgba[inside] = (186, 164, 130, 255)                   # sandstone backdrop
+    rgba[inside & (yy > 38)] = (160, 138, 104, 255)
+    coat = ellipse(24, 50, 20, 14) & inside
+    rgba[coat] = (122, 92, 58, 255)                       # field jacket
+    rgba[coat & (np.abs(xx - 24) <= 1)] = (90, 66, 40, 255)
+    hair = ellipse(24, 15, 15, 10) | ellipse(10, 20, 5, 6) | ellipse(38, 20, 5, 6)
+    for x0 in range(10, 40, 5):
+        hair |= poly([(x0, 10), (x0 + 3, 2 + (x0 % 3)), (x0 + 5, 10)])
+    rgba[hair] = (214, 214, 220, 255)
+    face = ellipse(24, 24, 10, 11)
+    rgba[face] = (240, 200, 166, 255)
+    # Round glasses with big eyes behind them.
+    for cx in (19, 29):
+        lens = ellipse(cx, 23, 4, 4)
+        rgba[lens] = (230, 244, 250, 255)
+        rgba[ring(lens)] = (60, 50, 46, 255)
+        rgba[22:24, cx - 1:cx + 1] = (40, 30, 30, 255)
+    rgba[23, 23:26] = (60, 50, 46, 255)
+    # A huge excited grin.
+    grin = ellipse(24, 30, 5, 2.5) & (yy >= 30)
+    rgba[grin] = (150, 50, 50, 255)
+    rgba[30, 20:29] = (255, 255, 255, 255)
+    rgba[ellipse(15, 28, 1.6, 1.2)] = (240, 150, 140, 255)
+    rgba[ellipse(33, 28, 1.6, 1.2)] = (240, 150, 140, 255)
+    # Magnifying glass held up on the right.
+    lens = ellipse(39, 32, 5, 5)
+    rgba[poly([(35, 36), (37, 38), (31, 45), (29, 43)])] = (110, 70, 40, 255)
+    rgba[lens] = (200, 236, 250, 255)
+    rgba[ring(lens)] = (200, 160, 60, 255)
+    rgba[30, 37:39] = (255, 255, 255, 255)
+    # Gerald the pebble, in his left hand.
+    hand = ellipse(11, 41, 5, 3)
+    rgba[hand] = (240, 200, 166, 255)
+    gerald = ellipse(11, 37, 4, 3)
+    rgba[gerald] = (150, 148, 142, 255)
+    rgba[36, 10] = rgba[36, 12] = (30, 30, 30, 255)
+    rgba[38, 10:13] = (30, 30, 30, 255)
+    figure = face | hair | coat | lens | hand | gerald
+    rgba[ring(figure) & inside & ~(rgba[..., 3] == 0)] = rgba[ring(figure) & inside & ~(rgba[..., 3] == 0)]
+    rgba[ring(face | hair | coat | hand | gerald) & inside] = (*INK, 255)
+    rgba[ring(inside)] = (0, 0, 0, 0)
+    Image.fromarray(rgba, "RGBA").save(PIXEL / "person-rocky.png")
+
+
 if __name__ == "__main__":
     gill()
+    rocky()

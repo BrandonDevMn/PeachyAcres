@@ -27,7 +27,7 @@ function pngInfo(file: string) {
 
 describe("AC-1: one folder, one list", () => {
   it("has exactly one icon file per listed icon", () => {
-    expect(ALL_ICONS).toHaveLength(54); // 33 + 2 stats (018) + 4 months (019) + 3 fishing (020) + 9 ponds, fish, d6 (021) + bed, moon (022) + Gill (023)
+    expect(ALL_ICONS).toHaveLength(64); // 33 + 2 stats (018) + 4 months (019) + 2 fishing (020) + 8 ponds and fish (021) + bed, moon (022) + Gill (023) + 12 mining (025) + Rocky (026); dice removed
     expect(readdirSync(iconsDir).sort()).toEqual(ALL_ICONS.map((id) => `${id}.png`).sort());
   });
 

@@ -11,6 +11,13 @@ export const ITEMS = [
   { id: "sunburn-trout", name: "Sunburn Trout" },
   { id: "pumpkin-perch", name: "Pumpkin Perch" },
   { id: "frostbite-flounder", name: "Frostbite Flounder" },
+  // Mining, docs/specs/025-mining.md: the tool, Stone, and each tunnel's jewel.
+  { id: "pickaxe", name: "Pickaxe" },
+  { id: "stone", name: "Stone" },
+  { id: "bloomstone", name: "Bloomstone" },
+  { id: "sunburst-ruby", name: "Sunburst Ruby" },
+  { id: "amberleaf", name: "Amberleaf" },
+  { id: "frost-sapphire", name: "Frost Sapphire" },
 ] as const;
 
 export type ItemId = (typeof ITEMS)[number]["id"];

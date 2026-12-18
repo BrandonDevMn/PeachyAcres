@@ -3,12 +3,15 @@ import type { Character, FarmProfile, GameDate } from "@shared/types";
 import { OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getSession, prefetchInventory } from "./api";
 import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
-import { BACK_TO, PAGES, farmMenu, pondMenu, type Page } from "./menus";
+import { BACK_TO, PAGES, farmMenu, pondMenu, tunnelMenu, type Page } from "./menus";
 import { pondFor } from "@shared/ponds";
 import { farmIcon, menuIcon, personIcon } from "./icons";
 import ShareButton from "./components/ShareButton";
-import FishingScreen from "./components/FishingScreen";
-import GillScreen from "./components/GillScreen";
+import ActivityScreen from "./components/ActivityScreen";
+import MerchantScreen from "./components/MerchantScreen";
+import { fishingAt, miningAt } from "./activities";
+import { GILL_MCREEL, ROCKY_MCPEBBLE } from "./merchants";
+import { tunnelFor } from "@shared/tunnels";
 import ConfirmDialog from "./components/ConfirmDialog";
 import { Morning, Night } from "./components/SleepNight";
 import { dateFromDayCount, formatDate } from "./calendar";
@@ -182,12 +185,15 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const inMenu = (status === "online" || status === "closed") && player;
   // Spec 021: the open pond is the one for the player's month (Sprong until time moves).
   const pond = pondFor(player?.date?.month ?? "sprong");
+  const tunnel = tunnelFor(player?.date?.month ?? "sprong"); // spec 025, the same way
   const config =
     page === "farm" && farm
       ? farmMenu({ name: farm.name, iconSrc: farmIcon(farm.iconId) })
       : page === "pond"
         ? pondMenu(pond)
-        : PAGES[page];
+        : page === "tunnel"
+          ? tunnelMenu(tunnel)
+          : PAGES[page];
   const menu: MenuBar | undefined = inMenu
     ? {
         name: page === "player" ? player.userName : config.info.name,
@@ -298,6 +304,14 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 onClick={() => go("fishing")}
               />
             </li>
+            <li>
+              <MenuItemRow
+                iconSrc={menuIcon("mining")}
+                name="Go mining"
+                description="Tunnels to swing a pick in"
+                onClick={() => go("mining")}
+              />
+            </li>
           </ul>
           <p className="pt-4 text-center text-sm text-stone-600">More paths coming soon.</p>
         </section>
@@ -349,10 +363,10 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               </ul>
               <p className="pt-1 text-center text-sm text-stone-600">A new pond opens each season.</p>
             </>
-          ) : page === "pond" ? (
-            <FishingScreen
-              key={pond.id}
-              pond={pond}
+          ) : page === "pond" || page === "tunnel" ? (
+            <ActivityScreen
+              key={page === "pond" ? pond.id : tunnel.id}
+              activity={page === "pond" ? fishingAt(pond) : miningAt(tunnel)}
               stats={player!.stats}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onRefresh={() => {
@@ -362,6 +376,15 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               }}
               onOffline={goOffline}
             />
+          ) : page === "mining" ? (
+            <>
+              <ul aria-label="Tunnels" className="flex flex-col gap-3">
+                <li>
+                  <MenuItemRow iconSrc={menuIcon(tunnel.id)} name={tunnel.name} description={tunnel.line} onClick={() => go("tunnel")} />
+                </li>
+              </ul>
+              <p className="pt-1 text-center text-sm text-stone-600">A new tunnel opens each season.</p>
+            </>
           ) : page === "inventory" ? (
             <InventoryGrid onOffline={goOffline} />
           ) : page === "profile" ? (
@@ -376,9 +399,12 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               <li>
                 <MenuItemRow iconSrc={personIcon("gill")} name="Gill McReel" description="Buys anything with fins" onClick={() => go("gill")} />
               </li>
+              <li>
+                <MenuItemRow iconSrc={personIcon("rocky")} name="Rocky McPebble" description="Buys stone and jewels" onClick={() => go("rocky")} />
+              </li>
             </ul>
-          ) : page === "gill" ? (
-            <GillScreen onOffline={goOffline} />
+          ) : page === "gill" || page === "rocky" ? (
+            <MerchantScreen key={page} merchant={page === "gill" ? GILL_MCREEL : ROCKY_MCPEBBLE} onOffline={goOffline} />
           ) : page === "farm" ? (
             // Spec 022 rule 1: the farm's first action.
             <ul aria-label="Farm" className="flex flex-col gap-3">

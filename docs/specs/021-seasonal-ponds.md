@@ -27,6 +27,15 @@ season.
 - **Show a d6 tumble:** after the two d10s land on a catch, a d6 tumbles for about a second, then
   the fish is revealed.
 
+## Changed 2026-12-18: no dice on screen
+
+The dice tumbles made players dizzy (user's report). The screen now shows one simple motion,
+about 1 second: a fishing rod being cast (fishing) or a pickaxe swing (mining). Then only the
+result shows: the catch or find with its picture, or the miss line. **The roll numbers are not
+shown** (user's choice). The server rolls exactly as before and still sends `roll` and `d6` in
+its answer (compatibility rule 1); the app just doesn't display them. Reduce Motion: no motion,
+the result fades in after a short pause.
+
 ## Rules
 
 Unchanged from spec 020: a cast costs 10 energy, caught or not; a Fishing pole is needed (never
