@@ -16,6 +16,8 @@ fishing pole.
   (`008-gold-reference.png`, a gold coin with a sprout) and a fishing pole
   (`008-fishing-pole-reference.png`).
 - **Gold is an item like any other:** a stack of "Gold" in the item list, quantity 10.
+- **Your page lists "Inventory"** as a row (backpack icon). It opens the Inventory menu, which
+  shows your items as a **grid of tiles** (icon with a count).
 
 ## Rules
 
@@ -35,7 +37,7 @@ Written once the open questions are answered.
 ## Open questions
 
 1. ~~Gold~~ Answered 2026-12-18: an item like any other.
-2. How the inventory looks and opens from the player page.
+2. ~~How it looks~~ Answered 2026-12-18: an Inventory row on your page opens a grid of item tiles.
 3. Do existing characters get the starting items too?
 4. The placeholder tables from migration 0001: drop them, or leave them?
 5. Item names and descriptions.
