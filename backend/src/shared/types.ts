@@ -38,12 +38,15 @@ export interface PlayerStats {
 // Fishing, docs/specs/020-fishing.md.
 
 export interface CastRequest {
-  spotId: "trout-pond";
+  /** A seasonal pond (spec 021); "trout-pond" is kept for old pages and means this season's pond. */
+  spotId: import("./ponds").PondId | "trout-pond";
 }
 
 export interface CastResponse {
   /** The d100 roll, 1 to 100. */
   roll: number;
+  /** On a catch, the d6 that picked the fish (spec 021); null on a miss. */
+  d6: number | null;
   /** What was caught, or null. */
   catch: import("./items").InventoryItem | null;
   /** Energy and health after the cast. */
@@ -110,7 +113,8 @@ export type ErrorCode =
   | "client_outdated"
   | "rate_limited"
   | "no_fishing_pole"
-  | "too_tired";
+  | "too_tired"
+  | "out_of_season";
 
 export interface ApiErrorBody {
   error: {

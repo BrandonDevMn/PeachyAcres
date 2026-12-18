@@ -3,14 +3,15 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { CALM_MS, TUMBLE_MS } from "../src/components/FishingScreen";
-import { FISHING, TROUT_POND } from "../src/menus";
+import { FISHING, pondMenu } from "../src/menus";
+import { PONDS, pondFor } from "@shared/ponds";
 import { ALL_ICONS, SCENES } from "../src/icons";
 import { ITEMS } from "@shared/items";
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
-// Covers docs/specs/020-fishing.md, AC-1, AC-2, AC-5, AC-6, AC-8, AC-9, AC-11 and AC-12 (browser
-// side). AC-3, AC-4, AC-7 and AC-10 are in backend/tests.
+// Covers docs/specs/020-fishing.md AC-1, AC-2, AC-5, AC-6, AC-8, AC-9, AC-11 and AC-12 and
+// 021-seasonal-ponds.md AC-1 and AC-7 to AC-9 (browser side). The rest is in backend/tests.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
@@ -20,6 +21,9 @@ type Server = {
   energy: number;
   items: { itemId: string; quantity: number }[];
   rolls: number[];
+  /** The d6 on each catch, in order. */
+  d6s: number[];
+  month: string;
   casts: number;
   /** Answer casts with this instead (409s, failures). */
   castAnswer?: () => Response | Promise<Response>;
@@ -33,7 +37,9 @@ function fakeServer(start: Partial<Server> = {}): Server {
       { itemId: "fishing-pole", quantity: 1 },
     ],
     rolls: [74],
+    d6s: [2],
     casts: 0,
+    month: "sprong",
     ...start,
   };
   const stats = () => ({ energy: { current: s.energy, max: 100 }, health: { current: 10, max: 10 } });
@@ -42,23 +48,26 @@ function fakeServer(start: Partial<Server> = {}): Server {
     vi.fn(async (url: string, init?: RequestInit) => {
       if (url === "/api/v1/me") return Response.json({ signedIn: true });
       if (url === "/api/v1/me/character")
-        return Response.json({ character: { userName: "SunnyPeach42", iconId: "fox", stats: stats(), date: { dayCount: 0, year: 1, month: "sprong", day: 1 } } });
+        return Response.json({ character: { userName: "SunnyPeach42", iconId: "fox", stats: stats(), date: { dayCount: 0, year: 1, month: s.month, day: 1 } } });
       if (url === "/api/v1/me/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
       if (url === "/api/v1/me/inventory") return Response.json({ items: s.items });
       if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
       if (url === "/api/v1/me/fishing/casts" && init?.method === "POST") {
         s.casts++;
         if (s.castAnswer) return s.castAnswer();
-        expect(JSON.parse(String(init.body))).toEqual({ spotId: "trout-pond" });
+        const { spotId } = JSON.parse(String(init.body)) as { spotId: string };
+        const pond = PONDS.find((p) => p.id === spotId)!;
+        expect(pond.month).toBe(s.month);
         const roll = s.rolls[(s.casts - 1) % s.rolls.length]!;
         s.energy -= 10;
-        const caught = roll >= 51;
-        if (caught) {
-          const t = s.items.find((i) => i.itemId === "trout");
+        const d6 = roll >= 51 ? s.d6s.shift() ?? 1 : null;
+        const itemId = d6 === null ? null : d6 >= 5 ? pond.fish : "trout";
+        if (itemId) {
+          const t = s.items.find((i) => i.itemId === itemId);
           if (t) t.quantity++;
-          else s.items.push({ itemId: "trout", quantity: 1 });
+          else s.items.push({ itemId, quantity: 1 });
         }
-        return Response.json({ roll, catch: caught ? { itemId: "trout", quantity: 1 } : null, stats: stats() });
+        return Response.json({ roll, d6, catch: itemId ? { itemId, quantity: 1 } : null, stats: stats() });
       }
       throw new Error(`unexpected ${url}`);
     }),
@@ -77,8 +86,8 @@ async function atCrossroads() {
 async function atPond() {
   await atCrossroads();
   await userEvent.click(screen.getByRole("button", { name: /Go fishing/ }));
-  await userEvent.click(await screen.findByRole("button", { name: /Trout pond/ }));
-  await screen.findByRole("heading", { name: "Trout pond" });
+  await userEvent.click(await screen.findByRole("button", { name: /Puddlewick Pond/ }));
+  await screen.findByRole("heading", { name: "Puddlewick Pond" });
   await waitFor(() => expect(fishButton()).toBeEnabled());
 }
 
@@ -98,16 +107,19 @@ describe("AC-1: the Go fishing path", () => {
     expect(within(bar()).getByRole("heading", { name: "Go fishing" })).toBeInTheDocument();
     await userEvent.click(within(bar()).getByRole("button", { name: "About fishing" }));
     expect(screen.getByRole("dialog", { name: "Go fishing" })).toHaveTextContent(FISHING.info);
-    expect(FISHING.info).toBe("Places to fish. Each cast costs 10 energy, and you need a fishing pole. More spots are coming soon.");
+    expect(FISHING.info).toBe(
+      "Each season has its own pond, with trout and one fish you can only catch there. Each cast costs 10 energy, and you need a fishing pole.",
+    );
     await userEvent.click(screen.getByRole("button", { name: "Got it" }));
     const main = screen.getByRole("main");
     expect(within(main).getAllByRole("button")[0]).toBe(within(main).getByRole("button", { name: "Back to the Crossroads" }));
+    // Spec 021 AC-1: only this season's pond.
     const spots = within(screen.getByRole("list", { name: "Fishing spots" })).getAllByRole("button");
     expect(spots).toHaveLength(1);
-    expect(spots[0]).toHaveTextContent("Trout pond");
-    expect(spots[0]).toHaveTextContent("Calm water, full of trout");
-    expect(spots[0]!.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-trout-pond.png");
-    expect(screen.getByText("More spots coming soon.")).toBeInTheDocument();
+    expect(spots[0]).toHaveTextContent("Puddlewick Pond");
+    expect(spots[0]).toHaveTextContent("Spring rain and lily blossoms");
+    expect(spots[0]!.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-puddlewick-pond.png");
+    expect(screen.getByText("A new pond opens each season.")).toBeInTheDocument();
   });
 });
 
@@ -120,13 +132,15 @@ describe("AC-2: the pond screen", () => {
     expect(within(main).getAllByRole("button")[0]).toBe(back);
     const pond = screen.getByTestId("pond");
     expect(pond.className).toContain("h-[40vh]");
-    expect(within(pond).getByRole("img", { name: "The Trout pond" })).toHaveAttribute("src", "/scenes/trout-pond-1.png");
-    expect(screen.getByTestId("pond-ripple")).toHaveAttribute("src", "/scenes/trout-pond-2.png");
+    expect(within(pond).getByRole("img", { name: "Puddlewick Pond" })).toHaveAttribute("src", "/scenes/puddlewick-pond-1.png");
+    expect(screen.getByTestId("pond-ripple")).toHaveAttribute("src", "/scenes/puddlewick-pond-2.png");
     expect(pond.compareDocumentPosition(fishButton())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(fishButton()).toHaveTextContent("10 energy");
     expect(fishButton().className).toContain("min-h-11");
-    await userEvent.click(within(bar()).getByRole("button", { name: "About the Trout pond" }));
-    expect(screen.getByRole("dialog", { name: "Trout pond" })).toHaveTextContent(TROUT_POND.info);
+    await userEvent.click(within(bar()).getByRole("button", { name: "About Puddlewick Pond" }));
+    expect(screen.getByRole("dialog", { name: "Puddlewick Pond" })).toHaveTextContent(
+      "Cast a line for 10 energy. Roll 51 or higher to catch a fish: usually a trout, sometimes a Bloom Bass.",
+    );
     await userEvent.click(screen.getByRole("button", { name: "Got it" }));
     await userEvent.click(back);
     expect(await screen.findByRole("list", { name: "Fishing spots" })).toBeInTheDocument();
@@ -134,17 +148,22 @@ describe("AC-2: the pond screen", () => {
 });
 
 describe("AC-8: a cast", () => {
-  it("tumbles the dice about a second, then shows the roll and the catch; energy drops by 10", async () => {
+  it("tumbles the d10s about a second, shows the roll, then the d6, then the catch; energy drops by 10", async () => {
     reduceMotion(false);
-    fakeServer({ rolls: [74] });
+    fakeServer({ rolls: [74], d6s: [3] });
     await atPond();
     const started = Date.now();
     await userEvent.click(fishButton());
     expect(screen.getByTestId("dice").querySelectorAll("img.dice-tumble")).toHaveLength(2);
     expect(fishButton()).toBeDisabled();
-    expect(await screen.findByText("You caught a Trout!", {}, { timeout: 3000 })).toBeInTheDocument();
-    expect(Date.now() - started).toBeGreaterThanOrEqual(TUMBLE_MS - 50);
+    // 021 rule 4: the d100 shows while the d6 tumbles.
+    expect(await screen.findByTestId("d6", {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(screen.getByTestId("roll")).toHaveTextContent("74");
     expect(screen.queryByTestId("dice")).not.toBeInTheDocument();
+    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("90/100");
+    expect(await screen.findByText("You caught a Trout!", {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(Date.now() - started).toBeGreaterThanOrEqual(2 * TUMBLE_MS - 50);
+    expect(screen.getByTestId("d6-roll")).toHaveTextContent("3");
     expect(screen.getByTestId("roll")).toHaveTextContent("74");
     expect(screen.getByRole("status").querySelector("img")?.getAttribute("src")).toBe("/icons/item-trout.png");
     expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("90/100");
@@ -157,6 +176,8 @@ describe("AC-8: a cast", () => {
     await userEvent.click(fishButton());
     expect(await screen.findByText("Nothing bit. Try again.")).toBeInTheDocument();
     expect(screen.getByTestId("roll")).toHaveTextContent("50");
+    expect(screen.queryByTestId("d6")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("d6-roll")).not.toBeInTheDocument();
     expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("90/100");
   });
 
@@ -177,10 +198,10 @@ describe("AC-8: a cast", () => {
     await atPond();
     await userEvent.click(fishButton());
     await userEvent.click(screen.getByRole("button", { name: "Back to Go fishing" }));
-    await act(() => new Promise((r) => setTimeout(r, CALM_MS + 50)));
+    await act(() => new Promise((r) => setTimeout(r, 2 * CALM_MS + 50)));
     expect(screen.queryByText("You caught a Trout!")).not.toBeInTheDocument();
     server.castAnswer = () => new Response("", { status: 500 });
-    await userEvent.click(screen.getByRole("button", { name: /Trout pond/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Puddlewick Pond/ }));
     await waitFor(() => expect(fishButton()).toBeEnabled());
     await userEvent.click(fishButton());
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
@@ -192,7 +213,7 @@ describe("AC-5: too tired", () => {
     fakeServer({ energy: 9 });
     await atCrossroads();
     await userEvent.click(screen.getByRole("button", { name: /Go fishing/ }));
-    await userEvent.click(await screen.findByRole("button", { name: /Trout pond/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /Puddlewick Pond/ }));
     expect(await screen.findByText("Too tired to fish. You need 10 energy.")).toBeInTheDocument();
     expect(fishButton()).toBeDisabled();
   });
@@ -217,7 +238,7 @@ describe("AC-6: no fishing pole", () => {
     fakeServer({ items: [{ itemId: "gold", quantity: 10 }] });
     await atCrossroads();
     await userEvent.click(screen.getByRole("button", { name: /Go fishing/ }));
-    await userEvent.click(await screen.findByRole("button", { name: /Trout pond/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /Puddlewick Pond/ }));
     expect(await screen.findByText("You need a fishing pole.")).toBeInTheDocument();
     expect(fishButton()).toBeDisabled();
   });
@@ -241,7 +262,7 @@ describe("AC-6: no fishing pole", () => {
     await userEvent.click(screen.getByRole("button", { name: /Go fishing/ }));
     server.items = null as unknown as Server["items"];
     vi.mocked(fetch).mockImplementationOnce(async () => new Response("", { status: 500 }));
-    await userEvent.click(await screen.findByRole("button", { name: /Trout pond/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /Puddlewick Pond/ }));
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
   });
 });
@@ -249,15 +270,23 @@ describe("AC-6: no fishing pole", () => {
 describe("AC-9: the trout in the inventory", () => {
   it("shows after the Fishing pole", async () => {
     reduceMotion(true);
-    fakeServer({ rolls: [88] });
+    fakeServer({ rolls: [88, 90], d6s: [1, 6] });
     await atPond();
     await userEvent.click(fishButton());
     await screen.findByText("You caught a Trout!");
+    await userEvent.click(fishButton());
+    await screen.findByText("You caught a Bloom Bass!");
     await userEvent.click(within(bar()).getByRole("button", { name: "Open your page" }));
     await userEvent.click(await screen.findByRole("button", { name: /Inventory/ }));
     const tiles = await screen.findAllByRole("listitem");
-    expect(tiles.map((t) => t.textContent)).toEqual([expect.stringContaining("Gold"), expect.stringContaining("Fishing pole"), expect.stringContaining("Trout")]);
-    expect(ITEMS.map((i) => i.id)).toEqual(["gold", "fishing-pole", "trout"]);
+    expect(tiles.map((t) => t.textContent)).toEqual([
+      expect.stringContaining("Gold"),
+      expect.stringContaining("Fishing pole"),
+      expect.stringContaining("Trout"),
+      expect.stringContaining("Bloom Bass"),
+    ]);
+    // 021 AC-8: the seasonal fish come after Trout.
+    expect(ITEMS.map((i) => i.id)).toEqual(["gold", "fishing-pole", "trout", "bloom-bass", "sunburn-trout", "pumpkin-perch", "frostbite-flounder"]);
   });
 });
 
@@ -279,14 +308,60 @@ describe("AC-11: Reduce Motion", () => {
 });
 
 describe("AC-12: the pictures", () => {
-  it("the four new icons are listed; the pond scene has two frames on disk", () => {
-    expect(ALL_ICONS).toEqual(expect.arrayContaining(["menu-fishing", "menu-trout-pond", "item-trout", "game-d10"]));
-    expect(SCENES).toEqual(["trout-pond-1", "trout-pond-2"]);
+  it("the icons are listed, the Trout pond's are gone, and each pond has two frames on disk", () => {
+    expect(ALL_ICONS).toEqual(
+      expect.arrayContaining([
+        "menu-fishing",
+        "item-trout",
+        "game-d10",
+        "game-d6",
+        ...PONDS.map((p) => `menu-${p.id}`),
+        ...PONDS.map((p) => `item-${p.fish}`),
+      ]),
+    );
+    expect(ALL_ICONS).not.toContain("menu-trout-pond");
+    expect(SCENES).toEqual(PONDS.flatMap((p) => [`${p.id}-1`, `${p.id}-2`]));
     for (const id of SCENES) {
       const file = path.join(import.meta.dirname, `../public/scenes/${id}.png`);
       expect(statSync(file).size).toBeLessThan(10_000);
       const png = readFileSync(file);
       expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([128, 120]);
     }
+  });
+});
+
+describe("021 AC-1: the pond follows the season", () => {
+  it.each(PONDS.map((p) => [p.month, p.name, p.line] as const))("in %s, Go fishing lists %s", async (month, name, line) => {
+    fakeServer({ month });
+    await atCrossroads();
+    await userEvent.click(screen.getByRole("button", { name: /Go fishing/ }));
+    const spots = within(await screen.findByRole("list", { name: "Fishing spots" })).getAllByRole("button");
+    expect(spots).toHaveLength(1);
+    expect(spots[0]).toHaveTextContent(name);
+    expect(spots[0]).toHaveTextContent(line);
+  });
+
+  it("each pond's own fish, its name and pop-up", async () => {
+    reduceMotion(true);
+    fakeServer({ month: "winturr", rolls: [97], d6s: [6] });
+    await atCrossroads();
+    await userEvent.click(screen.getByRole("button", { name: /Go fishing/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /Shiverdeep Pond/ }));
+    await waitFor(() => expect(fishButton()).toBeEnabled());
+    await userEvent.click(fishButton());
+    expect(await screen.findByText("You caught a Frostbite Flounder!")).toBeInTheDocument();
+    expect(screen.getByRole("status").querySelector("img")?.getAttribute("src")).toBe("/icons/item-frostbite-flounder.png");
+    expect(pondMenu(pondFor("fumble")).info.info).toBe(
+      "Cast a line for 10 energy. Roll 51 or higher to catch a fish: usually a trout, sometimes a Pumpkin Perch.",
+    );
+  });
+
+  it("an out-of-season answer shows its message", async () => {
+    reduceMotion(true);
+    const server = fakeServer();
+    await atPond();
+    server.castAnswer = () => Response.json({ error: { code: "out_of_season", message: "This pond is closed until Sprong." } }, { status: 409 });
+    await userEvent.click(fishButton());
+    expect(await screen.findByText("This pond is closed until Sprong.")).toBeInTheDocument();
   });
 });

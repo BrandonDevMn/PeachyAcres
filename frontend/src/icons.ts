@@ -1,6 +1,7 @@
 import { FARM_ICONS } from "@shared/farm-icons";
 import { ICON_IDS } from "@shared/icons";
 import { ITEMS } from "@shared/items";
+import { PONDS, type PondId } from "@shared/ponds";
 
 // Every in-game icon, docs/specs/012-pixel-icons.md. Each id is a 48 x 48 pixel-art PNG in
 // /icons/<id>.png, built by frontend/scripts/make-pixel-icons.py. Screens ask for icons by id.
@@ -12,9 +13,12 @@ export const MENU_ICONS = [
   "inventory",
   "profile",
   "settings",
-  // Spec 020.
+  // Spec 020, and the seasonal ponds of spec 021.
   "fishing",
-  "trout-pond",
+  "puddlewick-pond",
+  "sizzlewater-pond",
+  "tumbleleaf-pond",
+  "shiverdeep-pond",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 
@@ -23,7 +27,7 @@ export const STAT_ICONS = ["energy", "health"] as const;
 export type StatIcon = (typeof STAT_ICONS)[number];
 
 /** Pieces of mini games: the d10 die, docs/specs/020-fishing.md. */
-export const GAME_ICONS = ["d10"] as const;
+export const GAME_ICONS = ["d10", "d6"] as const;
 export type GameIcon = (typeof GAME_ICONS)[number];
 
 /** The months, docs/specs/019-calendar.md. */
@@ -50,9 +54,9 @@ export const ALL_ICONS: readonly string[] = [
   ...ICON_IDS.map((id) => `character-${id}`),
 ];
 
-/** Bigger pixel-art scenes (not 48 x 48), in /scenes/. The Trout pond has two frames (spec 020). */
-export const SCENES = ["trout-pond-1", "trout-pond-2"] as const;
-export type Scene = (typeof SCENES)[number];
+/** Bigger pixel-art scenes (not 48 x 48), in /scenes/: two frames per seasonal pond (spec 021). */
+export const SCENES = PONDS.flatMap((p) => [`${p.id}-1`, `${p.id}-2`] as const);
+export type Scene = `${PondId}-${1 | 2}`;
 export const sceneSrc = (id: Scene) => `/scenes/${id}.png`;
 
 /** Every picture the game loads up front (spec 014 rule 1): the icons and the scenes. */

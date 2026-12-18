@@ -1,3 +1,5 @@
+import { ITEMS } from "@shared/items";
+import type { Pond } from "@shared/ponds";
 import { menuIcon } from "./icons";
 
 // Menu screens and their pop-up texts, docs/specs/005-menus-crossroads.md,
@@ -61,18 +63,26 @@ export const PROFILE: MenuInfo = {
 export const FISHING: MenuInfo = {
   name: "Go fishing",
   aboutLabel: "About fishing",
-  info: "Places to fish. Each cast costs 10 energy, and you need a fishing pole. More spots are coming soon.",
+  info: "Each season has its own pond, with trout and one fish you can only catch there. Each cast costs 10 energy, and you need a fishing pole.",
 };
 
-export const TROUT_POND: MenuInfo = {
-  name: "Trout pond",
-  aboutLabel: "About the Trout pond",
-  info: "Cast a line for 10 energy. Roll 51 or higher and you catch a trout.",
-};
+/** A seasonal pond's menu (spec 021 rule 2). */
+export function pondMenu(pond: Pond): PageConfig {
+  const fish = ITEMS.find((i) => i.id === pond.fish)!.name;
+  return {
+    info: {
+      name: pond.name,
+      aboutLabel: `About ${pond.name}`,
+      info: `Cast a line for 10 energy. Roll 51 or higher to catch a fish: usually a trout, sometimes a ${fish}.`,
+    },
+    iconSrc: menuIcon(pond.id),
+    parent: "fishing",
+  };
+}
 
 export const SOURCE_CODE_URL = "https://github.com/BrandonDevMn/PeachyAcres";
 
-export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "trout-pond" | "inventory" | "profile" | "settings" | "info";
+export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   info: MenuInfo;
@@ -87,7 +97,8 @@ export const PAGES: Record<Page, PageConfig> = {
   // The farm menu takes its name and picture from the player's farm (spec 017); see farmMenu().
   farm: { info: { name: "Your farm", aboutLabel: "About your farm", info: "" }, iconSrc: "", parent: "crossroads" },
   fishing: { info: FISHING, iconSrc: menuIcon("fishing"), parent: "crossroads" },
-  "trout-pond": { info: TROUT_POND, iconSrc: menuIcon("trout-pond"), parent: "fishing" },
+  // The pond menu takes its name and picture from this season's pond (spec 021); see pondMenu().
+  pond: { info: { name: "Pond", aboutLabel: "About the pond", info: "" }, iconSrc: "", parent: "fishing" },
   peachyville: { info: PEACHYVILLE, iconSrc: menuIcon("peachyville"), parent: "crossroads" },
   inventory: { info: INVENTORY, iconSrc: menuIcon("inventory"), parent: "player" },
   profile: { info: PROFILE, iconSrc: menuIcon("profile"), parent: "player" },

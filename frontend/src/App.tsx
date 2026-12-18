@@ -3,7 +3,8 @@ import type { Character, FarmProfile } from "@shared/types";
 import { OUTDATED_EVENT, RATE_LIMITED_EVENT, getCharacter, getFarm, getHealth, getSession, prefetchInventory } from "./api";
 import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
-import { BACK_TO, PAGES, farmMenu, type Page } from "./menus";
+import { BACK_TO, PAGES, farmMenu, pondMenu, type Page } from "./menus";
+import { pondFor } from "@shared/ponds";
 import { farmIcon, menuIcon } from "./icons";
 import ShareButton from "./components/ShareButton";
 import FishingScreen from "./components/FishingScreen";
@@ -159,7 +160,14 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // Menu screens get the menu top bar (spec 005). Each page's icon, pop-up text and back row come
   // from PAGES in menus.ts (specs 006 to 008).
   const inMenu = (status === "online" || status === "closed") && player;
-  const config = page === "farm" && farm ? farmMenu({ name: farm.name, iconSrc: farmIcon(farm.iconId) }) : PAGES[page];
+  // Spec 021: the open pond is the one for the player's month (Sprong until time moves).
+  const pond = pondFor(player?.date?.month ?? "sprong");
+  const config =
+    page === "farm" && farm
+      ? farmMenu({ name: farm.name, iconSrc: farmIcon(farm.iconId) })
+      : page === "pond"
+        ? pondMenu(pond)
+        : PAGES[page];
   const menu: MenuBar | undefined = inMenu
     ? {
         name: page === "player" ? player.userName : config.info.name,
@@ -316,18 +324,15 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             <>
               <ul aria-label="Fishing spots" className="flex flex-col gap-3">
                 <li>
-                  <MenuItemRow
-                    iconSrc={menuIcon("trout-pond")}
-                    name="Trout pond"
-                    description="Calm water, full of trout"
-                    onClick={() => go("trout-pond")}
-                  />
+                  <MenuItemRow iconSrc={menuIcon(pond.id)} name={pond.name} description={pond.line} onClick={() => go("pond")} />
                 </li>
               </ul>
-              <p className="pt-1 text-center text-sm text-stone-600">More spots coming soon.</p>
+              <p className="pt-1 text-center text-sm text-stone-600">A new pond opens each season.</p>
             </>
-          ) : page === "trout-pond" ? (
+          ) : page === "pond" ? (
             <FishingScreen
+              key={pond.id}
+              pond={pond}
               stats={player!.stats}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onRefresh={() => {

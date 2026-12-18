@@ -5,11 +5,15 @@ import { ITEMS } from "../../src/shared/items";
 // Covers docs/specs/008-inventory.md, rules 1, 2 and 5 (pure logic), AC-1 and AC-3.
 
 describe("items (spec 008)", () => {
-  it("lists Gold then Fishing pole (then Trout, spec 020)", () => {
+  it("lists Gold then Fishing pole (then Trout, spec 020, then the seasonal fish, spec 021)", () => {
     expect(ITEMS).toEqual([
       { id: "gold", name: "Gold" },
       { id: "fishing-pole", name: "Fishing pole" },
       { id: "trout", name: "Trout" },
+      { id: "bloom-bass", name: "Bloom Bass" },
+      { id: "sunburn-trout", name: "Sunburn Trout" },
+      { id: "pumpkin-perch", name: "Pumpkin Perch" },
+      { id: "frostbite-flounder", name: "Frostbite Flounder" },
     ]);
   });
 

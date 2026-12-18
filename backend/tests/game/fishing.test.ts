@@ -1,51 +1,90 @@
 import { describe, expect, it } from "vitest";
-import { CAST_ENERGY, CATCH_FROM, FISHING_SPOTS, castOutcome, castRefusal, isSpotId, rollD100 } from "../../src/game/fishing";
+import {
+  CAST_ENERGY,
+  CATCH_FROM,
+  EXCLUSIVE_FROM,
+  LEGACY_SPOT,
+  castOutcome,
+  castRefusal,
+  isPondId,
+  pondOf,
+  rollCast,
+  rollD100,
+  rollD6,
+} from "../../src/game/fishing";
+import { PONDS, pondFor } from "../../src/shared/ponds";
 
-// Covers docs/specs/020-fishing.md AC-3 and the order of rule 4's checks (pure logic).
+// Covers docs/specs/021-seasonal-ponds.md AC-2 and AC-3, and spec 020's roll (pure logic).
 
-describe("AC-3: the roll and the catch", () => {
-  it("rolls a whole number from 1 to 100, each equally likely", () => {
-    const asked: number[] = [];
-    const roll = (n: number) => rollD100((max) => {
-      asked.push(max);
-      return n;
-    });
-    expect(roll(0)).toBe(1);
-    expect(roll(99)).toBe(100);
-    expect(asked).toEqual([100, 100]);
-  });
+const draws = (...values: number[]) => {
+  let i = 0;
+  return (max: number) => {
+    const v = values[i++]!;
+    expect(v).toBeLessThan(max);
+    return v;
+  };
+};
 
+describe("AC-2: each month has its pond and fish", () => {
   it.each([
-    [1, null],
-    [50, null],
-    [51, "trout"],
-    [100, "trout"],
-  ])("a roll of %s catches %s at the Trout pond", (roll, item) => {
-    expect(castOutcome("trout-pond", roll)).toEqual(item ? { itemId: item, quantity: 1 } : null);
+    ["sprong", "puddlewick-pond", "Puddlewick Pond", "bloom-bass"],
+    ["soomer", "sizzlewater-pond", "Sizzlewater Pond", "sunburn-trout"],
+    ["fumble", "tumbleleaf-pond", "Tumbleleaf Pond", "pumpkin-perch"],
+    ["winturr", "shiverdeep-pond", "Shiverdeep Pond", "frostbite-flounder"],
+  ] as const)("%s: %s (%s), %s", (month, id, name, fish) => {
+    expect(pondFor(month)).toMatchObject({ id, name, fish });
   });
 
-  it("costs 10 energy and catches from 51", () => {
-    expect(CAST_ENERGY).toBe(10);
-    expect(CATCH_FROM).toBe(51);
+  it("four ponds, known by id; the old Trout pond means this season's pond", () => {
+    expect(PONDS).toHaveLength(4);
+    expect(isPondId("puddlewick-pond")).toBe(true);
+    expect(isPondId("trout-pond")).toBe(false);
+    expect(LEGACY_SPOT).toBe("trout-pond");
+    expect(pondOf("trout-pond", "fumble")!.id).toBe("tumbleleaf-pond");
+    expect(pondOf("shiverdeep-pond", "sprong")!.id).toBe("shiverdeep-pond");
+    expect(pondOf("ocean", "sprong")).toBeNull();
+    expect(pondOf(7, "sprong")).toBeNull();
   });
 });
 
-describe("Rule 4.2: what stops a cast, in order", () => {
+describe("AC-3: the dice", () => {
+  it("the d100 is 1 to 100 and the d6 is 1 to 6", () => {
+    expect(rollD100(draws(0))).toBe(1);
+    expect(rollD100(draws(99))).toBe(100);
+    expect(rollD6(draws(0))).toBe(1);
+    expect(rollD6(draws(5))).toBe(6);
+  });
+
+  it("a miss rolls no d6; a catch rolls one", () => {
+    expect(rollCast(draws(49))).toEqual({ d100: 50, d6: null });
+    expect(rollCast(draws(50, 4))).toEqual({ d100: 51, d6: 5 });
+    expect(rollCast(draws(99, 0))).toEqual({ d100: 100, d6: 1 });
+  });
+
   it.each([
-    [{ hasPole: false, energy: 0 }, "no_fishing_pole"],
-    [{ hasPole: false, energy: 100 }, "no_fishing_pole"],
-    [{ hasPole: true, energy: 9 }, "too_tired"],
-    [{ hasPole: true, energy: 10 }, null],
+    [1, "trout"],
+    [4, "trout"],
+    [5, "bloom-bass"],
+    [6, "bloom-bass"],
+  ])("d6 %s at Puddlewick gives %s", (d6, item) => {
+    expect(castOutcome(pondFor("sprong"), d6)).toEqual({ itemId: item, quantity: 1 });
+  });
+
+  it("no d6, no fish; the numbers", () => {
+    expect(castOutcome(pondFor("winturr"), null)).toBeNull();
+    expect(castOutcome(pondFor("winturr"), 6)).toEqual({ itemId: "frostbite-flounder", quantity: 1 });
+    expect([CAST_ENERGY, CATCH_FROM, EXCLUSIVE_FROM]).toEqual([10, 51, 5]);
+  });
+});
+
+describe("Rule 3.1: what stops a cast, in order", () => {
+  const sprong = pondFor("sprong");
+  it.each([
+    [{ pond: sprong, month: "soomer", hasPole: false, energy: 0 }, "out_of_season"],
+    [{ pond: sprong, month: "sprong", hasPole: false, energy: 0 }, "no_fishing_pole"],
+    [{ pond: sprong, month: "sprong", hasPole: true, energy: 9 }, "too_tired"],
+    [{ pond: sprong, month: "sprong", hasPole: true, energy: 10 }, null],
   ] as const)("%o → %s", (state, refusal) => {
     expect(castRefusal(state)).toBe(refusal);
-  });
-});
-
-describe("Spots", () => {
-  it("the Trout pond is the only one", () => {
-    expect(Object.keys(FISHING_SPOTS)).toEqual(["trout-pond"]);
-    expect(isSpotId("trout-pond")).toBe(true);
-    expect(isSpotId("ocean")).toBe(false);
-    expect(isSpotId(7)).toBe(false);
   });
 });

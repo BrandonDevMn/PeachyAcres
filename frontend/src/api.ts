@@ -149,13 +149,13 @@ export async function saveCharacter(userName: string, iconId: string): Promise<{
 /** A cast at a fishing spot (spec 020): the result, or why the server said no. */
 export type CastResult =
   | { kind: "cast"; result: CastResponse }
-  | { kind: "refused"; code: "no_fishing_pole" | "too_tired"; message: string };
+  | { kind: "refused"; code: "no_fishing_pole" | "too_tired" | "out_of_season"; message: string };
 
 export async function castLine(spotId: CastRequest["spotId"]): Promise<CastResult> {
   const res = await post("/me/fishing/casts", { spotId } satisfies CastRequest);
   if (res.status === 409) {
     const { error } = (await res.json()) as ApiErrorBody;
-    if (error.code === "no_fishing_pole" || error.code === "too_tired") {
+    if (error.code === "no_fishing_pole" || error.code === "too_tired" || error.code === "out_of_season") {
       return { kind: "refused", code: error.code, message: error.message };
     }
   }

@@ -3,16 +3,21 @@ import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
 import { characters, inventory } from "../db/schema";
+import { dateOf } from "../game/calendar";
 import type { RandomInt } from "../game/character";
-import { CAST_ENERGY, castOutcome, castRefusal, isSpotId, rollD100 } from "../game/fishing";
+import { CAST_ENERGY, castOutcome, castRefusal, pondOf, rollCast } from "../game/fishing";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
-import type { CastResponse } from "../shared/types";
+import type { CastResponse, Month } from "../shared/types";
 
-// Fishing, docs/specs/020-fishing.md. Mounted under /api/v1/me/fishing, behind the session check.
+// Fishing, docs/specs/020-fishing.md and 021-seasonal-ponds.md. Mounted under /api/v1/me/fishing,
+// behind the session check.
 
 export const TOO_TIRED_MESSAGE = "Too tired to fish. You need 10 energy.";
 export const NO_POLE_MESSAGE = "You need a fishing pole.";
+
+const MONTH_NAMES: Record<Month, string> = { sprong: "Sprong", soomer: "Soomer", fumble: "Fumble", winturr: "Winturr" };
+export const outOfSeasonMessage = (month: Month) => `This pond is closed until ${MONTH_NAMES[month]}.`;
 
 export function fishingRoutes(randomInt: RandomInt) {
   const routes = new Hono<AuthEnv>();
@@ -24,24 +29,26 @@ export function fishingRoutes(randomInt: RandomInt) {
     } catch {
       return apiError(c, 400, "bad_request", "Bad request");
     }
-    if (!isSpotId(input.spotId)) return apiError(c, 404, "not_found", "No such fishing spot");
-    const spot = input.spotId;
     const farmId = c.get("farmId");
     const db = getDb(c.env.DB);
 
     const character = await db.query.characters.findFirst({ where: eq(characters.farmId, farmId) });
     if (!character) return apiError(c, 404, "not_found", "No character yet");
+    const month = dateOf(character.dayCount).month;
+    const pond = pondOf(input.spotId, month);
+    if (!pond) return apiError(c, 404, "not_found", "No such fishing spot");
     const pole = await db.query.inventory.findFirst({
       where: and(eq(inventory.farmId, farmId), eq(inventory.itemId, "fishing-pole")),
     });
-    const refusal = castRefusal({ hasPole: !!pole && pole.quantity >= 1, energy: character.energy });
+    const refusal = castRefusal({ pond, month, hasPole: !!pole && pole.quantity >= 1, energy: character.energy });
+    if (refusal === "out_of_season") return apiError(c, 409, refusal, outOfSeasonMessage(pond.month));
     if (refusal === "no_fishing_pole") return apiError(c, 409, refusal, NO_POLE_MESSAGE);
     if (refusal === "too_tired") return apiError(c, 409, refusal, TOO_TIRED_MESSAGE);
 
-    const roll = rollD100(randomInt);
-    const caught = castOutcome(spot, roll);
+    const { d100, d6 } = rollCast(randomInt);
+    const caught = castOutcome(pond, d6);
 
-    // Rule 4.3: the catch and the energy are saved together. Both statements carry the same
+    // Rule 3.2: the catch and the energy are saved together. Both statements carry the same
     // "energy >= 10" condition and run in one transaction, so either both happen or neither does,
     // and two casts at once can never take energy below 0.
     const statements = [];
@@ -67,7 +74,8 @@ export function fishingRoutes(randomInt: RandomInt) {
     if (!updated) return apiError(c, 409, "too_tired", TOO_TIRED_MESSAGE);
 
     const body: CastResponse = {
-      roll,
+      roll: d100,
+      d6,
       catch: caught,
       stats: toStats({
         energy: updated.energy!,

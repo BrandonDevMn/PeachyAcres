@@ -1,6 +1,7 @@
 # 020 Go fishing: Trout pond
 
-**Status:** Built (2026-12-18; on-device check pending)
+**Status:** Built (2026-12-18); the Trout pond is replaced by the seasonal ponds of spec 021.
+The casting rules here still apply.
 **Last updated:** 2026-12-18
 
 ## Goal

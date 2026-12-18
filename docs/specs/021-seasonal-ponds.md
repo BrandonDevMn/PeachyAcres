@@ -1,6 +1,6 @@
 # 021 Seasonal ponds
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -93,22 +93,25 @@ Go fishing: one seasonal row. Pond screen: the season's pond, plus the d6 tumble
 
 ## Acceptance criteria
 
-- [ ] AC-1: Go fishing lists only the current season's pond, with its icon and line; the Trout
+- [x] AC-1: Go fishing lists only the current season's pond, with its icon and line; the Trout
       pond is gone.
-- [ ] AC-2: Each month maps to its pond and fish (pure logic, all four).
-- [ ] AC-3: A catch rolls a d6: 1 to 4 gives a Trout, 5 or 6 the pond's fish (pure logic at 1, 4,
+- [x] AC-2: Each month maps to its pond and fish (pure logic, all four).
+- [x] AC-3: A catch rolls a d6: 1 to 4 gives a Trout, 5 or 6 the pond's fish (pure logic at 1, 4,
       5, 6); a miss rolls no d6.
-- [ ] AC-4: A cast at this season's pond takes 10 energy and adds the fish; the answer (with
+- [x] AC-4: A cast at this season's pond takes 10 energy and adds the fish; the answer (with
       `d6`) is pinned by a test.
-- [ ] AC-5: A cast at another season's pond is 409 `out_of_season` and changes nothing.
-- [ ] AC-6: `trout-pond` still works for old pages, as this season's pond.
-- [ ] AC-7: On screen: d10s, the d100 number, then on a catch the d6 tumble, its number and the
+- [x] AC-5: A cast at another season's pond is 409 `out_of_season` and changes nothing.
+- [x] AC-6: `trout-pond` still works for old pages, as this season's pond.
+- [x] AC-7: On screen: d10s, the d100 number, then on a catch the d6 tumble, its number and the
       fish; on a miss, no d6.
-- [ ] AC-8: The four new fish show in the inventory after Trout.
-- [ ] AC-9: New art (four pond icons, four fish, the d6, four two-frame scenes) is listed and
+- [x] AC-8: The four new fish show in the inventory after Trout.
+- [x] AC-9: New art (four pond icons, four fish, the d6, four two-frame scenes) is listed and
       preloaded; the Trout pond's icon and scene are removed.
+
+Tests: `backend/tests/game/fishing.test.ts`, `backend/tests/routes/fishing.test.ts`,
+`frontend/tests/fishing.test.tsx`. Pond list: `backend/src/shared/ponds.ts`. Art:
+`frontend/scripts/draw-fishing-art.py` (one palette per season in `SEASONS`).
 
 ## Open questions
 
-1. **To confirm at approval:** the row lines and pop-up texts, and keeping `trout-pond` as an
-   alias for old pages.
+None. Approved as written. Later: when to drop the `trout-pond` alias (rule 7).

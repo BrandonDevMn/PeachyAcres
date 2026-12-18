@@ -2,6 +2,16 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Spec 021 seasonal ponds
+
+- User: delete the Trout pond; one pond per month, each with Trout and its own fish; d100 51+
+  catches, then a shown d6 (1-4 Trout, 5-6 the pond's fish); only the current season's pond is
+  listed.
+- Backwards compatibility: old pages post `spotId: "trout-pond"`; the server treats it as this
+  season's pond (user approved). The answer only gained `d6`.
+- Pond names, lines and fish live in `backend/src/shared/ponds.ts` (shared); catch rules in
+  `backend/src/game/fishing.ts`.
+
 ## 2026-12-18: Spec 020 fishing
 
 - User's answers: can't fish under 10 energy; a Fishing pole is required (never used up); the two

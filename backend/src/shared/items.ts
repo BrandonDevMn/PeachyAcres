@@ -6,6 +6,11 @@ export const ITEMS = [
   { id: "fishing-pole", name: "Fishing pole" },
   // Caught at the Trout pond, docs/specs/020-fishing.md.
   { id: "trout", name: "Trout" },
+  // The seasonal ponds' own fish, docs/specs/021-seasonal-ponds.md.
+  { id: "bloom-bass", name: "Bloom Bass" },
+  { id: "sunburn-trout", name: "Sunburn Trout" },
+  { id: "pumpkin-perch", name: "Pumpkin Perch" },
+  { id: "frostbite-flounder", name: "Frostbite Flounder" },
 ] as const;
 
 export type ItemId = (typeof ITEMS)[number]["id"];
