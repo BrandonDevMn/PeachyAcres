@@ -3,8 +3,9 @@ import path from "node:path";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import AppShell from "../../src/components/AppShell";
+import InstallGate from "../../src/components/InstallGate";
 
-// Covers docs/specs/001-mobile-pwa.md, AC-11 (rule 4): the page itself never scrolls or
+// Covers docs/specs/001-mobile-pwa.md, AC-11 (rule 4) and AC-12: the page itself never scrolls or
 // bounces; only the content area scrolls. Whether iOS obeys is checked on the device (AC-9).
 // Bug found on the device on 2026-12-18: the whole page rubber-banded when dragged.
 
@@ -39,17 +40,36 @@ describe("AC-11: the page is locked to the screen", () => {
     expect(body["overscroll-behavior"]).toBe("none");
   });
 
-  it("the app root fills the locked page", () => {
-    expect(declarationsFor("#root").height).toBe("100%");
+  it("nothing depends on a chain of percentage heights", () => {
+    expect(declarationsFor("#root").height).toBeUndefined();
   });
 });
 
 describe("AC-11: only the content area scrolls", () => {
-  it("the shell fills the locked page instead of sizing itself to the browser's changing viewport", () => {
+  it("AC-12: the shell is pinned to all four screen edges, with no percentage or viewport height", () => {
     const { container } = render(<AppShell>x</AppShell>);
     const shell = container.firstElementChild as HTMLElement;
-    expect(shell.className).toContain("h-full");
-    expect(shell.className).not.toContain("h-dvh");
+    const classes = shell.className.split(/\s+/);
+    expect(classes).toContain("fixed");
+    expect(classes).toContain("inset-0");
+    expect(classes).not.toContain("h-full");
+    expect(classes).not.toContain("h-dvh");
+    expect(classes).not.toContain("h-screen");
+  });
+
+  it("AC-12: the shell stays a phone-width column in the middle on wide screens", () => {
+    const { container } = render(<AppShell>x</AppShell>);
+    const classes = (container.firstElementChild as HTMLElement).className.split(/\s+/);
+    expect(classes).toContain("mx-auto");
+    expect(classes).toContain("max-w-[440px]");
+  });
+
+  it("AC-12: the install page is pinned to all four screen edges too", () => {
+    const { container } = render(<InstallGate />);
+    const classes = (container.firstElementChild as HTMLElement).className.split(/\s+/);
+    expect(classes).toContain("fixed");
+    expect(classes).toContain("inset-0");
+    expect(classes).not.toContain("h-full");
   });
 
   it("the content area scrolls on its own and does not pass the drag on to the page", () => {

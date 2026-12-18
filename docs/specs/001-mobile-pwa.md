@@ -1,6 +1,6 @@
 # 001 Mobile layout and PWA
 
-**Status:** Changed (PWA-only gate and bounce fix built; AC-9 on-device check pending)
+**Status:** Changed (AC-12 built; AC-9 on-device check pending)
 **Last updated:** 2026-12-18
 **Tests:** `frontend/tests/mobile-pwa/` and `frontend/tests/App.test.tsx`
 
@@ -105,8 +105,13 @@ None. No new endpoints.
 - [x] AC-11: The page itself cannot scroll or bounce: `html` and `body` are locked to the
       screen, the app fills them, and only the content area scrolls, with overscroll contained.
       (Added 2026-12-18 after the on-device check showed the whole page rubber-banding.)
+- [x] AC-12: The app fills the whole screen with no gap: the app shell and the install page are
+      pinned to all four screen edges (`position: fixed; inset: 0`) and do not get their height
+      from a chain of percentage heights. The bottom menu's bottom edge is the bottom of the
+      screen. (Added 2026-12-18: on the device a cream strip about 60 points tall showed under
+      the menu while the page was at rest.)
 
-Automated tests cover AC-1 to AC-8, AC-10, and AC-11 (as far as code can: iOS itself is only checked on the device). AC-9 is a checklist the user runs on the device, because
+Automated tests cover AC-1 to AC-8 and AC-10 to AC-12 (as far as code can: iOS itself is only checked on the device). AC-9 is a checklist the user runs on the device, because
 a real iPhone cannot be driven from here. The user sends screenshots from the phone.
 
 ## Decisions (2026-12-18)

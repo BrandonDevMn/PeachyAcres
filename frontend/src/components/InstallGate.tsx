@@ -21,7 +21,7 @@ export default function InstallGate() {
   const steps = isIos(window.navigator.userAgent) ? IPHONE_STEPS : ANDROID_STEPS;
 
   return (
-    <main className="h-full overflow-y-auto overscroll-contain bg-cream px-6 pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+2rem)] text-bark">
+    <main className="fixed inset-0 overflow-y-auto overscroll-contain bg-cream px-6 pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+2rem)] text-bark">
       <h1 className="text-center text-3xl font-bold text-peach-600">Peachy Acres plays as an app</h1>
       <p className="mt-3 text-center text-stone-700">
         Add it to your Home Screen, then open it from there. Here is how:

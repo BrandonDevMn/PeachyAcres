@@ -13,7 +13,9 @@
  * The page itself is locked to the screen so it can never scroll, stretch, or bounce like a
  * web page (docs/specs/001-mobile-pwa.md, rule 4 and AC-11). Only the content area inside
  * AppShell scrolls. Fixing the body is what stops iOS from rubber-banding the whole app;
- * overscroll-behavior alone does not.
+ * overscroll-behavior alone does not. The shell and the install page pin themselves to the
+ * screen edges (fixed, inset 0) instead of using percentage heights, because iOS can report a
+ * short height for the page in installed mode and leave a gap under the menu (AC-12).
  */
 html {
   height: 100%;
@@ -39,10 +41,6 @@ body {
   -webkit-user-select: none;
   user-select: none;
   touch-action: manipulation;
-}
-
-#root {
-  height: 100%;
 }
 
 /* iOS zooms the page when a focused field uses text smaller than 16px. */
