@@ -13,6 +13,7 @@ player page. The menu icon (top right) opens a pop-up that explains the menu the
 - Tapping the player icon (top left) opens the player page. For now it shows "Coming soon".
 - Tapping the menu icon (top right) opens a pop-up explaining the current menu.
 - Changes spec 005, where both icons were pictures only.
+- **Back to the Crossroads:** a back arrow in the top bar of the player page.
 
 ## Rules
 
@@ -31,6 +32,6 @@ Written once the open questions are answered.
 
 ## Open questions
 
-1. How does the player get back from the player page to the Crossroads?
+1. ~~Going back~~ Answered 2026-12-18: a back arrow in the top bar.
 2. On the player page, what is in the middle and at the right of the top bar?
 3. The pop-up text for the Crossroads (and the player page).
