@@ -1,6 +1,6 @@
 # 027 Tools in the shops
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -52,15 +52,19 @@ routes get player-isolation cases (spec 024).
 
 ## Acceptance criteria
 
-- [ ] AC-1: Gill lists "Fishing pole" and Rocky "Pickaxe" under "For sale", marked Starter.
-- [ ] AC-2: Without the tool: "Take one (free)" adds it at 0 Gold; the merchant says his line.
-- [ ] AC-3: With the tool: "You have one", no button; the server answers 409 `already_have`.
-- [ ] AC-4: Taking a tool the merchant doesn't sell is 400 `not_for_sale`; parallel takes never
+- [x] AC-1: Gill lists "Fishing pole" and Rocky "Pickaxe" under "For sale", marked Starter.
+- [x] AC-2: Without the tool: "Take one (free)" adds it at 0 Gold; the merchant says his line.
+- [x] AC-3: With the tool: "You have one", no button; the server answers 409 `already_have`.
+- [x] AC-4: Taking a tool the merchant doesn't sell is 400 `not_for_sale`; parallel takes never
       give two.
-- [ ] AC-5: The `stock` field and the purchase answer are pinned by tests; isolation cases exist.
+- [x] AC-5: The `stock` field and the purchase answer are pinned by tests; isolation cases exist.
+
+Tests: `backend/tests/game/merchants.test.ts`, `backend/tests/routes/shop-tools.test.ts`,
+`frontend/tests/shop-tools.test.tsx`, plus isolation cases. Code: `STOCK` in
+`backend/src/game/merchants.ts`, the purchases route in `backend/src/routes/merchant.ts`, the For
+sale section in `frontend/src/components/MerchantScreen.tsx`. Today every price is 0; a priced tool
+will need Gold taken in the same statement (later spec).
 
 ## Open questions
 
-1. **To confirm at approval:** the two thank-you lines, "Take one (free)", and placing "For sale"
-   above the selling rows.
-2. **Later:** better tools (less energy, better odds) and their prices.
+1. **Later:** better tools (less energy, better odds) and their prices.

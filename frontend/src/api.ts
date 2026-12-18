@@ -12,6 +12,8 @@ import type {
   CastResponse,
   SleepResponse,
   MerchantResponse,
+  PurchaseRequest,
+  PurchaseResponse,
   SaleRequest,
   SwingRequest,
   SwingResponse,
@@ -176,11 +178,11 @@ export async function sleep(): Promise<SleepResponse> {
   return (await res.json()) as SleepResponse;
 }
 
-/** A town buyer's prices (specs 023, 026): the server's, never the app's. */
-export async function getMerchantPrices(merchant: "gill" | "rocky"): Promise<MerchantResponse["prices"]> {
+/** A town merchant's prices and stock (specs 023, 026, 027): the server's, never the app's. */
+export async function getMerchant(merchant: "gill" | "rocky"): Promise<MerchantResponse> {
   const res = await apiFetch(`/me/${merchant}`);
   if (!res.ok) throw new Error(`${merchant} failed: ${res.status}`);
-  return ((await res.json()) as MerchantResponse).prices;
+  return (await res.json()) as MerchantResponse;
 }
 
 /** Sell to a town buyer: the sale, or "not enough" if the backpack changed meanwhile. */
@@ -192,6 +194,17 @@ export async function sellTo(
   if (res.status === 409) return { kind: "not_enough" };
   if (!res.ok) throw new Error(`Sale failed: ${res.status}`);
   return { kind: "sold", sale: (await res.json()) as SaleResponse };
+}
+
+/** Take a starter tool from a town merchant (spec 027): the new backpack, or "already have". */
+export async function buyFrom(
+  merchant: "gill" | "rocky",
+  purchase: PurchaseRequest,
+): Promise<{ kind: "bought"; purchase: PurchaseResponse } | { kind: "already_have" }> {
+  const res = await post(`/me/${merchant}/purchases`, purchase);
+  if (res.status === 409) return { kind: "already_have" };
+  if (!res.ok) throw new Error(`Purchase failed: ${res.status}`);
+  return { kind: "bought", purchase: (await res.json()) as PurchaseResponse };
 }
 
 /** A pickaxe swing in a tunnel (spec 025): the result, or why the server said no. */

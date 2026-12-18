@@ -43,6 +43,7 @@ describe("AC-3: Rocky's prices", () => {
         { itemId: "amberleaf", price: 50 },
         { itemId: "frost-sapphire", price: 50 },
       ],
+      stock: [{ itemId: "pickaxe", price: 0 }], // spec 027
     });
     expect((await call(app, "GET", "/api/v1/me/rocky")).status).toBe(401);
   });

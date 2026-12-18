@@ -2,6 +2,13 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Spec 027 tools in the shops
+
+- User: Gill sells fishing poles, Rocky pickaxes; the starter is free if you have none, and you
+  can't take a second. Better tools (less energy, better odds) later.
+- A purchase is one `insert ... on conflict do nothing`, so parallel taps give one tool. `stock`
+  is a new response field on GET /me/gill and /me/rocky.
+
 ## 2026-12-18: Specs 025 mining and 026 Rocky; no dice on screen
 
 - User: mining copies fishing (10 energy, a tool, d100 51+ then d6; here 1-5 Stone, 6 the jewel);

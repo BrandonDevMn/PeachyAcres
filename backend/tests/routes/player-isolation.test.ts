@@ -79,6 +79,10 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/mining/swings", a: "full", body: () => ({ tunnelId: "sproutstone-tunnel" }) },
   { method: "GET", path: "/api/v1/me/rocky", a: "full" },
   { method: "POST", path: "/api/v1/me/rocky/sales", a: "full", body: () => ({ itemId: "stone", quantity: 3 }) },
+  // Spec 027. A already has the tool, so these answer 409; B must be untouched either way (the
+  // case where A gets a tool is in shop-tools.test.ts).
+  { method: "POST", path: "/api/v1/me/gill/purchases", a: "full", body: () => ({ itemId: "fishing-pole" }) },
+  { method: "POST", path: "/api/v1/me/rocky/purchases", a: "full", body: () => ({ itemId: "pickaxe" }) },
 ];
 
 describe("AC-1: player A can't read or change player B", () => {

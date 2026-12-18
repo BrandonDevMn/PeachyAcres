@@ -58,6 +58,20 @@ export interface CastResponse {
 export interface GillResponse {
   /** What the merchant pays per item, in Gold. */
   prices: { itemId: import("./items").ItemId; price: number }[];
+  /** What the merchant sells, and for how much (spec 027). Optional for older servers. */
+  stock?: { itemId: import("./items").ItemId; price: number }[];
+}
+
+export interface PurchaseRequest {
+  itemId: import("./items").ItemId;
+}
+
+export interface PurchaseResponse {
+  itemId: import("./items").ItemId;
+  quantity: number;
+  goldSpent: number;
+  /** The backpack after the purchase. */
+  items: import("./items").InventoryItem[];
 }
 
 export interface SaleRequest {
@@ -167,7 +181,8 @@ export type ErrorCode =
   | "not_for_sale"
   | "not_enough"
   | "forbidden_origin"
-  | "no_pickaxe";
+  | "no_pickaxe"
+  | "already_have";
 
 export interface ApiErrorBody {
   error: {

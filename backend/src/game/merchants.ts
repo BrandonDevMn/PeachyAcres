@@ -22,6 +22,21 @@ export const MERCHANTS = {
 
 export type MerchantId = keyof typeof MERCHANTS;
 
+/**
+ * What each merchant sells, and for how much (spec 027). Only starter tools for now: free, and
+ * only to a player who doesn't have one. Better tools come later.
+ */
+export const STOCK = {
+  gill: { "fishing-pole": 0 },
+  rocky: { pickaxe: 0 },
+} as const satisfies Record<MerchantId, Partial<Record<ItemId, number>>>;
+
+/** A merchant's selling price for an item, or null if they don't sell it. */
+export function stockPrice(merchant: MerchantId, itemId: unknown): number | null {
+  const stock: Partial<Record<string, number>> = STOCK[merchant];
+  return typeof itemId === "string" && Object.hasOwn(stock, itemId) ? stock[itemId]! : null;
+}
+
 /** A merchant's price for an item, or null if they don't buy it. */
 export function priceAt(merchant: MerchantId, itemId: unknown): number | null {
   const prices: Partial<Record<string, number>> = MERCHANTS[merchant];

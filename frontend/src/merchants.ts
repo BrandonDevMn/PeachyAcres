@@ -13,6 +13,8 @@ export interface Merchant {
   empty: string;
   /** The list's accessible name. */
   listLabel: string;
+  /** What they say after handing over a starter tool (spec 027). */
+  thanks: string;
 }
 
 export const GILL_MCREEL: Merchant = {
@@ -28,6 +30,7 @@ export const GILL_MCREEL: Merchant = {
   catchphrase: "You hook 'em, I book 'em!",
   empty: "Come back when you've hooked something!",
   listLabel: "Your fish",
+  thanks: "There you go! Now go hook 'em.",
 };
 
 export const ROCKY_MCPEBBLE: Merchant = {
@@ -43,4 +46,5 @@ export const ROCKY_MCPEBBLE: Merchant = {
   catchphrase: "Never take a good rock for granite!",
   empty: "No rocks? Gerald is disappointed. Come back with something shiny!",
   listLabel: "Your rocks",
+  thanks: "A fine pick! Be gentle with the rocks.",
 };

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
 import type { MerchantResponse } from "@shared/types";
-import { getInventory, getMerchantPrices, sellTo } from "../api";
+import { buyFrom, getInventory, getMerchant, sellTo } from "../api";
 import { itemIcon, personIcon } from "../icons";
 import type { Merchant } from "../merchants";
 
@@ -22,13 +22,15 @@ export default function MerchantScreen({
   const [greeting] = useState(() => merchant.greetings[Math.floor(random() * merchant.greetings.length)]!);
   const [said, setSaid] = useState<string>(greeting);
   const [prices, setPrices] = useState<MerchantResponse["prices"] | null>(null);
+  const [stock, setStock] = useState<NonNullable<MerchantResponse["stock"]>>([]);
   const [items, setItems] = useState<InventoryItem[] | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = () =>
-    Promise.all([getMerchantPrices(merchant.id), getInventory()])
-      .then(([p, i]) => {
-        setPrices(p);
+    Promise.all([getMerchant(merchant.id), getInventory()])
+      .then(([m, i]) => {
+        setPrices(m.prices);
+        setStock(m.stock ?? []);
         setItems(i);
       })
       .catch(onOffline);
@@ -47,6 +49,24 @@ export default function MerchantScreen({
         setSaid(merchant.catchphrase);
       } else {
         await load(); // the backpack changed elsewhere: show what's really there
+      }
+      setBusy(false);
+    } catch {
+      onOffline();
+    }
+  };
+
+  // Spec 027: take a starter tool.
+  const take = async (itemId: InventoryItem["itemId"]) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const answer = await buyFrom(merchant.id, { itemId });
+      if (answer.kind === "bought") {
+        setItems(answer.purchase.items);
+        setSaid(merchant.thanks);
+      } else {
+        await load();
       }
       setBusy(false);
     } catch {
@@ -76,6 +96,39 @@ export default function MerchantScreen({
         </ul>
       ) : (
         <>
+          {stock.length > 0 && (
+            <section aria-labelledby="for-sale" className="flex flex-col gap-2">
+              <h2 id="for-sale" className="text-sm font-bold uppercase tracking-wide text-stone-600">
+                For sale
+              </h2>
+              <ul aria-label="For sale" className="flex flex-col gap-3">
+                {stock.map(({ itemId, price }) => {
+                  const owned = items.some((i) => i.itemId === itemId && i.quantity >= 1);
+                  return (
+                    <li key={itemId} className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-peach-100">
+                      <img src={itemIcon(itemId)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl bg-peach-100" />
+                      <div className="min-w-0 flex-1">
+                        <p className="font-bold">{NAMES[itemId]}</p>
+                        <p className="text-sm text-stone-600">Starter</p>
+                      </div>
+                      {owned ? (
+                        <span className="text-sm font-semibold text-stone-600">You have one</span>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void take(itemId)}
+                          className="min-h-11 rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:opacity-50"
+                        >
+                          {price === 0 ? "Take one (free)" : `Buy (${price} Gold)`}
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
           <p className="text-center font-semibold">
             You have <span data-testid="gold">{gold}</span> Gold
           </p>

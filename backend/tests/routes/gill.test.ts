@@ -43,6 +43,7 @@ describe("AC-3: Gill's prices", () => {
         { itemId: "pumpkin-perch", price: 20 },
         { itemId: "frostbite-flounder", price: 20 },
       ],
+      stock: [{ itemId: "fishing-pole", price: 0 }], // spec 027
     });
     expect((await call(app, "GET", "/api/v1/me/gill")).status).toBe(401);
   });
