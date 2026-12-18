@@ -15,6 +15,19 @@ agreements that came up in conversation.
   told. (2026-12-18: the user corrected an assumption that pushing needed a separate request.)
   Keep commits small and tied to one request.
 
+- **Ask questions one at a time**, using the multiple-choice question tool where possible.
+- **The user tests on a real iPhone** and sends screenshots or screen recordings. Claude cannot
+  open the live site (the sandbox blocks `workers.dev`). Ask for a screenshot after every
+  change to layout or behavior that only iOS can confirm, and say exactly what to look for.
+- **Do not explain away something odd in a screenshot.** Compare it with a frame at rest and
+  say what you do not know. (The bottom strip was first called a bounce frame and was wrong.)
+- **Ship a measurement with a guess** when the behavior is device-only. The version number and
+  the height readout in the top bar exist for this.
+- **Do not make code changes when the user only asks a question** ("do you see any issues?",
+  "suggest a fix"). Answer, propose, and wait for "do it".
+- **The user may stop mid-task.** Leave the repo in a known state and write what is
+  unfinished in `docs/issues/` and `docs/ai-notes/handoff.md`.
+
 ## Workflow summary
 
 Feature: spec (Draft) -> Claude pushes back with questions -> user approves -> run tests

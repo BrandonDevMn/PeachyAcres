@@ -12,6 +12,13 @@ Read it at the start of every session and update it often, in the same commit as
 - `decisions.md`: choices we made and why
 - `issues-and-solutions.md`: tooling problems and what fixed them
 - `bugs.md`: game bugs, with cause, test, and fix
+- `handoff.md`: where the project stands and what to do next (read this first)
+
+Open problems that span sessions live in `docs/issues/` (one file each, index in
+`docs/issues/README.md`). **At the start of every session, read `docs/ai-notes/handoff.md`,
+the rest of `docs/ai-notes/`, and every open issue in `docs/issues/`**, then tell the user in
+one or two sentences where things stand. At the end of a session, update `handoff.md` and any
+issue you worked on.
 
 Specs are written together with the user. Never invent game rules and treat them as decided.
 

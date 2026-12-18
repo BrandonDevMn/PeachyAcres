@@ -1,5 +1,29 @@
 # Issues and solutions
 
+## Checking a Cloudflare deploy from the sandbox
+
+- The sandbox cannot reach `workers.dev`, so the live site cannot be opened from here.
+- Pushing to `main` starts a Workers Build (about 2 to 3 minutes, queued first). Check it with
+  the Cloudflare connector tool `mcp__Cloudflare__execute` (load it with ToolSearch):
+  `GET /accounts/{account_id}/builds/workers/{build_script_tag}/builds?per_page=1`, then read
+  `status`, `build_outcome` and `build_trigger_metadata.commit_hash`. Success is
+  `status: "stopped"` with `build_outcome: "success"`.
+  Account id `40b8194799ec216fe6625eb6b8432a08`; Worker build tag
+  `937c6f64357b4c8ebec2cff4c798869d`. Both are identifiers, not secrets.
+- The build runs the typecheck and the full test suite with coverage, so a failing test blocks
+  the deploy. Docs-only pushes also trigger a build.
+
+## The shell's working directory drifts
+
+- Bash calls can start in `frontend/` or `/home/claude` after earlier `cd` commands. Use
+  absolute paths (`/home/claude/peachyacres/...`) or start every command with
+  `cd /home/claude/peachyacres`. A relative `src/...` path once wrote to the wrong place.
+
+## jsdom and the page location
+
+- Tests that need a different host name use `vi.stubGlobal("location", { ...window.location,
+  hostname })`. jsdom's default host is `localhost`, which the install gate skips on purpose.
+
 Tooling and environment problems, newest first. For game bugs see [bugs.md](bugs.md).
 
 ## Vite 8: building a service worker as a second entry

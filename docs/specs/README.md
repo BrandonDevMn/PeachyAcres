@@ -21,7 +21,7 @@ Test files are named after the feature: `farming.test.ts`.
 
 | Spec | Status |
 | ---- | ------ |
-| [001 Mobile layout and PWA](001-mobile-pwa.md) | Changed (gate and bounce fix built; on-device check pending) |
+| [001 Mobile layout and PWA](001-mobile-pwa.md) | Changed (bottom gap on iPhone open: docs/issues/001) |
 
 ## Process
 

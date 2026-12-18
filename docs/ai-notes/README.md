@@ -15,6 +15,9 @@ the work it describes. If something took more than a few minutes to figure out, 
 | [decisions.md](decisions.md) | Choices we made and why, so we do not relitigate them |
 | [issues-and-solutions.md](issues-and-solutions.md) | Tooling and environment problems, and what fixed them |
 | [bugs.md](bugs.md) | Bugs in the game: cause, test, fix |
+| [handoff.md](handoff.md) | Where the project stands right now and what to do next |
+
+Open problems that span sessions live in [`docs/issues/`](../issues/README.md).
 
 ## Rules
 

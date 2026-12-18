@@ -33,7 +33,7 @@ Game bugs we have hit, newest first. Every entry follows the test-driven bug wor
   column); the `#root` height rule was removed.
 - **Lesson:** do not explain away something odd in a screenshot as a transient state without
   checking it against a frame at rest. Confirm on the device.
-- **Status:** first fix (v0.01) did NOT work on the device: the strip stayed, and the version
+- **Status: STILL OPEN. See [docs/issues/001-ios-bottom-gap.md](../issues/001-ios-bottom-gap.md).** First fix (v0.01) did NOT work on the device: the strip stayed, and the version
   stamp proved the phone had the new build. So iOS gives the page a layout area about 60
   points shorter than the screen in installed mode, and even a fixed element is that short.
 - **Second try (v0.02, AC-14 and AC-15):** on an installed phone the shell's height is

@@ -1,6 +1,6 @@
 # 001 Mobile layout and PWA
 
-**Status:** Changed (AC-14 and AC-15 built (second try at the bottom gap); AC-12 and AC-9 on-device checks pending)
+**Status:** Changed (bottom gap NOT solved: see `docs/issues/001-ios-bottom-gap.md`; AC-14 should be reverted, AC-12 and AC-9 on-device checks pending)
 **Last updated:** 2026-12-18
 **Tests:** `frontend/tests/mobile-pwa/` and `frontend/tests/App.test.tsx`
 
