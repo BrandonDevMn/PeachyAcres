@@ -28,6 +28,8 @@ unique on the server, and a profile icon picked from a preset list.
 - **Icons:** cut from the reference sheet, **21 icons**. The mermaid, the princess with a crown
   and the green-capped elf archer are left out because they look too close to famous characters.
   The user may add replacements later.
+- **Order:** Create my farm, then the passkey (Face ID), then character creation. A signed-in
+  farm without a character always goes to character creation, never the game.
 
 ## Rules
 
@@ -69,4 +71,4 @@ Written once the open questions are answered.
 3. ~~Changes later~~ Answered 2026-12-18: both, anytime. Still open: where the change screen
    lives, and whether other players ever see names and icons.
 4. ~~Icons~~ Answered 2026-12-18: the sheet, minus the 3 look-alikes (21 icons).
-5. Order: character right after the passkey is made, or before it?
+5. ~~Order~~ Answered 2026-12-18: after the passkey.
