@@ -17,6 +17,8 @@ passwords and no payment cards. More sign-in features come in later specs.
 - No personally identifiable information, passwords or cards are stored.
 - **Domain:** the game stays on `peachyacres.2cgyzybd7r.workers.dev` for good. Passkeys are
   tied to it, so this address can never change once players sign up.
+- **No recovery.** A player who loses every device with their passkey loses the farm. There is
+  no email, recovery code or support reset.
 
 ## Rules
 
@@ -77,7 +79,7 @@ Written once the open questions are answered.
 ## Open questions
 
 1. ~~Domain~~ Answered 2026-12-18: stay on `workers.dev` for good.
-2. **Lost passkey:** no recovery (the farm is gone), or a recovery code shown once at sign-up?
+2. ~~Lost passkey~~ Answered 2026-12-18: no recovery.
 3. **Name in the Passwords app:** iOS shows a name next to each saved passkey. A fixed label
    ("Peachy Acres farmer"), or a farm name the player types (which could be a real name)?
 4. **How long a sign-in lasts** before Face ID is asked again.
