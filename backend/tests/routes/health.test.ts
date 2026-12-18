@@ -19,10 +19,18 @@ describe("unknown API routes", () => {
 });
 
 describe("test database", () => {
-  it("has the schema from the migrations applied", async () => {
+  it("has the schema from the migrations applied, without the old placeholders", async () => {
     const { results } = await env.DB.prepare(
-      "select name from sqlite_master where type = 'table' and name in ('players','plots','inventory') order by name",
+      "select name from sqlite_master where type = 'table' and name not like '\\_%' escape '\\' and name not in ('d1_migrations','sqlite_sequence') order by name",
     ).all<{ name: string }>();
-    expect(results.map((r) => r.name)).toEqual(["inventory", "players", "plots"]);
+    expect(results.map((r) => r.name)).toEqual([
+      "auth_challenges",
+      "characters",
+      "farm_profiles",
+      "farms",
+      "inventory",
+      "passkeys",
+      "sessions",
+    ]);
   });
 });

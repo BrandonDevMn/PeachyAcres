@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Character } from "@shared/types";
 import { getCharacter, getFarm, getHealth, getSession } from "./api";
-import { CROSSROADS, PEACHYVILLE, PLAYER_PAGE } from "./menus";
+import { BACK_TO, PAGES, type Page } from "./menus";
 import MenuItemRow, { BackRow } from "./components/MenuItemRow";
 import CharacterScreen from "./components/CharacterScreen";
 import FarmScreen from "./components/FarmScreen";
+import InventoryGrid from "./components/InventoryGrid";
 import AppShell, { type MenuBar } from "./components/AppShell";
 import InstallGate from "./components/InstallGate";
 import OfflineScreen from "./components/OfflineScreen";
@@ -45,7 +46,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [status, setStatus] = useState<Status>("checking");
   const [attempt, setAttempt] = useState(0);
   const [player, setPlayer] = useState<Character | null>(null);
-  const [page, setPage] = useState<"crossroads" | "player" | "peachyville">("crossroads");
+  const [page, setPage] = useState<Page>("crossroads");
 
   useEffect(() => {
     let cancelled = false;
@@ -73,36 +74,31 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     setAttempt((n) => n + 1);
   };
 
-  // Menu screens get the menu top bar (spec 005): the Crossroads, the player page (spec 006) and
-  // Peachyville (spec 007).
+  const goOffline = useCallback(() => setStatus("offline"), []);
+
+  // Menu screens get the menu top bar (spec 005). Each page's icon, pop-up text and back row come
+  // from PAGES in menus.ts (specs 006 to 008).
   const inMenu = (status === "online" || status === "closed") && player;
-  const openPlayerPage = () => setPage("player");
-  let menu: MenuBar | undefined;
-  if (inMenu && page === "player") {
-    menu = {
-      name: player.userName,
-      icon: { src: "/menus/your-page.png", label: PLAYER_PAGE.aboutLabel, alt: PLAYER_PAGE.name },
-      info: { title: PLAYER_PAGE.name, text: PLAYER_PAGE.info },
-      player,
-      onPlayer: openPlayerPage,
-    };
-  } else if (inMenu && page === "peachyville") {
-    menu = {
-      name: PEACHYVILLE.name,
-      icon: { src: "/menus/peachyville.png", label: PEACHYVILLE.aboutLabel, alt: PEACHYVILLE.name },
-      info: { title: PEACHYVILLE.name, text: PEACHYVILLE.info },
-      player,
-      onPlayer: openPlayerPage,
-    };
-  } else if (inMenu) {
-    menu = {
-      name: CROSSROADS.name,
-      icon: { src: "/menus/crossroads.png", label: CROSSROADS.aboutLabel, alt: CROSSROADS.name },
-      info: { title: CROSSROADS.name, text: CROSSROADS.info },
-      player,
-      onPlayer: openPlayerPage,
-    };
-  }
+  const config = PAGES[page];
+  const menu: MenuBar | undefined = inMenu
+    ? {
+        name: page === "player" ? player.userName : config.info.name,
+        icon: { src: config.iconSrc, label: config.info.aboutLabel, alt: config.info.name },
+        info: { title: config.info.name, text: config.info.info },
+        player,
+        onPlayer: () => setPage("player"),
+      }
+    : undefined;
+  const back = config.parent && BACK_TO[config.parent];
+  const backRow = config.parent && back && (
+    <BackRow
+      iconSrc={PAGES[config.parent].iconSrc}
+      name={back.name}
+      description={back.description}
+      ariaLabel={back.ariaLabel}
+      onClick={() => setPage(config.parent!)}
+    />
+  );
 
   return (
     <AppShell menu={menu}>
@@ -129,13 +125,35 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           </ul>
           <p className="pt-4 text-center text-sm text-stone-600">More paths coming soon.</p>
         </section>
-      ) : menu && page !== "crossroads" ? (
+      ) : menu && backRow ? (
         // Menus below the Crossroads start with the back row (spec 006 changes, v0.13).
         <section className="flex flex-col gap-3">
-          <BackRow onClick={() => setPage("crossroads")} />
-          <p role="status" className="pt-5 text-center text-stone-600">
-            {STATUS_TEXT[status as "online" | "closed"]}
-          </p>
+          {backRow}
+          {status === "closed" ? (
+            <p role="status" className="pt-5 text-center text-stone-600">
+              {STATUS_TEXT.closed}
+            </p>
+          ) : page === "player" ? (
+            <>
+              <ul aria-label="Your things" className="flex flex-col gap-3">
+                <li>
+                  <MenuItemRow
+                    iconSrc="/menus/inventory.png"
+                    name="Inventory"
+                    description="Everything you carry"
+                    onClick={() => setPage("inventory")}
+                  />
+                </li>
+              </ul>
+              <p className="pt-1 text-center text-sm text-stone-600">More coming soon.</p>
+            </>
+          ) : page === "inventory" ? (
+            <InventoryGrid onOffline={goOffline} />
+          ) : (
+            <p role="status" className="pt-5 text-center text-stone-600">
+              {STATUS_TEXT.online}
+            </p>
+          )}
         </section>
       ) : (
         <p role="status" className="pt-8 text-center text-stone-600">

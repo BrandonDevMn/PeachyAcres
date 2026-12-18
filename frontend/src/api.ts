@@ -5,9 +5,11 @@ import type {
   FarmProfile,
   FarmResponse,
   HealthResponse,
+  InventoryResponse,
   NameSuggestionResponse,
   NameTakenResponse,
 } from "@shared/types";
+import type { InventoryItem } from "@shared/items";
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
 
 export async function getHealth(): Promise<HealthResponse> {
@@ -116,4 +118,12 @@ export async function suggestFarmName(): Promise<string> {
 export async function saveFarm(name: string, iconId: string): Promise<void> {
   const res = await post("/api/farm", { name, iconId });
   if (!res.ok) throw new Error(`Saving the farm failed: ${res.status}`);
+}
+
+// Inventory, docs/specs/008-inventory.md.
+
+export async function getInventory(): Promise<InventoryItem[]> {
+  const res = await fetch("/api/inventory");
+  if (!res.ok) throw new Error(`Inventory failed: ${res.status}`);
+  return ((await res.json()) as InventoryResponse).items;
 }

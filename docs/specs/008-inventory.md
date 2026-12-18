@@ -1,6 +1,6 @@
 # 008 Inventory
 
-**Status:** Draft
+**Status:** Built (2026-12-18, v0.14; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -67,15 +67,20 @@ primary key (`farm_id`, `item_id`).
 
 ## Acceptance criteria
 
-- [ ] AC-1: A newly saved character's farm has exactly 10 Gold and 1 Fishing pole.
-- [ ] AC-2: If saving the character fails, no items are given; a second save gives no more items.
-- [ ] AC-3: `GET /api/inventory` returns the farm's items in list order, and 401 without a session.
-- [ ] AC-4: Your page shows the back row, the Inventory row and "More coming soon."
-- [ ] AC-5: The Inventory row opens the Inventory menu (bar, backpack icon, pop-up text).
-- [ ] AC-6: The Inventory grid shows Gold with "10" and Fishing pole with "1", icons and names.
-- [ ] AC-7: With no items it says "Your backpack is empty."
-- [ ] AC-8: The Inventory back row returns to your page.
-- [ ] AC-9: The placeholder tables and `crops.ts` are gone; tap targets are at least 44 points.
+- [x] AC-1: A newly saved character's farm has exactly 10 Gold and 1 Fishing pole.
+- [x] AC-2: If saving the character fails, no items are given; a second save gives no more items.
+- [x] AC-3: `GET /api/inventory` returns the farm's items in list order, and 401 without a session.
+- [x] AC-4: Your page shows the back row, the Inventory row and "More coming soon."
+- [x] AC-5: The Inventory row opens the Inventory menu (bar, backpack icon, pop-up text).
+- [x] AC-6: The Inventory grid shows Gold with "10" and Fishing pole with "1", icons and names.
+- [x] AC-7: With no items it says "Your backpack is empty."
+- [x] AC-8: The Inventory back row returns to your page.
+- [x] AC-9: The placeholder tables and `crops.ts` are gone; tap targets are at least 44 points.
+
+Tests: `backend/tests/game/inventory.test.ts`, `backend/tests/routes/inventory.test.ts`,
+`frontend/tests/inventory.test.tsx`. Items live in `backend/src/shared/items.ts`; starting items in
+`backend/src/game/inventory.ts`. Pages, icons and back rows: `PAGES` and `BACK_TO` in
+`frontend/src/menus.ts`. Icons cut by `frontend/scripts/make-menu-icons.py`.
 
 ## Open questions
 

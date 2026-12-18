@@ -31,11 +31,11 @@ async function atCrossroads() {
 }
 
 describe("AC-1: your icon opens your page", () => {
-  it("shows your page with Coming soon", async () => {
+  it("shows your page (its content is spec 008's: Inventory row, More coming soon.)", async () => {
     const bar = await atCrossroads();
     await userEvent.click(within(bar).getByRole("button", { name: "Open your page" }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "SunnyPeach42" })).toBeInTheDocument();
-    expect(screen.getByText("Coming soon")).toBeInTheDocument();
+    expect(screen.getByText("More coming soon.")).toBeInTheDocument();
   });
 });
 

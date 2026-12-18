@@ -6,7 +6,10 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
 
 - Live site: https://peachyacres.2cgyzybd7r.workers.dev (one Cloudflare Worker serves the API
   and the built frontend). Every push to `main` builds, tests and deploys it.
-- Latest build is **v0.13**: your page's top-right icon is the waving farmer; "back" is now the
+- Latest build is **v0.14**: inventory (spec 008). Your page lists an Inventory row (backpack)
+  that opens a 3-wide grid of item tiles. New characters start with 10 Gold and 1 Fishing pole
+  (saved together with the character). The user's test farm has an empty backpack (their choice).
+  The placeholder tables and `crops.ts` are gone (migration 0005, applied live). v0.13: your page's top-right icon is the waving farmer; "back" is now the
   first content row (‹ on the left, Crossroads icon, "Back to the main menu") on every menu below
   the Crossroads, and every menu bar shows "Peachy Acres" above the title. v0.12: the Crossroads lists its first item, "Go to Peachyville" (row:
   icon, name, one line, ›), which opens the Peachyville menu ("Coming soon"), spec 007.
@@ -16,7 +19,7 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   farm setup (004), character creation (003) and passkey sign-in (002). All wait for the
   user's on-device check. v0.05: the user's pixel-art peach is the app icon and shows on the install
   page. v0.04 removed the bottom menu (user's call); the iOS bottom gap is parked in `docs/issues/001-ios-bottom-gap.md`. Do not pick it up until the user asks.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 199 frontend and 77 backend;
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 209 frontend and 73 backend;
   coverage 99.0% frontend, 99.6% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
 - The game has no gameplay yet. After sign-in, character and farm setup players land on the
   Crossroads (menu top bar: their icon left, small "Peachy Acres" above the menu name, menu icon
@@ -36,9 +39,7 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
 4. Spec 004 is built: random farm name (one word + place word, not unique, reroll) and one of 4
    farm pictures (looks only). The live database has 1 farm with a character and no farm
    profile, so the user will see the farm screen next.
-5. Still open: what to do with the placeholder schema (`players`, `plots`, `inventory` from
-   migration 0001 and `backend/src/game/crops.ts`). Spec 002 used a new `farms` table instead
-   of `players` (which has a required `name` column) to avoid touching it.
+5. Done 2026-12-18: the placeholder schema was dropped in spec 008 (user's choice).
 
 ## Built and working (confirmed on the user's iPhone)
 
@@ -46,7 +47,7 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   app" with iPhone or Android steps. Desktops and localhost are not gated.
 - No bouncing: `html` and `body` are locked, only the content area scrolls (AC-11).
 - Top bar with the version number next to the title (`frontend/src/version.ts`, changed by
-  hand, v0.13 now). The user chose the "v0.01" format: "v" plus two decimals.
+  hand, v0.14 now). The user chose the "v0.01" format: "v" plus two decimals.
 - Offline screen, rotate-your-phone screen, update prompt, service worker, icons, manifest.
 
 ## Not decided yet (ask the user, do not invent)

@@ -24,7 +24,7 @@ describe("AC-13: version number", () => {
     expect(screen.getByText(`v${APP_VERSION}`).closest("button")).toBeNull();
   });
 
-  it("is v0.13, the build with the back row and the your-page icon", () => {
-    expect(APP_VERSION).toBe("0.13");
+  it("is v0.14, the build with the inventory", () => {
+    expect(APP_VERSION).toBe("0.14");
   });
 });

@@ -5,6 +5,7 @@ import { getDb } from "./db/client";
 import type { RandomInt } from "./game/character";
 import { characterRoutes, cryptoRandomInt } from "./routes/character";
 import { farmRoutes } from "./routes/farm";
+import { inventoryRoutes } from "./routes/inventory";
 import type { HealthResponse } from "./shared/types";
 
 /** Builds the API. "now" and the random source are passed in so tests control them. */
@@ -23,6 +24,7 @@ export function createApp(now: () => number = Date.now, randomInt: RandomInt = c
   app.route("/api/auth", authRoutes(now));
   app.route("/api/character", characterRoutes(now, randomInt));
   app.route("/api/farm", farmRoutes(now, randomInt));
+  app.route("/api/inventory", inventoryRoutes(now));
 
   app.notFound((c) => c.json({ error: "Not found" }, 404));
   return app;

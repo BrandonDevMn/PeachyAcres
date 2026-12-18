@@ -1,0 +1,142 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { readdirSync } from "node:fs";
+import path from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ITEMS } from "@shared/items";
+import { getInventory } from "../src/api";
+import App from "../src/App";
+import { INVENTORY } from "../src/menus";
+
+// Covers docs/specs/008-inventory.md, AC-4 to AC-9 (browser side). Starting items and the server's
+// rules are in backend/tests/game/inventory.test.ts and backend/tests/routes/inventory.test.ts.
+
+vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
+
+const STARTING = [
+  { itemId: "gold", quantity: 10 },
+  { itemId: "fishing-pole", quantity: 1 },
+];
+
+function fakeServer(opts: { items?: object[]; inventoryStatus?: number; db?: boolean } = {}) {
+  const fetchMock = vi.fn(async (url: string) => {
+    if (url === "/api/auth/me") return Response.json({ signedIn: true });
+    if (url === "/api/character") return Response.json({ character: { userName: "SunnyPeach42", iconId: "fox" } });
+    if (url === "/api/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
+    if (url === "/api/health") return Response.json({ ok: true, db: opts.db ?? true });
+    if (url === "/api/inventory") {
+      if (opts.inventoryStatus) return new Response("", { status: opts.inventoryStatus });
+      return Response.json({ items: opts.items ?? STARTING });
+    }
+    throw new Error(`unexpected ${url}`);
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+const bar = () => screen.getByRole("banner");
+
+async function onYourPage(opts: Parameters<typeof fakeServer>[0] = {}) {
+  const fetchMock = fakeServer(opts);
+  render(<App />);
+  await screen.findByRole("heading", { name: "Crossroads" });
+  await userEvent.click(within(bar()).getByRole("button", { name: "Open your page" }));
+  return fetchMock;
+}
+
+async function inInventory(opts: Parameters<typeof fakeServer>[0] = {}) {
+  const fetchMock = await onYourPage(opts);
+  await userEvent.click(screen.getByRole("button", { name: /Inventory/ }));
+  return fetchMock;
+}
+
+describe("AC-4: your page", () => {
+  it("back row, then the Inventory row, then More coming soon.", async () => {
+    await onYourPage();
+    const buttons = within(screen.getByRole("main")).getAllByRole("button");
+    expect(buttons.map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual([
+      "Back to the Crossroads",
+      expect.stringContaining("Inventory"),
+    ]);
+    expect(buttons[1]).toHaveTextContent("Everything you carry");
+    expect(buttons[1]!.querySelector("img")?.getAttribute("src")).toBe("/menus/inventory.png");
+    expect(screen.getByText("More coming soon.")).toBeInTheDocument();
+  });
+});
+
+describe("AC-5: the Inventory menu", () => {
+  it("has its bar, the backpack icon and its pop-up", async () => {
+    await inInventory();
+    expect(within(bar()).getByRole("heading", { name: "Inventory" })).toBeInTheDocument();
+    expect(within(bar()).getByText("Peachy Acres")).toBeInTheDocument();
+    const images = within(bar()).getAllByRole("img");
+    expect(images.map((i) => i.getAttribute("src"))).toEqual(["/characters/fox.png", "/menus/inventory.png"]);
+    await userEvent.click(within(bar()).getByRole("button", { name: "About your inventory" }));
+    expect(screen.getByRole("dialog", { name: "Inventory" })).toHaveTextContent(INVENTORY.info);
+    expect(INVENTORY.info).toBe("Your backpack holds everything you carry. Items you find, buy and catch will show up here.");
+  });
+});
+
+describe("AC-6: the grid", () => {
+  it("shows Gold with 10 and Fishing pole with 1, with icons and names, from the server", async () => {
+    const fetchMock = await inInventory();
+    const grid = await screen.findByRole("list", { name: "Your items" });
+    const tiles = within(grid).getAllByRole("listitem");
+    expect(tiles.map((t) => t.textContent)).toEqual(["10Gold", "1Fishing pole"]);
+    expect(tiles.map((t) => t.querySelector("img")?.getAttribute("src"))).toEqual(["/items/gold.png", "/items/fishing-pole.png"]);
+    expect(grid.className).toContain("grid-cols-3");
+    expect(within(grid).queryByRole("button")).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith("/api/inventory");
+  });
+
+  it("has a PNG for every item, and no others", () => {
+    const dir = path.resolve(import.meta.dirname, "../public/items");
+    expect(readdirSync(dir).sort()).toEqual(ITEMS.map(({ id }) => `${id}.png`).sort());
+  });
+});
+
+describe("AC-7: empty", () => {
+  it("says the backpack is empty", async () => {
+    await inInventory({ items: [] });
+    expect(await screen.findByText("Your backpack is empty.")).toBeInTheDocument();
+  });
+});
+
+describe("AC-8: back to your page", () => {
+  it("the Inventory's first row goes back to your page", async () => {
+    await inInventory();
+    const main = screen.getByRole("main");
+    const back = within(main).getAllByRole("button")[0]!;
+    expect(back).toHaveAccessibleName("Back to your page");
+    expect(back).toHaveTextContent("Your page");
+    expect(back.querySelector("img")?.getAttribute("src")).toBe("/menus/your-page.png");
+    await userEvent.click(back);
+    expect(within(bar()).getByRole("heading", { name: "SunnyPeach42" })).toBeInTheDocument();
+  });
+});
+
+describe("AC-9: tap targets, and failures", () => {
+  it("every button on your page and in the Inventory is at least 44 x 44 points", async () => {
+    await inInventory();
+    await screen.findByRole("list", { name: "Your items" });
+    for (const b of screen.getAllByRole("button")) expect(b.className, b.getAttribute("aria-label") ?? "").toContain("min-h-11");
+  });
+
+  it("goes to the offline screen when the inventory can't be loaded", async () => {
+    await inInventory({ inventoryStatus: 500 });
+    expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
+  });
+
+  it("shows the closed message on your page when the database is down", async () => {
+    await onYourPage({ db: false });
+    expect(screen.getByText("The farm is closed. Try again soon.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Inventory/ })).not.toBeInTheDocument();
+  });
+
+  it("getInventory throws on a server error", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })));
+    await expect(getInventory()).rejects.toThrow("Inventory failed: 503");
+  });
+});

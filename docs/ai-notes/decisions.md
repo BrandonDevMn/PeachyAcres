@@ -2,6 +2,16 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Spec 008 inventory
+
+- Gold is an item like any other (user's choice over a separate money count).
+- Your page has an Inventory row; the Inventory menu is a grid of tiles (user's choice).
+- Starting items (10 Gold, 1 Fishing pole) only for new characters, written in the same D1 batch
+  as the character. Existing characters start empty (user's choice).
+- Placeholder schema from the deleted farming spec dropped (migration 0005), `crops.ts` deleted.
+- Menu pages now come from `PAGES` in `frontend/src/menus.ts` (icon, pop-up text, parent for the
+  back row). The Inventory's back row goes to your page, not the Crossroads.
+
 ## 2026-12-18: Back row and your-page icon (v0.13)
 
 - The user asked for the back button to be the top row of the menu instead of in the header,

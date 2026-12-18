@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cuts menu icons (spec 005) into frontend/public/menus.
+"""Cuts menu and item icons (specs 005 to 008) into frontend/public/menus and frontend/public/items.
 
 Run from the repo root:  python3 frontend/scripts/make-menu-icons.py
 Needs: pip install opencv-python-headless numpy
@@ -14,14 +14,17 @@ import cv2
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "public" / "menus"
+PUBLIC = ROOT / "public"
 SIZE = 240
 
-# (id, source file, tile edges top, bottom, left, right measured from the art)
+# (output path under public/, source file, tile edges top, bottom, left, right measured from the art)
 ICONS = [
-    ("crossroads", ROOT / "art" / "crossroads-icon-source.png", (44, 1207, 45, 1204)),
-    ("peachyville", ROOT / "art" / "peachyville-icon-source.png", (24, 1213, 34, 1220)),
-    ("your-page", ROOT / "art" / "your-page-icon-source.png", (39, 1211, 45, 1210)),
+    ("menus/crossroads.png", ROOT / "art" / "crossroads-icon-source.png", (44, 1207, 45, 1204)),
+    ("menus/peachyville.png", ROOT / "art" / "peachyville-icon-source.png", (24, 1213, 34, 1220)),
+    ("menus/your-page.png", ROOT / "art" / "your-page-icon-source.png", (39, 1211, 45, 1210)),
+    ("menus/inventory.png", ROOT / "art" / "inventory-backpack-icon-source.png", (38, 1210, 42, 1208)),
+    ("items/gold.png", ROOT / "art" / "gold-icon-source.png", (38, 1210, 42, 1209)),
+    ("items/fishing-pole.png", ROOT / "art" / "fishing-pole-icon-source.png", (64, 1197, 64, 1189)),
 ]
 
 
@@ -42,10 +45,11 @@ def cut(img: np.ndarray, top: int, bottom: int, left: int, right: int) -> np.nda
 
 
 def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    for icon_id, source, (top, bottom, left, right) in ICONS:
+    for out, source, (top, bottom, left, right) in ICONS:
+        target = PUBLIC / out
+        target.parent.mkdir(parents=True, exist_ok=True)
         img = cv2.imread(str(source), cv2.IMREAD_COLOR)
-        cv2.imwrite(str(OUT / f"{icon_id}.png"), cut(img, top, bottom, left, right))
+        cv2.imwrite(str(target), cut(img, top, bottom, left, right))
 
 
 if __name__ == "__main__":

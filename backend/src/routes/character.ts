@@ -2,8 +2,9 @@ import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { type AuthEnv, requireSession } from "../auth/session";
 import { getDb } from "../db/client";
-import { characters } from "../db/schema";
+import { characters, inventory } from "../db/schema";
 import { type RandomInt, isIconId, isValidName, makeName, nameKey } from "../game/character";
+import { STARTING_ITEMS } from "../game/inventory";
 import type { CharacterResponse, NameSuggestionResponse, NameTakenResponse } from "../shared/types";
 
 // Character creation, docs/specs/003-character-creation.md. Every route needs a session.
@@ -61,13 +62,11 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
     if (await characterOf(db, farmId)) return c.json({ error: "Character already exists" }, 409);
 
     try {
-      await db.insert(characters).values({
-        farmId,
-        userName,
-        userNameKey: nameKey(userName),
-        iconId,
-        createdAt: now(),
-      });
+      // The character and its starting items are saved together, or not at all (spec 008).
+      await db.batch([
+        db.insert(characters).values({ farmId, userName, userNameKey: nameKey(userName), iconId, createdAt: now() }),
+        db.insert(inventory).values(STARTING_ITEMS.map((item) => ({ farmId, ...item }))),
+      ]);
     } catch {
       // The unique name index (or a second save racing this one) said no.
       if (await characterOf(db, farmId)) return c.json({ error: "Character already exists" }, 409);

@@ -1,38 +1,6 @@
 import { integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
-// Mirrors docs/specs/001-farming.md. Timestamps are milliseconds since the Unix epoch.
-
-export const players = sqliteTable("players", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  createdAt: integer("created_at").notNull(),
-});
-
-export const plots = sqliteTable(
-  "plots",
-  {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    playerId: text("player_id")
-      .notNull()
-      .references(() => players.id),
-    slot: integer("slot").notNull(),
-    cropId: text("crop_id"),
-    plantedAt: integer("planted_at"),
-  },
-  (t) => [uniqueIndex("plots_player_slot").on(t.playerId, t.slot)],
-);
-
-export const inventory = sqliteTable(
-  "inventory",
-  {
-    playerId: text("player_id")
-      .notNull()
-      .references(() => players.id),
-    itemId: text("item_id").notNull(),
-    quantity: integer("quantity").notNull().default(0),
-  },
-  (t) => [primaryKey({ columns: [t.playerId, t.itemId] })],
-);
+// Timestamps are milliseconds since the Unix epoch.
 
 // Passkey sign-in, docs/specs/002-passkey-sign-in.md and migrations/0002_passkey_auth.sql.
 // No personal data: random ids, public keys, counters, hashes and times only.
@@ -92,3 +60,16 @@ export const farmProfiles = sqliteTable("farm_profiles", {
   iconId: text("icon_id").notNull(),
   createdAt: integer("created_at").notNull(),
 });
+
+// Inventory, docs/specs/008-inventory.md and migrations/0005_inventory.sql.
+export const inventory = sqliteTable(
+  "inventory",
+  {
+    farmId: text("farm_id")
+      .notNull()
+      .references(() => farms.id),
+    itemId: text("item_id").notNull(),
+    quantity: integer("quantity").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.farmId, t.itemId] })],
+);

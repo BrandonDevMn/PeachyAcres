@@ -50,3 +50,9 @@ export interface FarmResponse {
 export interface FarmNameResponse {
   name: string;
 }
+
+// Inventory, docs/specs/008-inventory.md.
+
+export interface InventoryResponse {
+  items: import("./items").InventoryItem[];
+}

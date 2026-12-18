@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+import { STARTING_ITEMS, inventoryView, isItemId } from "../../src/game/inventory";
+import { ITEMS } from "../../src/shared/items";
+
+// Covers docs/specs/008-inventory.md, rules 1, 2 and 5 (pure logic), AC-1 and AC-3.
+
+describe("items (spec 008)", () => {
+  it("lists Gold then Fishing pole", () => {
+    expect(ITEMS).toEqual([
+      { id: "gold", name: "Gold" },
+      { id: "fishing-pole", name: "Fishing pole" },
+    ]);
+  });
+
+  it("starts a new character with 10 Gold and 1 Fishing pole", () => {
+    expect(STARTING_ITEMS).toEqual([
+      { itemId: "gold", quantity: 10 },
+      { itemId: "fishing-pole", quantity: 1 },
+    ]);
+  });
+
+  it("knows its item ids", () => {
+    expect(isItemId("gold")).toBe(true);
+    expect(isItemId("sword")).toBe(false);
+    expect(isItemId(1)).toBe(false);
+  });
+});
+
+describe("inventoryView", () => {
+  it("sorts into list order and keeps only known items with a whole quantity of 1 or more", () => {
+    expect(
+      inventoryView([
+        { itemId: "fishing-pole", quantity: 1 },
+        { itemId: "sword", quantity: 3 },
+        { itemId: "gold", quantity: 10 },
+      ]),
+    ).toEqual([
+      { itemId: "gold", quantity: 10 },
+      { itemId: "fishing-pole", quantity: 1 },
+    ]);
+    expect(inventoryView([{ itemId: "gold", quantity: 0 }])).toEqual([]);
+    expect(inventoryView([{ itemId: "gold", quantity: 1.5 }])).toEqual([]);
+    expect(inventoryView([])).toEqual([]);
+  });
+});
