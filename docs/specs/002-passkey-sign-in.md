@@ -19,6 +19,8 @@ passwords and no payment cards. More sign-in features come in later specs.
   tied to it, so this address can never change once players sign up.
 - **No recovery.** A player who loses every device with their passkey loses the farm. There is
   no email, recovery code or support reset.
+- **Passkey name:** every passkey gets the same fixed label, "Peachy Acres farmer" (wording can
+  still change). The player types nothing.
 
 ## Rules
 
@@ -27,8 +29,7 @@ Draft. Only what is decided above is a rule. Everything else waits on the open q
 1. **Order of screens.** Phone in a browser tab: install page (spec 001). Installed app, or a
    desktop, or localhost: the sign-in screen until the player is signed in, then the game.
 2. **What the server stores per player:** a random player id, and for each passkey its credential
-   id, public key, signature counter and creation time. Nothing typed by the player that could
-   identify them (see open question 3).
+   id, public key, signature counter and creation time. The player types nothing.
 3. **Passkey checks happen on the server.** The server makes each challenge, accepts it once,
    and rejects it after it expires. The browser never decides who is signed in.
 
@@ -80,8 +81,7 @@ Written once the open questions are answered.
 
 1. ~~Domain~~ Answered 2026-12-18: stay on `workers.dev` for good.
 2. ~~Lost passkey~~ Answered 2026-12-18: no recovery.
-3. **Name in the Passwords app:** iOS shows a name next to each saved passkey. A fixed label
-   ("Peachy Acres farmer"), or a farm name the player types (which could be a real name)?
+3. ~~Name in the Passwords app~~ Answered 2026-12-18: a fixed label.
 4. **How long a sign-in lasts** before Face ID is asked again.
 5. **Sign out:** needed now? There is no menu yet.
 6. **More than one passkey per farm** (for example an iPhone and an Android tablet): now or later?
