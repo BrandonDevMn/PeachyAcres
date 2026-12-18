@@ -2,6 +2,15 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Art kit for an outside artist
+
+- The user will have another AI draw the art. Claude made `docs/art/brief.md` (style, rules, a
+  line per picture) and five sheets (template on magenta + current art), from
+  `frontend/scripts/art_sheets.py` / `make-art-sheets.py`. `import-art-sheet.py` slices a
+  finished sheet back (any uniform size; magenta keyed out; empty squares skipped). Round trip
+  tested with today's art.
+- Spec 028 (animation frames separate from icons) waits for that art; no placeholder frames.
+
 ## 2026-12-18: Spec 027 tools in the shops
 
 - User: Gill sells fishing poles, Rocky pickaxes; the starter is free if you have none, and you

@@ -1,6 +1,6 @@
 # 028 Action animations
 
-**Status:** Draft
+**Status:** Draft (waiting for the user's art, 2026-12-18)
 **Last updated:** 2026-12-18
 
 ## Goal

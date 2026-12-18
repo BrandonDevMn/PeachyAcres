@@ -65,7 +65,12 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
    iPhone (specs 015 to 017).
 3. Still waiting on device checks for specs 002 to 012 (passkey sign-in on a fresh install and
    on a desktop, character and farm setup, menus, settings, profile, pixel icons).
-4. Waiting on the user: 48 x 48 art for Crossroads and Peachyville, the edge-swipe-back spec,
+4. Waiting on the user's art: they took `docs/art/brief.md` and the sheets in `docs/art/sheets/`
+   to another AI (all 64 icons, 16 scenes, and 8 new animation frames). When sheets come back:
+   `python3 frontend/scripts/import-art-sheet.py <sheet> <file>`, then `make-pixel-icons.py`,
+   look at them, run the tests, push. Spec 028 (4-frame cast and swing animations) stays Draft
+   until that art arrives (user: "wait for the art").
+5. Also waiting on the user: 48 x 48 art for Crossroads and Peachyville, the edge-swipe-back spec,
    three more character icons, and when to start gameplay.
 
 ## Built and working (confirmed on the user's iPhone)

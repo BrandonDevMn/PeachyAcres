@@ -48,7 +48,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [025 Go mining](025-mining.md) | Built (on-device check pending) |
 | [026 Rocky McPebble](026-rocky-mcpebble.md) | Built (on-device check pending) |
 | [027 Tools in the shops](027-shop-tools.md) | Built (on-device check pending) |
-| [028 Action animations](028-action-animations.md) | Draft |
+| [028 Action animations](028-action-animations.md) | Draft (waiting for art) |
 
 ## Process
 
