@@ -1,6 +1,6 @@
 # 001 Mobile layout and PWA
 
-**Status:** Changed (AC-12 built; AC-9 on-device check pending)
+**Status:** Changed (AC-13 version number built; AC-9 on-device check pending)
 **Last updated:** 2026-12-18
 **Tests:** `frontend/tests/mobile-pwa/` and `frontend/tests/App.test.tsx`
 
@@ -57,6 +57,10 @@ and loads fast. It is a Progressive Web App (PWA) served by the existing Cloudfl
 9. **Install gate.** On a phone that is not running the game as an installed app, the whole
    screen is an "Install to play" page with steps (see "PWA-only gate" below). It replaces the
    old dismissible install hint.
+10. **Version number.** The top bar shows the game version next to the title, as "v" and two
+    decimals (it starts at v0.01). It exists so a screenshot always says which build the phone
+    is running. The number lives in one place, `frontend/src/version.ts`, and is changed by
+    hand. (Requested by the user 2026-12-18.)
 
 ## Data
 
@@ -110,8 +114,10 @@ None. No new endpoints.
       from a chain of percentage heights. The bottom menu's bottom edge is the bottom of the
       screen. (Added 2026-12-18: on the device a cream strip about 60 points tall showed under
       the menu while the page was at rest.)
+- [x] AC-13: The top bar shows the version, "v0.01", next to the title "Peachy Acres". It
+      does not change the title's accessible name, and it is not a control.
 
-Automated tests cover AC-1 to AC-8 and AC-10 to AC-12 (as far as code can: iOS itself is only checked on the device). AC-9 is a checklist the user runs on the device, because
+Automated tests cover AC-1 to AC-8 and AC-10 to AC-13 (as far as code can: iOS itself is only checked on the device). AC-9 is a checklist the user runs on the device, because
 a real iPhone cannot be driven from here. The user sends screenshots from the phone.
 
 ## Decisions (2026-12-18)

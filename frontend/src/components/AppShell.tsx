@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { APP_VERSION } from "../version";
 
 // Top bar, scrolling content, and bottom menu. Both bars pad themselves with the safe-area
 // insets so nothing sits under the Dynamic Island or the home indicator.
@@ -8,7 +9,10 @@ export default function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="fixed inset-0 mx-auto flex w-full max-w-[440px] flex-col bg-cream text-bark shadow-xl">
       <header className="bg-peach-600 pt-[env(safe-area-inset-top)] text-white">
-        <h1 className="flex min-h-11 items-center justify-center px-4 text-xl font-bold">Peachy Acres</h1>
+        <div className="flex min-h-11 items-center justify-center gap-2 px-4">
+          <h1 className="text-xl font-bold">Peachy Acres</h1>
+          <span className="text-xs text-white/80">v{APP_VERSION}</span>
+        </div>
       </header>
 
       <main className="flex-1 overflow-y-auto overscroll-contain p-4">{children}</main>

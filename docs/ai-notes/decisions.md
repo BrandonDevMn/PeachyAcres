@@ -67,3 +67,6 @@ Newest first. Format: what we chose, why, and what we rejected.
   worker still registers, so Android can install. Spec: 001, "PWA-only gate".
 - **Page lock (2026-12-18).** `html` and `body` are locked (`overflow: hidden`, body
   `position: fixed`) so only the content area scrolls. See bugs.md.
+- **Version number (2026-12-18).** The top bar shows "v0.01" next to the title so every
+  screenshot says which build the phone runs. It lives in `frontend/src/version.ts` and is
+  changed by hand. Added after we could not tell whether the phone had the newest deploy.
