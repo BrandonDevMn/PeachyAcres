@@ -19,7 +19,9 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
    Home Screen icon. iOS keeps the old icon until the app is deleted and added again.
 2. Ask the user to run spec 002 AC-11 on the iPhone: Create my farm, close and reopen (no
    prompt), delete and reinstall, Sign in with Face ID gets the same farm. Plus once on a desktop.
-3. Still open: what to do with the placeholder schema (`players`, `plots`, `inventory` from
+3. Spec 003 character creation is **Draft** (user name + preset icon after Create my farm).
+   Work through its open questions one at a time. The user kept spec 002's two buttons.
+4. Still open: what to do with the placeholder schema (`players`, `plots`, `inventory` from
    migration 0001 and `backend/src/game/crops.ts`). Spec 002 used a new `farms` table instead
    of `players` (which has a required `name` column) to avoid touching it.
 
