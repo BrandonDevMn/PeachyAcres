@@ -18,6 +18,8 @@ generated farm name and a farm icon picked from a preset list.
   palms and cacti).
 - **The farm icon is looks only.** It never changes gameplay. Gameplay farm types, if ever wanted,
   get their own spec.
+- **Farm name format:** one word + a place word, for example "Bramble Farm" or "Juniper Ranch".
+  (Word lists to agree.)
 
 ## Rules
 
@@ -50,7 +52,7 @@ Written once the open questions are answered.
 ## Open questions
 
 1. ~~Looks or farm type~~ Answered 2026-12-18: looks only.
-2. Name format, and must farm names be unique?
+2. ~~Name format~~ Answered 2026-12-18: one word + place word. Still open: unique or not.
 3. Reroll the name, like character names?
 4. Only these 4 icons, or more later?
 5. Can the farm name and icon change later?
