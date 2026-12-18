@@ -21,6 +21,7 @@ generated farm name and a farm icon picked from a preset list.
 - **Farm name format:** one word + a place word, for example "Bramble Farm" or "Juniper Ranch".
   (Word lists to agree.)
 - **Farm names are not unique.** Many players can own a "Bramble Farm".
+- **Reroll:** a "New name" button, as on the character screen.
 
 ## Rules
 
@@ -54,6 +55,6 @@ Written once the open questions are answered.
 
 1. ~~Looks or farm type~~ Answered 2026-12-18: looks only.
 2. ~~Name format, unique~~ Answered 2026-12-18: one word + place word; not unique.
-3. Reroll the name, like character names?
+3. ~~Reroll~~ Answered 2026-12-18: yes, a New name button.
 4. Only these 4 icons, or more later?
 5. Can the farm name and icon change later?
