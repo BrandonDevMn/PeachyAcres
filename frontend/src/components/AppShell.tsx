@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 // Menu entries beyond "Farm" come from later specs.
 export default function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto flex h-dvh w-full max-w-[440px] flex-col bg-cream text-bark shadow-xl">
+    <div className="mx-auto flex h-full w-full max-w-[440px] flex-col bg-cream text-bark shadow-xl">
       <header className="bg-peach-600 pt-[env(safe-area-inset-top)] text-white">
         <h1 className="flex min-h-11 items-center justify-center px-4 text-xl font-bold">Peachy Acres</h1>
       </header>

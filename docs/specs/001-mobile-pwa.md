@@ -1,6 +1,6 @@
 # 001 Mobile layout and PWA
 
-**Status:** Built (AC-9, the on-device check, is still pending)
+**Status:** Changed (bounce fix and PWA-only gate in progress; code does not match yet)
 **Last updated:** 2026-12-18
 **Tests:** `frontend/tests/mobile-pwa/` and `frontend/tests/App.test.tsx`
 
@@ -39,8 +39,11 @@ and loads fast. It is a Progressive Web App (PWA) served by the existing Cloudfl
    bottom menu so nothing sits under the Dynamic Island or home indicator.
 3. **Touch.** Every tappable control is at least 44 x 44 points. No hover-only interactions.
    Primary actions sit in the lower half of the screen, in thumb reach on a 6.9 inch phone.
-4. **Display.** No pinch zoom, no double-tap zoom, no text selection on game UI, no
-   pull-to-refresh bounce on the main game screen. Form inputs use at least 16 px text so
+4. **Display.** No pinch zoom, no double-tap zoom, no text selection on game UI. The page
+   itself never scrolls, stretches, or bounces, so the game feels like a native iOS app: the
+   top bar and bottom menu stay fixed to the screen edges, and only the content area between
+   them scrolls (with its normal iOS stretch at the ends of long content, contained so it never
+   drags the rest of the page along). Form inputs use at least 16 px text so
    iOS does not auto-zoom on focus.
 5. **Manifest.** `display: standalone`, name "Peachy Acres", short name, theme and
    background colors, start URL `/`, and a stable `id`. Icons: 180 x 180 Apple touch icon,
@@ -98,8 +101,11 @@ None. No new endpoints.
       hidden by the Dynamic Island or home indicator, no accidental zoom.
 - [x] AC-10: When a new version is waiting, the app shows a reload prompt, and tapping it
       activates the new version. (Added 2026-12-18 to cover rule 8.)
+- [x] AC-11: The page itself cannot scroll or bounce: `html` and `body` are locked to the
+      screen, the app fills them, and only the content area scrolls, with overscroll contained.
+      (Added 2026-12-18 after the on-device check showed the whole page rubber-banding.)
 
-Automated tests cover AC-1 to AC-8 and AC-10. AC-9 is a checklist the user runs on the device, because
+Automated tests cover AC-1 to AC-8, AC-10, and AC-11 (as far as code can: iOS itself is only checked on the device). AC-9 is a checklist the user runs on the device, because
 a real iPhone cannot be driven from here. The user sends screenshots from the phone.
 
 ## Decisions (2026-12-18)
