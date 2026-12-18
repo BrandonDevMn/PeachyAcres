@@ -97,17 +97,21 @@ None. No new endpoints.
 Automated tests cover AC-1 to AC-7. AC-8 is a checklist the user runs on the device, because
 a real iPhone cannot be driven from here.
 
+## Decisions (2026-12-18)
+
+1. **Offline:** friendly "can't reach the farm" screen with retry. Nothing playable offline.
+2. **Push notifications:** out of scope here. They get their own later spec.
+3. **Orientation:** portrait only.
+4. **Devices:** layout works on all phones, but we only tune and test on the user's
+   iPhone 17 Pro Max.
+
 ## Open questions
 
-1. **Offline:** is the "can't reach the farm" screen enough, or do you want anything
-   playable offline? (Suggested: no, since the server owns all game state.)
-2. **Push notifications** ("your crops are ready"): in this spec, or a later one? They need a
-   subscribe button, a server-side sender, and a database table for subscriptions.
-3. **Orientation:** portrait only, or should landscape work too?
-4. **Other devices:** only your iPhone, or also smaller iPhones, iPads, and Android?
-   (Suggested: layout works on all phones, but we test on your iPhone only.)
-5. **Look and feel:** colors, app name and icon artwork, light or dark theme. Do you have
+1. **Landscape behavior.** iOS is not known to honor the manifest `orientation` setting
+   (to be confirmed on the device), so we likely cannot truly lock to portrait. Proposed: when the phone is turned sideways, show a "please rotate your
+   phone" overlay. Is that okay?
+2. **Look and feel:** colors, app name and icon artwork, light or dark theme. Do you have
    art, or should I propose a simple placeholder icon?
-6. **Haptics and sound:** iOS web apps cannot vibrate. Do we want sound effects later?
-7. **Testing on your phone:** are you comfortable testing each deploy on your iPhone and
+3. **Haptics and sound:** iOS web apps cannot vibrate. Do we want sound effects later?
+4. **Testing on your phone:** are you comfortable testing each deploy on your iPhone and
    telling me what you see, since I cannot open the live site from here?
