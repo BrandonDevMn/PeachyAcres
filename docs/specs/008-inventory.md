@@ -18,26 +18,70 @@ fishing pole.
 - **Gold is an item like any other:** a stack of "Gold" in the item list, quantity 10.
 - **Your page lists "Inventory"** as a row (backpack icon). It opens the Inventory menu, which
   shows your items as a **grid of tiles** (icon with a count).
+- **Only new characters** get the starting items. Existing characters start empty.
+- **The placeholder schema goes:** a new migration drops `players`, `plots` and `inventory` from
+  migration 0001 (all empty), and `backend/src/game/crops.ts` and its test are deleted.
 
 ## Rules
 
-Draft. Waiting on the open questions.
+1. **Starting items.** When a character is saved (spec 003), the farm gets 10 Gold and 1 Fishing
+   pole in the same database write. Nothing else gives or takes items yet.
+2. **Items** (a fixed list on the server; names shown to the player):
+   - `gold`: "Gold"
+   - `fishing-pole`: "Fishing pole"
+   Each farm has at most one stack per item, with a whole-number quantity of 1 or more.
+3. **Your page** content: the back row (Crossroads), then an "Inventory" row (backpack icon,
+   "Everything you carry"), then "More coming soon." The old "Coming soon" goes.
+4. **Inventory menu.** Top bar: your icon, "Peachy Acres" above "Inventory", the backpack icon,
+   which opens the pop-up: "Your backpack holds everything you carry. Items you find, buy and
+   catch will show up here."
+5. **Inventory content:** first the back row, which goes back to **your page** ("‹", waving-farmer
+   icon, "Your page", "Back to your page"). Then a grid of item tiles, 3 per row, in the order of
+   the list above. A tile shows the item's icon, its name under it, and its count in a badge on
+   the icon's corner. Tiles are not buttons yet. With no items: "Your backpack is empty."
+6. **Server owns the inventory.** The browser asks for it and shows it; it never sets amounts.
+
+### Icons
+
+Cut from the reference art like the menu icons (rounded tile, transparent corners):
+`frontend/public/menus/inventory.png`, `frontend/public/items/gold.png`,
+`frontend/public/items/fishing-pole.png`.
+
+## Data
+
+Migration 0005: drop `plots`, `inventory` and `players` (placeholders from 0001, empty), then
+create `inventory`: `farm_id` (points at `farms`), `item_id`, `quantity` (integer, 1 or more),
+primary key (`farm_id`, `item_id`).
+
+## API (needs a session, spec 002)
+
+| Method | Path | Request | Response | Errors |
+| ------ | ---- | ------- | -------- | ------ |
+| GET | `/api/inventory` | none | `{ items: [{ itemId, quantity }] }` in list order | 401 |
 
 ## Edge cases
 
 - Items are game data: the server owns them (CLAUDE.md). The browser only shows them.
-- Characters that already exist (the user's test farm) were made before this spec.
-- **Placeholder conflict:** migration 0001 has a leftover `inventory` table tied to the old
-  placeholder `players` table, not to `farms`. It cannot be used as it is.
+- Existing characters (the user's test farm) have an empty inventory: "Your backpack is empty."
+- Saving a character and getting the starting items happen together: never one without the other.
 
 ## Acceptance criteria
 
-Written once the open questions are answered.
+- [ ] AC-1: A newly saved character's farm has exactly 10 Gold and 1 Fishing pole.
+- [ ] AC-2: If saving the character fails, no items are given; a second save gives no more items.
+- [ ] AC-3: `GET /api/inventory` returns the farm's items in list order, and 401 without a session.
+- [ ] AC-4: Your page shows the back row, the Inventory row and "More coming soon."
+- [ ] AC-5: The Inventory row opens the Inventory menu (bar, backpack icon, pop-up text).
+- [ ] AC-6: The Inventory grid shows Gold with "10" and Fishing pole with "1", icons and names.
+- [ ] AC-7: With no items it says "Your backpack is empty."
+- [ ] AC-8: The Inventory back row returns to your page.
+- [ ] AC-9: The placeholder tables and `crops.ts` are gone; tap targets are at least 44 points.
 
 ## Open questions
 
 1. ~~Gold~~ Answered 2026-12-18: an item like any other.
 2. ~~How it looks~~ Answered 2026-12-18: an Inventory row on your page opens a grid of item tiles.
-3. Do existing characters get the starting items too?
-4. The placeholder tables from migration 0001: drop them, or leave them?
-5. Item names and descriptions.
+3. ~~Existing characters~~ Answered 2026-12-18: no, only new ones.
+4. ~~Placeholder tables~~ Answered 2026-12-18: drop them now.
+5. **To confirm at approval:** item names, the Inventory pop-up text, the empty message, and
+   the back row going to your page.
