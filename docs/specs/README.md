@@ -21,7 +21,7 @@ Test files are named after the feature: `farming.test.ts`.
 
 | Spec | Status |
 | ---- | ------ |
-| None yet. We write them together. | |
+| [001 Mobile layout and PWA](001-mobile-pwa.md) | Draft |
 
 ## Process
 

@@ -1,0 +1,113 @@
+# 001 Mobile layout and PWA
+
+**Status:** Draft
+**Last updated:** 2026-12-18
+
+> Draft for discussion. Facts come from research (listed under Background). Everything under
+> "Proposed" is a suggestion, not a decision. Nothing here is built until the user approves it.
+
+## Goal
+
+The game feels like a native app on the user's iPhone 17 Pro Max: fills the screen, respects
+the Dynamic Island and home indicator, opens from a Home Screen icon with no Safari bars,
+and loads fast. It is a Progressive Web App (PWA) served by the existing Cloudflare Worker.
+
+## Background (researched 2026-12-18)
+
+- **iPhone 17 Pro Max:** 440 x 956 CSS points, 3x scale (1320 x 2868 pixels), 6.9 inch screen.
+  Safe-area insets differ by model and orientation, so read them with
+  `env(safe-area-inset-*)` and never hard-code them.
+- **iOS has no install prompt.** There is no install button and no `beforeinstallprompt`.
+  The player installs through Safari: Share, then Add to Home Screen.
+- **iOS 26 and later:** every site added to the Home Screen opens as a web app by default,
+  with an "Open as Web App" switch the player can turn off. The manifest is still needed for
+  name, icons, and start URL, and older iOS versions (16.4 to 18) need `display: standalone`.
+- **iOS only supports `display: standalone`** from the manifest (not `minimal-ui` or others).
+- **Web Push** works for Home Screen web apps since iOS 16.4, only after the player taps a
+  subscribe button inside the installed app. Not available in a normal Safari tab.
+- **Identity:** iOS identifies the installed app by its manifest `id` or `start_url`.
+  Changing either later makes a new app with new permissions and a new push subscription.
+- **Storage** for the installed app can be separate from Safari. Whether the login carries
+  over must be tested on a real device.
+
+## Proposed rules
+
+1. **Layout.** Portrait, designed at 440 x 956 points first. Works down to 375 points wide
+   (small iPhones) without horizontal scrolling. Desktop browsers show the same layout
+   centered in a phone-width column.
+2. **Safe areas.** `viewport-fit=cover` and `env(safe-area-inset-*)` padding on the top bar and
+   bottom menu so nothing sits under the Dynamic Island or home indicator.
+3. **Touch.** Every tappable control is at least 44 x 44 points. No hover-only interactions.
+   Primary actions sit in the lower half of the screen, in thumb reach on a 6.9 inch phone.
+4. **Display.** No pinch zoom, no double-tap zoom, no text selection on game UI, no
+   pull-to-refresh bounce on the main game screen. Form inputs use at least 16 px text so
+   iOS does not auto-zoom on focus.
+5. **Manifest.** `display: standalone`, name "Peachy Acres", short name, theme and
+   background colors, start URL `/`, and a stable `id`. Icons: 180 x 180 Apple touch icon,
+   plus 192 and 512 pixel icons including a maskable version.
+6. **Service worker.** Caches the app shell (HTML, JS, CSS, icons) so the game opens
+   instantly. Game state is never cached or played offline; all rules stay on the server.
+7. **Offline.** When there is no connection the app opens and shows a friendly "can't reach
+   the farm" screen with a retry button, instead of a browser error page.
+8. **Updates.** When a new version is deployed, the app picks it up on the next launch and
+   tells the player when a reload is needed.
+9. **Install help.** A small, dismissible hint for players in Safari who have not installed,
+   explaining Share, then Add to Home Screen. Hidden once installed.
+
+## Data
+
+None. No database changes.
+
+## API
+
+None. No new endpoints.
+
+## UI
+
+- App shell: top bar (under the Dynamic Island), main content, bottom menu bar
+  (above the home indicator).
+- Offline screen.
+- Install hint banner.
+- Exact menus and screens come from later specs.
+
+## Edge cases
+
+- Landscape orientation: the app is portrait-first, so landscape needs a decision
+  (see open questions).
+- Keyboard open: the bottom menu must not cover input fields.
+- Pull down on iOS standalone can reveal a blank area behind the page: background color must
+  match the theme.
+- Old cached service worker serving a stale app after a deploy.
+- The player opens the app from a Safari tab, then installs; sessions may not carry over.
+
+## Acceptance criteria
+
+- [ ] AC-1: The manifest is valid and served with the right content type, with the fields
+      listed in rule 5.
+- [ ] AC-2: The page has the viewport, theme color, and Apple touch icon tags, and uses
+      `viewport-fit=cover`.
+- [ ] AC-3: Top and bottom bars include safe-area padding.
+- [ ] AC-4: Every interactive control meets the 44 x 44 point minimum.
+- [ ] AC-5: The service worker caches the app shell and never caches `/api/*` responses.
+- [ ] AC-6: With the network down, the app shows the offline screen and a retry button.
+- [ ] AC-7: The install hint shows in a normal browser tab and not in installed mode.
+- [ ] AC-8: Manual check on a real iPhone 17 Pro Max: installs, opens full screen, nothing
+      hidden by the Dynamic Island or home indicator, no accidental zoom.
+
+Automated tests cover AC-1 to AC-7. AC-8 is a checklist the user runs on the device, because
+a real iPhone cannot be driven from here.
+
+## Open questions
+
+1. **Offline:** is the "can't reach the farm" screen enough, or do you want anything
+   playable offline? (Suggested: no, since the server owns all game state.)
+2. **Push notifications** ("your crops are ready"): in this spec, or a later one? They need a
+   subscribe button, a server-side sender, and a database table for subscriptions.
+3. **Orientation:** portrait only, or should landscape work too?
+4. **Other devices:** only your iPhone, or also smaller iPhones, iPads, and Android?
+   (Suggested: layout works on all phones, but we test on your iPhone only.)
+5. **Look and feel:** colors, app name and icon artwork, light or dark theme. Do you have
+   art, or should I propose a simple placeholder icon?
+6. **Haptics and sound:** iOS web apps cannot vibrate. Do we want sound effects later?
+7. **Testing on your phone:** are you comfortable testing each deploy on your iPhone and
+   telling me what you see, since I cannot open the live site from here?
