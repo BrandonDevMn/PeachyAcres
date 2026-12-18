@@ -21,7 +21,7 @@ user's original files (said by the user 2026-12-18).
 
 ## Rules
 
-1. **Grid.** Every in-game icon is pixel art on a **48 x 48** grid, saved as a PNG with at most 32
+1. **Grid.** Every in-game icon, the farm pictures included, is pixel art on a **48 x 48** grid, saved as a PNG with at most 32
    colours and a transparent background where the icon is not a full tile.
 2. **Crisp scaling.** The game shows icons with `image-rendering: pixelated`, so each art pixel
    becomes a sharp block. Display sizes stay as today (40 point top bar, 56 point rows, 72 point
@@ -35,7 +35,7 @@ user's original files (said by the user 2026-12-18).
    `frontend/art/`.
 5. **Hand-made art guidance** (for the user's image tool): "48×48 pixel art icon, one subject, thick
    dark outline, limited palette, no anti-aliasing, transparent background".
-6. **Needs redrawing** (proposed): `menu-crossroads` and `menu-peachyville`, which are busy scenes
+6. **Needs redrawing:** `menu-crossroads` and `menu-peachyville`, which are busy scenes
    that convert poorly. They use the automatic version until new art arrives.
 7. **Old files.** The old `characters/`, `farms/`, `items/` and `menus/` images stay in place for one
    release, so an installed app still running the old page keeps working (compatibility rule 3, in
@@ -54,7 +54,9 @@ user's original files (said by the user 2026-12-18).
 
 ## Open questions
 
-1. 48 x 48 for everything, including the farms (shown large, so their pixels are big), or a larger
-   grid just for farms?
-2. Redraw list: just the Crossroads and Peachyville, or others too (see the all-icons sheet)?
-3. Keep today's display sizes?
+1. ~~Farm grid~~ Answered 2026-12-18: 48 x 48 like everything else.
+2. ~~Redraw list~~ The user left it to Claude ("whatever you think is best"): Crossroads and
+   Peachyville only. They are busy scenes shown at 40 points in the top bar; everything else
+   converts well enough. More can be added any time by dropping in hand-made art.
+3. ~~Display sizes~~ Keep today's (Claude's call, as the comparison showed the uneven scaling is
+   barely visible).
