@@ -11,10 +11,20 @@ vi.mock("../src/pwa/register", () => ({ registerServiceWorker: registerMock }));
 const IPHONE_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
 
+/**
+ * Every request gets `impl`'s answer, except that a working server also reports an existing
+ * character (spec 003), so these tests reach the game. Failures and hangs pass through.
+ */
 function mockFetch(impl: () => Promise<Response>) {
-  const fn = vi.fn(impl);
+  let current = impl;
+  const fn = vi.fn((url: string) =>
+    url === "/api/character"
+      ? current().then((r) => (r.ok ? Response.json({ character: { userName: "SunnyPeach42", iconId: "fox" } }) : r))
+      : current(),
+  );
   vi.stubGlobal("fetch", fn);
-  return fn;
+  /** Changes the answer for later requests, keeping the character rule above. */
+  return Object.assign(fn, { use: (next: () => Promise<Response>) => (current = next) });
 }
 
 function stubMatchMedia(matches: boolean) {
@@ -101,12 +111,12 @@ describe("AC-6: offline", () => {
     render(<App />);
     await screen.findByText("Can't reach the farm");
 
-    fetchMock.mockImplementation(async () => Response.json({ ok: true, db: true }));
+    fetchMock.use(async () => Response.json({ ok: true, db: true }));
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 
     expect(await screen.findByText("The farm is open!")).toBeInTheDocument();
-    // One failed session check, then the session check and the health check (spec 002).
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    // One failed session check, then session, character (spec 003) and health checks.
+    expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 });
 

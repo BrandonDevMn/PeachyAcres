@@ -1,4 +1,10 @@
-import type { HealthResponse } from "@shared/types";
+import type {
+  Character,
+  CharacterResponse,
+  HealthResponse,
+  NameSuggestionResponse,
+  NameTakenResponse,
+} from "@shared/types";
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
 
 export async function getHealth(): Promise<HealthResponse> {
@@ -59,4 +65,31 @@ export async function signIn(): Promise<void> {
   const optionsJSON = await options<Parameters<typeof startAuthentication>[0]["optionsJSON"]>("/api/auth/login/options");
   const answer = await startAuthentication({ optionsJSON });
   await verify("/api/auth/login/verify", answer, 401);
+}
+
+// Character creation, docs/specs/003-character-creation.md.
+
+/** The farm's character, or null when it has none yet. */
+export async function getCharacter(): Promise<Character | null> {
+  const res = await fetch("/api/character");
+  if (!res.ok) throw new Error(`Character check failed: ${res.status}`);
+  return ((await res.json()) as CharacterResponse).character;
+}
+
+/** An unused name from the server. */
+export async function suggestName(): Promise<string> {
+  const res = await post("/api/character/name");
+  if (!res.ok) throw new Error(`Name suggestion failed: ${res.status}`);
+  return ((await res.json()) as NameSuggestionResponse).userName;
+}
+
+/** Saves the character. When someone else took the name first, returns a fresh suggestion. */
+export async function saveCharacter(userName: string, iconId: string): Promise<{ saved: true } | { taken: string | null }> {
+  const res = await post("/api/character", { userName, iconId });
+  if (res.status === 409) {
+    const body = (await res.json()) as Partial<NameTakenResponse>;
+    if (body.error === "Name taken") return { taken: body.suggestion ?? null };
+  }
+  if (!res.ok) throw new Error(`Saving the character failed: ${res.status}`);
+  return { saved: true };
 }

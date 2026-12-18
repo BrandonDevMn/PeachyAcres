@@ -1,0 +1,108 @@
+import { ICON_IDS } from "@shared/icons";
+import { useEffect, useState } from "react";
+import { saveCharacter, suggestName } from "../api";
+
+// Character creation, docs/specs/003-character-creation.md. Shown to a signed-in farm that has
+// no character yet. The server makes every name; the player only rerolls and picks an icon.
+
+export const TAKEN_MESSAGE = "That name was just taken. Here is a new one.";
+
+/** "plague-doctor" -> "Plague doctor", for the icon's accessible name. */
+export function iconLabel(id: string): string {
+  const words = id.replace(/-/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+export default function CharacterScreen({ onDone, onOffline }: { onDone: () => void; onOffline: () => void }) {
+  const [name, setName] = useState<string | null>(null);
+  const [icon, setIcon] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const reroll = async () => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      setName(await suggestName());
+    } catch {
+      onOffline();
+      return;
+    }
+    setBusy(false);
+  };
+
+  useEffect(() => {
+    void reroll();
+    // Only on the first visit to the screen.
+  }, []);
+
+  const save = async () => {
+    if (!name || !icon) return;
+    setBusy(true);
+    setMessage(null);
+    let result: Awaited<ReturnType<typeof saveCharacter>>;
+    try {
+      result = await saveCharacter(name, icon);
+    } catch {
+      onOffline();
+      return;
+    }
+    if ("saved" in result) {
+      onDone();
+      return;
+    }
+    if (result.taken) setName(result.taken);
+    else await reroll();
+    setMessage(TAKEN_MESSAGE);
+    setBusy(false);
+  };
+
+  return (
+    <section className="flex flex-col items-center gap-4 text-center">
+      <h2 className="text-2xl font-bold">Create your character</h2>
+      <div className="flex flex-col items-center gap-2">
+        <p aria-live="polite" aria-label="Your name" className="text-2xl font-semibold text-peach-600">
+          {name ?? "…"}
+        </p>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={reroll}
+          className="min-h-11 min-w-11 rounded-xl border-2 border-peach-600 bg-white px-5 font-semibold text-peach-600 disabled:opacity-50"
+        >
+          New name
+        </button>
+      </div>
+      {message && (
+        <p role="alert" className="text-peach-600">
+          {message}
+        </p>
+      )}
+      <ul aria-label="Pick your icon" className="grid w-full grid-cols-4 gap-2">
+        {ICON_IDS.map((id) => (
+          <li key={id}>
+            <button
+              type="button"
+              aria-pressed={icon === id}
+              aria-label={iconLabel(id)}
+              onClick={() => setIcon(id)}
+              className={`block min-h-11 min-w-11 w-full overflow-hidden rounded-2xl ring-offset-2 ${
+                icon === id ? "ring-4 ring-peach-600" : "ring-1 ring-peach-100"
+              }`}
+            >
+              <img src={`/characters/${id}.png`} alt="" width={72} height={72} className="block aspect-square w-full" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        disabled={busy || !name || !icon}
+        onClick={save}
+        className="min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-6 text-base font-semibold text-white active:bg-peach-500 disabled:opacity-50"
+      >
+        Start farming
+      </button>
+    </section>
+  );
+}

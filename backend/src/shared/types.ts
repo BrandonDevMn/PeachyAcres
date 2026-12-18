@@ -14,3 +14,24 @@ export interface SignedInResponse {
 export interface AuthErrorResponse {
   error: string;
 }
+
+// Character creation, docs/specs/003-character-creation.md.
+
+export interface Character {
+  userName: string;
+  iconId: string;
+}
+
+export interface CharacterResponse {
+  character: Character | null;
+}
+
+export interface NameSuggestionResponse {
+  userName: string;
+}
+
+/** 409 when the name was saved by someone else first. `suggestion` is a fresh unused name. */
+export interface NameTakenResponse {
+  error: "Name taken";
+  suggestion: string | null;
+}

@@ -6,12 +6,13 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
 
 - Live site: https://peachyacres.2cgyzybd7r.workers.dev (one Cloudflare Worker serves the API
   and the built frontend). Every push to `main` builds, tests and deploys it.
-- Latest build is **v0.06**: passkey sign-in (spec 002) is built and live; waiting for the
-  user's on-device check (AC-11). v0.05: the user's pixel-art peach is the app icon and shows on the install
+- Latest build is **v0.07**: character creation (spec 003) on top of passkey sign-in (spec 002).
+  Both wait for the user's on-device check. v0.05: the user's pixel-art peach is the app icon and shows on the install
   page. v0.04 removed the bottom menu (user's call); the iOS bottom gap is parked in `docs/issues/001-ios-bottom-gap.md`. Do not pick it up until the user asks.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 152 frontend and 38 backend;
-  coverage 99.5% frontend, 97.6% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
-- The game has no gameplay yet. After sign-in the screen says "The farm is open!" with no menu. Only spec 001 (mobile layout, PWA, install gate) exists, and it is built.
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 167 frontend and 64 backend;
+  coverage 99.3% frontend, 99.5% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
+- The game has no gameplay yet. After sign-in and character creation the screen says "The farm
+  is open!" with no menu. Only spec 001 (mobile layout, PWA, install gate) exists, and it is built.
 
 ## Do first
 
@@ -19,8 +20,10 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
    Home Screen icon. iOS keeps the old icon until the app is deleted and added again.
 2. Ask the user to run spec 002 AC-11 on the iPhone: Create my farm, close and reopen (no
    prompt), delete and reinstall, Sign in with Face ID gets the same farm. Plus once on a desktop.
-3. Spec 003 character creation is **Draft** (user name + preset icon after Create my farm).
-   Work through its open questions one at a time. The user kept spec 002's two buttons.
+3. Spec 003 is built: after Create my farm, a generated name (reroll) and one of 21 icons. The
+   one farm in the live database (the user's test farm) has no character and will see the
+   character screen. Changing name/icon later is wanted, in the first menu spec. The user kept
+   spec 002's two buttons on purpose (asked about one button, chose to keep two).
 4. Still open: what to do with the placeholder schema (`players`, `plots`, `inventory` from
    migration 0001 and `backend/src/game/crops.ts`). Spec 002 used a new `farms` table instead
    of `players` (which has a required `name` column) to avoid touching it.
@@ -31,7 +34,7 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   app" with iPhone or Android steps. Desktops and localhost are not gated.
 - No bouncing: `html` and `body` are locked, only the content area scrolls (AC-11).
 - Top bar with the version number next to the title (`frontend/src/version.ts`, changed by
-  hand, v0.06 now). The user chose the "v0.01" format: "v" plus two decimals.
+  hand, v0.07 now). The user chose the "v0.01" format: "v" plus two decimals.
 - Offline screen, rotate-your-phone screen, update prompt, service worker, icons, manifest.
 
 ## Not decided yet (ask the user, do not invent)

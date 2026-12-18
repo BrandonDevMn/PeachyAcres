@@ -2,10 +2,12 @@ import { sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { authRoutes } from "./auth/routes";
 import { getDb } from "./db/client";
+import type { RandomInt } from "./game/character";
+import { characterRoutes, cryptoRandomInt } from "./routes/character";
 import type { HealthResponse } from "./shared/types";
 
-/** Builds the API. "now" is passed in so tests control time. */
-export function createApp(now: () => number = Date.now) {
+/** Builds the API. "now" and the random source are passed in so tests control them. */
+export function createApp(now: () => number = Date.now, randomInt: RandomInt = cryptoRandomInt) {
   const app = new Hono<{ Bindings: Cloudflare.Env }>();
 
   app.get("/api/health", async (c) => {
@@ -18,6 +20,7 @@ export function createApp(now: () => number = Date.now) {
   // Passkey sign-in, docs/specs/002-passkey-sign-in.md. Game routes added later use
   // requireSession from ./auth/session so they answer 401 without a valid session.
   app.route("/api/auth", authRoutes(now));
+  app.route("/api/character", characterRoutes(now, randomInt));
 
   app.notFound((c) => c.json({ error: "Not found" }, 404));
   return app;

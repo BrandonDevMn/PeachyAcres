@@ -23,7 +23,7 @@ Test files are named after the feature: `farming.test.ts`.
 | ---- | ------ |
 | [001 Mobile layout and PWA](001-mobile-pwa.md) | Changed (bottom gap on iPhone open: docs/issues/001) |
 | [002 Passkey sign-in](002-passkey-sign-in.md) | Built (on-device check pending) |
-| [003 Character creation](003-character-creation.md) | Draft |
+| [003 Character creation](003-character-creation.md) | Built (on-device check pending) |
 
 ## Process
 

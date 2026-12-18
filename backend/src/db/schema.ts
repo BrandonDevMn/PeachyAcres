@@ -67,3 +67,18 @@ export const authChallenges = sqliteTable("auth_challenges", {
   farmId: text("farm_id"),
   expiresAt: integer("expires_at").notNull(),
 });
+
+// Characters, docs/specs/003-character-creation.md and migrations/0003_characters.sql.
+export const characters = sqliteTable(
+  "characters",
+  {
+    farmId: text("farm_id")
+      .primaryKey()
+      .references(() => farms.id),
+    userName: text("user_name").notNull(),
+    userNameKey: text("user_name_key").notNull(),
+    iconId: text("icon_id").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [uniqueIndex("characters_user_name_key").on(t.userNameKey)],
+);

@@ -20,7 +20,7 @@ const OPTIONS = { challenge: "abc" };
 const ANSWER = { id: "cred" };
 
 /** A fake server. `signedIn` flips when a verify call succeeds. */
-function fakeServer(opts: { signedIn?: boolean; verifyStatus?: number; meStatus?: number } = {}) {
+function fakeServer(opts: { signedIn?: boolean; verifyStatus?: number; meStatus?: number; hasCharacter?: boolean } = {}) {
   let signedIn = opts.signedIn ?? false;
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     if (url === "/api/auth/me") {
@@ -34,6 +34,10 @@ function fakeServer(opts: { signedIn?: boolean; verifyStatus?: number; meStatus?
       if (status === 200) signedIn = true;
       return status === 200 ? Response.json({ signedIn: true }) : Response.json({ error: "no" }, { status });
     }
+    if (url === "/api/character") {
+      return Response.json({ character: opts.hasCharacter === false ? null : { userName: "SunnyPeach42", iconId: "fox" } });
+    }
+    if (url === "/api/character/name") return Response.json({ userName: "CozyOtter7" });
     if (url === "/api/health") return Response.json({ ok: true, db: true });
     throw new Error(`unexpected ${url}`);
   });
@@ -74,11 +78,11 @@ describe("AC-1 and AC-7: not signed in", () => {
 });
 
 describe("AC-2: Create my farm", () => {
-  it("makes a passkey, signs in and shows the game", async () => {
-    const fetchMock = fakeServer();
+  it("makes a passkey, signs in and moves on to character creation (spec 003)", async () => {
+    const fetchMock = fakeServer({ hasCharacter: false });
     render(<App />);
     await userEvent.click(await screen.findByRole("button", { name: "Create my farm" }));
-    expect(await screen.findByText("The farm is open!")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Create your character" })).toBeInTheDocument();
     expect(webauthn.startRegistration).toHaveBeenCalledWith({ optionsJSON: OPTIONS });
     expect(fetchMock).toHaveBeenCalledWith("/api/auth/register/options", expect.objectContaining({ method: "POST" }));
   });
@@ -97,7 +101,7 @@ describe("AC-3: Sign in", () => {
 
 describe("AC-8: one tap makes one farm", () => {
   it("disables both buttons while a sign-in runs", async () => {
-    fakeServer();
+    fakeServer({ hasCharacter: false });
     let finish!: (v: unknown) => void;
     webauthn.startRegistration.mockReturnValue(new Promise((r) => (finish = r)));
     render(<App />);
@@ -108,7 +112,7 @@ describe("AC-8: one tap makes one farm", () => {
     await userEvent.click(create);
     expect(webauthn.startRegistration).toHaveBeenCalledTimes(1);
     finish(ANSWER);
-    expect(await screen.findByText("The farm is open!")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Create your character" })).toBeInTheDocument();
   });
 });
 

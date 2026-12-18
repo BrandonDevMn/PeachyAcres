@@ -26,6 +26,13 @@
 
 Tooling and environment problems, newest first. For game bugs see [bugs.md](bugs.md).
 
+## Looking at a screen from the sandbox
+
+- Google Chrome is at `/usr/bin/google-chrome` and Python Playwright is installed. Serve
+  `frontend/dist` with a tiny Python server that fakes the `/api/*` answers, open it on
+  `localhost` (skips the install gate) at 440 x 956, and screenshot. Script used for spec 003:
+  `/home/claude/preview/serve_and_shoot.py` (not in the repo; easy to rewrite).
+
 ## Testing passkeys without a phone
 
 - `backend/tests/auth/soft-passkey.ts` builds real WebAuthn answers (ES256 key from WebCrypto,

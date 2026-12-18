@@ -1,6 +1,6 @@
 # 003 Character creation
 
-**Status:** Draft
+**Status:** Built (2026-12-18, v0.07; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -99,18 +99,24 @@ New migration: `characters`, one row per farm: `farm_id` (primary key, points at
 
 ## Acceptance criteria
 
-- [ ] AC-1: A signed-in farm without a character gets the character screen, also after closing
+- [x] AC-1: A signed-in farm without a character gets the character screen, also after closing
       and reopening the app; with a character it gets the game.
-- [ ] AC-2: The suggested name matches the format and word lists, and is not already used.
-- [ ] AC-3: "New name" shows a different unused name.
-- [ ] AC-4: All 21 icons show; picking one outlines it; "Start farming" is disabled until then.
-- [ ] AC-5: Saving stores the character and opens the game.
-- [ ] AC-6: The server rejects a name of the wrong shape or with words not on the lists, an
+- [x] AC-2: The suggested name matches the format and word lists, and is not already used.
+- [x] AC-3: "New name" shows a different unused name.
+- [x] AC-4: All 21 icons show; picking one outlines it; "Start farming" is disabled until then.
+- [x] AC-5: Saving stores the character and opens the game.
+- [x] AC-6: The server rejects a name of the wrong shape or with words not on the lists, an
       unknown icon, and requests without a session.
-- [ ] AC-7: A name taken first by someone else (any case) gives 409 with a fresh suggestion; the
+- [x] AC-7: A name taken first by someone else (any case) gives 409 with a fresh suggestion; the
       screen shows it with "That name was just taken. Here is a new one."
-- [ ] AC-8: A farm cannot save a second character.
-- [ ] AC-9: Every tap target is at least 44 x 44 points.
+- [x] AC-8: A farm cannot save a second character.
+- [x] AC-9: Every tap target is at least 44 x 44 points.
+
+Tests: `backend/tests/game/character.test.ts` (name rules, 100% of `src/game`),
+`backend/tests/routes/character-creation.test.ts` (server), `frontend/tests/character-creation.test.tsx`
+(screen and flow). Icons: `frontend/scripts/make-character-icons.py` cuts
+`frontend/art/character-icons-source.png` into `frontend/public/characters/<id>.png` (216 px).
+The icon id list lives in `backend/src/shared/icons.ts`, shared by both sides.
 
 ## Open questions
 
