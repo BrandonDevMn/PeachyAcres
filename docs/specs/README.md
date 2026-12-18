@@ -45,6 +45,8 @@ Test files are named after the feature: `farming.test.ts`.
 | [022 Sleep](022-sleep.md) | Built (on-device check pending) |
 | [023 Gill McReel](023-gill-mcreel.md) | Built (on-device check pending) |
 | [024 Player isolation](024-player-isolation.md) | Built |
+| [025 Go mining](025-mining.md) | Draft |
+| [026 Rocky McPebble](026-rocky-mcpebble.md) | Draft |
 
 ## Process
 
