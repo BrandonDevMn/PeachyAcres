@@ -20,6 +20,9 @@ now it is empty and says "Coming soon".
 - It replaces the "The farm is open!" placeholder after sign-in and setup.
 - **Middle of the top bar: the menu's name** ("Crossroads"), with the version on a small line
   under it.
+- **Tapping the player icon does nothing yet.** It is a picture, not a button. A profile screen
+  (with changing name, icons and farm) gets its own spec.
+- **The menu icon is not tappable either** while the Crossroads is the only menu.
 
 ## Rules
 
@@ -40,7 +43,7 @@ Written once the open questions are answered.
 ## Open questions
 
 1. ~~Middle of the top bar~~ Answered 2026-12-18: the menu's name, version under it.
-2. What happens when the player taps their icon (top left)?
-3. What happens when the player taps the menu icon (top right)?
-4. Changing name and icons: in this spec, or later?
+2. ~~Tapping the player icon~~ Answered 2026-12-18: nothing yet.
+3. ~~Tapping the menu icon~~ Nothing while there is only one menu (follows from 2).
+4. ~~Changing name and icons~~ Later, in a profile spec.
 5. The temporary height readout in the top bar: remove it now?
