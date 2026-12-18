@@ -67,13 +67,14 @@ None. No new endpoints.
 - App shell: top bar (under the Dynamic Island), main content, bottom menu bar
   (above the home indicator).
 - Offline screen.
+- Rotate overlay (landscape).
 - Install hint banner.
 - Exact menus and screens come from later specs.
 
 ## Edge cases
 
-- Landscape orientation: the app is portrait-first, so landscape needs a decision
-  (see open questions).
+- Landscape orientation: the rotate overlay covers the whole app and must hide again as soon
+  as the phone is upright.
 - Keyboard open: the bottom menu must not cover input fields.
 - Pull down on iOS standalone can reveal a blank area behind the page: background color must
   match the theme.
@@ -91,27 +92,29 @@ None. No new endpoints.
 - [ ] AC-5: The service worker caches the app shell and never caches `/api/*` responses.
 - [ ] AC-6: With the network down, the app shows the offline screen and a retry button.
 - [ ] AC-7: The install hint shows in a normal browser tab and not in installed mode.
-- [ ] AC-8: Manual check on a real iPhone 17 Pro Max: installs, opens full screen, nothing
+- [ ] AC-8: In landscape the rotate overlay covers the app, and it disappears in portrait.
+- [ ] AC-9: Manual check on a real iPhone 17 Pro Max: installs, opens full screen, nothing
       hidden by the Dynamic Island or home indicator, no accidental zoom.
 
-Automated tests cover AC-1 to AC-7. AC-8 is a checklist the user runs on the device, because
-a real iPhone cannot be driven from here.
+Automated tests cover AC-1 to AC-8. AC-9 is a checklist the user runs on the device, because
+a real iPhone cannot be driven from here. The user sends screenshots from the phone.
 
 ## Decisions (2026-12-18)
 
 1. **Offline:** friendly "can't reach the farm" screen with retry. Nothing playable offline.
 2. **Push notifications:** out of scope here. They get their own later spec.
-3. **Orientation:** portrait only.
+3. **Orientation:** portrait only. iOS is not known to honor the manifest `orientation`
+   setting (to be confirmed on the device), so when the phone is turned sideways the app shows
+   a full-screen "please rotate your phone" overlay.
 4. **Devices:** layout works on all phones, but we only tune and test on the user's
    iPhone 17 Pro Max.
+5. **Look and feel:** warm peach and cream, light theme. Dark brown text. A simple placeholder
+   app icon that Claude draws; the user can replace it later with real art.
+6. **Sound:** out of scope here. Sound effects get their own later spec. (iOS web apps cannot
+   vibrate.)
+7. **Testing:** Claude cannot open the live site. After each deploy the user checks the
+   installed app on the iPhone and sends screenshots of anything that looks wrong.
 
 ## Open questions
 
-1. **Landscape behavior.** iOS is not known to honor the manifest `orientation` setting
-   (to be confirmed on the device), so we likely cannot truly lock to portrait. Proposed: when the phone is turned sideways, show a "please rotate your
-   phone" overlay. Is that okay?
-2. **Look and feel:** colors, app name and icon artwork, light or dark theme. Do you have
-   art, or should I propose a simple placeholder icon?
-3. **Haptics and sound:** iOS web apps cannot vibrate. Do we want sound effects later?
-4. **Testing on your phone:** are you comfortable testing each deploy on your iPhone and
-   telling me what you see, since I cannot open the live site from here?
+None. Waiting for the user to approve the spec.
