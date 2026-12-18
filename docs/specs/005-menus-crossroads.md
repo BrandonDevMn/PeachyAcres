@@ -18,8 +18,9 @@ now it is empty and says "Coming soon".
   (`docs/specs/art/005-crossroads-icon-reference.png`).
 - The Crossroads starts empty with a "Coming soon" message.
 - It replaces the "The farm is open!" placeholder after sign-in and setup.
-- **Middle of the top bar: the menu's name** ("Crossroads"), with the version on a small line
-  under it.
+- **Middle of the top bar:** "Peachy Acres" in small text, with the menu's name ("Crossroads")
+  under it. No version number in the menu bar (changed by the user 2026-12-18, v0.10; it was
+  under the menu name in v0.09).
 - **Tapping the player icon does nothing yet.** It is a picture, not a button. A profile screen
   (with changing name, icons and farm) gets its own spec.
 - **The menu icon is not tappable either** while the Crossroads is the only menu.
@@ -30,8 +31,9 @@ now it is empty and says "Coming soon".
 
 1. **When.** A signed-in player with a character and a set-up farm sees the Crossroads. It
    replaces "The farm is open!".
-2. **Menu top bar** (every menu screen): the player's icon at the left, the menu's name in the
-   middle with the version (for example "v0.09") on a small line under it, and the menu's icon at the right.
+2. **Menu top bar** (every menu screen): the player's icon at the left, in the middle "Peachy
+   Acres" in small text above the menu's name, and the menu's icon at the right. No version
+   number.
    Both icons are 40 points, rounded, and are pictures, not buttons. The player icon's text
    alternative is their user name; the menu icon's is the menu name.
 3. **Other screens keep the plain bar** ("Peachy Acres" and the version): sign-in, character
@@ -58,8 +60,9 @@ saved as `frontend/public/menus/crossroads.png`.
 
 - [x] AC-1: After sign-in with a character and a set-up farm, the Crossroads shows with "Coming
       soon"; "The farm is open!" is gone.
-- [x] AC-2: The top bar shows the player's icon (alt text: their user name) at the left,
-      "Crossroads" and the version in the middle, the Crossroads icon at the right.
+- [x] AC-2: The top bar shows the player's icon (alt text: their user name) at the left, "Peachy
+      Acres" in small text above "Crossroads" in the middle, no version number, and the
+      Crossroads icon at the right.
 - [x] AC-3: Neither icon is a button or link.
 - [x] AC-4: Sign-in, character, farm and offline screens keep the plain "Peachy Acres" bar.
 - [x] AC-5: With the database down, the Crossroads shows "The farm is closed. Try again soon."

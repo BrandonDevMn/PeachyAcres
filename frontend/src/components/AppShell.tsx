@@ -18,7 +18,8 @@ export default function AppShell({ children, menu }: { children: ReactNode; menu
     <div className="fixed inset-0 mx-auto flex w-full max-w-[440px] flex-col bg-cream text-bark shadow-xl">
       <header className="bg-peach-600 pt-[env(safe-area-inset-top)] text-white">
         {menu ? (
-          // Player icon left, menu name and version in the middle, menu icon right (spec 005).
+          // Player icon left, small "Peachy Acres" above the menu name, menu icon right (spec 005).
+          // No version here; the plain bar below keeps it.
           // Both icons are pictures, not buttons, for now.
           <div className="flex min-h-14 items-center gap-3 px-3 py-1.5">
             <img
@@ -29,8 +30,8 @@ export default function AppShell({ children, menu }: { children: ReactNode; menu
               className="h-10 w-10 shrink-0 rounded-lg ring-2 ring-white/80"
             />
             <div className="min-w-0 flex-1 text-center leading-tight">
+              <p className="text-xs text-white/80">Peachy Acres</p>
               <h1 className="truncate text-xl font-bold">{menu.name}</h1>
-              <p className="text-xs text-white/80">v{APP_VERSION}</p>
             </div>
             <img src={menu.iconSrc} alt={menu.name} width={40} height={40} className="h-10 w-10 shrink-0 rounded-lg" />
           </div>

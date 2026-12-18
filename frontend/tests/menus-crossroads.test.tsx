@@ -41,7 +41,7 @@ describe("AC-1: the Crossroads after setup", () => {
 });
 
 describe("AC-2 and AC-3: the menu top bar", () => {
-  it("player icon left, menu name and version in the middle, menu icon right, no buttons", async () => {
+  it("player icon left, small Peachy Acres above the menu name, no version, menu icon right, no buttons", async () => {
     fakeServer();
     render(<App />);
     await screen.findByText("Coming soon");
@@ -51,8 +51,12 @@ describe("AC-2 and AC-3: the menu top bar", () => {
       ["SunnyPeach42", "/characters/plague-doctor.png"],
       ["Crossroads", "/menus/crossroads.png"],
     ]);
-    expect(within(bar).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
-    expect(within(bar).getByText(`v${APP_VERSION}`)).toBeInTheDocument();
+    const heading = within(bar).getByRole("heading", { name: "Crossroads" });
+    const title = within(bar).getByText("Peachy Acres");
+    expect(title.className).toContain("text-xs");
+    expect(title.compareDocumentPosition(heading)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(within(bar).queryByText(`v${APP_VERSION}`)).not.toBeInTheDocument();
+    expect(bar.textContent).not.toMatch(/v\d+\.\d{2}/);
     expect(within(bar).queryByRole("button")).not.toBeInTheDocument();
     expect(within(bar).queryByRole("link")).not.toBeInTheDocument();
     for (const img of images) expect(img.closest("button, a")).toBeNull();

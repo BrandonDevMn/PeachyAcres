@@ -6,14 +6,16 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
 
 - Live site: https://peachyacres.2cgyzybd7r.workers.dev (one Cloudflare Worker serves the API
   and the built frontend). Every push to `main` builds, tests and deploys it.
-- Latest build is **v0.09**: the Crossroads main menu (spec 005, empty, "Coming soon") after
+- Latest build is **v0.10** (menu bar: small "Peachy Acres" above the menu name, no version;
+  the plain bar on sign-in/setup/offline still shows the version). v0.09: the Crossroads main menu (spec 005, empty, "Coming soon") after
   farm setup (004), character creation (003) and passkey sign-in (002). All wait for the
   user's on-device check. v0.05: the user's pixel-art peach is the app icon and shows on the install
   page. v0.04 removed the bottom menu (user's call); the iOS bottom gap is parked in `docs/issues/001-ios-bottom-gap.md`. Do not pick it up until the user asks.
 - Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 184 frontend and 77 backend;
   coverage 99.0% frontend, 99.6% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
 - The game has no gameplay yet. After sign-in, character and farm setup players land on the
-  Crossroads (menu top bar: their icon left, menu name + version middle, menu icon right), which
+  Crossroads (menu top bar: their icon left, small "Peachy Acres" above the menu name, menu icon
+  right), which
   says "Coming soon". Only spec 001 (mobile layout, PWA, install gate) exists, and it is built.
 
 ## Do first
@@ -39,7 +41,7 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   app" with iPhone or Android steps. Desktops and localhost are not gated.
 - No bouncing: `html` and `body` are locked, only the content area scrolls (AC-11).
 - Top bar with the version number next to the title (`frontend/src/version.ts`, changed by
-  hand, v0.09 now). The user chose the "v0.01" format: "v" plus two decimals.
+  hand, v0.10 now). The user chose the "v0.01" format: "v" plus two decimals.
 - Offline screen, rotate-your-phone screen, update prompt, service worker, icons, manifest.
 
 ## Not decided yet (ask the user, do not invent)

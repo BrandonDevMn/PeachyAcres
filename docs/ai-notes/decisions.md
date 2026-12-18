@@ -2,6 +2,13 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: No version in the menu bar (v0.10)
+
+- The user asked to remove the version from the menu top bar and put "Peachy Acres" in small text
+  above the menu name. The plain bar (sign-in, setup, offline) keeps the version. Menu-screen
+  screenshots no longer show the build; if that is needed for debugging, ask the user where a
+  small version could go (for example the bottom of the content).
+
 ## 2026-12-18: Spec 005 menus and the Crossroads
 
 - Menu top bar: player icon left, menu name + version middle, menu icon right. Icons are pictures,
