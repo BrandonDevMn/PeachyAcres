@@ -2,6 +2,14 @@
 
 Tooling and environment problems, newest first. For game bugs see [bugs.md](bugs.md).
 
+## Workers Builds fails: Worker name does not match
+
+- **Cause:** the dashboard created the Worker as `peachyacres` (from the repo name) while
+  `backend/wrangler.jsonc` said `peachy-acres`. Workers Builds requires them to match.
+- **Fix (2026-12-18):** set `name` in `wrangler.jsonc` to `peachyacres`. The D1 database keeps
+  the name `peachy-acres`; only the Worker name matters here.
+- Check with the connector: list scripts (`GET /accounts/{id}/workers/scripts`) and compare.
+
 ## Cloudflare access from Claude's workspace
 
 - `wrangler login` does not work from the sandbox: Cloudflare hosts are blocked by the

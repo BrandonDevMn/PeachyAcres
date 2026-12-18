@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "peachy-acres",
+  // Must match the Worker name in the Cloudflare dashboard or Workers Builds fails.
+  "name": "peachyacres",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   // One Worker serves the built frontend as static assets and handles /api/*.

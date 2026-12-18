@@ -6,7 +6,7 @@ Parts marked **Proposed** are Claude's suggestion and need the user's approval. 
 
 ## Target (Decided)
 
-- **One Cloudflare Worker** named `peachy-acres` serves everything: the API on `/api/*` and
+- **One Cloudflare Worker** named `peachyacres` serves everything: the API on `/api/*` and
   the built frontend (`frontend/dist`) as static assets. Single page app fallback is on.
 - **One D1 database** named `peachy-acres`, bound to the Worker as `DB`.
 - **Source of truth is GitHub**, branch `main`.
@@ -31,7 +31,7 @@ tests, and deploys. **A push to `main` is a release.** Settings (Worker > Settin
 | Setting | Value |
 | ------- | ----- |
 | Git repository | `BrandonDevMn/PeachyAcres`, production branch `main` |
-| Worker name | `peachy-acres` (must match `name` in `backend/wrangler.jsonc` or the build fails) |
+| Worker name | `peachyacres` (must match `name` in `backend/wrangler.jsonc` or the build fails). The D1 database is still named `peachy-acres`. |
 | Root directory | `/` (the repo root, so the npm workspaces install from one place) |
 | Build command | `npm run build && npm run typecheck && npm run test:coverage` |
 | Deploy command | `npx wrangler deploy --config backend/wrangler.jsonc` |
