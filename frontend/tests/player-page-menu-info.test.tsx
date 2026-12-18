@@ -1,0 +1,138 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import App from "../src/App";
+import { CROSSROADS, PLAYER_PAGE } from "../src/menus";
+
+// Covers docs/specs/006-player-page-menu-info.md, AC-1 to AC-6.
+
+vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
+
+function fakeServer() {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      if (url === "/api/auth/me") return Response.json({ signedIn: true });
+      if (url === "/api/character") return Response.json({ character: { userName: "SunnyPeach42", iconId: "fox" } });
+      if (url === "/api/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
+      if (url === "/api/health") return Response.json({ ok: true, db: true });
+      throw new Error(`unexpected ${url}`);
+    }),
+  );
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+async function atCrossroads() {
+  fakeServer();
+  render(<App />);
+  await screen.findByText("Coming soon");
+  return screen.getByRole("banner");
+}
+
+describe("AC-1: your icon opens your page", () => {
+  it("shows your page with Coming soon", async () => {
+    const bar = await atCrossroads();
+    await userEvent.click(within(bar).getByRole("button", { name: "Open your page" }));
+    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "SunnyPeach42" })).toBeInTheDocument();
+    expect(screen.getByText("Coming soon")).toBeInTheDocument();
+  });
+});
+
+describe("AC-2: your page's top bar", () => {
+  it("your icon left, ‹ Crossroads above your name, your icon right", async () => {
+    const bar = await atCrossroads();
+    await userEvent.click(within(bar).getByRole("button", { name: "Open your page" }));
+    const pageBar = screen.getByRole("banner");
+    const images = within(pageBar).getAllByRole("img");
+    expect(images.map((i) => i.getAttribute("src"))).toEqual(["/characters/fox.png", "/characters/fox.png"]);
+    const back = within(pageBar).getByRole("button", { name: "Back to the Crossroads" });
+    expect(back).toHaveTextContent("‹ Crossroads");
+    expect(back.compareDocumentPosition(within(pageBar).getByRole("heading"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(within(pageBar).queryByText("Peachy Acres")).not.toBeInTheDocument();
+    // Tapping your icon again keeps you on your page.
+    await userEvent.click(within(pageBar).getByRole("button", { name: "Open your page" }));
+    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "SunnyPeach42" })).toBeInTheDocument();
+  });
+});
+
+describe("AC-3: back to the Crossroads", () => {
+  it("‹ Crossroads returns", async () => {
+    const bar = await atCrossroads();
+    await userEvent.click(within(bar).getByRole("button", { name: "Open your page" }));
+    await userEvent.click(screen.getByRole("button", { name: "Back to the Crossroads" }));
+    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByText("Peachy Acres")).toBeInTheDocument();
+  });
+});
+
+describe("AC-4: the menu icon explains the menu", () => {
+  it("on the Crossroads", async () => {
+    const bar = await atCrossroads();
+    await userEvent.click(within(bar).getByRole("button", { name: "About the Crossroads" }));
+    const dialog = screen.getByRole("dialog", { name: "Crossroads" });
+    expect(dialog).toHaveTextContent(CROSSROADS.info);
+    expect(CROSSROADS.info).toBe(
+      "The Crossroads is the heart of Peachy Acres. Paths from here will lead to every part of your farm and beyond. New paths are coming soon.",
+    );
+  });
+
+  it("on your page", async () => {
+    const bar = await atCrossroads();
+    await userEvent.click(within(bar).getByRole("button", { name: "Open your page" }));
+    await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "About your page" }));
+    const dialog = screen.getByRole("dialog", { name: "Your page" });
+    expect(dialog).toHaveTextContent(PLAYER_PAGE.info);
+    expect(PLAYER_PAGE.info).toBe(
+      "This is your page. Soon you will see your farmer and your farm here, and change your name and pictures.",
+    );
+  });
+});
+
+describe("AC-5: closing the pop-up", () => {
+  async function openInfo() {
+    const bar = await atCrossroads();
+    await userEvent.click(within(bar).getByRole("button", { name: "About the Crossroads" }));
+    return screen.getByRole("dialog");
+  }
+
+  it("Got it", async () => {
+    const dialog = await openInfo();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Got it" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("tapping outside, but not tapping inside", async () => {
+    const dialog = await openInfo();
+    await userEvent.click(within(dialog).getByText(CROSSROADS.info));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    await userEvent.click(screen.getByTestId("dialog-backdrop"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("Escape, and other keys do nothing", async () => {
+    await openInfo();
+    await userEvent.keyboard("a");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
+
+describe("AC-6: tap targets", () => {
+  it("every button in the top bars and the pop-up is at least 44 x 44 points", async () => {
+    const bar = await atCrossroads();
+    const check = (scope: HTMLElement) => {
+      for (const b of within(scope).getAllByRole("button")) {
+        expect(b.className, b.getAttribute("aria-label") ?? b.textContent ?? "").toContain("min-h-11");
+        expect(b.className).toContain("min-w-11");
+      }
+    };
+    check(bar);
+    await userEvent.click(within(bar).getByRole("button", { name: "About the Crossroads" }));
+    check(screen.getByRole("dialog"));
+    await userEvent.click(screen.getByRole("button", { name: "Got it" }));
+    await userEvent.click(within(bar).getByRole("button", { name: "Open your page" }));
+    check(screen.getByRole("banner"));
+  });
+});

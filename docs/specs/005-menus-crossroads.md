@@ -63,7 +63,7 @@ saved as `frontend/public/menus/crossroads.png`.
 - [x] AC-2: The top bar shows the player's icon (alt text: their user name) at the left, "Peachy
       Acres" in small text above "Crossroads" in the middle, no version number, and the
       Crossroads icon at the right.
-- [x] AC-3: Neither icon is a button or link.
+- [x] AC-3: ~~Neither icon is a button or link.~~ Replaced by spec 006: both icons are buttons.
 - [x] AC-4: Sign-in, character, farm and offline screens keep the plain "Peachy Acres" bar.
 - [x] AC-5: With the database down, the Crossroads shows "The farm is closed. Try again soon."
 - [x] AC-6: The height readout is gone from every screen.

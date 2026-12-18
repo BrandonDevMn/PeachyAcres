@@ -24,7 +24,7 @@ describe("AC-13: version number", () => {
     expect(screen.getByText(`v${APP_VERSION}`).closest("button")).toBeNull();
   });
 
-  it("is v0.10, the build without the version in the menu bar", () => {
-    expect(APP_VERSION).toBe("0.10");
+  it("is v0.11, the build with the player page", () => {
+    expect(APP_VERSION).toBe("0.11");
   });
 });

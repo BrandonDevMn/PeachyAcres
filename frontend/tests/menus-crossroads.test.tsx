@@ -40,8 +40,8 @@ describe("AC-1: the Crossroads after setup", () => {
   });
 });
 
-describe("AC-2 and AC-3: the menu top bar", () => {
-  it("player icon left, small Peachy Acres above the menu name, no version, menu icon right, no buttons", async () => {
+describe("AC-2: the menu top bar", () => {
+  it("player icon left, small Peachy Acres above the menu name, no version, menu icon right", async () => {
     fakeServer();
     render(<App />);
     await screen.findByText("Coming soon");
@@ -57,14 +57,24 @@ describe("AC-2 and AC-3: the menu top bar", () => {
     expect(title.compareDocumentPosition(heading)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(within(bar).queryByText(`v${APP_VERSION}`)).not.toBeInTheDocument();
     expect(bar.textContent).not.toMatch(/v\d+\.\d{2}/);
-    expect(within(bar).queryByRole("button")).not.toBeInTheDocument();
+    // Spec 006 turned both icons into buttons; see tests/player-page-menu-info.test.tsx.
     expect(within(bar).queryByRole("link")).not.toBeInTheDocument();
-    for (const img of images) expect(img.closest("button, a")).toBeNull();
   });
 
   it("keeps a long menu name from pushing the icons off the screen", () => {
     render(
-      <AppShell menu={{ name: "A very long menu name indeed", iconSrc: "/menus/crossroads.png", player: CHARACTER }}>x</AppShell>,
+      <AppShell
+        menu={{
+          name: "A very long menu name indeed",
+          above: "Peachy Acres",
+          icon: { src: "/menus/crossroads.png", label: "About it" },
+          info: { title: "Long", text: "Long." },
+          player: CHARACTER,
+          onPlayer: () => {},
+        }}
+      >
+        x
+      </AppShell>,
     );
     const heading = within(screen.getByRole("banner")).getByRole("heading");
     expect(heading.className).toContain("truncate");

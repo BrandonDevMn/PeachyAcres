@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import type { Character } from "@shared/types";
 import { getCharacter, getFarm, getHealth, getSession } from "./api";
+import { CROSSROADS, PLAYER_PAGE } from "./menus";
 import CharacterScreen from "./components/CharacterScreen";
 import FarmScreen from "./components/FarmScreen";
-import AppShell from "./components/AppShell";
+import AppShell, { type MenuBar } from "./components/AppShell";
 import InstallGate from "./components/InstallGate";
 import OfflineScreen from "./components/OfflineScreen";
 import RotatePrompt from "./components/RotatePrompt";
@@ -43,6 +44,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [status, setStatus] = useState<Status>("checking");
   const [attempt, setAttempt] = useState(0);
   const [player, setPlayer] = useState<Character | null>(null);
+  const [page, setPage] = useState<"crossroads" | "player">("crossroads");
 
   useEffect(() => {
     let cancelled = false;
@@ -70,9 +72,29 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     setAttempt((n) => n + 1);
   };
 
-  // Menu screens get the menu top bar (spec 005); the Crossroads is the only menu so far.
+  // Menu screens get the menu top bar (spec 005): the Crossroads, and the player page (spec 006).
   const inMenu = (status === "online" || status === "closed") && player;
-  const menu = inMenu ? { name: "Crossroads", iconSrc: "/menus/crossroads.png", player } : undefined;
+  const openPlayerPage = () => setPage("player");
+  let menu: MenuBar | undefined;
+  if (inMenu && page === "player") {
+    menu = {
+      name: player.userName,
+      above: { label: "‹ Crossroads", ariaLabel: "Back to the Crossroads", onClick: () => setPage("crossroads") },
+      icon: { src: `/characters/${player.iconId}.png`, label: PLAYER_PAGE.aboutLabel },
+      info: { title: PLAYER_PAGE.name, text: PLAYER_PAGE.info },
+      player,
+      onPlayer: openPlayerPage,
+    };
+  } else if (inMenu) {
+    menu = {
+      name: CROSSROADS.name,
+      above: "Peachy Acres",
+      icon: { src: "/menus/crossroads.png", label: CROSSROADS.aboutLabel },
+      info: { title: CROSSROADS.name, text: CROSSROADS.info },
+      player,
+      onPlayer: openPlayerPage,
+    };
+  }
 
   return (
     <AppShell menu={menu}>

@@ -1,6 +1,6 @@
 # 006 Player page and menu info
 
-**Status:** Draft
+**Status:** Built (2026-12-18, v0.11; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -45,14 +45,18 @@ player page. The menu icon (top right) opens a pop-up that explains the menu the
 
 ## Acceptance criteria
 
-- [ ] AC-1: Tapping the player icon on the Crossroads opens the player page with "Coming soon".
-- [ ] AC-2: The player page's top bar: your icon left, "‹ Crossroads" above your user name, your
+- [x] AC-1: Tapping the player icon on the Crossroads opens the player page with "Coming soon".
+- [x] AC-2: The player page's top bar: your icon left, "‹ Crossroads" above your user name, your
       icon right.
-- [ ] AC-3: "‹ Crossroads" returns to the Crossroads.
-- [ ] AC-4: Tapping the menu icon opens a pop-up (a dialog) with the menu's name and its text;
+- [x] AC-3: "‹ Crossroads" returns to the Crossroads.
+- [x] AC-4: Tapping the menu icon opens a pop-up (a dialog) with the menu's name and its text;
       on the Crossroads the Crossroads text, on the player page the player page text.
-- [ ] AC-5: "Got it", tapping outside, and Escape each close the pop-up.
-- [ ] AC-6: Every tap target in the top bar and the pop-up is at least 44 x 44 points.
+- [x] AC-5: "Got it", tapping outside, and Escape each close the pop-up.
+- [x] AC-6: Every tap target in the top bar and the pop-up is at least 44 x 44 points.
+
+Tests: `frontend/tests/player-page-menu-info.test.tsx`. Texts live in `frontend/src/menus.ts`; the
+pop-up is `frontend/src/components/InfoDialog.tsx`; the top bar is `AppShell.tsx` (`menu` prop).
+The page is app state, not a URL: reopening the app starts at the Crossroads.
 
 ## Open questions
 

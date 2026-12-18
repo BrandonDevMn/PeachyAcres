@@ -2,6 +2,13 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Spec 006 player page and menu info
+
+- Top-left icon opens the player page ("Coming soon"); its bar is your icon, "‹ Crossroads" above
+  your user name, your icon again on the right. Top-right icon opens an info pop-up (dialog;
+  Got it / tap outside / Escape). Texts in `frontend/src/menus.ts`.
+- Pages are app state, not URLs. A router can come when there are more menus.
+
 ## 2026-12-18: No version in the menu bar (v0.10)
 
 - The user asked to remove the version from the menu top bar and put "Peachy Acres" in small text
