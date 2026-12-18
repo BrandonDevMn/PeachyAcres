@@ -23,6 +23,8 @@ passwords and no payment cards. More sign-in features come in later specs.
   still change). The player types nothing.
 - **Stay signed in until sign-out.** A sign-in lasts 365 days and is renewed to 365 days on every
   visit, so an active player is never asked again (exact number to confirm at approval).
+- **No sign out yet.** It comes with the first menu spec. Until then, deleting the app is the only
+  way to sign out on a phone.
 
 ## Rules
 
@@ -85,7 +87,7 @@ Written once the open questions are answered.
 2. ~~Lost passkey~~ Answered 2026-12-18: no recovery.
 3. ~~Name in the Passwords app~~ Answered 2026-12-18: a fixed label.
 4. ~~How long a sign-in lasts~~ Answered 2026-12-18: until the player signs out.
-5. **Sign out:** needed now? There is no menu yet.
+5. ~~Sign out~~ Answered 2026-12-18: not yet; it comes with the first menu spec.
 6. **More than one passkey per farm** (for example an iPhone and an Android tablet): now or later?
 7. **Desktop:** allowed to sign in (a computer can use the phone's passkey through a QR code),
    or phones only?
