@@ -25,7 +25,7 @@ and after 10 watered days harvested. Each crop grows only in its own season.
   sell for **40 Gold**.
 - **Water daily:** a crop ripens after **10 days on which it was watered**. Watering costs **1
   energy per slot**; tap a slot or "Water all".
-- **Watering needs a Watering can.** Nobody starts with one; Clementine (spec 030) gives a free
+- **Watering needs a Watering can.** Nobody starts with one; Petunia McSprout (spec 030) gives a free
   starter to anyone without one (like spec 027's poles and pickaxes).
 - **When its season ends, an unripe crop withers** and its slot is cleared. Ripe crops can still
   be harvested.
@@ -40,9 +40,9 @@ and after 10 watered days harvested. Each crop grows only in its own season.
    - **Ripe:** the grown crop. Tap to harvest (rule 4).
 2. **Planting.** Only this season's crop can be planted, and it takes one of its seeds from the
    backpack. Planting costs no energy. If the player has no seed: "You need Strawberry seeds.
-   Clementine sells them in Peachyville." In Winturr: "The ground is frozen. Nothing grows in
+   Petunia sells them in Peachyville." In Winturr: "The ground is frozen. Nothing grows in
    Winturr."
-3. **Watering.** Needs a Watering can in the backpack (else "You need a watering can. Clementine
+3. **Watering.** Needs a Watering can in the backpack (else "You need a watering can. Petunia
    has one for you in Peachyville."). 1 energy per slot, once per slot per day, only growing
    (not ripe) crops. "Water
    all" waters every growing slot not yet watered today, in slot order, as many as the player's
