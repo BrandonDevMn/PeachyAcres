@@ -57,7 +57,7 @@ and loads fast. It is a Progressive Web App (PWA) served by the existing Cloudfl
    screen is an "Install to play" page with steps (see "PWA-only gate" below). It replaces the
    old dismissible install hint.
 10. **Version number.** The top bar shows the game version next to the title, as "v" and two
-    decimals (it started at v0.01 and was v0.02 with the height diagnostic, v0.03 after reverting AC-14, v0.04 without the bottom menu). It exists so a screenshot always says which build the phone
+    decimals (it started at v0.01 and was v0.02 with the height diagnostic, v0.03 after reverting AC-14, v0.04 without the bottom menu, v0.05 with the new icon). It exists so a screenshot always says which build the phone
     is running. The number lives in one place, `frontend/src/version.ts`, and is changed by
     hand. (Requested by the user 2026-12-18.)
 
@@ -100,7 +100,7 @@ None. No new endpoints.
 - [x] AC-4: Every interactive control meets the 44 x 44 point minimum.
 - [x] AC-5: The service worker caches the app shell and never caches `/api/*` responses.
 - [x] AC-6: With the network down, the app shows the offline screen and a retry button.
-- [x] AC-7: ~~Install hint banner.~~ Replaced by the install gate (G-AC-1 to G-AC-10).
+- [x] AC-7: ~~Install hint banner.~~ Replaced by the install gate (G-AC-1 to G-AC-11).
 - [x] AC-8: In landscape the rotate overlay covers the app, and it disappears in portrait.
 - [ ] AC-9: Manual check on a real iPhone 17 Pro Max: installs, opens full screen, nothing
       hidden by the Dynamic Island or home indicator, no accidental zoom.
@@ -127,7 +127,7 @@ None. No new endpoints.
 - [x] AC-16: The app shell has no bottom menu. (Added 2026-12-18: removed by the user while the
       iOS bottom gap is unsolved. With no menu, the strip under the web view is the same cream
       as the content, so it should not show.)
-- [x] AC-13: The top bar shows the version (now "v0.04") next to the title "Peachy Acres". It
+- [x] AC-13: The top bar shows the version (now "v0.05") next to the title "Peachy Acres". It
       does not change the title's accessible name, and it is not a control.
 
 Automated tests cover AC-1 to AC-8 and AC-10 to AC-16 (as far as code can: iOS itself is only checked on the device). AC-9 is a checklist the user runs on the device, because
@@ -142,8 +142,8 @@ a real iPhone cannot be driven from here. The user sends screenshots from the ph
    a full-screen "please rotate your phone" overlay.
 4. **Devices:** layout works on all phones, but we only tune and test on the user's
    iPhone 17 Pro Max.
-5. **Look and feel:** warm peach and cream, light theme. Dark brown text. A simple placeholder
-   app icon that Claude draws; the user can replace it later with real art.
+5. **Look and feel:** warm peach and cream, light theme. Dark brown text. The app icon is the
+   user's pixel-art peach (chosen 2026-12-18), replacing Claude's first placeholder.
 6. **Sound:** out of scope here. Sound effects get their own later spec. (iOS web apps cannot
    vibrate.)
 7. **Testing:** Claude cannot open the live site. After each deploy the user checks the
@@ -178,8 +178,11 @@ Run on the iPhone 17 Pro Max after the deploy. Send screenshots of anything that
 - Files: `frontend/src/components/` (AppShell, OfflineScreen, RotatePrompt, InstallHint,
   UpdateBanner), `frontend/src/pwa/`, `frontend/src/sw/` (service worker), `frontend/public/`
   (manifest and icons).
-- The placeholder icons are drawn by `frontend/scripts/make-icons.py`. Replace the PNGs in
-  `frontend/public` with real artwork any time, keeping names and sizes.
+- The icons are built from the user's art, `frontend/art/peach-icon-source.png`, by
+  `frontend/scripts/make-icons.py` (crops the rounded square, fills its black corners, writes
+  full-bleed squares; the maskable one shrinks the peach to 75% so a round crop keeps it whole).
+  To change the icon, replace the source and rerun the script. Keep file names and sizes.
+- iOS keeps the old Home Screen icon until the app is deleted and added again.
 - The service worker is built as its own entry to `/sw.js` by `vite.config.ts`.
 
 ## Change request 2026-12-18: PWA-only gate (Approved 2026-12-18)
@@ -239,3 +242,6 @@ the browser says it is an iPhone, iPad or iPod.
 - [x] G-AC-8: On localhost the gate is skipped; on any other host it applies.
 - [x] G-AC-9: iPhone shows the iPhone steps and Android shows the Android steps.
 - [x] G-AC-10: The headline reads "Peachy Acres plays as an app".
+- [x] G-AC-11: The install page shows the app icon above the headline, with rounded corners like
+      a Home Screen icon. It is decoration (empty alt text) and not a control. (Requested by the
+      user 2026-12-18.)

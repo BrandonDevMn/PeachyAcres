@@ -6,16 +6,16 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
 
 - Live site: https://peachyacres.2cgyzybd7r.workers.dev (one Cloudflare Worker serves the API
   and the built frontend). Every push to `main` builds, tests and deploys it.
-- Latest build is **v0.04**: the bottom menu is removed (user's call) and the iOS bottom gap is
-  parked in `docs/issues/001-ios-bottom-gap.md`. Do not pick it up until the user asks.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 135 frontend and 20 backend,
+- Latest build is **v0.05**: the user's pixel-art peach is the app icon and shows on the install
+  page. v0.04 removed the bottom menu (user's call); the iOS bottom gap is parked in `docs/issues/001-ios-bottom-gap.md`. Do not pick it up until the user asks.
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 136 frontend and 20 backend,
   100% coverage in both. Typecheck and build are clean.
 - The game has no gameplay yet. The screen says "The farm is open!" with no menu. Only spec 001 (mobile layout, PWA, install gate) exists, and it is built.
 
 ## Do first
 
-1. New app icon from the user's pixel-art peach, and the icon on the install page (in progress
-   2026-12-18).
+1. Ask for a screenshot of v0.05: the install page in Safari (icon above the headline) and the
+   Home Screen icon. iOS keeps the old icon until the app is deleted and added again.
 
 ## Built and working (confirmed on the user's iPhone)
 
@@ -23,7 +23,7 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   app" with iPhone or Android steps. Desktops and localhost are not gated.
 - No bouncing: `html` and `body` are locked, only the content area scrolls (AC-11).
 - Top bar with the version number next to the title (`frontend/src/version.ts`, changed by
-  hand, v0.04 now). The user chose the "v0.01" format: "v" plus two decimals.
+  hand, v0.05 now). The user chose the "v0.01" format: "v" plus two decimals.
 - Offline screen, rotate-your-phone screen, update prompt, service worker, icons, manifest.
 
 ## Not decided yet (ask the user, do not invent)

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import InstallGate from "../../src/components/InstallGate";
 import { isLocalHost, shouldShowInstallGate } from "../../src/pwa/install";
 
-// Covers docs/specs/001-mobile-pwa.md, PWA-only gate: G-AC-1 to G-AC-10 (component and helpers).
+// Covers docs/specs/001-mobile-pwa.md, PWA-only gate: G-AC-1 to G-AC-11 (component and helpers).
 // How the gate is wired into the app (G-AC-1, 2, 5, 7, 8) is in tests/App.test.tsx.
 
 const IPHONE_UA =
@@ -93,5 +93,20 @@ describe("InstallGate", () => {
     expect(root.className).toContain("overscroll-contain");
     expect(root.className).toContain("env(safe-area-inset-top)");
     expect(root.className).toContain("env(safe-area-inset-bottom)");
+  });
+});
+
+describe("G-AC-11: app icon on the install page", () => {
+  it("shows the app icon above the headline as rounded decoration, not a control", () => {
+    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue(IPHONE_UA);
+    const { container } = render(<InstallGate />);
+    const icon = container.querySelector("img");
+    expect(icon).not.toBeNull();
+    expect(icon?.getAttribute("src")).toBe("/icon-512.png");
+    expect(icon?.getAttribute("alt")).toBe("");
+    expect(icon?.className).toContain("rounded-[22%]");
+    expect(icon?.closest("button, a")).toBeNull();
+    const headline = screen.getByRole("heading", { name: "Peachy Acres plays as an app" });
+    expect(icon?.compareDocumentPosition(headline)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 });

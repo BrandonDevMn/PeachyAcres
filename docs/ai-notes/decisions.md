@@ -2,6 +2,13 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: App icon is the user's pixel-art peach
+
+- Source art is in `frontend/art/peach-icon-source.png`; `frontend/scripts/make-icons.py`
+  (OpenCV) crops it to a full-bleed square and builds all four PNGs. The maskable icon shrinks
+  the peach to 75% on a background taken from the art's left edge. The install page shows
+  `/icon-512.png` with rounded corners (G-AC-11).
+
 ## 2026-12-18: Bottom menu removed for now
 
 - The user chose to drop the bottom menu and move on instead of chasing the iOS bottom gap.
@@ -22,7 +29,7 @@ Newest first. Format: what we chose, why, and what we rejected.
   so desktop windows never see it.
 - **Install hint** shows only on iOS, in a browser tab, and can be dismissed (remembered in
   localStorage).
-- **Placeholder icon** is a peach drawn by `frontend/scripts/make-icons.py` (needs `cairocffi`).
+- **Icon:** first a placeholder drawn in cairo; replaced by the user's art on 2026-12-18 (see above).
 - **The bottom menu has one placeholder button, "Farm".** Real menus come from later specs.
 - **Manifest `id` and `start_url` are both `/`.** Do not change them after players install:
   iOS treats a change as a different app.

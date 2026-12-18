@@ -22,6 +22,13 @@ export default function InstallGate() {
 
   return (
     <main className="fixed inset-0 overflow-y-auto overscroll-contain bg-cream px-6 pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+2rem)] text-bark">
+      <img
+        src="/icon-512.png"
+        alt=""
+        width={112}
+        height={112}
+        className="mx-auto mb-6 block h-28 w-28 rounded-[22%] shadow-md"
+      />
       <h1 className="text-center text-3xl font-bold text-peach-600">Peachy Acres plays as an app</h1>
       <p className="mt-3 text-center text-stone-700">
         Add it to your Home Screen, then open it from there. Here is how:
