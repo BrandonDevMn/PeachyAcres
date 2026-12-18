@@ -1,6 +1,5 @@
 import { type ReactNode, useState } from "react";
 import InfoDialog from "./InfoDialog";
-import { APP_VERSION } from "../version";
 
 // Top bar and scrolling content. The top bar and the bottom of the content pad themselves with
 // the safe-area insets so nothing sits under the Dynamic Island or the home indicator.
@@ -25,8 +24,7 @@ export default function AppShell({ children, menu }: { children: ReactNode; menu
       <header className="bg-peach-600 pt-[env(safe-area-inset-top)] text-white">
         {menu ? (
           // Player icon left, small "Peachy Acres" above the menu name, menu icon right (specs
-          // 005, 006). Back to the Crossroads is a content row, not here (spec 006 changes, v0.13).
-          // No version here; the plain bar below keeps it.
+          // 005, 006). Back is a content row, not here. No version numbers (spec 009).
           <div className="flex min-h-14 items-center gap-2 px-2 py-1">
             <button
               type="button"
@@ -58,7 +56,6 @@ export default function AppShell({ children, menu }: { children: ReactNode; menu
         ) : (
           <div className="flex min-h-11 items-center justify-center gap-2 px-4">
             <h1 className="text-xl font-bold">Peachy Acres</h1>
-            <span className="text-xs text-white/80">v{APP_VERSION}</span>
           </div>
         )}
       </header>

@@ -10,6 +10,7 @@ import type {
   NameTakenResponse,
 } from "@shared/types";
 import type { InventoryItem } from "@shared/items";
+import type { BuildInfo } from "@shared/build-info";
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
 
 export async function getHealth(): Promise<HealthResponse> {
@@ -126,4 +127,19 @@ export async function getInventory(): Promise<InventoryItem[]> {
   const res = await fetch("/api/inventory");
   if (!res.ok) throw new Error(`Inventory failed: ${res.status}`);
   return ((await res.json()) as InventoryResponse).items;
+}
+
+// Settings, docs/specs/009-settings.md.
+
+/** The server's build stamp (no session needed). */
+export async function getBuildInfo(): Promise<BuildInfo> {
+  const res = await fetch("/api/version");
+  if (!res.ok) throw new Error(`Version failed: ${res.status}`);
+  return (await res.json()) as BuildInfo;
+}
+
+/** Delete my character: erases this farm on the server and ends the session. */
+export async function deleteAccount(): Promise<void> {
+  const res = await fetch("/api/account", { method: "DELETE" });
+  if (!res.ok) throw new Error(`Delete failed: ${res.status}`);
 }

@@ -5,7 +5,9 @@ import { BACK_TO, PAGES, type Page } from "./menus";
 import MenuItemRow, { BackRow } from "./components/MenuItemRow";
 import CharacterScreen from "./components/CharacterScreen";
 import FarmScreen from "./components/FarmScreen";
+import InfoScreen from "./components/InfoScreen";
 import InventoryGrid from "./components/InventoryGrid";
+import SettingsScreen from "./components/SettingsScreen";
 import AppShell, { type MenuBar } from "./components/AppShell";
 import InstallGate from "./components/InstallGate";
 import OfflineScreen from "./components/OfflineScreen";
@@ -16,9 +18,9 @@ import { useMediaQuery } from "./hooks/useMediaQuery";
 import { PHONE_QUERY, isStandalone, shouldShowInstallGate } from "./pwa/install";
 import { useServiceWorkerUpdate } from "./pwa/useServiceWorkerUpdate";
 
-type Status = "checking" | "signedOut" | "noCharacter" | "noFarm" | "online" | "closed" | "offline";
+type Status = "checking" | "signedOut" | "noCharacter" | "noFarm" | "online" | "closed" | "offline" | "deleted";
 
-const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "noCharacter" | "noFarm">, string> = {
+const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "noCharacter" | "noFarm" | "deleted">, string> = {
   checking: "Checking the farm gate...",
   online: "Coming soon",
   closed: "The farm is closed. Try again soon.",
@@ -74,6 +76,13 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     setAttempt((n) => n + 1);
   };
 
+  // After "Delete everything" (spec 009): forget the player and start from the top later.
+  const onDeleted = () => {
+    setPlayer(null);
+    setPage("crossroads");
+    setStatus("deleted");
+  };
+
   const goOffline = useCallback(() => setStatus("offline"), []);
 
   // Menu screens get the menu top bar (spec 005). Each page's icon, pop-up text and back row come
@@ -105,6 +114,20 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       {applyUpdate && <UpdateBanner onReload={applyUpdate} />}
       {status === "offline" ? (
         <OfflineScreen onRetry={retry} />
+      ) : status === "deleted" ? (
+        <section className="flex flex-col items-center gap-4 pt-8 text-center">
+          <h2 className="text-2xl font-bold">Your farm is gone.</h2>
+          <p className="text-stone-700">
+            To finish, remove the Peachy Acres passkey from your phone: Settings, Passwords, Peachy Acres.
+          </p>
+          <button
+            type="button"
+            onClick={retry}
+            className="min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-6 font-semibold text-white active:bg-peach-500"
+          >
+            Start over
+          </button>
+        </section>
       ) : status === "signedOut" ? (
         <SignInScreen onSignedIn={retry} onOffline={() => setStatus("offline")} />
       ) : status === "noCharacter" ? (
@@ -144,11 +167,23 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                     onClick={() => setPage("inventory")}
                   />
                 </li>
+                <li>
+                  <MenuItemRow
+                    iconSrc="/menus/settings.png"
+                    name="Settings"
+                    description="Game options"
+                    onClick={() => setPage("settings")}
+                  />
+                </li>
               </ul>
               <p className="pt-1 text-center text-sm text-stone-600">More coming soon.</p>
             </>
           ) : page === "inventory" ? (
             <InventoryGrid onOffline={goOffline} />
+          ) : page === "settings" ? (
+            <SettingsScreen onInfo={() => setPage("info")} onDeleted={onDeleted} onOffline={goOffline} />
+          ) : page === "info" ? (
+            <InfoScreen />
           ) : (
             <p role="status" className="pt-5 text-center text-stone-600">
               {STATUS_TEXT.online}

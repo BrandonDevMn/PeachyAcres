@@ -23,6 +23,8 @@ ICONS = [
     ("menus/peachyville.png", ROOT / "art" / "peachyville-icon-source.png", (24, 1213, 34, 1220)),
     ("menus/your-page.png", ROOT / "art" / "your-page-icon-source.png", (39, 1211, 45, 1210)),
     ("menus/inventory.png", ROOT / "art" / "inventory-backpack-icon-source.png", (38, 1210, 42, 1208)),
+    ("menus/settings.png", ROOT / "art" / "settings-icon-source.png", (38, 1210, 42, 1210)),
+    ("menus/profile.png", ROOT / "art" / "profile-icon-source.png", (38, 1210, 43, 1210)),
     ("items/gold.png", ROOT / "art" / "gold-icon-source.png", (38, 1210, 42, 1209)),
     ("items/fishing-pole.png", ROOT / "art" / "fishing-pole-icon-source.png", (64, 1197, 64, 1189)),
 ]

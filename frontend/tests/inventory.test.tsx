@@ -59,6 +59,7 @@ describe("AC-4: your page", () => {
     expect(buttons.map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual([
       "Back to the Crossroads",
       expect.stringContaining("Inventory"),
+      expect.stringContaining("Settings"), // added by spec 009
     ]);
     expect(buttons[1]).toHaveTextContent("Everything you carry");
     expect(buttons[1]!.querySelector("img")?.getAttribute("src")).toBe("/menus/inventory.png");

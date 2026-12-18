@@ -29,8 +29,8 @@ Test files are named after the feature: `farming.test.ts`.
 | [006 Player page and menu info](006-player-page-menu-info.md) | Built (on-device check pending) |
 | [007 Peachyville](007-peachyville.md) | Built (on-device check pending) |
 | [008 Inventory](008-inventory.md) | Built (on-device check pending) |
-| [009 Settings](009-settings.md) | Draft |
-| [010 Profile](010-profile.md) | Draft |
+| [009 Settings](009-settings.md) | Built (on-device check pending) |
+| [010 Profile](010-profile.md) | Approved |
 
 ## Process
 

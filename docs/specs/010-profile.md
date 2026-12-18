@@ -1,6 +1,6 @@
 # 010 Profile
 
-**Status:** Draft
+**Status:** Approved (2026-12-18)
 **Last updated:** 2026-12-18
 
 ## Goal

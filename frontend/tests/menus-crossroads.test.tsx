@@ -2,7 +2,6 @@ import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import AppShell from "../src/components/AppShell";
-import { APP_VERSION } from "../src/version";
 
 // Covers docs/specs/005-menus-crossroads.md, AC-1 to AC-6.
 
@@ -55,7 +54,6 @@ describe("AC-2: the menu top bar", () => {
     const title = within(bar).getByText("Peachy Acres");
     expect(title.className).toContain("text-xs");
     expect(title.compareDocumentPosition(heading)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(within(bar).queryByText(`v${APP_VERSION}`)).not.toBeInTheDocument();
     expect(bar.textContent).not.toMatch(/v\d+\.\d{2}/);
     // Spec 006 turned both icons into buttons; see tests/player-page-menu-info.test.tsx.
     expect(within(bar).queryByRole("link")).not.toBeInTheDocument();

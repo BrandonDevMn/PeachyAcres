@@ -1,6 +1,6 @@
 # 009 Settings
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -78,21 +78,26 @@ No database changes.
 
 ## Acceptance criteria
 
-- [ ] AC-1: Your page lists Inventory, then Settings.
-- [ ] AC-2: Settings shows the back row and "Delete my character"; the pop-up has its text.
-- [ ] AC-3: "Keep playing", outside tap and Escape cancel the delete; nothing is erased.
-- [ ] AC-4: "Delete everything" erases the farm's inventory, farm profile, character, sessions,
+- [x] AC-1: Your page lists Inventory, then Settings.
+- [x] AC-2: Settings shows the back row and "Delete my character"; the pop-up has its text.
+- [x] AC-3: "Keep playing", outside tap and Escape cancel the delete; nothing is erased.
+- [x] AC-4: "Delete everything" erases the farm's inventory, farm profile, character, sessions,
       passkeys and farm, and no other farm's data; the cookie is cleared; old sessions get 401.
-- [ ] AC-5: After deleting, "Your farm is gone." with the passkey instructions; "Start over"
+- [x] AC-5: After deleting, "Your farm is gone." with the passkey instructions; "Start over"
       shows the sign-in screen.
-- [ ] AC-6: Every tap target is at least 44 x 44 points.
-- [ ] AC-7: Settings has an Info row that opens the Info page; its back row returns to Settings.
-- [ ] AC-8: The Info page shows the frontend stamp and the backend stamp from `/api/version` in the
+- [x] AC-6: Every tap target is at least 44 x 44 points.
+- [x] AC-7: Settings has an Info row that opens the Info page; its back row returns to Settings.
+- [x] AC-8: The Info page shows the frontend stamp and the backend stamp from `/api/version` in the
       phone's timezone; "unknown" when the server can't be reached; "Development build" for a
       local build.
-- [ ] AC-9: No screen shows a "v0.xx" version any more.
-- [ ] AC-10: Settings has a "Source code" link to https://github.com/BrandonDevMn/PeachyAcres that
+- [x] AC-9: No screen shows a "v0.xx" version any more.
+- [x] AC-10: Settings has a "Source code" link to https://github.com/BrandonDevMn/PeachyAcres that
       opens outside the game, and is at least 44 x 44 points.
+
+Tests: `backend/tests/routes/settings.test.ts`, `frontend/tests/settings.test.tsx`,
+`frontend/tests/build-stamp-script.test.ts`. Stamp: `backend/src/shared/build-info.ts` (committed
+dev default) and `scripts/write-build-info.mjs` (run by the root `npm run build`, writes only when
+`WORKERS_CI=1`). Never commit a generated stamp.
 
 ## Open questions
 

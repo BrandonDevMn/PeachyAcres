@@ -1,5 +1,5 @@
 // Menu screens and their pop-up texts, docs/specs/005-menus-crossroads.md,
-// docs/specs/006-player-page-menu-info.md and docs/specs/007-peachyville.md. Change the spec before changing the wording.
+// docs/specs/006-player-page-menu-info.md, 007-peachyville.md, 008-inventory.md and 009-settings.md. Change the spec before changing the wording.
 
 export interface MenuInfo {
   /** Title in the top bar and the pop-up. */
@@ -36,7 +36,21 @@ export const INVENTORY: MenuInfo = {
 
 // The menu screens, how they are titled, and where their back row goes (specs 005 to 008).
 
-export type Page = "crossroads" | "player" | "peachyville" | "inventory";
+export const SETTINGS: MenuInfo = {
+  name: "Settings",
+  aboutLabel: "About settings",
+  info: "Settings for your game. More options are coming soon.",
+};
+
+export const INFO: MenuInfo = {
+  name: "Info",
+  aboutLabel: "About this build",
+  info: "When this copy of the game was built. Handy when something looks wrong.",
+};
+
+export const SOURCE_CODE_URL = "https://github.com/BrandonDevMn/PeachyAcres";
+
+export type Page = "crossroads" | "player" | "peachyville" | "inventory" | "settings" | "info";
 
 export interface PageConfig {
   info: MenuInfo;
@@ -50,10 +64,13 @@ export const PAGES: Record<Page, PageConfig> = {
   player: { info: PLAYER_PAGE, iconSrc: "/menus/your-page.png", parent: "crossroads" },
   peachyville: { info: PEACHYVILLE, iconSrc: "/menus/peachyville.png", parent: "crossroads" },
   inventory: { info: INVENTORY, iconSrc: "/menus/inventory.png", parent: "player" },
+  settings: { info: SETTINGS, iconSrc: "/menus/settings.png", parent: "player" },
+  info: { info: INFO, iconSrc: "/menus/settings.png", parent: "settings" },
 };
 
 /** How a back row to each parent reads (spec 006 changes, spec 008 rule 5). */
 export const BACK_TO: Partial<Record<Page, { name: string; description: string; ariaLabel: string }>> = {
   crossroads: { name: "Crossroads", description: "Back to the main menu", ariaLabel: "Back to the Crossroads" },
   player: { name: "Your page", description: "Back to your page", ariaLabel: "Back to your page" },
+  settings: { name: "Settings", description: "Back to settings", ariaLabel: "Back to settings" },
 };
