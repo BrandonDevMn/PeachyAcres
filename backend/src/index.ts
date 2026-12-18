@@ -6,6 +6,7 @@ import { getDb } from "./db/client";
 import type { RandomInt } from "./game/character";
 import { apiError } from "./http/errors";
 import { type Limiters, bindingLimiters, clientAddress, rateLimit } from "./http/rate-limit";
+import { sameSiteOnly } from "./http/same-site";
 import { accountRoutes } from "./routes/account";
 import { characterRoutes, cryptoRandomInt } from "./routes/character";
 import { farmRoutes } from "./routes/farm";
@@ -36,6 +37,8 @@ export function createApp(
     await next();
     c.header("Cache-Control", "no-store");
   });
+  // Spec 024 rule 4: changes from other websites are refused.
+  app.use("/api/*", sameSiteOnly());
 
   v1.get("/health", async (c) => {
     const db = getDb(c.env.DB);

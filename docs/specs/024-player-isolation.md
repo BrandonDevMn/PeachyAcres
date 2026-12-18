@@ -1,6 +1,6 @@
 # 024 Player isolation and cross-site protection
 
-**Status:** Draft
+**Status:** Built (2026-12-18)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -57,12 +57,16 @@ None. The real app always sends its own address, so players never see the 403.
 
 ## Acceptance criteria
 
-- [ ] AC-1: For every `/api/v1/me` endpoint, A's call leaves all of B's rows unchanged and A's
+- [x] AC-1: For every `/api/v1/me` endpoint, A's call leaves all of B's rows unchanged and A's
       answer has none of B's data.
-- [ ] AC-2: A test fails if any `/api/v1/me` route has no isolation test.
-- [ ] AC-3: A change request with another site's `Origin` gets 403 `forbidden_origin` and changes
+- [x] AC-2: A test fails if any `/api/v1/me` route has no isolation test.
+- [x] AC-3: A change request with another site's `Origin` gets 403 `forbidden_origin` and changes
       nothing; the game's own `Origin` and no `Origin` are allowed; GET is never refused.
-- [ ] AC-4: Spec 011 and CLAUDE.md list 403 `forbidden_origin` and rule 1.
+- [x] AC-4: Spec 011 and CLAUDE.md list 403 `forbidden_origin` and rule 1.
+
+Tests: `backend/tests/routes/player-isolation.test.ts` (each case also slips B's farm id into the
+query and body, to show it is ignored). Code: `backend/src/http/same-site.ts`, mounted on
+`/api/*` in `backend/src/index.ts`.
 
 ## Open questions
 

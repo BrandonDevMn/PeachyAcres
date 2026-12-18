@@ -26,6 +26,8 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   Spec 019 is built: each player's own calendar (Sprong, Soomer, Fumble, Winturr; 30 days; day
   count on `characters`, migration 0007 applied live), shown as "{month icon} Sprong 01, Year 01"
   above the menu name. Nothing moves time yet; resting will (ask the user, its own spec).
+  Spec 024 is built: tests prove player A can't read or change player B on every /me endpoint
+  (a watchdog test fails if a new one has no case), and changes from other websites get 403.
   Spec 023 is built: Gill McReel in Peachyville buys fish (Trout 5 Gold, seasonal fish 20) with
   Sell 1 / Sell all.
   Spec 022 is built: Sleep on the farm page (confirm, ~2 s night, "Good morning!"); a day passes
@@ -42,7 +44,7 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   title; v0.12 Peachyville; v0.11 player page and menu pop-ups; v0.09 Crossroads, after setup
   (004), character (003) and passkey sign-in (002); v0.05 the pixel peach app icon; v0.04 removed
   the bottom menu. Issue 001 (iOS bottom gap) is closed: the strip is peach.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 414 frontend and 213 backend;
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 414 frontend and 235 backend;
   coverage 99.0% frontend, 99.6% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
 - The game has no gameplay yet. After sign-in, character and farm setup players land on the
   Crossroads (menu top bar: their icon left, small "Peachy Acres" above the menu name, menu icon

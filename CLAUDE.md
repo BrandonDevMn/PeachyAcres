@@ -43,8 +43,12 @@ Specs are written together with the user. Never invent game rules and treat them
 ## API rules (docs/specs/011-api-rules.md)
 
 - Every endpoint lives under `/api/v1`; the signed-in player's things under `/api/v1/me`.
+- The player is the session cookie's farm, and nothing else: never take a farm, character or
+  session id from the address, query or body. Every new `/api/v1/me` endpoint gets a case in
+  `backend/tests/routes/player-isolation.test.ts` (a test fails until it does). Spec 024.
 - Errors are always `{ "error": { "code", "message" } }` with a stable `code`. Use `apiError()`.
-- 200 read/update, 201 created, 204 deleted, 400/401/404/409/426/429/503 as in the spec.
+- 200 read/update, 201 created, 204 deleted, 400/401/403/404/409/426/429/503 as in the spec.
+  Changes from another website's Origin get 403 `forbidden_origin` (spec 024).
 - Every API answer is `Cache-Control: no-store`. The page sends `X-Peachy-Build` on every call
   (via `apiFetch`); a 426 shows the reload screen, a 429 the slow-down screen (spec 013).
 - Request and response types live in `backend/src/shared/` and are used by both sides.

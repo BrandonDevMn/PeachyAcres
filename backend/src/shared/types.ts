@@ -146,7 +146,8 @@ export type ErrorCode =
   | "too_tired"
   | "out_of_season"
   | "not_for_sale"
-  | "not_enough";
+  | "not_enough"
+  | "forbidden_origin";
 
 export interface ApiErrorBody {
   error: {

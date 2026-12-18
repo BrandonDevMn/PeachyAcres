@@ -2,6 +2,16 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Spec 024 player isolation
+
+- The user asked whether players are kept apart. They are by design (the session decides the
+  farm; no endpoint takes an id). Now proven by tests for all 14 /me routes, with a watchdog
+  test comparing `app.routes` to the cases.
+- Same-site check: changes whose Origin isn't the game's address get 403. A missing Origin is
+  let through (browsers always send it on changes; scripts have no player's cookie).
+- Farm names can repeat (spec 004), so the test only treats B's farm name as a secret when A's
+  differs.
+
 ## 2026-12-18: Spec 023 Gill McReel
 
 - User: Trout 5 Gold, the four seasonal fish 20; Sell 1 / Sell all per fish, no confirm; a

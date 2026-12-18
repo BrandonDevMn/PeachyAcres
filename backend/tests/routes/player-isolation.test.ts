@@ -1,0 +1,152 @@
+import { env } from "cloudflare:workers";
+import { describe, expect, it } from "vitest";
+import { hashToken } from "../../src/auth/session";
+import { isOwnOrigin } from "../../src/http/same-site";
+import { createApp } from "../../src/index";
+import { NOW, call, signedInFarm } from "../helpers/session";
+
+// Covers docs/specs/024-player-isolation.md, AC-1 to AC-3.
+
+const app = createApp(() => NOW); // real randomness, so generated names never collide
+
+type Player = { cookie: string; farmId: string; userName: string; farmName: string };
+let made = 0;
+
+async function farmIdOf(cookie: string): Promise<string> {
+  const hash = await hashToken(cookie.split("=")[1]!);
+  const row = await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(hash).first<{ farm_id: string }>();
+  return row!.farm_id;
+}
+
+/** A player with as much as the test needs: nothing, a character, or a character and a farm. */
+async function player(level: "bare" | "character" | "full"): Promise<Player> {
+  const cookie = await signedInFarm();
+  const farmId = await farmIdOf(cookie);
+  // Names end in 1 to 999 (spec 003); these numbers aren't used by other test files.
+  const userName = `BrightBee${300 + ++made}`;
+  const farmName = (await (await call(app, "GET", "/api/v1/me/farm/name-suggestion", cookie)).json()) as { name: string };
+  if (level !== "bare") {
+    expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName, iconId: "fox" })).status).toBe(201);
+    await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'trout', 4)").bind(farmId).run();
+    await env.DB.prepare("update characters set energy = 70, day_count = 5 where farm_id = ?").bind(farmId).run();
+  }
+  if (level === "full") {
+    expect((await call(app, "POST", "/api/v1/me/farm", cookie, { name: farmName.name, iconId: "cottage" })).status).toBe(201);
+  }
+  return { cookie, farmId, userName, farmName: farmName.name };
+}
+
+const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory"] as const;
+
+/** Every row of a player's, in every table that has one. */
+async function rowsOf(farmId: string) {
+  const out: Record<string, unknown[]> = {};
+  for (const table of TABLES) {
+    const column = table === "farms" ? "id" : "farm_id";
+    out[table] = (await env.DB.prepare(`select * from ${table} where ${column} = ? order by 1, 2`).bind(farmId).all()).results;
+  }
+  return out;
+}
+
+type Case = {
+  method: string;
+  path: string;
+  /** How much of a player A is before the call. */
+  a: "bare" | "character" | "full";
+  /** The request body; B's farm id is added to it, to show it is ignored. */
+  body?: (a: Player, b: Player) => Record<string, unknown>;
+};
+
+/** Every endpoint under /api/v1/me, with a call that would hurt B if isolation were broken. */
+const CASES: Case[] = [
+  { method: "GET", path: "/api/v1/me", a: "full" },
+  { method: "DELETE", path: "/api/v1/me", a: "full" },
+  { method: "GET", path: "/api/v1/me/character", a: "full" },
+  { method: "GET", path: "/api/v1/me/character/name-suggestion", a: "full" },
+  { method: "POST", path: "/api/v1/me/character", a: "bare", body: () => ({ userName: `BrightBee${300 + ++made}`, iconId: "frog" }) },
+  // Renaming to B's own name: refused (409), and B keeps it.
+  { method: "PATCH", path: "/api/v1/me/character", a: "full", body: (_a, b) => ({ userName: b.userName, iconId: "ghost" }) },
+  { method: "GET", path: "/api/v1/me/farm", a: "full" },
+  { method: "GET", path: "/api/v1/me/farm/name-suggestion", a: "full" },
+  // Farm names aren't unique (spec 004), so A uses its own; B's farm must stay as it was.
+  { method: "POST", path: "/api/v1/me/farm", a: "character", body: (a) => ({ name: a.farmName, iconId: "cottage" }) },
+  { method: "GET", path: "/api/v1/me/inventory", a: "full" },
+  { method: "POST", path: "/api/v1/me/fishing/casts", a: "full", body: () => ({ spotId: "puddlewick-pond" }) },
+  { method: "POST", path: "/api/v1/me/sleep", a: "full" },
+  { method: "GET", path: "/api/v1/me/gill", a: "full" },
+  { method: "POST", path: "/api/v1/me/gill/sales", a: "full", body: () => ({ itemId: "trout", quantity: 4 }) },
+];
+
+describe("AC-1: player A can't read or change player B", () => {
+  it.each(CASES.map((c) => [`${c.method} ${c.path}`, c] as const))("%s", async (_name, { method, path, a: level, body }) => {
+    const b = await player("full");
+    const a = await player(level);
+    const before = await rowsOf(b.farmId);
+    const sessionB = (before.sessions![0] as { token_hash: string }).token_hash;
+    // B's farm id is slipped into the query and the body: the server must ignore both.
+    const res = await call(
+      app,
+      method,
+      `${path}?farmId=${b.farmId}`,
+      a.cookie,
+      method === "GET" || method === "DELETE" ? undefined : { ...body?.(a, b), farmId: b.farmId, farm_id: b.farmId },
+    );
+    expect(res.status).toBeLessThan(500);
+    const text = await res.text();
+    // B's farm name only counts as a secret when A's isn't the same (names can repeat).
+    const secrets = [b.farmId, b.userName, sessionB, ...(b.farmName === a.farmName ? [] : [b.farmName])];
+    for (const secret of secrets) expect(text).not.toContain(secret);
+    expect(await rowsOf(b.farmId)).toEqual(before);
+  });
+});
+
+describe("AC-2: no endpoint skips the isolation test", () => {
+  it("every /api/v1/me route has a case", () => {
+    const strip = (p: string) => p.replace(/\/$/, "");
+    const routes = new Set(
+      app.routes.filter((r) => r.method !== "ALL" && r.path.startsWith("/api/v1/me")).map((r) => `${r.method} ${strip(r.path)}`),
+    );
+    const covered = new Set(CASES.map((c) => `${c.method} ${c.path}`));
+    expect([...routes].sort()).toEqual([...covered].sort());
+  });
+});
+
+describe("AC-3: changes from other websites are refused", () => {
+  const OWN = "http://localhost:5173"; // tests run with the local-development site list
+
+  it.each([
+    ["POST", "/api/v1/me/sleep"],
+    ["POST", "/api/v1/me/gill/sales"],
+    ["DELETE", "/api/v1/me"],
+    ["PATCH", "/api/v1/me/character"],
+    ["POST", "/api/v1/auth/login/options"],
+  ])("%s %s from another site: 403 forbidden_origin, nothing changes", async (method, path) => {
+    const a = await player("full");
+    const before = await rowsOf(a.farmId);
+    const res = await app.request(
+      path,
+      { method, headers: { cookie: a.cookie, Origin: "https://evil.example", "content-type": "application/json" }, body: "{}" },
+      env,
+    );
+    expect(res.status).toBe(403);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(await res.json()).toEqual({ error: { code: "forbidden_origin", message: "Requests must come from Peachy Acres." } });
+    expect(await rowsOf(a.farmId)).toEqual(before);
+  });
+
+  it("the game's own Origin and no Origin are allowed; reads are never refused", async () => {
+    const a = await player("full");
+    const own = await app.request("/api/v1/me/sleep", { method: "POST", headers: { cookie: a.cookie, Origin: OWN } }, env);
+    expect(own.status).toBe(200);
+    expect((await call(app, "POST", "/api/v1/me/sleep", a.cookie)).status).toBe(200);
+    const read = await app.request("/api/v1/me/inventory", { headers: { cookie: a.cookie, Origin: "https://evil.example" } }, env);
+    expect(read.status).toBe(200);
+  });
+
+  it("the live site's own address is the only one allowed there", () => {
+    expect(isOwnOrigin("https://peachyacres.2cgyzybd7r.workers.dev", undefined)).toBe(true);
+    expect(isOwnOrigin("http://localhost:5173", undefined)).toBe(false);
+    expect(isOwnOrigin("https://peachyacres.2cgyzybd7r.workers.dev.evil.example", undefined)).toBe(false);
+    expect(isOwnOrigin("http://localhost:5173", "true")).toBe(true);
+  });
+});
