@@ -19,9 +19,11 @@ Parts marked **Proposed** are Claude's suggestion and need the user's approval. 
   is in `backend/wrangler.jsonc`.
 - Migration `0001_init.sql` applied to the remote database, and recorded in `d1_migrations`
   so `npm run db:migrate:remote` will not try to run it again.
-- **Not yet done:** the Worker is not deployed, and the account has no `workers.dev`
-  subdomain registered yet. Both happen when the GitHub connection below is made in the
-  Cloudflare dashboard (needs the user to authorize the Cloudflare GitHub app).
+- **Live:** the Worker `peachyacres` is deployed at https://peachyacres.2cgyzybd7r.workers.dev
+  (free plan). GitHub is connected through Workers Builds, and the first build on commit
+  `380e1ca` passed: build, typecheck, tests at 100% coverage, then deploy.
+- Claude's workspace cannot reach `workers.dev` (blocked by the sandbox allowlist), so the
+  live site must be checked by the user in a browser, or through Cloudflare's build logs.
 
 ## Automatic deploys (Decided 2026-12-18)
 
@@ -56,7 +58,8 @@ tests, and deploys. **A push to `main` is a release.** Settings (Worker > Settin
 4. Apply migrations to the remote database: `npm run db:migrate:remote`
 5. First deploy: `npm run deploy`
 
-After step 5 the game is live at `https://peachy-acres.<account-subdomain>.workers.dev`.
+After step 5 the game is live at `https://peachyacres.<account-subdomain>.workers.dev`.
+(This one-time setup is already done; kept for reference. See Status above.)
 
 ## Every release (Proposed)
 
