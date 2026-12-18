@@ -155,3 +155,51 @@ Run on the iPhone 17 Pro Max after the deploy. Send screenshots of anything that
 - The placeholder icons are drawn by `frontend/scripts/make-icons.py`. Replace the PNGs in
   `frontend/public` with real artwork any time, keeping names and sizes.
 - The service worker is built as its own entry to `/sw.js` by `vite.config.ts`.
+
+## Change request 2026-12-18: PWA-only gate (Draft, not approved)
+
+> Requested by the user: if the game is not running as an installed app, it should say the game
+> must be played as an installed app and show the steps. Everything here is a proposal until
+> the user approves it. No code is written yet.
+
+### Proposed rules
+
+G1. When the game is not running as an installed Home Screen app, the whole screen is a
+    "Install to play" page. The game itself, its menus, and its data requests do not run.
+G2. "Installed" means the page was launched from the Home Screen icon: `display-mode:
+    standalone` matches, or Safari's `navigator.standalone` is true. This is the same check as
+    the old install hint (`isStandalone`).
+G3. The page explains why in one line ("Peachy Acres plays as an app") and shows numbered steps
+    for the player's device. Draft iPhone steps:
+    1. Open this page in Safari (if it is open inside another app, use that app's
+       "Open in Browser" option).
+    2. Tap the Share button.
+    3. Tap Add to Home Screen.
+    4. Keep "Open as Web App" switched on, then tap Add.
+    5. Open Peachy Acres from your Home Screen.
+G4. The page follows the same look as the rest of the app (peach and cream, 44 point tap
+    targets, safe areas, no bounce), and the rotate-your-phone screen still covers it when the
+    phone is sideways.
+G5. This page replaces the small install hint banner (rule 9), which is then removed.
+
+### Open questions
+
+1. **Desktop and other non-phone browsers:** show the same install page there, or let them
+   play in the browser?
+2. **Testing bypass:** the local dev server (localhost) should skip the gate so we can build
+   and test. Should the live site have any bypass, or none?
+3. **Which devices get steps:** iPhone steps only, or also Android (Chrome menu, then Install
+   app)?
+4. **Wording:** is "Peachy Acres plays as an app" okay, or do you want different text?
+
+### Acceptance criteria (draft)
+
+- [ ] G-AC-1: In a normal browser tab (not installed), the install page shows instead of the
+      game, and no game request is made.
+- [ ] G-AC-2: When launched from the Home Screen (standalone), the game shows and the install
+      page does not.
+- [ ] G-AC-3: The page lists the install steps for the player's device.
+- [ ] G-AC-4: The old install hint banner is gone.
+- [ ] G-AC-5: The rotate screen still covers the install page on a sideways phone.
+- [ ] G-AC-6: The install page's controls meet the 44 x 44 point minimum.
+- [ ] G-AC-7: Outcomes for the open questions above are implemented as decided.
