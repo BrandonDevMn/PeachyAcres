@@ -49,9 +49,22 @@ schema change is a deliberate action.
 
 - **Code:** in the Cloudflare dashboard, open the Worker, go to Deployments, and roll back to
   the previous version. Or `git revert` the bad commit and redeploy.
-- **Data:** D1 has Time Travel, which can restore the database to a point in the last
-  30 days. Use it if a bad migration or bug corrupts data. Check the current Cloudflare docs
-  for the exact command before relying on it.
+- **Data:** D1 has Time Travel, which can restore the database to an earlier point in time:
+  the last 7 days on the Free plan, 30 days on Workers Paid. Use it if a bad migration or bug
+  corrupts data. Check the current Cloudflare docs for the exact command before relying on it.
+
+## Cost (checked 2026-12-18, verify before relying on it)
+
+- **Free plan, $0:** 100,000 Worker requests per day, and requests for the static game files
+  are free and unlimited, so only API calls count. D1 allows 5 million rows read and
+  100,000 rows written per day, with 5 GB total storage (500 MB per database). Past a daily
+  limit, requests fail with errors instead of charging. Limits reset at 00:00 UTC.
+- **Workers Paid, $5 per month minimum:** includes 10 million requests per month and
+  50 million D1 rows written per month, then small overage charges (D1 writes are
+  $1 per million rows). Raises the D1 database size limit to 10 GB.
+- A custom domain is the only other likely cost, roughly $10 to $15 per year.
+- Expect $0 until real traffic arrives, then $5 per month for a long time.
+  Sources: Cloudflare Workers and D1 pricing pages.
 
 ## Secrets and config (Proposed)
 
