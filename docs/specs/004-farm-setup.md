@@ -1,6 +1,6 @@
 # 004 Farm setup
 
-**Status:** Draft
+**Status:** Built (2026-12-18, v0.08; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -81,17 +81,23 @@ New migration: `farm_profiles`, one row per farm: `farm_id` (primary key, points
 
 ## Acceptance criteria
 
-- [ ] AC-1: A farm with a character but no setup gets the farm screen, also after reopening the
+- [x] AC-1: A farm with a character but no setup gets the farm screen, also after reopening the
       app; a set-up farm gets the game. A farm without a character still gets the character
       screen first.
-- [ ] AC-2: The suggested name is one listed word, a space and one listed place word.
-- [ ] AC-3: "New name" shows another name.
-- [ ] AC-4: The 4 icons show with their names; picking one outlines it; "Move in" is disabled
+- [x] AC-2: The suggested name is one listed word, a space and one listed place word.
+- [x] AC-3: "New name" shows another name.
+- [x] AC-4: The 4 icons show with their names; picking one outlines it; "Move in" is disabled
       until then.
-- [ ] AC-5: Saving stores the name and icon and opens the game.
-- [ ] AC-6: The server rejects names not built from the lists, unknown icons, a second setup, and
+- [x] AC-5: Saving stores the name and icon and opens the game.
+- [x] AC-6: The server rejects names not built from the lists, unknown icons, a second setup, and
       requests without a session.
-- [ ] AC-7: Every tap target is at least 44 x 44 points.
+- [x] AC-7: Every tap target is at least 44 x 44 points.
+
+Tests: `backend/tests/game/farm.test.ts` (name rules), `backend/tests/routes/farm-setup.test.ts`
+(server), `frontend/tests/farm-setup.test.tsx` (screen and flow). Icons:
+`frontend/scripts/make-farm-icons.py` cuts `frontend/art/farm-icons-source.png` into
+`frontend/public/farms/<id>.png` (432 px, transparent corners). Icon ids and labels live in
+`backend/src/shared/farm-icons.ts`.
 
 ## Open questions
 

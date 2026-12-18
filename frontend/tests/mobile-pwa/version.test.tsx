@@ -24,7 +24,7 @@ describe("AC-13: version number", () => {
     expect(screen.getByText(`v${APP_VERSION}`).closest("button")).toBeNull();
   });
 
-  it("is v0.07, the build with character creation", () => {
-    expect(APP_VERSION).toBe("0.07");
+  it("is v0.08, the build with farm setup", () => {
+    expect(APP_VERSION).toBe("0.08");
   });
 });

@@ -41,6 +41,7 @@ function fakeServer(server: Server) {
       return Response.json({ character: body });
     }
     if (url === "/api/character") return Response.json({ character: server.character });
+    if (url === "/api/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
     throw new Error(`unexpected ${url}`);
   });
   vi.stubGlobal("fetch", fetchMock);

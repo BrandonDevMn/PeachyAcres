@@ -1,6 +1,6 @@
 import { getTableConfig } from "drizzle-orm/sqlite-core";
 import { describe, expect, it } from "vitest";
-import { characters, farms, inventory, passkeys, players, plots, sessions } from "../../src/db/schema";
+import { characters, farmProfiles, farms, inventory, passkeys, players, plots, sessions } from "../../src/db/schema";
 
 // The Drizzle schema must match docs/specs/001-farming.md and migrations/0001_init.sql.
 
@@ -45,6 +45,7 @@ describe("schema: farms", () => {
     ["passkeys", passkeys],
     ["sessions", sessions],
     ["characters", characters],
+    ["farm_profiles", farmProfiles],
   ] as const)("points %s.farm_id at farms.id", (_name, table) => {
     const [fk] = getTableConfig(table).foreignKeys;
     const ref = fk!.reference();

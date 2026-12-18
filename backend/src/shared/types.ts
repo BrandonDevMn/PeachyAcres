@@ -35,3 +35,18 @@ export interface NameTakenResponse {
   error: "Name taken";
   suggestion: string | null;
 }
+
+// Farm setup, docs/specs/004-farm-setup.md.
+
+export interface FarmProfile {
+  name: string;
+  iconId: string;
+}
+
+export interface FarmResponse {
+  farm: FarmProfile | null;
+}
+
+export interface FarmNameResponse {
+  name: string;
+}

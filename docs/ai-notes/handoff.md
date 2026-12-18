@@ -6,13 +6,13 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
 
 - Live site: https://peachyacres.2cgyzybd7r.workers.dev (one Cloudflare Worker serves the API
   and the built frontend). Every push to `main` builds, tests and deploys it.
-- Latest build is **v0.07**: character creation (spec 003) on top of passkey sign-in (spec 002).
-  Both wait for the user's on-device check. v0.05: the user's pixel-art peach is the app icon and shows on the install
+- Latest build is **v0.08**: farm setup (spec 004) after character creation (spec 003) after
+  passkey sign-in (spec 002). All three wait for the user's on-device check. v0.05: the user's pixel-art peach is the app icon and shows on the install
   page. v0.04 removed the bottom menu (user's call); the iOS bottom gap is parked in `docs/issues/001-ios-bottom-gap.md`. Do not pick it up until the user asks.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 167 frontend and 64 backend;
-  coverage 99.3% frontend, 99.5% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
-- The game has no gameplay yet. After sign-in and character creation the screen says "The farm
-  is open!" with no menu. Only spec 001 (mobile layout, PWA, install gate) exists, and it is built.
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 179 frontend and 77 backend;
+  coverage 99.0% frontend, 99.6% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
+- The game has no gameplay yet. After sign-in, character and farm setup the screen says "The
+  farm is open!" with no menu. Only spec 001 (mobile layout, PWA, install gate) exists, and it is built.
 
 ## Do first
 
@@ -24,8 +24,9 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
    one farm in the live database (the user's test farm) has no character and will see the
    character screen. Changing name/icon later is wanted, in the first menu spec. The user kept
    spec 002's two buttons on purpose (asked about one button, chose to keep two).
-4. Spec 004 farm setup is **Draft** (random farm name + farm icon, after the character).
-   Work through its open questions one at a time.
+4. Spec 004 is built: random farm name (one word + place word, not unique, reroll) and one of 4
+   farm pictures (looks only). The live database has 1 farm with a character and no farm
+   profile, so the user will see the farm screen next.
 5. Still open: what to do with the placeholder schema (`players`, `plots`, `inventory` from
    migration 0001 and `backend/src/game/crops.ts`). Spec 002 used a new `farms` table instead
    of `players` (which has a required `name` column) to avoid touching it.
@@ -36,7 +37,7 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   app" with iPhone or Android steps. Desktops and localhost are not gated.
 - No bouncing: `html` and `body` are locked, only the content area scrolls (AC-11).
 - Top bar with the version number next to the title (`frontend/src/version.ts`, changed by
-  hand, v0.07 now). The user chose the "v0.01" format: "v" plus two decimals.
+  hand, v0.08 now). The user chose the "v0.01" format: "v" plus two decimals.
 - Offline screen, rotate-your-phone screen, update prompt, service worker, icons, manifest.
 
 ## Not decided yet (ask the user, do not invent)

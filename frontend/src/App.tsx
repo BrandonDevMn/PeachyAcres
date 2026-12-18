@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { getCharacter, getHealth, getSession } from "./api";
+import { getCharacter, getFarm, getHealth, getSession } from "./api";
 import CharacterScreen from "./components/CharacterScreen";
+import FarmScreen from "./components/FarmScreen";
 import AppShell from "./components/AppShell";
 import InstallGate from "./components/InstallGate";
 import OfflineScreen from "./components/OfflineScreen";
@@ -11,9 +12,9 @@ import { useMediaQuery } from "./hooks/useMediaQuery";
 import { PHONE_QUERY, isStandalone, shouldShowInstallGate } from "./pwa/install";
 import { useServiceWorkerUpdate } from "./pwa/useServiceWorkerUpdate";
 
-type Status = "checking" | "signedOut" | "noCharacter" | "online" | "closed" | "offline";
+type Status = "checking" | "signedOut" | "noCharacter" | "noFarm" | "online" | "closed" | "offline";
 
-const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "noCharacter">, string> = {
+const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "noCharacter" | "noFarm">, string> = {
   checking: "Checking the farm gate...",
   online: "The farm is open!",
   closed: "The farm is closed. Try again soon.",
@@ -43,11 +44,13 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
 
   useEffect(() => {
     let cancelled = false;
-    // Signed in first (spec 002), then a character (spec 003), then the farm's health.
+    // Signed in (spec 002), then a character (spec 003), then the farm set up (spec 004), then
+    // the farm's health.
     getSession()
       .then(async (session) => {
         if (session === "signedOut") return "signedOut" as const;
         if (!(await getCharacter())) return "noCharacter" as const;
+        if (!(await getFarm())) return "noFarm" as const;
         const h = await getHealth();
         return h.db ? ("online" as const) : ("closed" as const);
       })
@@ -72,6 +75,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         <SignInScreen onSignedIn={retry} onOffline={() => setStatus("offline")} />
       ) : status === "noCharacter" ? (
         <CharacterScreen onDone={retry} onOffline={() => setStatus("offline")} />
+      ) : status === "noFarm" ? (
+        <FarmScreen onDone={retry} onOffline={() => setStatus("offline")} />
       ) : (
         <p role="status" className="pt-8 text-center text-stone-600">
           {STATUS_TEXT[status]}

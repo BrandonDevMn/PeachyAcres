@@ -38,6 +38,7 @@ function fakeServer(opts: { signedIn?: boolean; verifyStatus?: number; meStatus?
       return Response.json({ character: opts.hasCharacter === false ? null : { userName: "SunnyPeach42", iconId: "fox" } });
     }
     if (url === "/api/character/name") return Response.json({ userName: "CozyOtter7" });
+    if (url === "/api/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
     if (url === "/api/health") return Response.json({ ok: true, db: true });
     throw new Error(`unexpected ${url}`);
   });

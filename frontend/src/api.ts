@@ -1,6 +1,9 @@
 import type {
   Character,
   CharacterResponse,
+  FarmNameResponse,
+  FarmProfile,
+  FarmResponse,
   HealthResponse,
   NameSuggestionResponse,
   NameTakenResponse,
@@ -92,4 +95,25 @@ export async function saveCharacter(userName: string, iconId: string): Promise<{
   }
   if (!res.ok) throw new Error(`Saving the character failed: ${res.status}`);
   return { saved: true };
+}
+
+// Farm setup, docs/specs/004-farm-setup.md.
+
+/** The farm's name and icon, or null when it is not set up yet. */
+export async function getFarm(): Promise<FarmProfile | null> {
+  const res = await fetch("/api/farm");
+  if (!res.ok) throw new Error(`Farm check failed: ${res.status}`);
+  return ((await res.json()) as FarmResponse).farm;
+}
+
+/** A random farm name from the server. */
+export async function suggestFarmName(): Promise<string> {
+  const res = await post("/api/farm/name");
+  if (!res.ok) throw new Error(`Farm name failed: ${res.status}`);
+  return ((await res.json()) as FarmNameResponse).name;
+}
+
+export async function saveFarm(name: string, iconId: string): Promise<void> {
+  const res = await post("/api/farm", { name, iconId });
+  if (!res.ok) throw new Error(`Saving the farm failed: ${res.status}`);
 }

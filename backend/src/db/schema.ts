@@ -82,3 +82,13 @@ export const characters = sqliteTable(
   },
   (t) => [uniqueIndex("characters_user_name_key").on(t.userNameKey)],
 );
+
+// Farm setup, docs/specs/004-farm-setup.md and migrations/0004_farm_profiles.sql.
+export const farmProfiles = sqliteTable("farm_profiles", {
+  farmId: text("farm_id")
+    .primaryKey()
+    .references(() => farms.id),
+  name: text("name").notNull(),
+  iconId: text("icon_id").notNull(),
+  createdAt: integer("created_at").notNull(),
+});

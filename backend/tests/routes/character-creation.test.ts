@@ -1,47 +1,11 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-import { hashToken } from "../../src/auth/session";
 import { isValidName } from "../../src/game/character";
 import { createApp } from "../../src/index";
 import { NAME_TRIES, cryptoRandomInt } from "../../src/routes/character";
+import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
 // Covers docs/specs/003-character-creation.md, AC-1 to AC-3 and AC-5 to AC-8 (server side).
-
-const NOW = 1_800_000_000_000;
-
-/** Picks from a fixed list of numbers, over and over. */
-function picks(...values: number[]) {
-  let i = 0;
-  return () => values[i++ % values.length]!;
-}
-
-/** A signed-in farm: a farm row and a session, without going through a passkey. */
-async function signedInFarm(): Promise<string> {
-  const farmId = crypto.randomUUID();
-  const token = crypto.randomUUID();
-  await env.DB.batch([
-    env.DB.prepare("insert into farms (id, created_at) values (?, ?)").bind(farmId, NOW),
-    env.DB.prepare("insert into sessions (token_hash, farm_id, created_at, expires_at) values (?, ?, ?, ?)").bind(
-      await hashToken(token),
-      farmId,
-      NOW,
-      NOW + 1_000_000,
-    ),
-  ]);
-  return `pa_session=${token}`;
-}
-
-function call(app: ReturnType<typeof createApp>, method: string, path: string, cookie?: string, body?: unknown) {
-  return app.request(
-    path,
-    {
-      method,
-      headers: { "content-type": "application/json", ...(cookie ? { cookie } : {}) },
-      body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body),
-    },
-    env,
-  );
-}
 
 const app = createApp(() => NOW);
 

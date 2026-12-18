@@ -13,14 +13,16 @@ const IPHONE_UA =
 
 /**
  * Every request gets `impl`'s answer, except that a working server also reports an existing
- * character (spec 003), so these tests reach the game. Failures and hangs pass through.
+ * character (spec 003) and a set-up farm (spec 004), so these tests reach the game. Failures and hangs pass through.
  */
 function mockFetch(impl: () => Promise<Response>) {
   let current = impl;
+  const SET_UP: Record<string, object> = {
+    "/api/character": { character: { userName: "SunnyPeach42", iconId: "fox" } },
+    "/api/farm": { farm: { name: "Bramble Farm", iconId: "cottage" } },
+  };
   const fn = vi.fn((url: string) =>
-    url === "/api/character"
-      ? current().then((r) => (r.ok ? Response.json({ character: { userName: "SunnyPeach42", iconId: "fox" } }) : r))
-      : current(),
+    SET_UP[url] ? current().then((r) => (r.ok ? Response.json(SET_UP[url]) : r)) : current(),
   );
   vi.stubGlobal("fetch", fn);
   /** Changes the answer for later requests, keeping the character rule above. */
@@ -115,8 +117,8 @@ describe("AC-6: offline", () => {
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 
     expect(await screen.findByText("The farm is open!")).toBeInTheDocument();
-    // One failed session check, then session, character (spec 003) and health checks.
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    // One failed session check, then session, character (spec 003), farm (spec 004) and health.
+    expect(fetchMock).toHaveBeenCalledTimes(5);
   });
 });
 
