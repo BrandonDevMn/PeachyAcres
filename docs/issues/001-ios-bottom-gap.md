@@ -2,7 +2,9 @@
 
 **Status:** Open, **parked by the user on 2026-12-18** ("ditch the bottom bar for now and move on,
 we'll come back to it"). The bottom menu was removed in v0.04 (spec 001, AC-16). Do not work on
-this again until the user brings it back.
+this again until the user brings it back. The height readout (AC-15) was removed in v0.09 to make
+room for the menu top bar; bring back `frontend/src/pwa/viewport.ts` from git history (commit
+8800fe4) when this issue is picked up again.
 **Specs:** `docs/specs/001-mobile-pwa.md`, AC-12 (open), AC-14 and AC-15 (built, did not fix it).
 **Device:** the user's iPhone 17 Pro Max, iOS 26, game installed to the Home Screen with
 "Open as Web App" on. Claude cannot see the phone: the user sends screenshots.

@@ -64,7 +64,7 @@ describe("AC-1 and AC-7: not signed in", () => {
     expect(
       screen.getByText("No email or password. Your farm is saved with Face ID or your fingerprint, on this device."),
     ).toBeInTheDocument();
-    expect(screen.queryByText("The farm is open!")).not.toBeInTheDocument();
+    expect(screen.queryByText("Coming soon")).not.toBeInTheDocument();
   });
 
   it("keeps both buttons at least 44 x 44 points", async () => {
@@ -94,7 +94,7 @@ describe("AC-3: Sign in", () => {
     const fetchMock = fakeServer();
     render(<App />);
     await userEvent.click(await screen.findByRole("button", { name: "Sign in" }));
-    expect(await screen.findByText("The farm is open!")).toBeInTheDocument();
+    expect(await screen.findByText("Coming soon")).toBeInTheDocument();
     expect(webauthn.startAuthentication).toHaveBeenCalledWith({ optionsJSON: OPTIONS });
     expect(fetchMock).toHaveBeenCalledWith("/api/auth/login/verify", expect.objectContaining({ method: "POST" }));
   });
@@ -178,7 +178,7 @@ describe("AC-10: already signed in", () => {
   it("goes straight to the game with no passkey prompt", async () => {
     fakeServer({ signedIn: true });
     render(<App />);
-    expect(await screen.findByText("The farm is open!")).toBeInTheDocument();
+    expect(await screen.findByText("Coming soon")).toBeInTheDocument();
     expect(webauthn.startAuthentication).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: "Sign in" })).not.toBeInTheDocument();
   });

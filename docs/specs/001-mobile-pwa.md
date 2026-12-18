@@ -57,7 +57,7 @@ and loads fast. It is a Progressive Web App (PWA) served by the existing Cloudfl
    screen is an "Install to play" page with steps (see "PWA-only gate" below). It replaces the
    old dismissible install hint.
 10. **Version number.** The top bar shows the game version next to the title, as "v" and two
-    decimals (it started at v0.01 and was v0.02 with the height diagnostic, v0.03 after reverting AC-14, v0.04 without the bottom menu, v0.05 with the new icon, v0.06 with passkey sign-in, v0.07 with character creation, v0.08 with farm setup). It exists so a screenshot always says which build the phone
+    decimals (it started at v0.01 and was v0.02 with the height diagnostic, v0.03 after reverting AC-14, v0.04 without the bottom menu, v0.05 with the new icon, v0.06 with passkey sign-in, v0.07 with character creation, v0.08 with farm setup, v0.09 with the Crossroads). It exists so a screenshot always says which build the phone
     is running. The number lives in one place, `frontend/src/version.ts`, and is changed by
     hand. (Requested by the user 2026-12-18.)
 
@@ -121,13 +121,13 @@ None. No new endpoints.
       visible and tappable. (Rewritten 2026-12-18. The first AC-14 sized the shell to the screen
       height on installed phones; on the device that made the shell taller than the web view and
       cut off the Farm button, so it was reverted in v0.03.)
-- [x] AC-15: Temporary diagnostic: next to the version, the top bar prints the window height,
+- [x] AC-15: ~~Retired 2026-12-18 by spec 005 (no room in the menu top bar).~~ Temporary diagnostic: next to the version, the top bar prints the window height,
       the screen height, and the bottom safe-area size in points (for example "h874 s956 b34").
       Removed once the gap bug is confirmed fixed on the device.
 - [x] AC-16: The app shell has no bottom menu. (Added 2026-12-18: removed by the user while the
       iOS bottom gap is unsolved. With no menu, the strip under the web view is the same cream
       as the content, so it should not show.)
-- [x] AC-13: The top bar shows the version (now "v0.08") next to the title "Peachy Acres". It
+- [x] AC-13: The top bar shows the version (now "v0.09") next to the title "Peachy Acres". It
       does not change the title's accessible name, and it is not a control.
 
 Automated tests cover AC-1 to AC-8 and AC-10 to AC-16 (as far as code can: iOS itself is only checked on the device). AC-9 is a checklist the user runs on the device, because

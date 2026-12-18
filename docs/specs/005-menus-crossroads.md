@@ -1,6 +1,6 @@
 # 005 Menus and the Crossroads
 
-**Status:** Draft
+**Status:** Built (2026-12-18, v0.09; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -56,14 +56,18 @@ saved as `frontend/public/menus/crossroads.png`.
 
 ## Acceptance criteria
 
-- [ ] AC-1: After sign-in with a character and a set-up farm, the Crossroads shows with "Coming
+- [x] AC-1: After sign-in with a character and a set-up farm, the Crossroads shows with "Coming
       soon"; "The farm is open!" is gone.
-- [ ] AC-2: The top bar shows the player's icon (alt text: their user name) at the left,
+- [x] AC-2: The top bar shows the player's icon (alt text: their user name) at the left,
       "Crossroads" and the version in the middle, the Crossroads icon at the right.
-- [ ] AC-3: Neither icon is a button or link.
-- [ ] AC-4: Sign-in, character, farm and offline screens keep the plain "Peachy Acres" bar.
-- [ ] AC-5: With the database down, the Crossroads shows "The farm is closed. Try again soon."
-- [ ] AC-6: The height readout is gone from every screen.
+- [x] AC-3: Neither icon is a button or link.
+- [x] AC-4: Sign-in, character, farm and offline screens keep the plain "Peachy Acres" bar.
+- [x] AC-5: With the database down, the Crossroads shows "The farm is closed. Try again soon."
+- [x] AC-6: The height readout is gone from every screen.
+
+Tests: `frontend/tests/menus-crossroads.test.tsx`. Icon: `frontend/scripts/make-menu-icons.py` cuts
+`frontend/art/crossroads-icon-source.png` into `frontend/public/menus/crossroads.png`. The top bar
+lives in `frontend/src/components/AppShell.tsx` (`menu` prop).
 
 ## Open questions
 

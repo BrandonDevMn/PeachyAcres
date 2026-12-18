@@ -2,6 +2,14 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Spec 005 menus and the Crossroads
+
+- Menu top bar: player icon left, menu name + version middle, menu icon right. Icons are pictures,
+  not buttons, for now. Screens before the menu keep the plain "Peachy Acres" bar.
+- The Crossroads is the main menu, empty with "Coming soon". Database-down shows the closed text.
+- Changing name and pictures moved to a future profile spec (user's call), not the first menu.
+- Height readout (spec 001 AC-15) removed for room; `viewport.ts` deleted (in git history).
+
 ## 2026-12-18: Spec 004 farm setup
 
 - Farm picture is looks only (user's choice); 4 pictures from the user's sheet, more can be added.

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { Character } from "@shared/types";
 import { getCharacter, getFarm, getHealth, getSession } from "./api";
 import CharacterScreen from "./components/CharacterScreen";
 import FarmScreen from "./components/FarmScreen";
@@ -16,7 +17,7 @@ type Status = "checking" | "signedOut" | "noCharacter" | "noFarm" | "online" | "
 
 const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "noCharacter" | "noFarm">, string> = {
   checking: "Checking the farm gate...",
-  online: "The farm is open!",
+  online: "Coming soon",
   closed: "The farm is closed. Try again soon.",
 };
 
@@ -41,6 +42,7 @@ export default function App() {
 function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [status, setStatus] = useState<Status>("checking");
   const [attempt, setAttempt] = useState(0);
+  const [player, setPlayer] = useState<Character | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -49,7 +51,9 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     getSession()
       .then(async (session) => {
         if (session === "signedOut") return "signedOut" as const;
-        if (!(await getCharacter())) return "noCharacter" as const;
+        const character = await getCharacter();
+        if (!character) return "noCharacter" as const;
+        if (!cancelled) setPlayer(character);
         if (!(await getFarm())) return "noFarm" as const;
         const h = await getHealth();
         return h.db ? ("online" as const) : ("closed" as const);
@@ -66,8 +70,12 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     setAttempt((n) => n + 1);
   };
 
+  // Menu screens get the menu top bar (spec 005); the Crossroads is the only menu so far.
+  const inMenu = (status === "online" || status === "closed") && player;
+  const menu = inMenu ? { name: "Crossroads", iconSrc: "/menus/crossroads.png", player } : undefined;
+
   return (
-    <AppShell>
+    <AppShell menu={menu}>
       {applyUpdate && <UpdateBanner onReload={applyUpdate} />}
       {status === "offline" ? (
         <OfflineScreen onRetry={retry} />
