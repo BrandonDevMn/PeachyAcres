@@ -7,7 +7,7 @@ import { NOW, call, signedInFarm } from "../helpers/session";
 
 const app = createApp(() => NOW, () => 0);
 const PATH = "/api/v1/me/character";
-const FULL = { energy: { current: 10, max: 10 }, health: { current: 10, max: 10 } };
+const FULL = { energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } };
 /** Sprong 01, Year 01, spec 019. */
 const START = { dayCount: 0, year: 1, month: "sprong", day: 1 };
 
@@ -19,7 +19,7 @@ async function farmIdOf(cookie: string): Promise<string> {
   return row!.farm_id;
 }
 
-describe("AC-1: a new character starts at 10 of 10, stored on the server", () => {
+describe("AC-1: a new character starts at energy 100 of 100, health 10 of 10, stored on the server", () => {
   it("creating a character answers and stores full energy and health", async () => {
     const cookie = await signedInFarm();
     const res = await call(app, "POST", PATH, cookie, { userName: "SunnyPeach42", iconId: "fox" });
@@ -28,20 +28,23 @@ describe("AC-1: a new character starts at 10 of 10, stored on the server", () =>
     const row = await env.DB.prepare("select energy, energy_max, health, health_max from characters where farm_id = ?")
       .bind(await farmIdOf(cookie))
       .first();
-    expect(row).toEqual({ energy: 10, energy_max: 10, health: 10, health_max: 10 });
+    expect(row).toEqual({ energy: 100, energy_max: 100, health: 10, health_max: 10 });
   });
 });
 
-describe("AC-2: existing characters read 10 of 10 after the migration", () => {
-  it("a row saved without the new columns gets the defaults", async () => {
+describe("AC-2: characters made before the change keep 10 of 10", () => {
+  it("a row saved by older code (column defaults) is not raised to 100", async () => {
     const cookie = await signedInFarm();
-    const farmId = await farmIdOf(cookie);
-    // The old code's insert: no stat columns.
     await env.DB.prepare("insert into characters (farm_id, user_name, user_name_key, icon_id, created_at) values (?, ?, ?, ?, ?)")
-      .bind(farmId, "OldTimer1", "oldtimer1", "fox", NOW)
+      .bind(await farmIdOf(cookie), "OldTimer1", "oldtimer1", "fox", NOW)
       .run();
     expect(await (await call(app, "GET", PATH, cookie)).json()).toEqual({
-      character: { userName: "OldTimer1", iconId: "fox", stats: FULL, date: START },
+      character: {
+        userName: "OldTimer1",
+        iconId: "fox",
+        stats: { energy: { current: 10, max: 10 }, health: { current: 10, max: 10 } },
+        date: START,
+      },
     });
   });
 });

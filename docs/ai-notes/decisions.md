@@ -2,6 +2,13 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: New characters start with energy 100
+
+- User's call: starting energy 100 (so max 100 too, since energy can't exceed its max). Health
+  stays 10/10. Existing characters are NOT changed (user said so): they keep 10/10, which is
+  also what the column defaults give. `STARTING_STATS` in `backend/src/game/stats.ts` is the
+  only place the starting values live.
+
 ## 2026-12-18: Spec 019 calendar
 
 - One number per player (`day_count`, days since starting); the date is worked out in

@@ -4,8 +4,8 @@ import { STARTING_STATS, clampStat, toStats } from "../../src/game/stats";
 // Covers docs/specs/018-energy-health.md rule 1 (pure logic).
 
 describe("Rule 1: starting values", () => {
-  it("new characters start at 10 of 10", () => {
-    expect(toStats(STARTING_STATS)).toEqual({ energy: { current: 10, max: 10 }, health: { current: 10, max: 10 } });
+  it("new characters start at energy 100 of 100, health 10 of 10", () => {
+    expect(toStats(STARTING_STATS)).toEqual({ energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } });
   });
 });
 

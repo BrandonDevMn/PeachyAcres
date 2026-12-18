@@ -20,7 +20,8 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   Specs 015 to 017 are built: ringed top-bar icons with a one-time "Tap to see your page" hint;
   a "Share Peachy Acres" button at the bottom of your page; "Go to {farm name}" as the first
   Crossroads row, opening a "Coming soon" farm menu.
-  Spec 018 is built: energy (blue bolt) and health (green heart) bars, 10/10, under the title on
+  Spec 018 is built: energy (blue bolt) and health (green heart) bars (new characters: energy 100/100,
+  health 10/10; characters made earlier keep 10/10), under the title on
   every menu; stored on `characters` (migration 0006, applied live). Nothing spends them yet.
   Spec 019 is built: each player's own calendar (Sprong, Soomer, Fumble, Winturr; 30 days; day
   count on `characters`, migration 0007 applied live), shown as "{month icon} Sprong 01, Year 01"
