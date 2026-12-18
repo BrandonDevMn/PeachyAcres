@@ -6,7 +6,7 @@ import { APP_VERSION } from "../../src/version";
 // Covers docs/specs/001-mobile-pwa.md, rule 10 and AC-13: the version shows next to the title.
 
 describe("AC-13: version number", () => {
-  it("starts at 0.01 and has two decimals", () => {
+  it("has two decimals", () => {
     expect(APP_VERSION).toMatch(/^\d+\.\d{2}$/);
   });
 
@@ -24,7 +24,7 @@ describe("AC-13: version number", () => {
     expect(screen.getByText(`v${APP_VERSION}`).closest("button")).toBeNull();
   });
 
-  it("is v0.01 for the first release with a version number", () => {
-    expect(APP_VERSION).toBe("0.01");
+  it("is v0.02, the build that adds the height diagnostic", () => {
+    expect(APP_VERSION).toBe("0.02");
   });
 });
