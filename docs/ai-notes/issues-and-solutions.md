@@ -40,7 +40,8 @@ Tooling and environment problems, newest first. For game bugs see [bugs.md](bugs
 - Google Chrome is at `/usr/bin/google-chrome` and Python Playwright is installed. Serve
   `frontend/dist` with a tiny Python server that fakes the `/api/*` answers, open it on
   `localhost` (skips the install gate) at 440 x 956, and screenshot. Script used for spec 003:
-  `/home/claude/preview/serve_and_shoot.py` (not in the repo; easy to rewrite).
+  `/home/claude/preview/serve_010.py` (not in the repo; easy to rewrite). Since spec 011 the fake
+  API must answer the `/api/v1/...` addresses.
 
 ## Testing passkeys without a phone
 

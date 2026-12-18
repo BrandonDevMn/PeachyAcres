@@ -170,3 +170,23 @@ export async function deleteAccount(): Promise<void> {
   const res = await apiFetch("/me", { method: "DELETE" });
   if (!res.ok) throw new Error(`Delete failed: ${res.status}`);
 }
+
+// Profile, docs/specs/010-profile.md.
+
+/** Changes your name and/or icon. When someone else has the name, returns a fresh suggestion. */
+export async function updateCharacter(
+  userName: string,
+  iconId: string,
+): Promise<{ saved: Character } | { taken: string | null }> {
+  const res = await apiFetch("/me/character", {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ userName, iconId }),
+  });
+  if (res.status === 409) {
+    const body = (await res.json()) as Partial<ApiErrorBody>;
+    if (body.error?.code === "name_taken") return { taken: body.error.suggestion ?? null };
+  }
+  if (!res.ok) throw new Error(`Saving your profile failed: ${res.status}`);
+  return { saved: ((await res.json()) as CharacterResponse).character! };
+}

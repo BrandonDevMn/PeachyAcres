@@ -48,9 +48,15 @@ export const INFO: MenuInfo = {
   info: "When this copy of the game was built. Handy when something looks wrong.",
 };
 
+export const PROFILE: MenuInfo = {
+  name: "Profile",
+  aboutLabel: "About your profile",
+  info: "Your profile is your name and picture. Change them here whenever you like.",
+};
+
 export const SOURCE_CODE_URL = "https://github.com/BrandonDevMn/PeachyAcres";
 
-export type Page = "crossroads" | "player" | "peachyville" | "inventory" | "settings" | "info";
+export type Page = "crossroads" | "player" | "peachyville" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   info: MenuInfo;
@@ -64,6 +70,7 @@ export const PAGES: Record<Page, PageConfig> = {
   player: { info: PLAYER_PAGE, iconSrc: "/menus/your-page.png", parent: "crossroads" },
   peachyville: { info: PEACHYVILLE, iconSrc: "/menus/peachyville.png", parent: "crossroads" },
   inventory: { info: INVENTORY, iconSrc: "/menus/inventory.png", parent: "player" },
+  profile: { info: PROFILE, iconSrc: "/menus/profile.png", parent: "player" },
   settings: { info: SETTINGS, iconSrc: "/menus/settings.png", parent: "player" },
   info: { info: INFO, iconSrc: "/menus/settings.png", parent: "settings" },
 };

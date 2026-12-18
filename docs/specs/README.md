@@ -30,7 +30,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [007 Peachyville](007-peachyville.md) | Built (on-device check pending) |
 | [008 Inventory](008-inventory.md) | Built (on-device check pending) |
 | [009 Settings](009-settings.md) | Built (on-device check pending) |
-| [010 Profile](010-profile.md) | Approved |
+| [010 Profile](010-profile.md) | Built (on-device check pending) |
 | [011 API rules](011-api-rules.md) | Built |
 
 ## Process

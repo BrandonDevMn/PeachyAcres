@@ -77,5 +77,34 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
     return c.json(body, 201);
   });
 
+  // Profile changes, docs/specs/010-profile.md: a new name and/or icon. Your own current name
+  // counts as free; the unique index frees the old name as soon as the row changes.
+  routes.patch("/", async (c) => {
+    const db = getDb(c.env.DB);
+    const farmId = c.get("farmId");
+    let input: { userName?: unknown; iconId?: unknown };
+    try {
+      input = await c.req.json();
+    } catch {
+      return apiError(c, 400, "bad_request", "Bad request");
+    }
+    const { userName, iconId } = input;
+    if (typeof userName !== "string" || !isValidName(userName)) return apiError(c, 400, "invalid_name", "Bad name");
+    if (!isIconId(iconId)) return apiError(c, 400, "invalid_icon", "Bad icon");
+    if (!(await characterOf(db, farmId))) return apiError(c, 404, "not_found", "No character yet");
+
+    try {
+      await db
+        .update(characters)
+        .set({ userName, userNameKey: nameKey(userName), iconId })
+        .where(eq(characters.farmId, farmId));
+    } catch {
+      // The unique name index said no: someone else has this name.
+      return apiError(c, 409, "name_taken", "Name taken", { suggestion: await unusedName(db) });
+    }
+    const body: CharacterResponse = { character: { userName, iconId } };
+    return c.json(body);
+  });
+
   return routes;
 }

@@ -1,6 +1,6 @@
 # 010 Profile
 
-**Status:** Approved (2026-12-18)
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -49,14 +49,17 @@ No database changes.
 
 ## Acceptance criteria
 
-- [ ] AC-1: Your page lists Inventory, Profile, Settings, in that order.
-- [ ] AC-2: Profile shows your name, the icon grid with your icon outlined, and a disabled "Save
+- [x] AC-1: Your page lists Inventory, Profile, Settings, in that order.
+- [x] AC-2: Profile shows your name, the icon grid with your icon outlined, and a disabled "Save
       changes"; "New name" and picking another icon enable it.
-- [ ] AC-3: Saving changes the name and/or icon on the server; the old name is free afterwards; the
+- [x] AC-3: Saving changes the name and/or icon on the server; the old name is free afterwards; the
       top bar shows the new icon and name.
-- [ ] AC-4: The server rejects a bad name or icon, and a name taken by someone else (409 with a
+- [x] AC-4: The server rejects a bad name or icon, and a name taken by someone else (409 with a
       suggestion, shown with the taken message); keeping your own name is allowed.
-- [ ] AC-5: The pop-up has its text; every tap target is at least 44 x 44 points.
+- [x] AC-5: The pop-up has its text; every tap target is at least 44 x 44 points.
+
+Tests: `backend/tests/routes/profile.test.ts`, `frontend/tests/profile.test.tsx`. Screen:
+`frontend/src/components/ProfileScreen.tsx`; route: PATCH in `backend/src/routes/character.ts`.
 
 ## Open questions
 

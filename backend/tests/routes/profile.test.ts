@@ -1,0 +1,85 @@
+import { env } from "cloudflare:workers";
+import { describe, expect, it } from "vitest";
+import { createApp } from "../../src/index";
+import { NOW, call, picks, signedInFarm } from "../helpers/session";
+
+// Covers docs/specs/010-profile.md, AC-3 and AC-4 (server side): PATCH /api/v1/me/character.
+
+const app = createApp(() => NOW);
+const PATH = "/api/v1/me/character";
+
+async function withCharacter(userName: string, iconId = "fox") {
+  const cookie = await signedInFarm();
+  expect((await call(app, "POST", PATH, cookie, { userName, iconId })).status).toBe(201);
+  return cookie;
+}
+
+describe("AC-3: saving changes", () => {
+  it("changes the name and the icon", async () => {
+    const cookie = await withCharacter("SunnyPeach42");
+    const res = await call(app, "PATCH", PATH, cookie, { userName: "MossyBadger817", iconId: "frog" });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ character: { userName: "MossyBadger817", iconId: "frog" } });
+    expect(await (await call(app, "GET", PATH, cookie)).json()).toEqual({ character: { userName: "MossyBadger817", iconId: "frog" } });
+  });
+
+  it("can change only the icon (keeping your own name is allowed)", async () => {
+    const cookie = await withCharacter("CozyOtter7");
+    const res = await call(app, "PATCH", PATH, cookie, { userName: "CozyOtter7", iconId: "ghost" });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ character: { userName: "CozyOtter7", iconId: "ghost" } });
+  });
+
+  it("frees the old name for others, and keeps the inventory", async () => {
+    const cookie = await withCharacter("JollyRobin12");
+    await call(app, "PATCH", PATH, cookie, { userName: "JollyRobin13", iconId: "fox" });
+    expect((await call(app, "POST", PATH, await signedInFarm(), { userName: "JollyRobin12", iconId: "frog" })).status).toBe(201);
+    expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({
+      items: [
+        { itemId: "gold", quantity: 10 },
+        { itemId: "fishing-pole", quantity: 1 },
+      ],
+    });
+  });
+
+  it("stores the lower-case key with the new name", async () => {
+    const cookie = await withCharacter("TidyTulip5");
+    await call(app, "PATCH", PATH, cookie, { userName: "TidyTurnip6", iconId: "fox" });
+    const row = await env.DB.prepare("select user_name_key from characters where user_name = 'TidyTurnip6'").first();
+    expect(row).toEqual({ user_name_key: "tidyturnip6" });
+  });
+});
+
+describe("AC-4: the server rejects bad changes", () => {
+  it("bad name, unknown icon, missing fields, not JSON", async () => {
+    const cookie = await withCharacter("WittyWillow8");
+    const codeOf = async (body: unknown) => {
+      const res = await call(app, "PATCH", PATH, cookie, body);
+      expect(res.status).toBe(400);
+      return ((await res.json()) as { error: { code: string } }).error.code;
+    };
+    expect(await codeOf({ userName: "Jenny Smith", iconId: "fox" })).toBe("invalid_name");
+    expect(await codeOf({ userName: "WittyWillow8", iconId: "mermaid" })).toBe("invalid_icon");
+    expect(await codeOf({ iconId: "fox" })).toBe("invalid_name");
+    expect(await codeOf("not json")).toBe("bad_request");
+    expect(await (await call(app, "GET", PATH, cookie)).json()).toEqual({ character: { userName: "WittyWillow8", iconId: "fox" } });
+  });
+
+  it("a name someone else has: 409 name_taken with a fresh suggestion, nothing changes", async () => {
+    await withCharacter("ZestyWillow9");
+    const cookie = await withCharacter("BrightBee3");
+    const seq = createApp(() => NOW, picks(0, 0, 0));
+    const res = await call(seq, "PATCH", PATH, cookie, { userName: "zestywillow9".replace("z", "Z").replace("w", "W"), iconId: "frog" });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: { code: "name_taken", message: "Name taken", suggestion: "AmberAcorn1" } });
+    expect(await (await call(app, "GET", PATH, cookie)).json()).toEqual({ character: { userName: "BrightBee3", iconId: "fox" } });
+  });
+
+  it("no character yet: 404 not_found; no session: 401", async () => {
+    const cookie = await signedInFarm();
+    const res = await call(app, "PATCH", PATH, cookie, { userName: "CalmCalf2", iconId: "fox" });
+    expect(res.status).toBe(404);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe("not_found");
+    expect((await call(app, "PATCH", PATH, undefined, { userName: "CalmCalf2", iconId: "fox" })).status).toBe(401);
+  });
+});

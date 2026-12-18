@@ -52,15 +52,15 @@ async function inSettings(opts: Parameters<typeof fakeServer>[0] = {}) {
 }
 
 describe("AC-1: your page", () => {
-  it("lists Inventory then Settings", async () => {
+  it("lists Inventory, then (spec 010) Profile, then Settings", async () => {
     fakeServer();
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
     await userEvent.click(within(bar()).getByRole("button", { name: "Open your page" }));
     const rows = within(screen.getByRole("list", { name: "Your things" })).getAllByRole("button");
-    expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Inventory", "Settings"]);
-    expect(rows[1]).toHaveTextContent("Game options");
-    expect(rows[1]!.querySelector("img")?.getAttribute("src")).toBe("/menus/settings.png");
+    expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Inventory", "Profile", "Settings"]); // Profile from spec 010
+    expect(rows[2]).toHaveTextContent("Game options");
+    expect(rows[2]!.querySelector("img")?.getAttribute("src")).toBe("/menus/settings.png");
   });
 });
 

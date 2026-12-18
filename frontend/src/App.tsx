@@ -7,6 +7,7 @@ import CharacterScreen from "./components/CharacterScreen";
 import FarmScreen from "./components/FarmScreen";
 import InfoScreen from "./components/InfoScreen";
 import InventoryGrid from "./components/InventoryGrid";
+import ProfileScreen from "./components/ProfileScreen";
 import SettingsScreen from "./components/SettingsScreen";
 import AppShell, { type MenuBar } from "./components/AppShell";
 import InstallGate from "./components/InstallGate";
@@ -197,6 +198,14 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 </li>
                 <li>
                   <MenuItemRow
+                    iconSrc="/menus/profile.png"
+                    name="Profile"
+                    description="Your name and picture"
+                    onClick={() => setPage("profile")}
+                  />
+                </li>
+                <li>
+                  <MenuItemRow
                     iconSrc="/menus/settings.png"
                     name="Settings"
                     description="Game options"
@@ -208,6 +217,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             </>
           ) : page === "inventory" ? (
             <InventoryGrid onOffline={goOffline} />
+          ) : page === "profile" ? (
+            <ProfileScreen player={player!} onSaved={setPlayer} onOffline={goOffline} />
           ) : page === "settings" ? (
             <SettingsScreen onInfo={() => setPage("info")} onDeleted={onDeleted} onOffline={goOffline} />
           ) : page === "info" ? (
