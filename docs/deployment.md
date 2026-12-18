@@ -12,6 +12,16 @@ Parts marked **Proposed** are Claude's suggestion and need the user's approval. 
 - **Source of truth is GitHub**, branch `main`.
 - Config lives in `backend/wrangler.jsonc`.
 
+## Status (updated 2026-12-18)
+
+- Cloudflare account connected to Claude through the Cloudflare connector (free plan).
+- D1 database `peachy-acres` created, id `925d34c6-b9f6-4aa4-8f76-fd7539ff40ee`, and the id
+  is in `backend/wrangler.jsonc`.
+- Migration `0001_init.sql` applied to the remote database, and recorded in `d1_migrations`
+  so `npm run db:migrate:remote` will not try to run it again.
+- **Not yet done:** the Worker is not deployed, and the account has no `workers.dev`
+  subdomain registered yet.
+
 ## One-time setup (Proposed)
 
 1. Log in: `npx wrangler login`

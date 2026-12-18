@@ -13,8 +13,8 @@
     {
       "binding": "DB",
       "database_name": "peachy-acres",
-      // Replace with the id printed by: npx wrangler d1 create peachy-acres
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Created via the Cloudflare connector on 2026-12-18 (free plan).
+      "database_id": "925d34c6-b9f6-4aa4-8f76-fd7539ff40ee",
       "migrations_dir": "migrations"
     }
   ],

@@ -2,6 +2,16 @@
 
 Tooling and environment problems, newest first. For game bugs see [bugs.md](bugs.md).
 
+## Cloudflare access from Claude's workspace
+
+- `wrangler login` does not work from the sandbox: Cloudflare hosts are blocked by the
+  network allowlist and the login needs a local browser.
+- Use the Cloudflare connector instead (`mcp__Cloudflare__*` tools). `execute` runs JavaScript
+  against the Cloudflare API with `cloudflare.request()`, and `search` finds endpoints.
+- If a migration is applied through the API instead of wrangler, also create the
+  `d1_migrations` table and insert the file name, or `wrangler d1 migrations apply` will try
+  to run it again and fail. This was done for `0001_init.sql` on 2026-12-18.
+
 ## npm install fails: `Cannot read properties of null (reading 'edgesOut')`
 
 - **When:** 2026-12-18, npm 10.9.9, Node 22, installing `vitest@4.1.x`.
