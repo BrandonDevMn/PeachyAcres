@@ -1,6 +1,6 @@
 # 015 Tap hints for the top-bar icons
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -48,14 +48,18 @@ Top bar (spec 005): both icons get the ring. Crossroads: the bubble under the le
 
 ## Acceptance criteria
 
-- [ ] AC-1: Both top-bar icons have the white ring and shadow on every menu screen.
-- [ ] AC-2: A first visit to the Crossroads shows "Tap to see your page" pointing at your icon.
-- [ ] AC-3: Opening your page (icon or bubble) hides the hint, and it doesn't come back after a
+- [x] AC-1: Both top-bar icons have the white ring and shadow on every menu screen.
+- [x] AC-2: A first visit to the Crossroads shows "Tap to see your page" pointing at your icon.
+- [x] AC-3: Opening your page (icon or bubble) hides the hint, and it doesn't come back after a
       reload.
-- [ ] AC-4: The hint never shows on other menus or on setup, offline, slow-down or reload screens.
-- [ ] AC-5: With storage failing, the hint still works for the session and nothing breaks.
-- [ ] AC-6: With Reduce Motion on, the bubble appears without moving.
+- [x] AC-4: The hint never shows on other menus or on setup, offline, slow-down or reload screens.
+- [x] AC-5: With storage failing, the hint still works for the session and nothing breaks.
+- [x] AC-6: With Reduce Motion on, the bubble appears without moving.
+
+Tests: `frontend/tests/tap-hints.test.tsx`. Code: `frontend/src/pwa/hints.ts`, the bubble and rings in `frontend/src/components/AppShell.tsx`.
+The bubble sits at the top of the page (not over it), so it pushes the rows down instead of
+covering the first one.
 
 ## Open questions
 
-1. **To confirm at approval:** the wording "Tap to see your page".
+None. Approved as written.

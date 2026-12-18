@@ -79,3 +79,6 @@ The page is app state, not a URL: reopening the app starts at the Crossroads.
 2. ~~Player page top bar~~ Answered 2026-12-18: "‹ Crossroads" above your name, your icon on
    both sides.
 3. **To confirm at approval:** the two pop-up texts and the button wording below.
+
+Changed 2026-12-18: both top-bar icons have a white ring and shadow, and the Crossroads shows a
+one-time "Tap to see your page" hint (spec 015). Your page ends with a Share button (spec 016).

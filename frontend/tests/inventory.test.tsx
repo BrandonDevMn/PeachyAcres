@@ -61,6 +61,7 @@ describe("AC-4: your page", () => {
       expect.stringContaining("Inventory"),
       expect.stringContaining("Profile"), // added by spec 010
       expect.stringContaining("Settings"), // added by spec 009
+      "Share Peachy Acres", // added by spec 016
     ]);
     expect(buttons[1]).toHaveTextContent("Everything you carry");
     expect(buttons[1]!.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-inventory.png");

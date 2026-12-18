@@ -36,6 +36,9 @@ menu that says "Coming soon" for now.
 Changed 2026-12-18 (v0.13): the "‹ Crossroads" button left the top bar. Peachyville's bar shows
 "Peachy Acres" above "Peachyville", and the back row is the first content row (spec 006 changes).
 
+Changed 2026-12-18 (spec 017): "Go to {farm name}" is now the first Crossroads row; Peachyville is
+second.
+
 ### Icon
 
 Cut from the reference art like the Crossroads icon (rounded tile, transparent corners):

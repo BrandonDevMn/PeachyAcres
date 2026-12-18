@@ -17,13 +17,17 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   press feedback, Reduce Motion, launch pictures and a full-screen loading screen).
   Spec 013 rate limits is built (429 `rate_limited` with `Retry-After: 60`; the app shows "Slow
   down a little." with Try again).
-  Gameplay (farming, shop, fishing) waits until the user is ready.
+  Specs 015 to 017 are built: ringed top-bar icons with a one-time "Tap to see your page" hint;
+  a "Share Peachy Acres" button at the bottom of your page; "Go to {farm name}" as the first
+  Crossroads row, opening a "Coming soon" farm menu.
+  Gameplay (farming, shop, fishing) waits until the user is ready. The farm menu is where it
+  will start.
   Older history: v0.14 inventory (spec 008: 10 Gold and a Fishing pole at character creation;
   the user's test farm has an empty backpack); v0.13 back row and "Peachy Acres" above every menu
   title; v0.12 Peachyville; v0.11 player page and menu pop-ups; v0.09 Crossroads, after setup
   (004), character (003) and passkey sign-in (002); v0.05 the pixel peach app icon; v0.04 removed
   the bottom menu. Issue 001 (iOS bottom gap) is closed: the strip is peach.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 308 frontend and 128 backend;
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 332 frontend and 128 backend;
   coverage 99.0% frontend, 99.6% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
 - The game has no gameplay yet. After sign-in, character and farm setup players land on the
   Crossroads (menu top bar: their icon left, small "Peachy Acres" above the menu name, menu icon
@@ -35,9 +39,11 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
 1. Ask the user for a new screen recording of the installed app (spec 014 AC-9): cold start
    (launch picture, then the loading screen), slides between menus, pop-up sheets, pictures
    present at once. The new launch picture may need the app deleted and added again.
-2. Still waiting on device checks for specs 002 to 012 (passkey sign-in on a fresh install and
+2. Ask the user to try the hint, Share (sheet and a friend opening the link) and the farm row on the
+   iPhone (specs 015 to 017).
+3. Still waiting on device checks for specs 002 to 012 (passkey sign-in on a fresh install and
    on a desktop, character and farm setup, menus, settings, profile, pixel icons).
-3. Waiting on the user: 48 x 48 art for Crossroads and Peachyville, the edge-swipe-back spec,
+4. Waiting on the user: 48 x 48 art for Crossroads and Peachyville, the edge-swipe-back spec,
    three more character icons, and when to start gameplay.
 
 ## Built and working (confirmed on the user's iPhone)

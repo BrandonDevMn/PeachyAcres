@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Character } from "@shared/types";
+import type { Character, FarmProfile } from "@shared/types";
 import { OUTDATED_EVENT, RATE_LIMITED_EVENT, getCharacter, getFarm, getHealth, getSession, prefetchInventory } from "./api";
 import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
-import { BACK_TO, PAGES, type Page } from "./menus";
-import { menuIcon } from "./icons";
+import { BACK_TO, PAGES, farmMenu, type Page } from "./menus";
+import { farmIcon, menuIcon } from "./icons";
+import ShareButton from "./components/ShareButton";
+import { hintSeen, markHintSeen } from "./pwa/hints";
 import MenuItemRow, { BackRow } from "./components/MenuItemRow";
 import CharacterScreen from "./components/CharacterScreen";
 import FarmScreen from "./components/FarmScreen";
@@ -62,6 +64,9 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [status, setStatus] = useState<Status>("checking");
   const [attempt, setAttempt] = useState(0);
   const [player, setPlayer] = useState<Character | null>(null);
+  const [farm, setFarm] = useState<FarmProfile | null>(null);
+  // Spec 015: the one-time "Tap to see your page" hint.
+  const [showHint, setShowHint] = useState(() => !hintSeen());
   const [page, setPage] = useState<Page>("crossroads");
   // Which way the last menu change went, for the iOS-style slide (spec 014 rule 3).
   const [direction, setDirection] = useState<"push" | "pop">("push");
@@ -91,7 +96,9 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         const character = await getCharacter();
         if (!character) return "noCharacter" as const;
         if (!cancelled) setPlayer(character);
-        if (!(await getFarm())) return "noFarm" as const;
+        const farmProfile = await getFarm();
+        if (!farmProfile) return "noFarm" as const;
+        if (!cancelled) setFarm(farmProfile);
         const h = await getHealth();
         return h.db ? ("online" as const) : ("closed" as const);
       })
@@ -130,13 +137,19 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // Going to another menu page slides the way iOS does: deeper from the right, back from the left.
   const go = (next: Page) => {
     setDirection(depth(next) > depth(page) ? "push" : "pop");
-    if (next === "player") prefetchInventory(); // spec 014 rule 2: the backpack opens filled
+    if (next === "player") {
+      prefetchInventory(); // spec 014 rule 2: the backpack opens filled
+      // Spec 015 rule 3: opening your page retires the hint for good.
+      markHintSeen();
+      setShowHint(false);
+    }
     setPage(next);
   };
 
   // After "Delete everything" (spec 009): forget the player and start from the top later.
   const onDeleted = () => {
     setPlayer(null);
+    setFarm(null);
     setPage("crossroads");
     setStatus("deleted");
   };
@@ -145,7 +158,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // Menu screens get the menu top bar (spec 005). Each page's icon, pop-up text and back row come
   // from PAGES in menus.ts (specs 006 to 008).
   const inMenu = (status === "online" || status === "closed") && player;
-  const config = PAGES[page];
+  const config = page === "farm" && farm ? farmMenu({ name: farm.name, iconSrc: farmIcon(farm.iconId) }) : PAGES[page];
   const menu: MenuBar | undefined = inMenu
     ? {
         name: page === "player" ? player.userName : config.info.name,
@@ -153,6 +166,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         info: { title: config.info.name, text: config.info.info },
         player,
         onPlayer: () => go("player"),
+        // Spec 015 rules 2 and 5: only on the Crossroads, only while it is open.
+        hint: showHint && status === "online" && page === "crossroads",
       }
     : undefined;
   const back = config.parent && BACK_TO[config.parent];
@@ -228,6 +243,16 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       ) : status === "online" && page === "crossroads" ? (
         <section>
           <ul aria-label="Paths" className="flex flex-col gap-3">
+            {farm && (
+              <li>
+                <MenuItemRow
+                  iconSrc={farmIcon(farm.iconId)}
+                  name={`Go to ${farm.name}`}
+                  description="Your home and fields"
+                  onClick={() => go("farm")}
+                />
+              </li>
+            )}
             <li>
               <MenuItemRow
                 iconSrc={menuIcon("peachyville")}
@@ -276,6 +301,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 </li>
               </ul>
               <p className="pt-1 text-center text-sm text-stone-600">More coming soon.</p>
+              <ShareButton />
             </>
           ) : page === "inventory" ? (
             <InventoryGrid onOffline={goOffline} />

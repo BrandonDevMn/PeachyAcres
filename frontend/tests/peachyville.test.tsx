@@ -37,10 +37,12 @@ describe("AC-1: the Crossroads lists Go to Peachyville", () => {
     await atCrossroads();
     const list = screen.getByRole("list", { name: "Paths" });
     const rows = within(list).getAllByRole("button");
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toHaveTextContent("Go to Peachyville");
-    expect(rows[0]).toHaveTextContent("The town square, shops and neighbours");
-    expect(rows[0]!.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-peachyville.png");
+    // Spec 017 put the farm row first; Peachyville is second.
+    expect(rows).toHaveLength(2);
+    const row = rows[1]!;
+    expect(row).toHaveTextContent("Go to Peachyville");
+    expect(row).toHaveTextContent("The town square, shops and neighbours");
+    expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-peachyville.png");
     expect(screen.getByText("More paths coming soon.")).toBeInTheDocument();
   });
 });

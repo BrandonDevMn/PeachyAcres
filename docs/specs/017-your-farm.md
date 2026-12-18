@@ -1,6 +1,6 @@
 # 017 Go to your farm
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -49,15 +49,17 @@ Crossroads: a new first row. A new "farm" menu page, sliding in like every other
 
 ## Acceptance criteria
 
-- [ ] AC-1: The Crossroads shows "Go to {farm name}" first, with the farm's picture and "Your
+- [x] AC-1: The Crossroads shows "Go to {farm name}" first, with the farm's picture and "Your
       home and fields", and Peachyville second.
-- [ ] AC-2: Tapping it opens the farm menu: the farm's name as the title, its picture at the right,
+- [x] AC-2: Tapping it opens the farm menu: the farm's name as the title, its picture at the right,
       a back row to the Crossroads, and "Coming soon".
-- [ ] AC-3: The farm picture opens the pop-up with the farm text.
-- [ ] AC-4: The back row returns to the Crossroads; your icon opens your page from the farm.
-- [ ] AC-5: A long farm name fits on one line with "…".
-- [ ] AC-6: With the database down, the Crossroads shows the closed message and no rows.
+- [x] AC-3: The farm picture opens the pop-up with the farm text.
+- [x] AC-4: The back row returns to the Crossroads; your icon opens your page from the farm.
+- [x] AC-5: A long farm name fits on one line with "…".
+- [x] AC-6: With the database down, the Crossroads shows the closed message and no rows.
+
+Tests: `frontend/tests/your-farm.test.tsx`. Code: `farmMenu()` in `frontend/src/menus.ts`; the farm row and page in `frontend/src/App.tsx`.
 
 ## Open questions
 
-1. **To confirm at approval:** the pop-up wording.
+None. Approved as written.

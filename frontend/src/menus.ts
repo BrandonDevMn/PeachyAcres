@@ -58,7 +58,7 @@ export const PROFILE: MenuInfo = {
 
 export const SOURCE_CODE_URL = "https://github.com/BrandonDevMn/PeachyAcres";
 
-export type Page = "crossroads" | "player" | "peachyville" | "inventory" | "profile" | "settings" | "info";
+export type Page = "crossroads" | "player" | "farm" | "peachyville" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   info: MenuInfo;
@@ -70,12 +70,27 @@ export interface PageConfig {
 export const PAGES: Record<Page, PageConfig> = {
   crossroads: { info: CROSSROADS, iconSrc: menuIcon("crossroads") },
   player: { info: PLAYER_PAGE, iconSrc: menuIcon("your-page"), parent: "crossroads" },
+  // The farm menu takes its name and picture from the player's farm (spec 017); see farmMenu().
+  farm: { info: { name: "Your farm", aboutLabel: "About your farm", info: "" }, iconSrc: "", parent: "crossroads" },
   peachyville: { info: PEACHYVILLE, iconSrc: menuIcon("peachyville"), parent: "crossroads" },
   inventory: { info: INVENTORY, iconSrc: menuIcon("inventory"), parent: "player" },
   profile: { info: PROFILE, iconSrc: menuIcon("profile"), parent: "player" },
   settings: { info: SETTINGS, iconSrc: menuIcon("settings"), parent: "player" },
   info: { info: INFO, iconSrc: menuIcon("settings"), parent: "settings" },
 };
+
+/** The farm menu, named after the player's farm (spec 017 rules 2 and 3). */
+export function farmMenu(farm: { name: string; iconSrc: string }): PageConfig {
+  return {
+    info: {
+      name: farm.name,
+      aboutLabel: "About your farm",
+      info: `${farm.name} is your farm. Soon you will plant, water and harvest here.`,
+    },
+    iconSrc: farm.iconSrc,
+    parent: "crossroads",
+  };
+}
 
 /** How a back row to each parent reads (spec 006 changes, spec 008 rule 5). */
 export const BACK_TO: Partial<Record<Page, { name: string; description: string; ariaLabel: string }>> = {

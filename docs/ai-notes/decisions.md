@@ -2,6 +2,16 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Specs 015 to 017 (user's answers, one question at a time)
+
+- Tappable icons: white ring and shadow on both top-bar icons, plus a one-time "Tap to see your
+  page" bubble. "Seen" lives in local storage (a screen preference, not game state). The bubble
+  sits in the page flow under the icon so it never covers the first row.
+- Share: "Come farm with me in Peachy Acres! 🍑" + the site link, the same for everyone (no
+  referral codes, nothing about the player). Copy fallback where there's no share sheet.
+- Farm row first on the Crossroads, "Your home and fields", the farm's own picture; the farm menu
+  takes its title and icon from the farm (`farmMenu()`), loaded with the player at start.
+
 ## 2026-12-18: Spec 013 rate limits built
 
 - Cloudflare `ratelimits` bindings SIGN_IN_LIMIT, PLAYER_LIMIT, NAMES_LIMIT (namespace ids

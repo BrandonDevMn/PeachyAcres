@@ -35,9 +35,9 @@ Test files are named after the feature: `farming.test.ts`.
 | [012 Pixel-art icons](012-pixel-icons.md) | Built |
 | [013 Rate limits](013-rate-limits.md) | Built |
 | [014 UX polish](014-ux-polish.md) | Built (on-device recording pending) |
-| [015 Tap hints](015-tap-hints.md) | Draft |
-| [016 Share the game](016-share.md) | Draft |
-| [017 Go to your farm](017-your-farm.md) | Draft |
+| [015 Tap hints](015-tap-hints.md) | Built (on-device check pending) |
+| [016 Share the game](016-share.md) | Built (on-device check pending) |
+| [017 Go to your farm](017-your-farm.md) | Built (on-device check pending) |
 
 ## Process
 

@@ -15,6 +15,8 @@ export interface MenuBar {
   player: { userName: string; iconId: string };
   /** Tapping the top-left icon opens the player page. */
   onPlayer: () => void;
+  /** Show the one-time "Tap to see your page" bubble (spec 015). */
+  hint?: boolean;
 }
 
 export default function AppShell({ children, menu }: { children: ReactNode; menu?: MenuBar }) {
@@ -38,7 +40,7 @@ export default function AppShell({ children, menu }: { children: ReactNode; menu
                 alt={menu.player.userName}
                 width={40}
                 height={40}
-                className="h-10 w-10 shrink-0 rounded-lg bg-peach-100 ring-2 ring-white/80"
+                className="h-10 w-10 shrink-0 rounded-lg bg-peach-100 shadow-md ring-2 ring-white"
               />
             </button>
             <div className="flex min-w-0 flex-1 flex-col items-center leading-tight">
@@ -51,7 +53,7 @@ export default function AppShell({ children, menu }: { children: ReactNode; menu
               onClick={() => setInfoOpen(true)}
               className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg"
             >
-              <img src={menu.icon.src} alt={menu.icon.alt} width={40} height={40} className="h-10 w-10 shrink-0 rounded-lg bg-peach-100" />
+              <img src={menu.icon.src} alt={menu.icon.alt} width={40} height={40} className="h-10 w-10 shrink-0 rounded-lg bg-peach-100 shadow-md ring-2 ring-white" />
             </button>
           </div>
         ) : (
@@ -63,7 +65,22 @@ export default function AppShell({ children, menu }: { children: ReactNode; menu
 
       {menu && infoOpen && <InfoDialog title={menu.info.title} text={menu.info.text} onClose={() => setInfoOpen(false)} />}
 
-      <main className="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">{children}</main>
+      <main className="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+        {menu?.hint && (
+          // Spec 015 rule 2: a bubble pointing up at your icon, in the page flow so it never covers
+          // a row. Tapping it opens your page too.
+          <button
+            type="button"
+            data-testid="your-page-hint"
+            onClick={menu.onPlayer}
+            className="hint-bubble relative -ml-2 -mt-1 mb-3 min-h-11 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-bark shadow-lg"
+          >
+            <span aria-hidden="true" className="absolute -top-1.5 left-4 h-3 w-3 rotate-45 bg-white" />
+            Tap to see your page
+          </button>
+        )}
+        {children}
+      </main>
     </div>
   );
 }

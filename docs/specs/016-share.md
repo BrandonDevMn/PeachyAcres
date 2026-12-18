@@ -1,6 +1,6 @@
 # 016 Share the game
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -48,13 +48,15 @@ Your page: the Share button below the rows.
 
 ## Acceptance criteria
 
-- [ ] AC-1: Your page shows "Share Peachy Acres" below the rows, at least 44 points tall.
-- [ ] AC-2: Tapping it opens the share sheet with the title, the invite text and the site link.
-- [ ] AC-3: Closing the sheet without sharing shows no error.
-- [ ] AC-4: Without a share sheet, it copies the text and link and shows "Link copied".
-- [ ] AC-5: If copying fails too, it shows "Couldn't share".
-- [ ] AC-6: The shared link carries nothing about the player.
+- [x] AC-1: Your page shows "Share Peachy Acres" below the rows, at least 44 points tall.
+- [x] AC-2: Tapping it opens the share sheet with the title, the invite text and the site link.
+- [x] AC-3: Closing the sheet without sharing shows no error.
+- [x] AC-4: Without a share sheet, it copies the text and link and shows "Link copied".
+- [x] AC-5: If copying fails too, it shows "Couldn't share".
+- [x] AC-6: The shared link carries nothing about the player.
+
+Tests: `frontend/tests/share.test.tsx`. Code: `frontend/src/components/ShareButton.tsx`.
 
 ## Open questions
 
-1. **To confirm at approval:** the button label "Share Peachy Acres" and the copy fallback.
+None. Approved as written.
