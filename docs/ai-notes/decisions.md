@@ -2,6 +2,14 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Queue review answers
+
+- Issue 001 closed: the peach strip looks right on the user's iPhone.
+- Rate limits: yes, now (spec 013). Sign-in limited per IP address, counted by Cloudflare and never
+  stored; signed-in requests per farm.
+- Deployment safety nets (backups, cost alerts, staging): none for now (user's choice).
+- First gameplay: "we'll get there"; don't start it until the user asks.
+
 ## 2026-12-18: Spec 012 pixel-art icons
 
 - 48 x 48 palette PNGs (at most 32 colours), shown with `image-rendering: pixelated`, for every

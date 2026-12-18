@@ -12,7 +12,9 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   CLAUDE.md). Profile (010) is built: your page lists Inventory, Profile, Settings.
   Spec 012 pixel-art icons is built: 33 icons, 48 x 48, in `frontend/public/icons`, listed in
   `frontend/src/icons.ts`. The old image folders and cutting scripts are deleted (follow-up release). Crossroads and Peachyville are marked for redrawing; the user can send 48 x 48
-  art for any icon (drop it in `frontend/art/pixel/<id>.png`, rerun the script). Before that, v0.14: inventory (spec 008). Your page lists an Inventory row (backpack)
+  art for any icon (drop it in `frontend/art/pixel/<id>.png`, rerun the script).
+  Spec 013 rate limits is Draft (per farm when signed in, per IP for sign-in, IP never stored;
+  user chose both). Gameplay (farming, shop, fishing) waits until the user is ready. Before that, v0.14: inventory (spec 008). Your page lists an Inventory row (backpack)
   that opens a 3-wide grid of item tiles. New characters start with 10 Gold and 1 Fishing pole
   (saved together with the character). The user's test farm has an empty backpack (their choice).
   The placeholder tables and `crops.ts` are gone (migration 0005, applied live). v0.13: your page's top-right icon is the waving farmer; "back" is now the
