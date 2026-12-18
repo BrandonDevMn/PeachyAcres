@@ -23,22 +23,47 @@ now it is empty and says "Coming soon".
 - **Tapping the player icon does nothing yet.** It is a picture, not a button. A profile screen
   (with changing name, icons and farm) gets its own spec.
 - **The menu icon is not tappable either** while the Crossroads is the only menu.
+- **The temporary height readout is removed** from the top bar (spec 001 AC-15; parked issue 001
+  can add it back from git history).
 
 ## Rules
 
-Draft. Waiting on the open questions.
+1. **When.** A signed-in player with a character and a set-up farm sees the Crossroads. It
+   replaces "The farm is open!".
+2. **Menu top bar** (every menu screen): the player's icon at the left, the menu's name in the
+   middle with the version (for example "v0.09") on a small line under it, and the menu's icon at the right.
+   Both icons are 40 points, rounded, and are pictures, not buttons. The player icon's text
+   alternative is their user name; the menu icon's is the menu name.
+3. **Other screens keep the plain bar** ("Peachy Acres" and the version): sign-in, character
+   creation, farm setup, offline. Before a character exists there is no player icon to show.
+4. **The Crossroads** shows its name "Crossroads", the Crossroads icon in the top bar, and in the
+   content area the message "Coming soon".
+5. **Farm closed.** If the server says the database is down, the content area shows "The farm is
+   closed. Try again soon." instead of "Coming soon".
+6. **Readout removed.** The height readout leaves the top bar (spec 001 AC-15 retired).
+
+### Icon
+
+The Crossroads icon is cut from the reference art (rounded tile, corners made transparent),
+saved as `frontend/public/menus/crossroads.png`.
 
 ## Edge cases
 
-- The top bar already holds the title, the version and the temporary height readout (spec 001,
-  AC-15, parked issue 001). With two icons added it gets crowded.
-- Specs 003 and 004 said changing name and icons "comes with the first menu spec". This is that
-  spec, but the user wants the menu empty for now.
-- The server's "farm is closed" (database down) message still needs a place.
+- Specs 003 and 004 said changing name and icons "comes with the first menu spec". The user
+  moved that to a later profile spec.
+- Long menu names must not push the icons off a 375 point wide phone: the name shrinks or cuts
+  off with "…".
 
 ## Acceptance criteria
 
-Written once the open questions are answered.
+- [ ] AC-1: After sign-in with a character and a set-up farm, the Crossroads shows with "Coming
+      soon"; "The farm is open!" is gone.
+- [ ] AC-2: The top bar shows the player's icon (alt text: their user name) at the left,
+      "Crossroads" and the version in the middle, the Crossroads icon at the right.
+- [ ] AC-3: Neither icon is a button or link.
+- [ ] AC-4: Sign-in, character, farm and offline screens keep the plain "Peachy Acres" bar.
+- [ ] AC-5: With the database down, the Crossroads shows "The farm is closed. Try again soon."
+- [ ] AC-6: The height readout is gone from every screen.
 
 ## Open questions
 
@@ -46,4 +71,5 @@ Written once the open questions are answered.
 2. ~~Tapping the player icon~~ Answered 2026-12-18: nothing yet.
 3. ~~Tapping the menu icon~~ Nothing while there is only one menu (follows from 2).
 4. ~~Changing name and icons~~ Later, in a profile spec.
-5. The temporary height readout in the top bar: remove it now?
+5. ~~Height readout~~ Answered 2026-12-18: remove it.
+6. **To confirm at approval:** the wording "Coming soon" and the icon sizes.
