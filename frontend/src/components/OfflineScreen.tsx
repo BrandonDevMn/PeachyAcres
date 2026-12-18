@@ -1,8 +1,17 @@
-export default function OfflineScreen({ onRetry }: { onRetry: () => void }) {
+// "Can't reach the farm" by default; spec 013 reuses it for "Slow down a little."
+export default function OfflineScreen({
+  onRetry,
+  title = "Can't reach the farm",
+  message = "Check your connection and try again.",
+}: {
+  onRetry: () => void;
+  title?: string;
+  message?: string;
+}) {
   return (
     <section className="flex h-full flex-col items-center justify-center gap-4 text-center">
-      <h2 className="text-2xl font-bold">Can't reach the farm</h2>
-      <p className="text-stone-600">Check your connection and try again.</p>
+      <h2 className="text-2xl font-bold">{title}</h2>
+      <p className="text-stone-600">{message}</p>
       <button
         type="button"
         onClick={onRetry}

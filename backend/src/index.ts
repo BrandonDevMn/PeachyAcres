@@ -5,6 +5,7 @@ import { type AuthEnv, requireSession } from "./auth/session";
 import { getDb } from "./db/client";
 import type { RandomInt } from "./game/character";
 import { apiError } from "./http/errors";
+import { type Limiters, bindingLimiters, clientAddress, rateLimit } from "./http/rate-limit";
 import { accountRoutes } from "./routes/account";
 import { characterRoutes, cryptoRandomInt } from "./routes/character";
 import { farmRoutes } from "./routes/farm";
@@ -15,8 +16,15 @@ import type { HealthResponse, SignedInResponse } from "./shared/types";
 // The API, docs/specs/011-api-rules.md: everything under /api/v1, the signed-in player's things
 // under /api/v1/me, one error shape, and nothing cached.
 
-/** Builds the API. "now" and the random source are passed in so tests control them. */
-export function createApp(now: () => number = Date.now, randomInt: RandomInt = cryptoRandomInt) {
+/**
+ * Builds the API. "now", the random source and the rate limiters are passed in so tests control
+ * them.
+ */
+export function createApp(
+  now: () => number = Date.now,
+  randomInt: RandomInt = cryptoRandomInt,
+  limiters: (env: Cloudflare.Env) => Limiters = bindingLimiters,
+) {
   const app = new Hono<{ Bindings: Cloudflare.Env }>();
   const v1 = new Hono<{ Bindings: Cloudflare.Env }>();
 
@@ -37,11 +45,18 @@ export function createApp(now: () => number = Date.now, randomInt: RandomInt = c
   v1.get("/version", (c) => c.json(BUILD_INFO));
 
   // Passkey sign-in (spec 002). These keep the usual passkey action names.
+  // Sign-in is limited per address, spec 013.
+  v1.use("/auth/*", rateLimit(limiters, "signIn", clientAddress));
   v1.route("/auth", authRoutes(now));
 
   // Everything about the signed-in player needs a session.
   const me = new Hono<AuthEnv>();
   me.use("*", requireSession(now));
+  // Limited per farm, spec 013. Name suggestions also count against their own, smaller limit.
+  const farmKey = (c: { get: (key: "farmId") => string }) => c.get("farmId");
+  me.use("*", rateLimit<AuthEnv>(limiters, "player", farmKey));
+  me.use("/character/name-suggestion", rateLimit<AuthEnv>(limiters, "names", farmKey));
+  me.use("/farm/name-suggestion", rateLimit<AuthEnv>(limiters, "names", farmKey));
   me.get("/", (c) => {
     const body: SignedInResponse = { signedIn: true };
     return c.json(body);

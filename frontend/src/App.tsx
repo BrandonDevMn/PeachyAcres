@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Character } from "@shared/types";
-import { OUTDATED_EVENT, getCharacter, getFarm, getHealth, getSession, prefetchInventory } from "./api";
+import { OUTDATED_EVENT, RATE_LIMITED_EVENT, getCharacter, getFarm, getHealth, getSession, prefetchInventory } from "./api";
 import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
 import { BACK_TO, PAGES, type Page } from "./menus";
@@ -31,9 +31,10 @@ type Status =
   | "closed"
   | "offline"
   | "deleted"
-  | "outdated";
+  | "outdated"
+  | "slowDown";
 
-const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "noCharacter" | "noFarm" | "deleted" | "outdated">, string> = {
+const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "noCharacter" | "noFarm" | "deleted" | "outdated" | "slowDown">, string> = {
   checking: "Checking the farm gate...",
   online: "Coming soon",
   closed: "The farm is closed. Try again soon.",
@@ -64,7 +65,10 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [page, setPage] = useState<Page>("crossroads");
   // Which way the last menu change went, for the iOS-style slide (spec 014 rule 3).
   const [direction, setDirection] = useState<"push" | "pop">("push");
-  const goOffline = useCallback(() => setStatus((now) => (now === "outdated" ? now : "offline")), []);
+  const goOffline = useCallback(
+    () => setStatus((now) => (now === "outdated" || now === "slowDown" ? now : "offline")),
+    [],
+  );
 
   // Spec 014 rules 1 and 7: fetch every icon in the background once; the loading screen waits for
   // them (at most 1.5 seconds) so the first screen appears complete.
@@ -104,6 +108,13 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     const onOutdated = () => setStatus("outdated");
     window.addEventListener(OUTDATED_EVENT, onOutdated);
     return () => window.removeEventListener(OUTDATED_EVENT, onOutdated);
+  }, []);
+
+  // Spec 013 rule 4: too many requests shows "Slow down a little." (the reload screen still wins).
+  useEffect(() => {
+    const onRateLimited = () => setStatus((now) => (now === "outdated" ? now : "slowDown"));
+    window.addEventListener(RATE_LIMITED_EVENT, onRateLimited);
+    return () => window.removeEventListener(RATE_LIMITED_EVENT, onRateLimited);
   }, []);
 
   // A cold (re)start: the full-screen "Checking the farm gate..." (offline retry, Start over).
@@ -167,7 +178,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
 
   // Cold start (spec 014 rule 7): the full-screen loading screen, until the first screen is ready
   // and the icons have loaded.
-  if (status === "checking" || (!iconsReady && status !== "offline" && status !== "outdated")) {
+  if (status === "checking" || (!iconsReady && status !== "offline" && status !== "outdated" && status !== "slowDown")) {
     return <LoadingScreen />;
   }
 
@@ -188,6 +199,12 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         </section>
       ) : status === "offline" ? (
         <OfflineScreen onRetry={retry} />
+      ) : status === "slowDown" ? (
+        <OfflineScreen
+          title="Slow down a little."
+          message="Too many requests. Wait a minute and try again."
+          onRetry={retry}
+        />
       ) : status === "deleted" ? (
         <section className="flex flex-col items-center gap-4 pt-8 text-center">
           <h2 className="text-2xl font-bold">Your farm is gone.</h2>

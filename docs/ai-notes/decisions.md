@@ -2,6 +2,14 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Spec 013 rate limits built
+
+- Cloudflare `ratelimits` bindings SIGN_IN_LIMIT, PLAYER_LIMIT, NAMES_LIMIT (namespace ids
+  1301-1303). The limiters are an argument of `createApp` so tests use exact counters; miniflare's
+  counters reset on wall-clock minutes and would make tests flaky.
+- Keys are prefixed by limit name. The IP is only a limiter key, never stored (a test scans every
+  table). A failing or missing limiter lets requests through.
+
 ## 2026-12-18: Spec 014 UX polish
 
 - From the user's screen recordings: icons popped in (fetched per screen, never cached), loading text

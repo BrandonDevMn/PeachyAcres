@@ -19,5 +19,12 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Rate limits, docs/specs/013-rate-limits.md. Numbers must match src/http/rate-limit.ts.
+  // namespace_id is any number unique within the Cloudflare account.
+  "ratelimits": [
+    { "name": "SIGN_IN_LIMIT", "namespace_id": "1301", "simple": { "limit": 20, "period": 60 } },
+    { "name": "PLAYER_LIMIT", "namespace_id": "1302", "simple": { "limit": 120, "period": 60 } },
+    { "name": "NAMES_LIMIT", "namespace_id": "1303", "simple": { "limit": 30, "period": 60 } }
+  ],
   "observability": { "enabled": true }
 }

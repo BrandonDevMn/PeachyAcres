@@ -44,9 +44,9 @@ Specs are written together with the user. Never invent game rules and treat them
 
 - Every endpoint lives under `/api/v1`; the signed-in player's things under `/api/v1/me`.
 - Errors are always `{ "error": { "code", "message" } }` with a stable `code`. Use `apiError()`.
-- 200 read/update, 201 created, 204 deleted, 400/401/404/409/426/503 as in the spec.
+- 200 read/update, 201 created, 204 deleted, 400/401/404/409/426/429/503 as in the spec.
 - Every API answer is `Cache-Control: no-store`. The page sends `X-Peachy-Build` on every call
-  (via `apiFetch`); a 426 shows the reload screen.
+  (via `apiFetch`); a 426 shows the reload screen, a 429 the slow-down screen (spec 013).
 - Request and response types live in `backend/src/shared/` and are used by both sides.
 
 ## Backwards compatibility (installed apps run old pages until they reload)

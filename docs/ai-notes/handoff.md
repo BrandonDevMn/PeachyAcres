@@ -14,21 +14,16 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   `frontend/src/icons.ts`. The old image folders and cutting scripts are deleted (follow-up release). Crossroads and Peachyville are marked for redrawing; the user can send 48 x 48
   art for any icon (drop it in `frontend/art/pixel/<id>.png`, rerun the script).
   Spec 014 UX polish is built (preloaded and cached icons, no loading flashes, iOS slides, sheets,
-  press feedback, Reduce Motion, launch pictures and a full-screen loading screen). Ask the user
-  for a new screen recording (AC-9). Spec 013 rate limits is approved and next. Gameplay (farming, shop, fishing) waits until the user is ready. Before that, v0.14: inventory (spec 008). Your page lists an Inventory row (backpack)
-  that opens a 3-wide grid of item tiles. New characters start with 10 Gold and 1 Fishing pole
-  (saved together with the character). The user's test farm has an empty backpack (their choice).
-  The placeholder tables and `crops.ts` are gone (migration 0005, applied live). v0.13: your page's top-right icon is the waving farmer; "back" is now the
-  first content row (‹ on the left, Crossroads icon, "Back to the main menu") on every menu below
-  the Crossroads, and every menu bar shows "Peachy Acres" above the title. v0.12: the Crossroads lists its first item, "Go to Peachyville" (row:
-  icon, name, one line, ›), which opens the Peachyville menu ("Coming soon"), spec 007.
-  v0.11: the player page (your icon, top left; "Coming soon"; "‹ Crossroads"
-  back) and menu-info pop-ups (menu icon, top right), spec 006. v0.10 (menu bar: small "Peachy Acres" above the menu name, no version;
-  the plain bar on sign-in/setup/offline still shows the version). v0.09: the Crossroads main menu (spec 005, empty, "Coming soon") after
-  farm setup (004), character creation (003) and passkey sign-in (002). All wait for the
-  user's on-device check. v0.05: the user's pixel-art peach is the app icon and shows on the install
-  page. v0.04 removed the bottom menu (user's call); the iOS bottom gap is parked in `docs/issues/001-ios-bottom-gap.md`. Do not pick it up until the user asks.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 303 frontend and 112 backend;
+  press feedback, Reduce Motion, launch pictures and a full-screen loading screen).
+  Spec 013 rate limits is built (429 `rate_limited` with `Retry-After: 60`; the app shows "Slow
+  down a little." with Try again).
+  Gameplay (farming, shop, fishing) waits until the user is ready.
+  Older history: v0.14 inventory (spec 008: 10 Gold and a Fishing pole at character creation;
+  the user's test farm has an empty backpack); v0.13 back row and "Peachy Acres" above every menu
+  title; v0.12 Peachyville; v0.11 player page and menu pop-ups; v0.09 Crossroads, after setup
+  (004), character (003) and passkey sign-in (002); v0.05 the pixel peach app icon; v0.04 removed
+  the bottom menu. Issue 001 (iOS bottom gap) is closed: the strip is peach.
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 308 frontend and 128 backend;
   coverage 99.0% frontend, 99.6% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
 - The game has no gameplay yet. After sign-in, character and farm setup players land on the
   Crossroads (menu top bar: their icon left, small "Peachy Acres" above the menu name, menu icon
@@ -37,18 +32,13 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
 
 ## Do first
 
-1. Ask for a screenshot of v0.05: the install page in Safari (icon above the headline) and the
-   Home Screen icon. iOS keeps the old icon until the app is deleted and added again.
-2. Ask the user to run spec 002 AC-11 on the iPhone: Create my farm, close and reopen (no
-   prompt), delete and reinstall, Sign in with Face ID gets the same farm. Plus once on a desktop.
-3. Spec 003 is built: after Create my farm, a generated name (reroll) and one of 21 icons. The
-   one farm in the live database (the user's test farm) has no character and will see the
-   character screen. Changing name/icon later is wanted, in the first menu spec. The user kept
-   spec 002's two buttons on purpose (asked about one button, chose to keep two).
-4. Spec 004 is built: random farm name (one word + place word, not unique, reroll) and one of 4
-   farm pictures (looks only). The live database has 1 farm with a character and no farm
-   profile, so the user will see the farm screen next.
-5. Done 2026-12-18: the placeholder schema was dropped in spec 008 (user's choice).
+1. Ask the user for a new screen recording of the installed app (spec 014 AC-9): cold start
+   (launch picture, then the loading screen), slides between menus, pop-up sheets, pictures
+   present at once. The new launch picture may need the app deleted and added again.
+2. Still waiting on device checks for specs 002 to 012 (passkey sign-in on a fresh install and
+   on a desktop, character and farm setup, menus, settings, profile, pixel icons).
+3. Waiting on the user: 48 x 48 art for Crossroads and Peachyville, the edge-swipe-back spec,
+   three more character icons, and when to start gameplay.
 
 ## Built and working (confirmed on the user's iPhone)
 

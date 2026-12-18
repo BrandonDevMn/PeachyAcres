@@ -39,12 +39,14 @@ the new shape in one go.
    Spec 010's profile change becomes PATCH `/api/v1/me/character`.
 3. **Status codes.** 200 for reads and updates, 201 when something is created (character, farm,
    passkey sign-up), 204 with no body for DELETE `/api/v1/me`, 400 bad input, 401 not signed in, 404
-   not found, 409 conflict, 426 app too old, 503 temporarily unavailable.
+   not found, 409 conflict, 426 app too old, 429 too many requests
+   (spec 013), 503 temporarily unavailable.
 4. **One error shape.** Every error is `{ "error": { "code": "...", "message": "..." } }`, plus
    extra fields where useful (a name conflict adds `suggestion`). `code` is stable and meant for the
    app; `message` is for people and may change. Codes: `not_found`, `bad_request`, `not_signed_in`,
    `invalid_name`, `invalid_icon`, `name_taken`, `already_exists`, `passkey_rejected`,
-   `challenge_expired`, `no_free_name`, `client_outdated`.
+   `challenge_expired`, `no_free_name`, `client_outdated`,
+   `rate_limited` (spec 013).
 5. **No caching.** Every `/api/v1` answer has `Cache-Control: no-store`.
 6. **The app says which build it is.** Every request from the page carries `X-Peachy-Build: <commit>`
    (spec 009's stamp). If the server ever answers 426 `client_outdated`, the app shows "A new version

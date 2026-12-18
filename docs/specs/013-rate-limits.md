@@ -1,6 +1,6 @@
 # 013 Rate limits
 
-**Status:** Approved (2026-12-18)
+**Status:** Built (2026-12-18)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -46,15 +46,25 @@ over and over), before real players arrive. Normal players never notice.
 
 ## Acceptance criteria
 
-- [ ] AC-1: Over 20 sign-in requests a minute from one address get 429 `rate_limited` with
+- [x] AC-1: Over 20 sign-in requests a minute from one address get 429 `rate_limited` with
       `Retry-After: 60`; another address is not affected.
-- [ ] AC-2: Over 120 requests a minute for one farm under `/api/v1/me` get 429; another farm is
+- [x] AC-2: Over 120 requests a minute for one farm under `/api/v1/me` get 429; another farm is
       not affected.
-- [ ] AC-3: Over 30 name suggestions a minute for one farm get 429.
-- [ ] AC-4: Health and version are never limited.
-- [ ] AC-5: The app shows the slow-down screen on 429, and "Try again" retries.
-- [ ] AC-6: No IP address is written to the database.
+- [x] AC-3: Over 30 name suggestions a minute for one farm get 429.
+- [x] AC-4: Health and version are never limited.
+- [x] AC-5: The app shows the slow-down screen on 429, and "Try again" retries.
+- [x] AC-6: No IP address is written to the database.
+
+Tests: `backend/tests/routes/rate-limits.test.ts`, `frontend/tests/rate-limits.test.tsx`. Code:
+`backend/src/http/rate-limit.ts` (the limiters are passed into `createApp`, so tests count exactly
+instead of on Cloudflare's wall-clock windows; a test checks `wrangler.jsonc` has the same numbers).
+
+## Notes
+
+- A request with no `CF-Connecting-IP` header is not counted for sign-in. Cloudflare always sets it,
+  so this only happens in local development and tests.
+- A request without a valid session gets 401 before the per-farm count.
 
 ## Open questions
 
-1. **To confirm at approval:** the three numbers (20, 120, 30 per minute) and the wording.
+None. The numbers and wording were confirmed at approval.

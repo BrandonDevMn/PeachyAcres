@@ -29,6 +29,16 @@ export class ClientOutdatedError extends Error {
   }
 }
 
+/** Fired on window when the server answers 429: too many requests (spec 013). */
+export const RATE_LIMITED_EVENT = "peachy:rate-limited";
+
+export class RateLimitedError extends Error {
+  constructor() {
+    super("Too many requests");
+    this.name = "RateLimitedError";
+  }
+}
+
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
   headers.set(BUILD_HEADER, BUILD_INFO.commit);
@@ -36,6 +46,10 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
   if (res.status === 426) {
     window.dispatchEvent(new Event(OUTDATED_EVENT));
     throw new ClientOutdatedError();
+  }
+  if (res.status === 429) {
+    window.dispatchEvent(new Event(RATE_LIMITED_EVENT));
+    throw new RateLimitedError();
   }
   return res;
 }

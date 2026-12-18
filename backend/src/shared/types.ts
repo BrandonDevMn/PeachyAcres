@@ -63,7 +63,8 @@ export type ErrorCode =
   | "passkey_rejected"
   | "challenge_expired"
   | "no_free_name"
-  | "client_outdated";
+  | "client_outdated"
+  | "rate_limited";
 
 export interface ApiErrorBody {
   error: {
