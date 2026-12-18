@@ -2,6 +2,17 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Automatic deploys from GitHub (Workers Builds)
+
+- Chosen over manual `wrangler deploy` and over uploading through the connector, because it
+  is a one-time setup and matches pushing to `main` after every change.
+- Consequence: **a push to `main` is a release.** The build command runs build, typecheck,
+  and coverage first, so a failing test blocks the deploy. Settings are in
+  [docs/deployment.md](../deployment.md).
+- The GitHub authorization step must be done by the user in the Cloudflare dashboard. Claude
+  cannot do it. After that, Claude can check builds and settings through the Builds API.
+- Migrations stay manual, on purpose.
+
 ## 2026-12-18: Deployment plan documented
 
 - The plan is in [docs/deployment.md](../deployment.md). Only the target (one Worker, one D1

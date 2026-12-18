@@ -20,7 +20,32 @@ Parts marked **Proposed** are Claude's suggestion and need the user's approval. 
 - Migration `0001_init.sql` applied to the remote database, and recorded in `d1_migrations`
   so `npm run db:migrate:remote` will not try to run it again.
 - **Not yet done:** the Worker is not deployed, and the account has no `workers.dev`
-  subdomain registered yet.
+  subdomain registered yet. Both happen when the GitHub connection below is made in the
+  Cloudflare dashboard (needs the user to authorize the Cloudflare GitHub app).
+
+## Automatic deploys (Decided 2026-12-18)
+
+Cloudflare Workers Builds is connected to the GitHub repo, so every push to `main` builds,
+tests, and deploys. **A push to `main` is a release.** Settings (Worker > Settings > Builds):
+
+| Setting | Value |
+| ------- | ----- |
+| Git repository | `BrandonDevMn/PeachyAcres`, production branch `main` |
+| Worker name | `peachy-acres` (must match `name` in `backend/wrangler.jsonc` or the build fails) |
+| Root directory | `/` (the repo root, so the npm workspaces install from one place) |
+| Build command | `npm run build && npm run typecheck && npm run test:coverage` |
+| Deploy command | `npx wrangler deploy --config backend/wrangler.jsonc` |
+
+- The build command is a gate: if typecheck, a test, or a coverage threshold fails, the deploy
+  does not happen and the live game stays on the previous version.
+- Optional: set build watch paths to `frontend/*`, `backend/*`, `package.json`, and
+  `package-lock.json` so docs-only commits do not trigger a deploy.
+- **Migrations are still manual.** Run `npm run db:migrate:remote` before pushing code that
+  needs a new table or column. Pushing code that expects a column which does not exist yet
+  will break the live game.
+- Failed builds show up as a check on the commit in GitHub, and in the Worker's Builds page.
+- These settings are unverified until the first real build succeeds. Fix this section with
+  whatever the first build teaches us.
 
 ## One-time setup (Proposed)
 
@@ -84,10 +109,9 @@ schema change is a deliberate action.
 
 ## Open questions
 
-1. **Manual or automatic deploys?** Either we run `npm run deploy` ourselves, or we connect the
-   GitHub repo to Cloudflare Workers Builds so every push to `main` deploys. Automatic is
-   less work but means a push to `main` goes live. With our rule of pushing to `main` after
-   every change, this needs a decision.
+1. ~~Manual or automatic deploys?~~ Decided: automatic, through Workers Builds (see above).
+   Open follow-up: do we want a staging Worker, or Preview builds for non-`main` branches,
+   so not every change goes straight to players?
 2. **Staging environment?** One live environment is simplest. A second Worker and database
    for staging costs nothing extra but doubles the setup.
 3. **Custom domain?** Start on `workers.dev`, or buy a domain now?
