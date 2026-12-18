@@ -16,6 +16,8 @@ generated farm name and a farm icon picked from a preset list.
   (4 pixel-art farms: a cottage with windmill and sunflowers, a futuristic dome farm with solar
   panels and a robot arm, a stilt hut in a swamp with a boat and mushrooms, a desert adobe with
   palms and cacti).
+- **The farm icon is looks only.** It never changes gameplay. Gameplay farm types, if ever wanted,
+  get their own spec.
 
 ## Rules
 
@@ -39,8 +41,7 @@ To write once the rules are settled.
 - Players with a character but no farm set up (anyone who finished v0.07) go to this screen on
   their next visit.
 - Closing the app halfway: they come back to this screen, not the game.
-- The four reference farms look like different places (cottage, sci-fi, swamp, desert). If the
-  choice ever changes gameplay, it must be decided now or clearly marked as looks-only.
+- The four farms look like different places, but the choice is looks only.
 
 ## Acceptance criteria
 
@@ -48,7 +49,7 @@ Written once the open questions are answered.
 
 ## Open questions
 
-1. Is the farm icon looks-only, or is it a farm type that will change gameplay later?
+1. ~~Looks or farm type~~ Answered 2026-12-18: looks only.
 2. Name format, and must farm names be unique?
 3. Reroll the name, like character names?
 4. Only these 4 icons, or more later?
