@@ -1,0 +1,14 @@
+# Implementation brief
+Add a fifth female merchant to Peachyville, Marnie McKeepsake. Reuse the existing merchant UI, portrait conventions, inventory and sale endpoints. She buys only Bone, Serpent Scale and Tuft of Fur; no purchases from her in this feature. Choose one of four greetings on entry; keep it stable during that visit. Display emptyGreeting when no eligible items are owned. Show quantity, server-defined unit price, total, and sale confirmation. Use existing mobile safe areas, accessible controls and error states.
+
+## Combat integration
+Award the matching keepsake on victory only: Rattlebones → Bone, Pond Serpent → Serpent Scale, Sasquatch → Tuft of Fur. Proposed initial rule: one matching keepsake per victory, no keepsake for escape or defeat. This is an explicit extension of the earlier combat brief; review whether it replaces or supplements any existing gold reward before shipping. Keep encounters friendly: loose spare bone, naturally shed scale, fluffy shed fur; no gore. No new enemies or changes to encounter rates. Inspect existing economy and propose prices before committing; do not invent fixed prices. Reuse existing item IDs if present, otherwise follow repository naming conventions. Use numbered migrations only if required; preserve saves.
+
+## Integrity
+React/TypeScript/Vite/Tailwind PWA; Hono/Workers, D1/Drizzle, SimpleWebAuthn. All loot, prices, inventory and gold mutations server-authoritative. Grant loot exactly once using existing atomic victory settlement/idempotency. Sales must atomically deduct items and credit gold; validate ownership, positive integer quantities and eligible items. Prevent replay, concurrent double sales and unauthorized actions. Follow supported D1 atomic write patterns. Preserve combat resume and existing shop behavior.
+
+## Art
+Use character-design-reference.png for style and the cropped references for individual assets. Draft 48px images are limited to 32 colors but are not final transparent sprites. Clean item backgrounds to pure #FF00FF or alpha per existing importer, retain dark brown outlines and warm palette. Portrait should fill a soft square backdrop. Verify at native 48×48 and 4× nearest-neighbor scaling. No text inside sprites. Avoid including card borders or labels. Reuse existing combat loot art if already implemented and consistent.
+
+## Acceptance
+Test victory mapping for all three enemies, no loot on run/defeat, duplicate victory settlement, merchant eligibility, quantity validation, atomic sale, retries/concurrency, unauthorized requests, empty inventory and greetings. Preserve ≥90% coverage and 100% game-rule coverage; run Workers/D1 and frontend tests. Verify installed iPhone PWA layout, pixel art, and existing merchants. Report balance decisions, changed files, screenshots, tests and unresolved issues. Implement incrementally.

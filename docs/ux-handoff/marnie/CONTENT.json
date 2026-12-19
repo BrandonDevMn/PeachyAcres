@@ -1,0 +1,31 @@
+{
+  "name": "Marnie McKeepsake",
+  "shopName": "Marnie’s Keepsake Corner",
+  "bio": "A cheerful collector of curious critter keepsakes, Marnie loves the stories behind every find. She insists every bone has a funny story and keeps a tiny sweater knitted from Sasquatch fluff on display. Nobody has the heart to tell her it only has one sleeve.",
+  "catchphrase": "I’ve got a bone to pick — and I’ll pay for it!",
+  "greetings": [
+    "Welcome to my little keepsake corner!",
+    "Ooh! Back from an adventure, are we?",
+    "Any tales to go with those scales?",
+    "Let’s see what curious treasures you’ve brought me today!"
+  ],
+  "emptyGreeting": "No keepsakes today? No bones about it — there’s always another adventure!",
+  "portraitDescription": "A cheerful freckled woman with curly reddish-purple hair in a messy bun, brass goggles, a purple scarf and a trinket-filled apron, holding a bone against a soft peach backdrop.",
+  "buys": [
+    {
+      "name": "Bone",
+      "enemy": "Rattlebones",
+      "asset": "item-bone"
+    },
+    {
+      "name": "Serpent Scale",
+      "enemy": "Pond Serpent",
+      "asset": "item-serpent-scale"
+    },
+    {
+      "name": "Tuft of Fur",
+      "enemy": "Sasquatch",
+      "asset": "item-tuft-of-fur"
+    }
+  ]
+}
