@@ -42,12 +42,14 @@ tests, and deploys. **A push to `main` is a release.** Settings (Worker > Settin
   does not happen and the live game stays on the previous version.
 - Optional: set build watch paths to `frontend/*`, `backend/*`, `package.json`, and
   `package-lock.json` so docs-only commits do not trigger a deploy.
-- **Migrations are still manual.** Run `npm run db:migrate:remote` before pushing code that
-  needs a new table or column. Pushing code that expects a column which does not exist yet
-  will break the live game.
+- **Migrations are still manual.** Apply them to the live database before pushing code that
+  needs a new table or column; pushing code that expects a column which does not exist yet will
+  break the live game. From a machine with wrangler signed in: `npm run db:migrate:remote
+  --workspace backend`. From the sandbox (how 0009 to 0016 were applied): run each statement
+  through the Cloudflare API's D1 query endpoint, then record the file in `d1_migrations`. The
+  exact steps are in `docs/ai-notes/handoff.md` ("Deploying"). Applied live: 0001 to 0016.
 - Failed builds show up as a check on the commit in GitHub, and in the Worker's Builds page.
-- These settings are unverified until the first real build succeeds. Fix this section with
-  whatever the first build teaches us.
+- Verified: every push since 2026-12-18 has built and deployed this way (about 4 minutes).
 
 ## One-time setup (Proposed)
 

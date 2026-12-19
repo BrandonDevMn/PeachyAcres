@@ -26,7 +26,16 @@ agreements that came up in conversation.
 - **Do not make code changes when the user only asks a question** ("do you see any issues?",
   "suggest a fix"). Answer, propose, and wait for "do it".
 - **The user may stop mid-task.** Leave the repo in a known state and write what is
-  unfinished in `docs/issues/` and `docs/ai-notes/handoff.md`.
+  unfinished in `docs/issues/` and `docs/ai-notes/handoff.md`. "hold on" means stop now and wait.
+- **Text between tool calls may not reach the user.** Put anything they must read (a prompt, a
+  question) in the final reply or a message tool, not between calls.
+- **Townspeople are the user's.** For a new character, give a copy-paste prompt (name in the
+  "First McSomething" style, bio, one-line town description, greetings, situational lines, art
+  request); the user brings back a zip with a CHARACTER.md. Use their words verbatim; where they
+  gave no line, say something factual instead of inventing one in their voice.
+- **Numbers the user leaves to Claude** ("you pick for now") are written in the spec as Claude's
+  pick, so they can be revisited.
+- **One commit per spec or bug**, each pushed (and build-checked) on its own.
 
 ## Workflow summary
 
@@ -41,7 +50,7 @@ Bug: find cause -> update spec if wrong -> write failing test -> watch it fail -
   90% or higher elsewhere. Never lower them or exclude files. Write the test.
 - Test files are named after the spec they cover. Every acceptance criterion has a test.
 
-## Images (user's rule, 2026-12-18)
+## Images (user's rule, 2026-12-18; how to import: codebase-map.md "Art pipeline")
 
 - **Never draw or generate images.** No new pixel art from scripts, no generated pictures. When a
   feature needs art, list exactly what is needed (ids, sizes, what each shows) and ask the user;

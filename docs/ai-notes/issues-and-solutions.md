@@ -1,5 +1,24 @@
 # Issues and solutions
 
+## Applying a migration to the live database from the sandbox (2026-12-19)
+
+- Use `mcp__Cloudflare__execute` (ToolSearch "select:mcp__Cloudflare__execute"), POST
+  `/accounts/{account}/d1/database/{db}/query` with `{ sql }`. Send **one statement per call**;
+  drop the comments and `--> statement-breakpoint` lines. Then insert the file name into
+  `d1_migrations` and read the tables back. Full steps: handoff.md "Deploying".
+
+## A CHECK constraint can't be relaxed in place (2026-12-19)
+
+- SQLite has no `ALTER ... DROP CONSTRAINT`; changing `field_slots`' `CHECK (slot BETWEEN 1 AND
+  10)` means rebuilding the table, which breaks the add-first, remove-later rule. Add a new table
+  instead (`plot_slots` for plots 2+). Check constraints before designing a migration.
+
+## New fetches on shared screens break many frontend tests (2026-12-19)
+
+- The test fake servers throw on unknown URLs. When the Crossroads or Farm page starts reading a
+  new endpoint, either make the read fail quietly (`.catch(() => {})`, as the mailbox count,
+  barns and coops reads do) or add it to the fakes (`tests/helpers/fakePlots.ts` for plots).
+
 ## Checking a Cloudflare deploy from the sandbox
 
 - The sandbox cannot reach `workers.dev`, so the live site cannot be opened from here.
