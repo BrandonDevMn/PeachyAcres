@@ -74,7 +74,7 @@ describe("AC-2: the confirm sheet", () => {
     await atFarm();
     await userEvent.click(screen.getByRole("button", { name: /Sleep/ }));
     const sheet = screen.getByRole("dialog", { name: "Sleep until tomorrow?" });
-    expect(sheet).toHaveTextContent("Your energy and health fill up, and it becomes Soomer 01, Year 01.");
+    expect(sheet).toHaveTextContent("Your energy and health fill up, and it becomes Soomer · Day 1 · Year 1.");
     expect(within(sheet).getByRole("button", { name: "Sleep" }).className).toContain("bg-peach-600");
     await userEvent.click(within(sheet).getByRole("button", { name: "Not now" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());

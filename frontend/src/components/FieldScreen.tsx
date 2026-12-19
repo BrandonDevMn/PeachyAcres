@@ -62,10 +62,21 @@ function slotLabel(slot: FieldSlot, state: SlotState): string {
   return `Slot ${slot.slot}: ${name}, ${slot.wateredDays} of 10 days, ${state === "watered" ? "watered today" : "needs water"}`;
 }
 
+/** Spec 035 rule 3: the last field seen this session, shown at once on the next visit. */
+let lastField: FieldSlot[] | null = null;
+/** "Delete everything" forgets it (spec 035 rule 3). */
+export function forgetField(): void {
+  lastField = null;
+}
+
+/** Spec 035 rule 2: what shows when there's no energy to water. */
+export const NO_ENERGY = "Out of energy. Sleep to fill it up.";
+
 type Answer = { kind: "done"; slots: FieldSlot[]; items?: InventoryItem[]; toast?: Toast; say?: string } | { kind: "refused"; message: string };
 
 export default function FieldScreen({
   date,
+  energy,
   farm,
   onStats,
   onOffline,
@@ -73,6 +84,8 @@ export default function FieldScreen({
   onToast,
 }: {
   date: GameDate | undefined;
+  /** Spec 035 rule 2: energy now, so watering greys out at 0. Unknown counts as enough. */
+  energy?: number;
   /** Rule 6: the banner's picture and tint. */
   farm?: { name: string; iconId: string };
   onStats: (stats: PlayerStats) => void;
@@ -81,7 +94,10 @@ export default function FieldScreen({
   onGo?: (page: Page) => void;
   onToast?: (toast: Toast) => void;
 }) {
-  const [slots, setSlots] = useState<FieldSlot[] | null>(null);
+  const [slots, setSlots] = useState<FieldSlot[] | null>(lastField);
+  // Spec 035 rule 3: a remembered field shows at once; its buttons wait for the fresh one.
+  const [fresh, setFresh] = useState(false);
+  const tired = energy !== undefined && energy < 1;
   const [items, setItems] = useState<InventoryItem[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -91,7 +107,12 @@ export default function FieldScreen({
   const winter = crop === null;
 
   useEffect(() => {
-    getField().then(setSlots).catch(onOffline);
+    getField()
+      .then((f) => {
+        setSlots(f);
+        setFresh(true);
+      })
+      .catch(onOffline);
     // The seed count is a help, not a must: without it the sheet just leaves the count out.
     getInventory().then(setItems).catch(() => {});
   }, []);
@@ -147,6 +168,10 @@ export default function FieldScreen({
         : { kind: "done", slots: answer.result.slots, toast: { text: `Watered ${n} plant${n === 1 ? "" : "s"}` } };
     });
 
+  useEffect(() => {
+    if (slots) lastField = slots;
+  }, [slots]);
+
   const thirsty = (slots ?? []).filter((s) => slotState(s, winter) === "thirsty").length;
   const openSlot = slots?.find((s) => s.slot === open) ?? null;
   const seeds = crop && items ? (items.find((i) => i.itemId === crop.seed)?.quantity ?? 0) : null;
@@ -180,7 +205,7 @@ export default function FieldScreen({
               <li key={slot.slot}>
                 <button
                   type="button"
-                  disabled={busy}
+                  disabled={busy || !fresh}
                   aria-label={slotLabel(slot, state)}
                   aria-haspopup="dialog"
                   data-state={state}
@@ -209,7 +234,7 @@ export default function FieldScreen({
       {/* Rule 9: Water all, saying how many. */}
       <button
         type="button"
-        disabled={busy || slots === null || thirsty === 0}
+        disabled={busy || !fresh || thirsty === 0 || tired}
         aria-label={thirsty === 0 ? "Nothing needs water" : `Water all, ${needs(thirsty)}, 1 energy each`}
         onClick={() => void water()}
         className="flex min-h-11 w-full flex-col items-center justify-center rounded-xl bg-energy px-6 py-2 font-semibold text-white active:opacity-80 disabled:bg-stone-300 disabled:text-stone-600"
@@ -223,6 +248,7 @@ export default function FieldScreen({
           </>
         )}
       </button>
+      {tired && thirsty > 0 && <p className="text-center text-sm text-bark/80">{NO_ENERGY}</p>}
       <p role="status" className="min-h-6 text-center text-sm font-semibold text-bark/80">
         {message}
       </p>
@@ -308,9 +334,12 @@ export default function FieldScreen({
                     {state === "watered" ? (
                       <p className="font-semibold text-orchard">Watered today. Come back tomorrow.</p>
                     ) : (
-                      <button type="button" disabled={busy} onClick={act(() => water(openSlot))} className={primary}>
-                        Water (1 energy)
-                      </button>
+                      <>
+                        <button type="button" disabled={busy || tired} onClick={act(() => water(openSlot))} className={primary}>
+                          Water (1 energy)
+                        </button>
+                        {tired && <p className="text-sm text-bark/80">{NO_ENERGY}</p>}
+                      </>
                     )}
                   </>
                 )}

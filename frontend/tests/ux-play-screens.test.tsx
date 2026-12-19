@@ -376,8 +376,6 @@ describe("AC-10: toasts", () => {
     await waitFor(() => expect(castButton()).toBeEnabled());
     await userEvent.click(castButton());
     expect(await screen.findByTestId("toast")).toHaveTextContent("+1 Trout");
-    // No tab bar on the pond, so the toast sits lower.
-    expect(screen.getByTestId("toasts").className).toContain("+0.75rem");
     await waitFor(() => expect(screen.queryByTestId("toast")).not.toBeInTheDocument(), { timeout: TOAST_MS + 1000 });
   });
 });

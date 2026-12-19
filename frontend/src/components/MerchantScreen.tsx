@@ -10,6 +10,13 @@ import type { Toast } from "./Toasts";
 // A town merchant: Gill McReel (docs/specs/023-gill-mcreel.md), Rocky McPebble (026) and Petunia
 // McSprout (030). The server sets the prices and does each sale and purchase; this screen shows them.
 
+/** Spec 035 rule 3: each shop's last rows this session. */
+const lastShops = new Map<string, { prices: MerchantResponse["prices"]; stock: NonNullable<MerchantResponse["stock"]>; items: InventoryItem[] }>();
+/** "Delete everything" forgets them. */
+export function forgetShops(): void {
+  lastShops.clear();
+}
+
 const NAMES: Record<string, string> = Object.fromEntries(ITEMS.map((i) => [i.id, i.name]));
 
 export default function MerchantScreen({
@@ -34,9 +41,12 @@ export default function MerchantScreen({
     month === "winturr" && merchant.winturr ? merchant.winturr : merchant.greetings[Math.floor(random() * merchant.greetings.length)]!,
   );
   const [said, setSaid] = useState<string>(greeting);
-  const [prices, setPrices] = useState<MerchantResponse["prices"] | null>(null);
-  const [stock, setStock] = useState<NonNullable<MerchantResponse["stock"]>>([]);
-  const [items, setItems] = useState<InventoryItem[] | null>(null);
+  // Spec 035 rule 3: the last rows seen show at once; the buttons wait for the fresh answer.
+  const seen = lastShops.get(merchant.id);
+  const [prices, setPrices] = useState<MerchantResponse["prices"] | null>(seen?.prices ?? null);
+  const [stock, setStock] = useState<NonNullable<MerchantResponse["stock"]>>(seen?.stock ?? []);
+  const [items, setItems] = useState<InventoryItem[] | null>(seen?.items ?? null);
+  const [fresh, setFresh] = useState(false);
   const [busy, setBusy] = useState(false);
   // Spec 033 rule 3: how many of each row; 1 until changed.
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -49,6 +59,7 @@ export default function MerchantScreen({
         setPrices(m.prices);
         setStock(m.stock ?? []);
         setItems(i);
+        setFresh(true);
       })
       .catch(onOffline);
 
@@ -57,7 +68,8 @@ export default function MerchantScreen({
   }, []);
   useEffect(() => {
     if (items) onItems?.(items);
-  }, [items, onItems]);
+    if (items && prices) lastShops.set(merchant.id, { prices, stock, items });
+  }, [items, prices, stock, onItems]);
 
   const sell = async (itemId: InventoryItem["itemId"], quantity: number) => {
     if (busy) return;
@@ -106,6 +118,7 @@ export default function MerchantScreen({
   const priceOf = (id: string) => prices?.find((p) => p.itemId === id)?.price;
   const wares = (items ?? []).filter((i) => priceOf(i.itemId) !== undefined);
 
+  const locked = busy || !fresh;
   const primary = "min-h-11 min-w-11 rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
   const heading = "font-rounded text-lg font-bold";
 
@@ -161,15 +174,15 @@ export default function MerchantScreen({
                             (owned ? (
                               <span className="text-sm font-semibold text-bark/70">You have one</span>
                             ) : (
-                              <button type="button" disabled={busy} onClick={() => void take(itemId)} className={primary}>
+                              <button type="button" disabled={locked} onClick={() => void take(itemId)} className={primary}>
                                 Take one (free)
                               </button>
                             ))}
                         </div>
                         {price > 0 && (
                           <div className="flex items-center justify-between gap-2">
-                            <QuantityPicker value={n} max={Math.max(1, max)} name={NAMES[itemId]!} disabled={busy || max < 1} onChange={(v) => setCount(itemId, v)} />
-                            <button type="button" disabled={busy || max < 1} onClick={() => void take(itemId, n, true)} className={`${primary} flex-1`}>
+                            <QuantityPicker value={n} max={Math.max(1, max)} name={NAMES[itemId]!} disabled={locked || max < 1} onChange={(v) => setCount(itemId, v)} />
+                            <button type="button" disabled={locked || max < 1} onClick={() => void take(itemId, n, true)} className={`${primary} flex-1`}>
                               Buy {n} for {price * n} Gold
                             </button>
                           </div>
@@ -206,7 +219,7 @@ export default function MerchantScreen({
                         </div>
                         <button
                           type="button"
-                          disabled={busy || n === quantity}
+                          disabled={locked || n === quantity}
                           onClick={() => setCount(itemId, quantity)}
                           aria-label={`All ${NAMES[itemId]}`}
                           className="min-h-11 min-w-11 rounded-xl px-3 font-semibold text-peach-600 ring-2 ring-peach-600 disabled:opacity-40"
@@ -215,8 +228,8 @@ export default function MerchantScreen({
                         </button>
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <QuantityPicker value={n} max={quantity} name={NAMES[itemId]!} disabled={busy} onChange={(v) => setCount(itemId, v)} />
-                        <button type="button" disabled={busy} onClick={() => void sell(itemId, n)} className={`${primary} flex-1`}>
+                        <QuantityPicker value={n} max={quantity} name={NAMES[itemId]!} disabled={locked} onChange={(v) => setCount(itemId, v)} />
+                        <button type="button" disabled={locked} onClick={() => void sell(itemId, n)} className={`${primary} flex-1`}>
                           Sell {n} for {price * n} Gold
                         </button>
                       </div>

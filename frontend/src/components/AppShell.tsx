@@ -48,9 +48,15 @@ function tabIcon(tab: Tab, menu: MenuBar, farmIconId: string): string {
 export default function AppShell({
   children,
   menu,
+  overlay,
+  bare = false,
 }: {
   children: ReactNode;
   menu?: MenuBar;
+  /** Spec 035 rule 1: floats over the top of the content, under the HUD (the toasts). */
+  overlay?: ReactNode;
+  /** Spec 035 rule 5: no small title (the welcome has its own wordmark). */
+  bare?: boolean;
 }) {
   const [infoOpen, setInfoOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
@@ -154,7 +160,7 @@ export default function AppShell({
             {/* Spec 018: energy and health, with numbers. */}
             {menu.player.stats && <StatsRow stats={menu.player.stats} />}
           </div>
-        ) : (
+        ) : bare ? null : (
           <div className="flex min-h-11 items-center justify-center gap-2 px-4">
             <h1 className="font-rounded text-xl font-bold">Peachy Acres</h1>
           </div>
@@ -169,13 +175,16 @@ export default function AppShell({
         />
       )}
 
+      <div className="relative flex min-h-0 flex-1 flex-col">
       <main
         ref={mainRef}
         onScroll={onScroll}
-        className={`flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-4 ${menu?.tabs ? "pb-4" : "pb-[calc(env(safe-area-inset-bottom)+1rem)]"}`}
+        className={`min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-4 ${menu?.tabs ? "pb-4" : "pb-[calc(env(safe-area-inset-bottom)+1rem)]"}`}
       >
         {children}
       </main>
+        {overlay}
+      </div>
 
       {menu?.tabs && (
         <nav

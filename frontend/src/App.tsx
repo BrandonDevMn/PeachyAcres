@@ -13,15 +13,15 @@ import { characterIcon, farmIcon, itemIcon, menuIcon, personIcon } from "./icons
 import ShareButton from "./components/ShareButton";
 import Wordmark from "./components/Wordmark";
 import ActivityScreen from "./components/ActivityScreen";
-import MerchantScreen from "./components/MerchantScreen";
-import FieldScreen from "./components/FieldScreen";
+import MerchantScreen, { forgetShops } from "./components/MerchantScreen";
+import FieldScreen, { forgetField } from "./components/FieldScreen";
 import { fishingAt, miningAt } from "./activities";
 import { GILL_MCREEL, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE } from "./merchants";
 import { tunnelFor } from "@shared/tunnels";
 import ConfirmDialog from "./components/ConfirmDialog";
 import Toasts, { type Toast } from "./components/Toasts";
 import { Morning, Night } from "./components/SleepNight";
-import { dateFromDayCount, formatDate } from "./calendar";
+import { dateFromDayCount, hudDate } from "./calendar";
 import MenuItemRow from "./components/MenuItemRow";
 import CharacterScreen from "./components/CharacterScreen";
 import FarmScreen from "./components/FarmScreen";
@@ -228,6 +228,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     setPages(TAB_ROOT);
     setGold(null);
     setHome(null);
+    forgetField(); // spec 035 rule 3
+    forgetShops();
     setStatus("deleted");
   };
 
@@ -277,7 +279,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   }
 
   return (
-    <AppShell menu={menu}>
+    <AppShell menu={menu} bare={status === "signedOut"} overlay={inMenu ? <Toasts toast={toast} onDone={hideToast} /> : undefined}>
       {applyUpdate && <UpdateBanner onReload={applyUpdate} />}
       <div key={screenKey} data-testid="screen" className={motionRef.current.cls}>
       {status === "outdated" ? (
@@ -498,6 +500,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               <FieldScreen
                 key={player!.date?.dayCount ?? 0}
                 date={player!.date}
+                energy={player!.stats?.energy.current}
                 farm={farm ?? undefined}
                 onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
                 onOffline={goOffline}
@@ -528,7 +531,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         <ConfirmDialog
           tone="normal"
           title="Sleep until tomorrow?"
-          text={`Your energy and health fill up, and it becomes ${formatDate(dateFromDayCount((player?.date?.dayCount ?? 0) + 1))}.`}
+          text={`Your energy and health fill up, and it becomes ${hudDate(dateFromDayCount((player?.date?.dayCount ?? 0) + 1))}.`}
           notes={sleepNotes(sleepField, player?.date)}
           confirmLabel="Sleep"
           cancelLabel="Not now"
@@ -536,7 +539,6 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           onCancel={() => setSleepStep(null)}
         />
       )}
-      {inMenu && <Toasts toast={toast} onDone={hideToast} low={hidesTabs(page)} />}
       {sleepStep === "night" && <Night onTap={() => wake.current?.()} />}
       {sleepStep !== null && typeof sleepStep === "object" && <Morning date={sleepStep} onStart={() => setSleepStep(null)} />}
     </AppShell>

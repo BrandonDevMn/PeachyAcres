@@ -83,7 +83,9 @@ describe("AC-4: screens before the menu keep the plain bar", () => {
     render(<App />);
     await screen.findByText(waitFor);
     const bar = screen.getByRole("banner");
-    expect(within(bar).getByRole("heading", { name: "Peachy Acres" })).toBeInTheDocument();
+    // Spec 035 rule 5: sign-in has the big wordmark instead of the small title.
+    if (_name === "sign-in") expect(within(bar).queryByRole("heading")).not.toBeInTheDocument();
+    else expect(within(bar).getByRole("heading", { name: "Peachy Acres" })).toBeInTheDocument();
     expect(within(bar).queryByRole("img")).not.toBeInTheDocument();
   });
 

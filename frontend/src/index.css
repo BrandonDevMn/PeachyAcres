@@ -54,12 +54,12 @@ body {
 
 /*
  * Installed app only (spec 001 AC-17): iOS leaves a strip under the web view. Colour the page
- * behind the game like the tab bar, so the bar runs to the bottom edge (spec 031 rule 4).
+ * behind the game terracotta, like the strip at the top (spec 035 rule 7, the user's choice).
  */
 @media (display-mode: standalone) {
   html,
   body {
-    background: var(--color-card);
+    background: var(--color-peach-600);
   }
 }
 
@@ -190,9 +190,9 @@ a:active {
   animation: peachy-fade-in 0.4s ease-out both;
 }
 
-/* Spec 032: toasts rise and fade; a seasonal find glows once. */
+/* Spec 032: toasts drop in from the top (spec 035) and fade; a seasonal find glows once. */
 @keyframes toast-rise {
-  0% { opacity: 0; transform: translateY(12px); }
+  0% { opacity: 0; transform: translateY(-12px); }
   12%, 85% { opacity: 1; transform: none; }
   100% { opacity: 0; transform: none; }
 }

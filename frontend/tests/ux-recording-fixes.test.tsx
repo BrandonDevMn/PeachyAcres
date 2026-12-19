@@ -1,0 +1,180 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import App from "../src/App";
+import { fishingAt } from "../src/activities";
+import ActivityScreen from "../src/components/ActivityScreen";
+import FieldScreen, { forgetField } from "../src/components/FieldScreen";
+import MerchantScreen, { forgetShops } from "../src/components/MerchantScreen";
+import { GILL_MCREEL } from "../src/merchants";
+import { dateFromDayCount } from "../src/calendar";
+import { pondFor } from "@shared/ponds";
+import type { FieldSlot } from "@shared/types";
+
+// Covers docs/specs/035-ux-recording-fixes.md, AC-1 to AC-6.
+
+vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  forgetField();
+  forgetShops();
+});
+
+const stats = (energy: number) => ({ energy: { current: energy, max: 100 }, health: { current: 10, max: 10 } });
+const thirsty: FieldSlot = { slot: 1, crop: "strawberry", wateredDays: 2, wateredToday: false, ripe: false };
+const empty = (slot: number): FieldSlot => ({ slot, crop: null, wateredDays: 0, wateredToday: false, ripe: false });
+
+function gameServer({ energy = 100, slots = [thirsty, ...[2, 3, 4, 5, 6, 7, 8, 9, 10].map(empty)] } = {}) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      if (url === "/api/v1/me") return Response.json({ signedIn: true });
+      if (url === "/api/v1/me/character")
+        return Response.json({ character: { userName: "SunnyPeach42", iconId: "fox", stats: stats(energy), date: dateFromDayCount(0) } });
+      if (url === "/api/v1/me/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
+      if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
+      if (url === "/api/v1/me/inventory") return Response.json({ items: [{ itemId: "fishing-pole", quantity: 1 }] });
+      if (url === "/api/v1/me/field") return Response.json({ slots });
+      if (url === "/api/v1/me/fishing/casts") return Response.json({ catch: { itemId: "trout", quantity: 1 }, stats: stats(energy - 10) });
+      throw new Error(`unexpected ${url}`);
+    }),
+  );
+}
+
+describe("AC-1: toasts at the top", () => {
+  it("sit in the content's top, under the HUD", async () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+    gameServer();
+    render(<App />);
+    await screen.findByRole("heading", { name: "Crossroads" });
+    const region = screen.getByTestId("toasts");
+    expect(region.className).toContain("top-2");
+    expect(region.className).not.toMatch(/bottom-/);
+    // Under the header in the page order, not inside it.
+    expect(screen.getByRole("banner").compareDocumentPosition(region)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+});
+
+describe("AC-2: watering with no energy", () => {
+  it("Water all and the sheet's Water are greyed out with the line", async () => {
+    gameServer({ energy: 0 });
+    render(<FieldScreen date={dateFromDayCount(0)} energy={0} onStats={() => {}} onOffline={() => {}} />);
+    await screen.findByRole("list", { name: "Field" });
+    expect(screen.getByRole("button", { name: /Water all/ })).toBeDisabled();
+    expect(screen.getByText("Out of energy. Sleep to fill it up.")).toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole("list", { name: "Field" })).getAllByRole("button")[0]!);
+    const sheet = screen.getByRole("dialog");
+    expect(within(sheet).getByRole("button", { name: "Water (1 energy)" })).toBeDisabled();
+    expect(sheet).toHaveTextContent("Out of energy. Sleep to fill it up.");
+  });
+
+  it("with energy, nothing changes", async () => {
+    gameServer();
+    render(<FieldScreen date={dateFromDayCount(0)} energy={5} onStats={() => {}} onOffline={() => {}} />);
+    await screen.findByRole("list", { name: "Field" });
+    expect(screen.getByRole("button", { name: /Water all/ })).toBeEnabled();
+    expect(screen.queryByText("Out of energy. Sleep to fill it up.")).not.toBeInTheDocument();
+  });
+});
+
+describe("AC-3: no flash on return", () => {
+  it("the farm shows the remembered field at once, buttons waiting for the fresh one", async () => {
+    gameServer();
+    const first = render(<FieldScreen date={dateFromDayCount(0)} energy={50} onStats={() => {}} onOffline={() => {}} />);
+    await screen.findByRole("list", { name: "Field" });
+    first.unmount();
+    let release!: () => void;
+    const real = vi.mocked(fetch).getMockImplementation()!;
+    vi.mocked(fetch).mockImplementation(async (url, init) => {
+      if (url === "/api/v1/me/field") await new Promise<void>((r) => (release = r));
+      return real(url as string, init);
+    });
+    render(<FieldScreen date={dateFromDayCount(0)} energy={50} onStats={() => {}} onOffline={() => {}} />);
+    const slots = within(screen.getByRole("list", { name: "Field" })).getAllByRole("button");
+    expect(slots).toHaveLength(10);
+    expect(slots[0]).toBeDisabled();
+    release();
+    await waitFor(() => expect(within(screen.getByRole("list", { name: "Field" })).getAllByRole("button")[0]).toBeEnabled());
+  });
+
+  it("a shop shows its remembered rows at once; forgetting clears them", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (url === "/api/v1/me/inventory") return Response.json({ items: [{ itemId: "trout", quantity: 2 }] });
+        if (url === "/api/v1/me/gill") return Response.json({ prices: [{ itemId: "trout", price: 5 }] });
+        throw new Error(`unexpected ${url}`);
+      }),
+    );
+    const first = render(<MerchantScreen merchant={GILL_MCREEL} onOffline={() => {}} />);
+    await screen.findByRole("list", { name: "Your fish" });
+    first.unmount();
+    const second = render(<MerchantScreen merchant={GILL_MCREEL} onOffline={() => {}} />);
+    expect(screen.getByRole("list", { name: "Your fish" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sell 1 for 5 Gold" })).toBeDisabled();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Sell 1 for 5 Gold" })).toBeEnabled());
+    second.unmount();
+    forgetShops();
+    render(<MerchantScreen merchant={GILL_MCREEL} onOffline={() => {}} />);
+    expect(screen.getByRole("list", { name: "Loading" })).toBeInTheDocument();
+    await screen.findByRole("list", { name: "Your fish" });
+  });
+});
+
+describe("AC-4: one date style", () => {
+  it("the Sleep pop-up says Sprong · Day 2 · Year 1", async () => {
+    gameServer();
+    render(<App />);
+    await screen.findByRole("heading", { name: "Crossroads" });
+    await userEvent.click(screen.getByRole("button", { name: /Go to Bramble Farm/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /Sleep/ }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("Your energy and health fill up, and it becomes Sprong · Day 2 · Year 1.");
+  });
+});
+
+describe("AC-5: one title on the welcome", () => {
+  it("no small top-bar title when signed out; setup keeps it", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        url === "/api/v1/me" ? Response.json({ error: { code: "not_signed_in", message: "x" } }, { status: 401 }) : Response.json({}),
+      ),
+    );
+    render(<App />);
+    await screen.findByRole("button", { name: "Create my farm" });
+    expect(within(screen.getByRole("banner")).queryByText("Peachy Acres")).not.toBeInTheDocument();
+    expect(screen.getByTestId("wordmark")).toBeInTheDocument();
+  });
+
+  it("setup keeps its top-bar title", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (url === "/api/v1/me") return Response.json({ signedIn: true });
+        if (url === "/api/v1/me/character") return Response.json({ character: null });
+        return Response.json({ userName: "CozyOtter7" });
+      }),
+    );
+    render(<App />);
+    await screen.findByText("Step 1 of 2");
+    expect(within(screen.getByRole("banner")).getByText("Peachy Acres")).toBeInTheDocument();
+  });
+});
+
+describe("AC-6: the last find stays while casting", () => {
+  it("dimmed during the next go, then replaced", async () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+    gameServer();
+    render(<ActivityScreen activity={fishingAt(pondFor("sprong"))} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
+    const cast = () => screen.getByRole("button", { name: /Cast your line|Casting/ });
+    await waitFor(() => expect(cast()).toBeEnabled());
+    await userEvent.click(cast());
+    await screen.findByTestId("latest-find");
+    await waitFor(() => expect(cast()).toBeEnabled());
+    await userEvent.click(cast());
+    // Mid-cast: still there, dimmed.
+    expect(screen.getByTestId("latest-find").className).toContain("opacity-50");
+    await waitFor(() => expect(screen.getByTestId("latest-find").className).not.toContain("opacity-50"));
+  });
+});

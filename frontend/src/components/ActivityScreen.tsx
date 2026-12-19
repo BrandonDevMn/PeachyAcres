@@ -82,7 +82,7 @@ export default function ActivityScreen({
   const go = async () => {
     if (disabled) return;
     setMoving(true);
-    setShown(null);
+    // Spec 035 rule 6: the last find stays, dimmed, until the new one replaces it.
     const calm = prefersCalm();
     // Spec 028 rule 2: the frames play in order, FRAME_MS each, then the last one holds.
     let timer: number | undefined;
@@ -155,7 +155,7 @@ export default function ActivityScreen({
           <div
             role="status"
             data-testid="latest-find"
-            className={`result-in flex min-h-20 items-center gap-3 rounded-2xl bg-card p-3 shadow-sm ${seasonal ? "find-glow ring-2 ring-orchard" : ""}`}
+            className={`flex min-h-20 items-center gap-3 rounded-2xl bg-card p-3 shadow-sm transition-opacity ${moving ? "opacity-50" : "result-in"} ${seasonal && !moving ? "find-glow ring-2 ring-orchard" : ""}`}
           >
             {found ? (
               <>
