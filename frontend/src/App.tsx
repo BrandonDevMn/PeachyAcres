@@ -18,6 +18,7 @@ import { fishingAt, miningAt } from "./activities";
 import { GILL_MCREEL, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE } from "./merchants";
 import { tunnelFor } from "@shared/tunnels";
 import ConfirmDialog from "./components/ConfirmDialog";
+import Toasts, { type Toast } from "./components/Toasts";
 import { Morning, Night } from "./components/SleepNight";
 import { dateFromDayCount, formatDate } from "./calendar";
 import MenuItemRow from "./components/MenuItemRow";
@@ -91,6 +92,10 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [gold, setGold] = useState<number | null>(null);
   const [home, setHome] = useState<{ field: FieldSlot[]; items: InventoryItem[] } | null>(null);
   const showItems = useCallback((items: InventoryItem[]) => setGold(goldOf(items)), []);
+  // Spec 032 rule 11: one toast at a time; a new one replaces the last.
+  const [toast, setToast] = useState<(Toast & { id: number }) | null>(null);
+  const showToast = useCallback((t: Toast) => setToast((now) => ({ ...t, id: (now?.id ?? 0) + 1 })), []);
+  const hideToast = useCallback(() => setToast(null), []);
   const goOffline = useCallback(
     () => setStatus((now) => (now === "outdated" || now === "slowDown" ? now : "offline")),
     [],
@@ -424,6 +429,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                   .catch(goOffline);
               }}
               onOffline={goOffline}
+              onGo={go}
+              onToast={showToast}
             />
           ) : page === "mining" ? (
             <>
@@ -464,8 +471,18 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               onOffline={goOffline}
             />
           ) : page === "farm" ? (
-            // Spec 022 rule 1: the farm's first action.
             <>
+              {/* Spec 029: the field. Re-made after sleeping, so the new day shows. */}
+              <FieldScreen
+                key={player!.date?.dayCount ?? 0}
+                date={player!.date}
+                farm={farm ?? undefined}
+                onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
+                onOffline={goOffline}
+                onGo={go}
+                onToast={showToast}
+              />
+              {/* Spec 022 rule 1, under the field since spec 032 rule 10. */}
               <ul aria-label="Farm" className="flex flex-col gap-3">
                 <li>
                   <MenuItemRow
@@ -476,13 +493,6 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                   />
                 </li>
               </ul>
-              {/* Spec 029: the field. Re-made after sleeping, so the new day shows. */}
-              <FieldScreen
-                key={player!.date?.dayCount ?? 0}
-                date={player!.date}
-                onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
-                onOffline={goOffline}
-              />
             </>
           ) : (
             <p role="status" className="pt-5 text-center text-stone-600">
@@ -503,6 +513,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           onCancel={() => setSleepStep(null)}
         />
       )}
+      {inMenu && <Toasts toast={toast} onDone={hideToast} low={hidesTabs(page)} />}
       {sleepStep === "night" && <Night />}
       {sleepStep !== null && typeof sleepStep === "object" && <Morning date={sleepStep} onStart={() => setSleepStep(null)} />}
     </AppShell>

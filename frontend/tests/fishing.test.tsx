@@ -76,7 +76,7 @@ function fakeServer(start: Partial<Server> = {}): Server {
 }
 
 const bar = () => screen.getByRole("banner");
-const fishButton = () => screen.getByRole("button", { name: /Fish|Casting/ });
+const fishButton = () => screen.getByRole("button", { name: /Cast your line|Casting/ });
 
 async function atCrossroads() {
   render(<App />);
@@ -214,7 +214,7 @@ describe("AC-5: too tired", () => {
     await atCrossroads();
     await userEvent.click(screen.getByRole("button", { name: /Go fishing/ }));
     await userEvent.click(await screen.findByRole("button", { name: /Puddlewick Pond/ }));
-    expect(await screen.findByText("Too tired to fish. You need 10 energy.")).toBeInTheDocument();
+    expect(await screen.findByText("You're out of energy. Sleep at your farm to fill it up.")).toBeInTheDocument();
     expect(fishButton()).toBeDisabled();
   });
 
@@ -239,7 +239,7 @@ describe("AC-6: no fishing pole", () => {
     await atCrossroads();
     await userEvent.click(screen.getByRole("button", { name: /Go fishing/ }));
     await userEvent.click(await screen.findByRole("button", { name: /Puddlewick Pond/ }));
-    expect(await screen.findByText("You need a fishing pole.")).toBeInTheDocument();
+    expect(await screen.findByText("You need a fishing pole. Gill McReel gives your first one free.")).toBeInTheDocument();
     expect(fishButton()).toBeDisabled();
   });
 

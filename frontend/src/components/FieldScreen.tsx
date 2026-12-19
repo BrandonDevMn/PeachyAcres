@@ -1,17 +1,33 @@
 import { useEffect, useState } from "react";
-import { ITEMS } from "@shared/items";
+import { ITEMS, type InventoryItem } from "@shared/items";
 import { cropFor } from "@shared/crops";
 import type { FieldSlot, GameDate, PlayerStats } from "@shared/types";
-import { getField, harvestSlot, plantSlot, waterSlots } from "../api";
-import { type FieldIcon, fieldIcon } from "../icons";
+import { getField, getInventory, harvestSlot, plantSlot, waterSlots } from "../api";
+import { MONTH_NAMES } from "../calendar";
+import { type FieldIcon, farmIcon, fieldIcon, itemIcon } from "../icons";
+import type { Page } from "../menus";
+import Sheet from "./Sheet";
+import type { Toast } from "./Toasts";
 
-// The field on the farm page, docs/specs/029-farming.md. The server decides everything (planting,
-// watering, ripening, withering); this screen shows the 10 slots and sends what the player taps.
+// The field on the farm page, docs/specs/029-farming.md, laid out by spec 032 rules 6 to 11. The
+// server decides everything (planting, watering, ripening, withering); this screen shows the 10
+// slots, opens a sheet for the one you tap, and sends what you choose.
 
-/** Watered days before a growing crop shows its bigger plant (rule 1). */
+/** Watered days before a growing crop shows its bigger plant (spec 029 rule 1). */
 export const BIG_PLANT_AT = 5;
 
+/** "1 needs water", "3 need water". */
+const needs = (n: number) => `${n} ${n === 1 ? "needs" : "need"} water`;
+
 const NAMES: Record<string, string> = Object.fromEntries(ITEMS.map((i) => [i.id, i.name]));
+
+/** Rule 6: each farm look's tint. Only colour; it means nothing for the game. */
+export const FARM_TINT: Record<string, string> = {
+  cottage: "bg-[#e4ebd6]",
+  "tech-dome": "bg-[#dfe6ec]",
+  "swamp-hut": "bg-[#dce3c8]",
+  "desert-oasis": "bg-[#f3e3c3]",
+};
 
 /** The picture for a slot. */
 export function slotPicture(slot: FieldSlot): FieldIcon {
@@ -20,41 +36,77 @@ export function slotPicture(slot: FieldSlot): FieldIcon {
   return slot.wateredDays >= BIG_PLANT_AT ? `${slot.crop}-plant` : "sprout";
 }
 
-/** What a slot says to a screen reader, and what tapping it will do. */
-function slotLabel(slot: FieldSlot): string {
-  if (!slot.crop) return `Slot ${slot.slot}: empty. Plant`;
-  const name = NAMES[slot.crop];
-  if (slot.ripe) return `Slot ${slot.slot}: ${name}, ripe. Harvest`;
-  return `Slot ${slot.slot}: ${name}, ${slot.wateredDays} of 10 days, ${slot.wateredToday ? "watered today" : "needs water. Water"}`;
+export type SlotState = "empty" | "thirsty" | "watered" | "ripe" | "frozen";
+
+/** Rule 7: what a slot is, for its badge and its label. */
+export function slotState(slot: FieldSlot, winter: boolean): SlotState {
+  if (!slot.crop) return winter ? "frozen" : "empty";
+  if (slot.ripe) return "ripe";
+  return slot.wateredToday ? "watered" : "thirsty";
 }
+
+const BADGE: Record<SlotState, { glyph: string; className: string } | null> = {
+  empty: null,
+  thirsty: { glyph: "💧", className: "bg-sky-100" },
+  watered: { glyph: "✓", className: "bg-orchard text-white" },
+  ripe: { glyph: "★", className: "bg-[#f2c94c] text-bark" },
+  frozen: { glyph: "❄", className: "bg-sky-100 text-sky-800" },
+};
+
+/** What a slot says to VoiceOver. Tapping opens its sheet. */
+function slotLabel(slot: FieldSlot, state: SlotState): string {
+  if (state === "frozen") return `Slot ${slot.slot}: frozen`;
+  if (!slot.crop) return `Slot ${slot.slot}: empty`;
+  const name = NAMES[slot.crop];
+  if (state === "ripe") return `Slot ${slot.slot}: ${name}, ripe`;
+  return `Slot ${slot.slot}: ${name}, ${slot.wateredDays} of 10 days, ${state === "watered" ? "watered today" : "needs water"}`;
+}
+
+type Answer = { kind: "done"; slots: FieldSlot[]; items?: InventoryItem[]; toast?: Toast; say?: string } | { kind: "refused"; message: string };
 
 export default function FieldScreen({
   date,
+  farm,
   onStats,
   onOffline,
+  onGo,
+  onToast,
 }: {
   date: GameDate | undefined;
+  /** Rule 6: the banner's picture and tint. */
+  farm?: { name: string; iconId: string };
   onStats: (stats: PlayerStats) => void;
   onOffline: () => void;
+  /** Rule 8: the sheet's links to Petunia, fishing and mining. */
+  onGo?: (page: Page) => void;
+  onToast?: (toast: Toast) => void;
 }) {
   const [slots, setSlots] = useState<FieldSlot[] | null>(null);
+  const [items, setItems] = useState<InventoryItem[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const crop = cropFor(date?.month ?? "sprong");
+  const [open, setOpen] = useState<number | null>(null);
+  const month = date?.month ?? "sprong";
+  const crop = cropFor(month);
+  const winter = crop === null;
 
   useEffect(() => {
     getField().then(setSlots).catch(onOffline);
+    // The seed count is a help, not a must: without it the sheet just leaves the count out.
+    getInventory().then(setItems).catch(() => {});
   }, []);
 
   /** Runs one action; a refusal shows its message and re-reads the field. */
-  const run = async (action: () => Promise<{ kind: "done"; slots: FieldSlot[]; say: string } | { kind: "refused"; message: string }>) => {
+  const run = async (action: () => Promise<Answer>) => {
     if (busy) return;
     setBusy(true);
     try {
       const answer = await action();
       if (answer.kind === "done") {
         setSlots(answer.slots);
-        setMessage(answer.say);
+        if (answer.items) setItems(answer.items);
+        setMessage(answer.say ?? null);
+        if (answer.toast) onToast?.(answer.toast);
       } else {
         setMessage(answer.message);
         setSlots(await getField());
@@ -65,44 +117,54 @@ export default function FieldScreen({
     }
   };
 
-  const tap = (slot: FieldSlot) =>
+  const plant = (slot: FieldSlot) =>
     run(async () => {
-      if (!slot.crop) {
-        const answer = await plantSlot(slot.slot);
-        if (answer.kind === "refused") return answer;
-        // Rule 6's warning: a crop planted late can't get its 10 days.
-        const left = 30 - ((date?.dayCount ?? 0) % 30);
-        const say = left < 10 ? `Planted! Only ${left} day${left === 1 ? "" : "s"} left this season.` : "Planted!";
-        return { kind: "done", slots: answer.result.slots, say };
-      }
-      if (slot.ripe) {
-        const answer = await harvestSlot(slot.slot);
-        if (answer.kind === "refused") return answer;
-        return { kind: "done", slots: answer.result.slots, say: `You harvested a ${NAMES[answer.result.harvested.itemId]}!` };
-      }
-      const answer = await waterSlots(slot.slot);
+      const answer = await plantSlot(slot.slot);
       if (answer.kind === "refused") return answer;
-      onStats(answer.result.stats);
-      return { kind: "done", slots: answer.result.slots, say: "Watered!" };
+      // Spec 029 rule 6's warning: a crop planted late can't get its 10 days.
+      const left = 30 - ((date?.dayCount ?? 0) % 30);
+      const say = left < 10 ? `Planted! Only ${left} day${left === 1 ? "" : "s"} left this season.` : undefined;
+      const seed = crop!.seed;
+      return { kind: "done", slots: answer.result.slots, items: answer.result.items, say, toast: { icon: itemIcon(seed), text: `−1 ${NAMES[seed]}` } };
     });
 
-  const waterAll = () =>
+  const harvest = (slot: FieldSlot) =>
     run(async () => {
-      const answer = await waterSlots();
+      const answer = await harvestSlot(slot.slot);
+      if (answer.kind === "refused") return answer;
+      const got = answer.result.harvested;
+      return { kind: "done", slots: answer.result.slots, items: answer.result.items, toast: { icon: itemIcon(got.itemId), text: `+1 ${NAMES[got.itemId]}` } };
+    });
+
+  const water = (slot?: FieldSlot) =>
+    run(async () => {
+      const answer = await waterSlots(slot?.slot);
       if (answer.kind === "refused") return answer;
       onStats(answer.result.stats);
       const n = answer.result.watered;
-      return { kind: "done", slots: answer.result.slots, say: n === 0 ? "Nothing needs water right now." : `Watered ${n} plant${n === 1 ? "" : "s"}!` };
+      return n === 0
+        ? { kind: "done", slots: answer.result.slots, say: "Nothing needs water right now." }
+        : { kind: "done", slots: answer.result.slots, toast: { text: `Watered ${n} plant${n === 1 ? "" : "s"}` } };
     });
 
+  const thirsty = (slots ?? []).filter((s) => slotState(s, winter) === "thirsty").length;
+  const openSlot = slots?.find((s) => s.slot === open) ?? null;
+  const seeds = crop && items ? (items.find((i) => i.itemId === crop.seed)?.quantity ?? 0) : null;
+
   return (
-    <section aria-labelledby="your-field" className="flex flex-col gap-2">
-      <h2 id="your-field" className="pt-2 text-sm font-bold uppercase tracking-wide text-stone-600">
-        Your field
-      </h2>
-      <p className="text-sm text-stone-600">
-        {crop ? `${crop.name} grow in ${date ? date.month[0]!.toUpperCase() + date.month.slice(1) : "Sprong"}. ${crop.about}` : "The ground is frozen. Nothing grows in Winturr."}
-      </p>
+    <section aria-labelledby="your-field" className="flex flex-col gap-3">
+      {/* Rule 6: the farm's banner. */}
+      <div data-testid="farm-banner" className={`flex items-center gap-3 rounded-2xl p-3 shadow-sm ${FARM_TINT[farm?.iconId ?? ""] ?? FARM_TINT.cottage}`}>
+        {farm && <img src={farmIcon(farm.iconId)} alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-xl bg-peach-100" />}
+        <div className="min-w-0">
+          {/* The farm's name is the HUD's title, so the banner leads with the season. */}
+          <h2 id="your-field" className="font-rounded text-lg font-bold">
+            {crop ? `${crop.name} grow in ${MONTH_NAMES[month]}` : "Winturr: the ground is frozen"}
+          </h2>
+          <p className="text-sm text-bark/80">{crop ? crop.about : "Nothing grows until Sprong."}</p>
+        </div>
+      </div>
+
       {slots === null ? (
         <div aria-busy="true" aria-label="Loading your field" className="grid grid-cols-5 gap-1.5">
           {Array.from({ length: 10 }, (_, i) => (
@@ -111,38 +173,155 @@ export default function FieldScreen({
         </div>
       ) : (
         <ul aria-label="Field" className="grid grid-cols-5 gap-1.5">
-          {slots.map((slot) => (
-            <li key={slot.slot}>
-              <button
-                type="button"
-                disabled={busy}
-                aria-label={slotLabel(slot)}
-                onClick={() => void tap(slot)}
-                className="relative block aspect-square w-full overflow-hidden rounded-lg shadow-sm ring-1 ring-peach-100 disabled:opacity-80"
-              >
-                <img src={fieldIcon(slotPicture(slot))} alt="" width={48} height={48} className="h-full w-full" />
-                {slot.crop && !slot.ripe && (
-                  <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/45 px-1 text-[10px] font-bold text-white">
-                    <span className="tabular-nums">{slot.wateredDays}/10</span>
-                    <span aria-hidden="true">{slot.wateredToday ? "✓" : "💧"}</span>
-                  </span>
-                )}
-              </button>
-            </li>
-          ))}
+          {slots.map((slot) => {
+            const state = slotState(slot, winter);
+            const badge = BADGE[state];
+            return (
+              <li key={slot.slot}>
+                <button
+                  type="button"
+                  disabled={busy}
+                  aria-label={slotLabel(slot, state)}
+                  aria-haspopup="dialog"
+                  data-state={state}
+                  onClick={() => setOpen(slot.slot)}
+                  className={`relative block aspect-square min-h-11 min-w-11 w-full overflow-hidden rounded-lg shadow-sm disabled:opacity-80 ${state === "ripe" ? "ring-2 ring-[#e0b23a]" : "ring-1 ring-peach-100"}`}
+                >
+                  <img src={fieldIcon(slotPicture(slot))} alt="" width={48} height={48} className="h-full w-full" />
+                  {state === "frozen" && <span aria-hidden="true" className="absolute inset-0 bg-sky-100/55" />}
+                  {badge && (
+                    <span aria-hidden="true" data-testid="badge" className={`absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold leading-none ${badge.className}`}>
+                      {badge.glyph}
+                    </span>
+                  )}
+                  {slot.crop && !slot.ripe && (
+                    <span className="absolute inset-x-0 bottom-0 bg-black/45 text-center text-[10px] font-bold tabular-nums text-white">
+                      {slot.wateredDays}/10
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
+
+      {/* Rule 9: Water all, saying how many. */}
       <button
         type="button"
-        disabled={busy || slots === null}
-        onClick={() => void waterAll()}
-        className="min-h-11 w-full rounded-xl bg-sky-600 px-6 font-semibold text-white active:bg-sky-500 disabled:opacity-60"
+        disabled={busy || slots === null || thirsty === 0}
+        aria-label={thirsty === 0 ? "Nothing needs water" : `Water all, ${needs(thirsty)}, 1 energy each`}
+        onClick={() => void water()}
+        className="flex min-h-11 w-full flex-col items-center justify-center rounded-xl bg-energy px-6 py-2 font-semibold text-white active:opacity-80 disabled:bg-stone-300 disabled:text-stone-600"
       >
-        Water all (1 energy each)
+        {thirsty === 0 ? (
+          <span>Nothing needs water</span>
+        ) : (
+          <>
+            <span>Water all ({needs(thirsty)})</span>
+            <span className="text-xs font-normal">1 energy each</span>
+          </>
+        )}
       </button>
-      <p role="status" className="min-h-6 text-center text-sm font-semibold text-stone-700">
+      <p role="status" className="min-h-6 text-center text-sm font-semibold text-bark/80">
         {message}
       </p>
+
+      {/* Rule 8: the slot's sheet. */}
+      {openSlot && (
+        <Sheet labelledBy="slot-sheet-title" onClosed={() => setOpen(null)}>
+          {(close) => {
+            const state = slotState(openSlot, winter);
+            const act = (fn: () => Promise<void>) => async () => {
+              await fn();
+              close();
+            };
+            const goTo = (page: Page) => () => {
+              close();
+              onGo?.(page);
+            };
+            const primary = "min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-6 font-semibold text-white active:bg-peach-500 disabled:opacity-60";
+            const secondary = "min-h-11 min-w-11 w-full rounded-xl border-2 border-peach-600 px-6 font-semibold text-peach-600";
+            return (
+              <div className="flex flex-col items-center gap-3">
+                {state === "frozen" ? (
+                  <>
+                    <h2 id="slot-sheet-title" className="font-rounded text-xl font-bold">
+                      Slot {openSlot.slot} is frozen
+                    </h2>
+                    <p>The ground is frozen until Sprong.</p>
+                    <button type="button" onClick={goTo("fishing")} className={secondary}>
+                      Go fishing
+                    </button>
+                    <button type="button" onClick={goTo("mining")} className={secondary}>
+                      Go mining
+                    </button>
+                  </>
+                ) : state === "empty" ? (
+                  <>
+                    <h2 id="slot-sheet-title" className="font-rounded text-xl font-bold">
+                      Plant {crop!.name.toLowerCase()}
+                    </h2>
+                    <img src={itemIcon(crop!.seed)} alt="" width={64} height={64} className="h-16 w-16 rounded-xl bg-peach-100" />
+                    {seeds !== null && (
+                      <p>
+                        You have {seeds} {NAMES[crop!.seed]!.toLowerCase()}
+                      </p>
+                    )}
+                    {seeds === 0 ? (
+                      <button type="button" onClick={goTo("petunia")} className={secondary}>
+                        Buy seeds from Petunia
+                      </button>
+                    ) : (
+                      <button type="button" disabled={busy} onClick={act(() => plant(openSlot))} className={primary}>
+                        Plant
+                      </button>
+                    )}
+                  </>
+                ) : state === "ripe" ? (
+                  <>
+                    <h2 id="slot-sheet-title" className="font-rounded text-xl font-bold">
+                      {NAMES[openSlot.crop!]} is ready!
+                    </h2>
+                    <img src={fieldIcon(slotPicture(openSlot))} alt="" width={64} height={64} className="h-16 w-16 rounded-xl" />
+                    <button type="button" disabled={busy} onClick={act(() => harvest(openSlot))} className={primary}>
+                      Harvest
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <h2 id="slot-sheet-title" className="font-rounded text-xl font-bold">
+                      {NAMES[openSlot.crop!]}
+                    </h2>
+                    <img src={fieldIcon(slotPicture(openSlot))} alt="" width={64} height={64} className="h-16 w-16 rounded-xl" />
+                    <div
+                      role="progressbar"
+                      aria-label="Days watered"
+                      aria-valuemin={0}
+                      aria-valuemax={10}
+                      aria-valuenow={openSlot.wateredDays}
+                      className="h-2.5 w-full overflow-hidden rounded-full bg-bark/10"
+                    >
+                      <div className="h-full rounded-full bg-orchard" style={{ width: `${openSlot.wateredDays * 10}%` }} />
+                    </div>
+                    <p className="text-sm">{openSlot.wateredDays} of 10 days</p>
+                    {state === "watered" ? (
+                      <p className="font-semibold text-orchard">Watered today. Come back tomorrow.</p>
+                    ) : (
+                      <button type="button" disabled={busy} onClick={act(() => water(openSlot))} className={primary}>
+                        Water (1 energy)
+                      </button>
+                    )}
+                  </>
+                )}
+                <button type="button" onClick={close} className="min-h-11 min-w-11 w-full rounded-xl px-6 font-semibold text-bark/70">
+                  Close
+                </button>
+              </div>
+            );
+          }}
+        </Sheet>
+      )}
     </section>
   );
 }

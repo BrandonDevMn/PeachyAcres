@@ -58,7 +58,7 @@ function reduceMotion(on: boolean) {
 }
 
 const bar = () => screen.getByRole("banner");
-const mineButton = () => screen.getByRole("button", { name: /Mine|Swinging/ });
+const mineButton = () => screen.getByRole("button", { name: /Swing your pickaxe|Swinging/ });
 
 async function atTunnel(name = /Sproutstone Tunnel/) {
   render(<App />);
@@ -135,14 +135,14 @@ describe("AC-7: a swing", () => {
   it("greyed out: no pickaxe, or too tired; a refusal shows its message", async () => {
     fakeServer({ items: [{ itemId: "gold", quantity: 10 }] });
     await atTunnel();
-    expect(await screen.findByText("You need a pickaxe.")).toBeInTheDocument();
+    expect(await screen.findByText("You need a pickaxe. Rocky McPebble gives your first one free.")).toBeInTheDocument();
     expect(mineButton()).toBeDisabled();
   });
 
   it("too tired", async () => {
     fakeServer({ energy: 5 });
     await atTunnel();
-    expect(await screen.findByText("Too tired to mine. You need 10 energy.")).toBeInTheDocument();
+    expect(await screen.findByText("You're out of energy. Sleep at your farm to fill it up.")).toBeInTheDocument();
     expect(mineButton()).toBeDisabled();
   });
 

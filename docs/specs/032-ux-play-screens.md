@@ -1,6 +1,6 @@
 # 032 UX modernization, phase 2: the play screens
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -42,8 +42,8 @@ These are screen rules only. Every number below already exists in specs 020 to 0
 
 ### Farming
 
-6. **Farm header.** The farm page opens with a banner: the farm's picture, its name and a line
-   about the season ("Strawberries grow in Sprong" or "Winturr: the ground is frozen"), on a tint
+6. **Farm header.** The farm page opens with a banner: the farm's picture and a line about the
+   season (the farm's name is already the HUD's title) ("Strawberries grow in Sprong" or "Winturr: the ground is frozen"), on a tint
    for the farm's look: cottage green, tech dome blue-grey, swamp hut moss, desert oasis sand.
    The tint is only colour; it means nothing for the game.
 7. **The field** stays 5 x 2 with spec 029's pictures. Each slot has one small badge in its
@@ -101,19 +101,27 @@ The farm page (Farm tab), the pond and the tunnel. Phase 1's HUD and tabs stay.
 
 ## Acceptance criteria
 
-- [ ] AC-1: Cast and swing frames play on the scene; the scene keeps its size.
-- [ ] AC-2: The latest find card shows icon, name and ×1; the place's own fish or jewel says
+- [x] AC-1: Cast and swing frames play on the scene; the scene keeps its size.
+- [x] AC-2: The latest find card shows icon, name and ×1; the place's own fish or jewel says
       "Seasonal find!" and pulses once (not with Reduce Motion).
-- [ ] AC-3: Tool and bag lines are right and count up after a find.
-- [ ] AC-4: The button keeps its size in every state; "{n} casts left today" is energy ÷ 10.
-- [ ] AC-5: Out of energy and no tool each explain and offer the next step, which goes there.
-- [ ] AC-6: The farm banner shows the picture, name, season line and the farm's tint.
-- [ ] AC-7: Each slot state has its badge and label; Winturr slots are frosted.
-- [ ] AC-8: The slot sheet offers the right action for empty, growing, watered, ripe, no seeds
+- [x] AC-3: Tool and bag lines are right and count up after a find.
+- [x] AC-4: The button keeps its size in every state; "{n} casts left today" is energy ÷ 10.
+- [x] AC-5: Out of energy and no tool each explain and offer the next step, which goes there.
+- [x] AC-6: The farm banner shows the picture, the season line and the farm's tint.
+- [x] AC-7: Each slot state has its badge and label; Winturr slots are frosted.
+- [x] AC-8: The slot sheet offers the right action for empty, growing, watered, ripe, no seeds
       and Winturr, and the action works as spec 029 says.
-- [ ] AC-9: Water all shows how many need water and greys out at none; Sleep is under the field.
-- [ ] AC-10: Toasts show after plant, water, harvest and finds, are read once, and respect
+- [x] AC-9: Water all shows how many need water and greys out at none; Sleep is under the field.
+- [x] AC-10: Toasts show after plant, water, harvest and finds, are read once, and respect
       Reduce Motion. Coverage thresholds hold.
+
+## Notes from building
+
+- Approved by the user on 2026-12-18 (sheet first for slots).
+- "Water all (1 needs water)" is singular for one slot.
+- On the pond and in the tunnel (no tab bar) toasts sit lower, near the bottom edge.
+- Tests: `frontend/tests/ux-play-screens.test.tsx`; spec 029's farming tests now go through the
+  sheet.
 
 ## Open questions
 

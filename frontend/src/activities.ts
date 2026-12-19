@@ -4,6 +4,7 @@ import type { PlayerStats } from "@shared/types";
 import type { Tunnel } from "@shared/tunnels";
 import { castLine, swingPick } from "./api";
 import type { AnimIcon, Scene } from "./icons";
+import type { Page } from "./menus";
 
 // The two energy activities, fishing (specs 020, 021) and mining (spec 025), described the same way
 // so one screen shows both. The server rolls and keeps everything; these are words and pictures.
@@ -17,8 +18,18 @@ export interface Activity {
   /** The place's name and its two scene frames. */
   place: { id: string; name: string };
   scenes: [Scene, Scene];
-  /** The tool the player must carry. */
+  /** The tool the player must carry, and its name (spec 032 rule 3). */
   tool: ItemId;
+  toolName: string;
+  /** The place's own fish or jewel: a "Seasonal find!" (spec 032 rule 2). */
+  seasonal: ItemId;
+  /** What counts as "in your bag" here, and how it is said (spec 032 rule 3). */
+  bag: readonly ItemId[];
+  bagWord: string;
+  /** "casts" or "swings", for "{n} casts left today" (spec 032 rule 4). */
+  goes: string;
+  /** Who hands out the free starter tool (spec 027), for the no-tool help (spec 032 rule 5). */
+  giver: { page: Page; label: string };
   /** The animation's frames, in order (spec 028). */
   frames: readonly AnimIcon[];
   button: string;
@@ -35,11 +46,17 @@ export function fishingAt(pond: Pond): Activity {
     place: pond,
     scenes: [`${pond.id}-1`, `${pond.id}-2`],
     tool: "fishing-pole",
+    toolName: "Fishing pole",
+    seasonal: pond.fish,
+    bag: ["trout", "bloom-bass", "sunburn-trout", "pumpkin-perch", "frostbite-flounder"],
+    bagWord: "fish",
+    goes: "casts",
+    giver: { page: "gill", label: "Visit Gill" },
     frames: ["cast-1", "cast-2", "cast-3", "cast-4"],
-    button: "Fish",
+    button: "Cast your line",
     busy: "Casting…",
-    tooTired: "Too tired to fish. You need 10 energy.",
-    noTool: "You need a fishing pole.",
+    tooTired: "You're out of energy. Sleep at your farm to fill it up.",
+    noTool: "You need a fishing pole. Gill McReel gives your first one free.",
     miss: "Nothing bit. Try again.",
     found: (name) => `You caught a ${name}!`,
     act: async () => {
@@ -56,11 +73,17 @@ export function miningAt(tunnel: Tunnel): Activity {
     place: tunnel,
     scenes: [`${tunnel.id}-1`, `${tunnel.id}-2`],
     tool: "pickaxe",
+    toolName: "Pickaxe",
+    seasonal: tunnel.jewel,
+    bag: ["stone", "bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire"],
+    bagWord: "stone and jewels",
+    goes: "swings",
+    giver: { page: "rocky", label: "Visit Rocky" },
     frames: ["swing-1", "swing-2", "swing-3", "swing-4"],
-    button: "Mine",
+    button: "Swing your pickaxe",
     busy: "Swinging…",
-    tooTired: "Too tired to mine. You need 10 energy.",
-    noTool: "You need a pickaxe.",
+    tooTired: "You're out of energy. Sleep at your farm to fill it up.",
+    noTool: "You need a pickaxe. Rocky McPebble gives your first one free.",
     miss: "Just dust. Try again.",
     // "You found Stone!" but "You found a Bloomstone!" (spec 025 rule 5).
     found: (name) => (name === "Stone" ? "You found Stone!" : `You found a ${name}!`),

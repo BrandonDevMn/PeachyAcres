@@ -32,8 +32,8 @@ function reduceMotion(on: boolean) {
 
 describe("AC-1: the frames play in order, 250 ms each, then the result", () => {
   it.each([
-    ["fishing", "/api/v1/me/fishing/casts", () => fishingAt(pondFor("sprong")), "cast", /Fish/],
-    ["mining", "/api/v1/me/mining/swings", () => miningAt(tunnelFor("sprong")), "swing", /Mine/],
+    ["fishing", "/api/v1/me/fishing/casts", () => fishingAt(pondFor("sprong")), "cast", /Cast your line/],
+    ["mining", "/api/v1/me/mining/swings", () => miningAt(tunnelFor("sprong")), "swing", /Swing your pickaxe/],
   ] as const)("%s", async (_name, path, activity, kind, button) => {
     reduceMotion(false);
     server(path, { itemId: "trout", quantity: 1 });
@@ -60,8 +60,8 @@ describe("AC-2: Reduce Motion", () => {
     reduceMotion(true);
     server("/api/v1/me/mining/swings", null);
     render(<ActivityScreen activity={miningAt(tunnelFor("sprong"))} stats={stats} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
-    await waitFor(() => expect(screen.getByRole("button", { name: /Mine/ })).toBeEnabled());
-    await userEvent.click(screen.getByRole("button", { name: /Mine/ }));
+    await waitFor(() => expect(screen.getByRole("button", { name: /Swing your pickaxe/ })).toBeEnabled());
+    await userEvent.click(screen.getByRole("button", { name: /Swing your pickaxe/ }));
     expect(screen.queryByTestId("motion")).not.toBeInTheDocument();
     expect(await screen.findByText("Just dust. Try again.")).toBeInTheDocument();
   });

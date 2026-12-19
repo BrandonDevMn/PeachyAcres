@@ -13,14 +13,15 @@ const empty = (slot: number): FieldSlot => ({ slot, crop: null, wateredDays: 0, 
 const SPRONG: GameDate = { dayCount: 3, year: 1, month: "sprong", day: 4 };
 const stats = (energy: number) => ({ energy: { current: energy, max: 100 }, health: { current: 10, max: 10 } });
 
-type Server = { slots: FieldSlot[]; posts: { path: string; body: unknown }[]; refuse?: string; fail?: boolean };
+type Server = { slots: FieldSlot[]; posts: { path: string; body: unknown }[]; refuse?: string; fail?: boolean; seeds: number };
 
-function fakeServer(slots: FieldSlot[]): Server {
-  const s: Server = { slots, posts: [] };
+function fakeServer(slots: FieldSlot[], seeds = 3): Server {
+  const s: Server = { slots, posts: [], seeds };
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init?: RequestInit) => {
       if (url === "/api/v1/me/field" && !init?.method) return s.fail ? new Response("", { status: 500 }) : Response.json({ slots: s.slots });
+      if (url === "/api/v1/me/inventory") return Response.json({ items: s.seeds ? [{ itemId: "strawberry-seeds", quantity: s.seeds }] : [] });
       if (url.startsWith("/api/v1/me/field/") && init?.method === "POST") {
         const body = JSON.parse(String(init.body)) as { slot?: number };
         s.posts.push({ path: url.slice("/api/v1/me/field/".length), body });
@@ -29,7 +30,8 @@ function fakeServer(slots: FieldSlot[]): Server {
         const kind = url.split("/").pop();
         if (kind === "plantings") {
           s.slots = s.slots.map((x) => (x.slot === body.slot ? { ...x, crop: "strawberry" } : x));
-          return Response.json({ slots: s.slots, items: [] });
+          s.seeds -= 1;
+          return Response.json({ slots: s.slots, items: s.seeds ? [{ itemId: "strawberry-seeds", quantity: s.seeds }] : [] });
         }
         if (kind === "harvests") {
           const crop = s.slots.find((x) => x.slot === body.slot)!.crop!;
@@ -46,12 +48,21 @@ function fakeServer(slots: FieldSlot[]): Server {
   return s;
 }
 
-function field(slots: FieldSlot[], date: GameDate = SPRONG) {
+function field(slots: FieldSlot[], date: GameDate = SPRONG, seeds = 3) {
   const onStats = vi.fn();
   const onOffline = vi.fn();
-  const server = fakeServer(slots);
-  render(<FieldScreen date={date} onStats={onStats} onOffline={onOffline} />);
-  return { server, onStats, onOffline };
+  const onToast = vi.fn();
+  const onGo = vi.fn();
+  const server = fakeServer(slots, seeds);
+  render(<FieldScreen date={date} farm={{ name: "Bramble Farm", iconId: "cottage" }} onStats={onStats} onOffline={onOffline} onToast={onToast} onGo={onGo} />);
+  return { server, onStats, onOffline, onToast, onGo };
+}
+
+/** Spec 032 rule 8: a tap opens the slot's sheet; this presses one of its buttons. */
+async function inSheet(slot: number, button: string | RegExp) {
+  await userEvent.click(within(await screen.findByRole("list", { name: "Field" })).getAllByRole("button")[slot - 1]!);
+  await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: button }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 }
 
 const SLOTS: FieldSlot[] = [
@@ -63,20 +74,23 @@ const SLOTS: FieldSlot[] = [
 ];
 
 describe("AC-6: the field", () => {
-  it("10 slots: empty soil, a sprout with 2/10 and a drop, a plant with a tick, a ripe crop", async () => {
+  it("10 slots: empty soil, a sprout with 2/10 and a drop, a plant with a check, a ripe crop with a star", async () => {
     field(SLOTS);
     const slots = within(await screen.findByRole("list", { name: "Field" })).getAllByRole("button");
     expect(slots).toHaveLength(10);
     expect(slots[0]!.querySelector("img")?.getAttribute("src")).toBe("/icons/field-soil.png");
-    expect(slots[0]).toHaveAccessibleName("Slot 1: empty. Plant");
+    expect(slots[0]).toHaveAccessibleName("Slot 1: empty");
     expect(slots[1]!.querySelector("img")?.getAttribute("src")).toBe("/icons/field-sprout.png");
     expect(slots[1]).toHaveTextContent("2/10");
     expect(slots[1]).toHaveTextContent("💧");
+    expect(slots[1]).toHaveAccessibleName("Slot 2: Strawberry, 2 of 10 days, needs water");
     expect(slots[2]!.querySelector("img")?.getAttribute("src")).toBe("/icons/field-strawberry-plant.png");
     expect(slots[2]).toHaveTextContent("✓");
     expect(slots[3]!.querySelector("img")?.getAttribute("src")).toBe("/icons/field-strawberry-ripe.png");
-    expect(slots[3]).toHaveAccessibleName("Slot 4: Strawberry, ripe. Harvest");
-    expect(screen.getByText(/Strawberries grow in Sprong\. Sweet, juicy berries/)).toBeInTheDocument();
+    expect(slots[3]).toHaveTextContent("★");
+    expect(slots[3]).toHaveAccessibleName("Slot 4: Strawberry, ripe");
+    expect(screen.getByRole("heading", { name: "Strawberries grow in Sprong" })).toBeInTheDocument();
+    expect(screen.getByText(/Sweet, juicy berries/)).toBeInTheDocument();
   });
 
   it("slot pictures", () => {
@@ -88,10 +102,11 @@ describe("AC-6: the field", () => {
 
   it("Winturr says the ground is frozen", async () => {
     field(SLOTS.map((s) => empty(s.slot)), { dayCount: 95, year: 1, month: "winturr", day: 6 });
-    expect(await screen.findByText("The ground is frozen. Nothing grows in Winturr.")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Winturr: the ground is frozen" })).toBeInTheDocument();
+    expect(screen.getByText("Nothing grows until Sprong.")).toBeInTheDocument();
   });
 
-  it("the farm page shows the field under Sleep", async () => {
+  it("the farm page shows the field, then Sleep (spec 032 rule 10)", async () => {
     const server = fakeServer(SLOTS);
     vi.mocked(fetch).mockImplementation(async (url: string | URL | Request, init?: RequestInit) => {
       const u = String(url);
@@ -100,29 +115,27 @@ describe("AC-6: the field", () => {
       if (u === "/api/v1/me/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
       if (u === "/api/v1/health") return Response.json({ ok: true, db: true });
       if (u === "/api/v1/me/field") return Response.json({ slots: server.slots });
+      if (u === "/api/v1/me/inventory") return Response.json({ items: [] });
       throw new Error(`unexpected ${u} ${init?.method}`);
     });
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
     await userEvent.click(screen.getByRole("button", { name: /Go to Bramble Farm/ }));
-    expect(await screen.findByRole("list", { name: "Field" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Your field" }).compareDocumentPosition(screen.getByRole("button", { name: /Sleep/ }))).toBe(
-      Node.DOCUMENT_POSITION_PRECEDING,
-    );
+    const list = await screen.findByRole("list", { name: "Field" });
+    expect(list.compareDocumentPosition(screen.getByRole("button", { name: /Sleep/ }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 });
 
-describe("AC-2 to AC-4: tapping", () => {
+describe("AC-2 to AC-4: the actions, from the slot's sheet", () => {
   it("an empty slot plants; a dry one waters (energy updates); a ripe one harvests", async () => {
-    const { server, onStats } = field(SLOTS);
-    const slot = async (n: number) => within(await screen.findByRole("list", { name: "Field" })).getAllByRole("button")[n - 1]!;
-    await userEvent.click(await slot(1));
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Planted!"));
-    await userEvent.click(await slot(2));
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Watered!"));
+    const { server, onStats, onToast } = field(SLOTS);
+    await inSheet(1, "Plant");
+    expect(onToast).toHaveBeenLastCalledWith({ icon: "/icons/item-strawberry-seeds.png", text: "−1 Strawberry seeds" });
+    await inSheet(2, "Water (1 energy)");
     expect(onStats).toHaveBeenCalledWith(stats(99));
-    await userEvent.click(await slot(4));
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("You harvested a Strawberry!"));
+    expect(onToast).toHaveBeenLastCalledWith({ text: "Watered 1 plant" });
+    await inSheet(4, "Harvest");
+    expect(onToast).toHaveBeenLastCalledWith({ icon: "/icons/item-strawberry.png", text: "+1 Strawberry" });
     expect(server.posts).toEqual([
       { path: "plantings", body: { slot: 1 } },
       { path: "waterings", body: { slot: 2 } },
@@ -132,25 +145,33 @@ describe("AC-2 to AC-4: tapping", () => {
 
   it("planting late warns how many days are left", async () => {
     field(SLOTS, { dayCount: 23, year: 1, month: "sprong", day: 24 });
-    await userEvent.click(within(await screen.findByRole("list", { name: "Field" })).getAllByRole("button")[0]!);
+    await inSheet(1, "Plant");
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Planted! Only 7 days left this season."));
   });
 
-  it("Water all, and nothing to water", async () => {
+  it("Water all says how many, then greys out when none need water", async () => {
+    const { server, onToast } = field(SLOTS);
+    await screen.findByRole("list", { name: "Field" });
+    await userEvent.click(screen.getByRole("button", { name: "Water all, 1 needs water, 1 energy each" }));
+    await waitFor(() => expect(onToast).toHaveBeenLastCalledWith({ text: "Watered 1 plant" }));
+    expect(screen.getByRole("button", { name: "Nothing needs water" })).toBeDisabled();
+    expect(server.posts.map((p) => p.body)).toEqual([{}]);
+  });
+
+  it("the server finding nothing to water says so", async () => {
     const { server } = field(SLOTS);
     await screen.findByRole("list", { name: "Field" });
-    await userEvent.click(screen.getByRole("button", { name: "Water all (1 energy each)" }));
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Watered 1 plant!"));
-    await userEvent.click(screen.getByRole("button", { name: "Water all (1 energy each)" }));
+    // Another device watered first: the field here is out of date.
+    server.slots = server.slots.map((x) => (x.crop && !x.ripe ? { ...x, wateredToday: true } : x));
+    await userEvent.click(screen.getByRole("button", { name: /Water all/ }));
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Nothing needs water right now."));
-    expect(server.posts.map((p) => p.body)).toEqual([{}, {}]);
   });
 
   it("a refusal shows the server's message", async () => {
     const { server } = field(SLOTS);
     await screen.findByRole("list", { name: "Field" });
     server.refuse = "You need a watering can. Petunia has one for you in Peachyville.";
-    await userEvent.click(screen.getByRole("button", { name: "Water all (1 energy each)" }));
+    await userEvent.click(screen.getByRole("button", { name: /Water all/ }));
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("You need a watering can."));
   });
 
@@ -159,6 +180,7 @@ describe("AC-2 to AC-4: tapping", () => {
     await screen.findByRole("list", { name: "Field" });
     server.fail = true;
     await userEvent.click(within(screen.getByRole("list", { name: "Field" })).getAllByRole("button")[0]!);
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Plant" }));
     await waitFor(() => expect(onOffline).toHaveBeenCalled());
   });
 });

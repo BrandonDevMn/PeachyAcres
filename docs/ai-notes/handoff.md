@@ -14,6 +14,11 @@ Last updated: 2026-12-19, end of the session. Update this file at the end of eve
   The hint (015) is gone; the farm, Bag and your page are tab roots. Phases 2 to 4 (farming
   sheets, fishing/mining feedback, merchants/bag/profile, onboarding/sleep summary/accessibility)
   each need their own spec, approved first.
+- **Spec 032 (UX phase 2) is built (2026-12-18):** pond and tunnel with the cast/swing on the
+  scene, a latest-find card ("Seasonal find!" for the place's own fish or jewel), tool and bag
+  lines, "{n} casts left today", help buttons when out of energy or without a tool; the farm
+  with a tinted banner, slot badges (drop, check, star, frost), a sheet per slot, Water all with
+  a count and Sleep under the field; "+1 Trout" toasts.
 - **No more version numbers** (spec 009): builds are identified by an automatic stamp (build time
   + short commit) on Settings > Info. Latest work: Settings (Info, Source code link, Delete my
   character). API moved to /api/v1 with error codes and compatibility rules (spec 011, see
@@ -60,7 +65,7 @@ Last updated: 2026-12-19, end of the session. Update this file at the end of eve
   title; v0.12 Peachyville; v0.11 player page and menu pop-ups; v0.09 Crossroads, after setup
   (004), character (003) and passkey sign-in (002); v0.05 the pixel peach app icon; v0.04 removed
   the bottom menu. Issue 001 (iOS bottom gap) is closed: the strip is peach.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 512 frontend and 334 backend;
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 542 frontend and 334 backend;
   coverage 98.5% frontend, 99.4% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
 - The game has no gameplay yet. After sign-in, character and farm setup players land on the
   Crossroads (menu top bar: their icon left, small "Peachy Acres" above the menu name, menu icon
