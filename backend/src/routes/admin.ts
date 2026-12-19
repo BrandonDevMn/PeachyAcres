@@ -26,7 +26,7 @@ export function adminOnly(): MiddlewareHandler<AuthEnv> {
 const PLAYERS = `
   select f.id, f.created_at as joinedAt, ch.user_name as userName, ch.icon_id as iconId,
          fp.name as farmName, fp.icon_id as farmIconId,
-         ch.day_count as dayCount, ch.energy, ch.health, ch.plots, ch.barns, ch.coops,
+         ch.day_count as dayCount, ch.energy, ch.health, ch.plots, ch.barns, ch.coops, ch.level,
          (select max(s.expires_at) from sessions s where s.farm_id = f.id) as lastExpires
     from farms f
     left join characters ch on ch.farm_id = f.id
@@ -45,6 +45,7 @@ interface PlayerRow {
   plots: number | null;
   barns: number | null;
   coops: number | null;
+  level: number | null;
   lastExpires: number | null;
 }
 
@@ -55,6 +56,7 @@ const toPlayer = (r: PlayerRow): AdminPlayer => ({
   farmName: r.farmName,
   farmIconId: r.farmIconId,
   joinedAt: r.joinedAt,
+  level: r.level, // spec 054
   // Sessions slide forward a year on every call (spec 002), so the newest one shows the last use.
   lastPlayedAt: r.lastExpires === null ? null : r.lastExpires - SESSION_TTL_MS,
   stats:

@@ -63,6 +63,8 @@ export const characters = sqliteTable(
     // Coops built, docs/specs/050-chicken-coops.md and migrations/0016_coops.sql.
     coops: integer("coops").notNull().default(0),
     coopsMark: text("coops_mark"),
+    // Spec 054: the character level; energy_max and health_max already include its bonus.
+    level: integer("level").notNull().default(1),
   },
   (t) => [uniqueIndex("characters_user_name_key").on(t.userNameKey)],
 );

@@ -1,8 +1,10 @@
 import type { Context } from "hono";
 import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
-import { SKILL_IDS, levelOf, skillGain, skillView } from "../game/skills";
-import type { SkillGain, SkillId, SkillsResponse } from "../shared/types";
+import { ENERGY_PER_LEVEL, HEALTH_PER_LEVEL, SKILL_IDS, characterLevelOf, levelOf, levelSum, skillGain, skillView } from "../game/skills";
+import type { CharacterLevelGain, SkillGain, SkillId, SkillsResponse } from "../shared/types";
+import { toStats } from "../game/stats";
+import { statColumns } from "./energy-action";
 
 // Skills, docs/specs/053-skills.md. GET /api/v1/me/skills, and the helpers every action uses to
 // read a skill and add its XP inside the action's own D1 batch (so a try counts once, rule 3).
@@ -25,6 +27,42 @@ export function xpStatement(c: Context<AuthEnv>, farmId: string, skill: SkillId,
     `insert into skills (farm_id, skill, xp) select ?1, ?2, 1 where ${when}
      on conflict (farm_id, skill) do update set xp = xp + 1`,
   ).bind(farmId, skill, ...binds);
+}
+
+/** Every skill's total XP (missing skills are left out: level 1). */
+export async function skillXps(c: Context<AuthEnv>, farmId: string): Promise<Partial<Record<SkillId, number>>> {
+  const rows = await c.env.DB.prepare("select skill, xp from skills where farm_id = ?").bind(farmId).all<{ skill: SkillId; xp: number }>();
+  return Object.fromEntries(rows.results.map((r) => [r.skill, r.xp]));
+}
+
+/**
+ * Spec 054: bring the character level up to what the skills add up to. Raising the level and the
+ * maximums is one write, only from the level read, so two actions at once level up once.
+ */
+export async function applyCharacterLevel(c: Context<AuthEnv>, farmId: string): Promise<CharacterLevelGain> {
+  const row = await c.env.DB.prepare("select level from characters where farm_id = ?").bind(farmId).first<{ level: number }>();
+  const now = row?.level ?? 1;
+  const target = characterLevelOf(levelSum(await skillXps(c, farmId)));
+  if (target <= now) return { level: now, leveledUp: false };
+  const up = target - now;
+  const done = await c.env.DB.prepare(
+    "update characters set level = ?1, energy_max = energy_max + ?2, health_max = health_max + ?3 where farm_id = ?4 and level = ?5",
+  )
+    .bind(target, up * ENERGY_PER_LEVEL, up * HEALTH_PER_LEVEL, farmId, now)
+    .run();
+  return { level: target, leveledUp: done.meta.changes > 0 };
+}
+
+/**
+ * After an action: its skill (spec 053) and the character level (spec 054). After a level-up the
+ * stats too, so the answer shows the new maximums (spread it after the action's own stats).
+ */
+export async function progressAfter(c: Context<AuthEnv>, farmId: string, skill: SkillId, before: number) {
+  const skillNow = await gainSince(c, farmId, skill, before);
+  const characterLevel = await applyCharacterLevel(c, farmId);
+  if (!characterLevel.leveledUp) return { skill: skillNow, characterLevel };
+  const row = await c.env.DB.prepare("select * from characters where farm_id = ?").bind(farmId).first<Record<string, number>>();
+  return { skill: skillNow, characterLevel, stats: toStats(statColumns(row!), c.get("realMonth")) };
 }
 
 /** The skill after an action, compared with its XP before. */

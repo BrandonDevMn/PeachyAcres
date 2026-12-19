@@ -97,6 +97,9 @@ user on 2026-12-19 (questions answered one at a time).
   `frontend/tests/skills.test.tsx`.
 - Older specs that changed have a "Changed by 053" note: 020, 021, 025, 029, 037, 039, 042, 048, 050.
 
+- The user's skill icons arrived the same day (`skill-*.png`, magenta removed, imported with
+  `make-pixel-icons.py`).
+
 ## Open questions
 
-- Skill icons (48 × 48): an art request is with the user; existing icons stand in.
+None.

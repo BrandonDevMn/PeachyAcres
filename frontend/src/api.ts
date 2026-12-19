@@ -21,7 +21,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import type { InventoryItem } from "@shared/items";
@@ -55,6 +55,8 @@ export class RateLimitedError extends Error {
 
 /** Fired on window with a SkillGain when an action's answer carries one (spec 053). */
 export const SKILL_EVENT = "peachy:skill";
+/** Fired on window with the new level when an action took the character up a level (spec 054). */
+export const CHARACTER_LEVEL_EVENT = "peachy:character-level";
 
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
@@ -73,7 +75,10 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
     void res
       .clone()
       .json()
-      .then((body: { skill?: SkillGain }) => body?.skill && window.dispatchEvent(new CustomEvent(SKILL_EVENT, { detail: body.skill })))
+      .then((body: { skill?: SkillGain; characterLevel?: CharacterLevelGain }) => {
+        if (body?.skill) window.dispatchEvent(new CustomEvent(SKILL_EVENT, { detail: body.skill }));
+        if (body?.characterLevel?.leveledUp) window.dispatchEvent(new CustomEvent(CHARACTER_LEVEL_EVENT, { detail: body.characterLevel.level }));
+      })
       .catch(() => {});
   }
   return res;

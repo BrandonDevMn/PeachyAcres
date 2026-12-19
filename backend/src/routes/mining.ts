@@ -12,7 +12,7 @@ import { battleCheck, maybeStartBattle } from "./battle";
 import { MONTH_NAMES } from "../shared/months";
 import type { Month, SwingResponse } from "../shared/types";
 import { spendEnergyAndAdd, statColumns } from "./energy-action";
-import { gainSince, totalXp } from "./skills";
+import { progressAfter, totalXp } from "./skills";
 import { levelOf } from "../game/skills";
 
 // Mining, docs/specs/025-mining.md. Mounted under /api/v1/me/mining, behind the session check.
@@ -52,14 +52,14 @@ export function miningRoutes(randomInt: RandomInt, battleInt: RandomInt = () => 
     // Spec 039: a d20 of 1 starts a battle instead of a find (the energy is spent once).
     const started = await maybeStartBattle(c, farmId, "mining", tunnel.id, SWING_ENERGY, battleInt, now);
     if (started instanceof Response) return started;
-    if (started) return c.json({ roll: 0, d10: null, d6: null, find: null, stats: started.stats, battle: started.battle, skill: await gainSince(c, farmId, "mining", before) } satisfies SwingResponse);
+    if (started) return c.json({ roll: 0, d10: null, d6: null, find: null, stats: started.stats, battle: started.battle, ...(await progressAfter(c, farmId, "mining", before)) } satisfies SwingResponse);
 
     const { d100, d10 } = rollSwing(randomInt, c.get("realMonth"), levelOf(before));
     const found = findOutcome(tunnel, d10, c.get("realMonth"));
     // Rule 4: the find and the energy are saved together (see energy-action.ts).
     const updated = await spendEnergyAndAdd(c, farmId, SWING_ENERGY, found, "mining");
     if (!updated) return apiError(c, 409, "too_tired", TOO_TIRED_TO_MINE);
-    const body: SwingResponse = { roll: d100, d10, d6: null, find: found, stats: toStats(statColumns(updated), c.get("realMonth")), skill: await gainSince(c, farmId, "mining", before) };
+    const body: SwingResponse = { roll: d100, d10, d6: null, find: found, stats: toStats(statColumns(updated), c.get("realMonth")), ...(await progressAfter(c, farmId, "mining", before)) };
     return c.json(body);
   });
 

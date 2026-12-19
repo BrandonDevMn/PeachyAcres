@@ -2,6 +2,16 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-19: Spec 054 character level
+
+- User: every 10 skill levels the character levels up: +1 max health, +10 max energy; counted
+  from the sum of all skill levels (starts at 6); blessings work on the new maximum; only the
+  maximum goes up (no refill); shown on the You card, in the footer, in the Admin list and as a
+  toast; it happens by itself.
+- Claude's calls: store the level and add the bonus into energy_max/health_max (one guarded write,
+  so two actions at once level up once) instead of computing maximums from skills on every read;
+  players owed several levels get them all on their next action.
+
 ## 2026-12-19: Spec 053 skills
 
 - User: a skill per activity, level 1 for everyone (no head start), 49% + 1% per level, 1 XP per

@@ -57,6 +57,7 @@ describe("AC-4: a swing takes 10 energy and adds the find", () => {
       find: { itemId: "stone", quantity: 1 },
       stats: { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } },
       skill: { skill: "mining", level: 1, xp: 1, xpToNext: 10, chance: 50, leveledUp: false }, // spec 053
+      characterLevel: { level: 1, leveledUp: false }, // spec 054
     });
     expect(await state(farmId)).toEqual({ energy: 90, stone: 1 });
   });

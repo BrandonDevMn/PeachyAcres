@@ -10,6 +10,8 @@ import { dateOf } from "../game/calendar";
 import { STARTING_STATS, toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import type { CharacterResponse, NameSuggestionResponse } from "../shared/types";
+import { levelProgress, levelSum } from "../game/skills";
+import { skillXps } from "./skills";
 
 // Character creation, docs/specs/003-character-creation.md. Mounted under /api/v1/me/character,
 // behind the session check (docs/specs/011-api-rules.md).
@@ -40,8 +42,12 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
 
   routes.get("/", async (c) => {
     const row = await characterOf(getDb(c.env.DB), c.get("farmId"));
+    // Spec 054: the level, and how far the skills are towards the next one.
+    const progress = row ? levelProgress(levelSum(await skillXps(c, c.get("farmId")))) : null;
     const body: CharacterResponse = {
-      character: row ? { userName: row.userName, iconId: row.iconId, stats: toStats(row, c.get("realMonth")), date: dateOf(row.dayCount) } : null,
+      character: row
+        ? { userName: row.userName, iconId: row.iconId, stats: toStats(row, c.get("realMonth")), date: dateOf(row.dayCount), level: row.level, levelProgress: progress! }
+        : null,
     };
     return c.json(body);
   });
@@ -84,7 +90,9 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
       if (await characterOf(db, farmId)) return apiError(c, 409, "already_exists", "Character already exists");
       return apiError(c, 409, "name_taken", TAKEN_TEXT, { suggestion: await unusedName(db) });
     }
-    const body: CharacterResponse = { character: { userName, iconId, stats: toStats(STARTING_STATS, c.get("realMonth")), date: dateOf(0) } };
+    const body: CharacterResponse = {
+      character: { userName, iconId, stats: toStats(STARTING_STATS, c.get("realMonth")), date: dateOf(0), level: 1, levelProgress: levelProgress(6) },
+    };
     return c.json(body, 201);
   });
 
@@ -118,7 +126,16 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
       // The unique name index said no: someone else has this name.
       return apiError(c, 409, "name_taken", TAKEN_TEXT, { suggestion: await unusedName(db) });
     }
-    const body: CharacterResponse = { character: { userName, iconId, stats: toStats(current, c.get("realMonth")), date: dateOf(current.dayCount) } };
+    const body: CharacterResponse = {
+      character: {
+        userName,
+        iconId,
+        stats: toStats(current, c.get("realMonth")),
+        date: dateOf(current.dayCount),
+        level: current.level,
+        levelProgress: levelProgress(levelSum(await skillXps(c, farmId))),
+      },
+    };
     return c.json(body);
   });
 

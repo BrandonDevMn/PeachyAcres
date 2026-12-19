@@ -13,7 +13,7 @@ import { apiError } from "../http/errors";
 import { cropFor } from "../shared/crops";
 import { ITEMS } from "../shared/items";
 import type { FieldResponse, HarvestResponse, PlantingResponse, PlotPurchaseResponse, PlotsResponse, WateringResponse } from "../shared/types";
-import { gainSince, levelNow, totalXp, xpStatement } from "./skills";
+import { progressAfter, levelNow, totalXp, xpStatement } from "./skills";
 import { harvestRoll } from "../game/farming";
 import type { RandomInt } from "../game/character";
 
@@ -211,7 +211,7 @@ export function fieldRoutes(randomInt: RandomInt) {
       plot: field.plot,
       stats: toStats(after.character, c.get("realMonth")),
       watered,
-      skill: await gainSince(c, farmId, "farming", before),
+      ...(await progressAfter(c, farmId, "farming", before)),
     };
     return c.json(body);
   });

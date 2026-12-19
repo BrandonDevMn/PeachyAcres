@@ -74,6 +74,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [051 Admin panel](051-admin-panel.md) | Built (on-device check pending) |
 | [052 UI rewrite](052-ui-rewrite.md) | Built (on-device check pending) |
 | [053 Skills](053-skills.md) | Built (on-device check pending) |
+| [054 Character level](054-character-level.md) | Built (on-device check pending) |
 
 ## Process
 

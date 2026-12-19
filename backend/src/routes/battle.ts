@@ -8,7 +8,7 @@ import { apiError } from "../http/errors";
 import type { Battle, BattleEvent, BattleResponse, BattleTurnResponse, EnemyId, BattleStatus } from "../shared/types";
 import type { InventoryItem } from "../shared/items";
 import { statColumns } from "./energy-action";
-import { gainSince, totalXp, xpStatement } from "./skills";
+import { progressAfter, totalXp, xpStatement } from "./skills";
 import { levelOf } from "../game/skills";
 
 // Battles, docs/specs/039-battles.md. The turn route is mounted at /api/v1/me/battle; the gathers
@@ -177,7 +177,7 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
       const now2 = await c.env.DB.prepare("select * from battles where id = ?").bind(row.id).first<BattleRow>();
       return c.json({ error: { code: "stale_turn", message: "The battle moved on." }, battle: toBattle(now2!) }, 409);
     }
-    const body: BattleTurnResponse = { ...answer, ...(await statsAndItems(c, farmId, !!drop)), skill: await gainSince(c, farmId, "combat", before) };
+    const body: BattleTurnResponse = { ...answer, ...(await statsAndItems(c, farmId, !!drop)), ...(await progressAfter(c, farmId, "combat", before)) };
     return c.json(body);
   });
 

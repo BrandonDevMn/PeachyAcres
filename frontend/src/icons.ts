@@ -101,7 +101,12 @@ export type BarnIcon = (typeof BARN_ICONS)[number];
 export const MONTH_ICONS = ["sprong", "soomer", "fumble", "winturr"] as const;
 export type MonthIcon = (typeof MONTH_ICONS)[number];
 
+/** The skills, docs/specs/053-skills.md (the user's art, 2026-12-19). */
+export const SKILL_ICONS = ["fishing", "mining", "foraging", "farming", "ranching", "combat"] as const;
+export type SkillIcon = (typeof SKILL_ICONS)[number];
+
 export type IconName =
+  | `skill-${SkillIcon}`
   | `menu-${MenuIcon}`
   | `stat-${StatIcon}`
   | `month-${MonthIcon}`
@@ -135,6 +140,7 @@ export const ALL_ICONS: readonly string[] = [
   ...EXTRA_ITEM_ICONS.map((id) => `item-${id}`),
   ...FARM_ICONS.map(({ id }) => `farm-${id}`),
   ...ICON_IDS.map((id) => `character-${id}`),
+  ...SKILL_ICONS.map((id) => `skill-${id}`),
 ];
 
 /** Bigger pixel-art scenes (not 48 x 48), in /scenes/: two frames per pond (021) and tunnel (025). */
@@ -158,6 +164,7 @@ export const personIcon = (id: PersonIcon) => iconSrc(`person-${id}`);
 export const gameIcon = (id: GameIcon) => iconSrc(`game-${id}`);
 export const monthIcon = (id: MonthIcon) => iconSrc(`month-${id}`);
 export const statIcon = (id: StatIcon) => iconSrc(`stat-${id}`);
+export const skillPicture = (id: SkillIcon) => iconSrc(`skill-${id}`); // spec 053
 export const barnIcon = (id: BarnIcon) => iconSrc(`barn-${id}`);
 export const animalIcon = (id: AnimalIcon) => iconSrc(`animal-${id}`);
 export const coopIcon = (id: CoopIcon) => iconSrc(`coop-${id}`);

@@ -12,7 +12,7 @@ import { battleCheck, maybeStartBattle } from "./battle";
 import { MONTH_NAMES } from "../shared/months";
 import { spendEnergyAndAdd, statColumns } from "./energy-action";
 import type { CastResponse, Month } from "../shared/types";
-import { gainSince, totalXp } from "./skills";
+import { progressAfter, totalXp } from "./skills";
 import { levelOf } from "../game/skills";
 
 // Fishing, docs/specs/020-fishing.md and 021-seasonal-ponds.md. Mounted under /api/v1/me/fishing,
@@ -56,7 +56,7 @@ export function fishingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =>
     // Spec 039: a d20 of 1 starts a battle instead of a find (the energy is spent once).
     const started = await maybeStartBattle(c, farmId, "fishing", pond.id, CAST_ENERGY, battleInt, now);
     if (started instanceof Response) return started;
-    if (started) return c.json({ roll: 0, d6: null, catch: null, stats: started.stats, battle: started.battle, skill: await gainSince(c, farmId, "fishing", before) } satisfies CastResponse);
+    if (started) return c.json({ roll: 0, d6: null, catch: null, stats: started.stats, battle: started.battle, ...(await progressAfter(c, farmId, "fishing", before)) } satisfies CastResponse);
 
     const { d100, d6, pondFish } = rollCast(randomInt, c.get("realMonth"), levelOf(before));
     const caught = castOutcome(pond, pondFish);
@@ -71,7 +71,7 @@ export function fishingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =>
       d6,
       catch: caught,
       stats: toStats(statColumns(updated), c.get("realMonth")),
-      skill: await gainSince(c, farmId, "fishing", before), // spec 053
+      ...(await progressAfter(c, farmId, "fishing", before)), // spec 053
     };
     return c.json(body);
   });

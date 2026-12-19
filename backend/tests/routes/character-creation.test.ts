@@ -28,7 +28,7 @@ describe("AC-1: does this farm have a character?", () => {
     expect(await (await call(app, "GET", "/api/v1/me/character", cookie)).json()).toEqual({ character: null });
     await call(app, "POST", "/api/v1/me/character", cookie, { userName: "CozyOtter7", iconId: "frog" });
     expect(await (await call(app, "GET", "/api/v1/me/character", cookie)).json()).toEqual({
-      character: { userName: "CozyOtter7", iconId: "frog", stats: FULL, date: START },
+      character: { userName: "CozyOtter7", iconId: "frog", stats: FULL, date: START, level: 1, levelProgress: { sum: 6, next: 10 } },
     });
   });
 });
@@ -78,7 +78,7 @@ describe("AC-5: saving", () => {
     const cookie = await signedInFarm();
     const res = await call(app, "POST", "/api/v1/me/character", cookie, { userName: "MistyMaple300", iconId: "plague-doctor" });
     expect(res.status).toBe(201);
-    expect(await res.json()).toEqual({ character: { userName: "MistyMaple300", iconId: "plague-doctor", stats: FULL, date: START } });
+    expect(await res.json()).toEqual({ character: { userName: "MistyMaple300", iconId: "plague-doctor", stats: FULL, date: START, level: 1, levelProgress: { sum: 6, next: 10 } } });
     const row = await env.DB.prepare("select user_name, user_name_key, icon_id, created_at from characters where user_name = ?")
       .bind("MistyMaple300")
       .first();
@@ -163,6 +163,7 @@ describe("AC-5 (data): no personal data", () => {
       "barns_mark", // spec 045
       "coops", // spec 050
       "coops_mark", // spec 050
+      "level", // spec 054: a game stat, not personal data
     ]);
   });
 });

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Character, FarmProfile, GameDate } from "@shared/types";
-import { InBattleError, SKILL_EVENT, getSkills, sessionIsAdmin, getBarns, getCoops, getBattle, getMail, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import { CHARACTER_LEVEL_EVENT, InBattleError, SKILL_EVENT, getSkills, sessionIsAdmin, getBarns, getCoops, getBattle, getMail, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
 import type { AdminPlayer, Battle, SkillGain, SkillView } from "@shared/types";
 import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
@@ -141,6 +141,14 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     if (Date.now() < levelUpUntil.current) return;
     setToast((now) => ({ ...t, id: (now?.id ?? 0) + 1 }));
   }, []);
+  // Spec 054: re-read the character (level, maximums, progress); a failed read changes nothing.
+  const playerIcon = useRef("farmer");
+  playerIcon.current = player?.iconId ?? "farmer";
+  const refreshCharacter = () => {
+    void getCharacter()
+      .then((c) => c && setPlayer(c))
+      .catch(() => {});
+  };
   // Spec 053: the player's skills, read when the game opens and on the You page, and kept up by
   // every action's answer (SKILL_EVENT).
   const [skills, setSkills] = useState<SkillView[] | null>(null);
@@ -153,10 +161,23 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         levelUpUntil.current = 0;
         showToast({ icon: skillIcon(view.skill), text: `${SKILL_NAME[view.skill]} level ${view.level}!` });
         levelUpUntil.current = Date.now() + LEVEL_UP_MS;
+        refreshCharacter(); // spec 054: the way to the next character level
       }
     };
+    // Spec 054: a character level-up wins over the skill's toast, and the new maximums show.
+    const onLevel = (e: Event) => {
+      const level = (e as CustomEvent<number>).detail;
+      levelUpUntil.current = 0;
+      showToast({ icon: characterIcon(playerIcon.current), text: `You reached level ${level}! +10 energy, +1 health` });
+      levelUpUntil.current = Date.now() + LEVEL_UP_MS;
+      refreshCharacter();
+    };
     window.addEventListener(SKILL_EVENT, onSkill);
-    return () => window.removeEventListener(SKILL_EVENT, onSkill);
+    window.addEventListener(CHARACTER_LEVEL_EVENT, onLevel);
+    return () => {
+      window.removeEventListener(SKILL_EVENT, onSkill);
+      window.removeEventListener(CHARACTER_LEVEL_EVENT, onLevel);
+    };
   }, [showToast]);
   const hideToast = useCallback(() => setToast(null), []);
   // Spec 039: the battle going on, if any. Read when the game opens, so a reload resumes it.
@@ -520,6 +541,18 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                     </p>
                   )}
                   {player!.date && <p className="text-sm text-bark/70">Day {player!.date.dayCount + 1} on the farm</p>}
+                  {player!.level !== undefined && (
+                    // Spec 054: the character level and the way to the next.
+                    <p data-testid="character-level" className="text-sm">
+                      <span className="font-semibold">Level {player!.level}</span>
+                      {player!.levelProgress && (
+                        <span className="text-bark/70">
+                          {" · "}
+                          {plural(player!.levelProgress.next - player!.levelProgress.sum, "more skill level", "more skill levels")} to level {player!.level + 1}
+                        </span>
+                      )}
+                    </p>
+                  )}
                 </div>
               </div>
               {skills && (
@@ -838,6 +871,8 @@ export function sleepNotes(farm: FarmCounts | null, date: GameDate | undefined):
   if (date?.day === 30 && farm.growing > 0) notes.push("Tomorrow is a new season. Crops that aren't ripe will wither.");
   return notes;
 }
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** Spec 053: how long a level-up toast keeps other toasts from replacing it. */
 export const LEVEL_UP_MS = 2500;

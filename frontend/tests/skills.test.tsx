@@ -66,7 +66,7 @@ describe("AC-7: the You page lists the skills", () => {
     expect(mining).toHaveTextContent("52%");
     expect(within(mining).getByRole("progressbar", { name: "Mining XP" })).toHaveAttribute("aria-valuetext", "12 of 30 XP");
     expect(mining).toHaveTextContent("12/30 XP");
-    expect(mining.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-mining.png");
+    expect(mining.querySelector("img")?.getAttribute("src")).toBe("/icons/skill-mining.png");
   });
 
   it("a failed read leaves the section out instead of going offline", async () => {
@@ -79,14 +79,7 @@ describe("AC-7: the You page lists the skills", () => {
 
   it("names and pictures for every skill", () => {
     expect(IDS.map((s) => SKILL_NAME[s])).toEqual(["Fishing", "Mining", "Foraging", "Farming", "Ranching", "Combat"]);
-    expect(IDS.map(skillIcon)).toEqual([
-      "/icons/menu-fishing.png",
-      "/icons/menu-mining.png",
-      "/icons/menu-foraging.png",
-      "/icons/field-soil.png",
-      "/icons/menu-barns.png",
-      "/icons/item-sword.png",
-    ]);
+    expect(IDS.map(skillIcon)).toEqual(IDS.map((s) => `/icons/skill-${s}.png`)); // the user's art
   });
 });
 

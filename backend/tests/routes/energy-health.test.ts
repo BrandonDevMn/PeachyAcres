@@ -44,6 +44,7 @@ describe("AC-2: characters made before the change keep 10 of 10", () => {
         iconId: "fox",
         stats: { energy: { current: 10, max: 10 }, health: { current: 10, max: 10 } },
         date: START,
+        level: 1, levelProgress: { sum: 6, next: 10 }, // spec 054
       },
     });
   });
@@ -62,6 +63,7 @@ describe("AC-3: the response shape", () => {
         iconId: "fox",
         stats: { energy: { current: 3, max: 12 }, health: { current: 7, max: 10 } },
         date: START,
+        level: 1, levelProgress: { sum: 6, next: 10 }, // spec 054
       },
     });
   });
@@ -72,7 +74,7 @@ describe("AC-3: the response shape", () => {
     await env.DB.prepare("update characters set health = 4 where farm_id = ?").bind(await farmIdOf(cookie)).run();
     const res = await call(app, "PATCH", PATH, cookie, { userName: "CozyOtter12", iconId: "frog" });
     expect(await res.json()).toEqual({
-      character: { userName: "CozyOtter12", iconId: "frog", stats: { ...FULL, health: { current: 4, max: 10 } }, date: START },
+      character: { userName: "CozyOtter12", iconId: "frog", stats: { ...FULL, health: { current: 4, max: 10 } }, date: START, level: 1, levelProgress: { sum: 6, next: 10 } },
     });
   });
 });

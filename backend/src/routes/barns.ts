@@ -10,7 +10,7 @@ import { apiError } from "../http/errors";
 import type { ErrorCode } from "../shared/types";
 import { NAME_PROBLEM_TEXT, cleanName, nameProblem } from "../shared/names";
 import { statColumns } from "./energy-action";
-import { gainSince, totalXp, xpStatement } from "./skills";
+import { progressAfter, totalXp, xpStatement } from "./skills";
 import { levelOf } from "../game/skills";
 
 // Farm buildings and their animals: barns and cows (specs 045 and 048), coops and chickens (spec
@@ -410,7 +410,7 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
       stats: toStats(statColumns(after.character), c.get("realMonth")),
       items: await backpack(c, farmId),
       [k.resultKey]: done,
-      skill: await gainSince(c, farmId, "ranching", before),
+      ...(await progressAfter(c, farmId, "ranching", before)),
     });
   });
 

@@ -28,6 +28,8 @@ export interface MenuBar {
   player: {
     stats?: PlayerStats;
     date?: GameDate;
+    /** Spec 054: the character level ("Lv 3" in the footer). */
+    level?: number;
   };
   /** Gold in the backpack, once it has loaded. */
   gold?: number | null;
@@ -180,6 +182,11 @@ export default function AppShell({
               <span className="w-2" />
             )}
             <div data-testid="stats-row" className="flex min-w-0 flex-1 items-center justify-center gap-2.5 whitespace-nowrap text-xs font-semibold">
+              {menu.player.level !== undefined && (
+                <span data-testid="footer-level" aria-label={`Level ${menu.player.level}`} className="tabular-nums text-peach-600">
+                  Lv {menu.player.level}
+                </span>
+              )}
               {stats && <FooterStat kind="energy" label="Energy" stat={stats.energy} />}
               {stats && <FooterStat kind="health" label="Health" stat={stats.health} />}
               {gold !== undefined && gold !== null && (

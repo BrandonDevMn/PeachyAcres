@@ -23,6 +23,10 @@ export interface Character {
   stats?: PlayerStats;
   /** The player's own date, spec 019. Always sent by the server; optional for older pages. */
   date?: GameDate;
+  /** Spec 054: the character level. Always sent by the server; optional for older pages. */
+  level?: number;
+  /** Spec 054: the sum of the skill levels, and the sum the next character level needs. */
+  levelProgress?: { sum: number; next: number };
 }
 
 // Energy and health, docs/specs/018-energy-health.md.
@@ -57,6 +61,8 @@ export interface CastResponse {
   battle?: Battle;
   /** Spec 053: the skill this earned XP in, after it. */
   skill?: SkillGain;
+  /** Spec 054: the character level after this. */
+  characterLevel?: CharacterLevelGain;
 }
 
 // Gill McReel, docs/specs/023-gill-mcreel.md.
@@ -119,6 +125,8 @@ export interface SwingResponse {
   battle?: Battle;
   /** Spec 053: the skill this earned XP in, after it. */
   skill?: SkillGain;
+  /** Spec 054: the character level after this. */
+  characterLevel?: CharacterLevelGain;
 }
 
 // Battles, docs/specs/039-battles.md.
@@ -166,6 +174,8 @@ export interface BattleTurnResponse {
   items?: import("./items").InventoryItem[];
   /** Spec 053: the skill this earned XP in, after it. */
   skill?: SkillGain;
+  /** Spec 054: the character level after this. */
+  characterLevel?: CharacterLevelGain;
 }
 
 // Foraging, docs/specs/037-foraging.md.
@@ -186,6 +196,8 @@ export interface ForageResponse {
   battle?: Battle;
   /** Spec 053: the skill this earned XP in, after it. */
   skill?: SkillGain;
+  /** Spec 054: the character level after this. */
+  characterLevel?: CharacterLevelGain;
 }
 
 // Farming, docs/specs/029-farming.md.
@@ -249,6 +261,8 @@ export interface WateringResponse extends FieldResponse {
   watered: number;
   /** Spec 053: the skill this earned XP in, after it. */
   skill?: SkillGain;
+  /** Spec 054: the character level after this. */
+  characterLevel?: CharacterLevelGain;
 }
 
 export interface HarvestResponse extends FieldResponse {
@@ -529,6 +543,8 @@ export interface MilkingResponse extends BarnsResponse {
   milked: { cowId: string; milk: boolean }[];
   /** Spec 053: Ranching after this (1 XP per animal). */
   skill?: SkillGain;
+  /** Spec 054: the character level after this. */
+  characterLevel?: CharacterLevelGain;
 }
 
 /** POST /api/v1/me/barns/troughs: fill a barn's trough (1 feed, 1 energy). */
@@ -553,6 +569,8 @@ export interface AdminPlayer {
   /** The last time they used the game (their newest session's activity), or null. */
   lastPlayedAt: number | null;
   stats: { dayCount: number; energy: number; health: number; plots: number; barns: number; coops: number } | null;
+  /** Spec 054: the character level, or null with no character yet. */
+  level?: number | null;
 }
 
 /** GET /api/v1/admin/players. */
@@ -638,6 +656,8 @@ export interface GatheringResponse extends CoopsResponse {
   gathered: { chickenId: string; egg: boolean }[];
   /** Spec 053: Ranching after this (1 XP per animal). */
   skill?: SkillGain;
+  /** Spec 054: the character level after this. */
+  characterLevel?: CharacterLevelGain;
 }
 
 // Skills, docs/specs/053-skills.md.
@@ -664,4 +684,12 @@ export interface SkillGain extends SkillView {
 /** GET /api/v1/me/skills. */
 export interface SkillsResponse {
   skills: SkillView[];
+}
+
+// Character level, docs/specs/054-character-level.md.
+
+export interface CharacterLevelGain {
+  level: number;
+  /** True when this action took the character up a level. */
+  leveledUp: boolean;
 }

@@ -3,6 +3,8 @@
 **Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18 (energy 100)
 
+> **Changed by 054** (2026-12-19): each character level above 1 adds 10 max energy and 1 max health; the stored maximums include it.
+
 ## Goal
 
 Show the player's energy and health in the top bar. They are the first player stats. For now they

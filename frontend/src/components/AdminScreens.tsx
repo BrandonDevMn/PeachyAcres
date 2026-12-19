@@ -63,7 +63,7 @@ export function AdminScreen({ onOpen, onLog }: { onOpen: (player: AdminPlayer) =
               <MenuItemRow
                 iconSrc={characterIcon(p.iconId ?? "fox")}
                 name={p.userName ?? "(no character yet)"}
-                description={`${p.farmName ?? "No farm"} · ${p.stats ? `Day ${p.stats.dayCount + 1} · ` : ""}last played ${date(p.lastPlayedAt)}`}
+                description={`${p.farmName ?? "No farm"} · ${p.level ? `Lv ${p.level} · ` : ""}${p.stats ? `Day ${p.stats.dayCount + 1} · ` : ""}last played ${date(p.lastPlayedAt)}`}
                 onClick={() => onOpen(p)}
               />
             </li>
@@ -136,7 +136,7 @@ export function AdminPlayerScreen({ id }: { id: string }) {
           </p>
           {player.stats && (
             <p data-testid="admin-stats" className="text-sm text-bark/70">
-              Day {player.stats.dayCount + 1} · energy {player.stats.energy} · health {player.stats.health} · {player.stats.plots} plots · {player.stats.barns} barns · {player.stats.coops} coops
+              {player.level ? `Level ${player.level} · ` : ""}Day {player.stats.dayCount + 1} · energy {player.stats.energy} · health {player.stats.health} · {player.stats.plots} plots · {player.stats.barns} barns · {player.stats.coops} coops
             </p>
           )}
         </div>
