@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Character, FarmProfile, GameDate } from "@shared/types";
-import { InBattleError, getBarns, getBattle, getMail, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
-import type { Battle } from "@shared/types";
+import { InBattleError, sessionIsAdmin, getBarns, getBattle, getMail, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import type { AdminPlayer, Battle } from "@shared/types";
 import type { InventoryItem } from "@shared/items";
 import { TAB_ROOT, hidesTabs, tabOf, type Tab } from "./tabs";
 import { type FarmCounts, farmSubtitle, goldOf, plotStatus, todayLines, totalOf } from "./home";
@@ -24,6 +24,7 @@ import PlotsScreen from "./components/PlotsScreen";
 import TownGrid from "./components/TownGrid";
 import FarmEditSheet from "./components/FarmEditSheet";
 import CowShop from "./components/CowShop";
+import { AdminLogScreen, AdminPlayerScreen, AdminScreen } from "./components/AdminScreens";
 import CarpenterScreen from "./components/CarpenterScreen";
 import { BarnScreen, BarnsScreen } from "./components/BarnsScreen";
 import { WALTER_SAYS } from "./carpenter";
@@ -109,6 +110,9 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // Spec 045: the barn page that's open, and how many barns (the Barns row shows from the first).
   const [barn, setBarn] = useState(1);
   const [barnCount, setBarnCount] = useState(0);
+  // Spec 051: admins see the Admin panel; the player it has open.
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminPick, setAdminPick] = useState<AdminPlayer | null>(null);
   // Spec 049: the farm's editor, from the banner.
   const [editingFarm, setEditingFarm] = useState(false);
   // Spec 031 rule 4: four tabs, each on its own page.
@@ -162,6 +166,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     getSession()
       .then(async (session) => {
         if (session === "signedOut") return "signedOut" as const;
+        if (!cancelled) setIsAdmin(sessionIsAdmin()); // spec 051
         const character = await getCharacter();
         if (!character) return "noCharacter" as const;
         if (!cancelled) setPlayer(character);
@@ -311,6 +316,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         ? plotMenu(plot)
       : page === "barn"
         ? barnMenu(barn)
+      : page === "admin-player" && adminPick
+        ? { ...PAGES["admin-player"], info: { ...PAGES["admin-player"].info, name: adminPick.userName ?? "Player" } }
       : page === "pond"
         ? pondMenu(pond)
         : page === "tunnel"
@@ -511,6 +518,12 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                     onClick={() => go("settings")}
                   />
                 </li>
+                {/* Spec 051: admins only, at the bottom. */}
+                {isAdmin && (
+                  <li>
+                    <MenuItemRow iconSrc={menuIcon("settings")} name="Admin" description="Players and their items" onClick={() => go("admin")} />
+                  </li>
+                )}
               </ul>
               <p className="pt-1 text-center text-sm text-stone-600">More coming soon.</p>
               <ShareButton />
@@ -621,6 +634,18 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               {/* Spec 048: Daisy's cows, under her shop. */}
               {page === "daisy" && <CowShop onItems={showItems} onOffline={goOffline} onToast={showToast} />}
             </>
+          ) : page === "admin" ? (
+            <AdminScreen
+              onOpen={(p) => {
+                setAdminPick(p);
+                go("admin-player");
+              }}
+              onLog={() => go("admin-log")}
+            />
+          ) : page === "admin-player" && adminPick ? (
+            <AdminPlayerScreen key={adminPick.id} id={adminPick.id} />
+          ) : page === "admin-log" ? (
+            <AdminLogScreen />
           ) : page === "walter" ? (
             <CarpenterScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
           ) : page === "barns" ? (

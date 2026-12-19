@@ -1,6 +1,6 @@
 # 051 Admin panel
 
-**Status:** Draft
+**Status:** Built (2026-12-19; on-device check pending)
 **Last updated:** 2026-12-19
 
 ## Goal
@@ -20,7 +20,7 @@ An admin can see every player and add or remove items in their Bag.
   "Recent changes" page; the panel can't edit or delete the log.
 - **Removals ask first** ("Remove 5 Trout from SunnyPeach42?"); adds don't.
 
-## Rules (proposed, to confirm)
+## Rules (approved 2026-12-19)
 
 1. **Items:** any item in the game, and medals by colour and tier. Amounts 1 to 9,999. Removing
    more than they have removes what's there (never below 0).
@@ -33,6 +33,35 @@ An admin can see every player and add or remove items in their Bag.
 4. **Data:** an `admins` table (farm id) and an `admin_log` table; the first admin is added by a
    migration that looks up the character name.
 
-## Open questions
+## API
 
-1. Approve the proposed rules above.
+| Method | Path | Request | Response | Errors |
+| ------ | ---- | ------- | -------- | ------ |
+| GET | `/api/v1/me` | | adds `admin: true` for admins only | |
+| GET | `/api/v1/admin/players?q=` | | `{ players }` (newest first, up to 500) | 401, 403 |
+| GET | `/api/v1/admin/players/:id` | | `{ player, items }` | 401, 403, 404 |
+| POST | `/api/v1/admin/players/:id/items` | `{ itemId, change }` | `{ player, items }` | 400, 401, 403, 404 |
+| GET | `/api/v1/admin/log` | | `{ entries }` (newest 100) | 401, 403 |
+
+Migration 0015 (applied live 2026-12-19 before the code): `admins` (brandon04 added) and
+`admin_log`. Deleting an admin's account removes the admin row; the log keeps the names it copied.
+
+## Acceptance criteria
+
+- [x] AC-1: Only admins get `admin: true` and see Admin at the bottom of the You page; every admin
+  call from anyone else is 403 (401 signed out).
+- [x] AC-2: The player list shows character and farm names, picture, day and last played, with a
+  search; a farm without a character shows with no stats.
+- [x] AC-3: A player's page shows their stats, joined and last played, and their Bag; Add (any item
+  or a medal by colour and tier, 1 to 9,999) needs no confirm; Remove asks first and stops at 0.
+- [x] AC-4: Every real change is logged; "Recent changes" lists them newest first.
+
+Tests: `backend/tests/routes/admin-panel.test.ts`, `frontend/tests/admin-panel.test.tsx`.
+
+## Notes from building
+
+- **"Last played"** is the newest session's last use, not its sign-in: sessions slide forward a
+  year on every call (spec 002), so that's the newest expiry minus a year. Nothing new is stored.
+- The admin calls name a player by their farm id in the address. That's the point of the panel
+  and why it isn't under /api/v1/me; the admin is still only ever the session's own farm.
+- Coops will join the stats when spec 050 is built.

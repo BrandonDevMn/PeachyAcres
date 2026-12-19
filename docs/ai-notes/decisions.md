@@ -2,6 +2,15 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-19: Spec 051 admin panel (and 050 coops, drafted)
+
+- User: admins set on the server only (brandon04); Admin row at the bottom of the You page; see
+  every player (names, pictures, stats, joined, last played) and their Bag; add/remove items;
+  every change logged with a page; removals confirm. Coops: Walter builds them (own price count),
+  Daisy sells chickens 100 Gold, eggs sell for 10, eggs use the Milk pail.
+- Claude's calls (approved): items and medals by tier, 1 to 9,999, removal stops at 0; admin calls
+  under /api/v1/admin, 403 for everyone else. Last played uses the sliding session's last use.
+
 ## 2026-12-19: Specs 048 livestock and 049 edit your farm
 
 - User: Daisy McMoo (their character and art) sells cows 250 Gold, feed 1 Gold, a free milk pail,

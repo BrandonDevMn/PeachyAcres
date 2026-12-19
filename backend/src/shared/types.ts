@@ -9,6 +9,8 @@ export interface HealthResponse {
 
 export interface SignedInResponse {
   signedIn: true;
+  /** Spec 051: true for an admin, who sees the Admin panel; left out for everyone else. */
+  admin?: true;
 }
 
 
@@ -338,7 +340,9 @@ export type ErrorCode =
   | "no_milk_pail"
   | "already_milked"
   | "already_full"
-  | "no_feed";
+  | "no_feed"
+  // Spec 051.
+  | "forbidden";
 
 export interface ApiErrorBody {
   error: {
@@ -515,4 +519,51 @@ export interface TroughFillRequest {
 export interface TroughFillResponse extends BarnsResponse {
   stats: PlayerStats;
   items: import("./items").InventoryItem[];
+}
+
+// The admin panel, docs/specs/051-admin-panel.md. Game data only: no sign-in details.
+
+export interface AdminPlayer {
+  /** The player's farm id, which the admin calls use to name a player. */
+  id: string;
+  userName: string | null;
+  iconId: string | null;
+  farmName: string | null;
+  farmIconId: string | null;
+  joinedAt: number;
+  /** The last time they used the game (their newest session's activity), or null. */
+  lastPlayedAt: number | null;
+  stats: { dayCount: number; energy: number; health: number; plots: number; barns: number } | null;
+}
+
+/** GET /api/v1/admin/players. */
+export interface AdminPlayersResponse {
+  players: AdminPlayer[];
+}
+
+/** GET /api/v1/admin/players/:id, and the answer to a change. */
+export interface AdminPlayerResponse {
+  player: AdminPlayer;
+  items: import("./items").InventoryItem[];
+}
+
+/** POST /api/v1/admin/players/:id/items: add (positive) or remove (negative) an item. */
+export interface AdminItemChange {
+  itemId: string;
+  change: number;
+}
+
+export interface AdminLogEntry {
+  id: string;
+  adminName: string;
+  playerName: string;
+  itemId: string;
+  /** What actually changed: a removal of more than they had shows what was there. */
+  change: number;
+  at: number;
+}
+
+/** GET /api/v1/admin/log: the newest 100. */
+export interface AdminLogResponse {
+  entries: AdminLogEntry[];
 }

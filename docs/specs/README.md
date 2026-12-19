@@ -71,7 +71,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [048 Livestock](048-livestock.md) | Built (on-device check pending) |
 | [049 Edit your farm](049-edit-farm.md) | Built (on-device check pending) |
 | [050 Chicken coops](050-chicken-coops.md) | Draft |
-| [051 Admin panel](051-admin-panel.md) | Draft |
+| [051 Admin panel](051-admin-panel.md) | Built (on-device check pending) |
 
 ## Process
 

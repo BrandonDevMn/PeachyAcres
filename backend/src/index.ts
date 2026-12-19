@@ -5,6 +5,7 @@ import { type AuthEnv, requireSession } from "./auth/session";
 import { blessingMonth, blessingRoutes } from "./routes/blessing";
 import { communityRoutes, mailRoutes } from "./routes/community";
 import { barnRoutes, cowRoutes } from "./routes/barns";
+import { adminRoutes, isAdmin } from "./routes/admin";
 import { getDb } from "./db/client";
 import type { RandomInt } from "./game/character";
 import { apiError } from "./http/errors";
@@ -77,8 +78,9 @@ export function createApp(
   me.use("*", blessingMonth(now)); // spec 042
   me.use("/character/name-suggestion", rateLimit<AuthEnv>(limiters, "names", farmKey));
   me.use("/farm/name-suggestion", rateLimit<AuthEnv>(limiters, "names", farmKey));
-  me.get("/", (c) => {
-    const body: SignedInResponse = { signedIn: true };
+  me.get("/", async (c) => {
+    // Spec 051: admins are told so, to show the Admin panel; nobody else gets the field.
+    const body: SignedInResponse = (await isAdmin(c, c.get("farmId"))) ? { signedIn: true, admin: true } : { signedIn: true };
     return c.json(body);
   });
   me.route("/", accountRoutes());
@@ -103,6 +105,13 @@ export function createApp(
   me.route("/cows", cowRoutes(now, randomInt)); // spec 048
   me.route("/daisy", merchantRoutes("daisy")); // spec 048
   v1.route("/me", me);
+
+  // Spec 051: the admin panel. A session, the per-farm rate limit, then admins only (in adminRoutes).
+  const admin = new Hono<AuthEnv>();
+  admin.use("*", requireSession(now));
+  admin.use("*", rateLimit<AuthEnv>(limiters, "player", farmKey));
+  admin.route("/", adminRoutes(now));
+  v1.route("/admin", admin);
 
   app.route("/api/v1", v1);
   // Rule 1: anything else under /api (including the old addresses) is not found.

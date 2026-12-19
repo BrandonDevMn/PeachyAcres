@@ -213,3 +213,22 @@ export const troughs = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.farmId, t.barn] })],
 );
+
+// Admin panel, docs/specs/051-admin-panel.md and migrations/0015_admin.sql.
+export const admins = sqliteTable("admins", {
+  farmId: text("farm_id")
+    .primaryKey()
+    .references(() => farms.id),
+  createdAt: integer("created_at").notNull(),
+});
+
+export const adminLog = sqliteTable("admin_log", {
+  id: text("id").primaryKey(),
+  adminFarmId: text("admin_farm_id").notNull(),
+  adminName: text("admin_name").notNull(),
+  playerFarmId: text("player_farm_id").notNull(),
+  playerName: text("player_name").notNull(),
+  itemId: text("item_id").notNull(),
+  change: integer("change").notNull(),
+  createdAt: integer("created_at").notNull(),
+});

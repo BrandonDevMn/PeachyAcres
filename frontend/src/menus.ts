@@ -142,6 +142,13 @@ export const WALTER: MenuInfo = {
   info: "Walter is a good-natured carpenter who believes anything can be fixed with a hammer, a few nails and a cup of tea. He insists on giving every barn he builds a name and quietly wishes it good luck before leaving. His own garden shed has been under construction for eleven years.",
 };
 
+// The admin panel, docs/specs/051-admin-panel.md.
+export const ADMIN: MenuInfo = {
+  name: "Admin",
+  aboutLabel: "About the Admin panel",
+  info: "Only admins see this. Look up any player, and add or remove items in their Bag. Every change is logged.",
+};
+
 // Daisy McMoo, docs/specs/048-livestock.md.
 export const DAISY: MenuInfo = {
   name: "Daisy McMoo",
@@ -239,7 +246,7 @@ export const PETUNIA: MenuInfo = {
 
 export const SOURCE_CODE_URL = "https://github.com/BrandonDevMn/PeachyAcres";
 
-export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "mining" | "tunnel" | "rocky" | "petunia" | "woods" | "woodland" | "timber" | "marnie" | "news" | "community" | "mailbox" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "battle" | "inventory" | "profile" | "settings" | "info";
+export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "mining" | "tunnel" | "rocky" | "petunia" | "woods" | "woodland" | "timber" | "marnie" | "news" | "community" | "mailbox" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "battle" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   info: MenuInfo;
@@ -274,6 +281,10 @@ export const PAGES: Record<Page, PageConfig> = {
   plots: { info: PLOTS, iconSrc: fieldIcon("soil"), parent: "farm" }, // spec 044
   walter: { info: WALTER, iconSrc: personIcon("walter"), parent: "peachyville" }, // spec 045
   daisy: { info: DAISY, iconSrc: personIcon("daisy"), parent: "peachyville" }, // spec 048
+  // Spec 051: the admin panel, for admins only.
+  admin: { info: ADMIN, iconSrc: menuIcon("settings"), parent: "player" },
+  "admin-player": { info: { name: "Player", aboutLabel: "About this page", info: "One player's game data and Bag. Add or remove items below; every change is logged." }, iconSrc: menuIcon("settings"), parent: "admin" },
+  "admin-log": { info: { name: "Recent changes", aboutLabel: "About Recent changes", info: "Every add and remove an admin has made, newest first. It can't be edited here." }, iconSrc: menuIcon("settings"), parent: "admin" },
   barns: { info: BARNS, iconSrc: menuIcon("barns"), parent: "farm" }, // spec 045
   // Spec 045: a barn takes its name from its number; see barnMenu().
   barn: { info: { name: "Barn", aboutLabel: "About this barn", info: "" }, iconSrc: menuIcon("barns"), parent: "barns" },
@@ -311,4 +322,5 @@ export const BACK_TO: Partial<Record<Page, { name: string; description: string; 
   farm: { name: "Your farm", description: "Back to your farm", ariaLabel: "Back to your farm" }, // spec 043
   plots: { name: "Plots", description: "Back to your plots", ariaLabel: "Back to Plots" }, // spec 044
   barns: { name: "Barns", description: "Back to your barns", ariaLabel: "Back to Barns" }, // spec 045
+  admin: { name: "Admin", description: "Back to the players", ariaLabel: "Back to Admin" }, // spec 051
 };

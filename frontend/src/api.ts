@@ -21,7 +21,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import type { InventoryItem } from "@shared/items";
@@ -87,11 +87,36 @@ export class PasskeyRejectedError extends Error {
 }
 
 /** Whether this device has a valid session. Throws when the server can't be reached. */
+/** Spec 051: whether the last session check said this is an admin. */
+let admin = false;
+export const sessionIsAdmin = (): boolean => admin;
+
 export async function getSession(): Promise<"signedIn" | "signedOut"> {
   const res = await apiFetch("/me");
+  admin = false;
   if (res.status === 401) return "signedOut";
   if (!res.ok) throw new Error(`Session check failed: ${res.status}`);
+  admin = ((await res.json().catch(() => ({}))) as Partial<SignedInResponse>).admin === true;
   return "signedIn";
+}
+
+// The admin panel, docs/specs/051-admin-panel.md. The server checks every call.
+
+async function adminGet<T>(path: string): Promise<T> {
+  const res = await apiFetch(`/admin${path}`);
+  if (!res.ok) throw new Error(`Admin ${path} failed: ${res.status}`);
+  return (await res.json()) as T;
+}
+
+export const adminPlayers = (q = "") => adminGet<AdminPlayersResponse>(`/players${q ? `?q=${encodeURIComponent(q)}` : ""}`);
+export const adminPlayer = (id: string) => adminGet<AdminPlayerResponse>(`/players/${encodeURIComponent(id)}`);
+export const adminLog = () => adminGet<AdminLogResponse>("/log");
+
+/** Add (positive) or remove (negative) an item from a player's Bag. */
+export async function adminChange(id: string, itemId: string, change: number): Promise<AdminPlayerResponse> {
+  const res = await post(`/admin/players/${encodeURIComponent(id)}/items`, { itemId, change });
+  if (!res.ok) throw new Error(`Admin change failed: ${res.status}`);
+  return (await res.json()) as AdminPlayerResponse;
 }
 
 async function post(path: string, body?: unknown): Promise<Response> {
