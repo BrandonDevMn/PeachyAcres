@@ -65,6 +65,9 @@ Test files are named after the feature: `farming.test.ts`.
 | [042 Monthly blessings](042-monthly-blessings.md) | Built (on-device check pending) |
 | [043 Community Center and Mailbox](043-community-center.md) | Built (on-device check pending) |
 | [044 Plots](044-plots.md) | Built (on-device check pending) |
+| [045 The carpenter and barns](045-carpenter-and-barns.md) | Draft |
+| [046 Peachyville as a grid](046-town-grid.md) | Draft |
+| [047 Typed names](047-typed-names.md) | Draft |
 
 ## Process
 
