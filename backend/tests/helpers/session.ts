@@ -2,7 +2,8 @@ import { env } from "cloudflare:workers";
 import { hashToken } from "../../src/auth/session";
 import type { createApp } from "../../src/index";
 
-export const NOW = 1_800_000_000_000;
+/** 2026-12-11 UTC: December has no blessing (spec 042), so tests see the usual rules. */
+export const NOW = 1_797_000_000_000;
 
 /** A signed-in farm: a farm row and a session, without going through a passkey. Returns the cookie. */
 export async function signedInFarm(): Promise<string> {

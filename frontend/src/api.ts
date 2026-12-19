@@ -21,7 +21,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import type { InventoryItem } from "@shared/items";
@@ -332,6 +332,13 @@ export function takeInventory(): Promise<InventoryItem[]> {
   const early = prefetchedInventory;
   prefetchedInventory = null;
   return early ? early.catch(() => getInventory()) : getInventory();
+}
+
+/** This month's blessing (spec 042; no session needed). */
+export async function getBlessing(): Promise<BlessingResponse> {
+  const res = await apiFetch("/blessing");
+  if (!res.ok) throw new Error(`Blessing failed: ${res.status}`);
+  return (await res.json()) as BlessingResponse;
 }
 
 export async function getInventory(): Promise<InventoryItem[]> {

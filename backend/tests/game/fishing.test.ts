@@ -56,9 +56,9 @@ describe("AC-3: the dice", () => {
   });
 
   it("a miss rolls no d6; a catch rolls one", () => {
-    expect(rollCast(draws(49))).toEqual({ d100: 50, d6: null });
-    expect(rollCast(draws(50, 4))).toEqual({ d100: 51, d6: 5 });
-    expect(rollCast(draws(99, 0))).toEqual({ d100: 100, d6: 1 });
+    expect(rollCast(draws(49))).toEqual({ d100: 50, d6: null, pondFish: null });
+    expect(rollCast(draws(50, 4))).toEqual({ d100: 51, d6: 5, pondFish: true });
+    expect(rollCast(draws(99, 0))).toEqual({ d100: 100, d6: 1, pondFish: false });
   });
 
   it.each([
@@ -67,12 +67,12 @@ describe("AC-3: the dice", () => {
     [5, "bloom-bass"],
     [6, "bloom-bass"],
   ])("d6 %s at Puddlewick gives %s", (d6, item) => {
-    expect(castOutcome(pondFor("sprong"), d6)).toEqual({ itemId: item, quantity: 1 });
+    expect(castOutcome(pondFor("sprong"), rollCast(draws(99, d6 - 1)).pondFish)).toEqual({ itemId: item, quantity: 1 });
   });
 
   it("no d6, no fish; the numbers", () => {
     expect(castOutcome(pondFor("winturr"), null)).toBeNull();
-    expect(castOutcome(pondFor("winturr"), 6)).toEqual({ itemId: "frostbite-flounder", quantity: 1 });
+    expect(castOutcome(pondFor("winturr"), true)).toEqual({ itemId: "frostbite-flounder", quantity: 1 });
     expect([CAST_ENERGY, CATCH_FROM, EXCLUSIVE_FROM]).toEqual([10, 51, 5]);
   });
 });

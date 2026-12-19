@@ -71,8 +71,8 @@ describe("AC-1: a d20 of 1 starts a battle instead of a find", () => {
     expect(active.battle).toEqual(answer.battle);
   });
 
-  it("a d20 of 2 is a normal gather; no battle", async () => {
-    const app = arena(1);
+  it("a d20 of 5 is a normal gather; no battle (spec 042: 1 to 4 fight)", async () => {
+    const app = arena(4);
     const { cookie, farmId } = await fighter(app);
     const answer = (await (await call(app, "POST", GATHERS[2][0], cookie, GATHERS[2][1])).json()) as Record<string, unknown>;
     expect(answer.battle).toBeUndefined();

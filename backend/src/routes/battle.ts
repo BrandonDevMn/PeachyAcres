@@ -62,7 +62,7 @@ export async function maybeStartBattle(
   battleInt: RandomInt,
   now: () => number,
 ): Promise<null | { battle: Battle; stats: ReturnType<typeof toStats> } | Response> {
-  if (!startsBattle(rollEncounter(battleInt))) return null;
+  if (!startsBattle(rollEncounter(battleInt), c.get("realMonth"))) return null;
   const id = crypto.randomUUID();
   const at = now();
   let results;
@@ -83,7 +83,7 @@ export async function maybeStartBattle(
   if (!row) return null; // no energy after all: the caller refuses as usual
   return {
     battle: { id, enemy: enemyAt(activity), placeId, enemyHp: ENEMY_HP, enemyHpMax: ENEMY_HP, turn: 0, status: "active" },
-    stats: toStats(statColumns(row)),
+    stats: toStats(statColumns(row), c.get("realMonth")),
   };
 }
 
@@ -180,7 +180,7 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
 /** The character's stats now, and after a win the backpack. */
 async function statsAndItems(c: Context<AuthEnv>, farmId: string, withItems: boolean) {
   const row = await c.env.DB.prepare("select * from characters where farm_id = ?").bind(farmId).first<Record<string, number>>();
-  const stats = toStats(statColumns(row!));
+  const stats = toStats(statColumns(row!), c.get("realMonth"));
   if (!withItems) return { stats };
   const items = await c.env.DB.prepare("select item_id as itemId, quantity from inventory where farm_id = ?").bind(farmId).all<InventoryItem>();
   return { stats, items: items.results };

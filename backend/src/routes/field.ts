@@ -5,6 +5,7 @@ import { type AuthEnv, randomToken } from "../auth/session";
 import { getDb } from "../db/client";
 import { characters, fieldSlots, inventory } from "../db/schema";
 import { dateOf } from "../game/calendar";
+import { plantedWateredDays } from "../game/blessings";
 import { WATER_ENERGY, fieldView, hasWithered, isSlot, needsWater, plantRefusal, waterAllPlan } from "../game/farming";
 import { inventoryView } from "../game/inventory";
 import { toStats } from "../game/stats";
@@ -104,10 +105,10 @@ export function fieldRoutes() {
       // Plant only if the slot is empty and there is a seed (both read before anything changes).
       c.env.DB.prepare(
         `insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day, plant_mark)
-           select ?1, ?2, ?4, ?5, 0, null, ?3
+           select ?1, ?2, ?4, ?5, ?7, null, ?3
            where exists (select 1 from inventory where farm_id = ?1 and item_id = ?6 and quantity >= 1)
          on conflict (farm_id, slot) do nothing`,
-      ).bind(farmId, slot, mark, crop!.id, field.today, crop!.seed),
+      ).bind(farmId, slot, mark, crop!.id, field.today, crop!.seed, plantedWateredDays(c.get("realMonth"))),
       // Then use the seed, only if this request planted (the last seed's row is deleted).
       c.env.DB.prepare(`delete from inventory where farm_id = ?1 and item_id = ?4 and quantity = 1 and exists (${planted})`).bind(
         farmId,
@@ -173,7 +174,7 @@ export function fieldRoutes() {
         ? apiError(c, 409, "too_tired", MESSAGES.too_tired)
         : apiError(c, 409, "already_watered", MESSAGES.already_watered);
     }
-    const body: WateringResponse = { slots: after.view, stats: toStats(after.character), watered };
+    const body: WateringResponse = { slots: after.view, stats: toStats(after.character, c.get("realMonth")), watered };
     return c.json(body);
   });
 

@@ -1,4 +1,5 @@
-import type { PlayerStats } from "../shared/types";
+import type { PlayerStats, RealMonth } from "../shared/types";
+import { energyMaxFor, healthMaxFor } from "./blessings";
 
 // Energy and health, docs/specs/018-energy-health.md. Pure: no I/O.
 
@@ -19,7 +20,13 @@ export function clampStat(current: number, max: number): { current: number; max:
   return { current: Math.min(top, Math.max(0, Math.floor(current))), max: top };
 }
 
-/** The stats as the API sends them. */
-export function toStats(row: StatColumns): PlayerStats {
-  return { energy: clampStat(row.energy, row.energyMax), health: clampStat(row.health, row.healthMax) };
+/**
+ * The stats as the API sends them, with this month's maximums (spec 042: a tenth more energy in
+ * January, health in February). Anything above the month's maximum shows as the maximum.
+ */
+export function toStats(row: StatColumns, month: RealMonth): PlayerStats {
+  return {
+    energy: clampStat(row.energy, energyMaxFor(row.energyMax, month)),
+    health: clampStat(row.health, healthMaxFor(row.healthMax, month)),
+  };
 }

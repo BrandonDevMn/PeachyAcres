@@ -52,12 +52,12 @@ export function foragingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =
     if (started instanceof Response) return started;
     if (started) return c.json({ roll: 0, d10: null, find: null, stats: started.stats, battle: started.battle } satisfies ForageResponse);
 
-    const { d100, d10 } = rollForage(randomInt);
-    const found = forageOutcome(woodland, d10);
+    const { d100, d10 } = rollForage(randomInt, c.get("realMonth"));
+    const found = forageOutcome(woodland, d10, c.get("realMonth"));
     // Rule 5: the find and the energy are saved together (see energy-action.ts).
     const updated = await spendEnergyAndAdd(c, farmId, FORAGE_ENERGY, found);
     if (!updated) return apiError(c, 409, "too_tired", TOO_TIRED_TO_FORAGE);
-    const body: ForageResponse = { roll: d100, d10, find: found, stats: toStats(statColumns(updated)) };
+    const body: ForageResponse = { roll: d100, d10, find: found, stats: toStats(statColumns(updated), c.get("realMonth")) };
     return c.json(body);
   });
 

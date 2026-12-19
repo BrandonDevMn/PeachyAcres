@@ -62,7 +62,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [039 Battles](039-battles.md) | Built (on-device check pending) |
 | [040 Marnie McKeepsake](040-marnie-mckeepsake.md) | Built (on-device check pending) |
 | [041 Sword and starters](041-sword-and-starters.md) | Built (on-device check pending) |
-| [042 Monthly blessings](042-monthly-blessings.md) | Draft |
+| [042 Monthly blessings](042-monthly-blessings.md) | Built (on-device check pending) |
 
 ## Process
 

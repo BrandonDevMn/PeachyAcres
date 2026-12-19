@@ -27,7 +27,7 @@ function pngInfo(file: string) {
 
 describe("AC-1: one folder, one list", () => {
   it("has exactly one icon file per listed icon", () => {
-    expect(ALL_ICONS).toHaveLength(121); // 72 + 7 farming items, 8 field pictures, Petunia (specs 029, 030) + 16 foraging (specs 037, 038) + 4 Marnie and keepsakes (spec 040) + 12 enemy frames (spec 039) + the Sword (spec 041)
+    expect(ALL_ICONS).toHaveLength(123); // 72 + 7 farming items, 8 field pictures, Petunia (specs 029, 030) + 16 foraging (specs 037, 038) + 4 Marnie and keepsakes (spec 040) + 12 enemy frames (spec 039) + the Sword (spec 041)
     expect(readdirSync(iconsDir).sort()).toEqual(ALL_ICONS.map((id) => `${id}.png`).sort());
   });
 

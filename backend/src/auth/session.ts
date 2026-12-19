@@ -8,7 +8,7 @@ import { SESSION_COOKIE, SESSION_TTL_MS } from "./rules";
 
 export type AuthEnv = {
   Bindings: Cloudflare.Env;
-  Variables: { farmId: string };
+  Variables: { farmId: string; /** Spec 042: the real month, set for every /me call. */ realMonth: import("../shared/types").RealMonth };
 };
 
 /** Random id or token, base64url, 32 bytes. */

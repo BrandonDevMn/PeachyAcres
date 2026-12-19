@@ -1,7 +1,7 @@
 # 042 Monthly blessings
 
-**Status:** Draft
-**Last updated:** 2026-12-18
+**Status:** Built (2026-12-19; on-device check pending)
+**Last updated:** 2026-12-19
 
 ## Goal
 
@@ -44,7 +44,7 @@ future animal-related blessing.
   always this month's blessing; more posts may come later. Nothing in the top bar, and no
   morning-screen announcement. The board has its own art (the user supplies it).
 
-## Rules (proposed, to confirm)
+## Rules (approved 2026-12-19)
 
 1. **The server decides the month** and applies the blessing in its rules (game files stay pure:
    the month is passed in, like "now"). The app only shows it.
@@ -69,12 +69,35 @@ None expected: the month comes from the clock.
 
 Existing answers keep their shapes; the dice inside them follow the month.
 
-## Open questions
+## Acceptance criteria
 
-1. The proposed rules above (post wording, June's d100, when the cut happens).
-2. The board's art (request below).
+- [x] AC-1: `GET /api/v1/blessing` names each month's blessing ("Blessing of March") with its text;
+  December answers `blessing: null`; no session needed; the month is UTC.
+- [x] AC-2: January sleep fills energy to 110 of 110 (an old 10-energy character to 11); February
+  health to 11 of 11; the next call in a later month cuts them back.
+- [x] AC-3: March fishing, April foraging, May mining find on a d100 of 41 or more (40 misses);
+  other months stay at 51.
+- [x] AC-4: June: a catch's second roll is a d100, 58+ the pond's fish, `d6` null.
+- [x] AC-5: July: a d10 of 9 is the jewel; August: a d10 of 9 is the discovery.
+- [x] AC-6: Battles start on a d20 of 1-4; 1-2 in September; 1-6 in October.
+- [x] AC-7: A seed planted in November starts with 1 watered day, and keeps it.
+- [x] AC-8: The News Board is the last row in Peachyville; its top post is the blessing (December
+  says there is none); nothing in the top bar.
 
-## Art request
+Tests: `backend/tests/game/blessings.test.ts`, `backend/tests/routes/monthly-blessings.test.ts`,
+`frontend/tests/monthly-blessings.test.tsx`.
+
+## Notes from building
+
+- The month is worked out once per `/me` call (`blessingMonth` in `routes/blessing.ts`), which
+  also cuts energy and health above this month's maximum (one UPDATE that only changes a row
+  that is over). Game files get the month as a parameter.
+- The test clock (`NOW` in the test helpers) moved from January 2027 to 11 December 2026, so
+  ordinary tests see a month without a blessing.
+- Art: the user's `place-news-board` became `menu-news-board`, and `icon-blessing` (magenta keyed)
+  became `game-blessing`. 123 icons.
+
+## Art request (delivered 2026-12-19)
 
 Same style and rules as `docs/art/brief.md`: pixel art for 48 x 48, at most 32 colours, dark
 brown outline.

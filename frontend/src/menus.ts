@@ -122,6 +122,13 @@ export const TIMBER: MenuInfo = {
   info: "A burly, good-natured lumberjack who buys wood and unusual woodland discoveries. Timber claims he can identify any tree by licking its bark. He is terrified of squirrels and refuses to explain why.",
 };
 
+// The Town News Board, docs/specs/042-monthly-blessings.md.
+export const NEWS_BOARD: MenuInfo = {
+  name: "News Board",
+  aboutLabel: "About the News Board",
+  info: "The town notice board. The top post is always this month's blessing, a small bonus for everyone that changes with the real month.",
+};
+
 export const MARNIE: MenuInfo = {
   name: "Marnie McKeepsake",
   aboutLabel: "About Marnie McKeepsake",
@@ -166,7 +173,7 @@ export const PETUNIA: MenuInfo = {
 
 export const SOURCE_CODE_URL = "https://github.com/BrandonDevMn/PeachyAcres";
 
-export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "mining" | "tunnel" | "rocky" | "petunia" | "woods" | "woodland" | "timber" | "marnie" | "battle" | "inventory" | "profile" | "settings" | "info";
+export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "mining" | "tunnel" | "rocky" | "petunia" | "woods" | "woodland" | "timber" | "marnie" | "news" | "battle" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   info: MenuInfo;
@@ -195,6 +202,7 @@ export const PAGES: Record<Page, PageConfig> = {
   woodland: { info: { name: "Woodland", aboutLabel: "About the woodland", info: "" }, iconSrc: "", parent: "woods" },
   timber: { info: TIMBER, iconSrc: personIcon("timber"), parent: "peachyville" },
   marnie: { info: MARNIE, iconSrc: personIcon("marnie"), parent: "peachyville" }, // spec 040
+  news: { info: NEWS_BOARD, iconSrc: menuIcon("news-board"), parent: "peachyville" }, // spec 042
   // Spec 039: no back button; a battle ends by winning, running or losing.
   battle: { info: BATTLE, iconSrc: menuIcon("crossroads") },
   inventory: { info: INVENTORY, iconSrc: menuIcon("inventory") },

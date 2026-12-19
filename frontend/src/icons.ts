@@ -35,6 +35,8 @@ export const MENU_ICONS = [
   "sizzleleaf-forest",
   "tumbletwig-woods",
   "shiverpine-forest",
+  // Spec 042.
+  "news-board",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 
@@ -43,7 +45,7 @@ export const STAT_ICONS = ["energy", "health"] as const;
 export type StatIcon = (typeof STAT_ICONS)[number];
 
 /** Pieces of mini games: the night's moon (spec 022). The dice are gone (no dice on screen). */
-export const GAME_ICONS = ["moon"] as const;
+export const GAME_ICONS = ["moon", "blessing"] as const;
 export type GameIcon = (typeof GAME_ICONS)[number];
 
 /** People of Peachyville: Gill McReel, docs/specs/023-gill-mcreel.md. */

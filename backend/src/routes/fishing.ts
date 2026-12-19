@@ -55,8 +55,8 @@ export function fishingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =>
     if (started instanceof Response) return started;
     if (started) return c.json({ roll: 0, d6: null, catch: null, stats: started.stats, battle: started.battle } satisfies CastResponse);
 
-    const { d100, d6 } = rollCast(randomInt);
-    const caught = castOutcome(pond, d6);
+    const { d100, d6, pondFish } = rollCast(randomInt, c.get("realMonth"));
+    const caught = castOutcome(pond, pondFish);
 
     // Rule 3.2: the catch and the energy are saved together (see energy-action.ts).
     const updated = await spendEnergyAndAdd(c, farmId, CAST_ENERGY, caught);
@@ -67,7 +67,7 @@ export function fishingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =>
       roll: d100,
       d6,
       catch: caught,
-      stats: toStats(statColumns(updated)),
+      stats: toStats(statColumns(updated), c.get("realMonth")),
     };
     return c.json(body);
   });

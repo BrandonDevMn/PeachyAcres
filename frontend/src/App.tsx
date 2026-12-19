@@ -15,6 +15,7 @@ import Wordmark from "./components/Wordmark";
 import ActivityScreen from "./components/ActivityScreen";
 import BattleScreen, { ENEMY_NAMES } from "./components/BattleScreen";
 import MerchantScreen, { forgetShops } from "./components/MerchantScreen";
+import { NewsBoardScreen } from "./components/NewsBoardScreen";
 import FieldScreen, { forgetField } from "./components/FieldScreen";
 import { fishingAt, foragingAt, miningAt } from "./activities";
 import { GILL_MCREEL, MARNIE_MCKEEPSAKE, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE, TIMBER_MCSTUMP } from "./merchants";
@@ -558,7 +559,12 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               <li>
                 <MenuItemRow iconSrc={personIcon("marnie")} name="Marnie McKeepsake" description="Buys battle keepsakes" onClick={() => go("marnie")} />
               </li>
+              <li>
+                <MenuItemRow iconSrc={menuIcon("news-board")} name="News Board" description="This month's blessing" onClick={() => go("news")} />
+              </li>
             </ul>
+          ) : page === "news" ? (
+            <NewsBoardScreen onOffline={goOffline} />
           ) : page === "gill" || page === "rocky" || page === "petunia" || page === "timber" || page === "marnie" ? (
             <MerchantScreen
               key={page}

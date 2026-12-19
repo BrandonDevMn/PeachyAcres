@@ -51,12 +51,12 @@ export function miningRoutes(randomInt: RandomInt, battleInt: RandomInt = () => 
     if (started instanceof Response) return started;
     if (started) return c.json({ roll: 0, d10: null, d6: null, find: null, stats: started.stats, battle: started.battle } satisfies SwingResponse);
 
-    const { d100, d10 } = rollSwing(randomInt);
-    const found = findOutcome(tunnel, d10);
+    const { d100, d10 } = rollSwing(randomInt, c.get("realMonth"));
+    const found = findOutcome(tunnel, d10, c.get("realMonth"));
     // Rule 4: the find and the energy are saved together (see energy-action.ts).
     const updated = await spendEnergyAndAdd(c, farmId, SWING_ENERGY, found);
     if (!updated) return apiError(c, 409, "too_tired", TOO_TIRED_TO_MINE);
-    const body: SwingResponse = { roll: d100, d10, d6: null, find: found, stats: toStats(statColumns(updated)) };
+    const body: SwingResponse = { roll: d100, d10, d6: null, find: found, stats: toStats(statColumns(updated), c.get("realMonth")) };
     return c.json(body);
   });
 

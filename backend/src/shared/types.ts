@@ -310,3 +310,22 @@ export interface ApiErrorBody {
 
 /** The header the page sends with every request (rule 6). */
 export const BUILD_HEADER = "X-Peachy-Build";
+
+/** A real-world month, 1 (January) to 12 (December), by the server's clock in UTC. Spec 042. */
+export type RealMonth = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+
+/** This month's blessing (spec 042), or null in a month without one. */
+export interface Blessing {
+  month: RealMonth;
+  /** "Blessing of March". */
+  name: string;
+  /** What it does, in plain words. */
+  text: string;
+}
+
+/** GET /api/v1/blessing. */
+export interface BlessingResponse {
+  blessing: Blessing | null;
+  /** The real month now, so a month without a blessing can still be named. */
+  month: RealMonth;
+}

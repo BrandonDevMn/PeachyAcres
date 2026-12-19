@@ -12,7 +12,7 @@ the user's combat handoff (`docs/ux-handoff/combat/`). Cozy and playful, never g
 ## Decided with the user (2026-12-18)
 
 - **When:** every fish, mine or forage that is allowed (in season, has the tool, has 10 energy)
-  also rolls **a d20; on a 1 a battle starts** (1 in 20). The battle replaces that go's find:
+  also rolls **a d20; on a 1 a battle starts** (1 in 20). *Changed by spec 042 (2026-12-19): 1 to 4 starts one (20%); 1-2 in September, 1-6 in October.* The battle replaces that go's find:
   **the 10 energy is spent once**, nothing is found, no other dice are used.
 - **Enemies** (all the same numbers for now): **6 health.**
 

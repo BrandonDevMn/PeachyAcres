@@ -1,7 +1,8 @@
 import type { RandomInt } from "./character";
 import type { InventoryItem } from "../shared/items";
 import { PONDS, type Pond, type PondId, pondFor } from "../shared/ponds";
-import type { Month } from "../shared/types";
+import type { Month, RealMonth } from "../shared/types";
+import { SEASONAL_FISH_FROM, SEASONAL_FISH_MONTH, findFrom } from "./blessings";
 
 // Fishing, docs/specs/020-fishing.md and 021-seasonal-ponds.md. Pure: no I/O. The route saves
 // what these decide.
@@ -38,16 +39,23 @@ export function rollD6(randomInt: RandomInt): number {
   return randomInt(6) + 1;
 }
 
-/** A cast's dice: the d100, and on a catch the d6 (rule 3.2). */
-export function rollCast(randomInt: RandomInt): { d100: number; d6: number | null } {
+/**
+ * A cast's dice (rule 3.2): the d100, and on a catch whether it is the pond's own fish: a d6 of
+ * 5 or 6 (the d6 is in the answer). Spec 042 moves the catch line in March (41+), and in June the
+ * second roll is a d100 instead, 58 or more (then d6 is null).
+ */
+export function rollCast(randomInt: RandomInt, month: RealMonth = 12): { d100: number; d6: number | null; pondFish: boolean | null } {
   const d100 = rollD100(randomInt);
-  return { d100, d6: d100 >= CATCH_FROM ? rollD6(randomInt) : null };
+  if (d100 < findFrom("fishing", month)) return { d100, d6: null, pondFish: null };
+  if (month === SEASONAL_FISH_MONTH) return { d100, d6: null, pondFish: rollD100(randomInt) >= SEASONAL_FISH_FROM };
+  const d6 = rollD6(randomInt);
+  return { d100, d6, pondFish: d6 >= EXCLUSIVE_FROM };
 }
 
-/** What the dice catch at a pond: nothing on a miss, else a Trout (d6 1-4) or the pond's fish. */
-export function castOutcome(pond: Pond, d6: number | null): InventoryItem | null {
-  if (d6 === null) return null;
-  return { itemId: d6 >= EXCLUSIVE_FROM ? pond.fish : "trout", quantity: 1 };
+/** What a cast catches at a pond: nothing on a miss, else the pond's own fish or a Trout. */
+export function castOutcome(pond: Pond, pondFish: boolean | null): InventoryItem | null {
+  if (pondFish === null) return null;
+  return { itemId: pondFish ? pond.fish : "trout", quantity: 1 };
 }
 
 export type CastRefusal = "out_of_season" | "no_fishing_pole" | "too_tired";

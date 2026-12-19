@@ -1,6 +1,7 @@
 import type { RandomInt } from "./character";
 import type { ItemId } from "../shared/items";
-import type { BattleEvent, BattleStatus, EnemyId } from "../shared/types";
+import type { BattleEvent, BattleStatus, EnemyId, RealMonth } from "../shared/types";
+import { encounterUpTo } from "./blessings";
 
 // Battles, docs/specs/039-battles.md. Pure: no I/O. Every number here is the user's (2026-12-18).
 
@@ -16,17 +17,15 @@ const AT: Record<Activity, EnemyId> = { mining: "rattlebones", fishing: "pond-se
 
 /** Every enemy's health. */
 export const ENEMY_HP = 6;
-/** The d20 roll that starts a battle. */
-export const ENCOUNTER_ON = 1;
 /** The lowest d20 roll that escapes. */
 export const ESCAPE_FROM = 11;
 
 /** Who you meet while doing an activity. Farming has none. */
 export const enemyAt = (activity: Activity): EnemyId => AT[activity];
 
-/** The d20 every allowed gather rolls (rule: a 1 starts a battle). */
+/** The d20 every allowed gather rolls. 1 to 4 starts a battle (spec 042: 1-2 in September, 1-6 in October). */
 export const rollEncounter = (r: RandomInt): number => r(20) + 1;
-export const startsBattle = (d20: number): boolean => d20 === ENCOUNTER_ON;
+export const startsBattle = (d20: number, month: RealMonth = 12): boolean => d20 <= encounterUpTo(month);
 
 /** Your attack: a d4+1, 2 to 5. */
 export const attackDamage = (r: RandomInt): number => r(4) + 2;

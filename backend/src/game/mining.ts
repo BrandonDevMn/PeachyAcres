@@ -1,21 +1,22 @@
 import type { RandomInt } from "./character";
-import { CATCH_FROM, rollD100 } from "./fishing";
+import { rollD100 } from "./fishing";
+import { findFrom, rareFrom } from "./blessings";
 import type { InventoryItem } from "../shared/items";
 import { TUNNELS, type Tunnel } from "../shared/tunnels";
-import type { Month } from "../shared/types";
+import type { Month, RealMonth } from "../shared/types";
 
 // Mining, docs/specs/025-mining.md. Pure: no I/O. A d100, 51 or more finds something (like
 // fishing, spec 020), then a d10 (changed from a d6 on 2026-12-18).
 
 /** Energy one swing costs, found or not. */
 export const SWING_ENERGY = 10;
-/** The d10 roll that finds the tunnel's jewel; below it, Stone. */
+/** The d10 roll that finds the tunnel's jewel; below it, Stone (9 or 10 in July, spec 042). */
 export const JEWEL_ON = 10;
 
-/** A swing's dice: the d100, and on a find (51 or more) the d10. */
-export function rollSwing(randomInt: RandomInt): { d100: number; d10: number | null } {
+/** A swing's dice: the d100, and on a find (51 or more; 41 in May, spec 042) the d10. */
+export function rollSwing(randomInt: RandomInt, month: RealMonth = 12): { d100: number; d10: number | null } {
   const d100 = rollD100(randomInt);
-  return { d100, d10: d100 >= CATCH_FROM ? randomInt(10) + 1 : null };
+  return { d100, d10: d100 >= findFrom("mining", month) ? randomInt(10) + 1 : null };
 }
 
 /** A known tunnel, or null. */
@@ -24,9 +25,9 @@ export function tunnelOf(tunnelId: unknown): Tunnel | null {
 }
 
 /** What a swing finds: nothing on a miss, else Stone (d10 1-9) or the tunnel's jewel (10). */
-export function findOutcome(tunnel: Tunnel, d10: number | null): InventoryItem | null {
+export function findOutcome(tunnel: Tunnel, d10: number | null, month: RealMonth = 12): InventoryItem | null {
   if (d10 === null) return null;
-  return { itemId: d10 >= JEWEL_ON ? tunnel.jewel : "stone", quantity: 1 };
+  return { itemId: d10 >= rareFrom("mining", month) ? tunnel.jewel : "stone", quantity: 1 };
 }
 
 export type SwingRefusal = "out_of_season" | "no_pickaxe" | "too_tired";

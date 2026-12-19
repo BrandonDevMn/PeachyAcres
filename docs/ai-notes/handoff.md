@@ -58,9 +58,11 @@ Last updated: 2026-12-19, end of the session. Update this file at the end of eve
   only Run works. New characters start with nothing (no Gold, no tools); all five tools are free
   starters (pole Gill, pickaxe Rocky, can Petunia, axe Timber, sword Marnie). Existing characters
   kept what they had.
-- **Spec 042 (Draft, 2026-12-18):** monthly blessings ("Blessing of {Month}"). The month list and
-  "+10 points" are decided; the user said "for right now just update specs". Open questions are in
-  the spec. No code yet.
+- **Spec 042 (built 2026-12-19):** monthly blessings, by the real month in UTC. Jan +10% energy max,
+  Feb +10% health max (cut at month's end), Mar/Apr/May fishing/foraging/mining find on 41+, Jun
+  seasonal fish (d100 58+), Jul jewel / Aug discovery on d10 9-10, Sep monsters 1-2, Oct 1-6
+  (usual is now 1-4 on the d20, 20%), Nov seeds start with 1 watered day, Dec none (kept for
+  animals). Shown on the News Board inside Town (GET /api/v1/blessing). Test NOW is now December.
 - **No more version numbers** (spec 009): builds are identified by an automatic stamp (build time
   + short commit) on Settings > Info. Latest work: Settings (Info, Source code link, Delete my
   character). API moved to /api/v1 with error codes and compatibility rules (spec 011, see
@@ -107,7 +109,7 @@ Last updated: 2026-12-19, end of the session. Update this file at the end of eve
   title; v0.12 Peachyville; v0.11 player page and menu pop-ups; v0.09 Crossroads, after setup
   (004), character (003) and passkey sign-in (002); v0.05 the pixel peach app icon; v0.04 removed
   the bottom menu. Issue 001 (iOS bottom gap) is closed: the strip is peach.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 644 frontend and 408 backend;
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 650 frontend and 449 backend;
   coverage 98.5% frontend, 99.4% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
 - The game has no gameplay yet. After sign-in, character and farm setup players land on the
   Crossroads (menu top bar: their icon left, small "Peachy Acres" above the menu name, menu icon

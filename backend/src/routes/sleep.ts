@@ -24,13 +24,14 @@ export function sleepRoutes() {
       .update(characters)
       .set({
         dayCount: sql`${characters.dayCount} + ${SLEEP_DAYS}`,
-        energy: sql`${characters.energyMax}`,
-        health: sql`${characters.healthMax}`,
+        // Spec 042: to this month's maximum (energyMaxFor/healthMaxFor in game/blessings.ts).
+        energy: sql`${characters.energyMax} + (${characters.energyMax} / 10) * ${c.get("realMonth") === 1 ? 1 : 0}`,
+        health: sql`${characters.healthMax} + (${characters.healthMax} / 10) * ${c.get("realMonth") === 2 ? 1 : 0}`,
       })
       .where(eq(characters.farmId, c.get("farmId")))
       .returning();
     if (!row) return apiError(c, 404, "not_found", "No character yet");
-    const body: SleepResponse = { stats: toStats(row), date: dateOf(row.dayCount) };
+    const body: SleepResponse = { stats: toStats(row, c.get("realMonth")), date: dateOf(row.dayCount) };
     return c.json(body);
   });
 
