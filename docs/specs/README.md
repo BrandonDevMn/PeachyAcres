@@ -63,6 +63,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [040 Marnie McKeepsake](040-marnie-mckeepsake.md) | Built (on-device check pending) |
 | [041 Sword and starters](041-sword-and-starters.md) | Built (on-device check pending) |
 | [042 Monthly blessings](042-monthly-blessings.md) | Built (on-device check pending) |
+| [043 Community Center and Mailbox](043-community-center.md) | Draft |
 
 ## Process
 
