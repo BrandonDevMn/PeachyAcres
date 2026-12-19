@@ -27,10 +27,13 @@ describe("test database", () => {
       "auth_challenges",
       "battles", // spec 039
       "characters",
+      "community_gifts", // spec 043
+      "community_weeks", // spec 043
       "farm_profiles",
       "farms",
       "field_slots", // spec 029
       "inventory",
+      "mail", // spec 043
       "passkeys",
       "sessions",
     ]);

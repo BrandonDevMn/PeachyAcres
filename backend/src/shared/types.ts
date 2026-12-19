@@ -329,3 +329,72 @@ export interface BlessingResponse {
   /** The real month now, so a month without a blessing can still be named. */
   month: RealMonth;
 }
+
+// The Community Center and Mailbox, docs/specs/043-community-center.md.
+
+/** This week's town goal. */
+export interface CommunityWeek {
+  /** Monday 00:00 UTC, ms. */
+  startsAt: number;
+  /** The next Monday 00:00 UTC, ms: the week ends just before. */
+  endsAt: number;
+  itemId: "oak-wood" | "stone" | "trout";
+  goal: number;
+  /** Everyone's gifts this week; can go over the goal. */
+  total: number;
+  reached: boolean;
+  /** The loop, which is the medal tier. */
+  tier: number;
+  /** True when last week's goal was missed and the loop started over. */
+  afterMiss: boolean;
+}
+
+export interface CommunityGiver {
+  place: number;
+  userName: string;
+  iconId: string;
+  given: number;
+}
+
+/** GET /api/v1/me/community, and the answer to a gift. */
+export interface CommunityResponse {
+  week: CommunityWeek;
+  /** The top 3 (or fewer). */
+  leaders: CommunityGiver[];
+  /** Your place and amount; place is null until you give. */
+  you: { place: number | null; given: number };
+}
+
+/** POST /api/v1/me/community/gifts. */
+export interface CommunityGiftRequest {
+  quantity: number;
+}
+export interface CommunityGiftResponse extends CommunityResponse {
+  items: import("./items").InventoryItem[];
+}
+
+/** A medal letter from Bonnie McTogether. */
+export interface Letter {
+  id: string;
+  /** 1, 2 or 3. */
+  place: number;
+  tier: number;
+  /** The medal attached. */
+  itemId: import("./items").MedalId;
+  quantity: number;
+  weekStart: number;
+}
+
+/** GET /api/v1/me/mail. */
+export interface MailResponse {
+  letters: Letter[];
+}
+
+/** POST /api/v1/me/mail/takes: take a letter's medal (the letter then goes). */
+export interface MailTakeRequest {
+  letterId: string;
+}
+export interface MailTakeResponse {
+  letters: Letter[];
+  items: import("./items").InventoryItem[];
+}

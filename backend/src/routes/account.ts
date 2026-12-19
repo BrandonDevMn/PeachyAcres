@@ -4,7 +4,7 @@ import { deleteCookie } from "hono/cookie";
 import { SESSION_COOKIE } from "../auth/rules";
 import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
-import { characters, farmProfiles, farms, fieldSlots, inventory, passkeys, sessions, battles } from "../db/schema";
+import { characters, farmProfiles, farms, fieldSlots, inventory, passkeys, sessions, battles, communityGifts, mail } from "../db/schema";
 
 // Delete my character, docs/specs/009-settings.md rule 4: DELETE /api/v1/me (spec 011). Erases
 // this farm only, in one write. Mounted behind the session check.
@@ -16,6 +16,8 @@ export function accountRoutes() {
     const farmId = c.get("farmId");
     await db.batch([
       db.delete(battles).where(eq(battles.farmId, farmId)), // spec 039
+      db.delete(communityGifts).where(eq(communityGifts.farmId, farmId)), // spec 043
+      db.delete(mail).where(eq(mail.farmId, farmId)), // spec 043
       db.delete(fieldSlots).where(eq(fieldSlots.farmId, farmId)), // spec 029
       db.delete(inventory).where(eq(inventory.farmId, farmId)),
       db.delete(farmProfiles).where(eq(farmProfiles.farmId, farmId)),

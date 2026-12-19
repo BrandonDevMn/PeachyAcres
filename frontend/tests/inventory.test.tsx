@@ -95,7 +95,9 @@ describe("AC-6: the grid", () => {
 
   it("has a pixel icon in public/icons for every item, and no others (spec 012)", () => {
     const dir = path.resolve(import.meta.dirname, "../public/icons"); // spec 012
-    expect(readdirSync(dir).filter((f) => f.startsWith("item-")).sort()).toEqual(ITEMS.map(({ id }) => `item-${id}.png`).sort());
+    // Spec 043: plus one picture per medal colour (every tier shares it) and the letter.
+    const extra = ["gold-medal", "silver-medal", "bronze-medal", "letter"].map((id) => `item-${id}.png`);
+    expect(readdirSync(dir).filter((f) => f.startsWith("item-")).sort()).toEqual([...ITEMS.map(({ id }) => `item-${id}.png`), ...extra].sort());
   });
 });
 

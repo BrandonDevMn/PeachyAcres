@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Character, FarmProfile, GameDate } from "@shared/types";
-import { InBattleError, getBattle, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getField, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import { InBattleError, getBattle, getMail, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getField, getHealth, getInventory, getSession, prefetchInventory } from "./api";
 import type { Battle, FieldSlot } from "@shared/types";
 import type { InventoryItem } from "@shared/items";
 import { TAB_ROOT, hidesTabs, tabOf, type Tab } from "./tabs";
@@ -16,6 +16,9 @@ import ActivityScreen from "./components/ActivityScreen";
 import BattleScreen, { ENEMY_NAMES } from "./components/BattleScreen";
 import MerchantScreen, { forgetShops } from "./components/MerchantScreen";
 import { NewsBoardScreen } from "./components/NewsBoardScreen";
+import CommunityScreen from "./components/CommunityScreen";
+import MailboxScreen from "./components/MailboxScreen";
+import { BONNIE } from "./community";
 import FieldScreen, { forgetField } from "./components/FieldScreen";
 import { fishingAt, foragingAt, miningAt } from "./activities";
 import { GILL_MCREEL, MARNIE_MCKEEPSAKE, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE, TIMBER_MCSTUMP } from "./merchants";
@@ -117,6 +120,9 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       .then((b) => setBattle(b))
       .catch(() => {});
   }, [status]);
+  // Spec 043 rule 8: how many letters wait in the Mailbox, for the Farm tab's badge. Read when the
+  // game opens and on the Crossroads and farm; a failed read just leaves the badge as it was.
+  const [mailCount, setMailCount] = useState(0);
   const goOffline = useCallback(
     () => setStatus((now) => (now === "outdated" || now === "slowDown" ? now : "offline")),
     [],
@@ -211,6 +217,13 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     };
   }, [status, page, showItems]);
 
+  useEffect(() => {
+    if (status !== "online" || (page !== "crossroads" && page !== "farm")) return;
+    getMail()
+      .then((m) => setMailCount(m.letters.length))
+      .catch(() => {});
+  }, [status, page]);
+
   // Spec 022 rule 4: the night lasts about 2 seconds (longer only if the server is slow).
   // Spec 034 rule 6: a tap on the night ends its wait (the server's answer is still awaited).
   const wake = useRef<(() => void) | null>(null);
@@ -281,7 +294,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         player,
         gold,
         back: config.parent && back ? { name: back.name, ariaLabel: back.ariaLabel, onClick: () => go(config.parent!) } : undefined,
-        tabs: hidesTabs(page) ? undefined : { current: tab, farmIconId: farm?.iconId ?? "cottage", onSelect: selectTab },
+        tabs: hidesTabs(page) ? undefined : { current: tab, farmIconId: farm?.iconId ?? "cottage", onSelect: selectTab, badges: { farm: mailCount } },
         scrollKey: `${tab}:${page}`,
       }
     : undefined;
@@ -560,9 +573,16 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 <MenuItemRow iconSrc={personIcon("marnie")} name="Marnie McKeepsake" description="Buys battle keepsakes" onClick={() => go("marnie")} />
               </li>
               <li>
+                <MenuItemRow iconSrc={personIcon("bonnie")} name={BONNIE.name} description={BONNIE.menuLine} onClick={() => go("community")} />
+              </li>
+              <li>
                 <MenuItemRow iconSrc={menuIcon("news-board")} name="News Board" description="This month's blessing" onClick={() => go("news")} />
               </li>
             </ul>
+          ) : page === "community" ? (
+            <CommunityScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
+          ) : page === "mailbox" ? (
+            <MailboxScreen onItems={showItems} onLetters={setMailCount} onOffline={goOffline} onToast={showToast} />
           ) : page === "news" ? (
             <NewsBoardScreen onOffline={goOffline} />
           ) : page === "gill" || page === "rocky" || page === "petunia" || page === "timber" || page === "marnie" ? (
@@ -595,6 +615,15 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                     name="Sleep"
                     description="Rest until tomorrow"
                     onClick={askToSleep}
+                  />
+                </li>
+                {/* Spec 043: the Mailbox, with how many letters wait. */}
+                <li>
+                  <MenuItemRow
+                    iconSrc={menuIcon("mailbox")}
+                    name="Mailbox"
+                    description={mailCount === 0 ? "No new letters" : mailCount === 1 ? "1 new letter" : `${mailCount} new letters`}
+                    onClick={() => go("mailbox")}
                   />
                 </li>
               </ul>

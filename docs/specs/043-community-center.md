@@ -1,6 +1,6 @@
 # 043 Community Center and Mailbox
 
-**Status:** Draft
+**Status:** Built (2026-12-19; on-device check pending)
 **Last updated:** 2026-12-19
 
 ## Goal
@@ -62,7 +62,7 @@ three givers get medals, delivered as letters to a new Mailbox on their farm.
 - Art (delivered 2026-12-19): person-bonnie-mctogether, menu-community-center, menu-mailbox,
   item-letter, item-gold-medal, item-silver-medal, item-bronze-medal.
 
-## Rules (proposed, to confirm)
+## Rules (approved 2026-12-19)
 
 1. **Where:** Bonnie is a row in Peachyville after Marnie (before the News Board). The Mailbox is
    a row on the Farm page under Sleep.
@@ -78,7 +78,47 @@ three givers get medals, delivered as letters to a new Mailbox on their farm.
 8. **New mail badge:** a dot with the number of letters on the Farm tab and the Mailbox row.
 9. **The countdown:** "Ends Sunday" while more than a day is left, then "Ends in 5h" style.
 
-## Open questions
+## API
 
-1. Approve the proposed rules above, and the shortened menu line.
+| Method | Path | Request | Response | Errors |
+| ------ | ---- | ------- | -------- | ------ |
+| GET | `/api/v1/me/community` | | 200 `CommunityResponse` (week, top 3, you) | 404 no character |
+| POST | `/api/v1/me/community/gifts` | `{ quantity }` | 200 `CommunityResponse` + `items` | 400, 404, 409 `not_enough` |
+| GET | `/api/v1/me/mail` | | 200 `{ letters }` | |
+| POST | `/api/v1/me/mail/takes` | `{ letterId }` | 200 `{ letters, items }` | 400, 404 |
+
+Medals are Bag items `gold-medal-N`, `silver-medal-N`, `bronze-medal-N` (N = tier), sorted after
+every other item. No shop buys them.
+
+## Data
+
+Migration 0010 (applied live 2026-12-19 before the code): `community_weeks` (one row per week,
+made by the first call of the week), `community_gifts`, and `mail` with a unique index on
+(farm, week) so a week's medal can't be sent twice. Deleting an account deletes its gifts and mail.
+
+## Acceptance criteria
+
+- [x] AC-1: The first week asks for 20 Oak Wood at tier 1; three met weeks give wood, stone, trout,
+  then 30 Oak Wood at tier 2 (20, 30, 45, 68 ...).
+- [x] AC-2: Gifts take everything offered, even past the goal, only this week's item, only what you
+  have; giving works during a battle.
+- [x] AC-3: Ranks by amount; a tie goes to whoever reached it first; the board shows the top 3 and
+  your place with character names and pictures only.
+- [x] AC-4: A met week sends Gold, Silver, Bronze letters at its tier to the top 3 (fewer givers,
+  fewer letters), once, on the first call after it ends.
+- [x] AC-5: A missed week, or one nobody played, sends none and restarts at 20 Oak Wood; Bonnie
+  says her missed line all that week.
+- [x] AC-6: The Mailbox row on the farm and a badge on the Farm tab count letters; opening one
+  shows Bonnie's letter; Take moves the medal to the Bag (stacking) and the letter goes.
+- [x] AC-7: Medals show in the Bag under Medals as "Gold Community Medal · Tier 1", can't be sold.
+- [x] AC-8: Bonnie's page: her line, the goal and bar, Give with − / +, the board, the countdown.
+
+Tests: `backend/tests/game/community.test.ts`, `backend/tests/routes/community-center.test.ts`,
+`frontend/tests/community-center.test.tsx`.
+
+## Notes from building
+
+- Found and fixed a live bug on the way: selling exactly half a stack lost the other half
+  (`docs/ai-notes/bugs.md`, 2026-12-19). The gift uses the fixed order.
+- The Mailbox count is read on the Crossroads and the farm; a failed read leaves the badge as it was.
 

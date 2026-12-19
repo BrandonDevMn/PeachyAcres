@@ -58,7 +58,7 @@ describe("AC-1: the Sleep row", () => {
   it("shows on the farm page with the bed icon; the pop-up mentions sleep", async () => {
     fakeServer();
     await atFarm();
-    const row = within(screen.getByRole("list", { name: "Farm" })).getByRole("button");
+    const row = within(screen.getByRole("list", { name: "Farm" })).getAllByRole("button")[0]!; // then the Mailbox (spec 043)
     expect(row).toHaveTextContent("Sleep");
     expect(row).toHaveTextContent("Rest until tomorrow");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-sleep.png");

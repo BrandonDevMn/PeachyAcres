@@ -33,7 +33,7 @@ export interface MenuBar {
   /** Rule 5: the way back to the parent page, if there is one. */
   back?: { name: string; ariaLabel: string; onClick: () => void };
   /** Rule 4: the tab bar, unless this page hides it. */
-  tabs?: { current: Tab; farmIconId: string; onSelect: (tab: Tab) => void };
+  tabs?: { current: Tab; farmIconId: string; onSelect: (tab: Tab) => void; /** Spec 043 rule 8: a count on a tab (new letters on Farm). */ badges?: Partial<Record<Tab, number>> };
   /** Rule 4: each page keeps its own scroll position. */
   scrollKey?: string;
 }
@@ -194,6 +194,7 @@ export default function AppShell({
           <div className="flex">
             {TABS.map((tab) => {
               const selected = tab === menu.tabs!.current;
+              const badge = menu.tabs!.badges?.[tab] ?? 0;
               return (
                 <button
                   key={tab}
@@ -203,8 +204,16 @@ export default function AppShell({
                   className={`flex min-h-11 min-h-14 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 pt-1 text-xs font-semibold ${selected ? "text-peach-600" : "text-bark/70"}`}
                 >
                   <span
-                    className={`flex h-8 w-12 items-center justify-center rounded-full ${selected ? "bg-peach-100" : ""}`}
+                    className={`relative flex h-8 w-12 items-center justify-center rounded-full ${selected ? "bg-peach-100" : ""}`}
                   >
+                    {badge > 0 && (
+                      <span
+                        data-testid={`badge-${tab}`}
+                        className="absolute -top-1 right-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-peach-600 px-1 text-[11px] font-bold leading-none text-white"
+                      >
+                        {badge}
+                      </span>
+                    )}
                     <img
                       src={tabIcon(tab, menu, menu.tabs!.farmIconId)}
                       alt=""
@@ -214,6 +223,7 @@ export default function AppShell({
                     />
                   </span>
                   {TAB_LABEL[tab]}
+                  {badge > 0 && <span className="sr-only">, {badge === 1 ? "1 new letter" : `${badge} new letters`}</span>}
                 </button>
               );
             })}

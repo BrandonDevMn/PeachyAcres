@@ -117,3 +117,40 @@ export const battles = sqliteTable("battles", {
   createdAt: integer("created_at").notNull(),
   updatedAt: integer("updated_at").notNull(),
 });
+
+// Community Center and Mailbox, docs/specs/043-community-center.md and migrations/0010.
+export const communityWeeks = sqliteTable("community_weeks", {
+  weekStart: integer("week_start").primaryKey(),
+  loop: integer("loop").notNull(),
+  step: integer("step").notNull(),
+  itemId: text("item_id").notNull(),
+  goal: integer("goal").notNull(),
+  afterMiss: integer("after_miss").notNull().default(0),
+  settled: integer("settled").notNull().default(0),
+});
+
+export const communityGifts = sqliteTable("community_gifts", {
+  id: text("id").primaryKey(),
+  weekStart: integer("week_start").notNull(),
+  farmId: text("farm_id")
+    .notNull()
+    .references(() => farms.id),
+  quantity: integer("quantity").notNull(),
+  createdAt: integer("created_at").notNull(),
+});
+
+export const mail = sqliteTable(
+  "mail",
+  {
+    id: text("id").primaryKey(),
+    farmId: text("farm_id")
+      .notNull()
+      .references(() => farms.id),
+    weekStart: integer("week_start").notNull(),
+    place: integer("place").notNull(),
+    itemId: text("item_id").notNull(),
+    quantity: integer("quantity").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [uniqueIndex("mail_one_per_week").on(t.farmId, t.weekStart)],
+);

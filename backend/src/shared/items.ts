@@ -43,7 +43,41 @@ export const ITEMS = [
 
 export type ItemId = (typeof ITEMS)[number]["id"];
 
+// Community medals, docs/specs/043-community-center.md: a colour and a tier, which has no top
+// ("gold-medal-2"), so they are a pattern rather than entries in ITEMS. They come after ITEMS in
+// the Bag: gold, silver, bronze, each by tier.
+export const MEDAL_COLORS = ["gold", "silver", "bronze"] as const;
+export type MedalColor = (typeof MEDAL_COLORS)[number];
+export type MedalId = `${MedalColor}-medal-${number}`;
+/** Anything that can be in the Bag. */
+export type BagItemId = ItemId | MedalId;
+
+const MEDAL = /^(gold|silver|bronze)-medal-([1-9][0-9]{0,5})$/;
+
+export const medalId = (color: MedalColor, tier: number): MedalId => `${color}-medal-${tier}`;
+
+/** A medal's colour and tier, or null for anything else. */
+export function medalOf(id: unknown): { color: MedalColor; tier: number } | null {
+  const match = typeof id === "string" ? MEDAL.exec(id) : null;
+  return match ? { color: match[1] as MedalColor, tier: Number(match[2]) } : null;
+}
+
+const COLOR_NAME: Record<MedalColor, string> = { gold: "Gold", silver: "Silver", bronze: "Bronze" };
+
+/** An item's name; a medal's is "Gold Community Medal · Tier 2". */
+export function itemName(id: BagItemId): string {
+  const medal = medalOf(id);
+  if (medal) return `${COLOR_NAME[medal.color]} Community Medal · Tier ${medal.tier}`;
+  return ITEMS.find((i) => i.id === id)?.name ?? id;
+}
+
+/** The picture an item uses: a medal's colour picture ("gold-medal"), else its own id. */
+export function itemPicture(id: BagItemId): string {
+  const medal = medalOf(id);
+  return medal ? `${medal.color}-medal` : id;
+}
+
 export interface InventoryItem {
-  itemId: ItemId;
+  itemId: BagItemId;
   quantity: number;
 }

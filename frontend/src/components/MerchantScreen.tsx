@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ITEMS, type InventoryItem } from "@shared/items";
+import { ITEMS, type InventoryItem, type ItemId } from "@shared/items";
 import type { MerchantResponse, Month } from "@shared/types";
 import { buyFrom, getInventory, getMerchant, sellTo } from "../api";
 import { itemIcon, personIcon } from "../icons";
@@ -71,7 +71,7 @@ export default function MerchantScreen({
     if (items && prices) lastShops.set(merchant.id, { prices, stock, items });
   }, [items, prices, stock, onItems]);
 
-  const sell = async (itemId: InventoryItem["itemId"], quantity: number) => {
+  const sell = async (itemId: ItemId, quantity: number) => {
     if (busy) return;
     setBusy(true);
     try {
@@ -91,7 +91,7 @@ export default function MerchantScreen({
   };
 
   // Spec 027: take a starter tool. Spec 030: buy seeds for Gold.
-  const take = async (itemId: InventoryItem["itemId"], quantity = 1, paid = false) => {
+  const take = async (itemId: ItemId, quantity = 1, paid = false) => {
     if (busy) return;
     setBusy(true);
     try {
@@ -229,7 +229,7 @@ export default function MerchantScreen({
                       </div>
                       <div className="flex items-center justify-between gap-2">
                         <QuantityPicker value={n} max={quantity} name={NAMES[itemId]!} disabled={locked} onChange={(v) => setCount(itemId, v)} />
-                        <button type="button" disabled={locked} onClick={() => void sell(itemId, n)} className={`${primary} flex-1`}>
+                        <button type="button" disabled={locked} onClick={() => void sell(itemId as ItemId, n) /* wares are only items this shop prices */} className={`${primary} flex-1`}>
                           Sell {n} for {price * n} Gold
                         </button>
                       </div>

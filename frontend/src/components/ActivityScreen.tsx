@@ -76,7 +76,7 @@ export default function ActivityScreen({
   }, []);
 
   const hasTool = items === null ? null : items.some((i) => i.itemId === activity.tool && i.quantity >= 1);
-  const inBag = (items ?? []).filter((i) => activity.bag.includes(i.itemId)).reduce((n, i) => n + i.quantity, 0);
+  const inBag = (items ?? []).filter((i) => (activity.bag as readonly string[]).includes(i.itemId)).reduce((n, i) => n + i.quantity, 0);
   const energy = stats?.energy.current ?? 0;
   const left = Math.floor(energy / ACT_ENERGY);
   const blocked = hasTool === false ? "tool" : energy < ACT_ENERGY ? "energy" : null;

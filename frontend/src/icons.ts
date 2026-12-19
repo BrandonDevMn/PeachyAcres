@@ -1,6 +1,6 @@
 import { FARM_ICONS } from "@shared/farm-icons";
 import { ICON_IDS } from "@shared/icons";
-import { ITEMS } from "@shared/items";
+import { ITEMS, type BagItemId, itemPicture } from "@shared/items";
 import { PONDS, type PondId } from "@shared/ponds";
 import { TUNNELS, type TunnelId } from "@shared/tunnels";
 import { WOODLANDS, type WoodlandId } from "@shared/woodlands";
@@ -37,6 +37,9 @@ export const MENU_ICONS = [
   "shiverpine-forest",
   // Spec 042.
   "news-board",
+  // Spec 043.
+  "community-center",
+  "mailbox",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 
@@ -49,7 +52,7 @@ export const GAME_ICONS = ["moon", "blessing"] as const;
 export type GameIcon = (typeof GAME_ICONS)[number];
 
 /** People of Peachyville: Gill McReel, docs/specs/023-gill-mcreel.md. */
-export const PEOPLE_ICONS = ["gill", "rocky", "petunia", "timber", "marnie"] as const;
+export const PEOPLE_ICONS = ["gill", "rocky", "petunia", "timber", "marnie", "bonnie"] as const;
 export type PersonIcon = (typeof PEOPLE_ICONS)[number];
 
 /** Action animation frames, docs/specs/028-action-animations.md: 4 per action. */
@@ -75,6 +78,9 @@ export const FIELD_ICONS = [
 ] as const;
 export type FieldIcon = (typeof FIELD_ICONS)[number];
 
+/** Item pictures that aren't one item each, docs/specs/043-community-center.md: a medal's picture serves every tier. */
+export const EXTRA_ITEM_ICONS = ["gold-medal", "silver-medal", "bronze-medal", "letter"] as const;
+
 /** The months, docs/specs/019-calendar.md. */
 export const MONTH_ICONS = ["sprong", "soomer", "fumble", "winturr"] as const;
 export type MonthIcon = (typeof MONTH_ICONS)[number];
@@ -89,6 +95,7 @@ export type IconName =
   | `field-${FieldIcon}`
   | `enemy-${EnemyIcon}`
   | `item-${(typeof ITEMS)[number]["id"]}`
+  | `item-${(typeof EXTRA_ITEM_ICONS)[number]}`
   | `farm-${(typeof FARM_ICONS)[number]["id"]}`
   | `character-${(typeof ICON_IDS)[number]}`;
 
@@ -103,6 +110,7 @@ export const ALL_ICONS: readonly string[] = [
   ...FIELD_ICONS.map((id) => `field-${id}`),
   ...ENEMY_ICONS.map((id) => `enemy-${id}`),
   ...ITEMS.map(({ id }) => `item-${id}`),
+  ...EXTRA_ITEM_ICONS.map((id) => `item-${id}`),
   ...FARM_ICONS.map(({ id }) => `farm-${id}`),
   ...ICON_IDS.map((id) => `character-${id}`),
 ];
@@ -128,6 +136,7 @@ export const personIcon = (id: PersonIcon) => iconSrc(`person-${id}`);
 export const gameIcon = (id: GameIcon) => iconSrc(`game-${id}`);
 export const monthIcon = (id: MonthIcon) => iconSrc(`month-${id}`);
 export const statIcon = (id: StatIcon) => iconSrc(`stat-${id}`);
-export const itemIcon = (id: string) => `/icons/item-${id}.png`;
+/** An item's picture; every tier of a medal shares its colour's picture (spec 043). */
+export const itemIcon = (id: string) => `/icons/item-${itemPicture(id as BagItemId)}.png`;
 export const farmIcon = (id: string) => `/icons/farm-${id}.png`;
 export const characterIcon = (id: string) => `/icons/character-${id}.png`;

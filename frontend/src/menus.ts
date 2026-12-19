@@ -122,6 +122,19 @@ export const TIMBER: MenuInfo = {
   info: "A burly, good-natured lumberjack who buys wood and unusual woodland discoveries. Timber claims he can identify any tree by licking its bark. He is terrified of squirrels and refuses to explain why.",
 };
 
+// The Community Center's Bonnie McTogether and the farm's Mailbox, docs/specs/043-community-center.md.
+export const BONNIE_INFO: MenuInfo = {
+  name: "Bonnie McTogether",
+  aboutLabel: "About Bonnie McTogether",
+  info: "Bonnie is an enthusiastic community organizer who believes anything can be accomplished with teamwork, a clipboard and a plate of cookies. She keeps a scrapbook of every town achievement and insists on throwing a celebration whenever someone donates the first log of the week. Her emergency confetti cupboard is considerably larger than her actual office.",
+};
+
+export const MAILBOX: MenuInfo = {
+  name: "Mailbox",
+  aboutLabel: "About the Mailbox",
+  info: "Letters for you arrive here, like Bonnie's medals for a top-3 week. Open a letter and tap Take to put what's inside in your Bag.",
+};
+
 // The Town News Board, docs/specs/042-monthly-blessings.md.
 export const NEWS_BOARD: MenuInfo = {
   name: "News Board",
@@ -173,7 +186,7 @@ export const PETUNIA: MenuInfo = {
 
 export const SOURCE_CODE_URL = "https://github.com/BrandonDevMn/PeachyAcres";
 
-export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "mining" | "tunnel" | "rocky" | "petunia" | "woods" | "woodland" | "timber" | "marnie" | "news" | "battle" | "inventory" | "profile" | "settings" | "info";
+export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "mining" | "tunnel" | "rocky" | "petunia" | "woods" | "woodland" | "timber" | "marnie" | "news" | "community" | "mailbox" | "battle" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   info: MenuInfo;
@@ -203,6 +216,8 @@ export const PAGES: Record<Page, PageConfig> = {
   timber: { info: TIMBER, iconSrc: personIcon("timber"), parent: "peachyville" },
   marnie: { info: MARNIE, iconSrc: personIcon("marnie"), parent: "peachyville" }, // spec 040
   news: { info: NEWS_BOARD, iconSrc: menuIcon("news-board"), parent: "peachyville" }, // spec 042
+  community: { info: BONNIE_INFO, iconSrc: personIcon("bonnie"), parent: "peachyville" }, // spec 043
+  mailbox: { info: MAILBOX, iconSrc: menuIcon("mailbox"), parent: "farm" }, // spec 043
   // Spec 039: no back button; a battle ends by winning, running or losing.
   battle: { info: BATTLE, iconSrc: menuIcon("crossroads") },
   inventory: { info: INVENTORY, iconSrc: menuIcon("inventory") },
@@ -232,4 +247,5 @@ export const BACK_TO: Partial<Record<Page, { name: string; description: string; 
   peachyville: { name: "Peachyville", description: "Back to town", ariaLabel: "Back to Peachyville" },
   mining: { name: "Go mining", description: "Back to the tunnels", ariaLabel: "Back to Go mining" },
   woods: { name: "The Woods", description: "Back to the woodlands", ariaLabel: "Back to The Woods" },
+  farm: { name: "Your farm", description: "Back to your farm", ariaLabel: "Back to your farm" }, // spec 043
 };

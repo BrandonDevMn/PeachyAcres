@@ -21,7 +21,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import type { InventoryItem } from "@shared/items";
@@ -332,6 +332,36 @@ export function takeInventory(): Promise<InventoryItem[]> {
   const early = prefetchedInventory;
   prefetchedInventory = null;
   return early ? early.catch(() => getInventory()) : getInventory();
+}
+
+// The Community Center and Mailbox, docs/specs/043-community-center.md.
+
+export async function getCommunity(): Promise<CommunityResponse> {
+  const res = await apiFetch("/me/community");
+  if (!res.ok) throw new Error(`Community failed: ${res.status}`);
+  return (await res.json()) as CommunityResponse;
+}
+
+/** Give some of this week's item: the new standings and Bag, or "not enough" (the screen re-reads). */
+export async function giveToCommunity(quantity: number): Promise<{ kind: "given"; answer: CommunityGiftResponse } | { kind: "not_enough" }> {
+  const res = await post("/me/community/gifts", { quantity });
+  if (res.status === 409) return { kind: "not_enough" };
+  if (!res.ok) throw new Error(`Gift failed: ${res.status}`);
+  return { kind: "given", answer: (await res.json()) as CommunityGiftResponse };
+}
+
+export async function getMail(): Promise<MailResponse> {
+  const res = await apiFetch("/me/mail");
+  if (!res.ok) throw new Error(`Mail failed: ${res.status}`);
+  return (await res.json()) as MailResponse;
+}
+
+/** Take a letter's medal: the letters left and the Bag, or "gone" if it was already taken. */
+export async function takeLetter(letterId: string): Promise<{ kind: "taken"; answer: MailTakeResponse } | { kind: "gone" }> {
+  const res = await post("/me/mail/takes", { letterId });
+  if (res.status === 404) return { kind: "gone" };
+  if (!res.ok) throw new Error(`Take failed: ${res.status}`);
+  return { kind: "taken", answer: (await res.json()) as MailTakeResponse };
 }
 
 /** This month's blessing (spec 042; no session needed). */

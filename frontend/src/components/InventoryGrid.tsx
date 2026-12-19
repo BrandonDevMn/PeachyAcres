@@ -1,4 +1,4 @@
-import { ITEMS, type InventoryItem, type ItemId } from "@shared/items";
+import { type InventoryItem, itemName } from "@shared/items";
 import { useEffect, useState } from "react";
 import { getMerchant, takeInventory } from "../api";
 import { itemIcon } from "../icons";
@@ -10,7 +10,6 @@ import Sheet from "./Sheet";
 // The server sends the items; this shows them in categories (Gold is in the HUD), and tapping
 // one tells what the game knows about it.
 
-const NAMES: Record<string, string> = Object.fromEntries(ITEMS.map((i) => [i.id, i.name]));
 const BUYER_NAME = { gill: "Gill", rocky: "Rocky", petunia: "Petunia", timber: "Timber", marnie: "Marnie" } as const;
 
 export default function InventoryGrid({
@@ -95,7 +94,7 @@ export default function InventoryGrid({
           <li key={item.itemId}>
             <button
               type="button"
-              aria-label={`${NAMES[item.itemId]}, ${item.quantity}`}
+              aria-label={`${itemName(item.itemId)}, ${item.quantity}`}
               onClick={() => show(item)}
               className="flex min-h-11 min-w-11 w-full flex-col items-center gap-1 rounded-2xl bg-card p-2 shadow-sm"
             >
@@ -105,7 +104,7 @@ export default function InventoryGrid({
                   {item.quantity}
                 </span>
               </span>
-              <span className="text-center text-sm font-semibold">{NAMES[item.itemId]}</span>
+              <span className="text-center text-sm font-semibold">{itemName(item.itemId)}</span>
             </button>
           </li>
         ))}
@@ -117,10 +116,10 @@ export default function InventoryGrid({
             <div className="flex flex-col items-center gap-2">
               <img src={itemIcon(open.itemId)} alt="" width={96} height={96} className="h-24 w-24 rounded-2xl bg-peach-100" />
               <h2 id="item-sheet-title" className="font-rounded text-xl font-bold">
-                {NAMES[open.itemId]} ×{open.quantity}
+                {itemName(open.itemId)} ×{open.quantity}
               </h2>
               <p className="text-sm font-semibold text-bark/70">{CATEGORY_NAME[categoryOf(open.itemId)!]}</p>
-              <p data-testid="item-origin">{originOf(open.itemId as ItemId)}</p>
+              <p data-testid="item-origin">{originOf(open.itemId)}</p>
               {buyer && price !== null && (
                 <p data-testid="item-price" className="font-semibold">
                   {price === undefined ? "Asking the shop…" : `${BUYER_NAME[buyer]} pays ${price} Gold each`}

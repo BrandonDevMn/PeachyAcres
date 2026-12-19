@@ -34,6 +34,12 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
       env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 3, 'strawberry', 0, 2, 3)").bind(farmId),
     ]);
     await env.DB.prepare("update characters set energy = 70, day_count = 5 where farm_id = ?").bind(farmId).run();
+    // Spec 043: a gift this week and a medal letter.
+    await env.DB.batch([
+      env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'oak-wood', 2)").bind(farmId),
+      env.DB.prepare("insert into community_gifts (id, week_start, farm_id, quantity, created_at) values (?, 0, ?, 1, 0)").bind(`gift-${farmId}`, farmId),
+      env.DB.prepare("insert into mail (id, farm_id, week_start, place, item_id, quantity, created_at) values (?, ?, 0, 1, 'gold-medal-1', 1, 0)").bind(`letter-${farmId}`, farmId),
+    ]);
   }
   if (level === "full") {
     expect((await call(app, "POST", "/api/v1/me/farm", cookie, { name: farmName.name, iconId: "cottage" })).status).toBe(201);
@@ -41,7 +47,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   return { cookie, farmId, userName, farmName: farmName.name };
 }
 
-const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots"] as const;
+const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail"] as const;
 
 /** Every row of a player's, in every table that has one. */
 async function rowsOf(farmId: string) {
@@ -108,6 +114,11 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/marnie/purchases", a: "full", body: () => ({ itemId: "bone" }) },
   // Spec 039. A has no battle; B's must stay untouched.
   { method: "GET", path: "/api/v1/me/battle", a: "full" },
+  // Spec 043: the Community Center and the Mailbox. B's letter must stay B's.
+  { method: "GET", path: "/api/v1/me/community", a: "full" },
+  { method: "POST", path: "/api/v1/me/community/gifts", a: "full", body: () => ({ quantity: 1 }) },
+  { method: "GET", path: "/api/v1/me/mail", a: "full" },
+  { method: "POST", path: "/api/v1/me/mail/takes", a: "full", body: (_a, b) => ({ letterId: `letter-${b.farmId}` }) },
   { method: "POST", path: "/api/v1/me/battle/turns", a: "full", body: () => ({ battleId: "b-battle", turn: 0, requestId: "r1", action: "attack" }) },
 ];
 

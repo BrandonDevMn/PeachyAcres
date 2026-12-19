@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { authRoutes } from "./auth/routes";
 import { type AuthEnv, requireSession } from "./auth/session";
 import { blessingMonth, blessingRoutes } from "./routes/blessing";
+import { communityRoutes, mailRoutes } from "./routes/community";
 import { getDb } from "./db/client";
 import type { RandomInt } from "./game/character";
 import { apiError } from "./http/errors";
@@ -94,6 +95,8 @@ export function createApp(
   me.route("/timber", merchantRoutes("timber")); // spec 038
   me.route("/marnie", merchantRoutes("marnie")); // spec 040
   me.route("/foraging", foragingRoutes(randomInt, battleInt, now)); // spec 037
+  me.route("/community", communityRoutes(now)); // spec 043
+  me.route("/mail", mailRoutes(now)); // spec 043
   v1.route("/me", me);
 
   app.route("/api/v1", v1);
