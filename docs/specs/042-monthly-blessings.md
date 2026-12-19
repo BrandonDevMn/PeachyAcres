@@ -24,29 +24,38 @@ future animal-related blessing.
   | June | Seasonal fish 10% more likely | On a catch, the pond's own fish 43% (was 5–6 on a d6, 33%) |
   | July | Seasonal jewel 10% more likely | On a find, d10 **9–10** is the jewel: 20% (was 10 only) |
   | August | Seasonal woodland discovery 10% more likely | On a find, d10 **9–10** is the discovery: 20% (was 10 only) |
-  | September | 10% fewer monsters | No battles this month (5% − 10 points is below 0) |
-  | October | 10% more monsters | d20 **1–3** starts a battle: 15% (was 1 only, 5%) |
-  | November | Crops grow 10% faster | Ripe after **9** watered days (was 10) |
+  | September | 10% fewer monsters | d20 **1–2** starts a battle: 10% (new usual is 20%, below) |
+  | October | 10% more monsters | d20 **1–6** starts a battle: 30% |
+  | November | Crops grow 10% faster | A seed planted in November starts with 1 watered day (so 9 more) |
   | December | None for now | Kept for a future animal blessing (e.g. cows giving milk) |
 
 - **"10%" means +10 percentage points** (the user's choice), applied to the chance as it is
   today.
 
+- **The month is the server's, in UTC** (the same moment for everyone).
+- **Monsters change every month (changes spec 039):** the usual chance goes from 5% to **20%**
+  (a d20 of **1–4** starts a battle). September makes it 10%, October 30%.
+- **January and February raise the maximum:** energy is 110/110 in January, health 11/11 in
+  February. When the month ends, anything above the usual maximum is **cut** to it (110 → 100,
+  11 → 10).
+- **November:** a seed planted in November starts at 1 watered day instead of 0 and keeps that
+  head start even if it ripens in December. Crops planted in other months aren't changed.
+- **Where it shows:** a **News Board inside Town**, listed with the shops. Its top post is
+  always this month's blessing; more posts may come later. Nothing in the top bar, and no
+  morning-screen announcement. The board has its own art (the user supplies it).
+
 ## Rules (proposed, to confirm)
 
 1. **The server decides the month** and applies the blessing in its rules (game files stay pure:
    the month is passed in, like "now"). The app only shows it.
-2. **Where it shows:** a small "✦ Blessing of March" line under the date in the top bar. Tapping
-   it opens a sheet saying what it does this month, in plain words ("Fishing finds something more
-   often this month: 60% instead of 50%."). December shows nothing until it has a blessing.
+2. **The board's post** names the blessing and says what it does in plain words ("Fishing finds
+   something more often this month: 60% instead of 50%."). In December it says there is no
+   blessing this month.
 3. **Only the month's own effect changes**; everything else is as in specs 020 to 041.
-4. **Energy and health months:** sleeping fills to the bonus amount; the bars show it (for
-   example 110/100). When the month ends, nothing is taken away; the next sleep fills to the
-   usual maximum.
-5. **June's seasonal fish:** a d6 can't give 43%, so in June the catch's second roll is a d100:
+4. **June's seasonal fish:** a d6 can't give 43%, so in June the catch's second roll is a d100:
    58 or more is the pond's own fish.
-6. **Crops in November:** a crop planted in October and still growing ripens at 9 watered days
-   once November starts; one planted in November that's still growing on December 1 needs 10.
+5. **The cut at month's end** happens the next time the server reads the character after the
+   month changes (no timers).
 
 ## Data
 
@@ -62,12 +71,15 @@ Existing answers keep their shapes; the dice inside them follow the month.
 
 ## Open questions
 
-1. **Whose clock decides the month:** the server's (UTC, the same for everyone; a player in the
-   US sees the new month in the evening of the last day) or the player's own time zone?
-2. **Energy and health months:** does the bar's maximum become 110 (110/110), or is it a bonus
-   above it (110/100)?
-3. **September:** with +10 points, monsters drop from 5% to 0%, so there are no battles at all
-   that month. Is that what you want, or a smaller cut (e.g. a d20 of 1 only on a second roll)?
-4. **The morning screen:** should it also announce the blessing on the first day of a new real
-   month?
-5. Confirm the order: September fewer monsters, November faster crops, December empty.
+1. The proposed rules above (post wording, June's d100, when the cut happens).
+2. The board's art (request below).
+
+## Art request
+
+Same style and rules as `docs/art/brief.md`: pixel art for 48 x 48, at most 32 colours, dark
+brown outline.
+
+| Name | What it shows |
+| ---- | ------------- |
+| place-news-board | A wooden town notice board on two posts with a little shingled roof, a few pinned papers; one paper at the top has a small gold star. Fills its square like the other place icons. |
+| icon-blessing | A small gold four-pointed sparkle, on magenta, for the blessing post. |
