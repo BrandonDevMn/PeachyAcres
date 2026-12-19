@@ -3,6 +3,8 @@
 **Status:** Built (2026-12-19; on-device check pending)
 **Last updated:** 2026-12-19
 
+> **Changed by 056** (2026-12-19): Walter also builds dog beds (50 Oak Wood + 50 Gold, doubling).
+
 ## Goal
 
 A carpenter in Peachyville builds barns. Barns get their own menu on the farm, like Plots. Each

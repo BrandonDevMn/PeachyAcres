@@ -281,9 +281,16 @@ export const BLACKJACK_INFO: MenuInfo = {
   info: "Each hand costs 2 Gold and 5 energy. Get closer to 21 than the dealer without going over. Hit takes a card, Stand ends your turn; the dealer draws to 17. Higher wins 3 Gold; a tie goes to the dealer.",
 };
 
+// Cavaliers, docs/specs/056-cavaliers.md.
+export const DOGS_INFO: MenuInfo = {
+  name: "Dogs",
+  aboutLabel: "About your dogs",
+  info: "Your Cavaliers, each in its own bed. Once a day each one can go on an adventure for 5 energy and may bring back Oak Wood, Stone or a Trout. Your Ranching level helps them find something.",
+};
+
 export const SOURCE_CODE_URL = "https://github.com/BrandonDevMn/PeachyAcres";
 
-export type Page = "crossroads" | "player" | "farm" | "peachyville" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "timber" | "marnie" | "news" | "community" | "mailbox" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "battle" | "inventory" | "profile" | "settings" | "info";
+export type Page = "crossroads" | "player" | "farm" | "peachyville" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "timber" | "marnie" | "news" | "community" | "mailbox" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "dogs" | "battle" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   info: MenuInfo;
@@ -316,6 +323,7 @@ export const PAGES: Record<Page, PageConfig> = {
   walter: { info: WALTER, iconSrc: personIcon("walter"), parent: "peachyville" }, // spec 045
   daisy: { info: DAISY, iconSrc: personIcon("daisy"), parent: "peachyville" }, // spec 048
   lola: { info: LOLA_INFO, iconSrc: personIcon("lola"), parent: "peachyville" }, // spec 055
+  dogs: { info: DOGS_INFO, iconSrc: menuIcon("dogs"), parent: "farm" }, // spec 056
   slots: { info: SLOTS_INFO, iconSrc: menuIcon("slots"), parent: "lola" },
   blackjack: { info: BLACKJACK_INFO, iconSrc: menuIcon("blackjack"), parent: "lola" },
   // Spec 051: the admin panel, for admins only.

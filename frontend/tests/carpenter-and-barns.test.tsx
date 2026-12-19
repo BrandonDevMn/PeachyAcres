@@ -34,6 +34,7 @@ function server(fake: Fake = {}) {
     if (url === "/api/v1/me/mail") return Response.json({ letters: [] });
     if (url === "/api/v1/me/battle") return Response.json({ battle: null });
     if (url === "/api/v1/me/coops") return Response.json({ coops: [], nextCost: cost(1) }); // spec 050
+    if (url === "/api/v1/me/dogs") return Response.json({ beds: [], nextCost: { "oak-wood": 50, gold: 50 } }); // spec 056
     if (url === "/api/v1/me/barns" && !init?.method) {
       if (fake.barnsFail) return Promise.reject(new Error("down"));
       return Response.json({ barns: Array.from({ length: owned }, (_, i) => barn(i + 1)), nextCost: cost(owned + 1) });

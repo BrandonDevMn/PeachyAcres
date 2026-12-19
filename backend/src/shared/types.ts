@@ -368,6 +368,8 @@ export type ErrorCode =
   | "no_gold" // spec 055
   | "hand_open" // spec 055
   | "hand_over" // spec 055
+  | "no_bed" // spec 056
+  | "already_went" // spec 056
   | "already_milked"
   | "already_full"
   | "no_feed"
@@ -750,4 +752,43 @@ export interface BlackjackMoveRequest {
   handId: string;
   turn: number;
   action: "hit" | "stand";
+}
+
+// Cavaliers, docs/specs/056-cavaliers.md.
+
+export type DogCoat = "blenheim" | "black-tan";
+
+export interface Dog {
+  id: string;
+  name: string;
+  coat: DogCoat;
+  /** True once it has been on today's adventure. */
+  wentToday: boolean;
+}
+
+/** GET /api/v1/me/dogs, and the base of every dog answer. */
+export interface DogsResponse {
+  beds: { bed: number; dog: Dog | null }[];
+  /** What the next bed costs at Walter's. */
+  nextCost: { "oak-wood": number; gold: number };
+}
+
+/** POST /api/v1/me/dogs/beds (`{ bed }`). */
+export interface DogBedBuildResponse extends DogsResponse {
+  items: import("./items").InventoryItem[];
+}
+
+/** POST /api/v1/me/dogs (`{ coat }`): a Cavalier from Daisy into the first empty bed. */
+export interface DogPurchaseResponse extends DogsResponse {
+  items: import("./items").InventoryItem[];
+  dog: Dog & { bed: number };
+}
+
+/** POST /api/v1/me/dogs/adventures (`{ dogId }` or `{ all: true }`). */
+export interface AdventureResponse extends DogsResponse {
+  stats: PlayerStats;
+  items: import("./items").InventoryItem[];
+  adventures: { dogId: string; found: import("./items").InventoryItem | null }[];
+  skill?: SkillGain;
+  characterLevel?: CharacterLevelGain;
 }

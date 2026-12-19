@@ -48,6 +48,7 @@ function server(fake: Fake = {}) {
     if (url === "/api/v1/me/battle") return Response.json({ battle: null });
     if (url === "/api/v1/me/barns") return Response.json({ barns, nextCost: COST });
     if (url === "/api/v1/me/coops") return Response.json({ coops: [], nextCost: COST }); // spec 050
+    if (url === "/api/v1/me/dogs") return Response.json({ beds: [], nextCost: { "oak-wood": 50, gold: 50 } }); // spec 056
     if (url === "/api/v1/me/daisy") return Response.json({ prices: [{ itemId: "milk", price: 20 }], stock: [{ itemId: "milk-pail", price: 0 }, { itemId: "feed", price: 1 }] });
     throw new Error(`unexpected ${key}`);
   });

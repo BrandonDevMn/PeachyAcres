@@ -3,6 +3,8 @@
 **Status:** Built (2026-12-19; on-device check pending)
 **Last updated:** 2026-12-19
 
+> **Changed by 056** (2026-12-19): sending a dog on an adventure gives 1 Ranching XP; Ranching raises the dogs' find chance.
+
 ## Goal
 
 Every player has a skill for each activity. Doing the activity earns XP, XP raises the skill's

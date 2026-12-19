@@ -21,7 +21,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, DogBedBuildResponse, DogPurchaseResponse, DogCoat, AdventureResponse } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import type { InventoryItem } from "@shared/items";
@@ -106,6 +106,19 @@ export async function getBlackjack(): Promise<BlackjackHand | null> {
 }
 export const dealBlackjack = async () => casinoAnswer<BlackjackPlayResponse>(await post("/me/casino/blackjack"), "Deal");
 export const moveBlackjack = async (move: BlackjackMoveRequest) => casinoAnswer<BlackjackPlayResponse>(await post("/me/casino/blackjack/moves", move), "Move");
+
+// Cavaliers, docs/specs/056-cavaliers.md.
+
+export async function getDogs(): Promise<DogsResponse> {
+  const res = await apiFetch("/me/dogs");
+  if (!res.ok) throw new Error(`Dogs failed: ${res.status}`);
+  return (await res.json()) as DogsResponse;
+}
+export const buildDogBed = (bed: number) => livestock<DogBedBuildResponse>("/me/dogs/beds", { bed }, "Building a dog bed");
+export const buyDog = (coat: DogCoat) => livestock<DogPurchaseResponse>("/me/dogs", { coat }, "Buying a Cavalier");
+export const nameDog = (dogId: string, name: string) => livestock<DogsResponse>("/me/dogs/names", { dogId, name }, "Naming a dog");
+export const sendDog = (dogId: string) => livestock<AdventureResponse>("/me/dogs/adventures", { dogId }, "An adventure");
+export const sendAllDogs = () => livestock<AdventureResponse>("/me/dogs/adventures", { all: true }, "An adventure");
 
 /** Spec 053: the player's skills. */
 export async function getSkills(): Promise<SkillView[]> {

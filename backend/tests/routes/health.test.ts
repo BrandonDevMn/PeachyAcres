@@ -35,6 +35,7 @@ describe("test database", () => {
       "community_weeks", // spec 043
       "coop_troughs", // spec 050
       "cows", // spec 048
+      "dogs", // spec 056
       "farm_profiles",
       "farms",
       "field_slots", // spec 029

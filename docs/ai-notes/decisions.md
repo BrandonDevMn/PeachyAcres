@@ -2,6 +2,15 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-19: Spec 056 Cavaliers
+
+- User: Walter builds dog beds, Daisy sells Cavaliers; adventures come back at once, cost 5
+  energy, find on 50% (Ranching chance), a d3 of Oak Wood, Stone or Trout; 1 bed = 1 dog; bed 50
+  Oak Wood + 50 Gold doubling, dog 200 Gold; Ranching XP; random names from their list, renamable.
+  Claude pushed back that free finds would undercut gathering (hence the energy cost).
+- Claude's calls: pick the coat at Daisy's; Send all as far as energy goes; the Dogs row picture
+  follows the first dog's coat.
+
 ## 2026-12-19: Spec 055 Lola McLucky's casino
 
 - User: a casino townsperson (Lola McLucky, their character and art) with Slots and Blackjack; a

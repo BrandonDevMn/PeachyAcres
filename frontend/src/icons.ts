@@ -48,6 +48,9 @@ export const MENU_ICONS = [
   "casino",
   "slots",
   "blackjack",
+  // Spec 056.
+  "dogs",
+  "dogs-black-tan",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 
@@ -93,7 +96,10 @@ export const EXTRA_ITEM_ICONS = ["gold-medal", "silver-medal", "bronze-medal", "
 export const BARN_ICONS = ["stall", "trough", "trough-full"] as const; // trough-full: spec 048
 
 /** Animals, docs/specs/048-livestock.md. */
-export const ANIMAL_ICONS = ["cow", "chicken"] as const; // chicken: spec 050
+export const ANIMAL_ICONS = ["cow", "chicken", "cavalier", "cavalier-black-tan"] as const; // chicken: spec 050; Cavaliers: spec 056
+/** Dog beds, docs/specs/056-cavaliers.md: empty, or a Cavalier asleep in it. */
+export const DOGBED_ICONS = ["empty", "dog", "dog-black-tan"] as const;
+export type DogBedIcon = (typeof DOGBED_ICONS)[number];
 
 /** Inside a coop, docs/specs/050-chicken-coops.md. */
 export const COOP_ICONS = ["nest", "trough", "trough-full"] as const;
@@ -110,6 +116,7 @@ export const SKILL_ICONS = ["fishing", "mining", "foraging", "farming", "ranchin
 export type SkillIcon = (typeof SKILL_ICONS)[number];
 
 export type IconName =
+  | `dogbed-${DogBedIcon}`
   | `skill-${SkillIcon}`
   | `menu-${MenuIcon}`
   | `stat-${StatIcon}`
@@ -145,6 +152,7 @@ export const ALL_ICONS: readonly string[] = [
   ...FARM_ICONS.map(({ id }) => `farm-${id}`),
   ...ICON_IDS.map((id) => `character-${id}`),
   ...SKILL_ICONS.map((id) => `skill-${id}`),
+  ...DOGBED_ICONS.map((id) => `dogbed-${id}`),
 ];
 
 /** Bigger pixel-art scenes (not 48 x 48), in /scenes/: two frames per pond (021) and tunnel (025). */
@@ -169,6 +177,7 @@ export const gameIcon = (id: GameIcon) => iconSrc(`game-${id}`);
 export const monthIcon = (id: MonthIcon) => iconSrc(`month-${id}`);
 export const statIcon = (id: StatIcon) => iconSrc(`stat-${id}`);
 export const skillPicture = (id: SkillIcon) => iconSrc(`skill-${id}`); // spec 053
+export const dogBedIcon = (id: DogBedIcon) => iconSrc(`dogbed-${id}`); // spec 056
 export const barnIcon = (id: BarnIcon) => iconSrc(`barn-${id}`);
 export const animalIcon = (id: AnimalIcon) => iconSrc(`animal-${id}`);
 export const coopIcon = (id: CoopIcon) => iconSrc(`coop-${id}`);

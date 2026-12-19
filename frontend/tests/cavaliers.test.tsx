@@ -1,0 +1,236 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Dog, DogsResponse } from "@shared/types";
+import App from "../src/App";
+import CarpenterScreen from "../src/components/CarpenterScreen";
+import { DogShop, DogsScreen } from "../src/components/DogScreens";
+import { DOGS_SAY, dogsMenuIcon, fill } from "../src/dogs";
+
+// Covers docs/specs/056-cavaliers.md, AC-1, AC-2 and AC-4 (the app); AC-3's rules are the server's.
+
+vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
+
+const STATS = { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } };
+const dog = (over: Partial<Dog> = {}): Dog => ({ id: "d1", name: "Biscuit", coat: "blenheim", wentToday: false, ...over });
+const kennel = (beds: (Dog | null)[]): DogsResponse => ({ beds: beds.map((d, i) => ({ bed: i + 1, dog: d })), nextCost: { "oak-wood": 50 * 2 ** beds.length, gold: 50 * 2 ** beds.length } });
+
+type Answers = Record<string, (init?: RequestInit) => Response>;
+function server(answers: Answers) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init?: RequestInit) => {
+      const key = `${init?.method ?? "GET"} ${url}`;
+      const answer = answers[key];
+      if (!answer) throw new Error(`unexpected ${key}`);
+      return answer(init);
+    }),
+  );
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("AC-1: Walter builds dog beds", () => {
+  it("a Dog bed card with his words, 50 Oak Wood and 50 Gold, a confirm, then his built line", async () => {
+    let built = false;
+    server({
+      "GET /api/v1/me/barns": () => Response.json({ barns: [], nextCost: { "oak-wood": 100, stone: 100, gold: 100 } }),
+      "GET /api/v1/me/coops": () => Response.json({ coops: [], nextCost: { "oak-wood": 100, stone: 100, gold: 100 } }),
+      "GET /api/v1/me/dogs": () => Response.json(built ? kennel([null]) : kennel([])),
+      "GET /api/v1/me/inventory": () => Response.json({ items: [{ itemId: "oak-wood", quantity: 60 }, { itemId: "gold", quantity: 70 }] }),
+      "POST /api/v1/me/dogs/beds": () => {
+        built = true;
+        return Response.json({ ...kennel([null]), items: [{ itemId: "oak-wood", quantity: 10 }, { itemId: "gold", quantity: 20 }] }, { status: 201 });
+      },
+    });
+    const toast = vi.fn();
+    render(<CarpenterScreen onOffline={() => {}} onToast={toast} random={() => 0} />);
+    const card = (await screen.findByRole("heading", { name: "Build Dog bed 1" })).closest("section")!;
+    expect(card).toHaveTextContent(DOGS_SAY.walterShop);
+    expect(within(card).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["50 Oak WoodYou have 60", "50 GoldYou have 70"]);
+    await userEvent.click(within(card).getByRole("button", { name: "Build Dog bed 1" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("Build Dog bed 1 for 50 Oak Wood and 50 Gold?");
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Build" }));
+    await waitFor(() => expect(screen.getByTestId("walter-says")).toHaveTextContent(DOGS_SAY.walterBuilt));
+    expect(toast).toHaveBeenCalledWith({ icon: "/icons/dogbed-empty.png", text: "Dog bed 1 built" });
+    expect(await screen.findByRole("heading", { name: "Build Dog bed 2" })).toBeInTheDocument();
+  });
+});
+
+describe("AC-2: Daisy sells Cavaliers", () => {
+  it("her line, the two coats, Buy, then her bought line with the name", async () => {
+    let body = "";
+    server({
+      "GET /api/v1/me/dogs": () => Response.json(kennel([null])),
+      "GET /api/v1/me/inventory": () => Response.json({ items: [{ itemId: "gold", quantity: 250 }] }),
+      "POST /api/v1/me/dogs": (init) => {
+        body = String(init!.body);
+        return Response.json({ ...kennel([dog({ name: "Duchess", coat: "black-tan" })]), items: [{ itemId: "gold", quantity: 50 }], dog: { ...dog({ name: "Duchess", coat: "black-tan" }), bed: 1 } }, { status: 201 });
+      },
+    });
+    const toast = vi.fn();
+    const items = vi.fn();
+    render(<DogShop onOffline={() => {}} onToast={toast} onItems={items} />);
+    expect(await screen.findByText(DOGS_SAY.daisyShop)).toBeInTheDocument();
+    const coats = within(screen.getByRole("radiogroup", { name: "Coat" })).getAllByRole("radio");
+    expect(coats.map((c) => c.textContent)).toEqual(["Blenheim", "Black and tan"]);
+    expect(coats[0]).toHaveAttribute("aria-checked", "true");
+    await userEvent.click(coats[1]!);
+    expect(coats[1]).toHaveAttribute("aria-checked", "true");
+    await userEvent.click(screen.getByRole("button", { name: "Buy a Cavalier" }));
+    await waitFor(() => expect(screen.getByTestId("dog-says")).toHaveTextContent("Oh, Duchess already knows you’re their favorite—happy birthday, little one!"));
+    expect(body).toBe(JSON.stringify({ coat: "black-tan" }));
+    expect(items).toHaveBeenCalledWith([{ itemId: "gold", quantity: 50 }]);
+    expect(toast).toHaveBeenCalledWith({ icon: "/icons/animal-cavalier-black-tan.png", text: "Duchess moved into Dog bed 1" });
+    expect(screen.getByRole("button", { name: "Buy a Cavalier" })).toBeDisabled(); // every bed is taken now
+  });
+
+  it("no empty bed or not enough Gold: greyed with why; a refusal shows the server's words", async () => {
+    server({ "GET /api/v1/me/dogs": () => Response.json(kennel([dog()])), "GET /api/v1/me/inventory": () => Response.json({ items: [{ itemId: "gold", quantity: 900 }] }) });
+    const a = render(<DogShop onOffline={() => {}} />);
+    expect(await screen.findByTestId("dog-says")).toHaveTextContent(DOGS_SAY.noBed);
+    a.unmount();
+    server({ "GET /api/v1/me/dogs": () => Response.json(kennel([null])), "GET /api/v1/me/inventory": () => Response.json({ items: [] }) });
+    const b = render(<DogShop onOffline={() => {}} />);
+    expect(await screen.findByTestId("dog-says")).toHaveTextContent("You need 200 Gold");
+    b.unmount();
+    server({
+      "GET /api/v1/me/dogs": () => Response.json(kennel([null])),
+      "GET /api/v1/me/inventory": () => Response.json({ items: [{ itemId: "gold", quantity: 900 }] }),
+      "POST /api/v1/me/dogs": () => Response.json({ error: { code: "no_bed", message: DOGS_SAY.noBed } }, { status: 409 }),
+    });
+    render(<DogShop onOffline={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Buy a Cavalier" }));
+    await waitFor(() => expect(screen.getByTestId("dog-says")).toHaveTextContent(DOGS_SAY.noBed));
+  });
+
+  it("a failure goes offline", async () => {
+    server({ "GET /api/v1/me/dogs": () => new Response("", { status: 500 }), "GET /api/v1/me/inventory": () => Response.json({ items: [] }) });
+    const off = vi.fn();
+    render(<DogShop onOffline={off} />);
+    await waitFor(() => expect(off).toHaveBeenCalled());
+  });
+});
+
+describe("AC-4: the farm's Dogs", () => {
+  it("a Dogs row once there's a bed, with how many are ready, then the page", async () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+    server({
+      "GET /api/v1/me": () => Response.json({ signedIn: true }),
+      "GET /api/v1/me/character": () => Response.json({ character: { userName: "Wren", iconId: "fox", stats: STATS, date: { dayCount: 0, year: 1, month: "sprong", day: 1 } } }),
+      "GET /api/v1/me/farm": () => Response.json({ farm: { name: "Wren Farm", iconId: "cottage" } }),
+      "GET /api/v1/health": () => Response.json({ ok: true, db: true }),
+      "GET /api/v1/me/dogs": () => Response.json(kennel([dog({ coat: "black-tan" }), dog({ id: "d2", wentToday: true }), null])),
+    });
+    render(<App />);
+    await screen.findByRole("heading", { name: "Crossroads" });
+    await userEvent.click(screen.getByRole("button", { name: "Go to Wren Farm" }));
+    const row = await screen.findByRole("button", { name: /Dogs/ });
+    expect(row).toHaveTextContent("1 ready for an adventure");
+    expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-dogs-black-tan.png");
+    await userEvent.click(row);
+    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Dogs" })).toBeInTheDocument();
+    expect(await screen.findByRole("list", { name: "Dog beds" })).toBeInTheDocument();
+    expect(dogsMenuIcon(undefined)).toBe("/icons/menu-dogs.png");
+  });
+
+  function page(beds: (Dog | null)[], answers: Answers = {}, energy = 90) {
+    server({ "GET /api/v1/me/dogs": () => Response.json(kennel(beds)), ...answers });
+    const props = { stats: { ...STATS, energy: { current: energy, max: 100 } }, onStats: vi.fn(), onItems: vi.fn(), onOffline: vi.fn(), onToast: vi.fn(), random: () => 0 };
+    render(<DogsScreen {...props} />);
+    return props;
+  }
+
+  it("each bed: the dog asleep (by coat) or the empty bed", async () => {
+    page([dog(), dog({ id: "d2", name: "Pip", coat: "black-tan", wentToday: true }), null]);
+    const beds = within(await screen.findByRole("list", { name: "Dog beds" })).getAllByRole("listitem");
+    expect(beds.map((b) => b.querySelector("img")?.getAttribute("src"))).toEqual(["/icons/dogbed-dog.png", "/icons/dogbed-dog-black-tan.png", "/icons/dogbed-empty.png"]);
+    expect(screen.getByRole("button", { name: "Biscuit, ready for an adventure" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pip, back from today's adventure" })).toBeInTheDocument();
+    expect(beds[2]).toHaveTextContent("Dog bed 3");
+  });
+
+  it("send one: the user's found line with the name and the item, a toast, the stats", async () => {
+    const props = page([dog()], {
+      "POST /api/v1/me/dogs/adventures": () =>
+        Response.json({ ...kennel([dog({ wentToday: true })]), stats: { ...STATS, energy: { current: 85, max: 100 } }, items: [{ itemId: "stone", quantity: 1 }], adventures: [{ dogId: "d1", found: { itemId: "stone", quantity: 1 } }] }),
+    });
+    await userEvent.click(await screen.findByRole("button", { name: /Biscuit/ }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Go on an adventure (5 energy)" }));
+    await waitFor(() => expect(screen.getByTestId("adventure-lines")).toHaveTextContent("Biscuit trots home proudly with Stone!"));
+    expect(props.onToast).toHaveBeenCalledWith({ icon: "/icons/item-stone.png", text: "+1 Stone" });
+    expect(props.onStats).toHaveBeenCalledWith({ ...STATS, energy: { current: 85, max: 100 } });
+    expect(props.onItems).toHaveBeenCalledWith([{ itemId: "stone", quantity: 1 }]);
+    expect(fetch).toHaveBeenCalledWith("/api/v1/me/dogs/adventures", expect.objectContaining({ body: JSON.stringify({ dogId: "d1" }) }));
+  });
+
+  it("Send all: a line per dog (found or empty-pawed) and one toast for the finds", async () => {
+    const props = page([dog(), dog({ id: "d2", name: "Pip" }), dog({ id: "d3", name: "Mabel" })], {
+      "POST /api/v1/me/dogs/adventures": () =>
+        Response.json({
+          ...kennel([dog({ wentToday: true }), dog({ id: "d2", name: "Pip", wentToday: true }), dog({ id: "d3", name: "Mabel", wentToday: true })]),
+          stats: STATS,
+          items: [],
+          adventures: [
+            { dogId: "d1", found: { itemId: "trout", quantity: 1 } },
+            { dogId: "d2", found: null },
+            { dogId: "d3", found: { itemId: "oak-wood", quantity: 1 } },
+          ],
+        }),
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Send all on adventures (5 energy each)" }));
+    await waitFor(() =>
+      expect(within(screen.getByTestId("adventure-lines")).getAllByRole("listitem").map((l) => l.textContent)).toEqual([
+        "Biscuit trots home proudly with Trout!",
+        "Pip found no treasure, but brought back plenty of tail wags.",
+        "Mabel trots home proudly with Oak Wood!",
+      ]),
+    );
+    expect(props.onToast).toHaveBeenCalledWith({ icon: "/icons/item-trout.png", text: "2 finds" });
+    expect(screen.getByRole("button", { name: "Everyone's been out today" })).toBeDisabled();
+  });
+
+  it("tired: Send all greyed with the user's line; a refusal shows the server's words", async () => {
+    page([dog()], {}, 4);
+    expect(await screen.findByText(DOGS_SAY.tired)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Send all/ })).toBeDisabled();
+  });
+
+  it("a dog that already went says so; refused sends show the message and re-read", async () => {
+    page([dog({ wentToday: true }), dog({ id: "d2", name: "Pip" })], {
+      "POST /api/v1/me/dogs/adventures": () => Response.json({ error: { code: "already_went", message: "Pip has already had today’s adventure." } }, { status: 409 }),
+    });
+    await userEvent.click(await screen.findByRole("button", { name: /Biscuit/ }));
+    expect(within(screen.getByRole("dialog")).getByRole("button", { name: fill(DOGS_SAY.alreadyWent, "Biscuit") })).toBeDisabled();
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getByRole("button", { name: /Send all/ }));
+    await waitFor(() => expect(screen.getByTestId("adventure-lines")).toHaveTextContent("Pip has already had today’s adventure."));
+  });
+
+  it("rename from the dog's sheet; a bad name is refused", async () => {
+    page([dog()], {
+      "POST /api/v1/me/dogs/names": (init) =>
+        JSON.parse(String(init!.body)).name === "Lady Grey"
+          ? Response.json(kennel([dog({ name: "Lady Grey" })]))
+          : Response.json({ error: { code: "invalid_name", message: "That name isn't allowed." } }, { status: 400 }),
+    });
+    await userEvent.click(await screen.findByRole("button", { name: /Biscuit/ }));
+    const sheet = screen.getByRole("dialog");
+    const box = within(sheet).getByLabelText("Name");
+    await userEvent.clear(box);
+    await userEvent.type(box, "Lady Grey");
+    await userEvent.click(within(sheet).getByRole("button", { name: "Save name" }));
+    expect(await within(sheet).findByRole("heading", { name: "Lady Grey" })).toBeInTheDocument();
+    await userEvent.clear(box);
+    await userEvent.type(box, "Rudy");
+    await userEvent.click(within(sheet).getByRole("button", { name: "Save name" }));
+    expect(await within(sheet).findByText("That name isn't allowed.")).toBeInTheDocument();
+  });
+
+  it("failures go offline", async () => {
+    server({ "GET /api/v1/me/dogs": () => new Response("", { status: 500 }) });
+    const off = vi.fn();
+    render(<DogsScreen stats={STATS} onStats={() => {}} onOffline={off} />);
+    await waitFor(() => expect(off).toHaveBeenCalled());
+  });
+});

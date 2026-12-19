@@ -127,8 +127,9 @@ describe("AC-6: offline", () => {
     // One failed session check, then session, character (spec 003), farm (spec 004) and health,
     // then the Crossroads reads the field and the backpack (spec 031 rule 7), and the app asks
     // whether a battle is going on (spec 039 rule 2) and how many letters wait (spec 043), and
-    // (bug 2026-12-19) the barns and coops, so the farm opens complete, and (spec 053) the skills.
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(12));
+    // (bug 2026-12-19) the barns and coops, so the farm opens complete, (spec 053) the skills, and
+    // (spec 056) the dogs.
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(13));
   });
 });
 

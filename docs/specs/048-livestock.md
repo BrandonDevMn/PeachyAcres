@@ -3,6 +3,8 @@
 **Status:** Built (2026-12-19; on-device check pending)
 **Last updated:** 2026-12-19
 
+> **Changed by 056** (2026-12-19): Daisy also sells Cavaliers (200 Gold, two coats).
+
 > **Changed by 053** (2026-12-19): a fed cow gives milk on 49% + the Ranching level; each cow milked gives 1 Ranching XP.
 
 ## Goal

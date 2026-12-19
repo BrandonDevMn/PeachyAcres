@@ -44,6 +44,7 @@ function server({ coops = [] as CoopView[], barns = 0, items = [] as { itemId: s
     if (url === "/api/v1/me/battle") return Response.json({ battle: null });
     if (url === "/api/v1/me/barns") return Response.json({ barns: Array.from({ length: barns }, (_, i) => ({ barn: i + 1, stalls: [null, null, null, null], trough: 0 })), nextCost: COST(barns + 1) });
     if (url === "/api/v1/me/coops") return Response.json({ coops: list, nextCost: COST(list.length + 1) });
+    if (url === "/api/v1/me/dogs") return Response.json({ beds: [], nextCost: { "oak-wood": 50, gold: 50 } }); // spec 056
     throw new Error(`unexpected ${key}`);
   });
   vi.stubGlobal("fetch", fetch);

@@ -1,25 +1,39 @@
 import { type InventoryItem, itemName } from "@shared/items";
 import type { BarnsResponse, CoopsResponse } from "@shared/types";
 import { useEffect, useState } from "react";
-import { buildBarn, buildCoop, getBarns, getCoops, getInventory } from "../api";
+import { buildBarn, buildCoop, buildDogBed, getBarns, getCoops, getDogs, getInventory } from "../api";
+import { DOGS_SAY } from "../dogs";
 import { WALTER_SAYS } from "../carpenter";
-import { itemIcon, menuIcon, personIcon } from "../icons";
+import { dogBedIcon, itemIcon, menuIcon, personIcon } from "../icons";
 import ConfirmDialog from "./ConfirmDialog";
 import type { Toast } from "./Toasts";
 
-// Walter McHammer builds barns (docs/specs/045-carpenter-and-barns.md) and coops (050-chicken-
-// coops.md): his line, then the next of each with what it costs and what you have; Build asks
-// first. The server decides everything.
+// Walter McHammer builds barns (docs/specs/045-carpenter-and-barns.md), coops (050-chicken-
+// coops.md) and dog beds (056-cavaliers.md): his line, then the next of each with what it costs and
+// what you have; Build asks first. The server decides everything.
 
-const COST_ITEMS = ["oak-wood", "stone", "gold"] as const;
-type Cost = BarnsResponse["nextCost"];
+type CostItem = "oak-wood" | "stone" | "gold";
+type Cost = Partial<Record<CostItem, number>>;
+const THREE: readonly CostItem[] = ["oak-wood", "stone", "gold"];
 
-/** The two things Walter builds. */
-const BUILDS = [
-  { Single: "Barn", about: "4 stalls and a feeding trough", icon: menuIcon("barns"), read: async () => { const b = await getBarns(); return { owned: b.barns.length, next: b.nextCost }; }, build: buildBarn },
-  { Single: "Coop", about: "4 nest boxes and a feeding trough", icon: menuIcon("coops"), read: async () => { const c: CoopsResponse = await getCoops(); return { owned: c.coops.length, next: c.nextCost }; }, build: buildCoop },
-] as const;
+/** The things Walter builds; a dog bed takes no Stone. */
+const BUILDS: readonly {
+  Single: string;
+  about: string;
+  icon: string;
+  items: readonly CostItem[];
+  built?: string;
+  read: () => Promise<{ owned: number; next: Cost }>;
+  build: (n: number) => Promise<{ kind: "built" | "done"; answer: { items: InventoryItem[] } } | { kind: "refused"; message: string }>;
+}[] = [
+  { Single: "Barn", about: "4 stalls and a feeding trough", icon: menuIcon("barns"), items: THREE, read: async () => { const b: BarnsResponse = await getBarns(); return { owned: b.barns.length, next: b.nextCost }; }, build: buildBarn },
+  { Single: "Coop", about: "4 nest boxes and a feeding trough", icon: menuIcon("coops"), items: THREE, read: async () => { const c: CoopsResponse = await getCoops(); return { owned: c.coops.length, next: c.nextCost }; }, build: buildCoop },
+  // Spec 056: Walter's words are the user's.
+  { Single: "Dog bed", about: DOGS_SAY.walterShop, icon: dogBedIcon("empty"), items: ["oak-wood", "gold"], built: DOGS_SAY.walterBuilt, read: async () => { const d = await getDogs(); return { owned: d.beds.length, next: d.nextCost }; }, build: buildDogBed },
+];
 const n = (x: number) => x.toLocaleString("en-US");
+/** "a, b and c". */
+const and = (parts: string[]) => (parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`);
 
 export default function CarpenterScreen({
   onItems,
@@ -65,9 +79,9 @@ export default function CarpenterScreen({
   }
 
   const have = (id: string) => items.find((i) => i.itemId === id)?.quantity ?? 0;
-  const shortOf = (cost: Cost) => COST_ITEMS.some((id) => have(id) < cost[id]);
+  const shortOf = (k: number) => BUILDS[k]!.items.some((id) => have(id) < (owned[k]!.next[id] ?? 0));
   // His short line when nothing can be built yet.
-  const short = owned.every((o) => shortOf(o.next));
+  const short = owned.every((_, k) => shortOf(k));
   const primary = "min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
 
   const build = async (k: number) => {
@@ -80,7 +94,7 @@ export default function CarpenterScreen({
       if (answer.kind === "built" || answer.kind === "done") {
         setItems(answer.answer.items);
         setOwned(await Promise.all(BUILDS.map((b) => b.read())));
-        setSaid(WALTER_SAYS.built);
+        setSaid(kind.built ?? WALTER_SAYS.built);
         onToast?.({ icon: kind.icon, text: `${kind.Single} ${n} built` });
       } else {
         setSaid(WALTER_SAYS.short);
@@ -123,8 +137,8 @@ export default function CarpenterScreen({
               </div>
             </div>
             <ul aria-label={`${kind.Single} cost`} className="flex flex-col gap-2">
-              {COST_ITEMS.map((id) => {
-                const need = cost[id];
+              {kind.items.map((id) => {
+                const need = cost[id] ?? 0;
                 const got = have(id);
                 return (
                   <li key={id} className="flex items-center gap-3">
@@ -139,7 +153,7 @@ export default function CarpenterScreen({
                 );
               })}
             </ul>
-            <button type="button" disabled={shortOf(cost) || busy} onClick={() => setAsking(k)} className={primary}>
+            <button type="button" disabled={shortOf(k) || busy} onClick={() => setAsking(k)} className={primary}>
               Build {kind.Single} {next}
             </button>
           </section>
@@ -150,7 +164,7 @@ export default function CarpenterScreen({
         <ConfirmDialog
           tone="normal"
           title={`Build ${BUILDS[asking]!.Single} ${owned[asking]!.owned + 1}?`}
-          text={`Build ${BUILDS[asking]!.Single} ${owned[asking]!.owned + 1} for ${n(owned[asking]!.next["oak-wood"])} Oak Wood, ${n(owned[asking]!.next.stone)} Stone and ${n(owned[asking]!.next.gold)} Gold?`}
+          text={`Build ${BUILDS[asking]!.Single} ${owned[asking]!.owned + 1} for ${and(BUILDS[asking]!.items.map((id) => `${n(owned[asking]!.next[id] ?? 0)} ${itemName(id)}`))}?`}
           confirmLabel="Build"
           cancelLabel="Not now"
           onConfirm={() => {

@@ -67,6 +67,9 @@ export const characters = sqliteTable(
     level: integer("level").notNull().default(1),
     // Spec 055: the casino batch's mark, so a play's Gold moves only with its own energy.
     casinoMark: text("casino_mark"),
+    // Spec 056: dog beds built, and the build batch's mark.
+    dogBeds: integer("dog_beds").notNull().default(0),
+    dogBedsMark: text("dog_beds_mark"),
   },
   (t) => [uniqueIndex("characters_user_name_key").on(t.userNameKey)],
 );
@@ -299,5 +302,20 @@ export const blackjackHands = sqliteTable("blackjack_hands", {
   status: text("status").notNull(),
   turn: integer("turn").notNull().default(0),
   mark: text("mark"),
+  createdAt: integer("created_at").notNull(),
+});
+
+// Cavaliers, docs/specs/056-cavaliers.md and migrations/0020_dogs.sql. One dog per bed (a unique
+// index in the migration).
+export const dogs = sqliteTable("dogs", {
+  id: text("id").primaryKey(),
+  farmId: text("farm_id")
+    .notNull()
+    .references(() => farms.id),
+  bed: integer("bed").notNull(),
+  name: text("name").notNull(),
+  coat: text("coat").notNull(),
+  adventureDay: integer("adventure_day"),
+  adventureMark: text("adventure_mark"),
   createdAt: integer("created_at").notNull(),
 });

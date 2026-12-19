@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Character, FarmProfile, GameDate } from "@shared/types";
-import { CHARACTER_LEVEL_EVENT, InBattleError, SKILL_EVENT, getSkills, sessionIsAdmin, getBarns, getCoops, getBattle, getMail, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import { CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, getSkills, sessionIsAdmin, getBarns, getCoops, getBattle, getMail, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
 import type { AdminPlayer, Battle, SkillGain, SkillView } from "@shared/types";
 import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
@@ -29,6 +29,9 @@ import { BarnScreen, BarnsScreen, BuildingScreen, BuildingsScreen, COOPS } from 
 import { WALTER_SAYS } from "./carpenter";
 import { LOLA } from "./casino";
 import { BlackjackScreen, LolaScreen, SlotsScreen } from "./components/CasinoScreens";
+import { DogShop, DogsScreen } from "./components/DogScreens";
+import { dogsMenuIcon } from "./dogs";
+import type { DogCoat } from "@shared/types";
 import { fishingAt, foragingAt, miningAt } from "./activities";
 import { GILL_MCREEL, MARNIE_MCKEEPSAKE, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE, TIMBER_MCSTUMP, DAISY_MCMOO } from "./merchants";
 import { woodlandFor } from "@shared/woodlands";
@@ -114,6 +117,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // Spec 050: the same for coops.
   const [coop, setCoop] = useState(1);
   const [coopCount, setCoopCount] = useState(0);
+  // Spec 056: dog beds and how many dogs are ready, for the farm's Dogs row.
+  const [dogBeds, setDogBeds] = useState<{ beds: number; dogs: number; ready: number; coat?: DogCoat }>({ beds: 0, dogs: 0, ready: 0 });
   // Spec 051: admins see the Admin panel; the player it has open.
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminPick, setAdminPick] = useState<AdminPlayer | null>(null);
@@ -309,6 +314,13 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       .catch(() => {});
     getCoops()
       .then((c) => setCoopCount(Array.isArray(c?.coops) ? c.coops.length : 0))
+      .catch(() => {});
+    getDogs()
+      .then((d) => {
+        if (!Array.isArray(d?.beds)) return;
+        const dogs = d.beds.flatMap((b) => (b.dog ? [b.dog] : []));
+        setDogBeds({ beds: d.beds.length, dogs: dogs.length, ready: dogs.filter((x) => !x.wentToday).length, coat: dogs[0]?.coat });
+      })
       .catch(() => {});
   }, [status, page]);
 
@@ -708,6 +720,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                   <CowShop onItems={showItems} onOffline={goOffline} onToast={showToast} />
                   {/* Spec 050: chickens. */}
                   <CowShop kind={CHICKENS} onItems={showItems} onOffline={goOffline} onToast={showToast} />
+                  {/* Spec 056: Cavaliers. */}
+                  <DogShop onItems={showItems} onOffline={goOffline} onToast={showToast} />
                 </>
               )}
             </>
@@ -723,6 +737,14 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             <AdminPlayerScreen key={adminPick.id} id={adminPick.id} />
           ) : page === "admin-log" ? (
             <AdminLogScreen />
+          ) : page === "dogs" ? (
+            <DogsScreen
+              stats={player!.stats}
+              onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
+              onItems={showItems}
+              onOffline={goOffline}
+              onToast={showToast}
+            />
           ) : page === "lola" ? (
             <LolaScreen onGo={go} />
           ) : page === "slots" || page === "blackjack" ? (
@@ -832,6 +854,17 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                       name="Coops"
                       description={coopCount === 1 ? "1 coop" : `${coopCount} coops`}
                       onClick={() => go("coops")}
+                    />
+                  </li>
+                )}
+                {/* Spec 056: Dogs, once there is a bed. */}
+                {dogBeds.beds > 0 && (
+                  <li>
+                    <MenuItemRow
+                      iconSrc={dogsMenuIcon(dogBeds.coat)}
+                      name="Dogs"
+                      description={dogBeds.dogs === 0 ? "No dogs yet" : dogBeds.ready > 0 ? `${dogBeds.ready} ready for an adventure` : "Everyone's been out today"}
+                      onClick={() => go("dogs")}
                     />
                   </li>
                 )}

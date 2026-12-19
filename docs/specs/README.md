@@ -76,6 +76,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [053 Skills](053-skills.md) | Built (on-device check pending) |
 | [054 Character level](054-character-level.md) | Built (on-device check pending) |
 | [055 Lola McLucky's casino](055-lola-casino.md) | Built (on-device check pending) |
+| [056 Cavaliers](056-cavaliers.md) | Built (on-device check pending) |
 
 ## Process
 

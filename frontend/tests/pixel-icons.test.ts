@@ -27,7 +27,7 @@ function pngInfo(file: string) {
 
 describe("AC-1: one folder, one list", () => {
   it("has exactly one icon file per listed icon", () => {
-    expect(ALL_ICONS).toHaveLength(156); // + 6 skills (spec 053); + Lola, the casino, slots and blackjack (spec 055); // 72 + 7 farming items, 8 field pictures, Petunia (specs 029, 030) + 16 foraging (specs 037, 038) + 4 Marnie and keepsakes (spec 040) + 12 enemy frames (spec 039) + the Sword (spec 041) + the News Board and blessing (spec 042) + Bonnie, the center, the mailbox, the letter and 3 medals (spec 043) + Walter, the barn, stall and trough (spec 045) + Daisy, the cow, the full trough, pail, feed and milk (spec 048) + the coop, chicken, egg, nest and coop troughs (spec 050)
+    expect(ALL_ICONS).toHaveLength(163); // + 2 Cavaliers, 3 dog beds and 2 Dogs icons (spec 056); // + 6 skills (spec 053); + Lola, the casino, slots and blackjack (spec 055); // 72 + 7 farming items, 8 field pictures, Petunia (specs 029, 030) + 16 foraging (specs 037, 038) + 4 Marnie and keepsakes (spec 040) + 12 enemy frames (spec 039) + the Sword (spec 041) + the News Board and blessing (spec 042) + Bonnie, the center, the mailbox, the letter and 3 medals (spec 043) + Walter, the barn, stall and trough (spec 045) + Daisy, the cow, the full trough, pail, feed and milk (spec 048) + the coop, chicken, egg, nest and coop troughs (spec 050)
     expect(readdirSync(iconsDir).sort()).toEqual(ALL_ICONS.map((id) => `${id}.png`).sort());
   });
 
