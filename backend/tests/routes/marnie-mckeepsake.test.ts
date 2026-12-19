@@ -31,7 +31,7 @@ async function backpack(farmId: string) {
 }
 
 describe("AC-2: Marnie's prices", () => {
-  it("15 for each keepsake, and nothing for sale", async () => {
+  it("15 for each keepsake, and the free Sword (spec 041)", async () => {
     const res = await call(app, "GET", "/api/v1/me/marnie", await signedInFarm());
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
@@ -40,7 +40,7 @@ describe("AC-2: Marnie's prices", () => {
         { itemId: "serpent-scale", price: 15 },
         { itemId: "tuft-of-fur", price: 15 },
       ],
-      stock: [],
+      stock: [{ itemId: "sword", price: 0 }],
     });
     expect((await call(app, "GET", "/api/v1/me/marnie")).status).toBe(401);
   });
@@ -67,9 +67,13 @@ describe("AC-3: selling to Marnie", () => {
     expect(await backpack(farmId)).toEqual({ bone: 2, stone: 1 });
   });
 
-  it("she sells nothing", async () => {
+  it("she sells nothing else, and gives one Sword to someone without (spec 041)", async () => {
     const { cookie, farmId } = await seller({ gold: 50 });
     expect((await call(app, "POST", "/api/v1/me/marnie/purchases", cookie, { itemId: "bone" })).status).toBe(400);
-    expect(await backpack(farmId)).toEqual({ gold: 50 });
+    expect((await call(app, "POST", "/api/v1/me/marnie/purchases", cookie, { itemId: "sword" })).status).toBe(200);
+    expect(await backpack(farmId)).toEqual({ gold: 50, sword: 1 });
+    const again = await call(app, "POST", "/api/v1/me/marnie/purchases", cookie, { itemId: "sword" });
+    expect(again.status).toBe(409);
+    expect(await backpack(farmId)).toEqual({ gold: 50, sword: 1 });
   });
 });

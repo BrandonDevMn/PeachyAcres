@@ -54,6 +54,10 @@ Last updated: 2026-12-19, end of the session. Update this file at the end of eve
   15; losing leaves 1 health and 0 energy. Battles live in the `battles` table (migration 0009,
   applied live); one active per farm; gathers and sleep answer `in_battle` meanwhile; turns are
   idempotent by request id. Battle dice are createApp's 4th argument.
+- **Spec 041 (built 2026-12-18):** a Sword (free from Marnie) is needed to Attack; without one
+  only Run works. New characters start with nothing (no Gold, no tools); all five tools are free
+  starters (pole Gill, pickaxe Rocky, can Petunia, axe Timber, sword Marnie). Existing characters
+  kept what they had.
 - **No more version numbers** (spec 009): builds are identified by an automatic stamp (build time
   + short commit) on Settings > Info. Latest work: Settings (Info, Source code link, Delete my
   character). API moved to /api/v1 with error codes and compatibility rules (spec 011, see
@@ -100,7 +104,7 @@ Last updated: 2026-12-19, end of the session. Update this file at the end of eve
   title; v0.12 Peachyville; v0.11 player page and menu pop-ups; v0.09 Crossroads, after setup
   (004), character (003) and passkey sign-in (002); v0.05 the pixel peach app icon; v0.04 removed
   the bottom menu. Issue 001 (iOS bottom gap) is closed: the strip is peach.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 640 frontend and 407 backend;
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 644 frontend and 408 backend;
   coverage 98.5% frontend, 99.4% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
 - The game has no gameplay yet. After sign-in, character and farm setup players land on the
   Crossroads (menu top bar: their icon left, small "Peachy Acres" above the menu name, menu icon

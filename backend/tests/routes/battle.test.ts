@@ -24,14 +24,17 @@ async function fighter(app: ReturnType<typeof createApp>, { health = 10 } = {}) 
   const cookie = await signedInFarm();
   expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: `TidyTulip${700 + ++fighters}`, iconId: "fox" })).status).toBe(201);
   const farmId = await farmIdOf(cookie);
-  await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'axe', 1)").bind(farmId).run();
+  // Spec 041: every tool comes from a shop; this fighter has them all.
+  for (const tool of ["axe", "sword", "fishing-pole", "pickaxe"]) {
+    await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, ?, 1)").bind(farmId, tool).run();
+  }
   await env.DB.prepare("update characters set health = ? where farm_id = ?").bind(health, farmId).run();
   return { cookie, farmId };
 }
 
 async function state(farmId: string) {
   const c = await env.DB.prepare("select energy, health from characters where farm_id = ?").bind(farmId).first<{ energy: number; health: number }>();
-  const rows = await env.DB.prepare("select item_id, quantity from inventory where farm_id = ? and item_id not in ('gold', 'fishing-pole', 'pickaxe', 'axe')").bind(farmId).all<{ item_id: string; quantity: number }>();
+  const rows = await env.DB.prepare("select item_id, quantity from inventory where farm_id = ? and item_id not in ('gold', 'fishing-pole', 'pickaxe', 'axe', 'sword')").bind(farmId).all<{ item_id: string; quantity: number }>();
   return { energy: c!.energy, health: c!.health, ...Object.fromEntries(rows.results.map((r) => [r.item_id, r.quantity])) };
 }
 
@@ -171,6 +174,21 @@ describe("AC-2 and AC-5: fighting to the end", () => {
     expect(away.events).toEqual([{ type: "escaped" }]);
     expect(away.battle.status).toBe("fled");
     expect(await state(farmId)).toEqual({ energy: 90, health: 9 });
+  });
+});
+
+describe("Spec 041: no sword, no attack", () => {
+  it("409 no_sword, no turn used, nothing rolled; Run still works", async () => {
+    const app = arena(0, 10);
+    const { cookie, farmId } = await fighter(app);
+    await env.DB.prepare("delete from inventory where farm_id = ? and item_id = 'sword'").bind(farmId).run();
+    const b = await startBattle(app, cookie);
+    const res = await turn(app, cookie, b, "attack");
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: { code: "no_sword", message: "You need a sword. Marnie McKeepsake gives your first one free." } });
+    expect(((await (await call(app, "GET", "/api/v1/me/battle", cookie)).json()) as { battle: Battle }).battle.turn).toBe(0);
+    const away = (await (await turn(app, cookie, b, "run")).json()) as Turn;
+    expect(away.battle.status).toBe("fled");
   });
 });
 

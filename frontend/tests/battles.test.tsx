@@ -293,7 +293,7 @@ describe("AC-6 and AC-9: in the game", () => {
       if (u === "/api/v1/me/character") return Response.json({ character: { userName: "SunnyPeach42", iconId: "fox", stats: stats(2, 100), date: dateFromDayCount(0) } });
       if (u === "/api/v1/me/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
       if (u === "/api/v1/health") return Response.json({ ok: true, db: true });
-      if (u === "/api/v1/me/inventory") return Response.json({ items: [] });
+      if (u === "/api/v1/me/inventory") return Response.json({ items: [{ itemId: "sword", quantity: 1 }] }); // spec 041
       if (u === "/api/v1/me/field") return Response.json({ slots: [] });
       if (u === "/api/v1/me/battle") return Response.json({ battle: SASQUATCH });
       throw new Error(`unexpected ${u}`);
@@ -327,5 +327,49 @@ describe("AC-6 and AC-9: in the game", () => {
     await userEvent.click(screen.getByRole("button", { name: "Run" }));
     await screen.findByRole("button", { name: "Continue" });
     expect(screen.queryByText("No battle right now.")).not.toBeInTheDocument();
+  });
+});
+
+describe("Spec 041: the Sword", () => {
+  it("without one, Attack is greyed out with the reason; Run still works", async () => {
+    reduceMotion(true);
+    let ran = false;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (url === "/api/v1/me/inventory") return Response.json({ items: [{ itemId: "axe", quantity: 1 }] });
+        if (url === "/api/v1/me/battle/turns") {
+          ran = true;
+          return Response.json({ battle: { ...SASQUATCH, turn: 1, status: "fled" }, events: [{ type: "escaped" }], stats: stats(10) });
+        }
+        throw new Error(`unexpected ${url}`);
+      }),
+    );
+    screenFor();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Attack" })).toBeDisabled());
+    expect(screen.getByRole("button", { name: "Attack" })).toHaveAccessibleDescription("You need a sword. Marnie McKeepsake gives your first one free. You can still run.");
+    await userEvent.click(screen.getByRole("button", { name: "Run" }));
+    await screen.findByTestId("battle-end");
+    expect(ran).toBe(true);
+    expect(screen.queryByText(/You need a sword/)).not.toBeInTheDocument();
+  });
+
+  it("with one, Attack works", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (url === "/api/v1/me/inventory") return Response.json({ items: [{ itemId: "sword", quantity: 1 }] });
+        throw new Error(`unexpected ${url}`);
+      }),
+    );
+    screenFor();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Attack" })).toBeEnabled());
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.getByRole("button", { name: "Attack" })).toBeEnabled();
+  });
+
+  it("Marnie's line after the Sword", async () => {
+    const { MARNIE_MCKEEPSAKE } = await import("../src/merchants");
+    expect(MARNIE_MCKEEPSAKE.thanks).toBe("Every adventurer needs one! Bring me back a story.");
   });
 });

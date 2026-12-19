@@ -2,13 +2,11 @@ import { ITEMS, type InventoryItem, type ItemId } from "../shared/items";
 
 // Inventory rules, docs/specs/008-inventory.md. Pure functions, no I/O.
 
-/** What a new character's farm starts with (rule 1). */
-export const STARTING_ITEMS: readonly InventoryItem[] = [
-  { itemId: "gold", quantity: 10 },
-  { itemId: "fishing-pole", quantity: 1 },
-  // Spec 025: new characters can mine from the start.
-  { itemId: "pickaxe", quantity: 1 },
-];
+/**
+ * What a new character's farm starts with (rule 1): nothing, since spec 041. Every tool is a free
+ * starter from its shop. (It was 10 Gold, a Fishing pole and, from spec 025, a Pickaxe.)
+ */
+export const STARTING_ITEMS: readonly InventoryItem[] = [];
 
 const ORDER: readonly string[] = ITEMS.map((item) => item.id);
 

@@ -36,6 +36,8 @@ describe("items (spec 008)", () => {
       { id: "golden-honeycomb", name: "Golden Honeycomb" },
       { id: "royal-acorn", name: "Royal Acorn" },
       { id: "frostcap-mushroom", name: "Frostcap Mushroom" },
+      // Spec 041.
+      { id: "sword", name: "Sword" },
       // Battle keepsakes, spec 040.
       { id: "bone", name: "Bone" },
       { id: "serpent-scale", name: "Serpent Scale" },
@@ -43,17 +45,14 @@ describe("items (spec 008)", () => {
     ]);
   });
 
-  it("starts a new character with 10 Gold, 1 Fishing pole and (spec 025) 1 Pickaxe", () => {
-    expect(STARTING_ITEMS).toEqual([
-      { itemId: "gold", quantity: 10 },
-      { itemId: "fishing-pole", quantity: 1 },
-      { itemId: "pickaxe", quantity: 1 },
-    ]);
+  it("starts a new character with nothing (spec 041; it was 10 Gold, a Fishing pole and a Pickaxe)", () => {
+    expect(STARTING_ITEMS).toEqual([]);
   });
 
   it("knows its item ids", () => {
     expect(isItemId("gold")).toBe(true);
-    expect(isItemId("sword")).toBe(false);
+    expect(isItemId("sword")).toBe(true); // spec 041
+    expect(isItemId("shield")).toBe(false);
     expect(isItemId(1)).toBe(false);
   });
 });
@@ -63,7 +62,7 @@ describe("inventoryView", () => {
     expect(
       inventoryView([
         { itemId: "fishing-pole", quantity: 1 },
-        { itemId: "sword", quantity: 3 },
+        { itemId: "shield", quantity: 3 },
         { itemId: "gold", quantity: 10 },
       ]),
     ).toEqual([

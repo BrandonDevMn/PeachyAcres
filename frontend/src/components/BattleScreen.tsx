@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
 import type { Battle, BattleEvent, PlayerStats } from "@shared/types";
-import { takeTurn } from "../api";
+import { getInventory, takeTurn } from "../api";
 import { type Enemy, type Scene, characterIcon, enemyIcon, itemIcon, sceneSrc } from "../icons";
 import Sheet from "./Sheet";
 
@@ -75,6 +75,13 @@ export default function BattleScreen({
   // The request being sent; kept after a failure so "Try again" repeats it exactly.
   const pending = useRef<{ action: "attack" | "run"; requestId: string; turn: number } | null>(null);
   const health = player.stats?.health ?? { current: 0, max: 0 };
+  // Spec 041: Attack needs a Sword. Unknown (the backpack didn't load) leaves it to the server.
+  const [hasSword, setHasSword] = useState<boolean | null>(null);
+  useEffect(() => {
+    getInventory()
+      .then((items) => setHasSword(items.some((i) => i.itemId === "sword" && i.quantity >= 1)))
+      .catch(() => {});
+  }, []);
   const over = battle.status !== "active";
 
   const act = async (action: "attack" | "run") => {
@@ -166,7 +173,13 @@ export default function BattleScreen({
           )}
           {/* Rule 5: three steady buttons. */}
           <div className="flex gap-2">
-            <button type="button" disabled={busy || trouble} onClick={() => void act("attack")} className={`${button} bg-peach-600 text-white`}>
+            <button
+              type="button"
+              disabled={busy || trouble || hasSword === false}
+              aria-describedby={hasSword === false ? "no-sword" : undefined}
+              onClick={() => void act("attack")}
+              className={`${button} bg-peach-600 text-white`}
+            >
               Attack
             </button>
             <button type="button" disabled={busy || trouble} onClick={() => setItemsOpen(true)} className={`${button} bg-card text-bark`}>
@@ -177,6 +190,12 @@ export default function BattleScreen({
             </button>
           </div>
         </>
+      )}
+
+      {!over && hasSword === false && (
+        <p id="no-sword" className="text-center text-sm text-bark/80">
+          You need a sword. Marnie McKeepsake gives your first one free. You can still run.
+        </p>
       )}
 
       {itemsOpen && (

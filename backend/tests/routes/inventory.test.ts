@@ -17,17 +17,11 @@ async function farmIdOf(cookie: string) {
 }
 
 describe("AC-1: starting items", () => {
-  it("a new character's farm gets 10 Gold and 1 Fishing pole", async () => {
+  it("a new character's farm starts empty (spec 041)", async () => {
     const cookie = await signedInFarm();
     expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({ items: [] });
-    await call(app, "POST", "/api/v1/me/character", cookie, { userName: "SunnyPeach42", iconId: "fox" });
-    expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({
-      items: [
-        { itemId: "gold", quantity: 10 },
-        { itemId: "fishing-pole", quantity: 1 },
-        { itemId: "pickaxe", quantity: 1 }, // spec 025
-      ],
-    });
+    expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: "SunnyPeach42", iconId: "fox" })).status).toBe(201);
+    expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({ items: [] });
   });
 });
 
@@ -51,11 +45,7 @@ describe("AC-2: no items without a character, and only once", () => {
     await call(app, "POST", "/api/v1/me/character", cookie, { userName: "TidyTulip6", iconId: "fox" });
     const farmId = await farmIdOf(cookie);
     const rows = await env.DB.prepare("select item_id, quantity from inventory where farm_id = ? order by item_id").bind(farmId).all();
-    expect(rows.results).toEqual([
-      { item_id: "fishing-pole", quantity: 1 },
-      { item_id: "gold", quantity: 10 },
-      { item_id: "pickaxe", quantity: 1 }, // spec 025
-    ]);
+    expect(rows.results).toEqual([]); // spec 041: nothing to give twice
   });
 });
 

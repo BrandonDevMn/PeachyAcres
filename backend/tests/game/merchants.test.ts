@@ -28,10 +28,10 @@ describe("Rocky's prices (spec 026)", () => {
 
 describe("What they sell (specs 027 and 030)", () => {
   it("starter tools, free: Gill a Fishing pole, Rocky a Pickaxe, Petunia a Watering can", () => {
-    expect(STARTERS).toEqual({ gill: "fishing-pole", rocky: "pickaxe", petunia: "watering-can", timber: "axe" }); // timber: spec 038
+    expect(STARTERS).toEqual({ gill: "fishing-pole", rocky: "pickaxe", petunia: "watering-can", timber: "axe", marnie: "sword" }); // timber: spec 038; marnie: spec 041
     expect(stockFor("timber", "winturr")).toEqual([{ itemId: "axe", price: 0 }]);
     expect(MERCHANTS.marnie).toEqual({ bone: 15, "serpent-scale": 15, "tuft-of-fur": 15 }); // spec 040
-    expect(stockFor("marnie", "sprong")).toEqual([]); // no starter tool
+    expect(stockFor("marnie", "sprong")).toEqual([{ itemId: "sword", price: 0 }]); // spec 041
     expect(MERCHANTS.timber).toEqual({ "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 });
     expect(stockFor("gill", "sprong")).toEqual([{ itemId: "fishing-pole", price: 0 }]);
     expect(stockFor("rocky", "winturr")).toEqual([{ itemId: "pickaxe", price: 0 }]);

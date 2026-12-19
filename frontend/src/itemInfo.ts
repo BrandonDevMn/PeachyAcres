@@ -29,6 +29,7 @@ const TOOLS: Partial<Record<ItemId, string>> = {
   pickaxe: "From Rocky McPebble",
   "watering-can": "From Petunia McSprout",
   axe: "From Timber McStump",
+  sword: "From Marnie McKeepsake", // spec 041
 };
 
 /** Battle drops, docs/specs/039-battles.md and 040-marnie-mckeepsake.md. */

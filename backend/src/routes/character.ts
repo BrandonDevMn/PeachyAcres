@@ -67,13 +67,13 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
     if (await characterOf(db, farmId)) return apiError(c, 409, "already_exists", "Character already exists");
 
     try {
-      // The character and its starting items are saved together, or not at all (spec 008).
-      await db.batch([
-        db
-          .insert(characters)
-          .values({ farmId, userName, userNameKey: nameKey(userName), iconId, createdAt: now(), ...STARTING_STATS }),
-        db.insert(inventory).values(STARTING_ITEMS.map((item) => ({ farmId, ...item }))),
-      ]);
+      // The character and its starting items are saved together, or not at all (spec 008). Since
+      // spec 041 there are no starting items, and an insert of no rows isn't allowed.
+      const character = db
+        .insert(characters)
+        .values({ farmId, userName, userNameKey: nameKey(userName), iconId, createdAt: now(), ...STARTING_STATS });
+      if (STARTING_ITEMS.length === 0) await character;
+      else await db.batch([character, db.insert(inventory).values(STARTING_ITEMS.map((item) => ({ farmId, ...item })))]);
     } catch {
       // The unique name index (or a second save racing this one) said no.
       if (await characterOf(db, farmId)) return apiError(c, 409, "already_exists", "Character already exists");

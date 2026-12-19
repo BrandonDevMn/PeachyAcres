@@ -290,6 +290,7 @@ export type ErrorCode =
   | "stale_turn"
   | "no_usable_item"
   | "not_in_battle"
+  | "no_sword"
   | "already_have"
   | "slot_taken"
   | "no_seed"

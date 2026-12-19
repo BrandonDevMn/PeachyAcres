@@ -44,7 +44,11 @@ describe("AC-4: Delete everything", () => {
   it("erases this farm's data, clears the cookie, and the old session gets 401", async () => {
     const mine = await fullFarm("SunnyPeach42");
     const other = await fullFarm("CozyOtter7");
-    expect(await countsFor(mine.farmId)).toEqual({ farms: 1, passkeys: 1, sessions: 1, characters: 1, farmProfiles: 1, inventory: 3 }); // 3 starting items since spec 025
+    // Spec 041: nobody starts with items, so each farm gets some to erase.
+    for (const farmId of [mine.farmId, other.farmId]) {
+      await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'gold', 10), (?, 'pickaxe', 1), (?, 'trout', 2)").bind(farmId, farmId, farmId).run();
+    }
+    expect(await countsFor(mine.farmId)).toEqual({ farms: 1, passkeys: 1, sessions: 1, characters: 1, farmProfiles: 1, inventory: 3 });
 
     const res = await call(app, "DELETE", "/api/v1/me", mine.cookie);
     expect(res.status).toBe(204);
@@ -52,7 +56,7 @@ describe("AC-4: Delete everything", () => {
     expect(res.headers.get("set-cookie")).toMatch(/pa_session=;.*Max-Age=0/);
 
     expect(await countsFor(mine.farmId)).toEqual({ farms: 0, passkeys: 0, sessions: 0, characters: 0, farmProfiles: 0, inventory: 0 });
-    expect(await countsFor(other.farmId)).toEqual({ farms: 1, passkeys: 1, sessions: 1, characters: 1, farmProfiles: 1, inventory: 3 }); // 3 starting items since spec 025
+    expect(await countsFor(other.farmId)).toEqual({ farms: 1, passkeys: 1, sessions: 1, characters: 1, farmProfiles: 1, inventory: 3 });
     expect((await call(app, "GET", "/api/v1/me", mine.cookie)).status).toBe(401);
     // The freed user name can be used again.
     const next = await signedInFarm();

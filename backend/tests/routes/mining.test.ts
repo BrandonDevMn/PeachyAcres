@@ -23,7 +23,10 @@ const rolling = (...dice: number[]) => createApp(() => NOW, picks(...dice.map((r
 async function miner(app: ReturnType<typeof createApp>) {
   const cookie = await signedInFarm();
   expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: `CozyOtter${500 + ++miners}`, iconId: "fox" })).status).toBe(201);
-  return { cookie, farmId: await farmIdOf(cookie) };
+  const farmId = await farmIdOf(cookie);
+  // Spec 041: nobody starts with a pickaxe any more; this miner has one.
+  await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'pickaxe', 1)").bind(farmId).run();
+  return { cookie, farmId };
 }
 
 async function state(farmId: string) {
@@ -32,16 +35,12 @@ async function state(farmId: string) {
   return { energy: c!.energy, ...Object.fromEntries(rows.results.map((r) => [r.item_id, r.quantity])) };
 }
 
-describe("AC-8: new characters start with a Pickaxe", () => {
-  it("in the backpack after the Fishing pole", async () => {
+describe("AC-8 (changed by spec 041): the miner's Pickaxe", () => {
+  it("comes from Rocky now; these tests give it themselves", async () => {
     const app = rolling(1);
     const { cookie } = await miner(app);
     const inv = (await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()) as { items: unknown };
-    expect(inv.items).toEqual([
-      { itemId: "gold", quantity: 10 },
-      { itemId: "fishing-pole", quantity: 1 },
-      { itemId: "pickaxe", quantity: 1 },
-    ]);
+    expect(inv.items).toEqual([{ itemId: "pickaxe", quantity: 1 }]);
   });
 });
 

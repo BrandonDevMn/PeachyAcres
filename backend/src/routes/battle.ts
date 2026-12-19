@@ -26,6 +26,7 @@ interface BattleRow {
 }
 
 export const IN_BATTLE = "You're in a battle! Finish it first.";
+export const NO_SWORD = "You need a sword. Marnie McKeepsake gives your first one free.";
 
 const toBattle = (row: BattleRow): Battle => ({
   id: row.id,
@@ -131,6 +132,11 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
       return c.json({ error: { code: "stale_turn", message: "The battle moved on." }, battle: toBattle(row) }, 409);
     }
     if (action === "item") return apiError(c, 409, "no_usable_item", "Nothing you can use yet.");
+    // Spec 041: no sword, no attack (nothing rolled, no turn used).
+    if (action === "attack") {
+      const sword = await c.env.DB.prepare("select quantity from inventory where farm_id = ? and item_id = 'sword'").bind(farmId).first<{ quantity: number }>();
+      if (!sword || sword.quantity < 1) return apiError(c, 409, "no_sword", NO_SWORD);
+    }
 
     const character = await c.env.DB.prepare("select health from characters where farm_id = ?").bind(farmId).first<{ health: number }>();
     if (!character) return apiError(c, 404, "not_found", "No character yet");

@@ -24,7 +24,10 @@ async function angler(app: ReturnType<typeof createApp>): Promise<{ cookie: stri
   const name = `SunnyPeach${900 + ++anglers}`;
   const cookie = await signedInFarm();
   expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: name, iconId: "fox" })).status).toBe(201);
-  return { cookie, farmId: await farmIdOf(cookie) };
+  const farmId = await farmIdOf(cookie);
+  // Spec 041: nobody starts with a pole any more; this angler has one.
+  await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'fishing-pole', 1)").bind(farmId).run();
+  return { cookie, farmId };
 }
 
 async function state(farmId: string) {
@@ -72,7 +75,7 @@ describe("AC-4: a cast takes 10 energy and adds a trout on a catch", () => {
     for (let i = 0; i < 3; i++) await call(app, "POST", CASTS, cookie, CAST);
     expect(await state(farmId)).toEqual({ energy: 70, trout: 2, dayCount: 0 });
     const inv = (await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()) as { items: { itemId: string }[] };
-    expect(inv.items.map((i) => i.itemId)).toEqual(["gold", "fishing-pole", "trout", "pickaxe"]); // pickaxe after the fish: spec 025
+    expect(inv.items.map((i) => i.itemId)).toEqual(["fishing-pole", "trout"]); // spec 041: no starting Gold or Pickaxe
   });
 });
 

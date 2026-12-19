@@ -178,6 +178,7 @@ describe("AC-4: categories", () => {
       "watering-can": ["Tools", "From Petunia McSprout"],
       "strawberry-seeds": ["Seeds", "Petunia sells these in Spring"],
       axe: ["Tools", "From Timber McStump"],
+      sword: ["Tools", "From Marnie McKeepsake"], // spec 041
       "oak-wood": ["Wood and finds", "Found in every season's woodland"],
       "fairy-truffle": ["Wood and finds", "Found in Blossomwood Grove in Spring"],
       "golden-honeycomb": ["Wood and finds", "Found in Sizzleleaf Forest in Summer"],

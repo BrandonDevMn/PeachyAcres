@@ -33,6 +33,8 @@ export const ITEMS = [
   { id: "golden-honeycomb", name: "Golden Honeycomb" },
   { id: "royal-acorn", name: "Royal Acorn" },
   { id: "frostcap-mushroom", name: "Frostcap Mushroom" },
+  // Spec 041: needed to Attack in a battle; a free starter from Marnie.
+  { id: "sword", name: "Sword" },
   // Battle keepsakes, docs/specs/039-battles.md and 040-marnie-mckeepsake.md.
   { id: "bone", name: "Bone" },
   { id: "serpent-scale", name: "Serpent Scale" },

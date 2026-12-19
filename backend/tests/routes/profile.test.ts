@@ -39,13 +39,7 @@ describe("AC-3: saving changes", () => {
     const cookie = await withCharacter("JollyRobin12");
     await call(app, "PATCH", PATH, cookie, { userName: "JollyRobin13", iconId: "fox" });
     expect((await call(app, "POST", PATH, await signedInFarm(), { userName: "JollyRobin12", iconId: "frog" })).status).toBe(201);
-    expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({
-      items: [
-        { itemId: "gold", quantity: 10 },
-        { itemId: "fishing-pole", quantity: 1 },
-        { itemId: "pickaxe", quantity: 1 }, // spec 025
-      ],
-    });
+    expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({ items: [] }); // spec 041: starts empty
   });
 
   it("stores the lower-case key with the new name", async () => {

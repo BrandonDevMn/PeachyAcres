@@ -106,5 +106,6 @@ export const MARNIE_MCKEEPSAKE: Merchant = {
   catchphrase: "I’ve got a bone to pick — and I’ll pay for it!",
   empty: "No keepsakes today? No bones about it — there’s always another adventure!",
   listLabel: "Your keepsakes",
-  thanks: "I’ve got a bone to pick — and I’ll pay for it!",
+  // Spec 041: after taking the free Sword (the user approved this line).
+  thanks: "Every adventurer needs one! Bring me back a story.",
 };

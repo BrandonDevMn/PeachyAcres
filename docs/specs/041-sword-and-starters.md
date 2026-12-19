@@ -1,6 +1,6 @@
 # 041 The sword, and starting with nothing
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -51,12 +51,21 @@ and each is a free starter from its shop (spec 027's rule).
 
 ## Acceptance criteria
 
-- [ ] AC-1: A new character's backpack is empty; existing ones are unchanged.
-- [ ] AC-2: Marnie hands out one free Sword to anyone without one; `already_have` otherwise.
-- [ ] AC-3: Attack without a Sword is 409 `no_sword`, no turn used; with one it works as before.
-- [ ] AC-4: The battle screen greys out Attack without a Sword and says why; Run still works.
-- [ ] AC-5: The Sword is in the Bag (Tools, "From Marnie McKeepsake"); its icon is listed.
+- [x] AC-1: A new character's backpack is empty; existing ones are unchanged.
+- [x] AC-2: Marnie hands out one free Sword to anyone without one; `already_have` otherwise.
+- [x] AC-3: Attack without a Sword is 409 `no_sword`, no turn used; with one it works as before.
+- [x] AC-4: The battle screen greys out Attack without a Sword and says why; Run still works.
+- [x] AC-5: The Sword is in the Bag (Tools, "From Marnie McKeepsake"); its icon is listed.
 
 ## Open questions
 
-1. Is Marnie's drafted thanks line right?
+None. The user approved the drafted line (2026-12-18).
+
+## Notes from building
+
+- Built 2026-12-18 with the user's sword picture. Every shop now has a starter, so the
+  "no starter" case added for Marnie in spec 040 is gone. Character creation skips the item insert
+  when there are no starting items (an insert of no rows isn't allowed).
+- The battle screen checks the backpack for a Sword; if it can't load, Attack stays on and the
+  server's `no_sword` answer explains.
+- Tests that used the old starting pole or pickaxe now give their characters the tool.
