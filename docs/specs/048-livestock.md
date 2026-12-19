@@ -39,8 +39,8 @@ A livestock dealer in Peachyville sells cows and feed and buys milk. Cows live i
    it's been milked today; tapping a cow opens a sheet with Milk, Rename and Move. The trough
    shows Full or Empty with a Fill button.
 5. **Feed** is bought with the − / + picker like seeds; the cow and the Milk pail one at a time.
-6. **Bag:** Milk in a new "Animal goods" group; Feed and the Milk pail in Tools ... (feed under a
-   new "Animal care" group); cows are not Bag items.
+6. **Bag:** Milk and Feed in a new "Animals" group; the Milk pail in Tools. Cows are not Bag
+   items; they live in barns.
 7. **Data:** a `cows` table (id, farm, barn, stall, name, fed day, milked day) and a trough
    column per barn; old pages never read them.
 
