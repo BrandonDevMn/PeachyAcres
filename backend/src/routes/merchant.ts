@@ -60,12 +60,14 @@ export function merchantRoutes(merchant: MerchantId) {
            select ?1, 'gold', ?4 where exists (${has})
          on conflict (farm_id, item_id) do update set quantity = quantity + excluded.quantity`,
       ).bind(farmId, itemId, quantity, gold),
+      // Delete before subtracting: subtracting first could leave exactly N, which the delete
+      // would then remove (selling 2 of 4 lost all 4; bug 2026-12-19).
+      c.env.DB.prepare("delete from inventory where farm_id = ?1 and item_id = ?2 and quantity = ?3").bind(farmId, itemId, quantity),
       c.env.DB.prepare("update inventory set quantity = quantity - ?3 where farm_id = ?1 and item_id = ?2 and quantity > ?3").bind(
         farmId,
         itemId,
         quantity,
       ),
-      c.env.DB.prepare("delete from inventory where farm_id = ?1 and item_id = ?2 and quantity = ?3").bind(farmId, itemId, quantity),
     ]);
     if (!paid!.meta.changes) return apiError(c, 409, "not_enough", "You don't have that many.");
 

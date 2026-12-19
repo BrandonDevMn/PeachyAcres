@@ -66,6 +66,13 @@ describe("AC-4: selling", () => {
     expect(await backpack(farmId)).toEqual({ gold: 15, trout: 2 });
   });
 
+  it("sell exactly half: the other half stays (bug 2026-12-19)", async () => {
+    const { cookie, farmId } = await seller({ trout: 4 });
+    const res = await call(app, "POST", SALES, cookie, { itemId: "trout", quantity: 2 });
+    expect(res.status).toBe(200);
+    expect(await backpack(farmId)).toEqual({ gold: 10, trout: 2 });
+  });
+
   it("sell all: the row goes, and Gold appears even if there was none", async () => {
     const { cookie, farmId } = await seller({ "bloom-bass": 2, "fishing-pole": 1 });
     const res = await call(app, "POST", SALES, cookie, { itemId: "bloom-bass", quantity: 2 });
