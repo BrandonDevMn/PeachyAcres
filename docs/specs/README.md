@@ -61,6 +61,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [038 Timber McStump](038-timber-mcstump.md) | Built (on-device check pending) |
 | [039 Battles](039-battles.md) | Built (on-device check pending) |
 | [040 Marnie McKeepsake](040-marnie-mckeepsake.md) | Built (on-device check pending) |
+| [041 Sword and starters](041-sword-and-starters.md) | Draft |
 
 ## Process
 
