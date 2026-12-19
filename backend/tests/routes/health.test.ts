@@ -29,8 +29,10 @@ describe("test database", () => {
       "auth_challenges",
       "battles", // spec 039
       "characters",
+      "chickens", // spec 050
       "community_gifts", // spec 043
       "community_weeks", // spec 043
+      "coop_troughs", // spec 050
       "cows", // spec 048
       "farm_profiles",
       "farms",

@@ -4,7 +4,7 @@ import { authRoutes } from "./auth/routes";
 import { type AuthEnv, requireSession } from "./auth/session";
 import { blessingMonth, blessingRoutes } from "./routes/blessing";
 import { communityRoutes, mailRoutes } from "./routes/community";
-import { barnRoutes, cowRoutes } from "./routes/barns";
+import { COOP, animalRoutes, barnRoutes, buildingRoutes, cowRoutes } from "./routes/barns";
 import { adminRoutes, isAdmin } from "./routes/admin";
 import { getDb } from "./db/client";
 import type { RandomInt } from "./game/character";
@@ -104,6 +104,8 @@ export function createApp(
   me.route("/barns", barnRoutes()); // spec 045
   me.route("/cows", cowRoutes(now, randomInt)); // spec 048
   me.route("/daisy", merchantRoutes("daisy")); // spec 048
+  me.route("/coops", buildingRoutes(COOP)); // spec 050
+  me.route("/chickens", animalRoutes(COOP, "gatherings", now, randomInt)); // spec 050
   v1.route("/me", me);
 
   // Spec 051: the admin panel. A session, the per-farm rate limit, then admins only (in adminRoutes).

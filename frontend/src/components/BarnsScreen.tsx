@@ -1,61 +1,198 @@
 import type { InventoryItem } from "@shared/items";
-import type { BarnsResponse, Cow, PlayerStats } from "@shared/types";
+import type { BarnsResponse, CoopsResponse, PlayerStats } from "@shared/types";
 import { useEffect, useState } from "react";
-import { fillTrough, getBarns, milkAll, milkCow, moveCow, nameCow } from "../api";
-import { animalIcon, barnIcon, itemIcon, menuIcon } from "../icons";
+import { fillCoopTrough, fillTrough, gatherAll, gatherChicken, getBarns, getCoops, milkAll, milkCow, moveChicken, moveCow, nameChicken, nameCow } from "../api";
+import { animalIcon, barnIcon, coopIcon, itemIcon, menuIcon } from "../icons";
 import MenuItemRow from "./MenuItemRow";
 import NameField, { typedNameError } from "./NameField";
 import Sheet from "./Sheet";
 import type { Toast } from "./Toasts";
 
-// Barns, docs/specs/045-carpenter-and-barns.md and 048-livestock.md: the list on the farm, and one
-// barn's page: Milk all, the 4 stalls, and the trough. Tapping a cow opens Milk, Rename and Move.
+// Farm buildings: barns with cows (specs 045 and 048) and coops with chickens (spec 050), one
+// pattern described twice by BARNS and COOPS below. The list on the farm, and one building's
+// page: collect all, the 4 slots, and the trough. Tapping an animal opens collect, Rename, Move.
 
-const filled = (stalls: readonly unknown[]) => stalls.filter((s) => s !== null).length;
+/** An animal as these screens see it, whatever the server calls its "done today" field. */
+export interface Animal {
+  id: string;
+  name: string;
+  fed: boolean;
+  done: boolean;
+}
 
-export function BarnsScreen({ onOpen, onOffline }: { onOpen: (barn: number) => void; onOffline: () => void }) {
-  const [list, setList] = useState<BarnsResponse | null>(null);
+/** A building as these screens see it. */
+interface Building {
+  n: number;
+  slots: (Animal | null)[];
+  trough: number;
+}
+
+type Refusable<T> = Promise<{ kind: "done"; answer: T } | { kind: "refused"; message: string }>;
+type Collected = { stats: PlayerStats; items: InventoryItem[]; got: { id: string; yes: boolean }[] };
+
+export interface BuildingKind {
+  Single: string;
+  plural: string;
+  listLabel: string;
+  slotsLabel: string;
+  slotWord: string;
+  emptyWord: string;
+  loading: string;
+  icon: string;
+  animal: "cow" | "chicken";
+  animalPlural: string;
+  slotIcon: string;
+  troughIcon: (full: boolean) => string;
+  doneWord: string;
+  readyWord: string;
+  collectAll: string;
+  collectOne: string;
+  productIcon: string;
+  productName: string;
+  gotOne: string;
+  gotSome: (got: number, of: number) => string;
+  gotNone: string;
+  allDone: string;
+  troughFull: string;
+  howTo: string;
+  /** The server's answers, turned into buildings. */
+  read: () => Promise<Building[]>;
+  normalize: (answer: unknown) => Building[];
+  collect: (id: string) => Refusable<Collected>;
+  collectEvery: (n: number) => Refusable<Collected>;
+  fill: (n: number) => Refusable<{ stats: PlayerStats; items: InventoryItem[] }>;
+  rename: (id: string, name: string) => Refusable<unknown>;
+  move: (id: string, n: number) => Refusable<unknown>;
+}
+
+const fromBarns = (a: unknown): Building[] =>
+  (a as BarnsResponse).barns.map((b) => ({ n: b.barn, trough: b.trough, slots: b.stalls.map((c) => (c ? { id: c.id, name: c.name, fed: c.fed, done: c.milkedToday } : null)) }));
+const fromCoops = (a: unknown): Building[] =>
+  (a as CoopsResponse).coops.map((b) => ({ n: b.coop, trough: b.trough, slots: b.nests.map((c) => (c ? { id: c.id, name: c.name, fed: c.fed, done: c.gatheredToday } : null)) }));
+
+/** Each answer keeps its buildings; collecting answers carry which animals gave something. */
+async function mapped<T>(p: Refusable<T>, norm: (a: T) => unknown): Refusable<unknown> {
+  const r = await p;
+  return r.kind === "done" ? { kind: "done", answer: norm(r.answer) } : r;
+}
+
+export const BARNS: BuildingKind = {
+  Single: "Barn",
+  plural: "barns",
+  listLabel: "Your barns",
+  slotsLabel: "Stalls",
+  slotWord: "Stall",
+  emptyWord: "Empty stall",
+  loading: "Opening the barn doors…",
+  icon: menuIcon("barns"),
+  animal: "cow",
+  animalPlural: "cows",
+  slotIcon: barnIcon("stall"),
+  troughIcon: (full) => barnIcon(full ? "trough-full" : "trough"),
+  doneWord: "Milked today",
+  readyWord: "Fed · ready to milk",
+  collectAll: "Milk all",
+  collectOne: "Milk (1 energy)",
+  productIcon: itemIcon("milk"),
+  productName: "Milk",
+  gotOne: "Fresh milk!",
+  gotSome: (got, of) => `${got} of ${of} cows gave milk.`,
+  gotNone: "No milk this time.",
+  allDone: "Everyone's been milked today.",
+  troughFull: "Full: the cows eat tonight",
+  howTo: "Fill takes 1 feed and 1 energy. A fed cow gives milk half the time.",
+  read: async () => fromBarns(await getBarns()),
+  normalize: fromBarns,
+  collect: (id) => mapped(milkCow(id), (a) => ({ ...a, got: a.milked.map((m) => ({ id: m.cowId, yes: m.milk })) })) as Refusable<Collected>,
+  collectEvery: (n) => mapped(milkAll(n), (a) => ({ ...a, got: a.milked.map((m) => ({ id: m.cowId, yes: m.milk })) })) as Refusable<Collected>,
+  fill: (n) => fillTrough(n),
+  rename: nameCow,
+  move: moveCow,
+};
+
+export const COOPS: BuildingKind = {
+  Single: "Coop",
+  plural: "coops",
+  listLabel: "Your coops",
+  slotsLabel: "Nests",
+  slotWord: "Nest",
+  emptyWord: "Empty nest",
+  loading: "Opening the coop door…",
+  icon: menuIcon("coops"),
+  animal: "chicken",
+  animalPlural: "chickens",
+  slotIcon: coopIcon("nest"),
+  troughIcon: (full) => coopIcon(full ? "trough-full" : "trough"),
+  doneWord: "Gathered today",
+  readyWord: "Fed · ready to gather",
+  collectAll: "Gather all",
+  collectOne: "Gather (1 energy)",
+  productIcon: itemIcon("egg"),
+  productName: "Egg",
+  gotOne: "An egg!",
+  gotSome: (got, of) => `${got} of ${of} chickens laid an egg.`,
+  gotNone: "No egg this time.",
+  allDone: "Every egg's been gathered today.",
+  troughFull: "Full: the chickens eat tonight",
+  howTo: "Fill takes 1 feed and 1 energy. A fed chicken lays an egg half the time.",
+  read: async () => fromCoops(await getCoops()),
+  normalize: fromCoops,
+  collect: (id) => mapped(gatherChicken(id), (a) => ({ ...a, got: a.gathered.map((g) => ({ id: g.chickenId, yes: g.egg })) })) as Refusable<Collected>,
+  collectEvery: (n) => mapped(gatherAll(n), (a) => ({ ...a, got: a.gathered.map((g) => ({ id: g.chickenId, yes: g.egg })) })) as Refusable<Collected>,
+  fill: (n) => fillCoopTrough(n),
+  rename: nameChicken,
+  move: moveChicken,
+};
+
+const filled = (slots: readonly unknown[]) => slots.filter((s) => s !== null).length;
+
+/** The list of buildings on the farm. */
+export function BuildingsScreen({ kind, onOpen, onOffline }: { kind: BuildingKind; onOpen: (n: number) => void; onOffline: () => void }) {
+  const [list, setList] = useState<Building[] | null>(null);
   useEffect(() => {
-    getBarns().then(setList).catch(onOffline);
-  }, [onOffline]);
+    kind.read().then(setList).catch(onOffline);
+  }, [kind, onOffline]);
   if (!list) {
     return (
       <p role="status" className="pt-5 text-center text-stone-600">
-        Opening the barn doors…
+        {kind.loading}
       </p>
     );
   }
   return (
-    <ul aria-label="Your barns" className="flex flex-col gap-3">
-      {list.barns.map((b) => (
-        <li key={b.barn}>
-          <MenuItemRow iconSrc={menuIcon("barns")} name={`Barn ${b.barn}`} description={`${filled(b.stalls)} of ${b.stalls.length} stalls`} onClick={() => onOpen(b.barn)} />
+    <ul aria-label={kind.listLabel} className="flex flex-col gap-3">
+      {list.map((b) => (
+        <li key={b.n}>
+          <MenuItemRow iconSrc={kind.icon} name={`${kind.Single} ${b.n}`} description={`${filled(b.slots)} of ${b.slots.length} ${kind.slotWord.toLowerCase()}s`} onClick={() => onOpen(b.n)} />
         </li>
       ))}
     </ul>
   );
 }
 
-/** How a cow is doing today, in a few words. */
-export function cowState(cow: Cow): string {
-  if (cow.milkedToday) return "Milked today";
-  return cow.fed ? "Fed · ready to milk" : "Not fed last night";
+/** How an animal is doing today, in a few words. */
+export function animalState(kind: BuildingKind, a: Animal): string {
+  if (a.done) return kind.doneWord;
+  return a.fed ? kind.readyWord : "Not fed last night";
 }
 
-export function BarnScreen({
-  barn,
+/** One building's page. */
+export function BuildingScreen({
+  kind,
+  n,
   onStats,
   onItems,
   onOffline,
   onToast,
 }: {
-  barn: number;
+  kind: BuildingKind;
+  n: number;
   onStats?: (stats: PlayerStats) => void;
   onItems?: (items: InventoryItem[]) => void;
   onOffline: () => void;
   onToast?: (toast: Toast) => void;
 }) {
-  const [list, setList] = useState<BarnsResponse | null>(null);
+  const [list, setList] = useState<Building[] | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -63,64 +200,59 @@ export function BarnScreen({
   const [refusal, setRefusal] = useState<string | null>(null);
 
   useEffect(() => {
-    getBarns().then(setList).catch(onOffline);
-  }, [onOffline]);
+    kind.read().then(setList).catch(onOffline);
+  }, [kind, onOffline]);
 
-  const view = list?.barns.find((b) => b.barn === barn);
+  const view = list?.find((b) => b.n === n);
   if (!list || !view) {
     return (
       <p role="status" className="pt-5 text-center text-stone-600">
-        Opening the barn doors…
+        {kind.loading}
       </p>
     );
   }
 
-  const cows = view.stalls.filter((s): s is Cow => s !== null);
-  const toMilk = cows.filter((c) => !c.milkedToday).length;
-  const open = cows.find((c) => c.id === openId) ?? null;
-  const roomIn = list.barns.filter((b) => b.barn !== barn && filled(b.stalls) < b.stalls.length).map((b) => b.barn);
+  const animals = view.slots.filter((s): s is Animal => s !== null);
+  const toCollect = animals.filter((a) => !a.done).length;
+  const open = animals.find((a) => a.id === openId) ?? null;
+  const roomIn = list.filter((b) => b.n !== n && filled(b.slots) < b.slots.length).map((b) => b.n);
   const primary = "min-h-11 min-w-11 rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
   const secondary = "min-h-11 min-w-11 rounded-xl border-2 border-peach-600 bg-white px-3 font-semibold text-peach-600 disabled:opacity-50";
 
-  /** Runs one action; a refusal shows the server's words and re-reads the barns. */
-  const run = async <T extends BarnsResponse>(
-    action: () => Promise<{ kind: "done"; answer: T } | { kind: "refused"; message: string }>,
-    after: (answer: T) => void,
-  ): Promise<boolean> => {
-    if (busy) return false;
+  /** Runs one action; a refusal shows the server's words and re-reads. */
+  const run = async <T,>(action: () => Refusable<T>, after: (answer: T) => void): Promise<void> => {
+    if (busy) return;
     setBusy(true);
     try {
       const result = await action();
       if (result.kind === "done") {
-        setList(result.answer);
+        setList(kind.normalize(result.answer));
         after(result.answer);
       } else {
         setMessage(result.message);
-        setList(await getBarns());
+        setList(await kind.read());
       }
       setBusy(false);
-      return result.kind === "done";
     } catch {
       onOffline();
-      return false;
     }
   };
 
-  const milked = (answer: { milked: { cowId: string; milk: boolean }[]; stats: PlayerStats; items: InventoryItem[] }) => {
+  const collected = (answer: Collected) => {
     onStats?.(answer.stats);
     onItems?.(answer.items);
-    const got = answer.milked.filter((m) => m.milk).length;
-    if (answer.milked.length === 0) setMessage("Everyone's been milked today.");
+    const got = answer.got.filter((g) => g.yes).length;
+    if (answer.got.length === 0) setMessage(kind.allDone);
     else if (got > 0) {
-      setMessage(answer.milked.length === 1 ? "Fresh milk!" : `${got} of ${answer.milked.length} cows gave milk.`);
-      onToast?.({ icon: itemIcon("milk"), text: `+${got} Milk` });
-    } else setMessage(answer.milked.length === 1 ? "No milk this time." : "No milk this time.");
+      setMessage(answer.got.length === 1 ? kind.gotOne : kind.gotSome(got, answer.got.length));
+      onToast?.({ icon: kind.productIcon, text: `+${got} ${kind.productName}` });
+    } else setMessage(kind.gotNone);
   };
 
   return (
     <div className="flex flex-col gap-4">
-      <button type="button" disabled={busy || toMilk === 0} onClick={() => void run(() => milkAll(barn), milked)} className={`${primary} w-full`}>
-        {toMilk === 0 ? "Milk all" : `Milk all (${toMilk} energy)`}
+      <button type="button" disabled={busy || toCollect === 0} onClick={() => void run(() => kind.collectEvery(n), collected)} className={`${primary} w-full`}>
+        {toCollect === 0 ? kind.collectAll : `${kind.collectAll} (${toCollect} energy)`}
       </button>
       {message && (
         <p role="status" className="text-center font-semibold text-peach-600">
@@ -128,48 +260,50 @@ export function BarnScreen({
         </p>
       )}
 
-      <ul aria-label="Stalls" className="grid grid-cols-2 gap-3">
-        {view.stalls.map((cow, i) =>
-          cow ? (
-            <li key={cow.id}>
+      <ul aria-label={kind.slotsLabel} className="grid grid-cols-2 gap-3">
+        {view.slots.map((a, i) =>
+          a ? (
+            <li key={a.id}>
               <button
                 type="button"
                 onClick={() => {
-                  setOpenId(cow.id);
-                  setName(cow.name);
+                  setOpenId(a.id);
+                  setName(a.name);
                   setRefusal(null);
                 }}
                 className="flex min-h-11 min-w-11 w-full flex-col items-center gap-1 rounded-2xl bg-card p-3 shadow-sm"
               >
-                <img src={animalIcon("cow")} alt="" width={96} height={96} className="h-24 w-24 rounded-xl bg-peach-100" />
-                <span className="font-semibold">{cow.name}</span>
-                <span className="text-sm text-bark/70">{cowState(cow)}</span>
+                <img src={animalIcon(kind.animal)} alt="" width={96} height={96} className="h-24 w-24 rounded-xl bg-peach-100" />
+                <span className="font-semibold">{a.name}</span>
+                <span className="text-sm text-bark/70">{animalState(kind, a)}</span>
               </button>
             </li>
           ) : (
             <li key={`empty-${i}`} className="flex flex-col items-center gap-1 rounded-2xl bg-card p-3 shadow-sm">
-              <img src={barnIcon("stall")} alt="" width={96} height={96} className="h-24 w-24 rounded-xl bg-peach-100" />
-              <span className="font-semibold">Stall {i + 1}</span>
-              <span className="text-sm text-bark/70">Empty stall</span>
+              <img src={kind.slotIcon} alt="" width={96} height={96} className="h-24 w-24 rounded-xl bg-peach-100" />
+              <span className="font-semibold">
+                {kind.slotWord} {i + 1}
+              </span>
+              <span className="text-sm text-bark/70">{kind.emptyWord}</span>
             </li>
           ),
         )}
       </ul>
 
       <section aria-labelledby="trough" className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-sm">
-        <img src={barnIcon(view.trough ? "trough-full" : "trough")} alt="" width={64} height={64} className="h-16 w-16 rounded-xl bg-peach-100" />
+        <img src={kind.troughIcon(view.trough > 0)} alt="" width={64} height={64} className="h-16 w-16 rounded-xl bg-peach-100" />
         <div className="flex-1">
           <h2 id="trough" className="font-rounded text-lg font-bold">
             Feeding trough
           </h2>
-          <p className="text-bark/70">{view.trough ? "Full: the cows eat tonight" : "Empty"}</p>
+          <p className="text-bark/70">{view.trough ? kind.troughFull : "Empty"}</p>
         </div>
         <button
           type="button"
           disabled={busy || view.trough > 0}
           onClick={() =>
             void run(
-              () => fillTrough(barn),
+              () => kind.fill(n),
               (answer) => {
                 onStats?.(answer.stats);
                 onItems?.(answer.items);
@@ -182,34 +316,39 @@ export function BarnScreen({
           Fill
         </button>
       </section>
-      <p className="text-center text-sm text-bark/70">Fill takes 1 feed and 1 energy. A fed cow gives milk half the time.</p>
+      <p className="text-center text-sm text-bark/70">{kind.howTo}</p>
 
       {open && (
-        <Sheet labelledBy="cow-title" onClosed={() => setOpenId(null)}>
+        <Sheet labelledBy="animal-title" onClosed={() => setOpenId(null)}>
           {(close) => (
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-3">
-                <img src={animalIcon("cow")} alt="" width={64} height={64} className="h-16 w-16 rounded-xl bg-peach-100" />
+                <img src={animalIcon(kind.animal)} alt="" width={64} height={64} className="h-16 w-16 rounded-xl bg-peach-100" />
                 <div>
-                  <h2 id="cow-title" className="font-rounded text-xl font-bold">
+                  <h2 id="animal-title" className="font-rounded text-xl font-bold">
                     {open.name}
                   </h2>
-                  <p className="text-bark/70">{cowState(open)}</p>
+                  <p className="text-bark/70">{animalState(kind, open)}</p>
                 </div>
               </div>
               <button
                 type="button"
-                disabled={busy || open.milkedToday}
-                onClick={() => void run(() => milkCow(open.id), (a) => {
-                  milked(a);
-                  close();
-                })}
+                disabled={busy || open.done}
+                onClick={() =>
+                  void run(
+                    () => kind.collect(open.id),
+                    (a) => {
+                      collected(a);
+                      close();
+                    },
+                  )
+                }
                 className={primary}
               >
-                {open.milkedToday ? "Milked today" : "Milk (1 energy)"}
+                {open.done ? kind.doneWord : kind.collectOne}
               </button>
               <NameField
-                id="cow-name"
+                id="animal-name"
                 label="Name"
                 value={name}
                 onChange={(v) => {
@@ -225,10 +364,11 @@ export function BarnScreen({
                   if (busy) return;
                   setBusy(true);
                   try {
-                    const result = await nameCow(open.id, name);
+                    const result = await kind.rename(open.id, name);
                     if (result.kind === "done") {
-                      setList(result.answer);
-                      setMessage(`${result.answer.barns.find((b) => b.barn === barn)?.stalls.find((s) => s?.id === open.id)?.name ?? name} it is!`);
+                      const next = kind.normalize(result.answer);
+                      setList(next);
+                      setMessage(`${next.find((b) => b.n === n)?.slots.find((s) => s?.id === open.id)?.name ?? name} it is!`);
                     } else setRefusal(result.message);
                     setBusy(false);
                   } catch {
@@ -243,14 +383,16 @@ export function BarnScreen({
                 <ul aria-label="Move to" className="flex flex-col gap-2">
                   {roomIn.map((b) => (
                     <li key={b}>
-                      <button type="button" disabled={busy} onClick={() => void run(() => moveCow(open.id, b), () => close())} className={`${secondary} w-full`}>
-                        Move to Barn {b}
+                      <button type="button" disabled={busy} onClick={() => void run(() => kind.move(open.id, b), () => close())} className={`${secondary} w-full`}>
+                        Move to {kind.Single} {b}
                       </button>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-bark/70">No other barn has room to move to.</p>
+                <p className="text-sm text-bark/70">
+                  No other {kind.Single.toLowerCase()} has room to move to.
+                </p>
               )}
             </div>
           )}
@@ -259,3 +401,11 @@ export function BarnScreen({
     </div>
   );
 }
+
+/** Barns (spec 045), as before. */
+export const BarnsScreen = (props: { onOpen: (n: number) => void; onOffline: () => void }) => <BuildingsScreen kind={BARNS} {...props} />;
+export const BarnScreen = ({ barn, ...props }: { barn: number } & Omit<Parameters<typeof BuildingScreen>[0], "kind" | "n">) => (
+  <BuildingScreen kind={BARNS} n={barn} {...props} />
+);
+/** A cow's state (spec 048), as before. */
+export const cowState = (cow: { fed: boolean; milkedToday: boolean }) => animalState(BARNS, { id: "", name: "", fed: cow.fed, done: cow.milkedToday });

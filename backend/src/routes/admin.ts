@@ -26,7 +26,7 @@ export function adminOnly(): MiddlewareHandler<AuthEnv> {
 const PLAYERS = `
   select f.id, f.created_at as joinedAt, ch.user_name as userName, ch.icon_id as iconId,
          fp.name as farmName, fp.icon_id as farmIconId,
-         ch.day_count as dayCount, ch.energy, ch.health, ch.plots, ch.barns,
+         ch.day_count as dayCount, ch.energy, ch.health, ch.plots, ch.barns, ch.coops,
          (select max(s.expires_at) from sessions s where s.farm_id = f.id) as lastExpires
     from farms f
     left join characters ch on ch.farm_id = f.id
@@ -44,6 +44,7 @@ interface PlayerRow {
   health: number | null;
   plots: number | null;
   barns: number | null;
+  coops: number | null;
   lastExpires: number | null;
 }
 
@@ -59,7 +60,7 @@ const toPlayer = (r: PlayerRow): AdminPlayer => ({
   stats:
     r.userName === null
       ? null
-      : { dayCount: r.dayCount!, energy: r.energy!, health: r.health!, plots: r.plots!, barns: r.barns! },
+      : { dayCount: r.dayCount!, energy: r.energy!, health: r.health!, plots: r.plots!, barns: r.barns!, coops: r.coops! },
 });
 
 async function playerAnswer(c: Context<AuthEnv>, id: string): Promise<AdminPlayerResponse | null> {

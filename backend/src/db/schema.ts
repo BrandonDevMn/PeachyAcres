@@ -60,6 +60,9 @@ export const characters = sqliteTable(
     // Barns built, docs/specs/045-carpenter-and-barns.md and migrations/0013_barns.sql.
     barns: integer("barns").notNull().default(0),
     barnsMark: text("barns_mark"),
+    // Coops built, docs/specs/050-chicken-coops.md and migrations/0016_coops.sql.
+    coops: integer("coops").notNull().default(0),
+    coopsMark: text("coops_mark"),
   },
   (t) => [uniqueIndex("characters_user_name_key").on(t.userNameKey)],
 );
@@ -232,3 +235,35 @@ export const adminLog = sqliteTable("admin_log", {
   change: integer("change").notNull(),
   createdAt: integer("created_at").notNull(),
 });
+
+// Chicken coops, docs/specs/050-chicken-coops.md and migrations/0016_coops.sql.
+export const chickens = sqliteTable(
+  "chickens",
+  {
+    id: text("id").primaryKey(),
+    farmId: text("farm_id")
+      .notNull()
+      .references(() => farms.id),
+    coop: integer("coop").notNull(),
+    nest: integer("nest").notNull(),
+    name: text("name").notNull(),
+    fedDay: integer("fed_day"),
+    gatheredDay: integer("gathered_day"),
+    gatherMark: text("gather_mark"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [uniqueIndex("chickens_one_per_nest").on(t.farmId, t.coop, t.nest)],
+);
+
+export const coopTroughs = sqliteTable(
+  "coop_troughs",
+  {
+    farmId: text("farm_id")
+      .notNull()
+      .references(() => farms.id),
+    coop: integer("coop").notNull(),
+    full: integer("full").notNull().default(0),
+    fillMark: text("fill_mark"),
+  },
+  (t) => [primaryKey({ columns: [t.farmId, t.coop] })],
+);

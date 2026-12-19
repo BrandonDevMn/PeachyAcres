@@ -162,6 +162,26 @@ export const BARNS: MenuInfo = {
   info: "Your barns, built by Walter McHammer in Peachyville. Each has 4 stalls and a feeding trough. Fill the trough with 1 feed before you sleep, and the cows in that barn can give milk the next day.",
 };
 
+// Chicken coops, docs/specs/050-chicken-coops.md.
+export const COOPS_INFO: MenuInfo = {
+  name: "Coops",
+  aboutLabel: "About Coops",
+  info: "Your chicken coops, built by Walter McHammer in Peachyville. Each has 4 nest boxes and a feeding trough. Fill the trough with 1 feed before you sleep, and the chickens in that coop can lay eggs the next day.",
+};
+
+/** A coop's page, named after its number. */
+export function coopMenu(coop: number): PageConfig {
+  return {
+    info: {
+      name: `Coop ${coop}`,
+      aboutLabel: `About Coop ${coop}`,
+      info: `Coop ${coop} has 4 nest boxes and a feeding trough. Fill the trough before you sleep; a fed chicken lays an egg half the time when you gather the next day.`,
+    },
+    iconSrc: menuIcon("coops"),
+    parent: "coops",
+  };
+}
+
 /** A barn's page, named after its number. */
 export function barnMenu(barn: number): PageConfig {
   return {
@@ -246,7 +266,7 @@ export const PETUNIA: MenuInfo = {
 
 export const SOURCE_CODE_URL = "https://github.com/BrandonDevMn/PeachyAcres";
 
-export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "mining" | "tunnel" | "rocky" | "petunia" | "woods" | "woodland" | "timber" | "marnie" | "news" | "community" | "mailbox" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "battle" | "inventory" | "profile" | "settings" | "info";
+export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "mining" | "tunnel" | "rocky" | "petunia" | "woods" | "woodland" | "timber" | "marnie" | "news" | "community" | "mailbox" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "battle" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   info: MenuInfo;
@@ -286,6 +306,8 @@ export const PAGES: Record<Page, PageConfig> = {
   "admin-player": { info: { name: "Player", aboutLabel: "About this page", info: "One player's game data and Bag. Add or remove items below; every change is logged." }, iconSrc: menuIcon("settings"), parent: "admin" },
   "admin-log": { info: { name: "Recent changes", aboutLabel: "About Recent changes", info: "Every add and remove an admin has made, newest first. It can't be edited here." }, iconSrc: menuIcon("settings"), parent: "admin" },
   barns: { info: BARNS, iconSrc: menuIcon("barns"), parent: "farm" }, // spec 045
+  coops: { info: COOPS_INFO, iconSrc: menuIcon("coops"), parent: "farm" }, // spec 050
+  coop: { info: { name: "Coop", aboutLabel: "About this coop", info: "" }, iconSrc: menuIcon("coops"), parent: "coops" },
   // Spec 045: a barn takes its name from its number; see barnMenu().
   barn: { info: { name: "Barn", aboutLabel: "About this barn", info: "" }, iconSrc: menuIcon("barns"), parent: "barns" },
   // Spec 044: a plot takes its name from its number; see plotMenu().
@@ -323,4 +345,5 @@ export const BACK_TO: Partial<Record<Page, { name: string; description: string; 
   plots: { name: "Plots", description: "Back to your plots", ariaLabel: "Back to Plots" }, // spec 044
   barns: { name: "Barns", description: "Back to your barns", ariaLabel: "Back to Barns" }, // spec 045
   admin: { name: "Admin", description: "Back to the players", ariaLabel: "Back to Admin" }, // spec 051
+  coops: { name: "Coops", description: "Back to your coops", ariaLabel: "Back to Coops" }, // spec 050
 };

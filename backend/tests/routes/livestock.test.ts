@@ -38,7 +38,10 @@ describe("Daisy McMoo's shop", () => {
     const app = appWith();
     const { cookie, farmId } = await rancher({ items: { gold: 5, milk: 3 } });
     expect(await json(await call(app, "GET", "/api/v1/me/daisy", cookie))).toEqual({
-      prices: [{ itemId: "milk", price: 20 }],
+      prices: [
+        { itemId: "milk", price: 20 },
+        { itemId: "egg", price: 10 },
+      ],
       stock: [
         { itemId: "milk-pail", price: 0 },
         { itemId: "feed", price: 1 },

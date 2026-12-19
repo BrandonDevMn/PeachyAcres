@@ -42,6 +42,8 @@ export const MENU_ICONS = [
   "mailbox",
   // Spec 045.
   "barns",
+  // Spec 050.
+  "coops",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 
@@ -87,7 +89,11 @@ export const EXTRA_ITEM_ICONS = ["gold-medal", "silver-medal", "bronze-medal", "
 export const BARN_ICONS = ["stall", "trough", "trough-full"] as const; // trough-full: spec 048
 
 /** Animals, docs/specs/048-livestock.md. */
-export const ANIMAL_ICONS = ["cow"] as const;
+export const ANIMAL_ICONS = ["cow", "chicken"] as const; // chicken: spec 050
+
+/** Inside a coop, docs/specs/050-chicken-coops.md. */
+export const COOP_ICONS = ["nest", "trough", "trough-full"] as const;
+export type CoopIcon = (typeof COOP_ICONS)[number];
 export type AnimalIcon = (typeof ANIMAL_ICONS)[number];
 export type BarnIcon = (typeof BARN_ICONS)[number];
 
@@ -106,6 +112,7 @@ export type IconName =
   | `enemy-${EnemyIcon}`
   | `barn-${BarnIcon}`
   | `animal-${AnimalIcon}`
+  | `coop-${CoopIcon}`
   | `item-${(typeof ITEMS)[number]["id"]}`
   | `item-${(typeof EXTRA_ITEM_ICONS)[number]}`
   | `farm-${(typeof FARM_ICONS)[number]["id"]}`
@@ -123,6 +130,7 @@ export const ALL_ICONS: readonly string[] = [
   ...ENEMY_ICONS.map((id) => `enemy-${id}`),
   ...BARN_ICONS.map((id) => `barn-${id}`),
   ...ANIMAL_ICONS.map((id) => `animal-${id}`),
+  ...COOP_ICONS.map((id) => `coop-${id}`),
   ...ITEMS.map(({ id }) => `item-${id}`),
   ...EXTRA_ITEM_ICONS.map((id) => `item-${id}`),
   ...FARM_ICONS.map(({ id }) => `farm-${id}`),
@@ -152,6 +160,7 @@ export const monthIcon = (id: MonthIcon) => iconSrc(`month-${id}`);
 export const statIcon = (id: StatIcon) => iconSrc(`stat-${id}`);
 export const barnIcon = (id: BarnIcon) => iconSrc(`barn-${id}`);
 export const animalIcon = (id: AnimalIcon) => iconSrc(`animal-${id}`);
+export const coopIcon = (id: CoopIcon) => iconSrc(`coop-${id}`);
 /** An item's picture; every tier of a medal shares its colour's picture (spec 043). */
 export const itemIcon = (id: string) => `/icons/item-${itemPicture(id as BagItemId)}.png`;
 export const farmIcon = (id: string) => `/icons/farm-${id}.png`;

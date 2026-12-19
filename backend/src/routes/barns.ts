@@ -4,52 +4,155 @@ import { type AuthEnv, randomToken } from "../auth/session";
 import { STALLS, barnCost, shortfall } from "../game/barns";
 import type { RandomInt } from "../game/character";
 import { inventoryView } from "../game/inventory";
-import { COW_PRICE, FILL_ENERGY, FILL_FEED, MILK_ENERGY, cowName, firstOpenStall, milkRoll } from "../game/livestock";
+import { CHICKEN_PRICE, COW_PRICE, FILL_ENERGY, FILL_FEED, MILK_ENERGY, chickenName, cowName, firstOpenStall, milkRoll } from "../game/livestock";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
+import type { ErrorCode } from "../shared/types";
 import { NAME_PROBLEM_TEXT, cleanName, nameProblem } from "../shared/names";
-import type { BarnBuildResponse, BarnsResponse, Cow, CowPurchaseResponse, MilkingResponse, TroughFillResponse } from "../shared/types";
 import { statColumns } from "./energy-action";
 
-// Barns, docs/specs/045-carpenter-and-barns.md, and the animals in them, 048-livestock.md. Mounted
-// at /api/v1/me/barns and /api/v1/me/cows. Walter builds barns; Daisy sells cows; the farm's Barns
-// menu milks, feeds, names and moves them. Every change is one D1 batch whose later statements
-// check a mark the first one wrote, so two taps at once never charge twice.
+// Farm buildings and their animals: barns and cows (specs 045 and 048), coops and chickens (spec
+// 050), one pattern described twice by KINDS below. Walter builds the buildings, Daisy sells the
+// animals, the farm's menus feed, collect from, name and move them. Every change is one D1 batch
+// whose later statements check a mark the first one wrote, so two taps at once never charge
+// twice. Table and column names come only from KINDS, never from a request.
 
-interface CowRow {
+interface Kind {
+  /** The answers' words: "barns" holds BarnView { barn, stalls, trough }. */
+  plural: "barns" | "coops";
+  single: "barn" | "coop";
+  Single: "Barn" | "Coop";
+  slots: "stalls" | "nests";
+  slot: "stall" | "nest";
+  /** The character's count and the build batch's mark. */
+  countCol: "barns" | "coops";
+  markCol: "barns_mark" | "coops_mark";
+  animals: "cows" | "chickens";
+  troughs: "troughs" | "coop_troughs";
+  /** The animal: its answer key, its request field, its price and names. */
+  animal: "cow" | "chicken";
+  Animal: "Cow" | "Chicken";
+  idField: "cowId" | "chickenId";
+  price: number;
+  name: (r: RandomInt) => string;
+  /** Collecting: the product, the column and mark that say it's done today, and the words. */
+  product: "milk" | "egg";
+  doneCol: "milked_day" | "gathered_day";
+  doneMark: "milk_mark" | "gather_mark";
+  doneKey: "milkedToday" | "gatheredToday";
+  resultKey: "milked" | "gathered";
+  doneCode: ErrorCode;
+  noneCode: ErrorCode;
+  fullCode: ErrorCode;
+  /** The words for refusals. */
+  noBuilding: string;
+  full: string;
+  noPail: string;
+  tired: string;
+  already: (name: string) => string;
+}
+
+export const BARN: Kind = {
+  plural: "barns",
+  single: "barn",
+  Single: "Barn",
+  slots: "stalls",
+  slot: "stall",
+  countCol: "barns",
+  markCol: "barns_mark",
+  animals: "cows",
+  troughs: "troughs",
+  animal: "cow",
+  Animal: "Cow",
+  idField: "cowId",
+  price: COW_PRICE,
+  name: cowName,
+  product: "milk",
+  doneCol: "milked_day",
+  doneMark: "milk_mark",
+  doneKey: "milkedToday",
+  resultKey: "milked",
+  doneCode: "already_milked",
+  noneCode: "no_barn",
+  fullCode: "barns_full",
+  noBuilding: "Build a barn first. Walter McHammer builds them.",
+  full: "Your barns are full.",
+  noPail: "You need a milk pail. Daisy has one for you in Peachyville.",
+  tired: "Too tired to milk.",
+  already: (name) => `${name} was already milked today.`,
+};
+
+export const COOP: Kind = {
+  plural: "coops",
+  single: "coop",
+  Single: "Coop",
+  slots: "nests",
+  slot: "nest",
+  countCol: "coops",
+  markCol: "coops_mark",
+  animals: "chickens",
+  troughs: "coop_troughs",
+  animal: "chicken",
+  Animal: "Chicken",
+  idField: "chickenId",
+  price: CHICKEN_PRICE,
+  name: chickenName,
+  product: "egg",
+  doneCol: "gathered_day",
+  doneMark: "gather_mark",
+  doneKey: "gatheredToday",
+  resultKey: "gathered",
+  doneCode: "already_gathered",
+  noneCode: "no_coop",
+  fullCode: "coops_full",
+  noBuilding: "Build a coop first. Walter McHammer builds them.",
+  full: "Your coops are full.",
+  noPail: "You need the milk pail to gather eggs. Daisy has one for you in Peachyville.",
+  tired: "Too tired to gather eggs.",
+  already: (name) => `${name}'s eggs were already gathered today.`,
+};
+
+interface AnimalRow {
   id: string;
+  /** The building and slot, whatever the kind calls them. */
   barn: number;
   stall: number;
   name: string;
   fed_day: number | null;
-  milked_day: number | null;
+  done_day: number | null;
 }
 
-/** The character's barns, day and stats, and the cows and troughs. Null without a character. */
-async function farmOf(c: Context<AuthEnv>, farmId: string) {
+/** The character, the buildings of this kind, and the animals and troughs in them. Null without a character. */
+async function farmOf(c: Context<AuthEnv>, farmId: string, k: Kind) {
   const character = await c.env.DB.prepare("select * from characters where farm_id = ?").bind(farmId).first<Record<string, number>>();
   if (!character) return null;
-  const [cowRows, troughRows] = await Promise.all([
-    c.env.DB.prepare("select id, barn, stall, name, fed_day, milked_day from cows where farm_id = ? order by barn, stall").bind(farmId).all<CowRow>(),
-    c.env.DB.prepare("select barn, full from troughs where farm_id = ?").bind(farmId).all<{ barn: number; full: number }>(),
+  const [animalRows, troughRows] = await Promise.all([
+    c.env.DB.prepare(
+      `select id, ${k.single} as barn, ${k.slot} as stall, name, fed_day, ${k.doneCol} as done_day from ${k.animals} where farm_id = ? order by ${k.single}, ${k.slot}`,
+    )
+      .bind(farmId)
+      .all<AnimalRow>(),
+    c.env.DB.prepare(`select ${k.single} as barn, full from ${k.troughs} where farm_id = ?`).bind(farmId).all<{ barn: number; full: number }>(),
   ]);
   const today = character.day_count!;
-  return { character, owned: character.barns!, today, cows: cowRows.results, troughs: troughRows.results };
+  return { character, owned: character[k.countCol]!, today, animals: animalRows.results, troughs: troughRows.results };
 }
 
-const cowOf = (row: CowRow, today: number): Cow => ({ id: row.id, name: row.name, fed: row.fed_day === today, milkedToday: row.milked_day === today });
+type Farm = NonNullable<Awaited<ReturnType<typeof farmOf>>>;
 
-function view(farm: NonNullable<Awaited<ReturnType<typeof farmOf>>>): BarnsResponse {
+const animalOf = (k: Kind, row: AnimalRow, today: number) => ({ id: row.id, name: row.name, fed: row.fed_day === today, [k.doneKey]: row.done_day === today });
+
+function view(k: Kind, farm: Farm): Record<string, unknown> {
   return {
-    barns: Array.from({ length: farm.owned }, (_, i) => {
-      const barn = i + 1;
+    [k.plural]: Array.from({ length: farm.owned }, (_, i) => {
+      const n = i + 1;
       return {
-        barn,
-        stalls: Array.from({ length: STALLS }, (_, s) => {
-          const row = farm.cows.find((cow) => cow.barn === barn && cow.stall === s + 1);
-          return row ? cowOf(row, farm.today) : null;
+        [k.single]: n,
+        [k.slots]: Array.from({ length: STALLS }, (_, s) => {
+          const row = farm.animals.find((a) => a.barn === n && a.stall === s + 1);
+          return row ? animalOf(k, row, farm.today) : null;
         }),
-        trough: farm.troughs.find((t) => t.barn === barn)?.full ? 1 : 0,
+        trough: farm.troughs.find((t) => t.barn === n)?.full ? 1 : 0,
       };
     }),
     nextCost: barnCost(farm.owned + 1),
@@ -69,7 +172,7 @@ async function body<T>(c: Context<AuthEnv>): Promise<T | null> {
   }
 }
 
-const isBarn = (barn: unknown, owned: number): barn is number => typeof barn === "number" && Number.isInteger(barn) && barn >= 1 && barn <= owned;
+const isOwned = (n: unknown, owned: number): n is number => typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= owned;
 
 /** Take N of an item, only if `when` (a condition on ?1 farm, ?2 mark) holds: delete the last ones, else subtract. */
 function take(c: Context<AuthEnv>, farmId: string, mark: string, itemId: string, n: number, when: string) {
@@ -81,219 +184,234 @@ function take(c: Context<AuthEnv>, farmId: string, mark: string, itemId: string,
 
 const NAMES = { "oak-wood": "Oak Wood", stone: "Stone", gold: "Gold" } as const;
 
-export function barnRoutes() {
+/** GET, build and fill a trough: /api/v1/me/barns or /coops. */
+export function buildingRoutes(k: Kind) {
   const routes = new Hono<AuthEnv>();
 
   routes.get("/", async (c) => {
-    const farm = await farmOf(c, c.get("farmId"));
+    const farm = await farmOf(c, c.get("farmId"), k);
     if (!farm) return apiError(c, 404, "not_found", "No character yet");
-    return c.json(view(farm));
+    return c.json(view(k, farm));
   });
 
-  // Spec 045 rule 2: build the next barn. The barn first, only if all three are there and the
-  // count is still one less; then each item goes, only if this request's mark is on the character.
+  // Build the next one (spec 045 rule 2; spec 050 the same for coops, on their own count). The
+  // building first, only if all three are there and the count is still one less; then each item
+  // goes, only if this request's mark is on the character.
   routes.post("/", async (c) => {
-    const input = await body<{ barn?: unknown }>(c);
+    const input = await body<Record<string, unknown>>(c);
     if (!input) return apiError(c, 400, "bad_request", "Bad request");
-    const barn = input.barn;
-    if (typeof barn !== "number" || !Number.isInteger(barn) || barn < 1) return apiError(c, 400, "bad_request", "Bad barn");
+    const n = input[k.single];
+    if (typeof n !== "number" || !Number.isInteger(n) || n < 1) return apiError(c, 400, "bad_request", `Bad ${k.single}`);
     const farmId = c.get("farmId");
-    const farm = await farmOf(c, farmId);
+    const farm = await farmOf(c, farmId, k);
     if (!farm) return apiError(c, 404, "not_found", "No character yet");
-    if (barn <= farm.owned) return apiError(c, 409, "already_have", `You already have Barn ${barn}.`);
-    if (barn > farm.owned + 1) return apiError(c, 400, "bad_request", "Build the barns in order.");
-    const cost = barnCost(barn);
+    if (n <= farm.owned) return apiError(c, 409, "already_have", `You already have ${k.Single} ${n}.`);
+    if (n > farm.owned + 1) return apiError(c, 400, "bad_request", `Build the ${k.plural} in order.`);
+    const cost = barnCost(n);
     const mark = randomToken();
     const has = (item: string) => `exists (select 1 from inventory where farm_id = ?1 and item_id = '${item}' and quantity >= ?4)`;
-    const built = "exists (select 1 from characters where farm_id = ?1 and barns_mark = ?2)";
+    const built = `exists (select 1 from characters where farm_id = ?1 and ${k.markCol} = ?2)`;
     const each = cost.gold; // the three amounts are the same
     const [added] = await c.env.DB.batch([
       c.env.DB.prepare(
-        `update characters set barns = ?3, barns_mark = ?2 where farm_id = ?1 and barns = ?3 - 1
+        `update characters set ${k.countCol} = ?3, ${k.markCol} = ?2 where farm_id = ?1 and ${k.countCol} = ?3 - 1
            and ${has("oak-wood")} and ${has("stone")} and ${has("gold")}`,
-      ).bind(farmId, mark, barn, each),
+      ).bind(farmId, mark, n, each),
       ...(["oak-wood", "stone", "gold"] as const).flatMap((item) => take(c, farmId, mark, item, each, built)),
     ]);
     if (!added!.meta.changes) {
-      const now = (await farmOf(c, farmId))!;
-      if (now.owned >= barn) return apiError(c, 409, "already_have", `You already have Barn ${barn}.`);
+      const now = (await farmOf(c, farmId, k))!;
+      if (now.owned >= n) return apiError(c, 409, "already_have", `You already have ${k.Single} ${n}.`);
       const have = Object.fromEntries((await backpack(c, farmId)).map((i) => [i.itemId, i.quantity]));
       const missing = shortfall(have, cost).map((s) => `${s.missing} more ${NAMES[s.itemId]}`);
       return apiError(c, 409, "not_enough", `You need ${missing.join(", ")}.`);
     }
-    const out: BarnBuildResponse = { ...view((await farmOf(c, farmId))!), items: await backpack(c, farmId) };
-    return c.json(out, 201);
+    return c.json({ ...view(k, (await farmOf(c, farmId, k))!), items: await backpack(c, farmId) }, 201);
   });
 
-  // Spec 048: fill a barn's trough with 1 feed, for 1 energy. One full trough feeds every cow in the
-  // barn for the night; sleeping empties it.
+  // Fill a trough with 1 feed, for 1 energy (spec 048). One full trough feeds every animal in the
+  // building for the night; sleeping empties it.
   routes.post("/troughs", async (c) => {
-    const input = await body<{ barn?: unknown }>(c);
+    const input = await body<Record<string, unknown>>(c);
     if (!input) return apiError(c, 400, "bad_request", "Bad request");
     const farmId = c.get("farmId");
-    const farm = await farmOf(c, farmId);
+    const farm = await farmOf(c, farmId, k);
     if (!farm) return apiError(c, 404, "not_found", "No character yet");
-    if (!isBarn(input.barn, farm.owned)) return apiError(c, 404, "not_found", "No such barn");
-    const barn = input.barn;
-    if (farm.troughs.find((t) => t.barn === barn)?.full) return apiError(c, 409, "already_full", "The trough is already full.");
+    const n = input[k.single];
+    if (!isOwned(n, farm.owned)) return apiError(c, 404, "not_found", `No such ${k.single}`);
+    if (farm.troughs.find((t) => t.barn === n)?.full) return apiError(c, 409, "already_full", "The trough is already full.");
     const feed = (await backpack(c, farmId)).find((i) => i.itemId === "feed")?.quantity ?? 0;
     if (feed < FILL_FEED) return apiError(c, 409, "no_feed", "You need feed. Daisy sells it in Peachyville.");
     if (farm.character.energy! < FILL_ENERGY) return apiError(c, 409, "too_tired", "Too tired to fill the trough.");
     const mark = randomToken();
-    const filled = "exists (select 1 from troughs where farm_id = ?1 and fill_mark = ?2)";
+    const filled = `exists (select 1 from ${k.troughs} where farm_id = ?1 and fill_mark = ?2)`;
     const [done] = await c.env.DB.batch([
       c.env.DB.prepare(
-        `insert into troughs (farm_id, barn, full, fill_mark)
+        `insert into ${k.troughs} (farm_id, ${k.single}, full, fill_mark)
            select ?1, ?3, 1, ?2
             where exists (select 1 from inventory where farm_id = ?1 and item_id = 'feed' and quantity >= ?4)
               and (select energy from characters where farm_id = ?1) >= ?5
-         on conflict (farm_id, barn) do update set full = 1, fill_mark = excluded.fill_mark where troughs.full = 0`,
-      ).bind(farmId, mark, barn, FILL_FEED, FILL_ENERGY),
+         on conflict (farm_id, ${k.single}) do update set full = 1, fill_mark = excluded.fill_mark where ${k.troughs}.full = 0`,
+      ).bind(farmId, mark, n, FILL_FEED, FILL_ENERGY),
       ...take(c, farmId, mark, "feed", FILL_FEED, filled),
       c.env.DB.prepare(`update characters set energy = energy - ?3 where farm_id = ?1 and ${filled}`).bind(farmId, mark, FILL_ENERGY),
     ]);
     if (!done!.meta.changes) return apiError(c, 409, "already_full", "The trough is already full.");
-    const now = (await farmOf(c, farmId))!;
-    const out: TroughFillResponse = { ...view(now), stats: toStats(statColumns(now.character), c.get("realMonth")), items: await backpack(c, farmId) };
-    return c.json(out);
+    const now = (await farmOf(c, farmId, k))!;
+    return c.json({ ...view(k, now), stats: toStats(statColumns(now.character), c.get("realMonth")), items: await backpack(c, farmId) });
   });
 
   return routes;
 }
 
-export function cowRoutes(now: () => number, randomInt: RandomInt) {
+/** Buy, name, move and collect from animals: /api/v1/me/cows or /chickens. */
+export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", now: () => number, randomInt: RandomInt) {
   const routes = new Hono<AuthEnv>();
 
-  // Buy a cow from Daisy: 250 Gold, into the first open stall. The cow first (only with the Gold
-  // there; the one-per-stall index stops a second cow in that stall), then the Gold.
+  // Buy one from Daisy into the first open slot. The animal first (only with the Gold there; the
+  // one-per-slot index stops a second in that slot), then the Gold.
   routes.post("/", async (c) => {
     const farmId = c.get("farmId");
-    const farm = await farmOf(c, farmId);
+    const farm = await farmOf(c, farmId, k);
     if (!farm) return apiError(c, 404, "not_found", "No character yet");
-    if (farm.owned === 0) return apiError(c, 409, "no_barn", "Build a barn first. Walter McHammer builds them.");
-    const stall = firstOpenStall(farm.owned, farm.cows);
-    if (!stall) return apiError(c, 409, "barns_full", "Your barns are full.");
+    if (farm.owned === 0) return apiError(c, 409, k.noneCode, k.noBuilding);
+    const spot = firstOpenStall(farm.owned, farm.animals);
+    if (!spot) return apiError(c, 409, k.fullCode, k.full);
     const id = crypto.randomUUID();
-    const name = cowName(randomInt);
-    const bought = "exists (select 1 from cows where farm_id = ?1 and id = ?2)";
+    const name = k.name(randomInt);
+    const bought = `exists (select 1 from ${k.animals} where farm_id = ?1 and id = ?2)`;
     let added;
     try {
       [added] = await c.env.DB.batch([
         c.env.DB.prepare(
-          `insert into cows (id, farm_id, barn, stall, name, created_at)
+          `insert into ${k.animals} (id, farm_id, ${k.single}, ${k.slot}, name, created_at)
              select ?2, ?1, ?3, ?4, ?5, ?6 where exists (select 1 from inventory where farm_id = ?1 and item_id = 'gold' and quantity >= ?7)`,
-        ).bind(farmId, id, stall.barn, stall.stall, name, now(), COW_PRICE),
-        ...take(c, farmId, id, "gold", COW_PRICE, bought),
+        ).bind(farmId, id, spot.barn, spot.stall, name, now(), k.price),
+        ...take(c, farmId, id, "gold", k.price, bought),
       ]);
     } catch {
-      // Another purchase took that stall first: answer for the barns as they are now.
-      return apiError(c, 409, "barns_full", "That stall was just taken. Try again.");
+      // Another purchase took that slot first.
+      return apiError(c, 409, k.fullCode, `That ${k.slot} was just taken. Try again.`);
     }
-    if (!added!.meta.changes) return apiError(c, 409, "not_enough_gold", `A cow costs ${COW_PRICE} Gold.`);
-    const after = (await farmOf(c, farmId))!;
-    const row = after.cows.find((cow) => cow.id === id)!;
-    const out: CowPurchaseResponse = { ...view(after), items: await backpack(c, farmId), cow: { ...cowOf(row, after.today), barn: row.barn, stall: row.stall } };
-    return c.json(out, 201);
+    if (!added!.meta.changes) return apiError(c, 409, "not_enough_gold", `A ${k.animal} costs ${k.price} Gold.`);
+    const after = (await farmOf(c, farmId, k))!;
+    const row = after.animals.find((a) => a.id === id)!;
+    return c.json(
+      { ...view(k, after), items: await backpack(c, farmId), [k.animal]: { ...animalOf(k, row, after.today), [k.single]: row.barn, [k.slot]: row.stall } },
+      201,
+    );
   });
 
-  /** The player's own cow, or a refusal. */
-  async function ownCow(c: Context<AuthEnv>, cowId: unknown) {
+  /** The player's own animal, or a refusal. */
+  async function own(c: Context<AuthEnv>, id: unknown) {
     const farmId = c.get("farmId");
-    const farm = await farmOf(c, farmId);
+    const farm = await farmOf(c, farmId, k);
     if (!farm) return apiError(c, 404, "not_found", "No character yet");
-    const cow = typeof cowId === "string" ? farm.cows.find((r) => r.id === cowId) : undefined;
-    if (!cow) return apiError(c, 404, "not_found", "No such cow");
-    return { farm, cow, farmId };
+    const row = typeof id === "string" ? farm.animals.find((a) => a.id === id) : undefined;
+    if (!row) return apiError(c, 404, "not_found", `No such ${k.animal}`);
+    return { farm, row, farmId };
   }
 
-  // Rename a cow: spec 047's rules; cow names can repeat.
+  // Rename: spec 047's rules; names can repeat.
   routes.post("/names", async (c) => {
-    const input = await body<{ cowId?: unknown; name?: unknown }>(c);
+    const input = await body<Record<string, unknown>>(c);
     if (!input) return apiError(c, 400, "bad_request", "Bad request");
     if (typeof input.name !== "string") return apiError(c, 400, "invalid_name", NAME_PROBLEM_TEXT.length);
     const name = cleanName(input.name);
     const problem = nameProblem(name);
     if (problem) return apiError(c, 400, "invalid_name", NAME_PROBLEM_TEXT[problem]);
-    const found = await ownCow(c, input.cowId);
+    const found = await own(c, input[k.idField]);
     if (found instanceof Response) return found;
-    await c.env.DB.prepare("update cows set name = ? where id = ? and farm_id = ?").bind(name, found.cow.id, found.farmId).run();
-    return c.json(view((await farmOf(c, found.farmId))!));
+    await c.env.DB.prepare(`update ${k.animals} set name = ? where id = ? and farm_id = ?`).bind(name, found.row.id, found.farmId).run();
+    return c.json(view(k, (await farmOf(c, found.farmId, k))!));
   });
 
-  // Move a cow to the first open stall of another barn, free; its fed and milked state goes with it.
+  // Move to the first open slot of another building of this kind, free; fed and collected stay.
   routes.post("/moves", async (c) => {
-    const input = await body<{ cowId?: unknown; barn?: unknown }>(c);
+    const input = await body<Record<string, unknown>>(c);
     if (!input) return apiError(c, 400, "bad_request", "Bad request");
-    const found = await ownCow(c, input.cowId);
+    const found = await own(c, input[k.idField]);
     if (found instanceof Response) return found;
-    if (!isBarn(input.barn, found.farm.owned)) return apiError(c, 404, "not_found", "No such barn");
-    if (input.barn === found.cow.barn) return apiError(c, 400, "bad_request", "That cow is already in that barn.");
-    const stall = firstOpenStall(found.farm.owned, found.farm.cows, input.barn);
-    if (!stall) return apiError(c, 409, "barns_full", `Barn ${input.barn} is full.`);
+    const to = input[k.single];
+    if (!isOwned(to, found.farm.owned)) return apiError(c, 404, "not_found", `No such ${k.single}`);
+    if (to === found.row.barn) return apiError(c, 400, "bad_request", `That ${k.animal} is already in that ${k.single}.`);
+    const spot = firstOpenStall(found.farm.owned, found.farm.animals, to);
+    if (!spot) return apiError(c, 409, k.fullCode, `${k.Single} ${to} is full.`);
     try {
-      await c.env.DB.prepare("update cows set barn = ?, stall = ? where id = ? and farm_id = ?").bind(stall.barn, stall.stall, found.cow.id, found.farmId).run();
+      await c.env.DB.prepare(`update ${k.animals} set ${k.single} = ?, ${k.slot} = ? where id = ? and farm_id = ?`).bind(spot.barn, spot.stall, found.row.id, found.farmId).run();
     } catch {
-      return apiError(c, 409, "barns_full", `Barn ${input.barn} is full.`);
+      return apiError(c, 409, k.fullCode, `${k.Single} ${to} is full.`);
     }
-    return c.json(view((await farmOf(c, found.farmId))!));
+    return c.json(view(k, (await farmOf(c, found.farmId, k))!));
   });
 
-  // Milk one cow, or every cow in a barn not milked today ("Milk all"), as far as energy goes. Each
-  // cow: 1 energy, once a day, needs the Milk pail; a fed cow gives milk on a d100 of 51 or more.
-  routes.post("/milkings", async (c) => {
-    const input = await body<{ cowId?: unknown; barn?: unknown }>(c);
-    if (!input || (input.cowId === undefined) === (input.barn === undefined)) return apiError(c, 400, "bad_request", "Name a cow or a barn.");
+  // Collect from one animal, or from every one in a building not done today, as far as energy goes.
+  // Each: 1 energy, once a day, needs the Milk pail; a fed one gives its product on a d100 of 51+.
+  routes.post(`/${collectPath}`, async (c) => {
+    const input = await body<Record<string, unknown>>(c);
+    const one = input?.[k.idField];
+    const all = input?.[k.single];
+    if (!input || (one === undefined) === (all === undefined)) return apiError(c, 400, "bad_request", `Name a ${k.animal} or a ${k.single}.`);
     const farmId = c.get("farmId");
-    const farm = await farmOf(c, farmId);
+    const farm = await farmOf(c, farmId, k);
     if (!farm) return apiError(c, 404, "not_found", "No character yet");
-    let targets: CowRow[];
-    if (input.cowId !== undefined) {
-      const cow = farm.cows.find((r) => r.id === input.cowId);
-      if (!cow) return apiError(c, 404, "not_found", "No such cow");
-      if (cow.milked_day === farm.today) return apiError(c, 409, "already_milked", `${cow.name} was already milked today.`);
-      targets = [cow];
+    let targets: AnimalRow[];
+    if (one !== undefined) {
+      const row = farm.animals.find((a) => a.id === one);
+      if (!row) return apiError(c, 404, "not_found", `No such ${k.animal}`);
+      if (row.done_day === farm.today) return apiError(c, 409, k.doneCode, k.already(row.name));
+      targets = [row];
     } else {
-      if (!isBarn(input.barn, farm.owned)) return apiError(c, 404, "not_found", "No such barn");
-      targets = farm.cows.filter((r) => r.barn === input.barn && r.milked_day !== farm.today);
+      if (!isOwned(all, farm.owned)) return apiError(c, 404, "not_found", `No such ${k.single}`);
+      targets = farm.animals.filter((a) => a.barn === all && a.done_day !== farm.today);
     }
     const pail = (await backpack(c, farmId)).some((i) => i.itemId === "milk-pail");
-    if (!pail) return apiError(c, 409, "no_milk_pail", "You need a milk pail. Daisy has one for you in Peachyville.");
-    if (targets.length && farm.character.energy! < MILK_ENERGY) return apiError(c, 409, "too_tired", "Too tired to milk.");
+    if (!pail) return apiError(c, 409, "no_milk_pail", k.noPail);
+    if (targets.length && farm.character.energy! < MILK_ENERGY) return apiError(c, 409, "too_tired", k.tired);
     targets = targets.slice(0, Math.floor(farm.character.energy! / MILK_ENERGY));
 
     const mark = randomToken();
-    const rolls = targets.map((cow) => ({ cow, ...milkRoll(randomInt, cow.fed_day === farm.today) }));
-    // Per cow: mark it milked if it wasn't and the energy is there; then the energy and any milk,
-    // only for a cow this request marked.
-    const statements = rolls.flatMap(({ cow, milk }) => {
-      const mine = `exists (select 1 from cows where id = ?2 and farm_id = ?1 and milk_mark = ?3)`;
+    const rolls = targets.map((row) => ({ row, ...milkRoll(randomInt, row.fed_day === farm.today) }));
+    // Per animal: mark it done if it wasn't and the energy is there; then the energy and any
+    // product, only for one this request marked.
+    const statements = rolls.flatMap(({ row, milk }) => {
+      const mine = `exists (select 1 from ${k.animals} where id = ?2 and farm_id = ?1 and ${k.doneMark} = ?3)`;
       return [
         c.env.DB.prepare(
-          `update cows set milked_day = ?4, milk_mark = ?3 where id = ?2 and farm_id = ?1 and (milked_day is null or milked_day < ?4)
+          `update ${k.animals} set ${k.doneCol} = ?4, ${k.doneMark} = ?3 where id = ?2 and farm_id = ?1 and (${k.doneCol} is null or ${k.doneCol} < ?4)
              and (select energy from characters where farm_id = ?1) >= ?5`,
-        ).bind(farmId, cow.id, mark, farm.today, MILK_ENERGY),
-        c.env.DB.prepare(`update characters set energy = energy - ?4 where farm_id = ?1 and ${mine}`).bind(farmId, cow.id, mark, MILK_ENERGY),
+        ).bind(farmId, row.id, mark, farm.today, MILK_ENERGY),
+        c.env.DB.prepare(`update characters set energy = energy - ?4 where farm_id = ?1 and ${mine}`).bind(farmId, row.id, mark, MILK_ENERGY),
         ...(milk
           ? [
               c.env.DB.prepare(
-                `insert into inventory (farm_id, item_id, quantity) select ?1, 'milk', 1 where ${mine}
+                `insert into inventory (farm_id, item_id, quantity) select ?1, '${k.product}', 1 where ${mine}
                  on conflict (farm_id, item_id) do update set quantity = quantity + 1`,
-              ).bind(farmId, cow.id, mark),
+              ).bind(farmId, row.id, mark),
             ]
           : []),
       ];
     });
     if (statements.length) await c.env.DB.batch(statements);
-    const after = (await farmOf(c, farmId))!;
-    // The cows this request milked are the ones carrying its mark.
+    const after = (await farmOf(c, farmId, k))!;
+    // The animals this request collected from are the ones carrying its mark.
     const marked = new Set(
-      (await c.env.DB.prepare("select id from cows where farm_id = ? and milk_mark = ?").bind(farmId, mark).all<{ id: string }>()).results.map((r) => r.id),
+      (await c.env.DB.prepare(`select id from ${k.animals} where farm_id = ? and ${k.doneMark} = ?`).bind(farmId, mark).all<{ id: string }>()).results.map((r) => r.id),
     );
-    const milked = rolls.filter(({ cow }) => marked.has(cow.id)).map(({ cow, milk }) => ({ cowId: cow.id, milk }));
-    if (input.cowId !== undefined && milked.length === 0) return apiError(c, 409, "already_milked", "Already milked today.");
-    const out: MilkingResponse = { ...view(after), stats: toStats(statColumns(after.character), c.get("realMonth")), items: await backpack(c, farmId), milked };
-    return c.json(out);
+    const done = rolls.filter(({ row }) => marked.has(row.id)).map(({ row, milk }) => ({ [k.idField]: row.id, [k.product]: milk }));
+    if (one !== undefined && done.length === 0) return apiError(c, 409, k.doneCode, k.already(targets[0]?.name ?? `That ${k.animal}`));
+    return c.json({
+      ...view(k, after),
+      stats: toStats(statColumns(after.character), c.get("realMonth")),
+      items: await backpack(c, farmId),
+      [k.resultKey]: done,
+    });
   });
 
   return routes;
 }
+
+/** Barns (spec 045). */
+export const barnRoutes = () => buildingRoutes(BARN);
+/** Cows (spec 048). */
+export const cowRoutes = (now: () => number, randomInt: RandomInt) => animalRoutes(BARN, "milkings", now, randomInt);

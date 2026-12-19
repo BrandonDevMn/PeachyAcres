@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Character, FarmProfile, GameDate } from "@shared/types";
-import { InBattleError, sessionIsAdmin, getBarns, getBattle, getMail, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import { InBattleError, sessionIsAdmin, getBarns, getCoops, getBattle, getMail, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
 import type { AdminPlayer, Battle } from "@shared/types";
 import type { InventoryItem } from "@shared/items";
 import { TAB_ROOT, hidesTabs, tabOf, type Tab } from "./tabs";
 import { type FarmCounts, farmSubtitle, goldOf, plotStatus, todayLines, totalOf } from "./home";
 import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
-import { BACK_TO, PAGES, barnMenu, farmMenu, plotMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
+import { BACK_TO, PAGES, barnMenu, coopMenu, farmMenu, plotMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
 import { pondFor } from "@shared/ponds";
 import { characterIcon, enemyIcon, farmIcon, fieldIcon, itemIcon, menuIcon, personIcon } from "./icons";
 import ShareButton from "./components/ShareButton";
@@ -23,10 +23,10 @@ import FieldScreen, { FarmBanner, forgetField } from "./components/FieldScreen";
 import PlotsScreen from "./components/PlotsScreen";
 import TownGrid from "./components/TownGrid";
 import FarmEditSheet from "./components/FarmEditSheet";
-import CowShop from "./components/CowShop";
+import CowShop, { CHICKENS } from "./components/CowShop";
 import { AdminLogScreen, AdminPlayerScreen, AdminScreen } from "./components/AdminScreens";
 import CarpenterScreen from "./components/CarpenterScreen";
-import { BarnScreen, BarnsScreen } from "./components/BarnsScreen";
+import { BarnScreen, BarnsScreen, BuildingScreen, BuildingsScreen, COOPS } from "./components/BarnsScreen";
 import { WALTER_SAYS } from "./carpenter";
 import { fishingAt, foragingAt, miningAt } from "./activities";
 import { GILL_MCREEL, MARNIE_MCKEEPSAKE, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE, TIMBER_MCSTUMP, DAISY_MCMOO } from "./merchants";
@@ -110,6 +110,9 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // Spec 045: the barn page that's open, and how many barns (the Barns row shows from the first).
   const [barn, setBarn] = useState(1);
   const [barnCount, setBarnCount] = useState(0);
+  // Spec 050: the same for coops.
+  const [coop, setCoop] = useState(1);
+  const [coopCount, setCoopCount] = useState(0);
   // Spec 051: admins see the Admin panel; the player it has open.
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminPick, setAdminPick] = useState<AdminPlayer | null>(null);
@@ -248,6 +251,9 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     getBarns()
       .then((b) => setBarnCount(Array.isArray(b?.barns) ? b.barns.length : 0))
       .catch(() => {});
+    getCoops()
+      .then((c) => setCoopCount(Array.isArray(c?.coops) ? c.coops.length : 0))
+      .catch(() => {});
   }, [status, page]);
 
   useEffect(() => {
@@ -316,6 +322,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         ? plotMenu(plot)
       : page === "barn"
         ? barnMenu(barn)
+      : page === "coop"
+        ? coopMenu(coop)
       : page === "admin-player" && adminPick
         ? { ...PAGES["admin-player"], info: { ...PAGES["admin-player"].info, name: adminPick.userName ?? "Player" } }
       : page === "pond"
@@ -632,7 +640,13 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 onToast={showToast}
               />
               {/* Spec 048: Daisy's cows, under her shop. */}
-              {page === "daisy" && <CowShop onItems={showItems} onOffline={goOffline} onToast={showToast} />}
+              {page === "daisy" && (
+                <>
+                  <CowShop onItems={showItems} onOffline={goOffline} onToast={showToast} />
+                  {/* Spec 050: chickens. */}
+                  <CowShop kind={CHICKENS} onItems={showItems} onOffline={goOffline} onToast={showToast} />
+                </>
+              )}
             </>
           ) : page === "admin" ? (
             <AdminScreen
@@ -660,6 +674,25 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             <BarnScreen
               key={barn}
               barn={barn}
+              onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
+              onItems={showItems}
+              onOffline={goOffline}
+              onToast={showToast}
+            />
+          ) : page === "coops" ? (
+            <BuildingsScreen
+              kind={COOPS}
+              onOpen={(n) => {
+                setCoop(n);
+                go("coop");
+              }}
+              onOffline={goOffline}
+            />
+          ) : page === "coop" ? (
+            <BuildingScreen
+              key={`coop-${coop}`}
+              kind={COOPS}
+              n={coop}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onItems={showItems}
               onOffline={goOffline}
@@ -711,6 +744,17 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                       name="Barns"
                       description={barnCount === 1 ? "1 barn" : `${barnCount} barns`}
                       onClick={() => go("barns")}
+                    />
+                  </li>
+                )}
+                {/* Spec 050: Coops, once there is one. */}
+                {coopCount > 0 && (
+                  <li>
+                    <MenuItemRow
+                      iconSrc={menuIcon("coops")}
+                      name="Coops"
+                      description={coopCount === 1 ? "1 coop" : `${coopCount} coops`}
+                      onClick={() => go("coops")}
                     />
                   </li>
                 )}

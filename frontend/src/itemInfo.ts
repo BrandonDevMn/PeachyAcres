@@ -52,7 +52,7 @@ export function categoryOf(id: BagItemId): Category | null {
   if (id === "trout" || PONDS.some((p) => p.fish === id)) return "fish";
   if (id === "stone" || TUNNELS.some((t) => t.jewel === id)) return "stone";
   if (id in KEEPSAKES) return "keepsakes";
-  if (id === "milk" || id === "feed") return "animals"; // spec 048
+  if (id === "milk" || id === "feed" || id === "egg") return "animals"; // specs 048 and 050
   if (id === "oak-wood" || WOODLANDS.some((w) => w.discovery === id)) return "woods";
   if (CROPS.some((c) => c.seed === id)) return "seeds";
   return "crops";
@@ -68,6 +68,7 @@ export function originOf(bagId: BagItemId): string {
   if (id === "trout") return "Caught at every season's pond";
   if (id === "milk") return "From your cows. Daisy McMoo buys it"; // spec 048
   if (id === "feed") return "Daisy McMoo sells it. 1 fills a trough";
+  if (id === "egg") return "From your chickens. Daisy McMoo buys it"; // spec 050
   const pond = PONDS.find((p) => p.fish === id);
   if (pond) return `Caught at ${pond.name} in ${month(pond.month)}`;
   if (id === "stone") return "Found in every season's tunnel";
@@ -84,7 +85,7 @@ export function originOf(bagId: BagItemId): string {
 
 /** Who might buy an item; the shop's own answer says whether and for how much. */
 export function buyerOf(id: BagItemId): "gill" | "rocky" | "petunia" | "timber" | "marnie" | "daisy" | null {
-  if (id === "milk") return "daisy"; // spec 048
+  if (id === "milk" || id === "egg") return "daisy"; // specs 048 and 050
   const category = categoryOf(id);
   return category === "fish" ? "gill" : category === "stone" ? "rocky" : category === "crops" ? "petunia" : category === "woods" ? "timber" : category === "keepsakes" ? "marnie" : null;
 }

@@ -136,7 +136,7 @@ export function AdminPlayerScreen({ id }: { id: string }) {
           </p>
           {player.stats && (
             <p data-testid="admin-stats" className="text-sm text-bark/70">
-              Day {player.stats.dayCount + 1} · energy {player.stats.energy} · health {player.stats.health} · {player.stats.plots} plots · {player.stats.barns} barns
+              Day {player.stats.dayCount + 1} · energy {player.stats.energy} · health {player.stats.health} · {player.stats.plots} plots · {player.stats.barns} barns · {player.stats.coops} coops
             </p>
           )}
         </div>

@@ -2,7 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
-import { characters, cows, troughs } from "../db/schema";
+import { characters, chickens, coopTroughs, cows, troughs } from "../db/schema";
 import { dateOf } from "../game/calendar";
 import { SLEEP_DAYS } from "../game/sleep";
 import { toStats } from "../game/stats";
@@ -40,6 +40,12 @@ export function sleepRoutes() {
         .set({ fedDay: sql`(select ${characters.dayCount} from ${characters} where ${characters.farmId} = ${farmId})` })
         .where(and(eq(cows.farmId, farmId), sql`${cows.barn} in (select ${troughs.barn} from ${troughs} where ${troughs.farmId} = ${farmId} and ${troughs.full} = 1)`)),
       db.update(troughs).set({ full: 0 }).where(eq(troughs.farmId, farmId)),
+      // Spec 050: the same for chickens in coops.
+      db
+        .update(chickens)
+        .set({ fedDay: sql`(select ${characters.dayCount} from ${characters} where ${characters.farmId} = ${farmId})` })
+        .where(and(eq(chickens.farmId, farmId), sql`${chickens.coop} in (select ${coopTroughs.coop} from ${coopTroughs} where ${coopTroughs.farmId} = ${farmId} and ${coopTroughs.full} = 1)`)),
+      db.update(coopTroughs).set({ full: 0 }).where(eq(coopTroughs.farmId, farmId)),
     ]);
     const row = rows[0];
     if (!row) return apiError(c, 404, "not_found", "No character yet");

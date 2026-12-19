@@ -21,7 +21,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import type { InventoryItem } from "@shared/items";
@@ -310,6 +310,20 @@ export const moveCow = (cowId: string, barn: number) => livestock<BarnsResponse>
 export const milkCow = (cowId: string) => livestock<MilkingResponse>("/me/cows/milkings", { cowId }, "Milking");
 export const milkAll = (barn: number) => livestock<MilkingResponse>("/me/cows/milkings", { barn }, "Milking");
 export const fillTrough = (barn: number) => livestock<TroughFillResponse>("/me/barns/troughs", { barn }, "Filling the trough");
+
+// Chicken coops, docs/specs/050-chicken-coops.md: the same calls for coops and chickens.
+export async function getCoops(): Promise<CoopsResponse> {
+  const res = await apiFetch("/me/coops");
+  if (!res.ok) throw new Error(`Coops failed: ${res.status}`);
+  return (await res.json()) as CoopsResponse;
+}
+export const buildCoop = (coop: number) => livestock<CoopBuildResponse>("/me/coops", { coop }, "Building a coop");
+export const fillCoopTrough = (coop: number) => livestock<CoopTroughFillResponse>("/me/coops/troughs", { coop }, "Filling the trough");
+export const buyChicken = () => livestock<ChickenPurchaseResponse>("/me/chickens", {}, "Buying a chicken");
+export const nameChicken = (chickenId: string, name: string) => livestock<CoopsResponse>("/me/chickens/names", { chickenId, name }, "Naming a chicken");
+export const moveChicken = (chickenId: string, coop: number) => livestock<CoopsResponse>("/me/chickens/moves", { chickenId, coop }, "Moving a chicken");
+export const gatherChicken = (chickenId: string) => livestock<GatheringResponse>("/me/chickens/gatherings", { chickenId }, "Gathering eggs");
+export const gatherAll = (coop: number) => livestock<GatheringResponse>("/me/chickens/gatherings", { coop }, "Gathering eggs");
 
 // Plots, docs/specs/044-plots.md.
 

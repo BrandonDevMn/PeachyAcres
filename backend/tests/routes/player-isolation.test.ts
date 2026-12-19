@@ -44,6 +44,9 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
       env.DB.prepare("update characters set barns = 1 where farm_id = ?").bind(farmId),
       env.DB.prepare("insert into cows (id, farm_id, barn, stall, name, created_at) values (?, ?, 1, 1, 'Bessie', 0)").bind(`cow-${farmId}`, farmId),
       env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'milk-pail', 1)").bind(farmId),
+      // Spec 050: a coop with a chicken.
+      env.DB.prepare("update characters set coops = 1 where farm_id = ?").bind(farmId),
+      env.DB.prepare("insert into chickens (id, farm_id, coop, nest, name, created_at) values (?, ?, 1, 1, 'Nugget', 0)").bind(`hen-${farmId}`, farmId),
     ]);
   }
   if (level === "full") {
@@ -52,7 +55,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   return { cookie, farmId, userName, farmName: farmName.name };
 }
 
-const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs"] as const;
+const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs"] as const;
 
 /** Every row of a player's, in every table that has one. */
 async function rowsOf(farmId: string) {
@@ -131,6 +134,14 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/cows/moves", a: "full", body: (_a, b) => ({ cowId: `cow-${b.farmId}`, barn: 1 }) },
   { method: "POST", path: "/api/v1/me/cows/milkings", a: "full", body: (_a, b) => ({ cowId: `cow-${b.farmId}` }) },
   { method: "POST", path: "/api/v1/me/barns/troughs", a: "full", body: () => ({ barn: 1 }) },
+  // Spec 050: coops and chickens touch only A's.
+  { method: "GET", path: "/api/v1/me/coops", a: "full" },
+  { method: "POST", path: "/api/v1/me/coops", a: "full", body: () => ({ coop: 1 }) },
+  { method: "POST", path: "/api/v1/me/coops/troughs", a: "full", body: () => ({ coop: 1 }) },
+  { method: "POST", path: "/api/v1/me/chickens", a: "full" },
+  { method: "POST", path: "/api/v1/me/chickens/names", a: "full", body: (_a, b) => ({ chickenId: `hen-${b.farmId}`, name: "Stolen Hen" }) },
+  { method: "POST", path: "/api/v1/me/chickens/moves", a: "full", body: (_a, b) => ({ chickenId: `hen-${b.farmId}`, coop: 1 }) },
+  { method: "POST", path: "/api/v1/me/chickens/gatherings", a: "full", body: (_a, b) => ({ chickenId: `hen-${b.farmId}` }) },
   // Spec 047: renaming A's farm leaves B's alone.
   { method: "PATCH", path: "/api/v1/me/farm", a: "full", body: () => ({ name: `Renamed ${++renames}` }) },
   // Spec 044: plots. Buying one spends only A's Gold.

@@ -23,6 +23,7 @@ export const cowName = (randomInt: RandomInt): string => COW_NAMES[randomInt(COW
 
 /** The first open stall: lowest barn, then lowest stall; null when every stall is taken. */
 export function firstOpenStall(barns: number, taken: readonly { barn: number; stall: number }[], only?: number): { barn: number; stall: number } | null {
+  // The same for coops and nests (spec 050): a building number and a slot from 1 to 4.
   for (let barn = 1; barn <= barns; barn++) {
     if (only !== undefined && barn !== only) continue;
     for (let stall = 1; stall <= STALLS; stall++) {
@@ -37,3 +38,16 @@ export function milkRoll(randomInt: RandomInt, fed: boolean): { d100: number; mi
   const d100 = randomInt(100) + 1;
   return { d100, milk: fed && d100 >= MILK_FROM };
 }
+
+// Chicken coops, docs/specs/050-chicken-coops.md: a chicken costs 100 Gold; eggs use the same feed,
+// energy, roll and Milk pail as milk.
+export const CHICKEN_PRICE = 100;
+
+/** The user's chicken names. */
+export const CHICKEN_NAMES = [
+  "Nugget", "Henrietta", "Peep", "Cluckles", "Buttercup", "Poppy", "Biscuit", "Mabel", "Dottie", "Sunny",
+  "Tilly", "Clover", "Rosie", "Waffles", "Maisie", "Penny", "Ginger", "Marigold", "Chickpea", "Mochi",
+  "Honeycomb", "Feather", "Pip", "Toffee", "Dumpling", "Peaches", "Sprout", "Bumble", "Custard", "Hattie",
+] as const;
+
+export const chickenName = (randomInt: RandomInt): string => CHICKEN_NAMES[randomInt(CHICKEN_NAMES.length)]!;

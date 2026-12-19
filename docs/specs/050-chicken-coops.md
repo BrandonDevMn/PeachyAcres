@@ -1,6 +1,6 @@
 # 050 Chicken coops
 
-**Status:** Draft
+**Status:** Built (2026-12-19; on-device check pending)
 **Last updated:** 2026-12-19
 
 ## Goal
@@ -21,7 +21,7 @@ the chickens, chickens give eggs.
 - **Like cows:** random names (renamable, spec 047's rules, can repeat), move between coops with
   room, no selling chickens. The Farm's **Coops** row shows after Barns once you own a coop.
 
-## Rules (proposed, to confirm)
+## Rules (approved 2026-12-19)
 
 1. **Walter's page** gets a second card, "Build Coop N", the same as barns.
 2. **Daisy's page** gets "A chicken · 100 Gold" next to the cow, greyed with why (no coop, full,
@@ -39,6 +39,39 @@ the chickens, chickens give eggs.
   Sunny, Tilly, Clover, Rosie, Waffles, Maisie, Penny, Ginger, Marigold, Chickpea, Mochi,
   Honeycomb, Feather, Pip, Toffee, Dumpling, Peaches, Sprout, Bumble, Custard, Hattie.
 
-## Open questions
+## API
 
-1. Approve the proposed rules above.
+The barn pattern under new names (the barn and cow answers are unchanged):
+
+| Method | Path | Request | Response | Errors |
+| ------ | ---- | ------- | -------- | ------ |
+| GET | `/api/v1/me/coops` | | `{ coops: [{ coop, nests: [chicken or null x4], trough }], nextCost }` | 404 |
+| POST | `/api/v1/me/coops` | `{ coop }` | 201 + `items` | 400, 404, 409 `already_have`, `not_enough` |
+| POST | `/api/v1/me/coops/troughs` | `{ coop }` | + `stats`, `items` | 404, 409 `already_full`, `no_feed`, `too_tired` |
+| POST | `/api/v1/me/chickens` | `{}` | 201 + `items`, `chicken` | 409 `no_coop`, `coops_full`, `not_enough_gold` |
+| POST | `/api/v1/me/chickens/names` | `{ chickenId, name }` | coops | 400, 404 |
+| POST | `/api/v1/me/chickens/moves` | `{ chickenId, coop }` | coops | 400, 404, 409 `coops_full` |
+| POST | `/api/v1/me/chickens/gatherings` | `{ chickenId }` or `{ coop }` | + `stats`, `items`, `gathered: [{ chickenId, egg }]` | 400, 404, 409 `no_milk_pail`, `already_gathered`, `too_tired` |
+
+A chicken is `{ id, name, fed, gatheredToday }`. Migration 0016 (applied live 2026-12-19 before the
+code): `characters.coops`, `coops_mark`, `chickens`, `coop_troughs`.
+
+## Acceptance criteria
+
+- [x] AC-1: Walter's page has a Coop card; Coop 1 costs 100 each on its own count, doubling, with
+  a confirm; "Coop N built".
+- [x] AC-2: Daisy's page sells chickens for 100 Gold into the first open nest, greyed with why;
+  she buys eggs for 10.
+- [x] AC-3: Filling a coop's trough (1 feed, 1 energy) feeds its chickens when you sleep (not the
+  cows); gathering with the Milk pail gives an egg on 51+ if fed; Gather all per coop.
+- [x] AC-4: Chickens can be renamed and moved between coops, keeping their state.
+- [x] AC-5: The Farm's Coops row shows after Barns once you own a coop; eggs are in Animals.
+
+Tests: `backend/tests/game/chicken-coops.test.ts`, `backend/tests/routes/chicken-coops.test.ts`,
+`frontend/tests/chicken-coops.test.tsx`.
+
+## Notes from building
+
+- One description per building (`BARN`, `COOP` in backend/src/routes/barns.ts; `BARNS`, `COOPS`
+  in frontend/src/components/BarnsScreen.tsx) drives both, so a third building is a third entry.
+- Daisy has no line for chickens, so buying one says where it went ("Nugget moved into Coop 1.").

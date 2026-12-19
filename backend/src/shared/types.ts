@@ -342,7 +342,11 @@ export type ErrorCode =
   | "already_full"
   | "no_feed"
   // Spec 051.
-  | "forbidden";
+  | "forbidden"
+  // Spec 050.
+  | "no_coop"
+  | "coops_full"
+  | "already_gathered";
 
 export interface ApiErrorBody {
   error: {
@@ -533,7 +537,7 @@ export interface AdminPlayer {
   joinedAt: number;
   /** The last time they used the game (their newest session's activity), or null. */
   lastPlayedAt: number | null;
-  stats: { dayCount: number; energy: number; health: number; plots: number; barns: number } | null;
+  stats: { dayCount: number; energy: number; health: number; plots: number; barns: number; coops: number } | null;
 }
 
 /** GET /api/v1/admin/players. */
@@ -566,4 +570,55 @@ export interface AdminLogEntry {
 /** GET /api/v1/admin/log: the newest 100. */
 export interface AdminLogResponse {
   entries: AdminLogEntry[];
+}
+
+// Chicken coops, docs/specs/050-chicken-coops.md: the barn pattern (specs 045 and 048) again.
+
+export interface Chicken {
+  id: string;
+  name: string;
+  /** Fed last night (slept by a full trough), so gathering today can give an egg. */
+  fed: boolean;
+  gatheredToday: boolean;
+}
+
+export interface CoopView {
+  coop: number;
+  /** Always 4 nest boxes; null is an empty one. */
+  nests: (Chicken | null)[];
+  /** 1 when the trough is full, 0 when empty. */
+  trough: number;
+}
+
+/** GET /api/v1/me/coops. */
+export interface CoopsResponse {
+  coops: CoopView[];
+  /** What Walter charges for the next coop. */
+  nextCost: { "oak-wood": number; stone: number; gold: number };
+}
+
+/** POST /api/v1/me/coops: build the next coop (`{ coop }`). */
+export interface CoopBuildResponse extends CoopsResponse {
+  items: import("./items").InventoryItem[];
+}
+
+/** POST /api/v1/me/coops/troughs: fill a coop's trough (`{ coop }`). */
+export interface CoopTroughFillResponse extends CoopsResponse {
+  stats: PlayerStats;
+  items: import("./items").InventoryItem[];
+}
+
+/** POST /api/v1/me/chickens: buy a chicken from Daisy (100 Gold) into the first open nest. */
+export interface ChickenPurchaseResponse extends CoopsResponse {
+  items: import("./items").InventoryItem[];
+  chicken: Chicken & { coop: number; nest: number };
+}
+
+/** POST /api/v1/me/chickens/names (`{ chickenId, name }`) and /moves (`{ chickenId, coop }`) answer CoopsResponse. */
+
+/** POST /api/v1/me/chickens/gatherings: one chicken (`{ chickenId }`) or Gather all (`{ coop }`). */
+export interface GatheringResponse extends CoopsResponse {
+  stats: PlayerStats;
+  items: import("./items").InventoryItem[];
+  gathered: { chickenId: string; egg: boolean }[];
 }

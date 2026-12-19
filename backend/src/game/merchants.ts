@@ -43,6 +43,7 @@ export const MERCHANTS = {
   // Spec 048: Daisy McMoo buys milk (20 Gold is Claude's pick, "for now").
   daisy: {
     milk: 20,
+    egg: 10, // spec 050
   },
 } as const satisfies Record<string, Partial<Record<ItemId, number>>>;
 

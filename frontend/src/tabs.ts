@@ -35,6 +35,8 @@ const TAB_OF: Record<Page, Tab> = {
   "admin-log": "you",
   barns: "farm",
   barn: "farm",
+  coops: "farm",
+  coop: "farm",
   plot: "farm",
   battle: "explore",
   farm: "farm",

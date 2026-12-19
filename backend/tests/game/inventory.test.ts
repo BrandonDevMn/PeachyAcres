@@ -46,6 +46,8 @@ describe("items (spec 008)", () => {
       { id: "milk-pail", name: "Milk pail" },
       { id: "feed", name: "Feed" },
       { id: "milk", name: "Milk" },
+      // Spec 050.
+      { id: "egg", name: "Egg" },
     ]);
   });
 

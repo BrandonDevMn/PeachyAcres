@@ -7,7 +7,7 @@ import { FEED_PRICE, MERCHANTS, STARTERS, stockFor } from "../../src/game/mercha
 describe("The numbers", () => {
   it("are the user's", () => {
     expect([COW_PRICE, FILL_FEED, FILL_ENERGY, MILK_ENERGY, MILK_FROM, FEED_PRICE]).toEqual([250, 1, 1, 1, 51, 1]);
-    expect(MERCHANTS.daisy).toEqual({ milk: 20 });
+    expect(MERCHANTS.daisy).toEqual({ milk: 20, egg: 10 }); // egg: spec 050
     expect(STARTERS.daisy).toBe("milk-pail");
     expect(stockFor("daisy", "winturr")).toEqual([
       { itemId: "milk-pail", price: 0 },

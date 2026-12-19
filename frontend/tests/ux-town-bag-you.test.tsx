@@ -191,6 +191,7 @@ describe("AC-4: categories", () => {
       "milk-pail": ["Tools", "From Daisy McMoo"],
       feed: ["Animals", "Daisy McMoo sells it. 1 fills a trough"],
       milk: ["Animals", "From your cows. Daisy McMoo buys it"],
+      egg: ["Animals", "From your chickens. Daisy McMoo buys it"], // spec 050
       "peach-seeds": ["Seeds", "Petunia sells these in Summer"],
       "pumpkin-seeds": ["Seeds", "Petunia sells these in Fall"],
       strawberry: ["Crops", "Grows in Spring"],
