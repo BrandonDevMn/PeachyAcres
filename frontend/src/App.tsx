@@ -23,11 +23,12 @@ import FieldScreen, { FarmBanner, forgetField } from "./components/FieldScreen";
 import PlotsScreen from "./components/PlotsScreen";
 import TownGrid from "./components/TownGrid";
 import FarmEditSheet from "./components/FarmEditSheet";
+import CowShop from "./components/CowShop";
 import CarpenterScreen from "./components/CarpenterScreen";
 import { BarnScreen, BarnsScreen } from "./components/BarnsScreen";
 import { WALTER_SAYS } from "./carpenter";
 import { fishingAt, foragingAt, miningAt } from "./activities";
-import { GILL_MCREEL, MARNIE_MCKEEPSAKE, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE, TIMBER_MCSTUMP } from "./merchants";
+import { GILL_MCREEL, MARNIE_MCKEEPSAKE, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE, TIMBER_MCSTUMP, DAISY_MCMOO } from "./merchants";
 import { woodlandFor } from "@shared/woodlands";
 import { tunnelFor } from "@shared/tunnels";
 import ConfirmDialog from "./components/ConfirmDialog";
@@ -597,6 +598,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 { icon: personIcon("marnie"), name: "Marnie McKeepsake", line: "Buys battle keepsakes", to: "marnie" },
                 { icon: personIcon("bonnie"), name: BONNIE.name, line: BONNIE.menuLine, to: "community" },
                 { icon: personIcon("walter"), name: WALTER_SAYS.name, line: WALTER_SAYS.menuLine, to: "walter" },
+                { icon: personIcon("daisy"), name: DAISY_MCMOO.name, line: DAISY_MCMOO.tagline, to: "daisy" },
                 { icon: menuIcon("news-board"), name: "News Board", line: "This month's blessing", to: "news" },
               ]}
             />
@@ -606,15 +608,19 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             <MailboxScreen onItems={showItems} onLetters={setMailCount} onOffline={goOffline} onToast={showToast} />
           ) : page === "news" ? (
             <NewsBoardScreen onOffline={goOffline} />
-          ) : page === "gill" || page === "rocky" || page === "petunia" || page === "timber" || page === "marnie" ? (
-            <MerchantScreen
-              key={page}
-              merchant={{ gill: GILL_MCREEL, rocky: ROCKY_MCPEBBLE, petunia: PETUNIA_MCSPROUT, timber: TIMBER_MCSTUMP, marnie: MARNIE_MCKEEPSAKE }[page]}
-              month={player!.date?.month}
-              onItems={showItems}
-              onOffline={goOffline}
-              onToast={showToast}
-            />
+          ) : page === "gill" || page === "rocky" || page === "petunia" || page === "timber" || page === "marnie" || page === "daisy" ? (
+            <>
+              <MerchantScreen
+                key={page}
+                merchant={{ gill: GILL_MCREEL, rocky: ROCKY_MCPEBBLE, petunia: PETUNIA_MCSPROUT, timber: TIMBER_MCSTUMP, marnie: MARNIE_MCKEEPSAKE, daisy: DAISY_MCMOO }[page]}
+                month={player!.date?.month}
+                onItems={showItems}
+                onOffline={goOffline}
+                onToast={showToast}
+              />
+              {/* Spec 048: Daisy's cows, under her shop. */}
+              {page === "daisy" && <CowShop onItems={showItems} onOffline={goOffline} onToast={showToast} />}
+            </>
           ) : page === "walter" ? (
             <CarpenterScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
           ) : page === "barns" ? (
@@ -626,7 +632,14 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               onOffline={goOffline}
             />
           ) : page === "barn" ? (
-            <BarnScreen key={barn} barn={barn} onOffline={goOffline} />
+            <BarnScreen
+              key={barn}
+              barn={barn}
+              onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
+              onItems={showItems}
+              onOffline={goOffline}
+              onToast={showToast}
+            />
           ) : page === "plots" ? (
             <PlotsScreen
               gold={gold}

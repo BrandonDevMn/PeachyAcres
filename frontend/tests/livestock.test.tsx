@@ -1,0 +1,273 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { BarnView, Cow } from "@shared/types";
+import App from "../src/App";
+import { BarnScreen, cowState } from "../src/components/BarnsScreen";
+import CowShop from "../src/components/CowShop";
+import { ALL_ICONS } from "../src/icons";
+import { DAISY } from "../src/menus";
+import { DAISY_COWS, DAISY_MCMOO } from "../src/merchants";
+import { plotsOf } from "./helpers/fakePlots";
+
+// Covers docs/specs/048-livestock.md (browser side). The server decides feeding, rolls and prices.
+
+vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
+afterEach(() => vi.unstubAllGlobals());
+
+const STATS = { energy: { current: 50, max: 100 }, health: { current: 10, max: 10 } };
+const cow = (id: string, name: string, more: Partial<Cow> = {}): Cow => ({ id, name, fed: false, milkedToday: false, ...more });
+const barn = (n: number, stalls: (Cow | null)[], trough = 0): BarnView => ({ barn: n, stalls: [...stalls, null, null, null, null].slice(0, 4), trough });
+const COST = { "oak-wood": 200, stone: 200, gold: 200 };
+
+type Fake = {
+  barns?: BarnView[];
+  items?: { itemId: string; quantity: number }[];
+  answers?: Record<string, () => Response | Promise<Response>>;
+};
+
+function server(fake: Fake = {}) {
+  let barns = fake.barns ?? [];
+  const posts: { url: string; body: unknown }[] = [];
+  const fetch = vi.fn(async (url: string, init?: RequestInit) => {
+    if (init?.method === "POST") posts.push({ url, body: init.body ? JSON.parse(String(init.body)) : undefined });
+    const key = `${init?.method ?? "GET"} ${url}`;
+    if (fake.answers?.[key]) {
+      const res = await fake.answers[key]!();
+      const body = res.ok ? ((await res.clone().json()) as { barns?: BarnView[] }) : null;
+      if (body?.barns) barns = body.barns;
+      return res;
+    }
+    if (url === "/api/v1/me") return Response.json({ signedIn: true });
+    if (url === "/api/v1/me/character") return Response.json({ character: { userName: "SunnyPeach42", iconId: "fox", stats: STATS, date: { dayCount: 3, year: 1, month: "sprong", day: 4 } } });
+    if (url === "/api/v1/me/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
+    if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
+    if (url === "/api/v1/me/inventory") return Response.json({ items: fake.items ?? [] });
+    if (url === "/api/v1/me/plots") return Response.json(plotsOf([]));
+    if (url === "/api/v1/me/mail") return Response.json({ letters: [] });
+    if (url === "/api/v1/me/battle") return Response.json({ battle: null });
+    if (url === "/api/v1/me/barns") return Response.json({ barns, nextCost: COST });
+    if (url === "/api/v1/me/daisy") return Response.json({ prices: [{ itemId: "milk", price: 20 }], stock: [{ itemId: "milk-pail", price: 0 }, { itemId: "feed", price: 1 }] });
+    throw new Error(`unexpected ${key}`);
+  });
+  vi.stubGlobal("fetch", fetch);
+  return { fetch, posts };
+}
+
+const refuse = (code: string, message: string) => () => Response.json({ error: { code, message } }, { status: 409 });
+
+describe("Daisy McMoo", () => {
+  it("a town tile; her shop sells the pail and feed, buys milk; cows below", async () => {
+    server({ barns: [barn(1, [])], items: [{ itemId: "gold", quantity: 300 }, { itemId: "milk", quantity: 2 }] });
+    render(<App />);
+    await screen.findByRole("heading", { name: "Crossroads" });
+    await userEvent.click(screen.getByRole("button", { name: "Go to Peachyville" }));
+    const tile = within(screen.getByRole("list", { name: "People" })).getByRole("button", { name: "Daisy McMoo, Sells cows, buys milk" });
+    expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/person-daisy.png");
+    await userEvent.click(tile);
+    const bar = screen.getByRole("banner");
+    expect(within(bar).getByRole("heading", { name: "Daisy McMoo" })).toBeInTheDocument();
+    expect(DAISY_MCMOO.greetings).toContain((await screen.findByTestId("merchant-says")).textContent);
+    expect(await screen.findByRole("list", { name: "Your milk" })).toHaveTextContent("Milk ×2");
+    expect(screen.getByRole("heading", { name: "Cows" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Buy a cow" })).toBeEnabled();
+    await userEvent.click(within(bar).getByRole("button", { name: "About Daisy McMoo" }));
+    expect(screen.getByRole("dialog", { name: "Daisy McMoo" })).toHaveTextContent(DAISY.info);
+    expect(ALL_ICONS).toEqual(expect.arrayContaining(["person-daisy", "animal-cow", "barn-trough-full", "item-milk-pail", "item-feed", "item-milk"]));
+  });
+
+  it("buying a cow: Daisy's line, a toast, the Gold follows", async () => {
+    const items = vi.fn();
+    const toast = vi.fn();
+    const { posts } = server({
+      barns: [barn(1, [])],
+      items: [{ itemId: "gold", quantity: 300 }],
+      answers: {
+        "POST /api/v1/me/cows": () =>
+          Response.json(
+            { barns: [barn(1, [cow("c1", "Pudding")])], nextCost: COST, items: [{ itemId: "gold", quantity: 50 }], cow: { ...cow("c1", "Pudding"), barn: 1, stall: 1 } },
+            { status: 201 },
+          ),
+      },
+    });
+    render(<CowShop onOffline={() => {}} onItems={items} onToast={toast} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Buy a cow" }));
+    expect(await screen.findByTestId("cow-says")).toHaveTextContent(DAISY_COWS.bought);
+    expect(posts).toEqual([{ url: "/api/v1/me/cows", body: {} }]);
+    expect(toast).toHaveBeenCalledWith({ icon: "/icons/animal-cow.png", text: "Pudding moved into Barn 1" });
+    expect(items).toHaveBeenCalledWith([{ itemId: "gold", quantity: 50 }]);
+    expect(screen.getByRole("button", { name: "Buy a cow" })).toBeDisabled(); // 50 Gold left
+  });
+
+  it("no barn, full barns, too little Gold: greyed with why", async () => {
+    server({ barns: [], items: [{ itemId: "gold", quantity: 300 }] });
+    const a = render(<CowShop onOffline={() => {}} />);
+    expect(await a.findByTestId("cow-says")).toHaveTextContent("Build a barn first. Walter McHammer builds them.");
+    expect(a.getByRole("button", { name: "Buy a cow" })).toBeDisabled();
+    a.unmount();
+    server({ barns: [barn(1, [cow("a", "A1a"), cow("b", "B1b"), cow("c", "C1c"), cow("d", "D1d")])], items: [{ itemId: "gold", quantity: 300 }] });
+    const b = render(<CowShop onOffline={() => {}} />);
+    expect(await b.findByTestId("cow-says")).toHaveTextContent(DAISY_COWS.full);
+    b.unmount();
+    server({ barns: [barn(1, [])], items: [] });
+    render(<CowShop onOffline={() => {}} />);
+    expect(await screen.findByTestId("cow-says")).toHaveTextContent("You need 250 Gold");
+  });
+
+  it("a refusal shows the server's words and re-reads; failures go offline", async () => {
+    server({ barns: [barn(1, [])], items: [{ itemId: "gold", quantity: 300 }], answers: { "POST /api/v1/me/cows": refuse("barns_full", "That stall was just taken. Try again.") } });
+    const a = render(<CowShop onOffline={() => {}} />);
+    await userEvent.click(await a.findByRole("button", { name: "Buy a cow" }));
+    expect(await a.findByText("That stall was just taken. Try again.")).toBeInTheDocument();
+    a.unmount();
+    const offline = vi.fn();
+    server({ barns: [barn(1, [])], items: [{ itemId: "gold", quantity: 300 }], answers: { "POST /api/v1/me/cows": () => new Response("", { status: 500 }) } });
+    const b = render(<CowShop onOffline={offline} />);
+    await userEvent.click(await b.findByRole("button", { name: "Buy a cow" }));
+    await waitFor(() => expect(offline).toHaveBeenCalled());
+    b.unmount();
+    const offline2 = vi.fn();
+    vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new Error("down"))));
+    render(<CowShop onOffline={offline2} />);
+    await waitFor(() => expect(offline2).toHaveBeenCalled());
+  });
+});
+
+describe("A barn with cows", () => {
+  const BARN = [barn(1, [cow("c1", "Bessie", { fed: true }), cow("c2", "Mabel"), cow("c3", "Dottie", { milkedToday: true })]), barn(2, [])];
+  const show = (fake: Fake = {}) => {
+    const props = { onStats: vi.fn(), onItems: vi.fn(), onToast: vi.fn(), onOffline: vi.fn() };
+    const s = server({ barns: BARN, ...fake });
+    render(<BarnScreen barn={1} {...props} />);
+    return { ...props, ...s };
+  };
+
+  it("each cow's name and state; empty stalls; the trough; Milk all counts who's left", async () => {
+    show();
+    const stalls = await screen.findByRole("list", { name: "Stalls" });
+    expect(within(stalls).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+      "BessieFed · ready to milk",
+      "MabelNot fed last night",
+      "DottieMilked today",
+      "Stall 4Empty stall",
+    ]);
+    expect(stalls.querySelector("img")?.getAttribute("src")).toBe("/icons/animal-cow.png");
+    expect(screen.getByRole("button", { name: "Milk all (2 energy)" })).toBeEnabled();
+    expect(screen.getByText("Empty")).toBeInTheDocument();
+    expect(cowState(cow("x", "X", { fed: true, milkedToday: true }))).toBe("Milked today");
+  });
+
+  it("Milk all: milk, a toast, energy and Bag follow", async () => {
+    const answer = {
+      barns: [barn(1, [cow("c1", "Bessie", { fed: true, milkedToday: true }), cow("c2", "Mabel", { milkedToday: true }), cow("c3", "Dottie", { milkedToday: true })]), barn(2, [])],
+      nextCost: COST,
+      stats: STATS,
+      items: [{ itemId: "milk", quantity: 1 }],
+      milked: [
+        { cowId: "c1", milk: true },
+        { cowId: "c2", milk: false },
+      ],
+    };
+    const p = show({ answers: { "POST /api/v1/me/cows/milkings": () => Response.json(answer) } });
+    await userEvent.click(await screen.findByRole("button", { name: "Milk all (2 energy)" }));
+    expect(await screen.findByText("1 of 2 cows gave milk.")).toBeInTheDocument();
+    expect(p.posts).toEqual([{ url: "/api/v1/me/cows/milkings", body: { barn: 1 } }]);
+    expect(p.onToast).toHaveBeenCalledWith({ icon: "/icons/item-milk.png", text: "+1 Milk" });
+    expect(p.onStats).toHaveBeenCalledWith(STATS);
+    expect(p.onItems).toHaveBeenCalledWith([{ itemId: "milk", quantity: 1 }]);
+    expect(screen.getByRole("button", { name: "Milk all" })).toBeDisabled();
+  });
+
+  it("one cow's sheet: Milk (no milk this time), Rename, Move", async () => {
+    const milkAnswer = { barns: [barn(1, [cow("c1", "Bessie", { fed: true, milkedToday: true }), cow("c2", "Mabel"), cow("c3", "Dottie", { milkedToday: true })]), barn(2, [])], nextCost: COST, stats: STATS, items: [], milked: [{ cowId: "c1", milk: false }] };
+    const renamed = { barns: [barn(1, [cow("c1", "Bessie", { fed: true }), cow("c2", "Moo Moo"), cow("c3", "Dottie", { milkedToday: true })]), barn(2, [])], nextCost: COST };
+    const moved = { barns: [barn(1, [null, cow("c3", "Dottie", { milkedToday: true }), null]), barn(2, [cow("c2", "Moo Moo")])], nextCost: COST };
+    const p = show({
+      answers: {
+        "POST /api/v1/me/cows/milkings": () => Response.json(milkAnswer),
+        "POST /api/v1/me/cows/names": () => Response.json(renamed),
+        "POST /api/v1/me/cows/moves": () => Response.json(moved),
+      },
+    });
+    await userEvent.click(within(await screen.findByRole("list", { name: "Stalls" })).getByRole("button", { name: /Bessie/ }));
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Bessie" })).getByRole("button", { name: "Milk (1 energy)" }));
+    expect(await screen.findByText("No milk this time.")).toBeInTheDocument();
+    expect(p.posts.at(-1)).toEqual({ url: "/api/v1/me/cows/milkings", body: { cowId: "c1" } });
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    await userEvent.click(within(screen.getByRole("list", { name: "Stalls" })).getByRole("button", { name: /Mabel/ }));
+    const sheet = screen.getByRole("dialog", { name: "Mabel" });
+    const box = within(sheet).getByLabelText("Name");
+    expect(within(sheet).getByRole("button", { name: "Save name" })).toBeDisabled();
+    await userEvent.clear(box);
+    await userEvent.type(box, "Mo");
+    expect(within(sheet).getByRole("alert")).toHaveTextContent("3 to 20 characters");
+    await userEvent.type(box, "o Moo");
+    await userEvent.click(within(sheet).getByRole("button", { name: "Save name" }));
+    expect(await screen.findByText("Moo Moo it is!")).toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Move to Barn 2" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(p.posts.at(-1)).toEqual({ url: "/api/v1/me/cows/moves", body: { cowId: "c2", barn: 2 } });
+    expect(within(screen.getByRole("list", { name: "Stalls" })).queryByText("Moo Moo")).not.toBeInTheDocument();
+  });
+
+  it("a milked cow's sheet says so; with nowhere to move, it says that too", async () => {
+    server({ barns: [barn(1, [cow("c3", "Dottie", { milkedToday: true })])] });
+    render(<BarnScreen barn={1} onOffline={() => {}} />);
+    await userEvent.click(within(await screen.findByRole("list", { name: "Stalls" })).getByRole("button", { name: /Dottie/ }));
+    const sheet = screen.getByRole("dialog", { name: "Dottie" });
+    expect(within(sheet).getByRole("button", { name: "Milked today" })).toBeDisabled();
+    expect(sheet).toHaveTextContent("No other barn has room to move to.");
+  });
+
+  it("filling the trough: full, energy and Bag follow", async () => {
+    const full = { barns: [barn(1, BARN[0]!.stalls, 1), barn(2, [])], nextCost: COST, stats: STATS, items: [{ itemId: "feed", quantity: 2 }] };
+    const p = show({ answers: { "POST /api/v1/me/barns/troughs": () => Response.json(full) } });
+    await userEvent.click(await screen.findByRole("button", { name: "Fill" }));
+    expect(await screen.findByText("Full: the cows eat tonight")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Fill" })).toBeDisabled();
+    expect(p.posts).toEqual([{ url: "/api/v1/me/barns/troughs", body: { barn: 1 } }]);
+    expect(p.onItems).toHaveBeenCalledWith([{ itemId: "feed", quantity: 2 }]);
+  });
+
+  it("refusals and failures", async () => {
+    show({ answers: { "POST /api/v1/me/barns/troughs": refuse("no_feed", "You need feed. Daisy sells it in Peachyville.") } });
+    await userEvent.click(await screen.findByRole("button", { name: "Fill" }));
+    expect(await screen.findByText("You need feed. Daisy sells it in Peachyville.")).toBeInTheDocument();
+  });
+
+  it("a refused rename shows why; failures go offline", async () => {
+    const p = show({
+      answers: {
+        "POST /api/v1/me/cows/names": () => Response.json({ error: { code: "invalid_name", message: "Please pick a different name" } }, { status: 400 }),
+        "POST /api/v1/me/cows/milkings": () => new Response("", { status: 500 }),
+      },
+    });
+    await userEvent.click(within(await screen.findByRole("list", { name: "Stalls" })).getByRole("button", { name: /Mabel/ }));
+    const box = within(screen.getByRole("dialog")).getByLabelText("Name");
+    await userEvent.type(box, " Two");
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save name" }));
+    expect(await within(screen.getByRole("dialog")).findByRole("alert")).toHaveTextContent("Please pick a different name");
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Milk (1 energy)" }));
+    await waitFor(() => expect(p.onOffline).toHaveBeenCalled());
+  });
+
+  it("Milk all with nobody left says so; a failed rename and load go offline", async () => {
+    const none = { barns: BARN, nextCost: COST, stats: STATS, items: [], milked: [] };
+    const p = show({ answers: { "POST /api/v1/me/cows/milkings": () => Response.json(none), "POST /api/v1/me/cows/names": () => new Response("", { status: 500 }) } });
+    await userEvent.click(await screen.findByRole("button", { name: "Milk all (2 energy)" }));
+    expect(await screen.findByText("Everyone's been milked today.")).toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole("list", { name: "Stalls" })).getByRole("button", { name: /Mabel/ }));
+    await userEvent.type(within(screen.getByRole("dialog")).getByLabelText("Name"), " Two");
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save name" }));
+    await waitFor(() => expect(p.onOffline).toHaveBeenCalled());
+  });
+});
+
+describe("The Bag", () => {
+  it("Milk and Feed in Animals; the Milk pail in Tools", async () => {
+    const { categoryOf, buyerOf } = await import("../src/itemInfo");
+    expect([categoryOf("milk"), categoryOf("feed"), categoryOf("milk-pail")]).toEqual(["animals", "animals", "tools"]);
+    expect([buyerOf("milk"), buyerOf("feed")]).toEqual(["daisy", null]);
+  });
+});

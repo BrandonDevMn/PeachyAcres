@@ -80,7 +80,13 @@ Last updated: 2026-12-19, end of the session. Update this file at the end of eve
 - **Spec 045 (built 2026-12-19):** Walter McHammer (carpenter, town tile after Bonnie) builds barns:
   100 Oak Wood + 100 Stone + 100 Gold, doubling, no limit, with a confirm. characters.barns
   (migration 0013 live). Farm shows a Barns row after Plots once you own one; a barn has 4 empty
-  stalls and an empty trough. **Next:** animals and feed (not designed yet; ask the user).
+  stalls and an empty trough.
+- **Spec 048 (built 2026-12-19):** Daisy McMoo (town tile after Walter): free Milk pail, feed 1
+  Gold, buys milk 20 (Claude's pick), cows 250 Gold into the first open stall. Fill a barn's trough
+  (1 feed, 1 energy); sleeping feeds that barn's cows and empties it; milking (1 energy, pail,
+  once a day) gives milk on d100 51+ if fed. Rename and move cows. Migration 0014 live.
+- **Spec 049 (built 2026-12-19):** edit the farm's name and picture from the Farm banner (pencil);
+  Profile no longer has the farm name.
 - **No more version numbers** (spec 009): builds are identified by an automatic stamp (build time
   + short commit) on Settings > Info. Latest work: Settings (Info, Source code link, Delete my
   character). API moved to /api/v1 with error codes and compatibility rules (spec 011, see
@@ -127,7 +133,7 @@ Last updated: 2026-12-19, end of the session. Update this file at the end of eve
   title; v0.12 Peachyville; v0.11 player page and menu pop-ups; v0.09 Crossroads, after setup
   (004), character (003) and passkey sign-in (002); v0.05 the pixel peach app icon; v0.04 removed
   the bottom menu. Issue 001 (iOS bottom gap) is closed: the strip is peach.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 702 frontend and 538 backend;
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 723 frontend and 569 backend;
   coverage 98.5% frontend, 99.4% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
 - The game has no gameplay yet. After sign-in, character and farm setup players land on the
   Crossroads (menu top bar: their icon left, small "Peachy Acres" above the menu name, menu icon

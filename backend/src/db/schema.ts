@@ -181,3 +181,35 @@ export const mail = sqliteTable(
   },
   (t) => [uniqueIndex("mail_one_per_week").on(t.farmId, t.weekStart)],
 );
+
+// Livestock, docs/specs/048-livestock.md and migrations/0014_livestock.sql.
+export const cows = sqliteTable(
+  "cows",
+  {
+    id: text("id").primaryKey(),
+    farmId: text("farm_id")
+      .notNull()
+      .references(() => farms.id),
+    barn: integer("barn").notNull(),
+    stall: integer("stall").notNull(),
+    name: text("name").notNull(),
+    fedDay: integer("fed_day"),
+    milkedDay: integer("milked_day"),
+    milkMark: text("milk_mark"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [uniqueIndex("cows_one_per_stall").on(t.farmId, t.barn, t.stall)],
+);
+
+export const troughs = sqliteTable(
+  "troughs",
+  {
+    farmId: text("farm_id")
+      .notNull()
+      .references(() => farms.id),
+    barn: integer("barn").notNull(),
+    full: integer("full").notNull().default(0),
+    fillMark: text("fill_mark"),
+  },
+  (t) => [primaryKey({ columns: [t.farmId, t.barn] })],
+);

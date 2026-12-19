@@ -29,6 +29,7 @@ const TAB_OF: Record<Page, Tab> = {
   mailbox: "farm",
   plots: "farm",
   walter: "explore",
+  daisy: "explore",
   barns: "farm",
   barn: "farm",
   plot: "farm",

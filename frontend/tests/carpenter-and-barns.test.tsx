@@ -160,7 +160,8 @@ describe("Barns on the farm", () => {
     expect(stalls.querySelector("img")?.getAttribute("src")).toBe("/icons/barn-stall.png");
     expect(screen.getByRole("heading", { name: "Feeding trough" })).toBeInTheDocument();
     expect(screen.getByText("Empty")).toBeInTheDocument();
-    expect(screen.getByText("Animals are coming soon.")).toBeInTheDocument();
+    // Spec 048 replaced "Animals are coming soon." with how feeding works.
+    expect(screen.getByText("Fill takes 1 feed and 1 energy. A fed cow gives milk half the time.")).toBeInTheDocument();
     await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to Barns" }));
     expect(await screen.findByRole("list", { name: "Your barns" })).toBeInTheDocument();
   });

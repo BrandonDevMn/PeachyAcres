@@ -2,6 +2,16 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-19: Specs 048 livestock and 049 edit your farm
+
+- User: Daisy McMoo (their character and art) sells cows 250 Gold, feed 1 Gold, a free milk pail,
+  buys milk; 1 feed fills a barn's trough (1 energy) and feeds every cow there for the night;
+  milking 1 energy, 50% if fed, 0% if not; Milk all per barn; random cow names, renamable, can
+  repeat; move cows freely keeping their state; no selling cows yet. Edit the farm from the
+  Farm page banner; Profile drops the farm name.
+- Claude's calls (approved): milk sells for 20 Gold "for now"; feeding resolves at sleep; d100
+  51+ like the gathers, no monsters while milking.
+
 ## 2026-12-19: Spec 045 Walter McHammer and barns
 
 - User: a carpenter (Walter McHammer, the user's character and art) builds barns; 100 Oak Wood,

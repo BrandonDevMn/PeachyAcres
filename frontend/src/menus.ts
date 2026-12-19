@@ -142,16 +142,27 @@ export const WALTER: MenuInfo = {
   info: "Walter is a good-natured carpenter who believes anything can be fixed with a hammer, a few nails and a cup of tea. He insists on giving every barn he builds a name and quietly wishes it good luck before leaving. His own garden shed has been under construction for eleven years.",
 };
 
+// Daisy McMoo, docs/specs/048-livestock.md.
+export const DAISY: MenuInfo = {
+  name: "Daisy McMoo",
+  aboutLabel: "About Daisy McMoo",
+  info: "Daisy is a cheerful livestock dealer who knows every cow in Peachyville by name, birthday and favorite snack. She insists that happy cows produce happier milk and reads them bedtime stories whenever business is slow. Her favorite cow, Pudding, has been employee of the month for six consecutive years.",
+};
+
 export const BARNS: MenuInfo = {
   name: "Barns",
   aboutLabel: "About Barns",
-  info: "Your barns, built by Walter McHammer in Peachyville. Each has 4 stalls and a feeding trough. Animals are coming soon.",
+  info: "Your barns, built by Walter McHammer in Peachyville. Each has 4 stalls and a feeding trough. Fill the trough with 1 feed before you sleep, and the cows in that barn can give milk the next day.",
 };
 
 /** A barn's page, named after its number. */
 export function barnMenu(barn: number): PageConfig {
   return {
-    info: { name: `Barn ${barn}`, aboutLabel: `About Barn ${barn}`, info: `Barn ${barn} has 4 stalls and a feeding trough. Animals are coming soon.` },
+    info: {
+      name: `Barn ${barn}`,
+      aboutLabel: `About Barn ${barn}`,
+      info: `Barn ${barn} has 4 stalls and a feeding trough. Fill the trough before you sleep; a fed cow gives milk half the time when you milk her the next day.`,
+    },
     iconSrc: menuIcon("barns"),
     parent: "barns",
   };
@@ -228,7 +239,7 @@ export const PETUNIA: MenuInfo = {
 
 export const SOURCE_CODE_URL = "https://github.com/BrandonDevMn/PeachyAcres";
 
-export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "mining" | "tunnel" | "rocky" | "petunia" | "woods" | "woodland" | "timber" | "marnie" | "news" | "community" | "mailbox" | "plots" | "plot" | "walter" | "barns" | "barn" | "battle" | "inventory" | "profile" | "settings" | "info";
+export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "mining" | "tunnel" | "rocky" | "petunia" | "woods" | "woodland" | "timber" | "marnie" | "news" | "community" | "mailbox" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "battle" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   info: MenuInfo;
@@ -262,6 +273,7 @@ export const PAGES: Record<Page, PageConfig> = {
   mailbox: { info: MAILBOX, iconSrc: menuIcon("mailbox"), parent: "farm" }, // spec 043
   plots: { info: PLOTS, iconSrc: fieldIcon("soil"), parent: "farm" }, // spec 044
   walter: { info: WALTER, iconSrc: personIcon("walter"), parent: "peachyville" }, // spec 045
+  daisy: { info: DAISY, iconSrc: personIcon("daisy"), parent: "peachyville" }, // spec 048
   barns: { info: BARNS, iconSrc: menuIcon("barns"), parent: "farm" }, // spec 045
   // Spec 045: a barn takes its name from its number; see barnMenu().
   barn: { info: { name: "Barn", aboutLabel: "About this barn", info: "" }, iconSrc: menuIcon("barns"), parent: "barns" },

@@ -1,8 +1,8 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
-import { characters } from "../db/schema";
+import { characters, cows, troughs } from "../db/schema";
 import { dateOf } from "../game/calendar";
 import { SLEEP_DAYS } from "../game/sleep";
 import { toStats } from "../game/stats";
@@ -20,16 +20,28 @@ export function sleepRoutes() {
     if (blocked) return blocked;
     // Rule 3: one statement, so the day and the refill are saved together. It does in SQL what
     // afterSleep() in game/sleep.ts describes.
-    const [row] = await getDb(c.env.DB)
-      .update(characters)
-      .set({
-        dayCount: sql`${characters.dayCount} + ${SLEEP_DAYS}`,
-        // Spec 042: to this month's maximum (energyMaxFor/healthMaxFor in game/blessings.ts).
-        energy: sql`${characters.energyMax} + (${characters.energyMax} / 10) * ${c.get("realMonth") === 1 ? 1 : 0}`,
-        health: sql`${characters.healthMax} + (${characters.healthMax} / 10) * ${c.get("realMonth") === 2 ? 1 : 0}`,
-      })
-      .where(eq(characters.farmId, c.get("farmId")))
-      .returning();
+    const db = getDb(c.env.DB);
+    const farmId = c.get("farmId");
+    // Spec 048: in the same batch, every cow in a barn with a full trough is fed for the new day,
+    // and those troughs empty.
+    const [rows] = await db.batch([
+      db
+        .update(characters)
+        .set({
+          dayCount: sql`${characters.dayCount} + ${SLEEP_DAYS}`,
+          // Spec 042: to this month's maximum (energyMaxFor/healthMaxFor in game/blessings.ts).
+          energy: sql`${characters.energyMax} + (${characters.energyMax} / 10) * ${c.get("realMonth") === 1 ? 1 : 0}`,
+          health: sql`${characters.healthMax} + (${characters.healthMax} / 10) * ${c.get("realMonth") === 2 ? 1 : 0}`,
+        })
+        .where(eq(characters.farmId, farmId))
+        .returning(),
+      db
+        .update(cows)
+        .set({ fedDay: sql`(select ${characters.dayCount} from ${characters} where ${characters.farmId} = ${farmId})` })
+        .where(and(eq(cows.farmId, farmId), sql`${cows.barn} in (select ${troughs.barn} from ${troughs} where ${troughs.farmId} = ${farmId} and ${troughs.full} = 1)`)),
+      db.update(troughs).set({ full: 0 }).where(eq(troughs.farmId, farmId)),
+    ]);
+    const row = rows[0];
     if (!row) return apiError(c, 404, "not_found", "No character yet");
     const body: SleepResponse = { stats: toStats(row, c.get("realMonth")), date: dateOf(row.dayCount) };
     return c.json(body);

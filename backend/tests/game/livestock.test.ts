@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { COW_NAMES, COW_PRICE, FILL_ENERGY, FILL_FEED, MILK_ENERGY, MILK_FROM, cowName, firstOpenStall, milkRoll } from "../../src/game/livestock";
+import { FEED_PRICE, MERCHANTS, STARTERS, stockFor } from "../../src/game/merchants";
+
+// Covers docs/specs/048-livestock.md (pure logic).
+
+describe("The numbers", () => {
+  it("are the user's", () => {
+    expect([COW_PRICE, FILL_FEED, FILL_ENERGY, MILK_ENERGY, MILK_FROM, FEED_PRICE]).toEqual([250, 1, 1, 1, 51, 1]);
+    expect(MERCHANTS.daisy).toEqual({ milk: 20 });
+    expect(STARTERS.daisy).toBe("milk-pail");
+    expect(stockFor("daisy", "winturr")).toEqual([
+      { itemId: "milk-pail", price: 0 },
+      { itemId: "feed", price: 1 },
+    ]);
+  });
+
+  it("30 cow names, one at random", () => {
+    expect(COW_NAMES).toHaveLength(30);
+    expect(cowName(() => 0)).toBe("Buttercup");
+    expect(cowName(() => 29)).toBe("Moolinda");
+  });
+});
+
+describe("Stalls", () => {
+  it("the first open stall: lowest barn, then lowest stall", () => {
+    expect(firstOpenStall(0, [])).toBeNull();
+    expect(firstOpenStall(2, [])).toEqual({ barn: 1, stall: 1 });
+    const full1 = [1, 2, 3, 4].map((stall) => ({ barn: 1, stall }));
+    expect(firstOpenStall(2, full1)).toEqual({ barn: 2, stall: 1 });
+    expect(firstOpenStall(1, full1)).toBeNull();
+    expect(firstOpenStall(2, [{ barn: 1, stall: 1 }, { barn: 1, stall: 3 }])).toEqual({ barn: 1, stall: 2 });
+  });
+
+  it("only in one barn, for moving", () => {
+    expect(firstOpenStall(3, [{ barn: 2, stall: 1 }], 2)).toEqual({ barn: 2, stall: 2 });
+    expect(firstOpenStall(3, [1, 2, 3, 4].map((stall) => ({ barn: 2, stall })), 2)).toBeNull();
+  });
+});
+
+describe("Milk", () => {
+  it("a fed cow on 51 or more; an unfed cow never", () => {
+    expect(milkRoll(() => 50, true)).toEqual({ d100: 51, milk: true });
+    expect(milkRoll(() => 49, true)).toEqual({ d100: 50, milk: false });
+    expect(milkRoll(() => 99, false)).toEqual({ d100: 100, milk: false });
+  });
+});

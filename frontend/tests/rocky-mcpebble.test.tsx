@@ -52,7 +52,7 @@ describe("AC-1: Rocky in Peachyville", () => {
     await screen.findByRole("heading", { name: "Crossroads" });
     await userEvent.click(screen.getByRole("button", { name: /Go to Peachyville/ }));
     const rows = within(await screen.findByRole("list", { name: "People" })).getAllByRole("button");
-    expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Gill McReel", "Rocky McPebble", "Petunia McSprout", "Timber McStump", "Marnie McKeepsake", "Bonnie McTogether", "Walter McHammer", "News Board"]); // Petunia: spec 030; Timber: spec 038; Marnie: spec 040; Bonnie: spec 043; Walter: spec 045; News Board: spec 042
+    expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Gill McReel", "Rocky McPebble", "Petunia McSprout", "Timber McStump", "Marnie McKeepsake", "Bonnie McTogether", "Walter McHammer", "Daisy McMoo", "News Board"]); // Petunia: spec 030; Timber: spec 038; Marnie: spec 040; Bonnie: spec 043; Walter: spec 045; Daisy: spec 048; News Board: spec 042
     expect(rows[1]).toHaveTextContent("Buys stone and jewels");
     expect(rows[1]!.querySelector("img")?.getAttribute("src")).toBe("/icons/person-rocky.png");
     await userEvent.click(rows[1]!);

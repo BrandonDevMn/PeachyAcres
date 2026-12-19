@@ -39,6 +39,10 @@ export const ITEMS = [
   { id: "bone", name: "Bone" },
   { id: "serpent-scale", name: "Serpent Scale" },
   { id: "tuft-of-fur", name: "Tuft of Fur" },
+  // Livestock, docs/specs/048-livestock.md: Daisy McMoo's free pail, the feed she sells, the milk she buys.
+  { id: "milk-pail", name: "Milk pail" },
+  { id: "feed", name: "Feed" },
+  { id: "milk", name: "Milk" },
 ] as const;
 
 export type ItemId = (typeof ITEMS)[number]["id"];

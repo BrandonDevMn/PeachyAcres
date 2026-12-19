@@ -54,7 +54,7 @@ export const GAME_ICONS = ["moon", "blessing"] as const;
 export type GameIcon = (typeof GAME_ICONS)[number];
 
 /** People of Peachyville: Gill McReel, docs/specs/023-gill-mcreel.md. */
-export const PEOPLE_ICONS = ["gill", "rocky", "petunia", "timber", "marnie", "bonnie", "walter"] as const;
+export const PEOPLE_ICONS = ["gill", "rocky", "petunia", "timber", "marnie", "bonnie", "walter", "daisy"] as const;
 export type PersonIcon = (typeof PEOPLE_ICONS)[number];
 
 /** Action animation frames, docs/specs/028-action-animations.md: 4 per action. */
@@ -84,7 +84,11 @@ export type FieldIcon = (typeof FIELD_ICONS)[number];
 export const EXTRA_ITEM_ICONS = ["gold-medal", "silver-medal", "bronze-medal", "letter"] as const;
 
 /** Inside a barn, docs/specs/045-carpenter-and-barns.md: an empty stall and the feeding trough. */
-export const BARN_ICONS = ["stall", "trough"] as const;
+export const BARN_ICONS = ["stall", "trough", "trough-full"] as const; // trough-full: spec 048
+
+/** Animals, docs/specs/048-livestock.md. */
+export const ANIMAL_ICONS = ["cow"] as const;
+export type AnimalIcon = (typeof ANIMAL_ICONS)[number];
 export type BarnIcon = (typeof BARN_ICONS)[number];
 
 /** The months, docs/specs/019-calendar.md. */
@@ -101,6 +105,7 @@ export type IconName =
   | `field-${FieldIcon}`
   | `enemy-${EnemyIcon}`
   | `barn-${BarnIcon}`
+  | `animal-${AnimalIcon}`
   | `item-${(typeof ITEMS)[number]["id"]}`
   | `item-${(typeof EXTRA_ITEM_ICONS)[number]}`
   | `farm-${(typeof FARM_ICONS)[number]["id"]}`
@@ -117,6 +122,7 @@ export const ALL_ICONS: readonly string[] = [
   ...FIELD_ICONS.map((id) => `field-${id}`),
   ...ENEMY_ICONS.map((id) => `enemy-${id}`),
   ...BARN_ICONS.map((id) => `barn-${id}`),
+  ...ANIMAL_ICONS.map((id) => `animal-${id}`),
   ...ITEMS.map(({ id }) => `item-${id}`),
   ...EXTRA_ITEM_ICONS.map((id) => `item-${id}`),
   ...FARM_ICONS.map(({ id }) => `farm-${id}`),
@@ -145,6 +151,7 @@ export const gameIcon = (id: GameIcon) => iconSrc(`game-${id}`);
 export const monthIcon = (id: MonthIcon) => iconSrc(`month-${id}`);
 export const statIcon = (id: StatIcon) => iconSrc(`stat-${id}`);
 export const barnIcon = (id: BarnIcon) => iconSrc(`barn-${id}`);
+export const animalIcon = (id: AnimalIcon) => iconSrc(`animal-${id}`);
 /** An item's picture; every tier of a medal shares its colour's picture (spec 043). */
 export const itemIcon = (id: string) => `/icons/item-${itemPicture(id as BagItemId)}.png`;
 export const farmIcon = (id: string) => `/icons/farm-${id}.png`;

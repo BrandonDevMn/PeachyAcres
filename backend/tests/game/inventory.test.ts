@@ -42,6 +42,10 @@ describe("items (spec 008)", () => {
       { id: "bone", name: "Bone" },
       { id: "serpent-scale", name: "Serpent Scale" },
       { id: "tuft-of-fur", name: "Tuft of Fur" },
+      // Spec 048.
+      { id: "milk-pail", name: "Milk pail" },
+      { id: "feed", name: "Feed" },
+      { id: "milk", name: "Milk" },
     ]);
   });
 

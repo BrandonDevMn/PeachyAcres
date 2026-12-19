@@ -29,6 +29,7 @@ describe("test database", () => {
       "characters",
       "community_gifts", // spec 043
       "community_weeks", // spec 043
+      "cows", // spec 048
       "farm_profiles",
       "farms",
       "field_slots", // spec 029
@@ -37,6 +38,7 @@ describe("test database", () => {
       "passkeys",
       "plot_slots", // spec 044
       "sessions",
+      "troughs", // spec 048
     ]);
   });
 });

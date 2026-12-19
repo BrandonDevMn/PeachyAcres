@@ -24,9 +24,9 @@ export default function NameField({
   label: string;
   value: string | null | undefined;
   onChange: (value: string) => void;
-  /** Fills the box with a suggestion. */
-  onDice: () => void;
-  diceLabel: string;
+  /** Fills the box with a suggestion; without it there's no dice (a cow's name, spec 048). */
+  onDice?: () => void;
+  diceLabel?: string;
   busy?: boolean;
   /** The server's last word on this name, shown until it changes. */
   refusal?: string | null;
@@ -54,18 +54,20 @@ export default function NameField({
             className="min-h-11 min-w-0 flex-1 rounded-xl border-2 border-peach-100 bg-white px-3 text-lg font-semibold text-peach-600 focus:border-peach-600"
           />
         )}
-        <button
-          type="button"
-          aria-label={diceLabel}
-          disabled={busy}
-          onClick={onDice}
-          className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border-2 border-peach-600 bg-white text-xl disabled:opacity-50"
-        >
-          🎲
-        </button>
+        {onDice && (
+          <button
+            type="button"
+            aria-label={diceLabel}
+            disabled={busy}
+            onClick={onDice}
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border-2 border-peach-600 bg-white text-xl disabled:opacity-50"
+          >
+            🎲
+          </button>
+        )}
       </div>
       <p id={`${id}-hint`} className={`text-sm ${error ? "font-semibold text-red-700" : "text-bark/70"}`} role={error ? "alert" : undefined}>
-        {error ?? "Don't use your real name."}
+        {error ?? (onDice ? "Don't use your real name." : "3 to 20 characters")}
       </p>
     </div>
   );

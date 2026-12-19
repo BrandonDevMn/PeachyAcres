@@ -298,6 +298,8 @@ describe("AC-9: the trout in the inventory", () => {
       "sword",
       // Spec 040.
       "bone", "serpent-scale", "tuft-of-fur",
+      // Spec 048.
+      "milk-pail", "feed", "milk",
     ]);
   });
 });

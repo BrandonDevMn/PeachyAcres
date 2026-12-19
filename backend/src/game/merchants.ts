@@ -40,15 +40,21 @@ export const MERCHANTS = {
     "serpent-scale": 15,
     "tuft-of-fur": 15,
   },
+  // Spec 048: Daisy McMoo buys milk (20 Gold is Claude's pick, "for now").
+  daisy: {
+    milk: 20,
+  },
 } as const satisfies Record<string, Partial<Record<ItemId, number>>>;
 
 export type MerchantId = keyof typeof MERCHANTS;
 
 /** Starter tools: free, and only to a player who has none (spec 027). */
-export const STARTERS = { gill: "fishing-pole", rocky: "pickaxe", petunia: "watering-can", timber: "axe", marnie: "sword" } as const satisfies Record<MerchantId, ItemId>;
+export const STARTERS = { gill: "fishing-pole", rocky: "pickaxe", petunia: "watering-can", timber: "axe", marnie: "sword", daisy: "milk-pail" } as const satisfies Record<MerchantId, ItemId>;
 
 /** What a seed costs at Petunia's (spec 030). */
 export const SEED_PRICE = 10;
+/** What feed costs at Daisy's (spec 048). */
+export const FEED_PRICE = 1;
 
 /**
  * What a merchant sells this month, and for how much: their free starter tool (spec 027), and at
@@ -59,6 +65,7 @@ export function stockFor(merchant: MerchantId, month: Month): { itemId: ItemId; 
   const stock: { itemId: ItemId; price: number }[] = [{ itemId: STARTERS[merchant], price: 0 }];
   const crop = merchant === "petunia" ? cropFor(month) : null;
   if (crop) stock.push({ itemId: crop.seed, price: SEED_PRICE });
+  if (merchant === "daisy") stock.push({ itemId: "feed", price: FEED_PRICE });
   return stock;
 }
 

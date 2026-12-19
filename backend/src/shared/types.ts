@@ -331,7 +331,14 @@ export type ErrorCode =
   | "no_watering_can"
   | "already_watered"
   | "not_ripe"
-  | "not_enough_gold";
+  | "not_enough_gold"
+  // Spec 048.
+  | "no_barn"
+  | "barns_full"
+  | "no_milk_pail"
+  | "already_milked"
+  | "already_full"
+  | "no_feed";
 
 export interface ApiErrorBody {
   error: {
@@ -435,12 +442,21 @@ export interface MailTakeResponse {
 
 // Barns, docs/specs/045-carpenter-and-barns.md.
 
-/** One barn. Stalls are empty and the trough holds nothing until animals and feed exist. */
+/** A cow in a stall (spec 048). */
+export interface Cow {
+  id: string;
+  name: string;
+  /** Fed last night (slept by a full trough), so milking today can give milk. */
+  fed: boolean;
+  milkedToday: boolean;
+}
+
+/** One barn (spec 045): 4 stalls and a trough. */
 export interface BarnView {
   barn: number;
-  /** Always 4 stalls; null is an empty stall. */
-  stalls: null[];
-  /** Feed in the trough. */
+  /** Always 4 stalls; null is an empty stall, else the cow in it (spec 048). */
+  stalls: (Cow | null)[];
+  /** Feed in the trough: 1 when full (spec 048), 0 when empty. */
   trough: number;
 }
 
@@ -456,5 +472,47 @@ export interface BarnBuildRequest {
   barn: number;
 }
 export interface BarnBuildResponse extends BarnsResponse {
+  items: import("./items").InventoryItem[];
+}
+
+// Livestock, docs/specs/048-livestock.md. Every answer carries the barns as they are now.
+
+/** POST /api/v1/me/cows: buy a cow from Daisy (250 Gold); it goes in the first open stall. */
+export interface CowPurchaseResponse extends BarnsResponse {
+  items: import("./items").InventoryItem[];
+  /** The new cow. */
+  cow: Cow & { barn: number; stall: number };
+}
+
+/** POST /api/v1/me/cows/names. */
+export interface CowNameRequest {
+  cowId: string;
+  name: string;
+}
+
+/** POST /api/v1/me/cows/moves: to the first open stall of another barn. */
+export interface CowMoveRequest {
+  cowId: string;
+  barn: number;
+}
+
+/** POST /api/v1/me/cows/milkings: one cow, or Milk all in a barn. */
+export interface MilkingRequest {
+  cowId?: string;
+  barn?: number;
+}
+export interface MilkingResponse extends BarnsResponse {
+  stats: PlayerStats;
+  items: import("./items").InventoryItem[];
+  /** Each cow milked this time, and whether it gave milk. */
+  milked: { cowId: string; milk: boolean }[];
+}
+
+/** POST /api/v1/me/barns/troughs: fill a barn's trough (1 feed, 1 energy). */
+export interface TroughFillRequest {
+  barn: number;
+}
+export interface TroughFillResponse extends BarnsResponse {
+  stats: PlayerStats;
   items: import("./items").InventoryItem[];
 }

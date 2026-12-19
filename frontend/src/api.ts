@@ -21,7 +21,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import type { InventoryItem } from "@shared/items";
@@ -264,6 +264,27 @@ export async function buildBarn(barn: number): Promise<{ kind: "built"; answer: 
   if (!res.ok) throw new Error(`Building a barn failed: ${res.status}`);
   return { kind: "built", answer: (await res.json()) as BarnBuildResponse };
 }
+
+// Livestock, docs/specs/048-livestock.md. A refusal (409) comes back as the server's words.
+
+type Answer<T> = { kind: "done"; answer: T } | { kind: "refused"; message: string };
+
+async function livestock<T>(path: string, body: unknown, what: string): Promise<Answer<T>> {
+  const res = await post(path, body);
+  if (res.status === 409 || res.status === 400) {
+    const err = (await res.clone().json().catch(() => null)) as ApiErrorBody | null;
+    if (err?.error?.message && (res.status === 409 || err.error.code === "invalid_name")) return { kind: "refused", message: err.error.message };
+  }
+  if (!res.ok) throw new Error(`${what} failed: ${res.status}`);
+  return { kind: "done", answer: (await res.json()) as T };
+}
+
+export const buyCow = () => livestock<CowPurchaseResponse>("/me/cows", {}, "Buying a cow");
+export const nameCow = (cowId: string, name: string) => livestock<BarnsResponse>("/me/cows/names", { cowId, name }, "Naming a cow");
+export const moveCow = (cowId: string, barn: number) => livestock<BarnsResponse>("/me/cows/moves", { cowId, barn }, "Moving a cow");
+export const milkCow = (cowId: string) => livestock<MilkingResponse>("/me/cows/milkings", { cowId }, "Milking");
+export const milkAll = (barn: number) => livestock<MilkingResponse>("/me/cows/milkings", { barn }, "Milking");
+export const fillTrough = (barn: number) => livestock<TroughFillResponse>("/me/barns/troughs", { barn }, "Filling the trough");
 
 // Plots, docs/specs/044-plots.md.
 

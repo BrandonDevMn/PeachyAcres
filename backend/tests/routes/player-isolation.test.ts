@@ -40,6 +40,10 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
       env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'oak-wood', 2)").bind(farmId),
       env.DB.prepare("insert into community_gifts (id, week_start, farm_id, quantity, created_at) values (?, 0, ?, 1, 0)").bind(`gift-${farmId}`, farmId),
       env.DB.prepare("insert into mail (id, farm_id, week_start, place, item_id, quantity, created_at) values (?, ?, 0, 1, 'gold-medal-1', 1, 0)").bind(`letter-${farmId}`, farmId),
+      // Spec 048: a barn with a cow, and a milk pail.
+      env.DB.prepare("update characters set barns = 1 where farm_id = ?").bind(farmId),
+      env.DB.prepare("insert into cows (id, farm_id, barn, stall, name, created_at) values (?, ?, 1, 1, 'Bessie', 0)").bind(`cow-${farmId}`, farmId),
+      env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'milk-pail', 1)").bind(farmId),
     ]);
   }
   if (level === "full") {
@@ -48,7 +52,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   return { cookie, farmId, userName, farmName: farmName.name };
 }
 
-const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots"] as const;
+const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs"] as const;
 
 /** Every row of a player's, in every table that has one. */
 async function rowsOf(farmId: string) {
@@ -118,6 +122,15 @@ const CASES: Case[] = [
   // Spec 045: building a barn spends only A's wood, stone and Gold.
   { method: "GET", path: "/api/v1/me/barns", a: "full" },
   { method: "POST", path: "/api/v1/me/barns", a: "full", body: () => ({ barn: 1 }) },
+  // Spec 048: Daisy's shop, cows, milking and troughs touch only A's.
+  { method: "GET", path: "/api/v1/me/daisy", a: "full" },
+  { method: "POST", path: "/api/v1/me/daisy/sales", a: "full", body: () => ({ itemId: "milk", quantity: 1 }) },
+  { method: "POST", path: "/api/v1/me/daisy/purchases", a: "full", body: () => ({ itemId: "milk-pail" }) },
+  { method: "POST", path: "/api/v1/me/cows", a: "full" },
+  { method: "POST", path: "/api/v1/me/cows/names", a: "full", body: (_a, b) => ({ cowId: `cow-${b.farmId}`, name: "Stolen Cow" }) },
+  { method: "POST", path: "/api/v1/me/cows/moves", a: "full", body: (_a, b) => ({ cowId: `cow-${b.farmId}`, barn: 1 }) },
+  { method: "POST", path: "/api/v1/me/cows/milkings", a: "full", body: (_a, b) => ({ cowId: `cow-${b.farmId}` }) },
+  { method: "POST", path: "/api/v1/me/barns/troughs", a: "full", body: () => ({ barn: 1 }) },
   // Spec 047: renaming A's farm leaves B's alone.
   { method: "PATCH", path: "/api/v1/me/farm", a: "full", body: () => ({ name: `Renamed ${++renames}` }) },
   // Spec 044: plots. Buying one spends only A's Gold.

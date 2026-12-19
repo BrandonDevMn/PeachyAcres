@@ -1,6 +1,6 @@
 # 048 Livestock: the dealer, cows, feed and milk
 
-**Status:** Draft
+**Status:** Built (2026-12-19; on-device check pending)
 **Last updated:** 2026-12-19
 
 ## Goal
@@ -47,7 +47,7 @@ A livestock dealer in Peachyville sells cows and feed and buys milk. Cows live i
   Dottie, Butterscotch, Truffle, Honeybun, Moochi, Pebbles, Dumpling, Custard, Tater Tot, Moolinda.
 - Art (delivered): person-daisy, animal-cow, item-milk-pail, item-feed, item-milk, barn-trough-full.
 
-## Rules (proposed, to confirm)
+## Rules (approved 2026-12-19)
 
 1. **Days:** "last night" is the player's own calendar (spec 019). Sleeping marks every cow in a
    barn with a full trough as fed for the new day, and empties those troughs. A cow bought today
@@ -64,6 +64,39 @@ A livestock dealer in Peachyville sells cows and feed and buys milk. Cows live i
 7. **Data:** a `cows` table (id, farm, barn, stall, name, fed day, milked day) and a trough
    column per barn; old pages never read them.
 
-## Open questions
+## API
 
-1. Approve the proposed rules above.
+| Method | Path | Request | Response | Errors |
+| ------ | ---- | ------- | -------- | ------ |
+| GET/POST | `/api/v1/me/daisy`, `/sales`, `/purchases` | as other shops | as other shops | as other shops |
+| GET | `/api/v1/me/barns` | | stalls now hold cows `{ id, name, fed, milkedToday }`; `trough` 1 when full | |
+| POST | `/api/v1/me/cows` | `{}` | 201 barns + `items` + `cow` | 409 `no_barn`, `barns_full`, `not_enough_gold` |
+| POST | `/api/v1/me/cows/names` | `{ cowId, name }` | barns | 400 `invalid_name`, 404 |
+| POST | `/api/v1/me/cows/moves` | `{ cowId, barn }` | barns | 400 same barn, 404, 409 `barns_full` |
+| POST | `/api/v1/me/cows/milkings` | `{ cowId }` or `{ barn }` | barns + `stats`, `items`, `milked: [{ cowId, milk }]` | 400, 404, 409 `no_milk_pail`, `already_milked`, `too_tired` |
+| POST | `/api/v1/me/barns/troughs` | `{ barn }` | barns + `stats`, `items` | 404, 409 `already_full`, `no_feed`, `too_tired` |
+
+Migration 0014 (applied live 2026-12-19 before the code): `cows` (one per stall, unique) and
+`troughs`. Sleeping feeds the cows by full troughs and empties them in the same batch.
+
+## Acceptance criteria
+
+- [x] AC-1: Daisy McMoo is a town tile after Walter; her shop gives a free Milk pail, sells feed
+  for 1 Gold and buys milk for 20; her cows section sells a cow for 250 Gold into the first open
+  stall with a random name, greyed with why (no barn, full, Gold).
+- [x] AC-2: Filling a trough takes 1 feed and 1 energy; sleeping feeds every cow in a barn with a
+  full trough and empties it.
+- [x] AC-3: Milking takes the pail and 1 energy, once a day; a fed cow gives milk on a d100 of 51+,
+  an unfed cow never; Milk all milks the barn's cows as far as energy goes; two taps milk once.
+- [x] AC-4: Cows can be renamed (spec 047's rules; names repeat) and moved to another barn's first
+  open stall, keeping fed and milked.
+- [x] AC-5: Milk and Feed are in the Bag's Animals group; the Milk pail in Tools.
+
+Tests: `backend/tests/game/livestock.test.ts`, `backend/tests/routes/livestock.test.ts`,
+`frontend/tests/livestock.test.tsx`.
+
+## Notes from building
+
+- Buying a cow has no confirm (not asked for); Daisy's line and a toast follow. Easy to add.
+- Daisy's shop words: her milk-sold line is said after a sale, her catchphrase "Let's get a moo-ve
+  on!" shows when you have no milk, and her free-pail line after taking the pail.

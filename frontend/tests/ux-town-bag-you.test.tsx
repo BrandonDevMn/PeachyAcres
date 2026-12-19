@@ -187,6 +187,10 @@ describe("AC-4: categories", () => {
       bone: ["Keepsakes", "From Rattlebones in the tunnels"],
       "serpent-scale": ["Keepsakes", "From the Pond Serpent at the ponds"],
       "tuft-of-fur": ["Keepsakes", "From Sasquatch in the woods"],
+      // Spec 048.
+      "milk-pail": ["Tools", "From Daisy McMoo"],
+      feed: ["Animals", "Daisy McMoo sells it. 1 fills a trough"],
+      milk: ["Animals", "From your cows. Daisy McMoo buys it"],
       "peach-seeds": ["Seeds", "Petunia sells these in Summer"],
       "pumpkin-seeds": ["Seeds", "Petunia sells these in Fall"],
       strawberry: ["Crops", "Grows in Spring"],

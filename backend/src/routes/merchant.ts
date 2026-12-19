@@ -20,7 +20,7 @@ async function monthOf(c: Context<AuthEnv>) {
   const character = await getDb(c.env.DB).query.characters.findFirst({ where: eq(characters.farmId, c.get("farmId")) });
   return dateOf(character?.dayCount ?? 0).month;
 }
-const NAMES: Record<MerchantId, string> = { gill: "Gill", rocky: "Rocky", petunia: "Petunia", timber: "Timber", marnie: "Marnie" };
+const NAMES: Record<MerchantId, string> = { gill: "Gill", rocky: "Rocky", petunia: "Petunia", timber: "Timber", marnie: "Marnie", daisy: "Daisy" };
 
 export function merchantRoutes(merchant: MerchantId) {
   const routes = new Hono<AuthEnv>();
