@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { JEWEL_ON, SWING_ENERGY, findOutcome, swingRefusal, tunnelOf } from "../../src/game/mining";
+import { JEWEL_ON, SWING_ENERGY, findOutcome, rollSwing, swingRefusal, tunnelOf } from "../../src/game/mining";
 import { TUNNELS, tunnelFor } from "../../src/shared/tunnels";
 
 // Covers docs/specs/025-mining.md AC-2 and AC-3 (pure logic). The d100 and d6 are fishing's
@@ -29,14 +29,26 @@ describe("AC-3: what a swing finds", () => {
   it.each([
     [null, null],
     [1, "stone"],
-    [5, "stone"],
-    [6, "bloomstone"],
-  ])("d6 %s finds %s", (d6, item) => {
-    expect(findOutcome(t, d6)).toEqual(item ? { itemId: item, quantity: 1 } : null);
+    [6, "stone"],
+    [9, "stone"],
+    [10, "bloomstone"],
+  ])("d10 %s finds %s", (d10, item) => {
+    expect(findOutcome(t, d10)).toEqual(item ? { itemId: item, quantity: 1 } : null);
   });
 
-  it("10 energy a swing, the jewel on a 6", () => {
-    expect([SWING_ENERGY, JEWEL_ON]).toEqual([10, 6]);
+  it("10 energy a swing, the jewel on a 10 (changed from a 6 on a d6, 2026-12-18)", () => {
+    expect([SWING_ENERGY, JEWEL_ON]).toEqual([10, 10]);
+  });
+
+  it("the dice: a d100, and on 51 or more a d10", () => {
+    const sides: number[] = [];
+    const picks = (...values: number[]) => (n: number) => {
+      sides.push(n);
+      return values.shift()!;
+    };
+    expect(rollSwing(picks(50, 9))).toEqual({ d100: 51, d10: 10 });
+    expect(rollSwing(picks(49))).toEqual({ d100: 50, d10: null });
+    expect(sides).toEqual([100, 10, 100]);
   });
 });
 

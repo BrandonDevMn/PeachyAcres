@@ -1,24 +1,32 @@
+import type { RandomInt } from "./character";
+import { CATCH_FROM, rollD100 } from "./fishing";
 import type { InventoryItem } from "../shared/items";
 import { TUNNELS, type Tunnel } from "../shared/tunnels";
 import type { Month } from "../shared/types";
 
-// Mining, docs/specs/025-mining.md. Pure: no I/O. The dice are fishing's (spec 020): a d100,
-// 51 or more finds something, then a d6 (rollCast in game/fishing.ts).
+// Mining, docs/specs/025-mining.md. Pure: no I/O. A d100, 51 or more finds something (like
+// fishing, spec 020), then a d10 (changed from a d6 on 2026-12-18).
 
 /** Energy one swing costs, found or not. */
 export const SWING_ENERGY = 10;
-/** The d6 roll that finds the tunnel's jewel; below it, Stone. */
-export const JEWEL_ON = 6;
+/** The d10 roll that finds the tunnel's jewel; below it, Stone. */
+export const JEWEL_ON = 10;
+
+/** A swing's dice: the d100, and on a find (51 or more) the d10. */
+export function rollSwing(randomInt: RandomInt): { d100: number; d10: number | null } {
+  const d100 = rollD100(randomInt);
+  return { d100, d10: d100 >= CATCH_FROM ? randomInt(10) + 1 : null };
+}
 
 /** A known tunnel, or null. */
 export function tunnelOf(tunnelId: unknown): Tunnel | null {
   return TUNNELS.find((t) => t.id === tunnelId) ?? null;
 }
 
-/** What a swing finds: nothing on a miss, else Stone (d6 1-5) or the tunnel's jewel (6). */
-export function findOutcome(tunnel: Tunnel, d6: number | null): InventoryItem | null {
-  if (d6 === null) return null;
-  return { itemId: d6 >= JEWEL_ON ? tunnel.jewel : "stone", quantity: 1 };
+/** What a swing finds: nothing on a miss, else Stone (d10 1-9) or the tunnel's jewel (10). */
+export function findOutcome(tunnel: Tunnel, d10: number | null): InventoryItem | null {
+  if (d10 === null) return null;
+  return { itemId: d10 >= JEWEL_ON ? tunnel.jewel : "stone", quantity: 1 };
 }
 
 export type SwingRefusal = "out_of_season" | "no_pickaxe" | "too_tired";

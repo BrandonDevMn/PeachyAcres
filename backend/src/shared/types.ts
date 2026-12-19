@@ -102,7 +102,9 @@ export interface SwingRequest {
 export interface SwingResponse {
   /** The d100 roll, 1 to 100 (not shown on screen). */
   roll: number;
-  /** On a find, the d6 that picked it; null on a miss. */
+  /** On a find, the d10 that picked it (10 is the jewel); null on a miss. Spec 025, 2026-12-18. */
+  d10: number | null;
+  /** Kept for old pages (spec 011): mining no longer rolls a d6, so always null. */
   d6: number | null;
   /** What was found, or null. */
   find: import("./items").InventoryItem | null;

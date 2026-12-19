@@ -1,6 +1,6 @@
 # 025 Go mining
 
-**Status:** Built (2026-12-18; on-device check pending)
+**Status:** Built (2026-12-18; on-device check pending; d10 change approved and built 2026-12-18)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -30,8 +30,9 @@ can find Stone, or the tunnel's own jewel.
     crystals.
 - **A swing costs 10 energy and needs a Pickaxe.** New characters start with a Pickaxe;
   existing characters don't get one.
-- **Copy fishing's dice:** a d100; **51 or more finds something**, then a d6: **1 to 5 is Stone,
-  6 is the tunnel's jewel**. 1 to 50 finds nothing.
+- **Dice:** a d100; **51 or more finds something**, then **a d10: 1 to 9 is Stone, 10 is the
+  tunnel's jewel**. 1 to 50 finds nothing. *(Changed 2026-12-18 by the user: it was a d6 with 6
+  for the jewel, 1 in 12 swings; now 1 in 20.)*
 
 ## Rules
 
@@ -51,8 +52,8 @@ Like fishing (spec 020 rules 4 to 9 and spec 021), with these differences:
 4. **A swing** (server): checks a character, a known tunnel, this season's tunnel (409
    `out_of_season`, "This tunnel is closed until {month}."), a Pickaxe (409 `no_pickaxe`, "You
    need a pickaxe."), at least 10 energy (409 `too_tired`, "Too tired to mine. You need 10
-   energy."). Then takes 10 energy, rolls the d100 and on 51 or more the d6, and adds 1 Stone (d6
-   1 to 5) or 1 of the jewel (6). Saved together, never below 0 energy.
+   energy."). Then takes 10 energy, rolls the d100 and on 51 or more the d10, and adds 1 Stone
+   (d10 1 to 9) or 1 of the jewel (10). Saved together, never below 0 energy.
 5. **On screen:** a pickaxe swings once (about 1 second), then "You found Stone!" or "You found
    a Bloomstone!" with the picture, or on 1 to 50 "Just dust. Try again." No dice and no roll
    numbers on screen (user, 2026-12-18: the dice made players dizzy); the server still sends
@@ -67,7 +68,7 @@ Like fishing (spec 020 rules 4 to 9 and spec 021), with these differences:
 
 | Method | Path | Request | Response | Errors |
 | ------ | ---- | ------- | -------- | ------ |
-| POST | `/api/v1/me/mining/swings` | `{ "tunnelId": "sproutstone-tunnel" }` | 200 `{ "roll", "d6", "find": InventoryItem \| null, "stats" }` | 400, 404, 409 `out_of_season` / `no_pickaxe` / `too_tired`, 429 |
+| POST | `/api/v1/me/mining/swings` | `{ "tunnelId": "sproutstone-tunnel" }` | 200 `{ "roll", "d10", "d6", "find": InventoryItem \| null, "stats" }` (`d10`: on a find, the d10; `d6`: always null since the d10 change, kept for old pages, spec 011) | 400, 404, 409 `out_of_season` / `no_pickaxe` / `too_tired`, 429 |
 
 `no_pickaxe` joins spec 011's codes.
 
@@ -75,7 +76,8 @@ Like fishing (spec 020 rules 4 to 9 and spec 021), with these differences:
 
 - [x] AC-1: Go mining after Go fishing; lists only this season's tunnel; the pop-ups.
 - [x] AC-2: Each month maps to its tunnel and jewel (pure logic).
-- [x] AC-3: d100 51+ finds; d6 1 to 5 Stone, 6 the jewel; 1 to 50 nothing (pure logic).
+- [x] AC-3: d100 51+ finds; d10 1 to 9 Stone, 10 the jewel; 1 to 50 nothing (pure logic). The
+      answer carries `d10`, and `d6` is null.
 - [x] AC-4: A swing takes 10 energy and adds the find, saved together; shape pinned.
 - [x] AC-5: Off-season 409 `out_of_season`, no pickaxe 409 `no_pickaxe`, under 10 energy 409
       `too_tired`; nothing changes.

@@ -17,7 +17,7 @@ async function farmIdOf(cookie: string): Promise<string> {
   return row!.farm_id;
 }
 
-/** Dice as the player would see them: the d100, then on a find the d6. */
+/** Dice as the player would see them: the d100, then on a find the d10 (spec 025, 2026-12-18). */
 const rolling = (...dice: number[]) => createApp(() => NOW, picks(...dice.map((r) => r - 1)));
 
 async function miner(app: ReturnType<typeof createApp>) {
@@ -46,25 +46,26 @@ describe("AC-8: new characters start with a Pickaxe", () => {
 });
 
 describe("AC-4: a swing takes 10 energy and adds the find", () => {
-  it("d100 74, d6 3: Stone", async () => {
-    const app = rolling(74, 3);
+  it("d100 74, d10 9: Stone", async () => {
+    const app = rolling(74, 9);
     const { cookie, farmId } = await miner(app);
     const res = await call(app, "POST", SWINGS, cookie, SWING);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
       roll: 74,
-      d6: 3,
+      d10: 9,
+      d6: null, // kept for old pages (spec 011); mining no longer rolls a d6
       find: { itemId: "stone", quantity: 1 },
       stats: { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } },
     });
     expect(await state(farmId)).toEqual({ energy: 90, stone: 1 });
   });
 
-  it("a 6 finds the jewel; a miss finds nothing but costs energy", async () => {
-    const app = rolling(99, 6, 20);
+  it("a 10 finds the jewel; a miss finds nothing but costs energy", async () => {
+    const app = rolling(99, 10, 20);
     const { cookie, farmId } = await miner(app);
     expect(((await (await call(app, "POST", SWINGS, cookie, SWING)).json()) as { find: unknown }).find).toEqual({ itemId: "bloomstone", quantity: 1 });
-    expect(await (await call(app, "POST", SWINGS, cookie, SWING)).json()).toMatchObject({ roll: 20, d6: null, find: null });
+    expect(await (await call(app, "POST", SWINGS, cookie, SWING)).json()).toMatchObject({ roll: 20, d10: null, d6: null, find: null });
     expect(await state(farmId)).toEqual({ energy: 80, bloomstone: 1 });
   });
 });

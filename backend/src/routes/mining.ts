@@ -5,8 +5,7 @@ import { getDb } from "../db/client";
 import { characters, inventory } from "../db/schema";
 import { dateOf } from "../game/calendar";
 import type { RandomInt } from "../game/character";
-import { rollCast } from "../game/fishing";
-import { SWING_ENERGY, findOutcome, swingRefusal, tunnelOf } from "../game/mining";
+import { SWING_ENERGY, findOutcome, rollSwing, swingRefusal, tunnelOf } from "../game/mining";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import type { Month, SwingResponse } from "../shared/types";
@@ -43,12 +42,12 @@ export function miningRoutes(randomInt: RandomInt) {
     if (refusal === "no_pickaxe") return apiError(c, 409, refusal, NO_PICKAXE);
     if (refusal === "too_tired") return apiError(c, 409, refusal, TOO_TIRED_TO_MINE);
 
-    const { d100, d6 } = rollCast(randomInt);
-    const found = findOutcome(tunnel, d6);
+    const { d100, d10 } = rollSwing(randomInt);
+    const found = findOutcome(tunnel, d10);
     // Rule 4: the find and the energy are saved together (see energy-action.ts).
     const updated = await spendEnergyAndAdd(c, farmId, SWING_ENERGY, found);
     if (!updated) return apiError(c, 409, "too_tired", TOO_TIRED_TO_MINE);
-    const body: SwingResponse = { roll: d100, d6, find: found, stats: toStats(statColumns(updated)) };
+    const body: SwingResponse = { roll: d100, d10, d6: null, find: found, stats: toStats(statColumns(updated)) };
     return c.json(body);
   });
 
