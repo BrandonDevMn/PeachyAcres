@@ -13,12 +13,15 @@ const NAMES: Record<string, string> = Object.fromEntries(ITEMS.map((i) => [i.id,
 export default function MerchantScreen({
   merchant,
   month,
+  onItems,
   onOffline,
   random = Math.random,
 }: {
   merchant: Merchant;
   /** The player's month: Petunia has her own line in Winturr (spec 030). */
   month?: Month;
+  /** Spec 031 rule 3: the backpack after loading and after each trade, so the HUD's Gold keeps up. */
+  onItems?: (items: InventoryItem[]) => void;
   onOffline: () => void;
   random?: () => number;
 }) {
@@ -43,6 +46,9 @@ export default function MerchantScreen({
   useEffect(() => {
     void load();
   }, []);
+  useEffect(() => {
+    if (items) onItems?.(items);
+  }, [items, onItems]);
 
   const sell = async (itemId: InventoryItem["itemId"], quantity: number) => {
     if (busy) return;

@@ -1,6 +1,6 @@
 # 031 UX modernization (phase 1 of 4)
 
-**Status:** Draft
+**Status:** Built (phase 1, 2026-12-19; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -59,8 +59,9 @@ Phases 2 to 4 each get their own spec when we get there.
    selected tab has a terracotta label and a soft peach pill behind the icon, and is announced as
    selected. Each tab remembers where it was (its own page stack) and its scroll position.
    Tapping the selected tab again goes back to its first page. Buttons at least 44 x 44.
-   - It sits above the iPhone's bottom safe area and the issue-001 strip (the strip stays peach;
-     the tab bar's background is cream).
+   - It sits above the iPhone's bottom safe area. The issue-001 strip under the installed app
+     takes the tab bar's cream colour instead of peach, so the bar runs to the bottom edge
+     (changed while building: a peach band under a cream bar looks like a gap).
    - Explore: Crossroads, Peachyville and its merchants, Go fishing and the pond, Go mining and
      the tunnel. Farm: the farm page (sleep and field). Bag: the inventory. You: your page,
      profile, settings, info.
@@ -79,7 +80,7 @@ Phases 2 to 4 each get their own spec when we get there.
      from real state:
      - **Your farm** (the farm's own picture): "{n} crops ready" if any are ripe, else "{n} need
        water" if any growing crop isn't watered today, else "All quiet" (or "Frozen for Winturr").
-     - **Peachyville**: "Gill, Rocky and Petunia".
+     - **Peachyville**: "Visit the shops".
      - **Go fishing**: this season's pond name.
      - **Go mining**: this season's tunnel name.
    - **Today on the farm:** up to three short lines from real state, each a link: "Harvest {n}
@@ -111,20 +112,30 @@ Phase 1 is frontend-only: no new endpoints, no migrations. Later phases, flagged
 
 ## Acceptance criteria (phase 1)
 
-- [ ] AC-1: The palette tokens are in use; contrast checked by a test over the token pairs.
-- [ ] AC-2: The HUD shows the location, date, energy and health with numbers, and Gold; the info
+- [x] AC-1: The palette tokens are in use; contrast checked by a test over the token pairs.
+- [x] AC-2: The HUD shows the location, date, energy and health with numbers, and Gold; the info
       pop-up is behind ⓘ.
-- [ ] AC-3: The tab bar has four tabs with icons and labels, a clear and announced selected
+- [x] AC-3: The tab bar has four tabs with icons and labels, a clear and announced selected
       state, 44 x 44 targets; each tab keeps its own page and scroll; tapping the selected tab
       returns to its first page.
-- [ ] AC-4: Back buttons in the HUD go to the parent page; history works within each tab.
-- [ ] AC-5: The Crossroads shows the wordmark, greeting, four tiles with real-state subtitles, and
+- [x] AC-4: Back buttons in the HUD go to the parent page; history works within each tab.
+- [x] AC-5: The Crossroads shows the wordmark, greeting, four tiles with real-state subtitles, and
       the Today panel from real state (tested for ripe, unwatered, seeds, Winturr).
-- [ ] AC-6: The tab bar hides on the fishing and mining scenes; back still works.
-- [ ] AC-7: Layout holds at 320, 375, 390 and 430 points wide (screenshots), with safe areas.
-- [ ] AC-8: Reduce Motion, VoiceOver labels and visible focus checked; coverage thresholds hold.
+- [x] AC-6: The tab bar hides on the fishing and mining scenes; back still works.
+- [x] AC-7: Layout holds at 320, 375, 390 and 430 points wide (screenshots), with safe areas.
+- [x] AC-8: Reduce Motion, VoiceOver labels and visible focus checked; coverage thresholds hold.
+
+## Notes from building
+
+- The user approved phase 1 and said to push live as usual (2026-12-19).
+- The iPhone's status bar text is white in the installed app, so the top safe area is a thin
+  terracotta strip above the light HUD. The manifest and launch colours are unchanged.
+- Peachyville's subtitle is "Visit the shops" (the people's names cut off on narrow phones).
+- Small glyphs in the HUD, the tab bar and the wordmark have no peach placeholder behind them
+  (spec 014 rule 1 still holds for menu, row and tile pictures).
+- Tests: `frontend/tests/ux-modernization.test.tsx`; earlier specs' tests were updated to the
+  new layout. AC-7 was checked with screenshots at 320, 375, 390 and 430 points.
 
 ## Open questions
 
-1. **Deploying phases:** the handoff says not to deploy automatically; our workflow deploys on
-   every push to `main`. To confirm at approval.
+None for phase 1. Phase 2 (farming sheets, fishing and mining feedback) needs its own spec.

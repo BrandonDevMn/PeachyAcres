@@ -116,16 +116,22 @@ describe("AC-1: pictures are ready before they are needed", () => {
 });
 
 describe("AC-2: fixed size and a placeholder behind every picture", () => {
-  it("menu, row and bar icons have a size and a peach placeholder", async () => {
+  it("menu, row and tile icons have a size and a peach placeholder; HUD and tab glyphs a size", async () => {
     fakeServer();
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(within(bar()).getByRole("button", { name: "Open your page" }));
-    for (const img of document.querySelectorAll("img")) {
-      expect(img.className, img.getAttribute("src") ?? "").toContain("bg-peach-100");
-      expect(img.getAttribute("width")).toBeTruthy();
-      expect(img.getAttribute("height")).toBeTruthy();
-    }
+    const check = () => {
+      for (const img of document.querySelectorAll("img")) {
+        // Spec 031: the small glyphs in the HUD, the tab bar and the wordmark sit on their own.
+        const glyph = img.closest("header, nav, [data-testid='wordmark']") !== null;
+        if (!glyph) expect(img.className, img.getAttribute("src") ?? "").toContain("bg-peach-100");
+        expect(img.getAttribute("width")).toBeTruthy();
+        expect(img.getAttribute("height")).toBeTruthy();
+      }
+    };
+    check();
+    await userEvent.click(screen.getByRole("button", { name: "You" }));
+    check();
   });
 
   it("the name area shows a placeholder bar, not dots, while it loads", async () => {
@@ -168,16 +174,14 @@ describe("AC-3: no loading screen between steps", () => {
 });
 
 describe("AC-4: the backpack opens filled", () => {
-  it("starts loading the inventory when your page opens, before Inventory is tapped", async () => {
+  it("the Bag tab loads the backpack once (spec 031: the Crossroads reads it too, for Gold)", async () => {
     const fetchMock = fakeServer();
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
-    expect(fetchMock.mock.calls.some(([u]) => u === "/api/v1/me/inventory")).toBe(false);
-    await userEvent.click(within(bar()).getByRole("button", { name: "Open your page" }));
-    expect(fetchMock.mock.calls.some(([u]) => u === "/api/v1/me/inventory")).toBe(true);
-    await userEvent.click(screen.getByRole("button", { name: /Inventory/ }));
+    await waitFor(() => expect(fetchMock.mock.calls.filter(([u]) => u === "/api/v1/me/inventory")).toHaveLength(1));
+    await userEvent.click(screen.getByRole("button", { name: "Bag" }));
     expect(await screen.findByText("Gold")).toBeInTheDocument();
-    expect(fetchMock.mock.calls.filter(([u]) => u === "/api/v1/me/inventory")).toHaveLength(1);
+    expect(fetchMock.mock.calls.filter(([u]) => u === "/api/v1/me/inventory")).toHaveLength(2);
     expect(screen.queryByText(/Opening your backpack/)).not.toBeInTheDocument();
   });
 
@@ -186,8 +190,7 @@ describe("AC-4: the backpack opens filled", () => {
     fakeServer({ inventoryDelay: new Promise((r) => (release = r)) });
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(within(bar()).getByRole("button", { name: "Open your page" }));
-    await userEvent.click(screen.getByRole("button", { name: /Inventory/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Bag" }));
     const loading = screen.getByRole("list", { name: "Loading your items" });
     expect(loading).toHaveAttribute("aria-busy", "true");
     expect(within(loading).getAllByRole("listitem")).toHaveLength(3);
@@ -208,8 +211,7 @@ describe("AC-4: the backpack opens filled", () => {
     });
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(within(bar()).getByRole("button", { name: "Open your page" }));
-    await userEvent.click(screen.getByRole("button", { name: /Inventory/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Bag" }));
     expect(await screen.findByText("Gold")).toBeInTheDocument();
   });
 });
@@ -221,14 +223,15 @@ describe("AC-5: iOS-style slides", () => {
     await screen.findByRole("heading", { name: "Crossroads" });
     expect(screenEl().className).toBe("screen-step");
     expect(within(bar()).getByRole("heading").className).toContain("title-fade");
-    await userEvent.click(within(bar()).getByRole("button", { name: "Open your page" }));
-    expect(screenEl().className).toBe("screen-push");
+    // Spec 031 rule 8: tabs crossfade; pages inside a tab still slide.
+    await userEvent.click(screen.getByRole("button", { name: "You" }));
+    expect(screenEl().className).toBe("screen-fade");
     await userEvent.click(screen.getByRole("button", { name: /Settings/ }));
     expect(screenEl().className).toBe("screen-push");
     await userEvent.click(screen.getByRole("button", { name: "Back to your page" }));
     expect(screenEl().className).toBe("screen-pop");
-    await userEvent.click(screen.getByRole("button", { name: "Back to the Crossroads" }));
-    expect(screenEl().className).toBe("screen-pop");
+    await userEvent.click(screen.getByRole("button", { name: "Explore" }));
+    expect(screenEl().className).toBe("screen-fade");
   });
 
   it("the animations exist with an iOS-like curve, and the content area hides the sideways overflow", () => {

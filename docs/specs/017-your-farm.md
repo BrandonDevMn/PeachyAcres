@@ -3,6 +3,9 @@
 **Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
+
+> **Changed:** Spec 031 (2026-12-19): the farm is the Farm tab's first page. On the Crossroads it is the "Your farm" tile (VoiceOver still reads "Go to {farm name}").
+
 ## Goal
 
 The Crossroads gets a path to the player's own farm, named after it. The farm opens a "Coming

@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Character, FarmProfile, GameDate } from "@shared/types";
-import { OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getSession, prefetchInventory } from "./api";
+import { OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getField, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import type { FieldSlot } from "@shared/types";
+import type { InventoryItem } from "@shared/items";
+import { TAB_ROOT, hidesTabs, tabOf, type Tab } from "./tabs";
+import { farmSubtitle, goldOf, todayLines } from "./home";
 import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
 import { BACK_TO, PAGES, farmMenu, pondMenu, tunnelMenu, type Page } from "./menus";
 import { pondFor } from "@shared/ponds";
-import { farmIcon, menuIcon, personIcon } from "./icons";
+import { farmIcon, itemIcon, menuIcon, personIcon } from "./icons";
 import ShareButton from "./components/ShareButton";
 import ActivityScreen from "./components/ActivityScreen";
 import MerchantScreen from "./components/MerchantScreen";
@@ -16,8 +20,7 @@ import { tunnelFor } from "@shared/tunnels";
 import ConfirmDialog from "./components/ConfirmDialog";
 import { Morning, Night } from "./components/SleepNight";
 import { dateFromDayCount, formatDate } from "./calendar";
-import { hintSeen, markHintSeen } from "./pwa/hints";
-import MenuItemRow, { BackRow } from "./components/MenuItemRow";
+import MenuItemRow from "./components/MenuItemRow";
 import CharacterScreen from "./components/CharacterScreen";
 import FarmScreen from "./components/FarmScreen";
 import InfoScreen from "./components/InfoScreen";
@@ -77,11 +80,17 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [farm, setFarm] = useState<FarmProfile | null>(null);
   // Spec 022: sleeping at the farm. confirm (the sheet), night (the cover), morning (new date).
   const [sleepStep, setSleepStep] = useState<null | "confirm" | "night" | GameDate>(null);
-  // Spec 015: the one-time "Tap to see your page" hint.
-  const [showHint, setShowHint] = useState(() => !hintSeen());
-  const [page, setPage] = useState<Page>("crossroads");
-  // Which way the last menu change went, for the iOS-style slide (spec 014 rule 3).
-  const [direction, setDirection] = useState<"push" | "pop">("push");
+  // Spec 031 rule 4: four tabs, each on its own page.
+  const [tab, setTab] = useState<Tab>("explore");
+  const [pages, setPages] = useState<Record<Tab, Page>>(TAB_ROOT);
+  const page = pages[tab];
+  // Which way the last menu change went: iOS-style slides within a tab (spec 014 rule 3), a
+  // crossfade between tabs (spec 031 rule 8).
+  const [direction, setDirection] = useState<"push" | "pop" | "fade">("push");
+  // Spec 031 rules 3 and 7: Gold for the HUD, and the field and backpack for the Crossroads.
+  const [gold, setGold] = useState<number | null>(null);
+  const [home, setHome] = useState<{ field: FieldSlot[]; items: InventoryItem[] } | null>(null);
+  const showItems = useCallback((items: InventoryItem[]) => setGold(goldOf(items)), []);
   const goOffline = useCallback(
     () => setStatus((now) => (now === "outdated" || now === "slowDown" ? now : "offline")),
     [],
@@ -147,16 +156,34 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const advance = () => setAttempt((n) => n + 1);
 
   // Going to another menu page slides the way iOS does: deeper from the right, back from the left.
+  // A page in another tab (a Crossroads tile, a Today line) switches to that tab.
   const go = (next: Page) => {
-    setDirection(depth(next) > depth(page) ? "push" : "pop");
-    if (next === "player") {
-      prefetchInventory(); // spec 014 rule 2: the backpack opens filled
-      // Spec 015 rule 3: opening your page retires the hint for good.
-      markHintSeen();
-      setShowHint(false);
-    }
-    setPage(next);
+    const nextTab = tabOf(next);
+    setDirection(nextTab !== tab ? "fade" : depth(next) > depth(page) ? "push" : "pop");
+    if (next === "inventory") prefetchInventory(); // spec 014 rule 2: the backpack opens filled
+    setTab(nextTab);
+    setPages((now) => ({ ...now, [nextTab]: next }));
   };
+
+  // Spec 031 rule 4: a tab opens where it was left; the selected tab again goes to its first page.
+  const selectTab = (next: Tab) => go(next === tab ? TAB_ROOT[next] : pages[next]);
+
+  // Spec 031 rule 7: the Crossroads reads the field and the backpack each time it shows. They only
+  // decorate the page, so a failed read leaves them out instead of going offline.
+  useEffect(() => {
+    if (status !== "online" || page !== "crossroads") return;
+    let cancelled = false;
+    Promise.all([getField(), getInventory()])
+      .then(([field, items]) => {
+        if (cancelled || !Array.isArray(field) || !Array.isArray(items)) return;
+        setHome({ field, items });
+        showItems(items);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [status, page, showItems]);
 
   // Spec 022 rule 4: the night lasts about 2 seconds (longer only if the server is slow).
   const goToSleep = async () => {
@@ -176,7 +203,10 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const onDeleted = () => {
     setPlayer(null);
     setFarm(null);
-    setPage("crossroads");
+    setTab("explore");
+    setPages(TAB_ROOT);
+    setGold(null);
+    setHome(null);
     setStatus("deleted");
   };
 
@@ -195,27 +225,19 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         : page === "tunnel"
           ? tunnelMenu(tunnel)
           : PAGES[page];
+  const back = config.parent && BACK_TO[config.parent];
   const menu: MenuBar | undefined = inMenu
     ? {
         name: page === "player" ? player.userName : config.info.name,
-        icon: { src: config.iconSrc, label: config.info.aboutLabel, alt: config.info.name },
-        info: { title: config.info.name, text: config.info.info },
+        info: { title: config.info.name, text: config.info.info, label: config.info.aboutLabel },
         player,
-        onPlayer: () => go("player"),
-        // Spec 015 rules 2 and 5: only on the Crossroads, only while it is open.
-        hint: showHint && status === "online" && page === "crossroads",
+        gold,
+        back: config.parent && back ? { name: back.name, ariaLabel: back.ariaLabel, onClick: () => go(config.parent!) } : undefined,
+        tabs: hidesTabs(page) ? undefined : { current: tab, farmIconId: farm?.iconId ?? "cottage", onSelect: selectTab },
+        scrollKey: `${tab}:${page}`,
       }
     : undefined;
-  const back = config.parent && BACK_TO[config.parent];
-  const backRow = config.parent && back && (
-    <BackRow
-      iconSrc={PAGES[config.parent].iconSrc}
-      name={back.name}
-      description={back.description}
-      ariaLabel={back.ariaLabel}
-      onClick={() => go(config.parent!)}
-    />
-  );
+  const month = player?.date?.month ?? "sprong";
 
   // Each screen gets its entrance (spec 014 rule 3): menu to menu slides by direction, anything
   // else (setup steps, first arrival at the Crossroads) rises in gently. Decided once per screen,
@@ -276,65 +298,91 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         <CharacterScreen onDone={advance} onOffline={goOffline} />
       ) : status === "noFarm" ? (
         <FarmScreen onDone={advance} onOffline={goOffline} />
-      ) : status === "online" && page === "crossroads" ? (
-        <section>
-          <ul aria-label="Paths" className="flex flex-col gap-3">
-            {farm && (
-              <li>
-                <MenuItemRow
-                  iconSrc={farmIcon(farm.iconId)}
-                  name={`Go to ${farm.name}`}
-                  description="Your home and fields"
-                  onClick={() => go("farm")}
-                />
-              </li>
-            )}
-            <li>
-              <MenuItemRow
-                iconSrc={menuIcon("peachyville")}
-                name="Go to Peachyville"
-                description="The town square, shops and neighbours"
-                onClick={() => go("peachyville")}
-              />
-            </li>
-            <li>
-              <MenuItemRow
-                iconSrc={menuIcon("fishing")}
-                name="Go fishing"
-                description="Ponds to cast a line in"
-                onClick={() => go("fishing")}
-              />
-            </li>
-            <li>
-              <MenuItemRow
-                iconSrc={menuIcon("mining")}
-                name="Go mining"
-                description="Tunnels to swing a pick in"
-                onClick={() => go("mining")}
-              />
-            </li>
+      ) : !menu ? (
+        <p role="status" className="pt-8 text-center text-stone-600">
+          {STATUS_TEXT[status as "checking" | "online" | "closed"]}
+        </p>
+      ) : status === "closed" ? (
+        <p role="status" className="pt-5 text-center text-stone-600">
+          {STATUS_TEXT.closed}
+        </p>
+      ) : page === "crossroads" ? (
+        <section className="flex flex-col gap-4">
+          {/* Spec 031 rule 7: the wordmark, with the swoop around the peach. */}
+          <div aria-hidden="true" data-testid="wordmark" className="flex flex-col items-center pt-1">
+            <p className="font-rounded text-3xl font-bold">Peachy Acres</p>
+            <div className="flex w-full items-start">
+              <span className="mt-0 flex-1 border-t-2 border-peach-600" />
+              <span className="flex h-9 w-16 items-end justify-center rounded-b-full border-2 border-t-0 border-peach-600 pb-0.5">
+                <img src={itemIcon("peach")} alt="" width={28} height={28} className="h-7 w-7" />
+              </span>
+              <span className="flex-1 border-t-2 border-peach-600" />
+            </div>
+          </div>
+          <div>
+            <h2 className="font-rounded text-2xl font-bold">Good morning, farmer!</h2>
+            <p className="text-bark/80">What would you like to do today?</p>
+          </div>
+          <ul aria-label="Paths" className="grid grid-cols-2 gap-3">
+            {[
+              farm && {
+                id: "farm",
+                label: `Go to ${farm.name}`,
+                title: "Your farm",
+                subtitle: home ? farmSubtitle(home.field, month) : farm.name,
+                icon: farmIcon(farm.iconId),
+                tint: "bg-[#e4ebd6]",
+                to: "farm" as const,
+              },
+              { id: "peachyville", label: "Go to Peachyville", title: "Peachyville", subtitle: "Visit the shops", icon: menuIcon("peachyville"), tint: "bg-[#f6e2c0]", to: "peachyville" as const },
+              { id: "fishing", label: "Go fishing", title: "Go fishing", subtitle: pond.name, icon: menuIcon("fishing"), tint: "bg-[#d8e9ef]", to: "fishing" as const },
+              { id: "mining", label: "Go mining", title: "Go mining", subtitle: tunnel.name, icon: menuIcon("mining"), tint: "bg-[#e7e0ef]", to: "mining" as const },
+            ]
+              .filter((t) => !!t)
+              .map((t) => (
+                <li key={t.id}>
+                  <button
+                    type="button"
+                    aria-label={t.label}
+                    aria-describedby={`tile-${t.id}`}
+                    onClick={() => go(t.to)}
+                    className={`flex h-full min-h-11 min-w-11 w-full flex-col items-center gap-2 rounded-2xl p-3 text-left shadow-sm ${t.tint}`}
+                  >
+                    <img src={t.icon} alt="" width={80} height={80} className="h-20 w-20 rounded-xl bg-peach-100" />
+                    <span className="w-full">
+                      <span className="block truncate font-rounded text-lg font-bold leading-tight">{t.title}</span>
+                      <span id={`tile-${t.id}`} className="block truncate text-sm text-bark/80">
+                        {t.subtitle}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
           </ul>
-          <p className="pt-4 text-center text-sm text-stone-600">More paths coming soon.</p>
+          {home && (
+            // Spec 031 rule 7: today's to-dos, from the field and backpack.
+            <section aria-labelledby="today-title" className="rounded-2xl bg-card p-4 shadow-sm">
+              <h2 id="today-title" className="font-rounded text-lg font-bold">
+                Today on the farm
+              </h2>
+              <ul className="flex flex-col">
+                {todayLines(home.field, home.items, month).map((line) => (
+                  <li key={line.text}>
+                    <button type="button" onClick={() => go(line.to)} className="flex min-h-11 min-w-11 w-full items-center justify-between gap-2 text-left">
+                      <span>{line.text}</span>
+                      <span aria-hidden="true" className="text-xl text-peach-600">›</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </section>
-      ) : menu && backRow ? (
-        // Menus below the Crossroads start with the back row (spec 006 changes, v0.13).
+      ) : (
         <section className="flex flex-col gap-3">
-          {backRow}
-          {status === "closed" ? (
-            <p role="status" className="pt-5 text-center text-stone-600">
-              {STATUS_TEXT.closed}
-            </p>
-          ) : page === "player" ? (
+          {page === "player" ? (
             <>
               <ul aria-label="Your things" className="flex flex-col gap-3">
-                <li>
-                  <MenuItemRow
-                    iconSrc={menuIcon("inventory")}
-                    name="Inventory"
-                    description="Everything you carry"
-                    onClick={() => go("inventory")}
-                  />
-                </li>
                 <li>
                   <MenuItemRow
                     iconSrc={menuIcon("profile")}
@@ -387,7 +435,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               <p className="pt-1 text-center text-sm text-stone-600">A new tunnel opens each season.</p>
             </>
           ) : page === "inventory" ? (
-            <InventoryGrid onOffline={goOffline} />
+            <InventoryGrid onOffline={goOffline} onItems={showItems} />
           ) : page === "profile" ? (
             <ProfileScreen player={player!} onSaved={setPlayer} onOffline={goOffline} />
           ) : page === "settings" ? (
@@ -412,6 +460,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               key={page}
               merchant={page === "gill" ? GILL_MCREEL : page === "rocky" ? ROCKY_MCPEBBLE : PETUNIA_MCSPROUT}
               month={player!.date?.month}
+              onItems={showItems}
               onOffline={goOffline}
             />
           ) : page === "farm" ? (
@@ -441,10 +490,6 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             </p>
           )}
         </section>
-      ) : (
-        <p role="status" className="pt-8 text-center text-stone-600">
-          {STATUS_TEXT[status]}
-        </p>
       )}
       </div>
       {sleepStep === "confirm" && (

@@ -87,8 +87,8 @@ describe("AC-1: Gill in Peachyville", () => {
     expect(GILL.info).toContain("bigger than the town hall");
     await userEvent.click(screen.getByRole("button", { name: "Got it" }));
     const main = screen.getByRole("main");
-    expect(within(main).getAllByRole("button")[0]).toBe(within(main).getByRole("button", { name: "Back to Peachyville" }));
-    await userEvent.click(within(main).getByRole("button", { name: "Back to Peachyville" }));
+    expect(within(bar()).getAllByRole("button")[0]).toBe(within(bar()).getByRole("button", { name: "Back to Peachyville" }));
+    await userEvent.click(within(bar()).getByRole("button", { name: "Back to Peachyville" }));
     expect(await screen.findByRole("list", { name: "People" })).toBeInTheDocument();
   });
 });

@@ -102,8 +102,8 @@ describe("AC-1: the Go fishing path", () => {
     const rows = within(screen.getByRole("list", { name: "Paths" })).getAllByRole("button");
     // Third, after Peachyville (Go mining came fourth in spec 025).
     const row = rows[2]!;
-    expect(row).toHaveTextContent("Go fishing");
-    expect(row).toHaveTextContent("Ponds to cast a line in");
+    expect(row).toHaveAccessibleName("Go fishing");
+    expect(row).toHaveAccessibleDescription("Puddlewick Pond"); // spec 031: this season's pond
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-fishing.png");
     await userEvent.click(row);
     expect(within(bar()).getByRole("heading", { name: "Go fishing" })).toBeInTheDocument();
@@ -114,7 +114,7 @@ describe("AC-1: the Go fishing path", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Got it" }));
     const main = screen.getByRole("main");
-    expect(within(main).getAllByRole("button")[0]).toBe(within(main).getByRole("button", { name: "Back to the Crossroads" }));
+    expect(within(bar()).getAllByRole("button")[0]).toBe(within(bar()).getByRole("button", { name: "Back to the Crossroads" }));
     // Spec 021 AC-1: only this season's pond.
     const spots = within(screen.getByRole("list", { name: "Fishing spots" })).getAllByRole("button");
     expect(spots).toHaveLength(1);
@@ -130,8 +130,8 @@ describe("AC-2: the pond screen", () => {
     fakeServer();
     await atPond();
     const main = screen.getByRole("main");
-    const back = within(main).getByRole("button", { name: "Back to Go fishing" });
-    expect(within(main).getAllByRole("button")[0]).toBe(back);
+    const back = within(bar()).getByRole("button", { name: "Back to Go fishing" });
+    expect(within(bar()).getAllByRole("button")[0]).toBe(back);
     const pond = screen.getByTestId("scene");
     expect(pond.className).toContain("h-[40vh]");
     expect(within(pond).getByRole("img", { name: "Puddlewick Pond" })).toHaveAttribute("src", "/scenes/puddlewick-pond-1.png");
@@ -276,8 +276,9 @@ describe("AC-9: the trout in the inventory", () => {
     await screen.findByText("You caught a Trout!");
     await userEvent.click(fishButton());
     await screen.findByText("You caught a Bloom Bass!");
-    await userEvent.click(within(bar()).getByRole("button", { name: "Open your page" }));
-    await userEvent.click(await screen.findByRole("button", { name: /Inventory/ }));
+    // Spec 031: the pond hides the tabs, so back to Go fishing first, then the Bag tab.
+    await userEvent.click(screen.getByRole("button", { name: "Back to Go fishing" }));
+    await userEvent.click(screen.getByRole("button", { name: "Bag" }));
     const tiles = await screen.findAllByRole("listitem");
     expect(tiles.map((t) => t.textContent)).toEqual([
       expect.stringContaining("Gold"),

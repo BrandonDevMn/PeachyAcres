@@ -3,6 +3,9 @@
 **Status:** Built (2026-12-18, v0.09; on-device check pending)
 **Last updated:** 2026-12-18
 
+
+> **Changed:** Spec 031 (2026-12-19): the menu top bar is now the HUD (name, ⓘ, Gold, date, energy and health), there is a bottom tab bar again (Explore, Farm, Bag, You), and the Crossroads rows are a 2 x 2 grid of tiles with a Today panel.
+
 ## Goal
 
 The game is played through menus. Every menu screen has the same top bar: the player's icon at

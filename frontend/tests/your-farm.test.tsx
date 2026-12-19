@@ -19,26 +19,27 @@ const bar = () => screen.getByRole("banner");
 const goToFarm = () => screen.getByRole("button", { name: /Go to Bramble Farm/ });
 
 describe("AC-1: the farm is the first path", () => {
-  it("shows Go to {farm name} with the farm picture and line, then Peachyville", async () => {
+  it("shows the Your farm tile (spec 031), read as Go to {farm name}, with the farm picture, then Peachyville", async () => {
     await atCrossroads();
     const rows = within(screen.getByRole("list", { name: "Paths" })).getAllByRole("button");
-    expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Go to Bramble Farm", "Go to Peachyville", "Go fishing", "Go mining"]); // fishing 020, mining 025
-    expect(rows[0]).toHaveTextContent("Your home and fields");
+    expect(rows.map((r) => r.getAttribute("aria-label"))).toEqual(["Go to Bramble Farm", "Go to Peachyville", "Go fishing", "Go mining"]); // fishing 020, mining 025
+    expect(rows[0]).toHaveTextContent("Your farm");
     expect(rows[0]!.querySelector("img")?.getAttribute("src")).toBe("/icons/farm-cottage.png");
   });
 });
 
 describe("AC-2: the farm menu", () => {
-  it("is titled with the farm name, shows its picture, the back row first and (spec 022) the Sleep row", async () => {
+  it("is titled with the farm name, in the Farm tab, with (spec 022) the Sleep row", async () => {
     await atCrossroads();
     await userEvent.click(goToFarm());
     expect(within(bar()).getByRole("heading", { name: "Bramble Farm" })).toBeInTheDocument();
-    // Spec 019: the date replaces "Peachy Acres" above the title.
-    expect(within(bar()).getByText("Sprong 01, Year 01")).toBeInTheDocument();
-    const images = within(bar()).getAllByRole("img");
-    expect(images.map((i) => i.getAttribute("src"))).toEqual(["/icons/character-fox.png", "/icons/farm-cottage.png"]); // top-bar buttons
+    // Spec 019, in spec 031's HUD: the date under the title.
+    expect(within(bar()).getByText("Sprong · Day 1 · Year 1")).toBeInTheDocument();
+    // Spec 031: the farm is the Farm tab's first page, so no back button; the tab has its picture.
+    expect(within(bar()).queryByRole("button", { name: /Back to/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Farm" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("button", { name: "Farm" }).querySelector("img")?.getAttribute("src")).toBe("/icons/farm-cottage.png");
     const main = screen.getByRole("main");
-    expect(within(main).getAllByRole("button")[0]).toBe(within(main).getByRole("button", { name: "Back to the Crossroads" }));
     expect(within(main).getByRole("button", { name: /Sleep/ })).toBeInTheDocument();
   });
 });
@@ -54,19 +55,18 @@ describe("AC-3: the farm pop-up", () => {
     expect(farmMenu({ name: "X", iconSrc: "/x.png" })).toEqual({
       info: { name: "X", aboutLabel: "About your farm", info: "X is your farm. Sleep here to get your energy and health back. Soon you will plant, water and harvest here." },
       iconSrc: "/x.png",
-      parent: "crossroads",
     });
   });
 });
 
 describe("AC-4: getting around", () => {
-  it("the back row returns to the Crossroads; your icon opens your page", async () => {
+  it("the Explore tab returns to the Crossroads; the You tab opens your page", async () => {
     await atCrossroads();
     await userEvent.click(goToFarm());
-    await userEvent.click(screen.getByRole("button", { name: "Back to the Crossroads" }));
+    await userEvent.click(screen.getByRole("button", { name: "Explore" }));
     expect(await screen.findByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
     await userEvent.click(goToFarm());
-    await userEvent.click(within(bar()).getByRole("button", { name: "Open your page" }));
+    await userEvent.click(screen.getByRole("button", { name: "You" }));
     expect(await screen.findByRole("heading", { name: "SunnyPeach42" })).toBeInTheDocument();
   });
 });

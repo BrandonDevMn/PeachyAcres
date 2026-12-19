@@ -6,6 +6,9 @@
 
 > Approved by the user on 2026-12-18. Facts come from research (listed under Background).
 
+
+> **Changed:** Spec 031 (2026-12-19): the installed app's bottom strip (AC-17) is now the tab bar's cream (`--color-card`) instead of peach, and the top safe area is a terracotta strip. The palette (decision 5) is spec 031's.
+
 ## Goal
 
 The game feels like a native app on the user's iPhone 17 Pro Max: fills the screen, respects

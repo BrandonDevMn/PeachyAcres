@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import App from "../src/App";
-import { MONTH_NAMES, formatDate, spokenDate } from "../src/calendar";
+import { MONTH_NAMES, formatDate, hudDate, spokenDate } from "../src/calendar";
 import { ALL_ICONS, monthIcon } from "../src/icons";
 import { fakePlayerServer } from "./helpers/fakePlayer";
 
@@ -20,28 +20,28 @@ async function atCrossroads(options?: Parameters<typeof fakePlayerServer>[0]) {
 }
 
 describe("AC-4: the date above the menu name, on every menu", () => {
-  it("shows the month icon and Sprong 01, Year 01 instead of Peachy Acres", async () => {
+  it("shows the month icon and (spec 031) Sprong · Day 1 · Year 1 under the place's name", async () => {
     await atCrossroads();
     const check = () => {
       const line = within(bar()).getByTestId("game-date");
-      expect(line).toHaveTextContent("Sprong 01, Year 01");
+      expect(line).toHaveTextContent("Sprong · Day 1 · Year 1");
       expect(line.querySelector("img")?.getAttribute("src")).toBe("/icons/month-sprong.png");
-      expect(line.compareDocumentPosition(within(bar()).getByRole("heading"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(line.compareDocumentPosition(within(bar()).getByRole("heading"))).toBe(Node.DOCUMENT_POSITION_PRECEDING);
       expect(within(bar()).queryByText("Peachy Acres")).not.toBeInTheDocument();
     };
     check();
     await userEvent.click(screen.getByRole("button", { name: /Go to Peachyville/ }));
     check();
-    await userEvent.click(within(bar()).getByRole("button", { name: "Open your page" }));
+    await userEvent.click(screen.getByRole("button", { name: "You" }));
     check();
   });
 });
 
 describe("AC-5: each month has its own icon and name; long years show in full", () => {
   it.each([
-    [{ dayCount: 35, year: 1, month: "soomer", day: 6 }, "Soomer 06, Year 01", "soomer"],
-    [{ dayCount: 179, year: 2, month: "fumble", day: 30 }, "Fumble 30, Year 02", "fumble"],
-    [{ dayCount: 11_999, year: 100, month: "winturr", day: 30 }, "Winturr 30, Year 100", "winturr"],
+    [{ dayCount: 35, year: 1, month: "soomer", day: 6 }, "Soomer · Day 6 · Year 1", "soomer"],
+    [{ dayCount: 179, year: 2, month: "fumble", day: 30 }, "Fumble · Day 30 · Year 2", "fumble"],
+    [{ dayCount: 11_999, year: 100, month: "winturr", day: 30 }, "Winturr · Day 30 · Year 100", "winturr"],
   ])("%o reads %s", async (date, text, month) => {
     await atCrossroads({ date });
     const line = within(bar()).getByTestId("game-date");
@@ -52,6 +52,7 @@ describe("AC-5: each month has its own icon and name; long years show in full", 
   it("names the four months", () => {
     expect(Object.values(MONTH_NAMES)).toEqual(["Sprong", "Soomer", "Fumble", "Winturr"]);
     expect(formatDate({ dayCount: 0, year: 1, month: "sprong", day: 1 })).toBe("Sprong 01, Year 01");
+    expect(hudDate({ dayCount: 0, year: 1, month: "sprong", day: 1 })).toBe("Sprong · Day 1 · Year 1");
   });
 });
 
@@ -66,9 +67,9 @@ describe("AC-6: without the menu bar, Peachy Acres stays", () => {
     expect(screen.queryByTestId("game-date")).not.toBeInTheDocument();
   });
 
-  it("and when an older server sends no date", async () => {
+  it("and when an older server sends no date, the HUD leaves the date line out", async () => {
     await atCrossroads({ date: null });
-    expect(within(bar()).getByText("Peachy Acres")).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
     expect(screen.queryByTestId("game-date")).not.toBeInTheDocument();
   });
 });

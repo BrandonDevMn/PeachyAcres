@@ -1,12 +1,21 @@
 @import "tailwindcss";
 
-/* Warm peach and cream palette (docs/specs/001-mobile-pwa.md, decision 5). */
+/*
+ * The palette, docs/specs/031-ux-modernization.md rule 1 (it replaced spec 001's peach and cream).
+ * The old names stay so every screen picks the new colours up: cream is vanilla, peach-600 is
+ * terracotta (primary actions), peach-500 its pressed shade, peach-100 soft peach, bark espresso.
+ */
 @theme {
-  --color-cream: #fff8ef;
-  --color-peach-100: #fdeadd;
-  --color-peach-500: #e8744a;
-  --color-peach-600: #c4552f;
-  --color-bark: #4a2c1d;
+  --color-cream: #fff6e9;
+  --color-card: #fffdf8;
+  --color-peach-100: #f8d4b8;
+  --color-peach-500: #9e3f27;
+  --color-peach-600: #b64d32;
+  --color-bark: #493127;
+  --color-orchard: #527a43;
+  --color-energy: #3f7fb5;
+  --color-gold: #8a6212;
+  --font-rounded: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
 }
 
 /*
@@ -45,12 +54,12 @@ body {
 
 /*
  * Installed app only (spec 001 AC-17): iOS leaves a strip under the web view. Colour the page
- * behind the game peach so that strip matches the top bar instead of showing cream.
+ * behind the game like the tab bar, so the bar runs to the bottom edge (spec 031 rule 4).
  */
 @media (display-mode: standalone) {
   html,
   body {
-    background: var(--color-peach-600);
+    background: var(--color-card);
   }
 }
 
@@ -105,6 +114,7 @@ img[src^="/icons/"] {
 .screen-push { animation: peachy-push-in 0.35s cubic-bezier(0.32, 0.72, 0, 1) both; }
 .screen-pop { animation: peachy-pop-in 0.35s cubic-bezier(0.32, 0.72, 0, 1) both; }
 .screen-step { animation: peachy-step-in 0.3s ease-out both; }
+.screen-fade { animation: peachy-fade-in 0.15s ease-out both; }
 .title-fade { animation: peachy-fade-in 0.25s ease-out both; }
 .sheet-backdrop { animation: peachy-fade-in 0.25s ease-out both; }
 .sheet-backdrop.closing { animation: peachy-fade-out 0.25s ease-in both; }
@@ -174,21 +184,6 @@ a:active {
   animation: peachy-fade-in 0.4s ease-out both;
 }
 
-/* Spec 015: the one-time hint fades in half a second after the Crossroads appears. */
-@keyframes hint-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.hint-bubble {
-  animation: hint-in 0.3s ease-out 0.5s both;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .star,
   .zzz {
@@ -197,9 +192,6 @@ a:active {
   .pond-ripple {
     animation: none;
     opacity: 0;
-  }
-  .hint-bubble {
-    animation: peachy-fade-in 0.15s ease-out 0.5s both;
   }
   .screen-push,
   .screen-pop,

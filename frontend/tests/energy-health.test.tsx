@@ -31,13 +31,13 @@ describe("AC-4: every menu screen shows the row", () => {
       expect(health!.querySelector("img")?.getAttribute("src")).toBe("/icons/stat-health.png");
       expect(energy).toHaveTextContent("100/100");
       expect(health).toHaveTextContent("10/10");
-      expect(within(row).getByTestId("energy-fill").className).toContain("bg-sky-500");
-      expect(within(row).getByTestId("health-fill").className).toContain("bg-green-500");
+      expect(within(row).getByTestId("energy-fill").className).toContain("bg-energy");
+      expect(within(row).getByTestId("health-fill").className).toContain("bg-orchard");
     };
     check();
     await userEvent.click(screen.getByRole("button", { name: /Go to Peachyville/ }));
     check();
-    await userEvent.click(within(bar()).getByRole("button", { name: "Open your page" }));
+    await userEvent.click(screen.getByRole("button", { name: "You" }));
     check();
   });
 });

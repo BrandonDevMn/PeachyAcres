@@ -8,8 +8,12 @@ import { itemIcon } from "../icons";
 
 const NAMES: Record<string, string> = Object.fromEntries(ITEMS.map((i) => [i.id, i.name]));
 
-export default function InventoryGrid({ onOffline }: { onOffline: () => void }) {
+export default function InventoryGrid({ onOffline, onItems }: { onOffline: () => void; onItems?: (items: InventoryItem[]) => void }) {
   const [items, setItems] = useState<InventoryItem[] | null>(null);
+  // Spec 031 rule 3: the HUD's Gold follows the backpack.
+  useEffect(() => {
+    if (items) onItems?.(items);
+  }, [items, onItems]);
 
   useEffect(() => {
     let cancelled = false;

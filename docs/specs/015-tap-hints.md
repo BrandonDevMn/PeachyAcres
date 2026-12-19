@@ -1,7 +1,10 @@
 # 015 Tap hints for the top-bar icons
 
-**Status:** Built (2026-12-18; on-device check pending)
+**Status:** Superseded by 031
 **Last updated:** 2026-12-18
+
+
+> **Changed:** Superseded by spec 031 (2026-12-19): the You tab replaced the top-left icon, so the hint and its code were removed.
 
 ## Goal
 

@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
@@ -68,7 +68,7 @@ describe("App", () => {
   it("says the farm is open when the server and database are healthy", async () => {
     mockFetch(async () => Response.json({ ok: true, db: true }));
     render(<App />);
-    expect(await screen.findByText("More paths coming soon.")).toBeInTheDocument();
+    expect(await screen.findByText("Good morning, farmer!")).toBeInTheDocument();
   });
 
   it("says the farm is closed when the database is down", async () => {
@@ -84,7 +84,7 @@ describe("App", () => {
     unmount();
     resolve(Response.json({ ok: true, db: true }));
     await Promise.resolve();
-    expect(screen.queryByText("More paths coming soon.")).not.toBeInTheDocument();
+    expect(screen.queryByText("Good morning, farmer!")).not.toBeInTheDocument();
   });
 
   it("ignores a failure that arrives after unmounting", async () => {
@@ -123,9 +123,10 @@ describe("AC-6: offline", () => {
     fetchMock.use(async () => Response.json({ ok: true, db: true }));
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 
-    expect(await screen.findByText("More paths coming soon.")).toBeInTheDocument();
-    // One failed session check, then session, character (spec 003), farm (spec 004) and health.
-    expect(fetchMock).toHaveBeenCalledTimes(5);
+    expect(await screen.findByText("Good morning, farmer!")).toBeInTheDocument();
+    // One failed session check, then session, character (spec 003), farm (spec 004) and health,
+    // then the Crossroads reads the field and the backpack (spec 031 rule 7).
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(7));
   });
 });
 
@@ -178,7 +179,7 @@ describe("PWA-only gate", () => {
     onHost(LIVE_HOST);
     mockFetch(async () => Response.json({ ok: true, db: true }));
     render(<App />);
-    expect(await screen.findByText("More paths coming soon.")).toBeInTheDocument();
+    expect(await screen.findByText("Good morning, farmer!")).toBeInTheDocument();
     expect(screen.queryByText("Peachy Acres plays as an app")).not.toBeInTheDocument();
   });
 
@@ -208,7 +209,7 @@ describe("PWA-only gate", () => {
     onHost(LIVE_HOST);
     mockFetch(async () => Response.json({ ok: true, db: true }));
     render(<App />);
-    expect(await screen.findByText("More paths coming soon.")).toBeInTheDocument();
+    expect(await screen.findByText("Good morning, farmer!")).toBeInTheDocument();
   });
 
   it("G-AC-8: local dev skips the gate on a phone-sized browser", async () => {
@@ -217,7 +218,7 @@ describe("PWA-only gate", () => {
     onHost("localhost");
     mockFetch(async () => Response.json({ ok: true, db: true }));
     render(<App />);
-    expect(await screen.findByText("More paths coming soon.")).toBeInTheDocument();
+    expect(await screen.findByText("Good morning, farmer!")).toBeInTheDocument();
   });
 
   it("G-AC-9: Android gets the Android steps", () => {

@@ -1,100 +1,216 @@
-import { type ReactNode, useState } from "react";
-import { characterIcon, monthIcon } from "../icons";
-import { formatDate, spokenDate } from "../calendar";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import {
+  characterIcon,
+  farmIcon,
+  itemIcon,
+  menuIcon,
+  monthIcon,
+} from "../icons";
+import { hudDate, spokenDate } from "../calendar";
+import { TABS, TAB_LABEL, type Tab } from "../tabs";
 import InfoDialog from "./InfoDialog";
 import StatsRow from "./StatsRow";
 import type { GameDate, PlayerStats } from "@shared/types";
 
-// Top bar and scrolling content. The top bar and the bottom of the content pad themselves with
-// the safe-area insets so nothing sits under the Dynamic Island or the home indicator.
-// No bottom menu for now (spec 001, AC-16). On wide screens the game stays a phone-width column.
+// The HUD on top, the scrolling content, and the tab bar at the bottom,
+// docs/specs/031-ux-modernization.md rules 2 to 5. The top pads itself with the safe area (a
+// terracotta strip, so the iPhone's white status bar stays readable) and the tab bar with the
+// home indicator's. On wide screens the game stays a phone-width column.
 
-/** A menu screen's top bar, docs/specs/005-menus-crossroads.md and 006-player-page-menu-info.md. */
+/** A menu screen's HUD (spec 031 rule 2; the info pop-up is spec 006's). */
 export interface MenuBar {
+  /** Where you are. */
   name: string;
-  /** The top-right icon; tapping it opens the info pop-up. `alt` names the picture. */
-  icon: { src: string; label: string; alt: string };
-  info: { title: string; text: string };
-  player: { userName: string; iconId: string; stats?: PlayerStats; date?: GameDate };
-  /** Tapping the top-left icon opens the player page. */
-  onPlayer: () => void;
-  /** Show the one-time "Tap to see your page" bubble (spec 015). */
-  hint?: boolean;
+  info: { title: string; text: string; label: string };
+  player: {
+    userName: string;
+    iconId: string;
+    stats?: PlayerStats;
+    date?: GameDate;
+  };
+  /** Gold in the backpack, once it has loaded. */
+  gold?: number | null;
+  /** Rule 5: the way back to the parent page, if there is one. */
+  back?: { name: string; ariaLabel: string; onClick: () => void };
+  /** Rule 4: the tab bar, unless this page hides it. */
+  tabs?: { current: Tab; farmIconId: string; onSelect: (tab: Tab) => void };
+  /** Rule 4: each page keeps its own scroll position. */
+  scrollKey?: string;
 }
 
-export default function AppShell({ children, menu }: { children: ReactNode; menu?: MenuBar }) {
+function tabIcon(tab: Tab, menu: MenuBar, farmIconId: string): string {
+  if (tab === "explore") return menuIcon("crossroads");
+  if (tab === "farm") return farmIcon(farmIconId);
+  if (tab === "bag") return menuIcon("inventory");
+  return characterIcon(menu.player.iconId);
+}
+
+export default function AppShell({
+  children,
+  menu,
+}: {
+  children: ReactNode;
+  menu?: MenuBar;
+}) {
   const [infoOpen, setInfoOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+  const scrolls = useRef(new Map<string, number>());
+  const shownKey = useRef<string | undefined>(undefined);
+
+  // Leaving a page remembers how far down it was; coming back puts it there again.
+  useLayoutEffect(() => {
+    const main = mainRef.current!;
+    const key = menu?.scrollKey;
+    if (shownKey.current === key) return;
+    shownKey.current = key;
+    main.scrollTop = key ? (scrolls.current.get(key) ?? 0) : 0;
+  });
+  const onScroll = () => {
+    if (menu?.scrollKey)
+      scrolls.current.set(menu.scrollKey, mainRef.current!.scrollTop);
+  };
+
   // The shell is pinned to the web view's edges and never given its own height (spec 001, AC-14).
   return (
     <div className="fixed inset-0 mx-auto flex w-full max-w-[440px] flex-col bg-cream text-bark shadow-xl">
-      <header className="bg-peach-600 pt-[env(safe-area-inset-top)] text-white">
+      <header className="border-b border-bark/10 bg-cream">
+        <div
+          data-testid="status-strip"
+          className="h-[env(safe-area-inset-top)] bg-peach-600"
+        />
         {menu ? (
-          // Player icon left, small "Peachy Acres" above the menu name, menu icon right (specs
-          // 005, 006). Back is a content row, not here. No version numbers (spec 009).
-          <div className="flex min-h-14 items-center gap-2 px-2 py-1">
-            <button
-              type="button"
-              aria-label="Open your page"
-              onClick={menu.onPlayer}
-              className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg"
-            >
-              <img
-                src={characterIcon(menu.player.iconId)}
-                alt={menu.player.userName}
-                width={40}
-                height={40}
-                className="h-10 w-10 shrink-0 rounded-lg bg-peach-100 shadow-md ring-2 ring-white"
-              />
-            </button>
-            <div className="flex min-w-0 flex-1 flex-col items-center leading-tight">
-              {menu.player.date ? (
-                // Spec 019 rule 6: the player's own date in place of "Peachy Acres".
-                <p data-testid="game-date" aria-label={spokenDate(menu.player.date)} className="flex items-center gap-1 text-xs font-semibold text-white/90">
-                  <img src={monthIcon(menu.player.date.month)} alt="" width={16} height={16} className="h-4 w-4 shrink-0" />
-                  <span className="whitespace-nowrap tabular-nums">{formatDate(menu.player.date)}</span>
+          <div className="flex flex-col gap-1 px-4 pb-2 pt-1">
+            {menu.back ? (
+              <button
+                type="button"
+                aria-label={menu.back.ariaLabel}
+                onClick={menu.back.onClick}
+                className="-ml-2 flex min-h-11 min-w-11 items-center gap-1 self-start rounded-lg px-2 font-semibold text-peach-600"
+              >
+                <span aria-hidden="true" className="text-2xl leading-none">
+                  ‹
+                </span>
+                <span>{menu.back.name}</span>
+              </button>
+            ) : (
+              <div className="h-1" />
+            )}
+            <div className="flex items-center gap-2">
+              <h1
+                key={menu.name}
+                className="title-fade min-w-0 truncate font-rounded text-2xl font-bold"
+              >
+                {menu.name}
+              </h1>
+              <button
+                type="button"
+                aria-label={menu.info.label}
+                onClick={() => setInfoOpen(true)}
+                className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-peach-600"
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-current text-sm font-bold"
+                >
+                  i
+                </span>
+              </button>
+              {menu.gold !== undefined && menu.gold !== null && (
+                <p
+                  data-testid="hud-gold"
+                  aria-label={`${menu.gold} gold`}
+                  className="ml-auto flex shrink-0 items-center gap-1 font-bold tabular-nums"
+                >
+                  <img
+                    src={itemIcon("gold")}
+                    alt=""
+                    width={20}
+                    height={20}
+                    className="h-5 w-5"
+                  />
+                  <span>{menu.gold}</span>
                 </p>
-              ) : (
-                <p className="text-xs text-white/80">Peachy Acres</p>
               )}
-              <h1 key={menu.name} className="title-fade max-w-full truncate text-xl font-bold">{menu.name}</h1>
             </div>
-            <button
-              type="button"
-              aria-label={menu.icon.label}
-              onClick={() => setInfoOpen(true)}
-              className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg"
-            >
-              <img src={menu.icon.src} alt={menu.icon.alt} width={40} height={40} className="h-10 w-10 shrink-0 rounded-lg bg-peach-100 shadow-md ring-2 ring-white" />
-            </button>
+            {menu.player.date && (
+              // Spec 019 rule 6, in the new HUD: "Sprong · Day 1 · Year 1".
+              <p
+                data-testid="game-date"
+                aria-label={spokenDate(menu.player.date)}
+                className="flex items-center gap-1.5 text-sm text-bark/80"
+              >
+                <img
+                  src={monthIcon(menu.player.date.month)}
+                  alt=""
+                  width={16}
+                  height={16}
+                  className="h-4 w-4 shrink-0"
+                />
+                <span className="whitespace-nowrap tabular-nums">
+                  {hudDate(menu.player.date)}
+                </span>
+              </p>
+            )}
+            {/* Spec 018: energy and health, with numbers. */}
+            {menu.player.stats && <StatsRow stats={menu.player.stats} />}
           </div>
-        ) : null}
-        {/* Spec 018: energy and health under the title, on menu screens only. */}
-        {menu?.player.stats && <StatsRow stats={menu.player.stats} />}
-        {menu ? null : (
+        ) : (
           <div className="flex min-h-11 items-center justify-center gap-2 px-4">
-            <h1 className="text-xl font-bold">Peachy Acres</h1>
+            <h1 className="font-rounded text-xl font-bold">Peachy Acres</h1>
           </div>
         )}
       </header>
 
-      {menu && infoOpen && <InfoDialog title={menu.info.title} text={menu.info.text} onClose={() => setInfoOpen(false)} />}
+      {menu && infoOpen && (
+        <InfoDialog
+          title={menu.info.title}
+          text={menu.info.text}
+          onClose={() => setInfoOpen(false)}
+        />
+      )}
 
-      <main className="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
-        {menu?.hint && (
-          // Spec 015 rule 2: a bubble pointing up at your icon, in the page flow so it never covers
-          // a row. Tapping it opens your page too.
-          <button
-            type="button"
-            data-testid="your-page-hint"
-            onClick={menu.onPlayer}
-            className="hint-bubble relative -ml-2 -mt-1 mb-3 min-h-11 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-bark shadow-lg"
-          >
-            <span aria-hidden="true" className="absolute -top-1.5 left-4 h-3 w-3 rotate-45 bg-white" />
-            Tap to see your page
-          </button>
-        )}
+      <main
+        ref={mainRef}
+        onScroll={onScroll}
+        className={`flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-4 ${menu?.tabs ? "pb-4" : "pb-[calc(env(safe-area-inset-bottom)+1rem)]"}`}
+      >
         {children}
       </main>
+
+      {menu?.tabs && (
+        <nav
+          aria-label="Tabs"
+          className="border-t border-bark/10 bg-card pb-[env(safe-area-inset-bottom)]"
+        >
+          <div className="flex">
+            {TABS.map((tab) => {
+              const selected = tab === menu.tabs!.current;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  aria-current={selected ? "page" : undefined}
+                  onClick={() => menu.tabs!.onSelect(tab)}
+                  className={`flex min-h-11 min-h-14 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 pt-1 text-xs font-semibold ${selected ? "text-peach-600" : "text-bark/70"}`}
+                >
+                  <span
+                    className={`flex h-8 w-12 items-center justify-center rounded-full ${selected ? "bg-peach-100" : ""}`}
+                  >
+                    <img
+                      src={tabIcon(tab, menu, menu.tabs!.farmIconId)}
+                      alt=""
+                      width={24}
+                      height={24}
+                      className="h-6 w-6"
+                    />
+                  </span>
+                  {TAB_LABEL[tab]}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

@@ -370,3 +370,10 @@ Newest first. Format: what we chose, why, and what we rejected.
 - **Version number (2026-12-18).** The top bar shows "v0.01" next to the title so every
   screenshot says which build the phone runs. It lives in `frontend/src/version.ts` and is
   changed by hand. Added after we could not tell whether the phone had the newest deploy.
+
+- **UX modernization, phase 1 (2026-12-19, spec 031).** The user brought a UX/UI handoff and
+  approved phase 1, pushed live as usual. The bottom tab bar is back (it was removed in v0.04):
+  Explore, Farm, Bag, You. The palette's old token names were kept with new values so every
+  screen changed at once. The status bar area is a terracotta strip because the installed app's
+  status bar text is always white; the iOS bottom strip is now the tab bar's cream. The HUD and
+  Crossroads read the field and backpack on their own and never go offline if that fails.

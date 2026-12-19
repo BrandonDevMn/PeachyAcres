@@ -130,15 +130,15 @@ export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" 
 export interface PageConfig {
   info: MenuInfo;
   iconSrc: string;
-  /** Where the back row goes; the Crossroads has none. */
+  /** Where the back button goes; a tab's first page has none (spec 031 rule 5). */
   parent?: Page;
 }
 
 export const PAGES: Record<Page, PageConfig> = {
   crossroads: { info: CROSSROADS, iconSrc: menuIcon("crossroads") },
-  player: { info: PLAYER_PAGE, iconSrc: menuIcon("your-page"), parent: "crossroads" },
+  player: { info: PLAYER_PAGE, iconSrc: menuIcon("your-page") },
   // The farm menu takes its name and picture from the player's farm (spec 017); see farmMenu().
-  farm: { info: { name: "Your farm", aboutLabel: "About your farm", info: "" }, iconSrc: "", parent: "crossroads" },
+  farm: { info: { name: "Your farm", aboutLabel: "About your farm", info: "" }, iconSrc: "" },
   fishing: { info: FISHING, iconSrc: menuIcon("fishing"), parent: "crossroads" },
   // The pond menu takes its name and picture from this season's pond (spec 021); see pondMenu().
   pond: { info: { name: "Pond", aboutLabel: "About the pond", info: "" }, iconSrc: "", parent: "fishing" },
@@ -149,7 +149,7 @@ export const PAGES: Record<Page, PageConfig> = {
   // The tunnel menu takes its name and picture from this season's tunnel (spec 025); see tunnelMenu().
   tunnel: { info: { name: "Tunnel", aboutLabel: "About the tunnel", info: "" }, iconSrc: "", parent: "mining" },
   peachyville: { info: PEACHYVILLE, iconSrc: menuIcon("peachyville"), parent: "crossroads" },
-  inventory: { info: INVENTORY, iconSrc: menuIcon("inventory"), parent: "player" },
+  inventory: { info: INVENTORY, iconSrc: menuIcon("inventory") },
   profile: { info: PROFILE, iconSrc: menuIcon("profile"), parent: "player" },
   settings: { info: SETTINGS, iconSrc: menuIcon("settings"), parent: "player" },
   info: { info: INFO, iconSrc: menuIcon("settings"), parent: "settings" },
@@ -164,11 +164,10 @@ export function farmMenu(farm: { name: string; iconSrc: string }): PageConfig {
       info: `${farm.name} is your farm. Sleep here to get your energy and health back. Soon you will plant, water and harvest here.`,
     },
     iconSrc: farm.iconSrc,
-    parent: "crossroads",
   };
 }
 
-/** How a back row to each parent reads (spec 006 changes, spec 008 rule 5). */
+/** How the back button to each parent reads (spec 006 changes, spec 031 rule 5). */
 export const BACK_TO: Partial<Record<Page, { name: string; description: string; ariaLabel: string }>> = {
   crossroads: { name: "Crossroads", description: "Back to the main menu", ariaLabel: "Back to the Crossroads" },
   player: { name: "Your page", description: "Back to your page", ariaLabel: "Back to your page" },

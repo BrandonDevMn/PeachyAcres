@@ -34,40 +34,33 @@ describe("AC-1: the Crossroads after setup", () => {
   it("shows Coming soon where the placeholder used to be", async () => {
     fakeServer();
     render(<App />);
-    expect(await screen.findByText("More paths coming soon.")).toBeInTheDocument();
+    expect(await screen.findByText("Good morning, farmer!")).toBeInTheDocument();
     expect(screen.queryByText("The farm is open!")).not.toBeInTheDocument();
   });
 });
 
-describe("AC-2: the menu top bar", () => {
-  it("player icon left, small Peachy Acres above the menu name, no version, menu icon right", async () => {
+describe("AC-2: the menu top bar (spec 031's HUD replaced it)", () => {
+  it("the place's name, the info button, no version; your picture is the You tab", async () => {
     fakeServer();
     render(<App />);
-    await screen.findByText("More paths coming soon.");
+    await screen.findByText("Good morning, farmer!");
     const bar = screen.getByRole("banner");
-    const images = within(bar).getAllByRole("img");
-    expect(images.map((i) => [i.getAttribute("alt"), i.getAttribute("src")])).toEqual([
-      ["SunnyPeach42", "/icons/character-plague-doctor.png"],
-      ["Crossroads", "/icons/menu-crossroads.png"],
-    ]);
-    const heading = within(bar).getByRole("heading", { name: "Crossroads" });
-    const title = within(bar).getByText("Peachy Acres");
-    expect(title.className).toContain("text-xs");
-    expect(title.compareDocumentPosition(heading)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(within(bar).getByRole("heading", { name: "Crossroads" }).className).toContain("font-rounded");
+    expect(within(bar).getByRole("button", { name: "About the Crossroads" })).toBeInTheDocument();
+    expect(within(bar).queryByText("Peachy Acres")).not.toBeInTheDocument();
     expect(bar.textContent).not.toMatch(/v\d+\.\d{2}/);
-    // Spec 006 turned both icons into buttons; see tests/player-page-menu-info.test.tsx.
     expect(within(bar).queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "You" }).querySelector("img")?.getAttribute("src")).toBe("/icons/character-plague-doctor.png");
   });
 
-  it("keeps a long menu name from pushing the icons off the screen", () => {
+  it("keeps a long menu name from pushing Gold off the screen", () => {
     render(
       <AppShell
         menu={{
           name: "A very long menu name indeed",
-          icon: { src: "/icons/menu-crossroads.png", label: "About it", alt: "It" },
-          info: { title: "Long", text: "Long." },
+          info: { title: "Long", text: "Long.", label: "About it" },
           player: CHARACTER,
-          onPlayer: () => {},
+          gold: 12345,
         }}
       >
         x
@@ -75,7 +68,8 @@ describe("AC-2: the menu top bar", () => {
     );
     const heading = within(screen.getByRole("banner")).getByRole("heading");
     expect(heading.className).toContain("truncate");
-    for (const img of within(screen.getByRole("banner")).getAllByRole("img")) expect(img.className).toContain("shrink-0");
+    expect(screen.getByTestId("hud-gold").className).toContain("shrink-0");
+    expect(screen.getByTestId("hud-gold")).toHaveAccessibleName("12345 gold");
   });
 });
 
@@ -106,7 +100,7 @@ describe("AC-5: database down", () => {
     fakeServer({ db: false });
     render(<App />);
     expect(await screen.findByText("The farm is closed. Try again soon.")).toBeInTheDocument();
-    expect(screen.queryByText("More paths coming soon.")).not.toBeInTheDocument();
+    expect(screen.queryByText("Good morning, farmer!")).not.toBeInTheDocument();
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
   });
 });
@@ -115,7 +109,7 @@ describe("AC-6: no height readout", () => {
   it("is not in the menu bar", async () => {
     fakeServer();
     render(<App />);
-    await screen.findByText("More paths coming soon.");
+    await screen.findByText("Good morning, farmer!");
     expect(screen.getByRole("banner").textContent).not.toMatch(/h\d+ s\d+ b\d+/);
   });
 });

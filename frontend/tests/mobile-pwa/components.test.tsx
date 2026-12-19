@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AppShell from "../../src/components/AppShell";
@@ -37,9 +37,11 @@ describe("AC-3 and AC-16: AppShell", () => {
     expect(screen.getByText("hello farm")).toBeInTheDocument();
   });
 
-  it("AC-3: pads the top bar below the Dynamic Island", () => {
+  it("AC-3: keeps the top bar below the Dynamic Island (spec 031: a terracotta strip the safe area's height)", () => {
     render(<AppShell>x</AppShell>);
-    expect(screen.getByRole("banner").className).toContain("pt-[env(safe-area-inset-top)]");
+    const strip = within(screen.getByRole("banner")).getByTestId("status-strip");
+    expect(strip.className).toContain("h-[env(safe-area-inset-top)]");
+    expect(strip.className).toContain("bg-peach-600");
   });
 
   it("AC-3: pads the bottom of the content area above the home indicator", () => {

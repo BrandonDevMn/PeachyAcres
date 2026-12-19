@@ -57,13 +57,13 @@ describe("AC-1: who sees the character screen", () => {
     fakeServer({ character: null, names: ["CozyOtter7"] });
     render(<App />);
     expect(await screen.findByRole("heading", { name: "Create your character" })).toBeInTheDocument();
-    expect(screen.queryByText("More paths coming soon.")).not.toBeInTheDocument();
+    expect(screen.queryByText("Good morning, farmer!")).not.toBeInTheDocument();
   });
 
   it("not a farm that already has one", async () => {
     fakeServer({ character: { userName: "SunnyPeach42", iconId: "fox" }, names: [] });
     render(<App />);
-    expect(await screen.findByText("More paths coming soon.")).toBeInTheDocument();
+    expect(await screen.findByText("Good morning, farmer!")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Create your character" })).not.toBeInTheDocument();
   });
 });
@@ -116,7 +116,7 @@ describe("AC-5: Start farming", () => {
     await screen.findByText("CozyOtter7");
     await userEvent.click(screen.getByRole("button", { name: "Frog" }));
     await userEvent.click(startButton());
-    expect(await screen.findByText("More paths coming soon.")).toBeInTheDocument();
+    expect(await screen.findByText("Good morning, farmer!")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/v1/me/character",
       expect.objectContaining({ method: "POST", body: JSON.stringify({ userName: "CozyOtter7", iconId: "frog" }) }),
@@ -135,7 +135,7 @@ describe("AC-7: name taken first by someone else", () => {
     expect(screen.getByText("JollyRobin12")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Frog" })).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(startButton());
-    expect(await screen.findByText("More paths coming soon.")).toBeInTheDocument();
+    expect(await screen.findByText("Good morning, farmer!")).toBeInTheDocument();
   });
 
   it("asks for a new name itself when the server had no suggestion", async () => {

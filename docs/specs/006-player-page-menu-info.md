@@ -3,6 +3,9 @@
 **Status:** Built (2026-12-18, v0.11; on-device check pending)
 **Last updated:** 2026-12-18
 
+
+> **Changed:** Spec 031 (2026-12-19): the top-left player icon is now the You tab, the menu icon is an ⓘ button, and back rows became a back button in the HUD. Tab first pages (Crossroads, farm, Bag, your page) have no back.
+
 ## Goal
 
 The two top-bar icons from spec 005 become buttons. The player's icon (top left) opens their

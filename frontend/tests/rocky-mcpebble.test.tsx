@@ -61,7 +61,7 @@ describe("AC-1: Rocky in Peachyville", () => {
     expect(screen.getByRole("dialog", { name: "Rocky McPebble" })).toHaveTextContent(ROCKY.info);
     expect(ROCKY.info).toContain("a pet pebble named Gerald");
     await userEvent.click(screen.getByRole("button", { name: "Got it" }));
-    expect(within(screen.getByRole("main")).getAllByRole("button")[0]).toHaveAccessibleName("Back to Peachyville");
+    expect(within(bar()).getAllByRole("button")[0]).toHaveAccessibleName("Back to Peachyville");
     expect(await screen.findByText("No rocks? Gerald is disappointed. Come back with something shiny!")).toBeInTheDocument();
   });
 });

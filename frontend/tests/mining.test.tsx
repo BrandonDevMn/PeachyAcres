@@ -73,8 +73,8 @@ describe("AC-1: the Go mining path", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
     const rows = within(screen.getByRole("list", { name: "Paths" })).getAllByRole("button");
-    expect(rows[3]).toHaveTextContent("Go mining");
-    expect(rows[3]).toHaveTextContent("Tunnels to swing a pick in");
+    expect(rows[3]).toHaveAccessibleName("Go mining");
+    expect(rows[3]).toHaveAccessibleDescription("Sproutstone Tunnel"); // spec 031: this season's tunnel
     expect(rows[3]!.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-mining.png");
     await userEvent.click(rows[3]!);
     await userEvent.click(within(bar()).getByRole("button", { name: "About mining" }));
@@ -91,7 +91,7 @@ describe("AC-1: the Go mining path", () => {
       "An overgrown cavern filled with tangled roots, flowering vines, and sparkling pink crystals. Swing for 10 energy. Roll 51 or higher to find something: usually stone, sometimes a Bloomstone.",
     );
     await userEvent.click(screen.getByRole("button", { name: "Got it" }));
-    expect(within(screen.getByRole("main")).getAllByRole("button")[0]).toHaveAccessibleName("Back to Go mining");
+    expect(within(bar()).getAllByRole("button")[0]).toHaveAccessibleName("Back to Go mining");
   });
 
   it.each(TUNNELS.map((t) => [t.month, t.name] as const))("in %s it lists %s", async (month, name) => {

@@ -33,31 +33,29 @@ const bar = () => screen.getByRole("banner");
 const goToPeachyville = () => screen.getByRole("button", { name: /Go to Peachyville/ });
 
 describe("AC-1: the Crossroads lists Go to Peachyville", () => {
-  it("as a row with icon, name and description, then the more-paths note", async () => {
+  it("as a tile with icon, name and who is there (spec 031)", async () => {
     await atCrossroads();
     const list = screen.getByRole("list", { name: "Paths" });
     const rows = within(list).getAllByRole("button");
     // Spec 017 put the farm row first; Peachyville is second; spec 020 added Go fishing third.
     expect(rows).toHaveLength(4); // + Go mining, spec 025
     const row = rows[1]!;
-    expect(row).toHaveTextContent("Go to Peachyville");
-    expect(row).toHaveTextContent("The town square, shops and neighbours");
+    expect(row).toHaveAccessibleName("Go to Peachyville");
+    expect(row).toHaveTextContent("Peachyville");
+    expect(row).toHaveAccessibleDescription("Visit the shops");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-peachyville.png");
-    expect(screen.getByText("More paths coming soon.")).toBeInTheDocument();
+    expect(screen.getByText("Good morning, farmer!")).toBeInTheDocument();
   });
 });
 
 describe("AC-2: Peachyville", () => {
-  it("opens with Peachy Acres above Peachyville, its icon, the back row first, and (spec 023) Gill", async () => {
+  it("opens with Peachyville as the title, the back button first (spec 031), and (spec 023) Gill", async () => {
     await atCrossroads();
     await userEvent.click(goToPeachyville());
     expect(within(bar()).getByRole("heading", { name: "Peachyville" })).toBeInTheDocument();
-    expect(within(bar()).getByText("Peachy Acres")).toBeInTheDocument();
-    expect(within(bar()).queryByRole("button", { name: "Back to the Crossroads" })).not.toBeInTheDocument();
-    const main = screen.getByRole("main");
-    expect(within(main).getAllByRole("button")[0]).toBe(within(main).getByRole("button", { name: "Back to the Crossroads" }));
-    const images = within(bar()).getAllByRole("img");
-    expect(images.map((i) => i.getAttribute("src"))).toEqual(["/icons/character-fox.png", "/icons/menu-peachyville.png"]);
+    const back = within(bar()).getAllByRole("button")[0]!;
+    expect(back).toHaveAccessibleName("Back to the Crossroads");
+    expect(back).toHaveTextContent("‹Crossroads");
     expect(screen.getByRole("button", { name: /Gill McReel/ })).toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Paths" })).not.toBeInTheDocument();
   });
@@ -82,7 +80,7 @@ describe("AC-4: getting around", () => {
     await userEvent.click(screen.getByRole("button", { name: "Back to the Crossroads" }));
     expect(within(bar()).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
     await userEvent.click(goToPeachyville());
-    await userEvent.click(within(bar()).getByRole("button", { name: "Open your page" }));
+    await userEvent.click(screen.getByRole("button", { name: "You" }));
     expect(within(bar()).getByRole("heading", { name: "SunnyPeach42" })).toBeInTheDocument();
   });
 });

@@ -3,6 +3,9 @@
 **Status:** Built (2026-12-18, v0.14; on-device check pending)
 **Last updated:** 2026-12-18
 
+
+> **Changed:** Spec 031 (2026-12-19): the Inventory is the Bag tab's first page; your page no longer has an Inventory row.
+
 ## Goal
 
 Players have an inventory, reached from their page. A new character starts with 10 gold and a

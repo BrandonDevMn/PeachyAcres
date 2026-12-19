@@ -35,7 +35,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [012 Pixel-art icons](012-pixel-icons.md) | Built |
 | [013 Rate limits](013-rate-limits.md) | Built |
 | [014 UX polish](014-ux-polish.md) | Built (on-device recording pending) |
-| [015 Tap hints](015-tap-hints.md) | Built (on-device check pending) |
+| [015 Tap hints](015-tap-hints.md) | Superseded by 031 |
 | [016 Share the game](016-share.md) | Built (on-device check pending) |
 | [017 Go to your farm](017-your-farm.md) | Built (on-device check pending) |
 | [018 Energy and health](018-energy-health.md) | Built (on-device check pending) |
@@ -51,7 +51,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [028 Action animations](028-action-animations.md) | Built (on-device check pending) |
 | [029 Farming](029-farming.md) | Built (on-device check pending) |
 | [030 Petunia McSprout](030-petunia-mcsprout.md) | Built (on-device check pending) |
-| [031 UX modernization](031-ux-modernization.md) | Draft |
+| [031 UX modernization](031-ux-modernization.md) | Built, phase 1 (on-device check pending) |
 
 ## Process
 
