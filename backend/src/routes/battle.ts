@@ -44,6 +44,12 @@ function activeBattle(c: Context<AuthEnv>, farmId: string) {
   return c.env.DB.prepare("select * from battles where farm_id = ? and status = 'active'").bind(farmId).first<BattleRow>();
 }
 
+/** Spec 057: a farm's battle in progress, for the admin panel (read-only). */
+export async function battleView(c: Context<AuthEnv>, farmId: string): Promise<Battle | null> {
+  const row = await activeBattle(c, farmId);
+  return row ? toBattle(row) : null;
+}
+
 /** Rule 2: a gather or sleep during a battle is refused; returns the refusal, or null. */
 export async function battleCheck(c: Context<AuthEnv>, farmId: string) {
   return (await activeBattle(c, farmId)) ? apiError(c, 409, "in_battle", IN_BATTLE) : null;

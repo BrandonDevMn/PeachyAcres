@@ -387,7 +387,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     { id: "mailbox", label: "Mailbox", iconSrc: menuIcon("mailbox"), badge: mailCount, onClick: () => jump("mailbox") },
     { id: "you", label: "You", iconSrc: characterIcon(player?.iconId ?? "farmer"), onClick: () => jump("player") },
     { id: "settings", label: "Settings", iconSrc: menuIcon("settings"), onClick: () => jump("settings") },
-    ...(isAdmin ? [{ id: "admin", label: "Admin", iconSrc: menuIcon("settings"), onClick: () => jump("admin") }] : []),
+    ...(isAdmin ? [{ id: "admin", label: "Admin", iconSrc: menuIcon("admin"), onClick: () => jump("admin") }] : []), // spec 057: its own icon
   ];
 
   // Menu screens get the menu top bar (spec 005). Each page's icon, pop-up text and back row come
@@ -628,7 +628,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 {/* Spec 051: admins only, at the bottom. */}
                 {isAdmin && (
                   <li>
-                    <MenuItemRow iconSrc={menuIcon("settings")} name="Admin" description="Players and their items" onClick={() => go("admin")} />
+                    <MenuItemRow iconSrc={menuIcon("admin")} name="Admin" description="Players and their items" onClick={() => go("admin")} />
                   </li>
                 )}
               </ul>

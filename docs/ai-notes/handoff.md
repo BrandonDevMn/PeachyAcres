@@ -9,7 +9,7 @@ new AI (or person) can take over with no other context. Read it top to bottom, t
 
 Peachy Acres is a cozy, menu-based farming RPG (Farm RPG / Stardew style) played as an installed
 PWA on the user's iPhone. One Cloudflare Worker serves a Hono API (D1/SQLite via Drizzle) and a
-React + Vite + Tailwind frontend. Specs 001 to 056 are all **Built**; every change is spec-first,
+React + Vite + Tailwind frontend. Specs 001 to 057 are all **Built**; every change is spec-first,
 approved by the user, test-first, and pushed to `main`, which deploys automatically. Database
 migrations are **not** automatic: apply each one to the live database before pushing the code
 that needs it (see "Deploying" below).
@@ -119,6 +119,9 @@ Spec files in `docs/specs/` are the source of truth; `docs/specs/README.md` is t
   level above 1 adds +10 max energy and +1 max health (stored in energy_max/health_max, raised
   with `characters.level` in one guarded write). Automatic, no refill. Footer "Lv N", You card,
   Admin list, a toast that wins over the skill's.
+- **Admin details (057):** the list is last played first with level and date-and-time stamps; a
+  player's page has Summary (level, battle, Blackjack hand, letters), Bag (edit), Skills, Farm and
+  Animals tabs, read-only but for the Bag; Admin has its own icon (`menu-admin`).
 - **Admin panel (051):** admins only (the `admins` table; brandon04), at the bottom of the You
   page: every player, their Bag, add/remove items (removals confirm), an audit log.
 

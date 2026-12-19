@@ -186,6 +186,12 @@ function take(c: Context<AuthEnv>, farmId: string, mark: string, itemId: string,
 
 const NAMES = { "oak-wood": "Oak Wood", stone: "Stone", gold: "Gold" } as const;
 
+/** Spec 057: a farm's buildings of this kind as the player sees them, for the admin panel (read-only). */
+export async function buildingsView(c: Context<AuthEnv>, farmId: string, k: Kind): Promise<Record<string, unknown> | null> {
+  const farm = await farmOf(c, farmId, k);
+  return farm ? view(k, farm) : null;
+}
+
 /** GET, build and fill a trough: /api/v1/me/barns or /coops. */
 export function buildingRoutes(k: Kind) {
   const routes = new Hono<AuthEnv>();

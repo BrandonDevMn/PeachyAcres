@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { getSession, sessionIsAdmin } from "../src/api";
-import { AdminLogScreen, AdminPlayerScreen, AdminScreen } from "../src/components/AdminScreens";
+import { AdminLogScreen, AdminPlayerScreen, AdminScreen, dateTime } from "../src/components/AdminScreens";
 import { viaMenu } from "./helpers/nav";
 
 // Covers docs/specs/051-admin-panel.md (browser side). The server checks every call.
@@ -91,7 +91,7 @@ describe("The players", () => {
     render(<AdminScreen onOpen={onOpen} onLog={() => {}} />);
     const list = await screen.findByRole("list", { name: "Players" });
     expect(within(list).getAllByRole("button").map((b) => b.textContent)).toEqual([
-      "Gumdrop7Gum Farm · Day 5 · last played Dec 18, 2026›",
+      `Gumdrop7Gum Farm · Day 5 · last played ${dateTime(Date.UTC(2026, 11, 18))}›`, // spec 057: date and time
       "(no character yet)No farm · last played never›",
     ]);
     await userEvent.type(screen.getByLabelText("Search players"), "gum");
@@ -115,7 +115,7 @@ describe("One player's Bag", () => {
     const calls = server();
     render(<AdminPlayerScreen id="farm-pal" />);
     expect(await screen.findByTestId("admin-stats")).toHaveTextContent("Day 5 · energy 80 · health 9 · 2 plots · 1 barns");
-    expect(screen.getByText("Joined Dec 1, 2026 · last played Dec 18, 2026")).toBeInTheDocument();
+    expect(screen.getByText(`Joined ${dateTime(Date.UTC(2026, 11, 1))} · last played ${dateTime(Date.UTC(2026, 11, 18))}`)).toBeInTheDocument();
     expect(within(screen.getByRole("list", { name: "Their items" })).getByText("Trout")).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText("Item"), "gold");
     await userEvent.clear(screen.getByLabelText("Amount (1 to 9,999)"));

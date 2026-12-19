@@ -1,16 +1,23 @@
 import { ITEMS, MEDAL_COLORS, type MedalColor, itemName, medalId } from "@shared/items";
-import type { AdminLogResponse, AdminPlayer, AdminPlayerResponse, AdminPlayersResponse } from "@shared/types";
-import { useEffect, useState } from "react";
+import type { AdminLogResponse, AdminPlayer, AdminPlayerDetails, AdminPlayerResponse, AdminPlayersResponse, Card } from "@shared/types";
+import { type ReactNode, useEffect, useState } from "react";
 import { adminChange, adminLog, adminPlayer, adminPlayers } from "../api";
-import { characterIcon, itemIcon, menuIcon } from "../icons";
+import { animalIcon, characterIcon, itemIcon, menuIcon } from "../icons";
+import { SKILL_NAME, skillIcon } from "../skills";
+import { COAT_NAME, sleepingPicture } from "../dogs";
+import { ENEMY_NAMES } from "./BattleScreen";
 import ConfirmDialog from "./ConfirmDialog";
 import MenuItemRow from "./MenuItemRow";
 
 // The admin panel, docs/specs/051-admin-panel.md: every player (search), one player's Bag with add
-// and remove (removals ask first), and the log of changes. The server checks every call.
+// and remove (removals ask first), and the log of changes. The server checks every call. Spec 057:
+// a player's page has tabs (Summary, Bag, Skills, Farm, Animals), read-only but for the Bag, and
+// times show the date and time in the phone's own time zone.
 
-const date = (ms: number | null) =>
-  ms === null ? "never" : new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+/** "Dec 19, 2026, 3:42 PM" in the phone's time zone, or "never". */
+export const dateTime = (ms: number | null) =>
+  ms === null ? "never" : new Date(ms).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+const date = dateTime;
 
 const failed = "Couldn't load that. Admins only.";
 
@@ -108,7 +115,7 @@ export function AdminPlayerScreen({ id }: { id: string }) {
     );
   }
 
-  const { player, items } = answer;
+  const { player, items, details } = answer;
   const itemId = choice.endsWith("-medal") ? medalId(choice.replace("-medal", "") as MedalColor, Math.max(1, tier)) : choice;
   const okAmount = Number.isInteger(amount) && amount >= 1 && amount <= 9999;
   const who = player.userName ?? "this player";
@@ -124,8 +131,7 @@ export function AdminPlayerScreen({ id }: { id: string }) {
     setBusy(false);
   };
 
-  return (
-    <div className="flex flex-col gap-4">
+  const header = (
       <section className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-sm">
         <img src={characterIcon(player.iconId ?? "fox")} alt="" width={64} height={64} className="h-16 w-16 rounded-xl bg-peach-100" />
         <div>
@@ -141,7 +147,10 @@ export function AdminPlayerScreen({ id }: { id: string }) {
           )}
         </div>
       </section>
+  );
 
+  const bagSections = (
+    <>
       <section aria-labelledby="admin-bag" className="flex flex-col gap-2 rounded-2xl bg-card p-3 shadow-sm">
         <h2 id="admin-bag" className="font-rounded text-lg font-bold">
           Their Bag
@@ -212,6 +221,13 @@ export function AdminPlayerScreen({ id }: { id: string }) {
         )}
       </section>
 
+    </>
+  );
+
+  return (
+    <div className="flex flex-col gap-4">
+      {header}
+      {details ? <PlayerTabs details={details} bag={bagSections} /> : bagSections}
       {asking && (
         <ConfirmDialog
           title="Remove items?"
@@ -226,6 +242,145 @@ export function AdminPlayerScreen({ id }: { id: string }) {
         />
       )}
     </div>
+  );
+}
+
+const TABS = ["Summary", "Bag", "Skills", "Farm", "Animals"] as const;
+type Tab = (typeof TABS)[number];
+
+const card = "flex flex-col gap-2 rounded-2xl bg-card p-3 shadow-sm";
+const SUIT: Record<Card["suit"], string> = { hearts: "♥", diamonds: "♦", clubs: "♣", spades: "♠" };
+const cardText = (c: Card | null) => (c ? `${c.rank}${SUIT[c.suit]}` : "🂠");
+const yes = (b: boolean, word: string) => (b ? word : `not ${word}`);
+
+/** Spec 057 rule 4: the tabs; only the Bag changes anything. */
+function PlayerTabs({ details, bag }: { details: AdminPlayerDetails; bag: ReactNode }) {
+  const [tab, setTab] = useState<Tab>("Summary");
+  const d = details;
+  return (
+    <>
+      <div role="tablist" aria-label="Player" className="grid grid-cols-5 gap-1 rounded-2xl bg-card p-1 shadow-sm">
+        {TABS.map((t) => (
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            id={`admin-tab-${t}`}
+            aria-selected={tab === t}
+            aria-controls="admin-tab-panel"
+            onClick={() => setTab(t)}
+            className={`min-h-11 rounded-xl px-1 text-sm font-semibold ${tab === t ? "bg-peach-600 text-white" : "text-bark"}`}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id="admin-tab-panel" aria-labelledby={`admin-tab-${tab}`} className="flex flex-col gap-3">
+        {tab === "Summary" && (
+          <>
+            <section aria-label="Level" className={card}>
+              <p className="font-semibold">Level {d.level}</p>
+              <p className="text-sm text-bark/70">
+                Skill levels {d.levelProgress.sum} of {d.levelProgress.next} for level {d.level + 1}
+              </p>
+            </section>
+            <section aria-label="Right now" className={card}>
+              <h3 className="font-rounded font-bold">Right now</h3>
+              <p data-testid="admin-battle">
+                {d.battle ? `In a battle with ${ENEMY_NAMES[d.battle.enemy as keyof typeof ENEMY_NAMES] ?? d.battle.enemy} (${d.battle.enemyHp}/${d.battle.enemyHpMax} health, turn ${d.battle.turn})` : "Not in a battle"}
+              </p>
+              <p data-testid="admin-blackjack">
+                {d.blackjack
+                  ? `Blackjack hand open: ${d.blackjack.player.map(cardText).join(" ")} (${d.blackjack.playerTotal}) vs the dealer's ${d.blackjack.dealer.map(cardText).join(" ")} (${d.blackjack.dealerTotal})`
+                  : "No Blackjack hand open"}
+              </p>
+              <p data-testid="admin-letters">{d.letters === 0 ? "No letters waiting" : `${d.letters} ${d.letters === 1 ? "letter" : "letters"} waiting`}</p>
+            </section>
+          </>
+        )}
+        {tab === "Bag" && bag}
+        {tab === "Skills" && (
+          <ul aria-label="Their skills" className={card}>
+            {d.skills.map((s) => (
+              <li key={s.skill} className="flex items-center gap-2">
+                <img src={skillIcon(s.skill)} alt="" width={32} height={32} className="h-8 w-8 rounded-lg bg-peach-100" />
+                <span className="flex-1 font-semibold">
+                  {SKILL_NAME[s.skill]} · Level {s.level}
+                </span>
+                <span className="text-sm tabular-nums text-bark/70">
+                  {s.xp}/{s.xpToNext} XP · {s.chance}%
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {tab === "Farm" &&
+          (d.plots.length === 0 ? (
+            <p className="text-bark/70">No plots.</p>
+          ) : (
+            d.plots.map((p) => (
+              <section key={p.plot} aria-label={`Plot ${p.plot}`} className={card}>
+                <h3 className="font-rounded font-bold">Plot {p.plot}</h3>
+                <ul className="grid grid-cols-2 gap-1 text-sm">
+                  {p.slots.map((s) => (
+                    <li key={s.slot}>
+                      {s.slot}: {s.crop ? `${itemName(s.crop as never)}, ${s.ripe ? "ripe" : s.wateredToday ? "watered today" : "thirsty"}` : "empty"}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          ))}
+        {tab === "Animals" && (
+          <>
+            {d.barns.length + d.coops.length + d.dogs.length === 0 && <p className="text-bark/70">No barns, coops or dog beds yet.</p>}
+            {d.barns.map((b) => (
+              <section key={`b${b.barn}`} aria-label={`Barn ${b.barn}`} className={card}>
+                <h3 className="font-rounded font-bold">
+                  Barn {b.barn} · trough {b.trough ? "full" : "empty"}
+                </h3>
+                <ul className="flex flex-col gap-1 text-sm">
+                  {b.stalls.map((cow, i) => (
+                    <li key={i} className="flex items-center gap-2">
+                      <img src={animalIcon("cow")} alt="" width={24} height={24} className={`h-6 w-6 ${cow ? "" : "opacity-30"}`} />
+                      {cow ? `${cow.name}: ${yes(cow.fed, "fed")}, ${yes(cow.milkedToday, "milked today")}` : `Stall ${i + 1}: empty`}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+            {d.coops.map((c) => (
+              <section key={`c${c.coop}`} aria-label={`Coop ${c.coop}`} className={card}>
+                <h3 className="font-rounded font-bold">
+                  Coop {c.coop} · trough {c.trough ? "full" : "empty"}
+                </h3>
+                <ul className="flex flex-col gap-1 text-sm">
+                  {c.nests.map((hen, i) => (
+                    <li key={i} className="flex items-center gap-2">
+                      <img src={animalIcon("chicken")} alt="" width={24} height={24} className={`h-6 w-6 ${hen ? "" : "opacity-30"}`} />
+                      {hen ? `${hen.name}: ${yes(hen.fed, "fed")}, ${yes(hen.gatheredToday, "gathered today")}` : `Nest ${i + 1}: empty`}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+            {d.dogs.length > 0 && (
+              <section aria-label="Dog beds" className={card}>
+                <h3 className="font-rounded font-bold">Dog beds</h3>
+                <ul className="flex flex-col gap-1 text-sm">
+                  {d.dogs.map(({ bed, dog }) => (
+                    <li key={bed} className="flex items-center gap-2">
+                      {dog && <img src={sleepingPicture(dog.coat)} alt="" width={24} height={24} className="h-6 w-6" />}
+                      {dog ? `${dog.name} (${COAT_NAME[dog.coat]}): ${dog.wentToday ? "been on today's adventure" : "not out yet today"}` : `Bed ${bed}: empty`}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </>
+        )}
+      </div>
+    </>
   );
 }
 

@@ -4,7 +4,15 @@ import { type AuthEnv } from "../auth/session";
 import { SESSION_TTL_MS } from "../auth/rules";
 import { inventoryView, isBagItemId } from "../game/inventory";
 import { apiError } from "../http/errors";
-import type { AdminLogResponse, AdminPlayer, AdminPlayerResponse, AdminPlayersResponse } from "../shared/types";
+import type { AdminLogResponse, AdminPlayer, AdminPlayerDetails, AdminPlayerResponse, AdminPlayersResponse, BarnView, CoopView } from "../shared/types";
+import { dateOf } from "../game/calendar";
+import { fieldView, type SlotRow } from "../game/farming";
+import { SKILL_IDS, levelProgress, levelSum, skillView } from "../game/skills";
+import { BARN, COOP, buildingsView } from "./barns";
+import { battleView } from "./battle";
+import { handView } from "./casino";
+import { dogsView } from "./dogs";
+import { skillXps } from "./skills";
 
 // The admin panel, docs/specs/051-admin-panel.md. Mounted at /api/v1/admin behind the session
 // check; every call also needs the session's farm to be an admin (set on the server only). Unlike
@@ -65,22 +73,62 @@ const toPlayer = (r: PlayerRow): AdminPlayer => ({
       : { dayCount: r.dayCount!, energy: r.energy!, health: r.health!, plots: r.plots!, barns: r.barns!, coops: r.coops! },
 });
 
+/**
+ * Spec 057: everything about a player, read with the game's own views and changing nothing (the
+ * field is read without clearing withered crops; fieldView leaves them out).
+ */
+async function detailsOf(c: Context<AuthEnv>, id: string): Promise<AdminPlayerDetails | null> {
+  const ch = await c.env.DB.prepare("select level, plots, day_count from characters where farm_id = ?").bind(id).first<{ level: number; plots: number; day_count: number }>();
+  if (!ch) return null;
+  const xp = await skillXps(c, id);
+  const month = dateOf(ch.day_count).month;
+  const [field, extra] = await Promise.all(
+    ["field_slots", "plot_slots"].map((t) =>
+      c.env.DB.prepare(`select slot, crop, planted_day as plantedDay, watered_days as wateredDays, last_watered_day as lastWateredDay from ${t} where farm_id = ?`)
+        .bind(id)
+        .all<SlotRow>(),
+    ),
+  );
+  const rows = [...field!.results, ...extra!.results];
+  const [barns, coops, dogs, battle, blackjack, letters] = await Promise.all([
+    buildingsView(c, id, BARN),
+    buildingsView(c, id, COOP),
+    dogsView(c, id),
+    battleView(c, id),
+    handView(c, id),
+    c.env.DB.prepare("select count(*) as n from mail where farm_id = ?").bind(id).first<{ n: number }>(),
+  ]);
+  return {
+    level: ch.level,
+    levelProgress: levelProgress(levelSum(xp)),
+    skills: SKILL_IDS.map((s) => skillView(s, xp[s] ?? 0)),
+    plots: Array.from({ length: ch.plots }, (_, i) => ({ plot: i + 1, slots: fieldView(rows, ch.day_count, month, i + 1) })),
+    barns: (barns!.barns as BarnView[]) ?? [],
+    coops: (coops!.coops as CoopView[]) ?? [],
+    dogs: dogs!.beds,
+    battle,
+    blackjack,
+    letters: letters?.n ?? 0,
+  };
+}
+
 async function playerAnswer(c: Context<AuthEnv>, id: string): Promise<AdminPlayerResponse | null> {
   const row = await c.env.DB.prepare(`${PLAYERS} where f.id = ?`).bind(id).first<PlayerRow>();
   if (!row) return null;
   const { results } = await c.env.DB.prepare("select item_id as itemId, quantity from inventory where farm_id = ?").bind(id).all<{ itemId: string; quantity: number }>();
-  return { player: toPlayer(row), items: inventoryView(results) };
+  return { player: toPlayer(row), items: inventoryView(results), details: await detailsOf(c, id) };
 }
 
 export function adminRoutes(now: () => number) {
   const routes = new Hono<AuthEnv>();
   routes.use("*", adminOnly());
 
-  // Every player, newest first; ?q= searches character and farm names.
+  // Every player, last played first (spec 057; never played last, newest first); ?q= searches
+  // character and farm names.
   routes.get("/players", async (c) => {
     const q = (c.req.query("q") ?? "").trim().toLowerCase().slice(0, 40);
     const where = q ? " where ch.user_name_key like ?1 or lower(fp.name) like ?1" : "";
-    const stmt = c.env.DB.prepare(`${PLAYERS}${where} order by f.created_at desc limit 500`);
+    const stmt = c.env.DB.prepare(`${PLAYERS}${where} order by lastExpires is null, lastExpires desc, f.created_at desc limit 500`);
     const { results } = await (q ? stmt.bind(`%${q.replace(/[%_]/g, "")}%`) : stmt).all<PlayerRow>();
     const body: AdminPlayersResponse = { players: results.map(toPlayer) };
     return c.json(body);

@@ -327,7 +327,7 @@ export const PAGES: Record<Page, PageConfig> = {
   slots: { info: SLOTS_INFO, iconSrc: menuIcon("slots"), parent: "lola" },
   blackjack: { info: BLACKJACK_INFO, iconSrc: menuIcon("blackjack"), parent: "lola" },
   // Spec 051: the admin panel, for admins only.
-  admin: { info: ADMIN, iconSrc: menuIcon("settings"), parent: "player" },
+  admin: { info: ADMIN, iconSrc: menuIcon("admin"), parent: "player" }, // spec 057: its own icon
   "admin-player": { info: { name: "Player", aboutLabel: "About this page", info: "One player's game data and Bag. Add or remove items below; every change is logged." }, iconSrc: menuIcon("settings"), parent: "admin" },
   "admin-log": { info: { name: "Recent changes", aboutLabel: "About Recent changes", info: "Every add and remove an admin has made, newest first. It can't be edited here." }, iconSrc: menuIcon("settings"), parent: "admin" },
   barns: { info: BARNS, iconSrc: menuIcon("barns"), parent: "farm" }, // spec 045

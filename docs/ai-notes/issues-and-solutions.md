@@ -1,5 +1,12 @@
 # Issues and solutions
 
+## 2026-12-19: carpenter-and-barns "the cost and what you have" can time out under full load
+
+- **Problem:** in a full `npm run test:coverage` run, this frontend test failed once (it waits on
+  several screens and a confirm); alone, and on the next full run, it passed.
+- **What to do:** rerun before chasing it. If it fails twice in a row, it's real. If it keeps
+  flaking, give its waits a longer timeout rather than skipping it.
+
 ## Applying a migration to the live database from the sandbox (2026-12-19)
 
 - Use `mcp__Cloudflare__execute` (ToolSearch "select:mcp__Cloudflare__execute"), POST

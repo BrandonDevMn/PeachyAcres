@@ -74,6 +74,12 @@ function take(c: Context<AuthEnv>, farmId: string, mark: string, itemId: string,
 
 const NAMES = { "oak-wood": "Oak Wood", gold: "Gold" } as const;
 
+/** Spec 057: a farm's dog beds as the player sees them, for the admin panel (read-only). */
+export async function dogsView(c: Context<AuthEnv>, farmId: string): Promise<DogsResponse | null> {
+  const farm = await farmOf(c, farmId);
+  return farm ? view(farm) : null;
+}
+
 export function dogRoutes(now: () => number, randomInt: RandomInt) {
   const routes = new Hono<AuthEnv>();
 

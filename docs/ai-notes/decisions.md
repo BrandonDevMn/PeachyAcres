@@ -2,6 +2,14 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-19: Spec 057 admin player details
+
+- User: show all the new player info, read-only; last played as a date and time in the phone's
+  time zone; list last played first; a player's page in 5 tabs (Summary, Bag, Skills, Farm,
+  Animals); Admin gets its own icon (their art).
+- Claude's calls: no action history (nothing new stored); the details reuse the player's own
+  views, read without side effects (withered crops aren't cleared by an admin looking).
+
 ## 2026-12-19: Spec 056 Cavaliers
 
 - User: Walter builds dog beds, Daisy sells Cavaliers; adventures come back at once, cost 5

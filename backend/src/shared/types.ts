@@ -587,6 +587,26 @@ export interface AdminPlayersResponse {
 export interface AdminPlayerResponse {
   player: AdminPlayer;
   items: import("./items").InventoryItem[];
+  /** Spec 057: everything else about the player, read-only; null without a character. */
+  details?: AdminPlayerDetails | null;
+}
+
+/** Spec 057: a player as their own game sees them, for the admin panel. */
+export interface AdminPlayerDetails {
+  level: number;
+  levelProgress: { sum: number; next: number };
+  skills: SkillView[];
+  /** Every plot and its 10 slots (spec 044). */
+  plots: { plot: number; slots: FieldSlot[] }[];
+  barns: BarnView[];
+  coops: CoopView[];
+  dogs: DogsResponse["beds"];
+  /** A battle in progress (spec 039), or null. */
+  battle: Battle | null;
+  /** An open Blackjack hand (spec 055), or null; the dealer's second card stays hidden. */
+  blackjack: BlackjackHand | null;
+  /** Letters waiting in the Mailbox (spec 043). */
+  letters: number;
 }
 
 /** POST /api/v1/admin/players/:id/items: add (positive) or remove (negative) an item. */

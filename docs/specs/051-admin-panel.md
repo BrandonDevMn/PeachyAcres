@@ -3,6 +3,8 @@
 **Status:** Built (2026-12-19; on-device check pending)
 **Last updated:** 2026-12-19
 
+> **Changed by 057** (2026-12-19): the list is last played first with the level; times show the date and time in the phone's time zone; a player's page has Summary, Bag, Skills, Farm and Animals tabs (read-only but for the Bag); Admin has its own icon.
+
 ## Goal
 
 An admin can see every player and add or remove items in their Bag.
