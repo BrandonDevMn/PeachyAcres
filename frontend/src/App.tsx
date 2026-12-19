@@ -22,6 +22,7 @@ import { BONNIE } from "./community";
 import FieldScreen, { FarmBanner, forgetField } from "./components/FieldScreen";
 import PlotsScreen from "./components/PlotsScreen";
 import TownGrid from "./components/TownGrid";
+import FarmEditSheet from "./components/FarmEditSheet";
 import CarpenterScreen from "./components/CarpenterScreen";
 import { BarnScreen, BarnsScreen } from "./components/BarnsScreen";
 import { WALTER_SAYS } from "./carpenter";
@@ -107,6 +108,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // Spec 045: the barn page that's open, and how many barns (the Barns row shows from the first).
   const [barn, setBarn] = useState(1);
   const [barnCount, setBarnCount] = useState(0);
+  // Spec 049: the farm's editor, from the banner.
+  const [editingFarm, setEditingFarm] = useState(false);
   // Spec 031 rule 4: four tabs, each on its own page.
   const [tab, setTab] = useState<Tab>("explore");
   const [pages, setPages] = useState<Record<Tab, Page>>(TAB_ROOT);
@@ -577,7 +580,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           ) : page === "inventory" ? (
             <InventoryGrid onOffline={goOffline} onItems={showItems} onGo={go} />
           ) : page === "profile" ? (
-            <ProfileScreen player={player!} farm={farm} onSaved={setPlayer} onFarmSaved={setFarm} onOffline={goOffline} />
+            <ProfileScreen player={player!} onSaved={setPlayer} onOffline={goOffline} />
           ) : page === "settings" ? (
             <SettingsScreen onInfo={() => go("info")} onDeleted={onDeleted} onOffline={goOffline} />
           ) : page === "info" ? (
@@ -651,7 +654,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           ) : page === "farm" ? (
             <>
               {/* Spec 044: the banner, then Plots, Sleep and the Mailbox. */}
-              <FarmBanner farm={farm ?? undefined} month={player!.date?.month ?? "sprong"} />
+              <FarmBanner farm={farm ?? undefined} month={player!.date?.month ?? "sprong"} onEdit={farm ? () => setEditingFarm(true) : undefined} />
+              {editingFarm && farm && <FarmEditSheet farm={farm} onSaved={setFarm} onClosed={() => setEditingFarm(false)} onOffline={goOffline} />}
               <ul aria-label="Farm" className="flex flex-col gap-3">
                 <li>
                   <MenuItemRow

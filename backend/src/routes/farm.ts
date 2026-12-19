@@ -73,11 +73,12 @@ export function farmRoutes(now: () => number, randomInt: RandomInt) {
     return c.json(body, 201);
   });
 
-  // Spec 047: rename the farm (Profile). Your own current name counts as free.
+  // Spec 047: rename the farm; spec 049: from the Farm page, and the picture too (optional).
+  // Your own current name counts as free.
   routes.patch("/", async (c) => {
     const db = getDb(c.env.DB);
     const farmId = c.get("farmId");
-    let input: { name?: unknown };
+    let input: { name?: unknown; iconId?: unknown };
     try {
       input = await c.req.json();
     } catch {
@@ -85,14 +86,16 @@ export function farmRoutes(now: () => number, randomInt: RandomInt) {
     }
     const name = checkedName(c, input.name);
     if (name instanceof Response) return name;
+    if (input.iconId !== undefined && !isFarmIconId(input.iconId)) return apiError(c, 400, "invalid_icon", "Bad icon");
     const current = await profileOf(db, farmId);
     if (!current) return apiError(c, 404, "not_found", "No farm yet");
+    const iconId = (input.iconId as string | undefined) ?? current.iconId;
     try {
-      await db.update(farmProfiles).set({ name, nameKey: nameKey(name) }).where(eq(farmProfiles.farmId, farmId));
+      await db.update(farmProfiles).set({ name, nameKey: nameKey(name), iconId }).where(eq(farmProfiles.farmId, farmId));
     } catch {
       return apiError(c, 409, "name_taken", TAKEN_TEXT, { suggestion: await unusedFarmName(db) });
     }
-    const body: FarmResponse = { farm: { name, iconId: current.iconId } };
+    const body: FarmResponse = { farm: { name, iconId } };
     return c.json(body);
   });
 

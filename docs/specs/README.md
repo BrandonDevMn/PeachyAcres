@@ -69,7 +69,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [046 Peachyville as a grid](046-town-grid.md) | Built (on-device check pending) |
 | [047 Typed names](047-typed-names.md) | Built (on-device check pending) |
 | [048 Livestock](048-livestock.md) | Draft |
-| [049 Edit your farm](049-edit-farm.md) | Draft |
+| [049 Edit your farm](049-edit-farm.md) | Built (on-device check pending) |
 
 ## Process
 

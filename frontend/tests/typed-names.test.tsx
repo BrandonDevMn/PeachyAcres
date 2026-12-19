@@ -5,7 +5,6 @@ import { renameFarm, saveFarm } from "../src/api";
 import CharacterScreen from "../src/components/CharacterScreen";
 import FarmScreen from "../src/components/FarmScreen";
 import { typedNameError } from "../src/components/NameField";
-import ProfileScreen from "../src/components/ProfileScreen";
 
 // Covers docs/specs/047-typed-names.md (browser side). The server checks the same rules.
 
@@ -100,55 +99,6 @@ describe("Farm names", () => {
     await userEvent.type(box, "Cloud Nine");
     await userEvent.click(screen.getByRole("button", { name: "Move in" }));
     await waitFor(() => expect(done).toHaveBeenCalled());
-  });
-
-  it("Profile: rename the farm", async () => {
-    const onFarmSaved = vi.fn();
-    const fetch = server({
-      "PATCH /api/v1/me/farm": () => Response.json({ farm: { name: "Cloud Nine", iconId: "cottage" } }),
-      "GET /api/v1/me/farm/name-suggestion": () => Response.json({ name: "Wren Hollow" }),
-    });
-    render(
-      <ProfileScreen
-        player={{ userName: "SunnyPeach42", iconId: "fox" }}
-        farm={{ name: "Bramble Farm", iconId: "cottage" }}
-        onSaved={() => {}}
-        onFarmSaved={onFarmSaved}
-        onOffline={() => {}}
-      />,
-    );
-    const box = screen.getByLabelText("Your farm's name");
-    expect(box).toHaveValue("Bramble Farm");
-    const saveFarm = screen.getByRole("button", { name: "Save farm name" });
-    expect(saveFarm).toBeDisabled();
-    await userEvent.click(screen.getByRole("button", { name: "Suggest a farm name" }));
-    expect(await screen.findByDisplayValue("Wren Hollow")).toBeInTheDocument();
-    await userEvent.clear(box);
-    await userEvent.type(box, "Cloud  Nine");
-    await userEvent.click(saveFarm);
-    expect(await screen.findByText("Farm name saved.")).toBeInTheDocument();
-    expect(onFarmSaved).toHaveBeenCalledWith({ name: "Cloud Nine", iconId: "cottage" });
-    expect(fetch).toHaveBeenCalledWith("/api/v1/me/farm", expect.objectContaining({ method: "PATCH", body: JSON.stringify({ name: "Cloud  Nine" }) }));
-  });
-
-  it("Profile: a taken farm name says so; no farm, no farm section", async () => {
-    server({ "PATCH /api/v1/me/farm": () => refuse("name_taken", "That name is taken", 409) });
-    const view = render(<ProfileScreen player={{ userName: "SunnyPeach42", iconId: "fox" }} farm={{ name: "Bramble Farm", iconId: "cottage" }} onSaved={() => {}} onOffline={() => {}} />);
-    await userEvent.type(screen.getByLabelText("Your farm's name"), "s");
-    await userEvent.click(screen.getByRole("button", { name: "Save farm name" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("That name is taken");
-    view.unmount();
-    render(<ProfileScreen player={{ userName: "SunnyPeach42", iconId: "fox" }} farm={null} onSaved={() => {}} onOffline={() => {}} />);
-    expect(screen.queryByLabelText("Your farm's name")).not.toBeInTheDocument();
-  });
-
-  it("Profile: a failed rename goes offline", async () => {
-    const offline = vi.fn();
-    server({ "PATCH /api/v1/me/farm": () => new Response("", { status: 500 }) });
-    render(<ProfileScreen player={{ userName: "SunnyPeach42", iconId: "fox" }} farm={{ name: "Bramble Farm", iconId: "cottage" }} onSaved={() => {}} onOffline={offline} />);
-    await userEvent.type(screen.getByLabelText("Your farm's name"), "s");
-    await userEvent.click(screen.getByRole("button", { name: "Save farm name" }));
-    await waitFor(() => expect(offline).toHaveBeenCalled());
   });
 
   it("the calls", async () => {

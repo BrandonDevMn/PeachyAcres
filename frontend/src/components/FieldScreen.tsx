@@ -75,10 +75,21 @@ export const NO_ENERGY = "Out of energy. Sleep to fill it up.";
 type Answer = { kind: "done"; slots: FieldSlot[]; items?: InventoryItem[]; toast?: Toast; say?: string } | { kind: "refused"; message: string };
 
 /** Spec 032 rule 6: the farm's banner, with the season. Also leads the Farm page (spec 044). */
-export function FarmBanner({ farm, month, headingId }: { farm?: { iconId: string }; month: Month; headingId?: string }) {
+export function FarmBanner({
+  farm,
+  month,
+  headingId,
+  onEdit,
+}: {
+  farm?: { iconId: string };
+  month: Month;
+  headingId?: string;
+  /** Spec 049: the banner opens the farm's editor, with a pencil to say so. */
+  onEdit?: () => void;
+}) {
   const crop = cropFor(month);
-  return (
-    <div data-testid="farm-banner" className={`flex items-center gap-3 rounded-2xl p-3 shadow-sm ${FARM_TINT[farm?.iconId ?? ""] ?? FARM_TINT.cottage}`}>
+  const banner = (
+    <div data-testid="farm-banner" className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left shadow-sm ${FARM_TINT[farm?.iconId ?? ""] ?? FARM_TINT.cottage}`}>
       {farm && <img src={farmIcon(farm.iconId)} alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-xl bg-peach-100" />}
       <div className="min-w-0">
         {/* The farm's name is the HUD's title, so the banner leads with the season. */}
@@ -87,7 +98,18 @@ export function FarmBanner({ farm, month, headingId }: { farm?: { iconId: string
         </h2>
         <p className="text-sm text-bark/80">{crop ? crop.about : "Nothing grows until Spring."}</p>
       </div>
+      {onEdit && (
+        <span aria-hidden="true" data-testid="edit-pencil" className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/80 text-lg">
+          ✏️
+        </span>
+      )}
     </div>
+  );
+  if (!onEdit) return banner;
+  return (
+    <button type="button" aria-label="Edit your farm" onClick={onEdit} className="block min-h-11 min-w-11 w-full rounded-2xl">
+      {banner}
+    </button>
   );
 }
 

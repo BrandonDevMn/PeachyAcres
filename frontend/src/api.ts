@@ -364,9 +364,9 @@ export async function saveFarm(name: string, iconId: string): Promise<{ saved: t
   return { saved: true };
 }
 
-/** Renames the farm (spec 047, on Profile), or the server's words if it refuses the name. */
-export async function renameFarm(name: string): Promise<{ saved: FarmProfile } | { refused: string }> {
-  const res = await apiFetch("/me/farm", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ name }) });
+/** Renames the farm and, if given, changes its picture (specs 047 and 049), or the server's words if it refuses the name. */
+export async function renameFarm(name: string, iconId?: string): Promise<{ saved: FarmProfile } | { refused: string }> {
+  const res = await apiFetch("/me/farm", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(iconId ? { name, iconId } : { name }) });
   const refused = await nameRefusal(res);
   if (refused) return { refused };
   if (!res.ok) throw new Error(`Renaming the farm failed: ${res.status}`);

@@ -45,7 +45,7 @@ Migration 0012 (applied live 2026-12-19 before the code): `farm_profiles.name_ke
 - [x] AC-2: Both are unique ignoring capitals and spacing; your own name counts as free.
 - [x] AC-3: Setup and Profile have a text box and a dice; the problem shows as you type; the
   server's refusal shows until the name changes; "Don't use your real name." under the box.
-- [x] AC-4: Profile can rename the farm.
+- [x] AC-4: Profile can rename the farm. (Moved to the Farm page by spec 049.)
 
 Tests: `backend/tests/game/typed-names.test.ts`, `backend/tests/routes/typed-names.test.ts`,
 `frontend/tests/typed-names.test.tsx`; older name tests updated to the new rules.
