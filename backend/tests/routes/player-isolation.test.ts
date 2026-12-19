@@ -115,6 +115,9 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/marnie/purchases", a: "full", body: () => ({ itemId: "bone" }) },
   // Spec 039. A has no battle; B's must stay untouched.
   { method: "GET", path: "/api/v1/me/battle", a: "full" },
+  // Spec 045: building a barn spends only A's wood, stone and Gold.
+  { method: "GET", path: "/api/v1/me/barns", a: "full" },
+  { method: "POST", path: "/api/v1/me/barns", a: "full", body: () => ({ barn: 1 }) },
   // Spec 047: renaming A's farm leaves B's alone.
   { method: "PATCH", path: "/api/v1/me/farm", a: "full", body: () => ({ name: `Renamed ${++renames}` }) },
   // Spec 044: plots. Buying one spends only A's Gold.

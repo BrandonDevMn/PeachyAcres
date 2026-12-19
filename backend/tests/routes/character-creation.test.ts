@@ -159,6 +159,8 @@ describe("AC-5 (data): no personal data", () => {
       "day_count",
       "plots", // spec 044
       "plots_mark", // spec 044
+      "barns", // spec 045
+      "barns_mark", // spec 045
     ]);
   });
 });

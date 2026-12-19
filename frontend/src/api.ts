@@ -21,7 +21,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import type { InventoryItem } from "@shared/items";
@@ -248,6 +248,22 @@ const onPlot = (plot: number) => (plot === 1 ? {} : { plot });
 export const plantSlot = (slot: number, plot = 1) => fieldAction<PlantingResponse>("plantings", { slot, ...onPlot(plot) });
 export const waterSlots = (slot?: number, plot = 1) => fieldAction<WateringResponse>("waterings", { ...(slot === undefined ? {} : { slot }), ...onPlot(plot) });
 export const harvestSlot = (slot: number, plot = 1) => fieldAction<HarvestResponse>("harvests", { slot, ...onPlot(plot) });
+
+// Barns, docs/specs/045-carpenter-and-barns.md.
+
+export async function getBarns(): Promise<BarnsResponse> {
+  const res = await apiFetch("/me/barns");
+  if (!res.ok) throw new Error(`Barns failed: ${res.status}`);
+  return (await res.json()) as BarnsResponse;
+}
+
+/** Build the next barn, named so a repeated tap can't build two: the new list and Bag, or the refusal. */
+export async function buildBarn(barn: number): Promise<{ kind: "built"; answer: BarnBuildResponse } | { kind: "refused"; message: string }> {
+  const res = await post("/me/barns", { barn });
+  if (res.status === 409) return { kind: "refused", message: ((await res.json()) as ApiErrorBody).error.message };
+  if (!res.ok) throw new Error(`Building a barn failed: ${res.status}`);
+  return { kind: "built", answer: (await res.json()) as BarnBuildResponse };
+}
 
 // Plots, docs/specs/044-plots.md.
 

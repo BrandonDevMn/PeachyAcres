@@ -1,6 +1,6 @@
 # 045 The carpenter and barns
 
-**Status:** Draft
+**Status:** Built (2026-12-19; on-device check pending)
 **Last updated:** 2026-12-19
 
 ## Goal
@@ -31,7 +31,7 @@ barn has 4 stalls and a feeding trough; animals and feed come in a later spec.
   bit more!"
 - Art (delivered): person-walter, menu-barns, barn-stall, barn-trough.
 
-## Rules (proposed, to confirm)
+## Rules (approved 2026-12-19)
 
 1. **Where:** the carpenter is a tile in Peachyville; Barns sits on the Farm page after Plots.
 2. **Building** takes the wood, stone and Gold and adds the barn in one step; short of any of
@@ -42,6 +42,25 @@ barn has 4 stalls and a feeding trough; animals and feed come in a later spec.
 4. **Data:** a `barns` count per character (0 to start). Stalls and the trough get their own
    tables when animals are designed.
 
-## Open questions
+## API
 
-1. Approve the proposed rules above.
+| Method | Path | Request | Response | Errors |
+| ------ | ---- | ------- | -------- | ------ |
+| GET | `/api/v1/me/barns` | | 200 `{ barns: [{ barn, stalls: [null x4], trough: 0 }], nextCost }` | 404 no character |
+| POST | `/api/v1/me/barns` | `{ barn }` (the next one) | 201 the same + `items` | 400, 404, 409 `already_have`, `not_enough` ("You need 40 more Stone, 100 more Gold.") |
+
+Migration 0013 (applied live 2026-12-19 before the code): `characters.barns` (0 for everyone) and
+`characters.barns_mark` (the build batch's mark).
+
+## Acceptance criteria
+
+- [x] AC-1: Walter McHammer is a town tile after Bonnie, with his bio, greeting and art.
+- [x] AC-2: Barn N costs 100 × 2^(N − 1) each of Oak Wood, Stone and Gold, no limit; building takes
+  all three and adds the barn together, after a confirm; a repeated tap builds one and charges once.
+- [x] AC-3: Short of anything, Build is greyed, each cost says what's missing, and Walter says his
+  short line; the server refuses with what's missing.
+- [x] AC-4: The Farm's Barns row appears after Plots once you have a barn; Barns lists "Barn N ·
+  0 of 4 stalls"; a barn's page shows 4 empty stalls, an empty trough and "Animals are coming soon."
+
+Tests: `backend/tests/game/carpenter-and-barns.test.ts`, `backend/tests/routes/carpenter-and-barns.test.ts`,
+`frontend/tests/carpenter-and-barns.test.tsx`.

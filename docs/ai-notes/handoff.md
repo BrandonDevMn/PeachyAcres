@@ -77,6 +77,10 @@ Last updated: 2026-12-19, end of the session. Update this file at the end of eve
 - **Spec 047 (built 2026-12-19):** typed names (shared/names.ts): 3-20 letters/numbers/spaces/-/',
   unique for characters and farms (farm_profiles.name_key, migration 0012 live), a short rude-word
   list, NameField with a dice; Profile renames the farm (PATCH /me/farm).
+- **Spec 045 (built 2026-12-19):** Walter McHammer (carpenter, town tile after Bonnie) builds barns:
+  100 Oak Wood + 100 Stone + 100 Gold, doubling, no limit, with a confirm. characters.barns
+  (migration 0013 live). Farm shows a Barns row after Plots once you own one; a barn has 4 empty
+  stalls and an empty trough. **Next:** animals and feed (not designed yet; ask the user).
 - **No more version numbers** (spec 009): builds are identified by an automatic stamp (build time
   + short commit) on Settings > Info. Latest work: Settings (Info, Source code link, Delete my
   character). API moved to /api/v1 with error codes and compatibility rules (spec 011, see
@@ -123,7 +127,7 @@ Last updated: 2026-12-19, end of the session. Update this file at the end of eve
   title; v0.12 Peachyville; v0.11 player page and menu pop-ups; v0.09 Crossroads, after setup
   (004), character (003) and passkey sign-in (002); v0.05 the pixel peach app icon; v0.04 removed
   the bottom menu. Issue 001 (iOS bottom gap) is closed: the strip is peach.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 691 frontend and 529 backend;
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 702 frontend and 538 backend;
   coverage 98.5% frontend, 99.4% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
 - The game has no gameplay yet. After sign-in, character and farm setup players land on the
   Crossroads (menu top bar: their icon left, small "Peachy Acres" above the menu name, menu icon

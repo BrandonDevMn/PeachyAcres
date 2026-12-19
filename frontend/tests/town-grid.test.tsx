@@ -36,6 +36,7 @@ describe("Peachyville as a grid", () => {
       "Timber McStump, Buys wood and woodland finds",
       "Marnie McKeepsake, Buys battle keepsakes",
       "Bonnie McTogether, Weekly town goals and medals",
+      "Walter McHammer, Builds barns for your farm", // spec 045
       "News Board, This month's blessing",
     ]);
     expect(tiles[0]!.querySelector("img")?.getAttribute("src")).toBe("/icons/person-gill.png");

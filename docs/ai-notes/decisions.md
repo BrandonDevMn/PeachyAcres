@@ -2,6 +2,14 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-19: Spec 045 Walter McHammer and barns
+
+- User: a carpenter (Walter McHammer, the user's character and art) builds barns; 100 Oak Wood,
+  100 Stone, 100 Gold, doubling, no limit; Barns menu like Plots, hidden until the first barn;
+  4 stalls and a trough, empty for now; a confirm first.
+- Claude's calls (approved): the build names the barn so a repeated tap can't build two; greyed
+  with what's missing; stalls and trough get their own tables when animals are designed.
+
 ## 2026-12-19: Specs 046 town grid and 047 typed names
 
 - User: Peachyville as a 2-column grid with picture, name and line. Typed names 3-20 letters,

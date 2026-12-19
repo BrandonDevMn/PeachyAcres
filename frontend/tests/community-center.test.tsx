@@ -77,8 +77,10 @@ describe("Bonnie McTogether in Peachyville", () => {
     await screen.findByRole("heading", { name: "Crossroads" });
     await userEvent.click(screen.getByRole("button", { name: "Go to Peachyville" }));
     const rows = within(screen.getByRole("list", { name: "People" })).getAllByRole("button");
-    expect(rows.map((r) => r.querySelector(".font-bold")?.textContent).slice(-3)).toEqual(["Marnie McKeepsake", "Bonnie McTogether", "News Board"]);
-    const row = rows.at(-2)!;
+    const names = rows.map((r) => r.querySelector(".font-bold")?.textContent);
+    expect(names.slice(names.indexOf("Marnie McKeepsake"), names.indexOf("Marnie McKeepsake") + 2)).toEqual(["Marnie McKeepsake", "Bonnie McTogether"]);
+    expect(names.at(-1)).toBe("News Board");
+    const row = rows[names.indexOf("Bonnie McTogether")]!;
     expect(row).toHaveTextContent("Weekly town goals and medals");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/person-bonnie.png");
     await userEvent.click(row);

@@ -4,6 +4,7 @@ import { authRoutes } from "./auth/routes";
 import { type AuthEnv, requireSession } from "./auth/session";
 import { blessingMonth, blessingRoutes } from "./routes/blessing";
 import { communityRoutes, mailRoutes } from "./routes/community";
+import { barnRoutes } from "./routes/barns";
 import { getDb } from "./db/client";
 import type { RandomInt } from "./game/character";
 import { apiError } from "./http/errors";
@@ -98,6 +99,7 @@ export function createApp(
   me.route("/community", communityRoutes(now)); // spec 043
   me.route("/mail", mailRoutes(now)); // spec 043
   me.route("/plots", plotRoutes()); // spec 044
+  me.route("/barns", barnRoutes()); // spec 045
   v1.route("/me", me);
 
   app.route("/api/v1", v1);

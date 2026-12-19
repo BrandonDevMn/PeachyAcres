@@ -57,6 +57,9 @@ export const characters = sqliteTable(
     // Plots owned, docs/specs/044-plots.md and migrations/0011_plots.sql.
     plots: integer("plots").notNull().default(1),
     plotsMark: text("plots_mark"),
+    // Barns built, docs/specs/045-carpenter-and-barns.md and migrations/0013_barns.sql.
+    barns: integer("barns").notNull().default(0),
+    barnsMark: text("barns_mark"),
   },
   (t) => [uniqueIndex("characters_user_name_key").on(t.userNameKey)],
 );

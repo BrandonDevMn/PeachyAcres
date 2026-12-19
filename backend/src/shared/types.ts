@@ -432,3 +432,29 @@ export interface MailTakeResponse {
   letters: Letter[];
   items: import("./items").InventoryItem[];
 }
+
+// Barns, docs/specs/045-carpenter-and-barns.md.
+
+/** One barn. Stalls are empty and the trough holds nothing until animals and feed exist. */
+export interface BarnView {
+  barn: number;
+  /** Always 4 stalls; null is an empty stall. */
+  stalls: null[];
+  /** Feed in the trough. */
+  trough: number;
+}
+
+/** GET /api/v1/me/barns. */
+export interface BarnsResponse {
+  barns: BarnView[];
+  /** What the next barn costs. */
+  nextCost: { "oak-wood": number; stone: number; gold: number };
+}
+
+/** POST /api/v1/me/barns: build the next barn, named so a repeated tap can't build two. */
+export interface BarnBuildRequest {
+  barn: number;
+}
+export interface BarnBuildResponse extends BarnsResponse {
+  items: import("./items").InventoryItem[];
+}

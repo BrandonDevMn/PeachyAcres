@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Character, FarmProfile, GameDate } from "@shared/types";
-import { InBattleError, getBattle, getMail, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import { InBattleError, getBarns, getBattle, getMail, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
 import type { Battle } from "@shared/types";
 import type { InventoryItem } from "@shared/items";
 import { TAB_ROOT, hidesTabs, tabOf, type Tab } from "./tabs";
 import { type FarmCounts, farmSubtitle, goldOf, plotStatus, todayLines, totalOf } from "./home";
 import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
-import { BACK_TO, PAGES, farmMenu, plotMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
+import { BACK_TO, PAGES, barnMenu, farmMenu, plotMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
 import { pondFor } from "@shared/ponds";
 import { characterIcon, enemyIcon, farmIcon, fieldIcon, itemIcon, menuIcon, personIcon } from "./icons";
 import ShareButton from "./components/ShareButton";
@@ -22,6 +22,9 @@ import { BONNIE } from "./community";
 import FieldScreen, { FarmBanner, forgetField } from "./components/FieldScreen";
 import PlotsScreen from "./components/PlotsScreen";
 import TownGrid from "./components/TownGrid";
+import CarpenterScreen from "./components/CarpenterScreen";
+import { BarnScreen, BarnsScreen } from "./components/BarnsScreen";
+import { WALTER_SAYS } from "./carpenter";
 import { fishingAt, foragingAt, miningAt } from "./activities";
 import { GILL_MCREEL, MARNIE_MCKEEPSAKE, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE, TIMBER_MCSTUMP } from "./merchants";
 import { woodlandFor } from "@shared/woodlands";
@@ -101,6 +104,9 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   };
   // Spec 044: the plot page that's open.
   const [plot, setPlot] = useState(1);
+  // Spec 045: the barn page that's open, and how many barns (the Barns row shows from the first).
+  const [barn, setBarn] = useState(1);
+  const [barnCount, setBarnCount] = useState(0);
   // Spec 031 rule 4: four tabs, each on its own page.
   const [tab, setTab] = useState<Tab>("explore");
   const [pages, setPages] = useState<Record<Tab, Page>>(TAB_ROOT);
@@ -224,10 +230,14 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   }, [status, page, showItems]);
 
   // Spec 044: the Farm page's Plots row counts every plot; a failed read leaves it plain.
+  // Spec 045: the Barns row shows once there is a barn.
   useEffect(() => {
     if (status !== "online" || page !== "farm") return;
     getPlots()
       .then((p) => setFarmCounts(Array.isArray(p?.plots) ? totalOf(p.plots) : null))
+      .catch(() => {});
+    getBarns()
+      .then((b) => setBarnCount(Array.isArray(b?.barns) ? b.barns.length : 0))
       .catch(() => {});
   }, [status, page]);
 
@@ -295,6 +305,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       ? farmMenu({ name: farm.name, iconSrc: farmIcon(farm.iconId) })
       : page === "plot"
         ? plotMenu(plot)
+      : page === "barn"
+        ? barnMenu(barn)
       : page === "pond"
         ? pondMenu(pond)
         : page === "tunnel"
@@ -581,6 +593,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 { icon: personIcon("timber"), name: "Timber McStump", line: "Buys wood and woodland finds", to: "timber" },
                 { icon: personIcon("marnie"), name: "Marnie McKeepsake", line: "Buys battle keepsakes", to: "marnie" },
                 { icon: personIcon("bonnie"), name: BONNIE.name, line: BONNIE.menuLine, to: "community" },
+                { icon: personIcon("walter"), name: WALTER_SAYS.name, line: WALTER_SAYS.menuLine, to: "walter" },
                 { icon: menuIcon("news-board"), name: "News Board", line: "This month's blessing", to: "news" },
               ]}
             />
@@ -599,6 +612,18 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               onOffline={goOffline}
               onToast={showToast}
             />
+          ) : page === "walter" ? (
+            <CarpenterScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
+          ) : page === "barns" ? (
+            <BarnsScreen
+              onOpen={(n) => {
+                setBarn(n);
+                go("barn");
+              }}
+              onOffline={goOffline}
+            />
+          ) : page === "barn" ? (
+            <BarnScreen key={barn} barn={barn} onOffline={goOffline} />
           ) : page === "plots" ? (
             <PlotsScreen
               gold={gold}
@@ -636,6 +661,17 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                     onClick={() => go("plots")}
                   />
                 </li>
+                {/* Spec 045: Barns, once there is one. */}
+                {barnCount > 0 && (
+                  <li>
+                    <MenuItemRow
+                      iconSrc={menuIcon("barns")}
+                      name="Barns"
+                      description={barnCount === 1 ? "1 barn" : `${barnCount} barns`}
+                      onClick={() => go("barns")}
+                    />
+                  </li>
+                )}
                 <li>
                   <MenuItemRow
                     iconSrc={menuIcon("sleep")}
