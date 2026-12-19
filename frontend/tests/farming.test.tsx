@@ -89,7 +89,7 @@ describe("AC-6: the field", () => {
     expect(slots[3]!.querySelector("img")?.getAttribute("src")).toBe("/icons/field-strawberry-ripe.png");
     expect(slots[3]).toHaveTextContent("★");
     expect(slots[3]).toHaveAccessibleName("Slot 4: Strawberry, ripe");
-    expect(screen.getByRole("heading", { name: "Strawberries grow in Sprong" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Strawberries grow in Spring" })).toBeInTheDocument();
     expect(screen.getByText(/Sweet, juicy berries/)).toBeInTheDocument();
   });
 
@@ -100,10 +100,10 @@ describe("AC-6: the field", () => {
     expect(slotPicture({ slot: 1, crop: "peach", wateredDays: 10, wateredToday: false, ripe: true })).toBe("peach-ripe");
   });
 
-  it("Winturr says the ground is frozen", async () => {
+  it("Winter says the ground is frozen", async () => {
     field(SLOTS.map((s) => empty(s.slot)), { dayCount: 95, year: 1, month: "winturr", day: 6 });
-    expect(await screen.findByRole("heading", { name: "Winturr: the ground is frozen" })).toBeInTheDocument();
-    expect(screen.getByText("Nothing grows until Sprong.")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Winter: the ground is frozen" })).toBeInTheDocument();
+    expect(screen.getByText("Nothing grows until Spring.")).toBeInTheDocument();
   });
 
   it("the farm page shows the field, then Sleep (spec 032 rule 10)", async () => {

@@ -77,7 +77,7 @@ describe("AC-4: seasons turn by sleeping", () => {
 });
 
 describe("AC-6: the new month's pond opens", () => {
-  it("after sleeping into Soomer, Puddlewick is closed and Sizzlewater is open", async () => {
+  it("after sleeping into Summer, Puddlewick is closed and Sizzlewater is open", async () => {
     const { cookie, farmId } = await sleeper();
     await env.DB.prepare("update characters set day_count = 29 where farm_id = ?").bind(farmId).run();
     await call(app, "POST", SLEEP, cookie);

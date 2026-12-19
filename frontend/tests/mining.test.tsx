@@ -151,9 +151,9 @@ describe("AC-7: a swing", () => {
     const server = fakeServer();
     await atTunnel();
     await waitFor(() => expect(mineButton()).toBeEnabled());
-    server.answer = () => Response.json({ error: { code: "out_of_season", message: "This tunnel is closed until Sprong." } }, { status: 409 });
+    server.answer = () => Response.json({ error: { code: "out_of_season", message: "This tunnel is closed until Spring." } }, { status: 409 });
     await userEvent.click(mineButton());
-    expect(await screen.findByText("This tunnel is closed until Sprong.")).toBeInTheDocument();
+    expect(await screen.findByText("This tunnel is closed until Spring.")).toBeInTheDocument();
   });
 
   it("a failed swing shows the offline screen", async () => {

@@ -34,7 +34,7 @@ describe("What they sell (specs 027 and 030)", () => {
     expect(stockPrice("gill", "fishing-pole", "fumble")).toBe(0);
   });
 
-  it("Petunia: this season's seeds at 10 Gold, none in Winturr", () => {
+  it("Petunia: this season's seeds at 10 Gold, none in Winter", () => {
     expect(SEED_PRICE).toBe(10);
     expect(stockFor("petunia", "sprong")).toEqual([
       { itemId: "watering-can", price: 0 },

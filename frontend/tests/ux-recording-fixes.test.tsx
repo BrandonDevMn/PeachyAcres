@@ -123,13 +123,13 @@ describe("AC-3: no flash on return", () => {
 });
 
 describe("AC-4: one date style", () => {
-  it("the Sleep pop-up says Sprong · Day 2 · Year 1", async () => {
+  it("the Sleep pop-up says Spring · Day 2 · Year 1", async () => {
     gameServer();
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
     await userEvent.click(screen.getByRole("button", { name: /Go to Bramble Farm/ }));
     await userEvent.click(await screen.findByRole("button", { name: /Sleep/ }));
-    expect(screen.getByRole("dialog")).toHaveTextContent("Your energy and health fill up, and it becomes Sprong · Day 2 · Year 1.");
+    expect(screen.getByRole("dialog")).toHaveTextContent("Your energy and health fill up, and it becomes Spring · Day 2 · Year 1.");
   });
 });
 

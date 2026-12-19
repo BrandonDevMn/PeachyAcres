@@ -56,6 +56,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [033 UX town, Bag and You](033-ux-town-bag-you.md) | Built (on-device check pending) |
 | [034 UX welcome, night, access](034-ux-welcome-night-access.md) | Built (on-device check pending) |
 | [035 UX recording fixes](035-ux-recording-fixes.md) | Built (on-device check pending) |
+| [036 Real season names](036-real-season-names.md) | Built (on-device check pending) |
 
 ## Process
 

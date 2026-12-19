@@ -32,15 +32,15 @@ function fakeServer(items: { itemId: string; quantity: number }[], stock = [{ it
 
 describe("AC-1: Petunia", () => {
   it("her bio and greeting lines", () => {
-    expect(PETUNIA.info).toContain("considers Winturr a personal insult");
+    expect(PETUNIA.info).toContain("considers Winter a personal insult");
     expect(PETUNIA_MCSPROUT.catchphrase).toBe("Lettuce do business!");
     expect(PETUNIA_MCSPROUT.greetings).toHaveLength(4);
   });
 
-  it("in Winturr she only says her Winturr line", async () => {
+  it("in Winter she only says her Winter line", async () => {
     fakeServer([], [{ itemId: "watering-can", price: 0 }]);
     render(<MerchantScreen merchant={PETUNIA_MCSPROUT} month="winturr" onOffline={() => {}} />);
-    expect(screen.getByTestId("merchant-says")).toHaveTextContent("Winturr. Ugh. Don't get me started. Come back in Sprong!");
+    expect(screen.getByTestId("merchant-says")).toHaveTextContent("Winter. Ugh. Don't get me started. Come back in Spring!");
     await screen.findByText(PETUNIA_MCSPROUT.empty);
   });
 });

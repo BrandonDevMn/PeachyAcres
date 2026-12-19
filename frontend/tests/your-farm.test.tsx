@@ -34,7 +34,7 @@ describe("AC-2: the farm menu", () => {
     await userEvent.click(goToFarm());
     expect(within(bar()).getByRole("heading", { name: "Bramble Farm" })).toBeInTheDocument();
     // Spec 019, in spec 031's HUD: the date under the title.
-    expect(within(bar()).getByText("Sprong · Day 1 · Year 1")).toBeInTheDocument();
+    expect(within(bar()).getByText("Spring · Day 1 · Year 1")).toBeInTheDocument();
     // Spec 031: the farm is the Farm tab's first page, so no back button; the tab has its picture.
     expect(within(bar()).queryByRole("button", { name: /Back to/ })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Farm" })).toHaveAttribute("aria-current", "page");

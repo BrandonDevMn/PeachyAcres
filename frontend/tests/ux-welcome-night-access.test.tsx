@@ -157,28 +157,28 @@ describe("AC-4: tap to wake", () => {
 describe("AC-5: the morning", () => {
   it("an ordinary day: the date only", () => {
     render(<Morning date={dateFromDayCount(8)} onStart={() => {}} />);
-    expect(screen.getByTestId("morning")).toHaveTextContent("Sprong · Day 9 · Year 1");
+    expect(screen.getByTestId("morning")).toHaveTextContent("Spring · Day 9 · Year 1");
     expect(screen.queryByTestId("new-season")).not.toBeInTheDocument();
   });
 
   it("a new season: its name, what is open and what grows", () => {
     render(<Morning date={dateFromDayCount(30)} onStart={() => {}} />);
     const news = screen.getByTestId("new-season");
-    expect(news).toHaveTextContent("A new season: Soomer!");
+    expect(news).toHaveTextContent("A new season: Summer!");
     expect(news).toHaveTextContent("Open now: Sizzlewater Pond and Sizzlepeak Tunnel");
     expect(news).toHaveTextContent("Peaches grow this season.");
     expect(news).not.toHaveTextContent("A new year");
     expect(news.querySelector("img")?.getAttribute("src")).toBe("/icons/month-soomer.png");
   });
 
-  it("Winturr is frozen; Sprong of a new year says so too", () => {
+  it("Winter is frozen; Spring of a new year says so too", () => {
     const { unmount } = render(<Morning date={dateFromDayCount(90)} onStart={() => {}} />);
     expect(screen.getByTestId("new-season")).toHaveTextContent("The ground is frozen this season.");
     unmount();
     render(<Morning date={dateFromDayCount(120)} onStart={() => {}} />);
     const news = screen.getByTestId("new-season");
     expect(news).toHaveTextContent("A new year: Year 2!");
-    expect(news).toHaveTextContent("A new season: Sprong!");
+    expect(news).toHaveTextContent("A new season: Spring!");
     expect(news).toHaveTextContent("Strawberries grow this season.");
   });
 });

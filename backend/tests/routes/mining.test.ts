@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/025-mining.md, AC-4 to AC-6 and AC-8 (server side). Everyone starts in Sprong,
+// Covers docs/specs/025-mining.md, AC-4 to AC-6 and AC-8 (server side). Everyone starts in Spring,
 // so the open tunnel is Sproutstone.
 
 const SWINGS = "/api/v1/me/mining/swings";
@@ -76,7 +76,7 @@ describe("AC-5: what stops a swing, nothing changes", () => {
     const { cookie, farmId } = await miner(app);
     const res = await call(app, "POST", SWINGS, cookie, { tunnelId: "shiverrock-tunnel" });
     expect(res.status).toBe(409);
-    expect(await res.json()).toEqual({ error: { code: "out_of_season", message: "This tunnel is closed until Winturr." } });
+    expect(await res.json()).toEqual({ error: { code: "out_of_season", message: "This tunnel is closed until Winter." } });
     expect(await state(farmId)).toEqual({ energy: 100 });
   });
 

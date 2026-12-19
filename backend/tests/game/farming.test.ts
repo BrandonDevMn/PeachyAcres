@@ -25,7 +25,7 @@ const row = (over: Partial<{ slot: number; crop: string; wateredDays: number; la
 });
 
 describe("Which crop grows when", () => {
-  it("Strawberries in Sprong, Peaches in Soomer, Pumpkins in Fumble, nothing in Winturr", () => {
+  it("Strawberries in Spring, Peaches in Summer, Pumpkins in Fall, nothing in Winter", () => {
     expect(cropFor("sprong")!.id).toBe("strawberry");
     expect(cropFor("soomer")!.id).toBe("peach");
     expect(cropFor("fumble")!.id).toBe("pumpkin");

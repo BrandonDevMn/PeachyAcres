@@ -18,7 +18,7 @@ import type { FieldResponse, HarvestResponse, PlantingResponse, WateringResponse
 // same batch check a "mark": a random id this request wrote into the rows it changed.
 
 const MESSAGES = {
-  out_of_season: "The ground is frozen. Nothing grows in Winturr.",
+  out_of_season: "The ground is frozen. Nothing grows in Winter.",
   slot_taken: "Something is already growing there.",
   no_watering_can: "You need a watering can. Petunia has one for you in Peachyville.",
   already_watered: "Already watered today.",

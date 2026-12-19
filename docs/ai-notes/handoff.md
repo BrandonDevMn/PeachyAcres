@@ -35,9 +35,12 @@ Last updated: 2026-12-19, end of the session. Update this file at the end of eve
   HUD, watering greys out at 0 energy, the field and shops remember their last rows (no flash),
   one date style, no double title on the welcome, the last find stays dimmed while casting, and
   the strip under the tab bar is terracotta like the top.
-- **Next, asked by the user:** rename the seasons to Spring, Summer, Fall, Winter (display names;
-  the API's month ids "sprong" and so on must stay, spec 011), and talk about how rare the
-  seasonal jewels are (today 1 in 12 swings: 51+ on the d100, then a 6 on the d6).
+- **Seasons are Spring, Summer, Fall, Winter (spec 036, 2026-12-18).** Only the names changed;
+  the ids `sprong`, `soomer`, `fumble`, `winturr` stay in the API, database and icon file names
+  (spec 011). Names live in `backend/src/shared/months.ts` for both sides.
+- **Mining rolls a d10 on a find (spec 025 change, 2026-12-18):** 10 is the jewel, so 1 in 20
+  swings (was 1 in 12). The swing answer adds `d10`; `d6` stays, always null, for old pages.
+  Fishing is unchanged (d6, 5 or 6 for the pond's fish).
 - **No more version numbers** (spec 009): builds are identified by an automatic stamp (build time
   + short commit) on Settings > Info. Latest work: Settings (Info, Source code link, Delete my
   character). API moved to /api/v1 with error codes and compatibility rules (spec 011, see
@@ -84,7 +87,7 @@ Last updated: 2026-12-19, end of the session. Update this file at the end of eve
   title; v0.12 Peachyville; v0.11 player page and menu pop-ups; v0.09 Crossroads, after setup
   (004), character (003) and passkey sign-in (002); v0.05 the pixel peach app icon; v0.04 removed
   the bottom menu. Issue 001 (iOS bottom gap) is closed: the strip is peach.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 578 frontend and 334 backend;
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 579 frontend and 336 backend;
   coverage 98.5% frontend, 99.4% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
 - The game has no gameplay yet. After sign-in, character and farm setup players land on the
   Crossroads (menu top bar: their icon left, small "Peachy Acres" above the menu name, menu icon

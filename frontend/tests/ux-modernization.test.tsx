@@ -110,7 +110,7 @@ describe("AC-2: the HUD", () => {
   it("shows where you are, the date, energy and health with numbers, and Gold", async () => {
     await atCrossroads();
     expect(within(bar()).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
-    expect(within(bar()).getByTestId("game-date")).toHaveTextContent("Sprong · Day 1 · Year 1");
+    expect(within(bar()).getByTestId("game-date")).toHaveTextContent("Spring · Day 1 · Year 1");
     expect(within(bar()).getByRole("meter", { name: "Energy" })).toHaveTextContent("80/100");
     expect(within(bar()).getByRole("meter", { name: "Health" })).toHaveTextContent("10/10");
     expect(await within(bar()).findByTestId("hud-gold")).toHaveAccessibleName("46 gold");
@@ -278,10 +278,10 @@ describe("AC-5: the Crossroads", () => {
     expect(within(bar()).getByRole("button", { name: "Back to Peachyville" })).toBeInTheDocument();
   });
 
-  it("in Winturr the farm is frozen and Today points at fishing", async () => {
+  it("in Winter the farm is frozen and Today points at fishing", async () => {
     await atCrossroads({ month: "winturr" });
     const farmTile = screen.getByRole("button", { name: "Go to Wren Farm" });
-    await waitFor(() => expect(farmTile).toHaveAccessibleDescription("Frozen for Winturr"));
+    await waitFor(() => expect(farmTile).toHaveAccessibleDescription("Frozen for Winter"));
     expect(screen.getByRole("button", { name: "Go fishing" })).toHaveAccessibleDescription("Shiverdeep Pond");
     const today = screen.getByRole("region", { name: "Today on the farm" });
     await userEvent.click(within(today).getByRole("button", { name: /The ground is frozen/ }));
@@ -313,7 +313,7 @@ describe("AC-5: the words, from real state", () => {
     expect(farmSubtitle(field(growing(1), growing(2)), "sprong")).toBe("2 crops need water");
     expect(farmSubtitle(field(growing(1)), "sprong")).toBe("1 crop needs water");
     expect(farmSubtitle(field(growing(1, { wateredToday: true })), "sprong")).toBe("All quiet");
-    expect(farmSubtitle(field(), "winturr")).toBe("Frozen for Winturr");
+    expect(farmSubtitle(field(), "winturr")).toBe("Frozen for Winter");
   });
 
   it("Today: at most three lines, watered crops and a full field leave theirs out", () => {

@@ -3,6 +3,9 @@
 **Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
+
+> **Changed:** Spec 036 (2026-12-18) renamed the seasons Spring, Summer, Fall and Winter. The ids (`sprong` and so on) stay in the API and the database.
+
 ## Goal
 
 Each player lives in their own time, separate from every other player and from real time. The

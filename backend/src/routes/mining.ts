@@ -8,6 +8,7 @@ import type { RandomInt } from "../game/character";
 import { SWING_ENERGY, findOutcome, rollSwing, swingRefusal, tunnelOf } from "../game/mining";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
+import { MONTH_NAMES } from "../shared/months";
 import type { Month, SwingResponse } from "../shared/types";
 import { spendEnergyAndAdd, statColumns } from "./energy-action";
 
@@ -15,7 +16,6 @@ import { spendEnergyAndAdd, statColumns } from "./energy-action";
 
 export const TOO_TIRED_TO_MINE = "Too tired to mine. You need 10 energy.";
 export const NO_PICKAXE = "You need a pickaxe.";
-const MONTH_NAMES: Record<Month, string> = { sprong: "Sprong", soomer: "Soomer", fumble: "Fumble", winturr: "Winturr" };
 
 export function miningRoutes(randomInt: RandomInt) {
   const routes = new Hono<AuthEnv>();

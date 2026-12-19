@@ -63,7 +63,7 @@ describe("AC-2: planting", () => {
     expect(await qty(farmId, "strawberry-seeds")).toBe(0);
   });
 
-  it("refuses: taken slot, no seed, Winturr, bad slot", async () => {
+  it("refuses: taken slot, no seed, Winter, bad slot", async () => {
     const { cookie, farmId } = await farmer({ "strawberry-seeds": 1 });
     await plant(cookie, 1);
     const taken = await plant(cookie, 1);
@@ -72,12 +72,12 @@ describe("AC-2: planting", () => {
     const noSeed = await plant(cookie, 2);
     expect(await noSeed.json()).toEqual({ error: { code: "no_seed", message: "You need Strawberry seeds. Petunia sells them in Peachyville." } });
     await setDay(farmId, 95);
-    expect(await (await plant(cookie, 5)).json()).toEqual({ error: { code: "out_of_season", message: "The ground is frozen. Nothing grows in Winturr." } });
+    expect(await (await plant(cookie, 5)).json()).toEqual({ error: { code: "out_of_season", message: "The ground is frozen. Nothing grows in Winter." } });
     expect((await plant(cookie, 11)).status).toBe(400);
     expect((await call(app, "POST", "/api/v1/me/field/plantings", cookie, "{nope")).status).toBe(400);
   });
 
-  it("only this season's seed works (Peach seeds in Sprong don't)", async () => {
+  it("only this season's seed works (Peach seeds in Spring don't)", async () => {
     const { cookie } = await farmer({ "peach-seeds": 3 });
     expect(((await (await plant(cookie, 1)).json()) as { error: { code: string } }).error.code).toBe("no_seed");
   });
@@ -175,7 +175,7 @@ describe("AC-4: ripening and harvesting", () => {
 });
 
 describe("AC-5: seasons", () => {
-  it("on the first day of Soomer the unripe strawberries are gone; ripe ones stay", async () => {
+  it("on the first day of Summer the unripe strawberries are gone; ripe ones stay", async () => {
     const { cookie, farmId } = await farmer({});
     await env.DB.batch([
       env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 1, 'strawberry', 20, 5, 28)").bind(farmId),

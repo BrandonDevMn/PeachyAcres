@@ -120,7 +120,7 @@ export const GILL: MenuInfo = {
 export const PETUNIA: MenuInfo = {
   name: "Petunia McSprout",
   aboutLabel: "About Petunia McSprout",
-  info: "A cheerful, eccentric gardener who sells seeds and buys freshly harvested crops. Petunia talks to her plants, gives her pumpkins names, and insists that gossip helps vegetables grow faster. She has a suspicious amount of dirt in her pockets and considers Winturr a personal insult.",
+  info: "A cheerful, eccentric gardener who sells seeds and buys freshly harvested crops. Petunia talks to her plants, gives her pumpkins names, and insists that gossip helps vegetables grow faster. She has a suspicious amount of dirt in her pockets and considers Winter a personal insult.",
 };
 
 export const SOURCE_CODE_URL = "https://github.com/BrandonDevMn/PeachyAcres";

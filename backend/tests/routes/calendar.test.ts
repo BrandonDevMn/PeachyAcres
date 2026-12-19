@@ -18,7 +18,7 @@ async function farmIdOf(cookie: string): Promise<string> {
 
 type Body = { character: { date: unknown } };
 
-describe("AC-1: everyone starts on Sprong 01, Year 01", () => {
+describe("AC-1: everyone starts on Spring 01, Year 01", () => {
   it("a new character is on day 0, stored", async () => {
     const cookie = await signedInFarm();
     const res = await call(app, "POST", PATH, cookie, { userName: "SunnyPeach42", iconId: "fox" });

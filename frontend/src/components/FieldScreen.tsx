@@ -184,9 +184,9 @@ export default function FieldScreen({
         <div className="min-w-0">
           {/* The farm's name is the HUD's title, so the banner leads with the season. */}
           <h2 id="your-field" className="font-rounded text-lg font-bold">
-            {crop ? `${crop.name} grow in ${MONTH_NAMES[month]}` : "Winturr: the ground is frozen"}
+            {crop ? `${crop.name} grow in ${MONTH_NAMES[month]}` : "Winter: the ground is frozen"}
           </h2>
-          <p className="text-sm text-bark/80">{crop ? crop.about : "Nothing grows until Sprong."}</p>
+          <p className="text-sm text-bark/80">{crop ? crop.about : "Nothing grows until Spring."}</p>
         </div>
       </div>
 
@@ -275,7 +275,7 @@ export default function FieldScreen({
                     <h2 id="slot-sheet-title" className="font-rounded text-xl font-bold">
                       Slot {openSlot.slot} is frozen
                     </h2>
-                    <p>The ground is frozen until Sprong.</p>
+                    <p>The ground is frozen until Spring.</p>
                     <button type="button" onClick={goTo("fishing")} className={secondary}>
                       Go fishing
                     </button>

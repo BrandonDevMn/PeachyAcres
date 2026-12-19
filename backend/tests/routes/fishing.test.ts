@@ -4,7 +4,7 @@ import { createApp } from "../../src/index";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
 // Covers docs/specs/020-fishing.md AC-4 to AC-7 and AC-10, and 021-seasonal-ponds.md AC-4 to AC-6
-// (server side). Everyone starts in Sprong, so the open pond is Puddlewick Pond.
+// (server side). Everyone starts in Spring, so the open pond is Puddlewick Pond.
 
 const CASTS = "/api/v1/me/fishing/casts";
 const CAST = { spotId: "puddlewick-pond" };
@@ -146,9 +146,9 @@ describe("021 AC-4: the pond's own fish", () => {
 
 describe("021 AC-5: another season's pond is closed", () => {
   it.each([
-    ["sizzlewater-pond", "Soomer"],
-    ["tumbleleaf-pond", "Fumble"],
-    ["shiverdeep-pond", "Winturr"],
+    ["sizzlewater-pond", "Summer"],
+    ["tumbleleaf-pond", "Fall"],
+    ["shiverdeep-pond", "Winter"],
   ])("%s: 409 out_of_season, nothing changes", async (spotId, month) => {
     const app = rolling(99, 6);
     const { cookie, farmId } = await angler(app);
@@ -158,7 +158,7 @@ describe("021 AC-5: another season's pond is closed", () => {
     expect(await state(farmId)).toEqual({ energy: 100, trout: 0, dayCount: 0 });
   });
 
-  it("in Fumble, Tumbleleaf is open and Puddlewick is not", async () => {
+  it("in Fall, Tumbleleaf is open and Puddlewick is not", async () => {
     const app = rolling(90, 6);
     const { cookie, farmId } = await angler(app);
     await env.DB.prepare("update characters set day_count = 65 where farm_id = ?").bind(farmId).run();

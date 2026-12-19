@@ -7,7 +7,7 @@ import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
 /** A fresh character's energy and health, spec 018. */
 const FULL = { energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } };
-/** Sprong 01, Year 01, spec 019. */
+/** Spring 01, Year 01, spec 019. */
 const START = { dayCount: 0, year: 1, month: "sprong", day: 1 };
 
 // Covers docs/specs/003-character-creation.md, AC-1 to AC-3 and AC-5 to AC-8 (server side).

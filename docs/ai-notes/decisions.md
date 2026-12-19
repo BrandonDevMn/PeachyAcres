@@ -377,3 +377,11 @@ Newest first. Format: what we chose, why, and what we rejected.
   screen changed at once. The status bar area is a terracotta strip because the installed app's
   status bar text is always white; the iOS bottom strip is now the tab bar's cream. The HUD and
   Crossroads read the field and backpack on their own and never go offline if that fails.
+
+- **Season names vs ids (2026-12-18, spec 036).** The user renamed the seasons to Spring, Summer,
+  Fall, Winter. The month ids stay `sprong`, `soomer`, `fumble`, `winturr` because they are API
+  values (spec 011: never change a field's values in v1) and icon file names. Only shown names
+  changed, from one shared list.
+- **Mining's d10 (2026-12-18, spec 025).** The user made jewels rarer: a d10 instead of a d6
+  after a find, 10 for the jewel. The swing answer gained `d10`; `d6` stays and is always null so
+  old pages and the shape test keep working.

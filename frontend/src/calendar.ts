@@ -3,12 +3,9 @@ import type { GameDate, Month } from "@shared/types";
 // How the player's date reads, docs/specs/019-calendar.md rules 5 and 7. The server works out
 // the date; the app only names it.
 
-export const MONTH_NAMES: Record<Month, string> = {
-  sprong: "Sprong",
-  soomer: "Soomer",
-  fumble: "Fumble",
-  winturr: "Winturr",
-};
+// Spec 036: the names come from the shared list, so the app and the server say the same.
+export { MONTH_NAMES } from "@shared/months";
+import { MONTH_NAMES } from "@shared/months";
 
 const MONTH_ORDER: readonly Month[] = ["sprong", "soomer", "fumble", "winturr"];
 

@@ -74,7 +74,7 @@ describe("AC-2: the confirm sheet", () => {
     await atFarm();
     await userEvent.click(screen.getByRole("button", { name: /Sleep/ }));
     const sheet = screen.getByRole("dialog", { name: "Sleep until tomorrow?" });
-    expect(sheet).toHaveTextContent("Your energy and health fill up, and it becomes Soomer · Day 1 · Year 1.");
+    expect(sheet).toHaveTextContent("Your energy and health fill up, and it becomes Summer · Day 1 · Year 1.");
     expect(within(sheet).getByRole("button", { name: "Sleep" }).className).toContain("bg-peach-600");
     await userEvent.click(within(sheet).getByRole("button", { name: "Not now" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -99,12 +99,12 @@ describe("AC-5: the night, then the morning", () => {
     expect(Date.now() - started).toBeGreaterThanOrEqual(NIGHT_MS - 100);
     expect(screen.queryByTestId("night")).not.toBeInTheDocument();
     expect(within(morning).getByRole("heading", { name: "Good morning!" })).toBeInTheDocument();
-    expect(morning).toHaveTextContent("Sprong · Day 2 · Year 1"); // spec 034 rule 7
+    expect(morning).toHaveTextContent("Spring · Day 2 · Year 1"); // spec 034 rule 7
     expect(server.sleeps).toBe(1);
     await userEvent.click(within(morning).getByRole("button", { name: "Start the day" }));
     expect(screen.queryByTestId("morning")).not.toBeInTheDocument();
     expect(within(bar()).getByRole("heading", { name: "Bramble Farm" })).toBeInTheDocument();
-    expect(within(bar()).getByTestId("game-date")).toHaveTextContent("Sprong · Day 2 · Year 1");
+    expect(within(bar()).getByTestId("game-date")).toHaveTextContent("Spring · Day 2 · Year 1");
     expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("100/100");
   });
 
@@ -120,7 +120,7 @@ describe("AC-5: the night, then the morning", () => {
 });
 
 describe("AC-6: a new month opens a new pond", () => {
-  it("sleeping from Sprong 30 lists Sizzlewater Pond", async () => {
+  it("sleeping from Spring 30 lists Sizzlewater Pond", async () => {
     reduceMotion(true);
     fakeServer({ dayCount: 29 });
     await atFarm();

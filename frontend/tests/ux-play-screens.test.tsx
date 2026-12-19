@@ -225,7 +225,7 @@ describe("AC-6: the farm banner", () => {
     const banner = screen.getByTestId("farm-banner");
     expect(banner.className).toContain(tint);
     expect(banner.querySelector("img")?.getAttribute("src")).toBe(`/icons/farm-${iconId}.png`);
-    expect(within(banner).getByRole("heading", { name: "Strawberries grow in Sprong" })).toBeInTheDocument();
+    expect(within(banner).getByRole("heading", { name: "Strawberries grow in Spring" })).toBeInTheDocument();
     await screen.findByRole("list", { name: "Field" });
   });
 
@@ -239,7 +239,7 @@ describe("AC-6: the farm banner", () => {
     fieldServer(tenWith());
     render(<FieldScreen date={undefined} onStats={() => {}} onOffline={() => {}} />);
     expect(screen.getByTestId("farm-banner").querySelector("img")).toBeNull();
-    expect(screen.getByRole("heading", { name: "Strawberries grow in Sprong" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Strawberries grow in Spring" })).toBeInTheDocument();
     await screen.findByRole("list", { name: "Field" });
   });
 });
@@ -260,7 +260,7 @@ describe("AC-7: each slot's state", () => {
     expect((await slotButton(4)).className).toContain("ring-[#e0b23a]");
   });
 
-  it("Winturr slots are frosted, with a snowflake", async () => {
+  it("Winter slots are frosted, with a snowflake", async () => {
     farm(tenWith(), { date: WINTURR });
     const first = await slotButton(1);
     expect(first.dataset.state).toBe("frozen");
@@ -318,11 +318,11 @@ describe("AC-8: the slot's sheet", () => {
     expect(within(screen.getByRole("dialog", { name: "Strawberry is ready!" })).getByRole("button", { name: "Harvest" })).toBeInTheDocument();
   });
 
-  it("Winturr: frozen until Sprong, with fishing and mining", async () => {
+  it("Winter: frozen until Spring, with fishing and mining", async () => {
     const { onGo } = farm(tenWith(), { date: WINTURR });
     await userEvent.click(await slotButton(3));
     let sheet = screen.getByRole("dialog", { name: "Slot 3 is frozen" });
-    expect(sheet).toHaveTextContent("The ground is frozen until Sprong.");
+    expect(sheet).toHaveTextContent("The ground is frozen until Spring.");
     await userEvent.click(within(sheet).getByRole("button", { name: "Go fishing" }));
     expect(onGo).toHaveBeenLastCalledWith("fishing");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());

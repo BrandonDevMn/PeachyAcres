@@ -70,5 +70,5 @@ export const PETUNIA_MCSPROUT: Merchant = {
   empty: "No crops yet? Plant a few seeds and tell them something juicy!",
   listLabel: "Your crops",
   thanks: "Lettuce do business!",
-  winturr: "Winturr. Ugh. Don't get me started. Come back in Sprong!",
+  winturr: "Winter. Ugh. Don't get me started. Come back in Spring!",
 };

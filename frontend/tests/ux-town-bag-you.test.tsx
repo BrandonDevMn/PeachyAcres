@@ -165,23 +165,23 @@ describe("AC-4: categories", () => {
     expect(lines).toEqual({
       "fishing-pole": ["Tools", "From Gill McReel"],
       trout: ["Fish", "Caught at every season's pond"],
-      "bloom-bass": ["Fish", "Caught at Puddlewick Pond in Sprong"],
-      "sunburn-trout": ["Fish", "Caught at Sizzlewater Pond in Soomer"],
-      "pumpkin-perch": ["Fish", "Caught at Tumbleleaf Pond in Fumble"],
-      "frostbite-flounder": ["Fish", "Caught at Shiverdeep Pond in Winturr"],
+      "bloom-bass": ["Fish", "Caught at Puddlewick Pond in Spring"],
+      "sunburn-trout": ["Fish", "Caught at Sizzlewater Pond in Summer"],
+      "pumpkin-perch": ["Fish", "Caught at Tumbleleaf Pond in Fall"],
+      "frostbite-flounder": ["Fish", "Caught at Shiverdeep Pond in Winter"],
       pickaxe: ["Tools", "From Rocky McPebble"],
       stone: ["Stone and jewels", "Found in every season's tunnel"],
-      bloomstone: ["Stone and jewels", "Found in Sproutstone Tunnel in Sprong"],
-      "sunburst-ruby": ["Stone and jewels", "Found in Sizzlepeak Tunnel in Soomer"],
-      amberleaf: ["Stone and jewels", expect.stringMatching(/^Found in .* Tunnel in Fumble$/)],
-      "frost-sapphire": ["Stone and jewels", expect.stringMatching(/^Found in .* Tunnel in Winturr$/)],
+      bloomstone: ["Stone and jewels", "Found in Sproutstone Tunnel in Spring"],
+      "sunburst-ruby": ["Stone and jewels", "Found in Sizzlepeak Tunnel in Summer"],
+      amberleaf: ["Stone and jewels", expect.stringMatching(/^Found in .* Tunnel in Fall$/)],
+      "frost-sapphire": ["Stone and jewels", expect.stringMatching(/^Found in .* Tunnel in Winter$/)],
       "watering-can": ["Tools", "From Petunia McSprout"],
-      "strawberry-seeds": ["Seeds", "Petunia sells these in Sprong"],
-      "peach-seeds": ["Seeds", "Petunia sells these in Soomer"],
-      "pumpkin-seeds": ["Seeds", "Petunia sells these in Fumble"],
-      strawberry: ["Crops", "Grows in Sprong"],
-      peach: ["Crops", "Grows in Soomer"],
-      pumpkin: ["Crops", "Grows in Fumble"],
+      "strawberry-seeds": ["Seeds", "Petunia sells these in Spring"],
+      "peach-seeds": ["Seeds", "Petunia sells these in Summer"],
+      "pumpkin-seeds": ["Seeds", "Petunia sells these in Fall"],
+      strawberry: ["Crops", "Grows in Spring"],
+      peach: ["Crops", "Grows in Summer"],
+      pumpkin: ["Crops", "Grows in Fall"],
     });
     expect([buyerOf("trout"), buyerOf("stone"), buyerOf("peach"), buyerOf("pickaxe"), buyerOf("peach-seeds")]).toEqual(["gill", "rocky", "petunia", null, null]);
   });
@@ -195,7 +195,7 @@ describe("AC-5: an item's sheet", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Bloom Bass, 1" }));
     const sheet = screen.getByRole("dialog", { name: "Bloom Bass ×1" });
     expect(sheet).toHaveTextContent("Fish");
-    expect(within(sheet).getByTestId("item-origin")).toHaveTextContent("Caught at Puddlewick Pond in Sprong");
+    expect(within(sheet).getByTestId("item-origin")).toHaveTextContent("Caught at Puddlewick Pond in Spring");
     await waitFor(() => expect(within(sheet).getByTestId("item-price")).toHaveTextContent("Gill pays 20 Gold each"));
     await userEvent.click(within(sheet).getByRole("button", { name: "Sell at Gill's" }));
     expect(onGo).toHaveBeenCalledWith("gill");

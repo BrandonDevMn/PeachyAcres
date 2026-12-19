@@ -366,8 +366,8 @@ describe("021 AC-1: the pond follows the season", () => {
     reduceMotion(true);
     const server = fakeServer();
     await atPond();
-    server.castAnswer = () => Response.json({ error: { code: "out_of_season", message: "This pond is closed until Sprong." } }, { status: 409 });
+    server.castAnswer = () => Response.json({ error: { code: "out_of_season", message: "This pond is closed until Spring." } }, { status: 409 });
     await userEvent.click(fishButton());
-    expect(await screen.findByText("This pond is closed until Sprong.")).toBeInTheDocument();
+    expect(await screen.findByText("This pond is closed until Spring.")).toBeInTheDocument();
   });
 });

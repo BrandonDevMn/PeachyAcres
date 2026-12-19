@@ -8,6 +8,7 @@ import type { RandomInt } from "../game/character";
 import { CAST_ENERGY, castOutcome, castRefusal, pondOf, rollCast } from "../game/fishing";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
+import { MONTH_NAMES } from "../shared/months";
 import { spendEnergyAndAdd, statColumns } from "./energy-action";
 import type { CastResponse, Month } from "../shared/types";
 
@@ -17,7 +18,6 @@ import type { CastResponse, Month } from "../shared/types";
 export const TOO_TIRED_MESSAGE = "Too tired to fish. You need 10 energy.";
 export const NO_POLE_MESSAGE = "You need a fishing pole.";
 
-const MONTH_NAMES: Record<Month, string> = { sprong: "Sprong", soomer: "Soomer", fumble: "Fumble", winturr: "Winturr" };
 export const outOfSeasonMessage = (month: Month) => `This pond is closed until ${MONTH_NAMES[month]}.`;
 
 export function fishingRoutes(randomInt: RandomInt) {

@@ -22,7 +22,7 @@ export function farmSubtitle(field: readonly FieldSlot[], month: Month): string 
   if (ripe > 0) return `${plural(ripe, "crop", "crops")} ready`;
   const thirsty = thirstyCount(field);
   if (thirsty > 0) return `${plural(thirsty, "crop needs", "crops need")} water`;
-  return cropFor(month) ? "All quiet" : "Frozen for Winturr";
+  return cropFor(month) ? "All quiet" : "Frozen for Winter";
 }
 
 export interface TodayLine {
