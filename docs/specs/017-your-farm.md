@@ -3,6 +3,8 @@
 **Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
+> **Changed by 052** (2026-12-19): the farm is reached from the "Your farm" row or the ☰ menu, and Back goes to the Crossroads (no Farm tab).
+
 
 > **Changed:** Spec 031 (2026-12-19): the farm is the Farm tab's first page. On the Crossroads it is the "Your farm" tile (VoiceOver still reads "Go to {farm name}").
 

@@ -10,6 +10,8 @@ import { apiError } from "../http/errors";
 import type { ErrorCode } from "../shared/types";
 import { NAME_PROBLEM_TEXT, cleanName, nameProblem } from "../shared/names";
 import { statColumns } from "./energy-action";
+import { gainSince, totalXp, xpStatement } from "./skills";
+import { levelOf } from "../game/skills";
 
 // Farm buildings and their animals: barns and cows (specs 045 and 048), coops and chickens (spec
 // 050), one pattern described twice by KINDS below. Walter builds the buildings, Daisy sells the
@@ -371,7 +373,9 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
     targets = targets.slice(0, Math.floor(farm.character.energy! / MILK_ENERGY));
 
     const mark = randomToken();
-    const rolls = targets.map((row) => ({ row, ...milkRoll(randomInt, row.fed_day === farm.today) }));
+    // Spec 053: Ranching raises the chance; 1 XP per animal this request collects from.
+    const before = await totalXp(c, farmId, "ranching");
+    const rolls = targets.map((row) => ({ row, ...milkRoll(randomInt, row.fed_day === farm.today, levelOf(before)) }));
     // Per animal: mark it done if it wasn't and the energy is there; then the energy and any
     // product, only for one this request marked.
     const statements = rolls.flatMap(({ row, milk }) => {
@@ -382,6 +386,7 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
              and (select energy from characters where farm_id = ?1) >= ?5`,
         ).bind(farmId, row.id, mark, farm.today, MILK_ENERGY),
         c.env.DB.prepare(`update characters set energy = energy - ?4 where farm_id = ?1 and ${mine}`).bind(farmId, row.id, mark, MILK_ENERGY),
+        xpStatement(c, farmId, "ranching", `exists (select 1 from ${k.animals} where id = ?3 and farm_id = ?1 and ${k.doneMark} = ?4)`, row.id, mark),
         ...(milk
           ? [
               c.env.DB.prepare(
@@ -405,6 +410,7 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
       stats: toStats(statColumns(after.character), c.get("realMonth")),
       items: await backpack(c, farmId),
       [k.resultKey]: done,
+      skill: await gainSince(c, farmId, "ranching", before),
     });
   });
 

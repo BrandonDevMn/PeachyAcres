@@ -55,6 +55,8 @@ export interface CastResponse {
   stats: PlayerStats;
   /** Spec 039: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
   battle?: Battle;
+  /** Spec 053: the skill this earned XP in, after it. */
+  skill?: SkillGain;
 }
 
 // Gill McReel, docs/specs/023-gill-mcreel.md.
@@ -115,6 +117,8 @@ export interface SwingResponse {
   stats: PlayerStats;
   /** Spec 039: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
   battle?: Battle;
+  /** Spec 053: the skill this earned XP in, after it. */
+  skill?: SkillGain;
 }
 
 // Battles, docs/specs/039-battles.md.
@@ -160,6 +164,8 @@ export interface BattleTurnResponse {
   stats: PlayerStats;
   /** The backpack, after a win. */
   items?: import("./items").InventoryItem[];
+  /** Spec 053: the skill this earned XP in, after it. */
+  skill?: SkillGain;
 }
 
 // Foraging, docs/specs/037-foraging.md.
@@ -178,6 +184,8 @@ export interface ForageResponse {
   stats: PlayerStats;
   /** Spec 039: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
   battle?: Battle;
+  /** Spec 053: the skill this earned XP in, after it. */
+  skill?: SkillGain;
 }
 
 // Farming, docs/specs/029-farming.md.
@@ -239,11 +247,16 @@ export interface WateringResponse extends FieldResponse {
   stats: PlayerStats;
   /** How many slots this watering watered. */
   watered: number;
+  /** Spec 053: the skill this earned XP in, after it. */
+  skill?: SkillGain;
 }
 
 export interface HarvestResponse extends FieldResponse {
   items: import("./items").InventoryItem[];
+  /** The crops harvested: 1, or 2 on an abundant harvest's d3 of 3 (spec 053). */
   harvested: import("./items").InventoryItem;
+  /** Spec 053: whether the Farming roll made it an abundant harvest. */
+  abundant?: boolean;
 }
 
 // Sleep, docs/specs/022-sleep.md.
@@ -514,6 +527,8 @@ export interface MilkingResponse extends BarnsResponse {
   items: import("./items").InventoryItem[];
   /** Each cow milked this time, and whether it gave milk. */
   milked: { cowId: string; milk: boolean }[];
+  /** Spec 053: Ranching after this (1 XP per animal). */
+  skill?: SkillGain;
 }
 
 /** POST /api/v1/me/barns/troughs: fill a barn's trough (1 feed, 1 energy). */
@@ -621,4 +636,32 @@ export interface GatheringResponse extends CoopsResponse {
   stats: PlayerStats;
   items: import("./items").InventoryItem[];
   gathered: { chickenId: string; egg: boolean }[];
+  /** Spec 053: Ranching after this (1 XP per animal). */
+  skill?: SkillGain;
+}
+
+// Skills, docs/specs/053-skills.md.
+
+export const SKILL_IDS = ["fishing", "mining", "foraging", "farming", "ranching", "combat"] as const;
+export type SkillId = (typeof SKILL_IDS)[number];
+
+export interface SkillView {
+  skill: SkillId;
+  level: number;
+  /** XP into this level. */
+  xp: number;
+  /** XP this level takes (level × 10). */
+  xpToNext: number;
+  /** Success chance in percent: 49 + level, at most 100 (blessings not included). */
+  chance: number;
+}
+
+export interface SkillGain extends SkillView {
+  /** True when this action took the skill up a level. */
+  leveledUp: boolean;
+}
+
+/** GET /api/v1/me/skills. */
+export interface SkillsResponse {
+  skills: SkillView[];
 }

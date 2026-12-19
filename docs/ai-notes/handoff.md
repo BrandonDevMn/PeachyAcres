@@ -9,7 +9,7 @@ new AI (or person) can take over with no other context. Read it top to bottom, t
 
 Peachy Acres is a cozy, menu-based farming RPG (Farm RPG / Stardew style) played as an installed
 PWA on the user's iPhone. One Cloudflare Worker serves a Hono API (D1/SQLite via Drizzle) and a
-React + Vite + Tailwind frontend. Specs 001 to 052 are all **Built**; every change is spec-first,
+React + Vite + Tailwind frontend. Specs 001 to 053 are all **Built**; every change is spec-first,
 approved by the user, test-first, and pushed to `main`, which deploys automatically. Database
 migrations are **not** automatic: apply each one to the live database before pushing the code
 that needs it (see "Deploying" below).
@@ -34,7 +34,7 @@ that needs it (see "Deploying" below).
 - Cloudflare account `40b8194799ec216fe6625eb6b8432a08`; Worker `peachyacres`; Workers Build tag
   `937c6f64357b4c8ebec2cff4c798869d`; D1 database `peachy-acres`, id
   `925d34c6-b9f6-4aa4-8f76-fd7539ff40ee`. These are identifiers, not secrets.
-- **Applied live: migrations 0001 to 0016** (all of them, as of 2026-12-19).
+- **Applied live: migrations 0001 to 0017** (all of them, as of 2026-12-19; 0017 is skills).
 - Tests: 766 frontend, 593 backend; coverage about 98% each (thresholds 90%, 100% for
   `backend/src/game/**`). Typecheck clean.
 
@@ -106,11 +106,16 @@ Spec files in `docs/specs/` are the source of truth; `docs/specs/README.md` is t
   and eggs. 1 feed fills a building's trough; sleeping feeds the animals there; collecting is 1
   energy, once a day, 50% if fed, with the Milk pail. Names and moving between buildings.
 - **Farm editing (049):** tap the Farm banner (pencil) to change the farm's name and picture.
+- **Skills (053):** Fishing, Mining, Foraging, Farming (XP from watering; abundant harvest),
+  Ranching (cows and chickens), Combat (Run is a d100). 1 XP per try, L × 10 XP per level, no
+  cap, chance 49% + level (≤100), blessings add on top. You page section, "Mining Lv 3 · 51%" on
+  action screens, a level-up toast. Skill icons not drawn yet (existing icons stand in).
 - **Admin panel (051):** admins only (the `admins` table; brandon04), at the bottom of the You
   page: every player, their Bag, add/remove items (removals confirm), an audit log.
 
 ## Waiting on the user
 
+- **Skill icons**: six 48 × 48 pictures (art request sent in chat, 2026-12-19).
 - **Device check of the new UI (spec 052)**: the footer against the iPhone's bottom strip (issue
   001), the ☰ menu, nothing scrolls on the Crossroads, farm, You page and action screens.
 - **Device checks** of everything since spec 042 on the iPhone (News Board, Community Center and

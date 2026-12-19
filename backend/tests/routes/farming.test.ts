@@ -2,11 +2,11 @@ import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
-import { NOW, call, signedInFarm } from "../helpers/session";
+import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
 // Covers docs/specs/029-farming.md, AC-2 to AC-5 and AC-7 (server side).
 
-const app = createApp(() => NOW);
+const app = createApp(() => NOW, picks(0)); // spec 053: every harvest roll misses (1 crop)
 let farmers = 0;
 
 async function farmer(items: Record<string, number> = { "strawberry-seeds": 5, "watering-can": 1 }, energy = 100, day = 0) {

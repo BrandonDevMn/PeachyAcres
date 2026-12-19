@@ -3,6 +3,8 @@
 **Status:** Built (2026-12-18; on-device check pending; d10 change approved and built 2026-12-18)
 **Last updated:** 2026-12-18
 
+> **Changed by 052 and 053** (2026-12-19): spec 052: Go mining opens the season's tunnel directly; spec 053: a swing finds something on 49% + the Mining level and gives 1 Mining XP.
+
 ## Goal
 
 A second activity like fishing (specs 020 and 021): each season has its own mining tunnel. A swing

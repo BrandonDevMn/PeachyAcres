@@ -3,6 +3,8 @@
 **Status:** Built (2026-12-19; on-device check pending)
 **Last updated:** 2026-12-19
 
+> **Changed by 053** (2026-12-19): a fed chicken lays on 49% + the Ranching level; each chicken collected from gives 1 Ranching XP.
+
 ## Goal
 
 Coops for chickens, following the barn pattern (specs 045 and 048): Walter builds them, Daisy sells

@@ -3,6 +3,8 @@
 **Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
+> **Changed by 052 and 053** (2026-12-19): spec 052: The Woods opens the season's woodland directly; spec 053: a forage finds something on 49% + the Foraging level and gives 1 Foraging XP.
+
 ## Goal
 
 A third activity like mining (spec 025): each season has its own woodland. Foraging finds Oak

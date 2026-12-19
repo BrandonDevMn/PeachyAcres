@@ -2,6 +2,7 @@ import type { RandomInt } from "./character";
 import type { ItemId } from "../shared/items";
 import type { BattleEvent, BattleStatus, EnemyId, RealMonth } from "../shared/types";
 import { encounterUpTo } from "./blessings";
+import { successFrom } from "./skills";
 
 // Battles, docs/specs/039-battles.md. Pure: no I/O. Every number here is the user's (2026-12-18).
 
@@ -17,8 +18,8 @@ const AT: Record<Activity, EnemyId> = { mining: "rattlebones", fishing: "pond-se
 
 /** Every enemy's health. */
 export const ENEMY_HP = 6;
-/** The lowest d20 roll that escapes. */
-export const ESCAPE_FROM = 11;
+/** The lowest d100 roll that escapes at Combat level 1 (spec 053: Run is a d100, 1 lower per level). */
+export const ESCAPE_FROM = 51;
 
 /** Who you meet while doing an activity. Farming has none. */
 export const enemyAt = (activity: Activity): EnemyId => AT[activity];
@@ -45,6 +46,7 @@ export function resolveTurn(
   state: { enemy: EnemyId; enemyHp: number; health: number },
   action: "attack" | "run",
   r: RandomInt,
+  combatLevel = 1,
 ): TurnResult {
   const events: BattleEvent[] = [];
   let enemyHp = state.enemyHp;
@@ -56,7 +58,7 @@ export function resolveTurn(
       events.push({ type: "won", drop: ENEMIES[state.enemy].drop });
       return { enemyHp, health: state.health, status: "won", events };
     }
-  } else if (r(20) + 1 >= ESCAPE_FROM) {
+  } else if (r(100) + 1 >= successFrom(combatLevel)) {
     events.push({ type: "escaped" });
     return { enemyHp, health: state.health, status: "fled", events };
   } else {

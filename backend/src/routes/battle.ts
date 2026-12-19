@@ -8,6 +8,8 @@ import { apiError } from "../http/errors";
 import type { Battle, BattleEvent, BattleResponse, BattleTurnResponse, EnemyId, BattleStatus } from "../shared/types";
 import type { InventoryItem } from "../shared/items";
 import { statColumns } from "./energy-action";
+import { gainSince, totalXp, xpStatement } from "./skills";
+import { levelOf } from "../game/skills";
 
 // Battles, docs/specs/039-battles.md. The turn route is mounted at /api/v1/me/battle; the gathers
 // (fishing, mining, foraging) call battleCheck() and maybeStartBattle() below.
@@ -72,6 +74,8 @@ export async function maybeStartBattle(
         `insert into battles (id, farm_id, enemy, place_id, enemy_hp, enemy_hp_max, turn, status, created_at, updated_at)
            select ?, farm_id, ?, ?, ?, ?, 0, 'active', ?, ? from characters where farm_id = ? and energy >= ?`,
       ).bind(id, enemyAt(activity), placeId, ENEMY_HP, ENEMY_HP, at, at, farmId, cost),
+      // Spec 053: the try still earns its gather XP (only if the battle was saved).
+      xpStatement(c, farmId, activity, "exists (select 1 from battles where id = ?3)", id),
       c.env.DB.prepare(
         "update characters set energy = energy - ? where farm_id = ? and energy >= ? and exists (select 1 from battles where id = ?) returning *",
       ).bind(cost, farmId, cost, id),
@@ -79,7 +83,7 @@ export async function maybeStartBattle(
   } catch {
     return apiError(c, 409, "in_battle", IN_BATTLE); // another battle started first
   }
-  const row = results[1]!.results[0];
+  const row = results.at(-1)!.results[0];
   if (!row) return null; // no energy after all: the caller refuses as usual
   return {
     battle: { id, enemy: enemyAt(activity), placeId, enemyHp: ENEMY_HP, enemyHpMax: ENEMY_HP, turn: 0, status: "active" },
@@ -140,7 +144,8 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
 
     const character = await c.env.DB.prepare("select health from characters where farm_id = ?").bind(farmId).first<{ health: number }>();
     if (!character) return apiError(c, 404, "not_found", "No character yet");
-    const result = resolveTurn({ enemy: row.enemy, enemyHp: row.enemy_hp, health: character.health }, action as "attack" | "run", battleInt);
+    const before = await totalXp(c, farmId, "combat"); // spec 053
+    const result = resolveTurn({ enemy: row.enemy, enemyHp: row.enemy_hp, health: character.health }, action as "attack" | "run", battleInt, levelOf(before));
     const battle: Battle = { ...toBattle(row), enemyHp: result.enemyHp, turn: row.turn + 1, status: result.status };
     const answer = { battle, events: result.events };
     const drop = result.events.find((e): e is Extract<BattleEvent, { type: "won" }> => e.type === "won")?.drop;
@@ -156,6 +161,8 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
       c.env.DB.prepare(
         `update characters set health = ?, energy = case when ? then 0 else energy end where farm_id = ? and ${mine}`,
       ).bind(result.health, result.status === "lost" ? 1 : 0, farmId, row.id, requestId),
+      // Spec 053: 1 Combat XP for each Attack and Run, only for the turn this request made.
+      xpStatement(c, farmId, "combat", "exists (select 1 from battles where id = ?3 and last_request_id = ?4)", row.id, requestId),
     ];
     if (drop) {
       statements.push(
@@ -170,7 +177,7 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
       const now2 = await c.env.DB.prepare("select * from battles where id = ?").bind(row.id).first<BattleRow>();
       return c.json({ error: { code: "stale_turn", message: "The battle moved on." }, battle: toBattle(now2!) }, 409);
     }
-    const body: BattleTurnResponse = { ...answer, ...(await statsAndItems(c, farmId, !!drop)) };
+    const body: BattleTurnResponse = { ...answer, ...(await statsAndItems(c, farmId, !!drop)), skill: await gainSince(c, farmId, "combat", before) };
     return c.json(body);
   });
 

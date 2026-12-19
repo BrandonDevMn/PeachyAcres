@@ -3,6 +3,8 @@
 **Status:** Built (2026-12-19; on-device check pending)
 **Last updated:** 2026-12-19
 
+> **Changed by 053** (2026-12-19): the gather blessings add their 10% on top of the skill chance (March Fishing at level 3: 62%).
+
 ## Goal
 
 Each real-world month gives every player a small bonus, the **Blessing of {Month}**, shown in

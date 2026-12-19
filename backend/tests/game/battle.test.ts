@@ -77,8 +77,8 @@ describe("AC-2: the dice", () => {
 });
 
 describe("AC-3: running", () => {
-  it(`a d20 of ${ESCAPE_FROM} or more escapes, with no drop and no hit`, () => {
-    expect(resolveTurn({ enemy: "pond-serpent", enemyHp: 6, health: 4 }, "run", dice(10))).toEqual({
+  it(`a d100 of ${ESCAPE_FROM} or more escapes (spec 053), with no drop and no hit`, () => {
+    expect(resolveTurn({ enemy: "pond-serpent", enemyHp: 6, health: 4 }, "run", dice(50))).toEqual({
       enemyHp: 6,
       health: 4,
       status: "fled",
@@ -86,8 +86,8 @@ describe("AC-3: running", () => {
     });
   });
 
-  it("10 fails, and the enemy hits back", () => {
-    expect(resolveTurn({ enemy: "pond-serpent", enemyHp: 6, health: 4 }, "run", dice(9, 0))).toEqual({
+  it("50 fails, and the enemy hits back", () => {
+    expect(resolveTurn({ enemy: "pond-serpent", enemyHp: 6, health: 4 }, "run", dice(49, 0))).toEqual({
       enemyHp: 6,
       health: 3,
       status: "active",

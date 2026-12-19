@@ -1,5 +1,6 @@
 import type { RandomInt } from "./character";
 import { STALLS } from "./barns";
+import { successFrom } from "./skills";
 
 // Livestock, docs/specs/048-livestock.md. Pure: no I/O. Every rule is the user's (2026-12-19).
 
@@ -33,10 +34,10 @@ export function firstOpenStall(barns: number, taken: readonly { barn: number; st
   return null;
 }
 
-/** A milking's roll: a fed cow gives milk on 51 or more; an unfed cow never does. */
-export function milkRoll(randomInt: RandomInt, fed: boolean): { d100: number; milk: boolean } {
+/** A milking's roll: a fed cow gives milk on 51 or more (1 lower per Ranching level above 1, spec 053); an unfed cow never does. */
+export function milkRoll(randomInt: RandomInt, fed: boolean, level = 1): { d100: number; milk: boolean } {
   const d100 = randomInt(100) + 1;
-  return { d100, milk: fed && d100 >= MILK_FROM };
+  return { d100, milk: fed && d100 >= successFrom(level) };
 }
 
 // Chicken coops, docs/specs/050-chicken-coops.md: a chicken costs 100 Gold; eggs use the same feed,

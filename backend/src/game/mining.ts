@@ -14,9 +14,9 @@ export const SWING_ENERGY = 10;
 export const JEWEL_ON = 10;
 
 /** A swing's dice: the d100, and on a find (51 or more; 41 in May, spec 042) the d10. */
-export function rollSwing(randomInt: RandomInt, month: RealMonth = 12): { d100: number; d10: number | null } {
+export function rollSwing(randomInt: RandomInt, month: RealMonth = 12, level = 1): { d100: number; d10: number | null } {
   const d100 = rollD100(randomInt);
-  return { d100, d10: d100 >= findFrom("mining", month) ? randomInt(10) + 1 : null };
+  return { d100, d10: d100 >= findFrom("mining", month, level) ? randomInt(10) + 1 : null };
 }
 
 /** A known tunnel, or null. */

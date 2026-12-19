@@ -1,6 +1,8 @@
 # 020 Go fishing: Trout pond
 
 **Status:** Built (2026-12-18); the Trout pond is replaced by the seasonal ponds of spec 021.
+
+> **Changed by 052 and 053** (2026-12-19): spec 052: Go fishing opens this season's pond directly (no spots menu) and Back goes to the Crossroads; spec 053: a cast finds something on 49% + the Fishing level (50% at level 1) and gives 1 Fishing XP.
 The casting rules here still apply.
 **Last updated:** 2026-12-18
 

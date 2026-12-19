@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Character, FarmProfile, GameDate } from "@shared/types";
-import { InBattleError, sessionIsAdmin, getBarns, getCoops, getBattle, getMail, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
-import type { AdminPlayer, Battle } from "@shared/types";
+import { InBattleError, SKILL_EVENT, getSkills, sessionIsAdmin, getBarns, getCoops, getBattle, getMail, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import type { AdminPlayer, Battle, SkillGain, SkillView } from "@shared/types";
+import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
 import { type FarmCounts, farmSubtitle, goldOf, plotStatus, totalOf } from "./home";
 import { preloadIcons } from "./pwa/preload";
@@ -132,9 +133,31 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     setGold(goldOf(items));
     setBag(items);
   }, []);
-  // Spec 032 rule 11: one toast at a time; a new one replaces the last.
+  // Spec 032 rule 11: one toast at a time; a new one replaces the last. Spec 053: a level-up
+  // stays up over the find that comes with it.
   const [toast, setToast] = useState<(Toast & { id: number }) | null>(null);
-  const showToast = useCallback((t: Toast) => setToast((now) => ({ ...t, id: (now?.id ?? 0) + 1 })), []);
+  const levelUpUntil = useRef(0);
+  const showToast = useCallback((t: Toast) => {
+    if (Date.now() < levelUpUntil.current) return;
+    setToast((now) => ({ ...t, id: (now?.id ?? 0) + 1 }));
+  }, []);
+  // Spec 053: the player's skills, read when the game opens and on the You page, and kept up by
+  // every action's answer (SKILL_EVENT).
+  const [skills, setSkills] = useState<SkillView[] | null>(null);
+  useEffect(() => {
+    const onSkill = (e: Event) => {
+      const gain = (e as CustomEvent<SkillGain>).detail;
+      const { leveledUp, ...view } = gain;
+      setSkills((now) => (now ? now.map((s) => (s.skill === view.skill ? view : s)) : now));
+      if (leveledUp) {
+        levelUpUntil.current = 0;
+        showToast({ icon: skillIcon(view.skill), text: `${SKILL_NAME[view.skill]} level ${view.level}!` });
+        levelUpUntil.current = Date.now() + LEVEL_UP_MS;
+      }
+    };
+    window.addEventListener(SKILL_EVENT, onSkill);
+    return () => window.removeEventListener(SKILL_EVENT, onSkill);
+  }, [showToast]);
   const hideToast = useCallback(() => setToast(null), []);
   // Spec 039: the battle going on, if any. Read when the game opens, so a reload resumes it.
   const [battle, setBattle] = useState<Battle | null>(null);
@@ -238,6 +261,15 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       cancelled = true;
     };
   }, [status, page, showItems]);
+
+  // Spec 053: the skills, when the game opens and each time the You page shows (a failed read
+  // leaves them as they were).
+  useEffect(() => {
+    if (status !== "online" || (page !== "crossroads" && page !== "player" && skills)) return;
+    getSkills()
+      .then((list) => Array.isArray(list) && setSkills(list))
+      .catch(() => {});
+  }, [status, page]);
 
   // Spec 044: the Farm page's Plots row counts every plot; a failed read leaves it plain.
   // Spec 045: the Barns row shows once there is a barn. Read on the Crossroads too, so the farm
@@ -490,6 +522,45 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                   {player!.date && <p className="text-sm text-bark/70">Day {player!.date.dayCount + 1} on the farm</p>}
                 </div>
               </div>
+              {skills && (
+                // Spec 053: each skill's level, XP and chance.
+                <section aria-labelledby="skills-title" className="rounded-2xl bg-card p-3 shadow-sm">
+                  <h2 id="skills-title" className="font-rounded text-lg font-bold">
+                    Skills
+                  </h2>
+                  <ul aria-label="Skills" className="flex flex-col gap-2 pt-1">
+                    {skills.map((s) => (
+                      <li key={s.skill} data-testid={`skill-${s.skill}`} className="flex items-center gap-3">
+                        <img src={skillIcon(s.skill)} alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded-lg bg-peach-100" />
+                        <div className="min-w-0 flex-1">
+                          <p className="flex justify-between text-sm">
+                            <span className="font-semibold">
+                              {SKILL_NAME[s.skill]} · Level {s.level}
+                            </span>
+                            <span className="tabular-nums text-bark/70">{s.chance}%</span>
+                          </p>
+                          <div
+                            role="progressbar"
+                            aria-label={`${SKILL_NAME[s.skill]} XP`}
+                            aria-valuemin={0}
+                            aria-valuemax={s.xpToNext}
+                            aria-valuenow={s.xp}
+                            aria-valuetext={`${s.xp} of ${s.xpToNext} XP`}
+                            className="mt-0.5 flex items-center gap-2"
+                          >
+                            <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-bark/10">
+                              <div className="h-full rounded-full bg-orchard" style={{ width: `${Math.round((s.xp / s.xpToNext) * 100)}%` }} />
+                            </div>
+                            <span className="shrink-0 text-xs tabular-nums text-bark/70">
+                              {s.xp}/{s.xpToNext} XP
+                            </span>
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
               <ul aria-label="Your things" className="flex flex-col gap-3">
                 <li>
                   <MenuItemRow
@@ -523,6 +594,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               activity={page === "pond" ? fishingAt(pond) : page === "tunnel" ? miningAt(tunnel) : foragingAt(woodland)}
               stats={player!.stats}
               items={bag}
+              skill={skills?.find((s) => s.skill === (page === "pond" ? "fishing" : page === "tunnel" ? "mining" : "foraging"))}
               onItems={showItems}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onRefresh={() => {
@@ -766,6 +838,9 @@ export function sleepNotes(farm: FarmCounts | null, date: GameDate | undefined):
   if (date?.day === 30 && farm.growing > 0) notes.push("Tomorrow is a new season. Crops that aren't ripe will wither.");
   return notes;
 }
+
+/** Spec 053: how long a level-up toast keeps other toasts from replacing it. */
+export const LEVEL_UP_MS = 2500;
 
 /** How long the night lasts (spec 022 rule 4), and with Reduce Motion (rule 6). */
 export const NIGHT_MS = 2000;

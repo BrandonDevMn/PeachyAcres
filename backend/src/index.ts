@@ -22,6 +22,7 @@ import { merchantRoutes } from "./routes/merchant";
 import { miningRoutes } from "./routes/mining";
 import { foragingRoutes } from "./routes/foraging";
 import { battleRoutes } from "./routes/battle";
+import { skillRoutes } from "./routes/skills";
 import { BUILD_INFO } from "./shared/build-info";
 import type { HealthResponse, SignedInResponse } from "./shared/types";
 
@@ -89,7 +90,7 @@ export function createApp(
   me.route("/inventory", inventoryRoutes());
   me.route("/fishing", fishingRoutes(randomInt, battleInt, now));
   me.route("/sleep", sleepRoutes());
-  me.route("/field", fieldRoutes());
+  me.route("/field", fieldRoutes(randomInt)); // spec 053: the harvest's Farming roll
   me.route("/gill", merchantRoutes("gill"));
   me.route("/rocky", merchantRoutes("rocky"));
   me.route("/petunia", merchantRoutes("petunia"));
@@ -101,6 +102,7 @@ export function createApp(
   me.route("/community", communityRoutes(now)); // spec 043
   me.route("/mail", mailRoutes(now)); // spec 043
   me.route("/plots", plotRoutes()); // spec 044
+  me.route("/skills", skillRoutes()); // spec 053
   me.route("/barns", barnRoutes()); // spec 045
   me.route("/cows", cowRoutes(now, randomInt)); // spec 048
   me.route("/daisy", merchantRoutes("daisy")); // spec 048

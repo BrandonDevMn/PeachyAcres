@@ -42,6 +42,7 @@ describe("test database", () => {
       "passkeys",
       "plot_slots", // spec 044
       "sessions",
+      "skills", // spec 053
       "troughs", // spec 048
     ]);
   });

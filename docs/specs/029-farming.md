@@ -3,6 +3,8 @@
 **Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
+> **Changed by 053** (2026-12-19): watering gives 1 Farming XP per crop; a harvest rolls for an abundant harvest (49% + the Farming level; then a d3: 3 gives 2 crops).
+
 ## Goal
 
 The player's farm gets a field. Seeds bought in town (spec 030) are planted, watered every day,

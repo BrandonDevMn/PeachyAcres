@@ -13,6 +13,9 @@ import { apiError } from "../http/errors";
 import { cropFor } from "../shared/crops";
 import { ITEMS } from "../shared/items";
 import type { FieldResponse, HarvestResponse, PlantingResponse, PlotPurchaseResponse, PlotsResponse, WateringResponse } from "../shared/types";
+import { gainSince, levelNow, totalXp, xpStatement } from "./skills";
+import { harvestRoll } from "../game/farming";
+import type { RandomInt } from "../game/character";
 
 // The field, docs/specs/029-farming.md. Mounted under /api/v1/me/field, behind the session check.
 // Every change is one D1 batch (one transaction). Statements that depend on an earlier one in the
@@ -94,7 +97,7 @@ async function plotField(c: Context<AuthEnv>, farmId: string, asked: unknown) {
   return field;
 }
 
-export function fieldRoutes() {
+export function fieldRoutes(randomInt: RandomInt) {
   const routes = new Hono<AuthEnv>();
 
   routes.get("/", async (c) => {
@@ -178,6 +181,7 @@ export function fieldRoutes() {
 
     const mark = randomToken();
     const T = tableOf(field.plot);
+    const before = await totalXp(c, farmId, "farming"); // spec 053
     // Per slot: water it if it still needs it and the energy is there, then take the energy only
     // if this request watered it. Two waterings at once never count a day or take energy twice.
     const statements = slots.flatMap((slot) => [
@@ -190,6 +194,8 @@ export function fieldRoutes() {
         `update characters set energy = energy - ?4 where farm_id = ?1
            and exists (select 1 from ${T} where farm_id = ?1 and slot = ?2 and water_mark = ?3)`,
       ).bind(farmId, slot, `${mark}`, WATER_ENERGY),
+      // Spec 053: 1 Farming XP per slot this request watered.
+      xpStatement(c, farmId, "farming", `exists (select 1 from ${T} where farm_id = ?1 and slot = ?3 and water_mark = ?4)`, slot, mark),
     ]);
     // Marks are per request, so later slots' energy checks see the earlier slots' energy taken.
     if (statements.length) await c.env.DB.batch(statements);
@@ -200,7 +206,13 @@ export function fieldRoutes() {
         ? apiError(c, 409, "too_tired", MESSAGES.too_tired)
         : apiError(c, 409, "already_watered", MESSAGES.already_watered);
     }
-    const body: WateringResponse = { slots: after.view, plot: field.plot, stats: toStats(after.character, c.get("realMonth")), watered };
+    const body: WateringResponse = {
+      slots: after.view,
+      plot: field.plot,
+      stats: toStats(after.character, c.get("realMonth")),
+      watered,
+      skill: await gainSince(c, farmId, "farming", before),
+    };
     return c.json(body);
   });
 
@@ -215,15 +227,17 @@ export function fieldRoutes() {
     const slot = storedSlot(field.plot, input.slot);
     if (!view.ripe || !view.crop) return apiError(c, 409, "not_ripe", MESSAGES.not_ripe);
 
+    // Spec 053: the Farming roll can make it an abundant harvest (2 crops on its d3 of 3).
+    const { d3, crops } = harvestRoll(randomInt, await levelNow(c, farmId, "farming"));
     // Both statements carry the same "ripe" condition, read before anything changes.
     const ripe = `farm_id = ?1 and slot = ?2 and watered_days >= 10 and last_watered_day < ?3`;
     const T = tableOf(field.plot);
     const [added] = await c.env.DB.batch([
       c.env.DB.prepare(
         `insert into inventory (farm_id, item_id, quantity)
-           select farm_id, crop, 1 from ${T} where ${ripe}
-         on conflict (farm_id, item_id) do update set quantity = quantity + 1`,
-      ).bind(farmId, slot, field.today),
+           select farm_id, crop, ?4 from ${T} where ${ripe}
+         on conflict (farm_id, item_id) do update set quantity = quantity + excluded.quantity`,
+      ).bind(farmId, slot, field.today, crops),
       c.env.DB.prepare(`delete from ${T} where ${ripe}`).bind(farmId, slot, field.today),
     ]);
     if (!added!.meta.changes) return apiError(c, 409, "not_ripe", MESSAGES.not_ripe);
@@ -232,7 +246,8 @@ export function fieldRoutes() {
       slots: after.view,
       plot: field.plot,
       items: await backpack(c, farmId),
-      harvested: { itemId: view.crop, quantity: 1 },
+      harvested: { itemId: view.crop, quantity: crops },
+      abundant: d3 !== null,
     };
     return c.json(body);
   });

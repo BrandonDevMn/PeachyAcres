@@ -21,7 +21,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import type { InventoryItem } from "@shared/items";
@@ -53,6 +53,9 @@ export class RateLimitedError extends Error {
   }
 }
 
+/** Fired on window with a SkillGain when an action's answer carries one (spec 053). */
+export const SKILL_EVENT = "peachy:skill";
+
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
   headers.set(BUILD_HEADER, BUILD_INFO.commit);
@@ -65,7 +68,22 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
     window.dispatchEvent(new Event(RATE_LIMITED_EVENT));
     throw new RateLimitedError();
   }
+  // Spec 053: an action that earned XP says so; the game keeps its skills and shows a level-up.
+  if (init.method === "POST" && res.ok && typeof res.clone === "function") {
+    void res
+      .clone()
+      .json()
+      .then((body: { skill?: SkillGain }) => body?.skill && window.dispatchEvent(new CustomEvent(SKILL_EVENT, { detail: body.skill })))
+      .catch(() => {});
+  }
   return res;
+}
+
+/** Spec 053: the player's skills. */
+export async function getSkills(): Promise<SkillView[]> {
+  const res = await apiFetch("/me/skills");
+  if (!res.ok) throw new Error(`Skills failed: ${res.status}`);
+  return ((await res.json()) as SkillsResponse).skills;
 }
 
 export async function getHealth(): Promise<HealthResponse> {

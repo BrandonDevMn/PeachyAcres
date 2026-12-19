@@ -118,7 +118,7 @@ describe("AC-6: one battle at a time", () => {
   });
 
   it("after it ends, gathering and sleeping work again", async () => {
-    const app = arena(0, 10); // a battle, then a run that escapes
+    const app = arena(0, 50); // a battle, then a run that escapes (spec 053: a d100 of 51)
     const { cookie } = await fighter(app);
     const b = await startBattle(app, cookie);
     expect((await turn(app, cookie, b, "run")).status).toBe(200);
@@ -164,7 +164,7 @@ describe("AC-2 and AC-5: fighting to the end", () => {
   });
 
   it("running away: no drop; a failed run gets hit", async () => {
-    const app = arena(0, 9, 0, 10);
+    const app = arena(0, 49, 0, 50);
     const { cookie, farmId } = await fighter(app);
     let b = await startBattle(app, cookie);
     const fail = (await (await turn(app, cookie, b, "run")).json()) as Turn;
@@ -179,7 +179,7 @@ describe("AC-2 and AC-5: fighting to the end", () => {
 
 describe("Spec 041: no sword, no attack", () => {
   it("409 no_sword, no turn used, nothing rolled; Run still works", async () => {
-    const app = arena(0, 10);
+    const app = arena(0, 50);
     const { cookie, farmId } = await fighter(app);
     await env.DB.prepare("delete from inventory where farm_id = ? and item_id = 'sword'").bind(farmId).run();
     const b = await startBattle(app, cookie);
@@ -240,7 +240,7 @@ describe("AC-7: safe turns", () => {
   });
 
   it("a finished battle answers not_in_battle; someone else's battle is not found; bad input 400", async () => {
-    const app = arena(0, 10);
+    const app = arena(0, 50);
     const { cookie } = await fighter(app);
     const b = await startBattle(app, cookie);
     await turn(app, cookie, b, "run");

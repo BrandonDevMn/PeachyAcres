@@ -3,6 +3,8 @@
 **Status:** Built (2026-12-18, v0.11; on-device check pending)
 **Last updated:** 2026-12-18
 
+> **Changed by 052** (2026-12-19): the info pop-up stays behind ⓘ; your page is reached from the ☰ menu and Back goes to the Crossroads.
+
 
 > **Changed:** Spec 031 (2026-12-19): the top-left player icon is now the You tab, the menu icon is an ⓘ button, and back rows became a back button in the HUD. Tab first pages (Crossroads, farm, Bag, your page) have no back.
 

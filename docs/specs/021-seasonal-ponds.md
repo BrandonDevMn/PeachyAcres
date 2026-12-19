@@ -3,6 +3,8 @@
 **Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
+> **Changed by 052 and 053** (2026-12-19): spec 052: no pond list, Go fishing opens the season's pond; spec 053: the catch chance is 49% + the Fishing level.
+
 ## Goal
 
 Replace the Trout pond (spec 020) with four seasonal ponds, one per month of the calendar

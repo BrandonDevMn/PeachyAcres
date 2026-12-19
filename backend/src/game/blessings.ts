@@ -1,4 +1,5 @@
 import type { RealMonth } from "../shared/types";
+import { successFrom } from "./skills";
 
 // Monthly blessings, docs/specs/042-monthly-blessings.md. Pure: no I/O. The real month (1 to 12,
 // UTC) is passed in; every number here is the user's (2026-12-18/19). "10%" means +10 points.
@@ -45,8 +46,13 @@ const FIND_MONTH: Record<Gather, RealMonth> = { fishing: 3, foraging: 4, mining:
 
 /** The usual lowest d100 roll that finds something (51 to 100: half the time). */
 export const FIND_FROM = 51;
-/** The lowest d100 roll that finds something: 41 in the gather's own blessed month. */
-export const findFrom = (gather: Gather, m: RealMonth): number => (FIND_MONTH[gather] === m ? FIND_FROM - 10 : FIND_FROM);
+/** The blessing's extra chance for a gather: +10% in its own blessed month. */
+export const findBonus = (gather: Gather, m: RealMonth): number => (FIND_MONTH[gather] === m ? 10 : 0);
+/**
+ * The lowest d100 roll that finds something: 51 at skill level 1, 41 in the gather's own blessed
+ * month, and 1 lower per skill level above 1 (spec 053 rules 5 and 6: they add up).
+ */
+export const findFrom = (gather: Gather, m: RealMonth, level = 1): number => successFrom(level, findBonus(gather, m));
 
 /** The lowest d10 roll for the seasonal jewel (July) or discovery (August): 9, else 10. */
 export const rareFrom = (gather: "mining" | "foraging", m: RealMonth): number => ((gather === "mining" ? 7 : 8) === m ? 9 : 10);

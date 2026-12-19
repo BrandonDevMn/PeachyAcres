@@ -1,5 +1,7 @@
 import { type Crop, cropById, cropFor } from "../shared/crops";
 import type { FieldSlot, Month } from "../shared/types";
+import { successFrom } from "./skills";
+import type { RandomInt } from "./character";
 
 // Farming, docs/specs/029-farming.md. Pure: no I/O. "today" is the player's day count (spec 019).
 
@@ -112,4 +114,15 @@ export function plotCounts(view: readonly FieldSlot[]): { ripe: number; thirsty:
     growing: view.filter((s) => s.crop !== null && !s.ripe).length,
     empty: view.filter((s) => s.crop === null).length,
   };
+}
+
+/**
+ * Spec 053 rule 5: a harvest's Farming roll. A d100 at the Farming chance makes it abundant; then a
+ * d3 decides the crops: 1 or 2 gives 1 (as usual), 3 gives 2. A miss gives 1.
+ */
+export function harvestRoll(randomInt: RandomInt, level = 1): { d100: number; d3: number | null; crops: number } {
+  const d100 = randomInt(100) + 1;
+  if (d100 < successFrom(level)) return { d100, d3: null, crops: 1 };
+  const d3 = randomInt(3) + 1;
+  return { d100, d3, crops: d3 === 3 ? 2 : 1 };
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
-import type { Battle, PlayerStats } from "@shared/types";
+import type { Battle, PlayerStats, SkillView } from "@shared/types";
+import { SKILL_NAME } from "../skills";
 import type { Activity } from "../activities";
 import { getInventory } from "../api";
 import { animIcon, itemIcon, sceneSrc } from "../icons";
@@ -34,6 +35,7 @@ export default function ActivityScreen({
   activity,
   stats,
   items: known = null,
+  skill,
   onItems,
   onStats,
   onRefresh,
@@ -46,6 +48,8 @@ export default function ActivityScreen({
   stats: PlayerStats | undefined;
   /** The Bag as the game last read it, shown at once and then refreshed (bug 2026-12-19). */
   items?: InventoryItem[] | null;
+  /** Spec 053: the activity's skill, for "Mining Lv 3 · 51%". */
+  skill?: SkillView;
   /** The Bag after a read or a find, so the rest of the game keeps up. */
   onItems?: (items: InventoryItem[]) => void;
   /** New energy and health after a go (the top bar shows them). */
@@ -180,6 +184,13 @@ export default function ActivityScreen({
       </button>
       <p className="text-center text-sm text-bark/70">
         {left} {activity.goes} left today
+        {skill && (
+          // Spec 053: the skill's level and chance.
+          <span data-testid="skill-line">
+            {" · "}
+            {SKILL_NAME[skill.skill]} Lv {skill.level} · {skill.chance}%
+          </span>
+        )}
       </p>
 
       {/* Rule 2: the latest find, once there has been a go. */}

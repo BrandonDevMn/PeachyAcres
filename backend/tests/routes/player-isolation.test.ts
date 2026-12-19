@@ -55,7 +55,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   return { cookie, farmId, userName, farmName: farmName.name };
 }
 
-const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs"] as const;
+const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills"] as const;
 
 /** Every row of a player's, in every table that has one. */
 async function rowsOf(farmId: string) {
@@ -134,6 +134,8 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/cows/moves", a: "full", body: (_a, b) => ({ cowId: `cow-${b.farmId}`, barn: 1 }) },
   { method: "POST", path: "/api/v1/me/cows/milkings", a: "full", body: (_a, b) => ({ cowId: `cow-${b.farmId}` }) },
   { method: "POST", path: "/api/v1/me/barns/troughs", a: "full", body: () => ({ barn: 1 }) },
+  // Spec 053: skills are A's own.
+  { method: "GET", path: "/api/v1/me/skills", a: "full" },
   // Spec 050: coops and chickens touch only A's.
   { method: "GET", path: "/api/v1/me/coops", a: "full" },
   { method: "POST", path: "/api/v1/me/coops", a: "full", body: () => ({ coop: 1 }) },

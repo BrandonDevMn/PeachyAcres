@@ -1,6 +1,8 @@
 import type { Context } from "hono";
 import type { AuthEnv } from "../auth/session";
 import type { InventoryItem } from "../shared/items";
+import type { SkillId } from "../shared/types";
+import { xpStatement } from "./skills";
 
 // Spend energy and maybe add an item, saved together: fishing (spec 020) and mining (spec 025).
 // Both statements carry the same "energy >= cost" condition and run in one D1 batch
@@ -11,8 +13,11 @@ export async function spendEnergyAndAdd(
   farmId: string,
   cost: number,
   item: InventoryItem | null,
+  /** Spec 053: the skill this try earns 1 XP in, with the same energy condition. */
+  skill?: SkillId,
 ): Promise<Record<string, number> | null> {
   const statements = [];
+  if (skill) statements.push(xpStatement(c, farmId, skill, "exists (select 1 from characters where farm_id = ?1 and energy >= ?3)", cost));
   if (item) {
     statements.push(
       c.env.DB.prepare(

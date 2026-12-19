@@ -73,6 +73,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [050 Chicken coops](050-chicken-coops.md) | Built (on-device check pending) |
 | [051 Admin panel](051-admin-panel.md) | Built (on-device check pending) |
 | [052 UI rewrite](052-ui-rewrite.md) | Built (on-device check pending) |
+| [053 Skills](053-skills.md) | Built (on-device check pending) |
 
 ## Process
 

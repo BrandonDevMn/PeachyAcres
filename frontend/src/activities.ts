@@ -1,6 +1,6 @@
 import type { InventoryItem, ItemId } from "@shared/items";
 import type { Pond } from "@shared/ponds";
-import type { Battle, PlayerStats } from "@shared/types";
+import type { Battle, PlayerStats, SkillId } from "@shared/types";
 import type { Tunnel } from "@shared/tunnels";
 import type { Woodland } from "@shared/woodlands";
 import { castLine, forage, swingPick } from "./api";
@@ -17,6 +17,8 @@ export type ActResult =
   | { kind: "refused"; message: string };
 
 export interface Activity {
+  /** The skill it trains (spec 053). */
+  skill: SkillId;
   /** The place's name and its two scene frames. */
   place: { id: string; name: string };
   scenes: [Scene, Scene];
@@ -45,6 +47,7 @@ export interface Activity {
 
 export function fishingAt(pond: Pond): Activity {
   return {
+    skill: "fishing",
     place: pond,
     scenes: [`${pond.id}-1`, `${pond.id}-2`],
     tool: "fishing-pole",
@@ -74,6 +77,7 @@ export function fishingAt(pond: Pond): Activity {
 
 export function miningAt(tunnel: Tunnel): Activity {
   return {
+    skill: "mining",
     place: tunnel,
     scenes: [`${tunnel.id}-1`, `${tunnel.id}-2`],
     tool: "pickaxe",
@@ -105,6 +109,7 @@ export function miningAt(tunnel: Tunnel): Activity {
 /** Foraging, docs/specs/037-foraging.md: a copy of mining in the woods. */
 export function foragingAt(woodland: Woodland): Activity {
   return {
+    skill: "foraging",
     place: woodland,
     scenes: [`${woodland.id}-1`, `${woodland.id}-2`],
     tool: "axe",

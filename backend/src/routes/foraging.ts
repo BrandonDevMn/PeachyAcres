@@ -12,6 +12,8 @@ import { battleCheck, maybeStartBattle } from "./battle";
 import { MONTH_NAMES } from "../shared/months";
 import type { ForageResponse } from "../shared/types";
 import { spendEnergyAndAdd, statColumns } from "./energy-action";
+import { gainSince, totalXp } from "./skills";
+import { levelOf } from "../game/skills";
 
 // Foraging, docs/specs/037-foraging.md. Mounted under /api/v1/me/foraging, behind the session
 // check. A copy of mining (routes/mining.ts).
@@ -47,17 +49,18 @@ export function foragingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =
     if (refusal === "no_axe") return apiError(c, 409, refusal, NO_AXE);
     if (refusal === "too_tired") return apiError(c, 409, refusal, TOO_TIRED_TO_FORAGE);
 
+    const before = await totalXp(c, farmId, "foraging"); // spec 053
     // Spec 039: a d20 of 1 starts a battle instead of a find (the energy is spent once).
     const started = await maybeStartBattle(c, farmId, "foraging", woodland.id, FORAGE_ENERGY, battleInt, now);
     if (started instanceof Response) return started;
-    if (started) return c.json({ roll: 0, d10: null, find: null, stats: started.stats, battle: started.battle } satisfies ForageResponse);
+    if (started) return c.json({ roll: 0, d10: null, find: null, stats: started.stats, battle: started.battle, skill: await gainSince(c, farmId, "foraging", before) } satisfies ForageResponse);
 
-    const { d100, d10 } = rollForage(randomInt, c.get("realMonth"));
+    const { d100, d10 } = rollForage(randomInt, c.get("realMonth"), levelOf(before));
     const found = forageOutcome(woodland, d10, c.get("realMonth"));
     // Rule 5: the find and the energy are saved together (see energy-action.ts).
-    const updated = await spendEnergyAndAdd(c, farmId, FORAGE_ENERGY, found);
+    const updated = await spendEnergyAndAdd(c, farmId, FORAGE_ENERGY, found, "foraging");
     if (!updated) return apiError(c, 409, "too_tired", TOO_TIRED_TO_FORAGE);
-    const body: ForageResponse = { roll: d100, d10, find: found, stats: toStats(statColumns(updated), c.get("realMonth")) };
+    const body: ForageResponse = { roll: d100, d10, find: found, stats: toStats(statColumns(updated), c.get("realMonth")), skill: await gainSince(c, farmId, "foraging", before) };
     return c.json(body);
   });
 

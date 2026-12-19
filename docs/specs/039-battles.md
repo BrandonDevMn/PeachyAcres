@@ -3,6 +3,8 @@
 **Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
+> **Changed by 053** (2026-12-19): Run is a d100 that escapes on 49% + the Combat level (was a d20 of 11+); each Attack and Run gives 1 Combat XP; a gather that starts a battle still gives its gather XP.
+
 ## Goal
 
 Friendly, turn-based fights that sometimes interrupt fishing, mining and foraging: Rattlebones
