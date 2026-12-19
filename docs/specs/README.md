@@ -53,6 +53,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [030 Petunia McSprout](030-petunia-mcsprout.md) | Built (on-device check pending) |
 | [031 UX modernization](031-ux-modernization.md) | Built, phase 1 (on-device check pending) |
 | [032 UX play screens](032-ux-play-screens.md) | Built (on-device check pending) |
+| [033 UX town, Bag and You](033-ux-town-bag-you.md) | Draft |
 
 ## Process
 
