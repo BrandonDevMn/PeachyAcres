@@ -33,6 +33,10 @@ export const ITEMS = [
   { id: "golden-honeycomb", name: "Golden Honeycomb" },
   { id: "royal-acorn", name: "Royal Acorn" },
   { id: "frostcap-mushroom", name: "Frostcap Mushroom" },
+  // Battle keepsakes, docs/specs/039-battles.md and 040-marnie-mckeepsake.md.
+  { id: "bone", name: "Bone" },
+  { id: "serpent-scale", name: "Serpent Scale" },
+  { id: "tuft-of-fur", name: "Tuft of Fur" },
 ] as const;
 
 export type ItemId = (typeof ITEMS)[number]["id"];

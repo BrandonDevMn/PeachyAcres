@@ -17,6 +17,7 @@ import { fieldRoutes } from "./routes/field";
 import { merchantRoutes } from "./routes/merchant";
 import { miningRoutes } from "./routes/mining";
 import { foragingRoutes } from "./routes/foraging";
+import { battleRoutes } from "./routes/battle";
 import { BUILD_INFO } from "./shared/build-info";
 import type { HealthResponse, SignedInResponse } from "./shared/types";
 
@@ -31,6 +32,9 @@ export function createApp(
   now: () => number = Date.now,
   randomInt: RandomInt = cryptoRandomInt,
   limiters: (env: Cloudflare.Env) => Limiters = bindingLimiters,
+  // Spec 039: battle dice are their own stream, so the gathers' dice stay as they were. Left out
+  // (tests), a gather's d20 is always 20: no battles unless a test asks for them.
+  battleInt: RandomInt = () => 19,
 ) {
   const app = new Hono<{ Bindings: Cloudflare.Env }>();
   const v1 = new Hono<{ Bindings: Cloudflare.Env }>();
@@ -74,15 +78,17 @@ export function createApp(
   me.route("/character", characterRoutes(now, randomInt));
   me.route("/farm", farmRoutes(now, randomInt));
   me.route("/inventory", inventoryRoutes());
-  me.route("/fishing", fishingRoutes(randomInt));
+  me.route("/fishing", fishingRoutes(randomInt, battleInt, now));
   me.route("/sleep", sleepRoutes());
   me.route("/field", fieldRoutes());
   me.route("/gill", merchantRoutes("gill"));
   me.route("/rocky", merchantRoutes("rocky"));
   me.route("/petunia", merchantRoutes("petunia"));
-  me.route("/mining", miningRoutes(randomInt));
+  me.route("/mining", miningRoutes(randomInt, battleInt, now));
+  me.route("/battle", battleRoutes(now, battleInt)); // spec 039
   me.route("/timber", merchantRoutes("timber")); // spec 038
-  me.route("/foraging", foragingRoutes(randomInt)); // spec 037
+  me.route("/marnie", merchantRoutes("marnie")); // spec 040
+  me.route("/foraging", foragingRoutes(randomInt, battleInt, now)); // spec 037
   v1.route("/me", me);
 
   app.route("/api/v1", v1);
@@ -91,4 +97,5 @@ export function createApp(
   return app;
 }
 
-export default createApp();
+// Production: real randomness for both the gathers and the battles.
+export default createApp(Date.now, cryptoRandomInt, bindingLimiters, cryptoRandomInt);

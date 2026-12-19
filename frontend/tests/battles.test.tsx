@@ -1,0 +1,331 @@
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import App from "../src/App";
+import BattleScreen, { POSE_MS, eventText } from "../src/components/BattleScreen";
+import { forgetField } from "../src/components/FieldScreen";
+import { forgetShops } from "../src/components/MerchantScreen";
+import { dateFromDayCount } from "../src/calendar";
+import { BATTLE } from "../src/menus";
+import type { Battle } from "@shared/types";
+
+// Covers docs/specs/039-battles.md AC-9 (browser side), and the app's part of AC-6 (resume and
+// blocked sleep). The rules, dice and safety are tested on the server.
+
+vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  forgetField();
+  forgetShops();
+});
+
+const stats = (health: number, energy = 90) => ({ energy: { current: energy, max: 100 }, health: { current: health, max: 10 } });
+const SASQUATCH: Battle = { id: "b1", enemy: "sasquatch", placeId: "blossomwood-grove", enemyHp: 6, enemyHpMax: 6, turn: 0, status: "active" };
+const PLAYER = { userName: "SunnyPeach42", iconId: "fox", stats: stats(10) };
+
+function reduceMotion(on: boolean) {
+  vi.stubGlobal("matchMedia", (q: string) => ({ matches: on && q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+}
+
+type TurnBody = { battleId: string; turn: number; requestId: string; action: string };
+
+/** A server that answers turns from a script; records every turn sent. */
+function turnServer(script: ((body: TurnBody) => Response)[]) {
+  const sent: TurnBody[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === "/api/v1/me/battle/turns") {
+        const body = JSON.parse(String(init!.body)) as TurnBody;
+        sent.push(body);
+        return script.shift()!(body);
+      }
+      throw new Error(`unexpected ${url}`);
+    }),
+  );
+  return sent;
+}
+
+function screenFor(battle: Battle = SASQUATCH, extra: Partial<Parameters<typeof BattleScreen>[0]> = {}) {
+  const props = { battle, player: PLAYER, onStats: vi.fn(), onItems: vi.fn(), onDone: vi.fn(), onOffline: vi.fn(), ...extra };
+  render(<BattleScreen {...props} />);
+  return props;
+}
+
+describe("AC-9: the layout", () => {
+  it("the scene, the enemy upper right, your portrait lower left, health with numbers, three buttons", () => {
+    turnServer([]);
+    screenFor();
+    const scene = screen.getByTestId("battle-scene");
+    expect(scene.className).toContain("aspect-[256/240]");
+    expect(scene.querySelector("img")?.getAttribute("src")).toBe("/scenes/blossomwood-grove-1.png");
+    expect(within(scene).getByRole("img", { name: "Sasquatch" })).toHaveAttribute("src", "/icons/enemy-sasquatch-1.png");
+    expect(within(scene).getByRole("img", { name: "SunnyPeach42" })).toHaveAttribute("src", "/icons/character-fox.png");
+    expect(within(scene).getByRole("meter", { name: "Sasquatch's health" })).toHaveTextContent("6/6");
+    expect(within(scene).getByRole("meter", { name: "Your health" })).toHaveTextContent("10/10");
+    expect(screen.getByTestId("battle-message")).toHaveTextContent("Sasquatch blocks your way!");
+    const buttons = ["Attack", "Item", "Run"].map((name) => screen.getByRole("button", { name }));
+    for (const b of buttons) {
+      expect(b.className).toContain("min-h-11");
+      expect(b.className).toContain("h-16");
+    }
+  });
+
+  it("every event has its words", () => {
+    expect(
+      [
+        { type: "you_hit", amount: 4 },
+        { type: "enemy_hit", amount: 2 },
+        { type: "escaped" },
+        { type: "no_escape" },
+        { type: "won", drop: "bone" },
+        { type: "lost" },
+      ].map((e) => eventText(e as Parameters<typeof eventText>[0], "Rattlebones")),
+    ).toEqual([
+      "You hit Rattlebones for 4!",
+      "Rattlebones hits you for 2!",
+      "You got away!",
+      "You couldn't get away!",
+      "You won! You found a Bone.",
+      "You're worn out... You head home to rest.",
+    ]);
+    expect(BATTLE.info).toContain("d20 of 11 or more");
+  });
+});
+
+describe("AC-9: turns", () => {
+  it("attack: the message, the health, the enemy's pose after the answer, then idle again", async () => {
+    reduceMotion(false);
+    const sent = turnServer([
+      () => Response.json({ battle: { ...SASQUATCH, enemyHp: 2, turn: 1 }, events: [{ type: "you_hit", amount: 4 }, { type: "enemy_hit", amount: 2 }], stats: stats(8) }),
+    ]);
+    const props = screenFor();
+    await userEvent.click(screen.getByRole("button", { name: "Attack" }));
+    await waitFor(() => expect(screen.getByTestId("battle-message")).toHaveTextContent("You hit Sasquatch for 4! Sasquatch hits you for 2!"));
+    expect(sent[0]).toMatchObject({ battleId: "b1", turn: 0, action: "attack" });
+    expect(props.onStats).toHaveBeenCalledWith(stats(8));
+    expect(screen.getByRole("meter", { name: "Sasquatch's health" })).toHaveTextContent("2/6");
+    expect(screen.getByTestId("enemy").dataset.frame).toBe("2");
+    await waitFor(() => expect(screen.getByTestId("enemy").dataset.frame).toBe("1"), { timeout: POSE_MS + 500 });
+  });
+
+  it("a hit without a hit back shows the flinch; Reduce Motion keeps it still", async () => {
+    reduceMotion(false);
+    turnServer([() => Response.json({ battle: { ...SASQUATCH, enemyHp: 3, turn: 1 }, events: [{ type: "you_hit", amount: 3 }], stats: stats(10) })]);
+    screenFor();
+    await userEvent.click(screen.getByRole("button", { name: "Attack" }));
+    await waitFor(() => expect(screen.getByTestId("enemy").dataset.frame).toBe("3"));
+  });
+
+  it("with Reduce Motion the enemy doesn't change pose", async () => {
+    reduceMotion(true);
+    turnServer([() => Response.json({ battle: { ...SASQUATCH, enemyHp: 3, turn: 1 }, events: [{ type: "you_hit", amount: 3 }], stats: stats(10) })]);
+    screenFor();
+    await userEvent.click(screen.getByRole("button", { name: "Attack" }));
+    await waitFor(() => expect(screen.getByTestId("battle-message")).toHaveTextContent("You hit Sasquatch for 3!"));
+    expect(screen.getByTestId("enemy").dataset.frame).toBe("1");
+  });
+
+  it("buttons wait while a turn is on its way", async () => {
+    reduceMotion(true);
+    let release!: () => void;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        await new Promise<void>((r) => (release = r));
+        return Response.json({ battle: { ...SASQUATCH, turn: 1 }, events: [{ type: "no_escape" }, { type: "enemy_hit", amount: 1 }], stats: stats(9) });
+      }),
+    );
+    screenFor();
+    await userEvent.click(screen.getByRole("button", { name: "Run" }));
+    for (const name of ["Attack", "Item", "Run"]) expect(screen.getByRole("button", { name })).toBeDisabled();
+    await act(async () => release());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Attack" })).toBeEnabled());
+    expect(screen.getByTestId("battle-message")).toHaveTextContent("You couldn't get away! Sasquatch hits you for 1!");
+  });
+
+  it("the item sheet: nothing to use, Cancel costs no turn", async () => {
+    const sent = turnServer([]);
+    screenFor();
+    await userEvent.click(screen.getByRole("button", { name: "Item" }));
+    const sheet = screen.getByRole("dialog", { name: "Items" });
+    expect(sheet).toHaveTextContent("Nothing you can use in a battle yet.");
+    await userEvent.click(within(sheet).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(sent).toEqual([]);
+  });
+
+  it("a network failure offers Try again with the very same request", async () => {
+    reduceMotion(true);
+    const sent = turnServer([
+      () => {
+        throw new TypeError("Failed to fetch");
+      },
+      () => Response.json({ battle: { ...SASQUATCH, enemyHp: 1, turn: 1 }, events: [{ type: "you_hit", amount: 5 }, { type: "enemy_hit", amount: 1 }], stats: stats(9) }),
+    ]);
+    screenFor();
+    await userEvent.click(screen.getByRole("button", { name: "Attack" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Connection trouble");
+    expect(screen.getByRole("button", { name: "Attack" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(screen.getByTestId("battle-message")).toHaveTextContent("You hit Sasquatch for 5!"));
+    expect(sent[1]).toEqual(sent[0]);
+  });
+
+  it("a stale turn shows the battle as it is now; a refusal shows its message", async () => {
+    turnServer([
+      () => Response.json({ error: { code: "stale_turn", message: "The battle moved on." }, battle: { ...SASQUATCH, enemyHp: 4, turn: 3 } }, { status: 409 }),
+      () => Response.json({ error: { code: "no_usable_item", message: "Nothing you can use yet." } }, { status: 409 }),
+    ]);
+    screenFor();
+    await userEvent.click(screen.getByRole("button", { name: "Attack" }));
+    await waitFor(() => expect(screen.getByRole("meter", { name: "Sasquatch's health" })).toHaveTextContent("4/6"));
+    await userEvent.click(screen.getByRole("button", { name: "Attack" }));
+    await waitFor(() => expect(screen.getByTestId("battle-message")).toHaveTextContent("Nothing you can use yet."));
+  });
+});
+
+describe("AC-9: the end", () => {
+  it.each([
+    ["won", "You won!", [{ type: "you_hit", amount: 5 }, { type: "won", drop: "tuft-of-fur" }]],
+    ["fled", "You got away!", [{ type: "escaped" }]],
+    ["lost", "Back to the farm", [{ type: "you_hit", amount: 2 }, { type: "enemy_hit", amount: 2 }, { type: "lost" }]],
+  ] as const)("%s: a card with Continue", async (status, title, events) => {
+    reduceMotion(true);
+    turnServer([() => Response.json({ battle: { ...SASQUATCH, turn: 1, status }, events, stats: stats(status === "lost" ? 1 : 10), items: status === "won" ? [{ itemId: "tuft-of-fur", quantity: 1 }] : undefined })]);
+    const props = screenFor();
+    await userEvent.click(screen.getByRole("button", { name: status === "fled" ? "Run" : "Attack" }));
+    const end = await screen.findByTestId("battle-end");
+    expect(end).toHaveTextContent(title);
+    expect(screen.queryByRole("button", { name: "Attack" })).not.toBeInTheDocument();
+    if (status === "won") {
+      expect(end.querySelector("img")?.getAttribute("src")).toBe("/icons/item-tuft-of-fur.png");
+      expect(props.onItems).toHaveBeenCalledWith([{ itemId: "tuft-of-fur", quantity: 1 }]);
+      expect(screen.getByTestId("enemy").dataset.frame).toBe("4");
+    }
+    await userEvent.click(within(end).getByRole("button", { name: "Continue" }));
+    expect(props.onDone).toHaveBeenCalledWith(expect.objectContaining({ status }));
+  });
+});
+
+describe("AC-6 and AC-9: in the game", () => {
+  function game({ battle = null as Battle | null, startOn = false } = {}) {
+    let active = battle;
+    let turns = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url === "/api/v1/me") return Response.json({ signedIn: true });
+        if (url === "/api/v1/me/character") return Response.json({ character: { userName: "SunnyPeach42", iconId: "fox", stats: stats(10, 100), date: dateFromDayCount(0) } });
+        if (url === "/api/v1/me/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
+        if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
+        if (url === "/api/v1/me/inventory") return Response.json({ items: [{ itemId: "axe", quantity: 1 }] });
+        if (url === "/api/v1/me/field") return Response.json({ slots: [] });
+        if (url === "/api/v1/me/battle") return Response.json({ battle: active });
+        if (url === "/api/v1/me/sleep") return Response.json({ error: { code: "in_battle", message: "x" } }, { status: 409 });
+        if (url === "/api/v1/me/foraging/forages") {
+          if (startOn) {
+            active = SASQUATCH;
+            return Response.json({ roll: 0, d10: null, find: null, stats: stats(10, 90), battle: SASQUATCH });
+          }
+          return Response.json({ error: { code: "in_battle", message: "You're in a battle! Finish it first." } }, { status: 409 });
+        }
+        if (url === "/api/v1/me/battle/turns") {
+          turns++;
+          const body = JSON.parse(String(init!.body)) as TurnBody;
+          const was = active ?? SASQUATCH;
+          active = null;
+          return Response.json({ battle: { ...was, turn: body.turn + 1, status: "fled" }, events: [{ type: "escaped" }], stats: stats(10, 90) });
+        }
+        throw new Error(`unexpected ${url}`);
+      }),
+    );
+    return { turns: () => turns };
+  }
+
+  it("a forage that starts a battle opens it without tabs; Continue goes back to the woodland", async () => {
+    reduceMotion(true);
+    game({ startOn: true });
+    render(<App />);
+    await screen.findByRole("heading", { name: "Crossroads" });
+    await userEvent.click(screen.getByRole("button", { name: "Go to The Woods" }));
+    await userEvent.click(screen.getByRole("button", { name: /Blossomwood Grove/ }));
+    const forage = screen.getByRole("button", { name: /Forage|Foraging/ });
+    await waitFor(() => expect(forage).toBeEnabled());
+    await userEvent.click(forage);
+    expect(await screen.findByTestId("battle-scene")).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Battle" })).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).queryByRole("button", { name: /Back to/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Tabs" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Run" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Blossomwood Grove" })).toBeInTheDocument();
+  });
+
+  it("a reload resumes the battle: every page leads back to it, the Bag still works", async () => {
+    reduceMotion(true);
+    game({ battle: { ...SASQUATCH, enemy: "rattlebones", placeId: "sproutstone-tunnel" } });
+    render(<App />);
+    await screen.findByRole("heading", { name: "Crossroads" });
+    const banner = await screen.findByTestId("battle-banner");
+    expect(banner).toHaveTextContent("You're in a battle with Rattlebones!");
+    await userEvent.click(screen.getByRole("button", { name: "Bag" }));
+    expect(screen.getByTestId("battle-banner")).toBeInTheDocument();
+    expect(await screen.findByRole("list", { name: "Your items" })).toBeInTheDocument();
+    await userEvent.click(within(screen.getByTestId("battle-banner")).getByRole("button", { name: "Back to the battle" }));
+    expect(screen.getByRole("img", { name: "Rattlebones" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Run" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Sproutstone Tunnel" })).toBeInTheDocument();
+    expect(screen.queryByTestId("battle-banner")).not.toBeInTheDocument();
+  });
+
+  it("losing sends you to the farm", async () => {
+    reduceMotion(true);
+    game({ battle: SASQUATCH });
+    vi.mocked(fetch).mockImplementation(async (url: string | URL | Request) => {
+      const u = String(url);
+      if (u === "/api/v1/me/battle/turns")
+        return Response.json({ battle: { ...SASQUATCH, turn: 1, status: "lost" }, events: [{ type: "lost" }], stats: stats(1, 0) });
+      if (u === "/api/v1/me") return Response.json({ signedIn: true });
+      if (u === "/api/v1/me/character") return Response.json({ character: { userName: "SunnyPeach42", iconId: "fox", stats: stats(2, 100), date: dateFromDayCount(0) } });
+      if (u === "/api/v1/me/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
+      if (u === "/api/v1/health") return Response.json({ ok: true, db: true });
+      if (u === "/api/v1/me/inventory") return Response.json({ items: [] });
+      if (u === "/api/v1/me/field") return Response.json({ slots: [] });
+      if (u === "/api/v1/me/battle") return Response.json({ battle: SASQUATCH });
+      throw new Error(`unexpected ${u}`);
+    });
+    render(<App />);
+    await userEvent.click(await screen.findByRole("button", { name: "Back to the battle" }));
+    await userEvent.click(screen.getByRole("button", { name: "Attack" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Bramble Farm" })).toBeInTheDocument();
+    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("0/100");
+  });
+
+  it("sleeping during a battle is refused and leads back to it, not offline", async () => {
+    reduceMotion(true);
+    game({ battle: SASQUATCH });
+    render(<App />);
+    await screen.findByTestId("battle-banner");
+    await userEvent.click(screen.getByRole("button", { name: "Farm" }));
+    await userEvent.click(screen.getByRole("button", { name: /Sleep/ }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sleep" }));
+    await waitFor(() => expect(screen.queryByTestId("night")).not.toBeInTheDocument());
+    expect(screen.queryByText("Can't reach the farm")).not.toBeInTheDocument();
+    expect(screen.getByTestId("battle-banner")).toBeInTheDocument();
+  });
+
+  it("No battle right now, if the battle page has none", async () => {
+    reduceMotion(true);
+    game({ battle: SASQUATCH });
+    render(<App />);
+    await userEvent.click(await screen.findByRole("button", { name: "Back to the battle" }));
+    await userEvent.click(screen.getByRole("button", { name: "Run" }));
+    await screen.findByRole("button", { name: "Continue" });
+    expect(screen.queryByText("No battle right now.")).not.toBeInTheDocument();
+  });
+});

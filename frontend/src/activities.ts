@@ -1,6 +1,6 @@
 import type { InventoryItem, ItemId } from "@shared/items";
 import type { Pond } from "@shared/ponds";
-import type { PlayerStats } from "@shared/types";
+import type { Battle, PlayerStats } from "@shared/types";
 import type { Tunnel } from "@shared/tunnels";
 import type { Woodland } from "@shared/woodlands";
 import { castLine, forage, swingPick } from "./api";
@@ -13,6 +13,7 @@ import type { Page } from "./menus";
 /** What one go at an activity came to. */
 export type ActResult =
   | { kind: "done"; found: InventoryItem | null; stats: PlayerStats }
+  | { kind: "battle"; battle: Battle; stats: PlayerStats } // spec 039: a d20 of 1
   | { kind: "refused"; message: string };
 
 export interface Activity {
@@ -63,7 +64,9 @@ export function fishingAt(pond: Pond): Activity {
     act: async () => {
       const answer = await castLine(pond.id);
       return answer.kind === "cast"
-        ? { kind: "done", found: answer.result.catch, stats: answer.result.stats }
+        ? answer.result.battle
+          ? { kind: "battle", battle: answer.result.battle, stats: answer.result.stats }
+          : { kind: "done", found: answer.result.catch, stats: answer.result.stats }
         : { kind: "refused", message: answer.message };
     },
   };
@@ -91,7 +94,9 @@ export function miningAt(tunnel: Tunnel): Activity {
     act: async () => {
       const answer = await swingPick(tunnel.id);
       return answer.kind === "swing"
-        ? { kind: "done", found: answer.result.find, stats: answer.result.stats }
+        ? answer.result.battle
+          ? { kind: "battle", battle: answer.result.battle, stats: answer.result.stats }
+          : { kind: "done", found: answer.result.find, stats: answer.result.stats }
         : { kind: "refused", message: answer.message };
     },
   };
@@ -119,7 +124,9 @@ export function foragingAt(woodland: Woodland): Activity {
     act: async () => {
       const answer = await forage(woodland.id);
       return answer.kind === "forage"
-        ? { kind: "done", found: answer.result.find, stats: answer.result.stats }
+        ? answer.result.battle
+          ? { kind: "battle", battle: answer.result.battle, stats: answer.result.stats }
+          : { kind: "done", found: answer.result.find, stats: answer.result.stats }
         : { kind: "refused", message: answer.message };
     },
   };

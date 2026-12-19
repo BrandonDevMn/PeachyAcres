@@ -4,7 +4,7 @@ import type { PersonIcon } from "./icons";
 // Their prices come from the server; these are their words.
 
 export interface Merchant {
-  id: "gill" | "rocky" | "petunia" | "timber";
+  id: "gill" | "rocky" | "petunia" | "timber" | "marnie";
   name: string;
   portrait: PersonIcon;
   /** What they do, under their name (spec 033 rule 1; the same words as Peachyville's rows). */
@@ -89,4 +89,22 @@ export const TIMBER_MCSTUMP: Merchant = {
   empty: "Nothing from the woods yet? Grab an axe and get chopping!",
   listLabel: "Your wood and finds",
   thanks: "There you go! Swing from the hips.",
+};
+
+// Marnie McKeepsake, docs/specs/040-marnie-mckeepsake.md. Her words are the user's CONTENT.json.
+export const MARNIE_MCKEEPSAKE: Merchant = {
+  id: "marnie",
+  name: "Marnie McKeepsake",
+  portrait: "marnie",
+  tagline: "Buys battle keepsakes",
+  greetings: [
+    "Welcome to my little keepsake corner!",
+    "Ooh! Back from an adventure, are we?",
+    "Any tales to go with those scales?",
+    "Let’s see what curious treasures you’ve brought me today!",
+  ],
+  catchphrase: "I’ve got a bone to pick — and I’ll pay for it!",
+  empty: "No keepsakes today? No bones about it — there’s always another adventure!",
+  listLabel: "Your keepsakes",
+  thanks: "I’ve got a bone to pick — and I’ll pay for it!",
 };

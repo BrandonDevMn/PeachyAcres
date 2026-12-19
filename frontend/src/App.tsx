@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Character, FarmProfile, GameDate } from "@shared/types";
-import { OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getField, getHealth, getInventory, getSession, prefetchInventory } from "./api";
-import type { FieldSlot } from "@shared/types";
+import { InBattleError, getBattle, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getField, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import type { Battle, FieldSlot } from "@shared/types";
 import type { InventoryItem } from "@shared/items";
 import { TAB_ROOT, hidesTabs, tabOf, type Tab } from "./tabs";
 import { farmSubtitle, goldOf, todayLines } from "./home";
@@ -9,14 +9,15 @@ import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
 import { BACK_TO, PAGES, farmMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
 import { pondFor } from "@shared/ponds";
-import { characterIcon, farmIcon, itemIcon, menuIcon, personIcon } from "./icons";
+import { characterIcon, enemyIcon, farmIcon, itemIcon, menuIcon, personIcon } from "./icons";
 import ShareButton from "./components/ShareButton";
 import Wordmark from "./components/Wordmark";
 import ActivityScreen from "./components/ActivityScreen";
+import BattleScreen, { ENEMY_NAMES } from "./components/BattleScreen";
 import MerchantScreen, { forgetShops } from "./components/MerchantScreen";
 import FieldScreen, { forgetField } from "./components/FieldScreen";
 import { fishingAt, foragingAt, miningAt } from "./activities";
-import { GILL_MCREEL, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE, TIMBER_MCSTUMP } from "./merchants";
+import { GILL_MCREEL, MARNIE_MCKEEPSAKE, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE, TIMBER_MCSTUMP } from "./merchants";
 import { woodlandFor } from "@shared/woodlands";
 import { tunnelFor } from "@shared/tunnels";
 import ConfirmDialog from "./components/ConfirmDialog";
@@ -107,6 +108,14 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [toast, setToast] = useState<(Toast & { id: number }) | null>(null);
   const showToast = useCallback((t: Toast) => setToast((now) => ({ ...t, id: (now?.id ?? 0) + 1 })), []);
   const hideToast = useCallback(() => setToast(null), []);
+  // Spec 039: the battle going on, if any. Read when the game opens, so a reload resumes it.
+  const [battle, setBattle] = useState<Battle | null>(null);
+  useEffect(() => {
+    if (status !== "online") return;
+    getBattle()
+      .then((b) => setBattle(b))
+      .catch(() => {});
+  }, [status]);
   const goOffline = useCallback(
     () => setStatus((now) => (now === "outdated" || now === "slowDown" ? now : "offline")),
     [],
@@ -215,10 +224,21 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       const [woke] = await Promise.all([sleep(), night]);
       setPlayer((p) => (p ? { ...p, stats: woke.stats, date: woke.date } : p));
       setSleepStep(woke.date);
-    } catch {
+    } catch (e) {
       setSleepStep(null);
+      if (e instanceof InBattleError) {
+        // Spec 039 rule 2: finish the battle first; the banner leads back to it.
+        void getBattle().then(setBattle).catch(goOffline);
+        return;
+      }
       goOffline();
     }
+  };
+
+  /** Spec 039 rule 6: where Continue goes. Losing sends you home. */
+  const afterBattle = (b: Battle) => {
+    setBattle(null);
+    go(b.status === "lost" ? "farm" : b.enemy === "rattlebones" ? "tunnel" : b.enemy === "pond-serpent" ? "pond" : "woodland");
   };
 
   // After "Delete everything" (spec 009): forget the player and start from the top later.
@@ -285,6 +305,17 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   return (
     <AppShell menu={menu} bare={status === "signedOut"} overlay={inMenu ? <Toasts toast={toast} onDone={hideToast} /> : undefined}>
       {applyUpdate && <UpdateBanner onReload={applyUpdate} />}
+      {inMenu && status === "online" && battle?.status === "active" && page !== "battle" && (
+        // Spec 039 rule 2: while a battle is on, every page shows the way back to it first.
+        <section data-testid="battle-banner" className="mb-3 flex flex-col items-center gap-3 rounded-2xl bg-card p-4 text-center shadow-sm">
+          <img src={enemyIcon(`${battle.enemy}-1`)} alt="" width={48} height={48} className="h-20 w-20" />
+          <h2 className="font-rounded text-xl font-bold">You're in a battle with {ENEMY_NAMES[battle.enemy]}!</h2>
+          <p className="text-bark/80">Finish it before gathering or sleeping.</p>
+          <button type="button" onClick={() => go("battle")} className="min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-6 font-semibold text-white active:bg-peach-500">
+            Back to the battle
+          </button>
+        </section>
+      )}
       <div key={screenKey} data-testid="screen" className={motionRef.current.cls}>
       {status === "outdated" ? (
         <section className="flex flex-col items-center gap-4 pt-8 text-center">
@@ -461,7 +492,27 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               onOffline={goOffline}
               onGo={go}
               onToast={showToast}
+              onBattle={(b) => {
+                setBattle(b);
+                go("battle");
+              }}
             />
+          ) : page === "battle" ? (
+            battle ? (
+              <BattleScreen
+                key={battle.id}
+                battle={battle}
+                player={player!}
+                onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
+                onItems={showItems}
+                onDone={afterBattle}
+                onOffline={goOffline}
+              />
+            ) : (
+              <p role="status" className="pt-5 text-center text-stone-600">
+                No battle right now.
+              </p>
+            )
           ) : page === "mining" ? (
             <>
               <ul aria-label="Tunnels" className="flex flex-col gap-3">
@@ -504,11 +555,14 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               <li>
                 <MenuItemRow iconSrc={personIcon("timber")} name="Timber McStump" description="Buys wood and woodland finds" onClick={() => go("timber")} />
               </li>
+              <li>
+                <MenuItemRow iconSrc={personIcon("marnie")} name="Marnie McKeepsake" description="Buys battle keepsakes" onClick={() => go("marnie")} />
+              </li>
             </ul>
-          ) : page === "gill" || page === "rocky" || page === "petunia" || page === "timber" ? (
+          ) : page === "gill" || page === "rocky" || page === "petunia" || page === "timber" || page === "marnie" ? (
             <MerchantScreen
               key={page}
-              merchant={{ gill: GILL_MCREEL, rocky: ROCKY_MCPEBBLE, petunia: PETUNIA_MCSPROUT, timber: TIMBER_MCSTUMP }[page]}
+              merchant={{ gill: GILL_MCREEL, rocky: ROCKY_MCPEBBLE, petunia: PETUNIA_MCSPROUT, timber: TIMBER_MCSTUMP, marnie: MARNIE_MCKEEPSAKE }[page]}
               month={player!.date?.month}
               onItems={showItems}
               onOffline={goOffline}

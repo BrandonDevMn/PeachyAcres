@@ -1,0 +1,249 @@
+import { env } from "cloudflare:workers";
+import { describe, expect, it } from "vitest";
+import { createApp } from "../../src/index";
+import { NOW, call, picks, signedInFarm } from "../helpers/session";
+
+// Covers docs/specs/039-battles.md AC-1 and AC-4 to AC-7 (server side). Gather dice and battle
+// dice are separate streams: createApp(now, gatherDice, limiters, battleDice).
+
+let fighters = 0;
+
+async function farmIdOf(cookie: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(cookie.split("=")[1]!));
+  const hash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const row = await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(hash).first<{ farm_id: string }>();
+  return row!.farm_id;
+}
+
+/** An app whose gathers always find (d100 100, then a 1 on the next die) and whose battle dice are these raw values. */
+function arena(...battleDice: number[]) {
+  return createApp(() => NOW, picks(99, 0), undefined, picks(...battleDice));
+}
+
+async function fighter(app: ReturnType<typeof createApp>, { health = 10 } = {}) {
+  const cookie = await signedInFarm();
+  expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: `TidyTulip${700 + ++fighters}`, iconId: "fox" })).status).toBe(201);
+  const farmId = await farmIdOf(cookie);
+  await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'axe', 1)").bind(farmId).run();
+  await env.DB.prepare("update characters set health = ? where farm_id = ?").bind(health, farmId).run();
+  return { cookie, farmId };
+}
+
+async function state(farmId: string) {
+  const c = await env.DB.prepare("select energy, health from characters where farm_id = ?").bind(farmId).first<{ energy: number; health: number }>();
+  const rows = await env.DB.prepare("select item_id, quantity from inventory where farm_id = ? and item_id not in ('gold', 'fishing-pole', 'pickaxe', 'axe')").bind(farmId).all<{ item_id: string; quantity: number }>();
+  return { energy: c!.energy, health: c!.health, ...Object.fromEntries(rows.results.map((r) => [r.item_id, r.quantity])) };
+}
+
+const GATHERS = [
+  ["/api/v1/me/mining/swings", { tunnelId: "sproutstone-tunnel" }, "rattlebones", "sproutstone-tunnel"],
+  ["/api/v1/me/fishing/casts", { spotId: "puddlewick-pond" }, "pond-serpent", "puddlewick-pond"],
+  ["/api/v1/me/foraging/forages", { woodlandId: "blossomwood-grove" }, "sasquatch", "blossomwood-grove"],
+] as const;
+
+type Battle = { id: string; enemy: string; placeId: string; enemyHp: number; enemyHpMax: number; turn: number; status: string };
+type Turn = { battle: Battle; events: unknown[]; stats: { energy: { current: number }; health: { current: number } }; items?: unknown };
+
+async function startBattle(app: ReturnType<typeof createApp>, cookie: string, gather = 2) {
+  const [path, body] = GATHERS[gather]!;
+  const res = await call(app, "POST", path, cookie, body);
+  expect(res.status).toBe(200);
+  return ((await res.json()) as { battle: Battle }).battle;
+}
+
+const turn = (app: ReturnType<typeof createApp>, cookie: string, b: { id: string; turn: number }, action: string, requestId = crypto.randomUUID()) =>
+  call(app, "POST", "/api/v1/me/battle/turns", cookie, { battleId: b.id, turn: b.turn, requestId, action });
+
+describe("AC-1: a d20 of 1 starts a battle instead of a find", () => {
+  it.each(GATHERS)("%s meets its own enemy; 10 energy once; no find", async (path, body, enemy, placeId) => {
+    const app = arena(0);
+    const { cookie, farmId } = await fighter(app);
+    const res = await call(app, "POST", path, cookie, body);
+    expect(res.status).toBe(200);
+    const answer = (await res.json()) as Record<string, unknown>;
+    expect(answer).toMatchObject({ roll: 0, battle: { enemy, placeId, enemyHp: 6, enemyHpMax: 6, turn: 0, status: "active" } });
+    expect("find" in answer ? answer.find : answer.catch).toBeNull();
+    expect(await state(farmId)).toEqual({ energy: 90, health: 10 });
+    const active = (await (await call(app, "GET", "/api/v1/me/battle", cookie)).json()) as { battle: Battle };
+    expect(active.battle).toEqual(answer.battle);
+  });
+
+  it("a d20 of 2 is a normal gather; no battle", async () => {
+    const app = arena(1);
+    const { cookie, farmId } = await fighter(app);
+    const answer = (await (await call(app, "POST", GATHERS[2][0], cookie, GATHERS[2][1])).json()) as Record<string, unknown>;
+    expect(answer.battle).toBeUndefined();
+    expect(answer.find).toEqual({ itemId: "oak-wood", quantity: 1 });
+    expect(await state(farmId)).toEqual({ energy: 90, health: 10, "oak-wood": 1 });
+    expect(await (await call(app, "GET", "/api/v1/me/battle", cookie)).json()).toEqual({ battle: null });
+  });
+
+  it("a refused gather rolls nothing and starts nothing", async () => {
+    const app = arena(0);
+    const { cookie, farmId } = await fighter(app);
+    await env.DB.prepare("update characters set energy = 5 where farm_id = ?").bind(farmId).run();
+    expect((await call(app, "POST", GATHERS[2][0], cookie, GATHERS[2][1])).status).toBe(409);
+    expect(await (await call(app, "GET", "/api/v1/me/battle", cookie)).json()).toEqual({ battle: null });
+  });
+});
+
+describe("AC-6: one battle at a time", () => {
+  it("gathers and sleep answer in_battle and change nothing; reading still works", async () => {
+    const app = arena(0);
+    const { cookie, farmId } = await fighter(app);
+    await startBattle(app, cookie);
+    for (const [path, body] of GATHERS) {
+      const res = await call(app, "POST", path, cookie, body);
+      expect(res.status).toBe(409);
+      expect(((await res.json()) as { error: { code: string } }).error.code).toBe("in_battle");
+    }
+    const sleep = await call(app, "POST", "/api/v1/me/sleep", cookie);
+    expect(sleep.status).toBe(409);
+    expect(((await sleep.json()) as { error: { code: string } }).error.code).toBe("in_battle");
+    expect(await state(farmId)).toEqual({ energy: 90, health: 10 });
+    expect((await call(app, "GET", "/api/v1/me/inventory", cookie)).status).toBe(200);
+  });
+
+  it("two battles can't start at once", async () => {
+    const app = arena(0);
+    const { cookie, farmId } = await fighter(app);
+    const both = await Promise.all([call(app, "POST", GATHERS[2][0], cookie, GATHERS[2][1]), call(app, "POST", GATHERS[0][0], cookie, GATHERS[0][1])]);
+    expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
+    const n = await env.DB.prepare("select count(*) as n from battles where farm_id = ? and status = 'active'").bind(farmId).first<{ n: number }>();
+    expect(n!.n).toBe(1);
+    expect((await state(farmId)).energy).toBe(90);
+  });
+
+  it("after it ends, gathering and sleeping work again", async () => {
+    const app = arena(0, 10); // a battle, then a run that escapes
+    const { cookie } = await fighter(app);
+    const b = await startBattle(app, cookie);
+    expect((await turn(app, cookie, b, "run")).status).toBe(200);
+    expect((await call(app, "POST", "/api/v1/me/sleep", cookie)).status).toBe(200);
+  });
+});
+
+describe("AC-2 and AC-5: fighting to the end", () => {
+  it("attack, the hit back, then the win: the drop once, health kept", async () => {
+    // Battle dice: start (1), attack 4 (raw 2), hit back 2 (raw 1), attack 5 (raw 3).
+    const app = arena(0, 2, 1, 3);
+    const { cookie, farmId } = await fighter(app);
+    let b = await startBattle(app, cookie);
+    const first = (await (await turn(app, cookie, b, "attack")).json()) as Turn;
+    expect(first.events).toEqual([
+      { type: "you_hit", amount: 4 },
+      { type: "enemy_hit", amount: 2 },
+    ]);
+    expect(first.battle).toMatchObject({ enemyHp: 2, turn: 1, status: "active" });
+    expect(first.stats.health.current).toBe(8);
+    b = first.battle;
+    const second = (await (await turn(app, cookie, b, "attack")).json()) as Turn;
+    expect(second.events).toEqual([
+      { type: "you_hit", amount: 5 },
+      { type: "won", drop: "tuft-of-fur" },
+    ]);
+    expect(second.battle).toMatchObject({ enemyHp: 0, turn: 2, status: "won" });
+    expect(second.items).toEqual(expect.arrayContaining([{ itemId: "tuft-of-fur", quantity: 1 }]));
+    expect(await state(farmId)).toEqual({ energy: 90, health: 8, "tuft-of-fur": 1 });
+    expect(await (await call(app, "GET", "/api/v1/me/battle", cookie)).json()).toEqual({ battle: null });
+  });
+
+  it("losing: 1 health and 0 energy; Gold and items kept", async () => {
+    // Start, attack 2 (raw 0), hit back 2 (raw 1) on 2 health.
+    const app = arena(0, 0, 1);
+    const { cookie, farmId } = await fighter(app, { health: 2 });
+    await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'stone', 3)").bind(farmId).run();
+    const b = await startBattle(app, cookie);
+    const answer = (await (await turn(app, cookie, b, "attack")).json()) as Turn;
+    expect(answer.events.at(-1)).toEqual({ type: "lost" });
+    expect(answer.battle.status).toBe("lost");
+    expect(await state(farmId)).toEqual({ energy: 0, health: 1, stone: 3 });
+  });
+
+  it("running away: no drop; a failed run gets hit", async () => {
+    const app = arena(0, 9, 0, 10);
+    const { cookie, farmId } = await fighter(app);
+    let b = await startBattle(app, cookie);
+    const fail = (await (await turn(app, cookie, b, "run")).json()) as Turn;
+    expect(fail.events).toEqual([{ type: "no_escape" }, { type: "enemy_hit", amount: 1 }]);
+    b = fail.battle;
+    const away = (await (await turn(app, cookie, b, "run")).json()) as Turn;
+    expect(away.events).toEqual([{ type: "escaped" }]);
+    expect(away.battle.status).toBe("fled");
+    expect(await state(farmId)).toEqual({ energy: 90, health: 9 });
+  });
+});
+
+describe("AC-4: items", () => {
+  it("nothing can be used yet: 409 no_usable_item, no turn used", async () => {
+    const app = arena(0);
+    const { cookie } = await fighter(app);
+    const b = await startBattle(app, cookie);
+    const res = await turn(app, cookie, b, "item");
+    expect(res.status).toBe(409);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe("no_usable_item");
+    expect(((await (await call(app, "GET", "/api/v1/me/battle", cookie)).json()) as { battle: Battle }).battle.turn).toBe(0);
+  });
+});
+
+describe("AC-7: safe turns", () => {
+  it("the same request twice gets the first answer, and nothing happens twice", async () => {
+    const app = arena(0, 1, 1, 3, 1);
+    const { cookie, farmId } = await fighter(app);
+    const b = await startBattle(app, cookie);
+    const id = crypto.randomUUID();
+    const first = (await (await turn(app, cookie, b, "attack", id)).json()) as Turn;
+    const again = await turn(app, cookie, b, "attack", id);
+    expect(again.status).toBe(200);
+    const repeat = (await again.json()) as Turn;
+    expect({ battle: repeat.battle, events: repeat.events }).toEqual({ battle: first.battle, events: first.events });
+    expect(await state(farmId)).toEqual({ energy: 90, health: 8 });
+  });
+
+  it("an old turn number gets stale_turn with the battle as it is", async () => {
+    const app = arena(0, 1, 1);
+    const { cookie } = await fighter(app);
+    const b = await startBattle(app, cookie);
+    await turn(app, cookie, b, "attack");
+    const stale = await turn(app, cookie, b, "attack");
+    expect(stale.status).toBe(409);
+    const body = (await stale.json()) as { error: { code: string }; battle: Battle };
+    expect(body.error.code).toBe("stale_turn");
+    expect(body.battle.turn).toBe(1);
+  });
+
+  it("two turns at once: one counts, the other is stale", async () => {
+    const app = arena(0, 1, 1, 1, 1);
+    const { cookie, farmId } = await fighter(app);
+    const b = await startBattle(app, cookie);
+    const both = await Promise.all([turn(app, cookie, b, "attack"), turn(app, cookie, b, "attack")]);
+    expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect((await state(farmId)).health).toBe(8);
+  });
+
+  it("a finished battle answers not_in_battle; someone else's battle is not found; bad input 400", async () => {
+    const app = arena(0, 10);
+    const { cookie } = await fighter(app);
+    const b = await startBattle(app, cookie);
+    await turn(app, cookie, b, "run");
+    const done = await turn(app, cookie, { id: b.id, turn: 1 }, "attack");
+    expect(done.status).toBe(409);
+    expect(((await done.json()) as { error: { code: string } }).error.code).toBe("not_in_battle");
+    const other = await fighter(app);
+    expect((await turn(app, other.cookie, b, "attack")).status).toBe(404);
+    for (const bad of [{}, { battleId: b.id, turn: 0, requestId: "x", action: "dance" }, { battleId: b.id, turn: -1, requestId: "x", action: "run" }, { battleId: b.id, turn: 0, requestId: "", action: "run" }]) {
+      expect((await call(app, "POST", "/api/v1/me/battle/turns", cookie, bad)).status).toBe(400);
+    }
+    expect((await call(app, "POST", "/api/v1/me/battle/turns", cookie, "{")).status).toBe(400);
+    expect((await call(app, "GET", "/api/v1/me/battle")).status).toBe(401);
+  });
+
+  it("deleting the character deletes its battles", async () => {
+    const app = arena(0);
+    const { cookie, farmId } = await fighter(app);
+    await startBattle(app, cookie);
+    expect((await call(app, "DELETE", "/api/v1/me", cookie)).status).toBe(204);
+    const n = await env.DB.prepare("select count(*) as n from battles where farm_id = ?").bind(farmId).first<{ n: number }>();
+    expect(n!.n).toBe(0);
+  });
+});

@@ -98,3 +98,22 @@ export const inventory = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.farmId, t.itemId] })],
 );
+
+// Battles, docs/specs/039-battles.md and migrations/0009_battles.sql. The "one active battle per
+// farm" index is partial, so it lives in the migration only.
+export const battles = sqliteTable("battles", {
+  id: text("id").primaryKey(),
+  farmId: text("farm_id")
+    .notNull()
+    .references(() => farms.id),
+  enemy: text("enemy").notNull(),
+  placeId: text("place_id").notNull(),
+  enemyHp: integer("enemy_hp").notNull(),
+  enemyHpMax: integer("enemy_hp_max").notNull(),
+  turn: integer("turn").notNull().default(0),
+  status: text("status").notNull().default("active"),
+  lastRequestId: text("last_request_id"),
+  lastAnswer: text("last_answer"),
+  createdAt: integer("created_at").notNull(),
+  updatedAt: integer("updated_at").notNull(),
+});

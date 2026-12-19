@@ -47,12 +47,18 @@ export const GAME_ICONS = ["moon"] as const;
 export type GameIcon = (typeof GAME_ICONS)[number];
 
 /** People of Peachyville: Gill McReel, docs/specs/023-gill-mcreel.md. */
-export const PEOPLE_ICONS = ["gill", "rocky", "petunia", "timber"] as const;
+export const PEOPLE_ICONS = ["gill", "rocky", "petunia", "timber", "marnie"] as const;
 export type PersonIcon = (typeof PEOPLE_ICONS)[number];
 
 /** Action animation frames, docs/specs/028-action-animations.md: 4 per action. */
 export const ANIM_ICONS = ["cast-1", "cast-2", "cast-3", "cast-4", "swing-1", "swing-2", "swing-3", "swing-4", "chop-1", "chop-2", "chop-3", "chop-4"] as const;
 export type AnimIcon = (typeof ANIM_ICONS)[number];
+
+/** Battle enemies, docs/specs/039-battles.md: frames 1 idle, 2 attack, 3 hit, 4 defeated. */
+export const ENEMIES = ["rattlebones", "pond-serpent", "sasquatch"] as const;
+export type Enemy = (typeof ENEMIES)[number];
+export const ENEMY_ICONS = ENEMIES.flatMap((e) => [1, 2, 3, 4].map((n) => `${e}-${n}` as const));
+export type EnemyIcon = (typeof ENEMY_ICONS)[number];
 
 /** Field slot pictures, docs/specs/029-farming.md: soil, a sprout, each crop growing and ripe. */
 export const FIELD_ICONS = [
@@ -79,6 +85,7 @@ export type IconName =
   | `person-${PersonIcon}`
   | `anim-${AnimIcon}`
   | `field-${FieldIcon}`
+  | `enemy-${EnemyIcon}`
   | `item-${(typeof ITEMS)[number]["id"]}`
   | `farm-${(typeof FARM_ICONS)[number]["id"]}`
   | `character-${(typeof ICON_IDS)[number]}`;
@@ -92,6 +99,7 @@ export const ALL_ICONS: readonly string[] = [
   ...PEOPLE_ICONS.map((id) => `person-${id}`),
   ...ANIM_ICONS.map((id) => `anim-${id}`),
   ...FIELD_ICONS.map((id) => `field-${id}`),
+  ...ENEMY_ICONS.map((id) => `enemy-${id}`),
   ...ITEMS.map(({ id }) => `item-${id}`),
   ...FARM_ICONS.map(({ id }) => `farm-${id}`),
   ...ICON_IDS.map((id) => `character-${id}`),
@@ -112,6 +120,7 @@ export function iconSrc(name: IconName): string {
 /** Icon ids that come from the server or shared lists as plain strings. */
 export const menuIcon = (id: MenuIcon) => iconSrc(`menu-${id}`);
 export const fieldIcon = (id: FieldIcon) => iconSrc(`field-${id}`);
+export const enemyIcon = (id: EnemyIcon) => iconSrc(`enemy-${id}`);
 export const animIcon = (id: AnimIcon) => iconSrc(`anim-${id}`);
 export const personIcon = (id: PersonIcon) => iconSrc(`person-${id}`);
 export const gameIcon = (id: GameIcon) => iconSrc(`game-${id}`);

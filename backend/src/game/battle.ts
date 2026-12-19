@@ -1,0 +1,74 @@
+import type { RandomInt } from "./character";
+import type { ItemId } from "../shared/items";
+import type { BattleEvent, BattleStatus, EnemyId } from "../shared/types";
+
+// Battles, docs/specs/039-battles.md. Pure: no I/O. Every number here is the user's (2026-12-18).
+
+/** The three enemies, where they live, and what each drops on a win. */
+export const ENEMIES = {
+  rattlebones: { name: "Rattlebones", drop: "bone" },
+  "pond-serpent": { name: "Pond Serpent", drop: "serpent-scale" },
+  sasquatch: { name: "Sasquatch", drop: "tuft-of-fur" },
+} as const satisfies Record<EnemyId, { name: string; drop: ItemId }>;
+
+export type Activity = "mining" | "fishing" | "foraging";
+const AT: Record<Activity, EnemyId> = { mining: "rattlebones", fishing: "pond-serpent", foraging: "sasquatch" };
+
+/** Every enemy's health. */
+export const ENEMY_HP = 6;
+/** The d20 roll that starts a battle. */
+export const ENCOUNTER_ON = 1;
+/** The lowest d20 roll that escapes. */
+export const ESCAPE_FROM = 11;
+
+/** Who you meet while doing an activity. Farming has none. */
+export const enemyAt = (activity: Activity): EnemyId => AT[activity];
+
+/** The d20 every allowed gather rolls (rule: a 1 starts a battle). */
+export const rollEncounter = (r: RandomInt): number => r(20) + 1;
+export const startsBattle = (d20: number): boolean => d20 === ENCOUNTER_ON;
+
+/** Your attack: a d4+1, 2 to 5. */
+export const attackDamage = (r: RandomInt): number => r(4) + 2;
+/** The enemy's hit back: a d2, 1 or 2. */
+export const enemyHit = (r: RandomInt): number => r(2) + 1;
+
+export interface TurnResult {
+  enemyHp: number;
+  /** Your health after the turn; 1 after losing. */
+  health: number;
+  status: BattleStatus;
+  events: BattleEvent[];
+}
+
+/** One turn: attack or run. Items are refused before this (none can be used yet). */
+export function resolveTurn(
+  state: { enemy: EnemyId; enemyHp: number; health: number },
+  action: "attack" | "run",
+  r: RandomInt,
+): TurnResult {
+  const events: BattleEvent[] = [];
+  let enemyHp = state.enemyHp;
+  if (action === "attack") {
+    const damage = attackDamage(r);
+    enemyHp = Math.max(0, enemyHp - damage);
+    events.push({ type: "you_hit", amount: damage });
+    if (enemyHp === 0) {
+      events.push({ type: "won", drop: ENEMIES[state.enemy].drop });
+      return { enemyHp, health: state.health, status: "won", events };
+    }
+  } else if (r(20) + 1 >= ESCAPE_FROM) {
+    events.push({ type: "escaped" });
+    return { enemyHp, health: state.health, status: "fled", events };
+  } else {
+    events.push({ type: "no_escape" });
+  }
+  const hit = enemyHit(r);
+  const health = Math.max(0, state.health - hit);
+  events.push({ type: "enemy_hit", amount: hit });
+  if (health === 0) {
+    events.push({ type: "lost" });
+    return { enemyHp, health: 1, status: "lost", events };
+  }
+  return { enemyHp, health, status: "active", events };
+}

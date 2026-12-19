@@ -23,6 +23,8 @@ const TAB_OF: Record<Page, Tab> = {
   woods: "explore",
   woodland: "explore",
   timber: "explore",
+  marnie: "explore",
+  battle: "explore",
   farm: "farm",
   inventory: "bag",
   player: "you",
@@ -35,4 +37,4 @@ const TAB_OF: Record<Page, Tab> = {
 export const tabOf = (page: Page): Tab => TAB_OF[page];
 
 /** Rule 4: the tab bar steps aside on the fishing, mining and foraging scenes. */
-export const hidesTabs = (page: Page): boolean => page === "pond" || page === "tunnel" || page === "woodland";
+export const hidesTabs = (page: Page): boolean => page === "pond" || page === "tunnel" || page === "woodland" || page === "battle";

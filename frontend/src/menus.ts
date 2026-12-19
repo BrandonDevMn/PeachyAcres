@@ -122,6 +122,18 @@ export const TIMBER: MenuInfo = {
   info: "A burly, good-natured lumberjack who buys wood and unusual woodland discoveries. Timber claims he can identify any tree by licking its bark. He is terrified of squirrels and refuses to explain why.",
 };
 
+export const MARNIE: MenuInfo = {
+  name: "Marnie McKeepsake",
+  aboutLabel: "About Marnie McKeepsake",
+  info: "A cheerful collector of curious critter keepsakes, Marnie loves the stories behind every find. She insists every bone has a funny story and keeps a tiny sweater knitted from Sasquatch fluff on display. Nobody has the heart to tell her it only has one sleeve.",
+};
+
+export const BATTLE: MenuInfo = {
+  name: "Battle",
+  aboutLabel: "About battles",
+  info: "A friendly scuffle. Attack rolls a d4+1; if the enemy is still standing it hits back. Run gets away on a d20 of 11 or more. Win to get a keepsake for Marnie.",
+};
+
 /** A seasonal woodland's menu (spec 037 rule 3). */
 export function woodlandMenu(woodland: Woodland): PageConfig {
   const find = ITEMS.find((i) => i.id === woodland.discovery)!.name;
@@ -154,7 +166,7 @@ export const PETUNIA: MenuInfo = {
 
 export const SOURCE_CODE_URL = "https://github.com/BrandonDevMn/PeachyAcres";
 
-export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "mining" | "tunnel" | "rocky" | "petunia" | "woods" | "woodland" | "timber" | "inventory" | "profile" | "settings" | "info";
+export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "mining" | "tunnel" | "rocky" | "petunia" | "woods" | "woodland" | "timber" | "marnie" | "battle" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   info: MenuInfo;
@@ -182,6 +194,9 @@ export const PAGES: Record<Page, PageConfig> = {
   woods: { info: WOODS, iconSrc: menuIcon("foraging"), parent: "crossroads" },
   woodland: { info: { name: "Woodland", aboutLabel: "About the woodland", info: "" }, iconSrc: "", parent: "woods" },
   timber: { info: TIMBER, iconSrc: personIcon("timber"), parent: "peachyville" },
+  marnie: { info: MARNIE, iconSrc: personIcon("marnie"), parent: "peachyville" }, // spec 040
+  // Spec 039: no back button; a battle ends by winning, running or losing.
+  battle: { info: BATTLE, iconSrc: menuIcon("crossroads") },
   inventory: { info: INVENTORY, iconSrc: menuIcon("inventory") },
   profile: { info: PROFILE, iconSrc: menuIcon("profile"), parent: "player" },
   settings: { info: SETTINGS, iconSrc: menuIcon("settings"), parent: "player" },

@@ -51,6 +51,8 @@ export interface CastResponse {
   catch: import("./items").InventoryItem | null;
   /** Energy and health after the cast. */
   stats: PlayerStats;
+  /** Spec 039: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
+  battle?: Battle;
 }
 
 // Gill McReel, docs/specs/023-gill-mcreel.md.
@@ -109,6 +111,53 @@ export interface SwingResponse {
   /** What was found, or null. */
   find: import("./items").InventoryItem | null;
   stats: PlayerStats;
+  /** Spec 039: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
+  battle?: Battle;
+}
+
+// Battles, docs/specs/039-battles.md.
+
+export type EnemyId = "rattlebones" | "pond-serpent" | "sasquatch";
+export type BattleStatus = "active" | "won" | "fled" | "lost";
+
+export interface Battle {
+  id: string;
+  enemy: EnemyId;
+  /** The pond, tunnel or woodland it started in. */
+  placeId: string;
+  enemyHp: number;
+  enemyHpMax: number;
+  /** Turns taken so far; a turn request names the one it was shown. */
+  turn: number;
+  status: BattleStatus;
+}
+
+export type BattleEvent =
+  | { type: "you_hit"; amount: number }
+  | { type: "enemy_hit"; amount: number }
+  | { type: "escaped" }
+  | { type: "no_escape" }
+  | { type: "won"; drop: import("./items").ItemId }
+  | { type: "lost" };
+
+export interface BattleResponse {
+  battle: Battle | null;
+}
+
+export interface BattleTurnRequest {
+  battleId: string;
+  turn: number;
+  /** Made by the app for each new turn; a repeat gets the first answer again. */
+  requestId: string;
+  action: "attack" | "item" | "run";
+}
+
+export interface BattleTurnResponse {
+  battle: Battle;
+  events: BattleEvent[];
+  stats: PlayerStats;
+  /** The backpack, after a win. */
+  items?: import("./items").InventoryItem[];
 }
 
 // Foraging, docs/specs/037-foraging.md.
@@ -125,6 +174,8 @@ export interface ForageResponse {
   /** What was found, or null. */
   find: import("./items").InventoryItem | null;
   stats: PlayerStats;
+  /** Spec 039: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
+  battle?: Battle;
 }
 
 // Farming, docs/specs/029-farming.md.
@@ -235,6 +286,10 @@ export type ErrorCode =
   | "forbidden_origin"
   | "no_pickaxe"
   | "no_axe"
+  | "in_battle"
+  | "stale_turn"
+  | "no_usable_item"
+  | "not_in_battle"
   | "already_have"
   | "slot_taken"
   | "no_seed"

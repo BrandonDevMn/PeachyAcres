@@ -197,7 +197,8 @@ describe("AC-3: the tab bar", () => {
     for (const page of Object.keys(PAGES) as Page[]) {
       const parent = PAGES[page].parent;
       if (parent) expect(tabOf(parent)).toBe(tabOf(page));
-      else expect(TAB_ROOT[tabOf(page)]).toBe(page);
+      // Spec 039: a battle has no way back; it ends by winning, running or losing.
+      else if (page !== "battle") expect(TAB_ROOT[tabOf(page)]).toBe(page);
     }
   });
 });

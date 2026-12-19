@@ -125,8 +125,9 @@ describe("AC-6: offline", () => {
 
     expect(await screen.findByText("Good morning, farmer!")).toBeInTheDocument();
     // One failed session check, then session, character (spec 003), farm (spec 004) and health,
-    // then the Crossroads reads the field and the backpack (spec 031 rule 7).
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(7));
+    // then the Crossroads reads the field and the backpack (spec 031 rule 7), and the app asks
+    // whether a battle is going on (spec 039 rule 2).
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(8));
   });
 });
 

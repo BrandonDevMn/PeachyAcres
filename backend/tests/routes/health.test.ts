@@ -25,6 +25,7 @@ describe("test database", () => {
     ).all<{ name: string }>();
     expect(results.map((r) => r.name)).toEqual([
       "auth_challenges",
+      "battles", // spec 039
       "characters",
       "farm_profiles",
       "farms",

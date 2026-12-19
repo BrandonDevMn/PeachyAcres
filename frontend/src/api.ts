@@ -21,7 +21,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import type { InventoryItem } from "@shared/items";
@@ -161,13 +161,13 @@ export async function saveCharacter(userName: string, iconId: string): Promise<{
 /** A cast at a fishing spot (spec 020): the result, or why the server said no. */
 export type CastResult =
   | { kind: "cast"; result: CastResponse }
-  | { kind: "refused"; code: "no_fishing_pole" | "too_tired" | "out_of_season"; message: string };
+  | { kind: "refused"; code: "no_fishing_pole" | "too_tired" | "out_of_season" | "in_battle"; message: string };
 
 export async function castLine(spotId: CastRequest["spotId"]): Promise<CastResult> {
   const res = await post("/me/fishing/casts", { spotId } satisfies CastRequest);
   if (res.status === 409) {
     const { error } = (await res.json()) as ApiErrorBody;
-    if (error.code === "no_fishing_pole" || error.code === "too_tired" || error.code === "out_of_season") {
+    if (error.code === "no_fishing_pole" || error.code === "too_tired" || error.code === "out_of_season" || error.code === "in_battle") {
       return { kind: "refused", code: error.code, message: error.message };
     }
   }
@@ -176,8 +176,12 @@ export async function castLine(spotId: CastRequest["spotId"]): Promise<CastResul
 }
 
 /** Sleep at the farm (spec 022): a day passes, energy and health fill up. */
+/** Spec 039 rule 2: sleeping is refused during a battle. */
+export class InBattleError extends Error {}
+
 export async function sleep(): Promise<SleepResponse> {
   const res = await post("/me/sleep");
+  if (res.status === 409 && ((await res.json()) as ApiErrorBody).error.code === "in_battle") throw new InBattleError("in_battle");
   if (!res.ok) throw new Error(`Sleep failed: ${res.status}`);
   return (await res.json()) as SleepResponse;
 }
@@ -237,13 +241,13 @@ export const harvestSlot = (slot: number) => fieldAction<HarvestResponse>("harve
 /** A pickaxe swing in a tunnel (spec 025): the result, or why the server said no. */
 export type SwingResult =
   | { kind: "swing"; result: SwingResponse }
-  | { kind: "refused"; code: "no_pickaxe" | "too_tired" | "out_of_season"; message: string };
+  | { kind: "refused"; code: "no_pickaxe" | "too_tired" | "out_of_season" | "in_battle"; message: string };
 
 export async function swingPick(tunnelId: SwingRequest["tunnelId"]): Promise<SwingResult> {
   const res = await post("/me/mining/swings", { tunnelId } satisfies SwingRequest);
   if (res.status === 409) {
     const { error } = (await res.json()) as ApiErrorBody;
-    if (error.code === "no_pickaxe" || error.code === "too_tired" || error.code === "out_of_season") {
+    if (error.code === "no_pickaxe" || error.code === "too_tired" || error.code === "out_of_season" || error.code === "in_battle") {
       return { kind: "refused", code: error.code, message: error.message };
     }
   }
@@ -255,18 +259,44 @@ export async function swingPick(tunnelId: SwingRequest["tunnelId"]): Promise<Swi
 
 export type ForageResult =
   | { kind: "forage"; result: ForageResponse }
-  | { kind: "refused"; code: "no_axe" | "too_tired" | "out_of_season"; message: string };
+  | { kind: "refused"; code: "no_axe" | "too_tired" | "out_of_season" | "in_battle"; message: string };
 
 export async function forage(woodlandId: ForageRequest["woodlandId"]): Promise<ForageResult> {
   const res = await post("/me/foraging/forages", { woodlandId } satisfies ForageRequest);
   if (res.status === 409) {
     const { error } = (await res.json()) as ApiErrorBody;
-    if (error.code === "no_axe" || error.code === "too_tired" || error.code === "out_of_season") {
+    if (error.code === "no_axe" || error.code === "too_tired" || error.code === "out_of_season" || error.code === "in_battle") {
       return { kind: "refused", code: error.code, message: error.message };
     }
   }
   if (!res.ok) throw new Error(`Forage failed: ${res.status}`);
   return { kind: "forage", result: (await res.json()) as ForageResponse };
+}
+
+// Battles, docs/specs/039-battles.md.
+
+/** The active battle, if any (rule 2: a reload resumes it). */
+export async function getBattle(): Promise<Battle | null> {
+  const res = await apiFetch("/me/battle");
+  if (!res.ok) throw new Error(`Battle failed: ${res.status}`);
+  return ((await res.json()) as BattleResponse).battle;
+}
+
+export type TurnResult =
+  | { kind: "turn"; result: BattleTurnResponse }
+  | { kind: "moved"; battle: Battle } // stale turn or battle over: show it as it is now
+  | { kind: "refused"; message: string };
+
+/** One turn. Send the same requestId again to retry after a network failure (rule 3). */
+export async function takeTurn(request: BattleTurnRequest): Promise<TurnResult> {
+  const res = await post("/me/battle/turns", request);
+  if (res.status === 409) {
+    const body = (await res.json()) as ApiErrorBody & { battle?: Battle };
+    if (body.battle) return { kind: "moved", battle: body.battle };
+    return { kind: "refused", message: body.error.message };
+  }
+  if (!res.ok) throw new Error(`Turn failed: ${res.status}`);
+  return { kind: "turn", result: (await res.json()) as BattleTurnResponse };
 }
 
 export async function getFarm(): Promise<FarmProfile | null> {

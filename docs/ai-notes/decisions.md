@@ -385,3 +385,10 @@ Newest first. Format: what we chose, why, and what we rejected.
 - **Mining's d10 (2026-12-18, spec 025).** The user made jewels rarer: a d10 instead of a d6
   after a find, 10 for the jewel. The swing answer gained `d10`; `d6` stays and is always null so
   old pages and the shape test keep working.
+
+- **Battle dice are a separate stream (2026-12-18, spec 039).** Adding a d20 to every gather
+  would have shifted the fixed dice in every existing gather test. `createApp(now, randomInt,
+  limiters, battleInt)`: production passes real randomness to both; tests that leave battleInt
+  out get a d20 of 20 (never a battle).
+- **Migration 0009 went live before the code** (spec 011 rule 4), and the server code waited
+  for the battle screen: a live battle with no screen to finish it would have blocked gathering.

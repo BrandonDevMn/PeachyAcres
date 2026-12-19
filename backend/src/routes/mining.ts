@@ -8,6 +8,7 @@ import type { RandomInt } from "../game/character";
 import { SWING_ENERGY, findOutcome, rollSwing, swingRefusal, tunnelOf } from "../game/mining";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
+import { battleCheck, maybeStartBattle } from "./battle";
 import { MONTH_NAMES } from "../shared/months";
 import type { Month, SwingResponse } from "../shared/types";
 import { spendEnergyAndAdd, statColumns } from "./energy-action";
@@ -17,7 +18,7 @@ import { spendEnergyAndAdd, statColumns } from "./energy-action";
 export const TOO_TIRED_TO_MINE = "Too tired to mine. You need 10 energy.";
 export const NO_PICKAXE = "You need a pickaxe.";
 
-export function miningRoutes(randomInt: RandomInt) {
+export function miningRoutes(randomInt: RandomInt, battleInt: RandomInt = () => 19, now: () => number = Date.now) {
   const routes = new Hono<AuthEnv>();
 
   routes.post("/swings", async (c) => {
@@ -33,6 +34,9 @@ export function miningRoutes(randomInt: RandomInt) {
     if (!character) return apiError(c, 404, "not_found", "No character yet");
     const tunnel = tunnelOf(input.tunnelId);
     if (!tunnel) return apiError(c, 404, "not_found", "No such tunnel");
+    // Spec 039 rule 2: no gathering during a battle.
+    const blocked = await battleCheck(c, farmId);
+    if (blocked) return blocked;
     const pickaxe = await db.query.inventory.findFirst({
       where: and(eq(inventory.farmId, farmId), eq(inventory.itemId, "pickaxe")),
     });
@@ -41,6 +45,11 @@ export function miningRoutes(randomInt: RandomInt) {
     if (refusal === "out_of_season") return apiError(c, 409, refusal, `This tunnel is closed until ${MONTH_NAMES[tunnel.month]}.`);
     if (refusal === "no_pickaxe") return apiError(c, 409, refusal, NO_PICKAXE);
     if (refusal === "too_tired") return apiError(c, 409, refusal, TOO_TIRED_TO_MINE);
+
+    // Spec 039: a d20 of 1 starts a battle instead of a find (the energy is spent once).
+    const started = await maybeStartBattle(c, farmId, "mining", tunnel.id, SWING_ENERGY, battleInt, now);
+    if (started instanceof Response) return started;
+    if (started) return c.json({ roll: 0, d10: null, d6: null, find: null, stats: started.stats, battle: started.battle } satisfies SwingResponse);
 
     const { d100, d10 } = rollSwing(randomInt);
     const found = findOutcome(tunnel, d10);

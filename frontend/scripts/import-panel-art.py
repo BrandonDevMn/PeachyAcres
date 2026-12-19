@@ -9,7 +9,7 @@ Panels are found row by row, then column by column inside each row, by their gut
 for icons, dark brown for scenes), in reading order. A panel left plain magenta is skipped.
 
 - icons: magenta keyed out, padded to a square, shrunk to 48 x 48 into frontend/art/pixel (then
-  run make-pixel-icons.py). Animation frames (ids anim-*) are first trimmed to one shared box
+  run make-pixel-icons.py). Animation frames (ids anim-* and enemy-*) are first trimmed to one shared box
   around what they draw, so the figure fills the frame and keeps its anchor.
 - scenes: a window with the scene's shape (256 x 240) is cut from each wide panel, starting a
   share from the left (default 0.08, to keep the foreground tree), shrunk and reduced to 64
@@ -83,7 +83,7 @@ def main(kind: str, path: str, ids: list[str], left: float):
         sys.exit(f"Found {len(found)} panels; expected {len(ids)}.")
     # Animation frames: trim every frame to the same box around what all of them draw, so the
     # figure fills the icon and keeps its anchor from frame to frame.
-    if kind == "icons" and all(i.startswith("anim-") for i in ids):
+    if kind == "icons" and all(i.startswith(("anim-", "enemy-")) for i in ids):
         size = (min(b[3] - b[1] for b in found), min(b[2] - b[0] for b in found))
         drawn = np.zeros(size, bool)
         for x0, y0, _, _ in found:

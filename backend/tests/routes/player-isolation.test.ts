@@ -102,6 +102,13 @@ const CASES: Case[] = [
   { method: "GET", path: "/api/v1/me/timber", a: "full" },
   { method: "POST", path: "/api/v1/me/timber/sales", a: "full", body: () => ({ itemId: "oak-wood", quantity: 1 }) },
   { method: "POST", path: "/api/v1/me/timber/purchases", a: "full", body: () => ({ itemId: "axe" }) },
+  // Spec 040.
+  { method: "GET", path: "/api/v1/me/marnie", a: "full" },
+  { method: "POST", path: "/api/v1/me/marnie/sales", a: "full", body: () => ({ itemId: "bone", quantity: 1 }) },
+  { method: "POST", path: "/api/v1/me/marnie/purchases", a: "full", body: () => ({ itemId: "bone" }) },
+  // Spec 039. A has no battle; B's must stay untouched.
+  { method: "GET", path: "/api/v1/me/battle", a: "full" },
+  { method: "POST", path: "/api/v1/me/battle/turns", a: "full", body: () => ({ battleId: "b-battle", turn: 0, requestId: "r1", action: "attack" }) },
 ];
 
 describe("AC-1: player A can't read or change player B", () => {

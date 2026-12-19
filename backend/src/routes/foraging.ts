@@ -8,6 +8,7 @@ import type { RandomInt } from "../game/character";
 import { FORAGE_ENERGY, forageOutcome, forageRefusal, rollForage, woodlandOf } from "../game/foraging";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
+import { battleCheck, maybeStartBattle } from "./battle";
 import { MONTH_NAMES } from "../shared/months";
 import type { ForageResponse } from "../shared/types";
 import { spendEnergyAndAdd, statColumns } from "./energy-action";
@@ -18,7 +19,7 @@ import { spendEnergyAndAdd, statColumns } from "./energy-action";
 export const TOO_TIRED_TO_FORAGE = "Too tired to forage. You need 10 energy.";
 export const NO_AXE = "You need an axe.";
 
-export function foragingRoutes(randomInt: RandomInt) {
+export function foragingRoutes(randomInt: RandomInt, battleInt: RandomInt = () => 19, now: () => number = Date.now) {
   const routes = new Hono<AuthEnv>();
 
   routes.post("/forages", async (c) => {
@@ -34,6 +35,9 @@ export function foragingRoutes(randomInt: RandomInt) {
     if (!character) return apiError(c, 404, "not_found", "No character yet");
     const woodland = woodlandOf(input.woodlandId);
     if (!woodland) return apiError(c, 404, "not_found", "No such woodland");
+    // Spec 039 rule 2: no gathering during a battle.
+    const blocked = await battleCheck(c, farmId);
+    if (blocked) return blocked;
     const axe = await db.query.inventory.findFirst({
       where: and(eq(inventory.farmId, farmId), eq(inventory.itemId, "axe")),
     });
@@ -42,6 +46,11 @@ export function foragingRoutes(randomInt: RandomInt) {
     if (refusal === "out_of_season") return apiError(c, 409, refusal, `This woodland is closed until ${MONTH_NAMES[woodland.month]}.`);
     if (refusal === "no_axe") return apiError(c, 409, refusal, NO_AXE);
     if (refusal === "too_tired") return apiError(c, 409, refusal, TOO_TIRED_TO_FORAGE);
+
+    // Spec 039: a d20 of 1 starts a battle instead of a find (the energy is spent once).
+    const started = await maybeStartBattle(c, farmId, "foraging", woodland.id, FORAGE_ENERGY, battleInt, now);
+    if (started instanceof Response) return started;
+    if (started) return c.json({ roll: 0, d10: null, find: null, stats: started.stats, battle: started.battle } satisfies ForageResponse);
 
     const { d100, d10 } = rollForage(randomInt);
     const found = forageOutcome(woodland, d10);

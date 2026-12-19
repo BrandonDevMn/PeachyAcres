@@ -30,7 +30,7 @@ describe("AC-1: one woodland and one discovery per season", () => {
   });
 
   it("the new items, after the crops", () => {
-    expect(ITEMS.slice(-6).map((i) => [i.id, i.name])).toEqual([
+    expect(ITEMS.slice(ITEMS.findIndex((i) => i.id === "axe"), ITEMS.findIndex((i) => i.id === "axe") + 6).map((i) => [i.id, i.name])).toEqual([
       ["axe", "Axe"],
       ["oak-wood", "Oak Wood"],
       ["fairy-truffle", "Fairy Truffle"],

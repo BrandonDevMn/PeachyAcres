@@ -1,6 +1,6 @@
 # 039 Battles
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -101,19 +101,30 @@ the places' scenes. No player body art.
 
 ## Acceptance criteria
 
-- [ ] AC-1: Each place starts its own enemy on a d20 of 1 (boundaries 1 and 2); never from the
+- [x] AC-1: Each place starts its own enemy on a d20 of 1 (boundaries 1 and 2); never from the
       farm or sleep; energy spent once; no find on a battle (pure logic and routes).
-- [ ] AC-2: Attack: d4+1 boundaries; lethal hits get no hit back; enemy d2 boundaries.
-- [ ] AC-3: Run: 10 fails (enemy hits back), 11 escapes with no drop.
-- [ ] AC-4: Item: 409 `no_usable_item`, no turn used.
-- [ ] AC-5: Win gives the right drop once; lose sets 1 health and 0 energy, keeps Gold and items.
-- [ ] AC-6: One active battle; gathers and sleep answer `in_battle`; reload resumes.
-- [ ] AC-7: Repeated request id gets the same answer; stale turn and racing turns are safe.
-- [ ] AC-8: Isolation cases for the battle routes.
-- [ ] AC-9: The battle screen: layout, buttons, messages, item sheet, end card, resume, Reduce
+- [x] AC-2: Attack: d4+1 boundaries; lethal hits get no hit back; enemy d2 boundaries.
+- [x] AC-3: Run: 10 fails (enemy hits back), 11 escapes with no drop.
+- [x] AC-4: Item: 409 `no_usable_item`, no turn used.
+- [x] AC-5: Win gives the right drop once; lose sets 1 health and 0 energy, keeps Gold and items.
+- [x] AC-6: One active battle; gathers and sleep answer `in_battle`; reload resumes.
+- [x] AC-7: Repeated request id gets the same answer; stale turn and racing turns are safe.
+- [x] AC-8: Isolation cases for the battle routes.
+- [x] AC-9: The battle screen: layout, buttons, messages, item sheet, end card, resume, Reduce
       Motion, VoiceOver, 320 to 430 points.
-- [ ] AC-10: Migration 0009 applied before the code; existing tests still pass.
+- [x] AC-10: Migration 0009 applied before the code; existing tests still pass.
 
 ## Open questions
 
 None, once the art arrives.
+
+## Notes from building
+
+- Built 2026-12-18. Migration 0009 applied live before the code (d1_migrations updated).
+- Battle dice are their own stream (`createApp`'s 4th argument), so the gathers' dice and their
+  tests stay as they were; production passes real randomness for both. Tests without battle dice
+  never meet an enemy.
+- The intro line is "{Enemy} blocks your way!" (not in the handoff; harmless words). The "You're
+  in a battle" banner sits above every page, so the Bag and shops still work.
+- Tests: `backend/tests/game/battle.test.ts`, `backend/tests/routes/battle.test.ts`,
+  `frontend/tests/battles.test.tsx`, plus isolation cases and updated counts.

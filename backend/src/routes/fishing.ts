@@ -8,6 +8,7 @@ import type { RandomInt } from "../game/character";
 import { CAST_ENERGY, castOutcome, castRefusal, pondOf, rollCast } from "../game/fishing";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
+import { battleCheck, maybeStartBattle } from "./battle";
 import { MONTH_NAMES } from "../shared/months";
 import { spendEnergyAndAdd, statColumns } from "./energy-action";
 import type { CastResponse, Month } from "../shared/types";
@@ -20,7 +21,7 @@ export const NO_POLE_MESSAGE = "You need a fishing pole.";
 
 export const outOfSeasonMessage = (month: Month) => `This pond is closed until ${MONTH_NAMES[month]}.`;
 
-export function fishingRoutes(randomInt: RandomInt) {
+export function fishingRoutes(randomInt: RandomInt, battleInt: RandomInt = () => 19, now: () => number = Date.now) {
   const routes = new Hono<AuthEnv>();
 
   routes.post("/casts", async (c) => {
@@ -38,6 +39,9 @@ export function fishingRoutes(randomInt: RandomInt) {
     const month = dateOf(character.dayCount).month;
     const pond = pondOf(input.spotId, month);
     if (!pond) return apiError(c, 404, "not_found", "No such fishing spot");
+    // Spec 039 rule 2: no gathering during a battle.
+    const blocked = await battleCheck(c, farmId);
+    if (blocked) return blocked;
     const pole = await db.query.inventory.findFirst({
       where: and(eq(inventory.farmId, farmId), eq(inventory.itemId, "fishing-pole")),
     });
@@ -45,6 +49,11 @@ export function fishingRoutes(randomInt: RandomInt) {
     if (refusal === "out_of_season") return apiError(c, 409, refusal, outOfSeasonMessage(pond.month));
     if (refusal === "no_fishing_pole") return apiError(c, 409, refusal, NO_POLE_MESSAGE);
     if (refusal === "too_tired") return apiError(c, 409, refusal, TOO_TIRED_MESSAGE);
+
+    // Spec 039: a d20 of 1 starts a battle instead of a find (the energy is spent once).
+    const started = await maybeStartBattle(c, farmId, "fishing", pond.id, CAST_ENERGY, battleInt, now);
+    if (started instanceof Response) return started;
+    if (started) return c.json({ roll: 0, d6: null, catch: null, stats: started.stats, battle: started.battle } satisfies CastResponse);
 
     const { d100, d6 } = rollCast(randomInt);
     const caught = castOutcome(pond, d6);

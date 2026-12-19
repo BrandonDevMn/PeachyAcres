@@ -183,6 +183,9 @@ describe("AC-4: categories", () => {
       "golden-honeycomb": ["Wood and finds", "Found in Sizzleleaf Forest in Summer"],
       "royal-acorn": ["Wood and finds", "Found in Tumbletwig Woods in Fall"],
       "frostcap-mushroom": ["Wood and finds", "Found in Shiverpine Forest in Winter"],
+      bone: ["Keepsakes", "From Rattlebones in the tunnels"],
+      "serpent-scale": ["Keepsakes", "From the Pond Serpent at the ponds"],
+      "tuft-of-fur": ["Keepsakes", "From Sasquatch in the woods"],
       "peach-seeds": ["Seeds", "Petunia sells these in Summer"],
       "pumpkin-seeds": ["Seeds", "Petunia sells these in Fall"],
       strawberry: ["Crops", "Grows in Spring"],
@@ -191,6 +194,7 @@ describe("AC-4: categories", () => {
     });
     expect([buyerOf("trout"), buyerOf("stone"), buyerOf("peach"), buyerOf("pickaxe"), buyerOf("peach-seeds")]).toEqual(["gill", "rocky", "petunia", null, null]);
     expect([buyerOf("oak-wood"), buyerOf("royal-acorn"), buyerOf("axe")]).toEqual(["timber", "timber", null]);
+    expect(buyerOf("bone")).toBe("marnie"); // spec 040
   });
 });
 

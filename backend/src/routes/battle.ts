@@ -1,0 +1,183 @@
+import type { Context } from "hono";
+import { Hono } from "hono";
+import type { AuthEnv } from "../auth/session";
+import type { RandomInt } from "../game/character";
+import { ENEMY_HP, ENEMIES, resolveTurn, rollEncounter, startsBattle, type Activity, enemyAt } from "../game/battle";
+import { toStats } from "../game/stats";
+import { apiError } from "../http/errors";
+import type { Battle, BattleEvent, BattleResponse, BattleTurnResponse, EnemyId, BattleStatus } from "../shared/types";
+import type { InventoryItem } from "../shared/items";
+import { statColumns } from "./energy-action";
+
+// Battles, docs/specs/039-battles.md. The turn route is mounted at /api/v1/me/battle; the gathers
+// (fishing, mining, foraging) call battleCheck() and maybeStartBattle() below.
+
+interface BattleRow {
+  id: string;
+  farm_id: string;
+  enemy: EnemyId;
+  place_id: string;
+  enemy_hp: number;
+  enemy_hp_max: number;
+  turn: number;
+  status: BattleStatus;
+  last_request_id: string | null;
+  last_answer: string | null;
+}
+
+export const IN_BATTLE = "You're in a battle! Finish it first.";
+
+const toBattle = (row: BattleRow): Battle => ({
+  id: row.id,
+  enemy: row.enemy,
+  placeId: row.place_id,
+  enemyHp: row.enemy_hp,
+  enemyHpMax: row.enemy_hp_max,
+  turn: row.turn,
+  status: row.status,
+});
+
+function activeBattle(c: Context<AuthEnv>, farmId: string) {
+  return c.env.DB.prepare("select * from battles where farm_id = ? and status = 'active'").bind(farmId).first<BattleRow>();
+}
+
+/** Rule 2: a gather or sleep during a battle is refused; returns the refusal, or null. */
+export async function battleCheck(c: Context<AuthEnv>, farmId: string) {
+  return (await activeBattle(c, farmId)) ? apiError(c, 409, "in_battle", IN_BATTLE) : null;
+}
+
+/**
+ * Rolls the gather's d20. On a 1 the battle starts instead of a find: the energy is spent once
+ * and the battle saved, together, in one batch with the same "has the energy" condition. The
+ * unique index on active battles stops a second one; that batch then fails as a whole.
+ * Returns null (no battle: gather as usual), the started battle and stats, or a refusal.
+ */
+export async function maybeStartBattle(
+  c: Context<AuthEnv>,
+  farmId: string,
+  activity: Activity,
+  placeId: string,
+  cost: number,
+  battleInt: RandomInt,
+  now: () => number,
+): Promise<null | { battle: Battle; stats: ReturnType<typeof toStats> } | Response> {
+  if (!startsBattle(rollEncounter(battleInt))) return null;
+  const id = crypto.randomUUID();
+  const at = now();
+  let results;
+  try {
+    results = await c.env.DB.batch<Record<string, number>>([
+      c.env.DB.prepare(
+        `insert into battles (id, farm_id, enemy, place_id, enemy_hp, enemy_hp_max, turn, status, created_at, updated_at)
+           select ?, farm_id, ?, ?, ?, ?, 0, 'active', ?, ? from characters where farm_id = ? and energy >= ?`,
+      ).bind(id, enemyAt(activity), placeId, ENEMY_HP, ENEMY_HP, at, at, farmId, cost),
+      c.env.DB.prepare(
+        "update characters set energy = energy - ? where farm_id = ? and energy >= ? and exists (select 1 from battles where id = ?) returning *",
+      ).bind(cost, farmId, cost, id),
+    ]);
+  } catch {
+    return apiError(c, 409, "in_battle", IN_BATTLE); // another battle started first
+  }
+  const row = results[1]!.results[0];
+  if (!row) return null; // no energy after all: the caller refuses as usual
+  return {
+    battle: { id, enemy: enemyAt(activity), placeId, enemyHp: ENEMY_HP, enemyHpMax: ENEMY_HP, turn: 0, status: "active" },
+    stats: toStats(statColumns(row)),
+  };
+}
+
+const ACTIONS = ["attack", "item", "run"] as const;
+
+export function battleRoutes(now: () => number, battleInt: RandomInt) {
+  const routes = new Hono<AuthEnv>();
+
+  routes.get("/", async (c) => {
+    const row = await activeBattle(c, c.get("farmId"));
+    const body: BattleResponse = { battle: row ? toBattle(row) : null };
+    return c.json(body);
+  });
+
+  routes.post("/turns", async (c) => {
+    let input: { battleId?: unknown; turn?: unknown; requestId?: unknown; action?: unknown };
+    try {
+      input = await c.req.json();
+    } catch {
+      return apiError(c, 400, "bad_request", "Bad request");
+    }
+    const { battleId, turn, requestId, action } = input;
+    if (
+      typeof battleId !== "string" ||
+      typeof requestId !== "string" ||
+      requestId.length < 1 ||
+      requestId.length > 64 ||
+      !Number.isInteger(turn) ||
+      (turn as number) < 0 ||
+      !ACTIONS.includes(action as (typeof ACTIONS)[number])
+    ) {
+      return apiError(c, 400, "bad_request", "Bad request");
+    }
+    const farmId = c.get("farmId");
+    const row = await c.env.DB.prepare("select * from battles where id = ? and farm_id = ?").bind(battleId, farmId).first<BattleRow>();
+    if (!row) return apiError(c, 404, "not_found", "No such battle");
+
+    // Rule 3: the same request again gets its first answer (with the stats as they are now).
+    if (row.last_request_id === requestId && row.last_answer) {
+      return c.json({ ...(JSON.parse(row.last_answer) as object), ...(await statsAndItems(c, farmId, row.status === "won")) });
+    }
+    if (row.status !== "active") {
+      return c.json({ error: { code: "not_in_battle", message: "This battle is over." }, battle: toBattle(row) }, 409);
+    }
+    if (turn !== row.turn) {
+      return c.json({ error: { code: "stale_turn", message: "The battle moved on." }, battle: toBattle(row) }, 409);
+    }
+    if (action === "item") return apiError(c, 409, "no_usable_item", "Nothing you can use yet.");
+
+    const character = await c.env.DB.prepare("select health from characters where farm_id = ?").bind(farmId).first<{ health: number }>();
+    if (!character) return apiError(c, 404, "not_found", "No character yet");
+    const result = resolveTurn({ enemy: row.enemy, enemyHp: row.enemy_hp, health: character.health }, action as "attack" | "run", battleInt);
+    const battle: Battle = { ...toBattle(row), enemyHp: result.enemyHp, turn: row.turn + 1, status: result.status };
+    const answer = { battle, events: result.events };
+    const drop = result.events.find((e): e is Extract<BattleEvent, { type: "won" }> => e.type === "won")?.drop;
+
+    // Rule 3: the whole turn in one batch. The first statement only moves the battle on from the
+    // turn this request saw; the others only act if it did (the battle carries this request's id).
+    const mine = "exists (select 1 from battles where id = ? and last_request_id = ?)";
+    const statements = [
+      c.env.DB.prepare(
+        `update battles set enemy_hp = ?, turn = turn + 1, status = ?, last_request_id = ?, last_answer = ?, updated_at = ?
+           where id = ? and turn = ? and status = 'active' returning id`,
+      ).bind(result.enemyHp, result.status, requestId, JSON.stringify(answer), now(), row.id, row.turn),
+      c.env.DB.prepare(
+        `update characters set health = ?, energy = case when ? then 0 else energy end where farm_id = ? and ${mine}`,
+      ).bind(result.health, result.status === "lost" ? 1 : 0, farmId, row.id, requestId),
+    ];
+    if (drop) {
+      statements.push(
+        c.env.DB.prepare(
+          `insert into inventory (farm_id, item_id, quantity) select ?, ?, 1 where ${mine}
+           on conflict (farm_id, item_id) do update set quantity = quantity + 1`,
+        ).bind(farmId, drop, row.id, requestId),
+      );
+    }
+    const results = await c.env.DB.batch(statements);
+    if (results[0]!.results.length === 0) {
+      const now2 = await c.env.DB.prepare("select * from battles where id = ?").bind(row.id).first<BattleRow>();
+      return c.json({ error: { code: "stale_turn", message: "The battle moved on." }, battle: toBattle(now2!) }, 409);
+    }
+    const body: BattleTurnResponse = { ...answer, ...(await statsAndItems(c, farmId, !!drop)) };
+    return c.json(body);
+  });
+
+  return routes;
+}
+
+/** The character's stats now, and after a win the backpack. */
+async function statsAndItems(c: Context<AuthEnv>, farmId: string, withItems: boolean) {
+  const row = await c.env.DB.prepare("select * from characters where farm_id = ?").bind(farmId).first<Record<string, number>>();
+  const stats = toStats(statColumns(row!));
+  if (!withItems) return { stats };
+  const items = await c.env.DB.prepare("select item_id as itemId, quantity from inventory where farm_id = ?").bind(farmId).all<InventoryItem>();
+  return { stats, items: items.results };
+}
+
+export { ENEMIES };

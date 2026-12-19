@@ -10,7 +10,7 @@ import { MONTH_NAMES } from "./calendar";
 // here comes from the shared lists (ponds, tunnels, crops); nothing is made up. Prices are not
 // here: the item's sheet asks the shop that buys it.
 
-export const CATEGORIES = ["tools", "fish", "stone", "woods", "seeds", "crops"] as const;
+export const CATEGORIES = ["tools", "fish", "stone", "woods", "seeds", "crops", "keepsakes"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const CATEGORY_NAME: Record<Category | "all", string> = {
@@ -19,6 +19,7 @@ export const CATEGORY_NAME: Record<Category | "all", string> = {
   fish: "Fish",
   stone: "Stone and jewels",
   woods: "Wood and finds",
+  keepsakes: "Keepsakes",
   seeds: "Seeds",
   crops: "Crops",
 };
@@ -30,6 +31,13 @@ const TOOLS: Partial<Record<ItemId, string>> = {
   axe: "From Timber McStump",
 };
 
+/** Battle drops, docs/specs/039-battles.md and 040-marnie-mckeepsake.md. */
+const KEEPSAKES: Partial<Record<ItemId, string>> = {
+  bone: "From Rattlebones in the tunnels",
+  "serpent-scale": "From the Pond Serpent at the ponds",
+  "tuft-of-fur": "From Sasquatch in the woods",
+};
+
 const month = (m: Month) => MONTH_NAMES[m];
 
 /** An item's category, or null for Gold (the HUD shows it). */
@@ -38,6 +46,7 @@ export function categoryOf(id: ItemId): Category | null {
   if (id in TOOLS) return "tools";
   if (id === "trout" || PONDS.some((p) => p.fish === id)) return "fish";
   if (id === "stone" || TUNNELS.some((t) => t.jewel === id)) return "stone";
+  if (id in KEEPSAKES) return "keepsakes";
   if (id === "oak-wood" || WOODLANDS.some((w) => w.discovery === id)) return "woods";
   if (CROPS.some((c) => c.seed === id)) return "seeds";
   return "crops";
@@ -45,7 +54,7 @@ export function categoryOf(id: ItemId): Category | null {
 
 /** Where an item comes from, in a short line. */
 export function originOf(id: ItemId): string {
-  const tool = TOOLS[id];
+  const tool = TOOLS[id] ?? KEEPSAKES[id];
   if (tool) return tool;
   if (id === "trout") return "Caught at every season's pond";
   const pond = PONDS.find((p) => p.fish === id);
@@ -63,7 +72,7 @@ export function originOf(id: ItemId): string {
 }
 
 /** Who might buy an item; the shop's own answer says whether and for how much. */
-export function buyerOf(id: ItemId): "gill" | "rocky" | "petunia" | "timber" | null {
+export function buyerOf(id: ItemId): "gill" | "rocky" | "petunia" | "timber" | "marnie" | null {
   const category = categoryOf(id);
-  return category === "fish" ? "gill" : category === "stone" ? "rocky" : category === "crops" ? "petunia" : category === "woods" ? "timber" : null;
+  return category === "fish" ? "gill" : category === "stone" ? "rocky" : category === "crops" ? "petunia" : category === "woods" ? "timber" : category === "keepsakes" ? "marnie" : null;
 }

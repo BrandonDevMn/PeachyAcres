@@ -294,6 +294,8 @@ describe("AC-9: the trout in the inventory", () => {
       "watering-can", "strawberry-seeds", "peach-seeds", "pumpkin-seeds", "strawberry", "peach", "pumpkin",
       // Spec 037.
       "axe", "oak-wood", "fairy-truffle", "golden-honeycomb", "royal-acorn", "frostcap-mushroom",
+      // Spec 040.
+      "bone", "serpent-scale", "tuft-of-fur",
     ]);
   });
 });

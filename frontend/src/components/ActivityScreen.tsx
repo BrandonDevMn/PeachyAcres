@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
-import type { PlayerStats } from "@shared/types";
+import type { Battle, PlayerStats } from "@shared/types";
 import type { Activity } from "../activities";
 import { getInventory } from "../api";
 import { animIcon, itemIcon, sceneSrc } from "../icons";
@@ -38,6 +38,7 @@ export default function ActivityScreen({
   onOffline,
   onGo,
   onToast,
+  onBattle,
 }: {
   activity: Activity;
   stats: PlayerStats | undefined;
@@ -50,6 +51,8 @@ export default function ActivityScreen({
   onGo?: (page: Page) => void;
   /** Spec 032 rule 11: a find also shows as a toast. */
   onToast?: (toast: Toast) => void;
+  /** Spec 039: a d20 of 1 started a battle instead of a find. */
+  onBattle?: (battle: Battle) => void;
 }) {
   const [items, setItems] = useState<InventoryItem[] | null>(null);
   const [moving, setMoving] = useState(false);
@@ -114,6 +117,11 @@ export default function ActivityScreen({
           });
           onToast?.({ icon: itemIcon(found.itemId), text: `+1 ${NAMES[found.itemId]}` });
         }
+      } else if (answer.kind === "battle") {
+        onStats(answer.stats);
+        setMoving(false);
+        onBattle?.(answer.battle);
+        return;
       } else {
         setShown({ refused: answer.message });
         onRefresh();

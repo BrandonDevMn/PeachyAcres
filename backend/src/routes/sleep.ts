@@ -7,6 +7,7 @@ import { dateOf } from "../game/calendar";
 import { SLEEP_DAYS } from "../game/sleep";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
+import { battleCheck } from "./battle";
 import type { SleepResponse } from "../shared/types";
 
 // Sleep, docs/specs/022-sleep.md. Mounted at /api/v1/me/sleep, behind the session check.
@@ -14,6 +15,9 @@ export function sleepRoutes() {
   const routes = new Hono<AuthEnv>();
 
   routes.post("/", async (c) => {
+    // Spec 039 rule 2: no sleeping during a battle.
+    const blocked = await battleCheck(c, c.get("farmId"));
+    if (blocked) return blocked;
     // Rule 3: one statement, so the day and the refill are saved together. It does in SQL what
     // afterSleep() in game/sleep.ts describes.
     const [row] = await getDb(c.env.DB)

@@ -47,6 +47,13 @@ Last updated: 2026-12-19, end of the session. Update this file at the end of eve
   Shiverpine Forest), a copy of mining (10 energy, d100 51+, d10 1-9 Oak Wood / 10 the
   discovery), Axe as a free starter from Timber (not given to new characters), Timber pays 2 for
   wood and 50 for discoveries. Art imported with `frontend/scripts/import-panel-art.py`.
+- **Battles and Marnie McKeepsake (specs 039, 040, built 2026-12-18):** every allowed gather rolls a
+  d20; a 1 starts a battle instead of a find (Rattlebones in tunnels, Pond Serpent at ponds,
+  Sasquatch in woods). Enemy 6 HP; Attack d4+1; enemy hits back d2; Run escapes on d20 11+;
+  no usable items yet; a win drops a Bone / Serpent Scale / Tuft of Fur, which Marnie buys for
+  15; losing leaves 1 health and 0 energy. Battles live in the `battles` table (migration 0009,
+  applied live); one active per farm; gathers and sleep answer `in_battle` meanwhile; turns are
+  idempotent by request id. Battle dice are createApp's 4th argument.
 - **No more version numbers** (spec 009): builds are identified by an automatic stamp (build time
   + short commit) on Settings > Info. Latest work: Settings (Info, Source code link, Delete my
   character). API moved to /api/v1 with error codes and compatibility rules (spec 011, see
@@ -93,7 +100,7 @@ Last updated: 2026-12-19, end of the session. Update this file at the end of eve
   title; v0.12 Peachyville; v0.11 player page and menu pop-ups; v0.09 Crossroads, after setup
   (004), character (003) and passkey sign-in (002); v0.05 the pixel peach app icon; v0.04 removed
   the bottom menu. Issue 001 (iOS bottom gap) is closed: the strip is peach.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 604 frontend and 370 backend;
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 640 frontend and 407 backend;
   coverage 98.5% frontend, 99.4% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
 - The game has no gameplay yet. After sign-in, character and farm setup players land on the
   Crossroads (menu top bar: their icon left, small "Peachy Acres" above the menu name, menu icon

@@ -59,8 +59,8 @@ Test files are named after the feature: `farming.test.ts`.
 | [036 Real season names](036-real-season-names.md) | Built (on-device check pending) |
 | [037 Foraging](037-foraging.md) | Built (on-device check pending) |
 | [038 Timber McStump](038-timber-mcstump.md) | Built (on-device check pending) |
-| [039 Battles](039-battles.md) | Draft |
-| [040 Marnie McKeepsake](040-marnie-mckeepsake.md) | Draft |
+| [039 Battles](039-battles.md) | Built (on-device check pending) |
+| [040 Marnie McKeepsake](040-marnie-mckeepsake.md) | Built (on-device check pending) |
 
 ## Process
 

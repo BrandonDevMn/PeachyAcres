@@ -36,6 +36,10 @@ describe("items (spec 008)", () => {
       { id: "golden-honeycomb", name: "Golden Honeycomb" },
       { id: "royal-acorn", name: "Royal Acorn" },
       { id: "frostcap-mushroom", name: "Frostcap Mushroom" },
+      // Battle keepsakes, spec 040.
+      { id: "bone", name: "Bone" },
+      { id: "serpent-scale", name: "Serpent Scale" },
+      { id: "tuft-of-fur", name: "Tuft of Fur" },
     ]);
   });
 

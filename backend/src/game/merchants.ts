@@ -34,12 +34,18 @@ export const MERCHANTS = {
     "royal-acorn": 50,
     "frostcap-mushroom": 50,
   },
+  // Spec 040: battle keepsakes.
+  marnie: {
+    bone: 15,
+    "serpent-scale": 15,
+    "tuft-of-fur": 15,
+  },
 } as const satisfies Record<string, Partial<Record<ItemId, number>>>;
 
 export type MerchantId = keyof typeof MERCHANTS;
 
 /** Starter tools: free, and only to a player who has none (spec 027). */
-export const STARTERS = { gill: "fishing-pole", rocky: "pickaxe", petunia: "watering-can", timber: "axe" } as const satisfies Record<MerchantId, ItemId>;
+export const STARTERS: Partial<Record<MerchantId, ItemId>> = { gill: "fishing-pole", rocky: "pickaxe", petunia: "watering-can", timber: "axe" };
 
 /** What a seed costs at Petunia's (spec 030). */
 export const SEED_PRICE = 10;
@@ -49,7 +55,8 @@ export const SEED_PRICE = 10;
  * Petunia's this season's seeds (spec 030; none in Winturr).
  */
 export function stockFor(merchant: MerchantId, month: Month): { itemId: ItemId; price: number }[] {
-  const stock: { itemId: ItemId; price: number }[] = [{ itemId: STARTERS[merchant], price: 0 }];
+  const starter = STARTERS[merchant];
+  const stock: { itemId: ItemId; price: number }[] = starter ? [{ itemId: starter, price: 0 }] : []; // Marnie has none (spec 040)
   const crop = merchant === "petunia" ? cropFor(month) : null;
   if (crop) stock.push({ itemId: crop.seed, price: SEED_PRICE });
   return stock;

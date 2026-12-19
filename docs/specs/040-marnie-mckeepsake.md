@@ -1,6 +1,6 @@
 # 040 Marnie McKeepsake, keepsake buyer
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -48,11 +48,18 @@ Like Rocky and Timber (specs 026, 038, with spec 033's shop):
 
 ## Acceptance criteria
 
-- [ ] AC-1: Peachyville lists Marnie fifth; her page, bio, greetings and lines.
-- [ ] AC-2: Prices 15 each; no stock; shape pinned.
-- [ ] AC-3: Sales atomic, can't oversell, refuse other items; isolation cases.
-- [ ] AC-4: The new items in the Bag with category and facts; icons listed.
+- [x] AC-1: Peachyville lists Marnie fifth; her page, bio, greetings and lines.
+- [x] AC-2: Prices 15 each; no stock; shape pinned.
+- [x] AC-3: Sales atomic, can't oversell, refuse other items; isolation cases.
+- [x] AC-4: The new items in the Bag with category and facts; icons listed.
 
 ## Open questions
 
 None, once the art arrives.
+
+## Notes from building
+
+- Built 2026-12-18. Art from the user's combat art zip, cut from its large original
+  (`import-panel-art.py`; enemy frames trimmed per monster to one shared box). Starter tools
+  became optional per merchant (Marnie has none).
+- Tests: `backend/tests/routes/marnie-mckeepsake.test.ts`, `frontend/tests/marnie-mckeepsake.test.tsx`.
