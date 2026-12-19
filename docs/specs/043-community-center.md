@@ -18,8 +18,9 @@ three givers get medals, delivered as letters to a new Mailbox on their farm.
   live and ends that Sunday.
 - **Goal missed by the week's end:** no medals that week, and the loop resets to the start
   (20 Oak Wood, tier 1).
-- **Goal reached:** the box closes for the rest of the week; ranks are final.
-- **Over-giving:** only what's still needed is taken (3 needed, offer 10: 3 taken, 7 kept).
+- **Going over the goal is allowed** (changed 2026-12-19): the box stays open all week, even after
+  the goal is reached, and everything offered is taken and counts for ranks. Example: goal 20,
+  one player gives 11 on Monday, another gives 12 on Sunday: the town has 23 of 20.
 - **Ranks:** by amount given that week; a tie goes to whoever reached that amount first.
 - **Medals:** 1st Gold, 2nd Silver, 3rd Bronze Community Medal, with the week's tier. Bag items
   that can't be sold.
@@ -37,5 +38,5 @@ three givers get medals, delivered as letters to a new Mailbox on their farm.
 4. Do medals of the same colour and tier stack (Gold Tier 1 x2)?
 5. Can you give during a battle, or with no character?
 6. The leaderboard and names: only character names and pictures are shown (no account data).
-7. What the Community Center shows between "goal met" and Monday.
+7. How the Community Center shows a goal already met (e.g. "23 of 20, goal reached!").
 8. Art: host portrait, Community Center, Mailbox, letter, three medals (tier shown how?).
