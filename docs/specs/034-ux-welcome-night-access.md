@@ -1,6 +1,6 @@
 # 034 UX modernization, phase 4: welcome, night and seasons, accessibility
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -71,15 +71,23 @@ everywhere.
 
 ## Acceptance criteria
 
-- [ ] AC-1: The sign-in screen shows the wordmark and the welcome line; sign-in still works.
-- [ ] AC-2: Setup shows the steps, the big chosen picture and name, the check on the chosen
+- [x] AC-1: The sign-in screen shows the wordmark and the welcome line; sign-in still works.
+- [x] AC-2: Setup shows the steps, the big chosen picture and name, the check on the chosen
       tile, and a button that stays on screen.
-- [ ] AC-3: The sleep sheet shows the water line and the day-30 wither warning only when they
+- [x] AC-3: The sleep sheet shows the water line and the day-30 wither warning only when they
       apply.
-- [ ] AC-4: Tapping the night ends it once the server has answered, not before.
-- [ ] AC-5: The morning shows the new season, what is open and what grows on day 1, and the new
+- [x] AC-4: Tapping the night ends it once the server has answered, not before.
+- [x] AC-5: The morning shows the new season, what is open and what grows on day 1, and the new
       year on Sprong 1 of a new year.
-- [ ] AC-6: Focus outlines show for keyboard focus; coverage thresholds hold.
+- [x] AC-6: Focus outlines show for keyboard focus; coverage thresholds hold.
+
+## Notes from building
+
+- Approved by the user on 2026-12-18 (text size stays fixed).
+- The sticky button band runs to the very bottom of the screen (under the home indicator), so
+  no tiles peek out below it.
+- The sleep sheet's own date line keeps spec 022's wording ("Soomer 01, Year 01").
+- Tests: `frontend/tests/ux-welcome-night-access.test.tsx`.
 
 ## Open questions
 

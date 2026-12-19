@@ -23,6 +23,14 @@ Last updated: 2026-12-19, end of the session. Update this file at the end of eve
   sections with − / + and a total, "+15 Gold" toasts (Gold only in the HUD now); the Bag has
   category chips, no Gold tile, and an item sheet (where it comes from, who pays what, a button
   to that shop); your page has a character card; Settings has About and Account.
+- **Spec 034 (UX phase 4) is built (2026-12-18), so the whole UX handoff is done:** a welcome
+  with the wordmark, "Step 1 of 2" setup with the chosen picture big and a check, a button that
+  stays on screen; the sleep sheet warns about unwatered crops and, on day 30, withering; a tap
+  ends the night once the server answers; the morning announces a new season or year, the open
+  pond and tunnel and the crop; keyboard focus outlines. Left out on purpose: text size following
+  the iPhone setting (user said no), pinch zoom (spec 001 keeps it off), an end-of-day summary of
+  catches (the server keeps no daily totals; needs its own spec), and the handoff's "future
+  ideas" (collection book, request board and so on; new mechanics, each its own spec).
 - **No more version numbers** (spec 009): builds are identified by an automatic stamp (build time
   + short commit) on Settings > Info. Latest work: Settings (Info, Source code link, Delete my
   character). API moved to /api/v1 with error codes and compatibility rules (spec 011, see
@@ -69,7 +77,7 @@ Last updated: 2026-12-19, end of the session. Update this file at the end of eve
   title; v0.12 Peachyville; v0.11 player page and menu pop-ups; v0.09 Crossroads, after setup
   (004), character (003) and passkey sign-in (002); v0.05 the pixel peach app icon; v0.04 removed
   the bottom menu. Issue 001 (iOS bottom gap) is closed: the strip is peach.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 559 frontend and 334 backend;
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 569 frontend and 334 backend;
   coverage 98.5% frontend, 99.4% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
 - The game has no gameplay yet. After sign-in, character and farm setup players land on the
   Crossroads (menu top bar: their icon left, small "Peachy Acres" above the menu name, menu icon
@@ -78,9 +86,9 @@ Last updated: 2026-12-19, end of the session. Update this file at the end of eve
 
 ## Do first
 
-0. Ask the user how spec 031 phase 1 looks on the iPhone: the tab bar against the bottom strip
-   (now cream), the terracotta strip under the status bar, and the Crossroads tiles. Then ask
-   whether to start phase 2 (spec it first).
+0. Ask the user how specs 031 to 034 look on the iPhone: the tab bar against the bottom strip
+   (now cream), the terracotta strip under the status bar, the farm sheets, shops, Bag and the
+   morning after a season change.
 1. Ask the user for a new screen recording of the installed app (spec 014 AC-9): cold start
    (launch picture, then the loading screen), slides between menus, pop-up sheets, pictures
    present at once. The new launch picture may need the app deleted and added again.

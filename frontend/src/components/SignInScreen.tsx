@@ -1,6 +1,7 @@
 import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
 import { useState } from "react";
 import { PasskeyRejectedError, createFarm, signIn } from "../api";
+import Wordmark from "./Wordmark";
 
 // The sign-in screen, docs/specs/002-passkey-sign-in.md. Shown inside the app shell to an
 // installed app, a desktop or localhost that is not signed in.
@@ -54,6 +55,9 @@ export default function SignInScreen({ onSignedIn, onOffline }: { onSignedIn: ()
 
   return (
     <section className="flex h-full flex-col items-center gap-6 pt-6 text-center">
+      {/* Spec 034 rule 1: the welcome. */}
+      <Wordmark />
+      <h2 className="font-rounded text-2xl font-bold">Welcome to your new farm.</h2>
       <img src="/icon-512.png" alt="" width={112} height={112} className="h-28 w-28 rounded-[22%] shadow-md" />
       <div className="mt-auto flex w-full flex-col gap-3 pb-4">
         {message && (

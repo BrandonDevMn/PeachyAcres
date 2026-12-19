@@ -1,5 +1,8 @@
 import type { GameDate } from "@shared/types";
-import { formatDate } from "../calendar";
+import { cropFor } from "@shared/crops";
+import { pondFor } from "@shared/ponds";
+import { tunnelFor } from "@shared/tunnels";
+import { MONTH_NAMES, hudDate } from "../calendar";
 import { gameIcon, monthIcon } from "../icons";
 
 // The night and the morning after sleeping, docs/specs/022-sleep.md rule 4. A full-screen cover:
@@ -11,12 +14,13 @@ const STARS: readonly [number, number][] = [
   [86, 38], [5, 47], [28, 52], [56, 46], [80, 55], [18, 70], [47, 66], [73, 72], [92, 64], [33, 82],
 ];
 
-export function Night() {
+export function Night({ onTap }: { onTap?: () => void }) {
   return (
     <div
       data-testid="night"
       role="status"
       aria-label="Sleeping"
+      onClick={onTap}
       className="night-in fixed inset-0 z-50 overflow-hidden bg-gradient-to-b from-[#101a44] to-[#2a2f6e]"
     >
       {STARS.map(([x, y], i) => (
@@ -38,17 +42,34 @@ export function Night() {
   );
 }
 
+/** Spec 034 rule 7: what a new month brings. */
+function NewSeason({ date }: { date: GameDate }) {
+  const crop = cropFor(date.month);
+  return (
+    <div data-testid="new-season" className="result-in flex flex-col items-center gap-2 rounded-2xl bg-card/80 p-4 shadow-sm">
+      <img src={monthIcon(date.month)} alt="" width={64} height={64} className="h-16 w-16" />
+      {date.month === "sprong" && <p className="font-rounded text-xl font-bold">A new year: Year {date.year}!</p>}
+      <p className="font-rounded text-xl font-bold">A new season: {MONTH_NAMES[date.month]}!</p>
+      <p>
+        Open now: {pondFor(date.month).name} and {tunnelFor(date.month).name}
+      </p>
+      <p>{crop ? `${crop.name} grow this season.` : "The ground is frozen this season."}</p>
+    </div>
+  );
+}
+
 export function Morning({ date, onStart }: { date: GameDate; onStart: () => void }) {
   return (
     <div
       data-testid="morning"
       className="night-in fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-gradient-to-b from-sky-200 to-peach-100 px-8 text-center text-bark"
     >
-      <h2 className="text-3xl font-bold">Good morning!</h2>
+      <h2 className="font-rounded text-3xl font-bold">Good morning!</h2>
       <p className="flex items-center gap-2 text-lg font-semibold">
         <img src={monthIcon(date.month)} alt="" width={28} height={28} className="h-7 w-7" />
-        {formatDate(date)}
+        {hudDate(date)}
       </p>
+      {date.day === 1 && date.dayCount > 0 && <NewSeason date={date} />}
       <button
         type="button"
         onClick={onStart}

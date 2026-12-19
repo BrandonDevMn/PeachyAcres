@@ -99,7 +99,7 @@ describe("AC-5: the night, then the morning", () => {
     expect(Date.now() - started).toBeGreaterThanOrEqual(NIGHT_MS - 100);
     expect(screen.queryByTestId("night")).not.toBeInTheDocument();
     expect(within(morning).getByRole("heading", { name: "Good morning!" })).toBeInTheDocument();
-    expect(morning).toHaveTextContent("Sprong 02, Year 01");
+    expect(morning).toHaveTextContent("Sprong · Day 2 · Year 1"); // spec 034 rule 7
     expect(server.sleeps).toBe(1);
     await userEvent.click(within(morning).getByRole("button", { name: "Start the day" }));
     expect(screen.queryByTestId("morning")).not.toBeInTheDocument();

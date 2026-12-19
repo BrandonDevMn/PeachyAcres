@@ -63,6 +63,12 @@ body {
   }
 }
 
+/* Spec 034 rule 8: keyboard and switch-control focus is easy to see; taps show nothing. */
+:focus-visible {
+  outline: 3px solid var(--color-peach-600);
+  outline-offset: 2px;
+}
+
 /* iOS zooms the page when a focused field uses text smaller than 16px. */
 input,
 textarea,

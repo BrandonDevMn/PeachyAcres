@@ -12,6 +12,7 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
   tone = "danger",
+  notes = [],
 }: {
   title: string;
   text: string;
@@ -20,6 +21,8 @@ export default function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
   tone?: "danger" | "normal";
+  /** Extra lines under the text, such as spec 034's sleep warnings. */
+  notes?: readonly string[];
 }) {
   const danger = tone === "danger";
   // Which way the sheet was closed decides what happens once it has slid away.
@@ -33,6 +36,11 @@ export default function ConfirmDialog({
             {title}
           </h2>
           <p className="mt-3">{text}</p>
+          {notes.map((note) => (
+            <p key={note} data-testid="confirm-note" className="mt-2 font-semibold text-peach-600">
+              {note}
+            </p>
+          ))}
           <div className="mt-5 flex flex-col gap-2">
             <button
               type="button"

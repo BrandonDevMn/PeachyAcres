@@ -11,6 +11,7 @@ import { BACK_TO, PAGES, farmMenu, pondMenu, tunnelMenu, type Page } from "./men
 import { pondFor } from "@shared/ponds";
 import { characterIcon, farmIcon, itemIcon, menuIcon, personIcon } from "./icons";
 import ShareButton from "./components/ShareButton";
+import Wordmark from "./components/Wordmark";
 import ActivityScreen from "./components/ActivityScreen";
 import MerchantScreen from "./components/MerchantScreen";
 import FieldScreen from "./components/FieldScreen";
@@ -81,6 +82,15 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [farm, setFarm] = useState<FarmProfile | null>(null);
   // Spec 022: sleeping at the farm. confirm (the sheet), night (the cover), morning (new date).
   const [sleepStep, setSleepStep] = useState<null | "confirm" | "night" | GameDate>(null);
+  // Spec 034 rule 5: the field as the sleep sheet opens, for its warnings.
+  const [sleepField, setSleepField] = useState<FieldSlot[] | null>(null);
+  const askToSleep = () => {
+    setSleepField(null);
+    setSleepStep("confirm");
+    getField()
+      .then((f) => setSleepField(Array.isArray(f) ? f : null))
+      .catch(() => {});
+  };
   // Spec 031 rule 4: four tabs, each on its own page.
   const [tab, setTab] = useState<Tab>("explore");
   const [pages, setPages] = useState<Record<Tab, Page>>(TAB_ROOT);
@@ -191,11 +201,17 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   }, [status, page, showItems]);
 
   // Spec 022 rule 4: the night lasts about 2 seconds (longer only if the server is slow).
+  // Spec 034 rule 6: a tap on the night ends its wait (the server's answer is still awaited).
+  const wake = useRef<(() => void) | null>(null);
   const goToSleep = async () => {
     setSleepStep("night");
     const calm = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     try {
-      const [woke] = await Promise.all([sleep(), new Promise((r) => window.setTimeout(r, calm ? CALM_NIGHT_MS : NIGHT_MS))]);
+      const night = new Promise<void>((r) => {
+        wake.current = r;
+        window.setTimeout(r, calm ? CALM_NIGHT_MS : NIGHT_MS);
+      });
+      const [woke] = await Promise.all([sleep(), night]);
       setPlayer((p) => (p ? { ...p, stats: woke.stats, date: woke.date } : p));
       setSleepStep(woke.date);
     } catch {
@@ -314,16 +330,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       ) : page === "crossroads" ? (
         <section className="flex flex-col gap-4">
           {/* Spec 031 rule 7: the wordmark, with the swoop around the peach. */}
-          <div aria-hidden="true" data-testid="wordmark" className="flex flex-col items-center pt-1">
-            <p className="font-rounded text-3xl font-bold">Peachy Acres</p>
-            <div className="flex w-full items-start">
-              <span className="mt-0 flex-1 border-t-2 border-peach-600" />
-              <span className="flex h-9 w-16 items-end justify-center rounded-b-full border-2 border-t-0 border-peach-600 pb-0.5">
-                <img src={itemIcon("peach")} alt="" width={28} height={28} className="h-7 w-7" />
-              </span>
-              <span className="flex-1 border-t-2 border-peach-600" />
-            </div>
-          </div>
+          <Wordmark />
           <div>
             <h2 className="font-rounded text-2xl font-bold">Good morning, farmer!</h2>
             <p className="text-bark/80">What would you like to do today?</p>
@@ -504,7 +511,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                     iconSrc={menuIcon("sleep")}
                     name="Sleep"
                     description="Rest until tomorrow"
-                    onClick={() => setSleepStep("confirm")}
+                    onClick={askToSleep}
                   />
                 </li>
               </ul>
@@ -522,6 +529,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           tone="normal"
           title="Sleep until tomorrow?"
           text={`Your energy and health fill up, and it becomes ${formatDate(dateFromDayCount((player?.date?.dayCount ?? 0) + 1))}.`}
+          notes={sleepNotes(sleepField, player?.date)}
           confirmLabel="Sleep"
           cancelLabel="Not now"
           onConfirm={() => void goToSleep()}
@@ -529,10 +537,21 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         />
       )}
       {inMenu && <Toasts toast={toast} onDone={hideToast} low={hidesTabs(page)} />}
-      {sleepStep === "night" && <Night />}
+      {sleepStep === "night" && <Night onTap={() => wake.current?.()} />}
       {sleepStep !== null && typeof sleepStep === "object" && <Morning date={sleepStep} onStart={() => setSleepStep(null)} />}
     </AppShell>
   );
+}
+
+/** Spec 034 rule 5: what the sleep sheet warns about, from the field (nothing if unread). */
+export function sleepNotes(field: readonly FieldSlot[] | null, date: GameDate | undefined): string[] {
+  if (!field) return [];
+  const growing = field.filter((s) => s.crop !== null && !s.ripe);
+  const thirsty = growing.filter((s) => !s.wateredToday).length;
+  const notes: string[] = [];
+  if (thirsty > 0) notes.push(`${thirsty} ${thirsty === 1 ? "crop still needs" : "crops still need"} water today.`);
+  if (date?.day === 30 && growing.length > 0) notes.push("Tomorrow is a new season. Crops that aren't ripe will wither.");
+  return notes;
 }
 
 /** How long the night lasts (spec 022 rule 4), and with Reduce Motion (rule 6). */
