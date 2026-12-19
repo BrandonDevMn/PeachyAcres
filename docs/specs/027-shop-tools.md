@@ -68,3 +68,5 @@ will need Gold taken in the same statement (later spec).
 ## Open questions
 
 1. **Later:** better tools (less energy, better odds) and their prices.
+
+Changed 2026-12-18 (spec 030): purchases take an optional quantity and priced items take Gold; Petunia gives a free starter Watering can.

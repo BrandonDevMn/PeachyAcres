@@ -68,6 +68,24 @@ export const farmProfiles = sqliteTable("farm_profiles", {
   createdAt: integer("created_at").notNull(),
 });
 
+// The field, docs/specs/029-farming.md and migrations/0008_field.sql.
+export const fieldSlots = sqliteTable(
+  "field_slots",
+  {
+    farmId: text("farm_id")
+      .notNull()
+      .references(() => farms.id),
+    slot: integer("slot").notNull(),
+    crop: text("crop").notNull(),
+    plantedDay: integer("planted_day").notNull(),
+    wateredDays: integer("watered_days").notNull().default(0),
+    lastWateredDay: integer("last_watered_day"),
+    plantMark: text("plant_mark"),
+    waterMark: text("water_mark"),
+  },
+  (t) => [primaryKey({ columns: [t.farmId, t.slot] })],
+);
+
 // Inventory, docs/specs/008-inventory.md and migrations/0005_inventory.sql.
 export const inventory = sqliteTable(
   "inventory",

@@ -1,25 +1,30 @@
 import { useEffect, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
-import type { MerchantResponse } from "@shared/types";
+import type { MerchantResponse, Month } from "@shared/types";
 import { buyFrom, getInventory, getMerchant, sellTo } from "../api";
 import { itemIcon, personIcon } from "../icons";
 import type { Merchant } from "../merchants";
 
-// A town buyer: Gill McReel (docs/specs/023-gill-mcreel.md) and Rocky McPebble (026). The server
-// sets the prices and does each sale; this screen shows them.
+// A town merchant: Gill McReel (docs/specs/023-gill-mcreel.md), Rocky McPebble (026) and Petunia
+// McSprout (030). The server sets the prices and does each sale and purchase; this screen shows them.
 
 const NAMES: Record<string, string> = Object.fromEntries(ITEMS.map((i) => [i.id, i.name]));
 
 export default function MerchantScreen({
   merchant,
+  month,
   onOffline,
   random = Math.random,
 }: {
   merchant: Merchant;
+  /** The player's month: Petunia has her own line in Winturr (spec 030). */
+  month?: Month;
   onOffline: () => void;
   random?: () => number;
 }) {
-  const [greeting] = useState(() => merchant.greetings[Math.floor(random() * merchant.greetings.length)]!);
+  const [greeting] = useState(() =>
+    month === "winturr" && merchant.winturr ? merchant.winturr : merchant.greetings[Math.floor(random() * merchant.greetings.length)]!,
+  );
   const [said, setSaid] = useState<string>(greeting);
   const [prices, setPrices] = useState<MerchantResponse["prices"] | null>(null);
   const [stock, setStock] = useState<NonNullable<MerchantResponse["stock"]>>([]);
@@ -56,15 +61,15 @@ export default function MerchantScreen({
     }
   };
 
-  // Spec 027: take a starter tool.
-  const take = async (itemId: InventoryItem["itemId"]) => {
+  // Spec 027: take a starter tool. Spec 030: buy seeds for Gold.
+  const take = async (itemId: InventoryItem["itemId"], quantity = 1, paid = false) => {
     if (busy) return;
     setBusy(true);
     try {
-      const answer = await buyFrom(merchant.id, { itemId });
+      const answer = await buyFrom(merchant.id, paid ? { itemId, quantity } : { itemId });
       if (answer.kind === "bought") {
         setItems(answer.purchase.items);
-        setSaid(merchant.thanks);
+        setSaid(paid ? merchant.catchphrase : merchant.thanks);
       } else {
         await load();
       }
@@ -109,9 +114,24 @@ export default function MerchantScreen({
                       <img src={itemIcon(itemId)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl bg-peach-100" />
                       <div className="min-w-0 flex-1">
                         <p className="font-bold">{NAMES[itemId]}</p>
-                        <p className="text-sm text-stone-600">Starter</p>
+                        <p className="text-sm text-stone-600">{price === 0 ? "Starter" : `${price} Gold each`}</p>
                       </div>
-                      {owned ? (
+                      {price > 0 ? (
+                        // Spec 030: seeds, 1 or 5 at a time; greyed out without the Gold.
+                        <div className="flex shrink-0 flex-col gap-1">
+                          {[1, 5].map((n) => (
+                            <button
+                              key={n}
+                              type="button"
+                              disabled={busy || gold < price * n}
+                              onClick={() => void take(itemId, n, true)}
+                              className="min-h-11 rounded-xl bg-peach-600 px-3 text-sm font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
+                            >
+                              Buy {n} ({price * n} Gold)
+                            </button>
+                          ))}
+                        </div>
+                      ) : owned ? (
                         <span className="text-sm font-semibold text-stone-600">You have one</span>
                       ) : (
                         <button
@@ -120,7 +140,7 @@ export default function MerchantScreen({
                           onClick={() => void take(itemId)}
                           className="min-h-11 rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:opacity-50"
                         >
-                          {price === 0 ? "Take one (free)" : `Buy (${price} Gold)`}
+                          Take one (free)
                         </button>
                       )}
                     </li>

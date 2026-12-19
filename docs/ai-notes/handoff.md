@@ -26,6 +26,9 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   Spec 019 is built: each player's own calendar (Sprong, Soomer, Fumble, Winturr; 30 days; day
   count on `characters`, migration 0007 applied live), shown as "{month icon} Sprong 01, Year 01"
   above the menu name. Nothing moves time yet; resting will (ask the user, its own spec).
+  Specs 029 and 030 are built: a 10-slot field on the farm page (seasonal crops, 10 watered days,
+  1 energy per watering with a watering can, unripe crops wither at season end) and Petunia
+  McSprout (free can, this season's seeds at 10 Gold, buys crops for 40). Migration 0008 live.
   Spec 027 is built: Gill and Rocky hand out a free starter Fishing pole / Pickaxe to players
   who have none ("For sale"). Better tools (less energy, better odds) are for later.
   Specs 025 and 026 are built: Go mining (this season's tunnel, 10 energy and a Pickaxe, d100 51+
@@ -49,7 +52,7 @@ Last updated: 2026-12-18, end of the session. Update this file at the end of eve
   title; v0.12 Peachyville; v0.11 player page and menu pop-ups; v0.09 Crossroads, after setup
   (004), character (003) and passkey sign-in (002); v0.05 the pixel peach app icon; v0.04 removed
   the bottom menu. Issue 001 (iOS bottom gap) is closed: the strip is peach.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 463 frontend and 286 backend;
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 492 frontend and 334 backend;
   coverage 99.0% frontend, 99.6% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
 - The game has no gameplay yet. After sign-in, character and farm setup players land on the
   Crossroads (menu top bar: their icon left, small "Peachy Acres" above the menu name, menu icon

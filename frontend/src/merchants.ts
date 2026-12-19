@@ -4,7 +4,7 @@ import type { PersonIcon } from "./icons";
 // Their prices come from the server; these are their words.
 
 export interface Merchant {
-  id: "gill" | "rocky";
+  id: "gill" | "rocky" | "petunia";
   name: string;
   portrait: PersonIcon;
   greetings: readonly string[];
@@ -15,6 +15,8 @@ export interface Merchant {
   listLabel: string;
   /** What they say after handing over a starter tool (spec 027). */
   thanks: string;
+  /** What they say instead of a greeting in Winturr, if anything (spec 030). */
+  winturr?: string;
 }
 
 export const GILL_MCREEL: Merchant = {
@@ -47,4 +49,21 @@ export const ROCKY_MCPEBBLE: Merchant = {
   empty: "No rocks? Gerald is disappointed. Come back with something shiny!",
   listLabel: "Your rocks",
   thanks: "A fine pick! Be gentle with the rocks.",
+};
+
+export const PETUNIA_MCSPROUT: Merchant = {
+  id: "petunia",
+  name: "Petunia McSprout",
+  portrait: "petunia",
+  greetings: [
+    "Have you met Gordon? He's my prize pumpkin. Say hello, Gordon!",
+    "Psst! The carrots say the radishes are seeing each other.",
+    "Don't mind the dirt, dear. It's lucky dirt.",
+    "A little gossip and a lot of water. That's my secret!",
+  ],
+  catchphrase: "Lettuce do business!",
+  empty: "No crops yet? Plant a few seeds and tell them something juicy!",
+  listLabel: "Your crops",
+  thanks: "Lettuce do business!",
+  winturr: "Winturr. Ugh. Don't get me started. Come back in Sprong!",
 };

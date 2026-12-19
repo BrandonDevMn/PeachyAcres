@@ -17,9 +17,14 @@ import type {
   SaleRequest,
   SwingRequest,
   SwingResponse,
+  FieldResponse,
+  PlantingResponse,
+  WateringResponse,
+  HarvestResponse,
   SaleResponse,
 } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
+import type { Merchant } from "./merchants";
 import type { InventoryItem } from "@shared/items";
 import { BUILD_INFO, type BuildInfo } from "@shared/build-info";
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
@@ -179,7 +184,7 @@ export async function sleep(): Promise<SleepResponse> {
 }
 
 /** A town merchant's prices and stock (specs 023, 026, 027): the server's, never the app's. */
-export async function getMerchant(merchant: "gill" | "rocky"): Promise<MerchantResponse> {
+export async function getMerchant(merchant: Merchant["id"]): Promise<MerchantResponse> {
   const res = await apiFetch(`/me/${merchant}`);
   if (!res.ok) throw new Error(`${merchant} failed: ${res.status}`);
   return (await res.json()) as MerchantResponse;
@@ -187,7 +192,7 @@ export async function getMerchant(merchant: "gill" | "rocky"): Promise<MerchantR
 
 /** Sell to a town buyer: the sale, or "not enough" if the backpack changed meanwhile. */
 export async function sellTo(
-  merchant: "gill" | "rocky",
+  merchant: Merchant["id"],
   sale: SaleRequest,
 ): Promise<{ kind: "sold"; sale: SaleResponse } | { kind: "not_enough" }> {
   const res = await post(`/me/${merchant}/sales`, sale);
@@ -198,14 +203,37 @@ export async function sellTo(
 
 /** Take a starter tool from a town merchant (spec 027): the new backpack, or "already have". */
 export async function buyFrom(
-  merchant: "gill" | "rocky",
+  merchant: Merchant["id"],
   purchase: PurchaseRequest,
-): Promise<{ kind: "bought"; purchase: PurchaseResponse } | { kind: "already_have" }> {
+): Promise<{ kind: "bought"; purchase: PurchaseResponse } | { kind: "refused" }> {
   const res = await post(`/me/${merchant}/purchases`, purchase);
-  if (res.status === 409) return { kind: "already_have" };
+  // 409: already have the starter, or not enough Gold (spec 030): the screen re-reads.
+  if (res.status === 409) return { kind: "refused" };
   if (!res.ok) throw new Error(`Purchase failed: ${res.status}`);
   return { kind: "bought", purchase: (await res.json()) as PurchaseResponse };
 }
+
+// The field, docs/specs/029-farming.md.
+
+export async function getField(): Promise<FieldResponse["slots"]> {
+  const res = await apiFetch("/me/field");
+  if (!res.ok) throw new Error(`Field failed: ${res.status}`);
+  return ((await res.json()) as FieldResponse).slots;
+}
+
+/** A field action: the server's answer, or its refusal message (409). */
+export type FieldResult<T> = { kind: "done"; result: T } | { kind: "refused"; message: string };
+
+async function fieldAction<T>(path: string, body: unknown): Promise<FieldResult<T>> {
+  const res = await post(`/me/field/${path}`, body);
+  if (res.status === 409) return { kind: "refused", message: ((await res.json()) as ApiErrorBody).error.message };
+  if (!res.ok) throw new Error(`Field ${path} failed: ${res.status}`);
+  return { kind: "done", result: (await res.json()) as T };
+}
+
+export const plantSlot = (slot: number) => fieldAction<PlantingResponse>("plantings", { slot });
+export const waterSlots = (slot?: number) => fieldAction<WateringResponse>("waterings", slot === undefined ? {} : { slot });
+export const harvestSlot = (slot: number) => fieldAction<HarvestResponse>("harvests", { slot });
 
 /** A pickaxe swing in a tunnel (spec 025): the result, or why the server said no. */
 export type SwingResult =

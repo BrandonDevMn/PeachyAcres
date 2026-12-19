@@ -18,6 +18,14 @@ export const ITEMS = [
   { id: "sunburst-ruby", name: "Sunburst Ruby" },
   { id: "amberleaf", name: "Amberleaf" },
   { id: "frost-sapphire", name: "Frost Sapphire" },
+  // Farming, docs/specs/029-farming.md: the can, the seeds, the crops.
+  { id: "watering-can", name: "Watering can" },
+  { id: "strawberry-seeds", name: "Strawberry seeds" },
+  { id: "peach-seeds", name: "Peach seeds" },
+  { id: "pumpkin-seeds", name: "Pumpkin seeds" },
+  { id: "strawberry", name: "Strawberry" },
+  { id: "peach", name: "Peach" },
+  { id: "pumpkin", name: "Pumpkin" },
 ] as const;
 
 export type ItemId = (typeof ITEMS)[number]["id"];

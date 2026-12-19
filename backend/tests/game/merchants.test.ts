@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MERCHANTS, STOCK, isSaleQuantity, priceAt, stockPrice } from "../../src/game/merchants";
+import { MERCHANTS, SEED_PRICE, STARTERS, isPurchaseQuantity, isSaleQuantity, priceAt, stockFor, stockPrice } from "../../src/game/merchants";
 
 // Covers the prices of docs/specs/023-gill-mcreel.md (AC-3) and 026-rocky-mcpebble.md (AC-3), and
 // what can be sold (pure logic).
@@ -26,16 +26,41 @@ describe("Rocky's prices (spec 026)", () => {
   });
 });
 
-describe("What they sell (spec 027)", () => {
-  it("starter tools, free: Gill a Fishing pole, Rocky a Pickaxe", () => {
-    expect(STOCK).toEqual({ gill: { "fishing-pole": 0 }, rocky: { pickaxe: 0 } });
-    expect(stockPrice("gill", "fishing-pole")).toBe(0);
-    expect(stockPrice("rocky", "pickaxe")).toBe(0);
+describe("What they sell (specs 027 and 030)", () => {
+  it("starter tools, free: Gill a Fishing pole, Rocky a Pickaxe, Petunia a Watering can", () => {
+    expect(STARTERS).toEqual({ gill: "fishing-pole", rocky: "pickaxe", petunia: "watering-can" });
+    expect(stockFor("gill", "sprong")).toEqual([{ itemId: "fishing-pole", price: 0 }]);
+    expect(stockFor("rocky", "winturr")).toEqual([{ itemId: "pickaxe", price: 0 }]);
+    expect(stockPrice("gill", "fishing-pole", "fumble")).toBe(0);
+  });
+
+  it("Petunia: this season's seeds at 10 Gold, none in Winturr", () => {
+    expect(SEED_PRICE).toBe(10);
+    expect(stockFor("petunia", "sprong")).toEqual([
+      { itemId: "watering-can", price: 0 },
+      { itemId: "strawberry-seeds", price: 10 },
+    ]);
+    expect(stockPrice("petunia", "peach-seeds", "soomer")).toBe(10);
+    expect(stockPrice("petunia", "peach-seeds", "sprong")).toBeNull();
+    expect(stockFor("petunia", "fumble").map((s) => s.itemId)).toEqual(["watering-can", "pumpkin-seeds"]);
+    expect(stockFor("petunia", "winturr")).toEqual([{ itemId: "watering-can", price: 0 }]);
   });
 
   it("nothing else", () => {
-    for (const id of ["pickaxe", "trout", "gold", "constructor", 3]) expect(stockPrice("gill", id)).toBeNull();
-    expect(stockPrice("rocky", "fishing-pole")).toBeNull();
+    for (const id of ["pickaxe", "trout", "gold", "constructor", 3]) expect(stockPrice("gill", id, "sprong")).toBeNull();
+    expect(stockPrice("rocky", "fishing-pole", "sprong")).toBeNull();
+  });
+
+  it("purchase quantities: 1 to 99", () => {
+    expect([1, 5, 99, 0, 100, 1.5, "5"].map(isPurchaseQuantity)).toEqual([true, true, true, false, false, false, false]);
+  });
+});
+
+describe("Petunia's prices (spec 030)", () => {
+  it("she buys the three crops for 40 each, nothing else", () => {
+    expect(MERCHANTS.petunia).toEqual({ strawberry: 40, peach: 40, pumpkin: 40 });
+    expect(priceAt("petunia", "strawberry-seeds")).toBeNull();
+    expect(priceAt("petunia", "trout")).toBeNull();
   });
 });
 

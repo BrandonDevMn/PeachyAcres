@@ -290,6 +290,8 @@ describe("AC-9: the trout in the inventory", () => {
       "gold", "fishing-pole", "trout", "bloom-bass", "sunburn-trout", "pumpkin-perch", "frostbite-flounder",
       // Spec 025.
       "pickaxe", "stone", "bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire",
+      // Spec 029.
+      "watering-can", "strawberry-seeds", "peach-seeds", "pumpkin-seeds", "strawberry", "peach", "pumpkin",
     ]);
   });
 });

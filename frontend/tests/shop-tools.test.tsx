@@ -9,7 +9,7 @@ import { GILL_MCREEL, ROCKY_MCPEBBLE } from "../src/merchants";
 
 type Server = { items: { itemId: string; quantity: number }[]; stock?: { itemId: string; price: number }[]; buys: unknown[]; refuse?: boolean; fail?: boolean };
 
-function fakeServer(merchant: "gill" | "rocky", start: Partial<Server>): Server {
+function fakeServer(merchant: "gill" | "rocky" | "petunia", start: Partial<Server>): Server {
   const s: Server = { items: [], buys: [], ...start };
   vi.stubGlobal(
     "fetch",
@@ -105,6 +105,7 @@ describe("AC-3: you already have one", () => {
     await waitFor(() => expect(offline).toHaveBeenCalled());
     fakeServer("rocky", { items: [], stock: [{ itemId: "pickaxe", price: 25 }] });
     render(<MerchantScreen merchant={ROCKY_MCPEBBLE} onOffline={() => {}} />);
-    expect(await screen.findByRole("button", { name: "Buy (25 Gold)" })).toBeInTheDocument();
+    // Spec 030: priced items offer Buy 1 and Buy 5, greyed out without the Gold.
+    expect(await screen.findByRole("button", { name: "Buy 1 (25 Gold)" })).toBeDisabled();
   });
 });

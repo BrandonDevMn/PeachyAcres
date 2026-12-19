@@ -26,6 +26,8 @@ function fakeServer(start: Partial<Server> = {}): Server {
       if (url === "/api/v1/me/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
       if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
       if (url === "/api/v1/me/inventory") return Response.json({ items: [] });
+      if (url === "/api/v1/me/field")
+        return Response.json({ slots: Array.from({ length: 10 }, (_, i) => ({ slot: i + 1, crop: null, wateredDays: 0, wateredToday: false, ripe: false })) });
       if (url === "/api/v1/me/sleep" && init?.method === "POST") {
         if (s.failSleep) return new Response("", { status: 500 });
         s.sleeps++;

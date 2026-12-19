@@ -27,7 +27,12 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   const farmName = (await (await call(app, "GET", "/api/v1/me/farm/name-suggestion", cookie)).json()) as { name: string };
   if (level !== "bare") {
     expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName, iconId: "fox" })).status).toBe(201);
-    await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'trout', 4), (?, 'stone', 3)").bind(farmId, farmId).run();
+    await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'trout', 4), (?, 'stone', 3), (?, 'strawberry-seeds', 2), (?, 'watering-can', 1)").bind(farmId, farmId, farmId, farmId).run();
+    // A growing crop and a ripe one (spec 029).
+    await env.DB.batch([
+      env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 2, 'strawberry', 0, 10, 4)").bind(farmId),
+      env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 3, 'strawberry', 0, 2, 3)").bind(farmId),
+    ]);
     await env.DB.prepare("update characters set energy = 70, day_count = 5 where farm_id = ?").bind(farmId).run();
   }
   if (level === "full") {
@@ -36,7 +41,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   return { cookie, farmId, userName, farmName: farmName.name };
 }
 
-const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory"] as const;
+const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots"] as const;
 
 /** Every row of a player's, in every table that has one. */
 async function rowsOf(farmId: string) {
@@ -83,6 +88,15 @@ const CASES: Case[] = [
   // case where A gets a tool is in shop-tools.test.ts).
   { method: "POST", path: "/api/v1/me/gill/purchases", a: "full", body: () => ({ itemId: "fishing-pole" }) },
   { method: "POST", path: "/api/v1/me/rocky/purchases", a: "full", body: () => ({ itemId: "pickaxe" }) },
+  // Spec 029.
+  { method: "GET", path: "/api/v1/me/field", a: "full" },
+  { method: "POST", path: "/api/v1/me/field/plantings", a: "full", body: () => ({ slot: 1 }) },
+  { method: "POST", path: "/api/v1/me/field/waterings", a: "full", body: () => ({}) },
+  { method: "POST", path: "/api/v1/me/field/harvests", a: "full", body: () => ({ slot: 2 }) },
+  // Spec 030.
+  { method: "GET", path: "/api/v1/me/petunia", a: "full" },
+  { method: "POST", path: "/api/v1/me/petunia/sales", a: "full", body: () => ({ itemId: "strawberry", quantity: 1 }) },
+  { method: "POST", path: "/api/v1/me/petunia/purchases", a: "full", body: () => ({ itemId: "strawberry-seeds", quantity: 1 }) },
 ];
 
 describe("AC-1: player A can't read or change player B", () => {

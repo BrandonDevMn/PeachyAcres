@@ -9,8 +9,9 @@ import { farmIcon, menuIcon, personIcon } from "./icons";
 import ShareButton from "./components/ShareButton";
 import ActivityScreen from "./components/ActivityScreen";
 import MerchantScreen from "./components/MerchantScreen";
+import FieldScreen from "./components/FieldScreen";
 import { fishingAt, miningAt } from "./activities";
-import { GILL_MCREEL, ROCKY_MCPEBBLE } from "./merchants";
+import { GILL_MCREEL, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE } from "./merchants";
 import { tunnelFor } from "@shared/tunnels";
 import ConfirmDialog from "./components/ConfirmDialog";
 import { Morning, Night } from "./components/SleepNight";
@@ -402,21 +403,38 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               <li>
                 <MenuItemRow iconSrc={personIcon("rocky")} name="Rocky McPebble" description="Buys stone and jewels" onClick={() => go("rocky")} />
               </li>
-            </ul>
-          ) : page === "gill" || page === "rocky" ? (
-            <MerchantScreen key={page} merchant={page === "gill" ? GILL_MCREEL : ROCKY_MCPEBBLE} onOffline={goOffline} />
-          ) : page === "farm" ? (
-            // Spec 022 rule 1: the farm's first action.
-            <ul aria-label="Farm" className="flex flex-col gap-3">
               <li>
-                <MenuItemRow
-                  iconSrc={menuIcon("sleep")}
-                  name="Sleep"
-                  description="Rest until tomorrow"
-                  onClick={() => setSleepStep("confirm")}
-                />
+                <MenuItemRow iconSrc={personIcon("petunia")} name="Petunia McSprout" description="Sells seeds, buys crops" onClick={() => go("petunia")} />
               </li>
             </ul>
+          ) : page === "gill" || page === "rocky" || page === "petunia" ? (
+            <MerchantScreen
+              key={page}
+              merchant={page === "gill" ? GILL_MCREEL : page === "rocky" ? ROCKY_MCPEBBLE : PETUNIA_MCSPROUT}
+              month={player!.date?.month}
+              onOffline={goOffline}
+            />
+          ) : page === "farm" ? (
+            // Spec 022 rule 1: the farm's first action.
+            <>
+              <ul aria-label="Farm" className="flex flex-col gap-3">
+                <li>
+                  <MenuItemRow
+                    iconSrc={menuIcon("sleep")}
+                    name="Sleep"
+                    description="Rest until tomorrow"
+                    onClick={() => setSleepStep("confirm")}
+                  />
+                </li>
+              </ul>
+              {/* Spec 029: the field. Re-made after sleeping, so the new day shows. */}
+              <FieldScreen
+                key={player!.date?.dayCount ?? 0}
+                date={player!.date}
+                onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
+                onOffline={goOffline}
+              />
+            </>
           ) : (
             <p role="status" className="pt-5 text-center text-stone-600">
               {STATUS_TEXT.online}

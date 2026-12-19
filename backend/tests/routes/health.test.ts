@@ -28,6 +28,7 @@ describe("test database", () => {
       "characters",
       "farm_profiles",
       "farms",
+      "field_slots", // spec 029
       "inventory",
       "passkeys",
       "sessions",

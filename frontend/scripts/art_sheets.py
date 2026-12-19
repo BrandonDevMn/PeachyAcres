@@ -44,6 +44,16 @@ SHEETS = [
                 "anim-swing-1", "anim-swing-2", "anim-swing-3", "anim-swing-4"],
     },
     {
+        # Specs 029 and 030, requested 2026-12-18.
+        "name": "6-farming",
+        "kind": "icon",
+        "columns": 6,
+        "ids": ["item-watering-can", "item-strawberry-seeds", "item-peach-seeds", "item-pumpkin-seeds",
+                "item-strawberry", "item-peach", "item-pumpkin", "field-soil", "field-sprout",
+                "field-strawberry-plant", "field-peach-plant", "field-pumpkin-plant", "field-strawberry-ripe",
+                "field-peach-ripe", "field-pumpkin-ripe", "person-petunia"],
+    },
+    {
         "name": "5-scenes",
         "kind": "scene",
         "columns": 4,

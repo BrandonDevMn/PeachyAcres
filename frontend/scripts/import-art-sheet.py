@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Slices a finished art sheet back into the game (docs/art/brief.md).
 
-    python3 frontend/scripts/import-art-sheet.py <sheet name, e.g. 3-items-and-ui> <finished.png>
+    python3 frontend/scripts/import-art-sheet.py <sheet name, e.g. 6-farming> <finished.png>
     python3 frontend/scripts/make-pixel-icons.py
 
 The finished sheet must keep the template's grid; any uniform size works (it is scaled to the

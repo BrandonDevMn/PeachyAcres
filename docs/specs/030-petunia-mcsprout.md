@@ -1,6 +1,6 @@
 # 030 Petunia McSprout, seed seller
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -51,15 +51,19 @@ priced items take Gold). New error `not_enough_gold`. Isolation cases (spec 024)
 
 ## Acceptance criteria
 
-- [ ] AC-1: Peachyville lists Petunia third; her page, bio pop-up, greeting and lines.
-- [ ] AC-2: She gives a free starter Watering can to anyone without one, and sells only this
+- [x] AC-1: Peachyville lists Petunia third; her page, bio pop-up, greeting and lines.
+- [x] AC-2: She gives a free starter Watering can to anyone without one, and sells only this
       season's seeds at 10 Gold; no seeds in Winturr.
-- [ ] AC-3: Buying 1 or 5 takes 10 or 50 Gold and adds the seeds together; not enough Gold is
+- [x] AC-3: Buying 1 or 5 takes 10 or 50 Gold and adds the seeds together; not enough Gold is
       refused and changes nothing; parallel buys never go below 0 Gold.
-- [ ] AC-4: She buys the three crops for 40 Gold each.
-- [ ] AC-5: Shapes pinned; isolation cases; her portrait listed.
+- [x] AC-4: She buys the three crops for 40 Gold each.
+- [x] AC-5: Shapes pinned; isolation cases; her portrait listed.
+
+Tests: `backend/tests/game/merchants.test.ts`, `backend/tests/routes/petunia-mcsprout.test.ts`,
+`frontend/tests/petunia-mcsprout.test.tsx`, plus isolation cases. Code: `stockFor` and `STARTERS`
+in `backend/src/game/merchants.ts`, priced purchases in `backend/src/routes/merchant.ts`,
+`PETUNIA_MCSPROUT` in `frontend/src/merchants.ts`.
 
 ## Open questions
 
-1. **To confirm at approval:** the four greetings and other lines (written from the bio), and
-   Buy 1 / Buy 5.
+None. Approved as written.

@@ -2,6 +2,20 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-18: Specs 029 farming and 030 Petunia McSprout
+
+- User: seasonal crops (Strawberries, Peaches, Pumpkins; none in Winturr), 10 watered days, 1
+  plot of 10 slots, seeds 10 Gold from a new seller, crops sell for 40, water daily (1 energy per
+  slot, a Watering can needed, free from Petunia only), unripe crops wither at season end.
+  Petunia McSprout is the user's character.
+- Claude's calls (approved): ripe the morning after the 10th watered day; no energy to plant or
+  harvest; Water all waters as far as energy goes; planting late is allowed with a warning.
+- Atomic actions without races: each field action is one D1 batch. Statements that must follow
+  an earlier one check a random "mark" the earlier one wrote (plant_mark, water_mark), so a
+  batch knows exactly which rows it changed. Priced purchases share the "has the Gold" check
+  across their statements, like sales.
+- New rule from the user: Claude never draws or generates images (how-we-work.md).
+
 ## 2026-12-18: Second art delivery; spec 028 built
 
 - The artist sent all five sheets exactly on the template (4x pixel grid, 32 colours). Imported

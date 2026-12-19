@@ -13,6 +13,7 @@ import { farmRoutes } from "./routes/farm";
 import { fishingRoutes } from "./routes/fishing";
 import { inventoryRoutes } from "./routes/inventory";
 import { sleepRoutes } from "./routes/sleep";
+import { fieldRoutes } from "./routes/field";
 import { merchantRoutes } from "./routes/merchant";
 import { miningRoutes } from "./routes/mining";
 import { BUILD_INFO } from "./shared/build-info";
@@ -74,8 +75,10 @@ export function createApp(
   me.route("/inventory", inventoryRoutes());
   me.route("/fishing", fishingRoutes(randomInt));
   me.route("/sleep", sleepRoutes());
+  me.route("/field", fieldRoutes());
   me.route("/gill", merchantRoutes("gill"));
   me.route("/rocky", merchantRoutes("rocky"));
+  me.route("/petunia", merchantRoutes("petunia"));
   me.route("/mining", miningRoutes(randomInt));
   v1.route("/me", me);
 

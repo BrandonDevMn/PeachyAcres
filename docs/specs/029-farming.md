@@ -1,6 +1,6 @@
 # 029 Farming
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -88,20 +88,25 @@ All have player-isolation cases (spec 024).
 
 ## Acceptance criteria
 
-- [ ] AC-1: Pure logic: which crop grows in which month; ripe after 10 watered days and a new
+- [x] AC-1: Pure logic: which crop grows in which month; ripe after 10 watered days and a new
       day; withering at season change; Water all stops at the energy left.
-- [ ] AC-2: Planting takes a seed and only this season's crop; Winturr and no seed are refused.
-- [ ] AC-3: Watering needs a Watering can and costs 1 energy per slot, once a day; Water all; too
+- [x] AC-2: Planting takes a seed and only this season's crop; Winturr and no seed are refused.
+- [x] AC-3: Watering needs a Watering can and costs 1 energy per slot, once a day; Water all; too
       tired.
-- [ ] AC-4: Harvesting a ripe slot adds the crop and empties the slot; unripe is refused.
-- [ ] AC-5: Unripe crops of a past season are gone when the field is read; ripe ones stay.
-- [ ] AC-6: The farm page shows the 10-slot field with empty, growing (n/10, drop or tick) and
+- [x] AC-4: Harvesting a ripe slot adds the crop and empties the slot; unripe is refused.
+- [x] AC-5: Unripe crops of a past season are gone when the field is read; ripe ones stay.
+- [x] AC-6: The farm page shows the 10-slot field with empty, growing (n/10, drop or tick) and
       ripe slots, and the messages.
-- [ ] AC-7: Saving is atomic: two waterings at once never take energy twice or count a day twice.
-- [ ] AC-8: Shapes pinned; isolation cases; the new pictures listed (the user supplies them; see
+- [x] AC-7: Saving is atomic: two waterings at once never take energy twice or count a day twice.
+- [x] AC-8: Shapes pinned; isolation cases; the new pictures listed (the user supplies them; see
       Art).
+
+Tests: `backend/tests/game/farming.test.ts`, `backend/tests/routes/farming.test.ts`,
+`frontend/tests/farming.test.tsx`, plus isolation cases. Code: `backend/src/shared/crops.ts`,
+`backend/src/game/farming.ts`, `backend/src/routes/field.ts` (each action one D1 batch; "marks"
+tie later statements to this request's rows), `frontend/src/components/FieldScreen.tsx`.
+Migration 0008 applied live before the code. Art: the user's sheet `6-farming`.
 
 ## Open questions
 
-1. **To confirm at approval:** the messages; planting allowed late in a month with a warning;
-   "Water all" watering as many as energy allows; no energy for planting and harvesting.
+None. Approved as written.

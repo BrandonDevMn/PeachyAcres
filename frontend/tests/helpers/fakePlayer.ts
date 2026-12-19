@@ -12,6 +12,8 @@ export function fakePlayerServer({ db = true, farmName = "Bramble Farm", stats =
       if (url === "/api/v1/me/character") return Response.json({ character: { userName: "SunnyPeach42", iconId: "fox", ...(stats === null ? {} : { stats }), ...(date === null ? {} : { date }) } });
       if (url === "/api/v1/me/farm") return Response.json({ farm: { name: farmName, iconId: "cottage" } });
       if (url === "/api/v1/me/inventory") return Response.json({ items: [] });
+      if (url === "/api/v1/me/field")
+        return Response.json({ slots: Array.from({ length: 10 }, (_, i) => ({ slot: i + 1, crop: null, wateredDays: 0, wateredToday: false, ripe: false })) });
       if (url === "/api/v1/health") return Response.json({ ok: true, db });
       throw new Error(`unexpected ${url}`);
     }),

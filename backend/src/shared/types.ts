@@ -64,6 +64,8 @@ export interface GillResponse {
 
 export interface PurchaseRequest {
   itemId: import("./items").ItemId;
+  /** How many, 1 to 99 (spec 030). Optional: 1. Starter tools are one at a time. */
+  quantity?: number;
 }
 
 export interface PurchaseResponse {
@@ -105,6 +107,38 @@ export interface SwingResponse {
   /** What was found, or null. */
   find: import("./items").InventoryItem | null;
   stats: PlayerStats;
+}
+
+// Farming, docs/specs/029-farming.md.
+
+export interface FieldSlot {
+  /** 1 to 10. */
+  slot: number;
+  /** What grows there, or null for empty soil. */
+  crop: import("./crops").CropId | null;
+  /** Watered days so far, 0 to 10. */
+  wateredDays: number;
+  wateredToday: boolean;
+  ripe: boolean;
+}
+
+export interface FieldResponse {
+  slots: FieldSlot[];
+}
+
+export interface PlantingResponse extends FieldResponse {
+  items: import("./items").InventoryItem[];
+}
+
+export interface WateringResponse extends FieldResponse {
+  stats: PlayerStats;
+  /** How many slots this watering watered. */
+  watered: number;
+}
+
+export interface HarvestResponse extends FieldResponse {
+  items: import("./items").InventoryItem[];
+  harvested: import("./items").InventoryItem;
 }
 
 // Sleep, docs/specs/022-sleep.md.
@@ -182,7 +216,13 @@ export type ErrorCode =
   | "not_enough"
   | "forbidden_origin"
   | "no_pickaxe"
-  | "already_have";
+  | "already_have"
+  | "slot_taken"
+  | "no_seed"
+  | "no_watering_can"
+  | "already_watered"
+  | "not_ripe"
+  | "not_enough_gold";
 
 export interface ApiErrorBody {
   error: {

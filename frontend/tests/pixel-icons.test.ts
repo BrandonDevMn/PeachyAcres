@@ -27,7 +27,7 @@ function pngInfo(file: string) {
 
 describe("AC-1: one folder, one list", () => {
   it("has exactly one icon file per listed icon", () => {
-    expect(ALL_ICONS).toHaveLength(72); // 64 + 8 animation frames (spec 028)
+    expect(ALL_ICONS).toHaveLength(88); // 72 + 7 farming items, 8 field pictures, Petunia (specs 029, 030)
     expect(readdirSync(iconsDir).sort()).toEqual(ALL_ICONS.map((id) => `${id}.png`).sort());
   });
 

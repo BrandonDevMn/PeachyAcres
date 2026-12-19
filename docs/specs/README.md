@@ -49,8 +49,8 @@ Test files are named after the feature: `farming.test.ts`.
 | [026 Rocky McPebble](026-rocky-mcpebble.md) | Built (on-device check pending) |
 | [027 Tools in the shops](027-shop-tools.md) | Built (on-device check pending) |
 | [028 Action animations](028-action-animations.md) | Built (on-device check pending) |
-| [029 Farming](029-farming.md) | Draft |
-| [030 Petunia McSprout](030-petunia-mcsprout.md) | Draft |
+| [029 Farming](029-farming.md) | Built (on-device check pending) |
+| [030 Petunia McSprout](030-petunia-mcsprout.md) | Built (on-device check pending) |
 
 ## Process
 

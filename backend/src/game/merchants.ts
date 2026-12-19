@@ -1,6 +1,9 @@
+import { cropFor } from "../shared/crops";
 import type { ItemId } from "../shared/items";
+import type { Month } from "../shared/types";
 
-// The town's buyers, docs/specs/023-gill-mcreel.md and 026-rocky-mcpebble.md. Pure: no I/O.
+// The town's buyers, docs/specs/023-gill-mcreel.md, 026-rocky-mcpebble.md and
+// 030-petunia-mcsprout.md. Pure: no I/O.
 // What each pays per item, in Gold. The server's prices are the only ones.
 
 export const MERCHANTS = {
@@ -18,23 +21,40 @@ export const MERCHANTS = {
     amberleaf: 50,
     "frost-sapphire": 50,
   },
+  petunia: {
+    strawberry: 40,
+    peach: 40,
+    pumpkin: 40,
+  },
 } as const satisfies Record<string, Partial<Record<ItemId, number>>>;
 
 export type MerchantId = keyof typeof MERCHANTS;
 
-/**
- * What each merchant sells, and for how much (spec 027). Only starter tools for now: free, and
- * only to a player who doesn't have one. Better tools come later.
- */
-export const STOCK = {
-  gill: { "fishing-pole": 0 },
-  rocky: { pickaxe: 0 },
-} as const satisfies Record<MerchantId, Partial<Record<ItemId, number>>>;
+/** Starter tools: free, and only to a player who has none (spec 027). */
+export const STARTERS = { gill: "fishing-pole", rocky: "pickaxe", petunia: "watering-can" } as const satisfies Record<MerchantId, ItemId>;
 
-/** A merchant's selling price for an item, or null if they don't sell it. */
-export function stockPrice(merchant: MerchantId, itemId: unknown): number | null {
-  const stock: Partial<Record<string, number>> = STOCK[merchant];
-  return typeof itemId === "string" && Object.hasOwn(stock, itemId) ? stock[itemId]! : null;
+/** What a seed costs at Petunia's (spec 030). */
+export const SEED_PRICE = 10;
+
+/**
+ * What a merchant sells this month, and for how much: their free starter tool (spec 027), and at
+ * Petunia's this season's seeds (spec 030; none in Winturr).
+ */
+export function stockFor(merchant: MerchantId, month: Month): { itemId: ItemId; price: number }[] {
+  const stock: { itemId: ItemId; price: number }[] = [{ itemId: STARTERS[merchant], price: 0 }];
+  const crop = merchant === "petunia" ? cropFor(month) : null;
+  if (crop) stock.push({ itemId: crop.seed, price: SEED_PRICE });
+  return stock;
+}
+
+/** A merchant's selling price for an item this month, or null if they don't sell it. */
+export function stockPrice(merchant: MerchantId, itemId: unknown, month: Month): number | null {
+  return stockFor(merchant, month).find((s) => s.itemId === itemId)?.price ?? null;
+}
+
+/** A purchase's quantity: 1 to 99 (spec 030). */
+export function isPurchaseQuantity(quantity: unknown): quantity is number {
+  return typeof quantity === "number" && Number.isInteger(quantity) && quantity >= 1 && quantity <= 99;
 }
 
 /** A merchant's price for an item, or null if they don't buy it. */

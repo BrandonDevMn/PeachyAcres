@@ -115,9 +115,17 @@ export const GILL: MenuInfo = {
   info: "A jolly, slightly fish-smelling merchant who buys anything with fins. Gill claims to have caught a fish bigger than the town hall, though the story gets longer every time he tells it. Nobody knows what he does with all the fish he buys, and nobody really wants to ask.",
 };
 
+// Petunia McSprout, docs/specs/030-petunia-mcsprout.md.
+
+export const PETUNIA: MenuInfo = {
+  name: "Petunia McSprout",
+  aboutLabel: "About Petunia McSprout",
+  info: "A cheerful, eccentric gardener who sells seeds and buys freshly harvested crops. Petunia talks to her plants, gives her pumpkins names, and insists that gossip helps vegetables grow faster. She has a suspicious amount of dirt in her pockets and considers Winturr a personal insult.",
+};
+
 export const SOURCE_CODE_URL = "https://github.com/BrandonDevMn/PeachyAcres";
 
-export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "mining" | "tunnel" | "rocky" | "inventory" | "profile" | "settings" | "info";
+export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "mining" | "tunnel" | "rocky" | "petunia" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   info: MenuInfo;
@@ -136,6 +144,7 @@ export const PAGES: Record<Page, PageConfig> = {
   pond: { info: { name: "Pond", aboutLabel: "About the pond", info: "" }, iconSrc: "", parent: "fishing" },
   gill: { info: GILL, iconSrc: personIcon("gill"), parent: "peachyville" },
   rocky: { info: ROCKY, iconSrc: personIcon("rocky"), parent: "peachyville" },
+  petunia: { info: PETUNIA, iconSrc: personIcon("petunia"), parent: "peachyville" },
   mining: { info: MINING, iconSrc: menuIcon("mining"), parent: "crossroads" },
   // The tunnel menu takes its name and picture from this season's tunnel (spec 025); see tunnelMenu().
   tunnel: { info: { name: "Tunnel", aboutLabel: "About the tunnel", info: "" }, iconSrc: "", parent: "mining" },

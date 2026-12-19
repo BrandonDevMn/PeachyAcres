@@ -87,3 +87,5 @@ until a second frame is drawn.
 Changed 2026-12-18 (second delivery): all icons are now the artist's, on an exact 4x pixel grid, plus
 the eight `anim-` frames (72 icons). The painted scenes from the first delivery stay (user's choice
 over the second delivery's 128 x 120 two-frame scenes).
+
+Changed 2026-12-18: the user's farming sheet adds 7 items, 8 `field-` pictures and `person-petunia` (88 icons).
