@@ -264,9 +264,26 @@ export const PETUNIA: MenuInfo = {
   info: "A cheerful, eccentric gardener who sells seeds and buys freshly harvested crops. Petunia talks to her plants, gives her pumpkins names, and insists that gossip helps vegetables grow faster. She has a suspicious amount of dirt in her pockets and considers Winter a personal insult.",
 };
 
+// Lola McLucky's casino, docs/specs/055-lola-casino.md (the bio is the user's).
+export const LOLA_INFO: MenuInfo = {
+  name: "Lola McLucky",
+  aboutLabel: "About Lola McLucky",
+  info: "Lola McLucky runs Peachyville's pocket-sized casino, where the lamps are warm, the cards are clean, and nobody is allowed to glare at the dice. She remembers every neighbor's favorite snack but routinely forgets where she put the key to the till. Lola claims luck is just good manners with sparkles on it. Secretly, she turns every chair one inch clockwise before opening because she is convinced the building prefers it that way.",
+};
+export const SLOTS_INFO: MenuInfo = {
+  name: "Slots",
+  aboutLabel: "About Slots",
+  info: "Each spin costs 2 Gold and 5 energy. Three of a kind wins 3 Gold. The reels win about half the time.",
+};
+export const BLACKJACK_INFO: MenuInfo = {
+  name: "Blackjack",
+  aboutLabel: "About Blackjack",
+  info: "Each hand costs 2 Gold and 5 energy. Get closer to 21 than the dealer without going over. Hit takes a card, Stand ends your turn; the dealer draws to 17. Higher wins 3 Gold; a tie goes to the dealer.",
+};
+
 export const SOURCE_CODE_URL = "https://github.com/BrandonDevMn/PeachyAcres";
 
-export type Page = "crossroads" | "player" | "farm" | "peachyville" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "timber" | "marnie" | "news" | "community" | "mailbox" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "battle" | "inventory" | "profile" | "settings" | "info";
+export type Page = "crossroads" | "player" | "farm" | "peachyville" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "timber" | "marnie" | "news" | "community" | "mailbox" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "battle" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   info: MenuInfo;
@@ -298,6 +315,9 @@ export const PAGES: Record<Page, PageConfig> = {
   plots: { info: PLOTS, iconSrc: fieldIcon("soil"), parent: "farm" }, // spec 044
   walter: { info: WALTER, iconSrc: personIcon("walter"), parent: "peachyville" }, // spec 045
   daisy: { info: DAISY, iconSrc: personIcon("daisy"), parent: "peachyville" }, // spec 048
+  lola: { info: LOLA_INFO, iconSrc: personIcon("lola"), parent: "peachyville" }, // spec 055
+  slots: { info: SLOTS_INFO, iconSrc: menuIcon("slots"), parent: "lola" },
+  blackjack: { info: BLACKJACK_INFO, iconSrc: menuIcon("blackjack"), parent: "lola" },
   // Spec 051: the admin panel, for admins only.
   admin: { info: ADMIN, iconSrc: menuIcon("settings"), parent: "player" },
   "admin-player": { info: { name: "Player", aboutLabel: "About this page", info: "One player's game data and Bag. Add or remove items below; every change is logged." }, iconSrc: menuIcon("settings"), parent: "admin" },
@@ -341,4 +361,5 @@ export const BACK_TO: Partial<Record<Page, { name: string; description: string; 
   barns: { name: "Barns", description: "Back to your barns", ariaLabel: "Back to Barns" }, // spec 045
   admin: { name: "Admin", description: "Back to the players", ariaLabel: "Back to Admin" }, // spec 051
   coops: { name: "Coops", description: "Back to your coops", ariaLabel: "Back to Coops" }, // spec 050
+  lola: { name: "Lola McLucky", description: "Back to the casino", ariaLabel: "Back to Lola McLucky" }, // spec 055
 };

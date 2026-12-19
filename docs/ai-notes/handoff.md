@@ -9,7 +9,7 @@ new AI (or person) can take over with no other context. Read it top to bottom, t
 
 Peachy Acres is a cozy, menu-based farming RPG (Farm RPG / Stardew style) played as an installed
 PWA on the user's iPhone. One Cloudflare Worker serves a Hono API (D1/SQLite via Drizzle) and a
-React + Vite + Tailwind frontend. Specs 001 to 054 are all **Built**; every change is spec-first,
+React + Vite + Tailwind frontend. Specs 001 to 055 are all **Built**; every change is spec-first,
 approved by the user, test-first, and pushed to `main`, which deploys automatically. Database
 migrations are **not** automatic: apply each one to the live database before pushing the code
 that needs it (see "Deploying" below).
@@ -34,7 +34,7 @@ that needs it (see "Deploying" below).
 - Cloudflare account `40b8194799ec216fe6625eb6b8432a08`; Worker `peachyacres`; Workers Build tag
   `937c6f64357b4c8ebec2cff4c798869d`; D1 database `peachy-acres`, id
   `925d34c6-b9f6-4aa4-8f76-fd7539ff40ee`. These are identifiers, not secrets.
-- **Applied live: migrations 0001 to 0018** (all of them, as of 2026-12-19; 0017 skills, 0018 character level).
+- **Applied live: migrations 0001 to 0019** (all of them, as of 2026-12-19; 0017 skills, 0018 character level, 0019 casino).
 - Tests: 785 frontend, 628 backend; coverage about 98% each (thresholds 90%, 100% for
   `backend/src/game/**`). Typecheck clean.
 
@@ -97,7 +97,8 @@ Spec files in `docs/specs/` are the source of truth; `docs/specs/README.md` is t
 - **Farming:** a 10-slot field per **plot** (029, 044; Plot 2 costs 250 Gold, then doubling).
 - **Town (Peachyville, a 2-column grid, 046):** Gill (fish, 023), Rocky (stone, 026), Petunia
   (seeds/crops, 030), Timber (wood, 038), Marnie (battle keepsakes, 040), Bonnie (Community
-  Center, 043), **Walter McHammer** (carpenter: barns and coops, 045, 050), **Daisy McMoo**
+  Center, 043), **Lola McLucky** (casino: Slots and Blackjack, 2 Gold + 5 energy a play, a win
+  pays 3; slots win on d100 51+; blackjack ties lose, dealer draws to 17, 055), **Walter McHammer** (carpenter: barns and coops, 045, 050), **Daisy McMoo**
   (livestock: pail, feed, cows, chickens; buys milk and eggs, 048, 050), the News Board (042).
   Every tool is a free starter from its shop (027, 041); new characters start with nothing.
 - **Community Center (043):** a weekly server-wide goal, a leaderboard, medals by mail to the

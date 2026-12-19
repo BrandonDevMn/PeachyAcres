@@ -23,6 +23,7 @@ import { miningRoutes } from "./routes/mining";
 import { foragingRoutes } from "./routes/foraging";
 import { battleRoutes } from "./routes/battle";
 import { skillRoutes } from "./routes/skills";
+import { casinoRoutes } from "./routes/casino";
 import { BUILD_INFO } from "./shared/build-info";
 import type { HealthResponse, SignedInResponse } from "./shared/types";
 
@@ -103,6 +104,7 @@ export function createApp(
   me.route("/mail", mailRoutes(now)); // spec 043
   me.route("/plots", plotRoutes()); // spec 044
   me.route("/skills", skillRoutes()); // spec 053
+  me.route("/casino", casinoRoutes(now, randomInt)); // spec 055
   me.route("/barns", barnRoutes()); // spec 045
   me.route("/cows", cowRoutes(now, randomInt)); // spec 048
   me.route("/daisy", merchantRoutes("daisy")); // spec 048

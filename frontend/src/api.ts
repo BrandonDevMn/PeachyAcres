@@ -21,7 +21,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import type { InventoryItem } from "@shared/items";
@@ -83,6 +83,29 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
   }
   return res;
 }
+
+// Lola McLucky's casino, docs/specs/055-lola-casino.md. A refusal (no Gold, too tired, a hand
+// already open, a hand that moved on) comes back as its code for the screen to say in Lola's words.
+
+export type CasinoRefusal = { kind: "refused"; code: string; hand?: BlackjackHand };
+
+async function casinoAnswer<T>(res: Response, what: string): Promise<{ kind: "ok"; result: T } | CasinoRefusal> {
+  if (res.status === 409) {
+    const body = (await res.json()) as ApiErrorBody & { hand?: BlackjackHand };
+    return { kind: "refused", code: body.error.code, hand: body.hand };
+  }
+  if (!res.ok) throw new Error(`${what} failed: ${res.status}`);
+  return { kind: "ok", result: (await res.json()) as T };
+}
+
+export const spinSlots = async () => casinoAnswer<SpinResponse>(await post("/me/casino/spins"), "Spin");
+export async function getBlackjack(): Promise<BlackjackHand | null> {
+  const res = await apiFetch("/me/casino/blackjack");
+  if (!res.ok) throw new Error(`Blackjack failed: ${res.status}`);
+  return ((await res.json()) as BlackjackResponse).hand;
+}
+export const dealBlackjack = async () => casinoAnswer<BlackjackPlayResponse>(await post("/me/casino/blackjack"), "Deal");
+export const moveBlackjack = async (move: BlackjackMoveRequest) => casinoAnswer<BlackjackPlayResponse>(await post("/me/casino/blackjack/moves", move), "Move");
 
 /** Spec 053: the player's skills. */
 export async function getSkills(): Promise<SkillView[]> {

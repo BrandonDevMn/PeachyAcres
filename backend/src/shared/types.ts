@@ -365,6 +365,9 @@ export type ErrorCode =
   | "no_barn"
   | "barns_full"
   | "no_milk_pail"
+  | "no_gold" // spec 055
+  | "hand_open" // spec 055
+  | "hand_over" // spec 055
   | "already_milked"
   | "already_full"
   | "no_feed"
@@ -692,4 +695,59 @@ export interface CharacterLevelGain {
   level: number;
   /** True when this action took the character up a level. */
   leveledUp: boolean;
+}
+
+// Lola McLucky's casino, docs/specs/055-lola-casino.md.
+
+export type SlotSymbol = "strawberry" | "peach" | "pumpkin" | "trout" | "egg";
+export type CardRank = "A" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "J" | "Q" | "K";
+export type CardSuit = "hearts" | "diamonds" | "clubs" | "spades";
+
+export interface Card {
+  rank: CardRank;
+  suit: CardSuit;
+}
+
+/** POST /api/v1/me/casino/spins. */
+export interface SpinResponse {
+  reels: [SlotSymbol, SlotSymbol, SlotSymbol];
+  win: boolean;
+  /** 3 on a win, else 0. */
+  goldWon: number;
+  items: import("./items").InventoryItem[];
+  stats: PlayerStats;
+}
+
+export interface BlackjackHand {
+  id: string;
+  turn: number;
+  status: "active" | "won" | "lost" | "bust";
+  player: Card[];
+  /** The dealer's second card is null while the hand is open. */
+  dealer: (Card | null)[];
+  playerTotal: number;
+  /** While open, the first card's value only. */
+  dealerTotal: number;
+  /** 3 after a win, else 0. */
+  goldWon: number;
+}
+
+/** GET /api/v1/me/casino/blackjack. */
+export interface BlackjackResponse {
+  hand: BlackjackHand | null;
+}
+
+/** POST /api/v1/me/casino/blackjack (deal) and /moves. */
+export interface BlackjackPlayResponse {
+  hand: BlackjackHand;
+  items: import("./items").InventoryItem[];
+  /** After a deal: energy and health. */
+  stats?: PlayerStats;
+}
+
+/** POST /api/v1/me/casino/blackjack/moves. */
+export interface BlackjackMoveRequest {
+  handId: string;
+  turn: number;
+  action: "hit" | "stand";
 }

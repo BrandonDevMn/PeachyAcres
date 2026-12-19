@@ -65,6 +65,8 @@ export const characters = sqliteTable(
     coopsMark: text("coops_mark"),
     // Spec 054: the character level; energy_max and health_max already include its bonus.
     level: integer("level").notNull().default(1),
+    // Spec 055: the casino batch's mark, so a play's Gold moves only with its own energy.
+    casinoMark: text("casino_mark"),
   },
   (t) => [uniqueIndex("characters_user_name_key").on(t.userNameKey)],
 );
@@ -283,3 +285,19 @@ export const skills = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.farmId, t.skill] })],
 );
+
+// Lola McLucky's casino, docs/specs/055-lola-casino.md and migrations/0019_blackjack.sql. Cards are
+// JSON; at most one active hand per farm (a partial unique index in the migration).
+export const blackjackHands = sqliteTable("blackjack_hands", {
+  id: text("id").primaryKey(),
+  farmId: text("farm_id")
+    .notNull()
+    .references(() => farms.id),
+  deck: text("deck").notNull(),
+  player: text("player").notNull(),
+  dealer: text("dealer").notNull(),
+  status: text("status").notNull(),
+  turn: integer("turn").notNull().default(0),
+  mark: text("mark"),
+  createdAt: integer("created_at").notNull(),
+});

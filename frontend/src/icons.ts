@@ -44,6 +44,10 @@ export const MENU_ICONS = [
   "barns",
   // Spec 050.
   "coops",
+  // Spec 055.
+  "casino",
+  "slots",
+  "blackjack",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 
@@ -56,7 +60,7 @@ export const GAME_ICONS = ["moon", "blessing"] as const;
 export type GameIcon = (typeof GAME_ICONS)[number];
 
 /** People of Peachyville: Gill McReel, docs/specs/023-gill-mcreel.md. */
-export const PEOPLE_ICONS = ["gill", "rocky", "petunia", "timber", "marnie", "bonnie", "walter", "daisy"] as const;
+export const PEOPLE_ICONS = ["gill", "rocky", "petunia", "timber", "marnie", "bonnie", "walter", "daisy", "lola"] as const;
 export type PersonIcon = (typeof PEOPLE_ICONS)[number];
 
 /** Action animation frames, docs/specs/028-action-animations.md: 4 per action. */

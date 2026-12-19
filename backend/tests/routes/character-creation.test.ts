@@ -164,6 +164,7 @@ describe("AC-5 (data): no personal data", () => {
       "coops", // spec 050
       "coops_mark", // spec 050
       "level", // spec 054: a game stat, not personal data
+      "casino_mark", // spec 055
     ]);
   });
 });

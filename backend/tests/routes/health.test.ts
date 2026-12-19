@@ -28,6 +28,7 @@ describe("test database", () => {
       "admins", // spec 051
       "auth_challenges",
       "battles", // spec 039
+      "blackjack_hands", // spec 055
       "characters",
       "chickens", // spec 050
       "community_gifts", // spec 043

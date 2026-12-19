@@ -27,6 +27,8 @@ import { AdminLogScreen, AdminPlayerScreen, AdminScreen } from "./components/Adm
 import CarpenterScreen from "./components/CarpenterScreen";
 import { BarnScreen, BarnsScreen, BuildingScreen, BuildingsScreen, COOPS } from "./components/BarnsScreen";
 import { WALTER_SAYS } from "./carpenter";
+import { LOLA } from "./casino";
+import { BlackjackScreen, LolaScreen, SlotsScreen } from "./components/CasinoScreens";
 import { fishingAt, foragingAt, miningAt } from "./activities";
 import { GILL_MCREEL, MARNIE_MCKEEPSAKE, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE, TIMBER_MCSTUMP, DAISY_MCMOO } from "./merchants";
 import { woodlandFor } from "@shared/woodlands";
@@ -680,6 +682,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 { icon: personIcon("bonnie"), name: BONNIE.name, line: BONNIE.menuLine, to: "community" },
                 { icon: personIcon("walter"), name: WALTER_SAYS.name, line: WALTER_SAYS.menuLine, to: "walter" },
                 { icon: personIcon("daisy"), name: DAISY_MCMOO.name, line: DAISY_MCMOO.tagline, to: "daisy" },
+                { icon: personIcon("lola"), name: LOLA.name, line: LOLA.menuLine, to: "lola" }, // spec 055
                 { icon: menuIcon("news-board"), name: "News Board", line: "This month's blessing", to: "news" },
               ]}
             />
@@ -720,6 +723,20 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             <AdminPlayerScreen key={adminPick.id} id={adminPick.id} />
           ) : page === "admin-log" ? (
             <AdminLogScreen />
+          ) : page === "lola" ? (
+            <LolaScreen onGo={go} />
+          ) : page === "slots" || page === "blackjack" ? (
+            (() => {
+              const props = {
+                gold,
+                stats: player!.stats,
+                onItems: showItems,
+                onStats: (stats: NonNullable<typeof player>["stats"] & object) => setPlayer((p) => (p ? { ...p, stats } : p)),
+                onToast: showToast,
+                onOffline: goOffline,
+              };
+              return page === "slots" ? <SlotsScreen {...props} /> : <BlackjackScreen {...props} />;
+            })()
           ) : page === "walter" ? (
             <CarpenterScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
           ) : page === "barns" ? (

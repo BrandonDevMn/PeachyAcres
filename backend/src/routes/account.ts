@@ -4,7 +4,7 @@ import { deleteCookie } from "hono/cookie";
 import { SESSION_COOKIE } from "../auth/rules";
 import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
-import { characters, farmProfiles, farms, fieldSlots, inventory, passkeys, sessions, admins, battles, chickens, communityGifts, coopTroughs, cows, mail, plotSlots, skills, troughs } from "../db/schema";
+import { characters, farmProfiles, farms, fieldSlots, inventory, passkeys, sessions, admins, battles, chickens, communityGifts, coopTroughs, cows, mail, plotSlots, skills, troughs, blackjackHands } from "../db/schema";
 
 // Delete my character, docs/specs/009-settings.md rule 4: DELETE /api/v1/me (spec 011). Erases
 // this farm only, in one write. Mounted behind the session check.
@@ -26,6 +26,7 @@ export function accountRoutes() {
       db.delete(admins).where(eq(admins.farmId, farmId)), // spec 051 (the admin log keeps its copied names)
       db.delete(troughs).where(eq(troughs.farmId, farmId)), // spec 048
       db.delete(skills).where(eq(skills.farmId, farmId)), // spec 053
+      db.delete(blackjackHands).where(eq(blackjackHands.farmId, farmId)), // spec 055
       db.delete(inventory).where(eq(inventory.farmId, farmId)),
       db.delete(farmProfiles).where(eq(farmProfiles.farmId, farmId)),
       db.delete(characters).where(eq(characters.farmId, farmId)),

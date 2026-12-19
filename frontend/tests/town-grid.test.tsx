@@ -38,6 +38,7 @@ describe("Peachyville as a grid", () => {
       "Bonnie McTogether, Weekly town goals and medals",
       "Walter McHammer, Builds barns for your farm", // spec 045
       "Daisy McMoo, Sells cows, buys milk", // spec 048
+      "Lola McLucky, Runs the cozy casino", // spec 055
       "News Board, This month's blessing",
     ]);
     expect(tiles[0]!.querySelector("img")?.getAttribute("src")).toBe("/icons/person-gill.png");
