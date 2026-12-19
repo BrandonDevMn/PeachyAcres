@@ -26,6 +26,13 @@ export const ITEMS = [
   { id: "strawberry", name: "Strawberry" },
   { id: "peach", name: "Peach" },
   { id: "pumpkin", name: "Pumpkin" },
+  // Foraging, docs/specs/037-foraging.md: the tool, the wood and each woodland's discovery.
+  { id: "axe", name: "Axe" },
+  { id: "oak-wood", name: "Oak Wood" },
+  { id: "fairy-truffle", name: "Fairy Truffle" },
+  { id: "golden-honeycomb", name: "Golden Honeycomb" },
+  { id: "royal-acorn", name: "Royal Acorn" },
+  { id: "frostcap-mushroom", name: "Frostcap Mushroom" },
 ] as const;
 
 export type ItemId = (typeof ITEMS)[number]["id"];

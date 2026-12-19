@@ -1,6 +1,7 @@
 import { ITEMS } from "@shared/items";
 import type { Pond } from "@shared/ponds";
 import type { Tunnel } from "@shared/tunnels";
+import type { Woodland } from "@shared/woodlands";
 import { menuIcon, personIcon } from "./icons";
 
 // Menu screens and their pop-up texts, docs/specs/005-menus-crossroads.md,
@@ -107,6 +108,34 @@ export function pondMenu(pond: Pond): PageConfig {
   };
 }
 
+// Foraging and Timber McStump, docs/specs/037-foraging.md and 038-timber-mcstump.md.
+
+export const WOODS: MenuInfo = {
+  name: "The Woods",
+  aboutLabel: "About the woods",
+  info: "Each season has its own woodland, with oak wood and one find you can only make there. Each forage costs 10 energy, and you need an axe.",
+};
+
+export const TIMBER: MenuInfo = {
+  name: "Timber McStump",
+  aboutLabel: "About Timber McStump",
+  info: "A burly, good-natured lumberjack who buys wood and unusual woodland discoveries. Timber claims he can identify any tree by licking its bark. He is terrified of squirrels and refuses to explain why.",
+};
+
+/** A seasonal woodland's menu (spec 037 rule 3). */
+export function woodlandMenu(woodland: Woodland): PageConfig {
+  const find = ITEMS.find((i) => i.id === woodland.discovery)!.name;
+  return {
+    info: {
+      name: woodland.name,
+      aboutLabel: `About ${woodland.name}`,
+      info: `${woodland.about} Forage for 10 energy. Roll 51 or higher to find something: usually oak wood, sometimes a ${find}.`,
+    },
+    iconSrc: menuIcon(woodland.id),
+    parent: "woods",
+  };
+}
+
 // Gill McReel, docs/specs/023-gill-mcreel.md.
 
 export const GILL: MenuInfo = {
@@ -125,7 +154,7 @@ export const PETUNIA: MenuInfo = {
 
 export const SOURCE_CODE_URL = "https://github.com/BrandonDevMn/PeachyAcres";
 
-export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "mining" | "tunnel" | "rocky" | "petunia" | "inventory" | "profile" | "settings" | "info";
+export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "mining" | "tunnel" | "rocky" | "petunia" | "woods" | "woodland" | "timber" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   info: MenuInfo;
@@ -149,6 +178,10 @@ export const PAGES: Record<Page, PageConfig> = {
   // The tunnel menu takes its name and picture from this season's tunnel (spec 025); see tunnelMenu().
   tunnel: { info: { name: "Tunnel", aboutLabel: "About the tunnel", info: "" }, iconSrc: "", parent: "mining" },
   peachyville: { info: PEACHYVILLE, iconSrc: menuIcon("peachyville"), parent: "crossroads" },
+  // Spec 037: the woodland takes its name and picture from this season's woodland; see woodlandMenu().
+  woods: { info: WOODS, iconSrc: menuIcon("foraging"), parent: "crossroads" },
+  woodland: { info: { name: "Woodland", aboutLabel: "About the woodland", info: "" }, iconSrc: "", parent: "woods" },
+  timber: { info: TIMBER, iconSrc: personIcon("timber"), parent: "peachyville" },
   inventory: { info: INVENTORY, iconSrc: menuIcon("inventory") },
   profile: { info: PROFILE, iconSrc: menuIcon("profile"), parent: "player" },
   settings: { info: SETTINGS, iconSrc: menuIcon("settings"), parent: "player" },
@@ -175,4 +208,5 @@ export const BACK_TO: Partial<Record<Page, { name: string; description: string; 
   fishing: { name: "Go fishing", description: "Back to the fishing spots", ariaLabel: "Back to Go fishing" },
   peachyville: { name: "Peachyville", description: "Back to town", ariaLabel: "Back to Peachyville" },
   mining: { name: "Go mining", description: "Back to the tunnels", ariaLabel: "Back to Go mining" },
+  woods: { name: "The Woods", description: "Back to the woodlands", ariaLabel: "Back to The Woods" },
 };

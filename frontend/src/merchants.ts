@@ -4,7 +4,7 @@ import type { PersonIcon } from "./icons";
 // Their prices come from the server; these are their words.
 
 export interface Merchant {
-  id: "gill" | "rocky" | "petunia";
+  id: "gill" | "rocky" | "petunia" | "timber";
   name: string;
   portrait: PersonIcon;
   /** What they do, under their name (spec 033 rule 1; the same words as Peachyville's rows). */
@@ -71,4 +71,22 @@ export const PETUNIA_MCSPROUT: Merchant = {
   listLabel: "Your crops",
   thanks: "Lettuce do business!",
   winturr: "Winter. Ugh. Don't get me started. Come back in Spring!",
+};
+
+// Timber McStump, docs/specs/038-timber-mcstump.md. Greetings and lines: drafts the user kept.
+export const TIMBER_MCSTUMP: Merchant = {
+  id: "timber",
+  name: "Timber McStump",
+  portrait: "timber",
+  tagline: "Buys wood and woodland finds",
+  greetings: [
+    "This bark tastes like oak. Trust me, I'd know.",
+    "Did you hear that rustle? Was that a squirrel? Don't tell me if it was.",
+    "Nothing beats the smell of fresh-cut wood. Except maybe syrup.",
+    "Bring me anything from the woods. Except squirrels.",
+  ],
+  catchphrase: "Wood you like to make a deal?",
+  empty: "Nothing from the woods yet? Grab an axe and get chopping!",
+  listLabel: "Your wood and finds",
+  thanks: "There you go! Swing from the hips.",
 };

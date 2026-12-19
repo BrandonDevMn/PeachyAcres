@@ -226,13 +226,14 @@ describe("AC-5: the Crossroads", () => {
     expect(screen.getByRole("heading", { name: "Good morning, farmer!" })).toBeInTheDocument();
     expect(screen.getByText("What would you like to do today?")).toBeInTheDocument();
     const tiles = within(screen.getByRole("list", { name: "Paths" })).getAllByRole("button");
-    expect(tiles.map((t) => t.querySelector(".font-rounded")?.textContent)).toEqual(["Your farm", "Peachyville", "Go fishing", "Go mining"]);
+    expect(tiles.map((t) => t.querySelector(".font-rounded")?.textContent)).toEqual(["Your farm", "Peachyville", "Go fishing", "Go mining", "The Woods"]); // The Woods: spec 037
     await waitFor(() => expect(tiles[0]).toHaveAccessibleDescription("All quiet"));
     expect(tiles.map((t) => t.querySelector("img")?.getAttribute("src"))).toEqual([
       "/icons/farm-cottage.png",
       "/icons/menu-peachyville.png",
       "/icons/menu-fishing.png",
       "/icons/menu-mining.png",
+      "/icons/menu-foraging.png",
     ]);
   });
 

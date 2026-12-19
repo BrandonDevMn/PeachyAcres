@@ -177,6 +177,12 @@ describe("AC-4: categories", () => {
       "frost-sapphire": ["Stone and jewels", expect.stringMatching(/^Found in .* Tunnel in Winter$/)],
       "watering-can": ["Tools", "From Petunia McSprout"],
       "strawberry-seeds": ["Seeds", "Petunia sells these in Spring"],
+      axe: ["Tools", "From Timber McStump"],
+      "oak-wood": ["Wood and finds", "Found in every season's woodland"],
+      "fairy-truffle": ["Wood and finds", "Found in Blossomwood Grove in Spring"],
+      "golden-honeycomb": ["Wood and finds", "Found in Sizzleleaf Forest in Summer"],
+      "royal-acorn": ["Wood and finds", "Found in Tumbletwig Woods in Fall"],
+      "frostcap-mushroom": ["Wood and finds", "Found in Shiverpine Forest in Winter"],
       "peach-seeds": ["Seeds", "Petunia sells these in Summer"],
       "pumpkin-seeds": ["Seeds", "Petunia sells these in Fall"],
       strawberry: ["Crops", "Grows in Spring"],
@@ -184,6 +190,7 @@ describe("AC-4: categories", () => {
       pumpkin: ["Crops", "Grows in Fall"],
     });
     expect([buyerOf("trout"), buyerOf("stone"), buyerOf("peach"), buyerOf("pickaxe"), buyerOf("peach-seeds")]).toEqual(["gill", "rocky", "petunia", null, null]);
+    expect([buyerOf("oak-wood"), buyerOf("royal-acorn"), buyerOf("axe")]).toEqual(["timber", "timber", null]);
   });
 });
 

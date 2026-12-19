@@ -26,12 +26,20 @@ export const MERCHANTS = {
     peach: 40,
     pumpkin: 40,
   },
+  // Spec 038.
+  timber: {
+    "oak-wood": 2,
+    "fairy-truffle": 50,
+    "golden-honeycomb": 50,
+    "royal-acorn": 50,
+    "frostcap-mushroom": 50,
+  },
 } as const satisfies Record<string, Partial<Record<ItemId, number>>>;
 
 export type MerchantId = keyof typeof MERCHANTS;
 
 /** Starter tools: free, and only to a player who has none (spec 027). */
-export const STARTERS = { gill: "fishing-pole", rocky: "pickaxe", petunia: "watering-can" } as const satisfies Record<MerchantId, ItemId>;
+export const STARTERS = { gill: "fishing-pole", rocky: "pickaxe", petunia: "watering-can", timber: "axe" } as const satisfies Record<MerchantId, ItemId>;
 
 /** What a seed costs at Petunia's (spec 030). */
 export const SEED_PRICE = 10;

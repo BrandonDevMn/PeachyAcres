@@ -16,6 +16,7 @@ import { sleepRoutes } from "./routes/sleep";
 import { fieldRoutes } from "./routes/field";
 import { merchantRoutes } from "./routes/merchant";
 import { miningRoutes } from "./routes/mining";
+import { foragingRoutes } from "./routes/foraging";
 import { BUILD_INFO } from "./shared/build-info";
 import type { HealthResponse, SignedInResponse } from "./shared/types";
 
@@ -80,6 +81,8 @@ export function createApp(
   me.route("/rocky", merchantRoutes("rocky"));
   me.route("/petunia", merchantRoutes("petunia"));
   me.route("/mining", miningRoutes(randomInt));
+  me.route("/timber", merchantRoutes("timber")); // spec 038
+  me.route("/foraging", foragingRoutes(randomInt)); // spec 037
   v1.route("/me", me);
 
   app.route("/api/v1", v1);

@@ -20,6 +20,9 @@ const TAB_OF: Record<Page, Tab> = {
   pond: "explore",
   mining: "explore",
   tunnel: "explore",
+  woods: "explore",
+  woodland: "explore",
+  timber: "explore",
   farm: "farm",
   inventory: "bag",
   player: "you",
@@ -31,5 +34,5 @@ const TAB_OF: Record<Page, Tab> = {
 /** The tab a page lives in. */
 export const tabOf = (page: Page): Tab => TAB_OF[page];
 
-/** Rule 4: the tab bar steps aside on the fishing and mining scenes. */
-export const hidesTabs = (page: Page): boolean => page === "pond" || page === "tunnel";
+/** Rule 4: the tab bar steps aside on the fishing, mining and foraging scenes. */
+export const hidesTabs = (page: Page): boolean => page === "pond" || page === "tunnel" || page === "woodland";

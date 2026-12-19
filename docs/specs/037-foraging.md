@@ -1,6 +1,6 @@
 # 037 Foraging: The Woods
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -94,18 +94,27 @@ Icons `menu-foraging`, `menu-blossomwood-grove`, `menu-sizzleleaf-forest`,
 
 ## Acceptance criteria
 
-- [ ] AC-1: Each month maps to exactly its woodland and discovery (pure logic).
-- [ ] AC-2: d100 51+ finds; d10 1 to 9 Oak Wood, 10 the discovery; 1 to 50 nothing; boundary
+- [x] AC-1: Each month maps to exactly its woodland and discovery (pure logic).
+- [x] AC-2: d100 51+ finds; d10 1 to 9 Oak Wood, 10 the discovery; 1 to 50 nothing; boundary
       rolls tested (pure logic).
-- [ ] AC-3: A forage takes 10 energy and adds the find together; Winter works.
-- [ ] AC-4: Out of season, no axe, too tired, unknown woodland and bad input change nothing.
-- [ ] AC-5: The route has a player-isolation case.
-- [ ] AC-6: Crossroads layout with The Woods; The Woods lists this season's woodland.
-- [ ] AC-7: The woodland screen works like the tunnel (find card, carry lines, help buttons).
-- [ ] AC-8: The new items are in the Bag with their category and facts; icons are listed.
-- [ ] AC-9: The new-season morning names the woodland.
-- [ ] AC-10: Existing fishing, mining, farming, sleep and shops still pass their tests.
+- [x] AC-3: A forage takes 10 energy and adds the find together; Winter works.
+- [x] AC-4: Out of season, no axe, too tired, unknown woodland and bad input change nothing.
+- [x] AC-5: The route has a player-isolation case.
+- [x] AC-6: Crossroads layout with The Woods; The Woods lists this season's woodland.
+- [x] AC-7: The woodland screen works like the tunnel (find card, carry lines, help buttons).
+- [x] AC-8: The new items are in the Bag with their category and facts; icons are listed.
+- [x] AC-9: The new-season morning names the woodland.
+- [x] AC-10: Existing fishing, mining, farming, sleep and shops still pass their tests.
 
 ## Open questions
 
-1. Are the drafted woodland lines, descriptions and "Just leaves. Try again." right?
+None. The user kept the drafted words (2026-12-18).
+
+## Notes from building
+
+- Built 2026-12-18 with the user's art: `frontend/scripts/import-panel-art.py` cut the three
+  pictures (icons and chop frames by white gutters, scenes by dark ones). The chop frames are
+  trimmed to one shared box so the farmer fills the frame and stays put; the magenta key spreads
+  into soft edges only where they touch the background (the Fairy Truffle is purple).
+- No migration. Tests: `backend/tests/game/foraging.test.ts`, `backend/tests/routes/foraging.test.ts`,
+  `frontend/tests/foraging.test.tsx`, plus isolation cases and updated lists.

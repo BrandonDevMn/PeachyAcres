@@ -2,6 +2,7 @@ import type { GameDate } from "@shared/types";
 import { cropFor } from "@shared/crops";
 import { pondFor } from "@shared/ponds";
 import { tunnelFor } from "@shared/tunnels";
+import { woodlandFor } from "@shared/woodlands";
 import { MONTH_NAMES, hudDate } from "../calendar";
 import { gameIcon, monthIcon } from "../icons";
 
@@ -51,7 +52,7 @@ function NewSeason({ date }: { date: GameDate }) {
       {date.month === "sprong" && <p className="font-rounded text-xl font-bold">A new year: Year {date.year}!</p>}
       <p className="font-rounded text-xl font-bold">A new season: {MONTH_NAMES[date.month]}!</p>
       <p>
-        Open now: {pondFor(date.month).name} and {tunnelFor(date.month).name}
+        Open now: {pondFor(date.month).name}, {tunnelFor(date.month).name} and {woodlandFor(date.month).name}
       </p>
       <p>{crop ? `${crop.name} grow this season.` : "The ground is frozen this season."}</p>
     </div>

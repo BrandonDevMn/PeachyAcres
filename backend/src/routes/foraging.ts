@@ -1,0 +1,56 @@
+import { and, eq } from "drizzle-orm";
+import { Hono } from "hono";
+import type { AuthEnv } from "../auth/session";
+import { getDb } from "../db/client";
+import { characters, inventory } from "../db/schema";
+import { dateOf } from "../game/calendar";
+import type { RandomInt } from "../game/character";
+import { FORAGE_ENERGY, forageOutcome, forageRefusal, rollForage, woodlandOf } from "../game/foraging";
+import { toStats } from "../game/stats";
+import { apiError } from "../http/errors";
+import { MONTH_NAMES } from "../shared/months";
+import type { ForageResponse } from "../shared/types";
+import { spendEnergyAndAdd, statColumns } from "./energy-action";
+
+// Foraging, docs/specs/037-foraging.md. Mounted under /api/v1/me/foraging, behind the session
+// check. A copy of mining (routes/mining.ts).
+
+export const TOO_TIRED_TO_FORAGE = "Too tired to forage. You need 10 energy.";
+export const NO_AXE = "You need an axe.";
+
+export function foragingRoutes(randomInt: RandomInt) {
+  const routes = new Hono<AuthEnv>();
+
+  routes.post("/forages", async (c) => {
+    let input: { woodlandId?: unknown };
+    try {
+      input = await c.req.json();
+    } catch {
+      return apiError(c, 400, "bad_request", "Bad request");
+    }
+    const farmId = c.get("farmId");
+    const db = getDb(c.env.DB);
+    const character = await db.query.characters.findFirst({ where: eq(characters.farmId, farmId) });
+    if (!character) return apiError(c, 404, "not_found", "No character yet");
+    const woodland = woodlandOf(input.woodlandId);
+    if (!woodland) return apiError(c, 404, "not_found", "No such woodland");
+    const axe = await db.query.inventory.findFirst({
+      where: and(eq(inventory.farmId, farmId), eq(inventory.itemId, "axe")),
+    });
+    const month = dateOf(character.dayCount).month;
+    const refusal = forageRefusal({ woodland, month, hasAxe: !!axe && axe.quantity >= 1, energy: character.energy });
+    if (refusal === "out_of_season") return apiError(c, 409, refusal, `This woodland is closed until ${MONTH_NAMES[woodland.month]}.`);
+    if (refusal === "no_axe") return apiError(c, 409, refusal, NO_AXE);
+    if (refusal === "too_tired") return apiError(c, 409, refusal, TOO_TIRED_TO_FORAGE);
+
+    const { d100, d10 } = rollForage(randomInt);
+    const found = forageOutcome(woodland, d10);
+    // Rule 5: the find and the energy are saved together (see energy-action.ts).
+    const updated = await spendEnergyAndAdd(c, farmId, FORAGE_ENERGY, found);
+    if (!updated) return apiError(c, 409, "too_tired", TOO_TIRED_TO_FORAGE);
+    const body: ForageResponse = { roll: d100, d10, find: found, stats: toStats(statColumns(updated)) };
+    return c.json(body);
+  });
+
+  return routes;
+}

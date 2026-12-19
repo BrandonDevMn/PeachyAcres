@@ -2,7 +2,8 @@ import type { InventoryItem, ItemId } from "@shared/items";
 import type { Pond } from "@shared/ponds";
 import type { PlayerStats } from "@shared/types";
 import type { Tunnel } from "@shared/tunnels";
-import { castLine, swingPick } from "./api";
+import type { Woodland } from "@shared/woodlands";
+import { castLine, forage, swingPick } from "./api";
 import type { AnimIcon, Scene } from "./icons";
 import type { Page } from "./menus";
 
@@ -90,6 +91,34 @@ export function miningAt(tunnel: Tunnel): Activity {
     act: async () => {
       const answer = await swingPick(tunnel.id);
       return answer.kind === "swing"
+        ? { kind: "done", found: answer.result.find, stats: answer.result.stats }
+        : { kind: "refused", message: answer.message };
+    },
+  };
+}
+
+/** Foraging, docs/specs/037-foraging.md: a copy of mining in the woods. */
+export function foragingAt(woodland: Woodland): Activity {
+  return {
+    place: woodland,
+    scenes: [`${woodland.id}-1`, `${woodland.id}-2`],
+    tool: "axe",
+    toolName: "Axe",
+    seasonal: woodland.discovery,
+    bag: ["oak-wood", "fairy-truffle", "golden-honeycomb", "royal-acorn", "frostcap-mushroom"],
+    bagWord: "wood and finds",
+    goes: "forages",
+    giver: { page: "timber", label: "Visit Timber" },
+    frames: ["chop-1", "chop-2", "chop-3", "chop-4"],
+    button: "Forage",
+    busy: "Foraging…",
+    tooTired: "You're out of energy. Sleep at your farm to fill it up.",
+    noTool: "You need an axe. Timber McStump gives your first one free.",
+    miss: "Just leaves. Try again.",
+    found: (name) => (name === "Oak Wood" ? "You found Oak Wood!" : `You found a ${name}!`),
+    act: async () => {
+      const answer = await forage(woodland.id);
+      return answer.kind === "forage"
         ? { kind: "done", found: answer.result.find, stats: answer.result.stats }
         : { kind: "refused", message: answer.message };
     },

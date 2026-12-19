@@ -1,6 +1,6 @@
 # 038 Timber McStump, wood merchant
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -41,18 +41,24 @@ Exactly like Rocky (spec 026) with spec 033's shop layout, and:
 | Method | Path | Request | Response | Errors |
 | ------ | ---- | ------- | -------- | ------ |
 | GET | `/api/v1/me/timber` | none | 200 `{ "prices": [...], "stock": [...] }` | 401 |
-| POST | `/api/v1/me/timber/sales` | `{ "itemId", "quantity" }` | 201 `{ "itemId", "quantity", "goldEarned", "items" }` | 400, 409, 429 |
-| POST | `/api/v1/me/timber/purchases` | `{ "itemId": "axe" }` | 201 `{ "itemId", "quantity", "goldSpent", "items" }` | 400, 409, 429 |
+| POST | `/api/v1/me/timber/sales` | `{ "itemId", "quantity" }` | 200 `{ "itemId", "quantity", "goldEarned", "items" }` | 400, 409, 429 |
+| POST | `/api/v1/me/timber/purchases` | `{ "itemId": "axe" }` | 200 `{ "itemId", "quantity", "goldSpent", "items" }` | 400, 409, 429 |
 
 ## Acceptance criteria
 
-- [ ] AC-1: Peachyville lists Timber after Petunia; his page, bio, greetings and lines.
-- [ ] AC-2: Prices: Oak Wood 2, the four discoveries 50; shape pinned.
-- [ ] AC-3: Sales move items out and Gold in together; can't oversell; refuses other items.
-- [ ] AC-4: The free Axe once, only to someone without one.
-- [ ] AC-5: The three routes have player-isolation cases.
-- [ ] AC-6: Timber's portrait is a pixel icon listed in `icons.ts`.
+- [x] AC-1: Peachyville lists Timber after Petunia; his page, bio, greetings and lines.
+- [x] AC-2: Prices: Oak Wood 2, the four discoveries 50; shape pinned.
+- [x] AC-3: Sales move items out and Gold in together; can't oversell; refuses other items.
+- [x] AC-4: The free Axe once, only to someone without one.
+- [x] AC-5: The three routes have player-isolation cases.
+- [x] AC-6: Timber's portrait is a pixel icon listed in `icons.ts`.
 
 ## Open questions
 
-1. Are the drafted greetings and lines right?
+None. The user kept the drafted words (2026-12-18).
+
+## Notes from building
+
+- Built 2026-12-18. Sales and the starter answer 200, like Gill's and Rocky's (the spec's first
+  draft said 201). Tests: `backend/tests/routes/timber-mcstump.test.ts`,
+  `backend/tests/game/merchants.test.ts`, `frontend/tests/foraging.test.tsx`.

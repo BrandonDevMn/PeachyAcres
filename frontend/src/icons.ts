@@ -3,6 +3,7 @@ import { ICON_IDS } from "@shared/icons";
 import { ITEMS } from "@shared/items";
 import { PONDS, type PondId } from "@shared/ponds";
 import { TUNNELS, type TunnelId } from "@shared/tunnels";
+import { WOODLANDS, type WoodlandId } from "@shared/woodlands";
 
 // Every in-game icon, docs/specs/012-pixel-icons.md. Each id is a 48 x 48 pixel-art PNG in
 // /icons/<id>.png, built by frontend/scripts/make-pixel-icons.py. Screens ask for icons by id.
@@ -28,6 +29,12 @@ export const MENU_ICONS = [
   "sizzlepeak-tunnel",
   "crumblebrook-tunnel",
   "shiverrock-tunnel",
+  // Spec 037.
+  "foraging",
+  "blossomwood-grove",
+  "sizzleleaf-forest",
+  "tumbletwig-woods",
+  "shiverpine-forest",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 
@@ -40,11 +47,11 @@ export const GAME_ICONS = ["moon"] as const;
 export type GameIcon = (typeof GAME_ICONS)[number];
 
 /** People of Peachyville: Gill McReel, docs/specs/023-gill-mcreel.md. */
-export const PEOPLE_ICONS = ["gill", "rocky", "petunia"] as const;
+export const PEOPLE_ICONS = ["gill", "rocky", "petunia", "timber"] as const;
 export type PersonIcon = (typeof PEOPLE_ICONS)[number];
 
 /** Action animation frames, docs/specs/028-action-animations.md: 4 per action. */
-export const ANIM_ICONS = ["cast-1", "cast-2", "cast-3", "cast-4", "swing-1", "swing-2", "swing-3", "swing-4"] as const;
+export const ANIM_ICONS = ["cast-1", "cast-2", "cast-3", "cast-4", "swing-1", "swing-2", "swing-3", "swing-4", "chop-1", "chop-2", "chop-3", "chop-4"] as const;
 export type AnimIcon = (typeof ANIM_ICONS)[number];
 
 /** Field slot pictures, docs/specs/029-farming.md: soil, a sprout, each crop growing and ripe. */
@@ -91,8 +98,8 @@ export const ALL_ICONS: readonly string[] = [
 ];
 
 /** Bigger pixel-art scenes (not 48 x 48), in /scenes/: two frames per pond (021) and tunnel (025). */
-export const SCENES = [...PONDS, ...TUNNELS].flatMap((p) => [`${p.id}-1`, `${p.id}-2`] as const);
-export type Scene = `${PondId | TunnelId}-${1 | 2}`;
+export const SCENES = [...PONDS, ...TUNNELS, ...WOODLANDS].flatMap((p) => [`${p.id}-1`, `${p.id}-2`] as const);
+export type Scene = `${PondId | TunnelId | WoodlandId}-${1 | 2}`;
 export const sceneSrc = (id: Scene) => `/scenes/${id}.png`;
 
 /** Every picture the game loads up front (spec 014 rule 1): the icons and the scenes. */

@@ -9,7 +9,7 @@ import { GILL_MCREEL, ROCKY_MCPEBBLE } from "../src/merchants";
 
 type Server = { items: { itemId: string; quantity: number }[]; stock?: { itemId: string; price: number }[]; buys: unknown[]; refuse?: boolean; fail?: boolean };
 
-function fakeServer(merchant: "gill" | "rocky" | "petunia", start: Partial<Server>): Server {
+function fakeServer(merchant: "gill" | "rocky" | "petunia" | "timber", start: Partial<Server>): Server {
   const s: Server = { items: [], buys: [], ...start };
   vi.stubGlobal(
     "fetch",

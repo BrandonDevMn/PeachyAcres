@@ -97,6 +97,11 @@ const CASES: Case[] = [
   { method: "GET", path: "/api/v1/me/petunia", a: "full" },
   { method: "POST", path: "/api/v1/me/petunia/sales", a: "full", body: () => ({ itemId: "strawberry", quantity: 1 }) },
   { method: "POST", path: "/api/v1/me/petunia/purchases", a: "full", body: () => ({ itemId: "strawberry-seeds", quantity: 1 }) },
+  // Specs 037 and 038.
+  { method: "POST", path: "/api/v1/me/foraging/forages", a: "full", body: () => ({ woodlandId: "blossomwood-grove" }) },
+  { method: "GET", path: "/api/v1/me/timber", a: "full" },
+  { method: "POST", path: "/api/v1/me/timber/sales", a: "full", body: () => ({ itemId: "oak-wood", quantity: 1 }) },
+  { method: "POST", path: "/api/v1/me/timber/purchases", a: "full", body: () => ({ itemId: "axe" }) },
 ];
 
 describe("AC-1: player A can't read or change player B", () => {

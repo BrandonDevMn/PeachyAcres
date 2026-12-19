@@ -29,6 +29,13 @@ describe("items (spec 008)", () => {
       { id: "strawberry", name: "Strawberry" },
       { id: "peach", name: "Peach" },
       { id: "pumpkin", name: "Pumpkin" },
+      // Foraging, spec 037.
+      { id: "axe", name: "Axe" },
+      { id: "oak-wood", name: "Oak Wood" },
+      { id: "fairy-truffle", name: "Fairy Truffle" },
+      { id: "golden-honeycomb", name: "Golden Honeycomb" },
+      { id: "royal-acorn", name: "Royal Acorn" },
+      { id: "frostcap-mushroom", name: "Frostcap Mushroom" },
     ]);
   });
 

@@ -21,8 +21,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse,
-} from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import type { InventoryItem } from "@shared/items";
@@ -250,6 +249,24 @@ export async function swingPick(tunnelId: SwingRequest["tunnelId"]): Promise<Swi
   }
   if (!res.ok) throw new Error(`Swing failed: ${res.status}`);
   return { kind: "swing", result: (await res.json()) as SwingResponse };
+}
+
+// Foraging, docs/specs/037-foraging.md.
+
+export type ForageResult =
+  | { kind: "forage"; result: ForageResponse }
+  | { kind: "refused"; code: "no_axe" | "too_tired" | "out_of_season"; message: string };
+
+export async function forage(woodlandId: ForageRequest["woodlandId"]): Promise<ForageResult> {
+  const res = await post("/me/foraging/forages", { woodlandId } satisfies ForageRequest);
+  if (res.status === 409) {
+    const { error } = (await res.json()) as ApiErrorBody;
+    if (error.code === "no_axe" || error.code === "too_tired" || error.code === "out_of_season") {
+      return { kind: "refused", code: error.code, message: error.message };
+    }
+  }
+  if (!res.ok) throw new Error(`Forage failed: ${res.status}`);
+  return { kind: "forage", result: (await res.json()) as ForageResponse };
 }
 
 export async function getFarm(): Promise<FarmProfile | null> {

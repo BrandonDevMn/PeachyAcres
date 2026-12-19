@@ -3,13 +3,14 @@ import type { ItemId } from "@shared/items";
 import { PONDS } from "@shared/ponds";
 import type { Month } from "@shared/types";
 import { TUNNELS } from "@shared/tunnels";
+import { WOODLANDS } from "@shared/woodlands";
 import { MONTH_NAMES } from "./calendar";
 
 // What the Bag says about an item, docs/specs/033-ux-town-bag-you.md rules 5 and 6. Everything
 // here comes from the shared lists (ponds, tunnels, crops); nothing is made up. Prices are not
 // here: the item's sheet asks the shop that buys it.
 
-export const CATEGORIES = ["tools", "fish", "stone", "seeds", "crops"] as const;
+export const CATEGORIES = ["tools", "fish", "stone", "woods", "seeds", "crops"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const CATEGORY_NAME: Record<Category | "all", string> = {
@@ -17,6 +18,7 @@ export const CATEGORY_NAME: Record<Category | "all", string> = {
   tools: "Tools",
   fish: "Fish",
   stone: "Stone and jewels",
+  woods: "Wood and finds",
   seeds: "Seeds",
   crops: "Crops",
 };
@@ -25,6 +27,7 @@ const TOOLS: Partial<Record<ItemId, string>> = {
   "fishing-pole": "From Gill McReel",
   pickaxe: "From Rocky McPebble",
   "watering-can": "From Petunia McSprout",
+  axe: "From Timber McStump",
 };
 
 const month = (m: Month) => MONTH_NAMES[m];
@@ -35,6 +38,7 @@ export function categoryOf(id: ItemId): Category | null {
   if (id in TOOLS) return "tools";
   if (id === "trout" || PONDS.some((p) => p.fish === id)) return "fish";
   if (id === "stone" || TUNNELS.some((t) => t.jewel === id)) return "stone";
+  if (id === "oak-wood" || WOODLANDS.some((w) => w.discovery === id)) return "woods";
   if (CROPS.some((c) => c.seed === id)) return "seeds";
   return "crops";
 }
@@ -49,6 +53,9 @@ export function originOf(id: ItemId): string {
   if (id === "stone") return "Found in every season's tunnel";
   const tunnel = TUNNELS.find((t) => t.jewel === id);
   if (tunnel) return `Found in ${tunnel.name} in ${month(tunnel.month)}`;
+  if (id === "oak-wood") return "Found in every season's woodland";
+  const woodland = WOODLANDS.find((w) => w.discovery === id);
+  if (woodland) return `Found in ${woodland.name} in ${month(woodland.month)}`;
   const seed = CROPS.find((c) => c.seed === id);
   if (seed) return `Petunia sells these in ${month(seed.month)}`;
   const crop = CROPS.find((c) => c.id === id)!;
@@ -56,7 +63,7 @@ export function originOf(id: ItemId): string {
 }
 
 /** Who might buy an item; the shop's own answer says whether and for how much. */
-export function buyerOf(id: ItemId): "gill" | "rocky" | "petunia" | null {
+export function buyerOf(id: ItemId): "gill" | "rocky" | "petunia" | "timber" | null {
   const category = categoryOf(id);
-  return category === "fish" ? "gill" : category === "stone" ? "rocky" : category === "crops" ? "petunia" : null;
+  return category === "fish" ? "gill" : category === "stone" ? "rocky" : category === "crops" ? "petunia" : category === "woods" ? "timber" : null;
 }

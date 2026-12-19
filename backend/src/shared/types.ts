@@ -111,6 +111,22 @@ export interface SwingResponse {
   stats: PlayerStats;
 }
 
+// Foraging, docs/specs/037-foraging.md.
+
+export interface ForageRequest {
+  woodlandId: import("./woodlands").WoodlandId;
+}
+
+export interface ForageResponse {
+  /** The d100 roll, 1 to 100 (not shown on screen). */
+  roll: number;
+  /** On a find, the d10 that picked it (10 is the discovery); null on a miss. */
+  d10: number | null;
+  /** What was found, or null. */
+  find: import("./items").InventoryItem | null;
+  stats: PlayerStats;
+}
+
 // Farming, docs/specs/029-farming.md.
 
 export interface FieldSlot {
@@ -218,6 +234,7 @@ export type ErrorCode =
   | "not_enough"
   | "forbidden_origin"
   | "no_pickaxe"
+  | "no_axe"
   | "already_have"
   | "slot_taken"
   | "no_seed"

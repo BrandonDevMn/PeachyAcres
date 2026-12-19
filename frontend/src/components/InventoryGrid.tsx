@@ -11,7 +11,7 @@ import Sheet from "./Sheet";
 // one tells what the game knows about it.
 
 const NAMES: Record<string, string> = Object.fromEntries(ITEMS.map((i) => [i.id, i.name]));
-const BUYER_NAME = { gill: "Gill", rocky: "Rocky", petunia: "Petunia" } as const;
+const BUYER_NAME = { gill: "Gill", rocky: "Rocky", petunia: "Petunia", timber: "Timber" } as const;
 
 export default function InventoryGrid({
   onOffline,

@@ -7,7 +7,7 @@ import { TAB_ROOT, hidesTabs, tabOf, type Tab } from "./tabs";
 import { farmSubtitle, goldOf, todayLines } from "./home";
 import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
-import { BACK_TO, PAGES, farmMenu, pondMenu, tunnelMenu, type Page } from "./menus";
+import { BACK_TO, PAGES, farmMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
 import { pondFor } from "@shared/ponds";
 import { characterIcon, farmIcon, itemIcon, menuIcon, personIcon } from "./icons";
 import ShareButton from "./components/ShareButton";
@@ -15,8 +15,9 @@ import Wordmark from "./components/Wordmark";
 import ActivityScreen from "./components/ActivityScreen";
 import MerchantScreen, { forgetShops } from "./components/MerchantScreen";
 import FieldScreen, { forgetField } from "./components/FieldScreen";
-import { fishingAt, miningAt } from "./activities";
-import { GILL_MCREEL, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE } from "./merchants";
+import { fishingAt, foragingAt, miningAt } from "./activities";
+import { GILL_MCREEL, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE, TIMBER_MCSTUMP } from "./merchants";
+import { woodlandFor } from "@shared/woodlands";
 import { tunnelFor } from "@shared/tunnels";
 import ConfirmDialog from "./components/ConfirmDialog";
 import Toasts, { type Toast } from "./components/Toasts";
@@ -240,6 +241,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // Spec 021: the open pond is the one for the player's month (Sprong until time moves).
   const pond = pondFor(player?.date?.month ?? "sprong");
   const tunnel = tunnelFor(player?.date?.month ?? "sprong"); // spec 025, the same way
+  const woodland = woodlandFor(player?.date?.month ?? "sprong"); // spec 037, the same way
   const config =
     page === "farm" && farm
       ? farmMenu({ name: farm.name, iconSrc: farmIcon(farm.iconId) })
@@ -247,7 +249,9 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         ? pondMenu(pond)
         : page === "tunnel"
           ? tunnelMenu(tunnel)
-          : PAGES[page];
+          : page === "woodland"
+            ? woodlandMenu(woodland)
+            : PAGES[page];
   const back = config.parent && BACK_TO[config.parent];
   const menu: MenuBar | undefined = inMenu
     ? {
@@ -347,22 +351,25 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 icon: farmIcon(farm.iconId),
                 tint: "bg-[#e4ebd6]",
                 to: "farm" as const,
+                wide: true,
               },
               { id: "peachyville", label: "Go to Peachyville", title: "Peachyville", subtitle: "Visit the shops", icon: menuIcon("peachyville"), tint: "bg-[#f6e2c0]", to: "peachyville" as const },
               { id: "fishing", label: "Go fishing", title: "Go fishing", subtitle: pond.name, icon: menuIcon("fishing"), tint: "bg-[#d8e9ef]", to: "fishing" as const },
               { id: "mining", label: "Go mining", title: "Go mining", subtitle: tunnel.name, icon: menuIcon("mining"), tint: "bg-[#e7e0ef]", to: "mining" as const },
+              // Spec 037 rule 1.
+              { id: "woods", label: "Go to The Woods", title: "The Woods", subtitle: woodland.name, icon: menuIcon("foraging"), tint: "bg-[#dfe9d2]", to: "woods" as const },
             ]
               .filter((t) => !!t)
               .map((t) => (
-                <li key={t.id}>
+                <li key={t.id} className={"wide" in t ? "col-span-2" : undefined}>
                   <button
                     type="button"
                     aria-label={t.label}
                     aria-describedby={`tile-${t.id}`}
                     onClick={() => go(t.to)}
-                    className={`flex h-full min-h-11 min-w-11 w-full flex-col items-center gap-2 rounded-2xl p-3 text-left shadow-sm ${t.tint}`}
+                    className={`flex h-full min-h-11 min-w-11 w-full items-center gap-2 rounded-2xl p-3 text-left shadow-sm ${"wide" in t ? "flex-row gap-4" : "flex-col"} ${t.tint}`}
                   >
-                    <img src={t.icon} alt="" width={80} height={80} className="h-20 w-20 rounded-xl bg-peach-100" />
+                    <img src={t.icon} alt="" width={80} height={80} className="h-20 w-20 shrink-0 rounded-xl bg-peach-100" />
                     <span className="w-full">
                       <span className="block truncate font-rounded text-lg font-bold leading-tight">{t.title}</span>
                       <span id={`tile-${t.id}`} className="block truncate text-sm text-bark/80">
@@ -440,10 +447,10 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               </ul>
               <p className="pt-1 text-center text-sm text-stone-600">A new pond opens each season.</p>
             </>
-          ) : page === "pond" || page === "tunnel" ? (
+          ) : page === "pond" || page === "tunnel" || page === "woodland" ? (
             <ActivityScreen
-              key={page === "pond" ? pond.id : tunnel.id}
-              activity={page === "pond" ? fishingAt(pond) : miningAt(tunnel)}
+              key={page === "pond" ? pond.id : page === "tunnel" ? tunnel.id : woodland.id}
+              activity={page === "pond" ? fishingAt(pond) : page === "tunnel" ? miningAt(tunnel) : foragingAt(woodland)}
               stats={player!.stats}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onRefresh={() => {
@@ -463,6 +470,16 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 </li>
               </ul>
               <p className="pt-1 text-center text-sm text-stone-600">A new tunnel opens each season.</p>
+            </>
+          ) : page === "woods" ? (
+            // Spec 037 rule 2: only this season's woodland.
+            <>
+              <ul aria-label="Woodlands" className="flex flex-col gap-3">
+                <li>
+                  <MenuItemRow iconSrc={menuIcon(woodland.id)} name={woodland.name} description={woodland.line} onClick={() => go("woodland")} />
+                </li>
+              </ul>
+              <p className="pt-1 text-center text-sm text-stone-600">A new woodland opens each season.</p>
             </>
           ) : page === "inventory" ? (
             <InventoryGrid onOffline={goOffline} onItems={showItems} onGo={go} />
@@ -484,11 +501,14 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               <li>
                 <MenuItemRow iconSrc={personIcon("petunia")} name="Petunia McSprout" description="Sells seeds, buys crops" onClick={() => go("petunia")} />
               </li>
+              <li>
+                <MenuItemRow iconSrc={personIcon("timber")} name="Timber McStump" description="Buys wood and woodland finds" onClick={() => go("timber")} />
+              </li>
             </ul>
-          ) : page === "gill" || page === "rocky" || page === "petunia" ? (
+          ) : page === "gill" || page === "rocky" || page === "petunia" || page === "timber" ? (
             <MerchantScreen
               key={page}
-              merchant={page === "gill" ? GILL_MCREEL : page === "rocky" ? ROCKY_MCPEBBLE : PETUNIA_MCSPROUT}
+              merchant={{ gill: GILL_MCREEL, rocky: ROCKY_MCPEBBLE, petunia: PETUNIA_MCSPROUT, timber: TIMBER_MCSTUMP }[page]}
               month={player!.date?.month}
               onItems={showItems}
               onOffline={goOffline}
