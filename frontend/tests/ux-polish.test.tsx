@@ -218,12 +218,12 @@ describe("AC-4: the backpack opens filled", () => {
 });
 
 describe("AC-5: iOS-style slides", () => {
-  it("deeper slides in from the right, back from the left, arrival rises in; the title fades", async () => {
+  it("deeper slides in from the right, back from the left, arrival rises in; the title shows at once (bug 2026-12-19)", async () => {
     fakeServer();
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
     expect(screenEl().className).toBe("screen-step");
-    expect(within(bar()).getByRole("heading").className).toContain("title-fade");
+    expect(within(bar()).getByRole("heading").className).not.toContain("title-fade");
     // Spec 031 rule 8: tabs crossfade; pages inside a tab still slide.
     await viaMenu("You");
     expect(screenEl().className).toBe("screen-fade");
@@ -267,7 +267,8 @@ describe("AC-7 and AC-8: tap feedback and Reduce Motion", () => {
 
   it("Reduce Motion turns slides into short fades and drops the press shrink", () => {
     const block = /@media \(prefers-reduced-motion: reduce\) \{([\s\S]*)\}\s*$/.exec(css)?.[1] ?? "";
-    expect(block).toMatch(/\.screen-push,\s*\.screen-pop,\s*\.screen-step,\s*\.sheet-panel,\s*\.nav-in \{\s*animation: peachy-fade-in 0\.15s/); // nav-in: spec 052
+    expect(block).toMatch(/\.screen-push,\s*\.screen-pop,\s*\.screen-step,\s*\.sheet-panel \{\s*animation: peachy-fade-in 0\.15s/);
+    expect(block).toMatch(/\.nav-slide \{\s*transition: none;/); // spec 052: the menu appears without sliding
     expect(block).toMatch(/transform: none;/);
   });
 });

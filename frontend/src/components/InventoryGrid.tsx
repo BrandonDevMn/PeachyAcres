@@ -13,16 +13,19 @@ import Sheet from "./Sheet";
 const BUYER_NAME = { gill: "Gill", rocky: "Rocky", petunia: "Petunia", timber: "Timber", marnie: "Marnie", daisy: "Daisy" } as const;
 
 export default function InventoryGrid({
+  initialItems = null,
   onOffline,
   onItems,
   onGo,
 }: {
+  /** The Bag as the game last read it, shown at once and then refreshed (bug 2026-12-19). */
+  initialItems?: InventoryItem[] | null;
   onOffline: () => void;
   onItems?: (items: InventoryItem[]) => void;
   /** Rule 6: "Sell at Gill's" goes there. */
   onGo?: (page: Page) => void;
 }) {
-  const [items, setItems] = useState<InventoryItem[] | null>(null);
+  const [items, setItems] = useState<InventoryItem[] | null>(initialItems);
   const [filter, setFilter] = useState<Category | "all">("all");
   const [open, setOpen] = useState<InventoryItem | null>(null);
   // The open item's price at the shop that buys it: undefined while asking, null for none.

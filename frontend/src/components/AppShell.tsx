@@ -137,7 +137,7 @@ export default function AppShell({
                 </button>
               ) : null}
             </div>
-            <h1 key={menu.name} className="title-fade min-w-0 flex-1 truncate text-center font-rounded text-lg font-bold">
+            <h1 className="min-w-0 flex-1 truncate text-center font-rounded text-lg font-bold">
               {menu.name}
             </h1>
             <div className="flex w-20 shrink-0 justify-end">
@@ -206,11 +206,26 @@ export default function AppShell({
         </footer>
       )}
 
-      {nav && navOpen && (
-        // Rule 3: the menu slides in from the left over a dimmed page.
-        <div className="fixed inset-0 z-40 mx-auto max-w-[440px]">
-          <button type="button" aria-label="Close the menu" data-testid="nav-backdrop" onClick={() => setNavOpen(false)} className="absolute inset-0 h-full w-full bg-bark/40" />
-          <nav aria-label="Menu" className="nav-in absolute inset-y-0 left-0 flex w-[78%] max-w-80 flex-col bg-cream shadow-xl">
+      {nav && (
+        // Rule 3: the menu slides in from the left over a dimmed page. It stays drawn while closed
+        // (hidden and out of reach), so its pictures are ready when it opens (bug 2026-12-19).
+        <div
+          aria-hidden={!navOpen}
+          inert={!navOpen}
+          data-testid="nav-layer"
+          className={`fixed inset-0 z-40 mx-auto max-w-[440px] ${navOpen ? "" : "pointer-events-none"}`}
+        >
+          <button
+            type="button"
+            aria-label="Close the menu"
+            data-testid="nav-backdrop"
+            onClick={() => setNavOpen(false)}
+            className={`nav-fade absolute inset-0 h-full w-full bg-bark/40 ${navOpen ? "opacity-100" : "opacity-0"}`}
+          />
+          <nav
+            aria-label="Menu"
+            className={`nav-slide absolute inset-y-0 left-0 flex w-[78%] max-w-80 flex-col bg-cream ${navOpen ? "translate-x-0 shadow-xl" : "-translate-x-full"}`}
+          >
             <div className="h-[env(safe-area-inset-top)] bg-peach-600" />
             <div className="flex min-h-11 items-center justify-between border-b border-bark/10 pl-4 pr-1">
               <p className="font-rounded text-lg font-bold">Peachy Acres</p>

@@ -126,7 +126,12 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [home, setHome] = useState<{ farm: FarmCounts; items: InventoryItem[] } | null>(null);
   // Spec 044: every plot added up, for the Farm page's Plots row.
   const [farmCounts, setFarmCounts] = useState<FarmCounts | null>(null);
-  const showItems = useCallback((items: InventoryItem[]) => setGold(goldOf(items)), []);
+  // The Bag as last read (bug 2026-12-19: pages open with it at once, then refresh).
+  const [bag, setBag] = useState<InventoryItem[] | null>(null);
+  const showItems = useCallback((items: InventoryItem[]) => {
+    setGold(goldOf(items));
+    setBag(items);
+  }, []);
   // Spec 032 rule 11: one toast at a time; a new one replaces the last.
   const [toast, setToast] = useState<(Toast & { id: number }) | null>(null);
   const showToast = useCallback((t: Toast) => setToast((now) => ({ ...t, id: (now?.id ?? 0) + 1 })), []);
@@ -225,6 +230,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       .then(([plots, items]) => {
         if (cancelled || !Array.isArray(plots?.plots) || !Array.isArray(items)) return;
         setHome({ farm: totalOf(plots.plots), items });
+        setFarmCounts(totalOf(plots.plots)); // the farm page opens with it (bug 2026-12-19)
         showItems(items);
       })
       .catch(() => {});
@@ -234,12 +240,15 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   }, [status, page, showItems]);
 
   // Spec 044: the Farm page's Plots row counts every plot; a failed read leaves it plain.
-  // Spec 045: the Barns row shows once there is a barn.
+  // Spec 045: the Barns row shows once there is a barn. Read on the Crossroads too, so the farm
+  // opens complete (bug 2026-12-19).
   useEffect(() => {
-    if (status !== "online" || page !== "farm") return;
-    getPlots()
-      .then((p) => setFarmCounts(Array.isArray(p?.plots) ? totalOf(p.plots) : null))
-      .catch(() => {});
+    if (status !== "online" || (page !== "farm" && page !== "crossroads")) return;
+    // The Crossroads reads the plots with the backpack (above); the farm reads them here.
+    if (page === "farm")
+      getPlots()
+        .then((p) => setFarmCounts(Array.isArray(p?.plots) ? totalOf(p.plots) : null))
+        .catch(() => {});
     getBarns()
       .then((b) => setBarnCount(Array.isArray(b?.barns) ? b.barns.length : 0))
       .catch(() => {});
@@ -513,6 +522,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               key={page === "pond" ? pond.id : page === "tunnel" ? tunnel.id : woodland.id}
               activity={page === "pond" ? fishingAt(pond) : page === "tunnel" ? miningAt(tunnel) : foragingAt(woodland)}
               stats={player!.stats}
+              items={bag}
+              onItems={showItems}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onRefresh={() => {
                 void getCharacter()
@@ -544,7 +555,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               </p>
             )
           ) : page === "inventory" ? (
-            <InventoryGrid onOffline={goOffline} onItems={showItems} onGo={go} />
+            <InventoryGrid initialItems={bag} onOffline={goOffline} onItems={showItems} onGo={go} />
           ) : page === "profile" ? (
             <ProfileScreen player={player!} onSaved={setPlayer} onOffline={goOffline} />
           ) : page === "settings" ? (

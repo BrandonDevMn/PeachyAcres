@@ -121,17 +121,13 @@ img[src^="/icons/"] {
 .screen-pop { animation: peachy-pop-in 0.35s cubic-bezier(0.32, 0.72, 0, 1) both; }
 .screen-step { animation: peachy-step-in 0.3s ease-out both; }
 .screen-fade { animation: peachy-fade-in 0.15s ease-out both; }
-.title-fade { animation: peachy-fade-in 0.25s ease-out both; }
 .sheet-backdrop { animation: peachy-fade-in 0.25s ease-out both; }
 .sheet-backdrop.closing { animation: peachy-fade-out 0.25s ease-in both; }
 .sheet-panel { animation: peachy-sheet-up 0.35s cubic-bezier(0.32, 0.72, 0, 1) both; }
 .sheet-panel.closing { animation: peachy-sheet-down 0.25s ease-in both; }
-/* Spec 052 rule 3: the ☰ menu slides in from the left. */
-@keyframes peachy-nav-in {
-  from { transform: translateX(-100%); }
-  to { transform: none; }
-}
-.nav-in { animation: peachy-nav-in 0.3s cubic-bezier(0.32, 0.72, 0, 1) both; }
+/* Spec 052 rule 3: the ☰ menu slides in from the left (it stays drawn while closed). */
+.nav-slide { transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
+.nav-fade { transition: opacity 0.3s ease-out; }
 
 /* Tap feedback (spec 014 rule 5): pressed controls dim and shrink a little, like iOS. */
 button,
@@ -232,8 +228,7 @@ a:active {
   .screen-push,
   .screen-pop,
   .screen-step,
-  .sheet-panel,
-  .nav-in {
+  .sheet-panel {
     animation: peachy-fade-in 0.15s ease-out both;
   }
   .sheet-panel.closing,
@@ -243,5 +238,8 @@ a:active {
   button:active:not(:disabled),
   a:active {
     transform: none;
+  }
+  .nav-slide {
+    transition: none;
   }
 }

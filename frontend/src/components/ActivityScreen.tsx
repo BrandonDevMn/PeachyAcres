@@ -33,6 +33,8 @@ type Shown = { found: InventoryItem | null } | { refused: string } | null;
 export default function ActivityScreen({
   activity,
   stats,
+  items: known = null,
+  onItems,
   onStats,
   onRefresh,
   onOffline,
@@ -42,6 +44,10 @@ export default function ActivityScreen({
 }: {
   activity: Activity;
   stats: PlayerStats | undefined;
+  /** The Bag as the game last read it, shown at once and then refreshed (bug 2026-12-19). */
+  items?: InventoryItem[] | null;
+  /** The Bag after a read or a find, so the rest of the game keeps up. */
+  onItems?: (items: InventoryItem[]) => void;
   /** New energy and health after a go (the top bar shows them). */
   onStats: (stats: PlayerStats) => void;
   /** Re-read the character after the server refused, so the top bar matches it. */
@@ -54,7 +60,7 @@ export default function ActivityScreen({
   /** Spec 039: a d20 of 1 started a battle instead of a find. */
   onBattle?: (battle: Battle) => void;
 }) {
-  const [items, setItems] = useState<InventoryItem[] | null>(null);
+  const [items, setItems] = useState<InventoryItem[] | null>(known);
   const [moving, setMoving] = useState(false);
   // Which frame of the animation shows; null with Reduce Motion (spec 028 rule 4).
   const [frame, setFrame] = useState<number | null>(null);
@@ -74,6 +80,10 @@ export default function ActivityScreen({
       alive.current = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (items) onItems?.(items);
+  }, [items]);
 
   const hasTool = items === null ? null : items.some((i) => i.itemId === activity.tool && i.quantity >= 1);
   const inBag = (items ?? []).filter((i) => (activity.bag as readonly string[]).includes(i.itemId)).reduce((n, i) => n + i.quantity, 0);

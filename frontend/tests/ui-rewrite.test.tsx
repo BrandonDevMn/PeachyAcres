@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Battle, FieldSlot } from "@shared/types";
@@ -17,7 +17,7 @@ const LETTER = { id: "l1", place: 1, tier: 2, itemId: "gold-medal-2", quantity: 
 const slot = (n: number, over: Partial<FieldSlot> = {}): FieldSlot => ({ slot: n, crop: null, wateredDays: 0, wateredToday: false, ripe: false, ...over });
 const field = (...slots: FieldSlot[]) => Array.from({ length: 10 }, (_, i) => slots.find((s) => s.slot === i + 1) ?? slot(i + 1));
 
-function server({ admin = false, letters = [] as (typeof LETTER)[], battle = null as Battle | null, slots = field(), month = "sprong" } = {}) {
+function server({ admin = false, letters = [] as (typeof LETTER)[], battle = null as Battle | null, slots = field(), month = "sprong", barns = 0, coops = 0 } = {}) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string) => {
@@ -37,8 +37,8 @@ function server({ admin = false, letters = [] as (typeof LETTER)[], battle = nul
       if (url === "/api/v1/me/plots") return Response.json(plotsOf(slots));
       if (url === "/api/v1/me/mail") return Response.json({ letters });
       if (url === "/api/v1/me/battle") return Response.json({ battle });
-      if (url === "/api/v1/me/barns") return Response.json({ barns: [] });
-      if (url === "/api/v1/me/coops") return Response.json({ coops: [] });
+      if (url === "/api/v1/me/barns") return Response.json({ barns: Array.from({ length: barns }, (_, i) => ({ n: i + 1 })) });
+      if (url === "/api/v1/me/coops") return Response.json({ coops: Array.from({ length: coops }, (_, i) => ({ n: i + 1 })) });
       throw new Error(`unexpected ${url}`);
     }),
   );
@@ -145,7 +145,7 @@ describe("AC-3: the ☰ menu", () => {
       "You",
       "Settings",
     ]);
-    expect(nav.className).toContain("nav-in");
+    expect(nav.className).toContain("translate-x-0");
     await userEvent.click(within(nav).getByRole("button", { name: "Go mining" }));
     expect(screen.queryByRole("navigation", { name: "Menu" })).not.toBeInTheDocument();
     expect(within(bar()).getByRole("heading", { name: "Sproutstone Tunnel" })).toBeInTheDocument();
@@ -289,5 +289,51 @@ describe("AC-8: dense rows", () => {
     expect(row.querySelector(".truncate.text-sm")).toHaveTextContent("No new letters");
     expect(screen.queryByTestId("row-badge")).not.toBeInTheDocument();
     expect(row).not.toHaveAttribute("aria-describedby");
+  });
+});
+
+// Bug 2026-12-19 (the user's recording): pages filled in after they opened. What the game already
+// knows is read once on the Crossroads and shown the moment a page opens, then refreshed.
+describe("No pop-in", () => {
+  async function settled(opts: Parameters<typeof server>[0] = {}) {
+    await atCrossroads(opts);
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/v1/me/coops", expect.anything()));
+    await act(() => new Promise((r) => setTimeout(r, 20)));
+  }
+  const clickNow = (el: HTMLElement) => act(() => el.click());
+
+  it("the farm opens with its Barns and Coops rows and the plots' status", async () => {
+    await settled({ barns: 1, coops: 2, slots: field(slot(1, { crop: "strawberry", ripe: true })) });
+    await clickNow(screen.getByRole("button", { name: "Go to Wren Farm" }));
+    const rows = within(screen.getByRole("list", { name: "Farm" })).getAllByRole("button");
+    expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Plots", "Barns", "Coops", "Sleep", "Mailbox"]);
+    expect(rows[0]).toHaveTextContent("1 ripe");
+    expect(rows[2]).toHaveTextContent("2 coops");
+  });
+
+  it("an action screen opens with the tool, the bag and the button ready", async () => {
+    await settled();
+    await clickNow(screen.getByRole("button", { name: "Go mining" }));
+    expect(screen.getByRole("button", { name: /Swing your pickaxe/ })).toBeEnabled();
+    expect(screen.getByTestId("carry")).toHaveTextContent("Tool: Pickaxe");
+  });
+
+  it("the Bag opens with its items", async () => {
+    await settled();
+    await clickNow(within(footer()).getByRole("button", { name: "Bag" }));
+    expect(screen.getByRole("list", { name: "Your items" })).toBeInTheDocument();
+  });
+
+  it("the menu is drawn before it opens, hidden and out of reach", async () => {
+    await settled();
+    const nav = document.querySelector("nav[aria-label='Menu']")!;
+    expect(nav).not.toBeNull();
+    expect(nav.closest("[aria-hidden='true']")).not.toBeNull();
+    expect(screen.queryByRole("navigation", { name: "Menu" })).not.toBeInTheDocument();
+  });
+
+  it("the page's name shows at once, without a fade", async () => {
+    await settled();
+    expect(within(bar()).getByRole("heading").className).not.toContain("title-fade");
   });
 });

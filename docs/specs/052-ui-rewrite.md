@@ -65,7 +65,12 @@ they disagree. Game rules, server, data and art don't change.
    button right under it, then "{n} left today", then the latest find, then the tool and what
    you carry, then any help line ("You need a pickaxe" and its button).
 9. **Slides** (spec 014 rule 3): going to a deeper page slides in from the right, Back slides from
-   the left, Home and menu jumps crossfade. Each page keeps its scroll position.
+   the left, Home and menu jumps crossfade. Each page keeps its scroll position. The page's name
+   changes at once (no fade).
+10. **No pop-in** (the user's recording, 2026-12-19): what the game already knows shows the moment
+    a page opens and is then refreshed in place. The Crossroads reads the plots, the Bag, the
+    barns, the coops and the letters, so the farm, the Bag and the action screens open complete;
+    the ☰ menu stays drawn (hidden and out of reach) while closed, so its pictures are ready.
 
 ## Data
 
@@ -107,10 +112,15 @@ Crossroads and the Today panel.
       Winter, letters) and no wordmark, greeting or Today panel.
 - [x] AC-7: Action screens show a 120 pt banner with the button right under it.
 - [x] AC-8: Rows have 40 px pictures and stay at least 44 pt tall.
+- [x] AC-9: No pop-in: the farm opens with its Barns and Coops rows and plot status, an action
+      screen with its tool and button ready, the Bag with its items, the menu already drawn, and
+      the name without a fade.
 
 ## Notes from building
 
 - Questions were asked one at a time and answered by the user on 2026-12-19 (see Decisions).
+- After the first device recording the user asked to fix "a little bit of pop in" and chose to
+  keep the page slides and to let refreshed numbers update in place (rule 10, AC-9).
 - Tests: `frontend/tests/ui-rewrite.test.tsx`. Older tests that pinned the tabs, the tiles, the
   wordmark, the Today panel or the in-between pages were moved to the new layout.
 

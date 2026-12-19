@@ -35,7 +35,7 @@ that needs it (see "Deploying" below).
   `937c6f64357b4c8ebec2cff4c798869d`; D1 database `peachy-acres`, id
   `925d34c6-b9f6-4aa4-8f76-fd7539ff40ee`. These are identifiers, not secrets.
 - **Applied live: migrations 0001 to 0016** (all of them, as of 2026-12-19).
-- Tests: 761 frontend, 593 backend; coverage about 98% each (thresholds 90%, 100% for
+- Tests: 766 frontend, 593 backend; coverage about 98% each (thresholds 90%, 100% for
   `backend/src/game/**`). Typecheck clean.
 
 ## Deploying (read this before you push)
@@ -86,7 +86,8 @@ Spec files in `docs/specs/` are the source of truth; `docs/specs/README.md` is t
   slides in from the left (every place, Bag, Mailbox, You, Settings, Admin), Back always goes to
   the page's parent, and the Crossroads is a list of five place rows. Go fishing/mining/The Woods
   open this season's place directly (no in-between list). Action screens: 120 pt banner, button
-  right under it. Sheets and toasts as before (032–035).
+  right under it. Sheets and toasts as before (032–035). Pages open with what the game already
+  knows (read on the Crossroads) and refresh in place (052 rule 10).
 - **Time:** each player's own calendar (019): four 30-day seasons, Spring/Summer/Fall/Winter
   (036; ids stay `sprong`, `soomer`, `fumble`, `winturr`). **Sleep** (022) moves a day and
   refills energy and health. **Monthly blessings** (042) follow the real month in UTC.
