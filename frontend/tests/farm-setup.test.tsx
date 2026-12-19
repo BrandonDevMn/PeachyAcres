@@ -75,7 +75,7 @@ describe("AC-1: who sees the farm screen", () => {
   it("follows straight on from creating the character", async () => {
     fakeServer({ character: null, farm: null, names: ["Bramble Farm"] });
     render(<App />);
-    await screen.findByText("CozyOtter7");
+    await screen.findByDisplayValue("CozyOtter7");
     await userEvent.click(screen.getByRole("button", { name: "Fox" }));
     await userEvent.click(screen.getByRole("button", { name: "Start farming" }));
     expect(await screen.findByRole("heading", { name: "Choose your farm" })).toBeInTheDocument();
@@ -86,9 +86,9 @@ describe("AC-3: New name", () => {
   it("shows the server's name and another on each tap", async () => {
     fakeServer({ character: CHARACTER, farm: null, names: ["Bramble Farm", "Juniper Ranch"] });
     render(<App />);
-    expect(await screen.findByText("Bramble Farm")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "New name" }));
-    expect(await screen.findByText("Juniper Ranch")).toBeInTheDocument();
+    expect(await screen.findByDisplayValue("Bramble Farm")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Suggest a farm name" }));
+    expect(await screen.findByDisplayValue("Juniper Ranch")).toBeInTheDocument();
   });
 });
 
@@ -96,7 +96,7 @@ describe("AC-4: farm pictures", () => {
   it("shows the 4 with their names, and Move in waits for a pick", async () => {
     fakeServer({ character: CHARACTER, farm: null, names: ["Bramble Farm"] });
     render(<App />);
-    await screen.findByText("Bramble Farm");
+    await screen.findByDisplayValue("Bramble Farm");
     const grid = screen.getByRole("list", { name: "Pick your farm" });
     const buttons = within(grid).getAllByRole("button");
     expect(buttons.map((b) => b.textContent)).toEqual(["Cottage", "Tech dome", "Swamp hut", "Desert oasis"]);
@@ -118,7 +118,7 @@ describe("AC-5: Move in", () => {
   it("saves the name and picture, then opens the game", async () => {
     const fetchMock = fakeServer({ character: CHARACTER, farm: null, names: ["Bramble Farm"] });
     render(<App />);
-    await screen.findByText("Bramble Farm");
+    await screen.findByDisplayValue("Bramble Farm");
     await userEvent.click(screen.getByRole("button", { name: "Desert oasis" }));
     await userEvent.click(moveIn());
     expect(await screen.findByText("Good morning, farmer!")).toBeInTheDocument();
@@ -139,7 +139,7 @@ describe("failures go to the offline screen", () => {
   it("when saving fails", async () => {
     fakeServer({ character: CHARACTER, farm: null, names: ["Bramble Farm"], saveStatus: 409 });
     render(<App />);
-    await screen.findByText("Bramble Farm");
+    await screen.findByDisplayValue("Bramble Farm");
     await userEvent.click(screen.getByRole("button", { name: "Cottage" }));
     await userEvent.click(moveIn());
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
@@ -150,7 +150,7 @@ describe("AC-7: tap targets", () => {
   it("every button is at least 44 x 44 points", async () => {
     fakeServer({ character: CHARACTER, farm: null, names: ["Bramble Farm"] });
     render(<App />);
-    await screen.findByText("Bramble Farm");
+    await screen.findByDisplayValue("Bramble Farm");
     for (const b of screen.getAllByRole("button")) {
       expect(b.className, b.textContent ?? "").toContain("min-h-11");
       expect(b.className).toContain("min-w-11");

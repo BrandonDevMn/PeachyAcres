@@ -81,7 +81,8 @@ describe("AC-4: screens before the menu keep the plain bar", () => {
   ] as const)("%s", async (_name, opts, waitFor) => {
     fakeServer(opts);
     render(<App />);
-    await screen.findByText(waitFor);
+    // Spec 047: a suggested name is in a text box.
+    await (_name === "sign-in" ? screen.findByText(waitFor) : screen.findByDisplayValue(waitFor));
     const bar = screen.getByRole("banner");
     // Spec 035 rule 5: sign-in has the big wordmark instead of the small title.
     if (_name === "sign-in") expect(within(bar).queryByRole("heading")).not.toBeInTheDocument();

@@ -58,7 +58,7 @@ describe("AC-4: the server rejects bad changes", () => {
       expect(res.status).toBe(400);
       return ((await res.json()) as { error: { code: string } }).error.code;
     };
-    expect(await codeOf({ userName: "Jenny Smith", iconId: "fox" })).toBe("invalid_name");
+    expect(await codeOf({ userName: "Jenny!", iconId: "fox" })).toBe("invalid_name"); // spec 047
     expect(await codeOf({ userName: "WittyWillow8", iconId: "mermaid" })).toBe("invalid_icon");
     expect(await codeOf({ iconId: "fox" })).toBe("invalid_name");
     expect(await codeOf("not json")).toBe("bad_request");
@@ -71,7 +71,7 @@ describe("AC-4: the server rejects bad changes", () => {
     const seq = createApp(() => NOW, picks(0, 0, 0));
     const res = await call(seq, "PATCH", PATH, cookie, { userName: "zestywillow9".replace("z", "Z").replace("w", "W"), iconId: "frog" });
     expect(res.status).toBe(409);
-    expect(await res.json()).toEqual({ error: { code: "name_taken", message: "Name taken", suggestion: "AmberAcorn1" } });
+    expect(await res.json()).toEqual({ error: { code: "name_taken", message: "That name is taken", suggestion: "AmberAcorn1" } });
     expect(await (await call(app, "GET", PATH, cookie)).json()).toEqual({ character: { userName: "BrightBee3", iconId: "fox", stats: FULL, date: START } });
   });
 

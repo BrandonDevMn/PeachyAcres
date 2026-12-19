@@ -142,7 +142,7 @@ describe("AC-2: fixed size and a placeholder behind every picture", () => {
     expect(await screen.findByTestId("name-placeholder")).toBeInTheDocument();
     expect(screen.queryByText("…")).not.toBeInTheDocument();
     act(() => release());
-    expect(await screen.findByText("CozyOtter7")).toBeInTheDocument();
+    expect(await screen.findByDisplayValue("CozyOtter7")).toBeInTheDocument();
   });
 });
 
@@ -152,7 +152,7 @@ describe("AC-3: no loading screen between steps", () => {
     const server: Server = { character: null, farm: null };
     fakeServer(server);
     render(<App />);
-    await screen.findByText("CozyOtter7");
+    await screen.findByDisplayValue("CozyOtter7");
     server.hold = { after: 0, release: new Promise((r) => (release = r)) };
     // Saving goes through after release too; hold only what comes after the click.
     await userEvent.click(screen.getByRole("button", { name: "Fox" }));

@@ -1,6 +1,6 @@
 # 047 Typed names
 
-**Status:** Draft
+**Status:** Built (2026-12-19; on-device check pending)
 **Last updated:** 2026-12-19
 
 ## Goal
@@ -16,7 +16,7 @@ Players can type their own character name and farm name, not only take a random 
 - **The dice button stays:** type your own, or tap the dice to fill the box with a suggestion.
 - **A short built-in list of slurs and swears is refused:** "Please pick a different name."
 
-## Rules (proposed, to confirm)
+## Rules (approved 2026-12-19)
 
 1. **Where:** character setup, farm setup, and changing them later on Profile.
 2. **Errors as you type:** "3 to 20 characters", "Letters, numbers, spaces, - and ' only",
@@ -27,6 +27,34 @@ Players can type their own character name and farm name, not only take a random 
 6. **Privacy (spec 024 and the user's rule):** a typed name is game text, not personal data; the
    setup screens say "Don't use your real name".
 
-## Open questions
+## API
 
-1. Approve the proposed rules above.
+| Method | Path | Request | Response | Errors |
+| ------ | ---- | ------- | -------- | ------ |
+| POST | `/api/v1/me/character`, PATCH too | `{ userName, iconId }` (any name that fits) | as before, the name cleaned | 400 `invalid_name` with the problem's words; 409 `name_taken` "That name is taken" |
+| POST | `/api/v1/me/farm` | `{ name, iconId }` | as before | 400 `invalid_name`; 409 `name_taken` (new) |
+| PATCH | `/api/v1/me/farm` (new) | `{ name }` | 200 `{ farm }` | 400, 404 before setup, 409 `name_taken` |
+
+Migration 0012 (applied live 2026-12-19 before the code): `farm_profiles.name_key` filled for the
+3 existing farms and a unique index on it. Farm name suggestions skip names that are taken.
+
+## Acceptance criteria
+
+- [x] AC-1: Character and farm names can be any 3 to 20 letters (any language), numbers, spaces,
+  - and '; cleaned before saving; the rude-word list is refused.
+- [x] AC-2: Both are unique ignoring capitals and spacing; your own name counts as free.
+- [x] AC-3: Setup and Profile have a text box and a dice; the problem shows as you type; the
+  server's refusal shows until the name changes; "Don't use your real name." under the box.
+- [x] AC-4: Profile can rename the farm.
+
+Tests: `backend/tests/game/typed-names.test.ts`, `backend/tests/routes/typed-names.test.ts`,
+`frontend/tests/typed-names.test.tsx`; older name tests updated to the new rules.
+
+## Notes from building
+
+- A name must hold at least one letter or number ("- ' -" is refused as "Letters, numbers ...").
+- The rude-word check looks inside the name with spaces and punctuation removed, so a few real
+  words are caught too (for example "Scunthorpe"). Words that hide inside common ones ("ass",
+  "dick", "cock") are left off the list for that reason.
+- A taken name no longer swaps in a new suggestion by itself (spec 003 AC-7, spec 010 AC-4):
+  your typed name stays and says "That name is taken"; the dice gives another.

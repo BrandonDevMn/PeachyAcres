@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { updateCharacter } from "../src/api";
 import App from "../src/App";
-import { TAKEN_MESSAGE } from "../src/components/CharacterScreen";
 import { PROFILE } from "../src/menus";
 
 // Covers docs/specs/010-profile.md, AC-1 to AC-5 (browser side). The server's checks are in
@@ -25,7 +24,7 @@ function fakeServer(server: Server) {
       if (server.patchStatus === 409) {
         server.patchStatus = undefined;
         return Response.json(
-          { error: { code: "name_taken", message: "Name taken", suggestion: server.takenSuggestion } },
+          { error: { code: "name_taken", message: "That name is taken", suggestion: server.takenSuggestion } },
           { status: 409 },
         );
       }
@@ -79,7 +78,7 @@ describe("AC-2: the Profile menu", () => {
   it("shows your name, your icon outlined, and a disabled Save changes", async () => {
     await inProfile(ME());
     expect(within(bar()).getByRole("heading", { name: "Profile" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Your name")).toHaveTextContent("SunnyPeach42");
+    expect(screen.getByLabelText("Your name")).toHaveValue("SunnyPeach42");
     expect(within(grid()).getAllByRole("button")).toHaveLength(21);
     expect(within(grid()).getByRole("button", { name: "Fox" })).toHaveAttribute("aria-pressed", "true");
     expect(save()).toBeDisabled();
@@ -90,8 +89,8 @@ describe("AC-2: the Profile menu", () => {
     await inProfile(ME());
     await userEvent.click(within(grid()).getByRole("button", { name: "Fox" }));
     expect(save()).toBeDisabled();
-    await userEvent.click(screen.getByRole("button", { name: "New name" }));
-    expect(await screen.findByText("MossyBadger817")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Suggest a name" }));
+    expect(await screen.findByDisplayValue("MossyBadger817")).toBeInTheDocument();
     expect(save()).toBeEnabled();
   });
 
@@ -107,8 +106,8 @@ describe("AC-2: the Profile menu", () => {
 describe("AC-3: saving", () => {
   it("sends the change, says Saved., and the top bar updates", async () => {
     const fetchMock = await inProfile(ME());
-    await userEvent.click(screen.getByRole("button", { name: "New name" }));
-    await screen.findByText("MossyBadger817");
+    await userEvent.click(screen.getByRole("button", { name: "Suggest a name" }));
+    await screen.findByDisplayValue("MossyBadger817");
     await userEvent.click(within(grid()).getByRole("button", { name: "Frog" }));
     await userEvent.click(save());
     expect(await screen.findByRole("status")).toHaveTextContent("Saved.");
@@ -124,23 +123,17 @@ describe("AC-3: saving", () => {
   });
 });
 
-describe("AC-4: a name taken first by someone else", () => {
-  it("shows the fresh suggestion with the taken message", async () => {
+describe("AC-4 (spec 047): a name someone else has", () => {
+  it("says so and keeps your name; Save waits until it changes", async () => {
     await inProfile({ ...ME(), patchStatus: 409, takenSuggestion: "JollyRobin12" });
-    await userEvent.click(screen.getByRole("button", { name: "New name" }));
-    await screen.findByText("MossyBadger817");
+    await userEvent.click(screen.getByRole("button", { name: "Suggest a name" }));
+    await screen.findByDisplayValue("MossyBadger817");
     await userEvent.click(save());
-    expect(await screen.findByRole("alert")).toHaveTextContent(TAKEN_MESSAGE);
-    expect(screen.getByLabelText("Your name")).toHaveTextContent("JollyRobin12");
+    expect(await screen.findByRole("alert")).toHaveTextContent("That name is taken");
+    expect(screen.getByLabelText("Your name")).toHaveValue("MossyBadger817");
+    expect(save()).toBeDisabled();
+    await userEvent.type(screen.getByLabelText("Your name"), "9");
     expect(save()).toBeEnabled();
-  });
-
-  it("asks for another name itself when the server had none", async () => {
-    await inProfile({ ...ME(), patchStatus: 409, takenSuggestion: null });
-    await userEvent.click(screen.getByRole("button", { name: "New name" }));
-    await screen.findByText("MossyBadger817");
-    await userEvent.click(save());
-    expect(await screen.findByText("TidyTulip5")).toBeInTheDocument();
   });
 
   it("other failures go to the offline screen", async () => {

@@ -28,34 +28,49 @@ describe("AC-1: is the farm set up?", () => {
 describe("AC-2 and AC-3: name suggestions", () => {
   it("gives a valid name, and the next random one on each call", async () => {
     const cookie = await signedInFarm();
-    const seq = createApp(() => NOW, picks(3, 0, 24, 1));
+    const seq = createApp(() => NOW, picks(59, 7, 58, 6));
     const first = (await (await call(seq, "GET", "/api/v1/me/farm/name-suggestion", cookie)).json()) as { name: string };
     const second = (await (await call(seq, "GET", "/api/v1/me/farm/name-suggestion", cookie)).json()) as { name: string };
-    expect(first.name).toBe("Bramble Farm");
-    expect(second.name).toBe("Juniper Ranch");
+    expect(first.name).toBe("Yarrow Grove");
+    expect(second.name).toBe("Wren Hollow");
     expect(isValidFarmName(first.name)).toBe(true);
+  });
+
+  it("spec 047: skips a name another farm has", async () => {
+    await call(app, "POST", "/api/v1/me/farm", await signedInFarm(), { name: "Sage Fields", iconId: "cottage" });
+    const seq = createApp(() => NOW, picks(46, 5, 48, 5)); // Sage Fields (taken), then Starling Fields
+    const answer = (await (await call(seq, "GET", "/api/v1/me/farm/name-suggestion", await signedInFarm())).json()) as { name: string };
+    expect(answer.name).toBe("Starling Fields");
+  });
+
+  it("spec 047: gives the last try when every try is taken", async () => {
+    await call(app, "POST", "/api/v1/me/farm", await signedInFarm(), { name: "Rose Gardens", iconId: "cottage" });
+    const seq = createApp(() => NOW, picks(43, 4));
+    const answer = (await (await call(seq, "GET", "/api/v1/me/farm/name-suggestion", await signedInFarm())).json()) as { name: string };
+    expect(answer.name).toBe("Rose Gardens");
   });
 });
 
 describe("AC-5: saving", () => {
-  it("stores the name and icon, and names may repeat across farms", async () => {
-    for (const cookie of [await signedInFarm(), await signedInFarm()]) {
-      const res = await call(app, "POST", "/api/v1/me/farm", cookie, { name: "Pebble Hollow", iconId: "desert-oasis" });
-      expect(res.status).toBe(201);
-      expect(await res.json()).toEqual({ farm: { name: "Pebble Hollow", iconId: "desert-oasis" } });
-    }
-    const count = await env.DB.prepare("select count(*) as n from farm_profiles where name = 'Pebble Hollow'").first();
-    expect(count).toEqual({ n: 2 });
+  it("stores the name and icon; since spec 047 no two farms share a name, ignoring capitals", async () => {
+    const res = await call(app, "POST", "/api/v1/me/farm", await signedInFarm(), { name: "Pebble Hollow", iconId: "desert-oasis" });
+    expect(res.status).toBe(201);
+    expect(await res.json()).toEqual({ farm: { name: "Pebble Hollow", iconId: "desert-oasis" } });
+    const again = await call(app, "POST", "/api/v1/me/farm", await signedInFarm(), { name: "pebble  HOLLOW ", iconId: "cottage" });
+    expect(again.status).toBe(409);
+    expect(((await again.json()) as { error: { code: string } }).error.code).toBe("name_taken");
+    const count = await env.DB.prepare("select count(*) as n from farm_profiles where name_key = 'pebble hollow'").first();
+    expect(count).toEqual({ n: 1 });
   });
 });
 
 describe("AC-6: the server rejects bad input and a second setup", () => {
-  it("names not from the lists, unknown icons, missing fields, not JSON", async () => {
+  it("names that break spec 047's rules, unknown icons, missing fields, not JSON", async () => {
     const cookie = await signedInFarm();
     const bad = [
-      { name: "Jenny's Farm", iconId: "cottage" },
-      { name: "Bramble", iconId: "cottage" },
-      { name: "Bramble Castle", iconId: "cottage" },
+      { name: "Ab", iconId: "cottage" },
+      { name: "Farm!", iconId: "cottage" },
+      { name: "  -- ''  ", iconId: "cottage" },
       { name: "Bramble Farm", iconId: "castle" },
       { name: "Bramble Farm" },
       { iconId: "cottage" },
@@ -83,6 +98,6 @@ describe("AC-6: the server rejects bad input and a second setup", () => {
 
   it("farm_profiles has only the spec's columns", async () => {
     const cols = (await env.DB.prepare("select name from pragma_table_info('farm_profiles') order by cid").all<{ name: string }>()).results;
-    expect(cols.map((c) => c.name)).toEqual(["farm_id", "name", "icon_id", "created_at"]);
+    expect(cols.map((c) => c.name)).toEqual(["farm_id", "name", "icon_id", "created_at", "name_key"]); // name_key: spec 047
   });
 });

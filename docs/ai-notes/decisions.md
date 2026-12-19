@@ -2,6 +2,14 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-19: Specs 046 town grid and 047 typed names
+
+- User: Peachyville as a 2-column grid with picture, name and line. Typed names 3-20 letters,
+  numbers, spaces, - and '; character and farm names both unique; keep the dice; block a short
+  rude-word list. Claude's calls (approved): accented letters allowed, errors as you type, Profile
+  renames the farm, "Don't use your real name." A taken name keeps what you typed instead of
+  swapping in a suggestion.
+
 ## 2026-12-19: Spec 044 Plots
 
 - User: a Plots menu on the farm; Plot 1 with the house, Plot 2 250 Gold, then double, no limit;

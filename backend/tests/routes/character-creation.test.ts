@@ -87,12 +87,12 @@ describe("AC-5: saving", () => {
 });
 
 describe("AC-6: the server rejects bad input", () => {
-  it("wrong shape, unlisted words, unknown icon, missing fields, not JSON", async () => {
+  it("names that break spec 047's rules, unknown icon, missing fields, not JSON", async () => {
     const cookie = await signedInFarm();
     const bad = [
-      { userName: "Jenny Smith", iconId: "fox" },
-      { userName: "GrumpyPeach4", iconId: "fox" },
-      { userName: "SunnyPeach1000", iconId: "fox" },
+      { userName: "Jo", iconId: "fox" },
+      { userName: "A twenty-one long name", iconId: "fox" },
+      { userName: "Peach 🍑", iconId: "fox" },
       { userName: "SunnyPeach4", iconId: "mermaid" },
       { userName: "SunnyPeach4" },
       { iconId: "fox" },

@@ -73,6 +73,10 @@ Last updated: 2026-12-19, end of the session. Update this file at the end of eve
   Plot 2 250 Gold, then doubling, no limit; bought in the Plots menu with a confirm. Plot 1 stays
   in field_slots; plots 2+ in plot_slots (slots 11+). Field routes take an optional `plot`; the
   Crossroads and sleep warnings use GET /me/plots. Migration 0011 applied live first.
+- **Spec 046 (built 2026-12-19):** Peachyville is a 2-column grid (TownGrid.tsx).
+- **Spec 047 (built 2026-12-19):** typed names (shared/names.ts): 3-20 letters/numbers/spaces/-/',
+  unique for characters and farms (farm_profiles.name_key, migration 0012 live), a short rude-word
+  list, NameField with a dice; Profile renames the farm (PATCH /me/farm).
 - **No more version numbers** (spec 009): builds are identified by an automatic stamp (build time
   + short commit) on Settings > Info. Latest work: Settings (Info, Source code link, Delete my
   character). API moved to /api/v1 with error codes and compatibility rules (spec 011, see
@@ -119,7 +123,7 @@ Last updated: 2026-12-19, end of the session. Update this file at the end of eve
   title; v0.12 Peachyville; v0.11 player page and menu pop-ups; v0.09 Crossroads, after setup
   (004), character (003) and passkey sign-in (002); v0.05 the pixel peach app icon; v0.04 removed
   the bottom menu. Issue 001 (iOS bottom gap) is closed: the strip is peach.
-- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 682 frontend and 499 backend;
+- Repo: GitHub `BrandonDevMn/PeachyAcres`, branch `main`. Tests: 691 frontend and 529 backend;
   coverage 98.5% frontend, 99.4% backend (thresholds 90%, 100% for `src/game`). Typecheck and build are clean.
 - The game has no gameplay yet. After sign-in, character and farm setup players land on the
   Crossroads (menu top bar: their icon left, small "Peachy Acres" above the menu name, menu icon

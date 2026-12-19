@@ -69,6 +69,8 @@ export const farmProfiles = sqliteTable("farm_profiles", {
   name: text("name").notNull(),
   iconId: text("icon_id").notNull(),
   createdAt: integer("created_at").notNull(),
+  // Spec 047: the name in lower case, unique (migrations/0012_farm_name_key.sql).
+  nameKey: text("name_key"),
 });
 
 // The field, docs/specs/029-farming.md and migrations/0008_field.sql.

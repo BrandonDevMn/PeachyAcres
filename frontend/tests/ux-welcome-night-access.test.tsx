@@ -42,7 +42,7 @@ describe("AC-2: setup", () => {
   function server(suggestion: string) {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => Response.json({ name: suggestion, names: [suggestion] })),
+      vi.fn(async () => Response.json({ name: suggestion, userName: suggestion })),
     );
   }
 

@@ -2,6 +2,7 @@ import { FARM_ICONS } from "@shared/farm-icons";
 import { useEffect, useState } from "react";
 import { saveFarm, suggestFarmName } from "../api";
 import { farmIcon } from "../icons";
+import NameField, { typedNameError } from "./NameField";
 
 // Farm setup, docs/specs/004-farm-setup.md. Shown after character creation to a farm that is not
 // set up. The server makes every name; the player rerolls and picks a picture (looks only).
@@ -10,9 +11,12 @@ export default function FarmScreen({ onDone, onOffline }: { onDone: () => void; 
   const [name, setName] = useState<string | null>(null);
   const [icon, setIcon] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Spec 047: the server's refusal of the name, until it changes.
+  const [refusal, setRefusal] = useState<string | null>(null);
 
   const reroll = async () => {
     setBusy(true);
+    setRefusal(null);
     try {
       setName(await suggestFarmName());
     } catch {
@@ -28,15 +32,21 @@ export default function FarmScreen({ onDone, onOffline }: { onDone: () => void; 
   }, []);
 
   const save = async () => {
-    if (!name || !icon) return;
+    if (!name || !icon || typedNameError(name)) return;
     setBusy(true);
+    let result: Awaited<ReturnType<typeof saveFarm>>;
     try {
-      await saveFarm(name, icon);
+      result = await saveFarm(name, icon);
     } catch {
       onOffline();
       return;
     }
-    onDone();
+    if ("saved" in result) {
+      onDone();
+      return;
+    }
+    setRefusal(result.refused);
+    setBusy(false);
   };
 
   return (
@@ -50,19 +60,19 @@ export default function FarmScreen({ onDone, onOffline }: { onDone: () => void; 
           <span className="text-sm font-semibold">{FARM_ICONS.find((f) => f.id === icon)?.label}</span>
         </div>
       )}
-      <div className="flex flex-col items-center gap-2">
-        <p aria-live="polite" aria-label="Your farm's name" className="text-2xl font-semibold text-peach-600">
-          {name ?? <span data-testid="name-placeholder" className="inline-block h-7 w-48 animate-pulse rounded-lg bg-peach-100 align-middle" />}
-        </p>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={reroll}
-          className="min-h-11 min-w-11 rounded-xl border-2 border-peach-600 bg-white px-5 font-semibold text-peach-600 disabled:opacity-50"
-        >
-          New name
-        </button>
-      </div>
+      <NameField
+        id="farm-name"
+        label="Your farm's name"
+        value={name}
+        onChange={(v) => {
+          setName(v);
+          setRefusal(null);
+        }}
+        onDice={() => void reroll()}
+        diceLabel="Suggest a farm name"
+        busy={busy}
+        refusal={refusal}
+      />
       <ul aria-label="Pick your farm" className="grid w-full grid-cols-2 gap-3">
         {FARM_ICONS.map(({ id, label }) => (
           <li key={id}>
@@ -90,7 +100,7 @@ export default function FarmScreen({ onDone, onOffline }: { onDone: () => void; 
       <div data-testid="setup-action" className="sticky bottom-[calc(-1*(env(safe-area-inset-bottom)+1rem))] -mx-4 w-[calc(100%+2rem)] bg-cream px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-2">
         <button
           type="button"
-          disabled={busy || !name || !icon}
+          disabled={busy || !name || !icon || typedNameError(name) !== null || refusal !== null}
           onClick={save}
           className="min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-6 text-base font-semibold text-white active:bg-peach-500 disabled:opacity-50"
         >

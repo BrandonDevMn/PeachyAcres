@@ -144,13 +144,21 @@ export async function suggestName(): Promise<string> {
   return ((await res.json()) as NameSuggestionResponse).userName;
 }
 
-/** Saves the character. When someone else took the name first, returns a fresh suggestion. */
-export async function saveCharacter(userName: string, iconId: string): Promise<{ saved: true } | { taken: string | null }> {
+/**
+ * Spec 047: the server's words when it refuses a typed name ("That name is taken", "3 to 20
+ * characters" ...), or null for any other answer.
+ */
+async function nameRefusal(res: Response): Promise<string | null> {
+  if (res.status !== 400 && res.status !== 409) return null;
+  const body = (await res.clone().json().catch(() => ({}))) as Partial<ApiErrorBody>;
+  return body.error?.code === "invalid_name" || body.error?.code === "name_taken" ? body.error.message : null;
+}
+
+/** Saves the character, or the server's words if it refuses the name. */
+export async function saveCharacter(userName: string, iconId: string): Promise<{ saved: true } | { refused: string }> {
   const res = await post("/me/character", { userName, iconId });
-  if (res.status === 409) {
-    const body = (await res.json()) as Partial<ApiErrorBody>;
-    if (body.error?.code === "name_taken") return { taken: body.error.suggestion ?? null };
-  }
+  const refused = await nameRefusal(res);
+  if (refused) return { refused };
   if (!res.ok) throw new Error(`Saving the character failed: ${res.status}`);
   return { saved: true };
 }
@@ -331,9 +339,22 @@ export async function suggestFarmName(): Promise<string> {
   return ((await res.json()) as FarmNameResponse).name;
 }
 
-export async function saveFarm(name: string, iconId: string): Promise<void> {
+/** Sets the farm up, or the server's words if it refuses the name (spec 047). */
+export async function saveFarm(name: string, iconId: string): Promise<{ saved: true } | { refused: string }> {
   const res = await post("/me/farm", { name, iconId });
+  const refused = await nameRefusal(res);
+  if (refused) return { refused };
   if (!res.ok) throw new Error(`Saving the farm failed: ${res.status}`);
+  return { saved: true };
+}
+
+/** Renames the farm (spec 047, on Profile), or the server's words if it refuses the name. */
+export async function renameFarm(name: string): Promise<{ saved: FarmProfile } | { refused: string }> {
+  const res = await apiFetch("/me/farm", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ name }) });
+  const refused = await nameRefusal(res);
+  if (refused) return { refused };
+  if (!res.ok) throw new Error(`Renaming the farm failed: ${res.status}`);
+  return { saved: ((await res.json()) as FarmResponse).farm! };
 }
 
 // Inventory, docs/specs/008-inventory.md.
@@ -413,20 +434,15 @@ export async function deleteAccount(): Promise<void> {
 
 // Profile, docs/specs/010-profile.md.
 
-/** Changes your name and/or icon. When someone else has the name, returns a fresh suggestion. */
-export async function updateCharacter(
-  userName: string,
-  iconId: string,
-): Promise<{ saved: Character } | { taken: string | null }> {
+/** Changes your name and/or icon, or the server's words if it refuses the name (spec 047). */
+export async function updateCharacter(userName: string, iconId: string): Promise<{ saved: Character } | { refused: string }> {
   const res = await apiFetch("/me/character", {
     method: "PATCH",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ userName, iconId }),
   });
-  if (res.status === 409) {
-    const body = (await res.json()) as Partial<ApiErrorBody>;
-    if (body.error?.code === "name_taken") return { taken: body.error.suggestion ?? null };
-  }
+  const refused = await nameRefusal(res);
+  if (refused) return { refused };
   if (!res.ok) throw new Error(`Saving your profile failed: ${res.status}`);
   return { saved: ((await res.json()) as CharacterResponse).character! };
 }

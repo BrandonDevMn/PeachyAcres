@@ -3,7 +3,8 @@ import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
 import { characters, inventory } from "../db/schema";
-import { type RandomInt, isIconId, isValidName, makeName, nameKey } from "../game/character";
+import { type RandomInt, isIconId, makeName } from "../game/character";
+import { NAME_PROBLEM_TEXT, TAKEN_TEXT, cleanName, nameKey, nameProblem } from "../shared/names";
 import { STARTING_ITEMS } from "../game/inventory";
 import { dateOf } from "../game/calendar";
 import { STARTING_STATS, toStats } from "../game/stats";
@@ -61,8 +62,12 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
     } catch {
       return apiError(c, 400, "bad_request", "Bad request");
     }
-    const { userName, iconId } = input;
-    if (typeof userName !== "string" || !isValidName(userName)) return apiError(c, 400, "invalid_name", "Bad name");
+    // Spec 047: any name that fits the rules, cleaned first (ends trimmed, spaces single).
+    if (typeof input.userName !== "string") return apiError(c, 400, "invalid_name", NAME_PROBLEM_TEXT.length);
+    const userName = cleanName(input.userName);
+    const problem = nameProblem(userName);
+    if (problem) return apiError(c, 400, "invalid_name", NAME_PROBLEM_TEXT[problem]);
+    const { iconId } = input;
     if (!isIconId(iconId)) return apiError(c, 400, "invalid_icon", "Bad icon");
     if (await characterOf(db, farmId)) return apiError(c, 409, "already_exists", "Character already exists");
 
@@ -77,7 +82,7 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
     } catch {
       // The unique name index (or a second save racing this one) said no.
       if (await characterOf(db, farmId)) return apiError(c, 409, "already_exists", "Character already exists");
-      return apiError(c, 409, "name_taken", "Name taken", { suggestion: await unusedName(db) });
+      return apiError(c, 409, "name_taken", TAKEN_TEXT, { suggestion: await unusedName(db) });
     }
     const body: CharacterResponse = { character: { userName, iconId, stats: toStats(STARTING_STATS, c.get("realMonth")), date: dateOf(0) } };
     return c.json(body, 201);
@@ -94,8 +99,12 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
     } catch {
       return apiError(c, 400, "bad_request", "Bad request");
     }
-    const { userName, iconId } = input;
-    if (typeof userName !== "string" || !isValidName(userName)) return apiError(c, 400, "invalid_name", "Bad name");
+    // Spec 047: any name that fits the rules, cleaned first (ends trimmed, spaces single).
+    if (typeof input.userName !== "string") return apiError(c, 400, "invalid_name", NAME_PROBLEM_TEXT.length);
+    const userName = cleanName(input.userName);
+    const problem = nameProblem(userName);
+    if (problem) return apiError(c, 400, "invalid_name", NAME_PROBLEM_TEXT[problem]);
+    const { iconId } = input;
     if (!isIconId(iconId)) return apiError(c, 400, "invalid_icon", "Bad icon");
     const current = await characterOf(db, farmId);
     if (!current) return apiError(c, 404, "not_found", "No character yet");
@@ -107,7 +116,7 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
         .where(eq(characters.farmId, farmId));
     } catch {
       // The unique name index said no: someone else has this name.
-      return apiError(c, 409, "name_taken", "Name taken", { suggestion: await unusedName(db) });
+      return apiError(c, 409, "name_taken", TAKEN_TEXT, { suggestion: await unusedName(db) });
     }
     const body: CharacterResponse = { character: { userName, iconId, stats: toStats(current, c.get("realMonth")), date: dateOf(current.dayCount) } };
     return c.json(body);

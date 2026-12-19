@@ -1,32 +1,44 @@
-import type { Character } from "@shared/types";
+import type { Character, FarmProfile } from "@shared/types";
 import { ICON_IDS } from "@shared/icons";
 import { useState } from "react";
-import { suggestName, updateCharacter } from "../api";
+import { renameFarm, suggestFarmName, suggestName, updateCharacter } from "../api";
 import { characterIcon } from "../icons";
-import { TAKEN_MESSAGE, iconLabel } from "./CharacterScreen";
+import { iconLabel } from "./CharacterScreen";
+import NameField, { typedNameError } from "./NameField";
 
 // The Profile content, docs/specs/010-profile.md rules 2 and 3 (after the back row). Nothing
-// changes on the server until "Save changes"; the server checks the name.
+// changes on the server until a Save; the server checks the names. Spec 047: typed names, and the
+// farm's name can change here too.
 export default function ProfileScreen({
   player,
+  farm,
   onSaved,
+  onFarmSaved,
   onOffline,
 }: {
   player: Character;
+  /** Spec 047: the farm, to rename it; null before it's set up. */
+  farm?: FarmProfile | null;
   onSaved: (character: Character) => void;
+  onFarmSaved?: (farm: FarmProfile) => void;
   onOffline: () => void;
 }) {
   const [name, setName] = useState(player.userName);
   const [icon, setIcon] = useState(player.iconId);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ kind: "saved" | "taken"; text: string } | null>(null);
+  const [refusal, setRefusal] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
   const changed = name !== player.userName || icon !== player.iconId;
 
-  const reroll = async () => {
+  const [farmName, setFarmName] = useState(farm?.name ?? "");
+  const [farmRefusal, setFarmRefusal] = useState<string | null>(null);
+  const [farmSaved, setFarmSaved] = useState(false);
+  const farmChanged = !!farm && farmName !== farm.name;
+
+  const suggest = async (get: () => Promise<string>, set: (v: string) => void) => {
     setBusy(true);
-    setMessage(null);
     try {
-      setName(await suggestName());
+      set(await get());
     } catch {
       onOffline();
       return;
@@ -35,8 +47,9 @@ export default function ProfileScreen({
   };
 
   const save = async () => {
+    if (typedNameError(name)) return;
     setBusy(true);
-    setMessage(null);
+    setSaved(false);
     let result: Awaited<ReturnType<typeof updateCharacter>>;
     try {
       result = await updateCharacter(name, icon);
@@ -46,33 +59,56 @@ export default function ProfileScreen({
     }
     if ("saved" in result) {
       onSaved(result.saved);
-      setMessage({ kind: "saved", text: "Saved." });
-    } else {
-      if (result.taken) setName(result.taken);
-      else await reroll();
-      setMessage({ kind: "taken", text: TAKEN_MESSAGE });
-    }
+      setName(result.saved.userName);
+      setSaved(true);
+    } else setRefusal(result.refused);
     setBusy(false);
   };
 
+  const saveFarmName = async () => {
+    if (typedNameError(farmName)) return;
+    setBusy(true);
+    setFarmSaved(false);
+    let result: Awaited<ReturnType<typeof renameFarm>>;
+    try {
+      result = await renameFarm(farmName);
+    } catch {
+      onOffline();
+      return;
+    }
+    if ("saved" in result) {
+      onFarmSaved?.(result.saved);
+      setFarmName(result.saved.name);
+      setFarmSaved(true);
+    } else setFarmRefusal(result.refused);
+    setBusy(false);
+  };
+
+  const primary = "min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-6 text-base font-semibold text-white active:bg-peach-500 disabled:opacity-50";
+
   return (
     <section className="flex flex-col items-center gap-4 text-center">
-      <div className="flex flex-col items-center gap-2">
-        <p aria-live="polite" aria-label="Your name" className="text-2xl font-semibold text-peach-600">
-          {name}
-        </p>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={reroll}
-          className="min-h-11 min-w-11 rounded-xl border-2 border-peach-600 bg-white px-5 font-semibold text-peach-600 disabled:opacity-50"
-        >
-          New name
-        </button>
-      </div>
-      {message && (
-        <p role={message.kind === "saved" ? "status" : "alert"} className="text-peach-600">
-          {message.text}
+      <NameField
+        id="profile-name"
+        label="Your name"
+        value={name}
+        onChange={(v) => {
+          setName(v);
+          setRefusal(null);
+          setSaved(false);
+        }}
+        onDice={() => void suggest(suggestName, (v) => {
+          setName(v);
+          setRefusal(null);
+          setSaved(false);
+        })}
+        diceLabel="Suggest a name"
+        busy={busy}
+        refusal={refusal}
+      />
+      {saved && (
+        <p role="status" className="text-peach-600">
+          Saved.
         </p>
       )}
       <ul aria-label="Pick your icon" className="grid w-full grid-cols-4 gap-2">
@@ -84,7 +120,7 @@ export default function ProfileScreen({
               aria-label={iconLabel(id)}
               onClick={() => {
                 setIcon(id);
-                setMessage(null);
+                setSaved(false);
               }}
               className={`block min-h-11 min-w-11 w-full overflow-hidden rounded-2xl ring-offset-2 ${
                 icon === id ? "ring-4 ring-peach-600" : "ring-1 ring-peach-100"
@@ -95,14 +131,45 @@ export default function ProfileScreen({
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        disabled={busy || !changed}
-        onClick={save}
-        className="min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-6 text-base font-semibold text-white active:bg-peach-500 disabled:opacity-50"
-      >
+      <button type="button" disabled={busy || !changed || typedNameError(name) !== null || refusal !== null} onClick={save} className={primary}>
         Save changes
       </button>
+      {farm && (
+        // Spec 047: the farm's name.
+        <div className="mt-4 flex w-full flex-col gap-3 border-t border-bark/10 pt-4">
+          <NameField
+            id="profile-farm-name"
+            label="Your farm's name"
+            value={farmName}
+            onChange={(v) => {
+              setFarmName(v);
+              setFarmRefusal(null);
+              setFarmSaved(false);
+            }}
+            onDice={() => void suggest(suggestFarmName, (v) => {
+              setFarmName(v);
+              setFarmRefusal(null);
+              setFarmSaved(false);
+            })}
+            diceLabel="Suggest a farm name"
+            busy={busy}
+            refusal={farmRefusal}
+          />
+          {farmSaved && (
+            <p role="status" className="text-peach-600">
+              Farm name saved.
+            </p>
+          )}
+          <button
+            type="button"
+            disabled={busy || !farmChanged || typedNameError(farmName) !== null || farmRefusal !== null}
+            onClick={saveFarmName}
+            className={primary}
+          >
+            Save farm name
+          </button>
+        </div>
+      )}
     </section>
   );
 }

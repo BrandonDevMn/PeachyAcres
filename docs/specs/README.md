@@ -67,7 +67,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [044 Plots](044-plots.md) | Built (on-device check pending) |
 | [045 The carpenter and barns](045-carpenter-and-barns.md) | Draft |
 | [046 Peachyville as a grid](046-town-grid.md) | Built (on-device check pending) |
-| [047 Typed names](047-typed-names.md) | Draft |
+| [047 Typed names](047-typed-names.md) | Built (on-device check pending) |
 
 ## Process
 

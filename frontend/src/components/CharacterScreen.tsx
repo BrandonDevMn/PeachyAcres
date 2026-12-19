@@ -2,11 +2,10 @@ import { ICON_IDS } from "@shared/icons";
 import { useEffect, useState } from "react";
 import { saveCharacter, suggestName } from "../api";
 import { characterIcon } from "../icons";
+import NameField, { typedNameError } from "./NameField";
 
 // Character creation, docs/specs/003-character-creation.md. Shown to a signed-in farm that has
-// no character yet. The server makes every name; the player only rerolls and picks an icon.
-
-export const TAKEN_MESSAGE = "That name was just taken. Here is a new one.";
+// no character yet. Since spec 047 the player types a name or takes the dice's suggestion.
 
 /** "plague-doctor" -> "Plague doctor", for the icon's accessible name. */
 export function iconLabel(id: string): string {
@@ -18,11 +17,12 @@ export default function CharacterScreen({ onDone, onOffline }: { onDone: () => v
   const [name, setName] = useState<string | null>(null);
   const [icon, setIcon] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  // Spec 047: the server's refusal of the name, until it changes.
+  const [refusal, setRefusal] = useState<string | null>(null);
 
   const reroll = async () => {
     setBusy(true);
-    setMessage(null);
+    setRefusal(null);
     try {
       setName(await suggestName());
     } catch {
@@ -38,9 +38,9 @@ export default function CharacterScreen({ onDone, onOffline }: { onDone: () => v
   }, []);
 
   const save = async () => {
-    if (!name || !icon) return;
+    if (!name || !icon || typedNameError(name)) return;
     setBusy(true);
-    setMessage(null);
+    setRefusal(null);
     let result: Awaited<ReturnType<typeof saveCharacter>>;
     try {
       result = await saveCharacter(name, icon);
@@ -52,9 +52,7 @@ export default function CharacterScreen({ onDone, onOffline }: { onDone: () => v
       onDone();
       return;
     }
-    if (result.taken) setName(result.taken);
-    else await reroll();
-    setMessage(TAKEN_MESSAGE);
+    setRefusal(result.refused);
     setBusy(false);
   };
 
@@ -66,24 +64,19 @@ export default function CharacterScreen({ onDone, onOffline }: { onDone: () => v
         // Spec 034 rule 3: your choice, big.
         <img data-testid="chosen" src={characterIcon(icon)} alt="" width={128} height={128} className="h-32 w-32 rounded-3xl bg-peach-100 shadow-md" />
       )}
-      <div className="flex flex-col items-center gap-2">
-        <p aria-live="polite" aria-label="Your name" className="text-2xl font-semibold text-peach-600">
-          {name ?? <span data-testid="name-placeholder" className="inline-block h-7 w-48 animate-pulse rounded-lg bg-peach-100 align-middle" />}
-        </p>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={reroll}
-          className="min-h-11 min-w-11 rounded-xl border-2 border-peach-600 bg-white px-5 font-semibold text-peach-600 disabled:opacity-50"
-        >
-          New name
-        </button>
-      </div>
-      {message && (
-        <p role="alert" className="text-peach-600">
-          {message}
-        </p>
-      )}
+      <NameField
+        id="character-name"
+        label="Your name"
+        value={name}
+        onChange={(v) => {
+          setName(v);
+          setRefusal(null);
+        }}
+        onDice={() => void reroll()}
+        diceLabel="Suggest a name"
+        busy={busy}
+        refusal={refusal}
+      />
       <ul aria-label="Pick your icon" className="grid w-full grid-cols-4 gap-2">
         {ICON_IDS.map((id) => (
           <li key={id}>
@@ -111,7 +104,7 @@ export default function CharacterScreen({ onDone, onOffline }: { onDone: () => v
       <div data-testid="setup-action" className="sticky bottom-[calc(-1*(env(safe-area-inset-bottom)+1rem))] -mx-4 w-[calc(100%+2rem)] bg-cream px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-2">
         <button
           type="button"
-          disabled={busy || !name || !icon}
+          disabled={busy || !name || !icon || typedNameError(name) !== null || refusal !== null}
           onClick={save}
           className="min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-6 text-base font-semibold text-white active:bg-peach-500 disabled:opacity-50"
         >

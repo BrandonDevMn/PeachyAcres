@@ -565,7 +565,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           ) : page === "inventory" ? (
             <InventoryGrid onOffline={goOffline} onItems={showItems} onGo={go} />
           ) : page === "profile" ? (
-            <ProfileScreen player={player!} onSaved={setPlayer} onOffline={goOffline} />
+            <ProfileScreen player={player!} farm={farm} onSaved={setPlayer} onFarmSaved={setFarm} onOffline={goOffline} />
           ) : page === "settings" ? (
             <SettingsScreen onInfo={() => go("info")} onDeleted={onDeleted} onOffline={goOffline} />
           ) : page === "info" ? (
