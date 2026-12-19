@@ -46,14 +46,15 @@ describe("AC-1: For sale, above the Gold line", () => {
     expect(row).toHaveTextContent(name);
     expect(row).toHaveTextContent("Starter");
     expect(row!.querySelector("img")?.getAttribute("src")).toBe(`/icons/item-${itemId}.png`);
-    expect(screen.getByRole("heading", { name: "For sale" }).compareDocumentPosition(screen.getByTestId("gold"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    // Spec 033 rule 2: Buy comes before Sell.
+    expect(screen.getByRole("heading", { name: "Buy" }).compareDocumentPosition(screen.getByRole("heading", { name: "Sell" }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  it("an older server without stock shows no For sale section", async () => {
+  it("an older server without stock shows no Buy section", async () => {
     fakeServer("gill", { items: [] });
     render(<MerchantScreen merchant={GILL_MCREEL} onOffline={() => {}} />);
     await screen.findByText(GILL_MCREEL.empty);
-    expect(screen.queryByRole("heading", { name: "For sale" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Buy" })).not.toBeInTheDocument();
   });
 });
 
@@ -68,7 +69,6 @@ describe("AC-2: taking one free", () => {
     await waitFor(() => expect(within(row!).getByText("You have one")).toBeInTheDocument());
     expect(within(row!).queryByRole("button")).not.toBeInTheDocument();
     expect(screen.getByTestId("merchant-says")).toHaveTextContent("A fine pick! Be gentle with the rocks.");
-    expect(screen.getByTestId("gold")).toHaveTextContent("10");
     expect(server.buys).toEqual([{ itemId: "pickaxe" }]);
   });
 
@@ -105,7 +105,7 @@ describe("AC-3: you already have one", () => {
     await waitFor(() => expect(offline).toHaveBeenCalled());
     fakeServer("rocky", { items: [], stock: [{ itemId: "pickaxe", price: 25 }] });
     render(<MerchantScreen merchant={ROCKY_MCPEBBLE} onOffline={() => {}} />);
-    // Spec 030: priced items offer Buy 1 and Buy 5, greyed out without the Gold.
-    expect(await screen.findByRole("button", { name: "Buy 1 (25 Gold)" })).toBeDisabled();
+    // Spec 030 and 033: priced items have − / + and a total, greyed out without the Gold.
+    expect(await screen.findByRole("button", { name: "Buy 1 for 25 Gold" })).toBeDisabled();
   });
 });

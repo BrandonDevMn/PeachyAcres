@@ -81,14 +81,15 @@ describe("AC-5: the Inventory menu", () => {
 });
 
 describe("AC-6: the grid", () => {
-  it("shows Gold with 10 and Fishing pole with 1, with icons and names, from the server", async () => {
+  it("shows Fishing pole with 1, with its icon and name, from the server (Gold is in the HUD)", async () => {
     const fetchMock = await inInventory();
     const grid = await screen.findByRole("list", { name: "Your items" });
     const tiles = within(grid).getAllByRole("listitem");
-    expect(tiles.map((t) => t.textContent)).toEqual(["10Gold", "1Fishing pole"]);
-    expect(tiles.map((t) => t.querySelector("img")?.getAttribute("src"))).toEqual(["/icons/item-gold.png", "/icons/item-fishing-pole.png"]);
+    // Spec 033 rule 5: Gold shows in the HUD, not as a tile; tiles open a sheet.
+    expect(tiles.map((t) => t.textContent)).toEqual(["1Fishing pole"]);
+    expect(tiles.map((t) => t.querySelector("img")?.getAttribute("src"))).toEqual(["/icons/item-fishing-pole.png"]);
     expect(grid.className).toContain("grid-cols-3");
-    expect(within(grid).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(grid).getByRole("button", { name: "Fishing pole, 1" })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/me/inventory", expect.anything());
   });
 

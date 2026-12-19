@@ -1,6 +1,6 @@
 # 033 UX modernization, phase 3: the town, the Bag and You
 
-**Status:** Draft
+**Status:** Built (2026-12-18; on-device check pending)
 **Last updated:** 2026-12-18
 
 ## Goal
@@ -75,17 +75,23 @@ Gill, Rocky and Petunia's pages, the Bag tab, your page, Settings.
 
 ## Acceptance criteria
 
-- [ ] AC-1: Each shop shows the portrait card, the speech bubble, and Buy and Sell sections with
+- [x] AC-1: Each shop shows the portrait card, the speech bubble, and Buy and Sell sections with
       their empty lines.
-- [ ] AC-2: The quantity control stays between 1 and the limit (carried, 99, or what Gold pays
+- [x] AC-2: The quantity control stays between 1 and the limit (carried, 99, or what Gold pays
       for), the total is price × number, and the trade sends that number.
-- [ ] AC-3: A trade shows the toast, updates the HUD's Gold and the person's line.
-- [ ] AC-4: The Bag's chips filter by category; only non-empty ones show; Gold is not a tile.
-- [ ] AC-5: An item's sheet shows its facts and, for items someone buys, the price and a button
+- [x] AC-3: A trade shows the toast, updates the HUD's Gold and the person's line.
+- [x] AC-4: The Bag's chips filter by category; only non-empty ones show; Gold is not a tile.
+- [x] AC-5: An item's sheet shows its facts and, for items someone buys, the price and a button
       to that shop; a failed price read leaves the price out.
-- [ ] AC-6: Your page shows the character card; Settings has About and Account groups.
-- [ ] AC-7: Buttons are 44 x 44 or larger; VoiceOver names the quantity controls ("Fewer
+- [x] AC-6: Your page shows the character card; Settings has About and Account groups.
+- [x] AC-7: Buttons are 44 x 44 or larger; VoiceOver names the quantity controls ("Fewer
       Trout", "More Trout", "3 Trout"); coverage thresholds hold.
+
+## Notes from building
+
+- Approved by the user on 2026-12-18.
+- Tests: `frontend/tests/ux-town-bag-you.test.tsx`; the shop and Bag tests of specs 008, 023,
+  026, 027 and 030 now use the − / + control and the HUD's Gold.
 
 ## Open questions
 

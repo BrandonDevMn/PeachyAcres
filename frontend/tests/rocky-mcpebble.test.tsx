@@ -81,11 +81,12 @@ describe("AC-2: what Rocky says", () => {
       { itemId: "stone", quantity: 3 },
       { itemId: "frost-sapphire", quantity: 1 },
     ]);
-    render(<MerchantScreen merchant={ROCKY_MCPEBBLE} onOffline={() => {}} />);
+    const onToast = vi.fn();
+    render(<MerchantScreen merchant={ROCKY_MCPEBBLE} onOffline={() => {}} onToast={onToast} />);
     const rows = within(await screen.findByRole("list", { name: "Your rocks" })).getAllByRole("listitem");
     expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Stone ×3", "Frost Sapphire ×1"]);
-    await userEvent.click(within(rows[1]!).getByRole("button", { name: "Sell all (50 Gold)" }));
-    await waitFor(() => expect(screen.getByTestId("gold")).toHaveTextContent("60"));
+    await userEvent.click(within(rows[1]!).getByRole("button", { name: "Sell 1 for 50 Gold" }));
+    await waitFor(() => expect(onToast).toHaveBeenCalledWith({ icon: "/icons/item-gold.png", text: "+50 Gold" }));
     expect(screen.getByTestId("merchant-says")).toHaveTextContent("Never take a good rock for granite!");
   });
 });

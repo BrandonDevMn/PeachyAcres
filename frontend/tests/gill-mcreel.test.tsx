@@ -121,11 +121,12 @@ describe("AC-7: only the fish you carry", () => {
     expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveTextContent("Trout ×3");
     expect(rows[0]).toHaveTextContent("5 Gold each");
-    expect(within(rows[0]!).getByRole("button", { name: "Sell 1" })).toBeInTheDocument();
-    expect(within(rows[0]!).getByRole("button", { name: "Sell all (15 Gold)" })).toBeInTheDocument();
+    // Spec 033 rule 3: − / + with one total button, and an All shortcut.
+    expect(within(rows[0]!).getByRole("button", { name: "Sell 1 for 5 Gold" })).toBeInTheDocument();
+    expect(within(rows[0]!).getByRole("button", { name: "All Trout" })).toBeInTheDocument();
     expect(rows[1]).toHaveTextContent("Bloom Bass ×2");
-    expect(within(rows[1]!).getByRole("button", { name: "Sell all (40 Gold)" })).toBeInTheDocument();
-    expect(screen.getByTestId("gold")).toHaveTextContent("10");
+    expect(within(rows[1]!).getByRole("button", { name: "Sell 1 for 20 Gold" })).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByTestId("hud-gold")).toHaveAccessibleName("10 gold");
     expect(screen.queryByText(/Fishing pole/)).not.toBeInTheDocument();
     for (const b of within(list).getAllByRole("button")) expect(b.className).toContain("min-h-11");
   });
@@ -145,13 +146,15 @@ describe("AC-8: after a sale", () => {
       { itemId: "trout", quantity: 3 },
     ]);
     await atGill();
-    await userEvent.click(await screen.findByRole("button", { name: "Sell 1" }));
-    await waitFor(() => expect(screen.getByTestId("gold")).toHaveTextContent("15"));
+    const gold = () => within(screen.getByRole("banner")).getByTestId("hud-gold");
+    await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Gold" }));
+    await waitFor(() => expect(gold()).toHaveAccessibleName("15 gold"));
     expect(screen.getByTestId("merchant-says")).toHaveTextContent(CATCHPHRASE);
-    expect(screen.getByRole("listitem")).toHaveTextContent("Trout ×2");
-    await userEvent.click(screen.getByRole("button", { name: "Sell all (10 Gold)" }));
+    expect(within(screen.getByRole("list", { name: "Your fish" })).getByRole("listitem")).toHaveTextContent("Trout ×2");
+    await userEvent.click(screen.getByRole("button", { name: "All Trout" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sell 2 for 10 Gold" }));
     expect(await screen.findByText(NO_FISH)).toBeInTheDocument();
-    expect(screen.getByTestId("gold")).toHaveTextContent("25");
+    expect(gold()).toHaveAccessibleName("25 gold");
     expect(server.sales).toEqual([
       { itemId: "trout", quantity: 1 },
       { itemId: "trout", quantity: 2 },
@@ -162,7 +165,7 @@ describe("AC-8: after a sale", () => {
     const server = fakeServer([{ itemId: "trout", quantity: 3 }]);
     await atGill();
     server.refuse = true;
-    await userEvent.click(await screen.findByRole("button", { name: "Sell 1" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Gold" }));
     expect(await screen.findByText(NO_FISH)).toBeInTheDocument();
   });
 
@@ -170,7 +173,7 @@ describe("AC-8: after a sale", () => {
     const server = fakeServer([{ itemId: "trout", quantity: 3 }]);
     await atGill();
     server.failSale = true;
-    await userEvent.click(await screen.findByRole("button", { name: "Sell 1" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Gold" }));
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
     const offline = vi.fn();
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 500 })));

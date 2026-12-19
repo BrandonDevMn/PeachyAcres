@@ -1,0 +1,62 @@
+import { CROPS } from "@shared/crops";
+import type { ItemId } from "@shared/items";
+import { PONDS } from "@shared/ponds";
+import type { Month } from "@shared/types";
+import { TUNNELS } from "@shared/tunnels";
+import { MONTH_NAMES } from "./calendar";
+
+// What the Bag says about an item, docs/specs/033-ux-town-bag-you.md rules 5 and 6. Everything
+// here comes from the shared lists (ponds, tunnels, crops); nothing is made up. Prices are not
+// here: the item's sheet asks the shop that buys it.
+
+export const CATEGORIES = ["tools", "fish", "stone", "seeds", "crops"] as const;
+export type Category = (typeof CATEGORIES)[number];
+
+export const CATEGORY_NAME: Record<Category | "all", string> = {
+  all: "All",
+  tools: "Tools",
+  fish: "Fish",
+  stone: "Stone and jewels",
+  seeds: "Seeds",
+  crops: "Crops",
+};
+
+const TOOLS: Partial<Record<ItemId, string>> = {
+  "fishing-pole": "From Gill McReel",
+  pickaxe: "From Rocky McPebble",
+  "watering-can": "From Petunia McSprout",
+};
+
+const month = (m: Month) => MONTH_NAMES[m];
+
+/** An item's category, or null for Gold (the HUD shows it). */
+export function categoryOf(id: ItemId): Category | null {
+  if (id === "gold") return null;
+  if (id in TOOLS) return "tools";
+  if (id === "trout" || PONDS.some((p) => p.fish === id)) return "fish";
+  if (id === "stone" || TUNNELS.some((t) => t.jewel === id)) return "stone";
+  if (CROPS.some((c) => c.seed === id)) return "seeds";
+  return "crops";
+}
+
+/** Where an item comes from, in a short line. */
+export function originOf(id: ItemId): string {
+  const tool = TOOLS[id];
+  if (tool) return tool;
+  if (id === "trout") return "Caught at every season's pond";
+  const pond = PONDS.find((p) => p.fish === id);
+  if (pond) return `Caught at ${pond.name} in ${month(pond.month)}`;
+  if (id === "stone") return "Found in every season's tunnel";
+  const tunnel = TUNNELS.find((t) => t.jewel === id);
+  if (tunnel) return `Found in ${tunnel.name} in ${month(tunnel.month)}`;
+  const seed = CROPS.find((c) => c.seed === id);
+  if (seed) return `Petunia sells these in ${month(seed.month)}`;
+  const crop = CROPS.find((c) => c.id === id)!;
+  return `Grows in ${month(crop.month)}`;
+}
+
+/** Who might buy an item; the shop's own answer says whether and for how much. */
+export function buyerOf(id: ItemId): "gill" | "rocky" | "petunia" | null {
+  const category = categoryOf(id);
+  return category === "fish" ? "gill" : category === "stone" ? "rocky" : category === "crops" ? "petunia" : null;
+}

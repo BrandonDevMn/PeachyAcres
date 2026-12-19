@@ -7,6 +7,8 @@ export interface Merchant {
   id: "gill" | "rocky" | "petunia";
   name: string;
   portrait: PersonIcon;
+  /** What they do, under their name (spec 033 rule 1; the same words as Peachyville's rows). */
+  tagline: string;
   greetings: readonly string[];
   catchphrase: string;
   /** Shown when the player carries nothing they buy. */
@@ -23,6 +25,7 @@ export const GILL_MCREEL: Merchant = {
   id: "gill",
   name: "Gill McReel",
   portrait: "gill",
+  tagline: "Buys anything with fins",
   greetings: [
     "Ahoy! Did I ever tell you about the fish bigger than the town hall?",
     "Fins? I'll buy 'em. Don't ask what for.",
@@ -39,6 +42,7 @@ export const ROCKY_MCPEBBLE: Merchant = {
   id: "rocky",
   name: "Rocky McPebble",
   portrait: "rocky",
+  tagline: "Buys stone and jewels",
   greetings: [
     "Careful where you step! That pebble has feelings.",
     "Have you met Gerald? He's a pebble. He's a little shy.",
@@ -55,6 +59,7 @@ export const PETUNIA_MCSPROUT: Merchant = {
   id: "petunia",
   name: "Petunia McSprout",
   portrait: "petunia",
+  tagline: "Sells seeds, buys crops",
   greetings: [
     "Have you met Gordon? He's my prize pumpkin. Say hello, Gordon!",
     "Psst! The carrots say the radishes are seeing each other.",

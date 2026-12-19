@@ -281,7 +281,6 @@ describe("AC-9: the trout in the inventory", () => {
     await userEvent.click(screen.getByRole("button", { name: "Bag" }));
     const tiles = await screen.findAllByRole("listitem");
     expect(tiles.map((t) => t.textContent)).toEqual([
-      expect.stringContaining("Gold"),
       expect.stringContaining("Fishing pole"),
       expect.stringContaining("Trout"),
       expect.stringContaining("Bloom Bass"),

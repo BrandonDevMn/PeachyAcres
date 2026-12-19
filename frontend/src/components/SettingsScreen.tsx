@@ -30,6 +30,8 @@ export default function SettingsScreen({
 
   return (
     <>
+      {/* Spec 033 rule 9: About, then Account. */}
+      <h2 className="font-rounded text-lg font-bold">About</h2>
       <MenuItemRow iconSrc={menuIcon("settings")} name="Info" description="Build details" onClick={onInfo} />
       <a
         href={SOURCE_CODE_URL}
@@ -46,13 +48,18 @@ export default function SettingsScreen({
           ›
         </span>
       </a>
+      <h2 className="mt-4 font-rounded text-lg font-bold">Account</h2>
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        className="mt-4 min-h-11 min-w-11 w-full rounded-xl border-2 border-red-700 bg-white px-6 font-semibold text-red-700 active:bg-red-50"
+        aria-describedby="delete-line"
+        className="min-h-11 min-w-11 w-full rounded-xl border-2 border-red-700 bg-white px-6 font-semibold text-red-700 active:bg-red-50"
       >
         Delete my character
       </button>
+      <p id="delete-line" className="text-center text-sm text-bark/70">
+        Erases your character, farm and backpack.
+      </p>
       {confirming && (
         <ConfirmDialog
           title="Delete everything?"

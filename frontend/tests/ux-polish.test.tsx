@@ -42,7 +42,7 @@ function fakeServer(server: Server = {}) {
     if (url === "/api/v1/me/farm") return Response.json({ farm: server.farm === undefined ? { name: "Oak Acres", iconId: "cottage" } : server.farm });
     if (url === "/api/v1/me/inventory") {
       if (server.inventoryDelay) await server.inventoryDelay;
-      return Response.json({ items: [{ itemId: "gold", quantity: 10 }] });
+      return Response.json({ items: [{ itemId: "gold", quantity: 10 }, { itemId: "trout", quantity: 1 }] });
     }
     if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
     throw new Error(`unexpected ${url}`);
@@ -180,7 +180,7 @@ describe("AC-4: the backpack opens filled", () => {
     await screen.findByRole("heading", { name: "Crossroads" });
     await waitFor(() => expect(fetchMock.mock.calls.filter(([u]) => u === "/api/v1/me/inventory")).toHaveLength(1));
     await userEvent.click(screen.getByRole("button", { name: "Bag" }));
-    expect(await screen.findByText("Gold")).toBeInTheDocument();
+    expect(await screen.findByRole("list", { name: "Your items" })).toBeInTheDocument();
     expect(fetchMock.mock.calls.filter(([u]) => u === "/api/v1/me/inventory")).toHaveLength(2);
     expect(screen.queryByText(/Opening your backpack/)).not.toBeInTheDocument();
   });
@@ -195,7 +195,7 @@ describe("AC-4: the backpack opens filled", () => {
     expect(loading).toHaveAttribute("aria-busy", "true");
     expect(within(loading).getAllByRole("listitem")).toHaveLength(3);
     act(() => release());
-    expect(await screen.findByText("Gold")).toBeInTheDocument();
+    expect(await screen.findByRole("list", { name: "Your items" })).toBeInTheDocument();
   });
 
   it("if the early load failed, opening the backpack tries again", async () => {
@@ -212,7 +212,7 @@ describe("AC-4: the backpack opens filled", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
     await userEvent.click(screen.getByRole("button", { name: "Bag" }));
-    expect(await screen.findByText("Gold")).toBeInTheDocument();
+    expect(await screen.findByRole("list", { name: "Your items" })).toBeInTheDocument();
   });
 });
 

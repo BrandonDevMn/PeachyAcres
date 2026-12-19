@@ -9,7 +9,7 @@ import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
 import { BACK_TO, PAGES, farmMenu, pondMenu, tunnelMenu, type Page } from "./menus";
 import { pondFor } from "@shared/ponds";
-import { farmIcon, itemIcon, menuIcon, personIcon } from "./icons";
+import { characterIcon, farmIcon, itemIcon, menuIcon, personIcon } from "./icons";
 import ShareButton from "./components/ShareButton";
 import ActivityScreen from "./components/ActivityScreen";
 import MerchantScreen from "./components/MerchantScreen";
@@ -387,6 +387,20 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         <section className="flex flex-col gap-3">
           {page === "player" ? (
             <>
+              {/* Spec 033 rule 7: the character card. */}
+              <div data-testid="character-card" className="flex items-center gap-4 rounded-2xl bg-card p-4 shadow-sm">
+                <img src={characterIcon(player!.iconId)} alt="" width={96} height={96} className="h-24 w-24 shrink-0 rounded-2xl bg-peach-100" />
+                <div className="min-w-0 flex flex-col gap-1">
+                  <p className="truncate font-rounded text-xl font-bold">{player!.userName}</p>
+                  {farm && (
+                    <p className="flex min-w-0 items-center gap-1.5 text-sm">
+                      <img src={farmIcon(farm.iconId)} alt="" width={24} height={24} className="h-6 w-6 shrink-0 rounded bg-peach-100" />
+                      <span className="truncate">{farm.name}</span>
+                    </p>
+                  )}
+                  {player!.date && <p className="text-sm text-bark/70">Day {player!.date.dayCount + 1} on the farm</p>}
+                </div>
+              </div>
               <ul aria-label="Your things" className="flex flex-col gap-3">
                 <li>
                   <MenuItemRow
@@ -442,7 +456,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               <p className="pt-1 text-center text-sm text-stone-600">A new tunnel opens each season.</p>
             </>
           ) : page === "inventory" ? (
-            <InventoryGrid onOffline={goOffline} onItems={showItems} />
+            <InventoryGrid onOffline={goOffline} onItems={showItems} onGo={go} />
           ) : page === "profile" ? (
             <ProfileScreen player={player!} onSaved={setPlayer} onOffline={goOffline} />
           ) : page === "settings" ? (
@@ -469,6 +483,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               month={player!.date?.month}
               onItems={showItems}
               onOffline={goOffline}
+              onToast={showToast}
             />
           ) : page === "farm" ? (
             <>
