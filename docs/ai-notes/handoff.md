@@ -58,6 +58,9 @@ Last updated: 2026-12-19, end of the session. Update this file at the end of eve
   only Run works. New characters start with nothing (no Gold, no tools); all five tools are free
   starters (pole Gill, pickaxe Rocky, can Petunia, axe Timber, sword Marnie). Existing characters
   kept what they had.
+- **Spec 042 (Draft, 2026-12-18):** monthly blessings ("Blessing of {Month}"). The month list and
+  "+10 points" are decided; the user said "for right now just update specs". Open questions are in
+  the spec. No code yet.
 - **No more version numbers** (spec 009): builds are identified by an automatic stamp (build time
   + short commit) on Settings > Info. Latest work: Settings (Info, Source code link, Delete my
   character). API moved to /api/v1 with error codes and compatibility rules (spec 011, see
