@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { plotsOf } from "./helpers/fakePlots";
 import App, { CALM_NIGHT_MS, NIGHT_MS } from "../src/App";
 import { dateFromDayCount } from "../src/calendar";
 import { ALL_ICONS } from "../src/icons";
@@ -26,6 +27,7 @@ function fakeServer(start: Partial<Server> = {}): Server {
       if (url === "/api/v1/me/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
       if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
       if (url === "/api/v1/me/inventory") return Response.json({ items: [] });
+      if (url === "/api/v1/me/plots") return Response.json(plotsOf([]));
       if (url === "/api/v1/me/field")
         return Response.json({ slots: Array.from({ length: 10 }, (_, i) => ({ slot: i + 1, crop: null, wateredDays: 0, wateredToday: false, ripe: false })) });
       if (url === "/api/v1/me/sleep" && init?.method === "POST") {
@@ -58,7 +60,7 @@ describe("AC-1: the Sleep row", () => {
   it("shows on the farm page with the bed icon; the pop-up mentions sleep", async () => {
     fakeServer();
     await atFarm();
-    const row = within(screen.getByRole("list", { name: "Farm" })).getAllByRole("button")[0]!; // then the Mailbox (spec 043)
+    const row = within(screen.getByRole("list", { name: "Farm" })).getAllByRole("button")[1]!; // after Plots (spec 044), then the Mailbox (spec 043)
     expect(row).toHaveTextContent("Sleep");
     expect(row).toHaveTextContent("Rest until tomorrow");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-sleep.png");

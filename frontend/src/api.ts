@@ -21,7 +21,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import type { InventoryItem } from "@shared/items";
@@ -218,8 +218,9 @@ export async function buyFrom(
 
 // The field, docs/specs/029-farming.md.
 
-export async function getField(): Promise<FieldResponse["slots"]> {
-  const res = await apiFetch("/me/field");
+/** A plot's 10 slots (spec 044: plot 1 is the house's, and today's field). */
+export async function getField(plot = 1): Promise<FieldResponse["slots"]> {
+  const res = await apiFetch(plot === 1 ? "/me/field" : `/me/field?plot=${plot}`);
   if (!res.ok) throw new Error(`Field failed: ${res.status}`);
   return ((await res.json()) as FieldResponse).slots;
 }
@@ -234,9 +235,27 @@ async function fieldAction<T>(path: string, body: unknown): Promise<FieldResult<
   return { kind: "done", result: (await res.json()) as T };
 }
 
-export const plantSlot = (slot: number) => fieldAction<PlantingResponse>("plantings", { slot });
-export const waterSlots = (slot?: number) => fieldAction<WateringResponse>("waterings", slot === undefined ? {} : { slot });
-export const harvestSlot = (slot: number) => fieldAction<HarvestResponse>("harvests", { slot });
+/** Spec 044: the body names the plot only when it isn't plot 1 (old servers ignore it). */
+const onPlot = (plot: number) => (plot === 1 ? {} : { plot });
+export const plantSlot = (slot: number, plot = 1) => fieldAction<PlantingResponse>("plantings", { slot, ...onPlot(plot) });
+export const waterSlots = (slot?: number, plot = 1) => fieldAction<WateringResponse>("waterings", { ...(slot === undefined ? {} : { slot }), ...onPlot(plot) });
+export const harvestSlot = (slot: number, plot = 1) => fieldAction<HarvestResponse>("harvests", { slot, ...onPlot(plot) });
+
+// Plots, docs/specs/044-plots.md.
+
+export async function getPlots(): Promise<PlotsResponse> {
+  const res = await apiFetch("/me/plots");
+  if (!res.ok) throw new Error(`Plots failed: ${res.status}`);
+  return (await res.json()) as PlotsResponse;
+}
+
+/** Buy the next plot, named so a repeated tap can't buy two: the new list and Bag, or the refusal. */
+export async function buyPlot(plot: number): Promise<{ kind: "bought"; answer: PlotPurchaseResponse } | { kind: "refused"; message: string }> {
+  const res = await post("/me/plots", { plot });
+  if (res.status === 409) return { kind: "refused", message: ((await res.json()) as ApiErrorBody).error.message };
+  if (!res.ok) throw new Error(`Plot purchase failed: ${res.status}`);
+  return { kind: "bought", answer: (await res.json()) as PlotPurchaseResponse };
+}
 
 /** A pickaxe swing in a tunnel (spec 025): the result, or why the server said no. */
 export type SwingResult =

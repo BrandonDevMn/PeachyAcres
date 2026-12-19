@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Character, FarmProfile, GameDate } from "@shared/types";
-import { InBattleError, getBattle, getMail, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getField, getHealth, getInventory, getSession, prefetchInventory } from "./api";
-import type { Battle, FieldSlot } from "@shared/types";
+import { InBattleError, getBattle, getMail, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import type { Battle } from "@shared/types";
 import type { InventoryItem } from "@shared/items";
 import { TAB_ROOT, hidesTabs, tabOf, type Tab } from "./tabs";
-import { farmSubtitle, goldOf, todayLines } from "./home";
+import { type FarmCounts, farmSubtitle, goldOf, plotStatus, todayLines, totalOf } from "./home";
 import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
-import { BACK_TO, PAGES, farmMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
+import { BACK_TO, PAGES, farmMenu, plotMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
 import { pondFor } from "@shared/ponds";
-import { characterIcon, enemyIcon, farmIcon, itemIcon, menuIcon, personIcon } from "./icons";
+import { characterIcon, enemyIcon, farmIcon, fieldIcon, itemIcon, menuIcon, personIcon } from "./icons";
 import ShareButton from "./components/ShareButton";
 import Wordmark from "./components/Wordmark";
 import ActivityScreen from "./components/ActivityScreen";
@@ -19,7 +19,8 @@ import { NewsBoardScreen } from "./components/NewsBoardScreen";
 import CommunityScreen from "./components/CommunityScreen";
 import MailboxScreen from "./components/MailboxScreen";
 import { BONNIE } from "./community";
-import FieldScreen, { forgetField } from "./components/FieldScreen";
+import FieldScreen, { FarmBanner, forgetField } from "./components/FieldScreen";
+import PlotsScreen from "./components/PlotsScreen";
 import { fishingAt, foragingAt, miningAt } from "./activities";
 import { GILL_MCREEL, MARNIE_MCKEEPSAKE, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE, TIMBER_MCSTUMP } from "./merchants";
 import { woodlandFor } from "@shared/woodlands";
@@ -88,15 +89,17 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [farm, setFarm] = useState<FarmProfile | null>(null);
   // Spec 022: sleeping at the farm. confirm (the sheet), night (the cover), morning (new date).
   const [sleepStep, setSleepStep] = useState<null | "confirm" | "night" | GameDate>(null);
-  // Spec 034 rule 5: the field as the sleep sheet opens, for its warnings.
-  const [sleepField, setSleepField] = useState<FieldSlot[] | null>(null);
+  // Spec 034 rule 5: the farm as the sleep sheet opens, for its warnings (every plot, spec 044).
+  const [sleepField, setSleepField] = useState<FarmCounts | null>(null);
   const askToSleep = () => {
     setSleepField(null);
     setSleepStep("confirm");
-    getField()
-      .then((f) => setSleepField(Array.isArray(f) ? f : null))
+    getPlots()
+      .then((p) => setSleepField(Array.isArray(p?.plots) ? totalOf(p.plots) : null))
       .catch(() => {});
   };
+  // Spec 044: the plot page that's open.
+  const [plot, setPlot] = useState(1);
   // Spec 031 rule 4: four tabs, each on its own page.
   const [tab, setTab] = useState<Tab>("explore");
   const [pages, setPages] = useState<Record<Tab, Page>>(TAB_ROOT);
@@ -106,7 +109,9 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [direction, setDirection] = useState<"push" | "pop" | "fade">("push");
   // Spec 031 rules 3 and 7: Gold for the HUD, and the field and backpack for the Crossroads.
   const [gold, setGold] = useState<number | null>(null);
-  const [home, setHome] = useState<{ field: FieldSlot[]; items: InventoryItem[] } | null>(null);
+  const [home, setHome] = useState<{ farm: FarmCounts; items: InventoryItem[] } | null>(null);
+  // Spec 044: every plot added up, for the Farm page's Plots row.
+  const [farmCounts, setFarmCounts] = useState<FarmCounts | null>(null);
   const showItems = useCallback((items: InventoryItem[]) => setGold(goldOf(items)), []);
   // Spec 032 rule 11: one toast at a time; a new one replaces the last.
   const [toast, setToast] = useState<(Toast & { id: number }) | null>(null);
@@ -205,10 +210,10 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   useEffect(() => {
     if (status !== "online" || page !== "crossroads") return;
     let cancelled = false;
-    Promise.all([getField(), getInventory()])
-      .then(([field, items]) => {
-        if (cancelled || !Array.isArray(field) || !Array.isArray(items)) return;
-        setHome({ field, items });
+    Promise.all([getPlots(), getInventory()])
+      .then(([plots, items]) => {
+        if (cancelled || !Array.isArray(plots?.plots) || !Array.isArray(items)) return;
+        setHome({ farm: totalOf(plots.plots), items });
         showItems(items);
       })
       .catch(() => {});
@@ -216,6 +221,14 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       cancelled = true;
     };
   }, [status, page, showItems]);
+
+  // Spec 044: the Farm page's Plots row counts every plot; a failed read leaves it plain.
+  useEffect(() => {
+    if (status !== "online" || page !== "farm") return;
+    getPlots()
+      .then((p) => setFarmCounts(Array.isArray(p?.plots) ? totalOf(p.plots) : null))
+      .catch(() => {});
+  }, [status, page]);
 
   useEffect(() => {
     if (status !== "online" || (page !== "crossroads" && page !== "farm")) return;
@@ -279,6 +292,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const config =
     page === "farm" && farm
       ? farmMenu({ name: farm.name, iconSrc: farmIcon(farm.iconId) })
+      : page === "plot"
+        ? plotMenu(plot)
       : page === "pond"
         ? pondMenu(pond)
         : page === "tunnel"
@@ -392,7 +407,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 id: "farm",
                 label: `Go to ${farm.name}`,
                 title: "Your farm",
-                subtitle: home ? farmSubtitle(home.field, month) : farm.name,
+                subtitle: home ? farmSubtitle(home.farm, month) : farm.name,
                 icon: farmIcon(farm.iconId),
                 tint: "bg-[#e4ebd6]",
                 to: "farm" as const,
@@ -432,7 +447,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 Today on the farm
               </h2>
               <ul className="flex flex-col">
-                {todayLines(home.field, home.items, month).map((line) => (
+                {todayLines(home.farm, home.items, month).map((line) => (
                   <li key={line.text}>
                     <button type="button" onClick={() => go(line.to)} className="flex min-h-11 min-w-11 w-full items-center justify-between gap-2 text-left">
                       <span>{line.text}</span>
@@ -594,21 +609,43 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               onOffline={goOffline}
               onToast={showToast}
             />
+          ) : page === "plots" ? (
+            <PlotsScreen
+              gold={gold}
+              onOpen={(n) => {
+                setPlot(n);
+                go("plot");
+              }}
+              onItems={showItems}
+              onOffline={goOffline}
+              onToast={showToast}
+            />
+          ) : page === "plot" ? (
+            // Spec 029's field, one plot at a time (spec 044). Re-made after sleeping, so the new day shows.
+            <FieldScreen
+              key={`${plot}-${player!.date?.dayCount ?? 0}`}
+              plot={plot}
+              date={player!.date}
+              energy={player!.stats?.energy.current}
+              farm={farm ?? undefined}
+              onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
+              onOffline={goOffline}
+              onGo={go}
+              onToast={showToast}
+            />
           ) : page === "farm" ? (
             <>
-              {/* Spec 029: the field. Re-made after sleeping, so the new day shows. */}
-              <FieldScreen
-                key={player!.date?.dayCount ?? 0}
-                date={player!.date}
-                energy={player!.stats?.energy.current}
-                farm={farm ?? undefined}
-                onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
-                onOffline={goOffline}
-                onGo={go}
-                onToast={showToast}
-              />
-              {/* Spec 022 rule 1, under the field since spec 032 rule 10. */}
+              {/* Spec 044: the banner, then Plots, Sleep and the Mailbox. */}
+              <FarmBanner farm={farm ?? undefined} month={player!.date?.month ?? "sprong"} />
               <ul aria-label="Farm" className="flex flex-col gap-3">
+                <li>
+                  <MenuItemRow
+                    iconSrc={fieldIcon("soil")}
+                    name="Plots"
+                    description={farmCounts ? plotStatus(farmCounts) : "Your fields"}
+                    onClick={() => go("plots")}
+                  />
+                </li>
                 <li>
                   <MenuItemRow
                     iconSrc={menuIcon("sleep")}
@@ -655,13 +692,11 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
 }
 
 /** Spec 034 rule 5: what the sleep sheet warns about, from the field (nothing if unread). */
-export function sleepNotes(field: readonly FieldSlot[] | null, date: GameDate | undefined): string[] {
-  if (!field) return [];
-  const growing = field.filter((s) => s.crop !== null && !s.ripe);
-  const thirsty = growing.filter((s) => !s.wateredToday).length;
+export function sleepNotes(farm: FarmCounts | null, date: GameDate | undefined): string[] {
+  if (!farm) return [];
   const notes: string[] = [];
-  if (thirsty > 0) notes.push(`${thirsty} ${thirsty === 1 ? "crop still needs" : "crops still need"} water today.`);
-  if (date?.day === 30 && growing.length > 0) notes.push("Tomorrow is a new season. Crops that aren't ripe will wither.");
+  if (farm.thirsty > 0) notes.push(`${farm.thirsty} ${farm.thirsty === 1 ? "crop still needs" : "crops still need"} water today.`);
+  if (date?.day === 30 && farm.growing > 0) notes.push("Tomorrow is a new season. Crops that aren't ripe will wither.");
   return notes;
 }
 

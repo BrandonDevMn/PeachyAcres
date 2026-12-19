@@ -2,6 +2,16 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-19: Spec 044 Plots
+
+- User: a Plots menu on the farm; Plot 1 with the house, Plot 2 250 Gold, then double, no limit;
+  bought in the Plots menu with a confirm; 10 slots each; Water all per plot; status per plot;
+  the Crossroads adds up all plots; reuse the soil and sprout art.
+- Claude's calls (approved): slots numbered across plots; buying names the plot so a repeated
+  tap can't buy two. While building: `field_slots` only allows slots 1 to 10 and SQLite can't
+  relax a CHECK without rebuilding the table, so plots 2+ got their own `plot_slots` table
+  (additive) instead of reusing it. Rejected: rebuilding `field_slots` (breaks the two-step rule).
+
 ## 2026-12-19: Spec 043 Community Center and Mailbox
 
 - User: one goal per week (wood, stone, trout), +50% per loop rounded up, loop = medal tier;

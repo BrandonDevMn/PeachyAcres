@@ -3,7 +3,7 @@ import type { FieldSlot, Month } from "../shared/types";
 
 // Farming, docs/specs/029-farming.md. Pure: no I/O. "today" is the player's day count (spec 019).
 
-/** Slots in the one plot every player has. */
+/** Slots in each plot. */
 export const FIELD_SLOTS = 10;
 /** Watered days a crop needs before it is ripe. */
 export const DAYS_TO_RIPEN = 10;
@@ -32,15 +32,18 @@ export function hasWithered(row: SlotRow, today: number, month: Month): boolean 
   return !isRipe(row, today) && (!crop || crop.month !== month);
 }
 
-/** The field as the player sees it: 10 slots, withered crops already gone. */
-export function fieldView(rows: readonly SlotRow[], today: number, month: Month): FieldSlot[] {
+/**
+ * One plot as the player sees it: 10 slots numbered 1 to 10, withered crops already gone. Spec 044:
+ * slots are stored numbered across plots (plot 2 holds 11 to 20), so plot 1 is today's field.
+ */
+export function fieldView(rows: readonly SlotRow[], today: number, month: Month, plot = 1): FieldSlot[] {
   return Array.from({ length: FIELD_SLOTS }, (_, i) => {
-    const row = rows.find((r) => r.slot === i + 1);
+    const row = rows.find((r) => r.slot === storedSlot(plot, i + 1));
     if (!row || hasWithered(row, today, month)) {
       return { slot: i + 1, crop: null, wateredDays: 0, wateredToday: false, ripe: false };
     }
     return {
-      slot: row.slot,
+      slot: i + 1,
       crop: row.crop as Crop["id"],
       wateredDays: Math.min(row.wateredDays, DAYS_TO_RIPEN),
       wateredToday: row.lastWateredDay === today,
@@ -81,4 +84,32 @@ export function plantRefusal({
 /** Rule 6's warning: days left in this month to water a crop planted today (day count). */
 export function daysLeftInMonth(today: number): number {
   return 30 - (today % 30);
+}
+
+// Plots, docs/specs/044-plots.md. Every number is the user's (2026-12-19).
+
+/** Plot 2's price; each plot after costs double the one before. Plot 1 is free. */
+export const SECOND_PLOT_PRICE = 250;
+
+/** Gold for plot N: 0 for plot 1, then 250, 500, 1,000 ... (no limit). */
+export function plotPrice(plot: number): number {
+  return plot <= 1 ? 0 : SECOND_PLOT_PRICE * 2 ** (plot - 2);
+}
+
+/** Where a plot's slot is stored: plot 2's slot 1 is 11. */
+export const storedSlot = (plot: number, slot: number): number => (plot - 1) * FIELD_SLOTS + slot;
+
+/** A plot number the player owns (1 to owned), or false. */
+export function isPlot(plot: unknown, owned: number): plot is number {
+  return typeof plot === "number" && Number.isInteger(plot) && plot >= 1 && plot <= owned;
+}
+
+/** A plot's counts: ripe, needing water today, growing (planted, not ripe), empty. */
+export function plotCounts(view: readonly FieldSlot[]): { ripe: number; thirsty: number; growing: number; empty: number } {
+  return {
+    ripe: view.filter((s) => s.ripe).length,
+    thirsty: view.filter(needsWater).length,
+    growing: view.filter((s) => s.crop !== null && !s.ripe).length,
+    empty: view.filter((s) => s.crop === null).length,
+  };
 }

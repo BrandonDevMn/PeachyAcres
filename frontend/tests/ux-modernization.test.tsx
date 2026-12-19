@@ -3,8 +3,9 @@ import path from "node:path";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { plotsOf } from "./helpers/fakePlots";
 import App from "../src/App";
-import { farmSubtitle, goldOf, todayLines } from "../src/home";
+import { farmSubtitle, goldOf, todayLines, countsOf } from "../src/home";
 import { TABS, TAB_ROOT, hidesTabs, tabOf } from "../src/tabs";
 import { PAGES, type Page } from "../src/menus";
 import type { FieldSlot } from "@shared/types";
@@ -37,6 +38,7 @@ function fakeServer({ slots = field(), items = [{ itemId: "gold", quantity: 46 }
     if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
     if (url === "/api/v1/me/inventory") return Response.json({ items: backpack });
     if (url === "/api/v1/me/field") return Response.json({ slots });
+    if (url === "/api/v1/me/plots") return Response.json(plotsOf(slots));
     if (url === "/api/v1/me/gill" && !init?.method) return Response.json({ prices: [{ itemId: "trout", price: 5 }] });
     if (url === "/api/v1/me/petunia") return Response.json({ prices: [], stock: [] });
     if (url === "/api/v1/me/gill/sales") {
@@ -244,7 +246,7 @@ describe("AC-5: the Crossroads", () => {
     let release!: () => void;
     const held = new Promise<void>((r) => (release = r));
     vi.mocked(fetch).mockImplementation(async (url, init) => {
-      if (url === "/api/v1/me/field") await held;
+      if (url === "/api/v1/me/plots") await held; // spec 044: the Crossroads reads every plot
       return real(url as string, init);
     });
     render(<App />);
@@ -294,7 +296,7 @@ describe("AC-5: the Crossroads", () => {
     fakeServer();
     const real = vi.mocked(fetch).getMockImplementation()!;
     vi.mocked(fetch).mockImplementation(async (url, init) =>
-      url === "/api/v1/me/field" ? new Response("", { status: 500 }) : real(url as string, init),
+      url === "/api/v1/me/plots" ? new Response("", { status: 500 }) : real(url as string, init),
     );
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
@@ -311,21 +313,21 @@ describe("AC-5: the words, from real state", () => {
   });
 
   it("the farm tile", () => {
-    expect(farmSubtitle(field(growing(1, { ripe: true })), "sprong")).toBe("1 crop ready");
-    expect(farmSubtitle(field(growing(1), growing(2)), "sprong")).toBe("2 crops need water");
-    expect(farmSubtitle(field(growing(1)), "sprong")).toBe("1 crop needs water");
-    expect(farmSubtitle(field(growing(1, { wateredToday: true })), "sprong")).toBe("All quiet");
-    expect(farmSubtitle(field(), "winturr")).toBe("Frozen for Winter");
+    expect(farmSubtitle(countsOf(field(growing(1, { ripe: true }))), "sprong")).toBe("1 crop ready");
+    expect(farmSubtitle(countsOf(field(growing(1), growing(2))), "sprong")).toBe("2 crops need water");
+    expect(farmSubtitle(countsOf(field(growing(1))), "sprong")).toBe("1 crop needs water");
+    expect(farmSubtitle(countsOf(field(growing(1, { wateredToday: true }))), "sprong")).toBe("All quiet");
+    expect(farmSubtitle(countsOf(field()), "winturr")).toBe("Frozen for Winter");
   });
 
   it("Today: at most three lines, watered crops and a full field leave theirs out", () => {
     const full = Array.from({ length: 10 }, (_, i) => growing(i + 1, { wateredToday: true }));
-    expect(todayLines(full, [], "soomer")).toEqual([]);
-    expect(todayLines(field(), [{ itemId: "peach-seeds", quantity: 1 }], "soomer")).toEqual([
-      { text: "Plant peaches (you have 1 seed)", to: "farm" },
+    expect(todayLines(countsOf(full), [], "soomer")).toEqual([]);
+    expect(todayLines(countsOf(field()), [{ itemId: "peach-seeds", quantity: 1 }], "soomer")).toEqual([
+      { text: "Plant peaches (you have 1 seed)", to: "plots" },
     ]);
-    expect(todayLines(field(), [], "fumble")).toEqual([{ text: "Buy pumpkin seeds from Petunia", to: "petunia" }]);
-    expect(todayLines(field(), [], "winturr")).toEqual([{ text: "The ground is frozen. Try fishing or mining.", to: "fishing" }]);
+    expect(todayLines(countsOf(field()), [], "fumble")).toEqual([{ text: "Buy pumpkin seeds from Petunia", to: "petunia" }]);
+    expect(todayLines(countsOf(field()), [], "winturr")).toEqual([{ text: "The ground is frozen. Try fishing or mining.", to: "fishing" }]);
   });
 });
 

@@ -35,6 +35,7 @@ describe("test database", () => {
       "inventory",
       "mail", // spec 043
       "passkeys",
+      "plot_slots", // spec 044
       "sessions",
     ]);
   });

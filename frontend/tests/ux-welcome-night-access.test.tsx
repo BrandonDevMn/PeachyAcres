@@ -3,7 +3,9 @@ import path from "node:path";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { plotsOf } from "./helpers/fakePlots";
 import App, { NIGHT_MS, sleepNotes } from "../src/App";
+import { countsOf } from "../src/home";
 import CharacterScreen from "../src/components/CharacterScreen";
 import FarmScreen from "../src/components/FarmScreen";
 import { Morning } from "../src/components/SleepNight";
@@ -81,13 +83,13 @@ describe("AC-3: before you sleep", () => {
   it("the water line and, on day 30 only, the wither warning", () => {
     const day = (d: number) => dateFromDayCount(d - 1);
     expect(sleepNotes(null, day(5))).toEqual([]);
-    expect(sleepNotes([growing(1, { wateredToday: true })], day(5))).toEqual([]);
-    expect(sleepNotes([growing(1), growing(2), growing(3, { ripe: true })], day(5))).toEqual(["2 crops still need water today."]);
-    expect(sleepNotes([growing(1)], day(30))).toEqual([
+    expect(sleepNotes(countsOf([growing(1, { wateredToday: true })]), day(5))).toEqual([]);
+    expect(sleepNotes(countsOf([growing(1), growing(2), growing(3, { ripe: true })]), day(5))).toEqual(["2 crops still need water today."]);
+    expect(sleepNotes(countsOf([growing(1)]), day(30))).toEqual([
       "1 crop still needs water today.",
       "Tomorrow is a new season. Crops that aren't ripe will wither.",
     ]);
-    expect(sleepNotes([growing(1, { ripe: true })], day(30))).toEqual([]);
+    expect(sleepNotes(countsOf([growing(1, { ripe: true })]), day(30))).toEqual([]);
   });
 
   it("show on the sleep sheet", async () => {
@@ -116,6 +118,7 @@ function sleepServer(start: Partial<Sleeper> = {}) {
       if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
       if (url === "/api/v1/me/inventory") return Response.json({ items: [] });
       if (url === "/api/v1/me/field") return Response.json({ slots: s.slots });
+      if (url === "/api/v1/me/plots") return Response.json(plotsOf(s.slots));
       if (url === "/api/v1/me/sleep" && init?.method === "POST") {
         if (s.release) await s.release;
         s.dayCount++;
@@ -131,7 +134,7 @@ async function atFarm() {
   render(<App />);
   await screen.findByRole("heading", { name: "Crossroads" });
   await userEvent.click(screen.getByRole("button", { name: /Go to Bramble Farm/ }));
-  await screen.findByRole("list", { name: "Field" });
+  await screen.findByRole("list", { name: "Farm" }); // spec 044: the field is in Plots; Sleep is here
 }
 
 describe("AC-4: tap to wake", () => {

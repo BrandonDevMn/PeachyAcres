@@ -54,6 +54,9 @@ export const characters = sqliteTable(
     healthMax: integer("health_max").notNull().default(10),
     // Days since the player started, docs/specs/019-calendar.md and migrations/0007_calendar.sql.
     dayCount: integer("day_count").notNull().default(0),
+    // Plots owned, docs/specs/044-plots.md and migrations/0011_plots.sql.
+    plots: integer("plots").notNull().default(1),
+    plotsMark: text("plots_mark"),
   },
   (t) => [uniqueIndex("characters_user_name_key").on(t.userNameKey)],
 );
@@ -71,6 +74,25 @@ export const farmProfiles = sqliteTable("farm_profiles", {
 // The field, docs/specs/029-farming.md and migrations/0008_field.sql.
 export const fieldSlots = sqliteTable(
   "field_slots",
+  {
+    farmId: text("farm_id")
+      .notNull()
+      .references(() => farms.id),
+    slot: integer("slot").notNull(),
+    crop: text("crop").notNull(),
+    plantedDay: integer("planted_day").notNull(),
+    wateredDays: integer("watered_days").notNull().default(0),
+    lastWateredDay: integer("last_watered_day"),
+    plantMark: text("plant_mark"),
+    waterMark: text("water_mark"),
+  },
+  (t) => [primaryKey({ columns: [t.farmId, t.slot] })],
+);
+
+// Plots 2 and up, docs/specs/044-plots.md and migrations/0011_plots.sql: the same columns, slots
+// numbered across plots (plot 2 holds 11 to 20). Plot 1 stays in field_slots.
+export const plotSlots = sqliteTable(
+  "plot_slots",
   {
     farmId: text("farm_id")
       .notNull()

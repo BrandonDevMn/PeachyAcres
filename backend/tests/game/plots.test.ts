@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { FIELD_SLOTS, SECOND_PLOT_PRICE, fieldView, isPlot, plotCounts, plotPrice, storedSlot } from "../../src/game/farming";
+
+// Covers docs/specs/044-plots.md (pure logic).
+
+describe("Prices: Plot 1 free, Plot 2 250 Gold, then double, no limit", () => {
+  it("each plot's price", () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 10].map(plotPrice)).toEqual([0, 250, 500, 1000, 2000, 4000, 8000, 64000]);
+    expect(SECOND_PLOT_PRICE).toBe(250);
+  });
+});
+
+describe("Slots are stored numbered across plots", () => {
+  it("plot 2's slot 1 is 11; plot 1 is today's field", () => {
+    expect([storedSlot(1, 1), storedSlot(1, 10), storedSlot(2, 1), storedSlot(3, 10)]).toEqual([1, 10, 11, 30]);
+    expect(FIELD_SLOTS).toBe(10);
+  });
+
+  it("a plot's view shows its own slots as 1 to 10", () => {
+    const rows = [
+      { slot: 1, crop: "strawberry", wateredDays: 3, lastWateredDay: 2 },
+      { slot: 12, crop: "strawberry", wateredDays: 10, lastWateredDay: 4 },
+    ];
+    const one = fieldView(rows, 5, "sprong");
+    const two = fieldView(rows, 5, "sprong", 2);
+    expect(one[0]).toMatchObject({ slot: 1, crop: "strawberry", wateredDays: 3 });
+    expect(one[1]).toMatchObject({ slot: 2, crop: null });
+    expect(two[0]).toMatchObject({ slot: 1, crop: null });
+    expect(two[1]).toMatchObject({ slot: 2, crop: "strawberry", ripe: true });
+    expect(two.map((s) => s.slot)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  });
+});
+
+describe("Owned plots and counts", () => {
+  it("a plot number from 1 to the number owned", () => {
+    expect([isPlot(1, 1), isPlot(2, 3), isPlot(3, 2), isPlot(0, 2), isPlot(1.5, 2), isPlot("1", 2)]).toEqual([true, true, false, false, false, false]);
+  });
+
+  it("ripe, thirsty, growing and empty", () => {
+    const rows = [
+      { slot: 1, crop: "strawberry", wateredDays: 10, lastWateredDay: 4 }, // ripe
+      { slot: 2, crop: "strawberry", wateredDays: 3, lastWateredDay: 4 }, // growing, needs water
+      { slot: 3, crop: "strawberry", wateredDays: 3, lastWateredDay: 5 }, // growing, watered today
+    ];
+    expect(plotCounts(fieldView(rows, 5, "sprong"))).toEqual({ ripe: 1, thirsty: 1, growing: 2, empty: 7 });
+    expect(plotCounts(fieldView([], 5, "sprong"))).toEqual({ ripe: 0, thirsty: 0, growing: 0, empty: 10 });
+  });
+});

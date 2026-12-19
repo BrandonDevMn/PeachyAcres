@@ -193,6 +193,40 @@ export interface FieldSlot {
 
 export interface FieldResponse {
   slots: FieldSlot[];
+  /** Spec 044: which plot these slots are (1 is the house's). */
+  plot?: number;
+}
+
+/** Spec 044: field actions may name a plot; 1 if left out. */
+export interface FieldActionRequest {
+  slot?: number;
+  plot?: number;
+}
+
+/** One plot's counts, for the Plots menu and the Crossroads (spec 044). */
+export interface PlotSummary {
+  plot: number;
+  ripe: number;
+  /** Growing, not ripe, not watered today. */
+  thirsty: number;
+  /** Planted and not ripe yet. */
+  growing: number;
+  empty: number;
+}
+
+/** GET /api/v1/me/plots. */
+export interface PlotsResponse {
+  plots: PlotSummary[];
+  /** Gold for the next plot. */
+  nextPrice: number;
+}
+
+/** POST /api/v1/me/plots: buy the next plot, named so a repeated tap can't buy two. */
+export interface PlotPurchaseRequest {
+  plot: number;
+}
+export interface PlotPurchaseResponse extends PlotsResponse {
+  items: import("./items").InventoryItem[];
 }
 
 export interface PlantingResponse extends FieldResponse {

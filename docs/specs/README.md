@@ -64,7 +64,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [041 Sword and starters](041-sword-and-starters.md) | Built (on-device check pending) |
 | [042 Monthly blessings](042-monthly-blessings.md) | Built (on-device check pending) |
 | [043 Community Center and Mailbox](043-community-center.md) | Built (on-device check pending) |
-| [044 Plots](044-plots.md) | Draft |
+| [044 Plots](044-plots.md) | Built (on-device check pending) |
 
 ## Process
 

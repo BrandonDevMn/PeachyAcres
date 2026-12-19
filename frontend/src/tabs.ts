@@ -27,6 +27,8 @@ const TAB_OF: Record<Page, Tab> = {
   news: "explore",
   community: "explore",
   mailbox: "farm",
+  plots: "farm",
+  plot: "farm",
   battle: "explore",
   farm: "farm",
   inventory: "bag",

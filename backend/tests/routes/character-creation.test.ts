@@ -157,6 +157,8 @@ describe("AC-5 (data): no personal data", () => {
       "health_max",
       // Added by spec 019.
       "day_count",
+      "plots", // spec 044
+      "plots_mark", // spec 044
     ]);
   });
 });

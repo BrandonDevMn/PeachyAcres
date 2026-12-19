@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
 import { cropFor } from "@shared/crops";
-import type { FieldSlot, GameDate, PlayerStats } from "@shared/types";
+import type { FieldSlot, GameDate, Month, PlayerStats } from "@shared/types";
 import { getField, getInventory, harvestSlot, plantSlot, waterSlots } from "../api";
 import { MONTH_NAMES } from "../calendar";
 import { type FieldIcon, farmIcon, fieldIcon, itemIcon } from "../icons";
@@ -62,11 +62,11 @@ function slotLabel(slot: FieldSlot, state: SlotState): string {
   return `Slot ${slot.slot}: ${name}, ${slot.wateredDays} of 10 days, ${state === "watered" ? "watered today" : "needs water"}`;
 }
 
-/** Spec 035 rule 3: the last field seen this session, shown at once on the next visit. */
-let lastField: FieldSlot[] | null = null;
-/** "Delete everything" forgets it (spec 035 rule 3). */
+/** Spec 035 rule 3: the last field seen this session, shown at once on the next visit (per plot, spec 044). */
+const lastFields = new Map<number, FieldSlot[]>();
+/** "Delete everything" forgets them (spec 035 rule 3). */
 export function forgetField(): void {
-  lastField = null;
+  lastFields.clear();
 }
 
 /** Spec 035 rule 2: what shows when there's no energy to water. */
@@ -74,7 +74,25 @@ export const NO_ENERGY = "Out of energy. Sleep to fill it up.";
 
 type Answer = { kind: "done"; slots: FieldSlot[]; items?: InventoryItem[]; toast?: Toast; say?: string } | { kind: "refused"; message: string };
 
+/** Spec 032 rule 6: the farm's banner, with the season. Also leads the Farm page (spec 044). */
+export function FarmBanner({ farm, month, headingId }: { farm?: { iconId: string }; month: Month; headingId?: string }) {
+  const crop = cropFor(month);
+  return (
+    <div data-testid="farm-banner" className={`flex items-center gap-3 rounded-2xl p-3 shadow-sm ${FARM_TINT[farm?.iconId ?? ""] ?? FARM_TINT.cottage}`}>
+      {farm && <img src={farmIcon(farm.iconId)} alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-xl bg-peach-100" />}
+      <div className="min-w-0">
+        {/* The farm's name is the HUD's title, so the banner leads with the season. */}
+        <h2 id={headingId} className="font-rounded text-lg font-bold">
+          {crop ? `${crop.name} grow in ${MONTH_NAMES[month]}` : "Winter: the ground is frozen"}
+        </h2>
+        <p className="text-sm text-bark/80">{crop ? crop.about : "Nothing grows until Spring."}</p>
+      </div>
+    </div>
+  );
+}
+
 export default function FieldScreen({
+  plot = 1,
   date,
   energy,
   farm,
@@ -83,6 +101,8 @@ export default function FieldScreen({
   onGo,
   onToast,
 }: {
+  /** Spec 044: which plot this is (1 is the house's). */
+  plot?: number;
   date: GameDate | undefined;
   /** Spec 035 rule 2: energy now, so watering greys out at 0. Unknown counts as enough. */
   energy?: number;
@@ -94,7 +114,7 @@ export default function FieldScreen({
   onGo?: (page: Page) => void;
   onToast?: (toast: Toast) => void;
 }) {
-  const [slots, setSlots] = useState<FieldSlot[] | null>(lastField);
+  const [slots, setSlots] = useState<FieldSlot[] | null>(lastFields.get(plot) ?? null);
   // Spec 035 rule 3: a remembered field shows at once; its buttons wait for the fresh one.
   const [fresh, setFresh] = useState(false);
   const tired = energy !== undefined && energy < 1;
@@ -107,7 +127,7 @@ export default function FieldScreen({
   const winter = crop === null;
 
   useEffect(() => {
-    getField()
+    getField(plot)
       .then((f) => {
         setSlots(f);
         setFresh(true);
@@ -130,7 +150,7 @@ export default function FieldScreen({
         if (answer.toast) onToast?.(answer.toast);
       } else {
         setMessage(answer.message);
-        setSlots(await getField());
+        setSlots(await getField(plot));
       }
       setBusy(false);
     } catch {
@@ -140,7 +160,7 @@ export default function FieldScreen({
 
   const plant = (slot: FieldSlot) =>
     run(async () => {
-      const answer = await plantSlot(slot.slot);
+      const answer = await plantSlot(slot.slot, plot);
       if (answer.kind === "refused") return answer;
       // Spec 029 rule 6's warning: a crop planted late can't get its 10 days.
       const left = 30 - ((date?.dayCount ?? 0) % 30);
@@ -151,7 +171,7 @@ export default function FieldScreen({
 
   const harvest = (slot: FieldSlot) =>
     run(async () => {
-      const answer = await harvestSlot(slot.slot);
+      const answer = await harvestSlot(slot.slot, plot);
       if (answer.kind === "refused") return answer;
       const got = answer.result.harvested;
       return { kind: "done", slots: answer.result.slots, items: answer.result.items, toast: { icon: itemIcon(got.itemId), text: `+1 ${NAMES[got.itemId]}` } };
@@ -159,7 +179,7 @@ export default function FieldScreen({
 
   const water = (slot?: FieldSlot) =>
     run(async () => {
-      const answer = await waterSlots(slot?.slot);
+      const answer = await waterSlots(slot?.slot, plot);
       if (answer.kind === "refused") return answer;
       onStats(answer.result.stats);
       const n = answer.result.watered;
@@ -169,7 +189,7 @@ export default function FieldScreen({
     });
 
   useEffect(() => {
-    if (slots) lastField = slots;
+    if (slots) lastFields.set(plot, slots);
   }, [slots]);
 
   const thirsty = (slots ?? []).filter((s) => slotState(s, winter) === "thirsty").length;
@@ -179,16 +199,7 @@ export default function FieldScreen({
   return (
     <section aria-labelledby="your-field" className="flex flex-col gap-3">
       {/* Rule 6: the farm's banner. */}
-      <div data-testid="farm-banner" className={`flex items-center gap-3 rounded-2xl p-3 shadow-sm ${FARM_TINT[farm?.iconId ?? ""] ?? FARM_TINT.cottage}`}>
-        {farm && <img src={farmIcon(farm.iconId)} alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-xl bg-peach-100" />}
-        <div className="min-w-0">
-          {/* The farm's name is the HUD's title, so the banner leads with the season. */}
-          <h2 id="your-field" className="font-rounded text-lg font-bold">
-            {crop ? `${crop.name} grow in ${MONTH_NAMES[month]}` : "Winter: the ground is frozen"}
-          </h2>
-          <p className="text-sm text-bark/80">{crop ? crop.about : "Nothing grows until Spring."}</p>
-        </div>
-      </div>
+      <FarmBanner farm={farm} month={month} headingId="your-field" />
 
       {slots === null ? (
         <div aria-busy="true" aria-label="Loading your field" className="grid grid-cols-5 gap-1.5">

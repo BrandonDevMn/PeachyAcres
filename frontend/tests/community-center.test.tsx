@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { plotsOf } from "./helpers/fakePlots";
 import App from "../src/App";
 import CommunityScreen from "../src/components/CommunityScreen";
 import InventoryGrid from "../src/components/InventoryGrid";
@@ -40,6 +41,7 @@ function server(fake: Fake = {}) {
     if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
     if (url === "/api/v1/me/inventory") return Response.json({ items: fake.items ?? [] });
     if (url === "/api/v1/me/field") return Response.json({ slots: [] });
+    if (url === "/api/v1/me/plots") return Response.json(plotsOf([]));
     if (url === "/api/v1/me/battle") return Response.json({ battle: null });
     if (url === "/api/v1/me/community") return fake.community === "fail" ? Promise.reject(new Error("down")) : Response.json(standing());
     if (url === "/api/v1/me/community/gifts") {
@@ -195,7 +197,7 @@ describe("The Mailbox on the farm", () => {
     expect(within(tabs).getByRole("button", { name: /Farm, 2 new letters/ })).toBeInTheDocument();
 
     await userEvent.click(within(tabs).getByRole("button", { name: /Farm/ }));
-    const row = within(screen.getByRole("list", { name: "Farm" })).getAllByRole("button")[1]!;
+    const row = within(screen.getByRole("list", { name: "Farm" })).getAllByRole("button")[2]!; // Plots, Sleep, Mailbox
     expect(row).toHaveTextContent("Mailbox");
     expect(row).toHaveTextContent("2 new letters");
     await userEvent.click(row);

@@ -15,7 +15,7 @@ import { farmRoutes } from "./routes/farm";
 import { fishingRoutes } from "./routes/fishing";
 import { inventoryRoutes } from "./routes/inventory";
 import { sleepRoutes } from "./routes/sleep";
-import { fieldRoutes } from "./routes/field";
+import { fieldRoutes, plotRoutes } from "./routes/field";
 import { merchantRoutes } from "./routes/merchant";
 import { miningRoutes } from "./routes/mining";
 import { foragingRoutes } from "./routes/foraging";
@@ -97,6 +97,7 @@ export function createApp(
   me.route("/foraging", foragingRoutes(randomInt, battleInt, now)); // spec 037
   me.route("/community", communityRoutes(now)); // spec 043
   me.route("/mail", mailRoutes(now)); // spec 043
+  me.route("/plots", plotRoutes()); // spec 044
   v1.route("/me", me);
 
   app.route("/api/v1", v1);

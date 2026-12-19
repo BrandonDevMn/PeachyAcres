@@ -2,7 +2,7 @@ import { ITEMS } from "@shared/items";
 import type { Pond } from "@shared/ponds";
 import type { Tunnel } from "@shared/tunnels";
 import type { Woodland } from "@shared/woodlands";
-import { menuIcon, personIcon } from "./icons";
+import { fieldIcon, menuIcon, personIcon } from "./icons";
 
 // Menu screens and their pop-up texts, docs/specs/005-menus-crossroads.md,
 // docs/specs/006-player-page-menu-info.md, 007-peachyville.md, 008-inventory.md and 009-settings.md. Change the spec before changing the wording.
@@ -135,6 +135,26 @@ export const MAILBOX: MenuInfo = {
   info: "Letters for you arrive here, like Bonnie's medals for a top-3 week. Open a letter and tap Take to put what's inside in your Bag.",
 };
 
+// Plots, docs/specs/044-plots.md.
+export const PLOTS: MenuInfo = {
+  name: "Plots",
+  aboutLabel: "About Plots",
+  info: "Your fields. Plot 1 came with the house; buy more here. Each plot has 10 slots: plant this season's seeds, water them once a day, and harvest when they're ripe.",
+};
+
+/** A plot's page, named after its number (spec 044 rule 3). */
+export function plotMenu(plot: number): PageConfig {
+  return {
+    info: {
+      name: `Plot ${plot}`,
+      aboutLabel: `About Plot ${plot}`,
+      info: `Plot ${plot} has 10 slots. Plant this season's seeds, water each one once a day for 10 days, then harvest.`,
+    },
+    iconSrc: fieldIcon("soil"),
+    parent: "plots",
+  };
+}
+
 // The Town News Board, docs/specs/042-monthly-blessings.md.
 export const NEWS_BOARD: MenuInfo = {
   name: "News Board",
@@ -186,7 +206,7 @@ export const PETUNIA: MenuInfo = {
 
 export const SOURCE_CODE_URL = "https://github.com/BrandonDevMn/PeachyAcres";
 
-export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "mining" | "tunnel" | "rocky" | "petunia" | "woods" | "woodland" | "timber" | "marnie" | "news" | "community" | "mailbox" | "battle" | "inventory" | "profile" | "settings" | "info";
+export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "mining" | "tunnel" | "rocky" | "petunia" | "woods" | "woodland" | "timber" | "marnie" | "news" | "community" | "mailbox" | "plots" | "plot" | "battle" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   info: MenuInfo;
@@ -218,6 +238,9 @@ export const PAGES: Record<Page, PageConfig> = {
   news: { info: NEWS_BOARD, iconSrc: menuIcon("news-board"), parent: "peachyville" }, // spec 042
   community: { info: BONNIE_INFO, iconSrc: personIcon("bonnie"), parent: "peachyville" }, // spec 043
   mailbox: { info: MAILBOX, iconSrc: menuIcon("mailbox"), parent: "farm" }, // spec 043
+  plots: { info: PLOTS, iconSrc: fieldIcon("soil"), parent: "farm" }, // spec 044
+  // Spec 044: a plot takes its name from its number; see plotMenu().
+  plot: { info: { name: "Plot", aboutLabel: "About this plot", info: "" }, iconSrc: fieldIcon("soil"), parent: "plots" },
   // Spec 039: no back button; a battle ends by winning, running or losing.
   battle: { info: BATTLE, iconSrc: menuIcon("crossroads") },
   inventory: { info: INVENTORY, iconSrc: menuIcon("inventory") },
@@ -248,4 +271,5 @@ export const BACK_TO: Partial<Record<Page, { name: string; description: string; 
   mining: { name: "Go mining", description: "Back to the tunnels", ariaLabel: "Back to Go mining" },
   woods: { name: "The Woods", description: "Back to the woodlands", ariaLabel: "Back to The Woods" },
   farm: { name: "Your farm", description: "Back to your farm", ariaLabel: "Back to your farm" }, // spec 043
+  plots: { name: "Plots", description: "Back to your plots", ariaLabel: "Back to Plots" }, // spec 044
 };

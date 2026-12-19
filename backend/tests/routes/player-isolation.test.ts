@@ -47,7 +47,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   return { cookie, farmId, userName, farmName: farmName.name };
 }
 
-const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail"] as const;
+const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots"] as const;
 
 /** Every row of a player's, in every table that has one. */
 async function rowsOf(farmId: string) {
@@ -114,6 +114,9 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/marnie/purchases", a: "full", body: () => ({ itemId: "bone" }) },
   // Spec 039. A has no battle; B's must stay untouched.
   { method: "GET", path: "/api/v1/me/battle", a: "full" },
+  // Spec 044: plots. Buying one spends only A's Gold.
+  { method: "GET", path: "/api/v1/me/plots", a: "full" },
+  { method: "POST", path: "/api/v1/me/plots", a: "full", body: () => ({ plot: 2 }) },
   // Spec 043: the Community Center and the Mailbox. B's letter must stay B's.
   { method: "GET", path: "/api/v1/me/community", a: "full" },
   { method: "POST", path: "/api/v1/me/community/gifts", a: "full", body: () => ({ quantity: 1 }) },

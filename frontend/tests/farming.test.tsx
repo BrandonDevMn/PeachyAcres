@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { plotsOf } from "./helpers/fakePlots";
 import FieldScreen, { slotPicture } from "../src/components/FieldScreen";
 import App from "../src/App";
 import { ALL_ICONS } from "../src/icons";
@@ -106,7 +107,7 @@ describe("AC-6: the field", () => {
     expect(screen.getByText("Nothing grows until Spring.")).toBeInTheDocument();
   });
 
-  it("the farm page shows the field, then Sleep (spec 032 rule 10)", async () => {
+  it("the field is in Plots now: Farm shows the banner, then Plots, Sleep, Mailbox (spec 044)", async () => {
     const server = fakeServer(SLOTS);
     vi.mocked(fetch).mockImplementation(async (url: string | URL | Request, init?: RequestInit) => {
       const u = String(url);
@@ -115,14 +116,22 @@ describe("AC-6: the field", () => {
       if (u === "/api/v1/me/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
       if (u === "/api/v1/health") return Response.json({ ok: true, db: true });
       if (u === "/api/v1/me/field") return Response.json({ slots: server.slots });
+      if (u === "/api/v1/me/plots") return Response.json(plotsOf(server.slots));
       if (u === "/api/v1/me/inventory") return Response.json({ items: [] });
+      if (u === "/api/v1/me/mail") return Response.json({ letters: [] });
+      if (u === "/api/v1/me/battle") return Response.json({ battle: null });
       throw new Error(`unexpected ${u} ${init?.method}`);
     });
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
     await userEvent.click(screen.getByRole("button", { name: /Go to Bramble Farm/ }));
-    const list = await screen.findByRole("list", { name: "Field" });
-    expect(list.compareDocumentPosition(screen.getByRole("button", { name: /Sleep/ }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.getByTestId("farm-banner")).toBeInTheDocument();
+    const rows = within(screen.getByRole("list", { name: "Farm" })).getAllByRole("button");
+    expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Plots", "Sleep", "Mailbox"]);
+    expect(screen.queryByRole("list", { name: "Field" })).not.toBeInTheDocument();
+    await userEvent.click(rows[0]!);
+    await userEvent.click(within(await screen.findByRole("list", { name: "Your plots" })).getByRole("button", { name: /Plot 1/ }));
+    expect(await screen.findByRole("list", { name: "Field" })).toBeInTheDocument();
   });
 });
 

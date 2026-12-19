@@ -4,17 +4,21 @@ export default function MenuItemRow({
   name,
   description,
   onClick,
+  disabled = false,
 }: {
   iconSrc: string;
   name: string;
   description: string;
   onClick: () => void;
+  /** Greyed out and not tappable (spec 044: a plot you can't afford yet). */
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-11 min-w-11 w-full items-center gap-3 rounded-2xl bg-white p-2 text-left shadow-sm ring-1 ring-peach-100 active:bg-peach-100"
+      disabled={disabled}
+      className="flex min-h-11 min-w-11 w-full items-center gap-3 rounded-2xl bg-white p-2 text-left shadow-sm ring-1 ring-peach-100 active:bg-peach-100 disabled:opacity-50"
     >
       <img src={iconSrc} alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-xl bg-peach-100" />
       <span className="min-w-0 flex-1">
