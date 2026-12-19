@@ -7,6 +7,7 @@ import App from "../src/App";
 import AppShell from "../src/components/AppShell";
 import { formatStamp } from "../src/components/InfoScreen";
 import { INFO, SETTINGS } from "../src/menus";
+import { viaMenu } from "./helpers/nav";
 
 // Covers docs/specs/009-settings.md, AC-1 to AC-3 and AC-5 to AC-10 (browser side). The delete and
 // the version endpoint are in backend/tests/routes/settings.test.ts.
@@ -46,7 +47,7 @@ async function inSettings(opts: Parameters<typeof fakeServer>[0] = {}) {
   const fetchMock = fakeServer(opts);
   render(<App />);
   await screen.findByRole("heading", { name: "Crossroads" });
-  await userEvent.click(screen.getByRole("button", { name: "You" }));
+  await viaMenu("You");
   await userEvent.click(screen.getByRole("button", { name: /Settings/ }));
   return fetchMock;
 }
@@ -56,7 +57,7 @@ describe("AC-1: your page", () => {
     fakeServer();
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: "You" }));
+    await viaMenu("You");
     const rows = within(screen.getByRole("list", { name: "Your things" })).getAllByRole("button");
     expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Profile", "Settings"]); // Profile from spec 010
     expect(rows[1]).toHaveTextContent("Game options");
@@ -68,7 +69,7 @@ describe("AC-2: the Settings menu", () => {
   it("bar, pop-up, back row, Info, Source code, Delete my character", async () => {
     await inSettings();
     expect(within(bar()).getByRole("heading", { name: "Settings" })).toBeInTheDocument();
-    expect(within(bar()).getByRole("button", { name: "Back to your page" })).toHaveTextContent("Your page");
+    expect(within(bar()).getByRole("button", { name: "Back to your page" })).toHaveTextContent("Back"); // spec 052 rule 1
     const controls = [...main().querySelectorAll("button, a")].map((el) => el.getAttribute("aria-label") ?? el.textContent);
     expect(controls).toEqual([
       expect.stringContaining("Info"),

@@ -5,6 +5,7 @@ import App from "../src/App";
 import { MONTH_NAMES, formatDate, hudDate, spokenDate } from "../src/calendar";
 import { ALL_ICONS, monthIcon } from "../src/icons";
 import { fakePlayerServer } from "./helpers/fakePlayer";
+import { viaMenu } from "./helpers/nav";
 
 // Covers docs/specs/019-calendar.md, AC-4 to AC-8 (browser side). AC-1 to AC-3 are in
 // backend/tests/game/calendar.test.ts and backend/tests/routes/calendar.test.ts.
@@ -20,32 +21,33 @@ async function atCrossroads(options?: Parameters<typeof fakePlayerServer>[0]) {
 }
 
 describe("AC-4: the date above the menu name, on every menu", () => {
-  it("shows the month icon and (spec 031) Spring · Day 1 · Year 1 under the place's name", async () => {
+  it("shows the month icon and (spec 052) Spring 1 in the footer, under the page", async () => {
     await atCrossroads();
     const check = () => {
-      const line = within(bar()).getByTestId("game-date");
-      expect(line).toHaveTextContent("Spring · Day 1 · Year 1");
+      const line = within(screen.getByRole("contentinfo")).getByTestId("game-date");
+      expect(line).toHaveTextContent("Spring 1");
       expect(line.querySelector("img")?.getAttribute("src")).toBe("/icons/month-sprong.png");
-      expect(line.compareDocumentPosition(within(bar()).getByRole("heading"))).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+      expect(within(bar()).queryByTestId("game-date")).not.toBeInTheDocument();
       expect(within(bar()).queryByText("Peachy Acres")).not.toBeInTheDocument();
     };
     check();
     await userEvent.click(screen.getByRole("button", { name: /Go to Peachyville/ }));
     check();
-    await userEvent.click(screen.getByRole("button", { name: "You" }));
+    await viaMenu("You");
     check();
   });
 });
 
 describe("AC-5: each month has its own icon and name; long years show in full", () => {
   it.each([
-    [{ dayCount: 35, year: 1, month: "soomer", day: 6 }, "Summer · Day 6 · Year 1", "soomer"],
-    [{ dayCount: 179, year: 2, month: "fumble", day: 30 }, "Fall · Day 30 · Year 2", "fumble"],
-    [{ dayCount: 11_999, year: 100, month: "winturr", day: 30 }, "Winter · Day 30 · Year 100", "winturr"],
-  ])("%o reads %s", async (date, text, month) => {
+    [{ dayCount: 35, year: 1, month: "soomer", day: 6 }, "Summer 6", "soomer", "Summer 6, Year 1"],
+    [{ dayCount: 179, year: 2, month: "fumble", day: 30 }, "Fall 30", "fumble", "Fall 30, Year 2"],
+    [{ dayCount: 11_999, year: 100, month: "winturr", day: 30 }, "Winter 30", "winturr", "Winter 30, Year 100"],
+  ])("%o reads %s", async (date, text, month, spoken) => {
     await atCrossroads({ date });
-    const line = within(bar()).getByTestId("game-date");
+    const line = within(screen.getByRole("contentinfo")).getByTestId("game-date");
     expect(line).toHaveTextContent(text);
+    expect(line).toHaveAccessibleName(spoken); // the year is read aloud
     expect(line.querySelector("img")?.getAttribute("src")).toBe(`/icons/month-${month}.png`);
   });
 
@@ -77,7 +79,7 @@ describe("AC-6: without the menu bar, Peachy Acres stays", () => {
 describe("AC-7: read aloud", () => {
   it("as Spring 1, Year 1", async () => {
     await atCrossroads();
-    expect(within(bar()).getByTestId("game-date")).toHaveAccessibleName("Spring 1, Year 1");
+    expect(within(screen.getByRole("contentinfo")).getByTestId("game-date")).toHaveAccessibleName("Spring 1, Year 1");
     expect(spokenDate({ dayCount: 11_999, year: 100, month: "winturr", day: 30 })).toBe("Winter 30, Year 100");
   });
 });

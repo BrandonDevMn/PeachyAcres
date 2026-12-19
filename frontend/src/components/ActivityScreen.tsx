@@ -8,7 +8,7 @@ import type { Page } from "../menus";
 import type { Toast } from "./Toasts";
 
 // A pond or a tunnel, docs/specs/020-fishing.md, 021-seasonal-ponds.md and 025-mining.md, laid out
-// by spec 032 rules 1 to 5: the scene on top with the cast or swing playing on it, the latest
+// by spec 032 rules 1 to 5 and spec 052 rule 8 (button right under the banner): the scene on top with the cast or swing playing on it, the latest
 // find, what you carry, and one steady button. No dice and no roll numbers on screen (user,
 // 2026-12-18: the dice made players dizzy).
 
@@ -138,24 +138,39 @@ export default function ActivityScreen({
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Rule 1: the scene keeps its size; the cast or swing plays on it, lower left. */}
-      <div data-testid="scene" className="relative h-[40vh] min-h-48 overflow-hidden rounded-2xl bg-sky-200 shadow-sm ring-1 ring-peach-100">
+      {/* Rule 1, as a 120 pt banner (spec 052 rule 8); the cast or swing plays on it, lower left. */}
+      <div data-testid="scene" className="relative h-[120px] shrink-0 overflow-hidden rounded-2xl bg-sky-200 shadow-sm ring-1 ring-peach-100">
         <img src={sceneSrc(activity.scenes[0])} alt={activity.place.name} className="absolute inset-0 h-full w-full object-cover" />
         <img src={sceneSrc(activity.scenes[1])} alt="" data-testid="scene-frame-2" className="pond-ripple absolute inset-0 h-full w-full object-cover" />
         {moving && frame !== null && (
-          <span className="absolute bottom-3 left-3 flex h-28 w-28 items-center justify-center rounded-full bg-card/85 shadow-md">
+          <span className="absolute bottom-2 left-2 flex h-24 w-24 items-center justify-center rounded-full bg-card/85 shadow-md">
             <img
               data-testid="motion"
               data-frame={frame + 1}
               src={animIcon(activity.frames[frame]!)}
               alt=""
-              width={96}
-              height={96}
-              className="h-24 w-24"
+              width={80}
+              height={80}
+              className="h-20 w-20"
             />
           </span>
         )}
       </div>
+
+      {/* Rule 4: one steady button. */}
+      <button
+        type="button"
+        onClick={() => void go()}
+        disabled={disabled}
+        aria-describedby={blocked && !moving ? "act-blocked" : undefined}
+        className="flex h-16 min-h-11 w-full flex-col items-center justify-center rounded-2xl bg-peach-600 px-6 font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
+      >
+        <span className="text-xl">{moving ? activity.busy : activity.button}</span>
+        <span className="text-sm font-normal opacity-90">Costs 10 energy</span>
+      </button>
+      <p className="text-center text-sm text-bark/70">
+        {left} {activity.goes} left today
+      </p>
 
       {/* Rule 2: the latest find, once there has been a go. */}
       <div className="min-h-20">
@@ -196,21 +211,6 @@ export default function ActivityScreen({
           In your bag: {inBag} {activity.bagWord}
         </p>
       </div>
-
-      {/* Rule 4: one steady button. */}
-      <button
-        type="button"
-        onClick={() => void go()}
-        disabled={disabled}
-        aria-describedby={blocked && !moving ? "act-blocked" : undefined}
-        className="flex h-20 min-h-11 w-full flex-col items-center justify-center rounded-2xl bg-peach-600 px-6 font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
-      >
-        <span className="text-xl">{moving ? activity.busy : activity.button}</span>
-        <span className="text-sm font-normal opacity-90">Costs 10 energy</span>
-      </button>
-      <p className="text-center text-sm text-bark/70">
-        {left} {activity.goes} left today
-      </p>
 
       {/* Rule 5: why you can't, and where to go. */}
       {blocked && !moving && !(shown && "refused" in shown) && (

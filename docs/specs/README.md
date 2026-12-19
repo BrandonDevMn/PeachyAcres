@@ -51,7 +51,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [028 Action animations](028-action-animations.md) | Built (on-device check pending) |
 | [029 Farming](029-farming.md) | Built (on-device check pending) |
 | [030 Petunia McSprout](030-petunia-mcsprout.md) | Built (on-device check pending) |
-| [031 UX modernization](031-ux-modernization.md) | Built, phase 1 (on-device check pending) |
+| [031 UX modernization](031-ux-modernization.md) | Built, phase 1; HUD, tabs and Crossroads tiles replaced by 052 |
 | [032 UX play screens](032-ux-play-screens.md) | Built (on-device check pending) |
 | [033 UX town, Bag and You](033-ux-town-bag-you.md) | Built (on-device check pending) |
 | [034 UX welcome, night, access](034-ux-welcome-night-access.md) | Built (on-device check pending) |
@@ -72,6 +72,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [049 Edit your farm](049-edit-farm.md) | Built (on-device check pending) |
 | [050 Chicken coops](050-chicken-coops.md) | Built (on-device check pending) |
 | [051 Admin panel](051-admin-panel.md) | Built (on-device check pending) |
+| [052 UI rewrite](052-ui-rewrite.md) | Built (on-device check pending) |
 
 ## Process
 

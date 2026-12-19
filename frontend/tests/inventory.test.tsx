@@ -7,6 +7,7 @@ import { ITEMS } from "@shared/items";
 import { getInventory } from "../src/api";
 import App from "../src/App";
 import { INVENTORY } from "../src/menus";
+import { viaMenu } from "./helpers/nav";
 
 // Covers docs/specs/008-inventory.md, AC-4 to AC-9 (browser side). Starting items and the server's
 // rules are in backend/tests/game/inventory.test.ts and backend/tests/routes/inventory.test.ts.
@@ -42,7 +43,7 @@ async function onYourPage(opts: Parameters<typeof fakeServer>[0] = {}) {
   const fetchMock = fakeServer(opts);
   render(<App />);
   await screen.findByRole("heading", { name: "Crossroads" });
-  await userEvent.click(screen.getByRole("button", { name: "You" }));
+  await viaMenu("You");
   return fetchMock;
 }
 
@@ -55,7 +56,7 @@ async function inInventory(opts: Parameters<typeof fakeServer>[0] = {}) {
 }
 
 describe("AC-4: your page", () => {
-  it("is a tab's first page (no back), and the Inventory moved to the Bag tab (spec 031)", async () => {
+  it("goes Back to the Crossroads (spec 052), and the Inventory is the footer's Bag", async () => {
     await onYourPage();
     const buttons = within(screen.getByRole("main")).getAllByRole("button");
     expect(buttons.map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual([
@@ -63,7 +64,7 @@ describe("AC-4: your page", () => {
       expect.stringContaining("Settings"), // added by spec 009
       "Share Peachy Acres", // added by spec 016
     ]);
-    expect(within(bar()).queryByRole("button", { name: /Back to/ })).not.toBeInTheDocument();
+    expect(within(bar()).getByRole("button", { name: "Back to the Crossroads" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Bag" }).querySelector("img")?.getAttribute("src")).toBe("/icons/menu-inventory.png");
     expect(screen.getByText("More coming soon.")).toBeInTheDocument();
   });
@@ -73,7 +74,7 @@ describe("AC-5: the Inventory menu", () => {
   it("has its bar, the backpack icon and its pop-up", async () => {
     await inInventory();
     expect(within(bar()).getByRole("heading", { name: "Inventory" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Bag" })).toHaveAttribute("aria-current", "page");
+    expect(within(screen.getByRole("contentinfo")).getByRole("button", { name: "Bag" })).toBeInTheDocument();
     await userEvent.click(within(bar()).getByRole("button", { name: "About your inventory" }));
     expect(screen.getByRole("dialog", { name: "Inventory" })).toHaveTextContent(INVENTORY.info);
     expect(INVENTORY.info).toBe("Your backpack holds everything you carry. Items you find, buy and catch will show up here.");
@@ -108,11 +109,13 @@ describe("AC-7: empty", () => {
   });
 });
 
-describe("AC-8: getting back (spec 031: the Bag is a tab, so there is no back button)", () => {
-  it("the You tab goes to your page, and the Bag tab comes back to the backpack", async () => {
+describe("AC-8: getting back (spec 052: Back goes to the Crossroads)", () => {
+  it("the menu's You goes to your page, and the footer's Bag comes back to the backpack", async () => {
     await inInventory();
-    expect(within(bar()).queryByRole("button", { name: /Back to/ })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "You" }));
+    await userEvent.click(within(bar()).getByRole("button", { name: "Back to the Crossroads" }));
+    expect(within(bar()).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Bag" }));
+    await viaMenu("You");
     expect(within(bar()).getByRole("heading", { name: "SunnyPeach42" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Bag" }));
     expect(within(bar()).getByRole("heading", { name: "Inventory" })).toBeInTheDocument();

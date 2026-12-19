@@ -90,7 +90,7 @@ export function tunnelMenu(tunnel: Tunnel): PageConfig {
       info: `${tunnel.about} Swing for 10 energy. Roll 51 or higher to find something: usually stone, sometimes a ${jewel}.`,
     },
     iconSrc: menuIcon(tunnel.id),
-    parent: "mining",
+    parent: "crossroads",
   };
 }
 
@@ -104,7 +104,7 @@ export function pondMenu(pond: Pond): PageConfig {
       info: `Cast a line for 10 energy. Roll 51 or higher to catch a fish: usually a trout, sometimes a ${fish}.`,
     },
     iconSrc: menuIcon(pond.id),
-    parent: "fishing",
+    parent: "crossroads",
   };
 }
 
@@ -244,7 +244,7 @@ export function woodlandMenu(woodland: Woodland): PageConfig {
       info: `${woodland.about} Forage for 10 energy. Roll 51 or higher to find something: usually oak wood, sometimes a ${find}.`,
     },
     iconSrc: menuIcon(woodland.id),
-    parent: "woods",
+    parent: "crossroads",
   };
 }
 
@@ -266,33 +266,30 @@ export const PETUNIA: MenuInfo = {
 
 export const SOURCE_CODE_URL = "https://github.com/BrandonDevMn/PeachyAcres";
 
-export type Page = "crossroads" | "player" | "farm" | "peachyville" | "fishing" | "pond" | "gill" | "mining" | "tunnel" | "rocky" | "petunia" | "woods" | "woodland" | "timber" | "marnie" | "news" | "community" | "mailbox" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "battle" | "inventory" | "profile" | "settings" | "info";
+export type Page = "crossroads" | "player" | "farm" | "peachyville" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "timber" | "marnie" | "news" | "community" | "mailbox" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "battle" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   info: MenuInfo;
   iconSrc: string;
-  /** Where the back button goes; a tab's first page has none (spec 031 rule 5). */
+  /** Where Back goes; only the Crossroads and a battle have none (spec 052 rule 4). */
   parent?: Page;
 }
 
 export const PAGES: Record<Page, PageConfig> = {
   crossroads: { info: CROSSROADS, iconSrc: menuIcon("crossroads") },
-  player: { info: PLAYER_PAGE, iconSrc: menuIcon("your-page") },
+  player: { info: PLAYER_PAGE, iconSrc: menuIcon("your-page"), parent: "crossroads" },
   // The farm menu takes its name and picture from the player's farm (spec 017); see farmMenu().
-  farm: { info: { name: "Your farm", aboutLabel: "About your farm", info: "" }, iconSrc: "" },
-  fishing: { info: FISHING, iconSrc: menuIcon("fishing"), parent: "crossroads" },
+  farm: { info: { name: "Your farm", aboutLabel: "About your farm", info: "" }, iconSrc: "", parent: "crossroads" },
   // The pond menu takes its name and picture from this season's pond (spec 021); see pondMenu().
-  pond: { info: { name: "Pond", aboutLabel: "About the pond", info: "" }, iconSrc: "", parent: "fishing" },
+  pond: { info: { name: "Pond", aboutLabel: "About the pond", info: "" }, iconSrc: "", parent: "crossroads" },
   gill: { info: GILL, iconSrc: personIcon("gill"), parent: "peachyville" },
   rocky: { info: ROCKY, iconSrc: personIcon("rocky"), parent: "peachyville" },
   petunia: { info: PETUNIA, iconSrc: personIcon("petunia"), parent: "peachyville" },
-  mining: { info: MINING, iconSrc: menuIcon("mining"), parent: "crossroads" },
   // The tunnel menu takes its name and picture from this season's tunnel (spec 025); see tunnelMenu().
-  tunnel: { info: { name: "Tunnel", aboutLabel: "About the tunnel", info: "" }, iconSrc: "", parent: "mining" },
+  tunnel: { info: { name: "Tunnel", aboutLabel: "About the tunnel", info: "" }, iconSrc: "", parent: "crossroads" },
   peachyville: { info: PEACHYVILLE, iconSrc: menuIcon("peachyville"), parent: "crossroads" },
   // Spec 037: the woodland takes its name and picture from this season's woodland; see woodlandMenu().
-  woods: { info: WOODS, iconSrc: menuIcon("foraging"), parent: "crossroads" },
-  woodland: { info: { name: "Woodland", aboutLabel: "About the woodland", info: "" }, iconSrc: "", parent: "woods" },
+  woodland: { info: { name: "Woodland", aboutLabel: "About the woodland", info: "" }, iconSrc: "", parent: "crossroads" },
   timber: { info: TIMBER, iconSrc: personIcon("timber"), parent: "peachyville" },
   marnie: { info: MARNIE, iconSrc: personIcon("marnie"), parent: "peachyville" }, // spec 040
   news: { info: NEWS_BOARD, iconSrc: menuIcon("news-board"), parent: "peachyville" }, // spec 042
@@ -314,7 +311,7 @@ export const PAGES: Record<Page, PageConfig> = {
   plot: { info: { name: "Plot", aboutLabel: "About this plot", info: "" }, iconSrc: fieldIcon("soil"), parent: "plots" },
   // Spec 039: no back button; a battle ends by winning, running or losing.
   battle: { info: BATTLE, iconSrc: menuIcon("crossroads") },
-  inventory: { info: INVENTORY, iconSrc: menuIcon("inventory") },
+  inventory: { info: INVENTORY, iconSrc: menuIcon("inventory"), parent: "crossroads" },
   profile: { info: PROFILE, iconSrc: menuIcon("profile"), parent: "player" },
   settings: { info: SETTINGS, iconSrc: menuIcon("settings"), parent: "player" },
   info: { info: INFO, iconSrc: menuIcon("settings"), parent: "settings" },
@@ -329,6 +326,7 @@ export function farmMenu(farm: { name: string; iconSrc: string }): PageConfig {
       info: `${farm.name} is your farm. Sleep here to get your energy and health back. Soon you will plant, water and harvest here.`,
     },
     iconSrc: farm.iconSrc,
+    parent: "crossroads",
   };
 }
 
@@ -337,10 +335,7 @@ export const BACK_TO: Partial<Record<Page, { name: string; description: string; 
   crossroads: { name: "Crossroads", description: "Back to the main menu", ariaLabel: "Back to the Crossroads" },
   player: { name: "Your page", description: "Back to your page", ariaLabel: "Back to your page" },
   settings: { name: "Settings", description: "Back to settings", ariaLabel: "Back to settings" },
-  fishing: { name: "Go fishing", description: "Back to the fishing spots", ariaLabel: "Back to Go fishing" },
   peachyville: { name: "Peachyville", description: "Back to town", ariaLabel: "Back to Peachyville" },
-  mining: { name: "Go mining", description: "Back to the tunnels", ariaLabel: "Back to Go mining" },
-  woods: { name: "The Woods", description: "Back to the woodlands", ariaLabel: "Back to The Woods" },
   farm: { name: "Your farm", description: "Back to your farm", ariaLabel: "Back to your farm" }, // spec 043
   plots: { name: "Plots", description: "Back to your plots", ariaLabel: "Back to Plots" }, // spec 044
   barns: { name: "Barns", description: "Back to your barns", ariaLabel: "Back to Barns" }, // spec 045

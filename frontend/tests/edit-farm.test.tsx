@@ -53,8 +53,9 @@ describe("Edit your farm from the Farm page", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(fetch).toHaveBeenCalledWith("/api/v1/me/farm", expect.objectContaining({ method: "PATCH", body: JSON.stringify({ name: "Cloud Nine", iconId: "swamp-hut" }) }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Cloud Nine" })).toBeInTheDocument();
-    const farmTab = within(screen.getByRole("navigation", { name: "Tabs" })).getByRole("button", { name: /Farm/ });
-    expect(farmTab.querySelector("img")?.getAttribute("src")).toBe("/icons/farm-swamp-hut.png");
+    await userEvent.click(screen.getByRole("button", { name: "Back to the Crossroads" }));
+    const farmRow = await screen.findByRole("button", { name: "Go to Cloud Nine" });
+    expect(farmRow.querySelector("img")?.getAttribute("src")).toBe("/icons/farm-swamp-hut.png");
   });
 
   it("Cancel changes nothing; the dice fills a suggestion", async () => {

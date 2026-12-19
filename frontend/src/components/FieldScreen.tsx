@@ -309,10 +309,10 @@ export default function FieldScreen({
                       Slot {openSlot.slot} is frozen
                     </h2>
                     <p>The ground is frozen until Spring.</p>
-                    <button type="button" onClick={goTo("fishing")} className={secondary}>
+                    <button type="button" onClick={goTo("pond")} className={secondary}>
                       Go fishing
                     </button>
-                    <button type="button" onClick={goTo("mining")} className={secondary}>
+                    <button type="button" onClick={goTo("tunnel")} className={secondary}>
                       Go mining
                     </button>
                   </>

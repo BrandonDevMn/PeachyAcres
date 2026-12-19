@@ -51,45 +51,37 @@ function game({ dayCount = 0, items = [{ itemId: "axe", quantity: 1 }] as Item[]
 const bar = () => screen.getByRole("banner");
 
 describe("037 AC-6: the Crossroads and The Woods", () => {
-  it("Your farm is wide on top; The Woods is the fifth tile with this season's woodland", async () => {
+  it("The Woods is the fifth row and opens this season's woodland (spec 052)", async () => {
     game({ dayCount: 95 });
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
-    const tiles = within(screen.getByRole("list", { name: "Paths" })).getAllByRole("listitem");
-    expect(tiles[0]!.className).toContain("col-span-2");
-    expect(tiles.slice(1).every((t) => !t.className.includes("col-span-2"))).toBe(true);
+    const rows = within(screen.getByRole("list", { name: "Paths" })).getAllByRole("button");
+    expect(rows[4]).toHaveAccessibleName("Go to The Woods"); // spec 052: the fifth row
     const woods = screen.getByRole("button", { name: "Go to The Woods" });
     expect(woods).toHaveAccessibleDescription("Shiverpine Forest");
     expect(woods.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-foraging.png");
     await userEvent.click(woods);
-    expect(within(bar()).getByRole("heading", { name: "The Woods" })).toBeInTheDocument();
-    const spots = within(screen.getByRole("list", { name: "Woodlands" })).getAllByRole("button");
-    expect(spots).toHaveLength(1);
-    expect(spots[0]).toHaveTextContent("Shiverpine Forest");
-    expect(spots[0]).toHaveTextContent("Snowy pines and blue mushrooms");
-    expect(screen.getByText("A new woodland opens each season.")).toBeInTheDocument();
-    await userEvent.click(within(bar()).getByRole("button", { name: "About the woods" }));
-    expect(screen.getByRole("dialog", { name: "The Woods" })).toHaveTextContent(WOODS.info);
+    // Spec 052 AC-5: straight to this season's woodland.
+    expect(within(bar()).getByRole("heading", { name: "Shiverpine Forest" })).toBeInTheDocument();
+    expect(WOODS.info).toContain("Each season has its own woodland");
   });
 
   it("each woodland's pop-up", () => {
     expect(woodlandMenu(woodlandFor("fumble")).info.info).toBe(
       "A golden woodland of orange leaves, fallen acorns and crunchy paths. Forage for 10 energy. Roll 51 or higher to find something: usually oak wood, sometimes a Royal Acorn.",
     );
-    expect(woodlandMenu(woodlandFor("sprong")).parent).toBe("woods");
+    expect(woodlandMenu(woodlandFor("sprong")).parent).toBe("crossroads"); // spec 052
   });
 });
 
 describe("037 AC-7: the woodland screen", () => {
-  it("foraging in the game: the scene, the find, back to The Woods; the tabs step aside", async () => {
+  it("foraging in the game: the scene, the find, Back to the Crossroads (spec 052)", async () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
     const forages = game();
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
     await userEvent.click(screen.getByRole("button", { name: "Go to The Woods" }));
-    await userEvent.click(screen.getByRole("button", { name: /Blossomwood Grove/ }));
     expect(within(bar()).getByRole("heading", { name: "Blossomwood Grove" })).toBeInTheDocument();
-    expect(screen.queryByRole("navigation", { name: "Tabs" })).not.toBeInTheDocument();
     expect(within(screen.getByTestId("scene")).getByRole("img", { name: "Blossomwood Grove" })).toHaveAttribute("src", "/scenes/blossomwood-grove-1.png");
     const button = screen.getByRole("button", { name: /Forage|Foraging/ });
     await waitFor(() => expect(button).toBeEnabled());
@@ -101,8 +93,8 @@ describe("037 AC-7: the woodland screen", () => {
     expect(screen.getByTestId("carry")).toHaveTextContent("Tool: Axe");
     expect(screen.getByTestId("carry")).toHaveTextContent("In your bag: 1 wood and finds");
     expect(forages).toEqual([{ woodlandId: "blossomwood-grove" }]);
-    await userEvent.click(within(bar()).getByRole("button", { name: "Back to The Woods" }));
-    expect(screen.getByRole("list", { name: "Woodlands" })).toBeInTheDocument();
+    await userEvent.click(within(bar()).getByRole("button", { name: "Back to the Crossroads" }));
+    expect(screen.getByRole("list", { name: "Paths" })).toBeInTheDocument();
   });
 
   it("no axe: Visit Timber; the frames are the chop", async () => {

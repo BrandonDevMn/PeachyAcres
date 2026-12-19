@@ -3,15 +3,13 @@ import type { Character, FarmProfile, GameDate } from "@shared/types";
 import { InBattleError, sessionIsAdmin, getBarns, getCoops, getBattle, getMail, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
 import type { AdminPlayer, Battle } from "@shared/types";
 import type { InventoryItem } from "@shared/items";
-import { TAB_ROOT, hidesTabs, tabOf, type Tab } from "./tabs";
-import { type FarmCounts, farmSubtitle, goldOf, plotStatus, todayLines, totalOf } from "./home";
+import { type FarmCounts, farmSubtitle, goldOf, plotStatus, totalOf } from "./home";
 import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
 import { BACK_TO, PAGES, barnMenu, coopMenu, farmMenu, plotMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
 import { pondFor } from "@shared/ponds";
 import { characterIcon, enemyIcon, farmIcon, fieldIcon, itemIcon, menuIcon, personIcon } from "./icons";
 import ShareButton from "./components/ShareButton";
-import Wordmark from "./components/Wordmark";
 import ActivityScreen from "./components/ActivityScreen";
 import BattleScreen, { ENEMY_NAMES } from "./components/BattleScreen";
 import MerchantScreen, { forgetShops } from "./components/MerchantScreen";
@@ -43,7 +41,7 @@ import InfoScreen from "./components/InfoScreen";
 import InventoryGrid from "./components/InventoryGrid";
 import ProfileScreen from "./components/ProfileScreen";
 import SettingsScreen from "./components/SettingsScreen";
-import AppShell, { type MenuBar } from "./components/AppShell";
+import AppShell, { type MenuBar, type NavItem } from "./components/AppShell";
 import InstallGate from "./components/InstallGate";
 import OfflineScreen from "./components/OfflineScreen";
 import RotatePrompt from "./components/RotatePrompt";
@@ -118,12 +116,10 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [adminPick, setAdminPick] = useState<AdminPlayer | null>(null);
   // Spec 049: the farm's editor, from the banner.
   const [editingFarm, setEditingFarm] = useState(false);
-  // Spec 031 rule 4: four tabs, each on its own page.
-  const [tab, setTab] = useState<Tab>("explore");
-  const [pages, setPages] = useState<Record<Tab, Page>>(TAB_ROOT);
-  const page = pages[tab];
-  // Which way the last menu change went: iOS-style slides within a tab (spec 014 rule 3), a
-  // crossfade between tabs (spec 031 rule 8).
+  // Spec 052: one page at a time; Back goes to its parent.
+  const [page, setPage] = useState<Page>("crossroads");
+  // Which way the last menu change went: iOS-style slides (spec 014 rule 3), a crossfade for
+  // Home and the ☰ menu (spec 052 rule 9).
   const [direction, setDirection] = useState<"push" | "pop" | "fade">("push");
   // Spec 031 rules 3 and 7: Gold for the HUD, and the field and backpack for the Crossroads.
   const [gold, setGold] = useState<number | null>(null);
@@ -212,17 +208,13 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const advance = () => setAttempt((n) => n + 1);
 
   // Going to another menu page slides the way iOS does: deeper from the right, back from the left.
-  // A page in another tab (a Crossroads tile, a Today line) switches to that tab.
-  const go = (next: Page) => {
-    const nextTab = tabOf(next);
-    setDirection(nextTab !== tab ? "fade" : depth(next) > depth(page) ? "push" : "pop");
+  // Home and the ☰ menu jump there with a crossfade (spec 052 rule 9).
+  const go = (next: Page, jump = false) => {
+    setDirection(jump ? "fade" : depth(next) > depth(page) ? "push" : "pop");
     if (next === "inventory") prefetchInventory(); // spec 014 rule 2: the backpack opens filled
-    setTab(nextTab);
-    setPages((now) => ({ ...now, [nextTab]: next }));
+    setPage(next);
   };
-
-  // Spec 031 rule 4: a tab opens where it was left; the selected tab again goes to its first page.
-  const selectTab = (next: Tab) => go(next === tab ? TAB_ROOT[next] : pages[next]);
+  const jump = (next: Page) => go(next, true);
 
   // Spec 031 rule 7: the Crossroads reads the field and the backpack each time it shows. They only
   // decorate the page, so a failed read leaves them out instead of going offline.
@@ -298,8 +290,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const onDeleted = () => {
     setPlayer(null);
     setFarm(null);
-    setTab("explore");
-    setPages(TAB_ROOT);
+    setPage("crossroads");
     setGold(null);
     setHome(null);
     forgetField(); // spec 035 rule 3
@@ -307,6 +298,21 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     setStatus("deleted");
   };
 
+
+  // Spec 052 rule 3: the ☰ menu's rows.
+  const navItems = (): NavItem[] => [
+    { id: "home", label: "Home", iconSrc: menuIcon("crossroads"), onClick: () => jump("crossroads") },
+    { id: "farm", label: "Your farm", iconSrc: farmIcon(farm?.iconId ?? "cottage"), onClick: () => jump("farm") },
+    { id: "peachyville", label: "Peachyville", iconSrc: menuIcon("peachyville"), onClick: () => jump("peachyville") },
+    { id: "fishing", label: "Go fishing", iconSrc: menuIcon("fishing"), onClick: () => jump("pond") },
+    { id: "mining", label: "Go mining", iconSrc: menuIcon("mining"), onClick: () => jump("tunnel") },
+    { id: "woods", label: "The Woods", iconSrc: menuIcon("foraging"), onClick: () => jump("woodland") },
+    { id: "bag", label: "Bag", iconSrc: menuIcon("inventory"), onClick: () => jump("inventory") },
+    { id: "mailbox", label: "Mailbox", iconSrc: menuIcon("mailbox"), badge: mailCount, onClick: () => jump("mailbox") },
+    { id: "you", label: "You", iconSrc: characterIcon(player?.iconId ?? "farmer"), onClick: () => jump("player") },
+    { id: "settings", label: "Settings", iconSrc: menuIcon("settings"), onClick: () => jump("settings") },
+    ...(isAdmin ? [{ id: "admin", label: "Admin", iconSrc: menuIcon("settings"), onClick: () => jump("admin") }] : []),
+  ];
 
   // Menu screens get the menu top bar (spec 005). Each page's icon, pop-up text and back row come
   // from PAGES in menus.ts (specs 006 to 008).
@@ -340,9 +346,12 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         info: { title: config.info.name, text: config.info.info, label: config.info.aboutLabel },
         player,
         gold,
-        back: config.parent && back ? { name: back.name, ariaLabel: back.ariaLabel, onClick: () => go(config.parent!) } : undefined,
-        tabs: hidesTabs(page) ? undefined : { current: tab, farmIconId: farm?.iconId ?? "cottage", onSelect: selectTab, badges: { farm: mailCount } },
-        scrollKey: `${tab}:${page}`,
+        back: config.parent && back ? { ariaLabel: back.ariaLabel, onClick: () => go(config.parent!) } : undefined,
+        // Spec 052 rule 3: the ☰ menu on the Crossroads.
+        nav: page === "crossroads" ? navItems() : undefined,
+        // Rule 2: Home and Bag, except in a battle.
+        footer: page === "battle" ? undefined : { onHome: () => jump("crossroads"), onBag: () => jump("inventory") },
+        scrollKey: page,
       }
     : undefined;
   const month = player?.date?.month ?? "sprong";
@@ -426,71 +435,34 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           {STATUS_TEXT.closed}
         </p>
       ) : page === "crossroads" ? (
-        <section className="flex flex-col gap-4">
-          {/* Spec 031 rule 7: the wordmark, with the swoop around the peach. */}
-          <Wordmark />
-          <div>
-            <h2 className="font-rounded text-2xl font-bold">Good morning, farmer!</h2>
-            <p className="text-bark/80">What would you like to do today?</p>
-          </div>
-          <ul aria-label="Paths" className="grid grid-cols-2 gap-3">
-            {[
-              farm && {
-                id: "farm",
-                label: `Go to ${farm.name}`,
-                title: "Your farm",
-                subtitle: home ? farmSubtitle(home.farm, month) : farm.name,
-                icon: farmIcon(farm.iconId),
-                tint: "bg-[#e4ebd6]",
-                to: "farm" as const,
-                wide: true,
-              },
-              { id: "peachyville", label: "Go to Peachyville", title: "Peachyville", subtitle: "Visit the shops", icon: menuIcon("peachyville"), tint: "bg-[#f6e2c0]", to: "peachyville" as const },
-              { id: "fishing", label: "Go fishing", title: "Go fishing", subtitle: pond.name, icon: menuIcon("fishing"), tint: "bg-[#d8e9ef]", to: "fishing" as const },
-              { id: "mining", label: "Go mining", title: "Go mining", subtitle: tunnel.name, icon: menuIcon("mining"), tint: "bg-[#e7e0ef]", to: "mining" as const },
-              // Spec 037 rule 1.
-              { id: "woods", label: "Go to The Woods", title: "The Woods", subtitle: woodland.name, icon: menuIcon("foraging"), tint: "bg-[#dfe9d2]", to: "woods" as const },
-            ]
-              .filter((t) => !!t)
-              .map((t) => (
-                <li key={t.id} className={"wide" in t ? "col-span-2" : undefined}>
-                  <button
-                    type="button"
-                    aria-label={t.label}
-                    aria-describedby={`tile-${t.id}`}
-                    onClick={() => go(t.to)}
-                    className={`flex h-full min-h-11 min-w-11 w-full items-center gap-2 rounded-2xl p-3 text-left shadow-sm ${"wide" in t ? "flex-row gap-4" : "flex-col"} ${t.tint}`}
-                  >
-                    <img src={t.icon} alt="" width={80} height={80} className="h-20 w-20 shrink-0 rounded-xl bg-peach-100" />
-                    <span className="w-full">
-                      <span className="block truncate font-rounded text-lg font-bold leading-tight">{t.title}</span>
-                      <span id={`tile-${t.id}`} className="block truncate text-sm text-bark/80">
-                        {t.subtitle}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-          </ul>
-          {home && (
-            // Spec 031 rule 7: today's to-dos, from the field and backpack.
-            <section aria-labelledby="today-title" className="rounded-2xl bg-card p-4 shadow-sm">
-              <h2 id="today-title" className="font-rounded text-lg font-bold">
-                Today on the farm
-              </h2>
-              <ul className="flex flex-col">
-                {todayLines(home.farm, home.items, month).map((line) => (
-                  <li key={line.text}>
-                    <button type="button" onClick={() => go(line.to)} className="flex min-h-11 min-w-11 w-full items-center justify-between gap-2 text-left">
-                      <span>{line.text}</span>
-                      <span aria-hidden="true" className="text-xl text-peach-600">›</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
+        // Spec 052 rule 5: the places, one row each, with their status.
+        <ul aria-label="Paths" className="flex flex-col gap-2">
+          {farm && (
+            <li>
+              <MenuItemRow
+                iconSrc={farmIcon(farm.iconId)}
+                name="Your farm"
+                label={`Go to ${farm.name}`}
+                description={home ? farmSubtitle(home.farm, month) : farm.name}
+                badge={mailCount}
+                badgeLabel={mailCount === 1 ? "1 new letter" : `${mailCount} new letters`}
+                onClick={() => go("farm")}
+              />
+            </li>
           )}
-        </section>
+          <li>
+            <MenuItemRow iconSrc={menuIcon("peachyville")} name="Peachyville" label="Go to Peachyville" description="Visit the shops" onClick={() => go("peachyville")} />
+          </li>
+          <li>
+            <MenuItemRow iconSrc={menuIcon("fishing")} name="Go fishing" label="Go fishing" description={pond.name} onClick={() => go("pond")} />
+          </li>
+          <li>
+            <MenuItemRow iconSrc={menuIcon("mining")} name="Go mining" label="Go mining" description={tunnel.name} onClick={() => go("tunnel")} />
+          </li>
+          <li>
+            <MenuItemRow iconSrc={menuIcon("foraging")} name="The Woods" label="Go to The Woods" description={woodland.name} onClick={() => go("woodland")} />
+          </li>
+        </ul>
       ) : (
         <section className="flex flex-col gap-3">
           {page === "player" ? (
@@ -536,15 +508,6 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               <p className="pt-1 text-center text-sm text-stone-600">More coming soon.</p>
               <ShareButton />
             </>
-          ) : page === "fishing" ? (
-            <>
-              <ul aria-label="Fishing spots" className="flex flex-col gap-3">
-                <li>
-                  <MenuItemRow iconSrc={menuIcon(pond.id)} name={pond.name} description={pond.line} onClick={() => go("pond")} />
-                </li>
-              </ul>
-              <p className="pt-1 text-center text-sm text-stone-600">A new pond opens each season.</p>
-            </>
           ) : page === "pond" || page === "tunnel" || page === "woodland" ? (
             <ActivityScreen
               key={page === "pond" ? pond.id : page === "tunnel" ? tunnel.id : woodland.id}
@@ -580,25 +543,6 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 No battle right now.
               </p>
             )
-          ) : page === "mining" ? (
-            <>
-              <ul aria-label="Tunnels" className="flex flex-col gap-3">
-                <li>
-                  <MenuItemRow iconSrc={menuIcon(tunnel.id)} name={tunnel.name} description={tunnel.line} onClick={() => go("tunnel")} />
-                </li>
-              </ul>
-              <p className="pt-1 text-center text-sm text-stone-600">A new tunnel opens each season.</p>
-            </>
-          ) : page === "woods" ? (
-            // Spec 037 rule 2: only this season's woodland.
-            <>
-              <ul aria-label="Woodlands" className="flex flex-col gap-3">
-                <li>
-                  <MenuItemRow iconSrc={menuIcon(woodland.id)} name={woodland.name} description={woodland.line} onClick={() => go("woodland")} />
-                </li>
-              </ul>
-              <p className="pt-1 text-center text-sm text-stone-600">A new woodland opens each season.</p>
-            </>
           ) : page === "inventory" ? (
             <InventoryGrid onOffline={goOffline} onItems={showItems} onGo={go} />
           ) : page === "profile" ? (

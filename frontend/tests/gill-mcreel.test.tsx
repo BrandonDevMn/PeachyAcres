@@ -126,7 +126,7 @@ describe("AC-7: only the fish you carry", () => {
     expect(within(rows[0]!).getByRole("button", { name: "All Trout" })).toBeInTheDocument();
     expect(rows[1]).toHaveTextContent("Bloom Bass ×2");
     expect(within(rows[1]!).getByRole("button", { name: "Sell 1 for 20 Gold" })).toBeInTheDocument();
-    expect(within(screen.getByRole("banner")).getByTestId("hud-gold")).toHaveAccessibleName("10 gold");
+    expect(within(screen.getByRole("contentinfo")).getByTestId("hud-gold")).toHaveAccessibleName("10 gold");
     expect(screen.queryByText(/Fishing pole/)).not.toBeInTheDocument();
     for (const b of within(list).getAllByRole("button")) expect(b.className).toContain("min-h-11");
   });
@@ -146,7 +146,7 @@ describe("AC-8: after a sale", () => {
       { itemId: "trout", quantity: 3 },
     ]);
     await atGill();
-    const gold = () => within(screen.getByRole("banner")).getByTestId("hud-gold");
+    const gold = () => within(screen.getByRole("contentinfo")).getByTestId("hud-gold");
     await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Gold" }));
     await waitFor(() => expect(gold()).toHaveAccessibleName("15 gold"));
     expect(screen.getByTestId("merchant-says")).toHaveTextContent(CATCHPHRASE);

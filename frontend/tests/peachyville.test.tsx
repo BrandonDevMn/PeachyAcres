@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { PEACHYVILLE } from "../src/menus";
+import { viaMenu } from "./helpers/nav";
 
 // Covers docs/specs/007-peachyville.md, AC-1 to AC-6.
 
@@ -33,7 +34,7 @@ const bar = () => screen.getByRole("banner");
 const goToPeachyville = () => screen.getByRole("button", { name: /Go to Peachyville/ });
 
 describe("AC-1: the Crossroads lists Go to Peachyville", () => {
-  it("as a tile with icon, name and who is there (spec 031)", async () => {
+  it("as a row with icon, name and what is there (spec 052)", async () => {
     await atCrossroads();
     const list = screen.getByRole("list", { name: "Paths" });
     const rows = within(list).getAllByRole("button");
@@ -44,7 +45,7 @@ describe("AC-1: the Crossroads lists Go to Peachyville", () => {
     expect(row).toHaveTextContent("Peachyville");
     expect(row).toHaveAccessibleDescription("Visit the shops");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-peachyville.png");
-    expect(screen.getByText("Good morning, farmer!")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Paths" })).toBeInTheDocument();
   });
 });
 
@@ -55,7 +56,7 @@ describe("AC-2: Peachyville", () => {
     expect(within(bar()).getByRole("heading", { name: "Peachyville" })).toBeInTheDocument();
     const back = within(bar()).getAllByRole("button")[0]!;
     expect(back).toHaveAccessibleName("Back to the Crossroads");
-    expect(back).toHaveTextContent("‹Crossroads");
+    expect(back).toHaveTextContent("‹Back"); // spec 052 rule 1
     expect(screen.getByRole("button", { name: /Gill McReel/ })).toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Paths" })).not.toBeInTheDocument();
   });
@@ -80,7 +81,7 @@ describe("AC-4: getting around", () => {
     await userEvent.click(screen.getByRole("button", { name: "Back to the Crossroads" }));
     expect(within(bar()).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
     await userEvent.click(goToPeachyville());
-    await userEvent.click(screen.getByRole("button", { name: "You" }));
+    await viaMenu("You");
     expect(within(bar()).getByRole("heading", { name: "SunnyPeach42" })).toBeInTheDocument();
   });
 });

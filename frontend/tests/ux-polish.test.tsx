@@ -8,6 +8,7 @@ import { ALL_ICONS, PRELOAD_IMAGES } from "../src/icons";
 import { preloadIcons } from "../src/pwa/preload";
 import { CACHE_NAME, ICON_CACHE, cleanupOldCaches, handleRequest } from "../src/sw/logic";
 import { makeCaches } from "./helpers/fakeCaches";
+import { viaMenu } from "./helpers/nav";
 
 // Covers docs/specs/014-ux-polish.md, AC-1 to AC-8. AC-9 is the user's new screen recording.
 
@@ -122,15 +123,15 @@ describe("AC-2: fixed size and a placeholder behind every picture", () => {
     await screen.findByRole("heading", { name: "Crossroads" });
     const check = () => {
       for (const img of document.querySelectorAll("img")) {
-        // Spec 031: the small glyphs in the HUD, the tab bar and the wordmark sit on their own.
-        const glyph = img.closest("header, nav, [data-testid='wordmark']") !== null;
+        // Spec 031: the small glyphs in the top bar, the footer (spec 052) and the wordmark sit on their own.
+        const glyph = img.closest("header, footer, nav, [data-testid='wordmark']") !== null;
         if (!glyph) expect(img.className, img.getAttribute("src") ?? "").toContain("bg-peach-100");
         expect(img.getAttribute("width")).toBeTruthy();
         expect(img.getAttribute("height")).toBeTruthy();
       }
     };
     check();
-    await userEvent.click(screen.getByRole("button", { name: "You" }));
+    await viaMenu("You");
     check();
   });
 
@@ -224,13 +225,13 @@ describe("AC-5: iOS-style slides", () => {
     expect(screenEl().className).toBe("screen-step");
     expect(within(bar()).getByRole("heading").className).toContain("title-fade");
     // Spec 031 rule 8: tabs crossfade; pages inside a tab still slide.
-    await userEvent.click(screen.getByRole("button", { name: "You" }));
+    await viaMenu("You");
     expect(screenEl().className).toBe("screen-fade");
     await userEvent.click(screen.getByRole("button", { name: /Settings/ }));
     expect(screenEl().className).toBe("screen-push");
     await userEvent.click(screen.getByRole("button", { name: "Back to your page" }));
     expect(screenEl().className).toBe("screen-pop");
-    await userEvent.click(screen.getByRole("button", { name: "Explore" }));
+    await userEvent.click(screen.getByRole("button", { name: "Home" }));
     expect(screenEl().className).toBe("screen-fade");
   });
 
@@ -266,7 +267,7 @@ describe("AC-7 and AC-8: tap feedback and Reduce Motion", () => {
 
   it("Reduce Motion turns slides into short fades and drops the press shrink", () => {
     const block = /@media \(prefers-reduced-motion: reduce\) \{([\s\S]*)\}\s*$/.exec(css)?.[1] ?? "";
-    expect(block).toMatch(/\.screen-push,\s*\.screen-pop,\s*\.screen-step,\s*\.sheet-panel \{\s*animation: peachy-fade-in 0\.15s/);
+    expect(block).toMatch(/\.screen-push,\s*\.screen-pop,\s*\.screen-step,\s*\.sheet-panel,\s*\.nav-in \{\s*animation: peachy-fade-in 0\.15s/); // nav-in: spec 052
     expect(block).toMatch(/transform: none;/);
   });
 });

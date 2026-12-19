@@ -2,6 +2,19 @@
 
 Newest first. Format: what we chose, why, and what we rejected.
 
+## 2026-12-19: Spec 052 UI rewrite (one bar, one list, Back always works)
+
+- User: compared the game with Farm RPG (two recordings); too much scrolling, top bar too big,
+  didn't like the bottom tab bar; likes opening a place and tapping Back. Said not to keep earlier
+  decisions. Answered one at a time: stats in a footer with Home and Bag; ☰ menu from the left,
+  only on the Crossroads (Back takes that spot elsewhere); skip one-choice levels (Go fishing,
+  mining, The Woods open the season's place); the Crossroads lists places only (no Today panel);
+  scene art as a short banner; keep the warm light colours.
+- Claude's calls: Back goes to a fixed parent (not a history stack), so it's predictable; footer
+  shows numbers without bars; the date reads "Spring 11" (a 3-letter month read oddly: "Fal");
+  letters badge moved from the Farm tab to the Your farm row and the menu's Mailbox row; in a
+  battle the footer keeps only the stats. Rejected: keeping a fifth "You" footer button.
+
 ## 2026-12-19: Spec 051 admin panel (and 050 coops, drafted)
 
 - User: admins set on the server only (brandon04); Admin row at the bottom of the You page; see

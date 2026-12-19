@@ -5,7 +5,7 @@ import type { FieldSlot, PlotSummary } from "@shared/types";
 import App from "../src/App";
 import FieldScreen from "../src/components/FieldScreen";
 import PlotsScreen from "../src/components/PlotsScreen";
-import { plotStatus, todayLines, totalOf } from "../src/home";
+import { farmSubtitle, plotStatus, totalOf } from "../src/home";
 import { PLOTS, plotMenu } from "../src/menus";
 
 // Covers docs/specs/044-plots.md (browser side). The server decides prices and plots.
@@ -64,13 +64,10 @@ describe("Words", () => {
     expect(plotStatus(counts({ plot: 1 }))).toBe("Empty");
   });
 
-  it("the Crossroads adds up every plot and points at Plots", () => {
+  it("the Crossroads adds up every plot", () => {
     const farm = totalOf([counts({ plot: 1, ripe: 3, growing: 2, empty: 5 }), counts({ plot: 2, ripe: 4, thirsty: 1, growing: 1, empty: 5 })]);
     expect(farm).toEqual({ ripe: 7, thirsty: 1, growing: 3, empty: 10 });
-    expect(todayLines(farm, [], "sprong").slice(0, 2)).toEqual([
-      { text: "Harvest 7 ripe crops", to: "plots" },
-      { text: "Water 1 crop", to: "plots" },
-    ]);
+    expect(farmSubtitle(farm, "sprong")).toBe("7 crops ready");
   });
 
   it("pages", () => {
@@ -102,11 +99,10 @@ describe("Farm → Plots → a plot", () => {
     expect(await screen.findByRole("list", { name: "Your plots" })).toBeInTheDocument();
   });
 
-  it("a Today line opens Plots", async () => {
+  it("the Your farm row counts every plot (spec 052)", async () => {
     server({ plots: [counts({ plot: 1, ripe: 1 }), counts({ plot: 2, ripe: 2 })] });
     render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: /Harvest 3 ripe crops/ }));
-    expect(await screen.findByRole("list", { name: "Your plots" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: /Go to Bramble Farm/ })).toHaveAccessibleDescription("3 crops ready"));
   });
 });
 

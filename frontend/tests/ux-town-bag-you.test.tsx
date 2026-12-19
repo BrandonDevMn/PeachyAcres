@@ -9,6 +9,7 @@ import SettingsScreen from "../src/components/SettingsScreen";
 import { CATEGORY_NAME, buyerOf, categoryOf, originOf } from "../src/itemInfo";
 import { GILL_MCREEL, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE } from "../src/merchants";
 import { ITEMS } from "@shared/items";
+import { viaMenu } from "./helpers/nav";
 
 // Covers docs/specs/033-ux-town-bag-you.md, AC-1 to AC-7.
 
@@ -125,7 +126,7 @@ describe("AC-3: after a trade", () => {
     await userEvent.click(screen.getByRole("button", { name: /Gill McReel/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Gold" }));
     expect(await screen.findByTestId("toast")).toHaveTextContent("+5 Gold");
-    expect(within(screen.getByRole("banner")).getByTestId("hud-gold")).toHaveAccessibleName("15 gold");
+    expect(within(screen.getByRole("contentinfo")).getByTestId("hud-gold")).toHaveAccessibleName("15 gold");
     expect(screen.getByTestId("merchant-says")).toHaveTextContent(GILL_MCREEL.catchphrase);
     expect(screen.queryByText(/You have \d+ Gold/)).not.toBeInTheDocument();
   });
@@ -258,7 +259,7 @@ describe("AC-6: you", () => {
     );
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: "You" }));
+    await viaMenu("You");
     const card = screen.getByTestId("character-card");
     expect(card).toHaveTextContent("SunnyPeach42");
     expect(card).toHaveTextContent("Bramble Farm");

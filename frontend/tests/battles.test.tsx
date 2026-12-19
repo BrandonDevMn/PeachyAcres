@@ -8,6 +8,7 @@ import { forgetShops } from "../src/components/MerchantScreen";
 import { dateFromDayCount } from "../src/calendar";
 import { BATTLE } from "../src/menus";
 import type { Battle } from "@shared/types";
+import { viaMenu } from "./helpers/nav";
 
 // Covers docs/specs/039-battles.md AC-9 (browser side), and the app's part of AC-6 (resume and
 // blocked sleep). The rules, dice and safety are tested on the server.
@@ -251,14 +252,13 @@ describe("AC-6 and AC-9: in the game", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
     await userEvent.click(screen.getByRole("button", { name: "Go to The Woods" }));
-    await userEvent.click(screen.getByRole("button", { name: /Blossomwood Grove/ }));
     const forage = screen.getByRole("button", { name: /Forage|Foraging/ });
     await waitFor(() => expect(forage).toBeEnabled());
     await userEvent.click(forage);
     expect(await screen.findByTestId("battle-scene")).toBeInTheDocument();
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Battle" })).toBeInTheDocument();
     expect(within(screen.getByRole("banner")).queryByRole("button", { name: /Back to/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("navigation", { name: "Tabs" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Home" })).not.toBeInTheDocument(); // spec 052 rule 2
     await userEvent.click(screen.getByRole("button", { name: "Run" }));
     await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Blossomwood Grove" })).toBeInTheDocument();
@@ -311,7 +311,7 @@ describe("AC-6 and AC-9: in the game", () => {
     game({ battle: SASQUATCH });
     render(<App />);
     await screen.findByTestId("battle-banner");
-    await userEvent.click(screen.getByRole("button", { name: "Farm" }));
+    await viaMenu("Your farm");
     await userEvent.click(screen.getByRole("button", { name: /Sleep/ }));
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sleep" }));
     await waitFor(() => expect(screen.queryByTestId("night")).not.toBeInTheDocument());

@@ -106,7 +106,7 @@ describe("AC-5: the night, then the morning", () => {
     await userEvent.click(within(morning).getByRole("button", { name: "Start the day" }));
     expect(screen.queryByTestId("morning")).not.toBeInTheDocument();
     expect(within(bar()).getByRole("heading", { name: "Bramble Farm" })).toBeInTheDocument();
-    expect(within(bar()).getByTestId("game-date")).toHaveTextContent("Spring · Day 2 · Year 1");
+    expect(within(screen.getByRole("contentinfo")).getByTestId("game-date")).toHaveTextContent("Spring 2"); // spec 052: the footer
     expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("100/100");
   });
 
@@ -122,17 +122,16 @@ describe("AC-5: the night, then the morning", () => {
 });
 
 describe("AC-6: a new month opens a new pond", () => {
-  it("sleeping from Spring 30 lists Sizzlewater Pond", async () => {
+  it("sleeping from Spring 30 opens Sizzlewater Pond", async () => {
     reduceMotion(true);
     fakeServer({ dayCount: 29 });
     await atFarm();
     await userEvent.click(screen.getByRole("button", { name: /Sleep/ }));
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sleep" }));
     await userEvent.click(await screen.findByRole("button", { name: "Start the day" }));
-    await userEvent.click(screen.getByRole("button", { name: "Explore" }));
+    await userEvent.click(screen.getByRole("button", { name: "Home" }));
     await userEvent.click(await screen.findByRole("button", { name: /Go fishing/ }));
-    const spots = within(await screen.findByRole("list", { name: "Fishing spots" })).getAllByRole("button");
-    expect(spots[0]).toHaveTextContent("Sizzlewater Pond");
+    expect(within(bar()).getByRole("heading", { name: "Sizzlewater Pond" })).toBeInTheDocument();
   });
 });
 

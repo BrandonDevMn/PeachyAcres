@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { CROSSROADS, PLAYER_PAGE } from "../src/menus";
+import { viaMenu } from "./helpers/nav";
 
 // Covers docs/specs/006-player-page-menu-info.md, AC-1 to AC-6.
 
@@ -26,38 +27,35 @@ afterEach(() => vi.unstubAllGlobals());
 async function atCrossroads() {
   fakeServer();
   render(<App />);
-  await screen.findByText("Good morning, farmer!");
+  await screen.findByRole("list", { name: "Paths" });
   return screen.getByRole("banner");
 }
 
 describe("AC-1: your icon opens your page", () => {
   it("shows your page (its content: Profile, Settings, More coming soon.)", async () => {
     await atCrossroads();
-    await userEvent.click(screen.getByRole("button", { name: "You" }));
+    await viaMenu("You");
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "SunnyPeach42" })).toBeInTheDocument();
     expect(screen.getByText("More coming soon.")).toBeInTheDocument();
   });
 });
 
-describe("AC-2 and AC-7: your page's top bar (spec 031: the You tab)", () => {
-  it("your name as the title, the You tab selected, no back button", async () => {
+describe("AC-2 and AC-7: your page's top bar (spec 052: from the menu)", () => {
+  it("your name as the title, and Back goes to the Crossroads", async () => {
     await atCrossroads();
-    await userEvent.click(screen.getByRole("button", { name: "You" }));
+    await viaMenu("You");
     const pageBar = screen.getByRole("banner");
     expect(within(pageBar).getByRole("heading", { name: "SunnyPeach42" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "You" })).toHaveAttribute("aria-current", "page");
-    expect(within(pageBar).queryByRole("button", { name: /Back to/ })).not.toBeInTheDocument();
-    // Tapping the tab again keeps you on your page.
-    await userEvent.click(screen.getByRole("button", { name: "You" }));
-    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "SunnyPeach42" })).toBeInTheDocument();
+    await userEvent.click(within(pageBar).getByRole("button", { name: "Back to the Crossroads" }));
+    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
   });
 });
 
-describe("AC-3 and AC-8: back to the Crossroads (spec 031: the Explore tab)", () => {
-  it("the Explore tab returns to the Crossroads", async () => {
+describe("AC-3 and AC-8: back to the Crossroads (spec 052: Home)", () => {
+  it("Home returns to the Crossroads", async () => {
     await atCrossroads();
-    await userEvent.click(screen.getByRole("button", { name: "You" }));
-    await userEvent.click(screen.getByRole("button", { name: "Explore" }));
+    await viaMenu("You");
+    await userEvent.click(screen.getByRole("button", { name: "Home" }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
   });
 });
@@ -75,7 +73,7 @@ describe("AC-4: the menu icon explains the menu", () => {
 
   it("on your page", async () => {
     await atCrossroads();
-    await userEvent.click(screen.getByRole("button", { name: "You" }));
+    await viaMenu("You");
     await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "About your page" }));
     const dialog = screen.getByRole("dialog", { name: "Your page" });
     expect(dialog).toHaveTextContent(PLAYER_PAGE.info);
@@ -131,7 +129,7 @@ describe("AC-6: tap targets", () => {
     await userEvent.click(within(bar).getByRole("button", { name: "About the Crossroads" }));
     check(screen.getByRole("dialog"));
     await userEvent.click(screen.getByRole("button", { name: "Got it" }));
-    await userEvent.click(screen.getByRole("button", { name: "You" }));
+    await viaMenu("You");
     check(screen.getByRole("banner"));
   });
 });

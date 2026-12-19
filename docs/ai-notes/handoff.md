@@ -1,6 +1,6 @@
 # Handoff: where the project stands
 
-Last updated: 2026-12-19. **Update this file at the end of every session.** It is written so a
+Last updated: 2026-12-19 (spec 052). **Update this file at the end of every session.** It is written so a
 new AI (or person) can take over with no other context. Read it top to bottom, then
 [`CLAUDE.md`](../../CLAUDE.md), [`how-we-work.md`](how-we-work.md) and
 [`codebase-map.md`](codebase-map.md).
@@ -9,7 +9,7 @@ new AI (or person) can take over with no other context. Read it top to bottom, t
 
 Peachy Acres is a cozy, menu-based farming RPG (Farm RPG / Stardew style) played as an installed
 PWA on the user's iPhone. One Cloudflare Worker serves a Hono API (D1/SQLite via Drizzle) and a
-React + Vite + Tailwind frontend. Specs 001 to 051 are all **Built**; every change is spec-first,
+React + Vite + Tailwind frontend. Specs 001 to 052 are all **Built**; every change is spec-first,
 approved by the user, test-first, and pushed to `main`, which deploys automatically. Database
 migrations are **not** automatic: apply each one to the live database before pushing the code
 that needs it (see "Deploying" below).
@@ -35,7 +35,7 @@ that needs it (see "Deploying" below).
   `937c6f64357b4c8ebec2cff4c798869d`; D1 database `peachy-acres`, id
   `925d34c6-b9f6-4aa4-8f76-fd7539ff40ee`. These are identifiers, not secrets.
 - **Applied live: migrations 0001 to 0016** (all of them, as of 2026-12-19).
-- Tests: 749 frontend, 593 backend; coverage about 98% each (thresholds 90%, 100% for
+- Tests: 761 frontend, 593 backend; coverage about 98% each (thresholds 90%, 100% for
   `backend/src/game/**`). Typecheck clean.
 
 ## Deploying (read this before you push)
@@ -81,8 +81,12 @@ Spec files in `docs/specs/` are the source of truth; `docs/specs/README.md` is t
   (047: 3–20 letters/numbers/spaces/-/', unique ignoring case, a small rude-word list, a dice
   for suggestions), Profile (010), Settings with delete-everything (009), rate limits (013),
   player isolation (024), API rules and backwards compatibility (011).
-- **App shell (031–035):** a HUD (place, ⓘ, Gold, date, energy, health), four tabs (Explore, Farm,
-  Bag, You), back buttons, sheets, toasts, a Crossroads with tiles and "Today on the farm".
+- **App shell (052, replacing 031's HUD and tabs):** a one-row top bar (‹ Back, or ☰ on the
+  Crossroads; the name; ⓘ), a footer (Home, energy, health, Gold, "Spring 11", Bag), a ☰ menu that
+  slides in from the left (every place, Bag, Mailbox, You, Settings, Admin), Back always goes to
+  the page's parent, and the Crossroads is a list of five place rows. Go fishing/mining/The Woods
+  open this season's place directly (no in-between list). Action screens: 120 pt banner, button
+  right under it. Sheets and toasts as before (032–035).
 - **Time:** each player's own calendar (019): four 30-day seasons, Spring/Summer/Fall/Winter
   (036; ids stay `sprong`, `soomer`, `fumble`, `winturr`). **Sleep** (022) moves a day and
   refills energy and health. **Monthly blessings** (042) follow the real month in UTC.
@@ -106,6 +110,8 @@ Spec files in `docs/specs/` are the source of truth; `docs/specs/README.md` is t
 
 ## Waiting on the user
 
+- **Device check of the new UI (spec 052)**: the footer against the iPhone's bottom strip (issue
+  001), the ☰ menu, nothing scrolls on the Crossroads, farm, You page and action screens.
 - **Device checks** of everything since spec 042 on the iPhone (News Board, Community Center and
   Mailbox, Plots, barns/cows, coops/chickens, typed names, farm editing, admin panel).
 - **Daisy has no line for buying a chicken** (she says where it went). Ask for one in her voice.

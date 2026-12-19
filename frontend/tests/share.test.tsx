@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import ShareButton, { FEEDBACK_MS } from "../src/components/ShareButton";
 import { fakePlayerServer } from "./helpers/fakePlayer";
+import { viaMenu } from "./helpers/nav";
 
 // Covers docs/specs/016-share.md, AC-1 to AC-6.
 
@@ -31,7 +32,7 @@ describe("AC-1: on your page", () => {
     fakePlayerServer();
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: "You" }));
+    await viaMenu("You");
     const buttons = within(screen.getByRole("main")).getAllByRole("button");
     expect(buttons.at(-1)).toHaveTextContent("Share Peachy Acres");
     expect(buttons.at(-1)!.className).toContain("min-h-11");

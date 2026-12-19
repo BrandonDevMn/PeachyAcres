@@ -18,8 +18,8 @@ backend/                 Hono API on Cloudflare Workers, D1 via Drizzle
   tests/game, tests/routes   Vitest in the Workers runtime with a real local D1
 frontend/                React + Vite + Tailwind v4 PWA
   src/App.tsx            the app: status, pages, tabs, and every page's content switch
-  src/menus.ts           Page type, PAGES (name, ⓘ text, icon, parent), BACK_TO, xxxMenu(n) pages
-  src/tabs.ts            which tab each page lives in
+  src/menus.ts           Page type, PAGES (name, ⓘ text, icon, parent = where Back goes), BACK_TO
+  src/components/AppShell.tsx   top bar, footer and the ☰ menu (spec 052); App passes nav items
   src/api.ts             every call to the server (apiFetch adds X-Peachy-Build)
   src/icons.ts           every icon id; ALL_ICONS must match public/icons exactly (a test checks)
   src/components/        screens and pieces (MenuItemRow, Sheet, ConfirmDialog, NameField, …)
@@ -37,7 +37,8 @@ docs/ux-handoff/         the user's design handoffs (reference)
 - **A new feature** = a spec in `docs/specs/` (Draft → user approves → Built with ACs ticked and
   "Notes from building"), pure rules in `backend/src/game/`, a route file, shared types in
   `backend/src/shared/types.ts` (additive only), a migration if needed, API calls in
-  `frontend/src/api.ts`, a page in `menus.ts` + `tabs.ts` + `App.tsx`, and tests named after
+  `frontend/src/api.ts`, a page in `menus.ts` (with a parent) + `App.tsx` (and a ☰ row in
+  `navItems()` if it's a top-level place), and tests named after
   the spec on both sides (`NNN-name` → `name.test.ts(x)`).
 - **Money and items move in one D1 batch** with a condition on every statement, and later
   statements check a **mark** (a random token the first statement wrote) so two taps at once can

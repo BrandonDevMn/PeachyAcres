@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { getSession, sessionIsAdmin } from "../src/api";
 import { AdminLogScreen, AdminPlayerScreen, AdminScreen } from "../src/components/AdminScreens";
+import { viaMenu } from "./helpers/nav";
 
 // Covers docs/specs/051-admin-panel.md (browser side). The server checks every call.
 
@@ -53,7 +54,7 @@ function server({ admin = true, items = [{ itemId: "trout", quantity: 3 }] as { 
 async function toYouPage() {
   render(<App />);
   await screen.findByRole("heading", { name: "Crossroads" });
-  await userEvent.click(within(screen.getByRole("navigation", { name: "Tabs" })).getByRole("button", { name: /You/ }));
+  await viaMenu("You");
 }
 
 describe("Who sees it", () => {

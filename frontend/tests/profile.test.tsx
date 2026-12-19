@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { updateCharacter } from "../src/api";
 import App from "../src/App";
 import { PROFILE } from "../src/menus";
+import { viaMenu } from "./helpers/nav";
 
 // Covers docs/specs/010-profile.md, AC-1 to AC-5 (browser side). The server's checks are in
 // backend/tests/routes/profile.test.ts.
@@ -52,7 +53,7 @@ async function onYourPage(server: Server) {
   const fetchMock = fakeServer(server);
   render(<App />);
   await screen.findByRole("heading", { name: "Crossroads" });
-  await userEvent.click(screen.getByRole("button", { name: "You" }));
+  await viaMenu("You");
   return fetchMock;
 }
 
@@ -115,11 +116,13 @@ describe("AC-3: saving", () => {
       "/api/v1/me/character",
       expect.objectContaining({ method: "PATCH", body: JSON.stringify({ userName: "MossyBadger817", iconId: "frog" }) }),
     );
-    // Spec 031: your picture is the You tab's icon now.
-    expect(screen.getByRole("button", { name: "You" }).querySelector("img")!.getAttribute("src")).toBe("/icons/character-frog.png");
     expect(save()).toBeDisabled();
     await userEvent.click(screen.getByRole("button", { name: "Back to your page" }));
     expect(within(bar()).getByRole("heading", { name: "MossyBadger817" })).toBeInTheDocument();
+    // Spec 052: your picture is the menu's You row.
+    await userEvent.click(screen.getByRole("button", { name: "Home" }));
+    await userEvent.click(screen.getByRole("button", { name: "Menu" }));
+    expect(screen.getByRole("button", { name: "You" }).querySelector("img")!.getAttribute("src")).toBe("/icons/character-frog.png");
   });
 });
 

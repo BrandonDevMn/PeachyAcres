@@ -1,6 +1,7 @@
 # 031 UX modernization (phase 1 of 4)
 
-**Status:** Built (phase 1, 2026-12-19; on-device check pending)
+**Status:** Built (phase 1, 2026-12-19). **Changed by [052](052-ui-rewrite.md):** rules 2 (HUD), 4
+(tab bar), 5 (back buttons), 7 (Crossroads tiles, wordmark, Today) and 8 (tab crossfade) are replaced.
 **Last updated:** 2026-12-18
 
 ## Goal

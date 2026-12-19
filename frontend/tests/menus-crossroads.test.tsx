@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import AppShell from "../src/components/AppShell";
@@ -34,22 +35,23 @@ describe("AC-1: the Crossroads after setup", () => {
   it("shows Coming soon where the placeholder used to be", async () => {
     fakeServer();
     render(<App />);
-    expect(await screen.findByText("Good morning, farmer!")).toBeInTheDocument();
+    expect(await screen.findByRole("list", { name: "Paths" })).toBeInTheDocument();
     expect(screen.queryByText("The farm is open!")).not.toBeInTheDocument();
   });
 });
 
 describe("AC-2: the menu top bar (spec 031's HUD replaced it)", () => {
-  it("the place's name, the info button, no version; your picture is the You tab", async () => {
+  it("the place's name, the info button, no version; your picture is the menu's You (spec 052)", async () => {
     fakeServer();
     render(<App />);
-    await screen.findByText("Good morning, farmer!");
+    await screen.findByRole("list", { name: "Paths" });
     const bar = screen.getByRole("banner");
     expect(within(bar).getByRole("heading", { name: "Crossroads" }).className).toContain("font-rounded");
     expect(within(bar).getByRole("button", { name: "About the Crossroads" })).toBeInTheDocument();
     expect(within(bar).queryByText("Peachy Acres")).not.toBeInTheDocument();
     expect(bar.textContent).not.toMatch(/v\d+\.\d{2}/);
     expect(within(bar).queryByRole("link")).not.toBeInTheDocument();
+    await userEvent.click(within(bar).getByRole("button", { name: "Menu" }));
     expect(screen.getByRole("button", { name: "You" }).querySelector("img")?.getAttribute("src")).toBe("/icons/character-plague-doctor.png");
   });
 
@@ -59,7 +61,7 @@ describe("AC-2: the menu top bar (spec 031's HUD replaced it)", () => {
         menu={{
           name: "A very long menu name indeed",
           info: { title: "Long", text: "Long.", label: "About it" },
-          player: CHARACTER,
+          player: {},
           gold: 12345,
         }}
       >
@@ -103,7 +105,7 @@ describe("AC-5: database down", () => {
     fakeServer({ db: false });
     render(<App />);
     expect(await screen.findByText("The farm is closed. Try again soon.")).toBeInTheDocument();
-    expect(screen.queryByText("Good morning, farmer!")).not.toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Paths" })).not.toBeInTheDocument();
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
   });
 });
@@ -112,7 +114,7 @@ describe("AC-6: no height readout", () => {
   it("is not in the menu bar", async () => {
     fakeServer();
     render(<App />);
-    await screen.findByText("Good morning, farmer!");
+    await screen.findByRole("list", { name: "Paths" });
     expect(screen.getByRole("banner").textContent).not.toMatch(/h\d+ s\d+ b\d+/);
   });
 });

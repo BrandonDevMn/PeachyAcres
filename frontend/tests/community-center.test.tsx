@@ -190,15 +190,15 @@ describe("The Community Center page", () => {
 });
 
 describe("The Mailbox on the farm", () => {
-  it("a badge on the Farm tab and the row's count; open a letter, Take, and it goes", async () => {
+  it("a badge on the Your farm row (spec 052) and the Mailbox row's count; open a letter, Take, and it goes", async () => {
     server({ letters: [LETTER, { ...LETTER, id: "l2", place: 3, itemId: "bronze-medal-1", tier: 1 }] });
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
-    const tabs = screen.getByRole("navigation", { name: "Tabs" });
-    expect(await within(tabs).findByTestId("badge-farm")).toHaveTextContent("2");
-    expect(within(tabs).getByRole("button", { name: /Farm, 2 new letters/ })).toBeInTheDocument();
+    const paths = screen.getByRole("list", { name: "Paths" });
+    expect(await within(paths).findByTestId("row-badge")).toHaveTextContent("2");
+    expect(within(paths).getAllByRole("button")[0]).toHaveAccessibleDescription(/2 new letters/);
 
-    await userEvent.click(within(tabs).getByRole("button", { name: /Farm/ }));
+    await userEvent.click(within(paths).getAllByRole("button")[0]!);
     const row = within(screen.getByRole("list", { name: "Farm" })).getAllByRole("button")[2]!; // Plots, Sleep, Mailbox
     expect(row).toHaveTextContent("Mailbox");
     expect(row).toHaveTextContent("2 new letters");
@@ -216,24 +216,25 @@ describe("The Mailbox on the farm", () => {
     await userEvent.click(within(sheet).getByRole("button", { name: "Take" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(within(screen.getByRole("list", { name: "Letters" })).getAllByRole("button")).toHaveLength(1);
-    expect(within(tabs).getByTestId("badge-farm")).toHaveTextContent("1");
-    expect(within(tabs).getByRole("button", { name: /Farm, 1 new letter/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Home" }));
+    expect(await within(screen.getByRole("list", { name: "Paths" })).findByTestId("row-badge")).toHaveTextContent("1");
+    expect(within(screen.getByRole("list", { name: "Paths" })).getAllByRole("button")[0]).toHaveAccessibleDescription(/1 new letter$/);
   });
 
   it("the row says so with one letter or none; no badge at 0", async () => {
     server({ letters: [LETTER] });
     const one = render(<App />);
     await one.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(within(screen.getByRole("navigation", { name: "Tabs" })).getByRole("button", { name: /Farm/ }));
+    await userEvent.click(screen.getByRole("button", { name: /^Go to .*Farm/ }));
     expect(await screen.findByText("1 new letter")).toBeInTheDocument();
     one.unmount();
 
     server();
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(within(screen.getByRole("navigation", { name: "Tabs" })).getByRole("button", { name: /Farm/ }));
+    expect(screen.queryByTestId("row-badge")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^Go to .*Farm/ }));
     expect(await screen.findByText("No new letters")).toBeInTheDocument();
-    expect(screen.queryByTestId("badge-farm")).not.toBeInTheDocument();
   });
 
   it("toast on taking; a letter already taken re-reads; empty mailbox", async () => {

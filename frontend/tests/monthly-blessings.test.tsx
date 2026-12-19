@@ -5,7 +5,6 @@ import App from "../src/App";
 import { NewsBoardScreen } from "../src/components/NewsBoardScreen";
 import { ALL_ICONS } from "../src/icons";
 import { NEWS_BOARD } from "../src/menus";
-import { tabOf } from "../src/tabs";
 
 // Covers docs/specs/042-monthly-blessings.md (browser side): the News Board inside Town shows
 // this month's blessing as its top post. The server decides the month and the rules.
@@ -53,7 +52,6 @@ describe("The News Board inside Town", () => {
 
     await userEvent.click(within(bar).getByRole("button", { name: "About the News Board" }));
     expect(screen.getByRole("dialog", { name: "News Board" })).toHaveTextContent(NEWS_BOARD.info);
-    expect(tabOf("news")).toBe("explore");
   });
 
   it("says so in a month without a blessing (December)", async () => {

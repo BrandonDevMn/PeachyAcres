@@ -1,9 +1,8 @@
 import { cropFor } from "@shared/crops";
-import { ITEMS, type InventoryItem } from "@shared/items";
+import type { InventoryItem } from "@shared/items";
 import type { FieldSlot, Month, PlotSummary } from "@shared/types";
-import type { Page } from "./menus";
 
-// What the Crossroads says about today, docs/specs/031-ux-modernization.md rule 7. Everything
+// What the Crossroads says about the farm, docs/specs/031-ux-modernization.md rule 7 and 052 rule 5. Everything
 // here comes from the field and the backpack the server sent; nothing is made up.
 
 /** Gold in the backpack (0 when there is none). */
@@ -57,30 +56,4 @@ export function farmSubtitle(farm: FarmCounts, month: Month): string {
   const thirsty = farm.thirsty;
   if (thirsty > 0) return `${plural(thirsty, "crop needs", "crops need")} water`;
   return cropFor(month) ? "All quiet" : "Frozen for Winter";
-}
-
-export interface TodayLine {
-  text: string;
-  /** Where tapping the line goes. */
-  to: Page;
-}
-
-/** Up to three things to do today, most useful first. */
-export function todayLines(farm: FarmCounts, items: readonly InventoryItem[], month: Month): TodayLine[] {
-  const crop = cropFor(month);
-  if (!crop) return [{ text: "The ground is frozen. Try fishing or mining.", to: "fishing" }];
-  const lines: TodayLine[] = [];
-  // Spec 044: added up over every plot; tapping opens Plots.
-  const { ripe, thirsty, empty } = farm;
-  if (ripe > 0) lines.push({ text: `Harvest ${plural(ripe, "ripe crop", "ripe crops")}`, to: "plots" });
-  if (thirsty > 0) lines.push({ text: `Water ${plural(thirsty, "crop", "crops")}`, to: "plots" });
-  if (empty > 0) {
-    const seeds = items.find((i) => i.itemId === crop.seed)?.quantity ?? 0;
-    lines.push(
-      seeds > 0
-        ? { text: `Plant ${crop.name.toLowerCase()} (you have ${plural(seeds, "seed", "seeds")})`, to: "plots" }
-        : { text: `Buy ${ITEMS.find((i) => i.id === crop.seed)!.name.toLowerCase()} from Petunia`, to: "petunia" },
-    );
-  }
-  return lines.slice(0, 3);
 }
