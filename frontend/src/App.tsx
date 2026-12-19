@@ -21,6 +21,7 @@ import MailboxScreen from "./components/MailboxScreen";
 import { BONNIE } from "./community";
 import FieldScreen, { FarmBanner, forgetField } from "./components/FieldScreen";
 import PlotsScreen from "./components/PlotsScreen";
+import TownGrid from "./components/TownGrid";
 import { fishingAt, foragingAt, miningAt } from "./activities";
 import { GILL_MCREEL, MARNIE_MCKEEPSAKE, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE, TIMBER_MCSTUMP } from "./merchants";
 import { woodlandFor } from "@shared/woodlands";
@@ -570,30 +571,19 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           ) : page === "info" ? (
             <InfoScreen />
           ) : page === "peachyville" ? (
-            // Spec 023 rule 1: the town's first person.
-            <ul aria-label="People" className="flex flex-col gap-3">
-              <li>
-                <MenuItemRow iconSrc={personIcon("gill")} name="Gill McReel" description="Buys anything with fins" onClick={() => go("gill")} />
-              </li>
-              <li>
-                <MenuItemRow iconSrc={personIcon("rocky")} name="Rocky McPebble" description="Buys stone and jewels" onClick={() => go("rocky")} />
-              </li>
-              <li>
-                <MenuItemRow iconSrc={personIcon("petunia")} name="Petunia McSprout" description="Sells seeds, buys crops" onClick={() => go("petunia")} />
-              </li>
-              <li>
-                <MenuItemRow iconSrc={personIcon("timber")} name="Timber McStump" description="Buys wood and woodland finds" onClick={() => go("timber")} />
-              </li>
-              <li>
-                <MenuItemRow iconSrc={personIcon("marnie")} name="Marnie McKeepsake" description="Buys battle keepsakes" onClick={() => go("marnie")} />
-              </li>
-              <li>
-                <MenuItemRow iconSrc={personIcon("bonnie")} name={BONNIE.name} description={BONNIE.menuLine} onClick={() => go("community")} />
-              </li>
-              <li>
-                <MenuItemRow iconSrc={menuIcon("news-board")} name="News Board" description="This month's blessing" onClick={() => go("news")} />
-              </li>
-            </ul>
+            // Spec 046: the town as a grid, in the town's order.
+            <TownGrid
+              onGo={go}
+              places={[
+                { icon: personIcon("gill"), name: "Gill McReel", line: "Buys anything with fins", to: "gill" },
+                { icon: personIcon("rocky"), name: "Rocky McPebble", line: "Buys stone and jewels", to: "rocky" },
+                { icon: personIcon("petunia"), name: "Petunia McSprout", line: "Sells seeds, buys crops", to: "petunia" },
+                { icon: personIcon("timber"), name: "Timber McStump", line: "Buys wood and woodland finds", to: "timber" },
+                { icon: personIcon("marnie"), name: "Marnie McKeepsake", line: "Buys battle keepsakes", to: "marnie" },
+                { icon: personIcon("bonnie"), name: BONNIE.name, line: BONNIE.menuLine, to: "community" },
+                { icon: menuIcon("news-board"), name: "News Board", line: "This month's blessing", to: "news" },
+              ]}
+            />
           ) : page === "community" ? (
             <CommunityScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
           ) : page === "mailbox" ? (
