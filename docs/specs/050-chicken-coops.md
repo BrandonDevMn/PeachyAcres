@@ -32,11 +32,13 @@ the chickens, chickens give eggs.
 5. **Data:** a `coops` count per character, and chickens and coop troughs in their own tables
    (the cows' tables stay as they are).
 
-## Art (to request)
+## Art and names (the user's, delivered 2026-12-19)
 
-coop building, chicken, egg, an empty nest box, and the coop trough empty and full.
+- menu-coops, animal-chicken, item-egg, coop-nest, coop-trough, coop-trough-full.
+- Chicken names: Nugget, Henrietta, Peep, Cluckles, Buttercup, Poppy, Biscuit, Mabel, Dottie,
+  Sunny, Tilly, Clover, Rosie, Waffles, Maisie, Penny, Ginger, Marigold, Chickpea, Mochi,
+  Honeycomb, Feather, Pip, Toffee, Dumpling, Peaches, Sprout, Bumble, Custard, Hattie.
 
 ## Open questions
 
-1. The art and 30 chicken names (from the user).
-2. Approve the proposed rules above.
+1. Approve the proposed rules above.
