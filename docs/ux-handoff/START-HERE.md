@@ -1,0 +1,3 @@
+# Peachy Acres — implementation handoff
+
+Read UX-IMPLEMENTATION.md first. Inspect the repository, compare the recording and contact sheet in references/, and locate the existing art importer and assets. The six PNG sheets in art/ are the finished art references; the original kits and briefs are included for cell names and import specifications. Do not blindly overwrite existing assets. The two SVG wireframes are layout references, not production components. All sample numbers are illustrative. Implement phase 1 first, report changes and test results, and keep later phases separately reviewable. No repository source is included in this package.

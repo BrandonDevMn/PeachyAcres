@@ -51,6 +51,7 @@ Test files are named after the feature: `farming.test.ts`.
 | [028 Action animations](028-action-animations.md) | Built (on-device check pending) |
 | [029 Farming](029-farming.md) | Built (on-device check pending) |
 | [030 Petunia McSprout](030-petunia-mcsprout.md) | Built (on-device check pending) |
+| [031 UX modernization](031-ux-modernization.md) | Draft |
 
 ## Process
 
