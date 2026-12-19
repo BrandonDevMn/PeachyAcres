@@ -10,8 +10,8 @@ A livestock dealer in Peachyville sells cows and feed and buys milk. Cows live i
 
 ## Decided with the user (2026-12-19)
 
-- **The dealer** is a new townsperson designed by the user (prompt given; character and art
-  pending). Cow art in a cozy 90s farm-sim style (the user's inspiration: Harvest Moon).
+- **The dealer is Daisy McMoo** (the user's character and art). Cow art in a cozy 90s farm-sim
+  style (the user's inspiration: Harvest Moon), an original design.
 - **The dealer sells:** a free starter **Milk pail** (like the other tools), **feed for 1 Gold**,
   and **cows for 250 Gold** each. **The dealer buys milk for 20 Gold** (Claude's pick, "for now").
 - **Cows go in the first open stall** (lowest barn with room). No barn: "Build a barn first";
@@ -26,6 +26,26 @@ A livestock dealer in Peachyville sells cows and feed and buys milk. Cows live i
 - **Moving:** a cow can move to another barn with an open stall, free. Its fed and milked state
   for today stays with it.
 - **No selling cows** for now.
+
+## Daisy McMoo (the user's character, 2026-12-19)
+
+- Town grid line: "Sells cows, buys milk".
+- Bio: "Daisy is a cheerful livestock dealer who knows every cow in Peachyville by name, birthday
+  and favorite snack. She insists that happy cows produce happier milk and reads them bedtime
+  stories whenever business is slow. Her favorite cow, Pudding, has been employee of the month for
+  six consecutive years."
+- Catchphrase: "Let's get a moo-ve on!"
+- Greetings: "Well, hello there! Fancy a little moo in your life?" / "Welcome! The cows have been
+  asking about you. Probably." / "Come on in! Everything here is udderly delightful."
+- Cow bought: "Congratulations on your new moo-mate! Give her plenty of snacks and tell her I said
+  hello."
+- Milk sold: "That's moo-velous milk! Your cows must be living the good life."
+- Barns full: "You're fresh out of moo-room! Pay Walter a visit and get another barn built."
+- Free pail: "Every farmer needs a trusty milk pail. This one's on me!"
+- Cow names: Buttercup, Moo Moo, Pudding, Biscuit, Mochi, Clover, Bessie, Waffles, Peaches, Muffin,
+  Bluebell, Marshmallow, Milky Way, Cookie, Mabel, Sprinkles, Toffee, Nibbles, Pancake, Pickles,
+  Dottie, Butterscotch, Truffle, Honeybun, Moochi, Pebbles, Dumpling, Custard, Tater Tot, Moolinda.
+- Art (delivered): person-daisy, animal-cow, item-milk-pail, item-feed, item-milk, barn-trough-full.
 
 ## Rules (proposed, to confirm)
 
@@ -46,5 +66,4 @@ A livestock dealer in Peachyville sells cows and feed and buys milk. Cows live i
 
 ## Open questions
 
-1. The dealer's character and art (from the user).
-2. Approve the proposed rules above.
+1. Approve the proposed rules above.
