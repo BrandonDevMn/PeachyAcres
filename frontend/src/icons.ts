@@ -72,7 +72,7 @@ export type PersonIcon = (typeof PEOPLE_ICONS)[number];
 export const ANIM_ICONS = ["cast-1", "cast-2", "cast-3", "cast-4", "swing-1", "swing-2", "swing-3", "swing-4", "chop-1", "chop-2", "chop-3", "chop-4"] as const;
 export type AnimIcon = (typeof ANIM_ICONS)[number];
 
-/** Battle enemies, docs/specs/039-battles.md: frames 1 idle, 2 attack, 3 hit, 4 defeated. */
+/** Battle enemies, docs/design/combat.md: frames 1 idle, 2 attack, 3 hit, 4 defeated. */
 export const ENEMIES = ["rattlebones", "pond-serpent", "sasquatch"] as const;
 export type Enemy = (typeof ENEMIES)[number];
 export const ENEMY_ICONS = ENEMIES.flatMap((e) => [1, 2, 3, 4].map((n) => `${e}-${n}` as const));

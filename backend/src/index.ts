@@ -39,7 +39,7 @@ export function createApp(
   now: () => number = Date.now,
   randomInt: RandomInt = cryptoRandomInt,
   limiters: (env: Cloudflare.Env) => Limiters = bindingLimiters,
-  // Spec 039: battle dice are their own stream, so the gathers' dice stay as they were. Left out
+  // docs/design/combat.md: battle dice are their own stream, so the gathers' dice stay as they were. Left out
   // (tests), a gather's d20 is always 20: no battles unless a test asks for them.
   battleInt: RandomInt = () => 19,
 ) {
@@ -97,7 +97,7 @@ export function createApp(
   me.route("/rocky", merchantRoutes("rocky"));
   me.route("/petunia", merchantRoutes("petunia"));
   me.route("/mining", miningRoutes(randomInt, battleInt, now));
-  me.route("/battle", battleRoutes(now, battleInt)); // spec 039
+  me.route("/battle", battleRoutes(now, battleInt)); // docs/design/combat.md
   me.route("/timber", merchantRoutes("timber")); // spec 038
   me.route("/marnie", merchantRoutes("marnie")); // spec 040
   me.route("/foraging", foragingRoutes(randomInt, battleInt, now)); // docs/design/gathering.md

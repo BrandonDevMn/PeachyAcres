@@ -5,7 +5,7 @@ import { getInventory, takeTurn } from "../api";
 import { type Enemy, type Scene, characterIcon, enemyIcon, itemIcon, sceneSrc } from "../icons";
 import Sheet from "./Sheet";
 
-// A battle, docs/specs/039-battles.md rules 4 to 6: the place's scene with the enemy upper right
+// A battle, docs/design/combat.md: the place's scene with the enemy upper right
 // and your portrait lower left, a message, and Attack, Item and Run. The server rolls and decides
 // everything; this shows what it answered. A failed request can be tried again with the same
 // request id, so nothing happens twice.

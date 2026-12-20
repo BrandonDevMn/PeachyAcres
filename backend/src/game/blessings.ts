@@ -65,7 +65,7 @@ export const SEASONAL_FISH_MONTH: RealMonth = 6;
 export const SEASONAL_FISH_FROM = B.juneSeasonalFishFrom;
 
 /** The highest d20 roll that starts a battle: 1-4 (20%) usually, 1-2 in September, 1-6 in October. */
-export const encounterUpTo = (m: RealMonth): number => (m === 9 ? B.septemberBattleUpTo : m === 10 ? B.octoberBattleUpTo : 4);
+export const encounterUpTo = (m: RealMonth): number => (m === 9 ? B.septemberBattleUpTo : m === 10 ? B.octoberBattleUpTo : balance.combat.battleUpTo);
 
 /** A tenth more: 100 -> 110, 10 -> 11. */
 const blessed = (max: number): number => max + Math.floor(max / B.maxDivisor);

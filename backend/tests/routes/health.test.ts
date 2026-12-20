@@ -27,7 +27,7 @@ describe("BE-13: test database", () => {
       "admin_log", // spec 051
       "admins", // spec 051
       "auth_challenges",
-      "battles", // spec 039
+      "battles", // docs/design/combat.md
       "blackjack_hands", // spec 055
       "characters",
       "chickens", // spec 050

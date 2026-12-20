@@ -49,6 +49,21 @@ export const balance = {
     /** Mining and foraging: on a find, the d10 roll from which it's the season's rare find. */
     rareFromD10: 10,
   },
+  /** docs/design/combat.md */
+  combat: {
+    /** Every allowed gather rolls a d20; this or lower starts a battle (blessings change it). */
+    battleUpTo: 4,
+    /** Every enemy's health. */
+    enemyHealth: 6,
+    /** Your attack: a d(this) + attackBonus. */
+    attackDie: 4,
+    attackBonus: 1,
+    /** The enemy's hit back: a d(this). */
+    enemyHitDie: 2,
+    /** After losing: your health and energy. */
+    lostHealth: 1,
+    lostEnergy: 0,
+  },
   /** docs/design/time.md, "Monthly blessings". "10%" means +10 percentage points. */
   blessings: {
     /** March fishing, April foraging, May mining: points added to the find chance. */

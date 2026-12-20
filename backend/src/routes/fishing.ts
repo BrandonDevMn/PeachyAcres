@@ -41,7 +41,7 @@ export function fishingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =>
     const month = dateOf(character.dayCount).month;
     const pond = pondOf(input.spotId, month);
     if (!pond) return apiError(c, 404, "not_found", "No such fishing spot");
-    // Spec 039 rule 2: no gathering during a battle.
+    // docs/design/combat.md: no gathering during a battle.
     const blocked = await battleCheck(c, farmId);
     if (blocked) return blocked;
     const pole = await db.query.inventory.findFirst({
@@ -53,7 +53,7 @@ export function fishingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =>
     if (refusal === "too_tired") return apiError(c, 409, refusal, TOO_TIRED_MESSAGE);
 
     const before = await totalXp(c, farmId, "fishing"); // docs/design/skills.md
-    // Spec 039: a d20 of 1 starts a battle instead of a find (the energy is spent once).
+    // docs/design/combat.md: a d20 of 1 starts a battle instead of a find (the energy is spent once).
     const started = await maybeStartBattle(c, farmId, "fishing", pond.id, CAST_ENERGY, battleInt, now);
     if (started instanceof Response) return started;
     if (started) return c.json({ roll: 0, d6: null, catch: null, stats: started.stats, battle: started.battle, ...(await progressAfter(c, farmId, "fishing", before)) } satisfies CastResponse);

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/039-battles.md AC-1 and AC-4 to AC-7 (server side). Gather dice and battle
+// Covers docs/design/combat.md (server side). Gather dice and battle
 // dice are separate streams: createApp(now, gatherDice, limiters, battleDice).
 
 let fighters = 0;
@@ -57,7 +57,7 @@ async function startBattle(app: ReturnType<typeof createApp>, cookie: string, ga
 const turn = (app: ReturnType<typeof createApp>, cookie: string, b: { id: string; turn: number }, action: string, requestId = crypto.randomUUID()) =>
   call(app, "POST", "/api/v1/me/battle/turns", cookie, { battleId: b.id, turn: b.turn, requestId, action });
 
-describe("GATHER-4, AC-1: a d20 of 1 starts a battle instead of a find", () => {
+describe("GATHER-4, COMBAT-1: a d20 of 1 starts a battle instead of a find", () => {
   it.each(GATHERS)("%s meets its own enemy; 10 energy once; no find", async (path, body, enemy, placeId) => {
     const app = arena(0);
     const { cookie, farmId } = await fighter(app);
@@ -90,7 +90,7 @@ describe("GATHER-4, AC-1: a d20 of 1 starts a battle instead of a find", () => {
   });
 });
 
-describe("AC-6: one battle at a time", () => {
+describe("COMBAT-3: one battle at a time", () => {
   it("TIME-4: gathers and sleep answer in_battle and change nothing; reading still works", async () => {
     const app = arena(0);
     const { cookie, farmId } = await fighter(app);
@@ -126,7 +126,7 @@ describe("AC-6: one battle at a time", () => {
   });
 });
 
-describe("AC-2 and AC-5: fighting to the end", () => {
+describe("COMBAT-5, COMBAT-6, COMBAT-8, COMBAT-9, COMBAT-10: fighting to the end", () => {
   it("attack, the hit back, then the win: the drop once, health kept", async () => {
     // Battle dice: start (1), attack 4 (raw 2), hit back 2 (raw 1), attack 5 (raw 3).
     const app = arena(0, 2, 1, 3);
@@ -177,7 +177,7 @@ describe("AC-2 and AC-5: fighting to the end", () => {
   });
 });
 
-describe("Spec 041: no sword, no attack", () => {
+describe("COMBAT-5: no sword, no attack", () => {
   it("409 no_sword, no turn used, nothing rolled; Run still works", async () => {
     const app = arena(0, 50);
     const { cookie, farmId } = await fighter(app);
@@ -192,7 +192,7 @@ describe("Spec 041: no sword, no attack", () => {
   });
 });
 
-describe("AC-4: items", () => {
+describe("COMBAT-7: items", () => {
   it("nothing can be used yet: 409 no_usable_item, no turn used", async () => {
     const app = arena(0);
     const { cookie } = await fighter(app);
@@ -204,7 +204,7 @@ describe("AC-4: items", () => {
   });
 });
 
-describe("AC-7: safe turns", () => {
+describe("COMBAT-4: safe turns", () => {
   it("the same request twice gets the first answer, and nothing happens twice", async () => {
     const app = arena(0, 1, 1, 3, 1);
     const { cookie, farmId } = await fighter(app);

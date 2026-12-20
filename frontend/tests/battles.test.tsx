@@ -10,7 +10,7 @@ import { BATTLE } from "../src/menus";
 import type { Battle } from "@shared/types";
 import { viaMenu } from "./helpers/nav";
 
-// Covers docs/specs/039-battles.md AC-9 (browser side), and the app's part of AC-6 (resume and
+// Covers docs/design/combat.md (browser side), and the app's part of AC-6 (resume and
 // blocked sleep). The rules, dice and safety are tested on the server.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
@@ -55,7 +55,7 @@ function screenFor(battle: Battle = SASQUATCH, extra: Partial<Parameters<typeof 
   return props;
 }
 
-describe("AC-9: the layout", () => {
+describe("BATTLEUI-1, BATTLEUI-2: the layout", () => {
   it("the scene, the enemy upper right, your portrait lower left, health with numbers, three buttons", () => {
     turnServer([]);
     screenFor();
@@ -96,7 +96,7 @@ describe("AC-9: the layout", () => {
   });
 });
 
-describe("AC-9: turns", () => {
+describe("BATTLEUI-4, COMBAT-4, COMBAT-7: turns", () => {
   it("attack: the message, the health, the enemy's pose after the answer, then idle again", async () => {
     reduceMotion(false);
     const sent = turnServer([
@@ -188,7 +188,7 @@ describe("AC-9: turns", () => {
   });
 });
 
-describe("AC-9: the end", () => {
+describe("BATTLEUI-5: the end", () => {
   it.each([
     ["won", "You won!", [{ type: "you_hit", amount: 5 }, { type: "won", drop: "tuft-of-fur" }]],
     ["fled", "You got away!", [{ type: "escaped" }]],
@@ -211,7 +211,7 @@ describe("AC-9: the end", () => {
   });
 });
 
-describe("AC-6 and AC-9: in the game", () => {
+describe("COMBAT-3, COMBAT-10: in the game", () => {
   function game({ battle = null as Battle | null, startOn = false } = {}) {
     let active = battle;
     let turns = 0;
@@ -330,7 +330,7 @@ describe("AC-6 and AC-9: in the game", () => {
   });
 });
 
-describe("Spec 041: the Sword", () => {
+describe("BATTLEUI-3, COMBAT-5: the Sword", () => {
   it("without one, Attack is greyed out with the reason; Run still works", async () => {
     reduceMotion(true);
     let ran = false;

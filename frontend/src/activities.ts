@@ -13,7 +13,7 @@ import type { Page } from "./menus";
 /** What one go at an activity came to. */
 export type ActResult =
   | { kind: "done"; found: InventoryItem | null; stats: PlayerStats }
-  | { kind: "battle"; battle: Battle; stats: PlayerStats } // spec 039: a d20 of 1
+  | { kind: "battle"; battle: Battle; stats: PlayerStats } // docs/design/combat.md: a d20 of 1
   | { kind: "refused"; message: string };
 
 export interface Activity {

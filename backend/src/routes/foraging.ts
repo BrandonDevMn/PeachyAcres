@@ -37,7 +37,7 @@ export function foragingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =
     if (!character) return apiError(c, 404, "not_found", "No character yet");
     const woodland = woodlandOf(input.woodlandId);
     if (!woodland) return apiError(c, 404, "not_found", "No such woodland");
-    // Spec 039 rule 2: no gathering during a battle.
+    // docs/design/combat.md: no gathering during a battle.
     const blocked = await battleCheck(c, farmId);
     if (blocked) return blocked;
     const axe = await db.query.inventory.findFirst({
@@ -50,7 +50,7 @@ export function foragingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =
     if (refusal === "too_tired") return apiError(c, 409, refusal, TOO_TIRED_TO_FORAGE);
 
     const before = await totalXp(c, farmId, "foraging"); // docs/design/skills.md
-    // Spec 039: a d20 of 1 starts a battle instead of a find (the energy is spent once).
+    // docs/design/combat.md: a d20 of 1 starts a battle instead of a find (the energy is spent once).
     const started = await maybeStartBattle(c, farmId, "foraging", woodland.id, FORAGE_ENERGY, battleInt, now);
     if (started instanceof Response) return started;
     if (started) return c.json({ roll: 0, d10: null, find: null, stats: started.stats, battle: started.battle, ...(await progressAfter(c, farmId, "foraging", before)) } satisfies ForageResponse);

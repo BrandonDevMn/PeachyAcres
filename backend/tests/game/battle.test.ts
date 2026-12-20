@@ -11,7 +11,7 @@ import {
   startsBattle,
 } from "../../src/game/battle";
 
-// Covers docs/specs/039-battles.md AC-1 to AC-3 and AC-5 (pure logic).
+// Covers docs/design/combat.md (pure logic).
 
 /** Hands out these raw values (0-based, as randomInt does) in order, and records the dice sizes. */
 function dice(...values: number[]) {
@@ -23,7 +23,7 @@ function dice(...values: number[]) {
   return Object.assign(r, { sizes });
 }
 
-describe("AC-1: who you meet, and when", () => {
+describe("COMBAT-1, COMBAT-2: who you meet, and when", () => {
   it("each activity has its own enemy and drop; never the farm", () => {
     expect(ENEMIES).toEqual({
       rattlebones: { name: "Rattlebones", drop: "bone" },
@@ -42,7 +42,7 @@ describe("AC-1: who you meet, and when", () => {
   });
 });
 
-describe("AC-2: the dice", () => {
+describe("COMBAT-5: the dice", () => {
   it("your attack is a d4+1 (2 to 5); the enemy's hit a d2 (1 or 2)", () => {
     const r = dice(0, 3, 0, 1);
     expect([attackDamage(r), attackDamage(r), enemyHit(r), enemyHit(r)]).toEqual([2, 5, 1, 2]);
@@ -76,7 +76,7 @@ describe("AC-2: the dice", () => {
   });
 });
 
-describe("AC-3: running", () => {
+describe("COMBAT-6: running", () => {
   it(`a d100 of ${ESCAPE_FROM} or more escapes (docs/design/skills.md), with no drop and no hit`, () => {
     expect(resolveTurn({ enemy: "pond-serpent", enemyHp: 6, health: 4 }, "run", dice(50))).toEqual({
       enemyHp: 6,
@@ -96,7 +96,7 @@ describe("AC-3: running", () => {
   });
 });
 
-describe("AC-5: losing", () => {
+describe("COMBAT-8, COMBAT-10: losing", () => {
   it("health reaching 0 ends it: you wake with 1 (the energy is the route's job)", () => {
     expect(resolveTurn({ enemy: "rattlebones", enemyHp: 6, health: 2 }, "attack", dice(0, 1))).toEqual({
       enemyHp: 4,

@@ -1,3 +1,4 @@
+import { balance } from "../shared/balance";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
@@ -11,7 +12,7 @@ import { statColumns } from "./energy-action";
 import { progressAfter, totalXp, xpStatement } from "./skills";
 import { levelOf } from "../game/skills";
 
-// Battles, docs/specs/039-battles.md. The turn route is mounted at /api/v1/me/battle; the gathers
+// Battles, docs/design/combat.md. The turn route is mounted at /api/v1/me/battle; the gathers
 // (fishing, mining, foraging) call battleCheck() and maybeStartBattle() below.
 
 interface BattleRow {
@@ -165,7 +166,7 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
            where id = ? and turn = ? and status = 'active' returning id`,
       ).bind(result.enemyHp, result.status, requestId, JSON.stringify(answer), now(), row.id, row.turn),
       c.env.DB.prepare(
-        `update characters set health = ?, energy = case when ? then 0 else energy end where farm_id = ? and ${mine}`,
+        `update characters set health = ?, energy = case when ? then ${balance.combat.lostEnergy} else energy end where farm_id = ? and ${mine}`,
       ).bind(result.health, result.status === "lost" ? 1 : 0, farmId, row.id, requestId),
       // docs/design/skills.md: 1 Combat XP for each Attack and Run, only for the turn this request made.
       xpStatement(c, farmId, "combat", "exists (select 1 from battles where id = ?3 and last_request_id = ?4)", row.id, requestId),

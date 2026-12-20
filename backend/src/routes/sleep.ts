@@ -15,7 +15,7 @@ export function sleepRoutes() {
   const routes = new Hono<AuthEnv>();
 
   routes.post("/", async (c) => {
-    // Spec 039 rule 2: no sleeping during a battle.
+    // docs/design/combat.md: no sleeping during a battle.
     const blocked = await battleCheck(c, c.get("farmId"));
     if (blocked) return blocked;
     // Rule 3: one statement, so the day and the refill are saved together. It does in SQL what

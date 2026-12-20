@@ -35,7 +35,7 @@ const TOOLS: Partial<Record<ItemId, string>> = {
   "milk-pail": "From Daisy McMoo", // spec 048
 };
 
-/** Battle drops, docs/specs/039-battles.md and 040-marnie-mckeepsake.md. */
+/** Battle drops, docs/design/combat.md and 040-marnie-mckeepsake.md. */
 const KEEPSAKES: Partial<Record<ItemId, string>> = {
   bone: "From Rattlebones in the tunnels",
   "serpent-scale": "From the Pond Serpent at the ponds",

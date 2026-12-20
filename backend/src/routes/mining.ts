@@ -36,7 +36,7 @@ export function miningRoutes(randomInt: RandomInt, battleInt: RandomInt = () => 
     if (!character) return apiError(c, 404, "not_found", "No character yet");
     const tunnel = tunnelOf(input.tunnelId);
     if (!tunnel) return apiError(c, 404, "not_found", "No such tunnel");
-    // Spec 039 rule 2: no gathering during a battle.
+    // docs/design/combat.md: no gathering during a battle.
     const blocked = await battleCheck(c, farmId);
     if (blocked) return blocked;
     const pickaxe = await db.query.inventory.findFirst({
@@ -49,7 +49,7 @@ export function miningRoutes(randomInt: RandomInt, battleInt: RandomInt = () => 
     if (refusal === "too_tired") return apiError(c, 409, refusal, TOO_TIRED_TO_MINE);
 
     const before = await totalXp(c, farmId, "mining"); // docs/design/skills.md
-    // Spec 039: a d20 of 1 starts a battle instead of a find (the energy is spent once).
+    // docs/design/combat.md: a d20 of 1 starts a battle instead of a find (the energy is spent once).
     const started = await maybeStartBattle(c, farmId, "mining", tunnel.id, SWING_ENERGY, battleInt, now);
     if (started instanceof Response) return started;
     if (started) return c.json({ roll: 0, d10: null, d6: null, find: null, stats: started.stats, battle: started.battle, ...(await progressAfter(c, farmId, "mining", before)) } satisfies SwingResponse);

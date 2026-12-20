@@ -57,7 +57,7 @@ export interface CastResponse {
   catch: import("./items").InventoryItem | null;
   /** Energy and health after the cast. */
   stats: PlayerStats;
-  /** Spec 039: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
+  /** docs/design/combat.md: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
   battle?: Battle;
   /** docs/design/skills.md: the skill this earned XP in, after it. */
   skill?: SkillGain;
@@ -121,7 +121,7 @@ export interface SwingResponse {
   /** What was found, or null. */
   find: import("./items").InventoryItem | null;
   stats: PlayerStats;
-  /** Spec 039: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
+  /** docs/design/combat.md: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
   battle?: Battle;
   /** docs/design/skills.md: the skill this earned XP in, after it. */
   skill?: SkillGain;
@@ -129,7 +129,7 @@ export interface SwingResponse {
   characterLevel?: CharacterLevelGain;
 }
 
-// Battles, docs/specs/039-battles.md.
+// Battles, docs/design/combat.md.
 
 export type EnemyId = "rattlebones" | "pond-serpent" | "sasquatch";
 export type BattleStatus = "active" | "won" | "fled" | "lost";
@@ -192,7 +192,7 @@ export interface ForageResponse {
   /** What was found, or null. */
   find: import("./items").InventoryItem | null;
   stats: PlayerStats;
-  /** Spec 039: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
+  /** docs/design/combat.md: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
   battle?: Battle;
   /** docs/design/skills.md: the skill this earned XP in, after it. */
   skill?: SkillGain;
@@ -601,7 +601,7 @@ export interface AdminPlayerDetails {
   barns: BarnView[];
   coops: CoopView[];
   dogs: DogsResponse["beds"];
-  /** A battle in progress (spec 039), or null. */
+  /** A battle in progress (docs/design/combat.md), or null. */
   battle: Battle | null;
   /** An open Blackjack hand (spec 055), or null; the dealer's second card stays hidden. */
   blackjack: BlackjackHand | null;

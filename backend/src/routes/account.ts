@@ -15,7 +15,7 @@ export function accountRoutes() {
     const db = getDb(c.env.DB);
     const farmId = c.get("farmId");
     await db.batch([
-      db.delete(battles).where(eq(battles.farmId, farmId)), // spec 039
+      db.delete(battles).where(eq(battles.farmId, farmId)), // docs/design/combat.md
       db.delete(communityGifts).where(eq(communityGifts.farmId, farmId)), // spec 043
       db.delete(mail).where(eq(mail.farmId, farmId)), // spec 043
       db.delete(fieldSlots).where(eq(fieldSlots.farmId, farmId)), // spec 029

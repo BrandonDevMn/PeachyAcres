@@ -188,7 +188,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     };
   }, [showToast]);
   const hideToast = useCallback(() => setToast(null), []);
-  // Spec 039: the battle going on, if any. Read when the game opens, so a reload resumes it.
+  // docs/design/combat.md: the battle going on, if any. Read when the game opens, so a reload resumes it.
   const [battle, setBattle] = useState<Battle | null>(null);
   useEffect(() => {
     if (status !== "online") return;
@@ -349,7 +349,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     } catch (e) {
       setSleepStep(null);
       if (e instanceof InBattleError) {
-        // Spec 039 rule 2: finish the battle first; the banner leads back to it.
+        // docs/design/combat.md: finish the battle first; the banner leads back to it.
         void getBattle().then(setBattle).catch(goOffline);
         return;
       }
@@ -357,7 +357,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     }
   };
 
-  /** Spec 039 rule 6: where Continue goes. Losing sends you home. */
+  /** docs/design/combat.md: where Continue goes. Losing sends you home. */
   const afterBattle = (b: Battle) => {
     setBattle(null);
     go(b.status === "lost" ? "farm" : b.enemy === "rattlebones" ? "tunnel" : b.enemy === "pond-serpent" ? "pond" : "woodland");
@@ -453,7 +453,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     <AppShell menu={menu} bare={status === "signedOut"} overlay={inMenu ? <Toasts toast={toast} onDone={hideToast} /> : undefined}>
       {applyUpdate && <UpdateBanner onReload={applyUpdate} />}
       {inMenu && status === "online" && battle?.status === "active" && page !== "battle" && (
-        // Spec 039 rule 2: while a battle is on, every page shows the way back to it first.
+        // docs/design/combat.md: while a battle is on, every page shows the way back to it first.
         <section data-testid="battle-banner" className="mb-3 flex flex-col items-center gap-3 rounded-2xl bg-card p-4 text-center shadow-sm">
           <img src={enemyIcon(`${battle.enemy}-1`)} alt="" width={48} height={48} className="h-20 w-20" />
           <h2 className="font-rounded text-xl font-bold">You're in a battle with {ENEMY_NAMES[battle.enemy]}!</h2>

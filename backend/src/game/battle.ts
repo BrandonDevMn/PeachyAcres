@@ -3,8 +3,11 @@ import type { ItemId } from "../shared/items";
 import type { BattleEvent, BattleStatus, EnemyId, RealMonth } from "../shared/types";
 import { encounterUpTo } from "./blessings";
 import { successFrom } from "./skills";
+import { balance } from "../shared/balance";
 
-// Battles, docs/specs/039-battles.md. Pure: no I/O. Every number here is the user's (2026-12-18).
+const C = balance.combat;
+
+// Battles, docs/design/combat.md. Pure: no I/O. The numbers are balance.combat.
 
 /** The three enemies, where they live, and what each drops on a win. */
 export const ENEMIES = {
@@ -17,9 +20,9 @@ export type Activity = "mining" | "fishing" | "foraging";
 const AT: Record<Activity, EnemyId> = { mining: "rattlebones", fishing: "pond-serpent", foraging: "sasquatch" };
 
 /** Every enemy's health. */
-export const ENEMY_HP = 6;
-/** The lowest d100 roll that escapes at Combat level 1 (docs/design/skills.md: Run is a d100, 1 lower per level). */
-export const ESCAPE_FROM = 51;
+export const ENEMY_HP = C.enemyHealth;
+/** The lowest d100 roll that escapes at Combat level 1 (SKILL-4: Run is a d100, 1 lower per level). */
+export const ESCAPE_FROM = successFrom(1);
 
 /** Who you meet while doing an activity. Farming has none. */
 export const enemyAt = (activity: Activity): EnemyId => AT[activity];
@@ -29,9 +32,9 @@ export const rollEncounter = (r: RandomInt): number => r(20) + 1;
 export const startsBattle = (d20: number, month: RealMonth = 12): boolean => d20 <= encounterUpTo(month);
 
 /** Your attack: a d4+1, 2 to 5. */
-export const attackDamage = (r: RandomInt): number => r(4) + 2;
+export const attackDamage = (r: RandomInt): number => r(C.attackDie) + 1 + C.attackBonus;
 /** The enemy's hit back: a d2, 1 or 2. */
-export const enemyHit = (r: RandomInt): number => r(2) + 1;
+export const enemyHit = (r: RandomInt): number => r(C.enemyHitDie) + 1;
 
 export interface TurnResult {
   enemyHp: number;
@@ -69,7 +72,7 @@ export function resolveTurn(
   events.push({ type: "enemy_hit", amount: hit });
   if (health === 0) {
     events.push({ type: "lost" });
-    return { enemyHp, health: 1, status: "lost", events };
+    return { enemyHp, health: C.lostHealth, status: "lost", events };
   }
   return { enemyHp, health, status: "active", events };
 }

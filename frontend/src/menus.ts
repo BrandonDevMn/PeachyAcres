@@ -337,7 +337,7 @@ export const PAGES: Record<Page, PageConfig> = {
   barn: { info: { name: "Barn", aboutLabel: "About this barn", info: "" }, iconSrc: menuIcon("barns"), parent: "barns" },
   // Spec 044: a plot takes its name from its number; see plotMenu().
   plot: { info: { name: "Plot", aboutLabel: "About this plot", info: "" }, iconSrc: fieldIcon("soil"), parent: "plots" },
-  // Spec 039: no back button; a battle ends by winning, running or losing.
+  // docs/design/combat.md: no back button; a battle ends by winning, running or losing.
   battle: { info: BATTLE, iconSrc: menuIcon("crossroads") },
   inventory: { info: INVENTORY, iconSrc: menuIcon("inventory"), parent: "crossroads" },
   profile: { info: PROFILE, iconSrc: menuIcon("profile"), parent: "player" },

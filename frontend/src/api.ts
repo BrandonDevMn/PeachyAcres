@@ -268,7 +268,7 @@ export async function castLine(spotId: CastRequest["spotId"]): Promise<CastResul
 }
 
 /** Sleep at the farm (docs/design/time.md): a day passes, energy and health fill up. */
-/** Spec 039 rule 2: sleeping is refused during a battle. */
+/** docs/design/combat.md: sleeping is refused during a battle. */
 export class InBattleError extends Error {}
 
 export async function sleep(): Promise<SleepResponse> {
@@ -435,7 +435,7 @@ export async function forage(woodlandId: ForageRequest["woodlandId"]): Promise<F
   return { kind: "forage", result: (await res.json()) as ForageResponse };
 }
 
-// Battles, docs/specs/039-battles.md.
+// Battles, docs/design/combat.md.
 
 /** The active battle, if any (rule 2: a reload resumes it). */
 export async function getBattle(): Promise<Battle | null> {

@@ -120,7 +120,7 @@ const CASES: Case[] = [
   { method: "GET", path: "/api/v1/me/marnie", a: "full" },
   { method: "POST", path: "/api/v1/me/marnie/sales", a: "full", body: () => ({ itemId: "bone", quantity: 1 }) },
   { method: "POST", path: "/api/v1/me/marnie/purchases", a: "full", body: () => ({ itemId: "bone" }) },
-  // Spec 039. A has no battle; B's must stay untouched.
+  // docs/design/combat.md. A has no battle; B's must stay untouched.
   { method: "GET", path: "/api/v1/me/battle", a: "full" },
   // Spec 045: building a barn spends only A's wood, stone and Gold.
   { method: "GET", path: "/api/v1/me/barns", a: "full" },
