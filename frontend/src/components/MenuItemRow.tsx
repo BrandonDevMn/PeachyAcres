@@ -1,7 +1,7 @@
 import { useId } from "react";
 
 // Menu list rows, docs/specs/007-peachyville.md: icon, name, one line, and "›". Dense since
-// spec 052 rule 6: a 40 px picture, one truncated line, at least 44 pt tall.
+// DS-13: a 40 px picture, one truncated line, at least 44 pt tall.
 export default function MenuItemRow({
   iconSrc,
   name,

@@ -19,8 +19,8 @@ async function atCrossroads(options?: Parameters<typeof fakePlayerServer>[0]) {
 const bar = () => screen.getByRole("banner");
 const goToFarm = () => screen.getByRole("button", { name: /Go to Bramble Farm/ });
 
-describe("AC-1: the farm is the first path", () => {
-  it("shows the Your farm tile (spec 031), read as Go to {farm name}, with the farm picture, then Peachyville", async () => {
+describe("SHELL-7: the farm is the first path", () => {
+  it("shows the Your farm row, read as Go to {farm name}, with the farm picture, then Peachyville", async () => {
     await atCrossroads();
     const rows = within(screen.getByRole("list", { name: "Paths" })).getAllByRole("button");
     expect(rows.map((r) => r.getAttribute("aria-label"))).toEqual(["Go to Bramble Farm", "Go to Peachyville", "Go fishing", "Go mining", "Go to The Woods"]); // fishing 020, mining 025, woods 037
@@ -29,8 +29,8 @@ describe("AC-1: the farm is the first path", () => {
   });
 });
 
-describe("AC-2: the farm menu", () => {
-  it("is titled with the farm name, goes Back to the Crossroads (spec 052), with (spec 022) the Sleep row", async () => {
+describe("SHELL-6: the farm menu", () => {
+  it("is titled with the farm name, goes Back to the Crossroads, with the Sleep row", async () => {
     await atCrossroads();
     await userEvent.click(goToFarm());
     expect(within(bar()).getByRole("heading", { name: "Bramble Farm" })).toBeInTheDocument();
@@ -42,7 +42,7 @@ describe("AC-2: the farm menu", () => {
   });
 });
 
-describe("AC-3: the farm pop-up", () => {
+describe("SHELL-3: the farm pop-up", () => {
   it("opens from the farm picture with the farm text", async () => {
     await atCrossroads();
     await userEvent.click(goToFarm());
@@ -58,8 +58,8 @@ describe("AC-3: the farm pop-up", () => {
   });
 });
 
-describe("AC-4: getting around", () => {
-  it("the Explore tab returns to the Crossroads; the You tab opens your page", async () => {
+describe("SHELL-4, SHELL-5: getting around", () => {
+  it("Home returns to the Crossroads; the menu's You opens your page", async () => {
     await atCrossroads();
     await userEvent.click(goToFarm());
     await userEvent.click(screen.getByRole("button", { name: "Home" }));
@@ -70,7 +70,7 @@ describe("AC-4: getting around", () => {
   });
 });
 
-describe("AC-5: long farm names", () => {
+describe("SHELL-2: long farm names", () => {
   it("stay on one line with …", async () => {
     await atCrossroads({ farmName: "Bramble Farm of the Very Long Name Meadows" });
     const row = screen.getByRole("button", { name: /Go to Bramble Farm of the Very Long Name Meadows/ });
@@ -80,7 +80,7 @@ describe("AC-5: long farm names", () => {
   });
 });
 
-describe("AC-6: database down", () => {
+describe("SHELL-8: database down", () => {
   it("shows the closed message and no rows", async () => {
     await atCrossroads({ db: false });
     expect(screen.getByText("The farm is closed. Try again soon.")).toBeInTheDocument();

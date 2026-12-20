@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Battle, FieldSlot } from "@shared/types";
@@ -60,7 +60,7 @@ async function openMenu() {
   return screen.getByRole("navigation", { name: "Menu" });
 }
 
-describe("AC-1: the top bar is one row", () => {
+describe("SHELL-2: the top bar is one row", () => {
   it("☰ on the Crossroads, the centred name and ⓘ; no date, Gold or stats", async () => {
     await atCrossroads();
     const top = within(bar()).getByTestId("top-bar");
@@ -81,7 +81,7 @@ describe("AC-1: the top bar is one row", () => {
   });
 });
 
-describe("AC-2: the footer", () => {
+describe("SHELL-4: the footer", () => {
   it("Home, energy, health, Gold, the date and Bag; no tab bar", async () => {
     await atCrossroads();
     const f = footer();
@@ -127,7 +127,23 @@ describe("AC-2: the footer", () => {
   });
 });
 
-describe("AC-3: the ☰ menu", () => {
+describe("SHELL-9: each page keeps its scroll position", () => {
+  it("leaving a page remembers how far down it was; coming back puts it there", () => {
+    const page = (key: string) => (
+      <AppShell menu={{ name: key, info: { title: key, text: ".", label: "About it" }, player: {}, scrollKey: key }}>x</AppShell>
+    );
+    const { rerender, container } = render(page("bag"));
+    const main = container.querySelector("main")!;
+    main.scrollTop = 120;
+    fireEvent.scroll(main);
+    rerender(page("you"));
+    expect(main.scrollTop).toBe(0);
+    rerender(page("bag"));
+    expect(main.scrollTop).toBe(120);
+  });
+});
+
+describe("SHELL-5: the ☰ menu", () => {
   it("lists every place and page; a row goes there and closes it", async () => {
     await atCrossroads();
     const nav = await openMenu();
@@ -207,7 +223,7 @@ describe("AC-3: the ☰ menu", () => {
   });
 });
 
-describe("AC-4: Back goes to the parent", () => {
+describe("SHELL-1, SHELL-6: Back goes to the parent", () => {
   it("the farm, pond, tunnel, woodland, Bag and You page belong to the Crossroads", () => {
     for (const page of ["farm", "pond", "tunnel", "woodland", "inventory", "player", "peachyville"] as const) expect(PAGES[page].parent).toBe("crossroads");
     expect(PAGES.crossroads.parent).toBeUndefined();
@@ -224,7 +240,7 @@ describe("AC-4: Back goes to the parent", () => {
   });
 });
 
-describe("AC-5: no in-between pages", () => {
+describe("SHELL-7: no in-between pages", () => {
   it.each([
     ["Go fishing", "Puddlewick Pond"],
     ["Go mining", "Sproutstone Tunnel"],
@@ -242,7 +258,7 @@ describe("AC-5: no in-between pages", () => {
   });
 });
 
-describe("AC-6: the Crossroads is a list of places", () => {
+describe("SHELL-7: the Crossroads is a list of places", () => {
   it("five rows with real status, and no wordmark, greeting or Today panel", async () => {
     await atCrossroads({ slots: field(slot(1, { crop: "strawberry", ripe: true }), slot(2, { crop: "strawberry", ripe: true })) });
     const rows = within(screen.getByRole("list", { name: "Paths" })).getAllByRole("button");
@@ -294,7 +310,7 @@ describe("DS-13: dense rows", () => {
 
 // Bug 2026-12-19 (the user's recording): pages filled in after they opened. What the game already
 // knows is read once on the Crossroads and shown the moment a page opens, then refreshed.
-describe("No pop-in", () => {
+describe("SHELL-10: no pop-in", () => {
   async function settled(opts: Parameters<typeof server>[0] = {}) {
     await atCrossroads(opts);
     await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/v1/me/coops", expect.anything()));
@@ -332,7 +348,7 @@ describe("No pop-in", () => {
     expect(screen.queryByRole("navigation", { name: "Menu" })).not.toBeInTheDocument();
   });
 
-  it("the page's name shows at once, without a fade", async () => {
+  it("SHELL-9: the page's name shows at once, without a fade", async () => {
     await settled();
     expect(within(bar()).getByRole("heading").className).not.toContain("title-fade");
   });

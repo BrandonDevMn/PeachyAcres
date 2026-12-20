@@ -1,7 +1,7 @@
 import { itemIcon } from "../icons";
 
 // "Peachy Acres" with a thin terracotta line swooping under it around the peach,
-// docs/specs/031-ux-modernization.md rule 7 (the Crossroads) and 034 rule 1 (the welcome).
+// the welcome screen (docs/ux/onboarding.md).
 export default function Wordmark() {
   return (
     <div aria-hidden="true" data-testid="wordmark" className="flex w-full flex-col items-center pt-1">

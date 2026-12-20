@@ -4,8 +4,8 @@ import type { Tunnel } from "@shared/tunnels";
 import type { Woodland } from "@shared/woodlands";
 import { fieldIcon, menuIcon, personIcon } from "./icons";
 
-// Menu screens and their pop-up texts, docs/specs/005-menus-crossroads.md,
-// docs/specs/006-player-page-menu-info.md, 007-peachyville.md, 008-inventory.md and 009-settings.md. Change the spec before changing the wording.
+// Every page, its parent and its ⓘ text: docs/ux/app-shell.md (SHELL-1). Change the doc before
+// changing the wording.
 
 export interface MenuInfo {
   /** Title in the top bar and the pop-up. */
@@ -295,14 +295,14 @@ export type Page = "crossroads" | "player" | "farm" | "peachyville" | "pond" | "
 export interface PageConfig {
   info: MenuInfo;
   iconSrc: string;
-  /** Where Back goes; only the Crossroads and a battle have none (spec 052 rule 4). */
+  /** Where Back goes; only the Crossroads and a battle have none (SHELL-6). */
   parent?: Page;
 }
 
 export const PAGES: Record<Page, PageConfig> = {
   crossroads: { info: CROSSROADS, iconSrc: menuIcon("crossroads") },
   player: { info: PLAYER_PAGE, iconSrc: menuIcon("your-page"), parent: "crossroads" },
-  // The farm menu takes its name and picture from the player's farm (spec 017); see farmMenu().
+  // The farm menu takes its name and picture from the player's farm; see farmMenu().
   farm: { info: { name: "Your farm", aboutLabel: "About your farm", info: "" }, iconSrc: "", parent: "crossroads" },
   // The pond menu takes its name and picture from this season's pond (spec 021); see pondMenu().
   pond: { info: { name: "Pond", aboutLabel: "About the pond", info: "" }, iconSrc: "", parent: "crossroads" },
@@ -345,7 +345,7 @@ export const PAGES: Record<Page, PageConfig> = {
   info: { info: INFO, iconSrc: menuIcon("settings"), parent: "settings" },
 };
 
-/** The farm menu, named after the player's farm (spec 017 rules 2 and 3). */
+/** The farm menu, named after the player's farm (SHELL-7). */
 export function farmMenu(farm: { name: string; iconSrc: string }): PageConfig {
   return {
     info: {
@@ -358,7 +358,7 @@ export function farmMenu(farm: { name: string; iconSrc: string }): PageConfig {
   };
 }
 
-/** How the back button to each parent reads (spec 006 changes, spec 031 rule 5). */
+/** How the back button to each parent reads (SHELL-2). */
 export const BACK_TO: Partial<Record<Page, { name: string; description: string; ariaLabel: string }>> = {
   crossroads: { name: "Crossroads", description: "Back to the main menu", ariaLabel: "Back to the Crossroads" },
   player: { name: "Your page", description: "Back to your page", ariaLabel: "Back to your page" },

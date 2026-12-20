@@ -127,7 +127,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // Spec 052: one page at a time; Back goes to its parent.
   const [page, setPage] = useState<Page>("crossroads");
   // Which way the last menu change went: iOS-style slides (DS-7), a crossfade for
-  // Home and the ☰ menu (spec 052 rule 9).
+  // Home and the ☰ menu (SHELL-9).
   const [direction, setDirection] = useState<"push" | "pop" | "fade">("push");
   // Spec 031 rules 3 and 7: Gold for the HUD, and the field and backpack for the Crossroads.
   const [gold, setGold] = useState<number | null>(null);
@@ -264,7 +264,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const advance = () => setAttempt((n) => n + 1);
 
   // Going to another menu page slides the way iOS does: deeper from the right, back from the left.
-  // Home and the ☰ menu jump there with a crossfade (spec 052 rule 9).
+  // Home and the ☰ menu jump there with a crossfade (SHELL-9).
   const go = (next: Page, jump = false) => {
     setDirection(jump ? "fade" : depth(next) > depth(page) ? "push" : "pop");
     if (next === "inventory") prefetchInventory(); // DS-16: the backpack opens filled
@@ -390,7 +390,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     ...(isAdmin ? [{ id: "admin", label: "Admin", iconSrc: menuIcon("admin"), onClick: () => jump("admin") }] : []), // spec 057: its own icon
   ];
 
-  // Menu screens get the menu top bar (spec 005). Each page's icon, pop-up text and back row come
+  // Menu screens get the menu top bar (docs/ux/app-shell.md). Each page's icon, pop-up text and back row come
   // from PAGES in menus.ts (specs 006 to 008).
   const inMenu = (status === "online" || status === "closed") && player;
   // Spec 021: the open pond is the one for the player's month (Sprong until time moves).

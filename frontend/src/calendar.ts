@@ -30,7 +30,7 @@ export function spokenDate({ month, day, year }: GameDate): string {
   return `${MONTH_NAMES[month]} ${day}, Year ${year}`;
 }
 
-/** The HUD's date, docs/specs/031-ux-modernization.md rule 2: "Sprong · Day 1 · Year 1". */
+/** The long date: "Sprong · Day 1 · Year 1". */
 export function hudDate({ month, day, year }: GameDate): string {
   return `${MONTH_NAMES[month]} · Day ${day} · Year ${year}`;
 }

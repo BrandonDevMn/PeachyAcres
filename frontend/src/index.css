@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * The palette, docs/specs/031-ux-modernization.md rule 1 (it replaced spec 001's peach and cream).
+ * The palette, docs/ux/design-system.md DS-1.
  * The old names stay so every screen picks the new colours up: cream is vanilla, peach-600 is
  * terracotta (primary actions), peach-500 its pressed shade, peach-100 soft peach, bark espresso.
  */

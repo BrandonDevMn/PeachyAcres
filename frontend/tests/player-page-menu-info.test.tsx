@@ -31,7 +31,7 @@ async function atCrossroads() {
   return screen.getByRole("banner");
 }
 
-describe("AC-1: your icon opens your page", () => {
+describe("SHELL-5: You opens your page", () => {
   it("shows your page (its content: Profile, Settings, More coming soon.)", async () => {
     await atCrossroads();
     await viaMenu("You");
@@ -40,7 +40,7 @@ describe("AC-1: your icon opens your page", () => {
   });
 });
 
-describe("AC-2 and AC-7: your page's top bar (spec 052: from the menu)", () => {
+describe("SHELL-2, SHELL-6: your page's top bar", () => {
   it("your name as the title, and Back goes to the Crossroads", async () => {
     await atCrossroads();
     await viaMenu("You");
@@ -51,7 +51,7 @@ describe("AC-2 and AC-7: your page's top bar (spec 052: from the menu)", () => {
   });
 });
 
-describe("AC-3 and AC-8: back to the Crossroads (spec 052: Home)", () => {
+describe("SHELL-4: Home goes back to the Crossroads", () => {
   it("Home returns to the Crossroads", async () => {
     await atCrossroads();
     await viaMenu("You");
@@ -60,7 +60,7 @@ describe("AC-3 and AC-8: back to the Crossroads (spec 052: Home)", () => {
   });
 });
 
-describe("AC-4: the menu icon explains the menu", () => {
+describe("SHELL-3: ⓘ explains the page", () => {
   it("on the Crossroads", async () => {
     const bar = await atCrossroads();
     await userEvent.click(within(bar).getByRole("button", { name: "About the Crossroads" }));
@@ -83,7 +83,7 @@ describe("AC-4: the menu icon explains the menu", () => {
   });
 });
 
-describe("AC-5: closing the pop-up", () => {
+describe("SHELL-3: closing the pop-up", () => {
   async function openInfo() {
     const bar = await atCrossroads();
     await userEvent.click(within(bar).getByRole("button", { name: "About the Crossroads" }));
@@ -116,7 +116,7 @@ describe("AC-5: closing the pop-up", () => {
   });
 });
 
-describe("AC-6: tap targets", () => {
+describe("FE-11: tap targets", () => {
   it("every button in the top bars and the pop-up is at least 44 x 44 points", async () => {
     const bar = await atCrossroads();
     const check = (scope: HTMLElement) => {

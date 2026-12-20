@@ -2,7 +2,7 @@ import { cropFor } from "@shared/crops";
 import type { InventoryItem } from "@shared/items";
 import type { FieldSlot, Month, PlotSummary } from "@shared/types";
 
-// What the Crossroads says about the farm, docs/specs/031-ux-modernization.md rule 7 and 052 rule 5. Everything
+// What the Crossroads says about the farm, docs/ux/app-shell.md SHELL-7. Everything
 // here comes from the field and the backpack the server sent; nothing is made up.
 
 /** Gold in the backpack (0 when there is none). */

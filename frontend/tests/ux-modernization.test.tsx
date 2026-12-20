@@ -107,7 +107,7 @@ describe("DS-1, DS-2: the palette", () => {
   });
 });
 
-describe("AC-2: the HUD", () => {
+describe("SHELL-4: the stats and Gold", () => {
   it("shows where you are, the date, energy and health with numbers, and Gold", async () => {
     await atCrossroads();
     expect(within(bar()).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
@@ -148,7 +148,7 @@ describe("AC-2: the HUD", () => {
   });
 });
 
-describe("AC-4: back buttons in the HUD", () => {
+describe("SHELL-6: back buttons in the top bar", () => {
   it("say where they go and go there, one level at a time", async () => {
     await atCrossroads();
     await userEvent.click(screen.getByRole("button", { name: "Go to Peachyville" }));
@@ -164,7 +164,7 @@ describe("AC-4: back buttons in the HUD", () => {
   });
 });
 
-describe("AC-5: the words, from real state", () => {
+describe("SHELL-7: the words, from real state", () => {
   it("Gold", () => {
     expect(goldOf([])).toBe(0);
     expect(goldOf([{ itemId: "trout", quantity: 2 }, { itemId: "gold", quantity: 7 }])).toBe(7);
@@ -180,7 +180,7 @@ describe("AC-5: the words, from real state", () => {
 
 });
 
-describe("AC-8: motion and VoiceOver", () => {
+describe("SHELL-9, DS-19: motion and VoiceOver", () => {
   it("Home and the menu crossfade (spec 052 rule 9), also with Reduce Motion", () => {
     const css = readFileSync(path.resolve(import.meta.dirname, "../src/index.css"), "utf8");
     expect(css).toMatch(/\.screen-fade \{ animation: peachy-fade-in 0\.15s/);

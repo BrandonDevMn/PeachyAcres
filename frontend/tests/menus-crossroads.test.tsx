@@ -31,8 +31,8 @@ function fakeServer(opts: { db?: boolean; character?: object | null; farm?: obje
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("AC-1: the Crossroads after setup", () => {
-  it("shows Coming soon where the placeholder used to be", async () => {
+describe("SHELL-7: the Crossroads after setup", () => {
+  it("shows the list of paths", async () => {
     fakeServer();
     render(<App />);
     expect(await screen.findByRole("list", { name: "Paths" })).toBeInTheDocument();
@@ -40,8 +40,8 @@ describe("AC-1: the Crossroads after setup", () => {
   });
 });
 
-describe("AC-2: the menu top bar (spec 031's HUD replaced it)", () => {
-  it("DS-3: the place's name in the rounded font, the info button, no version; your picture is the menu's You (spec 052)", async () => {
+describe("SHELL-2: the menu top bar", () => {
+  it("DS-3: the place's name in the rounded font, the info button, no version; your picture is the menu's You", async () => {
     fakeServer();
     render(<App />);
     await screen.findByRole("list", { name: "Paths" });
@@ -75,7 +75,7 @@ describe("AC-2: the menu top bar (spec 031's HUD replaced it)", () => {
   });
 });
 
-describe("AC-4: screens before the menu keep the plain bar", () => {
+describe("SHELL-12: screens before the game keep the plain bar", () => {
   it.each([
     ["sign-in", { signedIn: false }, "Create my farm"],
     ["character creation", { character: null }, "CozyOtter7"],
@@ -100,7 +100,7 @@ describe("AC-4: screens before the menu keep the plain bar", () => {
   });
 });
 
-describe("AC-5: database down", () => {
+describe("SHELL-8: database down", () => {
   it("shows the closed message in the Crossroads", async () => {
     fakeServer({ db: false });
     render(<App />);
@@ -110,7 +110,7 @@ describe("AC-5: database down", () => {
   });
 });
 
-describe("AC-6: no height readout", () => {
+describe("no height readout", () => {
   it("is not in the menu bar", async () => {
     fakeServer();
     render(<App />);

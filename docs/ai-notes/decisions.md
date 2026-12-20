@@ -49,19 +49,6 @@ Newest first. Format: what we chose, why, and what we rejected.
 - Claude's calls: a gather that starts a battle still gives its gather XP; total XP is stored and
   the level computed; the action screen line shows the skill chance without the blessing.
 
-## 2026-12-19: Spec 052 UI rewrite (one bar, one list, Back always works)
-
-- User: compared the game with Farm RPG (two recordings); too much scrolling, top bar too big,
-  didn't like the bottom tab bar; likes opening a place and tapping Back. Said not to keep earlier
-  decisions. Answered one at a time: stats in a footer with Home and Bag; ☰ menu from the left,
-  only on the Crossroads (Back takes that spot elsewhere); skip one-choice levels (Go fishing,
-  mining, The Woods open the season's place); the Crossroads lists places only (no Today panel);
-  scene art as a short banner; keep the warm light colours.
-- Claude's calls: Back goes to a fixed parent (not a history stack), so it's predictable; footer
-  shows numbers without bars; the date reads "Spring 11" (a 3-letter month read oddly: "Fal");
-  letters badge moved from the Farm tab to the Your farm row and the menu's Mailbox row; in a
-  battle the footer keeps only the stats. Rejected: keeping a fifth "You" footer button.
-
 ## 2026-12-19: Spec 051 admin panel (and 050 coops, drafted)
 
 - User: admins set on the server only (brandon04); Admin row at the bottom of the You page; see
@@ -251,34 +238,12 @@ Newest first. Format: what we chose, why, and what we rejected.
 - Menu pages now come from `PAGES` in `frontend/src/menus.ts` (icon, pop-up text, parent for the
   back row). The Inventory's back row goes to your page, not the Crossroads.
 
-## 2026-12-18: Back row and your-page icon (v0.13)
-
-- The user asked for the back button to be the top row of the menu instead of in the header,
-  arrow on the left. Read as: a row like the menu rows, "‹" left, Crossroads icon, "Crossroads",
-  "Back to the main menu". Told the user this reading; easy to adjust.
-- Your page's top-right icon is the user's waving-farmer art, not the character icon.
-
 ## 2026-12-18: Spec 007 Peachyville
 
 - Menu items are rows (icon 56 pt, bold name, one line, ›), the pattern for all menus. The user
   chose rows over picture tiles and full-width cards.
 - Pages are still app state in `App.tsx` (`crossroads | player | peachyville`). With a few more
   menus, move to a small menu registry or a router instead of growing the if/else.
-
-## 2026-12-18: Spec 006 player page and menu info
-
-- Top-left icon opens the player page ("Coming soon"); its bar is your icon, "‹ Crossroads" above
-  your user name, your icon again on the right. Top-right icon opens an info pop-up (dialog;
-  Got it / tap outside / Escape). Texts in `frontend/src/menus.ts`.
-- Pages are app state, not URLs. A router can come when there are more menus.
-
-## 2026-12-18: Spec 005 menus and the Crossroads
-
-- Menu top bar: player icon left, menu name + version middle, menu icon right. Icons are pictures,
-  not buttons, for now. Screens before the menu keep the plain "Peachy Acres" bar.
-- The Crossroads is the main menu, empty with "Coming soon". Database-down shows the closed text.
-- Changing name and pictures moved to a future profile spec (user's call), not the first menu.
-- Height readout (spec 001 AC-15) removed for room; `viewport.ts` deleted (in git history).
 
 ## 2026-12-18: Spec 004 farm setup
 
