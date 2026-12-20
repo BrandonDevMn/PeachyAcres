@@ -2,7 +2,7 @@ import type { MiddlewareHandler } from "hono";
 import { siteFor } from "../auth/rules";
 import { apiError } from "./errors";
 
-// Same-site check, docs/specs/024-player-isolation.md rules 4 and 5. A change (anything but GET,
+// Same-site check, docs/tech/backend.md BE-14. A change (anything but GET,
 // HEAD, OPTIONS) that names another website as its Origin is refused before it does anything.
 // Browsers always send Origin on changes, so a forged request from another site carries one.
 

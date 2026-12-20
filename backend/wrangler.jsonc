@@ -19,7 +19,7 @@
       "migrations_dir": "migrations"
     }
   ],
-  // Rate limits, docs/specs/013-rate-limits.md. Numbers must match src/http/rate-limit.ts.
+  // Rate limits, docs/tech/backend.md (BE-15). Numbers must match src/http/rate-limit.ts.
   // namespace_id is any number unique within the Cloudflare account.
   "ratelimits": [
     { "name": "SIGN_IN_LIMIT", "namespace_id": "1301", "simple": { "limit": 20, "period": 60 } },

@@ -2,7 +2,7 @@ import type { Context } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { ApiErrorBody, ErrorCode } from "../shared/types";
 
-// The one error shape, docs/specs/011-api-rules.md rule 4.
+// The one error shape, docs/tech/backend.md BE-4.
 export function apiError(
   c: Context,
   status: ContentfulStatusCode,

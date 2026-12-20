@@ -184,16 +184,6 @@ Newest first. Format: what we chose, why, and what we rejected.
   (`MerchantScreen` + `merchants.ts`), one server route for both merchants, and one atomic
   energy-and-item helper (`routes/energy-action.ts`) for fishing and mining.
 
-## 2026-12-18: Spec 024 player isolation
-
-- The user asked whether players are kept apart. They are by design (the session decides the
-  farm; no endpoint takes an id). Now proven by tests for all 14 /me routes, with a watchdog
-  test comparing `app.routes` to the cases.
-- Same-site check: changes whose Origin isn't the game's address get 403. A missing Origin is
-  let through (browsers always send it on changes; scripts have no player's cookie).
-- Farm names can repeat (spec 004), so the test only treats B's farm name as a secret when A's
-  differs.
-
 ## 2026-12-18: Spec 023 Gill McReel
 
 - User: Trout 5 Gold, the four seasonal fish 20; Sell 1 / Sell all per fish, no confirm; a
@@ -264,14 +254,6 @@ Newest first. Format: what we chose, why, and what we rejected.
 - Farm row first on the Crossroads, "Your home and fields", the farm's own picture; the farm menu
   takes its title and icon from the farm (`farmMenu()`), loaded with the player at start.
 
-## 2026-12-18: Spec 013 rate limits built
-
-- Cloudflare `ratelimits` bindings SIGN_IN_LIMIT, PLAYER_LIMIT, NAMES_LIMIT (namespace ids
-  1301-1303). The limiters are an argument of `createApp` so tests use exact counters; miniflare's
-  counters reset on wall-clock minutes and would make tests flaky.
-- Keys are prefixed by limit name. The IP is only a limiter key, never stored (a test scans every
-  table). A failing or missing limiter lets requests through.
-
 ## 2026-12-18: Spec 014 UX polish
 
 - From the user's screen recordings: icons popped in (fetched per screen, never cached), loading text
@@ -301,13 +283,6 @@ Newest first. Format: what we chose, why, and what we rejected.
 - Automatic conversion from the old art; hand-made art in `frontend/art/pixel/` wins. Crossroads and
   Peachyville marked for redrawing (Claude's call; the user said "whatever you think is best").
 - Old image folders kept for one release so old cached pages keep working; delete them next.
-
-## 2026-12-18: Spec 011 API rules
-
-- Everything under `/api/v1`, player things under `/api/v1/me`, one error shape with stable codes,
-  201/204, `no-store`, `X-Peachy-Build` header, 426 shows a reload screen (server doesn't send it yet).
-- Switched at once (user's choice): old `/api/...` addresses now 404.
-- Compatibility rules are in CLAUDE.md (additive within v1, two-step database changes).
 
 ## 2026-12-18: Peach strip, iOS fade stays, API next
 
@@ -396,27 +371,6 @@ Newest first. Format: what we chose, why, and what we rejected.
   can't tell a site whether a passkey exists without a prompt (Chrome's Immediate UI mode
   exists, WebKit is against it), so the user kept two.
 
-## 2026-12-18: Spec 002 built
-
-- Library: `@simplewebauthn/server` and `@simplewebauthn/browser` (v14). Discoverable passkeys,
-  `none` attestation, user verification preferred. One passkey per farm.
-- Answers to spec questions: stay on workers.dev for good, no recovery, fixed label
-  "Peachy Acres farmer", 365-day session renewed on each visit, no sign out yet, desktop allowed.
-- New table `farms` instead of reusing the placeholder `players` (has a required `name`).
-- Challenges live in D1 (`auth_challenges`), deleted on use, 5 minutes. Sessions store only the
-  SHA-256 of the token.
-- `createApp(now)` in `backend/src/index.ts` takes the clock so tests control time.
-- `requireSession` in `backend/src/auth/session.ts` guards future game routes (401 without a
-  valid session).
-
-## 2026-12-18: Sign-in is passkeys only (spec 002)
-
-- Options discussed: passkeys, guest account on the device, Apple/Google sign-in, email links.
-  The user wants no personal info, passwords or cards stored, simple setup, works almost
-  anywhere. Claude suggested guest first plus passkey later; the user chose passkeys only.
-  Email was ruled out (personal info); Apple/Google ruled out (cost, setup, redirects in an
-  installed iPhone app).
-
 ## 2026-12-18: App icon is the user's pixel-art peach
 
 - Source art is in `frontend/art/peach-icon-source.png`; `frontend/scripts/make-icons.py`
@@ -471,20 +425,6 @@ Newest first. Format: what we chose, why, and what we rejected.
 
 ## 2026-12-18: Stack
 
-- **One Cloudflare Worker serves everything.** The Worker handles `/api/*` and serves the built
-  frontend (`frontend/dist`) as static assets. Chosen over multiple services for lowest cost
-  and one deploy. Config: `backend/wrangler.jsonc`.
-- **Browser only, no iOS app.** Players can still "Add to Home Screen" as a PWA. Native
-  and Capacitor were considered and dropped.
-- **TypeScript everywhere.** Frontend: React + Vite + Tailwind. Backend: Hono. Database: D1
-  with Drizzle. Chosen so Claude can see and test the whole game in one language.
-- **Repo layout:** `docs/` (with `specs/` and `ai-notes/`), `frontend/`, `backend/`. Tests
-  live in `frontend/tests` and `backend/tests`, mirroring `src`.
-- **Time is computed, not ticked.** Store timestamps like `planted_at` and compute state on
-  request. "Now" is always passed in so tests control time.
-- **Server is authoritative.** The browser displays state and sends actions only.
-- **Vitest 5 in both packages**, with `@cloudflare/vitest-plugin` for the backend so tests
-  run in the Workers runtime against a real local D1.
 
 - **PWA-only gate (2026-12-18).** Phones not running the game as an installed app see an
   "install to play" page with steps (iPhone or Android) and nothing else. Phone = touch screen
@@ -513,9 +453,3 @@ Newest first. Format: what we chose, why, and what we rejected.
   after a find, 10 for the jewel. The swing answer gained `d10`; `d6` stays and is always null so
   old pages and the shape test keep working.
 
-- **Battle dice are a separate stream (2026-12-18, spec 039).** Adding a d20 to every gather
-  would have shifted the fixed dice in every existing gather test. `createApp(now, randomInt,
-  limiters, battleInt)`: production passes real randomness to both; tests that leave battleInt
-  out get a d20 of 20 (never a battle).
-- **Migration 0009 went live before the code** (spec 011 rule 4), and the server code waited
-  for the battle screen: a live battle with no screen to finish it would have blocked gathering.

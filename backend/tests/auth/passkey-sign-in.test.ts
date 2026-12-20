@@ -6,7 +6,7 @@ import { type AuthEnv, hashToken, requireSession } from "../../src/auth/session"
 import { createApp } from "../../src/index";
 import { SoftPasskey, type Where } from "./soft-passkey";
 
-// Covers docs/specs/002-passkey-sign-in.md, AC-2 to AC-8 (server side).
+// docs/tech/backend.md, "Sign-in and sessions" (BE-19 to BE-23).
 
 const LOCAL: Where = { origin: "http://localhost:5173" };
 const START = 1_800_000_000_000;
@@ -52,7 +52,7 @@ async function farmOfToken(token: string) {
     .first<{ farm_id: string; expires_at: number }>();
 }
 
-describe("AC-2: Create my farm", () => {
+describe("BE-19: Create my farm", () => {
   it("offers a passkey labelled 'Peachy Acres farmer' for this site", async () => {
     const options = (await (await post("/api/v1/auth/register/options")).json()) as {
       rp: { id: string; name: string };
@@ -79,7 +79,7 @@ describe("AC-2: Create my farm", () => {
   });
 });
 
-describe("AC-3: Sign in", () => {
+describe("BE-19: Sign in", () => {
   it("signs in to the same farm with a known passkey and stores the new counter", async () => {
     const passkey = await SoftPasskey.create();
     const created = await farmOfToken(sessionCookie(await createFarm(passkey)));
@@ -98,7 +98,7 @@ describe("AC-3: Sign in", () => {
   });
 });
 
-describe("AC-4: the server rejects bad passkeys and challenges", () => {
+describe("BE-20: the server rejects bad passkeys and challenges", () => {
   it("rejects an unknown passkey", async () => {
     const res = await signIn(await SoftPasskey.create());
     expect(res.status).toBe(401);
@@ -183,7 +183,7 @@ describe("AC-4: the server rejects bad passkeys and challenges", () => {
   });
 });
 
-describe("AC-5: no personal data in the database", () => {
+describe("BE-22: no personal data in the database", () => {
   it("has only the columns the spec lists", async () => {
     const columns = async (table: string) =>
       (await env.DB.prepare(`select name from pragma_table_info('${table}') order by cid`).all<{ name: string }>()).results.map(
@@ -196,7 +196,7 @@ describe("AC-5: no personal data in the database", () => {
   });
 });
 
-describe("AC-6: session cookie and storage", () => {
+describe("BE-23: session cookie and storage", () => {
   it("sets an HttpOnly, Secure, SameSite=Lax cookie for 365 days", async () => {
     const header = (await createFarm(await SoftPasskey.create())).headers.get("set-cookie")!;
     expect(header).toContain("HttpOnly");
@@ -224,7 +224,7 @@ describe("AC-6: session cookie and storage", () => {
   });
 });
 
-describe("AC-7: requests without a valid session get 401", () => {
+describe("BE-23: requests without a valid session get 401", () => {
   const me = (cookie?: string) => app.request("/api/v1/me", { headers: cookie ? { cookie } : {} }, env);
 
   it("without a cookie, with an unknown token, or with an expired session", async () => {

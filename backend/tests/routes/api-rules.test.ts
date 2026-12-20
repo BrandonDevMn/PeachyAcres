@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/011-api-rules.md, AC-1 to AC-4 (server side).
+// docs/tech/backend.md, the API shape (BE-1 to BE-5).
 
 const app = createApp(() => NOW);
 
@@ -29,7 +29,7 @@ const NEW_SIGNED_IN = [
   ["GET", "/api/v1/me/inventory"],
 ] as const;
 
-describe("AC-1: everything lives under /api/v1", () => {
+describe("BE-1, BE-2: everything lives under /api/v1, the player's things under /me", () => {
   it.each(OLD)("the old %s %s is gone (404, error shape)", async (method, path) => {
     const res = await call(app, method, path, await signedInFarm());
     expect(res.status).toBe(404);
@@ -52,7 +52,18 @@ describe("AC-1: everything lives under /api/v1", () => {
   });
 });
 
-describe("AC-3: one error shape", () => {
+describe("BE-3: created is 201, deleted is 204 with no body", () => {
+  it("making a character answers 201; deleting the account answers 204", async () => {
+    const cookie = await signedInFarm();
+    const made = await call(app, "POST", "/api/v1/me/character", cookie, { userName: "Statuscheck7", iconId: "fox" });
+    expect(made.status).toBe(201);
+    const gone = await call(app, "DELETE", "/api/v1/me", cookie);
+    expect(gone.status).toBe(204);
+    expect(await gone.text()).toBe("");
+  });
+});
+
+describe("BE-4: one error shape", () => {
   it.each([...NEW_SIGNED_IN, ["DELETE", "/api/v1/me"], ["POST", "/api/v1/me/character"]] as const)(
     "%s %s without a session: 401 not_signed_in",
     async (method, path) => {
@@ -76,7 +87,7 @@ describe("AC-3: one error shape", () => {
   });
 });
 
-describe("AC-4: nothing is cached", () => {
+describe("BE-5: nothing is cached", () => {
   it("every answer under /api has Cache-Control: no-store, errors included", async () => {
     const cookie = await signedInFarm();
     for (const res of [

@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import app from "../../src/index";
 
-describe("GET /api/health", () => {
+describe("BE-1: GET /api/v1/health", () => {
   it("reports ok and a working database", async () => {
     const res = await app.request("/api/v1/health", {}, env);
     expect(res.status).toBe(200);
@@ -10,7 +10,7 @@ describe("GET /api/health", () => {
   });
 });
 
-describe("unknown API routes", () => {
+describe("BE-1: unknown API routes", () => {
   it("return a JSON 404", async () => {
     const res = await app.request("/api/nope", {}, env);
     expect(res.status).toBe(404);
@@ -18,7 +18,7 @@ describe("unknown API routes", () => {
   });
 });
 
-describe("test database", () => {
+describe("BE-13: test database", () => {
   it("has the schema from the migrations applied, without the old placeholders", async () => {
     const { results } = await env.DB.prepare(
       "select name from sqlite_master where type = 'table' and name not like '\\_%' escape '\\' and name not in ('d1_migrations','sqlite_sequence') order by name",

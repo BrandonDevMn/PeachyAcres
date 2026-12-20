@@ -21,7 +21,7 @@ code, or every test up front: open them when the task touches them.
 | How the game works now: rules, items, townspeople, their lines | `docs/design/<system>.md` |
 | How it looks and feels: components, screens, flows | `docs/ux/*.md` |
 | How it's built: architecture, API rules, gotchas, deploying | `docs/tech/*.md` |
-| Every number (prices, odds, XP, costs) | `backend/src/shared/balance.ts`, nowhere else |
+| Every game number (prices, odds, XP, costs) | `backend/src/shared/balance.ts`, nowhere else |
 | A proposed or in-progress change | `docs/changes/NNN-name.md` |
 | Open problems spanning sessions | `docs/issues/` |
 | What's next | `docs/handoff.md` |
@@ -33,8 +33,9 @@ code, or every test up front: open them when the task touches them.
 - **The why sits next to the rule**: an indented `*Why:* …` line, only where a future session
   might otherwise "fix" it. Ideas we decided against or postponed go in the doc's last section,
   "Ideas / not now".
-- **Numbers live only in `balance.ts`.** Docs refer to them by name (`balance.fishing.energy`),
-  so they can't drift. Townspeople's lines live in the code files the doc names, verbatim.
+- **Game numbers live only in `balance.ts`.** Docs refer to them by name (`balance.fishing.energy`),
+  so they can't drift. Technical limits (rate limits, session length) stay as named constants in
+  their code file, and the tech doc names them. Townspeople's lines live in the code files the doc names, verbatim.
 - **Rules no test can check** are tagged: `(device)` for what only the phone shows (listed in the
   handoff until checked), `(manual)` for things done by hand, like release steps.
 - **Each doc stays under 300 lines.** Split it when it grows (a test fails otherwise).

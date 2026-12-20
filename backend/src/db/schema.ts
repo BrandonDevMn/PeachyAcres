@@ -2,7 +2,7 @@ import { integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm
 
 // Timestamps are milliseconds since the Unix epoch.
 
-// Passkey sign-in, docs/specs/002-passkey-sign-in.md and migrations/0002_passkey_auth.sql.
+// Passkey sign-in, docs/tech/backend.md (BE-19 to BE-23) and migrations/0002_passkey_auth.sql.
 // No personal data: random ids, public keys, counters, hashes and times only.
 
 export const farms = sqliteTable("farms", {

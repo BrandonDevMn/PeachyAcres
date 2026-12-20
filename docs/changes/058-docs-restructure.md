@@ -49,7 +49,7 @@ systems, each with its screens.
 | # | Target doc (prefix) | From old specs | Done |
 | - | ------------------- | -------------- | ---- |
 | 1 | `tech/deploy.md` (DEPLOY), `tech/codebase-map.md`, `ux/art.md` (ART, pipeline) | deployment.md, handoff, codebase-map | ✅ step 1 |
-| 2 | `tech/backend.md` (BE) | 011, 024, 013 (server), 002 (passkeys, sessions) | |
+| 2 | `tech/backend.md` (BE) | 011, 024, 013 (server), 002 (passkeys, sessions) | ✅ 024 deleted; 011, 013 wait for row 3, 002 for row 6 |
 | 3 | `tech/frontend.md` (FE) | 001 (PWA, gate, layout lock, service worker), 009 (build stamp), 011/013 (reload and slow-down screens) | |
 | 4 | `ux/design-system.md` (DS) | 031, 014, 012 (style), 028, 034 (accessibility), 035, 015 | |
 | 5 | `ux/app-shell.md` (SHELL) | 052, 005, 006, 017, 001 (safe areas) | |
@@ -72,5 +72,4 @@ A row's split may change while writing (a doc over 300 lines splits); update the
 
 ## Where it stopped
 
-Step 1 is done: folders, templates, `INDEX.md`, the new CLAUDE.md and handoff, `docs:check`,
-art moved to `docs/art/reference/`. Next: row 2.
+Rows 1 and 2 are done. Next: row 3 (`tech/frontend.md`).

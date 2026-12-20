@@ -5,7 +5,7 @@ import { isOwnOrigin } from "../../src/http/same-site";
 import { createApp } from "../../src/index";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/024-player-isolation.md, AC-1 to AC-3.
+// docs/tech/backend.md, "Players are kept apart" (BE-11, BE-12, BE-14).
 
 const app = createApp(() => NOW); // real randomness, so generated names never collide
 
@@ -168,7 +168,7 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/battle/turns", a: "full", body: () => ({ battleId: "b-battle", turn: 0, requestId: "r1", action: "attack" }) },
 ];
 
-describe("AC-1: player A can't read or change player B", () => {
+describe("BE-11, BE-12: player A can't read or change player B", () => {
   it.each(CASES.map((c) => [`${c.method} ${c.path}`, c] as const))("%s", async (_name, { method, path, a: level, body }) => {
     const b = await player("full");
     const a = await player(level);
@@ -191,7 +191,7 @@ describe("AC-1: player A can't read or change player B", () => {
   });
 });
 
-describe("AC-2: no endpoint skips the isolation test", () => {
+describe("BE-12: no endpoint skips the isolation test", () => {
   it("every /api/v1/me route has a case", () => {
     const strip = (p: string) => p.replace(/\/$/, "");
     const routes = new Set(
@@ -202,7 +202,7 @@ describe("AC-2: no endpoint skips the isolation test", () => {
   });
 });
 
-describe("AC-3: changes from other websites are refused", () => {
+describe("BE-14: changes from other websites are refused", () => {
   const OWN = "http://localhost:5173"; // tests run with the local-development site list
 
   it.each([

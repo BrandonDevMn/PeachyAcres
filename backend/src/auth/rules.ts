@@ -1,4 +1,4 @@
-// Fixed values from docs/specs/002-passkey-sign-in.md. Change the spec before changing these.
+// Fixed values for sign-in, docs/tech/backend.md (BE-19 to BE-23). Change the doc before changing these.
 
 export const PASSKEY_LABEL = "Peachy Acres farmer";
 export const RP_NAME = "Peachy Acres";

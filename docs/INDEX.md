@@ -20,6 +20,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | Doc | Prefix | What's in it |
 | --- | ------ | ------------ |
 | [tech/deploy.md](tech/deploy.md) | DEPLOY | Live ids, releasing, migrations on live, checking the build, rollback |
+| [tech/backend.md](tech/backend.md) | BE | API shape and compatibility, player isolation, rate limits, passkeys and sessions, backend gotchas |
 | [tech/codebase-map.md](tech/codebase-map.md) | – | Where code lives and the patterns to copy |
 
 ## Other

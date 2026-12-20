@@ -32,18 +32,6 @@ Game bugs we have hit, newest first. Every entry follows the test-driven bug wor
 - **Lesson:** a page should open with what the game already knows and refresh quietly; read
   on the Crossroads what the next pages need.
 
-## 2026-12-19: Selling exactly half a stack lost the other half
-
-- **Symptom:** found while building spec 043: selling 2 of 4 Trout to Gill left no Trout at all
-  (any shop; any sale of exactly half a stack).
-- **Cause:** the sale's batch subtracted first ("quantity > N") and then deleted the row if it
-  held exactly N ("the last ones"). Subtracting N from 2N leaves exactly N, which the delete then
-  removed.
-- **Spec:** no change needed (spec 023 already says only the sold items go).
-- **Test:** `backend/tests/routes/gill.test.ts` "sell exactly half: the other half stays".
-- **Fix:** `routes/merchant.ts` deletes the "exactly N" row before subtracting. Seeds and buying
-  with Gold already did it in that order.
-
 ## Log
 
 ## 2026-12-18: Bottom strip solved by a workaround (issue 001)

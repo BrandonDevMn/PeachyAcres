@@ -5,7 +5,7 @@ export interface HealthResponse {
   db: boolean;
 }
 
-// Passkey sign-in, docs/specs/002-passkey-sign-in.md.
+// Passkey sign-in, docs/tech/backend.md (BE-19 to BE-23).
 
 export interface SignedInResponse {
   signedIn: true;
@@ -325,7 +325,7 @@ export interface InventoryResponse {
   items: import("./items").InventoryItem[];
 }
 
-// API rules, docs/specs/011-api-rules.md rule 4: one error shape. `code` is stable; `message` is
+// API rules, docs/tech/backend.md BE-4: one error shape. `code` is stable; `message` is
 // for people and may change.
 
 export type ErrorCode =

@@ -1,7 +1,7 @@
 import type { Context, MiddlewareHandler } from "hono";
 import { apiError } from "./errors";
 
-// Rate limits, docs/specs/013-rate-limits.md. Cloudflare's rate limiter counts per 60 seconds;
+// Rate limits, docs/tech/backend.md (BE-15 to BE-18). Cloudflare's rate limiter counts per 60 seconds;
 // the numbers here must match the "ratelimits" bindings in wrangler.jsonc (a test checks).
 
 export const RATE_LIMITS = { signIn: 20, player: 120, names: 30 } as const;

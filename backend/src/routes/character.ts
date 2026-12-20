@@ -14,7 +14,7 @@ import { levelProgress, levelSum } from "../game/skills";
 import { skillXps } from "./skills";
 
 // Character creation, docs/specs/003-character-creation.md. Mounted under /api/v1/me/character,
-// behind the session check (docs/specs/011-api-rules.md).
+// behind the session check (docs/tech/backend.md).
 
 /** How many random names to try before giving up (1.6 million names, so this never runs out). */
 export const NAME_TRIES = 20;

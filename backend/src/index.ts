@@ -28,7 +28,7 @@ import { dogRoutes } from "./routes/dogs";
 import { BUILD_INFO } from "./shared/build-info";
 import type { HealthResponse, SignedInResponse } from "./shared/types";
 
-// The API, docs/specs/011-api-rules.md: everything under /api/v1, the signed-in player's things
+// The API, docs/tech/backend.md: everything under /api/v1, the signed-in player's things
 // under /api/v1/me, one error shape, and nothing cached.
 
 /**

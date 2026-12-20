@@ -6,7 +6,7 @@ import { bindingLimiters, clientAddress, RATE_LIMITS, rateLimit, type Limiters }
 import { createApp } from "../../src/index";
 import { NOW, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/013-rate-limits.md, AC-1 to AC-4 and AC-6 (server side).
+// docs/tech/backend.md, "Rate limits" (BE-15 to BE-18).
 // Cloudflare's counters run on the wall clock, so these tests use exact in-memory counters
 // instead, and check separately that the real bindings carry the same numbers.
 
@@ -43,7 +43,7 @@ async function expectLimited(res: Response) {
   });
 }
 
-describe("AC-1: sign-in is limited per address", () => {
+describe("BE-15, BE-16: sign-in is limited per address", () => {
   it("allows 20 a minute, then answers 429; another address is not affected", async () => {
     const app = freshApp();
     const from = (ip: string) => send(app, "POST", "/api/v1/auth/login/options", { "CF-Connecting-IP": ip });
@@ -67,7 +67,7 @@ describe("AC-1: sign-in is limited per address", () => {
   });
 });
 
-describe("AC-2: the player's requests are limited per farm", () => {
+describe("BE-15: the player's requests are limited per farm", () => {
   it("allows 120 a minute, then answers 429; another farm is not affected", async () => {
     const app = freshApp();
     const one = await signedInFarm();
@@ -84,7 +84,7 @@ describe("AC-2: the player's requests are limited per farm", () => {
   });
 });
 
-describe("AC-3: name suggestions are limited per farm", () => {
+describe("BE-15: name suggestions are limited per farm", () => {
   it("allows 30 a minute across both, then answers 429; other requests still work", async () => {
     const app = freshApp();
     const farm = await signedInFarm();
@@ -106,7 +106,7 @@ describe("AC-3: name suggestions are limited per farm", () => {
   });
 });
 
-describe("AC-4: health and version are never limited", () => {
+describe("BE-15: health and version are never limited", () => {
   it.each(["/api/v1/health", "/api/v1/version"])("%s", async (path) => {
     const app = createApp(() => NOW, undefined, () => ({
       signIn: countingLimiter(0),
@@ -117,7 +117,7 @@ describe("AC-4: health and version are never limited", () => {
   });
 });
 
-describe("AC-6: no address is stored", () => {
+describe("BE-18: no address is stored", () => {
   it("no table holds the caller's address after sign-in requests", async () => {
     const app = freshApp();
     const address = "192.0.2.123";
@@ -132,7 +132,7 @@ describe("AC-6: no address is stored", () => {
   });
 });
 
-describe("Edge case: a failing limiter lets requests through", () => {
+describe("BE-17: a failing limiter lets requests through", () => {
   it("the game stays playable", async () => {
     const broken: RateLimit = { limit: async () => Promise.reject(new Error("limiter down")) };
     const app = createApp(() => NOW, undefined, () => ({ signIn: broken, player: broken, names: broken }));
@@ -147,7 +147,7 @@ describe("Edge case: a failing limiter lets requests through", () => {
   });
 });
 
-describe("Rule 1: the real Cloudflare bindings", () => {
+describe("BE-17: the real Cloudflare bindings", () => {
   it("wrangler.jsonc carries the same numbers, each over 60 seconds", () => {
     const json = JSON.parse(wranglerConfig.replace(/^\s*\/\/.*$/gm, "")) as {
       ratelimits: { name: string; namespace_id: string; simple: { limit: number; period: number } }[];

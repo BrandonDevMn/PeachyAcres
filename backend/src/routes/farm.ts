@@ -11,7 +11,7 @@ import { NAME_PROBLEM_TEXT, TAKEN_TEXT, cleanName, nameKey, nameProblem } from "
 import type { FarmNameResponse, FarmResponse } from "../shared/types";
 
 // Farm setup, docs/specs/004-farm-setup.md. Mounted under /api/v1/me/farm, behind the session
-// check (docs/specs/011-api-rules.md).
+// check (docs/tech/backend.md).
 
 export function farmRoutes(now: () => number, randomInt: RandomInt) {
   const routes = new Hono<AuthEnv>();

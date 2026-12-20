@@ -1,0 +1,122 @@
+# Backend
+
+Rule prefix: `BE` · Code: `backend/src/index.ts` (`createApp`), `src/http/`, `src/auth/`,
+`src/shared/types.ts` · Map: [codebase-map.md](codebase-map.md)
+
+Hono on one Cloudflare Worker, D1 (SQLite) through Drizzle. The server holds every game rule;
+the page only shows state and sends actions. This doc is the API contract, how players are kept
+apart, rate limits, sign-in, and the gotchas that cost time.
+
+## API shape
+
+- **BE-1** Every endpoint is under `/api/v1`. Anything else under `/api` answers 404 with the
+  error shape. `GET /api/v1/health` (`{ ok, db }`) and `GET /api/v1/version` (the build stamp)
+  need no session.
+- **BE-2** Nouns, not actions: the signed-in player's things live under `/api/v1/me`
+  (`/me/character`, `/me/farm`, `/me/inventory`, …; `DELETE /api/v1/me` erases the account).
+  Name suggestions are GETs. The passkey endpoints keep the usual action names:
+  `POST /api/v1/auth/{register,login}/{options,verify}`.
+- **BE-3** Status codes: 200 read or update, 201 created, 204 deleted (no body), 400 bad input,
+  401 not signed in, 403 another website (BE-14), 404 not found, 409 conflict, 426 app too old,
+  429 too many requests (BE-16), 503 temporarily unavailable.
+- **BE-4** One error shape: `{ "error": { "code", "message" } }`, plus extra fields where useful
+  (a name conflict adds `suggestion`). Always built with `apiError()` (`src/http/errors.ts`).
+  `code` is stable and for the app; every code is in the `ErrorCode` type in
+  `src/shared/types.ts`. `message` is for people and may change.
+- **BE-5** Every API answer has `Cache-Control: no-store`, errors included.
+- **BE-6** (manual) Request and response types live in `src/shared/` and are imported by both
+  sides. The page sends `X-Peachy-Build` on every call (frontend.md); the server could answer
+  426 `client_outdated` to force a reload, but doesn't yet: it's the switch for a future breaking
+  change.
+
+## Compatibility (installed apps run old pages until they reload)
+
+- **BE-7** (manual) Within v1, only add: new endpoints, new optional request fields, new
+  response fields. Never remove or rename a field, change its type, meaning or values, or make an
+  optional field required.
+  *Why:* an installed app keeps running its old page; anything it relies on must keep working.
+- **BE-8** (manual) A breaking change needs a change file, `/api/v2`, and a written decision on
+  how long v1 stays.
+- **BE-9** (manual) Database changes in two releases: first add (new tables, nullable columns)
+  in a release that works with old and new code; remove only in a later one. Never rename a
+  column in place. Migrations go live before the code (DEPLOY-3).
+- **BE-10** (manual) Every endpoint has a test that pins its response shape.
+
+## Players are kept apart
+
+- **BE-11** The player is the session cookie's farm and nothing else. No endpoint takes a farm,
+  character or session id from its address, query or body.
+- **BE-12** Every `/api/v1/me` endpoint has a case in `tests/routes/player-isolation.test.ts`:
+  two players with everything set up; A's call leaves all of B's rows unchanged and A's answer
+  holds nothing of B's (each case also slips B's id into the query and body). A watchdog test
+  compares `app.routes` with the cases and fails when a route has none.
+- **BE-13** New tables go into that test's `TABLES` list, into `tests/routes/health.test.ts`,
+  and into account deletion (`src/routes/account.ts`).
+- **BE-14** Same-site check (`src/http/same-site.ts`, on `/api/*`): a POST, PUT, PATCH or DELETE
+  whose `Origin` isn't the game's own address (the live site, or localhost in development)
+  answers 403 `forbidden_origin` and changes nothing. No `Origin` is let through; GETs are never
+  refused.
+  *Why:* browsers always send `Origin` on changes, so an attack through a player's browser
+  carries one; a script without `Origin` has no player's cookie.
+
+## Rate limits (`src/http/rate-limit.ts`)
+
+- **BE-15** Cloudflare rate-limit bindings count over `RATE_PERIOD_SECONDS`. Sign-in
+  (`/api/v1/auth/*`) is limited per IP address to `RATE_LIMITS.signIn`; everything under
+  `/api/v1/me` per farm to `RATE_LIMITS.player`; the two name-suggestion endpoints per farm to
+  `RATE_LIMITS.names` (they count against the player limit too). Health and version are never
+  limited. A request without a valid session gets 401 before it's counted.
+- **BE-16** Over a limit: 429 `rate_limited` with `Retry-After: 60`, and nothing changes.
+- **BE-17** A failing or missing limiter lets requests through, so the game stays playable.
+  The limiters are an argument of `createApp`, so tests count exactly instead of on wall-clock
+  minutes; `wrangler.jsonc` must carry the same numbers (a test checks).
+- **BE-18** The IP address is only a limiter key. It is never written to the database or logs.
+
+## Sign-in and sessions (`src/auth/`)
+
+- **BE-19** Passkeys only (`@simplewebauthn/server`): discoverable credentials, `none`
+  attestation, user verification preferred, labelled `PASSKEY_LABEL`, one passkey per farm.
+  No email, password, guest or Apple/Google sign-in, and no recovery: a player who loses every
+  device with their passkey loses the farm.
+  *Why:* the user wants no personal data stored and nothing to set up.
+- **BE-20** The server makes each challenge (`auth_challenges`), accepts it once, for its own
+  kind (register or login), within `CHALLENGE_TTL_MS`. The passkey must belong to this site:
+  `LIVE_SITE` on the live Worker; localhost only when `ALLOW_LOCALHOST=true` (`npm run dev`).
+- **BE-21** (manual) The game stays on `peachyacres.2cgyzybd7r.workers.dev` for good.
+  *Why:* passkeys are tied to the domain; moving would lock every player out.
+- **BE-22** Stored per farm: a random id and creation time; per passkey: credential id, public
+  key, signature counter, creation time; per session: only the SHA-256 of the token. Nothing
+  personal (a test checks the columns).
+- **BE-23** The session cookie (`SESSION_COOKIE`) is `HttpOnly`, `Secure`, `SameSite=Lax`, lasts
+  `SESSION_TTL_MS` and is pushed back to that on every visit. Routes that need a player use
+  `requireSession`; without a valid session they answer 401 `not_signed_in`.
+
+## Gotchas
+
+- **Money and items move in one D1 batch**, with a condition on every statement; later
+  statements check a *mark* (a random token the first wrote) so two taps at once never charge
+  twice. Examples: `routes/field.ts`, `routes/barns.ts`, `routes/merchant.ts`.
+- **In a batch that takes items, delete the emptied stacks before subtracting.**
+  Subtract-then-delete once removed a whole stack.
+- **SQLite can't change a CHECK constraint** without rebuilding the table, which breaks BE-9.
+  Check constraints before designing a migration; add a table instead (`plot_slots` exists
+  because `field_slots` has `CHECK (slot BETWEEN 1 AND 10)`).
+- **Dice come from `randomInt`** passed into `createApp`, so tests pick them (`picks(...)` in
+  `tests/helpers/session.ts`). Battles have their own stream (the 4th argument): tests that
+  leave it out get a d20 of 20 (never a battle), so adding battles didn't shift every gather test.
+- **The test clock `NOW`** (`tests/helpers/session.ts`) is 11 December 2026, a month with no
+  blessing; tests about a month set their own clock.
+- **Backend tests run in the Workers runtime** against a real local D1
+  (`@cloudflare/vitest-plugin`; import `env` from `cloudflare:workers`, `applyD1Migrations` from
+  `cloudflare:test`). Coverage must use istanbul (V8 coverage doesn't work there).
+- **`schema.ts` function coverage:** Drizzle's `.references(() => …)` callbacks only run when
+  called; `tests/db/schema.test.ts` calls them. Don't exclude the file.
+- **Testing passkeys without a phone:** `tests/auth/soft-passkey.ts` signs real WebAuthn answers.
+  Make sure a test fails for the right reason: an early "challenge used once" test passed with
+  single use broken, because other checks also rejected the replay.
+- **`wrangler dev` needs `frontend/dist`** to exist (run `npm run build` first). Stop it when done:
+  `pgrep -fa "wrangler dev|workerd"`, then kill by pid.
+
+## Ideas / not now
+
+- A second passkey per farm; sign out (open since 2026-12-18).
