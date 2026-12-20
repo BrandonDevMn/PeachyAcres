@@ -25,7 +25,7 @@ export function accountRoutes() {
       db.delete(coopTroughs).where(eq(coopTroughs.farmId, farmId)), // spec 050
       db.delete(admins).where(eq(admins.farmId, farmId)), // spec 051 (the admin log keeps its copied names)
       db.delete(troughs).where(eq(troughs.farmId, farmId)), // spec 048
-      db.delete(skills).where(eq(skills.farmId, farmId)), // spec 053
+      db.delete(skills).where(eq(skills.farmId, farmId)), // docs/design/skills.md
       db.delete(blackjackHands).where(eq(blackjackHands.farmId, farmId)), // spec 055
       db.delete(dogs).where(eq(dogs.farmId, farmId)), // spec 056
       db.delete(inventory).where(eq(inventory.farmId, farmId)),

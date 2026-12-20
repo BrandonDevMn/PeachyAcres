@@ -18,7 +18,7 @@ const AT: Record<Activity, EnemyId> = { mining: "rattlebones", fishing: "pond-se
 
 /** Every enemy's health. */
 export const ENEMY_HP = 6;
-/** The lowest d100 roll that escapes at Combat level 1 (spec 053: Run is a d100, 1 lower per level). */
+/** The lowest d100 roll that escapes at Combat level 1 (docs/design/skills.md: Run is a d100, 1 lower per level). */
 export const ESCAPE_FROM = 51;
 
 /** Who you meet while doing an activity. Farming has none. */

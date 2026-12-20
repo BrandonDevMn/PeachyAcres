@@ -59,7 +59,7 @@ export interface CastResponse {
   stats: PlayerStats;
   /** Spec 039: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
   battle?: Battle;
-  /** Spec 053: the skill this earned XP in, after it. */
+  /** docs/design/skills.md: the skill this earned XP in, after it. */
   skill?: SkillGain;
   /** docs/design/player.md: the character level after this. */
   characterLevel?: CharacterLevelGain;
@@ -123,7 +123,7 @@ export interface SwingResponse {
   stats: PlayerStats;
   /** Spec 039: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
   battle?: Battle;
-  /** Spec 053: the skill this earned XP in, after it. */
+  /** docs/design/skills.md: the skill this earned XP in, after it. */
   skill?: SkillGain;
   /** docs/design/player.md: the character level after this. */
   characterLevel?: CharacterLevelGain;
@@ -172,7 +172,7 @@ export interface BattleTurnResponse {
   stats: PlayerStats;
   /** The backpack, after a win. */
   items?: import("./items").InventoryItem[];
-  /** Spec 053: the skill this earned XP in, after it. */
+  /** docs/design/skills.md: the skill this earned XP in, after it. */
   skill?: SkillGain;
   /** docs/design/player.md: the character level after this. */
   characterLevel?: CharacterLevelGain;
@@ -194,7 +194,7 @@ export interface ForageResponse {
   stats: PlayerStats;
   /** Spec 039: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
   battle?: Battle;
-  /** Spec 053: the skill this earned XP in, after it. */
+  /** docs/design/skills.md: the skill this earned XP in, after it. */
   skill?: SkillGain;
   /** docs/design/player.md: the character level after this. */
   characterLevel?: CharacterLevelGain;
@@ -259,7 +259,7 @@ export interface WateringResponse extends FieldResponse {
   stats: PlayerStats;
   /** How many slots this watering watered. */
   watered: number;
-  /** Spec 053: the skill this earned XP in, after it. */
+  /** docs/design/skills.md: the skill this earned XP in, after it. */
   skill?: SkillGain;
   /** docs/design/player.md: the character level after this. */
   characterLevel?: CharacterLevelGain;
@@ -267,9 +267,9 @@ export interface WateringResponse extends FieldResponse {
 
 export interface HarvestResponse extends FieldResponse {
   items: import("./items").InventoryItem[];
-  /** The crops harvested: 1, or 2 on an abundant harvest's d3 of 3 (spec 053). */
+  /** The crops harvested: 1, or 2 on an abundant harvest's d3 of 3 (docs/design/skills.md). */
   harvested: import("./items").InventoryItem;
-  /** Spec 053: whether the Farming roll made it an abundant harvest. */
+  /** docs/design/skills.md: whether the Farming roll made it an abundant harvest. */
   abundant?: boolean;
 }
 
@@ -546,7 +546,7 @@ export interface MilkingResponse extends BarnsResponse {
   items: import("./items").InventoryItem[];
   /** Each cow milked this time, and whether it gave milk. */
   milked: { cowId: string; milk: boolean }[];
-  /** Spec 053: Ranching after this (1 XP per animal). */
+  /** docs/design/skills.md: Ranching after this (1 XP per animal). */
   skill?: SkillGain;
   /** docs/design/player.md: the character level after this. */
   characterLevel?: CharacterLevelGain;
@@ -679,13 +679,13 @@ export interface GatheringResponse extends CoopsResponse {
   stats: PlayerStats;
   items: import("./items").InventoryItem[];
   gathered: { chickenId: string; egg: boolean }[];
-  /** Spec 053: Ranching after this (1 XP per animal). */
+  /** docs/design/skills.md: Ranching after this (1 XP per animal). */
   skill?: SkillGain;
   /** docs/design/player.md: the character level after this. */
   characterLevel?: CharacterLevelGain;
 }
 
-// Skills, docs/specs/053-skills.md.
+// Skills, docs/design/skills.md.
 
 export const SKILL_IDS = ["fishing", "mining", "foraging", "farming", "ranching", "combat"] as const;
 export type SkillId = (typeof SKILL_IDS)[number];

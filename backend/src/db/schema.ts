@@ -275,7 +275,7 @@ export const coopTroughs = sqliteTable(
   (t) => [primaryKey({ columns: [t.farmId, t.coop] })],
 );
 
-// Skills, docs/specs/053-skills.md and migrations/0017_skills.sql. Total XP per skill; the level
+// Skills, docs/design/skills.md and migrations/0017_skills.sql. Total XP per skill; the level
 // is worked out from it (game/skills.ts). A missing row is level 1 with 0 XP.
 export const skills = sqliteTable(
   "skills",

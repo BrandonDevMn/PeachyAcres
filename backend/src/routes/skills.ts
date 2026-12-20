@@ -1,12 +1,12 @@
 import type { Context } from "hono";
 import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
-import { ENERGY_PER_LEVEL, HEALTH_PER_LEVEL, SKILL_IDS, characterLevelOf, levelOf, levelSum, skillGain, skillView } from "../game/skills";
+import { ENERGY_PER_LEVEL, HEALTH_PER_LEVEL, SKILL_IDS, XP_PER_TRY, characterLevelOf, levelOf, levelSum, skillGain, skillView } from "../game/skills";
 import type { CharacterLevelGain, SkillGain, SkillId, SkillsResponse } from "../shared/types";
 import { toStats } from "../game/stats";
 import { statColumns } from "./energy-action";
 
-// Skills, docs/specs/053-skills.md. GET /api/v1/me/skills, and the helpers every action uses to
+// Skills, docs/design/skills.md. GET /api/v1/me/skills, and the helpers every action uses to
 // read a skill and add its XP inside the action's own D1 batch (so a try counts once, rule 3).
 
 /** A skill's total XP (0 when it has no row yet). */
@@ -24,8 +24,8 @@ export const levelNow = async (c: Context<AuthEnv>, farmId: string, skill: Skill
  */
 export function xpStatement(c: Context<AuthEnv>, farmId: string, skill: SkillId, when: string, ...binds: unknown[]) {
   return c.env.DB.prepare(
-    `insert into skills (farm_id, skill, xp) select ?1, ?2, 1 where ${when}
-     on conflict (farm_id, skill) do update set xp = xp + 1`,
+    `insert into skills (farm_id, skill, xp) select ?1, ?2, ${XP_PER_TRY} where ${when}
+     on conflict (farm_id, skill) do update set xp = xp + ${XP_PER_TRY}`,
   ).bind(farmId, skill, ...binds);
 }
 
@@ -54,7 +54,7 @@ export async function applyCharacterLevel(c: Context<AuthEnv>, farmId: string): 
 }
 
 /**
- * After an action: its skill (spec 053) and the character level (docs/design/player.md). After a level-up the
+ * After an action: its skill (docs/design/skills.md) and the character level (docs/design/player.md). After a level-up the
  * stats too, so the answer shows the new maximums (spread it after the action's own stats).
  */
 export async function progressAfter(c: Context<AuthEnv>, farmId: string, skill: SkillId, before: number) {

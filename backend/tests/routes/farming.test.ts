@@ -6,7 +6,7 @@ import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
 // Covers docs/specs/029-farming.md, AC-2 to AC-5 and AC-7 (server side).
 
-const app = createApp(() => NOW, picks(0)); // spec 053: every harvest roll misses (1 crop)
+const app = createApp(() => NOW, picks(0)); // docs/design/skills.md: every harvest roll misses (1 crop)
 let farmers = 0;
 
 async function farmer(items: Record<string, number> = { "strawberry-seeds": 5, "watering-can": 1 }, energy = 100, day = 0) {

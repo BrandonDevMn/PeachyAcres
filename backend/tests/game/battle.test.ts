@@ -77,7 +77,7 @@ describe("AC-2: the dice", () => {
 });
 
 describe("AC-3: running", () => {
-  it(`a d100 of ${ESCAPE_FROM} or more escapes (spec 053), with no drop and no hit`, () => {
+  it(`a d100 of ${ESCAPE_FROM} or more escapes (docs/design/skills.md), with no drop and no hit`, () => {
     expect(resolveTurn({ enemy: "pond-serpent", enemyHp: 6, health: 4 }, "run", dice(50))).toEqual({
       enemyHp: 6,
       health: 4,

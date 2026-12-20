@@ -117,7 +117,7 @@ export function plotCounts(view: readonly FieldSlot[]): { ripe: number; thirsty:
 }
 
 /**
- * Spec 053 rule 5: a harvest's Farming roll. A d100 at the Farming chance makes it abundant; then a
+ * docs/design/skills.md: a harvest's Farming roll. A d100 at the Farming chance makes it abundant; then a
  * d3 decides the crops: 1 or 2 gives 1 (as usual), 3 gives 2. A miss gives 1.
  */
 export function harvestRoll(randomInt: RandomInt, level = 1): { d100: number; d3: number | null; crops: number } {

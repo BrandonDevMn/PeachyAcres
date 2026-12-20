@@ -92,7 +92,7 @@ export function createApp(
   me.route("/inventory", inventoryRoutes());
   me.route("/fishing", fishingRoutes(randomInt, battleInt, now));
   me.route("/sleep", sleepRoutes());
-  me.route("/field", fieldRoutes(randomInt)); // spec 053: the harvest's Farming roll
+  me.route("/field", fieldRoutes(randomInt)); // docs/design/skills.md: the harvest's Farming roll
   me.route("/gill", merchantRoutes("gill"));
   me.route("/rocky", merchantRoutes("rocky"));
   me.route("/petunia", merchantRoutes("petunia"));
@@ -104,7 +104,7 @@ export function createApp(
   me.route("/community", communityRoutes(now)); // spec 043
   me.route("/mail", mailRoutes(now)); // spec 043
   me.route("/plots", plotRoutes()); // spec 044
-  me.route("/skills", skillRoutes()); // spec 053
+  me.route("/skills", skillRoutes()); // docs/design/skills.md
   me.route("/casino", casinoRoutes(now, randomInt)); // spec 055
   me.route("/dogs", dogRoutes(now, randomInt)); // spec 056
   me.route("/barns", barnRoutes()); // spec 045

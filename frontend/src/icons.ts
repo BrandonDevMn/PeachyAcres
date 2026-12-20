@@ -113,7 +113,7 @@ export type BarnIcon = (typeof BARN_ICONS)[number];
 export const MONTH_ICONS = ["sprong", "soomer", "fumble", "winturr"] as const;
 export type MonthIcon = (typeof MONTH_ICONS)[number];
 
-/** The skills, docs/specs/053-skills.md (the user's art, 2026-12-19). */
+/** The skills, docs/design/skills.md (the user's art, 2026-12-19). */
 export const SKILL_ICONS = ["fishing", "mining", "foraging", "farming", "ranching", "combat"] as const;
 export type SkillIcon = (typeof SKILL_ICONS)[number];
 
@@ -178,7 +178,7 @@ export const personIcon = (id: PersonIcon) => iconSrc(`person-${id}`);
 export const gameIcon = (id: GameIcon) => iconSrc(`game-${id}`);
 export const monthIcon = (id: MonthIcon) => iconSrc(`month-${id}`);
 export const statIcon = (id: StatIcon) => iconSrc(`stat-${id}`);
-export const skillPicture = (id: SkillIcon) => iconSrc(`skill-${id}`); // spec 053
+export const skillPicture = (id: SkillIcon) => iconSrc(`skill-${id}`); // docs/design/skills.md
 export const dogBedIcon = (id: DogBedIcon) => iconSrc(`dogbed-${id}`); // spec 056
 export const barnIcon = (id: BarnIcon) => iconSrc(`barn-${id}`);
 export const animalIcon = (id: AnimalIcon) => iconSrc(`animal-${id}`);

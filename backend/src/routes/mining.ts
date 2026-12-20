@@ -48,7 +48,7 @@ export function miningRoutes(randomInt: RandomInt, battleInt: RandomInt = () => 
     if (refusal === "no_pickaxe") return apiError(c, 409, refusal, NO_PICKAXE);
     if (refusal === "too_tired") return apiError(c, 409, refusal, TOO_TIRED_TO_MINE);
 
-    const before = await totalXp(c, farmId, "mining"); // spec 053
+    const before = await totalXp(c, farmId, "mining"); // docs/design/skills.md
     // Spec 039: a d20 of 1 starts a battle instead of a find (the energy is spent once).
     const started = await maybeStartBattle(c, farmId, "mining", tunnel.id, SWING_ENERGY, battleInt, now);
     if (started instanceof Response) return started;

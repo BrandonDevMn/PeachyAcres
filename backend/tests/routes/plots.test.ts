@@ -6,7 +6,7 @@ import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
 // Covers docs/specs/044-plots.md (server side).
 
-const app = createApp(() => NOW, picks(0)); // spec 053: every harvest roll misses (1 crop)
+const app = createApp(() => NOW, picks(0)); // docs/design/skills.md: every harvest roll misses (1 crop)
 let farmers = 0;
 
 async function farmer(items: Record<string, number> = {}, day = 0) {

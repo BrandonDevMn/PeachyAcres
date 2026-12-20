@@ -52,7 +52,7 @@ export function fishingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =>
     if (refusal === "no_fishing_pole") return apiError(c, 409, refusal, NO_POLE_MESSAGE);
     if (refusal === "too_tired") return apiError(c, 409, refusal, TOO_TIRED_MESSAGE);
 
-    const before = await totalXp(c, farmId, "fishing"); // spec 053
+    const before = await totalXp(c, farmId, "fishing"); // docs/design/skills.md
     // Spec 039: a d20 of 1 starts a battle instead of a find (the energy is spent once).
     const started = await maybeStartBattle(c, farmId, "fishing", pond.id, CAST_ENERGY, battleInt, now);
     if (started instanceof Response) return started;
@@ -71,7 +71,7 @@ export function fishingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =>
       d6,
       catch: caught,
       stats: toStats(statColumns(updated), c.get("realMonth")),
-      ...(await progressAfter(c, farmId, "fishing", before)), // spec 053
+      ...(await progressAfter(c, farmId, "fishing", before)), // docs/design/skills.md
     };
     return c.json(body);
   });

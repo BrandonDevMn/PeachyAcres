@@ -49,7 +49,7 @@ export default function ActivityScreen({
   stats: PlayerStats | undefined;
   /** The Bag as the game last read it, shown at once and then refreshed (bug 2026-12-19). */
   items?: InventoryItem[] | null;
-  /** Spec 053: the activity's skill, for "Mining Lv 3 · 51%". */
+  /** docs/design/skills.md: the activity's skill, for "Mining Lv 3 · 51%". */
   skill?: SkillView;
   /** The Bag after a read or a find, so the rest of the game keeps up. */
   onItems?: (items: InventoryItem[]) => void;
@@ -186,7 +186,7 @@ export default function ActivityScreen({
       <p className="text-center text-sm text-bark/70">
         {left} {activity.goes} left today
         {skill && (
-          // Spec 053: the skill's level and chance.
+          // docs/design/skills.md: the skill's level and chance.
           <span data-testid="skill-line">
             {" · "}
             {SKILL_NAME[skill.skill]} Lv {skill.level} · {skill.chance}%

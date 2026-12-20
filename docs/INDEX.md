@@ -10,6 +10,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | --- | ------ | ------------ |
 | [design/player.md](design/player.md) | PLAYER | Character and farm setup, names, editing the farm, energy and health, character level |
 | [design/time.md](design/time.md) | TIME | The calendar and seasons, sleep, monthly blessings and the News Board |
+| [design/skills.md](design/skills.md) | SKILL | Six skills, XP per try, levels, success chances, where skills show |
 | [design/gathering.md](design/gathering.md) | GATHER | Fishing, mining, foraging: the seasonal places, a go's checks, rolls and finds |
 | [design/items.md](design/items.md) | ITEM | The item list, stacks, starting with nothing, item pictures and categories |
 | [design/account.md](design/account.md) | ACCOUNT | Signing in, profile, settings and build info, deleting everything, sharing the game |

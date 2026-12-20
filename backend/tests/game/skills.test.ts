@@ -8,7 +8,7 @@ import { milkRoll } from "../../src/game/livestock";
 import { rollSwing } from "../../src/game/mining";
 import { BASE_CHANCE, SKILL_IDS, chanceOf, isSkillId, levelOf, skillGain, skillView, successFrom, xpForLevel } from "../../src/game/skills";
 
-// Covers docs/specs/053-skills.md, AC-1, AC-3 to AC-6 (the pure rules).
+// Covers docs/design/skills.md (the pure rules).
 
 /** Dice that answer these raw values in turn (a d100 of N is N - 1). */
 const dice = (...values: number[]) => {
@@ -16,7 +16,7 @@ const dice = (...values: number[]) => {
   return () => values[i++ % values.length]!;
 };
 
-describe("AC-1: six skills, level 1, 0 XP, 50%", () => {
+describe("SKILL-1, SKILL-4: six skills, level 1, 0 XP, 50%", () => {
   it("lists them and starts them at level 1", () => {
     expect(SKILL_IDS).toEqual(["fishing", "mining", "foraging", "farming", "ranching", "combat"]);
     expect(skillView("mining", 0)).toEqual({ skill: "mining", level: 1, xp: 0, xpToNext: 10, chance: 50 });
@@ -26,7 +26,7 @@ describe("AC-1: six skills, level 1, 0 XP, 50%", () => {
   });
 });
 
-describe("AC-3: levels and chance", () => {
+describe("SKILL-3, SKILL-4: levels and chance", () => {
   it("level L to L + 1 takes L × 10 XP", () => {
     expect([1, 2, 3, 10].map(xpForLevel)).toEqual([0, 10, 30, 450]);
     expect([0, 9, 10, 29, 30, 449, 450].map(levelOf)).toEqual([1, 1, 2, 2, 3, 9, 10]);
@@ -52,7 +52,7 @@ describe("AC-3: levels and chance", () => {
   });
 });
 
-describe("AC-4: the gathers, Ranching and Run use the skill", () => {
+describe("SKILL-4: the gathers, Ranching and Run use the skill", () => {
   it("level 2 finds on a d100 of 50; level 1 doesn't", () => {
     expect(rollSwing(dice(49, 0), 12, 2).d10).toBe(1);
     expect(rollSwing(dice(49), 12, 1).d10).toBeNull();
@@ -75,7 +75,7 @@ describe("AC-4: the gathers, Ranching and Run use the skill", () => {
   });
 });
 
-describe("AC-5: the abundant harvest", () => {
+describe("SKILL-4: the abundant harvest", () => {
   it("a miss gives 1 crop; a success rolls a d3: 1 or 2 gives 1, 3 gives 2", () => {
     expect(harvestRoll(dice(49))).toEqual({ d100: 50, d3: null, crops: 1 });
     expect(harvestRoll(dice(50, 0))).toEqual({ d100: 51, d3: 1, crops: 1 });
@@ -85,7 +85,7 @@ describe("AC-5: the abundant harvest", () => {
   });
 });
 
-describe("AC-6: blessings add up", () => {
+describe("SKILL-5: blessings add up", () => {
   it("March fishing at level 3 is 62% (from 39)", () => {
     expect(findFrom("fishing", 3, 3)).toBe(39);
     expect(findFrom("fishing", 4, 3)).toBe(49);

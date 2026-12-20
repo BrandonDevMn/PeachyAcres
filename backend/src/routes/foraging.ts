@@ -49,7 +49,7 @@ export function foragingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =
     if (refusal === "no_axe") return apiError(c, 409, refusal, NO_AXE);
     if (refusal === "too_tired") return apiError(c, 409, refusal, TOO_TIRED_TO_FORAGE);
 
-    const before = await totalXp(c, farmId, "foraging"); // spec 053
+    const before = await totalXp(c, farmId, "foraging"); // docs/design/skills.md
     // Spec 039: a d20 of 1 starts a battle instead of a find (the energy is spent once).
     const started = await maybeStartBattle(c, farmId, "foraging", woodland.id, FORAGE_ENERGY, battleInt, now);
     if (started instanceof Response) return started;

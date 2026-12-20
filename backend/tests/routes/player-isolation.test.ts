@@ -145,7 +145,7 @@ const CASES: Case[] = [
   { method: "GET", path: "/api/v1/me/casino/blackjack", a: "full" },
   { method: "POST", path: "/api/v1/me/casino/blackjack", a: "full" },
   { method: "POST", path: "/api/v1/me/casino/blackjack/moves", a: "full", body: () => ({ handId: "x", turn: 0, action: "stand" }) },
-  // Spec 053: skills are A's own.
+  // docs/design/skills.md: skills are A's own.
   { method: "GET", path: "/api/v1/me/skills", a: "full" },
   // Spec 050: coops and chickens touch only A's.
   { method: "GET", path: "/api/v1/me/coops", a: "full" },

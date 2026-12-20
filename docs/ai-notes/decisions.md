@@ -29,16 +29,6 @@ Newest first. Format: what we chose, why, and what we rejected.
   alike); reel pictures are existing items (no new art); cards are drawn by the app; reaching 21
   stands at once; one open hand per player that survives a reload.
 
-## 2026-12-19: Spec 053 skills
-
-- User: a skill per activity, level 1 for everyone (no head start), 49% + 1% per level, 1 XP per
-  try (misses too), L × 10 XP per level, no cap, blessings add up; Farming XP from watering and an
-  abundant harvest (d100 at the Farming chance, then a d3: 3 gives 2 crops, total); one Ranching
-  skill for cows and chickens, 1 XP per animal; Combat XP for each Attack and Run, Run moved to a
-  d100; show skills on the You page, on action screens and as a level-up toast.
-- Claude's calls: a gather that starts a battle still gives its gather XP; total XP is stored and
-  the level computed; the action screen line shows the skill chance without the blessing.
-
 ## 2026-12-19: Spec 051 admin panel (and 050 coops, drafted)
 
 - User: admins set on the server only (brandon04); Admin row at the bottom of the You page; see

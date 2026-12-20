@@ -53,7 +53,7 @@ export class RateLimitedError extends Error {
   }
 }
 
-/** Fired on window with a SkillGain when an action's answer carries one (spec 053). */
+/** Fired on window with a SkillGain when an action's answer carries one (docs/design/skills.md). */
 export const SKILL_EVENT = "peachy:skill";
 /** Fired on window with the new level when an action took the character up a level (docs/design/player.md). */
 export const CHARACTER_LEVEL_EVENT = "peachy:character-level";
@@ -70,7 +70,7 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
     window.dispatchEvent(new Event(RATE_LIMITED_EVENT));
     throw new RateLimitedError();
   }
-  // Spec 053: an action that earned XP says so; the game keeps its skills and shows a level-up.
+  // docs/design/skills.md: an action that earned XP says so; the game keeps its skills and shows a level-up.
   if (init.method === "POST" && res.ok && typeof res.clone === "function") {
     void res
       .clone()
@@ -120,7 +120,7 @@ export const nameDog = (dogId: string, name: string) => livestock<DogsResponse>(
 export const sendDog = (dogId: string) => livestock<AdventureResponse>("/me/dogs/adventures", { dogId }, "An adventure");
 export const sendAllDogs = () => livestock<AdventureResponse>("/me/dogs/adventures", { all: true }, "An adventure");
 
-/** Spec 053: the player's skills. */
+/** docs/design/skills.md: the player's skills. */
 export async function getSkills(): Promise<SkillView[]> {
   const res = await apiFetch("/me/skills");
   if (!res.ok) throw new Error(`Skills failed: ${res.status}`);

@@ -80,7 +80,7 @@ export async function maybeStartBattle(
         `insert into battles (id, farm_id, enemy, place_id, enemy_hp, enemy_hp_max, turn, status, created_at, updated_at)
            select ?, farm_id, ?, ?, ?, ?, 0, 'active', ?, ? from characters where farm_id = ? and energy >= ?`,
       ).bind(id, enemyAt(activity), placeId, ENEMY_HP, ENEMY_HP, at, at, farmId, cost),
-      // Spec 053: the try still earns its gather XP (only if the battle was saved).
+      // docs/design/skills.md: the try still earns its gather XP (only if the battle was saved).
       xpStatement(c, farmId, activity, "exists (select 1 from battles where id = ?3)", id),
       c.env.DB.prepare(
         "update characters set energy = energy - ? where farm_id = ? and energy >= ? and exists (select 1 from battles where id = ?) returning *",
@@ -150,7 +150,7 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
 
     const character = await c.env.DB.prepare("select health from characters where farm_id = ?").bind(farmId).first<{ health: number }>();
     if (!character) return apiError(c, 404, "not_found", "No character yet");
-    const before = await totalXp(c, farmId, "combat"); // spec 053
+    const before = await totalXp(c, farmId, "combat"); // docs/design/skills.md
     const result = resolveTurn({ enemy: row.enemy, enemyHp: row.enemy_hp, health: character.health }, action as "attack" | "run", battleInt, levelOf(before));
     const battle: Battle = { ...toBattle(row), enemyHp: result.enemyHp, turn: row.turn + 1, status: result.status };
     const answer = { battle, events: result.events };
@@ -167,7 +167,7 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
       c.env.DB.prepare(
         `update characters set health = ?, energy = case when ? then 0 else energy end where farm_id = ? and ${mine}`,
       ).bind(result.health, result.status === "lost" ? 1 : 0, farmId, row.id, requestId),
-      // Spec 053: 1 Combat XP for each Attack and Run, only for the turn this request made.
+      // docs/design/skills.md: 1 Combat XP for each Attack and Run, only for the turn this request made.
       xpStatement(c, farmId, "combat", "exists (select 1 from battles where id = ?3 and last_request_id = ?4)", row.id, requestId),
     ];
     if (drop) {

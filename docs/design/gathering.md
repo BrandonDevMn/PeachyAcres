@@ -1,6 +1,6 @@
 # Gathering: fishing, mining, foraging
 
-Rule prefix: `GATHER` · Numbers: `balance.gathering` (success chances: SKILL) · Code:
+Rule prefix: `GATHER` · Numbers: `balance.gathering`, `balance.skills` (success chances, SKILL) · Code:
 `backend/src/game/fishing.ts`, `game/mining.ts`, `game/foraging.ts`, `routes/fishing.ts`,
 `routes/mining.ts`, `routes/foraging.ts`, `routes/energy-action.ts`, `shared/ponds.ts`,
 `shared/tunnels.ts`, `shared/woodlands.ts` · Screens: [ux/action-screens.md](../ux/action-screens.md)

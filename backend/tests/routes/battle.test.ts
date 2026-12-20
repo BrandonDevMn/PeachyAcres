@@ -118,7 +118,7 @@ describe("AC-6: one battle at a time", () => {
   });
 
   it("after it ends, gathering and sleeping work again", async () => {
-    const app = arena(0, 50); // a battle, then a run that escapes (spec 053: a d100 of 51)
+    const app = arena(0, 50); // a battle, then a run that escapes (docs/design/skills.md: a d100 of 51)
     const { cookie } = await fighter(app);
     const b = await startBattle(app, cookie);
     expect((await turn(app, cookie, b, "run")).status).toBe(200);

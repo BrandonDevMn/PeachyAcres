@@ -44,7 +44,7 @@ describe("BE-13: test database", () => {
       "passkeys",
       "plot_slots", // spec 044
       "sessions",
-      "skills", // spec 053
+      "skills", // docs/design/skills.md
       "troughs", // spec 048
     ]);
   });

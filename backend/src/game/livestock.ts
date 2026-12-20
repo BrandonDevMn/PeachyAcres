@@ -34,7 +34,7 @@ export function firstOpenStall(barns: number, taken: readonly { barn: number; st
   return null;
 }
 
-/** A milking's roll: a fed cow gives milk on 51 or more (1 lower per Ranching level above 1, spec 053); an unfed cow never does. */
+/** A milking's roll: a fed cow gives milk on 51 or more (1 lower per Ranching level above 1, docs/design/skills.md); an unfed cow never does. */
 export function milkRoll(randomInt: RandomInt, fed: boolean, level = 1): { d100: number; milk: boolean } {
   const d100 = randomInt(100) + 1;
   return { d100, milk: fed && d100 >= successFrom(level) };

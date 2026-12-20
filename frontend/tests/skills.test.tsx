@@ -6,7 +6,7 @@ import App from "../src/App";
 import { SKILL_EVENT, apiFetch, getSkills } from "../src/api";
 import { SKILL_NAME, skillIcon } from "../src/skills";
 
-// Covers docs/specs/053-skills.md, AC-7 (the app): the You page, the action screens, the toast.
+// Covers docs/design/skills.md (the app): the You page, the action screens, the toast.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
@@ -47,7 +47,7 @@ async function toYou() {
   await userEvent.click(within(screen.getByRole("navigation", { name: "Menu" })).getByRole("button", { name: "You" }));
 }
 
-describe("AC-7: the You page lists the skills", () => {
+describe("SKILL-7: the You page lists the skills", () => {
   it("each with its picture, level, chance and XP", async () => {
     const skills = IDS.map(level1);
     skills[1] = { skill: "mining", level: 3, xp: 12, xpToNext: 30, chance: 52 };
@@ -83,7 +83,7 @@ describe("AC-7: the You page lists the skills", () => {
   });
 });
 
-describe("AC-7: action screens and the level-up toast", () => {
+describe("SKILL-8, SKILL-9: action screens and the level-up toast", () => {
   it("shows the level and chance; a level-up shows a toast that stays over the find", async () => {
     await atCrossroads({ swing: { skill: "mining", level: 2, xp: 0, xpToNext: 20, chance: 51, leveledUp: true } });
     await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/v1/me/skills", expect.anything()));
@@ -107,7 +107,7 @@ describe("AC-7: action screens and the level-up toast", () => {
   });
 });
 
-describe("The skill event", () => {
+describe("SKILL-9: the skill event", () => {
   it("fires for a POST answer with a skill, not for others or answers that aren't JSON", async () => {
     const seen = vi.fn();
     window.addEventListener(SKILL_EVENT, seen);

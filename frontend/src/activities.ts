@@ -17,7 +17,7 @@ export type ActResult =
   | { kind: "refused"; message: string };
 
 export interface Activity {
-  /** The skill it trains (spec 053). */
+  /** The skill it trains (docs/design/skills.md). */
   skill: SkillId;
   /** The place's name and its two scene frames. */
   place: { id: string; name: string };

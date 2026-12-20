@@ -13,7 +13,7 @@ export async function spendEnergyAndAdd(
   farmId: string,
   cost: number,
   item: InventoryItem | null,
-  /** Spec 053: the skill this try earns 1 XP in, with the same energy condition. */
+  /** docs/design/skills.md: the skill this try earns 1 XP in, with the same energy condition. */
   skill?: SkillId,
 ): Promise<Record<string, number> | null> {
   const statements = [];

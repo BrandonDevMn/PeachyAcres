@@ -141,7 +141,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     setGold(goldOf(items));
     setBag(items);
   }, []);
-  // Spec 032 rule 11: one toast at a time; a new one replaces the last. Spec 053: a level-up
+  // Spec 032 rule 11: one toast at a time; a new one replaces the last. docs/design/skills.md: a level-up
   // stays up over the find that comes with it.
   const [toast, setToast] = useState<(Toast & { id: number }) | null>(null);
   const levelUpUntil = useRef(0);
@@ -157,7 +157,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       .then((c) => c && setPlayer(c))
       .catch(() => {});
   };
-  // Spec 053: the player's skills, read when the game opens and on the You page, and kept up by
+  // docs/design/skills.md: the player's skills, read when the game opens and on the You page, and kept up by
   // every action's answer (SKILL_EVENT).
   const [skills, setSkills] = useState<SkillView[] | null>(null);
   useEffect(() => {
@@ -291,7 +291,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     };
   }, [status, page, showItems]);
 
-  // Spec 053: the skills, when the game opens and each time the You page shows (a failed read
+  // docs/design/skills.md: the skills, when the game opens and each time the You page shows (a failed read
   // leaves them as they were).
   useEffect(() => {
     if (status !== "online" || (page !== "crossroads" && page !== "player" && skills)) return;
@@ -571,7 +571,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 </div>
               </div>
               {skills && (
-                // Spec 053: each skill's level, XP and chance.
+                // docs/design/skills.md: each skill's level, XP and chance.
                 <section aria-labelledby="skills-title" className="rounded-2xl bg-card p-3 shadow-sm">
                   <h2 id="skills-title" className="font-rounded text-lg font-bold">
                     Skills
@@ -925,7 +925,7 @@ export function sleepNotes(farm: FarmCounts | null, date: GameDate | undefined):
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** Spec 053: how long a level-up toast keeps other toasts from replacing it. */
+/** docs/design/skills.md: how long a level-up toast keeps other toasts from replacing it. */
 export const LEVEL_UP_MS = 2500;
 
 /** How long the night lasts (docs/design/time.md), and with Reduce Motion (rule 6). */

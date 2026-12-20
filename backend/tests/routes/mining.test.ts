@@ -56,7 +56,7 @@ describe("GATHER-6: a swing takes its energy and adds the find", () => {
       d6: null, // kept for old pages (docs/tech/backend.md); mining no longer rolls a d6
       find: { itemId: "stone", quantity: 1 },
       stats: { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } },
-      skill: { skill: "mining", level: 1, xp: 1, xpToNext: 10, chance: 50, leveledUp: false }, // spec 053
+      skill: { skill: "mining", level: 1, xp: 1, xpToNext: 10, chance: 50, leveledUp: false }, // docs/design/skills.md
       characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md
     });
     expect(await state(farmId)).toEqual({ energy: 90, stone: 1 });

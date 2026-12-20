@@ -379,7 +379,7 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
     targets = targets.slice(0, Math.floor(farm.character.energy! / MILK_ENERGY));
 
     const mark = randomToken();
-    // Spec 053: Ranching raises the chance; 1 XP per animal this request collects from.
+    // docs/design/skills.md: Ranching raises the chance; 1 XP per animal this request collects from.
     const before = await totalXp(c, farmId, "ranching");
     const rolls = targets.map((row) => ({ row, ...milkRoll(randomInt, row.fed_day === farm.today, levelOf(before)) }));
     // Per animal: mark it done if it wasn't and the energy is there; then the energy and any

@@ -53,7 +53,7 @@ export const FIND_FROM = 51;
 export const findBonus = (gather: Gather, m: RealMonth): number => (FIND_MONTH[gather] === m ? B.findBonus : 0);
 /**
  * The lowest d100 roll that finds something: 51 at skill level 1, 41 in the gather's own blessed
- * month, and 1 lower per skill level above 1 (spec 053 rules 5 and 6: they add up).
+ * month, and 1 lower per skill level above 1 (docs/design/skills.md: they add up).
  */
 export const findFrom = (gather: Gather, m: RealMonth, level = 1): number => successFrom(level, findBonus(gather, m));
 

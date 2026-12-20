@@ -4,7 +4,7 @@ import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/053-skills.md, AC-1 to AC-5 (server side). Dice are raw: a d100 of N is N - 1.
+// Covers docs/design/skills.md (server side). Dice are raw: a d100 of N is N - 1.
 
 let players = 0;
 type Skill = { skill: string; level: number; xp: number; xpToNext: number; chance: number; leveledUp?: boolean };
@@ -33,7 +33,7 @@ const skillsOf = async (app: ReturnType<typeof createApp>, cookie: string) => (a
 
 const SWING = ["/api/v1/me/mining/swings", { tunnelId: "sproutstone-tunnel" }] as const;
 
-describe("AC-1: every player starts at level 1", () => {
+describe("SKILL-1: every player starts at level 1", () => {
   it("six skills, 0 XP, 50%", async () => {
     const app = createApp(() => NOW, picks(0));
     const { cookie } = await player();
@@ -47,7 +47,7 @@ describe("AC-1: every player starts at level 1", () => {
   });
 });
 
-describe("AC-2 and AC-3: XP per try, and levels", () => {
+describe("SKILL-2, SKILL-3: XP per try, and levels", () => {
   it("a miss still gives 1 XP; the 10th levels up; level 2 finds on a d100 of 50", async () => {
     const app = createApp(() => NOW, picks(49, 49, 0)); // a 50, a 50, then the d10
     const { cookie, farmId } = await player({ items: { pickaxe: 1 } });
@@ -87,7 +87,7 @@ describe("AC-2 and AC-3: XP per try, and levels", () => {
   });
 });
 
-describe("AC-2: Farming XP from watering; AC-5: the abundant harvest", () => {
+describe("SKILL-2, SKILL-4: Farming XP from watering; the abundant harvest", () => {
   async function farmer(app: ReturnType<typeof createApp>) {
     const p = await player({ items: { "watering-can": 1 }, day: 10 });
     for (const slot of [1, 2, 3])
@@ -130,7 +130,7 @@ describe("AC-2: Farming XP from watering; AC-5: the abundant harvest", () => {
   });
 });
 
-describe("AC-2: Ranching XP per animal", () => {
+describe("SKILL-2: Ranching XP per animal", () => {
   async function cow(farmId: string, stall: number) {
     await env.DB.prepare("insert into cows (id, farm_id, barn, stall, name, fed_day, created_at) values (?, ?, 1, ?, 'Bessie', 3, 0)").bind(crypto.randomUUID(), farmId, stall).run();
   }
@@ -158,7 +158,7 @@ describe("AC-2: Ranching XP per animal", () => {
   });
 });
 
-describe("AC-2: Combat XP per Attack and Run", () => {
+describe("SKILL-2: Combat XP per Attack and Run", () => {
   it("a battle start still counts the gather; each turn gives 1 Combat XP", async () => {
     // Gather dice: never used (the battle starts). Battle dice: the d20 of 1, an attack of 2, the
     // enemy's 1, then a run of 51 (escapes).
@@ -180,7 +180,7 @@ describe("AC-2: Combat XP per Attack and Run", () => {
   });
 });
 
-describe("Deleting the character", () => {
+describe("ACCOUNT-13: deleting the character", () => {
   it("removes the skills", async () => {
     const app = createApp(() => NOW, picks(0));
     const { cookie, farmId } = await player();

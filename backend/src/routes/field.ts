@@ -181,7 +181,7 @@ export function fieldRoutes(randomInt: RandomInt) {
 
     const mark = randomToken();
     const T = tableOf(field.plot);
-    const before = await totalXp(c, farmId, "farming"); // spec 053
+    const before = await totalXp(c, farmId, "farming"); // docs/design/skills.md
     // Per slot: water it if it still needs it and the energy is there, then take the energy only
     // if this request watered it. Two waterings at once never count a day or take energy twice.
     const statements = slots.flatMap((slot) => [
@@ -194,7 +194,7 @@ export function fieldRoutes(randomInt: RandomInt) {
         `update characters set energy = energy - ?4 where farm_id = ?1
            and exists (select 1 from ${T} where farm_id = ?1 and slot = ?2 and water_mark = ?3)`,
       ).bind(farmId, slot, `${mark}`, WATER_ENERGY),
-      // Spec 053: 1 Farming XP per slot this request watered.
+      // docs/design/skills.md: 1 Farming XP per slot this request watered.
       xpStatement(c, farmId, "farming", `exists (select 1 from ${T} where farm_id = ?1 and slot = ?3 and water_mark = ?4)`, slot, mark),
     ]);
     // Marks are per request, so later slots' energy checks see the earlier slots' energy taken.
@@ -227,7 +227,7 @@ export function fieldRoutes(randomInt: RandomInt) {
     const slot = storedSlot(field.plot, input.slot);
     if (!view.ripe || !view.crop) return apiError(c, 409, "not_ripe", MESSAGES.not_ripe);
 
-    // Spec 053: the Farming roll can make it an abundant harvest (2 crops on its d3 of 3).
+    // docs/design/skills.md: the Farming roll can make it an abundant harvest (2 crops on its d3 of 3).
     const { d3, crops } = harvestRoll(randomInt, await levelNow(c, farmId, "farming"));
     // Both statements carry the same "ripe" condition, read before anything changes.
     const ripe = `farm_id = ?1 and slot = ?2 and watered_days >= 10 and last_watered_day < ?3`;

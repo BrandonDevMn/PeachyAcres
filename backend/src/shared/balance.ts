@@ -29,6 +29,17 @@ export const balance = {
     /** Days one sleep moves the calendar. */
     daysPerSleep: 1,
   },
+  /** docs/design/skills.md */
+  skills: {
+    /** Success chance in percent before levels; each level adds 1 (level 1 is this + 1). */
+    baseChance: 49,
+    /** The chance never goes above this. */
+    maxChance: 100,
+    /** XP for every try the server accepts, success or not. */
+    xpPerTry: 1,
+    /** Going from level L to L + 1 takes L × this XP. */
+    xpPerLevel: 10,
+  },
   /** docs/design/gathering.md */
   gathering: {
     /** Energy one cast, swing or forage costs, found or not. */
