@@ -102,7 +102,7 @@ describe("AC-1: the Go fishing path", () => {
     // Third, after Peachyville (Go mining came fourth in spec 025).
     const row = rows[2]!;
     expect(row).toHaveAccessibleName("Go fishing");
-    expect(row).toHaveAccessibleDescription("Puddlewick Pond"); // spec 031: this season's pond
+    expect(row).toHaveAccessibleDescription("Puddlewick Pond"); // docs/ux/design-system.md: this season's pond
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-fishing.png");
     expect(FISHING.info).toBe(
       "Each season has its own pond, with trout and one fish you can only catch there. Each cast costs 10 energy, and you need a fishing pole.",
@@ -146,7 +146,7 @@ describe("AC-8: a cast", () => {
     await atPond();
     const started = Date.now();
     await userEvent.click(fishButton());
-    // Spec 028: the cast's own frames, not the item icon.
+    // docs/ux/design-system.md: the cast's own frames, not the item icon.
     expect(screen.getByTestId("motion")).toHaveAttribute("src", "/icons/anim-cast-1.png");
     expect(fishButton()).toBeDisabled();
     expect(fishButton()).toHaveTextContent("Casting…");
@@ -303,7 +303,7 @@ describe("AC-11: Reduce Motion", () => {
     await atPond();
     const started = Date.now();
     await userEvent.click(fishButton());
-    expect(screen.queryByTestId("motion")).not.toBeInTheDocument(); // spec 028: no frames play
+    expect(screen.queryByTestId("motion")).not.toBeInTheDocument(); // docs/ux/design-system.md: no frames play
     await screen.findByText("You caught a Trout!");
     expect(Date.now() - started).toBeLessThan(MOTION_MS);
   });

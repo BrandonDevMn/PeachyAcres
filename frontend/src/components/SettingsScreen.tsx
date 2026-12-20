@@ -5,7 +5,7 @@ import { SOURCE_CODE_URL } from "../menus";
 import ConfirmDialog from "./ConfirmDialog";
 import MenuItemRow from "./MenuItemRow";
 
-// The Settings content, docs/specs/009-settings.md rules 2 to 4 and 8 (after the back row).
+// The Settings content, docs/design/account.md.
 export default function SettingsScreen({
   onInfo,
   onDeleted,

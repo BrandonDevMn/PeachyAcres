@@ -190,7 +190,7 @@ describe("AC-5: seasons", () => {
   });
 });
 
-describe("Deleting the account (spec 009) clears the field", () => {
+describe("ACCOUNT-13: deleting the account clears the field", () => {
   it("no field rows left", async () => {
     const { cookie, farmId } = await farmer();
     await plant(cookie, 1);

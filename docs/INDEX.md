@@ -8,6 +8,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 
 | Doc | Prefix | What's in it |
 | --- | ------ | ------------ |
+| [design/account.md](design/account.md) | ACCOUNT | Signing in, profile, settings and build info, deleting everything, sharing the game |
 
 ## UX: how it looks and feels
 
@@ -15,6 +16,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | --- | ------ | ------------ |
 | [ux/design-system.md](ux/design-system.md) | DS | Palette, type, pixel pictures, motion, sheets, toasts, rows, can't-act states, loading, accessibility |
 | [ux/app-shell.md](ux/app-shell.md) | SHELL | Pages and parents, top bar, footer, ☰ menu, the Crossroads, moving between pages |
+| [ux/onboarding.md](ux/onboarding.md) | ONBOARD | The welcome, the setup steps |
 | [ux/art.md](ux/art.md) | ART | Art folders, asking the user for art, importing a zip |
 
 ## Tech: how it's built

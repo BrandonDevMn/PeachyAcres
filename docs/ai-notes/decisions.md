@@ -208,26 +208,6 @@ Newest first. Format: what we chose, why, and what we rejected.
   the character response (optional in the shared type so older pages still type-check).
 - Icons are hand-drawn 48 x 48 pixel art in `frontend/art/pixel/` (bolt, heart).
 
-## 2026-12-18: Specs 015 to 017 (user's answers, one question at a time)
-
-- Tappable icons: white ring and shadow on both top-bar icons, plus a one-time "Tap to see your
-  page" bubble. "Seen" lives in local storage (a screen preference, not game state). The bubble
-  sits in the page flow under the icon so it never covers the first row.
-- Share: "Come farm with me in Peachy Acres! 🍑" + the site link, the same for everyone (no
-  referral codes, nothing about the player). Copy fallback where there's no share sheet.
-- Farm row first on the Crossroads, "Your home and fields", the farm's own picture; the farm menu
-  takes its title and icon from the farm (`farmMenu()`), loaded with the player at start.
-
-## 2026-12-18: Spec 009 settings, build stamps instead of version numbers
-
-- Settings (under Inventory on your page): Info (build stamps), Source code link, Delete my
-  character. Profile split into its own spec (010) at the user's request.
-- Version numbers retired (user's choice, option 2): Cloudflare's build writes time + commit into
-  `backend/src/shared/build-info.ts` before building; page and server share it; shown only on the
-  Info page, in the phone's timezone. Local builds show "Development build".
-- Delete erases inventory, farm profile, character, sessions, passkeys and the farm in one D1 batch
-  and clears the cookie. The passkey on the phone must be removed by the player.
-
 ## 2026-12-18: Spec 008 inventory
 
 - Gold is an item like any other (user's choice over a separate money count).

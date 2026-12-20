@@ -98,8 +98,8 @@ describe("AC-4: icons", () => {
     expect(within(grid).getByRole("button", { name: "Plague doctor" })).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("has a pixel icon in public/icons for every character icon id, and no others (spec 012)", () => {
-    const dir = path.resolve(import.meta.dirname, "../public/icons"); // spec 012
+  it("has a pixel icon in public/icons for every character icon id, and no others (docs/ux/design-system.md)", () => {
+    const dir = path.resolve(import.meta.dirname, "../public/icons"); // docs/ux/design-system.md
     expect(readdirSync(dir).filter((f) => f.startsWith("character-")).sort()).toEqual(ICON_IDS.map((id) => `character-${id}.png`).sort());
   });
 

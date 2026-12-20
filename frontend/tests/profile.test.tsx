@@ -6,7 +6,7 @@ import App from "../src/App";
 import { PROFILE } from "../src/menus";
 import { viaMenu } from "./helpers/nav";
 
-// Covers docs/specs/010-profile.md, AC-1 to AC-5 (browser side). The server's checks are in
+// Covers docs/design/account.md (browser side). The server's checks are in
 // backend/tests/routes/profile.test.ts.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
@@ -65,8 +65,8 @@ async function inProfile(server: Server) {
 
 const ME = () => ({ character: { userName: "SunnyPeach42", iconId: "fox" }, names: ["MossyBadger817", "TidyTulip5"] });
 
-describe("AC-1: your page rows", () => {
-  it("Profile, Settings, in that order (spec 031: the backpack is the Bag tab)", async () => {
+describe("ACCOUNT-6: your page rows", () => {
+  it("Profile, Settings, in that order", async () => {
     await onYourPage(ME());
     const rows = within(screen.getByRole("list", { name: "Your things" })).getAllByRole("button");
     expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Profile", "Settings"]);
@@ -75,7 +75,7 @@ describe("AC-1: your page rows", () => {
   });
 });
 
-describe("AC-2: the Profile menu", () => {
+describe("ACCOUNT-6: the Profile menu", () => {
   it("shows your name, your icon outlined, and a disabled Save changes", async () => {
     await inProfile(ME());
     expect(within(bar()).getByRole("heading", { name: "Profile" })).toBeInTheDocument();
@@ -104,7 +104,7 @@ describe("AC-2: the Profile menu", () => {
   });
 });
 
-describe("AC-3: saving", () => {
+describe("ACCOUNT-7: saving", () => {
   it("sends the change, says Saved., and the top bar updates", async () => {
     const fetchMock = await inProfile(ME());
     await userEvent.click(screen.getByRole("button", { name: "Suggest a name" }));
@@ -126,7 +126,7 @@ describe("AC-3: saving", () => {
   });
 });
 
-describe("AC-4 (spec 047): a name someone else has", () => {
+describe("ACCOUNT-8: a name someone else has", () => {
   it("says so and keeps your name; Save waits until it changes", async () => {
     await inProfile({ ...ME(), patchStatus: 409, takenSuggestion: "JollyRobin12" });
     await userEvent.click(screen.getByRole("button", { name: "Suggest a name" }));
@@ -147,7 +147,7 @@ describe("AC-4 (spec 047): a name someone else has", () => {
   });
 });
 
-describe("AC-5: pop-up and tap targets", () => {
+describe("SHELL-3, FE-11: pop-up and tap targets", () => {
   it("the badge icon explains the profile, and every button is at least 44 x 44 points", async () => {
     await inProfile(ME());
     for (const b of screen.getAllByRole("button")) {

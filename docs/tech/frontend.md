@@ -82,6 +82,7 @@ worker, talking to the server, build stamps, and the test gotchas. How screens l
   `backend/src/shared/build-info.ts` (`scripts/write-build-info.mjs`) before building, so page
   and server carry the same stamp; local builds leave it alone and show "Development build". The
   Info page shows both stamps; when they differ, the phone runs an old cached page.
+  *Why not version numbers:* a hand-bumped "v0.14" was easy to forget; the stamp is automatic.
 - **FE-20** The service worker's icon cache is named after the commit (`peachy-icons-<commit>`),
   via a Vite `define` (`__ICON_CACHE__`), not an import.
 

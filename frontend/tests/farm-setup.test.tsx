@@ -108,8 +108,8 @@ describe("AC-4: farm pictures", () => {
     expect(moveIn()).toBeEnabled();
   });
 
-  it("has a pixel icon in public/icons for every farm icon, and no others (spec 012)", () => {
-    const dir = path.resolve(import.meta.dirname, "../public/icons"); // spec 012
+  it("has a pixel icon in public/icons for every farm icon, and no others (docs/ux/design-system.md)", () => {
+    const dir = path.resolve(import.meta.dirname, "../public/icons"); // docs/ux/design-system.md
     expect(readdirSync(dir).filter((f) => f.startsWith("farm-")).sort()).toEqual(FARM_ICONS.map(({ id }) => `farm-${id}.png`).sort());
   });
 });

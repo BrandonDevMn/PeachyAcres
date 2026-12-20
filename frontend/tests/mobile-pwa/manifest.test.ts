@@ -37,7 +37,7 @@ describe("FE-1: web app manifest", () => {
 
   it("uses the warm peach and cream colors", () => {
     expect(manifest.theme_color).toBe("#c4552f");
-    // Peach since spec 001 AC-17: the launch screen and the strip under the web view.
+    // Peach since docs/tech/frontend.md: the launch screen and the strip under the web view.
     expect(manifest.background_color).toBe("#c4552f");
   });
 

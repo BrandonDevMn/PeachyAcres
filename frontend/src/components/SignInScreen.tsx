@@ -3,7 +3,7 @@ import { useState } from "react";
 import { PasskeyRejectedError, createFarm, signIn } from "../api";
 import Wordmark from "./Wordmark";
 
-// The sign-in screen, docs/specs/002-passkey-sign-in.md. Shown inside the app shell to an
+// The sign-in screen, docs/design/account.md. Shown inside the app shell to an
 // installed app, a desktop or localhost that is not signed in.
 
 export const MESSAGES = {

@@ -133,7 +133,7 @@ describe("AC-4: one date style", () => {
   });
 });
 
-describe("AC-5: one title on the welcome", () => {
+describe("ONBOARD-2: one title on the welcome", () => {
   it("no small top-bar title when signed out; setup keeps it", async () => {
     vi.stubGlobal(
       "fetch",

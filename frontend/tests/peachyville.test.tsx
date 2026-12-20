@@ -38,7 +38,7 @@ describe("AC-1: the Crossroads lists Go to Peachyville", () => {
     await atCrossroads();
     const list = screen.getByRole("list", { name: "Paths" });
     const rows = within(list).getAllByRole("button");
-    // Spec 017 put the farm row first; Peachyville is second; spec 020 added Go fishing third.
+    // docs/ux/app-shell.md put the farm row first; Peachyville is second; spec 020 added Go fishing third.
     expect(rows).toHaveLength(5); // + Go mining, spec 025; + The Woods, spec 037
     const row = rows[1]!;
     expect(row).toHaveAccessibleName("Go to Peachyville");
@@ -50,7 +50,7 @@ describe("AC-1: the Crossroads lists Go to Peachyville", () => {
 });
 
 describe("AC-2: Peachyville", () => {
-  it("opens with Peachyville as the title, the back button first (spec 031), and (spec 023) Gill", async () => {
+  it("opens with Peachyville as the title, the back button first (docs/ux/design-system.md), and (spec 023) Gill", async () => {
     await atCrossroads();
     await userEvent.click(goToPeachyville());
     expect(within(bar()).getByRole("heading", { name: "Peachyville" })).toBeInTheDocument();

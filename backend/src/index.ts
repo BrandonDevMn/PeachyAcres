@@ -51,7 +51,7 @@ export function createApp(
     await next();
     c.header("Cache-Control", "no-store");
   });
-  // Spec 024 rule 4: changes from other websites are refused.
+  // docs/tech/backend.md: changes from other websites are refused.
   app.use("/api/*", sameSiteOnly());
 
   v1.get("/health", async (c) => {
@@ -61,11 +61,11 @@ export function createApp(
     return c.json(body);
   });
 
-  // Build stamp for the Info page (spec 009). No session needed.
+  // Build stamp for the Info page (docs/design/account.md). No session needed.
   v1.get("/version", (c) => c.json(BUILD_INFO));
 
-  // Passkey sign-in (spec 002). These keep the usual passkey action names.
-  // Sign-in is limited per address, spec 013.
+  // Passkey sign-in (docs/tech/backend.md BE-19 to BE-23). These keep the usual passkey action names.
+  // Sign-in is limited per address, docs/tech/backend.md.
   v1.use("/auth/*", rateLimit(limiters, "signIn", clientAddress));
   v1.route("/auth", authRoutes(now));
 
@@ -75,7 +75,7 @@ export function createApp(
   // Everything about the signed-in player needs a session.
   const me = new Hono<AuthEnv>();
   me.use("*", requireSession(now));
-  // Limited per farm, spec 013. Name suggestions also count against their own, smaller limit.
+  // Limited per farm, docs/tech/backend.md. Name suggestions also count against their own, smaller limit.
   const farmKey = (c: { get: (key: "farmId") => string }) => c.get("farmId");
   me.use("*", rateLimit<AuthEnv>(limiters, "player", farmKey));
   me.use("*", blessingMonth(now)); // spec 042

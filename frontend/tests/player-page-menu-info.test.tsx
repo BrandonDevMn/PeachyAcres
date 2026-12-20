@@ -5,7 +5,7 @@ import App from "../src/App";
 import { CROSSROADS, PLAYER_PAGE } from "../src/menus";
 import { viaMenu } from "./helpers/nav";
 
-// Covers docs/specs/006-player-page-menu-info.md, AC-1 to AC-6.
+// Covers docs/ux/app-shell.md.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
@@ -93,7 +93,7 @@ describe("SHELL-3: closing the pop-up", () => {
   it("Got it", async () => {
     const dialog = await openInfo();
     await userEvent.click(within(dialog).getByRole("button", { name: "Got it" }));
-    // The sheet slides down first (spec 014), then goes away.
+    // The sheet slides down first (docs/ux/design-system.md), then goes away.
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
@@ -102,7 +102,7 @@ describe("SHELL-3: closing the pop-up", () => {
     await userEvent.click(within(dialog).getByText(CROSSROADS.info));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     await userEvent.click(screen.getByTestId("dialog-backdrop"));
-    // The sheet slides down first (spec 014), then goes away.
+    // The sheet slides down first (docs/ux/design-system.md), then goes away.
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
@@ -111,7 +111,7 @@ describe("SHELL-3: closing the pop-up", () => {
     await userEvent.keyboard("a");
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
-    // The sheet slides down first (spec 014), then goes away.
+    // The sheet slides down first (docs/ux/design-system.md), then goes away.
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 });

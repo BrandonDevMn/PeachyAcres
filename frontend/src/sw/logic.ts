@@ -6,7 +6,7 @@
 
 export const CACHE_NAME = "peachy-shell-v1";
 
-// Spec 014: icons are kept on the phone (cache first) in a cache named after the build, so a new
+// docs/ux/design-system.md: icons are kept on the phone (cache first) in a cache named after the build, so a new
 // build with changed art fetches the new pictures. Set by vite.config.ts.
 declare const __ICON_CACHE__: string;
 export const ICON_CACHE: string = __ICON_CACHE__;

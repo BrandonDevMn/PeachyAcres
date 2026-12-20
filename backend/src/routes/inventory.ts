@@ -7,7 +7,7 @@ import { inventoryView } from "../game/inventory";
 import type { InventoryResponse } from "../shared/types";
 
 // Inventory, docs/specs/008-inventory.md. Read only for now; the server owns every amount.
-// Mounted under /api/v1/me/inventory, behind the session check (spec 011).
+// Mounted under /api/v1/me/inventory, behind the session check (docs/tech/backend.md).
 export function inventoryRoutes() {
   const routes = new Hono<AuthEnv>();
 

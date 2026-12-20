@@ -1,6 +1,6 @@
 import { PRELOAD_IMAGES } from "../icons";
 
-// Spec 014 rule 1: load every icon (and scene, spec 020) in the background when the game starts, so
+// docs/ux/design-system.md: load every icon (and scene, spec 020) in the background when the game starts, so
 // pictures are already there when a screen opens instead of popping in.
 
 /** How long the loading screen waits for icons at most (docs/ux/design-system.md DS-16). */

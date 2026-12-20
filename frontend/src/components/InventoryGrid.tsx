@@ -31,7 +31,7 @@ export default function InventoryGrid({
   // The open item's price at the shop that buys it: undefined while asking, null for none.
   const [price, setPrice] = useState<number | null | undefined>(undefined);
 
-  // Spec 031 rule 3: the HUD's Gold follows the backpack.
+  // docs/ux/design-system.md: the HUD's Gold follows the backpack.
   useEffect(() => {
     if (items) onItems?.(items);
   }, [items, onItems]);

@@ -11,7 +11,7 @@ export interface Site {
   origins: string[];
 }
 
-/** The live site. Passkeys are tied to this address for good (spec 002, decided 2026-12-18). */
+/** The live site. Passkeys are tied to this address for good (docs/tech/backend.md BE-21). */
 export const LIVE_SITE: Site = {
   rpID: "peachyacres.2cgyzybd7r.workers.dev",
   origins: ["https://peachyacres.2cgyzybd7r.workers.dev"],

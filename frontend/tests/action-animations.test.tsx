@@ -7,7 +7,7 @@ import { ALL_ICONS, PRELOAD_IMAGES } from "../src/icons";
 import { pondFor } from "@shared/ponds";
 import { tunnelFor } from "@shared/tunnels";
 
-// Covers docs/specs/028-action-animations.md, AC-1 to AC-3. AC-4 (the importer) was checked by a
+// Covers docs/ux/design-system.md. AC-4 (the importer) was checked by a
 // round trip of today's art on 2026-12-18 (docs/ai-notes/decisions.md).
 
 afterEach(() => vi.useRealTimers());

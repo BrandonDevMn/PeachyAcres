@@ -10,7 +10,7 @@ import { CACHE_NAME, ICON_CACHE, cleanupOldCaches, handleRequest } from "../src/
 import { makeCaches } from "./helpers/fakeCaches";
 import { viaMenu } from "./helpers/nav";
 
-// Covers docs/specs/014-ux-polish.md, AC-1 to AC-8. AC-9 is the user's new screen recording.
+// Covers docs/ux/design-system.md. AC-9 is the user's new screen recording.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 afterEach(() => vi.unstubAllGlobals());
@@ -123,7 +123,7 @@ describe("DS-5: fixed size and a placeholder behind every picture", () => {
     await screen.findByRole("heading", { name: "Crossroads" });
     const check = () => {
       for (const img of document.querySelectorAll("img")) {
-        // Spec 031: the small glyphs in the top bar, the footer (spec 052) and the wordmark sit on their own.
+        // docs/ux/design-system.md: the small glyphs in the top bar, the footer (spec 052) and the wordmark sit on their own.
         const glyph = img.closest("header, footer, nav, [data-testid='wordmark']") !== null;
         if (!glyph) expect(img.className, img.getAttribute("src") ?? "").toContain("bg-peach-100");
         expect(img.getAttribute("width")).toBeTruthy();
@@ -175,7 +175,7 @@ describe("DS-16: no loading screen between steps", () => {
 });
 
 describe("AC-4: the backpack opens filled", () => {
-  it("the Bag tab loads the backpack once (spec 031: the Crossroads reads it too, for Gold)", async () => {
+  it("the Bag tab loads the backpack once (docs/ux/design-system.md: the Crossroads reads it too, for Gold)", async () => {
     const fetchMock = fakeServer();
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
@@ -224,7 +224,7 @@ describe("DS-7: iOS-style slides", () => {
     await screen.findByRole("heading", { name: "Crossroads" });
     expect(screenEl().className).toBe("screen-step");
     expect(within(bar()).getByRole("heading").className).not.toContain("title-fade");
-    // Spec 031 rule 8: tabs crossfade; pages inside a tab still slide.
+    // docs/ux/design-system.md: tabs crossfade; pages inside a tab still slide.
     await viaMenu("You");
     expect(screenEl().className).toBe("screen-fade");
     await userEvent.click(screen.getByRole("button", { name: /Settings/ }));

@@ -129,7 +129,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // Which way the last menu change went: iOS-style slides (DS-7), a crossfade for
   // Home and the ☰ menu (SHELL-9).
   const [direction, setDirection] = useState<"push" | "pop" | "fade">("push");
-  // Spec 031 rules 3 and 7: Gold for the HUD, and the field and backpack for the Crossroads.
+  // docs/ux/design-system.md: Gold for the HUD, and the field and backpack for the Crossroads.
   const [gold, setGold] = useState<number | null>(null);
   const [home, setHome] = useState<{ farm: FarmCounts; items: InventoryItem[] } | null>(null);
   // Spec 044: every plot added up, for the Farm page's Plots row.
@@ -203,7 +203,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     [],
   );
 
-  // Spec 014 rules 1 and 7: fetch every icon in the background once; the loading screen waits for
+  // docs/ux/design-system.md: fetch every icon in the background once; the loading screen waits for
   // them (at most 1.5 seconds) so the first screen appears complete.
   const [iconsReady, setIconsReady] = useState(false);
   useEffect(() => {
@@ -216,7 +216,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
 
   useEffect(() => {
     let cancelled = false;
-    // Signed in (spec 002), then a character (spec 003), then the farm set up (spec 004), then
+    // Signed in (docs/design/account.md), then a character (spec 003), then the farm set up (spec 004), then
     // the farm's health.
     getSession()
       .then(async (session) => {
@@ -238,7 +238,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     };
   }, [attempt]);
 
-  // Spec 011 rule 6: the server can say this page is too old. That wins over every other screen,
+  // docs/tech/backend.md: the server can say this page is too old. That wins over every other screen,
   // so going offline never covers it up.
   useEffect(() => {
     const onOutdated = () => setStatus("outdated");
@@ -246,7 +246,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     return () => window.removeEventListener(OUTDATED_EVENT, onOutdated);
   }, []);
 
-  // Spec 013 rule 4: too many requests shows "Slow down a little." (the reload screen still wins).
+  // docs/tech/backend.md: too many requests shows "Slow down a little." (the reload screen still wins).
   useEffect(() => {
     const onRateLimited = () => setStatus((now) => (now === "outdated" ? now : "slowDown"));
     window.addEventListener(RATE_LIMITED_EVENT, onRateLimited);
@@ -272,7 +272,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   };
   const jump = (next: Page) => go(next, true);
 
-  // Spec 031 rule 7: the Crossroads reads the field and the backpack each time it shows. They only
+  // docs/ux/design-system.md: the Crossroads reads the field and the backpack each time it shows. They only
   // decorate the page, so a failed read leaves them out instead of going offline.
   useEffect(() => {
     if (status !== "online" || page !== "crossroads") return;
@@ -362,7 +362,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     go(b.status === "lost" ? "farm" : b.enemy === "rattlebones" ? "tunnel" : b.enemy === "pond-serpent" ? "pond" : "woodland");
   };
 
-  // After "Delete everything" (spec 009): forget the player and start from the top later.
+  // After "Delete everything" (docs/design/account.md): forget the player and start from the top later.
   const onDeleted = () => {
     setPlayer(null);
     setFarm(null);

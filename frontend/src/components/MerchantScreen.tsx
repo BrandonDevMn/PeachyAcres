@@ -30,7 +30,7 @@ export default function MerchantScreen({
   merchant: Merchant;
   /** The player's month: Petunia has her own line in Winturr (spec 030). */
   month?: Month;
-  /** Spec 031 rule 3: the backpack after loading and after each trade, so the HUD's Gold keeps up. */
+  /** docs/ux/design-system.md: the backpack after loading and after each trade, so the HUD's Gold keeps up. */
   onItems?: (items: InventoryItem[]) => void;
   onOffline: () => void;
   /** Spec 033 rule 4: "+15 Gold" after a trade. */

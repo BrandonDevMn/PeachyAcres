@@ -135,7 +135,7 @@ export async function getHealth(): Promise<HealthResponse> {
   return (await res.json()) as HealthResponse;
 }
 
-// Passkey sign-in, docs/specs/002-passkey-sign-in.md.
+// Passkey sign-in, docs/design/account.md.
 
 /** The server looked at the passkey and said no (bad, unknown or expired). */
 export class PasskeyRejectedError extends Error {
@@ -494,7 +494,7 @@ export async function renameFarm(name: string, iconId?: string): Promise<{ saved
 
 // Inventory, docs/specs/008-inventory.md.
 
-// Spec 014 rule 2: the inventory starts loading when your page opens, so the backpack opens filled.
+// docs/ux/design-system.md: the inventory starts loading when your page opens, so the backpack opens filled.
 let prefetchedInventory: Promise<InventoryItem[]> | null = null;
 
 export function prefetchInventory(): void {
@@ -552,7 +552,7 @@ export async function getInventory(): Promise<InventoryItem[]> {
   return ((await res.json()) as InventoryResponse).items;
 }
 
-// Settings, docs/specs/009-settings.md.
+// Settings, docs/design/account.md.
 
 /** The server's build stamp (no session needed). */
 export async function getBuildInfo(): Promise<BuildInfo> {
@@ -567,7 +567,7 @@ export async function deleteAccount(): Promise<void> {
   if (!res.ok) throw new Error(`Delete failed: ${res.status}`);
 }
 
-// Profile, docs/specs/010-profile.md.
+// Profile, docs/design/account.md.
 
 /** Changes your name and/or icon, or the server's words if it refuses the name (spec 047). */
 export async function updateCharacter(userName: string, iconId: string): Promise<{ saved: Character } | { refused: string }> {

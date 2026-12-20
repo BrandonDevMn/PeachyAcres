@@ -6,7 +6,7 @@ import { characterIcon } from "../icons";
 import { iconLabel } from "./CharacterScreen";
 import NameField, { typedNameError } from "./NameField";
 
-// The Profile content, docs/specs/010-profile.md rules 2 and 3 (after the back row). Nothing
+// The Profile content, docs/design/account.md. Nothing
 // changes on the server until a Save; the server checks the name (spec 047: typed names). The
 // farm is edited on the Farm page (spec 049).
 export default function ProfileScreen({

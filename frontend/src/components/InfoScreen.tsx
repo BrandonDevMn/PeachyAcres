@@ -2,7 +2,7 @@ import { BUILD_INFO, type BuildInfo } from "@shared/build-info";
 import { useEffect, useState } from "react";
 import { getBuildInfo } from "../api";
 
-// The Info page, docs/specs/009-settings.md rule 6: the page's and the server's build stamps.
+// The Info page, docs/design/account.md: the page's and the server's build stamps.
 
 /** "Dec 18, 2026, 3:42 PM · 6ead015" in the phone's timezone, or "Development build". */
 export function formatStamp(stamp: BuildInfo): string {

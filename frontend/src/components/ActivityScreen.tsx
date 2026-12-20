@@ -101,7 +101,7 @@ export default function ActivityScreen({
     setMoving(true);
     // Spec 035 rule 6: the last find stays, dimmed, until the new one replaces it.
     const calm = prefersCalm();
-    // Spec 028 rule 2: the frames play in order, FRAME_MS each, then the last one holds.
+    // docs/ux/design-system.md: the frames play in order, FRAME_MS each, then the last one holds.
     let timer: number | undefined;
     if (!calm) {
       setFrame(0);

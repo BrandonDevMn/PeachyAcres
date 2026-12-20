@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import AppShell from "../src/components/AppShell";
 
-// Covers docs/specs/005-menus-crossroads.md, AC-1 to AC-6.
+// Covers docs/ux/app-shell.md.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 

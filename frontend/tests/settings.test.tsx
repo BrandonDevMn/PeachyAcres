@@ -9,7 +9,7 @@ import { formatStamp } from "../src/components/InfoScreen";
 import { INFO, SETTINGS } from "../src/menus";
 import { viaMenu } from "./helpers/nav";
 
-// Covers docs/specs/009-settings.md, AC-1 to AC-3 and AC-5 to AC-10 (browser side). The delete and
+// Covers docs/design/account.md (browser side). The delete and
 // the version endpoint are in backend/tests/routes/settings.test.ts.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
@@ -52,21 +52,21 @@ async function inSettings(opts: Parameters<typeof fakeServer>[0] = {}) {
   return fetchMock;
 }
 
-describe("AC-1: your page", () => {
-  it("lists (spec 010) Profile, then Settings; spec 031 moved the Inventory to the Bag tab", async () => {
+describe("ACCOUNT-9: your page", () => {
+  it("lists Profile, then Settings", async () => {
     fakeServer();
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
     await viaMenu("You");
     const rows = within(screen.getByRole("list", { name: "Your things" })).getAllByRole("button");
-    expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Profile", "Settings"]); // Profile from spec 010
+    expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Profile", "Settings"]); // Profile from docs/design/account.md
     expect(rows[1]).toHaveTextContent("Game options");
     expect(rows[1]!.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-settings.png");
   });
 });
 
-describe("AC-2: the Settings menu", () => {
-  it("bar, pop-up, back row, Info, Source code, Delete my character", async () => {
+describe("ACCOUNT-9: the Settings menu", () => {
+  it("bar, pop-up, Info, Source code, Delete my character", async () => {
     await inSettings();
     expect(within(bar()).getByRole("heading", { name: "Settings" })).toBeInTheDocument();
     expect(within(bar()).getByRole("button", { name: "Back to your page" })).toHaveTextContent("Back"); // spec 052 rule 1
@@ -81,14 +81,14 @@ describe("AC-2: the Settings menu", () => {
     expect(SETTINGS.info).toBe("Settings for your game. More options are coming soon.");
   });
 
-  it("the back row returns to your page", async () => {
+  it("SHELL-6: Back returns to your page", async () => {
     await inSettings();
     await userEvent.click(screen.getByRole("button", { name: "Back to your page" }));
     expect(within(bar()).getByRole("heading", { name: "SunnyPeach42" })).toBeInTheDocument();
   });
 });
 
-describe("AC-3: cancelling the delete", () => {
+describe("ACCOUNT-12: cancelling the delete", () => {
   async function openConfirm() {
     const fetchMock = await inSettings();
     await userEvent.click(screen.getByRole("button", { name: "Delete my character" }));
@@ -102,7 +102,7 @@ describe("AC-3: cancelling the delete", () => {
   it("Keep playing", async () => {
     const { fetchMock, dialog } = await openConfirm();
     await userEvent.click(within(dialog).getByRole("button", { name: "Keep playing" }));
-    // The sheet slides down first (spec 014), then goes away.
+    // The sheet slides down first (docs/ux/design-system.md), then goes away.
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(deleted(fetchMock)).toBe(false);
   });
@@ -110,7 +110,7 @@ describe("AC-3: cancelling the delete", () => {
   it("tapping outside", async () => {
     const { fetchMock } = await openConfirm();
     await userEvent.click(screen.getByTestId("dialog-backdrop"));
-    // The sheet slides down first (spec 014), then goes away.
+    // The sheet slides down first (docs/ux/design-system.md), then goes away.
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(deleted(fetchMock)).toBe(false);
   });
@@ -118,13 +118,13 @@ describe("AC-3: cancelling the delete", () => {
   it("Escape", async () => {
     const { fetchMock } = await openConfirm();
     await userEvent.keyboard("{Escape}");
-    // The sheet slides down first (spec 014), then goes away.
+    // The sheet slides down first (docs/ux/design-system.md), then goes away.
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(deleted(fetchMock)).toBe(false);
   });
 });
 
-describe("AC-5: after Delete everything", () => {
+describe("ACCOUNT-14: after Delete everything", () => {
   it("shows Your farm is gone with the passkey steps, and Start over goes to sign-in", async () => {
     const fetchMock = await inSettings();
     await userEvent.click(screen.getByRole("button", { name: "Delete my character" }));
@@ -147,7 +147,7 @@ describe("AC-5: after Delete everything", () => {
   });
 });
 
-describe("AC-6: tap targets", () => {
+describe("FE-11: tap targets", () => {
   it("every button and link in Settings and the pop-up is at least 44 x 44 points", async () => {
     await inSettings();
     const check = () => {
@@ -162,8 +162,8 @@ describe("AC-6: tap targets", () => {
   });
 });
 
-describe("AC-7 and AC-8: the Info page", () => {
-  it("opens from Settings, shows both stamps, and its back row returns to Settings", async () => {
+describe("ACCOUNT-10: the Info page", () => {
+  it("opens from Settings, shows both stamps, and Back returns to Settings", async () => {
     await inSettings();
     await userEvent.click(screen.getByRole("button", { name: /Info/ }));
     expect(within(bar()).getByRole("heading", { name: "Info" })).toBeInTheDocument();
@@ -201,7 +201,7 @@ describe("AC-7 and AC-8: the Info page", () => {
   });
 });
 
-describe("AC-9: no version numbers", () => {
+describe("no version numbers", () => {
   it("the plain bar shows only the title", () => {
     render(<AppShell>x</AppShell>);
     expect(screen.getByRole("banner").textContent).toBe("Peachy Acres");
@@ -209,7 +209,7 @@ describe("AC-9: no version numbers", () => {
   });
 });
 
-describe("AC-10: the source code link", () => {
+describe("ACCOUNT-11: the source code link", () => {
   it("links to the GitHub repo and opens outside the game", async () => {
     await inSettings();
     const link = screen.getByRole("link", { name: /Source code/ });

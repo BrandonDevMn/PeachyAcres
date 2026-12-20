@@ -51,7 +51,7 @@ async function inInventory(opts: Parameters<typeof fakeServer>[0] = {}) {
   const fetchMock = fakeServer(opts);
   render(<App />);
   await screen.findByRole("heading", { name: "Crossroads" });
-  await userEvent.click(screen.getByRole("button", { name: "Bag" })); // spec 031: the Bag tab
+  await userEvent.click(screen.getByRole("button", { name: "Bag" })); // docs/ux/design-system.md: the Bag tab
   return fetchMock;
 }
 
@@ -60,9 +60,9 @@ describe("AC-4: your page", () => {
     await onYourPage();
     const buttons = within(screen.getByRole("main")).getAllByRole("button");
     expect(buttons.map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual([
-      expect.stringContaining("Profile"), // added by spec 010
-      expect.stringContaining("Settings"), // added by spec 009
-      "Share Peachy Acres", // added by spec 016
+      expect.stringContaining("Profile"), // added by docs/design/account.md
+      expect.stringContaining("Settings"), // added by docs/design/account.md
+      "Share Peachy Acres", // added by docs/design/account.md
     ]);
     expect(within(bar()).getByRole("button", { name: "Back to the Crossroads" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Bag" }).querySelector("img")?.getAttribute("src")).toBe("/icons/menu-inventory.png");
@@ -94,8 +94,8 @@ describe("AC-6: the grid", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/me/inventory", expect.anything());
   });
 
-  it("has a pixel icon in public/icons for every item, and no others (spec 012)", () => {
-    const dir = path.resolve(import.meta.dirname, "../public/icons"); // spec 012
+  it("has a pixel icon in public/icons for every item, and no others (docs/ux/design-system.md)", () => {
+    const dir = path.resolve(import.meta.dirname, "../public/icons"); // docs/ux/design-system.md
     // Spec 043: plus one picture per medal colour (every tier shares it) and the letter.
     const extra = ["gold-medal", "silver-medal", "bronze-medal", "letter"].map((id) => `item-${id}.png`);
     expect(readdirSync(dir).filter((f) => f.startsWith("item-")).sort()).toEqual([...ITEMS.map(({ id }) => `item-${id}.png`), ...extra].sort());

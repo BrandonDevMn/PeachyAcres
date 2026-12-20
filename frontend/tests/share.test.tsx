@@ -6,7 +6,7 @@ import ShareButton, { FEEDBACK_MS } from "../src/components/ShareButton";
 import { fakePlayerServer } from "./helpers/fakePlayer";
 import { viaMenu } from "./helpers/nav";
 
-// Covers docs/specs/016-share.md, AC-1 to AC-6.
+// Covers docs/design/account.md.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
@@ -27,7 +27,7 @@ afterEach(() => {
 
 const shareButton = () => screen.getByRole("button", { name: /Share Peachy Acres|Link copied|Couldn't share/ });
 
-describe("AC-1: on your page", () => {
+describe("ACCOUNT-15: on your page", () => {
   it("sits below the rows, at least 44 points tall", async () => {
     fakePlayerServer();
     render(<App />);
@@ -39,7 +39,7 @@ describe("AC-1: on your page", () => {
   });
 });
 
-describe("AC-2 and AC-6: the share sheet", () => {
+describe("ACCOUNT-15, ACCOUNT-17: the share sheet", () => {
   it("gets the title, invite and the site's plain link", async () => {
     const share = vi.fn(async () => undefined);
     setNavigator("share", share);
@@ -54,7 +54,7 @@ describe("AC-2 and AC-6: the share sheet", () => {
   });
 });
 
-describe("AC-3: closing the sheet", () => {
+describe("ACCOUNT-16: closing the sheet", () => {
   it("shows no error", async () => {
     setNavigator("share", vi.fn(async () => Promise.reject(new DOMException("closed", "AbortError"))));
     render(<ShareButton />);
@@ -70,7 +70,7 @@ describe("AC-3: closing the sheet", () => {
   });
 });
 
-describe("AC-4: no share sheet", () => {
+describe("ACCOUNT-16: no share sheet", () => {
   it("copies the invite and link, shows Link copied for 2 seconds", async () => {
     setNavigator("share", undefined);
     const writeText = vi.fn(async () => undefined);
@@ -85,7 +85,7 @@ describe("AC-4: no share sheet", () => {
   });
 });
 
-describe("AC-5: copying fails too", () => {
+describe("ACCOUNT-16: copying fails too", () => {
   it("shows Couldn't share", async () => {
     setNavigator("share", undefined);
     setNavigator("clipboard", { writeText: vi.fn(async () => Promise.reject(new Error("denied"))) });
@@ -95,7 +95,7 @@ describe("AC-5: copying fails too", () => {
   });
 });
 
-describe("Edge case: tapping again while the sheet is open", () => {
+describe("ACCOUNT-16: tapping again while the sheet is open", () => {
   it("does nothing", async () => {
     let finish = () => {};
     const share = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)));

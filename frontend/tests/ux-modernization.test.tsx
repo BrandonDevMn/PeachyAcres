@@ -8,7 +8,7 @@ import App from "../src/App";
 import { farmSubtitle, goldOf, countsOf } from "../src/home";
 import type { FieldSlot } from "@shared/types";
 
-// Covers docs/specs/031-ux-modernization.md, phase 1: AC-1, AC-2, AC-4, AC-5 (words) and AC-8. The tab
+// Covers docs/ux/design-system.md, phase 1: AC-1, AC-2, AC-4, AC-5 (words) and AC-8. The tab
 // bar, tiles, Today panel and hidden tabs (AC-3, AC-5, AC-6) were replaced by spec 052
 // (tests/ui-rewrite.test.tsx). AC-7 (widths 320 to
 // 430) is checked with screenshots and on the device.

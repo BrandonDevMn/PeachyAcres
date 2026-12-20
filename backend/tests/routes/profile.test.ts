@@ -8,7 +8,7 @@ const FULL = { energy: { current: 100, max: 100 }, health: { current: 10, max: 1
 /** Spring 01, Year 01, spec 019. */
 const START = { dayCount: 0, year: 1, month: "sprong", day: 1 };
 
-// Covers docs/specs/010-profile.md, AC-3 and AC-4 (server side): PATCH /api/v1/me/character.
+// Covers docs/design/account.md (server side): PATCH /api/v1/me/character.
 
 const app = createApp(() => NOW);
 const PATH = "/api/v1/me/character";
@@ -19,7 +19,7 @@ async function withCharacter(userName: string, iconId = "fox") {
   return cookie;
 }
 
-describe("AC-3: saving changes", () => {
+describe("ACCOUNT-7: saving changes", () => {
   it("changes the name and the icon", async () => {
     const cookie = await withCharacter("SunnyPeach42");
     const res = await call(app, "PATCH", PATH, cookie, { userName: "MossyBadger817", iconId: "frog" });
@@ -50,7 +50,7 @@ describe("AC-3: saving changes", () => {
   });
 });
 
-describe("AC-4: the server rejects bad changes", () => {
+describe("ACCOUNT-8: the server rejects bad changes", () => {
   it("bad name, unknown icon, missing fields, not JSON", async () => {
     const cookie = await withCharacter("WittyWillow8");
     const codeOf = async (body: unknown) => {

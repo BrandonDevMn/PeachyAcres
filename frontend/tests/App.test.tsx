@@ -44,7 +44,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("App", () => {
-  it("shows the game title on the full-screen loading screen, without the top bar (spec 014)", () => {
+  it("shows the game title on the full-screen loading screen, without the top bar (docs/ux/design-system.md)", () => {
     mockFetch(() => new Promise(() => {})); // never resolves
     render(<App />);
     expect(screen.getByRole("heading", { name: "Peachy Acres" })).toBeInTheDocument();
@@ -125,7 +125,7 @@ describe("AC-6: offline", () => {
 
     expect(await screen.findByRole("list", { name: "Paths" })).toBeInTheDocument();
     // One failed session check, then session, character (spec 003), farm (spec 004) and health,
-    // then the Crossroads reads the field and the backpack (spec 031 rule 7), and the app asks
+    // then the Crossroads reads the field and the backpack (docs/ux/design-system.md), and the app asks
     // whether a battle is going on (spec 039 rule 2) and how many letters wait (spec 043), and
     // (bug 2026-12-19) the barns and coops, so the farm opens complete, (spec 053) the skills, and
     // (spec 056) the dogs.

@@ -6,7 +6,7 @@ import { farmMenu } from "../src/menus";
 import { fakePlayerServer } from "./helpers/fakePlayer";
 import { viaMenu } from "./helpers/nav";
 
-// Covers docs/specs/017-your-farm.md, AC-1 to AC-6.
+// Covers docs/ux/app-shell.md.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 

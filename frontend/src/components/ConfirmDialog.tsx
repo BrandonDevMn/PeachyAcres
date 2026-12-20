@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import Sheet from "./Sheet";
 
-// A yes/no pop-up, shown as a sheet (DS-10): "Delete everything?" (spec 009 rule 3, tone
+// A yes/no pop-up, shown as a sheet (DS-10): "Delete everything?" (ACCOUNT-12, tone
 // "danger") and "Sleep until tomorrow?" (spec 022, tone "normal"). Cancel, a tap outside, or
 // Escape all mean no.
 export default function ConfirmDialog({

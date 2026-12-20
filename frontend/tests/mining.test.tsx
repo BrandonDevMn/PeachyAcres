@@ -74,7 +74,7 @@ describe("AC-1: the Go mining path", () => {
     await screen.findByRole("heading", { name: "Crossroads" });
     const rows = within(screen.getByRole("list", { name: "Paths" })).getAllByRole("button");
     expect(rows[3]).toHaveAccessibleName("Go mining");
-    expect(rows[3]).toHaveAccessibleDescription("Sproutstone Tunnel"); // spec 031: this season's tunnel
+    expect(rows[3]).toHaveAccessibleDescription("Sproutstone Tunnel"); // docs/ux/design-system.md: this season's tunnel
     expect(rows[3]!.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-mining.png");
     expect(MINING.info).toContain("Each season has its own tunnel");
     // Spec 052 AC-5: straight to this season's tunnel.
@@ -106,7 +106,7 @@ describe("AC-7: a swing", () => {
     expect(screen.getByTestId("scene").querySelector("img")?.getAttribute("src")).toBe("/scenes/sproutstone-tunnel-1.png");
     const started = Date.now();
     await userEvent.click(mineButton());
-    expect(screen.getByTestId("motion")).toHaveAttribute("src", "/icons/anim-swing-1.png"); // spec 028
+    expect(screen.getByTestId("motion")).toHaveAttribute("src", "/icons/anim-swing-1.png"); // docs/ux/design-system.md
     expect(mineButton()).toHaveTextContent("Swinging…");
     expect(await screen.findByText("You found Stone!", {}, { timeout: 3000 })).toBeInTheDocument();
     expect(Date.now() - started).toBeGreaterThanOrEqual(MOTION_MS - 50);

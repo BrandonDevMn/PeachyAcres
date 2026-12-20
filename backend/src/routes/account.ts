@@ -6,7 +6,7 @@ import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
 import { characters, farmProfiles, farms, fieldSlots, inventory, passkeys, sessions, admins, battles, chickens, communityGifts, coopTroughs, cows, mail, plotSlots, skills, troughs, blackjackHands, dogs } from "../db/schema";
 
-// Delete my character, docs/specs/009-settings.md rule 4: DELETE /api/v1/me (spec 011). Erases
+// Delete my character, docs/design/account.md: DELETE /api/v1/me (ACCOUNT-13). Erases
 // this farm only, in one write. Mounted behind the session check.
 export function accountRoutes() {
   const routes = new Hono<AuthEnv>();

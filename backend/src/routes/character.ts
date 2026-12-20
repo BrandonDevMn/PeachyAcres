@@ -96,7 +96,7 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
     return c.json(body, 201);
   });
 
-  // Profile changes, docs/specs/010-profile.md: a new name and/or icon. Your own current name
+  // Profile changes, docs/design/account.md: a new name and/or icon. Your own current name
   // counts as free; the unique index frees the old name as soon as the row changes.
   routes.patch("/", async (c) => {
     const db = getDb(c.env.DB);

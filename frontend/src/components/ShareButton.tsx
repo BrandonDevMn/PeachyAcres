@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-// Share the game, docs/specs/016-share.md. The link is the site's own address and carries nothing
+// Share the game, docs/design/account.md. The link is the site's own address and carries nothing
 // about the player (rule 5).
 
 export const SHARE_TITLE = "Peachy Acres";

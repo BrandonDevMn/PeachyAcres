@@ -8,7 +8,7 @@ import { apiError } from "./errors";
 
 const READS = new Set(["GET", "HEAD", "OPTIONS"]);
 
-/** Is this Origin the game's own address (the passkey site list, spec 002)? */
+/** Is this Origin the game's own address (the passkey site list, BE-20)? */
 export function isOwnOrigin(origin: string, allowLocalhost: string | undefined): boolean {
   return siteFor(allowLocalhost).origins.includes(origin);
 }

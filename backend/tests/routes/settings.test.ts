@@ -5,7 +5,7 @@ import { createApp } from "../../src/index";
 import { BUILD_INFO } from "../../src/shared/build-info";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/009-settings.md, AC-4 and AC-8 (server side).
+// Covers docs/design/account.md (server side).
 
 const app = createApp(() => NOW);
 
@@ -41,7 +41,7 @@ async function countsFor(farmId: string) {
   };
 }
 
-describe("AC-4: Delete everything", () => {
+describe("ACCOUNT-13: Delete everything", () => {
   it("erases this farm's data, clears the cookie, and the old session gets 401", async () => {
     const mine = await fullFarm("SunnyPeach42");
     const other = await fullFarm("CozyOtter7");
@@ -76,7 +76,7 @@ describe("AC-4: Delete everything", () => {
   });
 });
 
-describe("AC-8: build stamp", () => {
+describe("ACCOUNT-10, FE-19: build stamp", () => {
   it("is served without a session and matches the shared file", async () => {
     const res = await call(app, "GET", "/api/v1/version");
     expect(res.status).toBe(200);

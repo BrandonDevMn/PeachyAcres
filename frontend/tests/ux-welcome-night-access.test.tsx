@@ -21,7 +21,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("AC-1: the welcome", () => {
+describe("ONBOARD-1: the welcome", () => {
   it("the wordmark and the welcome line above the sign-in buttons", async () => {
     vi.stubGlobal(
       "fetch",
@@ -46,7 +46,7 @@ describe("AC-2: setup", () => {
     );
   }
 
-  it("character: Step 1 of 2, the chosen picture big, a check on its tile, the button stays on screen", async () => {
+  it("ONBOARD-3, ONBOARD-4, ONBOARD-5: character: Step 1 of 2, the chosen picture big, a check on its tile, the button stays on screen", async () => {
     server("CozyOtter7");
     render(<CharacterScreen onDone={() => {}} onOffline={() => {}} />);
     expect(screen.getByText("Step 1 of 2")).toBeInTheDocument();
@@ -63,7 +63,7 @@ describe("AC-2: setup", () => {
     expect(within(action).getByRole("button", { name: "Start farming" })).toBeInTheDocument();
   });
 
-  it("farm: Step 2 of 2, the chosen farm and its look's name, the check, Move in stays on screen", async () => {
+  it("ONBOARD-3, ONBOARD-4, ONBOARD-5: farm: Step 2 of 2, the chosen farm and its look's name, the check, Move in stays on screen", async () => {
     server("Juniper Ranch");
     render(<FarmScreen onDone={() => {}} onOffline={() => {}} />);
     expect(screen.getByText("Step 2 of 2")).toBeInTheDocument();

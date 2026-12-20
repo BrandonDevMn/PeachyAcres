@@ -5,7 +5,7 @@ import { PasskeyRejectedError, createFarm, getSession, signIn } from "../src/api
 import App from "../src/App";
 import { MESSAGES, outcomeOf } from "../src/components/SignInScreen";
 
-// Covers docs/specs/002-passkey-sign-in.md, AC-1 to AC-3 and AC-7 to AC-10 (browser side).
+// Covers docs/design/account.md (browser side).
 // The server's checks are covered in backend/tests/auth/passkey-sign-in.test.ts.
 
 const webauthn = vi.hoisted(() => ({
@@ -53,7 +53,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-describe("AC-1 and AC-7: not signed in", () => {
+describe("ONBOARD-1, FE-18: not signed in", () => {
   it("shows the sign-in screen with both buttons, the icon and the no-password line", async () => {
     fakeServer();
     const { container } = render(<App />);
@@ -78,7 +78,7 @@ describe("AC-1 and AC-7: not signed in", () => {
   });
 });
 
-describe("AC-2: Create my farm", () => {
+describe("ACCOUNT-1: Create my farm", () => {
   it("makes a passkey, signs in and moves on to character creation (spec 003)", async () => {
     const fetchMock = fakeServer({ hasCharacter: false });
     render(<App />);
@@ -89,7 +89,7 @@ describe("AC-2: Create my farm", () => {
   });
 });
 
-describe("AC-3: Sign in", () => {
+describe("ACCOUNT-1: Sign in", () => {
   it("uses an existing passkey, signs in and shows the game", async () => {
     const fetchMock = fakeServer();
     render(<App />);
@@ -100,7 +100,7 @@ describe("AC-3: Sign in", () => {
   });
 });
 
-describe("AC-8: one tap makes one farm", () => {
+describe("ACCOUNT-2: one tap makes one farm", () => {
   it("disables both buttons while a sign-in runs", async () => {
     fakeServer({ hasCharacter: false });
     let finish!: (v: unknown) => void;
@@ -117,7 +117,7 @@ describe("AC-8: one tap makes one farm", () => {
   });
 });
 
-describe("AC-9: failures stay on the sign-in screen with a message", () => {
+describe("ACCOUNT-3: failures stay on the sign-in screen with a message", () => {
   it("cancelled", async () => {
     fakeServer();
     webauthn.startAuthentication.mockRejectedValue(Object.assign(new Error("cancel"), { name: "NotAllowedError" }));
@@ -174,7 +174,7 @@ describe("AC-9: failures stay on the sign-in screen with a message", () => {
   });
 });
 
-describe("AC-10: already signed in", () => {
+describe("ACCOUNT-4: already signed in", () => {
   it("goes straight to the game with no passkey prompt", async () => {
     fakeServer({ signedIn: true });
     render(<App />);
