@@ -134,7 +134,7 @@ async function atFarm() {
   render(<App />);
   await screen.findByRole("heading", { name: "Crossroads" });
   await userEvent.click(screen.getByRole("button", { name: /Go to Bramble Farm/ }));
-  await screen.findByRole("list", { name: "Farm" }); // spec 044: the field is in Plots; Sleep is here
+  await screen.findByRole("list", { name: "Farm" }); // docs/design/farming.md: the field is in Plots; Sleep is here
 }
 
 describe("SLEEPUI-2: tap to wake", () => {

@@ -308,9 +308,9 @@ export async function buyFrom(
   return { kind: "bought", purchase: (await res.json()) as PurchaseResponse };
 }
 
-// The field, docs/specs/029-farming.md.
+// The field, docs/design/farming.md.
 
-/** A plot's 10 slots (spec 044: plot 1 is the house's, and today's field). */
+/** A plot's 10 slots (docs/design/farming.md: plot 1 is the house's, and today's field). */
 export async function getField(plot = 1): Promise<FieldResponse["slots"]> {
   const res = await apiFetch(plot === 1 ? "/me/field" : `/me/field?plot=${plot}`);
   if (!res.ok) throw new Error(`Field failed: ${res.status}`);
@@ -327,7 +327,7 @@ async function fieldAction<T>(path: string, body: unknown): Promise<FieldResult<
   return { kind: "done", result: (await res.json()) as T };
 }
 
-/** Spec 044: the body names the plot only when it isn't plot 1 (old servers ignore it). */
+/** docs/design/farming.md: the body names the plot only when it isn't plot 1 (old servers ignore it). */
 const onPlot = (plot: number) => (plot === 1 ? {} : { plot });
 export const plantSlot = (slot: number, plot = 1) => fieldAction<PlantingResponse>("plantings", { slot, ...onPlot(plot) });
 export const waterSlots = (slot?: number, plot = 1) => fieldAction<WateringResponse>("waterings", { ...(slot === undefined ? {} : { slot }), ...onPlot(plot) });
@@ -384,7 +384,7 @@ export const moveChicken = (chickenId: string, coop: number) => livestock<CoopsR
 export const gatherChicken = (chickenId: string) => livestock<GatheringResponse>("/me/chickens/gatherings", { chickenId }, "Gathering eggs");
 export const gatherAll = (coop: number) => livestock<GatheringResponse>("/me/chickens/gatherings", { coop }, "Gathering eggs");
 
-// Plots, docs/specs/044-plots.md.
+// Plots, docs/design/farming.md.
 
 export async function getPlots(): Promise<PlotsResponse> {
   const res = await apiFetch("/me/plots");

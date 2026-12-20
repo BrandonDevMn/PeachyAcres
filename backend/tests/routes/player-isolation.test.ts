@@ -29,7 +29,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   if (level !== "bare") {
     expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName, iconId: "fox" })).status).toBe(201);
     await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'trout', 4), (?, 'stone', 3), (?, 'strawberry-seeds', 2), (?, 'watering-can', 1)").bind(farmId, farmId, farmId, farmId).run();
-    // A growing crop and a ripe one (spec 029).
+    // A growing crop and a ripe one (docs/design/farming.md).
     await env.DB.batch([
       env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 2, 'strawberry', 0, 10, 4)").bind(farmId),
       env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 3, 'strawberry', 0, 2, 3)").bind(farmId),
@@ -102,7 +102,7 @@ const CASES: Case[] = [
   // case where A gets a tool is in shop-tools.test.ts).
   { method: "POST", path: "/api/v1/me/gill/purchases", a: "full", body: () => ({ itemId: "fishing-pole" }) },
   { method: "POST", path: "/api/v1/me/rocky/purchases", a: "full", body: () => ({ itemId: "pickaxe" }) },
-  // Spec 029.
+  // docs/design/farming.md.
   { method: "GET", path: "/api/v1/me/field", a: "full" },
   { method: "POST", path: "/api/v1/me/field/plantings", a: "full", body: () => ({ slot: 1 }) },
   { method: "POST", path: "/api/v1/me/field/waterings", a: "full", body: () => ({}) },
@@ -157,7 +157,7 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/chickens/gatherings", a: "full", body: (_a, b) => ({ chickenId: `hen-${b.farmId}` }) },
   // docs/design/player.md: renaming A's farm leaves B's alone.
   { method: "PATCH", path: "/api/v1/me/farm", a: "full", body: () => ({ name: `Renamed ${++renames}` }) },
-  // Spec 044: plots. Buying one spends only A's Gold.
+  // docs/design/farming.md: plots. Buying one spends only A's Gold.
   { method: "GET", path: "/api/v1/me/plots", a: "full" },
   { method: "POST", path: "/api/v1/me/plots", a: "full", body: () => ({ plot: 2 }) },
   // Spec 043: the Community Center and the Mailbox. B's letter must stay B's.

@@ -1,16 +1,17 @@
+import { balance } from "../shared/balance";
 import { type Crop, cropById, cropFor } from "../shared/crops";
 import type { FieldSlot, Month } from "../shared/types";
 import { successFrom } from "./skills";
 import type { RandomInt } from "./character";
 
-// Farming, docs/specs/029-farming.md. Pure: no I/O. "today" is the player's day count (docs/design/time.md).
+// Farming, docs/design/farming.md. Pure: no I/O. "today" is the player's day count (docs/design/time.md).
 
 /** Slots in each plot. */
 export const FIELD_SLOTS = 10;
 /** Watered days a crop needs before it is ripe. */
-export const DAYS_TO_RIPEN = 10;
+export const DAYS_TO_RIPEN = balance.farming.daysToRipen;
 /** Energy to water one slot. */
-export const WATER_ENERGY = 1;
+export const WATER_ENERGY = balance.farming.waterEnergy;
 
 export interface SlotRow {
   slot: number;
@@ -35,7 +36,7 @@ export function hasWithered(row: SlotRow, today: number, month: Month): boolean 
 }
 
 /**
- * One plot as the player sees it: 10 slots numbered 1 to 10, withered crops already gone. Spec 044:
+ * One plot as the player sees it: 10 slots numbered 1 to 10, withered crops already gone. docs/design/farming.md:
  * slots are stored numbered across plots (plot 2 holds 11 to 20), so plot 1 is today's field.
  */
 export function fieldView(rows: readonly SlotRow[], today: number, month: Month, plot = 1): FieldSlot[] {
@@ -88,10 +89,10 @@ export function daysLeftInMonth(today: number): number {
   return 30 - (today % 30);
 }
 
-// Plots, docs/specs/044-plots.md. Every number is the user's (2026-12-19).
+// Plots, docs/design/farming.md. Every number is the user's (2026-12-19).
 
 /** Plot 2's price; each plot after costs double the one before. Plot 1 is free. */
-export const SECOND_PLOT_PRICE = 250;
+export const SECOND_PLOT_PRICE = balance.farming.secondPlotPrice;
 
 /** Gold for plot N: 0 for plot 1, then 250, 500, 1,000 ... (no limit). */
 export function plotPrice(plot: number): number {
@@ -124,5 +125,5 @@ export function harvestRoll(randomInt: RandomInt, level = 1): { d100: number; d3
   const d100 = randomInt(100) + 1;
   if (d100 < successFrom(level)) return { d100, d3: null, crops: 1 };
   const d3 = randomInt(3) + 1;
-  return { d100, d3, crops: d3 === 3 ? 2 : 1 };
+  return { d100, d3, crops: d3 === balance.farming.abundantOnD3 ? balance.farming.abundantCrops : 1 };
 }

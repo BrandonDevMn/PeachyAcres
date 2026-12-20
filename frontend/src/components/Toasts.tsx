@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
-// Small "+1 Strawberry" notes, docs/specs/032-ux-play-screens.md rule 11. One shows at a time,
-// dropping in at the top of the content, under the HUD, for about 2 seconds (spec 035 rule 1). The region is always there and
+// Small "+1 Strawberry" notes, docs/ux/design-system.md DS-11. One shows at a time,
+// dropping in at the top of the content, under the HUD, for about 2 seconds (docs/ux/design-system.md). The region is always there and
 // polite, so VoiceOver reads each one once.
 
 export interface Toast {

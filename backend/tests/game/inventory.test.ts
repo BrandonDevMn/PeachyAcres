@@ -21,7 +21,7 @@ describe("ITEM-1: items", () => {
       { id: "sunburst-ruby", name: "Sunburst Ruby" },
       { id: "amberleaf", name: "Amberleaf" },
       { id: "frost-sapphire", name: "Frost Sapphire" },
-      // Spec 029.
+      // docs/design/farming.md.
       { id: "watering-can", name: "Watering can" },
       { id: "strawberry-seeds", name: "Strawberry seeds" },
       { id: "peach-seeds", name: "Peach seeds" },

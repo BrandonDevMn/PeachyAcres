@@ -4,7 +4,7 @@ import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/044-plots.md (server side).
+// Covers docs/design/farming.md (server side).
 
 const app = createApp(() => NOW, picks(0)); // docs/design/skills.md: every harvest roll misses (1 crop)
 let farmers = 0;
@@ -29,7 +29,7 @@ const gold = async (farmId: string) =>
   (await env.DB.prepare("select quantity from inventory where farm_id = ? and item_id = 'gold'").bind(farmId).first<{ quantity: number }>())?.quantity ?? 0;
 const owned = async (farmId: string) => (await env.DB.prepare("select plots from characters where farm_id = ?").bind(farmId).first<{ plots: number }>())!.plots;
 
-describe("The Plots list", () => {
+describe("FARM-4: the Plots list", () => {
   it("everyone starts with Plot 1; the shape is pinned", async () => {
     const { cookie } = await farmer();
     const res = await call(app, "GET", "/api/v1/me/plots", cookie);
@@ -57,7 +57,7 @@ describe("The Plots list", () => {
   });
 });
 
-describe("Buying a plot", () => {
+describe("FARM-2: buying a plot", () => {
   it("takes the Gold and adds the plot; the next costs double", async () => {
     const { cookie, farmId } = await farmer({ gold: 800 });
     const res = await buy(cookie, 2);
@@ -112,7 +112,7 @@ describe("Buying a plot", () => {
   });
 });
 
-describe("Farming in a bought plot", () => {
+describe("FARM-3, FARM-4: farming in a bought plot", () => {
   it("plant, water and harvest in Plot 2 leave Plot 1 alone; stored as slots 11 to 20", async () => {
     const { cookie, farmId } = await farmer({ gold: 250, "strawberry-seeds": 2, "watering-can": 1 });
     await buy(cookie, 2);

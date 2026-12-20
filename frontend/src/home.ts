@@ -10,10 +10,10 @@ export function goldOf(items: readonly InventoryItem[]): number {
   return items.find((i) => i.itemId === "gold")?.quantity ?? 0;
 }
 
-/** Spec 044: what the farm holds, added up over every plot. */
+/** docs/design/farming.md: what the farm holds, added up over every plot. */
 export interface FarmCounts {
   ripe: number;
-  /** Growing, not ripe, not watered today (the server's needsWater, spec 029). */
+  /** Growing, not ripe, not watered today (the server's needsWater, docs/design/farming.md). */
   thirsty: number;
   /** Planted and not ripe. */
   growing: number;
@@ -30,7 +30,7 @@ export function countsOf(field: readonly FieldSlot[]): FarmCounts {
   };
 }
 
-/** Every plot added up (spec 044: the Crossroads counts all plots). */
+/** Every plot added up (docs/design/farming.md: the Crossroads counts all plots). */
 export function totalOf(plots: readonly PlotSummary[]): FarmCounts {
   return plots.reduce((t, p) => ({ ripe: t.ripe + p.ripe, thirsty: t.thirsty + p.thirsty, growing: t.growing + p.growing, empty: t.empty + p.empty }), {
     ripe: 0,
@@ -40,7 +40,7 @@ export function totalOf(plots: readonly PlotSummary[]): FarmCounts {
   });
 }
 
-/** Spec 044 rule 4: a plot's row, "3 ripe, 5 need water", "Growing" or "Empty". */
+/** docs/design/farming.md: a plot's row, "3 ripe, 5 need water", "Growing" or "Empty". */
 export function plotStatus(p: FarmCounts): string {
   const parts = [p.ripe > 0 ? `${p.ripe} ripe` : null, p.thirsty > 0 ? `${p.thirsty} need${p.thirsty === 1 ? "s" : ""} water` : null].filter(Boolean);
   if (parts.length) return parts.join(", ");

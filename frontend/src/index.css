@@ -192,7 +192,7 @@ a:active {
   animation: peachy-fade-in 0.4s ease-out both;
 }
 
-/* Spec 032: toasts drop in from the top (spec 035) and fade; a seasonal find glows once. */
+/* DS-11: toasts drop in from the top and fade (ACT-4); a seasonal find glows once. */
 @keyframes toast-rise {
   0% { opacity: 0; transform: translateY(-12px); }
   12%, 85% { opacity: 1; transform: none; }

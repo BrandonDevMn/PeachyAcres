@@ -64,16 +64,6 @@ Newest first. Format: what we chose, why, and what we rejected.
   renames the farm, "Don't use your real name." A taken name keeps what you typed instead of
   swapping in a suggestion.
 
-## 2026-12-19: Spec 044 Plots
-
-- User: a Plots menu on the farm; Plot 1 with the house, Plot 2 250 Gold, then double, no limit;
-  bought in the Plots menu with a confirm; 10 slots each; Water all per plot; status per plot;
-  the Crossroads adds up all plots; reuse the soil and sprout art.
-- Claude's calls (approved): slots numbered across plots; buying names the plot so a repeated
-  tap can't buy two. While building: `field_slots` only allows slots 1 to 10 and SQLite can't
-  relax a CHECK without rebuilding the table, so plots 2+ got their own `plot_slots` table
-  (additive) instead of reusing it. Rejected: rebuilding `field_slots` (breaks the two-step rule).
-
 ## 2026-12-19: Spec 043 Community Center and Mailbox
 
 - User: one goal per week (wood, stone, trout), +50% per loop rounded up, loop = medal tier;
@@ -85,19 +75,11 @@ Newest first. Format: what we chose, why, and what we rejected.
   nobody played counts as missed; medals are an id pattern (`gold-medal-N`) because tiers have no
   top; the Mailbox count is read on the Crossroads and farm and fails quietly.
 
-## 2026-12-18: Specs 029 farming and 030 Petunia McSprout
+## 2026-12-18: Spec 030 Petunia McSprout
 
-- User: seasonal crops (Strawberries, Peaches, Pumpkins; none in Winturr), 10 watered days, 1
-  plot of 10 slots, seeds 10 Gold from a new seller, crops sell for 40, water daily (1 energy per
-  slot, a Watering can needed, free from Petunia only), unripe crops wither at season end.
-  Petunia McSprout is the user's character.
-- Claude's calls (approved): ripe the morning after the 10th watered day; no energy to plant or
-  harvest; Water all waters as far as energy goes; planting late is allowed with a warning.
-- Atomic actions without races: each field action is one D1 batch. Statements that must follow
-  an earlier one check a random "mark" the earlier one wrote (plant_mark, water_mark), so a
-  batch knows exactly which rows it changed. Priced purchases share the "has the Gold" check
-  across their statements, like sales.
-- New rule from the user: Claude never draws or generates images (how-we-work.md).
+- Seeds 10 Gold, crops sell for 40, the Watering can is free from Petunia only. Petunia McSprout
+  is the user's character.
+
 
 ## 2026-12-18: Spec 027 tools in the shops
 

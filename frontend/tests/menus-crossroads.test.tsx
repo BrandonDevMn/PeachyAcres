@@ -86,7 +86,7 @@ describe("SHELL-12: screens before the game keep the plain bar", () => {
     // docs/design/player.md: a suggested name is in a text box.
     await (_name === "sign-in" ? screen.findByText(waitFor) : screen.findByDisplayValue(waitFor));
     const bar = screen.getByRole("banner");
-    // Spec 035 rule 5: sign-in has the big wordmark instead of the small title.
+    // docs/ux/design-system.md: sign-in has the big wordmark instead of the small title.
     if (_name === "sign-in") expect(within(bar).queryByRole("heading")).not.toBeInTheDocument();
     else expect(within(bar).getByRole("heading", { name: "Peachy Acres" })).toBeInTheDocument();
     expect(within(bar).queryByRole("img")).not.toBeInTheDocument();

@@ -38,11 +38,11 @@ describe("BE-13: test database", () => {
       "dogs", // spec 056
       "farm_profiles",
       "farms",
-      "field_slots", // spec 029
+      "field_slots", // docs/design/farming.md
       "inventory",
       "mail", // spec 043
       "passkeys",
-      "plot_slots", // spec 044
+      "plot_slots", // docs/design/farming.md
       "sessions",
       "skills", // docs/design/skills.md
       "troughs", // spec 048

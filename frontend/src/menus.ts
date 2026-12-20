@@ -195,14 +195,14 @@ export function barnMenu(barn: number): PageConfig {
   };
 }
 
-// Plots, docs/specs/044-plots.md.
+// Plots, docs/design/farming.md.
 export const PLOTS: MenuInfo = {
   name: "Plots",
   aboutLabel: "About Plots",
   info: "Your fields. Plot 1 came with the house; buy more here. Each plot has 10 slots: plant this season's seeds, water them once a day, and harvest when they're ripe.",
 };
 
-/** A plot's page, named after its number (spec 044 rule 3). */
+/** A plot's page, named after its number (docs/design/farming.md). */
 export function plotMenu(plot: number): PageConfig {
   return {
     info: {
@@ -319,7 +319,7 @@ export const PAGES: Record<Page, PageConfig> = {
   news: { info: NEWS_BOARD, iconSrc: menuIcon("news-board"), parent: "peachyville" }, // docs/design/time.md
   community: { info: BONNIE_INFO, iconSrc: personIcon("bonnie"), parent: "peachyville" }, // spec 043
   mailbox: { info: MAILBOX, iconSrc: menuIcon("mailbox"), parent: "farm" }, // spec 043
-  plots: { info: PLOTS, iconSrc: fieldIcon("soil"), parent: "farm" }, // spec 044
+  plots: { info: PLOTS, iconSrc: fieldIcon("soil"), parent: "farm" }, // docs/design/farming.md
   walter: { info: WALTER, iconSrc: personIcon("walter"), parent: "peachyville" }, // spec 045
   daisy: { info: DAISY, iconSrc: personIcon("daisy"), parent: "peachyville" }, // spec 048
   lola: { info: LOLA_INFO, iconSrc: personIcon("lola"), parent: "peachyville" }, // spec 055
@@ -335,7 +335,7 @@ export const PAGES: Record<Page, PageConfig> = {
   coop: { info: { name: "Coop", aboutLabel: "About this coop", info: "" }, iconSrc: menuIcon("coops"), parent: "coops" },
   // Spec 045: a barn takes its name from its number; see barnMenu().
   barn: { info: { name: "Barn", aboutLabel: "About this barn", info: "" }, iconSrc: menuIcon("barns"), parent: "barns" },
-  // Spec 044: a plot takes its name from its number; see plotMenu().
+  // docs/design/farming.md: a plot takes its name from its number; see plotMenu().
   plot: { info: { name: "Plot", aboutLabel: "About this plot", info: "" }, iconSrc: fieldIcon("soil"), parent: "plots" },
   // docs/design/combat.md: no back button; a battle ends by winning, running or losing.
   battle: { info: BATTLE, iconSrc: menuIcon("crossroads") },
@@ -365,7 +365,7 @@ export const BACK_TO: Partial<Record<Page, { name: string; description: string; 
   settings: { name: "Settings", description: "Back to settings", ariaLabel: "Back to settings" },
   peachyville: { name: "Peachyville", description: "Back to town", ariaLabel: "Back to Peachyville" },
   farm: { name: "Your farm", description: "Back to your farm", ariaLabel: "Back to your farm" }, // spec 043
-  plots: { name: "Plots", description: "Back to your plots", ariaLabel: "Back to Plots" }, // spec 044
+  plots: { name: "Plots", description: "Back to your plots", ariaLabel: "Back to Plots" }, // docs/design/farming.md
   barns: { name: "Barns", description: "Back to your barns", ariaLabel: "Back to Barns" }, // spec 045
   admin: { name: "Admin", description: "Back to the players", ariaLabel: "Back to Admin" }, // spec 051
   coops: { name: "Coops", description: "Back to your coops", ariaLabel: "Back to Coops" }, // spec 050

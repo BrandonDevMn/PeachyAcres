@@ -17,7 +17,7 @@ import { progressAfter, levelNow, totalXp, xpStatement } from "./skills";
 import { harvestRoll } from "../game/farming";
 import type { RandomInt } from "../game/character";
 
-// The field, docs/specs/029-farming.md. Mounted under /api/v1/me/field, behind the session check.
+// The field, docs/design/farming.md. Mounted under /api/v1/me/field, behind the session check.
 // Every change is one D1 batch (one transaction). Statements that depend on an earlier one in the
 // same batch check a "mark": a random id this request wrote into the rows it changed.
 
@@ -48,7 +48,7 @@ async function loadField(c: Context<AuthEnv>, farmId: string, plot = 1) {
   if (!character) return null;
   const today = character.dayCount;
   const month = dateOf(today).month;
-  // Spec 044: plot 1 in field_slots, plots 2 and up in plot_slots; slots numbered across plots.
+  // docs/design/farming.md: plot 1 in field_slots, plots 2 and up in plot_slots; slots numbered across plots.
   const rows = [
     ...(await db.select().from(fieldSlots).where(eq(fieldSlots.farmId, farmId))),
     ...(await db.select().from(plotSlots).where(eq(plotSlots.farmId, farmId))),
@@ -78,10 +78,10 @@ async function slotFrom(c: Context<AuthEnv>): Promise<{ slot?: unknown; plot?: u
   }
 }
 
-/** Spec 044: the table a plot's slots live in. */
+/** docs/design/farming.md: the table a plot's slots live in. */
 const tableOf = (plot: number) => (plot === 1 ? "field_slots" : "plot_slots");
 
-/** Spec 044: the plot asked for, 1 if none; "bad" if it isn't a whole number from 1. */
+/** docs/design/farming.md: the plot asked for, 1 if none; "bad" if it isn't a whole number from 1. */
 function plotAsked(plot: unknown): number | "bad" {
   if (plot === undefined) return 1;
   return typeof plot === "number" && Number.isInteger(plot) && plot >= 1 ? plot : "bad";
@@ -255,7 +255,7 @@ export function fieldRoutes(randomInt: RandomInt) {
   return routes;
 }
 
-// Plots, docs/specs/044-plots.md. Mounted at /api/v1/me/plots.
+// Plots, docs/design/farming.md. Mounted at /api/v1/me/plots.
 
 async function plotsView(c: Context<AuthEnv>, farmId: string): Promise<PlotsResponse | null> {
   const field = await loadField(c, farmId);

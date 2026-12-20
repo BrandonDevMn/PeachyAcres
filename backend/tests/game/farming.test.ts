@@ -14,7 +14,7 @@ import {
 } from "../../src/game/farming";
 import { CROPS, WINTURR_ABOUT, cropById, cropFor } from "../../src/shared/crops";
 
-// Covers docs/specs/029-farming.md AC-1 (pure logic).
+// Covers docs/design/farming.md (pure logic).
 
 const row = (over: Partial<{ slot: number; crop: string; wateredDays: number; lastWateredDay: number | null }> = {}) => ({
   slot: 1,
@@ -24,7 +24,7 @@ const row = (over: Partial<{ slot: number; crop: string; wateredDays: number; la
   ...over,
 });
 
-describe("Which crop grows when", () => {
+describe("FARM-1: which crop grows when", () => {
   it("Strawberries in Spring, Peaches in Summer, Pumpkins in Fall, nothing in Winter", () => {
     expect(cropFor("sprong")!.id).toBe("strawberry");
     expect(cropFor("soomer")!.id).toBe("peach");
@@ -42,7 +42,7 @@ describe("Which crop grows when", () => {
   });
 });
 
-describe("Ripening (rule 4)", () => {
+describe("FARM-7: ripening", () => {
   it("ripe the morning after the 10th watered day", () => {
     expect(isRipe(row({ wateredDays: 10, lastWateredDay: 12 }), 12)).toBe(false);
     expect(isRipe(row({ wateredDays: 10, lastWateredDay: 12 }), 13)).toBe(true);
@@ -51,7 +51,7 @@ describe("Ripening (rule 4)", () => {
   });
 });
 
-describe("Withering (rule 6)", () => {
+describe("FARM-9: withering", () => {
   it("an unripe crop of another season withers; a ripe one stays", () => {
     expect(hasWithered(row(), 31, "soomer")).toBe(true);
     expect(hasWithered(row(), 3, "sprong")).toBe(false);
@@ -64,7 +64,7 @@ describe("Withering (rule 6)", () => {
   });
 });
 
-describe("The field view", () => {
+describe("FARM-4: the field view", () => {
   it("10 slots; empty, growing, watered today, ripe; withered ones empty", () => {
     const view = fieldView(
       [
@@ -85,7 +85,7 @@ describe("The field view", () => {
   });
 });
 
-describe("Watering (rule 3)", () => {
+describe("FARM-6: watering", () => {
   const field = fieldView(
     [row({ slot: 1 }), row({ slot: 2, lastWateredDay: 5, wateredDays: 1 }), row({ slot: 3 }), row({ slot: 4, wateredDays: 10, lastWateredDay: 4 }), row({ slot: 5 })],
     5,
@@ -104,7 +104,7 @@ describe("Watering (rule 3)", () => {
   });
 });
 
-describe("Planting (rule 2)", () => {
+describe("FARM-5: planting", () => {
   it.each([
     [{ month: "winturr", slotTaken: true, hasSeed: false }, "out_of_season"],
     [{ month: "sprong", slotTaken: true, hasSeed: false }, "slot_taken"],

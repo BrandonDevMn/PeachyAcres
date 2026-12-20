@@ -1,3 +1,4 @@
+import { balance } from "@shared/balance";
 import { useEffect, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
 import { cropFor } from "@shared/crops";
@@ -9,11 +10,14 @@ import type { Page } from "../menus";
 import Sheet from "./Sheet";
 import type { Toast } from "./Toasts";
 
-// The field on the farm page, docs/specs/029-farming.md, laid out by spec 032 rules 6 to 11. The
+const DAYS = balance.farming.daysToRipen;
+const WATER = balance.farming.waterEnergy;
+
+// The field on the farm page, docs/design/farming.md, laid out by docs/ux/farm.md. The
 // server decides everything (planting, watering, ripening, withering); this screen shows the 10
 // slots, opens a sheet for the one you tap, and sends what you choose.
 
-/** Watered days before a growing crop shows its bigger plant (spec 029 rule 1). */
+/** Watered days before a growing crop shows its bigger plant (docs/design/farming.md). */
 export const BIG_PLANT_AT = 5;
 
 /** "1 needs water", "3 need water". */
@@ -59,22 +63,22 @@ function slotLabel(slot: FieldSlot, state: SlotState): string {
   if (!slot.crop) return `Slot ${slot.slot}: empty`;
   const name = NAMES[slot.crop];
   if (state === "ripe") return `Slot ${slot.slot}: ${name}, ripe`;
-  return `Slot ${slot.slot}: ${name}, ${slot.wateredDays} of 10 days, ${state === "watered" ? "watered today" : "needs water"}`;
+  return `Slot ${slot.slot}: ${name}, ${slot.wateredDays} of ${DAYS} days, ${state === "watered" ? "watered today" : "needs water"}`;
 }
 
-/** Spec 035 rule 3: the last field seen this session, shown at once on the next visit (per plot, spec 044). */
+/** docs/ux/design-system.md: the last field seen this session, shown at once on the next visit (per plot, docs/design/farming.md). */
 const lastFields = new Map<number, FieldSlot[]>();
-/** "Delete everything" forgets them (spec 035 rule 3). */
+/** "Delete everything" forgets them (docs/ux/design-system.md). */
 export function forgetField(): void {
   lastFields.clear();
 }
 
-/** Spec 035 rule 2: what shows when there's no energy to water. */
+/** FARMUI-5: what shows when there's no energy to water. */
 export const NO_ENERGY = "Out of energy. Sleep to fill it up.";
 
 type Answer = { kind: "done"; slots: FieldSlot[]; items?: InventoryItem[]; toast?: Toast; say?: string } | { kind: "refused"; message: string };
 
-/** Spec 032 rule 6: the farm's banner, with the season. Also leads the Farm page (spec 044). */
+/** FARMUI-1: the farm's banner, with the season. Also leads the Farm page (docs/design/farming.md). */
 export function FarmBanner({
   farm,
   month,
@@ -123,10 +127,10 @@ export default function FieldScreen({
   onGo,
   onToast,
 }: {
-  /** Spec 044: which plot this is (1 is the house's). */
+  /** docs/design/farming.md: which plot this is (1 is the house's). */
   plot?: number;
   date: GameDate | undefined;
-  /** Spec 035 rule 2: energy now, so watering greys out at 0. Unknown counts as enough. */
+  /** docs/ux/design-system.md: energy now, so watering greys out at 0. Unknown counts as enough. */
   energy?: number;
   /** Rule 6: the banner's picture and tint. */
   farm?: { name: string; iconId: string };
@@ -137,9 +141,9 @@ export default function FieldScreen({
   onToast?: (toast: Toast) => void;
 }) {
   const [slots, setSlots] = useState<FieldSlot[] | null>(lastFields.get(plot) ?? null);
-  // Spec 035 rule 3: a remembered field shows at once; its buttons wait for the fresh one.
+  // docs/ux/design-system.md: a remembered field shows at once; its buttons wait for the fresh one.
   const [fresh, setFresh] = useState(false);
-  const tired = energy !== undefined && energy < 1;
+  const tired = energy !== undefined && energy < WATER;
   const [items, setItems] = useState<InventoryItem[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -184,7 +188,7 @@ export default function FieldScreen({
     run(async () => {
       const answer = await plantSlot(slot.slot, plot);
       if (answer.kind === "refused") return answer;
-      // Spec 029 rule 6's warning: a crop planted late can't get its 10 days.
+      // docs/design/farming.md's warning: a crop planted late can't get its 10 days.
       const left = 30 - ((date?.dayCount ?? 0) % 30);
       const say = left < 10 ? `Planted! Only ${left} day${left === 1 ? "" : "s"} left this season.` : undefined;
       const seed = crop!.seed;
@@ -254,7 +258,7 @@ export default function FieldScreen({
                   )}
                   {slot.crop && !slot.ripe && (
                     <span className="absolute inset-x-0 bottom-0 bg-black/45 text-center text-[10px] font-bold tabular-nums text-white">
-                      {slot.wateredDays}/10
+                      {slot.wateredDays}/{DAYS}
                     </span>
                   )}
                 </button>
@@ -268,7 +272,7 @@ export default function FieldScreen({
       <button
         type="button"
         disabled={busy || !fresh || thirsty === 0 || tired}
-        aria-label={thirsty === 0 ? "Nothing needs water" : `Water all, ${needs(thirsty)}, 1 energy each`}
+        aria-label={thirsty === 0 ? "Nothing needs water" : `Water all, ${needs(thirsty)}, ${WATER} energy each`}
         onClick={() => void water()}
         className="flex min-h-11 w-full flex-col items-center justify-center rounded-xl bg-energy px-6 py-2 font-semibold text-white active:opacity-80 disabled:bg-stone-300 disabled:text-stone-600"
       >
@@ -277,7 +281,7 @@ export default function FieldScreen({
         ) : (
           <>
             <span>Water all ({needs(thirsty)})</span>
-            <span className="text-xs font-normal">1 energy each</span>
+            <span className="text-xs font-normal">{WATER} energy each</span>
           </>
         )}
       </button>
@@ -363,13 +367,13 @@ export default function FieldScreen({
                     >
                       <div className="h-full rounded-full bg-orchard" style={{ width: `${openSlot.wateredDays * 10}%` }} />
                     </div>
-                    <p className="text-sm">{openSlot.wateredDays} of 10 days</p>
+                    <p className="text-sm">{openSlot.wateredDays} of {DAYS} days</p>
                     {state === "watered" ? (
                       <p className="font-semibold text-orchard">Watered today. Come back tomorrow.</p>
                     ) : (
                       <>
                         <button type="button" disabled={busy || tired} onClick={act(() => water(openSlot))} className={primary}>
-                          Water (1 energy)
+                          Water ({WATER} energy)
                         </button>
                         {tired && <p className="text-sm text-bark/80">{NO_ENERGY}</p>}
                       </>

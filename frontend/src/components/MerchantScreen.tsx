@@ -10,7 +10,7 @@ import type { Toast } from "./Toasts";
 // A town merchant: Gill McReel (docs/specs/023-gill-mcreel.md), Rocky McPebble (026) and Petunia
 // McSprout (030). The server sets the prices and does each sale and purchase; this screen shows them.
 
-/** Spec 035 rule 3: each shop's last rows this session. */
+/** docs/ux/design-system.md: each shop's last rows this session. */
 const lastShops = new Map<string, { prices: MerchantResponse["prices"]; stock: NonNullable<MerchantResponse["stock"]>; items: InventoryItem[] }>();
 /** "Delete everything" forgets them. */
 export function forgetShops(): void {
@@ -41,7 +41,7 @@ export default function MerchantScreen({
     month === "winturr" && merchant.winturr ? merchant.winturr : merchant.greetings[Math.floor(random() * merchant.greetings.length)]!,
   );
   const [said, setSaid] = useState<string>(greeting);
-  // Spec 035 rule 3: the last rows seen show at once; the buttons wait for the fresh answer.
+  // docs/ux/design-system.md: the last rows seen show at once; the buttons wait for the fresh answer.
   const seen = lastShops.get(merchant.id);
   const [prices, setPrices] = useState<MerchantResponse["prices"] | null>(seen?.prices ?? null);
   const [stock, setStock] = useState<NonNullable<MerchantResponse["stock"]>>(seen?.stock ?? []);

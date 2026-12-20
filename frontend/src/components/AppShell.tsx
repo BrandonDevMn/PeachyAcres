@@ -77,9 +77,9 @@ export default function AppShell({
 }: {
   children: ReactNode;
   menu?: MenuBar;
-  /** Spec 035 rule 1: floats over the top of the content, under the top bar (the toasts). */
+  /** docs/ux/design-system.md: floats over the top of the content, under the top bar (the toasts). */
   overlay?: ReactNode;
-  /** Spec 035 rule 5: no small title (the welcome has its own wordmark). */
+  /** docs/ux/design-system.md: no small title (the welcome has its own wordmark). */
   bare?: boolean;
 }) {
   const [infoOpen, setInfoOpen] = useState(false);

@@ -7,7 +7,7 @@ import App from "../src/App";
 import { ALL_ICONS } from "../src/icons";
 import type { FieldSlot, GameDate } from "@shared/types";
 
-// Covers docs/specs/029-farming.md, AC-6 and the app side of AC-2 to AC-4 and AC-8. The rules
+// Covers docs/design/farming.md app side of AC-2 to AC-4 and AC-8. The rules
 // themselves are tested on the server (backend/tests/game/farming.test.ts, routes/farming.test.ts).
 
 const empty = (slot: number): FieldSlot => ({ slot, crop: null, wateredDays: 0, wateredToday: false, ripe: false });
@@ -59,7 +59,7 @@ function field(slots: FieldSlot[], date: GameDate = SPRONG, seeds = 3) {
   return { server, onStats, onOffline, onToast, onGo };
 }
 
-/** Spec 032 rule 8: a tap opens the slot's sheet; this presses one of its buttons. */
+/** FARMUI-4: a tap opens the slot's sheet; this presses one of its buttons. */
 async function inSheet(slot: number, button: string | RegExp) {
   await userEvent.click(within(await screen.findByRole("list", { name: "Field" })).getAllByRole("button")[slot - 1]!);
   await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: button }));
@@ -74,7 +74,7 @@ const SLOTS: FieldSlot[] = [
   ...[5, 6, 7, 8, 9, 10].map(empty),
 ];
 
-describe("AC-6: the field", () => {
+describe("FARMUI-1, FARMUI-3: the field", () => {
   it("10 slots: empty soil, a sprout with 2/10 and a drop, a plant with a check, a ripe crop with a star", async () => {
     field(SLOTS);
     const slots = within(await screen.findByRole("list", { name: "Field" })).getAllByRole("button");
@@ -107,7 +107,7 @@ describe("AC-6: the field", () => {
     expect(screen.getByText("Nothing grows until Spring.")).toBeInTheDocument();
   });
 
-  it("the field is in Plots now: Farm shows the banner, then Plots, Sleep, Mailbox (spec 044)", async () => {
+  it("the field is in Plots now: Farm shows the banner, then Plots, Sleep, Mailbox (docs/design/farming.md)", async () => {
     const server = fakeServer(SLOTS);
     vi.mocked(fetch).mockImplementation(async (url: string | URL | Request, init?: RequestInit) => {
       const u = String(url);
@@ -135,7 +135,7 @@ describe("AC-6: the field", () => {
   });
 });
 
-describe("AC-2 to AC-4: the actions, from the slot's sheet", () => {
+describe("FARMUI-4, FARMUI-6: the actions, from the slot's sheet", () => {
   it("an empty slot plants; a dry one waters (energy updates); a ripe one harvests", async () => {
     const { server, onStats, onToast } = field(SLOTS);
     await inSheet(1, "Plant");
@@ -194,7 +194,7 @@ describe("AC-2 to AC-4: the actions, from the slot's sheet", () => {
   });
 });
 
-describe("AC-8: the pictures", () => {
+describe("FARMUI-3: the pictures", () => {
   it("field and farming item icons are listed", () => {
     expect(ALL_ICONS).toEqual(
       expect.arrayContaining([

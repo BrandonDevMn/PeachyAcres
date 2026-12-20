@@ -78,7 +78,7 @@ export type Enemy = (typeof ENEMIES)[number];
 export const ENEMY_ICONS = ENEMIES.flatMap((e) => [1, 2, 3, 4].map((n) => `${e}-${n}` as const));
 export type EnemyIcon = (typeof ENEMY_ICONS)[number];
 
-/** Field slot pictures, docs/specs/029-farming.md: soil, a sprout, each crop growing and ripe. */
+/** Field slot pictures, docs/design/farming.md: soil, a sprout, each crop growing and ripe. */
 export const FIELD_ICONS = [
   "soil",
   "sprout",

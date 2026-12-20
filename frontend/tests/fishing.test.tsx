@@ -276,7 +276,7 @@ describe("ITEM-1: the trout in the inventory", () => {
       "gold", "fishing-pole", "trout", "bloom-bass", "sunburn-trout", "pumpkin-perch", "frostbite-flounder",
       // docs/design/gathering.md.
       "pickaxe", "stone", "bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire",
-      // Spec 029.
+      // docs/design/farming.md.
       "watering-can", "strawberry-seeds", "peach-seeds", "pumpkin-seeds", "strawberry", "peach", "pumpkin",
       // docs/design/gathering.md.
       "axe", "oak-wood", "fairy-truffle", "golden-honeycomb", "royal-acorn", "frostcap-mushroom",

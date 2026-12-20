@@ -101,7 +101,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [farm, setFarm] = useState<FarmProfile | null>(null);
   // docs/design/time.md: sleeping at the farm. confirm (the sheet), night (the cover), morning (new date).
   const [sleepStep, setSleepStep] = useState<null | "confirm" | "night" | GameDate>(null);
-  // docs/ux/sleep.md: the farm as the sleep sheet opens, for its warnings (every plot, spec 044).
+  // docs/ux/sleep.md: the farm as the sleep sheet opens, for its warnings (every plot, docs/design/farming.md).
   const [sleepField, setSleepField] = useState<FarmCounts | null>(null);
   const askToSleep = () => {
     setSleepField(null);
@@ -110,7 +110,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       .then((p) => setSleepField(Array.isArray(p?.plots) ? totalOf(p.plots) : null))
       .catch(() => {});
   };
-  // Spec 044: the plot page that's open.
+  // docs/design/farming.md: the plot page that's open.
   const [plot, setPlot] = useState(1);
   // Spec 045: the barn page that's open, and how many barns (the Barns row shows from the first).
   const [barn, setBarn] = useState(1);
@@ -133,7 +133,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // docs/ux/design-system.md: Gold for the HUD, and the field and backpack for the Crossroads.
   const [gold, setGold] = useState<number | null>(null);
   const [home, setHome] = useState<{ farm: FarmCounts; items: InventoryItem[] } | null>(null);
-  // Spec 044: every plot added up, for the Farm page's Plots row.
+  // docs/design/farming.md: every plot added up, for the Farm page's Plots row.
   const [farmCounts, setFarmCounts] = useState<FarmCounts | null>(null);
   // The Bag as last read (bug 2026-12-19: pages open with it at once, then refresh).
   const [bag, setBag] = useState<InventoryItem[] | null>(null);
@@ -141,7 +141,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     setGold(goldOf(items));
     setBag(items);
   }, []);
-  // Spec 032 rule 11: one toast at a time; a new one replaces the last. docs/design/skills.md: a level-up
+  // DS-11: one toast at a time; a new one replaces the last. docs/design/skills.md: a level-up
   // stays up over the find that comes with it.
   const [toast, setToast] = useState<(Toast & { id: number }) | null>(null);
   const levelUpUntil = useRef(0);
@@ -300,7 +300,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       .catch(() => {});
   }, [status, page]);
 
-  // Spec 044: the Farm page's Plots row counts every plot; a failed read leaves it plain.
+  // docs/design/farming.md: the Farm page's Plots row counts every plot; a failed read leaves it plain.
   // Spec 045: the Barns row shows once there is a barn. Read on the Crossroads too, so the farm
   // opens complete (bug 2026-12-19).
   useEffect(() => {
@@ -370,7 +370,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     setPage("crossroads");
     setGold(null);
     setHome(null);
-    forgetField(); // spec 035 rule 3
+    forgetField(); // docs/ux/design-system.md
     forgetShops();
     setStatus("deleted");
   };
@@ -810,7 +810,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               onToast={showToast}
             />
           ) : page === "plot" ? (
-            // Spec 029's field, one plot at a time (spec 044). Re-made after sleeping, so the new day shows.
+            // docs/design/farming.md's field, one plot at a time (docs/design/farming.md). Re-made after sleeping, so the new day shows.
             <FieldScreen
               key={`${plot}-${player!.date?.dayCount ?? 0}`}
               plot={plot}
@@ -824,7 +824,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             />
           ) : page === "farm" ? (
             <>
-              {/* Spec 044: the banner, then Plots, Sleep and the Mailbox. */}
+              {/* docs/design/farming.md: the banner, then Plots, Sleep and the Mailbox. */}
               <FarmBanner farm={farm ?? undefined} month={player!.date?.month ?? "sprong"} onEdit={farm ? () => setEditingFarm(true) : undefined} />
               {editingFarm && farm && <FarmEditSheet farm={farm} onSaved={setFarm} onClosed={() => setEditingFarm(false)} onOffline={goOffline} />}
               <ul aria-label="Farm" className="flex flex-col gap-3">

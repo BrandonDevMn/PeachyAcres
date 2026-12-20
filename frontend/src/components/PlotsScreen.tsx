@@ -8,7 +8,7 @@ import ConfirmDialog from "./ConfirmDialog";
 import MenuItemRow from "./MenuItemRow";
 import type { Toast } from "./Toasts";
 
-// Plots, docs/specs/044-plots.md: your plots with a short status each, then a row to buy the next
+// Plots, docs/design/farming.md: your plots with a short status each, then a row to buy the next
 // one (a confirm first). The server decides prices and whether you can pay.
 
 const gold = (n: number) => `${n.toLocaleString("en-US")} Gold`;

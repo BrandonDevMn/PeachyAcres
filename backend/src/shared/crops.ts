@@ -1,6 +1,6 @@
 import type { Month } from "./types";
 
-// The crops, docs/specs/029-farming.md. Each grows only in its own month; Winturr has none.
+// The crops, docs/design/farming.md. Each grows only in its own month; Winturr has none.
 // Shared with the frontend for names and descriptions; the growing rules live in
 // src/game/farming.ts.
 

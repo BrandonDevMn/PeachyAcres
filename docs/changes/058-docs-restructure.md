@@ -51,16 +51,16 @@ systems, each with its screens.
 | 1 | `tech/deploy.md` (DEPLOY), `tech/codebase-map.md`, `ux/art.md` (ART, pipeline) | deployment.md, handoff, codebase-map | ✅ step 1 |
 | 2 | `tech/backend.md` (BE) | 011, 024, 013 (server), 002 (passkeys, sessions) | ✅ 024 deleted (002 in row 6) |
 | 3 | `tech/frontend.md` (FE) | 001 (PWA, gate, layout lock, service worker), 009 (build stamp), 011/013 (reload and slow-down screens) | ✅ 001, 011, 013 and `issues-and-solutions.md` deleted |
-| 4 | `ux/design-system.md` (DS) | 031, 014, 012 (style), 028, 034 (accessibility), 035, 015 | ✅ 012, 014, 015, 028 deleted (031 in row 5, 034 in row 9); 035 waits for rows 10, 13 |
+| 4 | `ux/design-system.md` (DS) | 031, 014, 012 (style), 028, 034 (accessibility), 035, 015 | ✅ 012, 014, 015, 028 deleted (031 in row 5, 034 in row 9, 035 in row 13) |
 | 5 | `ux/app-shell.md` (SHELL) | 052, 005, 006, 017, 001 (safe areas) | ✅ 005, 006, 017, 031 deleted; 052 waits for rows 10, 14 |
 | 6 | `design/account.md` (ACCOUNT) + `ux/onboarding.md` (ONBOARD) | 002, 009 (delete), 010, 016, 034 (welcome) | ✅ 002, 009, 010, 016 deleted |
 | 7 | `design/player.md` (PLAYER) | 003, 004, 047, 049, 018, 054 | ✅ all deleted; `balance.ts` started |
 | 8 | `design/items.md` (ITEM) + `ux/bag-and-you.md` (BAG) | 008, 033 (Bag, You) | ✅ 008 deleted; 033 waits for row 14 (shops) |
 | 9 | `design/time.md` (TIME) + `ux/sleep.md` (SLEEPUI) | 019, 022, 036, 042, 034 (night) | ✅ all deleted, 034 too |
-| 10 | `design/gathering.md` (GATHER) + `ux/action-screens.md` (ACT) | 020, 021, 025, 037, 027, 041 (tools), 032, 028 | ✅ 020, 021, 025, 037 deleted; 027, 041 wait for rows 12, 14; 032, 035 for row 13; 052 for row 14 |
+| 10 | `design/gathering.md` (GATHER) + `ux/action-screens.md` (ACT) | 020, 021, 025, 037, 027, 041 (tools), 032, 028 | ✅ 020, 021, 025, 037 deleted (032, 035 in row 13); 027, 041 wait for row 14; 052 for row 14 |
 | 11 | `design/skills.md` (SKILL) | 053 | ✅ deleted |
 | 12 | `design/combat.md` (COMBAT) + `ux/battle.md` (BATTLEUI) | 039, 041 (sword) | ✅ 039 deleted; 041 waits for row 14 (Marnie's starter) |
-| 13 | `design/farming.md` (FARM) | 029, 044 | |
+| 13 | `design/farming.md` (FARM) + `ux/farm.md` (FARMUI) | 029, 044, 032, 035 | ✅ all deleted |
 | 14 | `design/town.md` (TOWN) + `ux/town-screens.md` (TOWNUI) | 007, 046, 023, 026, 030, 038, 040, 033 (shops) | |
 | 15 | `design/community.md` (COMM) | 043, 042 (News Board) | |
 | 16 | `design/animals.md` (ANIMAL), `design/dogs.md` (DOG) | 045, 048, 050, 056 | |
@@ -72,4 +72,4 @@ A row's split may change while writing (a doc over 300 lines splits); update the
 
 ## Where it stopped
 
-Rows 1 to 12 are done. Next: row 13 (`design/farming.md`).
+Rows 1 to 13 are done. Next: row 14 (`design/town.md`, `ux/town-screens.md`).

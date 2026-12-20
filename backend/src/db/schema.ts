@@ -54,7 +54,7 @@ export const characters = sqliteTable(
     healthMax: integer("health_max").notNull().default(10),
     // Days since the player started, docs/design/time.md and migrations/0007_calendar.sql.
     dayCount: integer("day_count").notNull().default(0),
-    // Plots owned, docs/specs/044-plots.md and migrations/0011_plots.sql.
+    // Plots owned, docs/design/farming.md and migrations/0011_plots.sql.
     plots: integer("plots").notNull().default(1),
     plotsMark: text("plots_mark"),
     // Barns built, docs/specs/045-carpenter-and-barns.md and migrations/0013_barns.sql.
@@ -86,7 +86,7 @@ export const farmProfiles = sqliteTable("farm_profiles", {
   nameKey: text("name_key"),
 });
 
-// The field, docs/specs/029-farming.md and migrations/0008_field.sql.
+// The field, docs/design/farming.md and migrations/0008_field.sql.
 export const fieldSlots = sqliteTable(
   "field_slots",
   {
@@ -104,7 +104,7 @@ export const fieldSlots = sqliteTable(
   (t) => [primaryKey({ columns: [t.farmId, t.slot] })],
 );
 
-// Plots 2 and up, docs/specs/044-plots.md and migrations/0011_plots.sql: the same columns, slots
+// Plots 2 and up, docs/design/farming.md and migrations/0011_plots.sql: the same columns, slots
 // numbered across plots (plot 2 holds 11 to 20). Plot 1 stays in field_slots.
 export const plotSlots = sqliteTable(
   "plot_slots",

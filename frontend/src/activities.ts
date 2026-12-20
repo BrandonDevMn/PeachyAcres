@@ -22,17 +22,17 @@ export interface Activity {
   /** The place's name and its two scene frames. */
   place: { id: string; name: string };
   scenes: [Scene, Scene];
-  /** The tool the player must carry, and its name (spec 032 rule 3). */
+  /** The tool the player must carry, and its name (docs/ux/action-screens.md). */
   tool: ItemId;
   toolName: string;
-  /** The place's own fish or jewel: a "Seasonal find!" (spec 032 rule 2). */
+  /** The place's own fish or jewel: a "Seasonal find!" (docs/ux/action-screens.md). */
   seasonal: ItemId;
-  /** What counts as "in your bag" here, and how it is said (spec 032 rule 3). */
+  /** What counts as "in your bag" here, and how it is said (docs/ux/action-screens.md). */
   bag: readonly ItemId[];
   bagWord: string;
-  /** "casts" or "swings", for "{n} casts left today" (spec 032 rule 4). */
+  /** "casts" or "swings", for "{n} casts left today" (docs/ux/action-screens.md). */
   goes: string;
-  /** Who hands out the free starter tool (spec 027), for the no-tool help (spec 032 rule 5). */
+  /** Who hands out the free starter tool (spec 027), for the no-tool help (docs/ux/action-screens.md). */
   giver: { page: Page; label: string };
   /** The animation's frames, in order (DS-9). */
   frames: readonly AnimIcon[];

@@ -18,8 +18,8 @@ export function accountRoutes() {
       db.delete(battles).where(eq(battles.farmId, farmId)), // docs/design/combat.md
       db.delete(communityGifts).where(eq(communityGifts.farmId, farmId)), // spec 043
       db.delete(mail).where(eq(mail.farmId, farmId)), // spec 043
-      db.delete(fieldSlots).where(eq(fieldSlots.farmId, farmId)), // spec 029
-      db.delete(plotSlots).where(eq(plotSlots.farmId, farmId)), // spec 044
+      db.delete(fieldSlots).where(eq(fieldSlots.farmId, farmId)), // docs/design/farming.md
+      db.delete(plotSlots).where(eq(plotSlots.farmId, farmId)), // docs/design/farming.md
       db.delete(cows).where(eq(cows.farmId, farmId)), // spec 048
       db.delete(chickens).where(eq(chickens.farmId, farmId)), // spec 050
       db.delete(coopTroughs).where(eq(coopTroughs.farmId, farmId)), // spec 050

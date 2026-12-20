@@ -10,7 +10,7 @@ import type { Page } from "../menus";
 import type { Toast } from "./Toasts";
 
 // A pond or a tunnel, docs/design/gathering.md, 021-seasonal-ponds.md and 025-mining.md, laid out
-// by spec 032 rules 1 to 5 and spec 052 rule 8 (button right under the banner): the scene on top with the cast or swing playing on it, the latest
+// by docs/ux/action-screens.md(button right under the banner): the scene on top with the cast or swing playing on it, the latest
 // find, what you carry, and one steady button. No dice and no roll numbers on screen (user,
 // 2026-12-18: the dice made players dizzy).
 
@@ -58,9 +58,9 @@ export default function ActivityScreen({
   /** Re-read the character after the server refused, so the top bar matches it. */
   onRefresh: () => void;
   onOffline: () => void;
-  /** Spec 032 rule 5: the help buttons go to the farm or the tool's giver. */
+  /** docs/ux/action-screens.md: the help buttons go to the farm or the tool's giver. */
   onGo?: (page: Page) => void;
-  /** Spec 032 rule 11: a find also shows as a toast. */
+  /** docs/ux/action-screens.md: a find also shows as a toast. */
   onToast?: (toast: Toast) => void;
   /** docs/design/combat.md: a d20 of 1 started a battle instead of a find. */
   onBattle?: (battle: Battle) => void;
@@ -100,7 +100,7 @@ export default function ActivityScreen({
   const go = async () => {
     if (disabled) return;
     setMoving(true);
-    // Spec 035 rule 6: the last find stays, dimmed, until the new one replaces it.
+    // docs/ux/design-system.md: the last find stays, dimmed, until the new one replaces it.
     const calm = prefersCalm();
     // docs/ux/design-system.md: the frames play in order, FRAME_MS each, then the last one holds.
     let timer: number | undefined;

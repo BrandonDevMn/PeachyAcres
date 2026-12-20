@@ -157,8 +157,8 @@ describe("BE-22: no personal data", () => {
       "health_max",
       // Added by docs/design/time.md.
       "day_count",
-      "plots", // spec 044
-      "plots_mark", // spec 044
+      "plots", // docs/design/farming.md
+      "plots_mark", // docs/design/farming.md
       "barns", // spec 045
       "barns_mark", // spec 045
       "coops", // spec 050

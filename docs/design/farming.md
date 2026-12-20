@@ -1,0 +1,51 @@
+# Farming
+
+Rule prefix: `FARM` · Numbers: `balance.farming` (seed prices: TOWN) · Code:
+`backend/src/game/farming.ts`, `routes/field.ts`, `shared/crops.ts` · Screens:
+[ux/farm.md](../ux/farm.md)
+
+Fields on the farm, in plots of 10 slots. Plant this season's seed, water it every day, and harvest
+it once it has had enough watered days. Winter is frozen.
+
+## Crops
+
+- **FARM-1** Each season has one crop (`shared/crops.ts`): Strawberries in Spring, Peaches in Summer,
+  Pumpkins in Fall, each from its own seeds. Nothing grows in Winter.
+
+## Plots
+
+- **FARM-2** Everyone has Plot 1, free. Plot N (2 or more) costs `balance.farming.secondPlotPrice` ×
+  2^(N − 2) Gold, with no limit; plots are bought in order. Buying takes the Gold and adds the plot
+  in one write: two taps at once buy one and charge once (the request names the plot it buys).
+  Too little Gold is 409 `not_enough_gold`.
+- **FARM-3** (manual) Plot 1's slots are stored in `field_slots` (slots 1 to 10); plots 2 and up in
+  `plot_slots`, numbered across plots (Plot 2's slot 1 is 11).
+  *Why:* `field_slots` has `CHECK (slot BETWEEN 1 AND 10)`, which SQLite can't change without
+  rebuilding the table (BE-9).
+- **FARM-4** Planting, watering and harvesting act on one owned plot (Plot 1 when none is named);
+  another player's or an unowned plot is 404. Each plot reports how many slots are ripe, need water
+  today, are growing, and are empty.
+
+## Planting, watering, harvesting
+
+- **FARM-5** Planting puts this season's crop in an empty slot and takes one of its seeds from the
+  Bag. It costs no energy. Refusals, in order: not this season's crop (`out_of_season`), slot taken
+  (`slot_taken`), no seed (`no_seed`). A crop planted too late to ripen this season is allowed.
+- **FARM-6** Watering needs a Watering can (`no_watering_can`) and `balance.farming.waterEnergy`
+  energy per slot (`too_tired`), once per slot per day, growing crops only (`already_watered`).
+  "Water all" waters every growing slot not yet watered today, in slot order, as far as energy
+  goes. Each crop watered earns Farming XP (SKILL-2).
+- **FARM-7** Each day a crop is watered counts once. It is ripe the morning after its
+  `balance.farming.daysToRipen`th watered day (once the day has moved on). A day without water
+  doesn't count, and nothing dies of thirst. Each field action is one write; statements that
+  follow an earlier one check the random mark it wrote (`plant_mark`, `water_mark`).
+- **FARM-8** Harvesting a ripe slot costs no energy, empties it, and gives 1 crop, or on an abundant
+  harvest more: a d100 at the Farming chance (SKILL-4), then a d3 of `abundantOnD3` gives
+  `abundantCrops` crops. Unripe slots refuse (`not_ripe`).
+- **FARM-9** On the first day of a new month, every unripe crop of another season has withered and
+  its slot is empty (worked out when the field is read, no timers). Ripe crops stay until
+  harvested. A seed planted in November starts with a watered day (TIME-8).
+
+## Ideas / not now
+
+- None yet.

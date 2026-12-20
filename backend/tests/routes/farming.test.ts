@@ -4,7 +4,7 @@ import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/029-farming.md, AC-2 to AC-5 and AC-7 (server side).
+// Covers docs/design/farming.md (server side).
 
 const app = createApp(() => NOW, picks(0)); // docs/design/skills.md: every harvest roll misses (1 crop)
 let farmers = 0;
@@ -32,7 +32,7 @@ const qty = async (farmId: string, itemId: string) =>
 const energyOf = async (farmId: string) => (await env.DB.prepare("select energy from characters where farm_id = ?").bind(farmId).first<{ energy: number }>())!.energy;
 const setDay = (farmId: string, day: number) => env.DB.prepare("update characters set day_count = ? where farm_id = ?").bind(day, farmId).run();
 
-describe("The field", () => {
+describe("FARM-4: the field", () => {
   it("starts empty: 10 slots, shape pinned", async () => {
     const { cookie } = await farmer();
     const res = await call(app, "GET", "/api/v1/me/field", cookie);
@@ -40,7 +40,7 @@ describe("The field", () => {
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(await res.json()).toEqual({
       slots: Array.from({ length: 10 }, (_, i) => ({ slot: i + 1, crop: null, wateredDays: 0, wateredToday: false, ripe: false })),
-      plot: 1, // spec 044
+      plot: 1, // docs/design/farming.md
     });
   });
 
@@ -52,7 +52,7 @@ describe("The field", () => {
   });
 });
 
-describe("AC-2: planting", () => {
+describe("FARM-5: planting", () => {
   it("takes one seed and plants this season's crop; shape pinned", async () => {
     const { cookie, farmId } = await farmer({ "strawberry-seeds": 2 });
     const res = await plant(cookie, 3);
@@ -92,7 +92,7 @@ describe("AC-2: planting", () => {
   });
 });
 
-describe("AC-3: watering", () => {
+describe("FARM-6: watering", () => {
   it("1 energy per slot, once a day; shape pinned", async () => {
     const { cookie, farmId } = await farmer();
     await plant(cookie, 1);
@@ -143,7 +143,7 @@ describe("AC-3: watering", () => {
   });
 });
 
-describe("AC-4: ripening and harvesting", () => {
+describe("FARM-7, FARM-8: ripening and harvesting", () => {
   it("10 watered days, then the next morning it can be harvested", async () => {
     const { cookie, farmId } = await farmer({ "strawberry-seeds": 1, "watering-can": 1, strawberry: 2 });
     await plant(cookie, 1);
@@ -175,7 +175,7 @@ describe("AC-4: ripening and harvesting", () => {
   });
 });
 
-describe("AC-5: seasons", () => {
+describe("FARM-9: seasons", () => {
   it("on the first day of Summer the unripe strawberries are gone; ripe ones stay", async () => {
     const { cookie, farmId } = await farmer({});
     await env.DB.batch([

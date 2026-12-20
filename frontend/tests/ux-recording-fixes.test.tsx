@@ -11,7 +11,7 @@ import { dateFromDayCount } from "../src/calendar";
 import { pondFor } from "@shared/ponds";
 import type { FieldSlot } from "@shared/types";
 
-// Covers docs/specs/035-ux-recording-fixes.md, AC-1 to AC-6.
+// Covers docs/ux/design-system.md.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
@@ -56,7 +56,7 @@ describe("DS-11: toasts at the top", () => {
   });
 });
 
-describe("DS-14: watering with no energy", () => {
+describe("DS-14, FARMUI-5: watering with no energy", () => {
   it("Water all and the sheet's Water are greyed out with the line", async () => {
     gameServer({ energy: 0 });
     render(<FieldScreen date={dateFromDayCount(0)} energy={0} onStats={() => {}} onOffline={() => {}} />);

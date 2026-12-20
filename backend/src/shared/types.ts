@@ -200,7 +200,7 @@ export interface ForageResponse {
   characterLevel?: CharacterLevelGain;
 }
 
-// Farming, docs/specs/029-farming.md.
+// Farming, docs/design/farming.md.
 
 export interface FieldSlot {
   /** 1 to 10. */
@@ -215,17 +215,17 @@ export interface FieldSlot {
 
 export interface FieldResponse {
   slots: FieldSlot[];
-  /** Spec 044: which plot these slots are (1 is the house's). */
+  /** docs/design/farming.md: which plot these slots are (1 is the house's). */
   plot?: number;
 }
 
-/** Spec 044: field actions may name a plot; 1 if left out. */
+/** docs/design/farming.md: field actions may name a plot; 1 if left out. */
 export interface FieldActionRequest {
   slot?: number;
   plot?: number;
 }
 
-/** One plot's counts, for the Plots menu and the Crossroads (spec 044). */
+/** One plot's counts, for the Plots menu and the Crossroads (docs/design/farming.md). */
 export interface PlotSummary {
   plot: number;
   ripe: number;
@@ -596,7 +596,7 @@ export interface AdminPlayerDetails {
   level: number;
   levelProgress: { sum: number; next: number };
   skills: SkillView[];
-  /** Every plot and its 10 slots (spec 044). */
+  /** Every plot and its 10 slots (docs/design/farming.md). */
   plots: { plot: number; slots: FieldSlot[] }[];
   barns: BarnView[];
   coops: CoopView[];

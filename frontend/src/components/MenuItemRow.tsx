@@ -16,7 +16,7 @@ export default function MenuItemRow({
   name: string;
   description: string;
   onClick: () => void;
-  /** Greyed out and not tappable (spec 044: a plot you can't afford yet). */
+  /** Greyed out and not tappable (docs/design/farming.md: a plot you can't afford yet). */
   disabled?: boolean;
   /** Spec 052: a count on the row (new letters). */
   badge?: number;

@@ -8,7 +8,7 @@ import PlotsScreen from "../src/components/PlotsScreen";
 import { farmSubtitle, plotStatus, totalOf } from "../src/home";
 import { PLOTS, plotMenu } from "../src/menus";
 
-// Covers docs/specs/044-plots.md (browser side). The server decides prices and plots.
+// Covers docs/design/farming.md (browser side). The server decides prices and plots.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 afterEach(() => vi.unstubAllGlobals());
@@ -55,7 +55,7 @@ function server(fake: Fake = {}) {
   return { fetch, calls };
 }
 
-describe("Words", () => {
+describe("FARMUI-2: words", () => {
   it("a plot's status", () => {
     expect(plotStatus(counts({ plot: 1, ripe: 3, thirsty: 5, growing: 5 }))).toBe("3 ripe, 5 need water");
     expect(plotStatus(counts({ plot: 1, thirsty: 1, growing: 1 }))).toBe("1 needs water");
@@ -77,7 +77,7 @@ describe("Words", () => {
   });
 });
 
-describe("Farm → Plots → a plot", () => {
+describe("FARMUI-1, FARMUI-2: Farm → Plots → a plot", () => {
   it("the Plots row counts every plot; Plots lists them; a plot's page is titled and goes back", async () => {
     server({ plots: [counts({ plot: 1, ripe: 2, growing: 3, thirsty: 1 }), counts({ plot: 2 })], gold: 10 });
     render(<App />);
@@ -106,7 +106,7 @@ describe("Farm → Plots → a plot", () => {
   });
 });
 
-describe("Buying a plot", () => {
+describe("FARMUI-2, FARM-2: buying a plot", () => {
   it("a confirm first; then the Gold goes, a toast, and the next costs double", async () => {
     server({ gold: 300 });
     const items = vi.fn();
@@ -177,7 +177,7 @@ describe("Buying a plot", () => {
   });
 });
 
-describe("A bought plot's field", () => {
+describe("FARM-4: a bought plot's field", () => {
   it("reads and acts on its own plot", async () => {
     const { calls } = server({ seeds: 3 });
     render(<FieldScreen plot={2} date={{ dayCount: 3, year: 1, month: "sprong", day: 4 }} onStats={() => {}} onOffline={() => {}} />);

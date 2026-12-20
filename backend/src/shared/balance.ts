@@ -49,6 +49,18 @@ export const balance = {
     /** Mining and foraging: on a find, the d10 roll from which it's the season's rare find. */
     rareFromD10: 10,
   },
+  /** docs/design/farming.md */
+  farming: {
+    /** Watered days a crop needs before it's ripe. */
+    daysToRipen: 10,
+    /** Energy to water one slot. */
+    waterEnergy: 1,
+    /** Gold for Plot 2; each plot after costs double the one before. Plot 1 is free. */
+    secondPlotPrice: 250,
+    /** An abundant harvest rolls a d3; on this roll it gives abundantCrops instead of 1. */
+    abundantOnD3: 3,
+    abundantCrops: 2,
+  },
   /** docs/design/combat.md */
   combat: {
     /** Every allowed gather rolls a d20; this or lower starts a battle (blessings change it). */

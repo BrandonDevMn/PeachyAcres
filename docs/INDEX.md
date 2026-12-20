@@ -12,6 +12,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/time.md](design/time.md) | TIME | The calendar and seasons, sleep, monthly blessings and the News Board |
 | [design/skills.md](design/skills.md) | SKILL | Six skills, XP per try, levels, success chances, where skills show |
 | [design/gathering.md](design/gathering.md) | GATHER | Fishing, mining, foraging: the seasonal places, a go's checks, rolls and finds |
+| [design/farming.md](design/farming.md) | FARM | Crops, plots and their prices, planting, watering, ripening, harvesting, withering |
 | [design/combat.md](design/combat.md) | COMBAT | Battles: when they start, enemies and drops, turns, winning and losing |
 | [design/items.md](design/items.md) | ITEM | The item list, stacks, starting with nothing, item pictures and categories |
 | [design/account.md](design/account.md) | ACCOUNT | Signing in, profile, settings and build info, deleting everything, sharing the game |
@@ -25,6 +26,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/onboarding.md](ux/onboarding.md) | ONBOARD | The welcome, the setup steps |
 | [ux/bag-and-you.md](ux/bag-and-you.md) | BAG | The Bag grid, categories and item sheet; the You page |
 | [ux/action-screens.md](ux/action-screens.md) | ACT | The pond, tunnel and woodland screen: banner, button, finds, can't-act help |
+| [ux/farm.md](ux/farm.md) | FARMUI | The farm page, Plots, the field grid and slot sheets |
 | [ux/battle.md](ux/battle.md) | BATTLEUI | The battle screen: layout, messages, buttons, the end card |
 | [ux/sleep.md](ux/sleep.md) | SLEEPUI | The sleep sheet, the night, the morning |
 | [ux/art.md](ux/art.md) | ART | Art folders, asking the user for art, importing a zip |

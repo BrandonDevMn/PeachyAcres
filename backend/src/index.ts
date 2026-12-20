@@ -103,7 +103,7 @@ export function createApp(
   me.route("/foraging", foragingRoutes(randomInt, battleInt, now)); // docs/design/gathering.md
   me.route("/community", communityRoutes(now)); // spec 043
   me.route("/mail", mailRoutes(now)); // spec 043
-  me.route("/plots", plotRoutes()); // spec 044
+  me.route("/plots", plotRoutes()); // docs/design/farming.md
   me.route("/skills", skillRoutes()); // docs/design/skills.md
   me.route("/casino", casinoRoutes(now, randomInt)); // spec 055
   me.route("/dogs", dogRoutes(now, randomInt)); // spec 056

@@ -12,7 +12,7 @@ import { pondFor } from "@shared/ponds";
 import { tunnelFor } from "@shared/tunnels";
 import type { FieldSlot, GameDate } from "@shared/types";
 
-// Covers docs/specs/032-ux-play-screens.md, AC-1 to AC-10. Spec 029's own farming rules are in
+// Covers docs/ux/action-screens.md and docs/ux/farm.md. docs/design/farming.md's own farming rules are in
 // farming.test.tsx; the cast and swing frames in action-animations.test.tsx.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
@@ -219,7 +219,7 @@ function farm(slots: FieldSlot[], { date = SPRONG, iconId = "cottage", items }: 
 
 const slotButton = async (n: number) => within(await screen.findByRole("list", { name: "Field" })).getAllByRole("button")[n - 1]!;
 
-describe("AC-6: the farm banner", () => {
+describe("FARMUI-1: the farm banner", () => {
   it.each(Object.entries(FARM_TINT))("%s has its own tint and picture", async (iconId, tint) => {
     farm(tenWith(), { iconId });
     const banner = screen.getByTestId("farm-banner");
@@ -244,7 +244,7 @@ describe("AC-6: the farm banner", () => {
   });
 });
 
-describe("AC-7: each slot's state", () => {
+describe("FARMUI-3: each slot's state", () => {
   it("DS-18: has a badge and a label; ripe ones have a gold ring", async () => {
     farm(tenWith(growing(2), growing(3, { wateredToday: true }), growing(4, { ripe: true, wateredDays: 10 })));
     const states = within(await screen.findByRole("list", { name: "Field" }))
@@ -271,7 +271,7 @@ describe("AC-7: each slot's state", () => {
   });
 });
 
-describe("AC-8: the slot's sheet", () => {
+describe("FARMUI-4: the slot's sheet", () => {
   it("empty: the seed count and Plant", async () => {
     farm(tenWith());
     await userEvent.click(await slotButton(1));

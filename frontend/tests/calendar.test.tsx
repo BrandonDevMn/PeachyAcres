@@ -65,7 +65,7 @@ describe("SHELL-12: without the menu bar, Peachy Acres stays", () => {
     ));
     render(<App />);
     await screen.findByRole("button", { name: "Create my farm" });
-    expect(screen.getByTestId("wordmark")).toHaveTextContent("Peachy Acres"); // spec 035 rule 5
+    expect(screen.getByTestId("wordmark")).toHaveTextContent("Peachy Acres"); // docs/ux/design-system.md
     expect(screen.queryByTestId("game-date")).not.toBeInTheDocument();
   });
 
