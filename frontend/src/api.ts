@@ -492,7 +492,7 @@ export async function renameFarm(name: string, iconId?: string): Promise<{ saved
   return { saved: ((await res.json()) as FarmResponse).farm! };
 }
 
-// Inventory, docs/specs/008-inventory.md.
+// Inventory, docs/design/items.md.
 
 // docs/ux/design-system.md: the inventory starts loading when your page opens, so the backpack opens filled.
 let prefetchedInventory: Promise<InventoryItem[]> | null = null;

@@ -1,4 +1,4 @@
-// Items, docs/specs/008-inventory.md. Shared with the frontend, which shows /items/<id>.png and the
+// Items, docs/design/items.md. Shared with the frontend, which shows /items/<id>.png and the
 // name. List order is the order the inventory shows them in.
 
 export const ITEMS = [

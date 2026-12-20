@@ -123,7 +123,7 @@ export const plotSlots = sqliteTable(
   (t) => [primaryKey({ columns: [t.farmId, t.slot] })],
 );
 
-// Inventory, docs/specs/008-inventory.md and migrations/0005_inventory.sql.
+// Inventory, docs/design/items.md and migrations/0005_inventory.sql.
 export const inventory = sqliteTable(
   "inventory",
   {

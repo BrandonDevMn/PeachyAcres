@@ -6,7 +6,7 @@ import { CATEGORIES, CATEGORY_NAME, type Category, buyerOf, categoryOf, originOf
 import type { Page } from "../menus";
 import Sheet from "./Sheet";
 
-// The Bag, docs/specs/008-inventory.md rule 5 and docs/specs/033-ux-town-bag-you.md rules 5 and 6.
+// The Bag, docs/design/items.md/specs/033-ux-town-bag-you.md rules 5 and 6.
 // The server sends the items; this shows them in categories (Gold is in the HUD), and tapping
 // one tells what the game knows about it.
 

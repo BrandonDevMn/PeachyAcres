@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/008-inventory.md, AC-1 to AC-3 and AC-9 (server side).
+// Covers docs/design/items.md (server side).
 
 const app = createApp(() => NOW);
 
@@ -16,8 +16,8 @@ async function farmIdOf(cookie: string) {
   return row!.farm_id;
 }
 
-describe("AC-1: starting items", () => {
-  it("a new character's farm starts empty (spec 041)", async () => {
+describe("ITEM-3: starting items", () => {
+  it("a new character's farm starts empty", async () => {
     const cookie = await signedInFarm();
     expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({ items: [] });
     expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: "SunnyPeach42", iconId: "fox" })).status).toBe(201);
@@ -25,7 +25,7 @@ describe("AC-1: starting items", () => {
   });
 });
 
-describe("AC-2: no items without a character, and only once", () => {
+describe("ITEM-3: no items without a character, and only once", () => {
   it("a rejected save gives nothing", async () => {
     const cookie = await signedInFarm();
     expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: "No", iconId: "fox" })).status).toBe(400); // docs/design/player.md: too short
@@ -49,7 +49,7 @@ describe("AC-2: no items without a character, and only once", () => {
   });
 });
 
-describe("AC-3: reading the inventory", () => {
+describe("ITEM-4: reading the inventory", () => {
   it("needs a session", async () => {
     expect((await call(app, "GET", "/api/v1/me/inventory")).status).toBe(401);
   });
@@ -71,7 +71,7 @@ describe("AC-3: reading the inventory", () => {
   });
 });
 
-describe("AC-9 (data): the inventory table", () => {
+describe("ITEM-2: the inventory table", () => {
   it("has the spec's columns and refuses a quantity below 1", async () => {
     const cols = (await env.DB.prepare("select name from pragma_table_info('inventory') order by cid").all<{ name: string }>()).results;
     expect(cols.map((c) => c.name)).toEqual(["farm_id", "item_id", "quantity"]);

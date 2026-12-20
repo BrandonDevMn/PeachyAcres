@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { STARTING_ITEMS, inventoryView, isItemId } from "../../src/game/inventory";
 import { ITEMS } from "../../src/shared/items";
 
-// Covers docs/specs/008-inventory.md, rules 1, 2 and 5 (pure logic), AC-1 and AC-3.
+// Covers docs/design/items.md (pure logic), AC-1 and AC-3.
 
-describe("items (spec 008)", () => {
+describe("ITEM-1: items", () => {
   it("lists Gold then Fishing pole (then Trout, spec 020, then the seasonal fish, spec 021)", () => {
     expect(ITEMS).toEqual([
       { id: "gold", name: "Gold" },
@@ -51,7 +51,7 @@ describe("items (spec 008)", () => {
     ]);
   });
 
-  it("starts a new character with nothing (spec 041; it was 10 Gold, a Fishing pole and a Pickaxe)", () => {
+  it("ITEM-3: starts a new character with nothing", () => {
     expect(STARTING_ITEMS).toEqual([]);
   });
 
@@ -63,7 +63,7 @@ describe("items (spec 008)", () => {
   });
 });
 
-describe("inventoryView", () => {
+describe("ITEM-1, ITEM-2: inventoryView", () => {
   it("sorts into list order and keeps only known items with a whole quantity of 1 or more", () => {
     expect(
       inventoryView([

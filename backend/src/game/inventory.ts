@@ -1,6 +1,6 @@
 import { ITEMS, MEDAL_COLORS, type BagItemId, type InventoryItem, type ItemId, medalOf } from "../shared/items";
 
-// Inventory rules, docs/specs/008-inventory.md. Pure functions, no I/O.
+// Inventory rules, docs/design/items.md. Pure functions, no I/O.
 
 /**
  * What a new character's farm starts with (rule 1): nothing, since spec 041. Every tool is a free

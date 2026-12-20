@@ -319,7 +319,7 @@ export interface FarmNameResponse {
   name: string;
 }
 
-// Inventory, docs/specs/008-inventory.md.
+// Inventory, docs/design/items.md.
 
 export interface InventoryResponse {
   items: import("./items").InventoryItem[];

@@ -140,7 +140,7 @@ const BAG: Item[] = [
   { itemId: "strawberry", quantity: 4 },
 ];
 
-describe("AC-4: categories", () => {
+describe("BAG-3: categories", () => {
   it("only the ones with something show; they filter; Gold is not a tile", async () => {
     shopServer(BAG);
     render(<InventoryGrid onOffline={() => {}} />);
@@ -160,7 +160,7 @@ describe("AC-4: categories", () => {
     expect(await screen.findByText("Your backpack is empty.")).toBeInTheDocument();
   });
 
-  it("every item has a category and a line about where it comes from", () => {
+  it("ITEM-5: every item has a category and a line about where it comes from", () => {
     expect(categoryOf("gold")).toBeNull();
     const lines = Object.fromEntries(ITEMS.filter((i) => i.id !== "gold").map((i) => [i.id, [CATEGORY_NAME[categoryOf(i.id)!], originOf(i.id)]]));
     expect(lines).toEqual({
@@ -205,7 +205,7 @@ describe("AC-4: categories", () => {
   });
 });
 
-describe("AC-5: an item's sheet", () => {
+describe("BAG-4: an item's sheet", () => {
   it("its facts, the buyer's price and a button to that shop", async () => {
     shopServer(BAG, { prices: [{ itemId: "bloom-bass", price: 20 }] });
     const onGo = vi.fn();
@@ -242,7 +242,7 @@ describe("AC-5: an item's sheet", () => {
   });
 });
 
-describe("AC-6: you", () => {
+describe("BAG-6, BAG-7: you", () => {
   it("your page opens with the character card", async () => {
     vi.stubGlobal(
       "fetch",
@@ -268,14 +268,14 @@ describe("AC-6: you", () => {
     expect(card.compareDocumentPosition(screen.getByRole("list", { name: "Your things" }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  it("Settings: About, then Account with the delete line", () => {
+  it("ACCOUNT-9: Settings: About, then Account with the delete line", () => {
     render(<SettingsScreen onInfo={() => {}} onDeleted={() => {}} onOffline={() => {}} />);
     expect(screen.getAllByRole("heading").map((h) => h.textContent)).toEqual(["About", "Account"]);
     expect(screen.getByRole("button", { name: "Delete my character" })).toHaveAccessibleDescription("Erases your character, farm and backpack.");
   });
 });
 
-describe("AC-7: tap targets", () => {
+describe("FE-11: tap targets", () => {
   it("every shop and Bag button is at least 44 x 44", async () => {
     shopServer(BAG, { prices: [{ itemId: "trout", price: 5 }], stock: [{ itemId: "strawberry-seeds", price: 10 }] });
     const { unmount } = render(<MerchantScreen merchant={PETUNIA_MCSPROUT} onOffline={() => {}} />);

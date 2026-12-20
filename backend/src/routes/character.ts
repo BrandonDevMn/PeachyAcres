@@ -78,7 +78,7 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
     if (await characterOf(db, farmId)) return apiError(c, 409, "already_exists", "Character already exists");
 
     try {
-      // The character and its starting items are saved together, or not at all (spec 008). Since
+      // The character and its starting items are saved together, or not at all (docs/design/items.md). Since
       // spec 041 there are no starting items, and an insert of no rows isn't allowed.
       const character = db
         .insert(characters)

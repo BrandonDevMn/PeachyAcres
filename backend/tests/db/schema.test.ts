@@ -4,7 +4,7 @@ import { characters, farmProfiles, farms, inventory, passkeys, sessions } from "
 
 // The Drizzle schema must match the migrations.
 
-describe("schema: inventory (spec 008)", () => {
+describe("schema: inventory (docs/design/items.md)", () => {
   it("keys inventory by farm and item", () => {
     expect(getTableConfig(inventory).name).toBe("inventory");
     const [pk] = getTableConfig(inventory).primaryKeys;

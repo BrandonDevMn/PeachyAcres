@@ -9,7 +9,7 @@ import App from "../src/App";
 import { INVENTORY } from "../src/menus";
 import { viaMenu } from "./helpers/nav";
 
-// Covers docs/specs/008-inventory.md, AC-4 to AC-9 (browser side). Starting items and the server's
+// Covers docs/design/items.md (browser side). Starting items and the server's
 // rules are in backend/tests/game/inventory.test.ts and backend/tests/routes/inventory.test.ts.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
@@ -55,8 +55,8 @@ async function inInventory(opts: Parameters<typeof fakeServer>[0] = {}) {
   return fetchMock;
 }
 
-describe("AC-4: your page", () => {
-  it("goes Back to the Crossroads (spec 052), and the Inventory is the footer's Bag", async () => {
+describe("BAG-7: your page", () => {
+  it("goes Back to the Crossroads, and the Inventory is the footer's Bag", async () => {
     await onYourPage();
     const buttons = within(screen.getByRole("main")).getAllByRole("button");
     expect(buttons.map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual([
@@ -70,7 +70,7 @@ describe("AC-4: your page", () => {
   });
 });
 
-describe("AC-5: the Inventory menu", () => {
+describe("BAG-1: the Bag page", () => {
   it("has its bar, the backpack icon and its pop-up", async () => {
     await inInventory();
     expect(within(bar()).getByRole("heading", { name: "Inventory" })).toBeInTheDocument();
@@ -81,7 +81,7 @@ describe("AC-5: the Inventory menu", () => {
   });
 });
 
-describe("AC-6: the grid", () => {
+describe("BAG-2: the grid", () => {
   it("shows Fishing pole with 1, with its icon and name, from the server (Gold is in the HUD)", async () => {
     const fetchMock = await inInventory();
     const grid = await screen.findByRole("list", { name: "Your items" });
@@ -94,7 +94,7 @@ describe("AC-6: the grid", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/me/inventory", expect.anything());
   });
 
-  it("has a pixel icon in public/icons for every item, and no others (docs/ux/design-system.md)", () => {
+  it("ITEM-5: has a pixel icon in public/icons for every item, and no others (docs/ux/design-system.md)", () => {
     const dir = path.resolve(import.meta.dirname, "../public/icons"); // docs/ux/design-system.md
     // Spec 043: plus one picture per medal colour (every tier shares it) and the letter.
     const extra = ["gold-medal", "silver-medal", "bronze-medal", "letter"].map((id) => `item-${id}.png`);
@@ -102,14 +102,14 @@ describe("AC-6: the grid", () => {
   });
 });
 
-describe("AC-7: empty", () => {
+describe("BAG-2: empty", () => {
   it("says the backpack is empty", async () => {
     await inInventory({ items: [] });
     expect(await screen.findByText("Your backpack is empty.")).toBeInTheDocument();
   });
 });
 
-describe("AC-8: getting back (spec 052: Back goes to the Crossroads)", () => {
+describe("SHELL-4, SHELL-5: getting back", () => {
   it("the menu's You goes to your page, and the footer's Bag comes back to the backpack", async () => {
     await inInventory();
     await userEvent.click(within(bar()).getByRole("button", { name: "Back to the Crossroads" }));
@@ -122,7 +122,7 @@ describe("AC-8: getting back (spec 052: Back goes to the Crossroads)", () => {
   });
 });
 
-describe("AC-9: tap targets, and failures", () => {
+describe("FE-11, BAG-5: tap targets, and failures", () => {
   it("every button on your page and in the Inventory is at least 44 x 44 points", async () => {
     await inInventory();
     await screen.findByRole("list", { name: "Your items" });
