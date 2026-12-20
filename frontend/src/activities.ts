@@ -7,7 +7,7 @@ import { castLine, forage, swingPick } from "./api";
 import type { AnimIcon, Scene } from "./icons";
 import type { Page } from "./menus";
 
-// The two energy activities, fishing (specs 020, 021) and mining (spec 025), described the same way
+// The two energy activities, fishing (specs 020, 021) and mining (docs/design/gathering.md), described the same way
 // so one screen shows both. The server rolls and keeps everything; these are words and pictures.
 
 /** What one go at an activity came to. */
@@ -93,7 +93,7 @@ export function miningAt(tunnel: Tunnel): Activity {
     tooTired: "You're out of energy. Sleep at your farm to fill it up.",
     noTool: "You need a pickaxe. Rocky McPebble gives your first one free.",
     miss: "Just dust. Try again.",
-    // "You found Stone!" but "You found a Bloomstone!" (spec 025 rule 5).
+    // "You found Stone!" but "You found a Bloomstone!" (docs/design/gathering.md).
     found: (name) => (name === "Stone" ? "You found Stone!" : `You found a ${name}!`),
     act: async () => {
       const answer = await swingPick(tunnel.id);
@@ -106,7 +106,7 @@ export function miningAt(tunnel: Tunnel): Activity {
   };
 }
 
-/** Foraging, docs/specs/037-foraging.md: a copy of mining in the woods. */
+/** Foraging, docs/design/gathering.md: a copy of mining in the woods. */
 export function foragingAt(woodland: Woodland): Activity {
   return {
     skill: "foraging",

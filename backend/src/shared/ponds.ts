@@ -1,6 +1,6 @@
 import type { Month } from "./types";
 
-// The seasonal ponds, docs/specs/021-seasonal-ponds.md. Shared with the frontend for names and
+// The seasonal ponds, docs/design/gathering.md. Shared with the frontend for names and
 // pictures; the catch rules live in src/game/fishing.ts.
 
 export const PONDS = [

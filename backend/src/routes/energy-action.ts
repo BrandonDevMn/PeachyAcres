@@ -4,7 +4,7 @@ import type { InventoryItem } from "../shared/items";
 import type { SkillId } from "../shared/types";
 import { xpStatement } from "./skills";
 
-// Spend energy and maybe add an item, saved together: fishing (spec 020) and mining (spec 025).
+// Spend energy and maybe add an item, saved together: fishing (docs/design/gathering.md) and mining (docs/design/gathering.md).
 // Both statements carry the same "energy >= cost" condition and run in one D1 batch
 // (one transaction), so either both happen or neither does, and two actions at once can never
 // take energy below 0. Returns the character's row after, or null if there wasn't enough energy.

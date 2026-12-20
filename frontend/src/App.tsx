@@ -394,10 +394,10 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // Menu screens get the menu top bar (docs/ux/app-shell.md). Each page's icon, pop-up text and back row come
   // from PAGES in menus.ts (specs 006 to 008).
   const inMenu = (status === "online" || status === "closed") && player;
-  // Spec 021: the open pond is the one for the player's month (Sprong until time moves).
+  // docs/design/gathering.md: the open pond is the one for the player's month (Sprong until time moves).
   const pond = pondFor(player?.date?.month ?? "sprong");
-  const tunnel = tunnelFor(player?.date?.month ?? "sprong"); // spec 025, the same way
-  const woodland = woodlandFor(player?.date?.month ?? "sprong"); // spec 037, the same way
+  const tunnel = tunnelFor(player?.date?.month ?? "sprong"); // docs/design/gathering.md, the same way
+  const woodland = woodlandFor(player?.date?.month ?? "sprong"); // docs/design/gathering.md, the same way
   const config =
     page === "farm" && farm
       ? farmMenu({ name: farm.name, iconSrc: farmIcon(farm.iconId) })

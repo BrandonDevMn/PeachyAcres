@@ -1,3 +1,4 @@
+import { balance } from "@shared/balance";
 import { useEffect, useRef, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
 import type { Battle, PlayerStats, SkillView } from "@shared/types";
@@ -8,13 +9,13 @@ import { animIcon, itemIcon, sceneSrc } from "../icons";
 import type { Page } from "../menus";
 import type { Toast } from "./Toasts";
 
-// A pond or a tunnel, docs/specs/020-fishing.md, 021-seasonal-ponds.md and 025-mining.md, laid out
+// A pond or a tunnel, docs/design/gathering.md, 021-seasonal-ponds.md and 025-mining.md, laid out
 // by spec 032 rules 1 to 5 and spec 052 rule 8 (button right under the banner): the scene on top with the cast or swing playing on it, the latest
 // find, what you carry, and one steady button. No dice and no roll numbers on screen (user,
 // 2026-12-18: the dice made players dizzy).
 
 /** Energy one go costs (the server decides; this only greys out the button early). */
-export const ACT_ENERGY = 10;
+export const ACT_ENERGY = balance.gathering.energyPerGo;
 /** How long each animation frame shows (DS-9). */
 export const FRAME_MS = 250;
 /** How long the cast or swing lasts before the result shows: four frames. */
@@ -180,7 +181,7 @@ export default function ActivityScreen({
         className="flex h-16 min-h-11 w-full flex-col items-center justify-center rounded-2xl bg-peach-600 px-6 font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
       >
         <span className="text-xl">{moving ? activity.busy : activity.button}</span>
-        <span className="text-sm font-normal opacity-90">Costs 10 energy</span>
+        <span className="text-sm font-normal opacity-90">Costs {ACT_ENERGY} energy</span>
       </button>
       <p className="text-center text-sm text-bark/70">
         {left} {activity.goes} left today

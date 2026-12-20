@@ -12,7 +12,7 @@ import { TIMBER_MCSTUMP } from "../src/merchants";
 import { TIMBER, WOODS, woodlandMenu } from "../src/menus";
 import { WOODLANDS, woodlandFor } from "@shared/woodlands";
 
-// Covers docs/specs/037-foraging.md AC-6 to AC-9 and docs/specs/038-timber-mcstump.md AC-1 and
+// Covers docs/design/gathering.md/specs/038-timber-mcstump.md AC-1 and
 // AC-6 (browser side). The rules and routes are tested on the server.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
@@ -50,7 +50,7 @@ function game({ dayCount = 0, items = [{ itemId: "axe", quantity: 1 }] as Item[]
 
 const bar = () => screen.getByRole("banner");
 
-describe("037 AC-6: the Crossroads and The Woods", () => {
+describe("SHELL-7, GATHER-1: the Crossroads and The Woods", () => {
   it("The Woods is the fifth row and opens this season's woodland (spec 052)", async () => {
     game({ dayCount: 95 });
     render(<App />);
@@ -74,7 +74,7 @@ describe("037 AC-6: the Crossroads and The Woods", () => {
   });
 });
 
-describe("037 AC-7: the woodland screen", () => {
+describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
   it("foraging in the game: the scene, the find, Back to the Crossroads (spec 052)", async () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
     const forages = game();
@@ -144,7 +144,7 @@ describe("037 AC-7: the woodland screen", () => {
   });
 });
 
-describe("037 AC-8 and 038 AC-6: the pictures", () => {
+describe("DS-4: the pictures", () => {
   it("icons, frames, Timber's portrait and both frames of every woodland scene are listed and preloaded", () => {
     expect(ALL_ICONS).toEqual(
       expect.arrayContaining([

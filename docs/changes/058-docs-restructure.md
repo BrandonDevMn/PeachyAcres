@@ -57,7 +57,7 @@ systems, each with its screens.
 | 7 | `design/player.md` (PLAYER) | 003, 004, 047, 049, 018, 054 | ✅ all deleted; `balance.ts` started |
 | 8 | `design/items.md` (ITEM) + `ux/bag-and-you.md` (BAG) | 008, 033 (Bag, You) | ✅ 008 deleted; 033 waits for row 14 (shops) |
 | 9 | `design/time.md` (TIME) + `ux/sleep.md` (SLEEPUI) | 019, 022, 036, 042, 034 (night) | ✅ all deleted, 034 too |
-| 10 | `design/gathering.md` (GATHER) + `ux/action-screens.md` (ACT) | 020, 021, 025, 037, 027, 041 (tools), 032, 028 | |
+| 10 | `design/gathering.md` (GATHER) + `ux/action-screens.md` (ACT) | 020, 021, 025, 037, 027, 041 (tools), 032, 028 | ✅ 020, 021, 025, 037 deleted; 027, 041 wait for rows 12, 14; 032, 035 for row 13; 052 for row 14 |
 | 11 | `design/skills.md` (SKILL) | 053 | |
 | 12 | `design/combat.md` (COMBAT) | 039, 041 (sword) | |
 | 13 | `design/farming.md` (FARM) | 029, 044 | |
@@ -72,4 +72,4 @@ A row's split may change while writing (a doc over 300 lines splits); update the
 
 ## Where it stopped
 
-Rows 1 to 9 are done. Next: row 10 (`design/gathering.md`, `ux/action-screens.md`).
+Rows 1 to 10 are done. Next: row 11 (`design/skills.md`).

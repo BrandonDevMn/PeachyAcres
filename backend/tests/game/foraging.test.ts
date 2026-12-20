@@ -3,9 +3,9 @@ import { FORAGE_ENERGY, WOOD_UNTIL, forageOutcome, forageRefusal, rollForage, wo
 import { WOODLANDS, woodlandFor } from "../../src/shared/woodlands";
 import { ITEMS } from "../../src/shared/items";
 
-// Covers docs/specs/037-foraging.md, AC-1 and AC-2 (pure logic).
+// Covers docs/design/gathering.md (pure logic).
 
-describe("AC-1: one woodland and one discovery per season", () => {
+describe("GATHER-1: one woodland and one discovery per season", () => {
   it("maps each month to exactly its woodland", () => {
     expect(WOODLANDS.map((w) => [w.month, w.id, w.name, w.discovery])).toEqual([
       ["sprong", "blossomwood-grove", "Blossomwood Grove", "fairy-truffle"],
@@ -41,7 +41,7 @@ describe("AC-1: one woodland and one discovery per season", () => {
   });
 });
 
-describe("AC-2: what a forage finds", () => {
+describe("GATHER-5: what a forage finds", () => {
   const w = woodlandFor("sprong");
   it.each([
     [null, null],
@@ -70,7 +70,7 @@ describe("AC-2: what a forage finds", () => {
   });
 });
 
-describe("What stops a forage, in order", () => {
+describe("GATHER-2: what stops a forage, in order", () => {
   const w = woodlandFor("sprong");
   it.each([
     [{ month: "soomer", hasAxe: true, energy: 100 }, "out_of_season"],

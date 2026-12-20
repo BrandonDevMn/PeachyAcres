@@ -63,7 +63,7 @@ describe("DS-6: pictures are ready before they are needed", () => {
       made.push(img);
       return img as unknown as HTMLImageElement;
     });
-    // Every icon, plus the scenes (spec 020).
+    // Every icon, plus the scenes (docs/design/gathering.md).
     expect(made.map((i) => i.src)).toEqual(PRELOAD_IMAGES);
     expect(PRELOAD_IMAGES).toEqual(expect.arrayContaining(ALL_ICONS.map((id) => `/icons/${id}.png`)));
     expect(PRELOAD_IMAGES).toEqual(expect.arrayContaining(["/scenes/puddlewick-pond-1.png", "/scenes/shiverdeep-pond-2.png"]));
@@ -98,7 +98,7 @@ describe("DS-6: pictures are ready before they are needed", () => {
     expect(await (await storage.open(ICON_CACHE)).match(req.url)).toBeDefined();
   });
 
-  it("scenes (spec 020) are kept the same way", async () => {
+  it("scenes (docs/design/gathering.md) are kept the same way", async () => {
     const storage = makeCaches();
     const fetchFn = vi.fn(async () => new Response("png", { status: 200 }));
     const req = new Request("https://peachy.test/scenes/puddlewick-pond-1.png");

@@ -58,7 +58,7 @@ export const findBonus = (gather: Gather, m: RealMonth): number => (FIND_MONTH[g
 export const findFrom = (gather: Gather, m: RealMonth, level = 1): number => successFrom(level, findBonus(gather, m));
 
 /** The lowest d10 roll for the seasonal jewel (July) or discovery (August): 9, else 10. */
-export const rareFrom = (gather: "mining" | "foraging", m: RealMonth): number => ((gather === "mining" ? 7 : 8) === m ? B.rareFrom : 10);
+export const rareFrom = (gather: "mining" | "foraging", m: RealMonth): number => ((gather === "mining" ? 7 : 8) === m ? B.rareFrom : balance.gathering.rareFromD10);
 
 /** June: a catch's second roll is a d100 and 58 or more is the pond's own fish (43%). */
 export const SEASONAL_FISH_MONTH: RealMonth = 6;

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/020-fishing.md AC-4 to AC-7 and AC-10, and 021-seasonal-ponds.md AC-4 to AC-6
+// Covers docs/design/gathering.md 021-seasonal-ponds.md AC-4 to AC-6
 // (server side). Everyone starts in Spring, so the open pond is Puddlewick Pond.
 
 const CASTS = "/api/v1/me/fishing/casts";
@@ -41,7 +41,7 @@ async function state(farmId: string) {
 // the d6.
 const rolling = (...dice: number[]) => createApp(() => NOW, picks(...dice.map((r) => r - 1)));
 
-describe("AC-4: a cast takes 10 energy and adds a trout on a catch", () => {
+describe("GATHER-3, GATHER-6: a cast takes its energy and adds a trout on a catch", () => {
   it("a catch (d100 74, d6 2): 200, the rolls, one trout, energy 90", async () => {
     const app = rolling(74, 2);
     const { cookie, farmId } = await angler(app);
@@ -83,7 +83,7 @@ describe("AC-4: a cast takes 10 energy and adds a trout on a catch", () => {
   });
 });
 
-describe("AC-5: under 10 energy", () => {
+describe("GATHER-2: under 10 energy", () => {
   it("409 too_tired, nothing changes", async () => {
     const app = rolling(99);
     const { cookie, farmId } = await angler(app);
@@ -104,7 +104,7 @@ describe("AC-5: under 10 energy", () => {
   });
 });
 
-describe("AC-6: without a fishing pole", () => {
+describe("GATHER-2: without a fishing pole", () => {
   it("409 no_fishing_pole, nothing changes (checked before energy)", async () => {
     const app = rolling(99);
     const { cookie, farmId } = await angler(app);
@@ -117,7 +117,7 @@ describe("AC-6: without a fishing pole", () => {
   });
 });
 
-describe("AC-7: casts at the same time never take energy below 0", () => {
+describe("GATHER-6: casts at the same time never take energy below 0", () => {
   it("five casts at once with energy for two: two succeed, energy 0", async () => {
     const app = rolling(90, 3);
     const { cookie, farmId } = await angler(app);
@@ -128,7 +128,7 @@ describe("AC-7: casts at the same time never take energy below 0", () => {
   });
 });
 
-describe("AC-10: fishing doesn't move time", () => {
+describe("GATHER-6: fishing doesn't move time", () => {
   it("the date stays", async () => {
     const app = rolling(60, 1);
     const { cookie } = await angler(app);
@@ -138,7 +138,7 @@ describe("AC-10: fishing doesn't move time", () => {
   });
 });
 
-describe("021 AC-4: the pond's own fish", () => {
+describe("GATHER-5: the pond's own fish", () => {
   it("a d6 of 5 or 6 adds a Bloom Bass at Puddlewick Pond", async () => {
     const app = rolling(99, 5, 70, 6);
     const { cookie, farmId } = await angler(app);
@@ -151,7 +151,7 @@ describe("021 AC-4: the pond's own fish", () => {
   });
 });
 
-describe("021 AC-5: another season's pond is closed", () => {
+describe("GATHER-2: another season's pond is closed", () => {
   it.each([
     ["sizzlewater-pond", "Summer"],
     ["tumbleleaf-pond", "Fall"],
@@ -175,7 +175,7 @@ describe("021 AC-5: another season's pond is closed", () => {
   });
 });
 
-describe("021 AC-6: old pages asking for the Trout pond", () => {
+describe("GATHER-7: old pages asking for the Trout pond", () => {
   it("fish at this season's pond", async () => {
     const app = rolling(88, 6);
     const { cookie, farmId } = await angler(app);
@@ -186,7 +186,7 @@ describe("021 AC-6: old pages asking for the Trout pond", () => {
   });
 });
 
-describe("Bad requests", () => {
+describe("GATHER-2: bad requests", () => {
   it("an unknown spot is 404, bad JSON or no spot is 400, no character is 404, signed out is 401", async () => {
     const app = rolling(60, 1);
     const { cookie } = await angler(app);

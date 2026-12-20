@@ -15,9 +15,9 @@ import { spendEnergyAndAdd, statColumns } from "./energy-action";
 import { progressAfter, totalXp } from "./skills";
 import { levelOf } from "../game/skills";
 
-// Mining, docs/specs/025-mining.md. Mounted under /api/v1/me/mining, behind the session check.
+// Mining, docs/design/gathering.md. Mounted under /api/v1/me/mining, behind the session check.
 
-export const TOO_TIRED_TO_MINE = "Too tired to mine. You need 10 energy.";
+export const TOO_TIRED_TO_MINE = `Too tired to mine. You need ${SWING_ENERGY} energy.`;
 export const NO_PICKAXE = "You need a pickaxe.";
 
 export function miningRoutes(randomInt: RandomInt, battleInt: RandomInt = () => 19, now: () => number = Date.now) {

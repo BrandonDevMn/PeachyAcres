@@ -250,7 +250,7 @@ export async function saveCharacter(userName: string, iconId: string): Promise<{
 // Farm setup, docs/design/player.md.
 
 /** The farm's name and icon, or null when it is not set up yet. */
-/** A cast at a fishing spot (spec 020): the result, or why the server said no. */
+/** A cast at a fishing spot (docs/design/gathering.md): the result, or why the server said no. */
 export type CastResult =
   | { kind: "cast"; result: CastResponse }
   | { kind: "refused"; code: "no_fishing_pole" | "too_tired" | "out_of_season" | "in_battle"; message: string };
@@ -400,7 +400,7 @@ export async function buyPlot(plot: number): Promise<{ kind: "bought"; answer: P
   return { kind: "bought", answer: (await res.json()) as PlotPurchaseResponse };
 }
 
-/** A pickaxe swing in a tunnel (spec 025): the result, or why the server said no. */
+/** A pickaxe swing in a tunnel (docs/design/gathering.md): the result, or why the server said no. */
 export type SwingResult =
   | { kind: "swing"; result: SwingResponse }
   | { kind: "refused"; code: "no_pickaxe" | "too_tired" | "out_of_season" | "in_battle"; message: string };
@@ -417,7 +417,7 @@ export async function swingPick(tunnelId: SwingRequest["tunnelId"]): Promise<Swi
   return { kind: "swing", result: (await res.json()) as SwingResponse };
 }
 
-// Foraging, docs/specs/037-foraging.md.
+// Foraging, docs/design/gathering.md.
 
 export type ForageResult =
   | { kind: "forage"; result: ForageResponse }

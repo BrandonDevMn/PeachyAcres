@@ -1,6 +1,6 @@
 import type { Month } from "./types";
 
-// The seasonal woodlands, docs/specs/037-foraging.md. Shared with the frontend for names and
+// The seasonal woodlands, docs/design/gathering.md. Shared with the frontend for names and
 // pictures; the find rules live in src/game/foraging.ts. Lines and descriptions: drafts the user
 // kept (2026-12-18).
 

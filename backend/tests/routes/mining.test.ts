@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/025-mining.md, AC-4 to AC-6 and AC-8 (server side). Everyone starts in Spring,
+// Covers docs/design/gathering.md (server side). Everyone starts in Spring,
 // so the open tunnel is Sproutstone.
 
 const SWINGS = "/api/v1/me/mining/swings";
@@ -17,7 +17,7 @@ async function farmIdOf(cookie: string): Promise<string> {
   return row!.farm_id;
 }
 
-/** Dice as the player would see them: the d100, then on a find the d10 (spec 025, 2026-12-18). */
+/** Dice as the player would see them: the d100, then on a find the d10 (docs/design/gathering.md, 2026-12-18). */
 const rolling = (...dice: number[]) => createApp(() => NOW, picks(...dice.map((r) => r - 1)));
 
 async function miner(app: ReturnType<typeof createApp>) {
@@ -35,7 +35,7 @@ async function state(farmId: string) {
   return { energy: c!.energy, ...Object.fromEntries(rows.results.map((r) => [r.item_id, r.quantity])) };
 }
 
-describe("AC-8 (changed by spec 041): the miner's Pickaxe", () => {
+describe("GATHER-3: the miner's Pickaxe", () => {
   it("comes from Rocky now; these tests give it themselves", async () => {
     const app = rolling(1);
     const { cookie } = await miner(app);
@@ -44,7 +44,7 @@ describe("AC-8 (changed by spec 041): the miner's Pickaxe", () => {
   });
 });
 
-describe("AC-4: a swing takes 10 energy and adds the find", () => {
+describe("GATHER-6: a swing takes its energy and adds the find", () => {
   it("d100 74, d10 9: Stone", async () => {
     const app = rolling(74, 9);
     const { cookie, farmId } = await miner(app);
@@ -71,7 +71,7 @@ describe("AC-4: a swing takes 10 energy and adds the find", () => {
   });
 });
 
-describe("AC-5: what stops a swing, nothing changes", () => {
+describe("GATHER-2: what stops a swing, nothing changes", () => {
   it("another season's tunnel: 409 out_of_season", async () => {
     const app = rolling(99, 6);
     const { cookie, farmId } = await miner(app);
@@ -109,7 +109,7 @@ describe("AC-5: what stops a swing, nothing changes", () => {
   });
 });
 
-describe("AC-6: parallel swings never go below 0 energy", () => {
+describe("GATHER-6: parallel swings never go below 0 energy", () => {
   it("five at once with energy for two", async () => {
     const app = rolling(80, 2);
     const { cookie, farmId } = await miner(app);

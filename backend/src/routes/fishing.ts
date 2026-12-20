@@ -15,10 +15,10 @@ import type { CastResponse, Month } from "../shared/types";
 import { progressAfter, totalXp } from "./skills";
 import { levelOf } from "../game/skills";
 
-// Fishing, docs/specs/020-fishing.md and 021-seasonal-ponds.md. Mounted under /api/v1/me/fishing,
+// Fishing, docs/design/gathering.md and 021-seasonal-ponds.md. Mounted under /api/v1/me/fishing,
 // behind the session check.
 
-export const TOO_TIRED_MESSAGE = "Too tired to fish. You need 10 energy.";
+export const TOO_TIRED_MESSAGE = `Too tired to fish. You need ${CAST_ENERGY} energy.`;
 export const NO_POLE_MESSAGE = "You need a fishing pole.";
 
 export const outOfSeasonMessage = (month: Month) => `This pond is closed until ${MONTH_NAMES[month]}.`;

@@ -29,6 +29,15 @@ export const balance = {
     /** Days one sleep moves the calendar. */
     daysPerSleep: 1,
   },
+  /** docs/design/gathering.md */
+  gathering: {
+    /** Energy one cast, swing or forage costs, found or not. */
+    energyPerGo: 10,
+    /** Fishing: on a catch, the d6 roll from which it's the pond's own fish (else a Trout). */
+    pondFishFromD6: 5,
+    /** Mining and foraging: on a find, the d10 roll from which it's the season's rare find. */
+    rareFromD10: 10,
+  },
   /** docs/design/time.md, "Monthly blessings". "10%" means +10 percentage points. */
   blessings: {
     /** March fishing, April foraging, May mining: points added to the find chance. */

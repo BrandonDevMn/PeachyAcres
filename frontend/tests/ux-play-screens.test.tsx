@@ -46,7 +46,7 @@ function pond(energy = 100, extra: { onGo?: (p: string) => void; onToast?: (t: u
   render(<ActivityScreen activity={fishingAt(pondFor("sprong"))} stats={stats(energy)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} {...extra} />);
 }
 
-describe("AC-1: the cast plays on the scene", () => {
+describe("ACT-1: the cast plays on the scene", () => {
   it("in the scene's corner, and the scene keeps its size", async () => {
     reduceMotion(false);
     activityServer([POLE]);
@@ -60,7 +60,7 @@ describe("AC-1: the cast plays on the scene", () => {
   });
 });
 
-describe("AC-2: the latest find", () => {
+describe("ACT-4: the latest find", () => {
   it("shows the icon, name and ×1; a trout is not a seasonal find", async () => {
     reduceMotion(true);
     activityServer([POLE]);
@@ -95,7 +95,7 @@ describe("AC-2: the latest find", () => {
   });
 });
 
-describe("AC-3: what you carry", () => {
+describe("ACT-5: what you carry", () => {
   it("the tool and the bag count, which counts up after a find", async () => {
     reduceMotion(true);
     activityServer([POLE, { itemId: "trout", quantity: 2 }, { itemId: "bloom-bass", quantity: 1 }, { itemId: "stone", quantity: 9 }]);
@@ -125,7 +125,7 @@ describe("AC-3: what you carry", () => {
   });
 });
 
-describe("AC-4: one steady button", () => {
+describe("ACT-2, ACT-3: one steady button", () => {
   it("keeps its size in every state and says how many goes are left", async () => {
     reduceMotion(true);
     activityServer([POLE]);

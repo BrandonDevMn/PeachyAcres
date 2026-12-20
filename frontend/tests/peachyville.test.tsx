@@ -38,8 +38,8 @@ describe("AC-1: the Crossroads lists Go to Peachyville", () => {
     await atCrossroads();
     const list = screen.getByRole("list", { name: "Paths" });
     const rows = within(list).getAllByRole("button");
-    // docs/ux/app-shell.md put the farm row first; Peachyville is second; spec 020 added Go fishing third.
-    expect(rows).toHaveLength(5); // + Go mining, spec 025; + The Woods, spec 037
+    // docs/ux/app-shell.md put the farm row first; Peachyville is second; docs/design/gathering.md added Go fishing third.
+    expect(rows).toHaveLength(5); // + Go mining, docs/design/gathering.md; + The Woods, docs/design/gathering.md
     const row = rows[1]!;
     expect(row).toHaveAccessibleName("Go to Peachyville");
     expect(row).toHaveTextContent("Peachyville");

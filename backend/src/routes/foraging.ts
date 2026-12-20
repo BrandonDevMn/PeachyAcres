@@ -15,10 +15,10 @@ import { spendEnergyAndAdd, statColumns } from "./energy-action";
 import { progressAfter, totalXp } from "./skills";
 import { levelOf } from "../game/skills";
 
-// Foraging, docs/specs/037-foraging.md. Mounted under /api/v1/me/foraging, behind the session
+// Foraging, docs/design/gathering.md. Mounted under /api/v1/me/foraging, behind the session
 // check. A copy of mining (routes/mining.ts).
 
-export const TOO_TIRED_TO_FORAGE = "Too tired to forage. You need 10 energy.";
+export const TOO_TIRED_TO_FORAGE = `Too tired to forage. You need ${FORAGE_ENERGY} energy.`;
 export const NO_AXE = "You need an axe.";
 
 export function foragingRoutes(randomInt: RandomInt, battleInt: RandomInt = () => 19, now: () => number = Date.now) {

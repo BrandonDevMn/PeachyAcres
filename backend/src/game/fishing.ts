@@ -1,19 +1,20 @@
 import type { RandomInt } from "./character";
+import { balance } from "../shared/balance";
 import type { InventoryItem } from "../shared/items";
 import { PONDS, type Pond, type PondId, pondFor } from "../shared/ponds";
 import type { Month, RealMonth } from "../shared/types";
-import { SEASONAL_FISH_FROM, SEASONAL_FISH_MONTH, findFrom } from "./blessings";
+import { FIND_FROM, SEASONAL_FISH_FROM, SEASONAL_FISH_MONTH, findFrom } from "./blessings";
 
-// Fishing, docs/specs/020-fishing.md and 021-seasonal-ponds.md. Pure: no I/O. The route saves
-// what these decide.
+// Fishing, docs/design/gathering.md (GATHER-1 to GATHER-6). Pure: no I/O. The route saves what
+// these decide.
 
 /** Energy one cast costs, caught or not. */
-export const CAST_ENERGY = 10;
-/** The lowest d100 roll that catches (51 to 100: half the time). */
-export const CATCH_FROM = 51;
+export const CAST_ENERGY = balance.gathering.energyPerGo;
+/** The lowest d100 roll that catches at skill level 1 with no blessing (SKILL-4). */
+export const CATCH_FROM = FIND_FROM;
 /** The lowest d6 roll that gives the pond's own fish (5 or 6); below it, a Trout. */
-export const EXCLUSIVE_FROM = 5;
-/** What old pages (spec 020) still send; it means this season's pond (spec 021 rule 7). */
+export const EXCLUSIVE_FROM = balance.gathering.pondFishFromD6;
+/** What old pages still send; it means this season's pond (GATHER-7). */
 export const LEGACY_SPOT = "trout-pond";
 
 export function isPondId(id: unknown): id is PondId {

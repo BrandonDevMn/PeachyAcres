@@ -60,7 +60,7 @@ export const PROFILE: MenuInfo = {
   info: "Your profile is your name and picture. Change them here whenever you like.",
 };
 
-// Fishing, docs/specs/020-fishing.md.
+// Fishing, docs/design/gathering.md.
 
 export const FISHING: MenuInfo = {
   name: "Go fishing",
@@ -80,7 +80,7 @@ export const ROCKY: MenuInfo = {
   info: "An eccentric geologist who insists every rock has feelings. He buys stone and precious jewels, keeps a pet pebble named Gerald, and gets unreasonably excited about shiny objects.",
 };
 
-/** A seasonal tunnel's menu (spec 025 rule 3). */
+/** A seasonal tunnel's menu (docs/design/gathering.md). */
 export function tunnelMenu(tunnel: Tunnel): PageConfig {
   const jewel = ITEMS.find((i) => i.id === tunnel.jewel)!.name;
   return {
@@ -94,7 +94,7 @@ export function tunnelMenu(tunnel: Tunnel): PageConfig {
   };
 }
 
-/** A seasonal pond's menu (spec 021 rule 2). */
+/** A seasonal pond's menu (docs/design/gathering.md). */
 export function pondMenu(pond: Pond): PageConfig {
   const fish = ITEMS.find((i) => i.id === pond.fish)!.name;
   return {
@@ -108,7 +108,7 @@ export function pondMenu(pond: Pond): PageConfig {
   };
 }
 
-// Foraging and Timber McStump, docs/specs/037-foraging.md and 038-timber-mcstump.md.
+// Foraging and Timber McStump, docs/design/gathering.md and 038-timber-mcstump.md.
 
 export const WOODS: MenuInfo = {
   name: "The Woods",
@@ -234,7 +234,7 @@ export const BATTLE: MenuInfo = {
   info: "A friendly scuffle. Attack rolls a d4+1; if the enemy is still standing it hits back. Run gets away on a d20 of 11 or more. Win to get a keepsake for Marnie.",
 };
 
-/** A seasonal woodland's menu (spec 037 rule 3). */
+/** A seasonal woodland's menu (docs/design/gathering.md). */
 export function woodlandMenu(woodland: Woodland): PageConfig {
   const find = ITEMS.find((i) => i.id === woodland.discovery)!.name;
   return {
@@ -304,15 +304,15 @@ export const PAGES: Record<Page, PageConfig> = {
   player: { info: PLAYER_PAGE, iconSrc: menuIcon("your-page"), parent: "crossroads" },
   // The farm menu takes its name and picture from the player's farm; see farmMenu().
   farm: { info: { name: "Your farm", aboutLabel: "About your farm", info: "" }, iconSrc: "", parent: "crossroads" },
-  // The pond menu takes its name and picture from this season's pond (spec 021); see pondMenu().
+  // The pond menu takes its name and picture from this season's pond (docs/design/gathering.md); see pondMenu().
   pond: { info: { name: "Pond", aboutLabel: "About the pond", info: "" }, iconSrc: "", parent: "crossroads" },
   gill: { info: GILL, iconSrc: personIcon("gill"), parent: "peachyville" },
   rocky: { info: ROCKY, iconSrc: personIcon("rocky"), parent: "peachyville" },
   petunia: { info: PETUNIA, iconSrc: personIcon("petunia"), parent: "peachyville" },
-  // The tunnel menu takes its name and picture from this season's tunnel (spec 025); see tunnelMenu().
+  // The tunnel menu takes its name and picture from this season's tunnel (docs/design/gathering.md); see tunnelMenu().
   tunnel: { info: { name: "Tunnel", aboutLabel: "About the tunnel", info: "" }, iconSrc: "", parent: "crossroads" },
   peachyville: { info: PEACHYVILLE, iconSrc: menuIcon("peachyville"), parent: "crossroads" },
-  // Spec 037: the woodland takes its name and picture from this season's woodland; see woodlandMenu().
+  // docs/design/gathering.md: the woodland takes its name and picture from this season's woodland; see woodlandMenu().
   woodland: { info: { name: "Woodland", aboutLabel: "About the woodland", info: "" }, iconSrc: "", parent: "crossroads" },
   timber: { info: TIMBER, iconSrc: personIcon("timber"), parent: "peachyville" },
   marnie: { info: MARNIE, iconSrc: personIcon("marnie"), parent: "peachyville" }, // spec 040

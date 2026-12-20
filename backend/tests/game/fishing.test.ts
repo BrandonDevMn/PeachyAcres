@@ -14,7 +14,7 @@ import {
 } from "../../src/game/fishing";
 import { PONDS, pondFor } from "../../src/shared/ponds";
 
-// Covers docs/specs/021-seasonal-ponds.md AC-2 and AC-3, and spec 020's roll (pure logic).
+// Covers docs/design/gathering.md docs/design/gathering.md's roll (pure logic).
 
 const draws = (...values: number[]) => {
   let i = 0;
@@ -25,7 +25,7 @@ const draws = (...values: number[]) => {
   };
 };
 
-describe("AC-2: each month has its pond and fish", () => {
+describe("GATHER-1: each month has its pond and fish", () => {
   it.each([
     ["sprong", "puddlewick-pond", "Puddlewick Pond", "bloom-bass"],
     ["soomer", "sizzlewater-pond", "Sizzlewater Pond", "sunburn-trout"],
@@ -47,7 +47,7 @@ describe("AC-2: each month has its pond and fish", () => {
   });
 });
 
-describe("AC-3: the dice", () => {
+describe("GATHER-5: the dice", () => {
   it("the d100 is 1 to 100 and the d6 is 1 to 6", () => {
     expect(rollD100(draws(0))).toBe(1);
     expect(rollD100(draws(99))).toBe(100);
@@ -77,7 +77,7 @@ describe("AC-3: the dice", () => {
   });
 });
 
-describe("Rule 3.1: what stops a cast, in order", () => {
+describe("GATHER-2: what stops a cast, in order", () => {
   const sprong = pondFor("sprong");
   it.each([
     [{ pond: sprong, month: "soomer", hasPole: false, energy: 0 }, "out_of_season"],

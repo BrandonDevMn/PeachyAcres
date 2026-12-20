@@ -43,7 +43,7 @@ export async function handleRequest(request: Request, deps: Deps): Promise<Respo
   if (url.pathname.startsWith("/assets/")) {
     return cacheFirst(request, deps, CACHE_NAME);
   }
-  // Icons and scenes (spec 020) never change within a build: cache-first, per-build cache.
+  // Icons and scenes (docs/design/gathering.md) never change within a build: cache-first, per-build cache.
   if (url.pathname.startsWith("/icons/") || url.pathname.startsWith("/scenes/")) {
     return cacheFirst(request, deps, ICON_CACHE);
   }

@@ -5,7 +5,7 @@ import { ITEMS } from "../../src/shared/items";
 // Covers docs/design/items.md (pure logic), AC-1 and AC-3.
 
 describe("ITEM-1: items", () => {
-  it("lists Gold then Fishing pole (then Trout, spec 020, then the seasonal fish, spec 021)", () => {
+  it("lists Gold then Fishing pole (then Trout, docs/design/gathering.md, then the seasonal fish, docs/design/gathering.md)", () => {
     expect(ITEMS).toEqual([
       { id: "gold", name: "Gold" },
       { id: "fishing-pole", name: "Fishing pole" },
@@ -14,7 +14,7 @@ describe("ITEM-1: items", () => {
       { id: "sunburn-trout", name: "Sunburn Trout" },
       { id: "pumpkin-perch", name: "Pumpkin Perch" },
       { id: "frostbite-flounder", name: "Frostbite Flounder" },
-      // Spec 025.
+      // docs/design/gathering.md.
       { id: "pickaxe", name: "Pickaxe" },
       { id: "stone", name: "Stone" },
       { id: "bloomstone", name: "Bloomstone" },
@@ -29,7 +29,7 @@ describe("ITEM-1: items", () => {
       { id: "strawberry", name: "Strawberry" },
       { id: "peach", name: "Peach" },
       { id: "pumpkin", name: "Pumpkin" },
-      // Foraging, spec 037.
+      // Foraging, docs/design/gathering.md.
       { id: "axe", name: "Axe" },
       { id: "oak-wood", name: "Oak Wood" },
       { id: "fairy-truffle", name: "Fairy Truffle" },

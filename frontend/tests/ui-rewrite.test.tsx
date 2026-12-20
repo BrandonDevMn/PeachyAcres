@@ -281,7 +281,7 @@ describe("SHELL-7: the Crossroads is a list of places", () => {
   });
 });
 
-describe("AC-7: action screens", () => {
+describe("ACT-1, ACT-2: action screens", () => {
   it("a 120 pt banner with the button right under it, then the goes left and the bag", async () => {
     await atCrossroads();
     await userEvent.click(screen.getByRole("button", { name: "Go mining" }));

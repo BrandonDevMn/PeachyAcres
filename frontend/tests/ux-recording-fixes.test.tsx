@@ -162,7 +162,7 @@ describe("ONBOARD-2: one title on the welcome", () => {
   });
 });
 
-describe("AC-6: the last find stays while casting", () => {
+describe("ACT-4: the last find stays while casting", () => {
   it("dimmed during the next go, then replaced", async () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
     gameServer();

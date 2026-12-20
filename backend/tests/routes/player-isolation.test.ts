@@ -94,7 +94,7 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/sleep", a: "full" },
   { method: "GET", path: "/api/v1/me/gill", a: "full" },
   { method: "POST", path: "/api/v1/me/gill/sales", a: "full", body: () => ({ itemId: "trout", quantity: 4 }) },
-  // Spec 025 and 026.
+  // docs/design/gathering.md and 026.
   { method: "POST", path: "/api/v1/me/mining/swings", a: "full", body: () => ({ tunnelId: "sproutstone-tunnel" }) },
   { method: "GET", path: "/api/v1/me/rocky", a: "full" },
   { method: "POST", path: "/api/v1/me/rocky/sales", a: "full", body: () => ({ itemId: "stone", quantity: 3 }) },

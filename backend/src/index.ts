@@ -100,7 +100,7 @@ export function createApp(
   me.route("/battle", battleRoutes(now, battleInt)); // spec 039
   me.route("/timber", merchantRoutes("timber")); // spec 038
   me.route("/marnie", merchantRoutes("marnie")); // spec 040
-  me.route("/foraging", foragingRoutes(randomInt, battleInt, now)); // spec 037
+  me.route("/foraging", foragingRoutes(randomInt, battleInt, now)); // docs/design/gathering.md
   me.route("/community", communityRoutes(now)); // spec 043
   me.route("/mail", mailRoutes(now)); // spec 043
   me.route("/plots", plotRoutes()); // spec 044

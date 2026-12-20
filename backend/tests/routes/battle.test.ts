@@ -57,7 +57,7 @@ async function startBattle(app: ReturnType<typeof createApp>, cookie: string, ga
 const turn = (app: ReturnType<typeof createApp>, cookie: string, b: { id: string; turn: number }, action: string, requestId = crypto.randomUUID()) =>
   call(app, "POST", "/api/v1/me/battle/turns", cookie, { battleId: b.id, turn: b.turn, requestId, action });
 
-describe("AC-1: a d20 of 1 starts a battle instead of a find", () => {
+describe("GATHER-4, AC-1: a d20 of 1 starts a battle instead of a find", () => {
   it.each(GATHERS)("%s meets its own enemy; 10 energy once; no find", async (path, body, enemy, placeId) => {
     const app = arena(0);
     const { cookie, farmId } = await fighter(app);

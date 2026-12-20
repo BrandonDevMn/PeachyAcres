@@ -1,6 +1,6 @@
 import type { Month } from "./types";
 
-// The seasonal mining tunnels, docs/specs/025-mining.md. Shared with the frontend for names and
+// The seasonal mining tunnels, docs/design/gathering.md. Shared with the frontend for names and
 // pictures; the find rules live in src/game/mining.ts.
 
 export const TUNNELS = [

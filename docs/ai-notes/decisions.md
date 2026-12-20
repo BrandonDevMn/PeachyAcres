@@ -116,17 +116,6 @@ Newest first. Format: what we chose, why, and what we rejected.
 - A purchase is one `insert ... on conflict do nothing`, so parallel taps give one tool. `stock`
   is a new response field on GET /me/gill and /me/rocky.
 
-## 2026-12-18: Specs 025 mining and 026 Rocky; no dice on screen
-
-- User: mining copies fishing (10 energy, a tool, d100 51+ then d6; here 1-5 Stone, 6 the jewel);
-  new characters get a Pickaxe, existing ones don't. Rocky: Stone 2, jewels 50.
-- User: the dice tumbles made people dizzy. Now one rod cast or pickaxe swing (the tool's own
-  item icon, rotated with CSS, about 1 s) and only the result; the roll numbers are hidden (user's
-  choice). The server still rolls and sends `roll` and `d6` (compatibility).
-- One screen for both activities (`ActivityScreen` + `activities.ts`), one for both merchants
-  (`MerchantScreen` + `merchants.ts`), one server route for both merchants, and one atomic
-  energy-and-item helper (`routes/energy-action.ts`) for fishing and mining.
-
 ## 2026-12-18: Spec 023 Gill McReel
 
 - User: Trout 5 Gold, the four seasonal fish 20; Sell 1 / Sell all per fish, no confirm; a
@@ -135,29 +124,6 @@ Newest first. Format: what we chose, why, and what we rejected.
   `GET /api/v1/me/gill`. A sale is one D1 batch whose three statements share the "has at least N"
   check, so concurrent sales can't oversell (tested with five at once).
 - People get their own icon kind: `person-<id>`.
-
-## 2026-12-18: Spec 021 seasonal ponds
-
-- User: delete the Trout pond; one pond per month, each with Trout and its own fish; d100 51+
-  catches, then a shown d6 (1-4 Trout, 5-6 the pond's fish); only the current season's pond is
-  listed.
-- Backwards compatibility: old pages post `spotId: "trout-pond"`; the server treats it as this
-  season's pond (user approved). The answer only gained `d6`.
-- Pond names, lines and fish live in `backend/src/shared/ponds.ts` (shared); catch rules in
-  `backend/src/game/fishing.ts`.
-
-## 2026-12-18: Spec 020 fishing
-
-- User's answers: can't fish under 10 energy; a Fishing pole is required (never used up); the two
-  d10 dice are just for show, the real roll is one d100 from the server; catch and miss lines;
-  Claude draws the art with light motion.
-- The cast is atomic without a read-then-write race: the trout insert and the energy update both
-  carry `energy >= 10` and run in one D1 batch, so both happen or neither, and parallel casts
-  can't go below 0 (tested with five casts at once).
-- 200 for a cast (an action, nothing created at an address). New 409 codes `no_fishing_pole`,
-  `too_tired`.
-- Scenes are a new picture kind (`/scenes/`), not 48 x 48 icons; same per-build cache and
-  preload. Drawn nearly square (128 x 120) because the pond box on a phone is nearly square.
 
 ## 2026-12-18: Spec 007 Peachyville
 

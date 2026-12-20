@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { JEWEL_ON, SWING_ENERGY, findOutcome, rollSwing, swingRefusal, tunnelOf } from "../../src/game/mining";
 import { TUNNELS, tunnelFor } from "../../src/shared/tunnels";
 
-// Covers docs/specs/025-mining.md AC-2 and AC-3 (pure logic). The d100 and d6 are fishing's
+// Covers docs/design/gathering.md (pure logic). The d100 and d6 are fishing's
 // rollCast, tested in fishing.test.ts.
 
-describe("AC-2: each month has its tunnel and jewel", () => {
+describe("GATHER-1: each month has its tunnel and jewel", () => {
   it.each([
     ["sprong", "sproutstone-tunnel", "Sproutstone Tunnel", "bloomstone"],
     ["soomer", "sizzlepeak-tunnel", "Sizzlepeak Tunnel", "sunburst-ruby"],
@@ -24,7 +24,7 @@ describe("AC-2: each month has its tunnel and jewel", () => {
   });
 });
 
-describe("AC-3: what a swing finds", () => {
+describe("GATHER-5: what a swing finds", () => {
   const t = tunnelFor("sprong");
   it.each([
     [null, null],
@@ -52,7 +52,7 @@ describe("AC-3: what a swing finds", () => {
   });
 });
 
-describe("Rule 4: what stops a swing, in order", () => {
+describe("GATHER-2: what stops a swing, in order", () => {
   const t = tunnelFor("sprong");
   it.each([
     [{ tunnel: t, month: "soomer", hasPickaxe: false, energy: 0 }, "out_of_season"],

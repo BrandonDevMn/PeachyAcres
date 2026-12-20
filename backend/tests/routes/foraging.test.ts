@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/037-foraging.md, AC-3 and AC-4 (server side). Everyone starts in Spring, so
+// Covers docs/design/gathering.md (server side). Everyone starts in Spring, so
 // the open woodland is Blossomwood Grove.
 
 const FORAGES = "/api/v1/me/foraging/forages";
@@ -39,7 +39,7 @@ async function state(farmId: string) {
   return { energy: c!.energy, ...Object.fromEntries(rows.results.map((r) => [r.item_id, r.quantity])) };
 }
 
-describe("AC-3: a forage takes 10 energy and adds the find together", () => {
+describe("GATHER-6: a forage takes its energy and adds the find together", () => {
   it("d100 74, d10 9: Oak Wood", async () => {
     const app = rolling(74, 9);
     const { cookie, farmId } = await forager(app);
@@ -74,7 +74,7 @@ describe("AC-3: a forage takes 10 energy and adds the find together", () => {
   });
 });
 
-describe("AC-4: what stops a forage, nothing changes", () => {
+describe("GATHER-2: what stops a forage, nothing changes", () => {
   it("another season's woodland: 409 out_of_season", async () => {
     const app = rolling(99, 10);
     const { cookie, farmId } = await forager(app);

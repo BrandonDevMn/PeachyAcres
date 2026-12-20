@@ -9,7 +9,7 @@ import { TUNNELS, tunnelFor } from "@shared/tunnels";
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
-// Covers docs/specs/025-mining.md, AC-1, AC-7, AC-8 and AC-10 (browser side). AC-2 to AC-6 are in
+// Covers docs/design/gathering.md (browser side). AC-2 to AC-6 are in
 // backend/tests.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
@@ -67,7 +67,7 @@ async function atTunnel(name = /Sproutstone Tunnel/) {
   await screen.findByRole("heading", { name });
 }
 
-describe("AC-1: the Go mining path", () => {
+describe("SHELL-7, GATHER-1: the Go mining path", () => {
   it("is the fourth Crossroads row and opens this season's tunnel (spec 052), with its pop-up", async () => {
     fakeServer();
     render(<App />);
@@ -97,7 +97,7 @@ describe("AC-1: the Go mining path", () => {
   });
 });
 
-describe("AC-7: a swing", () => {
+describe("ACT-4, ACT-7: a swing", () => {
   it("one pickaxe swing (about a second), then the find without numbers; energy drops by 10", async () => {
     reduceMotion(false);
     fakeServer({ finds: ["stone"] });
@@ -161,7 +161,7 @@ describe("AC-7: a swing", () => {
   });
 });
 
-describe("AC-8 and AC-10: items and pictures", () => {
+describe("ITEM-1, DS-4: items and pictures", () => {
   it("the tunnel menus, icons and two-frame scenes", () => {
     expect(tunnelMenu(tunnelFor("winturr")).info.info).toContain("sometimes a Frost Sapphire.");
     expect(ALL_ICONS).toEqual(

@@ -41,17 +41,17 @@ export interface PlayerStats {
   health: Stat;
 }
 
-// Fishing, docs/specs/020-fishing.md.
+// Fishing, docs/design/gathering.md.
 
 export interface CastRequest {
-  /** A seasonal pond (spec 021); "trout-pond" is kept for old pages and means this season's pond. */
+  /** A seasonal pond (docs/design/gathering.md); "trout-pond" is kept for old pages and means this season's pond. */
   spotId: import("./ponds").PondId | "trout-pond";
 }
 
 export interface CastResponse {
   /** The d100 roll, 1 to 100. */
   roll: number;
-  /** On a catch, the d6 that picked the fish (spec 021); null on a miss. */
+  /** On a catch, the d6 that picked the fish (docs/design/gathering.md); null on a miss. */
   d6: number | null;
   /** What was caught, or null. */
   catch: import("./items").InventoryItem | null;
@@ -105,7 +105,7 @@ export interface SaleResponse {
 /** Any town buyer's prices: Gill (spec 023) and Rocky (spec 026). */
 export type MerchantResponse = GillResponse;
 
-// Mining, docs/specs/025-mining.md.
+// Mining, docs/design/gathering.md.
 
 export interface SwingRequest {
   tunnelId: import("./tunnels").TunnelId;
@@ -114,7 +114,7 @@ export interface SwingRequest {
 export interface SwingResponse {
   /** The d100 roll, 1 to 100 (not shown on screen). */
   roll: number;
-  /** On a find, the d10 that picked it (10 is the jewel); null on a miss. Spec 025, 2026-12-18. */
+  /** On a find, the d10 that picked it (10 is the jewel); null on a miss. docs/design/gathering.md, 2026-12-18. */
   d10: number | null;
   /** Kept for old pages (docs/tech/backend.md): mining no longer rolls a d6, so always null. */
   d6: number | null;
@@ -178,7 +178,7 @@ export interface BattleTurnResponse {
   characterLevel?: CharacterLevelGain;
 }
 
-// Foraging, docs/specs/037-foraging.md.
+// Foraging, docs/design/gathering.md.
 
 export interface ForageRequest {
   woodlandId: import("./woodlands").WoodlandId;

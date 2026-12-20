@@ -15,7 +15,7 @@ export const MENU_ICONS = [
   "inventory",
   "profile",
   "settings",
-  // Spec 020, and the seasonal ponds of spec 021.
+  // docs/design/gathering.md, and the seasonal ponds of docs/design/gathering.md.
   "fishing",
   "puddlewick-pond",
   "sizzlewater-pond",
@@ -23,13 +23,13 @@ export const MENU_ICONS = [
   "shiverdeep-pond",
   // docs/design/time.md.
   "sleep",
-  // Spec 025.
+  // docs/design/gathering.md.
   "mining",
   "sproutstone-tunnel",
   "sizzlepeak-tunnel",
   "crumblebrook-tunnel",
   "shiverrock-tunnel",
-  // Spec 037.
+  // docs/design/gathering.md.
   "foraging",
   "blossomwood-grove",
   "sizzleleaf-forest",

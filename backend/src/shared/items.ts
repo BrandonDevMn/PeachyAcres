@@ -4,14 +4,14 @@
 export const ITEMS = [
   { id: "gold", name: "Gold" },
   { id: "fishing-pole", name: "Fishing pole" },
-  // Caught at the Trout pond, docs/specs/020-fishing.md.
+  // Caught at the Trout pond, docs/design/gathering.md.
   { id: "trout", name: "Trout" },
-  // The seasonal ponds' own fish, docs/specs/021-seasonal-ponds.md.
+  // The seasonal ponds' own fish, docs/design/gathering.md.
   { id: "bloom-bass", name: "Bloom Bass" },
   { id: "sunburn-trout", name: "Sunburn Trout" },
   { id: "pumpkin-perch", name: "Pumpkin Perch" },
   { id: "frostbite-flounder", name: "Frostbite Flounder" },
-  // Mining, docs/specs/025-mining.md: the tool, Stone, and each tunnel's jewel.
+  // Mining, docs/design/gathering.md: the tool, Stone, and each tunnel's jewel.
   { id: "pickaxe", name: "Pickaxe" },
   { id: "stone", name: "Stone" },
   { id: "bloomstone", name: "Bloomstone" },
@@ -26,7 +26,7 @@ export const ITEMS = [
   { id: "strawberry", name: "Strawberry" },
   { id: "peach", name: "Peach" },
   { id: "pumpkin", name: "Pumpkin" },
-  // Foraging, docs/specs/037-foraging.md: the tool, the wood and each woodland's discovery.
+  // Foraging, docs/design/gathering.md: the tool, the wood and each woodland's discovery.
   { id: "axe", name: "Axe" },
   { id: "oak-wood", name: "Oak Wood" },
   { id: "fairy-truffle", name: "Fairy Truffle" },

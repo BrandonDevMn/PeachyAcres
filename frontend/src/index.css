@@ -141,7 +141,7 @@ a:active {
 }
 
 /* Reduce Motion (DS-12): no slides, only short fades. */
-/* Spec 020: the Trout pond's second frame blinks in and out, and the dice tumble. */
+/* docs/design/gathering.md: the Trout pond's second frame blinks in and out, and the dice tumble. */
 @keyframes pond-flip {
   0%,
   49% {

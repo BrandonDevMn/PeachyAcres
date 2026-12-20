@@ -1,17 +1,17 @@
 import type { RandomInt } from "./character";
+import { balance } from "../shared/balance";
 import { rollD100 } from "./fishing";
 import { findFrom, rareFrom } from "./blessings";
 import type { InventoryItem } from "../shared/items";
 import { TUNNELS, type Tunnel } from "../shared/tunnels";
 import type { Month, RealMonth } from "../shared/types";
 
-// Mining, docs/specs/025-mining.md. Pure: no I/O. A d100, 51 or more finds something (like
-// fishing, spec 020), then a d10 (changed from a d6 on 2026-12-18).
+// Mining, docs/design/gathering.md. Pure: no I/O. A d100 finds something (like fishing), then a d10.
 
 /** Energy one swing costs, found or not. */
-export const SWING_ENERGY = 10;
+export const SWING_ENERGY = balance.gathering.energyPerGo;
 /** The d10 roll that finds the tunnel's jewel; below it, Stone (9 or 10 in July, docs/design/time.md). */
-export const JEWEL_ON = 10;
+export const JEWEL_ON = balance.gathering.rareFromD10;
 
 /** A swing's dice: the d100, and on a find (51 or more; 41 in May, docs/design/time.md) the d10. */
 export function rollSwing(randomInt: RandomInt, month: RealMonth = 12, level = 1): { d100: number; d10: number | null } {

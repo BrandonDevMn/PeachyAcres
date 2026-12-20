@@ -1,17 +1,18 @@
 import type { RandomInt } from "./character";
+import { balance } from "../shared/balance";
 import { rollD100 } from "./fishing";
 import { findFrom, rareFrom } from "./blessings";
 import type { InventoryItem } from "../shared/items";
 import type { Month, RealMonth } from "../shared/types";
 import { WOODLANDS, type Woodland } from "../shared/woodlands";
 
-// Foraging, docs/specs/037-foraging.md. Pure: no I/O. A copy of mining (spec 025): a d100, 51 or
-// more finds something, then a d10: 1 to 9 Oak Wood, 10 the woodland's discovery.
+// Foraging, docs/design/gathering.md. Pure: no I/O. A copy of mining: a d100 finds something,
+// then a d10: below the rare roll Oak Wood, else the woodland's discovery.
 
 /** Energy one forage costs, found or not. */
-export const FORAGE_ENERGY = 10;
+export const FORAGE_ENERGY = balance.gathering.energyPerGo;
 /** The highest d10 roll that finds Oak Wood; above it, the discovery (8 in August, docs/design/time.md). */
-export const WOOD_UNTIL = 9;
+export const WOOD_UNTIL = balance.gathering.rareFromD10 - 1;
 
 /** A known woodland, or null. */
 export function woodlandOf(woodlandId: unknown): Woodland | null {

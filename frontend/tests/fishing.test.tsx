@@ -10,7 +10,7 @@ import { ITEMS } from "@shared/items";
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
-// Covers docs/specs/020-fishing.md AC-1, AC-2, AC-5, AC-6, AC-8, AC-9, AC-11 and AC-12 and
+// Covers docs/design/gathering.md and
 // 021-seasonal-ponds.md AC-1 and AC-7 to AC-9 (browser side). The rest is in backend/tests.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
@@ -94,12 +94,12 @@ function reduceMotion(on: boolean) {
   vi.stubGlobal("matchMedia", (q: string) => ({ matches: on && q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
 }
 
-describe("AC-1: the Go fishing path", () => {
+describe("SHELL-7, GATHER-1: the Go fishing path", () => {
   it("comes after Peachyville and opens this season's pond (spec 052)", async () => {
     fakeServer();
     await atCrossroads();
     const rows = within(screen.getByRole("list", { name: "Paths" })).getAllByRole("button");
-    // Third, after Peachyville (Go mining came fourth in spec 025).
+    // Third, after Peachyville (Go mining came fourth in docs/design/gathering.md).
     const row = rows[2]!;
     expect(row).toHaveAccessibleName("Go fishing");
     expect(row).toHaveAccessibleDescription("Puddlewick Pond"); // docs/ux/design-system.md: this season's pond
@@ -114,7 +114,7 @@ describe("AC-1: the Go fishing path", () => {
   });
 });
 
-describe("AC-2: the pond screen", () => {
+describe("ACT-1, ACT-2: the pond screen", () => {
   it("Back to the Crossroads (spec 052), the pond on top, the Fish button with 10 energy, the pop-up", async () => {
     fakeServer();
     await atPond();
@@ -138,7 +138,7 @@ describe("AC-2: the pond screen", () => {
   });
 });
 
-describe("AC-8: a cast", () => {
+describe("ACT-4, GATHER-5: a cast", () => {
   // Changed 2026-12-18: no dice on screen. One rod cast (about a second), then only the result.
   it("casts the rod once, about a second, then shows the catch without numbers; energy drops by 10", async () => {
     reduceMotion(false);
@@ -181,7 +181,7 @@ describe("AC-8: a cast", () => {
     expect(server.casts).toBe(1);
   });
 
-  it("leaving mid-cast shows nothing later, and a failed cast shows the offline screen", async () => {
+  it("ACT-8: leaving mid-cast shows nothing later, and a failed cast shows the offline screen", async () => {
     reduceMotion(true);
     const server = fakeServer();
     await atPond();
@@ -197,7 +197,7 @@ describe("AC-8: a cast", () => {
   });
 });
 
-describe("AC-5: too tired", () => {
+describe("ACT-6: too tired", () => {
   it("under 10 energy the button is greyed out with the reason", async () => {
     fakeServer({ energy: 9 });
     await atCrossroads();
@@ -221,7 +221,7 @@ describe("AC-5: too tired", () => {
   });
 });
 
-describe("AC-6: no fishing pole", () => {
+describe("ACT-6: no fishing pole", () => {
   it("the button is greyed out: You need a fishing pole.", async () => {
     fakeServer({ items: [{ itemId: "gold", quantity: 10 }] });
     await atCrossroads();
@@ -254,7 +254,7 @@ describe("AC-6: no fishing pole", () => {
   });
 });
 
-describe("AC-9: the trout in the inventory", () => {
+describe("ITEM-1: the trout in the inventory", () => {
   it("shows after the Fishing pole", async () => {
     reduceMotion(true);
     fakeServer({ rolls: [88, 90], d6s: [1, 6] });
@@ -274,11 +274,11 @@ describe("AC-9: the trout in the inventory", () => {
     // 021 AC-8: the seasonal fish come after Trout.
     expect(ITEMS.map((i) => i.id)).toEqual([
       "gold", "fishing-pole", "trout", "bloom-bass", "sunburn-trout", "pumpkin-perch", "frostbite-flounder",
-      // Spec 025.
+      // docs/design/gathering.md.
       "pickaxe", "stone", "bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire",
       // Spec 029.
       "watering-can", "strawberry-seeds", "peach-seeds", "pumpkin-seeds", "strawberry", "peach", "pumpkin",
-      // Spec 037.
+      // docs/design/gathering.md.
       "axe", "oak-wood", "fairy-truffle", "golden-honeycomb", "royal-acorn", "frostcap-mushroom",
       // Spec 041.
       "sword",
@@ -292,7 +292,7 @@ describe("AC-9: the trout in the inventory", () => {
   });
 });
 
-describe("AC-11: Reduce Motion", () => {
+describe("DS-12: Reduce Motion", () => {
   it("no ripple and no tumble; the result comes after a short pause", async () => {
     const css = readFileSync(path.join(import.meta.dirname, "../src/index.css"), "utf8");
     const calm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
@@ -309,7 +309,7 @@ describe("AC-11: Reduce Motion", () => {
   });
 });
 
-describe("AC-12: the pictures", () => {
+describe("DS-4: the pictures", () => {
   it("the icons are listed, the Trout pond's are gone, and each pond has two frames on disk", () => {
     expect(ALL_ICONS).toEqual(
       expect.arrayContaining([
@@ -332,7 +332,7 @@ describe("AC-12: the pictures", () => {
   });
 });
 
-describe("021 AC-1: the pond follows the season", () => {
+describe("GATHER-1: the pond follows the season", () => {
   it.each(PONDS.map((p) => [p.month, p.name, p.line] as const))("in %s, Go fishing opens %s", async (month, name, line) => {
     fakeServer({ month });
     await atCrossroads();
