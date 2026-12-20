@@ -21,6 +21,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | --- | ------ | ------------ |
 | [tech/deploy.md](tech/deploy.md) | DEPLOY | Live ids, releasing, migrations on live, checking the build, rollback |
 | [tech/backend.md](tech/backend.md) | BE | API shape and compatibility, player isolation, rate limits, passkeys and sessions, backend gotchas |
+| [tech/frontend.md](tech/frontend.md) | FE | Installed app and install gate, the page lock, service worker, apiFetch and the reload/slow-down screens, build stamps, test gotchas |
 | [tech/codebase-map.md](tech/codebase-map.md) | – | Where code lives and the patterns to copy |
 
 ## Other

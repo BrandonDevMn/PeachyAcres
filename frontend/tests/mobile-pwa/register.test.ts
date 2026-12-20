@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { registerServiceWorker, reloadPage, type NavigatorLike } from "../../src/pwa/register";
 
-// Covers docs/specs/001-mobile-pwa.md, AC-10 (update prompt) and rule 8.
+// docs/tech/frontend.md FE-14: the update prompt.
 
 type Listener = () => void;
 
@@ -69,7 +69,7 @@ describe("registerServiceWorker", () => {
     expect(s.nav.serviceWorker?.register).toHaveBeenCalledWith("/sw.js");
   });
 
-  it("AC-10: offers an update when a new version is already waiting", async () => {
+  it("FE-14: offers an update when a new version is already waiting", async () => {
     const waiting = fakeWorker("installed");
     const s = setup({ waiting });
     await registerServiceWorker({ onUpdate: s.onUpdate, nav: s.nav, reload: s.reload });
@@ -79,7 +79,7 @@ describe("registerServiceWorker", () => {
     expect(waiting.postMessage).toHaveBeenCalledWith({ type: "SKIP_WAITING" });
   });
 
-  it("AC-10: offers an update when a new version finishes installing", async () => {
+  it("FE-14: offers an update when a new version finishes installing", async () => {
     const s = setup();
     await registerServiceWorker({ onUpdate: s.onUpdate, nav: s.nav, reload: s.reload });
     const incoming = fakeWorker("installing");
@@ -129,7 +129,7 @@ describe("registerServiceWorker", () => {
     expect(s.onUpdate).not.toHaveBeenCalled();
   });
 
-  it("AC-10: reloads once the new version takes over", async () => {
+  it("FE-14: reloads once the new version takes over", async () => {
     const s = setup();
     await registerServiceWorker({ onUpdate: s.onUpdate, nav: s.nav, reload: s.reload });
     s.swListeners.controllerchange!();

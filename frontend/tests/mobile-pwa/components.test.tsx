@@ -6,7 +6,7 @@ import OfflineScreen from "../../src/components/OfflineScreen";
 import RotatePrompt from "../../src/components/RotatePrompt";
 import UpdateBanner from "../../src/components/UpdateBanner";
 
-// Covers docs/specs/001-mobile-pwa.md, AC-3, AC-4, AC-6, AC-8, AC-10.
+// docs/tech/frontend.md FE-4, FE-10, FE-13, FE-14.
 
 const IPHONE_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
@@ -26,7 +26,7 @@ function stubMatchMedia(matches: boolean) {
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.restoreAllMocks());
 
-describe("AC-3 and AC-16: AppShell", () => {
+describe("FE-10: AppShell", () => {
   it("shows the game title and the page content", () => {
     render(
       <AppShell>
@@ -37,26 +37,26 @@ describe("AC-3 and AC-16: AppShell", () => {
     expect(screen.getByText("hello farm")).toBeInTheDocument();
   });
 
-  it("AC-3: keeps the top bar below the Dynamic Island (spec 031: a terracotta strip the safe area's height)", () => {
+  it("FE-10: keeps the top bar below the Dynamic Island (a terracotta strip the safe area's height)", () => {
     render(<AppShell>x</AppShell>);
     const strip = within(screen.getByRole("banner")).getByTestId("status-strip");
     expect(strip.className).toContain("h-[env(safe-area-inset-top)]");
     expect(strip.className).toContain("bg-peach-600");
   });
 
-  it("AC-3: pads the bottom of the content area above the home indicator", () => {
+  it("FE-10: pads the bottom of the content area above the home indicator", () => {
     render(<AppShell>x</AppShell>);
     expect(screen.getByRole("main").className).toContain("pb-[calc(env(safe-area-inset-bottom)+1rem)]");
   });
 
-  it("AC-16: has no bottom menu and no controls of its own", () => {
+  it("has no bottom menu and no controls of its own", () => {
     render(<AppShell>x</AppShell>);
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });
 
-describe("AC-6: OfflineScreen", () => {
+describe("FE-13: OfflineScreen", () => {
   it("explains that the farm cannot be reached", () => {
     render(<OfflineScreen onRetry={() => {}} />);
     expect(screen.getByText("Can't reach the farm")).toBeInTheDocument();
@@ -73,7 +73,7 @@ describe("AC-6: OfflineScreen", () => {
   });
 });
 
-describe("AC-8: RotatePrompt", () => {
+describe("FE-4: RotatePrompt", () => {
   it("asks only on touch phones that are turned sideways", () => {
     const { matchMedia } = stubMatchMedia(false);
     render(<RotatePrompt />);
@@ -125,7 +125,7 @@ describe("AC-8: RotatePrompt", () => {
   });
 });
 
-describe("AC-10: UpdateBanner", () => {
+describe("FE-14: UpdateBanner", () => {
   it("tells the player a new version is ready", () => {
     render(<UpdateBanner onReload={() => {}} />);
     expect(screen.getByRole("status")).toHaveTextContent("A new version is ready");

@@ -2,8 +2,8 @@ import { act, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import AppShell from "../../src/components/AppShell";
 
-// Covers docs/specs/001-mobile-pwa.md, AC-14 (the shell has no height of its own) and AC-15
-// (height readout, retired by spec 005). Whether iOS obeys is checked on the device (AC-9).
+// docs/tech/frontend.md FE-8: the shell has no height of its own, and no height readout.
+// Whether iOS obeys is checked on the device (FE-5).
 
 function setScreen(inner: number, screenHeight: number) {
   Object.defineProperty(window, "innerHeight", { value: inner, configurable: true });
@@ -29,7 +29,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("AC-14: the shell is never given its own height", () => {
+describe("FE-8: the shell is never given its own height", () => {
   const cases = [
     { name: "an installed phone where iOS reports a short window", inner: 894, screenHeight: 956, phone: true, standalone: true },
     { name: "an installed phone where the window is the larger height", inner: 1000, screenHeight: 956, phone: true, standalone: true },
@@ -59,7 +59,7 @@ describe("AC-14: the shell is never given its own height", () => {
   });
 });
 
-describe("AC-15 (retired by spec 005): no height readout", () => {
+describe("no height readout", () => {
   it("the top bar no longer prints the window and screen heights", () => {
     setScreen(874, 956);
     render(<AppShell>x</AppShell>);

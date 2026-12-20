@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 
-// Covers docs/specs/001-mobile-pwa.md, AC-4, AC-6, AC-8, AC-10 and the PWA-only gate as wired into the app.
+// docs/tech/frontend.md: the platform rules (FE-3, FE-4, FE-11, FE-13, FE-14) as wired into the app.
 
 const registerMock = vi.hoisted(() => vi.fn(async () => undefined));
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: registerMock }));
@@ -259,7 +259,7 @@ describe("AC-10: updates", () => {
 });
 
 describe("AC-4: tap targets across every screen state", () => {
-  it("keeps all buttons at least 44 x 44 points", async () => {
+  it("FE-11: keeps all buttons at least 44 x 44 points", async () => {
     vi.stubEnv("PROD", true);
     stubMatchMedia(false);
     mockFetch(async () => {

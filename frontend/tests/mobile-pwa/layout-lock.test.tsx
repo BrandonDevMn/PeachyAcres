@@ -5,9 +5,8 @@ import { describe, expect, it } from "vitest";
 import AppShell from "../../src/components/AppShell";
 import InstallGate from "../../src/components/InstallGate";
 
-// Covers docs/specs/001-mobile-pwa.md, AC-11 (rule 4) and AC-12: the page itself never scrolls or
-// bounces; only the content area scrolls. Whether iOS obeys is checked on the device (AC-9).
-// Bug found on the device on 2026-12-18: the whole page rubber-banded when dragged.
+// docs/tech/frontend.md FE-7, FE-8, FE-11: the page itself never scrolls or bounces; only the
+// content area scrolls. Whether iOS obeys is checked on the device (FE-5).
 
 const css = readFileSync(path.resolve(import.meta.dirname, "../../src/index.css"), "utf8")
   // Comments sit in front of selectors and would otherwise become part of them.
@@ -27,7 +26,7 @@ function declarationsFor(selector: string): Record<string, string> {
   return result;
 }
 
-describe("AC-11: the page is locked to the screen", () => {
+describe("FE-7: the page is locked to the screen", () => {
   it("the root element does not scroll", () => {
     expect(declarationsFor("html").overflow).toBe("hidden");
   });
@@ -45,8 +44,8 @@ describe("AC-11: the page is locked to the screen", () => {
   });
 });
 
-describe("AC-11: only the content area scrolls", () => {
-  it("AC-12: the shell is pinned to all four screen edges, with no percentage or viewport height", () => {
+describe("FE-7: only the content area scrolls", () => {
+  it("FE-8: the shell is pinned to all four screen edges, with no percentage or viewport height", () => {
     const { container } = render(<AppShell>x</AppShell>);
     const shell = container.firstElementChild as HTMLElement;
     const classes = shell.className.split(/\s+/);
@@ -57,14 +56,14 @@ describe("AC-11: only the content area scrolls", () => {
     expect(classes).not.toContain("h-screen");
   });
 
-  it("AC-12: the shell stays a phone-width column in the middle on wide screens", () => {
+  it("FE-8: the shell stays a phone-width column in the middle on wide screens", () => {
     const { container } = render(<AppShell>x</AppShell>);
     const classes = (container.firstElementChild as HTMLElement).className.split(/\s+/);
     expect(classes).toContain("mx-auto");
     expect(classes).toContain("max-w-[440px]");
   });
 
-  it("AC-12: the install page is pinned to all four screen edges too", () => {
+  it("FE-8: the install page is pinned to all four screen edges too", () => {
     const { container } = render(<InstallGate />);
     const classes = (container.firstElementChild as HTMLElement).className.split(/\s+/);
     expect(classes).toContain("fixed");
@@ -83,5 +82,13 @@ describe("AC-11: only the content area scrolls", () => {
     render(<AppShell>x</AppShell>);
     expect(screen.getByRole("main").className).toContain("flex-1");
     expect(screen.getByRole("banner").className).not.toContain("overflow-y-auto");
+  });
+});
+
+describe("FE-11: no zoom on focus, no selecting game text", () => {
+  it("game UI can't be selected; text fields can, at 16px so iOS doesn't zoom", () => {
+    expect(declarationsFor("body")["user-select"]).toBe("none");
+    expect(declarationsFor("input")["font-size"]).toBe("16px");
+    expect(declarationsFor("input")["user-select"]).toBe("text");
   });
 });

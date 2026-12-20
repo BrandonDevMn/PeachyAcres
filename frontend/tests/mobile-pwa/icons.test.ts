@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Covers docs/specs/001-mobile-pwa.md, AC-1 (icon sizes) and rule 5.
+// docs/tech/frontend.md FE-1, FE-6: icon sizes.
 
 const publicDir = path.resolve(import.meta.dirname, "../../public");
 
@@ -12,7 +12,7 @@ function pngSize(file: string) {
   return { signature, width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
 }
 
-describe("AC-1: icon files", () => {
+describe("FE-1, FE-6: icon files", () => {
   it.each([
     ["apple-touch-icon.png", 180],
     ["icon-192.png", 192],

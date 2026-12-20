@@ -1,7 +1,7 @@
 // Service worker logic, kept free of browser globals so it can be unit tested.
 // The entry file that connects it to browser events is ./worker.ts.
 //
-// Rules from docs/specs/001-mobile-pwa.md: cache the app shell so the game opens instantly,
+// Rules from docs/tech/frontend.md (FE-12): cache the app shell so the game opens instantly,
 // never touch /api/*, and never keep game state offline.
 
 export const CACHE_NAME = "peachy-shell-v1";

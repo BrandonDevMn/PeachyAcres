@@ -1,4 +1,4 @@
-// Helpers for the install gate. See docs/specs/001-mobile-pwa.md, "PWA-only gate".
+// Helpers for the install gate. See docs/tech/frontend.md FE-3.
 
 export function isIos(userAgent: string): boolean {
   return /iPhone|iPad|iPod/.test(userAgent);

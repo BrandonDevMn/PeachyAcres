@@ -284,16 +284,6 @@ Newest first. Format: what we chose, why, and what we rejected.
   Peachyville marked for redrawing (Claude's call; the user said "whatever you think is best").
 - Old image folders kept for one release so old cached pages keep working; delete them next.
 
-## 2026-12-18: Peach strip, iOS fade stays, API next
-
-- The strip iOS leaves under the web view is now peach in the installed app (html/body peach under
-  `display-mode: standalone`, manifest `background_color` peach, which also colours the launch
-  screen; user chose both). Spec 001 AC-17.
-- The light fade behind the status bar is iOS 26's own; the user chose to leave it rather than try
-  a solid status bar (that needs a reinstall and may not work).
-- Next: an API rules spec (`/api/v1`, error codes, compatibility rules). The user chose to switch
-  addresses at once, not keep the old ones alive. Then Profile (010), then the icon plan.
-
 ## 2026-12-18: Spec 009 settings, build stamps instead of version numbers
 
 - Settings (under Inventory on your page): Info (build stamps), Source code link, Delete my
@@ -335,13 +325,6 @@ Newest first. Format: what we chose, why, and what we rejected.
   Got it / tap outside / Escape). Texts in `frontend/src/menus.ts`.
 - Pages are app state, not URLs. A router can come when there are more menus.
 
-## 2026-12-18: No version in the menu bar (v0.10)
-
-- The user asked to remove the version from the menu top bar and put "Peachy Acres" in small text
-  above the menu name. The plain bar (sign-in, setup, offline) keeps the version. Menu-screen
-  screenshots no longer show the build; if that is needed for debugging, ask the user where a
-  small version could go (for example the bottom of the content).
-
 ## 2026-12-18: Spec 005 menus and the Crossroads
 
 - Menu top bar: player icon left, menu name + version middle, menu icon right. Icons are pictures,
@@ -370,86 +353,4 @@ Newest first. Format: what we chose, why, and what we rejected.
 - Sign-in keeps two buttons: the user asked about one "Sign in" that detects a farm; browsers
   can't tell a site whether a passkey exists without a prompt (Chrome's Immediate UI mode
   exists, WebKit is against it), so the user kept two.
-
-## 2026-12-18: App icon is the user's pixel-art peach
-
-- Source art is in `frontend/art/peach-icon-source.png`; `frontend/scripts/make-icons.py`
-  (OpenCV) crops it to a full-bleed square and builds all four PNGs. The maskable icon shrinks
-  the peach to 75% on a background taken from the art's left edge. The install page shows
-  `/icon-512.png` with rounded corners (G-AC-11).
-
-## 2026-12-18: Bottom menu removed for now
-
-- The user chose to drop the bottom menu and move on instead of chasing the iOS bottom gap.
-  Spec 001 AC-16. The gap issue stays open but parked. Menus come back with later specs.
-
-## 2026-12-18: Mobile layout and PWA (spec 001)
-
-- **Status bar:** `black-translucent` with a deep peach top bar (`#c4552f`) so the white status
-  text is readable and the bar can extend under the Dynamic Island. If the on-device check
-  shows a problem, this is the first thing to change.
-- **Manifest file is `manifest.json`** (served as `application/json`), not `.webmanifest`,
-  to be certain of the content type on Cloudflare. Verified locally.
-- **Service worker strategy:** navigations are network first with the cached `/` shell as the
-  offline fallback; `/assets/*` (hashed) are cache first; everything else network first;
-  `/api/*` is never touched. Updates wait for the player to tap Reload (SKIP_WAITING message).
-  The cache name is `peachy-shell-v1`; bump it only if the caching rules change.
-- **Rotate overlay** uses `(orientation: landscape) and (pointer: coarse) and (max-height: 600px)`
-  so desktop windows never see it.
-- **Install hint** shows only on iOS, in a browser tab, and can be dismissed (remembered in
-  localStorage).
-- **Icon:** first a placeholder drawn in cairo; replaced by the user's art on 2026-12-18 (see above).
-- **The bottom menu has one placeholder button, "Farm".** Real menus come from later specs.
-- **Manifest `id` and `start_url` are both `/`.** Do not change them after players install:
-  iOS treats a change as a different app.
-
-## 2026-12-18: Automatic deploys from GitHub (Workers Builds)
-
-- Chosen over manual `wrangler deploy` and over uploading through the connector, because it
-  is a one-time setup and matches pushing to `main` after every change.
-- Consequence: **a push to `main` is a release.** The build command runs build, typecheck,
-  and coverage first, so a failing test blocks the deploy. Settings are in
-  [docs/deployment.md](../deployment.md).
-- The GitHub authorization step must be done by the user in the Cloudflare dashboard. Claude
-  cannot do it. After that, Claude can check builds and settings through the Builds API.
-- Migrations stay manual, on purpose.
-
-## 2026-12-18: Deployment plan documented
-
-- The plan is in [docs/deployment.md](../deployment.md). Only the target (one Worker, one D1
-  database, GitHub `main`) is decided. The release steps are proposed, and six questions
-  are open: manual vs automatic deploys, staging, custom domain, account owner, backups,
-  cost alerts.
-- `npm run deploy` does not apply migrations on purpose. Run `npm run db:migrate:remote`
-  first when there are new migrations.
-
-## 2026-12-18: Stack
-
-
-- **PWA-only gate (2026-12-18).** Phones not running the game as an installed app see an
-  "install to play" page with steps (iPhone or Android) and nothing else. Phone = touch screen
-  with a short side of 600 points or less. Desktops are not gated. Only localhost skips the
-  gate; the live site has no bypass. The gate replaced the dismissible install hint. The game
-  component only mounts when not gated, so a gated phone makes no API requests. The service
-  worker still registers, so Android can install. Spec: 001, "PWA-only gate".
-- **Page lock (2026-12-18).** `html` and `body` are locked (`overflow: hidden`, body
-  `position: fixed`) so only the content area scrolls. See bugs.md.
-- **Version number (2026-12-18).** The top bar shows "v0.01" next to the title so every
-  screenshot says which build the phone runs. It lives in `frontend/src/version.ts` and is
-  changed by hand. Added after we could not tell whether the phone had the newest deploy.
-
-- **UX modernization, phase 1 (2026-12-19, spec 031).** The user brought a UX/UI handoff and
-  approved phase 1, pushed live as usual. The bottom tab bar is back (it was removed in v0.04):
-  Explore, Farm, Bag, You. The palette's old token names were kept with new values so every
-  screen changed at once. The status bar area is a terracotta strip because the installed app's
-  status bar text is always white; the iOS bottom strip is now the tab bar's cream. The HUD and
-  Crossroads read the field and backpack on their own and never go offline if that fails.
-
-- **Season names vs ids (2026-12-18, spec 036).** The user renamed the seasons to Spring, Summer,
-  Fall, Winter. The month ids stay `sprong`, `soomer`, `fumble`, `winturr` because they are API
-  values (spec 011: never change a field's values in v1) and icon file names. Only shown names
-  changed, from one shared list.
-- **Mining's d10 (2026-12-18, spec 025).** The user made jewels rarer: a d10 instead of a d6
-  after a find, 10 for the jewel. The swing answer gained `d10`; `d6` stays and is always null so
-  old pages and the shape test keep working.
 

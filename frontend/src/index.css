@@ -20,7 +20,7 @@
 
 /*
  * The page itself is locked to the screen so it can never scroll, stretch, or bounce like a
- * web page (docs/specs/001-mobile-pwa.md, rule 4 and AC-11). Only the content area inside
+ * web page (docs/tech/frontend.md FE-7). Only the content area inside
  * AppShell scrolls. Fixing the body is what stops iOS from rubber-banding the whole app;
  * overscroll-behavior alone does not. The shell and the install page pin themselves to the
  * screen edges (fixed, inset 0) instead of using percentage heights, because iOS can report a
@@ -53,8 +53,8 @@ body {
 }
 
 /*
- * Installed app only (spec 001 AC-17): iOS leaves a strip under the web view. Colour the page
- * behind the game terracotta, like the strip at the top (spec 035 rule 7, the user's choice).
+ * Installed app only (docs/tech/frontend.md FE-9): iOS leaves a strip under the web view. Colour the page
+ * behind the game terracotta, like the strip at the top (the user's choice).
  */
 @media (display-mode: standalone) {
   html,

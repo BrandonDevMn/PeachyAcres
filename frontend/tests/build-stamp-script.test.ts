@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { fileFor, stampFor } from "../../scripts/write-build-info.mjs";
 
-// Covers docs/specs/009-settings.md rule 7: the build stamp is written only on Cloudflare's build.
+// docs/tech/frontend.md FE-19: the build stamp is written only on Cloudflare's build.
 
-describe("write-build-info", () => {
+describe("FE-19: write-build-info", () => {
   const now = new Date("2026-12-18T21:42:00.000Z");
 
   it("stamps Cloudflare builds with the time and the short commit", () => {

@@ -28,7 +28,7 @@ import type { InventoryItem } from "@shared/items";
 import { BUILD_INFO, type BuildInfo } from "@shared/build-info";
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
 
-// Every call to the server goes through apiFetch (docs/specs/011-api-rules.md): the /api/v1
+// Every call to the server goes through apiFetch (docs/tech/frontend.md FE-15): the /api/v1
 // prefix, the page's build stamp in a header (rule 6), and "app too old" handling.
 
 export const API_BASE = "/api/v1";
@@ -43,7 +43,7 @@ export class ClientOutdatedError extends Error {
   }
 }
 
-/** Fired on window when the server answers 429: too many requests (spec 013). */
+/** Fired on window when the server answers 429: too many requests (docs/tech/frontend.md FE-17). */
 export const RATE_LIMITED_EVENT = "peachy:rate-limited";
 
 export class RateLimitedError extends Error {

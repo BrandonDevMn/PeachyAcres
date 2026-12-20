@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { OUTDATED_EVENT, RATE_LIMITED_EVENT, RateLimitedError, getInventory } from "../src/api";
 import App from "../src/App";
 
-// Covers docs/specs/013-rate-limits.md, AC-5 (browser side).
+// docs/tech/frontend.md FE-17 (the server side is BE-15 to BE-18).
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
@@ -17,7 +17,7 @@ const limited = () =>
   );
 const signedOut = () => Response.json({ error: { code: "not_signed_in", message: "x" } }, { status: 401 });
 
-describe("AC-5: the app shows the slow-down screen on 429", () => {
+describe("FE-17: the app shows the slow-down screen on 429", () => {
   it("a 429 throws RateLimitedError and announces it", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => limited()));
     const heard = vi.fn();

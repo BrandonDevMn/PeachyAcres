@@ -87,7 +87,7 @@ describe("AC-1: pictures are ready before they are needed", () => {
     expect(srcs).toEqual(expect.arrayContaining(ALL_ICONS.map((id) => `/icons/${id}.png`)));
   });
 
-  it("the service worker keeps icons in a per-build cache and serves them from it", async () => {
+  it("FE-20: the service worker keeps icons in a per-build cache and serves them from it", async () => {
     expect(ICON_CACHE).toMatch(/^peachy-icons-[0-9a-z]+$/); // "dev" locally, the commit on Cloudflare
     const storage = makeCaches();
     const fetchFn = vi.fn(async () => new Response("png", { status: 200 }));

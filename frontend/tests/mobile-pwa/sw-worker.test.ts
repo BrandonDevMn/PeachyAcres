@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CACHE_NAME } from "../../src/sw/logic";
 import { makeCaches } from "../helpers/fakeCaches";
 
-// Covers docs/specs/001-mobile-pwa.md, AC-5 and AC-10: the service worker entry file only
+// docs/tech/frontend.md FE-12, FE-14: the service worker entry file only
 // wires browser events to the logic that is tested in sw-logic.test.ts.
 
 interface WorkerEvent {
@@ -47,7 +47,7 @@ describe("service worker events", () => {
     expect(Object.keys(handlers).sort()).toEqual(["activate", "fetch", "message"]);
   });
 
-  it("on activate, removes old caches and takes control of open pages", async () => {
+  it("FE-12: on activate, removes old caches and takes control of open pages", async () => {
     await caches.open("peachy-shell-v0");
     await caches.open(CACHE_NAME);
     let pending: Promise<unknown> = Promise.resolve();
@@ -68,13 +68,13 @@ describe("service worker events", () => {
     expect(await (await answer)?.text()).toBe("net");
   });
 
-  it("AC-5: leaves API requests to the network", () => {
+  it("FE-12: leaves API requests to the network", () => {
     const respondWith = vi.fn();
     handlers.fetch!({ request: new Request("https://game.test/api/health"), respondWith });
     expect(respondWith).not.toHaveBeenCalled();
   });
 
-  it("AC-10: activates a waiting version when told to", () => {
+  it("FE-14: activates a waiting version when told to", () => {
     handlers.message!({ data: { type: "SKIP_WAITING" } });
     expect(scope.skipWaiting).toHaveBeenCalledTimes(1);
   });

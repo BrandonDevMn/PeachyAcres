@@ -49,8 +49,8 @@ systems, each with its screens.
 | # | Target doc (prefix) | From old specs | Done |
 | - | ------------------- | -------------- | ---- |
 | 1 | `tech/deploy.md` (DEPLOY), `tech/codebase-map.md`, `ux/art.md` (ART, pipeline) | deployment.md, handoff, codebase-map | ✅ step 1 |
-| 2 | `tech/backend.md` (BE) | 011, 024, 013 (server), 002 (passkeys, sessions) | ✅ 024 deleted; 011, 013 wait for row 3, 002 for row 6 |
-| 3 | `tech/frontend.md` (FE) | 001 (PWA, gate, layout lock, service worker), 009 (build stamp), 011/013 (reload and slow-down screens) | |
+| 2 | `tech/backend.md` (BE) | 011, 024, 013 (server), 002 (passkeys, sessions) | ✅ 024 deleted; 002 waits for row 6 |
+| 3 | `tech/frontend.md` (FE) | 001 (PWA, gate, layout lock, service worker), 009 (build stamp), 011/013 (reload and slow-down screens) | ✅ 001, 011, 013 and `issues-and-solutions.md` deleted; 009 waits for row 6 |
 | 4 | `ux/design-system.md` (DS) | 031, 014, 012 (style), 028, 034 (accessibility), 035, 015 | |
 | 5 | `ux/app-shell.md` (SHELL) | 052, 005, 006, 017, 001 (safe areas) | |
 | 6 | `design/account.md` (ACCOUNT) + `ux/onboarding.md` (ONBOARD) | 002, 009 (delete), 010, 016, 034 (welcome) | |
@@ -72,4 +72,4 @@ A row's split may change while writing (a doc over 300 lines splits); update the
 
 ## Where it stopped
 
-Rows 1 and 2 are done. Next: row 3 (`tech/frontend.md`).
+Rows 1 to 3 are done. Next: row 4 (`ux/design-system.md`).

@@ -113,7 +113,7 @@ export default function AppShell({
   const date = menu?.player.date;
   const gold = menu?.gold;
 
-  // The shell is pinned to the web view's edges and never given its own height (spec 001, AC-14).
+  // The shell is pinned to the web view's edges and never given its own height (docs/tech/frontend.md FE-8).
   return (
     <div className="fixed inset-0 mx-auto flex w-full max-w-[440px] flex-col bg-cream text-bark shadow-xl">
       <header className="border-b border-bark/10 bg-cream">

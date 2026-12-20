@@ -8,8 +8,7 @@ import {
 } from "../../src/sw/logic";
 import { makeCaches, navRequest } from "../helpers/fakeCaches";
 
-// Covers docs/specs/001-mobile-pwa.md, AC-5 and rule 6 (service worker caches the app shell,
-// never /api/*).
+// docs/tech/frontend.md FE-12: the service worker caches the app shell, never /api/*.
 
 const ORIGIN = "https://game.test";
 const ok = (body = "ok") => new Response(body, { status: 200 });
@@ -20,7 +19,7 @@ function deps(fetchImpl: (req: Request) => Promise<Response>) {
   return { caches, fetchMock, d: { caches, fetch: fetchMock } };
 }
 
-describe("AC-5: shouldHandle", () => {
+describe("FE-12: shouldHandle", () => {
   it("handles same-origin GET requests for pages and files", () => {
     expect(shouldHandle(new Request(`${ORIGIN}/`), ORIGIN)).toBe(true);
     expect(shouldHandle(new Request(`${ORIGIN}/assets/app.js`), ORIGIN)).toBe(true);
@@ -46,7 +45,7 @@ describe("AC-5: shouldHandle", () => {
   });
 });
 
-describe("AC-5: navigations (network first, app shell fallback)", () => {
+describe("FE-12: navigations (network first, app shell fallback)", () => {
   it("returns the network page and keeps a copy as the app shell", async () => {
     const { caches, d } = deps(async () => ok("fresh"));
     const res = await handleRequest(navRequest(`${ORIGIN}/farm`), d);
@@ -86,7 +85,7 @@ describe("AC-5: navigations (network first, app shell fallback)", () => {
   });
 });
 
-describe("AC-5: built assets (cache first)", () => {
+describe("FE-12: built assets (cache first)", () => {
   it("fetches once, then serves from cache", async () => {
     const { fetchMock, d } = deps(async () => ok("js"));
     const req = () => new Request(`${ORIGIN}/assets/app-abc123.js`);
@@ -112,7 +111,7 @@ describe("AC-5: built assets (cache first)", () => {
   });
 });
 
-describe("AC-5: other files such as icons and the manifest (network first)", () => {
+describe("FE-12: other files such as icons and the manifest (network first)", () => {
   it("returns the fresh file and caches it", async () => {
     const { caches, d } = deps(async () => ok("manifest-v1"));
     const res = await handleRequest(new Request(`${ORIGIN}/manifest.json`), d);
@@ -150,7 +149,7 @@ describe("AC-5: other files such as icons and the manifest (network first)", () 
   });
 });
 
-describe("cleanupOldCaches", () => {
+describe("FE-12: cleanupOldCaches", () => {
   it("deletes every cache except the current one", async () => {
     const caches = makeCaches();
     await caches.open("peachy-shell-v0");

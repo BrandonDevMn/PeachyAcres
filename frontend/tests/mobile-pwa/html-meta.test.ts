@@ -2,14 +2,14 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Covers docs/specs/001-mobile-pwa.md, AC-2.
+// docs/tech/frontend.md FE-2.
 
 const html = readFileSync(path.resolve(import.meta.dirname, "../../index.html"), "utf8");
 const doc = new DOMParser().parseFromString(html, "text/html");
 const meta = (name: string) => doc.querySelector(`meta[name="${name}"]`)?.getAttribute("content");
 const link = (rel: string) => doc.querySelector(`link[rel="${rel}"]`)?.getAttribute("href");
 
-describe("AC-2: index.html tags", () => {
+describe("FE-2: index.html tags", () => {
   it("sets a mobile viewport that extends under the Dynamic Island and home indicator", () => {
     const viewport = meta("viewport") ?? "";
     expect(viewport).toContain("width=device-width");

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Covers docs/specs/001-mobile-pwa.md, AC-1.
+// docs/tech/frontend.md FE-1.
 
 const publicDir = path.resolve(import.meta.dirname, "../../public");
 const manifest = JSON.parse(readFileSync(path.join(publicDir, "manifest.json"), "utf8")) as {
@@ -18,7 +18,7 @@ const manifest = JSON.parse(readFileSync(path.join(publicDir, "manifest.json"), 
   icons: { src: string; sizes: string; type: string; purpose?: string }[];
 };
 
-describe("AC-1: web app manifest", () => {
+describe("FE-1: web app manifest", () => {
   it("names the app", () => {
     expect(manifest.name).toBe("Peachy Acres");
     expect(manifest.short_name).toBe("Peachy Acres");

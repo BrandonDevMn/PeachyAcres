@@ -5,13 +5,13 @@ import { BUILD_INFO } from "@shared/build-info";
 import { API_BASE, ClientOutdatedError, OUTDATED_EVENT, apiFetch, getInventory } from "../src/api";
 import App from "../src/App";
 
-// Covers docs/specs/011-api-rules.md, AC-5 and AC-6 (browser side).
+// docs/tech/frontend.md FE-15, FE-16.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("AC-5: every request says which build the page is", () => {
+describe("FE-15, FE-16: every request says which build the page is", () => {
   it("prefixes /api/v1 and sends X-Peachy-Build, keeping other headers", async () => {
     const fetchMock = vi.fn(async () => Response.json({}));
     vi.stubGlobal("fetch", fetchMock);

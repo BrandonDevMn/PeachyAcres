@@ -1,5 +1,5 @@
 // Registers the service worker and tells the app when a new version is waiting.
-// See docs/specs/001-mobile-pwa.md, rule 8 and AC-10.
+// See docs/tech/frontend.md FE-14.
 
 interface WorkerLike {
   state: string;

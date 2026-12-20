@@ -185,7 +185,7 @@ describe("AC-10: already signed in", () => {
 });
 
 describe("api: sign-in calls", () => {
-  it("getSession reads 200 as signed in, 401 as signed out, and throws on other errors", async () => {
+  it("FE-18: getSession reads 200 as signed in, 401 as signed out, and throws on other errors", async () => {
     fakeServer({ signedIn: true });
     await expect(getSession()).resolves.toBe("signedIn");
     fakeServer();

@@ -1,4 +1,4 @@
-// "Can't reach the farm" by default; spec 013 reuses it for "Slow down a little."
+// "Can't reach the farm" by default; FE-17 reuses it for "Slow down a little."
 export default function OfflineScreen({
   onRetry,
   title = "Can't reach the farm",
