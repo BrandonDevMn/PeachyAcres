@@ -78,13 +78,13 @@ select {
   user-select: text;
 }
 
-/* Pixel-art icons (spec 012): every art pixel becomes a sharp block, never blurred. */
+/* Pixel-art icons (docs/ux/design-system.md DS-4): every art pixel becomes a sharp block, never blurred. */
 img[src^="/icons/"] {
   image-rendering: pixelated;
 }
 
 /*
- * iOS-style motion (spec 014). Screens slide in from the right when going deeper and from the
+ * iOS-style motion (docs/ux/design-system.md DS-7). Screens slide in from the right when going deeper and from the
  * left when going back; setup steps rise in gently; pop-ups are sheets that slide up from the
  * bottom. The curve is close to iOS's own.
  */
@@ -129,7 +129,7 @@ img[src^="/icons/"] {
 .nav-slide { transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
 .nav-fade { transition: opacity 0.3s ease-out; }
 
-/* Tap feedback (spec 014 rule 5): pressed controls dim and shrink a little, like iOS. */
+/* Tap feedback (DS-8): pressed controls dim and shrink a little, like iOS. */
 button,
 a {
   transition: transform 0.1s ease-out, opacity 0.1s ease-out;
@@ -140,7 +140,7 @@ a:active {
   opacity: 0.8;
 }
 
-/* Reduce Motion (spec 014 rule 6): no slides, only short fades. */
+/* Reduce Motion (DS-12): no slides, only short fades. */
 /* Spec 020: the Trout pond's second frame blinks in and out, and the dice tumble. */
 @keyframes pond-flip {
   0%,

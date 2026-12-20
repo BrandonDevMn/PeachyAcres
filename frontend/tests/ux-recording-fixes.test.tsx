@@ -42,7 +42,7 @@ function gameServer({ energy = 100, slots = [thirsty, ...[2, 3, 4, 5, 6, 7, 8, 9
   );
 }
 
-describe("AC-1: toasts at the top", () => {
+describe("DS-11: toasts at the top", () => {
   it("sit in the content's top, under the HUD", async () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
     gameServer();
@@ -56,7 +56,7 @@ describe("AC-1: toasts at the top", () => {
   });
 });
 
-describe("AC-2: watering with no energy", () => {
+describe("DS-14: watering with no energy", () => {
   it("Water all and the sheet's Water are greyed out with the line", async () => {
     gameServer({ energy: 0 });
     render(<FieldScreen date={dateFromDayCount(0)} energy={0} onStats={() => {}} onOffline={() => {}} />);
@@ -78,7 +78,7 @@ describe("AC-2: watering with no energy", () => {
   });
 });
 
-describe("AC-3: no flash on return", () => {
+describe("DS-15: no flash on return", () => {
   it("the farm shows the remembered field at once, buttons waiting for the fresh one", async () => {
     gameServer();
     const first = render(<FieldScreen date={dateFromDayCount(0)} energy={50} onStats={() => {}} onOffline={() => {}} />);

@@ -38,6 +38,9 @@ request, the user gets the art made and sends a zip, and Claude imports it.
    `import-scene-panels.py` or `import-panel-art.py`.
 5. If the user sent a CHARACTER.md, its lines go verbatim into the code file the design doc names.
 
+Scenes are 256 × 240 (one frame each, up to 64 colours); when an artist sends tall panels,
+`import-scene-panels.py` cuts a 256 × 240 window from each.
+
 The `draw-*.py` scripts are history from before this rule: don't run them to make new art.
 
 ## Ideas / not now

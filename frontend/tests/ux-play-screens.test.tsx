@@ -147,7 +147,7 @@ describe("AC-4: one steady button", () => {
   });
 });
 
-describe("AC-5: what to do when you can't", () => {
+describe("DS-14: what to do when you can't", () => {
   it("out of energy: Go to your farm", async () => {
     activityServer([POLE]);
     const onGo = vi.fn();
@@ -245,7 +245,7 @@ describe("AC-6: the farm banner", () => {
 });
 
 describe("AC-7: each slot's state", () => {
-  it("has a badge and a label; ripe ones have a gold ring", async () => {
+  it("DS-18: has a badge and a label; ripe ones have a gold ring", async () => {
     farm(tenWith(growing(2), growing(3, { wateredToday: true }), growing(4, { ripe: true, wateredDays: 10 })));
     const states = within(await screen.findByRole("list", { name: "Field" }))
       .getAllByRole("button")
@@ -333,7 +333,7 @@ describe("AC-8: the slot's sheet", () => {
   });
 });
 
-describe("AC-10: toasts", () => {
+describe("DS-11, DS-12: toasts", () => {
   it("show one note, read politely, for about 2 seconds", () => {
     vi.useFakeTimers();
     const onDone = vi.fn();

@@ -30,7 +30,7 @@ function reduceMotion(on: boolean) {
   vi.stubGlobal("matchMedia", (q: string) => ({ matches: on && q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
 }
 
-describe("AC-1: the frames play in order, 250 ms each, then the result", () => {
+describe("DS-9: the frames play in order, 250 ms each, then the result", () => {
   it.each([
     ["fishing", "/api/v1/me/fishing/casts", () => fishingAt(pondFor("sprong")), "cast", /Cast your line/],
     ["mining", "/api/v1/me/mining/swings", () => miningAt(tunnelFor("sprong")), "swing", /Swing your pickaxe/],
@@ -55,7 +55,7 @@ describe("AC-1: the frames play in order, 250 ms each, then the result", () => {
   });
 });
 
-describe("AC-2: Reduce Motion", () => {
+describe("DS-9, DS-12: Reduce Motion", () => {
   it("no frames play", async () => {
     reduceMotion(true);
     server("/api/v1/me/mining/swings", null);
@@ -67,7 +67,7 @@ describe("AC-2: Reduce Motion", () => {
   });
 });
 
-describe("AC-3: the frames are icons, preloaded", () => {
+describe("DS-6, DS-9: the frames are icons, preloaded", () => {
   it("all eight", () => {
     const frames = ["cast", "swing"].flatMap((k) => [1, 2, 3, 4].map((n) => `anim-${k}-${n}`));
     expect(ALL_ICONS).toEqual(expect.arrayContaining(frames));

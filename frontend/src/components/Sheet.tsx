@@ -1,6 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 
-// An iOS-style sheet (spec 014 rule 4): slides up from the bottom over a fading backdrop, and
+// An iOS-style sheet (docs/ux/design-system.md DS-10): slides up from the bottom over a fading backdrop, and
 // slides down before it goes away. Escape and a tap outside close it, like the old pop-ups.
 
 /** How long the closing slide runs before the sheet is removed. */

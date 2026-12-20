@@ -90,4 +90,6 @@ month. Checked 2026-12-18; verify on Cloudflare's pricing pages before relying o
 ## Ideas / not now
 
 - A staging Worker, or preview builds for branches (open since 2026-12-18).
-- A custom domain; scheduled D1 backups beyond Time Travel; billing alerts before sharing the link.
+- Safety nets (backups beyond Time Travel, cost alerts, staging): none for now, the user's choice
+  (2026-12-18).
+- A custom domain is ruled out: passkeys are tied to the domain (BE-21).

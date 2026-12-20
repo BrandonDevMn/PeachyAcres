@@ -55,7 +55,7 @@ function fakeServer(server: Server = {}) {
 const bar = () => screen.getByRole("banner");
 const screenEl = () => screen.getByTestId("screen");
 
-describe("AC-1: pictures are ready before they are needed", () => {
+describe("DS-6: pictures are ready before they are needed", () => {
   it("preloads every icon once", () => {
     const made: { src: string; decoding: string }[] = [];
     preloadIcons(() => {
@@ -116,7 +116,7 @@ describe("AC-1: pictures are ready before they are needed", () => {
   });
 });
 
-describe("AC-2: fixed size and a placeholder behind every picture", () => {
+describe("DS-5: fixed size and a placeholder behind every picture", () => {
   it("menu, row and tile icons have a size and a peach placeholder; HUD and tab glyphs a size", async () => {
     fakeServer();
     render(<App />);
@@ -147,7 +147,7 @@ describe("AC-2: fixed size and a placeholder behind every picture", () => {
   });
 });
 
-describe("AC-3: no loading screen between steps", () => {
+describe("DS-16: no loading screen between steps", () => {
   it("after Start farming the character screen stays, busy, until the farm screen is ready", async () => {
     let release!: () => void;
     const server: Server = { character: null, farm: null };
@@ -217,7 +217,7 @@ describe("AC-4: the backpack opens filled", () => {
   });
 });
 
-describe("AC-5: iOS-style slides", () => {
+describe("DS-7: iOS-style slides", () => {
   it("deeper slides in from the right, back from the left, arrival rises in; the title shows at once (bug 2026-12-19)", async () => {
     fakeServer();
     render(<App />);
@@ -242,7 +242,7 @@ describe("AC-5: iOS-style slides", () => {
   });
 });
 
-describe("AC-6: pop-ups are sheets", () => {
+describe("DS-10: pop-ups are sheets", () => {
   it("slides up, and slides down before it goes away", async () => {
     fakeServer();
     render(<App />);
@@ -260,7 +260,7 @@ describe("AC-6: pop-ups are sheets", () => {
   });
 });
 
-describe("AC-7 and AC-8: tap feedback and Reduce Motion", () => {
+describe("DS-8, DS-12: tap feedback and Reduce Motion", () => {
   it("pressed buttons and links dim and shrink a little", () => {
     expect(css).toMatch(/button:active:not\(:disabled\),\s*a:active \{\s*transform: scale\(0\.97\);\s*opacity: 0\.8;/);
   });
@@ -273,7 +273,7 @@ describe("AC-7 and AC-8: tap feedback and Reduce Motion", () => {
   });
 });
 
-describe("AC-10: iOS launch pictures", () => {
+describe("FE-6, DS-16: iOS launch pictures", () => {
   const html = readFileSync(path.resolve(import.meta.dirname, "../index.html"), "utf8");
   const links = [...html.matchAll(/<link rel="apple-touch-startup-image" media="([^"]+)" href="([^"]+)" \/>/g)];
 
@@ -299,7 +299,7 @@ describe("AC-10: iOS launch pictures", () => {
   });
 });
 
-describe("AC-11: the loading screen", () => {
+describe("DS-16: the loading screen", () => {
   it("is full screen with the icon, title, spinner and status text, and no top bar", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
     render(<App />);

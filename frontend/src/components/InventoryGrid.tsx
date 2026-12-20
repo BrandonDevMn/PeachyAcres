@@ -57,7 +57,7 @@ export default function InventoryGrid({
       .catch(() => setPrice(null));
   };
 
-  // Not ready yet: soft placeholder tiles, never a loading text (spec 014 rule 2).
+  // Not ready yet: soft placeholder tiles, never a loading text (DS-16).
   if (!items) {
     return (
       <ul aria-label="Loading your items" aria-busy="true" className="grid grid-cols-3 gap-3">

@@ -13,6 +13,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 
 | Doc | Prefix | What's in it |
 | --- | ------ | ------------ |
+| [ux/design-system.md](ux/design-system.md) | DS | Palette, type, pixel pictures, motion, sheets, toasts, rows, can't-act states, loading, accessibility |
 | [ux/art.md](ux/art.md) | ART | Art folders, asking the user for art, importing a zip |
 
 ## Tech: how it's built

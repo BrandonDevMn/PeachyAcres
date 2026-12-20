@@ -41,7 +41,7 @@ describe("AC-1: the Crossroads after setup", () => {
 });
 
 describe("AC-2: the menu top bar (spec 031's HUD replaced it)", () => {
-  it("the place's name, the info button, no version; your picture is the menu's You (spec 052)", async () => {
+  it("DS-3: the place's name in the rounded font, the info button, no version; your picture is the menu's You (spec 052)", async () => {
     fakeServer();
     render(<App />);
     await screen.findByRole("list", { name: "Paths" });

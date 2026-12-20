@@ -278,7 +278,7 @@ describe("AC-7: action screens", () => {
   });
 });
 
-describe("AC-8: dense rows", () => {
+describe("DS-13: dense rows", () => {
   it("40 px pictures, at least 44 pt tall, one truncated line, an optional badge", () => {
     render(<MenuItemRow iconSrc="/icons/menu-mailbox.png" name="Mailbox" description="No new letters" onClick={() => {}} />);
     const row = screen.getByRole("button", { name: /Mailbox/ });

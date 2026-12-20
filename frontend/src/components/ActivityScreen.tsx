@@ -15,7 +15,7 @@ import type { Toast } from "./Toasts";
 
 /** Energy one go costs (the server decides; this only greys out the button early). */
 export const ACT_ENERGY = 10;
-/** How long each animation frame shows (spec 028 rule 2). */
+/** How long each animation frame shows (DS-9). */
 export const FRAME_MS = 250;
 /** How long the cast or swing lasts before the result shows: four frames. */
 export const MOTION_MS = 4 * FRAME_MS;
@@ -66,7 +66,7 @@ export default function ActivityScreen({
 }) {
   const [items, setItems] = useState<InventoryItem[] | null>(known);
   const [moving, setMoving] = useState(false);
-  // Which frame of the animation shows; null with Reduce Motion (spec 028 rule 4).
+  // Which frame of the animation shows; null with Reduce Motion (DS-12).
   const [frame, setFrame] = useState<number | null>(null);
   const [shown, setShown] = useState<Shown>(null);
   const alive = useRef(true);

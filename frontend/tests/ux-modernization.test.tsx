@@ -62,7 +62,7 @@ async function atCrossroads(opts: Parameters<typeof fakeServer>[0] = {}) {
   return fetchMock;
 }
 
-describe("AC-1: the palette", () => {
+describe("DS-1, DS-2: the palette", () => {
   const css = readFileSync(path.resolve(import.meta.dirname, "../src/index.css"), "utf8");
   const token = (name: string) => new RegExp(`--color-${name}: (#[0-9a-f]{6});`).exec(css)![1]!;
   const luminance = (hex: string) => {
@@ -186,7 +186,7 @@ describe("AC-8: motion and VoiceOver", () => {
     expect(css).toMatch(/\.screen-fade \{ animation: peachy-fade-in 0\.15s/);
   });
 
-  it("tiles read as where they go, with what's there as the description", async () => {
+  it("DS-19: tiles read as where they go, with what's there as the description", async () => {
     await atCrossroads();
     expect(screen.getByRole("button", { name: "Go mining" })).toHaveAccessibleDescription("Sproutstone Tunnel");
     expect(screen.getByRole("button", { name: "Go to Peachyville" })).toHaveAccessibleDescription("Visit the shops");

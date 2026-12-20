@@ -25,7 +25,7 @@ function pngInfo(file: string) {
   return { width, height, colourType, paletteColours };
 }
 
-describe("AC-1: one folder, one list", () => {
+describe("DS-4: one folder, one list", () => {
   it("has exactly one icon file per listed icon", () => {
     expect(ALL_ICONS).toHaveLength(164); // + the admin icon (spec 057); // + 2 Cavaliers, 3 dog beds and 2 Dogs icons (spec 056); // + 6 skills (spec 053); + Lola, the casino, slots and blackjack (spec 055); // 72 + 7 farming items, 8 field pictures, Petunia (specs 029, 030) + 16 foraging (specs 037, 038) + 4 Marnie and keepsakes (spec 040) + 12 enemy frames (spec 039) + the Sword (spec 041) + the News Board and blessing (spec 042) + Bonnie, the center, the mailbox, the letter and 3 medals (spec 043) + Walter, the barn, stall and trough (spec 045) + Daisy, the cow, the full trough, pail, feed and milk (spec 048) + the coop, chicken, egg, nest and coop troughs (spec 050)
     expect(readdirSync(iconsDir).sort()).toEqual(ALL_ICONS.map((id) => `${id}.png`).sort());
@@ -49,14 +49,14 @@ describe("AC-1: one folder, one list", () => {
   });
 });
 
-describe("AC-3: crisp scaling", () => {
+describe("DS-4: crisp scaling", () => {
   it("draws every /icons/ image with image-rendering: pixelated", () => {
     const css = readFileSync(path.resolve(import.meta.dirname, "../src/index.css"), "utf8");
     expect(css).toMatch(/img\[src\^="\/icons\/"\]\s*\{[^}]*image-rendering:\s*pixelated/);
   });
 });
 
-describe("AC-5: old images removed in the follow-up release", () => {
+describe("the old image folders are gone", () => {
   it.each(["characters", "farms", "items", "menus"])("public/%s is gone", (dir) => {
     expect(existsSync(path.join(publicDir, dir))).toBe(false);
   });

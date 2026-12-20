@@ -143,29 +143,6 @@ Newest first. Format: what we chose, why, and what we rejected.
   across their statements, like sales.
 - New rule from the user: Claude never draws or generates images (how-we-work.md).
 
-## 2026-12-18: Second art delivery; spec 028 built
-
-- The artist sent all five sheets exactly on the template (4x pixel grid, 32 colours). Imported
-  sheets 1-4 (72 icons). The user kept the painted 256 x 240 scenes over the new 128 x 120
-  two-frame ones (sharper; no ripple).
-- Spec 028 had waited for the art: the cast and swing now play the artist's four frames.
-
-## 2026-12-18: First art from the user's artist
-
-- Sheets 1 (places) and 2 (characters) came back in the template's grid and imported cleanly.
-- Scenes came back as eight tall panels (one frame each), not the two-frame template. Imported
-  with `import-scene-panels.py`: a 256 x 240 window per panel (ponds from 36% down, tunnels from
-  28%), 64 colours, frame 2 = frame 1. Scenes moved from 128 x 120 to 256 x 240 to keep detail.
-
-## 2026-12-18: Art kit for an outside artist
-
-- The user will have another AI draw the art. Claude made `docs/art/brief.md` (style, rules, a
-  line per picture) and five sheets (template on magenta + current art), from
-  `frontend/scripts/art_sheets.py` / `make-art-sheets.py`. `import-art-sheet.py` slices a
-  finished sheet back (any uniform size; magenta keyed out; empty squares skipped). Round trip
-  tested with today's art.
-- Spec 028 (animation frames separate from icons) waits for that art; no placeholder frames.
-
 ## 2026-12-18: Spec 027 tools in the shops
 
 - User: Gill sells fishing poles, Rocky pickaxes; the starter is free if you have none, and you
@@ -253,36 +230,6 @@ Newest first. Format: what we chose, why, and what we rejected.
   referral codes, nothing about the player). Copy fallback where there's no share sheet.
 - Farm row first on the Crossroads, "Your home and fields", the farm's own picture; the farm menu
   takes its title and icon from the farm (`farmMenu()`), loaded with the player at start.
-
-## 2026-12-18: Spec 014 UX polish
-
-- From the user's screen recordings: icons popped in (fetched per screen, never cached), loading text
-  flashed between steps, screens jumped. Fixes: preload all icons at start; service worker keeps
-  icons cache-first in a per-build cache (`peachy-icons-<commit>`, set by a Vite define because the
-  service worker must not import shared modules); setup steps keep the current screen busy instead
-  of a loading screen; inventory prefetched on your page; iOS-style CSS slides (push/pop by menu
-  depth), sheets for pop-ups, press feedback, Reduce Motion fades.
-- Launch: iOS launch pictures per iPhone size plus a matching full-screen loading screen that waits
-  up to 1.5 s for icons (user asked for a professional loading page with the app icon).
-- Edge-swipe-back: later, its own spec (user's choice).
-- External links in the installed iPhone app open in iOS's Safari panel (✕ to return, compass for
-  full Safari). Web apps can't change that; the user saw it on the device.
-
-## 2026-12-18: Queue review answers
-
-- Issue 001 closed: the peach strip looks right on the user's iPhone.
-- Rate limits: yes, now (spec 013). Sign-in limited per IP address, counted by Cloudflare and never
-  stored; signed-in requests per farm.
-- Deployment safety nets (backups, cost alerts, staging): none for now (user's choice).
-- First gameplay: "we'll get there"; don't start it until the user asks.
-
-## 2026-12-18: Spec 012 pixel-art icons
-
-- 48 x 48 palette PNGs (at most 32 colours), shown with `image-rendering: pixelated`, for every
-  in-game icon including farms (user's choice). PNG over SVG (smaller and easier to edit for pixel art).
-- Automatic conversion from the old art; hand-made art in `frontend/art/pixel/` wins. Crossroads and
-  Peachyville marked for redrawing (Claude's call; the user said "whatever you think is best").
-- Old image folders kept for one release so old cached pages keep working; delete them next.
 
 ## 2026-12-18: Spec 009 settings, build stamps instead of version numbers
 

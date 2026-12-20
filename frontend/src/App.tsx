@@ -126,7 +126,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [editingFarm, setEditingFarm] = useState(false);
   // Spec 052: one page at a time; Back goes to its parent.
   const [page, setPage] = useState<Page>("crossroads");
-  // Which way the last menu change went: iOS-style slides (spec 014 rule 3), a crossfade for
+  // Which way the last menu change went: iOS-style slides (DS-7), a crossfade for
   // Home and the ☰ menu (spec 052 rule 9).
   const [direction, setDirection] = useState<"push" | "pop" | "fade">("push");
   // Spec 031 rules 3 and 7: Gold for the HUD, and the field and backpack for the Crossroads.
@@ -259,7 +259,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     setAttempt((n) => n + 1);
   };
 
-  // Moving on after sign-in or a setup step (spec 014 rule 2): the current screen stays, its
+  // Moving on after sign-in or a setup step (DS-16): the current screen stays, its
   // button busy, until the next one is ready. No loading screen in between.
   const advance = () => setAttempt((n) => n + 1);
 
@@ -267,7 +267,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // Home and the ☰ menu jump there with a crossfade (spec 052 rule 9).
   const go = (next: Page, jump = false) => {
     setDirection(jump ? "fade" : depth(next) > depth(page) ? "push" : "pop");
-    if (next === "inventory") prefetchInventory(); // spec 014 rule 2: the backpack opens filled
+    if (next === "inventory") prefetchInventory(); // DS-16: the backpack opens filled
     setPage(next);
   };
   const jump = (next: Page) => go(next, true);
@@ -432,7 +432,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     : undefined;
   const month = player?.date?.month ?? "sprong";
 
-  // Each screen gets its entrance (spec 014 rule 3): menu to menu slides by direction, anything
+  // Each screen gets its entrance (DS-7): menu to menu slides by direction, anything
   // else (setup steps, first arrival at the Crossroads) rises in gently. Decided once per screen,
   // so later re-renders never restart the animation.
   const screenKey = inMenu ? `menu-${page}` : status;
@@ -442,7 +442,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     motionRef.current = { key: screenKey, cls: inMenu && fromMenu ? `screen-${direction}` : "screen-step" };
   }
 
-  // Cold start (spec 014 rule 7): the full-screen loading screen, until the first screen is ready
+  // Cold start (DS-16): the full-screen loading screen, until the first screen is ready
   // and the icons have loaded.
   if (status === "checking" || (!iconsReady && status !== "offline" && status !== "outdated" && status !== "slowDown")) {
     return <LoadingScreen />;
@@ -931,7 +931,7 @@ export const LEVEL_UP_MS = 2500;
 export const NIGHT_MS = 2000;
 export const CALM_NIGHT_MS = 600;
 
-/** How deep a menu page is: the Crossroads is 0, your page 1, Inventory 2 (spec 014). */
+/** How deep a menu page is: the Crossroads is 0, your page 1, Inventory 2 (DS-7). */
 function depth(page: Page): number {
   const parent = PAGES[page].parent;
   return parent ? depth(parent) + 1 : 0;

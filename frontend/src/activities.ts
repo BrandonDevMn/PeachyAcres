@@ -34,7 +34,7 @@ export interface Activity {
   goes: string;
   /** Who hands out the free starter tool (spec 027), for the no-tool help (spec 032 rule 5). */
   giver: { page: Page; label: string };
-  /** The animation's frames, in order (spec 028). */
+  /** The animation's frames, in order (DS-9). */
   frames: readonly AnimIcon[];
   button: string;
   busy: string;

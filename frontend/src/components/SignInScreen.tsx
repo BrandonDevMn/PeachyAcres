@@ -40,7 +40,7 @@ export default function SignInScreen({ onSignedIn, onOffline }: { onSignedIn: ()
     } catch (error) {
       outcome = outcomeOf(error);
     }
-    // On success the buttons stay busy until the next screen takes over (spec 014 rule 2).
+    // On success the buttons stay busy until the next screen takes over (DS-16).
     if (outcome === "ok") {
       onSignedIn();
       return;

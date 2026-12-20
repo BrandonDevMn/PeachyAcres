@@ -1,6 +1,6 @@
 import Sheet from "./Sheet";
 
-// The menu-info pop-up, docs/specs/006-player-page-menu-info.md, shown as a sheet (spec 014).
+// The menu-info pop-up, docs/specs/006-player-page-menu-info.md, shown as a sheet (DS-10).
 // Closes with "Got it", a tap outside, or Escape.
 export default function InfoDialog({ title, text, onClose }: { title: string; text: string; onClose: () => void }) {
   return (

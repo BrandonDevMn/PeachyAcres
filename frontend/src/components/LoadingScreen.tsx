@@ -1,4 +1,4 @@
-// The loading screen on a cold start (docs/specs/014-ux-polish.md rule 7). It matches the iOS
+// The loading screen on a cold start (docs/ux/design-system.md DS-16). It matches the iOS
 // launch picture: full-screen peach with the app icon, so opening the game looks like one step.
 export default function LoadingScreen() {
   return (

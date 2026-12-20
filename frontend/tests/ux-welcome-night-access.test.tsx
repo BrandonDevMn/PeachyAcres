@@ -186,7 +186,7 @@ describe("AC-5: the morning", () => {
   });
 });
 
-describe("AC-6: focus you can see", () => {
+describe("DS-17: focus you can see", () => {
   it("a terracotta outline on keyboard focus", () => {
     const css = readFileSync(path.resolve(import.meta.dirname, "../src/index.css"), "utf8");
     expect(css).toMatch(/:focus-visible \{\s*outline: 3px solid var\(--color-peach-600\);\s*outline-offset: 2px;/);
