@@ -14,9 +14,9 @@ user's original files (said by the user 2026-12-18).
 - Today: 33 in-game icons (6 menus, 2 items, 4 farms, 21 characters) cut from large images by
   hand-tuned scripts into 216 to 432 px PNGs, about 80 to 140 KB each, about 4 MB in all. They are
   smooth images made to look pixelated, so they blur when scaled.
-- Comparison (`docs/specs/art/012-icon-comparison.png`): automatic conversion gives 2 KB (32 grid)
+- Comparison (`docs/art/reference/012-icon-comparison.png`): automatic conversion gives 2 KB (32 grid)
   or 4 to 5 KB (48 grid) per icon. Simple subjects convert well; busy scenes go muddy, worst at 32.
-- All 33 converted to 48 x 48: `docs/specs/art/012-all-icons-48.png`.
+- All 33 converted to 48 x 48: `docs/art/reference/012-all-icons-48.png`.
 - Decided with the user: store as PNG, not SVG (pixel art as SVG is bigger and harder to edit).
 
 ## Rules

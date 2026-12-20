@@ -1,7 +1,9 @@
-# Specs
+# Specs (being replaced)
 
-Specs are the source of truth for how Peachy Acres behaves. Code and tests follow the spec,
-never the other way around. If the game design changes, the spec changes first.
+**These old specs are being moved into reference docs by change 058**
+(`docs/changes/058-docs-restructure.md`). A spec is deleted once every part of it has moved.
+Until then, a spec still here holds rules not yet moved; where a reference doc covers a system,
+the reference doc wins. Don't write new specs: new work is a change file in `docs/changes/`.
 
 ## Status legend
 

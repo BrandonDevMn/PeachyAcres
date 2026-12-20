@@ -12,7 +12,7 @@ Split from the first draft of spec 009 at the user's request.
 
 ## Decided with the user (2026-12-18)
 
-- Profile is a row on your page, icon `docs/specs/art/009-profile-badge-reference.png`.
+- Profile is a row on your page, icon `docs/art/reference/009-profile-badge-reference.png`.
 - In it the player can change their user name and character icon.
 
 ## Rules

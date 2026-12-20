@@ -14,7 +14,7 @@ fishing pole.
 ## Decided with the user (2026-12-18)
 
 - The inventory lives on the player page. Its icon is the backpack
-  (`docs/specs/art/008-inventory-backpack-reference.png`).
+  (`docs/art/reference/008-inventory-backpack-reference.png`).
 - After character creation the player has two things in their inventory: 10 gold
   (`008-gold-reference.png`, a gold coin with a sprout) and a fishing pole
   (`008-fishing-pole-reference.png`).

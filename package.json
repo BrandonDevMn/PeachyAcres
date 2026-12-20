@@ -14,7 +14,8 @@
     "test:coverage": "npm run test:coverage --workspaces",
     "typecheck": "npm run typecheck --workspaces",
     "db:migrate:local": "npm run db:migrate:local --workspace backend",
-    "deploy": "node scripts/write-build-info.mjs && npm run build --workspace frontend && npm run deploy --workspace backend"
+    "deploy": "node scripts/write-build-info.mjs && npm run build --workspace frontend && npm run deploy --workspace backend",
+    "docs:check": "node scripts/check-docs.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.2.0"

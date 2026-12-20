@@ -11,7 +11,7 @@ menu that says "Coming soon" for now.
 ## Decided with the user (2026-12-18)
 
 - First Crossroads item: something like "Go to Peachyville", with the Peachyville icon
-  (`docs/specs/art/007-peachyville-icon-reference.png`: a town square with a fountain, a town hall
+  (`docs/art/reference/007-peachyville-icon-reference.png`: a town square with a fountain, a town hall
   with a bell tower and clock, a fruit shop, a tavern, a notice board, a market cart).
 - It opens the Peachyville menu, which shows "Coming soon".
 - **Menu items are rows:** icon, name, and one line of description. This is the pattern for all

@@ -20,7 +20,7 @@ now it is empty and says "Coming soon".
 - Top right: the icon of the menu the player is in.
 - The main menu is called the Crossroads. Its icon: a signpost at a dirt crossroads with fences,
   a tree, a lantern post, sunflowers, berries and a barrel
-  (`docs/specs/art/005-crossroads-icon-reference.png`).
+  (`docs/art/reference/005-crossroads-icon-reference.png`).
 - The Crossroads starts empty with a "Coming soon" message.
 - It replaces the "The farm is open!" placeholder after sign-in and setup.
 - **Middle of the top bar:** "Peachy Acres" in small text, with the menu's name ("Crossroads")

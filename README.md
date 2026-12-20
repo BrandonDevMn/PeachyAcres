@@ -8,7 +8,7 @@ with D1 as the database.
 
 | Folder      | What lives there                                              |
 | ----------- | ------------------------------------------------------------- |
-| `docs/`     | Documentation. `docs/specs/` is the source of truth.          |
+| `docs/`     | Documentation. Start at `docs/INDEX.md`; reference docs are the source of truth. |
 | `frontend/` | React + Vite + Tailwind game UI, with tests in `frontend/tests` |
 | `backend/`  | Hono Worker, D1 schema and migrations, tests in `backend/tests` |
 
@@ -33,8 +33,8 @@ npm run db:migrate:remote
 npm run deploy
 ```
 
-Full plan, release checklist, and open questions: [docs/deployment.md](docs/deployment.md).
+How releases work (a push to `main` deploys): [docs/tech/deploy.md](docs/tech/deploy.md).
 
 ## How we work
 
-See [CLAUDE.md](CLAUDE.md). In short: spec first, tests first, high coverage.
+See [CLAUDE.md](CLAUDE.md). In short: agree a change file first, tests first, high coverage.

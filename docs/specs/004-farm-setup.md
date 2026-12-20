@@ -12,7 +12,7 @@ generated farm name and a farm icon picked from a preset list.
 
 - Comes after character creation, before the game.
 - The farm gets a randomly generated name.
-- The player picks a farm icon. Style reference: `docs/specs/art/004-farm-icons-reference.png`
+- The player picks a farm icon. Style reference: `docs/art/reference/004-farm-icons-reference.png`
   (4 pixel-art farms: a cottage with windmill and sunflowers, a futuristic dome farm with solar
   panels and a robot arm, a stilt hut in a swamp with a boat and mushrooms, a desert adobe with
   palms and cacti).

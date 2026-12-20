@@ -1,104 +1,114 @@
 # Peachy Acres: working agreement
 
-A menu-based farming RPG (Farm RPG / Stardew style) that runs in the browser on Cloudflare.
-Read this file at the start of every session. These rules are not optional.
+A menu-based farming RPG (Farm RPG / Stardew style), played as an installed PWA on the user's
+iPhone. One Cloudflare Worker serves a Hono API (D1 via Drizzle) and a React + Vite + Tailwind
+frontend. These rules are not optional.
 
-## Memory: `docs/ai-notes/`
+## Start of every session (read only these)
 
-Do not use Claude's memory feature. Everything worth remembering goes in `docs/ai-notes/`.
-Read it at the start of every session and update it often, in the same commit as the work:
+1. This file.
+2. [`docs/handoff.md`](docs/handoff.md): what's next and what's waiting on the user.
+3. [`docs/INDEX.md`](docs/INDEX.md): one line per doc. Then open **only** the docs the task needs.
+4. List `docs/changes/`: every file there is work in flight (Draft or Approved).
 
-- `how-we-work.md`: preferences and working agreements
-- `decisions.md`: choices we made and why
-- `issues-and-solutions.md`: tooling problems and what fixed them
-- `bugs.md`: game bugs, with cause, test, and fix
-- `handoff.md`: where the project stands and what to do next (read this first)
+Then tell the user in one or two sentences where things stand. Don't read the other docs, old
+code, or every test up front: open them when the task touches them.
 
-Open problems that span sessions live in `docs/issues/` (one file each, index in
-`docs/issues/README.md`). **At the start of every session, read `docs/ai-notes/handoff.md`,
-the rest of `docs/ai-notes/`, and every open issue in `docs/issues/`**, then tell the user in
-one or two sentences where things stand. At the end of a session, update `handoff.md` and any
-issue you worked on.
+## Where things are written
 
-Specs are written together with the user. Never invent game rules and treat them as decided.
+| What | Where |
+| ---- | ----- |
+| How the game works now: rules, items, townspeople, their lines | `docs/design/<system>.md` |
+| How it looks and feels: components, screens, flows | `docs/ux/*.md` |
+| How it's built: architecture, API rules, gotchas, deploying | `docs/tech/*.md` |
+| Every number (prices, odds, XP, costs) | `backend/src/shared/balance.ts`, nowhere else |
+| A proposed or in-progress change | `docs/changes/NNN-name.md` |
+| Open problems spanning sessions | `docs/issues/` |
+| What's next | `docs/handoff.md` |
 
-## Stack
+- **The reference docs (`design/`, `ux/`, `tech/`) describe the game as it is now.** They are the
+  source of truth. Never write history in them ("used to", "spec 020 said"): git has history.
+- **Every rule has a stable ID** (`FISH-3`), written `- **FISH-3** …`. IDs are never reused or
+  renumbered; a removed rule's ID is retired. Each doc names its prefix at the top.
+- **The why sits next to the rule**: an indented `*Why:* …` line, only where a future session
+  might otherwise "fix" it. Ideas we decided against or postponed go in the doc's last section,
+  "Ideas / not now".
+- **Numbers live only in `balance.ts`.** Docs refer to them by name (`balance.fishing.energy`),
+  so they can't drift. Townspeople's lines live in the code files the doc names, verbatim.
+- **Rules no test can check** are tagged: `(device)` for what only the phone shows (listed in the
+  handoff until checked), `(manual)` for things done by hand, like release steps.
+- **Each doc stays under 300 lines.** Split it when it grows (a test fails otherwise).
+- **`docs/INDEX.md` lists every reference doc** (a test fails otherwise).
+- Templates: `docs/templates/`.
+- **Until change 058 is finished**, systems not yet moved still live in the old `docs/specs/`
+  and `docs/ai-notes/`. Its checklist (`docs/changes/058-docs-restructure.md`) says which.
 
-- **Frontend** (`frontend/`): React + Vite + TypeScript + Tailwind CSS. Tests in `frontend/tests`.
-- **Backend** (`backend/`): Hono on Cloudflare Workers, D1 (SQLite) with Drizzle. Tests in `backend/tests`.
-- **Deploy**: one Worker serves the API and the built frontend (`frontend/dist`) as static assets.
-- **Tests**: Vitest in both packages. Backend tests run in the Workers runtime with a real local D1.
-- **Docs**: `docs/`. Specs live in `docs/specs/` and are the source of truth.
+## Working with the user (Brandon)
+
+- **Questions one at a time**, with the multiple-choice question tool where possible. Push back,
+  point out conflicts and edge cases. "hold on" means stop now and wait.
+- **Game rules are the user's.** Never invent a rule or number and treat it as decided. Numbers
+  the user leaves to Claude ("you pick for now") are marked in `balance.ts` as Claude's pick.
+- **Townspeople are the user's.** For a new character, give one copy-paste prompt (name in the
+  "First McSomething" style, bio, one-line town description, greetings, situational lines, art
+  request). Use their words verbatim; where they gave no line, say something factual instead.
+- **Never draw or generate images.** Write an art request as one copy-paste block; the user
+  sends a zip. Pipeline: [`docs/ux/art.md`](docs/ux/art.md).
+- **Don't change code when the user only asks a question.** Answer, propose, wait for "do it".
+- **Ask before deleting code** the user didn't mention.
+- **The user tests on a real iPhone**; the sandbox can't open the live site. After a change only
+  the phone can confirm, ask for a screenshot and say exactly what to look for. Don't explain away
+  something odd in a screenshot: say what you don't know.
+- **Text between tool calls may not reach the user.** Put questions and anything they must read
+  in the final reply or a message tool.
+- **Commit and push to `main` after every approved change**, without being asked. A push is a
+  release: read [`docs/tech/deploy.md`](docs/tech/deploy.md) first (migrations go live before
+  the code). One commit per change or bug.
+- **No personal data**: no PII, passwords or card numbers. Passkeys only. IPs are only
+  rate-limit keys, never stored.
+- Don't use Claude's memory feature. Anything worth remembering goes in the docs above.
+
+## Change workflow (features and rule changes)
+
+1. Write `docs/changes/NNN-name.md` from the template (next number after the highest used, in
+   `docs/changes/` or git history). Status **Draft**. One file per feature, game and UI together.
+   Write new or changed rules exactly as they will read in the reference doc, with their IDs.
+2. Push back and ask questions until the user approves. Status **Approved**. No code before this.
+3. Run the full suite to confirm we start green.
+4. Write the tests (citing rule IDs), then the code.
+5. In the **same commit**: update the reference docs, put new numbers in `balance.ts`, delete the
+   change file. `main` never has code and docs that disagree.
+6. Rerun the full suite with coverage, push, check the build, report.
+
+If work stops halfway, the change file stays with a "Where it stopped" section.
+
+## Bug workflow (test first)
+
+1. Find the cause. If a rule was unclear or wrong, fix the reference doc (a changed *rule* needs
+   the user's yes).
+2. Write a test that reproduces the bug; watch it fail.
+3. Fix it. Rerun everything. A lesson worth keeping goes next to the rule or in the tech doc's
+   gotchas, not in a log.
 
 ## Architecture rules
 
-- All game rules live on the server. The browser only displays state and sends actions
-  ("plant", "sell"). Never trust the client for prices, timers, drops, or XP.
-- Pure game logic (grow times, prices, XP, drops) goes in `backend/src/game/` as plain
-  functions with no I/O, so it is trivial to test. Routes call into it.
-- Do not tick crops with timers or loops. Store timestamps (for example `planted_at`) and
-  compute state when asked. Always pass "now" in as a parameter so tests can control time.
-- Shared request/response types live in `backend/src/shared/` and are imported by the frontend.
+- All game rules live on the server. The browser displays state and sends actions. Never trust
+  the client for prices, timers, drops or XP.
+- Pure game logic goes in `backend/src/game/` as functions with no I/O. Routes call into it.
+- No ticking. Store timestamps or day counts and compute state when asked. "Now" is always a
+  parameter so tests control time.
+- Shared request/response types and `balance.ts` live in `backend/src/shared/`, imported by both.
+- API rules, isolation and compatibility: [`docs/tech/backend.md`](docs/tech/backend.md). In short:
+  everything under `/api/v1`, the player is the session cookie's farm and nothing else, errors are
+  `{ "error": { "code", "message" } }`, within v1 only add (never remove, rename or retype), and
+  database changes are additive first, removals in a later release.
 
-## API rules (docs/specs/011-api-rules.md)
+## Tests and coverage
 
-- Every endpoint lives under `/api/v1`; the signed-in player's things under `/api/v1/me`.
-- The player is the session cookie's farm, and nothing else: never take a farm, character or
-  session id from the address, query or body. Every new `/api/v1/me` endpoint gets a case in
-  `backend/tests/routes/player-isolation.test.ts` (a test fails until it does). Spec 024.
-- Errors are always `{ "error": { "code", "message" } }` with a stable `code`. Use `apiError()`.
-- 200 read/update, 201 created, 204 deleted, 400/401/403/404/409/426/429/503 as in the spec.
-  Changes from another website's Origin get 403 `forbidden_origin` (spec 024).
-- Every API answer is `Cache-Control: no-store`. The page sends `X-Peachy-Build` on every call
-  (via `apiFetch`); a 426 shows the reload screen, a 429 the slow-down screen (spec 013).
-- Request and response types live in `backend/src/shared/` and are used by both sides.
-
-## Backwards compatibility (installed apps run old pages until they reload)
-
-1. Within v1, only add: new endpoints, new optional request fields, new response fields. Never
-   remove or rename a field, change its type or meaning, or make an optional field required.
-2. A breaking change needs a spec, `/api/v2`, and a written decision on how long v1 stays.
-3. Database changes in two steps: first add (new tables, nullable columns) in a release that works
-   with old and new code; remove only in a later release. Never rename a column in place.
-4. Apply migrations before the code that needs them; old code must keep working on the new schema.
-5. Every endpoint has a test that pins its response shape.
-
-## Feature workflow
-
-1. The user asks for a feature.
-2. Add or update the spec in `docs/specs/` and review it against the existing specs.
-   The spec stays **Draft** until the user approves it.
-3. Push back. Ask questions, gather context, point out conflicts and edge cases.
-   Do not write code before the spec is approved.
-4. Run the full test suite to confirm we start from green.
-5. Write the tests, then make the code changes.
-6. Rerun the full suite with coverage. Report the results.
-
-## Bug workflow (test-driven)
-
-1. Find the cause.
-2. Update the spec if it was unclear or wrong.
-3. Write a test that reproduces the bug. Run it and watch it fail.
-4. Apply the fix.
-5. Rerun the tests. The new test passes and nothing else broke.
-
-Never fix a bug without a failing test first.
-
-## Spec rules
-
-- Format and status legend: `docs/specs/README.md`. Template: `docs/specs/TEMPLATE.md`.
-- Never change a game rule in code without changing the spec first.
-- Name test files after the spec they cover (`farming.test.ts` for `001-farming.md`).
-  Every acceptance criterion maps to at least one test.
-
-## Coverage
-
-Thresholds are enforced in each package's `vitest.config.ts`, so a drop fails the build.
-
-- `backend/src/game/**`: 100%.
-- Everything else, frontend and backend: 90% or higher.
-
-Never lower a threshold or exclude a file to make coverage pass. Write the test instead.
+- Tests cite the rule IDs they check, in the `describe`/`it` name (`"FISH-3: a roll of 51+ …"`).
+  Every rule not tagged `(device)` or `(manual)` has at least one test. `npm run docs:check` lists gaps.
+- Thresholds in each `vitest.config.ts`: `backend/src/game/**` 100%, everything else 90%+.
+  Never lower a threshold or exclude a file. Write the test.
 
 ## Commands
 
@@ -106,14 +116,12 @@ Never lower a threshold or exclude a file to make coverage pass. Write the test 
 npm install
 npm run dev              # API on :8787, web on :5173
 npm test                 # all tests
-npm run test:coverage    # all tests with coverage thresholds
+npm run test:coverage    # all tests with coverage thresholds (what the deploy runs)
 npm run typecheck
-npm run deploy
+npm run docs:check       # index, doc sizes, rules without tests
 ```
 
 ## Conventions
 
-- TypeScript strict mode everywhere. No `any` without a comment explaining why.
-- Database changes go through a new migration in `backend/migrations/`. Never edit an
-  applied migration.
-- Keep commits small and tied to one spec or one bug.
+- TypeScript strict mode. No `any` without a comment explaining why.
+- Schema changes go in a new migration in `backend/migrations/`. Never edit an applied one.

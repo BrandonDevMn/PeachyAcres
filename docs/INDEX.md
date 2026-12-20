@@ -1,0 +1,33 @@
+# Docs index
+
+Read this, then open only what the task needs. Every reference doc is listed here (a test fails
+otherwise). The reference docs describe the game as it is now; numbers live in
+`backend/src/shared/balance.ts`.
+
+## Design: how the game works
+
+| Doc | Prefix | What's in it |
+| --- | ------ | ------------ |
+
+## UX: how it looks and feels
+
+| Doc | Prefix | What's in it |
+| --- | ------ | ------------ |
+| [ux/art.md](ux/art.md) | ART | Art folders, asking the user for art, importing a zip |
+
+## Tech: how it's built
+
+| Doc | Prefix | What's in it |
+| --- | ------ | ------------ |
+| [tech/deploy.md](tech/deploy.md) | DEPLOY | Live ids, releasing, migrations on live, checking the build, rollback |
+| [tech/codebase-map.md](tech/codebase-map.md) | – | Where code lives and the patterns to copy |
+
+## Other
+
+- [handoff.md](handoff.md): what's next, what's waiting on the user.
+- `changes/`: proposals in flight. Template: [templates/change.md](templates/change.md).
+- [issues/README.md](issues/README.md): open problems spanning sessions.
+- `templates/`: design, UX and change templates.
+- `art/`: the artist brief, sheets and reference pictures.
+- Until change 058 is done: the old `specs/`, `ai-notes/` and `ux-handoff/` hold systems not yet
+  moved (see the change's checklist).

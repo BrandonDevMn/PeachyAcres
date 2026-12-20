@@ -13,7 +13,7 @@ Split from the first draft of spec 009 at the user's request; the profile is spe
 
 ## Decided with the user (2026-12-18)
 
-- Settings row below Inventory on your page, icon `docs/specs/art/009-settings-gears-reference.png`.
+- Settings row below Inventory on your page, icon `docs/art/reference/009-settings-gears-reference.png`.
 - Settings contains "Delete my character".
 - Settings also has an **Info page** that shows the frontend and backend version (added by the
   user 2026-12-18).

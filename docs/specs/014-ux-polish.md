@@ -11,7 +11,7 @@ frontend or UX work and asked Claude to lead this (2026-12-18).
 
 ## What the screen recording showed (2026-12-18, iPhone, build 91e2351)
 
-Frames: `docs/specs/art/014-video-popin-frames.png` (10 frames a second at three moments).
+Frames: `docs/art/reference/014-video-popin-frames.png` (10 frames a second at three moments).
 
 1. **Pictures pop in late.** The character grid shows empty boxes, then the pictures arrive in
    bunches over about 0.4 seconds. The inventory tiles show empty boxes before the gold coin and

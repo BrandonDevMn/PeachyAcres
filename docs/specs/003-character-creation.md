@@ -13,7 +13,7 @@ unique on the server, and a profile icon picked from a preset list.
 - Sign-in stays as in spec 002 (two buttons: Create my farm, Sign in).
 - After "Create my farm", the player is walked through creating a character.
 - The character has a server-unique user name and one profile icon from a preset list.
-- Icon style reference: `docs/specs/art/003-profile-icons-reference.png` (24 pixel-art portraits:
+- Icon style reference: `docs/art/reference/003-profile-icons-reference.png` (24 pixel-art portraits:
   robot, farmer, mermaid, knight, witch, wizard, elf archer, vampire, ghost, fairy, bearded
   archer, pirate, princess, viking, gold-helmet soldier, plague doctor, mushroom girl, fox, dryad,
   frog, beekeeper, cactus, hooded rogue, lilac-haired girl).

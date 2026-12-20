@@ -44,7 +44,7 @@ player page. The menu icon (top right) opens a pop-up that explains the menu the
 ## Changes (2026-12-18, v0.13, asked by the user)
 
 - **Your page icon:** the top-right icon on your page is the waving farmer
-  (`docs/specs/art/006-your-page-icon-reference.png`, `frontend/public/menus/your-page.png`), not
+  (`docs/art/reference/006-your-page-icon-reference.png`, `frontend/public/menus/your-page.png`), not
   your character icon. The top-left icon stays your character.
 - **Back is a row, not in the top bar.** On every menu below the Crossroads, the first row of the
   content is the back row: "‹" at the left, the Crossroads icon, "Crossroads" in bold and "Back to

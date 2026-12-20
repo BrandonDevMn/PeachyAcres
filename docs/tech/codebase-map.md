@@ -1,13 +1,14 @@
 # Codebase map
 
-Where things live and the patterns they follow (2026-12-19). For the rules, see
-[`CLAUDE.md`](../../CLAUDE.md); for the state of the project, [`handoff.md`](handoff.md).
+Rule prefix: none (a map, not rules) · Rules: [`CLAUDE.md`](../../CLAUDE.md), [`backend.md`](backend.md)
+
+Where things live and the patterns new code should copy.
 
 ## Layout
 
 ```
 backend/                 Hono API on Cloudflare Workers, D1 via Drizzle
-  migrations/            0001…0016 SQL, applied in order (manually on live; see handoff.md)
+  migrations/            SQL, applied in order (manually on live: deploy.md)
   src/index.ts           createApp(now, randomInt, limiters, battleInt): every route is mounted here
   src/auth/              passkeys (SimpleWebAuthn), sessions (sliding 1-year cookie), rules
   src/db/schema.ts       Drizzle tables (mirror the migrations)
@@ -19,7 +20,7 @@ backend/                 Hono API on Cloudflare Workers, D1 via Drizzle
 frontend/                React + Vite + Tailwind v4 PWA
   src/App.tsx            the app: status, pages, tabs, and every page's content switch
   src/menus.ts           Page type, PAGES (name, ⓘ text, icon, parent = where Back goes), BACK_TO
-  src/components/AppShell.tsx   top bar, footer and the ☰ menu (spec 052); App passes nav items
+  src/components/AppShell.tsx   top bar, footer and the ☰ menu; App passes nav items
   src/api.ts             every call to the server (apiFetch adds X-Peachy-Build)
   src/icons.ts           every icon id; ALL_ICONS must match public/icons exactly (a test checks)
   src/components/        screens and pieces (MenuItemRow, Sheet, ConfirmDialog, NameField, …)
@@ -27,19 +28,21 @@ frontend/                React + Vite + Tailwind v4 PWA
   src/itemInfo.ts        Bag categories, "where it comes from", who buys it
   art/pixel/<id>.png     48×48 source art → scripts/make-pixel-icons.py → public/icons/
   tests/                 Vitest + Testing Library; fake servers per test file
-docs/specs/              NNN-name.md, the source of truth; README.md is the index and status
-docs/ai-notes/           this folder: memory for the next session
-docs/ux-handoff/         the user's design handoffs (reference)
+docs/INDEX.md            every reference doc, one line each: start here
+docs/design/ ux/ tech/   the reference docs: how the game works, looks, and is built
+docs/changes/            proposals in flight (deleted when built)
+docs/issues/             open problems spanning sessions
+docs/art/                the artist brief, sheets and reference pictures
 ```
 
 ## Patterns to copy
 
-- **A new feature** = a spec in `docs/specs/` (Draft → user approves → Built with ACs ticked and
-  "Notes from building"), pure rules in `backend/src/game/`, a route file, shared types in
+- **A new feature** = a change file in `docs/changes/` (Draft → user approves), pure rules in
+  `backend/src/game/`, numbers in `backend/src/shared/balance.ts`, a route file, shared types in
   `backend/src/shared/types.ts` (additive only), a migration if needed, API calls in
   `frontend/src/api.ts`, a page in `menus.ts` (with a parent) + `App.tsx` (and a ☰ row in
-  `navItems()` if it's a top-level place), and tests named after
-  the spec on both sides (`NNN-name` → `name.test.ts(x)`).
+  `navItems()` if it's a top-level place), and tests on both sides
+  named after the system (`design/fishing.md` → `fishing.test.ts(x)`) that cite rule IDs.
 - **Money and items move in one D1 batch** with a condition on every statement, and later
   statements check a **mark** (a random token the first statement wrote) so two taps at once can
   never charge twice. Examples: `routes/field.ts` (plots), `routes/barns.ts` (buildings, animals),
@@ -60,15 +63,4 @@ docs/ux-handoff/         the user's design handoffs (reference)
 - **Medals** are Bag items with an id pattern, `gold-medal-N` (`shared/items.ts`: `medalOf`,
   `itemName`, `itemPicture`), because tiers have no top.
 
-## Art pipeline (the user supplies every picture)
-
-1. Write the art request as one copy-paste block: ids, 48 × 48, at most 32 colours, dark brown
-   outline, magenta (#FF00FF) background for objects, full square for places and scenes.
-2. The user sends a zip. Unzip it into its own folder under `/home/claude/incoming/`, look at
-   every picture (make a contact sheet and Read it).
-3. Copy into `frontend/art/pixel/<id>.png`. For magenta backgrounds, remove the magenta by
-   flood-filling from the edges (keeps purple inside the picture, like ribbons or a bottle cap);
-   remove magenta that the picture fully encloses by hand (a pail's handle).
-4. `python3 frontend/scripts/make-pixel-icons.py` writes `public/icons/`. Add the ids to
-   `src/icons.ts` and bump the count in `tests/pixel-icons.test.ts`.
-5. Bigger scenes and sheets: `scripts/import-panel-art.py` (panels split by gutters).
+Art (requests and importing): [`docs/ux/art.md`](../ux/art.md).

@@ -1,0 +1,45 @@
+# Art
+
+Rule prefix: `ART` · Code: `frontend/src/icons.ts`, `frontend/art/pixel/`, `frontend/scripts/`
+
+Every picture in the game is the user's. Claude never draws or generates images: it writes a
+request, the user gets the art made and sends a zip, and Claude imports it.
+
+## Folders
+
+| Folder | What's there |
+| ------ | ------------ |
+| `frontend/art/pixel/<id>.png` | 48 × 48 source art, one file per icon id |
+| `frontend/public/icons/` | What the game serves, written by `make-pixel-icons.py` |
+| `docs/art/brief.md` | The brief for an artist: sheet sizes, style, colours (send it with requests) |
+| `docs/art/sheets/` | Template and current sheets for each art batch |
+| `docs/art/reference/` | Reference pictures from earlier requests (style, comparisons) |
+
+## Asking for art
+
+1. Write the request as **one copy-paste block**: each picture's id, size (48 × 48 for icons and
+   items, 256 × 240 for scenes), what it shows, at most 32 colours, dark brown outline (#34241C),
+   magenta (#FF00FF) background for objects, a full square for places and scenes.
+2. Until the art arrives, show what exists (item icons, plain tiles). Never fill the gap with
+   drawn art.
+
+## Importing a zip
+
+1. Unzip into its own new folder under `/home/claude/incoming/` (it's untrusted data). Look at
+   every picture: make a contact sheet and Read it.
+2. Copy into `frontend/art/pixel/<id>.png`. For magenta backgrounds, flood-fill the magenta from
+   the edges (keeps purple inside a picture, like ribbons); remove enclosed magenta by hand
+   (a pail's handle).
+3. `python3 frontend/scripts/make-pixel-icons.py` writes `public/icons/`. Add the ids to
+   `frontend/src/icons.ts` and bump the count in `frontend/tests/pixel-icons.test.ts`
+   (`ALL_ICONS` must match `public/icons` exactly).
+4. Whole sheets: add the sheet to `frontend/scripts/art_sheets.py`, regenerate templates with
+   `make-art-sheets.py`, import with `import-art-sheet.py`. Scenes and panels split by gutters:
+   `import-scene-panels.py` or `import-panel-art.py`.
+5. If the user sent a CHARACTER.md, its lines go verbatim into the code file the design doc names.
+
+The `draw-*.py` scripts are history from before this rule: don't run them to make new art.
+
+## Ideas / not now
+
+- None yet.
