@@ -55,7 +55,7 @@ export default function SignInScreen({ onSignedIn, onOffline }: { onSignedIn: ()
 
   return (
     <section className="flex h-full flex-col items-center gap-6 pt-6 text-center">
-      {/* Spec 034 rule 1: the welcome. */}
+      {/* docs/ux/onboarding.md: the welcome. */}
       <Wordmark />
       <h2 className="font-rounded text-2xl font-bold">Welcome to your new farm.</h2>
       <img src="/icon-512.png" alt="" width={112} height={112} className="h-28 w-28 rounded-[22%] shadow-md" />

@@ -122,7 +122,7 @@ describe("DS-15: no flash on return", () => {
   });
 });
 
-describe("AC-4: one date style", () => {
+describe("TIME-3, SLEEPUI-1: one date style", () => {
   it("the Sleep pop-up says Spring · Day 2 · Year 1", async () => {
     gameServer();
     render(<App />);

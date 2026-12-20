@@ -71,7 +71,7 @@ describe("AC-1: a d20 of 1 starts a battle instead of a find", () => {
     expect(active.battle).toEqual(answer.battle);
   });
 
-  it("a d20 of 5 is a normal gather; no battle (spec 042: 1 to 4 fight)", async () => {
+  it("a d20 of 5 is a normal gather; no battle (docs/design/time.md: 1 to 4 fight)", async () => {
     const app = arena(4);
     const { cookie, farmId } = await fighter(app);
     const answer = (await (await call(app, "POST", GATHERS[2][0], cookie, GATHERS[2][1])).json()) as Record<string, unknown>;
@@ -91,7 +91,7 @@ describe("AC-1: a d20 of 1 starts a battle instead of a find", () => {
 });
 
 describe("AC-6: one battle at a time", () => {
-  it("gathers and sleep answer in_battle and change nothing; reading still works", async () => {
+  it("TIME-4: gathers and sleep answer in_battle and change nothing; reading still works", async () => {
     const app = arena(0);
     const { cookie, farmId } = await fighter(app);
     await startBattle(app, cookie);

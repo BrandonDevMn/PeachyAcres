@@ -3,7 +3,7 @@ import type { BlessingResponse } from "@shared/types";
 import { getBlessing } from "../api";
 import { gameIcon } from "../icons";
 
-// The Town News Board, docs/specs/042-monthly-blessings.md. Its top post is always this month's
+// The Town News Board, docs/design/time.md. Its top post is always this month's
 // blessing; more posts may come later. The server says which month it is (UTC).
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

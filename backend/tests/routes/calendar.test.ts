@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/019-calendar.md, AC-1 and AC-3 (server side).
+// Covers docs/design/time.md (server side).
 
 const app = createApp(() => NOW, () => 0);
 const PATH = "/api/v1/me/character";
@@ -18,7 +18,7 @@ async function farmIdOf(cookie: string): Promise<string> {
 
 type Body = { character: { date: unknown } };
 
-describe("AC-1: everyone starts on Spring 01, Year 01", () => {
+describe("TIME-1: everyone starts on Spring 01, Year 01", () => {
   it("a new character is on day 0, stored", async () => {
     const cookie = await signedInFarm();
     const res = await call(app, "POST", PATH, cookie, { userName: "SunnyPeach42", iconId: "fox" });
@@ -36,7 +36,7 @@ describe("AC-1: everyone starts on Spring 01, Year 01", () => {
   });
 });
 
-describe("AC-3: the response shape", () => {
+describe("TIME-1: the response shape", () => {
   it("GET and the profile save answer the stored date", async () => {
     const cookie = await signedInFarm();
     await call(app, "POST", PATH, cookie, { userName: "MossyBadger12", iconId: "fox" });

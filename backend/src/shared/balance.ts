@@ -22,4 +22,28 @@ export const balance = {
     /** Max health added by each character level above 1. */
     healthPerLevel: 1,
   },
+  /** docs/design/time.md */
+  time: {
+    /** Days in each of the four months; a year is four months. */
+    daysPerMonth: 30,
+    /** Days one sleep moves the calendar. */
+    daysPerSleep: 1,
+  },
+  /** docs/design/time.md, "Monthly blessings". "10%" means +10 percentage points. */
+  blessings: {
+    /** March fishing, April foraging, May mining: points added to the find chance. */
+    findBonus: 10,
+    /** January energy and February health: the maximum grows by max ÷ this (a tenth). */
+    maxDivisor: 10,
+    /** June: a catch's second roll is a d100, and this or more is the pond's own fish. */
+    juneSeasonalFishFrom: 58,
+    /** July jewels and August woodland discoveries: the d10 roll from which it's the rare find. */
+    rareFrom: 9,
+    /** September: the highest d20 that starts a battle. */
+    septemberBattleUpTo: 2,
+    /** October: the highest d20 that starts a battle. */
+    octoberBattleUpTo: 6,
+    /** November: watered days a seed starts with. */
+    novemberWateredDays: 1,
+  },
 } as const;

@@ -2,7 +2,7 @@ import { useRef } from "react";
 import Sheet from "./Sheet";
 
 // A yes/no pop-up, shown as a sheet (DS-10): "Delete everything?" (ACCOUNT-12, tone
-// "danger") and "Sleep until tomorrow?" (spec 022, tone "normal"). Cancel, a tap outside, or
+// "danger") and "Sleep until tomorrow?" (docs/design/time.md, tone "normal"). Cancel, a tap outside, or
 // Escape all mean no.
 export default function ConfirmDialog({
   title,
@@ -21,7 +21,7 @@ export default function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
   tone?: "danger" | "normal";
-  /** Extra lines under the text, such as spec 034's sleep warnings. */
+  /** Extra lines under the text, such as docs/ux/sleep.md's sleep warnings. */
   notes?: readonly string[];
 }) {
   const danger = tone === "danger";

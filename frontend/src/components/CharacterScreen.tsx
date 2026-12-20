@@ -61,7 +61,7 @@ export default function CharacterScreen({ onDone, onOffline }: { onDone: () => v
       <p className="text-sm font-semibold text-bark/70">Step 1 of 2</p>
       <h2 className="-mt-3 font-rounded text-2xl font-bold">Create your character</h2>
       {icon && (
-        // Spec 034 rule 3: your choice, big.
+        // ONBOARD-4: your choice, big.
         <img data-testid="chosen" src={characterIcon(icon)} alt="" width={128} height={128} className="h-32 w-32 rounded-3xl bg-peach-100 shadow-md" />
       )}
       <NameField
@@ -90,7 +90,7 @@ export default function CharacterScreen({ onDone, onOffline }: { onDone: () => v
               }`}
             >
               <img src={characterIcon(id)} alt="" width={72} height={72} className="block aspect-square w-full bg-peach-100" />
-                {/* Spec 034 rule 3: a check on the chosen tile. */}
+                {/* ONBOARD-4: a check on the chosen tile. */}
                 {icon === id && (
                   <span aria-hidden="true" data-testid="chosen-check" className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-peach-600 text-sm font-bold text-white ring-2 ring-white">
                     ✓
@@ -100,7 +100,7 @@ export default function CharacterScreen({ onDone, onOffline }: { onDone: () => v
           </li>
         ))}
       </ul>
-      {/* Spec 034 rule 4: always reachable. */}
+      {/* ONBOARD-5: always reachable. */}
       <div data-testid="setup-action" className="sticky bottom-[calc(-1*(env(safe-area-inset-bottom)+1rem))] -mx-4 w-[calc(100%+2rem)] bg-cream px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-2">
         <button
           type="button"

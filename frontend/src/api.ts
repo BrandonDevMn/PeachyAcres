@@ -267,7 +267,7 @@ export async function castLine(spotId: CastRequest["spotId"]): Promise<CastResul
   return { kind: "cast", result: (await res.json()) as CastResponse };
 }
 
-/** Sleep at the farm (spec 022): a day passes, energy and health fill up. */
+/** Sleep at the farm (docs/design/time.md): a day passes, energy and health fill up. */
 /** Spec 039 rule 2: sleeping is refused during a battle. */
 export class InBattleError extends Error {}
 
@@ -539,7 +539,7 @@ export async function takeLetter(letterId: string): Promise<{ kind: "taken"; ans
   return { kind: "taken", answer: (await res.json()) as MailTakeResponse };
 }
 
-/** This month's blessing (spec 042; no session needed). */
+/** This month's blessing (docs/design/time.md; no session needed). */
 export async function getBlessing(): Promise<BlessingResponse> {
   const res = await apiFetch("/blessing");
   if (!res.ok) throw new Error(`Blessing failed: ${res.status}`);

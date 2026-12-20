@@ -22,7 +22,7 @@ import { toStats } from "../../src/game/stats";
 import { pondFor } from "../../src/shared/ponds";
 import type { RealMonth } from "../../src/shared/types";
 
-// Covers docs/specs/042-monthly-blessings.md (pure logic). "10%" is +10 points.
+// Covers docs/design/time.md (pure logic). "10%" is +10 points.
 
 const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const satisfies readonly RealMonth[];
 /** Dice that answer these raw values in turn. */
@@ -31,7 +31,7 @@ const draws = (...values: number[]) => {
   return () => values[i++]!;
 };
 
-describe("The month and its name", () => {
+describe("TIME-7: the month and its name", () => {
   it("is the server's month in UTC", () => {
     expect(realMonthOf(Date.UTC(2027, 0, 1))).toBe(1);
     expect(realMonthOf(Date.UTC(2027, 11, 31, 23, 59, 59))).toBe(12);
@@ -44,7 +44,7 @@ describe("The month and its name", () => {
   });
 });
 
-describe("Finds: 41 or more in the gather's own month, else 51", () => {
+describe("TIME-8, TIME-9: finds: 41 or more in the gather's own month, else 51", () => {
   it("each gather has one month", () => {
     expect(ALL.filter((m) => findFrom("fishing", m) === 41)).toEqual([3]);
     expect(ALL.filter((m) => findFrom("foraging", m) === 41)).toEqual([4]);
@@ -62,7 +62,7 @@ describe("Finds: 41 or more in the gather's own month, else 51", () => {
   });
 });
 
-describe("Seasonal finds", () => {
+describe("TIME-8: seasonal finds", () => {
   it("June: the second roll is a d100, 58 or more is the pond's fish (43%)", () => {
     expect(rollCast(draws(99, 57), 6)).toEqual({ d100: 100, d6: null, pondFish: true });
     expect(rollCast(draws(99, 56), 6)).toEqual({ d100: 100, d6: null, pondFish: false });
@@ -84,14 +84,14 @@ describe("Seasonal finds", () => {
   });
 });
 
-describe("Monsters: 1-4 usually, 1-2 in September, 1-6 in October", () => {
+describe("TIME-8: monsters: 1-4 usually, 1-2 in September, 1-6 in October", () => {
   it("the highest roll that starts a battle", () => {
     expect(ALL.map(encounterUpTo)).toEqual([4, 4, 4, 4, 4, 4, 4, 4, 2, 6, 4, 4]);
     expect([startsBattle(2, 9), startsBattle(3, 9), startsBattle(6, 10), startsBattle(7, 10)]).toEqual([true, false, true, false]);
   });
 });
 
-describe("January energy and February health: a tenth more", () => {
+describe("TIME-8: January energy and February health: a tenth more", () => {
   it("the maximums", () => {
     expect(ALL.map((m) => energyMaxFor(100, m))).toEqual([110, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]);
     expect(ALL.map((m) => healthMaxFor(10, m))).toEqual([10, 11, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10]);
@@ -114,7 +114,7 @@ describe("January energy and February health: a tenth more", () => {
   });
 });
 
-describe("November: a seed starts with 1 watered day", () => {
+describe("TIME-8: November: a seed starts with 1 watered day", () => {
   it("only in November", () => {
     expect(ALL.map(plantedWateredDays)).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0]);
   });

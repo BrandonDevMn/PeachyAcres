@@ -9,6 +9,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | Doc | Prefix | What's in it |
 | --- | ------ | ------------ |
 | [design/player.md](design/player.md) | PLAYER | Character and farm setup, names, editing the farm, energy and health, character level |
+| [design/time.md](design/time.md) | TIME | The calendar and seasons, sleep, monthly blessings and the News Board |
 | [design/items.md](design/items.md) | ITEM | The item list, stacks, starting with nothing, item pictures and categories |
 | [design/account.md](design/account.md) | ACCOUNT | Signing in, profile, settings and build info, deleting everything, sharing the game |
 
@@ -20,6 +21,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/app-shell.md](ux/app-shell.md) | SHELL | Pages and parents, top bar, footer, ☰ menu, the Crossroads, moving between pages |
 | [ux/onboarding.md](ux/onboarding.md) | ONBOARD | The welcome, the setup steps |
 | [ux/bag-and-you.md](ux/bag-and-you.md) | BAG | The Bag grid, categories and item sheet; the You page |
+| [ux/sleep.md](ux/sleep.md) | SLEEPUI | The sleep sheet, the night, the morning |
 | [ux/art.md](ux/art.md) | ART | Art folders, asking the user for art, importing a zip |
 
 ## Tech: how it's built

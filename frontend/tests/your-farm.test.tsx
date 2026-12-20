@@ -34,7 +34,7 @@ describe("SHELL-6: the farm menu", () => {
     await atCrossroads();
     await userEvent.click(goToFarm());
     expect(within(bar()).getByRole("heading", { name: "Bramble Farm" })).toBeInTheDocument();
-    // Spec 019, in spec 052's footer.
+    // docs/design/time.md, in spec 052's footer.
     expect(within(screen.getByRole("contentinfo")).getByText("Spring 1")).toBeInTheDocument();
     expect(within(bar()).getByRole("button", { name: "Back to the Crossroads" })).toBeInTheDocument();
     const main = screen.getByRole("main");

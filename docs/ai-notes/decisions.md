@@ -95,17 +95,6 @@ Newest first. Format: what we chose, why, and what we rejected.
   nobody played counts as missed; medals are an id pattern (`gold-medal-N`) because tiers have no
   top; the Mailbox count is read on the Crossroads and farm and fails quietly.
 
-## 2026-12-19: Spec 042 monthly blessings
-
-- User: plain names ("Blessing of April", not themed), no repeated effects, "10%" = +10 points,
-  the server's UTC month, January/February raise the max (110/110) and the extra is cut when the
-  month ends, the usual monster chance rises to 20% so September can halve it, November seeds
-  start at 1 watered day, December left empty for animals, shown only on a News Board inside Town
-  (not the top bar or the morning screen). Rejected: themed names, player time zone, 0% monsters.
-- Claude's calls (approved): June's seasonal fish uses a d100 (58+, 43%) since a d6 can't;
-  the month-end cut happens on the next /me call (no timers); the real month passes into the
-  game functions as a parameter (default December in tests that don't care).
-
 ## 2026-12-18: Specs 029 farming and 030 Petunia McSprout
 
 - User: seasonal crops (Strawberries, Peaches, Pumpkins; none in Winturr), 10 watered days, 1
@@ -147,13 +136,6 @@ Newest first. Format: what we chose, why, and what we rejected.
   check, so concurrent sales can't oversell (tested with five at once).
 - People get their own icon kind: `person-<id>`.
 
-## 2026-12-18: Spec 022 sleep
-
-- User: sleep any time, as often as wanted (the cost is a day); a Sleep row, a confirm sheet,
-  ~2 s starry night, then "Good morning!". One SQL update adds the day and refills both stats.
-- The app works out "tomorrow" for the confirm text with `dateFromDayCount` (display only; the
-  server's answer is what shows after waking).
-
 ## 2026-12-18: Spec 021 seasonal ponds
 
 - User: delete the Trout pond; one pond per month, each with Trout and its own fish; d100 51+
@@ -176,13 +158,6 @@ Newest first. Format: what we chose, why, and what we rejected.
   `too_tired`.
 - Scenes are a new picture kind (`/scenes/`), not 48 x 48 icons; same per-build cache and
   preload. Drawn nearly square (128 x 120) because the pond box on a phone is nearly square.
-
-## 2026-12-18: Spec 019 calendar
-
-- One number per player (`day_count`, days since starting); the date is worked out in
-  `backend/src/game/calendar.ts`. Unrelated to real time (user confirmed). Day only, no clock.
-- The date replaces the small "Peachy Acres" line on menu screens so the bar keeps its height.
-- Month names are shown by the app from the `month` id; the server sends ids, not words.
 
 ## 2026-12-18: Spec 007 Peachyville
 

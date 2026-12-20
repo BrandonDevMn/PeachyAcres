@@ -1,8 +1,11 @@
 import type { RealMonth } from "../shared/types";
 import { successFrom } from "./skills";
+import { balance } from "../shared/balance";
 
-// Monthly blessings, docs/specs/042-monthly-blessings.md. Pure: no I/O. The real month (1 to 12,
-// UTC) is passed in; every number here is the user's (2026-12-18/19). "10%" means +10 points.
+const B = balance.blessings;
+
+// Monthly blessings, docs/design/time.md (TIME-8 to TIME-12). Pure: no I/O. The real month (1 to
+// 12, UTC) is passed in; the numbers are balance.blessings. "10%" means +10 points.
 
 /** The real month for a moment, by the server's clock in UTC (1 January ... 12 December). */
 export const realMonthOf = (nowMs: number): RealMonth => (new Date(nowMs).getUTCMonth() + 1) as RealMonth;
@@ -47,7 +50,7 @@ const FIND_MONTH: Record<Gather, RealMonth> = { fishing: 3, foraging: 4, mining:
 /** The usual lowest d100 roll that finds something (51 to 100: half the time). */
 export const FIND_FROM = 51;
 /** The blessing's extra chance for a gather: +10% in its own blessed month. */
-export const findBonus = (gather: Gather, m: RealMonth): number => (FIND_MONTH[gather] === m ? 10 : 0);
+export const findBonus = (gather: Gather, m: RealMonth): number => (FIND_MONTH[gather] === m ? B.findBonus : 0);
 /**
  * The lowest d100 roll that finds something: 51 at skill level 1, 41 in the gather's own blessed
  * month, and 1 lower per skill level above 1 (spec 053 rules 5 and 6: they add up).
@@ -55,21 +58,21 @@ export const findBonus = (gather: Gather, m: RealMonth): number => (FIND_MONTH[g
 export const findFrom = (gather: Gather, m: RealMonth, level = 1): number => successFrom(level, findBonus(gather, m));
 
 /** The lowest d10 roll for the seasonal jewel (July) or discovery (August): 9, else 10. */
-export const rareFrom = (gather: "mining" | "foraging", m: RealMonth): number => ((gather === "mining" ? 7 : 8) === m ? 9 : 10);
+export const rareFrom = (gather: "mining" | "foraging", m: RealMonth): number => ((gather === "mining" ? 7 : 8) === m ? B.rareFrom : 10);
 
 /** June: a catch's second roll is a d100 and 58 or more is the pond's own fish (43%). */
 export const SEASONAL_FISH_MONTH: RealMonth = 6;
-export const SEASONAL_FISH_FROM = 58;
+export const SEASONAL_FISH_FROM = B.juneSeasonalFishFrom;
 
 /** The highest d20 roll that starts a battle: 1-4 (20%) usually, 1-2 in September, 1-6 in October. */
-export const encounterUpTo = (m: RealMonth): number => (m === 9 ? 2 : m === 10 ? 6 : 4);
+export const encounterUpTo = (m: RealMonth): number => (m === 9 ? B.septemberBattleUpTo : m === 10 ? B.octoberBattleUpTo : 4);
 
 /** A tenth more: 100 -> 110, 10 -> 11. */
-const blessed = (max: number): number => max + Math.floor(max / 10);
+const blessed = (max: number): number => max + Math.floor(max / B.maxDivisor);
 /** The energy maximum this month: a tenth more in January. */
 export const energyMaxFor = (base: number, m: RealMonth): number => (m === 1 ? blessed(base) : base);
 /** The health maximum this month: a tenth more in February. */
 export const healthMaxFor = (base: number, m: RealMonth): number => (m === 2 ? blessed(base) : base);
 
 /** Watered days a seed starts with: 1 if planted in November, else 0. */
-export const plantedWateredDays = (m: RealMonth): number => (m === 11 ? 1 : 0);
+export const plantedWateredDays = (m: RealMonth): number => (m === 11 ? B.novemberWateredDays : 0);

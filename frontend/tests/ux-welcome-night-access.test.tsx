@@ -12,7 +12,7 @@ import { Morning } from "../src/components/SleepNight";
 import { dateFromDayCount } from "../src/calendar";
 import type { FieldSlot } from "@shared/types";
 
-// Covers docs/specs/034-ux-welcome-night-access.md, AC-1 to AC-6.
+// docs/ux/onboarding.md, docs/ux/sleep.md and DS-17.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
@@ -79,7 +79,7 @@ describe("AC-2: setup", () => {
 
 const growing = (slot: number, over: Partial<FieldSlot> = {}): FieldSlot => ({ slot, crop: "strawberry", wateredDays: 3, wateredToday: false, ripe: false, ...over });
 
-describe("AC-3: before you sleep", () => {
+describe("SLEEPUI-1: before you sleep", () => {
   it("the water line and, on day 30 only, the wither warning", () => {
     const day = (d: number) => dateFromDayCount(d - 1);
     expect(sleepNotes(null, day(5))).toEqual([]);
@@ -137,7 +137,7 @@ async function atFarm() {
   await screen.findByRole("list", { name: "Farm" }); // spec 044: the field is in Plots; Sleep is here
 }
 
-describe("AC-4: tap to wake", () => {
+describe("SLEEPUI-2: tap to wake", () => {
   it("ends the night once the server has answered, not before", async () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} }));
     let release!: () => void;
@@ -157,7 +157,7 @@ describe("AC-4: tap to wake", () => {
   });
 });
 
-describe("AC-5: the morning", () => {
+describe("SLEEPUI-3: the morning", () => {
   it("an ordinary day: the date only", () => {
     render(<Morning date={dateFromDayCount(8)} onStart={() => {}} />);
     expect(screen.getByTestId("morning")).toHaveTextContent("Spring · Day 9 · Year 1");

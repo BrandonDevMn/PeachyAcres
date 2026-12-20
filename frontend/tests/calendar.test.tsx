@@ -7,7 +7,7 @@ import { ALL_ICONS, monthIcon } from "../src/icons";
 import { fakePlayerServer } from "./helpers/fakePlayer";
 import { viaMenu } from "./helpers/nav";
 
-// Covers docs/specs/019-calendar.md, AC-4 to AC-8 (browser side). AC-1 to AC-3 are in
+// Covers docs/design/time.md (browser side). AC-1 to AC-3 are in
 // backend/tests/game/calendar.test.ts and backend/tests/routes/calendar.test.ts.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
@@ -20,7 +20,7 @@ async function atCrossroads(options?: Parameters<typeof fakePlayerServer>[0]) {
   await screen.findByRole("heading", { name: "Crossroads" });
 }
 
-describe("AC-4: the date above the menu name, on every menu", () => {
+describe("TIME-3: the date above the menu name, on every menu", () => {
   it("shows the month icon and (spec 052) Spring 1 in the footer, under the page", async () => {
     await atCrossroads();
     const check = () => {
@@ -38,7 +38,7 @@ describe("AC-4: the date above the menu name, on every menu", () => {
   });
 });
 
-describe("AC-5: each month has its own icon and name; long years show in full", () => {
+describe("TIME-3: each month has its own icon and name; long years show in full", () => {
   it.each([
     [{ dayCount: 35, year: 1, month: "soomer", day: 6 }, "Summer 6", "soomer", "Summer 6, Year 1"],
     [{ dayCount: 179, year: 2, month: "fumble", day: 30 }, "Fall 30", "fumble", "Fall 30, Year 2"],
@@ -58,7 +58,7 @@ describe("AC-5: each month has its own icon and name; long years show in full", 
   });
 });
 
-describe("AC-6: without the menu bar, Peachy Acres stays", () => {
+describe("SHELL-12: without the menu bar, Peachy Acres stays", () => {
   it("on setup", async () => {
     vi.stubGlobal("fetch", vi.fn(async (url: string) =>
       url === "/api/v1/me" ? Response.json({ error: { code: "not_signed_in", message: "x" } }, { status: 401 }) : Response.json({}),
@@ -76,7 +76,7 @@ describe("AC-6: without the menu bar, Peachy Acres stays", () => {
   });
 });
 
-describe("AC-7: read aloud", () => {
+describe("TIME-3: read aloud", () => {
   it("as Spring 1, Year 1", async () => {
     await atCrossroads();
     expect(within(screen.getByRole("contentinfo")).getByTestId("game-date")).toHaveAccessibleName("Spring 1, Year 1");
@@ -84,14 +84,14 @@ describe("AC-7: read aloud", () => {
   });
 });
 
-describe("AC-8: the month icons", () => {
+describe("TIME-3: the month icons", () => {
   it("are listed with the other pixel icons", () => {
     expect(ALL_ICONS).toEqual(expect.arrayContaining(["month-sprong", "month-soomer", "month-fumble", "month-winturr"]));
     expect(monthIcon("fumble")).toBe("/icons/month-fumble.png");
   });
 });
 
-describe("Spec 036: real season names", () => {
+describe("TIME-2: real season names", () => {
   it("one shared list, used by the app; the ids stay", async () => {
     const { MONTH_NAMES: SHARED } = await import("@shared/months");
     expect(SHARED).toEqual({ sprong: "Spring", soomer: "Summer", fumble: "Fall", winturr: "Winter" });

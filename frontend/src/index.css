@@ -63,7 +63,7 @@ body {
   }
 }
 
-/* Spec 034 rule 8: keyboard and switch-control focus is easy to see; taps show nothing. */
+/* DS-17: keyboard and switch-control focus is easy to see; taps show nothing. */
 :focus-visible {
   outline: 3px solid var(--color-peach-600);
   outline-offset: 2px;
@@ -159,7 +159,7 @@ a:active {
   animation: peachy-fade-in 0.2s ease-out both;
 }
 
-/* Spec 022: the night after sleeping. */
+/* docs/design/time.md: the night after sleeping. */
 @keyframes twinkle {
   0%,
   100% {

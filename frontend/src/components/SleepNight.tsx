@@ -6,7 +6,7 @@ import { woodlandFor } from "@shared/woodlands";
 import { MONTH_NAMES, hudDate } from "../calendar";
 import { gameIcon, monthIcon } from "../icons";
 
-// The night and the morning after sleeping, docs/specs/022-sleep.md rule 4. A full-screen cover:
+// The night and the morning after sleeping, docs/design/time.md. A full-screen cover:
 // stars twinkle, the moon hangs, "Z"s float up; then "Good morning!" with the new date.
 
 /** Fixed star positions (percent of the screen), so the sky looks the same every night. */
@@ -43,7 +43,7 @@ export function Night({ onTap }: { onTap?: () => void }) {
   );
 }
 
-/** Spec 034 rule 7: what a new month brings. */
+/** docs/ux/sleep.md: what a new month brings. */
 function NewSeason({ date }: { date: GameDate }) {
   const crop = cropFor(date.month);
   return (

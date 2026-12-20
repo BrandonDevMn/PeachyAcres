@@ -41,7 +41,7 @@ export function rollD6(randomInt: RandomInt): number {
 
 /**
  * A cast's dice (rule 3.2): the d100, and on a catch whether it is the pond's own fish: a d6 of
- * 5 or 6 (the d6 is in the answer). Spec 042 moves the catch line in March (41+), and in June the
+ * 5 or 6 (the d6 is in the answer). docs/design/time.md moves the catch line in March (41+), and in June the
  * second roll is a d100 instead, 58 or more (then d6 is null).
  */
 export function rollCast(randomInt: RandomInt, month: RealMonth = 12, level = 1): { d100: number; d6: number | null; pondFish: boolean | null } {

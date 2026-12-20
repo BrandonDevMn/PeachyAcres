@@ -3,7 +3,7 @@ import type { FieldSlot, Month } from "../shared/types";
 import { successFrom } from "./skills";
 import type { RandomInt } from "./character";
 
-// Farming, docs/specs/029-farming.md. Pure: no I/O. "today" is the player's day count (spec 019).
+// Farming, docs/specs/029-farming.md. Pure: no I/O. "today" is the player's day count (docs/design/time.md).
 
 /** Slots in each plot. */
 export const FIELD_SLOTS = 10;

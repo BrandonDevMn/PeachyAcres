@@ -4,7 +4,7 @@ import type { AuthEnv } from "../auth/session";
 import { BLESSING_TEXT, blessingName, realMonthOf } from "../game/blessings";
 import type { BlessingResponse } from "../shared/types";
 
-// Monthly blessings, docs/specs/042-monthly-blessings.md.
+// Monthly blessings, docs/design/time.md.
 
 /** GET /api/v1/blessing: this month's blessing, for the News Board. Needs no session. */
 export function blessingRoutes(now: () => number) {

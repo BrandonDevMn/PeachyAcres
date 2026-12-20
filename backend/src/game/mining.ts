@@ -10,10 +10,10 @@ import type { Month, RealMonth } from "../shared/types";
 
 /** Energy one swing costs, found or not. */
 export const SWING_ENERGY = 10;
-/** The d10 roll that finds the tunnel's jewel; below it, Stone (9 or 10 in July, spec 042). */
+/** The d10 roll that finds the tunnel's jewel; below it, Stone (9 or 10 in July, docs/design/time.md). */
 export const JEWEL_ON = 10;
 
-/** A swing's dice: the d100, and on a find (51 or more; 41 in May, spec 042) the d10. */
+/** A swing's dice: the d100, and on a find (51 or more; 41 in May, docs/design/time.md) the d10. */
 export function rollSwing(randomInt: RandomInt, month: RealMonth = 12, level = 1): { d100: number; d10: number | null } {
   const d100 = rollD100(randomInt);
   return { d100, d10: d100 >= findFrom("mining", month, level) ? randomInt(10) + 1 : null };

@@ -99,9 +99,9 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [attempt, setAttempt] = useState(0);
   const [player, setPlayer] = useState<Character | null>(null);
   const [farm, setFarm] = useState<FarmProfile | null>(null);
-  // Spec 022: sleeping at the farm. confirm (the sheet), night (the cover), morning (new date).
+  // docs/design/time.md: sleeping at the farm. confirm (the sheet), night (the cover), morning (new date).
   const [sleepStep, setSleepStep] = useState<null | "confirm" | "night" | GameDate>(null);
-  // Spec 034 rule 5: the farm as the sleep sheet opens, for its warnings (every plot, spec 044).
+  // docs/ux/sleep.md: the farm as the sleep sheet opens, for its warnings (every plot, spec 044).
   const [sleepField, setSleepField] = useState<FarmCounts | null>(null);
   const askToSleep = () => {
     setSleepField(null);
@@ -332,8 +332,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       .catch(() => {});
   }, [status, page]);
 
-  // Spec 022 rule 4: the night lasts about 2 seconds (longer only if the server is slow).
-  // Spec 034 rule 6: a tap on the night ends its wait (the server's answer is still awaited).
+  // docs/design/time.md: the night lasts about 2 seconds (longer only if the server is slow).
+  // docs/ux/sleep.md: a tap on the night ends its wait (the server's answer is still awaited).
   const wake = useRef<(() => void) | null>(null);
   const goToSleep = async () => {
     setSleepStep("night");
@@ -914,7 +914,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   );
 }
 
-/** Spec 034 rule 5: what the sleep sheet warns about, from the field (nothing if unread). */
+/** docs/ux/sleep.md: what the sleep sheet warns about, from the field (nothing if unread). */
 export function sleepNotes(farm: FarmCounts | null, date: GameDate | undefined): string[] {
   if (!farm) return [];
   const notes: string[] = [];
@@ -928,7 +928,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 /** Spec 053: how long a level-up toast keeps other toasts from replacing it. */
 export const LEVEL_UP_MS = 2500;
 
-/** How long the night lasts (spec 022 rule 4), and with Reduce Motion (rule 6). */
+/** How long the night lasts (docs/design/time.md), and with Reduce Motion (rule 6). */
 export const NIGHT_MS = 2000;
 export const CALM_NIGHT_MS = 600;
 

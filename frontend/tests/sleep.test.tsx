@@ -8,7 +8,7 @@ import { ALL_ICONS } from "../src/icons";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-// Covers docs/specs/022-sleep.md, AC-1, AC-2, AC-5 to AC-8 (browser side). AC-3 and AC-4 are in
+// Covers docs/design/time.md (browser side). AC-3 and AC-4 are in
 // backend/tests/routes/sleep.test.ts.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
@@ -56,7 +56,7 @@ async function atFarm() {
   await screen.findByRole("heading", { name: "Bramble Farm" });
 }
 
-describe("AC-1: the Sleep row", () => {
+describe("TIME-4: the Sleep row", () => {
   it("shows on the farm page with the bed icon; the pop-up mentions sleep", async () => {
     fakeServer();
     await atFarm();
@@ -70,7 +70,7 @@ describe("AC-1: the Sleep row", () => {
   });
 });
 
-describe("AC-2: the confirm sheet", () => {
+describe("SLEEPUI-1: the confirm sheet", () => {
   it("names tomorrow; Not now closes it and nothing changes", async () => {
     const server = fakeServer({ dayCount: 29 });
     await atFarm();
@@ -85,7 +85,7 @@ describe("AC-2: the confirm sheet", () => {
   });
 });
 
-describe("AC-5: the night, then the morning", () => {
+describe("SLEEPUI-2, SLEEPUI-3: the night, then the morning", () => {
   it("about 2 seconds of night, then Good morning with the new date; Start the day goes back to the farm", async () => {
     reduceMotion(false);
     const server = fakeServer({ dayCount: 0, energy: 30 });
@@ -101,7 +101,7 @@ describe("AC-5: the night, then the morning", () => {
     expect(Date.now() - started).toBeGreaterThanOrEqual(NIGHT_MS - 100);
     expect(screen.queryByTestId("night")).not.toBeInTheDocument();
     expect(within(morning).getByRole("heading", { name: "Good morning!" })).toBeInTheDocument();
-    expect(morning).toHaveTextContent("Spring · Day 2 · Year 1"); // spec 034 rule 7
+    expect(morning).toHaveTextContent("Spring · Day 2 · Year 1"); // docs/ux/sleep.md
     expect(server.sleeps).toBe(1);
     await userEvent.click(within(morning).getByRole("button", { name: "Start the day" }));
     expect(screen.queryByTestId("morning")).not.toBeInTheDocument();
@@ -110,7 +110,7 @@ describe("AC-5: the night, then the morning", () => {
     expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("100/100");
   });
 
-  it("a failed sleep shows the offline screen", async () => {
+  it("SLEEPUI-4: a failed sleep shows the offline screen", async () => {
     reduceMotion(true);
     fakeServer({ failSleep: true });
     await atFarm();
@@ -121,7 +121,7 @@ describe("AC-5: the night, then the morning", () => {
   });
 });
 
-describe("AC-6: a new month opens a new pond", () => {
+describe("SLEEPUI-3, TIME-6: a new month opens a new pond", () => {
   it("sleeping from Spring 30 opens Sizzlewater Pond", async () => {
     reduceMotion(true);
     fakeServer({ dayCount: 29 });
@@ -135,7 +135,7 @@ describe("AC-6: a new month opens a new pond", () => {
   });
 });
 
-describe("AC-7: Reduce Motion", () => {
+describe("SLEEPUI-2: Reduce Motion", () => {
   it("no twinkle or float, and a shorter night", async () => {
     const css = readFileSync(path.join(import.meta.dirname, "../src/index.css"), "utf8");
     const calm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
@@ -152,7 +152,7 @@ describe("AC-7: Reduce Motion", () => {
   });
 });
 
-describe("AC-8: the icons", () => {
+describe("SLEEPUI-2: the icons", () => {
   it("bed and moon are listed", () => {
     expect(ALL_ICONS).toEqual(expect.arrayContaining(["menu-sleep", "game-moon"]));
   });

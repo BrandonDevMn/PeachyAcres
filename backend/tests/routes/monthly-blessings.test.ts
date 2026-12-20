@@ -4,7 +4,7 @@ import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
 import { call, picks } from "../helpers/session";
 
-// Covers docs/specs/042-monthly-blessings.md (server side). The month is the server's, in UTC, so
+// Covers docs/design/time.md (server side). The month is the server's, in UTC, so
 // each test runs the app at the 15th of a 2027 month. Gather dice and battle dice are separate.
 
 const at = (month: number) => Date.UTC(2027, month - 1, 15);
@@ -40,7 +40,7 @@ const stats = async (farmId: string) =>
 
 const json = async (res: Response) => (await res.json()) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- test answers are checked field by field
 
-describe("GET /api/v1/blessing: this month's blessing, by name", () => {
+describe("TIME-7, TIME-10: GET /api/v1/blessing: this month's blessing, by name", () => {
   const NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November"];
 
   it.each(NAMES.map((name, i) => [i + 1, name] as const))("month %s is the Blessing of %s", async (month, name) => {
@@ -65,7 +65,7 @@ describe("GET /api/v1/blessing: this month's blessing, by name", () => {
   });
 });
 
-describe("January and February: the maximum grows, and is cut when the month ends", () => {
+describe("TIME-8, TIME-9: January and February: the maximum grows, and is cut when the month ends", () => {
   it("January: sleep fills energy to 110 of 110; February cuts it to 100", async () => {
     const { cookie, farmId } = await player(1);
     const slept = await json(await call(app(1), "POST", "/api/v1/me/sleep", cookie));
@@ -101,7 +101,7 @@ describe("January and February: the maximum grows, and is cut when the month end
   });
 });
 
-describe("March, April, May: each gather finds on a d100 of 41 or more", () => {
+describe("TIME-8: March, April, May: each gather finds on a d100 of 41 or more", () => {
   const CASES = [
     [3, "/api/v1/me/fishing/casts", { spotId: "puddlewick-pond" }, "catch"],
     [4, "/api/v1/me/foraging/forages", { woodlandId: "blossomwood-grove" }, "find"],
@@ -118,7 +118,7 @@ describe("March, April, May: each gather finds on a d100 of 41 or more", () => {
   });
 });
 
-describe("June: a catch's second roll is a d100; 58 or more is the pond's own fish", () => {
+describe("TIME-8: June: a catch's second roll is a d100; 58 or more is the pond's own fish", () => {
   it("58 is the Bloom Bass, 57 a Trout; d6 is null", async () => {
     const { cookie } = await player(6);
     const bass = await json(await call(app(6, [99, 57]), "POST", "/api/v1/me/fishing/casts", cookie, { spotId: "puddlewick-pond" }));
@@ -128,7 +128,7 @@ describe("June: a catch's second roll is a d100; 58 or more is the pond's own fi
   });
 });
 
-describe("July and August: the seasonal jewel and discovery on a d10 of 9 or 10", () => {
+describe("TIME-8: July and August: the seasonal jewel and discovery on a d10 of 9 or 10", () => {
   it("July: a 9 is the jewel; in December a 9 is Stone", async () => {
     const { cookie } = await player(7);
     const swing = (month: number) => call(app(month, [99, 8]), "POST", "/api/v1/me/mining/swings", cookie, { tunnelId: "sproutstone-tunnel" });
@@ -146,7 +146,7 @@ describe("July and August: the seasonal jewel and discovery on a d10 of 9 or 10"
   });
 });
 
-describe("Monsters: a d20 of 1-4 usually, 1-2 in September, 1-6 in October", () => {
+describe("TIME-8: monsters: a d20 of 1-4 usually, 1-2 in September, 1-6 in October", () => {
   const gather = (month: number, d20: number, cookie: string) =>
     call(app(month, [99, 0], [d20 - 1]), "POST", "/api/v1/me/mining/swings", cookie, { tunnelId: "sproutstone-tunnel" });
 
@@ -164,7 +164,7 @@ describe("Monsters: a d20 of 1-4 usually, 1-2 in September, 1-6 in October", () 
   });
 });
 
-describe("November: a seed planted now starts with 1 watered day", () => {
+describe("TIME-8: November: a seed planted now starts with 1 watered day", () => {
   it.each([
     [11, 1],
     [12, 0],

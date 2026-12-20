@@ -6,7 +6,7 @@ import { NewsBoardScreen } from "../src/components/NewsBoardScreen";
 import { ALL_ICONS } from "../src/icons";
 import { NEWS_BOARD } from "../src/menus";
 
-// Covers docs/specs/042-monthly-blessings.md (browser side): the News Board inside Town shows
+// Covers docs/design/time.md (browser side): the News Board inside Town shows
 // this month's blessing as its top post. The server decides the month and the rules.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
@@ -30,7 +30,7 @@ function town(blessing: unknown) {
   return fetch;
 }
 
-describe("The News Board inside Town", () => {
+describe("TIME-10: the News Board inside Town", () => {
   it("is listed last in Peachyville and shows this month's blessing on top", async () => {
     town(MARCH);
     render(<App />);

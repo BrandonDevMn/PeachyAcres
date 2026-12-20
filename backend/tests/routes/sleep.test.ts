@@ -4,7 +4,7 @@ import { afterSleep } from "../../src/game/sleep";
 import { createApp } from "../../src/index";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/022-sleep.md, AC-3, AC-4 and AC-6 (server side).
+// Covers docs/design/time.md (server side).
 
 const app = createApp(() => NOW, () => 0);
 const SLEEP = "/api/v1/me/sleep";
@@ -26,7 +26,7 @@ async function sleeper(): Promise<{ cookie: string; farmId: string }> {
   return { cookie, farmId };
 }
 
-describe("AC-3: sleeping adds a day and fills energy and health", () => {
+describe("TIME-5: sleeping adds a day and fills energy and health", () => {
   it("answers the new stats and date, and saves them", async () => {
     const { cookie, farmId } = await sleeper();
     await env.DB.prepare("update characters set energy = 0, health = 3 where farm_id = ?").bind(farmId).run();
@@ -68,7 +68,7 @@ describe("AC-3: sleeping adds a day and fills energy and health", () => {
   });
 });
 
-describe("AC-4: seasons turn by sleeping", () => {
+describe("TIME-6: seasons turn by sleeping", () => {
   it.each([
     [29, { dayCount: 30, year: 1, month: "soomer", day: 1 }],
     [119, { dayCount: 120, year: 2, month: "sprong", day: 1 }],
@@ -79,7 +79,7 @@ describe("AC-4: seasons turn by sleeping", () => {
   });
 });
 
-describe("AC-6: the new month's pond opens", () => {
+describe("TIME-6: the new month's pond opens", () => {
   it("after sleeping into Summer, Puddlewick is closed and Sizzlewater is open", async () => {
     const { cookie, farmId } = await sleeper();
     await env.DB.prepare("update characters set day_count = 29 where farm_id = ?").bind(farmId).run();

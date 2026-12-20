@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { hashToken } from "../../src/auth/session";
 import type { createApp } from "../../src/index";
 
-/** 2026-12-11 UTC: December has no blessing (spec 042), so tests see the usual rules. */
+/** 2026-12-11 UTC: December has no blessing (docs/design/time.md), so tests see the usual rules. */
 export const NOW = 1_797_000_000_000;
 
 /** A signed-in farm: a farm row and a session, without going through a passkey. Returns the cookie. */

@@ -10,7 +10,7 @@ import { apiError } from "../http/errors";
 import { battleCheck } from "./battle";
 import type { SleepResponse } from "../shared/types";
 
-// Sleep, docs/specs/022-sleep.md. Mounted at /api/v1/me/sleep, behind the session check.
+// Sleep, docs/design/time.md. Mounted at /api/v1/me/sleep, behind the session check.
 export function sleepRoutes() {
   const routes = new Hono<AuthEnv>();
 
@@ -29,7 +29,7 @@ export function sleepRoutes() {
         .update(characters)
         .set({
           dayCount: sql`${characters.dayCount} + ${SLEEP_DAYS}`,
-          // Spec 042: to this month's maximum (energyMaxFor/healthMaxFor in game/blessings.ts).
+          // docs/design/time.md: to this month's maximum (energyMaxFor/healthMaxFor in game/blessings.ts).
           energy: sql`${characters.energyMax} + (${characters.energyMax} / 10) * ${c.get("realMonth") === 1 ? 1 : 0}`,
           health: sql`${characters.healthMax} + (${characters.healthMax} / 10) * ${c.get("realMonth") === 2 ? 1 : 0}`,
         })

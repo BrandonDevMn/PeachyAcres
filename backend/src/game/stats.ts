@@ -27,7 +27,7 @@ export function clampStat(current: number, max: number): { current: number; max:
 }
 
 /**
- * The stats as the API sends them, with this month's maximums (spec 042: a tenth more energy in
+ * The stats as the API sends them, with this month's maximums (docs/design/time.md: a tenth more energy in
  * January, health in February). Anything above the month's maximum shows as the maximum.
  */
 export function toStats(row: StatColumns, month: RealMonth): PlayerStats {

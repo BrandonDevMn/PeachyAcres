@@ -69,7 +69,7 @@ export function createApp(
   v1.use("/auth/*", rateLimit(limiters, "signIn", clientAddress));
   v1.route("/auth", authRoutes(now));
 
-  // This month's blessing, spec 042 (the same for everyone; no session needed).
+  // This month's blessing, docs/design/time.md (the same for everyone; no session needed).
   v1.route("/blessing", blessingRoutes(now));
 
   // Everything about the signed-in player needs a session.
@@ -78,7 +78,7 @@ export function createApp(
   // Limited per farm, docs/tech/backend.md. Name suggestions also count against their own, smaller limit.
   const farmKey = (c: { get: (key: "farmId") => string }) => c.get("farmId");
   me.use("*", rateLimit<AuthEnv>(limiters, "player", farmKey));
-  me.use("*", blessingMonth(now)); // spec 042
+  me.use("*", blessingMonth(now)); // docs/design/time.md
   me.use("/character/name-suggestion", rateLimit<AuthEnv>(limiters, "names", farmKey));
   me.use("/farm/name-suggestion", rateLimit<AuthEnv>(limiters, "names", farmKey));
   me.get("/", async (c) => {

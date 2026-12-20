@@ -21,7 +21,7 @@ export const MENU_ICONS = [
   "sizzlewater-pond",
   "tumbleleaf-pond",
   "shiverdeep-pond",
-  // Spec 022.
+  // docs/design/time.md.
   "sleep",
   // Spec 025.
   "mining",
@@ -35,7 +35,7 @@ export const MENU_ICONS = [
   "sizzleleaf-forest",
   "tumbletwig-woods",
   "shiverpine-forest",
-  // Spec 042.
+  // docs/design/time.md.
   "news-board",
   // Spec 043.
   "community-center",
@@ -60,7 +60,7 @@ export type MenuIcon = (typeof MENU_ICONS)[number];
 export const STAT_ICONS = ["energy", "health"] as const;
 export type StatIcon = (typeof STAT_ICONS)[number];
 
-/** Pieces of mini games: the night's moon (spec 022). The dice are gone (no dice on screen). */
+/** Pieces of mini games: the night's moon (docs/design/time.md). The dice are gone (no dice on screen). */
 export const GAME_ICONS = ["moon", "blessing"] as const;
 export type GameIcon = (typeof GAME_ICONS)[number];
 
@@ -109,7 +109,7 @@ export type CoopIcon = (typeof COOP_ICONS)[number];
 export type AnimalIcon = (typeof ANIMAL_ICONS)[number];
 export type BarnIcon = (typeof BARN_ICONS)[number];
 
-/** The months, docs/specs/019-calendar.md. */
+/** The months, docs/design/time.md. */
 export const MONTH_ICONS = ["sprong", "soomer", "fumble", "winturr"] as const;
 export type MonthIcon = (typeof MONTH_ICONS)[number];
 

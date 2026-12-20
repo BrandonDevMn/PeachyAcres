@@ -215,7 +215,7 @@ export function plotMenu(plot: number): PageConfig {
   };
 }
 
-// The Town News Board, docs/specs/042-monthly-blessings.md.
+// The Town News Board, docs/design/time.md.
 export const NEWS_BOARD: MenuInfo = {
   name: "News Board",
   aboutLabel: "About the News Board",
@@ -316,7 +316,7 @@ export const PAGES: Record<Page, PageConfig> = {
   woodland: { info: { name: "Woodland", aboutLabel: "About the woodland", info: "" }, iconSrc: "", parent: "crossroads" },
   timber: { info: TIMBER, iconSrc: personIcon("timber"), parent: "peachyville" },
   marnie: { info: MARNIE, iconSrc: personIcon("marnie"), parent: "peachyville" }, // spec 040
-  news: { info: NEWS_BOARD, iconSrc: menuIcon("news-board"), parent: "peachyville" }, // spec 042
+  news: { info: NEWS_BOARD, iconSrc: menuIcon("news-board"), parent: "peachyville" }, // docs/design/time.md
   community: { info: BONNIE_INFO, iconSrc: personIcon("bonnie"), parent: "peachyville" }, // spec 043
   mailbox: { info: MAILBOX, iconSrc: menuIcon("mailbox"), parent: "farm" }, // spec 043
   plots: { info: PLOTS, iconSrc: fieldIcon("soil"), parent: "farm" }, // spec 044

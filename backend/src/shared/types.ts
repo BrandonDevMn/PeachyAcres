@@ -21,7 +21,7 @@ export interface Character {
   iconId: string;
   /** Energy and health, docs/design/player.md. Always sent by the server; optional so older pages still fit. */
   stats?: PlayerStats;
-  /** The player's own date, spec 019. Always sent by the server; optional for older pages. */
+  /** The player's own date, docs/design/time.md. Always sent by the server; optional for older pages. */
   date?: GameDate;
   /** docs/design/player.md: the character level. Always sent by the server; optional for older pages. */
   level?: number;
@@ -273,7 +273,7 @@ export interface HarvestResponse extends FieldResponse {
   abundant?: boolean;
 }
 
-// Sleep, docs/specs/022-sleep.md.
+// Sleep, docs/design/time.md.
 
 export interface SleepResponse {
   /** Energy and health after sleeping: both full. */
@@ -282,7 +282,7 @@ export interface SleepResponse {
   date: GameDate;
 }
 
-// Calendar, docs/specs/019-calendar.md.
+// Calendar, docs/design/time.md.
 
 export type Month = "sprong" | "soomer" | "fumble" | "winturr";
 
@@ -392,10 +392,10 @@ export interface ApiErrorBody {
 /** The header the page sends with every request (rule 6). */
 export const BUILD_HEADER = "X-Peachy-Build";
 
-/** A real-world month, 1 (January) to 12 (December), by the server's clock in UTC. Spec 042. */
+/** A real-world month, 1 (January) to 12 (December), by the server's clock in UTC. docs/design/time.md. */
 export type RealMonth = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
-/** This month's blessing (spec 042), or null in a month without one. */
+/** This month's blessing (docs/design/time.md), or null in a month without one. */
 export interface Blessing {
   month: RealMonth;
   /** "Blessing of March". */

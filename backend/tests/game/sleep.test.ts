@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { SLEEP_DAYS, afterSleep } from "../../src/game/sleep";
 
-// Covers docs/specs/022-sleep.md rule 3 (pure logic).
+// Covers docs/design/time.md(pure logic).
 
-describe("Rule 3: sleeping", () => {
+describe("TIME-5: sleeping", () => {
   it("moves one day and fills energy and health to their maximums", () => {
     expect(SLEEP_DAYS).toBe(1);
     expect(afterSleep({ dayCount: 29, energy: 0, energyMax: 100, health: 3, healthMax: 10 })).toEqual({

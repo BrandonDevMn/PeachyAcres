@@ -7,7 +7,7 @@ import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
 /** A fresh character's energy and health, docs/design/player.md. */
 const FULL = { energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } };
-/** Spring 01, Year 01, spec 019. */
+/** Spring 01, Year 01, docs/design/time.md. */
 const START = { dayCount: 0, year: 1, month: "sprong", day: 1 };
 
 // Covers docs/design/player.md (server side).
@@ -155,7 +155,7 @@ describe("BE-22: no personal data", () => {
       "energy_max",
       "health",
       "health_max",
-      // Added by spec 019.
+      // Added by docs/design/time.md.
       "day_count",
       "plots", // spec 044
       "plots_mark", // spec 044

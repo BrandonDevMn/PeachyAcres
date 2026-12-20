@@ -1,21 +1,24 @@
 import type { GameDate, Month } from "@shared/types";
 
-// How the player's date reads, docs/specs/019-calendar.md rules 5 and 7. The server works out
-// the date; the app only names it.
+// How the player's date reads, docs/design/time.md (TIME-3). The server works out the date; the
+// app only names it.
+import { balance } from "@shared/balance";
 
-// Spec 036: the names come from the shared list, so the app and the server say the same.
+// docs/design/time.md: the names come from the shared list, so the app and the server say the same.
 export { MONTH_NAMES } from "@shared/months";
 import { MONTH_NAMES } from "@shared/months";
 
 const MONTH_ORDER: readonly Month[] = ["sprong", "soomer", "fumble", "winturr"];
 
 /**
- * The date a day count falls on (spec 019 rule 1). The server owns the calendar; the app uses
- * this only to say what tomorrow will be before asking it (spec 022 rule 2).
+ * The date a day count falls on (docs/design/time.md). The server owns the calendar; the app uses
+ * this only to say what tomorrow will be before asking it (docs/design/time.md).
  */
 export function dateFromDayCount(dayCount: number): GameDate {
-  const inYear = dayCount % 120;
-  return { dayCount, year: Math.floor(dayCount / 120) + 1, month: MONTH_ORDER[Math.floor(inYear / 30)]!, day: (inYear % 30) + 1 };
+  const perMonth = balance.time.daysPerMonth;
+  const perYear = perMonth * MONTH_ORDER.length;
+  const inYear = dayCount % perYear;
+  return { dayCount, year: Math.floor(dayCount / perYear) + 1, month: MONTH_ORDER[Math.floor(inYear / perMonth)]!, day: (inYear % perMonth) + 1 };
 }
 
 const two = (n: number) => String(n).padStart(2, "0");

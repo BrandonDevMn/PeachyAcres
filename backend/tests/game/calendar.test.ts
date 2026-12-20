@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { DAYS_PER_YEAR, MONTHS, dateOf } from "../../src/game/calendar";
 
-// Covers docs/specs/019-calendar.md, AC-2 (pure logic).
+// Covers docs/design/time.md (pure logic).
 
-describe("AC-2: day counts map to dates", () => {
+describe("TIME-1: day counts map to dates", () => {
   it("has four 30-day months, 120 days a year", () => {
     expect(MONTHS).toEqual(["sprong", "soomer", "fumble", "winturr"]);
     expect(DAYS_PER_YEAR).toBe(120);

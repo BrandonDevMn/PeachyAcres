@@ -34,7 +34,7 @@ describe("AC-1: who you meet, and when", () => {
     expect(ENEMY_HP).toBe(6);
   });
 
-  it("a d20: 1 to 4 starts a battle (boundaries 4 and 5; spec 042 changed it from 1)", () => {
+  it("a d20: 1 to 4 starts a battle (boundaries 4 and 5; docs/design/time.md changed it from 1)", () => {
     const r = dice(0, 1, 19);
     expect([rollEncounter(r), rollEncounter(r), rollEncounter(r)]).toEqual([1, 2, 20]);
     expect(r.sizes).toEqual([20, 20, 20]);

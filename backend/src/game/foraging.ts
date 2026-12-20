@@ -10,7 +10,7 @@ import { WOODLANDS, type Woodland } from "../shared/woodlands";
 
 /** Energy one forage costs, found or not. */
 export const FORAGE_ENERGY = 10;
-/** The highest d10 roll that finds Oak Wood; above it, the discovery (8 in August, spec 042). */
+/** The highest d10 roll that finds Oak Wood; above it, the discovery (8 in August, docs/design/time.md). */
 export const WOOD_UNTIL = 9;
 
 /** A known woodland, or null. */

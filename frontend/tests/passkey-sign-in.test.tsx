@@ -59,7 +59,7 @@ describe("ONBOARD-1, FE-18: not signed in", () => {
     const { container } = render(<App />);
     expect(await screen.findByRole("button", { name: "Create my farm" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
-    expect(screen.getByTestId("wordmark")).toHaveTextContent("Peachy Acres"); // spec 034, 035 rule 5
+    expect(screen.getByTestId("wordmark")).toHaveTextContent("Peachy Acres"); // ONBOARD-1, ONBOARD-2
     expect(container.querySelector('img[src="/icon-512.png"]')).not.toBeNull();
     expect(
       screen.getByText("No email or password. Your farm is saved with Face ID or your fingerprint, on this device."),
