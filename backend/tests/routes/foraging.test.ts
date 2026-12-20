@@ -52,7 +52,7 @@ describe("AC-3: a forage takes 10 energy and adds the find together", () => {
       find: { itemId: "oak-wood", quantity: 1 },
       stats: { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } },
       skill: { skill: "foraging", level: 1, xp: 1, xpToNext: 10, chance: 50, leveledUp: false }, // spec 053
-      characterLevel: { level: 1, leveledUp: false }, // spec 054
+      characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md
     });
     expect(await state(farmId)).toEqual({ energy: 90, "oak-wood": 1 });
   });

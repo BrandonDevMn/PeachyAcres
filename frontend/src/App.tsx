@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { balance } from "@shared/balance";
 import type { Character, FarmProfile, GameDate } from "@shared/types";
 import { CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, getSkills, sessionIsAdmin, getBarns, getCoops, getBattle, getMail, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
 import type { AdminPlayer, Battle, SkillGain, SkillView } from "@shared/types";
@@ -122,7 +123,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // Spec 051: admins see the Admin panel; the player it has open.
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminPick, setAdminPick] = useState<AdminPlayer | null>(null);
-  // Spec 049: the farm's editor, from the banner.
+  // docs/design/player.md: the farm's editor, from the banner.
   const [editingFarm, setEditingFarm] = useState(false);
   // Spec 052: one page at a time; Back goes to its parent.
   const [page, setPage] = useState<Page>("crossroads");
@@ -148,7 +149,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     if (Date.now() < levelUpUntil.current) return;
     setToast((now) => ({ ...t, id: (now?.id ?? 0) + 1 }));
   }, []);
-  // Spec 054: re-read the character (level, maximums, progress); a failed read changes nothing.
+  // docs/design/player.md: re-read the character (level, maximums, progress); a failed read changes nothing.
   const playerIcon = useRef("farmer");
   playerIcon.current = player?.iconId ?? "farmer";
   const refreshCharacter = () => {
@@ -168,14 +169,14 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         levelUpUntil.current = 0;
         showToast({ icon: skillIcon(view.skill), text: `${SKILL_NAME[view.skill]} level ${view.level}!` });
         levelUpUntil.current = Date.now() + LEVEL_UP_MS;
-        refreshCharacter(); // spec 054: the way to the next character level
+        refreshCharacter(); // docs/design/player.md: the way to the next character level
       }
     };
-    // Spec 054: a character level-up wins over the skill's toast, and the new maximums show.
+    // docs/design/player.md: a character level-up wins over the skill's toast, and the new maximums show.
     const onLevel = (e: Event) => {
       const level = (e as CustomEvent<number>).detail;
       levelUpUntil.current = 0;
-      showToast({ icon: characterIcon(playerIcon.current), text: `You reached level ${level}! +10 energy, +1 health` });
+      showToast({ icon: characterIcon(playerIcon.current), text: `You reached level ${level}! +${balance.player.energyPerLevel} energy, +${balance.player.healthPerLevel} health` });
       levelUpUntil.current = Date.now() + LEVEL_UP_MS;
       refreshCharacter();
     };
@@ -216,7 +217,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
 
   useEffect(() => {
     let cancelled = false;
-    // Signed in (docs/design/account.md), then a character (spec 003), then the farm set up (spec 004), then
+    // Signed in (docs/design/account.md), then a character (docs/design/player.md), then the farm set up (docs/design/player.md), then
     // the farm's health.
     getSession()
       .then(async (session) => {
@@ -556,7 +557,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                   )}
                   {player!.date && <p className="text-sm text-bark/70">Day {player!.date.dayCount + 1} on the farm</p>}
                   {player!.level !== undefined && (
-                    // Spec 054: the character level and the way to the next.
+                    // docs/design/player.md: the character level and the way to the next.
                     <p data-testid="character-level" className="text-sm">
                       <span className="font-semibold">Level {player!.level}</span>
                       {player!.levelProgress && (

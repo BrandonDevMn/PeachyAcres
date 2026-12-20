@@ -152,7 +152,7 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
     return c.json({ ...view(after), items: await backpack(c, farmId), dog: { ...dogOf(row, after.today), bed: row.bed } }, 201);
   });
 
-  // Rule 3: rename (spec 047's rules; names can repeat).
+  // Rule 3: rename (docs/design/player.md's rules; names can repeat).
   routes.post("/names", async (c) => {
     const input = await body(c);
     if (!input) return apiError(c, 400, "bad_request", "Bad request");

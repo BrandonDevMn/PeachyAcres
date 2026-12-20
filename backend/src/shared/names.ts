@@ -1,4 +1,4 @@
-// Typed names, docs/specs/047-typed-names.md. Shared by the server (which decides) and the page
+// Typed names, docs/design/player.md. Shared by the server (which decides) and the page
 // (which warns as you type). Every rule here is the user's (2026-12-19).
 
 export const NAME_MIN = 3;

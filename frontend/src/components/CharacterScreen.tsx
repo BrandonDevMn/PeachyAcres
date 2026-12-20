@@ -4,8 +4,8 @@ import { saveCharacter, suggestName } from "../api";
 import { characterIcon } from "../icons";
 import NameField, { typedNameError } from "./NameField";
 
-// Character creation, docs/specs/003-character-creation.md. Shown to a signed-in farm that has
-// no character yet. Since spec 047 the player types a name or takes the dice's suggestion.
+// Character creation, docs/design/player.md. Shown to a signed-in farm that has
+// no character yet. Since docs/design/player.md the player types a name or takes the dice's suggestion.
 
 /** "plague-doctor" -> "Plague doctor", for the icon's accessible name. */
 export function iconLabel(id: string): string {
@@ -17,7 +17,7 @@ export default function CharacterScreen({ onDone, onOffline }: { onDone: () => v
   const [name, setName] = useState<string | null>(null);
   const [icon, setIcon] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // Spec 047: the server's refusal of the name, until it changes.
+  // docs/design/player.md: the server's refusal of the name, until it changes.
   const [refusal, setRefusal] = useState<string | null>(null);
 
   const reroll = async () => {

@@ -36,7 +36,7 @@ export async function skillXps(c: Context<AuthEnv>, farmId: string): Promise<Par
 }
 
 /**
- * Spec 054: bring the character level up to what the skills add up to. Raising the level and the
+ * docs/design/player.md: bring the character level up to what the skills add up to. Raising the level and the
  * maximums is one write, only from the level read, so two actions at once level up once.
  */
 export async function applyCharacterLevel(c: Context<AuthEnv>, farmId: string): Promise<CharacterLevelGain> {
@@ -54,7 +54,7 @@ export async function applyCharacterLevel(c: Context<AuthEnv>, farmId: string): 
 }
 
 /**
- * After an action: its skill (spec 053) and the character level (spec 054). After a level-up the
+ * After an action: its skill (spec 053) and the character level (docs/design/player.md). After a level-up the
  * stats too, so the answer shows the new maximums (spread it after the action's own stats).
  */
 export async function progressAfter(c: Context<AuthEnv>, farmId: string, skill: SkillId, before: number) {

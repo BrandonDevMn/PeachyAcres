@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
-/** A fresh character's energy and health, spec 018. */
+/** A fresh character's energy and health, docs/design/player.md. */
 const FULL = { energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } };
 /** Spring 01, Year 01, spec 019. */
 const START = { dayCount: 0, year: 1, month: "sprong", day: 1 };
@@ -58,7 +58,7 @@ describe("ACCOUNT-8: the server rejects bad changes", () => {
       expect(res.status).toBe(400);
       return ((await res.json()) as { error: { code: string } }).error.code;
     };
-    expect(await codeOf({ userName: "Jenny!", iconId: "fox" })).toBe("invalid_name"); // spec 047
+    expect(await codeOf({ userName: "Jenny!", iconId: "fox" })).toBe("invalid_name"); // docs/design/player.md
     expect(await codeOf({ userName: "WittyWillow8", iconId: "mermaid" })).toBe("invalid_icon");
     expect(await codeOf({ iconId: "fox" })).toBe("invalid_name");
     expect(await codeOf("not json")).toBe("bad_request");

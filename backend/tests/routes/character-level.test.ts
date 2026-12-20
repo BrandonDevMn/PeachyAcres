@@ -5,7 +5,7 @@ import { xpForLevel } from "../../src/game/skills";
 import { createApp } from "../../src/index";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/054-character-level.md, AC-1, AC-2 and AC-4 (server side). AC-3 is in
+// Covers docs/design/player.md (server side). AC-3 is in
 // tests/game/character-level.test.ts.
 
 let players = 0;
@@ -30,7 +30,7 @@ const setXp = (farmId: string, skill: string, xp: number) =>
 const row = (farmId: string) =>
   env.DB.prepare("select level, energy, energy_max as energyMax, health, health_max as healthMax from characters where farm_id = ?").bind(farmId).first();
 
-describe("AC-1: a new character is level 1", () => {
+describe("PLAYER-12: a new character is level 1", () => {
   it("GET says level 1 and 6 of 10", async () => {
     const app = createApp(() => NOW, picks(0));
     const { cookie } = await player();
@@ -40,7 +40,7 @@ describe("AC-1: a new character is level 1", () => {
   });
 });
 
-describe("AC-2: a level-up raises only the maximums, at once", () => {
+describe("PLAYER-13: a level-up raises only the maximums, at once", () => {
   it("the swing that takes the sum to 10 levels up: 110 max energy, 11 max health, nothing refilled", async () => {
     const app = createApp(() => NOW, picks(0));
     const { cookie, farmId } = await player();
@@ -74,7 +74,7 @@ describe("AC-2: a level-up raises only the maximums, at once", () => {
   });
 });
 
-describe("AC-4: two actions at once level up once", () => {
+describe("PLAYER-14: two actions at once level up once", () => {
   it("both see the sum at 10; only one raises the maximums", async () => {
     const app = createApp(() => NOW, picks(0));
     const { cookie, farmId } = await player();

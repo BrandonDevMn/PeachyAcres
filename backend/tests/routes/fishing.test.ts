@@ -54,7 +54,7 @@ describe("AC-4: a cast takes 10 energy and adds a trout on a catch", () => {
       catch: { itemId: "trout", quantity: 1 },
       stats: { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } },
       skill: { skill: "fishing", level: 1, xp: 1, xpToNext: 10, chance: 50, leveledUp: false }, // spec 053
-      characterLevel: { level: 1, leveledUp: false }, // spec 054
+      characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md
     });
     expect(await state(farmId)).toEqual({ energy: 90, trout: 1, dayCount: 0 });
   });
@@ -68,7 +68,7 @@ describe("AC-4: a cast takes 10 energy and adds a trout on a catch", () => {
       catch: null,
       stats: { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } },
       skill: { skill: "fishing", level: 1, xp: 1, xpToNext: 10, chance: 50, leveledUp: false }, // spec 053
-      characterLevel: { level: 1, leveledUp: false }, // spec 054
+      characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md
     });
     expect(await state(farmId)).toEqual({ energy: 90, trout: 0, dayCount: 0 });
   });

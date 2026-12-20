@@ -6,7 +6,7 @@ import { ALL_ICONS, statIcon } from "../src/icons";
 import { fakePlayerServer } from "./helpers/fakePlayer";
 import { viaMenu } from "./helpers/nav";
 
-// Covers docs/specs/018-energy-health.md, AC-4 to AC-8 (browser side). AC-1 to AC-3 are in
+// Covers docs/design/player.md (browser side). AC-1 to AC-3 are in
 // backend/tests/routes/energy-health.test.ts.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
@@ -19,7 +19,7 @@ async function atCrossroads(options?: Parameters<typeof fakePlayerServer>[0]) {
   await screen.findByRole("heading", { name: "Crossroads" });
 }
 
-describe("AC-4: every menu screen shows the row", () => {
+describe("PLAYER-10: every menu screen shows the row", () => {
   it("energy left (blue), health right (green), each with its icon and value", async () => {
     await atCrossroads();
     const check = () => {
@@ -40,7 +40,7 @@ describe("AC-4: every menu screen shows the row", () => {
   });
 });
 
-describe("AC-5: current over maximum (spec 052: numbers, no bars)", () => {
+describe("PLAYER-10: current over maximum, as numbers", () => {
   // Spec 052: the footer shows the numbers, without bars.
   it("shows other values", async () => {
     await atCrossroads({ stats: { energy: { current: 3, max: 12 }, health: { current: 7, max: 10 } } });
@@ -50,7 +50,7 @@ describe("AC-5: current over maximum (spec 052: numbers, no bars)", () => {
   });
 });
 
-describe("AC-6: no row off the menus", () => {
+describe("PLAYER-10: no row off the menus", () => {
   it("not on setup", async () => {
     vi.stubGlobal("fetch", vi.fn(async (url: string) =>
       url === "/api/v1/me" ? Response.json({ error: { code: "not_signed_in", message: "x" } }, { status: 401 }) : Response.json({}),
@@ -73,7 +73,7 @@ describe("AC-6: no row off the menus", () => {
   });
 });
 
-describe("AC-7: read aloud", () => {
+describe("PLAYER-10: read aloud", () => {
   it("as Energy, 100 of 100 and Health, 10 of 10", async () => {
     await atCrossroads();
     expect(screen.getByRole("meter", { name: "Energy" })).toHaveAttribute("aria-valuetext", "100 of 100");
@@ -82,7 +82,7 @@ describe("AC-7: read aloud", () => {
   });
 });
 
-describe("AC-8: the icons", () => {
+describe("PLAYER-10: the icons", () => {
   it("are listed with the other pixel icons", () => {
     expect(ALL_ICONS).toEqual(expect.arrayContaining(["stat-energy", "stat-health"]));
     expect(statIcon("energy")).toBe("/icons/stat-energy.png");

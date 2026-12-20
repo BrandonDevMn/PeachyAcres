@@ -6,7 +6,7 @@ import { farmIcon } from "../icons";
 import NameField, { typedNameError } from "./NameField";
 import Sheet from "./Sheet";
 
-// Edit your farm, docs/specs/049-edit-farm.md: the name (spec 047's box and dice) and the picture,
+// Edit your farm, docs/design/player.md: the name (docs/design/player.md's box and dice) and the picture,
 // from the Farm page's banner. Nothing changes until Save; Cancel or a tap outside changes nothing.
 
 export default function FarmEditSheet({

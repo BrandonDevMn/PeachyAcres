@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/047-typed-names.md (server side).
+// Covers docs/design/player.md (server side).
 
 const app = createApp(() => NOW);
 const json = async (res: Response) => (await res.json()) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- answers are checked field by field
 
-describe("Character names", () => {
+describe("PLAYER-4, PLAYER-5: character names", () => {
   it("any name that fits; saved cleaned", async () => {
     const cookie = await signedInFarm();
     const res = await call(app, "POST", "/api/v1/me/character", cookie, { userName: "  Zoë   the Brave ", iconId: "fox" });
@@ -37,7 +37,7 @@ describe("Character names", () => {
   });
 });
 
-describe("Farm names", () => {
+describe("PLAYER-4, PLAYER-5: farm names", () => {
   async function withFarm(name: string) {
     const cookie = await signedInFarm();
     expect((await call(app, "POST", "/api/v1/me/farm", cookie, { name, iconId: "cottage" })).status).toBe(201);

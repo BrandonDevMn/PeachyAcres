@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { AdminScreen } from "../src/components/AdminScreens";
 
-// Covers docs/specs/054-character-level.md, AC-5 (the app): footer, You page card, toast, Admin.
+// Covers docs/design/player.md (the app): footer, You page card, toast, Admin.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
@@ -60,7 +60,7 @@ async function toYou() {
   await userEvent.click(within(screen.getByRole("navigation", { name: "Menu" })).getByRole("button", { name: "You" }));
 }
 
-describe("AC-5: where the level shows", () => {
+describe("PLAYER-15: where the level shows", () => {
   it("Lv 2 in the footer; Level 2 and the way to level 3 on the You page", async () => {
     await atCrossroads();
     expect(within(screen.getByRole("contentinfo")).getByTestId("footer-level")).toHaveTextContent("Lv 2");
@@ -89,7 +89,7 @@ describe("AC-5: where the level shows", () => {
   });
 });
 
-describe("AC-5: the level-up", () => {
+describe("PLAYER-15: the level-up", () => {
   it("shows its toast over the skill's, then the new level and maximums", async () => {
     await atCrossroads({ levelUp: true });
     await userEvent.click(screen.getByRole("button", { name: "Go mining" }));
@@ -103,7 +103,7 @@ describe("AC-5: the level-up", () => {
   });
 });
 
-describe("AC-5: the Admin list", () => {
+describe("PLAYER-15: the Admin list", () => {
   it("shows each player's level", async () => {
     const pal = { id: "p", userName: "Pal", iconId: "fox", farmName: "Pal Farm", farmIconId: "cottage", joinedAt: 0, lastPlayedAt: null, stats: { dayCount: 0, energy: 100, health: 10, plots: 1, barns: 0, coops: 0 }, level: 3 };
     const bare = { ...pal, id: "b", userName: null, stats: null, level: null };

@@ -6,7 +6,7 @@ import FarmEditSheet from "../src/components/FarmEditSheet";
 import ProfileScreen from "../src/components/ProfileScreen";
 import { plotsOf } from "./helpers/fakePlots";
 
-// Covers docs/specs/049-edit-farm.md.
+// Covers docs/design/player.md.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 afterEach(() => vi.unstubAllGlobals());
@@ -32,7 +32,7 @@ function server(patch: () => Response | Promise<Response> = () => Response.json(
   return fetch;
 }
 
-describe("Edit your farm from the Farm page", () => {
+describe("PLAYER-8: edit your farm from the Farm page", () => {
   it("the banner has a pencil and opens the editor; Save changes the name and picture everywhere", async () => {
     const fetch = server();
     render(<App />);

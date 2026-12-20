@@ -54,7 +54,7 @@ systems, each with its screens.
 | 4 | `ux/design-system.md` (DS) | 031, 014, 012 (style), 028, 034 (accessibility), 035, 015 | ✅ 012, 014, 015, 028 deleted; 031 waits for row 5; 034, 035 for rows 6, 9, 10, 13 |
 | 5 | `ux/app-shell.md` (SHELL) | 052, 005, 006, 017, 001 (safe areas) | ✅ 005, 006, 017, 031 deleted; 052 waits for rows 10, 14 |
 | 6 | `design/account.md` (ACCOUNT) + `ux/onboarding.md` (ONBOARD) | 002, 009 (delete), 010, 016, 034 (welcome) | ✅ 002, 009, 010, 016 deleted; 034 waits for row 9 |
-| 7 | `design/player.md` (PLAYER) | 003, 004, 047, 049, 018, 054 | |
+| 7 | `design/player.md` (PLAYER) | 003, 004, 047, 049, 018, 054 | ✅ all deleted; `balance.ts` started |
 | 8 | `design/items.md` (ITEM) + `ux/bag-and-you.md` (BAG) | 008, 033 (Bag, You) | |
 | 9 | `design/time.md` (TIME) | 019, 022, 036, 042, 034 (night) | |
 | 10 | `design/gathering.md` (GATHER) + `ux/action-screens.md` (ACT) | 020, 021, 025, 037, 027, 041 (tools), 032, 028 | |
@@ -72,4 +72,4 @@ A row's split may change while writing (a doc over 300 lines splits); update the
 
 ## Where it stopped
 
-Rows 1 to 6 are done. Next: row 7 (`design/player.md`).
+Rows 1 to 7 are done. Next: row 8 (`design/items.md`, `ux/bag-and-you.md`).

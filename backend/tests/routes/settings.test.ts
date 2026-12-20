@@ -20,7 +20,7 @@ async function farmIdOf(cookie: string) {
 async function fullFarm(name: string) {
   const cookie = await signedInFarm();
   await call(app, "POST", "/api/v1/me/character", cookie, { userName: name, iconId: "fox" });
-  // Spec 047: farm names are unique, so each gets its own.
+  // docs/design/player.md: farm names are unique, so each gets its own.
   await call(app, "POST", "/api/v1/me/farm", cookie, { name: `${name} Farm`.slice(0, 20), iconId: "cottage" });
   const farmId = await farmIdOf(cookie);
   await env.DB.prepare("insert into passkeys (credential_id, farm_id, public_key, sign_count, created_at) values (?, ?, 'pk', 0, ?)")

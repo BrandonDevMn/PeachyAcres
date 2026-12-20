@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { FARM_ICON_IDS, FARM_WORDS, PLACE_WORDS, isFarmIconId, isValidFarmName, makeFarmName } from "../../src/game/farm";
 
-// Covers docs/specs/004-farm-setup.md, rules 2, 4 and 5 (pure logic), AC-2 and AC-6.
+// Covers docs/design/player.md (pure logic), AC-2 and AC-6.
 
-describe("farm word lists and icons (spec 004)", () => {
+describe("PLAYER-2, PLAYER-6: farm word lists and icons", () => {
   it("has 60 words, 8 place words and 4 icons, with no repeats", () => {
     expect(new Set(FARM_WORDS).size).toBe(60);
     expect(new Set(PLACE_WORDS).size).toBe(8);
@@ -11,7 +11,7 @@ describe("farm word lists and icons (spec 004)", () => {
   });
 });
 
-describe("makeFarmName (AC-2)", () => {
+describe("PLAYER-6: makeFarmName", () => {
   it("joins a word and a place word with a space", () => {
     const picks = [3, 0]; // Bramble Farm
     expect(makeFarmName(() => picks.shift()!)).toBe("Bramble Farm");
@@ -29,7 +29,7 @@ describe("makeFarmName (AC-2)", () => {
   });
 });
 
-describe("isValidFarmName (AC-6)", () => {
+describe("PLAYER-6: isValidFarmName", () => {
   it("accepts listed words only, in order, with one space", () => {
     expect(isValidFarmName("Juniper Ranch")).toBe(true);
     for (const bad of ["", "Juniper", "Juniper  Ranch", "Ranch Juniper", "juniper ranch", "Juniper Ranch Farm", "Dragon Farm", "Juniper Castle", "My Real Name"]) {
@@ -38,7 +38,7 @@ describe("isValidFarmName (AC-6)", () => {
   });
 });
 
-describe("isFarmIconId", () => {
+describe("PLAYER-2: isFarmIconId", () => {
   it("knows the 4 icons and nothing else", () => {
     for (const id of FARM_ICON_IDS) expect(isFarmIconId(id)).toBe(true);
     expect(isFarmIconId("castle")).toBe(false);

@@ -4,14 +4,14 @@ import { saveFarm, suggestFarmName } from "../api";
 import { farmIcon } from "../icons";
 import NameField, { typedNameError } from "./NameField";
 
-// Farm setup, docs/specs/004-farm-setup.md. Shown after character creation to a farm that is not
+// Farm setup, docs/design/player.md. Shown after character creation to a farm that is not
 // set up. The server makes every name; the player rerolls and picks a picture (looks only).
 
 export default function FarmScreen({ onDone, onOffline }: { onDone: () => void; onOffline: () => void }) {
   const [name, setName] = useState<string | null>(null);
   const [icon, setIcon] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // Spec 047: the server's refusal of the name, until it changes.
+  // docs/design/player.md: the server's refusal of the name, until it changes.
   const [refusal, setRefusal] = useState<string | null>(null);
 
   const reroll = async () => {

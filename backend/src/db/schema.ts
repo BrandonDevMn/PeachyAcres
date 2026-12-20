@@ -36,7 +36,7 @@ export const authChallenges = sqliteTable("auth_challenges", {
   expiresAt: integer("expires_at").notNull(),
 });
 
-// Characters, docs/specs/003-character-creation.md and migrations/0003_characters.sql.
+// Characters, docs/design/player.md and migrations/0003_characters.sql.
 export const characters = sqliteTable(
   "characters",
   {
@@ -47,7 +47,7 @@ export const characters = sqliteTable(
     userNameKey: text("user_name_key").notNull(),
     iconId: text("icon_id").notNull(),
     createdAt: integer("created_at").notNull(),
-    // Energy and health, docs/specs/018-energy-health.md and migrations/0006_player_stats.sql.
+    // Energy and health, docs/design/player.md and migrations/0006_player_stats.sql.
     energy: integer("energy").notNull().default(10),
     energyMax: integer("energy_max").notNull().default(10),
     health: integer("health").notNull().default(10),
@@ -63,7 +63,7 @@ export const characters = sqliteTable(
     // Coops built, docs/specs/050-chicken-coops.md and migrations/0016_coops.sql.
     coops: integer("coops").notNull().default(0),
     coopsMark: text("coops_mark"),
-    // Spec 054: the character level; energy_max and health_max already include its bonus.
+    // docs/design/player.md: the character level; energy_max and health_max already include its bonus.
     level: integer("level").notNull().default(1),
     // Spec 055: the casino batch's mark, so a play's Gold moves only with its own energy.
     casinoMark: text("casino_mark"),
@@ -74,7 +74,7 @@ export const characters = sqliteTable(
   (t) => [uniqueIndex("characters_user_name_key").on(t.userNameKey)],
 );
 
-// Farm setup, docs/specs/004-farm-setup.md and migrations/0004_farm_profiles.sql.
+// Farm setup, docs/design/player.md and migrations/0004_farm_profiles.sql.
 export const farmProfiles = sqliteTable("farm_profiles", {
   farmId: text("farm_id")
     .primaryKey()
@@ -82,7 +82,7 @@ export const farmProfiles = sqliteTable("farm_profiles", {
   name: text("name").notNull(),
   iconId: text("icon_id").notNull(),
   createdAt: integer("created_at").notNull(),
-  // Spec 047: the name in lower case, unique (migrations/0012_farm_name_key.sql).
+  // docs/design/player.md: the name in lower case, unique (migrations/0012_farm_name_key.sql).
   nameKey: text("name_key"),
 });
 

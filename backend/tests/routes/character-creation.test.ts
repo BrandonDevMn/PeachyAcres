@@ -5,16 +5,16 @@ import { createApp } from "../../src/index";
 import { NAME_TRIES, cryptoRandomInt } from "../../src/routes/character";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
-/** A fresh character's energy and health, spec 018. */
+/** A fresh character's energy and health, docs/design/player.md. */
 const FULL = { energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } };
 /** Spring 01, Year 01, spec 019. */
 const START = { dayCount: 0, year: 1, month: "sprong", day: 1 };
 
-// Covers docs/specs/003-character-creation.md, AC-1 to AC-3 and AC-5 to AC-8 (server side).
+// Covers docs/design/player.md (server side).
 
 const app = createApp(() => NOW);
 
-describe("AC-6: every character route needs a session", () => {
+describe("BE-23: every character route needs a session", () => {
   it("answers 401 without one", async () => {
     expect((await call(app, "GET", "/api/v1/me/character")).status).toBe(401);
     expect((await call(app, "GET", "/api/v1/me/character/name-suggestion")).status).toBe(401);
@@ -22,7 +22,7 @@ describe("AC-6: every character route needs a session", () => {
   });
 });
 
-describe("AC-1: does this farm have a character?", () => {
+describe("PLAYER-1: does this farm have a character?", () => {
   it("is null before saving and the character after", async () => {
     const cookie = await signedInFarm();
     expect(await (await call(app, "GET", "/api/v1/me/character", cookie)).json()).toEqual({ character: null });
@@ -33,7 +33,7 @@ describe("AC-1: does this farm have a character?", () => {
   });
 });
 
-describe("AC-2 and AC-3: name suggestions", () => {
+describe("PLAYER-6: name suggestions", () => {
   it("suggests a valid name, and a different one on the next try", async () => {
     const cookie = await signedInFarm();
     const seq = createApp(() => NOW, picks(0, 0, 0, 1, 1, 1));
@@ -73,7 +73,7 @@ describe("AC-2 and AC-3: name suggestions", () => {
   });
 });
 
-describe("AC-5: saving", () => {
+describe("PLAYER-2: saving", () => {
   it("stores the character with a lower-case key and returns it", async () => {
     const cookie = await signedInFarm();
     const res = await call(app, "POST", "/api/v1/me/character", cookie, { userName: "MistyMaple300", iconId: "plague-doctor" });
@@ -86,8 +86,8 @@ describe("AC-5: saving", () => {
   });
 });
 
-describe("AC-6: the server rejects bad input", () => {
-  it("names that break spec 047's rules, unknown icon, missing fields, not JSON", async () => {
+describe("PLAYER-4: the server rejects bad input", () => {
+  it("names that break docs/design/player.md's rules, unknown icon, missing fields, not JSON", async () => {
     const cookie = await signedInFarm();
     const bad = [
       { userName: "Jo", iconId: "fox" },
@@ -104,7 +104,7 @@ describe("AC-6: the server rejects bad input", () => {
   });
 });
 
-describe("AC-7: a name someone else saved first", () => {
+describe("PLAYER-5: a name someone else saved first", () => {
   it("answers 409 with a fresh suggestion, ignoring case", async () => {
     await call(app, "POST", "/api/v1/me/character", await signedInFarm(), { userName: "JollyRobin12", iconId: "fox" });
     const seq = createApp(() => NOW, picks(19, 32, 0));
@@ -120,7 +120,7 @@ describe("AC-7: a name someone else saved first", () => {
   });
 });
 
-describe("AC-8: one character per farm", () => {
+describe("PLAYER-3: one character per farm", () => {
   it("refuses a second save", async () => {
     const cookie = await signedInFarm();
     await call(app, "POST", "/api/v1/me/character", cookie, { userName: "TidyTulip5", iconId: "fox" });
@@ -141,7 +141,7 @@ describe("AC-8: one character per farm", () => {
   });
 });
 
-describe("AC-5 (data): no personal data", () => {
+describe("BE-22: no personal data", () => {
   it("characters has only the spec's columns", async () => {
     const cols = (await env.DB.prepare("select name from pragma_table_info('characters') order by cid").all<{ name: string }>()).results;
     expect(cols.map((c) => c.name)).toEqual([
@@ -150,7 +150,7 @@ describe("AC-5 (data): no personal data", () => {
       "user_name_key",
       "icon_id",
       "created_at",
-      // Added by spec 018: game stats, not personal data.
+      // Added by docs/design/player.md: game stats, not personal data.
       "energy",
       "energy_max",
       "health",
@@ -163,7 +163,7 @@ describe("AC-5 (data): no personal data", () => {
       "barns_mark", // spec 045
       "coops", // spec 050
       "coops_mark", // spec 050
-      "level", // spec 054: a game stat, not personal data
+      "level", // docs/design/player.md: a game stat, not personal data
       "casino_mark", // spec 055
       "dog_beds", // spec 056
       "dog_beds_mark", // spec 056

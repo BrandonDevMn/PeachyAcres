@@ -56,7 +56,7 @@ export const MENU_ICONS = [
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 
-/** Energy and health, docs/specs/018-energy-health.md. */
+/** Energy and health, docs/design/player.md. */
 export const STAT_ICONS = ["energy", "health"] as const;
 export type StatIcon = (typeof STAT_ICONS)[number];
 

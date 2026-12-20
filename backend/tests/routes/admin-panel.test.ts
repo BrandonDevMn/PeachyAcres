@@ -76,7 +76,7 @@ describe("The player list", () => {
       joinedAt: NOW,
       lastPlayedAt: expect.any(Number),
       stats: { dayCount: 0, energy: 100, health: 10, plots: 1, barns: 0, coops: 0 },
-      level: 1, // spec 054
+      level: 1, // docs/design/player.md
     });
     const found = (await json(await call(app, "GET", `/api/v1/admin/players?q=${encodeURIComponent("gumdrop")}`, boss.cookie))).players;
     expect(found.map((p: { id: string }) => p.id)).toEqual([pal.farmId]);

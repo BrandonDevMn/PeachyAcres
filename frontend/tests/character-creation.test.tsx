@@ -8,7 +8,7 @@ import { getCharacter, saveCharacter, suggestName } from "../src/api";
 import App from "../src/App";
 import { iconLabel } from "../src/components/CharacterScreen";
 
-// Covers docs/specs/003-character-creation.md, AC-1, AC-3 to AC-5, AC-7 and AC-9 (browser side).
+// Covers docs/design/player.md (browser side).
 // Name rules and the server checks are in backend/tests/game and backend/tests/routes.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
@@ -52,7 +52,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 const startButton = () => screen.getByRole("button", { name: "Start farming" });
 
-describe("AC-1: who sees the character screen", () => {
+describe("PLAYER-1: who sees the character screen", () => {
   it("a signed-in farm without a character, instead of the game", async () => {
     fakeServer({ character: null, names: ["CozyOtter7"] });
     render(<App />);
@@ -68,7 +68,7 @@ describe("AC-1: who sees the character screen", () => {
   });
 });
 
-describe("AC-3: the dice suggests a name (spec 047: into the text box)", () => {
+describe("PLAYER-6: the dice suggests a name into the text box", () => {
   it("shows the server's suggestion and a new one on each tap", async () => {
     fakeServer({ character: null, names: ["CozyOtter7", "MossyBadger817"] });
     render(<App />);
@@ -78,7 +78,7 @@ describe("AC-3: the dice suggests a name (spec 047: into the text box)", () => {
   });
 });
 
-describe("AC-4: icons", () => {
+describe("PLAYER-2: icons", () => {
   it("shows all 21, and Start farming waits for a pick", async () => {
     fakeServer({ character: null, names: ["CozyOtter7"] });
     render(<App />);
@@ -109,7 +109,7 @@ describe("AC-4: icons", () => {
   });
 });
 
-describe("AC-5: Start farming", () => {
+describe("PLAYER-2: Start farming", () => {
   it("saves the name and icon, then opens the game", async () => {
     const fetchMock = fakeServer({ character: null, names: ["CozyOtter7"] });
     render(<App />);
@@ -124,7 +124,7 @@ describe("AC-5: Start farming", () => {
   });
 });
 
-describe("AC-7 (spec 047): a name someone else has", () => {
+describe("PLAYER-5: a name someone else has", () => {
   it("says so, keeps the name and icon, and saves once the name changes", async () => {
     fakeServer({ character: null, names: ["CozyOtter7"], saveStatus: 409, takenSuggestion: "JollyRobin12" });
     render(<App />);
@@ -159,7 +159,7 @@ describe("failures go to the offline screen", () => {
   });
 });
 
-describe("AC-9: tap targets", () => {
+describe("FE-11: tap targets", () => {
   it("every button on the screen is at least 44 x 44 points", async () => {
     fakeServer({ character: null, names: ["CozyOtter7"] });
     render(<App />);
@@ -183,7 +183,7 @@ describe("api: character calls", () => {
     await expect(saveCharacter("CozyOtter7", "frog")).rejects.toThrow("Saving the character failed: 409");
   });
 
-  it("saveCharacter gives the server's words for a refused name (spec 047)", async () => {
+  it("saveCharacter gives the server's words for a refused name (docs/design/player.md)", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: { code: "name_taken", message: "That name is taken" } }, { status: 409 })));
     await expect(saveCharacter("CozyOtter7", "frog")).resolves.toEqual({ refused: "That name is taken" });
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: { code: "invalid_name", message: "3 to 20 characters" } }, { status: 400 })));

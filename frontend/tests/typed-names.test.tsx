@@ -6,7 +6,7 @@ import CharacterScreen from "../src/components/CharacterScreen";
 import FarmScreen from "../src/components/FarmScreen";
 import { typedNameError } from "../src/components/NameField";
 
-// Covers docs/specs/047-typed-names.md (browser side). The server checks the same rules.
+// Covers docs/design/player.md (browser side). The server checks the same rules.
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -22,7 +22,7 @@ function server(answers: Record<string, () => Response | Promise<Response>>) {
   return fetch;
 }
 
-describe("Typing a name", () => {
+describe("PLAYER-4, PLAYER-7: typing a name", () => {
   it("warns as you type; the hint asks for no real name; Start waits for a good name", async () => {
     server({ "GET /api/v1/me/character/name-suggestion": () => Response.json({ userName: "CozyOtter7" }) });
     render(<CharacterScreen onDone={() => {}} onOffline={() => {}} />);
@@ -75,7 +75,7 @@ describe("Typing a name", () => {
   });
 });
 
-describe("Farm names", () => {
+describe("PLAYER-5: farm names", () => {
   it("setup: typed, and a taken one says so", async () => {
     const done = vi.fn();
     let first = true;

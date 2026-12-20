@@ -13,7 +13,7 @@ import type { CharacterResponse, NameSuggestionResponse } from "../shared/types"
 import { levelProgress, levelSum } from "../game/skills";
 import { skillXps } from "./skills";
 
-// Character creation, docs/specs/003-character-creation.md. Mounted under /api/v1/me/character,
+// Character creation, docs/design/player.md. Mounted under /api/v1/me/character,
 // behind the session check (docs/tech/backend.md).
 
 /** How many random names to try before giving up (1.6 million names, so this never runs out). */
@@ -42,7 +42,7 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
 
   routes.get("/", async (c) => {
     const row = await characterOf(getDb(c.env.DB), c.get("farmId"));
-    // Spec 054: the level, and how far the skills are towards the next one.
+    // docs/design/player.md: the level, and how far the skills are towards the next one.
     const progress = row ? levelProgress(levelSum(await skillXps(c, c.get("farmId")))) : null;
     const body: CharacterResponse = {
       character: row
@@ -68,7 +68,7 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
     } catch {
       return apiError(c, 400, "bad_request", "Bad request");
     }
-    // Spec 047: any name that fits the rules, cleaned first (ends trimmed, spaces single).
+    // docs/design/player.md: any name that fits the rules, cleaned first (ends trimmed, spaces single).
     if (typeof input.userName !== "string") return apiError(c, 400, "invalid_name", NAME_PROBLEM_TEXT.length);
     const userName = cleanName(input.userName);
     const problem = nameProblem(userName);
@@ -107,7 +107,7 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
     } catch {
       return apiError(c, 400, "bad_request", "Bad request");
     }
-    // Spec 047: any name that fits the rules, cleaned first (ends trimmed, spaces single).
+    // docs/design/player.md: any name that fits the rules, cleaned first (ends trimmed, spaces single).
     if (typeof input.userName !== "string") return apiError(c, 400, "invalid_name", NAME_PROBLEM_TEXT.length);
     const userName = cleanName(input.userName);
     const problem = nameProblem(userName);

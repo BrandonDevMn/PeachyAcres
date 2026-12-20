@@ -64,7 +64,7 @@ const toPlayer = (r: PlayerRow): AdminPlayer => ({
   farmName: r.farmName,
   farmIconId: r.farmIconId,
   joinedAt: r.joinedAt,
-  level: r.level, // spec 054
+  level: r.level, // docs/design/player.md
   // Sessions slide forward a year on every call (BE-23), so the newest one shows the last use.
   lastPlayedAt: r.lastExpires === null ? null : r.lastExpires - SESSION_TTL_MS,
   stats:

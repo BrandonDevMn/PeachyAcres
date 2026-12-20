@@ -84,7 +84,7 @@ export function FarmBanner({
   farm?: { iconId: string };
   month: Month;
   headingId?: string;
-  /** Spec 049: the banner opens the farm's editor, with a pencil to say so. */
+  /** docs/design/player.md: the banner opens the farm's editor, with a pencil to say so. */
   onEdit?: () => void;
 }) {
   const crop = cropFor(month);

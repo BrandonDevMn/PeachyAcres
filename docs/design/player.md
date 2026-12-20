@@ -1,0 +1,80 @@
+# Player
+
+Rule prefix: `PLAYER` · Numbers: `balance.player` · Code: `backend/src/shared/names.ts`,
+`shared/icons.ts`, `shared/farm-icons.ts`, `game/character.ts`, `game/farm.ts`, `game/stats.ts`,
+`game/skills.ts` (character level), `routes/character.ts`, `routes/farm.ts`,
+`frontend/src/components/NameField.tsx`, `CharacterScreen.tsx`, `FarmScreen.tsx`,
+`FarmEditSheet.tsx` · Screens: [ux/onboarding.md](../ux/onboarding.md)
+
+Each farm has one character (a name and a picture) and one farm (a name and a picture). The
+character has energy and health, and a level that grows with their skills.
+
+## Setting up
+
+- **PLAYER-1** A signed-in farm without a character sees "Create your character" (Step 1 of 2)
+  every time until it saves one; then, without a farm set up, "Choose your farm" (Step 2 of 2);
+  then the game. Closing the app halfway comes back to the step it left.
+- **PLAYER-2** The character screen has a name field and the 21 character pictures
+  (`shared/icons.ts`; three portraits too close to famous characters were left out on purpose);
+  none is picked at first, and "Start farming" waits for a picture. The farm
+  screen has a name field and the 4 farm pictures (`shared/farm-icons.ts`: Cottage, Tech dome,
+  Swamp hut, Desert oasis, each with its name); "Move in" waits for a picture.
+  *Why:* the farm picture is looks only; it never changes the game.
+- **PLAYER-3** One character and one farm per account: saving either a second time answers 409.
+  Changing them later is ACCOUNT-6 (character) and PLAYER-8 (farm).
+
+## Names (character, farm and animal names)
+
+- **PLAYER-4** A name is typed. After cleaning (`cleanName`), it is `NAME_MIN` to `NAME_MAX`
+  characters of letters (accented ones too: é, ñ, ü), numbers, spaces, `-` and `'`, with at least
+  one letter or number, and not on the rude-word list (checked with spaces and punctuation
+  removed). The problem shows as you type: "3 to 20 characters", "Letters, numbers, spaces, - and
+  ' only", "Please pick a different name". The server checks the same rules (`nameProblem`), and
+  its refusal shows until the name changes.
+  *Why some short rude words are missing:* they hide inside ordinary words ("Scunthorpe").
+- **PLAYER-5** Character names and farm names are each unique ignoring capitals and spacing
+  (`nameKey`); your own current name counts as free. A taken name says "That name is taken" and
+  stays in the box; the dice gives another.
+- **PLAYER-6** The dice suggests a free name: for a character, an adjective, a noun and a number
+  from 1 to 999 ("SunnyPeach42", from the lists in `game/character.ts`); for a farm, a word and a
+  place word ("Bramble Farm", `game/farm.ts`).
+- **PLAYER-7** Under the name field on setup screens: "Don't use your real name."
+  *Why:* a typed name is game text, not personal data; the game stores nothing personal.
+
+## Editing the farm
+
+- **PLAYER-8** On the farm page, the banner (with a pencil) opens "Edit your farm": the name field
+  with the dice and the 4 farm pictures. Save stays off until something changes; Cancel or a tap
+  outside changes nothing. Saving updates the title, the banner, the Crossroads row and the menu.
+
+## Energy and health
+
+- **PLAYER-9** A new character starts with energy `balance.player.startEnergy` of the same and
+  health `balance.player.startHealth` of the same, stored on the server. Characters made before
+  energy rose keep what they have (the column defaults are 10, so old code and rows keep working).
+- **PLAYER-10** Energy and health are whole numbers from 0 to their maximum. The footer shows them
+  as numbers ("86/100"), read aloud as "Energy, 86 of 100" and "Health, 10 of 10", on game pages
+  only (SHELL-4). What spends and refills them is in each system's doc; sleep fills both (TIME).
+- **PLAYER-11** This month's blessing can raise the maximums shown (TIME); the stored maximums
+  don't change.
+
+## Character level
+
+- **PLAYER-12** The character level is ⌊sum of all six skill levels ÷
+  `balance.player.skillLevelsPerCharacterLevel`⌋ + 1, with no top. A new character (six skills at
+  level 1) is level 1.
+- **PLAYER-13** Each character level above 1 adds `balance.player.energyPerLevel` max energy and
+  `balance.player.healthPerLevel` max health. Only the maximums go up: nothing is refilled. Monthly
+  blessings work on the new maximum.
+- **PLAYER-14** The action that takes the sum across a multiple levels the character up at once,
+  in one guarded write, so two actions at the same moment level up once. A player owed several
+  levels gets them all on their next action.
+  *Why stored, not computed:* the level and its bonus are stored (`characters.level`, inside
+  `energy_max` and `health_max`) so every read doesn't have to add up skills.
+- **PLAYER-15** The level shows as "Lv N" in the footer, "Level N" and "{n} more skill levels to
+  level N+1" on the You card, and in the Admin list. A level-up toast says "You reached level N!
+  +{energy} energy, +{health} health" (the PLAYER-13 numbers) and wins over a skill's level-up toast that comes with it.
+
+## Ideas / not now
+
+- None yet.

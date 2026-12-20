@@ -320,7 +320,7 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
     return { farm, row, farmId };
   }
 
-  // Rename: spec 047's rules; names can repeat.
+  // Rename: docs/design/player.md's rules; names can repeat.
   routes.post("/names", async (c) => {
     const input = await body<Record<string, unknown>>(c);
     if (!input) return apiError(c, 400, "bad_request", "Bad request");

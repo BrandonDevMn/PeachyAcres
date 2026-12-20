@@ -78,7 +78,7 @@ describe("BE-4: one error shape", () => {
     const codeOf = async (body: unknown) =>
       ((await (await call(app, "POST", "/api/v1/me/character", cookie, body)).json()) as { error: { code: string } }).error.code;
     expect(await codeOf("not json")).toBe("bad_request");
-    expect(await codeOf({ userName: "No", iconId: "fox" })).toBe("invalid_name"); // spec 047: too short
+    expect(await codeOf({ userName: "No", iconId: "fox" })).toBe("invalid_name"); // docs/design/player.md: too short
     expect(await codeOf({ userName: "SunnyPeach42", iconId: "dragon" })).toBe("invalid_icon");
     const passkey = (await (await call(app, "POST", "/api/v1/auth/login/verify", undefined, "nope")).json()) as {
       error: { code: string };

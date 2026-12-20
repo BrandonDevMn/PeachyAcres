@@ -1,7 +1,7 @@
 import { FARM_ICONS, type FarmIconId } from "../shared/farm-icons";
 import type { RandomInt } from "./character";
 
-// Farm names and icons, docs/specs/004-farm-setup.md. Pure functions, no I/O.
+// Farm names and icons, docs/design/player.md. Pure functions, no I/O.
 // Change the spec before changing these lists.
 
 export const FARM_WORDS = [

@@ -7,7 +7,7 @@ import { FARM_ICONS } from "@shared/farm-icons";
 import { getFarm, saveFarm, suggestFarmName } from "../src/api";
 import App from "../src/App";
 
-// Covers docs/specs/004-farm-setup.md, AC-1 and AC-3 to AC-5 and AC-7 (browser side).
+// Covers docs/design/player.md (browser side).
 // Name rules and server checks are in backend/tests/game/farm.test.ts and routes/farm-setup.test.ts.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
@@ -51,7 +51,7 @@ afterEach(() => vi.unstubAllGlobals());
 const CHARACTER = { userName: "SunnyPeach42", iconId: "fox" };
 const moveIn = () => screen.getByRole("button", { name: "Move in" });
 
-describe("AC-1: who sees the farm screen", () => {
+describe("PLAYER-1: who sees the farm screen", () => {
   it("a farm with a character but no setup, instead of the game", async () => {
     fakeServer({ character: CHARACTER, farm: null, names: ["Bramble Farm"] });
     render(<App />);
@@ -82,7 +82,7 @@ describe("AC-1: who sees the farm screen", () => {
   });
 });
 
-describe("AC-3: New name", () => {
+describe("PLAYER-6: New name", () => {
   it("shows the server's name and another on each tap", async () => {
     fakeServer({ character: CHARACTER, farm: null, names: ["Bramble Farm", "Juniper Ranch"] });
     render(<App />);
@@ -92,7 +92,7 @@ describe("AC-3: New name", () => {
   });
 });
 
-describe("AC-4: farm pictures", () => {
+describe("PLAYER-2: farm pictures", () => {
   it("shows the 4 with their names, and Move in waits for a pick", async () => {
     fakeServer({ character: CHARACTER, farm: null, names: ["Bramble Farm"] });
     render(<App />);
@@ -114,7 +114,7 @@ describe("AC-4: farm pictures", () => {
   });
 });
 
-describe("AC-5: Move in", () => {
+describe("PLAYER-2: Move in", () => {
   it("saves the name and picture, then opens the game", async () => {
     const fetchMock = fakeServer({ character: CHARACTER, farm: null, names: ["Bramble Farm"] });
     render(<App />);
@@ -146,7 +146,7 @@ describe("failures go to the offline screen", () => {
   });
 });
 
-describe("AC-7: tap targets", () => {
+describe("FE-11: tap targets", () => {
   it("every button is at least 44 x 44 points", async () => {
     fakeServer({ character: CHARACTER, farm: null, names: ["Bramble Farm"] });
     render(<App />);

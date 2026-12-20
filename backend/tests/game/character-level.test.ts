@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { toStats } from "../../src/game/stats";
 import { ENERGY_PER_LEVEL, HEALTH_PER_LEVEL, characterLevelOf, levelProgress, levelSum, xpForLevel } from "../../src/game/skills";
 
-// Covers docs/specs/054-character-level.md, AC-1 and AC-3 (the pure rules).
+// Covers docs/design/player.md (the pure rules).
 
-describe("AC-1: the character level comes from the sum of skill levels", () => {
+describe("PLAYER-12: the character level comes from the sum of skill levels", () => {
   it("a new character's sum is 6: level 1", () => {
     expect(levelSum({})).toBe(6);
     expect(characterLevelOf(6)).toBe(1);
@@ -25,7 +25,7 @@ describe("AC-1: the character level comes from the sum of skill levels", () => {
   });
 });
 
-describe("AC-3: blessings add a tenth of the new maximum", () => {
+describe("PLAYER-11, PLAYER-13: blessings add a tenth of the new maximum", () => {
   it("January at level 3: 132 energy; February: 13 health", () => {
     const level3 = { energy: 200, energyMax: 120, health: 50, healthMax: 12 };
     expect(toStats(level3, 1).energy.max).toBe(132);

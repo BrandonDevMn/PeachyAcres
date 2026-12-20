@@ -214,7 +214,7 @@ describe("Milking", () => {
 });
 
 describe("Naming and moving", () => {
-  it("rename with spec 047's rules; names can repeat; only your own cow", async () => {
+  it("rename with docs/design/player.md's rules; names can repeat; only your own cow", async () => {
     const app = appWith();
     const { cookie, farmId } = await rancher();
     const cow = await cowIn(farmId, 1, 1);

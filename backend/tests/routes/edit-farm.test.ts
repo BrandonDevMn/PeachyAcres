@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/049-edit-farm.md (server side): the rename takes the picture too.
+// Covers docs/design/player.md (server side): the rename takes the picture too.
 
 const app = createApp(() => NOW);
 
-describe("Editing the farm", () => {
+describe("PLAYER-8: editing the farm", () => {
   it("changes the name and picture together; the picture is optional; a bad one is 400", async () => {
     const cookie = await signedInFarm();
     await call(app, "POST", "/api/v1/me/farm", cookie, { name: "Old Orchard", iconId: "cottage" });

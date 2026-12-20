@@ -1,4 +1,4 @@
-// Character names and icons, docs/specs/003-character-creation.md. Pure functions, no I/O.
+// Character names and icons, docs/design/player.md. Pure functions, no I/O.
 // Change the spec before changing these lists.
 
 export const ADJECTIVES = [

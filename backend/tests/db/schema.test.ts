@@ -28,7 +28,7 @@ describe("schema: farms", () => {
     expect(ref.foreignColumns.map((c) => c.name)).toEqual(["id"]);
   });
 
-  it("keeps user names unique ignoring case (spec 003)", () => {
+  it("keeps user names unique ignoring case (docs/design/player.md)", () => {
     const idx = getTableConfig(characters).indexes.find((i) => i.config.name === "characters_user_name_key");
     expect(idx?.config.unique).toBe(true);
     expect(idx?.config.columns.map((c) => (c as { name: string }).name)).toEqual(["user_name_key"]);

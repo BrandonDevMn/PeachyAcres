@@ -14,22 +14,22 @@ export interface SignedInResponse {
 }
 
 
-// Character creation, docs/specs/003-character-creation.md.
+// Character creation, docs/design/player.md.
 
 export interface Character {
   userName: string;
   iconId: string;
-  /** Energy and health, spec 018. Always sent by the server; optional so older pages still fit. */
+  /** Energy and health, docs/design/player.md. Always sent by the server; optional so older pages still fit. */
   stats?: PlayerStats;
   /** The player's own date, spec 019. Always sent by the server; optional for older pages. */
   date?: GameDate;
-  /** Spec 054: the character level. Always sent by the server; optional for older pages. */
+  /** docs/design/player.md: the character level. Always sent by the server; optional for older pages. */
   level?: number;
-  /** Spec 054: the sum of the skill levels, and the sum the next character level needs. */
+  /** docs/design/player.md: the sum of the skill levels, and the sum the next character level needs. */
   levelProgress?: { sum: number; next: number };
 }
 
-// Energy and health, docs/specs/018-energy-health.md.
+// Energy and health, docs/design/player.md.
 
 export interface Stat {
   current: number;
@@ -61,7 +61,7 @@ export interface CastResponse {
   battle?: Battle;
   /** Spec 053: the skill this earned XP in, after it. */
   skill?: SkillGain;
-  /** Spec 054: the character level after this. */
+  /** docs/design/player.md: the character level after this. */
   characterLevel?: CharacterLevelGain;
 }
 
@@ -125,7 +125,7 @@ export interface SwingResponse {
   battle?: Battle;
   /** Spec 053: the skill this earned XP in, after it. */
   skill?: SkillGain;
-  /** Spec 054: the character level after this. */
+  /** docs/design/player.md: the character level after this. */
   characterLevel?: CharacterLevelGain;
 }
 
@@ -174,7 +174,7 @@ export interface BattleTurnResponse {
   items?: import("./items").InventoryItem[];
   /** Spec 053: the skill this earned XP in, after it. */
   skill?: SkillGain;
-  /** Spec 054: the character level after this. */
+  /** docs/design/player.md: the character level after this. */
   characterLevel?: CharacterLevelGain;
 }
 
@@ -196,7 +196,7 @@ export interface ForageResponse {
   battle?: Battle;
   /** Spec 053: the skill this earned XP in, after it. */
   skill?: SkillGain;
-  /** Spec 054: the character level after this. */
+  /** docs/design/player.md: the character level after this. */
   characterLevel?: CharacterLevelGain;
 }
 
@@ -261,7 +261,7 @@ export interface WateringResponse extends FieldResponse {
   watered: number;
   /** Spec 053: the skill this earned XP in, after it. */
   skill?: SkillGain;
-  /** Spec 054: the character level after this. */
+  /** docs/design/player.md: the character level after this. */
   characterLevel?: CharacterLevelGain;
 }
 
@@ -304,7 +304,7 @@ export interface NameSuggestionResponse {
 }
 
 
-// Farm setup, docs/specs/004-farm-setup.md.
+// Farm setup, docs/design/player.md.
 
 export interface FarmProfile {
   name: string;
@@ -548,7 +548,7 @@ export interface MilkingResponse extends BarnsResponse {
   milked: { cowId: string; milk: boolean }[];
   /** Spec 053: Ranching after this (1 XP per animal). */
   skill?: SkillGain;
-  /** Spec 054: the character level after this. */
+  /** docs/design/player.md: the character level after this. */
   characterLevel?: CharacterLevelGain;
 }
 
@@ -574,7 +574,7 @@ export interface AdminPlayer {
   /** The last time they used the game (their newest session's activity), or null. */
   lastPlayedAt: number | null;
   stats: { dayCount: number; energy: number; health: number; plots: number; barns: number; coops: number } | null;
-  /** Spec 054: the character level, or null with no character yet. */
+  /** docs/design/player.md: the character level, or null with no character yet. */
   level?: number | null;
 }
 
@@ -681,7 +681,7 @@ export interface GatheringResponse extends CoopsResponse {
   gathered: { chickenId: string; egg: boolean }[];
   /** Spec 053: Ranching after this (1 XP per animal). */
   skill?: SkillGain;
-  /** Spec 054: the character level after this. */
+  /** docs/design/player.md: the character level after this. */
   characterLevel?: CharacterLevelGain;
 }
 
@@ -711,7 +711,7 @@ export interface SkillsResponse {
   skills: SkillView[];
 }
 
-// Character level, docs/specs/054-character-level.md.
+// Character level, docs/design/player.md.
 
 export interface CharacterLevelGain {
   level: number;

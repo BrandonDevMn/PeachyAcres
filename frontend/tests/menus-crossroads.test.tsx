@@ -83,7 +83,7 @@ describe("SHELL-12: screens before the game keep the plain bar", () => {
   ] as const)("%s", async (_name, opts, waitFor) => {
     fakeServer(opts);
     render(<App />);
-    // Spec 047: a suggested name is in a text box.
+    // docs/design/player.md: a suggested name is in a text box.
     await (_name === "sign-in" ? screen.findByText(waitFor) : screen.findByDisplayValue(waitFor));
     const bar = screen.getByRole("banner");
     // Spec 035 rule 5: sign-in has the big wordmark instead of the small title.

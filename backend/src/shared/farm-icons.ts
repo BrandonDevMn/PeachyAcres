@@ -1,4 +1,4 @@
-// The 4 farm icons, docs/specs/004-farm-setup.md. Looks only. Shared with the frontend, which
+// The 4 farm icons, docs/design/player.md. Looks only. Shared with the frontend, which
 // shows /farms/<id>.png with the label under it. Reading order of the art sheet.
 
 export const FARM_ICONS = [

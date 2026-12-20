@@ -23,7 +23,7 @@ async function farmIdOf(cookie: string): Promise<string> {
 async function player(level: "bare" | "character" | "full"): Promise<Player> {
   const cookie = await signedInFarm();
   const farmId = await farmIdOf(cookie);
-  // Names end in 1 to 999 (spec 003); these numbers aren't used by other test files.
+  // Names end in 1 to 999 (docs/design/player.md); these numbers aren't used by other test files.
   const userName = `BrightBee${300 + ++made}`;
   const farmName = (await (await call(app, "GET", "/api/v1/me/farm/name-suggestion", cookie)).json()) as { name: string };
   if (level !== "bare") {
@@ -87,7 +87,7 @@ const CASES: Case[] = [
   { method: "PATCH", path: "/api/v1/me/character", a: "full", body: (_a, b) => ({ userName: b.userName, iconId: "ghost" }) },
   { method: "GET", path: "/api/v1/me/farm", a: "full" },
   { method: "GET", path: "/api/v1/me/farm/name-suggestion", a: "full" },
-  // Farm names aren't unique (spec 004), so A uses its own; B's farm must stay as it was.
+  // Farm names aren't unique (docs/design/player.md), so A uses its own; B's farm must stay as it was.
   { method: "POST", path: "/api/v1/me/farm", a: "character", body: (a) => ({ name: a.farmName, iconId: "cottage" }) },
   { method: "GET", path: "/api/v1/me/inventory", a: "full" },
   { method: "POST", path: "/api/v1/me/fishing/casts", a: "full", body: () => ({ spotId: "puddlewick-pond" }) },
@@ -155,7 +155,7 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/chickens/names", a: "full", body: (_a, b) => ({ chickenId: `hen-${b.farmId}`, name: "Stolen Hen" }) },
   { method: "POST", path: "/api/v1/me/chickens/moves", a: "full", body: (_a, b) => ({ chickenId: `hen-${b.farmId}`, coop: 1 }) },
   { method: "POST", path: "/api/v1/me/chickens/gatherings", a: "full", body: (_a, b) => ({ chickenId: `hen-${b.farmId}` }) },
-  // Spec 047: renaming A's farm leaves B's alone.
+  // docs/design/player.md: renaming A's farm leaves B's alone.
   { method: "PATCH", path: "/api/v1/me/farm", a: "full", body: () => ({ name: `Renamed ${++renames}` }) },
   // Spec 044: plots. Buying one spends only A's Gold.
   { method: "GET", path: "/api/v1/me/plots", a: "full" },

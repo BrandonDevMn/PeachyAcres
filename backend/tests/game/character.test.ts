@@ -10,9 +10,9 @@ import {
   nameKey,
 } from "../../src/game/character";
 
-// Covers docs/specs/003-character-creation.md, rules 2, 4 and 5 (pure logic), AC-2 and AC-6.
+// Covers docs/design/player.md (pure logic), AC-2 and AC-6.
 
-describe("word lists and icons (spec 003)", () => {
+describe("PLAYER-2, PLAYER-6: word lists and icons", () => {
   it("has 40 adjectives, 40 nouns, numbers up to 999 and 21 icons, with no repeats", () => {
     expect(new Set(ADJECTIVES).size).toBe(40);
     expect(new Set(NOUNS).size).toBe(40);
@@ -25,7 +25,7 @@ describe("word lists and icons (spec 003)", () => {
   });
 });
 
-describe("makeName (AC-2)", () => {
+describe("PLAYER-6: makeName", () => {
   it("joins the picked adjective, noun and number", () => {
     const picks = [33, 25, 41]; // Sunny, Peach, 42
     expect(makeName(() => picks.shift()!)).toBe("SunnyPeach42");
@@ -46,7 +46,7 @@ describe("makeName (AC-2)", () => {
   });
 });
 
-describe("isValidName (AC-6)", () => {
+describe("PLAYER-6: isValidName", () => {
   it("accepts names from the lists", () => {
     expect(isValidName("SunnyPeach42")).toBe(true);
     expect(isValidName("MossyBadger817")).toBe(true);
@@ -66,7 +66,7 @@ describe("isValidName (AC-6)", () => {
   });
 });
 
-describe("nameKey and isIconId", () => {
+describe("PLAYER-5: nameKey and isIconId", () => {
   it("ignores case for uniqueness", () => {
     expect(nameKey("SunnyPeach42")).toBe(nameKey("sunnypeach42"));
   });

@@ -8,6 +8,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 
 | Doc | Prefix | What's in it |
 | --- | ------ | ------------ |
+| [design/player.md](design/player.md) | PLAYER | Character and farm setup, names, editing the farm, energy and health, character level |
 | [design/account.md](design/account.md) | ACCOUNT | Signing in, profile, settings and build info, deleting everything, sharing the game |
 
 ## UX: how it looks and feels

@@ -31,4 +31,5 @@ steps, then the Crossroads. Signed-out and setup screens have the plain bar and 
 
 ## Ideas / not now
 
-- None yet.
+- One "Sign in" button that works out whether you have a farm: not possible without a prompt
+  (browsers won't tell a site whether a passkey exists), so there are two buttons (2026-12-18).

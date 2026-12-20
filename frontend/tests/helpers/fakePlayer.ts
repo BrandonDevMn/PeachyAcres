@@ -3,7 +3,7 @@ import { vi } from "vitest";
 const START = { dayCount: 0, year: 1, month: "sprong", day: 1 };
 const FULL = { energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } };
 
-/** A signed-in player with a farm; `db` false makes the farm closed. `stats` is spec 018's field, `date` spec 019's (null leaves one out). */
+/** A signed-in player with a farm; `db` false makes the farm closed. `stats` is docs/design/player.md's field, `date` spec 019's (null leaves one out). */
 export function fakePlayerServer({ db = true, farmName = "Bramble Farm", stats = FULL as unknown, date = START as unknown } = {}) {
   vi.stubGlobal(
     "fetch",

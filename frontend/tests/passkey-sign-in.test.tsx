@@ -79,7 +79,7 @@ describe("ONBOARD-1, FE-18: not signed in", () => {
 });
 
 describe("ACCOUNT-1: Create my farm", () => {
-  it("makes a passkey, signs in and moves on to character creation (spec 003)", async () => {
+  it("makes a passkey, signs in and moves on to character creation (docs/design/player.md)", async () => {
     const fetchMock = fakeServer({ hasCharacter: false });
     render(<App />);
     await userEvent.click(await screen.findByRole("button", { name: "Create my farm" }));

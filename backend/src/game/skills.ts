@@ -1,5 +1,6 @@
 import type { SkillGain, SkillId, SkillView } from "../shared/types";
 import { SKILL_IDS } from "../shared/types";
+import { balance } from "../shared/balance";
 
 // Skills, docs/specs/053-skills.md. Pure: no I/O. Every number here is the user's (2026-12-19).
 
@@ -39,17 +40,19 @@ export function skillGain(skill: SkillId, before: number, after: number): SkillG
 
 export const isSkillId = (s: unknown): s is SkillId => (SKILL_IDS as readonly unknown[]).includes(s);
 
-// Character level, docs/specs/054-character-level.md.
+// Character level, docs/design/player.md (PLAYER-12 to PLAYER-15).
 
-/** Rule 3: what each character level above 1 adds. */
-export const ENERGY_PER_LEVEL = 10;
-export const HEALTH_PER_LEVEL = 1;
+/** PLAYER-13: what each character level above 1 adds. */
+export const ENERGY_PER_LEVEL = balance.player.energyPerLevel;
+export const HEALTH_PER_LEVEL = balance.player.healthPerLevel;
 
-/** Rule 2: the character level for a sum of skill levels (6 at the start: level 1). */
-export const characterLevelOf = (sum: number): number => Math.floor(sum / 10) + 1;
+const PER_LEVEL = balance.player.skillLevelsPerCharacterLevel;
+
+/** PLAYER-12: the character level for a sum of skill levels (6 at the start: level 1). */
+export const characterLevelOf = (sum: number): number => Math.floor(sum / PER_LEVEL) + 1;
 
 /** The sum of the six skill levels, from each skill's total XP (a missing skill is level 1). */
 export const levelSum = (xp: Partial<Record<SkillId, number>>): number => SKILL_IDS.reduce((n, s) => n + levelOf(xp[s] ?? 0), 0);
 
 /** The sum now and the sum the next character level needs. */
-export const levelProgress = (sum: number): { sum: number; next: number } => ({ sum, next: characterLevelOf(sum) * 10 });
+export const levelProgress = (sum: number): { sum: number; next: number } => ({ sum, next: characterLevelOf(sum) * PER_LEVEL });

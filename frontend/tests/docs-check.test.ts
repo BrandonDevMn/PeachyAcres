@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { balance } from "@shared/balance";
 import { checkDocs, checkRepo, findRules, indexLinks, MAX_LINES } from "../../scripts/check-docs.mjs";
 
 // The docs rules in CLAUDE.md ("Where things are written"): every reference doc is in
@@ -84,5 +86,24 @@ describe("checkDocs", () => {
 describe("this repo's docs", () => {
   it("are all indexed, under the size limit, with unique rule IDs", () => {
     expect(checkRepo(join(__dirname, "..", "..")).problems).toEqual([]);
+  });
+});
+
+describe("docs name only numbers that exist", () => {
+  it("every balance.x.y in a reference doc is a number in balance.ts", () => {
+    const docs = join(__dirname, "..", "..", "docs");
+    const missing: string[] = [];
+    for (const folder of ["design", "ux", "tech"]) {
+      for (const name of readdirSync(join(docs, folder)).filter((f) => f.endsWith(".md"))) {
+        const text = readFileSync(join(docs, folder, name), "utf8");
+        for (const [ref] of text.matchAll(/balance(?:\.[A-Za-z0-9_]+)+/g)) {
+          if (ref === "balance.ts") continue; // the file's name, not a number
+          let value: unknown = balance;
+          for (const key of ref.split(".").slice(1)) value = (value as Record<string, unknown> | undefined)?.[key];
+          if (value === undefined) missing.push(`${folder}/${name}: ${ref}`);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
   });
 });

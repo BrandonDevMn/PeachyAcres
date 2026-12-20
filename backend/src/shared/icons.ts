@@ -1,4 +1,4 @@
-// The 21 character icons, docs/specs/003-character-creation.md. Shared with the frontend, which
+// The 21 character icons, docs/design/player.md. Shared with the frontend, which
 // shows /characters/<id>.png for each. Reading order of the art sheet; the mermaid, elf archer
 // and princess are left out on purpose.
 

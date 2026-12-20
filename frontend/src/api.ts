@@ -55,7 +55,7 @@ export class RateLimitedError extends Error {
 
 /** Fired on window with a SkillGain when an action's answer carries one (spec 053). */
 export const SKILL_EVENT = "peachy:skill";
-/** Fired on window with the new level when an action took the character up a level (spec 054). */
+/** Fired on window with the new level when an action took the character up a level (docs/design/player.md). */
 export const CHARACTER_LEVEL_EVENT = "peachy:character-level";
 
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
@@ -212,7 +212,7 @@ export async function signIn(): Promise<void> {
   await verify("/auth/login/verify", answer, 401);
 }
 
-// Character creation, docs/specs/003-character-creation.md.
+// Character creation, docs/design/player.md.
 
 /** The farm's character, or null when it has none yet. */
 export async function getCharacter(): Promise<Character | null> {
@@ -229,7 +229,7 @@ export async function suggestName(): Promise<string> {
 }
 
 /**
- * Spec 047: the server's words when it refuses a typed name ("That name is taken", "3 to 20
+ * docs/design/player.md: the server's words when it refuses a typed name ("That name is taken", "3 to 20
  * characters" ...), or null for any other answer.
  */
 async function nameRefusal(res: Response): Promise<string | null> {
@@ -247,7 +247,7 @@ export async function saveCharacter(userName: string, iconId: string): Promise<{
   return { saved: true };
 }
 
-// Farm setup, docs/specs/004-farm-setup.md.
+// Farm setup, docs/design/player.md.
 
 /** The farm's name and icon, or null when it is not set up yet. */
 /** A cast at a fishing spot (spec 020): the result, or why the server said no. */
@@ -474,7 +474,7 @@ export async function suggestFarmName(): Promise<string> {
   return ((await res.json()) as FarmNameResponse).name;
 }
 
-/** Sets the farm up, or the server's words if it refuses the name (spec 047). */
+/** Sets the farm up, or the server's words if it refuses the name (docs/design/player.md). */
 export async function saveFarm(name: string, iconId: string): Promise<{ saved: true } | { refused: string }> {
   const res = await post("/me/farm", { name, iconId });
   const refused = await nameRefusal(res);
@@ -569,7 +569,7 @@ export async function deleteAccount(): Promise<void> {
 
 // Profile, docs/design/account.md.
 
-/** Changes your name and/or icon, or the server's words if it refuses the name (spec 047). */
+/** Changes your name and/or icon, or the server's words if it refuses the name (docs/design/player.md). */
 export async function updateCharacter(userName: string, iconId: string): Promise<{ saved: Character } | { refused: string }> {
   const res = await apiFetch("/me/character", {
     method: "PATCH",

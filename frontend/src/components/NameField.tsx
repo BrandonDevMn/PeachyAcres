@@ -1,6 +1,6 @@
 import { NAME_PROBLEM_TEXT, cleanName, nameProblem } from "@shared/names";
 
-// A typed name with a dice for a suggestion, docs/specs/047-typed-names.md. It warns as you type
+// A typed name with a dice for a suggestion, docs/design/player.md. It warns as you type
 // with the same rules the server checks; the server's own refusal ("That name is taken") shows too.
 
 /** The problem with a typed name, in the player's words, or null. */

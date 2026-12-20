@@ -28,7 +28,7 @@ describe("AC-1: starting items", () => {
 describe("AC-2: no items without a character, and only once", () => {
   it("a rejected save gives nothing", async () => {
     const cookie = await signedInFarm();
-    expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: "No", iconId: "fox" })).status).toBe(400); // spec 047: too short
+    expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: "No", iconId: "fox" })).status).toBe(400); // docs/design/player.md: too short
     expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({ items: [] });
   });
 

@@ -13,7 +13,7 @@ const IPHONE_UA =
 
 /**
  * Every request gets `impl`'s answer, except that a working server also reports an existing
- * character (spec 003) and a set-up farm (spec 004), so these tests reach the game. Failures and hangs pass through.
+ * character (docs/design/player.md) and a set-up farm (docs/design/player.md), so these tests reach the game. Failures and hangs pass through.
  */
 function mockFetch(impl: () => Promise<Response>) {
   let current = impl;
@@ -124,7 +124,7 @@ describe("AC-6: offline", () => {
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 
     expect(await screen.findByRole("list", { name: "Paths" })).toBeInTheDocument();
-    // One failed session check, then session, character (spec 003), farm (spec 004) and health,
+    // One failed session check, then session, character (docs/design/player.md), farm (docs/design/player.md) and health,
     // then the Crossroads reads the field and the backpack (docs/ux/design-system.md), and the app asks
     // whether a battle is going on (spec 039 rule 2) and how many letters wait (spec 043), and
     // (bug 2026-12-19) the barns and coops, so the farm opens complete, (spec 053) the skills, and

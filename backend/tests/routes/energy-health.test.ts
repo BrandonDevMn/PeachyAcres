@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/018-energy-health.md, AC-1 to AC-3 (server side).
+// Covers docs/design/player.md (server side).
 
 const app = createApp(() => NOW, () => 0);
 const PATH = "/api/v1/me/character";
@@ -19,7 +19,7 @@ async function farmIdOf(cookie: string): Promise<string> {
   return row!.farm_id;
 }
 
-describe("AC-1: a new character starts at energy 100 of 100, health 10 of 10, stored on the server", () => {
+describe("PLAYER-9: a new character starts full, stored on the server", () => {
   it("creating a character answers and stores full energy and health", async () => {
     const cookie = await signedInFarm();
     const res = await call(app, "POST", PATH, cookie, { userName: "SunnyPeach42", iconId: "fox" });
@@ -32,7 +32,7 @@ describe("AC-1: a new character starts at energy 100 of 100, health 10 of 10, st
   });
 });
 
-describe("AC-2: characters made before the change keep 10 of 10", () => {
+describe("PLAYER-9: characters made before the change keep 10 of 10", () => {
   it("a row saved by older code (column defaults) is not raised to 100", async () => {
     const cookie = await signedInFarm();
     await env.DB.prepare("insert into characters (farm_id, user_name, user_name_key, icon_id, created_at) values (?, ?, ?, ?, ?)")
@@ -44,13 +44,13 @@ describe("AC-2: characters made before the change keep 10 of 10", () => {
         iconId: "fox",
         stats: { energy: { current: 10, max: 10 }, health: { current: 10, max: 10 } },
         date: START,
-        level: 1, levelProgress: { sum: 6, next: 10 }, // spec 054
+        level: 1, levelProgress: { sum: 6, next: 10 }, // docs/design/player.md
       },
     });
   });
 });
 
-describe("AC-3: the response shape", () => {
+describe("PLAYER-10: the response shape", () => {
   it("GET answers the stored values, current over max", async () => {
     const cookie = await signedInFarm();
     await call(app, "POST", PATH, cookie, { userName: "MossyBadger11", iconId: "fox" });
@@ -63,7 +63,7 @@ describe("AC-3: the response shape", () => {
         iconId: "fox",
         stats: { energy: { current: 3, max: 12 }, health: { current: 7, max: 10 } },
         date: START,
-        level: 1, levelProgress: { sum: 6, next: 10 }, // spec 054
+        level: 1, levelProgress: { sum: 6, next: 10 }, // docs/design/player.md
       },
     });
   });

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { NAME_PROBLEM_TEXT, TAKEN_TEXT, cleanName, nameKey, nameProblem } from "../../src/shared/names";
 
-// Covers docs/specs/047-typed-names.md (the shared rules).
+// Covers docs/design/player.md (the shared rules).
 
-describe("Cleaning", () => {
+describe("PLAYER-4: cleaning", () => {
   it("trims the ends and makes runs of spaces one", () => {
     expect(cleanName("  Sunny   Peach  ")).toBe("Sunny Peach");
     expect(cleanName("Tab\tName")).toBe("Tab Name");
@@ -11,7 +11,7 @@ describe("Cleaning", () => {
   });
 });
 
-describe("The rules", () => {
+describe("PLAYER-4: the rules", () => {
   it.each(["Bob", "Sunny Peach 42", "Jenny's Farm", "Anne-Marie", "Zoë", "Peña Farm", "Müller", "Twenty chars exactly"])("%s is fine", (name) => {
     expect(nameProblem(name)).toBeNull();
   });

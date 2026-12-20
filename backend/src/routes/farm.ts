@@ -10,7 +10,7 @@ import { isFarmIconId, makeFarmName } from "../game/farm";
 import { NAME_PROBLEM_TEXT, TAKEN_TEXT, cleanName, nameKey, nameProblem } from "../shared/names";
 import type { FarmNameResponse, FarmResponse } from "../shared/types";
 
-// Farm setup, docs/specs/004-farm-setup.md. Mounted under /api/v1/me/farm, behind the session
+// Farm setup, docs/design/player.md. Mounted under /api/v1/me/farm, behind the session
 // check (docs/tech/backend.md).
 
 export function farmRoutes(now: () => number, randomInt: RandomInt) {
@@ -25,7 +25,7 @@ export function farmRoutes(now: () => number, randomInt: RandomInt) {
     return c.json(body);
   });
 
-  /** Spec 047: a suggestion nobody has yet (a few tries), else the last one tried. */
+  /** docs/design/player.md: a suggestion nobody has yet (a few tries), else the last one tried. */
   async function unusedFarmName(db: ReturnType<typeof getDb>): Promise<string> {
     let name = makeFarmName(randomInt);
     for (let i = 0; i < 10; i++) {
@@ -35,7 +35,7 @@ export function farmRoutes(now: () => number, randomInt: RandomInt) {
     return name;
   }
 
-  /** Spec 047: the cleaned name, or the 400 that says what's wrong with it. */
+  /** docs/design/player.md: the cleaned name, or the 400 that says what's wrong with it. */
   function checkedName(c: Context<AuthEnv>, raw: unknown): string | Response {
     if (typeof raw !== "string") return apiError(c, 400, "invalid_name", NAME_PROBLEM_TEXT.length);
     const name = cleanName(raw);
@@ -73,7 +73,7 @@ export function farmRoutes(now: () => number, randomInt: RandomInt) {
     return c.json(body, 201);
   });
 
-  // Spec 047: rename the farm; spec 049: from the Farm page, and the picture too (optional).
+  // docs/design/player.md: rename the farm; docs/design/player.md: from the Farm page, and the picture too (optional).
   // Your own current name counts as free.
   routes.patch("/", async (c) => {
     const db = getDb(c.env.DB);

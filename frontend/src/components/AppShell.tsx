@@ -28,7 +28,7 @@ export interface MenuBar {
   player: {
     stats?: PlayerStats;
     date?: GameDate;
-    /** Spec 054: the character level ("Lv 3" in the footer). */
+    /** docs/design/player.md: the character level ("Lv 3" in the footer). */
     level?: number;
   };
   /** Gold in the backpack, once it has loaded. */
