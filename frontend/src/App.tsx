@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { balance } from "@shared/balance";
 import type { Character, FarmProfile, GameDate } from "@shared/types";
-import { CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, getSkills, sessionIsAdmin, getBarns, getCoops, getBattle, getMail, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import { CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, getSkills, sessionIsAdmin, getBarns, getCoops, getBattle, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
 import type { AdminPlayer, Battle, SkillGain, SkillView } from "@shared/types";
 import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
-import { type FarmCounts, farmSubtitle, goldOf, plotStatus, totalOf } from "./home";
+import { type FarmCounts, goldOf, totalOf } from "./home";
 import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
-import { BACK_TO, PAGES, barnMenu, coopMenu, farmMenu, plotMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
+import { APP_ICON, BACK_TO, PAGES, barnMenu, coopMenu, farmMenu, plotMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
 import { pondFor } from "@shared/ponds";
-import { characterIcon, enemyIcon, farmIcon, fieldIcon, itemIcon, menuIcon, personIcon } from "./icons";
+import { characterIcon, enemyIcon, farmIcon, fieldIcon, menuIcon } from "./icons";
 import ShareButton from "./components/ShareButton";
 import ActivityScreen from "./components/ActivityScreen";
 import BattleScreen, { ENEMY_NAMES } from "./components/BattleScreen";
@@ -18,17 +18,13 @@ import MerchantScreen, { forgetShops } from "./components/MerchantScreen";
 import { NewsBoardScreen } from "./components/NewsBoardScreen";
 import CommunityScreen from "./components/CommunityScreen";
 import MailboxScreen from "./components/MailboxScreen";
-import { BONNIE } from "./community";
 import FieldScreen, { FarmBanner, forgetField } from "./components/FieldScreen";
 import PlotsScreen from "./components/PlotsScreen";
-import TownGrid from "./components/TownGrid";
 import FarmEditSheet from "./components/FarmEditSheet";
 import CowShop, { CHICKENS } from "./components/CowShop";
 import { AdminLogScreen, AdminPlayerScreen, AdminScreen } from "./components/AdminScreens";
 import CarpenterScreen from "./components/CarpenterScreen";
 import { BarnScreen, BarnsScreen, BuildingScreen, BuildingsScreen, COOPS } from "./components/BarnsScreen";
-import { WALTER_SAYS } from "./carpenter";
-import { LOLA } from "./casino";
 import { BlackjackScreen, LolaScreen, SlotsScreen } from "./components/CasinoScreens";
 import { DogShop, DogsScreen } from "./components/DogScreens";
 import { dogsMenuIcon } from "./dogs";
@@ -41,14 +37,13 @@ import ConfirmDialog from "./components/ConfirmDialog";
 import Toasts, { type Toast } from "./components/Toasts";
 import { Morning, Night } from "./components/SleepNight";
 import { dateFromDayCount, hudDate } from "./calendar";
-import MenuItemRow from "./components/MenuItemRow";
 import CharacterScreen from "./components/CharacterScreen";
 import FarmScreen from "./components/FarmScreen";
 import InfoScreen from "./components/InfoScreen";
 import InventoryGrid from "./components/InventoryGrid";
 import ProfileScreen from "./components/ProfileScreen";
 import SettingsScreen from "./components/SettingsScreen";
-import AppShell, { type MenuBar, type NavItem } from "./components/AppShell";
+import AppShell, { type LauncherSection, type MenuBar } from "./components/AppShell";
 import InstallGate from "./components/InstallGate";
 import OfflineScreen from "./components/OfflineScreen";
 import RotatePrompt from "./components/RotatePrompt";
@@ -112,29 +107,26 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   };
   // docs/design/farming.md: the plot page that's open.
   const [plot, setPlot] = useState(1);
-  // docs/design/animals.md: the barn page that's open, and how many barns (the Barns row shows from the first).
+  // docs/design/animals.md: the barn and coop pages that are open.
   const [barn, setBarn] = useState(1);
-  const [barnCount, setBarnCount] = useState(0);
-  // docs/design/animals.md: the same for coops.
   const [coop, setCoop] = useState(1);
-  const [coopCount, setCoopCount] = useState(0);
-  // docs/design/dogs.md: dog beds and how many dogs are ready, for the farm's Dogs row.
-  const [dogBeds, setDogBeds] = useState<{ beds: number; dogs: number; ready: number; coat?: DogCoat }>({ beds: 0, dogs: 0, ready: 0 });
+  // docs/ux/farm.md FARMUI-1: the farm page's stats, read when the game opens and on the farm page.
+  const [farmStats, setFarmStats] = useState<FarmStats>({});
+  // docs/design/dogs.md: the first dog's coat, for the Dogs tile's picture.
+  const [dogCoat, setDogCoat] = useState<DogCoat | undefined>(undefined);
   // docs/design/admin.md: admins see the Admin panel; the player it has open.
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminPick, setAdminPick] = useState<AdminPlayer | null>(null);
   // docs/design/player.md: the farm's editor, from the banner.
   const [editingFarm, setEditingFarm] = useState(false);
-  // docs/ux/app-shell.md: one page at a time; Back goes to its parent.
-  const [page, setPage] = useState<Page>("crossroads");
-  // Which way the last menu change went: iOS-style slides (DS-7), a crossfade for
-  // Home and the ☰ menu (SHELL-9).
+  // docs/ux/app-shell.md: one page at a time, starting at the empty launcher (SHELL-15); Back goes
+  // to a deep page's parent.
+  const [page, setPage] = useState<Page>("empty-launcher");
+  // Which way the last menu change went: iOS-style slides (DS-7), a crossfade for jumps from the
+  // launcher (SHELL-9).
   const [direction, setDirection] = useState<"push" | "pop" | "fade">("push");
-  // docs/ux/design-system.md: Gold for the HUD, and the field and backpack for the Crossroads.
+  // docs/ux/design-system.md: Gold for the HUD.
   const [gold, setGold] = useState<number | null>(null);
-  const [home, setHome] = useState<{ farm: FarmCounts; items: InventoryItem[] } | null>(null);
-  // docs/design/farming.md: every plot added up, for the Farm page's Plots row.
-  const [farmCounts, setFarmCounts] = useState<FarmCounts | null>(null);
   // The Bag as last read (bug 2026-12-19: pages open with it at once, then refresh).
   const [bag, setBag] = useState<InventoryItem[] | null>(null);
   const showItems = useCallback((items: InventoryItem[]) => {
@@ -157,7 +149,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       .then((c) => c && setPlayer(c))
       .catch(() => {});
   };
-  // docs/design/skills.md: the player's skills, read when the game opens and on the You page, and kept up by
+  // docs/design/skills.md: the player's skills, read when the game opens and on Profile, and kept up by
   // every action's answer (SKILL_EVENT).
   const [skills, setSkills] = useState<SkillView[] | null>(null);
   useEffect(() => {
@@ -196,9 +188,6 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       .then((b) => setBattle(b))
       .catch(() => {});
   }, [status]);
-  // docs/design/community.md: how many letters wait in the Mailbox, for the Farm tab's badge. Read when the
-  // game opens and on the Crossroads and farm; a failed read just leaves the badge as it was.
-  const [mailCount, setMailCount] = useState(0);
   const goOffline = useCallback(
     () => setStatus((now) => (now === "outdated" || now === "slowDown" ? now : "offline")),
     [],
@@ -265,7 +254,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const advance = () => setAttempt((n) => n + 1);
 
   // Going to another menu page slides the way iOS does: deeper from the right, back from the left.
-  // Home and the ☰ menu jump there with a crossfade (SHELL-9).
+  // The launcher jumps there with a crossfade (SHELL-9).
   const go = (next: Page, jump = false) => {
     setDirection(jump ? "fade" : depth(next) > depth(page) ? "push" : "pop");
     if (next === "inventory") prefetchInventory(); // DS-16: the backpack opens filled
@@ -273,64 +262,56 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   };
   const jump = (next: Page) => go(next, true);
 
-  // docs/ux/design-system.md: the Crossroads reads the field and the backpack each time it shows. They only
-  // decorate the page, so a failed read leaves them out instead of going offline.
+  // SHELL-10: the game reads the field and the backpack when it starts, so pages open complete. They
+  // only decorate, so a failed read leaves them out instead of going offline.
   useEffect(() => {
-    if (status !== "online" || page !== "crossroads") return;
+    if (status !== "online") return;
     let cancelled = false;
-    Promise.all([getPlots(), getInventory()])
-      .then(([plots, items]) => {
-        if (cancelled || !Array.isArray(plots?.plots) || !Array.isArray(items)) return;
-        setHome({ farm: totalOf(plots.plots), items });
-        setFarmCounts(totalOf(plots.plots)); // the farm page opens with it (bug 2026-12-19)
-        showItems(items);
-      })
+    getInventory()
+      .then((items) => !cancelled && Array.isArray(items) && showItems(items))
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [status, page, showItems]);
+  }, [status, showItems]);
 
-  // docs/design/skills.md: the skills, when the game opens and each time the You page shows (a failed read
+  // docs/design/skills.md: the skills, when the game opens and each time Profile shows (a failed read
   // leaves them as they were).
   useEffect(() => {
-    if (status !== "online" || (page !== "crossroads" && page !== "player" && skills)) return;
+    if (status !== "online" || (page !== "profile" && skills)) return;
     getSkills()
       .then((list) => Array.isArray(list) && setSkills(list))
       .catch(() => {});
   }, [status, page]);
 
-  // docs/design/farming.md: the Farm page's Plots row counts every plot; a failed read leaves it plain.
-  // docs/design/animals.md: the Barns row shows once there is a barn. Read on the Crossroads too, so the farm
-  // opens complete (bug 2026-12-19).
+  // FARMUI-1: the farm's stats (plots, barns and cows, coops and chickens, dogs), read when the game
+  // opens and each time the farm page shows. A failed read leaves that stat out.
+  const onFarm = page === "farm";
   useEffect(() => {
-    if (status !== "online" || (page !== "farm" && page !== "crossroads")) return;
-    // The Crossroads reads the plots with the backpack (above); the farm reads them here.
-    if (page === "farm")
-      getPlots()
-        .then((p) => setFarmCounts(Array.isArray(p?.plots) ? totalOf(p.plots) : null))
-        .catch(() => {});
+    if (status !== "online") return;
+    let cancelled = false;
+    const set = (next: FarmStats) => !cancelled && setFarmStats((now) => ({ ...now, ...next }));
+    getPlots()
+      .then((p) => Array.isArray(p?.plots) && set({ plots: p.plots.length }))
+      .catch(() => {});
     getBarns()
-      .then((b) => setBarnCount(Array.isArray(b?.barns) ? b.barns.length : 0))
+      .then((b) => Array.isArray(b?.barns) && set({ barns: b.barns.length, cows: b.barns.reduce((n, x) => n + x.stalls.filter(Boolean).length, 0) }))
       .catch(() => {});
     getCoops()
-      .then((c) => setCoopCount(Array.isArray(c?.coops) ? c.coops.length : 0))
+      .then((c) => Array.isArray(c?.coops) && set({ coops: c.coops.length, chickens: c.coops.reduce((n, x) => n + x.nests.filter(Boolean).length, 0) }))
       .catch(() => {});
     getDogs()
       .then((d) => {
-        if (!Array.isArray(d?.beds)) return;
-        const dogs = d.beds.flatMap((b) => (b.dog ? [b.dog] : []));
-        setDogBeds({ beds: d.beds.length, dogs: dogs.length, ready: dogs.filter((x) => !x.wentToday).length, coat: dogs[0]?.coat });
+        if (cancelled || !Array.isArray(d?.beds)) return;
+        const dogs = d.beds.flatMap((x) => (x.dog ? [x.dog] : []));
+        set({ dogs: dogs.length });
+        setDogCoat(dogs[0]?.coat);
       })
       .catch(() => {});
-  }, [status, page]);
-
-  useEffect(() => {
-    if (status !== "online" || (page !== "crossroads" && page !== "farm")) return;
-    getMail()
-      .then((m) => setMailCount(m.letters.length))
-      .catch(() => {});
-  }, [status, page]);
+    return () => {
+      cancelled = true;
+    };
+  }, [status, onFarm]);
 
   // docs/design/time.md: the night lasts about 2 seconds (longer only if the server is slow).
   // docs/ux/sleep.md: a tap on the night ends its wait (the server's answer is still awaited).
@@ -367,28 +348,52 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const onDeleted = () => {
     setPlayer(null);
     setFarm(null);
-    setPage("crossroads");
+    setPage("empty-launcher");
     setGold(null);
-    setHome(null);
+    setFarmStats({});
     forgetField(); // docs/ux/design-system.md
     forgetShops();
     setStatus("deleted");
   };
 
 
-  // docs/ux/app-shell.md: the ☰ menu's rows.
-  const navItems = (): NavItem[] => [
-    { id: "home", label: "Home", iconSrc: menuIcon("crossroads"), onClick: () => jump("crossroads") },
-    { id: "farm", label: "Your farm", iconSrc: farmIcon(farm?.iconId ?? "cottage"), onClick: () => jump("farm") },
-    { id: "peachyville", label: "Peachyville", iconSrc: menuIcon("peachyville"), onClick: () => jump("peachyville") },
-    { id: "fishing", label: "Go fishing", iconSrc: menuIcon("fishing"), onClick: () => jump("pond") },
-    { id: "mining", label: "Go mining", iconSrc: menuIcon("mining"), onClick: () => jump("tunnel") },
-    { id: "woods", label: "The Woods", iconSrc: menuIcon("foraging"), onClick: () => jump("woodland") },
-    { id: "bag", label: "Bag", iconSrc: menuIcon("inventory"), onClick: () => jump("inventory") },
-    { id: "mailbox", label: "Mailbox", iconSrc: menuIcon("mailbox"), badge: mailCount, onClick: () => jump("mailbox") },
-    { id: "you", label: "You", iconSrc: characterIcon(player?.iconId ?? "farmer"), onClick: () => jump("player") },
-    { id: "settings", label: "Settings", iconSrc: menuIcon("settings"), onClick: () => jump("settings") },
-    ...(isAdmin ? [{ id: "admin", label: "Admin", iconSrc: menuIcon("admin"), onClick: () => jump("admin") }] : []), // docs/design/admin.md: its own icon
+  // SHELL-14: the launcher's sections and tiles.
+  const launcherSections = (): LauncherSection[] => [
+    {
+      title: "Activities",
+      tiles: [
+        { id: "fishing", label: "Go fishing", iconSrc: menuIcon(pond.id), onClick: () => jump("pond") },
+        { id: "mining", label: "Go mining", iconSrc: menuIcon(tunnel.id), onClick: () => jump("tunnel") },
+        { id: "foraging", label: "Go foraging", iconSrc: menuIcon(woodland.id), onClick: () => jump("woodland") },
+      ],
+    },
+    {
+      title: "Your farm",
+      tiles: [
+        { id: "farm", label: "Farm", iconSrc: farmIcon(farm?.iconId ?? "cottage"), onClick: () => jump("farm") },
+        { id: "plots", label: "Plots", iconSrc: fieldIcon("soil"), onClick: () => jump("plots") },
+        { id: "barns", label: "Barns", iconSrc: menuIcon("barns"), onClick: () => jump("barns") },
+        { id: "coops", label: "Coops", iconSrc: menuIcon("coops"), onClick: () => jump("coops") },
+        { id: "dogs", label: "Dogs", iconSrc: dogsMenuIcon(dogCoat), onClick: () => jump("dogs") },
+        { id: "sleep", label: "Sleep", iconSrc: menuIcon("sleep"), onClick: askToSleep },
+        { id: "mail", label: "Mail", iconSrc: menuIcon("mailbox"), onClick: () => jump("mailbox") },
+      ],
+    },
+    {
+      // TOWN-1: the town's order, then the News Board.
+      title: "Town",
+      tiles: TOWN.map((t) => ({ id: t, label: PAGES[t].name, iconSrc: PAGES[t].iconSrc, onClick: () => jump(t) })),
+    },
+    {
+      title: "You",
+      tiles: [
+        { id: "profile", label: "Profile", iconSrc: menuIcon("profile"), onClick: () => jump("profile") },
+        { id: "settings", label: "Settings", iconSrc: menuIcon("settings"), onClick: () => jump("settings") },
+        { id: "bag", label: "Bag", iconSrc: menuIcon("inventory"), onClick: () => jump("inventory") },
+        { id: "welcome", label: "Welcome", iconSrc: APP_ICON, onClick: () => jump("empty-launcher") },
+        ...(isAdmin ? [{ id: "admin", label: "Admin", iconSrc: menuIcon("admin"), onClick: () => jump("admin") }] : []), // docs/design/admin.md
+      ],
+    },
   ];
 
   // Menu screens get the menu top bar (docs/ux/app-shell.md). Each page's icon, pop-up text and back row come
@@ -408,7 +413,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       : page === "coop"
         ? coopMenu(coop)
       : page === "admin-player" && adminPick
-        ? { ...PAGES["admin-player"], info: { ...PAGES["admin-player"].info, name: adminPick.userName ?? "Player" } }
+        ? { ...PAGES["admin-player"], name: adminPick.userName ?? "Player" }
       : page === "pond"
         ? pondMenu(pond)
         : page === "tunnel"
@@ -419,22 +424,18 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const back = config.parent && BACK_TO[config.parent];
   const menu: MenuBar | undefined = inMenu
     ? {
-        name: page === "player" ? player.userName : config.info.name,
-        info: { title: config.info.name, text: config.info.info, label: config.info.aboutLabel },
+        name: config.name,
         player,
         gold,
-        back: config.parent && back ? { ariaLabel: back.ariaLabel, onClick: () => go(config.parent!) } : undefined,
-        // docs/ux/app-shell.md: the ☰ menu on the Crossroads.
-        nav: page === "crossroads" ? navItems() : undefined,
-        // Rule 2: Home and Bag, except in a battle.
-        footer: page === "battle" ? undefined : { onHome: () => jump("crossroads"), onBag: () => jump("inventory") },
+        back: config.parent && back ? { ariaLabel: back, onClick: () => go(config.parent!) } : undefined,
+        // SHELL-4: the launcher, except in a battle.
+        launcher: page === "battle" ? undefined : launcherSections(),
         scrollKey: page,
       }
     : undefined;
-  const month = player?.date?.month ?? "sprong";
 
   // Each screen gets its entrance (DS-7): menu to menu slides by direction, anything
-  // else (setup steps, first arrival at the Crossroads) rises in gently. Decided once per screen,
+  // else (setup steps, first arrival at the empty launcher) rises in gently. Decided once per screen,
   // so later re-renders never restart the animation.
   const screenKey = inMenu ? `menu-${page}` : status;
   const motionRef = useRef({ key: screenKey, cls: "screen-step" });
@@ -507,55 +508,33 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         <p role="status" className="pt-8 text-center text-stone-600">
           {STATUS_TEXT[status as "checking" | "online" | "closed"]}
         </p>
+      ) : page === "empty-launcher" ? (
+        // SHELL-15: where the game opens. SHELL-8: the database is down, so no arrow.
+        <section className="flex min-h-full flex-col items-center gap-4 pt-10 text-center">
+          <p className="font-rounded text-3xl font-bold">Welcome</p>
+          {status === "closed" ? (
+            <p role="status" className="text-stone-600">
+              {STATUS_TEXT.closed}
+            </p>
+          ) : (
+            <span data-testid="launcher-arrow" aria-hidden="true" className="mt-auto pb-2 text-6xl leading-none text-peach-600">
+              ↓
+            </span>
+          )}
+        </section>
       ) : status === "closed" ? (
         <p role="status" className="pt-5 text-center text-stone-600">
           {STATUS_TEXT.closed}
         </p>
-      ) : page === "crossroads" ? (
-        // docs/ux/app-shell.md: the places, one row each, with their status.
-        <ul aria-label="Paths" className="flex flex-col gap-2">
-          {farm && (
-            <li>
-              <MenuItemRow
-                iconSrc={farmIcon(farm.iconId)}
-                name="Your farm"
-                label={`Go to ${farm.name}`}
-                description={home ? farmSubtitle(home.farm, month) : farm.name}
-                badge={mailCount}
-                badgeLabel={mailCount === 1 ? "1 new letter" : `${mailCount} new letters`}
-                onClick={() => go("farm")}
-              />
-            </li>
-          )}
-          <li>
-            <MenuItemRow iconSrc={menuIcon("peachyville")} name="Peachyville" label="Go to Peachyville" description="Visit the shops" onClick={() => go("peachyville")} />
-          </li>
-          <li>
-            <MenuItemRow iconSrc={menuIcon("fishing")} name="Go fishing" label="Go fishing" description={pond.name} onClick={() => go("pond")} />
-          </li>
-          <li>
-            <MenuItemRow iconSrc={menuIcon("mining")} name="Go mining" label="Go mining" description={tunnel.name} onClick={() => go("tunnel")} />
-          </li>
-          <li>
-            <MenuItemRow iconSrc={menuIcon("foraging")} name="The Woods" label="Go to The Woods" description={woodland.name} onClick={() => go("woodland")} />
-          </li>
-        </ul>
       ) : (
         <section className="flex flex-col gap-3">
-          {page === "player" ? (
+          {page === "profile" ? (
             <>
-              {/* docs/ux/town-screens.md: the character card. */}
+              {/* BAG-6: the character card. */}
               <div data-testid="character-card" className="flex items-center gap-4 rounded-2xl bg-card p-4 shadow-sm">
                 <img src={characterIcon(player!.iconId)} alt="" width={96} height={96} className="h-24 w-24 shrink-0 rounded-2xl bg-peach-100" />
                 <div className="min-w-0 flex flex-col gap-1">
                   <p className="truncate font-rounded text-xl font-bold">{player!.userName}</p>
-                  {farm && (
-                    <p className="flex min-w-0 items-center gap-1.5 text-sm">
-                      <img src={farmIcon(farm.iconId)} alt="" width={24} height={24} className="h-6 w-6 shrink-0 rounded bg-peach-100" />
-                      <span className="truncate">{farm.name}</span>
-                    </p>
-                  )}
-                  {player!.date && <p className="text-sm text-bark/70">Day {player!.date.dayCount + 1} on the farm</p>}
                   {player!.level !== undefined && (
                     // docs/design/player.md: the character level and the way to the next.
                     <p data-testid="character-level" className="text-sm">
@@ -609,31 +588,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                   </ul>
                 </section>
               )}
-              <ul aria-label="Your things" className="flex flex-col gap-3">
-                <li>
-                  <MenuItemRow
-                    iconSrc={menuIcon("profile")}
-                    name="Profile"
-                    description="Your name and picture"
-                    onClick={() => go("profile")}
-                  />
-                </li>
-                <li>
-                  <MenuItemRow
-                    iconSrc={menuIcon("settings")}
-                    name="Settings"
-                    description="Game options"
-                    onClick={() => go("settings")}
-                  />
-                </li>
-                {/* docs/design/admin.md: admins only, at the bottom. */}
-                {isAdmin && (
-                  <li>
-                    <MenuItemRow iconSrc={menuIcon("admin")} name="Admin" description="Players and their items" onClick={() => go("admin")} />
-                  </li>
-                )}
-              </ul>
-              <p className="pt-1 text-center text-sm text-stone-600">More coming soon.</p>
+              {/* BAG-7, ACCOUNT-6: the name and picture editor, then Share (ACCOUNT-15). */}
+              <ProfileScreen player={player!} onSaved={setPlayer} onOffline={goOffline} />
               <ShareButton />
             </>
           ) : page === "pond" || page === "tunnel" || page === "woodland" ? (
@@ -676,33 +632,14 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             )
           ) : page === "inventory" ? (
             <InventoryGrid initialItems={bag} onOffline={goOffline} onItems={showItems} onGo={go} />
-          ) : page === "profile" ? (
-            <ProfileScreen player={player!} onSaved={setPlayer} onOffline={goOffline} />
           ) : page === "settings" ? (
             <SettingsScreen onInfo={() => go("info")} onDeleted={onDeleted} onOffline={goOffline} />
           ) : page === "info" ? (
             <InfoScreen />
-          ) : page === "peachyville" ? (
-            // docs/ux/town-screens.md: the town as a grid, in the town's order.
-            <TownGrid
-              onGo={go}
-              places={[
-                { icon: personIcon("gill"), name: "Gill McReel", line: "Buys anything with fins", to: "gill" },
-                { icon: personIcon("rocky"), name: "Rocky McPebble", line: "Buys stone and jewels", to: "rocky" },
-                { icon: personIcon("petunia"), name: "Petunia McSprout", line: "Sells seeds, buys crops", to: "petunia" },
-                { icon: personIcon("timber"), name: "Timber McStump", line: "Buys wood and woodland finds", to: "timber" },
-                { icon: personIcon("marnie"), name: "Marnie McKeepsake", line: "Buys battle keepsakes", to: "marnie" },
-                { icon: personIcon("bonnie"), name: BONNIE.name, line: BONNIE.menuLine, to: "community" },
-                { icon: personIcon("walter"), name: WALTER_SAYS.name, line: WALTER_SAYS.menuLine, to: "walter" },
-                { icon: personIcon("daisy"), name: DAISY_MCMOO.name, line: DAISY_MCMOO.tagline, to: "daisy" },
-                { icon: personIcon("lola"), name: LOLA.name, line: LOLA.menuLine, to: "lola" }, // docs/design/casino.md
-                { icon: menuIcon("news-board"), name: "News Board", line: "This month's blessing", to: "news" },
-              ]}
-            />
           ) : page === "community" ? (
             <CommunityScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
           ) : page === "mailbox" ? (
-            <MailboxScreen onItems={showItems} onLetters={setMailCount} onOffline={goOffline} onToast={showToast} />
+            <MailboxScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
           ) : page === "news" ? (
             <NewsBoardScreen onOffline={goOffline} />
           ) : page === "gill" || page === "rocky" || page === "petunia" || page === "timber" || page === "marnie" || page === "daisy" ? (
@@ -826,68 +763,16 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             />
           ) : page === "farm" ? (
             <>
-              {/* docs/design/farming.md: the banner, then Plots, Sleep and the Mailbox. */}
+              {/* FARMUI-1: the banner, then the farm's stats. */}
               <FarmBanner farm={farm ?? undefined} month={player!.date?.month ?? "sprong"} onEdit={farm ? () => setEditingFarm(true) : undefined} />
               {editingFarm && farm && <FarmEditSheet farm={farm} onSaved={setFarm} onClosed={() => setEditingFarm(false)} onOffline={goOffline} />}
-              <ul aria-label="Farm" className="flex flex-col gap-3">
-                <li>
-                  <MenuItemRow
-                    iconSrc={fieldIcon("soil")}
-                    name="Plots"
-                    description={farmCounts ? plotStatus(farmCounts) : "Your fields"}
-                    onClick={() => go("plots")}
-                  />
-                </li>
-                {/* docs/design/animals.md: Barns, once there is one. */}
-                {barnCount > 0 && (
-                  <li>
-                    <MenuItemRow
-                      iconSrc={menuIcon("barns")}
-                      name="Barns"
-                      description={barnCount === 1 ? "1 barn" : `${barnCount} barns`}
-                      onClick={() => go("barns")}
-                    />
+              <ul aria-label="Farm stats" className="flex flex-col gap-2 rounded-2xl bg-card p-4 shadow-sm">
+                {farmStatLines(farmStats, player!.date).map((line) => (
+                  <li key={line.id} data-testid={`farm-stat-${line.id}`} className="flex items-center gap-3">
+                    <img src={line.icon} alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded-lg bg-peach-100" />
+                    <span className="font-semibold">{line.text}</span>
                   </li>
-                )}
-                {/* docs/design/animals.md: Coops, once there is one. */}
-                {coopCount > 0 && (
-                  <li>
-                    <MenuItemRow
-                      iconSrc={menuIcon("coops")}
-                      name="Coops"
-                      description={coopCount === 1 ? "1 coop" : `${coopCount} coops`}
-                      onClick={() => go("coops")}
-                    />
-                  </li>
-                )}
-                {/* docs/design/dogs.md: Dogs, once there is a bed. */}
-                {dogBeds.beds > 0 && (
-                  <li>
-                    <MenuItemRow
-                      iconSrc={dogsMenuIcon(dogBeds.coat)}
-                      name="Dogs"
-                      description={dogBeds.dogs === 0 ? "No dogs yet" : dogBeds.ready > 0 ? `${dogBeds.ready} ready for an adventure` : "Everyone's been out today"}
-                      onClick={() => go("dogs")}
-                    />
-                  </li>
-                )}
-                <li>
-                  <MenuItemRow
-                    iconSrc={menuIcon("sleep")}
-                    name="Sleep"
-                    description="Rest until tomorrow"
-                    onClick={askToSleep}
-                  />
-                </li>
-                {/* docs/design/community.md: the Mailbox, with how many letters wait. */}
-                <li>
-                  <MenuItemRow
-                    iconSrc={menuIcon("mailbox")}
-                    name="Mailbox"
-                    description={mailCount === 0 ? "No new letters" : mailCount === 1 ? "1 new letter" : `${mailCount} new letters`}
-                    onClick={() => go("mailbox")}
-                  />
-                </li>
+                ))}
               </ul>
             </>
           ) : (
@@ -934,8 +819,34 @@ export const LEVEL_UP_MS = 2500;
 export const NIGHT_MS = 2000;
 export const CALM_NIGHT_MS = 600;
 
-/** How deep a menu page is: the Crossroads is 0, your page 1, Inventory 2 (DS-7). */
+/** How deep a menu page is: launcher pages are 0, a plot or a barn 1 (DS-7). */
 function depth(page: Page): number {
   const parent = PAGES[page].parent;
   return parent ? depth(parent) + 1 : 0;
+}
+
+/** TOWN-1: the town's order in the launcher, then the News Board. */
+const TOWN = ["gill", "rocky", "petunia", "timber", "marnie", "community", "walter", "daisy", "lola", "news"] as const satisfies readonly Page[];
+
+/** FARMUI-1: what the farm page counts. A missing count wasn't read. */
+export interface FarmStats {
+  plots?: number;
+  barns?: number;
+  cows?: number;
+  coops?: number;
+  chickens?: number;
+  dogs?: number;
+}
+
+/** FARMUI-1: the farm page's stat lines, leaving out what wasn't read. */
+export function farmStatLines(stats: FarmStats, date: GameDate | undefined): { id: string; icon: string; text: string }[] {
+  const lines: { id: string; icon: string; text: string }[] = [];
+  if (date) lines.push({ id: "day", icon: menuIcon("sleep"), text: `Day ${date.dayCount + 1} on the farm` });
+  if (stats.plots !== undefined) lines.push({ id: "plots", icon: fieldIcon("soil"), text: plural(stats.plots, "plot", "plots") });
+  if (stats.barns !== undefined && stats.cows !== undefined)
+    lines.push({ id: "barns", icon: menuIcon("barns"), text: `${plural(stats.barns, "barn", "barns")} · ${plural(stats.cows, "cow", "cows")}` });
+  if (stats.coops !== undefined && stats.chickens !== undefined)
+    lines.push({ id: "coops", icon: menuIcon("coops"), text: `${plural(stats.coops, "coop", "coops")} · ${plural(stats.chickens, "chicken", "chickens")}` });
+  if (stats.dogs !== undefined) lines.push({ id: "dogs", icon: menuIcon("dogs"), text: plural(stats.dogs, "dog", "dogs") });
+  return lines;
 }

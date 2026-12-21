@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { AdminScreen } from "../src/components/AdminScreens";
+import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/player.md (the app): footer, You page card, toast, Admin.
 
@@ -52,12 +53,11 @@ afterEach(() => vi.unstubAllGlobals());
 async function atCrossroads(opts: Parameters<typeof server>[0] = {}) {
   server(opts);
   render(<App />);
-  await screen.findByRole("heading", { name: "Crossroads" });
+  await screen.findByRole("heading", { name: "Welcome" });
 }
 
 async function toYou() {
-  await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Menu" }));
-  await userEvent.click(within(screen.getByRole("navigation", { name: "Menu" })).getByRole("button", { name: "You" }));
+  await openPlace("Profile");
 }
 
 describe("PLAYER-15: where the level shows", () => {
@@ -92,7 +92,7 @@ describe("PLAYER-15: where the level shows", () => {
 describe("PLAYER-15: the level-up", () => {
   it("shows its toast over the skill's, then the new level and maximums", async () => {
     await atCrossroads({ levelUp: true });
-    await userEvent.click(screen.getByRole("button", { name: "Go mining" }));
+    await openPlace("Go mining");
     const button = screen.getByRole("button", { name: /Swing your pickaxe/ });
     await waitFor(() => expect(button).toBeEnabled());
     await userEvent.click(button);

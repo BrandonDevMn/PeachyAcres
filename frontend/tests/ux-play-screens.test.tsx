@@ -11,6 +11,7 @@ import App from "../src/App";
 import { pondFor } from "@shared/ponds";
 import { tunnelFor } from "@shared/tunnels";
 import type { FieldSlot, GameDate } from "@shared/types";
+import { openPlace } from "./helpers/nav";
 
 // Covers docs/ux/action-screens.md and docs/ux/farm.md. docs/design/farming.md's own farming rules are in
 // farming.test.tsx; the cast and swing frames in action-animations.test.tsx.
@@ -183,9 +184,8 @@ describe("DS-14: what to do when you can't", () => {
       }),
     );
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: "Go fishing" }));
-    await userEvent.click(screen.getByRole("button", { name: /Puddlewick Pond/ }));
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Go fishing");
     await userEvent.click(await screen.findByRole("button", { name: "Visit Gill" }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Gill McReel" })).toBeInTheDocument();
   });
@@ -370,9 +370,8 @@ describe("DS-11, DS-12: toasts", () => {
       }),
     );
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: "Go fishing" }));
-    await userEvent.click(screen.getByRole("button", { name: /Puddlewick Pond/ }));
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Go fishing");
     await waitFor(() => expect(castButton()).toBeEnabled());
     await userEvent.click(castButton());
     expect(await screen.findByTestId("toast")).toHaveTextContent("+1 Trout");

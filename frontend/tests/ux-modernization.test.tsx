@@ -5,8 +5,9 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { plotsOf } from "./helpers/fakePlots";
 import App from "../src/App";
-import { farmSubtitle, goldOf, countsOf } from "../src/home";
+import { goldOf } from "../src/home";
 import type { FieldSlot } from "@shared/types";
+import { openPlace } from "./helpers/nav";
 
 // Covers docs/ux/design-system.md, phase 1: AC-1, AC-2, AC-4, AC-5 (words) and AC-8. The tab
 // bar, tiles, Today panel and hidden tabs (AC-3, AC-5, AC-6) were replaced by docs/ux/app-shell.md
@@ -16,7 +17,6 @@ import type { FieldSlot } from "@shared/types";
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
 const empty = (slot: number): FieldSlot => ({ slot, crop: null, wateredDays: 0, wateredToday: false, ripe: false });
-const growing = (slot: number, over: Partial<FieldSlot> = {}): FieldSlot => ({ slot, crop: "strawberry", wateredDays: 3, wateredToday: false, ripe: false, ...over });
 const field = (...slots: FieldSlot[]) => Array.from({ length: 10 }, (_, i) => slots.find((s) => s.slot === i + 1) ?? empty(i + 1));
 
 type Item = { itemId: string; quantity: number };
@@ -58,7 +58,7 @@ const bar = () => screen.getByRole("banner");
 async function atCrossroads(opts: Parameters<typeof fakeServer>[0] = {}) {
   const fetchMock = fakeServer(opts);
   render(<App />);
-  await screen.findByRole("heading", { name: "Crossroads" });
+  await screen.findByRole("heading", { name: "Welcome" });
   return fetchMock;
 }
 
@@ -110,7 +110,7 @@ describe("DS-1, DS-2: the palette", () => {
 describe("SHELL-4: the stats and Gold", () => {
   it("shows where you are, the date, energy and health with numbers, and Gold", async () => {
     await atCrossroads();
-    expect(within(bar()).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Welcome" })).toBeInTheDocument();
     // docs/ux/app-shell.md: the date, stats and Gold moved to the footer.
     const footer = screen.getByRole("contentinfo");
     expect(within(footer).getByTestId("game-date")).toHaveTextContent("Spring 1");
@@ -120,18 +120,11 @@ describe("SHELL-4: the stats and Gold", () => {
     expect(within(screen.getByRole("contentinfo")).getByTestId("hud-gold").querySelector("img")?.getAttribute("src")).toBe("/icons/item-gold.png");
   });
 
-  it("the ⓘ button opens the place's pop-up", async () => {
-    await atCrossroads();
-    await userEvent.click(within(bar()).getByRole("button", { name: "About the Crossroads" }));
-    expect(screen.getByRole("dialog", { name: "Crossroads" })).toBeInTheDocument();
-  });
-
   it("Gold keeps up after a trade", async () => {
     fakeServer({ items: [{ itemId: "gold", quantity: 46 }, { itemId: "trout", quantity: 1 }] });
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: "Go to Peachyville" }));
-    await userEvent.click(screen.getByRole("button", { name: /Gill McReel/ }));
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace(/Gill McReel/);
     await userEvent.click(await screen.findByRole("button", { name: /Sell 1/ }));
     await waitFor(() => expect(within(screen.getByRole("contentinfo")).getByTestId("hud-gold")).toHaveAccessibleName("51 gold"));
   });
@@ -143,52 +136,45 @@ describe("SHELL-4: the stats and Gold", () => {
       url === "/api/v1/me/inventory" ? new Promise<Response>(() => {}) : real(url as string, init),
     );
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
+    await screen.findByRole("heading", { name: "Welcome" });
     expect(screen.queryByTestId("hud-gold")).not.toBeInTheDocument();
   });
 });
 
 describe("SHELL-6: back buttons in the top bar", () => {
-  it("say where they go and go there, one level at a time", async () => {
+  it("say where they go and go there, one level at a time; a shop has none", async () => {
     await atCrossroads();
-    await userEvent.click(screen.getByRole("button", { name: "Go to Peachyville" }));
-    await userEvent.click(screen.getByRole("button", { name: /Gill McReel/ }));
-    const back = within(bar()).getByRole("button", { name: "Back to Peachyville" });
+    await openPlace(/Gill McReel/);
+    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
+    await openPlace("Settings");
+    await userEvent.click(screen.getByRole("button", { name: /Info/ }));
+    const back = within(bar()).getByRole("button", { name: "Back to settings" });
     expect(back).toHaveTextContent("‹Back"); // docs/ux/app-shell.md
     expect(back.className).toContain("min-h-11");
     await userEvent.click(back);
-    expect(within(bar()).getByRole("heading", { name: "Peachyville" })).toBeInTheDocument();
-    await userEvent.click(within(bar()).getByRole("button", { name: "Back to the Crossroads" }));
-    expect(within(bar()).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Settings" })).toBeInTheDocument();
     expect(within(bar()).queryByRole("button", { name: /Back to/ })).not.toBeInTheDocument();
   });
 });
 
-describe("SHELL-7: the words, from real state", () => {
+describe("the words, from real state", () => {
   it("Gold", () => {
     expect(goldOf([])).toBe(0);
     expect(goldOf([{ itemId: "trout", quantity: 2 }, { itemId: "gold", quantity: 7 }])).toBe(7);
   });
 
-  it("the farm tile", () => {
-    expect(farmSubtitle(countsOf(field(growing(1, { ripe: true }))), "sprong")).toBe("1 crop ready");
-    expect(farmSubtitle(countsOf(field(growing(1), growing(2))), "sprong")).toBe("2 crops need water");
-    expect(farmSubtitle(countsOf(field(growing(1))), "sprong")).toBe("1 crop needs water");
-    expect(farmSubtitle(countsOf(field(growing(1, { wateredToday: true }))), "sprong")).toBe("All quiet");
-    expect(farmSubtitle(countsOf(field()), "winturr")).toBe("Frozen for Winter");
-  });
-
 });
 
 describe("SHELL-9, DS-19: motion and VoiceOver", () => {
-  it("Home and the menu crossfade (docs/ux/app-shell.md), also with Reduce Motion", () => {
+  it("jumps from the launcher crossfade (docs/ux/app-shell.md), also with Reduce Motion", () => {
     const css = readFileSync(path.resolve(import.meta.dirname, "../src/index.css"), "utf8");
     expect(css).toMatch(/\.screen-fade \{ animation: peachy-fade-in 0\.15s/);
   });
 
-  it("DS-19: tiles read as where they go, with what's there as the description", async () => {
+  it("DS-19: launcher tiles read as where they go; their pictures are decoration", async () => {
     await atCrossroads();
-    expect(screen.getByRole("button", { name: "Go mining" })).toHaveAccessibleDescription("Sproutstone Tunnel");
-    expect(screen.getByRole("button", { name: "Go to Peachyville" })).toHaveAccessibleDescription("Visit the shops");
+    await userEvent.click(screen.getByRole("button", { name: "Open places" }));
+    const tile = within(screen.getByRole("dialog", { name: "Places" })).getByRole("button", { name: "Go mining" });
+    expect(tile.querySelector("img")?.getAttribute("alt")).toBe("");
   });
 });

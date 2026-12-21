@@ -125,9 +125,8 @@ img[src^="/icons/"] {
 .sheet-backdrop.closing { animation: peachy-fade-out 0.25s ease-in both; }
 .sheet-panel { animation: peachy-sheet-up 0.35s cubic-bezier(0.32, 0.72, 0, 1) both; }
 .sheet-panel.closing { animation: peachy-sheet-down 0.25s ease-in both; }
-/* docs/ux/app-shell.md: the ☰ menu slides in from the left (it stays drawn while closed). */
-.nav-slide { transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
-.nav-fade { transition: opacity 0.3s ease-out; }
+/* docs/ux/app-shell.md SHELL-14: the launcher fades in and out (it stays drawn while closed). */
+.launcher-fade { transition: opacity 0.2s ease-out; }
 
 /* Tap feedback (DS-8): pressed controls dim and shrink a little, like iOS. */
 button,
@@ -239,7 +238,7 @@ a:active {
   a:active {
     transform: none;
   }
-  .nav-slide {
-    transition: none;
+  .launcher-fade {
+    transition-duration: 0.1s;
   }
 }

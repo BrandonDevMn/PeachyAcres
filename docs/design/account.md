@@ -5,8 +5,8 @@ Rule prefix: `ACCOUNT` · Code: `frontend/src/components/SignInScreen.tsx`, `Pro
 `routes/character.ts` · Server side of sign-in: [tech/backend.md](../tech/backend.md) (BE-19 to
 BE-23) · Screens: [ux/onboarding.md](../ux/onboarding.md)
 
-A player is a farm with one passkey: no email, no password, nothing personal. From the You page
-they can change their name and picture, see build details, delete everything, and invite a friend.
+A player is a farm with one passkey: no email, no password, nothing personal. From Profile and
+Settings they can change their name and picture, see build details, delete everything, and invite a friend.
 
 ## Signing in
 
@@ -24,7 +24,7 @@ they can change their name and picture, see build details, delete everything, an
 
 ## Profile
 
-- **ACCOUNT-6** The Profile page (from the You page) shows the name in a name field (PLAYER rules,
+- **ACCOUNT-6** Profile (the launcher's Profile tile, under the character card and skills) shows the name in a name field (PLAYER rules,
   with a dice for a suggestion) and the character pictures with the current one outlined. "Save
   changes" stays disabled until something differs from what's saved.
 - **ACCOUNT-7** Saving changes the name, the picture or both (keeping your own name is allowed),
@@ -59,7 +59,7 @@ they can change their name and picture, see build details, delete everything, an
 
 ## Inviting a friend
 
-- **ACCOUNT-15** The You page ends with a full-width "Share Peachy Acres" button (the iOS share
+- **ACCOUNT-15** Profile ends with a full-width "Share Peachy Acres" button (the iOS share
   symbol), at least 44 points tall. It opens the phone's share sheet with the title "Peachy
   Acres", "Come farm with me in Peachy Acres! 🍑" and the site's own address.
 - **ACCOUNT-16** Closing the share sheet does nothing; a real failure reads "Couldn't share" for 2

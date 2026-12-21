@@ -11,6 +11,7 @@ import { ALL_ICONS } from "../src/icons";
 import { categoryOf } from "../src/itemInfo";
 import { coopMenu } from "../src/menus";
 import { plotsOf } from "./helpers/fakePlots";
+import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/animals.md (browser side): the barn pattern for coops and chickens.
 
@@ -115,9 +116,8 @@ describe("ANIMAL-4, ANIMAL-10, ANIMAL-12: Daisy sells chickens", () => {
         String(url) === "/api/v1/me/daisy" ? Response.json({ prices: [{ itemId: "egg", price: 10 }], stock: [] }) : real(url, init))(vi.mocked(fetch).getMockImplementation()!),
     );
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: "Go to Peachyville" }));
-    await userEvent.click(within(screen.getByRole("list", { name: "People" })).getByRole("button", { name: /Daisy McMoo/ }));
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Daisy McMoo");
     expect(await screen.findByRole("heading", { name: "Cows" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Chickens" })).toBeInTheDocument();
   });
@@ -188,14 +188,11 @@ describe("ANIMAL-9: a coop with chickens", () => {
 });
 
 describe("ANIMAL-3: coops on the farm", () => {
-  it("the row after Barns once you have one; the list and a coop's page", async () => {
+  it("the Coops tile: the list and a coop's page", async () => {
     server({ coops: [coop(1, [hen("h1", "Nugget")])], barns: 1 });
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: /Go to Bramble Farm/ }));
-    const farm = screen.getByRole("list", { name: "Farm" });
-    await waitFor(() => expect(within(farm).getAllByRole("button").map((b) => b.querySelector(".font-bold")?.textContent)).toEqual(["Plots", "Barns", "Coops", "Sleep", "Mailbox"]));
-    await userEvent.click(within(farm).getByRole("button", { name: /Coops/ }));
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Coops");
     const list = await screen.findByRole("list", { name: "Your coops" });
     expect(within(list).getByRole("button")).toHaveTextContent("Coop 11 of 4 nests");
     await userEvent.click(within(list).getByRole("button"));
@@ -207,7 +204,7 @@ describe("ANIMAL-3: coops on the farm", () => {
 
   it("pictures, the page name, and eggs in the Bag", () => {
     expect(ALL_ICONS).toEqual(expect.arrayContaining(["menu-coops", "animal-chicken", "item-egg", "coop-nest", "coop-trough", "coop-trough-full"]));
-    expect(coopMenu(2).info.name).toBe("Coop 2");
+    expect(coopMenu(2).name).toBe("Coop 2");
     expect(categoryOf("egg")).toBe("animals");
   });
 });

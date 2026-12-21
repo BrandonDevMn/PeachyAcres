@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import MerchantScreen from "../src/components/MerchantScreen";
-import { PETUNIA } from "../src/menus";
+import { TOWN_BIOS } from "../src/menus";
 import { PETUNIA_MCSPROUT } from "../src/merchants";
 
 // Covers docs/design/town.md (browser side; the server's are in
@@ -32,7 +32,7 @@ function fakeServer(items: { itemId: string; quantity: number }[], stock = [{ it
 
 describe("TOWN-1, TOWN-6: Petunia", () => {
   it("her bio and greeting lines", () => {
-    expect(PETUNIA.info).toContain("considers Winter a personal insult");
+    expect(TOWN_BIOS.petunia).toContain("considers Winter a personal insult");
     expect(PETUNIA_MCSPROUT.catchphrase).toBe("Lettuce do business!");
     expect(PETUNIA_MCSPROUT.greetings).toHaveLength(4);
   });

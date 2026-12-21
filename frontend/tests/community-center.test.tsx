@@ -8,7 +8,8 @@ import InventoryGrid from "../src/components/InventoryGrid";
 import MailboxScreen from "../src/components/MailboxScreen";
 import { BONNIE, LETTERS, endsText } from "../src/community";
 import { ALL_ICONS, itemIcon } from "../src/icons";
-import { BONNIE_INFO } from "../src/menus";
+import { TOWN_BIOS } from "../src/menus";
+import { openPlace, townTiles } from "./helpers/nav";
 
 // Covers docs/design/community.md (browser side). The server decides the goal, the
 // ranks and the medals; these fakes answer as it would.
@@ -70,25 +71,22 @@ function server(fake: Fake = {}) {
   return fetch;
 }
 
-describe("TOWN-1, COMM-10: Bonnie McTogether in Peachyville", () => {
+describe("TOWN-1, COMM-10: Bonnie McTogether in Town", () => {
   it("is after Marnie, before the News Board; her page, bio and art", async () => {
     server({ items: [{ itemId: "oak-wood", quantity: 12 }] });
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: "Go to Peachyville" }));
-    const rows = within(screen.getByRole("list", { name: "People" })).getAllByRole("button");
-    const names = rows.map((r) => r.querySelector(".font-bold")?.textContent);
+    await screen.findByRole("heading", { name: "Welcome" });
+    const rows = await townTiles();
+    const names = rows.map((r) => r.getAttribute("aria-label"));
     expect(names.slice(names.indexOf("Marnie McKeepsake"), names.indexOf("Marnie McKeepsake") + 2)).toEqual(["Marnie McKeepsake", "Bonnie McTogether"]);
     expect(names.at(-1)).toBe("News Board");
     const row = rows[names.indexOf("Bonnie McTogether")]!;
-    expect(row).toHaveTextContent("Weekly town goals and medals");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/person-bonnie.png");
     await userEvent.click(row);
     const bar = screen.getByRole("banner");
     expect(within(bar).getByRole("heading", { name: "Bonnie McTogether" })).toBeInTheDocument();
     expect(BONNIE.greetings).toContain((await screen.findByTestId("bonnie-says")).textContent);
-    await userEvent.click(within(bar).getByRole("button", { name: "About Bonnie McTogether" }));
-    expect(screen.getByRole("dialog", { name: "Bonnie McTogether" })).toHaveTextContent(BONNIE_INFO.info);
+    expect(TOWN_BIOS.bonnie).toContain("confetti cupboard");
     expect(ALL_ICONS).toEqual(expect.arrayContaining(["person-bonnie", "menu-community-center", "menu-mailbox", "item-letter", "item-gold-medal", "item-silver-medal", "item-bronze-medal"]));
   });
 });
@@ -190,19 +188,13 @@ describe("COMM-6, COMM-9, COMM-10: the Community Center page", () => {
 });
 
 describe("COMM-8: the Mailbox on the farm", () => {
-  it("a badge on the Your farm row (docs/ux/app-shell.md) and the Mailbox row's count; open a letter, Take, and it goes", async () => {
+  it("the Mail tile opens the Mailbox, with no counts elsewhere; open a letter, Take, and it goes", async () => {
     server({ letters: [LETTER, { ...LETTER, id: "l2", place: 3, itemId: "bronze-medal-1", tier: 1 }] });
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    const paths = screen.getByRole("list", { name: "Paths" });
-    expect(await within(paths).findByTestId("row-badge")).toHaveTextContent("2");
-    expect(within(paths).getAllByRole("button")[0]).toHaveAccessibleDescription(/2 new letters/);
-
-    await userEvent.click(within(paths).getAllByRole("button")[0]!);
-    const row = within(screen.getByRole("list", { name: "Farm" })).getAllByRole("button")[2]!; // Plots, Sleep, Mailbox
-    expect(row).toHaveTextContent("Mailbox");
-    expect(row).toHaveTextContent("2 new letters");
-    await userEvent.click(row);
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Mail");
+    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Mailbox" })).toBeInTheDocument();
+    expect(screen.queryByTestId(/badge/)).not.toBeInTheDocument();
 
     const letters = await screen.findByRole("list", { name: "Letters" });
     expect(within(letters).getAllByRole("button").map((b) => b.textContent)).toEqual([
@@ -216,25 +208,6 @@ describe("COMM-8: the Mailbox on the farm", () => {
     await userEvent.click(within(sheet).getByRole("button", { name: "Take" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(within(screen.getByRole("list", { name: "Letters" })).getAllByRole("button")).toHaveLength(1);
-    await userEvent.click(screen.getByRole("button", { name: "Home" }));
-    expect(await within(screen.getByRole("list", { name: "Paths" })).findByTestId("row-badge")).toHaveTextContent("1");
-    expect(within(screen.getByRole("list", { name: "Paths" })).getAllByRole("button")[0]).toHaveAccessibleDescription(/1 new letter$/);
-  });
-
-  it("the row says so with one letter or none; no badge at 0", async () => {
-    server({ letters: [LETTER] });
-    const one = render(<App />);
-    await one.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: /^Go to .*Farm/ }));
-    expect(await screen.findByText("1 new letter")).toBeInTheDocument();
-    one.unmount();
-
-    server();
-    render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    expect(screen.queryByTestId("row-badge")).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: /^Go to .*Farm/ }));
-    expect(await screen.findByText("No new letters")).toBeInTheDocument();
   });
 
   it("toast on taking; a letter already taken re-reads; empty mailbox", async () => {

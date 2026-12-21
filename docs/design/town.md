@@ -2,7 +2,7 @@
 
 Rule prefix: `TOWN` · Numbers: `balance.shops` · Code: `backend/src/game/merchants.ts`,
 `routes/merchant.ts`, `frontend/src/merchants.ts` (each townsperson's words, verbatim),
-`frontend/src/components/MerchantScreen.tsx`, `TownGrid.tsx` · Screens:
+`frontend/src/components/MerchantScreen.tsx` · Screens:
 [ux/town-screens.md](../ux/town-screens.md)
 
 Peachyville is the town down the road: the people who buy what you gather and grow, and give you
@@ -10,8 +10,8 @@ your first tools. Prices live only on the server.
 
 ## The town
 
-- **TOWN-1** Peachyville lists, in this order: Gill McReel, Rocky McPebble, Petunia McSprout,
-  Timber McStump, Marnie McKeepsake, Bonnie (the Community Center, COMM), Walter McHammer
+- **TOWN-1** The launcher's Town section (SHELL-14) lists, in this order: Gill McReel, Rocky
+  McPebble, Petunia McSprout, Timber McStump, Marnie McKeepsake, Bonnie (the Community Center, COMM), Walter McHammer
   (barns and coops, ANIMAL), Daisy McMoo, Lola McLucky (the casino, CASINO), and the News Board
   (TIME-10). Each opens its own page.
 - **TOWN-2** The shops:

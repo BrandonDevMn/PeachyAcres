@@ -8,7 +8,7 @@ import { ALL_ICONS, PRELOAD_IMAGES } from "../src/icons";
 import { preloadIcons } from "../src/pwa/preload";
 import { CACHE_NAME, ICON_CACHE, cleanupOldCaches, handleRequest } from "../src/sw/logic";
 import { makeCaches } from "./helpers/fakeCaches";
-import { viaMenu } from "./helpers/nav";
+import { openPlace } from "./helpers/nav";
 
 // Covers docs/ux/design-system.md. AC-9 is the user's new screen recording.
 
@@ -83,7 +83,7 @@ describe("DS-6: pictures are ready before they are needed", () => {
     );
     fakeServer();
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
+    await screen.findByRole("heading", { name: "Welcome" });
     expect(srcs).toEqual(expect.arrayContaining(ALL_ICONS.map((id) => `/icons/${id}.png`)));
   });
 
@@ -120,7 +120,7 @@ describe("DS-5: fixed size and a placeholder behind every picture", () => {
   it("menu, row and tile icons have a size and a peach placeholder; HUD and tab glyphs a size", async () => {
     fakeServer();
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
+    await screen.findByRole("heading", { name: "Welcome" });
     const check = () => {
       for (const img of document.querySelectorAll("img")) {
         // docs/ux/design-system.md: the small glyphs in the top bar, the footer (docs/ux/app-shell.md) and the wordmark sit on their own.
@@ -131,7 +131,7 @@ describe("DS-5: fixed size and a placeholder behind every picture", () => {
       }
     };
     check();
-    await viaMenu("You");
+    await openPlace("Profile");
     check();
   });
 
@@ -178,9 +178,9 @@ describe("BAG-1: the backpack opens filled", () => {
   it("the Bag loads the backpack once (the Crossroads reads it too, for Gold)", async () => {
     const fetchMock = fakeServer();
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
+    await screen.findByRole("heading", { name: "Welcome" });
     await waitFor(() => expect(fetchMock.mock.calls.filter(([u]) => u === "/api/v1/me/inventory")).toHaveLength(1));
-    await userEvent.click(screen.getByRole("button", { name: "Bag" }));
+    await openPlace("Bag");
     expect(await screen.findByRole("list", { name: "Your items" })).toBeInTheDocument();
     expect(fetchMock.mock.calls.filter(([u]) => u === "/api/v1/me/inventory")).toHaveLength(2);
     expect(screen.queryByText(/Opening your backpack/)).not.toBeInTheDocument();
@@ -190,8 +190,8 @@ describe("BAG-1: the backpack opens filled", () => {
     let release!: () => void;
     fakeServer({ inventoryDelay: new Promise((r) => (release = r)) });
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: "Bag" }));
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Bag");
     const loading = screen.getByRole("list", { name: "Loading your items" });
     expect(loading).toHaveAttribute("aria-busy", "true");
     expect(within(loading).getAllByRole("listitem")).toHaveLength(3);
@@ -211,8 +211,8 @@ describe("BAG-1: the backpack opens filled", () => {
       return real(url, init);
     });
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: "Bag" }));
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Bag");
     expect(await screen.findByRole("list", { name: "Your items" })).toBeInTheDocument();
   });
 });
@@ -221,17 +221,17 @@ describe("DS-7: iOS-style slides", () => {
   it("deeper slides in from the right, back from the left, arrival rises in; the title shows at once (bug 2026-12-19)", async () => {
     fakeServer();
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
+    await screen.findByRole("heading", { name: "Welcome" });
     expect(screenEl().className).toBe("screen-step");
     expect(within(bar()).getByRole("heading").className).not.toContain("title-fade");
-    // docs/ux/design-system.md: tabs crossfade; pages inside a tab still slide.
-    await viaMenu("You");
+    // SHELL-9: launcher jumps crossfade; deep pages still slide.
+    await openPlace("Settings");
     expect(screenEl().className).toBe("screen-fade");
-    await userEvent.click(screen.getByRole("button", { name: /Settings/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Info/ }));
     expect(screenEl().className).toBe("screen-push");
-    await userEvent.click(screen.getByRole("button", { name: "Back to your page" }));
+    await userEvent.click(screen.getByRole("button", { name: "Back to settings" }));
     expect(screenEl().className).toBe("screen-pop");
-    await userEvent.click(screen.getByRole("button", { name: "Home" }));
+    await openPlace("Welcome");
     expect(screenEl().className).toBe("screen-fade");
   });
 
@@ -246,12 +246,12 @@ describe("DS-10: pop-ups are sheets", () => {
   it("slides up, and slides down before it goes away", async () => {
     fakeServer();
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(within(bar()).getByRole("button", { name: "About the Crossroads" }));
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Sleep");
     const dialog = screen.getByRole("dialog");
     expect(dialog.className).toContain("sheet-panel");
     expect(screen.getByTestId("dialog-backdrop").className).toContain("sheet-backdrop");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Got it" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Not now" }));
     expect(screen.getByRole("dialog").className).toContain("closing");
     expect(screen.getByTestId("dialog-backdrop").className).toContain("closing");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -268,7 +268,7 @@ describe("DS-8, DS-12: tap feedback and Reduce Motion", () => {
   it("Reduce Motion turns slides into short fades and drops the press shrink", () => {
     const block = /@media \(prefers-reduced-motion: reduce\) \{([\s\S]*)\}\s*$/.exec(css)?.[1] ?? "";
     expect(block).toMatch(/\.screen-push,\s*\.screen-pop,\s*\.screen-step,\s*\.sheet-panel \{\s*animation: peachy-fade-in 0\.15s/);
-    expect(block).toMatch(/\.nav-slide \{\s*transition: none;/); // docs/ux/app-shell.md: the menu appears without sliding
+    expect(block).toMatch(/\.launcher-fade \{\s*transition-duration: 0\.1s;/); // SHELL-14: the launcher just appears
     expect(block).toMatch(/transform: none;/);
   });
 });
@@ -353,6 +353,6 @@ describe("DS-16: the loading screen", () => {
     await new Promise((r) => setTimeout(r, 50));
     expect(screen.getByTestId("loading-screen")).toBeInTheDocument();
     act(() => finish());
-    expect(await screen.findByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Welcome" })).toBeInTheDocument();
   });
 });

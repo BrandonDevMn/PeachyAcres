@@ -31,9 +31,9 @@ every player gives items toward one shared target, and the top three givers get 
 - **COMM-7** Medals are Bag items `gold-medal-N`, `silver-medal-N`, `bronze-medal-N` (N the tier),
   named "Gold Community Medal · Tier 2", stacking by colour and tier, sorted after every other item
   (ITEM-1). Nobody buys them.
-- **COMM-8** A medal arrives as a letter from Bonnie in the Mailbox (a row on the farm page). Opening
-  a letter shows its text and the medal; Take moves the medal to the Bag and the letter disappears.
-  New letters show as a count on the Mailbox row, the Your farm row and the ☰ menu.
+- **COMM-8** A medal arrives as a letter from Bonnie in the Mailbox (the launcher's Mail tile).
+  Opening a letter shows its text and the medal; Take moves the medal to the Bag and the letter
+  disappears. New letters show only in the Mailbox for now: no counts elsewhere.
 
 ## Bonnie's page
 

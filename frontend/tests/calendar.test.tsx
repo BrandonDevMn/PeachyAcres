@@ -5,7 +5,7 @@ import App from "../src/App";
 import { MONTH_NAMES, formatDate, hudDate, spokenDate } from "../src/calendar";
 import { ALL_ICONS, monthIcon } from "../src/icons";
 import { fakePlayerServer } from "./helpers/fakePlayer";
-import { viaMenu } from "./helpers/nav";
+import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/time.md (browser side). AC-1 to AC-3 are in
 // backend/tests/game/calendar.test.ts and backend/tests/routes/calendar.test.ts.
@@ -17,7 +17,7 @@ const bar = () => screen.getByRole("banner");
 async function atCrossroads(options?: Parameters<typeof fakePlayerServer>[0]) {
   fakePlayerServer(options);
   render(<App />);
-  await screen.findByRole("heading", { name: "Crossroads" });
+  await screen.findByRole("heading", { name: "Welcome" });
 }
 
 describe("TIME-3: the date above the menu name, on every menu", () => {
@@ -31,9 +31,9 @@ describe("TIME-3: the date above the menu name, on every menu", () => {
       expect(within(bar()).queryByText("Peachy Acres")).not.toBeInTheDocument();
     };
     check();
-    await userEvent.click(screen.getByRole("button", { name: /Go to Peachyville/ }));
+    await openPlace("Go fishing");
     check();
-    await viaMenu("You");
+    await openPlace("Profile");
     check();
   });
 });
@@ -71,7 +71,7 @@ describe("SHELL-12: without the menu bar, Peachy Acres stays", () => {
 
   it("and when an older server sends no date, the HUD leaves the date line out", async () => {
     await atCrossroads({ date: null });
-    expect(within(bar()).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Welcome" })).toBeInTheDocument();
     expect(screen.queryByTestId("game-date")).not.toBeInTheDocument();
   });
 });

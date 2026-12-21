@@ -4,12 +4,15 @@ Rule prefix: `FARMUI` · Code: `frontend/src/components/FieldScreen.tsx`, `Plots
 `FarmEditSheet.tsx`, the farm page in `src/App.tsx` · Game rules:
 [design/farming.md](../design/farming.md), animals: [design/animals.md](../design/animals.md)
 
-The farm page is a banner and a list of rows; each plot opens its field.
+The farm page is a banner and the farm's stats; Plots lists the plots, and each opens its field.
 
 ## Farm page
 
-- **FARMUI-1** Top to bottom: the banner, then rows for Plots (all plots' status), Barns, Coops,
-  Dogs, Sleep and Mailbox (with new letters). The banner shows the farm's picture with a pencil
+- **FARMUI-1** The farm page (the launcher's Farm tile, titled with the farm's name) is the farm's
+  profile: the banner, then its stats: "Day {n} on the farm" (the day count + 1), plots owned
+  ("2 plots"), barns with their cows ("1 barn · 2 cows"), coops with their chickens, and dogs. A
+  stat the game couldn't read is left out. No rows: Plots, Barns, Coops, Dogs, Sleep and Mail are
+  launcher tiles (SHELL-14). The banner shows the farm's picture with a pencil
   (PLAYER-8) and the season's line ("Strawberries grow in Spring" and the crop's description, or
   "Winter: the ground is frozen" / "Nothing grows until Spring."), on a tint for the farm's look
   (cottage green, tech dome blue-grey, swamp hut moss, desert oasis sand; unknown looks use the

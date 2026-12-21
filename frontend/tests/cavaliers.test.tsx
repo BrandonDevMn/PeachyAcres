@@ -6,6 +6,7 @@ import App from "../src/App";
 import CarpenterScreen from "../src/components/CarpenterScreen";
 import { DogShop, DogsScreen } from "../src/components/DogScreens";
 import { DOGS_SAY, dogsMenuIcon, fill } from "../src/dogs";
+import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/dogs.md (the app); AC-3's rules are the server's.
 
@@ -115,7 +116,7 @@ describe("DOG-2: Daisy sells Cavaliers", () => {
 });
 
 describe("DOG-6: the farm's Dogs", () => {
-  it("a Dogs row once there's a bed, with how many are ready, then the page", async () => {
+  it("the Dogs tile shows the first dog's coat and opens the page", async () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
     server({
       "GET /api/v1/me": () => Response.json({ signedIn: true }),
@@ -125,12 +126,12 @@ describe("DOG-6: the farm's Dogs", () => {
       "GET /api/v1/me/dogs": () => Response.json(kennel([dog({ coat: "black-tan" }), dog({ id: "d2", wentToday: true }), null])),
     });
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: "Go to Wren Farm" }));
-    const row = await screen.findByRole("button", { name: /Dogs/ });
-    expect(row).toHaveTextContent("1 ready for an adventure");
-    expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-dogs-black-tan.png");
-    await userEvent.click(row);
+    await screen.findByRole("heading", { name: "Welcome" });
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/v1/me/dogs", expect.anything()));
+    await userEvent.click(screen.getByRole("button", { name: "Open places" }));
+    const tile = within(screen.getByRole("dialog", { name: "Places" })).getByRole("button", { name: "Dogs" });
+    await waitFor(() => expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-dogs-black-tan.png"));
+    await userEvent.click(tile);
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Dogs" })).toBeInTheDocument();
     expect(await screen.findByRole("list", { name: "Dog beds" })).toBeInTheDocument();
     expect(dogsMenuIcon(undefined)).toBe("/icons/menu-dogs.png");

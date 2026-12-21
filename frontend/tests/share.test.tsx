@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import ShareButton, { FEEDBACK_MS } from "../src/components/ShareButton";
 import { fakePlayerServer } from "./helpers/fakePlayer";
-import { viaMenu } from "./helpers/nav";
+import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/account.md.
 
@@ -31,8 +31,8 @@ describe("ACCOUNT-15: on your page", () => {
   it("sits below the rows, at least 44 points tall", async () => {
     fakePlayerServer();
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await viaMenu("You");
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Profile");
     const buttons = within(screen.getByRole("main")).getAllByRole("button");
     expect(buttons.at(-1)).toHaveTextContent("Share Peachy Acres");
     expect(buttons.at(-1)!.className).toContain("min-h-11");

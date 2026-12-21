@@ -63,7 +63,7 @@ describe("PLAYER-1: who sees the character screen", () => {
   it("not a farm that already has one", async () => {
     fakeServer({ character: { userName: "SunnyPeach42", iconId: "fox" }, names: [] });
     render(<App />);
-    expect(await screen.findByRole("list", { name: "Paths" })).toBeInTheDocument();
+    expect(await screen.findByTestId("launcher-arrow")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Create your character" })).not.toBeInTheDocument();
   });
 });
@@ -116,7 +116,7 @@ describe("PLAYER-2: Start farming", () => {
     await screen.findByDisplayValue("CozyOtter7");
     await userEvent.click(screen.getByRole("button", { name: "Frog" }));
     await userEvent.click(startButton());
-    expect(await screen.findByRole("list", { name: "Paths" })).toBeInTheDocument();
+    expect(await screen.findByTestId("launcher-arrow")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/v1/me/character",
       expect.objectContaining({ method: "POST", body: JSON.stringify({ userName: "CozyOtter7", iconId: "frog" }) }),
@@ -138,7 +138,7 @@ describe("PLAYER-5: a name someone else has", () => {
     await userEvent.type(screen.getByLabelText("Your name"), "8");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     await userEvent.click(startButton());
-    expect(await screen.findByRole("list", { name: "Paths" })).toBeInTheDocument();
+    expect(await screen.findByTestId("launcher-arrow")).toBeInTheDocument();
   });
 });
 

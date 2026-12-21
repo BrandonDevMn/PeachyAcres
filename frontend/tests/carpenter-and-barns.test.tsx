@@ -6,8 +6,9 @@ import { BarnScreen, BarnsScreen } from "../src/components/BarnsScreen";
 import CarpenterScreen from "../src/components/CarpenterScreen";
 import { WALTER_SAYS } from "../src/carpenter";
 import { ALL_ICONS } from "../src/icons";
-import { WALTER, barnMenu } from "../src/menus";
+import { TOWN_BIOS, barnMenu } from "../src/menus";
 import { plotsOf } from "./helpers/fakePlots";
+import { openPlace, townTiles } from "./helpers/nav";
 
 // Covers docs/design/animals.md (browser side). The server decides costs and barns.
 
@@ -60,16 +61,15 @@ describe("ANIMAL-1, ANIMAL-10: Walter McHammer", () => {
   it("a town tile after Bonnie; his page, bio and art", async () => {
     server({ items: ENOUGH });
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: "Go to Peachyville" }));
-    const tile = within(screen.getByRole("list", { name: "People" })).getByRole("button", { name: "Walter McHammer, Builds barns for your farm" });
+    await screen.findByRole("heading", { name: "Welcome" });
+    const tile = (await townTiles())[6]!;
+    expect(tile).toHaveAccessibleName("Walter McHammer");
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/person-walter.png");
     await userEvent.click(tile);
     const bar = screen.getByRole("banner");
     expect(within(bar).getByRole("heading", { name: "Walter McHammer" })).toBeInTheDocument();
     expect(WALTER_SAYS.greetings).toContain((await screen.findByTestId("walter-says")).textContent);
-    await userEvent.click(within(bar).getByRole("button", { name: "About Walter McHammer" }));
-    expect(screen.getByRole("dialog", { name: "Walter McHammer" })).toHaveTextContent(WALTER.info);
+    expect(TOWN_BIOS.walter).toContain("eleven years");
     expect(ALL_ICONS).toEqual(expect.arrayContaining(["person-walter", "menu-barns", "barn-stall", "barn-trough"]));
   });
 
@@ -131,27 +131,19 @@ describe("ANIMAL-1, ANIMAL-10: Walter McHammer", () => {
 });
 
 describe("ANIMAL-3, ANIMAL-9: barns on the farm", () => {
-  it("no Barns row until the first barn", async () => {
+  it("no barns yet: the Barns tile says so", async () => {
     server();
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: /Go to Bramble Farm/ }));
-    await waitFor(() => expect(within(screen.getByRole("list", { name: "Farm" })).getAllByRole("button")).toHaveLength(3));
-    expect(screen.queryByRole("button", { name: /Barns/ })).not.toBeInTheDocument();
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Barns");
+    expect(await screen.findByText("No barns yet.")).toBeInTheDocument();
   });
 
-  it("with barns: the row after Plots, the list, and a barn's page with 4 stalls and the trough", async () => {
+  it("with barns: the list, and a barn's page with 4 stalls and the trough", async () => {
     server({ barns: 2 });
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: /Go to Bramble Farm/ }));
-    const farm = screen.getByRole("list", { name: "Farm" });
-    await waitFor(() => expect(within(farm).getAllByRole("button").map((b) => b.querySelector(".font-bold")?.textContent)).toEqual(["Plots", "Barns", "Sleep", "Mailbox"]));
-    const row = within(farm).getAllByRole("button")[1]!;
-    expect(row).toHaveTextContent("2 barns");
-    expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-barns.png");
-    await userEvent.click(row);
-
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Barns");
     const list = await screen.findByRole("list", { name: "Your barns" });
     expect(within(list).getAllByRole("button").map((b) => b.textContent)).toEqual(["Barn 10 of 4 stalls›", "Barn 20 of 4 stalls›"]);
     await userEvent.click(within(list).getAllByRole("button")[1]!);
@@ -168,12 +160,12 @@ describe("ANIMAL-3, ANIMAL-9: barns on the farm", () => {
     expect(await screen.findByRole("list", { name: "Your barns" })).toBeInTheDocument();
   });
 
-  it("one barn reads \"1 barn\"; loading and failures", async () => {
+  it("one barn reads \"1 barn\" on the farm page; loading and failures", async () => {
     server({ barns: 1 });
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: /Go to Bramble Farm/ }));
-    expect(await screen.findByText("1 barn")).toBeInTheDocument();
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Farm");
+    expect(await screen.findByText(/^1 barn · /)).toBeInTheDocument();
 
     const offline = vi.fn();
     server({ barnsFail: true });
@@ -183,6 +175,6 @@ describe("ANIMAL-3, ANIMAL-9: barns on the farm", () => {
     list.unmount();
     const one = render(<BarnScreen barn={1} onOffline={offline} />);
     expect(one.getByRole("status")).toHaveTextContent("Opening the barn doors…");
-    expect(barnMenu(3).info.name).toBe("Barn 3");
+    expect(barnMenu(3).name).toBe("Barn 3");
   });
 });

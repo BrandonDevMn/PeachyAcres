@@ -1,16 +1,11 @@
 # Town screens
 
-Rule prefix: `TOWNUI` · Code: `frontend/src/components/TownGrid.tsx`, `MerchantScreen.tsx`,
+Rule prefix: `TOWNUI` · Code: `frontend/src/components/MerchantScreen.tsx`,
 `QuantityPicker.tsx` · Game rules: [design/town.md](../design/town.md)
 
-Peachyville is a grid of the town's people and places; each shop leads with its person.
+Each townsperson is a tile in the launcher's Town section (SHELL-14); each shop leads with its person.
 
-## Peachyville
-
-- **TOWNUI-1** A two-column grid of tiles in the town's order (TOWN-1): the picture, the name and
-  its line ("Buys anything with fins"). Each tile is at least 44 points tall and VoiceOver reads
-  "Gill McReel, Buys anything with fins". The page's ⓘ text: "Peachyville is the town down the
-  road from your farm. Shop, trade and meet your neighbours here."
+(TOWNUI-1 is retired: the townspeople are launcher tiles, SHELL-14.)
 
 ## A shop
 

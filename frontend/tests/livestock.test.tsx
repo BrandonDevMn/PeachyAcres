@@ -3,10 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BarnView, Cow } from "@shared/types";
 import App from "../src/App";
+import { townTiles } from "./helpers/nav";
 import { BarnScreen, cowState } from "../src/components/BarnsScreen";
 import CowShop from "../src/components/CowShop";
 import { ALL_ICONS } from "../src/icons";
-import { DAISY } from "../src/menus";
 import { DAISY_COWS, DAISY_MCMOO } from "../src/merchants";
 import { plotsOf } from "./helpers/fakePlots";
 
@@ -62,9 +62,9 @@ describe("ANIMAL-10, TOWN-6: Daisy McMoo", () => {
   it("a town tile; her shop sells the pail and feed, buys milk; cows below", async () => {
     server({ barns: [barn(1, [])], items: [{ itemId: "gold", quantity: 300 }, { itemId: "milk", quantity: 2 }] });
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: "Go to Peachyville" }));
-    const tile = within(screen.getByRole("list", { name: "People" })).getByRole("button", { name: "Daisy McMoo, Sells cows, buys milk" });
+    await screen.findByRole("heading", { name: "Welcome" });
+    const tile = (await townTiles())[7]!;
+    expect(tile).toHaveAccessibleName("Daisy McMoo");
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/person-daisy.png");
     await userEvent.click(tile);
     const bar = screen.getByRole("banner");
@@ -73,8 +73,6 @@ describe("ANIMAL-10, TOWN-6: Daisy McMoo", () => {
     expect(await screen.findByRole("list", { name: "Your milk" })).toHaveTextContent("Milk ×2");
     expect(screen.getByRole("heading", { name: "Cows" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Buy a cow" })).toBeEnabled();
-    await userEvent.click(within(bar).getByRole("button", { name: "About Daisy McMoo" }));
-    expect(screen.getByRole("dialog", { name: "Daisy McMoo" })).toHaveTextContent(DAISY.info);
     expect(ALL_ICONS).toEqual(expect.arrayContaining(["person-daisy", "animal-cow", "barn-trough-full", "item-milk-pail", "item-feed", "item-milk"]));
   });
 

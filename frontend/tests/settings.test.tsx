@@ -6,8 +6,7 @@ import { getBuildInfo } from "../src/api";
 import App from "../src/App";
 import AppShell from "../src/components/AppShell";
 import { formatStamp } from "../src/components/InfoScreen";
-import { INFO, SETTINGS } from "../src/menus";
-import { viaMenu } from "./helpers/nav";
+import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/account.md (browser side). The delete and
 // the version endpoint are in backend/tests/routes/settings.test.ts.
@@ -46,46 +45,24 @@ const main = () => screen.getByRole("main");
 async function inSettings(opts: Parameters<typeof fakeServer>[0] = {}) {
   const fetchMock = fakeServer(opts);
   render(<App />);
-  await screen.findByRole("heading", { name: "Crossroads" });
-  await viaMenu("You");
-  await userEvent.click(screen.getByRole("button", { name: /Settings/ }));
+  await screen.findByRole("heading", { name: "Welcome" });
+  await openPlace("Settings");
   return fetchMock;
 }
-
-describe("ACCOUNT-9: your page", () => {
-  it("lists Profile, then Settings", async () => {
-    fakeServer();
-    render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await viaMenu("You");
-    const rows = within(screen.getByRole("list", { name: "Your things" })).getAllByRole("button");
-    expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Profile", "Settings"]); // Profile from docs/design/account.md
-    expect(rows[1]).toHaveTextContent("Game options");
-    expect(rows[1]!.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-settings.png");
-  });
-});
 
 describe("ACCOUNT-9: the Settings menu", () => {
   it("bar, pop-up, Info, Source code, Delete my character", async () => {
     await inSettings();
     expect(within(bar()).getByRole("heading", { name: "Settings" })).toBeInTheDocument();
-    expect(within(bar()).getByRole("button", { name: "Back to your page" })).toHaveTextContent("Back"); // docs/ux/app-shell.md
+    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument(); // SHELL-6: a launcher page
     const controls = [...main().querySelectorAll("button, a")].map((el) => el.getAttribute("aria-label") ?? el.textContent);
     expect(controls).toEqual([
       expect.stringContaining("Info"),
       expect.stringContaining("Source code"),
       "Delete my character",
     ]);
-    await userEvent.click(within(bar()).getByRole("button", { name: "About settings" }));
-    expect(screen.getByRole("dialog", { name: "Settings" })).toHaveTextContent(SETTINGS.info);
-    expect(SETTINGS.info).toBe("Settings for your game. More options are coming soon.");
   });
 
-  it("SHELL-6: Back returns to your page", async () => {
-    await inSettings();
-    await userEvent.click(screen.getByRole("button", { name: "Back to your page" }));
-    expect(within(bar()).getByRole("heading", { name: "SunnyPeach42" })).toBeInTheDocument();
-  });
 });
 
 describe("ACCOUNT-12: cancelling the delete", () => {
@@ -173,10 +150,6 @@ describe("ACCOUNT-10: the Info page", () => {
     // The page's own stamp: "Development build" locally, the real stamp on Cloudflare's build (which
     // writes it before the tests run). Never assert a fixed value here.
     expect(screen.getByText(formatStamp(BUILD_INFO))).toBeInTheDocument();
-    await userEvent.click(within(bar()).getByRole("button", { name: "About this build" }));
-    expect(screen.getByRole("dialog", { name: "Info" })).toHaveTextContent(INFO.info);
-    expect(INFO.info).toBe("When this copy of the game was built. Handy when something looks wrong.");
-    await userEvent.click(screen.getByRole("button", { name: "Got it" }));
     await userEvent.click(screen.getByRole("button", { name: "Back to settings" }));
     expect(within(bar()).getByRole("heading", { name: "Settings" })).toBeInTheDocument();
   });

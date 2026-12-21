@@ -9,7 +9,7 @@ import SettingsScreen from "../src/components/SettingsScreen";
 import { CATEGORY_NAME, buyerOf, categoryOf, originOf } from "../src/itemInfo";
 import { GILL_MCREEL, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE } from "../src/merchants";
 import { ITEMS } from "@shared/items";
-import { viaMenu } from "./helpers/nav";
+import { openPlace } from "./helpers/nav";
 
 // Covers docs/ux/town-screens.md and docs/ux/bag-and-you.md.
 
@@ -121,9 +121,8 @@ describe("TOWNUI-5: after a trade", () => {
       }),
     );
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: "Go to Peachyville" }));
-    await userEvent.click(screen.getByRole("button", { name: /Gill McReel/ }));
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace(/Gill McReel/);
     await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Gold" }));
     expect(await screen.findByTestId("toast")).toHaveTextContent("+5 Gold");
     expect(within(screen.getByRole("contentinfo")).getByTestId("hud-gold")).toHaveAccessibleName("15 gold");
@@ -243,7 +242,7 @@ describe("BAG-4: an item's sheet", () => {
 });
 
 describe("BAG-6, BAG-7: you", () => {
-  it("your page opens with the character card", async () => {
+  it("Profile opens with the character card", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
@@ -258,14 +257,14 @@ describe("BAG-6, BAG-7: you", () => {
       }),
     );
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await viaMenu("You");
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Profile");
     const card = screen.getByTestId("character-card");
     expect(card).toHaveTextContent("SunnyPeach42");
-    expect(card).toHaveTextContent("Bramble Farm");
-    expect(card).toHaveTextContent("Day 42 on the farm");
-    expect([...card.querySelectorAll("img")].map((i) => i.getAttribute("src"))).toEqual(["/icons/character-fox.png", "/icons/farm-swamp-hut.png"]);
-    expect(card.compareDocumentPosition(screen.getByRole("list", { name: "Your things" }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    // BAG-6: the farm's name and day count are on the farm page now (FARMUI-1).
+    expect(card).not.toHaveTextContent("Bramble Farm");
+    expect([...card.querySelectorAll("img")].map((i) => i.getAttribute("src"))).toEqual(["/icons/character-fox.png"]);
+    expect(card.compareDocumentPosition(screen.getByLabelText("Your name"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it("ACCOUNT-9: Settings: About, then Account with the delete line", () => {

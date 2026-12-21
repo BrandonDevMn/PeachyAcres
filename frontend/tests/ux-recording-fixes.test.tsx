@@ -10,6 +10,7 @@ import { GILL_MCREEL } from "../src/merchants";
 import { dateFromDayCount } from "../src/calendar";
 import { pondFor } from "@shared/ponds";
 import type { FieldSlot } from "@shared/types";
+import { openPlace } from "./helpers/nav";
 
 // Covers docs/ux/design-system.md.
 
@@ -47,7 +48,7 @@ describe("DS-11: toasts at the top", () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
     gameServer();
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
+    await screen.findByRole("heading", { name: "Welcome" });
     const region = screen.getByTestId("toasts");
     expect(region.className).toContain("top-2");
     expect(region.className).not.toMatch(/bottom-/);
@@ -126,9 +127,8 @@ describe("TIME-3, SLEEPUI-1: one date style", () => {
   it("the Sleep pop-up says Spring · Day 2 · Year 1", async () => {
     gameServer();
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: /Go to Bramble Farm/ }));
-    await userEvent.click(await screen.findByRole("button", { name: /Sleep/ }));
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Sleep");
     expect(screen.getByRole("dialog")).toHaveTextContent("Your energy and health fill up, and it becomes Spring · Day 2 · Year 1.");
   });
 });

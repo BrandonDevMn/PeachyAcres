@@ -5,6 +5,7 @@ import App from "../src/App";
 import FarmEditSheet from "../src/components/FarmEditSheet";
 import ProfileScreen from "../src/components/ProfileScreen";
 import { plotsOf } from "./helpers/fakePlots";
+import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/player.md.
 
@@ -36,8 +37,8 @@ describe("PLAYER-8: edit your farm from the Farm page", () => {
   it("the banner has a pencil and opens the editor; Save changes the name and picture everywhere", async () => {
     const fetch = server();
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: /Go to Bramble Farm/ }));
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Farm");
     const banner = screen.getByRole("button", { name: "Edit your farm" });
     expect(within(banner).getByTestId("edit-pencil")).toBeInTheDocument();
     await userEvent.click(banner);
@@ -53,9 +54,9 @@ describe("PLAYER-8: edit your farm from the Farm page", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(fetch).toHaveBeenCalledWith("/api/v1/me/farm", expect.objectContaining({ method: "PATCH", body: JSON.stringify({ name: "Cloud Nine", iconId: "swamp-hut" }) }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Cloud Nine" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Back to the Crossroads" }));
-    const farmRow = await screen.findByRole("button", { name: "Go to Cloud Nine" });
-    expect(farmRow.querySelector("img")?.getAttribute("src")).toBe("/icons/farm-swamp-hut.png");
+    await userEvent.click(screen.getByRole("button", { name: "Open places" }));
+    const farmTile = within(screen.getByRole("dialog", { name: "Places" })).getByRole("button", { name: "Farm" });
+    expect(farmTile.querySelector("img")?.getAttribute("src")).toBe("/icons/farm-swamp-hut.png");
   });
 
   it("Cancel changes nothing; the dice fills a suggestion", async () => {

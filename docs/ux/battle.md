@@ -11,7 +11,7 @@ scene, playable one-handed.
 
 - **BATTLEUI-1** The place's scene is the background. The enemy (its idle frame) is upper right;
   your portrait in a frame lower left. The enemy's name and health are upper left, yours lower
-  right, as bars with numbers. The top bar has no Back or ☰; the footer shows only the stats
+  right, as bars with numbers. The top bar has no Back; the footer shows only the stats, with no launcher button
   (SHELL-4).
 - **BATTLEUI-2** Under the scene: the battle message, read once by VoiceOver, in the order the turn
   happened ("You hit Rattlebones for 4!", "Rattlebones hits you for 2!", "You got away!", "You

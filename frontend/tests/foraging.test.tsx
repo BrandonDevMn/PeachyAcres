@@ -9,8 +9,9 @@ import MerchantScreen, { forgetShops } from "../src/components/MerchantScreen";
 import { dateFromDayCount } from "../src/calendar";
 import { ALL_ICONS, PRELOAD_IMAGES } from "../src/icons";
 import { TIMBER_MCSTUMP } from "../src/merchants";
-import { TIMBER, WOODS, woodlandMenu } from "../src/menus";
+import { TOWN_BIOS, woodlandMenu } from "../src/menus";
 import { WOODLANDS, woodlandFor } from "@shared/woodlands";
+import { openPlace, townTiles } from "./helpers/nav";
 
 // Covers docs/design/gathering.md and docs/design/town.md (Timber), and
 // AC-6 (browser side). The rules and routes are tested on the server.
@@ -50,37 +51,32 @@ function game({ dayCount = 0, items = [{ itemId: "axe", quantity: 1 }] as Item[]
 
 const bar = () => screen.getByRole("banner");
 
-describe("SHELL-7, GATHER-1: the Crossroads and The Woods", () => {
-  it("The Woods is the fifth row and opens this season's woodland (docs/ux/app-shell.md)", async () => {
+describe("SHELL-14, GATHER-1: the launcher and the woods", () => {
+  it("Go foraging is third in Activities and opens this season's woodland", async () => {
     game({ dayCount: 95 });
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    const rows = within(screen.getByRole("list", { name: "Paths" })).getAllByRole("button");
-    expect(rows[4]).toHaveAccessibleName("Go to The Woods"); // docs/ux/app-shell.md: the fifth row
-    const woods = screen.getByRole("button", { name: "Go to The Woods" });
-    expect(woods).toHaveAccessibleDescription("Shiverpine Forest");
-    expect(woods.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-foraging.png");
-    await userEvent.click(woods);
-    // docs/ux/app-shell.md: straight to this season's woodland.
+    await screen.findByRole("heading", { name: "Welcome" });
+    await userEvent.click(screen.getByRole("button", { name: "Open places" }));
+    const tile = within(screen.getByRole("region", { name: "Activities" })).getAllByRole("button")[2]!;
+    expect(tile).toHaveAccessibleName("Go foraging");
+    expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-shiverpine-forest.png");
+    await userEvent.click(tile);
     expect(within(bar()).getByRole("heading", { name: "Shiverpine Forest" })).toBeInTheDocument();
-    expect(WOODS.info).toContain("Each season has its own woodland");
   });
 
-  it("each woodland's pop-up", () => {
-    expect(woodlandMenu(woodlandFor("fumble")).info.info).toBe(
-      "A golden woodland of orange leaves, fallen acorns and crunchy paths. Forage for 10 energy. Roll 51 or higher to find something: usually oak wood, sometimes a Royal Acorn.",
-    );
-    expect(woodlandMenu(woodlandFor("sprong")).parent).toBe("crossroads"); // docs/ux/app-shell.md
+  it("each woodland's name, and no Back", () => {
+    expect(woodlandMenu(woodlandFor("fumble")).name).toBe("Tumbletwig Woods");
+    expect(woodlandMenu(woodlandFor("sprong")).parent).toBeUndefined(); // SHELL-6
   });
 });
 
 describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
-  it("foraging in the game: the scene, the find, Back to the Crossroads (docs/ux/app-shell.md)", async () => {
+  it("foraging in the game: the scene and the find", async () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
     const forages = game();
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: "Go to The Woods" }));
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Go foraging");
     expect(within(bar()).getByRole("heading", { name: "Blossomwood Grove" })).toBeInTheDocument();
     expect(within(screen.getByTestId("scene")).getByRole("img", { name: "Blossomwood Grove" })).toHaveAttribute("src", "/scenes/blossomwood-grove-1.png");
     const button = screen.getByRole("button", { name: /Forage|Foraging/ });
@@ -93,8 +89,6 @@ describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
     expect(screen.getByTestId("carry")).toHaveTextContent("Tool: Axe");
     expect(screen.getByTestId("carry")).toHaveTextContent("In your bag: 1 wood and finds");
     expect(forages).toEqual([{ woodlandId: "blossomwood-grove" }]);
-    await userEvent.click(within(bar()).getByRole("button", { name: "Back to the Crossroads" }));
-    expect(screen.getByRole("list", { name: "Paths" })).toBeInTheDocument();
   });
 
   it("no axe: Visit Timber; the frames are the chop", async () => {
@@ -163,21 +157,17 @@ describe("DS-4: the pictures", () => {
 });
 
 describe("038 AC-1: Timber McStump", () => {
-  it("fourth in Peachyville; his page, bio and greeting", async () => {
+  it("fourth in Town; his page, bio and greeting", async () => {
     game();
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: "Go to Peachyville" }));
-    const row = within(screen.getByRole("list", { name: "People" })).getAllByRole("button")[3]!;
-    expect(row).toHaveTextContent("Timber McStump");
-    expect(row).toHaveTextContent("Buys wood and woodland finds");
+    await screen.findByRole("heading", { name: "Welcome" });
+    const row = (await townTiles())[3]!;
+    expect(row).toHaveAccessibleName("Timber McStump");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/person-timber.png");
     await userEvent.click(row);
     expect(within(bar()).getByRole("heading", { name: "Timber McStump" })).toBeInTheDocument();
     expect(TIMBER_MCSTUMP.greetings).toContain(screen.getByTestId("merchant-says").textContent);
-    await userEvent.click(within(bar()).getByRole("button", { name: "About Timber McStump" }));
-    expect(screen.getByRole("dialog", { name: "Timber McStump" })).toHaveTextContent(TIMBER.info);
-    expect(TIMBER.info).toContain("licking its bark");
+    expect(TOWN_BIOS.timber).toContain("licking its bark"); // kept, though no screen shows it
   });
 
   it("the free Axe, his thanks, and his lines", async () => {

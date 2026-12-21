@@ -4,10 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { MOTION_MS } from "../src/components/ActivityScreen";
 import { ALL_ICONS, SCENES } from "../src/icons";
-import { MINING, tunnelMenu } from "../src/menus";
+import { tunnelMenu } from "../src/menus";
 import { TUNNELS, tunnelFor } from "@shared/tunnels";
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/gathering.md (browser side). AC-2 to AC-6 are in
 // backend/tests.
@@ -62,37 +63,30 @@ const mineButton = () => screen.getByRole("button", { name: /Swing your pickaxe|
 
 async function atTunnel(name = /Sproutstone Tunnel/) {
   render(<App />);
-  await screen.findByRole("heading", { name: "Crossroads" });
-  await userEvent.click(screen.getByRole("button", { name: /Go mining/ })); // docs/ux/app-shell.md: straight in
+  await screen.findByRole("heading", { name: "Welcome" });
+  await openPlace("Go mining"); // docs/ux/app-shell.md: straight in
   await screen.findByRole("heading", { name });
 }
 
-describe("SHELL-7, GATHER-1: the Go mining path", () => {
-  it("is the fourth Crossroads row and opens this season's tunnel (docs/ux/app-shell.md), with its pop-up", async () => {
+describe("SHELL-14, GATHER-1: the Go mining tile", () => {
+  it("is second in Activities, with this season's tunnel picture, and opens it with no Back", async () => {
     fakeServer();
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    const rows = within(screen.getByRole("list", { name: "Paths" })).getAllByRole("button");
-    expect(rows[3]).toHaveAccessibleName("Go mining");
-    expect(rows[3]).toHaveAccessibleDescription("Sproutstone Tunnel"); // docs/ux/design-system.md: this season's tunnel
-    expect(rows[3]!.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-mining.png");
-    expect(MINING.info).toContain("Each season has its own tunnel");
-    // docs/ux/app-shell.md: straight to this season's tunnel.
-    await userEvent.click(rows[3]!);
-    await userEvent.click(within(bar()).getByRole("button", { name: "About Sproutstone Tunnel" }));
-    expect(screen.getByRole("dialog", { name: "Sproutstone Tunnel" })).toHaveTextContent(
-      "An overgrown cavern filled with tangled roots, flowering vines, and sparkling pink crystals. Swing for 10 energy. Roll 51 or higher to find something: usually stone, sometimes a Bloomstone.",
-    );
-    await userEvent.click(screen.getByRole("button", { name: "Got it" }));
-    expect(within(bar()).getAllByRole("button")[0]).toHaveAccessibleName("Back to the Crossroads");
+    await screen.findByRole("heading", { name: "Welcome" });
+    await userEvent.click(screen.getByRole("button", { name: "Open places" }));
+    const tile = within(screen.getByRole("region", { name: "Activities" })).getAllByRole("button")[1]!;
+    expect(tile).toHaveAccessibleName("Go mining");
+    expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-sproutstone-tunnel.png");
+    await userEvent.click(tile);
+    expect(within(bar()).getByRole("heading", { name: "Sproutstone Tunnel" })).toBeInTheDocument();
+    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
   });
 
   it.each(TUNNELS.map((t) => [t.month, t.name] as const))("in %s it opens %s", async (month, name) => {
     fakeServer({ month });
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    expect(screen.getByRole("button", { name: /Go mining/ })).toHaveTextContent(name);
-    await userEvent.click(screen.getByRole("button", { name: /Go mining/ }));
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Go mining");
     expect(within(bar()).getByRole("heading", { name })).toBeInTheDocument();
   });
 });
@@ -163,7 +157,7 @@ describe("ACT-4, ACT-7: a swing", () => {
 
 describe("ITEM-1, DS-4: items and pictures", () => {
   it("the tunnel menus, icons and two-frame scenes", () => {
-    expect(tunnelMenu(tunnelFor("winturr")).info.info).toContain("sometimes a Frost Sapphire.");
+    expect(tunnelMenu(tunnelFor("winturr")).name).toBe("Shiverrock Tunnel");
     expect(ALL_ICONS).toEqual(
       expect.arrayContaining([
         "menu-mining",

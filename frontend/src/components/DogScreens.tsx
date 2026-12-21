@@ -146,6 +146,15 @@ export function DogsScreen({
     );
   }
 
+  // SHELL-14: the launcher's Dogs tile opens this even before there's a bed.
+  if (dogs.beds.length === 0) {
+    return (
+      <p role="status" className="pt-5 text-center text-stone-600">
+        No dog beds yet.
+      </p>
+    );
+  }
+
   const all = dogs.beds.flatMap((b) => (b.dog ? [b.dog] : []));
   const waiting = all.filter((d) => !d.wentToday);
   const tired = (stats?.energy.current ?? ADVENTURE_ENERGY) < ADVENTURE_ENERGY;

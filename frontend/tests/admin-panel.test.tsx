@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { getSession, sessionIsAdmin } from "../src/api";
 import { AdminLogScreen, AdminPlayerScreen, AdminScreen, dateTime } from "../src/components/AdminScreens";
-import { viaMenu } from "./helpers/nav";
+import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/admin.md (browser side). The server checks every call.
 
@@ -53,16 +53,18 @@ function server({ admin = true, items = [{ itemId: "trout", quantity: 3 }] as { 
 
 async function toYouPage() {
   render(<App />);
-  await screen.findByRole("heading", { name: "Crossroads" });
-  await viaMenu("You");
+  await screen.findByRole("heading", { name: "Welcome" });
+  await openPlace("Profile");
 }
 
 describe("ADMIN-2: who sees it", () => {
-  it("admins see Admin at the bottom of the You page", async () => {
+  it("admins see Admin last in the launcher's You section", async () => {
     server();
     await toYouPage();
-    const rows = within(screen.getByRole("list", { name: "Your things" })).getAllByRole("button");
-    expect(rows.at(-1)).toHaveTextContent("Admin");
+    await userEvent.click(screen.getByRole("button", { name: "Open places" }));
+    const rows = within(screen.getByRole("region", { name: "You" })).getAllByRole("button");
+    expect(rows.at(-1)).toHaveAccessibleName("Admin");
+    expect(rows.at(-1)!.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-admin.png");
     await userEvent.click(rows.at(-1)!);
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Admin" })).toBeInTheDocument();
     expect(await screen.findByRole("list", { name: "Players" })).toBeInTheDocument();
@@ -71,7 +73,8 @@ describe("ADMIN-2: who sees it", () => {
   it("nobody else does", async () => {
     server({ admin: false });
     await toYouPage();
-    expect(within(screen.getByRole("list", { name: "Your things" })).queryByRole("button", { name: /Admin/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Open places" }));
+    expect(within(screen.getByRole("region", { name: "You" })).queryByRole("button", { name: /Admin/ })).not.toBeInTheDocument();
   });
 
   it("the session check reads the flag", async () => {

@@ -1,7 +1,7 @@
 # Design system
 
 Rule prefix: `DS` · Code: `frontend/src/index.css` (tokens, motion), `src/components/` (Sheet,
-ConfirmDialog, InfoDialog, Toasts, MenuItemRow, QuantityPicker, NameField, LoadingScreen,
+ConfirmDialog, Toasts, MenuItemRow, QuantityPicker, NameField, LoadingScreen,
 Wordmark), `src/icons.ts`, `src/pwa/preload.ts` · Art: [art.md](art.md)
 
 A cozy native-iPhone feel: Stardew Valley and Animal Crossing warmth with Apple-like clarity.
@@ -56,7 +56,7 @@ pieces below; screen docs name them instead of restyling them.
 
 ## Pieces
 
-- **DS-10** **Sheets** (`Sheet`, `ConfirmDialog`, `InfoDialog`) slide up from the bottom over a
+- **DS-10** **Sheets** (`Sheet`, `ConfirmDialog`) slide up from the bottom over a
   fading backdrop and slide down when closed. Tapping outside, Escape or the cancel button closes
   them and nothing happens. A dangerous action's button is red and says what it does ("Delete
   everything"), next to a safe one ("Keep playing").

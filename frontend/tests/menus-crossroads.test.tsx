@@ -1,5 +1,4 @@
 import { render, screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import AppShell from "../src/components/AppShell";
@@ -31,28 +30,25 @@ function fakeServer(opts: { db?: boolean; character?: object | null; farm?: obje
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("SHELL-7: the Crossroads after setup", () => {
-  it("shows the list of paths", async () => {
+describe("SHELL-15: the empty launcher after setup", () => {
+  it("is the first page", async () => {
     fakeServer();
     render(<App />);
-    expect(await screen.findByRole("list", { name: "Paths" })).toBeInTheDocument();
+    expect(await screen.findByTestId("launcher-arrow")).toBeInTheDocument();
     expect(screen.queryByText("The farm is open!")).not.toBeInTheDocument();
   });
 });
 
 describe("SHELL-2: the menu top bar", () => {
-  it("DS-3: the place's name in the rounded font, the info button, no version; your picture is the menu's You", async () => {
+  it("DS-3: the page's name in the rounded font, no version or link", async () => {
     fakeServer();
     render(<App />);
-    await screen.findByRole("list", { name: "Paths" });
+    await screen.findByTestId("launcher-arrow");
     const bar = screen.getByRole("banner");
-    expect(within(bar).getByRole("heading", { name: "Crossroads" }).className).toContain("font-rounded");
-    expect(within(bar).getByRole("button", { name: "About the Crossroads" })).toBeInTheDocument();
+    expect(within(bar).getByRole("heading", { name: "Welcome" }).className).toContain("font-rounded");
     expect(within(bar).queryByText("Peachy Acres")).not.toBeInTheDocument();
     expect(bar.textContent).not.toMatch(/v\d+\.\d{2}/);
     expect(within(bar).queryByRole("link")).not.toBeInTheDocument();
-    await userEvent.click(within(bar).getByRole("button", { name: "Menu" }));
-    expect(screen.getByRole("button", { name: "You" }).querySelector("img")?.getAttribute("src")).toBe("/icons/character-plague-doctor.png");
   });
 
   it("keeps a long menu name from pushing Gold off the screen", () => {
@@ -60,7 +56,6 @@ describe("SHELL-2: the menu top bar", () => {
       <AppShell
         menu={{
           name: "A very long menu name indeed",
-          info: { title: "Long", text: "Long.", label: "About it" },
           player: {},
           gold: 12345,
         }}
@@ -101,12 +96,11 @@ describe("SHELL-12: screens before the game keep the plain bar", () => {
 });
 
 describe("SHELL-8: database down", () => {
-  it("shows the closed message in the Crossroads", async () => {
+  it("shows the closed message on the empty launcher", async () => {
     fakeServer({ db: false });
     render(<App />);
     expect(await screen.findByText("The farm is closed. Try again soon.")).toBeInTheDocument();
-    expect(screen.queryByRole("list", { name: "Paths" })).not.toBeInTheDocument();
-    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Welcome" })).toBeInTheDocument();
   });
 });
 
@@ -114,7 +108,7 @@ describe("no height readout", () => {
   it("is not in the menu bar", async () => {
     fakeServer();
     render(<App />);
-    await screen.findByRole("list", { name: "Paths" });
+    await screen.findByTestId("launcher-arrow");
     expect(screen.getByRole("banner").textContent).not.toMatch(/h\d+ s\d+ b\d+/);
   });
 });

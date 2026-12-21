@@ -1,79 +1,87 @@
 # App shell
 
-Rule prefix: `SHELL` · Code: `frontend/src/components/AppShell.tsx` (top bar, footer, ☰ menu),
-`src/menus.ts` (pages, parents, ⓘ texts), `src/App.tsx` (moving between pages) · Pieces:
-[design-system.md](design-system.md)
+Rule prefix: `SHELL` · Code: `frontend/src/components/AppShell.tsx` (top bar, footer, launcher),
+`src/menus.ts` (pages, names, parents), `src/App.tsx` (moving between pages, the launcher's tiles)
+· Pieces: [design-system.md](design-system.md)
 
-The frame around every game page: a one-row top bar, a one-row footer, a ☰ menu, and the
-Crossroads as home. Back always goes to the page's parent. Easy to play one-handed, like Farm RPG:
-open a place, act, tap Back.
+The frame around every game page: a one-row top bar, a one-row footer with the launcher button in
+the middle, and the launcher: a grid of every place in the game, so anywhere is two taps away.
+Easy to play one-handed: open the launcher, tap a place, act.
 
 ## Pages
 
-- **SHELL-1** Every page is in `PAGES` (`menus.ts`) with its name, ⓘ text, icon and parent. A page
-  is app state, not an address: reopening the app starts at the Crossroads.
-- **SHELL-6** Back goes up one level, to the page's parent. Every page except the Crossroads and
-  a battle has one. Your farm, the pond, the tunnel, the woodland, the Bag and the You page belong
-  to the Crossroads; the rest follow `PAGES` (a shop belongs to Peachyville, a plot to Plots).
+- **SHELL-1** Every page is in `PAGES` (`menus.ts`) with its name, icon and parent (deep pages
+  only). A page is app state, not an address: reopening the app starts at the empty launcher
+  (SHELL-15).
+- **SHELL-6** Pages the launcher opens have no Back: the launcher is how you leave them. Deep pages
+  have Back, which goes to their fixed parent: a plot to Plots, a barn to Barns, a coop to Coops,
+  Slots and Blackjack to Lola, an admin's player and Recent changes to Admin, Info to Settings.
   *Why a fixed parent, not history:* Back is always predictable.
 
 ## Top bar
 
-- **SHELL-2** One row, at least 44 points tall, under the iPhone's safe area (FE-10):
-  - left: "‹ Back" (read as "Back to {parent}") when the page has a parent; ☰ on the Crossroads;
-    nothing in a battle;
-  - middle: the page's name, centred, in the rounded font, on one line cut off with "…";
-  - right: ⓘ, read as "About {page}".
-- **SHELL-3** ⓘ opens a sheet (DS-10) titled with the page's name, its text from `PAGES`, and
-  "Got it". "Got it", tapping outside or Escape closes it; other keys and taps inside don't.
+- **SHELL-2** One row, at least 44 points tall, under the iPhone's safe area (FE-10): "‹ Back" on
+  the left (read as "Back to {parent}") on deep pages only; the page's name centred, in the rounded
+  font, on one line cut off with "…". Nothing on the right. There is no per-page help.
 
 ## Footer
 
-- **SHELL-4** One row, at least 44 points tall, above the home indicator, on every game page:
-  Home (the Crossroads icon) at the left; in the middle energy ("86/100"), health ("10/10"), Gold
-  (once known) and the short date ("Spring 11", read aloud as the full date); Bag at the right. In a
-  battle only the stats show: no Home, Bag or ☰. Stats are numbers, not bars.
+- **SHELL-4** One row, at least 44 points tall, above the home indicator, on every game page. The
+  launcher button is in the middle; on its left "Lv N", energy ("86/100") and health ("10/10"); on
+  its right Gold (once known) and the short date ("Spring 11", read aloud as the full date). In a
+  battle only the stats show, with no launcher button. Stats are numbers, not bars.
   *Why "Spring 11":* a three-letter month read oddly ("Fal").
+  *Why the middle:* it's where the thumb rests, one-handed.
 - **SHELL-13** (device) The footer is cream through the home-indicator inset; below the web view
   the terracotta strip shows (FE-9).
 
-## ☰ menu
+## The launcher
 
-- **SHELL-5** A panel slides in from the left over a dimmed page (no slide with Reduce Motion),
-  with a row for each of: Home, Your farm, Peachyville, Go fishing, Go mining, The Woods, Bag,
-  Mailbox (with the count of new letters), You, Settings, and Admin for admins only. A row goes
-  there and closes the menu; the dimmed page, ✕ or Escape close it. It stays drawn while closed
-  (hidden and out of reach) so its pictures are ready.
-
-## Crossroads (home)
-
-- **SHELL-7** One list, "Paths", of rows (DS-13) in this order:
-  - Your farm: the farm's picture and name; status "{n} crops ready", else "{n} crops need
-    water", else "All quiet", or "Frozen for Winter"; a badge with the count of new letters;
-  - Peachyville: "Visit the shops";
-  - Go fishing, Go mining, Go to The Woods: this season's pond, tunnel and woodland names. Each
-    opens this season's place directly.
-- **SHELL-8** If the server says the database is down, the Crossroads shows "The farm is closed.
-  Try again soon." and no rows.
+- **SHELL-14** The footer's middle button, with the Crossroads picture (`menu-crossroads`), opens
+  the launcher: a full-screen overlay above the footer, read as "Places". The button reads "Open
+  places" / "Close places"; tapping it again closes the launcher, as does Escape. The page behind
+  keeps its state. Tapping a tile goes there and closes the launcher. Tiles are 3 per row: the
+  picture over the name. Four sections with headings, in this order:
+  - **Activities:** Go fishing, Go mining, Go foraging (each opens this season's place);
+  - **Your farm:** Farm, Plots, Barns, Coops, Dogs, Sleep (the sleep sheet, SLEEPUI-1), Mail;
+  - **Town:** the townspeople in the town's order (TOWN-1), then the News Board;
+  - **You:** Profile, Settings, Bag, Welcome, then Admin for admins only (ADMIN-2).
+  Every tile reuses an existing picture: this season's place for the activities, the farm's own
+  picture for Farm, the soil for Plots, the first dog's coat for Dogs, each person's portrait, the
+  peach app icon for Welcome. It stays drawn while closed (hidden and out of reach) so its
+  pictures are ready. Tiles show no badges or counts. With none built yet, Barns, Coops and Dogs
+  say so: "No barns yet.", "No coops yet.", "No dog beds yet."
+- **SHELL-15** The empty launcher (`empty-launcher` in `PAGES`) is where the game opens. Its title
+  and its tile read "Welcome"; it says "Welcome" and has an arrow pointing down at the launcher
+  button. It has no Back.
+  *Why not "welcome" in code:* the signed-out screen is already "the welcome" (ONBOARD-1).
+- **SHELL-8** If the server says the database is down, the empty launcher shows "The farm is
+  closed. Try again soon." under its title, and no arrow.
 
 ## Moving around
 
-- **SHELL-9** Deeper pages slide in, Back slides out (DS-7); Home and ☰ jumps crossfade. The
+- **SHELL-9** Deeper pages slide in, Back slides out (DS-7); jumps from the launcher crossfade. The
   page's name changes at once. Each page keeps its scroll position.
-- **SHELL-10** No pop-in: the Crossroads reads the plots, the Bag, the barns, the coops and the
-  letters, so the farm, the Bag and the action screens open complete and refresh in place (DS-15).
+- **SHELL-10** No pop-in: the game reads the backpack, the plots, the barns, the coops and the dogs
+  when it starts, so pages open complete and refresh in place (DS-15).
   *Why:* pages that read their own data on opening grew rows and filled in after a moment. When a
-  new page needs data, read it on the Crossroads.
-- **SHELL-11** (device) Nothing scrolls on the Crossroads, the farm page, the You page and action
-  screens on a 375 × 667 point screen or bigger. Long lists (the Bag, Peachyville, a shop, Admin)
+  new page needs data, read it at game start.
+- **SHELL-11** (device) Nothing scrolls on the empty launcher, the farm page, Profile and action
+  screens on a 375 × 667 point screen or bigger. Long lists (the launcher, the Bag, a shop, Admin)
   may scroll.
 
 ## Before the game
 
 - **SHELL-12** Sign-in, character and farm setup and the offline screen have a plain bar with
-  "Peachy Acres" and no pictures (the welcome has none, ONBOARD), no footer and no ☰.
+  "Peachy Acres" and no pictures (the welcome has none, ONBOARD), no footer and no launcher.
+
+(SHELL-3, SHELL-5 and SHELL-7 are retired: ⓘ, the ☰ menu and the Crossroads.)
 
 ## Ideas / not now
 
-- A fifth "You" button in the footer: rejected (2026-12-19); You is in the ☰ menu.
-- A bottom tab bar: rejected by the user (2026-12-19) in favour of Back and the ☰ menu.
+- A bottom tab bar: rejected by the user (2026-12-19). The launcher is one button, not tabs.
+- Badges on launcher tiles and a dot on the launcher button for crops ready and new letters: not
+  now (the user, 2026-12-21).
+- Per-page help (ⓘ), and the explanations only it gave: dropped (the user, 2026-12-21). The
+  townspeople's bios stay in `TOWN_BIOS` (`menus.ts`), shown nowhere for now.
+- New art for the launcher button and the Welcome tile: later (the user, 2026-12-21).

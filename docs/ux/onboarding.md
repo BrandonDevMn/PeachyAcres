@@ -5,7 +5,7 @@ Rule prefix: `ONBOARD` · Code: `frontend/src/components/SignInScreen.tsx`, `Cha
 [design/player.md](../design/player.md)
 
 The first minute: the install page on a phone browser (FE-3), then the welcome, then two setup
-steps, then the Crossroads. Signed-out and setup screens have the plain bar and no footer
+steps, then the empty launcher (SHELL-15). Signed-out and setup screens have the plain bar and no footer
 (SHELL-12).
 
 ## Welcome (signed out)

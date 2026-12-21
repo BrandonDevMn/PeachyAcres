@@ -43,6 +43,8 @@ export interface BuildingKind {
   slotWord: string;
   emptyWord: string;
   loading: string;
+  /** SHELL-14: what the list says with none built yet. */
+  none: string;
   icon: string;
   animal: "cow" | "chicken";
   animalPlural: string;
@@ -90,6 +92,7 @@ export const BARNS: BuildingKind = {
   slotWord: "Stall",
   emptyWord: "Empty stall",
   loading: "Opening the barn doors…",
+  none: "No barns yet.",
   icon: menuIcon("barns"),
   animal: "cow",
   animalPlural: "cows",
@@ -124,6 +127,7 @@ export const COOPS: BuildingKind = {
   slotWord: "Nest",
   emptyWord: "Empty nest",
   loading: "Opening the coop door…",
+  none: "No coops yet.",
   icon: menuIcon("coops"),
   animal: "chicken",
   animalPlural: "chickens",
@@ -162,6 +166,13 @@ export function BuildingsScreen({ kind, onOpen, onOffline }: { kind: BuildingKin
     return (
       <p role="status" className="pt-5 text-center text-stone-600">
         {kind.loading}
+      </p>
+    );
+  }
+  if (list.length === 0) {
+    return (
+      <p role="status" className="pt-5 text-center text-stone-600">
+        {kind.none}
       </p>
     );
   }

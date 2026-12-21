@@ -6,9 +6,8 @@ import BattleScreen, { POSE_MS, eventText } from "../src/components/BattleScreen
 import { forgetField } from "../src/components/FieldScreen";
 import { forgetShops } from "../src/components/MerchantScreen";
 import { dateFromDayCount } from "../src/calendar";
-import { BATTLE } from "../src/menus";
 import type { Battle } from "@shared/types";
-import { viaMenu } from "./helpers/nav";
+import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/combat.md (browser side), and the app's part of AC-6 (resume and
 // blocked sleep). The rules, dice and safety are tested on the server.
@@ -92,7 +91,6 @@ describe("BATTLEUI-1, BATTLEUI-2: the layout", () => {
       "You won! You found a Bone.",
       "You're worn out... You head home to rest.",
     ]);
-    expect(BATTLE.info).toContain("d20 of 11 or more");
   });
 });
 
@@ -250,8 +248,8 @@ describe("COMBAT-3, COMBAT-10: in the game", () => {
     reduceMotion(true);
     game({ startOn: true });
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: "Go to The Woods" }));
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Go foraging");
     const forage = screen.getByRole("button", { name: /Forage|Foraging/ });
     await waitFor(() => expect(forage).toBeEnabled());
     await userEvent.click(forage);
@@ -268,10 +266,10 @@ describe("COMBAT-3, COMBAT-10: in the game", () => {
     reduceMotion(true);
     game({ battle: { ...SASQUATCH, enemy: "rattlebones", placeId: "sproutstone-tunnel" } });
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
+    await screen.findByRole("heading", { name: "Welcome" });
     const banner = await screen.findByTestId("battle-banner");
     expect(banner).toHaveTextContent("You're in a battle with Rattlebones!");
-    await userEvent.click(screen.getByRole("button", { name: "Bag" }));
+    await openPlace("Bag");
     expect(screen.getByTestId("battle-banner")).toBeInTheDocument();
     expect(await screen.findByRole("list", { name: "Your items" })).toBeInTheDocument();
     await userEvent.click(within(screen.getByTestId("battle-banner")).getByRole("button", { name: "Back to the battle" }));
@@ -311,8 +309,7 @@ describe("COMBAT-3, COMBAT-10: in the game", () => {
     game({ battle: SASQUATCH });
     render(<App />);
     await screen.findByTestId("battle-banner");
-    await viaMenu("Your farm");
-    await userEvent.click(screen.getByRole("button", { name: /Sleep/ }));
+    await openPlace("Sleep");
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sleep" }));
     await waitFor(() => expect(screen.queryByTestId("night")).not.toBeInTheDocument());
     expect(screen.queryByText("Can't reach the farm")).not.toBeInTheDocument();

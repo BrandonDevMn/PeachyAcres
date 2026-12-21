@@ -31,7 +31,7 @@ costs or prices. (SKILL-6 is retired.)
 
 ## Where it shows
 
-- **SKILL-7** The You page has a Skills section: a row per skill with its icon, "Mining · Level 3",
+- **SKILL-7** Profile has a Skills section: a row per skill with its icon, "Mining · Level 3",
   an XP bar ("12/30 XP") and the chance ("51%").
 - **SKILL-8** Action screens show a small line under the button: "Mining Lv 3 · 51%".
 - **SKILL-9** Any action answer carrying a skill updates the page's skills; a level-up shows a toast,

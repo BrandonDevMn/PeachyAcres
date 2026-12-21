@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { ALL_ICONS, statIcon } from "../src/icons";
 import { fakePlayerServer } from "./helpers/fakePlayer";
-import { viaMenu } from "./helpers/nav";
+import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/player.md (browser side). AC-1 to AC-3 are in
 // backend/tests/routes/energy-health.test.ts.
@@ -16,7 +16,7 @@ const bar = () => screen.getByRole("banner");
 async function atCrossroads(options?: Parameters<typeof fakePlayerServer>[0]) {
   fakePlayerServer(options);
   render(<App />);
-  await screen.findByRole("heading", { name: "Crossroads" });
+  await screen.findByRole("heading", { name: "Welcome" });
 }
 
 describe("PLAYER-10: every menu screen shows the row", () => {
@@ -33,9 +33,9 @@ describe("PLAYER-10: every menu screen shows the row", () => {
       expect(health).toHaveTextContent("10/10");
     };
     check();
-    await userEvent.click(screen.getByRole("button", { name: /Go to Peachyville/ }));
+    await openPlace("Go fishing");
     check();
-    await viaMenu("You");
+    await openPlace("Profile");
     check();
   });
 });

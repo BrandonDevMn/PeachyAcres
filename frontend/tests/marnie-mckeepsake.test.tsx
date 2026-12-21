@@ -2,10 +2,11 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
+import { townTiles } from "./helpers/nav";
 import MerchantScreen, { forgetShops } from "../src/components/MerchantScreen";
 import { ALL_ICONS } from "../src/icons";
 import { MARNIE_MCKEEPSAKE } from "../src/merchants";
-import { MARNIE } from "../src/menus";
+import { TOWN_BIOS } from "../src/menus";
 
 // Covers docs/design/town.md (browser side).
 
@@ -32,15 +33,13 @@ function shop(items: { itemId: string; quantity: number }[]) {
   );
 }
 
-describe("TOWN-1, TOWN-2: Marnie in Peachyville", () => {
+describe("TOWN-1, TOWN-2: Marnie in Town", () => {
   it("fifth; her page, bio, greeting; no Buy section", async () => {
     shop([{ itemId: "bone", quantity: 2 }]);
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: "Go to Peachyville" }));
-    const row = within(screen.getByRole("list", { name: "People" })).getAllByRole("button")[4]!;
-    expect(row).toHaveTextContent("Marnie McKeepsake");
-    expect(row).toHaveTextContent("Buys battle keepsakes");
+    await screen.findByRole("heading", { name: "Welcome" });
+    const row = (await townTiles())[4]!;
+    expect(row).toHaveAccessibleName("Marnie McKeepsake");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/person-marnie.png");
     await userEvent.click(row);
     const bar = screen.getByRole("banner");
@@ -49,9 +48,7 @@ describe("TOWN-1, TOWN-2: Marnie in Peachyville", () => {
     const list = await screen.findByRole("list", { name: "Your keepsakes" });
     expect(list).toHaveTextContent("Bone ×2");
     expect(screen.queryByRole("heading", { name: "Buy" })).not.toBeInTheDocument();
-    await userEvent.click(within(bar).getByRole("button", { name: "About Marnie McKeepsake" }));
-    expect(screen.getByRole("dialog", { name: "Marnie McKeepsake" })).toHaveTextContent(MARNIE.info);
-    expect(MARNIE.info).toContain("only has one sleeve");
+    expect(TOWN_BIOS.marnie).toContain("only has one sleeve");
   });
 
   it("her empty line and catchphrase are the user's", async () => {

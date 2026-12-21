@@ -3,8 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { updateCharacter } from "../src/api";
 import App from "../src/App";
-import { PROFILE } from "../src/menus";
-import { viaMenu } from "./helpers/nav";
+import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/account.md (browser side). The server's checks are in
 // backend/tests/routes/profile.test.ts.
@@ -52,26 +51,27 @@ const grid = () => screen.getByRole("list", { name: "Pick your icon" });
 async function onYourPage(server: Server) {
   const fetchMock = fakeServer(server);
   render(<App />);
-  await screen.findByRole("heading", { name: "Crossroads" });
-  await viaMenu("You");
+  await screen.findByRole("heading", { name: "Welcome" });
+  await openPlace("Profile");
   return fetchMock;
 }
 
-async function inProfile(server: Server) {
-  const fetchMock = await onYourPage(server);
-  await userEvent.click(screen.getByRole("button", { name: /Profile/ }));
-  return fetchMock;
-}
+const inProfile = onYourPage;
 
 const ME = () => ({ character: { userName: "SunnyPeach42", iconId: "fox" }, names: ["MossyBadger817", "TidyTulip5"] });
 
-describe("ACCOUNT-6: your page rows", () => {
-  it("Profile, Settings, in that order", async () => {
+describe("BAG-6, BAG-7, ACCOUNT-15: Profile", () => {
+  it("the character card, then the skills, the name and picture editor, and Share last", async () => {
     await onYourPage(ME());
-    const rows = within(screen.getByRole("list", { name: "Your things" })).getAllByRole("button");
-    expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Profile", "Settings"]);
-    expect(rows[0]).toHaveTextContent("Your name and picture");
-    expect(rows[0]!.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-profile.png");
+    const card = screen.getByTestId("character-card");
+    expect(card).toHaveTextContent("SunnyPeach42");
+    expect(card.querySelector("img")?.getAttribute("src")).toBe("/icons/character-fox.png");
+    const name = screen.getByLabelText("Your name");
+    const share = screen.getByRole("button", { name: /Share Peachy Acres/ });
+    expect(card.compareDocumentPosition(name)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(name.compareDocumentPosition(share)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.queryByText("More coming soon.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Your things" })).not.toBeInTheDocument();
   });
 });
 
@@ -83,7 +83,7 @@ describe("ACCOUNT-6: the Profile menu", () => {
     expect(within(grid()).getAllByRole("button")).toHaveLength(21);
     expect(within(grid()).getByRole("button", { name: "Fox" })).toHaveAttribute("aria-pressed", "true");
     expect(save()).toBeDisabled();
-    expect(within(bar()).getAllByRole("button")[0]).toHaveAccessibleName("Back to your page");
+    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument(); // SHELL-6
   });
 
   it("New name enables Save changes; picking your own icon again does not", async () => {
@@ -117,12 +117,9 @@ describe("ACCOUNT-7: saving", () => {
       expect.objectContaining({ method: "PATCH", body: JSON.stringify({ userName: "MossyBadger817", iconId: "frog" }) }),
     );
     expect(save()).toBeDisabled();
-    await userEvent.click(screen.getByRole("button", { name: "Back to your page" }));
-    expect(within(bar()).getByRole("heading", { name: "MossyBadger817" })).toBeInTheDocument();
-    // docs/ux/app-shell.md: your picture is the menu's You row.
-    await userEvent.click(screen.getByRole("button", { name: "Home" }));
-    await userEvent.click(screen.getByRole("button", { name: "Menu" }));
-    expect(screen.getByRole("button", { name: "You" }).querySelector("img")!.getAttribute("src")).toBe("/icons/character-frog.png");
+    // BAG-6: the card above shows the new name and picture.
+    expect(screen.getByTestId("character-card")).toHaveTextContent("MossyBadger817");
+    expect(screen.getByTestId("character-card").querySelector("img")!.getAttribute("src")).toBe("/icons/character-frog.png");
   });
 });
 
@@ -147,15 +144,12 @@ describe("ACCOUNT-8: a name someone else has", () => {
   });
 });
 
-describe("SHELL-3, FE-11: pop-up and tap targets", () => {
-  it("the badge icon explains the profile, and every button is at least 44 x 44 points", async () => {
+describe("FE-11: tap targets", () => {
+  it("every button is at least 44 x 44 points", async () => {
     await inProfile(ME());
     for (const b of screen.getAllByRole("button")) {
       expect(b.className, b.getAttribute("aria-label") ?? b.textContent ?? "").toContain("min-h-11");
     }
-    await userEvent.click(within(bar()).getByRole("button", { name: "About your profile" }));
-    expect(screen.getByRole("dialog", { name: "Profile" })).toHaveTextContent(PROFILE.info);
-    expect(PROFILE.info).toBe("Your profile is your name and picture. Change them here whenever you like.");
   });
 
   it("updateCharacter treats a 409 that is not name_taken as an error", async () => {

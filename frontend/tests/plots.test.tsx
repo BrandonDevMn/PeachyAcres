@@ -5,8 +5,9 @@ import type { FieldSlot, PlotSummary } from "@shared/types";
 import App from "../src/App";
 import FieldScreen from "../src/components/FieldScreen";
 import PlotsScreen from "../src/components/PlotsScreen";
-import { farmSubtitle, plotStatus, totalOf } from "../src/home";
-import { PLOTS, plotMenu } from "../src/menus";
+import { plotStatus, totalOf } from "../src/home";
+import { plotMenu } from "../src/menus";
+import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/farming.md (browser side). The server decides prices and plots.
 
@@ -64,29 +65,23 @@ describe("FARMUI-2: words", () => {
     expect(plotStatus(counts({ plot: 1 }))).toBe("Empty");
   });
 
-  it("the Crossroads adds up every plot", () => {
+  it("every plot adds up (for the sleep sheet)", () => {
     const farm = totalOf([counts({ plot: 1, ripe: 3, growing: 2, empty: 5 }), counts({ plot: 2, ripe: 4, thirsty: 1, growing: 1, empty: 5 })]);
     expect(farm).toEqual({ ripe: 7, thirsty: 1, growing: 3, empty: 10 });
-    expect(farmSubtitle(farm, "sprong")).toBe("7 crops ready");
   });
 
   it("pages", () => {
-    expect(plotMenu(3).info.name).toBe("Plot 3");
+    expect(plotMenu(3).name).toBe("Plot 3");
     expect(plotMenu(3).parent).toBe("plots");
-    expect(PLOTS.info).toContain("Plot 1 came with the house");
   });
 });
 
-describe("FARMUI-1, FARMUI-2: Farm → Plots → a plot", () => {
-  it("the Plots row counts every plot; Plots lists them; a plot's page is titled and goes back", async () => {
+describe("FARMUI-2: Plots → a plot", () => {
+  it("the Plots tile lists them; a plot's page is titled and goes back", async () => {
     server({ plots: [counts({ plot: 1, ripe: 2, growing: 3, thirsty: 1 }), counts({ plot: 2 })], gold: 10 });
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: /Go to Bramble Farm/ }));
-    const plotsRow = within(screen.getByRole("list", { name: "Farm" })).getAllByRole("button")[0]!;
-    await waitFor(() => expect(plotsRow).toHaveTextContent("2 ripe, 1 needs water"));
-    expect(plotsRow.querySelector("img")?.getAttribute("src")).toBe("/icons/field-soil.png");
-    await userEvent.click(plotsRow);
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Plots");
 
     const bar = screen.getByRole("banner");
     expect(within(bar).getByRole("heading", { name: "Plots" })).toBeInTheDocument();
@@ -99,10 +94,12 @@ describe("FARMUI-1, FARMUI-2: Farm → Plots → a plot", () => {
     expect(await screen.findByRole("list", { name: "Your plots" })).toBeInTheDocument();
   });
 
-  it("the Your farm row counts every plot (docs/ux/app-shell.md)", async () => {
+  it("FARMUI-1: the farm page counts the plots", async () => {
     server({ plots: [counts({ plot: 1, ripe: 1 }), counts({ plot: 2, ripe: 2 })] });
     render(<App />);
-    await waitFor(() => expect(screen.getByRole("button", { name: /Go to Bramble Farm/ })).toHaveAccessibleDescription("3 crops ready"));
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Farm");
+    expect(await screen.findByText("2 plots")).toBeInTheDocument();
   });
 });
 

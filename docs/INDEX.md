@@ -28,11 +28,11 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | Doc | Prefix | What's in it |
 | --- | ------ | ------------ |
 | [ux/design-system.md](ux/design-system.md) | DS | Palette, type, pixel pictures, motion, sheets, toasts, rows, can't-act states, loading, accessibility |
-| [ux/app-shell.md](ux/app-shell.md) | SHELL | Pages and parents, top bar, footer, ☰ menu, the Crossroads, moving between pages |
+| [ux/app-shell.md](ux/app-shell.md) | SHELL | Pages and parents, top bar, footer, the launcher, the empty launcher, moving between pages |
 | [ux/onboarding.md](ux/onboarding.md) | ONBOARD | The welcome, the setup steps |
-| [ux/bag-and-you.md](ux/bag-and-you.md) | BAG | The Bag grid, categories and item sheet; the You page |
+| [ux/bag-and-you.md](ux/bag-and-you.md) | BAG | The Bag grid, categories and item sheet; Profile's card |
 | [ux/action-screens.md](ux/action-screens.md) | ACT | The pond, tunnel and woodland screen: banner, button, finds, can't-act help |
-| [ux/town-screens.md](ux/town-screens.md) | TOWNUI | The Peachyville grid; a shop's card, Buy and Sell, choosing how many |
+| [ux/town-screens.md](ux/town-screens.md) | TOWNUI | A shop's card, Buy and Sell, choosing how many |
 | [ux/farm.md](ux/farm.md) | FARMUI | The farm page, Plots, the field grid and slot sheets |
 | [ux/battle.md](ux/battle.md) | BATTLEUI | The battle screen: layout, messages, buttons, the end card |
 | [ux/sleep.md](ux/sleep.md) | SLEEPUI | The sleep sheet, the night, the morning |

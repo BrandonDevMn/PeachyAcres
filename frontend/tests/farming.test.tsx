@@ -6,6 +6,7 @@ import FieldScreen, { slotPicture } from "../src/components/FieldScreen";
 import App from "../src/App";
 import { ALL_ICONS } from "../src/icons";
 import type { FieldSlot, GameDate } from "@shared/types";
+import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/farming.md app side of AC-2 to AC-4 and AC-8. The rules
 // themselves are tested on the server (backend/tests/game/farming.test.ts, routes/farming.test.ts).
@@ -107,7 +108,7 @@ describe("FARMUI-1, FARMUI-3: the field", () => {
     expect(screen.getByText("Nothing grows until Spring.")).toBeInTheDocument();
   });
 
-  it("the field is in Plots now: Farm shows the banner, then Plots, Sleep, Mailbox (docs/design/farming.md)", async () => {
+  it("the field is in Plots: Farm shows the banner and stats, no rows; Plots opens a plot's field", async () => {
     const server = fakeServer(SLOTS);
     vi.mocked(fetch).mockImplementation(async (url: string | URL | Request, init?: RequestInit) => {
       const u = String(url);
@@ -123,13 +124,12 @@ describe("FARMUI-1, FARMUI-3: the field", () => {
       throw new Error(`unexpected ${u} ${init?.method}`);
     });
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: /Go to Bramble Farm/ }));
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Farm");
     expect(screen.getByTestId("farm-banner")).toBeInTheDocument();
-    const rows = within(screen.getByRole("list", { name: "Farm" })).getAllByRole("button");
-    expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Plots", "Sleep", "Mailbox"]);
+    expect(screen.getByRole("list", { name: "Farm stats" })).toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Field" })).not.toBeInTheDocument();
-    await userEvent.click(rows[0]!);
+    await openPlace("Plots");
     await userEvent.click(within(await screen.findByRole("list", { name: "Your plots" })).getByRole("button", { name: /Plot 1/ }));
     expect(await screen.findByRole("list", { name: "Field" })).toBeInTheDocument();
   });

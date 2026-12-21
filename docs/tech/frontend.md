@@ -91,8 +91,8 @@ worker, talking to the server, build stamps, and the test gotchas. How screens l
 - **`sw.js` must have no `import`.** Anything it shares with the page becomes a shared chunk it
   imports. It's a second Vite entry (`build.rollupOptions.input`, `entryFileNames` returning
   `sw.js`). After a build, `grep -c import frontend/dist/sw.js` must print 0.
-- **Fake servers in tests throw on unknown URLs.** A new fetch on a shared screen (Crossroads,
-  Farm) breaks many tests unless it fails quietly (`.catch(() => {})`) or the fakes learn it
+- **Fake servers in tests throw on unknown URLs.** A new fetch at game start (SHELL-10) or on a
+  shared screen (Farm) breaks many tests unless it fails quietly (`.catch(() => {})`) or the fakes learn it
   (`tests/helpers/fakePlots.ts` answers `/me/plots`).
 - **Tests must not assume the build stamp or cache name**: Cloudflare sets them before tests run.
 - **jsdom:** `new Request(url, { mode: "navigate" })` throws (create it, then

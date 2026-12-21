@@ -1,9 +1,8 @@
-import { cropFor } from "@shared/crops";
 import type { InventoryItem } from "@shared/items";
-import type { FieldSlot, Month, PlotSummary } from "@shared/types";
+import type { FieldSlot, PlotSummary } from "@shared/types";
 
-// What the Crossroads says about the farm, docs/ux/app-shell.md SHELL-7. Everything
-// here comes from the field and the backpack the server sent; nothing is made up.
+// What the field and the backpack add up to (Gold, crops ready and thirsty). Everything here
+// comes from what the server sent; nothing is made up.
 
 /** Gold in the backpack (0 when there is none). */
 export function goldOf(items: readonly InventoryItem[]): number {
@@ -47,13 +46,3 @@ export function plotStatus(p: FarmCounts): string {
   return p.growing > 0 ? "Growing" : "Empty";
 }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
-/** The "Your farm" tile's subtitle. */
-export function farmSubtitle(farm: FarmCounts, month: Month): string {
-  const ripe = farm.ripe;
-  if (ripe > 0) return `${plural(ripe, "crop", "crops")} ready`;
-  const thirsty = farm.thirsty;
-  if (thirsty > 0) return `${plural(thirsty, "crop needs", "crops need")} water`;
-  return cropFor(month) ? "All quiet" : "Frozen for Winter";
-}

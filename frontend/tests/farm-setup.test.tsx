@@ -69,7 +69,7 @@ describe("PLAYER-1: who sees the farm screen", () => {
   it("not a farm that is set up", async () => {
     fakeServer({ character: CHARACTER, farm: { name: "Oak Acres", iconId: "cottage" }, names: [] });
     render(<App />);
-    expect(await screen.findByRole("list", { name: "Paths" })).toBeInTheDocument();
+    expect(await screen.findByTestId("launcher-arrow")).toBeInTheDocument();
   });
 
   it("follows straight on from creating the character", async () => {
@@ -121,7 +121,7 @@ describe("PLAYER-2: Move in", () => {
     await screen.findByDisplayValue("Bramble Farm");
     await userEvent.click(screen.getByRole("button", { name: "Desert oasis" }));
     await userEvent.click(moveIn());
-    expect(await screen.findByRole("list", { name: "Paths" })).toBeInTheDocument();
+    expect(await screen.findByTestId("launcher-arrow")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/v1/me/farm",
       expect.objectContaining({ method: "POST", body: JSON.stringify({ name: "Bramble Farm", iconId: "desert-oasis" }) }),

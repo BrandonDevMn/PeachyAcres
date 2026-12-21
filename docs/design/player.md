@@ -45,7 +45,7 @@ character has energy and health, and a level that grows with their skills.
 
 - **PLAYER-8** On the farm page, the banner (with a pencil) opens "Edit your farm": the name field
   with the dice and the 4 farm pictures. Save stays off until something changes; Cancel or a tap
-  outside changes nothing. Saving updates the title, the banner, the Crossroads row and the menu.
+  outside changes nothing. Saving updates the title, the banner and the launcher's Farm tile.
 
 ## Energy and health
 

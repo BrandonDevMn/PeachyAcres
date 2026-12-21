@@ -2,9 +2,10 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import App from "../src/App";
+import { townTiles } from "./helpers/nav";
 import MerchantScreen from "../src/components/MerchantScreen";
 import { ALL_ICONS } from "../src/icons";
-import { ROCKY } from "../src/menus";
+import { TOWN_BIOS } from "../src/menus";
 import { ROCKY_MCPEBBLE } from "../src/merchants";
 
 // Covers docs/design/town.md (browser side). AC-3 and AC-4 are
@@ -45,23 +46,18 @@ function fakeServer(items: { itemId: string; quantity: number }[]) {
 
 const bar = () => screen.getByRole("banner");
 
-describe("TOWN-1: Rocky in Peachyville", () => {
-  it("second after Gill; his page, bio pop-up and back row", async () => {
+describe("TOWN-1: Rocky in Town", () => {
+  it("second after Gill; his page and greeting, no Back", async () => {
     fakeServer([{ itemId: "gold", quantity: 10 }]);
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: /Go to Peachyville/ }));
-    const rows = within(await screen.findByRole("list", { name: "People" })).getAllByRole("button");
-    expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Gill McReel", "Rocky McPebble", "Petunia McSprout", "Timber McStump", "Marnie McKeepsake", "Bonnie McTogether", "Walter McHammer", "Daisy McMoo", "Lola McLucky", "News Board"]); // Lola: docs/design/casino.md; Petunia: docs/design/town.md; Timber: docs/design/town.md; Marnie: docs/design/town.md; Bonnie: docs/design/community.md; Walter: docs/design/animals.md; Daisy: docs/design/animals.md; News Board: docs/design/time.md
-    expect(rows[1]).toHaveTextContent("Buys stone and jewels");
+    await screen.findByRole("heading", { name: "Welcome" });
+    const rows = await townTiles();
+    expect(rows.map((r) => r.getAttribute("aria-label"))).toEqual(["Gill McReel", "Rocky McPebble", "Petunia McSprout", "Timber McStump", "Marnie McKeepsake", "Bonnie McTogether", "Walter McHammer", "Daisy McMoo", "Lola McLucky", "News Board"]); // Lola: docs/design/casino.md; Petunia: docs/design/town.md; Timber: docs/design/town.md; Marnie: docs/design/town.md; Bonnie: docs/design/community.md; Walter: docs/design/animals.md; Daisy: docs/design/animals.md; News Board: docs/design/time.md
     expect(rows[1]!.querySelector("img")?.getAttribute("src")).toBe("/icons/person-rocky.png");
     await userEvent.click(rows[1]!);
     expect(within(bar()).getByRole("heading", { name: "Rocky McPebble" })).toBeInTheDocument();
-    await userEvent.click(within(bar()).getByRole("button", { name: "About Rocky McPebble" }));
-    expect(screen.getByRole("dialog", { name: "Rocky McPebble" })).toHaveTextContent(ROCKY.info);
-    expect(ROCKY.info).toContain("a pet pebble named Gerald");
-    await userEvent.click(screen.getByRole("button", { name: "Got it" }));
-    expect(within(bar()).getAllByRole("button")[0]).toHaveAccessibleName("Back to Peachyville");
+    expect(TOWN_BIOS.rocky).toContain("a pet pebble named Gerald");
+    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
     expect(await screen.findByText("No rocks? Gerald is disappointed. Come back with something shiny!")).toBeInTheDocument();
   });
 });

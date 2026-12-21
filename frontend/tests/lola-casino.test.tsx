@@ -3,9 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BlackjackHand } from "@shared/types";
 import App from "../src/App";
+import { townTiles } from "./helpers/nav";
 import { BlackjackScreen, SlotsScreen } from "../src/components/CasinoScreens";
 import { LOLA, pick } from "../src/casino";
-import { BLACKJACK_INFO, LOLA_INFO, PAGES, SLOTS_INFO } from "../src/menus";
+import { PAGES, TOWN_BIOS } from "../src/menus";
 
 // Covers docs/design/casino.md (the app): Lola in town, her page, Slots
 // and Blackjack in her words.
@@ -34,8 +35,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("TOWN-1, CASINO-8: Lola in Peachyville", () => {
-  it("a tile, her page with a greeting and both games, and Back to town", async () => {
+describe("TOWN-1, CASINO-8: Lola in Town", () => {
+  it("a tile, her page with a greeting and both games; Back from a game goes to her", async () => {
     calm();
     vi.stubGlobal(
       "fetch",
@@ -51,9 +52,9 @@ describe("TOWN-1, CASINO-8: Lola in Peachyville", () => {
     );
     vi.spyOn(Math, "random").mockReturnValue(0.5);
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: "Go to Peachyville" }));
-    const tile = screen.getByRole("button", { name: "Lola McLucky, Runs the cozy casino" });
+    await screen.findByRole("heading", { name: "Welcome" });
+    const tile = (await townTiles())[8]!;
+    expect(tile).toHaveAccessibleName("Lola McLucky");
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/person-lola.png");
     await userEvent.click(tile);
     const bar = screen.getByRole("banner");
@@ -67,18 +68,15 @@ describe("TOWN-1, CASINO-8: Lola in Peachyville", () => {
     await userEvent.click(screen.getByRole("button", { name: /Slots/ }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Slots" })).toBeInTheDocument();
     await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to Lola McLucky" }));
-    await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to Peachyville" }));
-    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Peachyville" })).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).queryByRole("button")).not.toBeInTheDocument(); // SHELL-6
   });
 
   it("her words and pages are the user's", () => {
-    expect(LOLA_INFO.info).toBe(LOLA.bio);
+    expect(TOWN_BIOS.lola).toBe(LOLA.bio);
     expect(LOLA.greetings).toHaveLength(3);
     expect(LOLA.slots.lose).toContain("Close! Even the cherries winced.");
     expect(LOLA.blackjack.bust).toEqual(["Over twenty-one—whoops-a-daisy!", "Bust! That hand got ambitious."]);
-    expect([PAGES.lola.parent, PAGES.slots.parent, PAGES.blackjack.parent]).toEqual(["peachyville", "lola", "lola"]);
-    expect(SLOTS_INFO.info).toContain("2 Gold and 5 energy");
-    expect(BLACKJACK_INFO.info).toContain("a tie goes to the dealer");
+    expect([PAGES.lola.parent, PAGES.slots.parent, PAGES.blackjack.parent]).toEqual([undefined, "lola", "lola"]);
     expect(pick(["a", "b", "c"], () => 0.99)).toBe("c");
   });
 });

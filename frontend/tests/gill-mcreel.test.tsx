@@ -8,8 +8,9 @@ import { GILL_MCREEL } from "../src/merchants";
 const GREETINGS = GILL_MCREEL.greetings;
 const CATCHPHRASE = GILL_MCREEL.catchphrase;
 const NO_FISH = GILL_MCREEL.empty;
-import { GILL } from "../src/menus";
+import { TOWN_BIOS } from "../src/menus";
 import { ALL_ICONS } from "../src/icons";
+import { openPlace, townTiles } from "./helpers/nav";
 
 // Covers docs/design/town.md (browser side). AC-3 to AC-6
 // are in backend/tests.
@@ -64,32 +65,23 @@ const bar = () => screen.getByRole("banner");
 
 async function atGill() {
   render(<App />);
-  await screen.findByRole("heading", { name: "Crossroads" });
-  await userEvent.click(screen.getByRole("button", { name: /Go to Peachyville/ }));
-  await userEvent.click(await screen.findByRole("button", { name: /Gill McReel/ }));
+  await screen.findByRole("heading", { name: "Welcome" });
+  await openPlace(/Gill McReel/);
   await screen.findByRole("heading", { name: "Gill McReel" });
 }
 
-describe("TOWN-1: Gill in Peachyville", () => {
-  it("a row with his portrait; his page has the bar, the bio pop-up and the back row", async () => {
+describe("TOWN-1: Gill in Town", () => {
+  it("the first Town tile with his portrait; his page has no Back", async () => {
     fakeServer([]);
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: /Go to Peachyville/ }));
-    const row = within(await screen.findByRole("list", { name: "People" })).getAllByRole("button")[0]!; // Rocky is second (docs/design/town.md)
-    expect(row).toHaveTextContent("Gill McReel");
-    expect(row).toHaveTextContent("Buys anything with fins");
+    await screen.findByRole("heading", { name: "Welcome" });
+    const row = (await townTiles())[0]!; // Rocky is second (docs/design/town.md)
+    expect(row).toHaveAccessibleName("Gill McReel");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/person-gill.png");
     await userEvent.click(row);
     expect(within(bar()).getByRole("heading", { name: "Gill McReel" })).toBeInTheDocument();
-    await userEvent.click(within(bar()).getByRole("button", { name: "About Gill McReel" }));
-    expect(screen.getByRole("dialog", { name: "Gill McReel" })).toHaveTextContent(GILL.info);
-    expect(GILL.info).toContain("bigger than the town hall");
-    await userEvent.click(screen.getByRole("button", { name: "Got it" }));
-    const main = screen.getByRole("main");
-    expect(within(bar()).getAllByRole("button")[0]).toBe(within(bar()).getByRole("button", { name: "Back to Peachyville" }));
-    await userEvent.click(within(bar()).getByRole("button", { name: "Back to Peachyville" }));
-    expect(await screen.findByRole("list", { name: "People" })).toBeInTheDocument();
+    expect(TOWN_BIOS.gill).toContain("bigger than the town hall"); // kept, though no screen shows it
+    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument(); // SHELL-6
   });
 });
 

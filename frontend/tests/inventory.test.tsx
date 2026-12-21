@@ -6,8 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ITEMS } from "@shared/items";
 import { getInventory } from "../src/api";
 import App from "../src/App";
-import { INVENTORY } from "../src/menus";
-import { viaMenu } from "./helpers/nav";
+import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/items.md (browser side). Starting items and the server's
 // rules are in backend/tests/game/inventory.test.ts and backend/tests/routes/inventory.test.ts.
@@ -39,45 +38,22 @@ afterEach(() => vi.unstubAllGlobals());
 
 const bar = () => screen.getByRole("banner");
 
-async function onYourPage(opts: Parameters<typeof fakeServer>[0] = {}) {
-  const fetchMock = fakeServer(opts);
-  render(<App />);
-  await screen.findByRole("heading", { name: "Crossroads" });
-  await viaMenu("You");
-  return fetchMock;
-}
-
 async function inInventory(opts: Parameters<typeof fakeServer>[0] = {}) {
   const fetchMock = fakeServer(opts);
   render(<App />);
-  await screen.findByRole("heading", { name: "Crossroads" });
-  await userEvent.click(screen.getByRole("button", { name: "Bag" })); // docs/ux/design-system.md: the Bag tab
+  await screen.findByRole("heading", { name: "Welcome" });
+  await openPlace("Bag"); // docs/ux/design-system.md: the Bag tab
   return fetchMock;
 }
 
-describe("BAG-7: your page", () => {
-  it("goes Back to the Crossroads, and the Inventory is the footer's Bag", async () => {
-    await onYourPage();
-    const buttons = within(screen.getByRole("main")).getAllByRole("button");
-    expect(buttons.map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual([
-      expect.stringContaining("Profile"), // added by docs/design/account.md
-      expect.stringContaining("Settings"), // added by docs/design/account.md
-      "Share Peachy Acres", // added by docs/design/account.md
-    ]);
-    expect(within(bar()).getByRole("button", { name: "Back to the Crossroads" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Bag" }).querySelector("img")?.getAttribute("src")).toBe("/icons/menu-inventory.png");
-    expect(screen.getByText("More coming soon.")).toBeInTheDocument();
-  });
-});
-
 describe("BAG-1: the Bag page", () => {
-  it("has its bar, the backpack icon and its pop-up", async () => {
+  it("is the You section's Bag tile, titled Bag, with no Back", async () => {
     await inInventory();
-    expect(within(bar()).getByRole("heading", { name: "Inventory" })).toBeInTheDocument();
-    expect(within(screen.getByRole("contentinfo")).getByRole("button", { name: "Bag" })).toBeInTheDocument();
-    await userEvent.click(within(bar()).getByRole("button", { name: "About your inventory" }));
-    expect(screen.getByRole("dialog", { name: "Inventory" })).toHaveTextContent(INVENTORY.info);
-    expect(INVENTORY.info).toBe("Your backpack holds everything you carry. Items you find, buy and catch will show up here.");
+    expect(within(bar()).getByRole("heading", { name: "Bag" })).toBeInTheDocument();
+    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Open places" }));
+    const tile = within(screen.getByRole("region", { name: "You" })).getByRole("button", { name: "Bag" });
+    expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-inventory.png");
   });
 });
 
@@ -109,21 +85,18 @@ describe("BAG-2: empty", () => {
   });
 });
 
-describe("SHELL-4, SHELL-5: getting back", () => {
-  it("the menu's You goes to your page, and the footer's Bag comes back to the backpack", async () => {
+describe("SHELL-14: getting back", () => {
+  it("Profile and back to the Bag, through the launcher", async () => {
     await inInventory();
-    await userEvent.click(within(bar()).getByRole("button", { name: "Back to the Crossroads" }));
-    expect(within(bar()).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Bag" }));
-    await viaMenu("You");
-    expect(within(bar()).getByRole("heading", { name: "SunnyPeach42" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Bag" }));
-    expect(within(bar()).getByRole("heading", { name: "Inventory" })).toBeInTheDocument();
+    await openPlace("Profile");
+    expect(within(bar()).getByRole("heading", { name: "Profile" })).toBeInTheDocument();
+    await openPlace("Bag");
+    expect(within(bar()).getByRole("heading", { name: "Bag" })).toBeInTheDocument();
   });
 });
 
 describe("FE-11, BAG-5: tap targets, and failures", () => {
-  it("every button on your page and in the Inventory is at least 44 x 44 points", async () => {
+  it("every button in the Bag is at least 44 x 44 points", async () => {
     await inInventory();
     await screen.findByRole("list", { name: "Your items" });
     for (const b of screen.getAllByRole("button")) expect(b.className, b.getAttribute("aria-label") ?? "").toContain("min-h-11");
@@ -134,10 +107,10 @@ describe("FE-11, BAG-5: tap targets, and failures", () => {
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
   });
 
-  it("shows the closed message on your page when the database is down", async () => {
-    await onYourPage({ db: false });
+  it("shows the closed message in the Bag when the database is down", async () => {
+    await inInventory({ db: false });
     expect(screen.getByText("The farm is closed. Try again soon.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Profile" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Your items" })).not.toBeInTheDocument();
   });
 
   it("getInventory throws on a server error", async () => {

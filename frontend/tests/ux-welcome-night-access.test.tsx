@@ -11,6 +11,7 @@ import FarmScreen from "../src/components/FarmScreen";
 import { Morning } from "../src/components/SleepNight";
 import { dateFromDayCount } from "../src/calendar";
 import type { FieldSlot } from "@shared/types";
+import { openPlace } from "./helpers/nav";
 
 // docs/ux/onboarding.md, docs/ux/sleep.md and DS-17.
 
@@ -95,7 +96,7 @@ describe("SLEEPUI-1: before you sleep", () => {
   it("show on the sleep sheet", async () => {
     sleepServer({ dayCount: 29, slots: [growing(1)] });
     await atFarm();
-    await userEvent.click(screen.getByRole("button", { name: /Sleep/ }));
+    await openPlace("Sleep");
     const dialog = screen.getByRole("dialog");
     await waitFor(() => expect(within(dialog).getAllByTestId("confirm-note").map((n) => n.textContent)).toEqual([
       "1 crop still needs water today.",
@@ -132,9 +133,9 @@ function sleepServer(start: Partial<Sleeper> = {}) {
 
 async function atFarm() {
   render(<App />);
-  await screen.findByRole("heading", { name: "Crossroads" });
-  await userEvent.click(screen.getByRole("button", { name: /Go to Bramble Farm/ }));
-  await screen.findByRole("list", { name: "Farm" }); // docs/design/farming.md: the field is in Plots; Sleep is here
+  await screen.findByRole("heading", { name: "Welcome" });
+  await openPlace("Farm");
+  await screen.findByRole("list", { name: "Farm stats" }); // FARMUI-1
 }
 
 describe("SLEEPUI-2: tap to wake", () => {
@@ -144,7 +145,7 @@ describe("SLEEPUI-2: tap to wake", () => {
     const server = sleepServer();
     await atFarm();
     server.release = new Promise((r) => (release = r));
-    await userEvent.click(screen.getByRole("button", { name: /Sleep/ }));
+    await openPlace("Sleep");
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sleep" }));
     const night = await screen.findByTestId("night");
     const started = Date.now();

@@ -68,7 +68,7 @@ describe("App", () => {
   it("says the farm is open when the server and database are healthy", async () => {
     mockFetch(async () => Response.json({ ok: true, db: true }));
     render(<App />);
-    expect(await screen.findByRole("list", { name: "Paths" })).toBeInTheDocument();
+    expect(await screen.findByTestId("launcher-arrow")).toBeInTheDocument();
   });
 
   it("says the farm is closed when the database is down", async () => {
@@ -123,13 +123,11 @@ describe("AC-6: offline", () => {
     fetchMock.use(async () => Response.json({ ok: true, db: true }));
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 
-    expect(await screen.findByRole("list", { name: "Paths" })).toBeInTheDocument();
+    expect(await screen.findByTestId("launcher-arrow")).toBeInTheDocument();
     // One failed session check, then session, character (docs/design/player.md), farm (docs/design/player.md) and health,
-    // then the Crossroads reads the field and the backpack (docs/ux/design-system.md), and the app asks
-    // whether a battle is going on (docs/design/combat.md) and how many letters wait (docs/design/community.md), and
-    // (bug 2026-12-19) the barns and coops, so the farm opens complete, (docs/design/skills.md) the skills, and
-    // (docs/design/dogs.md) the dogs.
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(13));
+    // then (SHELL-10) the game reads the backpack, the plots, the barns, the coops and the dogs, the
+    // skills (docs/design/skills.md), and whether a battle is going on (docs/design/combat.md).
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(12));
   });
 });
 
@@ -182,7 +180,7 @@ describe("PWA-only gate", () => {
     onHost(LIVE_HOST);
     mockFetch(async () => Response.json({ ok: true, db: true }));
     render(<App />);
-    expect(await screen.findByRole("list", { name: "Paths" })).toBeInTheDocument();
+    expect(await screen.findByTestId("launcher-arrow")).toBeInTheDocument();
     expect(screen.queryByText("Peachy Acres plays as an app")).not.toBeInTheDocument();
   });
 
@@ -212,7 +210,7 @@ describe("PWA-only gate", () => {
     onHost(LIVE_HOST);
     mockFetch(async () => Response.json({ ok: true, db: true }));
     render(<App />);
-    expect(await screen.findByRole("list", { name: "Paths" })).toBeInTheDocument();
+    expect(await screen.findByTestId("launcher-arrow")).toBeInTheDocument();
   });
 
   it("G-AC-8: local dev skips the gate on a phone-sized browser", async () => {
@@ -221,7 +219,7 @@ describe("PWA-only gate", () => {
     onHost("localhost");
     mockFetch(async () => Response.json({ ok: true, db: true }));
     render(<App />);
-    expect(await screen.findByRole("list", { name: "Paths" })).toBeInTheDocument();
+    expect(await screen.findByTestId("launcher-arrow")).toBeInTheDocument();
   });
 
   it("G-AC-9: Android gets the Android steps", () => {

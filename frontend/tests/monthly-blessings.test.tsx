@@ -2,9 +2,9 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
+import { townTiles } from "./helpers/nav";
 import { NewsBoardScreen } from "../src/components/NewsBoardScreen";
 import { ALL_ICONS } from "../src/icons";
-import { NEWS_BOARD } from "../src/menus";
 
 // Covers docs/design/time.md (browser side): the News Board inside Town shows
 // this month's blessing as its top post. The server decides the month and the rules.
@@ -31,15 +31,12 @@ function town(blessing: unknown) {
 }
 
 describe("TIME-10: the News Board inside Town", () => {
-  it("is listed last in Peachyville and shows this month's blessing on top", async () => {
+  it("is the last Town tile and shows this month's blessing on top", async () => {
     town(MARCH);
     render(<App />);
-    await screen.findByRole("heading", { name: "Crossroads" });
-    await userEvent.click(screen.getByRole("button", { name: "Go to Peachyville" }));
-    const rows = within(screen.getByRole("list", { name: "People" })).getAllByRole("button");
-    const row = rows.at(-1)!;
-    expect(row).toHaveTextContent("News Board");
-    expect(row).toHaveTextContent("This month's blessing");
+    await screen.findByRole("heading", { name: "Welcome" });
+    const row = (await townTiles()).at(-1)!;
+    expect(row).toHaveAccessibleName("News Board");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-news-board.png");
     await userEvent.click(row);
 
@@ -50,8 +47,6 @@ describe("TIME-10: the News Board inside Town", () => {
     expect(post).toHaveTextContent("60% instead of 50%");
     expect(post.querySelector("img")?.getAttribute("src")).toBe("/icons/game-blessing.png");
 
-    await userEvent.click(within(bar).getByRole("button", { name: "About the News Board" }));
-    expect(screen.getByRole("dialog", { name: "News Board" })).toHaveTextContent(NEWS_BOARD.info);
   });
 
   it("says so in a month without a blessing (December)", async () => {

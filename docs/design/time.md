@@ -56,9 +56,9 @@ time never matters for the farm, with one exception: the real month's blessing.
 - **TIME-9** Skill chances and blessings add up (SKILL). The January and February maximums apply on
   top of the level bonus (PLAYER-13). When the month ends, anything above the usual maximum is cut
   to it the next time the server reads the character (no timers).
-- **TIME-10** The News Board, in Peachyville, shows this month's blessing by name with what it
-  does in plain words (`BLESSING_TEXT`); in a month without one: "There's no blessing this month.
-  Check back next month!" Nothing in the bars and no morning announcement.
+- **TIME-10** The News Board (a Town tile in the launcher) shows this month's blessing by name
+  with what it does in plain words (`BLESSING_TEXT`); in a month without one: "There's no blessing
+  this month. Check back next month!" Nothing in the bars and no morning announcement.
 
 ## Ideas / not now
 

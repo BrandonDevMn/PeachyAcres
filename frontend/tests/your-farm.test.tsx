@@ -1,89 +1,44 @@
 import { render, screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { farmMenu } from "../src/menus";
 import { fakePlayerServer } from "./helpers/fakePlayer";
-import { viaMenu } from "./helpers/nav";
+import { openPlace } from "./helpers/nav";
 
-// Covers docs/ux/app-shell.md.
+// Covers the farm page in docs/ux/farm.md and docs/ux/app-shell.md.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
-async function atCrossroads(options?: Parameters<typeof fakePlayerServer>[0]) {
+async function atStart(options?: Parameters<typeof fakePlayerServer>[0]) {
   fakePlayerServer(options);
   render(<App />);
-  await screen.findByRole("heading", { name: "Crossroads" });
+  await screen.findByRole("heading", { name: "Welcome" });
 }
 
 const bar = () => screen.getByRole("banner");
-const goToFarm = () => screen.getByRole("button", { name: /Go to Bramble Farm/ });
 
-describe("SHELL-7: the farm is the first path", () => {
-  it("shows the Your farm row, read as Go to {farm name}, with the farm picture, then Peachyville", async () => {
-    await atCrossroads();
-    const rows = within(screen.getByRole("list", { name: "Paths" })).getAllByRole("button");
-    expect(rows.map((r) => r.getAttribute("aria-label"))).toEqual(["Go to Bramble Farm", "Go to Peachyville", "Go fishing", "Go mining", "Go to The Woods"]); // fishing 020, mining 025, woods 037
-    expect(rows[0]).toHaveTextContent("Your farm");
-    expect(rows[0]!.querySelector("img")?.getAttribute("src")).toBe("/icons/farm-cottage.png");
-  });
-});
-
-describe("SHELL-6: the farm menu", () => {
-  it("is titled with the farm name, goes Back to the Crossroads, with the Sleep row", async () => {
-    await atCrossroads();
-    await userEvent.click(goToFarm());
+describe("FARMUI-1, SHELL-6: the farm page", () => {
+  it("is titled with the farm name, has no Back, and the date shows in the footer", async () => {
+    await atStart();
+    await openPlace("Farm");
     expect(within(bar()).getByRole("heading", { name: "Bramble Farm" })).toBeInTheDocument();
-    // docs/design/time.md, in docs/ux/app-shell.md's footer.
-    expect(within(screen.getByRole("contentinfo")).getByText("Spring 1")).toBeInTheDocument();
-    expect(within(bar()).getByRole("button", { name: "Back to the Crossroads" })).toBeInTheDocument();
-    const main = screen.getByRole("main");
-    expect(within(main).getByRole("button", { name: /Sleep/ })).toBeInTheDocument();
+    expect(within(screen.getByRole("contentinfo")).getByText("Spring 1")).toBeInTheDocument(); // docs/design/time.md
+    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
+    expect(farmMenu({ name: "X", iconSrc: "/x.png" })).toEqual({ name: "X", iconSrc: "/x.png" });
   });
-});
 
-describe("SHELL-3: the farm pop-up", () => {
-  it("opens from the farm picture with the farm text", async () => {
-    await atCrossroads();
-    await userEvent.click(goToFarm());
-    await userEvent.click(within(bar()).getByRole("button", { name: "About your farm" }));
-    expect(screen.getByRole("dialog", { name: "Bramble Farm" })).toHaveTextContent(
-      "Bramble Farm is your farm. Sleep here to get your energy and health back. Soon you will plant, water and harvest here.",
-    );
-    expect(farmMenu({ name: "X", iconSrc: "/x.png" })).toEqual({
-      info: { name: "X", aboutLabel: "About your farm", info: "X is your farm. Sleep here to get your energy and health back. Soon you will plant, water and harvest here." },
-      iconSrc: "/x.png",
-      parent: "crossroads", // docs/ux/app-shell.md
-    });
-  });
-});
-
-describe("SHELL-4, SHELL-5: getting around", () => {
-  it("Home returns to the Crossroads; the menu's You opens your page", async () => {
-    await atCrossroads();
-    await userEvent.click(goToFarm());
-    await userEvent.click(screen.getByRole("button", { name: "Home" }));
-    expect(await screen.findByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
-    await userEvent.click(goToFarm());
-    await viaMenu("You");
-    expect(await screen.findByRole("heading", { name: "SunnyPeach42" })).toBeInTheDocument();
+  it("the Farm tile shows the farm's picture", async () => {
+    await atStart();
+    await openPlace("Welcome"); // opens and closes the launcher
+    const { getByRole } = within(screen.getByTestId("launcher"));
+    expect(getByRole("button", { name: "Farm", hidden: true }).querySelector("img")?.getAttribute("src")).toBe("/icons/farm-cottage.png");
   });
 });
 
 describe("SHELL-2: long farm names", () => {
   it("stay on one line with …", async () => {
-    await atCrossroads({ farmName: "Bramble Farm of the Very Long Name Meadows" });
-    const row = screen.getByRole("button", { name: /Go to Bramble Farm of the Very Long Name Meadows/ });
-    expect(row.querySelector(".font-bold")!.className).toContain("truncate");
-    await userEvent.click(row);
-    expect(within(bar()).getByRole("heading").className).toContain("truncate");
-  });
-});
-
-describe("SHELL-8: database down", () => {
-  it("shows the closed message and no rows", async () => {
-    await atCrossroads({ db: false });
-    expect(screen.getByText("The farm is closed. Try again soon.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Go to Bramble Farm/ })).not.toBeInTheDocument();
+    await atStart({ farmName: "Bramble Farm of the Very Long Name Meadows" });
+    await openPlace("Farm");
+    expect(within(bar()).getByRole("heading", { name: "Bramble Farm of the Very Long Name Meadows" }).className).toContain("truncate");
   });
 });
