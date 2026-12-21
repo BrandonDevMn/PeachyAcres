@@ -78,7 +78,7 @@ describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
     await screen.findByRole("heading", { name: "Welcome" });
     await openPlace("Go foraging");
     expect(within(bar()).getByRole("heading", { name: "Blossomwood Grove" })).toBeInTheDocument();
-    expect(within(screen.getByTestId("scene")).getByRole("img", { name: "Blossomwood Grove" })).toHaveAttribute("src", "/scenes/blossomwood-grove-1.png");
+    expect(within(screen.getByTestId("location-banner")).getByRole("img", { name: "Blossomwood Grove" })).toHaveAttribute("src", "/scenes/blossomwood-grove-1.png");
     const button = screen.getByRole("button", { name: /Forage|Foraging/ });
     await waitFor(() => expect(button).toBeEnabled());
     expect(screen.getByText("10 forages left today")).toBeInTheDocument();

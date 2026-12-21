@@ -4,14 +4,14 @@ Rule prefix: `ACT` · Code: `frontend/src/components/ActivityScreen.tsx` (one sc
 three), `src/activities.ts` (each activity's words and pictures) · Game rules:
 [design/gathering.md](../design/gathering.md)
 
-One screen for every gathering place: the scene on top, the button right under it, then what you
-found and what you carry. Built to be tapped over and over with a thumb.
+One screen for every gathering place: the static location scene on top, a separate activity stage,
+the button, then what you found and what you carry. Built to be tapped over and over with a thumb.
 
 ## Layout (top to bottom)
 
-- **ACT-1** The place's scene as a banner 120 points tall. During a go, the action's 4 frames (DS-9)
-  play on the scene, in its lower left corner on a soft cream circle.
-- **ACT-2** The button, one size in every state: "Cast your line" / "Swing your pickaxe" /
+- **ACT-1** The place's scene is a static location banner 120 points tall. During a go, the action's
+  4 frames (DS-9) play in a separate, fixed-height activity stage immediately below the banner.
+- **ACT-2** The activity stage is followed by the button, one size in every state: "Cast your line" / "Swing your pickaxe" /
   "Forage", with "Costs {energy} energy" under the label, and "Casting…" / "Swinging…" while it
   works. Only one go at a time.
 - **ACT-3** Under it: "{n} casts left today" (swings, forages), where n is energy ÷ the cost,

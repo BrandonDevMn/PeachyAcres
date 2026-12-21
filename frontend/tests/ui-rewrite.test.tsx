@@ -107,6 +107,24 @@ describe("SHELL-2: the top bar is one row", () => {
   });
 });
 
+describe("SHELL-16: every game page is a place", () => {
+  it("puts the title and a static 120 point banner before the page content", () => {
+    render(
+      <AppShell menu={{ name: "Pond", bannerSrc: "/scenes/puddlewick-pond-1.png", player: {} }}>
+        <div data-testid="page-content">Content</div>
+      </AppShell>,
+    );
+    const main = screen.getByRole("main");
+    const header = screen.getByRole("banner");
+    const banner = screen.getByTestId("location-banner");
+    expect(main).toContainElement(header);
+    expect(banner.className).toContain("h-[120px]");
+    expect(within(banner).getByRole("img", { name: "Pond" })).toHaveAttribute("src", "/scenes/puddlewick-pond-1.png");
+    expect(header.compareDocumentPosition(screen.getByTestId("page-content"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(within(banner).queryByRole("button")).not.toBeInTheDocument();
+  });
+});
+
 describe("SHELL-4: the footer", () => {
   it("Lv, energy and health on the left, the launcher button, Gold and the date on the right", async () => {
     await atStart();
@@ -136,7 +154,7 @@ describe("SHELL-4: the footer", () => {
   });
 
   it("the shell without stats, Gold or a date still has the launcher button", () => {
-    render(<AppShell menu={{ name: "Somewhere", player: {}, launcher: [] }}>x</AppShell>);
+    render(<AppShell menu={{ name: "Somewhere", bannerSrc: "/icons/menu-settings.png", player: {}, launcher: [] }}>x</AppShell>);
     expect(within(footer()).queryByRole("meter")).not.toBeInTheDocument();
     expect(within(footer()).queryByTestId("game-date")).not.toBeInTheDocument();
     expect(within(footer()).getByRole("button", { name: "Open places" })).toBeInTheDocument();
@@ -286,7 +304,7 @@ describe("SHELL-1, SHELL-6: only deep pages have a parent", () => {
 describe("SHELL-9: moving around", () => {
   it("each page keeps its scroll position", () => {
     const page = (key: string) => (
-      <AppShell menu={{ name: key, player: {}, scrollKey: key }}>x</AppShell>
+      <AppShell menu={{ name: key, bannerSrc: "/icons/menu-settings.png", player: {}, scrollKey: key }}>x</AppShell>
     );
     const { rerender, container } = render(page("bag"));
     const main = container.querySelector("main")!;
@@ -344,13 +362,15 @@ describe("DS-13: dense rows", () => {
 });
 
 describe("ACT-1, ACT-2: action screens", () => {
-  it("a 120 pt banner with the button right under it, then the goes left and the bag", async () => {
+  it("a static 120 pt banner, then a separate activity stage and button", async () => {
     await atStart();
     await openPlace("Go mining");
-    const scene = screen.getByTestId("scene");
+    const scene = screen.getByTestId("location-banner");
     expect(scene.className).toContain("h-[120px]");
+    const stage = screen.getByTestId("activity-stage");
     const button = screen.getByRole("button", { name: /Swing your pickaxe/ });
-    expect(scene.nextElementSibling).toBe(button);
+    expect(scene.compareDocumentPosition(stage)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(stage.nextElementSibling).toBe(button);
     expect(button.nextElementSibling).toHaveTextContent("8 swings left today");
     expect(button.compareDocumentPosition(screen.getByTestId("carry"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });

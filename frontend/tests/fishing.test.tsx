@@ -114,10 +114,10 @@ describe("ACT-1, ACT-2: the pond screen", () => {
     fakeServer();
     await atPond();
     const main = screen.getByRole("main");
-    const pond = screen.getByTestId("scene");
+    const pond = screen.getByTestId("location-banner");
     expect(pond.className).toContain("h-[120px]"); // ACT-1: a banner
     expect(within(pond).getByRole("img", { name: "Puddlewick Pond" })).toHaveAttribute("src", "/scenes/puddlewick-pond-1.png");
-    expect(screen.getByTestId("scene-frame-2")).toHaveAttribute("src", "/scenes/puddlewick-pond-2.png");
+    expect(screen.queryByTestId("scene-frame-2")).not.toBeInTheDocument();
     expect(pond.compareDocumentPosition(fishButton())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(fishButton()).toHaveTextContent("10 energy");
     expect(fishButton().className).toContain("min-h-11");

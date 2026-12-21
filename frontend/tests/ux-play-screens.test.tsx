@@ -47,16 +47,16 @@ function pond(energy = 100, extra: { onGo?: (p: string) => void; onToast?: (t: u
   render(<ActivityScreen activity={fishingAt(pondFor("sprong"))} stats={stats(energy)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} {...extra} />);
 }
 
-describe("ACT-1: the cast plays on the scene", () => {
-  it("in the scene's corner, and the scene keeps its size", async () => {
+describe("ACT-1: the cast plays below the static scene", () => {
+  it("in a separate activity stage", async () => {
     reduceMotion(false);
     activityServer([POLE]);
     pond();
     await waitFor(() => expect(castButton()).toBeEnabled());
     await userEvent.click(castButton());
-    const scene = screen.getByTestId("scene");
-    expect(within(scene).getByTestId("motion")).toBeInTheDocument();
-    expect(scene.className).toContain("h-[120px]"); // docs/ux/app-shell.md
+    const stage = screen.getByTestId("activity-stage");
+    expect(within(stage).getByTestId("motion")).toBeInTheDocument();
+    expect(screen.queryByTestId("scene")).not.toBeInTheDocument();
     await screen.findByTestId("latest-find");
   });
 });

@@ -56,6 +56,7 @@ describe("SHELL-2: the menu top bar", () => {
       <AppShell
         menu={{
           name: "A very long menu name indeed",
+          bannerSrc: "/icons/menu-settings.png",
           player: {},
           gold: 12345,
         }}

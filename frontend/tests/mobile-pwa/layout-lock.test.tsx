@@ -78,10 +78,13 @@ describe("FE-7: only the content area scrolls", () => {
     expect(main.className).toContain("overscroll-contain");
   });
 
-  it("the top bar does not scroll with the content", () => {
-    render(<AppShell>x</AppShell>);
-    expect(screen.getByRole("main").className).toContain("flex-1");
-    expect(screen.getByRole("banner").className).not.toContain("overflow-y-auto");
+  it("SHELL-2: a game page's title and location banner scroll with the content", () => {
+    render(<AppShell menu={{ name: "Pond", bannerSrc: "/scenes/puddlewick-pond-1.png", player: {} }}>x</AppShell>);
+    const main = screen.getByRole("main");
+    const header = screen.getByRole("banner");
+    expect(main).toContainElement(header);
+    expect(header).toContainElement(screen.getByRole("heading", { name: "Pond" }));
+    expect(header).toContainElement(screen.getByRole("img", { name: "Pond" }));
   });
 });
 

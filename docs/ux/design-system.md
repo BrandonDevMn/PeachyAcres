@@ -51,8 +51,9 @@ pieces below; screen docs name them instead of restyling them.
   top bar stays put. Setup steps fade and slide in gently.
 - **DS-8** Pressed buttons and links dim and shrink very slightly, like iOS.
 - **DS-9** Action animations are 4 frames of 48 × 48 art (`anim-<action>-1` to `-4`), 250 ms
-  each, shown at 96 points. Animations never decide or delay anything: the server's answer shows
-  as soon as the animation's fixed time is over.
+  each, shown at 96 points in the page content below the static location banner, never inside the
+  banner. Animations never decide or delay anything: the server's answer shows as soon as the
+  animation's fixed time is over.
 
 ## Pieces
 

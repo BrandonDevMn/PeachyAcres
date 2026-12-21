@@ -5,13 +5,13 @@ import type { Battle, PlayerStats, SkillView } from "@shared/types";
 import { SKILL_NAME } from "../skills";
 import type { Activity } from "../activities";
 import { getInventory } from "../api";
-import { animIcon, itemIcon, sceneSrc } from "../icons";
+import { animIcon, itemIcon } from "../icons";
 import type { Page } from "../menus";
 import type { Toast } from "./Toasts";
 
 // A pond or a tunnel, docs/design/gathering.md, 021-seasonal-ponds.md and 025-mining.md, laid out
-// by docs/ux/action-screens.md(button right under the banner): the scene on top with the cast or swing playing on it, the latest
-// find, what you carry, and one steady button. No dice and no roll numbers on screen (user,
+// by docs/ux/action-screens.md: the shell's static scene, an activity stage for the cast or swing,
+// the latest find, what you carry, and one steady button. No dice and no roll numbers on screen (user,
 // 2026-12-18: the dice made players dizzy).
 
 /** Energy one go costs (the server decides; this only greys out the button early). */
@@ -153,23 +153,17 @@ export default function ActivityScreen({
 
   return (
     <div className="flex flex-col gap-3">
-      {/* ACT-1, as a 120 pt banner; the cast or swing plays on it, lower left. */}
-      <div data-testid="scene" className="relative h-[120px] shrink-0 overflow-hidden rounded-2xl bg-sky-200 shadow-sm ring-1 ring-peach-100">
-        <img src={sceneSrc(activity.scenes[0])} alt={activity.place.name} className="absolute inset-0 h-full w-full object-cover" />
-        <img src={sceneSrc(activity.scenes[1])} alt="" data-testid="scene-frame-2" className="pond-ripple absolute inset-0 h-full w-full object-cover" />
-        {moving && frame !== null && (
-          <span className="absolute bottom-2 left-2 flex h-24 w-24 items-center justify-center rounded-full bg-card/85 shadow-md">
-            <img
-              data-testid="motion"
-              data-frame={frame + 1}
-              src={animIcon(activity.frames[frame]!)}
-              alt=""
-              width={80}
-              height={80}
-              className="h-20 w-20"
-            />
-          </span>
-        )}
+      {/* ACT-1: action belongs below the shell's static location banner, in a stable stage. */}
+      <div data-testid="activity-stage" className="flex h-28 shrink-0 items-center justify-center rounded-2xl bg-card shadow-sm ring-1 ring-bark/10">
+        <img
+          data-testid={moving && frame !== null ? "motion" : "activity-pose"}
+          data-frame={moving && frame !== null ? frame + 1 : undefined}
+          src={animIcon(activity.frames[frame ?? 0]!)}
+          alt=""
+          width={80}
+          height={80}
+          className="h-20 w-20"
+        />
       </div>
 
       {/* Rule 4: one steady button. */}

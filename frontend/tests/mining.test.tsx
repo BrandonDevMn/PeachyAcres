@@ -97,7 +97,7 @@ describe("ACT-4, ACT-7: a swing", () => {
     fakeServer({ finds: ["stone"] });
     await atTunnel();
     await waitFor(() => expect(mineButton()).toBeEnabled());
-    expect(screen.getByTestId("scene").querySelector("img")?.getAttribute("src")).toBe("/scenes/sproutstone-tunnel-1.png");
+    expect(screen.getByTestId("location-banner").querySelector("img")?.getAttribute("src")).toBe("/scenes/sproutstone-tunnel-1.png");
     const started = Date.now();
     await userEvent.click(mineButton());
     expect(screen.getByTestId("motion")).toHaveAttribute("src", "/icons/anim-swing-1.png"); // docs/ux/design-system.md

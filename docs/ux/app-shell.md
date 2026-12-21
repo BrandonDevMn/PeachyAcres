@@ -4,7 +4,7 @@ Rule prefix: `SHELL` · Code: `frontend/src/components/AppShell.tsx` (top bar, f
 `src/menus.ts` (pages, names, parents), `src/App.tsx` (moving between pages, the launcher's tiles)
 · Pieces: [design-system.md](design-system.md)
 
-The frame around every game page: a one-row top bar, a one-row footer with the launcher button in
+The frame around every game page: a page title and location banner, a one-row footer with the launcher button in
 the middle, and the launcher: a grid of every place in the game, so anywhere is two taps away.
 Easy to play one-handed: open the launcher, tap a place, act.
 
@@ -20,9 +20,14 @@ Easy to play one-handed: open the launcher, tap a place, act.
 
 ## Top bar
 
-- **SHELL-2** One row, at least 44 points tall, under the iPhone's safe area (FE-10): "‹ Back" on
-  the left (read as "Back to {parent}") on deep pages only; the page's name centred, in the rounded
-  font, on one line cut off with "…". Nothing on the right. There is no per-page help.
+- **SHELL-2** At the top of each game page's scrollable content, one row at least 44 points tall
+  shows "‹ Back" on the left (read as "Back to {parent}") on deep pages only; the page's name is
+  centred, in the rounded font, on one line cut off with "…". Nothing is on the right. There is no
+  per-page help. The title scrolls with its page.
+- **SHELL-16** Every game page is presented as a place. Directly below its title it shows a static,
+  120-point-tall, full-width, rounded location banner. Scene art fills the banner; until a place has
+  scene art, its existing pixel picture is centred on the same surface. The banner identifies the
+  current location and scrolls with the title and content. It contains no controls or animation.
 
 ## Footer
 
@@ -66,9 +71,8 @@ Easy to play one-handed: open the launcher, tap a place, act.
   when it starts, so pages open complete and refresh in place (DS-15).
   *Why:* pages that read their own data on opening grew rows and filled in after a moment. When a
   new page needs data, read it at game start.
-- **SHELL-11** (device) Nothing scrolls on the empty launcher, the farm page, Profile and action
-  screens on a 375 × 667 point screen or bigger. Long lists (the launcher, the Bag, a shop, Admin)
-  may scroll.
+- **SHELL-11** (device) The footer and launcher remain fixed. The title, location banner and page
+  content share one scroll area and may scroll when they do not fit above the footer.
 
 ## Before the game
 

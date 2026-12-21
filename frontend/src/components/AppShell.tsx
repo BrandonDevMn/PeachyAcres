@@ -29,6 +29,10 @@ export interface LauncherSection {
 export interface MenuBar {
   /** Where you are. */
   name: string;
+  /** SHELL-16: the picture that establishes this page as a place. */
+  bannerSrc: string;
+  /** Scene art fills the banner; existing icon art is centred until that place has a scene. */
+  bannerFit?: "cover" | "contain";
   player: {
     stats?: PlayerStats;
     date?: GameDate;
@@ -135,29 +139,43 @@ export default function AppShell({
   );
   const statClass = "flex min-w-0 items-center gap-2 whitespace-nowrap text-xs font-semibold";
 
+  const pageHeader = menu && (
+    <header data-testid="page-header" className="flex flex-col gap-3 pb-3">
+      {/* SHELL-2: Back on deep pages, the name in the middle; the row scrolls with the page. */}
+      <div data-testid="top-bar" className="flex min-h-11 items-center gap-1">
+        <div className="flex w-20 shrink-0 items-center">
+          {menu.back && (
+            <button type="button" aria-label={menu.back.ariaLabel} onClick={menu.back.onClick} className={`${iconButton} gap-0.5 px-2 font-semibold`}>
+              <span aria-hidden="true" className="text-2xl leading-none">
+                ‹
+              </span>
+              <span>Back</span>
+            </button>
+          )}
+        </div>
+        <h1 className="min-w-0 flex-1 truncate text-center font-rounded text-lg font-bold">{menu.name}</h1>
+        <div className="w-20 shrink-0" />
+      </div>
+      {/* SHELL-16: a static location banner. Interaction and animation belong below it. */}
+      <div data-testid="location-banner" className="relative h-[120px] shrink-0 overflow-hidden rounded-2xl bg-peach-100 shadow-sm ring-1 ring-peach-100">
+        <img
+          src={menu.bannerSrc}
+          alt={menu.name}
+          width={256}
+          height={120}
+          className={`absolute inset-0 h-full w-full ${menu.bannerFit === "contain" ? "object-contain p-3" : "object-cover"}`}
+        />
+      </div>
+    </header>
+  );
+
   // The shell is pinned to the web view's edges and never given its own height (docs/tech/frontend.md FE-8).
   return (
     <div className="fixed inset-0 mx-auto flex w-full max-w-[440px] flex-col bg-cream text-bark shadow-xl">
       <div className="relative flex min-h-0 flex-1 flex-col">
-        <header className="border-b border-bark/10 bg-cream">
-          <div data-testid="status-strip" className="h-[env(safe-area-inset-top)] bg-peach-600" />
-          {menu ? (
-            // SHELL-2: one row. Back on deep pages, the name in the middle.
-            <div data-testid="top-bar" className="flex min-h-11 items-center gap-1 px-1">
-              <div className="flex w-20 shrink-0 items-center">
-                {menu.back && (
-                  <button type="button" aria-label={menu.back.ariaLabel} onClick={menu.back.onClick} className={`${iconButton} gap-0.5 px-2 font-semibold`}>
-                    <span aria-hidden="true" className="text-2xl leading-none">
-                      ‹
-                    </span>
-                    <span>Back</span>
-                  </button>
-                )}
-              </div>
-              <h1 className="min-w-0 flex-1 truncate text-center font-rounded text-lg font-bold">{menu.name}</h1>
-              <div className="w-20 shrink-0" />
-            </div>
-          ) : bare ? null : (
+        <header role={menu ? "presentation" : undefined} className={!menu && !bare ? "border-b border-bark/10 bg-cream" : undefined}>
+          <div data-testid="status-strip" className="h-[env(safe-area-inset-top)] shrink-0 bg-peach-600" />
+          {!menu && !bare && (
             <div className="flex min-h-11 items-center justify-center gap-2 px-4">
               <h1 className="font-rounded text-xl font-bold">Peachy Acres</h1>
             </div>
@@ -170,6 +188,7 @@ export default function AppShell({
             onScroll={onScroll}
             className={`min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-3 ${menu ? "pb-3" : "pb-[calc(env(safe-area-inset-bottom)+1rem)]"}`}
           >
+            {pageHeader}
             {children}
           </main>
           {overlay}

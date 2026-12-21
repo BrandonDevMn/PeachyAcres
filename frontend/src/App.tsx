@@ -10,7 +10,7 @@ import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
 import { APP_ICON, BACK_TO, PAGES, barnMenu, coopMenu, farmMenu, plotMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
 import { pondFor } from "@shared/ponds";
-import { characterIcon, enemyIcon, farmIcon, fieldIcon, menuIcon } from "./icons";
+import { characterIcon, enemyIcon, farmIcon, fieldIcon, menuIcon, sceneSrc } from "./icons";
 import ShareButton from "./components/ShareButton";
 import ActivityScreen from "./components/ActivityScreen";
 import BattleScreen, { ENEMY_NAMES } from "./components/BattleScreen";
@@ -425,6 +425,15 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const menu: MenuBar | undefined = inMenu
     ? {
         name: config.name,
+        bannerSrc:
+          page === "pond"
+            ? sceneSrc(`${pond.id}-1`)
+            : page === "tunnel"
+              ? sceneSrc(`${tunnel.id}-1`)
+              : page === "woodland"
+                ? sceneSrc(`${woodland.id}-1`)
+                : config.iconSrc || APP_ICON,
+        bannerFit: page === "pond" || page === "tunnel" || page === "woodland" ? "cover" : "contain",
         player,
         gold,
         back: config.parent && back ? { ariaLabel: back, onClick: () => go(config.parent!) } : undefined,
