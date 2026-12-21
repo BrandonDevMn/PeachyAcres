@@ -23,7 +23,7 @@ export function weekStartOf(now: number): number {
 
 /** A loop's amount: 20, then 50% more each loop, rounded up (20, 30, 45, 68, 102 ...). */
 export function goalAmount(loop: number): number {
-  let amount = FIRST_GOAL;
+  let amount: number = FIRST_GOAL;
   for (let i = 1; i < loop; i++) amount = Math.ceil(amount * balance.community.loopGrowth);
   return amount;
 }
