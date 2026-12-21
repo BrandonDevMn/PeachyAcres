@@ -32,6 +32,11 @@ characters.
   (PLAYER-4's rules; names can repeat). It can move, free, to another building of its kind with
   room, keeping today's fed and collected state.
 
+- **ANIMAL-11** Buying a cow or a chicken asks first, in a sheet: "Buy a cow for {price} Gold?"
+  ("Buy a chicken …") with "Buy" and "Not now". Not now, tapping outside or Escape buys nothing.
+- **ANIMAL-12** After a chicken is bought Daisy says her chicken line (`DAISY_CHICKENS` in
+  `merchants.ts`; Claude's words, at the user's request).
+
 ## Feeding and collecting
 
 - **ANIMAL-6** Filling a trough takes `troughFeed` Feed from the Bag and `fillEnergy` energy;
@@ -43,7 +48,10 @@ characters.
   energy, works once per animal per day, and earns Ranching XP (SKILL-2). A fed animal gives 1 Milk
   or 1 Egg on a d100 at the Ranching chance (SKILL-4); an unfed one never does. Energy is spent
   either way. No monster roll. "Milk all" / "Gather all" per building does every animal not done
-  today, as far as energy goes.
+  today, as far as energy goes. December adds to the chance (TIME-8).
+- **ANIMAL-13** The barn and coop pages say how feeding works with the real chance: "A fed cow gives
+  milk 53% of the time (your Ranching chance)." ("A fed chicken lays an egg …"), or "at your Ranching
+  chance" when the page doesn't know it yet; the ⓘ texts say "at your Ranching chance".
 
 ## Screens
 

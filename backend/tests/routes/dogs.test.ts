@@ -175,3 +175,15 @@ describe("DOG-4, DOG-5: adventures", () => {
     expect(await env.DB.prepare("select count(*) as n from dogs where farm_id = ?").bind(farmId).first<{ n: number }>()).toEqual({ n: 0 });
   });
 });
+
+describe("TIME-8: December: a dog finds on 41 or more", () => {
+  it("a d100 of 41 finds something in December, not in November", async () => {
+    const { cookie, farmId } = await owner({ beds: 2 });
+    const a = await dogIn(farmId, 1, "Maple");
+    const b = await dogIn(farmId, 2, "Clover");
+    const december = await json(await call(createApp(() => NOW, picks(40, 0)), "POST", "/api/v1/me/dogs/adventures", cookie, { dogId: a }));
+    expect(december.adventures).toEqual([{ dogId: a, found: { itemId: "oak-wood", quantity: 1 } }]);
+    const november = await json(await call(createApp(() => Date.UTC(2026, 10, 20, 12), picks(40, 0)), "POST", "/api/v1/me/dogs/adventures", cookie, { dogId: b }));
+    expect(november.adventures).toEqual([{ dogId: b, found: null }]);
+  });
+});

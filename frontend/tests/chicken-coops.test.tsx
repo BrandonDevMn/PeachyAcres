@@ -77,7 +77,7 @@ describe("ANIMAL-1: Walter builds coops", () => {
   });
 });
 
-describe("ANIMAL-4, ANIMAL-10: Daisy sells chickens", () => {
+describe("ANIMAL-4, ANIMAL-10, ANIMAL-12: Daisy sells chickens", () => {
   it("on her page under the cows; buying names where it went", async () => {
     const toast = vi.fn();
     server({
@@ -92,7 +92,8 @@ describe("ANIMAL-4, ANIMAL-10: Daisy sells chickens", () => {
     expect(await screen.findByRole("heading", { name: "Chickens" })).toBeInTheDocument();
     expect(screen.getByText("100 Gold · lives in your coop")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Buy a chicken" }));
-    expect(await screen.findByTestId("chicken-says")).toHaveTextContent("Nugget moved into Coop 1.");
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Buy" }));
+    expect(await screen.findByTestId("chicken-says")).toHaveTextContent("Cluck-tastic choice! She's already fluffing up her nest. Give her a scratch behind the wattle for me!");
     expect(toast).toHaveBeenCalledWith({ icon: "/icons/animal-chicken.png", text: "Nugget moved into Coop 1" });
     expect(screen.getByRole("button", { name: "Buy a chicken" })).toBeDisabled();
   });
@@ -144,7 +145,7 @@ describe("ANIMAL-9: a coop with chickens", () => {
         "POST /api/v1/me/coops/troughs": () => Response.json({ coops: [coop(1, COOP[0]!.nests, 1), coop(2, [])], nextCost: COST(3), stats: STATS, items: [] }),
       },
     });
-    render(<BuildingScreen kind={COOPS} n={1} {...props} />);
+    render(<BuildingScreen kind={COOPS} n={1} chance={53} {...props} />);
     const nests = await screen.findByRole("list", { name: "Nests" });
     expect(within(nests).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["NuggetFed · ready to gather", "PeepNot fed last night", "PipGathered today", "Nest 4Empty nest"]);
     expect(nests.querySelector("img")?.getAttribute("src")).toBe("/icons/animal-chicken.png");
@@ -155,7 +156,7 @@ describe("ANIMAL-9: a coop with chickens", () => {
     await userEvent.click(screen.getByRole("button", { name: "Fill" }));
     expect(await screen.findByText("Full: the chickens eat tonight")).toBeInTheDocument();
     expect(posts[1]).toEqual({ url: "/api/v1/me/coops/troughs", body: { coop: 1 } });
-    expect(screen.getByText("Fill takes 1 feed and 1 energy. A fed chicken lays an egg half the time.")).toBeInTheDocument();
+    expect(screen.getByText("Fill takes 1 feed and 1 energy. A fed chicken lays an egg 53% of the time (your Ranching chance).")).toBeInTheDocument();
   });
 
   it("one chicken: Gather, Rename, Move", async () => {

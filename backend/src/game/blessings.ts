@@ -25,8 +25,8 @@ export const MONTH_NAMES = [
   "December",
 ] as const;
 
-/** What each month's blessing does, in plain words. December has none yet (kept for animals). */
-export const BLESSING_TEXT: Record<RealMonth, string | null> = {
+/** What each month's blessing does, in plain words (TIME-8, TIME-10). */
+export const BLESSING_TEXT: Record<RealMonth, string> = {
   1: "Your energy goes up to 110 this month (normally 100).",
   2: "Your health goes up to 11 this month (normally 10).",
   3: "Fishing finds something more often this month: 60% instead of 50%.",
@@ -38,11 +38,11 @@ export const BLESSING_TEXT: Record<RealMonth, string | null> = {
   9: "Fewer monsters this month: 10% instead of 20%.",
   10: "More monsters this month: 30% instead of 20%. Watch out!",
   11: "Crops grow faster this month: a seed planted now starts with 1 watered day.",
-  12: null,
+  12: "Your animals are extra generous this month: milk, eggs and dog finds come 10% more often.",
 };
 
-/** The blessing's name, or null in a month without one. */
-export const blessingName = (m: RealMonth): string | null => (BLESSING_TEXT[m] === null ? null : `Blessing of ${MONTH_NAMES[m - 1]}`);
+/** The blessing's name: every month has one. */
+export const blessingName = (m: RealMonth): string => `Blessing of ${MONTH_NAMES[m - 1]}`;
 
 export type Gather = "fishing" | "mining" | "foraging";
 const FIND_MONTH: Record<Gather, RealMonth> = { fishing: 3, foraging: 4, mining: 5 };
@@ -76,3 +76,6 @@ export const healthMaxFor = (base: number, m: RealMonth): number => (m === 2 ? b
 
 /** Watered days a seed starts with: 1 if planted in November, else 0. */
 export const plantedWateredDays = (m: RealMonth): number => (m === 11 ? B.novemberWateredDays : 0);
+
+/** TIME-8: December adds its points to the Ranching chance (milk, eggs, dog adventures). */
+export const ranchingBonus = (m: RealMonth): number => (m === 12 ? B.decemberRanchingBonus : 0);

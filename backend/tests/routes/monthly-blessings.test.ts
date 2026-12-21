@@ -41,7 +41,7 @@ const stats = async (farmId: string) =>
 const json = async (res: Response) => (await res.json()) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- test answers are checked field by field
 
 describe("TIME-7, TIME-10: GET /api/v1/blessing: this month's blessing, by name", () => {
-  const NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November"];
+  const NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
   it.each(NAMES.map((name, i) => [i + 1, name] as const))("month %s is the Blessing of %s", async (month, name) => {
     const res = await call(app(month), "GET", "/api/v1/blessing");
@@ -51,8 +51,15 @@ describe("TIME-7, TIME-10: GET /api/v1/blessing: this month's blessing, by name"
     expect(body).toEqual({ month, blessing: { month, name: `Blessing of ${name}`, text: expect.any(String) } });
   });
 
-  it("pins the shape; December has none yet; no session needed", async () => {
-    expect(await json(await call(app(12), "GET", "/api/v1/blessing"))).toEqual({ month: 12, blessing: null });
+  it("pins the shape; no session needed", async () => {
+    expect(await json(await call(app(12), "GET", "/api/v1/blessing"))).toEqual({
+      month: 12,
+      blessing: {
+        month: 12,
+        name: "Blessing of December",
+        text: "Your animals are extra generous this month: milk, eggs and dog finds come 10% more often.",
+      },
+    });
     expect(await json(await call(app(3), "GET", "/api/v1/blessing"))).toEqual({
       month: 3,
       blessing: { month: 3, name: "Blessing of March", text: "Fishing finds something more often this month: 60% instead of 50%." },

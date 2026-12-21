@@ -107,8 +107,8 @@ If work stops halfway, the change file stays with a "Where it stopped" section.
 - Tests cite the rule IDs they check, in the `describe`/`it` name (`"FISH-3: a roll of 51+ …"`).
   Every rule not tagged `(device)` or `(manual)` has at least one test (a test fails otherwise;
   `npm run docs:check` lists gaps).
-- Thresholds in each `vitest.config.ts`: `backend/src/game/**` 100%, everything else 90%+.
-  Never lower a threshold or exclude a file. Write the test.
+- Coverage must stay above 80% (thresholds in `backend/vitest.config.ts` and
+  `frontend/vite.config.ts`; the user's choice, 2026-12-21). Don't exclude files to pass it.
 
 ## Commands
 

@@ -2,6 +2,8 @@ import { balance } from "@shared/balance";
 import type { InventoryItem } from "@shared/items";
 
 const A = balance.animals;
+/** ANIMAL-13: "53% of the time (your Ranching chance)", or just "at your Ranching chance" when it isn't known. */
+const odds = (chance: number | undefined) => (chance === undefined ? "at your Ranching chance" : `${chance}% of the time (your Ranching chance)`);
 import type { BarnsResponse, CoopsResponse, PlayerStats } from "@shared/types";
 import { useEffect, useState } from "react";
 import { fillCoopTrough, fillTrough, gatherAll, gatherChicken, getBarns, getCoops, milkAll, milkCow, moveChicken, moveCow, nameChicken, nameCow } from "../api";
@@ -57,7 +59,8 @@ export interface BuildingKind {
   gotNone: string;
   allDone: string;
   troughFull: string;
-  howTo: string;
+  /** ANIMAL-13: how feeding works, with the Ranching chance when it's known. */
+  howTo: (chance: number | undefined) => string;
   /** The server's answers, turned into buildings. */
   read: () => Promise<Building[]>;
   normalize: (answer: unknown) => Building[];
@@ -103,7 +106,7 @@ export const BARNS: BuildingKind = {
   gotNone: "No milk this time.",
   allDone: "Everyone's been milked today.",
   troughFull: "Full: the cows eat tonight",
-  howTo: `Fill takes ${A.troughFeed} feed and ${A.fillEnergy} energy. A fed cow gives milk half the time.`,
+  howTo: (chance) => `Fill takes ${A.troughFeed} feed and ${A.fillEnergy} energy. A fed cow gives milk ${odds(chance)}.`,
   read: async () => fromBarns(await getBarns()),
   normalize: fromBarns,
   collect: (id) => mapped(milkCow(id), (a) => ({ ...a, got: a.milked.map((m) => ({ id: m.cowId, yes: m.milk })) })) as Refusable<Collected>,
@@ -137,7 +140,7 @@ export const COOPS: BuildingKind = {
   gotNone: "No egg this time.",
   allDone: "Every egg's been gathered today.",
   troughFull: "Full: the chickens eat tonight",
-  howTo: `Fill takes ${A.troughFeed} feed and ${A.fillEnergy} energy. A fed chicken lays an egg half the time.`,
+  howTo: (chance) => `Fill takes ${A.troughFeed} feed and ${A.fillEnergy} energy. A fed chicken lays an egg ${odds(chance)}.`,
   read: async () => fromCoops(await getCoops()),
   normalize: fromCoops,
   collect: (id) => mapped(gatherChicken(id), (a) => ({ ...a, got: a.gathered.map((g) => ({ id: g.chickenId, yes: g.egg })) })) as Refusable<Collected>,
@@ -187,6 +190,7 @@ export function BuildingScreen({
   onItems,
   onOffline,
   onToast,
+  chance,
 }: {
   kind: BuildingKind;
   n: number;
@@ -194,6 +198,8 @@ export function BuildingScreen({
   onItems?: (items: InventoryItem[]) => void;
   onOffline: () => void;
   onToast?: (toast: Toast) => void;
+  /** The Ranching chance in percent, when the page knows it (ANIMAL-13). */
+  chance?: number;
 }) {
   const [list, setList] = useState<Building[] | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -319,7 +325,7 @@ export function BuildingScreen({
           Fill
         </button>
       </section>
-      <p className="text-center text-sm text-bark/70">{kind.howTo}</p>
+      <p className="text-center text-sm text-bark/70">{kind.howTo(chance)}</p>
 
       {open && (
         <Sheet labelledBy="animal-title" onClosed={() => setOpenId(null)}>

@@ -11,9 +11,8 @@ export function blessingRoutes(now: () => number) {
   const routes = new Hono();
   routes.get("/", (c) => {
     const month = realMonthOf(now());
-    const name = blessingName(month);
-    const text = BLESSING_TEXT[month];
-    const body: BlessingResponse = { month, blessing: name && text ? { month, name, text } : null };
+    // `blessing` stays nullable in the API (BE-7) though every month now has one.
+    const body: BlessingResponse = { month, blessing: { month, name: blessingName(month), text: BLESSING_TEXT[month] } };
     return c.json(body);
   });
   return routes;

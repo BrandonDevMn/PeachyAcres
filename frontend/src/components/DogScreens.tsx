@@ -6,6 +6,7 @@ import { buyDog, getDogs, getInventory, nameDog, sendAllDogs, sendDog } from "..
 import { ADVENTURE_ENERGY, COAT_NAME, DOGS_SAY, DOG_PRICE, dogPicture, fill, sleepingPicture } from "../dogs";
 import { dogBedIcon, itemIcon } from "../icons";
 import NameField, { typedNameError } from "./NameField";
+import ConfirmDialog from "./ConfirmDialog";
 import Sheet from "./Sheet";
 import type { Toast } from "./Toasts";
 
@@ -23,6 +24,7 @@ export function DogShop({ onItems, onOffline, onToast }: { onItems?: (items: Inv
   const [coat, setCoat] = useState<DogCoat>("blenheim");
   const [said, setSaid] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);
 
   const load = () =>
     Promise.all([getDogs(), getInventory()])
@@ -42,6 +44,7 @@ export function DogShop({ onItems, onOffline, onToast }: { onItems?: (items: Inv
   const why = empty === 0 ? DOGS_SAY.noBed : gold < DOG_PRICE ? `You need ${DOG_PRICE} Gold` : null;
 
   const buy = async () => {
+    setAsking(false);
     if (busy) return;
     setBusy(true);
     try {
@@ -90,9 +93,20 @@ export function DogShop({ onItems, onOffline, onToast }: { onItems?: (items: Inv
           {said ?? why}
         </p>
       )}
-      <button type="button" disabled={busy || why !== null} onClick={() => void buy()} className={primary}>
+      <button type="button" disabled={busy || why !== null} onClick={() => setAsking(true)} className={primary}>
         Buy a Cavalier
       </button>
+      {asking && (
+        <ConfirmDialog
+          tone="normal"
+          title={`Buy a ${COAT_NAME[coat]} Cavalier for ${DOG_PRICE} Gold?`}
+          text="They'll move into your first empty dog bed."
+          confirmLabel="Buy"
+          cancelLabel="Not now"
+          onConfirm={() => void buy()}
+          onCancel={() => setAsking(false)}
+        />
+      )}
     </section>
   );
 }

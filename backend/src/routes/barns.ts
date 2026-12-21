@@ -1,3 +1,4 @@
+import { ranchingBonus, realMonthOf } from "../game/blessings";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { type AuthEnv, randomToken } from "../auth/session";
@@ -381,7 +382,7 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
     const mark = randomToken();
     // docs/design/skills.md: Ranching raises the chance; 1 XP per animal this request collects from.
     const before = await totalXp(c, farmId, "ranching");
-    const rolls = targets.map((row) => ({ row, ...milkRoll(randomInt, row.fed_day === farm.today, levelOf(before)) }));
+    const rolls = targets.map((row) => ({ row, ...milkRoll(randomInt, row.fed_day === farm.today, levelOf(before), ranchingBonus(realMonthOf(now()))) }));
     // Per animal: mark it done if it wasn't and the energy is there; then the energy and any
     // product, only for one this request marked.
     const statements = rolls.flatMap(({ row, milk }) => {

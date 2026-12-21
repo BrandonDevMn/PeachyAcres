@@ -1,11 +1,12 @@
+import { balance } from "@shared/balance";
 import type { DogCoat } from "@shared/types";
 import { animalIcon, dogBedIcon, menuIcon } from "./icons";
 
 // Cavaliers, docs/design/dogs.md. Every line is the user's (DOGS.md), verbatim; {name} and
 // {item} are filled in.
 
-export const DOG_PRICE = 200;
-export const ADVENTURE_ENERGY = 5;
+export const DOG_PRICE = balance.animals.cavalierPrice;
+export const ADVENTURE_ENERGY = balance.animals.adventureEnergy;
 
 export const DOGS_SAY = {
   daisyShop: "Cavaliers are cuddly little shadows with ears like silk!",

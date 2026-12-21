@@ -36,7 +36,7 @@ export function firstEmptyBed(beds: number, taken: readonly number[]): number | 
 }
 
 /** Rule 4: an adventure's roll at the Ranching chance, then a d3 for the find. */
-export function adventureRoll(r: RandomInt, level = 1): { d100: number; found: (typeof DOG_FINDS)[number] | null } {
+export function adventureRoll(r: RandomInt, level = 1, bonus = 0): { d100: number; found: (typeof DOG_FINDS)[number] | null } {
   const d100 = r(100) + 1;
-  return { d100, found: d100 >= successFrom(level) ? DOG_FINDS[r(3)]! : null };
+  return { d100, found: d100 >= successFrom(level, bonus) ? DOG_FINDS[r(3)]! : null };
 }

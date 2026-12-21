@@ -32,7 +32,7 @@ export const PLAYER_PAGE: MenuInfo = {
 export const PEACHYVILLE: MenuInfo = {
   name: "Peachyville",
   aboutLabel: "About Peachyville",
-  info: "Peachyville is the town down the road from your farm. Soon you will shop, trade and meet your neighbours here.",
+  info: "Peachyville is the town down the road from your farm. Shop, trade and meet your neighbours here.",
 };
 
 export const INVENTORY: MenuInfo = {
@@ -176,7 +176,7 @@ export function coopMenu(coop: number): PageConfig {
     info: {
       name: `Coop ${coop}`,
       aboutLabel: `About Coop ${coop}`,
-      info: `Coop ${coop} has ${balance.animals.perBuilding} nest boxes and a feeding trough. Fill the trough before you sleep; a fed chicken lays an egg half the time when you gather the next day.`,
+      info: `Coop ${coop} has ${balance.animals.perBuilding} nest boxes and a feeding trough. Fill the trough before you sleep; a fed chicken lays an egg at your Ranching chance when you gather the next day.`,
     },
     iconSrc: menuIcon("coops"),
     parent: "coops",
@@ -189,7 +189,7 @@ export function barnMenu(barn: number): PageConfig {
     info: {
       name: `Barn ${barn}`,
       aboutLabel: `About Barn ${barn}`,
-      info: `Barn ${barn} has ${balance.animals.perBuilding} stalls and a feeding trough. Fill the trough before you sleep; a fed cow gives milk half the time when you milk her the next day.`,
+      info: `Barn ${barn} has ${balance.animals.perBuilding} stalls and a feeding trough. Fill the trough before you sleep; a fed cow gives milk at your Ranching chance when you milk her the next day.`,
     },
     iconSrc: menuIcon("barns"),
     parent: "barns",

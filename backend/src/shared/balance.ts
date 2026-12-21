@@ -58,7 +58,6 @@ export const balance = {
       petunia: { strawberry: 40, peach: 40, pumpkin: 40 },
       timber: { "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 },
       marnie: { bone: 15, "serpent-scale": 15, "tuft-of-fur": 15 },
-      /** Milk 20 and egg 10 are Claude's picks ("for now", 2026-12-19). */
       daisy: { milk: 20, egg: 10 },
     },
     /** A seed at Petunia's. */
@@ -152,5 +151,7 @@ export const balance = {
     octoberBattleUpTo: 6,
     /** November: watered days a seed starts with. */
     novemberWateredDays: 1,
+    /** December: points added to the Ranching chance for milk, eggs and dog adventures. */
+    decemberRanchingBonus: 10,
   },
 } as const;

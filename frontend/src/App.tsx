@@ -774,6 +774,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             <BarnScreen
               key={barn}
               barn={barn}
+              chance={skills?.find((s) => s.skill === "ranching")?.chance}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onItems={showItems}
               onOffline={goOffline}
@@ -793,6 +794,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               key={`coop-${coop}`}
               kind={COOPS}
               n={coop}
+              chance={skills?.find((s) => s.skill === "ranching")?.chance}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onItems={showItems}
               onOffline={goOffline}

@@ -10,6 +10,7 @@ import {
   findFrom,
   healthMaxFor,
   plantedWateredDays,
+  ranchingBonus,
   rareFrom,
   realMonthOf,
 } from "../../src/game/blessings";
@@ -18,6 +19,9 @@ import { castOutcome, rollCast } from "../../src/game/fishing";
 import { forageOutcome, rollForage, woodlandOf } from "../../src/game/foraging";
 import { findOutcome, rollSwing, tunnelOf } from "../../src/game/mining";
 import { afterSleep } from "../../src/game/sleep";
+import { milkRoll } from "../../src/game/livestock";
+import { adventureRoll } from "../../src/game/dogs";
+import { picks } from "../helpers/session";
 import { toStats } from "../../src/game/stats";
 import { pondFor } from "../../src/shared/ponds";
 import type { RealMonth } from "../../src/shared/types";
@@ -38,9 +42,9 @@ describe("TIME-7: the month and its name", () => {
     expect(realMonthOf(Date.UTC(2027, 2, 1) - 1)).toBe(2);
   });
 
-  it("names every month with a blessing plainly; December has none", () => {
-    expect(ALL.map(blessingName)).toEqual([...MONTH_NAMES.slice(0, 11).map((m) => `Blessing of ${m}`), null]);
-    expect(ALL.filter((m) => BLESSING_TEXT[m] !== null)).toHaveLength(11);
+  it("names every month's blessing plainly", () => {
+    expect(ALL.map(blessingName)).toEqual(MONTH_NAMES.map((m) => `Blessing of ${m}`));
+    expect(ALL.filter((m) => BLESSING_TEXT[m] !== null)).toHaveLength(12);
   });
 });
 
@@ -117,5 +121,22 @@ describe("TIME-8: January energy and February health: a tenth more", () => {
 describe("TIME-8: November: a seed starts with 1 watered day", () => {
   it("only in November", () => {
     expect(ALL.map(plantedWateredDays)).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0]);
+  });
+});
+
+describe("TIME-8: December: milk, eggs and dog finds come 10 points more often", () => {
+  it("only December adds to the Ranching chance", () => {
+    expect(ALL.filter((m) => ranchingBonus(m) > 0)).toEqual([12]);
+    expect(ranchingBonus(12)).toBe(10);
+  });
+  it("a fed animal gives on 41+ with the bonus, 51+ without; an unfed one never", () => {
+    expect(milkRoll(picks(40), true, 1, 10)).toEqual({ d100: 41, milk: true });
+    expect(milkRoll(picks(39), true, 1, 10)).toEqual({ d100: 40, milk: false });
+    expect(milkRoll(picks(40), true, 1, 0)).toEqual({ d100: 41, milk: false });
+    expect(milkRoll(picks(99), false, 1, 10)).toEqual({ d100: 100, milk: false });
+  });
+  it("a dog finds on 41+ with the bonus", () => {
+    expect(adventureRoll(picks(40, 2), 1, 10)).toEqual({ d100: 41, found: "trout" });
+    expect(adventureRoll(picks(40), 1, 0)).toEqual({ d100: 41, found: null });
   });
 });

@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-21. Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-21 (after change 059). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -9,8 +9,9 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   `docs/tech/`, every game number in `backend/src/shared/balance.ts`, rule IDs cited by tests (a
   test fails if a rule has none). The old specs, ai-notes and ux-handoff are gone (git has them).
   The user reviews the new docs at their own pace; fix anything they flag.
-- The game: no rule changed in the restructure. Tests green (837 frontend, 678 backend),
-  migrations 0001 to 0020 applied live.
+- Change 059 shipped: animal purchases confirm, Daisy's chicken line, the real Ranching chance in
+  the barn and coop help, Peachyville's ⓘ text, and December's blessing (animals). Tests green
+  (839 frontend, 684 backend), migrations 0001 to 0020 applied live.
 
 ## Waiting on the user
 
@@ -19,14 +20,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   and sign in again). Also never checked on the phone: Community Center and Mailbox, plots, barns
   and cows, coops and chickens, typed names, farm editing, admin, skills, levels, casino,
   Cavaliers. Ask for screenshots.
-- **Daisy has no line for buying a chicken** (she says where it went). Ask for one in her voice.
-- **Buying a cow, chicken or Cavalier has no confirm** (plots and buildings do). Ask.
-- **Prices set "for now"** (Claude's picks in `balance.ts`): milk 20 Gold, egg 10 Gold.
-- **Peachyville's ⓘ text still says "Soon you will shop…"**: the shops are open. Ask whether to
-  reword it.
-- **"Half the time"** in the barn and coop help texts is only true at Ranching level 1 (the chance
-  rises with the skill). Ask whether to reword.
-- **December's blessing** is empty on purpose: "probably animal related" later.
+- **Screenshots from change 059** (2026-12-21): the cow confirm sheet, and the News Board's
+  December blessing.
 
 ## Next
 

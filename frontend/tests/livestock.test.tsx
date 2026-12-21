@@ -94,6 +94,7 @@ describe("ANIMAL-10, TOWN-6: Daisy McMoo", () => {
     });
     render(<CowShop onOffline={() => {}} onItems={items} onToast={toast} />);
     await userEvent.click(await screen.findByRole("button", { name: "Buy a cow" }));
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Buy" }));
     expect(await screen.findByTestId("cow-says")).toHaveTextContent(DAISY_COWS.bought);
     expect(posts).toEqual([{ url: "/api/v1/me/cows", body: {} }]);
     expect(toast).toHaveBeenCalledWith({ icon: "/icons/animal-cow.png", text: "Pudding moved into Barn 1" });
@@ -120,12 +121,14 @@ describe("ANIMAL-10, TOWN-6: Daisy McMoo", () => {
     server({ barns: [barn(1, [])], items: [{ itemId: "gold", quantity: 300 }], answers: { "POST /api/v1/me/cows": refuse("barns_full", "That stall was just taken. Try again.") } });
     const a = render(<CowShop onOffline={() => {}} />);
     await userEvent.click(await a.findByRole("button", { name: "Buy a cow" }));
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Buy" }));
     expect(await a.findByText("That stall was just taken. Try again.")).toBeInTheDocument();
     a.unmount();
     const offline = vi.fn();
     server({ barns: [barn(1, [])], items: [{ itemId: "gold", quantity: 300 }], answers: { "POST /api/v1/me/cows": () => new Response("", { status: 500 }) } });
     const b = render(<CowShop onOffline={offline} />);
     await userEvent.click(await b.findByRole("button", { name: "Buy a cow" }));
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Buy" }));
     await waitFor(() => expect(offline).toHaveBeenCalled());
     b.unmount();
     const offline2 = vi.fn();
@@ -271,5 +274,32 @@ describe("BAG-3: the Bag", () => {
     const { categoryOf, buyerOf } = await import("../src/itemInfo");
     expect([categoryOf("milk"), categoryOf("feed"), categoryOf("milk-pail")]).toEqual(["animals", "animals", "tools"]);
     expect([buyerOf("milk"), buyerOf("feed")]).toEqual(["daisy", null]);
+  });
+});
+
+describe("ANIMAL-11: buying an animal asks first", () => {
+  it("Buy a cow opens \"Buy a cow for 250 Gold?\"; Not now buys nothing; Buy buys", async () => {
+    const posts: string[] = [];
+    server({
+      barns: [barn(1, [])],
+      items: [{ itemId: "gold", quantity: 300 }],
+      answers: {
+        "POST /api/v1/me/cows": () => {
+          posts.push("cow");
+          return refuse("barns_full", "That stall was just taken. Try again.")();
+        },
+      },
+    });
+    render(<CowShop onOffline={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Buy a cow" }));
+    const sheet = await screen.findByRole("dialog");
+    expect(sheet).toHaveTextContent("Buy a cow for 250 Gold?");
+    expect(sheet).toHaveTextContent("A dairy cow, lives in your barn.");
+    await userEvent.click(within(sheet).getByRole("button", { name: "Not now" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(posts).toEqual([]);
+    await userEvent.click(screen.getByRole("button", { name: "Buy a cow" }));
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Buy" }));
+    await waitFor(() => expect(posts).toEqual(["cow"]));
   });
 });

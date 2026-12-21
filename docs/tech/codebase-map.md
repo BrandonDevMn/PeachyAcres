@@ -12,7 +12,7 @@ backend/                 Hono API on Cloudflare Workers, D1 via Drizzle
   src/index.ts           createApp(now, randomInt, limiters, battleInt): every route is mounted here
   src/auth/              passkeys (SimpleWebAuthn), sessions (sliding 1-year cookie), rules
   src/db/schema.ts       Drizzle tables (mirror the migrations)
-  src/game/              PURE rules, no I/O, 100% coverage: prices, dice, growth, costs
+  src/game/              PURE rules, no I/O: prices, dice, growth, costs
   src/routes/            one file per area; they call src/game and write with D1 batches
   src/shared/            types and lists used by BOTH sides (frontend imports via @shared)
   src/http/              apiError, rate limits, same-site (Origin) check

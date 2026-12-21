@@ -162,8 +162,8 @@ describe("ANIMAL-3, ANIMAL-9: barns on the farm", () => {
     expect(stalls.querySelector("img")?.getAttribute("src")).toBe("/icons/barn-stall.png");
     expect(screen.getByRole("heading", { name: "Feeding trough" })).toBeInTheDocument();
     expect(screen.getByText("Empty")).toBeInTheDocument();
-    // docs/design/animals.md replaced "Animals are coming soon." with how feeding works.
-    expect(screen.getByText("Fill takes 1 feed and 1 energy. A fed cow gives milk half the time.")).toBeInTheDocument();
+    // ANIMAL-13: how feeding works, with the Ranching chance when it is known.
+    expect(screen.getByText(/^Fill takes 1 feed and 1 energy\. A fed cow gives milk (\d+% of the time \(your Ranching chance\)|at your Ranching chance)\.$/)).toBeInTheDocument();
     await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to Barns" }));
     expect(await screen.findByRole("list", { name: "Your barns" })).toBeInTheDocument();
   });

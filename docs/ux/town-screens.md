@@ -10,7 +10,7 @@ Peachyville is a grid of the town's people and places; each shop leads with its 
 - **TOWNUI-1** A two-column grid of tiles in the town's order (TOWN-1): the picture, the name and
   its line ("Buys anything with fins"). Each tile is at least 44 points tall and VoiceOver reads
   "Gill McReel, Buys anything with fins". The page's ⓘ text: "Peachyville is the town down the
-  road from your farm. Soon you will shop, trade and meet your neighbours here."
+  road from your farm. Shop, trade and meet your neighbours here."
 
 ## A shop
 

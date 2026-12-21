@@ -78,6 +78,7 @@ describe("DOG-2: Daisy sells Cavaliers", () => {
     await userEvent.click(coats[1]!);
     expect(coats[1]).toHaveAttribute("aria-checked", "true");
     await userEvent.click(screen.getByRole("button", { name: "Buy a Cavalier" }));
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Buy" }));
     await waitFor(() => expect(screen.getByTestId("dog-says")).toHaveTextContent("Oh, Duchess already knows you’re their favorite—happy birthday, little one!"));
     expect(body).toBe(JSON.stringify({ coat: "black-tan" }));
     expect(items).toHaveBeenCalledWith([{ itemId: "gold", quantity: 50 }]);
@@ -101,6 +102,7 @@ describe("DOG-2: Daisy sells Cavaliers", () => {
     });
     render(<DogShop onOffline={() => {}} />);
     await userEvent.click(await screen.findByRole("button", { name: "Buy a Cavalier" }));
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Buy" }));
     await waitFor(() => expect(screen.getByTestId("dog-says")).toHaveTextContent(DOGS_SAY.noBed));
   });
 
@@ -232,5 +234,26 @@ describe("DOG-6: the farm's Dogs", () => {
     const off = vi.fn();
     render(<DogsScreen stats={STATS} onStats={() => {}} onOffline={off} />);
     await waitFor(() => expect(off).toHaveBeenCalled());
+  });
+});
+
+describe("DOG-7: buying a Cavalier asks first", () => {
+  it("names the coat and price; Not now buys nothing", async () => {
+    const posts: string[] = [];
+    server({
+      "GET /api/v1/me/dogs": () => Response.json(kennel([null])),
+      "GET /api/v1/me/inventory": () => Response.json({ items: [{ itemId: "gold", quantity: 250 }] }),
+      "POST /api/v1/me/dogs": () => {
+        posts.push("dog");
+        return Response.json({ error: { code: "no_bed", message: "x" } }, { status: 409 });
+      },
+    });
+    render(<DogShop onOffline={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Buy a Cavalier" }));
+    const sheet = await screen.findByRole("dialog");
+    expect(sheet).toHaveTextContent("Buy a Blenheim Cavalier for 200 Gold?");
+    await userEvent.click(within(sheet).getByRole("button", { name: "Not now" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(posts).toEqual([]);
   });
 });

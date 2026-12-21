@@ -1,3 +1,4 @@
+import { ranchingBonus, realMonthOf } from "../game/blessings";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { type AuthEnv, randomToken } from "../auth/session";
@@ -193,7 +194,7 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
 
     const before = await totalXp(c, farmId, "ranching");
     const mark = randomToken();
-    const rolls = targets.map((row) => ({ row, ...adventureRoll(randomInt, levelOf(before)) }));
+    const rolls = targets.map((row) => ({ row, ...adventureRoll(randomInt, levelOf(before), ranchingBonus(realMonthOf(now()))) }));
     const statements = rolls.flatMap(({ row, found }) => {
       const mine = "exists (select 1 from dogs where id = ?2 and farm_id = ?1 and adventure_mark = ?3)";
       return [

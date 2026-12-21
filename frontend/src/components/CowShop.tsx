@@ -1,18 +1,22 @@
+import { balance } from "@shared/balance";
 import type { InventoryItem } from "@shared/items";
 import { useEffect, useState } from "react";
 import { buyChicken, buyCow, getBarns, getCoops, getInventory } from "../api";
 import { animalIcon } from "../icons";
-import { DAISY_COWS } from "../merchants";
+import { DAISY_CHICKENS, DAISY_COWS } from "../merchants";
+import ConfirmDialog from "./ConfirmDialog";
 import type { Toast } from "./Toasts";
 
-// Daisy McMoo's animals, shown on her page under her shop: cows (docs/design/animals.md,
-// 250 Gold) and chickens (050-chicken-coops.md, 100 Gold), each into the first open slot.
+// Daisy McMoo's animals, shown on her page under her shop: cows and chickens
+// (docs/design/animals.md), each into the first open slot, after a confirm (ANIMAL-11).
 
-export const COW_PRICE = 250;
-export const CHICKEN_PRICE = 100;
+export const COW_PRICE = balance.animals.cowPrice;
+export const CHICKEN_PRICE = balance.animals.chickenPrice;
 
 interface AnimalKind {
   title: string;
+  /** "a cow", for the confirm: "Buy a cow for 250 Gold?" */
+  one: string;
   label: string;
   price: number;
   home: string;
@@ -31,6 +35,7 @@ const openIn = (slots: readonly (readonly unknown[])[]) => slots.reduce((n, s) =
 
 export const COWS: AnimalKind = {
   title: "Cows",
+  one: "a cow",
   label: "A dairy cow",
   price: COW_PRICE,
   home: "lives in your barn",
@@ -51,6 +56,7 @@ export const COWS: AnimalKind = {
 
 export const CHICKENS: AnimalKind = {
   title: "Chickens",
+  one: "a chicken",
   label: "A laying hen",
   price: CHICKEN_PRICE,
   home: "lives in your coop",
@@ -58,6 +64,7 @@ export const CHICKENS: AnimalKind = {
   button: "Buy a chicken",
   noBuilding: "Build a coop first. Walter McHammer builds them.",
   full: "Your coops are full.",
+  bought: DAISY_CHICKENS.bought,
   read: async () => {
     const c = await getCoops();
     return { buildings: c.coops.length, open: openIn(c.coops.map((x) => x.nests)) };
@@ -83,6 +90,7 @@ export default function CowShop({
   const [gold, setGold] = useState<number | null>(null);
   const [said, setSaid] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);
 
   const load = () =>
     Promise.all([kind.read(), getInventory()])
@@ -101,6 +109,7 @@ export default function CowShop({
   const why = room.buildings === 0 ? kind.noBuilding : room.open === 0 ? kind.full : gold < kind.price ? `You need ${kind.price} Gold` : null;
 
   const buy = async () => {
+    setAsking(false);
     if (busy) return;
     setBusy(true);
     try {
@@ -145,11 +154,22 @@ export default function CowShop({
       <button
         type="button"
         disabled={busy || why !== null}
-        onClick={() => void buy()}
+        onClick={() => setAsking(true)}
         className="min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
       >
         {kind.button}
       </button>
+      {asking && (
+        <ConfirmDialog
+          title={`Buy ${kind.one} for ${kind.price} Gold?`}
+          text={`${kind.label}, ${kind.home}.`}
+          confirmLabel="Buy"
+          cancelLabel="Not now"
+          tone="normal"
+          onConfirm={() => void buy()}
+          onCancel={() => setAsking(false)}
+        />
+      )}
     </section>
   );
 }

@@ -35,10 +35,10 @@ export function firstOpenStall(barns: number, taken: readonly { barn: number; st
   return null;
 }
 
-/** A milking's roll: a fed cow gives milk on 51 or more (1 lower per Ranching level above 1, docs/design/skills.md); an unfed cow never does. */
-export function milkRoll(randomInt: RandomInt, fed: boolean, level = 1): { d100: number; milk: boolean } {
+/** A milking's (or egg's) roll: a fed animal gives on the Ranching chance plus any blessing (ANIMAL-8, TIME-8); an unfed one never does. */
+export function milkRoll(randomInt: RandomInt, fed: boolean, level = 1, bonus = 0): { d100: number; milk: boolean } {
   const d100 = randomInt(100) + 1;
-  return { d100, milk: fed && d100 >= successFrom(level) };
+  return { d100, milk: fed && d100 >= successFrom(level, bonus) };
 }
 
 // Chicken coops, docs/design/animals.md: a chicken costs 100 Gold; eggs use the same feed,

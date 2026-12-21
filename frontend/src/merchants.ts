@@ -134,3 +134,8 @@ export const DAISY_COWS = {
   bought: "Congratulations on your new moo-mate! Give her plenty of snacks and tell her I said hello.",
   full: "You're fresh out of moo-room! Pay Walter a visit and get another barn built.",
 } as const;
+
+/** ANIMAL-12: Daisy after a chicken is bought (Claude's line, at the user's request, 2026-12-21). */
+export const DAISY_CHICKENS = {
+  bought: "Cluck-tastic choice! She's already fluffing up her nest. Give her a scratch behind the wattle for me!",
+} as const;

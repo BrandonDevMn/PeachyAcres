@@ -51,7 +51,7 @@ time never matters for the farm, with one exception: the real month's blessing.
   | July, August | The seasonal jewel / woodland discovery on a d10 of `rareFrom`+ |
   | September, October | Battles on a d20 of 1 to `septemberBattleUpTo` / `octoberBattleUpTo` |
   | November | A seed planted now starts with `novemberWateredDays` watered day, kept if it ripens in December |
-  | December | None yet |
+  | December | Milk, eggs and dog adventures `decemberRanchingBonus` points more often (Ranching chance) |
 
 - **TIME-9** Skill chances and blessings add up (SKILL). The January and February maximums apply on
   top of the level bonus (PLAYER-13). When the month ends, anything above the usual maximum is cut
@@ -65,5 +65,4 @@ time never matters for the farm, with one exception: the real month's blessing.
 - Rejected (2026-12-19): themed blessing names, the player's own time zone, a month with no
   monsters at all.
 
-- December's blessing: "probably animal related" (e.g. cows more likely to give milk), later.
 - More News Board posts.

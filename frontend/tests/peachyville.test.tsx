@@ -69,7 +69,7 @@ describe("TOWNUI-1, SHELL-3: the Peachyville pop-up", () => {
     await userEvent.click(within(bar()).getByRole("button", { name: "About Peachyville" }));
     expect(screen.getByRole("dialog", { name: "Peachyville" })).toHaveTextContent(PEACHYVILLE.info);
     expect(PEACHYVILLE.info).toBe(
-      "Peachyville is the town down the road from your farm. Soon you will shop, trade and meet your neighbours here.",
+      "Peachyville is the town down the road from your farm. Shop, trade and meet your neighbours here.",
     );
   });
 });
