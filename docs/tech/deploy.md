@@ -14,7 +14,7 @@ How Peachy Acres gets from this repo to players. **A push to `main` is a release
 | Worker | `peachyacres` (must match `name` in `wrangler.jsonc`) |
 | Workers Build tag | `937c6f64357b4c8ebec2cff4c798869d` |
 | D1 database | `peachy-acres`, id `925d34c6-b9f6-4aa4-8f76-fd7539ff40ee`, bound as `DB` |
-| Migrations applied live | 0001 to 0020 (update this line when you apply one) |
+| Migrations applied live | Recorded in the live `d1_migrations` table; the deploy applies the rest (DEPLOY-5) |
 
 These are identifiers, not secrets. There are no secrets yet; when there are, use
 `npx wrangler secret put NAME` and a git-ignored `backend/.dev.vars`.
@@ -23,15 +23,27 @@ These are identifiers, not secrets. There are no secrets yet; when there are, us
 
 - **DEPLOY-1** One Worker serves the API on `/api/*` and the built frontend (`frontend/dist`) as
   static assets, with single-page fallback. `/sw.js` and `/manifest.json` are static assets.
-- **DEPLOY-2** (manual) Every push to `main` triggers Workers Builds:
-  `npm run build && npm run typecheck && npm run test:coverage`, then
-  `npx wrangler deploy --config backend/wrangler.jsonc` (root directory `/`). A failing test or a
-  coverage drop blocks the deploy and the live game stays as it was. About 4 minutes.
-- **DEPLOY-3** (manual) **Migrations are manual and go first.** Apply a new migration to the live D1
-  *before* pushing the code that needs it. Old code must keep working on the new schema.
-  *Why:* the deploy doesn't run migrations; new code on an old schema breaks the live game.
-- **DEPLOY-4** (manual) Before a migration that adds a unique index over existing data, check the live
-  data first (0012 checked that farm names were already distinct).
+- **DEPLOY-2** (manual) Every push to `main` triggers Workers Builds: build command
+  `npm run build && npm run typecheck && npm run test:coverage`, then deploy command
+  `npm run deploy:ci` (root directory `/`). A failing test or a coverage drop stops the build
+  before any migration runs, and the live game stays as it was. About 4 minutes.
+- **DEPLOY-4** (manual) Before pushing a migration that adds a unique index or constraint over
+  existing data, Claude checks the live data with a read-only query through the Cloudflare
+  connector and puts the result in the commit message (0012 checked that farm names were already
+  distinct). *Why:* the pipeline applies it unseen; a clash fails the release.
+- **DEPLOY-5** `npm run deploy:ci` applies pending migrations to the live D1
+  (`wrangler d1 migrations apply --remote`), then deploys the Worker, joined by `&&`: a failed
+  migration stops the deploy. Migrations always go live before the code that needs them.
+  *Why:* one release path for everyone (the user, Claude, ChatGPT), and nobody needs database
+  credentials of their own to ship a schema change.
+- **DEPLOY-6** (manual) Every migration must work with the code already live, since the old code
+  runs on the new schema until the deploy finishes, and stays live if the deploy then fails:
+  additive only, removals in a later release (BE rules in `backend.md`).
+- **DEPLOY-7** (manual) Applying a migration by hand through the connector is for emergencies only
+  (the pipeline is broken). Record it in `d1_migrations` in the same sitting (Gotchas), or the
+  next deploy tries it again and fails. The user's choice, 2026-12-21.
+
+(DEPLOY-3 is retired: migrations applied by hand before the push. DEPLOY-5 replaces it.)
 
 ## How to release (from the sandbox)
 
@@ -43,14 +55,8 @@ These are identifiers, not secrets. There are no secrets yet; when there are, us
    git checkout -q backend/src/shared/build-info.ts   # don't commit the fake stamp
    npm run typecheck
    ```
-2. **Apply any new migration live** with the Cloudflare connector tool `mcp__Cloudflare__execute`
-   (load it with ToolSearch): POST
-   `/accounts/40b8194799ec216fe6625eb6b8432a08/d1/database/925d34c6-b9f6-4aa4-8f76-fd7539ff40ee/query`
-   with `{ "sql": "..." }`, **one statement per call** (strip comments and
-   `--> statement-breakpoint` lines). Then
-   `INSERT INTO d1_migrations (name) VALUES ('00NN_name.sql')` so wrangler won't run it again, and
-   read back `sqlite_master` / `pragma_table_info` to confirm. (With wrangler signed in on a
-   machine: `npm run db:migrate:remote --workspace backend`.)
+2. **New migration?** Commit it with the code; the deploy applies it (DEPLOY-5). Check that old
+   code works on it (DEPLOY-6), and check live data first for a unique index (DEPLOY-4).
 3. **Commit as Claude and push with a retry** (the proxy sometimes drops a push):
    ```bash
    git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit -qm "Change 0NN: ..."
@@ -59,7 +65,17 @@ These are identifiers, not secrets. There are no secrets yet; when there are, us
 4. **Check the build** with the same tool: GET
    `/accounts/40b8194799ec216fe6625eb6b8432a08/builds/workers/937c6f64357b4c8ebec2cff4c798869d/builds?per_page=1`.
    Success is `status: "stopped"`, `build_outcome: "success"` and your commit hash in
-   `build_trigger_metadata.commit_hash`.
+   `build_trigger_metadata.commit_hash`. After a migration, read back `d1_migrations` (POST
+   `/accounts/40b8194799ec216fe6625eb6b8432a08/d1/database/925d34c6-b9f6-4aa4-8f76-fd7539ff40ee/query`
+   with `{ "sql": "SELECT name FROM d1_migrations ORDER BY id" }`) to confirm it went live.
+
+## Emergency: applying a migration by hand (DEPLOY-7)
+
+Only when the pipeline itself is broken. With `mcp__Cloudflare__execute`, POST the query endpoint
+above with `{ "sql": "..." }`, **one statement per call** (strip comments and
+`--> statement-breakpoint` lines). Then `INSERT INTO d1_migrations (name) VALUES ('00NN_name.sql')`
+and read back `sqlite_master` / `pragma_table_info` to confirm. (With wrangler signed in on a
+machine: `npm run db:migrate:remote --workspace backend`, which records it itself.)
 
 ## Rollback
 
@@ -74,6 +90,11 @@ These are identifiers, not secrets. There are no secrets yet; when there are, us
   `sparrow.cloudflare.com` are telemetry and harmless; `wrangler deploy --dry-run` works offline.
 - **A migration applied through the API** must also be recorded in `d1_migrations`, or
   `wrangler d1 migrations apply` will try it again and fail.
+- **The deploy command lives in two places**: the `deploy:ci` script in `package.json` (what runs)
+  and the Workers Builds trigger, which only says `npm run deploy:ci`. Change the script, not the
+  trigger. The build token ("peachyacres build token") needs D1 edit rights for the migration step.
+- **Never edit an applied migration.** wrangler skips any file already named in `d1_migrations`,
+  so the edit would never reach live and live would drift from the repo.
 - **Tests must not assume the build stamp.** Cloudflare writes the real stamp into
   `backend/src/shared/build-info.ts` before the tests run; assert against
   `formatStamp(BUILD_INFO)`, never a fixed value. That's why step 1 fakes a stamp.

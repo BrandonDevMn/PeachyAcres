@@ -39,7 +39,7 @@ apart, rate limits, sign-in, and the gotchas that cost time.
   how long v1 stays.
 - **BE-9** (manual) Database changes in two releases: first add (new tables, nullable columns)
   in a release that works with old and new code; remove only in a later one. Never rename a
-  column in place. Migrations go live before the code (DEPLOY-3).
+  column in place. Migrations go live before the code (DEPLOY-5, DEPLOY-6).
 - **BE-10** (manual) Every endpoint has a test that pins its response shape.
 
 ## Players are kept apart

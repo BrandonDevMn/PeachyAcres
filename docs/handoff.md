@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-21 (after change 060). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-21 (after change 061). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -13,6 +13,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   and the You page; the game opens on the empty launcher (SHELL-15); the farm page shows stats
   (FARMUI-1); Profile has the card, skills and Share (BAG-6, BAG-7). No API or migration change;
   migrations 0001 to 0020 applied live.
+- Change 061 shipped: the deploy applies new migrations itself (`npm run deploy:ci`, DEPLOY-5);
+  hand-applying is for emergencies only (DEPLOY-7). Releases are now just commit and push.
 
 ## Waiting on the user
 

@@ -8,7 +8,7 @@ Where things live and the patterns new code should copy.
 
 ```
 backend/                 Hono API on Cloudflare Workers, D1 via Drizzle
-  migrations/            SQL, applied in order (manually on live: deploy.md)
+  migrations/            SQL, applied in order (on live by the deploy: deploy.md)
   src/index.ts           createApp(now, randomInt, limiters, battleInt): every route is mounted here
   src/auth/              passkeys (SimpleWebAuthn), sessions (sliding 1-year cookie), rules
   src/db/schema.ts       Drizzle tables (mirror the migrations)

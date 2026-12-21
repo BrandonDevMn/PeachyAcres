@@ -61,8 +61,10 @@ code, or every test up front: open them when the task touches them.
 - **Text between tool calls may not reach the user.** Put questions and anything they must read
   in the final reply or a message tool.
 - **Commit and push to `main` after every approved change**, without being asked. A push is a
-  release: read [`docs/tech/deploy.md`](docs/tech/deploy.md) first (migrations go live before
-  the code). One commit per change or bug.
+  release: read [`docs/tech/deploy.md`](docs/tech/deploy.md) first. The deploy applies new
+  migrations before the code, so a migration ships in the same commit as its code and must work
+  with the code already live. Don't apply migrations by hand except in an emergency (DEPLOY-7).
+  One commit per change or bug.
 - **No personal data**: no PII, passwords or card numbers. Passkeys only. IPs are only
   rate-limit keys, never stored.
 - Don't use Claude's memory feature. Anything worth remembering goes in the docs above.

@@ -15,6 +15,7 @@
     "typecheck": "npm run typecheck --workspaces",
     "db:migrate:local": "npm run db:migrate:local --workspace backend",
     "deploy": "node scripts/write-build-info.mjs && npm run build --workspace frontend && npm run deploy --workspace backend",
+    "deploy:ci": "wrangler d1 migrations apply peachy-acres --remote --config backend/wrangler.jsonc && wrangler deploy --config backend/wrangler.jsonc",
     "docs:check": "node scripts/check-docs.mjs"
   },
   "devDependencies": {
