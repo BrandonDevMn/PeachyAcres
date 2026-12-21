@@ -156,18 +156,14 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       const { leveledUp, ...view } = gain;
       setSkills((now) => (now ? now.map((s) => (s.skill === view.skill ? view : s)) : now));
       if (leveledUp) {
-        levelUpUntil.current = 0;
         showToast({ icon: skillIcon(view.skill), text: `${SKILL_NAME[view.skill]} level ${view.level}!` });
-        levelUpUntil.current = Date.now() + LEVEL_UP_MS;
         refreshCharacter(); // docs/design/player.md: the way to the next character level
       }
     };
     // docs/design/player.md: a character level-up wins over the skill's toast, and the new maximums show.
     const onLevel = (e: Event) => {
       const level = (e as CustomEvent<number>).detail;
-      levelUpUntil.current = 0;
       showToast({ icon: characterIcon(playerIcon.current), text: `You reached level ${level}! +${balance.player.energyPerLevel} energy, +${balance.player.healthPerLevel} health` });
-      levelUpUntil.current = Date.now() + LEVEL_UP_MS;
       refreshCharacter();
     };
     window.addEventListener(SKILL_EVENT, onSkill);
