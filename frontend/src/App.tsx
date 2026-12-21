@@ -133,13 +133,11 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     setGold(goldOf(items));
     setBag(items);
   }, []);
-  // DS-11: one toast at a time; a new one replaces the last. docs/design/skills.md: a level-up
-  // stays up over the find that comes with it.
-  const [toast, setToast] = useState<(Toast & { id: number }) | null>(null);
-  const levelUpUntil = useRef(0);
+  // DS-11: all app toasts share one queue. Rewards and level-ups are never silently replaced.
+  const [toasts, setToasts] = useState<Array<Toast & { id: number }>>([]);
+  const nextToastId = useRef(0);
   const showToast = useCallback((t: Toast) => {
-    if (Date.now() < levelUpUntil.current) return;
-    setToast((now) => ({ ...t, id: (now?.id ?? 0) + 1 }));
+    setToasts((now) => [...now, { ...t, id: ++nextToastId.current }]);
   }, []);
   // docs/design/player.md: re-read the character (level, maximums, progress); a failed read changes nothing.
   const playerIcon = useRef("farmer");
@@ -179,7 +177,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       window.removeEventListener(CHARACTER_LEVEL_EVENT, onLevel);
     };
   }, [showToast]);
-  const hideToast = useCallback(() => setToast(null), []);
+  const hideToast = useCallback(() => setToasts((now) => now.slice(1)), []);
   // docs/design/combat.md: the battle going on, if any. Read when the game opens, so a reload resumes it.
   const [battle, setBattle] = useState<Battle | null>(null);
   useEffect(() => {
@@ -460,7 +458,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   }
 
   return (
-    <AppShell menu={menu} bare={status === "signedOut"} overlay={inMenu ? <Toasts toast={toast} onDone={hideToast} /> : undefined}>
+    <AppShell menu={menu} bare={status === "signedOut"} overlay={inMenu ? <Toasts toast={toasts[0] ?? null} onDone={hideToast} /> : undefined}>
       {applyUpdate && <UpdateBanner onReload={applyUpdate} />}
       {inMenu && status === "online" && battle?.status === "active" && page !== "battle" && (
         // docs/design/combat.md: while a battle is on, every page shows the way back to it first.

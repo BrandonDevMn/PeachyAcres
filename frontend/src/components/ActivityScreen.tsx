@@ -9,28 +9,21 @@ import { animIcon, itemIcon } from "../icons";
 import type { Page } from "../menus";
 import type { Toast } from "./Toasts";
 
-// A pond or a tunnel, docs/design/gathering.md, 021-seasonal-ponds.md and 025-mining.md, laid out
-// by docs/ux/action-screens.md: the shell's static scene, an activity stage for the cast or swing,
-// the latest find, what you carry, and one steady button. No dice and no roll numbers on screen (user,
-// 2026-12-18: the dice made players dizzy).
-
-/** Energy one go costs (the server decides; this only greys out the button early). */
 export const ACT_ENERGY = balance.gathering.energyPerGo;
-/** How long each animation frame shows (DS-9). */
 export const FRAME_MS = 250;
-/** How long the cast or swing lasts before the result shows: four frames. */
 export const MOTION_MS = 4 * FRAME_MS;
-/** With Reduce Motion: no movement, a short pause and a fade. */
 export const CALM_MS = 300;
 
+const IDLE_FRAME_MS = 450;
+const REACTION_MS = 700;
+const NAMES: Record<string, string> = Object.fromEntries(ITEMS.map((i) => [i.id, i.name]));
+const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 const prefersCalm = () =>
   typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const NAMES: Record<string, string> = Object.fromEntries(ITEMS.map((i) => [i.id, i.name]));
-
-const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
-
+type Phase = "idle" | "action" | "success" | "failure";
 type Shown = { found: InventoryItem | null } | { refused: string } | null;
+const PHASE_ROW: Record<Phase, number> = { idle: 0, action: 1, success: 2, failure: 3 };
 
 export default function ActivityScreen({
   activity,
@@ -47,29 +40,22 @@ export default function ActivityScreen({
 }: {
   activity: Activity;
   stats: PlayerStats | undefined;
-  /** The Bag as the game last read it, shown at once and then refreshed (bug 2026-12-19). */
   items?: InventoryItem[] | null;
-  /** docs/design/skills.md: the activity's skill, for "Mining Lv 3 · 51%". */
   skill?: SkillView;
-  /** The Bag after a read or a find, so the rest of the game keeps up. */
   onItems?: (items: InventoryItem[]) => void;
-  /** New energy and health after a go (the top bar shows them). */
   onStats: (stats: PlayerStats) => void;
-  /** Re-read the character after the server refused, so the top bar matches it. */
   onRefresh: () => void;
   onOffline: () => void;
-  /** docs/ux/action-screens.md: the help buttons go to the farm or the tool's giver. */
   onGo?: (page: Page) => void;
-  /** docs/ux/action-screens.md: a find also shows as a toast. */
   onToast?: (toast: Toast) => void;
-  /** docs/design/combat.md: a d20 of 1 started a battle instead of a find. */
   onBattle?: (battle: Battle) => void;
 }) {
   const [items, setItems] = useState<InventoryItem[] | null>(known);
   const [moving, setMoving] = useState(false);
-  // Which frame of the animation shows; null with Reduce Motion (DS-12).
-  const [frame, setFrame] = useState<number | null>(null);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [frame, setFrame] = useState(0);
   const [shown, setShown] = useState<Shown>(null);
+  const [toolPickerOpen, setToolPickerOpen] = useState(false);
   const alive = useRef(true);
 
   const readBag = () =>
@@ -81,7 +67,6 @@ export default function ActivityScreen({
     alive.current = true;
     void readBag();
     return () => {
-      // Leaving mid-go: it still counts, but nothing is shown.
       alive.current = false;
     };
   }, []);
@@ -90,57 +75,70 @@ export default function ActivityScreen({
     if (items) onItems?.(items);
   }, [items]);
 
+  useEffect(() => {
+    if (prefersCalm()) {
+      setFrame(0);
+      return;
+    }
+    const timer = window.setInterval(() => setFrame((now) => (now + 1) % 4), phase === "idle" ? IDLE_FRAME_MS : FRAME_MS);
+    return () => window.clearInterval(timer);
+  }, [phase]);
+
   const hasTool = items === null ? null : items.some((i) => i.itemId === activity.tool && i.quantity >= 1);
-  const inBag = (items ?? []).filter((i) => (activity.bag as readonly string[]).includes(i.itemId)).reduce((n, i) => n + i.quantity, 0);
+  const inBag = (items ?? [])
+    .filter((i) => (activity.bag as readonly string[]).includes(i.itemId))
+    .reduce((n, i) => n + i.quantity, 0);
   const energy = stats?.energy.current ?? 0;
-  const left = Math.floor(energy / ACT_ENERGY);
   const blocked = hasTool === false ? "tool" : energy < ACT_ENERGY ? "energy" : null;
   const disabled = moving || hasTool === null || blocked !== null;
+
+  const react = async (next: "success" | "failure") => {
+    setPhase(next);
+    setFrame(0);
+    await wait(prefersCalm() ? CALM_MS : REACTION_MS);
+    if (alive.current) {
+      setPhase("idle");
+      setFrame(0);
+    }
+  };
 
   const go = async () => {
     if (disabled) return;
     setMoving(true);
-    // docs/ux/design-system.md: the last find stays, dimmed, until the new one replaces it.
-    const calm = prefersCalm();
-    // docs/ux/design-system.md: the frames play in order, FRAME_MS each, then the last one holds.
-    let timer: number | undefined;
-    if (!calm) {
-      setFrame(0);
-      let next = 0;
-      timer = window.setInterval(() => {
-        next = Math.min(next + 1, activity.frames.length - 1);
-        if (alive.current) setFrame(next);
-      }, FRAME_MS);
-    }
+    setShown(null);
+    setPhase("action");
+    setFrame(0);
     try {
-      const [answer] = await Promise.all([activity.act(), wait(calm ? CALM_MS : MOTION_MS)]).finally(() => {
-        window.clearInterval(timer);
-        setFrame(null);
-      });
+      const [answer] = await Promise.all([activity.act(), wait(prefersCalm() ? CALM_MS : MOTION_MS)]);
       if (!alive.current) return;
       if (answer.kind === "done") {
         onStats(answer.stats);
-        setShown({ found: answer.found });
         const found = answer.found;
+        setShown({ found });
         if (found) {
-          // One more in the bag (rule 3); the server already saved it.
           setItems((now) => {
             const list = now ?? [];
             return list.some((i) => i.itemId === found.itemId)
-              ? list.map((i) => (i.itemId === found.itemId ? { ...i, quantity: i.quantity + 1 } : i))
-              : [...list, { itemId: found.itemId, quantity: 1 }];
+              ? list.map((i) => (i.itemId === found.itemId ? { ...i, quantity: i.quantity + found.quantity } : i))
+              : [...list, found];
           });
-          onToast?.({ icon: itemIcon(found.itemId), text: `+1 ${NAMES[found.itemId]}` });
+          onToast?.({ icon: itemIcon(found.itemId), text: NAMES[found.itemId]!, detail: `×${found.quantity}` });
+          await react("success");
+        } else {
+          await react("failure");
         }
       } else if (answer.kind === "battle") {
         onStats(answer.stats);
         setMoving(false);
+        setPhase("idle");
         onBattle?.(answer.battle);
         return;
       } else {
         setShown({ refused: answer.message });
+        setPhase("failure");
         onRefresh();
         void readBag();
+        await react("failure");
       }
       setMoving(false);
     } catch {
@@ -149,86 +147,94 @@ export default function ActivityScreen({
   };
 
   const found = shown && "found" in shown ? shown.found : undefined;
-  const seasonal = found ? found.itemId === activity.seasonal : false;
+  const spriteStyle = {
+    backgroundImage: `url(/activity/${activity.skill}-sprites.png)`,
+    backgroundPosition: `${(frame / 3) * 100}% ${(PHASE_ROW[phase] / 3) * 100}%`,
+    backgroundSize: "400% 400%",
+  };
 
   return (
     <div className="flex flex-col gap-3">
-      {/* ACT-1: action belongs below the shell's static location banner, in a stable stage. */}
-      <div data-testid="activity-stage" className="flex h-28 shrink-0 items-center justify-center rounded-2xl bg-card shadow-sm ring-1 ring-bark/10">
-        <img
-          data-testid={moving && frame !== null ? "motion" : "activity-pose"}
-          data-frame={moving && frame !== null ? frame + 1 : undefined}
-          src={animIcon(activity.frames[frame ?? 0]!)}
-          alt=""
-          width={80}
-          height={80}
-          className="h-20 w-20"
+      <div
+        data-testid="activity-stage"
+        className="relative flex h-40 shrink-0 items-end justify-center overflow-hidden rounded-2xl bg-card bg-cover bg-center shadow-sm ring-1 ring-bark/10"
+        style={{ backgroundImage: `url(/activity/${activity.skill}-stage.png)` }}
+      >
+        <div
+          data-testid="activity-sprite"
+          data-phase={phase}
+          data-frame={frame + 1}
+          role="img"
+          aria-label={`${SKILL_NAME[activity.skill]} character ${phase}`}
+          className="h-40 w-40 bg-no-repeat [image-rendering:pixelated]"
+          style={spriteStyle}
         />
+        {moving && <img data-testid="motion" src={animIcon(activity.frames[frame]!)} alt="" className="sr-only" />}
       </div>
 
-      {/* Rule 4: one steady button. */}
-      <button
-        type="button"
-        onClick={() => void go()}
-        disabled={disabled}
-        aria-describedby={blocked && !moving ? "act-blocked" : undefined}
-        className="flex h-16 min-h-11 w-full flex-col items-center justify-center rounded-2xl bg-peach-600 px-6 font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
-      >
-        <span className="text-xl">{moving ? activity.busy : activity.button}</span>
-        <span className="text-sm font-normal opacity-90">Costs {ACT_ENERGY} energy</span>
-      </button>
-      <p className="text-center text-sm text-bark/70">
-        {left} {activity.goes} left today
-        {skill && (
-          // docs/design/skills.md: the skill's level and chance.
-          <span data-testid="skill-line">
-            {" · "}
-            {SKILL_NAME[skill.skill]} Lv {skill.level} · {skill.chance}%
-          </span>
-        )}
-      </p>
-
-      {/* Rule 2: the latest find, once there has been a go. */}
-      <div className="min-h-20">
-        {found !== undefined && (
+      {skill && (
+        <section aria-label={`${SKILL_NAME[skill.skill]} progress`} className="rounded-xl bg-card px-3 py-2 shadow-sm ring-1 ring-bark/10">
+          <div className="mb-1 flex items-center justify-between text-sm font-semibold">
+            <span>{SKILL_NAME[skill.skill]} Lv {skill.level}</span>
+            <span className="tabular-nums text-bark/70">{skill.chance}%</span>
+          </div>
           <div
-            role="status"
-            data-testid="latest-find"
-            className={`flex min-h-20 items-center gap-3 rounded-2xl bg-card p-3 shadow-sm transition-opacity ${moving ? "opacity-50" : "result-in"} ${seasonal && !moving ? "find-glow ring-2 ring-orchard" : ""}`}
+            role="progressbar"
+            aria-label={`${SKILL_NAME[skill.skill]} skill progress`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={skill.chance}
+            className="h-2 overflow-hidden rounded-full bg-peach-100"
           >
-            {found ? (
-              <>
-                <img src={itemIcon(found.itemId)} alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-xl bg-peach-100" />
-                <span className="flex flex-col">
-                  <span className="text-sm text-bark/70">Latest find</span>
-                  <span className="font-rounded text-xl font-bold">
-                    {NAMES[found.itemId]} ×1
-                  </span>
-                  <span className="sr-only">{activity.found(NAMES[found.itemId]!)}</span>
-                  {seasonal && <span className="font-semibold text-orchard">Seasonal find!</span>}
-                </span>
-              </>
-            ) : (
-              <p className="w-full text-center text-lg font-semibold text-bark/80">{activity.miss}</p>
-            )}
+            <div className="h-full rounded-full bg-orchard transition-[width]" style={{ width: `${skill.chance}%` }} />
+          </div>
+        </section>
+      )}
+
+      <div className="grid grid-cols-2 gap-2" aria-label="Activity actions">
+        <button
+          type="button"
+          onClick={() => void go()}
+          disabled={disabled}
+          aria-describedby={blocked && !moving ? "act-blocked" : undefined}
+          className="col-span-2 flex min-h-16 flex-col items-center justify-center rounded-2xl bg-peach-600 px-4 font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
+        >
+          <span className="text-lg">{moving ? activity.busy : activity.button}</span>
+          <span className="text-sm font-normal opacity-90">{ACT_ENERGY} energy</span>
+        </button>
+      </div>
+
+      <section aria-labelledby="equipped-tool-title">
+        <h2 id="equipped-tool-title" className="mb-1 px-1 text-xs font-bold uppercase tracking-wide text-bark/60">Currently using</h2>
+        <button
+          type="button"
+          onClick={() => setToolPickerOpen(true)}
+          className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-card p-3 text-left shadow-sm ring-1 ring-bark/10 active:bg-peach-100"
+        >
+          <img src={itemIcon(activity.tool)} alt="" width={48} height={48} className="h-12 w-12 rounded-xl bg-peach-100 p-1" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-rounded text-lg font-bold">{hasTool ? activity.toolName : `No ${activity.toolName.toLowerCase()}`}</span>
+            <span className="block text-sm text-bark/65">Tap to choose a compatible tool</span>
+          </span>
+          <span aria-hidden="true" className="text-2xl text-peach-600">›</span>
+        </button>
+      </section>
+
+      <div data-testid="carry" className="sr-only">
+        <p>Tool: {hasTool ? activity.toolName : hasTool === false ? "none" : "…"}</p>
+        <p>In your bag: {inBag} {activity.bagWord}</p>
+      </div>
+
+      <div aria-live="polite" className="sr-only">
+        {found !== undefined && (
+          <div data-testid="latest-find" role="status">
+            {found ? <><img src={itemIcon(found.itemId)} alt="" />{activity.found(NAMES[found.itemId]!)}</> : activity.miss}
           </div>
         )}
-        {shown && "refused" in shown && (
-          <p role="status" className="flex min-h-20 items-center justify-center text-center font-semibold text-bark/80">
-            {shown.refused}
-          </p>
-        )}
       </div>
 
-      {/* Rule 3: what you carry. */}
-      <div data-testid="carry" className="text-sm text-bark/80">
-        <p>Tool: {hasTool ? activity.toolName : hasTool === false ? "none" : "…"}</p>
-        <p>
-          In your bag: {inBag} {activity.bagWord}
-        </p>
-      </div>
+      {shown && "refused" in shown && <p role="status" className="text-center text-sm font-semibold text-bark/80">{shown.refused}</p>}
 
-      {/* Rule 5: why you can't, and where to go. */}
       {blocked && !moving && !(shown && "refused" in shown) && (
         <div className="flex flex-col items-center gap-2 text-center">
           <p id="act-blocked" className="text-sm text-bark/80">
@@ -243,6 +249,23 @@ export default function ActivityScreen({
               {blocked === "tool" ? activity.giver.label : "Go to your farm"}
             </button>
           )}
+        </div>
+      )}
+
+      {toolPickerOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-bark/45 p-6" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && setToolPickerOpen(false)}>
+          <div role="dialog" aria-modal="true" aria-labelledby="tool-picker-title" className="w-full max-w-sm rounded-3xl bg-cream p-4 shadow-2xl">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 id="tool-picker-title" className="font-rounded text-xl font-bold">Choose a tool</h2>
+              <button type="button" aria-label="Close tool picker" onClick={() => setToolPickerOpen(false)} className="min-h-11 min-w-11 rounded-full text-2xl text-peach-600 active:bg-peach-100">×</button>
+            </div>
+            <button type="button" disabled={!hasTool} onClick={() => setToolPickerOpen(false)} className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-card p-3 text-left shadow-sm ring-2 ring-peach-600 disabled:opacity-50">
+              <img src={itemIcon(activity.tool)} alt="" width={48} height={48} className="h-12 w-12 rounded-xl bg-peach-100 p-1" />
+              <span className="flex-1 font-semibold">{activity.toolName}</span>
+              {hasTool && <span className="font-semibold text-orchard">Equipped</span>}
+            </button>
+            <p className="mt-3 text-center text-sm text-bark/65">More compatible tools are coming soon.</p>
+          </div>
         </div>
       )}
     </div>
