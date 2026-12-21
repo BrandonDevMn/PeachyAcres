@@ -310,7 +310,7 @@ describe("COMBAT-3, COMBAT-10: in the game", () => {
     render(<App />);
     await screen.findByTestId("battle-banner");
     await openPlace("Sleep");
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sleep" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sleep" }));
     await waitFor(() => expect(screen.queryByTestId("night")).not.toBeInTheDocument());
     expect(screen.queryByText("Can't reach the farm")).not.toBeInTheDocument();
     expect(screen.getByTestId("battle-banner")).toBeInTheDocument();

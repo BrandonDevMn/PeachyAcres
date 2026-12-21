@@ -124,12 +124,12 @@ describe("DS-15: no flash on return", () => {
 });
 
 describe("TIME-3, SLEEPUI-1: one date style", () => {
-  it("the Sleep pop-up says Spring · Day 2 · Year 1", async () => {
+  it("the Sleep page says Spring · Day 2 · Year 1", async () => {
     gameServer();
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     await openPlace("Sleep");
-    expect(screen.getByRole("dialog")).toHaveTextContent("Your energy and health fill up, and it becomes Spring · Day 2 · Year 1.");
+    expect(screen.getByRole("region", { name: "Ready for tomorrow?" })).toHaveTextContent("Your energy and health fill up, and it becomes Spring · Day 2 · Year 1.");
   });
 });
 

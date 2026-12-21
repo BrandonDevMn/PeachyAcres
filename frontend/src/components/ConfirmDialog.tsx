@@ -1,9 +1,7 @@
 import { useRef } from "react";
 import Sheet from "./Sheet";
 
-// A yes/no pop-up, shown as a sheet (DS-10): "Delete everything?" (ACCOUNT-12, tone
-// "danger") and "Sleep until tomorrow?" (docs/design/time.md, tone "normal"). Cancel, a tap outside, or
-// Escape all mean no.
+// A centered yes/no pop-up (DS-10). Cancel, a tap outside, or Escape all mean no.
 export default function ConfirmDialog({
   title,
   text,
@@ -25,7 +23,7 @@ export default function ConfirmDialog({
   notes?: readonly string[];
 }) {
   const danger = tone === "danger";
-  // Which way the sheet was closed decides what happens once it has slid away.
+  // Which way the pop-up was closed decides what happens once it has faded away.
   const confirmed = useRef(false);
 
   return (

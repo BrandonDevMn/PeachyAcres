@@ -48,7 +48,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   keeps its state. Tapping a tile goes there and closes the launcher. Tiles are 3 per row: the
   picture over the name. Four sections with headings, in this order:
   - **Activities:** Go fishing, Go mining, Go foraging (each opens this season's place);
-  - **Your farm:** Farm, Plots, Barns, Coops, Dogs, Sleep (the sleep sheet, SLEEPUI-1), Mail;
+  - **Your farm:** Farm, Plots, Barns, Coops, Dogs, Sleep (its own page, SLEEPUI-1), Mail;
   - **Town:** the townspeople in the town's order (TOWN-1), then the News Board;
   - **You:** Profile, Settings, Bag, Welcome, then Admin for admins only (ADMIN-2).
   Every tile reuses an existing picture: this season's place for the activities, the farm's own

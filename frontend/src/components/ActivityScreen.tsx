@@ -14,7 +14,6 @@ export const FRAME_MS = 250;
 export const MOTION_MS = 4 * FRAME_MS;
 export const CALM_MS = 300;
 
-const IDLE_FRAME_MS = 450;
 const REACTION_MS = 700;
 const NAMES: Record<string, string> = Object.fromEntries(ITEMS.map((i) => [i.id, i.name]));
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
@@ -76,11 +75,11 @@ export default function ActivityScreen({
   }, [items]);
 
   useEffect(() => {
-    if (prefersCalm()) {
+    if (prefersCalm() || phase === "idle") {
       setFrame(0);
       return;
     }
-    const timer = window.setInterval(() => setFrame((now) => (now + 1) % 4), phase === "idle" ? IDLE_FRAME_MS : FRAME_MS);
+    const timer = window.setInterval(() => setFrame((now) => (now + 1) % 4), FRAME_MS);
     return () => window.clearInterval(timer);
   }, [phase]);
 
@@ -166,7 +165,7 @@ export default function ActivityScreen({
           data-frame={frame + 1}
           role="img"
           aria-label={`${SKILL_NAME[activity.skill]} character ${phase}`}
-          className="h-40 w-40 bg-no-repeat [image-rendering:pixelated]"
+          className={`h-40 w-40 bg-no-repeat [image-rendering:pixelated] ${phase === "idle" ? "activity-idle-breathe" : ""}`}
           style={spriteStyle}
         />
         {moving && !prefersCalm() && <img data-testid="motion" src={animIcon(activity.frames[frame]!)} alt="" className="sr-only" />}

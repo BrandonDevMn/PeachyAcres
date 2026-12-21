@@ -68,16 +68,15 @@ describe("TIME-4, SHELL-14: the Sleep tile", () => {
   });
 });
 
-describe("SLEEPUI-1: the confirm sheet", () => {
-  it("names tomorrow; Not now closes it and nothing changes", async () => {
+describe("SLEEPUI-1: the sleep page", () => {
+  it("names tomorrow and waits for the action button", async () => {
     const server = fakeServer({ dayCount: 29 });
     await atFarm();
     await openPlace("Sleep");
-    const sheet = screen.getByRole("dialog", { name: "Sleep until tomorrow?" });
-    expect(sheet).toHaveTextContent("Your energy and health fill up, and it becomes Summer · Day 1 · Year 1.");
-    expect(within(sheet).getByRole("button", { name: "Sleep" }).className).toContain("bg-peach-600");
-    await userEvent.click(within(sheet).getByRole("button", { name: "Not now" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(within(bar()).getByRole("heading", { name: "Sleep" })).toBeInTheDocument();
+    const page = screen.getByRole("region", { name: "Ready for tomorrow?" });
+    expect(page).toHaveTextContent("Your energy and health fill up, and it becomes Summer · Day 1 · Year 1.");
+    expect(within(page).getByRole("button", { name: "Sleep" }).className).toContain("bg-peach-600");
     expect(screen.queryByTestId("night")).not.toBeInTheDocument();
     expect(server.sleeps).toBe(0);
   });
@@ -90,7 +89,7 @@ describe("SLEEPUI-2, SLEEPUI-3: the night, then the morning", () => {
     await atFarm();
     await openPlace("Sleep");
     const started = Date.now();
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sleep" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sleep" }));
     const night = await screen.findByTestId("night");
     expect(night.querySelectorAll(".star").length).toBeGreaterThan(10);
     expect(night.querySelector("img")?.getAttribute("src")).toBe("/icons/game-moon.png");
@@ -113,7 +112,7 @@ describe("SLEEPUI-2, SLEEPUI-3: the night, then the morning", () => {
     fakeServer({ failSleep: true });
     await atFarm();
     await openPlace("Sleep");
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sleep" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sleep" }));
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
     expect(screen.queryByTestId("night")).not.toBeInTheDocument();
   });
@@ -125,7 +124,7 @@ describe("SLEEPUI-3, TIME-6: a new month opens a new pond", () => {
     fakeServer({ dayCount: 29 });
     await atFarm();
     await openPlace("Sleep");
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sleep" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sleep" }));
     await userEvent.click(await screen.findByRole("button", { name: "Start the day" }));
     await openPlace("Welcome");
     await openPlace("Go fishing");
@@ -144,7 +143,7 @@ describe("SLEEPUI-2: Reduce Motion", () => {
     await atFarm();
     await openPlace("Sleep");
     const started = Date.now();
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sleep" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sleep" }));
     await screen.findByTestId("morning");
     expect(Date.now() - started).toBeLessThan(NIGHT_MS);
   });

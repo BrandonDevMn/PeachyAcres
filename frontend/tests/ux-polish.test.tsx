@@ -242,21 +242,24 @@ describe("DS-7: iOS-style slides", () => {
   });
 });
 
-describe("DS-10: pop-ups are sheets", () => {
-  it("slides up, and slides down before it goes away", async () => {
+describe("DS-10: pop-ups are centered", () => {
+  it("scales in at the center, and fades before it goes away", async () => {
     fakeServer();
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
-    await openPlace("Sleep");
-    const dialog = screen.getByRole("dialog");
+    await openPlace("Settings");
+    await userEvent.click(screen.getByRole("button", { name: "Delete my character" }));
+    const dialog = screen.getByRole("dialog", { name: "Delete everything?" });
     expect(dialog.className).toContain("sheet-panel");
     expect(screen.getByTestId("dialog-backdrop").className).toContain("sheet-backdrop");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Not now" }));
+    expect(screen.getByTestId("dialog-backdrop").className).toContain("items-center");
+    expect(dialog.className).toContain("rounded-3xl");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Keep playing" }));
     expect(screen.getByRole("dialog").className).toContain("closing");
     expect(screen.getByTestId("dialog-backdrop").className).toContain("closing");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(css).toMatch(/\.sheet-panel \{ animation: peachy-sheet-up/);
-    expect(css).toMatch(/\.sheet-panel\.closing \{ animation: peachy-sheet-down/);
+    expect(css).toMatch(/\.sheet-panel \{ animation: peachy-modal-in/);
+    expect(css).toMatch(/\.sheet-panel\.closing \{ animation: peachy-modal-out/);
   });
 });
 

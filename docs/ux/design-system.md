@@ -57,8 +57,8 @@ pieces below; screen docs name them instead of restyling them.
 
 ## Pieces
 
-- **DS-10** **Sheets** (`Sheet`, `ConfirmDialog`) slide up from the bottom over a
-  fading backdrop and slide down when closed. Tapping outside, Escape or the cancel button closes
+- **DS-10** **Pop-ups** (`Sheet`, `ConfirmDialog`) appear as centered rounded cards over a
+  fading backdrop and scale/fade away when closed. Tapping outside, Escape or the cancel button closes
   them and nothing happens. A dangerous action's button is red and says what it does ("Delete
   everything"), next to a safe one ("Keep playing").
 - **DS-11** **Toasts** (`Toasts`): one at a time, dropping in 12 points at the top of the content

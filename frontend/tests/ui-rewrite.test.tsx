@@ -237,12 +237,12 @@ describe("SHELL-14: the launcher", () => {
     expect(within(bar()).getByRole("heading", { name: "Shiverrock Tunnel" })).toBeInTheDocument();
   });
 
-  it("Sleep asks first, from anywhere", async () => {
+  it("Sleep opens its own page from anywhere", async () => {
     await atStart();
     await openPlace("Go fishing");
     await openPlace("Sleep");
-    expect(await screen.findByRole("dialog", { name: "Sleep until tomorrow?" })).toBeInTheDocument();
-    expect(within(bar()).getByRole("heading", { name: "Puddlewick Pond" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Ready for tomorrow?" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Sleep" })).toBeInTheDocument();
   });
 
   it("Admin only for admins, last in You", async () => {

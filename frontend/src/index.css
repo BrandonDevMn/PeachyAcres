@@ -108,13 +108,17 @@ img[src^="/icons/"] {
   from { opacity: 1; }
   to { opacity: 0; }
 }
-@keyframes peachy-sheet-up {
-  from { transform: translateY(100%); }
-  to { transform: none; }
+@keyframes peachy-modal-in {
+  from { transform: translateY(10px) scale(0.96); opacity: 0; }
+  to { transform: none; opacity: 1; }
 }
-@keyframes peachy-sheet-down {
-  from { transform: none; }
-  to { transform: translateY(100%); }
+@keyframes peachy-modal-out {
+  from { transform: none; opacity: 1; }
+  to { transform: translateY(6px) scale(0.97); opacity: 0; }
+}
+@keyframes peachy-idle-breathe {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(1px) scaleY(0.995); }
 }
 
 .screen-push { animation: peachy-push-in 0.35s cubic-bezier(0.32, 0.72, 0, 1) both; }
@@ -123,8 +127,12 @@ img[src^="/icons/"] {
 .screen-fade { animation: peachy-fade-in 0.15s ease-out both; }
 .sheet-backdrop { animation: peachy-fade-in 0.25s ease-out both; }
 .sheet-backdrop.closing { animation: peachy-fade-out 0.25s ease-in both; }
-.sheet-panel { animation: peachy-sheet-up 0.35s cubic-bezier(0.32, 0.72, 0, 1) both; }
-.sheet-panel.closing { animation: peachy-sheet-down 0.25s ease-in both; }
+.sheet-panel { animation: peachy-modal-in 0.25s cubic-bezier(0.32, 0.72, 0, 1) both; }
+.sheet-panel.closing { animation: peachy-modal-out 0.2s ease-in both; }
+.activity-idle-breathe {
+  animation: peachy-idle-breathe 2.4s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
 /* docs/ux/app-shell.md SHELL-14: the launcher fades in and out (it stays drawn while closed). */
 .launcher-fade { transition: opacity 0.2s ease-out; }
 
@@ -223,6 +231,9 @@ a:active {
   .pond-ripple {
     animation: none;
     opacity: 0;
+  }
+  .activity-idle-breathe {
+    animation: none;
   }
   .screen-push,
   .screen-pop,

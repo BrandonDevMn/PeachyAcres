@@ -35,7 +35,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/town-screens.md](ux/town-screens.md) | TOWNUI | A shop's card, Buy and Sell, choosing how many |
 | [ux/farm.md](ux/farm.md) | FARMUI | The farm page, Plots, the field grid and slot sheets |
 | [ux/battle.md](ux/battle.md) | BATTLEUI | The battle screen: layout, messages, buttons, the end card |
-| [ux/sleep.md](ux/sleep.md) | SLEEPUI | The sleep sheet, the night, the morning |
+| [ux/sleep.md](ux/sleep.md) | SLEEPUI | The sleep page, the night, the morning |
 | [ux/art.md](ux/art.md) | ART | Art folders, asking the user for art, importing a zip |
 
 ## Tech: how it's built

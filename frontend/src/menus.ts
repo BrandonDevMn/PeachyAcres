@@ -6,7 +6,7 @@ import type { Woodland } from "@shared/woodlands";
 // Every page, its name, picture and parent: docs/ux/app-shell.md (SHELL-1, SHELL-6). Pages the
 // launcher opens have no parent; deep pages go Back to theirs.
 
-export type Page = "empty-launcher" | "farm" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "timber" | "marnie" | "news" | "community" | "mailbox" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "dogs" | "battle" | "inventory" | "profile" | "settings" | "info";
+export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "timber" | "marnie" | "news" | "community" | "mailbox" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "dogs" | "battle" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   /** The title in the top bar. */
@@ -23,6 +23,7 @@ export const PAGES: Record<Page, PageConfig> = {
   "empty-launcher": { name: "Welcome", iconSrc: APP_ICON }, // SHELL-15
   // The farm page takes its name and picture from the player's farm; see farmMenu().
   farm: { name: "Your farm", iconSrc: "" },
+  sleep: { name: "Sleep", iconSrc: menuIcon("sleep") },
   // The pond, tunnel and woodland take this season's place's name and picture (docs/design/gathering.md).
   pond: { name: "Pond", iconSrc: menuIcon("fishing") },
   tunnel: { name: "Tunnel", iconSrc: menuIcon("mining") },

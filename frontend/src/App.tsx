@@ -33,7 +33,6 @@ import { fishingAt, foragingAt, miningAt } from "./activities";
 import { GILL_MCREEL, MARNIE_MCKEEPSAKE, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE, TIMBER_MCSTUMP, DAISY_MCMOO } from "./merchants";
 import { woodlandFor } from "@shared/woodlands";
 import { tunnelFor } from "@shared/tunnels";
-import ConfirmDialog from "./components/ConfirmDialog";
 import Toasts, { type Toast } from "./components/Toasts";
 import { Morning, Night } from "./components/SleepNight";
 import { dateFromDayCount, hudDate } from "./calendar";
@@ -94,17 +93,10 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [attempt, setAttempt] = useState(0);
   const [player, setPlayer] = useState<Character | null>(null);
   const [farm, setFarm] = useState<FarmProfile | null>(null);
-  // docs/design/time.md: sleeping at the farm. confirm (the sheet), night (the cover), morning (new date).
-  const [sleepStep, setSleepStep] = useState<null | "confirm" | "night" | GameDate>(null);
-  // docs/ux/sleep.md: the farm as the sleep sheet opens, for its warnings (every plot, docs/design/farming.md).
+  // docs/design/time.md: sleeping at the farm. The page starts the night cover, then morning shows the new date.
+  const [sleepStep, setSleepStep] = useState<null | "night" | GameDate>(null);
+  // docs/ux/sleep.md: the farm as the sleep page opens, for its warnings (every plot, docs/design/farming.md).
   const [sleepField, setSleepField] = useState<FarmCounts | null>(null);
-  const askToSleep = () => {
-    setSleepField(null);
-    setSleepStep("confirm");
-    getPlots()
-      .then((p) => setSleepField(Array.isArray(p?.plots) ? totalOf(p.plots) : null))
-      .catch(() => {});
-  };
   // docs/design/farming.md: the plot page that's open.
   const [plot, setPlot] = useState(1);
   // docs/design/animals.md: the barn and coop pages that are open.
@@ -255,6 +247,13 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     setPage(next);
   };
   const jump = (next: Page) => go(next, true);
+  const openSleep = () => {
+    setSleepField(null);
+    jump("sleep");
+    getPlots()
+      .then((p) => setSleepField(Array.isArray(p?.plots) ? totalOf(p.plots) : null))
+      .catch(() => {});
+  };
 
   // SHELL-10: the game reads the field and the backpack when it starts, so pages open complete. They
   // only decorate, so a failed read leaves them out instead of going offline.
@@ -369,7 +368,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         { id: "barns", label: "Barns", iconSrc: menuIcon("barns"), onClick: () => jump("barns") },
         { id: "coops", label: "Coops", iconSrc: menuIcon("coops"), onClick: () => jump("coops") },
         { id: "dogs", label: "Dogs", iconSrc: dogsMenuIcon(dogCoat), onClick: () => jump("dogs") },
-        { id: "sleep", label: "Sleep", iconSrc: menuIcon("sleep"), onClick: askToSleep },
+        { id: "sleep", label: "Sleep", iconSrc: menuIcon("sleep"), onClick: openSleep },
         { id: "mail", label: "Mail", iconSrc: menuIcon("mailbox"), onClick: () => jump("mailbox") },
       ],
     },
@@ -531,7 +530,27 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         </p>
       ) : (
         <section className="flex flex-col gap-3">
-          {page === "profile" ? (
+          {page === "sleep" ? (
+            <section aria-labelledby="sleep-page-title" className="flex flex-col items-center gap-4 rounded-2xl bg-card p-5 text-center shadow-sm">
+              <img src={menuIcon("sleep")} alt="" width={96} height={96} className="h-24 w-24 [image-rendering:pixelated]" />
+              <div>
+                <h2 id="sleep-page-title" className="font-rounded text-2xl font-bold">Ready for tomorrow?</h2>
+                <p className="mt-2 text-bark/80">
+                  Your energy and health fill up, and it becomes {hudDate(dateFromDayCount((player?.date?.dayCount ?? 0) + 1))}.
+                </p>
+              </div>
+              {sleepNotes(sleepField, player?.date).map((note) => (
+                <p key={note} data-testid="sleep-note" className="font-semibold text-peach-600">{note}</p>
+              ))}
+              <button
+                type="button"
+                onClick={() => void goToSleep()}
+                className="min-h-14 w-full rounded-2xl bg-peach-600 px-6 text-lg font-semibold text-white shadow-sm active:bg-peach-500"
+              >
+                Sleep
+              </button>
+            </section>
+          ) : page === "profile" ? (
             <>
               {/* BAG-6: the character card. */}
               <div data-testid="character-card" className="flex items-center gap-4 rounded-2xl bg-card p-4 shadow-sm">
@@ -786,25 +805,15 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         </section>
       )}
       </div>
-      {sleepStep === "confirm" && (
-        <ConfirmDialog
-          tone="normal"
-          title="Sleep until tomorrow?"
-          text={`Your energy and health fill up, and it becomes ${hudDate(dateFromDayCount((player?.date?.dayCount ?? 0) + 1))}.`}
-          notes={sleepNotes(sleepField, player?.date)}
-          confirmLabel="Sleep"
-          cancelLabel="Not now"
-          onConfirm={() => void goToSleep()}
-          onCancel={() => setSleepStep(null)}
-        />
-      )}
       {sleepStep === "night" && <Night onTap={() => wake.current?.()} />}
-      {sleepStep !== null && typeof sleepStep === "object" && <Morning date={sleepStep} onStart={() => setSleepStep(null)} />}
+      {sleepStep !== null && typeof sleepStep === "object" && (
+        <Morning date={sleepStep} onStart={() => { setSleepStep(null); jump("farm"); }} />
+      )}
     </AppShell>
   );
 }
 
-/** docs/ux/sleep.md: what the sleep sheet warns about, from the field (nothing if unread). */
+/** docs/ux/sleep.md: what the sleep page warns about, from the field (nothing if unread). */
 export function sleepNotes(farm: FarmCounts | null, date: GameDate | undefined): string[] {
   if (!farm) return [];
   const notes: string[] = [];

@@ -93,12 +93,11 @@ describe("SLEEPUI-1: before you sleep", () => {
     expect(sleepNotes(countsOf([growing(1, { ripe: true })]), day(30))).toEqual([]);
   });
 
-  it("show on the sleep sheet", async () => {
+  it("show on the sleep page", async () => {
     sleepServer({ dayCount: 29, slots: [growing(1)] });
     await atFarm();
     await openPlace("Sleep");
-    const dialog = screen.getByRole("dialog");
-    await waitFor(() => expect(within(dialog).getAllByTestId("confirm-note").map((n) => n.textContent)).toEqual([
+    await waitFor(() => expect(screen.getAllByTestId("sleep-note").map((n) => n.textContent)).toEqual([
       "1 crop still needs water today.",
       "Tomorrow is a new season. Crops that aren't ripe will wither.",
     ]));
@@ -146,7 +145,7 @@ describe("SLEEPUI-2: tap to wake", () => {
     await atFarm();
     server.release = new Promise((r) => (release = r));
     await openPlace("Sleep");
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sleep" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sleep" }));
     const night = await screen.findByTestId("night");
     const started = Date.now();
     await userEvent.click(night);
