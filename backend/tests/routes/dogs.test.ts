@@ -4,7 +4,7 @@ import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/056-cavaliers.md, AC-1 to AC-3 (server side). Dice are raw: a d100 of N is N - 1.
+// Covers docs/design/dogs.md (server side). Dice are raw: a d100 of N is N - 1.
 
 let owners = 0;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- answers are checked field by field
@@ -34,7 +34,7 @@ const qty = async (farmId: string, itemId: string) =>
   (await env.DB.prepare("select quantity from inventory where farm_id = ? and item_id = ?").bind(farmId, itemId).first<{ quantity: number }>())?.quantity ?? 0;
 const energyOf = async (farmId: string) => (await env.DB.prepare("select energy from characters where farm_id = ?").bind(farmId).first<{ energy: number }>())!.energy;
 
-describe("AC-1: Walter builds dog beds", () => {
+describe("DOG-1: Walter builds dog beds", () => {
   it("50 Oak Wood + 50 Gold, then double; in order; short says what's missing", async () => {
     const app = createApp(() => NOW, picks(0));
     const { cookie, farmId } = await owner({ items: { "oak-wood": 150, gold: 120 } });
@@ -60,7 +60,7 @@ describe("AC-1: Walter builds dog beds", () => {
   });
 });
 
-describe("AC-2: Daisy sells Cavaliers", () => {
+describe("DOG-2, DOG-3: Daisy sells Cavaliers", () => {
   it("200 Gold into the first empty bed, the chosen coat, a name from the list", async () => {
     const app = createApp(() => NOW, picks(3));
     const { cookie, farmId } = await owner({ items: { gold: 450 }, beds: 2 });
@@ -106,7 +106,7 @@ describe("AC-2: Daisy sells Cavaliers", () => {
   });
 });
 
-describe("AC-3: adventures", () => {
+describe("DOG-4, DOG-5: adventures", () => {
   it("one dog: 5 energy, a find on 51+ (here Stone), 1 Ranching XP; once a day", async () => {
     const app = createApp(() => NOW, picks(50, 1));
     const { cookie, farmId } = await owner({ beds: 1 });

@@ -5,7 +5,7 @@ import { animalIcon } from "../icons";
 import { DAISY_COWS } from "../merchants";
 import type { Toast } from "./Toasts";
 
-// Daisy McMoo's animals, shown on her page under her shop: cows (docs/specs/048-livestock.md,
+// Daisy McMoo's animals, shown on her page under her shop: cows (docs/design/animals.md,
 // 250 Gold) and chickens (050-chicken-coops.md, 100 Gold), each into the first open slot.
 
 export const COW_PRICE = 250;

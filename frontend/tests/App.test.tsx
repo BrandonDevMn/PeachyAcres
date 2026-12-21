@@ -128,7 +128,7 @@ describe("AC-6: offline", () => {
     // then the Crossroads reads the field and the backpack (docs/ux/design-system.md), and the app asks
     // whether a battle is going on (docs/design/combat.md) and how many letters wait (docs/design/community.md), and
     // (bug 2026-12-19) the barns and coops, so the farm opens complete, (docs/design/skills.md) the skills, and
-    // (spec 056) the dogs.
+    // (docs/design/dogs.md) the dogs.
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(13));
   });
 });

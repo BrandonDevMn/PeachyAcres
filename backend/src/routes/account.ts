@@ -20,14 +20,14 @@ export function accountRoutes() {
       db.delete(mail).where(eq(mail.farmId, farmId)), // docs/design/community.md
       db.delete(fieldSlots).where(eq(fieldSlots.farmId, farmId)), // docs/design/farming.md
       db.delete(plotSlots).where(eq(plotSlots.farmId, farmId)), // docs/design/farming.md
-      db.delete(cows).where(eq(cows.farmId, farmId)), // spec 048
-      db.delete(chickens).where(eq(chickens.farmId, farmId)), // spec 050
-      db.delete(coopTroughs).where(eq(coopTroughs.farmId, farmId)), // spec 050
+      db.delete(cows).where(eq(cows.farmId, farmId)), // docs/design/animals.md
+      db.delete(chickens).where(eq(chickens.farmId, farmId)), // docs/design/animals.md
+      db.delete(coopTroughs).where(eq(coopTroughs.farmId, farmId)), // docs/design/animals.md
       db.delete(admins).where(eq(admins.farmId, farmId)), // spec 051 (the admin log keeps its copied names)
-      db.delete(troughs).where(eq(troughs.farmId, farmId)), // spec 048
+      db.delete(troughs).where(eq(troughs.farmId, farmId)), // docs/design/animals.md
       db.delete(skills).where(eq(skills.farmId, farmId)), // docs/design/skills.md
       db.delete(blackjackHands).where(eq(blackjackHands.farmId, farmId)), // spec 055
-      db.delete(dogs).where(eq(dogs.farmId, farmId)), // spec 056
+      db.delete(dogs).where(eq(dogs.farmId, farmId)), // docs/design/dogs.md
       db.delete(inventory).where(eq(inventory.farmId, farmId)),
       db.delete(farmProfiles).where(eq(farmProfiles.farmId, farmId)),
       db.delete(characters).where(eq(characters.farmId, farmId)),

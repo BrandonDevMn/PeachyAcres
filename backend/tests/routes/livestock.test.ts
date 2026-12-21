@@ -4,7 +4,7 @@ import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/048-livestock.md (server side). Gather dice: picks(...) answers each roll.
+// Covers docs/design/animals.md (server side). Gather dice: picks(...) answers each roll.
 
 let ranchers = 0;
 const appWith = (...dice: number[]) => createApp(() => NOW, picks(...(dice.length ? dice : [0])));
@@ -33,7 +33,7 @@ async function cowIn(farmId: string, barn: number, stall: number, name = "Bessie
   return id;
 }
 
-describe("Daisy McMoo's shop", () => {
+describe("TOWN-2: Daisy McMoo's shop", () => {
   it("a free Milk pail, feed for 1 Gold, and she buys milk for 20", async () => {
     const app = appWith();
     const { cookie, farmId } = await rancher({ items: { gold: 5, milk: 3 } });
@@ -54,7 +54,7 @@ describe("Daisy McMoo's shop", () => {
   });
 });
 
-describe("Buying a cow", () => {
+describe("ANIMAL-4: buying a cow", () => {
   it("250 Gold, into the first open stall, with a random name; the shape is pinned", async () => {
     const { cookie, farmId } = await rancher({ barns: 2, items: { gold: 600 } });
     await cowIn(farmId, 1, 1);
@@ -93,7 +93,7 @@ describe("Buying a cow", () => {
   });
 });
 
-describe("The trough and sleeping", () => {
+describe("ANIMAL-6, ANIMAL-7: the trough and sleeping", () => {
   it("filling takes 1 feed and 1 energy; a full trough is refused", async () => {
     const app = appWith();
     const { cookie, farmId } = await rancher({ items: { feed: 2 } });
@@ -139,7 +139,7 @@ describe("The trough and sleeping", () => {
   });
 });
 
-describe("Milking", () => {
+describe("ANIMAL-8: milking", () => {
   it("a fed cow gives milk on 51 or more, 1 energy, once a day", async () => {
     const { cookie, farmId } = await rancher({ items: { "milk-pail": 1 } });
     const cow = await cowIn(farmId, 1, 1, "Bessie", 3);
@@ -213,7 +213,7 @@ describe("Milking", () => {
   });
 });
 
-describe("Naming and moving", () => {
+describe("ANIMAL-5: naming and moving", () => {
   it("rename with docs/design/player.md's rules; names can repeat; only your own cow", async () => {
     const app = appWith();
     const { cookie, farmId } = await rancher();

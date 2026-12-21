@@ -57,17 +57,17 @@ export const characters = sqliteTable(
     // Plots owned, docs/design/farming.md and migrations/0011_plots.sql.
     plots: integer("plots").notNull().default(1),
     plotsMark: text("plots_mark"),
-    // Barns built, docs/specs/045-carpenter-and-barns.md and migrations/0013_barns.sql.
+    // Barns built, docs/design/animals.md and migrations/0013_barns.sql.
     barns: integer("barns").notNull().default(0),
     barnsMark: text("barns_mark"),
-    // Coops built, docs/specs/050-chicken-coops.md and migrations/0016_coops.sql.
+    // Coops built, docs/design/animals.md and migrations/0016_coops.sql.
     coops: integer("coops").notNull().default(0),
     coopsMark: text("coops_mark"),
     // docs/design/player.md: the character level; energy_max and health_max already include its bonus.
     level: integer("level").notNull().default(1),
     // Spec 055: the casino batch's mark, so a play's Gold moves only with its own energy.
     casinoMark: text("casino_mark"),
-    // Spec 056: dog beds built, and the build batch's mark.
+    // docs/design/dogs.md: dog beds built, and the build batch's mark.
     dogBeds: integer("dog_beds").notNull().default(0),
     dogBedsMark: text("dog_beds_mark"),
   },
@@ -192,7 +192,7 @@ export const mail = sqliteTable(
   (t) => [uniqueIndex("mail_one_per_week").on(t.farmId, t.weekStart)],
 );
 
-// Livestock, docs/specs/048-livestock.md and migrations/0014_livestock.sql.
+// Livestock, docs/design/animals.md and migrations/0014_livestock.sql.
 export const cows = sqliteTable(
   "cows",
   {
@@ -243,7 +243,7 @@ export const adminLog = sqliteTable("admin_log", {
   createdAt: integer("created_at").notNull(),
 });
 
-// Chicken coops, docs/specs/050-chicken-coops.md and migrations/0016_coops.sql.
+// Chicken coops, docs/design/animals.md and migrations/0016_coops.sql.
 export const chickens = sqliteTable(
   "chickens",
   {
@@ -305,7 +305,7 @@ export const blackjackHands = sqliteTable("blackjack_hands", {
   createdAt: integer("created_at").notNull(),
 });
 
-// Cavaliers, docs/specs/056-cavaliers.md and migrations/0020_dogs.sql. One dog per bed (a unique
+// Cavaliers, docs/design/dogs.md and migrations/0020_dogs.sql. One dog per bed (a unique
 // index in the migration).
 export const dogs = sqliteTable("dogs", {
   id: text("id").primaryKey(),

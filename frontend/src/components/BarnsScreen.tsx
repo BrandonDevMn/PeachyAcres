@@ -1,4 +1,7 @@
+import { balance } from "@shared/balance";
 import type { InventoryItem } from "@shared/items";
+
+const A = balance.animals;
 import type { BarnsResponse, CoopsResponse, PlayerStats } from "@shared/types";
 import { useEffect, useState } from "react";
 import { fillCoopTrough, fillTrough, gatherAll, gatherChicken, getBarns, getCoops, milkAll, milkCow, moveChicken, moveCow, nameChicken, nameCow } from "../api";
@@ -8,7 +11,7 @@ import NameField, { typedNameError } from "./NameField";
 import Sheet from "./Sheet";
 import type { Toast } from "./Toasts";
 
-// Farm buildings: barns with cows (specs 045 and 048) and coops with chickens (spec 050), one
+// Farm buildings: barns with cows (specs 045 and 048) and coops with chickens (docs/design/animals.md), one
 // pattern described twice by BARNS and COOPS below. The list on the farm, and one building's
 // page: collect all, the 4 slots, and the trough. Tapping an animal opens collect, Rename, Move.
 
@@ -92,7 +95,7 @@ export const BARNS: BuildingKind = {
   doneWord: "Milked today",
   readyWord: "Fed · ready to milk",
   collectAll: "Milk all",
-  collectOne: "Milk (1 energy)",
+  collectOne: `Milk (${A.collectEnergy} energy)`,
   productIcon: itemIcon("milk"),
   productName: "Milk",
   gotOne: "Fresh milk!",
@@ -100,7 +103,7 @@ export const BARNS: BuildingKind = {
   gotNone: "No milk this time.",
   allDone: "Everyone's been milked today.",
   troughFull: "Full: the cows eat tonight",
-  howTo: "Fill takes 1 feed and 1 energy. A fed cow gives milk half the time.",
+  howTo: `Fill takes ${A.troughFeed} feed and ${A.fillEnergy} energy. A fed cow gives milk half the time.`,
   read: async () => fromBarns(await getBarns()),
   normalize: fromBarns,
   collect: (id) => mapped(milkCow(id), (a) => ({ ...a, got: a.milked.map((m) => ({ id: m.cowId, yes: m.milk })) })) as Refusable<Collected>,
@@ -126,7 +129,7 @@ export const COOPS: BuildingKind = {
   doneWord: "Gathered today",
   readyWord: "Fed · ready to gather",
   collectAll: "Gather all",
-  collectOne: "Gather (1 energy)",
+  collectOne: `Gather (${A.collectEnergy} energy)`,
   productIcon: itemIcon("egg"),
   productName: "Egg",
   gotOne: "An egg!",
@@ -134,7 +137,7 @@ export const COOPS: BuildingKind = {
   gotNone: "No egg this time.",
   allDone: "Every egg's been gathered today.",
   troughFull: "Full: the chickens eat tonight",
-  howTo: "Fill takes 1 feed and 1 energy. A fed chicken lays an egg half the time.",
+  howTo: `Fill takes ${A.troughFeed} feed and ${A.fillEnergy} energy. A fed chicken lays an egg half the time.`,
   read: async () => fromCoops(await getCoops()),
   normalize: fromCoops,
   collect: (id) => mapped(gatherChicken(id), (a) => ({ ...a, got: a.gathered.map((g) => ({ id: g.chickenId, yes: g.egg })) })) as Refusable<Collected>,
@@ -402,10 +405,10 @@ export function BuildingScreen({
   );
 }
 
-/** Barns (spec 045), as before. */
+/** Barns (docs/design/animals.md), as before. */
 export const BarnsScreen = (props: { onOpen: (n: number) => void; onOffline: () => void }) => <BuildingsScreen kind={BARNS} {...props} />;
 export const BarnScreen = ({ barn, ...props }: { barn: number } & Omit<Parameters<typeof BuildingScreen>[0], "kind" | "n">) => (
   <BuildingScreen kind={BARNS} n={barn} {...props} />
 );
-/** A cow's state (spec 048), as before. */
+/** A cow's state (docs/design/animals.md), as before. */
 export const cowState = (cow: { fed: boolean; milkedToday: boolean }) => animalState(BARNS, { id: "", name: "", fed: cow.fed, done: cow.milkedToday });

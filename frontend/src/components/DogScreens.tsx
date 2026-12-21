@@ -9,7 +9,7 @@ import NameField, { typedNameError } from "./NameField";
 import Sheet from "./Sheet";
 import type { Toast } from "./Toasts";
 
-// Cavaliers, docs/specs/056-cavaliers.md: Daisy's Cavaliers (her shop page) and the farm's Dogs
+// Cavaliers, docs/design/dogs.md: Daisy's Cavaliers (her shop page) and the farm's Dogs
 // page. The server builds, sells, rolls and keeps everything; these show it in the user's words.
 
 const primary = "min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";

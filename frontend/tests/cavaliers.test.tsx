@@ -7,7 +7,7 @@ import CarpenterScreen from "../src/components/CarpenterScreen";
 import { DogShop, DogsScreen } from "../src/components/DogScreens";
 import { DOGS_SAY, dogsMenuIcon, fill } from "../src/dogs";
 
-// Covers docs/specs/056-cavaliers.md, AC-1, AC-2 and AC-4 (the app); AC-3's rules are the server's.
+// Covers docs/design/dogs.md (the app); AC-3's rules are the server's.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
@@ -30,7 +30,7 @@ function server(answers: Answers) {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("AC-1: Walter builds dog beds", () => {
+describe("DOG-1: Walter builds dog beds", () => {
   it("a Dog bed card with his words, 50 Oak Wood and 50 Gold, a confirm, then his built line", async () => {
     let built = false;
     server({
@@ -57,7 +57,7 @@ describe("AC-1: Walter builds dog beds", () => {
   });
 });
 
-describe("AC-2: Daisy sells Cavaliers", () => {
+describe("DOG-2: Daisy sells Cavaliers", () => {
   it("her line, the two coats, Buy, then her bought line with the name", async () => {
     let body = "";
     server({
@@ -112,7 +112,7 @@ describe("AC-2: Daisy sells Cavaliers", () => {
   });
 });
 
-describe("AC-4: the farm's Dogs", () => {
+describe("DOG-6: the farm's Dogs", () => {
   it("a Dogs row once there's a bed, with how many are ready, then the page", async () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
     server({

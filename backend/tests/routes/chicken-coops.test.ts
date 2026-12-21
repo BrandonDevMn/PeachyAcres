@@ -4,7 +4,7 @@ import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/050-chicken-coops.md (server side): the barn pattern, for coops and chickens.
+// Covers docs/design/animals.md (server side): the barn pattern, for coops and chickens.
 
 let farmers = 0;
 const appWith = (...dice: number[]) => createApp(() => NOW, picks(...(dice.length ? dice : [0])));
@@ -32,7 +32,7 @@ async function hen(farmId: string, coop: number, nest: number, name = "Nugget", 
   return id;
 }
 
-describe("Coops", () => {
+describe("ANIMAL-1, ANIMAL-3: coops", () => {
   it("start at none; the shape is pinned; Coop 1 costs 100 each even with barns (their own count)", async () => {
     const app = appWith();
     const { cookie, farmId } = await farmer({ coops: 0, barns: 3, items: { "oak-wood": 100, stone: 100, gold: 100 } });
@@ -52,7 +52,7 @@ describe("Coops", () => {
   });
 });
 
-describe("Chickens", () => {
+describe("ANIMAL-4: chickens", () => {
   it("100 Gold into the first open nest, with a random name", async () => {
     const { cookie } = await farmer({ items: { gold: 150 } });
     const body = await json(await call(appWith(1), "POST", "/api/v1/me/chickens", cookie));
@@ -72,7 +72,7 @@ describe("Chickens", () => {
   });
 });
 
-describe("Feeding and eggs", () => {
+describe("ANIMAL-6, ANIMAL-7, ANIMAL-8: feeding and eggs", () => {
   it("fill the coop trough; sleeping feeds the chickens there, not the cows; eggs on 51+ with the Milk pail", async () => {
     const app = appWith(50);
     const { cookie, farmId } = await farmer({ barns: 1, items: { feed: 1, "milk-pail": 1 } });
@@ -129,7 +129,7 @@ describe("Feeding and eggs", () => {
   });
 });
 
-describe("Naming and moving", () => {
+describe("ANIMAL-5: naming and moving", () => {
   it("rename and move between coops, like cows", async () => {
     const app = appWith();
     const { cookie, farmId } = await farmer({ coops: 2 });

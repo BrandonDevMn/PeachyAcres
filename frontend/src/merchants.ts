@@ -110,7 +110,7 @@ export const MARNIE_MCKEEPSAKE: Merchant = {
   thanks: "Every adventurer needs one! Bring me back a story.",
 };
 
-// Daisy McMoo, docs/specs/048-livestock.md. Every line is the user's (2026-12-19). Her cows are
+// Daisy McMoo, docs/design/animals.md. Every line is the user's (2026-12-19). Her cows are
 // sold on her page by CowShop, below this shop.
 export const DAISY_MCMOO: Merchant = {
   id: "daisy",
@@ -129,7 +129,7 @@ export const DAISY_MCMOO: Merchant = {
   thanks: "Every farmer needs a trusty milk pail. This one's on me!",
 };
 
-/** Daisy's words for cows (spec 048). */
+/** Daisy's words for cows (docs/design/animals.md). */
 export const DAISY_COWS = {
   bought: "Congratulations on your new moo-mate! Give her plenty of snacks and tell her I said hello.",
   full: "You're fresh out of moo-room! Pay Walter a visit and get another barn built.",

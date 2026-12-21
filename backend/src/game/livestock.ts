@@ -1,17 +1,18 @@
 import type { RandomInt } from "./character";
 import { STALLS } from "./barns";
 import { successFrom } from "./skills";
+import { balance } from "../shared/balance";
 
-// Livestock, docs/specs/048-livestock.md. Pure: no I/O. Every rule is the user's (2026-12-19).
+// Livestock, docs/design/animals.md. Pure: no I/O. The numbers are balance.animals.
 
 /** A cow costs 250 Gold at Daisy McMoo's. */
-export const COW_PRICE = 250;
+export const COW_PRICE = balance.animals.cowPrice;
 /** Filling a trough takes 1 feed and 1 energy; milking a cow takes 1 energy. */
-export const FILL_FEED = 1;
-export const FILL_ENERGY = 1;
-export const MILK_ENERGY = 1;
-/** The lowest d100 roll that gives milk from a fed cow (51 to 100: half the time). */
-export const MILK_FROM = 51;
+export const FILL_FEED = balance.animals.troughFeed;
+export const FILL_ENERGY = balance.animals.fillEnergy;
+export const MILK_ENERGY = balance.animals.collectEnergy;
+/** The lowest d100 roll that gives milk from a fed cow at Ranching level 1 (SKILL-4). */
+export const MILK_FROM = successFrom(1);
 
 /** The user's cow names; a new cow gets one at random. */
 export const COW_NAMES = [
@@ -24,7 +25,7 @@ export const cowName = (randomInt: RandomInt): string => COW_NAMES[randomInt(COW
 
 /** The first open stall: lowest barn, then lowest stall; null when every stall is taken. */
 export function firstOpenStall(barns: number, taken: readonly { barn: number; stall: number }[], only?: number): { barn: number; stall: number } | null {
-  // The same for coops and nests (spec 050): a building number and a slot from 1 to 4.
+  // The same for coops and nests (docs/design/animals.md): a building number and a slot from 1 to 4.
   for (let barn = 1; barn <= barns; barn++) {
     if (only !== undefined && barn !== only) continue;
     for (let stall = 1; stall <= STALLS; stall++) {
@@ -40,9 +41,9 @@ export function milkRoll(randomInt: RandomInt, fed: boolean, level = 1): { d100:
   return { d100, milk: fed && d100 >= successFrom(level) };
 }
 
-// Chicken coops, docs/specs/050-chicken-coops.md: a chicken costs 100 Gold; eggs use the same feed,
+// Chicken coops, docs/design/animals.md: a chicken costs 100 Gold; eggs use the same feed,
 // energy, roll and Milk pail as milk.
-export const CHICKEN_PRICE = 100;
+export const CHICKEN_PRICE = balance.animals.chickenPrice;
 
 /** The user's chicken names. */
 export const CHICKEN_NAMES = [

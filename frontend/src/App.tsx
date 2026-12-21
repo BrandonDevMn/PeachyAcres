@@ -112,13 +112,13 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   };
   // docs/design/farming.md: the plot page that's open.
   const [plot, setPlot] = useState(1);
-  // Spec 045: the barn page that's open, and how many barns (the Barns row shows from the first).
+  // docs/design/animals.md: the barn page that's open, and how many barns (the Barns row shows from the first).
   const [barn, setBarn] = useState(1);
   const [barnCount, setBarnCount] = useState(0);
-  // Spec 050: the same for coops.
+  // docs/design/animals.md: the same for coops.
   const [coop, setCoop] = useState(1);
   const [coopCount, setCoopCount] = useState(0);
-  // Spec 056: dog beds and how many dogs are ready, for the farm's Dogs row.
+  // docs/design/dogs.md: dog beds and how many dogs are ready, for the farm's Dogs row.
   const [dogBeds, setDogBeds] = useState<{ beds: number; dogs: number; ready: number; coat?: DogCoat }>({ beds: 0, dogs: 0, ready: 0 });
   // Spec 051: admins see the Admin panel; the player it has open.
   const [isAdmin, setIsAdmin] = useState(false);
@@ -301,7 +301,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   }, [status, page]);
 
   // docs/design/farming.md: the Farm page's Plots row counts every plot; a failed read leaves it plain.
-  // Spec 045: the Barns row shows once there is a barn. Read on the Crossroads too, so the farm
+  // docs/design/animals.md: the Barns row shows once there is a barn. Read on the Crossroads too, so the farm
   // opens complete (bug 2026-12-19).
   useEffect(() => {
     if (status !== "online" || (page !== "farm" && page !== "crossroads")) return;
@@ -715,13 +715,13 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 onOffline={goOffline}
                 onToast={showToast}
               />
-              {/* Spec 048: Daisy's cows, under her shop. */}
+              {/* docs/design/animals.md: Daisy's cows, under her shop. */}
               {page === "daisy" && (
                 <>
                   <CowShop onItems={showItems} onOffline={goOffline} onToast={showToast} />
-                  {/* Spec 050: chickens. */}
+                  {/* docs/design/animals.md: chickens. */}
                   <CowShop kind={CHICKENS} onItems={showItems} onOffline={goOffline} onToast={showToast} />
-                  {/* Spec 056: Cavaliers. */}
+                  {/* docs/design/dogs.md: Cavaliers. */}
                   <DogShop onItems={showItems} onOffline={goOffline} onToast={showToast} />
                 </>
               )}
@@ -836,7 +836,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                     onClick={() => go("plots")}
                   />
                 </li>
-                {/* Spec 045: Barns, once there is one. */}
+                {/* docs/design/animals.md: Barns, once there is one. */}
                 {barnCount > 0 && (
                   <li>
                     <MenuItemRow
@@ -847,7 +847,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                     />
                   </li>
                 )}
-                {/* Spec 050: Coops, once there is one. */}
+                {/* docs/design/animals.md: Coops, once there is one. */}
                 {coopCount > 0 && (
                   <li>
                     <MenuItemRow
@@ -858,7 +858,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                     />
                   </li>
                 )}
-                {/* Spec 056: Dogs, once there is a bed. */}
+                {/* docs/design/dogs.md: Dogs, once there is a bed. */}
                 {dogBeds.beds > 0 && (
                   <li>
                     <MenuItemRow

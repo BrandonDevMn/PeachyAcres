@@ -8,7 +8,7 @@ import { dogBedIcon, itemIcon, menuIcon, personIcon } from "../icons";
 import ConfirmDialog from "./ConfirmDialog";
 import type { Toast } from "./Toasts";
 
-// Walter McHammer builds barns (docs/specs/045-carpenter-and-barns.md), coops (050-chicken-
+// Walter McHammer builds barns (docs/design/animals.md), coops (050-chicken-
 // coops.md) and dog beds (056-cavaliers.md): his line, then the next of each with what it costs and
 // what you have; Build asks first. The server decides everything.
 
@@ -28,7 +28,7 @@ const BUILDS: readonly {
 }[] = [
   { Single: "Barn", about: "4 stalls and a feeding trough", icon: menuIcon("barns"), items: THREE, read: async () => { const b: BarnsResponse = await getBarns(); return { owned: b.barns.length, next: b.nextCost }; }, build: buildBarn },
   { Single: "Coop", about: "4 nest boxes and a feeding trough", icon: menuIcon("coops"), items: THREE, read: async () => { const c: CoopsResponse = await getCoops(); return { owned: c.coops.length, next: c.nextCost }; }, build: buildCoop },
-  // Spec 056: Walter's words are the user's.
+  // docs/design/dogs.md: Walter's words are the user's.
   { Single: "Dog bed", about: DOGS_SAY.walterShop, icon: dogBedIcon("empty"), items: ["oak-wood", "gold"], built: DOGS_SAY.walterBuilt, read: async () => { const d = await getDogs(); return { owned: d.beds.length, next: d.nextCost }; }, build: buildDogBed },
 ];
 const n = (x: number) => x.toLocaleString("en-US");

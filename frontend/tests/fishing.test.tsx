@@ -284,9 +284,9 @@ describe("ITEM-1: the trout in the inventory", () => {
       "sword",
       // docs/design/town.md.
       "bone", "serpent-scale", "tuft-of-fur",
-      // Spec 048.
+      // docs/design/animals.md.
       "milk-pail", "feed", "milk",
-      // Spec 050.
+      // docs/design/animals.md.
       "egg",
     ]);
   });

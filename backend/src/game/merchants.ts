@@ -14,7 +14,7 @@ export const STARTERS = { gill: "fishing-pole", rocky: "pickaxe", petunia: "wate
 
 /** What a seed costs at Petunia's (docs/design/town.md). */
 export const SEED_PRICE = balance.shops.seedPrice;
-/** What feed costs at Daisy's (spec 048). */
+/** What feed costs at Daisy's (docs/design/animals.md). */
 export const FEED_PRICE = balance.shops.feedPrice;
 
 /**

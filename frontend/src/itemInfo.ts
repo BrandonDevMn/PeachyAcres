@@ -23,7 +23,7 @@ export const CATEGORY_NAME: Record<Category | "all", string> = {
   seeds: "Seeds",
   crops: "Crops",
   medals: "Medals", // docs/design/community.md
-  animals: "Animals", // spec 048
+  animals: "Animals", // docs/design/animals.md
 };
 
 const TOOLS: Partial<Record<ItemId, string>> = {
@@ -32,7 +32,7 @@ const TOOLS: Partial<Record<ItemId, string>> = {
   "watering-can": "From Petunia McSprout",
   axe: "From Timber McStump",
   sword: "From Marnie McKeepsake", // docs/design/town.md
-  "milk-pail": "From Daisy McMoo", // spec 048
+  "milk-pail": "From Daisy McMoo", // docs/design/animals.md
 };
 
 /** Battle drops, docs/design/combat.md and 040-marnie-mckeepsake.md. */
@@ -66,9 +66,9 @@ export function originOf(bagId: BagItemId): string {
   const tool = TOOLS[id] ?? KEEPSAKES[id];
   if (tool) return tool;
   if (id === "trout") return "Caught at every season's pond";
-  if (id === "milk") return "From your cows. Daisy McMoo buys it"; // spec 048
+  if (id === "milk") return "From your cows. Daisy McMoo buys it"; // docs/design/animals.md
   if (id === "feed") return "Daisy McMoo sells it. 1 fills a trough";
-  if (id === "egg") return "From your chickens. Daisy McMoo buys it"; // spec 050
+  if (id === "egg") return "From your chickens. Daisy McMoo buys it"; // docs/design/animals.md
   const pond = PONDS.find((p) => p.fish === id);
   if (pond) return `Caught at ${pond.name} in ${month(pond.month)}`;
   if (id === "stone") return "Found in every season's tunnel";

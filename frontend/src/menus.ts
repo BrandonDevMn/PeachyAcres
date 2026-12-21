@@ -1,3 +1,4 @@
+import { balance } from "@shared/balance";
 import { ITEMS } from "@shared/items";
 import type { Pond } from "@shared/ponds";
 import type { Tunnel } from "@shared/tunnels";
@@ -135,7 +136,7 @@ export const MAILBOX: MenuInfo = {
   info: "Letters for you arrive here, like Bonnie's medals for a top-3 week. Open a letter and tap Take to put what's inside in your Bag.",
 };
 
-// Walter McHammer and barns, docs/specs/045-carpenter-and-barns.md.
+// Walter McHammer and barns, docs/design/animals.md.
 export const WALTER: MenuInfo = {
   name: "Walter McHammer",
   aboutLabel: "About Walter McHammer",
@@ -149,7 +150,7 @@ export const ADMIN: MenuInfo = {
   info: "Only admins see this. Look up any player, and add or remove items in their Bag. Every change is logged.",
 };
 
-// Daisy McMoo, docs/specs/048-livestock.md.
+// Daisy McMoo, docs/design/animals.md.
 export const DAISY: MenuInfo = {
   name: "Daisy McMoo",
   aboutLabel: "About Daisy McMoo",
@@ -162,7 +163,7 @@ export const BARNS: MenuInfo = {
   info: "Your barns, built by Walter McHammer in Peachyville. Each has 4 stalls and a feeding trough. Fill the trough with 1 feed before you sleep, and the cows in that barn can give milk the next day.",
 };
 
-// Chicken coops, docs/specs/050-chicken-coops.md.
+// Chicken coops, docs/design/animals.md.
 export const COOPS_INFO: MenuInfo = {
   name: "Coops",
   aboutLabel: "About Coops",
@@ -175,7 +176,7 @@ export function coopMenu(coop: number): PageConfig {
     info: {
       name: `Coop ${coop}`,
       aboutLabel: `About Coop ${coop}`,
-      info: `Coop ${coop} has 4 nest boxes and a feeding trough. Fill the trough before you sleep; a fed chicken lays an egg half the time when you gather the next day.`,
+      info: `Coop ${coop} has ${balance.animals.perBuilding} nest boxes and a feeding trough. Fill the trough before you sleep; a fed chicken lays an egg half the time when you gather the next day.`,
     },
     iconSrc: menuIcon("coops"),
     parent: "coops",
@@ -188,7 +189,7 @@ export function barnMenu(barn: number): PageConfig {
     info: {
       name: `Barn ${barn}`,
       aboutLabel: `About Barn ${barn}`,
-      info: `Barn ${barn} has 4 stalls and a feeding trough. Fill the trough before you sleep; a fed cow gives milk half the time when you milk her the next day.`,
+      info: `Barn ${barn} has ${balance.animals.perBuilding} stalls and a feeding trough. Fill the trough before you sleep; a fed cow gives milk half the time when you milk her the next day.`,
     },
     iconSrc: menuIcon("barns"),
     parent: "barns",
@@ -281,7 +282,7 @@ export const BLACKJACK_INFO: MenuInfo = {
   info: "Each hand costs 2 Gold and 5 energy. Get closer to 21 than the dealer without going over. Hit takes a card, Stand ends your turn; the dealer draws to 17. Higher wins 3 Gold; a tie goes to the dealer.",
 };
 
-// Cavaliers, docs/specs/056-cavaliers.md.
+// Cavaliers, docs/design/dogs.md.
 export const DOGS_INFO: MenuInfo = {
   name: "Dogs",
   aboutLabel: "About your dogs",
@@ -320,20 +321,20 @@ export const PAGES: Record<Page, PageConfig> = {
   community: { info: BONNIE_INFO, iconSrc: personIcon("bonnie"), parent: "peachyville" }, // docs/design/community.md
   mailbox: { info: MAILBOX, iconSrc: menuIcon("mailbox"), parent: "farm" }, // docs/design/community.md
   plots: { info: PLOTS, iconSrc: fieldIcon("soil"), parent: "farm" }, // docs/design/farming.md
-  walter: { info: WALTER, iconSrc: personIcon("walter"), parent: "peachyville" }, // spec 045
-  daisy: { info: DAISY, iconSrc: personIcon("daisy"), parent: "peachyville" }, // spec 048
+  walter: { info: WALTER, iconSrc: personIcon("walter"), parent: "peachyville" }, // docs/design/animals.md
+  daisy: { info: DAISY, iconSrc: personIcon("daisy"), parent: "peachyville" }, // docs/design/animals.md
   lola: { info: LOLA_INFO, iconSrc: personIcon("lola"), parent: "peachyville" }, // spec 055
-  dogs: { info: DOGS_INFO, iconSrc: menuIcon("dogs"), parent: "farm" }, // spec 056
+  dogs: { info: DOGS_INFO, iconSrc: menuIcon("dogs"), parent: "farm" }, // docs/design/dogs.md
   slots: { info: SLOTS_INFO, iconSrc: menuIcon("slots"), parent: "lola" },
   blackjack: { info: BLACKJACK_INFO, iconSrc: menuIcon("blackjack"), parent: "lola" },
   // Spec 051: the admin panel, for admins only.
   admin: { info: ADMIN, iconSrc: menuIcon("admin"), parent: "player" }, // spec 057: its own icon
   "admin-player": { info: { name: "Player", aboutLabel: "About this page", info: "One player's game data and Bag. Add or remove items below; every change is logged." }, iconSrc: menuIcon("settings"), parent: "admin" },
   "admin-log": { info: { name: "Recent changes", aboutLabel: "About Recent changes", info: "Every add and remove an admin has made, newest first. It can't be edited here." }, iconSrc: menuIcon("settings"), parent: "admin" },
-  barns: { info: BARNS, iconSrc: menuIcon("barns"), parent: "farm" }, // spec 045
-  coops: { info: COOPS_INFO, iconSrc: menuIcon("coops"), parent: "farm" }, // spec 050
+  barns: { info: BARNS, iconSrc: menuIcon("barns"), parent: "farm" }, // docs/design/animals.md
+  coops: { info: COOPS_INFO, iconSrc: menuIcon("coops"), parent: "farm" }, // docs/design/animals.md
   coop: { info: { name: "Coop", aboutLabel: "About this coop", info: "" }, iconSrc: menuIcon("coops"), parent: "coops" },
-  // Spec 045: a barn takes its name from its number; see barnMenu().
+  // docs/design/animals.md: a barn takes its name from its number; see barnMenu().
   barn: { info: { name: "Barn", aboutLabel: "About this barn", info: "" }, iconSrc: menuIcon("barns"), parent: "barns" },
   // docs/design/farming.md: a plot takes its name from its number; see plotMenu().
   plot: { info: { name: "Plot", aboutLabel: "About this plot", info: "" }, iconSrc: fieldIcon("soil"), parent: "plots" },
@@ -366,8 +367,8 @@ export const BACK_TO: Partial<Record<Page, { name: string; description: string; 
   peachyville: { name: "Peachyville", description: "Back to town", ariaLabel: "Back to Peachyville" },
   farm: { name: "Your farm", description: "Back to your farm", ariaLabel: "Back to your farm" }, // docs/design/community.md
   plots: { name: "Plots", description: "Back to your plots", ariaLabel: "Back to Plots" }, // docs/design/farming.md
-  barns: { name: "Barns", description: "Back to your barns", ariaLabel: "Back to Barns" }, // spec 045
+  barns: { name: "Barns", description: "Back to your barns", ariaLabel: "Back to Barns" }, // docs/design/animals.md
   admin: { name: "Admin", description: "Back to the players", ariaLabel: "Back to Admin" }, // spec 051
-  coops: { name: "Coops", description: "Back to your coops", ariaLabel: "Back to Coops" }, // spec 050
+  coops: { name: "Coops", description: "Back to your coops", ariaLabel: "Back to Coops" }, // docs/design/animals.md
   lola: { name: "Lola McLucky", description: "Back to the casino", ariaLabel: "Back to Lola McLucky" }, // spec 055
 };

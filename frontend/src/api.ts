@@ -107,7 +107,7 @@ export async function getBlackjack(): Promise<BlackjackHand | null> {
 export const dealBlackjack = async () => casinoAnswer<BlackjackPlayResponse>(await post("/me/casino/blackjack"), "Deal");
 export const moveBlackjack = async (move: BlackjackMoveRequest) => casinoAnswer<BlackjackPlayResponse>(await post("/me/casino/blackjack/moves", move), "Move");
 
-// Cavaliers, docs/specs/056-cavaliers.md.
+// Cavaliers, docs/design/dogs.md.
 
 export async function getDogs(): Promise<DogsResponse> {
   const res = await apiFetch("/me/dogs");
@@ -333,7 +333,7 @@ export const plantSlot = (slot: number, plot = 1) => fieldAction<PlantingRespons
 export const waterSlots = (slot?: number, plot = 1) => fieldAction<WateringResponse>("waterings", { ...(slot === undefined ? {} : { slot }), ...onPlot(plot) });
 export const harvestSlot = (slot: number, plot = 1) => fieldAction<HarvestResponse>("harvests", { slot, ...onPlot(plot) });
 
-// Barns, docs/specs/045-carpenter-and-barns.md.
+// Barns, docs/design/animals.md.
 
 export async function getBarns(): Promise<BarnsResponse> {
   const res = await apiFetch("/me/barns");
@@ -349,7 +349,7 @@ export async function buildBarn(barn: number): Promise<{ kind: "built"; answer: 
   return { kind: "built", answer: (await res.json()) as BarnBuildResponse };
 }
 
-// Livestock, docs/specs/048-livestock.md. A refusal (409) comes back as the server's words.
+// Livestock, docs/design/animals.md. A refusal (409) comes back as the server's words.
 
 type Answer<T> = { kind: "done"; answer: T } | { kind: "refused"; message: string };
 
@@ -370,7 +370,7 @@ export const milkCow = (cowId: string) => livestock<MilkingResponse>("/me/cows/m
 export const milkAll = (barn: number) => livestock<MilkingResponse>("/me/cows/milkings", { barn }, "Milking");
 export const fillTrough = (barn: number) => livestock<TroughFillResponse>("/me/barns/troughs", { barn }, "Filling the trough");
 
-// Chicken coops, docs/specs/050-chicken-coops.md: the same calls for coops and chickens.
+// Chicken coops, docs/design/animals.md: the same calls for coops and chickens.
 export async function getCoops(): Promise<CoopsResponse> {
   const res = await apiFetch("/me/coops");
   if (!res.ok) throw new Error(`Coops failed: ${res.status}`);

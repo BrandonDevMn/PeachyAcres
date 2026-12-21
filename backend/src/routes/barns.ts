@@ -202,7 +202,7 @@ export function buildingRoutes(k: Kind) {
     return c.json(view(k, farm));
   });
 
-  // Build the next one (spec 045 rule 2; spec 050 the same for coops, on their own count). The
+  // Build the next one (docs/design/animals.md; docs/design/animals.md the same for coops, on their own count). The
   // building first, only if all three are there and the count is still one less; then each item
   // goes, only if this request's mark is on the character.
   routes.post("/", async (c) => {
@@ -237,7 +237,7 @@ export function buildingRoutes(k: Kind) {
     return c.json({ ...view(k, (await farmOf(c, farmId, k))!), items: await backpack(c, farmId) }, 201);
   });
 
-  // Fill a trough with 1 feed, for 1 energy (spec 048). One full trough feeds every animal in the
+  // Fill a trough with 1 feed, for 1 energy (docs/design/animals.md). One full trough feeds every animal in the
   // building for the night; sleeping empties it.
   routes.post("/troughs", async (c) => {
     const input = await body<Record<string, unknown>>(c);
@@ -423,7 +423,7 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
   return routes;
 }
 
-/** Barns (spec 045). */
+/** Barns (docs/design/animals.md). */
 export const barnRoutes = () => buildingRoutes(BARN);
-/** Cows (spec 048). */
+/** Cows (docs/design/animals.md). */
 export const cowRoutes = (now: () => number, randomInt: RandomInt) => animalRoutes(BARN, "milkings", now, randomInt);

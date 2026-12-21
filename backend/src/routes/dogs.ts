@@ -12,7 +12,7 @@ import type { Dog, DogCoat, DogsResponse } from "../shared/types";
 import { statColumns } from "./energy-action";
 import { progressAfter, totalXp, xpStatement } from "./skills";
 
-// Cavaliers, docs/specs/056-cavaliers.md, at /api/v1/me/dogs. Walter builds the beds, Daisy sells
+// Cavaliers, docs/design/dogs.md, at /api/v1/me/dogs. Walter builds the beds, Daisy sells
 // the dogs, the farm's Dogs page sends them on adventures. Like barns (routes/barns.ts), every
 // change is one D1 batch whose later statements check a mark the first one wrote, so two taps at
 // once never charge twice.

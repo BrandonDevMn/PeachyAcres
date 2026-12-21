@@ -68,6 +68,26 @@ export const balance = {
     /** The most of one thing bought in one go. */
     maxPurchase: 99,
   },
+  /** docs/design/animals.md and docs/design/dogs.md */
+  animals: {
+    /** Barn 1 and Coop 1 each cost this much Oak Wood, Stone and Gold; each next one doubles all three. */
+    firstBuildingCost: 100,
+    /** Animals in each barn (stalls) and each coop (nest boxes). */
+    perBuilding: 4,
+    /** Dog bed 1 costs this much Oak Wood and Gold; each next one doubles both. */
+    firstBedCost: 50,
+    /** Gold at Daisy McMoo's. */
+    cowPrice: 250,
+    chickenPrice: 100,
+    cavalierPrice: 200,
+    /** Filling a trough: feed used and energy spent. */
+    troughFeed: 1,
+    fillEnergy: 1,
+    /** Milking a cow or gathering from a chicken. */
+    collectEnergy: 1,
+    /** One dog adventure. */
+    adventureEnergy: 5,
+  },
   /** docs/design/community.md */
   community: {
     /** The first loop's goal for each item. */

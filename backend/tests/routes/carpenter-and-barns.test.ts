@@ -4,7 +4,7 @@ import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/045-carpenter-and-barns.md (server side).
+// Covers docs/design/animals.md (server side).
 
 const app = createApp(() => NOW);
 let builders = 0;
@@ -29,7 +29,7 @@ const bag = async (farmId: string) => {
 };
 const ENOUGH = { "oak-wood": 150, stone: 100, gold: 120, trout: 2 };
 
-describe("Barns", () => {
+describe("ANIMAL-1, ANIMAL-2: barns", () => {
   it("everyone starts with none; the shape is pinned", async () => {
     const { cookie } = await builder();
     const res = await call(app, "GET", "/api/v1/me/barns", cookie);

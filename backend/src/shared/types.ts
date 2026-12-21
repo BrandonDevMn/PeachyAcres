@@ -361,21 +361,21 @@ export type ErrorCode =
   | "already_watered"
   | "not_ripe"
   | "not_enough_gold"
-  // Spec 048.
+  // docs/design/animals.md.
   | "no_barn"
   | "barns_full"
   | "no_milk_pail"
   | "no_gold" // spec 055
   | "hand_open" // spec 055
   | "hand_over" // spec 055
-  | "no_bed" // spec 056
-  | "already_went" // spec 056
+  | "no_bed" // docs/design/dogs.md
+  | "already_went" // docs/design/dogs.md
   | "already_milked"
   | "already_full"
   | "no_feed"
   // Spec 051.
   | "forbidden"
-  // Spec 050.
+  // docs/design/animals.md.
   | "no_coop"
   | "coops_full"
   | "already_gathered";
@@ -480,9 +480,9 @@ export interface MailTakeResponse {
   items: import("./items").InventoryItem[];
 }
 
-// Barns, docs/specs/045-carpenter-and-barns.md.
+// Barns, docs/design/animals.md.
 
-/** A cow in a stall (spec 048). */
+/** A cow in a stall (docs/design/animals.md). */
 export interface Cow {
   id: string;
   name: string;
@@ -491,12 +491,12 @@ export interface Cow {
   milkedToday: boolean;
 }
 
-/** One barn (spec 045): 4 stalls and a trough. */
+/** One barn (docs/design/animals.md): 4 stalls and a trough. */
 export interface BarnView {
   barn: number;
-  /** Always 4 stalls; null is an empty stall, else the cow in it (spec 048). */
+  /** Always 4 stalls; null is an empty stall, else the cow in it (docs/design/animals.md). */
   stalls: (Cow | null)[];
-  /** Feed in the trough: 1 when full (spec 048), 0 when empty. */
+  /** Feed in the trough: 1 when full (docs/design/animals.md), 0 when empty. */
   trough: number;
 }
 
@@ -515,7 +515,7 @@ export interface BarnBuildResponse extends BarnsResponse {
   items: import("./items").InventoryItem[];
 }
 
-// Livestock, docs/specs/048-livestock.md. Every answer carries the barns as they are now.
+// Livestock, docs/design/animals.md. Every answer carries the barns as they are now.
 
 /** POST /api/v1/me/cows: buy a cow from Daisy (250 Gold); it goes in the first open stall. */
 export interface CowPurchaseResponse extends BarnsResponse {
@@ -630,7 +630,7 @@ export interface AdminLogResponse {
   entries: AdminLogEntry[];
 }
 
-// Chicken coops, docs/specs/050-chicken-coops.md: the barn pattern (specs 045 and 048) again.
+// Chicken coops, docs/design/animals.md: the barn pattern (specs 045 and 048) again.
 
 export interface Chicken {
   id: string;
@@ -774,7 +774,7 @@ export interface BlackjackMoveRequest {
   action: "hit" | "stand";
 }
 
-// Cavaliers, docs/specs/056-cavaliers.md.
+// Cavaliers, docs/design/dogs.md.
 
 export type DogCoat = "blenheim" | "black-tan";
 

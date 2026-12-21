@@ -1,15 +1,16 @@
-// Barns, docs/specs/045-carpenter-and-barns.md. Pure: no I/O. Every number is the user's
-// (2026-12-19).
+import { balance } from "../shared/balance";
+
+// Barns and coops, docs/design/animals.md. Pure: no I/O. The numbers are balance.animals.
 
 /** Stalls in every barn (animals come in a later spec). */
-export const STALLS = 4;
+export const STALLS = balance.animals.perBuilding;
 
 /** What a barn costs, by the item ids the Bag uses. */
 export type BarnCost = { "oak-wood": number; stone: number; gold: number };
 
 /** Barn N's cost: 100 Oak Wood, 100 Stone and 100 Gold for the first, each after doubling all three. */
 export function barnCost(barn: number): BarnCost {
-  const each = 100 * 2 ** (Math.max(1, barn) - 1);
+  const each = balance.animals.firstBuildingCost * 2 ** (Math.max(1, barn) - 1);
   return { "oak-wood": each, stone: each, gold: each };
 }
 

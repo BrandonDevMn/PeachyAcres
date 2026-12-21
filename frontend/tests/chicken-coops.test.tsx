@@ -12,7 +12,7 @@ import { categoryOf } from "../src/itemInfo";
 import { coopMenu } from "../src/menus";
 import { plotsOf } from "./helpers/fakePlots";
 
-// Covers docs/specs/050-chicken-coops.md (browser side): the barn pattern for coops and chickens.
+// Covers docs/design/animals.md (browser side): the barn pattern for coops and chickens.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 afterEach(() => vi.unstubAllGlobals());
@@ -44,14 +44,14 @@ function server({ coops = [] as CoopView[], barns = 0, items = [] as { itemId: s
     if (url === "/api/v1/me/battle") return Response.json({ battle: null });
     if (url === "/api/v1/me/barns") return Response.json({ barns: Array.from({ length: barns }, (_, i) => ({ barn: i + 1, stalls: [null, null, null, null], trough: 0 })), nextCost: COST(barns + 1) });
     if (url === "/api/v1/me/coops") return Response.json({ coops: list, nextCost: COST(list.length + 1) });
-    if (url === "/api/v1/me/dogs") return Response.json({ beds: [], nextCost: { "oak-wood": 50, gold: 50 } }); // spec 056
+    if (url === "/api/v1/me/dogs") return Response.json({ beds: [], nextCost: { "oak-wood": 50, gold: 50 } }); // docs/design/dogs.md
     throw new Error(`unexpected ${key}`);
   });
   vi.stubGlobal("fetch", fetch);
   return posts;
 }
 
-describe("Walter builds coops", () => {
+describe("ANIMAL-1: Walter builds coops", () => {
   it("a second card with its own cost; a confirm; his built line and a toast", async () => {
     const toast = vi.fn();
     const posts = server({
@@ -77,7 +77,7 @@ describe("Walter builds coops", () => {
   });
 });
 
-describe("Daisy sells chickens", () => {
+describe("ANIMAL-4, ANIMAL-10: Daisy sells chickens", () => {
   it("on her page under the cows; buying names where it went", async () => {
     const toast = vi.fn();
     server({
@@ -122,7 +122,7 @@ describe("Daisy sells chickens", () => {
   });
 });
 
-describe("A coop with chickens", () => {
+describe("ANIMAL-9: a coop with chickens", () => {
   const COOP = [coop(1, [hen("h1", "Nugget", { fed: true }), hen("h2", "Peep"), hen("h3", "Pip", { gatheredToday: true })]), coop(2, [])];
 
   it("nests, Gather all, the egg toast, the trough", async () => {
@@ -186,7 +186,7 @@ describe("A coop with chickens", () => {
   });
 });
 
-describe("Coops on the farm", () => {
+describe("ANIMAL-3: coops on the farm", () => {
   it("the row after Barns once you have one; the list and a coop's page", async () => {
     server({ coops: [coop(1, [hen("h1", "Nugget")])], barns: 1 });
     render(<App />);

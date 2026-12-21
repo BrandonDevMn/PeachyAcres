@@ -9,7 +9,7 @@ import { ALL_ICONS } from "../src/icons";
 import { WALTER, barnMenu } from "../src/menus";
 import { plotsOf } from "./helpers/fakePlots";
 
-// Covers docs/specs/045-carpenter-and-barns.md (browser side). The server decides costs and barns.
+// Covers docs/design/animals.md (browser side). The server decides costs and barns.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 afterEach(() => vi.unstubAllGlobals());
@@ -33,8 +33,8 @@ function server(fake: Fake = {}) {
     if (url === "/api/v1/me/plots") return Response.json(plotsOf([]));
     if (url === "/api/v1/me/mail") return Response.json({ letters: [] });
     if (url === "/api/v1/me/battle") return Response.json({ battle: null });
-    if (url === "/api/v1/me/coops") return Response.json({ coops: [], nextCost: cost(1) }); // spec 050
-    if (url === "/api/v1/me/dogs") return Response.json({ beds: [], nextCost: { "oak-wood": 50, gold: 50 } }); // spec 056
+    if (url === "/api/v1/me/coops") return Response.json({ coops: [], nextCost: cost(1) }); // docs/design/animals.md
+    if (url === "/api/v1/me/dogs") return Response.json({ beds: [], nextCost: { "oak-wood": 50, gold: 50 } }); // docs/design/dogs.md
     if (url === "/api/v1/me/barns" && !init?.method) {
       if (fake.barnsFail) return Promise.reject(new Error("down"));
       return Response.json({ barns: Array.from({ length: owned }, (_, i) => barn(i + 1)), nextCost: cost(owned + 1) });
@@ -56,7 +56,7 @@ function server(fake: Fake = {}) {
 
 const ENOUGH = { "oak-wood": 150, stone: 100, gold: 120 };
 
-describe("Walter McHammer", () => {
+describe("ANIMAL-1, ANIMAL-10: Walter McHammer", () => {
   it("a town tile after Bonnie; his page, bio and art", async () => {
     server({ items: ENOUGH });
     render(<App />);
@@ -130,7 +130,7 @@ describe("Walter McHammer", () => {
   });
 });
 
-describe("Barns on the farm", () => {
+describe("ANIMAL-3, ANIMAL-9: barns on the farm", () => {
   it("no Barns row until the first barn", async () => {
     server();
     render(<App />);
@@ -162,7 +162,7 @@ describe("Barns on the farm", () => {
     expect(stalls.querySelector("img")?.getAttribute("src")).toBe("/icons/barn-stall.png");
     expect(screen.getByRole("heading", { name: "Feeding trough" })).toBeInTheDocument();
     expect(screen.getByText("Empty")).toBeInTheDocument();
-    // Spec 048 replaced "Animals are coming soon." with how feeding works.
+    // docs/design/animals.md replaced "Animals are coming soon." with how feeding works.
     expect(screen.getByText("Fill takes 1 feed and 1 energy. A fed cow gives milk half the time.")).toBeInTheDocument();
     await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to Barns" }));
     expect(await screen.findByRole("list", { name: "Your barns" })).toBeInTheDocument();

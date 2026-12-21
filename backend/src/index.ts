@@ -106,12 +106,12 @@ export function createApp(
   me.route("/plots", plotRoutes()); // docs/design/farming.md
   me.route("/skills", skillRoutes()); // docs/design/skills.md
   me.route("/casino", casinoRoutes(now, randomInt)); // spec 055
-  me.route("/dogs", dogRoutes(now, randomInt)); // spec 056
-  me.route("/barns", barnRoutes()); // spec 045
-  me.route("/cows", cowRoutes(now, randomInt)); // spec 048
-  me.route("/daisy", merchantRoutes("daisy")); // spec 048
-  me.route("/coops", buildingRoutes(COOP)); // spec 050
-  me.route("/chickens", animalRoutes(COOP, "gatherings", now, randomInt)); // spec 050
+  me.route("/dogs", dogRoutes(now, randomInt)); // docs/design/dogs.md
+  me.route("/barns", barnRoutes()); // docs/design/animals.md
+  me.route("/cows", cowRoutes(now, randomInt)); // docs/design/animals.md
+  me.route("/daisy", merchantRoutes("daisy")); // docs/design/animals.md
+  me.route("/coops", buildingRoutes(COOP)); // docs/design/animals.md
+  me.route("/chickens", animalRoutes(COOP, "gatherings", now, randomInt)); // docs/design/animals.md
   v1.route("/me", me);
 
   // Spec 051: the admin panel. A session, the per-farm rate limit, then admins only (in adminRoutes).

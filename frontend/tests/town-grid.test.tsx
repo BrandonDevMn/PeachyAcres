@@ -36,8 +36,8 @@ describe("TOWNUI-1: Peachyville as a grid", () => {
       "Timber McStump, Buys wood and woodland finds",
       "Marnie McKeepsake, Buys battle keepsakes",
       "Bonnie McTogether, Weekly town goals and medals",
-      "Walter McHammer, Builds barns for your farm", // spec 045
-      "Daisy McMoo, Sells cows, buys milk", // spec 048
+      "Walter McHammer, Builds barns for your farm", // docs/design/animals.md
+      "Daisy McMoo, Sells cows, buys milk", // docs/design/animals.md
       "Lola McLucky, Runs the cozy casino", // spec 055
       "News Board, This month's blessing",
     ]);

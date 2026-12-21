@@ -1,14 +1,15 @@
 import type { RandomInt } from "./character";
 import { successFrom } from "./skills";
 import type { DogCoat } from "../shared/types";
+import { balance } from "../shared/balance";
 
-// Cavaliers, docs/specs/056-cavaliers.md. Pure: no I/O. Every number and name is the user's
-// (2026-12-19).
+// Cavaliers, docs/design/dogs.md. Pure: no I/O. The names are the user's; the numbers are
+// balance.animals.
 
 /** Rule 2: a Cavalier at Daisy's. */
-export const DOG_PRICE = 200;
+export const DOG_PRICE = balance.animals.cavalierPrice;
 /** Rule 4: what one adventure costs. */
-export const ADVENTURE_ENERGY = 5;
+export const ADVENTURE_ENERGY = balance.animals.adventureEnergy;
 export const COATS: readonly DogCoat[] = ["blenheim", "black-tan"];
 /** Rule 4: what a dog can bring back, picked by a d3. */
 export const DOG_FINDS = ["oak-wood", "stone", "trout"] as const;
@@ -24,7 +25,7 @@ export const isCoat = (x: unknown): x is DogCoat => (COATS as readonly unknown[]
 
 /** Rule 1: bed N costs 50 Oak Wood and 50 Gold, doubling each time. */
 export function bedCost(bed: number): { "oak-wood": number; gold: number } {
-  const each = 50 * 2 ** (Math.max(1, bed) - 1);
+  const each = balance.animals.firstBedCost * 2 ** (Math.max(1, bed) - 1);
   return { "oak-wood": each, gold: each };
 }
 

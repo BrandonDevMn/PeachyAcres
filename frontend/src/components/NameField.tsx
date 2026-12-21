@@ -24,7 +24,7 @@ export default function NameField({
   label: string;
   value: string | null | undefined;
   onChange: (value: string) => void;
-  /** Fills the box with a suggestion; without it there's no dice (a cow's name, spec 048). */
+  /** Fills the box with a suggestion; without it there's no dice (a cow's name, docs/design/animals.md). */
   onDice?: () => void;
   diceLabel?: string;
   busy?: boolean;

@@ -42,11 +42,11 @@ describe("ITEM-1: items", () => {
       { id: "bone", name: "Bone" },
       { id: "serpent-scale", name: "Serpent Scale" },
       { id: "tuft-of-fur", name: "Tuft of Fur" },
-      // Spec 048.
+      // docs/design/animals.md.
       { id: "milk-pail", name: "Milk pail" },
       { id: "feed", name: "Feed" },
       { id: "milk", name: "Milk" },
-      // Spec 050.
+      // docs/design/animals.md.
       { id: "egg", name: "Egg" },
     ]);
   });

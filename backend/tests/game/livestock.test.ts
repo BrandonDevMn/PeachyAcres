@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { COW_NAMES, COW_PRICE, FILL_ENERGY, FILL_FEED, MILK_ENERGY, MILK_FROM, cowName, firstOpenStall, milkRoll } from "../../src/game/livestock";
 import { FEED_PRICE, MERCHANTS, STARTERS, stockFor } from "../../src/game/merchants";
 
-// Covers docs/specs/048-livestock.md (pure logic).
+// Covers docs/design/animals.md (pure logic).
 
-describe("The numbers", () => {
+describe("ANIMAL-4, ANIMAL-6, ANIMAL-8: the numbers", () => {
   it("are the user's", () => {
     expect([COW_PRICE, FILL_FEED, FILL_ENERGY, MILK_ENERGY, MILK_FROM, FEED_PRICE]).toEqual([250, 1, 1, 1, 51, 1]);
-    expect(MERCHANTS.daisy).toEqual({ milk: 20, egg: 10 }); // egg: spec 050
+    expect(MERCHANTS.daisy).toEqual({ milk: 20, egg: 10 }); // egg: docs/design/animals.md
     expect(STARTERS.daisy).toBe("milk-pail");
     expect(stockFor("daisy", "winturr")).toEqual([
       { itemId: "milk-pail", price: 0 },
@@ -22,7 +22,7 @@ describe("The numbers", () => {
   });
 });
 
-describe("Stalls", () => {
+describe("ANIMAL-3, ANIMAL-4: stalls", () => {
   it("the first open stall: lowest barn, then lowest stall", () => {
     expect(firstOpenStall(0, [])).toBeNull();
     expect(firstOpenStall(2, [])).toEqual({ barn: 1, stall: 1 });
@@ -38,7 +38,7 @@ describe("Stalls", () => {
   });
 });
 
-describe("Milk", () => {
+describe("ANIMAL-8: milk", () => {
   it("a fed cow on 51 or more; an unfed cow never", () => {
     expect(milkRoll(() => 50, true)).toEqual({ d100: 51, milk: true });
     expect(milkRoll(() => 49, true)).toEqual({ d100: 50, milk: false });

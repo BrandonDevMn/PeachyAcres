@@ -1,7 +1,7 @@
 import type { DogCoat } from "@shared/types";
 import { animalIcon, dogBedIcon, menuIcon } from "./icons";
 
-// Cavaliers, docs/specs/056-cavaliers.md. Every line is the user's (DOGS.md), verbatim; {name} and
+// Cavaliers, docs/design/dogs.md. Every line is the user's (DOGS.md), verbatim; {name} and
 // {item} are filled in.
 
 export const DOG_PRICE = 200;

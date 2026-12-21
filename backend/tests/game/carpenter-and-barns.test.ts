@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { STALLS, barnCost, shortfall } from "../../src/game/barns";
 
-// Covers docs/specs/045-carpenter-and-barns.md (pure logic).
+// Covers docs/design/animals.md (pure logic).
 
-describe("Barn costs", () => {
+describe("ANIMAL-1: barn costs", () => {
   it("100 Oak Wood, 100 Stone, 100 Gold, then double, no limit", () => {
     expect(barnCost(1)).toEqual({ "oak-wood": 100, stone: 100, gold: 100 });
     expect([2, 3, 4, 8].map((n) => barnCost(n).gold)).toEqual([200, 400, 800, 12800]);

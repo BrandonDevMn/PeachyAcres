@@ -1,0 +1,59 @@
+# Animals: barns, cows, coops, chickens
+
+Rule prefix: `ANIMAL` · Numbers: `balance.animals`, prices for milk and eggs `balance.shops.buys.daisy`
+· Code: `backend/src/game/barns.ts`, `game/livestock.ts`, `routes/barns.ts`, `routes/livestock.ts`,
+`frontend/src/components/CarpenterScreen.tsx`, `CowShop.tsx`, `BarnsScreen.tsx`,
+`frontend/src/carpenter.ts` and `merchants.ts` (Walter's and Daisy's words, verbatim; animal names
+in `game/livestock.ts`) · Dogs: [dogs.md](dogs.md) · Farm page: [ux/farm.md](../ux/farm.md)
+
+Walter McHammer builds barns and coops; Daisy McMoo sells cows and chickens and buys their milk and
+eggs. Animals eat from a trough at night and give something each day. Both are the user's
+characters.
+
+## Buildings
+
+- **ANIMAL-1** Walter builds barns and coops, counted separately. Barn 1 and Coop 1 each cost
+  `balance.animals.firstBuildingCost` Oak Wood, Stone and Gold; each next one of its kind doubles
+  all three; no limit. A confirm sheet first ("Build Barn N for {wood} Oak Wood, {stone} Stone and
+  {gold} Gold?"). Short of anything, the button is greyed out with what's missing ("You need {n} more
+  Stone").
+- **ANIMAL-2** Building takes the wood, stone and Gold and adds the building in one write; the
+  request names the building, so a repeated tap builds one and charges once.
+- **ANIMAL-3** Each barn has `perBuilding` stalls and each coop `perBuilding` nest boxes, and each
+  has one trough. Players start with none; the farm's Barns and Coops rows appear with the first.
+
+## Buying animals
+
+- **ANIMAL-4** Daisy sells a cow for `cowPrice` and a chicken for `chickenPrice` Gold, one at a
+  time, into the first open stall or nest (lowest building with room). No building: "Build a barn
+  first. Walter McHammer builds them." (coop likewise); all full: "Your barns are full." /
+  "Your coops are full." Animals aren't Bag items and can't be sold.
+- **ANIMAL-5** A new animal gets a random name from the user's list; it can be renamed any time
+  (PLAYER-4's rules; names can repeat). It can move, free, to another building of its kind with
+  room, keeping today's fed and collected state.
+
+## Feeding and collecting
+
+- **ANIMAL-6** Filling a trough takes `troughFeed` Feed from the Bag and `fillEnergy` energy;
+  filling a full trough is refused ("Already full").
+- **ANIMAL-7** Sleeping (TIME-5) marks every animal in a building with a full trough as fed for the
+  new day, and empties those troughs. An animal bought today can give tomorrow if its trough is
+  filled tonight.
+- **ANIMAL-8** Milking a cow or gathering from a chicken needs the Milk pail, costs `collectEnergy`
+  energy, works once per animal per day, and earns Ranching XP (SKILL-2). A fed animal gives 1 Milk
+  or 1 Egg on a d100 at the Ranching chance (SKILL-4); an unfed one never does. Energy is spent
+  either way. No monster roll. "Milk all" / "Gather all" per building does every animal not done
+  today, as far as energy goes.
+
+## Screens
+
+- **ANIMAL-9** A building's page: Milk all / Gather all, the stalls or nests (the animal's picture
+  and name, or "Empty stall" / "Empty nest", and whether it's been done today), and the trough
+  (Full or Empty) with Fill. Tapping an animal opens a sheet with Milk / Gather, Rename and Move.
+- **ANIMAL-10** Walter's page has a card per kind, "Build Barn N" and "Build Coop N" (and dog beds,
+  DOG). Daisy's page: her greeting, the free Milk pail, Feed with − / + (TOWNUI-4), the cow and
+  the chicken, each greyed with why (no building, full, Gold), and selling milk and eggs (TOWN-3).
+
+## Ideas / not now
+
+- Selling animals (no, for now: 2026-12-19).

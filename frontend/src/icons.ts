@@ -40,15 +40,15 @@ export const MENU_ICONS = [
   // docs/design/community.md.
   "community-center",
   "mailbox",
-  // Spec 045.
+  // docs/design/animals.md.
   "barns",
-  // Spec 050.
+  // docs/design/animals.md.
   "coops",
   // Spec 055.
   "casino",
   "slots",
   "blackjack",
-  // Spec 056.
+  // docs/design/dogs.md.
   "dogs",
   "dogs-black-tan",
   // Spec 057.
@@ -94,16 +94,16 @@ export type FieldIcon = (typeof FIELD_ICONS)[number];
 /** Item pictures that aren't one item each, docs/design/community.md: a medal's picture serves every tier. */
 export const EXTRA_ITEM_ICONS = ["gold-medal", "silver-medal", "bronze-medal", "letter"] as const;
 
-/** Inside a barn, docs/specs/045-carpenter-and-barns.md: an empty stall and the feeding trough. */
-export const BARN_ICONS = ["stall", "trough", "trough-full"] as const; // trough-full: spec 048
+/** Inside a barn, docs/design/animals.md: an empty stall and the feeding trough. */
+export const BARN_ICONS = ["stall", "trough", "trough-full"] as const; // trough-full: docs/design/animals.md
 
-/** Animals, docs/specs/048-livestock.md. */
-export const ANIMAL_ICONS = ["cow", "chicken", "cavalier", "cavalier-black-tan"] as const; // chicken: spec 050; Cavaliers: spec 056
-/** Dog beds, docs/specs/056-cavaliers.md: empty, or a Cavalier asleep in it. */
+/** Animals, docs/design/animals.md. */
+export const ANIMAL_ICONS = ["cow", "chicken", "cavalier", "cavalier-black-tan"] as const; // chicken: docs/design/animals.md; Cavaliers: docs/design/dogs.md
+/** Dog beds, docs/design/dogs.md: empty, or a Cavalier asleep in it. */
 export const DOGBED_ICONS = ["empty", "dog", "dog-black-tan"] as const;
 export type DogBedIcon = (typeof DOGBED_ICONS)[number];
 
-/** Inside a coop, docs/specs/050-chicken-coops.md. */
+/** Inside a coop, docs/design/animals.md. */
 export const COOP_ICONS = ["nest", "trough", "trough-full"] as const;
 export type CoopIcon = (typeof COOP_ICONS)[number];
 export type AnimalIcon = (typeof ANIMAL_ICONS)[number];
@@ -179,7 +179,7 @@ export const gameIcon = (id: GameIcon) => iconSrc(`game-${id}`);
 export const monthIcon = (id: MonthIcon) => iconSrc(`month-${id}`);
 export const statIcon = (id: StatIcon) => iconSrc(`stat-${id}`);
 export const skillPicture = (id: SkillIcon) => iconSrc(`skill-${id}`); // docs/design/skills.md
-export const dogBedIcon = (id: DogBedIcon) => iconSrc(`dogbed-${id}`); // spec 056
+export const dogBedIcon = (id: DogBedIcon) => iconSrc(`dogbed-${id}`); // docs/design/dogs.md
 export const barnIcon = (id: BarnIcon) => iconSrc(`barn-${id}`);
 export const animalIcon = (id: AnimalIcon) => iconSrc(`animal-${id}`);
 export const coopIcon = (id: CoopIcon) => iconSrc(`coop-${id}`);

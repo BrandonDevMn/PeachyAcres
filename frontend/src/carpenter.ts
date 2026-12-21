@@ -1,4 +1,4 @@
-// Walter McHammer, docs/specs/045-carpenter-and-barns.md. Every line is the user's (2026-12-19);
+// Walter McHammer, docs/design/animals.md. Every line is the user's (2026-12-19);
 // change the spec before changing the wording.
 
 export const WALTER_SAYS = {

@@ -188,11 +188,11 @@ describe("BAG-3: categories", () => {
       bone: ["Keepsakes", "From Rattlebones in the tunnels"],
       "serpent-scale": ["Keepsakes", "From the Pond Serpent at the ponds"],
       "tuft-of-fur": ["Keepsakes", "From Sasquatch in the woods"],
-      // Spec 048.
+      // docs/design/animals.md.
       "milk-pail": ["Tools", "From Daisy McMoo"],
       feed: ["Animals", "Daisy McMoo sells it. 1 fills a trough"],
       milk: ["Animals", "From your cows. Daisy McMoo buys it"],
-      egg: ["Animals", "From your chickens. Daisy McMoo buys it"], // spec 050
+      egg: ["Animals", "From your chickens. Daisy McMoo buys it"], // docs/design/animals.md
       "peach-seeds": ["Seeds", "Petunia sells these in Summer"],
       "pumpkin-seeds": ["Seeds", "Petunia sells these in Fall"],
       strawberry: ["Crops", "Grows in Spring"],

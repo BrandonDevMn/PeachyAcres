@@ -159,14 +159,14 @@ describe("BE-22: no personal data", () => {
       "day_count",
       "plots", // docs/design/farming.md
       "plots_mark", // docs/design/farming.md
-      "barns", // spec 045
-      "barns_mark", // spec 045
-      "coops", // spec 050
-      "coops_mark", // spec 050
+      "barns", // docs/design/animals.md
+      "barns_mark", // docs/design/animals.md
+      "coops", // docs/design/animals.md
+      "coops_mark", // docs/design/animals.md
       "level", // docs/design/player.md: a game stat, not personal data
       "casino_mark", // spec 055
-      "dog_beds", // spec 056
-      "dog_beds_mark", // spec 056
+      "dog_beds", // docs/design/dogs.md
+      "dog_beds_mark", // docs/design/dogs.md
     ]);
   });
 });

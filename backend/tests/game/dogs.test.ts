@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { ADVENTURE_ENERGY, COATS, DOG_FINDS, DOG_NAMES, DOG_PRICE, adventureRoll, bedCost, dogName, firstEmptyBed, isCoat } from "../../src/game/dogs";
 
-// Covers docs/specs/056-cavaliers.md, AC-1 to AC-3 (the pure rules).
+// Covers docs/design/dogs.md (the pure rules).
 
 const dice = (...values: number[]) => {
   let i = 0;
   return () => values[i++ % values.length]!;
 };
 
-describe("AC-1: dog beds", () => {
+describe("DOG-1: dog beds", () => {
   it("50 Oak Wood and 50 Gold, doubling", () => {
     expect([1, 2, 3].map(bedCost)).toEqual([
       { "oak-wood": 50, gold: 50 },
@@ -25,7 +25,7 @@ describe("AC-1: dog beds", () => {
   });
 });
 
-describe("AC-2: Cavaliers", () => {
+describe("DOG-2, DOG-3: Cavaliers", () => {
   it("200 Gold, two coats, the user's 30 names", () => {
     expect(DOG_PRICE).toBe(200);
     expect(COATS).toEqual(["blenheim", "black-tan"]);
@@ -37,7 +37,7 @@ describe("AC-2: Cavaliers", () => {
   });
 });
 
-describe("AC-3: adventures", () => {
+describe("DOG-4: adventures", () => {
   it("5 energy; 51+ finds at Ranching 1, then a d3: wood, stone, trout", () => {
     expect(ADVENTURE_ENERGY).toBe(5);
     expect(DOG_FINDS).toEqual(["oak-wood", "stone", "trout"]);

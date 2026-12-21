@@ -22,7 +22,7 @@ export function sleepRoutes() {
     // afterSleep() in game/sleep.ts describes.
     const db = getDb(c.env.DB);
     const farmId = c.get("farmId");
-    // Spec 048: in the same batch, every cow in a barn with a full trough is fed for the new day,
+    // docs/design/animals.md: in the same batch, every cow in a barn with a full trough is fed for the new day,
     // and those troughs empty.
     const [rows] = await db.batch([
       db
@@ -40,7 +40,7 @@ export function sleepRoutes() {
         .set({ fedDay: sql`(select ${characters.dayCount} from ${characters} where ${characters.farmId} = ${farmId})` })
         .where(and(eq(cows.farmId, farmId), sql`${cows.barn} in (select ${troughs.barn} from ${troughs} where ${troughs.farmId} = ${farmId} and ${troughs.full} = 1)`)),
       db.update(troughs).set({ full: 0 }).where(eq(troughs.farmId, farmId)),
-      // Spec 050: the same for chickens in coops.
+      // docs/design/animals.md: the same for chickens in coops.
       db
         .update(chickens)
         .set({ fedDay: sql`(select ${characters.dayCount} from ${characters} where ${characters.farmId} = ${farmId})` })

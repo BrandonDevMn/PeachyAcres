@@ -30,12 +30,12 @@ describe("BE-13: test database", () => {
       "battles", // docs/design/combat.md
       "blackjack_hands", // spec 055
       "characters",
-      "chickens", // spec 050
+      "chickens", // docs/design/animals.md
       "community_gifts", // docs/design/community.md
       "community_weeks", // docs/design/community.md
-      "coop_troughs", // spec 050
-      "cows", // spec 048
-      "dogs", // spec 056
+      "coop_troughs", // docs/design/animals.md
+      "cows", // docs/design/animals.md
+      "dogs", // docs/design/dogs.md
       "farm_profiles",
       "farms",
       "field_slots", // docs/design/farming.md
@@ -45,7 +45,7 @@ describe("BE-13: test database", () => {
       "plot_slots", // docs/design/farming.md
       "sessions",
       "skills", // docs/design/skills.md
-      "troughs", // spec 048
+      "troughs", // docs/design/animals.md
     ]);
   });
 });

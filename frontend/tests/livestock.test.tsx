@@ -10,7 +10,7 @@ import { DAISY } from "../src/menus";
 import { DAISY_COWS, DAISY_MCMOO } from "../src/merchants";
 import { plotsOf } from "./helpers/fakePlots";
 
-// Covers docs/specs/048-livestock.md (browser side). The server decides feeding, rolls and prices.
+// Covers docs/design/animals.md (browser side). The server decides feeding, rolls and prices.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 afterEach(() => vi.unstubAllGlobals());
@@ -47,8 +47,8 @@ function server(fake: Fake = {}) {
     if (url === "/api/v1/me/mail") return Response.json({ letters: [] });
     if (url === "/api/v1/me/battle") return Response.json({ battle: null });
     if (url === "/api/v1/me/barns") return Response.json({ barns, nextCost: COST });
-    if (url === "/api/v1/me/coops") return Response.json({ coops: [], nextCost: COST }); // spec 050
-    if (url === "/api/v1/me/dogs") return Response.json({ beds: [], nextCost: { "oak-wood": 50, gold: 50 } }); // spec 056
+    if (url === "/api/v1/me/coops") return Response.json({ coops: [], nextCost: COST }); // docs/design/animals.md
+    if (url === "/api/v1/me/dogs") return Response.json({ beds: [], nextCost: { "oak-wood": 50, gold: 50 } }); // docs/design/dogs.md
     if (url === "/api/v1/me/daisy") return Response.json({ prices: [{ itemId: "milk", price: 20 }], stock: [{ itemId: "milk-pail", price: 0 }, { itemId: "feed", price: 1 }] });
     throw new Error(`unexpected ${key}`);
   });
@@ -58,7 +58,7 @@ function server(fake: Fake = {}) {
 
 const refuse = (code: string, message: string) => () => Response.json({ error: { code, message } }, { status: 409 });
 
-describe("Daisy McMoo", () => {
+describe("ANIMAL-10, TOWN-6: Daisy McMoo", () => {
   it("a town tile; her shop sells the pail and feed, buys milk; cows below", async () => {
     server({ barns: [barn(1, [])], items: [{ itemId: "gold", quantity: 300 }, { itemId: "milk", quantity: 2 }] });
     render(<App />);
@@ -135,7 +135,7 @@ describe("Daisy McMoo", () => {
   });
 });
 
-describe("A barn with cows", () => {
+describe("ANIMAL-9: a barn with cows", () => {
   const BARN = [barn(1, [cow("c1", "Bessie", { fed: true }), cow("c2", "Mabel"), cow("c3", "Dottie", { milkedToday: true })]), barn(2, [])];
   const show = (fake: Fake = {}) => {
     const props = { onStats: vi.fn(), onItems: vi.fn(), onToast: vi.fn(), onOffline: vi.fn() };
@@ -266,7 +266,7 @@ describe("A barn with cows", () => {
   });
 });
 
-describe("The Bag", () => {
+describe("BAG-3: the Bag", () => {
   it("Milk and Feed in Animals; the Milk pail in Tools", async () => {
     const { categoryOf, buyerOf } = await import("../src/itemInfo");
     expect([categoryOf("milk"), categoryOf("feed"), categoryOf("milk-pail")]).toEqual(["animals", "animals", "tools"]);

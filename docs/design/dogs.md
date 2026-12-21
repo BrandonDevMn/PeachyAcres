@@ -1,0 +1,34 @@
+# Dogs: Cavaliers
+
+Rule prefix: `DOG` · Numbers: `balance.animals` · Code: `backend/src/game/dogs.ts`,
+`routes/dogs.ts`, `frontend/src/dogs.ts` (the user's names and lines, verbatim),
+`components/DogScreens.tsx`
+
+Cavalier King Charles Spaniels as farm dogs: Walter builds dog beds, Daisy sells Cavaliers, and
+once a day each dog can go on an adventure and may bring something back.
+
+## Rules
+
+- **DOG-1** Walter builds dog beds, one Cavalier per bed. Bed 1 costs `balance.animals.firstBedCost`
+  Oak Wood and Gold; each next bed doubles both; no limit. A confirm first; one write, a repeated
+  tap builds one (like ANIMAL-2). The farm's Dogs row appears with the first bed.
+- **DOG-2** Daisy sells a Cavalier for `cavalierPrice` Gold into the first empty bed; the player
+  picks the coat, Blenheim or Black and tan. With no empty bed, Daisy says no.
+- **DOG-3** A new dog gets a random name from the user's 30; rename any time (PLAYER-4's rules);
+  names can repeat.
+- **DOG-4** Each dog can go on one adventure per game day, for `adventureEnergy` energy, with the
+  result at once: a d100 at the Ranching chance (SKILL-4) finds something, then a d3 picks 1 Oak
+  Wood, 1 Stone or 1 Trout. Each dog sent earns Ranching XP. Too little energy or a dog that already
+  went is refused and nothing is taken.
+  *Why it costs energy:* free finds would undercut gathering (agreed 2026-12-19).
+  *Note:* the user's tired line ("You need 5 energy…") repeats `adventureEnergy`; change both
+  together.
+- **DOG-5** "Send all" sends every dog that hasn't gone today, as far as energy goes.
+- **DOG-6** The Dogs page lists each bed: the dog asleep in it (or the empty bed), its name, and "Go
+  on an adventure" or "Back from today's adventure"; Send all at the top; tap a dog's name to rename
+  it. The result shows one of the user's found or empty lines. The Dogs row's picture follows the
+  first dog's coat.
+
+## Ideas / not now
+
+- None yet.

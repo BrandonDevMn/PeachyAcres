@@ -40,11 +40,11 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
       env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'oak-wood', 2)").bind(farmId),
       env.DB.prepare("insert into community_gifts (id, week_start, farm_id, quantity, created_at) values (?, 0, ?, 1, 0)").bind(`gift-${farmId}`, farmId),
       env.DB.prepare("insert into mail (id, farm_id, week_start, place, item_id, quantity, created_at) values (?, ?, 0, 1, 'gold-medal-1', 1, 0)").bind(`letter-${farmId}`, farmId),
-      // Spec 048: a barn with a cow, and a milk pail.
+      // docs/design/animals.md: a barn with a cow, and a milk pail.
       env.DB.prepare("update characters set barns = 1 where farm_id = ?").bind(farmId),
       env.DB.prepare("insert into cows (id, farm_id, barn, stall, name, created_at) values (?, ?, 1, 1, 'Bessie', 0)").bind(`cow-${farmId}`, farmId),
       env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'milk-pail', 1)").bind(farmId),
-      // Spec 050: a coop with a chicken.
+      // docs/design/animals.md: a coop with a chicken.
       env.DB.prepare("update characters set coops = 1 where farm_id = ?").bind(farmId),
       env.DB.prepare("insert into chickens (id, farm_id, coop, nest, name, created_at) values (?, ?, 1, 1, 'Nugget', 0)").bind(`hen-${farmId}`, farmId),
     ]);
@@ -122,10 +122,10 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/marnie/purchases", a: "full", body: () => ({ itemId: "bone" }) },
   // docs/design/combat.md. A has no battle; B's must stay untouched.
   { method: "GET", path: "/api/v1/me/battle", a: "full" },
-  // Spec 045: building a barn spends only A's wood, stone and Gold.
+  // docs/design/animals.md: building a barn spends only A's wood, stone and Gold.
   { method: "GET", path: "/api/v1/me/barns", a: "full" },
   { method: "POST", path: "/api/v1/me/barns", a: "full", body: () => ({ barn: 1 }) },
-  // Spec 048: Daisy's shop, cows, milking and troughs touch only A's.
+  // docs/design/animals.md: Daisy's shop, cows, milking and troughs touch only A's.
   { method: "GET", path: "/api/v1/me/daisy", a: "full" },
   { method: "POST", path: "/api/v1/me/daisy/sales", a: "full", body: () => ({ itemId: "milk", quantity: 1 }) },
   { method: "POST", path: "/api/v1/me/daisy/purchases", a: "full", body: () => ({ itemId: "milk-pail" }) },
@@ -134,7 +134,7 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/cows/moves", a: "full", body: (_a, b) => ({ cowId: `cow-${b.farmId}`, barn: 1 }) },
   { method: "POST", path: "/api/v1/me/cows/milkings", a: "full", body: (_a, b) => ({ cowId: `cow-${b.farmId}` }) },
   { method: "POST", path: "/api/v1/me/barns/troughs", a: "full", body: () => ({ barn: 1 }) },
-  // Spec 056: A's dogs and beds only.
+  // docs/design/dogs.md: A's dogs and beds only.
   { method: "GET", path: "/api/v1/me/dogs", a: "full" },
   { method: "POST", path: "/api/v1/me/dogs/beds", a: "full", body: () => ({ bed: 1 }) },
   { method: "POST", path: "/api/v1/me/dogs", a: "full", body: () => ({ coat: "blenheim" }) },
@@ -147,7 +147,7 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/casino/blackjack/moves", a: "full", body: () => ({ handId: "x", turn: 0, action: "stand" }) },
   // docs/design/skills.md: skills are A's own.
   { method: "GET", path: "/api/v1/me/skills", a: "full" },
-  // Spec 050: coops and chickens touch only A's.
+  // docs/design/animals.md: coops and chickens touch only A's.
   { method: "GET", path: "/api/v1/me/coops", a: "full" },
   { method: "POST", path: "/api/v1/me/coops", a: "full", body: () => ({ coop: 1 }) },
   { method: "POST", path: "/api/v1/me/coops/troughs", a: "full", body: () => ({ coop: 1 }) },

@@ -10,15 +10,6 @@ Newest first. Format: what we chose, why, and what we rejected.
 - Claude's calls: no action history (nothing new stored); the details reuse the player's own
   views, read without side effects (withered crops aren't cleared by an admin looking).
 
-## 2026-12-19: Spec 056 Cavaliers
-
-- User: Walter builds dog beds, Daisy sells Cavaliers; adventures come back at once, cost 5
-  energy, find on 50% (Ranching chance), a d3 of Oak Wood, Stone or Trout; 1 bed = 1 dog; bed 50
-  Oak Wood + 50 Gold doubling, dog 200 Gold; Ranching XP; random names from their list, renamable.
-  Claude pushed back that free finds would undercut gathering (hence the energy cost).
-- Claude's calls: pick the coat at Daisy's; Send all as far as energy goes; the Dogs row picture
-  follows the first dog's coat.
-
 ## 2026-12-19: Spec 055 Lola McLucky's casino
 
 - User: a casino townsperson (Lola McLucky, their character and art) with Slots and Blackjack; a
@@ -29,30 +20,12 @@ Newest first. Format: what we chose, why, and what we rejected.
   alike); reel pictures are existing items (no new art); cards are drawn by the app; reaching 21
   stands at once; one open hand per player that survives a reload.
 
-## 2026-12-19: Spec 051 admin panel (and 050 coops, drafted)
+## 2026-12-19: Spec 051 admin panel
 
 - User: admins set on the server only (brandon04); Admin row at the bottom of the You page; see
   every player (names, pictures, stats, joined, last played) and their Bag; add/remove items;
-  every change logged with a page; removals confirm. Coops: Walter builds them (own price count),
-  Daisy sells chickens 100 Gold, eggs sell for 10, eggs use the Milk pail.
+  every change logged with a page; removals confirm.
 - Claude's calls (approved): items and medals by tier, 1 to 9,999, removal stops at 0; admin calls
   under /api/v1/admin, 403 for everyone else. Last played uses the sliding session's last use.
 
-## 2026-12-19: Specs 048 livestock and 049 edit your farm
-
-- User: Daisy McMoo (their character and art) sells cows 250 Gold, feed 1 Gold, a free milk pail,
-  buys milk; 1 feed fills a barn's trough (1 energy) and feeds every cow there for the night;
-  milking 1 energy, 50% if fed, 0% if not; Milk all per barn; random cow names, renamable, can
-  repeat; move cows freely keeping their state; no selling cows yet. Edit the farm from the
-  Farm page banner; Profile drops the farm name.
-- Claude's calls (approved): milk sells for 20 Gold "for now"; feeding resolves at sleep; d100
-  51+ like the gathers, no monsters while milking.
-
-## 2026-12-19: Spec 045 Walter McHammer and barns
-
-- User: a carpenter (Walter McHammer, the user's character and art) builds barns; 100 Oak Wood,
-  100 Stone, 100 Gold, doubling, no limit; Barns menu like Plots, hidden until the first barn;
-  4 stalls and a trough, empty for now; a confirm first.
-- Claude's calls (approved): the build names the barn so a repeated tap can't build two; greyed
-  with what's missing; stalls and trough get their own tables when animals are designed.
 
