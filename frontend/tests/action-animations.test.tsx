@@ -63,7 +63,8 @@ describe("DS-9, DS-12: Reduce Motion", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: /Swing your pickaxe/ })).toBeEnabled());
     await userEvent.click(screen.getByRole("button", { name: /Swing your pickaxe/ }));
     expect(screen.queryByTestId("motion")).not.toBeInTheDocument();
-    expect(await screen.findByText("Just dust. Try again.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId("activity-sprite")).toHaveAttribute("data-phase", "failure"));
+    expect(screen.queryByTestId("toast")).not.toBeInTheDocument();
   });
 });
 

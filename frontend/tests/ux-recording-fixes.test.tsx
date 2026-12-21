@@ -162,8 +162,8 @@ describe("ONBOARD-2: one title on the welcome", () => {
   });
 });
 
-describe("ACT-4: the last find stays while casting", () => {
-  it("dimmed during the next go, then replaced", async () => {
+describe("ACT-4: result toasts queue independently from the stage", () => {
+  it("keeps the action stage free of a persistent result card", async () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
     gameServer();
     render(<ActivityScreen activity={fishingAt(pondFor("sprong"))} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
@@ -173,8 +173,7 @@ describe("ACT-4: the last find stays while casting", () => {
     await screen.findByTestId("latest-find");
     await waitFor(() => expect(cast()).toBeEnabled());
     await userEvent.click(cast());
-    // Mid-cast: still there, dimmed.
-    expect(screen.getByTestId("latest-find").className).toContain("opacity-50");
-    await waitFor(() => expect(screen.getByTestId("latest-find").className).not.toContain("opacity-50"));
+    expect(screen.queryByTestId("latest-find")).not.toBeInTheDocument();
+    expect(screen.getByTestId("activity-sprite")).toHaveAttribute("data-phase", "action");
   });
 });

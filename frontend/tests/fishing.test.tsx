@@ -120,7 +120,7 @@ describe("ACT-1, ACT-2: the pond screen", () => {
     expect(screen.queryByTestId("scene-frame-2")).not.toBeInTheDocument();
     expect(pond.compareDocumentPosition(fishButton())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(fishButton()).toHaveTextContent("10 energy");
-    expect(fishButton().className).toContain("min-h-11");
+    expect(fishButton().className).toContain("min-h-16");
     expect(main).toContainElement(fishButton());
   });
 });
@@ -139,7 +139,7 @@ describe("ACT-4, GATHER-5: a cast", () => {
     expect(fishButton()).toHaveTextContent("Casting…");
     expect(await screen.findByText("You caught a Trout!", {}, { timeout: 3000 })).toBeInTheDocument();
     expect(Date.now() - started).toBeGreaterThanOrEqual(MOTION_MS - 50);
-    expect(screen.queryByTestId("motion")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByTestId("motion")).not.toBeInTheDocument());
     // No dice and no numbers anywhere.
     expect(screen.getByRole("main").textContent).not.toMatch(/74|rolled|then 3/);
     expect(document.querySelector("img[src*='game-d']")).toBeNull();
@@ -151,6 +151,7 @@ describe("ACT-4, GATHER-5: a cast", () => {
     reduceMotion(true);
     fakeServer({ rolls: [50] });
     await atPond();
+    await waitFor(() => expect(fishButton()).toBeEnabled());
     await userEvent.click(fishButton());
     expect(await screen.findByText("Nothing bit. Try again.")).toBeInTheDocument();
     expect(screen.getByRole("main").textContent).not.toContain("50");
@@ -248,9 +249,10 @@ describe("ITEM-1: the trout in the inventory", () => {
     await atPond();
     await userEvent.click(fishButton());
     await screen.findByText("You caught a Trout!");
+    await waitFor(() => expect(fishButton()).toBeEnabled());
     await userEvent.click(fishButton());
     await screen.findByText("You caught a Bloom Bass!");
-        await openPlace("Welcome");
+    await openPlace("Welcome");
     await openPlace("Bag");
     const tiles = await screen.findAllByRole("listitem");
     expect(tiles.map((t) => t.textContent)).toEqual([

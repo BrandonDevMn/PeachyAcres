@@ -61,31 +61,28 @@ describe("ACT-1: the cast plays below the static scene", () => {
   });
 });
 
-describe("ACT-4: the latest find", () => {
-  it("shows the icon, name and ×1; a trout is not a seasonal find", async () => {
+describe("ACT-4: result toasts", () => {
+  it("shows the icon, name and quantity", async () => {
     reduceMotion(true);
     activityServer([POLE]);
-    pond();
+    const onToast = vi.fn();
+    pond(100, { onToast });
     await waitFor(() => expect(castButton()).toBeEnabled());
     await userEvent.click(castButton());
-    const card = await screen.findByTestId("latest-find");
-    expect(card).toHaveTextContent("Trout ×1");
-    expect(card.querySelector("img")?.getAttribute("src")).toBe("/icons/item-trout.png");
-    expect(card).not.toHaveTextContent("Seasonal find!");
-    expect(card.className).not.toContain("find-glow");
+    await screen.findByTestId("latest-find");
+    expect(onToast).toHaveBeenCalledWith({ icon: "/icons/item-trout.png", text: "Trout", detail: "×1" });
   });
 
-  it("the place's own fish or jewel says Seasonal find! and glows once", async () => {
+  it("uses the same toast for a seasonal jewel", async () => {
     reduceMotion(true);
     activityServer([{ itemId: "pickaxe", quantity: 1 }], { itemId: "bloomstone", quantity: 1 });
-    render(<ActivityScreen activity={miningAt(tunnelFor("sprong"))} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
+    const onToast = vi.fn();
+    render(<ActivityScreen activity={miningAt(tunnelFor("sprong"))} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} onToast={onToast} />);
     const swing = () => screen.getByRole("button", { name: /Swing your pickaxe|Swinging/ });
     await waitFor(() => expect(swing()).toBeEnabled());
     await userEvent.click(swing());
-    const card = await screen.findByTestId("latest-find");
-    expect(card).toHaveTextContent("Bloomstone ×1");
-    expect(card).toHaveTextContent("Seasonal find!");
-    expect(card.className).toContain("find-glow");
+    await screen.findByTestId("latest-find");
+    expect(onToast).toHaveBeenCalledWith(expect.objectContaining({ text: "Bloomstone", detail: "×1" }));
   });
 
   it("the glow is off with Reduce Motion", () => {
@@ -126,25 +123,26 @@ describe("ACT-5: what you carry", () => {
   });
 });
 
-describe("ACT-2, ACT-3: one steady button", () => {
-  it("keeps its size in every state and says how many goes are left", async () => {
+describe("ACT-2, ACT-3: repeatable activity actions", () => {
+  it("keeps its size in every state and shows the energy cost", async () => {
     reduceMotion(true);
     activityServer([POLE]);
     pond(64);
-    expect(castButton().className).toContain("h-16"); // ACT-2: right under the banner
-    expect(castButton()).toHaveTextContent("Costs 10 energy");
-    expect(screen.getByText("6 casts left today")).toBeInTheDocument();
+    expect(castButton().className).toContain("min-h-16");
+    expect(castButton()).toHaveTextContent("10 energy");
+    expect(screen.queryByText(/casts left today/)).not.toBeInTheDocument();
     await waitFor(() => expect(castButton()).toBeEnabled());
     await userEvent.click(castButton());
     expect(castButton()).toHaveTextContent("Casting…");
-    expect(castButton().className).toContain("h-16");
+    expect(castButton().className).toContain("min-h-16");
     await screen.findByTestId("latest-find");
   });
 
-  it("mining says swings", () => {
+  it("mining uses energy as its only limit", () => {
     activityServer([]);
     render(<ActivityScreen activity={miningAt(tunnelFor("sprong"))} stats={stats(25)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
-    expect(screen.getByText("2 swings left today")).toBeInTheDocument();
+    expect(screen.queryByText(/swings left today/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Swing your pickaxe/ })).toHaveTextContent("10 energy");
   });
 });
 
@@ -154,7 +152,7 @@ describe("DS-14: what to do when you can't", () => {
     const onGo = vi.fn();
     pond(5, { onGo });
     expect(await screen.findByText("You're out of energy. Sleep at your farm to fill it up.")).toBeInTheDocument();
-    expect(screen.getByText("0 casts left today")).toBeInTheDocument();
+    expect(screen.queryByText(/casts left today/)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Go to your farm" }));
     expect(onGo).toHaveBeenCalledWith("farm");
   });
@@ -374,7 +372,7 @@ describe("DS-11, DS-12: toasts", () => {
     await openPlace("Go fishing");
     await waitFor(() => expect(castButton()).toBeEnabled());
     await userEvent.click(castButton());
-    expect(await screen.findByTestId("toast")).toHaveTextContent("+1 Trout");
+    expect(await screen.findByTestId("toast")).toHaveTextContent("Trout×1");
     await waitFor(() => expect(screen.queryByTestId("toast")).not.toBeInTheDocument(), { timeout: TOAST_MS + 1000 });
   });
 });

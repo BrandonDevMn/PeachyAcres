@@ -362,7 +362,7 @@ describe("DS-13: dense rows", () => {
 });
 
 describe("ACT-1, ACT-2: action screens", () => {
-  it("a static 120 pt banner, then a separate activity stage and button", async () => {
+  it("a static 120 pt banner, then a separate activity stage, progress and actions", async () => {
     await atStart();
     await openPlace("Go mining");
     const scene = screen.getByTestId("location-banner");
@@ -370,8 +370,11 @@ describe("ACT-1, ACT-2: action screens", () => {
     const stage = screen.getByTestId("activity-stage");
     const button = screen.getByRole("button", { name: /Swing your pickaxe/ });
     expect(scene.compareDocumentPosition(stage)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(stage.nextElementSibling).toBe(button);
-    expect(button.nextElementSibling).toHaveTextContent("8 swings left today");
+    const progress = screen.getByRole("progressbar", { name: "Mining skill progress" });
+    const actions = screen.getByLabelText("Activity actions");
+    expect(stage.nextElementSibling).toContainElement(progress);
+    expect(actions).toContainElement(button);
+    expect(progress.compareDocumentPosition(actions)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(button.compareDocumentPosition(screen.getByTestId("carry"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 });

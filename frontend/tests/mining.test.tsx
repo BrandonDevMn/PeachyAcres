@@ -116,8 +116,10 @@ describe("ACT-4, ACT-7: a swing", () => {
     await userEvent.click(mineButton());
     expect(await screen.findByText("You found a Bloomstone!")).toBeInTheDocument();
     expect(screen.getByRole("status").querySelector("img")?.getAttribute("src")).toBe("/icons/item-bloomstone.png");
+    await waitFor(() => expect(mineButton()).toBeEnabled());
     await userEvent.click(mineButton());
-    expect(await screen.findByText("Just dust. Try again.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId("activity-sprite")).toHaveAttribute("data-phase", "failure"));
+    expect(screen.queryByTestId("toast")).not.toHaveTextContent("Just dust");
   });
 
   it("greyed out: no pickaxe, or too tired; a refusal shows its message", async () => {

@@ -169,27 +169,29 @@ export default function ActivityScreen({
           className="h-40 w-40 bg-no-repeat [image-rendering:pixelated]"
           style={spriteStyle}
         />
-        {moving && <img data-testid="motion" src={animIcon(activity.frames[frame]!)} alt="" className="sr-only" />}
+        {moving && !prefersCalm() && <img data-testid="motion" src={animIcon(activity.frames[frame]!)} alt="" className="sr-only" />}
       </div>
 
-      {skill && (
-        <section aria-label={`${SKILL_NAME[skill.skill]} progress`} className="rounded-xl bg-card px-3 py-2 shadow-sm ring-1 ring-bark/10">
+      <section
+        data-testid="skill-line"
+        aria-label={`${SKILL_NAME[activity.skill]} progress`}
+        className="rounded-xl bg-card px-3 py-2 shadow-sm ring-1 ring-bark/10"
+      >
           <div className="mb-1 flex items-center justify-between text-sm font-semibold">
-            <span>{SKILL_NAME[skill.skill]} Lv {skill.level}</span>
-            <span className="tabular-nums text-bark/70">{skill.chance}%</span>
+            <span>{SKILL_NAME[activity.skill]} Lv {skill?.level ?? "—"} · </span>
+            <span className="tabular-nums text-bark/70">{skill?.chance ?? 0}%</span>
           </div>
           <div
             role="progressbar"
-            aria-label={`${SKILL_NAME[skill.skill]} skill progress`}
+            aria-label={`${SKILL_NAME[activity.skill]} skill progress`}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-valuenow={skill.chance}
+            aria-valuenow={skill?.chance ?? 0}
             className="h-2 overflow-hidden rounded-full bg-peach-100"
           >
-            <div className="h-full rounded-full bg-orchard transition-[width]" style={{ width: `${skill.chance}%` }} />
+            <div className="h-full rounded-full bg-orchard transition-[width]" style={{ width: `${skill?.chance ?? 0}%` }} />
           </div>
-        </section>
-      )}
+      </section>
 
       <div className="grid grid-cols-2 gap-2" aria-label="Activity actions">
         <button

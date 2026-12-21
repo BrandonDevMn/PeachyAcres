@@ -92,7 +92,7 @@ describe("SKILL-8, SKILL-9: action screens and the level-up toast", () => {
     const button = screen.getByRole("button", { name: /Swing your pickaxe/ });
     await waitFor(() => expect(button).toBeEnabled());
     await userEvent.click(button);
-    await screen.findByTestId("latest-find");
+    await screen.findByTestId("toast");
     await waitFor(() => expect(screen.getByTestId("skill-line")).toHaveTextContent("Mining Lv 2 · 51%"));
     expect(screen.getByTestId("toast")).toHaveTextContent("Mining level 2!");
   });
@@ -103,7 +103,7 @@ describe("SKILL-8, SKILL-9: action screens and the level-up toast", () => {
     const button = screen.getByRole("button", { name: /Swing your pickaxe/ });
     await waitFor(() => expect(button).toBeEnabled());
     await userEvent.click(button);
-    expect(await screen.findByTestId("toast")).toHaveTextContent("+1 Stone");
+    expect(await screen.findByTestId("toast")).toHaveTextContent("Stone×1");
   });
 });
 

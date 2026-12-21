@@ -83,9 +83,8 @@ describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
     await waitFor(() => expect(button).toBeEnabled());
     expect(screen.getByRole("progressbar", { name: "Foraging skill progress" })).toBeInTheDocument();
     await userEvent.click(button);
-    const card = await screen.findByTestId("latest-find");
-    expect(card).toHaveTextContent("Fairy Truffle ×1");
-    expect(card).toHaveTextContent("Seasonal find!");
+    const toast = await screen.findByTestId("toast");
+    expect(toast).toHaveTextContent("Fairy Truffle×1");
     expect(screen.getByTestId("carry")).toHaveTextContent("Tool: Axe");
     expect(screen.getByTestId("carry")).toHaveTextContent("In your bag: 1 wood and finds");
     expect(forages).toEqual([{ woodlandId: "blossomwood-grove" }]);
