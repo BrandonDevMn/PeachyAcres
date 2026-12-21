@@ -1,48 +1,87 @@
-# Farm page, Plots and the field
+# Your Farm, Plots and fields
 
 Rule prefix: `FARMUI` · Code: `frontend/src/components/FieldScreen.tsx`, `PlotsScreen.tsx`,
 `FarmEditSheet.tsx`, the farm page in `src/App.tsx` · Game rules:
-[design/farming.md](../design/farming.md), animals: [design/animals.md](../design/animals.md)
+[design/farming.md](../design/farming.md) · Related UX:
+[animals.md](animals.md), [dogs.md](dogs.md), [mail.md](mail.md), [sleep.md](sleep.md)
 
-The farm page is a banner and the farm's stats; Plots lists the plots, and each opens its field.
+“Your Farm” is a launcher section. Its pages use one compact pattern: title, illustrated banner,
+actions when the page has them, the page's complete content, and an add or buy control last.
 
-## Farm page
+## Shared page pattern
 
-- **FARMUI-1** The farm page (the launcher's Farm tile, titled with the farm's name) is the farm's
-  profile: the banner, then its stats: "Day {n} on the farm" (the day count + 1), plots owned
-  ("2 plots"), barns with their cows ("1 barn · 2 cows"), coops with their chickens, and dogs. A
-  stat the game couldn't read is left out. No rows: Plots, Barns, Coops, Dogs, Sleep and Mail are
-  launcher tiles (SHELL-14). The banner shows the farm's picture with a pencil
-  (PLAYER-8) and the season's line ("Strawberries grow in Spring" and the crop's description, or
-  "Winter: the ground is frozen" / "Nothing grows until Spring."), on a tint for the farm's look
-  (cottage green, tech dome blue-grey, swamp hut moss, desert oasis sand; unknown looks use the
-  cottage tint). The tint means nothing for the game.
-- **FARMUI-2** Plots lists each plot with its status ("{n} ripe", "{n} need water", "Growing" or
-  "Empty"), then "Buy Plot N" with its price and a confirm sheet; with too little Gold the row is
-  greyed out and says how much is needed. A plot's page is "Plot N" and goes back to Plots.
+- **FARMUI-1** The launcher section remains titled “Your Farm”. Its farm-profile tile is titled
+  with the farm's actual name instead of “Farm”; its picture remains the chosen farm picture.
+- **FARMUI-2** Every page in Your Farm has its page title above a 120-point, artwork-only banner.
+  Banners are detailed pixel-art scenes that fit the existing world. They contain no words,
+  controls or status. Different farmers may appear across the scenes.
+- **FARMUI-3** Actions sit immediately under the banner and scroll normally with the page; they are
+  not sticky. Two or more use a two-column wrapping grid. One action may use the full width.
+  Every control is at least 44 × 44 points.
+- **FARMUI-4** Bulk-action labels show both the number of targets and the total cost, when they have
+  either: “Water all · 14 crops · 14 energy”. A bulk action always remains visible. When there is
+  nothing to do or the full action cannot be afforded, it is disabled and its label states why:
+  “Harvest all · Nothing ready” or “Water all · Need 6 more energy”.
+- **FARMUI-5** Every bulk action asks for confirmation before it changes anything. The confirmation
+  names the complete effect and cost. A confirmed bulk action is all-or-nothing: it is offered only
+  when every eligible target can be processed. Individual actions remain available.
+- **FARMUI-6** Add and buy controls are not bulk actions. They appear after all existing page
+  content. Existing purchase and construction confirmations remain in force.
 
-## The field
+## Farm profile
 
-- **FARMUI-3** A 5 × 2 grid of slots with the crop pictures (soil, sprout, the plant after half its
-  days, ripe). Each slot has one badge so its state reads without colour (DS-18): none when empty;
-  a blue drop when it needs water today; a green check when watered; a gold star and a soft gold
-  ring when ripe. In Winter every slot shows frosted soil and a snowflake. Growing slots show
-  "{watered}/{days}".
-- **FARMUI-4** Tapping a slot opens its sheet:
-  - empty: "Plant {crop}", "You have {n} {seeds}" and Plant; with no seeds "Buy seeds from
-    Petunia" (goes there); in Winter "The ground is frozen until Spring." with Go fishing and Go
-    mining; planted late, a warning of the days left this season;
-  - growing: the crop, a progress bar "{n} of {days} days", and "Water ({energy} energy)" or
-    "Watered today. Come back tomorrow.";
-  - ripe: "{crop} is ready!" and Harvest.
-  The sheet closes after the action and the slot changes. If the Bag can't be read, Plant shows
-  without a count.
-- **FARMUI-5** Under the field, "Water all ({n} need water)" with "{energy} energy each", greyed out
-  with "Nothing needs water" when none do. With too little energy, Water all and the sheet's Water
-  are greyed out with "Out of energy. Sleep to fill it up."
-- **FARMUI-6** Plant, water and harvest show toasts ("+1 Strawberry", "−1 Strawberry seeds",
-  "Watered 3 plants", DS-11).
+- **FARMUI-7** The farm profile is titled with the farm's name. Its banner shows a farmer standing
+  proudly beside the farmhouse. The banner is not itself a control.
+- **FARMUI-8** “Edit farm” appears below the banner and opens the existing name-and-picture editor.
+  Below it are the farm stats: “Day {n} on the farm” (day count + 1), plots owned, barns and cows,
+  coops and chickens, and dogs. A stat the game could not read is omitted.
+- **FARMUI-9** Plots, Barns, Coops, Dogs, Mailbox and Sleep remain their own launcher tiles; the
+  farm profile does not duplicate them as navigation rows.
+
+## Plots page
+
+- **FARMUI-10** Plots is one consolidated page; there are no separate Plot N pages. Its fixed banner
+  shows a farmer hoeing the earth. Under it is one farm-wide action grid: “Plant all”, “Water all”
+  and “Harvest all”.
+- **FARMUI-11** Every owned plot is fully expanded on the same page, in plot-number order. Each
+  section is headed “Plot N” with a short status summary. Its 5 × 2 slot grid is always visible.
+  The compact grid must remain readable as the farm grows; the page scrolls normally.
+- **FARMUI-12** Each slot uses its crop picture (soil, sprout, larger plant after half its days,
+  ripe) and one non-colour state cue (DS-18): none when empty; blue drop when it needs water; green
+  check when watered; gold star and soft gold ring when ripe. In Winter, empty slots show frosted
+  soil and a snowflake. Growing slots show “{watered}/{days}”.
+- **FARMUI-13** Tapping an individual slot keeps the existing action sheet:
+  - empty: the seasonal crop, seed count and Plant; no seeds links to Petunia; Winter links to
+    fishing and mining; planting late includes the season-end warning;
+  - growing: crop progress and Water, or “Watered today. Come back tomorrow.”;
+  - ripe: “{crop} is ready!” and Harvest.
+  The sheet closes after a successful action and the slot changes.
+- **FARMUI-14** “Plant all” targets empty, plantable slots across all owned plots. It uses the
+  current season's seed and plants as many slots as available seeds allow; limited seeds are the
+  intentional exception to the all-or-nothing rule. It fills Plot 1 before Plot 2, and slots in
+  numeric order within each plot. It is disabled in Winter or when no seasonal seeds or empty
+  plantable slots exist. Its confirmation states the crop, number of slots and seeds consumed.
+- **FARMUI-15** “Water all” targets every crop that needs water across all owned plots. It is
+  disabled unless current energy covers the entire total. Its confirmation states the crop count
+  and total energy.
+- **FARMUI-16** “Harvest all” targets every ripe crop across all owned plots. It has no energy cost.
+  Its confirmation states the ripe-crop count. Results use the normal harvest rules for every
+  target and summarize everything added to the Bag.
+- **FARMUI-17** Bulk results update every affected plot, the HUD and Bag together, and show one
+  concise toast or result summary. Individual Plant, Water and Harvest retain their current toasts.
+- **FARMUI-18** “Buy Plot N” is the final row after all owned plots. It shows its price, is disabled
+  with the Gold shortfall in its label, and retains the confirmation dialog before purchase.
+
+## Accessibility and loading
+
+- **FARMUI-19** Banner images are decorative (`alt=""`). Page titles, action labels, plot headings,
+  slot labels and disabled reasons carry all meaning. Confirmation dialogs receive initial focus
+  and return focus to their trigger.
+- **FARMUI-20** A page may show cached content immediately, but bulk controls remain disabled until
+  the current slots, Bag and stats needed to calculate their complete effect are fresh. A failed
+  read never guesses a cost or target count.
 
 ## Ideas / not now
 
-- None yet.
+- Collapse or virtualize plots only if real farms demonstrate that fully expanded grids create an
+  unacceptable scroll; the chosen first version shows every grid.

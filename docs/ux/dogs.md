@@ -1,0 +1,30 @@
+# Dogs
+
+Rule prefix: `DOGUI` · Code: `frontend/src/components/DogScreens.tsx` · Game rules:
+[design/dogs.md](../design/dogs.md) · Shared farm layout: [farm.md](farm.md)
+
+## Rules
+
+- **DOGUI-1** Dogs is titled above a 120-point, artwork-only detailed pixel-art banner showing a
+  farmer playing with the dogs. The farmer may differ from farmers in other banners.
+- **DOGUI-2** The one farm-wide action is “Send all dogs on adventures”. Its label shows the number
+  of ready dogs and total energy. It remains visible and is disabled with the reason inside its
+  label when there are no ready dogs or energy cannot send every ready dog.
+- **DOGUI-3** The action is all-or-nothing: it never sends a partial group. It requires confirmation
+  naming the dog count and total energy before every ready dog is sent.
+- **DOGUI-4** All dog beds remain visible in their existing two-column grid. Tapping an occupied bed
+  keeps the dog's existing individual Adventure and Rename sheet; the farm-wide action does not
+  replace individual controls.
+- **DOGUI-5** Adventure results update all beds, energy and Bag together. The result area names each
+  dog and its outcome; one concise toast summarizes finds without discarding the individual lines.
+- **DOGUI-6** “Visit Daisy to buy a dog” is the final control after all beds. It opens Daisy’s shop.
+  If no bed is available, Daisy owns the explanation and route to Walter; the Dogs page does not
+  sell or place an animal directly.
+- **DOGUI-7** With no beds, the title, banner, disabled action and existing “No dog beds yet” state
+  still appear, followed by the Daisy control.
+- **DOGUI-8** The banner is decorative. Dog names, readiness, costs, disabled reasons and adventure
+  results remain textual and accessible without the artwork.
+
+## Ideas / not now
+
+- No farm-page control for building dog beds; Walter remains the builder.
