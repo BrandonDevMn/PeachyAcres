@@ -164,7 +164,7 @@ describe("BE-22: no personal data", () => {
       "coops", // docs/design/animals.md
       "coops_mark", // docs/design/animals.md
       "level", // docs/design/player.md: a game stat, not personal data
-      "casino_mark", // spec 055
+      "casino_mark", // docs/design/casino.md
       "dog_beds", // docs/design/dogs.md
       "dog_beds_mark", // docs/design/dogs.md
     ]);

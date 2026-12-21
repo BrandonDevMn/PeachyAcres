@@ -84,7 +84,7 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
   return res;
 }
 
-// Lola McLucky's casino, docs/specs/055-lola-casino.md. A refusal (no Gold, too tired, a hand
+// Lola McLucky's casino, docs/design/casino.md. A refusal (no Gold, too tired, a hand
 // already open, a hand that moved on) comes back as its code for the screen to say in Lola's words.
 
 export type CasinoRefusal = { kind: "refused"; code: string; hand?: BlackjackHand };

@@ -1,4 +1,4 @@
-// Lola McLucky's words, docs/specs/055-lola-casino.md: the user's CHARACTER.md, verbatim.
+// Lola McLucky's words, docs/design/casino.md: the user's CHARACTER.md, verbatim.
 
 export const LOLA = {
   name: "Lola McLucky",

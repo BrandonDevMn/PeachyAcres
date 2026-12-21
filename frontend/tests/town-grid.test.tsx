@@ -38,7 +38,7 @@ describe("TOWNUI-1: Peachyville as a grid", () => {
       "Bonnie McTogether, Weekly town goals and medals",
       "Walter McHammer, Builds barns for your farm", // docs/design/animals.md
       "Daisy McMoo, Sells cows, buys milk", // docs/design/animals.md
-      "Lola McLucky, Runs the cozy casino", // spec 055
+      "Lola McLucky, Runs the cozy casino", // docs/design/casino.md
       "News Board, This month's blessing",
     ]);
     expect(tiles[0]!.querySelector("img")?.getAttribute("src")).toBe("/icons/person-gill.png");

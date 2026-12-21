@@ -1,3 +1,4 @@
+import { balance } from "@shared/balance";
 import { useEffect, useRef, useState } from "react";
 import type { InventoryItem } from "@shared/items";
 import type { BlackjackHand, Card, PlayerStats, SlotSymbol } from "@shared/types";
@@ -8,7 +9,7 @@ import type { Page } from "../menus";
 import MenuItemRow from "./MenuItemRow";
 import type { Toast } from "./Toasts";
 
-// Lola McLucky's casino, docs/specs/055-lola-casino.md: her page, Slots and Blackjack. The server
+// Lola McLucky's casino, docs/design/casino.md: her page, Slots and Blackjack. The server
 // rolls, deals and pays; these screens show it in Lola's words.
 
 const calm = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -19,7 +20,8 @@ export const CALM_SPIN_MS = 150;
 
 const button =
   "flex h-16 min-h-11 w-full flex-col items-center justify-center rounded-2xl bg-peach-600 px-6 font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
-const cost = <span className="text-sm font-normal opacity-90">2 Gold · 5 energy</span>;
+const C = balance.casino;
+const cost = <span className="text-sm font-normal opacity-90">{C.playGold} Gold · {C.playEnergy} energy</span>;
 
 /** Why a play can't start yet, in Lola's words, or null. */
 function blockedBy(gold: number | null, stats: PlayerStats | undefined): string | null {
@@ -49,10 +51,10 @@ export function LolaScreen({ onGo }: { onGo: (page: Page) => void }) {
       </div>
       <ul aria-label="Games" className="flex flex-col gap-2">
         <li>
-          <MenuItemRow iconSrc={menuIcon("slots")} name="Slots" description="2 Gold · 5 energy a spin" onClick={() => onGo("slots")} />
+          <MenuItemRow iconSrc={menuIcon("slots")} name="Slots" description={`${C.playGold} Gold · ${C.playEnergy} energy a spin`} onClick={() => onGo("slots")} />
         </li>
         <li>
-          <MenuItemRow iconSrc={menuIcon("blackjack")} name="Blackjack" description="2 Gold · 5 energy a hand" onClick={() => onGo("blackjack")} />
+          <MenuItemRow iconSrc={menuIcon("blackjack")} name="Blackjack" description={`${C.playGold} Gold · ${C.playEnergy} energy a hand`} onClick={() => onGo("blackjack")} />
         </li>
       </ul>
     </div>

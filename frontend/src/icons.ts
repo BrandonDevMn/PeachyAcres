@@ -44,7 +44,7 @@ export const MENU_ICONS = [
   "barns",
   // docs/design/animals.md.
   "coops",
-  // Spec 055.
+  // docs/design/casino.md.
   "casino",
   "slots",
   "blackjack",

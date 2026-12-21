@@ -4,7 +4,7 @@ import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/055-lola-casino.md, AC-1 to AC-4 (server side). Dice are raw: a d100 of N is
+// Covers docs/design/casino.md (server side). Dice are raw: a d100 of N is
 // N - 1. With every die 0 the shuffle leaves the deck in a known order (see `ZERO_DECK`).
 
 let players = 0;
@@ -32,7 +32,7 @@ const wallet = async (farmId: string) => {
   return { gold: gold?.quantity ?? 0, energy: ch!.energy };
 };
 
-describe("AC-1 and AC-2: slots", () => {
+describe("CASINO-1, CASINO-2, CASINO-3: slots", () => {
   it("a win: three of a kind, 3 Gold back (net +1), 5 energy", async () => {
     const app = createApp(() => NOW, picks(50, 1));
     const { cookie, farmId } = await gambler();
@@ -75,7 +75,7 @@ describe("AC-1 and AC-2: slots", () => {
   });
 });
 
-describe("AC-3 and AC-4: blackjack", () => {
+describe("CASINO-5, CASINO-6, CASINO-7: blackjack", () => {
   // Every die 0: the shuffle moves each card to the front in turn, so the deck runs
   // 2♠ 3♠ 4♠ 5♠ 6♠ … from the deal's point of view: you 2♠ + 4♠, the dealer 3♠ + 5♠ (see the test).
   it("deals (the cost taken), hides the dealer's second card, survives a reload", async () => {

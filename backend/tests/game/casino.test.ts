@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEALER_STANDS_ON, PLAY_ENERGY, PLAY_GOLD, SLOT_SYMBOLS, WIN_GOLD, dealFrom, dealHand, handPays, handTotal, playMove, shuffledDeck, spinSlots } from "../../src/game/casino";
 import type { Card, CardRank } from "../../src/shared/types";
 
-// Covers docs/specs/055-lola-casino.md, AC-1 to AC-3 (the pure rules).
+// Covers docs/design/casino.md (the pure rules).
 
 const dice = (...values: number[]) => {
   let i = 0;
@@ -12,7 +12,7 @@ const c = (rank: CardRank, suit: Card["suit"] = "spades"): Card => ({ rank, suit
 /** A deck that deals these cards first (you, dealer, you, dealer, then the rest), padded with 2s. */
 const deck = (...ranks: CardRank[]) => [...ranks.map((r) => c(r)), ...Array.from({ length: 20 }, () => c("2", "hearts"))];
 
-describe("AC-1 and AC-2: the cost and the slots", () => {
+describe("CASINO-2, CASINO-3: the cost and the slots", () => {
   it("2 Gold and 5 energy a play; a win pays 3", () => {
     expect([PLAY_GOLD, PLAY_ENERGY, WIN_GOLD]).toEqual([2, 5, 3]);
     expect(SLOT_SYMBOLS).toEqual(["strawberry", "peach", "pumpkin", "trout", "egg"]);
@@ -35,7 +35,7 @@ describe("AC-1 and AC-2: the cost and the slots", () => {
   });
 });
 
-describe("AC-3: Blackjack", () => {
+describe("CASINO-4, CASINO-5, CASINO-6: Blackjack", () => {
   it("a full shuffled deck", () => {
     const d = shuffledDeck(dice(3, 1, 4, 1, 5, 9, 2, 6));
     expect(d).toHaveLength(52);

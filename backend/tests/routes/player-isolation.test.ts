@@ -140,7 +140,7 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/dogs", a: "full", body: () => ({ coat: "blenheim" }) },
   { method: "POST", path: "/api/v1/me/dogs/names", a: "full", body: () => ({ dogId: "x", name: "Rex" }) },
   { method: "POST", path: "/api/v1/me/dogs/adventures", a: "full", body: () => ({ all: true }) },
-  // Spec 055: the casino plays with A's Gold and A's hand only.
+  // docs/design/casino.md: the casino plays with A's Gold and A's hand only.
   { method: "POST", path: "/api/v1/me/casino/spins", a: "full" },
   { method: "GET", path: "/api/v1/me/casino/blackjack", a: "full" },
   { method: "POST", path: "/api/v1/me/casino/blackjack", a: "full" },

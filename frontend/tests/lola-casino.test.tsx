@@ -7,7 +7,7 @@ import { BlackjackScreen, SlotsScreen } from "../src/components/CasinoScreens";
 import { LOLA, pick } from "../src/casino";
 import { BLACKJACK_INFO, LOLA_INFO, PAGES, SLOTS_INFO } from "../src/menus";
 
-// Covers docs/specs/055-lola-casino.md, AC-4 and AC-5 (the app): Lola in town, her page, Slots
+// Covers docs/design/casino.md (the app): Lola in town, her page, Slots
 // and Blackjack in her words.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
@@ -34,7 +34,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("AC-5: Lola in Peachyville", () => {
+describe("TOWN-1, CASINO-8: Lola in Peachyville", () => {
   it("a tile, her page with a greeting and both games, and Back to town", async () => {
     calm();
     vi.stubGlobal(
@@ -87,7 +87,7 @@ function screenProps(gold: number | null = 10, energy = 90) {
   return { gold, stats: { ...STATS, energy: { current: energy, max: 100 } }, onItems: vi.fn(), onStats: vi.fn(), onToast: vi.fn(), onOffline: vi.fn() };
 }
 
-describe("AC-5: Slots", () => {
+describe("CASINO-3, CASINO-8: Slots", () => {
   it("a win shows three of a kind, Lola's win line and a toast", async () => {
     calm();
     vi.spyOn(Math, "random").mockReturnValue(0);
@@ -142,7 +142,7 @@ describe("AC-5: Slots", () => {
   });
 });
 
-describe("AC-4 and AC-5: Blackjack", () => {
+describe("CASINO-7, CASINO-8: Blackjack", () => {
   function table(answers: Record<string, () => Response>) {
     vi.stubGlobal(
       "fetch",

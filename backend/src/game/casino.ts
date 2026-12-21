@@ -1,20 +1,21 @@
+import { balance } from "../shared/balance";
 import type { RandomInt } from "./character";
 import type { Card, CardRank, CardSuit, SlotSymbol } from "../shared/types";
 
-// Lola McLucky's casino, docs/specs/055-lola-casino.md. Pure: no I/O. Every number is the user's
+// Lola McLucky's casino, docs/design/casino.md. Pure: no I/O. Every number is the user's
 // (2026-12-19).
 
 /** Rule 1: what a play costs. */
-export const PLAY_GOLD = 2;
-export const PLAY_ENERGY = 5;
+export const PLAY_GOLD = balance.casino.playGold;
+export const PLAY_ENERGY = balance.casino.playEnergy;
 /** Rule 2: what a win pays back. */
-export const WIN_GOLD = 3;
+export const WIN_GOLD = balance.casino.winGold;
 
 // Slots (rule 3).
 
 export const SLOT_SYMBOLS: readonly SlotSymbol[] = ["strawberry", "peach", "pumpkin", "trout", "egg"];
 /** The lowest d100 that wins a spin (51 to 100: half the time). */
-export const SLOTS_WIN_FROM = 51;
+export const SLOTS_WIN_FROM = balance.casino.slotsWinFrom;
 
 /** A spin: the d100 decides; a win shows three of a kind, a loss never does. */
 export function spinSlots(r: RandomInt): { d100: number; win: boolean; reels: [SlotSymbol, SlotSymbol, SlotSymbol] } {
@@ -37,7 +38,7 @@ export function spinSlots(r: RandomInt): { d100: number; win: boolean; reels: [S
 const RANKS: readonly CardRank[] = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 const SUITS: readonly CardSuit[] = ["hearts", "diamonds", "clubs", "spades"];
 /** The dealer draws until this total or more. */
-export const DEALER_STANDS_ON = 17;
+export const DEALER_STANDS_ON = balance.casino.dealerStandsOn;
 
 /** A fresh 52-card deck, shuffled (Fisher–Yates with the given dice). */
 export function shuffledDeck(r: RandomInt): Card[] {

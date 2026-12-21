@@ -105,7 +105,7 @@ export function createApp(
   me.route("/mail", mailRoutes(now)); // docs/design/community.md
   me.route("/plots", plotRoutes()); // docs/design/farming.md
   me.route("/skills", skillRoutes()); // docs/design/skills.md
-  me.route("/casino", casinoRoutes(now, randomInt)); // spec 055
+  me.route("/casino", casinoRoutes(now, randomInt)); // docs/design/casino.md
   me.route("/dogs", dogRoutes(now, randomInt)); // docs/design/dogs.md
   me.route("/barns", barnRoutes()); // docs/design/animals.md
   me.route("/cows", cowRoutes(now, randomInt)); // docs/design/animals.md

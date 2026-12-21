@@ -695,7 +695,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 { icon: personIcon("bonnie"), name: BONNIE.name, line: BONNIE.menuLine, to: "community" },
                 { icon: personIcon("walter"), name: WALTER_SAYS.name, line: WALTER_SAYS.menuLine, to: "walter" },
                 { icon: personIcon("daisy"), name: DAISY_MCMOO.name, line: DAISY_MCMOO.tagline, to: "daisy" },
-                { icon: personIcon("lola"), name: LOLA.name, line: LOLA.menuLine, to: "lola" }, // spec 055
+                { icon: personIcon("lola"), name: LOLA.name, line: LOLA.menuLine, to: "lola" }, // docs/design/casino.md
                 { icon: menuIcon("news-board"), name: "News Board", line: "This month's blessing", to: "news" },
               ]}
             />

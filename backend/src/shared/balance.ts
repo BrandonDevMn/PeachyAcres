@@ -88,6 +88,18 @@ export const balance = {
     /** One dog adventure. */
     adventureEnergy: 5,
   },
+  /** docs/design/casino.md */
+  casino: {
+    /** Each play (a spin or a Blackjack hand) costs this Gold and energy, taken when it starts. */
+    playGold: 2,
+    playEnergy: 5,
+    /** A win pays back this much Gold. */
+    winGold: 3,
+    /** Slots: a d100 of this or more wins. */
+    slotsWinFrom: 51,
+    /** Blackjack: the dealer draws until this or more. */
+    dealerStandsOn: 17,
+  },
   /** docs/design/community.md */
   community: {
     /** The first loop's goal for each item. */

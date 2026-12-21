@@ -28,7 +28,7 @@ describe("BE-13: test database", () => {
       "admins", // spec 051
       "auth_challenges",
       "battles", // docs/design/combat.md
-      "blackjack_hands", // spec 055
+      "blackjack_hands", // docs/design/casino.md
       "characters",
       "chickens", // docs/design/animals.md
       "community_gifts", // docs/design/community.md

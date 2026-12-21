@@ -265,7 +265,7 @@ export const PETUNIA: MenuInfo = {
   info: "A cheerful, eccentric gardener who sells seeds and buys freshly harvested crops. Petunia talks to her plants, gives her pumpkins names, and insists that gossip helps vegetables grow faster. She has a suspicious amount of dirt in her pockets and considers Winter a personal insult.",
 };
 
-// Lola McLucky's casino, docs/specs/055-lola-casino.md (the bio is the user's).
+// Lola McLucky's casino, docs/design/casino.md (the bio is the user's).
 export const LOLA_INFO: MenuInfo = {
   name: "Lola McLucky",
   aboutLabel: "About Lola McLucky",
@@ -274,12 +274,12 @@ export const LOLA_INFO: MenuInfo = {
 export const SLOTS_INFO: MenuInfo = {
   name: "Slots",
   aboutLabel: "About Slots",
-  info: "Each spin costs 2 Gold and 5 energy. Three of a kind wins 3 Gold. The reels win about half the time.",
+  info: `Each spin costs ${balance.casino.playGold} Gold and ${balance.casino.playEnergy} energy. Three of a kind wins ${balance.casino.winGold} Gold. The reels win about half the time.`,
 };
 export const BLACKJACK_INFO: MenuInfo = {
   name: "Blackjack",
   aboutLabel: "About Blackjack",
-  info: "Each hand costs 2 Gold and 5 energy. Get closer to 21 than the dealer without going over. Hit takes a card, Stand ends your turn; the dealer draws to 17. Higher wins 3 Gold; a tie goes to the dealer.",
+  info: `Each hand costs ${balance.casino.playGold} Gold and ${balance.casino.playEnergy} energy. Get closer to 21 than the dealer without going over. Hit takes a card, Stand ends your turn; the dealer draws to ${balance.casino.dealerStandsOn}. Higher wins ${balance.casino.winGold} Gold; a tie goes to the dealer.`,
 };
 
 // Cavaliers, docs/design/dogs.md.
@@ -323,7 +323,7 @@ export const PAGES: Record<Page, PageConfig> = {
   plots: { info: PLOTS, iconSrc: fieldIcon("soil"), parent: "farm" }, // docs/design/farming.md
   walter: { info: WALTER, iconSrc: personIcon("walter"), parent: "peachyville" }, // docs/design/animals.md
   daisy: { info: DAISY, iconSrc: personIcon("daisy"), parent: "peachyville" }, // docs/design/animals.md
-  lola: { info: LOLA_INFO, iconSrc: personIcon("lola"), parent: "peachyville" }, // spec 055
+  lola: { info: LOLA_INFO, iconSrc: personIcon("lola"), parent: "peachyville" }, // docs/design/casino.md
   dogs: { info: DOGS_INFO, iconSrc: menuIcon("dogs"), parent: "farm" }, // docs/design/dogs.md
   slots: { info: SLOTS_INFO, iconSrc: menuIcon("slots"), parent: "lola" },
   blackjack: { info: BLACKJACK_INFO, iconSrc: menuIcon("blackjack"), parent: "lola" },
@@ -370,5 +370,5 @@ export const BACK_TO: Partial<Record<Page, { name: string; description: string; 
   barns: { name: "Barns", description: "Back to your barns", ariaLabel: "Back to Barns" }, // docs/design/animals.md
   admin: { name: "Admin", description: "Back to the players", ariaLabel: "Back to Admin" }, // spec 051
   coops: { name: "Coops", description: "Back to your coops", ariaLabel: "Back to Coops" }, // docs/design/animals.md
-  lola: { name: "Lola McLucky", description: "Back to the casino", ariaLabel: "Back to Lola McLucky" }, // spec 055
+  lola: { name: "Lola McLucky", description: "Back to the casino", ariaLabel: "Back to Lola McLucky" }, // docs/design/casino.md
 };

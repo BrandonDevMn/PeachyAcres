@@ -365,9 +365,9 @@ export type ErrorCode =
   | "no_barn"
   | "barns_full"
   | "no_milk_pail"
-  | "no_gold" // spec 055
-  | "hand_open" // spec 055
-  | "hand_over" // spec 055
+  | "no_gold" // docs/design/casino.md
+  | "hand_open" // docs/design/casino.md
+  | "hand_over" // docs/design/casino.md
   | "no_bed" // docs/design/dogs.md
   | "already_went" // docs/design/dogs.md
   | "already_milked"
@@ -603,7 +603,7 @@ export interface AdminPlayerDetails {
   dogs: DogsResponse["beds"];
   /** A battle in progress (docs/design/combat.md), or null. */
   battle: Battle | null;
-  /** An open Blackjack hand (spec 055), or null; the dealer's second card stays hidden. */
+  /** An open Blackjack hand (docs/design/casino.md), or null; the dealer's second card stays hidden. */
   blackjack: BlackjackHand | null;
   /** Letters waiting in the Mailbox (docs/design/community.md). */
   letters: number;
@@ -719,7 +719,7 @@ export interface CharacterLevelGain {
   leveledUp: boolean;
 }
 
-// Lola McLucky's casino, docs/specs/055-lola-casino.md.
+// Lola McLucky's casino, docs/design/casino.md.
 
 export type SlotSymbol = "strawberry" | "peach" | "pumpkin" | "trout" | "egg";
 export type CardRank = "A" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "J" | "Q" | "K";
