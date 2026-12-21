@@ -65,11 +65,11 @@ systems, each with its screens.
 | 15 | `design/community.md` (COMM) | 043, 042 (News Board) | ✅ deleted (News Board went to TIME) |
 | 16 | `design/animals.md` (ANIMAL), `design/dogs.md` (DOG) | 045, 048, 050, 056 | ✅ all deleted |
 | 17 | `design/casino.md` (CASINO) | 055 | ✅ deleted |
-| 18 | `design/admin.md` (ADMIN) | 051, 057 | |
+| 18 | `design/admin.md` (ADMIN) | 051, 057 | ✅ deleted |
 | 19 | Finish: dissolve `ai-notes/`, fold and delete `ux-handoff/`, make `docs:check` fail on rules without tests, delete `docs/specs/` and this file | | |
 
 A row's split may change while writing (a doc over 300 lines splits); update the row when it does.
 
 ## Where it stopped
 
-Rows 1 to 17 are done. Next: row 18 (`design/admin.md`).
+Rows 1 to 18 are done. Next: row 19 (finish).

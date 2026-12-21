@@ -24,8 +24,8 @@ describe("BE-13: test database", () => {
       "select name from sqlite_master where type = 'table' and name not like '\\_%' escape '\\' and name not in ('d1_migrations','sqlite_sequence') order by name",
     ).all<{ name: string }>();
     expect(results.map((r) => r.name)).toEqual([
-      "admin_log", // spec 051
-      "admins", // spec 051
+      "admin_log", // docs/design/admin.md
+      "admins", // docs/design/admin.md
       "auth_challenges",
       "battles", // docs/design/combat.md
       "blackjack_hands", // docs/design/casino.md

@@ -45,7 +45,7 @@ function activeBattle(c: Context<AuthEnv>, farmId: string) {
   return c.env.DB.prepare("select * from battles where farm_id = ? and status = 'active'").bind(farmId).first<BattleRow>();
 }
 
-/** Spec 057: a farm's battle in progress, for the admin panel (read-only). */
+/** docs/design/admin.md: a farm's battle in progress, for the admin panel (read-only). */
 export async function battleView(c: Context<AuthEnv>, farmId: string): Promise<Battle | null> {
   const row = await activeBattle(c, farmId);
   return row ? toBattle(row) : null;

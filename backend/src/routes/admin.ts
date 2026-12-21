@@ -14,7 +14,10 @@ import { handView } from "./casino";
 import { dogsView } from "./dogs";
 import { skillXps } from "./skills";
 
-// The admin panel, docs/specs/051-admin-panel.md. Mounted at /api/v1/admin behind the session
+/** The most one admin change can add or remove (ADMIN-4). */
+export const MAX_ADMIN_CHANGE = 9_999;
+
+// The admin panel, docs/design/admin.md. Mounted at /api/v1/admin behind the session
 // check; every call also needs the session's farm to be an admin (set on the server only). Unlike
 // /api/v1/me, these name another player by their farm id, which is the point of the panel; the
 // admin is still only ever the session's own farm.
@@ -74,7 +77,7 @@ const toPlayer = (r: PlayerRow): AdminPlayer => ({
 });
 
 /**
- * Spec 057: everything about a player, read with the game's own views and changing nothing (the
+ * docs/design/admin.md: everything about a player, read with the game's own views and changing nothing (the
  * field is read without clearing withered crops; fieldView leaves them out).
  */
 async function detailsOf(c: Context<AuthEnv>, id: string): Promise<AdminPlayerDetails | null> {
@@ -123,7 +126,7 @@ export function adminRoutes(now: () => number) {
   const routes = new Hono<AuthEnv>();
   routes.use("*", adminOnly());
 
-  // Every player, last played first (spec 057; never played last, newest first); ?q= searches
+  // Every player, last played first (docs/design/admin.md; never played last, newest first); ?q= searches
   // character and farm names.
   routes.get("/players", async (c) => {
     const q = (c.req.query("q") ?? "").trim().toLowerCase().slice(0, 40);
@@ -151,7 +154,7 @@ export function adminRoutes(now: () => number) {
     }
     const { itemId, change } = input;
     if (!isBagItemId(itemId)) return apiError(c, 400, "bad_request", "No such item");
-    if (typeof change !== "number" || !Number.isInteger(change) || change === 0 || Math.abs(change) > 9_999) {
+    if (typeof change !== "number" || !Number.isInteger(change) || change === 0 || Math.abs(change) > MAX_ADMIN_CHANGE) {
       return apiError(c, 400, "bad_request", "Change 1 to 9,999, plus or minus");
     }
     const playerId = c.req.param("id");

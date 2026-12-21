@@ -21,6 +21,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/combat.md](design/combat.md) | COMBAT | Battles: when they start, enemies and drops, turns, winning and losing |
 | [design/items.md](design/items.md) | ITEM | The item list, stacks, starting with nothing, item pictures and categories |
 | [design/account.md](design/account.md) | ACCOUNT | Signing in, profile, settings and build info, deleting everything, sharing the game |
+| [design/admin.md](design/admin.md) | ADMIN | Who is an admin, the player list and a player's tabs, Bag changes and their log |
 
 ## UX: how it looks and feels
 

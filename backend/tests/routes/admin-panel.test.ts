@@ -4,7 +4,7 @@ import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/051-admin-panel.md (server side).
+// Covers docs/design/admin.md (server side).
 
 const app = createApp(() => NOW);
 let made = 0;
@@ -29,7 +29,7 @@ async function player(name: string, items: Record<string, number> = {}, admin = 
 const json = async (res: Response) => (await res.json()) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- answers are checked field by field
 const change = (cookie: string, id: string, itemId: unknown, n: unknown) => call(app, "POST", `/api/v1/admin/players/${id}/items`, cookie, { itemId, change: n });
 
-describe("Who is an admin", () => {
+describe("ADMIN-1: who is an admin", () => {
   it("GET /me says admin only to admins", async () => {
     const boss = await player(`Admin ${++made}`, {}, true);
     const pal = await player(`Player ${++made}`);
@@ -61,7 +61,7 @@ describe("Who is an admin", () => {
   });
 });
 
-describe("The player list", () => {
+describe("ADMIN-3: the player list", () => {
   it("names, pictures, stats, joined and last played; search; no sign-in details", async () => {
     const boss = await player(`Admin ${++made}`, {}, true);
     const pal = await player(`Gumdrop ${++made}`);
@@ -94,7 +94,7 @@ describe("The player list", () => {
   });
 });
 
-describe("Adding and removing items", () => {
+describe("ADMIN-4, ADMIN-5: adding and removing items", () => {
   it("adds, removes, stops at 0, and logs what really changed", async () => {
     const boss = await player(`Admin ${++made}`, {}, true);
     const pal = await player(`Player ${++made}`, { trout: 3 });

@@ -224,7 +224,7 @@ export const troughs = sqliteTable(
   (t) => [primaryKey({ columns: [t.farmId, t.barn] })],
 );
 
-// Admin panel, docs/specs/051-admin-panel.md and migrations/0015_admin.sql.
+// Admin panel, docs/design/admin.md and migrations/0015_admin.sql.
 export const admins = sqliteTable("admins", {
   farmId: text("farm_id")
     .primaryKey()

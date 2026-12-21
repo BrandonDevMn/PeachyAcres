@@ -23,7 +23,7 @@ export function accountRoutes() {
       db.delete(cows).where(eq(cows.farmId, farmId)), // docs/design/animals.md
       db.delete(chickens).where(eq(chickens.farmId, farmId)), // docs/design/animals.md
       db.delete(coopTroughs).where(eq(coopTroughs.farmId, farmId)), // docs/design/animals.md
-      db.delete(admins).where(eq(admins.farmId, farmId)), // spec 051 (the admin log keeps its copied names)
+      db.delete(admins).where(eq(admins.farmId, farmId)), // docs/design/admin.md (the admin log keeps its copied names)
       db.delete(troughs).where(eq(troughs.farmId, farmId)), // docs/design/animals.md
       db.delete(skills).where(eq(skills.farmId, farmId)), // docs/design/skills.md
       db.delete(blackjackHands).where(eq(blackjackHands.farmId, farmId)), // docs/design/casino.md

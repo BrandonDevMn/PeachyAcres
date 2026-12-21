@@ -105,7 +105,7 @@ function toHand(row: HandRow): BlackjackHand {
 const openHand = (c: Context<AuthEnv>, farmId: string) =>
   c.env.DB.prepare("select * from blackjack_hands where farm_id = ? and status = 'active'").bind(farmId).first<HandRow>();
 
-/** Spec 057: a farm's open Blackjack hand (the dealer's card still hidden), for the admin panel. */
+/** docs/design/admin.md: a farm's open Blackjack hand (the dealer's card still hidden), for the admin panel. */
 export async function handView(c: Context<AuthEnv>, farmId: string): Promise<BlackjackHand | null> {
   const row = await openHand(c, farmId);
   return row ? toHand(row) : null;

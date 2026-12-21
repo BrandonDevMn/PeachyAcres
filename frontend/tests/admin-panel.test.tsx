@@ -6,7 +6,7 @@ import { getSession, sessionIsAdmin } from "../src/api";
 import { AdminLogScreen, AdminPlayerScreen, AdminScreen, dateTime } from "../src/components/AdminScreens";
 import { viaMenu } from "./helpers/nav";
 
-// Covers docs/specs/051-admin-panel.md (browser side). The server checks every call.
+// Covers docs/design/admin.md (browser side). The server checks every call.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 afterEach(() => vi.unstubAllGlobals());
@@ -57,7 +57,7 @@ async function toYouPage() {
   await viaMenu("You");
 }
 
-describe("Who sees it", () => {
+describe("ADMIN-2: who sees it", () => {
   it("admins see Admin at the bottom of the You page", async () => {
     server();
     await toYouPage();
@@ -84,14 +84,14 @@ describe("Who sees it", () => {
   });
 });
 
-describe("The players", () => {
+describe("ADMIN-3: the players", () => {
   it("names, farms, day and last played; search; open one", async () => {
     const calls = server();
     const onOpen = vi.fn();
     render(<AdminScreen onOpen={onOpen} onLog={() => {}} />);
     const list = await screen.findByRole("list", { name: "Players" });
     expect(within(list).getAllByRole("button").map((b) => b.textContent)).toEqual([
-      `Gumdrop7Gum Farm · Day 5 · last played ${dateTime(Date.UTC(2026, 11, 18))}›`, // spec 057: date and time
+      `Gumdrop7Gum Farm · Day 5 · last played ${dateTime(Date.UTC(2026, 11, 18))}›`, // docs/design/admin.md: date and time
       "(no character yet)No farm · last played never›",
     ]);
     await userEvent.type(screen.getByLabelText("Search players"), "gum");
@@ -110,7 +110,7 @@ describe("The players", () => {
   });
 });
 
-describe("One player's Bag", () => {
+describe("ADMIN-4: one player's Bag", () => {
   it("their stats and items; Add needs no confirm", async () => {
     const calls = server();
     render(<AdminPlayerScreen id="farm-pal" />);
@@ -174,7 +174,7 @@ describe("One player's Bag", () => {
   });
 });
 
-describe("Recent changes", () => {
+describe("ADMIN-5: recent changes", () => {
   it("who changed what for whom, newest first", async () => {
     server();
     render(<AdminLogScreen />);

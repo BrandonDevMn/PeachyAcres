@@ -120,7 +120,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [coopCount, setCoopCount] = useState(0);
   // docs/design/dogs.md: dog beds and how many dogs are ready, for the farm's Dogs row.
   const [dogBeds, setDogBeds] = useState<{ beds: number; dogs: number; ready: number; coat?: DogCoat }>({ beds: 0, dogs: 0, ready: 0 });
-  // Spec 051: admins see the Admin panel; the player it has open.
+  // docs/design/admin.md: admins see the Admin panel; the player it has open.
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminPick, setAdminPick] = useState<AdminPlayer | null>(null);
   // docs/design/player.md: the farm's editor, from the banner.
@@ -222,7 +222,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     getSession()
       .then(async (session) => {
         if (session === "signedOut") return "signedOut" as const;
-        if (!cancelled) setIsAdmin(sessionIsAdmin()); // spec 051
+        if (!cancelled) setIsAdmin(sessionIsAdmin()); // docs/design/admin.md
         const character = await getCharacter();
         if (!character) return "noCharacter" as const;
         if (!cancelled) setPlayer(character);
@@ -388,7 +388,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     { id: "mailbox", label: "Mailbox", iconSrc: menuIcon("mailbox"), badge: mailCount, onClick: () => jump("mailbox") },
     { id: "you", label: "You", iconSrc: characterIcon(player?.iconId ?? "farmer"), onClick: () => jump("player") },
     { id: "settings", label: "Settings", iconSrc: menuIcon("settings"), onClick: () => jump("settings") },
-    ...(isAdmin ? [{ id: "admin", label: "Admin", iconSrc: menuIcon("admin"), onClick: () => jump("admin") }] : []), // spec 057: its own icon
+    ...(isAdmin ? [{ id: "admin", label: "Admin", iconSrc: menuIcon("admin"), onClick: () => jump("admin") }] : []), // docs/design/admin.md: its own icon
   ];
 
   // Menu screens get the menu top bar (docs/ux/app-shell.md). Each page's icon, pop-up text and back row come
@@ -626,7 +626,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                     onClick={() => go("settings")}
                   />
                 </li>
-                {/* Spec 051: admins only, at the bottom. */}
+                {/* docs/design/admin.md: admins only, at the bottom. */}
                 {isAdmin && (
                   <li>
                     <MenuItemRow iconSrc={menuIcon("admin")} name="Admin" description="Players and their items" onClick={() => go("admin")} />

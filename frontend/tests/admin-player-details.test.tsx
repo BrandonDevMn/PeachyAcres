@@ -5,7 +5,7 @@ import type { AdminPlayerDetails, AdminPlayerResponse } from "@shared/types";
 import { AdminPlayerScreen, dateTime } from "../src/components/AdminScreens";
 import { PAGES } from "../src/menus";
 
-// Covers docs/specs/057-admin-player-details.md, AC-2 and AC-3 (the app), and the admin icon.
+// Covers docs/design/admin.md (the app), and the admin icon.
 
 const DETAILS: AdminPlayerDetails = {
   level: 2,
@@ -58,7 +58,7 @@ function serve(answer: AdminPlayerResponse) {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("AC-3: date and time in the phone's time zone", () => {
+describe("ADMIN-3: date and time in the phone's time zone", () => {
   it("\"Dec 19, 2026, 9:42 PM\" style, or never", () => {
     expect(dateTime(Date.UTC(2026, 11, 19, 12, 42))).toMatch(/^Dec 1[89], 2026, \d{1,2}:42 (AM|PM)$/);
     expect(dateTime(Date.UTC(2026, 11, 19, 12, 42))).toBe(new Date(Date.UTC(2026, 11, 19, 12, 42)).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }));
@@ -66,7 +66,7 @@ describe("AC-3: date and time in the phone's time zone", () => {
   });
 });
 
-describe("AC-2: a player's tabs", () => {
+describe("ADMIN-4: a player's tabs", () => {
   it("Summary first: level, way to the next, a battle, a Blackjack hand, letters; joined and last played with times", async () => {
     serve(ANSWER);
     render(<AdminPlayerScreen id="farm-pal" />);
@@ -131,7 +131,7 @@ describe("AC-2: a player's tabs", () => {
   });
 });
 
-describe("The admin icon", () => {
+describe("ADMIN-2: the admin icon", () => {
   it("Admin has its own picture", () => {
     expect(PAGES.admin.iconSrc).toBe("/icons/menu-admin.png");
   });

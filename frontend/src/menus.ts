@@ -143,7 +143,7 @@ export const WALTER: MenuInfo = {
   info: "Walter is a good-natured carpenter who believes anything can be fixed with a hammer, a few nails and a cup of tea. He insists on giving every barn he builds a name and quietly wishes it good luck before leaving. His own garden shed has been under construction for eleven years.",
 };
 
-// The admin panel, docs/specs/051-admin-panel.md.
+// The admin panel, docs/design/admin.md.
 export const ADMIN: MenuInfo = {
   name: "Admin",
   aboutLabel: "About the Admin panel",
@@ -327,8 +327,8 @@ export const PAGES: Record<Page, PageConfig> = {
   dogs: { info: DOGS_INFO, iconSrc: menuIcon("dogs"), parent: "farm" }, // docs/design/dogs.md
   slots: { info: SLOTS_INFO, iconSrc: menuIcon("slots"), parent: "lola" },
   blackjack: { info: BLACKJACK_INFO, iconSrc: menuIcon("blackjack"), parent: "lola" },
-  // Spec 051: the admin panel, for admins only.
-  admin: { info: ADMIN, iconSrc: menuIcon("admin"), parent: "player" }, // spec 057: its own icon
+  // docs/design/admin.md: the admin panel, for admins only.
+  admin: { info: ADMIN, iconSrc: menuIcon("admin"), parent: "player" }, // docs/design/admin.md: its own icon
   "admin-player": { info: { name: "Player", aboutLabel: "About this page", info: "One player's game data and Bag. Add or remove items below; every change is logged." }, iconSrc: menuIcon("settings"), parent: "admin" },
   "admin-log": { info: { name: "Recent changes", aboutLabel: "About Recent changes", info: "Every add and remove an admin has made, newest first. It can't be edited here." }, iconSrc: menuIcon("settings"), parent: "admin" },
   barns: { info: BARNS, iconSrc: menuIcon("barns"), parent: "farm" }, // docs/design/animals.md
@@ -368,7 +368,7 @@ export const BACK_TO: Partial<Record<Page, { name: string; description: string; 
   farm: { name: "Your farm", description: "Back to your farm", ariaLabel: "Back to your farm" }, // docs/design/community.md
   plots: { name: "Plots", description: "Back to your plots", ariaLabel: "Back to Plots" }, // docs/design/farming.md
   barns: { name: "Barns", description: "Back to your barns", ariaLabel: "Back to Barns" }, // docs/design/animals.md
-  admin: { name: "Admin", description: "Back to the players", ariaLabel: "Back to Admin" }, // spec 051
+  admin: { name: "Admin", description: "Back to the players", ariaLabel: "Back to Admin" }, // docs/design/admin.md
   coops: { name: "Coops", description: "Back to your coops", ariaLabel: "Back to Coops" }, // docs/design/animals.md
   lola: { name: "Lola McLucky", description: "Back to the casino", ariaLabel: "Back to Lola McLucky" }, // docs/design/casino.md
 };

@@ -51,7 +51,7 @@ export const MENU_ICONS = [
   // docs/design/dogs.md.
   "dogs",
   "dogs-black-tan",
-  // Spec 057.
+  // docs/design/admin.md.
   "admin",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];

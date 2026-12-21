@@ -82,7 +82,7 @@ export function createApp(
   me.use("/character/name-suggestion", rateLimit<AuthEnv>(limiters, "names", farmKey));
   me.use("/farm/name-suggestion", rateLimit<AuthEnv>(limiters, "names", farmKey));
   me.get("/", async (c) => {
-    // Spec 051: admins are told so, to show the Admin panel; nobody else gets the field.
+    // docs/design/admin.md: admins are told so, to show the Admin panel; nobody else gets the field.
     const body: SignedInResponse = (await isAdmin(c, c.get("farmId"))) ? { signedIn: true, admin: true } : { signedIn: true };
     return c.json(body);
   });
@@ -114,7 +114,7 @@ export function createApp(
   me.route("/chickens", animalRoutes(COOP, "gatherings", now, randomInt)); // docs/design/animals.md
   v1.route("/me", me);
 
-  // Spec 051: the admin panel. A session, the per-farm rate limit, then admins only (in adminRoutes).
+  // docs/design/admin.md: the admin panel. A session, the per-farm rate limit, then admins only (in adminRoutes).
   const admin = new Hono<AuthEnv>();
   admin.use("*", requireSession(now));
   admin.use("*", rateLimit<AuthEnv>(limiters, "player", farmKey));

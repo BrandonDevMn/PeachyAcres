@@ -9,7 +9,7 @@ export interface HealthResponse {
 
 export interface SignedInResponse {
   signedIn: true;
-  /** Spec 051: true for an admin, who sees the Admin panel; left out for everyone else. */
+  /** docs/design/admin.md: true for an admin, who sees the Admin panel; left out for everyone else. */
   admin?: true;
 }
 
@@ -373,7 +373,7 @@ export type ErrorCode =
   | "already_milked"
   | "already_full"
   | "no_feed"
-  // Spec 051.
+  // docs/design/admin.md.
   | "forbidden"
   // docs/design/animals.md.
   | "no_coop"
@@ -561,7 +561,7 @@ export interface TroughFillResponse extends BarnsResponse {
   items: import("./items").InventoryItem[];
 }
 
-// The admin panel, docs/specs/051-admin-panel.md. Game data only: no sign-in details.
+// The admin panel, docs/design/admin.md. Game data only: no sign-in details.
 
 export interface AdminPlayer {
   /** The player's farm id, which the admin calls use to name a player. */
@@ -587,11 +587,11 @@ export interface AdminPlayersResponse {
 export interface AdminPlayerResponse {
   player: AdminPlayer;
   items: import("./items").InventoryItem[];
-  /** Spec 057: everything else about the player, read-only; null without a character. */
+  /** docs/design/admin.md: everything else about the player, read-only; null without a character. */
   details?: AdminPlayerDetails | null;
 }
 
-/** Spec 057: a player as their own game sees them, for the admin panel. */
+/** docs/design/admin.md: a player as their own game sees them, for the admin panel. */
 export interface AdminPlayerDetails {
   level: number;
   levelProgress: { sum: number; next: number };

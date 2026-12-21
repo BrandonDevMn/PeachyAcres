@@ -9,8 +9,8 @@ import { ENEMY_NAMES } from "./BattleScreen";
 import ConfirmDialog from "./ConfirmDialog";
 import MenuItemRow from "./MenuItemRow";
 
-// The admin panel, docs/specs/051-admin-panel.md: every player (search), one player's Bag with add
-// and remove (removals ask first), and the log of changes. The server checks every call. Spec 057:
+// The admin panel, docs/design/admin.md: every player (search), one player's Bag with add
+// and remove (removals ask first), and the log of changes. The server checks every call. docs/design/admin.md:
 // a player's page has tabs (Summary, Bag, Skills, Farm, Animals), read-only but for the Bag, and
 // times show the date and time in the phone's own time zone.
 
@@ -253,7 +253,7 @@ const SUIT: Record<Card["suit"], string> = { hearts: "♥", diamonds: "♦", clu
 const cardText = (c: Card | null) => (c ? `${c.rank}${SUIT[c.suit]}` : "🂠");
 const yes = (b: boolean, word: string) => (b ? word : `not ${word}`);
 
-/** Spec 057 rule 4: the tabs; only the Bag changes anything. */
+/** docs/design/admin.md: the tabs; only the Bag changes anything. */
 function PlayerTabs({ details, bag }: { details: AdminPlayerDetails; bag: ReactNode }) {
   const [tab, setTab] = useState<Tab>("Summary");
   const d = details;

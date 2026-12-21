@@ -146,7 +146,7 @@ export class PasskeyRejectedError extends Error {
 }
 
 /** Whether this device has a valid session. Throws when the server can't be reached. */
-/** Spec 051: whether the last session check said this is an admin. */
+/** docs/design/admin.md: whether the last session check said this is an admin. */
 let admin = false;
 export const sessionIsAdmin = (): boolean => admin;
 
@@ -159,7 +159,7 @@ export async function getSession(): Promise<"signedIn" | "signedOut"> {
   return "signedIn";
 }
 
-// The admin panel, docs/specs/051-admin-panel.md. The server checks every call.
+// The admin panel, docs/design/admin.md. The server checks every call.
 
 async function adminGet<T>(path: string): Promise<T> {
   const res = await apiFetch(`/admin${path}`);

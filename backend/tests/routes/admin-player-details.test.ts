@@ -5,7 +5,7 @@ import { SESSION_TTL_MS } from "../../src/auth/rules";
 import { createApp } from "../../src/index";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/057-admin-player-details.md, AC-1, AC-2 and AC-4 (server side).
+// Covers docs/design/admin.md (server side).
 
 const app = createApp(() => NOW);
 let made = 0;
@@ -21,7 +21,7 @@ async function player(admin = false) {
   return { cookie, farmId, name };
 }
 
-describe("AC-2: everything about a player, read-only", () => {
+describe("ADMIN-4: everything about a player, read-only", () => {
   it("level, skills, plots, barns, coops, dogs, battle, blackjack and letters", async () => {
     const boss = await player(true);
     const pal = await player();
@@ -94,7 +94,7 @@ describe("AC-2: everything about a player, read-only", () => {
   });
 });
 
-describe("AC-1: the list is last played first", () => {
+describe("ADMIN-3: the list is last played first", () => {
   it("most recent first, never-played at the bottom", async () => {
     const boss = await player(true);
     const early = await player();
