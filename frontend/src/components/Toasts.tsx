@@ -1,13 +1,13 @@
 import { useEffect } from "react";
 
-// Small "+1 Strawberry" notes, docs/ux/design-system.md DS-11. One shows at a time,
-// dropping in at the top of the content, under the HUD, for about 2 seconds (docs/ux/design-system.md). The region is always there and
-// polite, so VoiceOver reads each one once.
-
+// All app toasts share this presentation and queue through App. One shows at a time for two seconds;
+// VoiceOver reads each toast once without moving page content.
 export interface Toast {
   /** A picture for the toast (an item icon), if any. */
   icon?: string;
-  text: string;\n  /** Optional quantity, quality, or other short supporting detail. */\n  detail?: string;
+  text: string;
+  /** Optional quantity, quality, or other short supporting detail. */
+  detail?: string;
 }
 
 /** How long a toast stays. */
@@ -27,9 +27,14 @@ export default function Toasts({ toast, onDone }: { toast: (Toast & { id: number
       className="pointer-events-none absolute inset-x-0 top-2 z-30 flex justify-center px-4"
     >
       {toast && (
-        <p key={toast.id} data-testid="toast" className="toast-in flex min-w-56 items-center gap-3 rounded-2xl bg-card px-4 py-3 text-bark shadow-xl ring-1 ring-bark/10">
-          {toast.icon && <img src={toast.icon} alt="" width={24} height={24} className="h-6 w-6" />}
-          {toast.text}
+        <p
+          key={toast.id}
+          data-testid="toast"
+          className="toast-in flex min-w-56 items-center gap-3 rounded-2xl bg-card px-4 py-3 text-bark shadow-xl ring-1 ring-bark/10"
+        >
+          {toast.icon && <img src={toast.icon} alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded-lg bg-peach-100" />}
+          <span className="min-w-0 flex-1 font-semibold">{toast.text}</span>
+          {toast.detail && <span className="shrink-0 text-sm font-bold text-peach-600">{toast.detail}</span>}
         </p>
       )}
     </div>
