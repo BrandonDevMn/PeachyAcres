@@ -2,7 +2,7 @@
 declare namespace Cloudflare {
   interface Env {
     DB: D1Database;
-    // Rate limits, spec 013 (see src/http/rate-limit.ts).
+    // Rate limits, docs/tech/backend.md BE-15 (see src/http/rate-limit.ts).
     SIGN_IN_LIMIT: RateLimit;
     PLAYER_LIMIT: RateLimit;
     NAMES_LIMIT: RateLimit;

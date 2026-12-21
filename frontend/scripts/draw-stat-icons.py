@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the energy (bolt) and health (heart) icons, docs/specs/018-energy-health.md.
+"""Draws the energy (bolt) and health (heart) icons, an old spec (see git history).
 
 Run from the repo root:  python3 frontend/scripts/draw-stat-icons.py frontend/art/pixel
 then python3 frontend/scripts/make-pixel-icons.py. Hand-made art in art/pixel can replace them."""

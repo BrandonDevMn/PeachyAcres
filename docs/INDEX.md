@@ -54,5 +54,3 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 - [issues/README.md](issues/README.md): open problems spanning sessions.
 - `templates/`: design, UX and change templates.
 - `art/`: the artist brief, sheets and reference pictures.
-- Until change 058 is done: the old `specs/`, `ai-notes/` and `ux-handoff/` hold systems not yet
-  moved (see the change's checklist).

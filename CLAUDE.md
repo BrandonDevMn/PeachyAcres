@@ -27,13 +27,13 @@ code, or every test up front: open them when the task touches them.
 | What's next | `docs/handoff.md` |
 
 - **The reference docs (`design/`, `ux/`, `tech/`) describe the game as it is now.** They are the
-  source of truth. Never write history in them ("used to", "spec 020 said"): git has history.
+  source of truth. Never write history in them ("used to", "this was changed"): git has history.
 - **Every rule has a stable ID** (`FISH-3`), written `- **FISH-3** …`. IDs are never reused or
   renumbered; a removed rule's ID is retired. Each doc names its prefix at the top.
 - **The why sits next to the rule**: an indented `*Why:* …` line, only where a future session
   might otherwise "fix" it. Ideas we decided against or postponed go in the doc's last section,
   "Ideas / not now".
-- **Game numbers live only in `balance.ts`.** Docs refer to them by name (`balance.fishing.energy`),
+- **Game numbers live only in `balance.ts`.** Docs refer to them by name (`balance.gathering.energyPerGo`),
   so they can't drift. Technical limits (rate limits, session length) stay as named constants in
   their code file, and the tech doc names them. Townspeople's lines live in the code files the doc names, verbatim.
 - **Rules no test can check** are tagged: `(device)` for what only the phone shows (listed in the
@@ -41,8 +41,6 @@ code, or every test up front: open them when the task touches them.
 - **Each doc stays under 300 lines.** Split it when it grows (a test fails otherwise).
 - **`docs/INDEX.md` lists every reference doc** (a test fails otherwise).
 - Templates: `docs/templates/`.
-- **Until change 058 is finished**, systems not yet moved still live in the old `docs/specs/`
-  and `docs/ai-notes/`. Its checklist (`docs/changes/058-docs-restructure.md`) says which.
 
 ## Working with the user (Brandon)
 
@@ -107,7 +105,8 @@ If work stops halfway, the change file stays with a "Where it stopped" section.
 ## Tests and coverage
 
 - Tests cite the rule IDs they check, in the `describe`/`it` name (`"FISH-3: a roll of 51+ …"`).
-  Every rule not tagged `(device)` or `(manual)` has at least one test. `npm run docs:check` lists gaps.
+  Every rule not tagged `(device)` or `(manual)` has at least one test (a test fails otherwise;
+  `npm run docs:check` lists gaps).
 - Thresholds in each `vitest.config.ts`: `backend/src/game/**` 100%, everything else 90%+.
   Never lower a threshold or exclude a file. Write the test.
 

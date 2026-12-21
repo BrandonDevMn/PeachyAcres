@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the 48 x 48 pixel-art icons (docs/specs/012-pixel-icons.md) into frontend/public/icons.
+"""Builds the 48 x 48 pixel-art icons (docs/ux/design-system.md DS-4, docs/ux/art.md) into frontend/public/icons.
 
 Run from the repo root:  python3 frontend/scripts/make-pixel-icons.py
 Needs: pip install opencv-python-headless numpy pillow

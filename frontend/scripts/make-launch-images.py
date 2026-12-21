@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the iOS launch pictures (docs/specs/014-ux-polish.md rule 7) into frontend/public/launch.
+"""Builds the iOS launch pictures (docs/tech/frontend.md FE-6) into frontend/public/launch.
 
 Run from the repo root:  python3 frontend/scripts/make-launch-images.py
 Needs: pip install opencv-python-headless numpy

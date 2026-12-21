@@ -84,8 +84,12 @@ describe("checkDocs", () => {
 });
 
 describe("this repo's docs", () => {
+  const result = checkRepo(join(__dirname, "..", ".."));
   it("are all indexed, under the size limit, with unique rule IDs", () => {
-    expect(checkRepo(join(__dirname, "..", "..")).problems).toEqual([]);
+    expect(result.problems).toEqual([]);
+  });
+  it("every rule not tagged (device) or (manual) is cited by a test", () => {
+    expect(result.untested).toEqual([]);
   });
 });
 

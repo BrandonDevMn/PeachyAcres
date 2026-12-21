@@ -1,2 +1,0 @@
-# Peachy Acres — Combat expansion
-Implement optional random turn-based encounters during mining, fishing and foraging. Inspired by classic monster-battle and JRPG composition, but use original Peachy Acres artwork and terminology. Read IMPLEMENTATION.md, ART-BRIEF.md and battle-wireframe.svg. Inspect the repository first; reuse existing routes, game rules, inventory, health, energy, RNG and transaction patterns. Present an economy/balance proposal before locking numerical values. Implement in small tested changes. Do not add combat to farming. No new engine or framework.

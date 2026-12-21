@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the four month icons, docs/specs/019-calendar.md: Sprong a pink blossom, Soomer a sun,
+"""Draws the four month icons, an old spec (see git history): Sprong a pink blossom, Soomer a sun,
 Fumble an orange leaf, Winturr a snowflake. 48 x 48 pixel art, hard edges, dark outline.
 
 Run from the repo root:  python3 frontend/scripts/draw-month-icons.py frontend/art/pixel

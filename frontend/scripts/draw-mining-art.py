@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the mining art, docs/specs/025-mining.md: the Pickaxe, Stone and the four jewels (items),
+"""Draws the mining art, an old spec (see git history): the Pickaxe, Stone and the four jewels (items),
 the Go mining icon, a menu icon per tunnel (48 x 48 into art/pixel), and a two-frame scene per
 tunnel (128 x 120 into public/scenes), drawn from the user's tunnel descriptions.
 

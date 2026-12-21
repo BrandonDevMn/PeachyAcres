@@ -8,7 +8,7 @@ import { pondFor } from "@shared/ponds";
 import { tunnelFor } from "@shared/tunnels";
 
 // Covers docs/ux/design-system.md. AC-4 (the importer) was checked by a
-// round trip of today's art on 2026-12-18 (docs/ai-notes/decisions.md).
+// round trip of today's art on 2026-12-18 (the user's call).
 
 afterEach(() => vi.useRealTimers());
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the fishing art, docs/specs/020-fishing.md and 021-seasonal-ponds.md: the Go fishing icon,
+"""Draws the fishing art, an old spec (see git history): the Go fishing icon,
 a menu icon per seasonal pond, the Trout and the four seasonal fish (48 x 48
 icons into art/pixel), and a two-frame scene per pond (128 x 120, into public/scenes). Hard
 pixels, no anti-aliasing.

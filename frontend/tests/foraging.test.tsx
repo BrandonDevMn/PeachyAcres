@@ -12,7 +12,7 @@ import { TIMBER_MCSTUMP } from "../src/merchants";
 import { TIMBER, WOODS, woodlandMenu } from "../src/menus";
 import { WOODLANDS, woodlandFor } from "@shared/woodlands";
 
-// Covers docs/design/gathering.md/specs/038-timber-mcstump.md AC-1 and
+// Covers docs/design/gathering.md and docs/design/town.md (Timber), and
 // AC-6 (browser side). The rules and routes are tested on the server.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));

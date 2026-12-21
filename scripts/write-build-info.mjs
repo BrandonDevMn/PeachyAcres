@@ -1,4 +1,4 @@
-// Writes the build stamp (docs/specs/009-settings.md rule 7) into backend/src/shared/build-info.ts,
+// Writes the build stamp (docs/tech/frontend.md FE-19) into backend/src/shared/build-info.ts,
 // but only on Cloudflare's build (WORKERS_CI=1), so local builds never change the committed file.
 // Runs first in `npm run build`; the deploy that follows in the same build bundles the same file.
 

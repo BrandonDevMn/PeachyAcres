@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draws the people of Peachyville as 48 x 48 pixel portraits into art/pixel: Gill McReel, the
-fish buyer (docs/specs/023-gill-mcreel.md), a jolly, bearded old angler in a yellow sou'wester with
-a fish peeking over his shoulder; and Rocky McPebble, the jewel merchant (spec 026).
+fish buyer (an old spec (see git history)), a jolly, bearded old angler in a yellow sou'wester with
+a fish peeking over his shoulder; and Rocky McPebble, the jewel merchant .
 
 Run from the repo root:  python3 frontend/scripts/draw-people.py
 then python3 frontend/scripts/make-pixel-icons.py. Hand-made art can replace it."""
@@ -84,7 +84,7 @@ def gill():
 
 
 def rocky():
-    """Rocky McPebble (spec 026): wild grey hair, round glasses, a magnifying glass, and Gerald the
+    """Rocky McPebble : wild grey hair, round glasses, a magnifying glass, and Gerald the
     pebble (with a tiny smile) in his palm."""
     rgba = np.zeros((48, 48, 4), np.uint8)
     inside = tile()

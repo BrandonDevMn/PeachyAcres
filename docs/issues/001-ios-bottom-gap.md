@@ -7,7 +7,7 @@ we'll come back to it"). The bottom menu was removed in v0.04 (spec 001, AC-16).
 this again until the user brings it back. The height readout (AC-15) was removed in v0.09 to make
 room for the menu top bar; bring back `frontend/src/pwa/viewport.ts` from git history (commit
 8800fe4) when this issue is picked up again.
-**Specs:** `docs/specs/001-mobile-pwa.md`, AC-12 (open), AC-14 and AC-15 (built, did not fix it).
+**Rules:** `docs/tech/frontend.md` FE-5, FE-8, FE-9.
 **Device:** the user's iPhone 17 Pro Max, iOS 26, game installed to the Home Screen with
 "Open as Web App" on. Claude cannot see the phone: the user sends screenshots.
 
@@ -105,7 +105,7 @@ Because Claude cannot see the phone, ship a measurement with every guess.
 - Run all tests with coverage: `npm run test:coverage` at the repo root (expects 100% frontend
   and backend). The tests can only check what the code asks for, never what iOS does.
 - Push to `main`. Cloudflare builds and deploys in about 2 to 3 minutes. Check the result with
-  the Cloudflare connector (see `docs/ai-notes/issues-and-solutions.md`).
+  the Cloudflare connector (see `docs/tech/deploy.md`).
 - The user closes the installed app, opens it until the top bar shows the new version number
   (it can take two launches), and sends a screenshot of the whole screen. Compare the bottom of
   the screen and the readout numbers.

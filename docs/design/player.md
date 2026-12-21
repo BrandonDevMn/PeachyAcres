@@ -77,4 +77,4 @@ character has energy and health, and a level that grows with their skills.
 
 ## Ideas / not now
 
-- None yet.
+- Farm milestones; cosmetic customization (from the UX handoff, 2026-12-18).

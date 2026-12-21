@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the sleep art, docs/specs/022-sleep.md: the bed (the farm's Sleep row) and the moon (the
+"""Draws the sleep art, an old spec (see git history): the bed (the farm's Sleep row) and the moon (the
 night screen). 48 x 48 pixel icons into art/pixel.
 
 Run from the repo root:  python3 frontend/scripts/draw-sleep-art.py
