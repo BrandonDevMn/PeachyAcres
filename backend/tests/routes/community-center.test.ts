@@ -4,7 +4,7 @@ import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
 import { call } from "../helpers/session";
 
-// Covers docs/specs/043-community-center.md (server side). The town's weeks are shared by every
+// Covers docs/design/community.md (server side). The town's weeks are shared by every
 // player, so each test starts with no weeks, gifts or mail, and moves its own clock.
 
 const MONDAY = Date.UTC(2027, 1, 1); // Monday 1 February 2027
@@ -49,7 +49,7 @@ const view = async (t: number, cookie: string) => json(await call(at(t), "GET", 
 const qty = async (farmId: string, itemId: string) =>
   (await env.DB.prepare("select quantity from inventory where farm_id = ? and item_id = ?").bind(farmId, itemId).first<{ quantity: number }>())?.quantity ?? 0;
 
-describe("This week's goal", () => {
+describe("COMM-1: this week's goal", () => {
   it("the first week asks for 20 Oak Wood, tier 1; the shape is pinned", async () => {
     const p = await player();
     const res = await call(at(week(0)), "GET", "/api/v1/me/community", p.cookie);
@@ -75,7 +75,7 @@ describe("This week's goal", () => {
   });
 });
 
-describe("Giving", () => {
+describe("COMM-3, COMM-4: giving", () => {
   it("takes everything offered, even past the goal; ranks by amount, ties to the first there", async () => {
     const a = await player({ "oak-wood": 11 });
     const b = await player({ "oak-wood": 12 });
@@ -130,7 +130,7 @@ describe("Giving", () => {
   });
 });
 
-describe("The week ends: medals by mail, then the next goal", () => {
+describe("COMM-2, COMM-4, COMM-5: the week ends: medals by mail, then the next goal", () => {
   it("met: the top 3 get letters at the week's tier, and stone comes next", async () => {
     const [a, b, c, d] = [await player({ "oak-wood": 9 }), await player({ "oak-wood": 8 }), await player({ "oak-wood": 7 }), await player({ "oak-wood": 6 })];
     await give(week(0, 1), a.cookie, 9);
@@ -186,7 +186,7 @@ describe("The week ends: medals by mail, then the next goal", () => {
   });
 });
 
-describe("The mailbox: take a letter's medal and the letter goes", () => {
+describe("COMM-8: the mailbox: take a letter's medal and the letter goes", () => {
   it("moves the medal to the Bag, stacking by colour and tier", async () => {
     const a = await player({ "oak-wood": 40, "gold-medal-1": 1 });
     await give(week(0), a.cookie, 20);

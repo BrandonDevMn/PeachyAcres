@@ -60,7 +60,7 @@ describe("TIME-4: the Sleep row", () => {
   it("shows on the farm page with the bed icon; the pop-up mentions sleep", async () => {
     fakeServer();
     await atFarm();
-    const row = within(screen.getByRole("list", { name: "Farm" })).getAllByRole("button")[1]!; // after Plots (docs/design/farming.md), then the Mailbox (spec 043)
+    const row = within(screen.getByRole("list", { name: "Farm" })).getAllByRole("button")[1]!; // after Plots (docs/design/farming.md), then the Mailbox (docs/design/community.md)
     expect(row).toHaveTextContent("Sleep");
     expect(row).toHaveTextContent("Rest until tomorrow");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-sleep.png");

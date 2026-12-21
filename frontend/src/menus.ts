@@ -122,7 +122,7 @@ export const TIMBER: MenuInfo = {
   info: "A burly, good-natured lumberjack who buys wood and unusual woodland discoveries. Timber claims he can identify any tree by licking its bark. He is terrified of squirrels and refuses to explain why.",
 };
 
-// The Community Center's Bonnie McTogether and the farm's Mailbox, docs/specs/043-community-center.md.
+// The Community Center's Bonnie McTogether and the farm's Mailbox, docs/design/community.md.
 export const BONNIE_INFO: MenuInfo = {
   name: "Bonnie McTogether",
   aboutLabel: "About Bonnie McTogether",
@@ -317,8 +317,8 @@ export const PAGES: Record<Page, PageConfig> = {
   timber: { info: TIMBER, iconSrc: personIcon("timber"), parent: "peachyville" },
   marnie: { info: MARNIE, iconSrc: personIcon("marnie"), parent: "peachyville" }, // docs/design/town.md
   news: { info: NEWS_BOARD, iconSrc: menuIcon("news-board"), parent: "peachyville" }, // docs/design/time.md
-  community: { info: BONNIE_INFO, iconSrc: personIcon("bonnie"), parent: "peachyville" }, // spec 043
-  mailbox: { info: MAILBOX, iconSrc: menuIcon("mailbox"), parent: "farm" }, // spec 043
+  community: { info: BONNIE_INFO, iconSrc: personIcon("bonnie"), parent: "peachyville" }, // docs/design/community.md
+  mailbox: { info: MAILBOX, iconSrc: menuIcon("mailbox"), parent: "farm" }, // docs/design/community.md
   plots: { info: PLOTS, iconSrc: fieldIcon("soil"), parent: "farm" }, // docs/design/farming.md
   walter: { info: WALTER, iconSrc: personIcon("walter"), parent: "peachyville" }, // spec 045
   daisy: { info: DAISY, iconSrc: personIcon("daisy"), parent: "peachyville" }, // spec 048
@@ -364,7 +364,7 @@ export const BACK_TO: Partial<Record<Page, { name: string; description: string; 
   player: { name: "Your page", description: "Back to your page", ariaLabel: "Back to your page" },
   settings: { name: "Settings", description: "Back to settings", ariaLabel: "Back to settings" },
   peachyville: { name: "Peachyville", description: "Back to town", ariaLabel: "Back to Peachyville" },
-  farm: { name: "Your farm", description: "Back to your farm", ariaLabel: "Back to your farm" }, // spec 043
+  farm: { name: "Your farm", description: "Back to your farm", ariaLabel: "Back to your farm" }, // docs/design/community.md
   plots: { name: "Plots", description: "Back to your plots", ariaLabel: "Back to Plots" }, // docs/design/farming.md
   barns: { name: "Barns", description: "Back to your barns", ariaLabel: "Back to Barns" }, // spec 045
   admin: { name: "Admin", description: "Back to the players", ariaLabel: "Back to Admin" }, // spec 051

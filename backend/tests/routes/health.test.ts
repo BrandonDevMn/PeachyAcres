@@ -31,8 +31,8 @@ describe("BE-13: test database", () => {
       "blackjack_hands", // spec 055
       "characters",
       "chickens", // spec 050
-      "community_gifts", // spec 043
-      "community_weeks", // spec 043
+      "community_gifts", // docs/design/community.md
+      "community_weeks", // docs/design/community.md
       "coop_troughs", // spec 050
       "cows", // spec 048
       "dogs", // spec 056
@@ -40,7 +40,7 @@ describe("BE-13: test database", () => {
       "farms",
       "field_slots", // docs/design/farming.md
       "inventory",
-      "mail", // spec 043
+      "mail", // docs/design/community.md
       "passkeys",
       "plot_slots", // docs/design/farming.md
       "sessions",

@@ -7,7 +7,7 @@ import { apiError } from "../http/errors";
 import { medalOf } from "../shared/items";
 import type { CommunityGiftResponse, CommunityResponse, Letter, MailResponse, MailTakeResponse } from "../shared/types";
 
-// The Community Center and Mailbox, docs/specs/043-community-center.md. Mounted at
+// The Community Center and Mailbox, docs/design/community.md. Mounted at
 // /api/v1/me/community and /api/v1/me/mail, behind the session check.
 
 interface WeekRow {

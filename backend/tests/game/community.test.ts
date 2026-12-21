@@ -15,9 +15,9 @@ import {
 import { inventoryView, isBagItemId } from "../../src/game/inventory";
 import { itemName, itemPicture, medalId, medalOf } from "../../src/shared/items";
 
-// Covers docs/specs/043-community-center.md (pure logic).
+// Covers docs/design/community.md (pure logic).
 
-describe("Weeks run Monday 00:00 UTC to Sunday", () => {
+describe("COMM-1: weeks run Monday 00:00 UTC to Sunday", () => {
   it("finds the Monday", () => {
     const monday = Date.UTC(2026, 11, 14); // Monday 14 December 2026
     expect(weekStartOf(monday)).toBe(monday);
@@ -28,7 +28,7 @@ describe("Weeks run Monday 00:00 UTC to Sunday", () => {
   });
 });
 
-describe("The loop: wood, stone, trout; 50% more each loop, rounded up", () => {
+describe("COMM-1, COMM-2: the loop: wood, stone, trout; 50% more each loop, rounded up", () => {
   it("amounts", () => {
     expect([1, 2, 3, 4, 5, 6, 7].map(goalAmount)).toEqual([20, 30, 45, 68, 102, 153, 230]);
   });
@@ -50,7 +50,7 @@ describe("The loop: wood, stone, trout; 50% more each loop, rounded up", () => {
   });
 });
 
-describe("Ranks and medals", () => {
+describe("COMM-4: ranks and medals", () => {
   const a = { farmId: "a", given: 6, reachedAt: 5 };
   const b = { farmId: "b", given: 6, reachedAt: 3 };
   const c = { farmId: "c", given: 9, reachedAt: 9 };
@@ -79,7 +79,7 @@ describe("Ranks and medals", () => {
   });
 });
 
-describe("Medals in the Bag", () => {
+describe("COMM-7: medals in the Bag", () => {
   it("ids, names and pictures", () => {
     expect(medalId("silver", 3)).toBe("silver-medal-3");
     expect(medalOf("gold-medal-12")).toEqual({ color: "gold", tier: 12 });

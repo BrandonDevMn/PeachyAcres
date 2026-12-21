@@ -196,7 +196,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       .then((b) => setBattle(b))
       .catch(() => {});
   }, [status]);
-  // Spec 043 rule 8: how many letters wait in the Mailbox, for the Farm tab's badge. Read when the
+  // docs/design/community.md: how many letters wait in the Mailbox, for the Farm tab's badge. Read when the
   // game opens and on the Crossroads and farm; a failed read just leaves the badge as it was.
   const [mailCount, setMailCount] = useState(0);
   const goOffline = useCallback(
@@ -877,7 +877,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                     onClick={askToSleep}
                   />
                 </li>
-                {/* Spec 043: the Mailbox, with how many letters wait. */}
+                {/* docs/design/community.md: the Mailbox, with how many letters wait. */}
                 <li>
                   <MenuItemRow
                     iconSrc={menuIcon("mailbox")}

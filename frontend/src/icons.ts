@@ -37,7 +37,7 @@ export const MENU_ICONS = [
   "shiverpine-forest",
   // docs/design/time.md.
   "news-board",
-  // Spec 043.
+  // docs/design/community.md.
   "community-center",
   "mailbox",
   // Spec 045.
@@ -91,7 +91,7 @@ export const FIELD_ICONS = [
 ] as const;
 export type FieldIcon = (typeof FIELD_ICONS)[number];
 
-/** Item pictures that aren't one item each, docs/specs/043-community-center.md: a medal's picture serves every tier. */
+/** Item pictures that aren't one item each, docs/design/community.md: a medal's picture serves every tier. */
 export const EXTRA_ITEM_ICONS = ["gold-medal", "silver-medal", "bronze-medal", "letter"] as const;
 
 /** Inside a barn, docs/specs/045-carpenter-and-barns.md: an empty stall and the feeding trough. */
@@ -183,7 +183,7 @@ export const dogBedIcon = (id: DogBedIcon) => iconSrc(`dogbed-${id}`); // spec 0
 export const barnIcon = (id: BarnIcon) => iconSrc(`barn-${id}`);
 export const animalIcon = (id: AnimalIcon) => iconSrc(`animal-${id}`);
 export const coopIcon = (id: CoopIcon) => iconSrc(`coop-${id}`);
-/** An item's picture; every tier of a medal shares its colour's picture (spec 043). */
+/** An item's picture; every tier of a medal shares its colour's picture (docs/design/community.md). */
 export const itemIcon = (id: string) => `/icons/item-${itemPicture(id as BagItemId)}.png`;
 export const farmIcon = (id: string) => `/icons/farm-${id}.png`;
 export const characterIcon = (id: string) => `/icons/character-${id}.png`;

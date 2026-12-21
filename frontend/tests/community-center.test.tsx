@@ -10,7 +10,7 @@ import { BONNIE, LETTERS, endsText } from "../src/community";
 import { ALL_ICONS, itemIcon } from "../src/icons";
 import { BONNIE_INFO } from "../src/menus";
 
-// Covers docs/specs/043-community-center.md (browser side). The server decides the goal, the
+// Covers docs/design/community.md (browser side). The server decides the goal, the
 // ranks and the medals; these fakes answer as it would.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
@@ -70,7 +70,7 @@ function server(fake: Fake = {}) {
   return fetch;
 }
 
-describe("Bonnie McTogether in Peachyville", () => {
+describe("TOWN-1, COMM-10: Bonnie McTogether in Peachyville", () => {
   it("is after Marnie, before the News Board; her page, bio and art", async () => {
     server({ items: [{ itemId: "oak-wood", quantity: 12 }] });
     render(<App />);
@@ -93,7 +93,7 @@ describe("Bonnie McTogether in Peachyville", () => {
   });
 });
 
-describe("The Community Center page", () => {
+describe("COMM-6, COMM-9, COMM-10: the Community Center page", () => {
   const show = (fake: Fake = {}, now = NOW) => {
     const fetch = server(fake);
     render(<CommunityScreen onOffline={() => {}} now={() => now} random={() => 0} />);
@@ -189,7 +189,7 @@ describe("The Community Center page", () => {
   });
 });
 
-describe("The Mailbox on the farm", () => {
+describe("COMM-8: the Mailbox on the farm", () => {
   it("a badge on the Your farm row (docs/ux/app-shell.md) and the Mailbox row's count; open a letter, Take, and it goes", async () => {
     server({ letters: [LETTER, { ...LETTER, id: "l2", place: 3, itemId: "bronze-medal-1", tier: 1 }] });
     render(<App />);
@@ -263,7 +263,7 @@ describe("The Mailbox on the farm", () => {
   });
 });
 
-describe("Medals in the Bag", () => {
+describe("COMM-7: medals in the Bag", () => {
   it("their own Medals group, names with the tier, colour pictures, no price", async () => {
     server({ items: [{ itemId: "trout", quantity: 1 }, { itemId: "gold-medal-1", quantity: 2 }, { itemId: "bronze-medal-3", quantity: 1 }] });
     render(<InventoryGrid onOffline={() => {}} />);

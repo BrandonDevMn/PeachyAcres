@@ -155,7 +155,7 @@ export const battles = sqliteTable("battles", {
   updatedAt: integer("updated_at").notNull(),
 });
 
-// Community Center and Mailbox, docs/specs/043-community-center.md and migrations/0010.
+// Community Center and Mailbox, docs/design/community.md and migrations/0010.
 export const communityWeeks = sqliteTable("community_weeks", {
   weekStart: integer("week_start").primaryKey(),
   loop: integer("loop").notNull(),

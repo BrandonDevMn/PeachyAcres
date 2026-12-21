@@ -49,7 +49,7 @@ export const ITEMS = [
 
 export type ItemId = (typeof ITEMS)[number]["id"];
 
-// Community medals, docs/specs/043-community-center.md: a colour and a tier, which has no top
+// Community medals, docs/design/community.md: a colour and a tier, which has no top
 // ("gold-medal-2"), so they are a pattern rather than entries in ITEMS. They come after ITEMS in
 // the Bag: gold, silver, bronze, each by tier.
 export const MEDAL_COLORS = ["gold", "silver", "bronze"] as const;

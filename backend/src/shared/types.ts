@@ -411,7 +411,7 @@ export interface BlessingResponse {
   month: RealMonth;
 }
 
-// The Community Center and Mailbox, docs/specs/043-community-center.md.
+// The Community Center and Mailbox, docs/design/community.md.
 
 /** This week's town goal. */
 export interface CommunityWeek {
@@ -605,7 +605,7 @@ export interface AdminPlayerDetails {
   battle: Battle | null;
   /** An open Blackjack hand (spec 055), or null; the dealer's second card stays hidden. */
   blackjack: BlackjackHand | null;
-  /** Letters waiting in the Mailbox (spec 043). */
+  /** Letters waiting in the Mailbox (docs/design/community.md). */
   letters: number;
 }
 

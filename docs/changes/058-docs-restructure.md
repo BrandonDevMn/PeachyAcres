@@ -62,7 +62,7 @@ systems, each with its screens.
 | 12 | `design/combat.md` (COMBAT) + `ux/battle.md` (BATTLEUI) | 039, 041 (sword) | ✅ 039 deleted; 041 waits for row 14 (Marnie's starter) |
 | 13 | `design/farming.md` (FARM) + `ux/farm.md` (FARMUI) | 029, 044, 032, 035 | ✅ all deleted |
 | 14 | `design/town.md` (TOWN) + `ux/town-screens.md` (TOWNUI) | 007, 046, 023, 026, 030, 038, 040, 033 (shops), 027, 041, 052 | ✅ all deleted |
-| 15 | `design/community.md` (COMM) | 043, 042 (News Board) | |
+| 15 | `design/community.md` (COMM) | 043, 042 (News Board) | ✅ deleted (News Board went to TIME) |
 | 16 | `design/animals.md` (ANIMAL), `design/dogs.md` (DOG) | 045, 048, 050, 056 | |
 | 17 | `design/casino.md` (CASINO) | 055 | |
 | 18 | `design/admin.md` (ADMIN) | 051, 057 | |
@@ -72,4 +72,4 @@ A row's split may change while writing (a doc over 300 lines splits); update the
 
 ## Where it stopped
 
-Rows 1 to 14 are done. Next: row 15 (`design/community.md`).
+Rows 1 to 15 are done. Next: row 16 (`design/animals.md`, `design/dogs.md`).

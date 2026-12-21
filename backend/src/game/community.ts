@@ -1,6 +1,7 @@
+import { balance } from "../shared/balance";
 import { type MedalColor, type MedalId, medalId } from "../shared/items";
 
-// The Community Center, docs/specs/043-community-center.md. Pure: no I/O. Every rule here is the
+// The Community Center, docs/design/community.md. Pure: no I/O. Every rule here is the
 // user's (2026-12-19). Times are ms since the epoch; weeks run Monday 00:00 UTC to Sunday.
 
 export const DAY_MS = 86_400_000;
@@ -10,7 +11,7 @@ export const WEEK_MS = 7 * DAY_MS;
 export const GOAL_ITEMS = ["oak-wood", "stone", "trout"] as const;
 export type GoalItem = (typeof GOAL_ITEMS)[number];
 /** Loop 1 asks for 20 of each. */
-export const FIRST_GOAL = 20;
+export const FIRST_GOAL = balance.community.firstGoal;
 /** Places 1 to 3 get these medals. */
 export const MEDALS: readonly MedalColor[] = ["gold", "silver", "bronze"];
 
@@ -23,7 +24,7 @@ export function weekStartOf(now: number): number {
 /** A loop's amount: 20, then 50% more each loop, rounded up (20, 30, 45, 68, 102 ...). */
 export function goalAmount(loop: number): number {
   let amount = FIRST_GOAL;
-  for (let i = 1; i < loop; i++) amount = Math.ceil(amount * 1.5);
+  for (let i = 1; i < loop; i++) amount = Math.ceil(amount * balance.community.loopGrowth);
   return amount;
 }
 
@@ -72,4 +73,4 @@ export function awards(givers: readonly Giver[], goal: number, tier: number): { 
 }
 
 /** A gift amount: a whole number, 1 or more (at most 9,999 at once). */
-export const isGiftQuantity = (q: unknown): q is number => typeof q === "number" && Number.isInteger(q) && q >= 1 && q <= 9_999;
+export const isGiftQuantity = (q: unknown): q is number => typeof q === "number" && Number.isInteger(q) && q >= 1 && q <= balance.community.maxGift;

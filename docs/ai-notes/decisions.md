@@ -56,14 +56,3 @@ Newest first. Format: what we chose, why, and what we rejected.
 - Claude's calls (approved): the build names the barn so a repeated tap can't build two; greyed
   with what's missing; stalls and trough get their own tables when animals are designed.
 
-## 2026-12-19: Spec 043 Community Center and Mailbox
-
-- User: one goal per week (wood, stone, trout), +50% per loop rounded up, loop = medal tier;
-  missed goal = no medals and back to the start; going over the goal is allowed (changed mid-design
-  from "the box closes"); ties to whoever got there first; top 3 + your place; medals are Bag
-  items that can't be sold and stack by colour and tier; letters disappear once taken; the host
-  is the user's Bonnie McTogether; weeks start Monday 00:00 UTC, the first one right away.
-- Claude's calls (approved): settle a week on the first call after it ends (no timers); a week
-  nobody played counts as missed; medals are an id pattern (`gold-medal-N`) because tiers have no
-  top; the Mailbox count is read on the Crossroads and farm and fails quietly.
-

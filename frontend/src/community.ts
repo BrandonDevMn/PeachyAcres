@@ -1,4 +1,4 @@
-// Bonnie McTogether and her letters, docs/specs/043-community-center.md. Every line here is the
+// Bonnie McTogether and her letters, docs/design/community.md. Every line here is the
 // user's (2026-12-19); change the spec before changing the wording.
 
 export const BONNIE = {

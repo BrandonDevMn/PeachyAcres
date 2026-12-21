@@ -6,7 +6,7 @@ import { LETTERS, SIGNATURE } from "../community";
 import { itemIcon } from "../icons";
 import Sheet from "./Sheet";
 
-// The Mailbox on the farm, docs/specs/043-community-center.md. Letters you open; tap Take to put
+// The Mailbox on the farm, docs/design/community.md. Letters you open; tap Take to put
 // the medal in your Bag, and the letter goes.
 
 export default function MailboxScreen({

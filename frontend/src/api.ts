@@ -509,7 +509,7 @@ export function takeInventory(): Promise<InventoryItem[]> {
   return early ? early.catch(() => getInventory()) : getInventory();
 }
 
-// The Community Center and Mailbox, docs/specs/043-community-center.md.
+// The Community Center and Mailbox, docs/design/community.md.
 
 export async function getCommunity(): Promise<CommunityResponse> {
   const res = await apiFetch("/me/community");

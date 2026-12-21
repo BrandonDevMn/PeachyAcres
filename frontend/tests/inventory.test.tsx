@@ -96,7 +96,7 @@ describe("BAG-2: the grid", () => {
 
   it("ITEM-5: has a pixel icon in public/icons for every item, and no others (docs/ux/design-system.md)", () => {
     const dir = path.resolve(import.meta.dirname, "../public/icons"); // docs/ux/design-system.md
-    // Spec 043: plus one picture per medal colour (every tier shares it) and the letter.
+    // docs/design/community.md: plus one picture per medal colour (every tier shares it) and the letter.
     const extra = ["gold-medal", "silver-medal", "bronze-medal", "letter"].map((id) => `item-${id}.png`);
     expect(readdirSync(dir).filter((f) => f.startsWith("item-")).sort()).toEqual([...ITEMS.map(({ id }) => `item-${id}.png`), ...extra].sort());
   });

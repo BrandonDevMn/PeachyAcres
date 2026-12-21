@@ -68,6 +68,15 @@ export const balance = {
     /** The most of one thing bought in one go. */
     maxPurchase: 99,
   },
+  /** docs/design/community.md */
+  community: {
+    /** The first loop's goal for each item. */
+    firstGoal: 20,
+    /** Each new loop asks this many times more, rounded up (20, 30, 45, 68 …). */
+    loopGrowth: 1.5,
+    /** The most one gift can be. */
+    maxGift: 9999,
+  },
   /** docs/design/farming.md */
   farming: {
     /** Watered days a crop needs before it's ripe. */

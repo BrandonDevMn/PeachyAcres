@@ -14,7 +14,7 @@ export function isItemId(id: unknown): id is ItemId {
   return typeof id === "string" && ORDER.includes(id);
 }
 
-/** A known item or a community medal (spec 043). */
+/** A known item or a community medal (docs/design/community.md). */
 export function isBagItemId(id: unknown): id is BagItemId {
   return isItemId(id) || medalOf(id) !== null;
 }

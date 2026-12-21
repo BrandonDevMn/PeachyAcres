@@ -22,7 +22,7 @@ export const CATEGORY_NAME: Record<Category | "all", string> = {
   keepsakes: "Keepsakes",
   seeds: "Seeds",
   crops: "Crops",
-  medals: "Medals", // spec 043
+  medals: "Medals", // docs/design/community.md
   animals: "Animals", // spec 048
 };
 
