@@ -237,9 +237,9 @@ export default function AppShell({
 
       {menu && (
         // SHELL-4: Lv, energy and health, the launcher button, Gold and the date.
-        <footer data-testid="footer" className="relative z-40 border-t border-bark/10 bg-card pb-[env(safe-area-inset-bottom)]">
+        <footer data-testid="footer" className="relative z-40 bg-peach-600 pb-[env(safe-area-inset-bottom)]">
           {launcher ? (
-            <div data-testid="stats-row" className="grid min-h-11 grid-cols-[1fr_auto_1fr] items-center gap-1 px-1">
+            <div data-testid="stats-row" className="grid min-h-14 grid-cols-[1fr_auto_1fr] items-center gap-1 border-t border-bark/10 bg-card px-1">
               <div className={`${statClass} justify-end`}>
                 {level}
                 {stats && <FooterStat kind="energy" label="Energy" stat={stats.energy} />}
@@ -250,9 +250,9 @@ export default function AppShell({
                 aria-label={isOpen ? "Close places" : "Open places"}
                 aria-expanded={isOpen}
                 onClick={() => setLauncherOpen((o) => !o)}
-                className={`${iconButton} rounded-full ${isOpen ? "bg-peach-100" : ""}`}
+                className={`${iconButton} h-12 w-12 rounded-full bg-peach-600 shadow-md ring-4 ring-card active:bg-peach-500 ${isOpen ? "bg-peach-500" : ""}`}
               >
-                <img src={menuIcon("crossroads")} alt="" width={32} height={32} className="h-8 w-8" />
+                <img src={menuIcon("crossroads")} alt="" width={36} height={36} className="h-9 w-9 rounded-full" />
               </button>
               <div className={`${statClass} justify-start`}>
                 {goldStat}
@@ -261,7 +261,7 @@ export default function AppShell({
             </div>
           ) : (
             // In a battle only the stats show.
-            <div data-testid="stats-row" className={`${statClass} min-h-11 justify-center gap-2.5 px-1`}>
+            <div data-testid="stats-row" className={`${statClass} min-h-14 justify-center gap-2.5 border-t border-bark/10 bg-card px-1`}>
               {level}
               {stats && <FooterStat kind="energy" label="Energy" stat={stats.energy} />}
               {stats && <FooterStat kind="health" label="Health" stat={stats.health} />}
