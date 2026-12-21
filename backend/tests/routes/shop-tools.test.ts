@@ -4,7 +4,7 @@ import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/027-shop-tools.md, AC-2 to AC-5 (server side).
+// Covers docs/design/town.md (server side).
 
 const app = createApp(() => NOW);
 
@@ -22,7 +22,7 @@ async function backpack(farmId: string) {
   return Object.fromEntries(rows.results.map((r) => [r.item_id, r.quantity]));
 }
 
-describe("AC-2: taking the starter when you have none", () => {
+describe("TOWN-4: taking the starter when you have none", () => {
   it.each([
     ["gill", "fishing-pole"],
     ["rocky", "pickaxe"],
@@ -37,7 +37,7 @@ describe("AC-2: taking the starter when you have none", () => {
   });
 });
 
-describe("AC-3: you can't take another", () => {
+describe("TOWN-4: you can't take another", () => {
   it("409 already_have, nothing changes", async () => {
     const { cookie, farmId } = await farmWith({ gold: 10, pickaxe: 1 });
     const res = await call(app, "POST", "/api/v1/me/rocky/purchases", cookie, { itemId: "pickaxe" });
@@ -47,7 +47,7 @@ describe("AC-3: you can't take another", () => {
   });
 });
 
-describe("AC-4: only what they sell, and never two", () => {
+describe("TOWN-4: only what they sell, and never two", () => {
   it.each([
     ["gill", { itemId: "pickaxe" }],
     ["rocky", { itemId: "fishing-pole" }],
@@ -74,7 +74,7 @@ describe("AC-4: only what they sell, and never two", () => {
   });
 });
 
-describe("AC-5: isolation", () => {
+describe("BE-12: isolation", () => {
   it("A taking a tool doesn't give B one, or change B's", async () => {
     const a = await farmWith({});
     const b = await farmWith({ gold: 3 });

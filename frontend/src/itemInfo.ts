@@ -6,7 +6,7 @@ import { TUNNELS } from "@shared/tunnels";
 import { WOODLANDS } from "@shared/woodlands";
 import { MONTH_NAMES } from "./calendar";
 
-// What the Bag says about an item, docs/specs/033-ux-town-bag-you.md rules 5 and 6. Everything
+// What the Bag says about an item, docs/ux/bag-and-you.md (BAG-4). Everything
 // here comes from the shared lists (ponds, tunnels, crops); nothing is made up. Prices are not
 // here: the item's sheet asks the shop that buys it.
 
@@ -31,7 +31,7 @@ const TOOLS: Partial<Record<ItemId, string>> = {
   pickaxe: "From Rocky McPebble",
   "watering-can": "From Petunia McSprout",
   axe: "From Timber McStump",
-  sword: "From Marnie McKeepsake", // spec 041
+  sword: "From Marnie McKeepsake", // docs/design/town.md
   "milk-pail": "From Daisy McMoo", // spec 048
 };
 

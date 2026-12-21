@@ -69,7 +69,7 @@ describe("ACCOUNT-9: the Settings menu", () => {
   it("bar, pop-up, Info, Source code, Delete my character", async () => {
     await inSettings();
     expect(within(bar()).getByRole("heading", { name: "Settings" })).toBeInTheDocument();
-    expect(within(bar()).getByRole("button", { name: "Back to your page" })).toHaveTextContent("Back"); // spec 052 rule 1
+    expect(within(bar()).getByRole("button", { name: "Back to your page" })).toHaveTextContent("Back"); // docs/ux/app-shell.md
     const controls = [...main().querySelectorAll("button, a")].map((el) => el.getAttribute("aria-label") ?? el.textContent);
     expect(controls).toEqual([
       expect.stringContaining("Info"),

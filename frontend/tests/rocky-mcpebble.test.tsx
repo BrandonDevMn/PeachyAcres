@@ -7,7 +7,7 @@ import { ALL_ICONS } from "../src/icons";
 import { ROCKY } from "../src/menus";
 import { ROCKY_MCPEBBLE } from "../src/merchants";
 
-// Covers docs/specs/026-rocky-mcpebble.md, AC-1, AC-2 and AC-6 (browser side). AC-3 and AC-4 are
+// Covers docs/design/town.md (browser side). AC-3 and AC-4 are
 // in backend/tests/routes/rocky-mcpebble.test.ts; AC-5 in player-isolation.test.ts.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
@@ -45,14 +45,14 @@ function fakeServer(items: { itemId: string; quantity: number }[]) {
 
 const bar = () => screen.getByRole("banner");
 
-describe("AC-1: Rocky in Peachyville", () => {
+describe("TOWN-1: Rocky in Peachyville", () => {
   it("second after Gill; his page, bio pop-up and back row", async () => {
     fakeServer([{ itemId: "gold", quantity: 10 }]);
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
     await userEvent.click(screen.getByRole("button", { name: /Go to Peachyville/ }));
     const rows = within(await screen.findByRole("list", { name: "People" })).getAllByRole("button");
-    expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Gill McReel", "Rocky McPebble", "Petunia McSprout", "Timber McStump", "Marnie McKeepsake", "Bonnie McTogether", "Walter McHammer", "Daisy McMoo", "Lola McLucky", "News Board"]); // Lola: spec 055; Petunia: spec 030; Timber: spec 038; Marnie: spec 040; Bonnie: spec 043; Walter: spec 045; Daisy: spec 048; News Board: docs/design/time.md
+    expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Gill McReel", "Rocky McPebble", "Petunia McSprout", "Timber McStump", "Marnie McKeepsake", "Bonnie McTogether", "Walter McHammer", "Daisy McMoo", "Lola McLucky", "News Board"]); // Lola: spec 055; Petunia: docs/design/town.md; Timber: docs/design/town.md; Marnie: docs/design/town.md; Bonnie: spec 043; Walter: spec 045; Daisy: spec 048; News Board: docs/design/time.md
     expect(rows[1]).toHaveTextContent("Buys stone and jewels");
     expect(rows[1]!.querySelector("img")?.getAttribute("src")).toBe("/icons/person-rocky.png");
     await userEvent.click(rows[1]!);
@@ -66,7 +66,7 @@ describe("AC-1: Rocky in Peachyville", () => {
   });
 });
 
-describe("AC-2: what Rocky says", () => {
+describe("TOWN-6: what Rocky says", () => {
   it.each([0, 1, 2, 3])("greeting %s", async (i) => {
     fakeServer([]);
     render(<MerchantScreen merchant={ROCKY_MCPEBBLE} onOffline={() => {}} random={() => i / 4 + 0.01} />);
@@ -91,7 +91,7 @@ describe("AC-2: what Rocky says", () => {
   });
 });
 
-describe("AC-6: Rocky's portrait", () => {
+describe("DS-4: Rocky's portrait", () => {
   it("is listed with the other pixel icons", () => {
     expect(ALL_ICONS).toContain("person-rocky");
   });

@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-// Menu list rows, docs/specs/007-peachyville.md: icon, name, one line, and "›". Dense since
+// Menu list rows, docs/design/town.md: icon, name, one line, and "›". Dense since
 // DS-13: a 40 px picture, one truncated line, at least 44 pt tall.
 export default function MenuItemRow({
   iconSrc,
@@ -18,7 +18,7 @@ export default function MenuItemRow({
   onClick: () => void;
   /** Greyed out and not tappable (docs/design/farming.md: a plot you can't afford yet). */
   disabled?: boolean;
-  /** Spec 052: a count on the row (new letters). */
+  /** docs/ux/app-shell.md: a count on the row (new letters). */
   badge?: number;
   /** What the badge means, read aloud with the description ("2 new letters"). */
   badgeLabel?: string;

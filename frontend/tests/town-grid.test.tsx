@@ -4,12 +4,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import TownGrid from "../src/components/TownGrid";
 
-// Covers docs/specs/046-town-grid.md.
+// Covers docs/ux/town-screens.md.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 afterEach(() => vi.unstubAllGlobals());
 
-describe("Peachyville as a grid", () => {
+describe("TOWNUI-1: Peachyville as a grid", () => {
   it("two columns of tiles in the town's order; each reads its name and line", async () => {
     vi.stubGlobal(
       "fetch",

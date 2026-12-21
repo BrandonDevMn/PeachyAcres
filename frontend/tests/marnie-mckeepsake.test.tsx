@@ -7,7 +7,7 @@ import { ALL_ICONS } from "../src/icons";
 import { MARNIE_MCKEEPSAKE } from "../src/merchants";
 import { MARNIE } from "../src/menus";
 
-// Covers docs/specs/040-marnie-mckeepsake.md, AC-1 and AC-4 (browser side).
+// Covers docs/design/town.md (browser side).
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
@@ -32,7 +32,7 @@ function shop(items: { itemId: string; quantity: number }[]) {
   );
 }
 
-describe("AC-1: Marnie in Peachyville", () => {
+describe("TOWN-1, TOWN-2: Marnie in Peachyville", () => {
   it("fifth; her page, bio, greeting; no Buy section", async () => {
     shop([{ itemId: "bone", quantity: 2 }]);
     render(<App />);
@@ -63,7 +63,7 @@ describe("AC-1: Marnie in Peachyville", () => {
   });
 });
 
-describe("AC-4: the keepsake pictures", () => {
+describe("DS-4: the keepsake pictures", () => {
   it("are listed with the other icons", () => {
     expect(ALL_ICONS).toEqual(expect.arrayContaining(["person-marnie", "item-bone", "item-serpent-scale", "item-tuft-of-fur"]));
   });

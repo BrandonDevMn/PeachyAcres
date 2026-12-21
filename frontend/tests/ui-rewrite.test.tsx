@@ -8,7 +8,7 @@ import AppShell, { shortDate } from "../src/components/AppShell";
 import MenuItemRow from "../src/components/MenuItemRow";
 import { PAGES } from "../src/menus";
 
-// Covers docs/specs/052-ui-rewrite.md, AC-1 to AC-8.
+// Covers docs/ux/app-shell.md.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 

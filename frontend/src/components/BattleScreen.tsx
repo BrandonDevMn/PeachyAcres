@@ -75,7 +75,7 @@ export default function BattleScreen({
   // The request being sent; kept after a failure so "Try again" repeats it exactly.
   const pending = useRef<{ action: "attack" | "run"; requestId: string; turn: number } | null>(null);
   const health = player.stats?.health ?? { current: 0, max: 0 };
-  // Spec 041: Attack needs a Sword. Unknown (the backpack didn't load) leaves it to the server.
+  // COMBAT-5: Attack needs a Sword. Unknown (the backpack didn't load) leaves it to the server.
   const [hasSword, setHasSword] = useState<boolean | null>(null);
   useEffect(() => {
     getInventory()

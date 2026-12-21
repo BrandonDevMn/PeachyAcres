@@ -21,6 +21,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - **Daisy has no line for buying a chicken** (she says where it went). Ask for one in her voice.
 - **Buying a cow or chicken has no confirm** (plots and buildings do). Ask whether they want one.
 - **Prices set "for now"** (Claude's picks): milk 20 Gold, egg 10 Gold.
+- **Peachyville's ⓘ text still says "Soon you will shop…"**: the shops are open. Ask whether to
+  reword it.
 - **December's blessing** is empty on purpose: "probably animal related" later.
 
 ## Next

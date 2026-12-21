@@ -11,7 +11,7 @@ import { GILL_MCREEL, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE } from "../src/merchants"
 import { ITEMS } from "@shared/items";
 import { viaMenu } from "./helpers/nav";
 
-// Covers docs/specs/033-ux-town-bag-you.md, AC-1 to AC-7.
+// Covers docs/ux/town-screens.md and docs/ux/bag-and-you.md.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
@@ -39,7 +39,7 @@ function shopServer(items: Item[], { prices = [{ itemId: "trout", price: 5 }], s
   return sales;
 }
 
-describe("AC-1: the shops lead with their person", () => {
+describe("TOWNUI-2: the shops lead with their person", () => {
   it.each([GILL_MCREEL, ROCKY_MCPEBBLE, PETUNIA_MCSPROUT])("$name: portrait, name, what they do, the bubble, Sell", async (merchant) => {
     shopServer([], { prices: [], stock: [] });
     render(<MerchantScreen merchant={merchant} onOffline={() => {}} random={() => 0} />);
@@ -66,7 +66,7 @@ describe("AC-1: the shops lead with their person", () => {
   });
 });
 
-describe("AC-2: choosing how many", () => {
+describe("TOWNUI-4: choosing how many", () => {
   it("stays between 1 and what you carry; All jumps to the top; the sale sends that number", async () => {
     const sales = shopServer([{ itemId: "trout", quantity: 3 }]);
     render(<MerchantScreen merchant={GILL_MCREEL} onOffline={() => {}} />);
@@ -96,7 +96,7 @@ describe("AC-2: choosing how many", () => {
   });
 });
 
-describe("AC-3: after a trade", () => {
+describe("TOWNUI-5: after a trade", () => {
   it("the toast, the HUD's Gold and the catchphrase", async () => {
     const stats = { energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } };
     let backpack: Item[] = [
@@ -179,7 +179,7 @@ describe("BAG-3: categories", () => {
       "watering-can": ["Tools", "From Petunia McSprout"],
       "strawberry-seeds": ["Seeds", "Petunia sells these in Spring"],
       axe: ["Tools", "From Timber McStump"],
-      sword: ["Tools", "From Marnie McKeepsake"], // spec 041
+      sword: ["Tools", "From Marnie McKeepsake"], // docs/design/town.md
       "oak-wood": ["Wood and finds", "Found in every season's woodland"],
       "fairy-truffle": ["Wood and finds", "Found in Blossomwood Grove in Spring"],
       "golden-honeycomb": ["Wood and finds", "Found in Sizzleleaf Forest in Summer"],
@@ -201,7 +201,7 @@ describe("BAG-3: categories", () => {
     });
     expect([buyerOf("trout"), buyerOf("stone"), buyerOf("peach"), buyerOf("pickaxe"), buyerOf("peach-seeds")]).toEqual(["gill", "rocky", "petunia", null, null]);
     expect([buyerOf("oak-wood"), buyerOf("royal-acorn"), buyerOf("axe")]).toEqual(["timber", "timber", null]);
-    expect(buyerOf("bone")).toBe("marnie"); // spec 040
+    expect(buyerOf("bone")).toBe("marnie"); // docs/design/town.md
   });
 });
 

@@ -34,7 +34,7 @@ describe("SHELL-6: the farm menu", () => {
     await atCrossroads();
     await userEvent.click(goToFarm());
     expect(within(bar()).getByRole("heading", { name: "Bramble Farm" })).toBeInTheDocument();
-    // docs/design/time.md, in spec 052's footer.
+    // docs/design/time.md, in docs/ux/app-shell.md's footer.
     expect(within(screen.getByRole("contentinfo")).getByText("Spring 1")).toBeInTheDocument();
     expect(within(bar()).getByRole("button", { name: "Back to the Crossroads" })).toBeInTheDocument();
     const main = screen.getByRole("main");
@@ -53,7 +53,7 @@ describe("SHELL-3: the farm pop-up", () => {
     expect(farmMenu({ name: "X", iconSrc: "/x.png" })).toEqual({
       info: { name: "X", aboutLabel: "About your farm", info: "X is your farm. Sleep here to get your energy and health back. Soon you will plant, water and harvest here." },
       iconSrc: "/x.png",
-      parent: "crossroads", // spec 052
+      parent: "crossroads", // docs/ux/app-shell.md
     });
   });
 });

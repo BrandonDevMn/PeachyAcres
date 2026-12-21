@@ -56,14 +56,6 @@ Newest first. Format: what we chose, why, and what we rejected.
 - Claude's calls (approved): the build names the barn so a repeated tap can't build two; greyed
   with what's missing; stalls and trough get their own tables when animals are designed.
 
-## 2026-12-19: Specs 046 town grid and 047 typed names
-
-- User: Peachyville as a 2-column grid with picture, name and line. Typed names 3-20 letters,
-  numbers, spaces, - and '; character and farm names both unique; keep the dice; block a short
-  rude-word list. Claude's calls (approved): accented letters allowed, errors as you type, Profile
-  renames the farm, "Don't use your real name." A taken name keeps what you typed instead of
-  swapping in a suggestion.
-
 ## 2026-12-19: Spec 043 Community Center and Mailbox
 
 - User: one goal per week (wood, stone, trout), +50% per loop rounded up, loop = medal tier;
@@ -74,33 +66,4 @@ Newest first. Format: what we chose, why, and what we rejected.
 - Claude's calls (approved): settle a week on the first call after it ends (no timers); a week
   nobody played counts as missed; medals are an id pattern (`gold-medal-N`) because tiers have no
   top; the Mailbox count is read on the Crossroads and farm and fails quietly.
-
-## 2026-12-18: Spec 030 Petunia McSprout
-
-- Seeds 10 Gold, crops sell for 40, the Watering can is free from Petunia only. Petunia McSprout
-  is the user's character.
-
-
-## 2026-12-18: Spec 027 tools in the shops
-
-- User: Gill sells fishing poles, Rocky pickaxes; the starter is free if you have none, and you
-  can't take a second. Better tools (less energy, better odds) later.
-- A purchase is one `insert ... on conflict do nothing`, so parallel taps give one tool. `stock`
-  is a new response field on GET /me/gill and /me/rocky.
-
-## 2026-12-18: Spec 023 Gill McReel
-
-- User: Trout 5 Gold, the four seasonal fish 20; Sell 1 / Sell all per fish, no confirm; a
-  pixel portrait; greetings written from his bio (approved) and his catchphrase after a sale.
-- Prices live only on the server (`backend/src/game/gill.ts`); the app reads them from
-  `GET /api/v1/me/gill`. A sale is one D1 batch whose three statements share the "has at least N"
-  check, so concurrent sales can't oversell (tested with five at once).
-- People get their own icon kind: `person-<id>`.
-
-## 2026-12-18: Spec 007 Peachyville
-
-- Menu items are rows (icon 56 pt, bold name, one line, ›), the pattern for all menus. The user
-  chose rows over picture tiles and full-width cards.
-- Pages are still app state in `App.tsx` (`crossroads | player | peachyville`). With a few more
-  menus, move to a small menu registry or a router instead of growing the if/else.
 

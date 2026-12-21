@@ -98,8 +98,8 @@ export function createApp(
   me.route("/petunia", merchantRoutes("petunia"));
   me.route("/mining", miningRoutes(randomInt, battleInt, now));
   me.route("/battle", battleRoutes(now, battleInt)); // docs/design/combat.md
-  me.route("/timber", merchantRoutes("timber")); // spec 038
-  me.route("/marnie", merchantRoutes("marnie")); // spec 040
+  me.route("/timber", merchantRoutes("timber")); // docs/design/town.md
+  me.route("/marnie", merchantRoutes("marnie")); // docs/design/town.md
   me.route("/foraging", foragingRoutes(randomInt, battleInt, now)); // docs/design/gathering.md
   me.route("/community", communityRoutes(now)); // spec 043
   me.route("/mail", mailRoutes(now)); // spec 043

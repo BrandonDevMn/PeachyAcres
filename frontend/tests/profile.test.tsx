@@ -119,7 +119,7 @@ describe("ACCOUNT-7: saving", () => {
     expect(save()).toBeDisabled();
     await userEvent.click(screen.getByRole("button", { name: "Back to your page" }));
     expect(within(bar()).getByRole("heading", { name: "MossyBadger817" })).toBeInTheDocument();
-    // Spec 052: your picture is the menu's You row.
+    // docs/ux/app-shell.md: your picture is the menu's You row.
     await userEvent.click(screen.getByRole("button", { name: "Home" }));
     await userEvent.click(screen.getByRole("button", { name: "Menu" }));
     expect(screen.getByRole("button", { name: "You" }).querySelector("img")!.getAttribute("src")).toBe("/icons/character-frog.png");

@@ -21,7 +21,7 @@ async function atCrossroads(options?: Parameters<typeof fakePlayerServer>[0]) {
 }
 
 describe("TIME-3: the date above the menu name, on every menu", () => {
-  it("shows the month icon and (spec 052) Spring 1 in the footer, under the page", async () => {
+  it("shows the month icon and (docs/ux/app-shell.md) Spring 1 in the footer, under the page", async () => {
     await atCrossroads();
     const check = () => {
       const line = within(screen.getByRole("contentinfo")).getByTestId("game-date");

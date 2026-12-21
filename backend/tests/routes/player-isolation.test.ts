@@ -98,7 +98,7 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/mining/swings", a: "full", body: () => ({ tunnelId: "sproutstone-tunnel" }) },
   { method: "GET", path: "/api/v1/me/rocky", a: "full" },
   { method: "POST", path: "/api/v1/me/rocky/sales", a: "full", body: () => ({ itemId: "stone", quantity: 3 }) },
-  // Spec 027. A already has the tool, so these answer 409; B must be untouched either way (the
+  // docs/design/town.md. A already has the tool, so these answer 409; B must be untouched either way (the
   // case where A gets a tool is in shop-tools.test.ts).
   { method: "POST", path: "/api/v1/me/gill/purchases", a: "full", body: () => ({ itemId: "fishing-pole" }) },
   { method: "POST", path: "/api/v1/me/rocky/purchases", a: "full", body: () => ({ itemId: "pickaxe" }) },
@@ -107,7 +107,7 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/field/plantings", a: "full", body: () => ({ slot: 1 }) },
   { method: "POST", path: "/api/v1/me/field/waterings", a: "full", body: () => ({}) },
   { method: "POST", path: "/api/v1/me/field/harvests", a: "full", body: () => ({ slot: 2 }) },
-  // Spec 030.
+  // docs/design/town.md.
   { method: "GET", path: "/api/v1/me/petunia", a: "full" },
   { method: "POST", path: "/api/v1/me/petunia/sales", a: "full", body: () => ({ itemId: "strawberry", quantity: 1 }) },
   { method: "POST", path: "/api/v1/me/petunia/purchases", a: "full", body: () => ({ itemId: "strawberry-seeds", quantity: 1 }) },
@@ -116,7 +116,7 @@ const CASES: Case[] = [
   { method: "GET", path: "/api/v1/me/timber", a: "full" },
   { method: "POST", path: "/api/v1/me/timber/sales", a: "full", body: () => ({ itemId: "oak-wood", quantity: 1 }) },
   { method: "POST", path: "/api/v1/me/timber/purchases", a: "full", body: () => ({ itemId: "axe" }) },
-  // Spec 040.
+  // docs/design/town.md.
   { method: "GET", path: "/api/v1/me/marnie", a: "full" },
   { method: "POST", path: "/api/v1/me/marnie/sales", a: "full", body: () => ({ itemId: "bone", quantity: 1 }) },
   { method: "POST", path: "/api/v1/me/marnie/purchases", a: "full", body: () => ({ itemId: "bone" }) },

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/026-rocky-mcpebble.md, AC-3 and AC-4 (server side). Same machinery as Gill's.
+// Covers docs/design/town.md (server side). Same machinery as Gill's.
 
 const app = createApp(() => NOW, () => 0);
 const SALES = "/api/v1/me/rocky/sales";
@@ -30,7 +30,7 @@ async function backpack(farmId: string) {
   return Object.fromEntries(rows.results.map((r) => [r.item_id, r.quantity]));
 }
 
-describe("AC-3: Rocky's prices", () => {
+describe("TOWN-2: Rocky's prices", () => {
   it("answers the five prices", async () => {
     const res = await call(app, "GET", "/api/v1/me/rocky", await signedInFarm());
     expect(res.status).toBe(200);
@@ -43,13 +43,13 @@ describe("AC-3: Rocky's prices", () => {
         { itemId: "amberleaf", price: 50 },
         { itemId: "frost-sapphire", price: 50 },
       ],
-      stock: [{ itemId: "pickaxe", price: 0 }], // spec 027
+      stock: [{ itemId: "pickaxe", price: 0 }], // docs/design/town.md
     });
     expect((await call(app, "GET", "/api/v1/me/rocky")).status).toBe(401);
   });
 });
 
-describe("AC-4: selling", () => {
+describe("TOWN-3: selling", () => {
   it("sell 1: one fish out, its price in", async () => {
     const { cookie, farmId } = await seller({ gold: 10, stone: 3 });
     const res = await call(app, "POST", SALES, cookie, { itemId: "stone", quantity: 1 });
@@ -74,7 +74,7 @@ describe("AC-4: selling", () => {
   });
 });
 
-describe("AC-5: what can't be sold", () => {
+describe("TOWN-3: what can't be sold", () => {
   it.each([
     [{ itemId: "trout", quantity: 1 }, 400, "not_for_sale"],
     [{ itemId: "pickaxe", quantity: 1 }, 400, "not_for_sale"],
@@ -95,7 +95,7 @@ describe("AC-5: what can't be sold", () => {
   });
 });
 
-describe("AC-4: two sales at once never oversell", () => {
+describe("TOWN-3: two sales at once never oversell", () => {
   it("five 'sell 2' at once with 5 stone: two succeed", async () => {
     const { cookie, farmId } = await seller({ stone: 5 });
     const results = await Promise.all(Array.from({ length: 5 }, () => call(app, "POST", SALES, cookie, { itemId: "stone", quantity: 2 })));

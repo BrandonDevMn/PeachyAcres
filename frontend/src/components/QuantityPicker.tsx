@@ -1,4 +1,4 @@
-// The − / number / + control, docs/specs/033-ux-town-bag-you.md rule 3. It never goes below 1 or
+// The − / number / + control, docs/ux/town-screens.md. It never goes below 1 or
 // above `max`; VoiceOver hears "Fewer Trout", "More Trout" and "3 Trout".
 
 export default function QuantityPicker({

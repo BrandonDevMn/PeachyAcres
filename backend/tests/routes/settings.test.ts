@@ -45,7 +45,7 @@ describe("ACCOUNT-13: Delete everything", () => {
   it("erases this farm's data, clears the cookie, and the old session gets 401", async () => {
     const mine = await fullFarm("SunnyPeach42");
     const other = await fullFarm("CozyOtter7");
-    // Spec 041: nobody starts with items, so each farm gets some to erase.
+    // docs/design/town.md: nobody starts with items, so each farm gets some to erase.
     for (const farmId of [mine.farmId, other.farmId]) {
       await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'gold', 10), (?, 'pickaxe', 1), (?, 'trout', 2)").bind(farmId, farmId, farmId).run();
     }

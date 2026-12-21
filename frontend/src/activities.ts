@@ -32,7 +32,7 @@ export interface Activity {
   bagWord: string;
   /** "casts" or "swings", for "{n} casts left today" (docs/ux/action-screens.md). */
   goes: string;
-  /** Who hands out the free starter tool (spec 027), for the no-tool help (docs/ux/action-screens.md). */
+  /** Who hands out the free starter tool (docs/design/town.md), for the no-tool help (docs/ux/action-screens.md). */
   giver: { page: Page; label: string };
   /** The animation's frames, in order (DS-9). */
   frames: readonly AnimIcon[];

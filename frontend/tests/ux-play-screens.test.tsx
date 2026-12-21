@@ -55,7 +55,7 @@ describe("ACT-1: the cast plays on the scene", () => {
     await userEvent.click(castButton());
     const scene = screen.getByTestId("scene");
     expect(within(scene).getByTestId("motion")).toBeInTheDocument();
-    expect(scene.className).toContain("h-[120px]"); // spec 052 rule 8
+    expect(scene.className).toContain("h-[120px]"); // docs/ux/app-shell.md
     await screen.findByTestId("latest-find");
   });
 });
@@ -130,7 +130,7 @@ describe("ACT-2, ACT-3: one steady button", () => {
     reduceMotion(true);
     activityServer([POLE]);
     pond(64);
-    expect(castButton().className).toContain("h-16"); // spec 052: right under the banner
+    expect(castButton().className).toContain("h-16"); // ACT-2: right under the banner
     expect(castButton()).toHaveTextContent("Costs 10 energy");
     expect(screen.getByText("6 casts left today")).toBeInTheDocument();
     await waitFor(() => expect(castButton()).toBeEnabled());
@@ -324,7 +324,7 @@ describe("FARMUI-4: the slot's sheet", () => {
     let sheet = screen.getByRole("dialog", { name: "Slot 3 is frozen" });
     expect(sheet).toHaveTextContent("The ground is frozen until Spring.");
     await userEvent.click(within(sheet).getByRole("button", { name: "Go fishing" }));
-    expect(onGo).toHaveBeenLastCalledWith("pond"); // spec 052: straight to the pond
+    expect(onGo).toHaveBeenLastCalledWith("pond"); // docs/ux/app-shell.md: straight to the pond
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await userEvent.click(await slotButton(3));
     sheet = screen.getByRole("dialog");

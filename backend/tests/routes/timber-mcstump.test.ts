@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/038-timber-mcstump.md, AC-2 to AC-4 (server side). Same machinery as Rocky's.
+// Covers docs/design/town.md (server side). Same machinery as Rocky's.
 
 const app = createApp(() => NOW, () => 0);
 const SALES = "/api/v1/me/timber/sales";
@@ -30,7 +30,7 @@ async function backpack(farmId: string) {
   return Object.fromEntries(rows.results.map((r) => [r.item_id, r.quantity]));
 }
 
-describe("AC-2: Timber's prices", () => {
+describe("TOWN-2: Timber's prices", () => {
   it("Oak Wood 2, the four discoveries 50, and the free Axe", async () => {
     const res = await call(app, "GET", "/api/v1/me/timber", await signedInFarm());
     expect(res.status).toBe(200);
@@ -49,7 +49,7 @@ describe("AC-2: Timber's prices", () => {
   });
 });
 
-describe("AC-3: selling", () => {
+describe("TOWN-3: selling", () => {
   it("wood out and Gold in, together", async () => {
     const { cookie, farmId } = await seller({ gold: 10, "oak-wood": 5, "royal-acorn": 1 });
     const res = await call(app, "POST", SALES, cookie, { itemId: "oak-wood", quantity: 3 });
@@ -83,7 +83,7 @@ describe("AC-3: selling", () => {
   });
 });
 
-describe("AC-4: the free Axe", () => {
+describe("TOWN-4: the free Axe", () => {
   it("once, to someone without one", async () => {
     const { cookie, farmId } = await seller({ gold: 3 });
     const res = await call(app, "POST", PURCHASES, cookie, { itemId: "axe" });

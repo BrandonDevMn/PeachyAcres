@@ -4,7 +4,7 @@ import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/030-petunia-mcsprout.md, AC-2 to AC-4 (server side).
+// Covers docs/design/town.md (server side).
 
 const app = createApp(() => NOW);
 let buyers = 0;
@@ -28,7 +28,7 @@ async function backpack(farmId: string) {
 
 const buy = (cookie: string, body: unknown) => call(app, "POST", "/api/v1/me/petunia/purchases", cookie, body);
 
-describe("AC-2: what Petunia sells", () => {
+describe("TOWN-2, TOWN-5: what Petunia sells", () => {
   it.each([
     [0, [{ itemId: "watering-can", price: 0 }, { itemId: "strawberry-seeds", price: 10 }]],
     [30, [{ itemId: "watering-can", price: 0 }, { itemId: "peach-seeds", price: 10 }]],
@@ -62,7 +62,7 @@ describe("AC-2: what Petunia sells", () => {
   });
 });
 
-describe("AC-3: paying for seeds", () => {
+describe("TOWN-5: paying for seeds", () => {
   it("Buy 1 takes 10 Gold; Buy 5 takes 50; shape pinned", async () => {
     const { cookie, farmId } = await buyer({ gold: 70 });
     const res = await buy(cookie, { itemId: "strawberry-seeds" });
@@ -96,7 +96,7 @@ describe("AC-3: paying for seeds", () => {
   });
 });
 
-describe("AC-4: selling crops", () => {
+describe("TOWN-3: selling crops", () => {
   it("40 Gold each", async () => {
     const { cookie, farmId } = await buyer({ strawberry: 3 });
     const res = await call(app, "POST", "/api/v1/me/petunia/sales", cookie, { itemId: "strawberry", quantity: 3 });

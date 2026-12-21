@@ -24,7 +24,7 @@ async function miner(app: ReturnType<typeof createApp>) {
   const cookie = await signedInFarm();
   expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: `CozyOtter${500 + ++miners}`, iconId: "fox" })).status).toBe(201);
   const farmId = await farmIdOf(cookie);
-  // Spec 041: nobody starts with a pickaxe any more; this miner has one.
+  // docs/design/town.md: nobody starts with a pickaxe any more; this miner has one.
   await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'pickaxe', 1)").bind(farmId).run();
   return { cookie, farmId };
 }

@@ -296,13 +296,13 @@ export async function sellTo(
   return { kind: "sold", sale: (await res.json()) as SaleResponse };
 }
 
-/** Take a starter tool from a town merchant (spec 027): the new backpack, or "already have". */
+/** Take a starter tool from a town merchant (docs/design/town.md): the new backpack, or "already have". */
 export async function buyFrom(
   merchant: Merchant["id"],
   purchase: PurchaseRequest,
 ): Promise<{ kind: "bought"; purchase: PurchaseResponse } | { kind: "refused" }> {
   const res = await post(`/me/${merchant}/purchases`, purchase);
-  // 409: already have the starter, or not enough Gold (spec 030): the screen re-reads.
+  // 409: already have the starter, or not enough Gold (docs/design/town.md): the screen re-reads.
   if (res.status === 409) return { kind: "refused" };
   if (!res.ok) throw new Error(`Purchase failed: ${res.status}`);
   return { kind: "bought", purchase: (await res.json()) as PurchaseResponse };

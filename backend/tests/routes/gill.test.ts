@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/023-gill-mcreel.md, AC-3 to AC-6 (server side).
+// Covers docs/design/town.md (server side).
 
 const app = createApp(() => NOW, () => 0);
 const SALES = "/api/v1/me/gill/sales";
@@ -30,7 +30,7 @@ async function backpack(farmId: string) {
   return Object.fromEntries(rows.results.map((r) => [r.item_id, r.quantity]));
 }
 
-describe("AC-3: Gill's prices", () => {
+describe("TOWN-2: Gill's prices", () => {
   it("answers the five prices", async () => {
     const res = await call(app, "GET", "/api/v1/me/gill", await signedInFarm());
     expect(res.status).toBe(200);
@@ -43,13 +43,13 @@ describe("AC-3: Gill's prices", () => {
         { itemId: "pumpkin-perch", price: 20 },
         { itemId: "frostbite-flounder", price: 20 },
       ],
-      stock: [{ itemId: "fishing-pole", price: 0 }], // spec 027
+      stock: [{ itemId: "fishing-pole", price: 0 }], // docs/design/town.md
     });
     expect((await call(app, "GET", "/api/v1/me/gill")).status).toBe(401);
   });
 });
 
-describe("AC-4: selling", () => {
+describe("TOWN-3: selling", () => {
   it("sell 1: one fish out, its price in", async () => {
     const { cookie, farmId } = await seller({ gold: 10, trout: 3 });
     const res = await call(app, "POST", SALES, cookie, { itemId: "trout", quantity: 1 });
@@ -81,7 +81,7 @@ describe("AC-4: selling", () => {
   });
 });
 
-describe("AC-5: what can't be sold", () => {
+describe("TOWN-3: what can't be sold", () => {
   it.each([
     [{ itemId: "gold", quantity: 1 }, 400, "not_for_sale"],
     [{ itemId: "fishing-pole", quantity: 1 }, 400, "not_for_sale"],
@@ -103,7 +103,7 @@ describe("AC-5: what can't be sold", () => {
   });
 });
 
-describe("AC-6: two sales at once never oversell", () => {
+describe("TOWN-3: two sales at once never oversell", () => {
   it("five 'sell 2' at once with 5 trout: two succeed", async () => {
     const { cookie, farmId } = await seller({ trout: 5 });
     const results = await Promise.all(Array.from({ length: 5 }, () => call(app, "POST", SALES, cookie, { itemId: "trout", quantity: 2 })));

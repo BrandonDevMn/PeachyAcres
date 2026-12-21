@@ -123,7 +123,7 @@ describe("DS-5: fixed size and a placeholder behind every picture", () => {
     await screen.findByRole("heading", { name: "Crossroads" });
     const check = () => {
       for (const img of document.querySelectorAll("img")) {
-        // docs/ux/design-system.md: the small glyphs in the top bar, the footer (spec 052) and the wordmark sit on their own.
+        // docs/ux/design-system.md: the small glyphs in the top bar, the footer (docs/ux/app-shell.md) and the wordmark sit on their own.
         const glyph = img.closest("header, footer, nav, [data-testid='wordmark']") !== null;
         if (!glyph) expect(img.className, img.getAttribute("src") ?? "").toContain("bg-peach-100");
         expect(img.getAttribute("width")).toBeTruthy();
@@ -268,7 +268,7 @@ describe("DS-8, DS-12: tap feedback and Reduce Motion", () => {
   it("Reduce Motion turns slides into short fades and drops the press shrink", () => {
     const block = /@media \(prefers-reduced-motion: reduce\) \{([\s\S]*)\}\s*$/.exec(css)?.[1] ?? "";
     expect(block).toMatch(/\.screen-push,\s*\.screen-pop,\s*\.screen-step,\s*\.sheet-panel \{\s*animation: peachy-fade-in 0\.15s/);
-    expect(block).toMatch(/\.nav-slide \{\s*transition: none;/); // spec 052: the menu appears without sliding
+    expect(block).toMatch(/\.nav-slide \{\s*transition: none;/); // docs/ux/app-shell.md: the menu appears without sliding
     expect(block).toMatch(/transform: none;/);
   });
 });

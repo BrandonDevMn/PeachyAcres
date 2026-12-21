@@ -51,17 +51,17 @@ function game({ dayCount = 0, items = [{ itemId: "axe", quantity: 1 }] as Item[]
 const bar = () => screen.getByRole("banner");
 
 describe("SHELL-7, GATHER-1: the Crossroads and The Woods", () => {
-  it("The Woods is the fifth row and opens this season's woodland (spec 052)", async () => {
+  it("The Woods is the fifth row and opens this season's woodland (docs/ux/app-shell.md)", async () => {
     game({ dayCount: 95 });
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
     const rows = within(screen.getByRole("list", { name: "Paths" })).getAllByRole("button");
-    expect(rows[4]).toHaveAccessibleName("Go to The Woods"); // spec 052: the fifth row
+    expect(rows[4]).toHaveAccessibleName("Go to The Woods"); // docs/ux/app-shell.md: the fifth row
     const woods = screen.getByRole("button", { name: "Go to The Woods" });
     expect(woods).toHaveAccessibleDescription("Shiverpine Forest");
     expect(woods.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-foraging.png");
     await userEvent.click(woods);
-    // Spec 052 AC-5: straight to this season's woodland.
+    // docs/ux/app-shell.md: straight to this season's woodland.
     expect(within(bar()).getByRole("heading", { name: "Shiverpine Forest" })).toBeInTheDocument();
     expect(WOODS.info).toContain("Each season has its own woodland");
   });
@@ -70,12 +70,12 @@ describe("SHELL-7, GATHER-1: the Crossroads and The Woods", () => {
     expect(woodlandMenu(woodlandFor("fumble")).info.info).toBe(
       "A golden woodland of orange leaves, fallen acorns and crunchy paths. Forage for 10 energy. Roll 51 or higher to find something: usually oak wood, sometimes a Royal Acorn.",
     );
-    expect(woodlandMenu(woodlandFor("sprong")).parent).toBe("crossroads"); // spec 052
+    expect(woodlandMenu(woodlandFor("sprong")).parent).toBe("crossroads"); // docs/ux/app-shell.md
   });
 });
 
 describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
-  it("foraging in the game: the scene, the find, Back to the Crossroads (spec 052)", async () => {
+  it("foraging in the game: the scene, the find, Back to the Crossroads (docs/ux/app-shell.md)", async () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
     const forages = game();
     render(<App />);

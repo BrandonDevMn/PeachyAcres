@@ -4,7 +4,7 @@ import { MONTH_NAMES, spokenDate } from "../calendar";
 import InfoDialog from "./InfoDialog";
 import type { GameDate, PlayerStats, Stat } from "@shared/types";
 
-// The game's frame, docs/specs/052-ui-rewrite.md: a one-row top bar (Back or ☰, the name, ⓘ),
+// The game's frame, docs/ux/app-shell.md: a one-row top bar (Back or ☰, the name, ⓘ),
 // the content, and a footer (Home, energy, health, Gold, the date, Bag). The ☰ menu slides in
 // from the left. The top pads itself with the safe area (a terracotta strip, so the iPhone's
 // white status bar stays readable) and the footer with the home indicator's. On wide screens

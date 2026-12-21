@@ -190,7 +190,7 @@ describe("The Community Center page", () => {
 });
 
 describe("The Mailbox on the farm", () => {
-  it("a badge on the Your farm row (spec 052) and the Mailbox row's count; open a letter, Take, and it goes", async () => {
+  it("a badge on the Your farm row (docs/ux/app-shell.md) and the Mailbox row's count; open a letter, Take, and it goes", async () => {
     server({ letters: [LETTER, { ...LETTER, id: "l2", place: 3, itemId: "bronze-medal-1", tier: 1 }] });
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });

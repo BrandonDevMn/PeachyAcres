@@ -36,9 +36,9 @@ describe("ITEM-1: items", () => {
       { id: "golden-honeycomb", name: "Golden Honeycomb" },
       { id: "royal-acorn", name: "Royal Acorn" },
       { id: "frostcap-mushroom", name: "Frostcap Mushroom" },
-      // Spec 041.
+      // docs/design/town.md.
       { id: "sword", name: "Sword" },
-      // Battle keepsakes, spec 040.
+      // Battle keepsakes, docs/design/town.md.
       { id: "bone", name: "Bone" },
       { id: "serpent-scale", name: "Serpent Scale" },
       { id: "tuft-of-fur", name: "Tuft of Fur" },
@@ -57,7 +57,7 @@ describe("ITEM-1: items", () => {
 
   it("knows its item ids", () => {
     expect(isItemId("gold")).toBe(true);
-    expect(isItemId("sword")).toBe(true); // spec 041
+    expect(isItemId("sword")).toBe(true); // docs/design/town.md
     expect(isItemId("shield")).toBe(false);
     expect(isItemId(1)).toBe(false);
   });

@@ -153,7 +153,7 @@ export default function ActivityScreen({
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Rule 1, as a 120 pt banner (spec 052 rule 8); the cast or swing plays on it, lower left. */}
+      {/* ACT-1, as a 120 pt banner; the cast or swing plays on it, lower left. */}
       <div data-testid="scene" className="relative h-[120px] shrink-0 overflow-hidden rounded-2xl bg-sky-200 shadow-sm ring-1 ring-peach-100">
         <img src={sceneSrc(activity.scenes[0])} alt={activity.place.name} className="absolute inset-0 h-full w-full object-cover" />
         <img src={sceneSrc(activity.scenes[1])} alt="" data-testid="scene-frame-2" className="pond-ripple absolute inset-0 h-full w-full object-cover" />

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import MerchantScreen from "../src/components/MerchantScreen";
 import { GILL_MCREEL, ROCKY_MCPEBBLE } from "../src/merchants";
 
-// Covers docs/specs/027-shop-tools.md, AC-1 to AC-3 (browser side). AC-4 and AC-5 are in
+// Covers docs/design/town.md (browser side). AC-4 and AC-5 are in
 // backend/tests/routes/shop-tools.test.ts.
 
 type Server = { items: { itemId: string; quantity: number }[]; stock?: { itemId: string; price: number }[]; buys: unknown[]; refuse?: boolean; fail?: boolean };
@@ -35,7 +35,7 @@ function fakeServer(merchant: "gill" | "rocky" | "petunia" | "timber" | "marnie"
 
 const forSale = async () => within(await screen.findByRole("list", { name: "For sale" })).getAllByRole("listitem");
 
-describe("AC-1: For sale, above the Gold line", () => {
+describe("TOWNUI-3: For sale, above the Gold line", () => {
   it.each([
     [GILL_MCREEL, "fishing-pole", "Fishing pole"],
     [ROCKY_MCPEBBLE, "pickaxe", "Pickaxe"],
@@ -46,7 +46,7 @@ describe("AC-1: For sale, above the Gold line", () => {
     expect(row).toHaveTextContent(name);
     expect(row).toHaveTextContent("Starter");
     expect(row!.querySelector("img")?.getAttribute("src")).toBe(`/icons/item-${itemId}.png`);
-    // Spec 033 rule 2: Buy comes before Sell.
+    // docs/ux/town-screens.md: Buy comes before Sell.
     expect(screen.getByRole("heading", { name: "Buy" }).compareDocumentPosition(screen.getByRole("heading", { name: "Sell" }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
@@ -58,7 +58,7 @@ describe("AC-1: For sale, above the Gold line", () => {
   });
 });
 
-describe("AC-2: taking one free", () => {
+describe("TOWN-4, TOWNUI-4: taking one free", () => {
   it("adds it, says the thank-you line, and the row turns into You have one", async () => {
     const server = fakeServer("rocky", { items: [{ itemId: "gold", quantity: 10 }], stock: [{ itemId: "pickaxe", price: 0 }] });
     render(<MerchantScreen merchant={ROCKY_MCPEBBLE} onOffline={() => {}} />);
@@ -80,7 +80,7 @@ describe("AC-2: taking one free", () => {
   });
 });
 
-describe("AC-3: you already have one", () => {
+describe("TOWN-4, TOWNUI-4: you already have one", () => {
   it("You have one, no button", async () => {
     fakeServer("gill", { items: [{ itemId: "fishing-pole", quantity: 1 }], stock: [{ itemId: "fishing-pole", price: 0 }] });
     render(<MerchantScreen merchant={GILL_MCREEL} onOffline={() => {}} />);
@@ -105,7 +105,7 @@ describe("AC-3: you already have one", () => {
     await waitFor(() => expect(offline).toHaveBeenCalled());
     fakeServer("rocky", { items: [], stock: [{ itemId: "pickaxe", price: 25 }] });
     render(<MerchantScreen merchant={ROCKY_MCPEBBLE} onOffline={() => {}} />);
-    // Spec 030 and 033: priced items have − / + and a total, greyed out without the Gold.
+    // docs/design/town.md and 033: priced items have − / + and a total, greyed out without the Gold.
     expect(await screen.findByRole("button", { name: "Buy 1 for 25 Gold" })).toBeDisabled();
   });
 });

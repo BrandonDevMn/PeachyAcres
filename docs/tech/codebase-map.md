@@ -63,4 +63,7 @@ docs/art/                the artist brief, sheets and reference pictures
 - **Medals** are Bag items with an id pattern, `gold-medal-N` (`shared/items.ts`: `medalOf`,
   `itemName`, `itemPicture`), because tiers have no top.
 
+Pages are app state in `App.tsx`; with many more pages, consider a small page registry or a
+router instead of growing the if/else.
+
 Art (requests and importing): [`docs/ux/art.md`](../ux/art.md).

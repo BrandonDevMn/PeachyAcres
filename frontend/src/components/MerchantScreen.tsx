@@ -7,7 +7,7 @@ import type { Merchant } from "../merchants";
 import QuantityPicker from "./QuantityPicker";
 import type { Toast } from "./Toasts";
 
-// A town merchant: Gill McReel (docs/specs/023-gill-mcreel.md), Rocky McPebble (026) and Petunia
+// A town merchant: Gill McReel (docs/design/town.md), Rocky McPebble (026) and Petunia
 // McSprout (030). The server sets the prices and does each sale and purchase; this screen shows them.
 
 /** docs/ux/design-system.md: each shop's last rows this session. */
@@ -28,12 +28,12 @@ export default function MerchantScreen({
   random = Math.random,
 }: {
   merchant: Merchant;
-  /** The player's month: Petunia has her own line in Winturr (spec 030). */
+  /** The player's month: Petunia has her own line in Winturr (docs/design/town.md). */
   month?: Month;
   /** docs/ux/design-system.md: the backpack after loading and after each trade, so the HUD's Gold keeps up. */
   onItems?: (items: InventoryItem[]) => void;
   onOffline: () => void;
-  /** Spec 033 rule 4: "+15 Gold" after a trade. */
+  /** docs/ux/town-screens.md: "+15 Gold" after a trade. */
   onToast?: (toast: Toast) => void;
   random?: () => number;
 }) {
@@ -48,7 +48,7 @@ export default function MerchantScreen({
   const [items, setItems] = useState<InventoryItem[] | null>(seen?.items ?? null);
   const [fresh, setFresh] = useState(false);
   const [busy, setBusy] = useState(false);
-  // Spec 033 rule 3: how many of each row; 1 until changed.
+  // docs/ux/town-screens.md: how many of each row; 1 until changed.
   const [counts, setCounts] = useState<Record<string, number>>({});
   const countOf = (id: string, max: number) => Math.max(1, Math.min(counts[id] ?? 1, max));
   const setCount = (id: string, n: number) => setCounts((now) => ({ ...now, [id]: n }));
@@ -90,7 +90,7 @@ export default function MerchantScreen({
     }
   };
 
-  // Spec 027: take a starter tool. Spec 030: buy seeds for Gold.
+  // docs/design/town.md: take a starter tool. docs/design/town.md: buy seeds for Gold.
   const take = async (itemId: ItemId, quantity = 1, paid = false) => {
     if (busy) return;
     setBusy(true);
@@ -159,7 +159,7 @@ export default function MerchantScreen({
                 <ul aria-label="For sale" className="flex flex-col gap-3">
                   {stock.map(({ itemId, price }) => {
                     const owned = items.some((i) => i.itemId === itemId && i.quantity >= 1);
-                    // Rule 3: up to 99 (spec 030), and never past what Gold pays for.
+                    // Rule 3: up to 99 (docs/design/town.md), and never past what Gold pays for.
                     const max = price > 0 ? Math.min(99, Math.floor(gold / price)) : 1;
                     const n = countOf(itemId, Math.max(1, max));
                     return (

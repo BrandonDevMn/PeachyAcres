@@ -45,7 +45,7 @@ describe("ITEM-3: no items without a character, and only once", () => {
     await call(app, "POST", "/api/v1/me/character", cookie, { userName: "TidyTulip6", iconId: "fox" });
     const farmId = await farmIdOf(cookie);
     const rows = await env.DB.prepare("select item_id, quantity from inventory where farm_id = ? order by item_id").bind(farmId).all();
-    expect(rows.results).toEqual([]); // spec 041: nothing to give twice
+    expect(rows.results).toEqual([]); // docs/design/town.md: nothing to give twice
   });
 });
 

@@ -106,7 +106,7 @@ describe("SLEEPUI-2, SLEEPUI-3: the night, then the morning", () => {
     await userEvent.click(within(morning).getByRole("button", { name: "Start the day" }));
     expect(screen.queryByTestId("morning")).not.toBeInTheDocument();
     expect(within(bar()).getByRole("heading", { name: "Bramble Farm" })).toBeInTheDocument();
-    expect(within(screen.getByRole("contentinfo")).getByTestId("game-date")).toHaveTextContent("Spring 2"); // spec 052: the footer
+    expect(within(screen.getByRole("contentinfo")).getByTestId("game-date")).toHaveTextContent("Spring 2"); // docs/ux/app-shell.md: the footer
     expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("100/100");
   });
 

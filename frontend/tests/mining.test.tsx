@@ -63,12 +63,12 @@ const mineButton = () => screen.getByRole("button", { name: /Swing your pickaxe|
 async function atTunnel(name = /Sproutstone Tunnel/) {
   render(<App />);
   await screen.findByRole("heading", { name: "Crossroads" });
-  await userEvent.click(screen.getByRole("button", { name: /Go mining/ })); // spec 052: straight in
+  await userEvent.click(screen.getByRole("button", { name: /Go mining/ })); // docs/ux/app-shell.md: straight in
   await screen.findByRole("heading", { name });
 }
 
 describe("SHELL-7, GATHER-1: the Go mining path", () => {
-  it("is the fourth Crossroads row and opens this season's tunnel (spec 052), with its pop-up", async () => {
+  it("is the fourth Crossroads row and opens this season's tunnel (docs/ux/app-shell.md), with its pop-up", async () => {
     fakeServer();
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
@@ -77,7 +77,7 @@ describe("SHELL-7, GATHER-1: the Go mining path", () => {
     expect(rows[3]).toHaveAccessibleDescription("Sproutstone Tunnel"); // docs/ux/design-system.md: this season's tunnel
     expect(rows[3]!.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-mining.png");
     expect(MINING.info).toContain("Each season has its own tunnel");
-    // Spec 052 AC-5: straight to this season's tunnel.
+    // docs/ux/app-shell.md: straight to this season's tunnel.
     await userEvent.click(rows[3]!);
     await userEvent.click(within(bar()).getByRole("button", { name: "About Sproutstone Tunnel" }));
     expect(screen.getByRole("dialog", { name: "Sproutstone Tunnel" })).toHaveTextContent(

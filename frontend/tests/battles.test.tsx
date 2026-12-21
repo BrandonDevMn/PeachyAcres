@@ -258,7 +258,7 @@ describe("COMBAT-3, COMBAT-10: in the game", () => {
     expect(await screen.findByTestId("battle-scene")).toBeInTheDocument();
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Battle" })).toBeInTheDocument();
     expect(within(screen.getByRole("banner")).queryByRole("button", { name: /Back to/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Home" })).not.toBeInTheDocument(); // spec 052 rule 2
+    expect(screen.queryByRole("button", { name: "Home" })).not.toBeInTheDocument(); // docs/ux/app-shell.md
     await userEvent.click(screen.getByRole("button", { name: "Run" }));
     await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Blossomwood Grove" })).toBeInTheDocument();
@@ -293,7 +293,7 @@ describe("COMBAT-3, COMBAT-10: in the game", () => {
       if (u === "/api/v1/me/character") return Response.json({ character: { userName: "SunnyPeach42", iconId: "fox", stats: stats(2, 100), date: dateFromDayCount(0) } });
       if (u === "/api/v1/me/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
       if (u === "/api/v1/health") return Response.json({ ok: true, db: true });
-      if (u === "/api/v1/me/inventory") return Response.json({ items: [{ itemId: "sword", quantity: 1 }] }); // spec 041
+      if (u === "/api/v1/me/inventory") return Response.json({ items: [{ itemId: "sword", quantity: 1 }] }); // docs/design/town.md
       if (u === "/api/v1/me/field") return Response.json({ slots: [] });
       if (u === "/api/v1/me/battle") return Response.json({ battle: SASQUATCH });
       throw new Error(`unexpected ${u}`);

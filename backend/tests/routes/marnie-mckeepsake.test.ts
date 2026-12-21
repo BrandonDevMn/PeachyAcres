@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
-// Covers docs/specs/040-marnie-mckeepsake.md, AC-2 and AC-3 (server side). Same machinery as
+// Covers docs/design/town.md (server side). Same machinery as
 // Rocky's and Timber's.
 
 const app = createApp(() => NOW, () => 0);
@@ -30,8 +30,8 @@ async function backpack(farmId: string) {
   return Object.fromEntries(rows.results.map((r) => [r.item_id, r.quantity]));
 }
 
-describe("AC-2: Marnie's prices", () => {
-  it("15 for each keepsake, and the free Sword (spec 041)", async () => {
+describe("TOWN-2: Marnie's prices", () => {
+  it("15 for each keepsake, and the free Sword (docs/design/town.md)", async () => {
     const res = await call(app, "GET", "/api/v1/me/marnie", await signedInFarm());
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
@@ -46,7 +46,7 @@ describe("AC-2: Marnie's prices", () => {
   });
 });
 
-describe("AC-3: selling to Marnie", () => {
+describe("TOWN-3: selling to Marnie", () => {
   it("keepsakes out and Gold in, together", async () => {
     const { cookie, farmId } = await seller({ bone: 2, "tuft-of-fur": 1 });
     const res = await call(app, "POST", SALES, cookie, { itemId: "bone", quantity: 2 });
@@ -67,7 +67,7 @@ describe("AC-3: selling to Marnie", () => {
     expect(await backpack(farmId)).toEqual({ bone: 2, stone: 1 });
   });
 
-  it("she sells nothing else, and gives one Sword to someone without (spec 041)", async () => {
+  it("she sells nothing else, and gives one Sword to someone without (docs/design/town.md)", async () => {
     const { cookie, farmId } = await seller({ gold: 50 });
     expect((await call(app, "POST", "/api/v1/me/marnie/purchases", cookie, { itemId: "bone" })).status).toBe(400);
     expect((await call(app, "POST", "/api/v1/me/marnie/purchases", cookie, { itemId: "sword" })).status).toBe(200);

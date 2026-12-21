@@ -248,7 +248,7 @@ export function woodlandMenu(woodland: Woodland): PageConfig {
   };
 }
 
-// Gill McReel, docs/specs/023-gill-mcreel.md.
+// Gill McReel, docs/design/town.md.
 
 export const GILL: MenuInfo = {
   name: "Gill McReel",
@@ -256,7 +256,7 @@ export const GILL: MenuInfo = {
   info: "A jolly, slightly fish-smelling merchant who buys anything with fins. Gill claims to have caught a fish bigger than the town hall, though the story gets longer every time he tells it. Nobody knows what he does with all the fish he buys, and nobody really wants to ask.",
 };
 
-// Petunia McSprout, docs/specs/030-petunia-mcsprout.md.
+// Petunia McSprout, docs/design/town.md.
 
 export const PETUNIA: MenuInfo = {
   name: "Petunia McSprout",
@@ -315,7 +315,7 @@ export const PAGES: Record<Page, PageConfig> = {
   // docs/design/gathering.md: the woodland takes its name and picture from this season's woodland; see woodlandMenu().
   woodland: { info: { name: "Woodland", aboutLabel: "About the woodland", info: "" }, iconSrc: "", parent: "crossroads" },
   timber: { info: TIMBER, iconSrc: personIcon("timber"), parent: "peachyville" },
-  marnie: { info: MARNIE, iconSrc: personIcon("marnie"), parent: "peachyville" }, // spec 040
+  marnie: { info: MARNIE, iconSrc: personIcon("marnie"), parent: "peachyville" }, // docs/design/town.md
   news: { info: NEWS_BOARD, iconSrc: menuIcon("news-board"), parent: "peachyville" }, // docs/design/time.md
   community: { info: BONNIE_INFO, iconSrc: personIcon("bonnie"), parent: "peachyville" }, // spec 043
   mailbox: { info: MAILBOX, iconSrc: menuIcon("mailbox"), parent: "farm" }, // spec 043

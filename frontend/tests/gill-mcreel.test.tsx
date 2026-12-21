@@ -11,7 +11,7 @@ const NO_FISH = GILL_MCREEL.empty;
 import { GILL } from "../src/menus";
 import { ALL_ICONS } from "../src/icons";
 
-// Covers docs/specs/023-gill-mcreel.md, AC-1, AC-2 and AC-7 to AC-9 (browser side). AC-3 to AC-6
+// Covers docs/design/town.md (browser side). AC-3 to AC-6
 // are in backend/tests.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
@@ -70,13 +70,13 @@ async function atGill() {
   await screen.findByRole("heading", { name: "Gill McReel" });
 }
 
-describe("AC-1: Gill in Peachyville", () => {
+describe("TOWN-1: Gill in Peachyville", () => {
   it("a row with his portrait; his page has the bar, the bio pop-up and the back row", async () => {
     fakeServer([]);
     render(<App />);
     await screen.findByRole("heading", { name: "Crossroads" });
     await userEvent.click(screen.getByRole("button", { name: /Go to Peachyville/ }));
-    const row = within(await screen.findByRole("list", { name: "People" })).getAllByRole("button")[0]!; // Rocky is second (spec 026)
+    const row = within(await screen.findByRole("list", { name: "People" })).getAllByRole("button")[0]!; // Rocky is second (docs/design/town.md)
     expect(row).toHaveTextContent("Gill McReel");
     expect(row).toHaveTextContent("Buys anything with fins");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/person-gill.png");
@@ -93,7 +93,7 @@ describe("AC-1: Gill in Peachyville", () => {
   });
 });
 
-describe("AC-2: the greeting", () => {
+describe("TOWN-6: the greeting", () => {
   it.each([
     [0, 0],
     [0.3, 1],
@@ -107,7 +107,7 @@ describe("AC-2: the greeting", () => {
   });
 });
 
-describe("AC-7: only the fish you carry", () => {
+describe("TOWNUI-3: only the fish you carry", () => {
   it("rows with price, count and both buttons; Gold shown; other items not listed", async () => {
     fakeServer([
       { itemId: "gold", quantity: 10 },
@@ -121,7 +121,7 @@ describe("AC-7: only the fish you carry", () => {
     expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveTextContent("Trout ×3");
     expect(rows[0]).toHaveTextContent("5 Gold each");
-    // Spec 033 rule 3: − / + with one total button, and an All shortcut.
+    // docs/ux/town-screens.md: − / + with one total button, and an All shortcut.
     expect(within(rows[0]!).getByRole("button", { name: "Sell 1 for 5 Gold" })).toBeInTheDocument();
     expect(within(rows[0]!).getByRole("button", { name: "All Trout" })).toBeInTheDocument();
     expect(rows[1]).toHaveTextContent("Bloom Bass ×2");
@@ -139,7 +139,7 @@ describe("AC-7: only the fish you carry", () => {
   });
 });
 
-describe("AC-8: after a sale", () => {
+describe("TOWNUI-5, TOWN-6: after a sale", () => {
   it("Sell 1 then Sell all: the catchphrase, Gold and rows update, sold-out fish disappear", async () => {
     const server = fakeServer([
       { itemId: "gold", quantity: 10 },
@@ -182,7 +182,7 @@ describe("AC-8: after a sale", () => {
   });
 });
 
-describe("AC-9: Gill's portrait", () => {
+describe("DS-4: Gill's portrait", () => {
   it("is listed with the other pixel icons", () => {
     expect(ALL_ICONS).toContain("person-gill");
   });

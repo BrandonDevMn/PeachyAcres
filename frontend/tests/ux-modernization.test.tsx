@@ -9,7 +9,7 @@ import { farmSubtitle, goldOf, countsOf } from "../src/home";
 import type { FieldSlot } from "@shared/types";
 
 // Covers docs/ux/design-system.md, phase 1: AC-1, AC-2, AC-4, AC-5 (words) and AC-8. The tab
-// bar, tiles, Today panel and hidden tabs (AC-3, AC-5, AC-6) were replaced by spec 052
+// bar, tiles, Today panel and hidden tabs (AC-3, AC-5, AC-6) were replaced by docs/ux/app-shell.md
 // (tests/ui-rewrite.test.tsx). AC-7 (widths 320 to
 // 430) is checked with screenshots and on the device.
 
@@ -111,7 +111,7 @@ describe("SHELL-4: the stats and Gold", () => {
   it("shows where you are, the date, energy and health with numbers, and Gold", async () => {
     await atCrossroads();
     expect(within(bar()).getByRole("heading", { name: "Crossroads" })).toBeInTheDocument();
-    // Spec 052 rule 2: the date, stats and Gold moved to the footer.
+    // docs/ux/app-shell.md: the date, stats and Gold moved to the footer.
     const footer = screen.getByRole("contentinfo");
     expect(within(footer).getByTestId("game-date")).toHaveTextContent("Spring 1");
     expect(within(footer).getByRole("meter", { name: "Energy" })).toHaveTextContent("80/100");
@@ -154,7 +154,7 @@ describe("SHELL-6: back buttons in the top bar", () => {
     await userEvent.click(screen.getByRole("button", { name: "Go to Peachyville" }));
     await userEvent.click(screen.getByRole("button", { name: /Gill McReel/ }));
     const back = within(bar()).getByRole("button", { name: "Back to Peachyville" });
-    expect(back).toHaveTextContent("‹Back"); // spec 052 rule 1
+    expect(back).toHaveTextContent("‹Back"); // docs/ux/app-shell.md
     expect(back.className).toContain("min-h-11");
     await userEvent.click(back);
     expect(within(bar()).getByRole("heading", { name: "Peachyville" })).toBeInTheDocument();
@@ -181,7 +181,7 @@ describe("SHELL-7: the words, from real state", () => {
 });
 
 describe("SHELL-9, DS-19: motion and VoiceOver", () => {
-  it("Home and the menu crossfade (spec 052 rule 9), also with Reduce Motion", () => {
+  it("Home and the menu crossfade (docs/ux/app-shell.md), also with Reduce Motion", () => {
     const css = readFileSync(path.resolve(import.meta.dirname, "../src/index.css"), "utf8");
     expect(css).toMatch(/\.screen-fade \{ animation: peachy-fade-in 0\.15s/);
   });

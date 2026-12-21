@@ -65,18 +65,18 @@ export interface CastResponse {
   characterLevel?: CharacterLevelGain;
 }
 
-// Gill McReel, docs/specs/023-gill-mcreel.md.
+// Gill McReel, docs/design/town.md.
 
 export interface GillResponse {
   /** What the merchant pays per item, in Gold. */
   prices: { itemId: import("./items").ItemId; price: number }[];
-  /** What the merchant sells, and for how much (spec 027). Optional for older servers. */
+  /** What the merchant sells, and for how much (docs/design/town.md). Optional for older servers. */
   stock?: { itemId: import("./items").ItemId; price: number }[];
 }
 
 export interface PurchaseRequest {
   itemId: import("./items").ItemId;
-  /** How many, 1 to 99 (spec 030). Optional: 1. Starter tools are one at a time. */
+  /** How many, 1 to 99 (docs/design/town.md). Optional: 1. Starter tools are one at a time. */
   quantity?: number;
 }
 
@@ -102,7 +102,7 @@ export interface SaleResponse {
   items: import("./items").InventoryItem[];
 }
 
-/** Any town buyer's prices: Gill (spec 023) and Rocky (spec 026). */
+/** Any town buyer's prices: Gill (docs/design/town.md) and Rocky (docs/design/town.md). */
 export type MerchantResponse = GillResponse;
 
 // Mining, docs/design/gathering.md.

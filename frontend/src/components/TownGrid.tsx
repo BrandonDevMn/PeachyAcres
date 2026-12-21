@@ -1,6 +1,6 @@
 import type { Page } from "../menus";
 
-// Peachyville as a grid, docs/specs/046-town-grid.md (56 px pictures since spec 052 rule 6): two columns of tiles, each a picture, a
+// Peachyville as a grid, docs/ux/town-screens.md (56 px pictures since docs/ux/app-shell.md): two columns of tiles, each a picture, a
 // name and the short line, in the town's order. VoiceOver reads "Gill McReel, Buys anything with fins".
 
 export interface TownPlace {

@@ -79,7 +79,7 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
 
     try {
       // The character and its starting items are saved together, or not at all (docs/design/items.md). Since
-      // spec 041 there are no starting items, and an insert of no rows isn't allowed.
+      // docs/design/town.md there are no starting items, and an insert of no rows isn't allowed.
       const character = db
         .insert(characters)
         .values({ farmId, userName, userNameKey: nameKey(userName), iconId, createdAt: now(), ...STARTING_STATS });

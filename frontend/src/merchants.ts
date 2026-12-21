@@ -1,13 +1,13 @@
 import type { PersonIcon } from "./icons";
 
-// The town's buyers as the app shows them: Gill McReel (spec 023) and Rocky McPebble (spec 026).
+// The town's buyers as the app shows them: Gill McReel (docs/design/town.md) and Rocky McPebble (docs/design/town.md).
 // Their prices come from the server; these are their words.
 
 export interface Merchant {
   id: "gill" | "rocky" | "petunia" | "timber" | "marnie" | "daisy";
   name: string;
   portrait: PersonIcon;
-  /** What they do, under their name (spec 033 rule 1; the same words as Peachyville's rows). */
+  /** What they do, under their name (docs/ux/town-screens.md; the same words as Peachyville's rows). */
   tagline: string;
   greetings: readonly string[];
   catchphrase: string;
@@ -15,9 +15,9 @@ export interface Merchant {
   empty: string;
   /** The list's accessible name. */
   listLabel: string;
-  /** What they say after handing over a starter tool (spec 027). */
+  /** What they say after handing over a starter tool (docs/design/town.md). */
   thanks: string;
-  /** What they say instead of a greeting in Winturr, if anything (spec 030). */
+  /** What they say instead of a greeting in Winturr, if anything (docs/design/town.md). */
   winturr?: string;
 }
 
@@ -73,7 +73,7 @@ export const PETUNIA_MCSPROUT: Merchant = {
   winturr: "Winter. Ugh. Don't get me started. Come back in Spring!",
 };
 
-// Timber McStump, docs/specs/038-timber-mcstump.md. Greetings and lines: drafts the user kept.
+// Timber McStump, docs/design/town.md. Greetings and lines: drafts the user kept.
 export const TIMBER_MCSTUMP: Merchant = {
   id: "timber",
   name: "Timber McStump",
@@ -91,7 +91,7 @@ export const TIMBER_MCSTUMP: Merchant = {
   thanks: "There you go! Swing from the hips.",
 };
 
-// Marnie McKeepsake, docs/specs/040-marnie-mckeepsake.md. Her words are the user's CONTENT.json.
+// Marnie McKeepsake, docs/design/town.md. Her words are the user's CONTENT.json.
 export const MARNIE_MCKEEPSAKE: Merchant = {
   id: "marnie",
   name: "Marnie McKeepsake",
@@ -106,7 +106,7 @@ export const MARNIE_MCKEEPSAKE: Merchant = {
   catchphrase: "I’ve got a bone to pick — and I’ll pay for it!",
   empty: "No keepsakes today? No bones about it — there’s always another adventure!",
   listLabel: "Your keepsakes",
-  // Spec 041: after taking the free Sword (the user approved this line).
+  // docs/design/town.md: after taking the free Sword (the user approved this line).
   thanks: "Every adventurer needs one! Bring me back a story.",
 };
 

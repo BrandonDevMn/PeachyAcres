@@ -86,7 +86,7 @@ describe("BAG-2: the grid", () => {
     const fetchMock = await inInventory();
     const grid = await screen.findByRole("list", { name: "Your items" });
     const tiles = within(grid).getAllByRole("listitem");
-    // Spec 033 rule 5: Gold shows in the HUD, not as a tile; tiles open a sheet.
+    // BAG-2: Gold shows in the footer, not as a tile; tiles open a sheet.
     expect(tiles.map((t) => t.textContent)).toEqual(["1Fishing pole"]);
     expect(tiles.map((t) => t.querySelector("img")?.getAttribute("src"))).toEqual(["/icons/item-fishing-pole.png"]);
     expect(grid.className).toContain("grid-cols-3");

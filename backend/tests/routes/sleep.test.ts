@@ -21,7 +21,7 @@ async function sleeper(): Promise<{ cookie: string; farmId: string }> {
   const cookie = await signedInFarm();
   expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: `MossyBadger${700 + ++sleepers}`, iconId: "fox" })).status).toBe(201);
   const farmId = await farmIdOf(cookie);
-  // Spec 041: nobody starts with a pole any more; this sleeper fishes too.
+  // docs/design/town.md: nobody starts with a pole any more; this sleeper fishes too.
   await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'fishing-pole', 1)").bind(farmId).run();
   return { cookie, farmId };
 }

@@ -5,7 +5,7 @@ import MerchantScreen from "../src/components/MerchantScreen";
 import { PETUNIA } from "../src/menus";
 import { PETUNIA_MCSPROUT } from "../src/merchants";
 
-// Covers docs/specs/030-petunia-mcsprout.md, AC-1 to AC-4 (browser side; the server's are in
+// Covers docs/design/town.md (browser side; the server's are in
 // backend/tests/routes/petunia-mcsprout.test.ts).
 
 function fakeServer(items: { itemId: string; quantity: number }[], stock = [{ itemId: "watering-can", price: 0 }, { itemId: "strawberry-seeds", price: 10 }]) {
@@ -30,7 +30,7 @@ function fakeServer(items: { itemId: string; quantity: number }[], stock = [{ it
   return buys;
 }
 
-describe("AC-1: Petunia", () => {
+describe("TOWN-1, TOWN-6: Petunia", () => {
   it("her bio and greeting lines", () => {
     expect(PETUNIA.info).toContain("considers Winter a personal insult");
     expect(PETUNIA_MCSPROUT.catchphrase).toBe("Lettuce do business!");
@@ -45,8 +45,8 @@ describe("AC-1: Petunia", () => {
   });
 });
 
-describe("AC-2 and AC-3: the can and the seeds", () => {
-  it("the free can, then seeds with − / + (spec 033), never past what Gold pays for", async () => {
+describe("TOWN-2, TOWN-5: the can and the seeds", () => {
+  it("the free can, then seeds with − / + (docs/ux/town-screens.md), never past what Gold pays for", async () => {
     const buys = fakeServer([{ itemId: "gold", quantity: 30 }]);
     const onToast = vi.fn();
     render(<MerchantScreen merchant={PETUNIA_MCSPROUT} month="sprong" onOffline={() => {}} onToast={onToast} />);

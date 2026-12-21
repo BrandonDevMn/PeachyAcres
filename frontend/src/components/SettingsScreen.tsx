@@ -30,7 +30,7 @@ export default function SettingsScreen({
 
   return (
     <>
-      {/* Spec 033 rule 9: About, then Account. */}
+      {/* docs/ux/town-screens.md: About, then Account. */}
       <h2 className="font-rounded text-lg font-bold">About</h2>
       <MenuItemRow iconSrc={menuIcon("settings")} name="Info" description="Build details" onClick={onInfo} />
       <a

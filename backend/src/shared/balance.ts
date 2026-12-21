@@ -49,6 +49,25 @@ export const balance = {
     /** Mining and foraging: on a find, the d10 roll from which it's the season's rare find. */
     rareFromD10: 10,
   },
+  /** docs/design/town.md */
+  shops: {
+    /** What each townsperson pays per item, in Gold. Someone who isn't listed for an item doesn't buy it. */
+    buys: {
+      gill: { trout: 5, "bloom-bass": 20, "sunburn-trout": 20, "pumpkin-perch": 20, "frostbite-flounder": 20 },
+      rocky: { stone: 2, bloomstone: 50, "sunburst-ruby": 50, amberleaf: 50, "frost-sapphire": 50 },
+      petunia: { strawberry: 40, peach: 40, pumpkin: 40 },
+      timber: { "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 },
+      marnie: { bone: 15, "serpent-scale": 15, "tuft-of-fur": 15 },
+      /** Milk 20 and egg 10 are Claude's picks ("for now", 2026-12-19). */
+      daisy: { milk: 20, egg: 10 },
+    },
+    /** A seed at Petunia's. */
+    seedPrice: 10,
+    /** Feed at Daisy's. */
+    feedPrice: 1,
+    /** The most of one thing bought in one go. */
+    maxPurchase: 99,
+  },
   /** docs/design/farming.md */
   farming: {
     /** Watered days a crop needs before it's ripe. */

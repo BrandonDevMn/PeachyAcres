@@ -24,7 +24,7 @@ async function fighter(app: ReturnType<typeof createApp>, { health = 10 } = {}) 
   const cookie = await signedInFarm();
   expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: `TidyTulip${700 + ++fighters}`, iconId: "fox" })).status).toBe(201);
   const farmId = await farmIdOf(cookie);
-  // Spec 041: every tool comes from a shop; this fighter has them all.
+  // docs/design/town.md: every tool comes from a shop; this fighter has them all.
   for (const tool of ["axe", "sword", "fishing-pole", "pickaxe"]) {
     await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, ?, 1)").bind(farmId, tool).run();
   }

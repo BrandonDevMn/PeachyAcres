@@ -95,7 +95,7 @@ function reduceMotion(on: boolean) {
 }
 
 describe("SHELL-7, GATHER-1: the Go fishing path", () => {
-  it("comes after Peachyville and opens this season's pond (spec 052)", async () => {
+  it("comes after Peachyville and opens this season's pond (docs/ux/app-shell.md)", async () => {
     fakeServer();
     await atCrossroads();
     const rows = within(screen.getByRole("list", { name: "Paths" })).getAllByRole("button");
@@ -107,7 +107,7 @@ describe("SHELL-7, GATHER-1: the Go fishing path", () => {
     expect(FISHING.info).toBe(
       "Each season has its own pond, with trout and one fish you can only catch there. Each cast costs 10 energy, and you need a fishing pole.",
     );
-    // Spec 052 rule 5 and AC-5: straight to this season's pond, Back to the Crossroads.
+    // docs/ux/app-shell.md-5: straight to this season's pond, Back to the Crossroads.
     await userEvent.click(row);
     expect(within(bar()).getByRole("heading", { name: "Puddlewick Pond" })).toBeInTheDocument();
     expect(within(bar()).getAllByRole("button")[0]).toBe(within(bar()).getByRole("button", { name: "Back to the Crossroads" }));
@@ -115,14 +115,14 @@ describe("SHELL-7, GATHER-1: the Go fishing path", () => {
 });
 
 describe("ACT-1, ACT-2: the pond screen", () => {
-  it("Back to the Crossroads (spec 052), the pond on top, the Fish button with 10 energy, the pop-up", async () => {
+  it("Back to the Crossroads (docs/ux/app-shell.md), the pond on top, the Fish button with 10 energy, the pop-up", async () => {
     fakeServer();
     await atPond();
     const main = screen.getByRole("main");
     const back = within(bar()).getByRole("button", { name: "Back to the Crossroads" });
     expect(within(bar()).getAllByRole("button")[0]).toBe(back);
     const pond = screen.getByTestId("scene");
-    expect(pond.className).toContain("h-[120px]"); // spec 052 rule 8: a banner
+    expect(pond.className).toContain("h-[120px]"); // ACT-1: a banner
     expect(within(pond).getByRole("img", { name: "Puddlewick Pond" })).toHaveAttribute("src", "/scenes/puddlewick-pond-1.png");
     expect(screen.getByTestId("scene-frame-2")).toHaveAttribute("src", "/scenes/puddlewick-pond-2.png");
     expect(pond.compareDocumentPosition(fishButton())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
@@ -246,7 +246,7 @@ describe("ACT-6: no fishing pole", () => {
   it("the pond screen goes offline if the backpack can't be read", async () => {
     const server = fakeServer();
     await atCrossroads();
-    // Spec 052: Go fishing opens the pond at once, so the failure is set up first.
+    // docs/ux/app-shell.md: Go fishing opens the pond at once, so the failure is set up first.
     server.items = null as unknown as Server["items"];
     vi.mocked(fetch).mockImplementationOnce(async () => new Response("", { status: 500 }));
     await userEvent.click(screen.getByRole("button", { name: /Go fishing/ }));
@@ -280,9 +280,9 @@ describe("ITEM-1: the trout in the inventory", () => {
       "watering-can", "strawberry-seeds", "peach-seeds", "pumpkin-seeds", "strawberry", "peach", "pumpkin",
       // docs/design/gathering.md.
       "axe", "oak-wood", "fairy-truffle", "golden-honeycomb", "royal-acorn", "frostcap-mushroom",
-      // Spec 041.
+      // docs/design/town.md.
       "sword",
-      // Spec 040.
+      // docs/design/town.md.
       "bone", "serpent-scale", "tuft-of-fur",
       // Spec 048.
       "milk-pail", "feed", "milk",

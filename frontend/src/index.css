@@ -125,7 +125,7 @@ img[src^="/icons/"] {
 .sheet-backdrop.closing { animation: peachy-fade-out 0.25s ease-in both; }
 .sheet-panel { animation: peachy-sheet-up 0.35s cubic-bezier(0.32, 0.72, 0, 1) both; }
 .sheet-panel.closing { animation: peachy-sheet-down 0.25s ease-in both; }
-/* Spec 052 rule 3: the ☰ menu slides in from the left (it stays drawn while closed). */
+/* docs/ux/app-shell.md: the ☰ menu slides in from the left (it stays drawn while closed). */
 .nav-slide { transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
 .nav-fade { transition: opacity 0.3s ease-out; }
 

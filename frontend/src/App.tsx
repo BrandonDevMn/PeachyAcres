@@ -125,7 +125,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [adminPick, setAdminPick] = useState<AdminPlayer | null>(null);
   // docs/design/player.md: the farm's editor, from the banner.
   const [editingFarm, setEditingFarm] = useState(false);
-  // Spec 052: one page at a time; Back goes to its parent.
+  // docs/ux/app-shell.md: one page at a time; Back goes to its parent.
   const [page, setPage] = useState<Page>("crossroads");
   // Which way the last menu change went: iOS-style slides (DS-7), a crossfade for
   // Home and the ☰ menu (SHELL-9).
@@ -376,7 +376,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   };
 
 
-  // Spec 052 rule 3: the ☰ menu's rows.
+  // docs/ux/app-shell.md: the ☰ menu's rows.
   const navItems = (): NavItem[] => [
     { id: "home", label: "Home", iconSrc: menuIcon("crossroads"), onClick: () => jump("crossroads") },
     { id: "farm", label: "Your farm", iconSrc: farmIcon(farm?.iconId ?? "cottage"), onClick: () => jump("farm") },
@@ -424,7 +424,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         player,
         gold,
         back: config.parent && back ? { ariaLabel: back.ariaLabel, onClick: () => go(config.parent!) } : undefined,
-        // Spec 052 rule 3: the ☰ menu on the Crossroads.
+        // docs/ux/app-shell.md: the ☰ menu on the Crossroads.
         nav: page === "crossroads" ? navItems() : undefined,
         // Rule 2: Home and Bag, except in a battle.
         footer: page === "battle" ? undefined : { onHome: () => jump("crossroads"), onBag: () => jump("inventory") },
@@ -512,7 +512,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           {STATUS_TEXT.closed}
         </p>
       ) : page === "crossroads" ? (
-        // Spec 052 rule 5: the places, one row each, with their status.
+        // docs/ux/app-shell.md: the places, one row each, with their status.
         <ul aria-label="Paths" className="flex flex-col gap-2">
           {farm && (
             <li>
@@ -544,7 +544,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         <section className="flex flex-col gap-3">
           {page === "player" ? (
             <>
-              {/* Spec 033 rule 7: the character card. */}
+              {/* docs/ux/town-screens.md: the character card. */}
               <div data-testid="character-card" className="flex items-center gap-4 rounded-2xl bg-card p-4 shadow-sm">
                 <img src={characterIcon(player!.iconId)} alt="" width={96} height={96} className="h-24 w-24 shrink-0 rounded-2xl bg-peach-100" />
                 <div className="min-w-0 flex flex-col gap-1">
@@ -683,7 +683,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           ) : page === "info" ? (
             <InfoScreen />
           ) : page === "peachyville" ? (
-            // Spec 046: the town as a grid, in the town's order.
+            // docs/ux/town-screens.md: the town as a grid, in the town's order.
             <TownGrid
               onGo={go}
               places={[

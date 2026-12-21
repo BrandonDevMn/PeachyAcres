@@ -99,7 +99,7 @@ describe("FARMUI-1, FARMUI-2: Farm → Plots → a plot", () => {
     expect(await screen.findByRole("list", { name: "Your plots" })).toBeInTheDocument();
   });
 
-  it("the Your farm row counts every plot (spec 052)", async () => {
+  it("the Your farm row counts every plot (docs/ux/app-shell.md)", async () => {
     server({ plots: [counts({ plot: 1, ripe: 1 }), counts({ plot: 2, ripe: 2 })] });
     render(<App />);
     await waitFor(() => expect(screen.getByRole("button", { name: /Go to Bramble Farm/ })).toHaveAccessibleDescription("3 crops ready"));

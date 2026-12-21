@@ -23,7 +23,7 @@ describe("PLAYER-10: every menu screen shows the row", () => {
   it("energy left (blue), health right (green), each with its icon and value", async () => {
     await atCrossroads();
     const check = () => {
-      const row = within(screen.getByRole("contentinfo")).getByTestId("stats-row"); // spec 052: the footer
+      const row = within(screen.getByRole("contentinfo")).getByTestId("stats-row"); // docs/ux/app-shell.md: the footer
       const [energy, health] = within(row).getAllByRole("meter");
       expect(energy).toHaveAccessibleName("Energy");
       expect(health).toHaveAccessibleName("Health");
@@ -41,7 +41,7 @@ describe("PLAYER-10: every menu screen shows the row", () => {
 });
 
 describe("PLAYER-10: current over maximum, as numbers", () => {
-  // Spec 052: the footer shows the numbers, without bars.
+  // docs/ux/app-shell.md: the footer shows the numbers, without bars.
   it("shows other values", async () => {
     await atCrossroads({ stats: { energy: { current: 3, max: 12 }, health: { current: 7, max: 10 } } });
     expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("3/12");

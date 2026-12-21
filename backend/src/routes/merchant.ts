@@ -12,8 +12,8 @@ import { apiError } from "../http/errors";
 import type { ItemId } from "../shared/items";
 import type { MerchantResponse, PurchaseResponse, SaleResponse } from "../shared/types";
 
-// The town's merchants: Gill McReel (spec 023) at /api/v1/me/gill, Rocky McPebble (spec 026) at
-// /api/v1/me/rocky and Petunia McSprout (spec 030) at /api/v1/me/petunia, behind the session check.
+// The town's merchants: Gill McReel (docs/design/town.md) at /api/v1/me/gill, Rocky McPebble (docs/design/town.md) at
+// /api/v1/me/rocky and Petunia McSprout (docs/design/town.md) at /api/v1/me/petunia, behind the session check.
 
 /** The player's month, for what is in stock (Sprong before a character exists). */
 async function monthOf(c: Context<AuthEnv>) {
@@ -79,9 +79,9 @@ export function merchantRoutes(merchant: MerchantId) {
     return c.json(body);
   });
 
-  // Spec 027: a starter tool, free, only if the player has none. One statement: it adds the tool
+  // docs/design/town.md: a starter tool, free, only if the player has none. One statement: it adds the tool
   // only if there is no row for it, so two requests at once never give two.
-  // Spec 030: anything else in stock costs Gold, taken in the same batch as the items are added.
+  // docs/design/town.md: anything else in stock costs Gold, taken in the same batch as the items are added.
   routes.post("/purchases", async (c) => {
     let input: { itemId?: unknown; quantity?: unknown };
     try {

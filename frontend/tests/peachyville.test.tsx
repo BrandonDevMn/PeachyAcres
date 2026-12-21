@@ -5,7 +5,7 @@ import App from "../src/App";
 import { PEACHYVILLE } from "../src/menus";
 import { viaMenu } from "./helpers/nav";
 
-// Covers docs/specs/007-peachyville.md, AC-1 to AC-6.
+// Covers docs/design/town.md.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
@@ -33,8 +33,8 @@ async function atCrossroads(db = true) {
 const bar = () => screen.getByRole("banner");
 const goToPeachyville = () => screen.getByRole("button", { name: /Go to Peachyville/ });
 
-describe("AC-1: the Crossroads lists Go to Peachyville", () => {
-  it("as a row with icon, name and what is there (spec 052)", async () => {
+describe("SHELL-7: the Crossroads lists Go to Peachyville", () => {
+  it("as a row with icon, name and what is there (docs/ux/app-shell.md)", async () => {
     await atCrossroads();
     const list = screen.getByRole("list", { name: "Paths" });
     const rows = within(list).getAllByRole("button");
@@ -49,20 +49,20 @@ describe("AC-1: the Crossroads lists Go to Peachyville", () => {
   });
 });
 
-describe("AC-2: Peachyville", () => {
-  it("opens with Peachyville as the title, the back button first (docs/ux/design-system.md), and (spec 023) Gill", async () => {
+describe("TOWN-1: Peachyville", () => {
+  it("opens with Peachyville as the title, the back button first (docs/ux/design-system.md), and (docs/design/town.md) Gill", async () => {
     await atCrossroads();
     await userEvent.click(goToPeachyville());
     expect(within(bar()).getByRole("heading", { name: "Peachyville" })).toBeInTheDocument();
     const back = within(bar()).getAllByRole("button")[0]!;
     expect(back).toHaveAccessibleName("Back to the Crossroads");
-    expect(back).toHaveTextContent("‹Back"); // spec 052 rule 1
+    expect(back).toHaveTextContent("‹Back"); // docs/ux/app-shell.md
     expect(screen.getByRole("button", { name: /Gill McReel/ })).toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Paths" })).not.toBeInTheDocument();
   });
 });
 
-describe("AC-3: the Peachyville pop-up", () => {
+describe("TOWNUI-1, SHELL-3: the Peachyville pop-up", () => {
   it("explains the town", async () => {
     await atCrossroads();
     await userEvent.click(goToPeachyville());
@@ -74,7 +74,7 @@ describe("AC-3: the Peachyville pop-up", () => {
   });
 });
 
-describe("AC-4: getting around", () => {
+describe("SHELL-6: getting around", () => {
   it("the back row goes back; your icon opens your page from Peachyville", async () => {
     await atCrossroads();
     await userEvent.click(goToPeachyville());
@@ -86,7 +86,7 @@ describe("AC-4: getting around", () => {
   });
 });
 
-describe("AC-5: tap targets", () => {
+describe("FE-11: tap targets", () => {
   it("the row and every top-bar button are at least 44 x 44 points", async () => {
     await atCrossroads();
     for (const b of screen.getAllByRole("button")) {
@@ -98,7 +98,7 @@ describe("AC-5: tap targets", () => {
   });
 });
 
-describe("AC-6: database down", () => {
+describe("SHELL-8: database down", () => {
   it("shows the closed message and no rows", async () => {
     await atCrossroads(false);
     expect(screen.getByText("The farm is closed. Try again soon.")).toBeInTheDocument();
