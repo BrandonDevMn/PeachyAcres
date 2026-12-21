@@ -51,7 +51,7 @@ replaces Home and Bag instead of adding to them.
   letters when it starts, so every page opens complete and refreshes in place (DS-15).
   *Why:* pages that read their own data on opening grew rows and filled in after a moment. When a
   new page needs data, read it at game start.
-- **SHELL-11** (changed, device) Nothing scrolls on the empty launcher, the farm page and
+- **SHELL-11** (changed, device) Nothing scrolls on the empty launcher, the farm page, Profile and
   action screens on a 375 × 667 point screen or bigger. Long lists (the launcher, the Bag, a shop,
   Admin) may scroll.
 - **SHELL-14** (new) **The launcher.** The footer's middle button, with the Crossroads picture
