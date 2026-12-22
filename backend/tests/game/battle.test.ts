@@ -78,7 +78,7 @@ describe("COMBAT-5: the dice", () => {
 
 describe("COMBAT-6: running", () => {
   it(`a d100 of ${ESCAPE_FROM} or more escapes (docs/design/skills.md), with no drop and no hit`, () => {
-    expect(resolveTurn({ enemy: "pond-serpent", enemyHp: 6, health: 4 }, "run", dice(50))).toEqual({
+    expect(resolveTurn({ enemy: "pond-serpent", enemyHp: 6, health: 4 }, "run", dice(40))).toEqual({
       enemyHp: 6,
       health: 4,
       status: "fled",
@@ -86,8 +86,8 @@ describe("COMBAT-6: running", () => {
     });
   });
 
-  it("50 fails, and the enemy hits back", () => {
-    expect(resolveTurn({ enemy: "pond-serpent", enemyHp: 6, health: 4 }, "run", dice(49, 0))).toEqual({
+  it("40 fails, and the enemy hits back", () => {
+    expect(resolveTurn({ enemy: "pond-serpent", enemyHp: 6, health: 4 }, "run", dice(39, 0))).toEqual({
       enemyHp: 6,
       health: 3,
       status: "active",

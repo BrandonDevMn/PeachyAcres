@@ -48,7 +48,7 @@ describe("ADMIN-4: everything about a player, read-only", () => {
     expect(p.level).toBe(2);
     expect(details.level).toBe(2);
     expect(details.levelProgress).toEqual({ sum: 8, next: 10 }); // Mining 3, the rest 1
-    expect(details.skills.find((s: { skill: string }) => s.skill === "mining")).toEqual({ skill: "mining", level: 3, xp: 0, xpToNext: 30, chance: 52 });
+    expect(details.skills.find((s: { skill: string }) => s.skill === "mining")).toEqual({ skill: "mining", level: 3, xp: 0, xpToNext: 30, chance: 62 });
     expect(details.skills).toHaveLength(6);
     expect(details.plots.map((x: { plot: number }) => x.plot)).toEqual([1, 2]);
     expect(details.plots[0].slots[0]).toMatchObject({ slot: 1, crop: "strawberry", ripe: true });

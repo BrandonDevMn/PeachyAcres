@@ -36,8 +36,8 @@ export const balance = {
   },
   /** docs/design/skills.md */
   skills: {
-    /** Success chance in percent before levels; each level adds 1 (level 1 is this + 1). */
-    baseChance: 49,
+    /** Success chance in percent before levels; each level adds 1 (level 1 is this + 1). The user's; 59 since 2026-12-22. */
+    baseChance: 59,
     /** The chance never goes above this. */
     maxChance: 100,
     /** XP for every try the server accepts, success or not. */

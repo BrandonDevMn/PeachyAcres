@@ -73,8 +73,8 @@ describe("ANIMAL-4: chickens", () => {
 });
 
 describe("ANIMAL-6, ANIMAL-7, ANIMAL-8: feeding and eggs", () => {
-  it("fill the coop trough; sleeping feeds the chickens there, not the cows; eggs on 51+ with the Milk pail", async () => {
-    const app = appWith(50);
+  it("fill the coop trough; sleeping feeds the chickens there, not the cows; eggs on 41+ with the Milk pail", async () => {
+    const app = appWith(40);
     const { cookie, farmId } = await farmer({ barns: 1, items: { feed: 1, "milk-pail": 1 } });
     const chick = await hen(farmId, 1, 1);
     const cowId = crypto.randomUUID();

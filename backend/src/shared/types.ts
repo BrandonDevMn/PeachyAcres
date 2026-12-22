@@ -805,7 +805,7 @@ export interface SkillView {
   xp: number;
   /** XP this level takes (level × 10). */
   xpToNext: number;
-  /** Success chance in percent: 49 + level, at most 100 (blessings not included). */
+  /** Success chance in percent: 59 + level, at most 100 (blessings not included). */
   chance: number;
 }
 

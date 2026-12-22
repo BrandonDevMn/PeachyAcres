@@ -4,7 +4,7 @@ import type { InventoryItem } from "@shared/items";
 const A = balance.animals;
 const actionPrimary = "min-h-11 min-w-11 rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
 const actionSecondary = "min-h-11 min-w-11 rounded-xl border-2 border-peach-600 bg-white px-3 font-semibold text-peach-600 disabled:opacity-50";
-/** ANIMAL-13: "53% of the time (your Ranching chance)", or just "at your Ranching chance" when it isn't known. */
+/** ANIMAL-13: "63% of the time (your Ranching chance)", or just "at your Ranching chance" when it isn't known. */
 const odds = (chance: number | undefined) => (chance === undefined ? "at your Ranching chance" : `${chance}% of the time (your Ranching chance)`);
 import type { BarnsResponse, CoopsResponse, PlayerStats } from "@shared/types";
 import { useEffect, useState } from "react";

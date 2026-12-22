@@ -44,12 +44,12 @@ describe("TIME-7: the month and its name", () => {
   });
 });
 
-describe("TIME-8, TIME-9: finds: 41 or more in the gather's own month, else 51", () => {
+describe("TIME-8, TIME-9: finds: 31 or more in the gather's own month, else 41", () => {
   it("each gather has one month", () => {
-    expect(ALL.filter((m) => findFrom("fishing", m) === 41)).toEqual([3]);
-    expect(ALL.filter((m) => findFrom("foraging", m) === 41)).toEqual([4]);
-    expect(ALL.filter((m) => findFrom("mining", m) === 41)).toEqual([5]);
-    expect(FIND_FROM).toBe(51);
+    expect(ALL.filter((m) => findFrom("fishing", m) === 31)).toEqual([3]);
+    expect(ALL.filter((m) => findFrom("foraging", m) === 31)).toEqual([4]);
+    expect(ALL.filter((m) => findFrom("mining", m) === 31)).toEqual([5]);
+    expect(FIND_FROM).toBe(41);
   });
 });
 
@@ -105,14 +105,14 @@ describe("TIME-8: December: milk, eggs and dog finds come 10 points more often",
     expect(ALL.filter((m) => ranchingBonus(m) > 0)).toEqual([12]);
     expect(ranchingBonus(12)).toBe(10);
   });
-  it("a fed animal gives on 41+ with the bonus, 51+ without; an unfed one never", () => {
-    expect(milkRoll(picks(40), true, 1, 10)).toEqual({ d100: 41, milk: true });
-    expect(milkRoll(picks(39), true, 1, 10)).toEqual({ d100: 40, milk: false });
-    expect(milkRoll(picks(40), true, 1, 0)).toEqual({ d100: 41, milk: false });
+  it("a fed animal gives on 31+ with the bonus, 41+ without; an unfed one never", () => {
+    expect(milkRoll(picks(30), true, 1, 10)).toEqual({ d100: 31, milk: true });
+    expect(milkRoll(picks(29), true, 1, 10)).toEqual({ d100: 30, milk: false });
+    expect(milkRoll(picks(30), true, 1, 0)).toEqual({ d100: 31, milk: false });
     expect(milkRoll(picks(99), false, 1, 10)).toEqual({ d100: 100, milk: false });
   });
   it("a dog finds on 41+ with the bonus", () => {
-    expect(adventureRoll(picks(40, 2), 1, 10)).toEqual({ d100: 41, found: "trout" });
-    expect(adventureRoll(picks(40), 1, 0)).toEqual({ d100: 41, found: null });
+    expect(adventureRoll(picks(30, 2), 1, 10)).toEqual({ d100: 31, found: "trout" });
+    expect(adventureRoll(picks(30), 1, 0)).toEqual({ d100: 31, found: null });
   });
 });

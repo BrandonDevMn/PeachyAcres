@@ -141,7 +141,7 @@ describe("COMBAT-3: one battle at a time", () => {
   });
 
   it("after it ends, gathering and sleeping work again", async () => {
-    const app = arena(0, 50); // a battle, then a run that escapes (docs/design/skills.md: a d100 of 51)
+    const app = arena(0, 40); // a battle, then a run that escapes (docs/design/skills.md: a d100 of 41)
     const { cookie } = await fighter(app);
     const b = await startBattle(app, cookie);
     expect((await turn(app, cookie, b, "run")).status).toBe(200);
@@ -187,7 +187,7 @@ describe("COMBAT-5, COMBAT-6, COMBAT-8, COMBAT-9, COMBAT-10: fighting to the end
   });
 
   it("running away: no drop; a failed run gets hit", async () => {
-    const app = arena(0, 49, 0, 50);
+    const app = arena(0, 39, 0, 40);
     const { cookie, farmId } = await fighter(app);
     let b = await startBattle(app, cookie);
     const fail = (await (await turn(app, cookie, b, "run")).json()) as Turn;
@@ -200,7 +200,7 @@ describe("COMBAT-5, COMBAT-6, COMBAT-8, COMBAT-9, COMBAT-10: fighting to the end
   });
 
   it("COMBAT-6: Run still works at 0 energy", async () => {
-    const app = arena(0, 50);
+    const app = arena(0, 40);
     const { cookie, farmId } = await fighter(app);
     const b = await startBattle(app, cookie);
     await env.DB.prepare("update characters set energy = 0 where farm_id = ?").bind(farmId).run();
@@ -211,7 +211,7 @@ describe("COMBAT-5, COMBAT-6, COMBAT-8, COMBAT-9, COMBAT-10: fighting to the end
 
 describe("COMBAT-5: no sword, no attack", () => {
   it("409 no_sword, no turn used, nothing rolled; Run still works", async () => {
-    const app = arena(0, 50);
+    const app = arena(0, 40);
     const { cookie, farmId } = await fighter(app);
     await env.DB.prepare("delete from inventory where farm_id = ? and item_id = 'sword'").bind(farmId).run();
     const b = await startBattle(app, cookie);
@@ -327,7 +327,7 @@ describe("COMBAT-4: safe turns", () => {
   });
 
   it("a finished battle answers not_in_battle; someone else's battle is not found; bad input 400", async () => {
-    const app = arena(0, 50);
+    const app = arena(0, 40);
     const { cookie } = await fighter(app);
     const b = await startBattle(app, cookie);
     await turn(app, cookie, b, "run");

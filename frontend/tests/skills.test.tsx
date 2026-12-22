@@ -12,7 +12,7 @@ import { openPlace } from "./helpers/nav";
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
 const IDS = ["fishing", "mining", "foraging", "farming", "ranching", "combat"] as const;
-const level1 = (skill: (typeof IDS)[number]): SkillView => ({ skill, level: 1, xp: 0, xpToNext: 10, chance: 50 });
+const level1 = (skill: (typeof IDS)[number]): SkillView => ({ skill, level: 1, xp: 0, xpToNext: 10, chance: 60 });
 
 function server({ skills = IDS.map(level1) as SkillView[] | null, swing = null as SkillGain | null } = {}) {
   vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
@@ -85,7 +85,7 @@ describe("SKILL-7: the You page lists the skills", () => {
 
 describe("SKILL-8, SKILL-9: action screens and the level-up toast", () => {
   it("shows the level and its XP; a level-up shows a toast that stays over the find", async () => {
-    await atCrossroads({ swing: { skill: "mining", level: 2, xp: 0, xpToNext: 20, chance: 51, leveledUp: true } });
+    await atCrossroads({ swing: { skill: "mining", level: 2, xp: 0, xpToNext: 20, chance: 61, leveledUp: true } });
     await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/v1/me/skills", expect.anything()));
     await openPlace("Go mining");
     expect(await screen.findByTestId("skill-line")).toHaveTextContent(/^Mining Lv 1\s*\d+\/10 XP$/);
@@ -98,7 +98,7 @@ describe("SKILL-8, SKILL-9: action screens and the level-up toast", () => {
   });
 
   it("without a level-up the find's toast shows as usual", async () => {
-    await atCrossroads({ swing: { skill: "mining", level: 1, xp: 1, xpToNext: 10, chance: 50, leveledUp: false } });
+    await atCrossroads({ swing: { skill: "mining", level: 1, xp: 1, xpToNext: 10, chance: 60, leveledUp: false } });
     await openPlace("Go mining");
     const button = screen.getByRole("button", { name: /Swing your pickaxe/ });
     await waitFor(() => expect(button).toBeEnabled());
@@ -111,7 +111,7 @@ describe("SKILL-9: the skill event", () => {
   it("fires for a POST answer with a skill, not for others or answers that aren't JSON", async () => {
     const seen = vi.fn();
     window.addEventListener(SKILL_EVENT, seen);
-    const gain = { skill: "combat", level: 1, xp: 1, xpToNext: 10, chance: 50, leveledUp: false };
+    const gain = { skill: "combat", level: 1, xp: 1, xpToNext: 10, chance: 60, leveledUp: false };
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => (url === "/api/v1/x" ? Response.json({ skill: gain }) : url === "/api/v1/text" ? new Response("hi") : Response.json({}))),

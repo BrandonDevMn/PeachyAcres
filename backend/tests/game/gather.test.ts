@@ -37,14 +37,14 @@ const ids = (go: Go, ...dice: number[]) => rollGo(rolls(...dice), go).finds.map(
 
 describe("GATHER-5: a hit rolls every open die", () => {
   it("a miss finds nothing and rolls only the d100", () => {
-    const dice = rolls(50);
-    expect(rollGo(dice, mine("3-5"))).toEqual({ d100: 50, finds: [] });
+    const dice = rolls(40);
+    expect(rollGo(dice, mine("3-5"))).toEqual({ d100: 40, finds: [] });
     expect(dice.sides).toEqual([100]);
   });
 
   it("at 1-1 every hit finds Stone, and nothing else is rolled", () => {
-    const dice = rolls(51);
-    expect(rollGo(dice, mine("1-1"))).toEqual({ d100: 51, finds: [{ itemId: "stone", quantity: 1 }] });
+    const dice = rolls(41);
+    expect(rollGo(dice, mine("1-1"))).toEqual({ d100: 41, finds: [{ itemId: "stone", quantity: 1 }] });
     expect(dice.sides).toEqual([100]);
   });
 
@@ -105,9 +105,9 @@ describe("GATHER-9: a better tool brings more of the main item only", () => {
 });
 
 describe("GATHER-4, STAGE-6: the d100 has the stage's points taken off", () => {
-  it("40 points off needs a 91 at level 1", () => {
+  it("40 points off needs an 81 at level 1", () => {
     const go = { ...mine("3-1"), harder: 40 };
-    expect(ids(go, 90)).toEqual([]);
-    expect(ids(go, 91, 1, 1, 1, 1)).toEqual(["stone"]);
+    expect(ids(go, 80)).toEqual([]);
+    expect(ids(go, 81, 1, 1, 1, 1)).toEqual(["stone"]);
   });
 });

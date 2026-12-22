@@ -61,7 +61,7 @@ describe("LIB-1, LIB-2: Shelf Help", () => {
 
 describe("LIB-3: the real numbers", () => {
   it("the ones worked out from dice", () => {
-    expect(text("gathering")).toContain("find something 50% of the time");
+    expect(text("gathering")).toContain("find something 60% of the time");
     expect(text("gathering")).toContain("Fishing: every find brings Trout. You also get the season's own fish 10% of the time from stage 3-1.");
     expect(text("gathering")).toContain("Coal 50% of the time from stage 1-5, Iron Ore 33% of the time from stage 2-1, Gold Ore 17% of the time from stage 3-1");
     expect(text("monsters")).toContain("a 10% chance of a monster");

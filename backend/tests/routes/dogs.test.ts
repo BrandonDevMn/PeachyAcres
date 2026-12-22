@@ -146,8 +146,8 @@ describe("DOG-2, DOG-3: Daisy sells Cavaliers", () => {
 });
 
 describe("DOG-4, DOG-5: adventures", () => {
-  it("one dog: 5 energy, a find on 51+ (here Stone), 1 Ranching XP; once a day", async () => {
-    const app = createApp(() => NOW, picks(50, 1));
+  it("one dog: 5 energy, a find on 41+ (here Stone), 1 Ranching XP; once a day", async () => {
+    const app = createApp(() => NOW, picks(40, 1));
     const { cookie, farmId } = await owner({ kennels: 1 });
     const id = await dogIn(farmId, 1, "Waffles");
     const body = await json(await call(app, "POST", "/api/v1/me/dogs/adventures", cookie, { dogId: id }));
@@ -301,14 +301,14 @@ describe("DOG-10: fed by sleeping", () => {
   });
 });
 
-describe("TIME-8: December: a dog finds on 41 or more", () => {
-  it("a d100 of 41 finds something in December, not in November", async () => {
+describe("TIME-8: December: a dog finds on 31 or more", () => {
+  it("a d100 of 31 finds something in December, not in November", async () => {
     const { cookie, farmId } = await owner({ kennels: 2 });
     const a = await dogIn(farmId, 1, "Maple");
     const b = await dogIn(farmId, 2, "Clover");
-    const december = await json(await call(createApp(() => NOW, picks(40, 0)), "POST", "/api/v1/me/dogs/adventures", cookie, { dogId: a }));
+    const december = await json(await call(createApp(() => NOW, picks(30, 0)), "POST", "/api/v1/me/dogs/adventures", cookie, { dogId: a }));
     expect(december.adventures).toEqual([{ dogId: a, found: { itemId: "oak-wood", quantity: 1 } }]);
-    const november = await json(await call(createApp(() => Date.UTC(2026, 10, 20, 12), picks(40, 0)), "POST", "/api/v1/me/dogs/adventures", cookie, { dogId: b }));
+    const november = await json(await call(createApp(() => Date.UTC(2026, 10, 20, 12), picks(30, 0)), "POST", "/api/v1/me/dogs/adventures", cookie, { dogId: b }));
     expect(november.adventures).toEqual([{ dogId: b, found: null }]);
   });
 });

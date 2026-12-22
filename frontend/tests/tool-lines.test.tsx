@@ -35,7 +35,7 @@ describe("FARM-11: the cost on the field is the can's in use", () => {
 });
 
 describe("ACT-2, SKILL-10: the chance on an action screen counts the tool", () => {
-  it.each([[["pickaxe"], "10 energy · 50% chance"], [["pickaxe", "diamond-pickaxe"], "6 energy · 70% chance"]])("%s: %s", (owned, shown) => {
+  it.each([[["pickaxe"], "10 energy · 60% chance"], [["pickaxe", "diamond-pickaxe"], "6 energy · 80% chance"]])("%s: %s", (owned, shown) => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: items(...owned) })));
     render(<ActivityScreen activity={miningAt(tunnelFor("sprong"))} stats={STATS} items={items(...owned)} skill={{ skill: "mining", level: 1, xp: 0, xpToNext: 10, chance: 50 }} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
     expect(screen.getByRole("button", { name: /Swing your pickaxe/ })).toHaveTextContent(shown);

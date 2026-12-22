@@ -361,7 +361,7 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
   });
 
   // Collect from one animal, or from every one in a building not done today, as far as energy goes.
-  // Each: 1 energy, once a day, needs the Milk pail; a fed one gives its product on a d100 of 51+.
+  // Each: 1 energy, once a day, needs the Milk pail; a fed one gives its product on a d100 at the Ranching chance.
   routes.post(`/${collectPath}`, async (c) => {
     const input = await body<Record<string, unknown>>(c);
     const one = input?.[k.idField];

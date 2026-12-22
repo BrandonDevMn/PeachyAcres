@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-22 (after change 101). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-22 (after changes 101 and 102). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -87,6 +87,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Change 101 shipped: coffee. Coffee Beans grow in every season but Winter, so planting asks which seed (FARM-1,
   FARM-5, FARMUI-13, FARMUI-14); Coffee and Cooked Fish in the kitchen (COOK-2, COOK-5, COOK-7); 2 Oak Wood smelt into
   a Coal (SMELT-3). No migration. Coffee Beans selling for 40 is Claude's pick. The user has coffee tweaks to come.
+- Change 102 shipped: every skill starts at 60% instead of 50% at level 1 (SKILL-4, `balance.skills.baseChance`): gathering, abundant
+  harvests, milk, eggs, dog finds and running away. No migration. Ask how it feels.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user

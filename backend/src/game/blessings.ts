@@ -34,10 +34,10 @@ export const blessingName = (m: RealMonth): string => `Blessing of ${MONTH_NAMES
 
 export { findBonus };
 
-/** The usual lowest d100 roll that finds something (51 to 100: half the time). */
-export const FIND_FROM = 51;
+/** The usual lowest d100 roll that finds something, at skill level 1. */
+export const FIND_FROM = successFrom(1);
 /**
- * The lowest d100 roll that finds something: 51 at skill level 1, 41 in the gather's own blessed
+ * The lowest d100 roll that finds something: FIND_FROM at skill level 1, lower in the gather's own blessed
  * month, 1 lower per skill level above 1, and lower by the tool's bonus (docs/design/skills.md: they add up).
  */
 export const findFrom = (gather: StageSkill, m: RealMonth, level = 1, tool = 0): number => successFrom(level, findBonus(gather, m) + tool);

@@ -52,7 +52,7 @@ describe("GATHER-6: a forage takes its energy and adds the find together", () =>
       find: { itemId: "oak-wood", quantity: 1 },
       finds: [{ itemId: "oak-wood", quantity: 1 }],
       stats: { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } },
-      skill: { skill: "foraging", level: 1, xp: 1, xpToNext: 10, chance: 50, leveledUp: false }, // docs/design/skills.md
+      skill: { skill: "foraging", level: 1, xp: 1, xpToNext: 10, chance: 60, leveledUp: false }, // docs/design/skills.md
       characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md
       stage: { skill: "foraging", world: 1, stage: 1, catches: 1, needed: 10, movedUp: false }, // docs/design/stages.md
       tools: [{ itemId: "axe", id: expect.any(String), usesLeft: 99, count: 1, inUse: true }], // docs/design/skills.md
@@ -61,11 +61,11 @@ describe("GATHER-6: a forage takes its energy and adds the find together", () =>
   });
 
   it("at 3-1 a 10 adds a Fairy Truffle; a miss finds nothing but costs energy", async () => {
-    const app = rolling(91, 10, 50);
+    const app = rolling(91, 10, 40);
     const { cookie, farmId } = await forager(app);
     await env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, 'foraging', 0, 200)").bind(farmId).run();
     expect(((await (await call(app, "POST", FORAGES, cookie, BLOSSOM)).json()) as { finds: unknown }).finds).toEqual([{ itemId: "oak-wood", quantity: 1 }, { itemId: "fairy-truffle", quantity: 1 }]);
-    expect(await (await call(app, "POST", FORAGES, cookie, BLOSSOM)).json()).toMatchObject({ roll: 50, d10: null, find: null });
+    expect(await (await call(app, "POST", FORAGES, cookie, BLOSSOM)).json()).toMatchObject({ roll: 40, d10: null, find: null });
     expect(await state(farmId)).toEqual({ energy: 80, "oak-wood": 1, "fairy-truffle": 1 });
   });
 

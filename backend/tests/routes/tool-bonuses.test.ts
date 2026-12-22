@@ -30,8 +30,8 @@ const GATHERS = [
 ] as const;
 
 describe("SKILL-10, GATHER-9: a better tool finds more often", () => {
-  it.each(GATHERS)("Diamond %s: a d100 of 31 finds at level 1, 30 doesn't", async (kind, path, body) => {
-    for (const [roll, finds] of [[31, true], [30, false]] as const) {
+  it.each(GATHERS)("Diamond %s: a d100 of 21 finds at level 1, 20 doesn't", async (kind, path, body) => {
+    for (const [roll, finds] of [[21, true], [20, false]] as const) {
       const app = createApp(() => NOW, picks(roll - 1, 0, 0));
       const { cookie } = await player(app, { [`diamond-${kind}`]: 1 });
       const answer = await json(await call(app, "POST", path, cookie, body));
@@ -66,7 +66,7 @@ describe("FARM-6, FARM-11: the Watering can", () => {
   });
 
   it("SKILL-10: a better can makes abundant harvests likelier, one at a time and all at once", async () => {
-    for (const [roll, abundant] of [[31, true], [30, false]] as const) {
+    for (const [roll, abundant] of [[21, true], [20, false]] as const) {
       const app = createApp(() => NOW, picks(roll - 1, 2));
       const { cookie, farmId } = await player(app, { "diamond-watering-can": 1 });
       await env.DB.prepare("update characters set day_count = 12 where farm_id = ?").bind(farmId).run();
@@ -91,10 +91,10 @@ describe("COMBAT-5, COMBAT-6, COMBAT-11: the Sword", () => {
     expect((await fight({ [sword]: 1 }, "attack", 0, 0)).events[0]).toEqual({ type: "you_hit", amount });
   });
 
-  it("Run: a d100 of 31 escapes with a Diamond Sword; with none it needs 51", async () => {
-    expect((await fight({ "diamond-sword": 1 }, "run", 30)).battle.status).toBe("fled");
-    expect((await fight({}, "run", 49, 0)).battle.status).toBe("active");
-    expect((await fight({}, "run", 50)).battle.status).toBe("fled");
+  it("Run: a d100 of 21 escapes with a Diamond Sword; with none it needs 41", async () => {
+    expect((await fight({ "diamond-sword": 1 }, "run", 20)).battle.status).toBe("fled");
+    expect((await fight({}, "run", 39, 0)).battle.status).toBe("active");
+    expect((await fight({}, "run", 40)).battle.status).toBe("fled");
   });
 });
 
@@ -113,7 +113,7 @@ describe("ANIMAL-8, DOG-4, DOG-8: the Milk pail", () => {
     // NOW's month may be blessed; the bonus is read from the same roll with a Wooden pail.
     const lowest = async (pail: string, path: string, body: (r: Awaited<ReturnType<typeof ranch>>) => object, got: (a: Record<string, any>) => boolean) => { // eslint-disable-line @typescript-eslint/no-explicit-any -- as above
       for (let roll = 1; roll <= 100; roll += 1) {
-        if (![21, 31, 41, 51].includes(roll)) continue;
+        if (![11, 21, 31, 41].includes(roll)) continue;
         const app = createApp(() => NOW, picks(roll - 1, 0));
         const r = await ranch(app, { [pail]: 1 });
         if (got(await json(await call(app, "POST", path, r.cookie, body(r))))) return roll;

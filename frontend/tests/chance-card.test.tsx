@@ -31,7 +31,7 @@ function mine({ level = 5, stage = at(1, 3), month = 12 as RealMonth, tool = "di
     <ActivityScreen
       activity={miningAt(tunnelFor("fumble"))}
       stats={STATS}
-      skill={{ skill: "mining", level, xp: 1, xpToNext: 50, chance: 49 + level }}
+      skill={{ skill: "mining", level, xp: 1, xpToNext: 50, chance: 59 + level }}
       stage={stage}
       month={month}
       onToast={onToast}
@@ -49,15 +49,15 @@ const card = () => within(screen.getByRole("list", { name: "Finds" })).getAllByR
 describe("ACT-13: why the chance is what it is", () => {
   it("the base, the level, the tool and the stage add up to the button's chance", async () => {
     mine();
-    await waitFor(() => expect(why()).toEqual(["Everyone starts with49%", "Mining Lv 5+5%", "Diamond Pickaxe+20%", "Stage 1-3−4%"]));
-    expect(swing()).toHaveTextContent("70% chance");
+    await waitFor(() => expect(why()).toEqual(["Everyone starts with59%", "Mining Lv 5+5%", "Diamond Pickaxe+20%", "Stage 1-3−4%"]));
+    expect(swing()).toHaveTextContent("80% chance");
   });
 
   it("this month's blessing, in the button too; a Wooden tool and stage 1-1 add no line", async () => {
     mine({ month: 5, tool: "pickaxe", stage: at(1, 1), level: 1 });
     await waitFor(() => expect(swing()).toBeEnabled());
-    expect(why()).toEqual(["Everyone starts with49%", "Mining Lv 1+1%", "Blessing of May+10%"]);
-    expect(swing()).toHaveTextContent("60% chance");
+    expect(why()).toEqual(["Everyone starts with59%", "Mining Lv 1+1%", "Blessing of May+10%"]);
+    expect(swing()).toHaveTextContent("70% chance");
   });
 
   it("says when a limit holds it", async () => {

@@ -13,7 +13,7 @@ vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () =>
 
 afterEach(() => vi.unstubAllGlobals());
 
-const MARCH = { month: 3, blessing: { month: 3, name: "Blessing of March", text: "Fishing finds something more often this month: 60% instead of 50%." } };
+const MARCH = { month: 3, blessing: { month: 3, name: "Blessing of March", text: "Fishing finds something more often this month: 70% instead of 60%." } };
 
 function town(blessing: unknown) {
   const fetch = vi.fn(async (url: string) => {
@@ -45,7 +45,7 @@ describe("TIME-10: the News Board inside Town", () => {
     expect(within(bar).getByRole("heading", { name: "News Board" })).toBeInTheDocument();
     const post = (await screen.findByRole("list", { name: "News" })).querySelector("article")!;
     expect(within(post).getByRole("heading", { name: "Blessing of March" })).toBeInTheDocument();
-    expect(post).toHaveTextContent("60% instead of 50%");
+    expect(post).toHaveTextContent("70% instead of 60%");
     expect(post.querySelector("img")?.getAttribute("src")).toBe("/icons/game-blessing.png");
 
   });

@@ -26,7 +26,7 @@ export function levelOf(xp: number): number {
 
 export { chanceOf };
 
-/** The lowest d100 roll that succeeds at that chance (51 at level 1, 41 with a blessing's +10). */
+/** The lowest d100 roll that succeeds at that chance (41 at level 1, 31 with a blessing's +10). */
 export const successFrom = (level: number, bonus = 0): number => 101 - chanceOf(level, bonus);
 
 /** A skill as the player sees it. */
