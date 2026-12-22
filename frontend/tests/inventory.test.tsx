@@ -75,8 +75,6 @@ describe("BAG-2: the grid", () => {
     // docs/design/community.md: plus one picture per medal colour (every tier shares it) and the letter.
     const extra = ["gold-medal", "silver-medal", "bronze-medal", "letter"].map((id) => `item-${id}.png`);
     expect(readdirSync(dir).filter((f) => f.startsWith("item-")).sort()).toEqual([...new Set(ITEMS.map(({ id }) => `item-${itemPicture(id)}.png`)), ...extra].sort());
-    // The better tools share the Wooden ones' pictures until theirs arrive.
-    expect([itemPicture("diamond-axe"), itemPicture("gold-pickaxe"), itemPicture("stone")]).toEqual(["axe", "pickaxe", "stone"]);
   });
 });
 

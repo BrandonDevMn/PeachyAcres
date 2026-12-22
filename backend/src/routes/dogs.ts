@@ -10,7 +10,7 @@ import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import { NAME_PROBLEM_TEXT, cleanName, nameProblem } from "../shared/names";
 import type { Dog, DogCoat, DogsResponse } from "../shared/types";
-import { statColumns } from "./energy-action";
+import { bestToolIn, statColumns } from "./energy-action";
 import { progressAfter, totalXp, xpStatement } from "./skills";
 
 // Cavaliers, docs/design/dogs.md, at /api/v1/me/dogs. Walter builds the beds, Daisy sells
@@ -21,6 +21,7 @@ import { progressAfter, totalXp, xpStatement } from "./skills";
 /** The user's words for refusals (DOGS.md). */
 export const NO_BED = "Every bed is spoken for, sugar—ask Walter to make another!";
 export const TOO_TIRED = "You need 5 energy to set off on a dog adventure.";
+export const NO_PAIL = "You need a milk pail. Daisy has one for you in Peachyville.";
 export const alreadyWent = (name: string) => `${name} has already had today’s adventure.`;
 
 interface DogRow {
@@ -189,6 +190,9 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
     } else {
       targets = farm.dogs.filter((d) => d.adventure_day !== farm.today);
     }
+    // DOG-8: dogs only set off with a Milk pail, any tier; a better one finds more often.
+    const pail = await bestToolIn(c, farmId, "milk-pail");
+    if (!pail) return apiError(c, 409, "no_milk_pail", NO_PAIL);
     const energyNeeded = targets.length * ADVENTURE_ENERGY;
     if (targets.length && farm.character.energy! < (one === undefined ? energyNeeded : ADVENTURE_ENERGY)) {
       return apiError(c, 409, "too_tired", one === undefined ? `You need ${energyNeeded} energy to send every ready dog.` : TOO_TIRED);
@@ -196,7 +200,7 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
 
     const before = await totalXp(c, farmId, "ranching");
     const mark = randomToken();
-    const rolls = targets.map((row) => ({ row, ...adventureRoll(randomInt, levelOf(before), ranchingBonus(realMonthOf(now()))) }));
+    const rolls = targets.map((row) => ({ row, ...adventureRoll(randomInt, levelOf(before), ranchingBonus(realMonthOf(now())) + pail.bonus) }));
     const statements = rolls.flatMap(({ row, found }) => {
       const mine = "exists (select 1 from dogs where id = ?2 and farm_id = ?1 and adventure_mark = ?3)";
       return [

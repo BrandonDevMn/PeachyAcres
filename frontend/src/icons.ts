@@ -149,8 +149,7 @@ export const ALL_ICONS: readonly string[] = [
   ...BARN_ICONS.map((id) => `barn-${id}`),
   ...ANIMAL_ICONS.map((id) => `animal-${id}`),
   ...COOP_ICONS.map((id) => `coop-${id}`),
-  // Better tools share the Wooden picture until theirs arrive (ITEM-5).
-  ...ITEMS.filter(({ id }) => itemPicture(id) === id).map(({ id }) => `item-${id}`),
+  ...ITEMS.map(({ id }) => `item-${id}`),
   ...EXTRA_ITEM_ICONS.map((id) => `item-${id}`),
   ...FARM_ICONS.map(({ id }) => `farm-${id}`),
   ...ICON_IDS.map((id) => `character-${id}`),

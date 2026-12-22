@@ -53,9 +53,9 @@ export const FIND_FROM = 51;
 export const findBonus = (gather: Gather, m: RealMonth): number => (FIND_MONTH[gather] === m ? B.findBonus : 0);
 /**
  * The lowest d100 roll that finds something: 51 at skill level 1, 41 in the gather's own blessed
- * month, and 1 lower per skill level above 1 (docs/design/skills.md: they add up).
+ * month, 1 lower per skill level above 1, and lower by the tool's bonus (docs/design/skills.md: they add up).
  */
-export const findFrom = (gather: Gather, m: RealMonth, level = 1): number => successFrom(level, findBonus(gather, m));
+export const findFrom = (gather: Gather, m: RealMonth, level = 1, tool = 0): number => successFrom(level, findBonus(gather, m) + tool);
 
 /** The lowest d10 roll for the seasonal jewel (July) or discovery (August): 9, else 10. */
 export const rareFrom = (gather: "mining" | "foraging", m: RealMonth): number => ((gather === "mining" ? 7 : 8) === m ? B.rareFrom : balance.gathering.rareFromD10);

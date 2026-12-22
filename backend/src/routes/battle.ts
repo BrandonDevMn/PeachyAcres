@@ -8,7 +8,7 @@ import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import type { Battle, BattleEvent, BattleResponse, BattleTurnResponse, EnemyId, BattleStatus } from "../shared/types";
 import type { InventoryItem } from "../shared/items";
-import { statColumns } from "./energy-action";
+import { bestToolIn, statColumns } from "./energy-action";
 import { progressAfter, totalXp, xpStatement } from "./skills";
 import { levelOf } from "../game/skills";
 
@@ -144,15 +144,13 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
     }
     if (action === "item") return apiError(c, 409, "no_usable_item", "Nothing you can use yet.");
     // COMBAT-5: no sword, no attack (nothing rolled, no turn used).
-    if (action === "attack") {
-      const sword = await c.env.DB.prepare("select quantity from inventory where farm_id = ? and item_id = 'sword'").bind(farmId).first<{ quantity: number }>();
-      if (!sword || sword.quantity < 1) return apiError(c, 409, "no_sword", NO_SWORD);
-    }
+    const sword = await bestToolIn(c, farmId, "sword");
+    if (action === "attack" && !sword) return apiError(c, 409, "no_sword", NO_SWORD);
 
     const character = await c.env.DB.prepare("select health from characters where farm_id = ?").bind(farmId).first<{ health: number }>();
     if (!character) return apiError(c, 404, "not_found", "No character yet");
     const before = await totalXp(c, farmId, "combat"); // docs/design/skills.md
-    const result = resolveTurn({ enemy: row.enemy, enemyHp: row.enemy_hp, health: character.health }, action as "attack" | "run", battleInt, levelOf(before));
+    const result = resolveTurn({ enemy: row.enemy, enemyHp: row.enemy_hp, health: character.health }, action as "attack" | "run", battleInt, levelOf(before), sword);
     const battle: Battle = { ...toBattle(row), enemyHp: result.enemyHp, turn: row.turn + 1, status: result.status };
     const answer = { battle, events: result.events };
     const drop = result.events.find((e): e is Extract<BattleEvent, { type: "won" }> => e.type === "won")?.drop;

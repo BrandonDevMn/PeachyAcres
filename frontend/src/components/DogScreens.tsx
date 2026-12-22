@@ -1,5 +1,6 @@
 import type { InventoryItem } from "@shared/items";
 import { itemName } from "@shared/items";
+import { bestTool } from "@shared/tools";
 import type { AdventureResponse, DogCoat, DogsResponse, PlayerStats } from "@shared/types";
 import { useEffect, useState } from "react";
 import { buyDog, getDogs, getInventory, nameDog, sendAllDogs, sendDog } from "../api";
@@ -16,6 +17,8 @@ import type { Toast } from "./Toasts";
 
 const primary = "min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
 const secondary = "min-h-11 min-w-11 rounded-xl border-2 border-peach-600 px-3 font-semibold text-peach-600 disabled:border-stone-300 disabled:text-stone-500";
+/** DOG-8: the server's words for no pail. */
+const NO_PAIL = "You need a milk pail. Daisy has one for you in Peachyville.";
 const pick = <T,>(lines: readonly T[], random: () => number) => lines[Math.floor(random() * lines.length)]!;
 
 /** Daisy's Cavaliers, under her shop: pick a coat, buy into the first empty bed. */
@@ -115,6 +118,7 @@ export function DogShop({ onItems, onOffline, onToast }: { onItems?: (items: Inv
 /** The farm's Dogs page: each bed, Send all, and one dog's sheet to send it or rename it. */
 export function DogsScreen({
   stats,
+  items = null,
   onStats,
   onItems,
   onOffline,
@@ -123,6 +127,8 @@ export function DogsScreen({
   random = Math.random,
 }: {
   stats: PlayerStats | undefined;
+  /** The Bag, for DOG-8's Milk pail; unknown leaves it to the server. */
+  items?: InventoryItem[] | null;
   onStats: (stats: PlayerStats) => void;
   onItems?: (items: InventoryItem[]) => void;
   onOffline: () => void;
@@ -161,6 +167,7 @@ export function DogsScreen({
   const waiting = all.filter((d) => !d.wentToday);
   const energy = stats?.energy.current ?? 0;
   const tired = energy < ADVENTURE_ENERGY;
+  const noPail = items !== null && bestTool("milk-pail", items.map((i) => i.itemId)) === null;
   const allCost = waiting.length * ADVENTURE_ENERGY;
   const shortAll = energy < allCost;
   const open = all.find((d) => d.id === openId) ?? null;
@@ -199,8 +206,8 @@ export function DogsScreen({
 
   return (
     <div className="flex flex-col gap-3">
-      <button type="button" disabled={locked || waiting.length === 0 || shortAll} onClick={() => setAskingAll(true)} className={primary}>
-        {waiting.length === 0 && all.length > 0 ? "Send all · Everyone's been out today" : shortAll ? `Send all · Need ${allCost - energy} more energy` : `Send all · ${waiting.length} dogs · ${allCost} energy`}
+      <button type="button" disabled={locked || waiting.length === 0 || shortAll || noPail} onClick={() => setAskingAll(true)} className={primary}>
+        {waiting.length === 0 && all.length > 0 ? "Send all · Everyone's been out today" : noPail ? "Send all · Need milk pail" : shortAll ? `Send all · Need ${allCost - energy} more energy` : `Send all · ${waiting.length} dogs · ${allCost} energy`}
       </button>
       {lines.length > 0 && (
         <ul data-testid="adventure-lines" role="status" className="flex flex-col gap-1 rounded-2xl bg-peach-100 p-3 font-semibold">
@@ -208,6 +215,12 @@ export function DogsScreen({
             <li key={i}>{l}</li>
           ))}
         </ul>
+      )}
+      {noPail && all.length > 0 && (
+        <div className="flex flex-col items-center gap-2 text-center">
+          <p>{NO_PAIL}</p>
+          {onDaisy && <button type="button" onClick={onDaisy} className={secondary}>Visit Daisy</button>}
+        </div>
       )}
       {dogs.beds.length === 0 && <p role="status" className="text-center text-stone-600">No dog beds yet.</p>}
       <ul aria-label="Dog beds" className="grid grid-cols-2 gap-2">
@@ -268,7 +281,7 @@ export function DogsScreen({
               </div>
               <button
                 type="button"
-                disabled={locked || open.wentToday || tired}
+                disabled={locked || open.wentToday || tired || noPail}
                 onClick={() => {
                   close();
                   void send(() => sendDog(open.id));

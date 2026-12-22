@@ -13,9 +13,9 @@ import type { Month, RealMonth } from "../shared/types";
 export const JEWEL_ON = balance.gathering.rareFromD10;
 
 /** A swing's dice: the d100, and on a find (51 or more; 41 in May, docs/design/time.md) the d10. */
-export function rollSwing(randomInt: RandomInt, month: RealMonth = 12, level = 1): { d100: number; d10: number | null } {
+export function rollSwing(randomInt: RandomInt, month: RealMonth = 12, level = 1, bonus = 0): { d100: number; d10: number | null } {
   const d100 = rollD100(randomInt);
-  return { d100, d10: d100 >= findFrom("mining", month, level) ? randomInt(10) + 1 : null };
+  return { d100, d10: d100 >= findFrom("mining", month, level, bonus) ? randomInt(10) + 1 : null };
 }
 
 /** A known tunnel, or null. */

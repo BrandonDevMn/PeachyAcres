@@ -44,9 +44,9 @@ export function rollD6(randomInt: RandomInt): number {
  * 5 or 6 (the d6 is in the answer). docs/design/time.md moves the catch line in March (41+), and in June the
  * second roll is a d100 instead, 58 or more (then d6 is null).
  */
-export function rollCast(randomInt: RandomInt, month: RealMonth = 12, level = 1): { d100: number; d6: number | null; pondFish: boolean | null } {
+export function rollCast(randomInt: RandomInt, month: RealMonth = 12, level = 1, bonus = 0): { d100: number; d6: number | null; pondFish: boolean | null } {
   const d100 = rollD100(randomInt);
-  if (d100 < findFrom("fishing", month, level)) return { d100, d6: null, pondFish: null };
+  if (d100 < findFrom("fishing", month, level, bonus)) return { d100, d6: null, pondFish: null };
   if (month === SEASONAL_FISH_MONTH) return { d100, d6: null, pondFish: rollD100(randomInt) >= SEASONAL_FISH_FROM };
   const d6 = rollD6(randomInt);
   return { d100, d6, pondFish: d6 >= EXCLUSIVE_FROM };

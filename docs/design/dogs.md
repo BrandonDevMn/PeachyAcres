@@ -26,6 +26,9 @@ once a day each dog can go on an adventure and may bring something back.
   *Note:* the user's tired line ("You need 5 energy…") repeats `adventureEnergy`; change both
   together.
 - **DOG-5** "Send all" sends every dog that hasn't gone today, as far as energy goes.
+- **DOG-8** An adventure needs a Milk pail, any tier: without one, 409 `no_milk_pail`, "You need a
+  milk pail. Daisy has one for you in Peachyville." and nothing is taken. A better one adds to the
+  chance (SKILL-10).
 - **DOG-6** The Dogs page lists each bed: the dog asleep in it (or the empty bed), its name, and "Go
   on an adventure" or "Back from today's adventure"; Send all at the top; tap a dog's name to rename
   it. The result shows one of the user's found or empty lines. The Dogs row's picture follows the

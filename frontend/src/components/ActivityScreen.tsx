@@ -1,3 +1,4 @@
+import { balance } from "@shared/balance";
 import { useEffect, useRef, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
 import { bestTool, toolsOf } from "@shared/tools";
@@ -87,6 +88,8 @@ export default function ActivityScreen({
   const owned = items && tiers.filter((t) => items.some((i) => i.itemId === t.itemId && i.quantity >= 1));
   const hasTool = owned && owned.length > 0;
   const tool = bestTool(activity.tool, owned?.map((t) => t.itemId) ?? []) ?? tiers[0]!;
+  // SKILL-10: the skill's chance with the tool in use.
+  const chance = skill ? Math.min(balance.skills.maxChance, skill.chance + (hasTool ? tool.bonus : 0)) : 0;
   const inBag = (items ?? [])
     .filter((i) => (activity.bag as readonly string[]).includes(i.itemId))
     .reduce((n, i) => n + i.quantity, 0);
@@ -181,17 +184,17 @@ export default function ActivityScreen({
       >
           <div className="mb-1 flex items-center justify-between text-sm font-semibold">
             <span>{SKILL_NAME[activity.skill]} Lv {skill?.level ?? "—"} · </span>
-            <span className="tabular-nums text-bark/70">{skill?.chance ?? 0}%</span>
+            <span className="tabular-nums text-bark/70">{chance}%</span>
           </div>
           <div
             role="progressbar"
             aria-label={`${SKILL_NAME[activity.skill]} skill progress`}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-valuenow={skill?.chance ?? 0}
+            aria-valuenow={chance}
             className="h-2 overflow-hidden rounded-full bg-peach-100"
           >
-            <div className="h-full rounded-full bg-orchard transition-[width]" style={{ width: `${skill?.chance ?? 0}%` }} />
+            <div className="h-full rounded-full bg-orchard transition-[width]" style={{ width: `${chance}%` }} />
           </div>
       </section>
 

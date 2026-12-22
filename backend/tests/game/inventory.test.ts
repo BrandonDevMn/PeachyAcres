@@ -30,7 +30,11 @@ describe("ITEM-1: items", () => {
       { id: "amberleaf", name: "Amberleaf" },
       { id: "frost-sapphire", name: "Frost Sapphire" },
       // docs/design/farming.md.
-      { id: "watering-can", name: "Watering can" },
+      { id: "watering-can", name: "Wooden Watering can" },
+      { id: "stone-watering-can", name: "Stone Watering can" },
+      { id: "iron-watering-can", name: "Iron Watering can" },
+      { id: "gold-watering-can", name: "Gold Watering can" },
+      { id: "diamond-watering-can", name: "Diamond Watering can" },
       { id: "strawberry-seeds", name: "Strawberry seeds" },
       { id: "peach-seeds", name: "Peach seeds" },
       { id: "pumpkin-seeds", name: "Pumpkin seeds" },
@@ -49,13 +53,21 @@ describe("ITEM-1: items", () => {
       { id: "royal-acorn", name: "Royal Acorn" },
       { id: "frostcap-mushroom", name: "Frostcap Mushroom" },
       // docs/design/town.md.
-      { id: "sword", name: "Sword" },
+      { id: "sword", name: "Wooden Sword" },
+      { id: "stone-sword", name: "Stone Sword" },
+      { id: "iron-sword", name: "Iron Sword" },
+      { id: "gold-sword", name: "Gold Sword" },
+      { id: "diamond-sword", name: "Diamond Sword" },
       // Battle keepsakes, docs/design/town.md.
       { id: "bone", name: "Bone" },
       { id: "serpent-scale", name: "Serpent Scale" },
       { id: "tuft-of-fur", name: "Tuft of Fur" },
       // docs/design/animals.md.
-      { id: "milk-pail", name: "Milk pail" },
+      { id: "milk-pail", name: "Wooden Milk pail" },
+      { id: "stone-milk-pail", name: "Stone Milk pail" },
+      { id: "iron-milk-pail", name: "Iron Milk pail" },
+      { id: "gold-milk-pail", name: "Gold Milk pail" },
+      { id: "diamond-milk-pail", name: "Diamond Milk pail" },
       { id: "feed", name: "Feed" },
       { id: "milk", name: "Milk" },
       // docs/design/animals.md.

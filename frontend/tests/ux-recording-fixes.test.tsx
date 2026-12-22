@@ -63,11 +63,11 @@ describe("DS-14, FARMUI-5: watering with no energy", () => {
     render(<FieldScreen date={dateFromDayCount(0)} energy={0} onStats={() => {}} onOffline={() => {}} />);
     await screen.findByRole("list", { name: "Field" });
     expect(screen.getByRole("button", { name: /Water all/ })).toBeDisabled();
-    expect(screen.getByText("Out of energy. Sleep to fill it up.")).toBeInTheDocument();
+    expect(screen.getByText("Not enough energy. Sleep to fill it up.")).toBeInTheDocument();
     await userEvent.click(within(screen.getByRole("list", { name: "Field" })).getAllByRole("button")[0]!);
     const sheet = screen.getByRole("dialog");
-    expect(within(sheet).getByRole("button", { name: "Water (1 energy)" })).toBeDisabled();
-    expect(sheet).toHaveTextContent("Out of energy. Sleep to fill it up.");
+    expect(within(sheet).getByRole("button", { name: "Water (5 energy)" })).toBeDisabled();
+    expect(sheet).toHaveTextContent("Not enough energy. Sleep to fill it up.");
   });
 
   it("with energy, nothing changes", async () => {
@@ -75,7 +75,7 @@ describe("DS-14, FARMUI-5: watering with no energy", () => {
     render(<FieldScreen date={dateFromDayCount(0)} energy={5} onStats={() => {}} onOffline={() => {}} />);
     await screen.findByRole("list", { name: "Field" });
     expect(screen.getByRole("button", { name: /Water all/ })).toBeEnabled();
-    expect(screen.queryByText("Out of energy. Sleep to fill it up.")).not.toBeInTheDocument();
+    expect(screen.queryByText("Not enough energy. Sleep to fill it up.")).not.toBeInTheDocument();
   });
 });
 

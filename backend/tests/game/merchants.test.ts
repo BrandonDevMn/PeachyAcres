@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { MERCHANTS, SEED_PRICE, STARTERS, isPurchaseQuantity, isSaleQuantity, priceAt, stockFor, stockPrice } from "../../src/game/merchants";
+import { type ToolKind, toolsOf } from "../../src/shared/tools";
 
 // Covers the prices of docs/design/town.md (AC-3) and 026-rocky-mcpebble.md (AC-3), and
 // what can be sold (pure logic).
+
+/** TOWN-7: a tool's Stone to Diamond tiers as a shop lists them (tool-bonuses.test.ts pins the prices). */
+const better = (kind: ToolKind) => toolsOf(kind).slice(1).map(({ itemId, price }) => ({ itemId, price }));
 
 describe("TOWN-2: Gill's prices", () => {
   it("Trout 5, the seasonal fish 20", () => {
@@ -27,7 +31,7 @@ describe("TOWN-2: Rocky's prices", () => {
 });
 
 describe("TOWN-2, TOWN-5: what they sell", () => {
-  it("TOWN-7: free starters, and every tier of the gathering tools at its price", () => {
+  it("TOWN-7: free starters, and every tier of the tool at its price", () => {
     expect(STARTERS).toEqual({ gill: "fishing-pole", rocky: "pickaxe", petunia: "watering-can", timber: "axe", marnie: "sword", daisy: "milk-pail" }); // timber: docs/design/town.md; marnie: docs/design/town.md; daisy: docs/design/animals.md
     expect(stockFor("timber", "winturr")).toEqual([
       { itemId: "axe", price: 0 },
@@ -37,7 +41,7 @@ describe("TOWN-2, TOWN-5: what they sell", () => {
       { itemId: "diamond-axe", price: 1000 },
     ]);
     expect(MERCHANTS.marnie).toEqual({ bone: 15, "serpent-scale": 15, "tuft-of-fur": 15 }); // docs/design/town.md
-    expect(stockFor("marnie", "sprong")).toEqual([{ itemId: "sword", price: 0 }]); // docs/design/town.md
+    expect(stockFor("marnie", "sprong")).toEqual([{ itemId: "sword", price: 0 }, ...better("sword")]); // docs/design/town.md
     expect(MERCHANTS.timber).toEqual({ "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 });
     expect(stockFor("gill", "sprong")).toEqual([
       { itemId: "fishing-pole", price: 0 },
@@ -60,12 +64,13 @@ describe("TOWN-2, TOWN-5: what they sell", () => {
     expect(SEED_PRICE).toBe(10);
     expect(stockFor("petunia", "sprong")).toEqual([
       { itemId: "watering-can", price: 0 },
+      ...better("watering-can"),
       { itemId: "strawberry-seeds", price: 10 },
     ]);
     expect(stockPrice("petunia", "peach-seeds", "soomer")).toBe(10);
     expect(stockPrice("petunia", "peach-seeds", "sprong")).toBeNull();
-    expect(stockFor("petunia", "fumble").map((s) => s.itemId)).toEqual(["watering-can", "pumpkin-seeds"]);
-    expect(stockFor("petunia", "winturr")).toEqual([{ itemId: "watering-can", price: 0 }]);
+    expect(stockFor("petunia", "fumble").map((s) => s.itemId)).toEqual(["watering-can", ...better("watering-can").map((s) => s.itemId), "pumpkin-seeds"]);
+    expect(stockFor("petunia", "winturr")).toEqual([{ itemId: "watering-can", price: 0 }, ...better("watering-can")]);
   });
 
   it("nothing else", () => {

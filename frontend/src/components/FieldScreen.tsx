@@ -2,6 +2,7 @@ import { balance } from "@shared/balance";
 import { useEffect, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
 import { cropFor } from "@shared/crops";
+import { bestTool, toolsOf } from "@shared/tools";
 import type { FieldSlot, GameDate, Month, PlayerStats } from "@shared/types";
 import { getField, getInventory, harvestSlot, plantSlot, waterSlots } from "../api";
 import { MONTH_NAMES } from "../calendar";
@@ -12,7 +13,6 @@ import Sheet from "./Sheet";
 import type { Toast } from "./Toasts";
 
 const DAYS = balance.farming.daysToRipen;
-const WATER = balance.farming.waterEnergy;
 
 // The field on the farm page, docs/design/farming.md, laid out by docs/ux/farm.md. The
 // server decides everything (planting, watering, ripening, withering); this screen shows the 10
@@ -72,8 +72,12 @@ const fieldKey = (plot: number) => `field-${plot}`;
 export const rememberField = (plot: number, slots: FieldSlot[]) => remember(fieldKey(plot), slots);
 export const forgetField = forgetKnown;
 
+/** FARM-11: energy to water one crop with the best Watering can carried; the Wooden one's until the Bag is known. */
+export const waterCost = (items: InventoryItem[] | null): number =>
+  (bestTool("watering-can", (items ?? []).map((i) => i.itemId)) ?? toolsOf("watering-can")[0]!).energyPerGo;
+
 /** FARMUI-5: what shows when there's no energy to water. */
-export const NO_ENERGY = "Out of energy. Sleep to fill it up.";
+export const NO_ENERGY = "Not enough energy. Sleep to fill it up.";
 
 type Answer = { kind: "done"; slots: FieldSlot[]; items?: InventoryItem[]; toast?: Toast; say?: string } | { kind: "refused"; message: string };
 
@@ -163,9 +167,11 @@ export default function FieldScreen({
   const [slots, setSlots] = useState<FieldSlot[] | null>(known<FieldSlot[]>(fieldKey(plot)));
   // docs/ux/design-system.md: a remembered field shows at once; its buttons wait for the fresh one.
   const [fresh, setFresh] = useState(false);
-  const tired = energy !== undefined && energy < WATER;
   const [ownItems, setItems] = useState<InventoryItem[] | null>(null);
   const items = bag ?? ownItems;
+  // FARM-11: what watering one crop costs with the best can (the server decides).
+  const each = waterCost(items);
+  const tired = energy !== undefined && energy < each;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [open, setOpen] = useState<number | null>(null);
@@ -303,7 +309,7 @@ export default function FieldScreen({
       {showWaterAll && <button
         type="button"
         disabled={busy || !fresh || thirsty === 0 || tired}
-        aria-label={thirsty === 0 ? "Nothing needs water" : `Water all, ${needs(thirsty)}, ${WATER} energy each`}
+        aria-label={thirsty === 0 ? "Nothing needs water" : `Water all, ${needs(thirsty)}, ${each} energy each`}
         onClick={() => void water()}
         className="flex min-h-11 w-full flex-col items-center justify-center rounded-xl bg-energy px-6 py-2 font-semibold text-white active:opacity-80 disabled:bg-stone-300 disabled:text-stone-600"
       >
@@ -312,7 +318,7 @@ export default function FieldScreen({
         ) : (
           <>
             <span>Water all ({needs(thirsty)})</span>
-            <span className="text-xs font-normal">{WATER} energy each</span>
+            <span className="text-xs font-normal">{each} energy each</span>
           </>
         )}
       </button>}
@@ -404,7 +410,7 @@ export default function FieldScreen({
                     ) : (
                       <>
                         <button type="button" disabled={busy || tired} onClick={act(() => water(openSlot))} className={primary}>
-                          Water ({WATER} energy)
+                          Water ({each} energy)
                         </button>
                         {tired && <p className="text-sm text-bark/80">{NO_ENERGY}</p>}
                       </>

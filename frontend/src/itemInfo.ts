@@ -1,7 +1,8 @@
 import { CROPS } from "@shared/crops";
 import { type BagItemId, type ItemId, medalOf } from "@shared/items";
 import { PONDS } from "@shared/ponds";
-import { toolInfo } from "@shared/tools";
+import { balance } from "@shared/balance";
+import { type Tool, toolInfo } from "@shared/tools";
 import type { Month } from "@shared/types";
 import { TUNNELS } from "@shared/tunnels";
 import { WOODLANDS } from "@shared/woodlands";
@@ -35,6 +36,21 @@ const TOOLS: Partial<Record<ItemId, string>> = {
   sword: "From Marnie Trinkett", // docs/design/town.md
   "milk-pail": "From Daisy Grazer", // docs/design/animals.md
 };
+
+/** What a tool does, in a short line for its shop (TOWNUI-4). Wooden ones add no chance. */
+export function toolLine(tool: Tool): string {
+  const plus = (what: string) => (tool.bonus > 0 ? `+${tool.bonus}% ${what}` : null);
+  const lines: Record<Tool["kind"], (string | null)[]> = {
+    "fishing-pole": [`${tool.energyPerGo} energy, finds ${upTo(tool.findDie)}`, plus("chance")],
+    pickaxe: [`${tool.energyPerGo} energy, finds ${upTo(tool.findDie)}`, plus("chance")],
+    axe: [`${tool.energyPerGo} energy, finds ${upTo(tool.findDie)}`, plus("chance")],
+    "watering-can": [`${tool.energyPerGo} energy a crop`, plus("abundant harvests")],
+    sword: [`Hits for ${1 + tool.attackBonus} to ${balance.combat.attackDie + tool.attackBonus}`, plus("to run away")],
+    "milk-pail": [plus("milk, eggs and dog finds") ?? "For milk, eggs and dog adventures"],
+  };
+  return lines[tool.kind].filter(Boolean).join(", ");
+}
+const upTo = (die: number) => (die > 1 ? `1 to ${die}` : "1");
 
 /** Battle drops, docs/design/combat.md and 040-marnie-mckeepsake.md. */
 const KEEPSAKES: Partial<Record<ItemId, string>> = {

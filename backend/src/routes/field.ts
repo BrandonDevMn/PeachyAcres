@@ -6,13 +6,14 @@ import { getDb } from "../db/client";
 import { characters, fieldSlots, inventory, plotSlots } from "../db/schema";
 import { dateOf } from "../game/calendar";
 import { plantedWateredDays } from "../game/blessings";
-import { DAYS_TO_RIPEN, WATER_ENERGY, fieldView, hasWithered, isPlot, isSlot, needsWater, plantRefusal, plotCounts, plotPrice, storedSlot, waterAllPlan } from "../game/farming";
+import { DAYS_TO_RIPEN, fieldView, hasWithered, isPlot, isSlot, needsWater, plantRefusal, plotCounts, plotPrice, storedSlot, waterAllPlan } from "../game/farming";
 import { inventoryView } from "../game/inventory";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import { cropFor } from "../shared/crops";
 import { ITEMS } from "../shared/items";
 import type { FieldAllAction, FieldAllResponse, FieldResponse, FieldSlot, HarvestResponse, PlantingResponse, PlotPurchaseResponse, PlotsResponse, WateringResponse } from "../shared/types";
+import { bestToolIn } from "./energy-action";
 import { progressAfter, levelNow, totalXp, xpForTries, xpStatement } from "./skills";
 import { harvestRoll } from "../game/farming";
 import type { RandomInt } from "../game/character";
@@ -160,23 +161,24 @@ export function fieldRoutes(randomInt: RandomInt) {
     return c.json(body);
   });
 
-  // Rule 3: water one slot, or all that need it as far as energy goes, 1 energy each.
+  // Rule 3: water one slot, or all that need it as far as energy goes.
   routes.post("/waterings", async (c) => {
     const input = await slotFrom(c);
     if (!input || (input.slot !== undefined && !isSlot(input.slot))) return apiError(c, 400, "bad_request", "Bad slot");
     const farmId = c.get("farmId");
     const field = await plotField(c, farmId, input.plot);
     if (field instanceof Response) return field;
-    if (!(await hasItem(c, farmId, "watering-can"))) return apiError(c, 409, "no_watering_can", MESSAGES.no_watering_can);
+    const can = await bestToolIn(c, farmId, "watering-can"); // FARM-11
+    if (!can) return apiError(c, 409, "no_watering_can", MESSAGES.no_watering_can);
     const energy = field.character.energy;
     let slots: number[];
     if (input.slot === undefined) {
-      if (energy < WATER_ENERGY && field.view.some(needsWater)) return apiError(c, 409, "too_tired", MESSAGES.too_tired);
-      slots = waterAllPlan(field.view, energy).map((local) => storedSlot(field.plot, local));
+      if (energy < can.energyPerGo && field.view.some(needsWater)) return apiError(c, 409, "too_tired", MESSAGES.too_tired);
+      slots = waterAllPlan(field.view, energy, can.energyPerGo).map((local) => storedSlot(field.plot, local));
     } else {
       const target = field.view[(input.slot as number) - 1]!;
       if (!needsWater(target)) return apiError(c, 409, "already_watered", MESSAGES.already_watered);
-      if (energy < WATER_ENERGY) return apiError(c, 409, "too_tired", MESSAGES.too_tired);
+      if (energy < can.energyPerGo) return apiError(c, 409, "too_tired", MESSAGES.too_tired);
       slots = [storedSlot(field.plot, target.slot)];
     }
 
@@ -190,11 +192,11 @@ export function fieldRoutes(randomInt: RandomInt) {
         `update ${T} set watered_days = watered_days + 1, last_watered_day = ?3, water_mark = ?4
            where farm_id = ?1 and slot = ?2 and (last_watered_day is null or last_watered_day < ?3) and watered_days < 10
              and (select energy from characters where farm_id = ?1) >= ?5`,
-      ).bind(farmId, slot, field.today, mark, WATER_ENERGY),
+      ).bind(farmId, slot, field.today, mark, can.energyPerGo),
       c.env.DB.prepare(
         `update characters set energy = energy - ?4 where farm_id = ?1
            and exists (select 1 from ${T} where farm_id = ?1 and slot = ?2 and water_mark = ?3)`,
-      ).bind(farmId, slot, `${mark}`, WATER_ENERGY),
+      ).bind(farmId, slot, `${mark}`, can.energyPerGo),
       // docs/design/skills.md: 1 Farming XP per slot this request watered.
       xpStatement(c, farmId, "farming", `exists (select 1 from ${T} where farm_id = ?1 and slot = ?3 and water_mark = ?4)`, slot, mark),
     ]);
@@ -203,7 +205,7 @@ export function fieldRoutes(randomInt: RandomInt) {
     const after = (await loadField(c, farmId, field.plot))!;
     const watered = after.rows.filter((r) => r.waterMark === mark).length;
     if (input.slot !== undefined && watered === 0) {
-      return after.character.energy < WATER_ENERGY
+      return after.character.energy < can.energyPerGo
         ? apiError(c, 409, "too_tired", MESSAGES.too_tired)
         : apiError(c, 409, "already_watered", MESSAGES.already_watered);
     }
@@ -229,7 +231,7 @@ export function fieldRoutes(randomInt: RandomInt) {
     if (!view.ripe || !view.crop) return apiError(c, 409, "not_ripe", MESSAGES.not_ripe);
 
     // docs/design/skills.md: the Farming roll can make it an abundant harvest (2 crops on its d3 of 3).
-    const { d3, crops } = harvestRoll(randomInt, await levelNow(c, farmId, "farming"));
+    const { d3, crops } = harvestRoll(randomInt, await levelNow(c, farmId, "farming"), (await bestToolIn(c, farmId, "watering-can"))?.bonus);
     // Both statements carry the same "ripe" condition, read before anything changes.
     const ripe = `farm_id = ?1 and slot = ?2 and watered_days >= 10 and last_watered_day < ?3`;
     const T = tableOf(field.plot);
@@ -310,11 +312,12 @@ export function fieldRoutes(randomInt: RandomInt) {
         DB.prepare(`update inventory set quantity = quantity - ?4 where farm_id = ?1 and item_id = ?3 and quantity > ?4 and ${claimed}`).bind(farmId, mark, crop.seed, count),
       ];
     } else if (action === "water") {
-      if (!(await hasItem(c, farmId, "watering-can"))) return apiError(c, 409, "no_watering_can", MESSAGES.no_watering_can);
+      const can = await bestToolIn(c, farmId, "watering-can"); // FARM-11
+      if (!can) return apiError(c, 409, "no_watering_can", MESSAGES.no_watering_can);
       const thirsty = targets(needsWater).map((t) => t.slot);
       count = thirsty.length;
       if (count === 0) return apiError(c, 409, "already_watered", MESSAGES.already_watered);
-      const cost = count * WATER_ENERGY;
+      const cost = count * can.energyPerGo;
       if (field.character.energy < cost) return apiError(c, 409, "too_tired", MESSAGES.too_tired);
       const slots = JSON.stringify(thirsty);
       statements = [
@@ -329,9 +332,10 @@ export function fieldRoutes(randomInt: RandomInt) {
       if (count === 0) return apiError(c, 409, "not_ripe", MESSAGES.not_ripe);
       // docs/design/skills.md: each slot makes its own roll.
       const level = await levelNow(c, farmId, "farming");
+      const bonus = (await bestToolIn(c, farmId, "watering-can"))?.bonus;
       const got: Record<string, number> = {};
       for (const { crop } of ripe) {
-        const n = harvestRoll(randomInt, level).crops;
+        const n = harvestRoll(randomInt, level, bonus).crops;
         got[crop!] = (got[crop!] ?? 0) + n;
         crops += n;
       }

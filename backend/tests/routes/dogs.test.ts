@@ -25,6 +25,8 @@ async function owner({ items = {} as Record<string, number>, energy = 100, beds 
 }
 
 async function dogIn(farmId: string, bed: number, name = "Biscuit", day: number | null = null) {
+  // DOG-8: its owner has the Milk pail, so it can go on adventures.
+  await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'milk-pail', 1) on conflict do nothing").bind(farmId).run();
   const id = crypto.randomUUID();
   await env.DB.prepare("insert into dogs (id, farm_id, bed, name, coat, adventure_day, created_at) values (?, ?, ?, ?, 'blenheim', ?, 0)").bind(id, farmId, bed, name, day).run();
   return id;

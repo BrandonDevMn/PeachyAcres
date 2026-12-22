@@ -1,3 +1,4 @@
+import { bestTool } from "@shared/tools";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { balance } from "@shared/balance";
 import type { Character, FarmProfile, GameDate, PlotsResponse } from "@shared/types";
@@ -369,6 +370,10 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   };
 
 
+  // SKILL-10: the Ranching chance with the best Milk pail.
+  const ranchingChance = skills?.find((s) => s.skill === "ranching")?.chance;
+  const ranching = ranchingChance && Math.min(balance.skills.maxChance, ranchingChance + (bestTool("milk-pail", (bag ?? []).map((i) => i.itemId))?.bonus ?? 0));
+
   // SHELL-14: the launcher's sections and tiles.
   const launcherSections = (): LauncherSection[] => [
     {
@@ -719,6 +724,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             <AdminLogScreen />
           ) : page === "dogs" ? (
             <DogsScreen
+              items={bag}
               stats={player!.stats}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onItems={showItems}
@@ -747,7 +753,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               kind={BARNS}
               stats={player!.stats}
               items={bag}
-              chance={skills?.find((s) => s.skill === "ranching")?.chance}
+              chance={ranching}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onItems={showItems}
               onOffline={goOffline}
@@ -758,7 +764,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             <BarnScreen
               key={barn}
               barn={barn}
-              chance={skills?.find((s) => s.skill === "ranching")?.chance}
+              chance={ranching}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onItems={showItems}
               onOffline={goOffline}
@@ -769,7 +775,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               kind={COOPS}
               stats={player!.stats}
               items={bag}
-              chance={skills?.find((s) => s.skill === "ranching")?.chance}
+              chance={ranching}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onItems={showItems}
               onOffline={goOffline}
@@ -781,7 +787,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               key={`coop-${coop}`}
               kind={COOPS}
               n={coop}
-              chance={skills?.find((s) => s.skill === "ranching")?.chance}
+              chance={ranching}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onItems={showItems}
               onOffline={goOffline}

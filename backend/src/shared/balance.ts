@@ -39,6 +39,8 @@ export const balance = {
     xpPerTry: 1,
     /** Going from level L to L + 1 takes L × this XP. */
     xpPerLevel: 10,
+    /** Points a tool adds to its skill's chance, for each tier above Wooden. */
+    toolBonusPerTier: 5,
   },
   /** docs/design/gathering.md */
   gathering: {
@@ -70,8 +72,10 @@ export const balance = {
       marnie: { bone: 15, "serpent-scale": 15, "tuft-of-fur": 15 },
       daisy: { milk: 20, egg: 10 },
     },
-    /** A better Fishing pole, Pickaxe or Axe; Wooden is the free starter. Claude's pick, approved by the user (2026-12-21). */
+    /** A better Fishing pole, Pickaxe, Axe or Watering can; Wooden is the free starter. Claude's pick, approved by the user (2026-12-21). */
     toolPrices: { wooden: 0, stone: 100, iron: 250, gold: 500, diamond: 1000 },
+    /** A better Sword or Milk pail. Claude's pick, approved by the user (2026-12-21). */
+    smallToolPrices: { wooden: 0, stone: 50, iron: 125, gold: 250, diamond: 500 },
     /** A seed at Petunia's. */
     seedPrice: 10,
     /** Feed at Daisy's. */
@@ -124,8 +128,8 @@ export const balance = {
   farming: {
     /** Watered days a crop needs before it's ripe. */
     daysToRipen: 10,
-    /** Energy to water one slot. */
-    waterEnergy: 1,
+    /** Energy to water one slot, by the Watering can's tier. */
+    waterEnergy: { wooden: 5, stone: 4, iron: 3, gold: 2, diamond: 1 },
     /** Gold for Plot 2; each plot after costs double the one before. Plot 1 is free. */
     secondPlotPrice: 250,
     /** An abundant harvest rolls a d3; on this roll it gives abundantCrops instead of 1. */
@@ -138,9 +142,9 @@ export const balance = {
     battleUpTo: 2,
     /** Every enemy's health. */
     enemyHealth: 6,
-    /** Your attack: a d(this) + attackBonus. */
+    /** Your attack: a d(this) + the Sword tier's attackBonus. The bonuses are Claude's pick, approved by the user (2026-12-21). */
     attackDie: 4,
-    attackBonus: 1,
+    attackBonus: { wooden: 1, stone: 2, iron: 3, gold: 4, diamond: 5 },
     /** The enemy's hit back: a d(this). */
     enemyHitDie: 2,
     /** After losing: your health and energy. */

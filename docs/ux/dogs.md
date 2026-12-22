@@ -9,7 +9,8 @@ Rule prefix: `DOGUI` · Code: `frontend/src/components/DogScreens.tsx` · Game r
   farmer playing with the dogs. The farmer may differ from farmers in other banners.
 - **DOGUI-2** The one farm-wide action is “Send all dogs on adventures”. Its label shows the number
   of ready dogs and total energy. It remains visible and is disabled with the reason inside its
-  label when there are no ready dogs or energy cannot send every ready dog.
+  label when there are no ready dogs, no Milk pail (DOG-8) or energy cannot send every ready dog.
+  With no pail the page also says so, with "Visit Daisy".
 - **DOGUI-3** The action is all-or-nothing: it never sends a partial group. It requires confirmation
   naming the dog count and total energy before every ready dog is sent.
 - **DOGUI-4** All dog beds remain visible in their existing two-column grid. Tapping an occupied bed

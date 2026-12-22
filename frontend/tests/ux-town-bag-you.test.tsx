@@ -184,6 +184,10 @@ describe("BAG-3: categories", () => {
       amberleaf: ["Stone and jewels", expect.stringMatching(/^Found in .* Tunnel in Fall$/)],
       "frost-sapphire": ["Stone and jewels", expect.stringMatching(/^Found in .* Tunnel in Winter$/)],
       "watering-can": ["Tools", "From Petunia Potts"],
+      "stone-watering-can": ["Tools", "From Petunia Potts"],
+      "iron-watering-can": ["Tools", "From Petunia Potts"],
+      "gold-watering-can": ["Tools", "From Petunia Potts"],
+      "diamond-watering-can": ["Tools", "From Petunia Potts"],
       "strawberry-seeds": ["Seeds", "Petunia sells these in Spring"],
       axe: ["Tools", "From Timber Woods"],
       "stone-axe": ["Tools", "From Timber Woods"],
@@ -191,6 +195,10 @@ describe("BAG-3: categories", () => {
       "gold-axe": ["Tools", "From Timber Woods"],
       "diamond-axe": ["Tools", "From Timber Woods"],
       sword: ["Tools", "From Marnie Trinkett"], // docs/design/town.md
+      "stone-sword": ["Tools", "From Marnie Trinkett"],
+      "iron-sword": ["Tools", "From Marnie Trinkett"],
+      "gold-sword": ["Tools", "From Marnie Trinkett"],
+      "diamond-sword": ["Tools", "From Marnie Trinkett"],
       "oak-wood": ["Wood and finds", "Found in every season's woodland"],
       "fairy-truffle": ["Wood and finds", "Found in Blossomwood Grove in Spring"],
       "golden-honeycomb": ["Wood and finds", "Found in Sizzleleaf Forest in Summer"],
@@ -201,6 +209,10 @@ describe("BAG-3: categories", () => {
       "tuft-of-fur": ["Keepsakes", "From Sasquatch in the woods"],
       // docs/design/animals.md.
       "milk-pail": ["Tools", "From Daisy Grazer"],
+      "stone-milk-pail": ["Tools", "From Daisy Grazer"],
+      "iron-milk-pail": ["Tools", "From Daisy Grazer"],
+      "gold-milk-pail": ["Tools", "From Daisy Grazer"],
+      "diamond-milk-pail": ["Tools", "From Daisy Grazer"],
       feed: ["Animals", "Daisy Grazer sells it. 1 fills a trough"],
       milk: ["Animals", "From your cows. Daisy Grazer buys it"],
       egg: ["Animals", "From your chickens. Daisy Grazer buys it"], // docs/design/animals.md

@@ -85,7 +85,7 @@ describe("FARM-10: Harvest all", () => {
 
 describe("FARM-10: Water all", () => {
   it("waters every thirsty crop, 1 energy and 1 Farming XP each", async () => {
-    const { cookie, farmId } = await farmer({ items: { "watering-can": 1 }, energy: 12 });
+    const { cookie, farmId } = await farmer({ items: { "diamond-watering-can": 1 }, energy: 12 });
     await grow(farmId, [...range(1, 9), 11, 12, 13], 2, 4);
     await grow(farmId, [10], 3, 5); // watered today
     const b = await body(await all(cookie, "water"));
@@ -98,7 +98,7 @@ describe("FARM-10: Water all", () => {
   });
 
   it("one energy short waters nothing", async () => {
-    const { cookie, farmId } = await farmer({ items: { "watering-can": 1 }, energy: 2 });
+    const { cookie, farmId } = await farmer({ items: { "diamond-watering-can": 1 }, energy: 2 });
     await grow(farmId, [1, 2, 11], 2, 4);
     const res = await all(cookie, "water");
     expect(res.status).toBe(409);
@@ -107,7 +107,7 @@ describe("FARM-10: Water all", () => {
   });
 
   it("taps at once take the energy and the XP once", async () => {
-    const { cookie, farmId } = await farmer({ items: { "watering-can": 1 } });
+    const { cookie, farmId } = await farmer({ items: { "diamond-watering-can": 1 } });
     await grow(farmId, [1, 2, 11], 2, 4);
     const answers = await Promise.all([1, 2, 3].map(() => all(cookie, "water")));
     expect(answers.map((r) => r.status).sort()).toEqual([200, 409, 409]);
@@ -118,7 +118,7 @@ describe("FARM-10: Water all", () => {
     const without = await farmer();
     await grow(without.farmId, [1], 2, 4);
     expect((await body(await all(without.cookie, "water"))).error?.code).toBe("no_watering_can");
-    const { cookie } = await farmer({ items: { "watering-can": 1 } });
+    const { cookie } = await farmer({ items: { "diamond-watering-can": 1 } });
     expect((await body(await all(cookie, "water"))).error?.code).toBe("already_watered");
   });
 });

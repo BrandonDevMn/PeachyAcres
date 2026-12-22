@@ -32,10 +32,10 @@ your first tools. Prices live only on the server.
   | ------ | ------------ | -------------------------------- | -------------- |
   | Gill Netter | Buys anything with fins | `gill`: fish | Wooden Fishing pole (starter); Stone to Diamond ones |
   | Rocky Rhodes | Buys stone and jewels | `rocky`: stone, jewels | Wooden Pickaxe (starter); Stone to Diamond ones |
-  | Petunia Potts | Sells seeds, buys crops | `petunia`: crops | Watering can (starter); this season's seeds at `seedPrice` (none in Winter) |
+  | Petunia Potts | Sells seeds, buys crops | `petunia`: crops | Wooden Watering can (starter); Stone to Diamond ones; this season's seeds at `seedPrice` (none in Winter) |
   | Timber Woods | Buys wood and woodland finds | `timber`: wood, discoveries | Wooden Axe (starter); Stone to Diamond ones |
-  | Marnie Trinkett | Buys battle keepsakes | `marnie`: drops | Sword (starter) |
-  | Daisy Grazer | Animals (ANIMAL) | `daisy`: milk, eggs | Milk pail (starter); feed at `feedPrice`; cows and chickens (ANIMAL) |
+  | Marnie Trinkett | Buys battle keepsakes | `marnie`: drops | Wooden Sword (starter); Stone to Diamond ones |
+  | Daisy Grazer | Animals (ANIMAL) | `daisy`: milk, eggs | Wooden Milk pail (starter); Stone to Diamond ones; feed at `feedPrice`; cows and chickens (ANIMAL) |
 
   Nobody buys tools, seeds or feed.
 
@@ -54,7 +54,8 @@ your first tools. Prices live only on the server.
 - **TOWN-5** Priced things (seeds, feed) are bought 1 to `balance.shops.maxPurchase` at a time; the
   Gold is taken in the same write (409 `not_enough_gold` if short). Only what they stock this
   month can be bought (Petunia's seeds follow the season).
-- **TOWN-7** The better gathering tools (GATHER-8) cost `balance.shops.toolPrices`. Every tier is on
+- **TOWN-7** The better tools (SKILL-10) cost `balance.shops.toolPrices`, and Swords and Milk pails
+  `balance.shops.smallToolPrices`. Every tier is on
   sale from the start, in any order, to anyone with the Gold. A player can have one of each:
   another is 409 `already_have`. The Gold and the tool move in one write, so two requests at once
   never charge twice. Older tools stay in the Bag.

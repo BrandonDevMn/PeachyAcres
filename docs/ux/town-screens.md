@@ -18,7 +18,7 @@ Each place in town is a tile in the launcher's Town section (SHELL-14); each pag
   ("Sell 3 for 15 Gold", "Buy 4 for 40 Gold"). The number starts at 1. Selling goes up to what you
   carry, with an "All" shortcut; buying goes up to the server's limit and never past what your Gold
   pays for. A starter is one button: "Take one (free)", or "You have one" with no button.
-  A better tool (TOWN-7) shows what it does ("8 energy, finds 1 to 3") and is one button, "Buy for
+  A better tool (TOWN-7) shows what it does ("8 energy, finds 1 to 3, +10% chance") and is one button, "Buy for
   250 Gold", off when you can't pay; "You have one" once owned. Tiers are listed Wooden to Diamond.
 - **TOWNUI-5** After a trade: a toast ("+15 Gold", "−40 Gold", DS-11), the footer's Gold changes,
   the rows update (an item sold out disappears), and the person speaks. Buttons are busy until the

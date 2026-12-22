@@ -3,8 +3,12 @@ import { describe, expect, it } from "vitest";
 import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
 import { NOW, call, signedInFarm } from "../helpers/session";
+import { type ToolKind, toolsOf } from "../../src/shared/tools";
 
 // Covers docs/design/town.md (server side).
+
+/** TOWN-7: a tool's Stone to Diamond tiers as a shop lists them (tool-bonuses.test.ts pins the prices). */
+const better = (kind: ToolKind) => toolsOf(kind).slice(1).map(({ itemId, price }) => ({ itemId, price }));
 
 const app = createApp(() => NOW);
 let buyers = 0;
@@ -30,10 +34,10 @@ const buy = (cookie: string, body: unknown) => call(app, "POST", "/api/v1/me/pet
 
 describe("TOWN-2, TOWN-5: what Petunia sells", () => {
   it.each([
-    [0, [{ itemId: "watering-can", price: 0 }, { itemId: "strawberry-seeds", price: 10 }]],
-    [30, [{ itemId: "watering-can", price: 0 }, { itemId: "peach-seeds", price: 10 }]],
-    [60, [{ itemId: "watering-can", price: 0 }, { itemId: "pumpkin-seeds", price: 10 }]],
-    [90, [{ itemId: "watering-can", price: 0 }]],
+    [0, [{ itemId: "watering-can", price: 0 }, ...better("watering-can"), { itemId: "strawberry-seeds", price: 10 }]],
+    [30, [{ itemId: "watering-can", price: 0 }, ...better("watering-can"), { itemId: "peach-seeds", price: 10 }]],
+    [60, [{ itemId: "watering-can", price: 0 }, ...better("watering-can"), { itemId: "pumpkin-seeds", price: 10 }]],
+    [90, [{ itemId: "watering-can", price: 0 }, ...better("watering-can")]],
   ])("on day %s; she buys crops for 40", async (day, stock) => {
     const { cookie } = await buyer({}, day);
     expect(await (await call(app, "GET", "/api/v1/me/petunia", cookie)).json()).toEqual({

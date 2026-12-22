@@ -4,6 +4,7 @@ import { toolInfo } from "@shared/tools";
 import type { MerchantResponse, Month } from "@shared/types";
 import { buyFrom, getInventory, getMerchant, sellTo } from "../api";
 import { itemIcon, personIcon } from "../icons";
+import { toolLine } from "../itemInfo";
 import type { Merchant } from "../merchants";
 import QuantityPicker from "./QuantityPicker";
 import type { Toast } from "./Toasts";
@@ -173,9 +174,7 @@ export default function MerchantScreen({
                             <p className="font-bold">{NAMES[itemId]}</p>
                             <p className="text-sm text-bark/70">{price === 0 ? "Starter" : tool ? `${price} Gold` : `${price} Gold each`}</p>
                             {tool && (
-                              <p className="text-sm text-bark/70">
-                                {tool.energyPerGo} energy, finds {tool.findDie > 1 ? `1 to ${tool.findDie}` : "1"}
-                              </p>
+                              <p className="text-sm text-bark/70">{toolLine(tool)}</p>
                             )}
                           </div>
                           {(price === 0 || (single && owned)) &&

@@ -9,7 +9,7 @@ import { NOW, call, picks, signedInFarm } from "../helpers/session";
 const app = createApp(() => NOW, picks(0)); // docs/design/skills.md: every harvest roll misses (1 crop)
 let farmers = 0;
 
-async function farmer(items: Record<string, number> = { "strawberry-seeds": 5, "watering-can": 1 }, energy = 100, day = 0) {
+async function farmer(items: Record<string, number> = { "strawberry-seeds": 5, "diamond-watering-can": 1 }, energy = 100, day = 0) {
   const cookie = await signedInFarm();
   const farmId = (await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(await hashToken(cookie.split("=")[1]!)).first<{ farm_id: string }>())!.farm_id;
   await env.DB.prepare(
@@ -108,7 +108,7 @@ describe("FARM-6: watering", () => {
   });
 
   it("Water all waters what needs it, as far as energy goes", async () => {
-    const { cookie, farmId } = await farmer({ "strawberry-seeds": 5, "watering-can": 1 }, 3);
+    const { cookie, farmId } = await farmer({ "strawberry-seeds": 5, "diamond-watering-can": 1 }, 3);
     for (const s of [1, 2, 3, 4, 5]) await plant(cookie, s);
     const body = (await (await water(cookie)).json()) as { watered: number };
     expect(body.watered).toBe(3);
@@ -145,7 +145,7 @@ describe("FARM-6: watering", () => {
 
 describe("FARM-7, FARM-8: ripening and harvesting", () => {
   it("10 watered days, then the next morning it can be harvested", async () => {
-    const { cookie, farmId } = await farmer({ "strawberry-seeds": 1, "watering-can": 1, strawberry: 2 });
+    const { cookie, farmId } = await farmer({ "strawberry-seeds": 1, "diamond-watering-can": 1, strawberry: 2 });
     await plant(cookie, 1);
     for (let day = 0; day < 10; day++) {
       await setDay(farmId, day);

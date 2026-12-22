@@ -19,9 +19,9 @@ export function woodlandOf(woodlandId: unknown): Woodland | null {
 }
 
 /** A forage's dice: the d100, and on a find (51 or more) the d10. */
-export function rollForage(randomInt: RandomInt, month: RealMonth = 12, level = 1): { d100: number; d10: number | null } {
+export function rollForage(randomInt: RandomInt, month: RealMonth = 12, level = 1, bonus = 0): { d100: number; d10: number | null } {
   const d100 = rollD100(randomInt);
-  return { d100, d10: d100 >= findFrom("foraging", month, level) ? randomInt(10) + 1 : null };
+  return { d100, d10: d100 >= findFrom("foraging", month, level, bonus) ? randomInt(10) + 1 : null };
 }
 
 /** What a forage finds: nothing on a miss, else Oak Wood (d10 1-9) or the discovery (10). */

@@ -59,10 +59,9 @@ find. Each season has its own pond, tunnel and woodland, each with one find you 
   `balance.gathering.tools`. A go uses the best one the player has for that activity. The server
   picks it; the page never sends it.
 - **GATHER-9** A find of Trout, Stone or Oak Wood gives 1 to the tool's `findDie`, each equally
-  likely. The season's own fish, jewel or discovery is always 1. Tiers don't change the chance of
-  finding something.
-  *Why:* skill levels decide how often, tools decide how much; and rare finds are worth too much
-  Gold to come in handfuls (the user's choice).
+  likely. The season's own fish, jewel or discovery is always 1. Better tiers also
+  find something more often (SKILL-10).
+  *Why rare finds stay at 1:* they are worth too much Gold to come in handfuls (the user's choice).
 
 ## Ideas / not now
 

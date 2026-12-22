@@ -1,3 +1,4 @@
+import type { InventoryItem } from "@shared/items";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { FieldSlot } from "@shared/types";
@@ -32,7 +33,7 @@ function server(fields: Record<number, FieldSlot[]>, answer: () => Response | Pr
 const answerOf = (fields: Record<number, FieldSlot[]>, over: object) =>
   Response.json({ plots: Object.entries(fields).map(([n, slots]) => ({ plot: Number(n), ...countsOf(slots), slots })), items: [], stats: STATS, slots: 20, crops: 0, ...over });
 
-function page(items = [{ itemId: "strawberry-seeds" as const, quantity: 3 }]) {
+function page(items = [{ itemId: "strawberry-seeds", quantity: 3 }, { itemId: "diamond-watering-can", quantity: 1 }] as InventoryItem[]) {
   const spies = { onItems: vi.fn(), onStats: vi.fn(), onToast: vi.fn(), onOffline: vi.fn() };
   render(<PlotsScreen gold={0} items={items} date={DATE} energy={50} {...spies} />);
   return spies;

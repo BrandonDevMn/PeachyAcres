@@ -10,7 +10,7 @@ import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import type { ErrorCode } from "../shared/types";
 import { NAME_PROBLEM_TEXT, cleanName, nameProblem } from "../shared/names";
-import { statColumns } from "./energy-action";
+import { bestToolIn, statColumns } from "./energy-action";
 import { progressAfter, totalXp, xpStatement } from "./skills";
 import { levelOf } from "../game/skills";
 
@@ -374,7 +374,7 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
       if (!isOwned(all, farm.owned)) return apiError(c, 404, "not_found", `No such ${k.single}`);
       targets = farm.animals.filter((a) => a.barn === all && a.done_day !== farm.today);
     }
-    const pail = (await backpack(c, farmId)).some((i) => i.itemId === "milk-pail");
+    const pail = await bestToolIn(c, farmId, "milk-pail");
     if (!pail) return apiError(c, 409, "no_milk_pail", k.noPail);
     if (targets.length && farm.character.energy! < MILK_ENERGY) return apiError(c, 409, "too_tired", k.tired);
     targets = targets.slice(0, Math.floor(farm.character.energy! / MILK_ENERGY));
@@ -382,7 +382,7 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
     const mark = randomToken();
     // docs/design/skills.md: Ranching raises the chance; 1 XP per animal this request collects from.
     const before = await totalXp(c, farmId, "ranching");
-    const rolls = targets.map((row) => ({ row, ...milkRoll(randomInt, row.fed_day === farm.today, levelOf(before), ranchingBonus(realMonthOf(now()))) }));
+    const rolls = targets.map((row) => ({ row, ...milkRoll(randomInt, row.fed_day === farm.today, levelOf(before), ranchingBonus(realMonthOf(now())) + pail.bonus) }));
     // Per animal: mark it done if it wasn't and the energy is there; then the energy and any
     // product, only for one this request marked.
     const statements = rolls.flatMap(({ row, milk }) => {

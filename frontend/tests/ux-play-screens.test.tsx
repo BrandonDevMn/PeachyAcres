@@ -328,7 +328,7 @@ describe("FARMUI-4: the slot's sheet", () => {
     let sheet = screen.getByRole("dialog", { name: "Strawberry" });
     expect(within(sheet).getByRole("progressbar", { name: "Days watered" })).toHaveAttribute("aria-valuenow", "4");
     expect(sheet).toHaveTextContent("4 of 10 days");
-    expect(within(sheet).getByRole("button", { name: "Water (1 energy)" })).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: "Water (5 energy)" })).toBeInTheDocument();
     await userEvent.click(within(sheet).getByRole("button", { name: "Close" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await userEvent.click(await slotButton(2));

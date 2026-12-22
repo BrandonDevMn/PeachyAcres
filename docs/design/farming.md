@@ -31,8 +31,8 @@ it once it has had enough watered days. Winter is frozen.
 - **FARM-5** Planting puts this season's crop in an empty slot and takes one of its seeds from the
   Bag. It costs no energy. Refusals, in order: not this season's crop (`out_of_season`), slot taken
   (`slot_taken`), no seed (`no_seed`). A crop planted too late to ripen this season is allowed.
-- **FARM-6** Watering needs a Watering can (`no_watering_can`) and `balance.farming.waterEnergy`
-  energy per slot (`too_tired`), once per slot per day, growing crops only (`already_watered`).
+- **FARM-6** Watering needs a Watering can, any tier (`no_watering_can`), and its energy per slot
+  (FARM-11; `too_tired`), once per slot per day, growing crops only (`already_watered`).
   Watering one whole plot takes every growing slot not yet watered today, in slot order, as far
   as energy goes (every plot at once: FARM-10). Each crop watered earns Farming XP (SKILL-2).
 - **FARM-7** Each day a crop is watered counts once. It is ripe the morning after its
@@ -40,7 +40,7 @@ it once it has had enough watered days. Winter is frozen.
   doesn't count, and nothing dies of thirst. Each field action is one write; statements that
   follow an earlier one check the random mark it wrote (`plant_mark`, `water_mark`).
 - **FARM-8** Harvesting a ripe slot costs no energy, empties it, and gives 1 crop, or on an abundant
-  harvest more: a d100 at the Farming chance (SKILL-4), then a d3 of `abundantOnD3` gives
+  harvest more: a d100 at the Farming chance (SKILL-4, plus the best Watering can's bonus, SKILL-10), then a d3 of `abundantOnD3` gives
   `abundantCrops` crops. Unripe slots refuse (`not_ripe`).
 - **FARM-9** On the first day of a new month, every unripe crop of another season has withered and
   its slot is empty (worked out when the field is read, no timers). Ripe crops stay until
@@ -52,6 +52,8 @@ it once it has had enough watered days. Winter is frozen.
   slot by hand. A field that changed since it was read refuses with `field_changed`.
   *Why:* one request per slot took about 6 seconds for 10 crops on the phone, and a lost
   connection left the job half done.
+- **FARM-11** Watering one crop costs `balance.farming.waterEnergy` for the tier of the best Watering
+  can the player has.
 
 ## Ideas / not now
 

@@ -10,8 +10,6 @@ import type { RandomInt } from "./character";
 export const FIELD_SLOTS = 10;
 /** Watered days a crop needs before it is ripe. */
 export const DAYS_TO_RIPEN = balance.farming.daysToRipen;
-/** Energy to water one slot. */
-export const WATER_ENERGY = balance.farming.waterEnergy;
 
 export interface SlotRow {
   slot: number;
@@ -61,8 +59,8 @@ export function needsWater(slot: FieldSlot): boolean {
 }
 
 /** Rule 3: "Water all" waters the slots that need it, in slot order, as far as energy goes. */
-export function waterAllPlan(field: readonly FieldSlot[], energy: number): number[] {
-  const affordable = Math.max(0, Math.floor(energy / WATER_ENERGY));
+export function waterAllPlan(field: readonly FieldSlot[], energy: number, each: number): number[] {
+  const affordable = Math.max(0, Math.floor(energy / each));
   return field.filter(needsWater).slice(0, affordable).map((s) => s.slot);
 }
 
@@ -118,12 +116,12 @@ export function plotCounts(view: readonly FieldSlot[]): { ripe: number; thirsty:
 }
 
 /**
- * docs/design/skills.md: a harvest's Farming roll. A d100 at the Farming chance makes it abundant; then a
+ * docs/design/skills.md: a harvest's Farming roll. A d100 at the Farming chance (plus the Watering can's bonus) makes it abundant; then a
  * d3 decides the crops: 1 or 2 gives 1 (as usual), 3 gives 2. A miss gives 1.
  */
-export function harvestRoll(randomInt: RandomInt, level = 1): { d100: number; d3: number | null; crops: number } {
+export function harvestRoll(randomInt: RandomInt, level = 1, bonus = 0): { d100: number; d3: number | null; crops: number } {
   const d100 = randomInt(100) + 1;
-  if (d100 < successFrom(level)) return { d100, d3: null, crops: 1 };
+  if (d100 < successFrom(level, bonus)) return { d100, d3: null, crops: 1 };
   const d3 = randomInt(3) + 1;
   return { d100, d3, crops: d3 === balance.farming.abundantOnD3 ? balance.farming.abundantCrops : 1 };
 }

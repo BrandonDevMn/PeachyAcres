@@ -1,3 +1,4 @@
+import { bestTool } from "@shared/tools";
 import { useEffect, useRef, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
 import type { Battle, BattleEvent, PlayerStats } from "@shared/types";
@@ -79,7 +80,7 @@ export default function BattleScreen({
   const [hasSword, setHasSword] = useState<boolean | null>(null);
   useEffect(() => {
     getInventory()
-      .then((items) => setHasSword(items.some((i) => i.itemId === "sword" && i.quantity >= 1)))
+      .then((items) => setHasSword(bestTool("sword", items.map((i) => i.itemId)) !== null))
       .catch(() => {});
   }, []);
   const over = battle.status !== "active";

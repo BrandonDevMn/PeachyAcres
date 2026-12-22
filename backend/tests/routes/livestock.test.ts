@@ -3,8 +3,12 @@ import { describe, expect, it } from "vitest";
 import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
+import { type ToolKind, toolsOf } from "../../src/shared/tools";
 
 // Covers docs/design/animals.md (server side). Gather dice: picks(...) answers each roll.
+
+/** TOWN-7: a tool's Stone to Diamond tiers as a shop lists them (tool-bonuses.test.ts pins the prices). */
+const better = (kind: ToolKind) => toolsOf(kind).slice(1).map(({ itemId, price }) => ({ itemId, price }));
 
 let ranchers = 0;
 /** A month without the animal blessing (TIME-8), for the usual 51+ roll. */
@@ -46,6 +50,7 @@ describe("TOWN-2: Daisy Grazer's shop", () => {
       ],
       stock: [
         { itemId: "milk-pail", price: 0 },
+        ...better("milk-pail"),
         { itemId: "feed", price: 1 },
       ],
     });

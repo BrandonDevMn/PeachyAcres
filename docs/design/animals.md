@@ -44,9 +44,10 @@ characters.
 - **ANIMAL-7** Sleeping (TIME-5) marks every animal in a building with a full trough as fed for the
   new day, and empties those troughs. An animal bought today can give tomorrow if its trough is
   filled tonight.
-- **ANIMAL-8** Milking a cow or gathering from a chicken needs the Milk pail, costs `collectEnergy`
+- **ANIMAL-8** Milking a cow or gathering from a chicken needs a Milk pail (any tier), costs `collectEnergy`
   energy, works once per animal per day, and earns Ranching XP (SKILL-2). A fed animal gives 1 Milk
-  or 1 Egg on a d100 at the Ranching chance (SKILL-4); an unfed one never does. Energy is spent
+  or 1 Egg on a d100 at the Ranching chance (SKILL-4, plus the best
+  pail's bonus, SKILL-10); an unfed one never does. Energy is spent
   either way. No monster roll. "Milk all" / "Gather all" per building does every animal not done
   today, as far as energy goes. December adds to the chance (TIME-8).
 - **ANIMAL-13** The barn and coop pages say how feeding works with the real chance: "A fed cow gives

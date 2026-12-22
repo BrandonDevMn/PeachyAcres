@@ -2,9 +2,13 @@ import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
 import { NOW, call, signedInFarm } from "../helpers/session";
+import { type ToolKind, toolsOf } from "../../src/shared/tools";
 
 // Covers docs/design/town.md (server side). Same machinery as
 // Rocky's and Timber's.
+
+/** TOWN-7: a tool's Stone to Diamond tiers as a shop lists them (tool-bonuses.test.ts pins the prices). */
+const better = (kind: ToolKind) => toolsOf(kind).slice(1).map(({ itemId, price }) => ({ itemId, price }));
 
 const app = createApp(() => NOW, () => 0);
 const SALES = "/api/v1/me/marnie/sales";
@@ -40,7 +44,7 @@ describe("TOWN-2: Marnie's prices", () => {
         { itemId: "serpent-scale", price: 15 },
         { itemId: "tuft-of-fur", price: 15 },
       ],
-      stock: [{ itemId: "sword", price: 0 }],
+      stock: [{ itemId: "sword", price: 0 }, ...better("sword")],
     });
     expect((await call(app, "GET", "/api/v1/me/marnie")).status).toBe(401);
   });

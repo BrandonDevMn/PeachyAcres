@@ -61,7 +61,7 @@ describe("TOWN-2, TOWN-5: the can and the seeds", () => {
     expect(within(rows[1]!).getByLabelText("3 Strawberry seeds")).toBeInTheDocument();
     await userEvent.click(within(rows[0]!).getByRole("button", { name: "Take one (free)" }));
     await waitFor(() => expect(within(rows[0]!).getByText("You have one")).toBeInTheDocument());
-    expect(onToast).toHaveBeenLastCalledWith({ icon: "/icons/item-watering-can.png", text: "+1 Watering can" });
+    expect(onToast).toHaveBeenLastCalledWith({ icon: "/icons/item-watering-can.png", text: "+1 Wooden Watering can" });
     await userEvent.click(within(rows[1]!).getByRole("button", { name: "Fewer Strawberry seeds" }));
     await userEvent.click(within(rows[1]!).getByRole("button", { name: "Buy 2 for 20 Gold" }));
     await waitFor(() => expect(onToast).toHaveBeenLastCalledWith({ icon: "/icons/item-gold.png", text: "−20 Gold" }));

@@ -1,4 +1,3 @@
-import { balance } from "@shared/balance";
 import { cropFor } from "@shared/crops";
 import type { InventoryItem } from "@shared/items";
 import type { FieldAllAction, FieldSlot, GameDate, PlayerStats, PlotsResponse } from "@shared/types";
@@ -9,7 +8,7 @@ import { fieldIcon, itemIcon } from "../icons";
 import { known, remember } from "../known";
 import type { Page } from "../menus";
 import ConfirmDialog from "./ConfirmDialog";
-import FieldScreen from "./FieldScreen";
+import FieldScreen, { waterCost } from "./FieldScreen";
 import MenuItemRow from "./MenuItemRow";
 import type { Toast } from "./Toasts";
 
@@ -46,7 +45,8 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
   const thirsty = list.plots.reduce((n, p) => n + p.thirsty, 0);
   const ripe = list.plots.reduce((n, p) => n + p.ripe, 0);
   const plantCount = Math.min(empty, seeds);
-  const waterCost = thirsty * balance.farming.waterEnergy;
+  const each = waterCost(items); // FARM-11
+  const waterAllCost = thirsty * each;
 
   const buy = async () => {
     if (busy) return; setBusy(true);
@@ -86,7 +86,7 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
 
   const actions: Array<{ kind: Bulk; label: string; disabled: boolean }> = [
     { kind: "plant", label: !crop ? "Plant all · Ground frozen" : plantCount === 0 ? (empty === 0 ? "Plant all · No empty slots" : "Plant all · No seeds") : `Plant all · ${plantCount} slots · ${plantCount} seeds`, disabled: locked || plantCount === 0 },
-    { kind: "water", label: thirsty === 0 ? "Water all · Nothing thirsty" : energy < waterCost ? `Water all · Need ${waterCost - energy} more energy` : `Water all · ${thirsty} crops · ${waterCost} energy`, disabled: locked || thirsty === 0 || energy < waterCost },
+    { kind: "water", label: thirsty === 0 ? "Water all · Nothing thirsty" : energy < waterAllCost ? `Water all · Need ${waterAllCost - energy} more energy` : `Water all · ${thirsty} crops · ${waterAllCost} energy`, disabled: locked || thirsty === 0 || energy < waterAllCost },
     { kind: "harvest", label: ripe === 0 ? "Harvest all · Nothing ready" : `Harvest all · ${ripe} crops · No energy`, disabled: locked || ripe === 0 },
   ];
 

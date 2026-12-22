@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { COW_NAMES, COW_PRICE, FILL_ENERGY, FILL_FEED, MILK_ENERGY, MILK_FROM, cowName, firstOpenStall, milkRoll } from "../../src/game/livestock";
 import { FEED_PRICE, MERCHANTS, STARTERS, stockFor } from "../../src/game/merchants";
+import { type ToolKind, toolsOf } from "../../src/shared/tools";
 
 // Covers docs/design/animals.md (pure logic).
+
+/** TOWN-7: a tool's Stone to Diamond tiers as a shop lists them (tool-bonuses.test.ts pins the prices). */
+const better = (kind: ToolKind) => toolsOf(kind).slice(1).map(({ itemId, price }) => ({ itemId, price }));
 
 describe("ANIMAL-4, ANIMAL-6, ANIMAL-8: the numbers", () => {
   it("are the user's", () => {
@@ -11,6 +15,7 @@ describe("ANIMAL-4, ANIMAL-6, ANIMAL-8: the numbers", () => {
     expect(STARTERS.daisy).toBe("milk-pail");
     expect(stockFor("daisy", "winturr")).toEqual([
       { itemId: "milk-pail", price: 0 },
+      ...better("milk-pail"),
       { itemId: "feed", price: 1 },
     ]);
   });

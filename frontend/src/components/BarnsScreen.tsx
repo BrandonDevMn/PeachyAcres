@@ -1,3 +1,4 @@
+import { bestTool } from "@shared/tools";
 import { balance } from "@shared/balance";
 import type { InventoryItem } from "@shared/items";
 
@@ -464,7 +465,7 @@ export function ConsolidatedBuildingsScreen({ kind, stats, items, chance, onStat
   const emptyTroughs = list.filter((b) => b.trough === 0).length;
   const energy = stats?.energy.current ?? 0;
   const feed = items?.find((i) => i.itemId === "feed")?.quantity ?? 0;
-  const pail = items?.some((i) => i.itemId === "milk-pail") ?? false;
+  const pail = bestTool("milk-pail", (items ?? []).map((i) => i.itemId)) !== null;
   const collectCost = toCollect * A.collectEnergy;
   const fillEnergy = emptyTroughs * A.fillEnergy;
   const fillFeed = emptyTroughs * A.troughFeed;

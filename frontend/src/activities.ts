@@ -1,7 +1,7 @@
 import type { InventoryItem, ItemId } from "@shared/items";
 import type { Pond } from "@shared/ponds";
 import type { Battle, PlayerStats, SkillId } from "@shared/types";
-import type { ToolKind } from "@shared/tools";
+import type { GatherTool } from "@shared/tools";
 import type { Tunnel } from "@shared/tunnels";
 import type { Woodland } from "@shared/woodlands";
 import { castLine, forage, swingPick } from "./api";
@@ -24,7 +24,7 @@ export interface Activity {
   place: { id: string; name: string };
   scenes: [Scene, Scene];
   /** The tool the player must carry, any tier (GATHER-8), and what it is called in general. */
-  tool: ToolKind;
+  tool: GatherTool;
   toolName: string;
   /** The place's own fish or jewel: a "Seasonal find!" (docs/ux/action-screens.md). */
   seasonal: ItemId;

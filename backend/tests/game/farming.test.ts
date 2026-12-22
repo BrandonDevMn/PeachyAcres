@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   DAYS_TO_RIPEN,
   FIELD_SLOTS,
-  WATER_ENERGY,
   daysLeftInMonth,
   fieldView,
   hasWithered,
@@ -36,8 +35,8 @@ describe("FARM-1: which crop grows when", () => {
     expect(cropById("turnip")).toBeNull();
   });
 
-  it("one plot of 10 slots; 10 days; 1 energy", () => {
-    expect([FIELD_SLOTS, DAYS_TO_RIPEN, WATER_ENERGY]).toEqual([10, 10, 1]);
+  it("one plot of 10 slots; 10 days", () => {
+    expect([FIELD_SLOTS, DAYS_TO_RIPEN]).toEqual([10, 10]);
     expect([0, 1, 10, 11, 2.5, "3"].map(isSlot)).toEqual([false, true, true, false, false, false]);
   });
 });
@@ -97,10 +96,10 @@ describe("FARM-6: watering", () => {
   });
 
   it("Water all goes in slot order as far as energy allows", () => {
-    expect(waterAllPlan(field, 10)).toEqual([1, 3, 5]);
-    expect(waterAllPlan(field, 2)).toEqual([1, 3]);
-    expect(waterAllPlan(field, 0)).toEqual([]);
-    expect(waterAllPlan(field, -3)).toEqual([]);
+    expect(waterAllPlan(field, 10, 3)).toEqual([1, 3, 5]);
+    expect(waterAllPlan(field, 14, 5)).toEqual([1, 3]);
+    expect(waterAllPlan(field, 4, 5)).toEqual([]);
+    expect(waterAllPlan(field, -3, 1)).toEqual([]);
   });
 });
 

@@ -1,4 +1,5 @@
 import type { RandomInt } from "./character";
+import type { Tool } from "../shared/tools";
 import type { ItemId } from "../shared/items";
 import type { BattleEvent, BattleStatus, EnemyId, RealMonth } from "../shared/types";
 import { encounterUpTo } from "./blessings";
@@ -31,8 +32,8 @@ export const enemyAt = (activity: Activity): EnemyId => AT[activity];
 export const rollEncounter = (r: RandomInt): number => r(20) + 1;
 export const startsBattle = (d20: number, month: RealMonth = 12): boolean => d20 <= encounterUpTo(month);
 
-/** Your attack: a d4+1, 2 to 5. */
-export const attackDamage = (r: RandomInt): number => r(C.attackDie) + 1 + C.attackBonus;
+/** Your attack: a d4 plus the Sword's bonus (COMBAT-11): 2 to 5 with a Wooden one. */
+export const attackDamage = (r: RandomInt, bonus: number = C.attackBonus.wooden): number => r(C.attackDie) + 1 + bonus;
 /** The enemy's hit back: a d2, 1 or 2. */
 export const enemyHit = (r: RandomInt): number => r(C.enemyHitDie) + 1;
 
@@ -50,18 +51,20 @@ export function resolveTurn(
   action: "attack" | "run",
   r: RandomInt,
   combatLevel = 1,
+  /** The best Sword, or null with none (then only Run). */
+  sword: Pick<Tool, "attackBonus" | "bonus"> | null = null,
 ): TurnResult {
   const events: BattleEvent[] = [];
   let enemyHp = state.enemyHp;
   if (action === "attack") {
-    const damage = attackDamage(r);
+    const damage = attackDamage(r, sword?.attackBonus);
     enemyHp = Math.max(0, enemyHp - damage);
     events.push({ type: "you_hit", amount: damage });
     if (enemyHp === 0) {
       events.push({ type: "won", drop: ENEMIES[state.enemy].drop });
       return { enemyHp, health: state.health, status: "won", events };
     }
-  } else if (r(100) + 1 >= successFrom(combatLevel)) {
+  } else if (r(100) + 1 >= successFrom(combatLevel, sword?.bonus)) {
     events.push({ type: "escaped" });
     return { enemyHp, health: state.health, status: "fled", events };
   } else {

@@ -26,6 +26,12 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
   harvest (Farming, FARM).
 - **SKILL-5** A blessed month adds its points on top of the skill's chance (TIME-8): March fishing
   at level 3 is base + 3 + the bonus.
+- **SKILL-10** Every tool comes in five tiers: Wooden, Stone, Iron, Gold, Diamond (`shared/tools.ts`).
+  Each tier above Wooden adds `balance.skills.toolBonusPerTier` points to its skill's chance, on top
+  of the level and any blessing, up to the same maximum. The best one the player has counts:
+  Fishing pole, Pickaxe and Axe for finds; Watering can for abundant harvests; Milk pail for milk,
+  eggs and dog finds; Sword for Run.
+
 Skills don't change what a find is (the seasonal rolls), the d20 for a battle, Attack damage,
 energy costs or prices. A higher level does mean fewer failed checks, so fewer battles. (SKILL-6 is retired.)
 
@@ -33,7 +39,8 @@ energy costs or prices. A higher level does mean fewer failed checks, so fewer b
 
 - **SKILL-7** Profile has a Skills section: a row per skill with its icon, "Mining · Level 3",
   an XP bar ("12/30 XP") and the chance ("51%").
-- **SKILL-8** Action screens show a small line under the button: "Mining Lv 3 · 51%".
+- **SKILL-8** Action screens show a small line under the button: "Mining Lv 3 · 52%", with the tool's
+  bonus included (SKILL-10). Profile shows the chance without tools.
 - **SKILL-9** Any action answer carrying a skill updates the page's skills; a level-up shows a toast,
   "Mining level 2!", kept up over the find's toast (a character level-up's toast wins, PLAYER-15).
 
