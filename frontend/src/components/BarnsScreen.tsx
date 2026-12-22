@@ -500,8 +500,8 @@ export function ConsolidatedBuildingsScreen({ kind, stats, items, chance, onStat
 
   return <div className="flex flex-col gap-4">
     <div aria-label={`Farm-wide ${kind.plural} actions`} className="grid grid-cols-2 gap-2">
-      <button type="button" disabled={busy || !fresh || canCollect === 0 || !pail} onClick={() => setAsking("collect")} className={`${actionPrimary} min-h-14`}>{collectLabel}</button>
-      <button type="button" disabled={busy || !fresh || canFill === 0} onClick={() => setAsking("fill")} className={`${actionPrimary} min-h-14`}>{fillLabel}</button>
+      <button type="button" disabled={busy || !fresh || canCollect === 0 || !pail} onClick={() => setAsking("collect")} className={`${actionPrimary} min-h-14 py-2`}>{collectLabel}</button>
+      <button type="button" disabled={busy || !fresh || canFill === 0} onClick={() => setAsking("fill")} className={`${actionPrimary} min-h-14 py-2`}>{fillLabel}</button>
     </div>
     {message && <p role="status" className="text-center font-semibold text-peach-600">{message}</p>}
     {list.length === 0 ? <p className="text-center text-stone-600">{kind.none}</p> : list.map((b) => <section key={b.n} aria-labelledby={`${kind.Single}-${b.n}`} className="rounded-2xl bg-peach-100/40 p-3"><h2 id={`${kind.Single}-${b.n}`} className="mb-3 font-rounded text-lg font-bold">{kind.Single} {b.n}</h2><BuildingScreen reload={revision} kind={kind} n={b.n} chance={chance} onStats={onStats} onItems={onItems} onOffline={onOffline} onToast={onToast} /></section>)}

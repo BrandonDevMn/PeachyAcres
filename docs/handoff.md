@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-21 (after change 067). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-21 (after change 072). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -29,14 +29,21 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Change 066 shipped: Stone to Diamond Fishing poles, Pickaxes and Axes (GATHER-8, GATHER-9,
   TOWN-7). They show the Wooden pictures until the user's art arrives.
 - Change 067 shipped: new surnames, and every place in town has a name (TOWN-1).
+- Change 068 shipped: all six tools have tiers, +5% success per tier (SKILL-10), the Watering can
+  costs 5 to 1 energy a crop (FARM-11), Swords hit harder (COMBAT-11), dogs need a Milk pail
+  (DOG-8). The user's 30 pictures are in.
+- Fixed: the miner vanished after a swing (ART-2). Its find and miss poses repeat the standing one;
+  the user is happy with that for now.
+- Change 069 shipped: one "all" button per page that does as many as you can pay for, plots as one
+  grid (FARMUI-4, FARMUI-11, ANIMALUI-2). Dogs' Send all is still all-or-nothing (DOGUI-3).
+- Change 071 shipped: guilds at Join the Club (GUILD, GUILDUI; migration 0021). (070 was not used.)
+- Change 072 shipped: the library, Shelf Help (LIB). When a rule changes, change its book too.
 
 ## Waiting on the user
 
-- **Art for change 066:** 12 pictures, ids `item-{stone,iron,gold,diamond}-{fishing-pole,pickaxe,axe}`.
-  When the zip comes: import (docs/ux/art.md), then drop `UNPICTURED_TOOL` from `shared/items.ts`
-  and the line about it in ITEM-5.
-- **Decision:** ACT-3 says "{n} casts left today" shows under the button, but the screen doesn't
-  show it (and a test says it shouldn't). Keep the rule or the screen?
+- **Screenshots from changes 068 to 072** (2026-12-21): Plots (one grid, no gaps), Barns, mining
+  after a swing (the miner stays), Join the Club and a guild's page, copying a guild code (only the
+  phone shows if it copies), Shelf Help and a book.
 - **Screenshots from changes 066 and 067** (2026-12-21): the launcher's Town section (even rows,
   nothing cut off), Rock Bottom's Buy section, "Your tools" at the pond, The Lucky Peach.
 

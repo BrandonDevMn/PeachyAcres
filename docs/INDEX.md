@@ -18,6 +18,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/casino.md](design/casino.md) | CASINO | Lola's casino: cost and payout, Slots, Blackjack |
 | [design/community.md](design/community.md) | COMM | Bonnie's weekly goal, giving, ranks and medals, the Mailbox |
 | [design/guilds.md](design/guilds.md) | GUILD | Starting, joining and leaving guilds, codes, the guild master, profiles, the shared chest |
+| [design/library.md](design/library.md) | LIB | Shelf Help: the books, where their numbers come from, the item guide |
 | [design/farming.md](design/farming.md) | FARM | Crops, plots and their prices, planting, watering, ripening, harvesting, withering |
 | [design/combat.md](design/combat.md) | COMBAT | Battles: when they start, enemies and drops, turns, winning and losing |
 | [design/items.md](design/items.md) | ITEM | The item list, stacks, starting with nothing, item pictures and categories |

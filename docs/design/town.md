@@ -24,6 +24,7 @@ your first tools. Prices live only on the server.
   | The Moo-tique | Farm animals | Daisy Grazer |
   | The Lucky Peach | Casino | Lola Stakes |
   | Join the Club | Guild hall | Buddy Upp |
+  | Shelf Help | Library | Paige Turner |
   | News Board (TIME-10) | Monthly blessing | |
 
   The menu and page titles name the place; messages name the person ("From Bonnie Fyde").

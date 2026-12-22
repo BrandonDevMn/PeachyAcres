@@ -29,6 +29,7 @@ import CarpenterScreen from "./components/CarpenterScreen";
 import { BarnScreen, BuildingScreen, ConsolidatedBuildingsScreen, BARNS, COOPS } from "./components/BarnsScreen";
 import { BlackjackScreen, LolaScreen, SlotsScreen } from "./components/CasinoScreens";
 import { GuildMemberScreen, GuildScreen, GuildsScreen } from "./components/GuildScreens";
+import { BookScreen, LibraryScreen } from "./components/LibraryScreens";
 import { DogShop, DogsScreen } from "./components/DogScreens";
 import { dogsMenuIcon } from "./dogs";
 import type { DogCoat } from "@shared/types";
@@ -114,6 +115,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // docs/design/admin.md: admins see the Admin panel; the player it has open.
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminPick, setAdminPick] = useState<AdminPlayer | null>(null);
+  // docs/design/library.md: the book that's open.
+  const [book, setBook] = useState<{ id: string; title: string } | null>(null);
   // docs/design/guilds.md: the guild and the member that are open.
   const [guildPick, setGuildPick] = useState<{ id: string; name: string } | null>(null);
   const [memberPick, setMemberPick] = useState<{ id: string; name: string } | null>(null);
@@ -433,6 +436,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         ? barnMenu(barn)
       : page === "coop"
         ? coopMenu(coop)
+      : page === "library-topic" && book
+        ? { ...PAGES["library-topic"], name: book.title }
       : page === "guild" && guildPick
         ? { ...PAGES.guild, name: guildPick.name }
       : page === "guild-member" && memberPick
@@ -730,6 +735,15 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             <AdminPlayerScreen key={adminPick.id} id={adminPick.id} />
           ) : page === "admin-log" ? (
             <AdminLogScreen />
+          ) : page === "library" ? (
+            <LibraryScreen
+              onOpen={(b) => {
+                setBook(b);
+                go("library-topic");
+              }}
+            />
+          ) : page === "library-topic" && book ? (
+            <BookScreen key={book.id} id={book.id} />
           ) : page === "guilds" ? (
             <GuildsScreen
               gold={gold}
@@ -907,7 +921,7 @@ function depth(page: Page): number {
 }
 
 /** TOWN-1: the town's order in the launcher, then the News Board. */
-const TOWN = ["gill", "rocky", "petunia", "timber", "marnie", "community", "walter", "daisy", "lola", "guilds", "news"] as const satisfies readonly Page[];
+const TOWN = ["gill", "rocky", "petunia", "timber", "marnie", "community", "walter", "daisy", "lola", "guilds", "library", "news"] as const satisfies readonly Page[];
 
 /** FARMUI-1: what the farm page counts. A missing count wasn't read. */
 export interface FarmStats {
