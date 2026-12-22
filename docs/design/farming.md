@@ -46,9 +46,9 @@ it once it has had enough watered days. Winter is frozen.
   its slot is empty (worked out when the field is read, no timers). Ripe crops stay until
   harvested. A seed planted in November starts with a watered day (TIME-8).
 - **FARM-10** Plant all, Water all and Harvest all are one request each for every owned plot
-  (`POST /me/field/all`), saved together: all of it happens or none of it does. Planting stops at
-  the seeds the player has. Watering refuses with `too_tired` unless energy covers every thirsty
-  crop. Each harvested slot makes its own abundant roll (FARM-8), and XP is the same as doing each
+  (`POST /me/field/all`), saved together: everything it set out to do happens, or nothing does. Planting stops at
+  the seeds the player has. Watering waters as many thirsty crops as
+  energy covers, Plot 1 first, and refuses with `too_tired` only when it can't water one. Each harvested slot makes its own abundant roll (FARM-8), and XP is the same as doing each
   slot by hand. A field that changed since it was read refuses with `field_changed`.
   *Why:* one request per slot took about 6 seconds for 10 crops on the phone, and a lost
   connection left the job half done.

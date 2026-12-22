@@ -56,7 +56,7 @@ characters.
 
 ## Screens
 
-- **ANIMAL-9** A building's page: Milk all / Gather all, the stalls or nests (the animal's picture
+- **ANIMAL-9** A building's card: the stalls or nests (the animal's picture
   and name, or "Empty stall" / "Empty nest", and whether it's been done today), and the trough
   (Full or Empty) with Fill. Tapping an animal opens a sheet with Milk / Gather, Rename and Move.
 - **ANIMAL-10** Walter's page has a card per kind, "Build Barn N" and "Build Coop N" (and dog beds,

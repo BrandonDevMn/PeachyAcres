@@ -25,7 +25,8 @@ once a day each dog can go on an adventure and may bring something back.
   *Why it costs energy:* free finds would undercut gathering (agreed 2026-12-19).
   *Note:* the user's tired line ("You need 5 energy…") repeats `adventureEnergy`; change both
   together.
-- **DOG-5** "Send all" sends every dog that hasn't gone today, as far as energy goes.
+- **DOG-5** "Send all" sends every dog that hasn't gone today, only when energy covers them all
+  (DOGUI-3).
 - **DOG-8** An adventure needs a Milk pail, any tier: without one, 409 `no_milk_pail`, "You need a
   milk pail. Daisy has one for you in Peachyville." and nothing is taken. A better one adds to the
   chance (SKILL-10).

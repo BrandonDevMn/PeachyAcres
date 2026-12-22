@@ -46,7 +46,9 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
   const ripe = list.plots.reduce((n, p) => n + p.ripe, 0);
   const plantCount = Math.min(empty, seeds);
   const each = waterCost(items); // FARM-11
-  const waterAllCost = thirsty * each;
+  // FARMUI-4: as many as energy covers.
+  const canWater = Math.min(thirsty, Math.floor(energy / each));
+  const of = (n: number, all: number) => (n < all ? `${n} of ${all}` : `${n}`);
 
   const buy = async () => {
     if (busy) return; setBusy(true);
@@ -85,8 +87,8 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
     setList((now) => now && remember("plots", { ...now, plots: now.plots.map((p) => (p.plot === plot ? { plot, ...countsOf(slots) } : p)) }));
 
   const actions: Array<{ kind: Bulk; label: string; disabled: boolean }> = [
-    { kind: "plant", label: !crop ? "Plant all · Ground frozen" : plantCount === 0 ? (empty === 0 ? "Plant all · No empty slots" : "Plant all · No seeds") : `Plant all · ${plantCount} slots · ${plantCount} seeds`, disabled: locked || plantCount === 0 },
-    { kind: "water", label: thirsty === 0 ? "Water all · Nothing thirsty" : energy < waterAllCost ? `Water all · Need ${waterAllCost - energy} more energy` : `Water all · ${thirsty} crops · ${waterAllCost} energy`, disabled: locked || thirsty === 0 || energy < waterAllCost },
+    { kind: "plant", label: !crop ? "Plant all · Ground frozen" : plantCount === 0 ? (empty === 0 ? "Plant all · No empty slots" : "Plant all · No seeds") : `Plant all · ${of(plantCount, empty)} slots · ${plantCount} seeds`, disabled: locked || plantCount === 0 },
+    { kind: "water", label: thirsty === 0 ? "Water all · Nothing thirsty" : canWater === 0 ? `Water all · Need ${each - energy} more energy` : `Water all · ${of(canWater, thirsty)} crops · ${canWater * each} energy`, disabled: locked || canWater === 0 },
     { kind: "harvest", label: ripe === 0 ? "Harvest all · Nothing ready" : `Harvest all · ${ripe} crops · No energy`, disabled: locked || ripe === 0 },
   ];
 
@@ -95,11 +97,9 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
       {actions.map((a) => <button key={a.kind} type="button" disabled={a.disabled} onClick={() => setAskingBulk(a.kind)} className="min-h-14 rounded-xl bg-peach-600 px-3 py-2 font-semibold text-white disabled:bg-stone-300 disabled:text-stone-600 last:col-span-2">{running === a.kind ? RUNNING[a.kind] : a.label}</button>)}
     </div>
     {message && <p role="status" className="text-center font-semibold text-peach-600">{message}</p>}
-    <div aria-label="Your plots" className="flex flex-col gap-5">
-      {list.plots.map((p) => <section key={p.plot} aria-labelledby={`plot-${p.plot}`} className="rounded-2xl bg-card p-3 shadow-sm">
-        <h2 id={`plot-${p.plot}`} className="mb-3 font-rounded text-lg font-bold">Plot {p.plot}</h2>
-        <FieldScreen reload={revision} given={given[p.plot]} bag={items} onItems={onItems} onSlots={(slots) => counted(p.plot, slots)} plot={p.plot} date={date} energy={energy} farm={farm} showBanner={false} showWaterAll={false} headingId={`plot-${p.plot}`} onStats={onStats} onOffline={onOffline} onGo={onGo} onToast={onToast} />
-      </section>)}
+    {/* FARMUI-11: every plot's two rows, one after the other, as one grid. */}
+    <div aria-label="Your plots" className="flex flex-col gap-1.5 rounded-2xl bg-card p-3 shadow-sm">
+      {list.plots.map((p) => <FieldScreen key={p.plot} inGrid onSay={(m) => { setMessage(m); if (m) onToast?.({ text: m }); }} reload={revision} given={given[p.plot]} bag={items} onItems={onItems} onSlots={(slots) => counted(p.plot, slots)} plot={p.plot} date={date} energy={energy} farm={farm} onStats={onStats} onOffline={onOffline} onGo={onGo} onToast={onToast} />)}
     </div>
     <ul aria-label="Buy land" className="flex flex-col gap-3"><li><MenuItemRow iconSrc={fieldIcon("sprout")} name={`Buy Plot ${next}`} description={short ? `You need ${gold(list.nextPrice)}` : gold(list.nextPrice)} disabled={short || locked} onClick={() => setAskingBuy(true)} /></li></ul>
     {askingBuy && <ConfirmDialog tone="normal" title={`Buy Plot ${next}?`} text={`Buy Plot ${next} for ${gold(list.nextPrice)}?`} confirmLabel="Buy" cancelLabel="Not now" onConfirm={() => { setAskingBuy(false); void buy(); }} onCancel={() => setAskingBuy(false)} />}

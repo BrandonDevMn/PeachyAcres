@@ -150,7 +150,7 @@ describe("GATHER-8, ACT-2, ACT-4, ACT-5, ACT-6: with a better tool", () => {
   });
 });
 
-describe("ACT-2, ACT-3: repeatable activity actions", () => {
+describe("ACT-2: repeatable activity actions", () => {
   it("keeps its size in every state and shows the energy cost", async () => {
     reduceMotion(true);
     activityServer([POLE]);

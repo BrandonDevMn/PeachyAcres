@@ -126,22 +126,11 @@ describe("ANIMAL-4, ANIMAL-10, ANIMAL-12: Daisy sells chickens", () => {
 describe("ANIMAL-9: a coop with chickens", () => {
   const COOP = [coop(1, [hen("h1", "Nugget", { fed: true }), hen("h2", "Peep"), hen("h3", "Pip", { gatheredToday: true })]), coop(2, [])];
 
-  it("nests, Gather all, the egg toast, the trough", async () => {
+  it("nests, no Gather all of its own (ANIMALUI-11), the trough", async () => {
     const props = { onStats: vi.fn(), onItems: vi.fn(), onToast: vi.fn(), onOffline: vi.fn() };
     const posts = server({
       coops: COOP,
       answers: {
-        "POST /api/v1/me/chickens/gatherings": () =>
-          Response.json({
-            coops: [coop(1, [hen("h1", "Nugget", { fed: true, gatheredToday: true }), hen("h2", "Peep", { gatheredToday: true }), hen("h3", "Pip", { gatheredToday: true })]), coop(2, [])],
-            nextCost: COST(3),
-            stats: STATS,
-            items: [{ itemId: "egg", quantity: 1 }],
-            gathered: [
-              { chickenId: "h1", egg: true },
-              { chickenId: "h2", egg: false },
-            ],
-          }),
         "POST /api/v1/me/coops/troughs": () => Response.json({ coops: [coop(1, COOP[0]!.nests, 1), coop(2, [])], nextCost: COST(3), stats: STATS, items: [] }),
       },
     });
@@ -149,13 +138,10 @@ describe("ANIMAL-9: a coop with chickens", () => {
     const nests = await screen.findByRole("list", { name: "Nests" });
     expect(within(nests).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["NuggetFed · ready to gather", "PeepNot fed last night", "PipGathered today", "Nest 4Empty nest"]);
     expect(nests.querySelector("img")?.getAttribute("src")).toBe("/icons/animal-chicken.png");
-    await userEvent.click(screen.getByRole("button", { name: "Gather all (2 energy)" }));
-    expect(await screen.findByText("1 of 2 chickens laid an egg.")).toBeInTheDocument();
-    expect(posts[0]).toEqual({ url: "/api/v1/me/chickens/gatherings", body: { coop: 1 } });
-    expect(props.onToast).toHaveBeenCalledWith({ icon: "/icons/item-egg.png", text: "+1 Egg" });
+    expect(screen.queryByRole("button", { name: /Gather all/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Fill" }));
     expect(await screen.findByText("Full: the chickens eat tonight")).toBeInTheDocument();
-    expect(posts[1]).toEqual({ url: "/api/v1/me/coops/troughs", body: { coop: 1 } });
+    expect(posts[0]).toEqual({ url: "/api/v1/me/coops/troughs", body: { coop: 1 } });
     expect(screen.getByText("Fill takes 1 feed and 1 energy. A fed chicken lays an egg 53% of the time (your Ranching chance).")).toBeInTheDocument();
   });
 

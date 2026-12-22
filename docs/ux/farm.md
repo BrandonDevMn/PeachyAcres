@@ -20,12 +20,14 @@ actions when the page has them, the page's complete content, and an add or buy c
   Every control is at least 44 × 44 points.
 - **FARMUI-4** Bulk-action labels show both the number of targets and the total cost, when they have
   either: “Water all · 14 crops · 14 energy”. A bulk action always remains visible. When there is
-  nothing to do or the full action cannot be afforded, it is disabled and its label states why:
-  “Harvest all · Nothing ready” or “Water all · Need 6 more energy”. On Plots, the labels count an
+  nothing to do or not even one can be afforded, it is disabled and its label states why:
+  “Harvest all · Nothing ready” or “Water all · Need 2 more energy”. On Plots, the labels count an
   individual slot's change at once.
 - **FARMUI-5** Every bulk action asks for confirmation before it changes anything. The confirmation
-  names the complete effect and cost. A confirmed bulk action is all-or-nothing: it is offered only
-  when every eligible target can be processed. Individual actions remain available.
+  names the complete effect and cost. Plant all, Water all, Milk all, Gather all and Fill all
+  troughs do as many as energy, seeds and Feed cover, first plot or building first, and their labels
+  say so: “Water all · 28 of 30 crops · 140 energy”. Individual actions remain available. (Dogs'
+  Send all is all-or-nothing, DOGUI-3.)
 - **FARMUI-6** Add and buy controls are not bulk actions. They appear after all existing page
   content. Existing purchase and construction confirmations remain in force.
 
@@ -44,9 +46,10 @@ actions when the page has them, the page's complete content, and an add or buy c
 - **FARMUI-10** Plots is one consolidated page; there are no separate Plot N pages. Its fixed banner
   shows a farmer hoeing the earth. Under it is one farm-wide action grid: “Plant all”, “Water all”
   and “Harvest all”.
-- **FARMUI-11** Every owned plot is fully expanded on the same page, in plot-number order. Each
-  section is headed “Plot N” with a short status summary. Its 5 × 2 slot grid is always visible.
-  The compact grid must remain readable as the farm grows; the page scrolls normally.
+- **FARMUI-11** Every owned plot's slots are on the same page as one continuous grid, 5 across, in
+  plot-number order: no headings, cards or gaps between plots. Slots are numbered on from the plot
+  before (Plot 2's first is “Slot 11”). VoiceOver still names each plot. The page scrolls normally.
+  Messages show under the farm-wide actions and as a toast.
 - **FARMUI-12** Each slot uses its crop picture (soil, sprout, larger plant after half its days,
   ripe) and one non-colour state cue (DS-18): none when empty; blue drop when it needs water; green
   check when watered; gold star and soft gold ring when ripe. In Winter, empty slots show frosted
@@ -58,12 +61,12 @@ actions when the page has them, the page's complete content, and an add or buy c
   - ripe: “{crop} is ready!” and Harvest.
   The sheet closes after a successful action and the slot changes.
 - **FARMUI-14** “Plant all” targets empty, plantable slots across all owned plots. It uses the
-  current season's seed and plants as many slots as available seeds allow; limited seeds are the
-  intentional exception to the all-or-nothing rule. It fills Plot 1 before Plot 2, and slots in
+  current season's seed and plants as many slots as available seeds allow; with fewer
+  seeds than slots it plants what it can. It fills Plot 1 before Plot 2, and slots in
   numeric order within each plot. It is disabled in Winter or when no seasonal seeds or empty
   plantable slots exist. Its confirmation states the crop, number of slots and seeds consumed.
-- **FARMUI-15** “Water all” targets every crop that needs water across all owned plots. It is
-  disabled unless current energy covers the entire total. Its confirmation states the crop count
+- **FARMUI-15** “Water all” targets every crop that needs water across all owned plots. With
+  less energy than that it waters as many as it can. Its confirmation states the crop count
   and total energy.
 - **FARMUI-16** “Harvest all” targets every ripe crop across all owned plots. It has no energy cost.
   Its confirmation states the ripe-crop count. Results use the normal harvest rules for every

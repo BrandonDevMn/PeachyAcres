@@ -314,11 +314,13 @@ export function fieldRoutes(randomInt: RandomInt) {
     } else if (action === "water") {
       const can = await bestToolIn(c, farmId, "watering-can"); // FARM-11
       if (!can) return apiError(c, 409, "no_watering_can", MESSAGES.no_watering_can);
-      const thirsty = targets(needsWater).map((t) => t.slot);
+      const dry = targets(needsWater).map((t) => t.slot);
+      if (dry.length === 0) return apiError(c, 409, "already_watered", MESSAGES.already_watered);
+      // FARM-10: as many as energy covers, Plot 1 first.
+      const thirsty = dry.slice(0, Math.floor(field.character.energy / can.energyPerGo));
       count = thirsty.length;
-      if (count === 0) return apiError(c, 409, "already_watered", MESSAGES.already_watered);
+      if (count === 0) return apiError(c, 409, "too_tired", MESSAGES.too_tired);
       const cost = count * can.energyPerGo;
-      if (field.character.energy < cost) return apiError(c, 409, "too_tired", MESSAGES.too_tired);
       const slots = JSON.stringify(thirsty);
       statements = [
         claim(count, slots, `${rows(`(last_watered_day is null or last_watered_day < ?4) and watered_days < ${DAYS_TO_RIPEN}`)} = ?5`, cost),

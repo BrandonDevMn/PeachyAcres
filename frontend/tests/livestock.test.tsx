@@ -1,10 +1,10 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BarnView, Cow } from "@shared/types";
 import App from "../src/App";
 import { townTiles } from "./helpers/nav";
-import { BarnScreen, cowState } from "../src/components/BarnsScreen";
+import { BARNS, BarnScreen, ConsolidatedBuildingsScreen, cowState } from "../src/components/BarnsScreen";
 import CowShop from "../src/components/CowShop";
 import { ALL_ICONS } from "../src/icons";
 import { DAISY_COWS, DAISY_GRAZER } from "../src/merchants";
@@ -145,7 +145,7 @@ describe("ANIMAL-9: a barn with cows", () => {
     return { ...props, ...s };
   };
 
-  it("each cow's name and state; empty stalls; the trough; Milk all counts who's left", async () => {
+  it("each cow's name and state; empty stalls; the trough; no Milk all of its own (ANIMALUI-5)", async () => {
     show();
     const stalls = await screen.findByRole("list", { name: "Stalls" });
     expect(within(stalls).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
@@ -155,30 +155,9 @@ describe("ANIMAL-9: a barn with cows", () => {
       "Stall 4Empty stall",
     ]);
     expect(stalls.querySelector("img")?.getAttribute("src")).toBe("/icons/animal-cow.png");
-    expect(screen.getByRole("button", { name: "Milk all (2 energy)" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: /Milk all/ })).not.toBeInTheDocument();
     expect(screen.getByText("Empty")).toBeInTheDocument();
     expect(cowState(cow("x", "X", { fed: true, milkedToday: true }))).toBe("Milked today");
-  });
-
-  it("Milk all: milk, a toast, energy and Bag follow", async () => {
-    const answer = {
-      barns: [barn(1, [cow("c1", "Bessie", { fed: true, milkedToday: true }), cow("c2", "Mabel", { milkedToday: true }), cow("c3", "Dottie", { milkedToday: true })]), barn(2, [])],
-      nextCost: COST,
-      stats: STATS,
-      items: [{ itemId: "milk", quantity: 1 }],
-      milked: [
-        { cowId: "c1", milk: true },
-        { cowId: "c2", milk: false },
-      ],
-    };
-    const p = show({ answers: { "POST /api/v1/me/cows/milkings": () => Response.json(answer) } });
-    await userEvent.click(await screen.findByRole("button", { name: "Milk all (2 energy)" }));
-    expect(await screen.findByText("1 of 2 cows gave milk.")).toBeInTheDocument();
-    expect(p.posts).toEqual([{ url: "/api/v1/me/cows/milkings", body: { barn: 1 } }]);
-    expect(p.onToast).toHaveBeenCalledWith({ icon: "/icons/item-milk.png", text: "+1 Milk" });
-    expect(p.onStats).toHaveBeenCalledWith(STATS);
-    expect(p.onItems).toHaveBeenCalledWith([{ itemId: "milk", quantity: 1 }]);
-    expect(screen.getByRole("button", { name: "Milk all" })).toBeDisabled();
   });
 
   it("one cow's sheet: Milk (no milk this time), Rename, Move", async () => {
@@ -255,12 +234,9 @@ describe("ANIMAL-9: a barn with cows", () => {
     await waitFor(() => expect(p.onOffline).toHaveBeenCalled());
   });
 
-  it("Milk all with nobody left says so; a failed rename and load go offline", async () => {
-    const none = { barns: BARN, nextCost: COST, stats: STATS, items: [], milked: [] };
-    const p = show({ answers: { "POST /api/v1/me/cows/milkings": () => Response.json(none), "POST /api/v1/me/cows/names": () => new Response("", { status: 500 }) } });
-    await userEvent.click(await screen.findByRole("button", { name: "Milk all (2 energy)" }));
-    expect(await screen.findByText("Everyone's been milked today.")).toBeInTheDocument();
-    await userEvent.click(within(screen.getByRole("list", { name: "Stalls" })).getByRole("button", { name: /Mabel/ }));
+  it("a failed rename goes offline", async () => {
+    const p = show({ answers: { "POST /api/v1/me/cows/names": () => new Response("", { status: 500 }) } });
+    await userEvent.click(within(await screen.findByRole("list", { name: "Stalls" })).getByRole("button", { name: /Mabel/ }));
     await userEvent.type(within(screen.getByRole("dialog")).getByLabelText("Name"), " Two");
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save name" }));
     await waitFor(() => expect(p.onOffline).toHaveBeenCalled());
@@ -299,5 +275,79 @@ describe("ANIMAL-11: buying an animal asks first", () => {
     await userEvent.click(screen.getByRole("button", { name: "Buy a cow" }));
     await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Buy" }));
     await waitFor(() => expect(posts).toEqual(["cow"]));
+  });
+});
+
+describe("ANIMALUI-2, ANIMALUI-3, ANIMALUI-4, ANIMALUI-13: the farm-wide buttons do as many as you can pay for", () => {
+  const cows = (n: number, from = 0) => Array.from({ length: n }, (_, i) => cow(`c${from + i}`, `Cow ${from + i}`, { fed: true }));
+  const energy = (current: number) => ({ ...STATS, energy: { current, max: 100 } });
+
+  /** Two barns of cows behind a server that milks as far as energy goes, like the real one. */
+  function farm({ have = 100, feed = 5, pail = true } = {}) {
+    let left = have;
+    let feeds = feed;
+    const barns = [barn(1, cows(4)), barn(2, cows(4, 4))];
+    const items = () => [{ itemId: "feed", quantity: feeds }, ...(pail ? [{ itemId: "iron-milk-pail", quantity: 1 }] : [])];
+    const posts: { url: string; body: { barn: number } }[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.method !== "POST") return Response.json({ barns, nextCost: COST });
+      const body = JSON.parse(String(init.body)) as { barn: number };
+      posts.push({ url, body });
+      const b = barns[body.barn - 1]!;
+      if (url.endsWith("/troughs")) {
+        b.trough = 1; feeds -= 1; left -= 1;
+        return Response.json({ barns, nextCost: COST, stats: energy(left), items: items() });
+      }
+      const milked = b.stalls.filter((s) => s && !s.milkedToday).slice(0, left).map((s) => { s!.milkedToday = true; return { cowId: s!.id, milk: true }; });
+      left -= milked.length;
+      return Response.json({ barns, nextCost: COST, stats: energy(left), items: items(), milked });
+    }));
+    const props = { onStats: vi.fn(), onItems: vi.fn(), onOffline: vi.fn(), onToast: vi.fn(), onWalter: vi.fn() };
+    render(<ConsolidatedBuildingsScreen kind={BARNS} stats={energy(have)} items={items() as never} {...props} />);
+    return { posts, ...props };
+  }
+  const press = async (label: string, confirm: string) => {
+    const button = await screen.findByRole("button", { name: label });
+    await waitFor(() => expect(button).toBeEnabled());
+    await userEvent.click(button);
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: confirm }));
+  };
+
+  it("enough for everyone: every barn", async () => {
+    const f = farm();
+    await press("Milk all · 8 cows · 8 energy", "Milk all");
+    expect(await screen.findByText("8 milks collected.")).toBeInTheDocument();
+    expect(f.posts.map((p) => p.body.barn)).toEqual([1, 2]);
+  });
+
+  it("6 energy for 8 cows: 6 of them, Barn 1 first", async () => {
+    const f = farm({ have: 6 });
+    await press("Milk all · 6 of 8 cows · 6 energy", "Milk all");
+    expect(await screen.findByText("6 milks collected.")).toBeInTheDocument();
+    expect(f.onStats).toHaveBeenLastCalledWith(energy(0));
+  });
+
+  it("3 energy stops after Barn 1; no energy or no pail says why", async () => {
+    const f = farm({ have: 3 });
+    await press("Milk all · 3 of 8 cows · 3 energy", "Milk all");
+    await screen.findByText("3 milks collected.");
+    expect(f.posts).toHaveLength(1);
+    cleanup();
+    farm({ have: 0 });
+    expect(await screen.findByRole("button", { name: "Milk all · Need 1 more energy" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Fill all troughs · Need 1 more energy" })).toBeDisabled();
+    cleanup();
+    farm({ pail: false });
+    expect(await screen.findByRole("button", { name: "Milk all · Need milk pail" })).toBeDisabled();
+  });
+
+  it("1 Feed for 2 troughs fills 1; none says so", async () => {
+    const f = farm({ feed: 1 });
+    await press("Fill all troughs · 1 of 2 troughs · 1 Feed · 1 energy", "Fill all");
+    expect(await screen.findByText("1 trough filled.")).toBeInTheDocument();
+    expect(f.posts).toEqual([{ url: "/api/v1/me/barns/troughs", body: { barn: 1 } }]);
+    cleanup();
+    farm({ feed: 0 });
+    expect(await screen.findByRole("button", { name: "Fill all troughs · Need 1 more Feed" })).toBeDisabled();
   });
 });

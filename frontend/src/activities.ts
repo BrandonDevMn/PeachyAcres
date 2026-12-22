@@ -31,8 +31,6 @@ export interface Activity {
   /** What counts as "in your bag" here, and how it is said (docs/ux/action-screens.md). */
   bag: readonly ItemId[];
   bagWord: string;
-  /** "casts" or "swings", for "{n} casts left today" (docs/ux/action-screens.md). */
-  goes: string;
   /** Who hands out the free starter tool (docs/design/town.md), for the no-tool help (docs/ux/action-screens.md). */
   giver: { page: Page; label: string };
   /** The animation's frames, in order (DS-9). */
@@ -56,7 +54,6 @@ export function fishingAt(pond: Pond): Activity {
     seasonal: pond.fish,
     bag: ["trout", "bloom-bass", "sunburn-trout", "pumpkin-perch", "frostbite-flounder"],
     bagWord: "fish",
-    goes: "casts",
     giver: { page: "gill", label: "Visit Gill" },
     frames: ["cast-1", "cast-2", "cast-3", "cast-4"],
     button: "Cast your line",
@@ -86,7 +83,6 @@ export function miningAt(tunnel: Tunnel): Activity {
     seasonal: tunnel.jewel,
     bag: ["stone", "bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire"],
     bagWord: "stone and jewels",
-    goes: "swings",
     giver: { page: "rocky", label: "Visit Rocky" },
     frames: ["swing-1", "swing-2", "swing-3", "swing-4"],
     button: "Swing your pickaxe",
@@ -118,7 +114,6 @@ export function foragingAt(woodland: Woodland): Activity {
     seasonal: woodland.discovery,
     bag: ["oak-wood", "fairy-truffle", "golden-honeycomb", "royal-acorn", "frostcap-mushroom"],
     bagWord: "wood and finds",
-    goes: "forages",
     giver: { page: "timber", label: "Visit Timber" },
     frames: ["chop-1", "chop-2", "chop-3", "chop-4"],
     button: "Forage",

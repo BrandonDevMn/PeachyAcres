@@ -68,7 +68,7 @@ describe("FARM-10, FARMUI-17: farm-wide actions", () => {
 
   it.each([
     ["Water all", "water", THIRSTY, /^Water all · 20 crops/, "Watering…", "Watered 20 plants"],
-    ["Plant all", "plant", {}, /^Plant all · 3 slots/, "Planting…", "Planted 20 crops"],
+    ["Plant all", "plant", {}, /^Plant all · 3 of 20 slots · 3 seeds/, "Planting…", "Planted 20 crops"],
   ])("%s is one request too", async (action, sent, start, label, doing, toast) => {
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));
@@ -114,5 +114,22 @@ describe("FARMUI-4: the farm-wide labels count a single slot's change at once", 
     expect(await screen.findByRole("button", { name: /^Harvest all · 9 crops/ })).toBeInTheDocument();
     expect(button("Plant all · 1 slots · 1 seeds")).toBeInTheDocument();
     expect(spies.onItems).toHaveBeenCalledWith([{ itemId: "strawberry", quantity: 1 }]);
+  });
+});
+
+describe("FARMUI-15: Water all with less energy than crops", () => {
+  const show = (energy: number, can: string) => {
+    server({ 1: ten(THIRSTY), 2: ten(THIRSTY) }, async () => Response.json({}));
+    render(<PlotsScreen gold={0} items={[{ itemId: can, quantity: 1 }] as InventoryItem[]} date={DATE} energy={energy} onOffline={() => {}} />);
+  };
+
+  it("says how many it can water", async () => {
+    show(52, "watering-can");
+    await waitFor(() => expect(button("Water all · 10 of 20 crops · 50 energy")).toBeEnabled());
+  });
+
+  it("not even one: what's missing", async () => {
+    show(3, "watering-can");
+    expect(await screen.findByRole("button", { name: "Water all · Need 2 more energy" })).toBeDisabled();
   });
 });

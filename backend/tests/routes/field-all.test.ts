@@ -97,13 +97,22 @@ describe("FARM-10: Water all", () => {
     expect(days.results.every((r) => r.d === 3)).toBe(true);
   });
 
-  it("one energy short waters nothing", async () => {
+  it("one energy short waters as many as it can, Plot 1 first", async () => {
     const { cookie, farmId } = await farmer({ items: { "diamond-watering-can": 1 }, energy: 2 });
+    await grow(farmId, [11, 1, 2], 2, 4);
+    const b = await body(await all(cookie, "water"));
+    expect(b).toMatchObject({ slots: 2, stats: { energy: { current: 0 } } });
+    expect(b.plots.map((p) => p.thirsty)).toEqual([0, 1]);
+    expect(await xpOf(farmId)).toBe(2);
+  });
+
+  it("not enough for one crop waters nothing", async () => {
+    const { cookie, farmId } = await farmer({ items: { "gold-watering-can": 1 }, energy: 1 });
     await grow(farmId, [1, 2, 11], 2, 4);
     const res = await all(cookie, "water");
     expect(res.status).toBe(409);
     expect((await body(res)).error?.code).toBe("too_tired");
-    expect([await energyOf(farmId), await xpOf(farmId)]).toEqual([2, 0]);
+    expect([await energyOf(farmId), await xpOf(farmId)]).toEqual([1, 0]);
   });
 
   it("taps at once take the energy and the XP once", async () => {

@@ -58,6 +58,8 @@ const BADGE: Record<SlotState, { glyph: string; className: string } | null> = {
   frozen: { glyph: "❄", className: "bg-sky-100 text-sky-800" },
 };
 
+const storedNumber = (plot: number, slot: number) => (plot - 1) * 10 + slot;
+
 /** What a slot says to VoiceOver. Tapping opens its sheet. */
 function slotLabel(slot: FieldSlot, state: SlotState): string {
   if (state === "frozen") return `Slot ${slot.slot}: frozen`;
@@ -125,8 +127,8 @@ export default function FieldScreen({
   date,
   energy,
   farm,
-  showBanner = true,
-  showWaterAll = true,
+  inGrid = false,
+  onSay,
   headingId = "your-field",
   reload = 0,
   given,
@@ -145,9 +147,10 @@ export default function FieldScreen({
   energy?: number;
   /** Rule 6: the banner's picture and tint. */
   farm?: { name: string; iconId: string };
-  /** Consolidated Plots supplies the page banner and farm-wide actions. */
-  showBanner?: boolean;
-  showWaterAll?: boolean;
+  /** FARMUI-11: only the slots, as two rows of the Plots page's one grid, numbered on from the plot before. */
+  inGrid?: boolean;
+  /** Where a message goes when the page shows it (in the grid it would push the rows apart). */
+  onSay?: (message: string | null) => void;
   headingId?: string;
   /** Changes when the field should be read again in place. */
   reload?: number;
@@ -173,7 +176,10 @@ export default function FieldScreen({
   const each = waterCost(items);
   const tired = energy !== undefined && energy < each;
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setOwnMessage] = useState<string | null>(null);
+  const setMessage = onSay ?? setOwnMessage;
+  /** A slot's number on the page: Plot 2 starts at 11 in the grid. */
+  const numbered = (n: number) => (inGrid ? storedNumber(plot, n) : n);
   const [open, setOpen] = useState<number | null>(null);
   const month = date?.month ?? "sprong";
   const crop = cropFor(month);
@@ -260,9 +266,9 @@ export default function FieldScreen({
   const seeds = crop && items ? (items.find((i) => i.itemId === crop.seed)?.quantity ?? 0) : null;
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
+    <section aria-labelledby={inGrid ? undefined : headingId} aria-label={inGrid ? `Plot ${plot}` : undefined} className="flex flex-col gap-3">
       {/* Rule 6: the farm's banner. */}
-      {showBanner ? <FarmBanner farm={farm} month={month} headingId={headingId} /> : null}
+      {!inGrid ? <FarmBanner farm={farm} month={month} headingId={headingId} /> : null}
 
       {slots === null ? (
         <div aria-busy="true" aria-label="Loading your field" className="grid grid-cols-5 gap-1.5">
@@ -280,7 +286,7 @@ export default function FieldScreen({
                 <button
                   type="button"
                   disabled={busy || !fresh}
-                  aria-label={slotLabel(slot, state)}
+                  aria-label={slotLabel({ ...slot, slot: numbered(slot.slot) }, state)}
                   aria-haspopup="dialog"
                   data-state={state}
                   onClick={() => setOpen(slot.slot)}
@@ -306,7 +312,7 @@ export default function FieldScreen({
       )}
 
       {/* Rule 9: Water all, saying how many. */}
-      {showWaterAll && <button
+      {!inGrid && <button
         type="button"
         disabled={busy || !fresh || thirsty === 0 || tired}
         aria-label={thirsty === 0 ? "Nothing needs water" : `Water all, ${needs(thirsty)}, ${each} energy each`}
@@ -322,10 +328,12 @@ export default function FieldScreen({
           </>
         )}
       </button>}
-      {showWaterAll && tired && thirsty > 0 && <p className="text-center text-sm text-bark/80">{NO_ENERGY}</p>}
-      <p role="status" className="min-h-6 text-center text-sm font-semibold text-bark/80">
-        {message}
-      </p>
+      {!inGrid && tired && thirsty > 0 && <p className="text-center text-sm text-bark/80">{NO_ENERGY}</p>}
+      {!inGrid && (
+        <p role="status" className="min-h-6 text-center text-sm font-semibold text-bark/80">
+          {message}
+        </p>
+      )}
 
       {/* Rule 8: the slot's sheet. */}
       {openSlot && (
@@ -347,7 +355,7 @@ export default function FieldScreen({
                 {state === "frozen" ? (
                   <>
                     <h2 id="slot-sheet-title" className="font-rounded text-xl font-bold">
-                      Slot {openSlot.slot} is frozen
+                      Slot {numbered(openSlot.slot)} is frozen
                     </h2>
                     <p>The ground is frozen until Spring.</p>
                     <button type="button" onClick={goTo("pond")} className={secondary}>

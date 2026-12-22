@@ -14,8 +14,7 @@ the button, then what you found and what you carry. Built to be tapped over and 
 - **ACT-2** The activity stage is followed by the button, one size in every state: "Cast your line" / "Swing your pickaxe" /
   "Forage", with "{energy} energy" (the cost with the tool in use, GATHER-8) under the label, and "Casting…" / "Swinging…" while it
   works. Only one go at a time.
-- **ACT-3** Under it: "{n} casts left today" (swings, forages), where n is energy ÷ that cost,
-  rounded down.
+(ACT-3 is retired: how many goes are left.)
 - **ACT-4** The latest find, once there has been a go on this visit: the item's picture, name and
   "×{n}"; the place's own find also says "Seasonal find!" in orchard green and the card glows once
   (no glow with Reduce Motion). A miss says "Nothing bit. Try again." / "Just dust. Try again." /

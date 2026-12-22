@@ -244,7 +244,6 @@ export function BuildingScreen({
   }
 
   const animals = view.slots.filter((s): s is Animal => s !== null);
-  const toCollect = animals.filter((a) => !a.done).length;
   const open = animals.find((a) => a.id === openId) ?? null;
   const roomIn = list.filter((b) => b.n !== n && filled(b.slots) < b.slots.length).map((b) => b.n);
   const primary = "min-h-11 min-w-11 rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
@@ -282,9 +281,6 @@ export function BuildingScreen({
 
   return (
     <div className="flex flex-col gap-4">
-      <button type="button" disabled={locked || toCollect === 0} onClick={() => void run(() => kind.collectEvery(n), collected)} className={`${primary} w-full`}>
-        {toCollect === 0 ? kind.collectAll : `${kind.collectAll} (${toCollect} energy)`}
-      </button>
       {message && (
         <p role="status" className="text-center font-semibold text-peach-600">
           {message}
@@ -466,36 +462,46 @@ export function ConsolidatedBuildingsScreen({ kind, stats, items, chance, onStat
   const energy = stats?.energy.current ?? 0;
   const feed = items?.find((i) => i.itemId === "feed")?.quantity ?? 0;
   const pail = bestTool("milk-pail", (items ?? []).map((i) => i.itemId)) !== null;
-  const collectCost = toCollect * A.collectEnergy;
-  const fillEnergy = emptyTroughs * A.fillEnergy;
-  const fillFeed = emptyTroughs * A.troughFeed;
-  const collectLabel = toCollect === 0 ? `${kind.collectAll} · Nothing ready` : !pail ? `${kind.collectAll} · Need milk pail` : energy < collectCost ? `${kind.collectAll} · Need ${collectCost - energy} more energy` : `${kind.collectAll} · ${toCollect} ${kind.animalPlural} · ${collectCost} energy`;
-  const fillLabel = emptyTroughs === 0 ? "Fill all troughs · Already full" : feed < fillFeed ? `Fill all troughs · Need ${fillFeed - feed} more Feed` : energy < fillEnergy ? `Fill all troughs · Need ${fillEnergy - energy} more energy` : `Fill all troughs · ${emptyTroughs} troughs · ${fillFeed} Feed · ${fillEnergy} energy`;
+  // ANIMALUI-2: each does as many as the player can pay for, and says so before the tap.
+  const canCollect = Math.min(toCollect, Math.floor(energy / A.collectEnergy));
+  const canFill = Math.min(emptyTroughs, Math.floor(feed / A.troughFeed), Math.floor(energy / A.fillEnergy));
+  const of = (n: number, all: number) => (n < all ? `${n} of ${all}` : `${n}`);
+  const collectLabel =
+    toCollect === 0 ? `${kind.collectAll} · Nothing ready`
+    : !pail ? `${kind.collectAll} · Need milk pail`
+    : canCollect === 0 ? `${kind.collectAll} · Need ${A.collectEnergy - energy} more energy`
+    : `${kind.collectAll} · ${of(canCollect, toCollect)} ${kind.animalPlural} · ${canCollect * A.collectEnergy} energy`;
+  const fillLabel =
+    emptyTroughs === 0 ? "Fill all troughs · Already full"
+    : feed < A.troughFeed ? `Fill all troughs · Need ${A.troughFeed - feed} more Feed`
+    : canFill === 0 ? `Fill all troughs · Need ${A.fillEnergy - energy} more energy`
+    : `Fill all troughs · ${of(canFill, emptyTroughs)} troughs · ${canFill * A.troughFeed} Feed · ${canFill * A.fillEnergy} energy`;
 
   const run = async (action: "collect" | "fill") => {
     setAsking(null); setBusy(true); setMessage(null);
     try {
-      let lastStats: PlayerStats | undefined; let lastItems: InventoryItem[] | undefined; let products = 0;
+      let lastStats: PlayerStats | undefined; let lastItems: InventoryItem[] | undefined; let products = 0; let left = action === "collect" ? canCollect : canFill;
       for (const building of list) {
+        if (left <= 0) break;
         if (action === "collect" && building.slots.some((a) => a && !a.done)) {
           const answer = await kind.collectEvery(building.n); if (answer.kind === "refused") throw new Error(answer.message);
-          const done = answer.answer as Collected; lastStats = done.stats; lastItems = done.items; products += done.got.filter((g) => g.yes).length;
+          const done = answer.answer as Collected; lastStats = done.stats; lastItems = done.items; products += done.got.filter((g) => g.yes).length; left -= done.got.length;
         }
         if (action === "fill" && building.trough === 0) {
           const answer = await kind.fill(building.n); if (answer.kind === "refused") throw new Error(answer.message);
-          lastStats = answer.answer.stats; lastItems = answer.answer.items;
+          lastStats = answer.answer.stats; lastItems = answer.answer.items; left -= 1;
         }
       }
       if (lastStats) onStats?.(lastStats); if (lastItems) onItems?.(lastItems);
-      setMessage(action === "collect" ? `${products} ${kind.productName.toLowerCase()}${products === 1 ? "" : "s"} collected.` : `${emptyTroughs} trough${emptyTroughs === 1 ? "" : "s"} filled.`);
+      setMessage(action === "collect" ? `${products} ${kind.productName.toLowerCase()}${products === 1 ? "" : "s"} collected.` : `${canFill} trough${canFill === 1 ? "" : "s"} filled.`);
       await load(); setRevision((n) => n + 1); setBusy(false);
     } catch (error) { setMessage(error instanceof Error ? error.message : "That farm job could not finish."); await load(); setRevision((n) => n + 1); setBusy(false); }
   };
 
   return <div className="flex flex-col gap-4">
     <div aria-label={`Farm-wide ${kind.plural} actions`} className="grid grid-cols-2 gap-2">
-      <button type="button" disabled={busy || !fresh || toCollect === 0 || !pail || energy < collectCost} onClick={() => setAsking("collect")} className={`${actionPrimary} min-h-14`}>{collectLabel}</button>
-      <button type="button" disabled={busy || !fresh || emptyTroughs === 0 || feed < fillFeed || energy < fillEnergy} onClick={() => setAsking("fill")} className={`${actionPrimary} min-h-14`}>{fillLabel}</button>
+      <button type="button" disabled={busy || !fresh || canCollect === 0 || !pail} onClick={() => setAsking("collect")} className={`${actionPrimary} min-h-14`}>{collectLabel}</button>
+      <button type="button" disabled={busy || !fresh || canFill === 0} onClick={() => setAsking("fill")} className={`${actionPrimary} min-h-14`}>{fillLabel}</button>
     </div>
     {message && <p role="status" className="text-center font-semibold text-peach-600">{message}</p>}
     {list.length === 0 ? <p className="text-center text-stone-600">{kind.none}</p> : list.map((b) => <section key={b.n} aria-labelledby={`${kind.Single}-${b.n}`} className="rounded-2xl bg-peach-100/40 p-3"><h2 id={`${kind.Single}-${b.n}`} className="mb-3 font-rounded text-lg font-bold">{kind.Single} {b.n}</h2><BuildingScreen reload={revision} kind={kind} n={b.n} chance={chance} onStats={onStats} onItems={onItems} onOffline={onOffline} onToast={onToast} /></section>)}

@@ -12,18 +12,19 @@ visible on one page; farm-wide shortcuts sit above the individual controls.
 - **ANIMALUI-1** Barns is titled above a 120-point, artwork-only detailed pixel-art banner showing
   a farmer filling a feeding trough.
 - **ANIMALUI-2** The farm-wide actions are “Milk all cows” and “Fill all troughs”. Their labels show
-  eligible targets and total energy, Feed or both. Both remain visible, require confirmation and
-  are disabled with the reason in the label when there is nothing to do or the entire action
-  cannot be afforded.
-- **ANIMALUI-3** “Milk all cows” targets every cow not yet milked today across every barn. It is
-  enabled only when the Milk pail exists and energy covers every target. Its confirmation states
+  eligible targets and total energy, Feed or both. Both remain visible, require confirmation, do as
+  many as the player can pay for (“Milk all · 10 of 12 cows · 10 energy”), and are disabled with the
+  reason in the label when there is nothing to do or not even one can be afforded.
+- **ANIMALUI-3** “Milk all cows” targets every cow not yet milked today across every barn. It
+  needs a Milk pail, and goes barn by barn as far as energy goes. Its confirmation states
   the cow count and total energy. Normal fed-state, Ranching chance, XP and product rolls still
   apply independently to every cow.
-- **ANIMALUI-4** “Fill all troughs” targets every empty barn trough. It is enabled only when Feed
-  and energy cover every target. Its confirmation states the trough count, Feed and total energy.
+- **ANIMALUI-4** “Fill all troughs” targets every empty barn trough. It goes barn by barn as
+  far as Feed and energy go. Its confirmation states the trough count, Feed and total energy.
 - **ANIMALUI-5** Every barn is fully expanded in numeric order. Its card shows “Barn N”, all stalls
   and the trough. Tapping a cow keeps its existing Milk, Rename and Move sheet. The trough keeps
-  its individual Fill control. Farm-wide actions do not replace individual controls.
+  its individual Fill control. A barn has no Milk all of its own: one cow at a time, or
+  every barn from the top.
 - **ANIMALUI-6** “Add Barn” is the final control after every barn. It opens Walter’s shop rather
   than constructing directly; Walter continues to show the next cost and own the build
   confirmation.
@@ -33,15 +34,14 @@ visible on one page; farm-wide shortcuts sit above the individual controls.
 - **ANIMALUI-7** Coops is titled above a 120-point, artwork-only detailed pixel-art banner showing
   a farmer gathering eggs.
 - **ANIMALUI-8** The farm-wide actions are “Gather all eggs” and “Fill all troughs”, following the
-  same stable, confirmed, all-or-nothing availability rules as Barns.
+  same confirmed, as-many-as-you-can rules as Barns.
 - **ANIMALUI-9** “Gather all eggs” targets every chicken not yet gathered from today across every
-  coop. It is enabled only when the Milk pail exists and energy covers every target. Normal
+  coop. It needs a Milk pail, and goes coop by coop as far as energy goes. Normal
   fed-state, Ranching chance, XP and egg rolls still apply independently.
-- **ANIMALUI-10** “Fill all troughs” targets every empty coop trough and requires enough Feed and
-  energy for all of them before it is enabled.
+- **ANIMALUI-10** “Fill all troughs” targets every empty coop trough, as far as Feed and energy go.
 - **ANIMALUI-11** Every coop is fully expanded in numeric order. Its card shows “Coop N”, all nests
-  and the trough. Tapping a chicken keeps its Gather, Rename and Move sheet. Every trough keeps its
-  individual Fill control.
+  and the trough. Tapping a chicken keeps its Gather, Rename and Move sheet. A coop
+  has no Gather all of its own. Every trough keeps its individual Fill control.
 - **ANIMALUI-12** “Add Coop” is the final control and opens Walter’s shop; it does not construct
   directly.
 
