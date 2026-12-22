@@ -37,7 +37,7 @@ Blackjack, Solitaire and [Hay There](hay-there.md). Small stakes, quick plays.
 
 - **CASINO-9** A new game costs no Gold and `balance.casino.solitaireEnergy` energy, taken when it
   starts. A win pays `solitaireWinGold` Gold. Giving up or losing costs nothing more.
-- **CASINO-10** Klondike with one 52-card deck, shuffled fairly: seven columns of 1 to 7 cards, the last
+- **CASINO-10** Klondike with one shuffled 52-card deck (CASINO-16): seven columns of 1 to 7 cards, the last
   one face up, and the other 24 in the deck. Columns build down in alternating colours; any face-up
   run moves together; only a king, or a run from one, fills an empty column; a face-down card turns
   over when it's uncovered. Each ace starts a pile in the next free place; piles build by suit from
@@ -57,6 +57,12 @@ Blackjack, Solitaire and [Hay There](hay-there.md). Small stakes, quick plays.
   again when the page next opens.
   *Why the phone is trusted here and in Hay There (HAY-7), and nowhere else:* a call a move would use up the rate limit
   (BE-15), and the user isn't worried about cheating at these stakes (2026-12-22).
+- **CASINO-16** Every game dealt can be won. Before a game is paid for, the phone shuffles fairly and looks
+  for one way to win, playing by the same rules; a shuffle it finds none for within `SEARCH_LIMIT`
+  positions is thrown away and it shuffles again (`src/solitaireDeal.ts`). Leaving while it looks costs
+  nothing. Being winnable doesn't make a game easy, and a wrong move can still lose it.
+  *Note:* it also throws away some that could be won but are hard to solve, so deals are slightly kinder
+  than a real deck's even among the winnable.
 
 ## Screens
 
@@ -67,6 +73,9 @@ Blackjack, Solitaire and [Hay There](hay-there.md). Small stakes, quick plays.
   drawn cards fanned out with only the top one playable, and the deck in the right corner under the
   thumb. The columns run from 1 card on the left to 7 on the right. Face-down cards show the user's
   peach card back (`/games/card-back.png`).
+- **CASINO-17** A deal that takes longer than `SLOW_DEAL_MS` shows a floating pop-up with Hay There's hen
+  flapping and "Finding you a game that can be won…" until the cards are out. It can't be tapped away.
+  With Reduce Motion she holds still. Most deals are too quick to see her.
 
 - **CASINO-8** Lola's page greets you; its Games tab lists Slots, Blackjack, Solitaire and Hay There with their cost; each
   opens its own page, with Back to The Lucky Peach. After each spin or hand Lola says one of her

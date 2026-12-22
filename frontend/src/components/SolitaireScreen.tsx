@@ -6,9 +6,11 @@ import { getInventory, startSolitaire, winSolitaire } from "../api";
 import { LOLA } from "../casino";
 import { GAME_PICTURES, itemIcon } from "../icons";
 import { randomBelow } from "../random";
-import { type CardNo, type From, type Game, type Move, type To, cardOf, isWon, play, saveGame, savedGame, shuffled, suitOf, tableOf, taken } from "../solitaire";
+import { type CardNo, type From, type Game, type Move, type To, cardOf, isWon, play, saveGame, savedGame, suitOf, tableOf, taken } from "../solitaire";
+import { findDeck } from "../solitaireDeal";
 import { RANK_NAME, SUIT, SUIT_NAME } from "./cards";
 import ConfirmDialog from "./ConfirmDialog";
+import DealingPopup from "./DealingPopup";
 import type { Toast } from "./Toasts";
 
 // Solitaire at The Lucky Peach, docs/design/casino.md (CASINO-9 to CASINO-15). Only a new game and a
@@ -56,6 +58,10 @@ const DRAG_FROM = 8;
 /** How long a wrong drop takes to slide back. */
 export const SLIDE_BACK_MS = 180;
 
+/** A deal longer than this shows the hen (CASINO-17), who then stays long enough to be seen. */
+export const SLOW_DEAL_MS = 400;
+export const HEN_STAYS_MS = 700;
+
 type Box = Pick<DOMRect, "left" | "right" | "top" | "bottom">;
 /** How much two boxes overlap. */
 export const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
@@ -77,6 +83,7 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
   const [busy, setBusy] = useState(false);
   const [paid, setPaid] = useState(false);
   const [asking, setAsking] = useState(false);
+  const [slow, setSlow] = useState(false);
   const alive = useRef(true);
   const claiming = useRef<string | null>(null);
 
@@ -136,20 +143,39 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
   const start = async () => {
     if (busy) return;
     setBusy(true);
+    let shownAt: number | null = null;
+    const timer = window.setTimeout(() => {
+      shownAt = performance.now();
+      if (alive.current) setSlow(true);
+    }, SLOW_DEAL_MS);
+    const henLeaves = async () => {
+      window.clearTimeout(timer);
+      if (shownAt === null) return;
+      await new Promise((r) => window.setTimeout(r, Math.max(0, shownAt! + HEN_STAYS_MS - performance.now())));
+      if (alive.current) setSlow(false);
+    };
     try {
+      // CASINO-16: the cards first, so leaving while they're looked for costs nothing.
+      const deck = await findDeck(randomBelow, () => !alive.current);
+      if (!deck) return window.clearTimeout(timer);
       const answer = await startSolitaire();
       if (answer.kind === "ok") {
-        const next: Game = { id: answer.result.gameId, deck: shuffled(randomBelow), moves: [] };
+        const next: Game = { id: answer.result.gameId, deck, moves: [] };
         saveGame(farmer, next); // it's paid for, even if the page has closed
         onStats(answer.result.stats);
+        await henLeaves();
         if (!alive.current) return;
         setGame(next);
         setPicked(null);
         setPaid(false);
         setLine(null);
-      } else if (alive.current) setLine(LOLA.tired);
+      } else {
+        await henLeaves();
+        if (alive.current) setLine(LOLA.tired);
+      }
       if (alive.current) setBusy(false);
     } catch {
+      window.clearTimeout(timer);
       if (alive.current) onOffline();
     }
   };
@@ -179,6 +205,7 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
         </p>
         {startButton("Deal")}
         {says(tired && !busy ? LOLA.tired : line)}
+        {slow && <DealingPopup />}
       </div>
     );
 
@@ -419,6 +446,7 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
         </div>
       )}
       {tired && (!won || paid) && <p className="text-center text-sm font-semibold text-bark/80">A new game costs {C.solitaireEnergy} energy. Sleep at your farm to fill it up.</p>}
+      {slow && <DealingPopup />}
       {asking && (
         <ConfirmDialog
           title="Start a new game?"

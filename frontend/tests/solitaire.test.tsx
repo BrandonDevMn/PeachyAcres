@@ -3,15 +3,17 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { LOLA } from "../src/casino";
-import SolitaireScreen, { overlap } from "../src/components/SolitaireScreen";
+import SolitaireScreen, { HEN_STAYS_MS, SLOW_DEAL_MS, overlap } from "../src/components/SolitaireScreen";
 import { GAME_PICTURES, TOWN_BANNERS } from "../src/icons";
 import { randomBelow } from "../src/random";
 import { type Game, type Move, type Table, deal, isWon, play, rankOf, renameSavedGame, saveGame, savedGame, shuffled, suitOf, tableOf, taken } from "../src/solitaire";
+import { asMoves, findDeck, search, winnableDeck } from "../src/solitaireDeal";
 import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/casino.md, "Solitaire" (the app; the server's side is in backend casino.test.ts).
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
+vi.setConfig({ testTimeout: 30_000 }); // a deal looks for a way to win, slowly under coverage
 beforeEach(() => window.localStorage.clear());
 
 const SPADES = 0, HEARTS = 13, CLUBS = 26; // + rank, ace is 0
@@ -187,7 +189,7 @@ describe("CASINO-9, CASINO-13: a whole game on screen", () => {
     const r = render(<SolitaireScreen {...p} />);
     expect(screen.getByText(/win 10 Gold/)).toBeInTheDocument();
     await userEvent.click(button(/^Deal/));
-    await screen.findByRole("list", { name: "Columns" });
+    await screen.findByRole("list", { name: "Columns" }, { timeout: 10_000 });
     expect(p.onStats).toHaveBeenCalledWith(STATS);
     expect(screen.getAllByTestId("face-down")).toHaveLength(21);
     expect(button("Deck, 24 left")).toBeInTheDocument();
@@ -215,7 +217,7 @@ describe("CASINO-9, CASINO-13: a whole game on screen", () => {
     expect(savedGame("Wren")).toBeNull();
     expect(screen.queryByRole("button", { name: "Undo" })).not.toBeInTheDocument();
     await userEvent.click(button(/^Play again/));
-    expect(await screen.findByRole("button", { name: "Undo" })).toBeDisabled();
+    expect(await screen.findByRole("button", { name: "Undo" }, { timeout: 10_000 })).toBeDisabled();
   });
 
   it("a claim that didn't get through is made again; one already paid just shows the Bag", async () => {
@@ -242,13 +244,13 @@ describe("CASINO-9, CASINO-13: a whole game on screen", () => {
     server({ [START]: () => Response.json({ error: { code: "too_tired", message: "x" } }, { status: 409 }) });
     const r2 = render(<SolitaireScreen {...props()} />);
     await userEvent.click(button(/^Deal/));
-    await waitFor(() => expect(says()).toHaveTextContent(LOLA.tired));
+    await waitFor(() => expect(says()).toHaveTextContent(LOLA.tired), { timeout: 10_000 });
     r2.unmount();
     server({ [START]: () => new Response("", { status: 500 }) });
     const p = props();
     render(<SolitaireScreen {...p} />);
     await userEvent.click(button(/^Deal/));
-    await waitFor(() => expect(p.onOffline).toHaveBeenCalled());
+    await waitFor(() => expect(p.onOffline).toHaveBeenCalled(), { timeout: 10_000 });
   });
 });
 
@@ -334,7 +336,7 @@ describe("CASINO-11, CASINO-14: tapping, undo and New game", () => {
     expect(savedGame("Wren")!.id).toBe("hand");
     await userEvent.click(button("New game"));
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "New game" }));
-    await waitFor(() => expect(savedGame("Wren")!.id).toMatch(/^new-/));
+    await waitFor(() => expect(savedGame("Wren")!.id).toMatch(/^new-/), { timeout: 10_000 });
     expect(p.onStats).toHaveBeenCalledWith(STATS);
   });
 
@@ -443,5 +445,82 @@ describe("CASINO-11: dragging", () => {
   it("overlap measures how much of two boxes is shared", () => {
     expect(overlap(box(0, 0, 50, 70), box(25, 35, 50, 70))).toBe(25 * 35);
     expect(overlap(box(0, 0, 50, 70), box(60, 0, 50, 70))).toBe(0);
+  });
+});
+
+describe("CASINO-16: every game dealt can be won", () => {
+  const seed = (n: number) => (below: number) => Math.floor(((n = (n * 1103515245 + 12345) % 2147483648) / 2147483648) * below);
+  const run = <T,>(g: Generator<void, T>): T => {
+    for (;;) {
+      const r = g.next();
+      if (r.done) return r.value;
+    }
+  };
+
+  it("20 deals, each with a way to win that the real rules allow, and none alike", () => {
+    const decks = Array.from({ length: 20 }, (_, i) => run(winnableDeck(seed(i + 1))));
+    for (const deck of decks) {
+      expect(new Set(deck).size).toBe(52);
+      const moves = asMoves(deck, run(search(deck))!)!;
+      expect(isWon(tableOf({ deck, moves })!)).toBe(true);
+    }
+    expect(new Set(decks.map((d) => d.join())).size).toBe(20);
+  }, 60_000);
+
+  it("a shuffle that can't be won is thrown away", () => {
+    // Every ace is face down under cards that can't move: red and black sixes to kings of nothing that fits.
+    const lost = [HEARTS + 12, 0, SPADES + 12, 13, 26, CLUBS + 12, 39, 1, 14, 38];
+    const deck = [...lost, ...Array.from({ length: 52 }, (_, i) => i).filter((c) => !lost.includes(c))];
+    const answer = run(search(deck));
+    if (answer) expect(asMoves(deck, answer)).not.toBeNull(); // if the search says yes, it must be true
+    expect(run(search(shuffled(seed(3)), 1))).toBeNull(); // out of positions: given up on
+    const never = shuffled(seed(1));
+    expect(asMoves(never, [{ from: 0, count: 1, card: never[0]!, to: 0 }])).toBeNull(); // an answer the rules refuse
+    expect(asMoves(never, [{ from: -1, count: 1, card: never[0]!, to: -1 }])).toBeNull(); // a card that isn't in the deck
+    expect(asMoves(never, [])).toBeNull(); // not won yet
+  });
+
+  it("leaving while it looks stops it, and nothing was paid", async () => {
+    expect(await findDeck(randomBelow, () => true)).toBeNull();
+    const calls = server({ [START]: started });
+    const r = render(<SolitaireScreen {...props()} />);
+    fireEvent.click(button(/^Deal/));
+    r.unmount();
+    await act(() => new Promise((done) => setTimeout(done, 60)));
+    expect(calls.length).toBeLessThanOrEqual(1); // only if it was found before the page closed
+    expect(calls.length === 1).toBe(savedGame("Wren") !== null); // and then the game is kept
+  });
+});
+
+describe("CASINO-17: the hen", () => {
+  it("shows while a deal is slow, stays long enough to be seen, then goes", async () => {
+    let answer = (_: Response) => {};
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((r) => (answer = r))));
+    render(<SolitaireScreen {...props()} />);
+    fireEvent.click(button(/^Deal/));
+    expect(screen.queryByTestId("dealing")).not.toBeInTheDocument();
+    const hen = await screen.findByTestId("dealing", undefined, { timeout: SLOW_DEAL_MS + 2000 });
+    const shown = performance.now();
+    expect(within(hen).getByRole("status")).toHaveTextContent("Finding you a game that can be won…");
+    expect([...hen.querySelectorAll("img")].map((i) => i.getAttribute("src"))).toEqual(["/icons/anim-hen-2.png", "/icons/anim-hen-1.png"]);
+    await waitFor(() => expect(fetch).toHaveBeenCalled(), { timeout: 10_000 });
+    answer(started());
+    await screen.findByRole("list", { name: "Columns" }, { timeout: 3000 });
+    expect(performance.now() - shown).toBeGreaterThan(HEN_STAYS_MS - 100);
+    expect(screen.queryByTestId("dealing")).not.toBeInTheDocument();
+  });
+
+  it("a quick deal doesn't show her", async () => {
+    server({ [START]: started });
+    render(<SolitaireScreen {...props()} />);
+    const before = performance.now();
+    let seen = false;
+    fireEvent.click(button(/^Deal/));
+    while (!screen.queryByRole("list", { name: "Columns" })) {
+      seen ||= !!screen.queryByTestId("dealing");
+      await act(() => new Promise((r) => setTimeout(r, 5)));
+    }
+    if (performance.now() - before < SLOW_DEAL_MS) expect(seen).toBe(false);
+    expect(screen.queryByTestId("dealing")).not.toBeInTheDocument();
   });
 });

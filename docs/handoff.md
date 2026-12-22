@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-22 (after change 091). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-22 (after change 092). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -67,12 +67,14 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   top row runs piles, drawn cards, deck, and it has the user's card back (CASINO-10, CASINO-11,
   CASINO-15; Blackjack still has the plain back); Hay There at The Lucky Peach (HAY; migration 0028, a
   new table only). Hay There's speeds and gaps are Claude's picks, to tune once the user has played.
+- Change 092 shipped: solitaire only deals games the phone has found a way to win (CASINO-16), with the
+  flapping hen when a deal is slow (CASINO-17). No API or migration change.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
 - **From changes 090 and 091** (2026-12-22): on the phone only: dragging solitaire cards follows the finger and
-  the page doesn't scroll with it; Hay There is smooth and flaps at once; whether it's too easy or too
+  the page doesn't scroll with it (the user, after playing: "solitaire feels great now"); Hay There is smooth and flaps at once; whether it's too easy or too
   hard. Screenshots of both mid-game.
 
 - **From changes 087 to 089** (2026-12-22): screenshots of the launcher's bottom, Dice after a roll, the Life
