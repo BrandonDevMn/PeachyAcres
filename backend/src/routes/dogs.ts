@@ -11,7 +11,8 @@ import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import { NAME_PROBLEM_TEXT, cleanName, nameProblem } from "../shared/names";
 import type { Dog, DogCoat, DogsResponse } from "../shared/types";
-import { bestToolIn, statColumns } from "./energy-action";
+import { statColumns } from "./energy-action";
+import { breakIfSpent, hasUses, needTool, toolsAfter, wear } from "./tools";
 import { progressAfter, totalXp, xpStatement } from "./skills";
 
 // Cavaliers, docs/design/dogs.md, at /api/v1/me/dogs. Walter builds the beds, Daisy sells
@@ -211,8 +212,8 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
     return c.json({ ...view(after), stats: toStats(statColumns(after.character), c.get("realMonth")), items: await backpack(c, farmId) });
   });
 
-  // Rule 4: one dog, or every dog that hasn't gone today. A send-all starts only when the farm has
-  // enough energy for the complete group. Per dog: mark it gone, then spend energy, grant XP, and
+  // Rule 4: one dog, or every dog that hasn't gone today. A send-all sends as many as energy and
+  // the Milk pail cover. Per dog: mark it gone, then spend energy, grant XP, and
   // award any find only for a dog this request marked.
   routes.post("/adventures", async (c) => {
     const input = await body(c);
@@ -231,12 +232,11 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
       targets = farm.dogs.filter((d) => d.adventure_day !== farm.today);
     }
     // DOG-8: dogs only set off with a Milk pail, any tier; a better one finds more often.
-    const pail = await bestToolIn(c, farmId, "milk-pail");
-    if (!pail) return apiError(c, 409, "no_milk_pail", NO_PAIL);
-    const energyNeeded = targets.length * ADVENTURE_ENERGY;
-    if (targets.length && farm.character.energy! < (one === undefined ? energyNeeded : ADVENTURE_ENERGY)) {
-      return apiError(c, 409, "too_tired", one === undefined ? `You need ${energyNeeded} energy to send every ready dog.` : TOO_TIRED);
-    }
+    const pail = await needTool(c, farmId, "milk-pail", "no_milk_pail", NO_PAIL);
+    if (pail instanceof Response) return pail;
+    if (targets.length && farm.character.energy! < ADVENTURE_ENERGY) return apiError(c, 409, "too_tired", TOO_TIRED);
+    // DOG-5: as many as energy and the pail cover, bed 1 first.
+    targets = targets.slice(0, Math.min(pail.usesLeft, Math.floor(farm.character.energy! / ADVENTURE_ENERGY)));
 
     const before = await totalXp(c, farmId, "ranching");
     const mark = randomToken();
@@ -246,8 +246,9 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
       return [
         c.env.DB.prepare(
           `update dogs set adventure_day = ?4, adventure_mark = ?3 where id = ?2 and farm_id = ?1 and (adventure_day is null or adventure_day < ?4)
-             and (select energy from characters where farm_id = ?1) >= ?5`,
+             and (select energy from characters where farm_id = ?1) >= ?5 and ${hasUses(pail)}`,
         ).bind(farmId, row.id, mark, farm.today, ADVENTURE_ENERGY),
+        wear(c, farmId, pail, 1, mine, row.id, mark),
         c.env.DB.prepare(`update characters set energy = energy - ?4 where farm_id = ?1 and ${mine}`).bind(farmId, row.id, mark, ADVENTURE_ENERGY),
         xpStatement(c, farmId, "ranching", "exists (select 1 from dogs where id = ?3 and farm_id = ?1 and adventure_mark = ?4)", row.id, mark),
         ...(found
@@ -260,7 +261,7 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
           : []),
       ];
     });
-    if (statements.length) await c.env.DB.batch(statements);
+    if (statements.length) await c.env.DB.batch([...statements, ...breakIfSpent(c, farmId, pail)]);
     const marked = new Set(
       (await c.env.DB.prepare("select id from dogs where farm_id = ? and adventure_mark = ?").bind(farmId, mark).all<{ id: string }>()).results.map((r) => r.id),
     );
@@ -274,6 +275,7 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
       items: await backpack(c, farmId),
       adventures,
       ...progress,
+      ...(await toolsAfter(c, farmId, pail)),
     });
   });
 

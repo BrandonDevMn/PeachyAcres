@@ -1,4 +1,4 @@
-import { bestTool, toolsOf } from "@shared/tools";
+import { bestTool, ownedTools, toolsOf } from "@shared/tools";
 import type { InventoryItem } from "@shared/items";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -18,17 +18,17 @@ describe("TOWNUI-4: what each tool does, in its shop", () => {
   it("Wooden and Diamond of each kind", () => {
     const lines = (["pickaxe", "watering-can", "sword", "milk-pail"] as const).map((k) => [toolLine(toolsOf(k)[0]!), toolLine(toolsOf(k)[4]!)]);
     expect(lines).toEqual([
-      ["10 energy, finds 1", "6 energy, finds 1 to 5, +20% chance"],
-      ["5 energy a crop", "1 energy a crop, +20% abundant harvests"],
-      ["Hits for 2 to 5", "Hits for 6 to 9, +20% to run away"],
-      ["For milk, eggs and dog adventures", "+20% milk, eggs and dog finds"],
+      ["10 energy, finds 1, lasts 100 uses", "6 energy, finds 1 to 5, +20% chance, lasts 300 uses"],
+      ["5 energy a crop, lasts 100 uses", "1 energy a crop, +20% abundant harvests, lasts 300 uses"],
+      ["Hits for 2 to 5, lasts 100 uses", "Hits for 6 to 9, +20% to run away, lasts 300 uses"],
+      ["For milk, eggs and dog adventures, lasts 100 uses", "+20% milk, eggs and dog finds, lasts 300 uses"],
     ]);
   });
 });
 
-describe("FARM-11: the cost on the field is the best can's", () => {
+describe("FARM-11: the cost on the field is the can's in use", () => {
   it("5 with a Wooden one or an unknown Bag, 2 with a Gold one", () => {
-    expect([waterCost(null), waterCost(items("watering-can")), waterCost(items("watering-can", "gold-watering-can"))]).toEqual([5, 5, 2]);
+    expect([waterCost(null), waterCost(ownedTools(items("watering-can"))), waterCost(ownedTools(items("watering-can", "gold-watering-can")))]).toEqual([5, 5, 2]);
     expect(bestTool("watering-can", [])).toBeNull();
   });
 });

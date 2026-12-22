@@ -7,12 +7,14 @@ import { dateOf } from "../game/calendar";
 import type { RandomInt } from "../game/character";
 import { forageOutcome, forageRefusal, rollForage, woodlandOf } from "../game/foraging";
 import { rollAmount } from "../game/tools";
+import { pickOne } from "../shared/tools";
+import { toolInUse, toolsAfter } from "./tools";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import { battleCheck, maybeStartBattle } from "./battle";
 import { MONTH_NAMES } from "../shared/months";
 import type { ForageResponse } from "../shared/types";
-import { bestToolIn, spendEnergyAndAdd, statColumns } from "./energy-action";
+import { spendEnergyAndAdd, statColumns } from "./energy-action";
 import { progressAfter, totalXp } from "./skills";
 import { stageAfter } from "./stages";
 import { levelOf } from "../game/skills";
@@ -42,10 +44,12 @@ export function foragingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =
     // docs/design/combat.md: no gathering during a battle.
     const blocked = await battleCheck(c, farmId);
     if (blocked) return blocked;
-    const axe = await bestToolIn(c, farmId, "axe"); // GATHER-8
+    const held = await toolInUse(c, farmId, "axe"); // GATHER-8
+    const axe = held === "none_picked" ? null : held;
     const month = dateOf(character.dayCount).month;
     const refusal = forageRefusal({ woodland, month, axe, energy: character.energy });
     if (refusal === "out_of_season") return apiError(c, 409, refusal, `This woodland is closed until ${MONTH_NAMES[woodland.month]}.`);
+    if (held === "none_picked") return apiError(c, 409, "no_tool_picked", pickOne("axe"));
     if (refusal === "no_axe" || !axe) return apiError(c, 409, "no_axe", NO_AXE);
     if (refusal === "too_tired") return apiError(c, 409, "too_tired", tooTiredToForage(axe.energyPerGo));
 
@@ -54,14 +58,14 @@ export function foragingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =
     const amount = () => rollAmount(randomInt, axe); // GATHER-9
     const found = forageOutcome(woodland, d10, c.get("realMonth"), amount);
     // COMBAT-1: only a go that finds nothing can meet a monster (the energy is spent once).
-    const started = found ? null : await maybeStartBattle(c, farmId, "foraging", woodland.id, axe.energyPerGo, battleInt, now);
+    const started = found ? null : await maybeStartBattle(c, farmId, "foraging", woodland.id, axe, battleInt, now);
     if (started instanceof Response) return started;
-    if (started) return c.json({ roll: 0, d10: null, find: null, stats: started.stats, battle: started.battle, ...(await progressAfter(c, farmId, "foraging", before)) } satisfies ForageResponse);
+    if (started) return c.json({ roll: 0, d10: null, find: null, stats: started.stats, battle: started.battle, ...(await progressAfter(c, farmId, "foraging", before)), ...(await toolsAfter(c, farmId, axe)) } satisfies ForageResponse);
 
     // Rule 5: the find and the energy are saved together (see energy-action.ts).
-    const updated = await spendEnergyAndAdd(c, farmId, axe.energyPerGo, found, "foraging");
+    const updated = await spendEnergyAndAdd(c, farmId, axe, found, "foraging");
     if (!updated) return apiError(c, 409, "too_tired", tooTiredToForage(axe.energyPerGo));
-    const body: ForageResponse = { roll: d100, d10, find: found, stats: toStats(statColumns(updated), c.get("realMonth")), ...(await progressAfter(c, farmId, "foraging", before)), ...stageAfter("foraging", updated) };
+    const body: ForageResponse = { roll: d100, d10, find: found, stats: toStats(statColumns(updated), c.get("realMonth")), ...(await progressAfter(c, farmId, "foraging", before)), ...(await toolsAfter(c, farmId, axe)), ...stageAfter("foraging", updated) };
     return c.json(body);
   });
 

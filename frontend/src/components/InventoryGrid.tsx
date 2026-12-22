@@ -4,6 +4,8 @@ import { getMerchant, takeInventory } from "../api";
 import { itemIcon } from "../icons";
 import { CATEGORIES, CATEGORY_NAME, type Category, buyerOf, categoryOf, originOf } from "../itemInfo";
 import type { Page } from "../menus";
+import { useMyTools } from "../myTools";
+import { UsesBar, usesText } from "./ToolCard";
 import Sheet from "./Sheet";
 
 // The Bag, docs/ux/bag-and-you.md (BAG-2 to BAG-4).
@@ -45,6 +47,9 @@ export default function InventoryGrid({
       cancelled = true;
     };
   }, [onOffline]);
+
+  // BAG-4: each tool of the open one's tier, with its uses left.
+  const tools = (useMyTools(items) ?? []).filter((t) => t.itemId === open?.itemId);
 
   const show = (item: InventoryItem) => {
     setOpen(item);
@@ -123,6 +128,19 @@ export default function InventoryGrid({
               </h2>
               <p className="text-sm font-semibold text-bark/70">{CATEGORY_NAME[categoryOf(open.itemId)!]}</p>
               <p data-testid="item-origin">{originOf(open.itemId)}</p>
+              {tools.length > 0 && (
+                <ul aria-label="Each one" className="flex max-h-[35vh] w-full flex-col gap-2 overflow-y-auto text-left">
+                  {tools.map((t) => (
+                    <li key={`${t.id}-${t.inUse}`} className="rounded-xl bg-card px-3 py-2 text-sm shadow-sm ring-1 ring-bark/10">
+                      <span className="flex justify-between gap-2">
+                        <span className="font-semibold">{usesText(t)}{t.count > 1 ? ` ×${t.count}` : ""}</span>
+                        {t.inUse && <span className="font-semibold text-orchard">In use</span>}
+                      </span>
+                      <UsesBar tool={t} />
+                    </li>
+                  ))}
+                </ul>
+              )}
               {buyer && price !== null && (
                 <p data-testid="item-price" className="font-semibold">
                   {price === undefined ? "Asking the shop…" : `${BUYER_NAME[buyer]} pays ${price} Gold each`}

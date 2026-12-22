@@ -27,7 +27,7 @@ part of the game.
     played; right now: a battle (enemy, its health and theirs), an open Blackjack hand (both
     totals), unread letters;
   - Bag: add or remove any item, or a medal by colour and tier, 1 to `MAX_ADMIN_CHANGE` at a time;
-    removing more than they have removes what's there, never below 0. Removals ask first ("Remove 5
+    removing more than they have removes what's there, never below 0. A tool added is new; the most worn go first. Removals ask first ("Remove 5
     Trout from SunnyPeach42?"); adds don't;
   - Skills: each skill's level, XP into the level and chance;
   - Farm: every plot's slots (empty, or the crop: ripe, watered today or thirsty);

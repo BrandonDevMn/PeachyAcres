@@ -54,6 +54,7 @@ describe("GATHER-6: a forage takes its energy and adds the find together", () =>
       skill: { skill: "foraging", level: 1, xp: 1, xpToNext: 10, chance: 50, leveledUp: false }, // docs/design/skills.md
       characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md
       stage: { skill: "foraging", world: 1, stage: 1, catches: 1, needed: 10, movedUp: false }, // docs/design/stages.md
+      tools: [{ itemId: "axe", id: expect.any(String), usesLeft: 99, count: 1, inUse: true }], // docs/design/skills.md
     });
     expect(await state(farmId)).toEqual({ energy: 90, "oak-wood": 1 });
   });

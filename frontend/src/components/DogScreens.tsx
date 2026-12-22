@@ -1,6 +1,5 @@
 import type { InventoryItem } from "@shared/items";
 import { itemName } from "@shared/items";
-import { bestTool } from "@shared/tools";
 import { balance } from "@shared/balance";
 import type { AdventureResponse, Dog, DogCoat, DogsResponse, PlayerStats } from "@shared/types";
 import { useEffect, useState } from "react";
@@ -8,6 +7,8 @@ import { buyDog, fillDogTrough, getDogs, getInventory, nameDog, sendAllDogs, sen
 import { ADVENTURE_ENERGY, COAT_NAME, DOGS_SAY, DOG_PRICE, dogPicture, fill, sleepingPicture } from "../dogs";
 import { dogBedIcon, dogIcon, itemIcon } from "../icons";
 import { known, remember } from "../known";
+import { inUse, ownsAny, useMyTools } from "../myTools";
+import ToolCard from "./ToolCard";
 import NameField, { typedNameError } from "./NameField";
 import ConfirmDialog from "./ConfirmDialog";
 import Sheet from "./Sheet";
@@ -137,7 +138,7 @@ export function DogsScreen({
   stats: PlayerStats | undefined;
   /** The Bag, for DOG-8's Milk pail; unknown leaves it to the server. */
   items?: InventoryItem[] | null;
-  /** The Ranching chance with the best Milk pail, if known (ANIMAL-13). */
+  /** The Ranching chance with the Milk pail in use, if known (ANIMAL-13). */
   chance?: number;
   onStats: (stats: PlayerStats) => void;
   onItems?: (items: InventoryItem[]) => void;
@@ -165,6 +166,7 @@ export function DogsScreen({
     if (dogs) remember("dogs", dogs);
   }, [dogs]);
   const locked = busy || !fresh;
+  const tools = useMyTools(items);
 
   if (!dogs) {
     return (
@@ -178,11 +180,14 @@ export function DogsScreen({
   const waiting = all.filter((d) => !d.wentToday);
   const energy = stats?.energy.current ?? 0;
   const tired = energy < ADVENTURE_ENERGY;
-  const noPail = items !== null && bestTool("milk-pail", items.map((i) => i.itemId)) === null;
-  const allCost = waiting.length * ADVENTURE_ENERGY;
-  const shortAll = energy < allCost;
+  const noPail = ownsAny("milk-pail", tools) === false;
+  const pail = inUse("milk-pail", tools);
+  const unpicked = tools !== null && !noPail && !pail;
+  // DOG-5: as many as energy and the pail in use cover, bed 1 first.
+  const going = waiting.slice(0, Math.min(pail?.usesLeft ?? (tools ? 0 : waiting.length), Math.floor(energy / ADVENTURE_ENERGY)));
+  const allCost = going.length * ADVENTURE_ENERGY;
   const open = all.find((d) => d.id === openId) ?? null;
-  const unfed = waiting.filter((d) => !d.fed).length;
+  const unfed = going.filter((d) => !d.fed).length;
   // DOGUI-10: as many troughs as the Feed and energy cover, like barns (ANIMALUI-4).
   const empty = all.filter((d) => !d.trough);
   const feed = items?.find((i) => i.itemId === "feed")?.quantity ?? 0;
@@ -255,8 +260,8 @@ export function DogsScreen({
 
   return (
     <div className="flex flex-col gap-3">
-      <button type="button" disabled={locked || waiting.length === 0 || shortAll || noPail} onClick={() => setAskingAll(true)} className={primary}>
-        {waiting.length === 0 && all.length > 0 ? "Send all · Everyone's been out today" : noPail ? "Send all · Need milk pail" : shortAll ? `Send all · Need ${allCost - energy} more energy` : `Send all · ${waiting.length} dogs · ${allCost} energy`}
+      <button type="button" disabled={locked || going.length === 0} onClick={() => setAskingAll(true)} className={primary}>
+        {waiting.length === 0 && all.length > 0 ? "Send all · Everyone's been out today" : noPail ? "Send all · Need milk pail" : unpicked ? "Send all · Pick a milk pail" : waiting.length > 0 && going.length === 0 ? `Send all · Need ${ADVENTURE_ENERGY - energy} more energy` : `Send all · ${going.length < waiting.length ? `${going.length} of ` : ""}${waiting.length} dogs · ${allCost} energy`}
       </button>
       <button type="button" disabled={locked || canFill === 0} onClick={() => setAskingFill(true)} className={primary}>{fillLabel}</button>
       {lines.length > 0 && (
@@ -272,6 +277,7 @@ export function DogsScreen({
           {onDaisy && <button type="button" onClick={onDaisy} className={secondary}>Visit Daisy</button>}
         </div>
       )}
+      {all.length > 0 && <ToolCard kind="milk-pail" items={items} noTool={NO_PAIL} onOffline={onOffline} />}
       {dogs.beds.length === 0 && <p role="status" className="text-center text-stone-600">No dog beds yet.</p>}
       <ul aria-label="Dog beds" className="grid grid-cols-2 gap-2">
         {dogs.beds.map(({ bed, dog }) => (
@@ -326,7 +332,7 @@ export function DogsScreen({
         <ConfirmDialog
           tone="normal"
           title="Send all dogs on adventures?"
-          text={`Send ${waiting.length} ${waiting.length === 1 ? "dog" : "dogs"} for ${allCost} energy?${unfed > 0 ? ` ${unfed} ${unfed === 1 ? "wasn't" : "weren't"} fed and won't find anything.` : ""}`}
+          text={`Send ${going.length}${going.length < waiting.length ? ` of ${waiting.length}` : ""} ${waiting.length === 1 ? "dog" : "dogs"} for ${allCost} energy?${unfed > 0 ? ` ${unfed} ${unfed === 1 ? "wasn't" : "weren't"} fed and won't find anything.` : ""}`}
           confirmLabel="Send all"
           cancelLabel="Not now"
           onConfirm={() => { setAskingAll(false); void send(sendAllDogs); }}
@@ -362,7 +368,7 @@ export function DogsScreen({
               </div>
               <button
                 type="button"
-                disabled={locked || open.wentToday || tired || noPail}
+                disabled={locked || open.wentToday || tired || noPail || unpicked}
                 onClick={() => {
                   close();
                   void send(() => sendDog(open.id));

@@ -21,13 +21,17 @@ the button, then what you found and what you carry. Built to be tapped over and 
   (no glow with Reduce Motion). A miss says "Nothing bit. Try again." / "Just dust. Try again." /
   "Just leaves. Try again." During the next go the last find stays, dimmed to half, until the new
   result replaces it. A find also shows a toast ("+{n} Oak Wood", DS-11).
-- **ACT-5** What you carry, one line each: "Tool: Iron Pickaxe" (the one in use) or "Tool: none";
-  "In your bag: {n} fish" / "{n} stone and jewels" / "{n} wood and finds", which counts up after a
-  find. Tapping the tool opens "Your tools": the tiers you own, the best marked "In use", and "Your
-  best one is always used."
+- **ACT-5** "Currently using": the picture and name of the tool in use, "142 of 200 uses left" and a bar
+  (terracotta for the last fifth). Tapping it opens "Your tools" (DS-10): every tool of that kind you
+  own, best tier first, each with its uses left, new ones of a tier together ("×2"), and the one in use
+  marked. Tapping one puts it in use (SKILL-13) and closes the popup. What you carry is read aloud:
+  "In your bag: {n} fish" / "{n} stone and jewels" / "{n} wood and finds".
+- **ACT-10** The same card and popup (`ToolCard.tsx`) are on Plots (Watering can), Barns, Coops and
+  Kennels (Milk pail) and the battle screen (Sword).
 - **ACT-6** When you can't act (DS-14): less energy than the tool costs, "You're out of energy. Sleep at your farm to
   fill it up." with "Go to your farm"; no tool, "You need a fishing pole. Gill Netter gives your
-  first one free." with "Visit Gill" (Rocky and the pickaxe, Timber and the axe). A server refusal
+  first one free." with "Visit Gill" (Rocky and the pickaxe, Timber and the axe); some but none in use,
+  "Pick a fishing pole to use." with "Your tools", which opens the popup. A server refusal
   shows its message.
 - **ACT-7** Dice and roll numbers never show on screen: the server sends them, the screen shows the
   animation and the result.

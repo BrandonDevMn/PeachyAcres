@@ -51,7 +51,7 @@ export function resolveTurn(
   action: "attack" | "run",
   r: RandomInt,
   combatLevel = 1,
-  /** The best Sword, or null with none (then only Run). */
+  /** The Sword in use, or null without one (then only Run). */
   sword: Pick<Tool, "attackBonus" | "bonus"> | null = null,
 ): TurnResult {
   const events: BattleEvent[] = [];

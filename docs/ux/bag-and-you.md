@@ -20,7 +20,7 @@ skills, and your name and picture.
 - **BAG-4** Tapping a tile opens a sheet (DS-10): the picture, name, how many, its category, where
   it comes from, and, for items someone buys, that shop's price read when the sheet opens ("Gill
   pays 5 Gold each") with a button to that shop. No price if the read fails or the shop doesn't
-  list it; tools show no price. No made-up descriptions or rarity.
+  list it; tools show no price, but each one's uses left, with the one in use marked. No made-up descriptions or rarity.
 - **BAG-5** If the backpack can't be read, the offline screen shows; with the database down, the
   closed message.
 

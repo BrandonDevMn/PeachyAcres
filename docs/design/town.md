@@ -50,16 +50,17 @@ your first tools. Prices live only on the server.
 
 ## Buying
 
-- **TOWN-4** A starter tool is free and only for a player who has none: another is 409
+- **TOWN-4** A starter tool is free and only for a player who has no tool of its kind, in any tier:
+  another is 409
   `already_have` ("You already have one."); something this person doesn't sell is 400
-  `not_for_sale`. Two requests at once never give two (one `insert … on conflict do nothing`).
+  `not_for_sale`. Two requests at once never give two (one statement).
 - **TOWN-5** Priced things (seeds, feed) are bought 1 to `balance.shops.maxPurchase` at a time; the
   Gold is taken in the same write (409 `not_enough_gold` if short). Only what they stock this
   month can be bought (Petunia's seeds follow the season).
 - **TOWN-7** The better tools (SKILL-10) cost `balance.shops.toolPrices`, and Swords and Milk pails
   `balance.shops.smallToolPrices`. Every tier is on
-  sale from the start, in any order, to anyone with the Gold. A player can have one of each:
-  another is 409 `already_have`. The Gold and the tool move in one write, so two requests at once
+  sale from the start, in any order, to anyone with the Gold. A player can buy any
+  number of them, one at a time, each at full durability (SKILL-11). The Gold and the tool move in one write, so two requests at once
   never charge twice. Older tools stay in the Bag.
 
 ## What they say (`frontend/src/merchants.ts`)

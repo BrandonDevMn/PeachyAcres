@@ -4,6 +4,7 @@ import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
 import { inventory } from "../db/schema";
 import { inventoryView } from "../game/inventory";
+import { toolsNow } from "./tools";
 import type { InventoryResponse } from "../shared/types";
 
 // Inventory, docs/design/items.md. Read only for now; the server owns every amount.
@@ -16,7 +17,7 @@ export function inventoryRoutes() {
       .select({ itemId: inventory.itemId, quantity: inventory.quantity })
       .from(inventory)
       .where(eq(inventory.farmId, c.get("farmId")));
-    const body: InventoryResponse = { items: inventoryView(rows) };
+    const body: InventoryResponse = { items: inventoryView(rows), tools: await toolsNow(c, c.get("farmId")) };
     return c.json(body);
   });
 

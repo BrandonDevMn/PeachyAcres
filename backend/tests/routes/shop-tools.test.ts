@@ -32,7 +32,7 @@ describe("TOWN-4: taking the starter when you have none", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     const body = (await res.json()) as { items: unknown };
-    expect(body).toEqual({ itemId, quantity: 1, goldSpent: 0, items: body.items });
+    expect(body).toEqual({ itemId, quantity: 1, goldSpent: 0, items: body.items, tools: [{ itemId, id: null, usesLeft: 100, count: 1, inUse: true }] });
     expect(await backpack(farmId)).toEqual({ gold: 10, [itemId]: 1 });
   });
 });
@@ -44,6 +44,13 @@ describe("TOWN-4: you can't take another", () => {
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({ error: { code: "already_have", message: "You already have one." } });
     expect(await backpack(farmId)).toEqual({ gold: 10, pickaxe: 1 });
+  });
+
+  it("any tier of that tool counts; another kind doesn't", async () => {
+    const { cookie, farmId } = await farmWith({ "diamond-pickaxe": 1, axe: 1 });
+    expect((await call(app, "POST", "/api/v1/me/rocky/purchases", cookie, { itemId: "pickaxe" })).status).toBe(409);
+    await env.DB.prepare("delete from inventory where farm_id = ? and item_id = 'diamond-pickaxe'").bind(farmId).run();
+    expect((await call(app, "POST", "/api/v1/me/rocky/purchases", cookie, { itemId: "pickaxe" })).status).toBe(200);
   });
 });
 

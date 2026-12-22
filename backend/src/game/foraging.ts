@@ -41,7 +41,7 @@ export function forageRefusal({
 }: {
   woodland: Woodland;
   month: Month;
-  /** The best one they have. */
+  /** The one in use. */
   axe: Tool | null;
   energy: number;
 }): ForageRefusal | null {

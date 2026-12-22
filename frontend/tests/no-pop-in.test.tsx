@@ -23,7 +23,7 @@ const ANSWERS: Record<string, unknown> = {
   "/me/character": { character: { userName: "SunnyPeach42", iconId: "fox", date: { dayCount: 3, year: 1, month: "sprong", day: 4 }, stats: { energy: { current: 50, max: 100 }, health: { current: 10, max: 10 } } } },
   "/me/farm": { farm: { name: "Bramble Farm", iconId: "cottage" } },
   "/health": { ok: true, db: true },
-  "/me/inventory": { items: [{ itemId: "milk-pail", quantity: 1 }] },
+  "/me/inventory": { items: [{ itemId: "milk-pail", quantity: 1 }, { itemId: "watering-can", quantity: 1 }] },
   "/me/battle": { battle: null },
   "/me/plots": { plots: [{ plot: 1, ripe: 10, thirsty: 0, growing: 0, empty: 0 }], nextPrice: 250 },
   "/me/barns": { barns: [{ barn: 1, trough: 0, stalls: [cow, null, null, null] }] },

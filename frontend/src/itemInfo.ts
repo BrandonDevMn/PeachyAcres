@@ -48,7 +48,7 @@ export function toolLine(tool: Tool): string {
     sword: [`Hits for ${1 + tool.attackBonus} to ${balance.combat.attackDie + tool.attackBonus}`, plus("to run away")],
     "milk-pail": [plus("milk, eggs and dog finds") ?? "For milk, eggs and dog adventures"],
   };
-  return lines[tool.kind].filter(Boolean).join(", ");
+  return [...lines[tool.kind], `lasts ${tool.durability} uses`].filter(Boolean).join(", ");
 }
 const upTo = (die: number) => (die > 1 ? `1 to ${die}` : "1");
 

@@ -108,6 +108,9 @@ apart, rate limits, sign-in, and the gotchas that cost time.
   twice. Examples: `routes/field.ts`, `routes/barns.ts`, `routes/merchant.ts`.
 - **In a batch that takes items, delete the emptied stacks before subtracting.**
   Subtract-then-delete once removed a whole stack.
+- **A tool's wear is part of the action** (`routes/tools.ts`): `needTool` finds the one in use, the
+  action's first condition includes `hasUses`, `wear` takes the uses and `breakIfSpent` goes last. For an
+  action with no mark of its own, `wearFirst` runs first and leaves one (`worn`).
 - **SQLite can't change a CHECK constraint** without rebuilding the table, which breaks BE-9.
   Check constraints before designing a migration; add a table instead (`plot_slots` exists
   because `field_slots` has `CHECK (slot BETWEEN 1 AND 10)`).

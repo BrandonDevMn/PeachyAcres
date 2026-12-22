@@ -1,52 +1,48 @@
 import type { Context } from "hono";
-import type { AuthEnv } from "../auth/session";
+import { type AuthEnv, randomToken } from "../auth/session";
 import type { InventoryItem } from "../shared/items";
-import { type Tool, type ToolKind, bestTool, toolsOf } from "../shared/tools";
 import type { StageSkill } from "../shared/types";
 import { catchStatement } from "./stages";
 import { xpStatement } from "./skills";
+import { type HeldTool, breakIfSpent, wearFirst, worn } from "./tools";
 
-// Spend energy and maybe add an item, saved together: fishing (docs/design/gathering.md) and mining (docs/design/gathering.md).
-// Both statements carry the same "energy >= cost" condition and run in one D1 batch
-// (one transaction), so either both happen or neither does, and two actions at once can never
-// take energy below 0. Returns the character's row after (with stage_catches on a find, docs/design/stages.md), or
-// null if there wasn't enough energy.
+// Spend energy, wear the tool and maybe add an item, saved together: fishing, mining and foraging
+// (docs/design/gathering.md). The tool's wear goes first in the D1 batch (one transaction), only with
+// the energy and a use there, and leaves a mark every other statement checks: so it all happens or none
+// of it does, and two actions at once never take energy or uses below 0. Returns the character's row
+// after (with stage_catches on a find, docs/design/stages.md), or null if there wasn't enough.
 export async function spendEnergyAndAdd(
   c: Context<AuthEnv>,
   farmId: string,
-  cost: number,
+  held: HeldTool,
   item: InventoryItem | null,
-  /** docs/design/skills.md: the skill this try earns 1 XP in, with the same energy condition. */
+  /** docs/design/skills.md: the skill this try earns 1 XP in, with the same condition. */
   skill: StageSkill,
 ): Promise<Record<string, number> | null> {
-  const statements = [];
-  statements.push(xpStatement(c, farmId, skill, "exists (select 1 from characters where farm_id = ?1 and energy >= ?3)", cost));
+  const cost = held.energyPerGo;
+  const mark = randomToken();
+  const statements = [
+    wearFirst(c, farmId, held, mark, "exists (select 1 from characters where farm_id = ?1 and energy >= ?3)", cost),
+    xpStatement(c, farmId, skill, worn(held, "?3"), mark),
+  ];
   if (item) {
-    statements.push(catchStatement(c, farmId, skill, cost)); // STAGE-2, second: read back below
+    statements.push(catchStatement(c, farmId, skill, worn(held, "?3"), mark)); // STAGE-2, third: read back below
     statements.push(
       c.env.DB.prepare(
-        `insert into inventory (farm_id, item_id, quantity)
-           select farm_id, ?, ? from characters where farm_id = ? and energy >= ?
+        `insert into inventory (farm_id, item_id, quantity) select ?1, ?3, ?4 where ${worn(held, "?2")}
          on conflict (farm_id, item_id) do update set quantity = quantity + excluded.quantity`,
-      ).bind(item.itemId, item.quantity, farmId, cost),
+      ).bind(farmId, mark, item.itemId, item.quantity),
     );
   }
+  const energyAt = statements.length;
   statements.push(
-    c.env.DB.prepare("update characters set energy = energy - ? where farm_id = ? and energy >= ? returning *").bind(cost, farmId, cost),
+    c.env.DB.prepare(`update characters set energy = energy - ?3 where farm_id = ?1 and ${worn(held, "?2")} returning *`).bind(farmId, mark, cost),
+    ...breakIfSpent(c, farmId, held),
   );
   const results = await c.env.DB.batch<Record<string, number>>(statements);
-  const row = results.at(-1)!.results[0];
+  const row = results[energyAt]!.results[0];
   if (!row) return null;
-  return item ? { ...row, stage_catches: results[1]!.results[0]!.catches! } : row;
-}
-
-/** GATHER-8: the best tool of a kind in the farm's backpack, or null with none. */
-export async function bestToolIn(c: Context<AuthEnv>, farmId: string, kind: ToolKind): Promise<Tool | null> {
-  const ids = toolsOf(kind).map((t) => t.itemId);
-  const rows = await c.env.DB.prepare(`select item_id from inventory where farm_id = ? and quantity >= 1 and item_id in (${ids.map(() => "?").join(", ")})`)
-    .bind(farmId, ...ids)
-    .all<{ item_id: string }>();
-  return bestTool(kind, rows.results.map((r) => r.item_id));
+  return item ? { ...row, stage_catches: results[2]!.results[0]!.catches! } : row;
 }
 
 /** The stats columns of a returned row, for toStats(). */

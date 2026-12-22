@@ -6,7 +6,10 @@ import { type ReactNode, useEffect, useState } from "react";
 import { type GuildAnswer, createGuild, getGuild, getGuildProfile, getGuilds, joinGuild, leaveGuild, moveChest, newGuildCode, removeMember } from "../api";
 import { BUDDY } from "../guilds";
 import { characterIcon, farmIcon, itemIcon, personIcon } from "../icons";
+import type { OwnedTool } from "@shared/tools";
+import { useMyTools } from "../myTools";
 import { SKILL_NAME, skillIcon } from "../skills";
+import { UsesBar, usesText } from "./ToolCard";
 import ConfirmDialog from "./ConfirmDialog";
 import MenuItemRow from "./MenuItemRow";
 import NameField, { typedNameError } from "./NameField";
@@ -230,6 +233,46 @@ function MoveSheet({ item, move, busy, onMove, onClosed }: { item: InventoryItem
   );
 }
 
+/** GUILDUI-7: which of these tools to move; each keeps its uses left. */
+function MoveToolSheet({ item, move, tools, busy, onMove, onClosed }: { item: InventoryItem; move: "put" | "take"; tools: OwnedTool[]; busy: boolean; onMove: (toolId: string | null) => Promise<void>; onClosed: () => void }) {
+  return (
+    <Sheet labelledBy="move-tool-title" onClosed={onClosed}>
+      {(close) => (
+        <div className="flex flex-col gap-3 text-left">
+          <h2 id="move-tool-title" className="font-rounded text-xl font-bold">
+            {move === "put" ? "Put in" : "Take out"} which {itemName(item.itemId)}?
+          </h2>
+          <ul aria-label="Which one" className="flex max-h-[50vh] flex-col gap-2 overflow-y-auto p-1">
+            {tools.map((t) => (
+              <li key={`${t.id}-${t.inUse}`}>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={async () => {
+                    await onMove(t.id);
+                    close();
+                  }}
+                  className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-card p-3 text-left shadow-sm ring-1 ring-bark/10 active:bg-peach-100"
+                >
+                  <img src={itemIcon(t.itemId)} alt="" width={40} height={40} className="h-10 w-10 rounded-xl bg-peach-100" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold">{usesText(t)}{t.count > 1 ? ` ×${t.count}` : ""}</span>
+                    <UsesBar tool={t} />
+                  </span>
+                  {t.inUse && <span className="shrink-0 text-sm font-semibold text-orchard">In use</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={close} className="min-h-11 w-full rounded-xl px-6 font-semibold text-bark/70">
+            Not now
+          </button>
+        </div>
+      )}
+    </Sheet>
+  );
+}
+
 /** GUILDUI-3 to GUILDUI-5: one guild: its members, the master's code, the chest, and leaving. */
 export function GuildScreen({ guildId, bag, onMember, onLeft, onItems, onOffline, onToast }: Common & { guildId: string; bag: InventoryItem[] | null; onMember: (member: { id: string; name: string }) => void; onLeft: () => void }) {
   const [guild, setGuild] = useState<GuildView | null>(null);
@@ -250,6 +293,7 @@ export function GuildScreen({ guildId, bag, onMember, onLeft, onItems, onOffline
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per guild
   }, [guildId]);
 
+  const myTools = useMyTools(bag);
   if (!guild) return <Waiting>Knocking on the clubhouse door…</Waiting>;
 
   /** Runs one action; a refusal shows the server's words and reads the guild again. */
@@ -269,9 +313,9 @@ export function GuildScreen({ guildId, bag, onMember, onLeft, onItems, onOffline
       onOffline();
     }
   };
-  const move = (item: InventoryItem, way: "put" | "take", n: number) =>
+  const move = (item: InventoryItem, way: "put" | "take", n: number, toolId?: string | null) =>
     run(
-      () => moveChest(guild.id, way, item.itemId, n),
+      () => moveChest(guild.id, way, item.itemId, n, toolId),
       ({ guild: now, items }) => {
         setGuild(now);
         onItems?.(items);
@@ -287,7 +331,8 @@ export function GuildScreen({ guildId, bag, onMember, onLeft, onItems, onOffline
     }
   };
   const alone = guild.members.length === 1;
-  const mine = (bag ?? []).filter((i) => i.quantity > 0);
+  // GUILD-9: Wooden tools can't go in.
+  const mine = (bag ?? []).filter((i) => i.quantity > 0 && toolInfo(i.itemId)?.tier !== "wooden");
 
   return (
     <div className="flex flex-col gap-4">
@@ -379,7 +424,17 @@ export function GuildScreen({ guildId, bag, onMember, onLeft, onItems, onOffline
           )}
         </Sheet>
       )}
-      {moving && <MoveSheet item={moving.item} move={moving.move} busy={busy} onMove={(n) => move(moving.item, moving.move, n)} onClosed={() => setMoving(null)} />}
+      {moving && toolInfo(moving.item.itemId) && (
+        <MoveToolSheet
+          item={moving.item}
+          move={moving.move}
+          tools={((moving.move === "put" ? myTools : guild.chestTools) ?? []).filter((t) => t.itemId === moving.item.itemId)}
+          busy={busy}
+          onMove={(toolId) => move(moving.item, moving.move, 1, toolId)}
+          onClosed={() => setMoving(null)}
+        />
+      )}
+      {moving && !toolInfo(moving.item.itemId) && <MoveSheet item={moving.item} move={moving.move} busy={busy} onMove={(n) => move(moving.item, moving.move, n)} onClosed={() => setMoving(null)} />}
       {asking && (
         <ConfirmDialog
           title={asking === "leave" ? `Leave ${guild.name}?` : asking === "code" ? "Get a new code?" : `Remove ${asking.name}?`}

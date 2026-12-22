@@ -2,8 +2,7 @@ import { balance } from "./balance";
 import type { ItemId } from "./items";
 
 // Every tool's tiers, docs/design/skills.md (SKILL-10) and gathering.md (GATHER-8). The Wooden
-// tools keep the ids they had before there were tiers. The server decides which one an action
-// uses; the page only shows it.
+// tools keep the ids they had before there were tiers. The player picks which one is in use (SKILL-13).
 
 export const GATHER_TOOLS = ["fishing-pole", "pickaxe", "axe"] as const;
 export type GatherTool = (typeof GATHER_TOOLS)[number];
@@ -23,6 +22,8 @@ export interface Tool {
   energyPerGo: number;
   /** Gathering tools: how many of the common find, 1 to this. */
   findDie: number;
+  /** SKILL-11: uses in a new one. */
+  durability: number;
   /** Sword: added to the attack die. */
   attackBonus: number;
 }
@@ -37,6 +38,7 @@ const toolOf = (kind: ToolKind, tier: ToolTier): Tool => ({
   bonus: TOOL_TIERS.indexOf(tier) * balance.skills.toolBonusPerTier,
   energyPerGo: isGather(kind) ? balance.gathering.tools[tier].energyPerGo : kind === "watering-can" ? balance.farming.waterEnergy[tier] : 0,
   findDie: isGather(kind) ? balance.gathering.tools[tier].findDie : 1,
+  durability: balance.skills.toolDurability[tier],
   attackBonus: kind === "sword" ? balance.combat.attackBonus[tier] : 0,
 });
 
@@ -48,6 +50,68 @@ export const toolsOf = (kind: ToolKind): Tool[] => TOOLS.filter((t) => t.kind ==
 /** What an item is as a tool, or null for anything else. */
 export const toolInfo = (itemId: string): Tool | null => TOOLS.find((t) => t.itemId === itemId) ?? null;
 
-/** The best tool of a kind among these item ids, or null with none. */
+/** The best tool of a kind among these item ids, or null with none: in use until a first pick is saved (SKILL-13). */
 export const bestTool = (kind: ToolKind, owned: readonly string[]): Tool | null =>
   toolsOf(kind).filter((t) => owned.includes(t.itemId)).at(-1) ?? null;
+
+/** SKILL-13: the kinds as a sentence names them ("Pick a pickaxe to use."). */
+export const TOOL_WORD: Record<ToolKind, string> = {
+  "fishing-pole": "a fishing pole",
+  pickaxe: "a pickaxe",
+  axe: "an axe",
+  "watering-can": "a watering can",
+  sword: "a sword",
+  "milk-pail": "a milk pail",
+};
+export const pickOne = (kind: ToolKind): string => `Pick ${TOOL_WORD[kind]} to use.`;
+
+/** A worn tool as it is stored: its own id and uses left. New ones have no row of their own. */
+export interface WornTool {
+  id: string;
+  itemId: string;
+  usesLeft: number;
+}
+
+/** A tool the player owns, or `count` new ones of the same tier (then id is null). */
+export interface OwnedTool {
+  itemId: ItemId;
+  id: string | null;
+  usesLeft: number;
+  count: number;
+  inUse: boolean;
+}
+
+/** Which tool of a kind is picked: a worn one by id, a new one by item, or none (itemId null) after a break. */
+export interface ToolPick {
+  kind: string;
+  itemId: string | null;
+  toolId: string | null;
+}
+
+/** Every tool among these stacks, best tier first, the most used first within a tier and the new ones last. */
+export function ownedTools(items: readonly { itemId: string; quantity: number }[], worn: readonly WornTool[] = [], picks: readonly ToolPick[] = []): OwnedTool[] {
+  return TOOL_KINDS.flatMap((kind) => {
+    const all: OwnedTool[] = toolsOf(kind)
+      .reverse()
+      .flatMap((tool) => {
+        const quantity = items.find((i) => i.itemId === tool.itemId)?.quantity ?? 0;
+        const own = worn
+          .filter((w) => w.itemId === tool.itemId)
+          .sort((a, b) => a.usesLeft - b.usesLeft)
+          .slice(0, quantity)
+          .map((w) => ({ itemId: tool.itemId, id: w.id as string | null, usesLeft: w.usesLeft, count: 1, inUse: false }));
+        const fresh = quantity - own.length;
+        return fresh > 0 ? [...own, { itemId: tool.itemId, id: null, usesLeft: tool.durability, count: fresh, inUse: false }] : own;
+      });
+    const pick = picks.find((p) => p.kind === kind);
+    // No pick ever saved: the best one, and of its tier the one already started.
+    const at = pick ? all.findIndex((t) => t.itemId === pick.itemId && t.id === pick.toolId) : all.length ? 0 : -1;
+    const used = all[at];
+    if (!used) return all;
+    const rest = used.count > 1 ? [{ ...used, count: used.count - 1 }] : [];
+    return [...all.slice(0, at), { ...used, count: 1, inUse: true }, ...rest, ...all.slice(at + 1)];
+  });
+}
+
+/** The tools of one kind. */
+export const ofKind = (kind: ToolKind, tools: readonly OwnedTool[]): OwnedTool[] => tools.filter((t) => toolInfo(t.itemId)?.kind === kind);

@@ -1,8 +1,10 @@
-import { bestTool } from "@shared/tools";
+import { toolInfo } from "@shared/tools";
+import { type ItemId, itemName } from "@shared/items";
+import { inUse, setMyTools, useMyTools } from "./myTools";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { balance } from "@shared/balance";
 import type { Character, FarmProfile, GameDate, PlotsResponse } from "@shared/types";
-import { CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getBattle, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import { TOOL_BROKE_EVENT, CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getBattle, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
 import type { AdminPlayer, Battle, SkillGain, SkillView, StageGain, StageView } from "@shared/types";
 import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
@@ -11,7 +13,7 @@ import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
 import { APP_ICON, BACK_TO, PAGES, barnMenu, coopMenu, farmMenu, plotMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
 import { pondFor } from "@shared/ponds";
-import { FARM_BANNERS, TOWN_BANNERS, characterIcon, enemyIcon, farmIcon, fieldIcon, menuIcon, sceneSrc } from "./icons";
+import { itemIcon, FARM_BANNERS, TOWN_BANNERS, characterIcon, enemyIcon, farmIcon, fieldIcon, menuIcon, sceneSrc } from "./icons";
 import { forgetKnown, known, remember } from "./known";
 import { shareGame } from "./share";
 import ActivityScreen from "./components/ActivityScreen";
@@ -135,6 +137,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [gold, setGold] = useState<number | null>(null);
   // The Bag as last read (bug 2026-12-19: pages open with it at once, then refresh).
   const [bag, setBag] = useState<InventoryItem[] | null>(null);
+  const tools = useMyTools(bag);
   const showItems = useCallback((items: InventoryItem[]) => {
     setGold(goldOf(items));
     setBag(items);
@@ -202,6 +205,18 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     window.addEventListener(STAGE_EVENT, onStage);
     return () => window.removeEventListener(STAGE_EVENT, onStage);
   }, [showToast]);
+  // SKILL-12: a tool that broke says so, on every page, and the Bag is read again without it.
+  useEffect(() => {
+    const onBroke = (e: Event) => {
+      const itemId = (e as CustomEvent<ItemId>).detail;
+      showToast({ icon: itemIcon(itemId), text: `Your ${itemName(itemId)} broke.` });
+      getInventory()
+        .then(showItems)
+        .catch(() => {});
+    };
+    window.addEventListener(TOOL_BROKE_EVENT, onBroke);
+    return () => window.removeEventListener(TOOL_BROKE_EVENT, onBroke);
+  }, [showToast, showItems]);
   const hideToast = useCallback(() => setToasts((now) => now.slice(1)), []);
   // docs/design/combat.md: the battle going on, if any. Read when the game opens, so a reload resumes it.
   const [battle, setBattle] = useState<Battle | null>(null);
@@ -417,15 +432,17 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     setGold(null);
     setFarmStats({});
     readOn.current = null;
+    setMyTools(null);
     forgetKnown(); // docs/ux/design-system.md
     forgetShops();
     setStatus(left > 0 ? "picking" : "deleted");
   };
 
 
-  // SKILL-10: the Ranching chance with the best Milk pail.
+  // SKILL-10: the Ranching chance with the Milk pail in use.
+  const pail = inUse("milk-pail", tools);
   const ranchingChance = skills?.find((s) => s.skill === "ranching")?.chance;
-  const ranching = ranchingChance && Math.min(balance.skills.maxChance, ranchingChance + (bestTool("milk-pail", (bag ?? []).map((i) => i.itemId))?.bonus ?? 0));
+  const ranching = ranchingChance && Math.min(balance.skills.maxChance, ranchingChance + ((pail && toolInfo(pail.itemId)?.bonus) ?? 0));
 
   // SHELL-14: the launcher's sections and tiles.
   const launcherSections = (): LauncherSection[] => [

@@ -44,23 +44,23 @@ const range = (from: number, to: number) => Array.from({ length: to - from + 1 }
 
 describe("FARM-10: Harvest all", () => {
   it("harvests every ripe slot in every plot and leaves the rest", async () => {
-    const { cookie, farmId } = await farmer({ items: { strawberry: 3 } });
+    const { cookie, farmId } = await farmer({ items: { strawberry: 3, "watering-can": 1 } });
     await grow(farmId, [1, 2, 11, 12], 10, 4);
     await grow(farmId, [3], 2, 4);
     const res = await all(cookie, "harvest");
     expect(res.status).toBe(200);
     const b = await body(res);
-    expect(b).toMatchObject({ slots: 4, crops: 4, items: [{ itemId: "strawberry", quantity: 7 }] });
+    expect(b).toMatchObject({ slots: 4, crops: 4, items: [{ itemId: "watering-can" }, { itemId: "strawberry", quantity: 7 }], tools: [{ usesLeft: 96 }] });
     expect(b.plots.map(({ slots, ...counts }) => ({ ...counts, n: slots.length }))).toEqual([
       { plot: 1, ripe: 0, thirsty: 1, growing: 1, empty: 9, n: 10 },
       { plot: 2, ripe: 0, thirsty: 0, growing: 0, empty: 10, n: 10 },
     ]);
-    expect(await energyOf(farmId)).toBe(100);
+    expect(await energyOf(farmId)).toBe(96); // FARM-8: 1 each
     expect(await xpOf(farmId)).toBe(0); // the same as harvesting one by one
   });
 
   it("each slot makes its own abundant roll; different crops are kept apart", async () => {
-    const { cookie, farmId } = await farmer({ day: 35 });
+    const { cookie, farmId } = await farmer({ day: 35, items: { "watering-can": 1 } });
     await grow(farmId, [1], 10, 4);
     await grow(farmId, [2, 11], 10, 34, "pumpkin");
     // Slot by slot: abundant with a d3 of 3 (2 crops), a miss, a miss.
@@ -70,11 +70,25 @@ describe("FARM-10: Harvest all", () => {
   });
 
   it("three taps at once harvest once", async () => {
-    const { cookie, farmId } = await farmer();
+    const { cookie, farmId } = await farmer({ items: { "watering-can": 1 } });
     await grow(farmId, range(1, 20), 10, 4);
     const answers = await Promise.all([1, 2, 3].map(() => all(cookie, "harvest")));
     expect(answers.map((r) => r.status).sort()).toEqual([200, 409, 409]);
     expect(await qty(farmId, "strawberry")).toBe(20);
+  });
+
+  it("SKILL-14: as many as energy and the can cover, Plot 1 first; none is too tired", async () => {
+    const { cookie, farmId } = await farmer({ items: { "watering-can": 1 }, energy: 3 });
+    await grow(farmId, [1, 2, 11, 12], 10, 4);
+    expect(await body(await all(cookie, "harvest"))).toMatchObject({ slots: 3, stats: { energy: { current: 0 } } });
+    expect((await body(await all(cookie, "harvest"))).error?.code).toBe("too_tired");
+    expect((await body(await all((await farmer()).cookie, "harvest"))).error?.code).toBe("not_ripe");
+  });
+
+  it("FARM-8: no Watering can, no harvest", async () => {
+    const { cookie, farmId } = await farmer();
+    await grow(farmId, [1], 10, 4);
+    expect((await body(await all(cookie, "harvest"))).error?.code).toBe("no_watering_can");
   });
 
   it("nothing ripe is refused", async () => {

@@ -73,7 +73,7 @@ export interface CastRequest {
   spotId: import("./ponds").PondId | "trout-pond";
 }
 
-export interface CastResponse {
+export interface CastResponse extends ToolsAfter {
   /** The d100 roll, 1 to 100. */
   roll: number;
   /** On a catch, the d6 that picked the fish (docs/design/gathering.md); null on a miss. */
@@ -107,7 +107,7 @@ export interface PurchaseRequest {
   quantity?: number;
 }
 
-export interface PurchaseResponse {
+export interface PurchaseResponse extends ToolsAfter {
   itemId: import("./items").ItemId;
   quantity: number;
   goldSpent: number;
@@ -138,7 +138,7 @@ export interface SwingRequest {
   tunnelId: import("./tunnels").TunnelId;
 }
 
-export interface SwingResponse {
+export interface SwingResponse extends ToolsAfter {
   /** The d100 roll, 1 to 100 (not shown on screen). */
   roll: number;
   /** On a find, the d10 that picked it (10 is the jewel); null on a miss. docs/design/gathering.md, 2026-12-18. */
@@ -195,7 +195,7 @@ export interface BattleTurnRequest {
   action: "attack" | "item" | "run";
 }
 
-export interface BattleTurnResponse {
+export interface BattleTurnResponse extends ToolsAfter {
   battle: Battle;
   events: BattleEvent[];
   stats: PlayerStats;
@@ -213,7 +213,7 @@ export interface ForageRequest {
   woodlandId: import("./woodlands").WoodlandId;
 }
 
-export interface ForageResponse {
+export interface ForageResponse extends ToolsAfter {
   /** The d100 roll, 1 to 100 (not shown on screen). */
   roll: number;
   /** On a find, the d10 that picked it (10 is the discovery); null on a miss. */
@@ -286,7 +286,7 @@ export interface PlantingResponse extends FieldResponse {
   items: import("./items").InventoryItem[];
 }
 
-export interface WateringResponse extends FieldResponse {
+export interface WateringResponse extends FieldResponse, ToolsAfter {
   stats: PlayerStats;
   /** How many slots this watering watered. */
   watered: number;
@@ -296,7 +296,9 @@ export interface WateringResponse extends FieldResponse {
   characterLevel?: CharacterLevelGain;
 }
 
-export interface HarvestResponse extends FieldResponse {
+export interface HarvestResponse extends FieldResponse, ToolsAfter {
+  /** Energy after the harvest (FARM-8). */
+  stats?: PlayerStats;
   items: import("./items").InventoryItem[];
   /** The crops harvested: 1, or 2 on an abundant harvest's d3 of 3 (docs/design/skills.md). */
   harvested: import("./items").InventoryItem;
@@ -309,7 +311,7 @@ export type FieldAllAction = "plant" | "water" | "harvest";
 export interface FieldAllRequest {
   action: FieldAllAction;
 }
-export interface FieldAllResponse {
+export interface FieldAllResponse extends ToolsAfter {
   /** Every plot after it: its counts and its slots. */
   plots: (PlotSummary & { slots: FieldSlot[] })[];
   items: import("./items").InventoryItem[];
@@ -374,6 +376,21 @@ export interface FarmNameResponse {
 
 export interface InventoryResponse {
   items: import("./items").InventoryItem[];
+  /** docs/design/skills.md: each tool in the Bag, its uses left and whether it's in use. */
+  tools?: import("./tools").OwnedTool[];
+}
+
+/** What every answer that can change the player's tools carries (docs/design/skills.md). */
+export interface ToolsAfter {
+  tools?: import("./tools").OwnedTool[];
+  /** SKILL-12: the tool this broke, if it did. */
+  broke?: import("./items").ItemId;
+}
+
+/** POST /api/v1/me/tools/picks: put this tool in use. A new one has no id of its own. */
+export interface ToolPickRequest {
+  itemId: import("./items").ItemId;
+  toolId: string | null;
 }
 
 // API rules, docs/tech/backend.md BE-4: one error shape. `code` is stable; `message` is
@@ -437,7 +454,10 @@ export type ErrorCode =
   | "guild_full"
   | "not_master"
   // docs/design/account.md.
-  | "farmers_full";
+  | "farmers_full"
+  // docs/design/skills.md and guilds.md.
+  | "no_tool_picked"
+  | "no_wooden_tools";
 
 export interface ApiErrorBody {
   error: {
@@ -941,12 +961,14 @@ export interface GuildView {
   /** Longest member first. */
   members: GuildMember[];
   chest: import("./items").InventoryItem[];
+  /** GUILD-9: the chest's tools one by one, with their uses left. */
+  chestTools?: import("./tools").OwnedTool[];
   /** "ABCD-EFGH", for the guild master only. */
   code?: string;
 }
 
 /** POST /me/guilds, /me/guilds/chest: the guild and the player's Bag after. */
-export interface GuildAndBagResponse {
+export interface GuildAndBagResponse extends ToolsAfter {
   guild: GuildView;
   items: import("./items").InventoryItem[];
 }

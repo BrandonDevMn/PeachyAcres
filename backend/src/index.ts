@@ -25,6 +25,7 @@ import { foragingRoutes } from "./routes/foraging";
 import { battleRoutes } from "./routes/battle";
 import { stageRoutes } from "./routes/stages";
 import { skillRoutes } from "./routes/skills";
+import { toolRoutes } from "./routes/tools";
 import { casinoRoutes } from "./routes/casino";
 import { dogRoutes } from "./routes/dogs";
 import { guildRoutes } from "./routes/guilds";
@@ -113,6 +114,7 @@ export function createApp(
   me.route("/mail", mailRoutes(now)); // docs/design/community.md
   me.route("/plots", plotRoutes()); // docs/design/farming.md
   me.route("/skills", skillRoutes()); // docs/design/skills.md
+  me.route("/tools", toolRoutes()); // docs/design/skills.md
   me.route("/stages", stageRoutes()); // docs/design/stages.md
   me.route("/casino", casinoRoutes(now, randomInt)); // docs/design/casino.md
   me.route("/guilds", guildRoutes(now, randomInt)); // docs/design/guilds.md

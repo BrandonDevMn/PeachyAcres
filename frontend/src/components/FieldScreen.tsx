@@ -2,13 +2,14 @@ import { balance } from "@shared/balance";
 import { useEffect, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
 import { cropFor } from "@shared/crops";
-import { bestTool, toolsOf } from "@shared/tools";
+import { type OwnedTool, toolInfo, toolsOf } from "@shared/tools";
 import type { FieldSlot, GameDate, Month, PlayerStats } from "@shared/types";
 import { getField, getInventory, harvestSlot, plantSlot, waterSlots } from "../api";
 import { MONTH_NAMES } from "../calendar";
 import { type FieldIcon, farmIcon, fieldIcon, itemIcon } from "../icons";
 import { forgetKnown, known, remember } from "../known";
 import type { Page } from "../menus";
+import { inUse, useMyTools } from "../myTools";
 import Sheet from "./Sheet";
 import type { Toast } from "./Toasts";
 
@@ -75,9 +76,13 @@ export const rememberField = (plot: number, slots: FieldSlot[]) => remember(fiel
 export const knownField = (plot: number) => known<FieldSlot[]>(fieldKey(plot));
 export const forgetField = forgetKnown;
 
-/** FARM-11: energy to water one crop with the best Watering can carried; the Wooden one's until the Bag is known. */
-export const waterCost = (items: InventoryItem[] | null): number =>
-  (bestTool("watering-can", (items ?? []).map((i) => i.itemId)) ?? toolsOf("watering-can")[0]!).energyPerGo;
+/** FARM-11: energy to water one crop with the Watering can in use; the Wooden one's with none. */
+export const waterCost = (tools: OwnedTool[] | null): number => {
+  const can = inUse("watering-can", tools);
+  return (can ? toolInfo(can.itemId)! : toolsOf("watering-can")[0]!).energyPerGo;
+};
+/** FARM-8. */
+export const HARVEST_ENERGY = balance.farming.harvestEnergy;
 
 /** FARMUI-5: what shows when there's no energy to water. */
 export const NO_ENERGY = "Not enough energy. Sleep to fill it up.";
@@ -173,9 +178,10 @@ export default function FieldScreen({
   const [fresh, setFresh] = useState(false);
   const [ownItems, setItems] = useState<InventoryItem[] | null>(null);
   const items = bag ?? ownItems;
-  // FARM-11: what watering one crop costs with the best can (the server decides).
-  const each = waterCost(items);
+  // FARM-11: what watering one crop costs with the can in use (the server decides).
+  const each = waterCost(useMyTools(items));
   const tired = energy !== undefined && energy < each;
+  const tooTiredToHarvest = energy !== undefined && energy < HARVEST_ENERGY;
   const [busy, setBusy] = useState(false);
   const [message, setOwnMessage] = useState<string | null>(null);
   const setMessage = onSay ?? setOwnMessage;
@@ -243,6 +249,7 @@ export default function FieldScreen({
     run(async () => {
       const answer = await harvestSlot(slot.slot, plot);
       if (answer.kind === "refused") return answer;
+      if (answer.result.stats) onStats(answer.result.stats);
       const got = answer.result.harvested;
       return { kind: "done", slots: answer.result.slots, items: answer.result.items, toast: { icon: itemIcon(got.itemId), text: `+1 ${NAMES[got.itemId]}` } };
     });
@@ -393,9 +400,10 @@ export default function FieldScreen({
                       {NAMES[openSlot.crop!]} is ready!
                     </h2>
                     <img src={fieldIcon(slotPicture(openSlot))} alt="" width={64} height={64} className="h-16 w-16 rounded-xl" />
-                    <button type="button" disabled={busy} onClick={act(() => harvest(openSlot))} className={primary}>
-                      Harvest
+                    <button type="button" disabled={busy || tooTiredToHarvest} onClick={act(() => harvest(openSlot))} className={primary}>
+                      Harvest ({HARVEST_ENERGY} energy)
                     </button>
+                    {tooTiredToHarvest && <p className="text-sm text-bark/80">{NO_ENERGY}</p>}
                   </>
                 ) : (
                   <>

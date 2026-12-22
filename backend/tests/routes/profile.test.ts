@@ -39,7 +39,7 @@ describe("ACCOUNT-7: saving changes", () => {
     const cookie = await withCharacter("JollyRobin12");
     await call(app, "PATCH", PATH, cookie, { userName: "JollyRobin13", iconId: "fox" });
     expect((await call(app, "POST", PATH, await signedInFarm(), { userName: "JollyRobin12", iconId: "frog" })).status).toBe(201);
-    expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({ items: [] }); // docs/design/town.md: starts empty
+    expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({ items: [], tools: [] }); // docs/design/town.md: starts empty
   });
 
   it("stores the lower-case key with the new name", async () => {

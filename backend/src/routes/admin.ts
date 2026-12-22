@@ -2,6 +2,7 @@ import type { Context, MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import { type AuthEnv } from "../auth/session";
 import { SESSION_TTL_MS } from "../auth/rules";
+import { pickIfFirst } from "./tools";
 import { inventoryView, isBagItemId } from "../game/inventory";
 import { apiError } from "../http/errors";
 import type { AdminLogResponse, AdminPlayer, AdminPlayerDetails, AdminPlayerResponse, AdminPlayersResponse, BarnView, CoopView } from "../shared/types";
@@ -173,7 +174,9 @@ export function adminRoutes(now: () => number) {
         ).bind(playerId, itemId, change),
       );
     } else {
+      // ADMIN-4: the most used tools go first.
       statements.push(
+        c.env.DB.prepare("delete from tools where id in (select id from tools where farm_id = ?1 and item_id = ?2 order by uses_left limit ?3)").bind(playerId, itemId, -change),
         c.env.DB.prepare("delete from inventory where farm_id = ?1 and item_id = ?2 and quantity <= ?3").bind(playerId, itemId, -change),
         c.env.DB.prepare("update inventory set quantity = quantity - ?3 where farm_id = ?1 and item_id = ?2 and quantity > ?3").bind(playerId, itemId, -change),
       );
@@ -186,6 +189,7 @@ export function adminRoutes(now: () => number) {
       );
     }
     await c.env.DB.batch(statements);
+    if (change > 0) await pickIfFirst(c, playerId, itemId, change); // SKILL-13
     return c.json((await playerAnswer(c, playerId))!);
   });
 

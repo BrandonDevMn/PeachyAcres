@@ -134,7 +134,7 @@ describe("GATHER-8, ACT-2, ACT-4, ACT-5, ACT-6: with a better tool", () => {
     await waitFor(() => expect(castButton()).toBeEnabled()); // 8 energy is enough
     await userEvent.click(screen.getByRole("button", { name: /Iron Fishing pole/ }));
     const rows = within(screen.getByRole("dialog", { name: "Your tools" })).getAllByRole("listitem");
-    expect(rows.map((r) => r.textContent)).toEqual(["Wooden Fishing pole", "Iron Fishing poleIn use"]);
+    expect(rows.map((r) => r.textContent)).toEqual(["Iron Fishing pole200 of 200 uses leftIn use", "Wooden Fishing pole100 of 100 uses left"]);
     await userEvent.click(screen.getByRole("button", { name: "Close tool picker" }));
     await userEvent.click(castButton());
     expect(await screen.findByText("You caught 3 Trout!")).toBeInTheDocument();
@@ -340,7 +340,7 @@ describe("FARMUI-4: the slot's sheet", () => {
   it("ripe: Harvest", async () => {
     farm(tenWith(growing(1, { ripe: true, wateredDays: 10 })));
     await userEvent.click(await slotButton(1));
-    expect(within(screen.getByRole("dialog", { name: "Strawberry is ready!" })).getByRole("button", { name: "Harvest" })).toBeInTheDocument();
+    expect(within(screen.getByRole("dialog", { name: "Strawberry is ready!" })).getByRole("button", { name: "Harvest (1 energy)" })).toBeInTheDocument();
   });
 
   it("Winter: frozen until Spring, with fishing and mining", async () => {

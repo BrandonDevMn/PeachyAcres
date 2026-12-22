@@ -27,10 +27,10 @@ find. Each season has its own pond, tunnel and woodland, each with one find you 
 - **GATHER-2** The server checks, in order: a character (404), a known place (404), this season's
   place (409 `out_of_season`, "This pond is closed until {Season}." and likewise for tunnels and
   woodlands), no battle going on (409 `in_battle`), the tool, any tier (409 `no_fishing_pole` /
-  `no_pickaxe` / `no_axe`: "You need a …"), and at least that tool's energy per go (409
+  `no_pickaxe` / `no_axe`: "You need a …"; with none in use, SKILL-13), and at least that tool's energy per go (409
   `too_tired`: "Too tired to fish. You need {energy} energy." and so on). A refusal changes nothing.
 - **GATHER-3** A go costs its tool's `energyPerGo` (GATHER-8) whether or not it finds anything or
-  starts a battle, and earns 1 XP in its skill (SKILL). Tools are never used up. The Wooden one is
+  starts a battle, wears the tool (SKILL-11) and earns 1 XP in its skill (SKILL). The Wooden one is
   a free starter from its shop (TOWN): Fishing pole from Gill, Pickaxe from Rocky, Axe from Timber.
 - **GATHER-4** First a d100 at or above the skill's success roll (SKILL-4, with this month's
   blessing) finds something, and no monster can turn up. Below it nothing is found, and a d20
@@ -56,8 +56,8 @@ find. Each season has its own pond, tunnel and woodland, each with one find you 
 
 - **GATHER-8** The Fishing pole, Pickaxe and Axe each come in five tiers: Wooden, Stone, Iron,
   Gold, Diamond (`shared/tools.ts`), each with its own `energyPerGo` and `findDie` in
-  `balance.gathering.tools`. A go uses the best one the player has for that activity. The server
-  picks it; the page never sends it.
+  `balance.gathering.tools`. A go uses the one the player has in use for that activity
+  (SKILL-13); the page never sends it.
 - **GATHER-9** A find of Trout, Stone or Oak Wood gives 1 to the tool's `findDie`, each equally
   likely. The season's own fish, jewel or discovery is always 1. Better tiers also
   find something more often (SKILL-10).

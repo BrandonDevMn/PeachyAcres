@@ -140,11 +140,13 @@ export default function MerchantScreen({
     ) : (
       <ul aria-label="For sale" className="flex flex-col gap-3">
         {stock.map(({ itemId, price }) => {
-          const owned = items.some((i) => i.itemId === itemId && i.quantity >= 1);
           // Rule 3: up to 99 (docs/design/town.md), and never past what Gold pays for.
           const max = price > 0 ? Math.min(99, Math.floor(gold / price)) : 1;
           const n = countOf(itemId, Math.max(1, max));
-          const tool = toolInfo(itemId); // TOWN-7: one of each, so no choosing how many
+          const tool = toolInfo(itemId); // TOWN-7: one at a time, so no choosing how many
+          const have = items.find((i) => i.itemId === itemId)?.quantity ?? 0;
+          // TOWN-4: a starter only with no tool of its kind, in any tier.
+          const owned = items.some((i) => toolInfo(i.itemId)?.kind === tool?.kind && tool !== null && i.quantity >= 1);
           const single = price === 0 || tool !== null;
           return (
             <li key={itemId} className="flex flex-col gap-2 rounded-2xl bg-card p-3 shadow-sm">
@@ -157,7 +159,8 @@ export default function MerchantScreen({
                     <p className="text-sm text-bark/70">{toolLine(tool)}</p>
                   )}
                 </div>
-                {(price === 0 || (single && owned)) &&
+                {tool && price > 0 && have > 0 && <span className="shrink-0 text-sm font-semibold text-bark/70">You have {have}</span>}
+                {price === 0 &&
                   (owned ? (
                     <span className="text-sm font-semibold text-bark/70">You have one</span>
                   ) : (
@@ -166,7 +169,7 @@ export default function MerchantScreen({
                     </button>
                   ))}
               </div>
-              {tool && price > 0 && !owned && (
+              {tool && price > 0 && (
                 <button type="button" disabled={locked || max < 1} onClick={() => void take(itemId, 1, true)} aria-label={`Buy ${NAMES[itemId]} for ${price} Gold`} className={`${primary} w-full`}>
                   Buy for {price} Gold
                 </button>

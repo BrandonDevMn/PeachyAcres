@@ -39,21 +39,24 @@ it once it has had enough watered days. Winter is frozen.
   `balance.farming.daysToRipen`th watered day (once the day has moved on). A day without water
   doesn't count, and nothing dies of thirst. Each field action is one write; statements that
   follow an earlier one check the random mark it wrote (`plant_mark`, `water_mark`).
-- **FARM-8** Harvesting a ripe slot costs no energy, empties it, and gives 1 crop, or on an abundant
-  harvest more: a d100 at the Farming chance (SKILL-4, plus the best Watering can's bonus, SKILL-10), then a d3 of `abundantOnD3` gives
-  `abundantCrops` crops. Unripe slots refuse (`not_ripe`).
+- **FARM-8** Harvesting a ripe slot needs a Watering can (`no_watering_can`) and
+  `balance.farming.harvestEnergy` energy (`too_tired`), and wears the can (SKILL-11). It empties the
+  slot and gives 1 crop, or on an abundant harvest more: a d100 at the Farming chance (SKILL-4, plus
+  the Watering can's bonus, SKILL-10), then a d3 of `abundantOnD3` gives `abundantCrops` crops. Unripe
+  slots refuse (`not_ripe`).
 - **FARM-9** On the first day of a new month, every unripe crop of another season has withered and
   its slot is empty (worked out when the field is read, no timers). Ripe crops stay until
   harvested. A seed planted in November starts with a watered day (TIME-8).
 - **FARM-10** Plant all, Water all and Harvest all are one request each for every owned plot
   (`POST /me/field/all`), saved together: everything it set out to do happens, or nothing does. Planting stops at
   the seeds the player has. Watering waters as many thirsty crops as
-  energy covers, Plot 1 first, and refuses with `too_tired` only when it can't water one. Each harvested slot makes its own abundant roll (FARM-8), and XP is the same as doing each
+  energy and the can cover (SKILL-14), Plot 1 first, and refuses with `too_tired` only when it can't
+  water one. Harvesting does the same. Each harvested slot makes its own abundant roll (FARM-8), and XP is the same as doing each
   slot by hand. A field that changed since it was read refuses with `field_changed`.
   *Why:* one request per slot took about 6 seconds for 10 crops on the phone, and a lost
   connection left the job half done.
-- **FARM-11** Watering one crop costs `balance.farming.waterEnergy` for the tier of the best Watering
-  can the player has.
+- **FARM-11** Watering one crop costs `balance.farming.waterEnergy` for the tier of the Watering can
+  in use.
 
 ## Ideas / not now
 

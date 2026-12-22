@@ -195,7 +195,16 @@ describe("COMBAT-5, COMBAT-6, COMBAT-8, COMBAT-9, COMBAT-10: fighting to the end
     const away = (await (await turn(app, cookie, b, "run")).json()) as Turn;
     expect(away.events).toEqual([{ type: "escaped" }]);
     expect(away.battle.status).toBe("fled");
-    expect(await state(farmId)).toEqual({ energy: 90, health: 9 });
+    expect(await state(farmId)).toEqual({ energy: 88, health: 9 }); // COMBAT-6: 1 for each try
+  });
+
+  it("COMBAT-6: Run still works at 0 energy", async () => {
+    const app = arena(0, 50);
+    const { cookie, farmId } = await fighter(app);
+    const b = await startBattle(app, cookie);
+    await env.DB.prepare("update characters set energy = 0 where farm_id = ?").bind(farmId).run();
+    expect(((await (await turn(app, cookie, b, "run")).json()) as Turn).battle.status).toBe("fled");
+    expect((await state(farmId)).energy).toBe(0);
   });
 });
 

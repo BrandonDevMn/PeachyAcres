@@ -40,7 +40,7 @@ export function swingRefusal({
 }: {
   tunnel: Tunnel;
   month: Month;
-  /** The best one they have. */
+  /** The one in use. */
   pickaxe: Tool | null;
   energy: number;
 }): SwingRefusal | null {

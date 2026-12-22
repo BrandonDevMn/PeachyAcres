@@ -22,6 +22,8 @@ Join the Club (Buddy Upp) → a guild → a member. Each is its own page with Ba
   guild" asks first and says what happens: who takes over, or that the guild closes and the chest is
   lost. If you're no longer in the guild, the page goes back to Join the Club.
 - **GUILDUI-6** A member's page shows their card, farm, skills and Bag, with nothing to change.
+- **GUILDUI-7** A tool, going in or out, asks which one: each of that tier with its uses left. Wooden tools
+  aren't offered to put in (GUILD-9).
 
 ## Ideas / not now
 

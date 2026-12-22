@@ -110,7 +110,7 @@ describe("FARMUI-4: the farm-wide labels count a single slot's change at once", 
     const first = within(await screen.findByRole("list", { name: "Field" })).getAllByRole("button")[0]!;
     await waitFor(() => expect(first).toBeEnabled());
     await userEvent.click(first);
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Harvest" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Harvest (1 energy)" }));
     expect(await screen.findByRole("button", { name: /^Harvest all · 9 crops/ })).toBeInTheDocument();
     expect(button("Plant all · 1 slots · 1 seeds")).toBeInTheDocument();
     expect(spies.onItems).toHaveBeenCalledWith([{ itemId: "strawberry", quantity: 1 }]);

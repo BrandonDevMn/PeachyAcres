@@ -25,9 +25,10 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, DogBedBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageGain, StagesResponse, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, DogBedBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
+import { setMyTools } from "./myTools";
 import type { InventoryItem } from "@shared/items";
 import { BUILD_INFO, type BuildInfo } from "@shared/build-info";
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
@@ -65,6 +66,9 @@ export const CHARACTER_LEVEL_EVENT = "peachy:character-level";
 /** Fired on window with a StageGain when a gather finds something (docs/design/stages.md). */
 export const STAGE_EVENT = "peachy:stage";
 
+/** Fired on window with the item id of a tool an action broke (docs/design/skills.md SKILL-12). */
+export const TOOL_BROKE_EVENT = "peachy:tool-broke";
+
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
   headers.set(BUILD_HEADER, BUILD_INFO.commit);
@@ -82,7 +86,9 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
     void res
       .clone()
       .json()
-      .then((body: { skill?: SkillGain; stage?: StageGain; characterLevel?: CharacterLevelGain }) => {
+      .then((body: { skill?: SkillGain; stage?: StageGain; characterLevel?: CharacterLevelGain } & ToolsAfter) => {
+        if (body?.tools) setMyTools(body.tools);
+        if (body?.broke) window.dispatchEvent(new CustomEvent(TOOL_BROKE_EVENT, { detail: body.broke }));
         if (body?.skill) window.dispatchEvent(new CustomEvent(SKILL_EVENT, { detail: body.skill }));
         if (body?.stage) window.dispatchEvent(new CustomEvent(STAGE_EVENT, { detail: body.stage }));
         if (body?.characterLevel?.leveledUp) window.dispatchEvent(new CustomEvent(CHARACTER_LEVEL_EVENT, { detail: body.characterLevel.level }));
@@ -128,6 +134,15 @@ export const nameDog = (dogId: string, name: string) => livestock<DogsResponse>(
 export const fillDogTrough = (dogId: string) => livestock<DogTroughFillResponse>("/me/dogs/troughs", { dogId }, "Filling the trough");
 export const sendDog = (dogId: string) => livestock<AdventureResponse>("/me/dogs/adventures", { dogId }, "An adventure");
 export const sendAllDogs = () => livestock<AdventureResponse>("/me/dogs/adventures", { all: true }, "An adventure");
+
+/** SKILL-13: put a tool in use; the answer's tools reach every page (apiFetch). */
+export async function pickTool(itemId: ToolPickRequest["itemId"], toolId: string | null): Promise<{ kind: "picked" } | { kind: "refused"; message: string }> {
+  const res = await post("/me/tools/picks", { itemId, toolId } satisfies ToolPickRequest);
+  if (res.status === 404) return { kind: "refused", message: ((await res.json()) as ApiErrorBody).error.message };
+  if (!res.ok) throw new Error(`Picking a tool failed: ${res.status}`);
+  setMyTools(((await res.json()) as ToolsAfter).tools ?? null);
+  return { kind: "picked" };
+}
 
 /** docs/design/skills.md: the player's skills. */
 export async function getSkills(): Promise<SkillView[]> {
@@ -269,13 +284,13 @@ export async function saveCharacter(userName: string, iconId: string): Promise<{
 /** A cast at a fishing spot (docs/design/gathering.md): the result, or why the server said no. */
 export type CastResult =
   | { kind: "cast"; result: CastResponse }
-  | { kind: "refused"; code: "no_fishing_pole" | "too_tired" | "out_of_season" | "in_battle"; message: string };
+  | { kind: "refused"; code: "no_tool_picked" | "no_fishing_pole" | "too_tired" | "out_of_season" | "in_battle"; message: string };
 
 export async function castLine(spotId: CastRequest["spotId"]): Promise<CastResult> {
   const res = await post("/me/fishing/casts", { spotId } satisfies CastRequest);
   if (res.status === 409) {
     const { error } = (await res.json()) as ApiErrorBody;
-    if (error.code === "no_fishing_pole" || error.code === "too_tired" || error.code === "out_of_season" || error.code === "in_battle") {
+    if (error.code === "no_tool_picked" || error.code === "no_fishing_pole" || error.code === "too_tired" || error.code === "out_of_season" || error.code === "in_battle") {
       return { kind: "refused", code: error.code, message: error.message };
     }
   }
@@ -421,13 +436,13 @@ export async function buyPlot(plot: number): Promise<{ kind: "bought"; answer: P
 /** A pickaxe swing in a tunnel (docs/design/gathering.md): the result, or why the server said no. */
 export type SwingResult =
   | { kind: "swing"; result: SwingResponse }
-  | { kind: "refused"; code: "no_pickaxe" | "too_tired" | "out_of_season" | "in_battle"; message: string };
+  | { kind: "refused"; code: "no_tool_picked" | "no_pickaxe" | "too_tired" | "out_of_season" | "in_battle"; message: string };
 
 export async function swingPick(tunnelId: SwingRequest["tunnelId"]): Promise<SwingResult> {
   const res = await post("/me/mining/swings", { tunnelId } satisfies SwingRequest);
   if (res.status === 409) {
     const { error } = (await res.json()) as ApiErrorBody;
-    if (error.code === "no_pickaxe" || error.code === "too_tired" || error.code === "out_of_season" || error.code === "in_battle") {
+    if (error.code === "no_tool_picked" || error.code === "no_pickaxe" || error.code === "too_tired" || error.code === "out_of_season" || error.code === "in_battle") {
       return { kind: "refused", code: error.code, message: error.message };
     }
   }
@@ -439,13 +454,13 @@ export async function swingPick(tunnelId: SwingRequest["tunnelId"]): Promise<Swi
 
 export type ForageResult =
   | { kind: "forage"; result: ForageResponse }
-  | { kind: "refused"; code: "no_axe" | "too_tired" | "out_of_season" | "in_battle"; message: string };
+  | { kind: "refused"; code: "no_tool_picked" | "no_axe" | "too_tired" | "out_of_season" | "in_battle"; message: string };
 
 export async function forage(woodlandId: ForageRequest["woodlandId"]): Promise<ForageResult> {
   const res = await post("/me/foraging/forages", { woodlandId } satisfies ForageRequest);
   if (res.status === 409) {
     const { error } = (await res.json()) as ApiErrorBody;
-    if (error.code === "no_axe" || error.code === "too_tired" || error.code === "out_of_season" || error.code === "in_battle") {
+    if (error.code === "no_tool_picked" || error.code === "no_axe" || error.code === "too_tired" || error.code === "out_of_season" || error.code === "in_battle") {
       return { kind: "refused", code: error.code, message: error.message };
     }
   }
@@ -583,7 +598,9 @@ export async function getBlessing(): Promise<BlessingResponse> {
 export async function getInventory(): Promise<InventoryItem[]> {
   const res = await apiFetch("/me/inventory");
   if (!res.ok) throw new Error(`Inventory failed: ${res.status}`);
-  return ((await res.json()) as InventoryResponse).items;
+  const { items, tools } = (await res.json()) as InventoryResponse;
+  setMyTools(tools ?? null);
+  return items;
 }
 
 // Settings, docs/design/account.md.
@@ -666,5 +683,5 @@ export const joinGuild = async (code: string) => guildAnswer<GuildView>(await po
 export const leaveGuild = async (guildId: string) => guildAnswer<GuildsResponse>(await post("/me/guilds/leaves", { guildId }), "Leave");
 export const removeMember = async (guildId: string, memberId: string) => guildAnswer<GuildView>(await post("/me/guilds/removals", { guildId, memberId }), "Remove");
 export const newGuildCode = async (guildId: string) => guildAnswer<GuildView>(await post("/me/guilds/codes", { guildId }), "Code");
-export const moveChest = async (guildId: string, move: "put" | "take", itemId: string, quantity: number) =>
-  guildAnswer<GuildAndBagResponse>(await post("/me/guilds/chest", { guildId, move, itemId, quantity }), "Chest");
+export const moveChest = async (guildId: string, move: "put" | "take", itemId: string, quantity: number, toolId?: string | null) =>
+  guildAnswer<GuildAndBagResponse>(await post("/me/guilds/chest", { guildId, move, itemId, quantity, ...(toolId === undefined ? {} : { toolId }) }), "Chest");

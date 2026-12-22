@@ -59,11 +59,16 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   }
   if (level === "full") {
     expect((await call(app, "POST", "/api/v1/me/farm", cookie, { name: farmName.name, iconId: "cottage" })).status).toBe(201);
+    // docs/design/skills.md: a used tool of their own, in use.
+    await env.DB.batch([
+      env.DB.prepare("insert into tools (id, farm_id, item_id, uses_left) values (?1 || '-pick', ?1, 'pickaxe', 40)").bind(farmId),
+      env.DB.prepare("insert into tool_picks (farm_id, kind, item_id, tool_id) values (?1, 'pickaxe', 'pickaxe', ?1 || '-pick')").bind(farmId),
+    ]);
   }
   return { cookie, farmId, userName, farmName: farmName.name };
 }
 
-const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts", "stages"] as const;
+const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts", "stages", "tools", "tool_picks"] as const;
 
 /** Every row of a player's, in every table that has one. */
 async function rowsOf(farmId: string) {
@@ -158,6 +163,8 @@ const CASES: Case[] = [
   { method: "GET", path: "/api/v1/me/farmers", a: "full" },
   { method: "POST", path: "/api/v1/me/farmers", a: "full" },
   { method: "POST", path: "/api/v1/me/farmers/switches", a: "full", body: (_a, b) => ({ farmerId: b.farmId }) },
+  // docs/design/skills.md: only a tool of A's own can be put in use.
+  { method: "POST", path: "/api/v1/me/tools/picks", a: "full", body: (_a, b) => ({ itemId: "pickaxe", toolId: `${b.farmId}-pick` }) },
   // docs/design/stages.md.
   { method: "GET", path: "/api/v1/me/stages", a: "full" },
   // docs/design/casino.md: the casino plays with A's Gold and A's hand only.

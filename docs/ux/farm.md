@@ -21,13 +21,12 @@ actions when the page has them, the page's complete content, and an add or buy c
 - **FARMUI-4** Bulk-action labels show both the number of targets and the total cost, when they have
   either: “Water all · 14 crops · 14 energy”. A bulk action always remains visible. When there is
   nothing to do or not even one can be afforded, it is disabled and its label states why:
-  “Harvest all · Nothing ready” or “Water all · Need 2 more energy”. On Plots, the labels count an
+  “Harvest all · Nothing ready”, “Harvest all · Pick a watering can” or “Water all · Need 2 more energy”. On Plots, the labels count an
   individual slot's change at once.
 - **FARMUI-5** Every bulk action asks for confirmation before it changes anything. The confirmation
   names the complete effect and cost. Plant all, Water all, Milk all, Gather all and Fill all
-  troughs do as many as energy, seeds and Feed cover, first plot or building first, and their labels
-  say so: “Water all · 28 of 30 crops · 140 energy”. Individual actions remain available. (Dogs'
-  Send all is all-or-nothing, DOGUI-3.)
+  troughs do as many as energy, seeds, Feed and the tool in use (SKILL-14) cover, first plot or building first, and their labels
+  say so: “Water all · 28 of 30 crops · 140 energy”. Individual actions remain available.
 - **FARMUI-6** Add and buy controls are not bulk actions. They appear after all existing page
   content. Existing purchase and construction confirmations remain in force.
 
@@ -58,7 +57,7 @@ actions when the page has them, the page's complete content, and an add or buy c
   - empty: the seasonal crop, seed count and Plant; no seeds links to Petunia; Winter links to
     fishing and mining; planting late includes the season-end warning;
   - growing: crop progress and Water, or “Watered today. Come back tomorrow.”;
-  - ripe: “{crop} is ready!” and Harvest.
+  - ripe: “{crop} is ready!” and “Harvest (1 energy)”.
   The sheet closes after a successful action and the slot changes.
 - **FARMUI-14** “Plant all” targets empty, plantable slots across all owned plots. It uses the
   current season's seed and plants as many slots as available seeds allow; with fewer
@@ -66,10 +65,11 @@ actions when the page has them, the page's complete content, and an add or buy c
   numeric order within each plot. It is disabled in Winter or when no seasonal seeds or empty
   plantable slots exist. Its confirmation states the crop, number of slots and seeds consumed.
 - **FARMUI-15** “Water all” targets every crop that needs water across all owned plots. With
-  less energy than that it waters as many as it can. Its confirmation states the crop count
+  less energy or fewer uses left than that it waters as many as it can. Its confirmation states the crop count
   and total energy.
-- **FARMUI-16** “Harvest all” targets every ripe crop across all owned plots. It has no energy cost.
-  Its confirmation states the ripe-crop count. Results use the normal harvest rules for every
+- **FARMUI-16** “Harvest all” targets every ripe crop across all owned plots. With
+  less energy or fewer uses left it harvests as many as it can. Its confirmation states the crop count
+  and total energy. Results use the normal harvest rules for every
   target and summarize everything added to the Bag.
 - **FARMUI-17** While a farm-wide action runs, its button says “Planting…”, “Watering…” or
   “Harvesting…”. Bulk results update every affected plot, the HUD and Bag together, and show one

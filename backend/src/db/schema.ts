@@ -411,3 +411,27 @@ export const townHearts = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.farmId, t.person] })],
 );
+
+// Tool durability and picks, docs/design/skills.md and migrations/0026_tool_wear.sql.
+export const tools = sqliteTable("tools", {
+  id: text("id").primaryKey(),
+  farmId: text("farm_id")
+    .notNull()
+    .references(() => farms.id),
+  itemId: text("item_id").notNull(),
+  usesLeft: integer("uses_left").notNull(),
+  wearMark: text("wear_mark"),
+});
+
+export const toolPicks = sqliteTable(
+  "tool_picks",
+  {
+    farmId: text("farm_id")
+      .notNull()
+      .references(() => farms.id),
+    kind: text("kind").notNull(),
+    itemId: text("item_id"),
+    toolId: text("tool_id"),
+  },
+  (t) => [primaryKey({ columns: [t.farmId, t.kind] })],
+);

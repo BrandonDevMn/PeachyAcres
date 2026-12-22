@@ -16,7 +16,7 @@ bought and sold.
   *Why a pattern for medals:* medal tiers have no top, so they can't all be listed.
 - **ITEM-2** Each farm has at most one stack per item, with a whole-number quantity of 1 or more.
   An empty stack is deleted, never kept at 0. Unknown ids are never shown. Gold is an item like
-  any other.
+  any other. A tool's stack is how many of that tier there are; their durability is SKILL-11.
   *Why Gold is an item:* the user's choice over a separate money count; trades are just item moves.
 - **ITEM-3** A new character starts with nothing. The Wooden tools are free starters from their
   shops (TOWN).

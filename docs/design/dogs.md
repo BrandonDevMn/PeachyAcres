@@ -26,11 +26,11 @@ called Kennels.
   *Why it costs energy:* free finds would undercut gathering (agreed 2026-12-19).
   *Note:* the user's tired line ("You need 5 energy…") repeats `adventureEnergy`; change both
   together.
-- **DOG-5** "Send all" sends every dog that hasn't gone today, only when energy covers them all
-  (DOGUI-3).
+- **DOG-5** "Send all" sends as many dogs that haven't gone today as energy and the Milk pail cover,
+  bed 1 first (SKILL-14).
 - **DOG-8** An adventure needs a Milk pail, any tier: without one, 409 `no_milk_pail`, "You need a
-  milk pail. Daisy has one for you in Peachyville." and nothing is taken. A better one adds to the
-  chance (SKILL-10).
+  milk pail. Daisy has one for you in Peachyville." and nothing is taken. The pail in use wears by 1 for each dog
+  (SKILL-11), and a better one adds to the chance (SKILL-10).
 - **DOG-9** Each dog has its own trough. Filling it takes `troughFeed` Feed and `fillEnergy` energy, the
   same as a barn's (ANIMAL-6); a full one is refused ("The trough is already full."). A repeated tap
   fills it once and charges once.

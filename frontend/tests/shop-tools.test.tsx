@@ -116,14 +116,14 @@ describe("TOWN-7, TOWNUI-4: better tools", () => {
     { itemId: "iron-pickaxe", price: 250 },
   ];
 
-  it("one button each: off when it costs too much, You have one when owned, no choosing how many", async () => {
+  it("one button each: off when it costs too much, how many you have, no choosing how many", async () => {
     const server = fakeServer("rocky", { items: [{ itemId: "gold", quantity: 120 }, { itemId: "pickaxe", quantity: 1 }], stock });
     const onToast = vi.fn();
     render(<MerchantScreen merchant={ROCKY_RHODES} onOffline={() => {}} onToast={onToast} />);
     const [wooden, stone, iron] = await forSale();
     expect(wooden).toHaveTextContent("You have one");
     expect(stone).toHaveTextContent("Stone Pickaxe");
-    expect(stone).toHaveTextContent("9 energy, finds 1 to 2, +5% chance");
+    expect(stone).toHaveTextContent("9 energy, finds 1 to 2, +5% chance, lasts 150 uses");
     const buy = within(stone!).getByRole("button", { name: "Buy Stone Pickaxe for 100 Gold" });
     await waitFor(() => expect(buy).toBeEnabled());
     expect(buy).toHaveTextContent("Buy for 100 Gold");
@@ -131,7 +131,8 @@ describe("TOWN-7, TOWNUI-4: better tools", () => {
     expect(within(iron!).getByRole("button")).toBeDisabled();
     expect(stone!.querySelector("img")?.getAttribute("src")).toBe("/icons/item-stone-pickaxe.png");
     await userEvent.click(buy);
-    await waitFor(() => expect(stone).toHaveTextContent("You have one"));
+    await waitFor(() => expect(stone).toHaveTextContent("You have 1"));
+    expect(within(stone!).getByRole("button", { name: "Buy Stone Pickaxe for 100 Gold" })).toBeInTheDocument(); // TOWN-7: another any time
     expect(server.buys).toEqual([{ itemId: "stone-pickaxe", quantity: 1 }]);
     expect(screen.getByTestId("merchant-says")).toHaveTextContent(ROCKY_RHODES.thanks);
     expect(onToast).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining("Gold") }));

@@ -60,7 +60,7 @@ describe("ACCOUNT-20, ACCOUNT-21: several farmers", () => {
     expect(made).toMatchObject({ max: 4, farmers: [{ id: first, current: false }] });
     expect(await json(await call(app, "GET", "/api/v1/me/character", cookie))).toEqual({ character: null });
     const second = await character(cookie);
-    expect(await json(await call(app, "GET", "/api/v1/me/inventory", cookie))).toEqual({ items: [] });
+    expect(await json(await call(app, "GET", "/api/v1/me/inventory", cookie))).toEqual({ items: [], tools: [] });
     expect((await farmers(cookie)).map((f) => [f.userName, f.current])).toEqual([[name, false], [second, true]]);
     const back = await json(await call(app, "POST", "/api/v1/me/farmers/switches", cookie, { farmerId: first }));
     expect(back.farmers.map((f: { current: boolean }) => f.current)).toEqual([true, false]);

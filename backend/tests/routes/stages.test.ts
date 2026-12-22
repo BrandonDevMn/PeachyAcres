@@ -85,7 +85,7 @@ describe("STAGE-3: only a counter", () => {
     const low = await gatherer();
     const high = await gatherer();
     await env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, 'fishing', 0, 555)").bind(high.farmId).run();
-    const strip = ({ stage: _stage, ...rest }: Record<string, unknown>) => rest;
+    const strip = ({ stage: _stage, tools: _tools, ...rest }: Record<string, unknown>) => rest;
     expect(strip(await go(lucky, high.cookie, "fishing"))).toEqual(strip(await go(lucky, low.cookie, "fishing")));
   });
 });

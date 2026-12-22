@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { toolInfo } from "../shared/tools";
+import { toolInfo, toolsOf } from "../shared/tools";
+import { pickIfFirst, toolsAfter } from "./tools";
 import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
 import { inventory } from "../db/schema";
@@ -86,8 +87,8 @@ export function merchantRoutes(merchant: MerchantId) {
     return c.json(body);
   });
 
-  // docs/design/town.md: a starter tool, free, only if the player has none. One statement: it adds the tool
-  // only if there is no row for it, so two requests at once never give two.
+  // TOWN-4: a starter tool, free, only if the player has no tool of its kind. One statement: it adds the
+  // tool only if there is none, so two requests at once never give two.
   // docs/design/town.md: anything else in stock costs Gold, taken in the same batch as the items are added.
   routes.post("/purchases", async (c) => {
     let input: { itemId?: unknown; quantity?: unknown };
@@ -103,30 +104,17 @@ export function merchantRoutes(merchant: MerchantId) {
     const itemId = input.itemId as ItemId;
     const farmId = c.get("farmId");
 
+    // Tools come one at a time, each a new one.
+    if (toolInfo(itemId) && quantity !== 1) return apiError(c, 400, "bad_request", "One at a time.");
     if (itemId === STARTERS[merchant]) {
-      if (quantity !== 1) return apiError(c, 400, "bad_request", "One at a time.");
+      const kind = JSON.stringify(toolsOf(toolInfo(itemId)!.kind).map((t) => t.itemId));
       const added = await c.env.DB.prepare(
-        "insert into inventory (farm_id, item_id, quantity) values (?, ?, 1) on conflict (farm_id, item_id) do nothing",
+        `insert into inventory (farm_id, item_id, quantity)
+           select ?1, ?2, 1 where not exists (select 1 from inventory where farm_id = ?1 and item_id in (select value from json_each(?3)))`,
       )
-        .bind(farmId, itemId)
+        .bind(farmId, itemId, kind)
         .run();
       if (!added.meta.changes) return apiError(c, 409, "already_have", "You already have one.");
-    } else if (toolInfo(itemId)) {
-      // TOWN-7: a better tool, one of each. The plain insert fails if they have it, which undoes
-      // the whole batch, so two requests at once never charge twice.
-      if (quantity !== 1) return apiError(c, 400, "bad_request", "One at a time.");
-      const owned = () => c.env.DB.prepare("select 1 from inventory where farm_id = ? and item_id = ?").bind(farmId, itemId).first();
-      if (await owned()) return apiError(c, 409, "already_have", "You already have one.");
-      try {
-        const [added] = await c.env.DB.batch([
-          c.env.DB.prepare("insert into inventory (farm_id, item_id, quantity) select farm_id, ?2, 1 from inventory where farm_id = ?1 and item_id = 'gold' and quantity >= ?3").bind(farmId, itemId, price),
-          ...payGold(c, farmId, price),
-        ]);
-        if (!added!.meta.changes) return apiError(c, 409, "not_enough_gold", "Not enough Gold.");
-      } catch (error) {
-        if (await owned()) return apiError(c, 409, "already_have", "You already have one.");
-        throw error;
-      }
     } else {
       // Every statement carries the same "has the Gold" condition, read before anything changes;
       // the last Gold's row is deleted (the inventory never holds a 0).
@@ -141,11 +129,12 @@ export function merchantRoutes(merchant: MerchantId) {
       ]);
       if (!added!.meta.changes) return apiError(c, 409, "not_enough_gold", "Not enough Gold.");
     }
+    await pickIfFirst(c, farmId, itemId); // SKILL-13
     const rows = await getDb(c.env.DB)
       .select({ itemId: inventory.itemId, quantity: inventory.quantity })
       .from(inventory)
       .where(eq(inventory.farmId, farmId));
-    const body: PurchaseResponse = { itemId, quantity, goldSpent: price * quantity, items: inventoryView(rows) };
+    const body: PurchaseResponse = { itemId, quantity, goldSpent: price * quantity, items: inventoryView(rows), ...(toolInfo(itemId) ? await toolsAfter(c, farmId) : {}) };
     return c.json(body);
   });
 

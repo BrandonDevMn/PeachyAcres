@@ -28,9 +28,24 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
   at level 3 is base + 3 + the bonus.
 - **SKILL-10** Every tool comes in five tiers: Wooden, Stone, Iron, Gold, Diamond (`shared/tools.ts`).
   Each tier above Wooden adds `balance.skills.toolBonusPerTier` points to its skill's chance, on top
-  of the level and any blessing, up to the same maximum. The best one the player has counts:
+  of the level and any blessing, up to the same maximum. The one in use counts (SKILL-13):
   Fishing pole, Pickaxe and Axe for finds; Watering can for abundant harvests; Milk pail for milk,
   eggs and dog finds; Sword for Run.
+- **SKILL-11** Each tool has its own durability, starting at `balance.skills.toolDurability` for its
+  tier. Every try the server accepts takes 1 from the tool in use, whether or not it works: a cast,
+  swing or forage (one that starts a battle too), each crop watered or harvested, each animal milked
+  or gathered from, each dog sent, each Attack and each Run. A refused try takes nothing. It is saved
+  in the same write as the action, so two at once never take a tool below 0.
+- **SKILL-12** At 0 the tool breaks and is gone, after its last use counts in full. A toast says "Your
+  Iron Pickaxe broke." Nothing is put in use in its place, even with others in the Bag.
+- **SKILL-13** A player can own any number of each tool and picks which one is in use, for each of the
+  six kinds (`POST /api/v1/me/tools/picks`). The server remembers it. With no tool of a kind, the
+  first one they get is put in use for them. Before any pick is saved, the best one is in use.
+  Owning some with none in use is 409 `no_tool_picked`, "Pick a pickaxe to use."
+- **SKILL-14** A farm-wide action takes 1 for each crop, animal or dog, and stops when the tool breaks,
+  as it does when energy runs out.
+  *How it's stored:* the Bag's stack is the count; `tools` has a row for each one that has been used,
+  and one with no row is new. `tool_picks` says which is in use (`routes/tools.ts`).
 
 Skills don't change what a find is (the seasonal rolls), the d20 for a battle, Attack damage,
 energy costs or prices. A higher level does mean fewer failed checks, so fewer battles. (SKILL-6 is retired.)

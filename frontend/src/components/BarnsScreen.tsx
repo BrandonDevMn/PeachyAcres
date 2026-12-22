@@ -1,4 +1,3 @@
-import { bestTool } from "@shared/tools";
 import { balance } from "@shared/balance";
 import type { InventoryItem } from "@shared/items";
 
@@ -13,6 +12,8 @@ import { fillCoopTrough, fillTrough, gatherAll, gatherChicken, getBarns, getCoop
 import { animalIcon, barnIcon, coopIcon, itemIcon, menuIcon } from "../icons";
 import { known, remember } from "../known";
 import MenuItemRow from "./MenuItemRow";
+import { inUse, ownsAny, useMyTools } from "../myTools";
+import ToolCard from "./ToolCard";
 import NameField, { typedNameError } from "./NameField";
 import Sheet from "./Sheet";
 import ConfirmDialog from "./ConfirmDialog";
@@ -453,6 +454,7 @@ export function ConsolidatedBuildingsScreen({ kind, stats, items, chance, onStat
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
+  const tools = useMyTools(items);
   const load = () => kind.read().then((l) => { setList(l); setFresh(true); }).catch(onOffline);
   useEffect(() => { void load(); }, [kind]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!list) return <p role="status" className="pt-5 text-center text-stone-600">{kind.loading}</p>;
@@ -461,14 +463,14 @@ export function ConsolidatedBuildingsScreen({ kind, stats, items, chance, onStat
   const emptyTroughs = list.filter((b) => b.trough === 0).length;
   const energy = stats?.energy.current ?? 0;
   const feed = items?.find((i) => i.itemId === "feed")?.quantity ?? 0;
-  const pail = bestTool("milk-pail", (items ?? []).map((i) => i.itemId)) !== null;
+  const pail = inUse("milk-pail", tools);
   // ANIMALUI-2: each does as many as the player can pay for, and says so before the tap.
-  const canCollect = Math.min(toCollect, Math.floor(energy / A.collectEnergy));
+  const canCollect = Math.min(toCollect, pail?.usesLeft ?? 0, Math.floor(energy / A.collectEnergy));
   const canFill = Math.min(emptyTroughs, Math.floor(feed / A.troughFeed), Math.floor(energy / A.fillEnergy));
   const of = (n: number, all: number) => (n < all ? `${n} of ${all}` : `${n}`);
   const collectLabel =
     toCollect === 0 ? `${kind.collectAll} · Nothing ready`
-    : !pail ? `${kind.collectAll} · Need milk pail`
+    : !pail ? `${kind.collectAll} · ${ownsAny("milk-pail", tools) ? "Pick a milk pail" : "Need milk pail"}`
     : canCollect === 0 ? `${kind.collectAll} · Need ${A.collectEnergy - energy} more energy`
     : `${kind.collectAll} · ${of(canCollect, toCollect)} ${kind.animalPlural} · ${canCollect * A.collectEnergy} energy`;
   const fillLabel =
@@ -504,6 +506,7 @@ export function ConsolidatedBuildingsScreen({ kind, stats, items, chance, onStat
       <button type="button" disabled={busy || !fresh || canFill === 0} onClick={() => setAsking("fill")} className={`${actionPrimary} min-h-14 py-2`}>{fillLabel}</button>
     </div>
     {message && <p role="status" className="text-center font-semibold text-peach-600">{message}</p>}
+    <ToolCard kind="milk-pail" items={items} noTool="You need a milk pail. Daisy gives your first one free." onOffline={onOffline} />
     {list.length === 0 ? <p className="text-center text-stone-600">{kind.none}</p> : list.map((b) => <section key={b.n} aria-labelledby={`${kind.Single}-${b.n}`} className="rounded-2xl bg-peach-100/40 p-3"><h2 id={`${kind.Single}-${b.n}`} className="mb-3 font-rounded text-lg font-bold">{kind.Single} {b.n}</h2><BuildingScreen reload={revision} kind={kind} n={b.n} chance={chance} onStats={onStats} onItems={onItems} onOffline={onOffline} onToast={onToast} /></section>)}
     <button type="button" onClick={onWalter} className={actionSecondary}>Add {kind.Single}</button>
     {asking && <ConfirmDialog tone="normal" title={asking === "collect" ? `${kind.collectAll}?` : "Fill all troughs?"} text={asking === "collect" ? collectLabel : fillLabel} confirmLabel={asking === "collect" ? kind.collectAll : "Fill all"} cancelLabel="Not now" onConfirm={() => void run(asking)} onCancel={() => setAsking(null)} />}

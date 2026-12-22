@@ -8,7 +8,8 @@ import { SKILL_IDS, skillView } from "../game/skills";
 import { apiError } from "../http/errors";
 import { balance } from "../shared/balance";
 import { NAME_PROBLEM_TEXT, cleanName, nameProblem } from "../shared/names";
-import { toolInfo } from "../shared/tools";
+import { type OwnedTool, type WornTool, ownedTools, toolInfo } from "../shared/tools";
+import { pickIfFirst, toolsAfter, toolsNow } from "./tools";
 import type { GuildAndBagResponse, GuildProfile, GuildView, GuildsResponse } from "../shared/types";
 import { skillXps } from "./skills";
 
@@ -61,6 +62,16 @@ async function listOf(c: Context<AuthEnv>): Promise<GuildsResponse> {
   return { guilds: results.map((g) => ({ ...g, master: g.master === 1 })), createPrice };
 }
 
+/** GUILD-9: the tools in a chest, one by one with their uses left; none is in use there. */
+async function chestTools(c: Context<AuthEnv>, guildId: string): Promise<OwnedTool[]> {
+  const [items, worn] = await c.env.DB.batch([
+    c.env.DB.prepare("select item_id as itemId, quantity from guild_chest where guild_id = ?").bind(guildId),
+    c.env.DB.prepare("select id, item_id as itemId, uses_left as usesLeft from guild_chest_tools where guild_id = ? order by uses_left, id").bind(guildId),
+  ]);
+  const none = ["fishing-pole", "pickaxe", "axe", "watering-can", "sword", "milk-pail"].map((kind) => ({ kind, itemId: null, toolId: null }));
+  return ownedTools(items!.results as { itemId: string; quantity: number }[], worn!.results as WornTool[], none);
+}
+
 async function viewOf(c: Context<AuthEnv>, guildId: string): Promise<GuildView> {
   const farmId = c.get("farmId");
   const guild = (await c.env.DB.prepare("select * from guilds where id = ?").bind(guildId).first<GuildRow>())!;
@@ -80,6 +91,7 @@ async function viewOf(c: Context<AuthEnv>, guildId: string): Promise<GuildView> 
     master,
     members: members.results.map(({ farmId: of, ...m }) => ({ ...m, master: of === guild.master_farm_id, you: of === farmId })),
     chest: inventoryView(chest.results),
+    chestTools: await chestTools(c, guildId),
     ...(master ? { code: shownCode(guild.code) } : {}),
   };
 }
@@ -96,6 +108,7 @@ export function leaveStatements(DB: D1Database, farmId: string, guildId: string 
       `update guilds set master_farm_id = (select farm_id from guild_members where guild_id = guilds.id order by joined_at, id limit 1)
         where master_farm_id = ?1 and (?2 is null or id = ?2) and exists (select 1 from guild_members where guild_id = guilds.id)`,
     ).bind(farmId, guildId),
+    DB.prepare(`delete from guild_chest_tools where guild_id in (select id from guilds where master_farm_id = ?1 and ${nobody})`).bind(farmId),
     DB.prepare(`delete from guild_chest where guild_id in (select id from guilds where master_farm_id = ?1 and ${nobody})`).bind(farmId),
     DB.prepare(`delete from guilds where master_farm_id = ?1 and ${nobody}`).bind(farmId),
   ];
@@ -210,36 +223,59 @@ export function guildRoutes(now: () => number, randomInt: RandomInt) {
     const inBag = "exists (select 1 from inventory where farm_id = ?1 and item_id = ?3 and quantity >= ?4)";
     const inChest = "exists (select 1 from guild_chest where guild_id = ?2 and item_id = ?3 and quantity >= ?4)";
     const bind = (sql: string) => DB.prepare(sql).bind(farmId, guild.id, itemId, n);
-    let changes: number;
-    if (input.move === "put") {
-      const [moved] = await DB.batch([
-        bind(`insert into guild_chest (guild_id, item_id, quantity) select ?2, ?3, ?4 where ${member} and ${inBag}
-              on conflict (guild_id, item_id) do update set quantity = quantity + excluded.quantity`),
-        bind(`delete from inventory where farm_id = ?1 and item_id = ?3 and quantity = ?4 and ${member}`),
-        bind(`update inventory set quantity = quantity - ?4 where farm_id = ?1 and item_id = ?3 and quantity > ?4 and ${member}`),
-      ]);
-      changes = moved!.meta.changes;
-    } else {
-      // TOWN-7: one of each tool. The plain insert fails if they have it, which undoes the batch.
-      const tool = toolInfo(itemId) !== null;
-      if (tool && n > 1) return apiError(c, 409, "already_have", "You can only carry one of those.");
-      const has = () => DB.prepare("select 1 from inventory where farm_id = ? and item_id = ?").bind(farmId, itemId).first();
-      if (tool && (await has())) return apiError(c, 409, "already_have", "You already have one.");
-      try {
-        const [moved] = await DB.batch([
-          bind(`insert into inventory (farm_id, item_id, quantity) select ?1, ?3, ?4 where ${member} and ${inChest}
-                ${tool ? "" : "on conflict (farm_id, item_id) do update set quantity = quantity + excluded.quantity"}`),
-          bind(`delete from guild_chest where guild_id = ?2 and item_id = ?3 and quantity = ?4 and ${member}`),
-          bind(`update guild_chest set quantity = quantity - ?4 where guild_id = ?2 and item_id = ?3 and quantity > ?4 and ${member}`),
-        ]);
-        changes = moved!.meta.changes;
-      } catch (error) {
-        if (tool && (await has())) return apiError(c, 409, "already_have", "You already have one.");
-        throw error;
-      }
+    const put = input.move === "put";
+    const tool = toolInfo(itemId);
+    // GUILD-9: tools move one at a time, and a used one keeps its uses: its row moves with it. Every
+    // statement also checks that the very tool is still there (or, for a new one, that a new one is).
+    let one = "1 = 1";
+    let toolId: string | null = null;
+    if (tool) {
+      if (put && tool.tier === "wooden") return apiError(c, 409, "no_wooden_tools", "Wooden tools can't go in the chest.");
+      if (n > 1) return apiError(c, 400, "bad_request", "One at a time.");
+      const there = (put ? await toolsNow(c, farmId) : await chestTools(c, guild.id)).filter((t) => t.itemId === itemId);
+      if (input.toolId !== undefined && input.toolId !== null && typeof input.toolId !== "string") return apiError(c, 400, "bad_request", "No such tool");
+      // An old page doesn't say which: a new one, else the least used.
+      toolId = input.toolId === undefined ? (there.at(-1)?.id ?? null) : (input.toolId as string | null);
+      const [stack, rows, owner] = put ? ["inventory", "tools", "farm_id = ?1"] : ["guild_chest", "guild_chest_tools", "guild_id = ?2"];
+      one = toolId
+        ? `exists (select 1 from ${rows} where ${owner} and item_id = ?3 and id = ?5)`
+        : `?5 is null and (select sum(quantity) from ${stack} where ${owner} and item_id = ?3) > (select count(*) from ${rows} where ${owner} and item_id = ?3)`;
     }
+    const step = (sql: string) => (tool ? DB.prepare(sql).bind(farmId, guild.id, itemId, n, toolId) : bind(sql));
+    const moveRow = !toolId
+      ? []
+      : put
+        ? [
+            step(`insert into guild_chest_tools (id, guild_id, item_id, uses_left) select id, ?2, item_id, uses_left from tools where id = ?5 and farm_id = ?1 and item_id = ?3 and ${member}`),
+            step("update tool_picks set item_id = null, tool_id = null where farm_id = ?1 and tool_id = ?5 and exists (select 1 from guild_chest_tools where id = ?5)"),
+            step("delete from tools where id = ?5 and farm_id = ?1 and exists (select 1 from guild_chest_tools where id = ?5 and guild_id = ?2)"),
+          ]
+        : [
+            step(`insert into tools (id, farm_id, item_id, uses_left) select id, ?1, item_id, uses_left from guild_chest_tools where id = ?5 and guild_id = ?2 and item_id = ?3 and ${member}`),
+            step("delete from guild_chest_tools where id = ?5 and guild_id = ?2 and exists (select 1 from tools where id = ?5 and farm_id = ?1)"),
+          ];
+    // The emptied stack is deleted before subtracting, and each condition is read before its own side changes.
+    const [moved] = await DB.batch(
+      put
+        ? [
+            step(`insert into guild_chest (guild_id, item_id, quantity) select ?2, ?3, ?4 where ${member} and ${inBag} and ${one}
+                  on conflict (guild_id, item_id) do update set quantity = quantity + excluded.quantity`),
+            step(`delete from inventory where farm_id = ?1 and item_id = ?3 and quantity = ?4 and ${member} and ${one}`),
+            step(`update inventory set quantity = quantity - ?4 where farm_id = ?1 and item_id = ?3 and quantity > ?4 and ${member} and ${one}`),
+            ...moveRow,
+          ]
+        : [
+            step(`insert into inventory (farm_id, item_id, quantity) select ?1, ?3, ?4 where ${member} and ${inChest} and ${one}
+                  on conflict (farm_id, item_id) do update set quantity = quantity + excluded.quantity`),
+            step(`delete from guild_chest where guild_id = ?2 and item_id = ?3 and quantity = ?4 and ${member} and ${one}`),
+            step(`update guild_chest set quantity = quantity - ?4 where guild_id = ?2 and item_id = ?3 and quantity > ?4 and ${member} and ${one}`),
+            ...moveRow,
+          ],
+    );
+    const changes = moved!.meta.changes;
+    if (tool && !put && changes) await pickIfFirst(c, farmId, itemId); // SKILL-13
     if (!changes) return apiError(c, 409, "not_enough", input.move === "put" ? "You don't have that many." : "The chest doesn't have that many.");
-    const answer: GuildAndBagResponse = { guild: await viewOf(c, guild.id), items: await backpack(c, farmId) };
+    const answer: GuildAndBagResponse = { guild: await viewOf(c, guild.id), items: await backpack(c, farmId), ...(tool ? await toolsAfter(c, farmId) : {}) };
     return c.json(answer);
   });
 

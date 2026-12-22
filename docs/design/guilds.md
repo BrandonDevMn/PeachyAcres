@@ -32,8 +32,10 @@ it says otherwise.
   what they own, and their whole Bag with its Gold. Nothing about signing in, and never a farm id.
 - **GUILD-9** Every member can put anything from their Bag into the guild chest and take anything
   out, tools, medals and Gold included, 1 to `balance.guilds.maxMove` at a time. More than there is,
-  is 409 `not_enough`. A tool you already carry can't be taken (TOWN-7, `already_have`), and tools
-  come out one at a time. Each move is one write: two at once never make or lose items.
+  is 409 `not_enough`. Tools move one at a time:
+  the player chooses which, and it keeps its durability (SKILL-11). Wooden tools can't be put in (409
+  `no_wooden_tools`, "Wooden tools can't go in the chest."); any already there can be taken out. Each move is one write: two at once never make or lose items.
+  *Why no Wooden tools:* a free starter could be stored and claimed again without end (TOWN-4).
   *Why no log and no limits:* the user's choice; the guild master can remove a thief.
 
 ## Ideas / not now

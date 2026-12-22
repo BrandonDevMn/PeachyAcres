@@ -10,7 +10,8 @@ import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import type { ErrorCode } from "../shared/types";
 import { NAME_PROBLEM_TEXT, cleanName, nameProblem } from "../shared/names";
-import { bestToolIn, statColumns } from "./energy-action";
+import { statColumns } from "./energy-action";
+import { breakIfSpent, hasUses, needTool, toolsAfter, wear } from "./tools";
 import { progressAfter, totalXp, xpStatement } from "./skills";
 import { levelOf } from "../game/skills";
 
@@ -374,10 +375,10 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
       if (!isOwned(all, farm.owned)) return apiError(c, 404, "not_found", `No such ${k.single}`);
       targets = farm.animals.filter((a) => a.barn === all && a.done_day !== farm.today);
     }
-    const pail = await bestToolIn(c, farmId, "milk-pail");
-    if (!pail) return apiError(c, 409, "no_milk_pail", k.noPail);
+    const pail = await needTool(c, farmId, "milk-pail", "no_milk_pail", k.noPail);
+    if (pail instanceof Response) return pail;
     if (targets.length && farm.character.energy! < MILK_ENERGY) return apiError(c, 409, "too_tired", k.tired);
-    targets = targets.slice(0, Math.floor(farm.character.energy! / MILK_ENERGY));
+    targets = targets.slice(0, Math.min(pail.usesLeft, Math.floor(farm.character.energy! / MILK_ENERGY))); // SKILL-14
 
     const mark = randomToken();
     // docs/design/skills.md: Ranching raises the chance; 1 XP per animal this request collects from.
@@ -390,8 +391,9 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
       return [
         c.env.DB.prepare(
           `update ${k.animals} set ${k.doneCol} = ?4, ${k.doneMark} = ?3 where id = ?2 and farm_id = ?1 and (${k.doneCol} is null or ${k.doneCol} < ?4)
-             and (select energy from characters where farm_id = ?1) >= ?5`,
+             and (select energy from characters where farm_id = ?1) >= ?5 and ${hasUses(pail)}`,
         ).bind(farmId, row.id, mark, farm.today, MILK_ENERGY),
+        wear(c, farmId, pail, 1, mine, row.id, mark),
         c.env.DB.prepare(`update characters set energy = energy - ?4 where farm_id = ?1 and ${mine}`).bind(farmId, row.id, mark, MILK_ENERGY),
         xpStatement(c, farmId, "ranching", `exists (select 1 from ${k.animals} where id = ?3 and farm_id = ?1 and ${k.doneMark} = ?4)`, row.id, mark),
         ...(milk
@@ -404,7 +406,7 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
           : []),
       ];
     });
-    if (statements.length) await c.env.DB.batch(statements);
+    if (statements.length) await c.env.DB.batch([...statements, ...breakIfSpent(c, farmId, pail)]);
     const after = (await farmOf(c, farmId, k))!;
     // The animals this request collected from are the ones carrying its mark.
     const marked = new Set(
@@ -418,6 +420,7 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
       items: await backpack(c, farmId),
       [k.resultKey]: done,
       ...(await progressAfter(c, farmId, "ranching", before)),
+      ...(await toolsAfter(c, farmId, pail)),
     });
   });
 

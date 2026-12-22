@@ -111,7 +111,7 @@ describe("SKILL-2, SKILL-4: Farming XP from watering; the abundant harvest", () 
     [[49], 1, false],
   ])("dice %o: %s crops, abundant %s; no XP for harvesting", async (raw, crops, abundant) => {
     const app = createApp(() => NOW, picks(...raw));
-    const { cookie, farmId } = await player({ day: 10 });
+    const { cookie, farmId } = await player({ items: { "watering-can": 1 }, day: 10 });
     await env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 4, 'strawberry', 0, 10, 9)").bind(farmId).run();
     const body = await json(await call(app, "POST", "/api/v1/me/field/harvests", cookie, { slot: 4 }));
     expect(body.harvested).toEqual({ itemId: "strawberry", quantity: crops });
@@ -123,7 +123,7 @@ describe("SKILL-2, SKILL-4: Farming XP from watering; the abundant harvest", () 
 
   it("Farming level 2 makes 50 abundant", async () => {
     const app = createApp(() => NOW, picks(49, 2));
-    const { cookie, farmId } = await player({ day: 10 });
+    const { cookie, farmId } = await player({ items: { "watering-can": 1 }, day: 10 });
     await setXp(farmId, "farming", 10);
     await env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 1, 'strawberry', 0, 10, 9)").bind(farmId).run();
     expect((await json(await call(app, "POST", "/api/v1/me/field/harvests", cookie, { slot: 1 }))).harvested.quantity).toBe(2);

@@ -35,15 +35,18 @@ playful, never gory. Never on the farm, and never from sleeping or shops.
   battle's turn and status): the same request twice gets the first answer again; an old turn
   number gets 409 `stale_turn` with the battle as it is; of two turns at once, one wins.
 - **COMBAT-5** Attack needs a Sword, any tier (else 409 `no_sword`, "You need a sword. Marnie Trinkett
-  gives your first one free.", no turn used). It deals a d`attackDie` + the
+  gives your first one free.", no turn used; with none in use, SKILL-13). It deals a d`attackDie` + the
   Sword's `attackBonus` (COMBAT-11). If the enemy
   still has health, it hits back for a d`enemyHitDie`.
-- **COMBAT-6** Run escapes on a d100 at the Combat skill's chance (SKILL-4, plus the best Sword's
-  bonus, SKILL-10), with no drop. Otherwise
-  the enemy hits back and the battle goes on.
+- **COMBAT-6** Run costs `balance.combat.runEnergy` energy, or what's left if that's less, so it always
+  works at 0. It escapes on a d100 at the Combat skill's chance (SKILL-4), with no drop. With a Sword
+  in use it adds that Sword's bonus (SKILL-10) and wears it (SKILL-11). Without one, Run still works,
+  with no bonus. Otherwise the enemy hits back and the battle goes on.
+  *Why it never needs a Sword:* the battle screen has no way out, so a player without one would be
+  stuck (the user, 2026-12-22).
 - **COMBAT-7** Item: nothing can be used yet; the sheet says so and costs no turn.
 - **COMBAT-8** Health is the character's own; a battle never takes it below 0.
-- **COMBAT-11** A turn uses the best Sword the player has. Each tier has its own
+- **COMBAT-11** A turn uses the Sword in use (SKILL-13); switching is free and uses no turn. Each tier has its own
   `balance.combat.attackBonus`; a Diamond one beats any enemy in one hit.
 
 ## Ending

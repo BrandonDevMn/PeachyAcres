@@ -69,7 +69,7 @@ export function castRefusal({
 }: {
   pond: Pond;
   month: Month;
-  /** The best pole they have. */
+  /** The pole in use. */
   pole: Tool | null;
   energy: number;
 }): CastRefusal | null {

@@ -46,6 +46,11 @@ export const balance = {
     xpPerLevel: 10,
     /** Points a tool adds to its skill's chance, for each tier above Wooden. */
     toolBonusPerTier: 5,
+    /**
+     * Uses in a new tool, by tier. Wooden to Gold are the user's; Diamond carries on their steps of 50,
+     * approved by the user (2026-12-22).
+     */
+    toolDurability: { wooden: 100, stone: 150, iron: 200, gold: 250, diamond: 300 },
   },
   /** docs/design/gathering.md */
   gathering: {
@@ -164,6 +169,8 @@ export const balance = {
     daysToRipen: 10,
     /** Energy to water one slot, by the Watering can's tier. */
     waterEnergy: { wooden: 5, stone: 4, iron: 3, gold: 2, diamond: 1 },
+    /** Energy to harvest one slot, with any Watering can. The user's (2026-12-22). */
+    harvestEnergy: 1,
     /** Gold for Plot 2; each plot after costs double the one before. Plot 1 is free. */
     secondPlotPrice: 250,
     /** An abundant harvest rolls a d3; on this roll it gives abundantCrops instead of 1. */
@@ -181,6 +188,8 @@ export const balance = {
     attackBonus: { wooden: 1, stone: 2, iron: 3, gold: 4, diamond: 5 },
     /** The enemy's hit back: a d(this). */
     enemyHitDie: 2,
+    /** Energy for each try to Run, or what's left if that's less. The user's (2026-12-22). */
+    runEnergy: 1,
     /** After losing: your health and energy. */
     lostHealth: 1,
     lostEnergy: 0,

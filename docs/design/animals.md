@@ -46,10 +46,10 @@ characters.
   filled tonight.
 - **ANIMAL-8** Milking a cow or gathering from a chicken needs a Milk pail (any tier), costs `collectEnergy`
   energy, works once per animal per day, and earns Ranching XP (SKILL-2). A fed animal gives 1 Milk
-  or 1 Egg on a d100 at the Ranching chance (SKILL-4, plus the best
+  or 1 Egg on a d100 at the Ranching chance (SKILL-4, plus the
   pail's bonus, SKILL-10); an unfed one never does. Energy is spent
   either way. No monster roll. "Milk all" / "Gather all" per building does every animal not done
-  today, as far as energy goes. December adds to the chance (TIME-8).
+  today, as far as energy and the pail go (SKILL-14). Each one wears the pail (SKILL-11). December adds to the chance (TIME-8).
 - **ANIMAL-13** The barn and coop pages say how feeding works with the real chance: "A fed cow gives
   milk 53% of the time (your Ranching chance)." ("A fed chicken lays an egg …"), or "at your Ranching
   chance" when the page doesn't know it yet.

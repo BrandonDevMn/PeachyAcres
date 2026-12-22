@@ -94,8 +94,8 @@ describe("LIB-4: every item", () => {
     expect(ITEM_ENTRIES.map((e) => e.id)).toEqual(ITEMS.map((i) => i.id));
     const lines = (id: string) => ITEM_ENTRIES.find((e) => e.id === id)!.lines;
     expect(lines("trout")).toEqual(["Fish. Caught at every season's pond.", `Gill at Off the Hook pays ${balance.shops.buys.gill.trout} Gold.`]);
-    expect(lines("iron-axe")).toEqual(["Tools. From Timber Woods.", "8 energy, finds 1 to 3, +10% chance.", "Costs 250 Gold."]);
-    expect(lines("sword")).toContain("Your first one is free.");
+    expect(lines("iron-axe")).toEqual(["Tools. From Timber Woods.", "8 energy, finds 1 to 3, +10% chance, lasts 200 uses.", "Costs 250 Gold."]);
+    expect(lines("sword")).toContain("Free when you have none.");
     expect(sellsFor("feed")).toBeNull();
     for (const e of ITEM_ENTRIES) expect(e.lines.join(" "), e.id).not.toMatch(/undefined|null|\.\./);
   });

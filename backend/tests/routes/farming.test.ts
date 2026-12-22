@@ -166,7 +166,7 @@ describe("FARM-7, FARM-8: ripening and harvesting", () => {
   });
 
   it("two harvests at once give one crop", async () => {
-    const { cookie, farmId } = await farmer({});
+    const { cookie, farmId } = await farmer({ "watering-can": 1 });
     await env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 2, 'strawberry', 0, 10, 9)").bind(farmId).run();
     await setDay(farmId, 10);
     const results = await Promise.all(Array.from({ length: 4 }, () => harvest(cookie, 2)));

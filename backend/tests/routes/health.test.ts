@@ -40,6 +40,7 @@ describe("BE-13: test database", () => {
       "farms",
       "field_slots", // docs/design/farming.md
       "guild_chest", // docs/design/guilds.md
+      "guild_chest_tools", // docs/design/guilds.md
       "guild_members", // docs/design/guilds.md
       "guilds", // docs/design/guilds.md
       "inventory",
@@ -51,6 +52,8 @@ describe("BE-13: test database", () => {
       "sessions",
       "skills", // docs/design/skills.md
       "stages", // docs/design/stages.md
+      "tool_picks", // docs/design/skills.md
+      "tools", // docs/design/skills.md
       "town_hearts", // docs/design/news-board.md
       "troughs", // docs/design/animals.md
     ]);

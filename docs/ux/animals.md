@@ -16,7 +16,7 @@ visible on one page; farm-wide shortcuts sit above the individual controls.
   many as the player can pay for (“Milk all · 10 of 12 cows · 10 energy”), and are disabled with the
   reason in the label when there is nothing to do or not even one can be afforded.
 - **ANIMALUI-3** “Milk all cows” targets every cow not yet milked today across every barn. It
-  needs a Milk pail, and goes barn by barn as far as energy goes. Its confirmation states
+  needs a Milk pail, and goes barn by barn as far as energy and the pail go. Its confirmation states
   the cow count and total energy. Normal fed-state, Ranching chance, XP and product rolls still
   apply independently to every cow.
 - **ANIMALUI-4** “Fill all troughs” targets every empty barn trough. It goes barn by barn as
@@ -36,7 +36,7 @@ visible on one page; farm-wide shortcuts sit above the individual controls.
 - **ANIMALUI-8** The farm-wide actions are “Gather all eggs” and “Fill all troughs”, following the
   same confirmed, as-many-as-you-can rules as Barns.
 - **ANIMALUI-9** “Gather all eggs” targets every chicken not yet gathered from today across every
-  coop. It needs a Milk pail, and goes coop by coop as far as energy goes. Normal
+  coop. It needs a Milk pail, and goes coop by coop as far as energy and the pail go. Normal
   fed-state, Ranching chance, XP and egg rolls still apply independently.
 - **ANIMALUI-10** “Fill all troughs” targets every empty coop trough, as far as Feed and energy go.
 - **ANIMALUI-11** Every coop is fully expanded in numeric order. Its card shows “Coop N”, all nests

@@ -73,7 +73,7 @@ export const ITEM_ENTRIES: readonly ItemEntry[] = ITEMS.map(({ id, name }) => {
     icon: itemIcon(id),
     lines: [
       `${CATEGORY_NAME[categoryOf(id)!]}. ${originOf(id)}.`,
-      ...(tool ? [`${toolLine(tool)}.`, tool.price === 0 ? "Your first one is free." : `Costs ${gold(tool.price)}.`] : []),
+      ...(tool ? [`${toolLine(tool)}.`, tool.price === 0 ? "Free when you have none." : `Costs ${gold(tool.price)}.`] : []),
       ...(sellsFor(id) ? [`${sellsFor(id)}.`] : []),
     ],
   };
@@ -169,7 +169,10 @@ export const BOOKS: readonly Book[] = [
     about: "All five tiers of all six tools",
     icon: itemIcon("diamond-pickaxe"),
     sections: [
-      { lines: [`Each tier above Wooden adds ${B.skills.toolBonusPerTier}% to your chances. You can buy any tier in any order, and your best one is always used.`] },
+      { lines: [`Each tier above Wooden adds ${B.skills.toolBonusPerTier}% to your chances. You can buy any tier in any order, own as many as you like, and pick which one to use.`,
+        `Tools wear out. A new Wooden one lasts ${B.skills.toolDurability.wooden} uses, up to ${B.skills.toolDurability.diamond} for a Diamond one. Every try takes one use, whether or not it works. After the last one it breaks and is gone.`,
+        "Watering, harvesting, milking and sending dogs take one use for each crop, animal or dog.",
+        "A Wooden one is free whenever you have none of that tool."] },
       ...TOOL_KINDS.map((kind) => ({
         title: TOOL_NAME[kind],
         lines: [`Sold by ${SHOP[TOOL_SHOP[kind]]}.`, ...toolsOf(kind).map((t) => `${tierName(t)} (${priceOf(t)}): ${toolLine(t)}`)],
@@ -195,7 +198,7 @@ export const BOOKS: readonly Book[] = [
         lines: [
           `Every monster has ${B.combat.enemyHealth} health and hits back for 1 to ${B.combat.enemyHitDie}.`,
           `You need a Sword to attack. A Wooden one hits for ${1 + B.combat.attackBonus.wooden} to ${B.combat.attackDie + B.combat.attackBonus.wooden}, a Diamond one for ${1 + B.combat.attackBonus.diamond} to ${B.combat.attackDie + B.combat.attackBonus.diamond}.`,
-          `Running away works ${START}% of the time at Combat level 1, plus 1% a level and your Sword's bonus.`,
+          `Running away works ${START}% of the time at Combat level 1, plus 1% a level and your Sword's bonus. Each try costs ${B.combat.runEnergy} energy, but you can always try, even with none left or without a Sword.`,
           `Win and you get a keepsake that Marnie buys for ${gold(B.shops.buys.marnie.bone)}.`,
           `Lose and you're sent home with ${B.combat.lostHealth} health and ${B.combat.lostEnergy} energy. You never lose Gold or items.`,
         ],
@@ -212,7 +215,7 @@ export const BOOKS: readonly Book[] = [
         lines: [
           `Petunia sells this season's seeds for ${gold(B.shops.seedPrice)}, and buys crops for ${gold(B.shops.buys.petunia.strawberry)}.`,
           `Water a crop on ${B.farming.daysToRipen} different days and it's ripe the next morning. Missing a day doesn't hurt it.`,
-          `Watering costs ${B.farming.waterEnergy.wooden} energy a crop with a Wooden can, down to ${B.farming.waterEnergy.diamond} with a Diamond one. Planting and harvesting are free.`,
+          `Watering costs ${B.farming.waterEnergy.wooden} energy a crop with a Wooden can, down to ${B.farming.waterEnergy.diamond} with a Diamond one. Planting is free. Harvesting needs a can too and costs ${B.farming.harvestEnergy} energy a crop.`,
           "When the season ends, crops that aren't ripe wither. Ripe ones wait for you.",
         ],
       },

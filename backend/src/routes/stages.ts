@@ -8,15 +8,15 @@ import type { StageGain, StageSkill, StagesResponse } from "../shared/types";
 // Gathering stages, docs/design/stages.md. GET /api/v1/me/stages, and the catch each gather adds in
 // its own D1 batch (energy-action.ts).
 
-/** STAGE-2, STAGE-4: one more catch, only with the energy for the go; a new season starts again at 1. */
-export const catchStatement = (c: Context<AuthEnv>, farmId: string, skill: StageSkill, cost: number) =>
+/** STAGE-2, STAGE-4: one more catch, only if `when` holds (?1 the farm, ?2 the skill, then `binds`); a new season starts again at 1. */
+export const catchStatement = (c: Context<AuthEnv>, farmId: string, skill: StageSkill, when: string, ...binds: unknown[]) =>
   c.env.DB.prepare(
     `insert into stages (farm_id, skill, season, catches)
-       select farm_id, ?2, day_count / ${balance.time.daysPerMonth}, 1 from characters where farm_id = ?1 and energy >= ?3
+       select farm_id, ?2, day_count / ${balance.time.daysPerMonth}, 1 from characters where farm_id = ?1 and ${when}
      on conflict (farm_id, skill) do update set
        catches = case when season = excluded.season then catches + 1 else 1 end, season = excluded.season
      returning catches`,
-  ).bind(farmId, skill, cost);
+  ).bind(farmId, skill, ...binds);
 
 /** The stage a gather's answer carries: only a go that found something has one. */
 export const stageAfter = (skill: StageSkill, row: Record<string, number>): { stage?: StageGain } =>

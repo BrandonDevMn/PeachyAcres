@@ -32,7 +32,7 @@ const GATHERS = [
 ] as const;
 
 describe("GATHER-3, GATHER-8, GATHER-9: a go with better tools", () => {
-  it.each(GATHERS)("a Diamond %s: 6 energy and up to 5, even with the others in the Bag", async (kind, path, body, item) => {
+  it.each(GATHERS)("a Diamond %s: 6 energy and up to 5, in use before any pick, even with the others in the Bag", async (kind, path, body, item) => {
     const app = createApp(() => NOW, picks(99, 0, 4));
     const { cookie, farmId } = await player(app, { [kind]: 1, [`stone-${kind}`]: 1, [`diamond-${kind}`]: 1 });
     const answer = (await (await call(app, "POST", path, cookie, body)).json()) as Record<string, unknown>;
@@ -83,8 +83,7 @@ describe("TOWN-7: buying a better tool", () => {
 
   it.each([
     [{ gold: 99 }, { itemId: "stone-pickaxe" }, 409, "not_enough_gold"],
-    [{ gold: 900, "stone-pickaxe": 1 }, { itemId: "stone-pickaxe" }, 409, "already_have"],
-    [{ gold: 5, "stone-pickaxe": 1 }, { itemId: "stone-pickaxe" }, 409, "already_have"],
+    [{ gold: 5, "stone-pickaxe": 1 }, { itemId: "stone-pickaxe" }, 409, "not_enough_gold"],
     [{ gold: 900 }, { itemId: "stone-pickaxe", quantity: 2 }, 400, "bad_request"],
     [{ gold: 900 }, { itemId: "stone-axe" }, 400, "not_for_sale"],
   ])("%o buying %o: %s %s, nothing changes", async (items, body, status, code) => {
@@ -95,10 +94,10 @@ describe("TOWN-7: buying a better tool", () => {
     expect(await backpack(farmId)).toEqual(items);
   });
 
-  it("five at once buy one and pay once", async () => {
-    const { cookie, farmId } = await player(app, { gold: 1000 });
+  it("any number of the same one, and two at once never spend Gold they don't have", async () => {
+    const { cookie, farmId } = await player(app, { gold: 600 });
     const results = await Promise.all(Array.from({ length: 5 }, () => buy(cookie, { itemId: "iron-pickaxe" })));
-    expect(results.map((r) => r.status).sort()).toEqual([200, 409, 409, 409, 409]);
-    expect(await backpack(farmId)).toEqual({ gold: 750, "iron-pickaxe": 1 });
+    expect(results.map((r) => r.status).sort()).toEqual([200, 200, 409, 409, 409]);
+    expect(await backpack(farmId)).toEqual({ gold: 100, "iron-pickaxe": 2 });
   });
 });

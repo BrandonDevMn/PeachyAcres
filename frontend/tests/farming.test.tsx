@@ -142,7 +142,7 @@ describe("FARMUI-4, FARMUI-6: the actions, from the slot's sheet", () => {
     await inSheet(2, "Water (5 energy)");
     expect(onStats).toHaveBeenCalledWith(stats(99));
     expect(onToast).toHaveBeenLastCalledWith({ text: "Watered 1 plant" });
-    await inSheet(4, "Harvest");
+    await inSheet(4, "Harvest (1 energy)");
     expect(onToast).toHaveBeenLastCalledWith({ icon: "/icons/item-strawberry.png", text: "+1 Strawberry" });
     expect(server.posts).toEqual([
       { path: "plantings", body: { slot: 1 } },

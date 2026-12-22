@@ -1,10 +1,13 @@
-import { bestTool } from "@shared/tools";
+import type { InventoryItem as BagItem } from "@shared/items";
+import { pickOne } from "@shared/tools";
 import { useEffect, useRef, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
 import type { Battle, BattleEvent, PlayerStats } from "@shared/types";
 import { getInventory, takeTurn } from "../api";
 import { type Enemy, type Scene, characterIcon, enemyIcon, itemIcon, sceneSrc } from "../icons";
 import Sheet from "./Sheet";
+import ToolCard from "./ToolCard";
+import { inUse, ownsAny, useMyTools } from "../myTools";
 
 // A battle, docs/design/combat.md: the place's scene with the enemy upper right
 // and your portrait lower left, a message, and Attack, Item and Run. The server rolls and decides
@@ -77,12 +80,15 @@ export default function BattleScreen({
   const pending = useRef<{ action: "attack" | "run"; requestId: string; turn: number } | null>(null);
   const health = player.stats?.health ?? { current: 0, max: 0 };
   // COMBAT-5: Attack needs a Sword. Unknown (the backpack didn't load) leaves it to the server.
-  const [hasSword, setHasSword] = useState<boolean | null>(null);
+  const [bag, setBag] = useState<BagItem[] | null>(null);
   useEffect(() => {
     getInventory()
-      .then((items) => setHasSword(bestTool("sword", items.map((i) => i.itemId)) !== null))
+      .then(setBag)
       .catch(() => {});
   }, []);
+  const tools = useMyTools(bag);
+  const hasSword = ownsAny("sword", tools);
+  const cantAttack = hasSword === false || (hasSword === true && !inUse("sword", tools));
   const over = battle.status !== "active";
 
   const act = async (action: "attack" | "run") => {
@@ -176,8 +182,8 @@ export default function BattleScreen({
           <div className="flex gap-2">
             <button
               type="button"
-              disabled={busy || trouble || hasSword === false}
-              aria-describedby={hasSword === false ? "no-sword" : undefined}
+              disabled={busy || trouble || cantAttack}
+              aria-describedby={cantAttack ? "no-sword" : undefined}
               onClick={() => void act("attack")}
               className={`${button} bg-peach-600 text-white`}
             >
@@ -193,11 +199,12 @@ export default function BattleScreen({
         </>
       )}
 
-      {!over && hasSword === false && (
+      {!over && cantAttack && (
         <p id="no-sword" className="text-center text-sm text-bark/80">
-          You need a sword. Marnie Trinkett gives your first one free. You can still run.
+          {hasSword ? pickOne("sword") : "You need a sword. Marnie Trinkett gives your first one free."} You can still run.
         </p>
       )}
+      {!over && <ToolCard kind="sword" items={bag} noTool="You need a sword. Marnie Trinkett gives your first one free." onOffline={onOffline} />}
 
       {itemsOpen && (
         // Nothing can be used yet (the user's choice); closing costs no turn.

@@ -19,9 +19,9 @@ async function farmIdOf(cookie: string) {
 describe("ITEM-3: starting items", () => {
   it("a new character's farm starts empty", async () => {
     const cookie = await signedInFarm();
-    expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({ items: [] });
+    expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({ items: [], tools: [] });
     expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: "SunnyPeach42", iconId: "fox" })).status).toBe(201);
-    expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({ items: [] });
+    expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({ items: [], tools: [] });
   });
 });
 
@@ -29,14 +29,14 @@ describe("ITEM-3: no items without a character, and only once", () => {
   it("a rejected save gives nothing", async () => {
     const cookie = await signedInFarm();
     expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: "No", iconId: "fox" })).status).toBe(400); // docs/design/player.md: too short
-    expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({ items: [] });
+    expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({ items: [], tools: [] });
   });
 
   it("a name taken by someone else gives nothing", async () => {
     await call(app, "POST", "/api/v1/me/character", await signedInFarm(), { userName: "CozyOtter7", iconId: "fox" });
     const cookie = await signedInFarm();
     expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: "CozyOtter7", iconId: "frog" })).status).toBe(409);
-    expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({ items: [] });
+    expect(await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()).toEqual({ items: [], tools: [] });
   });
 
   it("a second save gives no more items", async () => {
@@ -66,6 +66,11 @@ describe("ITEM-4: reading the inventory", () => {
       items: [
         { itemId: "gold", quantity: 3 },
         { itemId: "fishing-pole", quantity: 2 },
+      ],
+      // SKILL-13: the tools one by one; with no pick yet, the best is in use.
+      tools: [
+        { itemId: "fishing-pole", id: null, usesLeft: 100, count: 1, inUse: true },
+        { itemId: "fishing-pole", id: null, usesLeft: 100, count: 1, inUse: false },
       ],
     });
   });
