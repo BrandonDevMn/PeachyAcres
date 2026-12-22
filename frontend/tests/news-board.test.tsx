@@ -176,7 +176,8 @@ describe("NEWS-8: Updates", () => {
     expect(within(list).getAllByRole("heading").map((h) => h.textContent)).toEqual(dates.map(updateTitle));
     for (const line of UPDATES[0]!.lines) expect(list).toHaveTextContent(line.text);
     await userEvent.click(within(list).getAllByRole("button")[0]!);
-    expect(onBook).toHaveBeenCalledWith({ id: "town", title: "Who's who in Peachyville" });
+    const first = BOOKS.find((b) => b.id === UPDATES.flatMap((u) => u.lines).find((l) => l.book)!.book)!;
+    expect(onBook).toHaveBeenCalledWith({ id: first.id, title: first.title });
   });
 
   it("every book an update points to is on the shelf", () => {
