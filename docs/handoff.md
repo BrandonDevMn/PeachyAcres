@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-22 (after change 083). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-22 (after change 086). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -55,9 +55,15 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   already built is now a whole kennel. Barns start at 150, coops at 100, kennels at 50, all three
   materials. No migration: `dogs.bed` is the spot, four to a kennel. `/me/dogs/beds` and `beds` stay
   for older pages (BE-7).
+- Changes 084 to 086 shipped together: back and forward through the stages you've reached (STAGE-7,
+  STAGE-8, ACT-11, ACT-12), the chance in the action button and XP on the skill line (ACT-2, SKILL-8), and
+  tabs on a guild's page (GUILDUI-8). No migration. A guild leaderboard was postponed (design/guilds.md).
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
+
+- **From changes 084 to 086** (2026-12-22): screenshots of a pond at the furthest stage and at a cleared
+  one, and a guild's three tabs.
 
 - **From change 083** (2026-12-22): screenshots of Kennels (dogs together four to a card, one trough
   each) and Nailed It's Buy tab.

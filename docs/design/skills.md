@@ -54,8 +54,8 @@ energy costs or prices. A higher level does mean fewer failed checks, so fewer b
 
 - **SKILL-7** Profile has a Skills section: a row per skill with its icon, "Mining · Level 3",
   an XP bar ("12/30 XP") and the chance ("51%").
-- **SKILL-8** Action screens show a small line under the button: "Mining Lv 3", with "52%" at its other end, the tool's
-  bonus included (SKILL-10). Profile shows the chance without tools.
+- **SKILL-8** Action screens show a small line above the button: "Mining Lv 3", with "12/30 XP" at its other
+  end and a bar of the way to the next level. The chance is in the button (ACT-2). Profile shows the chance without tools.
 - **SKILL-9** Any action answer carrying a skill updates the page's skills; a level-up shows a toast,
   "Mining level 2!", kept up over the find's toast (a character level-up's toast wins, PLAYER-15).
 

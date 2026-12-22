@@ -9,6 +9,7 @@ import { SKILL_NAME } from "../skills";
 import type { Activity } from "../activities";
 import { getInventory } from "../api";
 import { animIcon, itemIcon } from "../icons";
+import { type StagePick, playedStage, stageIndex } from "../stages";
 import type { Page } from "../menus";
 import type { Toast } from "./Toasts";
 
@@ -22,6 +23,8 @@ const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(re
 const prefersCalm = () =>
   typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const arrow = "flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl bg-peach-100 text-2xl font-bold text-peach-600 active:opacity-70 disabled:opacity-40";
+
 type Phase = "idle" | "action" | "success" | "failure";
 type Shown = { found: InventoryItem | null } | { refused: string } | null;
 const PHASE_ROW: Record<Phase, number> = { idle: 0, action: 1, success: 2, failure: 3 };
@@ -31,7 +34,10 @@ export default function ActivityScreen({
   stats,
   items: known = null,
   skill,
-  stage,
+  stage: furthest,
+  pick,
+  season = 0,
+  onPick,
   onItems,
   onStats,
   onRefresh,
@@ -46,6 +52,10 @@ export default function ActivityScreen({
   skill?: SkillView;
   /** docs/design/stages.md: how far this activity is this season; left out until it has been read. */
   stage?: StageView;
+  /** ACT-12: the stage picked with back and forward, the season it is now, and picking another. */
+  pick?: StagePick;
+  season?: number;
+  onPick?: (pick: StagePick | undefined) => void;
   onItems?: (items: InventoryItem[]) => void;
   onStats: (stats: PlayerStats) => void;
   onRefresh: () => void;
@@ -93,9 +103,18 @@ export default function ActivityScreen({
   const used = inUse(activity.tool, tools);
   const hasTool = ownsAny(activity.tool, tools);
   const tool = (used && toolInfo(used.itemId)) ?? toolsOf(activity.tool)[0]!;
+  // STAGE-7: the stage being played, which may be one already cleared.
+  const stage = furthest && playedStage(furthest, pick, season);
+  const cleared = !!stage && stage !== furthest;
+  const turn = (by: 1 | -1) => {
+    if (!furthest || !stage) return;
+    const index = stageIndex(stage) + by;
+    // Back at the furthest there's no pick, so clearing it moves on (ACT-12).
+    onPick?.(index < stageIndex(furthest) ? { season, index } : undefined);
+  };
   // SKILL-10: the skill's chance with the tool in use, less what the stage takes off.
   const harder = stage ? harderBy(stage) : 0; // STAGE-6
-  const chance = skill ? chanceOf(skill.level, (used ? tool.bonus : 0) - harder) : 0;
+  const chance = skill ? chanceOf(skill.level, (used ? tool.bonus : 0) - harder) : null;
   const inBag = (items ?? [])
     .filter((i) => (activity.bag as readonly string[]).includes(i.itemId))
     .reduce((n, i) => n + i.quantity, 0);
@@ -120,7 +139,7 @@ export default function ActivityScreen({
     setPhase("action");
     setFrame(0);
     try {
-      const [answer] = await Promise.all([activity.act(), wait(prefersCalm() ? CALM_MS : MOTION_MS)]);
+      const [answer] = await Promise.all([activity.act(cleared ? { world: stage.world, stage: stage.stage } : undefined), wait(prefersCalm() ? CALM_MS : MOTION_MS)]);
       if (!alive.current) return;
       if (answer.kind === "done") {
         onStats(answer.stats);
@@ -184,27 +203,35 @@ export default function ActivityScreen({
       </div>
 
       {stage && (
-        // STAGE-5: the stage and the way to the next one.
-        <section data-testid="stage-line" aria-label="Stage" className="rounded-xl bg-card px-3 py-2 shadow-sm ring-1 ring-bark/10">
-          <div className="mb-1 flex items-center justify-between text-sm font-semibold">
-            <span>
-              Stage {stage.world}-{stage.stage}
-              {harder > 0 && <span className="font-normal text-bark/70"> · {harder}% harder</span>}
-            </span>
-            <span className="tabular-nums text-bark/70">
-              {stage.catches}/{stage.needed} {activity.skill === "fishing" ? "catches" : "finds"}
-            </span>
+        // STAGE-5, ACT-11: the stage and the way to the next one, between back and forward.
+        <section data-testid="stage-line" aria-label="Stage" className="flex items-center gap-2 rounded-xl bg-card p-2 shadow-sm ring-1 ring-bark/10">
+          <button type="button" aria-label="Back a stage" disabled={moving || stageIndex(stage) === 0} onClick={() => turn(-1)} className={arrow}>
+            <span aria-hidden="true">‹</span>
+          </button>
+          <div className="min-w-0 flex-1">
+            <div className="mb-1 flex items-center justify-between gap-2 text-sm font-semibold">
+              <span>
+                Stage {stage.world}-{stage.stage}
+                {harder > 0 && <span className="font-normal text-bark/70"> · {harder}% harder</span>}
+              </span>
+              <span className="tabular-nums text-bark/70">
+                {cleared ? "Cleared" : `${stage.catches}/${stage.needed} ${activity.skill === "fishing" ? "catches" : "finds"}`}
+              </span>
+            </div>
+            <div
+              role="progressbar"
+              aria-label="Way to the next stage"
+              aria-valuemin={0}
+              aria-valuemax={stage.needed}
+              aria-valuenow={stage.catches}
+              className="h-2 overflow-hidden rounded-full bg-peach-100"
+            >
+              <div className="h-full rounded-full bg-peach-600 transition-[width]" style={{ width: `${(stage.catches / stage.needed) * 100}%` }} />
+            </div>
           </div>
-          <div
-            role="progressbar"
-            aria-label="Way to the next stage"
-            aria-valuemin={0}
-            aria-valuemax={stage.needed}
-            aria-valuenow={stage.catches}
-            className="h-2 overflow-hidden rounded-full bg-peach-100"
-          >
-            <div className="h-full rounded-full bg-peach-600 transition-[width]" style={{ width: `${(stage.catches / stage.needed) * 100}%` }} />
-          </div>
+          <button type="button" aria-label="Forward a stage" disabled={moving || !cleared} onClick={() => turn(1)} className={arrow}>
+            <span aria-hidden="true">›</span>
+          </button>
         </section>
       )}
 
@@ -215,17 +242,21 @@ export default function ActivityScreen({
       >
           <div className="mb-1 flex items-center justify-between text-sm font-semibold">
             <span>{SKILL_NAME[activity.skill]} Lv {skill?.level ?? "—"}</span>
-            <span className="tabular-nums text-bark/70">{chance}%</span>
+            {skill && (
+              <span className="tabular-nums text-bark/70">
+                {skill.xp}/{skill.xpToNext} XP
+              </span>
+            )}
           </div>
           <div
             role="progressbar"
             aria-label={`${SKILL_NAME[activity.skill]} skill progress`}
             aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={chance}
+            aria-valuemax={skill?.xpToNext ?? 1}
+            aria-valuenow={skill?.xp ?? 0}
             className="h-2 overflow-hidden rounded-full bg-peach-100"
           >
-            <div className="h-full rounded-full bg-orchard transition-[width]" style={{ width: `${chance}%` }} />
+            <div className="h-full rounded-full bg-orchard transition-[width]" style={{ width: `${skill ? (skill.xp / skill.xpToNext) * 100 : 0}%` }} />
           </div>
       </section>
 
@@ -238,7 +269,7 @@ export default function ActivityScreen({
           className="col-span-2 flex min-h-16 flex-col items-center justify-center rounded-2xl bg-peach-600 px-4 font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
         >
           <span className="text-lg">{moving ? activity.busy : activity.button}</span>
-          <span className="text-sm font-normal opacity-90">{tool.energyPerGo} energy</span>
+          <span className="text-sm font-normal opacity-90">{tool.energyPerGo} energy{chance !== null && ` · ${chance}% chance`}</span>
         </button>
       </div>
 

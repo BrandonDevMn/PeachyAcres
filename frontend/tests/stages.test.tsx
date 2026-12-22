@@ -6,6 +6,7 @@ import { pondFor } from "@shared/ponds";
 import App from "../src/App";
 import { fishingAt } from "../src/activities";
 import ActivityScreen from "../src/components/ActivityScreen";
+import { playedStage } from "../src/stages";
 import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/stages.md STAGE-5 (the app); the counting is the server's.
@@ -63,16 +64,16 @@ describe("STAGE-5, ACT-9: the stage on an activity's page", () => {
     expect(screen.getByTestId("stage-line")).toHaveTextContent("Stage 1-4 · 6% harder0/10 catches");
   });
 
-  it("STAGE-6: the chance on the skill line has it taken off; 1-1 says nothing", () => {
+  it("STAGE-6, ACT-2: the chance in the button has it taken off; 1-1 says nothing", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [{ itemId: "diamond-fishing-pole", quantity: 1 }] })));
     const page = (stage: StageView) => <ActivityScreen activity={fishingAt(pondFor("sprong"))} stats={STATS} items={[{ itemId: "diamond-fishing-pole", quantity: 1 }]} skill={{ skill: "fishing", level: 7, xp: 0, xpToNext: 70, chance: 56 }} stage={stage} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />;
     const { rerender } = render(page(at("fishing", 1, 1, 0)));
-    expect(screen.getByTestId("skill-line")).toHaveTextContent("76%");
+    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("6 energy · 76% chance");
     expect(screen.getByTestId("stage-line")).not.toHaveTextContent("harder");
     rerender(page(at("fishing", 1, 2, 3)));
-    expect(screen.getByTestId("skill-line")).toHaveTextContent("74%");
+    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("6 energy · 74% chance");
     rerender(page(at("fishing", 9, 1, 0)));
-    expect(screen.getByTestId("skill-line")).toHaveTextContent("5%");
+    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("6 energy · 5% chance");
   });
 
   it("a failed read leaves the line out and the page works", async () => {
@@ -80,5 +81,89 @@ describe("STAGE-5, ACT-9: the stage on an activity's page", () => {
     await openPond();
     expect(screen.getByTestId("skill-line")).toBeInTheDocument();
     expect(screen.queryByTestId("stage-line")).not.toBeInTheDocument();
+  });
+});
+
+describe("ACT-11, ACT-12: back and forward through the stages", () => {
+  const back = () => screen.getByRole("button", { name: "Back a stage" });
+  const forward = () => screen.getByRole("button", { name: "Forward a stage" });
+  const line = () => screen.getByTestId("stage-line");
+  const CATCH = { roll: 90, d6: 1, catch: { itemId: "trout", quantity: 1 }, stats: STATS };
+  const casts = () => vi.mocked(fetch).mock.calls.filter(([url]) => url === "/api/v1/me/fishing/casts").map(([, init]) => JSON.parse(String(init!.body)) as unknown);
+  const cast = async () => {
+    const button = screen.getByRole("button", { name: /Cast your line/ });
+    await waitFor(() => expect(button).toBeEnabled());
+    const before = casts().length;
+    await userEvent.click(button);
+    await waitFor(() => expect(casts()).toHaveLength(before + 1));
+    await waitFor(() => expect(button).toBeEnabled(), { timeout: 3000 });
+  };
+
+  it("one stage a tap, from 1-1 to the furthest; a cleared one says so with a full bar", async () => {
+    server([at("fishing", 2, 1, 4)]);
+    await openPond();
+    await screen.findByTestId("stage-line");
+    expect(forward()).toBeDisabled();
+    await userEvent.click(back());
+    expect(line()).toHaveTextContent("Stage 1-10 · 18% harderCleared");
+    expect(within(line()).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "10");
+    for (let i = 0; i < 9; i++) await userEvent.click(back());
+    expect(line()).toHaveTextContent("Stage 1-1Cleared");
+    expect(back()).toBeDisabled();
+    for (let i = 0; i < 10; i++) await userEvent.click(forward());
+    expect(line()).toHaveTextContent("Stage 2-1 · 20% harder4/10 catches");
+    expect(forward()).toBeDisabled();
+  });
+
+  it("at the start neither goes anywhere", async () => {
+    server([at("fishing", 1, 1, 0)]);
+    await openPond();
+    await screen.findByTestId("stage-line");
+    expect(back()).toBeDisabled();
+    expect(forward()).toBeDisabled();
+  });
+
+  it("the cast asks for the stage picked, and for none at the furthest; the pick is remembered per activity", async () => {
+    server([at("fishing", 1, 3, 4), at("mining", 1, 2, 0)], CATCH);
+    await openPond();
+    await screen.findByTestId("stage-line");
+    await cast();
+    await userEvent.click(back());
+    await cast();
+    expect(casts()).toEqual([{ spotId: "puddlewick-pond" }, { spotId: "puddlewick-pond", stage: { world: 1, stage: 2 } }]);
+    await openPlace("Go mining");
+    expect(await screen.findByTestId("stage-line")).toHaveTextContent("Stage 1-2");
+    expect(line()).toHaveTextContent("0/10 finds");
+    await openPlace("Go fishing");
+    expect(await screen.findByTestId("stage-line")).toHaveTextContent("Stage 1-2 · 2% harderCleared");
+  });
+
+  it("back to the furthest, then clearing it, moves on to the next", async () => {
+    server([at("fishing", 1, 3, 9)], { ...CATCH, stage: { ...at("fishing", 1, 4, 0), movedUp: true } });
+    await openPond();
+    await screen.findByTestId("stage-line");
+    await userEvent.click(back());
+    await userEvent.click(forward());
+    await cast();
+    expect(line()).toHaveTextContent("Stage 1-4 · 6% harder0/10 catches");
+  });
+
+  it("both are off during a go", async () => {
+    server([at("fishing", 1, 3, 4)], CATCH);
+    await openPond();
+    await userEvent.click(await screen.findByRole("button", { name: "Back a stage" }));
+    const button = screen.getByRole("button", { name: /Cast your line/ });
+    await waitFor(() => expect(button).toBeEnabled());
+    await userEvent.click(button);
+    expect(back()).toBeDisabled();
+    expect(forward()).toBeDisabled();
+    await waitFor(() => expect(back()).toBeEnabled(), { timeout: 3000 });
+  });
+
+  it("a pick from another season is forgotten", () => {
+    const pick = { season: 0, index: 1 };
+    expect(playedStage(at("fishing", 1, 3, 4), pick, 0)).toMatchObject({ world: 1, stage: 2 });
+    expect(playedStage(at("fishing", 1, 3, 4), pick, 1)).toMatchObject({ world: 1, stage: 3 });
+    expect(playedStage(at("fishing", 1, 1, 0), { season: 0, index: 4 }, 0)).toMatchObject({ world: 1, stage: 1 });
   });
 });

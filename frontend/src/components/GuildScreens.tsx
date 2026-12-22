@@ -1,6 +1,7 @@
 import { balance } from "@shared/balance";
 import { type InventoryItem, itemName } from "@shared/items";
 import { toolInfo } from "@shared/tools";
+import Tabs from "./Tabs";
 import type { GuildProfile, GuildView, GuildsResponse } from "@shared/types";
 import { type ReactNode, useEffect, useState } from "react";
 import { type GuildAnswer, createGuild, getGuild, getGuildProfile, getGuilds, joinGuild, leaveGuild, moveChest, newGuildCode, removeMember } from "../api";
@@ -274,7 +275,7 @@ function MoveToolSheet({ item, move, tools, busy, onMove, onClosed }: { item: In
 }
 
 /** GUILDUI-3 to GUILDUI-5: one guild: its members, the master's code, the chest, and leaving. */
-export function GuildScreen({ guildId, bag, onMember, onLeft, onItems, onOffline, onToast }: Common & { guildId: string; bag: InventoryItem[] | null; onMember: (member: { id: string; name: string }) => void; onLeft: () => void }) {
+export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, onOffline, onToast }: Common & { guildId: string; bag: InventoryItem[] | null; openTab?: string; onMember: (member: { id: string; name: string }) => void; onLeft: () => void }) {
   const [guild, setGuild] = useState<GuildView | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -342,63 +343,86 @@ export function GuildScreen({ guildId, bag, onMember, onLeft, onItems, onOffline
         </p>
       )}
 
-      <section aria-labelledby="members" className={card}>
-        <h2 id="members" className={heading}>
-          {members(guild.members.length)}
-        </h2>
-        <ul aria-label="Members" className="flex flex-col gap-2">
-          {guild.members.map((m) => (
-            <li key={m.id} className="flex items-center gap-2">
-              <button type="button" aria-label={`${m.userName}, level ${m.level}${m.master ? ", guild master" : ""}${m.you ? ", you" : ""}`} onClick={() => onMember({ id: m.id, name: m.userName })} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl p-1 text-left active:bg-peach-100">
-                <img src={characterIcon(m.iconId)} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-xl bg-peach-100" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold">{m.userName}</span>
-                  <span className="block text-sm text-bark/70">{[`Lv ${m.level}`, m.master && "Guild master", m.you && "You"].filter(Boolean).join(" · ")}</span>
-                </span>
-                <span aria-hidden="true" className="text-2xl text-peach-600">›</span>
-              </button>
-              {guild.master && !m.you && (
-                <button type="button" aria-label={`Remove ${m.userName}`} disabled={busy} onClick={() => setAsking({ id: m.id, name: m.userName })} className={`${secondary} text-sm`}>
-                  Remove
+      {/* GUILDUI-8: the Guild tab is the guild master's. */}
+      <Tabs
+        label={guild.name}
+        start={openTab}
+        tabs={[
+          {
+            name: "Chest",
+            content: (
+              <section aria-labelledby="guild-chest" className={card}>
+                <h2 id="guild-chest" className={heading}>
+                  Guild chest
+                </h2>
+                {guild.chest.length === 0 ? <p className="text-bark/70">The chest is empty.</p> : <ItemGrid label="In the chest" items={guild.chest} onPick={(item) => setMoving({ item, move: "take" })} />}
+                <button type="button" disabled={busy || mine.length === 0} onClick={() => setPutting(true)} className={primary}>
+                  Put something in
                 </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {guild.code && (
-        <section aria-labelledby="guild-code" className={card}>
-          <h2 id="guild-code" className={heading}>
-            Guild code
-          </h2>
-          <p data-testid="guild-code" className="select-all rounded-xl bg-peach-100 p-3 text-center font-mono text-2xl font-bold tracking-widest [-webkit-user-select:all]">
-            {guild.code}
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => void copy()} className={primary}>
-              Copy
-            </button>
-            <button type="button" disabled={busy} onClick={() => setAsking("code")} className={secondary}>
-              New code
-            </button>
-          </div>
-        </section>
-      )}
-
-      <section aria-labelledby="guild-chest" className={card}>
-        <h2 id="guild-chest" className={heading}>
-          Guild chest
-        </h2>
-        {guild.chest.length === 0 ? <p className="text-bark/70">The chest is empty.</p> : <ItemGrid label="In the chest" items={guild.chest} onPick={(item) => setMoving({ item, move: "take" })} />}
-        <button type="button" disabled={busy || mine.length === 0} onClick={() => setPutting(true)} className={primary}>
-          Put something in
-        </button>
-      </section>
-
-      <button type="button" disabled={busy} onClick={() => setAsking("leave")} className={secondary}>
-        Leave guild
-      </button>
+              </section>
+            ),
+          },
+          {
+            name: "Members",
+            content: (
+              <div className="flex flex-col gap-4">
+                <section aria-labelledby="members" className={card}>
+                  <h2 id="members" className={heading}>
+                    {members(guild.members.length)}
+                  </h2>
+                  <ul aria-label="Members" className="flex flex-col gap-2">
+                    {guild.members.map((m) => (
+                      <li key={m.id} className="flex items-center gap-2">
+                        <button type="button" aria-label={`${m.userName}, level ${m.level}${m.master ? ", guild master" : ""}${m.you ? ", you" : ""}`} onClick={() => onMember({ id: m.id, name: m.userName })} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl p-1 text-left active:bg-peach-100">
+                          <img src={characterIcon(m.iconId)} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-xl bg-peach-100" />
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate font-semibold">{m.userName}</span>
+                            <span className="block text-sm text-bark/70">{[`Lv ${m.level}`, m.master && "Guild master", m.you && "You"].filter(Boolean).join(" · ")}</span>
+                          </span>
+                          <span aria-hidden="true" className="text-2xl text-peach-600">›</span>
+                        </button>
+                        {guild.master && !m.you && (
+                          <button type="button" aria-label={`Remove ${m.userName}`} disabled={busy} onClick={() => setAsking({ id: m.id, name: m.userName })} className={`${secondary} text-sm`}>
+                            Remove
+                          </button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+                <button type="button" disabled={busy} onClick={() => setAsking("leave")} className={secondary}>
+                  Leave guild
+                </button>
+              </div>
+            ),
+          },
+          ...(guild.code
+            ? [
+                {
+                  name: "Guild",
+                  content: (
+                    <section aria-labelledby="guild-code" className={card}>
+                      <h2 id="guild-code" className={heading}>
+                        Guild code
+                      </h2>
+                      <p data-testid="guild-code" className="select-all rounded-xl bg-peach-100 p-3 text-center font-mono text-2xl font-bold tracking-widest [-webkit-user-select:all]">
+                        {guild.code}
+                      </p>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button type="button" onClick={() => void copy()} className={primary}>
+                          Copy
+                        </button>
+                        <button type="button" disabled={busy} onClick={() => setAsking("code")} className={secondary}>
+                          New code
+                        </button>
+                      </div>
+                    </section>
+                  ),
+                },
+              ]
+            : []),
+        ]}
+      />
 
       {putting && (
         <Sheet labelledBy="put-title" onClosed={() => setPutting(false)}>

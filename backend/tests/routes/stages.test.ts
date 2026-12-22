@@ -144,3 +144,54 @@ describe("STAGE-4: a new season starts again", () => {
     expect((await stagesOf(cookie))[0]).toBe("fishing 1-1 0");
   });
 });
+
+describe("STAGE-7, STAGE-8: gathering at a stage already reached", () => {
+  const rolls = (d100: number) => createApp(() => NOW, picks(d100 - 1, 0, 0));
+  const at = async (app: typeof lucky, cookie: string, what: keyof typeof PLACES, stage: unknown) => {
+    const res = await call(app, "POST", PLACES[what][0], cookie, { ...PLACES[what][1], stage });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- answers are checked field by field
+    return { status: res.status, body: (await res.json()) as Record<string, any> };
+  };
+  const row = (farmId: string) => env.DB.prepare("select energy from characters where farm_id = ?").bind(farmId).first<{ energy: number }>();
+
+  it.each(["fishing", "mining", "foraging"] as const)("%s: a cleared stage gives its find and XP but no catch; the furthest one counts", async (what) => {
+    const { cookie, farmId } = await gatherer();
+    await reach(farmId, what, 14); // 1-2, 4/10
+    const old = await at(lucky, cookie, what, { world: 1, stage: 1 });
+    expect(old.status).toBe(200);
+    expect(old.body[what === "fishing" ? "catch" : "find"]).not.toBeNull();
+    expect(old.body.skill.xp).toBe(1);
+    expect(old.body.stage).toBeUndefined();
+    const spent = await row(farmId);
+    expect(spent!.energy).toBeLessThan(1000);
+    expect(await stagesOf(cookie)).toContain(`${what} 1-2 4`);
+    expect((await at(lucky, cookie, what, { world: 1, stage: 2 })).body.stage).toMatchObject({ world: 1, stage: 2, catches: 5 });
+  });
+
+  // Level 1, a Wooden pole, 1-5 reached: 1-1 finds on 51, 1-3 on 55, 1-5 on 59.
+  it.each([[1, 51, true], [1, 50, false], [3, 55, true], [3, 54, false], [5, 59, true], [5, 58, false]])("STAGE-6: at 1-%s a roll of %s finds something: %s", async (stage, roll, found) => {
+    const { cookie, farmId } = await gatherer();
+    await reach(farmId, "fishing", 40);
+    expect((await at(rolls(roll), cookie, "fishing", { world: 1, stage })).body.catch !== null).toBe(found);
+  });
+
+  it.each(["fishing", "mining", "foraging"] as const)("%s: a stage not reached yet is refused and costs nothing", async (what) => {
+    const { cookie, farmId } = await gatherer();
+    await reach(farmId, what, 9);
+    const no = await at(lucky, cookie, what, { world: 1, stage: 2 });
+    expect([no.status, no.body.error]).toEqual([409, { code: "stage_locked", message: "You haven't reached that stage yet." }]);
+    expect((await row(farmId))!.energy).toBe(1000);
+    expect(await stagesOf(cookie)).toContain(`${what} 1-1 9`);
+  });
+
+  it("last season's stages are locked again", async () => {
+    const { cookie, farmId } = await gatherer();
+    await reach(farmId, "fishing", 40, 7);
+    expect((await at(lucky, cookie, "fishing", { world: 1, stage: 2 })).status).toBe(409);
+  });
+
+  it.each([null, "1-1", {}, { world: 0, stage: 1 }, { world: 1, stage: 11 }, { world: 1, stage: 1.5 }, { world: "1", stage: 1 }])("%j isn't a stage", async (stage) => {
+    const { cookie } = await gatherer();
+    expect((await at(lucky, cookie, "fishing", stage)).status).toBe(400);
+  });
+});

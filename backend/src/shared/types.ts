@@ -71,6 +71,8 @@ export interface PlayerStats {
 export interface CastRequest {
   /** A seasonal pond (docs/design/gathering.md); "trout-pond" is kept for old pages and means this season's pond. */
   spotId: import("./ponds").PondId | "trout-pond";
+  /** STAGE-7: a stage reached this season; left out, the furthest one. */
+  stage?: StageAt;
 }
 
 export interface CastResponse extends ToolsAfter {
@@ -136,6 +138,8 @@ export type MerchantResponse = GillResponse;
 
 export interface SwingRequest {
   tunnelId: import("./tunnels").TunnelId;
+  /** STAGE-7: a stage reached this season; left out, the furthest one. */
+  stage?: StageAt;
 }
 
 export interface SwingResponse extends ToolsAfter {
@@ -211,6 +215,8 @@ export interface BattleTurnResponse extends ToolsAfter {
 
 export interface ForageRequest {
   woodlandId: import("./woodlands").WoodlandId;
+  /** STAGE-7: a stage reached this season; left out, the furthest one. */
+  stage?: StageAt;
 }
 
 export interface ForageResponse extends ToolsAfter {
@@ -412,6 +418,7 @@ export type ErrorCode =
   | "no_fishing_pole"
   | "too_tired"
   | "out_of_season"
+  | "stage_locked"
   | "not_for_sale"
   | "not_enough"
   | "forbidden_origin"
@@ -797,10 +804,14 @@ export interface SkillsResponse {
 
 export type StageSkill = "fishing" | "mining" | "foraging";
 
-export interface StageView {
-  skill: StageSkill;
+/** Which stage: 2-3 is world 2, stage 3. */
+export interface StageAt {
   world: number;
   stage: number;
+}
+
+export interface StageView extends StageAt {
+  skill: StageSkill;
   /** Catches so far in this stage, and how many clear it. */
   catches: number;
   needed: number;

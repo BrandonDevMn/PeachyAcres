@@ -28,7 +28,7 @@ find. Each season has its own pond, tunnel and woodland, each with one find you 
   place (409 `out_of_season`, "This pond is closed until {Season}." and likewise for tunnels and
   woodlands), no battle going on (409 `in_battle`), the tool, any tier (409 `no_fishing_pole` /
   `no_pickaxe` / `no_axe`: "You need a …"; with none in use, SKILL-13), and at least that tool's energy per go (409
-  `too_tired`: "Too tired to fish. You need {energy} energy." and so on). A refusal changes nothing.
+  `too_tired`: "Too tired to fish. You need {energy} energy." and so on), then the stage (STAGE-7). A refusal changes nothing.
 - **GATHER-3** A go costs its tool's `energyPerGo` (GATHER-8) whether or not it finds anything or
   starts a battle, wears the tool (SKILL-11) and earns 1 XP in its skill (SKILL). The Wooden one is
   a free starter from its shop (TOWN): Fishing pole from Gill, Pickaxe from Rocky, Axe from Timber.

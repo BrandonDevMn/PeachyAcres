@@ -1,16 +1,16 @@
 import { type ReactNode, useId, useState } from "react";
 
 // A row of equal tabs and what's in them, docs/ux/town-screens.md TOWNUI-7 (and the News Board's,
-// docs/design/news-board.md NEWS-1). Opens on the first.
+// docs/design/news-board.md NEWS-1). Opens on `start`, or the first.
 
 export interface Tab {
   name: string;
   content: ReactNode;
 }
 
-export default function Tabs({ label, tabs }: { label: string; tabs: readonly Tab[] }) {
+export default function Tabs({ label, tabs, start }: { label: string; tabs: readonly Tab[]; start?: string }) {
   const id = useId();
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(() => Math.max(0, tabs.findIndex((t) => t.name === start)));
   return (
     <>
       <div role="tablist" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-1 rounded-2xl bg-card p-1 shadow-sm">

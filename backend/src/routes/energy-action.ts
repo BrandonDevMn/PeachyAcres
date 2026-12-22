@@ -10,7 +10,7 @@ import { type HeldTool, breakIfSpent, wearFirst, worn } from "./tools";
 // (docs/design/gathering.md). The tool's wear goes first in the D1 batch (one transaction), only with
 // the energy and a use there, and leaves a mark every other statement checks: so it all happens or none
 // of it does, and two actions at once never take energy or uses below 0. Returns the character's row
-// after (with stage_catches on a find, docs/design/stages.md), or null if there wasn't enough.
+// after (with stage_catches on a catch, docs/design/stages.md), or null if there wasn't enough.
 export async function spendEnergyAndAdd(
   c: Context<AuthEnv>,
   farmId: string,
@@ -18,6 +18,8 @@ export async function spendEnergyAndAdd(
   item: InventoryItem | null,
   /** docs/design/skills.md: the skill this try earns 1 XP in, with the same condition. */
   skill: StageSkill,
+  /** STAGE-8: false on a stage already cleared: the find is no catch. */
+  counts: boolean,
 ): Promise<Record<string, number> | null> {
   const cost = held.energyPerGo;
   const mark = randomToken();
@@ -25,8 +27,9 @@ export async function spendEnergyAndAdd(
     wearFirst(c, farmId, held, mark, "exists (select 1 from characters where farm_id = ?1 and energy >= ?3)", cost),
     xpStatement(c, farmId, skill, worn(held, "?3"), mark),
   ];
+  const catchAt = item && counts ? statements.length : null;
+  if (catchAt !== null) statements.push(catchStatement(c, farmId, skill, worn(held, "?3"), mark)); // STAGE-2: read back below
   if (item) {
-    statements.push(catchStatement(c, farmId, skill, worn(held, "?3"), mark)); // STAGE-2, third: read back below
     statements.push(
       c.env.DB.prepare(
         `insert into inventory (farm_id, item_id, quantity) select ?1, ?3, ?4 where ${worn(held, "?2")}
@@ -42,7 +45,7 @@ export async function spendEnergyAndAdd(
   const results = await c.env.DB.batch<Record<string, number>>(statements);
   const row = results[energyAt]!.results[0];
   if (!row) return null;
-  return item ? { ...row, stage_catches: results[2]!.results[0]!.catches! } : row;
+  return catchAt === null ? row : { ...row, stage_catches: results[catchAt]!.results[0]!.catches! };
 }
 
 /** The stats columns of a returned row, for toStats(). */

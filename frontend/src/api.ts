@@ -25,7 +25,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageAt, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import { setMyTools } from "./myTools";
@@ -284,13 +284,13 @@ export async function saveCharacter(userName: string, iconId: string): Promise<{
 /** A cast at a fishing spot (docs/design/gathering.md): the result, or why the server said no. */
 export type CastResult =
   | { kind: "cast"; result: CastResponse }
-  | { kind: "refused"; code: "no_tool_picked" | "no_fishing_pole" | "too_tired" | "out_of_season" | "in_battle"; message: string };
+  | { kind: "refused"; code: "no_tool_picked" | "no_fishing_pole" | "too_tired" | "out_of_season" | "stage_locked" | "in_battle"; message: string };
 
-export async function castLine(spotId: CastRequest["spotId"]): Promise<CastResult> {
-  const res = await post("/me/fishing/casts", { spotId } satisfies CastRequest);
+export async function castLine(spotId: CastRequest["spotId"], stage?: StageAt): Promise<CastResult> {
+  const res = await post("/me/fishing/casts", { spotId, stage } satisfies CastRequest);
   if (res.status === 409) {
     const { error } = (await res.json()) as ApiErrorBody;
-    if (error.code === "no_tool_picked" || error.code === "no_fishing_pole" || error.code === "too_tired" || error.code === "out_of_season" || error.code === "in_battle") {
+    if (error.code === "no_tool_picked" || error.code === "no_fishing_pole" || error.code === "too_tired" || error.code === "out_of_season" || error.code === "stage_locked" || error.code === "in_battle") {
       return { kind: "refused", code: error.code, message: error.message };
     }
   }
@@ -436,13 +436,13 @@ export async function buyPlot(plot: number): Promise<{ kind: "bought"; answer: P
 /** A pickaxe swing in a tunnel (docs/design/gathering.md): the result, or why the server said no. */
 export type SwingResult =
   | { kind: "swing"; result: SwingResponse }
-  | { kind: "refused"; code: "no_tool_picked" | "no_pickaxe" | "too_tired" | "out_of_season" | "in_battle"; message: string };
+  | { kind: "refused"; code: "no_tool_picked" | "no_pickaxe" | "too_tired" | "out_of_season" | "stage_locked" | "in_battle"; message: string };
 
-export async function swingPick(tunnelId: SwingRequest["tunnelId"]): Promise<SwingResult> {
-  const res = await post("/me/mining/swings", { tunnelId } satisfies SwingRequest);
+export async function swingPick(tunnelId: SwingRequest["tunnelId"], stage?: StageAt): Promise<SwingResult> {
+  const res = await post("/me/mining/swings", { tunnelId, stage } satisfies SwingRequest);
   if (res.status === 409) {
     const { error } = (await res.json()) as ApiErrorBody;
-    if (error.code === "no_tool_picked" || error.code === "no_pickaxe" || error.code === "too_tired" || error.code === "out_of_season" || error.code === "in_battle") {
+    if (error.code === "no_tool_picked" || error.code === "no_pickaxe" || error.code === "too_tired" || error.code === "out_of_season" || error.code === "stage_locked" || error.code === "in_battle") {
       return { kind: "refused", code: error.code, message: error.message };
     }
   }
@@ -454,13 +454,13 @@ export async function swingPick(tunnelId: SwingRequest["tunnelId"]): Promise<Swi
 
 export type ForageResult =
   | { kind: "forage"; result: ForageResponse }
-  | { kind: "refused"; code: "no_tool_picked" | "no_axe" | "too_tired" | "out_of_season" | "in_battle"; message: string };
+  | { kind: "refused"; code: "no_tool_picked" | "no_axe" | "too_tired" | "out_of_season" | "stage_locked" | "in_battle"; message: string };
 
-export async function forage(woodlandId: ForageRequest["woodlandId"]): Promise<ForageResult> {
-  const res = await post("/me/foraging/forages", { woodlandId } satisfies ForageRequest);
+export async function forage(woodlandId: ForageRequest["woodlandId"], stage?: StageAt): Promise<ForageResult> {
+  const res = await post("/me/foraging/forages", { woodlandId, stage } satisfies ForageRequest);
   if (res.status === 409) {
     const { error } = (await res.json()) as ApiErrorBody;
-    if (error.code === "no_tool_picked" || error.code === "no_axe" || error.code === "too_tired" || error.code === "out_of_season" || error.code === "in_battle") {
+    if (error.code === "no_tool_picked" || error.code === "no_axe" || error.code === "too_tired" || error.code === "out_of_season" || error.code === "stage_locked" || error.code === "in_battle") {
       return { kind: "refused", code: error.code, message: error.message };
     }
   }

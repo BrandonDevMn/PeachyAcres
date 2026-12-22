@@ -40,4 +40,6 @@ it says otherwise.
 
 ## Ideas / not now
 
+- A leaderboard of members' furthest stages in fishing, mining and foraging (postponed 2026-12-22). Each
+  farmer has their own season, so it needs a saved best to be fair.
 - A log of who took what, and Gold or tools kept out of the chest (offered and declined 2026-12-21).

@@ -1,6 +1,6 @@
 import type { InventoryItem, ItemId } from "@shared/items";
 import type { Pond } from "@shared/ponds";
-import type { Battle, PlayerStats, SkillId } from "@shared/types";
+import type { Battle, PlayerStats, SkillId, StageAt } from "@shared/types";
 import type { GatherTool } from "@shared/tools";
 import type { Tunnel } from "@shared/tunnels";
 import type { Woodland } from "@shared/woodlands";
@@ -41,7 +41,8 @@ export interface Activity {
   noTool: string;
   miss: string;
   found: (name: string, quantity: number) => string;
-  act: () => Promise<ActResult>;
+  /** One go, at a stage already reached; without one, the furthest (STAGE-7). */
+  act: (stage?: StageAt) => Promise<ActResult>;
 }
 
 export function fishingAt(pond: Pond): Activity {
@@ -62,8 +63,8 @@ export function fishingAt(pond: Pond): Activity {
     noTool: "You need a fishing pole. Gill Netter gives your first one free.",
     miss: "Nothing bit. Try again.",
     found: (name, n) => (n > 1 ? `You caught ${n} ${name}!` : `You caught a ${name}!`),
-    act: async () => {
-      const answer = await castLine(pond.id);
+    act: async (stage) => {
+      const answer = await castLine(pond.id, stage);
       return answer.kind === "cast"
         ? answer.result.battle
           ? { kind: "battle", battle: answer.result.battle, stats: answer.result.stats }
@@ -92,8 +93,8 @@ export function miningAt(tunnel: Tunnel): Activity {
     miss: "Just dust. Try again.",
     // "You found Stone!" but "You found a Bloomstone!" (docs/design/gathering.md).
     found: (name, n) => (n > 1 ? `You found ${n} ${name}!` : name === "Stone" ? "You found Stone!" : `You found a ${name}!`),
-    act: async () => {
-      const answer = await swingPick(tunnel.id);
+    act: async (stage) => {
+      const answer = await swingPick(tunnel.id, stage);
       return answer.kind === "swing"
         ? answer.result.battle
           ? { kind: "battle", battle: answer.result.battle, stats: answer.result.stats }
@@ -122,8 +123,8 @@ export function foragingAt(woodland: Woodland): Activity {
     noTool: "You need an axe. Timber Woods gives your first one free.",
     miss: "Just leaves. Try again.",
     found: (name, n) => (n > 1 ? `You found ${n} ${name}!` : name === "Oak Wood" ? "You found Oak Wood!" : `You found a ${name}!`),
-    act: async () => {
-      const answer = await forage(woodland.id);
+    act: async (stage) => {
+      const answer = await forage(woodland.id, stage);
       return answer.kind === "forage"
         ? answer.result.battle
           ? { kind: "battle", battle: answer.result.battle, stats: answer.result.stats }

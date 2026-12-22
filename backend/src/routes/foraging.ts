@@ -16,7 +16,7 @@ import { MONTH_NAMES } from "../shared/months";
 import type { ForageResponse } from "../shared/types";
 import { spendEnergyAndAdd, statColumns } from "./energy-action";
 import { progressAfter, totalXp } from "./skills";
-import { stageAfter, stagePenalty } from "./stages";
+import { stageAfter, stagePlayed } from "./stages";
 import { levelOf } from "../game/skills";
 
 // Foraging, docs/design/gathering.md. Mounted under /api/v1/me/foraging, behind the session
@@ -29,7 +29,7 @@ export function foragingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =
   const routes = new Hono<AuthEnv>();
 
   routes.post("/forages", async (c) => {
-    let input: { woodlandId?: unknown };
+    let input: { woodlandId?: unknown; stage?: unknown };
     try {
       input = await c.req.json();
     } catch {
@@ -53,8 +53,11 @@ export function foragingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =
     if (refusal === "no_axe" || !axe) return apiError(c, 409, "no_axe", NO_AXE);
     if (refusal === "too_tired") return apiError(c, 409, "too_tired", tooTiredToForage(axe.energyPerGo));
 
+    const played = await stagePlayed(c, farmId, "foraging", character.dayCount, input.stage); // STAGE-7
+    if (played instanceof Response) return played;
+
     const before = await totalXp(c, farmId, "foraging"); // docs/design/skills.md
-    const { d100, d10 } = rollForage(randomInt, c.get("realMonth"), levelOf(before), axe.bonus - (await stagePenalty(c, farmId, "foraging", character.dayCount))); // STAGE-6
+    const { d100, d10 } = rollForage(randomInt, c.get("realMonth"), levelOf(before), axe.bonus - played.harder); // STAGE-6
     const amount = () => rollAmount(randomInt, axe); // GATHER-9
     const found = forageOutcome(woodland, d10, c.get("realMonth"), amount);
     // COMBAT-1: only a go that finds nothing can meet a monster (the energy is spent once).
@@ -63,7 +66,7 @@ export function foragingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =
     if (started) return c.json({ roll: 0, d10: null, find: null, stats: started.stats, battle: started.battle, ...(await progressAfter(c, farmId, "foraging", before)), ...(await toolsAfter(c, farmId, axe)) } satisfies ForageResponse);
 
     // Rule 5: the find and the energy are saved together (see energy-action.ts).
-    const updated = await spendEnergyAndAdd(c, farmId, axe, found, "foraging");
+    const updated = await spendEnergyAndAdd(c, farmId, axe, found, "foraging", played.counts);
     if (!updated) return apiError(c, 409, "too_tired", tooTiredToForage(axe.energyPerGo));
     const body: ForageResponse = { roll: d100, d10, find: found, stats: toStats(statColumns(updated), c.get("realMonth")), ...(await progressAfter(c, farmId, "foraging", before)), ...(await toolsAfter(c, farmId, axe)), ...stageAfter("foraging", updated) };
     return c.json(body);

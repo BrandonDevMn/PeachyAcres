@@ -112,6 +112,8 @@ describe("GUILDUI-1: Buddy's page", () => {
   });
 });
 
+const tab = async (name: string) => userEvent.click(await screen.findByRole("tab", { name }));
+
 describe("GUILDUI-3 GUILDUI-4 GUILDUI-5: a guild's page", () => {
   const BAG: InventoryItem[] = [{ itemId: "gold", quantity: 40 }, { itemId: "trout", quantity: 12 }];
   const show = (guild: GuildView, answers: Answers = {}, bag = BAG) => {
@@ -121,8 +123,21 @@ describe("GUILDUI-3 GUILDUI-4 GUILDUI-5: a guild's page", () => {
     return { ...props, posts };
   };
 
+  it("GUILDUI-8: Chest first, then Members, and Guild for the guild master only", async () => {
+    show(GUILD);
+    expect((await screen.findAllByRole("tab")).map((t) => t.textContent)).toEqual(["Chest", "Members", "Guild"]);
+    expect(screen.getByRole("tab", { name: "Chest" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("button", { name: "Put something in" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Leave guild" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Copy" })).not.toBeInTheDocument();
+    document.body.innerHTML = "";
+    show(MEMBER);
+    expect((await screen.findAllByRole("tab")).map((t) => t.textContent)).toEqual(["Chest", "Members"]);
+  });
+
   it("members with who leads and who you are; a tap opens a profile", async () => {
     const p = show(MEMBER);
+    await tab("Members");
     const rows = within(await screen.findByRole("list", { name: "Members" })).getAllByRole("listitem");
     expect(rows.map((r) => r.textContent)).toEqual(["WrenLv 5 · Guild master›", "GooseLv 2 · You›"]);
     await userEvent.click(screen.getByRole("button", { name: "Wren, level 5, guild master" }));
@@ -137,7 +152,8 @@ describe("GUILDUI-3 GUILDUI-4 GUILDUI-5: a guild's page", () => {
       "POST /me/guilds/codes": () => Response.json({ ...GUILD, code: "WXYZ-2345" }),
       "POST /me/guilds/removals": () => Response.json({ ...GUILD, members: GUILD.members.slice(0, 1), code: "MNPQ-6789" }),
     });
-    expect(await screen.findByTestId("guild-code")).toHaveTextContent("ABCD-EFGH");
+    await tab("Guild");
+    expect(screen.getByTestId("guild-code")).toHaveTextContent("ABCD-EFGH");
     const user = userEvent.setup();
     const write = vi.spyOn(navigator.clipboard, "writeText");
     await user.click(screen.getByRole("button", { name: "Copy" }));
@@ -149,6 +165,7 @@ describe("GUILDUI-3 GUILDUI-4 GUILDUI-5: a guild's page", () => {
     await user.click(screen.getByRole("button", { name: "New code" }));
     await user.click(within(screen.getByRole("dialog", { name: "Get a new code?" })).getByRole("button", { name: "New code" }));
     await waitFor(() => expect(screen.getByTestId("guild-code")).toHaveTextContent("WXYZ-2345"));
+    await tab("Members");
     await user.click(screen.getByRole("button", { name: "Remove Goose" }));
     await user.click(within(screen.getByRole("dialog", { name: "Remove Goose?" })).getByRole("button", { name: "Remove" }));
     await waitFor(() => expect(screen.getByTestId("guild-code")).toHaveTextContent("MNPQ-6789"));
@@ -218,6 +235,7 @@ describe("GUILDUI-3 GUILDUI-4 GUILDUI-5: a guild's page", () => {
   ])("leaving says what happens", async (guild, text) => {
     const p = show(guild, { "POST /me/guilds/leaves": () => Response.json(NONE) }, []);
     expect(await screen.findByRole("button", { name: "Put something in" })).toBeDisabled(); // an empty Bag
+    await tab("Members");
     await userEvent.click(screen.getByRole("button", { name: "Leave guild" }));
     const dialog = screen.getByRole("dialog", { name: "Leave Peach Pals?" });
     expect(dialog).toHaveTextContent(text);
@@ -285,11 +303,16 @@ describe("TOWN-1, GUILDUI-1: from the launcher and back", () => {
     await title("Join the Club");
     await userEvent.click(await screen.findByRole("button", { name: /Peach Pals/ }));
     await title("Peach Pals");
+    await tab("Members");
     await userEvent.click(await screen.findByRole("button", { name: "Goose, level 2" }));
     await title("Goose");
     await userEvent.click(screen.getByRole("button", { name: "Back to the guild" }));
     await title("Peach Pals");
+    // GUILDUI-8: back where they were.
+    expect(await screen.findByRole("tab", { name: "Members" })).toHaveAttribute("aria-selected", "true");
     await userEvent.click(screen.getByRole("button", { name: "Back to Join the Club" }));
     await title("Join the Club");
+    await userEvent.click(await screen.findByRole("button", { name: /Peach Pals/ }));
+    expect(await screen.findByRole("tab", { name: "Chest" })).toHaveAttribute("aria-selected", "true");
   });
 });

@@ -5,10 +5,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { balance } from "@shared/balance";
 import type { Character, FarmProfile, GameDate, PlotsResponse } from "@shared/types";
 import { TOOL_BROKE_EVENT, CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getBattle, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
-import type { AdminPlayer, Battle, SkillGain, SkillView, StageGain, StageView } from "@shared/types";
+import type { AdminPlayer, Battle, SkillGain, SkillView, StageGain, StageSkill, StageView } from "@shared/types";
 import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
 import { type FarmCounts, goldOf, totalOf } from "./home";
+import { type StagePick, seasonOf } from "./stages";
 import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
 import { APP_ICON, BACK_TO, PAGES, barnMenu, coopMenu, farmMenu, plotMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
@@ -183,6 +184,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // docs/design/stages.md: read when the game opens and each new day (a new season starts them again),
   // and kept up by every find's answer.
   const [stages, setStages] = useState<StageView[] | null>(null);
+  // ACT-12: the stage picked for each activity, until the game closes or the season changes.
+  const [stagePicks, setStagePicks] = useState<Partial<Record<StageSkill, StagePick>>>({});
   const dayCount = player?.date?.dayCount;
   useEffect(() => {
     if (status !== "online") return;
@@ -720,6 +723,9 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               items={bag}
               skill={skills?.find((s) => s.skill === (page === "pond" ? "fishing" : page === "tunnel" ? "mining" : "foraging"))}
               stage={stages?.find((s) => s.skill === (page === "pond" ? "fishing" : page === "tunnel" ? "mining" : "foraging"))}
+              pick={stagePicks[page === "pond" ? "fishing" : page === "tunnel" ? "mining" : "foraging"]}
+              season={seasonOf(dayCount ?? 0)}
+              onPick={(pick) => setStagePicks((now) => ({ ...now, [page === "pond" ? "fishing" : page === "tunnel" ? "mining" : "foraging"]: pick }))}
               onItems={showItems}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onRefresh={() => {
@@ -823,6 +829,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               gold={gold}
               onOpen={(g) => {
                 setGuildPick(g);
+                setMemberPick(null);
                 go("guild");
               }}
               onItems={showItems}
@@ -833,6 +840,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               key={guildPick.id}
               guildId={guildPick.id}
               bag={bag}
+              openTab={memberPick ? "Members" : undefined}
               onMember={(m) => {
                 setMemberPick(m);
                 go("guild-member");
