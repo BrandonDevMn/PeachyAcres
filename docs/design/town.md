@@ -18,10 +18,10 @@ your first tools. Prices live only on the server.
 
   | Person | What they do | Buys (`balance.shops.buys.<id>`) | Gives or sells |
   | ------ | ------------ | -------------------------------- | -------------- |
-  | Gill McReel | Buys anything with fins | `gill`: fish | Fishing pole (starter) |
-  | Rocky McPebble | Buys stone and jewels | `rocky`: stone, jewels | Pickaxe (starter) |
+  | Gill McReel | Buys anything with fins | `gill`: fish | Wooden Fishing pole (starter); Stone to Diamond ones |
+  | Rocky McPebble | Buys stone and jewels | `rocky`: stone, jewels | Wooden Pickaxe (starter); Stone to Diamond ones |
   | Petunia McSprout | Sells seeds, buys crops | `petunia`: crops | Watering can (starter); this season's seeds at `seedPrice` (none in Winter) |
-  | Timber McStump | Buys wood and woodland finds | `timber`: wood, discoveries | Axe (starter) |
+  | Timber McStump | Buys wood and woodland finds | `timber`: wood, discoveries | Wooden Axe (starter); Stone to Diamond ones |
   | Marnie McKeepsake | Buys battle keepsakes | `marnie`: drops | Sword (starter) |
   | Daisy McMoo | Animals (ANIMAL) | `daisy`: milk, eggs | Milk pail (starter); feed at `feedPrice`; cows and chickens (ANIMAL) |
 
@@ -42,13 +42,17 @@ your first tools. Prices live only on the server.
 - **TOWN-5** Priced things (seeds, feed) are bought 1 to `balance.shops.maxPurchase` at a time; the
   Gold is taken in the same write (409 `not_enough_gold` if short). Only what they stock this
   month can be bought (Petunia's seeds follow the season).
+- **TOWN-7** The better gathering tools (GATHER-8) cost `balance.shops.toolPrices`. Every tier is on
+  sale from the start, in any order, to anyone with the Gold. A player can have one of each:
+  another is 409 `already_have`. The Gold and the tool move in one write, so two requests at once
+  never charge twice. Older tools stay in the Bag.
 
 ## What they say (`frontend/src/merchants.ts`)
 
 - **TOWN-6** Each visit opens with one of the person's greetings, at random. After a sale they say
-  their catchphrase; after a starter, their thanks line. With nothing they buy, their empty line.
+  their catchphrase; after a starter or a better tool, their thanks line. With nothing they buy, their empty line.
   Petunia has her own Winter line. All words are the user's, verbatim.
 
 ## Ideas / not now
 
-- Better tools with prices (since 2026-12-18).
+- None yet.

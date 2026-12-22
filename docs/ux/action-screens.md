@@ -12,19 +12,20 @@ the button, then what you found and what you carry. Built to be tapped over and 
 - **ACT-1** The place's scene is a static location banner 120 points tall. During a go, the action's
   4 frames (DS-9) play in a separate, fixed-height activity stage immediately below the banner.
 - **ACT-2** The activity stage is followed by the button, one size in every state: "Cast your line" / "Swing your pickaxe" /
-  "Forage", with "Costs {energy} energy" under the label, and "Casting…" / "Swinging…" while it
+  "Forage", with "{energy} energy" (the cost with the tool in use, GATHER-8) under the label, and "Casting…" / "Swinging…" while it
   works. Only one go at a time.
-- **ACT-3** Under it: "{n} casts left today" (swings, forages), where n is energy ÷ the cost,
+- **ACT-3** Under it: "{n} casts left today" (swings, forages), where n is energy ÷ that cost,
   rounded down.
 - **ACT-4** The latest find, once there has been a go on this visit: the item's picture, name and
-  "×1"; the place's own find also says "Seasonal find!" in orchard green and the card glows once
+  "×{n}"; the place's own find also says "Seasonal find!" in orchard green and the card glows once
   (no glow with Reduce Motion). A miss says "Nothing bit. Try again." / "Just dust. Try again." /
   "Just leaves. Try again." During the next go the last find stays, dimmed to half, until the new
-  result replaces it. A find also shows a toast ("+1 Oak Wood", DS-11).
-- **ACT-5** What you carry, one line each: "Tool: Fishing pole" (Pickaxe, Axe) or "Tool: none";
+  result replaces it. A find also shows a toast ("+{n} Oak Wood", DS-11).
+- **ACT-5** What you carry, one line each: "Tool: Iron Pickaxe" (the one in use) or "Tool: none";
   "In your bag: {n} fish" / "{n} stone and jewels" / "{n} wood and finds", which counts up after a
-  find.
-- **ACT-6** When you can't act (DS-14): out of energy, "You're out of energy. Sleep at your farm to
+  find. Tapping the tool opens "Your tools": the tiers you own, the best marked "In use", and "Your
+  best one is always used."
+- **ACT-6** When you can't act (DS-14): less energy than the tool costs, "You're out of energy. Sleep at your farm to
   fill it up." with "Go to your farm"; no tool, "You need a fishing pole. Gill McReel gives your
   first one free." with "Visit Gill" (Rocky and the pickaxe, Timber and the axe). A server refusal
   shows its message.

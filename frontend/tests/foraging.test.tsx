@@ -85,7 +85,7 @@ describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
     await userEvent.click(button);
     const toast = await screen.findByTestId("toast");
     expect(toast).toHaveTextContent("Fairy Truffle×1");
-    expect(screen.getByTestId("carry")).toHaveTextContent("Tool: Axe");
+    expect(screen.getByTestId("carry")).toHaveTextContent("Tool: Wooden Axe");
     expect(screen.getByTestId("carry")).toHaveTextContent("In your bag: 1 wood and finds");
     expect(forages).toEqual([{ woodlandId: "blossomwood-grove" }]);
   });
@@ -98,7 +98,8 @@ describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
     await userEvent.click(screen.getByRole("button", { name: "Visit Timber" }));
     expect(onGo).toHaveBeenCalledWith("timber");
     expect(foragingAt(woodlandFor("sprong")).frames).toEqual(["chop-1", "chop-2", "chop-3", "chop-4"]);
-    expect(foragingAt(woodlandFor("sprong")).found("Oak Wood")).toBe("You found Oak Wood!");
+    expect(foragingAt(woodlandFor("sprong")).found("Oak Wood", 1)).toBe("You found Oak Wood!");
+    expect(foragingAt(woodlandFor("sprong")).found("Oak Wood", 4)).toBe("You found 4 Oak Wood!");
     expect(foragingAt(woodlandFor("sprong")).miss).toBe("Just leaves. Try again.");
   });
 

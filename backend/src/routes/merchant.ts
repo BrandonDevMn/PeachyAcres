@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
+import { toolInfo } from "../shared/tools";
 import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
 import { inventory } from "../db/schema";
@@ -21,6 +22,12 @@ async function monthOf(c: Context<AuthEnv>) {
   return dateOf(character?.dayCount ?? 0).month;
 }
 const NAMES: Record<MerchantId, string> = { gill: "Gill", rocky: "Rocky", petunia: "Petunia", timber: "Timber", marnie: "Marnie", daisy: "Daisy" };
+
+/** Takes the Gold if they have it; the last Gold's row is deleted (the inventory never holds a 0). */
+const payGold = (c: Context<AuthEnv>, farmId: string, cost: number) => [
+  c.env.DB.prepare("delete from inventory where farm_id = ?1 and item_id = 'gold' and quantity = ?2").bind(farmId, cost),
+  c.env.DB.prepare("update inventory set quantity = quantity - ?2 where farm_id = ?1 and item_id = 'gold' and quantity > ?2").bind(farmId, cost),
+];
 
 export function merchantRoutes(merchant: MerchantId) {
   const routes = new Hono<AuthEnv>();
@@ -104,6 +111,22 @@ export function merchantRoutes(merchant: MerchantId) {
         .bind(farmId, itemId)
         .run();
       if (!added.meta.changes) return apiError(c, 409, "already_have", "You already have one.");
+    } else if (toolInfo(itemId)) {
+      // TOWN-7: a better tool, one of each. The plain insert fails if they have it, which undoes
+      // the whole batch, so two requests at once never charge twice.
+      if (quantity !== 1) return apiError(c, 400, "bad_request", "One at a time.");
+      const owned = () => c.env.DB.prepare("select 1 from inventory where farm_id = ? and item_id = ?").bind(farmId, itemId).first();
+      if (await owned()) return apiError(c, 409, "already_have", "You already have one.");
+      try {
+        const [added] = await c.env.DB.batch([
+          c.env.DB.prepare("insert into inventory (farm_id, item_id, quantity) select farm_id, ?2, 1 from inventory where farm_id = ?1 and item_id = 'gold' and quantity >= ?3").bind(farmId, itemId, price),
+          ...payGold(c, farmId, price),
+        ]);
+        if (!added!.meta.changes) return apiError(c, 409, "not_enough_gold", "Not enough Gold.");
+      } catch (error) {
+        if (await owned()) return apiError(c, 409, "already_have", "You already have one.");
+        throw error;
+      }
     } else {
       // Every statement carries the same "has the Gold" condition, read before anything changes;
       // the last Gold's row is deleted (the inventory never holds a 0).
@@ -114,11 +137,7 @@ export function merchantRoutes(merchant: MerchantId) {
              select ?1, ?2, ?3 where exists (select 1 from inventory where farm_id = ?1 and item_id = 'gold' and quantity >= ?4)
            on conflict (farm_id, item_id) do update set quantity = quantity + excluded.quantity`,
         ).bind(farmId, itemId, quantity, cost),
-        c.env.DB.prepare("delete from inventory where farm_id = ?1 and item_id = 'gold' and quantity = ?2").bind(farmId, cost),
-        c.env.DB.prepare("update inventory set quantity = quantity - ?2 where farm_id = ?1 and item_id = 'gold' and quantity > ?2").bind(
-          farmId,
-          cost,
-        ),
+        ...payGold(c, farmId, cost),
       ]);
       if (!added!.meta.changes) return apiError(c, 409, "not_enough_gold", "Not enough Gold.");
     }

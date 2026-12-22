@@ -1,9 +1,13 @@
 // Items, docs/design/items.md. Shared with the frontend, which shows /items/<id>.png and the
-// name. List order is the order the inventory shows them in.
+// name. The gathering tools come in tiers (shared/tools.ts). List order is the order the inventory shows them in.
 
 export const ITEMS = [
   { id: "gold", name: "Gold" },
-  { id: "fishing-pole", name: "Fishing pole" },
+  { id: "fishing-pole", name: "Wooden Fishing pole" },
+  { id: "stone-fishing-pole", name: "Stone Fishing pole" },
+  { id: "iron-fishing-pole", name: "Iron Fishing pole" },
+  { id: "gold-fishing-pole", name: "Gold Fishing pole" },
+  { id: "diamond-fishing-pole", name: "Diamond Fishing pole" },
   // Caught at the Trout pond, docs/design/gathering.md.
   { id: "trout", name: "Trout" },
   // The seasonal ponds' own fish, docs/design/gathering.md.
@@ -12,7 +16,11 @@ export const ITEMS = [
   { id: "pumpkin-perch", name: "Pumpkin Perch" },
   { id: "frostbite-flounder", name: "Frostbite Flounder" },
   // Mining, docs/design/gathering.md: the tool, Stone, and each tunnel's jewel.
-  { id: "pickaxe", name: "Pickaxe" },
+  { id: "pickaxe", name: "Wooden Pickaxe" },
+  { id: "stone-pickaxe", name: "Stone Pickaxe" },
+  { id: "iron-pickaxe", name: "Iron Pickaxe" },
+  { id: "gold-pickaxe", name: "Gold Pickaxe" },
+  { id: "diamond-pickaxe", name: "Diamond Pickaxe" },
   { id: "stone", name: "Stone" },
   { id: "bloomstone", name: "Bloomstone" },
   { id: "sunburst-ruby", name: "Sunburst Ruby" },
@@ -27,7 +35,11 @@ export const ITEMS = [
   { id: "peach", name: "Peach" },
   { id: "pumpkin", name: "Pumpkin" },
   // Foraging, docs/design/gathering.md: the tool, the wood and each woodland's discovery.
-  { id: "axe", name: "Axe" },
+  { id: "axe", name: "Wooden Axe" },
+  { id: "stone-axe", name: "Stone Axe" },
+  { id: "iron-axe", name: "Iron Axe" },
+  { id: "gold-axe", name: "Gold Axe" },
+  { id: "diamond-axe", name: "Diamond Axe" },
   { id: "oak-wood", name: "Oak Wood" },
   { id: "fairy-truffle", name: "Fairy Truffle" },
   { id: "golden-honeycomb", name: "Golden Honeycomb" },
@@ -77,10 +89,13 @@ export function itemName(id: BagItemId): string {
   return ITEMS.find((i) => i.id === id)?.name ?? id;
 }
 
-/** The picture an item uses: a medal's colour picture ("gold-medal"), else its own id. */
+/** The Stone to Diamond gathering tools, whose own pictures haven't arrived yet (ITEM-5). */
+const UNPICTURED_TOOL = /^(?:stone|iron|gold|diamond)-(fishing-pole|pickaxe|axe)$/;
+
+/** The picture an item uses: a medal's colour picture ("gold-medal"), a better tool's Wooden one, else its own id. */
 export function itemPicture(id: BagItemId): string {
   const medal = medalOf(id);
-  return medal ? `${medal.color}-medal` : id;
+  return medal ? `${medal.color}-medal` : (UNPICTURED_TOOL.exec(id)?.[1] ?? id);
 }
 
 export interface InventoryItem {

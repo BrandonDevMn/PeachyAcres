@@ -1,6 +1,7 @@
 import { balance } from "../shared/balance";
 import { cropFor } from "../shared/crops";
 import type { ItemId } from "../shared/items";
+import { toolsOf } from "../shared/tools";
 import type { Month } from "../shared/types";
 
 // The town's shops, docs/design/town.md. Pure: no I/O. The numbers are balance.shops.
@@ -24,6 +25,8 @@ export const FEED_PRICE = balance.shops.feedPrice;
 export function stockFor(merchant: MerchantId, month: Month): { itemId: ItemId; price: number }[] {
   // Every shop has a free starter (docs/design/town.md: Marnie's is the Sword).
   const stock: { itemId: ItemId; price: number }[] = [{ itemId: STARTERS[merchant], price: 0 }];
+  // TOWN-7: every better tier of their gathering tool, whatever the player has.
+  for (const tool of toolsOf(STARTERS[merchant]).slice(1)) stock.push({ itemId: tool.itemId, price: tool.price });
   const crop = merchant === "petunia" ? cropFor(month) : null;
   if (crop) stock.push({ itemId: crop.seed, price: SEED_PRICE });
   if (merchant === "daisy") stock.push({ itemId: "feed", price: FEED_PRICE });

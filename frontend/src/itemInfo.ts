@@ -1,6 +1,7 @@
 import { CROPS } from "@shared/crops";
 import { type BagItemId, type ItemId, medalOf } from "@shared/items";
 import { PONDS } from "@shared/ponds";
+import { toolInfo } from "@shared/tools";
 import type { Month } from "@shared/types";
 import { TUNNELS } from "@shared/tunnels";
 import { WOODLANDS } from "@shared/woodlands";
@@ -48,7 +49,7 @@ const month = (m: Month) => MONTH_NAMES[m];
 export function categoryOf(id: BagItemId): Category | null {
   if (medalOf(id)) return "medals";
   if (id === "gold") return null;
-  if (id in TOOLS) return "tools";
+  if (id in TOOLS || toolInfo(id)) return "tools";
   if (id === "trout" || PONDS.some((p) => p.fish === id)) return "fish";
   if (id === "stone" || TUNNELS.some((t) => t.jewel === id)) return "stone";
   if (id in KEEPSAKES) return "keepsakes";
@@ -63,7 +64,7 @@ export function originOf(bagId: BagItemId): string {
   const medal = medalOf(bagId);
   if (medal) return `From Bonnie McTogether, for a top-3 week. Can't be sold.`;
   const id = bagId as ItemId;
-  const tool = TOOLS[id] ?? KEEPSAKES[id];
+  const tool = TOOLS[toolInfo(id)?.kind ?? id] ?? KEEPSAKES[id];
   if (tool) return tool;
   if (id === "trout") return "Caught at every season's pond";
   if (id === "milk") return "From your cows. Daisy McMoo buys it"; // docs/design/animals.md

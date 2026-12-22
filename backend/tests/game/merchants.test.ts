@@ -27,14 +27,32 @@ describe("TOWN-2: Rocky's prices", () => {
 });
 
 describe("TOWN-2, TOWN-5: what they sell", () => {
-  it("starter tools, free: Gill a Fishing pole, Rocky a Pickaxe, Petunia a Watering can", () => {
+  it("TOWN-7: free starters, and every tier of the gathering tools at its price", () => {
     expect(STARTERS).toEqual({ gill: "fishing-pole", rocky: "pickaxe", petunia: "watering-can", timber: "axe", marnie: "sword", daisy: "milk-pail" }); // timber: docs/design/town.md; marnie: docs/design/town.md; daisy: docs/design/animals.md
-    expect(stockFor("timber", "winturr")).toEqual([{ itemId: "axe", price: 0 }]);
+    expect(stockFor("timber", "winturr")).toEqual([
+      { itemId: "axe", price: 0 },
+      { itemId: "stone-axe", price: 100 },
+      { itemId: "iron-axe", price: 250 },
+      { itemId: "gold-axe", price: 500 },
+      { itemId: "diamond-axe", price: 1000 },
+    ]);
     expect(MERCHANTS.marnie).toEqual({ bone: 15, "serpent-scale": 15, "tuft-of-fur": 15 }); // docs/design/town.md
     expect(stockFor("marnie", "sprong")).toEqual([{ itemId: "sword", price: 0 }]); // docs/design/town.md
     expect(MERCHANTS.timber).toEqual({ "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 });
-    expect(stockFor("gill", "sprong")).toEqual([{ itemId: "fishing-pole", price: 0 }]);
-    expect(stockFor("rocky", "winturr")).toEqual([{ itemId: "pickaxe", price: 0 }]);
+    expect(stockFor("gill", "sprong")).toEqual([
+      { itemId: "fishing-pole", price: 0 },
+      { itemId: "stone-fishing-pole", price: 100 },
+      { itemId: "iron-fishing-pole", price: 250 },
+      { itemId: "gold-fishing-pole", price: 500 },
+      { itemId: "diamond-fishing-pole", price: 1000 },
+    ]);
+    expect(stockFor("rocky", "winturr")).toEqual([
+      { itemId: "pickaxe", price: 0 },
+      { itemId: "stone-pickaxe", price: 100 },
+      { itemId: "iron-pickaxe", price: 250 },
+      { itemId: "gold-pickaxe", price: 500 },
+      { itemId: "diamond-pickaxe", price: 1000 },
+    ]);
     expect(stockPrice("gill", "fishing-pole", "fumble")).toBe(0);
   });
 

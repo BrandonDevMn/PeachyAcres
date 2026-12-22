@@ -1,6 +1,7 @@
 import type { Context } from "hono";
 import type { AuthEnv } from "../auth/session";
 import type { InventoryItem } from "../shared/items";
+import { type Tool, type ToolKind, bestTool, toolsOf } from "../shared/tools";
 import type { SkillId } from "../shared/types";
 import { xpStatement } from "./skills";
 
@@ -32,6 +33,15 @@ export async function spendEnergyAndAdd(
   );
   const results = await c.env.DB.batch<Record<string, number>>(statements);
   return results.at(-1)!.results[0] ?? null;
+}
+
+/** GATHER-8: the best tool of a kind in the farm's backpack, or null with none. */
+export async function bestToolIn(c: Context<AuthEnv>, farmId: string, kind: ToolKind): Promise<Tool | null> {
+  const ids = toolsOf(kind).map((t) => t.itemId);
+  const rows = await c.env.DB.prepare(`select item_id from inventory where farm_id = ? and quantity >= 1 and item_id in (${ids.map(() => "?").join(", ")})`)
+    .bind(farmId, ...ids)
+    .all<{ item_id: string }>();
+  return bestTool(kind, rows.results.map((r) => r.item_id));
 }
 
 /** The stats columns of a returned row, for toStats(). */

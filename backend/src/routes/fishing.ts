@@ -1,16 +1,17 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
-import { characters, inventory } from "../db/schema";
+import { characters } from "../db/schema";
 import { dateOf } from "../game/calendar";
 import type { RandomInt } from "../game/character";
-import { CAST_ENERGY, castOutcome, castRefusal, pondOf, rollCast } from "../game/fishing";
+import { castOutcome, castRefusal, pondOf, rollCast } from "../game/fishing";
+import { rollAmount } from "../game/tools";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import { battleCheck, maybeStartBattle } from "./battle";
 import { MONTH_NAMES } from "../shared/months";
-import { spendEnergyAndAdd, statColumns } from "./energy-action";
+import { bestToolIn, spendEnergyAndAdd, statColumns } from "./energy-action";
 import type { CastResponse, Month } from "../shared/types";
 import { progressAfter, totalXp } from "./skills";
 import { levelOf } from "../game/skills";
@@ -18,7 +19,7 @@ import { levelOf } from "../game/skills";
 // Fishing, docs/design/gathering.md and 021-seasonal-ponds.md. Mounted under /api/v1/me/fishing,
 // behind the session check.
 
-export const TOO_TIRED_MESSAGE = `Too tired to fish. You need ${CAST_ENERGY} energy.`;
+export const tooTiredToFish = (energy: number) => `Too tired to fish. You need ${energy} energy.`;
 export const NO_POLE_MESSAGE = "You need a fishing pole.";
 
 export const outOfSeasonMessage = (month: Month) => `This pond is closed until ${MONTH_NAMES[month]}.`;
@@ -44,26 +45,25 @@ export function fishingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =>
     // docs/design/combat.md: no gathering during a battle.
     const blocked = await battleCheck(c, farmId);
     if (blocked) return blocked;
-    const pole = await db.query.inventory.findFirst({
-      where: and(eq(inventory.farmId, farmId), eq(inventory.itemId, "fishing-pole")),
-    });
-    const refusal = castRefusal({ pond, month, hasPole: !!pole && pole.quantity >= 1, energy: character.energy });
+    const pole = await bestToolIn(c, farmId, "fishing-pole"); // GATHER-8
+    const refusal = castRefusal({ pond, month, pole, energy: character.energy });
     if (refusal === "out_of_season") return apiError(c, 409, refusal, outOfSeasonMessage(pond.month));
-    if (refusal === "no_fishing_pole") return apiError(c, 409, refusal, NO_POLE_MESSAGE);
-    if (refusal === "too_tired") return apiError(c, 409, refusal, TOO_TIRED_MESSAGE);
+    if (refusal === "no_fishing_pole" || !pole) return apiError(c, 409, "no_fishing_pole", NO_POLE_MESSAGE);
+    if (refusal === "too_tired") return apiError(c, 409, "too_tired", tooTiredToFish(pole.energyPerGo));
 
     const before = await totalXp(c, farmId, "fishing"); // docs/design/skills.md
     const { d100, d6, pondFish } = rollCast(randomInt, c.get("realMonth"), levelOf(before));
-    const caught = castOutcome(pond, pondFish);
+    const amount = () => rollAmount(randomInt, pole); // GATHER-9
+    const caught = castOutcome(pond, pondFish, amount);
     // COMBAT-1: only a go that finds nothing can meet a monster (the energy is spent once).
-    const started = caught ? null : await maybeStartBattle(c, farmId, "fishing", pond.id, CAST_ENERGY, battleInt, now);
+    const started = caught ? null : await maybeStartBattle(c, farmId, "fishing", pond.id, pole.energyPerGo, battleInt, now);
     if (started instanceof Response) return started;
     if (started) return c.json({ roll: 0, d6: null, catch: null, stats: started.stats, battle: started.battle, ...(await progressAfter(c, farmId, "fishing", before)) } satisfies CastResponse);
 
     // Rule 3.2: the catch and the energy are saved together (see energy-action.ts).
-    const updated = await spendEnergyAndAdd(c, farmId, CAST_ENERGY, caught, "fishing");
+    const updated = await spendEnergyAndAdd(c, farmId, pole.energyPerGo, caught, "fishing");
     // Another cast took the last energy between the check and now.
-    if (!updated) return apiError(c, 409, "too_tired", TOO_TIRED_MESSAGE);
+    if (!updated) return apiError(c, 409, "too_tired", tooTiredToFish(pole.energyPerGo));
 
     const body: CastResponse = {
       roll: d100,

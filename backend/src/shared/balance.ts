@@ -42,8 +42,18 @@ export const balance = {
   },
   /** docs/design/gathering.md */
   gathering: {
-    /** Energy one cast, swing or forage costs, found or not. */
-    energyPerGo: 10,
+    /**
+     * Each tier of Fishing pole, Pickaxe and Axe: the energy a go costs, found or not, and the die
+     * for how many of the common find it brings (1 to findDie). The dice are the user's; the
+     * energy is Claude's pick, approved by the user (2026-12-21).
+     */
+    tools: {
+      wooden: { energyPerGo: 10, findDie: 1 },
+      stone: { energyPerGo: 9, findDie: 2 },
+      iron: { energyPerGo: 8, findDie: 3 },
+      gold: { energyPerGo: 7, findDie: 4 },
+      diamond: { energyPerGo: 6, findDie: 5 },
+    },
     /** Fishing: on a catch, the d6 roll from which it's the pond's own fish (else a Trout). */
     pondFishFromD6: 5,
     /** Mining and foraging: on a find, the d10 roll from which it's the season's rare find. */
@@ -60,6 +70,8 @@ export const balance = {
       marnie: { bone: 15, "serpent-scale": 15, "tuft-of-fur": 15 },
       daisy: { milk: 20, egg: 10 },
     },
+    /** A better Fishing pole, Pickaxe or Axe; Wooden is the free starter. Claude's pick, approved by the user (2026-12-21). */
+    toolPrices: { wooden: 0, stone: 100, iron: 250, gold: 500, diamond: 1000 },
     /** A seed at Petunia's. */
     seedPrice: 10,
     /** Feed at Daisy's. */

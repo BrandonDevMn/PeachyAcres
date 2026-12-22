@@ -2,14 +2,13 @@ import type { RandomInt } from "./character";
 import { balance } from "../shared/balance";
 import type { InventoryItem } from "../shared/items";
 import { PONDS, type Pond, type PondId, pondFor } from "../shared/ponds";
+import type { Tool } from "../shared/tools";
 import type { Month, RealMonth } from "../shared/types";
 import { FIND_FROM, SEASONAL_FISH_FROM, SEASONAL_FISH_MONTH, findFrom } from "./blessings";
 
 // Fishing, docs/design/gathering.md (GATHER-1 to GATHER-6). Pure: no I/O. The route saves what
 // these decide.
 
-/** Energy one cast costs, caught or not. */
-export const CAST_ENERGY = balance.gathering.energyPerGo;
 /** The lowest d100 roll that catches at skill level 1 with no blessing (SKILL-4). */
 export const CATCH_FROM = FIND_FROM;
 /** The lowest d6 roll that gives the pond's own fish (5 or 6); below it, a Trout. */
@@ -53,10 +52,10 @@ export function rollCast(randomInt: RandomInt, month: RealMonth = 12, level = 1)
   return { d100, d6, pondFish: d6 >= EXCLUSIVE_FROM };
 }
 
-/** What a cast catches at a pond: nothing on a miss, else the pond's own fish or a Trout. */
-export function castOutcome(pond: Pond, pondFish: boolean | null): InventoryItem | null {
+/** What a cast catches at a pond: nothing on a miss, else one of the pond's own fish or `amount` Trout (GATHER-9). */
+export function castOutcome(pond: Pond, pondFish: boolean | null, amount: () => number = () => 1): InventoryItem | null {
   if (pondFish === null) return null;
-  return { itemId: pondFish ? pond.fish : "trout", quantity: 1 };
+  return pondFish ? { itemId: pond.fish, quantity: 1 } : { itemId: "trout", quantity: amount() };
 }
 
 export type CastRefusal = "out_of_season" | "no_fishing_pole" | "too_tired";
@@ -65,16 +64,17 @@ export type CastRefusal = "out_of_season" | "no_fishing_pole" | "too_tired";
 export function castRefusal({
   pond,
   month,
-  hasPole,
+  pole,
   energy,
 }: {
   pond: Pond;
   month: Month;
-  hasPole: boolean;
+  /** The best pole they have. */
+  pole: Tool | null;
   energy: number;
 }): CastRefusal | null {
   if (pond.month !== month) return "out_of_season";
-  if (!hasPole) return "no_fishing_pole";
-  if (energy < CAST_ENERGY) return "too_tired";
+  if (!pole) return "no_fishing_pole";
+  if (energy < pole.energyPerGo) return "too_tired";
   return null;
 }

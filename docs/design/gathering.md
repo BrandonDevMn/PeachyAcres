@@ -26,12 +26,12 @@ find. Each season has its own pond, tunnel and woodland, each with one find you 
 
 - **GATHER-2** The server checks, in order: a character (404), a known place (404), this season's
   place (409 `out_of_season`, "This pond is closed until {Season}." and likewise for tunnels and
-  woodlands), no battle going on (409 `in_battle`), the tool (409 `no_fishing_pole` / `no_pickaxe`
-  / `no_axe`: "You need a …"), and at least `balance.gathering.energyPerGo` energy (409
+  woodlands), no battle going on (409 `in_battle`), the tool, any tier (409 `no_fishing_pole` /
+  `no_pickaxe` / `no_axe`: "You need a …"), and at least that tool's energy per go (409
   `too_tired`: "Too tired to fish. You need {energy} energy." and so on). A refusal changes nothing.
-- **GATHER-3** A go costs `balance.gathering.energyPerGo` energy whether or not it finds anything,
-  and earns 1 XP in its skill (SKILL). Tools are never used up; each is a free starter from its shop
-  (TOWN): Fishing pole from Gill, Pickaxe from Rocky, Axe from Timber.
+- **GATHER-3** A go costs its tool's `energyPerGo` (GATHER-8) whether or not it finds anything or
+  starts a battle, and earns 1 XP in its skill (SKILL). Tools are never used up. The Wooden one is
+  a free starter from its shop (TOWN): Fishing pole from Gill, Pickaxe from Rocky, Axe from Timber.
 - **GATHER-4** First a d100 at or above the skill's success roll (SKILL-4, with this month's
   blessing) finds something, and no monster can turn up. Below it nothing is found, and a d20
   decides whether a monster turns up (COMBAT-1): then the energy and XP are spent once and the
@@ -52,6 +52,18 @@ find. Each season has its own pond, tunnel and woodland, each with one find you 
   and the swing answer keeps a `d6` field that is always null.
   *Why:* installed apps run old pages until they reload (BE-7). Removing either needs a decision.
 
+## Tools
+
+- **GATHER-8** The Fishing pole, Pickaxe and Axe each come in five tiers: Wooden, Stone, Iron,
+  Gold, Diamond (`shared/tools.ts`), each with its own `energyPerGo` and `findDie` in
+  `balance.gathering.tools`. A go uses the best one the player has for that activity. The server
+  picks it; the page never sends it.
+- **GATHER-9** A find of Trout, Stone or Oak Wood gives 1 to the tool's `findDie`, each equally
+  likely. The season's own fish, jewel or discovery is always 1. Tiers don't change the chance of
+  finding something.
+  *Why:* skill levels decide how often, tools decide how much; and rare finds are worth too much
+  Gold to come in handfuls (the user's choice).
+
 ## Ideas / not now
 
-- Better tools: less energy, better odds (mentioned 2026-12-18).
+- None yet.

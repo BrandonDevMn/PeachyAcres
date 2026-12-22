@@ -43,7 +43,13 @@ describe("TOWN-2: Gill's prices", () => {
         { itemId: "pumpkin-perch", price: 20 },
         { itemId: "frostbite-flounder", price: 20 },
       ],
-      stock: [{ itemId: "fishing-pole", price: 0 }], // docs/design/town.md
+      stock: [
+      { itemId: "fishing-pole", price: 0 },
+      { itemId: "stone-fishing-pole", price: 100 },
+      { itemId: "iron-fishing-pole", price: 250 },
+      { itemId: "gold-fishing-pole", price: 500 },
+      { itemId: "diamond-fishing-pole", price: 1000 },
+    ], // docs/design/town.md
     });
     expect((await call(app, "GET", "/api/v1/me/gill")).status).toBe(401);
   });

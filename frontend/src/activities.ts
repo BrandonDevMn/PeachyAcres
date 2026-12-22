@@ -1,6 +1,7 @@
 import type { InventoryItem, ItemId } from "@shared/items";
 import type { Pond } from "@shared/ponds";
 import type { Battle, PlayerStats, SkillId } from "@shared/types";
+import type { ToolKind } from "@shared/tools";
 import type { Tunnel } from "@shared/tunnels";
 import type { Woodland } from "@shared/woodlands";
 import { castLine, forage, swingPick } from "./api";
@@ -22,8 +23,8 @@ export interface Activity {
   /** The place's name and its two scene frames. */
   place: { id: string; name: string };
   scenes: [Scene, Scene];
-  /** The tool the player must carry, and its name (docs/ux/action-screens.md). */
-  tool: ItemId;
+  /** The tool the player must carry, any tier (GATHER-8), and what it is called in general. */
+  tool: ToolKind;
   toolName: string;
   /** The place's own fish or jewel: a "Seasonal find!" (docs/ux/action-screens.md). */
   seasonal: ItemId;
@@ -41,7 +42,7 @@ export interface Activity {
   tooTired: string;
   noTool: string;
   miss: string;
-  found: (name: string) => string;
+  found: (name: string, quantity: number) => string;
   act: () => Promise<ActResult>;
 }
 
@@ -63,7 +64,7 @@ export function fishingAt(pond: Pond): Activity {
     tooTired: "You're out of energy. Sleep at your farm to fill it up.",
     noTool: "You need a fishing pole. Gill McReel gives your first one free.",
     miss: "Nothing bit. Try again.",
-    found: (name) => `You caught a ${name}!`,
+    found: (name, n) => (n > 1 ? `You caught ${n} ${name}!` : `You caught a ${name}!`),
     act: async () => {
       const answer = await castLine(pond.id);
       return answer.kind === "cast"
@@ -94,7 +95,7 @@ export function miningAt(tunnel: Tunnel): Activity {
     noTool: "You need a pickaxe. Rocky McPebble gives your first one free.",
     miss: "Just dust. Try again.",
     // "You found Stone!" but "You found a Bloomstone!" (docs/design/gathering.md).
-    found: (name) => (name === "Stone" ? "You found Stone!" : `You found a ${name}!`),
+    found: (name, n) => (n > 1 ? `You found ${n} ${name}!` : name === "Stone" ? "You found Stone!" : `You found a ${name}!`),
     act: async () => {
       const answer = await swingPick(tunnel.id);
       return answer.kind === "swing"
@@ -125,7 +126,7 @@ export function foragingAt(woodland: Woodland): Activity {
     tooTired: "You're out of energy. Sleep at your farm to fill it up.",
     noTool: "You need an axe. Timber McStump gives your first one free.",
     miss: "Just leaves. Try again.",
-    found: (name) => (name === "Oak Wood" ? "You found Oak Wood!" : `You found a ${name}!`),
+    found: (name, n) => (n > 1 ? `You found ${n} ${name}!` : name === "Oak Wood" ? "You found Oak Wood!" : `You found a ${name}!`),
     act: async () => {
       const answer = await forage(woodland.id);
       return answer.kind === "forage"

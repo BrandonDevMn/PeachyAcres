@@ -147,7 +147,7 @@ describe("BAG-3: categories", () => {
     expect(chips.map((c) => c.textContent)).toEqual(["All", "Tools", "Fish", "Crops"]);
     expect(chips[0]).toHaveAttribute("aria-pressed", "true");
     const names = () => within(screen.getByRole("list", { name: "Your items" })).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
-    expect(names()).toEqual(["Fishing pole, 1", "Trout, 2", "Bloom Bass, 1", "Strawberry, 4"]);
+    expect(names()).toEqual(["Wooden Fishing pole, 1", "Trout, 2", "Bloom Bass, 1", "Strawberry, 4"]);
     await userEvent.click(chips[2]!);
     expect(names()).toEqual(["Trout, 2", "Bloom Bass, 1"]);
     expect(chips[2]).toHaveAttribute("aria-pressed", "true");
@@ -164,12 +164,20 @@ describe("BAG-3: categories", () => {
     const lines = Object.fromEntries(ITEMS.filter((i) => i.id !== "gold").map((i) => [i.id, [CATEGORY_NAME[categoryOf(i.id)!], originOf(i.id)]]));
     expect(lines).toEqual({
       "fishing-pole": ["Tools", "From Gill McReel"],
+      "stone-fishing-pole": ["Tools", "From Gill McReel"],
+      "iron-fishing-pole": ["Tools", "From Gill McReel"],
+      "gold-fishing-pole": ["Tools", "From Gill McReel"],
+      "diamond-fishing-pole": ["Tools", "From Gill McReel"],
       trout: ["Fish", "Caught at every season's pond"],
       "bloom-bass": ["Fish", "Caught at Puddlewick Pond in Spring"],
       "sunburn-trout": ["Fish", "Caught at Sizzlewater Pond in Summer"],
       "pumpkin-perch": ["Fish", "Caught at Tumbleleaf Pond in Fall"],
       "frostbite-flounder": ["Fish", "Caught at Shiverdeep Pond in Winter"],
       pickaxe: ["Tools", "From Rocky McPebble"],
+      "stone-pickaxe": ["Tools", "From Rocky McPebble"],
+      "iron-pickaxe": ["Tools", "From Rocky McPebble"],
+      "gold-pickaxe": ["Tools", "From Rocky McPebble"],
+      "diamond-pickaxe": ["Tools", "From Rocky McPebble"],
       stone: ["Stone and jewels", "Found in every season's tunnel"],
       bloomstone: ["Stone and jewels", "Found in Sproutstone Tunnel in Spring"],
       "sunburst-ruby": ["Stone and jewels", "Found in Sizzlepeak Tunnel in Summer"],
@@ -178,6 +186,10 @@ describe("BAG-3: categories", () => {
       "watering-can": ["Tools", "From Petunia McSprout"],
       "strawberry-seeds": ["Seeds", "Petunia sells these in Spring"],
       axe: ["Tools", "From Timber McStump"],
+      "stone-axe": ["Tools", "From Timber McStump"],
+      "iron-axe": ["Tools", "From Timber McStump"],
+      "gold-axe": ["Tools", "From Timber McStump"],
+      "diamond-axe": ["Tools", "From Timber McStump"],
       sword: ["Tools", "From Marnie McKeepsake"], // docs/design/town.md
       "oak-wood": ["Wood and finds", "Found in every season's woodland"],
       "fairy-truffle": ["Wood and finds", "Found in Blossomwood Grove in Spring"],
@@ -221,7 +233,7 @@ describe("BAG-4: an item's sheet", () => {
   it("tools have no price; a failed price read leaves it out; Close closes", async () => {
     shopServer(BAG, { failShop: true });
     render(<InventoryGrid onOffline={() => {}} onGo={() => {}} />);
-    await userEvent.click(await screen.findByRole("button", { name: "Fishing pole, 1" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Wooden Fishing pole, 1" }));
     let sheet = screen.getByRole("dialog");
     expect(sheet).toHaveTextContent("From Gill McReel");
     expect(within(sheet).queryByTestId("item-price")).not.toBeInTheDocument();

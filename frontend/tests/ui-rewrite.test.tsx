@@ -399,7 +399,7 @@ describe("SHELL-10: no pop-in", () => {
     await settled();
     await clickNow(within(launcher()).getByRole("button", { name: "Go mining" }));
     expect(screen.getByRole("button", { name: /Swing your pickaxe/ })).toBeEnabled();
-    expect(screen.getByTestId("carry")).toHaveTextContent("Tool: Pickaxe");
+    expect(screen.getByTestId("carry")).toHaveTextContent("Tool: Wooden Pickaxe");
   });
 
   it("the Bag opens with its items", async () => {

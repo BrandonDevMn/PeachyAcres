@@ -264,13 +264,13 @@ describe("ITEM-1: the trout in the inventory", () => {
     ]);
     // 021 AC-8: the seasonal fish come after Trout.
     expect(ITEMS.map((i) => i.id)).toEqual([
-      "gold", "fishing-pole", "trout", "bloom-bass", "sunburn-trout", "pumpkin-perch", "frostbite-flounder",
+      "gold", "fishing-pole", "stone-fishing-pole", "iron-fishing-pole", "gold-fishing-pole", "diamond-fishing-pole", "trout", "bloom-bass", "sunburn-trout", "pumpkin-perch", "frostbite-flounder",
       // docs/design/gathering.md.
-      "pickaxe", "stone", "bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire",
+      "pickaxe", "stone-pickaxe", "iron-pickaxe", "gold-pickaxe", "diamond-pickaxe", "stone", "bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire",
       // docs/design/farming.md.
       "watering-can", "strawberry-seeds", "peach-seeds", "pumpkin-seeds", "strawberry", "peach", "pumpkin",
       // docs/design/gathering.md.
-      "axe", "oak-wood", "fairy-truffle", "golden-honeycomb", "royal-acorn", "frostcap-mushroom",
+      "axe", "stone-axe", "iron-axe", "gold-axe", "diamond-axe", "oak-wood", "fairy-truffle", "golden-honeycomb", "royal-acorn", "frostcap-mushroom",
       // docs/design/town.md.
       "sword",
       // docs/design/town.md.

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ITEMS, type InventoryItem, type ItemId } from "@shared/items";
+import { toolInfo } from "@shared/tools";
 import type { MerchantResponse, Month } from "@shared/types";
 import { buyFrom, getInventory, getMerchant, sellTo } from "../api";
 import { itemIcon, personIcon } from "../icons";
@@ -7,8 +8,8 @@ import type { Merchant } from "../merchants";
 import QuantityPicker from "./QuantityPicker";
 import type { Toast } from "./Toasts";
 
-// A town merchant: Gill McReel (docs/design/town.md), Rocky McPebble (026) and Petunia
-// McSprout (030). The server sets the prices and does each sale and purchase; this screen shows them.
+// A town merchant: Gill Netter (docs/design/town.md), Rocky Rhodes (026) and Petunia
+// Potts (030). The server sets the prices and does each sale and purchase; this screen shows them.
 
 /** docs/ux/design-system.md: each shop's last rows this session. */
 const lastShops = new Map<string, { prices: MerchantResponse["prices"]; stock: NonNullable<MerchantResponse["stock"]>; items: InventoryItem[] }>();
@@ -98,7 +99,7 @@ export default function MerchantScreen({
       const answer = await buyFrom(merchant.id, paid ? { itemId, quantity } : { itemId });
       if (answer.kind === "bought") {
         setItems(answer.purchase.items);
-        setSaid(paid ? merchant.catchphrase : merchant.thanks);
+        setSaid(paid && !toolInfo(itemId) ? merchant.catchphrase : merchant.thanks); // TOWN-7
         setCount(itemId, 1);
         onToast?.(
           paid
@@ -162,15 +163,22 @@ export default function MerchantScreen({
                     // Rule 3: up to 99 (docs/design/town.md), and never past what Gold pays for.
                     const max = price > 0 ? Math.min(99, Math.floor(gold / price)) : 1;
                     const n = countOf(itemId, Math.max(1, max));
+                    const tool = toolInfo(itemId); // TOWN-7: one of each, so no choosing how many
+                    const single = price === 0 || tool !== null;
                     return (
                       <li key={itemId} className="flex flex-col gap-2 rounded-2xl bg-card p-3 shadow-sm">
                         <div className="flex items-center gap-3">
                           <img src={itemIcon(itemId)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl bg-peach-100" />
                           <div className="min-w-0 flex-1">
                             <p className="font-bold">{NAMES[itemId]}</p>
-                            <p className="text-sm text-bark/70">{price === 0 ? "Starter" : `${price} Gold each`}</p>
+                            <p className="text-sm text-bark/70">{price === 0 ? "Starter" : tool ? `${price} Gold` : `${price} Gold each`}</p>
+                            {tool && (
+                              <p className="text-sm text-bark/70">
+                                {tool.energyPerGo} energy, finds {tool.findDie > 1 ? `1 to ${tool.findDie}` : "1"}
+                              </p>
+                            )}
                           </div>
-                          {price === 0 &&
+                          {(price === 0 || (single && owned)) &&
                             (owned ? (
                               <span className="text-sm font-semibold text-bark/70">You have one</span>
                             ) : (
@@ -179,7 +187,12 @@ export default function MerchantScreen({
                               </button>
                             ))}
                         </div>
-                        {price > 0 && (
+                        {tool && price > 0 && !owned && (
+                          <button type="button" disabled={locked || max < 1} onClick={() => void take(itemId, 1, true)} aria-label={`Buy ${NAMES[itemId]} for ${price} Gold`} className={`${primary} w-full`}>
+                            Buy for {price} Gold
+                          </button>
+                        )}
+                        {!single && (
                           <div className="flex items-center justify-between gap-2">
                             <QuantityPicker value={n} max={Math.max(1, max)} name={NAMES[itemId]!} disabled={locked || max < 1} onChange={(v) => setCount(itemId, v)} />
                             <button type="button" disabled={locked || max < 1} onClick={() => void take(itemId, n, true)} className={`${primary} flex-1`}>

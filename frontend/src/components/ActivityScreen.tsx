@@ -1,6 +1,6 @@
-import { balance } from "@shared/balance";
 import { useEffect, useRef, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
+import { bestTool, toolsOf } from "@shared/tools";
 import type { Battle, PlayerStats, SkillView } from "@shared/types";
 import { SKILL_NAME } from "../skills";
 import type { Activity } from "../activities";
@@ -9,7 +9,6 @@ import { animIcon, itemIcon } from "../icons";
 import type { Page } from "../menus";
 import type { Toast } from "./Toasts";
 
-export const ACT_ENERGY = balance.gathering.energyPerGo;
 export const FRAME_MS = 250;
 export const MOTION_MS = 4 * FRAME_MS;
 export const CALM_MS = 300;
@@ -83,12 +82,16 @@ export default function ActivityScreen({
     return () => window.clearInterval(timer);
   }, [phase]);
 
-  const hasTool = items === null ? null : items.some((i) => i.itemId === activity.tool && i.quantity >= 1);
+  // GATHER-8: the server uses the best one; this only shows it. The Wooden one stands in for none.
+  const tiers = toolsOf(activity.tool);
+  const owned = items && tiers.filter((t) => items.some((i) => i.itemId === t.itemId && i.quantity >= 1));
+  const hasTool = owned && owned.length > 0;
+  const tool = bestTool(activity.tool, owned?.map((t) => t.itemId) ?? []) ?? tiers[0]!;
   const inBag = (items ?? [])
     .filter((i) => (activity.bag as readonly string[]).includes(i.itemId))
     .reduce((n, i) => n + i.quantity, 0);
   const energy = stats?.energy.current ?? 0;
-  const blocked = hasTool === false ? "tool" : energy < ACT_ENERGY ? "energy" : null;
+  const blocked = hasTool === false ? "tool" : energy < tool.energyPerGo ? "energy" : null;
   const disabled = moving || hasTool === null || blocked !== null;
 
   const react = async (next: "success" | "failure") => {
@@ -201,7 +204,7 @@ export default function ActivityScreen({
           className="col-span-2 flex min-h-16 flex-col items-center justify-center rounded-2xl bg-peach-600 px-4 font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
         >
           <span className="text-lg">{moving ? activity.busy : activity.button}</span>
-          <span className="text-sm font-normal opacity-90">{ACT_ENERGY} energy</span>
+          <span className="text-sm font-normal opacity-90">{tool.energyPerGo} energy</span>
         </button>
       </div>
 
@@ -212,24 +215,24 @@ export default function ActivityScreen({
           onClick={() => setToolPickerOpen(true)}
           className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-card p-3 text-left shadow-sm ring-1 ring-bark/10 active:bg-peach-100"
         >
-          <img src={itemIcon(activity.tool)} alt="" width={48} height={48} className="h-12 w-12 rounded-xl bg-peach-100 p-1" />
+          <img src={itemIcon(tool.itemId)} alt="" width={48} height={48} className="h-12 w-12 rounded-xl bg-peach-100 p-1" />
           <span className="min-w-0 flex-1">
-            <span className="block font-rounded text-lg font-bold">{hasTool ? activity.toolName : `No ${activity.toolName.toLowerCase()}`}</span>
-            <span className="block text-sm text-bark/65">Tap to choose a compatible tool</span>
+            <span className="block font-rounded text-lg font-bold">{hasTool ? NAMES[tool.itemId] : `No ${activity.toolName.toLowerCase()}`}</span>
+            <span className="block text-sm text-bark/65">Tap to see your tools</span>
           </span>
           <span aria-hidden="true" className="text-2xl text-peach-600">›</span>
         </button>
       </section>
 
       <div data-testid="carry" className="sr-only">
-        <p>Tool: {hasTool ? activity.toolName : hasTool === false ? "none" : "…"}</p>
+        <p>Tool: {hasTool ? NAMES[tool.itemId] : hasTool === false ? "none" : "…"}</p>
         <p>In your bag: {inBag} {activity.bagWord}</p>
       </div>
 
       <div aria-live="polite" className="sr-only">
         {found !== undefined && (
           <div data-testid="latest-find" role="status">
-            {found ? <><img src={itemIcon(found.itemId)} alt="" />{activity.found(NAMES[found.itemId]!)}</> : activity.miss}
+            {found ? <><img src={itemIcon(found.itemId)} alt="" />{activity.found(NAMES[found.itemId]!, found.quantity)}</> : activity.miss}
           </div>
         )}
       </div>
@@ -257,15 +260,23 @@ export default function ActivityScreen({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-bark/45 p-6" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && setToolPickerOpen(false)}>
           <div role="dialog" aria-modal="true" aria-labelledby="tool-picker-title" className="w-full max-w-sm rounded-3xl bg-cream p-4 shadow-2xl">
             <div className="mb-3 flex items-center justify-between">
-              <h2 id="tool-picker-title" className="font-rounded text-xl font-bold">Choose a tool</h2>
+              <h2 id="tool-picker-title" className="font-rounded text-xl font-bold">Your tools</h2>
               <button type="button" aria-label="Close tool picker" onClick={() => setToolPickerOpen(false)} className="min-h-11 min-w-11 rounded-full text-2xl text-peach-600 active:bg-peach-100">×</button>
             </div>
-            <button type="button" disabled={!hasTool} onClick={() => setToolPickerOpen(false)} className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-card p-3 text-left shadow-sm ring-2 ring-peach-600 disabled:opacity-50">
-              <img src={itemIcon(activity.tool)} alt="" width={48} height={48} className="h-12 w-12 rounded-xl bg-peach-100 p-1" />
-              <span className="flex-1 font-semibold">{activity.toolName}</span>
-              {hasTool && <span className="font-semibold text-orchard">Equipped</span>}
-            </button>
-            <p className="mt-3 text-center text-sm text-bark/65">More compatible tools are coming soon.</p>
+            {hasTool ? (
+              <ul aria-label="Your tools" className="flex flex-col gap-2">
+                {owned.map((t) => (
+                  <li key={t.itemId} className={`flex min-h-16 items-center gap-3 rounded-2xl bg-card p-3 shadow-sm ${t === tool ? "ring-2 ring-peach-600" : "ring-1 ring-bark/10"}`}>
+                    <img src={itemIcon(t.itemId)} alt="" width={48} height={48} className="h-12 w-12 rounded-xl bg-peach-100 p-1" />
+                    <span className="flex-1 font-semibold">{NAMES[t.itemId]}</span>
+                    {t === tool && <span className="font-semibold text-orchard">In use</span>}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>{activity.noTool}</p>
+            )}
+            <p className="mt-3 text-center text-sm text-bark/65">Your best one is always used.</p>
           </div>
         </div>
       )}

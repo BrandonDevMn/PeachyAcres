@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { JEWEL_ON, SWING_ENERGY, findOutcome, rollSwing, swingRefusal, tunnelOf } from "../../src/game/mining";
+import { JEWEL_ON, findOutcome, rollSwing, swingRefusal, tunnelOf } from "../../src/game/mining";
 import { TUNNELS, tunnelFor } from "../../src/shared/tunnels";
+import { bestTool } from "../../src/shared/tools";
 
 // Covers docs/design/gathering.md (pure logic). The d100 and d6 are fishing's
 // rollCast, tested in fishing.test.ts.
+
+const WOODEN = bestTool("pickaxe", ["pickaxe"])!;
 
 describe("GATHER-1: each month has its tunnel and jewel", () => {
   it.each([
@@ -36,8 +39,8 @@ describe("GATHER-5: what a swing finds", () => {
     expect(findOutcome(t, d10)).toEqual(item ? { itemId: item, quantity: 1 } : null);
   });
 
-  it("10 energy a swing, the jewel on a 10 (changed from a 6 on a d6, 2026-12-18)", () => {
-    expect([SWING_ENERGY, JEWEL_ON]).toEqual([10, 10]);
+  it("the jewel on a 10 (changed from a 6 on a d6, 2026-12-18)", () => {
+    expect(JEWEL_ON).toBe(10);
   });
 
   it("the dice: a d100, and on 51 or more a d10", () => {
@@ -55,10 +58,10 @@ describe("GATHER-5: what a swing finds", () => {
 describe("GATHER-2: what stops a swing, in order", () => {
   const t = tunnelFor("sprong");
   it.each([
-    [{ tunnel: t, month: "soomer", hasPickaxe: false, energy: 0 }, "out_of_season"],
-    [{ tunnel: t, month: "sprong", hasPickaxe: false, energy: 0 }, "no_pickaxe"],
-    [{ tunnel: t, month: "sprong", hasPickaxe: true, energy: 9 }, "too_tired"],
-    [{ tunnel: t, month: "sprong", hasPickaxe: true, energy: 10 }, null],
+    [{ tunnel: t, month: "soomer", pickaxe: null, energy: 0 }, "out_of_season"],
+    [{ tunnel: t, month: "sprong", pickaxe: null, energy: 0 }, "no_pickaxe"],
+    [{ tunnel: t, month: "sprong", pickaxe: WOODEN, energy: 9 }, "too_tired"],
+    [{ tunnel: t, month: "sprong", pickaxe: WOODEN, energy: 10 }, null],
   ] as const)("%o → %s", (state, refusal) => {
     expect(swingRefusal(state)).toBe(refusal);
   });

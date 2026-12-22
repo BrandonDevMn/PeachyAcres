@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { FORAGE_ENERGY, WOOD_UNTIL, forageOutcome, forageRefusal, rollForage, woodlandOf } from "../../src/game/foraging";
+import { WOOD_UNTIL, forageOutcome, forageRefusal, rollForage, woodlandOf } from "../../src/game/foraging";
 import { WOODLANDS, woodlandFor } from "../../src/shared/woodlands";
 import { ITEMS } from "../../src/shared/items";
+import { bestTool } from "../../src/shared/tools";
 
 // Covers docs/design/gathering.md (pure logic).
+
+const WOODEN = bestTool("axe", ["axe"])!;
 
 describe("GATHER-1: one woodland and one discovery per season", () => {
   it("maps each month to exactly its woodland", () => {
@@ -30,8 +33,12 @@ describe("GATHER-1: one woodland and one discovery per season", () => {
   });
 
   it("the new items, after the crops", () => {
-    expect(ITEMS.slice(ITEMS.findIndex((i) => i.id === "axe"), ITEMS.findIndex((i) => i.id === "axe") + 6).map((i) => [i.id, i.name])).toEqual([
-      ["axe", "Axe"],
+    expect(ITEMS.slice(ITEMS.findIndex((i) => i.id === "axe"), ITEMS.findIndex((i) => i.id === "axe") + 10).map((i) => [i.id, i.name])).toEqual([
+      ["axe", "Wooden Axe"],
+      ["stone-axe", "Stone Axe"],
+      ["iron-axe", "Iron Axe"],
+      ["gold-axe", "Gold Axe"],
+      ["diamond-axe", "Diamond Axe"],
       ["oak-wood", "Oak Wood"],
       ["fairy-truffle", "Fairy Truffle"],
       ["golden-honeycomb", "Golden Honeycomb"],
@@ -66,17 +73,17 @@ describe("GATHER-5: what a forage finds", () => {
     expect(rollForage(picks(49))).toEqual({ d100: 50, d10: null });
     expect(rollForage(picks(99, 9))).toEqual({ d100: 100, d10: 10 });
     expect(sides).toEqual([100, 10, 100, 100, 10]);
-    expect([FORAGE_ENERGY, WOOD_UNTIL]).toEqual([10, 9]);
+    expect(WOOD_UNTIL).toBe(9);
   });
 });
 
 describe("GATHER-2: what stops a forage, in order", () => {
   const w = woodlandFor("sprong");
   it.each([
-    [{ month: "soomer", hasAxe: true, energy: 100 }, "out_of_season"],
-    [{ month: "sprong", hasAxe: false, energy: 100 }, "no_axe"],
-    [{ month: "sprong", hasAxe: true, energy: 9 }, "too_tired"],
-    [{ month: "sprong", hasAxe: true, energy: 10 }, null],
+    [{ month: "soomer", axe: WOODEN, energy: 100 }, "out_of_season"],
+    [{ month: "sprong", axe: null, energy: 100 }, "no_axe"],
+    [{ month: "sprong", axe: WOODEN, energy: 9 }, "too_tired"],
+    [{ month: "sprong", axe: WOODEN, energy: 10 }, null],
   ] as const)("%o: %s", (state, refusal) => {
     expect(forageRefusal({ woodland: w, ...state })).toBe(refusal);
   });

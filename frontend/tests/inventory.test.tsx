@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ITEMS } from "@shared/items";
+import { ITEMS, itemPicture } from "@shared/items";
 import { getInventory } from "../src/api";
 import App from "../src/App";
 import { openPlace } from "./helpers/nav";
@@ -63,10 +63,10 @@ describe("BAG-2: the grid", () => {
     const grid = await screen.findByRole("list", { name: "Your items" });
     const tiles = within(grid).getAllByRole("listitem");
     // BAG-2: Gold shows in the footer, not as a tile; tiles open a sheet.
-    expect(tiles.map((t) => t.textContent)).toEqual(["1Fishing pole"]);
+    expect(tiles.map((t) => t.textContent)).toEqual(["1Wooden Fishing pole"]);
     expect(tiles.map((t) => t.querySelector("img")?.getAttribute("src"))).toEqual(["/icons/item-fishing-pole.png"]);
     expect(grid.className).toContain("grid-cols-3");
-    expect(within(grid).getByRole("button", { name: "Fishing pole, 1" })).toBeInTheDocument();
+    expect(within(grid).getByRole("button", { name: "Wooden Fishing pole, 1" })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/me/inventory", expect.anything());
   });
 
@@ -74,7 +74,9 @@ describe("BAG-2: the grid", () => {
     const dir = path.resolve(import.meta.dirname, "../public/icons"); // docs/ux/design-system.md
     // docs/design/community.md: plus one picture per medal colour (every tier shares it) and the letter.
     const extra = ["gold-medal", "silver-medal", "bronze-medal", "letter"].map((id) => `item-${id}.png`);
-    expect(readdirSync(dir).filter((f) => f.startsWith("item-")).sort()).toEqual([...ITEMS.map(({ id }) => `item-${id}.png`), ...extra].sort());
+    expect(readdirSync(dir).filter((f) => f.startsWith("item-")).sort()).toEqual([...new Set(ITEMS.map(({ id }) => `item-${itemPicture(id)}.png`)), ...extra].sort());
+    // The better tools share the Wooden ones' pictures until theirs arrive.
+    expect([itemPicture("diamond-axe"), itemPicture("gold-pickaxe"), itemPicture("stone")]).toEqual(["axe", "pickaxe", "stone"]);
   });
 });
 

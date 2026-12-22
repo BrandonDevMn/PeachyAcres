@@ -43,7 +43,13 @@ describe("TOWN-2: Timber's prices", () => {
         { itemId: "royal-acorn", price: 50 },
         { itemId: "frostcap-mushroom", price: 50 },
       ],
-      stock: [{ itemId: "axe", price: 0 }],
+      stock: [
+      { itemId: "axe", price: 0 },
+      { itemId: "stone-axe", price: 100 },
+      { itemId: "iron-axe", price: 250 },
+      { itemId: "gold-axe", price: 500 },
+      { itemId: "diamond-axe", price: 1000 },
+    ],
     });
     expect((await call(app, "GET", "/api/v1/me/timber")).status).toBe(401);
   });

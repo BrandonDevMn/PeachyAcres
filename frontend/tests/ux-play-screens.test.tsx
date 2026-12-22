@@ -99,7 +99,7 @@ describe("ACT-5: what you carry", () => {
     activityServer([POLE, { itemId: "trout", quantity: 2 }, { itemId: "bloom-bass", quantity: 1 }, { itemId: "stone", quantity: 9 }]);
     pond();
     const carry = screen.getByTestId("carry");
-    await waitFor(() => expect(carry).toHaveTextContent("Tool: Fishing pole"));
+    await waitFor(() => expect(carry).toHaveTextContent("Tool: Wooden Fishing pole"));
     expect(carry).toHaveTextContent("In your bag: 3 fish");
     await userEvent.click(castButton());
     await waitFor(() => expect(carry).toHaveTextContent("In your bag: 4 fish"));
@@ -110,7 +110,7 @@ describe("ACT-5: what you carry", () => {
     activityServer([{ itemId: "pickaxe", quantity: 1 }], { itemId: "stone", quantity: 1 });
     render(<ActivityScreen activity={miningAt(tunnelFor("sprong"))} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
     const carry = screen.getByTestId("carry");
-    await waitFor(() => expect(carry).toHaveTextContent("Tool: Pickaxe"));
+    await waitFor(() => expect(carry).toHaveTextContent("Tool: Wooden Pickaxe"));
     expect(carry).toHaveTextContent("In your bag: 0 stone and jewels");
     await userEvent.click(screen.getByRole("button", { name: /Swing your pickaxe/ }));
     await waitFor(() => expect(carry).toHaveTextContent("In your bag: 1 stone and jewels"));
@@ -120,6 +120,33 @@ describe("ACT-5: what you carry", () => {
     activityServer([]);
     pond();
     await waitFor(() => expect(screen.getByTestId("carry")).toHaveTextContent("Tool: none"));
+  });
+});
+
+describe("GATHER-8, ACT-2, ACT-4, ACT-5, ACT-6: with a better tool", () => {
+  it("shows the best one and its cost, and counts a bigger find", async () => {
+    reduceMotion(true);
+    activityServer([POLE, { itemId: "iron-fishing-pole", quantity: 1 }], { itemId: "trout", quantity: 3 });
+    pond(8);
+    const carry = screen.getByTestId("carry");
+    await waitFor(() => expect(carry).toHaveTextContent("Tool: Iron Fishing pole"));
+    expect(castButton()).toHaveTextContent("8 energy");
+    await waitFor(() => expect(castButton()).toBeEnabled()); // 8 energy is enough
+    await userEvent.click(screen.getByRole("button", { name: /Iron Fishing pole/ }));
+    const rows = within(screen.getByRole("dialog", { name: "Your tools" })).getAllByRole("listitem");
+    expect(rows.map((r) => r.textContent)).toEqual(["Wooden Fishing pole", "Iron Fishing poleIn use"]);
+    await userEvent.click(screen.getByRole("button", { name: "Close tool picker" }));
+    await userEvent.click(castButton());
+    expect(await screen.findByText("You caught 3 Trout!")).toBeInTheDocument();
+    expect(carry).toHaveTextContent("In your bag: 3 fish");
+  });
+
+  it("too tired only below the tool's own cost", async () => {
+    activityServer([{ itemId: "diamond-fishing-pole", quantity: 1 }]);
+    pond(5);
+    await waitFor(() => expect(screen.getByTestId("carry")).toHaveTextContent("Tool: Diamond Fishing pole"));
+    expect(castButton()).toBeDisabled();
+    expect(await screen.findByText("You're out of energy. Sleep at your farm to fill it up.")).toBeInTheDocument();
   });
 });
 

@@ -43,7 +43,13 @@ describe("TOWN-2: Rocky's prices", () => {
         { itemId: "amberleaf", price: 50 },
         { itemId: "frost-sapphire", price: 50 },
       ],
-      stock: [{ itemId: "pickaxe", price: 0 }], // docs/design/town.md
+      stock: [
+      { itemId: "pickaxe", price: 0 },
+      { itemId: "stone-pickaxe", price: 100 },
+      { itemId: "iron-pickaxe", price: 250 },
+      { itemId: "gold-pickaxe", price: 500 },
+      { itemId: "diamond-pickaxe", price: 1000 },
+    ], // docs/design/town.md
     });
     expect((await call(app, "GET", "/api/v1/me/rocky")).status).toBe(401);
   });
