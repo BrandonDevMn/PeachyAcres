@@ -58,7 +58,10 @@ worker, talking to the server, build stamps, and the test gotchas. How screens l
 - **FE-12** Never handles `/api/*`, non-GET or other-origin requests. Pages are network first,
   falling back to the cached app shell (`/`); built assets (hashed) are cache first; other files
   (icons, manifest) are network first with the cache as fallback. Failed responses are never
-  cached. On activate it deletes every other cache and takes control of open pages.
+  cached, and neither is a page answered in place of a built asset, icon or scene; a cached one is
+  ignored. On activate it deletes every other cache and takes control of open pages.
+  *Why:* mid-release the server can answer a new file's name with the game page and a 200
+  (single-page fallback); kept as the stylesheet, it leaves the game unstyled on every open.
 - **FE-13** Game state is never cached or played offline. With no connection the app shows
   "Can't reach the farm" with a Try again button.
 - **FE-14** When a new version is waiting, an update banner says "A new version is ready." with a

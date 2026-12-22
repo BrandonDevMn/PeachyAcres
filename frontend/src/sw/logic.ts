@@ -72,15 +72,23 @@ async function networkFirst(
 
 /**
  * Cache first. Built files have a content hash in their name, and icons live in a per-build cache,
- * so a cached copy never goes stale.
+ * so a cached copy never goes stale. A page answered in place of a file is never kept or reused.
  */
 async function cacheFirst(request: Request, deps: Deps, cacheName: string): Promise<Response> {
   const cache = await deps.caches.open(cacheName);
   const cached = await cache.match(request.url);
-  if (cached) return cached;
+  if (cached && !isPage(cached)) return cached;
   const response = await deps.fetch(request);
-  if (response.ok) await cache.put(request.url, response.clone());
+  if (response.ok && !isPage(response)) await cache.put(request.url, response.clone());
   return response;
+}
+
+/**
+ * The server answers a missing file with the game page and a 200 (single-page fallback). That
+ * happens for a moment during a release, when the new page is out before its files are.
+ */
+function isPage(response: Response): boolean {
+  return (response.headers.get("Content-Type") ?? "").startsWith("text/html");
 }
 
 function offlineFallback(): Response {

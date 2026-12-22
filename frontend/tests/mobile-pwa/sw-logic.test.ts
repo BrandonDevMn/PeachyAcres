@@ -111,6 +111,30 @@ describe("FE-12: built assets (cache first)", () => {
   });
 });
 
+describe("FE-12: a page sent in place of a file (the server's single-page fallback, mid-release)", () => {
+  const page = () => new Response("<!doctype html>", { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
+  const css = () => new Response("body{}", { status: 200, headers: { "Content-Type": "text/css" } });
+
+  it.each(["/assets/main-new.css", "/icons/item-gold.png", "/scenes/pond.png"])("is not cached for %s, so the next open gets the real file", async (file) => {
+    const answers = [page(), css()];
+    const { fetchMock, d } = deps(async () => answers.shift()!);
+    const req = () => new Request(`${ORIGIN}${file}`);
+    await handleRequest(req(), d);
+    expect(await (await handleRequest(req(), d)).text()).toBe("body{}");
+    await handleRequest(req(), d);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("a copy already stuck in the cache is ignored and replaced", async () => {
+    const { caches, d } = deps(async () => css());
+    const url = `${ORIGIN}/assets/main-new.css`;
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put(url, page());
+    expect(await (await handleRequest(new Request(url), d)).text()).toBe("body{}");
+    expect(await (await cache.match(url))?.text()).toBe("body{}");
+  });
+});
+
 describe("FE-12: other files such as icons and the manifest (network first)", () => {
   it("returns the fresh file and caches it", async () => {
     const { caches, d } = deps(async () => ok("manifest-v1"));
