@@ -13,7 +13,7 @@ import { APP_ICON, BACK_TO, PAGES, barnMenu, coopMenu, farmMenu, plotMenu, pondM
 import { pondFor } from "@shared/ponds";
 import { FARM_BANNERS, TOWN_BANNERS, characterIcon, enemyIcon, farmIcon, fieldIcon, menuIcon, sceneSrc } from "./icons";
 import { forgetKnown, known, remember } from "./known";
-import ShareButton from "./components/ShareButton";
+import { shareGame } from "./share";
 import ActivityScreen from "./components/ActivityScreen";
 import BattleScreen, { ENEMY_NAMES } from "./components/BattleScreen";
 import MerchantScreen, { forgetShops } from "./components/MerchantScreen";
@@ -425,6 +425,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         { id: "relationships", label: "Relationships", iconSrc: menuIcon("relationships"), onClick: () => jump("relationships") }, // docs/design/news-board.md
         { id: "settings", label: "Settings", iconSrc: menuIcon("settings"), onClick: () => jump("settings") },
         { id: "bag", label: "Bag", iconSrc: menuIcon("inventory"), onClick: () => jump("inventory") },
+        { id: "share", label: "Share", iconSrc: menuIcon("share"), onClick: () => void shareGame(showToast) }, // ACCOUNT-15
         { id: "welcome", label: "Welcome", iconSrc: APP_ICON, onClick: () => jump("empty-launcher") },
         ...(isAdmin ? [{ id: "admin", label: "Admin", iconSrc: menuIcon("admin"), onClick: () => jump("admin") }] : []), // docs/design/admin.md
       ],
@@ -660,9 +661,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                   </ul>
                 </section>
               )}
-              {/* BAG-7, ACCOUNT-6: the name and picture editor, then Share (ACCOUNT-15). */}
+              {/* BAG-7, ACCOUNT-6: the name and picture editor. */}
               <ProfileScreen player={player!} onSaved={setPlayer} onOffline={goOffline} />
-              <ShareButton />
             </>
           ) : page === "pond" || page === "tunnel" || page === "woodland" ? (
             <ActivityScreen

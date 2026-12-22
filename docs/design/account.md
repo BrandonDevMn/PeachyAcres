@@ -1,7 +1,7 @@
 # Account
 
 Rule prefix: `ACCOUNT` · Code: `frontend/src/components/SignInScreen.tsx`, `ProfileScreen.tsx`,
-`SettingsScreen.tsx`, `InfoScreen.tsx`, `ShareButton.tsx`, `backend/src/routes/account.ts`,
+`SettingsScreen.tsx`, `InfoScreen.tsx`, `frontend/src/share.ts`, `backend/src/routes/account.ts`,
 `routes/character.ts` · Server side of sign-in: [tech/backend.md](../tech/backend.md) (BE-19 to
 BE-23) · Screens: [ux/onboarding.md](../ux/onboarding.md)
 
@@ -35,8 +35,8 @@ Settings they can change their name and picture, see build details, delete every
 ## Settings
 
 - **ACCOUNT-9** Settings has an "About" section (Info: "Build details"; Source code: "See how the
-  game is made") and an "Account" section ("Delete my character", with "Erases your character,
-  farm and backpack." under it).
+  game is made"), two rows of the same size, and an "Account" section ("Delete my character", with
+  "Erases your character, farm and backpack." under it).
 - **ACCOUNT-10** Info shows the build stamps of the game (frontend) and the server (backend), as
   "Dec 18, 2026, 3:42 PM · 6ead015" in the phone's timezone, "Development build" for a local
   build, or "unknown" when the server can't be reached (FE-19).
@@ -59,14 +59,12 @@ Settings they can change their name and picture, see build details, delete every
 
 ## Inviting a friend
 
-- **ACCOUNT-15** Profile ends with a full-width "Share Peachy Acres" button (the iOS share
-  symbol), at least 44 points tall. It opens the phone's share sheet with the title "Peachy
-  Acres", "Come farm with me in Peachy Acres! 🍑" and the site's own address.
-- **ACCOUNT-16** Closing the share sheet does nothing; a real failure reads "Couldn't share" for 2
-  seconds. With no share sheet, the button copies the invite and link and reads "Link copied" for
-  2 seconds (or "Couldn't share" if copying fails). Tapping again while the sheet is open does
-  nothing.
-- **ACCOUNT-17** The invite is the same for everyone: no farm name, player id or referral code, and
+- **ACCOUNT-15** The launcher's Share tile (SHELL-14) opens the phone's share sheet at once, with only
+  the site's own address: no title and no message. The launcher closes and the page stays.
+- **ACCOUNT-16** Closing the share sheet does nothing. With no share sheet, the link is copied and a
+  toast says "Link copied". A real failure says "Couldn't share" in a toast. Tapping again while the
+  sheet is open does nothing.
+- **ACCOUNT-17** The link is the same for everyone: no farm name, player id or referral code, and
   the server isn't told.
 
 ## Ideas / not now

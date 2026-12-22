@@ -52,7 +52,8 @@ Easy to play one-handed: open the launcher, tap a place, act.
   - **Activities:** Go fishing, Go mining, Go foraging (each opens this season's place);
   - **Your farm:** Farm, Plots, Barns, Coops, Dogs, Sleep (its own page, SLEEPUI-1), Mail;
   - **Town:** the places in the town's order (TOWN-1), then the News Board;
-  - **You:** Profile, Relationships (NEWS-7), Settings, Bag, Welcome, then Admin for admins only (ADMIN-2).
+  - **You:** Profile, Relationships (NEWS-7), Settings, Bag, Share (ACCOUNT-15; it opens no page),
+    Welcome, then Admin for admins only (ADMIN-2).
   Town tiles show each place's storefront (`shop-<person>`). The others reuse a picture: this season's place for the activities, the farm's own
   picture for Farm, the soil for Plots, the first dog's coat for Dogs, the
   peach app icon for Welcome. It stays drawn while closed (hidden and out of reach) so its

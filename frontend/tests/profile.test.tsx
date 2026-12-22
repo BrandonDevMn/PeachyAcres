@@ -60,16 +60,14 @@ const inProfile = onYourPage;
 
 const ME = () => ({ character: { userName: "SunnyPeach42", iconId: "fox" }, names: ["MossyBadger817", "TidyTulip5"] });
 
-describe("BAG-6, BAG-7, ACCOUNT-15: Profile", () => {
-  it("the character card, then the skills, the name and picture editor, and Share last", async () => {
+describe("BAG-6, BAG-7: Profile", () => {
+  it("the character card, then the skills, then the name and picture editor", async () => {
     await onYourPage(ME());
     const card = screen.getByTestId("character-card");
     expect(card).toHaveTextContent("SunnyPeach42");
     expect(card.querySelector("img")?.getAttribute("src")).toBe("/icons/character-fox.png");
     const name = screen.getByLabelText("Your name");
-    const share = screen.getByRole("button", { name: /Share Peachy Acres/ });
     expect(card.compareDocumentPosition(name)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(name.compareDocumentPosition(share)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.queryByText("More coming soon.")).not.toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Your things" })).not.toBeInTheDocument();
   });

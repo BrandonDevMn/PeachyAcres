@@ -65,6 +65,17 @@ describe("ACCOUNT-9: the Settings menu", () => {
 
 });
 
+describe("ACCOUNT-9: the About rows", () => {
+  it("Info and Source code have the same picture size and padding", async () => {
+    await inSettings();
+    const info = screen.getByRole("button", { name: /Info/ });
+    const source = screen.getByRole("link", { name: /Source code/ });
+    expect(source.querySelector("img")!.className).toBe(info.querySelector("img")!.className);
+    expect(source.className).toContain("px-2 py-2");
+    expect(info.className).toContain("px-2 py-2");
+  });
+});
+
 describe("ACCOUNT-12: cancelling the delete", () => {
   async function openConfirm() {
     const fetchMock = await inSettings();

@@ -56,6 +56,13 @@ export const MENU_ICONS = [
   "admin",
   // docs/design/news-board.md.
   "relationships",
+  // docs/design/account.md.
+  "share",
+  "switch-farmer",
+  // docs/ux/calendar.md.
+  "calendar",
+  // docs/design/dogs.md.
+  "kennels",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 
@@ -107,6 +114,9 @@ export const BARN_ICONS = ["stall", "trough", "trough-full"] as const; // trough
 export const ANIMAL_ICONS = ["cow", "chicken", "cavalier", "cavalier-black-tan"] as const; // chicken: docs/design/animals.md; Cavaliers: docs/design/dogs.md
 /** Dog beds, docs/design/dogs.md: empty, or a Cavalier asleep in it. */
 export const DOGBED_ICONS = ["empty", "dog", "dog-black-tan"] as const;
+/** One dog's trough, docs/design/dogs.md. */
+export const DOG_ICONS = ["trough", "trough-full"] as const;
+export type DogIcon = (typeof DOG_ICONS)[number];
 export type DogBedIcon = (typeof DOGBED_ICONS)[number];
 
 /** Inside a coop, docs/design/animals.md. */
@@ -125,6 +135,7 @@ export type SkillIcon = (typeof SKILL_ICONS)[number];
 
 export type IconName =
   | `dogbed-${DogBedIcon}`
+  | `dog-${DogIcon}`
   | `skill-${SkillIcon}`
   | `menu-${MenuIcon}`
   | `stat-${StatIcon}`
@@ -163,6 +174,7 @@ export const ALL_ICONS: readonly string[] = [
   ...ICON_IDS.map((id) => `character-${id}`),
   ...SKILL_ICONS.map((id) => `skill-${id}`),
   ...DOGBED_ICONS.map((id) => `dogbed-${id}`),
+  ...DOG_ICONS.map((id) => `dog-${id}`),
 ];
 
 /** Bigger pixel-art scenes (not 48 x 48), in /scenes/: two frames per pond (021) and tunnel (025). */
@@ -179,6 +191,7 @@ export const FARM_BANNERS = {
   dogs: "/farm/dogs-banner.webp",
   mailbox: "/farm/mailbox-banner.webp",
   sleep: "/farm/sleep-banner.webp",
+  calendar: "/farm/calendar-banner.webp",
 } as const;
 
 /** The town pages' location banners (SHELL-16), by page: the inside of each place. */

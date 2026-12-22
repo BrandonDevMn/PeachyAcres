@@ -37,14 +37,14 @@ export default function SettingsScreen({
         href={SOURCE_CODE_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex min-h-11 min-w-11 w-full items-center gap-3 rounded-2xl bg-white p-2 text-left shadow-sm ring-1 ring-peach-100 active:bg-peach-100"
+        className="flex min-h-11 min-w-11 w-full items-center gap-3 rounded-2xl bg-white px-2 py-2 text-left shadow-sm ring-1 ring-peach-100 active:bg-peach-100"
       >
-        <img src={menuIcon("settings")} alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-xl bg-peach-100" />
+        <img src={menuIcon("settings")} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-lg bg-peach-100" />
         <span className="min-w-0 flex-1">
           <span className="block font-bold">Source code</span>
           <span className="block text-sm text-stone-600">See how the game is made</span>
         </span>
-        <span aria-hidden="true" className="pr-2 text-2xl text-peach-600">
+        <span aria-hidden="true" className="pr-1 text-2xl text-peach-600">
           ›
         </span>
       </a>
