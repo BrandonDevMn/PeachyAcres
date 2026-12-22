@@ -92,7 +92,8 @@ describe("ANIMAL-1, ANIMAL-10: Walter Wall", () => {
     expect(await screen.findByText(WALTER_SAYS.built)).toBeInTheDocument();
     expect(posts).toEqual([{ barn: 1 }]);
     expect(toast).toHaveBeenCalledWith({ icon: "/icons/menu-barns.png", text: "Barn 1 built" });
-    expect(items).toHaveBeenLastCalledWith([{ itemId: "oak-wood", quantity: 50 }, { itemId: "gold", quantity: 20 }]);
+    // The Bag is passed on in an effect, which can run just after his line shows.
+    await waitFor(() => expect(items).toHaveBeenLastCalledWith([{ itemId: "oak-wood", quantity: 50 }, { itemId: "gold", quantity: 20 }]));
     expect(screen.getByRole("heading", { name: "Build Barn 2" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Build Barn 2" })).toBeDisabled();
   });
