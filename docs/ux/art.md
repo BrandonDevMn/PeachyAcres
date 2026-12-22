@@ -47,6 +47,12 @@ Scenes are 256 × 240 (one frame each, up to 64 colours); when an artist sends t
   source art in `public/`: save it in `frontend/art/banners/`, run
   `python3 frontend/scripts/make-banners.py`, and add the id to `FARM_BANNERS` in `icons.ts`.
   *Why:* the originals are about 2 MB each, slow enough to appear a second after their page.
+- **ART-2** Every PNG in `frontend/public/` is whole: all its chunks are there with the right
+  checksums.
+  *Why:* a cut-off file shows its first rows with no error. The miner's sheet lost its last two rows
+  that way, so the miner vanished after every swing.
+- `public/activity/<skill>-sprites.png` are 800 × 800: 4 poses across, and one row each for standing,
+  working, a find and a miss. The miner's find and miss rows repeat the standing pose.
 
 The `draw-*.py` scripts are history from before this rule: don't run them to make new art.
 
