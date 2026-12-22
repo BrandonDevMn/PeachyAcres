@@ -158,7 +158,8 @@ export const BOOKS: readonly Book[] = [
         lines: [
           `Fishing, mining and foraging each start at stage 1-1. Find something on ${B.stages.catchesPerStage} goes and you move up one. After 1-${B.stages.stagesPerWorld} comes 2-1, and there's no last world.`,
           "A go counts once, however much it brings back. Misses and monsters don't count, but never set you back.",
-          "Stages don't change what you find. They're there to see how far you can go: all three start again at 1-1 when the season changes.",
+          `Each stage you clear makes the next one harder: ${B.stages.harderPerStage}% off your chance of a find, never below ${B.stages.lowestChance}%. Clearing one gives no reward.`,
+          "They're there to see how far you can go: all three start again at 1-1 when the season changes.",
         ],
       },
     ],

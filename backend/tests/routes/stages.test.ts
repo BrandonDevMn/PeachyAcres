@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { hashToken } from "../../src/auth/session";
 import { stageGain, stageView } from "../../src/game/stages";
 import { createApp } from "../../src/index";
+import { chanceOf, harderBy } from "../../src/shared/chance";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
 // Covers docs/design/stages.md (server side).
@@ -80,13 +81,49 @@ describe("STAGE-2: ten catches", () => {
   });
 });
 
-describe("STAGE-3: only a counter", () => {
-  it("a high stage finds, costs and rolls the same", async () => {
+/** This farm's catches this season in one activity. */
+const reach = (farmId: string, skill: string, catches: number, season = 0) => env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, ?, ?, ?)").bind(farmId, skill, season, catches).run();
+
+describe("STAGE-3: a stage changes only the chance", () => {
+  it("a high stage finds and costs the same", async () => {
     const low = await gatherer();
     const high = await gatherer();
-    await env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, 'fishing', 0, 555)").bind(high.farmId).run();
+    await reach(high.farmId, "fishing", 555);
     const strip = ({ stage: _stage, tools: _tools, ...rest }: Record<string, unknown>) => rest;
     expect(strip(await go(lucky, high.cookie, "fishing"))).toEqual(strip(await go(lucky, low.cookie, "fishing")));
+  });
+});
+
+describe("STAGE-6, GATHER-4: each cleared stage takes 2 points off", () => {
+  it("nothing at 1-1, then 2 for each stage before it", () => {
+    const off = (world: number, stage: number) => harderBy({ world, stage });
+    expect([off(1, 1), off(1, 2), off(1, 10), off(2, 1), off(3, 1)]).toEqual([0, 2, 18, 20, 40]);
+  });
+
+  it("comes off the whole sum before the maximum, and never goes below 5%", () => {
+    expect(chanceOf(1, -2)).toBe(48);
+    expect(chanceOf(51, 20 - 10)).toBe(100); // 120 less 10 is still over the top
+    expect(chanceOf(1, -500)).toBe(5);
+  });
+
+  // Level 1 with a Wooden pole finds on 51 or more; the d100 is the first die.
+  const rolls = (d100: number) => createApp(() => NOW, picks(d100 - 1, 0, 0));
+  it.each([
+    [0, 51, true], [0, 50, false], [10, 53, true], [10, 52, false], [105, 71, true], [105, 70, false], [5000, 96, true], [5000, 95, false],
+  ])("with %s catches a roll of %s finds something: %s", async (catches, roll, found) => {
+    const { cookie, farmId } = await gatherer();
+    if (catches) await reach(farmId, "fishing", catches);
+    expect((await go(rolls(roll), cookie, "fishing")).catch !== null).toBe(found);
+  });
+
+  it("a Diamond pickaxe's bonus still counts, another activity's stage doesn't, and neither does last season's", async () => {
+    const { cookie, farmId } = await gatherer();
+    await reach(farmId, "mining", 100); // 50 + 20 - 20
+    await reach(farmId, "fishing", 100, 7);
+    expect((await go(rolls(51), cookie, "mining")).find).not.toBeNull();
+    expect((await go(rolls(50), cookie, "mining")).find).toBeNull();
+    expect((await go(rolls(51), cookie, "foraging")).find).not.toBeNull();
+    expect((await go(rolls(51), cookie, "fishing")).catch).not.toBeNull();
   });
 });
 

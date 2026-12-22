@@ -77,6 +77,10 @@ export const balance = {
     catchesPerStage: 10,
     /** Stages in each world: 1-1 to 1-10, then 2-1. */
     stagesPerWorld: 10,
+    /** Points each cleared stage takes off that activity's chance of a find. The user's (2026-12-22). */
+    harderPerStage: 2,
+    /** The chance never goes below this. The user's (2026-12-22). */
+    lowestChance: 5,
   },
   /** docs/design/town.md */
   shops: {

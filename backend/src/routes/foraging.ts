@@ -16,7 +16,7 @@ import { MONTH_NAMES } from "../shared/months";
 import type { ForageResponse } from "../shared/types";
 import { spendEnergyAndAdd, statColumns } from "./energy-action";
 import { progressAfter, totalXp } from "./skills";
-import { stageAfter } from "./stages";
+import { stageAfter, stagePenalty } from "./stages";
 import { levelOf } from "../game/skills";
 
 // Foraging, docs/design/gathering.md. Mounted under /api/v1/me/foraging, behind the session
@@ -54,7 +54,7 @@ export function foragingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =
     if (refusal === "too_tired") return apiError(c, 409, "too_tired", tooTiredToForage(axe.energyPerGo));
 
     const before = await totalXp(c, farmId, "foraging"); // docs/design/skills.md
-    const { d100, d10 } = rollForage(randomInt, c.get("realMonth"), levelOf(before), axe.bonus);
+    const { d100, d10 } = rollForage(randomInt, c.get("realMonth"), levelOf(before), axe.bonus - (await stagePenalty(c, farmId, "foraging", character.dayCount))); // STAGE-6
     const amount = () => rollAmount(randomInt, axe); // GATHER-9
     const found = forageOutcome(woodland, d10, c.get("realMonth"), amount);
     // COMBAT-1: only a go that finds nothing can meet a monster (the energy is spent once).

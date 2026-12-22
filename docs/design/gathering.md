@@ -33,7 +33,7 @@ find. Each season has its own pond, tunnel and woodland, each with one find you 
   starts a battle, wears the tool (SKILL-11) and earns 1 XP in its skill (SKILL). The Wooden one is
   a free starter from its shop (TOWN): Fishing pole from Gill, Pickaxe from Rocky, Axe from Timber.
 - **GATHER-4** First a d100 at or above the skill's success roll (SKILL-4, with this month's
-  blessing) finds something, and no monster can turn up. Below it nothing is found, and a d20
+  blessing, less STAGE-6) finds something, and no monster can turn up. Below it nothing is found, and a d20
   decides whether a monster turns up (COMBAT-1): then the energy and XP are spent once and the
   battle starts.
 - **GATHER-5** On a find:

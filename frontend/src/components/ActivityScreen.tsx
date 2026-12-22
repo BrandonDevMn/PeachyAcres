@@ -1,4 +1,4 @@
-import { balance } from "@shared/balance";
+import { chanceOf, harderBy } from "@shared/chance";
 import { useEffect, useRef, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
 import { pickOne, toolInfo, toolsOf } from "@shared/tools";
@@ -93,8 +93,9 @@ export default function ActivityScreen({
   const used = inUse(activity.tool, tools);
   const hasTool = ownsAny(activity.tool, tools);
   const tool = (used && toolInfo(used.itemId)) ?? toolsOf(activity.tool)[0]!;
-  // SKILL-10: the skill's chance with the tool in use.
-  const chance = skill ? Math.min(balance.skills.maxChance, skill.chance + (used ? tool.bonus : 0)) : 0;
+  // SKILL-10: the skill's chance with the tool in use, less what the stage takes off.
+  const harder = stage ? harderBy(stage) : 0; // STAGE-6
+  const chance = skill ? chanceOf(skill.level, (used ? tool.bonus : 0) - harder) : 0;
   const inBag = (items ?? [])
     .filter((i) => (activity.bag as readonly string[]).includes(i.itemId))
     .reduce((n, i) => n + i.quantity, 0);
@@ -188,6 +189,7 @@ export default function ActivityScreen({
           <div className="mb-1 flex items-center justify-between text-sm font-semibold">
             <span>
               Stage {stage.world}-{stage.stage}
+              {harder > 0 && <span className="font-normal text-bark/70"> · {harder}% harder</span>}
             </span>
             <span className="tabular-nums text-bark/70">
               {stage.catches}/{stage.needed} {activity.skill === "fishing" ? "catches" : "finds"}

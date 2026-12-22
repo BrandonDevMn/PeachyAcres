@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
 import { STAGE_SKILLS, seasonOf, stageGain, stageView } from "../game/stages";
 import { balance } from "../shared/balance";
+import { harderBy } from "../shared/chance";
 import type { StageGain, StageSkill, StagesResponse } from "../shared/types";
 
 // Gathering stages, docs/design/stages.md. GET /api/v1/me/stages, and the catch each gather adds in
@@ -21,6 +22,12 @@ export const catchStatement = (c: Context<AuthEnv>, farmId: string, skill: Stage
 /** The stage a gather's answer carries: only a go that found something has one. */
 export const stageAfter = (skill: StageSkill, row: Record<string, number>): { stage?: StageGain } =>
   row.stage_catches === undefined ? {} : { stage: stageGain(skill, row.stage_catches) };
+
+/** STAGE-6: the points this season's cleared stages take off an activity's chance. */
+export async function stagePenalty(c: Context<AuthEnv>, farmId: string, skill: StageSkill, dayCount: number): Promise<number> {
+  const row = await c.env.DB.prepare("select catches from stages where farm_id = ? and skill = ? and season = ?").bind(farmId, skill, seasonOf(dayCount)).first<{ catches: number }>();
+  return harderBy(stageView(skill, row?.catches ?? 0));
+}
 
 export function stageRoutes() {
   const routes = new Hono<AuthEnv>();

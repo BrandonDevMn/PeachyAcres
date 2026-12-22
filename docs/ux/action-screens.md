@@ -15,7 +15,9 @@ the button, then what you found and what you carry. Built to be tapped over and 
   "Forage", with "{energy} energy" (the cost with the tool in use, GATHER-8) under the label, and "Casting…" / "Swinging…" while it
   works. Only one go at a time.
 (ACT-3 is retired: how many goes are left.)
-- **ACT-9** Between the stage and the skill line, the activity's stage and its bar (STAGE-5).
+- **ACT-9** Between the stage and the skill line, the activity's stage and its bar (STAGE-5). From 1-2 on
+  it also says what the stage takes off: "2% harder". The chance on the skill line has it taken off
+  (STAGE-6); Profile shows the chance without it.
 - **ACT-4** The latest find, once there has been a go on this visit: the item's picture, name and
   "×{n}"; the place's own find also says "Seasonal find!" in orchard green and the card glows once
   (no glow with Reduce Motion). A miss says "Nothing bit. Try again." / "Just dust. Try again." /

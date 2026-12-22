@@ -16,7 +16,7 @@ import { MONTH_NAMES } from "../shared/months";
 import type { Month, SwingResponse } from "../shared/types";
 import { spendEnergyAndAdd, statColumns } from "./energy-action";
 import { progressAfter, totalXp } from "./skills";
-import { stageAfter } from "./stages";
+import { stageAfter, stagePenalty } from "./stages";
 import { levelOf } from "../game/skills";
 
 // Mining, docs/design/gathering.md. Mounted under /api/v1/me/mining, behind the session check.
@@ -53,7 +53,7 @@ export function miningRoutes(randomInt: RandomInt, battleInt: RandomInt = () => 
     if (refusal === "too_tired") return apiError(c, 409, "too_tired", tooTiredToMine(pickaxe.energyPerGo));
 
     const before = await totalXp(c, farmId, "mining"); // docs/design/skills.md
-    const { d100, d10 } = rollSwing(randomInt, c.get("realMonth"), levelOf(before), pickaxe.bonus);
+    const { d100, d10 } = rollSwing(randomInt, c.get("realMonth"), levelOf(before), pickaxe.bonus - (await stagePenalty(c, farmId, "mining", character.dayCount))); // STAGE-6
     const amount = () => rollAmount(randomInt, pickaxe); // GATHER-9
     const found = findOutcome(tunnel, d10, c.get("realMonth"), amount);
     // COMBAT-1: only a go that finds nothing can meet a monster (the energy is spent once).

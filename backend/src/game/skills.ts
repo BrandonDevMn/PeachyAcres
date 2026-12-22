@@ -1,6 +1,7 @@
 import type { SkillGain, SkillId, SkillView } from "../shared/types";
 import { SKILL_IDS } from "../shared/types";
 import { balance } from "../shared/balance";
+import { chanceOf } from "../shared/chance";
 
 // Skills, docs/design/skills.md. Pure: no I/O. The numbers are balance.skills.
 
@@ -23,8 +24,7 @@ export function levelOf(xp: number): number {
   return Math.max(1, Math.floor((half + Math.sqrt(half * half + 2 * STEP * Math.max(0, xp))) / STEP));
 }
 
-/** SKILL-4: the success chance in percent, base + level plus any blessing, at most the maximum. */
-export const chanceOf = (level: number, bonus = 0): number => Math.min(balance.skills.maxChance, BASE_CHANCE + level + bonus);
+export { chanceOf };
 
 /** The lowest d100 roll that succeeds at that chance (51 at level 1, 41 with a blessing's +10). */
 export const successFrom = (level: number, bonus = 0): number => 101 - chanceOf(level, bonus);
