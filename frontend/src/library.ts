@@ -348,7 +348,7 @@ export const BOOKS: readonly Book[] = [
   {
     id: "casino",
     title: "The casino",
-    about: "Slots, Blackjack and Solitaire at The Lucky Peach",
+    about: "Slots, Blackjack, Solitaire and Hay There at The Lucky Peach",
     icon: menuIcon("casino"),
     sections: [
       { lines: [`A spin or a hand costs ${gold(B.casino.playGold)} and ${B.casino.playEnergy} energy. A win pays back ${gold(B.casino.winGold)}.`] },
@@ -362,6 +362,13 @@ export const BOOKS: readonly Book[] = [
           "The deck turns one card at a time, as often as you like, and you can undo as far back as you like.",
           "Drag a card where it goes, or tap it and then tap the place. Tap it twice to send it to its suit's pile.",
           "An unfinished game waits for you on this phone.",
+        ],
+      },
+      {
+        title: "Hay There",
+        lines: [
+          `Tap to flap the hen between the hay bales. A run is free but takes ${B.hayThere.energy} energy.`,
+          `Every ${B.hayThere.balesPerGold} bales wins you a Gold, however far you fly. Every ${B.hayThere.harderEvery} bales it gets a little faster and the gaps a little tighter.`,
         ],
       },
     ],

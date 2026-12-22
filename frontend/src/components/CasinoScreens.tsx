@@ -54,6 +54,9 @@ export function LolaScreen({ onGo }: { onGo: (page: Page) => void }) {
       <li>
         <MenuItemRow iconSrc={menuIcon("solitaire")} name="Solitaire" description={`Free · ${C.solitaireEnergy} energy a game`} onClick={() => onGo("solitaire")} />
       </li>
+      <li>
+        <MenuItemRow iconSrc={menuIcon("hay-there")} name="Hay There" description={`Free · ${balance.hayThere.energy} energy a run`} onClick={() => onGo("hay-there")} />
+      </li>
     </ul>
   );
   return <TownPage person="lola" name={LOLA.name} line={LOLA.menuLine} says={said} testId="lola-greeting" lines={LOLA.greetings} onTalk={setSaid} tabs={[{ name: "Games", content: games }]} />;

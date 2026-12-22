@@ -43,6 +43,7 @@ describe("BE-13: test database", () => {
       "guild_chest_tools", // docs/design/guilds.md
       "guild_members", // docs/design/guilds.md
       "guilds", // docs/design/guilds.md
+      "hay_runs", // docs/design/hay-there.md
       "inventory",
       "job_boards", // docs/design/news-board.md
       "jobs", // docs/design/news-board.md

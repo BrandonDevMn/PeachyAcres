@@ -50,6 +50,7 @@ export const MENU_ICONS = [
   "slots",
   "blackjack",
   "solitaire",
+  "hay-there", // docs/design/hay-there.md
   // docs/design/dogs.md.
   "dogs",
   "dogs-black-tan",
@@ -74,8 +75,8 @@ export type MenuIcon = (typeof MENU_ICONS)[number];
 export const STAT_ICONS = ["energy", "health"] as const;
 export type StatIcon = (typeof STAT_ICONS)[number];
 
-/** The night's moon and the blessing (docs/design/time.md), and hearts (docs/design/news-board.md). */
-export const GAME_ICONS = ["moon", "blessing", "heart-full", "heart-empty"] as const;
+/** The night's moon and the blessing (docs/design/time.md), hearts (docs/design/news-board.md) and Hay There's bale. */
+export const GAME_ICONS = ["moon", "blessing", "heart-full", "heart-empty", "hay-bale"] as const;
 export type GameIcon = (typeof GAME_ICONS)[number];
 
 /** People of Peachyville: Gill Netter, docs/design/town.md. */
@@ -85,8 +86,8 @@ export type PersonIcon = (typeof PEOPLE_ICONS)[number];
 /** Their storefronts, docs/ux/app-shell.md SHELL-14: the launcher's Town tiles. */
 export const SHOP_ICONS = PEOPLE_ICONS;
 
-/** Action animation frames, docs/ux/design-system.md DS-9: 4 per action. */
-export const ANIM_ICONS = ["cast-1", "cast-2", "cast-3", "cast-4", "swing-1", "swing-2", "swing-3", "swing-4", "chop-1", "chop-2", "chop-3", "chop-4"] as const;
+/** Action animation frames, docs/ux/design-system.md DS-9: 4 per action; and Hay There's hen, wing up, wing down and bonked. */
+export const ANIM_ICONS = ["cast-1", "cast-2", "cast-3", "cast-4", "swing-1", "swing-2", "swing-3", "swing-4", "chop-1", "chop-2", "chop-3", "chop-4", "hen-1", "hen-2", "hen-3"] as const;
 export type AnimIcon = (typeof ANIM_ICONS)[number];
 
 /** Battle enemies, docs/design/combat.md: frames 1 idle, 2 attack, 3 hit, 4 defeated. */
@@ -217,7 +218,7 @@ export const TOWN_BANNERS = {
 } as const;
 
 /** The casino games' own pictures, docs/ux/art.md: neither icons nor scenes. */
-export const GAME_PICTURES = { cardBack: "/games/card-back.png" } as const;
+export const GAME_PICTURES = { cardBack: "/games/card-back.png", hayThere: "/games/hay-there-background.png" } as const;
 
 /** Every picture the game loads up front (DS-6): the icons, the scenes and the location banners. */
 export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...SCENES.map(sceneSrc), ...Object.values(FARM_BANNERS), ...Object.values(TOWN_BANNERS), ...Object.values(GAME_PICTURES)];

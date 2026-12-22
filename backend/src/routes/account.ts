@@ -7,7 +7,7 @@ import { type AuthEnv, hashToken } from "../auth/session";
 import type { FarmerDeletedResponse } from "../shared/types";
 import { farmersOf, unfinishedOf } from "./farmers";
 import { getDb } from "../db/client";
-import { characters, farmProfiles, farms, fieldSlots, inventory, passkeys, sessions, admins, battles, chickens, communityGifts, coopTroughs, cows, mail, plotSlots, skills, troughs, blackjackHands, solitaireGames, dogs, jobBoards, jobs, stages, toolPicks, tools, townHearts } from "../db/schema";
+import { characters, farmProfiles, farms, fieldSlots, inventory, passkeys, sessions, admins, battles, chickens, communityGifts, coopTroughs, cows, mail, plotSlots, skills, troughs, blackjackHands, solitaireGames, hayRuns, dogs, jobBoards, jobs, stages, toolPicks, tools, townHearts } from "../db/schema";
 
 // Delete this farmer, docs/design/account.md: DELETE /api/v1/me (ACCOUNT-13). Erases this farm only,
 // in one write, and leaves the account's other farmers alone. Mounted behind the session check.
@@ -27,6 +27,7 @@ function eraseStatements(db: ReturnType<typeof getDb>, farmId: string) {
     db.delete(skills).where(eq(skills.farmId, farmId)), // docs/design/skills.md
     db.delete(blackjackHands).where(eq(blackjackHands.farmId, farmId)), // docs/design/casino.md
     db.delete(solitaireGames).where(eq(solitaireGames.farmId, farmId)), // docs/design/casino.md
+    db.delete(hayRuns).where(eq(hayRuns.farmId, farmId)), // docs/design/hay-there.md
     db.delete(dogs).where(eq(dogs.farmId, farmId)), // docs/design/dogs.md
     db.delete(jobs).where(eq(jobs.farmId, farmId)), // docs/design/news-board.md
     db.delete(jobBoards).where(eq(jobBoards.farmId, farmId)), // docs/design/news-board.md

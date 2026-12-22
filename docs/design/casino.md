@@ -4,8 +4,8 @@ Rule prefix: `CASINO` · Numbers: `balance.casino` · Code: `backend/src/game/ca
 `routes/casino.ts`, `frontend/src/casino.ts` (Lola's words, verbatim),
 `components/CasinoScreens.tsx`; solitaire: `frontend/src/solitaire.ts`, `components/SolitaireScreen.tsx`
 
-Lola Stakes (the user's character) runs Peachyville's pocket-sized casino with three games: Slots,
-Blackjack and Solitaire. Small stakes, quick plays.
+Lola Stakes (the user's character) runs Peachyville's pocket-sized casino with four games: Slots,
+Blackjack, Solitaire and [Hay There](hay-there.md). Small stakes, quick plays.
 
 ## Playing
 
@@ -55,7 +55,7 @@ Blackjack and Solitaire. Small stakes, quick plays.
   won. The server believes the phone about a win, and pays each game it started once; a farm has
   one game open at a time, and starting another ends it. A claim that didn't get through is made
   again when the page next opens.
-  *Why the phone is trusted here and nowhere else:* a call a move would use up the rate limit
+  *Why the phone is trusted here and in Hay There (HAY-7), and nowhere else:* a call a move would use up the rate limit
   (BE-15), and the user isn't worried about cheating at these stakes (2026-12-22).
 
 ## Screens
@@ -68,7 +68,7 @@ Blackjack and Solitaire. Small stakes, quick plays.
   thumb. The columns run from 1 card on the left to 7 on the right. Face-down cards show the user's
   peach card back (`/games/card-back.png`).
 
-- **CASINO-8** Lola's page greets you; its Games tab lists Slots, Blackjack and Solitaire with their cost; each
+- **CASINO-8** Lola's page greets you; its Games tab lists Slots, Blackjack, Solitaire and Hay There with their cost; each
   opens its own page, with Back to The Lucky Peach. After each spin or hand Lola says one of her
   lines for the result (win, lose, bust).
 

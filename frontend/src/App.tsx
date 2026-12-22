@@ -33,6 +33,7 @@ import { AdminLogScreen, AdminPlayerScreen, AdminScreen } from "./components/Adm
 import CarpenterScreen from "./components/CarpenterScreen";
 import { BarnScreen, BuildingScreen, ConsolidatedBuildingsScreen, BARNS, COOPS } from "./components/BarnsScreen";
 import { BlackjackScreen, LolaScreen, SlotsScreen } from "./components/CasinoScreens";
+import HayThereScreen from "./components/HayThereScreen";
 import SolitaireScreen from "./components/SolitaireScreen";
 import { renameSavedGame, saveGame } from "./solitaire";
 import { GuildMemberScreen, GuildScreen, GuildsScreen } from "./components/GuildScreens";
@@ -82,7 +83,7 @@ const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "picking" | 
   closed: "The farm is closed. Try again soon.",
 };
 
-const banners: Partial<Record<Page, string>> = { ...FARM_BANNERS, ...TOWN_BANNERS, solitaire: TOWN_BANNERS.lola };
+const banners: Partial<Record<Page, string>> = { ...FARM_BANNERS, ...TOWN_BANNERS, solitaire: TOWN_BANNERS.lola, "hay-there": TOWN_BANNERS.lola };
 
 export default function App() {
   const isPhone = useMediaQuery(PHONE_QUERY);
@@ -882,7 +883,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             />
           ) : page === "lola" ? (
             <LolaScreen onGo={go} />
-          ) : page === "slots" || page === "blackjack" || page === "solitaire" ? (
+          ) : page === "slots" || page === "blackjack" || page === "solitaire" || page === "hay-there" ? (
             (() => {
               const props = {
                 gold,
@@ -892,7 +893,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 onToast: showToast,
                 onOffline: goOffline,
               };
-              return page === "slots" ? <SlotsScreen {...props} /> : page === "solitaire" ? <SolitaireScreen {...props} farmer={player!.userName} /> : <BlackjackScreen {...props} />;
+              return page === "slots" ? <SlotsScreen {...props} /> : page === "solitaire" ? <SolitaireScreen {...props} farmer={player!.userName} /> : page === "hay-there" ? <HayThereScreen {...props} farmer={player!.userName} /> : <BlackjackScreen {...props} />;
             })()
           ) : page === "dice" ? (
             <DiceScreen />

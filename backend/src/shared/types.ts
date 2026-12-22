@@ -445,6 +445,7 @@ export type ErrorCode =
   | "hand_open" // docs/design/casino.md
   | "hand_over" // docs/design/casino.md
   | "game_over" // docs/design/casino.md
+  | "too_many_bales" // docs/design/hay-there.md
   | "no_bed"
   | "no_dogs" // docs/design/dogs.md
   | "already_went" // docs/design/dogs.md
@@ -904,6 +905,23 @@ export interface SolitaireWinRequest {
 }
 
 export interface SolitaireWinResponse {
+  goldWon: number;
+  items: import("./items").InventoryItem[];
+}
+
+/** POST /api/v1/me/casino/hay-there: a new run, paid for (docs/design/hay-there.md). */
+export interface HayStartResponse {
+  runId: string;
+  stats: PlayerStats;
+}
+
+/** POST /api/v1/me/casino/hay-there/landings: a run that won Gold. */
+export interface HayLandingRequest {
+  runId: string;
+  bales: number;
+}
+
+export interface HayLandingResponse {
   goldWon: number;
   items: import("./items").InventoryItem[];
 }

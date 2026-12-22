@@ -7,7 +7,8 @@ import { inventoryView } from "../game/inventory";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import { balance } from "../shared/balance";
-import type { BlackjackHand, BlackjackPlayResponse, BlackjackResponse, Card, SolitaireStartResponse, SolitaireWinResponse, SpinResponse } from "../shared/types";
+import { goldFor, mostBales } from "../shared/hay-there";
+import type { BlackjackHand, BlackjackPlayResponse, BlackjackResponse, Card, HayLandingResponse, HayStartResponse, SolitaireStartResponse, SolitaireWinResponse, SpinResponse } from "../shared/types";
 import { statColumns } from "./energy-action";
 
 // Lola Stakes's casino, docs/design/casino.md. Mounted at /api/v1/me/casino.
@@ -18,6 +19,8 @@ import { statColumns } from "./energy-action";
 // charge twice or pay twice.
 
 export const NO_GOLD = "You need 2 Gold to play.";
+const HAY = balance.hayThere;
+export const HAY_TIRED = `You need ${HAY.energy} energy to fly.`;
 const SOLITAIRE = balance.casino;
 export const SOLITAIRE_TIRED = `You need ${SOLITAIRE.solitaireEnergy} energy to play.`;
 export const TOO_TIRED = "You need 5 energy to play.";
@@ -250,6 +253,51 @@ export function casinoRoutes(now: () => number, randomInt: RandomInt) {
     ]);
     if (!ended!.meta.changes) return apiError(c, 409, "game_over", "This game is over.");
     const body: SolitaireWinResponse = { goldWon: SOLITAIRE.solitaireWinGold, items: await backpack(c, farmId) };
+    return c.json(body);
+  });
+
+  // docs/design/hay-there.md HAY-1: a new run takes the energy and replaces the last one.
+  routes.post("/hay-there", async (c) => {
+    const farmId = c.get("farmId");
+    const mark = randomToken();
+    const runId = crypto.randomUUID();
+    await c.env.DB.batch([
+      c.env.DB.prepare(`update characters set energy = energy - ${HAY.energy}, casino_mark = ?2 where farm_id = ?1 and energy >= ${HAY.energy}`).bind(farmId, mark),
+      c.env.DB.prepare(
+        `insert into hay_runs (farm_id, id, started_at) select ?1, ?3, ?4 where ${MINE}
+         on conflict (farm_id) do update set id = excluded.id, started_at = excluded.started_at`,
+      ).bind(farmId, mark, runId, now()),
+    ]);
+    const started = await c.env.DB.prepare("select 1 from hay_runs where farm_id = ? and id = ?").bind(farmId, runId).first();
+    if (!started) {
+      const someone = await c.env.DB.prepare("select 1 from characters where farm_id = ?").bind(farmId).first();
+      return someone ? apiError(c, 409, "too_tired", HAY_TIRED) : apiError(c, 404, "not_found", "No character yet");
+    }
+    const body: HayStartResponse = { runId, stats: await statsOf(c, farmId) };
+    return c.json(body, 201);
+  });
+
+  // HAY-5, HAY-7: the phone says how many bales it passed. The server believes it, as long as they
+  // fit in the time since the run started, and pays each run once.
+  routes.post("/hay-there/landings", async (c) => {
+    const input = await c.req.json<{ runId?: unknown; bales?: unknown } | null>().catch(() => null);
+    const { runId, bales } = input ?? {};
+    if (typeof runId !== "string" || !Number.isSafeInteger(bales) || goldFor(bales as number) < 1) return apiError(c, 400, "bad_request", "Bad request");
+    const farmId = c.get("farmId");
+    const run = await c.env.DB.prepare("select started_at from hay_runs where farm_id = ? and id = ?").bind(farmId, runId).first<{ started_at: number }>();
+    if (!run) return apiError(c, 409, "game_over", "This run is over.");
+    if ((bales as number) > mostBales(now() - run.started_at)) return apiError(c, 409, "too_many_bales", "That's more bales than there was time for.");
+    const gold = goldFor(bales as number);
+    const [, ended] = await c.env.DB.batch([
+      c.env.DB.prepare(
+        `insert into inventory (farm_id, item_id, quantity)
+           select ?1, 'gold', ?3 where exists (select 1 from hay_runs where farm_id = ?1 and id = ?2)
+         on conflict (farm_id, item_id) do update set quantity = quantity + excluded.quantity`,
+      ).bind(farmId, runId, gold),
+      c.env.DB.prepare("delete from hay_runs where farm_id = ?1 and id = ?2").bind(farmId, runId),
+    ]);
+    if (!ended!.meta.changes) return apiError(c, 409, "game_over", "This run is over.");
+    const body: HayLandingResponse = { goldWon: gold, items: await backpack(c, farmId) };
     return c.json(body);
   });
 

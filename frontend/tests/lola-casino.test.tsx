@@ -36,7 +36,7 @@ afterEach(() => {
 });
 
 describe("TOWN-1, CASINO-8: Lola in Town", () => {
-  it("a tile, her page with a greeting and all three games; Back from a game goes to her", async () => {
+  it("a tile, her page with a greeting and all four games; Back from a game goes to her", async () => {
     calm();
     vi.stubGlobal(
       "fetch",
@@ -63,7 +63,7 @@ describe("TOWN-1, CASINO-8: Lola in Town", () => {
     expect(screen.getByRole("img", { name: "Lola Stakes" })).toHaveAttribute("src", "/icons/person-lola.png");
     expect(screen.getByTestId("lola-greeting")).toHaveTextContent("Warm seat, fresh deck?");
     const games = within(screen.getByRole("list", { name: "Games" })).getAllByRole("button");
-    expect(games.map((g) => g.textContent)).toEqual(["Slots2 Gold · 5 energy a spin›", "Blackjack2 Gold · 5 energy a hand›", "SolitaireFree · 5 energy a game›"]);
+    expect(games.map((g) => g.textContent)).toEqual(["Slots2 Gold · 5 energy a spin›", "Blackjack2 Gold · 5 energy a hand›", "SolitaireFree · 5 energy a game›", "Hay ThereFree · 1 energy a run›"]);
     await userEvent.click(games[1]!);
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Blackjack" })).toBeInTheDocument();
     await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to The Lucky Peach" }));

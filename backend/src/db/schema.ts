@@ -318,6 +318,16 @@ export const solitaireGames = sqliteTable("solitaire_games", {
   createdAt: integer("created_at").notNull(),
 });
 
+// Hay There, docs/design/hay-there.md and migrations/0028_hay_runs.sql: the farm's run that hasn't been
+// paid out.
+export const hayRuns = sqliteTable("hay_runs", {
+  farmId: text("farm_id")
+    .primaryKey()
+    .references(() => farms.id),
+  id: text("id").notNull(),
+  startedAt: integer("started_at").notNull(),
+});
+
 // Cavaliers, docs/design/dogs.md and migrations/0020_dogs.sql. `bed` is the dog's spot, four to a
 // kennel (kennelOf in game/dogs.ts), one dog each (a unique index in the migration).
 export const dogs = sqliteTable("dogs", {

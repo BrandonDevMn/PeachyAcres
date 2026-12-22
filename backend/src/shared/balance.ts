@@ -140,6 +140,24 @@ export const balance = {
     /** Solitaire: what a win pays. The user's (2026-12-22). */
     solitaireWinGold: 10,
   },
+  /** docs/design/hay-there.md. The energy and the Gold are the user's (2026-12-22); the rest is Claude's pick. */
+  hayThere: {
+    /** What a run costs, taken when it starts. */
+    energy: 1,
+    /** Every this many bales pays 1 Gold, with no cap. */
+    balesPerGold: 10,
+    /** Every this many bales it gets harder, this many times at most. */
+    harderEvery: 10,
+    hardestAfter: 8,
+    /** Points a second at the start, and what each time adds. */
+    speed: 125,
+    speedStep: 9,
+    /** The gap's height in points at the start, and what each time takes off. */
+    gap: 168,
+    gapStep: 5,
+    /** Points from one tower to the next. */
+    apart: 200,
+  },
   /** docs/ux/misc.md. All the user's (2026-12-22). */
   misc: {
     /** The dice, by their sides. */
