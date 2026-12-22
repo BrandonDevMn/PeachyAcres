@@ -49,13 +49,13 @@ export function miningRoutes(randomInt: RandomInt, battleInt: RandomInt = () => 
     if (refusal === "too_tired") return apiError(c, 409, refusal, TOO_TIRED_TO_MINE);
 
     const before = await totalXp(c, farmId, "mining"); // docs/design/skills.md
-    // docs/design/combat.md: a d20 of 1 starts a battle instead of a find (the energy is spent once).
-    const started = await maybeStartBattle(c, farmId, "mining", tunnel.id, SWING_ENERGY, battleInt, now);
+    const { d100, d10 } = rollSwing(randomInt, c.get("realMonth"), levelOf(before));
+    const found = findOutcome(tunnel, d10, c.get("realMonth"));
+    // COMBAT-1: only a go that finds nothing can meet a monster (the energy is spent once).
+    const started = found ? null : await maybeStartBattle(c, farmId, "mining", tunnel.id, SWING_ENERGY, battleInt, now);
     if (started instanceof Response) return started;
     if (started) return c.json({ roll: 0, d10: null, d6: null, find: null, stats: started.stats, battle: started.battle, ...(await progressAfter(c, farmId, "mining", before)) } satisfies SwingResponse);
 
-    const { d100, d10 } = rollSwing(randomInt, c.get("realMonth"), levelOf(before));
-    const found = findOutcome(tunnel, d10, c.get("realMonth"));
     // Rule 4: the find and the energy are saved together (see energy-action.ts).
     const updated = await spendEnergyAndAdd(c, farmId, SWING_ENERGY, found, "mining");
     if (!updated) return apiError(c, 409, "too_tired", TOO_TIRED_TO_MINE);

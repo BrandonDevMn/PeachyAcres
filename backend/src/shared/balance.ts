@@ -122,8 +122,8 @@ export const balance = {
   },
   /** docs/design/combat.md */
   combat: {
-    /** Every allowed gather rolls a d20; this or lower starts a battle (blessings change it). */
-    battleUpTo: 4,
+    /** A gather that finds nothing rolls a d20; this or lower starts a battle (blessings change it). */
+    battleUpTo: 2,
     /** Every enemy's health. */
     enemyHealth: 6,
     /** Your attack: a d(this) + attackBonus. */
@@ -146,9 +146,9 @@ export const balance = {
     /** July jewels and August woodland discoveries: the d10 roll from which it's the rare find. */
     rareFrom: 9,
     /** September: the highest d20 that starts a battle. */
-    septemberBattleUpTo: 2,
+    septemberBattleUpTo: 1,
     /** October: the highest d20 that starts a battle. */
-    octoberBattleUpTo: 6,
+    octoberBattleUpTo: 4,
     /** November: watered days a seed starts with. */
     novemberWateredDays: 1,
     /** December: points added to the Ranching chance for milk, eggs and dog adventures. */

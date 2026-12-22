@@ -34,11 +34,11 @@ describe("COMBAT-1, COMBAT-2: who you meet, and when", () => {
     expect(ENEMY_HP).toBe(6);
   });
 
-  it("a d20: 1 to 4 starts a battle (boundaries 4 and 5; docs/design/time.md changed it from 1)", () => {
+  it("a d20: 1 or 2 starts a battle (boundaries 2 and 3)", () => {
     const r = dice(0, 1, 19);
     expect([rollEncounter(r), rollEncounter(r), rollEncounter(r)]).toEqual([1, 2, 20]);
     expect(r.sizes).toEqual([20, 20, 20]);
-    expect([startsBattle(1), startsBattle(4), startsBattle(5), startsBattle(20)]).toEqual([true, true, false, false]);
+    expect([startsBattle(1), startsBattle(2), startsBattle(3), startsBattle(20)]).toEqual([true, true, false, false]);
   });
 });
 

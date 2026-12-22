@@ -88,10 +88,10 @@ describe("TIME-8: seasonal finds", () => {
   });
 });
 
-describe("TIME-8: monsters: 1-4 usually, 1-2 in September, 1-6 in October", () => {
+describe("TIME-8: monsters after a miss: 1-2 usually, 1 in September, 1-4 in October", () => {
   it("the highest roll that starts a battle", () => {
-    expect(ALL.map(encounterUpTo)).toEqual([4, 4, 4, 4, 4, 4, 4, 4, 2, 6, 4, 4]);
-    expect([startsBattle(2, 9), startsBattle(3, 9), startsBattle(6, 10), startsBattle(7, 10)]).toEqual([true, false, true, false]);
+    expect(ALL.map(encounterUpTo)).toEqual([2, 2, 2, 2, 2, 2, 2, 2, 1, 4, 2, 2]);
+    expect([startsBattle(1, 9), startsBattle(2, 9), startsBattle(4, 10), startsBattle(5, 10)]).toEqual([true, false, true, false]);
   });
 });
 

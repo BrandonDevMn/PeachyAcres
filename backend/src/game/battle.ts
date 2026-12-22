@@ -27,7 +27,7 @@ export const ESCAPE_FROM = successFrom(1);
 /** Who you meet while doing an activity. Farming has none. */
 export const enemyAt = (activity: Activity): EnemyId => AT[activity];
 
-/** The d20 every allowed gather rolls. 1 to 4 starts a battle (docs/design/time.md: 1-2 in September, 1-6 in October). */
+/** The d20 a gather that finds nothing rolls (COMBAT-1); the month decides how high starts a battle (TIME-8). */
 export const rollEncounter = (r: RandomInt): number => r(20) + 1;
 export const startsBattle = (d20: number, month: RealMonth = 12): boolean => d20 <= encounterUpTo(month);
 

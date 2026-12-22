@@ -32,10 +32,11 @@ find. Each season has its own pond, tunnel and woodland, each with one find you 
 - **GATHER-3** A go costs `balance.gathering.energyPerGo` energy whether or not it finds anything,
   and earns 1 XP in its skill (SKILL). Tools are never used up; each is a free starter from its shop
   (TOWN): Fishing pole from Gill, Pickaxe from Rocky, Axe from Timber.
-- **GATHER-4** First a d20 decides whether a monster turns up instead (COMBAT): then the energy and
-  XP are spent once and the battle starts, with no find.
-- **GATHER-5** Otherwise a d100 at or above the skill's success roll (SKILL-4, with this month's
-  blessing) finds something; below it finds nothing. On a find:
+- **GATHER-4** First a d100 at or above the skill's success roll (SKILL-4, with this month's
+  blessing) finds something, and no monster can turn up. Below it nothing is found, and a d20
+  decides whether a monster turns up (COMBAT-1): then the energy and XP are spent once and the
+  battle starts.
+- **GATHER-5** On a find:
   - fishing: a d6 at or above `balance.gathering.pondFishFromD6` is the pond's own fish, else a
     Trout (in June the second roll is a d100 instead, TIME-8);
   - mining: a d10 at or above `balance.gathering.rareFromD10` is the tunnel's jewel, else Stone;

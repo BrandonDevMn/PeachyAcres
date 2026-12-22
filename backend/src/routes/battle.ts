@@ -57,10 +57,10 @@ export async function battleCheck(c: Context<AuthEnv>, farmId: string) {
 }
 
 /**
- * Rolls the gather's d20. On a 1 the battle starts instead of a find: the energy is spent once
+ * Rolls the d20 of a gather that found nothing (COMBAT-1). If a battle starts, the energy is spent once
  * and the battle saved, together, in one batch with the same "has the energy" condition. The
  * unique index on active battles stops a second one; that batch then fails as a whole.
- * Returns null (no battle: gather as usual), the started battle and stats, or a refusal.
+ * Returns null (no battle: an ordinary miss), the started battle and stats, or a refusal.
  */
 export async function maybeStartBattle(
   c: Context<AuthEnv>,

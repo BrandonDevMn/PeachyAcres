@@ -153,21 +153,27 @@ describe("TIME-8: July and August: the seasonal jewel and discovery on a d10 of 
   });
 });
 
-describe("TIME-8: monsters: a d20 of 1-4 usually, 1-2 in September, 1-6 in October", () => {
+describe("TIME-8: monsters after a miss: a d20 of 1-2 usually, 1 in September, 1-4 in October", () => {
   const gather = (month: number, d20: number, cookie: string) =>
-    call(app(month, [99, 0], [d20 - 1]), "POST", "/api/v1/me/mining/swings", cookie, { tunnelId: "sproutstone-tunnel" });
+    call(app(month, [0], [d20 - 1]), "POST", "/api/v1/me/mining/swings", cookie, { tunnelId: "sproutstone-tunnel" });
 
   it.each([
-    [9, 2, true],
-    [9, 3, false],
-    [10, 6, true],
-    [10, 7, false],
-    [12, 4, true],
-    [12, 5, false],
+    [9, 1, true],
+    [9, 2, false],
+    [10, 4, true],
+    [10, 5, false],
+    [12, 2, true],
+    [12, 3, false],
   ])("month %s, d20 %s: battle %s", async (month, d20, starts) => {
     const { cookie } = await player(month);
     const answer = await json(await gather(month, d20, cookie));
     expect(answer.battle !== undefined).toBe(starts);
+  });
+
+  it("the News Board says the new odds", async () => {
+    const text = async (month: number) => (await json(await call(app(month), "GET", "/api/v1/blessing"))).blessing.text;
+    expect(await text(9)).toBe("Fewer monsters this month: 5% instead of 10% when you find nothing.");
+    expect(await text(10)).toBe("More monsters this month: 20% instead of 10% when you find nothing. Watch out!");
   });
 });
 

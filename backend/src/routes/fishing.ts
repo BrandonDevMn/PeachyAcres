@@ -53,13 +53,12 @@ export function fishingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =>
     if (refusal === "too_tired") return apiError(c, 409, refusal, TOO_TIRED_MESSAGE);
 
     const before = await totalXp(c, farmId, "fishing"); // docs/design/skills.md
-    // docs/design/combat.md: a d20 of 1 starts a battle instead of a find (the energy is spent once).
-    const started = await maybeStartBattle(c, farmId, "fishing", pond.id, CAST_ENERGY, battleInt, now);
-    if (started instanceof Response) return started;
-    if (started) return c.json({ roll: 0, d6: null, catch: null, stats: started.stats, battle: started.battle, ...(await progressAfter(c, farmId, "fishing", before)) } satisfies CastResponse);
-
     const { d100, d6, pondFish } = rollCast(randomInt, c.get("realMonth"), levelOf(before));
     const caught = castOutcome(pond, pondFish);
+    // COMBAT-1: only a go that finds nothing can meet a monster (the energy is spent once).
+    const started = caught ? null : await maybeStartBattle(c, farmId, "fishing", pond.id, CAST_ENERGY, battleInt, now);
+    if (started instanceof Response) return started;
+    if (started) return c.json({ roll: 0, d6: null, catch: null, stats: started.stats, battle: started.battle, ...(await progressAfter(c, farmId, "fishing", before)) } satisfies CastResponse);
 
     // Rule 3.2: the catch and the energy are saved together (see energy-action.ts).
     const updated = await spendEnergyAndAdd(c, farmId, CAST_ENERGY, caught, "fishing");

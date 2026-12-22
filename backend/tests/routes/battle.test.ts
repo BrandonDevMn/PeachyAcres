@@ -15,9 +15,9 @@ async function farmIdOf(cookie: string): Promise<string> {
   return row!.farm_id;
 }
 
-/** An app whose gathers always find (d100 100, then a 1 on the next die) and whose battle dice are these raw values. */
+/** An app whose gathers always miss (a d100 of 1), so each rolls for a monster, and whose battle dice are these raw values. */
 function arena(...battleDice: number[]) {
-  return createApp(() => NOW, picks(99, 0), undefined, picks(...battleDice));
+  return createApp(() => NOW, picks(0), undefined, picks(...battleDice));
 }
 
 async function fighter(app: ReturnType<typeof createApp>, { health = 10 } = {}) {
@@ -57,7 +57,7 @@ async function startBattle(app: ReturnType<typeof createApp>, cookie: string, ga
 const turn = (app: ReturnType<typeof createApp>, cookie: string, b: { id: string; turn: number }, action: string, requestId = crypto.randomUUID()) =>
   call(app, "POST", "/api/v1/me/battle/turns", cookie, { battleId: b.id, turn: b.turn, requestId, action });
 
-describe("GATHER-4, COMBAT-1: a d20 of 1 starts a battle instead of a find", () => {
+describe("GATHER-4, COMBAT-1: only a gather that finds nothing can start a battle", () => {
   it.each(GATHERS)("%s meets its own enemy; 10 energy once; no find", async (path, body, enemy, placeId) => {
     const app = arena(0);
     const { cookie, farmId } = await fighter(app);
@@ -71,8 +71,30 @@ describe("GATHER-4, COMBAT-1: a d20 of 1 starts a battle instead of a find", () 
     expect(active.battle).toEqual(answer.battle);
   });
 
-  it("a d20 of 5 is a normal gather; no battle (docs/design/time.md: 1 to 4 fight)", async () => {
-    const app = arena(4);
+  it("a miss with a d20 of 2 starts a battle; with a 3 it is just a miss", async () => {
+    const low = arena(1);
+    const { cookie: unlucky } = await fighter(low);
+    expect((await startBattle(low, unlucky)).status).toBe("active");
+    const app = arena(2);
+    const { cookie, farmId } = await fighter(app);
+    const answer = (await (await call(app, "POST", GATHERS[2][0], cookie, GATHERS[2][1])).json()) as Record<string, unknown>;
+    expect(answer.battle).toBeUndefined();
+    expect(answer).toMatchObject({ roll: 1, find: null });
+    expect(await state(farmId)).toEqual({ energy: 90, health: 10 });
+    expect(await (await call(app, "GET", "/api/v1/me/battle", cookie)).json()).toEqual({ battle: null });
+  });
+
+  it.each(GATHERS)("%s: a find never starts one, whatever the d20 would be", async (path, body) => {
+    const app = createApp(() => NOW, picks(99, 0), undefined, picks(0));
+    const { cookie } = await fighter(app);
+    const answer = (await (await call(app, "POST", path, cookie, body)).json()) as Record<string, unknown>;
+    expect(answer.battle).toBeUndefined();
+    expect("find" in answer ? answer.find : answer.catch).not.toBeNull();
+    expect(await (await call(app, "GET", "/api/v1/me/battle", cookie)).json()).toEqual({ battle: null });
+  });
+
+  it("a find is saved as usual", async () => {
+    const app = createApp(() => NOW, picks(99, 0), undefined, picks(0));
     const { cookie, farmId } = await fighter(app);
     const answer = (await (await call(app, "POST", GATHERS[2][0], cookie, GATHERS[2][1])).json()) as Record<string, unknown>;
     expect(answer.battle).toBeUndefined();

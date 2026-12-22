@@ -26,8 +26,8 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
   harvest (Farming, FARM).
 - **SKILL-5** A blessed month adds its points on top of the skill's chance (TIME-8): March fishing
   at level 3 is base + 3 + the bonus.
-Skills don't change what a find is (the seasonal rolls), battle starts, Attack damage, energy
-costs or prices. (SKILL-6 is retired.)
+Skills don't change what a find is (the seasonal rolls), the d20 for a battle, Attack damage,
+energy costs or prices. A higher level does mean fewer failed checks, so fewer battles. (SKILL-6 is retired.)
 
 ## Where it shows
 

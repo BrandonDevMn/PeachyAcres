@@ -49,7 +49,7 @@ time never matters for the farm, with one exception: the real month's blessing.
   | March, April, May | Fishing, foraging, mining find `findBonus` points more often |
   | June | A catch's second roll is a d100; `juneSeasonalFishFrom`+ is the pond's own fish |
   | July, August | The seasonal jewel / woodland discovery on a d10 of `rareFrom`+ |
-  | September, October | Battles on a d20 of 1 to `septemberBattleUpTo` / `octoberBattleUpTo` |
+  | September, October | After a gather that finds nothing, battles on a d20 of 1 to `septemberBattleUpTo` / `octoberBattleUpTo` |
   | November | A seed planted now starts with `novemberWateredDays` watered day, kept if it ripens in December |
   | December | Milk, eggs and dog adventures `decemberRanchingBonus` points more often (Ranching chance) |
 

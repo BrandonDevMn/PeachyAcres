@@ -9,10 +9,12 @@ playful, never gory. Never on the farm, and never from sleeping or shops.
 
 ## Starting a battle
 
-- **COMBAT-1** Every allowed gather (in season, with the tool and the energy) also rolls a d20; at
-  or below `balance.combat.battleUpTo` (changed by September and October's blessings, TIME-8) a
-  battle starts instead of a find: the energy and the gather's XP are spent once, nothing is found.
-  The battle and the energy are saved together.
+- **COMBAT-1** Every allowed gather that finds nothing also rolls a d20; at or below
+  `balance.combat.battleUpTo` (changed by September and October's blessings, TIME-8) a battle
+  starts. A gather that finds something never starts one. The energy and the gather's XP are spent
+  once. The battle and the energy are saved together.
+  *Why only on a miss:* a find is always safe, and skill levels make monsters rarer (the user's
+  choice).
 - **COMBAT-2** Who you meet, each with `balance.combat.enemyHealth` health, and their drop:
 
   | Where | Enemy | Drop |

@@ -35,8 +35,8 @@ export const BLESSING_TEXT: Record<RealMonth, string> = {
   6: "A catch is more often the pond's own seasonal fish this month: 43% instead of 33%.",
   7: "A find in the mines is more often the seasonal jewel this month: 20% instead of 10%.",
   8: "A find in the woods is more often the seasonal discovery this month: 20% instead of 10%.",
-  9: "Fewer monsters this month: 10% instead of 20%.",
-  10: "More monsters this month: 30% instead of 20%. Watch out!",
+  9: "Fewer monsters this month: 5% instead of 10% when you find nothing.",
+  10: "More monsters this month: 20% instead of 10% when you find nothing. Watch out!",
   11: "Crops grow faster this month: a seed planted now starts with 1 watered day.",
   12: "Your animals are extra generous this month: milk, eggs and dog finds come 10% more often.",
 };
@@ -64,7 +64,7 @@ export const rareFrom = (gather: "mining" | "foraging", m: RealMonth): number =>
 export const SEASONAL_FISH_MONTH: RealMonth = 6;
 export const SEASONAL_FISH_FROM = B.juneSeasonalFishFrom;
 
-/** The highest d20 roll that starts a battle: 1-4 (20%) usually, 1-2 in September, 1-6 in October. */
+/** The highest d20 roll that starts a battle after a gather finds nothing (TIME-8). */
 export const encounterUpTo = (m: RealMonth): number => (m === 9 ? B.septemberBattleUpTo : m === 10 ? B.octoberBattleUpTo : balance.combat.battleUpTo);
 
 /** A tenth more: 100 -> 110, 10 -> 11. */
