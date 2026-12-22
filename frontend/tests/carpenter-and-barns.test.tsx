@@ -1,4 +1,5 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
+import { forgetKnown } from "../src/known";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
@@ -162,6 +163,7 @@ describe("ANIMAL-3 ANIMAL-9 ANIMALUI-4 ANIMALUI-5 ANIMALUI-6 ANIMALUI-7 ANIMALUI
     await openPlace("Farm");
     expect(await screen.findByText(/^1 barn · /)).toBeInTheDocument();
 
+    forgetKnown(); // DS-15: with nothing read yet, the page says it's loading
     const offline = vi.fn();
     server({ barnsFail: true });
     const list = render(<BarnsScreen onOpen={() => {}} onOffline={offline} />);

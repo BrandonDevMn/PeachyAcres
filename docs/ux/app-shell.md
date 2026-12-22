@@ -28,6 +28,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   120-point-tall, full-width, rounded location banner. Scene art fills the banner; until a place has
   scene art, its existing pixel picture is centred on the same surface. The banner identifies the
   current location and scrolls with the title and content. It contains no controls or animation.
+  It never shows another page's picture: until its own is ready, it is the plain peach surface.
 
 ## Footer
 
@@ -67,8 +68,9 @@ Easy to play one-handed: open the launcher, tap a place, act.
 
 - **SHELL-9** Deeper pages slide in, Back slides out (DS-7); jumps from the launcher crossfade. The
   page's name changes at once. Each page keeps its scroll position.
-- **SHELL-10** No pop-in: the game reads the backpack, the plots, the barns, the coops and the dogs
-  when it starts, so pages open complete and refresh in place (DS-15).
+- **SHELL-10** No pop-in: the game reads the backpack, the plots and their fields, the barns, the
+  coops, the dogs and the mailbox when it starts (the farm's again each new day), so pages open
+  complete and refresh in place (DS-15).
   *Why:* pages that read their own data on opening grew rows and filled in after a moment. When a
   new page needs data, read it at game start.
 - **SHELL-11** (device) The footer and launcher remain fixed. The title, location banner and page

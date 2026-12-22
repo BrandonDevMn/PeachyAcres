@@ -6,6 +6,7 @@ import type { FieldSlot, GameDate, Month, PlayerStats } from "@shared/types";
 import { getField, getInventory, harvestSlot, plantSlot, waterSlots } from "../api";
 import { MONTH_NAMES } from "../calendar";
 import { type FieldIcon, farmIcon, fieldIcon, itemIcon } from "../icons";
+import { forgetKnown, known, remember } from "../known";
 import type { Page } from "../menus";
 import Sheet from "./Sheet";
 import type { Toast } from "./Toasts";
@@ -67,11 +68,9 @@ function slotLabel(slot: FieldSlot, state: SlotState): string {
 }
 
 /** docs/ux/design-system.md: the last field seen this session, shown at once on the next visit (per plot, docs/design/farming.md). */
-const lastFields = new Map<number, FieldSlot[]>();
-/** "Delete everything" forgets them (docs/ux/design-system.md). */
-export function forgetField(): void {
-  lastFields.clear();
-}
+const fieldKey = (plot: number) => `field-${plot}`;
+export const rememberField = (plot: number, slots: FieldSlot[]) => remember(fieldKey(plot), slots);
+export const forgetField = forgetKnown;
 
 /** FARMUI-5: what shows when there's no energy to water. */
 export const NO_ENERGY = "Out of energy. Sleep to fill it up.";
@@ -125,6 +124,7 @@ export default function FieldScreen({
   showBanner = true,
   showWaterAll = true,
   headingId = "your-field",
+  reload = 0,
   onStats,
   onOffline,
   onGo,
@@ -141,13 +141,15 @@ export default function FieldScreen({
   showBanner?: boolean;
   showWaterAll?: boolean;
   headingId?: string;
+  /** Changes when a farm-wide action changed the field: read it again in place. */
+  reload?: number;
   onStats: (stats: PlayerStats) => void;
   onOffline: () => void;
   /** Rule 8: the sheet's links to Petunia, fishing and mining. */
   onGo?: (page: Page) => void;
   onToast?: (toast: Toast) => void;
 }) {
-  const [slots, setSlots] = useState<FieldSlot[] | null>(lastFields.get(plot) ?? null);
+  const [slots, setSlots] = useState<FieldSlot[] | null>(known<FieldSlot[]>(fieldKey(plot)));
   // docs/ux/design-system.md: a remembered field shows at once; its buttons wait for the fresh one.
   const [fresh, setFresh] = useState(false);
   const tired = energy !== undefined && energy < WATER;
@@ -168,7 +170,7 @@ export default function FieldScreen({
       .catch(onOffline);
     // The seed count is a help, not a must: without it the sheet just leaves the count out.
     getInventory().then(setItems).catch(() => {});
-  }, []);
+  }, [reload]);
 
   /** Runs one action; a refusal shows its message and re-reads the field. */
   const run = async (action: () => Promise<Answer>) => {
@@ -222,7 +224,7 @@ export default function FieldScreen({
     });
 
   useEffect(() => {
-    if (slots) lastFields.set(plot, slots);
+    if (slots) rememberField(plot, slots);
   }, [slots]);
 
   const thirsty = (slots ?? []).filter((s) => slotState(s, winter) === "thirsty").length;

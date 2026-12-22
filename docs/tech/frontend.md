@@ -56,8 +56,8 @@ worker, talking to the server, build stamps, and the test gotchas. How screens l
 ## Service worker (`src/sw/`, served unhashed at `/sw.js`)
 
 - **FE-12** Never handles `/api/*`, non-GET or other-origin requests. Pages are network first,
-  falling back to the cached app shell (`/`); built assets (hashed) are cache first; other files
-  (icons, manifest) are network first with the cache as fallback. Failed responses are never
+  falling back to the cached app shell (`/`); built assets (hashed), icons, scenes and farm
+  banners are cache first; other files (the manifest) are network first with the cache as fallback. Failed responses are never
   cached, and neither is a page answered in place of a built asset, icon or scene; a cached one is
   ignored. On activate it deletes every other cache and takes control of open pages.
   *Why:* mid-release the server can answer a new file's name with the game page and a 200

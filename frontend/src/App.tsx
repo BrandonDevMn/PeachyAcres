@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { balance } from "@shared/balance";
-import type { Character, FarmProfile, GameDate } from "@shared/types";
-import { CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, getSkills, sessionIsAdmin, getBarns, getCoops, getBattle, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import type { Character, FarmProfile, GameDate, PlotsResponse } from "@shared/types";
+import { CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, getSkills, sessionIsAdmin, getBarns, getCoops, getBattle, getField, getMail, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
 import type { AdminPlayer, Battle, SkillGain, SkillView } from "@shared/types";
 import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
@@ -10,7 +10,8 @@ import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
 import { APP_ICON, BACK_TO, PAGES, barnMenu, coopMenu, farmMenu, plotMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
 import { pondFor } from "@shared/ponds";
-import { characterIcon, enemyIcon, farmIcon, fieldIcon, menuIcon, sceneSrc } from "./icons";
+import { FARM_BANNERS, characterIcon, enemyIcon, farmIcon, fieldIcon, menuIcon, sceneSrc } from "./icons";
+import { forgetKnown, known, remember } from "./known";
 import ShareButton from "./components/ShareButton";
 import ActivityScreen from "./components/ActivityScreen";
 import BattleScreen, { ENEMY_NAMES } from "./components/BattleScreen";
@@ -18,7 +19,7 @@ import MerchantScreen, { forgetShops } from "./components/MerchantScreen";
 import { NewsBoardScreen } from "./components/NewsBoardScreen";
 import CommunityScreen from "./components/CommunityScreen";
 import MailboxScreen from "./components/MailboxScreen";
-import FieldScreen, { forgetField } from "./components/FieldScreen";
+import FieldScreen, { rememberField } from "./components/FieldScreen";
 import PlotsScreen from "./components/PlotsScreen";
 import FarmEditSheet from "./components/FarmEditSheet";
 import CowShop, { CHICKENS } from "./components/CowShop";
@@ -70,15 +71,7 @@ const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "noCharacter
   closed: "The farm is closed. Try again soon.",
 };
 
-const FARM_BANNERS: Partial<Record<Page, string>> = {
-  farm: "/farm/farm-profile-banner.png",
-  plots: "/farm/plots-banner.png",
-  barns: "/farm/barns-banner.png",
-  coops: "/farm/coops-banner.png",
-  dogs: "/farm/dogs-banner.png",
-  mailbox: "/farm/mailbox-banner.png",
-  sleep: "/farm/sleep-banner.png",
-};
+const farmBanners: Partial<Record<Page, string>> = FARM_BANNERS;
 
 export default function App() {
   const isPhone = useMediaQuery(PHONE_QUERY);
@@ -258,10 +251,11 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   };
   const jump = (next: Page) => go(next, true);
   const openSleep = () => {
-    setSleepField(null);
+    const plots = known<PlotsResponse>("plots")?.plots;
+    setSleepField(plots ? totalOf(plots) : null);
     jump("sleep");
     getPlots()
-      .then((p) => setSleepField(Array.isArray(p?.plots) ? totalOf(p.plots) : null))
+      .then((p) => setSleepField(Array.isArray(p?.plots) ? totalOf(remember("plots", p).plots) : null))
       .catch(() => {});
   };
 
@@ -290,23 +284,37 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // FARMUI-1: the farm's stats (plots, barns and cows, coops and chickens, dogs), read when the game
   // opens and each time the farm page shows. A failed read leaves that stat out.
   const onFarm = page === "farm";
+  const readOn = useRef<number | null>(null);
   useEffect(() => {
     if (status !== "online") return;
     let cancelled = false;
+    // SHELL-10: each plot's field and the mailbox too, once a day (waking up goes to the farm page),
+    // so Plots and Mailbox open complete.
+    const today = player?.date?.dayCount ?? 0;
+    const newDay = readOn.current !== today;
+    readOn.current = today;
+    if (newDay)
+      getMail()
+        .then((m) => Array.isArray(m?.letters) && remember("mail", m.letters))
+        .catch(() => {});
     const set = (next: FarmStats) => !cancelled && setFarmStats((now) => ({ ...now, ...next }));
     getPlots()
-      .then((p) => Array.isArray(p?.plots) && set({ plots: p.plots.length }))
+      .then((p) => {
+        if (cancelled || !Array.isArray(p?.plots)) return;
+        set({ plots: remember("plots", p).plots.length });
+        if (newDay) for (const { plot: n } of p.plots) getField(n).then((slots) => rememberField(n, slots)).catch(() => {});
+      })
       .catch(() => {});
     getBarns()
-      .then((b) => Array.isArray(b?.barns) && set({ barns: b.barns.length, cows: b.barns.reduce((n, x) => n + x.stalls.filter(Boolean).length, 0) }))
+      .then((b) => Array.isArray(b?.barns) && BARNS.normalize(b) && set({ barns: b.barns.length, cows: b.barns.reduce((n, x) => n + x.stalls.filter(Boolean).length, 0) }))
       .catch(() => {});
     getCoops()
-      .then((c) => Array.isArray(c?.coops) && set({ coops: c.coops.length, chickens: c.coops.reduce((n, x) => n + x.nests.filter(Boolean).length, 0) }))
+      .then((c) => Array.isArray(c?.coops) && COOPS.normalize(c) && set({ coops: c.coops.length, chickens: c.coops.reduce((n, x) => n + x.nests.filter(Boolean).length, 0) }))
       .catch(() => {});
     getDogs()
       .then((d) => {
         if (cancelled || !Array.isArray(d?.beds)) return;
-        const dogs = d.beds.flatMap((x) => (x.dog ? [x.dog] : []));
+        const dogs = remember("dogs", d).beds.flatMap((x) => (x.dog ? [x.dog] : []));
         set({ dogs: dogs.length });
         setDogCoat(dogs[0]?.coat);
       })
@@ -354,7 +362,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     setPage("empty-launcher");
     setGold(null);
     setFarmStats({});
-    forgetField(); // docs/ux/design-system.md
+    readOn.current = null;
+    forgetKnown(); // docs/ux/design-system.md
     forgetShops();
     setStatus("deleted");
   };
@@ -428,7 +437,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const menu: MenuBar | undefined = inMenu
     ? {
         name: config.name,
-        bannerSrc: FARM_BANNERS[page] ?? (
+        bannerSrc: farmBanners[page] ?? (
           page === "pond"
             ? sceneSrc(`${pond.id}-1`)
             : page === "tunnel"
@@ -436,8 +445,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               : page === "woodland"
                 ? sceneSrc(`${woodland.id}-1`)
                 : config.iconSrc || APP_ICON),
-        bannerFit: FARM_BANNERS[page] || page === "pond" || page === "tunnel" || page === "woodland" ? "cover" : "contain",
-        bannerAlt: FARM_BANNERS[page] ? "" : config.name,
+        bannerFit: farmBanners[page] || page === "pond" || page === "tunnel" || page === "woodland" ? "cover" : "contain",
+        bannerAlt: farmBanners[page] ? "" : config.name,
         player,
         gold,
         back: config.parent && back ? { ariaLabel: back, onClick: () => go(config.parent!) } : undefined,

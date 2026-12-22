@@ -37,6 +37,7 @@ function server({ admin = false, battle = null as Battle | null, slots = field()
       if (url === "/api/v1/health") return Response.json({ ok: true, db });
       if (url === "/api/v1/me/inventory") return Response.json({ items: [{ itemId: "gold", quantity: 564 }, { itemId: "pickaxe", quantity: 1 }] });
       if (url === "/api/v1/me/plots") return Response.json(plotsOf(slots));
+      if (url.startsWith("/api/v1/me/field")) return Response.json({ slots, plot: 1 });
       if (url === "/api/v1/me/mail") return Response.json({ letters: [] });
       if (url === "/api/v1/me/battle") return Response.json({ battle });
       if (url === "/api/v1/me/skills") return Response.json({ skills: [] });

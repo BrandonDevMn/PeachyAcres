@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { buyDog, getDogs, getInventory, nameDog, sendAllDogs, sendDog } from "../api";
 import { ADVENTURE_ENERGY, COAT_NAME, DOGS_SAY, DOG_PRICE, dogPicture, fill, sleepingPicture } from "../dogs";
 import { dogBedIcon, itemIcon } from "../icons";
+import { known, remember } from "../known";
 import NameField, { typedNameError } from "./NameField";
 import ConfirmDialog from "./ConfirmDialog";
 import Sheet from "./Sheet";
@@ -129,7 +130,9 @@ export function DogsScreen({
   onDaisy?: () => void;
   random?: () => number;
 }) {
-  const [dogs, setDogs] = useState<DogsResponse | null>(null);
+  const [dogs, setDogs] = useState<DogsResponse | null>(known<DogsResponse>("dogs"));
+  // DS-15: what was last known shows at once; the buttons wait for the fresh answer.
+  const [fresh, setFresh] = useState(false);
   const [lines, setLines] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -138,8 +141,13 @@ export function DogsScreen({
   const [askingAll, setAskingAll] = useState(false);
 
   useEffect(() => {
-    getDogs().then(setDogs).catch(onOffline);
+    getDogs().then((d) => { setDogs(d); setFresh(true); }).catch(onOffline);
   }, [onOffline]);
+
+  useEffect(() => {
+    if (dogs) remember("dogs", dogs);
+  }, [dogs]);
+  const locked = busy || !fresh;
 
   if (!dogs) {
     return (
@@ -191,7 +199,7 @@ export function DogsScreen({
 
   return (
     <div className="flex flex-col gap-3">
-      <button type="button" disabled={busy || waiting.length === 0 || shortAll} onClick={() => setAskingAll(true)} className={primary}>
+      <button type="button" disabled={locked || waiting.length === 0 || shortAll} onClick={() => setAskingAll(true)} className={primary}>
         {waiting.length === 0 && all.length > 0 ? "Send all · Everyone's been out today" : shortAll ? `Send all · Need ${allCost - energy} more energy` : `Send all · ${waiting.length} dogs · ${allCost} energy`}
       </button>
       {lines.length > 0 && (
@@ -260,7 +268,7 @@ export function DogsScreen({
               </div>
               <button
                 type="button"
-                disabled={busy || open.wentToday || tired}
+                disabled={locked || open.wentToday || tired}
                 onClick={() => {
                   close();
                   void send(() => sendDog(open.id));
@@ -281,7 +289,7 @@ export function DogsScreen({
               />
               <button
                 type="button"
-                disabled={busy || name === open.name || typedNameError(name) !== null || refusal !== null}
+                disabled={locked || name === open.name || typedNameError(name) !== null || refusal !== null}
                 onClick={async () => {
                   if (busy) return;
                   setBusy(true);

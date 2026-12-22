@@ -38,6 +38,9 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   after scrolling; confirm the title and banner scroll away while the footer stays visible.
 - **Screenshots from change 063** (2026-12-21): all seven Your Farm pages; include a long Plots
   page and the enabled, disabled and confirmation states for each farm-wide action.
+- **Screen recording for the no-pop-in fix** (2026-12-21): Farm, Plots, Barns, Mail and Sleep opened
+  one after another, then a sleep and straight to Plots; no page may show another page's banner or
+  a loading line.
 
 ## Next
 

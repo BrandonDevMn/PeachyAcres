@@ -1,0 +1,119 @@
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import App from "../src/App";
+import { FARM_BANNERS, PRELOAD_IMAGES } from "../src/icons";
+import { ICON_CACHE, handleRequest } from "../src/sw/logic";
+import { makeCaches } from "./helpers/fakeCaches";
+import { openPlace } from "./helpers/nav";
+
+// The screen recording of 2026-12-21: banners showed the last page's picture, and pages filled in late.
+
+vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
+
+const slots = Array.from({ length: 10 }, (_, i) => ({ slot: i + 1, crop: "strawberry", wateredDays: 10, wateredToday: false, ripe: true }));
+const cow = { id: "c1", name: "Stick", fed: true, milkedToday: false };
+const hen = { id: "h1", name: "Peep", fed: true, gatheredToday: false };
+const dog = { id: "d1", name: "Biscuit", coat: "blenheim", bed: 1, wentToday: false };
+
+const ANSWERS: Record<string, unknown> = {
+  "/me": { signedIn: true },
+  "/me/character": { character: { userName: "SunnyPeach42", iconId: "fox", date: { dayCount: 3, year: 1, month: "sprong", day: 4 }, stats: { energy: { current: 50, max: 100 }, health: { current: 10, max: 10 } } } },
+  "/me/farm": { farm: { name: "Bramble Farm", iconId: "cottage" } },
+  "/health": { ok: true, db: true },
+  "/me/inventory": { items: [{ itemId: "milk-pail", quantity: 1 }] },
+  "/me/battle": { battle: null },
+  "/me/plots": { plots: [{ plot: 1, ripe: 10, thirsty: 0, growing: 0, empty: 0 }], nextPrice: 250 },
+  "/me/barns": { barns: [{ barn: 1, trough: 0, stalls: [cow, null, null, null] }] },
+  "/me/coops": { coops: [{ coop: 1, trough: 0, nests: [hen, null, null, null] }] },
+  "/me/dogs": { beds: [{ bed: 1, dog }] },
+  "/me/mail": { letters: [{ id: "l1", place: 1, itemId: "gold-medal" }] },
+};
+
+/** Answers at once until `hold()`; after that every request waits for `release()`. */
+function server() {
+  let gate: Promise<void> | null = null;
+  let release = () => {};
+  const asked: string[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+    const at = url.replace("/api/v1", "").replace(/\?.*/, "");
+    asked.push(at);
+    if (gate) await gate;
+    if (at === "/me/field") return Response.json({ slots, plot: 1 });
+    if (at in ANSWERS) return Response.json(ANSWERS[at]);
+    throw new Error(`unexpected ${url}`);
+  }));
+  return { asked, hold: () => { gate = new Promise((r) => (release = r)); }, release: () => release() };
+}
+
+async function started() {
+  const s = server();
+  render(<App />);
+  await screen.findByRole("heading", { name: "Welcome" });
+  await waitFor(() => expect(s.asked).toEqual(expect.arrayContaining(["/me/field", "/me/mail", "/me/barns", "/me/coops", "/me/dogs"])));
+  await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+  s.hold();
+  return s;
+}
+
+describe("SHELL-10, DS-15: farm pages open complete, before the server answers again", () => {
+  it.each([
+    ["Plots", "Walking out to the fields…", /^Harvest all · 10 crops/],
+    ["Barns", "Opening the barn doors…", /^Milk all · 1 cows/],
+    ["Coops", "Opening the coop door…", /^Gather all · 1 chickens/],
+    ["Dogs", "Counting tails…", /^Send all · 1 dogs/],
+  ])("%s shows what the game last read; its buttons wait for the fresh answer", async (place, loading, button) => {
+    const s = await started();
+    await openPlace(place);
+    expect(screen.queryByText(loading)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: button })).toBeDisabled();
+    if (place === "Plots") expect(within(screen.getByRole("list", { name: "Field" })).getAllByRole("button")).toHaveLength(10);
+    s.release();
+    await waitFor(() => expect(screen.getByRole("button", { name: button })).toBeEnabled());
+  });
+
+  it("Mailbox opens with its letters", async () => {
+    await started();
+    await openPlace("Mail");
+    expect(screen.queryByText("Checking the mailbox…")).not.toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Letters" })).getAllByRole("button")).toHaveLength(1);
+  });
+});
+
+describe("SHELL-16: the banner never shows another page's picture", () => {
+  it("each page's banner is its own element, so the last picture can't linger while the next loads", async () => {
+    await started();
+    await openPlace("Farm");
+    const img = () => screen.getByTestId("location-banner").querySelector("img")!;
+    const first = img();
+    expect(first.getAttribute("src")).toBe(FARM_BANNERS.farm);
+    await openPlace("Plots");
+    expect(img().getAttribute("src")).toBe(FARM_BANNERS.plots);
+    expect(img()).not.toBe(first);
+  });
+});
+
+describe("DS-6, FE-12: farm banners are ready before they're needed", () => {
+  const folder = path.resolve(import.meta.dirname, "../public/farm");
+
+  it("are loaded when the game starts, and kept on the phone", async () => {
+    expect(PRELOAD_IMAGES).toEqual(expect.arrayContaining(Object.values(FARM_BANNERS)));
+    const storage = makeCaches();
+    const fetchFn = vi.fn(async () => new Response("webp", { status: 200, headers: { "Content-Type": "image/webp" } }));
+    const req = new Request(`https://peachy.test${FARM_BANNERS.plots}`);
+    await handleRequest(req, { caches: storage, fetch: fetchFn });
+    await handleRequest(req, { caches: storage, fetch: fetchFn });
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    expect(await (await storage.open(ICON_CACHE)).match(req.url)).toBeDefined();
+  });
+
+  it("ART-1: every banner is a WebP under 200 KB", () => {
+    expect(readdirSync(folder).map((f) => `/farm/${f}`).sort()).toEqual(Object.values(FARM_BANNERS).sort());
+    for (const f of readdirSync(folder)) {
+      expect(readFileSync(path.join(folder, f)).subarray(8, 12).toString()).toBe("WEBP");
+      expect(statSync(path.join(folder, f)).size, f).toBeLessThan(200_000);
+    }
+  });
+});

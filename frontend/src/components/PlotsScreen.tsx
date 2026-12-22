@@ -5,6 +5,7 @@ import type { GameDate, PlayerStats, PlotsResponse } from "@shared/types";
 import { useEffect, useState } from "react";
 import { buyPlot, getField, getPlots, harvestSlot, plantSlot, waterSlots } from "../api";
 import { fieldIcon, itemIcon } from "../icons";
+import { known, remember } from "../known";
 import type { Page } from "../menus";
 import ConfirmDialog from "./ConfirmDialog";
 import FieldScreen from "./FieldScreen";
@@ -19,16 +20,19 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
   farm?: { name: string; iconId: string }; onStats?: (stats: PlayerStats) => void; onOpen?: (plot: number) => void;
   onItems?: (items: InventoryItem[]) => void; onOffline: () => void; onGo?: (page: Page) => void; onToast?: (toast: Toast) => void;
 }) {
-  const [list, setList] = useState<PlotsResponse | null>(null);
+  const [list, setList] = useState<PlotsResponse | null>(known<PlotsResponse>("plots"));
+  // DS-15: what was last known shows at once; the buttons wait for the fresh answer.
+  const [fresh, setFresh] = useState(false);
   const [askingBuy, setAskingBuy] = useState(false);
   const [askingBulk, setAskingBulk] = useState<Bulk | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
-  const load = () => getPlots().then(setList).catch(onOffline);
+  const load = () => getPlots().then((p) => { setList(remember("plots", p)); setFresh(true); }).catch(onOffline);
   useEffect(() => { void load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!list) return <p role="status" className="pt-5 text-center text-stone-600">Walking out to the fields…</p>;
+  const locked = busy || !fresh;
   const next = list.plots.length + 1;
   const short = have !== null && have < list.nextPrice;
   const crop = cropFor(date?.month ?? "sprong");
@@ -45,7 +49,7 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
       const answer = await buyPlot(next);
       if (answer.kind === "bought") {
         const { items: after, ...plots } = answer.answer;
-        setList(plots); onItems?.(after); setMessage(null);
+        setList(remember("plots", plots)); onItems?.(after); setMessage(null);
         onToast?.({ icon: itemIcon("gold"), text: `−${gold(list.nextPrice)}` });
       } else { setMessage(answer.message); await load(); }
       setBusy(false);
@@ -82,9 +86,9 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
   };
 
   const actions: Array<{ kind: Bulk; label: string; disabled: boolean }> = [
-    { kind: "plant", label: !crop ? "Plant all · Ground frozen" : plantCount === 0 ? (empty === 0 ? "Plant all · No empty slots" : "Plant all · No seeds") : `Plant all · ${plantCount} slots · ${plantCount} seeds`, disabled: busy || plantCount === 0 },
-    { kind: "water", label: thirsty === 0 ? "Water all · Nothing thirsty" : energy < waterCost ? `Water all · Need ${waterCost - energy} more energy` : `Water all · ${thirsty} crops · ${waterCost} energy`, disabled: busy || thirsty === 0 || energy < waterCost },
-    { kind: "harvest", label: ripe === 0 ? "Harvest all · Nothing ready" : `Harvest all · ${ripe} crops · No energy`, disabled: busy || ripe === 0 },
+    { kind: "plant", label: !crop ? "Plant all · Ground frozen" : plantCount === 0 ? (empty === 0 ? "Plant all · No empty slots" : "Plant all · No seeds") : `Plant all · ${plantCount} slots · ${plantCount} seeds`, disabled: locked || plantCount === 0 },
+    { kind: "water", label: thirsty === 0 ? "Water all · Nothing thirsty" : energy < waterCost ? `Water all · Need ${waterCost - energy} more energy` : `Water all · ${thirsty} crops · ${waterCost} energy`, disabled: locked || thirsty === 0 || energy < waterCost },
+    { kind: "harvest", label: ripe === 0 ? "Harvest all · Nothing ready" : `Harvest all · ${ripe} crops · No energy`, disabled: locked || ripe === 0 },
   ];
 
   return <>
@@ -93,12 +97,12 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
     </div>
     {message && <p role="status" className="text-center font-semibold text-peach-600">{message}</p>}
     <div aria-label="Your plots" className="flex flex-col gap-5">
-      {list.plots.map((p) => <section key={`${revision}-${p.plot}`} aria-labelledby={`plot-${p.plot}`} className="rounded-2xl bg-card p-3 shadow-sm">
+      {list.plots.map((p) => <section key={p.plot} aria-labelledby={`plot-${p.plot}`} className="rounded-2xl bg-card p-3 shadow-sm">
         <h2 id={`plot-${p.plot}`} className="mb-3 font-rounded text-lg font-bold">Plot {p.plot}</h2>
-        <FieldScreen plot={p.plot} date={date} energy={energy} farm={farm} showBanner={false} showWaterAll={false} headingId={`plot-${p.plot}`} onStats={onStats} onOffline={onOffline} onGo={onGo} onToast={onToast} />
+        <FieldScreen reload={revision} plot={p.plot} date={date} energy={energy} farm={farm} showBanner={false} showWaterAll={false} headingId={`plot-${p.plot}`} onStats={onStats} onOffline={onOffline} onGo={onGo} onToast={onToast} />
       </section>)}
     </div>
-    <ul aria-label="Buy land" className="flex flex-col gap-3"><li><MenuItemRow iconSrc={fieldIcon("sprout")} name={`Buy Plot ${next}`} description={short ? `You need ${gold(list.nextPrice)}` : gold(list.nextPrice)} disabled={short || busy} onClick={() => setAskingBuy(true)} /></li></ul>
+    <ul aria-label="Buy land" className="flex flex-col gap-3"><li><MenuItemRow iconSrc={fieldIcon("sprout")} name={`Buy Plot ${next}`} description={short ? `You need ${gold(list.nextPrice)}` : gold(list.nextPrice)} disabled={short || locked} onClick={() => setAskingBuy(true)} /></li></ul>
     {askingBuy && <ConfirmDialog tone="normal" title={`Buy Plot ${next}?`} text={`Buy Plot ${next} for ${gold(list.nextPrice)}?`} confirmLabel="Buy" cancelLabel="Not now" onConfirm={() => { setAskingBuy(false); void buy(); }} onCancel={() => setAskingBuy(false)} />}
     {askingBulk && <ConfirmDialog tone="normal" title={`${askingBulk[0]!.toUpperCase()}${askingBulk.slice(1)} all?`} text={actions.find((a) => a.kind === askingBulk)!.label} confirmLabel={`${askingBulk[0]!.toUpperCase()}${askingBulk.slice(1)} all`} cancelLabel="Not now" onConfirm={() => void runBulk(askingBulk)} onCancel={() => setAskingBulk(null)} />}
   </>;

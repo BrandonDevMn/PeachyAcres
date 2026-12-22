@@ -126,7 +126,7 @@ describe("FARMUI-1, FARMUI-3: the field", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     await openPlace("Farm");
-    expect(screen.getByTestId("location-banner").querySelector("img")?.getAttribute("src")).toBe("/farm/farm-profile-banner.png");
+    expect(screen.getByTestId("location-banner").querySelector("img")?.getAttribute("src")).toBe("/farm/farm-profile-banner.webp");
     expect(screen.getByRole("list", { name: "Farm stats" })).toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Field" })).not.toBeInTheDocument();
     await openPlace("Plots");

@@ -162,8 +162,19 @@ export const SCENES = [...PONDS, ...TUNNELS, ...WOODLANDS].flatMap((p) => [`${p.
 export type Scene = `${PondId | TunnelId | WoodlandId}-${1 | 2}`;
 export const sceneSrc = (id: Scene) => `/scenes/${id}.png`;
 
-/** Every picture the game loads up front (DS-6): the icons and the scenes. */
-export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...SCENES.map(sceneSrc)];
+/** The Your Farm pages' location banners (SHELL-16), written by scripts/make-banners.py. */
+export const FARM_BANNERS = {
+  farm: "/farm/farm-profile-banner.webp",
+  plots: "/farm/plots-banner.webp",
+  barns: "/farm/barns-banner.webp",
+  coops: "/farm/coops-banner.webp",
+  dogs: "/farm/dogs-banner.webp",
+  mailbox: "/farm/mailbox-banner.webp",
+  sleep: "/farm/sleep-banner.webp",
+} as const;
+
+/** Every picture the game loads up front (DS-6): the icons, the scenes and the farm banners. */
+export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...SCENES.map(sceneSrc), ...Object.values(FARM_BANNERS)];
 
 export function iconSrc(name: IconName): string {
   return `/icons/${name}.png`;

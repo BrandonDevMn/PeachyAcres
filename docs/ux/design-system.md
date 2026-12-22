@@ -41,8 +41,8 @@ pieces below; screen docs name them instead of restyling them.
   *Why PNG, not SVG:* smaller and easier to edit for pixel art.
 - **DS-5** Every picture keeps a fixed size and a soft peach placeholder while it loads, so
   nothing jumps (small glyphs in bars, menus and the wordmark have no placeholder).
-- **DS-6** Icons load in the background when the game starts and the service worker serves them
-  from the phone afterwards (FE-20).
+- **DS-6** Icons, scenes and farm banners load in the background when the game starts and the
+  service worker serves them from the phone afterwards (FE-20).
 
 ## Motion (all of it gives way to Reduce Motion, DS-12)
 
@@ -71,7 +71,8 @@ pieces below; screen docs name them instead of restyling them.
   and what to do ("You're out of energy. Sleep at your farm to fill it up."), often with a button
   that goes there. The server still decides; a refusal shows its message.
 - **DS-15** **No flash on return:** screens the player comes back to show what they last knew at
-  once while the fresh answer loads; their action buttons wait for the fresh answer.
+  once (`src/known.ts`) while the fresh answer loads; their action buttons wait for the fresh
+  answer. After a farm-wide action the page updates in place, without reloading its sections.
 - **DS-16** **Loading:** after a tap that moves on ("Start farming", "Sign in"), the button shows
   it's working and the current screen stays until the next is ready. Only a cold start shows the
   loading screen: full-screen terracotta, the app icon, "Peachy Acres", a small spinner and

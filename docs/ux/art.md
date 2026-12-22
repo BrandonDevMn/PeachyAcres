@@ -11,6 +11,8 @@ request, the user gets the art made and sends a zip, and Claude imports it.
 | ------ | ------------ |
 | `frontend/art/pixel/<id>.png` | 48 × 48 source art, one file per icon id |
 | `frontend/public/icons/` | What the game serves, written by `make-pixel-icons.py` |
+| `frontend/art/banners/<id>.png` | Source art for the Your Farm location banners (3:1) |
+| `frontend/public/farm/` | The banners the game serves, written by `make-banners.py` |
 | `docs/art/brief.md` | The brief for an artist: sheet sizes, style, colours (send it with requests) |
 | `docs/art/sheets/` | Template and current sheets for each art batch |
 | `docs/art/reference/` | Reference pictures from earlier requests (style, comparisons) |
@@ -40,6 +42,11 @@ request, the user gets the art made and sends a zip, and Claude imports it.
 
 Scenes are 256 × 240 (one frame each, up to 64 colours); when an artist sends tall panels,
 `import-scene-panels.py` cuts a 256 × 240 window from each.
+
+- **ART-1** Farm banners are served as WebP, 1320 pixels wide and under 200 KB each. Never put
+  source art in `public/`: save it in `frontend/art/banners/`, run
+  `python3 frontend/scripts/make-banners.py`, and add the id to `FARM_BANNERS` in `icons.ts`.
+  *Why:* the originals are about 2 MB each, slow enough to appear a second after their page.
 
 The `draw-*.py` scripts are history from before this rule: don't run them to make new art.
 

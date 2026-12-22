@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { getMail, takeLetter } from "../api";
 import { LETTERS, SIGNATURE } from "../community";
 import { itemIcon } from "../icons";
+import { known, remember } from "../known";
 import Sheet from "./Sheet";
 
 // The Mailbox on the farm, docs/design/community.md. Letters you open; tap Take to put
@@ -21,7 +22,7 @@ export default function MailboxScreen({
   onOffline: () => void;
   onToast?: (toast: { icon: string; text: string }) => void;
 }) {
-  const [letters, setLetters] = useState<Letter[] | null>(null);
+  const [letters, setLetters] = useState<Letter[] | null>(known<Letter[]>("mail"));
   const [open, setOpen] = useState<Letter | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -36,7 +37,9 @@ export default function MailboxScreen({
   }, []);
 
   useEffect(() => {
-    if (letters) onLetters?.(letters.length);
+    if (!letters) return;
+    remember("mail", letters);
+    onLetters?.(letters.length);
   }, [letters, onLetters]);
 
   if (!letters) {

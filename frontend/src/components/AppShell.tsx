@@ -160,7 +160,10 @@ export default function AppShell({
       </div>
       {/* SHELL-16: a static location banner. Interaction and animation belong below it. */}
       <div data-testid="location-banner" className="relative h-[120px] shrink-0 overflow-hidden rounded-2xl bg-peach-100 shadow-sm ring-1 ring-peach-100">
+        {/* Keyed by its picture: a reused <img> keeps showing the last page's until the new one loads. */}
         <img
+          key={menu.bannerSrc}
+          decoding="sync"
           src={menu.bannerSrc}
           alt={menu.bannerAlt ?? menu.name}
           width={256}

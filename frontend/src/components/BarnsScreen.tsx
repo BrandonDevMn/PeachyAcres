@@ -10,6 +10,7 @@ import type { BarnsResponse, CoopsResponse, PlayerStats } from "@shared/types";
 import { useEffect, useState } from "react";
 import { fillCoopTrough, fillTrough, gatherAll, gatherChicken, getBarns, getCoops, milkAll, milkCow, moveChicken, moveCow, nameChicken, nameCow } from "../api";
 import { animalIcon, barnIcon, coopIcon, itemIcon, menuIcon } from "../icons";
+import { known, remember } from "../known";
 import MenuItemRow from "./MenuItemRow";
 import NameField, { typedNameError } from "./NameField";
 import Sheet from "./Sheet";
@@ -66,7 +67,7 @@ export interface BuildingKind {
   troughFull: string;
   /** ANIMAL-13: how feeding works, with the Ranching chance when it's known. */
   howTo: (chance: number | undefined) => string;
-  /** The server's answers, turned into buildings. */
+  /** The server's answers, turned into buildings and remembered under `plural` (DS-15). */
   read: () => Promise<Building[]>;
   normalize: (answer: unknown) => Building[];
   collect: (id: string) => Refusable<Collected>;
@@ -113,8 +114,8 @@ export const BARNS: BuildingKind = {
   allDone: "Everyone's been milked today.",
   troughFull: "Full: the cows eat tonight",
   howTo: (chance) => `Fill takes ${A.troughFeed} feed and ${A.fillEnergy} energy. A fed cow gives milk ${odds(chance)}.`,
-  read: async () => fromBarns(await getBarns()),
-  normalize: fromBarns,
+  read: async () => BARNS.normalize(await getBarns()),
+  normalize: (a) => remember("barns", fromBarns(a)),
   collect: (id) => mapped(milkCow(id), (a) => ({ ...a, got: a.milked.map((m) => ({ id: m.cowId, yes: m.milk })) })) as Refusable<Collected>,
   collectEvery: (n) => mapped(milkAll(n), (a) => ({ ...a, got: a.milked.map((m) => ({ id: m.cowId, yes: m.milk })) })) as Refusable<Collected>,
   fill: (n) => fillTrough(n),
@@ -148,8 +149,8 @@ export const COOPS: BuildingKind = {
   allDone: "Every egg's been gathered today.",
   troughFull: "Full: the chickens eat tonight",
   howTo: (chance) => `Fill takes ${A.troughFeed} feed and ${A.fillEnergy} energy. A fed chicken lays an egg ${odds(chance)}.`,
-  read: async () => fromCoops(await getCoops()),
-  normalize: fromCoops,
+  read: async () => COOPS.normalize(await getCoops()),
+  normalize: (a) => remember("coops", fromCoops(a)),
   collect: (id) => mapped(gatherChicken(id), (a) => ({ ...a, got: a.gathered.map((g) => ({ id: g.chickenId, yes: g.egg })) })) as Refusable<Collected>,
   collectEvery: (n) => mapped(gatherAll(n), (a) => ({ ...a, got: a.gathered.map((g) => ({ id: g.chickenId, yes: g.egg })) })) as Refusable<Collected>,
   fill: (n) => fillCoopTrough(n),
@@ -161,7 +162,7 @@ const filled = (slots: readonly unknown[]) => slots.filter((s) => s !== null).le
 
 /** The list of buildings on the farm. */
 export function BuildingsScreen({ kind, onOpen, onOffline }: { kind: BuildingKind; onOpen: (n: number) => void; onOffline: () => void }) {
-  const [list, setList] = useState<Building[] | null>(null);
+  const [list, setList] = useState<Building[] | null>(known<Building[]>(kind.plural));
   useEffect(() => {
     kind.read().then(setList).catch(onOffline);
   }, [kind, onOffline]);
@@ -205,6 +206,7 @@ export function BuildingScreen({
   onOffline,
   onToast,
   chance,
+  reload = 0,
 }: {
   kind: BuildingKind;
   n: number;
@@ -214,8 +216,12 @@ export function BuildingScreen({
   onToast?: (toast: Toast) => void;
   /** The Ranching chance in percent, when the page knows it (ANIMAL-13). */
   chance?: number;
+  /** Changes when a farm-wide action changed the building: read it again in place. */
+  reload?: number;
 }) {
-  const [list, setList] = useState<Building[] | null>(null);
+  const [list, setList] = useState<Building[] | null>(known<Building[]>(kind.plural));
+  // DS-15: what was last known shows at once; the buttons wait for the fresh answer.
+  const [fresh, setFresh] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -223,8 +229,9 @@ export function BuildingScreen({
   const [refusal, setRefusal] = useState<string | null>(null);
 
   useEffect(() => {
-    kind.read().then(setList).catch(onOffline);
-  }, [kind, onOffline]);
+    kind.read().then((l) => { setList(l); setFresh(true); }).catch(onOffline);
+  }, [kind, onOffline, reload]);
+  const locked = busy || !fresh;
 
   const view = list?.find((b) => b.n === n);
   if (!list || !view) {
@@ -274,7 +281,7 @@ export function BuildingScreen({
 
   return (
     <div className="flex flex-col gap-4">
-      <button type="button" disabled={busy || toCollect === 0} onClick={() => void run(() => kind.collectEvery(n), collected)} className={`${primary} w-full`}>
+      <button type="button" disabled={locked || toCollect === 0} onClick={() => void run(() => kind.collectEvery(n), collected)} className={`${primary} w-full`}>
         {toCollect === 0 ? kind.collectAll : `${kind.collectAll} (${toCollect} energy)`}
       </button>
       {message && (
@@ -323,7 +330,7 @@ export function BuildingScreen({
         </div>
         <button
           type="button"
-          disabled={busy || view.trough > 0}
+          disabled={locked || view.trough > 0}
           onClick={() =>
             void run(
               () => kind.fill(n),
@@ -356,7 +363,7 @@ export function BuildingScreen({
               </div>
               <button
                 type="button"
-                disabled={busy || open.done}
+                disabled={locked || open.done}
                 onClick={() =>
                   void run(
                     () => kind.collect(open.id),
@@ -382,7 +389,7 @@ export function BuildingScreen({
               />
               <button
                 type="button"
-                disabled={busy || name === open.name || typedNameError(name) !== null || refusal !== null}
+                disabled={locked || name === open.name || typedNameError(name) !== null || refusal !== null}
                 onClick={async () => {
                   if (busy) return;
                   setBusy(true);
@@ -406,7 +413,7 @@ export function BuildingScreen({
                 <ul aria-label="Move to" className="flex flex-col gap-2">
                   {roomIn.map((b) => (
                     <li key={b}>
-                      <button type="button" disabled={busy} onClick={() => void run(() => kind.move(open.id, b), () => close())} className={`${secondary} w-full`}>
+                      <button type="button" disabled={locked} onClick={() => void run(() => kind.move(open.id, b), () => close())} className={`${secondary} w-full`}>
                         Move to {kind.Single} {b}
                       </button>
                     </li>
@@ -443,12 +450,13 @@ export function ConsolidatedBuildingsScreen({ kind, stats, items, chance, onStat
   onToast?: (toast: Toast) => void;
   onWalter: () => void;
 }) {
-  const [list, setList] = useState<Building[] | null>(null);
+  const [list, setList] = useState<Building[] | null>(known<Building[]>(kind.plural));
+  const [fresh, setFresh] = useState(false);
   const [asking, setAsking] = useState<"collect" | "fill" | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
-  const load = () => kind.read().then(setList).catch(onOffline);
+  const load = () => kind.read().then((l) => { setList(l); setFresh(true); }).catch(onOffline);
   useEffect(() => { void load(); }, [kind]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!list) return <p role="status" className="pt-5 text-center text-stone-600">{kind.loading}</p>;
 
@@ -485,11 +493,11 @@ export function ConsolidatedBuildingsScreen({ kind, stats, items, chance, onStat
 
   return <div className="flex flex-col gap-4">
     <div aria-label={`Farm-wide ${kind.plural} actions`} className="grid grid-cols-2 gap-2">
-      <button type="button" disabled={busy || toCollect === 0 || !pail || energy < collectCost} onClick={() => setAsking("collect")} className={`${actionPrimary} min-h-14`}>{collectLabel}</button>
-      <button type="button" disabled={busy || emptyTroughs === 0 || feed < fillFeed || energy < fillEnergy} onClick={() => setAsking("fill")} className={`${actionPrimary} min-h-14`}>{fillLabel}</button>
+      <button type="button" disabled={busy || !fresh || toCollect === 0 || !pail || energy < collectCost} onClick={() => setAsking("collect")} className={`${actionPrimary} min-h-14`}>{collectLabel}</button>
+      <button type="button" disabled={busy || !fresh || emptyTroughs === 0 || feed < fillFeed || energy < fillEnergy} onClick={() => setAsking("fill")} className={`${actionPrimary} min-h-14`}>{fillLabel}</button>
     </div>
     {message && <p role="status" className="text-center font-semibold text-peach-600">{message}</p>}
-    {list.length === 0 ? <p className="text-center text-stone-600">{kind.none}</p> : list.map((b) => <section key={`${revision}-${b.n}`} aria-labelledby={`${kind.Single}-${b.n}`} className="rounded-2xl bg-peach-100/40 p-3"><h2 id={`${kind.Single}-${b.n}`} className="mb-3 font-rounded text-lg font-bold">{kind.Single} {b.n}</h2><BuildingScreen kind={kind} n={b.n} chance={chance} onStats={onStats} onItems={onItems} onOffline={onOffline} onToast={onToast} /></section>)}
+    {list.length === 0 ? <p className="text-center text-stone-600">{kind.none}</p> : list.map((b) => <section key={b.n} aria-labelledby={`${kind.Single}-${b.n}`} className="rounded-2xl bg-peach-100/40 p-3"><h2 id={`${kind.Single}-${b.n}`} className="mb-3 font-rounded text-lg font-bold">{kind.Single} {b.n}</h2><BuildingScreen reload={revision} kind={kind} n={b.n} chance={chance} onStats={onStats} onItems={onItems} onOffline={onOffline} onToast={onToast} /></section>)}
     <button type="button" onClick={onWalter} className={actionSecondary}>Add {kind.Single}</button>
     {asking && <ConfirmDialog tone="normal" title={asking === "collect" ? `${kind.collectAll}?` : "Fill all troughs?"} text={asking === "collect" ? collectLabel : fillLabel} confirmLabel={asking === "collect" ? kind.collectAll : "Fill all"} cancelLabel="Not now" onConfirm={() => void run(asking)} onCancel={() => setAsking(null)} />}
   </div>;
