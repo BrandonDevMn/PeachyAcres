@@ -22,7 +22,7 @@ async function monthOf(c: Context<AuthEnv>) {
   const character = await getDb(c.env.DB).query.characters.findFirst({ where: eq(characters.farmId, c.get("farmId")) });
   return dateOf(character?.dayCount ?? 0).month;
 }
-const NAMES: Record<MerchantId, string> = { gill: "Gill", rocky: "Rocky", petunia: "Petunia", timber: "Timber", marnie: "Marnie", daisy: "Daisy" };
+const NAMES: Record<MerchantId, string> = { gill: "Gill", rocky: "Rocky", petunia: "Petunia", walter: "Walter", marnie: "Marnie", daisy: "Daisy" };
 
 /** Takes the Gold if they have it; the last Gold's row is deleted (the inventory never holds a 0). */
 const payGold = (c: Context<AuthEnv>, farmId: string, cost: number) => [

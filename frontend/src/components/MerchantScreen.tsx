@@ -22,6 +22,13 @@ export function forgetShops(): void {
 
 const NAMES: Record<string, string> = Object.fromEntries(ITEMS.map((i) => [i.id, i.name]));
 
+/** What a shop shares with the rows in `more`: the Bag (null until freshly read) and the speech bubble. */
+export interface ShopDesk {
+  items: InventoryItem[] | null;
+  setItems: (items: InventoryItem[]) => void;
+  say: (line: string) => void;
+}
+
 export default function MerchantScreen({
   merchant,
   month,
@@ -29,6 +36,7 @@ export default function MerchantScreen({
   onOffline,
   onToast,
   more,
+  opening,
   random = Math.random,
 }: {
   merchant: Merchant;
@@ -40,13 +48,15 @@ export default function MerchantScreen({
   /** docs/ux/town-screens.md: "+15 Gold" after a trade. */
   onToast?: (toast: Toast) => void;
   /** More to buy, under the shop's own rows: Daisy's animals (TOWNUI-7). */
-  more?: ReactNode;
+  more?: ReactNode | ((desk: ShopDesk) => ReactNode);
+  /** What they say first instead of a greeting, if anything (Walter, when nothing can be built). */
+  opening?: string;
   random?: () => number;
 }) {
   const [greeting] = useState(() =>
     month === "winturr" && merchant.winturr ? merchant.winturr : merchant.greetings[Math.floor(random() * merchant.greetings.length)]!,
   );
-  const [said, setSaid] = useState<string>(greeting);
+  const [said, setSaid] = useState<string>(opening ?? greeting);
   // docs/ux/design-system.md: the last rows seen show at once; the buttons wait for the fresh answer.
   const seen = lastShops.get(merchant.id);
   const [prices, setPrices] = useState<MerchantResponse["prices"] | null>(seen?.prices ?? null);
@@ -242,7 +252,7 @@ export default function MerchantScreen({
           content: (
             <div className="flex flex-col gap-3">
               {buyRows}
-              {more}
+              {typeof more === "function" ? more({ items: fresh ? items : null, setItems, say: setSaid }) : more}
             </div>
           ),
         },

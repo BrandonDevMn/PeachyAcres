@@ -32,7 +32,7 @@ const TOOLS: Partial<Record<ItemId, string>> = {
   "fishing-pole": "From Gill Netter",
   pickaxe: "From Rocky Rhodes",
   "watering-can": "From Petunia Potts",
-  axe: "From Timber Woods",
+  axe: "From Walter Wall",
   sword: "From Marnie Trinkett", // docs/design/town.md
   "milk-pail": "From Daisy Grazer", // docs/design/animals.md
 };
@@ -81,7 +81,7 @@ export function originOf(bagId: BagItemId): string {
   if (medal) return `From Bonnie Fyde, for a top-3 week. Can't be sold.`;
   const id = bagId as ItemId;
   const tool = TOOLS[toolInfo(id)?.kind ?? id] ?? KEEPSAKES[id];
-  if (tool) return tool;
+  if (tool) return id in balance.crafting.recipes ? `${tool}, or made at your workbench` : tool; // CRAFT-3
   if (id === "trout") return "Caught at every season's pond";
   if (id === "milk") return "From your cows. Daisy Grazer buys it"; // docs/design/animals.md
   if (id === "feed") return "Daisy Grazer sells it. 1 fills a trough";
@@ -101,8 +101,8 @@ export function originOf(bagId: BagItemId): string {
 }
 
 /** Who might buy an item; the shop's own answer says whether and for how much. */
-export function buyerOf(id: BagItemId): "gill" | "rocky" | "petunia" | "timber" | "marnie" | "daisy" | null {
+export function buyerOf(id: BagItemId): "gill" | "rocky" | "petunia" | "walter" | "marnie" | "daisy" | null {
   if (id === "milk" || id === "egg") return "daisy"; // specs 048 and 050
   const category = categoryOf(id);
-  return category === "fish" ? "gill" : category === "stone" ? "rocky" : category === "crops" ? "petunia" : category === "woods" ? "timber" : category === "keepsakes" ? "marnie" : null;
+  return category === "fish" ? "gill" : category === "stone" ? "rocky" : category === "crops" ? "petunia" : category === "woods" ? "walter" : category === "keepsakes" ? "marnie" : null;
 }

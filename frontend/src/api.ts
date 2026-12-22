@@ -25,7 +25,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, HayStartResponse, HayLandingRequest, HayLandingResponse, SolitaireStartResponse, SolitaireWinRequest, SolitaireWinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageAt, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, HayStartResponse, HayLandingRequest, HayLandingResponse, SolitaireStartResponse, SolitaireWinRequest, SolitaireWinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageAt, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView, WorkbenchResponse, WorkbenchBuildResponse, CraftRequest, CraftResponse } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import { setMyTools } from "./myTools";
@@ -404,6 +404,14 @@ async function livestock<T>(path: string, body: unknown, what: string): Promise<
   return { kind: "done", answer: (await res.json()) as T };
 }
 
+/** docs/design/crafting.md. */
+export async function getWorkbench(): Promise<WorkbenchResponse> {
+  const res = await apiFetch("/me/workbench");
+  if (!res.ok) throw new Error(`Workbench failed: ${res.status}`);
+  return (await res.json()) as WorkbenchResponse;
+}
+export const buildWorkbench = () => livestock<WorkbenchBuildResponse>("/me/workbench", {}, "Building a workbench");
+export const craftItem = (itemId: CraftRequest["itemId"]) => livestock<CraftResponse>("/me/workbench/crafts", { itemId } satisfies CraftRequest, "Crafting");
 export const buyCow = () => livestock<CowPurchaseResponse>("/me/cows", {}, "Buying a cow");
 export const nameCow = (cowId: string, name: string) => livestock<BarnsResponse>("/me/cows/names", { cowId, name }, "Naming a cow");
 export const moveCow = (cowId: string, barn: number) => livestock<BarnsResponse>("/me/cows/moves", { cowId, barn }, "Moving a cow");

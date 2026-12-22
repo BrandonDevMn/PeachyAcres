@@ -1,7 +1,7 @@
 # Town: Peachyville and its shops
 
 Rule prefix: `TOWN` · Numbers: `balance.shops` · Code: `backend/src/game/merchants.ts`,
-`routes/merchant.ts`, `frontend/src/merchants.ts` (each townsperson's words, verbatim),
+`routes/merchant.ts`, `frontend/src/merchants.ts` (each townsperson's words, verbatim), `carpenter.ts` (Walter's),
 `frontend/src/components/MerchantScreen.tsx`, `TownPage.tsx` · Screens:
 [ux/town-screens.md](../ux/town-screens.md)
 
@@ -17,7 +17,6 @@ your first tools. Prices live only on the server.
   | Off the Hook | Fishmonger | Gill Netter |
   | Rock Bottom | Rocks & jewels | Rocky Rhodes |
   | Seed You Later | Seeds & crops | Petunia Potts |
-  | Knock on Wood | Lumber yard | Timber Woods |
   | Bone to Pick | Monster keepsakes | Marnie Trinkett |
   | All Together Now | Community center | Bonnie Fyde |
   | Nailed It | Carpenter | Walter Wall |
@@ -35,7 +34,7 @@ your first tools. Prices live only on the server.
   | Gill Netter | Buys anything with fins | `gill`: fish | Wooden Fishing pole (starter); Stone to Diamond ones |
   | Rocky Rhodes | Buys stone and jewels | `rocky`: stone, jewels | Wooden Pickaxe (starter); Stone to Diamond ones |
   | Petunia Potts | Sells seeds, buys crops | `petunia`: crops | Wooden Watering can (starter); Stone to Diamond ones; this season's seeds at `seedPrice` (none in Winter) |
-  | Timber Woods | Buys wood and woodland finds | `timber`: wood, discoveries | Wooden Axe (starter); Stone to Diamond ones |
+  | Walter Wall | Builds barns, buys wood | `walter`: wood, discoveries | Wooden Axe (starter); Stone to Diamond ones; builds the workbench (CRAFT), barns, coops (ANIMAL) and kennels (DOG) |
   | Marnie Trinkett | Buys battle keepsakes | `marnie`: drops | Wooden Sword (starter); Stone to Diamond ones |
   | Daisy Grazer | Animals (ANIMAL) | `daisy`: milk, eggs | Wooden Milk pail (starter); Stone to Diamond ones; feed at `feedPrice`; cows and chickens (ANIMAL) |
 
@@ -68,7 +67,9 @@ your first tools. Prices live only on the server.
 - **TOWN-6** Each visit opens with one of the person's greetings, at random. After a sale they say
   their catchphrase; after a starter or a better tool, their thanks line. With nothing they buy, their empty line.
   Petunia has her own Winter line. Talk (TOWNUI-8) goes through the greetings, and Petunia's Winter
-  line with them in Winter. The bios are `TOWN_BIOS` (`menus.ts`). All words are the user's, verbatim.
+  line with them in Winter. The bios are `TOWN_BIOS` (`menus.ts`). All words are the user's, verbatim,
+  except four of Walter's that state plain facts until the user writes them (`WALTER_WALL`,
+  `WORKBENCH_BUILT`). When nothing can be built, Walter opens with his "few planks short" line.
 
 ## Ideas / not now
 

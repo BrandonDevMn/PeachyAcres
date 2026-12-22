@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-22 (after change 094). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-22 (after change 095). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -73,9 +73,18 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   gaps, towers closer together. Still Claude's picks; ask how it feels.
 - Change 094 shipped: Hay There is a lot harder. The user wants to tweak it more later: everything is in
   [issue 002](issues/002-hay-there-difficulty.md).
+- Change 095 shipped: the workbench (CRAFT, CRAFTUI; migration 0029, a new table only) and Timber Woods
+  merged into Walter Wall at Nailed It (TOWN-2). `/me/timber` stays for older pages (BE-7). Timber's
+  hearts are ignored, not deleted. More recipes come later, when the user is ready.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
+
+- **Walter's words** (from change 095): after buying wood or finds; with nothing to sell him; giving the
+  free Axe; the workbench built. Plain facts stand in for them (`WALTER_WALL`, `WORKBENCH_BUILT` in
+  `carpenter.ts`).
+- **From change 095** (2026-12-22): screenshots of Nailed It's Buy and Sell tabs, the launcher's Your farm,
+  the Workbench page and a recipe. On the phone only: the crafting scene is smooth.
 
 - **From changes 090 and 091** (2026-12-22): on the phone only: dragging solitaire cards follows the finger and
   the page doesn't scroll with it (the user, after playing: "solitaire feels great now"); Hay There is smooth and flaps at once; how many bales five runs

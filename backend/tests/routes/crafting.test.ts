@@ -1,0 +1,123 @@
+import { env } from "cloudflare:workers";
+import { describe, expect, it } from "vitest";
+import { hashToken } from "../../src/auth/session";
+import { createApp } from "../../src/index";
+import { balance } from "../../src/shared/balance";
+import { toolInfo } from "../../src/shared/tools";
+import { NOW, call, signedInFarm } from "../helpers/session";
+
+// Covers docs/design/crafting.md (server side), and a job Timber left behind (docs/design/news-board.md).
+
+const app = createApp(() => NOW, () => 0);
+const BENCH = "/api/v1/me/workbench";
+const CRAFTS = `${BENCH}/crafts`;
+const COST = balance.crafting.workbenchCost;
+let players = 0;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- answers are checked field by field
+const json = async (res: Response) => (await res.json()) as Record<string, any>;
+
+async function crafter(items: Record<string, number>, { energy = 100, bench = true } = {}) {
+  const cookie = await signedInFarm();
+  const farmId = (await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(await hashToken(cookie.split("=")[1]!)).first<{ farm_id: string }>())!.farm_id;
+  await env.DB.prepare("insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, day_count) values (?, ?, ?, 'fox', ?, ?, 100, 0)")
+    .bind(farmId, `Crafter ${++players}`, `crafter ${players}`, NOW, energy)
+    .run();
+  for (const [id, n] of Object.entries(items)) await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, ?, ?)").bind(farmId, id, n).run();
+  if (bench) await env.DB.prepare("insert into workbenches (farm_id, id, built_at) values (?, 'b', 0)").bind(farmId).run();
+  return { cookie, farmId };
+}
+async function bag(farmId: string) {
+  const { results } = await env.DB.prepare("select item_id, quantity from inventory where farm_id = ?").bind(farmId).all<{ item_id: string; quantity: number }>();
+  return Object.fromEntries(results.map((r) => [r.item_id, r.quantity]));
+}
+const energyOf = async (farmId: string) => (await env.DB.prepare("select energy from characters where farm_id = ?").bind(farmId).first<{ energy: number }>())!.energy;
+
+describe("CRAFT-1, CRAFT-2: Walter builds a workbench", () => {
+  it("takes the wood, stone and Gold, once, even with two taps at once", async () => {
+    const { cookie, farmId } = await crafter({ "oak-wood": 60, stone: 60, gold: 60 }, { bench: false });
+    expect(await json(await call(app, "GET", BENCH, cookie))).toMatchObject({ built: false, cost: COST });
+    const answers = await Promise.all([0, 1].map(() => call(app, "POST", BENCH, cookie)));
+    expect(answers.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect(await bag(farmId)).toEqual({ "oak-wood": 60 - COST["oak-wood"], stone: 60 - COST.stone, gold: 60 - COST.gold });
+    expect((await json(await call(app, "GET", BENCH, cookie))).built).toBe(true);
+    expect((await json(await call(app, "POST", BENCH, cookie))).error.code).toBe("already_have");
+  });
+
+  it("short of anything: says what's missing and takes nothing; no character is 404", async () => {
+    const { cookie, farmId } = await crafter({ "oak-wood": 25, stone: 20 }, { bench: false });
+    const res = await call(app, "POST", BENCH, cookie);
+    expect(res.status).toBe(409);
+    expect((await json(res)).error).toEqual({ code: "not_enough", message: "You need 5 more Stone, 25 more Gold." });
+    expect(await bag(farmId)).toEqual({ "oak-wood": 25, stone: 20 });
+    expect((await call(app, "POST", BENCH, await signedInFarm())).status).toBe(404);
+  });
+});
+
+describe("CRAFT-3, CRAFT-4, CRAFT-5: the recipes", () => {
+  it.each(Object.entries(balance.crafting.recipes))("%s", async (itemId, needs) => {
+    const { cookie, farmId } = await crafter({ "oak-wood": 10, stone: needs.stone });
+    const res = await call(app, "POST", CRAFTS, cookie, { itemId });
+    expect(res.status).toBe(200);
+    const body = await json(res);
+    expect(await bag(farmId)).toEqual({ "oak-wood": 10 - needs["oak-wood"], [itemId]: 1 });
+    expect(body.stats.energy.current).toBe(100 - balance.crafting.energy);
+    // New, at full durability, and in use as the only one of its kind.
+    expect(body.tools).toEqual([{ itemId, id: null, usesLeft: toolInfo(itemId)!.durability, count: 1, inUse: true }]);
+  });
+
+  it("are the six Stone tools, and a tool already in use stays in use", async () => {
+    const { cookie, farmId } = await crafter({ "oak-wood": 4, stone: 6, pickaxe: 1 });
+    const { recipes } = await json(await call(app, "GET", BENCH, cookie));
+    expect(recipes.map((r: { itemId: string }) => toolInfo(r.itemId)!.kind)).toEqual(["fishing-pole", "pickaxe", "axe", "watering-can", "sword", "milk-pail"]);
+    expect(recipes.every((r: { itemId: string }) => toolInfo(r.itemId)!.tier === "stone")).toBe(true);
+    await call(app, "POST", "/api/v1/me/tools/picks", cookie, { itemId: "pickaxe", toolId: null });
+    await call(app, "POST", CRAFTS, cookie, { itemId: "stone-pickaxe" });
+    const { tools } = await json(await call(app, "POST", CRAFTS, cookie, { itemId: "stone-pickaxe" }));
+    expect(tools.find((t: { inUse: boolean }) => t.inUse).itemId).toBe("pickaxe");
+    expect(await bag(farmId)).toEqual({ pickaxe: 1, "stone-pickaxe": 2 });
+  });
+
+  it("two taps at once never spend what isn't there", async () => {
+    const { cookie, farmId } = await crafter({ "oak-wood": 2, stone: 3 });
+    const answers = await Promise.all([0, 1].map(() => call(app, "POST", CRAFTS, cookie, { itemId: "stone-axe" })));
+    expect(answers.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(await bag(farmId)).toEqual({ "stone-axe": 1 });
+    expect(await energyOf(farmId)).toBe(90);
+  });
+});
+
+describe("CRAFT-6: refusals change nothing", () => {
+  it.each([
+    ["no workbench", { "oak-wood": 9, stone: 9 }, { bench: false }, "stone-axe", 409, "no_workbench"],
+    ["too few materials", { "oak-wood": 9, stone: 2 }, {}, "stone-axe", 409, "not_enough"],
+    ["too tired", { "oak-wood": 9, stone: 9 }, { energy: 9 }, "stone-axe", 409, "too_tired"],
+    ["not a recipe", { "oak-wood": 9, stone: 9 }, {}, "iron-axe", 400, "bad_request"],
+  ] as const)("%s", async (_name, items, options, itemId, status, code) => {
+    const { cookie, farmId } = await crafter(items, options);
+    const res = await call(app, "POST", CRAFTS, cookie, { itemId });
+    expect(res.status).toBe(status);
+    expect((await json(res)).error.code).toBe(code);
+    expect(await bag(farmId)).toEqual(items);
+  });
+
+  it("a body that isn't JSON", async () => {
+    const { cookie } = await crafter({});
+    expect((await call(app, "POST", CRAFTS, cookie, "nope")).status).toBe(400);
+  });
+});
+
+describe("NEWS-2, NEWS-6: a job Timber posted before he left", () => {
+  it("is Walter's, and earns a heart with him; Timber's own hearts are gone", async () => {
+    const { cookie, farmId } = await crafter({ "oak-wood": 10 });
+    await env.DB.batch([
+      env.DB.prepare("insert into job_boards (farm_id, filled_day, posted) values (?, 0, 3)").bind(farmId),
+      env.DB.prepare("insert into jobs (id, farm_id, number, person, item_id, quantity, pay, posted_day) values (?, ?, 0, 'timber', 'oak-wood', 10, 40, 0)").bind(`old-${farmId}`, farmId),
+      env.DB.prepare("insert into town_hearts (farm_id, person, hearts) values (?, 'timber', 7)").bind(farmId),
+    ]);
+    const board = await json(await call(app, "GET", "/api/v1/me/jobs", cookie));
+    expect(board.jobs.map((j: { person: string }) => j.person)).toEqual(["walter"]);
+    const done = await json(await call(app, "POST", "/api/v1/me/jobs/deliveries", cookie, { jobId: `old-${farmId}` }));
+    expect(done.hearts.find((h: { person: string }) => h.person === "walter").hearts).toBe(1);
+    expect(done.hearts.some((h: { person: string }) => h.person === "timber")).toBe(false);
+  });
+});

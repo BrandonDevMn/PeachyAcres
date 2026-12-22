@@ -31,4 +31,4 @@ bought and sold.
 - Usable items (food that restores energy, items in battle) (mentioned 2026-12-19).
 - A collection book ("Peachypedia") with silhouettes of things not yet found (from the UX
   handoff, 2026-12-18).
-- Crafting, building and decoration with wood and stone (from the foraging handoff).
+- Building and decoration with wood and stone (from the foraging handoff).

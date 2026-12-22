@@ -32,7 +32,7 @@ describe("NEWS-2, NEWS-3, NEWS-4: the board", () => {
     expect(first.jobs[1]).toMatchObject({ person: "gill", quantity: 10, pay: 100, daysLeft: 7 });
     expect(Object.keys(first.jobs[0]!).sort()).toEqual(["daysLeft", "id", "itemId", "pay", "person", "quantity"]);
     expect(await p.board()).toEqual(first);
-    expect(first.hearts).toHaveLength(11);
+    expect(first.hearts).toHaveLength(10);
     expect(first.hearts.every((h) => h.hearts === 0)).toBe(true);
   });
 

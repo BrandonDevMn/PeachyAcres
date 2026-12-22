@@ -6,8 +6,8 @@ import { NOW, call, signedInFarm } from "../helpers/session";
 // Covers docs/design/town.md (server side). Same machinery as Rocky's.
 
 const app = createApp(() => NOW, () => 0);
-const SALES = "/api/v1/me/timber/sales";
-const PURCHASES = "/api/v1/me/timber/purchases";
+const SALES = "/api/v1/me/walter/sales";
+const PURCHASES = "/api/v1/me/walter/purchases";
 
 async function farmIdOf(cookie: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(cookie.split("=")[1]!));
@@ -30,9 +30,9 @@ async function backpack(farmId: string) {
   return Object.fromEntries(rows.results.map((r) => [r.item_id, r.quantity]));
 }
 
-describe("TOWN-2: Timber's prices", () => {
+describe("TOWN-2: Walter's prices", () => {
   it("Oak Wood 2, the four discoveries 50, and the free Axe", async () => {
-    const res = await call(app, "GET", "/api/v1/me/timber", await signedInFarm());
+    const res = await call(app, "GET", "/api/v1/me/walter", await signedInFarm());
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(await res.json()).toEqual({
@@ -51,7 +51,7 @@ describe("TOWN-2: Timber's prices", () => {
       { itemId: "diamond-axe", price: 1000 },
     ],
     });
-    expect((await call(app, "GET", "/api/v1/me/timber")).status).toBe(401);
+    expect((await call(app, "GET", "/api/v1/me/walter")).status).toBe(401);
   });
 });
 
@@ -101,9 +101,18 @@ describe("TOWN-4: the free Axe", () => {
     expect(await backpack(farmId)).toEqual({ gold: 3, axe: 1 });
   });
 
-  it("Timber sells nothing else", async () => {
+  it("Walter sells nothing else", async () => {
     const { cookie, farmId } = await seller({ gold: 100 });
     expect((await call(app, "POST", PURCHASES, cookie, { itemId: "pickaxe" })).status).toBe(400);
     expect(await backpack(farmId)).toEqual({ gold: 100 });
+  });
+});
+
+describe("BE-7: pages from before Walter took over", () => {
+  it("still sell wood at Timber's old address", async () => {
+    const { cookie, farmId } = await seller({ "oak-wood": 2 });
+    expect((await call(app, "GET", "/api/v1/me/timber", cookie)).status).toBe(200);
+    expect((await call(app, "POST", "/api/v1/me/timber/sales", cookie, { itemId: "oak-wood", quantity: 2 })).status).toBe(200);
+    expect(await backpack(farmId)).toEqual({ gold: 4 });
   });
 });

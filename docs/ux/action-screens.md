@@ -38,7 +38,7 @@ the button, then what you found and what you carry. Built to be tapped over and 
   Kennels (Milk pail) and the battle screen (Sword).
 - **ACT-6** When you can't act (DS-14): less energy than the tool costs, "You're out of energy. Sleep at your farm to
   fill it up." with "Go to your farm"; no tool, "You need a fishing pole. Gill Netter gives your
-  first one free." with "Visit Gill" (Rocky and the pickaxe, Timber and the axe); some but none in use,
+  first one free." with "Visit Gill" (Rocky and the pickaxe, Walter and the axe); some but none in use,
   "Pick a fishing pole to use." with "Your tools", which opens the popup. A server refusal
   shows its message.
 - **ACT-7** Dice and roll numbers never show on screen: the server sends them, the screen shows the

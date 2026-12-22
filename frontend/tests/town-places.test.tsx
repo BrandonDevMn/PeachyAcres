@@ -26,6 +26,7 @@ const ANSWERS: Record<string, unknown> = {
   "/me/barns": { barns: [], nextCost: { "oak-wood": 100, stone: 100, gold: 100 } },
   "/me/coops": { coops: [], nextCost: { "oak-wood": 100, stone: 100, gold: 100 } },
   "/me/dogs": fakeKennels([]),
+  "/me/workbench": { built: false, cost: { "oak-wood": 25, stone: 25, gold: 25 }, recipes: [] },
   "/me/mail": { letters: [] },
   "/me/guilds": { guilds: [] },
   "/me/jobs": { jobs: [], hearts: [] },
@@ -33,7 +34,7 @@ const ANSWERS: Record<string, unknown> = {
   "/me/community": { week: { itemId: "stone", goal: 20, total: 5, tier: 1, reached: false, afterMiss: false, endsAt: 9e15 }, leaders: [], you: { given: 0, place: null } },
   "/blessing": { month: 12, blessing: null },
 };
-const SHOPS = ["gill", "rocky", "petunia", "timber", "marnie", "daisy"];
+const SHOPS = ["gill", "rocky", "petunia", "walter", "marnie", "daisy"];
 
 function server() {
   const fetch = vi.fn(async (url: string) => {
@@ -59,10 +60,9 @@ const PLACES: [string, string, string[], keyof typeof TOWN_BANNERS, string][] = 
   ["Off the Hook", "gill", ["Buy", "Sell", "Talk"], "gill", "Gill Netter"],
   ["Rock Bottom", "rocky", ["Buy", "Sell", "Talk"], "rocky", "Rocky Rhodes"],
   ["Seed You Later", "petunia", ["Buy", "Sell", "Talk"], "petunia", "Petunia Potts"],
-  ["Knock on Wood", "timber", ["Buy", "Sell", "Talk"], "timber", "Timber Woods"],
   ["Bone to Pick", "marnie", ["Buy", "Sell", "Talk"], "marnie", "Marnie Trinkett"],
   ["All Together Now", "bonnie", ["Goal", "Talk"], "community", "Bonnie Fyde"],
-  ["Nailed It", "walter", ["Buy", "Talk"], "walter", "Walter Wall"],
+  ["Nailed It", "walter", ["Buy", "Sell", "Talk"], "walter", "Walter Wall"],
   ["The Moo-tique", "daisy", ["Buy", "Sell", "Talk"], "daisy", "Daisy Grazer"],
   ["The Lucky Peach", "lola", ["Games", "Talk"], "lola", "Lola Stakes"],
   ["Join the Club", "buddy", ["Guilds", "Talk"], "guilds", "Buddy Upp"],

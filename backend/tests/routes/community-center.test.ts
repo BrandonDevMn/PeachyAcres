@@ -217,7 +217,7 @@ describe("COMM-8: the mailbox: take a letter's medal and the letter goes", () =>
 
   it("medals can't be sold", async () => {
     const a = await player({ "gold-medal-1": 1 });
-    for (const shop of ["gill", "rocky", "petunia", "timber", "marnie"]) {
+    for (const shop of ["gill", "rocky", "petunia", "walter", "marnie"]) {
       expect((await call(at(week(0)), "POST", `/api/v1/me/${shop}/sales`, a.cookie, { itemId: "gold-medal-1", quantity: 1 })).status).toBe(400);
     }
   });

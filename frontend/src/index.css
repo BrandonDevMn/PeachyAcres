@@ -230,7 +230,36 @@ a:active {
 .hen-wing-down { animation: hen-wing 0.32s -0.16s infinite; }
 .hen-hover { animation: hen-hover 0.64s ease-in-out infinite; }
 
+/* CRAFTUI-4: 1.5 s. The ingredients hop onto the bench, three knocks shake it, then the tool pops up. */
+@keyframes craft-hop {
+  0% { opacity: 0; transform: translate(var(--from), 0); }
+  15% { opacity: 1; }
+  45% { transform: translate(calc(var(--from) / 2), -56px); }
+  100% { opacity: 1; transform: translate(0, 0); }
+}
+@keyframes craft-gone {
+  to { opacity: 0; transform: scale(0.2); }
+}
+@keyframes craft-knock {
+  0%, 100% { transform: none; }
+  20% { transform: translateY(5px) scale(1.06, 0.92) rotate(-2deg); }
+  60% { transform: translateY(-3px) rotate(1deg); }
+}
+@keyframes craft-pop {
+  0% { opacity: 0; transform: translateY(24px) scale(0.3); }
+  60% { opacity: 1; transform: translateY(-8px) scale(1.15); }
+  100% { opacity: 1; transform: none; }
+}
+.craft-hop { animation: craft-hop 0.45s ease-out both, craft-gone 0.2s 1.2s ease-in forwards; }
+.craft-knock { animation: craft-knock 0.25s 0.5s ease-out 3; }
+.craft-pop { animation: craft-pop 0.45s ease-out both; }
+
 @media (prefers-reduced-motion: reduce) {
+  .craft-hop,
+  .craft-knock,
+  .craft-pop {
+    animation: none;
+  }
   .hen-wing-up,
   .hen-hover {
     animation: none;

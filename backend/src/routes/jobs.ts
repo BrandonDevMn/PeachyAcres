@@ -25,7 +25,8 @@ async function todayOf(c: Context<AuthEnv>, farmId: string): Promise<number | nu
 const openJobs = async (c: Context<AuthEnv>, farmId: string, today: number) =>
   (
     await c.env.DB.prepare(
-      "select id, person, item_id as itemId, quantity, pay, posted_day as postedDay from jobs where farm_id = ? and posted_day > ? order by number",
+      // NEWS-2: a job Timber Woods posted before he left is Walter's.
+      "select id, case person when 'timber' then 'walter' else person end as person, item_id as itemId, quantity, pay, posted_day as postedDay from jobs where farm_id = ? and posted_day > ? order by number",
     )
       .bind(farmId, lastExpiredDay(today))
       .all<JobRow>()

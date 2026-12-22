@@ -4,7 +4,7 @@ import { inUse, setMyTools, useMyTools } from "./myTools";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { balance } from "@shared/balance";
 import type { Character, FarmProfile, GameDate, PlotsResponse } from "@shared/types";
-import { TOOL_BROKE_EVENT, CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getBattle, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import { TOOL_BROKE_EVENT, CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getWorkbench, getBattle, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
 import type { AdminPlayer, Battle, SkillGain, SkillView, StageGain, StageSkill, StageView } from "@shared/types";
 import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
@@ -30,6 +30,7 @@ import FieldScreen, { rememberField } from "./components/FieldScreen";
 import PlotsScreen from "./components/PlotsScreen";
 import CowShop, { CHICKENS } from "./components/CowShop";
 import { AdminLogScreen, AdminPlayerScreen, AdminScreen } from "./components/AdminScreens";
+import WorkbenchScreen from "./components/WorkbenchScreen";
 import CarpenterScreen from "./components/CarpenterScreen";
 import { BarnScreen, BuildingScreen, ConsolidatedBuildingsScreen, BARNS, COOPS } from "./components/BarnsScreen";
 import { BlackjackScreen, LolaScreen, SlotsScreen } from "./components/CasinoScreens";
@@ -41,7 +42,7 @@ import { BookScreen, LibraryScreen } from "./components/LibraryScreens";
 import { DogShop, DogsScreen } from "./components/DogScreens";
 import FarmerPicker from "./components/FarmerPicker";
 import { fishingAt, foragingAt, miningAt } from "./activities";
-import { GILL_NETTER, MARNIE_TRINKETT, PETUNIA_POTTS, ROCKY_RHODES, TIMBER_WOODS, DAISY_GRAZER } from "./merchants";
+import { GILL_NETTER, MARNIE_TRINKETT, PETUNIA_POTTS, ROCKY_RHODES, DAISY_GRAZER } from "./merchants";
 import { woodlandFor } from "@shared/woodlands";
 import { tunnelFor } from "@shared/tunnels";
 import Toasts, { type Toast } from "./components/Toasts";
@@ -364,6 +365,9 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       getMail()
         .then((m) => Array.isArray(m?.letters) && remember("mail", m.letters))
         .catch(() => {});
+      getWorkbench()
+        .then((w) => Array.isArray(w?.recipes) && remember("workbench", w))
+        .catch(() => {});
       // The News Board and Relationships (docs/design/news-board.md).
       getJobs()
         .then((b) => Array.isArray(b?.jobs) && Array.isArray(b.hearts) && remember("jobs", b))
@@ -468,6 +472,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         { id: "barns", label: "Barns", iconSrc: menuIcon("barns"), onClick: () => jump("barns") },
         { id: "coops", label: "Coops", iconSrc: menuIcon("coops"), onClick: () => jump("coops") },
         { id: "dogs", label: "Kennels", iconSrc: menuIcon("kennels"), onClick: () => jump("dogs") },
+        { id: "workbench", label: "Workbench", iconSrc: menuIcon("workbench"), onClick: () => jump("workbench") }, // docs/ux/workbench.md
         { id: "sleep", label: "Sleep", iconSrc: menuIcon("sleep"), onClick: openSleep },
         { id: "mail", label: "Mail", iconSrc: menuIcon("mailbox"), onClick: () => jump("mailbox") },
         { id: "calendar", label: "Calendar", iconSrc: menuIcon("calendar"), onClick: () => jump("calendar") }, // docs/ux/calendar.md
@@ -802,10 +807,10 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             />
           ) : page === "relationships" ? (
             <RelationshipsScreen onOffline={goOffline} />
-          ) : page === "gill" || page === "rocky" || page === "petunia" || page === "timber" || page === "marnie" || page === "daisy" ? (
+          ) : page === "gill" || page === "rocky" || page === "petunia" || page === "marnie" || page === "daisy" ? (
               <MerchantScreen
                 key={page}
-                merchant={{ gill: GILL_NETTER, rocky: ROCKY_RHODES, petunia: PETUNIA_POTTS, timber: TIMBER_WOODS, marnie: MARNIE_TRINKETT, daisy: DAISY_GRAZER }[page]}
+                merchant={{ gill: GILL_NETTER, rocky: ROCKY_RHODES, petunia: PETUNIA_POTTS, marnie: MARNIE_TRINKETT, daisy: DAISY_GRAZER }[page]}
                 month={player!.date?.month}
                 onItems={showItems}
                 onOffline={goOffline}
@@ -901,6 +906,16 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             <LifeCounterScreen />
           ) : page === "walter" ? (
             <CarpenterScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
+          ) : page === "workbench" ? (
+            <WorkbenchScreen
+              items={bag}
+              energy={player!.stats?.energy.current}
+              onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
+              onItems={showItems}
+              onOffline={goOffline}
+              onToast={showToast}
+              onWalter={() => go("walter")}
+            />
           ) : page === "barns" ? (
             <ConsolidatedBuildingsScreen
               kind={BARNS}
@@ -1032,7 +1047,7 @@ function depth(page: Page): number {
 }
 
 /** TOWN-1: the town's order in the launcher, then the News Board. */
-const TOWN = ["gill", "rocky", "petunia", "timber", "marnie", "community", "walter", "daisy", "lola", "guilds", "library", "news"] as const satisfies readonly Page[];
+const TOWN = ["gill", "rocky", "petunia", "marnie", "community", "walter", "daisy", "lola", "guilds", "library", "news"] as const satisfies readonly Page[];
 
 /** FARMUI-1: what the farm page counts. A missing count wasn't read. */
 export interface FarmStats {

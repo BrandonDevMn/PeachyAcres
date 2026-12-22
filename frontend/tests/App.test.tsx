@@ -125,9 +125,9 @@ describe("AC-6: offline", () => {
 
     expect(await screen.findByTestId("launcher-arrow")).toBeInTheDocument();
     // One failed session check, then session, character (docs/design/player.md), farm (docs/design/player.md) and health,
-    // then (SHELL-10) the game reads the backpack, the plots, the barns, the coops, the dogs, the mailbox, the jobs and the blessing (docs/design/news-board.md), the
+    // then (SHELL-10) the game reads the backpack, the plots, the barns, the coops, the dogs, the mailbox, the workbench (docs/design/crafting.md), the jobs and the blessing (docs/design/news-board.md), the
     // skills (docs/design/skills.md), the stages (docs/design/stages.md), and whether a battle is going on (docs/design/combat.md).
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(16));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(17));
   });
 });
 

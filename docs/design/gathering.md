@@ -31,7 +31,7 @@ find. Each season has its own pond, tunnel and woodland, each with one find you 
   `too_tired`: "Too tired to fish. You need {energy} energy." and so on), then the stage (STAGE-7). A refusal changes nothing.
 - **GATHER-3** A go costs its tool's `energyPerGo` (GATHER-8) whether or not it finds anything or
   starts a battle, wears the tool (SKILL-11) and earns 1 XP in its skill (SKILL). The Wooden one is
-  a free starter from its shop (TOWN): Fishing pole from Gill, Pickaxe from Rocky, Axe from Timber.
+  a free starter from its shop (TOWN): Fishing pole from Gill, Pickaxe from Rocky, Axe from Walter.
 - **GATHER-4** First a d100 at or above the skill's success roll (SKILL-4, with this month's
   blessing, less STAGE-6) finds something, and no monster can turn up. Below it nothing is found, and a d20
   decides whether a monster turns up (COMBAT-1): then the energy and XP are spent once and the

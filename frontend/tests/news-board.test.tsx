@@ -144,14 +144,14 @@ describe("NEWS-7: Relationships", () => {
     await screen.findByRole("heading", { name: "Welcome" });
     await openPlace("Relationships");
     const people = within(await screen.findByRole("list", { name: "Townspeople" })).getAllByRole("listitem");
-    expect(people).toHaveLength(11);
+    expect(people).toHaveLength(10);
     expect(TOWN_LIST.map((p) => p.id)).toEqual([...TOWNSPEOPLE]);
     expect(people[0]).toHaveTextContent("Gill NetterOff the Hook");
     const hearts = within(people[0]!).getByRole("img", { name: "3 of 10 hearts" });
     const pictures = [...hearts.querySelectorAll("img")].map((i) => i.getAttribute("src"));
     expect(pictures.filter((p) => p === "/icons/game-heart-full.png")).toHaveLength(3);
     expect(pictures.filter((p) => p === "/icons/game-heart-empty.png")).toHaveLength(balance.jobs.maxHearts - 3);
-    expect(within(people[10]!).getByRole("img", { name: "10 of 10 hearts" })).toBeInTheDocument();
+    expect(within(people[9]!).getByRole("img", { name: "10 of 10 hearts" })).toBeInTheDocument();
   });
 
   it("can't load: the offline screen", async () => {

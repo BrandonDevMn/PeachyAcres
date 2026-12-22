@@ -89,7 +89,7 @@ export const balance = {
       gill: { trout: 5, "bloom-bass": 20, "sunburn-trout": 20, "pumpkin-perch": 20, "frostbite-flounder": 20 },
       rocky: { stone: 2, bloomstone: 50, "sunburst-ruby": 50, amberleaf: 50, "frost-sapphire": 50 },
       petunia: { strawberry: 40, peach: 40, pumpkin: 40 },
-      timber: { "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 },
+      walter: { "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 },
       marnie: { bone: 15, "serpent-scale": 15, "tuft-of-fur": 15 },
       daisy: { milk: 20, egg: 10 },
     },
@@ -123,6 +123,22 @@ export const balance = {
     collectEnergy: 1,
     /** One dog adventure. */
     adventureEnergy: 5,
+  },
+  /** docs/design/crafting.md. The user's, from Claude's suggestions (2026-12-22). */
+  crafting: {
+    /** What Walter asks for a workbench. */
+    workbenchCost: { "oak-wood": 25, stone: 25, gold: 25 },
+    /** Energy for every craft. */
+    energy: 10,
+    /** What each recipe takes, by what it makes, in the workbench's order. */
+    recipes: {
+      "stone-fishing-pole": { "oak-wood": 4, stone: 1 },
+      "stone-pickaxe": { "oak-wood": 2, stone: 3 },
+      "stone-axe": { "oak-wood": 2, stone: 3 },
+      "stone-watering-can": { "oak-wood": 1, stone: 4 },
+      "stone-sword": { "oak-wood": 1, stone: 2 },
+      "stone-milk-pail": { "oak-wood": 2, stone: 1 },
+    },
   },
   /** docs/design/casino.md */
   casino: {

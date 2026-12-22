@@ -53,7 +53,7 @@ describe("TOWN-1, CASINO-8: Lola in Town", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5);
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
-    const tile = (await townTiles())[8]!;
+    const tile = (await townTiles())[7]!;
     expect(tile).toHaveAccessibleName("The Lucky Peach, Casino");
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/shop-lola.png");
     await userEvent.click(tile);

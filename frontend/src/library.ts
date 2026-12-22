@@ -37,6 +37,11 @@ export interface Book {
 const B = balance;
 const n = (x: number) => x.toLocaleString("en-US");
 const gold = (x: number) => `${n(x)} Gold`;
+/** "2 Oak Wood and 3 Stone", "25 Oak Wood, 25 Stone and 25 Gold". */
+const costText = (cost: Record<string, number>) => {
+  const parts = Object.entries(cost).map(([id, x]) => `${n(x)} ${itemName(id as ItemId)}`);
+  return `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
+};
 const percent = (chance: number) => `${Math.round(chance * 100)}%`;
 /** A d-sided die landing on `from` or more. */
 const atLeast = (from: number, sides: number) => percent((sides - from + 1) / sides);
@@ -46,7 +51,7 @@ const MONTHS: readonly Month[] = ["sprong", "soomer", "fumble", "winturr"];
 const REAL_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 type Buyer = keyof typeof B.shops.buys;
-const SHOP: Record<Buyer, string> = { gill: "Gill at Off the Hook", rocky: "Rocky at Rock Bottom", petunia: "Petunia at Seed You Later", timber: "Timber at Knock on Wood", marnie: "Marnie at Bone to Pick", daisy: "Daisy at The Moo-tique" };
+const SHOP: Record<Buyer, string> = { gill: "Gill at Off the Hook", rocky: "Rocky at Rock Bottom", petunia: "Petunia at Seed You Later", walter: "Walter at Nailed It", marnie: "Marnie at Bone to Pick", daisy: "Daisy at The Moo-tique" };
 
 /** Who buys an item, and for how much, or null. */
 export function sellsFor(id: string): string | null {
@@ -80,7 +85,7 @@ export const ITEM_ENTRIES: readonly ItemEntry[] = ITEMS.map(({ id, name }) => {
 });
 
 const TOOL_NAME: Record<(typeof TOOL_KINDS)[number], string> = { "fishing-pole": "Fishing pole", pickaxe: "Pickaxe", axe: "Axe", "watering-can": "Watering can", sword: "Sword", "milk-pail": "Milk pail" };
-const TOOL_SHOP: Record<(typeof TOOL_KINDS)[number], Buyer> = { "fishing-pole": "gill", pickaxe: "rocky", axe: "timber", "watering-can": "petunia", sword: "marnie", "milk-pail": "daisy" };
+const TOOL_SHOP: Record<(typeof TOOL_KINDS)[number], Buyer> = { "fishing-pole": "gill", pickaxe: "rocky", axe: "walter", "watering-can": "petunia", sword: "marnie", "milk-pail": "daisy" };
 
 const tierName = (t: Tool) => t.tier.charAt(0).toUpperCase() + t.tier.slice(1);
 const priceOf = (t: Tool) => (t.price === 0 ? "free" : gold(t.price));
@@ -179,6 +184,22 @@ export const BOOKS: readonly Book[] = [
         title: TOOL_NAME[kind],
         lines: [`Sold by ${SHOP[TOOL_SHOP[kind]]}.`, ...toolsOf(kind).map((t) => `${tierName(t)} (${priceOf(t)}): ${toolLine(t)}`)],
       })),
+    ],
+  },
+  {
+    id: "crafting",
+    title: "The workbench",
+    about: "Making your own Stone tools",
+    icon: menuIcon("workbench"),
+    sections: [
+      {
+        lines: [
+          `Walter builds you a workbench for ${costText(B.crafting.workbenchCost)}. You only need one, and it never wears out. Find it under Your farm.`,
+          `Pick a recipe there to turn wood and stone into a tool. Each craft also takes ${B.crafting.energy} energy, and it always works.`,
+          "A tool you make is just as good as one from a shop.",
+        ],
+      },
+      { title: "Recipes", lines: Object.entries(B.crafting.recipes).map(([id, needs]) => `${itemName(id as ItemId)}: ${costText(needs)}`) },
     ],
   },
   {
@@ -294,10 +315,9 @@ export const BOOKS: readonly Book[] = [
           "Off the Hook: Gill Netter buys fish and sells Fishing poles.",
           "Rock Bottom: Rocky Rhodes buys stone and jewels and sells Pickaxes.",
           "Seed You Later: Petunia Potts buys crops and sells seeds and Watering cans.",
-          "Knock on Wood: Timber Woods buys wood and woodland finds and sells Axes.",
           "Bone to Pick: Marnie Trinkett buys monster keepsakes and sells Swords.",
           "All Together Now: Bonnie Fyde runs the weekly town goal.",
-          "Nailed It: Walter Wall builds barns, coops and kennels.",
+          "Nailed It: Walter Wall builds barns, coops, kennels and your workbench, buys wood and woodland finds, and sells Axes.",
           "The Moo-tique: Daisy Grazer sells animals, Feed and Milk pails, and buys milk and eggs.",
           "The Lucky Peach: Lola Stakes runs the casino.",
           "Join the Club: Buddy Upp looks after the guilds.",
@@ -331,7 +351,7 @@ export const BOOKS: readonly Book[] = [
         title: "Jobs",
         lines: [
           `Each morning the News Board fills up to ${B.jobs.onBoard} jobs. Each is someone in town asking for ${B.jobs.quantity} Oak Wood, Trout or Stone.`,
-          `A job pays ${B.jobs.payTimes} times what a shop does: ${gold(B.shops.buys.timber["oak-wood"] * B.jobs.quantity * B.jobs.payTimes)} for wood, ${gold(B.shops.buys.gill.trout * B.jobs.quantity * B.jobs.payTimes)} for Trout and ${gold(B.shops.buys.rocky.stone * B.jobs.quantity * B.jobs.payTimes)} for Stone.`,
+          `A job pays ${B.jobs.payTimes} times what a shop does: ${gold(B.shops.buys.walter["oak-wood"] * B.jobs.quantity * B.jobs.payTimes)} for wood, ${gold(B.shops.buys.gill.trout * B.jobs.quantity * B.jobs.payTimes)} for Trout and ${gold(B.shops.buys.rocky.stone * B.jobs.quantity * B.jobs.payTimes)} for Stone.`,
           `A job stays up for ${B.jobs.lastsDays} days. Letting one go costs you nothing.`,
         ],
       },

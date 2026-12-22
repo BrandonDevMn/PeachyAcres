@@ -68,6 +68,8 @@ export const MENU_ICONS = [
   // docs/ux/misc.md.
   "dice",
   "life-counter",
+  // docs/ux/workbench.md.
+  "workbench",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 
@@ -197,6 +199,7 @@ export const FARM_BANNERS = {
   mailbox: "/farm/mailbox-banner.webp",
   sleep: "/farm/sleep-banner.webp",
   calendar: "/farm/calendar-banner.webp",
+  workbench: "/farm/workbench-banner.webp", // docs/ux/workbench.md
   dice: "/farm/dice-banner.webp", // docs/ux/misc.md
   "life-counter": "/farm/life-counter-banner.webp",
 } as const;
@@ -206,7 +209,6 @@ export const TOWN_BANNERS = {
   gill: "/town/town-gill.webp",
   rocky: "/town/town-rocky.webp",
   petunia: "/town/town-petunia.webp",
-  timber: "/town/town-timber.webp",
   marnie: "/town/town-marnie.webp",
   community: "/town/town-bonnie.webp",
   walter: "/town/town-walter.webp",

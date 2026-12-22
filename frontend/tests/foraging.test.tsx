@@ -8,12 +8,12 @@ import { forgetField } from "../src/components/FieldScreen";
 import MerchantScreen, { forgetShops } from "../src/components/MerchantScreen";
 import { dateFromDayCount } from "../src/calendar";
 import { ALL_ICONS, PRELOAD_IMAGES } from "../src/icons";
-import { TIMBER_WOODS } from "../src/merchants";
+import { WALTER_WALL } from "../src/carpenter";
 import { TOWN_BIOS, woodlandMenu } from "../src/menus";
 import { WOODLANDS, woodlandFor } from "@shared/woodlands";
 import { openPlace, townTiles } from "./helpers/nav";
 
-// Covers docs/design/gathering.md and docs/design/town.md (Timber), and
+// Covers docs/design/gathering.md and docs/design/town.md (Walter), and
 // AC-6 (browser side). The rules and routes are tested on the server.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
@@ -38,7 +38,7 @@ function game({ dayCount = 0, items = [{ itemId: "axe", quantity: 1 }] as Item[]
       if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
       if (url === "/api/v1/me/inventory") return Response.json({ items });
       if (url === "/api/v1/me/field") return Response.json({ slots: [] });
-      if (url === "/api/v1/me/timber") return Response.json({ prices: [{ itemId: "oak-wood", price: 2 }], stock: [{ itemId: "axe", price: 0 }] });
+      if (url === "/api/v1/me/walter") return Response.json({ prices: [{ itemId: "oak-wood", price: 2 }], stock: [{ itemId: "axe", price: 0 }] });
       if (url === "/api/v1/me/foraging/forages") {
         forages.push(JSON.parse(String(init!.body)));
         return Response.json({ roll: 80, d10: 10, find: { itemId: "fairy-truffle", quantity: 1 }, stats: stats(energy - 10) });
@@ -90,13 +90,13 @@ describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
     expect(forages).toEqual([{ woodlandId: "blossomwood-grove" }]);
   });
 
-  it("no axe: Visit Timber; the frames are the chop", async () => {
+  it("no axe: Visit Walter; the frames are the chop", async () => {
     game({ items: [] });
     const onGo = vi.fn();
     render(<ActivityScreen activity={foragingAt(woodlandFor("sprong"))} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} onGo={onGo} />);
-    expect(await screen.findByText("You need an axe. Timber Woods gives your first one free.")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Visit Timber" }));
-    expect(onGo).toHaveBeenCalledWith("timber");
+    expect(await screen.findByText("You need an axe. Walter Wall gives your first one free.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Visit Walter" }));
+    expect(onGo).toHaveBeenCalledWith("walter");
     expect(foragingAt(woodlandFor("sprong")).frames).toEqual(["chop-1", "chop-2", "chop-3", "chop-4"]);
     expect(foragingAt(woodlandFor("sprong")).found("Oak Wood", 1)).toBe("You found Oak Wood!");
     expect(foragingAt(woodlandFor("sprong")).found("Oak Wood", 4)).toBe("You found 4 Oak Wood!");
@@ -139,14 +139,14 @@ describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
 });
 
 describe("DS-4: the pictures", () => {
-  it("icons, frames, Timber's portrait and both frames of every woodland scene are listed and preloaded", () => {
+  it("icons, frames, Walter's portrait and both frames of every woodland scene are listed and preloaded", () => {
     expect(ALL_ICONS).toEqual(
       expect.arrayContaining([
         "menu-foraging",
         ...WOODLANDS.map((w) => `menu-${w.id}`),
         "anim-chop-1",
         "anim-chop-4",
-        "person-timber",
+        "person-walter",
         "item-axe",
         "item-oak-wood",
         "item-frostcap-mushroom",
@@ -156,40 +156,26 @@ describe("DS-4: the pictures", () => {
   });
 });
 
-describe("038 AC-1: Timber Woods", () => {
-  it("fourth in Town; his page, bio and greeting", async () => {
-    game();
-    render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
-    const row = (await townTiles())[3]!;
-    expect(row).toHaveAccessibleName("Knock on Wood, Lumber yard");
-    expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/shop-timber.png");
-    await userEvent.click(row);
-    expect(within(bar()).getByRole("heading", { name: "Knock on Wood" })).toBeInTheDocument();
-    expect(TIMBER_WOODS.greetings).toContain(screen.getByTestId("merchant-says").textContent);
-    expect(TOWN_BIOS.timber).toContain("licking its bark");
-  });
-
+describe("TOWN-2: Walter sells the Axe and buys wood", () => {
   it("the free Axe, his thanks, and his lines", async () => {
     let items: Item[] = [{ itemId: "gold", quantity: 10 }];
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
         if (url === "/api/v1/me/inventory") return Response.json({ items });
-        if (url === "/api/v1/me/timber") return Response.json({ prices: [{ itemId: "oak-wood", price: 2 }], stock: [{ itemId: "axe", price: 0 }] });
-        if (url === "/api/v1/me/timber/purchases") {
+        if (url === "/api/v1/me/walter") return Response.json({ prices: [{ itemId: "oak-wood", price: 2 }], stock: [{ itemId: "axe", price: 0 }] });
+        if (url === "/api/v1/me/walter/purchases") {
           items = [...items, { itemId: "axe", quantity: 1 }];
           return Response.json({ itemId: "axe", quantity: 1, goldSpent: 0, items });
         }
         throw new Error(`unexpected ${url}`);
       }),
     );
-    render(<MerchantScreen merchant={TIMBER_WOODS} onOffline={() => {}} />);
-    expect(await screen.findByText("Nothing from the woods yet? Grab an axe and get chopping!")).toBeInTheDocument();
+    render(<MerchantScreen merchant={WALTER_WALL} onOffline={() => {}} />);
+    expect(await screen.findByText(WALTER_WALL.empty)).toBeInTheDocument();
     const take = within(screen.getByRole("list", { name: "For sale" })).getByRole("button", { name: "Take one (free)" });
     await waitFor(() => expect(take).toBeEnabled());
     await userEvent.click(take);
-    await waitFor(() => expect(screen.getByTestId("merchant-says")).toHaveTextContent("There you go! Swing from the hips."));
-    expect(TIMBER_WOODS.catchphrase).toBe("Wood you like to make a deal?");
+    await waitFor(() => expect(screen.getByTestId("merchant-says")).toHaveTextContent(WALTER_WALL.thanks));
   });
 });

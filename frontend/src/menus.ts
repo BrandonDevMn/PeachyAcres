@@ -6,7 +6,7 @@ import type { Woodland } from "@shared/woodlands";
 // Every page, its name, picture and parent: docs/ux/app-shell.md (SHELL-1, SHELL-6). Pages the
 // launcher opens have no parent; deep pages go Back to theirs.
 
-export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "timber" | "marnie" | "news" | "relationships" | "community" | "mailbox" | "calendar" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "solitaire" | "hay-there" | "dogs" | "guilds" | "guild" | "guild-member" | "library" | "library-topic" | "battle" | "inventory" | "profile" | "settings" | "farmers" | "info" | "dice" | "life-counter";
+export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "marnie" | "news" | "relationships" | "community" | "mailbox" | "calendar" | "workbench" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "solitaire" | "hay-there" | "dogs" | "guilds" | "guild" | "guild-member" | "library" | "library-topic" | "battle" | "inventory" | "profile" | "settings" | "farmers" | "info" | "dice" | "life-counter";
 
 export interface PageConfig {
   /** The title in the top bar. */
@@ -33,7 +33,6 @@ export const PAGES: Record<Page, PageConfig> = {
   gill: { name: "Off the Hook", tagline: "Fishmonger", iconSrc: shopIcon("gill") },
   rocky: { name: "Rock Bottom", tagline: "Rocks & jewels", iconSrc: shopIcon("rocky") },
   petunia: { name: "Seed You Later", tagline: "Seeds & crops", iconSrc: shopIcon("petunia") },
-  timber: { name: "Knock on Wood", tagline: "Lumber yard", iconSrc: shopIcon("timber") },
   marnie: { name: "Bone to Pick", tagline: "Monster keepsakes", iconSrc: shopIcon("marnie") },
   community: { name: "All Together Now", tagline: "Community center", iconSrc: shopIcon("bonnie") }, // docs/design/community.md
   walter: { name: "Nailed It", tagline: "Carpenter", iconSrc: shopIcon("walter") }, // docs/design/animals.md
@@ -48,6 +47,7 @@ export const PAGES: Record<Page, PageConfig> = {
   barns: { name: "Barns", iconSrc: menuIcon("barns") }, // docs/design/animals.md
   coops: { name: "Coops", iconSrc: menuIcon("coops") }, // docs/design/animals.md
   dogs: { name: "Kennels", iconSrc: menuIcon("kennels") }, // docs/design/dogs.md
+  workbench: { name: "Workbench", iconSrc: menuIcon("workbench") }, // docs/ux/workbench.md
   inventory: { name: "Bag", iconSrc: menuIcon("inventory") },
   profile: { name: "Profile", iconSrc: menuIcon("profile") },
   relationships: { name: "Relationships", iconSrc: menuIcon("relationships") }, // docs/design/news-board.md
@@ -107,7 +107,6 @@ export const TOWN_BIOS: Record<string, string> = {
   gill: "A jolly, slightly fish-smelling merchant who buys anything with fins. Gill claims to have caught a fish bigger than the town hall, though the story gets longer every time he tells it. Nobody knows what he does with all the fish he buys, and nobody really wants to ask.",
   rocky: "An eccentric geologist who insists every rock has feelings. He buys stone and precious jewels, keeps a pet pebble named Gerald, and gets unreasonably excited about shiny objects.",
   petunia: "A cheerful, eccentric gardener who sells seeds and buys freshly harvested crops. Petunia talks to her plants, gives her pumpkins names, and insists that gossip helps vegetables grow faster. She has a suspicious amount of dirt in her pockets and considers Winter a personal insult.",
-  timber: "A burly, good-natured lumberjack who buys wood and unusual woodland discoveries. Timber claims he can identify any tree by licking its bark. He is terrified of squirrels and refuses to explain why.",
   marnie: "A cheerful collector of curious critter keepsakes, Marnie loves the stories behind every find. She insists every bone has a funny story and keeps a tiny sweater knitted from Sasquatch fluff on display. Nobody has the heart to tell her it only has one sleeve.",
   walter: "Walter is a good-natured carpenter who believes anything can be fixed with a hammer, a few nails and a cup of tea. He insists on giving every barn he builds a name and quietly wishes it good luck before leaving. His own garden shed has been under construction for eleven years.",
   daisy: "Daisy is a cheerful livestock dealer who knows every cow in Peachyville by name, birthday and favorite snack. She insists that happy cows produce happier milk and reads them bedtime stories whenever business is slow. Her favorite cow, Pudding, has been employee of the month for six consecutive years.",

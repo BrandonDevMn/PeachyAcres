@@ -12,7 +12,7 @@ import Sheet from "./Sheet";
 // The server sends the items; this shows them in categories (Gold is in the HUD), and tapping
 // one tells what the game knows about it.
 
-const BUYER_NAME = { gill: "Gill", rocky: "Rocky", petunia: "Petunia", timber: "Timber", marnie: "Marnie", daisy: "Daisy" } as const;
+const BUYER_NAME = { gill: "Gill", rocky: "Rocky", petunia: "Petunia", walter: "Walter", marnie: "Marnie", daisy: "Daisy" } as const;
 
 export default function InventoryGrid({
   initialItems = null,

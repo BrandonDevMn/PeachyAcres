@@ -32,8 +32,8 @@ describe("TOWN-2: Rocky's prices", () => {
 
 describe("TOWN-2, TOWN-5: what they sell", () => {
   it("TOWN-7: free starters, and every tier of the tool at its price", () => {
-    expect(STARTERS).toEqual({ gill: "fishing-pole", rocky: "pickaxe", petunia: "watering-can", timber: "axe", marnie: "sword", daisy: "milk-pail" }); // timber: docs/design/town.md; marnie: docs/design/town.md; daisy: docs/design/animals.md
-    expect(stockFor("timber", "winturr")).toEqual([
+    expect(STARTERS).toEqual({ gill: "fishing-pole", rocky: "pickaxe", petunia: "watering-can", walter: "axe", marnie: "sword", daisy: "milk-pail" }); // timber: docs/design/town.md; marnie: docs/design/town.md; daisy: docs/design/animals.md
+    expect(stockFor("walter", "winturr")).toEqual([
       { itemId: "axe", price: 0 },
       { itemId: "stone-axe", price: 100 },
       { itemId: "iron-axe", price: 250 },
@@ -42,7 +42,7 @@ describe("TOWN-2, TOWN-5: what they sell", () => {
     ]);
     expect(MERCHANTS.marnie).toEqual({ bone: 15, "serpent-scale": 15, "tuft-of-fur": 15 }); // docs/design/town.md
     expect(stockFor("marnie", "sprong")).toEqual([{ itemId: "sword", price: 0 }, ...better("sword")]); // docs/design/town.md
-    expect(MERCHANTS.timber).toEqual({ "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 });
+    expect(MERCHANTS.walter).toEqual({ "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 });
     expect(stockFor("gill", "sprong")).toEqual([
       { itemId: "fishing-pole", price: 0 },
       { itemId: "stone-fishing-pole", price: 100 },

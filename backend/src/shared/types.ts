@@ -446,6 +446,7 @@ export type ErrorCode =
   | "hand_over" // docs/design/casino.md
   | "game_over" // docs/design/casino.md
   | "too_many_bales" // docs/design/hay-there.md
+  | "no_workbench" // docs/design/crafting.md
   | "no_bed"
   | "no_dogs" // docs/design/dogs.md
   | "already_went" // docs/design/dogs.md
@@ -1073,5 +1074,40 @@ export interface JobDeliveryRequest {
 }
 export interface JobDoneResponse extends JobsResponse {
   goldEarned: number;
+  items: import("./items").InventoryItem[];
+}
+
+// The workbench, docs/design/crafting.md.
+
+/** What a craft or the workbench takes, by item. */
+export type CraftCost = Partial<Record<"oak-wood" | "stone" | "gold", number>>;
+
+export interface RecipeView {
+  /** What it makes, one of; also the recipe's name in a request. */
+  itemId: import("./items").ItemId;
+  needs: CraftCost;
+  energy: number;
+}
+
+/** GET /api/v1/me/workbench. */
+export interface WorkbenchResponse {
+  built: boolean;
+  /** What Walter asks for one. */
+  cost: CraftCost;
+  recipes: RecipeView[];
+}
+
+/** POST /api/v1/me/workbench: Walter builds it. */
+export interface WorkbenchBuildResponse extends WorkbenchResponse {
+  items: import("./items").InventoryItem[];
+}
+
+/** POST /api/v1/me/workbench/crafts. */
+export interface CraftRequest {
+  itemId: import("./items").ItemId;
+}
+export interface CraftResponse extends ToolsAfter {
+  itemId: import("./items").ItemId;
+  stats: PlayerStats;
   items: import("./items").InventoryItem[];
 }

@@ -1,4 +1,6 @@
-// Walter Wall, docs/design/animals.md. Every line is the user's (2026-12-19);
+import type { Merchant } from "./merchants";
+
+// Walter Wall, docs/design/animals.md and town.md. Every line of WALTER_SAYS is the user's (2026-12-19);
 // change the spec before changing the wording.
 
 export const WALTER_SAYS = {
@@ -8,3 +10,21 @@ export const WALTER_SAYS = {
   built: "Nailed it! Your new barn is ready. I've already wished it good luck!",
   short: "We're a few planks short of a barn, I'm afraid. Come back when you've gathered a bit more!",
 } as const;
+
+/**
+ * Walter as a shop: he took over the lumber yard (TOWN-2). These lines are plain facts, waiting for the
+ * user's own words (docs/handoff.md).
+ */
+export const WALTER_WALL: Merchant = {
+  id: "walter",
+  name: WALTER_SAYS.name,
+  portrait: "walter",
+  tagline: "Builds barns, buys wood",
+  greetings: WALTER_SAYS.greetings,
+  catchphrase: "Sold. Here's your Gold.",
+  empty: "You have no wood or woodland finds to sell.",
+  listLabel: "Your wood and finds",
+  thanks: "Here's your axe.",
+};
+/** After he builds a workbench: a plain fact too, until the user's words come. */
+export const WORKBENCH_BUILT = "Your workbench is ready. You'll find it at your farm.";

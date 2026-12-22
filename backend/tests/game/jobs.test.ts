@@ -8,8 +8,8 @@ import { picks } from "../helpers/session";
 
 describe("NEWS-2: a job", () => {
   it("wood, Trout, stone, in turn, from anyone in town, repeats allowed", () => {
-    expect(TOWNSPEOPLE).toHaveLength(11);
-    expect(newJobs(0, 0, picks(0, 10, 0))).toEqual([
+    expect(TOWNSPEOPLE).toHaveLength(10);
+    expect(newJobs(0, 0, picks(0, 9, 0))).toEqual([
       { number: 0, person: "gill", itemId: "oak-wood", quantity: 10, pay: 40 },
       { number: 1, person: "paige", itemId: "trout", quantity: 10, pay: 100 },
       { number: 2, person: "gill", itemId: "stone", quantity: 10, pay: 40 },

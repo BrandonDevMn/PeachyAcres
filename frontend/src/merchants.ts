@@ -1,10 +1,10 @@
 import type { PersonIcon } from "./icons";
 
 // The town's buyers as the app shows them: Gill Netter (docs/design/town.md) and Rocky Rhodes (docs/design/town.md).
-// Their prices come from the server; these are their words.
+// Walter Wall is in carpenter.ts. Their prices come from the server; these are their words.
 
 export interface Merchant {
-  id: "gill" | "rocky" | "petunia" | "timber" | "marnie" | "daisy";
+  id: "gill" | "rocky" | "petunia" | "walter" | "marnie" | "daisy";
   name: string;
   portrait: PersonIcon;
   /** What they do, under their name (docs/ux/town-screens.md; the same words as Peachyville's rows). */
@@ -71,24 +71,6 @@ export const PETUNIA_POTTS: Merchant = {
   listLabel: "Your crops",
   thanks: "Lettuce do business!",
   winturr: "Winter. Ugh. Don't get me started. Come back in Spring!",
-};
-
-// Timber Woods, docs/design/town.md. Greetings and lines: drafts the user kept.
-export const TIMBER_WOODS: Merchant = {
-  id: "timber",
-  name: "Timber Woods",
-  portrait: "timber",
-  tagline: "Buys wood and woodland finds",
-  greetings: [
-    "This bark tastes like oak. Trust me, I'd know.",
-    "Did you hear that rustle? Was that a squirrel? Don't tell me if it was.",
-    "Nothing beats the smell of fresh-cut wood. Except maybe syrup.",
-    "Bring me anything from the woods. Except squirrels.",
-  ],
-  catchphrase: "Wood you like to make a deal?",
-  empty: "Nothing from the woods yet? Grab an axe and get chopping!",
-  listLabel: "Your wood and finds",
-  thanks: "There you go! Swing from the hips.",
 };
 
 // Marnie Trinkett, docs/design/town.md. Her words are the user's CONTENT.json.

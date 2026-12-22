@@ -166,7 +166,7 @@ describe("BAG-3: categories", () => {
     const lines = Object.fromEntries(ITEMS.filter((i) => i.id !== "gold").map((i) => [i.id, [CATEGORY_NAME[categoryOf(i.id)!], originOf(i.id)]]));
     expect(lines).toEqual({
       "fishing-pole": ["Tools", "From Gill Netter"],
-      "stone-fishing-pole": ["Tools", "From Gill Netter"],
+      "stone-fishing-pole": ["Tools", "From Gill Netter, or made at your workbench"],
       "iron-fishing-pole": ["Tools", "From Gill Netter"],
       "gold-fishing-pole": ["Tools", "From Gill Netter"],
       "diamond-fishing-pole": ["Tools", "From Gill Netter"],
@@ -176,7 +176,7 @@ describe("BAG-3: categories", () => {
       "pumpkin-perch": ["Fish", "Caught at Tumbleleaf Pond in Fall"],
       "frostbite-flounder": ["Fish", "Caught at Shiverdeep Pond in Winter"],
       pickaxe: ["Tools", "From Rocky Rhodes"],
-      "stone-pickaxe": ["Tools", "From Rocky Rhodes"],
+      "stone-pickaxe": ["Tools", "From Rocky Rhodes, or made at your workbench"],
       "iron-pickaxe": ["Tools", "From Rocky Rhodes"],
       "gold-pickaxe": ["Tools", "From Rocky Rhodes"],
       "diamond-pickaxe": ["Tools", "From Rocky Rhodes"],
@@ -186,18 +186,18 @@ describe("BAG-3: categories", () => {
       amberleaf: ["Stone and jewels", expect.stringMatching(/^Found in .* Tunnel in Fall$/)],
       "frost-sapphire": ["Stone and jewels", expect.stringMatching(/^Found in .* Tunnel in Winter$/)],
       "watering-can": ["Tools", "From Petunia Potts"],
-      "stone-watering-can": ["Tools", "From Petunia Potts"],
+      "stone-watering-can": ["Tools", "From Petunia Potts, or made at your workbench"],
       "iron-watering-can": ["Tools", "From Petunia Potts"],
       "gold-watering-can": ["Tools", "From Petunia Potts"],
       "diamond-watering-can": ["Tools", "From Petunia Potts"],
       "strawberry-seeds": ["Seeds", "Petunia sells these in Spring"],
-      axe: ["Tools", "From Timber Woods"],
-      "stone-axe": ["Tools", "From Timber Woods"],
-      "iron-axe": ["Tools", "From Timber Woods"],
-      "gold-axe": ["Tools", "From Timber Woods"],
-      "diamond-axe": ["Tools", "From Timber Woods"],
+      axe: ["Tools", "From Walter Wall"],
+      "stone-axe": ["Tools", "From Walter Wall, or made at your workbench"],
+      "iron-axe": ["Tools", "From Walter Wall"],
+      "gold-axe": ["Tools", "From Walter Wall"],
+      "diamond-axe": ["Tools", "From Walter Wall"],
       sword: ["Tools", "From Marnie Trinkett"], // docs/design/town.md
-      "stone-sword": ["Tools", "From Marnie Trinkett"],
+      "stone-sword": ["Tools", "From Marnie Trinkett, or made at your workbench"],
       "iron-sword": ["Tools", "From Marnie Trinkett"],
       "gold-sword": ["Tools", "From Marnie Trinkett"],
       "diamond-sword": ["Tools", "From Marnie Trinkett"],
@@ -211,7 +211,7 @@ describe("BAG-3: categories", () => {
       "tuft-of-fur": ["Keepsakes", "From Sasquatch in the woods"],
       // docs/design/animals.md.
       "milk-pail": ["Tools", "From Daisy Grazer"],
-      "stone-milk-pail": ["Tools", "From Daisy Grazer"],
+      "stone-milk-pail": ["Tools", "From Daisy Grazer, or made at your workbench"],
       "iron-milk-pail": ["Tools", "From Daisy Grazer"],
       "gold-milk-pail": ["Tools", "From Daisy Grazer"],
       "diamond-milk-pail": ["Tools", "From Daisy Grazer"],
@@ -225,7 +225,7 @@ describe("BAG-3: categories", () => {
       pumpkin: ["Crops", "Grows in Fall"],
     });
     expect([buyerOf("trout"), buyerOf("stone"), buyerOf("peach"), buyerOf("pickaxe"), buyerOf("peach-seeds")]).toEqual(["gill", "rocky", "petunia", null, null]);
-    expect([buyerOf("oak-wood"), buyerOf("royal-acorn"), buyerOf("axe")]).toEqual(["timber", "timber", null]);
+    expect([buyerOf("oak-wood"), buyerOf("royal-acorn"), buyerOf("axe")]).toEqual(["walter", "walter", null]);
     expect(buyerOf("bone")).toBe("marnie"); // docs/design/town.md
   });
 });

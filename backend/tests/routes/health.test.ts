@@ -58,6 +58,7 @@ describe("BE-13: test database", () => {
       "tools", // docs/design/skills.md
       "town_hearts", // docs/design/news-board.md
       "troughs", // docs/design/animals.md
+      "workbenches", // docs/design/crafting.md
     ]);
   });
 });

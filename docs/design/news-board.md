@@ -16,8 +16,8 @@ Gold and hearts, and what changed in the game.
 
 - **NEWS-2** A job is one townsperson asking for `balance.jobs.quantity` of one item. Each player has
   their own jobs. The item goes in turn: Oak Wood, Trout, Stone, then Oak Wood again. The person is
-  any of the 11, at random each time: one person can have several jobs at once, and people with full
-  hearts still ask.
+  any of the 10, at random each time: one person can have several jobs at once, and people with full
+  hearts still ask. A stored job from `timber` is Walter's.
 - **NEWS-3** On each new game day, expired jobs go, and then the board fills up to
   `balance.jobs.onBoard`. A job finished today is replaced tomorrow, not at once. The board fills on
   the first read of the day (no timers), once even if two reads arrive together.
@@ -32,7 +32,7 @@ Gold and hearts, and what changed in the game.
 
 - **NEWS-6** Each townsperson has 0 to `balance.jobs.maxHearts` hearts. They never go down. A job for
   someone with full hearts still pays Gold. Hearts do nothing else yet.
-- **NEWS-7** Relationships, a tile in the launcher's You section, lists all 11 townspeople in the
+- **NEWS-7** Relationships, a tile in the launcher's You section, lists all 10 townspeople in the
   town's order: picture, name, place and a row of hearts, filled and empty.
 
 ## Updates

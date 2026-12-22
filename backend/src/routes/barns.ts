@@ -167,7 +167,7 @@ function view(k: Kind, farm: Farm): Record<string, unknown> {
   };
 }
 
-async function backpack(c: Context<AuthEnv>, farmId: string) {
+export async function backpack(c: Context<AuthEnv>, farmId: string) {
   const { results } = await c.env.DB.prepare("select item_id as itemId, quantity from inventory where farm_id = ?").bind(farmId).all<{ itemId: string; quantity: number }>();
   return inventoryView(results);
 }
@@ -183,14 +183,14 @@ async function body<T>(c: Context<AuthEnv>): Promise<T | null> {
 const isOwned = (n: unknown, owned: number): n is number => typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= owned;
 
 /** Take N of an item, only if `when` (a condition on ?1 farm, ?2 mark) holds: delete the last ones, else subtract. */
-function take(c: Context<AuthEnv>, farmId: string, mark: string, itemId: string, n: number, when: string) {
+export function take(c: Context<AuthEnv>, farmId: string, mark: string, itemId: string, n: number, when: string) {
   return [
     c.env.DB.prepare(`delete from inventory where farm_id = ?1 and item_id = ?3 and quantity = ?4 and ${when}`).bind(farmId, mark, itemId, n),
     c.env.DB.prepare(`update inventory set quantity = quantity - ?4 where farm_id = ?1 and item_id = ?3 and quantity > ?4 and ${when}`).bind(farmId, mark, itemId, n),
   ];
 }
 
-const NAMES = { "oak-wood": "Oak Wood", stone: "Stone", gold: "Gold" } as const;
+export const NAMES = { "oak-wood": "Oak Wood", stone: "Stone", gold: "Gold" } as const;
 
 /** docs/design/admin.md: a farm's buildings of this kind as the player sees them, for the admin panel (read-only). */
 export async function buildingsView(c: Context<AuthEnv>, farmId: string, k: Kind): Promise<Record<string, unknown> | null> {

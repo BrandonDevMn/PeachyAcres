@@ -169,8 +169,8 @@ describe("SHELL-14: the launcher", () => {
     expect(within(l).getAllByRole("heading").map((h) => h.textContent)).toEqual(["Activities", "Your farm", "Town", "You", "Miscellaneous"]);
     const tiles = (name: string) => within(within(l).getByRole("region", { name })).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
     expect(tiles("Activities")).toEqual(["Go fishing", "Go mining", "Go foraging"]);
-    expect(tiles("Your farm")).toEqual(["Farm", "Plots", "Barns", "Coops", "Kennels", "Sleep", "Mail", "Calendar"]);
-    expect(tiles("Town")).toEqual(["Off the Hook, Fishmonger", "Rock Bottom, Rocks & jewels", "Seed You Later, Seeds & crops", "Knock on Wood, Lumber yard", "Bone to Pick, Monster keepsakes", "All Together Now, Community center", "Nailed It, Carpenter", "The Moo-tique, Farm animals", "The Lucky Peach, Casino", "Join the Club, Guild hall", "Shelf Help, Library", "News Board, Jobs & updates"]);
+    expect(tiles("Your farm")).toEqual(["Farm", "Plots", "Barns", "Coops", "Kennels", "Workbench", "Sleep", "Mail", "Calendar"]);
+    expect(tiles("Town")).toEqual(["Off the Hook, Fishmonger", "Rock Bottom, Rocks & jewels", "Seed You Later, Seeds & crops", "Bone to Pick, Monster keepsakes", "All Together Now, Community center", "Nailed It, Carpenter", "The Moo-tique, Farm animals", "The Lucky Peach, Casino", "Join the Club, Guild hall", "Shelf Help, Library", "News Board, Jobs & updates"]);
     expect(tiles("You")).toEqual(["Profile", "Relationships", "Settings", "Bag", "Share", "Welcome"]);
     expect(tiles("Miscellaneous")).toEqual(["Dice", "Life Counter"]);
     expect(within(l).getAllByRole("list")[0]!.className).toContain("grid-cols-3");

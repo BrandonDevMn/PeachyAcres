@@ -55,6 +55,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
       env.DB.prepare("insert into town_hearts (farm_id, person, hearts) values (?, 'gill', 3)").bind(farmId),
       env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, 'fishing', 0, 7)").bind(farmId),
       env.DB.prepare("insert into solitaire_games (farm_id, id, created_at) values (?, ?, 0)").bind(farmId, `solitaire-${farmId}`),
+      env.DB.prepare("insert into workbenches (farm_id, id, built_at) values (?, ?, 0)").bind(farmId, `bench-${farmId}`),
       env.DB.prepare("insert into hay_runs (farm_id, id, started_at) values (?, ?, 0)").bind(farmId, `hay-${farmId}`),
       env.DB.prepare("insert into chickens (id, farm_id, coop, nest, name, created_at) values (?, ?, 1, 1, 'Nugget', 0)").bind(`hen-${farmId}`, farmId),
     ]);
@@ -70,7 +71,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   return { cookie, farmId, userName, farmName: farmName.name };
 }
 
-const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "solitaire_games", "hay_runs", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts", "stages", "tools", "tool_picks"] as const;
+const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "solitaire_games", "hay_runs", "workbenches", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts", "stages", "tools", "tool_picks"] as const;
 
 /** Every row of a player's, in every table that has one. */
 async function rowsOf(farmId: string) {
@@ -132,6 +133,13 @@ const CASES: Case[] = [
   { method: "GET", path: "/api/v1/me/timber", a: "full" },
   { method: "POST", path: "/api/v1/me/timber/sales", a: "full", body: () => ({ itemId: "oak-wood", quantity: 1 }) },
   { method: "POST", path: "/api/v1/me/timber/purchases", a: "full", body: () => ({ itemId: "axe" }) },
+  { method: "GET", path: "/api/v1/me/walter", a: "full" },
+  { method: "POST", path: "/api/v1/me/walter/sales", a: "full", body: () => ({ itemId: "oak-wood", quantity: 1 }) },
+  { method: "POST", path: "/api/v1/me/walter/purchases", a: "full", body: () => ({ itemId: "axe" }) },
+  // docs/design/crafting.md: only A's own workbench, materials and energy.
+  { method: "GET", path: "/api/v1/me/workbench", a: "full" },
+  { method: "POST", path: "/api/v1/me/workbench", a: "full" },
+  { method: "POST", path: "/api/v1/me/workbench/crafts", a: "full", body: () => ({ itemId: "stone-pickaxe" }) },
   // docs/design/town.md.
   { method: "GET", path: "/api/v1/me/marnie", a: "full" },
   { method: "POST", path: "/api/v1/me/marnie/sales", a: "full", body: () => ({ itemId: "bone", quantity: 1 }) },

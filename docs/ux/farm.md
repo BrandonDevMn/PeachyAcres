@@ -37,7 +37,7 @@ actions when the page has them, the page's complete content, and an add or buy c
 - **FARMUI-8** The farm's card is below the banner: its picture and name, each with a pencil (PLAYER-8).
   Below it are the farm stats: “Day {n} on the farm” (day count + 1), plots owned, barns and cows,
   coops and chickens, and dogs. A stat the game could not read is omitted.
-- **FARMUI-9** Plots, Barns, Coops, Kennels, Mailbox, Calendar and Sleep remain their own launcher tiles; the
+- **FARMUI-9** Plots, Barns, Coops, Kennels, Workbench, Mailbox, Calendar and Sleep remain their own launcher tiles; the
   farm profile does not duplicate them as navigation rows.
 
 ## Plots page

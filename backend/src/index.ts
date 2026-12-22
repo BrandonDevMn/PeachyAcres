@@ -30,6 +30,7 @@ import { casinoRoutes } from "./routes/casino";
 import { dogRoutes } from "./routes/dogs";
 import { guildRoutes } from "./routes/guilds";
 import { jobRoutes } from "./routes/jobs";
+import { workbenchRoutes } from "./routes/workbench";
 import { BUILD_INFO } from "./shared/build-info";
 import type { HealthResponse, SignedInResponse } from "./shared/types";
 
@@ -114,7 +115,9 @@ export function createApp(
   me.route("/petunia", merchantRoutes("petunia"));
   me.route("/mining", miningRoutes(randomInt, battleInt, now));
   me.route("/battle", battleRoutes(now, battleInt)); // docs/design/combat.md
-  me.route("/timber", merchantRoutes("timber")); // docs/design/town.md
+  me.route("/walter", merchantRoutes("walter")); // docs/design/town.md
+  me.route("/timber", merchantRoutes("walter")); // BE-7: pages from before Walter took over the lumber yard
+  me.route("/workbench", workbenchRoutes(now)); // docs/design/crafting.md
   me.route("/marnie", merchantRoutes("marnie")); // docs/design/town.md
   me.route("/foraging", foragingRoutes(randomInt, battleInt, now)); // docs/design/gathering.md
   me.route("/community", communityRoutes(now)); // docs/design/community.md

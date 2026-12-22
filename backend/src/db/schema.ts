@@ -456,3 +456,13 @@ export const toolPicks = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.farmId, t.kind] })],
 );
+
+// The workbench, docs/design/crafting.md and migrations/0029_workbenches.sql.
+export const workbenches = sqliteTable("workbenches", {
+  farmId: text("farm_id")
+    .primaryKey()
+    .references(() => farms.id),
+  id: text("id").notNull(),
+  builtAt: integer("built_at").notNull(),
+  craftMark: text("craft_mark"),
+});

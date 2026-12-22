@@ -50,7 +50,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   picture over the name. Town tiles add a little text under it (TOWN-1) and are read as "Nailed It,
   Carpenter". Tiles in a row are the same height. Five sections with headings, in this order:
   - **Activities:** Go fishing, Go mining, Go foraging (each opens this season's place);
-  - **Your farm:** Farm, Plots, Barns, Coops, Kennels (the Dogs page), Sleep (its own page, SLEEPUI-1), Mail,
+  - **Your farm:** Farm, Plots, Barns, Coops, Kennels (the Dogs page), Workbench (CRAFTUI-1), Sleep (its own page, SLEEPUI-1), Mail,
     Calendar (CAL-1);
   - **Town:** the places in the town's order (TOWN-1), then the News Board;
   - **You:** Profile, Relationships (NEWS-7), Settings, Bag, Share (ACCOUNT-15; it opens no page),

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { BarnScreen, BarnsScreen } from "../src/components/BarnsScreen";
 import CarpenterScreen from "../src/components/CarpenterScreen";
-import { WALTER_SAYS } from "../src/carpenter";
+import { WALTER_SAYS, WALTER_WALL, WORKBENCH_BUILT } from "../src/carpenter";
 import { ALL_ICONS } from "../src/icons";
 import { TOWN_BIOS, barnMenu } from "../src/menus";
 import { plotsOf } from "./helpers/fakePlots";
@@ -20,10 +20,12 @@ afterEach(() => vi.unstubAllGlobals());
 const cost = (n: number) => ({ "oak-wood": 100 * 2 ** (n - 1), stone: 100 * 2 ** (n - 1), gold: 100 * 2 ** (n - 1) });
 const barn = (n: number) => ({ barn: n, stalls: [null, null, null, null], trough: 0 });
 
-type Fake = { barns?: number; items?: Record<string, number>; build?: "ok" | "409" | "fail"; barnsFail?: boolean };
+const BENCH = { "oak-wood": 25, stone: 25, gold: 25 };
+type Fake = { bench?: boolean; barns?: number; items?: Record<string, number>; build?: "ok" | "409" | "fail"; barnsFail?: boolean };
 
 function server(fake: Fake = {}) {
   let owned = fake.barns ?? 0;
+  let bench = fake.bench ?? false;
   let items = { ...(fake.items ?? {}) };
   const bag = () => Object.entries(items).filter(([, q]) => q > 0).map(([itemId, quantity]) => ({ itemId, quantity }));
   const posts: unknown[] = [];
@@ -37,6 +39,18 @@ function server(fake: Fake = {}) {
     if (url === "/api/v1/me/mail") return Response.json({ letters: [] });
     if (url === "/api/v1/me/battle") return Response.json({ battle: null });
     if (url === "/api/v1/me/coops") return Response.json({ coops: [], nextCost: cost(1) }); // docs/design/animals.md
+    if (url === "/api/v1/me/walter") return Response.json({ prices: [{ itemId: "oak-wood", price: 2 }], stock: [{ itemId: "axe", price: 0 }] }); // docs/design/town.md
+    if (url === "/api/v1/me/workbench" && !init?.method) return Response.json({ built: bench, cost: BENCH, recipes: [] });
+    if (url === "/api/v1/me/workbench") {
+      for (const [k, v] of Object.entries(BENCH)) items[k] = (items[k] ?? 0) - v;
+      bench = true;
+      return Response.json({ built: true, cost: BENCH, recipes: [], items: bag() }, { status: 201 });
+    }
+    if (url === "/api/v1/me/walter/sales") {
+      const sale = JSON.parse(String(init!.body)) as { itemId: string; quantity: number };
+      items[sale.itemId]! -= sale.quantity;
+      return Response.json({ ...sale, goldEarned: 2 * sale.quantity, items: bag() });
+    }
     if (url === "/api/v1/me/dogs") return Response.json(fakeKennels([])); // docs/design/dogs.md
     if (url === "/api/v1/me/barns" && !init?.method) {
       if (fake.barnsFail) return Promise.reject(new Error("down"));
@@ -64,14 +78,14 @@ describe("ANIMAL-1, ANIMAL-10: Walter Wall", () => {
     server({ items: ENOUGH });
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
-    const tile = (await townTiles())[6]!;
+    const tile = (await townTiles())[5]!;
     expect(tile).toHaveAccessibleName("Nailed It, Carpenter");
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/shop-walter.png");
     await userEvent.click(tile);
     const bar = screen.getByRole("banner");
     expect(within(bar).getByRole("heading", { name: "Nailed It" })).toBeInTheDocument();
     expect(await screen.findByRole("img", { name: "Walter Wall" })).toBeInTheDocument(); // TOWNUI-2: the person on the card
-    expect(WALTER_SAYS.greetings).toContain((await screen.findByTestId("walter-says")).textContent);
+    expect(WALTER_SAYS.greetings).toContain((await screen.findByTestId("merchant-says")).textContent);
     expect(TOWN_BIOS.walter).toContain("eleven years");
     expect(ALL_ICONS).toEqual(expect.arrayContaining(["person-walter", "menu-barns", "barn-stall", "barn-trough"]));
   });
@@ -82,7 +96,7 @@ describe("ANIMAL-1, ANIMAL-10: Walter Wall", () => {
     const { posts } = server({ items: ENOUGH });
     render(<CarpenterScreen onOffline={() => {}} onToast={toast} onItems={items} random={() => 0} />);
     expect(screen.getByRole("status")).toHaveTextContent("Walter is sharpening his pencil…");
-    expect(await screen.findByTestId("walter-says")).toHaveTextContent(WALTER_SAYS.greetings[0]);
+    expect(await screen.findByTestId("merchant-says")).toHaveTextContent(WALTER_SAYS.greetings[0]);
     const costs = within(screen.getByRole("list", { name: "Barn cost" })).getAllByRole("listitem").map((li) => li.textContent);
     expect(costs).toEqual(["100 Oak WoodYou have 150", "100 StoneYou have 100", "100 GoldYou have 120"]);
     await userEvent.click(screen.getByRole("button", { name: "Build Barn 1" }));
@@ -99,9 +113,9 @@ describe("ANIMAL-1, ANIMAL-10: Walter Wall", () => {
   });
 
   it("short of something: greyed, says what's missing, and his short line", async () => {
-    server({ items: { "oak-wood": 100, stone: 60 } });
+    server({ items: { "oak-wood": 100, stone: 60 }, bench: true });
     render(<CarpenterScreen onOffline={() => {}} />);
-    expect(await screen.findByTestId("walter-says")).toHaveTextContent(WALTER_SAYS.short);
+    expect(await screen.findByTestId("merchant-says")).toHaveTextContent(WALTER_SAYS.short);
     expect(screen.getByRole("button", { name: "Build Barn 1" })).toBeDisabled();
     const costs = within(screen.getByRole("list", { name: "Barn cost" })).getAllByRole("listitem").map((li) => li.textContent);
     expect(costs).toEqual(["100 Oak WoodYou have 100", "100 StoneYou need 40 more", "100 GoldYou need 100 more"]);
@@ -131,6 +145,36 @@ describe("ANIMAL-1, ANIMAL-10: Walter Wall", () => {
     server({ barnsFail: true });
     render(<CarpenterScreen onOffline={offline2} />);
     await waitFor(() => expect(offline2).toHaveBeenCalled());
+  });
+});
+
+describe("CRAFT-1, TOWN-2, TOWNUI-7: Walter's workbench and lumber yard", () => {
+  it("builds a workbench once, after asking, and then stops offering it", async () => {
+    const toast = vi.fn();
+    server({ items: ENOUGH });
+    render(<CarpenterScreen onOffline={() => {}} onToast={toast} />);
+    expect((await screen.findAllByRole("heading", { level: 2 })).map((h) => h.textContent)).toEqual(["Build Workbench", "Build Barn 1", "Build Coop 1", "Build Kennel 1"]);
+    await userEvent.click(screen.getByRole("button", { name: "Build Workbench" }));
+    const sheet = screen.getByRole("dialog", { name: "Build Workbench?" });
+    expect(sheet).toHaveTextContent("Build Workbench for 25 Oak Wood, 25 Stone and 25 Gold?");
+    await userEvent.click(within(sheet).getByRole("button", { name: "Build" }));
+    expect(await screen.findByText(WORKBENCH_BUILT)).toBeInTheDocument();
+    expect(toast).toHaveBeenCalledWith({ icon: "/icons/menu-workbench.png", text: "Workbench built" });
+    expect(screen.queryByRole("heading", { name: "Build Workbench" })).not.toBeInTheDocument();
+  });
+
+  it("buys wood on his Sell tab, and the builds know at once", async () => {
+    server({ items: ENOUGH });
+    render(<CarpenterScreen onOffline={() => {}} />);
+    await userEvent.click(await screen.findByRole("tab", { name: "Sell" }));
+    const all = await screen.findByRole("button", { name: "All Oak Wood" });
+    await waitFor(() => expect(all).toBeEnabled());
+    await userEvent.click(all);
+    await userEvent.click(screen.getByRole("button", { name: "Sell 150 for 300 Gold" }));
+    expect(await screen.findByText(WALTER_WALL.empty)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab", { name: "Buy" }));
+    expect(screen.getByRole("button", { name: "Build Workbench" })).toBeDisabled();
+    expect(within(screen.getByRole("list", { name: "Workbench cost" })).getByText("You need 25 more")).toBeInTheDocument();
   });
 });
 

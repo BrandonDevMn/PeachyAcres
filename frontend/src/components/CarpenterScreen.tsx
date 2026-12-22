@@ -1,17 +1,18 @@
 import { type InventoryItem, itemName } from "@shared/items";
 import type { BarnsResponse, CoopsResponse } from "@shared/types";
 import { useEffect, useState } from "react";
-import { buildBarn, buildCoop, buildKennel, getBarns, getCoops, getDogs, getInventory } from "../api";
+import { buildBarn, buildCoop, buildKennel, buildWorkbench, getBarns, getCoops, getDogs, getInventory, getWorkbench } from "../api";
 import { DOGS_SAY } from "../dogs";
-import { WALTER_SAYS } from "../carpenter";
+import { WALTER_SAYS, WALTER_WALL, WORKBENCH_BUILT } from "../carpenter";
 import { itemIcon, menuIcon } from "../icons";
+import { remember } from "../known";
 import ConfirmDialog from "./ConfirmDialog";
+import MerchantScreen, { type ShopDesk } from "./MerchantScreen";
 import type { Toast } from "./Toasts";
-import TownPage from "./TownPage";
 
-// Walter Wall builds barns (docs/design/animals.md), coops (050-chicken-
-// coops.md) and kennels (dogs.md): his line, then the next of each with what it costs and
-// what you have; Build asks first. The server decides everything.
+// Walter Wall's shop (docs/design/town.md): his axes and what he buys, like any shop, and under the
+// axes the workbench (crafting.md), barns, coops (animals.md) and kennels (dogs.md): the next of each
+// with what it costs and what you have; Build asks first. The server decides everything.
 
 type CostItem = "oak-wood" | "stone" | "gold";
 type Cost = Partial<Record<CostItem, number>>;
@@ -20,6 +21,8 @@ const THREE: readonly CostItem[] = ["oak-wood", "stone", "gold"];
 /** The things Walter builds, all from the same three things. */
 const BUILDS: readonly {
   Single: string;
+  /** Built once and never again, so it has no number (CRAFT-1). */
+  once?: true;
   about: string;
   /** His own words about it. */
   says?: string;
@@ -28,11 +31,16 @@ const BUILDS: readonly {
   read: () => Promise<{ owned: number; next: Cost }>;
   build: (n: number) => Promise<{ kind: "built" | "done"; answer: { items: InventoryItem[] } } | { kind: "refused"; message: string }>;
 }[] = [
+  { Single: "Workbench", once: true, about: "Make your own tools at your farm", icon: menuIcon("workbench"), built: WORKBENCH_BUILT, read: async () => { const w = remember("workbench", await getWorkbench()); return { owned: w.built ? 1 : 0, next: w.cost }; }, build: buildWorkbench },
   { Single: "Barn", about: "4 stalls and a feeding trough", icon: menuIcon("barns"), read: async () => { const b: BarnsResponse = await getBarns(); return { owned: b.barns.length, next: b.nextCost }; }, build: buildBarn },
   { Single: "Coop", about: "4 nest boxes and a feeding trough", icon: menuIcon("coops"), read: async () => { const c: CoopsResponse = await getCoops(); return { owned: c.coops.length, next: c.nextCost }; }, build: buildCoop },
   // docs/design/dogs.md: Walter's words are the user's.
   { Single: "Kennel", about: "4 dogs and a feeding trough", says: DOGS_SAY.walterShop, icon: menuIcon("kennels"), built: DOGS_SAY.walterBuilt, read: async () => { const d = await getDogs(); return { owned: d.kennels.length, next: d.nextCost }; }, build: buildKennel },
 ];
+interface Owned {
+  owned: number;
+  next: Cost;
+}
 const n = (x: number) => x.toLocaleString("en-US");
 /** "a, b and c". */
 const and = (parts: string[]) => (parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`);
@@ -48,31 +56,24 @@ export default function CarpenterScreen({
   onToast?: (toast: Toast) => void;
   random?: () => number;
 }) {
-  const [owned, setOwned] = useState<{ owned: number; next: Cost }[] | null>(null);
-  const [items, setItems] = useState<InventoryItem[] | null>(null);
-  const [said, setSaid] = useState<string | null>(null);
+  const [owned, setOwned] = useState<Owned[] | null>(null);
+  const [first, setFirst] = useState<InventoryItem[] | null>(null);
   const [asking, setAsking] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
-  const [greeting] = useState(() => WALTER_SAYS.greetings[Math.floor(random() * WALTER_SAYS.greetings.length)]!);
 
-  const load = () =>
-    Promise.all([Promise.all(BUILDS.map((k) => k.read())), getInventory()])
-      .then(([o, i]) => {
-        setOwned(o);
-        setItems(i);
-      })
-      .catch(onOffline);
+  const readBuilds = () => Promise.all(BUILDS.map((k) => k.read()));
 
   useEffect(() => {
-    void load();
+    Promise.all([readBuilds(), getInventory()])
+      .then(([o, i]) => {
+        setOwned(o);
+        setFirst(i);
+      })
+      .catch(onOffline);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- loads once on open
   }, []);
 
-  useEffect(() => {
-    if (items) onItems?.(items);
-  }, [items, onItems]);
-
-  if (!owned || !items) {
+  if (!owned || !first) {
     return (
       <p role="status" className="pt-5 text-center text-stone-600">
         Walter is sharpening his pencil…
@@ -80,27 +81,31 @@ export default function CarpenterScreen({
     );
   }
 
-  const have = (id: string) => items.find((i) => i.itemId === id)?.quantity ?? 0;
-  const shortOf = (k: number) => THREE.some((id) => have(id) < (owned[k]!.next[id] ?? 0));
+  const have = (items: InventoryItem[], id: string) => items.find((i) => i.itemId === id)?.quantity ?? 0;
+  const shortOf = (items: InventoryItem[], k: number) => THREE.some((id) => have(items, id) < (owned[k]!.next[id] ?? 0));
+  const onOffer = (k: number) => !(BUILDS[k]!.once && owned[k]!.owned > 0);
   // His short line when nothing can be built yet.
-  const short = owned.every((_, k) => shortOf(k));
+  const short = BUILDS.every((_, k) => !onOffer(k) || shortOf(first, k));
   const primary = "min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
+  const nameOf = (k: number) => (BUILDS[k]!.once ? BUILDS[k]!.Single : `${BUILDS[k]!.Single} ${owned[k]!.owned + 1}`);
 
-  const build = async (k: number) => {
+  const build = async (k: number, desk: ShopDesk) => {
     if (busy) return;
     setBusy(true);
     const kind = BUILDS[k]!;
-    const n = owned[k]!.owned + 1;
+    const name = nameOf(k);
     try {
-      const answer = await kind.build(n);
+      const answer = await kind.build(owned[k]!.owned + 1);
       if (answer.kind === "built" || answer.kind === "done") {
-        setItems(answer.answer.items);
-        setOwned(await Promise.all(BUILDS.map((b) => b.read())));
-        setSaid(kind.built ?? WALTER_SAYS.built);
-        onToast?.({ icon: kind.icon, text: `${kind.Single} ${n} built` });
+        desk.setItems(answer.answer.items);
+        setOwned(await readBuilds());
+        desk.say(kind.built ?? WALTER_SAYS.built);
+        onToast?.({ icon: kind.icon, text: `${name} built` });
       } else {
-        setSaid(WALTER_SAYS.short);
-        await load();
+        desk.say(WALTER_SAYS.short);
+        const [o, i] = await Promise.all([readBuilds(), getInventory()]);
+        setOwned(o);
+        desk.setItems(i);
       }
       setBusy(false);
     } catch {
@@ -108,10 +113,12 @@ export default function CarpenterScreen({
     }
   };
 
-  const builds = (
+  const builds = (desk: ShopDesk) => {
+    const items = desk.items ?? first;
+    return (
     <div className="flex flex-col gap-4">
       {BUILDS.map((kind, k) => {
-        const next = owned[k]!.owned + 1;
+        if (!onOffer(k)) return null;
         const cost = owned[k]!.next;
         return (
           <section key={kind.Single} aria-labelledby={`build-${kind.Single}`} className="flex flex-col gap-3 rounded-2xl bg-card p-3 shadow-sm">
@@ -119,7 +126,7 @@ export default function CarpenterScreen({
               <img src={kind.icon} alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-xl bg-peach-100" />
               <div>
                 <h2 id={`build-${kind.Single}`} className="font-rounded text-lg font-bold">
-                  Build {kind.Single} {next}
+                  Build {nameOf(k)}
                 </h2>
                 <p className="text-sm text-bark/70">{kind.about}</p>
                 {kind.says && <p className="text-sm text-bark/70">{kind.says}</p>}
@@ -128,7 +135,7 @@ export default function CarpenterScreen({
             <ul aria-label={`${kind.Single} cost`} className="flex flex-col gap-2">
               {THREE.map((id) => {
                 const need = cost[id] ?? 0;
-                const got = have(id);
+                const got = have(items, id);
                 return (
                   <li key={id} className="flex items-center gap-3">
                     <img src={itemIcon(id)} alt="" width={32} height={32} className="h-8 w-8 rounded-lg bg-peach-100" />
@@ -142,8 +149,8 @@ export default function CarpenterScreen({
                 );
               })}
             </ul>
-            <button type="button" disabled={shortOf(k) || busy} onClick={() => setAsking(k)} className={primary}>
-              Build {kind.Single} {next}
+            <button type="button" disabled={shortOf(items, k) || busy} onClick={() => setAsking(k)} className={primary}>
+              Build {nameOf(k)}
             </button>
           </section>
         );
@@ -152,20 +159,21 @@ export default function CarpenterScreen({
       {asking !== null && (
         <ConfirmDialog
           tone="normal"
-          title={`Build ${BUILDS[asking]!.Single} ${owned[asking]!.owned + 1}?`}
-          text={`Build ${BUILDS[asking]!.Single} ${owned[asking]!.owned + 1} for ${and(THREE.map((id) => `${n(owned[asking]!.next[id] ?? 0)} ${itemName(id)}`))}?`}
+          title={`Build ${nameOf(asking)}?`}
+          text={`Build ${nameOf(asking)} for ${and(THREE.map((id) => `${n(owned[asking]!.next[id] ?? 0)} ${itemName(id)}`))}?`}
           confirmLabel="Build"
           cancelLabel="Not now"
           onConfirm={() => {
             const k = asking;
             setAsking(null);
-            void build(k);
+            void build(k, desk);
           }}
           onCancel={() => setAsking(null)}
         />
       )}
     </div>
-  );
+    );
+  };
 
-  return <TownPage person="walter" name={WALTER_SAYS.name} line="Carpenter" says={said ?? (short ? WALTER_SAYS.short : greeting)} testId="walter-says" lines={WALTER_SAYS.greetings} onTalk={setSaid} random={random} tabs={[{ name: "Buy", content: builds }]} />;
+  return <MerchantScreen merchant={WALTER_WALL} opening={short ? WALTER_SAYS.short : undefined} onItems={onItems} onOffline={onOffline} onToast={onToast} random={random} more={builds} />;
 }

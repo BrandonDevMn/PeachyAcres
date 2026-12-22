@@ -11,7 +11,7 @@ export const MERCHANTS = balance.shops.buys satisfies Record<string, Partial<Rec
 export type MerchantId = keyof typeof MERCHANTS;
 
 /** Starter tools: free, and only to a player who has none (docs/design/town.md). */
-export const STARTERS = { gill: "fishing-pole", rocky: "pickaxe", petunia: "watering-can", timber: "axe", marnie: "sword", daisy: "milk-pail" } as const satisfies Record<MerchantId, ItemId>;
+export const STARTERS = { gill: "fishing-pole", rocky: "pickaxe", petunia: "watering-can", walter: "axe", marnie: "sword", daisy: "milk-pail" } as const satisfies Record<MerchantId, ItemId>;
 
 /** What a seed costs at Petunia's (docs/design/town.md). */
 export const SEED_PRICE = balance.shops.seedPrice;
