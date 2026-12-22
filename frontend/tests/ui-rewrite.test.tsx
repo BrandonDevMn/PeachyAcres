@@ -169,7 +169,7 @@ describe("SHELL-14: the launcher", () => {
     const tiles = (name: string) => within(within(l).getByRole("region", { name })).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
     expect(tiles("Activities")).toEqual(["Go fishing", "Go mining", "Go foraging"]);
     expect(tiles("Your farm")).toEqual(["Farm", "Plots", "Barns", "Coops", "Dogs", "Sleep", "Mail"]);
-    expect(tiles("Town")).toEqual(["Off the Hook, Fishmonger", "Rock Bottom, Rocks & jewels", "Seed You Later, Seeds & crops", "Knock on Wood, Lumber yard", "Bone to Pick, Monster keepsakes", "All Together Now, Community center", "Nailed It, Carpenter", "The Moo-tique, Farm animals", "The Lucky Peach, Casino", "News Board, Monthly blessing"]);
+    expect(tiles("Town")).toEqual(["Off the Hook, Fishmonger", "Rock Bottom, Rocks & jewels", "Seed You Later, Seeds & crops", "Knock on Wood, Lumber yard", "Bone to Pick, Monster keepsakes", "All Together Now, Community center", "Nailed It, Carpenter", "The Moo-tique, Farm animals", "The Lucky Peach, Casino", "Join the Club, Guild hall", "News Board, Monthly blessing"]);
     expect(tiles("You")).toEqual(["Profile", "Settings", "Bag", "Welcome"]);
     expect(within(l).getAllByRole("list")[0]!.className).toContain("grid-cols-3");
   });

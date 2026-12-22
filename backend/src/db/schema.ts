@@ -319,3 +319,38 @@ export const dogs = sqliteTable("dogs", {
   adventureMark: text("adventure_mark"),
   createdAt: integer("created_at").notNull(),
 });
+
+// Guilds, docs/design/guilds.md and migrations/0021_guilds.sql. A member's own id is what other
+// members see, never a farm id. One membership per farm and guild (a unique index in the migration).
+export const guilds = sqliteTable("guilds", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  code: text("code").notNull(),
+  masterFarmId: text("master_farm_id")
+    .notNull()
+    .references(() => farms.id),
+  createdAt: integer("created_at").notNull(),
+});
+
+export const guildMembers = sqliteTable("guild_members", {
+  id: text("id").primaryKey(),
+  guildId: text("guild_id")
+    .notNull()
+    .references(() => guilds.id),
+  farmId: text("farm_id")
+    .notNull()
+    .references(() => farms.id),
+  joinedAt: integer("joined_at").notNull(),
+});
+
+export const guildChest = sqliteTable(
+  "guild_chest",
+  {
+    guildId: text("guild_id")
+      .notNull()
+      .references(() => guilds.id),
+    itemId: text("item_id").notNull(),
+    quantity: integer("quantity").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.guildId, t.itemId] })],
+);

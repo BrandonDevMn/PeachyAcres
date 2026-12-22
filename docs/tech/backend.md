@@ -46,6 +46,10 @@ apart, rate limits, sign-in, and the gotchas that cost time.
 
 - **BE-11** The player is the session cookie's farm and nothing else. No endpoint takes a farm,
   character or session id from its address, query or body.
+- **BE-24** Guilds are the one exception (GUILD-3, GUILD-8, GUILD-9): members of the same guild can read
+  each other's profile and share its chest. Every call under `/me/guilds` first checks that the
+  session's farm is in the guild it names, and names other members by their membership's id, never
+  their farm. `tests/routes/guilds.test.ts` covers both.
 - **BE-12** Every `/api/v1/me` endpoint has a case in `tests/routes/player-isolation.test.ts`:
   two players with everything set up; A's call leaves all of B's rows unchanged and A's answer
   holds nothing of B's (each case also slips B's id into the query and body). A watchdog test

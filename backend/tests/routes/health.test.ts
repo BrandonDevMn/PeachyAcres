@@ -39,6 +39,9 @@ describe("BE-13: test database", () => {
       "farm_profiles",
       "farms",
       "field_slots", // docs/design/farming.md
+      "guild_chest", // docs/design/guilds.md
+      "guild_members", // docs/design/guilds.md
+      "guilds", // docs/design/guilds.md
       "inventory",
       "mail", // docs/design/community.md
       "passkeys",

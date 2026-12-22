@@ -124,6 +124,15 @@ export const balance = {
     /** The most one gift can be. */
     maxGift: 9999,
   },
+  /** docs/design/guilds.md */
+  guilds: {
+    /** Gold to create one; joining is free. */
+    createPrice: 1000,
+    /** The most members one guild can have. Claude's pick (2026-12-21). */
+    maxMembers: 50,
+    /** The most of one thing moved in or out of the chest in one go. Claude's pick (2026-12-21). */
+    maxMove: 9999,
+  },
   /** docs/design/farming.md */
   farming: {
     /** Watered days a crop needs before it's ripe. */

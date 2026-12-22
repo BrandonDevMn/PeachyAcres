@@ -1,0 +1,277 @@
+import { env } from "cloudflare:workers";
+import { describe, expect, it } from "vitest";
+import { hashToken } from "../../src/auth/session";
+import { createApp } from "../../src/index";
+import type { GuildView } from "../../src/shared/types";
+import { NOW, call, signedInFarm } from "../helpers/session";
+
+// Covers docs/design/guilds.md (server side).
+
+let clock = NOW;
+const app = createApp(() => (clock += 1)); // real random codes; each join a moment after the last
+let made = 0;
+
+type Player = { cookie: string; farmId: string; name: string };
+const json = async (res: Response) => (await res.json()) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- answers are checked field by field
+
+async function player(items: Record<string, number> = {}): Promise<Player> {
+  const cookie = await signedInFarm();
+  const name = `GuildGoose${100 + ++made}`;
+  expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: name, iconId: "fox" })).status).toBe(201);
+  const farmId = (await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(await hashToken(cookie.split("=")[1]!)).first<{ farm_id: string }>())!.farm_id;
+  for (const [itemId, quantity] of Object.entries(items)) {
+    await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, ?, ?)").bind(farmId, itemId, quantity).run();
+  }
+  return { cookie, farmId, name };
+}
+const post = (p: Player, path: string, body: unknown) => call(app, "POST", `/api/v1/me/guilds${path}`, p.cookie, body);
+const get = (p: Player, path = "") => call(app, "GET", `/api/v1/me/guilds${path}`, p.cookie);
+const hall = async (p: Player, id: string) => (await json(await get(p, `/hall?guild=${id}`))) as GuildView;
+
+async function guildOf(...others: Player[]) {
+  const master = await player({ gold: 1000 });
+  const res = await post(master, "", { name: "Peach Pals" });
+  expect(res.status).toBe(201);
+  const { guild } = (await json(res)) as { guild: GuildView };
+  for (const p of others) expect((await post(p, "/joins", { code: guild.code })).status).toBe(201);
+  return { master, id: guild.id, code: guild.code! };
+}
+const bag = async (p: Player) =>
+  Object.fromEntries((await env.DB.prepare("select item_id as i, quantity as q from inventory where farm_id = ?").bind(p.farmId).all<{ i: string; q: number }>()).results.map((r) => [r.i, r.q]));
+const chest = async (id: string) =>
+  Object.fromEntries((await env.DB.prepare("select item_id as i, quantity as q from guild_chest where guild_id = ?").bind(id).all<{ i: string; q: number }>()).results.map((r) => [r.i, r.q]));
+
+describe("GUILD-1, GUILD-2: creating", () => {
+  it("costs 1,000 Gold and makes you its master; the shape is pinned", async () => {
+    const p = await player({ gold: 1200 });
+    expect(await json(await get(p))).toEqual({ guilds: [], createPrice: 1000 });
+    const res = await post(p, "", { name: "  Peach   Pals " });
+    expect(res.status).toBe(201);
+    const { guild, items } = await json(res);
+    expect(guild).toEqual({
+      id: expect.any(String),
+      name: "Peach Pals",
+      master: true,
+      members: [{ id: expect.any(String), userName: p.name, iconId: "fox", level: 1, master: true, you: true }],
+      chest: [],
+      code: expect.stringMatching(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/),
+    });
+    expect(items).toEqual([{ itemId: "gold", quantity: 200 }]);
+    expect(JSON.stringify(guild)).not.toContain(p.farmId);
+    expect((await json(await get(p))).guilds).toEqual([{ id: guild.id, name: "Peach Pals", members: 1, master: true }]);
+  });
+
+  it("too little Gold, a bad name, no character: nothing is made or taken", async () => {
+    const p = await player({ gold: 999 });
+    expect((await json(await post(p, "", { name: "Peach Pals" }))).error.code).toBe("not_enough_gold");
+    for (const name of ["ab", "x".repeat(21), "sh1t shit", "<b>hi</b>", 5]) expect((await json(await post(p, "", { name }))).error.code).toBe("invalid_name");
+    expect((await call(app, "POST", "/api/v1/me/guilds", p.cookie, "{nope")).status).toBe(400);
+    expect((await call(app, "POST", "/api/v1/me/guilds", await signedInFarm(), { name: "Peach Pals" })).status).toBe(404);
+    expect([await bag(p), (await json(await get(p))).guilds]).toEqual([{ gold: 999 }, []]);
+  });
+
+  it("two taps at once with the Gold for one make one", async () => {
+    const p = await player({ gold: 1000 });
+    const both = await Promise.all([post(p, "", { name: "Peach Pals" }), post(p, "", { name: "Peach Pals" })]);
+    expect(both.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect(await bag(p)).toEqual({});
+  });
+});
+
+describe("GUILD-4, GUILD-5: joining with a code", () => {
+  it("any case, with or without the dash; as many guilds as you like", async () => {
+    const [a, b] = [await guildOf(), await guildOf()];
+    const p = await player();
+    const res = await post(p, "/joins", { code: a.code.toLowerCase().replace("-", " ") });
+    expect(res.status).toBe(201);
+    const view = (await json(res)) as GuildView;
+    expect(view.members.map((m) => [m.userName, m.master, m.you])).toEqual([[a.master.name, true, false], [p.name, false, true]]);
+    expect(view.code).toBeUndefined(); // the master's only
+    await post(p, "/joins", { code: b.code });
+    expect((await json(await get(p))).guilds.map((g: { id: string }) => g.id)).toEqual([a.id, b.id]);
+  });
+
+  it("a wrong code, one you're in already, a full guild", async () => {
+    const p = await player();
+    const { id, code } = await guildOf(p);
+    for (const bad of ["ZZZZ-ZZZZ", "nope", 7]) {
+      const res = await post(p, "/joins", { code: bad });
+      expect([res.status, (await json(res)).error]).toEqual([404, { code: "no_guild", message: "No guild has that code." }]);
+    }
+    expect((await json(await post(p, "/joins", { code }))).error.code).toBe("already_member");
+    const late = await player();
+    const rows = Array.from({ length: 48 }, (_, i) => i);
+    await env.DB.batch(rows.map((i) => env.DB.prepare("insert into farms (id, created_at) values (?, 0)").bind(`f${i}-${id}`)));
+    await env.DB.batch(rows.map((i) => env.DB.prepare("insert into guild_members (id, guild_id, farm_id, joined_at) values (?, ?, ?, 0)").bind(`m${i}-${id}`, id, `f${i}-${id}`)));
+    expect((await json(await post(late, "/joins", { code }))).error.code).toBe("guild_full");
+    expect((await call(app, "POST", "/api/v1/me/guilds/joins", await signedInFarm(), { code })).status).toBe(404);
+  });
+
+  it("guessing is held to the smaller rate limit", async () => {
+    const p = await player();
+    const asked: string[] = [];
+    const limiter = (name: string) => ({ limit: async () => (asked.push(name), { success: name !== "names" }) });
+    const strict = createApp(() => NOW, undefined, () => ({ signIn: limiter("signIn"), player: limiter("player"), names: limiter("names") }));
+    expect((await call(strict, "POST", "/api/v1/me/guilds/joins", p.cookie, { code: "ABCD-EFGH" })).status).toBe(429);
+    expect(asked).toEqual(["player", "names"]);
+  });
+});
+
+describe("BE-24, GUILD-3: only members see a guild", () => {
+  it("everyone else gets 404 for everything, and changes nothing", async () => {
+    const { master, id } = await guildOf();
+    const p = await player({ trout: 2 });
+    const member = (await hall(master, id)).members[0]!.id;
+    for (const path of [`/hall?guild=${id}`, "/hall", `/profile?guild=${id}&member=${member}`]) expect((await get(p, path)).status).toBe(404);
+    for (const [path, body] of [["/leaves", {}], ["/removals", { memberId: member }], ["/codes", {}], ["/chest", { move: "put", itemId: "trout", quantity: 1 }]] as const) {
+      expect((await post(p, path, { guildId: id, ...body })).status).toBe(404);
+    }
+    expect([await bag(p), await chest(id)]).toEqual([{ trout: 2 }, {}]);
+  });
+});
+
+describe("GUILD-6: the guild master", () => {
+  it("removes a member, and the old code stops working", async () => {
+    const [p, q] = [await player(), await player()];
+    const { master, id, code } = await guildOf(p, q);
+    const who = (await hall(master, id)).members.find((m) => m.userName === p.name)!.id;
+    const after = (await json(await post(master, "/removals", { guildId: id, memberId: who }))) as GuildView;
+    expect(after.members.map((m) => m.userName)).toEqual([master.name, q.name]);
+    expect(after.code).not.toBe(code);
+    expect((await get(p, `/hall?guild=${id}`)).status).toBe(404);
+    expect((await json(await post(p, "/joins", { code }))).error.code).toBe("no_guild");
+    expect((await post(p, "/joins", { code: after.code })).status).toBe(201);
+  });
+
+  it("changes the code whenever they like", async () => {
+    const { master, id, code } = await guildOf();
+    const after = (await json(await post(master, "/codes", { guildId: id }))) as GuildView;
+    expect(after.code).not.toBe(code);
+    expect((await hall(master, id)).code).toBe(after.code);
+  });
+
+  it("nobody else can, and a master can't remove themselves or a stranger", async () => {
+    const p = await player();
+    const { master, id, code } = await guildOf(p);
+    const members = (await hall(p, id)).members;
+    for (const [path, body] of [["/removals", { memberId: members[0]!.id }], ["/codes", {}]] as const) {
+      const res = await post(p, path, { guildId: id, ...body });
+      expect([res.status, (await json(res)).error.code]).toEqual([403, "not_master"]);
+    }
+    expect((await post(master, "/removals", { guildId: id, memberId: members[0]!.id })).status).toBe(400);
+    expect((await post(master, "/removals", { guildId: id, memberId: "x" })).status).toBe(404);
+    expect((await hall(master, id)).code).toBe(code);
+  });
+});
+
+describe("GUILD-7: leaving", () => {
+  it("a member leaves; the guild goes on", async () => {
+    const p = await player();
+    const { master, id } = await guildOf(p);
+    expect(await json(await post(p, "/leaves", { guildId: id }))).toEqual({ guilds: [], createPrice: 1000 });
+    expect((await hall(master, id)).members).toHaveLength(1);
+  });
+
+  it("the master leaves: the longest member takes over, with the code", async () => {
+    const [p, q] = [await player(), await player()];
+    const { master, id } = await guildOf(p, q);
+    await post(master, "/leaves", { guildId: id });
+    const view = await hall(p, id);
+    expect([view.master, view.code !== undefined, view.members.map((m) => m.master)]).toEqual([true, true, [true, false]]);
+    expect((await hall(q, id)).master).toBe(false);
+  });
+
+  it("the last one out closes it, chest and all; their other guilds stay", async () => {
+    const { master, id } = await guildOf();
+    const other = await guildOf(master);
+    await env.DB.prepare("insert into guild_chest values (?, 'trout', 3)").bind(id).run();
+    expect((await json(await post(master, "/leaves", { guildId: id }))).guilds.map((g: { id: string }) => g.id)).toEqual([other.id]);
+    expect([await chest(id), await env.DB.prepare("select 1 from guilds where id = ?").bind(id).first()]).toEqual([{}, null]);
+  });
+
+  it("ACCOUNT-13: deleting everything leaves every guild the same way", async () => {
+    const p = await player();
+    const { master, id } = await guildOf(p);
+    await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'gold', 1000)").bind(master.farmId).run();
+    const solo = ((await json(await post(master, "", { name: "Just Me" }))) as { guild: GuildView }).guild.id;
+    await env.DB.prepare("insert into guild_chest values (?, 'trout', 3)").bind(solo).run();
+    expect((await call(app, "DELETE", "/api/v1/me", master.cookie)).status).toBe(204);
+    expect((await hall(p, id)).members.map((m) => [m.userName, m.master])).toEqual([[p.name, true]]);
+    expect(await env.DB.prepare("select 1 from guilds where id = ?").bind(solo).first()).toBeNull();
+  });
+});
+
+describe("GUILD-8: a fellow member's profile", () => {
+  it("their card, skills, farm and Bag; never their farm id; the shape is pinned", async () => {
+    const p = await player({ gold: 12, "diamond-axe": 1 });
+    expect((await call(app, "POST", "/api/v1/me/farm", p.cookie, { name: "Goose Farm", iconId: "cottage" })).status).toBe(201);
+    const { master, id } = await guildOf(p);
+    const who = (await hall(master, id)).members[1]!.id;
+    const res = await get(master, `/profile?guild=${id}&member=${who}`);
+    const text = await res.text();
+    expect(text).not.toContain(p.farmId);
+    expect(JSON.parse(text)).toEqual({
+      userName: p.name, iconId: "fox", level: 1, dayCount: 0, plots: 1, barns: 0, cows: 0, coops: 0, chickens: 0, dogs: 0,
+      farm: { name: "Goose Farm", iconId: "cottage" },
+      skills: expect.arrayContaining([{ skill: "fishing", level: 1, xp: 0, xpToNext: 10, chance: 50 }]),
+      items: [{ itemId: "gold", quantity: 12 }, { itemId: "diamond-axe", quantity: 1 }],
+    });
+    expect((await get(master, `/profile?guild=${id}&member=nobody`)).status).toBe(404);
+    expect((await get(master, `/profile?guild=${id}`)).status).toBe(404);
+    const you = (await hall(p, id)).members[0]!.id;
+    expect((await json(await get(p, `/profile?guild=${id}&member=${you}`))).farm).toBeNull(); // no farm yet
+  });
+});
+
+describe("GUILD-9: the chest", () => {
+  const move = (p: Player, guildId: string, way: string, itemId: string, quantity: unknown) => post(p, "/chest", { guildId, move: way, itemId, quantity });
+
+  it("one puts in, another takes out: Gold, tools and medals too", async () => {
+    const p = await player({ gold: 30, trout: 5, "diamond-axe": 1, "gold-medal-2": 1 });
+    const { master, id } = await guildOf(p);
+    for (const [item, n] of [["gold", 30], ["trout", 2], ["diamond-axe", 1], ["gold-medal-2", 1]] as const) expect((await move(p, id, "put", item, n)).status).toBe(200);
+    expect([await bag(p), await chest(id)]).toEqual([{ trout: 3 }, { gold: 30, trout: 2, "diamond-axe": 1, "gold-medal-2": 1 }]);
+    const { guild, items } = await json(await move(master, id, "take", "diamond-axe", 1));
+    expect(items).toEqual([{ itemId: "diamond-axe", quantity: 1 }]);
+    expect(guild.chest).toEqual([{ itemId: "gold", quantity: 30 }, { itemId: "trout", quantity: 2 }, { itemId: "gold-medal-2", quantity: 1 }]);
+    await move(master, id, "take", "gold", 10);
+    await move(master, id, "take", "gold", 20);
+    expect([await bag(master), (await chest(id)).gold]).toEqual([{ "diamond-axe": 1, gold: 30 }, undefined]);
+  });
+
+  it("a tool you already carry stays in the chest", async () => {
+    const p = await player({ axe: 1 });
+    const { id } = await guildOf(p);
+    await env.DB.prepare("insert into guild_chest values (?, 'axe', 3)").bind(id).run();
+    for (const n of [1, 2]) expect((await json(await move(p, id, "take", "axe", n))).error.code).toBe("already_have");
+    expect([await bag(p), await chest(id)]).toEqual([{ axe: 1 }, { axe: 3 }]);
+  });
+
+  it("more than there is, or nonsense: refused, nothing moves", async () => {
+    const p = await player({ trout: 2 });
+    const { id } = await guildOf(p);
+    for (const [way, item, n, code] of [
+      ["put", "trout", 3, "not_enough"], ["take", "trout", 1, "not_enough"], ["put", "trout", 0, "bad_request"], ["put", "trout", 1.5, "bad_request"],
+      ["put", "trout", 10_000, "bad_request"], ["put", "shield", 1, "bad_request"], ["steal", "trout", 1, "bad_request"],
+    ] as const) {
+      expect((await json(await move(p, id, way, item, n))).error.code).toBe(code);
+    }
+    expect([await bag(p), await chest(id)]).toEqual([{ trout: 2 }, {}]);
+  });
+
+  it("everyone grabbing at once never makes items", async () => {
+    const others = [await player(), await player(), await player()];
+    const { id } = await guildOf(...others);
+    await env.DB.batch([env.DB.prepare("insert into guild_chest values (?, 'trout', 5)").bind(id), env.DB.prepare("insert into guild_chest values (?, 'iron-axe', 1)").bind(id)]);
+    const fish = await Promise.all(others.map((p) => move(p, id, "take", "trout", 4)));
+    expect(fish.map((r) => r.status).sort()).toEqual([200, 409, 409]);
+    const axes = await Promise.all([others[0]!, others[0]!, others[1]!].map((p) => move(p, id, "take", "iron-axe", 1)));
+    expect(axes.map((r) => r.status).sort()).toEqual([200, 409, 409]);
+    expect(await chest(id)).toEqual({ trout: 1 });
+    const [q] = others;
+    await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'stone', 3)").bind(q!.farmId).run();
+    const puts = await Promise.all([1, 2].map(() => move(q!, id, "put", "stone", 2)));
+    expect(puts.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect([(await bag(q!)).stone, (await chest(id)).stone]).toEqual([1, 2]);
+  });
+});

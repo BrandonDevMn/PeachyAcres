@@ -399,7 +399,12 @@ export type ErrorCode =
   // docs/design/animals.md.
   | "no_coop"
   | "coops_full"
-  | "already_gathered";
+  | "already_gathered"
+  // docs/design/guilds.md.
+  | "no_guild"
+  | "already_member"
+  | "guild_full"
+  | "not_master";
 
 export interface ApiErrorBody {
   error: {
@@ -832,4 +837,66 @@ export interface AdventureResponse extends DogsResponse {
   adventures: { dogId: string; found: import("./items").InventoryItem | null }[];
   skill?: SkillGain;
   characterLevel?: CharacterLevelGain;
+}
+
+// Guilds, docs/design/guilds.md.
+
+/** One of the player's guilds, in their list. */
+export interface GuildSummary {
+  id: string;
+  name: string;
+  members: number;
+  /** Whether you are its guild master. */
+  master: boolean;
+}
+
+/** GET /api/v1/me/guilds, oldest membership first. */
+export interface GuildsResponse {
+  guilds: GuildSummary[];
+  createPrice: number;
+}
+
+export interface GuildMember {
+  /** The membership's id: names this member to other members, and is not their farm. */
+  id: string;
+  userName: string;
+  iconId: string;
+  level: number;
+  master: boolean;
+  you: boolean;
+}
+
+/** One guild as a member sees it. */
+export interface GuildView {
+  id: string;
+  name: string;
+  master: boolean;
+  /** Longest member first. */
+  members: GuildMember[];
+  chest: import("./items").InventoryItem[];
+  /** "ABCD-EFGH", for the guild master only. */
+  code?: string;
+}
+
+/** POST /me/guilds, /me/guilds/chest: the guild and the player's Bag after. */
+export interface GuildAndBagResponse {
+  guild: GuildView;
+  items: import("./items").InventoryItem[];
+}
+
+/** GET /me/guilds/profile: another member, everything the user chose to share (GUILD-8). */
+export interface GuildProfile {
+  userName: string;
+  iconId: string;
+  level: number;
+  skills: SkillView[];
+  farm: { name: string; iconId: string } | null;
+  dayCount: number;
+  plots: number;
+  barns: number;
+  cows: number;
+  coops: number;
+  chickens: number;
+  dogs: number;
+  items: import("./items").InventoryItem[];
 }

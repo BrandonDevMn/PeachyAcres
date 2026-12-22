@@ -65,7 +65,7 @@ export const GAME_ICONS = ["moon", "blessing"] as const;
 export type GameIcon = (typeof GAME_ICONS)[number];
 
 /** People of Peachyville: Gill Netter, docs/design/town.md. */
-export const PEOPLE_ICONS = ["gill", "rocky", "petunia", "timber", "marnie", "bonnie", "walter", "daisy", "lola"] as const;
+export const PEOPLE_ICONS = ["gill", "rocky", "petunia", "timber", "marnie", "bonnie", "walter", "daisy", "lola", "buddy", "paige"] as const;
 export type PersonIcon = (typeof PEOPLE_ICONS)[number];
 
 /** Action animation frames, docs/ux/design-system.md DS-9: 4 per action. */

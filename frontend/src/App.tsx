@@ -28,6 +28,7 @@ import { AdminLogScreen, AdminPlayerScreen, AdminScreen } from "./components/Adm
 import CarpenterScreen from "./components/CarpenterScreen";
 import { BarnScreen, BuildingScreen, ConsolidatedBuildingsScreen, BARNS, COOPS } from "./components/BarnsScreen";
 import { BlackjackScreen, LolaScreen, SlotsScreen } from "./components/CasinoScreens";
+import { GuildMemberScreen, GuildScreen, GuildsScreen } from "./components/GuildScreens";
 import { DogShop, DogsScreen } from "./components/DogScreens";
 import { dogsMenuIcon } from "./dogs";
 import type { DogCoat } from "@shared/types";
@@ -113,6 +114,9 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // docs/design/admin.md: admins see the Admin panel; the player it has open.
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminPick, setAdminPick] = useState<AdminPlayer | null>(null);
+  // docs/design/guilds.md: the guild and the member that are open.
+  const [guildPick, setGuildPick] = useState<{ id: string; name: string } | null>(null);
+  const [memberPick, setMemberPick] = useState<{ id: string; name: string } | null>(null);
   // docs/design/player.md: the farm's editor, from the banner.
   const [editingFarm, setEditingFarm] = useState(false);
   // docs/ux/app-shell.md: one page at a time, starting at the empty launcher (SHELL-15); Back goes
@@ -429,6 +433,10 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         ? barnMenu(barn)
       : page === "coop"
         ? coopMenu(coop)
+      : page === "guild" && guildPick
+        ? { ...PAGES.guild, name: guildPick.name }
+      : page === "guild-member" && memberPick
+        ? { ...PAGES["guild-member"], name: memberPick.name }
       : page === "admin-player" && adminPick
         ? { ...PAGES["admin-player"], name: adminPick.userName ?? "Player" }
       : page === "pond"
@@ -722,6 +730,32 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             <AdminPlayerScreen key={adminPick.id} id={adminPick.id} />
           ) : page === "admin-log" ? (
             <AdminLogScreen />
+          ) : page === "guilds" ? (
+            <GuildsScreen
+              gold={gold}
+              onOpen={(g) => {
+                setGuildPick(g);
+                go("guild");
+              }}
+              onItems={showItems}
+              onOffline={goOffline}
+            />
+          ) : page === "guild" && guildPick ? (
+            <GuildScreen
+              key={guildPick.id}
+              guildId={guildPick.id}
+              bag={bag}
+              onMember={(m) => {
+                setMemberPick(m);
+                go("guild-member");
+              }}
+              onLeft={() => go("guilds")}
+              onItems={showItems}
+              onOffline={goOffline}
+              onToast={showToast}
+            />
+          ) : page === "guild-member" && guildPick && memberPick ? (
+            <GuildMemberScreen key={memberPick.id} guildId={guildPick.id} memberId={memberPick.id} onLeft={() => go("guilds")} onOffline={goOffline} />
           ) : page === "dogs" ? (
             <DogsScreen
               items={bag}
@@ -873,7 +907,7 @@ function depth(page: Page): number {
 }
 
 /** TOWN-1: the town's order in the launcher, then the News Board. */
-const TOWN = ["gill", "rocky", "petunia", "timber", "marnie", "community", "walter", "daisy", "lola", "news"] as const satisfies readonly Page[];
+const TOWN = ["gill", "rocky", "petunia", "timber", "marnie", "community", "walter", "daisy", "lola", "guilds", "news"] as const satisfies readonly Page[];
 
 /** FARMUI-1: what the farm page counts. A missing count wasn't read. */
 export interface FarmStats {

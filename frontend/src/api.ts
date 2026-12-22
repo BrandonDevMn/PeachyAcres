@@ -23,7 +23,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, DogBedBuildResponse, DogPurchaseResponse, DogCoat, AdventureResponse } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, DogBedBuildResponse, DogPurchaseResponse, DogCoat, AdventureResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import type { InventoryItem } from "@shared/items";
@@ -585,3 +585,32 @@ export async function updateCharacter(userName: string, iconId: string): Promise
   if (!res.ok) throw new Error(`Saving your profile failed: ${res.status}`);
   return { saved: ((await res.json()) as CharacterResponse).character! };
 }
+
+// Guilds, docs/design/guilds.md. A refusal comes back with the server's code and words.
+
+export type GuildAnswer<T> = { kind: "done"; answer: T } | { kind: "refused"; code: string; message: string };
+
+async function guildAnswer<T>(res: Response, what: string): Promise<GuildAnswer<T>> {
+  if (res.status === 400 || res.status === 403 || res.status === 404 || res.status === 409) {
+    const { error } = (await res.json()) as ApiErrorBody;
+    return { kind: "refused", code: error.code, message: error.message };
+  }
+  if (!res.ok) throw new Error(`${what} failed: ${res.status}`);
+  return { kind: "done", answer: (await res.json()) as T };
+}
+
+export async function getGuilds(): Promise<GuildsResponse> {
+  const res = await apiFetch("/me/guilds");
+  if (!res.ok) throw new Error(`Guilds failed: ${res.status}`);
+  return (await res.json()) as GuildsResponse;
+}
+export const getGuild = async (id: string) => guildAnswer<GuildView>(await apiFetch(`/me/guilds/hall?guild=${encodeURIComponent(id)}`), "Guild");
+export const getGuildProfile = async (id: string, member: string) =>
+  guildAnswer<GuildProfile>(await apiFetch(`/me/guilds/profile?guild=${encodeURIComponent(id)}&member=${encodeURIComponent(member)}`), "Profile");
+export const createGuild = async (name: string) => guildAnswer<GuildAndBagResponse>(await post("/me/guilds", { name }), "Guild");
+export const joinGuild = async (code: string) => guildAnswer<GuildView>(await post("/me/guilds/joins", { code }), "Join");
+export const leaveGuild = async (guildId: string) => guildAnswer<GuildsResponse>(await post("/me/guilds/leaves", { guildId }), "Leave");
+export const removeMember = async (guildId: string, memberId: string) => guildAnswer<GuildView>(await post("/me/guilds/removals", { guildId, memberId }), "Remove");
+export const newGuildCode = async (guildId: string) => guildAnswer<GuildView>(await post("/me/guilds/codes", { guildId }), "Code");
+export const moveChest = async (guildId: string, move: "put" | "take", itemId: string, quantity: number) =>
+  guildAnswer<GuildAndBagResponse>(await post("/me/guilds/chest", { guildId, move, itemId, quantity }), "Chest");

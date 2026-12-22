@@ -17,6 +17,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/dogs.md](design/dogs.md) | DOG | Dog beds, Cavaliers, daily adventures |
 | [design/casino.md](design/casino.md) | CASINO | Lola's casino: cost and payout, Slots, Blackjack |
 | [design/community.md](design/community.md) | COMM | Bonnie's weekly goal, giving, ranks and medals, the Mailbox |
+| [design/guilds.md](design/guilds.md) | GUILD | Starting, joining and leaving guilds, codes, the guild master, profiles, the shared chest |
 | [design/farming.md](design/farming.md) | FARM | Crops, plots and their prices, planting, watering, ripening, harvesting, withering |
 | [design/combat.md](design/combat.md) | COMBAT | Battles: when they start, enemies and drops, turns, winning and losing |
 | [design/items.md](design/items.md) | ITEM | The item list, stacks, starting with nothing, item pictures and categories |
@@ -37,6 +38,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/animals.md](ux/animals.md) | ANIMALUI | Consolidated Barns and Coops pages, farm-wide and individual animal work |
 | [ux/dogs.md](ux/dogs.md) | DOGUI | The Dogs farm page, adventures and Daisy link |
 | [ux/mail.md](ux/mail.md) | MAILUI | The illustrated Mailbox page and individual letters |
+| [ux/guilds.md](ux/guilds.md) | GUILDUI | Join the Club, a guild's page, a member's profile |
 | [ux/battle.md](ux/battle.md) | BATTLEUI | The battle screen: layout, messages, buttons, the end card |
 | [ux/sleep.md](ux/sleep.md) | SLEEPUI | The sleep page, the night, the morning |
 | [ux/art.md](ux/art.md) | ART | Art folders, asking the user for art, importing a zip |

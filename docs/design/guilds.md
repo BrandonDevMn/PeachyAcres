@@ -1,0 +1,41 @@
+# Guilds
+
+Rule prefix: `GUILD` · Numbers: `balance.guilds` · Code: `backend/src/routes/guilds.ts`,
+`game/guilds.ts`, `frontend/src/guilds.ts` (Buddy's words, verbatim) · Tables: `guilds`,
+`guild_members`, `guild_chest` · Screens: [ux/guilds.md](../ux/guilds.md)
+
+Players start guilds and join each other's at Join the Club, Buddy Upp's guild hall. Members see
+each other's profiles and share one chest. Everything here is the user's choice (2026-12-21) unless
+it says otherwise.
+
+## Rules
+
+- **GUILD-1** A player can be in any number of guilds.
+- **GUILD-2** Starting a guild costs `balance.guilds.createPrice` Gold (409 `not_enough_gold`), taken
+  in the same write. Its name follows PLAYER-4's rules for typed names; two guilds can share a name.
+  Whoever starts it is its guild master. Joining is free.
+- **GUILD-3** Only a guild's members can see or change anything in it. To anyone else it answers 404,
+  like a guild that doesn't exist.
+- **GUILD-4** Players join by typing the guild's code: 8 letters and digits without look-alikes,
+  shown as "ABCD-EFGH", read in any case and with or without the dash. A wrong one is 404
+  `no_guild`. Tries count against the smaller rate limit (BE-15's names limit). Only the guild master
+  sees the code.
+- **GUILD-5** Joining a guild you're in is 409 `already_member`; one with `balance.guilds.maxMembers`
+  members is 409 `guild_full` (the cap is Claude's pick).
+- **GUILD-6** The guild master can remove any other member and change the code; anyone else gets 403
+  `not_master`. Removing someone changes the code in the same write.
+  *Why:* the removed player still knows the old one.
+- **GUILD-7** Anyone can leave. When the guild master does, the longest member takes over. When the
+  last member does, the guild closes and what's in its chest is lost. Deleting your account
+  (ACCOUNT-13) leaves every guild the same way.
+- **GUILD-8** Members can look at each other's profile: name, picture, level, skills, farm, day,
+  what they own, and their whole Bag with its Gold. Nothing about signing in, and never a farm id.
+- **GUILD-9** Every member can put anything from their Bag into the guild chest and take anything
+  out, tools, medals and Gold included, 1 to `balance.guilds.maxMove` at a time. More than there is,
+  is 409 `not_enough`. A tool you already carry can't be taken (TOWN-7, `already_have`), and tools
+  come out one at a time. Each move is one write: two at once never make or lose items.
+  *Why no log and no limits:* the user's choice; the guild master can remove a thief.
+
+## Ideas / not now
+
+- A log of who took what, and Gold or tools kept out of the chest (offered and declined 2026-12-21).

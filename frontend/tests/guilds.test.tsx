@@ -1,0 +1,277 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { GuildProfile, GuildView } from "@shared/types";
+import type { InventoryItem } from "@shared/items";
+import { describe, expect, it, vi } from "vitest";
+import App from "../src/App";
+import { GuildMemberScreen, GuildScreen, GuildsScreen } from "../src/components/GuildScreens";
+import { BUDDY } from "../src/guilds";
+import { TOWN_BIOS } from "../src/menus";
+import { openPlace } from "./helpers/nav";
+
+// Covers docs/ux/guilds.md. The rules themselves are in backend/tests/routes/guilds.test.ts.
+
+type Answers = Record<string, (body: never) => Response>;
+/** A server from "METHOD /path" to an answer; every change is kept in posts. */
+function server(answers: Answers) {
+  const posts: { path: string; body: unknown }[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+    const path = url.replace("/api/v1", "").split("?")[0]!;
+    const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+    if (init?.method === "POST") posts.push({ path: path.replace("/me/guilds", ""), body });
+    const answer = answers[`${init?.method ?? "GET"} ${path}`];
+    if (!answer) throw new Error(`unexpected ${init?.method ?? "GET"} ${url}`);
+    return answer(body as never);
+  }));
+  return posts;
+}
+const refuse = (status: number, code: string, message: string) => () => Response.json({ error: { code, message } }, { status });
+
+const GUILD: GuildView = {
+  id: "g1", name: "Peach Pals", master: true, code: "ABCD-EFGH",
+  members: [
+    { id: "m1", userName: "Wren", iconId: "fox", level: 5, master: true, you: true },
+    { id: "m2", userName: "Goose", iconId: "frog", level: 2, master: false, you: false },
+  ],
+  chest: [{ itemId: "gold", quantity: 1500 }, { itemId: "iron-axe", quantity: 2 }],
+};
+const MEMBER: GuildView = { ...GUILD, master: false, code: undefined, members: GUILD.members.map((m) => ({ ...m, you: !m.you })) };
+const LIST = { guilds: [{ id: "g1", name: "Peach Pals", members: 2, master: true }, { id: "g2", name: "Trout Club", members: 1, master: false }], createPrice: 1000 };
+const NONE = { guilds: [], createPrice: 1000 };
+
+describe("GUILDUI-1: Buddy's page", () => {
+  const show = (answers: Answers, gold = 1500) => {
+    const props = { onOpen: vi.fn(), onItems: vi.fn(), onOffline: vi.fn() };
+    const posts = server(answers);
+    render(<GuildsScreen gold={gold} random={() => 0} {...props} />);
+    return { ...props, posts };
+  };
+
+  it("Buddy, then your guilds, each opening its own page", async () => {
+    const p = show({ "GET /me/guilds": () => Response.json(LIST) });
+    expect(await screen.findByTestId("buddy-says")).toHaveTextContent(BUDDY.greetings[0]);
+    expect(screen.getByRole("img", { name: "Buddy Upp" })).toHaveAttribute("src", "/icons/person-buddy.png");
+    expect(screen.getByRole("button", { name: /Trout Club/ })).toHaveTextContent("1 member");
+    await userEvent.click(screen.getByRole("button", { name: /Peach Pals/ }));
+    expect(screen.getByRole("button", { name: /Peach Pals/ })).toHaveTextContent("2 members · You're the guild master");
+    expect(p.onOpen).toHaveBeenCalledWith(LIST.guilds[0]);
+    expect(TOWN_BIOS.buddy).toContain("forty-one secret handshakes");
+  });
+
+  it("GUILDUI-2: joining: the code goes to the server; a wrong one is in Buddy's words", async () => {
+    let list: object = NONE;
+    let ok = false;
+    const p = show({
+      "GET /me/guilds": () => Response.json(list),
+      "POST /me/guilds/joins": () => (ok ? Response.json(MEMBER, { status: 201 }) : refuse(404, "no_guild", "No guild has that code.")()),
+    });
+    expect(await screen.findByTestId("buddy-says")).toHaveTextContent(BUDDY.none);
+    expect(screen.getByRole("button", { name: "Join" })).toBeDisabled();
+    await userEvent.type(screen.getByLabelText("Guild code"), "abcd-efgh");
+    await userEvent.click(screen.getByRole("button", { name: "Join" }));
+    await waitFor(() => expect(screen.getByTestId("buddy-says")).toHaveTextContent(BUDDY.wrongCode));
+    ok = true;
+    list = LIST;
+    await userEvent.click(screen.getByRole("button", { name: "Join" }));
+    await waitFor(() => expect(screen.getByTestId("buddy-says")).toHaveTextContent(BUDDY.joined));
+    expect(await screen.findByRole("button", { name: /Peach Pals/ })).toBeInTheDocument();
+    expect(p.posts).toEqual([{ path: "/joins", body: { code: "ABCD-EFGH" } }, { path: "/joins", body: { code: "ABCD-EFGH" } }]);
+  });
+
+  it("a full guild says so in the server's words", async () => {
+    show({ "GET /me/guilds": () => Response.json(NONE), "POST /me/guilds/joins": refuse(409, "guild_full", "That guild is full.") });
+    await userEvent.type(await screen.findByLabelText("Guild code"), "ABCD-EFGH{Enter}");
+    await waitFor(() => expect(screen.getByTestId("buddy-says")).toHaveTextContent("That guild is full."));
+  });
+
+  it("GUILDUI-2: starting one asks first; the Gold follows", async () => {
+    const p = show({ "GET /me/guilds": () => Response.json(LIST), "POST /me/guilds": () => Response.json({ guild: GUILD, items: [{ itemId: "gold", quantity: 500 }] }, { status: 201 }) });
+    const button = await screen.findByRole("button", { name: "Start it for 1,000 Gold" });
+    expect(button).toBeDisabled();
+    await userEvent.type(screen.getByLabelText("Guild name"), "Peach Pals");
+    await userEvent.click(button);
+    const dialog = screen.getByRole("dialog", { name: "Start Peach Pals?" });
+    expect(dialog).toHaveTextContent("It costs 1,000 Gold. You'll be the guild master.");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Start it" }));
+    await waitFor(() => expect(screen.getByTestId("buddy-says")).toHaveTextContent(BUDDY.created));
+    expect(p.onItems).toHaveBeenCalledWith([{ itemId: "gold", quantity: 500 }]);
+  });
+
+  it("too little Gold, a refused name, and a server that's down", async () => {
+    show({ "GET /me/guilds": () => Response.json(NONE) }, 10);
+    expect(await screen.findByRole("button", { name: "You need 1,000 Gold" })).toBeDisabled();
+    document.body.innerHTML = "";
+    const p = show({ "GET /me/guilds": () => Response.json(NONE), "POST /me/guilds": refuse(400, "invalid_name", "Please pick a different name") });
+    await userEvent.type(await screen.findByLabelText("Guild name"), "Peach Pals");
+    await userEvent.click(screen.getByRole("button", { name: "Start it for 1,000 Gold" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Start it" }));
+    expect(await screen.findByText("Please pick a different name")).toBeInTheDocument();
+    server({ "GET /me/guilds": () => Response.json(NONE), "POST /me/guilds/joins": () => new Response("", { status: 500 }) });
+    await userEvent.type(screen.getByLabelText("Guild code"), "ABCD-EFGH{Enter}");
+    await waitFor(() => expect(p.onOffline).toHaveBeenCalled());
+  });
+});
+
+describe("GUILDUI-3 GUILDUI-4 GUILDUI-5: a guild's page", () => {
+  const BAG: InventoryItem[] = [{ itemId: "gold", quantity: 40 }, { itemId: "trout", quantity: 12 }];
+  const show = (guild: GuildView, answers: Answers = {}, bag = BAG) => {
+    const props = { onMember: vi.fn(), onLeft: vi.fn(), onItems: vi.fn(), onOffline: vi.fn(), onToast: vi.fn() };
+    const posts = server({ "GET /me/guilds/hall": () => Response.json(guild), ...answers });
+    render(<GuildScreen guildId="g1" bag={bag} {...props} />);
+    return { ...props, posts };
+  };
+
+  it("members with who leads and who you are; a tap opens a profile", async () => {
+    const p = show(MEMBER);
+    const rows = within(await screen.findByRole("list", { name: "Members" })).getAllByRole("listitem");
+    expect(rows.map((r) => r.textContent)).toEqual(["WrenLv 5 · Guild master›", "GooseLv 2 · You›"]);
+    await userEvent.click(screen.getByRole("button", { name: "Wren, level 5, guild master" }));
+    expect(p.onMember).toHaveBeenCalledWith({ id: "m1", name: "Wren" });
+    // The master's things aren't there for a member.
+    expect(screen.queryByTestId("guild-code")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Remove/ })).not.toBeInTheDocument();
+  });
+
+  it("the master copies the code, changes it and removes someone, each asked first", async () => {
+    const p = show(GUILD, {
+      "POST /me/guilds/codes": () => Response.json({ ...GUILD, code: "WXYZ-2345" }),
+      "POST /me/guilds/removals": () => Response.json({ ...GUILD, members: GUILD.members.slice(0, 1), code: "MNPQ-6789" }),
+    });
+    expect(await screen.findByTestId("guild-code")).toHaveTextContent("ABCD-EFGH");
+    const user = userEvent.setup();
+    const write = vi.spyOn(navigator.clipboard, "writeText");
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+    expect(write).toHaveBeenCalledWith("ABCD-EFGH");
+    await waitFor(() => expect(p.onToast).toHaveBeenCalledWith({ text: "Code copied" }));
+    write.mockRejectedValueOnce(new Error("no"));
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+    expect(await screen.findByText("Couldn't copy. Press and hold the code instead.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "New code" }));
+    await user.click(within(screen.getByRole("dialog", { name: "Get a new code?" })).getByRole("button", { name: "New code" }));
+    await waitFor(() => expect(screen.getByTestId("guild-code")).toHaveTextContent("WXYZ-2345"));
+    await user.click(screen.getByRole("button", { name: "Remove Goose" }));
+    await user.click(within(screen.getByRole("dialog", { name: "Remove Goose?" })).getByRole("button", { name: "Remove" }));
+    await waitFor(() => expect(screen.getByTestId("guild-code")).toHaveTextContent("MNPQ-6789"));
+    expect(screen.getByRole("heading", { name: "1 member" })).toBeInTheDocument();
+    expect(p.posts).toEqual([{ path: "/codes", body: { guildId: "g1" } }, { path: "/removals", body: { guildId: "g1", memberId: "m2" } }]);
+  });
+
+  it("taking from the chest: how many, or all; a tool is one at a time", async () => {
+    const p = show(MEMBER, { "POST /me/guilds/chest": () => Response.json({ guild: { ...MEMBER, chest: [] }, items: [{ itemId: "gold", quantity: 1540 }] }) });
+    await userEvent.click(await screen.findByRole("button", { name: "Iron Axe, 2" }));
+    const tool = screen.getByRole("dialog", { name: "Iron Axe ×2" });
+    expect(within(tool).queryByLabelText("How many")).not.toBeInTheDocument();
+    expect(within(tool).getByRole("button", { name: "Take 1" })).toBeEnabled();
+    await userEvent.click(within(tool).getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await userEvent.click(screen.getByRole("button", { name: "Gold, 1500" }));
+    const sheet = screen.getByRole("dialog", { name: "Gold ×1,500" });
+    await userEvent.clear(within(sheet).getByLabelText("How many"));
+    expect(within(sheet).getByRole("button", { name: "1 to 1,500" })).toBeDisabled();
+    await userEvent.click(within(sheet).getByRole("button", { name: "All" }));
+    await userEvent.click(within(sheet).getByRole("button", { name: "Take 1,500" }));
+    expect(await screen.findByText("The chest is empty.")).toBeInTheDocument();
+    expect(p.posts).toEqual([{ path: "/chest", body: { guildId: "g1", move: "take", itemId: "gold", quantity: 1500 } }]);
+    expect(p.onItems).toHaveBeenCalledWith([{ itemId: "gold", quantity: 1540 }]);
+    expect(p.onToast).toHaveBeenCalledWith({ icon: "/icons/item-gold.png", text: "+1,500 Gold" });
+  });
+
+  it("putting in from the Bag; someone else got there first shows the server's words", async () => {
+    let refused = false;
+    const p = show(MEMBER, { "POST /me/guilds/chest": () => (refused ? refuse(409, "not_enough", "You don't have that many.")() : Response.json({ guild: MEMBER, items: [] })) });
+    const put = async () => {
+      await userEvent.click(await screen.findByRole("button", { name: "Put something in" }));
+      await userEvent.click(within(screen.getByRole("dialog", { name: "From your Bag" })).getByRole("button", { name: "Trout, 12" }));
+      await userEvent.click(within(await screen.findByRole("dialog", { name: "Trout ×12" })).getByRole("button", { name: "Put in 1" }));
+    };
+    await put();
+    await waitFor(() => expect(p.onToast).toHaveBeenCalledWith({ icon: "/icons/item-trout.png", text: "−1 Trout" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    refused = true;
+    await put();
+    expect(await screen.findByText("You don't have that many.")).toBeInTheDocument();
+  });
+
+  it.each([
+    [MEMBER, "You'll need the code to come back."],
+    [GUILD, "The longest member becomes the guild master."],
+    [{ ...GUILD, members: GUILD.members.slice(0, 1) }, "You're the last one here, so the guild closes and everything in the chest is lost."],
+    [{ ...GUILD, members: GUILD.members.slice(0, 1), chest: [] }, "You're the last one here, so the guild closes."],
+  ])("leaving says what happens", async (guild, text) => {
+    const p = show(guild, { "POST /me/guilds/leaves": () => Response.json(NONE) }, []);
+    expect(await screen.findByRole("button", { name: "Put something in" })).toBeDisabled(); // an empty Bag
+    await userEvent.click(screen.getByRole("button", { name: "Leave guild" }));
+    const dialog = screen.getByRole("dialog", { name: "Leave Peach Pals?" });
+    expect(dialog).toHaveTextContent(text);
+    await userEvent.click(within(dialog).getByRole("button", { name: "Leave" }));
+    await waitFor(() => expect(p.onLeft).toHaveBeenCalled());
+  });
+
+  it("a guild you're no longer in goes back to Buddy; a server that's down goes offline", async () => {
+    const p = show(GUILD, { "GET /me/guilds/hall": refuse(404, "not_found", "No such guild") });
+    await waitFor(() => expect(p.onLeft).toHaveBeenCalled());
+    const q = show(GUILD, { "GET /me/guilds/hall": () => new Response("", { status: 500 }) });
+    await waitFor(() => expect(q.onOffline).toHaveBeenCalled());
+  });
+});
+
+describe("GUILDUI-6: a member's profile", () => {
+  const THEM: GuildProfile = {
+    userName: "Goose", iconId: "frog", level: 2, dayCount: 9, plots: 1, barns: 1, cows: 4, coops: 0, chickens: 0, dogs: 1,
+    farm: { name: "Goose Farm", iconId: "cottage" },
+    skills: [{ skill: "fishing", level: 3, xp: 1, xpToNext: 30, chance: 52 }],
+    items: [{ itemId: "gold", quantity: 12 }],
+  };
+  const show = (answer: () => Response) => {
+    const props = { onLeft: vi.fn(), onOffline: vi.fn() };
+    server({ "GET /me/guilds/profile": answer });
+    render(<GuildMemberScreen guildId="g1" memberId="m2" {...props} />);
+    return props;
+  };
+
+  it("card, farm, skills and Bag, with nothing to tap", async () => {
+    show(() => Response.json(THEM));
+    expect(await screen.findByText("Goose")).toBeInTheDocument();
+    expect(screen.getByText("Level 2")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Goose Farm" })).getAllByRole("listitem").map((l) => l.textContent)).toEqual(["Day 10 on the farm", "1 plot", "1 barn · 4 cows", "0 coops · 0 chickens", "1 dog"]);
+    expect(screen.getByRole("region", { name: "Skills" })).toHaveTextContent("Fishing · 3");
+    expect(within(screen.getByRole("list", { name: "Their Bag" })).getByText("Gold")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("no farm yet, an empty Bag, and someone who left", async () => {
+    show(() => Response.json({ ...THEM, farm: null, items: [] }));
+    expect(await screen.findByText("No farm yet")).toBeInTheDocument();
+    expect(screen.getByText("Nothing in it.")).toBeInTheDocument();
+    const p = show(refuse(404, "not_found", "No such member"));
+    await waitFor(() => expect(p.onLeft).toHaveBeenCalled());
+  });
+});
+
+describe("TOWN-1, GUILDUI-1: from the launcher and back", () => {
+  it("Join the Club, a guild, a member, and Back each time", async () => {
+    server({
+      "GET /me": () => Response.json({ signedIn: true }),
+      "GET /me/character": () => Response.json({ character: { userName: "Wren", iconId: "fox", stats: { energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } }, date: { dayCount: 0, year: 1, month: "sprong", day: 1 } } }),
+      "GET /me/farm": () => Response.json({ farm: { name: "Wren Farm", iconId: "cottage" } }),
+      "GET /me/inventory": () => Response.json({ items: [] }),
+      "GET /health": () => Response.json({ ok: true, db: true }),
+      "GET /me/guilds": () => Response.json(LIST),
+      "GET /me/guilds/hall": () => Response.json(GUILD),
+      "GET /me/guilds/profile": () => Response.json({ userName: "Goose", iconId: "frog", level: 2, dayCount: 0, plots: 1, barns: 0, cows: 0, coops: 0, chickens: 0, dogs: 0, farm: null, skills: [], items: [] }),
+    });
+    render(<App />);
+    await screen.findByRole("heading", { name: "Welcome" });
+    await openPlace("Join the Club, Guild hall");
+    const title = (name: string) => within(screen.getByRole("banner")).findByRole("heading", { name });
+    await title("Join the Club");
+    await userEvent.click(await screen.findByRole("button", { name: /Peach Pals/ }));
+    await title("Peach Pals");
+    await userEvent.click(await screen.findByRole("button", { name: "Goose, level 2" }));
+    await title("Goose");
+    await userEvent.click(screen.getByRole("button", { name: "Back to the guild" }));
+    await title("Peach Pals");
+    await userEvent.click(screen.getByRole("button", { name: "Back to Join the Club" }));
+    await title("Join the Club");
+  });
+});

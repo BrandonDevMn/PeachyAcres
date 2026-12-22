@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { deleteCookie } from "hono/cookie";
 import { SESSION_COOKIE } from "../auth/rules";
+import { leaveStatements } from "./guilds";
 import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
 import { characters, farmProfiles, farms, fieldSlots, inventory, passkeys, sessions, admins, battles, chickens, communityGifts, coopTroughs, cows, mail, plotSlots, skills, troughs, blackjackHands, dogs } from "../db/schema";
@@ -14,6 +15,8 @@ export function accountRoutes() {
   routes.delete("/", async (c) => {
     const db = getDb(c.env.DB);
     const farmId = c.get("farmId");
+    // docs/design/guilds.md: out of every guild first, which hands on or closes the ones they led (GUILD-7).
+    await c.env.DB.batch(leaveStatements(c.env.DB, farmId));
     await db.batch([
       db.delete(battles).where(eq(battles.farmId, farmId)), // docs/design/combat.md
       db.delete(communityGifts).where(eq(communityGifts.farmId, farmId)), // docs/design/community.md

@@ -25,6 +25,7 @@ import { battleRoutes } from "./routes/battle";
 import { skillRoutes } from "./routes/skills";
 import { casinoRoutes } from "./routes/casino";
 import { dogRoutes } from "./routes/dogs";
+import { guildRoutes } from "./routes/guilds";
 import { BUILD_INFO } from "./shared/build-info";
 import type { HealthResponse, SignedInResponse } from "./shared/types";
 
@@ -86,6 +87,8 @@ export function createApp(
     const body: SignedInResponse = (await isAdmin(c, c.get("farmId"))) ? { signedIn: true, admin: true } : { signedIn: true };
     return c.json(body);
   });
+  // GUILD-4: guessing codes is held back by the smaller limit too.
+  me.use("/guilds/joins", rateLimit<AuthEnv>(limiters, "names", farmKey));
   me.route("/", accountRoutes());
   me.route("/character", characterRoutes(now, randomInt));
   me.route("/farm", farmRoutes(now, randomInt));
@@ -106,6 +109,7 @@ export function createApp(
   me.route("/plots", plotRoutes()); // docs/design/farming.md
   me.route("/skills", skillRoutes()); // docs/design/skills.md
   me.route("/casino", casinoRoutes(now, randomInt)); // docs/design/casino.md
+  me.route("/guilds", guildRoutes(now, randomInt)); // docs/design/guilds.md
   me.route("/dogs", dogRoutes(now, randomInt)); // docs/design/dogs.md
   me.route("/barns", barnRoutes()); // docs/design/animals.md
   me.route("/cows", cowRoutes(now, randomInt)); // docs/design/animals.md

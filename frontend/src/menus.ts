@@ -6,7 +6,7 @@ import type { Woodland } from "@shared/woodlands";
 // Every page, its name, picture and parent: docs/ux/app-shell.md (SHELL-1, SHELL-6). Pages the
 // launcher opens have no parent; deep pages go Back to theirs.
 
-export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "timber" | "marnie" | "news" | "community" | "mailbox" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "dogs" | "battle" | "inventory" | "profile" | "settings" | "info";
+export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "timber" | "marnie" | "news" | "community" | "mailbox" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "dogs" | "guilds" | "guild" | "guild-member" | "battle" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   /** The title in the top bar. */
@@ -39,6 +39,7 @@ export const PAGES: Record<Page, PageConfig> = {
   walter: { name: "Nailed It", tagline: "Carpenter", iconSrc: personIcon("walter") }, // docs/design/animals.md
   daisy: { name: "The Moo-tique", tagline: "Farm animals", iconSrc: personIcon("daisy") }, // docs/design/animals.md
   lola: { name: "The Lucky Peach", tagline: "Casino", iconSrc: personIcon("lola") }, // docs/design/casino.md
+  guilds: { name: "Join the Club", tagline: "Guild hall", iconSrc: personIcon("buddy") }, // docs/design/guilds.md
   news: { name: "News Board", tagline: "Monthly blessing", iconSrc: menuIcon("news-board") }, // docs/design/time.md
   mailbox: { name: "Mailbox", iconSrc: menuIcon("mailbox") }, // docs/design/community.md
   plots: { name: "Plots", iconSrc: fieldIcon("soil") }, // docs/design/farming.md
@@ -55,6 +56,8 @@ export const PAGES: Record<Page, PageConfig> = {
   plot: { name: "Plot", iconSrc: fieldIcon("soil"), parent: "plots" }, // see plotMenu()
   barn: { name: "Barn", iconSrc: menuIcon("barns"), parent: "barns" }, // see barnMenu()
   coop: { name: "Coop", iconSrc: menuIcon("coops"), parent: "coops" }, // see coopMenu()
+  guild: { name: "Guild", iconSrc: personIcon("buddy"), parent: "guilds" }, // named after the guild
+  "guild-member": { name: "Member", iconSrc: personIcon("buddy"), parent: "guild" }, // named after them
   slots: { name: "Slots", iconSrc: menuIcon("slots"), parent: "lola" },
   blackjack: { name: "Blackjack", iconSrc: menuIcon("blackjack"), parent: "lola" },
   "admin-player": { name: "Player", iconSrc: menuIcon("settings"), parent: "admin" },
@@ -83,6 +86,8 @@ export const BACK_TO: Partial<Record<Page, string>> = {
   barns: "Back to Barns",
   coops: "Back to Coops",
   lola: "Back to The Lucky Peach",
+  guilds: "Back to Join the Club",
+  guild: "Back to the guild",
   admin: "Back to Admin",
   settings: "Back to settings",
 };
@@ -100,6 +105,7 @@ export const TOWN_BIOS: Record<string, string> = {
   walter: "Walter is a good-natured carpenter who believes anything can be fixed with a hammer, a few nails and a cup of tea. He insists on giving every barn he builds a name and quietly wishes it good luck before leaving. His own garden shed has been under construction for eleven years.",
   daisy: "Daisy is a cheerful livestock dealer who knows every cow in Peachyville by name, birthday and favorite snack. She insists that happy cows produce happier milk and reads them bedtime stories whenever business is slow. Her favorite cow, Pudding, has been employee of the month for six consecutive years.",
   lola: "Lola Stakes runs Peachyville's pocket-sized casino, where the lamps are warm, the cards are clean, and nobody is allowed to glare at the dice. She remembers every neighbor's favorite snack but routinely forgets where she put the key to the till. Lola claims luck is just good manners with sparkles on it. Secretly, she turns every chair one inch clockwise before opening because she is convinced the building prefers it that way.",
+  buddy: "Buddy has never met a stranger. He carries the spare keys to every clubhouse in Peachyville, knows forty-one secret handshakes, and cries at every new guild's first meeting. He once started a club for people who don't like clubs. It has the best attendance in town.",
   bonnie: "Bonnie is an enthusiastic community organizer who believes anything can be accomplished with teamwork, a clipboard and a plate of cookies. She keeps a scrapbook of every town achievement and insists on throwing a celebration whenever someone donates the first log of the week. Her emergency confetti cupboard is considerably larger than her actual office.",
 };
 

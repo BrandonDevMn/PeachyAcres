@@ -46,6 +46,9 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
       env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'milk-pail', 1)").bind(farmId),
       // docs/design/animals.md: a coop with a chicken.
       env.DB.prepare("update characters set coops = 1 where farm_id = ?").bind(farmId),
+      // docs/design/guilds.md: their own guild. Only its members may see it (GUILD-3).
+      env.DB.prepare("insert into guilds (id, name, code, master_farm_id, created_at) values (?, ?, ?, ?, 0)").bind(`guild-${farmId}`, `Guild of ${userName}`, `CODE-${farmId}`, farmId),
+      env.DB.prepare("insert into guild_members (id, guild_id, farm_id, joined_at) values (?, ?, ?, 0)").bind(`member-${farmId}`, `guild-${farmId}`, farmId),
       env.DB.prepare("insert into chickens (id, farm_id, coop, nest, name, created_at) values (?, ?, 1, 1, 'Nugget', 0)").bind(`hen-${farmId}`, farmId),
     ]);
   }
@@ -55,13 +58,13 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   return { cookie, farmId, userName, farmName: farmName.name };
 }
 
-const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "dogs"] as const;
+const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "dogs", "guilds", "guild_members"] as const;
 
 /** Every row of a player's, in every table that has one. */
 async function rowsOf(farmId: string) {
   const out: Record<string, unknown[]> = {};
   for (const table of TABLES) {
-    const column = table === "farms" ? "id" : "farm_id";
+    const column = table === "farms" ? "id" : table === "guilds" ? "master_farm_id" : "farm_id";
     out[table] = (await env.DB.prepare(`select * from ${table} where ${column} = ? order by 1, 2`).bind(farmId).all()).results;
   }
   return out;
@@ -166,6 +169,16 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/community/gifts", a: "full", body: () => ({ quantity: 1 }) },
   { method: "GET", path: "/api/v1/me/mail", a: "full" },
   { method: "POST", path: "/api/v1/me/mail/takes", a: "full", body: (_a, b) => ({ letterId: `letter-${b.farmId}` }) },
+  // docs/design/guilds.md: B's guild is out of A's reach (guilds.test.ts covers fellow members).
+  { method: "GET", path: "/api/v1/me/guilds", a: "full" },
+  { method: "POST", path: "/api/v1/me/guilds", a: "full", body: () => ({ name: "Peach Pals" }) },
+  { method: "GET", path: "/api/v1/me/guilds/hall", a: "full" },
+  { method: "GET", path: "/api/v1/me/guilds/profile", a: "full" },
+  { method: "POST", path: "/api/v1/me/guilds/joins", a: "full", body: () => ({ code: "ABCD-EFGH" }) },
+  { method: "POST", path: "/api/v1/me/guilds/leaves", a: "full", body: (_a, b) => ({ guildId: `guild-${b.farmId}` }) },
+  { method: "POST", path: "/api/v1/me/guilds/removals", a: "full", body: (_a, b) => ({ guildId: `guild-${b.farmId}`, memberId: `member-${b.farmId}` }) },
+  { method: "POST", path: "/api/v1/me/guilds/codes", a: "full", body: (_a, b) => ({ guildId: `guild-${b.farmId}` }) },
+  { method: "POST", path: "/api/v1/me/guilds/chest", a: "full", body: (_a, b) => ({ guildId: `guild-${b.farmId}`, move: "put", itemId: "trout", quantity: 1 }) },
   { method: "POST", path: "/api/v1/me/battle/turns", a: "full", body: () => ({ battleId: "b-battle", turn: 0, requestId: "r1", action: "attack" }) },
 ];
 
