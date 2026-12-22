@@ -126,7 +126,7 @@ export const balance = {
   },
   /** docs/design/casino.md */
   casino: {
-    /** Each play (a spin or a Blackjack hand) costs this Gold and energy, taken when it starts. */
+    /** Each Slots or Blackjack play (a spin or a Blackjack hand) costs this Gold and energy, taken when it starts. */
     playGold: 2,
     playEnergy: 5,
     /** A win pays back this much Gold. */
@@ -135,6 +135,10 @@ export const balance = {
     slotsWinFrom: 51,
     /** Blackjack: the dealer draws until this or more. */
     dealerStandsOn: 17,
+    /** Solitaire: free, but each new game costs this energy. The user's (2026-12-22). */
+    solitaireEnergy: 5,
+    /** Solitaire: what a win pays. The user's (2026-12-22). */
+    solitaireWinGold: 10,
   },
   /** docs/ux/misc.md. All the user's (2026-12-22). */
   misc: {

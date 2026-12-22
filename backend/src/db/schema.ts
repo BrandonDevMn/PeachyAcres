@@ -308,6 +308,16 @@ export const blackjackHands = sqliteTable("blackjack_hands", {
   createdAt: integer("created_at").notNull(),
 });
 
+// Solitaire, docs/design/casino.md and migrations/0027_solitaire.sql: the farm's game that's been paid
+// for and not won yet.
+export const solitaireGames = sqliteTable("solitaire_games", {
+  farmId: text("farm_id")
+    .primaryKey()
+    .references(() => farms.id),
+  id: text("id").notNull(),
+  createdAt: integer("created_at").notNull(),
+});
+
 // Cavaliers, docs/design/dogs.md and migrations/0020_dogs.sql. `bed` is the dog's spot, four to a
 // kennel (kennelOf in game/dogs.ts), one dog each (a unique index in the migration).
 export const dogs = sqliteTable("dogs", {

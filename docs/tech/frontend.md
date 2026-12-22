@@ -50,7 +50,7 @@ worker, talking to the server, build stamps, and the test gotchas. How screens l
   the workaround, confirmed on the device.
 - **FE-10** Safe areas come from `env(safe-area-inset-*)`, never hard-coded: a terracotta strip the
   top inset's height above the top bar, and bottom padding above the home indicator.
-- **FE-11** Every control is at least 44 × 44 points; no hover-only interactions; text inputs use
+- **FE-11** Every control is at least 44 × 44 points (solitaire's overlapped cards aside, CASINO-14); no hover-only interactions; text inputs use
   at least 16 px text (so iOS doesn't zoom on focus); no text selection on game UI.
 
 ## Service worker (`src/sw/`, served unhashed at `/sw.js`)

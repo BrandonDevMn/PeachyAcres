@@ -49,6 +49,7 @@ export const MENU_ICONS = [
   "casino",
   "slots",
   "blackjack",
+  "solitaire",
   // docs/design/dogs.md.
   "dogs",
   "dogs-black-tan",

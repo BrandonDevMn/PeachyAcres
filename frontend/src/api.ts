@@ -25,7 +25,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageAt, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, SolitaireStartResponse, SolitaireWinRequest, SolitaireWinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageAt, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import { setMyTools } from "./myTools";
@@ -120,6 +120,10 @@ export async function getBlackjack(): Promise<BlackjackHand | null> {
 }
 export const dealBlackjack = async () => casinoAnswer<BlackjackPlayResponse>(await post("/me/casino/blackjack"), "Deal");
 export const moveBlackjack = async (move: BlackjackMoveRequest) => casinoAnswer<BlackjackPlayResponse>(await post("/me/casino/blackjack/moves", move), "Move");
+
+// Solitaire: one call to start, one when it's won (CASINO-13).
+export const startSolitaire = async () => casinoAnswer<SolitaireStartResponse>(await post("/me/casino/solitaire"), "Solitaire");
+export const winSolitaire = async (win: SolitaireWinRequest) => casinoAnswer<SolitaireWinResponse>(await post("/me/casino/solitaire/wins", win), "Solitaire win");
 
 // Cavaliers, docs/design/dogs.md.
 

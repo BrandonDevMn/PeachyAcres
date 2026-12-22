@@ -348,12 +348,22 @@ export const BOOKS: readonly Book[] = [
   {
     id: "casino",
     title: "The casino",
-    about: "Slots and Blackjack at The Lucky Peach",
+    about: "Slots, Blackjack and Solitaire at The Lucky Peach",
     icon: menuIcon("casino"),
     sections: [
-      { lines: [`Every play costs ${gold(B.casino.playGold)} and ${B.casino.playEnergy} energy. A win pays back ${gold(B.casino.winGold)}.`] },
+      { lines: [`A spin or a hand costs ${gold(B.casino.playGold)} and ${B.casino.playEnergy} energy. A win pays back ${gold(B.casino.winGold)}.`] },
       { title: "Slots", lines: [`You win ${atLeast(B.casino.slotsWinFrom, 100)} of the time.`] },
       { title: "Blackjack", lines: [`Get closer to 21 than the dealer without going over. The dealer draws until ${B.casino.dealerStandsOn} or more.`] },
+      {
+        title: "Solitaire",
+        lines: [
+          `A game is free but takes ${B.casino.solitaireEnergy} energy. Finish it and you win ${gold(B.casino.solitaireWinGold)}.`,
+          "Build columns down in turns of red and black, and each suit up from ace to king. Only a king can fill an empty column.",
+          "The deck turns one card at a time, as often as you like, and you can undo as far back as you like.",
+          "Tap a card, then tap where it goes. Tap it twice to send it to its suit's pile.",
+          "An unfinished game waits for you on this phone.",
+        ],
+      },
     ],
   },
   {

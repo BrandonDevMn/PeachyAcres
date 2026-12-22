@@ -444,6 +444,7 @@ export type ErrorCode =
   | "no_gold" // docs/design/casino.md
   | "hand_open" // docs/design/casino.md
   | "hand_over" // docs/design/casino.md
+  | "game_over" // docs/design/casino.md
   | "no_bed"
   | "no_dogs" // docs/design/dogs.md
   | "already_went" // docs/design/dogs.md
@@ -889,6 +890,22 @@ export interface BlackjackMoveRequest {
   handId: string;
   turn: number;
   action: "hit" | "stand";
+}
+
+/** POST /api/v1/me/casino/solitaire: a new game, paid for. The phone deals the cards. */
+export interface SolitaireStartResponse {
+  gameId: string;
+  stats: PlayerStats;
+}
+
+/** POST /api/v1/me/casino/solitaire/wins. */
+export interface SolitaireWinRequest {
+  gameId: string;
+}
+
+export interface SolitaireWinResponse {
+  goldWon: number;
+  items: import("./items").InventoryItem[];
 }
 
 // Cavaliers, docs/design/dogs.md.

@@ -94,7 +94,7 @@ If work stops halfway, the change file stays with a "Where it stopped" section.
 ## Architecture rules
 
 - All game rules live on the server. The browser displays state and sends actions. Never trust
-  the client for prices, timers, drops or XP.
+  the client for prices, timers, drops or XP. (One exception, the user's: a solitaire win, CASINO-13.)
 - Pure game logic goes in `backend/src/game/` as functions with no I/O. Routes call into it.
 - No ticking. Store timestamps or day counts and compute state when asked. "Now" is always a
   parameter so tests control time.

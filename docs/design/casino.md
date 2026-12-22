@@ -2,18 +2,18 @@
 
 Rule prefix: `CASINO` · Numbers: `balance.casino` · Code: `backend/src/game/casino.ts`,
 `routes/casino.ts`, `frontend/src/casino.ts` (Lola's words, verbatim),
-`components/CasinoScreens.tsx`
+`components/CasinoScreens.tsx`; solitaire: `frontend/src/solitaire.ts`, `components/SolitaireScreen.tsx`
 
-Lola Stakes (the user's character) runs Peachyville's pocket-sized casino with two games, Slots and
-Blackjack. Small stakes, quick plays.
+Lola Stakes (the user's character) runs Peachyville's pocket-sized casino with three games: Slots,
+Blackjack and Solitaire. Small stakes, quick plays.
 
 ## Playing
 
-- **CASINO-1** Each play (a spin, or a Blackjack hand) costs `balance.casino.playGold` Gold and
+- **CASINO-1** Each spin or Blackjack hand costs `balance.casino.playGold` Gold and
   `playEnergy` energy, taken together when it starts. Without either, it's refused with Lola's
   broke or tired line and nothing is taken.
   *Note:* those two lines repeat the numbers; change them together.
-- **CASINO-2** A win pays back `winGold` Gold; a loss pays nothing. No XP and no skill.
+- **CASINO-2** A win at either pays back `winGold` Gold; a loss pays nothing. No XP and no skill.
 
 ## Slots
 
@@ -33,12 +33,41 @@ Blackjack. Small stakes, quick plays.
 - **CASINO-7** One hand at a time; a hand left open (a reload, leaving the page) is still there to
   finish. The server keeps the deck.
 
+## Solitaire
+
+- **CASINO-9** A new game costs no Gold and `balance.casino.solitaireEnergy` energy, taken when it
+  starts. A win pays `solitaireWinGold` Gold. Giving up or losing costs nothing more.
+- **CASINO-10** Klondike with one 52-card deck, shuffled fairly: seven columns of 1 to 7 cards, the last
+  one face up, and the other 24 in the deck. Columns build down in alternating colours; any face-up
+  run moves together; only a king, or a run from one, fills an empty column; a face-down card turns
+  over when it's uncovered. Each suit's pile builds from ace to king, and its top card can come
+  back down. The deck turns one card at a time and can be gone through without limit. All four
+  piles full wins.
+- **CASINO-11** Tap a card to pick it up (with every card on top of it), then tap where it goes. Tapping
+  the same card again sends it to its suit's pile, or puts it down if it can't go there. Undo takes
+  back the last move, as many times as you like, until the game is won.
+- **CASINO-12** An unfinished game waits on the phone, each farmer's apart, through leaving the page,
+  closing the app and a new name; deleting the farmer forgets it. New game over an unfinished one
+  asks first, ends it, and costs the energy again.
+- **CASINO-13** The moves stay on the phone. A game makes two calls: one when it starts, one when it's
+  won. The server believes the phone about a win, and pays each game it started once; a farm has
+  one game open at a time, and starting another ends it. A claim that didn't get through is made
+  again when the page next opens.
+  *Why the phone is trusted here and nowhere else:* a call a move would use up the rate limit
+  (BE-15), and the user isn't worried about cheating at these stakes (2026-12-22).
+
 ## Screens
 
-- **CASINO-8** Lola's page greets you; its Games tab lists Slots and Blackjack with their cost; each opens its
-  own page. Back goes Slots or Blackjack → The Lucky Peach. After each play Lola says one of her
+- **CASINO-14** Solitaire's page shows The Lucky Peach's banner. Overlapped cards show a strip 28
+  points tall with their rank and suit, under the 44 points of FE-11, so that a long column fits; a
+  wrong tap costs nothing and can be undone. Results are said plainly ("You won 10 Gold.").
+
+- **CASINO-8** Lola's page greets you; its Games tab lists Slots, Blackjack and Solitaire with their cost; each
+  opens its own page, with Back to The Lucky Peach. After each spin or hand Lola says one of her
   lines for the result (win, lose, bust).
 
 ## Ideas / not now
 
-- None yet.
+- Lola's own solitaire lines: when the user writes some.
+- Dragging cards: maybe later.
+- Turning three cards at a time, and only one undo: not chosen (the user, 2026-12-22).

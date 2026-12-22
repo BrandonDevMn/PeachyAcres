@@ -51,6 +51,7 @@ describe("BE-13: test database", () => {
       "plot_slots", // docs/design/farming.md
       "sessions",
       "skills", // docs/design/skills.md
+      "solitaire_games", // docs/design/casino.md
       "stages", // docs/design/stages.md
       "tool_picks", // docs/design/skills.md
       "tools", // docs/design/skills.md

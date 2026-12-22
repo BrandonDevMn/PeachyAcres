@@ -33,6 +33,8 @@ import { AdminLogScreen, AdminPlayerScreen, AdminScreen } from "./components/Adm
 import CarpenterScreen from "./components/CarpenterScreen";
 import { BarnScreen, BuildingScreen, ConsolidatedBuildingsScreen, BARNS, COOPS } from "./components/BarnsScreen";
 import { BlackjackScreen, LolaScreen, SlotsScreen } from "./components/CasinoScreens";
+import SolitaireScreen from "./components/SolitaireScreen";
+import { renameSavedGame, saveGame } from "./solitaire";
 import { GuildMemberScreen, GuildScreen, GuildsScreen } from "./components/GuildScreens";
 import { BookScreen, LibraryScreen } from "./components/LibraryScreens";
 import { DogShop, DogsScreen } from "./components/DogScreens";
@@ -80,7 +82,7 @@ const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "picking" | 
   closed: "The farm is closed. Try again soon.",
 };
 
-const banners: Partial<Record<Page, string>> = { ...FARM_BANNERS, ...TOWN_BANNERS };
+const banners: Partial<Record<Page, string>> = { ...FARM_BANNERS, ...TOWN_BANNERS, solitaire: TOWN_BANNERS.lola };
 
 export default function App() {
   const isPhone = useMediaQuery(PHONE_QUERY);
@@ -428,6 +430,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
 
   // After "Delete this farmer" (ACCOUNT-14): forget them, then ask who's playing, or start from the top later.
   const onDeleted = (left: number) => {
+    if (player) saveGame(player.userName, null); // CASINO-12
     setPlayer(null);
     setFarm(null);
     setPage("empty-launcher");
@@ -669,7 +672,13 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           ) : page === "profile" ? (
             <>
               {/* BAG-6, ACCOUNT-6: the character card, with its pencils. */}
-              <CharacterCard player={player!} onSaved={setPlayer} onOffline={goOffline}>
+              <CharacterCard
+                player={player!}
+                onSaved={(saved) => {
+                  renameSavedGame(player!.userName, saved.userName); // CASINO-12
+                  setPlayer(saved);
+                }}
+                onOffline={goOffline}>
                 {player!.level !== undefined && (
                   // docs/design/player.md: the character level and the way to the next.
                   <p data-testid="character-level" className="text-sm">
@@ -873,7 +882,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             />
           ) : page === "lola" ? (
             <LolaScreen onGo={go} />
-          ) : page === "slots" || page === "blackjack" ? (
+          ) : page === "slots" || page === "blackjack" || page === "solitaire" ? (
             (() => {
               const props = {
                 gold,
@@ -883,7 +892,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 onToast: showToast,
                 onOffline: goOffline,
               };
-              return page === "slots" ? <SlotsScreen {...props} /> : <BlackjackScreen {...props} />;
+              return page === "slots" ? <SlotsScreen {...props} /> : page === "solitaire" ? <SolitaireScreen {...props} farmer={player!.userName} /> : <BlackjackScreen {...props} />;
             })()
           ) : page === "dice" ? (
             <DiceScreen />

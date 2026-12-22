@@ -16,7 +16,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/town.md](design/town.md) | TOWN | Peachyville's order, the shops (who buys and gives what), selling, buying, their words |
 | [design/animals.md](design/animals.md) | ANIMAL | Barns and coops, buying cows and chickens, troughs, milking and eggs |
 | [design/dogs.md](design/dogs.md) | DOG | Kennels, Cavaliers, daily adventures |
-| [design/casino.md](design/casino.md) | CASINO | Lola's casino: cost and payout, Slots, Blackjack |
+| [design/casino.md](design/casino.md) | CASINO | Lola's casino: cost and payout, Slots, Blackjack, Solitaire |
 | [design/community.md](design/community.md) | COMM | Bonnie's weekly goal, giving, ranks and medals, the Mailbox |
 | [design/news-board.md](design/news-board.md) | NEWS | The News Board: daily jobs, what they pay, hearts and Relationships, the Updates tab |
 | [design/guilds.md](design/guilds.md) | GUILD | Starting, joining and leaving guilds, codes, the guild master, profiles, the shared chest |

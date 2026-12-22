@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-22 (after change 086). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-22 (after change 089). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -58,9 +58,19 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Changes 084 to 086 shipped together: back and forward through the stages you've reached (STAGE-7,
   STAGE-8, ACT-11, ACT-12), the chance in the action button and XP on the skill line (ACT-2, SKILL-8), and
   tabs on a guild's page (GUILDUI-8). No migration. A guild leaderboard was postponed (design/guilds.md).
+- Changes 087 to 089 shipped together: signed-out requests share 20 a minute per address, a passkey's
+  farmers share 120 (BE-15); a Miscellaneous launcher section with Dice, the Life Counter and Admin
+  (MISC, SHELL-14); Solitaire at The Lucky Peach (CASINO-9 to CASINO-14; migration 0027, a new table
+  only). The moves stay on the phone and the server believes a win (CASINO-13, the user's choice). The
+  user kept the solitaire icon's dark background. Lola has no solitaire lines yet.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
+
+- **From changes 087 to 089** (2026-12-22): screenshots of the launcher's bottom, Dice after a roll, the Life
+  Counter, and a solitaire game some moves in. On the phone only: suits are plain symbols, not emoji;
+  tapping overlapped cards is comfortable; the life total and an unfinished solitaire game are still
+  there after closing the app.
 
 - **From changes 084 to 086** (2026-12-22): screenshots of a pond at the furthest stage and at a cleared
   one, and a guild's three tabs.

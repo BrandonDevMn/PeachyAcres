@@ -6,7 +6,8 @@ import type { RandomInt } from "../game/character";
 import { inventoryView } from "../game/inventory";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
-import type { BlackjackHand, BlackjackPlayResponse, BlackjackResponse, Card, SpinResponse } from "../shared/types";
+import { balance } from "../shared/balance";
+import type { BlackjackHand, BlackjackPlayResponse, BlackjackResponse, Card, SolitaireStartResponse, SolitaireWinResponse, SpinResponse } from "../shared/types";
 import { statColumns } from "./energy-action";
 
 // Lola Stakes's casino, docs/design/casino.md. Mounted at /api/v1/me/casino.
@@ -17,6 +18,8 @@ import { statColumns } from "./energy-action";
 // charge twice or pay twice.
 
 export const NO_GOLD = "You need 2 Gold to play.";
+const SOLITAIRE = balance.casino;
+export const SOLITAIRE_TIRED = `You need ${SOLITAIRE.solitaireEnergy} energy to play.`;
 export const TOO_TIRED = "You need 5 energy to play.";
 
 interface HandRow {
@@ -206,6 +209,47 @@ export function casinoRoutes(now: () => number, randomInt: RandomInt) {
     const after = (await c.env.DB.prepare("select * from blackjack_hands where id = ?").bind(row.id).first<HandRow>())!;
     if (after.mark !== mark) return c.json({ error: { code: "stale_turn", message: "The hand moved on." }, hand: toHand(after) }, 409);
     const body: BlackjackPlayResponse = { hand: toHand(after), items: await backpack(c, farmId) };
+    return c.json(body);
+  });
+
+  // CASINO-9, CASINO-12: a new solitaire game takes the energy and replaces any unfinished one.
+  routes.post("/solitaire", async (c) => {
+    const farmId = c.get("farmId");
+    const mark = randomToken();
+    const gameId = crypto.randomUUID();
+    await c.env.DB.batch([
+      c.env.DB.prepare(`update characters set energy = energy - ${SOLITAIRE.solitaireEnergy}, casino_mark = ?2 where farm_id = ?1 and energy >= ${SOLITAIRE.solitaireEnergy}`).bind(farmId, mark),
+      c.env.DB.prepare(
+        `insert into solitaire_games (farm_id, id, created_at) select ?1, ?3, ?4 where ${MINE}
+         on conflict (farm_id) do update set id = excluded.id, created_at = excluded.created_at`,
+      ).bind(farmId, mark, gameId, now()),
+    ]);
+    const started = await c.env.DB.prepare("select 1 from solitaire_games where farm_id = ? and id = ?").bind(farmId, gameId).first();
+    if (!started) {
+      const someone = await c.env.DB.prepare("select 1 from characters where farm_id = ?").bind(farmId).first();
+      return someone ? apiError(c, 409, "too_tired", SOLITAIRE_TIRED) : apiError(c, 404, "not_found", "No character yet");
+    }
+    const body: SolitaireStartResponse = { gameId, stats: await statsOf(c, farmId) };
+    return c.json(body, 201);
+  });
+
+  // CASINO-13: the phone says it's won. The server believes it (the user's choice: the moves would
+  // use up the rate limit), but the game is there to be paid only once.
+  routes.post("/solitaire/wins", async (c) => {
+    const input = await c.req.json<{ gameId?: unknown } | null>().catch(() => null);
+    const gameId = input?.gameId;
+    if (typeof gameId !== "string") return apiError(c, 400, "bad_request", "Bad request");
+    const farmId = c.get("farmId");
+    const [, ended] = await c.env.DB.batch([
+      c.env.DB.prepare(
+        `insert into inventory (farm_id, item_id, quantity)
+           select ?1, 'gold', ?3 where exists (select 1 from solitaire_games where farm_id = ?1 and id = ?2)
+         on conflict (farm_id, item_id) do update set quantity = quantity + excluded.quantity`,
+      ).bind(farmId, gameId, SOLITAIRE.solitaireWinGold),
+      c.env.DB.prepare("delete from solitaire_games where farm_id = ?1 and id = ?2").bind(farmId, gameId),
+    ]);
+    if (!ended!.meta.changes) return apiError(c, 409, "game_over", "This game is over.");
+    const body: SolitaireWinResponse = { goldWon: SOLITAIRE.solitaireWinGold, items: await backpack(c, farmId) };
     return c.json(body);
   });
 

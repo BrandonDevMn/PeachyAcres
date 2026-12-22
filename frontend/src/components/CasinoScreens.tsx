@@ -6,6 +6,7 @@ import { dealBlackjack, getBlackjack, moveBlackjack, spinSlots } from "../api";
 import { LOLA, PLAY_ENERGY, PLAY_GOLD, pick } from "../casino";
 import { itemIcon, menuIcon } from "../icons";
 import type { Page } from "../menus";
+import { RANK_NAME, SUIT, SUIT_NAME } from "./cards";
 import MenuItemRow from "./MenuItemRow";
 import type { Toast } from "./Toasts";
 import TownPage from "./TownPage";
@@ -39,7 +40,7 @@ function Says({ line, testId = "lola-says" }: { line: string | null; testId?: st
   );
 }
 
-/** Lola's page: a greeting and the two games. */
+/** Lola's page: a greeting and the games. */
 export function LolaScreen({ onGo }: { onGo: (page: Page) => void }) {
   const [said, setSaid] = useState<string>(() => pick(LOLA.greetings));
   const games = (
@@ -49,6 +50,9 @@ export function LolaScreen({ onGo }: { onGo: (page: Page) => void }) {
       </li>
       <li>
         <MenuItemRow iconSrc={menuIcon("blackjack")} name="Blackjack" description={`${C.playGold} Gold · ${C.playEnergy} energy a hand`} onClick={() => onGo("blackjack")} />
+      </li>
+      <li>
+        <MenuItemRow iconSrc={menuIcon("solitaire")} name="Solitaire" description={`Free · ${C.solitaireEnergy} energy a game`} onClick={() => onGo("solitaire")} />
       </li>
     </ul>
   );
@@ -131,10 +135,6 @@ export function SlotsScreen({ gold, stats, onItems, onStats, onToast, onOffline 
     </div>
   );
 }
-
-const SUIT: Record<Card["suit"], string> = { hearts: "♥", diamonds: "♦", clubs: "♣", spades: "♠" };
-const SUIT_NAME: Record<Card["suit"], string> = { hearts: "hearts", diamonds: "diamonds", clubs: "clubs", spades: "spades" };
-const RANK_NAME: Record<Card["rank"], string> = { A: "Ace", J: "Jack", Q: "Queen", K: "King", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7", "8": "8", "9": "9", "10": "10" };
 
 /** A card drawn by the app: rank and suit on white, or the back while it's face down. */
 function CardFace({ card }: { card: Card | null }) {

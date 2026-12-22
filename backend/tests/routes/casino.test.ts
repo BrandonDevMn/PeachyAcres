@@ -75,6 +75,60 @@ describe("CASINO-1, CASINO-2, CASINO-3: slots", () => {
   });
 });
 
+describe("CASINO-9, CASINO-12, CASINO-13: solitaire", () => {
+  const START = "/api/v1/me/casino/solitaire";
+  const WIN = "/api/v1/me/casino/solitaire/wins";
+  const app = createApp(() => NOW);
+
+  it("free but for 5 energy; a win pays 10 Gold", async () => {
+    const { cookie, farmId } = await gambler({ gold: 0 });
+    const res = await call(app, "POST", START, cookie);
+    expect(res.status).toBe(201);
+    const { gameId, stats } = await json(res);
+    expect(gameId).toEqual(expect.any(String));
+    expect(stats.energy.current).toBe(95);
+    expect(await wallet(farmId)).toEqual({ gold: 0, energy: 95 });
+    const won = await call(app, "POST", WIN, cookie, { gameId });
+    expect(won.status).toBe(200);
+    expect(await json(won)).toEqual({ goldWon: 10, items: [{ itemId: "gold", quantity: 10 }] });
+    expect(await wallet(farmId)).toEqual({ gold: 10, energy: 95 });
+  });
+
+  it("each game is paid once, even with two claims at once", async () => {
+    const { cookie, farmId } = await gambler({ gold: 3 });
+    const { gameId } = await json(await call(app, "POST", START, cookie));
+    const answers = await Promise.all([call(app, "POST", WIN, cookie, { gameId }), call(app, "POST", WIN, cookie, { gameId })]);
+    expect(answers.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect((await json(await call(app, "POST", WIN, cookie, { gameId }))).error).toEqual({ code: "game_over", message: "This game is over." });
+    expect(await wallet(farmId)).toEqual({ gold: 13, energy: 95 });
+  });
+
+  it("a new game replaces the unfinished one, which can't be won any more", async () => {
+    const { cookie, farmId } = await gambler({ gold: 0 });
+    const first = await json(await call(app, "POST", START, cookie));
+    const second = await json(await call(app, "POST", START, cookie));
+    expect(second.gameId).not.toBe(first.gameId);
+    expect((await call(app, "POST", WIN, cookie, { gameId: first.gameId })).status).toBe(409);
+    expect((await call(app, "POST", WIN, cookie, { gameId: second.gameId })).status).toBe(200);
+    expect(await wallet(farmId)).toEqual({ gold: 10, energy: 90 });
+  });
+
+  it("too tired is refused and the unfinished game stays; no character 404; someone else's or no game can't be won", async () => {
+    const { cookie, farmId } = await gambler({ gold: 0, energy: 9 });
+    const { gameId } = await json(await call(app, "POST", START, cookie));
+    const tired = await call(app, "POST", START, cookie);
+    expect(tired.status).toBe(409);
+    expect((await json(tired)).error).toEqual({ code: "too_tired", message: "You need 5 energy to play." });
+    const other = await gambler({ gold: 0 });
+    expect((await call(app, "POST", WIN, other.cookie, { gameId })).status).toBe(409);
+    expect(await wallet(other.farmId)).toEqual({ gold: 0, energy: 100 });
+    for (const bad of [{}, { gameId: 4 }, "not json"]) expect((await call(app, "POST", WIN, cookie, bad)).status).toBe(400);
+    expect((await call(app, "POST", WIN, cookie, { gameId })).status).toBe(200);
+    expect(await wallet(farmId)).toEqual({ gold: 10, energy: 4 });
+    expect((await call(app, "POST", START, await signedInFarm())).status).toBe(404);
+  });
+});
+
 describe("CASINO-5, CASINO-6, CASINO-7: blackjack", () => {
   // Every die 0: the shuffle moves each card to the front in turn, so the deck runs
   // 2♠ 3♠ 4♠ 5♠ 6♠ … from the deal's point of view: you 2♠ + 4♠, the dealer 3♠ + 5♠ (see the test).
