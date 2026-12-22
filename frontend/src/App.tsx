@@ -20,6 +20,7 @@ import MerchantScreen, { forgetShops } from "./components/MerchantScreen";
 import { NewsBoardScreen } from "./components/NewsBoardScreen";
 import RelationshipsScreen from "./components/RelationshipsScreen";
 import CommunityScreen from "./components/CommunityScreen";
+import CalendarScreen from "./components/CalendarScreen";
 import MailboxScreen from "./components/MailboxScreen";
 import FieldScreen, { rememberField } from "./components/FieldScreen";
 import PlotsScreen from "./components/PlotsScreen";
@@ -429,6 +430,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         { id: "dogs", label: "Kennels", iconSrc: menuIcon("kennels"), onClick: () => jump("dogs") },
         { id: "sleep", label: "Sleep", iconSrc: menuIcon("sleep"), onClick: openSleep },
         { id: "mail", label: "Mail", iconSrc: menuIcon("mailbox"), onClick: () => jump("mailbox") },
+        { id: "calendar", label: "Calendar", iconSrc: menuIcon("calendar"), onClick: () => jump("calendar") }, // docs/ux/calendar.md
       ],
     },
     {
@@ -731,6 +733,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             <CommunityScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
           ) : page === "mailbox" ? (
             <MailboxScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
+          ) : page === "calendar" && player!.date ? (
+            <CalendarScreen date={player!.date} onOffline={goOffline} />
           ) : page === "news" ? (
             <NewsBoardScreen
               bag={bag}

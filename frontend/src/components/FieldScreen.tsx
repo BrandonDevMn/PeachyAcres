@@ -72,6 +72,7 @@ function slotLabel(slot: FieldSlot, state: SlotState): string {
 /** docs/ux/design-system.md: the last field seen this session, shown at once on the next visit (per plot, docs/design/farming.md). */
 const fieldKey = (plot: number) => `field-${plot}`;
 export const rememberField = (plot: number, slots: FieldSlot[]) => remember(fieldKey(plot), slots);
+export const knownField = (plot: number) => known<FieldSlot[]>(fieldKey(plot));
 export const forgetField = forgetKnown;
 
 /** FARM-11: energy to water one crop with the best Watering can carried; the Wooden one's until the Bag is known. */

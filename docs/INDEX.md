@@ -40,6 +40,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/farm.md](ux/farm.md) | FARMUI | The farm page, Plots, the field grid and slot sheets |
 | [ux/animals.md](ux/animals.md) | ANIMALUI | Consolidated Barns and Coops pages, farm-wide and individual animal work |
 | [ux/dogs.md](ux/dogs.md) | DOGUI | The Dogs farm page, adventures and Daisy link |
+| [ux/calendar.md](ux/calendar.md) | CAL | The Calendar page: this season's days, ripe crops, job deadlines, the season change |
 | [ux/mail.md](ux/mail.md) | MAILUI | The illustrated Mailbox page and individual letters |
 | [ux/guilds.md](ux/guilds.md) | GUILDUI | Join the Club, a guild's page, a member's profile |
 | [ux/battle.md](ux/battle.md) | BATTLEUI | The battle screen: layout, messages, buttons, the end card |
