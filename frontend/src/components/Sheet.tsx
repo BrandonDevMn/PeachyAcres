@@ -1,6 +1,8 @@
 import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 // The shared centered pop-up (docs/ux/design-system.md DS-10). Escape and a tap outside close it.
+// It is drawn at the end of the document: a page's slide-in animation would pin it to the page.
 
 /** How long the closing slide runs before the sheet is removed. */
 export const SHEET_CLOSE_MS = 250;
@@ -33,7 +35,7 @@ export default function Sheet({
     return () => window.removeEventListener("keydown", onKey);
   }, [close]);
 
-  return (
+  return createPortal(
     <div
       data-testid="dialog-backdrop"
       onClick={(e) => e.target === e.currentTarget && close()}
@@ -47,6 +49,7 @@ export default function Sheet({
       >
         {children(close)}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

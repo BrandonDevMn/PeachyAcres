@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-22 (after change 079). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-22 (after change 082). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -46,9 +46,19 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   match (ACCOUNT); Kennels, a trough per dog (DOG-9, DOG-10; migration 0023); stages for gathering
   (STAGE; 0024); the Calendar page (CAL); log out and up to 4 farmers on a passkey (ACCOUNT-18 to
   ACCOUNT-23, BE-25; 0025). The user's 7 pictures are in.
+- Changes 080 to 082 shipped together: tools wear out, players own any number and pick which is in use
+  (SKILL-11 to SKILL-14, ACT-10; migration 0026, new tables only), harvesting and Run cost energy (FARM-8,
+  COMBAT-6), Send all dogs sends as many as it can (DOG-5), no Wooden tools in the guild chest (GUILD-9);
+  each cleared stage makes finds 2% harder (STAGE-6); names and pictures have pencils (PLAYER-16). Pop-ups
+  are now drawn over the whole screen (DS-10).
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
+
+- **From changes 080 to 082** (2026-12-22): screenshots of a pond's "Currently using" card and its popup, Plots,
+  a battle, a tool opened in the Bag, Profile and its two popups, and a new farmer's empty card. On the phone
+  only: any pop-up covers the whole screen, top bar included; the keyboard doesn't hide the name popup's Save;
+  use a tool up and pick the next one.
 
 - **From changes 075 to 079** (2026-12-22): screenshots of Kennels, a pond with its stage, the Calendar and
   Settings. On the phone only: Share sends just the link; New farmer, then switching back; Log out,

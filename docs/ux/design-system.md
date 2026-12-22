@@ -60,7 +60,8 @@ pieces below; screen docs name them instead of restyling them.
 - **DS-10** **Pop-ups** (`Sheet`, `ConfirmDialog`) appear as centered rounded cards over a
   fading backdrop and scale/fade away when closed. Tapping outside, Escape or the cancel button closes
   them and nothing happens. A dangerous action's button is red and says what it does ("Delete
-  everything"), next to a safe one ("Keep playing").
+  everything"), next to a safe one ("Keep playing"). They're drawn at the end of the document.
+  *Why:* inside a page, its slide-in animation pins them to the page instead of the screen.
 - **DS-11** **Toasts** (`Toasts`): one at a time, dropping in 12 points at the top of the content
   just under the top bar, an item icon and a short line ("+1 Strawberry", "Watered 3 plants"),
   for `TOAST_MS`, then fading. VoiceOver reads each once (a polite live region).
