@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-22 (after change 074). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-22 (after change 079). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -42,8 +42,17 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   place's inside, you and the townsperson face to face, and tabs ending with Talk.
 - Change 074 shipped: the News Board's Jobs and Updates tabs, hearts and Relationships (NEWS;
   migration 0022). Add a version to `updates.ts` only when the user asks (NEWS-9).
+- Changes 075 to 079 shipped together: Share is a launcher tile that shares only the link, Settings rows
+  match (ACCOUNT); Kennels, a trough per dog (DOG-9, DOG-10; migration 0023); stages for gathering
+  (STAGE; 0024); the Calendar page (CAL); log out and up to 4 farmers on a passkey (ACCOUNT-18 to
+  ACCOUNT-23, BE-25; 0025). The user's 7 pictures are in.
+- The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
+
+- **From changes 075 to 079** (2026-12-22): screenshots of Kennels, a pond with its stage, the Calendar and
+  Settings. On the phone only: Share sends just the link; New farmer, then switching back; Log out,
+  then Sign in with Face ID shows "Who's playing?".
 
 - **Screenshots from change 074** (2026-12-22): both News Board tabs, right after finishing a job (the
   toasts), Relationships.
