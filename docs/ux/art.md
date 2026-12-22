@@ -11,7 +11,7 @@ request, the user gets the art made and sends a zip, and Claude imports it.
 | ------ | ------------ |
 | `frontend/art/pixel/<id>.png` | 48 × 48 source art, one file per icon id |
 | `frontend/public/icons/` | What the game serves, written by `make-pixel-icons.py` |
-| `frontend/art/banners/<id>.png` | Source art for the farm's and the town's location banners (3:1); the town's are `town-<person>` |
+| `frontend/art/banners/<id>.png` | Source art for the farm's, the town's and the Miscellaneous pages' location banners (3:1); the town's are `town-<person>` |
 | `frontend/public/farm/`, `public/town/` | The banners the game serves, written by `make-banners.py` |
 | `docs/art/brief.md` | The brief for an artist: sheet sizes, style, colours (send it with requests) |
 | `docs/art/sheets/` | Template and current sheets for each art batch |

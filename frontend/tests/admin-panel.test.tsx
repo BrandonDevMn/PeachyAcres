@@ -58,11 +58,11 @@ async function toYouPage() {
 }
 
 describe("ADMIN-2: who sees it", () => {
-  it("admins see Admin last in the launcher's You section", async () => {
+  it("admins see Admin last in the launcher's Miscellaneous section", async () => {
     server();
     await toYouPage();
     await userEvent.click(screen.getByRole("button", { name: "Open places" }));
-    const rows = within(screen.getByRole("region", { name: "You" })).getAllByRole("button");
+    const rows = within(screen.getByRole("region", { name: "Miscellaneous" })).getAllByRole("button");
     expect(rows.at(-1)).toHaveAccessibleName("Admin");
     expect(rows.at(-1)!.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-admin.png");
     await userEvent.click(rows.at(-1)!);
@@ -74,7 +74,7 @@ describe("ADMIN-2: who sees it", () => {
     server({ admin: false });
     await toYouPage();
     await userEvent.click(screen.getByRole("button", { name: "Open places" }));
-    expect(within(screen.getByRole("region", { name: "You" })).queryByRole("button", { name: /Admin/ })).not.toBeInTheDocument();
+    expect(within(screen.getByRole("dialog", { name: "Places" })).queryByRole("button", { name: /Admin/ })).not.toBeInTheDocument();
   });
 
   it("the session check reads the flag", async () => {

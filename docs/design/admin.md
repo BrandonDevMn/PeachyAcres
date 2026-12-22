@@ -11,8 +11,8 @@ part of the game.
 - **ADMIN-1** Admins are set on the server only (the `admins` table); the user's farm is the first.
   No screen makes or removes admins. Every call under `/api/v1/admin` checks that the session's farm
   is an admin and answers 403 `forbidden` otherwise. `GET /api/v1/me` says whether you're an admin.
-- **ADMIN-2** Only admins see Admin: the last tile in the launcher's You section (SHELL-14), with its own
-  picture (`menu-admin`, a key, a clipboard and a star).
+- **ADMIN-2** Only admins see Admin: the last tile in the launcher's Miscellaneous section (SHELL-14),
+  with its own picture (`menu-admin`, a key, a clipboard and a star).
 
 ## Players
 

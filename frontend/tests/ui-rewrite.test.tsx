@@ -162,16 +162,17 @@ describe("SHELL-4: the footer", () => {
 });
 
 describe("SHELL-14: the launcher", () => {
-  it("four sections of tiles, 3 per row, in order", async () => {
+  it("five sections of tiles, 3 per row, in order", async () => {
     await atStart();
     await userEvent.click(openButton());
     const l = launcher();
-    expect(within(l).getAllByRole("heading").map((h) => h.textContent)).toEqual(["Activities", "Your farm", "Town", "You"]);
+    expect(within(l).getAllByRole("heading").map((h) => h.textContent)).toEqual(["Activities", "Your farm", "Town", "You", "Miscellaneous"]);
     const tiles = (name: string) => within(within(l).getByRole("region", { name })).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
     expect(tiles("Activities")).toEqual(["Go fishing", "Go mining", "Go foraging"]);
     expect(tiles("Your farm")).toEqual(["Farm", "Plots", "Barns", "Coops", "Kennels", "Sleep", "Mail", "Calendar"]);
     expect(tiles("Town")).toEqual(["Off the Hook, Fishmonger", "Rock Bottom, Rocks & jewels", "Seed You Later, Seeds & crops", "Knock on Wood, Lumber yard", "Bone to Pick, Monster keepsakes", "All Together Now, Community center", "Nailed It, Carpenter", "The Moo-tique, Farm animals", "The Lucky Peach, Casino", "Join the Club, Guild hall", "Shelf Help, Library", "News Board, Jobs & updates"]);
     expect(tiles("You")).toEqual(["Profile", "Relationships", "Settings", "Bag", "Share", "Welcome"]);
+    expect(tiles("Miscellaneous")).toEqual(["Dice", "Life Counter"]);
     expect(within(l).getAllByRole("list")[0]!.className).toContain("grid-cols-3");
   });
 
@@ -232,6 +233,8 @@ describe("SHELL-14: the launcher", () => {
     ["Profile", "Profile"],
     ["Settings", "Settings"],
     ["Bag", "Bag"],
+    ["Dice", "Dice"],
+    ["Life Counter", "Life Counter"],
   ])("%s opens %s, with no Back", async (tile, title) => {
     await atStart();
     await openPlace(tile);
@@ -253,12 +256,12 @@ describe("SHELL-14: the launcher", () => {
     expect(within(bar()).getByRole("heading", { name: "Sleep" })).toBeInTheDocument();
   });
 
-  it("Admin only for admins, last in You", async () => {
+  it("Admin only for admins, last in Miscellaneous", async () => {
     await atStart({ admin: true });
     await userEvent.click(openButton());
-    const you = within(launcher()).getByRole("region", { name: "You" });
-    expect(within(you).getAllByRole("button").at(-1)).toHaveAccessibleName("Admin");
-    await userEvent.click(within(you).getByRole("button", { name: "Admin" }));
+    const misc = within(launcher()).getByRole("region", { name: "Miscellaneous" });
+    expect(within(misc).getAllByRole("button").at(-1)).toHaveAccessibleName("Admin");
+    await userEvent.click(within(misc).getByRole("button", { name: "Admin" }));
     expect(within(bar()).getByRole("heading", { name: "Admin" })).toBeInTheDocument();
   });
 

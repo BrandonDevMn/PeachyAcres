@@ -23,6 +23,7 @@ import MerchantScreen, { forgetShops } from "./components/MerchantScreen";
 import { NewsBoardScreen } from "./components/NewsBoardScreen";
 import RelationshipsScreen from "./components/RelationshipsScreen";
 import CommunityScreen from "./components/CommunityScreen";
+import { DiceScreen, LifeCounterScreen } from "./components/MiscScreens";
 import CalendarScreen from "./components/CalendarScreen";
 import MailboxScreen from "./components/MailboxScreen";
 import FieldScreen, { rememberField } from "./components/FieldScreen";
@@ -482,6 +483,13 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         { id: "bag", label: "Bag", iconSrc: menuIcon("inventory"), onClick: () => jump("inventory") },
         { id: "share", label: "Share", iconSrc: menuIcon("share"), onClick: () => void shareGame(showToast) }, // ACCOUNT-15
         { id: "welcome", label: "Welcome", iconSrc: APP_ICON, onClick: () => jump("empty-launcher") },
+      ],
+    },
+    {
+      title: "Miscellaneous",
+      tiles: [
+        { id: "dice", label: "Dice", iconSrc: menuIcon("dice"), onClick: () => jump("dice") }, // docs/ux/misc.md
+        { id: "life-counter", label: "Life Counter", iconSrc: menuIcon("life-counter"), onClick: () => jump("life-counter") }, // docs/ux/misc.md
         ...(isAdmin ? [{ id: "admin", label: "Admin", iconSrc: menuIcon("admin"), onClick: () => jump("admin") }] : []), // docs/design/admin.md
       ],
     },
@@ -877,6 +885,10 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               };
               return page === "slots" ? <SlotsScreen {...props} /> : <BlackjackScreen {...props} />;
             })()
+          ) : page === "dice" ? (
+            <DiceScreen />
+          ) : page === "life-counter" ? (
+            <LifeCounterScreen />
           ) : page === "walter" ? (
             <CarpenterScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
           ) : page === "barns" ? (

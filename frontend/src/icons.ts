@@ -63,6 +63,9 @@ export const MENU_ICONS = [
   "calendar",
   // docs/design/dogs.md.
   "kennels",
+  // docs/ux/misc.md.
+  "dice",
+  "life-counter",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 
@@ -182,7 +185,7 @@ export const SCENES = [...PONDS, ...TUNNELS, ...WOODLANDS].flatMap((p) => [`${p.
 export type Scene = `${PondId | TunnelId | WoodlandId}-${1 | 2}`;
 export const sceneSrc = (id: Scene) => `/scenes/${id}.png`;
 
-/** The Your Farm pages' location banners (SHELL-16), written by scripts/make-banners.py. */
+/** The Your Farm and Miscellaneous pages' location banners (SHELL-16), written by scripts/make-banners.py. */
 export const FARM_BANNERS = {
   farm: "/farm/farm-profile-banner.webp",
   plots: "/farm/plots-banner.webp",
@@ -192,6 +195,8 @@ export const FARM_BANNERS = {
   mailbox: "/farm/mailbox-banner.webp",
   sleep: "/farm/sleep-banner.webp",
   calendar: "/farm/calendar-banner.webp",
+  dice: "/farm/dice-banner.webp", // docs/ux/misc.md
+  "life-counter": "/farm/life-counter-banner.webp",
 } as const;
 
 /** The town pages' location banners (SHELL-16), by page: the inside of each place. */

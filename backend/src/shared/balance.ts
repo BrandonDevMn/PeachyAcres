@@ -136,6 +136,13 @@ export const balance = {
     /** Blackjack: the dealer draws until this or more. */
     dealerStandsOn: 17,
   },
+  /** docs/ux/misc.md. All the user's (2026-12-22). */
+  misc: {
+    /** The dice, by their sides. */
+    dice: [2, 4, 6, 8, 10, 12, 20, 100],
+    /** Where the Life Counter starts and resets to. */
+    lifeStart: 20,
+  },
   /** docs/design/community.md */
   community: {
     /** The first loop's goal for each item. */
