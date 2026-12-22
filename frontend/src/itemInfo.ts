@@ -1,5 +1,7 @@
 import { CROPS } from "@shared/crops";
-import { type BagItemId, type ItemId, medalOf } from "@shared/items";
+import { foodInfo } from "@shared/food";
+import { SMELTS } from "@shared/smelting";
+import { type BagItemId, type ItemId, itemName, medalOf } from "@shared/items";
 import { PONDS } from "@shared/ponds";
 import { balance } from "@shared/balance";
 import { type Tool, toolInfo } from "@shared/tools";
@@ -12,7 +14,7 @@ import { MONTH_NAMES } from "./calendar";
 // here comes from the shared lists (ponds, tunnels, crops); nothing is made up. Prices are not
 // here: the item's sheet asks the shop that buys it.
 
-export const CATEGORIES = ["tools", "fish", "stone", "woods", "seeds", "crops", "animals", "keepsakes", "medals"] as const;
+export const CATEGORIES = ["tools", "fish", "stone", "woods", "seeds", "crops", "animals", "food", "keepsakes", "medals"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const CATEGORY_NAME: Record<Category | "all", string> = {
@@ -26,6 +28,7 @@ export const CATEGORY_NAME: Record<Category | "all", string> = {
   crops: "Crops",
   medals: "Medals", // docs/design/community.md
   animals: "Animals", // docs/design/animals.md
+  food: "Food", // docs/design/kitchen.md
 };
 
 const TOOLS: Partial<Record<ItemId, string>> = {
@@ -50,6 +53,8 @@ export function toolLine(tool: Tool): string {
   };
   return [...lines[tool.kind], `lasts ${tool.durability} uses`].filter(Boolean).join(", ");
 }
+/** COOK-4: "+3 health, +5 energy". What it adds nothing to is left out. */
+export const gainText = (g: { health: number; energy: number }) => [g.health && `+${g.health} health`, g.energy && `+${g.energy} energy`].filter(Boolean).join(", ");
 const upTo = (die: number) => (die > 1 ? `1 to ${die}` : "1");
 
 /** Battle drops, docs/design/combat.md and 040-marnie-mckeepsake.md. */
@@ -66,6 +71,8 @@ const ORES: Partial<Record<string, string>> = Object.fromEntries(
 );
 const seasonalFrom = (gather: StageSkill) => stageName(balance.gathering.dice[gather].find((d) => d.find === "seasonal")!.from);
 const SEASONAL_FROM: Record<StageSkill, string> = { fishing: seasonalFrom("fishing"), mining: seasonalFrom("mining"), foraging: seasonalFrom("foraging") };
+/** docs/design/smelters.md: the ore an ingot comes from. */
+const smeltedFrom = (id: BagItemId) => SMELTS.find((s) => s.ingot === id)?.ore ?? null;
 /** GATHER-11: the cut jewels, which players only have from before. */
 const isCut = (id: BagItemId) => TUNNELS.some((t) => t.jewel === id);
 
@@ -77,7 +84,8 @@ export function categoryOf(id: BagItemId): Category | null {
   if (id === "gold") return null;
   if (id in TOOLS || toolInfo(id)) return "tools";
   if (id === "trout" || PONDS.some((p) => p.fish === id)) return "fish";
-  if (id === "stone" || id in ORES || TUNNELS.some((t) => t.uncut === id || t.jewel === id)) return "stone";
+  if (foodInfo(id)) return "food";
+  if (id === "stone" || smeltedFrom(id) || id in ORES || TUNNELS.some((t) => t.uncut === id || t.jewel === id)) return "stone";
   if (id in KEEPSAKES) return "keepsakes";
   if (id === "milk" || id === "feed" || id === "egg") return "animals"; // specs 048 and 050
   if (id === "oak-wood" || WOODLANDS.some((w) => w.discovery === id)) return "woods";
@@ -92,6 +100,9 @@ export function originOf(bagId: BagItemId): string {
   const id = bagId as ItemId;
   const tool = TOOLS[toolInfo(id)?.kind ?? id] ?? KEEPSAKES[id];
   if (tool) return id in balance.crafting.recipes ? `${tool}, or made at your workbench` : tool; // CRAFT-3
+  if (foodInfo(id)) return "Cooked in your kitchen"; // COOK-2
+  const smelted = smeltedFrom(id);
+  if (smelted) return `Smelted from ${itemName(smelted)}. Makes tools at your workbench`; // SMELT-3
   if (id === "trout") return "Caught at every season's pond";
   if (id === "milk") return "From your cows. Daisy Grazer buys it"; // docs/design/animals.md
   if (id === "feed") return "Daisy Grazer sells it. 1 fills a trough";
@@ -116,7 +127,7 @@ export function originOf(bagId: BagItemId): string {
 /** Who might buy an item; the shop's own answer says whether and for how much. */
 export function buyerOf(id: BagItemId): "gill" | "rocky" | "petunia" | "walter" | "marnie" | "daisy" | null {
   if (id === "milk" || id === "egg") return "daisy"; // specs 048 and 050
-  if (isCut(id)) return null; // TOWN-2
+  if (isCut(id) || smeltedFrom(id)) return null; // TOWN-2
   const category = categoryOf(id);
   return category === "fish" ? "gill" : category === "stone" ? "rocky" : category === "crops" ? "petunia" : category === "woods" ? "walter" : category === "keepsakes" ? "marnie" : null;
 }

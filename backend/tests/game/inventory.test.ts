@@ -28,6 +28,8 @@ describe("ITEM-1: items", () => {
       { id: "coal", name: "Coal" },
       { id: "iron-ore", name: "Iron Ore" },
       { id: "gold-ore", name: "Gold Ore" },
+      { id: "iron-ingot", name: "Iron Ingot" },
+      { id: "gold-ingot", name: "Gold Ingot" },
       { id: "uncut-diamond", name: "Uncut Diamond" },
       { id: "uncut-bloomstone", name: "Uncut Bloomstone" },
       { id: "uncut-sunburst-ruby", name: "Uncut Sunburst Ruby" },
@@ -80,6 +82,7 @@ describe("ITEM-1: items", () => {
       { id: "milk", name: "Milk" },
       // docs/design/animals.md.
       { id: "egg", name: "Egg" },
+      { id: "scrambled-eggs", name: "Scrambled Eggs" },
     ]);
   });
 

@@ -4,7 +4,7 @@ Rule prefix: `CRAFT` · Numbers: `balance.crafting` · Code: `backend/src/game/c
 `routes/workbench.ts` · Page: [ux/workbench.md](../ux/workbench.md) · Tools: [skills.md](skills.md)
 
 Players who gather can make their own tools. Walter Wall builds a workbench at the farm, and there
-Oak Wood, Stone and energy become Stone tools.
+Oak Wood, Stone or ingots, and energy become tools. The kitchen ([kitchen.md](kitchen.md)) works the same way.
 
 ## The workbench
 
@@ -18,8 +18,9 @@ Oak Wood, Stone and energy become Stone tools.
 ## Recipes
 
 - **CRAFT-3** A recipe is a list of materials, an energy cost and the one item it makes
-  (`balance.crafting.recipes`, `energy`). The recipes are the six Stone tools: Fishing pole, Pickaxe,
-  Axe, Watering can, Sword and Milk pail. Everyone with a workbench knows them all.
+  (`balance.crafting.recipes`, `energy`). The recipes are six tools (Fishing pole, Pickaxe,
+  Axe, Watering can, Sword and Milk pail) in Stone, Iron and Gold. Iron and Gold ones take ingots (SMELT)
+  where the Stone one takes Stone. Everyone with a workbench knows them all.
 - **CRAFT-4** Crafting takes the materials and energy and adds the item in one write, so two taps at once
   never spend what isn't there. It always works: no roll. It doesn't move time and earns no XP.
 - **CRAFT-5** A crafted tool is the same as a bought one: full durability (SKILL-11), any number owned, and

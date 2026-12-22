@@ -17,6 +17,8 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/animals.md](design/animals.md) | ANIMAL | Barns and coops, buying cows and chickens, troughs, milking and eggs |
 | [design/dogs.md](design/dogs.md) | DOG | Kennels, Cavaliers, daily adventures |
 | [design/crafting.md](design/crafting.md) | CRAFT | The workbench Walter builds, the recipes, what a craft takes |
+| [design/kitchen.md](design/kitchen.md) | COOK | The kitchen Walter builds, its recipes, eating and what food gives |
+| [design/smelters.md](design/smelters.md) | SMELT | Smelters: their cost, loading ore and Coal, ingots the next day |
 | [design/casino.md](design/casino.md) | CASINO | Lola's casino: cost and payout, Slots, Blackjack, Solitaire |
 | [design/hay-there.md](design/hay-there.md) | HAY | Hay There at the casino: the flapping hen, how it gets harder, what a run costs and pays |
 | [design/community.md](design/community.md) | COMM | Bonnie's weekly goal, giving, ranks and medals, the Mailbox |
@@ -42,7 +44,8 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/farm.md](ux/farm.md) | FARMUI | The farm page, Plots, the field grid and slot sheets |
 | [ux/animals.md](ux/animals.md) | ANIMALUI | Consolidated Barns and Coops pages, farm-wide and individual animal work |
 | [ux/dogs.md](ux/dogs.md) | DOGUI | The Dogs farm page, adventures and Daisy link |
-| [ux/workbench.md](ux/workbench.md) | CRAFTUI | The Workbench page: recipe cards, the sheet, the crafting scene |
+| [ux/workbench.md](ux/workbench.md) | CRAFTUI | The Workbench and Kitchen pages: recipes as equations, the pop-up, the crafting scene |
+| [ux/smelters.md](ux/smelters.md) | SMELTUI | The Smelters page: a card for each, Take all, Load all and its pop-up |
 | [ux/calendar.md](ux/calendar.md) | CAL | The Calendar page: this season's days, ripe crops, job deadlines, the season change |
 | [ux/misc.md](ux/misc.md) | MISC | Dice and the Life Counter: on the phone only, no server |
 | [ux/mail.md](ux/mail.md) | MAILUI | The illustrated Mailbox page and individual letters |

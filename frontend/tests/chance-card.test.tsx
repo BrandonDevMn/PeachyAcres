@@ -120,7 +120,7 @@ describe("ITEM-6: money is Peachies", () => {
     const files = ["frontend/src", "backend/src"].flatMap((dir) =>
       readdirSync(path.join(root, dir), { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f)).map((f) => path.join(root, dir, f)),
     );
-    const metal = /Gold (?:Ore|Fishing pole|Pickaxe|Axe|Sword|Watering can|Milk pail|Community Medal|are the user's)|gold: "Gold"|a Gold, Silver or Bronze medal/g;
+    const metal = /Gold (?:Ore|Ingot|tools|Fishing pole|Pickaxe|Axe|Sword|Watering can|Milk pail|Community Medal|are the user's)|gold: "Gold"|a Gold, Silver or Bronze medal/g;
     const left = files.flatMap((f) => readFileSync(f, "utf8").split("\n").filter((l) => /\bGold\b/.test(l.replace(metal, ""))));
     expect(left).toEqual([]);
   });

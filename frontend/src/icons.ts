@@ -70,6 +70,9 @@ export const MENU_ICONS = [
   "life-counter",
   // docs/ux/workbench.md.
   "workbench",
+  "kitchen",
+  // docs/ux/smelters.md.
+  "smelters",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 
@@ -132,6 +135,10 @@ export type CoopIcon = (typeof COOP_ICONS)[number];
 export type AnimalIcon = (typeof ANIMAL_ICONS)[number];
 export type BarnIcon = (typeof BARN_ICONS)[number];
 
+/** A smelter, docs/ux/smelters.md: cold, with a fire in it, and with an ingot ready. */
+export const SMELTER_ICONS = ["empty", "lit", "ready"] as const;
+export type SmelterIcon = (typeof SMELTER_ICONS)[number];
+
 /** The months, docs/design/time.md. */
 export const MONTH_ICONS = ["sprong", "soomer", "fumble", "winturr"] as const;
 export type MonthIcon = (typeof MONTH_ICONS)[number];
@@ -156,6 +163,7 @@ export type IconName =
   | `barn-${BarnIcon}`
   | `animal-${AnimalIcon}`
   | `coop-${CoopIcon}`
+  | `smelter-${SmelterIcon}`
   | `item-${(typeof ITEMS)[number]["id"]}`
   | `item-${(typeof EXTRA_ITEM_ICONS)[number]}`
   | `farm-${(typeof FARM_ICONS)[number]["id"]}`
@@ -175,6 +183,7 @@ export const ALL_ICONS: readonly string[] = [
   ...BARN_ICONS.map((id) => `barn-${id}`),
   ...ANIMAL_ICONS.map((id) => `animal-${id}`),
   ...COOP_ICONS.map((id) => `coop-${id}`),
+  ...SMELTER_ICONS.map((id) => `smelter-${id}`),
   ...ITEMS.map(({ id }) => `item-${id}`),
   ...EXTRA_ITEM_ICONS.map((id) => `item-${id}`),
   ...FARM_ICONS.map(({ id }) => `farm-${id}`),
@@ -200,6 +209,8 @@ export const FARM_BANNERS = {
   sleep: "/farm/sleep-banner.webp",
   calendar: "/farm/calendar-banner.webp",
   workbench: "/farm/workbench-banner.webp", // docs/ux/workbench.md
+  kitchen: "/farm/kitchen-banner.webp",
+  smelters: "/farm/smelters-banner.webp", // docs/ux/smelters.md
   dice: "/farm/dice-banner.webp", // docs/ux/misc.md
   "life-counter": "/farm/life-counter-banner.webp",
 } as const;
@@ -245,6 +256,7 @@ export const dogBedIcon = (id: DogBedIcon) => iconSrc(`dogbed-${id}`); // docs/d
 export const barnIcon = (id: BarnIcon) => iconSrc(`barn-${id}`);
 export const animalIcon = (id: AnimalIcon) => iconSrc(`animal-${id}`);
 export const coopIcon = (id: CoopIcon) => iconSrc(`coop-${id}`);
+export const smelterIcon = (id: SmelterIcon) => iconSrc(`smelter-${id}`);
 /** An item's picture; every tier of a medal shares its colour's picture (docs/design/community.md). */
 export const itemIcon = (id: string) => `/icons/item-${itemPicture(id as BagItemId)}.png`;
 export const farmIcon = (id: string) => `/icons/farm-${id}.png`;

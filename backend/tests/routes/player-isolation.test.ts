@@ -56,6 +56,9 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
       env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, 'fishing', 0, 7)").bind(farmId),
       env.DB.prepare("insert into solitaire_games (farm_id, id, created_at) values (?, ?, 0)").bind(farmId, `solitaire-${farmId}`),
       env.DB.prepare("insert into workbenches (farm_id, id, built_at) values (?, ?, 0)").bind(farmId, `bench-${farmId}`),
+      env.DB.prepare("insert into kitchens (farm_id, id, built_at) values (?, ?, 0)").bind(farmId, `kitchen-${farmId}`),
+      env.DB.prepare("insert into smelters (farm_id, number, ore, loaded_day) values (?1, 1, null, null), (?1, 2, 'iron-ore', 0)").bind(farmId),
+      env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?1, 'coal', 3), (?1, 'egg', 3), (?1, 'iron-ore', 3), (?1, 'scrambled-eggs', 3)").bind(farmId),
       env.DB.prepare("insert into hay_runs (farm_id, id, started_at) values (?, ?, 0)").bind(farmId, `hay-${farmId}`),
       env.DB.prepare("insert into chickens (id, farm_id, coop, nest, name, created_at) values (?, ?, 1, 1, 'Nugget', 0)").bind(`hen-${farmId}`, farmId),
     ]);
@@ -71,7 +74,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   return { cookie, farmId, userName, farmName: farmName.name };
 }
 
-const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "solitaire_games", "hay_runs", "workbenches", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts", "stages", "tools", "tool_picks"] as const;
+const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "solitaire_games", "hay_runs", "workbenches", "kitchens", "smelters", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts", "stages", "tools", "tool_picks"] as const;
 
 /** Every row of a player's, in every table that has one. */
 async function rowsOf(farmId: string) {
@@ -140,6 +143,15 @@ const CASES: Case[] = [
   { method: "GET", path: "/api/v1/me/workbench", a: "full" },
   { method: "POST", path: "/api/v1/me/workbench", a: "full" },
   { method: "POST", path: "/api/v1/me/workbench/crafts", a: "full", body: () => ({ itemId: "stone-pickaxe" }) },
+  // docs/design/kitchen.md and smelters.md: the same.
+  { method: "GET", path: "/api/v1/me/kitchen", a: "full" },
+  { method: "POST", path: "/api/v1/me/kitchen", a: "full" },
+  { method: "POST", path: "/api/v1/me/kitchen/crafts", a: "full", body: () => ({ itemId: "scrambled-eggs" }) },
+  { method: "POST", path: "/api/v1/me/inventory/meals", a: "full", body: () => ({ itemId: "scrambled-eggs" }) },
+  { method: "GET", path: "/api/v1/me/smelters", a: "full" },
+  { method: "POST", path: "/api/v1/me/smelters", a: "full", body: () => ({ smelter: 3 }) },
+  { method: "POST", path: "/api/v1/me/smelters/loads", a: "full", body: () => ({ ore: "iron-ore", all: true }) },
+  { method: "POST", path: "/api/v1/me/smelters/ingots", a: "full", body: () => ({ all: true }) },
   // docs/design/town.md.
   { method: "GET", path: "/api/v1/me/marnie", a: "full" },
   { method: "POST", path: "/api/v1/me/marnie/sales", a: "full", body: () => ({ itemId: "bone", quantity: 1 }) },

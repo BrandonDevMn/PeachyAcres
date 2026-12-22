@@ -26,12 +26,11 @@ bought and sold.
 - **ITEM-5** Every item has a picture (`public/icons/item-<id>.png`, DS-4), a Bag category and a
   line about where it comes from (`itemInfo.ts`), except Peachies, which has no category.
 - **ITEM-6** Money is called Peachies, "1 Peachy" for one (`shared/money.ts`). "Gold" is only a metal: Gold Ore,
-  Gold tools and Gold medals. Its id is `gold`, and error codes such as `not_enough_gold` keep that word.
+  Gold Ingots, Gold tools and Gold medals. Its id is `gold`, and error codes such as `not_enough_gold` keep that word.
   *Why the id differs:* every player's money is saved under it, and installed pages read it (BE-7).
 
 ## Ideas / not now
 
-- Usable items (food that restores energy, items in battle) (mentioned 2026-12-19).
 - A collection book ("Peachypedia") with silhouettes of things not yet found (from the UX
   handoff, 2026-12-18).
 - Building and decoration with wood and stone (from the foraging handoff).

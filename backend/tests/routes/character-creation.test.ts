@@ -167,6 +167,7 @@ describe("BE-22: no personal data", () => {
       "casino_mark", // docs/design/casino.md
       "dog_beds", // docs/design/dogs.md
       "dog_beds_mark", // docs/design/dogs.md
+      "meal_mark", // docs/design/kitchen.md
     ]);
   });
 });

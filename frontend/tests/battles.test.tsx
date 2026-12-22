@@ -145,15 +145,45 @@ describe("BATTLEUI-4, COMBAT-4, COMBAT-7: turns", () => {
     expect(screen.getByTestId("battle-message")).toHaveTextContent("You couldn't get away! Sasquatch hits you for 1!");
   });
 
-  it("the item sheet: nothing to use, Cancel costs no turn", async () => {
+  it("the item sheet: no food says so, Cancel costs no turn", async () => {
     const sent = turnServer([]);
     screenFor();
     await userEvent.click(screen.getByRole("button", { name: "Item" }));
     const sheet = screen.getByRole("dialog", { name: "Items" });
-    expect(sheet).toHaveTextContent("Nothing you can use in a battle yet.");
+    expect(sheet).toHaveTextContent("You have no food. Cook some in your kitchen.");
     await userEvent.click(within(sheet).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(sent).toEqual([]);
+  });
+
+  it("BATTLEUI-6, COMBAT-7: eats from the item sheet, using the turn; a refusal isn't sent again", async () => {
+    reduceMotion(true);
+    const bag = [{ itemId: "scrambled-eggs", quantity: 2 }, { itemId: "stone", quantity: 4 }];
+    const sent: Record<string, unknown>[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url === "/api/v1/me/inventory") return Response.json({ items: bag });
+        sent.push(JSON.parse(String(init!.body)));
+        if (sent.length === 1)
+          return Response.json({ battle: { ...SASQUATCH, turn: 1 }, events: [{ type: "ate", itemId: "scrambled-eggs", health: 3, energy: 0 }, { type: "enemy_hit", amount: 2 }], stats: stats(7), items: [{ itemId: "scrambled-eggs", quantity: 1 }] });
+        return Response.json({ error: { code: "not_hungry", message: "You're full." } }, { status: 409 });
+      }),
+    );
+    screenFor(SASQUATCH, { player: { ...PLAYER, stats: stats(6) } });
+    const eat = async (left: number) => {
+      await userEvent.click(screen.getByRole("button", { name: "Item" }));
+      expect(within(await screen.findByRole("list", { name: "Food" })).getAllByRole("listitem").map((l) => l.textContent)).toEqual([`Scrambled Eggs ×${left}+3 health, +5 energyEat`]);
+      await userEvent.click(screen.getByRole("button", { name: "Eat Scrambled Eggs" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    };
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    await eat(2);
+    expect(screen.getByTestId("battle-message")).toHaveTextContent("You ate Scrambled Eggs: +3 health! Sasquatch hits you for 2!");
+    await eat(1);
+    await waitFor(() => expect(screen.getByTestId("battle-message")).toHaveTextContent("You're full."));
+    await userEvent.click(screen.getByRole("button", { name: "Run" }));
+    expect(sent.map((s) => [s.action, s.itemId, s.turn])).toEqual([["item", "scrambled-eggs", 0], ["item", "scrambled-eggs", 1], ["run", undefined, 1]]);
   });
 
   it("a network failure offers Try again with the very same request", async () => {

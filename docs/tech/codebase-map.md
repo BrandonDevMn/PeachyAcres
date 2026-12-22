@@ -59,6 +59,8 @@ docs/art/                the artist brief, sheets and reference pictures
   `routes/barns.ts` (tables, columns, words) drive `buildingRoutes` and `animalRoutes`; frontend
   `BARNS` / `COOPS` in `components/BarnsScreen.tsx` drive `BuildingsScreen` and `BuildingScreen`;
   `CowShop.tsx` has `COWS` / `CHICKENS`. A third kind is mostly a third entry plus a migration.
+- **Places to make things**: `WORKBENCH` / `KITCHEN` in `routes/workbench.ts` (table, recipes, words) and in
+  `components/WorkbenchScreen.tsx`. A third is a third entry on each side plus a table.
 - **Names** typed by players (characters, farms, animals) all go through
   `backend/src/shared/names.ts` (`cleanName`, `nameProblem`), on both sides.
 - **Medals** are Bag items with an id pattern, `gold-medal-N` (`shared/items.ts`: `medalOf`,

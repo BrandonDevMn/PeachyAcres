@@ -66,6 +66,8 @@ export const characters = sqliteTable(
     // Coops built, docs/design/animals.md and migrations/0016_coops.sql.
     coops: integer("coops").notNull().default(0),
     coopsMark: text("coops_mark"),
+    /** docs/design/kitchen.md: the last meal's mark. */
+    mealMark: text("meal_mark"),
     // docs/design/player.md: the character level; energy_max and health_max already include its bonus.
     level: integer("level").notNull().default(1),
     // docs/design/casino.md: the casino batch's mark, so a play's Peachies move only with its own energy.
@@ -466,3 +468,27 @@ export const workbenches = sqliteTable("workbenches", {
   builtAt: integer("built_at").notNull(),
   craftMark: text("craft_mark"),
 });
+
+// The kitchen, docs/design/kitchen.md, and smelters, docs/design/smelters.md (migrations/0030_kitchens_smelters.sql).
+export const kitchens = sqliteTable("kitchens", {
+  farmId: text("farm_id")
+    .primaryKey()
+    .references(() => farms.id),
+  id: text("id").notNull(),
+  builtAt: integer("built_at").notNull(),
+  craftMark: text("craft_mark"),
+});
+
+export const smelters = sqliteTable(
+  "smelters",
+  {
+    farmId: text("farm_id")
+      .notNull()
+      .references(() => farms.id),
+    number: integer("number").notNull(),
+    ore: text("ore"),
+    loadedDay: integer("loaded_day"),
+    mark: text("mark"),
+  },
+  (t) => [primaryKey({ columns: [t.farmId, t.number] })],
+);

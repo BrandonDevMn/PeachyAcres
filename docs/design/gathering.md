@@ -81,4 +81,4 @@ stages (STAGE) have more to find.
 
 ## Ideas / not now
 
-- Cutting raw jewels, and smelting ores (the names leave room for both).
+- Cutting raw jewels (their names leave room for it).

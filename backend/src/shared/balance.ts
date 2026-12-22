@@ -158,7 +158,46 @@ export const balance = {
       "stone-watering-can": { "oak-wood": 1, stone: 4 },
       "stone-sword": { "oak-wood": 1, stone: 2 },
       "stone-milk-pail": { "oak-wood": 2, stone: 1 },
+      // The Stone recipes with ingots for the stone.
+      "iron-fishing-pole": { "oak-wood": 4, "iron-ingot": 1 },
+      "iron-pickaxe": { "oak-wood": 2, "iron-ingot": 3 },
+      "iron-axe": { "oak-wood": 2, "iron-ingot": 3 },
+      "iron-watering-can": { "oak-wood": 1, "iron-ingot": 4 },
+      "iron-sword": { "oak-wood": 1, "iron-ingot": 2 },
+      "iron-milk-pail": { "oak-wood": 2, "iron-ingot": 1 },
+      "gold-fishing-pole": { "oak-wood": 4, "gold-ingot": 1 },
+      "gold-pickaxe": { "oak-wood": 2, "gold-ingot": 3 },
+      "gold-axe": { "oak-wood": 2, "gold-ingot": 3 },
+      "gold-watering-can": { "oak-wood": 1, "gold-ingot": 4 },
+      "gold-sword": { "oak-wood": 1, "gold-ingot": 2 },
+      "gold-milk-pail": { "oak-wood": 2, "gold-ingot": 1 },
     },
+  },
+  /** docs/design/kitchen.md. The user's (2026-12-22). */
+  kitchen: {
+    /** What Walter asks for a kitchen. */
+    cost: { "oak-wood": 50, stone: 50, gold: 50 },
+    /** Energy for every dish. */
+    energy: 1,
+    /** What each dish takes, by what it makes. */
+    recipes: {
+      "scrambled-eggs": { coal: 1, egg: 1 },
+    },
+  },
+  /** docs/design/kitchen.md: what eating one gives, never past the maximum. The user's (2026-12-22). */
+  food: {
+    "scrambled-eggs": { health: 3, energy: 5 },
+  },
+  /** docs/design/smelters.md. The user's (2026-12-22). */
+  smelting: {
+    /** The first smelter's cost in Stone and in Peachies; each one after doubles both. */
+    firstCost: 50,
+    /** What loading one takes, of the ore and of Coal. */
+    ore: 1,
+    coal: 1,
+    /** Energy to load one, and to take an ingot out. */
+    loadEnergy: 1,
+    takeEnergy: 1,
   },
   /** docs/design/casino.md */
   casino: {

@@ -15,12 +15,15 @@ skills, and your name and picture.
   badge on the picture's corner. Peachies are not a tile (the footer shows them). With nothing else:
   "Your backpack is empty."
 - **BAG-3** Category chips above the grid: All, then only the categories with something in them
-  (Tools, Fish, Stone and jewels, Wood and finds, Keepsakes, Seeds, Crops, Animals, Medals). A chip
+  (Tools, Fish, Stone and jewels, Wood and finds, Keepsakes, Seeds, Crops, Animals, Food, Medals). A chip
   filters the grid.
 - **BAG-4** Tapping a tile opens a sheet (DS-10): the picture, name, how many, its category, where
   it comes from, and, for items someone buys, that shop's price read when the sheet opens ("Gill
   pays 5 Peachies each") with a button to that shop. No price if the read fails or the shop doesn't
   list it; tools show no price, but each one's uses left, with the one in use marked. No made-up descriptions or rarity.
+- **BAG-8** Food's sheet says what it gives ("+3 health, +5 energy") and has an Eat button (COOK-4). A toast says
+  what it added, and the sheet stays open for another until the last one is gone. When you're full or in a
+  battle the button is off and says why.
 - **BAG-5** If the backpack can't be read, the offline screen shows; with the database down, the
   closed message.
 

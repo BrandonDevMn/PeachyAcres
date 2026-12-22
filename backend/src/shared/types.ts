@@ -186,6 +186,8 @@ export interface Battle {
 export type BattleEvent =
   | { type: "you_hit"; amount: number }
   | { type: "enemy_hit"; amount: number }
+  /** docs/design/combat.md COMBAT-7: what eating really added. */
+  | { type: "ate"; itemId: import("./items").ItemId; health: number; energy: number }
   | { type: "escaped" }
   | { type: "no_escape" }
   | { type: "won"; drop: import("./items").ItemId }
@@ -201,13 +203,15 @@ export interface BattleTurnRequest {
   /** Made by the app for each new turn; a repeat gets the first answer again. */
   requestId: string;
   action: "attack" | "item" | "run";
+  /** With "item": the food to eat. */
+  itemId?: import("./items").ItemId;
 }
 
 export interface BattleTurnResponse extends ToolsAfter {
   battle: Battle;
   events: BattleEvent[];
   stats: PlayerStats;
-  /** The backpack, after a win. */
+  /** The backpack, after a win or a meal. */
   items?: import("./items").InventoryItem[];
   /** docs/design/skills.md: the skill this earned XP in, after it. */
   skill?: SkillGain;
@@ -453,6 +457,10 @@ export type ErrorCode =
   | "game_over" // docs/design/casino.md
   | "too_many_bales" // docs/design/hay-there.md
   | "no_workbench" // docs/design/crafting.md
+  | "no_kitchen" // docs/design/kitchen.md
+  | "not_hungry" // docs/design/kitchen.md
+  | "not_ready" // docs/design/smelters.md
+  | "nothing_to_do" // docs/design/smelters.md
   | "no_bed"
   | "no_dogs" // docs/design/dogs.md
   | "already_went" // docs/design/dogs.md
@@ -1085,10 +1093,10 @@ export interface JobDoneResponse extends JobsResponse {
   items: import("./items").InventoryItem[];
 }
 
-// The workbench, docs/design/crafting.md.
+// The workbench, docs/design/crafting.md, and the kitchen, docs/design/kitchen.md: the same answers.
 
-/** What a craft or the workbench takes, by item. */
-export type CraftCost = Partial<Record<"oak-wood" | "stone" | "gold", number>>;
+/** What a craft or a building takes, by item. */
+export type CraftCost = Partial<Record<import("./items").ItemId, number>>;
 
 export interface RecipeView {
   /** What it makes, one of; also the recipe's name in a request. */
@@ -1097,7 +1105,7 @@ export interface RecipeView {
   energy: number;
 }
 
-/** GET /api/v1/me/workbench. */
+/** GET /api/v1/me/workbench and /me/kitchen. */
 export interface WorkbenchResponse {
   built: boolean;
   /** What Walter asks for one. */
@@ -1105,17 +1113,63 @@ export interface WorkbenchResponse {
   recipes: RecipeView[];
 }
 
-/** POST /api/v1/me/workbench: Walter builds it. */
+/** POST /api/v1/me/workbench and /me/kitchen: Walter builds it. */
 export interface WorkbenchBuildResponse extends WorkbenchResponse {
   items: import("./items").InventoryItem[];
 }
 
-/** POST /api/v1/me/workbench/crafts. */
+/** POST /api/v1/me/workbench/crafts and /me/kitchen/crafts. */
 export interface CraftRequest {
   itemId: import("./items").ItemId;
 }
 export interface CraftResponse extends ToolsAfter {
   itemId: import("./items").ItemId;
+  stats: PlayerStats;
+  items: import("./items").InventoryItem[];
+}
+
+// Eating, docs/design/kitchen.md.
+
+/** POST /api/v1/me/inventory/meals. */
+export interface MealRequest {
+  itemId: import("./items").ItemId;
+}
+export interface MealResponse {
+  itemId: import("./items").ItemId;
+  /** What it really added. */
+  health: number;
+  energy: number;
+  stats: PlayerStats;
+  items: import("./items").InventoryItem[];
+}
+
+// Smelters, docs/design/smelters.md.
+
+export interface SmelterView {
+  smelter: number;
+  /** What's in it, or null when it's empty. */
+  ore: import("./smelting").OreId | null;
+  /** The ore has become an ingot. */
+  ready: boolean;
+}
+/** GET /api/v1/me/smelters. */
+export interface SmeltersResponse {
+  smelters: SmelterView[];
+  nextCost: CraftCost;
+}
+/** POST /api/v1/me/smelters { smelter }: Walter builds the next one. */
+export interface SmelterBuildResponse extends SmeltersResponse {
+  items: import("./items").InventoryItem[];
+}
+/** POST /api/v1/me/smelters/loads: one smelter, or as many empty ones as can be. */
+export type SmelterLoadRequest = { ore: import("./smelting").OreId } & ({ smelter: number } | { all: true });
+/** POST /api/v1/me/smelters/ingots. */
+export type SmelterTakeRequest = { smelter: number } | { all: true };
+export interface SmelterWorkResponse extends SmeltersResponse {
+  /** How many smelters this loaded or emptied. */
+  count: number;
+  /** What came out, by item; empty after loading. */
+  got: import("./items").InventoryItem[];
   stats: PlayerStats;
   items: import("./items").InventoryItem[];
 }

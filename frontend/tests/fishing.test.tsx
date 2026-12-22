@@ -266,7 +266,7 @@ describe("ITEM-1: the trout in the inventory", () => {
     expect(ITEMS.map((i) => i.id)).toEqual([
       "gold", "fishing-pole", "stone-fishing-pole", "iron-fishing-pole", "gold-fishing-pole", "diamond-fishing-pole", "trout", "bloom-bass", "sunburn-trout", "pumpkin-perch", "frostbite-flounder",
       // docs/design/gathering.md.
-      "pickaxe", "stone-pickaxe", "iron-pickaxe", "gold-pickaxe", "diamond-pickaxe", "stone", "coal", "iron-ore", "gold-ore", "uncut-diamond", "uncut-bloomstone", "uncut-sunburst-ruby", "uncut-amberleaf", "uncut-frost-sapphire", "bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire",
+      "pickaxe", "stone-pickaxe", "iron-pickaxe", "gold-pickaxe", "diamond-pickaxe", "stone", "coal", "iron-ore", "gold-ore", "iron-ingot", "gold-ingot", "uncut-diamond", "uncut-bloomstone", "uncut-sunburst-ruby", "uncut-amberleaf", "uncut-frost-sapphire", "bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire",
       // docs/design/farming.md.
       "watering-can", "stone-watering-can", "iron-watering-can", "gold-watering-can", "diamond-watering-can", "strawberry-seeds", "peach-seeds", "pumpkin-seeds", "strawberry", "peach", "pumpkin",
       // docs/design/gathering.md.
@@ -279,6 +279,7 @@ describe("ITEM-1: the trout in the inventory", () => {
       "milk-pail", "stone-milk-pail", "iron-milk-pail", "gold-milk-pail", "diamond-milk-pail", "feed", "milk",
       // docs/design/animals.md.
       "egg",
+      "scrambled-eggs",
     ]);
   });
 });

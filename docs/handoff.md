@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-22 (after changes 096 and 097). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-22 (after changes 098 to 100). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -80,9 +80,17 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   uncut gems from the mine, and nobody buys cut jewels for now (GATHER-11); the action stage in the banner's place and
   the chance card (ACT-1, ACT-13, ACT-14); money is Peachies (ITEM-6). No migration. The seasonal fish's price (50)
   and June's 20% are Claude's picks. Diamonds open at 3-5, which is a long climb: ask how it feels.
+- Changes 098 to 100 shipped together: recipes are equations in a list, with a pop-up that asks first (CRAFTUI-2,
+  CRAFTUI-3); the kitchen, Scrambled Eggs, and eating from the Bag or as a turn in battle (COOK, COMBAT-7,
+  BAG-8); smelters, ingots, and Iron and Gold tools at the workbench (SMELT, SMELTUI, CRAFT-3). Migration 0030: two
+  new tables and an empty column. The user approved every number.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
+
+- **From changes 098 to 100** (2026-12-22): screenshots of the Workbench list (does every equation fit on one
+  line?), the Kitchen, Smelters with one lit and one ready, the "What do you want to load?" pop-up, Scrambled
+  Eggs open in the Bag, and the Item sheet in a battle.
 
 - **From changes 096 and 097** (2026-12-22): screenshots of a pond, a tunnel and a woodland (is the character clear
   against the scene?), scrolled down to the chance card; the toast when a hit brings several things; a shop's Buy tab.

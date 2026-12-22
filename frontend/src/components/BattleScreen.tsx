@@ -1,10 +1,12 @@
 import type { InventoryItem as BagItem } from "@shared/items";
 import { pickOne } from "@shared/tools";
 import { useEffect, useRef, useState } from "react";
-import { ITEMS, type InventoryItem } from "@shared/items";
+import { foodInfo } from "@shared/food";
+import { ITEMS, type InventoryItem, type ItemId, itemName } from "@shared/items";
 import type { Battle, BattleEvent, PlayerStats } from "@shared/types";
 import { getInventory, takeTurn } from "../api";
 import { type Enemy, type Scene, characterIcon, enemyIcon, itemIcon, sceneSrc } from "../icons";
+import { gainText } from "../itemInfo";
 import Sheet from "./Sheet";
 import ToolCard from "./ToolCard";
 import { inUse, ownsAny, useMyTools } from "../myTools";
@@ -26,6 +28,8 @@ export function eventText(event: BattleEvent, enemy: string): string {
       return `You hit ${enemy} for ${event.amount}!`;
     case "enemy_hit":
       return `${enemy} hits you for ${event.amount}!`;
+    case "ate":
+      return `You ate ${itemName(event.itemId)}: ${gainText(event)}!`;
     case "escaped":
       return "You got away!";
     case "no_escape":
@@ -77,7 +81,7 @@ export default function BattleScreen({
   const [itemsOpen, setItemsOpen] = useState(false);
   const [pose, setPose] = useState<1 | 2 | 3>(1);
   // The request being sent; kept after a failure so "Try again" repeats it exactly.
-  const pending = useRef<{ action: "attack" | "run"; requestId: string; turn: number } | null>(null);
+  const pending = useRef<{ action: "attack" | "run" | "item"; itemId?: ItemId; requestId: string; turn: number } | null>(null);
   const health = player.stats?.health ?? { current: 0, max: 0 };
   // COMBAT-5: Attack needs a Sword. Unknown (the backpack didn't load) leaves it to the server.
   const [bag, setBag] = useState<BagItem[] | null>(null);
@@ -90,10 +94,13 @@ export default function BattleScreen({
   const hasSword = ownsAny("sword", tools);
   const cantAttack = hasSword === false || (hasSword === true && !inUse("sword", tools));
   const over = battle.status !== "active";
+  const foods = (bag ?? []).filter((i) => foodInfo(i.itemId));
+  const energy = player.stats?.energy ?? { current: 0, max: 0 };
+  const full = player.stats !== undefined && health.current >= health.max && energy.current >= energy.max; // COOK-5
 
-  const act = async (action: "attack" | "run") => {
+  const act = async (action: "attack" | "run" | "item", itemId?: ItemId) => {
     if (busy) return;
-    pending.current ??= { action, requestId: crypto.randomUUID(), turn: battle.turn };
+    pending.current ??= { action, itemId, requestId: crypto.randomUUID(), turn: battle.turn };
     setBusy(true);
     setTrouble(false);
     try {
@@ -102,7 +109,10 @@ export default function BattleScreen({
       if (answer.kind === "turn") {
         const { result } = answer;
         onStats(result.stats);
-        if (result.items) onItems?.(result.items);
+        if (result.items) {
+          onItems?.(result.items);
+          setBag(result.items);
+        }
         setMessage(result.events.map((e) => eventText(e, enemyName)).join(" "));
         setBattle(result.battle);
         // The enemy flinches or lunges, only after the server answered (rule 5).
@@ -113,6 +123,7 @@ export default function BattleScreen({
       } else if (answer.kind === "moved") {
         setBattle(answer.battle); // another device or tab moved it on
       } else {
+        pending.current = null; // refused: no turn was used
         setMessage(answer.message);
       }
       setBusy(false);
@@ -207,15 +218,47 @@ export default function BattleScreen({
       {!over && <ToolCard kind="sword" items={bag} noTool="You need a sword. Marnie Trinkett gives your first one free." onOffline={onOffline} />}
 
       {itemsOpen && (
-        // Nothing can be used yet (the user's choice); closing costs no turn.
+        // COMBAT-7: food uses the turn; closing costs nothing.
         <Sheet labelledBy="battle-items-title" onClosed={() => setItemsOpen(false)}>
           {(close) => (
             <div className="flex flex-col items-center gap-3">
               <h2 id="battle-items-title" className="font-rounded text-xl font-bold">
                 Items
               </h2>
-              <p>Nothing you can use in a battle yet.</p>
-              <button type="button" autoFocus onClick={close} className="min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-6 font-semibold text-white">
+              {foods.length === 0 ? (
+                <p>You have no food. Cook some in your kitchen.</p>
+              ) : (
+                <>
+                  <p className="text-sm text-bark/80">Eating uses your turn.</p>
+                  <ul aria-label="Food" className="flex w-full flex-col gap-2">
+                    {foods.map((f) => (
+                      <li key={f.itemId} className="flex items-center gap-3 rounded-xl bg-card p-2 text-left shadow-sm ring-1 ring-bark/10">
+                        <img src={itemIcon(f.itemId)} alt="" width={48} height={48} className="h-12 w-12 rounded-lg bg-peach-100" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold">
+                            {itemName(f.itemId)} ×{f.quantity}
+                          </span>
+                          <span className="block text-sm text-bark/80">{gainText(foodInfo(f.itemId)!)}</span>
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`Eat ${itemName(f.itemId)}`}
+                          disabled={full}
+                          onClick={() => {
+                            close();
+                            void act("item", f.itemId as ItemId);
+                          }}
+                          className="min-h-11 min-w-11 rounded-xl bg-peach-600 px-4 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
+                        >
+                          Eat
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  {full && <p className="text-sm text-bark/80">You&apos;re full.</p>}
+                </>
+              )}
+              <button type="button" autoFocus onClick={close} className="min-h-11 min-w-11 w-full rounded-xl border-2 border-peach-600 bg-white px-6 font-semibold text-peach-600">
                 Cancel
               </button>
             </div>

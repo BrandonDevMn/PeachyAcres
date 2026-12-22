@@ -47,11 +47,13 @@ describe("BE-13: test database", () => {
       "inventory",
       "job_boards", // docs/design/news-board.md
       "jobs", // docs/design/news-board.md
+      "kitchens", // docs/design/kitchen.md
       "mail", // docs/design/community.md
       "passkeys",
       "plot_slots", // docs/design/farming.md
       "sessions",
       "skills", // docs/design/skills.md
+      "smelters", // docs/design/smelters.md
       "solitaire_games", // docs/design/casino.md
       "stages", // docs/design/stages.md
       "tool_picks", // docs/design/skills.md

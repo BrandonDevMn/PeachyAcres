@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
+import { balance } from "../../src/shared/balance";
 import { createApp } from "../../src/index";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
@@ -54,8 +55,8 @@ async function startBattle(app: ReturnType<typeof createApp>, cookie: string, ga
   return ((await res.json()) as { battle: Battle }).battle;
 }
 
-const turn = (app: ReturnType<typeof createApp>, cookie: string, b: { id: string; turn: number }, action: string, requestId = crypto.randomUUID()) =>
-  call(app, "POST", "/api/v1/me/battle/turns", cookie, { battleId: b.id, turn: b.turn, requestId, action });
+const turn = (app: ReturnType<typeof createApp>, cookie: string, b: { id: string; turn: number }, action: string, requestId = crypto.randomUUID(), itemId?: string) =>
+  call(app, "POST", "/api/v1/me/battle/turns", cookie, { battleId: b.id, turn: b.turn, requestId, action, itemId });
 
 describe("GATHER-4, COMBAT-1: only a gather that finds nothing can start a battle", () => {
   it.each(GATHERS)("%s meets its own enemy; 10 energy once; no find", async (path, body, enemy, placeId) => {
@@ -224,7 +225,51 @@ describe("COMBAT-5: no sword, no attack", () => {
 });
 
 describe("COMBAT-7: items", () => {
-  it("nothing can be used yet: 409 no_usable_item, no turn used", async () => {
+  const EGGS = balance.food["scrambled-eggs"];
+  const give = (farmId: string, n: number) => env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'scrambled-eggs', ?)").bind(farmId, n).run();
+
+  it("food heals first, then the monster hits back; it takes one, uses the turn, and a repeat does nothing twice", async () => {
+    const app = arena(0, 1); // the monster, then its hit: 2
+    const { cookie, farmId } = await fighter(app, { health: 1 });
+    await give(farmId, 2);
+    const b = await startBattle(app, cookie);
+    const id = crypto.randomUUID();
+    const before = await state(farmId);
+    const first = (await (await turn(app, cookie, b, "item", id, "scrambled-eggs")).json()) as Turn;
+    expect(first.events).toEqual([{ type: "ate", itemId: "scrambled-eggs", ...EGGS }, { type: "enemy_hit", amount: 2 }]);
+    expect(first.battle).toMatchObject({ turn: 1, status: "active", enemyHp: b.enemyHp });
+    expect(first.items).toContainEqual({ itemId: "scrambled-eggs", quantity: 1 });
+    const after = await state(farmId);
+    expect(after).toEqual({ health: 1 + EGGS.health - 2, energy: before.energy + EGGS.energy, "scrambled-eggs": 1 });
+    const again = (await (await turn(app, cookie, b, "item", id, "scrambled-eggs")).json()) as Turn;
+    expect(again.events).toEqual(first.events);
+    expect(again.items).toContainEqual({ itemId: "scrambled-eggs", quantity: 1 });
+    expect(await state(farmId)).toEqual(after);
+  });
+
+  it("needs no Sword and wears none", async () => {
+    const app = arena(0, 0);
+    const { cookie, farmId } = await fighter(app, { health: 5 });
+    await env.DB.prepare("delete from inventory where farm_id = ? and item_id = 'sword'").bind(farmId).run();
+    await give(farmId, 1);
+    const b = await startBattle(app, cookie);
+    expect((await turn(app, cookie, b, "item", undefined, "scrambled-eggs")).status).toBe(200);
+    expect((await state(farmId)).health).toBe(7);
+  });
+
+  it("COOK-5: none left, or full, is refused with no turn used", async () => {
+    const app = arena(0);
+    const { cookie, farmId } = await fighter(app);
+    const b = await startBattle(app, cookie);
+    const code = async () => ((await (await turn(app, cookie, b, "item", undefined, "scrambled-eggs")).json()) as { error: { code: string } }).error.code;
+    expect(await code()).toBe("no_usable_item");
+    await give(farmId, 1);
+    await env.DB.prepare("update characters set energy = energy_max where farm_id = ?").bind(farmId).run();
+    expect(await code()).toBe("not_hungry");
+    expect(await state(farmId)).toMatchObject({ "scrambled-eggs": 1, health: 10 });
+  });
+
+  it("something that isn't food, or nothing named (old pages): 409 no_usable_item, no turn used", async () => {
     const app = arena(0);
     const { cookie } = await fighter(app);
     const b = await startBattle(app, cookie);

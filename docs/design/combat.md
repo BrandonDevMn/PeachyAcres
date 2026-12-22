@@ -44,7 +44,9 @@ playful, never gory. Never on the farm, and never from sleeping or shops.
   with no bonus. Otherwise the enemy hits back and the battle goes on.
   *Why it never needs a Sword:* the battle screen has no way out, so a player without one would be
   stuck (the user, 2026-12-22).
-- **COMBAT-7** Item: nothing can be used yet; the sheet says so and costs no turn.
+- **COMBAT-7** Item eats one food from the Bag (COOK-4): it heals first, then the enemy hits back. It needs no
+  Sword, wears none and earns no XP. Something that isn't food or that you have none of (409
+  `no_usable_item`), or eating when full (409 `not_hungry`), uses no turn.
 - **COMBAT-8** Health is the character's own; a battle never takes it below 0.
 - **COMBAT-11** A turn uses the Sword in use (SKILL-13); switching is free and uses no turn. Each tier has its own
   `balance.combat.attackBonus`; a Diamond one beats any enemy in one hit.
@@ -58,4 +60,4 @@ playful, never gory. Never on the farm, and never from sleeping or shops.
 
 ## Ideas / not now
 
-- Usable items in battle (mentioned 2026-12-19).
+- None yet.

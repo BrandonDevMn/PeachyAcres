@@ -27,6 +27,8 @@ const ANSWERS: Record<string, unknown> = {
   "/me/coops": { coops: [], nextCost: { "oak-wood": 100, stone: 100, gold: 100 } },
   "/me/dogs": fakeKennels([]),
   "/me/workbench": { built: false, cost: { "oak-wood": 25, stone: 25, gold: 25 }, recipes: [] },
+  "/me/kitchen": { built: false, cost: { "oak-wood": 50, stone: 50, gold: 50 }, recipes: [] },
+  "/me/smelters": { smelters: [], nextCost: { stone: 50, gold: 50 } },
   "/me/mail": { letters: [] },
   "/me/guilds": { guilds: [] },
   "/me/jobs": { jobs: [], hearts: [] },

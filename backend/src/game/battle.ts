@@ -1,5 +1,6 @@
 import type { RandomInt } from "./character";
 import type { Tool } from "../shared/tools";
+import type { Food } from "../shared/food";
 import type { ItemId } from "../shared/items";
 import type { BattleEvent, BattleStatus, EnemyId, RealMonth } from "../shared/types";
 import { encounterUpTo } from "./blessings";
@@ -45,10 +46,10 @@ export interface TurnResult {
   events: BattleEvent[];
 }
 
-/** One turn: attack or run. Items are refused before this (none can be used yet). */
+/** One turn: attack, run, or eat (COMBAT-7; `gain` is what the food really adds). */
 export function resolveTurn(
   state: { enemy: EnemyId; enemyHp: number; health: number },
-  action: "attack" | "run",
+  action: "attack" | "run" | { ate: ItemId; gain: Food },
   r: RandomInt,
   combatLevel = 1,
   /** The Sword in use, or null without one (then only Run). */
@@ -56,7 +57,11 @@ export function resolveTurn(
 ): TurnResult {
   const events: BattleEvent[] = [];
   let enemyHp = state.enemyHp;
-  if (action === "attack") {
+  let healed = state.health;
+  if (typeof action === "object") {
+    healed += action.gain.health;
+    events.push({ type: "ate", itemId: action.ate, ...action.gain });
+  } else if (action === "attack") {
     const damage = attackDamage(r, sword?.attackBonus);
     enemyHp = Math.max(0, enemyHp - damage);
     events.push({ type: "you_hit", amount: damage });
@@ -71,7 +76,7 @@ export function resolveTurn(
     events.push({ type: "no_escape" });
   }
   const hit = enemyHit(r);
-  const health = Math.max(0, state.health - hit);
+  const health = Math.max(0, healed - hit);
   events.push({ type: "enemy_hit", amount: hit });
   if (health === 0) {
     events.push({ type: "lost" });

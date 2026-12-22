@@ -1,9 +1,9 @@
 import { type InventoryItem, itemName } from "@shared/items";
 import type { BarnsResponse, CoopsResponse } from "@shared/types";
 import { useEffect, useState } from "react";
-import { buildBarn, buildCoop, buildKennel, buildWorkbench, getBarns, getCoops, getDogs, getInventory, getWorkbench } from "../api";
+import { buildBarn, buildCoop, buildKennel, buildKitchen, buildSmelter, buildWorkbench, getBarns, getCoops, getDogs, getInventory, getKitchen, getSmelters, getWorkbench } from "../api";
 import { DOGS_SAY } from "../dogs";
-import { WALTER_SAYS, WALTER_WALL, WORKBENCH_BUILT } from "../carpenter";
+import { KITCHEN_BUILT, SMELTER_BUILT, WALTER_SAYS, WALTER_WALL, WORKBENCH_BUILT } from "../carpenter";
 import { itemIcon, menuIcon } from "../icons";
 import { remember } from "../known";
 import ConfirmDialog from "./ConfirmDialog";
@@ -11,14 +11,17 @@ import MerchantScreen, { type ShopDesk } from "./MerchantScreen";
 import type { Toast } from "./Toasts";
 
 // Walter Wall's shop (docs/design/town.md): his axes and what he buys, like any shop, and under the
-// axes the workbench (crafting.md), barns, coops (animals.md) and kennels (dogs.md): the next of each
+// axes the workbench (crafting.md), kitchen (kitchen.md), smelters (smelters.md), barns, coops (animals.md) and kennels (dogs.md): the next of each
 // with what it costs and what you have; Build asks first. The server decides everything.
 
 type CostItem = "oak-wood" | "stone" | "gold";
 type Cost = Partial<Record<CostItem, number>>;
 const THREE: readonly CostItem[] = ["oak-wood", "stone", "gold"];
 
-/** The things Walter builds, all from the same three things. */
+/** What a cost asks for, in that order. */
+const idsOf = (cost: Cost) => THREE.filter((id) => cost[id]);
+
+/** The things Walter builds, from some of the same three things. */
 const BUILDS: readonly {
   Single: string;
   /** Built once and never again, so it has no number (CRAFT-1). */
@@ -32,6 +35,8 @@ const BUILDS: readonly {
   build: (n: number) => Promise<{ kind: "built" | "done"; answer: { items: InventoryItem[] } } | { kind: "refused"; message: string }>;
 }[] = [
   { Single: "Workbench", once: true, about: "Make your own tools at your farm", icon: menuIcon("workbench"), built: WORKBENCH_BUILT, read: async () => { const w = remember("workbench", await getWorkbench()); return { owned: w.built ? 1 : 0, next: w.cost }; }, build: buildWorkbench },
+  { Single: "Kitchen", once: true, about: "Cook food that gives health and energy", icon: menuIcon("kitchen"), built: KITCHEN_BUILT, read: async () => { const k = remember("kitchen", await getKitchen()); return { owned: k.built ? 1 : 0, next: k.cost }; }, build: buildKitchen },
+  { Single: "Smelter", about: "Turns an ore and a Coal into an ingot overnight", icon: menuIcon("smelters"), built: SMELTER_BUILT, read: async () => { const s = remember("smelters", await getSmelters()); return { owned: s.smelters.length, next: s.nextCost }; }, build: buildSmelter },
   { Single: "Barn", about: "4 stalls and a feeding trough", icon: menuIcon("barns"), read: async () => { const b: BarnsResponse = await getBarns(); return { owned: b.barns.length, next: b.nextCost }; }, build: buildBarn },
   { Single: "Coop", about: "4 nest boxes and a feeding trough", icon: menuIcon("coops"), read: async () => { const c: CoopsResponse = await getCoops(); return { owned: c.coops.length, next: c.nextCost }; }, build: buildCoop },
   // docs/design/dogs.md: Walter's words are the user's.
@@ -133,7 +138,7 @@ export default function CarpenterScreen({
               </div>
             </div>
             <ul aria-label={`${kind.Single} cost`} className="flex flex-col gap-2">
-              {THREE.map((id) => {
+              {idsOf(cost).map((id) => {
                 const need = cost[id] ?? 0;
                 const got = have(items, id);
                 return (
@@ -160,7 +165,7 @@ export default function CarpenterScreen({
         <ConfirmDialog
           tone="normal"
           title={`Build ${nameOf(asking)}?`}
-          text={`Build ${nameOf(asking)} for ${and(THREE.map((id) => `${n(owned[asking]!.next[id] ?? 0)} ${itemName(id)}`))}?`}
+          text={`Build ${nameOf(asking)} for ${and(idsOf(owned[asking]!.next).map((id) => `${n(owned[asking]!.next[id] ?? 0)} ${itemName(id)}`))}?`}
           confirmLabel="Build"
           cancelLabel="Not now"
           onConfirm={() => {

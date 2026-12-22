@@ -25,7 +25,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, HayStartResponse, HayLandingRequest, HayLandingResponse, SolitaireStartResponse, SolitaireWinRequest, SolitaireWinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageAt, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView, WorkbenchResponse, WorkbenchBuildResponse, CraftRequest, CraftResponse } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, HayStartResponse, HayLandingRequest, HayLandingResponse, SolitaireStartResponse, SolitaireWinRequest, SolitaireWinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageAt, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView, WorkbenchResponse, WorkbenchBuildResponse, CraftRequest, CraftResponse, MealResponse, SmeltersResponse, SmelterBuildResponse, SmelterLoadRequest, SmelterTakeRequest, SmelterWorkResponse } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import { setMyTools } from "./myTools";
@@ -412,6 +412,27 @@ export async function getWorkbench(): Promise<WorkbenchResponse> {
 }
 export const buildWorkbench = () => livestock<WorkbenchBuildResponse>("/me/workbench", {}, "Building a workbench");
 export const craftItem = (itemId: CraftRequest["itemId"]) => livestock<CraftResponse>("/me/workbench/crafts", { itemId } satisfies CraftRequest, "Crafting");
+
+/** docs/design/kitchen.md: the same calls for the kitchen, and eating from the Bag. */
+export async function getKitchen(): Promise<WorkbenchResponse> {
+  const res = await apiFetch("/me/kitchen");
+  if (!res.ok) throw new Error(`Kitchen failed: ${res.status}`);
+  return (await res.json()) as WorkbenchResponse;
+}
+export const buildKitchen = () => livestock<WorkbenchBuildResponse>("/me/kitchen", {}, "Building a kitchen");
+export const cookItem = (itemId: CraftRequest["itemId"]) => livestock<CraftResponse>("/me/kitchen/crafts", { itemId } satisfies CraftRequest, "Cooking");
+export const eatItem = (itemId: string) => livestock<MealResponse>("/me/inventory/meals", { itemId }, "Eating");
+
+/** docs/design/smelters.md. */
+export async function getSmelters(): Promise<SmeltersResponse> {
+  const res = await apiFetch("/me/smelters");
+  if (!res.ok) throw new Error(`Smelters failed: ${res.status}`);
+  return (await res.json()) as SmeltersResponse;
+}
+export const buildSmelter = (smelter: number) => livestock<SmelterBuildResponse>("/me/smelters", { smelter }, "Building a smelter");
+export const loadSmelters = (request: SmelterLoadRequest) => livestock<SmelterWorkResponse>("/me/smelters/loads", request, "Loading a smelter");
+export const takeIngots = (request: SmelterTakeRequest) => livestock<SmelterWorkResponse>("/me/smelters/ingots", request, "Emptying a smelter");
+
 export const buyCow = () => livestock<CowPurchaseResponse>("/me/cows", {}, "Buying a cow");
 export const nameCow = (cowId: string, name: string) => livestock<BarnsResponse>("/me/cows/names", { cowId, name }, "Naming a cow");
 export const moveCow = (cowId: string, barn: number) => livestock<BarnsResponse>("/me/cows/moves", { cowId, barn }, "Moving a cow");

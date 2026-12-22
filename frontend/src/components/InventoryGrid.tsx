@@ -1,13 +1,16 @@
 import { peachies } from "@shared/money";
+import { foodInfo } from "@shared/food";
 import { type InventoryItem, itemName } from "@shared/items";
+import type { PlayerStats } from "@shared/types";
 import { useEffect, useState } from "react";
-import { getMerchant, takeInventory } from "../api";
+import { eatItem, getMerchant, takeInventory } from "../api";
 import { itemIcon } from "../icons";
-import { CATEGORIES, CATEGORY_NAME, type Category, buyerOf, categoryOf, originOf } from "../itemInfo";
+import { CATEGORIES, CATEGORY_NAME, type Category, buyerOf, categoryOf, gainText, originOf } from "../itemInfo";
 import type { Page } from "../menus";
 import { useMyTools } from "../myTools";
 import { UsesBar, usesText } from "./ToolCard";
 import Sheet from "./Sheet";
+import type { Toast } from "./Toasts";
 
 // The Bag, docs/ux/bag-and-you.md (BAG-2 to BAG-4).
 // The server sends the items; this shows them in categories (Peachies are in the footer), and tapping
@@ -20,6 +23,10 @@ export default function InventoryGrid({
   onOffline,
   onItems,
   onGo,
+  stats,
+  inBattle = false,
+  onStats,
+  onToast,
 }: {
   /** The Bag as the game last read it, shown at once and then refreshed (bug 2026-12-19). */
   initialItems?: InventoryItem[] | null;
@@ -27,6 +34,11 @@ export default function InventoryGrid({
   onItems?: (items: InventoryItem[]) => void;
   /** Rule 6: "Sell at Gill's" goes there. */
   onGo?: (page: Page) => void;
+  /** BAG-8: for eating. */
+  stats?: PlayerStats;
+  inBattle?: boolean;
+  onStats?: (stats: PlayerStats) => void;
+  onToast?: (toast: Toast) => void;
 }) {
   const [items, setItems] = useState<InventoryItem[] | null>(initialItems);
   const [filter, setFilter] = useState<Category | "all">("all");
@@ -53,6 +65,7 @@ export default function InventoryGrid({
   const tools = (useMyTools(items) ?? []).filter((t) => t.itemId === open?.itemId);
 
   const show = (item: InventoryItem) => {
+    setRefusal(null);
     setOpen(item);
     const buyer = buyerOf(item.itemId);
     setPrice(buyer ? undefined : null);
@@ -61,6 +74,31 @@ export default function InventoryGrid({
     getMerchant(buyer)
       .then((m) => setPrice(m.prices.find((p) => p.itemId === item.itemId)?.price ?? null))
       .catch(() => setPrice(null));
+  };
+
+  // BAG-8: eat one of the open food; the sheet stays for another until they're gone.
+  const [eating, setEating] = useState(false);
+  const [refusal, setRefusal] = useState<string | null>(null);
+  const food = open && foodInfo(open.itemId);
+  const full = !!stats && stats.health.current >= stats.health.max && stats.energy.current >= stats.energy.max;
+  const cantEat = inBattle ? "You're in a battle. Eat from its Item button." : full ? "You're full." : null;
+  const eat = async (item: InventoryItem, close: () => void) => {
+    setEating(true);
+    setRefusal(null);
+    try {
+      const answer = await eatItem(item.itemId);
+      if (answer.kind === "done") {
+        onStats?.(answer.answer.stats);
+        setItems(answer.answer.items);
+        onToast?.({ icon: itemIcon(item.itemId), text: gainText(answer.answer) });
+        const left = answer.answer.items.find((i) => i.itemId === item.itemId);
+        if (left) setOpen(left);
+        else close();
+      } else setRefusal(answer.message);
+      setEating(false);
+    } catch {
+      onOffline();
+    }
   };
 
   // Not ready yet: soft placeholder tiles, never a loading text (DS-16).
@@ -129,6 +167,26 @@ export default function InventoryGrid({
               </h2>
               <p className="text-sm font-semibold text-bark/70">{CATEGORY_NAME[categoryOf(open.itemId)!]}</p>
               <p data-testid="item-origin">{originOf(open.itemId)}</p>
+              {food && (
+                <>
+                  <p data-testid="food-gain" className="font-semibold">
+                    {gainText(food)}
+                  </p>
+                  <button
+                    type="button"
+                    disabled={eating || cantEat !== null}
+                    onClick={() => void eat(open, close)}
+                    className="mt-2 min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-6 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
+                  >
+                    Eat
+                  </button>
+                  {(refusal ?? cantEat) && (
+                    <p role="status" className="text-sm text-bark/80">
+                      {refusal ?? cantEat}
+                    </p>
+                  )}
+                </>
+              )}
               {tools.length > 0 && (
                 <ul aria-label="Each one" className="flex max-h-[35vh] w-full flex-col gap-2 overflow-y-auto text-left">
                   {tools.map((t) => (

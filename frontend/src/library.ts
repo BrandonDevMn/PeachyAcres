@@ -5,11 +5,12 @@ import { CROPS, WINTURR_ABOUT, cropFor } from "@shared/crops";
 import { ITEMS, type ItemId, itemName } from "@shared/items";
 import { MONTH_NAMES } from "@shared/months";
 import { pondFor } from "@shared/ponds";
+import { SMELTS } from "@shared/smelting";
 import { TOOL_KINDS, type Tool, toolInfo, toolsOf } from "@shared/tools";
 import { tunnelFor } from "@shared/tunnels";
 import type { Month, RealMonth, StageSkill } from "@shared/types";
 import { woodlandFor } from "@shared/woodlands";
-import { CATEGORY_NAME, categoryOf, originOf, toolLine } from "./itemInfo";
+import { CATEGORY_NAME, categoryOf, gainText, originOf, toolLine } from "./itemInfo";
 import { fieldIcon, gameIcon, itemIcon, menuIcon, personIcon, skillPicture } from "./icons";
 
 // What Shelf Help's books say, docs/design/library.md. Every number is read from balance.ts (LIB-3),
@@ -198,17 +199,56 @@ export const BOOKS: readonly Book[] = [
   {
     id: "crafting",
     title: "The workbench",
-    about: "Making your own Stone tools",
+    about: "Making your own tools",
     icon: menuIcon("workbench"),
     sections: [
       {
         lines: [
           `Walter builds you a workbench for ${costText(B.crafting.workbenchCost)}. You only need one, and it never wears out. Find it under Your farm.`,
-          `Pick a recipe there to turn wood and stone into a tool. Each craft also takes ${B.crafting.energy} energy, and it always works.`,
+          `Pick a recipe there to turn wood, and stone or ingots, into a tool. Each craft also takes ${B.crafting.energy} energy, and it always works.`,
           "A tool you make is just as good as one from a shop.",
         ],
       },
       { title: "Recipes", lines: Object.entries(B.crafting.recipes).map(([id, needs]) => `${itemName(id as ItemId)}: ${costText(needs)}`) },
+    ],
+  },
+  {
+    id: "kitchen",
+    title: "The kitchen",
+    about: "Cooking, and what food does",
+    icon: menuIcon("kitchen"),
+    sections: [
+      {
+        lines: [
+          `Walter builds you a kitchen for ${costText(B.kitchen.cost)}. You only need one. Find it under Your farm.`,
+          `Each dish also takes ${B.kitchen.energy} energy, and it always works.`,
+        ],
+      },
+      { title: "Recipes", lines: Object.entries(B.kitchen.recipes).map(([id, needs]) => `${itemName(id as ItemId)}: ${costText(needs)}`) },
+      {
+        title: "Eating",
+        lines: [
+          ...Object.entries(B.food).map(([id, food]) => `${itemName(id as ItemId)}: ${gainText(food)}.`),
+          "Tap food in your Bag to eat it. It never takes you past your maximum, and you can't eat when you're full.",
+          "In a battle, eat with the Item button. It uses your turn, so the monster hits back.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "smelters",
+    title: "Smelters",
+    about: "Turning ore into ingots",
+    icon: menuIcon("smelters"),
+    sections: [
+      {
+        lines: [
+          `Walter builds smelters. The first costs ${n(B.smelting.firstCost)} Stone and ${n(B.smelting.firstCost)} Peachies, and each one after costs double. Find them under Your farm.`,
+          `Put in ${B.smelting.ore} ore and ${B.smelting.coal} Coal for ${B.smelting.loadEnergy} energy. After a night's sleep it's an ingot. Taking it out costs ${B.smelting.takeEnergy} energy, and it waits until you do.`,
+          ...SMELTS.map((s) => `${itemName(s.ore)} becomes ${itemName(s.ingot)}.`),
+          "Ingots make Iron and Gold tools at your workbench. Nobody buys them for now.",
+        ],
+      },
     ],
   },
   {
@@ -326,7 +366,7 @@ export const BOOKS: readonly Book[] = [
           "Seed You Later: Petunia Potts buys crops and sells seeds and Watering cans.",
           "Bone to Pick: Marnie Trinkett buys monster keepsakes and sells Swords.",
           "All Together Now: Bonnie Fyde runs the weekly town goal.",
-          "Nailed It: Walter Wall builds barns, coops, kennels and your workbench, buys wood and woodland finds, and sells Axes.",
+          "Nailed It: Walter Wall builds barns, coops, kennels, smelters, your workbench and your kitchen, buys wood and woodland finds, and sells Axes.",
           "The Moo-tique: Daisy Grazer sells animals, Feed and Milk pails, and buys milk and eggs.",
           "The Lucky Peach: Lola Stakes runs the casino.",
           "Join the Club: Buddy Upp looks after the guilds.",

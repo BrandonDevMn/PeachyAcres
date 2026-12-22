@@ -27,6 +27,9 @@ export const ITEMS = [
   { id: "coal", name: "Coal" },
   { id: "iron-ore", name: "Iron Ore" },
   { id: "gold-ore", name: "Gold Ore" },
+  // Smelted, docs/design/smelters.md.
+  { id: "iron-ingot", name: "Iron Ingot" },
+  { id: "gold-ingot", name: "Gold Ingot" },
   { id: "uncut-diamond", name: "Uncut Diamond" },
   { id: "uncut-bloomstone", name: "Uncut Bloomstone" },
   { id: "uncut-sunburst-ruby", name: "Uncut Sunburst Ruby" },
@@ -79,6 +82,8 @@ export const ITEMS = [
   { id: "milk", name: "Milk" },
   // Chicken coops, docs/design/animals.md: eggs Daisy buys.
   { id: "egg", name: "Egg" },
+  // Cooked, docs/design/kitchen.md.
+  { id: "scrambled-eggs", name: "Scrambled Eggs" },
 ] as const;
 
 export type ItemId = (typeof ITEMS)[number]["id"];

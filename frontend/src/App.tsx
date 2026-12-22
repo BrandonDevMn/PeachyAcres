@@ -5,7 +5,7 @@ import { inUse, setMyTools, useMyTools } from "./myTools";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { balance } from "@shared/balance";
 import type { Character, FarmProfile, GameDate, PlotsResponse } from "@shared/types";
-import { TOOL_BROKE_EVENT, CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getWorkbench, getBattle, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import { TOOL_BROKE_EVENT, CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getWorkbench, getKitchen, getSmelters, getBattle, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
 import type { AdminPlayer, Battle, SkillGain, SkillView, StageGain, StageSkill, StageView } from "@shared/types";
 import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
@@ -31,7 +31,8 @@ import FieldScreen, { rememberField } from "./components/FieldScreen";
 import PlotsScreen from "./components/PlotsScreen";
 import CowShop, { CHICKENS } from "./components/CowShop";
 import { AdminLogScreen, AdminPlayerScreen, AdminScreen } from "./components/AdminScreens";
-import WorkbenchScreen from "./components/WorkbenchScreen";
+import WorkbenchScreen, { KitchenScreen } from "./components/WorkbenchScreen";
+import SmeltersScreen from "./components/SmeltersScreen";
 import CarpenterScreen from "./components/CarpenterScreen";
 import { BarnScreen, BuildingScreen, ConsolidatedBuildingsScreen, BARNS, COOPS } from "./components/BarnsScreen";
 import { BlackjackScreen, LolaScreen, SlotsScreen } from "./components/CasinoScreens";
@@ -374,6 +375,12 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       getWorkbench()
         .then((w) => Array.isArray(w?.recipes) && remember("workbench", w))
         .catch(() => {});
+      getKitchen()
+        .then((k) => Array.isArray(k?.recipes) && remember("kitchen", k))
+        .catch(() => {});
+      getSmelters()
+        .then((s) => Array.isArray(s?.smelters) && remember("smelters", s))
+        .catch(() => {});
       // The News Board and Relationships (docs/design/news-board.md).
       getJobs()
         .then((b) => Array.isArray(b?.jobs) && Array.isArray(b.hearts) && remember("jobs", b))
@@ -479,6 +486,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         { id: "coops", label: "Coops", iconSrc: menuIcon("coops"), onClick: () => jump("coops") },
         { id: "dogs", label: "Kennels", iconSrc: menuIcon("kennels"), onClick: () => jump("dogs") },
         { id: "workbench", label: "Workbench", iconSrc: menuIcon("workbench"), onClick: () => jump("workbench") }, // docs/ux/workbench.md
+        { id: "kitchen", label: "Kitchen", iconSrc: menuIcon("kitchen"), onClick: () => jump("kitchen") },
+        { id: "smelters", label: "Smelters", iconSrc: menuIcon("smelters"), onClick: () => jump("smelters") }, // docs/ux/smelters.md
         { id: "sleep", label: "Sleep", iconSrc: menuIcon("sleep"), onClick: openSleep },
         { id: "mail", label: "Mail", iconSrc: menuIcon("mailbox"), onClick: () => jump("mailbox") },
         { id: "calendar", label: "Calendar", iconSrc: menuIcon("calendar"), onClick: () => jump("calendar") }, // docs/ux/calendar.md
@@ -782,7 +791,16 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               </p>
             )
           ) : page === "inventory" ? (
-            <InventoryGrid initialItems={bag} onOffline={goOffline} onItems={showItems} onGo={go} />
+            <InventoryGrid
+              initialItems={bag}
+              onOffline={goOffline}
+              onItems={showItems}
+              onGo={go}
+              stats={player!.stats}
+              inBattle={battle?.status === "active"}
+              onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
+              onToast={showToast}
+            />
           ) : page === "settings" ? (
             <SettingsScreen names={{ farmer: player!.userName, farm: farm?.name ?? "their farm" }} onInfo={() => go("info")} onFarmers={() => go("farmers")} onDeleted={onDeleted} onOffline={goOffline} />
           ) : page === "farmers" ? (
@@ -907,16 +925,19 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             <LifeCounterScreen />
           ) : page === "walter" ? (
             <CarpenterScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
-          ) : page === "workbench" ? (
-            <WorkbenchScreen
-              items={bag}
-              energy={player!.stats?.energy.current}
-              onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
-              onItems={showItems}
-              onOffline={goOffline}
-              onToast={showToast}
-              onWalter={() => go("walter")}
-            />
+          ) : page === "workbench" || page === "kitchen" || page === "smelters" ? (
+            (() => {
+              const props = {
+                items: bag,
+                energy: player!.stats?.energy.current,
+                onStats: (stats: NonNullable<typeof player>["stats"] & object) => setPlayer((p) => (p ? { ...p, stats } : p)),
+                onItems: showItems,
+                onOffline: goOffline,
+                onToast: showToast,
+                onWalter: () => go("walter"),
+              };
+              return page === "workbench" ? <WorkbenchScreen {...props} /> : page === "kitchen" ? <KitchenScreen {...props} /> : <SmeltersScreen {...props} />;
+            })()
           ) : page === "barns" ? (
             <ConsolidatedBuildingsScreen
               kind={BARNS}
