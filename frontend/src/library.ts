@@ -1,16 +1,16 @@
 import { peachies } from "@shared/money";
 import { balance } from "@shared/balance";
 import { BLESSING_TEXT } from "@shared/blessing-text";
-import { CROPS, WINTURR_ABOUT, cropFor } from "@shared/crops";
+import { CROPS, WINTURR_ABOUT, cropsFor } from "@shared/crops";
 import { ITEMS, type ItemId, itemName } from "@shared/items";
 import { MONTH_NAMES } from "@shared/months";
 import { pondFor } from "@shared/ponds";
-import { SMELTS } from "@shared/smelting";
+import { SMELTS, smeltNeeds } from "@shared/smelting";
 import { TOOL_KINDS, type Tool, toolInfo, toolsOf } from "@shared/tools";
 import { tunnelFor } from "@shared/tunnels";
 import type { Month, RealMonth, StageSkill } from "@shared/types";
 import { woodlandFor } from "@shared/woodlands";
-import { CATEGORY_NAME, categoryOf, gainText, originOf, toolLine } from "./itemInfo";
+import { CATEGORY_NAME, categoryOf, gainText, months, originOf, toolLine } from "./itemInfo";
 import { fieldIcon, gameIcon, itemIcon, menuIcon, personIcon, skillPicture } from "./icons";
 
 // What Shelf Help's books say, docs/design/library.md. Every number is read from balance.ts (LIB-3),
@@ -136,7 +136,8 @@ export const BOOKS: readonly Book[] = [
       ...MONTHS.map((m) => ({
         title: MONTH_NAMES[m],
         lines: [
-          cropFor(m) ? `Grows: ${cropFor(m)!.name}. ${cropFor(m)!.about}` : `Grows: nothing. ${WINTURR_ABOUT}`,
+          ...cropsFor(m).map((c) => `Grows: ${c.name}. ${c.about}`),
+          ...(cropsFor(m).length ? [] : [`Grows: nothing. ${WINTURR_ABOUT}`]),
           `Fishing: ${pondFor(m).name}, home of the ${itemName(pondFor(m).fish)}.`,
           `Mining: ${tunnelFor(m).name}, home of the ${itemName(tunnelFor(m).uncut)}.`,
           `Foraging: ${woodlandFor(m).name}, home of the ${itemName(woodlandFor(m).discovery)}.`,
@@ -229,7 +230,7 @@ export const BOOKS: readonly Book[] = [
         title: "Eating",
         lines: [
           ...Object.entries(B.food).map(([id, food]) => `${itemName(id as ItemId)}: ${gainText(food)}.`),
-          "Tap food in your Bag to eat it. It never takes you past your maximum, and you can't eat when you're full.",
+          "Tap food in your Bag to eat it. It never takes you past your maximum, and you can't eat what would give you nothing.",
           "In a battle, eat with the Item button. It uses your turn, so the monster hits back.",
         ],
       },
@@ -238,17 +239,17 @@ export const BOOKS: readonly Book[] = [
   {
     id: "smelters",
     title: "Smelters",
-    about: "Turning ore into ingots",
+    about: "Ingots from ore, Coal from wood",
     icon: menuIcon("smelters"),
     sections: [
       {
         lines: [
           `Walter builds smelters. The first costs ${n(B.smelting.firstCost)} Stone and ${n(B.smelting.firstCost)} Peachies, and each one after costs double. Find them under Your farm.`,
-          `Put in ${B.smelting.ore} ore and ${B.smelting.coal} Coal for ${B.smelting.loadEnergy} energy. After a night's sleep it's an ingot. Taking it out costs ${B.smelting.takeEnergy} energy, and it waits until you do.`,
-          ...SMELTS.map((s) => `${itemName(s.ore)} becomes ${itemName(s.ingot)}.`),
+          `Loading one costs ${B.smelting.loadEnergy} energy, and it's done after a night's sleep. Taking it out costs ${B.smelting.takeEnergy} energy, and it waits until you do.`,
           "Ingots make Iron and Gold tools at your workbench. Nobody buys them for now.",
         ],
       },
+      { title: "Recipes", lines: SMELTS.map((s) => `${itemName(s.ingot)}: ${costText(smeltNeeds(s.ore))}`) },
     ],
   },
   {
@@ -288,7 +289,7 @@ export const BOOKS: readonly Book[] = [
           `Petunia sells this season's seeds for ${peachies(B.shops.seedPrice)}, and buys crops for ${peachies(B.shops.buys.petunia.strawberry)}.`,
           `Water a crop on ${B.farming.daysToRipen} different days and it's ripe the next morning. Missing a day doesn't hurt it.`,
           `Watering costs ${B.farming.waterEnergy.wooden} energy a crop with a Wooden can, down to ${B.farming.waterEnergy.diamond} with a Diamond one. Planting is free. Harvesting needs a can too and costs ${B.farming.harvestEnergy} energy a crop.`,
-          "When the season ends, crops that aren't ripe wither. Ripe ones wait for you.",
+          "When the season ends, crops that aren't ripe wither, coffee too. Ripe ones wait for you.",
         ],
       },
       {
@@ -296,7 +297,7 @@ export const BOOKS: readonly Book[] = [
         lines: [`Each harvest has a ${START}% chance at Farming level 1 to be abundant, plus 1% a level and your Watering can's bonus. One in three of those gives ${B.farming.abundantCrops} crops instead of 1.`],
       },
       { title: "Plots", lines: [`Plot 1 is free and has 10 slots. Plot 2 costs ${peachies(B.farming.secondPlotPrice)}, and each one after costs double the last.`] },
-      { title: "What grows when", lines: CROPS.map((c) => `${MONTH_NAMES[c.month]}: ${c.name}`) },
+      { title: "What grows when", lines: CROPS.map((c) => `${c.name}: ${months(c)}`) },
     ],
   },
   {

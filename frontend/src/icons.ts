@@ -108,9 +108,11 @@ export const FIELD_ICONS = [
   "strawberry-plant",
   "peach-plant",
   "pumpkin-plant",
+  "coffee-beans-plant",
   "strawberry-ripe",
   "peach-ripe",
   "pumpkin-ripe",
+  "coffee-beans-ripe",
 ] as const;
 export type FieldIcon = (typeof FIELD_ICONS)[number];
 

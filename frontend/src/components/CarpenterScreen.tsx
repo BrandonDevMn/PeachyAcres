@@ -36,7 +36,7 @@ const BUILDS: readonly {
 }[] = [
   { Single: "Workbench", once: true, about: "Make your own tools at your farm", icon: menuIcon("workbench"), built: WORKBENCH_BUILT, read: async () => { const w = remember("workbench", await getWorkbench()); return { owned: w.built ? 1 : 0, next: w.cost }; }, build: buildWorkbench },
   { Single: "Kitchen", once: true, about: "Cook food that gives health and energy", icon: menuIcon("kitchen"), built: KITCHEN_BUILT, read: async () => { const k = remember("kitchen", await getKitchen()); return { owned: k.built ? 1 : 0, next: k.cost }; }, build: buildKitchen },
-  { Single: "Smelter", about: "Turns an ore and a Coal into an ingot overnight", icon: menuIcon("smelters"), built: SMELTER_BUILT, read: async () => { const s = remember("smelters", await getSmelters()); return { owned: s.smelters.length, next: s.nextCost }; }, build: buildSmelter },
+  { Single: "Smelter", about: "Turns ore into ingots, or wood into Coal, overnight", icon: menuIcon("smelters"), built: SMELTER_BUILT, read: async () => { const s = remember("smelters", await getSmelters()); return { owned: s.smelters.length, next: s.nextCost }; }, build: buildSmelter },
   { Single: "Barn", about: "4 stalls and a feeding trough", icon: menuIcon("barns"), read: async () => { const b: BarnsResponse = await getBarns(); return { owned: b.barns.length, next: b.nextCost }; }, build: buildBarn },
   { Single: "Coop", about: "4 nest boxes and a feeding trough", icon: menuIcon("coops"), read: async () => { const c: CoopsResponse = await getCoops(); return { owned: c.coops.length, next: c.nextCost }; }, build: buildCoop },
   // docs/design/dogs.md: Walter's words are the user's.

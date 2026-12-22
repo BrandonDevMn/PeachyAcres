@@ -11,9 +11,9 @@ import { DAYS_TO_RIPEN, fieldView, hasWithered, isPlot, isSlot, needsWater, plan
 import { inventoryView } from "../game/inventory";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
-import { cropFor } from "../shared/crops";
+import { type Crop, cropById, cropFor, growsIn } from "../shared/crops";
 import { ITEMS } from "../shared/items";
-import type { FieldAllAction, FieldAllResponse, FieldResponse, FieldSlot, HarvestResponse, PlantingResponse, PlotPurchaseResponse, PlotsResponse, WateringResponse } from "../shared/types";
+import type { Month, FieldAllAction, FieldAllResponse, FieldResponse, FieldSlot, HarvestResponse, PlantingResponse, PlotPurchaseResponse, PlotsResponse, WateringResponse } from "../shared/types";
 import { balance } from "../shared/balance";
 import { type HeldTool, breakIfSpent, hasUses, needTool, toolsAfter, wear, wearFirst, worn } from "./tools";
 import { progressAfter, levelNow, totalXp, xpForTries, xpStatement } from "./skills";
@@ -77,13 +77,20 @@ async function hasItem(c: Context<AuthEnv>, farmId: string, itemId: string) {
   return !!row && row.quantity >= 1;
 }
 
-async function slotFrom(c: Context<AuthEnv>): Promise<{ slot?: unknown; plot?: unknown } | null> {
+async function slotFrom(c: Context<AuthEnv>): Promise<{ slot?: unknown; plot?: unknown; crop?: unknown } | null> {
   try {
-    return (await c.req.json()) as { slot?: unknown; plot?: unknown };
+    return (await c.req.json()) as { slot?: unknown; plot?: unknown; crop?: unknown };
   } catch {
     return null;
   }
 }
+
+/** FARM-5: the crop asked for; the season's own when none is (older pages, BE-7); "bad" if it isn't one. */
+function cropAsked(crop: unknown, month: Month): Crop | null | "bad" {
+  if (crop === undefined) return cropFor(month);
+  return (typeof crop === "string" && cropById(crop)) || "bad";
+}
+const outOfSeason = (month: Month) => (cropFor(month) ? "That doesn't grow this season." : MESSAGES.out_of_season);
 
 /** docs/design/farming.md: the table a plot's slots live in. */
 const tableOf = (plot: number) => (plot === 1 ? "field_slots" : "plot_slots");
@@ -115,7 +122,7 @@ export function fieldRoutes(randomInt: RandomInt) {
     return c.json(body);
   });
 
-  // Rule 2: plant this season's crop in an empty slot, using one seed.
+  // FARM-5: plant a crop that grows now in an empty slot, using one seed.
   routes.post("/plantings", async (c) => {
     const input = await slotFrom(c);
     if (!input || !isSlot(input.slot)) return apiError(c, 400, "bad_request", "Bad slot");
@@ -124,13 +131,16 @@ export function fieldRoutes(randomInt: RandomInt) {
     if (field instanceof Response) return field;
     const local = input.slot;
     const slot = storedSlot(field.plot, local);
-    const crop = cropFor(field.month);
+    const crop = cropAsked(input.crop, field.month);
+    if (crop === "bad") return apiError(c, 400, "bad_request", "Bad crop");
     const refusal = plantRefusal({
+      crop,
       month: field.month,
       slotTaken: field.view[local - 1]!.crop !== null,
       hasSeed: !!crop && (await hasItem(c, farmId, crop.seed)),
     });
     if (refusal === "no_seed") return apiError(c, 409, refusal, noSeedMessage(crop!.seed));
+    if (refusal === "out_of_season") return apiError(c, 409, refusal, outOfSeason(field.month));
     if (refusal) return apiError(c, 409, refusal, MESSAGES[refusal]);
 
     const mark = randomToken();
@@ -277,7 +287,8 @@ export function fieldRoutes(randomInt: RandomInt) {
   // request's mark on the character only if every slot is still as it was read (and the energy or
   // seeds are there); the others run only with that mark, so it all happens or none of it does.
   routes.post("/all", async (c) => {
-    const action = ((await slotFrom(c)) as { action?: unknown } | null)?.action;
+    const input = (await slotFrom(c)) as { action?: unknown; crop?: unknown } | null;
+    const action = input?.action;
     if (!isFieldAll(action)) return apiError(c, 400, "bad_request", "Bad action");
     const farmId = c.get("farmId");
     const field = await loadField(c, farmId);
@@ -307,8 +318,9 @@ export function fieldRoutes(randomInt: RandomInt) {
     const before = action === "water" ? await totalXp(c, farmId, "farming") : 0;
 
     if (action === "plant") {
-      const crop = cropFor(field.month);
-      if (!crop) return apiError(c, 409, "out_of_season", MESSAGES.out_of_season);
+      const crop = cropAsked(input!.crop, field.month);
+      if (crop === "bad") return apiError(c, 400, "bad_request", "Bad crop");
+      if (!crop || !growsIn(crop, field.month)) return apiError(c, 409, "out_of_season", outOfSeason(field.month));
       const empty = targets((s) => s.crop === null);
       if (empty.length === 0) return apiError(c, 409, "slot_taken", MESSAGES.slot_taken);
       const seeds = (await backpack(c, farmId)).find((i) => i.itemId === crop.seed)?.quantity ?? 0;

@@ -22,7 +22,7 @@ proud moment with what you made.
 - **CRAFTUI-5** After it: "Craft another", off with the reason when something has run out, and "Done". The
   footer's energy and the Bag are already up to date.
 - **CRAFTUI-6** The Kitchen is the same page with its own tile, banner and words ("Ready to cook", "Cook · 1
-  energy", "Cook another"). Its recipes are under "Recipes", and the pop-up says what eating the dish gives.
+  energy", "Cook another"). Its recipes are under "Recipes", and the pop-up says what eating the dish (drinking, for Coffee) gives.
 
 ## Ideas / not now
 

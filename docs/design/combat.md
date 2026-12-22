@@ -46,7 +46,7 @@ playful, never gory. Never on the farm, and never from sleeping or shops.
   stuck (the user, 2026-12-22).
 - **COMBAT-7** Item eats one food from the Bag (COOK-4): it heals first, then the enemy hits back. It needs no
   Sword, wears none and earns no XP. Something that isn't food or that you have none of (409
-  `no_usable_item`), or eating when full (409 `not_hungry`), uses no turn.
+  `no_usable_item`), or that would add nothing (COOK-5, 409 `not_hungry`), uses no turn.
 - **COMBAT-8** Health is the character's own; a battle never takes it below 0.
 - **COMBAT-11** A turn uses the Sword in use (SKILL-13); switching is free and uses no turn. Each tier has its own
   `balance.combat.attackBonus`; a Diamond one beats any enemy in one hit.

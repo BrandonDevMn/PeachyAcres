@@ -326,6 +326,8 @@ export interface HarvestResponse extends FieldResponse, ToolsAfter {
 export type FieldAllAction = "plant" | "water" | "harvest";
 export interface FieldAllRequest {
   action: FieldAllAction;
+  /** FARM-5: what to plant; the season's own crop when left out. */
+  crop?: import("./crops").CropId;
 }
 export interface FieldAllResponse extends ToolsAfter {
   /** Every plot after it: its counts and its slots. */

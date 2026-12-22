@@ -183,7 +183,7 @@ describe("BAG-3: categories", () => {
       "gold-pickaxe": ["Tools", "From Rocky Rhodes, or made at your workbench"],
       "diamond-pickaxe": ["Tools", "From Rocky Rhodes"],
       stone: ["Stone and jewels", "Found in every season's tunnel"],
-      coal: ["Stone and jewels", "Found in every season's tunnel, from stage 1-5"],
+      coal: ["Stone and jewels", "Found in every season's tunnel, from stage 1-5, or smelted from Oak Wood"],
       "iron-ore": ["Stone and jewels", "Found in every season's tunnel, from stage 2-1"],
       "gold-ore": ["Stone and jewels", "Found in every season's tunnel, from stage 3-1"],
       "uncut-diamond": ["Stone and jewels", "Found in every season's tunnel, from stage 3-5"],
@@ -226,11 +226,15 @@ describe("BAG-3: categories", () => {
       milk: ["Animals", "From your cows. Daisy Grazer buys it"],
       egg: ["Animals", "From your chickens. Daisy Grazer buys it"], // docs/design/animals.md
       "scrambled-eggs": ["Food", "Cooked in your kitchen"], // docs/design/kitchen.md
+      "cooked-fish": ["Food", "Cooked in your kitchen"],
+      coffee: ["Food", "Brewed in your kitchen"],
       "peach-seeds": ["Seeds", "Petunia sells these in Summer"],
       "pumpkin-seeds": ["Seeds", "Petunia sells these in Fall"],
+      "coffee-seeds": ["Seeds", "Petunia sells these in Spring, Summer and Fall"],
       strawberry: ["Crops", "Grows in Spring"],
       peach: ["Crops", "Grows in Summer"],
       pumpkin: ["Crops", "Grows in Fall"],
+      "coffee-beans": ["Crops", "Grows in Spring, Summer and Fall"],
     });
     expect([buyerOf("trout"), buyerOf("stone"), buyerOf("peach"), buyerOf("pickaxe"), buyerOf("peach-seeds")]).toEqual(["gill", "rocky", "petunia", null, null]);
     expect([buyerOf("oak-wood"), buyerOf("royal-acorn"), buyerOf("axe")]).toEqual(["walter", "walter", null]);

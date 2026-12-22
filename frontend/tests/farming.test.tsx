@@ -91,7 +91,7 @@ describe("FARMUI-1, FARMUI-3: the field", () => {
     expect(slots[3]!.querySelector("img")?.getAttribute("src")).toBe("/icons/field-strawberry-ripe.png");
     expect(slots[3]).toHaveTextContent("★");
     expect(slots[3]).toHaveAccessibleName("Slot 4: Strawberry, ripe");
-    expect(screen.getByRole("heading", { name: "Strawberries grow in Spring" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Strawberries and Coffee Beans grow in Spring" })).toBeInTheDocument();
     expect(screen.getByText(/Sweet, juicy berries/)).toBeInTheDocument();
   });
 
@@ -137,7 +137,7 @@ describe("FARMUI-1, FARMUI-3: the field", () => {
 describe("FARMUI-4, FARMUI-6: the actions, from the slot's sheet", () => {
   it("an empty slot plants; a dry one waters (energy updates); a ripe one harvests", async () => {
     const { server, onStats, onToast } = field(SLOTS);
-    await inSheet(1, "Plant");
+    await inSheet(1, "Strawberries, You have 3");
     expect(onToast).toHaveBeenLastCalledWith({ icon: "/icons/item-strawberry-seeds.png", text: "−1 Strawberry seeds" });
     await inSheet(2, "Water (5 energy)");
     expect(onStats).toHaveBeenCalledWith(stats(99));
@@ -145,7 +145,7 @@ describe("FARMUI-4, FARMUI-6: the actions, from the slot's sheet", () => {
     await inSheet(4, "Harvest (1 energy)");
     expect(onToast).toHaveBeenLastCalledWith({ icon: "/icons/item-strawberry.png", text: "+1 Strawberry" });
     expect(server.posts).toEqual([
-      { path: "plantings", body: { slot: 1 } },
+      { path: "plantings", body: { slot: 1, crop: "strawberry" } },
       { path: "waterings", body: { slot: 2 } },
       { path: "harvests", body: { slot: 4 } },
     ]);
@@ -153,7 +153,7 @@ describe("FARMUI-4, FARMUI-6: the actions, from the slot's sheet", () => {
 
   it("planting late warns how many days are left", async () => {
     field(SLOTS, { dayCount: 23, year: 1, month: "sprong", day: 24 });
-    await inSheet(1, "Plant");
+    await inSheet(1, "Strawberries, You have 3");
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Planted! Only 7 days left this season."));
   });
 
@@ -188,7 +188,7 @@ describe("FARMUI-4, FARMUI-6: the actions, from the slot's sheet", () => {
     await screen.findByRole("list", { name: "Field" });
     server.fail = true;
     await userEvent.click(within(screen.getByRole("list", { name: "Field" })).getAllByRole("button")[0]!);
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Plant" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Strawberries/ }));
     await waitFor(() => expect(onOffline).toHaveBeenCalled());
   });
 });

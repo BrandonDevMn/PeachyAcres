@@ -1,9 +1,9 @@
 import type { Context } from "hono";
 import { type AuthEnv, randomToken } from "../auth/session";
-import { gainOf, isFull } from "../game/food";
+import { gainOf } from "../game/food";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
-import { foodInfo } from "../shared/food";
+import { foodInfo, noUse } from "../shared/food";
 import { type ItemId, itemName } from "../shared/items";
 import type { MealResponse } from "../shared/types";
 import { backpack, take } from "./barns";
@@ -12,8 +12,6 @@ import { statColumns } from "./energy-action";
 
 // Eating from the Bag, docs/design/kitchen.md (COOK-4 to COOK-6), at POST /api/v1/me/inventory/meals. In a
 // battle it's a turn instead (routes/battle.ts).
-
-export const FULL = "You're full. Your health and energy are at their maximum.";
 
 export async function eat(c: Context<AuthEnv>) {
   const input = (await c.req.json().catch(() => null)) as { itemId?: unknown } | null;
@@ -26,7 +24,8 @@ export async function eat(c: Context<AuthEnv>) {
   const row = await c.env.DB.prepare("select * from characters where farm_id = ?").bind(farmId).first<Record<string, number>>();
   if (!row) return apiError(c, 404, "not_found", "No character yet");
   const stats = toStats(statColumns(row), c.get("realMonth"));
-  if (isFull(stats)) return apiError(c, 409, "not_hungry", FULL);
+  const useless = noUse(food, stats); // COOK-5
+  if (useless) return apiError(c, 409, "not_hungry", useless);
   const gain = gainOf(food, stats);
   const mark = randomToken();
   // The character first, only as this request saw it and with the food there; then the food, by the mark.

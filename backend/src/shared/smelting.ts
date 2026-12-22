@@ -1,14 +1,20 @@
+import { balance } from "./balance";
 import type { ItemId } from "./items";
 
-// What a smelter makes of each ore, docs/design/smelters.md (SMELT-3). The numbers are balance.smelting.
+// What a smelter makes, docs/design/smelters.md (SMELT-3). The numbers are balance.smelting. "ore" is the
+// thing that names a load (Oak Wood too): the API and the database call it that.
 
 export const SMELTS = [
   { ore: "iron-ore", ingot: "iron-ingot" },
   { ore: "gold-ore", ingot: "gold-ingot" },
+  { ore: "oak-wood", ingot: "coal" },
 ] as const satisfies readonly { ore: ItemId; ingot: ItemId }[];
 
 export type OreId = (typeof SMELTS)[number]["ore"];
 export type IngotId = (typeof SMELTS)[number]["ingot"];
 
-/** The ingot an ore becomes, or null for anything that isn't smelted. */
+/** What an ore (or Oak Wood) becomes, or null for anything that isn't smelted. */
 export const ingotOf = (ore: unknown): IngotId | null => SMELTS.find((s) => s.ore === ore)?.ingot ?? null;
+
+/** Everything loading this takes, as a cost. */
+export const smeltNeeds = (ore: OreId): Partial<Record<ItemId, number>> => balance.smelting.recipes[ingotOf(ore)!];

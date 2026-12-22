@@ -29,7 +29,7 @@ morning that announces a new season.
 - **SLEEPUI-6** Then “Good morning!” shows the new long date and “Start the day”, which returns to
   the farm profile with full stats. On the first day of a month it also shows the month's icon
   large and “A new season: {Month}!” (“A new year: Year {n}!” above it when Spring begins a new
-  year), “Open now: {pond}, {tunnel} and {woodland}”, and “{Crop} grow this season.” or “The ground
+  year), “Open now: {pond}, {tunnel} and {woodland}”, and “{Crops} grow this season.” (“Strawberries and Coffee Beans”) or “The ground
   is frozen this season.”
 - **SLEEPUI-7** If sleeping fails, the offline screen shows; after Try again the bars show whatever
   the server has.

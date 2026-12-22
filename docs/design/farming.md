@@ -4,13 +4,13 @@ Rule prefix: `FARM` · Numbers: `balance.farming` (seed prices: TOWN) · Code:
 `backend/src/game/farming.ts`, `routes/field.ts`, `shared/crops.ts` · Screens:
 [ux/farm.md](../ux/farm.md)
 
-Fields on the farm, in plots of 10 slots. Plant this season's seed, water it every day, and harvest
+Fields on the farm, in plots of 10 slots. Plant a seed of the season, water it every day, and harvest
 it once it has had enough watered days. Winter is frozen.
 
 ## Crops
 
-- **FARM-1** Each season has one crop (`shared/crops.ts`): Strawberries in Spring, Peaches in Summer,
-  Pumpkins in Fall, each from its own seeds. Nothing grows in Winter.
+- **FARM-1** Each season has its own crop (`shared/crops.ts`): Strawberries in Spring, Peaches in Summer,
+  Pumpkins in Fall. Coffee Beans grow in all three. Each comes from its own seeds. Nothing grows in Winter.
 
 ## Plots
 
@@ -28,8 +28,9 @@ it once it has had enough watered days. Winter is frozen.
 
 ## Planting, watering, harvesting
 
-- **FARM-5** Planting puts this season's crop in an empty slot and takes one of its seeds from the
-  Bag. It costs no energy. Refusals, in order: not this season's crop (`out_of_season`), slot taken
+- **FARM-5** Planting puts the crop the player chose (`crop`; the season's own when the request names none, for
+  older pages) in an empty slot and takes one of its seeds from the Bag. It costs no energy. Something that
+  isn't a crop is 400. Refusals, in order: it doesn't grow this season (`out_of_season`), slot taken
   (`slot_taken`), no seed (`no_seed`). A crop planted too late to ripen this season is allowed.
 - **FARM-6** Watering needs a Watering can, any tier (`no_watering_can`), and its energy per slot
   (FARM-11; `too_tired`), once per slot per day, growing crops only (`already_watered`).
@@ -44,12 +45,12 @@ it once it has had enough watered days. Winter is frozen.
   slot and gives 1 crop, or on an abundant harvest more: a d100 at the Farming chance (SKILL-4, plus
   the Watering can's bonus, SKILL-10), then a d3 of `abundantOnD3` gives `abundantCrops` crops. Unripe
   slots refuse (`not_ripe`).
-- **FARM-9** On the first day of a new month, every unripe crop of another season has withered and
-  its slot is empty (worked out when the field is read, no timers). Ripe crops stay until
+- **FARM-9** On the first day of a new month, every unripe crop planted before it has withered, coffee
+  too, and its slot is empty (worked out when the field is read, no timers). Ripe crops stay until
   harvested. A seed planted in November starts with a watered day (TIME-8).
 - **FARM-10** Plant all, Water all and Harvest all are one request each for every owned plot
-  (`POST /me/field/all`), saved together: everything it set out to do happens, or nothing does. Planting stops at
-  the seeds the player has. Watering waters as many thirsty crops as
+  (`POST /me/field/all`), saved together: everything it set out to do happens, or nothing does. Planting is one
+  chosen crop (FARM-5) and stops at the seeds the player has. Watering waters as many thirsty crops as
   energy and the can cover (SKILL-14), Plot 1 first, and refuses with `too_tired` only when it can't
   water one. Harvesting does the same. Each harvested slot makes its own abundant roll (FARM-8), and XP is the same as doing each
   slot by hand. A field that changed since it was read refuses with `field_changed`.
@@ -60,4 +61,4 @@ it once it has had enough watered days. Winter is frozen.
 
 ## Ideas / not now
 
-- None yet.
+- Coffee that lives through several seasons or is harvested more than once (the user, 2026-12-22: "tweaks to come").

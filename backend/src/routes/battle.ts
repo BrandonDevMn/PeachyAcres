@@ -7,11 +7,10 @@ import { ENEMY_HP, ENEMIES, resolveTurn, rollEncounter, startsBattle, type Activ
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import type { Battle, BattleEvent, BattleResponse, BattleTurnResponse, EnemyId, BattleStatus } from "../shared/types";
-import { foodInfo } from "../shared/food";
-import { gainOf, isFull } from "../game/food";
+import { foodInfo, noUse } from "../shared/food";
+import { gainOf } from "../game/food";
 import type { InventoryItem, ItemId } from "../shared/items";
 import { take } from "./barns";
-import { FULL } from "./meals";
 import { statColumns } from "./energy-action";
 import { progressAfter, totalXp, xpStatement } from "./skills";
 import { levelOf } from "../game/skills";
@@ -169,7 +168,8 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
     if (food) {
       const has = await c.env.DB.prepare("select 1 from inventory where farm_id = ? and item_id = ?").bind(farmId, itemId).first();
       if (!has) return apiError(c, 409, "no_usable_item", `You have no ${itemName(itemId)}.`);
-      if (isFull(stats)) return apiError(c, 409, "not_hungry", FULL); // COOK-5: no turn used
+      const useless = noUse(food, stats);
+      if (useless) return apiError(c, 409, "not_hungry", useless); // COOK-5: no turn used
     }
     const gain = food && gainOf(food, stats);
     const before = await totalXp(c, farmId, "combat"); // docs/design/skills.md

@@ -1,6 +1,6 @@
 import { balance } from "@shared/balance";
 import { type InventoryItem, type ItemId, itemName } from "@shared/items";
-import { type OreId, SMELTS, ingotOf } from "@shared/smelting";
+import { type OreId, SMELTS, ingotOf, smeltNeeds } from "@shared/smelting";
 import type { PlayerStats, SmelterView, SmelterWorkResponse, SmeltersResponse } from "@shared/types";
 import { useEffect, useState } from "react";
 import { getInventory, getSmelters, loadSmelters, takeIngots } from "../api";
@@ -11,20 +11,22 @@ import Sheet from "./Sheet";
 import type { Toast } from "./Toasts";
 
 // Smelters, docs/ux/smelters.md (SMELTUI): "all" buttons, a card for each smelter, and a pop-up that asks
-// which ore. The server decides everything (docs/design/smelters.md).
+// which recipe. The server decides everything (docs/design/smelters.md).
 
 const S = balance.smelting;
 const primary = "min-h-11 min-w-11 rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
 const secondary = "min-h-11 min-w-11 w-full rounded-xl px-3 font-semibold text-peach-600 ring-2 ring-peach-600";
 const have = (items: readonly InventoryItem[], id: string) => items.find((i) => i.itemId === id)?.quantity ?? 0;
 
+const partsOf = (ore: OreId) => Object.entries(smeltNeeds(ore)) as [ItemId, number][];
+
 /** How many of `count` smelters can be loaded with this ore. */
 export const canLoad = (ore: OreId, count: number, items: readonly InventoryItem[], energy: number) =>
-  Math.min(count, Math.floor(have(items, ore) / S.ore), Math.floor(have(items, "coal") / S.coal), Math.floor(energy / S.loadEnergy));
+  Math.min(count, ...partsOf(ore).map(([id, n]) => Math.floor(have(items, id) / n)), Math.floor(energy / S.loadEnergy));
 
-/** Why not even one can be: "You need Coal." */
+/** Why not even one can be: "You need Coal.", "You need 1 more Oak Wood." */
 function whyNot(ore: OreId, items: readonly InventoryItem[], energy: number): string | null {
-  const short = ([[ore, S.ore], ["coal", S.coal]] as const).filter(([id, n]) => have(items, id) < n).map(([id]) => itemName(id));
+  const short = partsOf(ore).filter(([id, n]) => have(items, id) < n).map(([id, n]) => (n > 1 ? `${n - have(items, id)} more ${itemName(id)}` : itemName(id)));
   return short.length ? `You need ${short.join(" and ")}.` : energy < S.loadEnergy ? "Too tired." : null;
 }
 
@@ -124,7 +126,7 @@ export default function SmeltersScreen({
         </button>
         <button type="button" disabled={off || canFill === 0} onClick={() => setAsking("all")} className={`${primary} py-2`}>
           Load all
-          <span className="block text-sm font-normal">{empty === 0 ? "None empty" : energy < S.loadEnergy ? "Too tired" : have(items, "coal") < S.coal ? "Needs Coal" : canFill === 0 ? "Needs ore" : `${empty} empty`}</span>
+          <span className="block text-sm font-normal">{empty === 0 ? "None empty" : energy < S.loadEnergy ? "Too tired" : canFill === 0 ? "Nothing to load" : `${empty} empty`}</span>
         </button>
       </div>
       {refusal && (
@@ -180,9 +182,9 @@ export default function SmeltersScreen({
                     }}
                     className={`flex flex-col items-center gap-1 rounded-lg border-4 bg-card p-2 ${count === 0 ? "border-peach-100" : "border-orchard"}`}
                   >
-                    <span className="font-rounded font-bold">{itemName(ore)}</span>
-                    <Equation needs={[[ore, S.ore], ["coal", S.coal]] as [ItemId, number][]} energy={S.loadEnergy} makes={ingot} have={(id) => have(items, id)} energyNow={energy} />
-                    <span className="text-sm text-bark/80">{why ?? (asking === "all" ? `Loads ${count} of ${empty} · ${count * S.loadEnergy} energy` : `You have ${have(items, ore)}`)}</span>
+                    <span className="font-rounded font-bold">{itemName(ingot)}</span>
+                    <Equation needs={partsOf(ore)} energy={S.loadEnergy} makes={ingot} have={(id) => have(items, id)} energyNow={energy} />
+                    <span className="text-sm text-bark/80">{why ?? (asking === "all" ? `Loads ${count} of ${empty} · ${count * S.loadEnergy} energy` : `You have ${have(items, ore)} ${itemName(ore)}`)}</span>
                   </button>
                 );
               })}

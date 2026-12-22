@@ -18,8 +18,8 @@ describe("FARM-3: slots are stored numbered across plots", () => {
 
   it("a plot's view shows its own slots as 1 to 10", () => {
     const rows = [
-      { slot: 1, crop: "strawberry", wateredDays: 3, lastWateredDay: 2 },
-      { slot: 12, crop: "strawberry", wateredDays: 10, lastWateredDay: 4 },
+      { slot: 1, crop: "strawberry", plantedDay: 0, wateredDays: 3, lastWateredDay: 2 },
+      { slot: 12, crop: "strawberry", plantedDay: 0, wateredDays: 10, lastWateredDay: 4 },
     ];
     const one = fieldView(rows, 5, "sprong");
     const two = fieldView(rows, 5, "sprong", 2);
@@ -38,9 +38,9 @@ describe("FARM-4: owned plots and counts", () => {
 
   it("ripe, thirsty, growing and empty", () => {
     const rows = [
-      { slot: 1, crop: "strawberry", wateredDays: 10, lastWateredDay: 4 }, // ripe
-      { slot: 2, crop: "strawberry", wateredDays: 3, lastWateredDay: 4 }, // growing, needs water
-      { slot: 3, crop: "strawberry", wateredDays: 3, lastWateredDay: 5 }, // growing, watered today
+      { slot: 1, crop: "strawberry", plantedDay: 0, wateredDays: 10, lastWateredDay: 4 }, // ripe
+      { slot: 2, crop: "strawberry", plantedDay: 0, wateredDays: 3, lastWateredDay: 4 }, // growing, needs water
+      { slot: 3, crop: "strawberry", plantedDay: 0, wateredDays: 3, lastWateredDay: 5 }, // growing, watered today
     ];
     expect(plotCounts(fieldView(rows, 5, "sprong"))).toEqual({ ripe: 1, thirsty: 1, growing: 2, empty: 7 });
     expect(plotCounts(fieldView([], 5, "sprong"))).toEqual({ ripe: 0, thirsty: 0, growing: 0, empty: 10 });

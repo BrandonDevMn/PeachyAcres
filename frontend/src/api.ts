@@ -1,3 +1,4 @@
+import type { CropId } from "@shared/crops";
 import type {
   Character,
   CharacterResponse,
@@ -368,11 +369,11 @@ async function fieldAction<T>(path: string, body: unknown): Promise<FieldResult<
 
 /** docs/design/farming.md: the body names the plot only when it isn't plot 1 (old servers ignore it). */
 const onPlot = (plot: number) => (plot === 1 ? {} : { plot });
-export const plantSlot = (slot: number, plot = 1) => fieldAction<PlantingResponse>("plantings", { slot, ...onPlot(plot) });
+export const plantSlot = (slot: number, plot: number, crop: CropId) => fieldAction<PlantingResponse>("plantings", { slot, crop, ...onPlot(plot) });
 export const waterSlots = (slot?: number, plot = 1) => fieldAction<WateringResponse>("waterings", { ...(slot === undefined ? {} : { slot }), ...onPlot(plot) });
 export const harvestSlot = (slot: number, plot = 1) => fieldAction<HarvestResponse>("harvests", { slot, ...onPlot(plot) });
 /** FARM-10: one action on every plot, all of it or none of it. */
-export const fieldAll = (action: FieldAllAction) => fieldAction<FieldAllResponse>("all", { action });
+export const fieldAll = (action: FieldAllAction, crop?: CropId) => fieldAction<FieldAllResponse>("all", { action, ...(crop ? { crop } : {}) });
 
 // Barns, docs/design/animals.md.
 

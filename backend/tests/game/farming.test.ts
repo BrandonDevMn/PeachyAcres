@@ -11,13 +11,14 @@ import {
   plantRefusal,
   waterAllPlan,
 } from "../../src/game/farming";
-import { CROPS, WINTURR_ABOUT, cropById, cropFor } from "../../src/shared/crops";
+import { CROPS, WINTURR_ABOUT, cropById, cropFor, cropNames, cropsFor } from "../../src/shared/crops";
 
 // Covers docs/design/farming.md (pure logic).
 
-const row = (over: Partial<{ slot: number; crop: string; wateredDays: number; lastWateredDay: number | null }> = {}) => ({
+const row = (over: Partial<{ slot: number; crop: string; plantedDay: number; wateredDays: number; lastWateredDay: number | null }> = {}) => ({
   slot: 1,
   crop: "strawberry",
+  plantedDay: 0,
   wateredDays: 0,
   lastWateredDay: null,
   ...over,
@@ -30,9 +31,14 @@ describe("FARM-1: which crop grows when", () => {
     expect(cropFor("fumble")!.id).toBe("pumpkin");
     expect(cropFor("winturr")).toBeNull();
     expect(WINTURR_ABOUT).toBe("The ground freezes, and farmland becomes dormant.");
-    expect(CROPS.map((c) => c.seed)).toEqual(["strawberry-seeds", "peach-seeds", "pumpkin-seeds"]);
+    expect(CROPS.map((c) => c.seed)).toEqual(["strawberry-seeds", "peach-seeds", "pumpkin-seeds", "coffee-seeds"]);
     expect(cropById("peach")!.name).toBe("Peaches");
     expect(cropById("turnip")).toBeNull();
+  });
+
+  it("Coffee Beans too in every season but Winter, after the season's own", () => {
+    expect((["sprong", "soomer", "fumble", "winturr"] as const).map((m) => cropsFor(m).map((c) => c.id))).toEqual([["strawberry", "coffee-beans"], ["peach", "coffee-beans"], ["pumpkin", "coffee-beans"], []]);
+    expect([cropNames("soomer"), cropNames("winturr")]).toEqual(["Peaches and Coffee Beans", null]);
   });
 
   it("one plot of 10 slots; 10 days", () => {
@@ -56,6 +62,15 @@ describe("FARM-9: withering", () => {
     expect(hasWithered(row(), 3, "sprong")).toBe(false);
     expect(hasWithered(row({ wateredDays: 10, lastWateredDay: 29 }), 30, "soomer")).toBe(false);
     expect(hasWithered(row({ crop: "turnip" }), 3, "sprong")).toBe(true);
+  });
+
+  it("unripe coffee withers when any season ends, though it grows in the next one; ripe coffee stays", () => {
+    const coffee = (plantedDay: number, over = {}) => row({ crop: "coffee-beans", plantedDay, ...over });
+    expect(hasWithered(coffee(25), 29, "sprong")).toBe(false);
+    expect(hasWithered(coffee(25), 30, "soomer")).toBe(true);
+    expect(hasWithered(coffee(30), 59, "soomer")).toBe(false);
+    expect(hasWithered(coffee(85), 90, "winturr")).toBe(true);
+    expect(hasWithered(coffee(15, { wateredDays: 10, lastWateredDay: 29 }), 30, "soomer")).toBe(false);
   });
 
   it("days left in the month", () => {
@@ -105,11 +120,14 @@ describe("FARM-6: watering", () => {
 
 describe("FARM-5: planting", () => {
   it.each([
-    [{ month: "winturr", slotTaken: true, hasSeed: false }, "out_of_season"],
-    [{ month: "sprong", slotTaken: true, hasSeed: false }, "slot_taken"],
-    [{ month: "sprong", slotTaken: false, hasSeed: false }, "no_seed"],
-    [{ month: "fumble", slotTaken: false, hasSeed: true }, null],
-  ] as const)("%o → %s", (state, refusal) => {
-    expect(plantRefusal(state)).toBe(refusal);
+    [null, { month: "winturr", slotTaken: true, hasSeed: false }, "out_of_season"],
+    ["coffee-beans", { month: "winturr", slotTaken: false, hasSeed: true }, "out_of_season"],
+    ["peach", { month: "sprong", slotTaken: false, hasSeed: true }, "out_of_season"],
+    ["strawberry", { month: "sprong", slotTaken: true, hasSeed: false }, "slot_taken"],
+    ["strawberry", { month: "sprong", slotTaken: false, hasSeed: false }, "no_seed"],
+    ["pumpkin", { month: "fumble", slotTaken: false, hasSeed: true }, null],
+    ["coffee-beans", { month: "fumble", slotTaken: false, hasSeed: true }, null],
+  ] as const)("%s, %o → %s", (crop, state, refusal) => {
+    expect(plantRefusal({ crop: crop && cropById(crop), ...state })).toBe(refusal);
   });
 });

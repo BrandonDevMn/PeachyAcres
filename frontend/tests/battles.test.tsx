@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
@@ -184,6 +184,27 @@ describe("BATTLEUI-4, COMBAT-4, COMBAT-7: turns", () => {
     await waitFor(() => expect(screen.getByTestId("battle-message")).toHaveTextContent("You're full."));
     await userEvent.click(screen.getByRole("button", { name: "Run" }));
     expect(sent.map((s) => [s.action, s.itemId, s.turn])).toEqual([["item", "scrambled-eggs", 0], ["item", "scrambled-eggs", 1], ["run", undefined, 1]]);
+  });
+
+  it("COOK-5, COOK-7: Coffee is drunk, and off when energy is full", async () => {
+    reduceMotion(true);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (url === "/api/v1/me/inventory") return Response.json({ items: [{ itemId: "coffee", quantity: 1 }] });
+        return Response.json({ battle: { ...SASQUATCH, turn: 1 }, events: [{ type: "ate", itemId: "coffee", health: 0, energy: 25 }], stats: { health: { current: 6, max: 10 }, energy: { current: 100, max: 100 } }, items: [{ itemId: "coffee", quantity: 1 }] });
+      }),
+    );
+    const energy = (current: number) => ({ health: { current: 6, max: 10 }, energy: { current, max: 100 } });
+    screenFor(SASQUATCH, { player: { ...PLAYER, stats: energy(50) } });
+    await userEvent.click(screen.getByRole("button", { name: "Item" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Drink Coffee" }));
+    await waitFor(() => expect(screen.getByTestId("battle-message")).toHaveTextContent("You drank Coffee: +25 energy!"));
+    cleanup();
+    screenFor(SASQUATCH, { player: { ...PLAYER, stats: energy(100) } });
+    await userEvent.click(screen.getByRole("button", { name: "Item" }));
+    expect(await screen.findByRole("button", { name: "Drink Coffee" })).toBeDisabled();
+    expect(screen.getByRole("list", { name: "Food" })).toHaveTextContent("Your energy is full.");
   });
 
   it("a network failure offers Try again with the very same request", async () => {

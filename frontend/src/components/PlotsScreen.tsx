@@ -1,5 +1,5 @@
 import { peachies } from "@shared/money";
-import { cropFor } from "@shared/crops";
+import { type Crop, cropsFor } from "@shared/crops";
 import type { InventoryItem } from "@shared/items";
 import type { FieldAllAction, FieldSlot, GameDate, PlayerStats, PlotsResponse } from "@shared/types";
 import { useEffect, useState } from "react";
@@ -10,6 +10,8 @@ import { known, remember } from "../known";
 import type { Page } from "../menus";
 import { inUse, ownsAny, useMyTools } from "../myTools";
 import ConfirmDialog from "./ConfirmDialog";
+import SeedChoice, { seedsOf } from "./SeedChoice";
+import Sheet from "./Sheet";
 import FieldScreen, { HARVEST_ENERGY, waterCost } from "./FieldScreen";
 import ToolCard from "./ToolCard";
 import MenuItemRow from "./MenuItemRow";
@@ -42,12 +44,13 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
   const locked = busy || !fresh;
   const next = list.plots.length + 1;
   const short = have !== null && have < list.nextPrice;
-  const crop = cropFor(date?.month ?? "sprong");
-  const seeds = crop && items ? (items.find((i) => i.itemId === crop.seed)?.quantity ?? 0) : 0;
+  const month = date?.month ?? "sprong";
+  const crops = cropsFor(month);
+  const seeds = items ? crops.reduce((n, crop) => n + seedsOf(crop, items), 0) : 0;
   const empty = list.plots.reduce((n, p) => n + p.empty, 0);
   const thirsty = list.plots.reduce((n, p) => n + p.thirsty, 0);
   const ripe = list.plots.reduce((n, p) => n + p.ripe, 0);
-  const plantCount = Math.min(empty, seeds);
+  const canPlant = empty > 0 && seeds > 0;
   const each = waterCost(tools); // FARM-11
   // FARMUI-4: as many as energy and the Watering can in use cover.
   const can = inUse("watering-can", tools);
@@ -72,10 +75,10 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
 
   const refresh = async () => { await load(); setRevision((n) => n + 1); };
   // FARM-10: one request for the whole farm; its answer updates every plot, the Bag and the energy.
-  const runBulk = async (kind: Bulk) => {
+  const runBulk = async (kind: Bulk, crop?: Crop) => {
     if (busy) return; setAskingBulk(null); setBusy(true); setRunning(kind); setMessage(null);
     try {
-      const answer = await fieldAll(kind);
+      const answer = await fieldAll(kind, crop?.id);
       if (answer.kind === "done") {
         const { plots, items: after, stats, slots, crops } = answer.result;
         setGiven(Object.fromEntries(plots.map((p) => [p.plot, p.slots])));
@@ -94,7 +97,7 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
     setList((now) => now && remember("plots", { ...now, plots: now.plots.map((p) => (p.plot === plot ? { plot, ...countsOf(slots) } : p)) }));
 
   const actions: Array<{ kind: Bulk; label: string; disabled: boolean }> = [
-    { kind: "plant", label: !crop ? "Plant all · Ground frozen" : plantCount === 0 ? (empty === 0 ? "Plant all · No empty slots" : "Plant all · No seeds") : `Plant all · ${of(plantCount, empty)} slots · ${plantCount} seeds`, disabled: locked || plantCount === 0 },
+    { kind: "plant", label: crops.length === 0 ? "Plant all · Ground frozen" : empty === 0 ? "Plant all · No empty slots" : seeds === 0 ? "Plant all · No seeds" : `Plant all · ${empty} empty slot${empty === 1 ? "" : "s"}`, disabled: locked || !canPlant },
     { kind: "water", label: thirsty === 0 ? "Water all · Nothing thirsty" : !can ? `Water all · ${noCan}` : canWater === 0 ? `Water all · Need ${each - energy} more energy` : `Water all · ${of(canWater, thirsty)} crops · ${canWater * each} energy`, disabled: locked || canWater === 0 },
     { kind: "harvest", label: ripe === 0 ? "Harvest all · Nothing ready" : !can ? `Harvest all · ${noCan}` : canHarvest === 0 ? `Harvest all · Need ${HARVEST_ENERGY - energy} more energy` : `Harvest all · ${of(canHarvest, ripe)} crops · ${canHarvest * HARVEST_ENERGY} energy`, disabled: locked || canHarvest === 0 },
   ];
@@ -111,6 +114,14 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
     </div>
     <ul aria-label="Buy land" className="flex flex-col gap-3"><li><MenuItemRow iconSrc={fieldIcon("sprout")} name={`Buy Plot ${next}`} description={short ? `You need ${peachies(list.nextPrice)}` : peachies(list.nextPrice)} disabled={short || locked} onClick={() => setAskingBuy(true)} /></li></ul>
     {askingBuy && <ConfirmDialog tone="normal" title={`Buy Plot ${next}?`} text={`Buy Plot ${next} for ${peachies(list.nextPrice)}?`} confirmLabel="Buy" cancelLabel="Not now" onConfirm={() => { setAskingBuy(false); void buy(); }} onCancel={() => setAskingBuy(false)} />}
-    {askingBulk && <ConfirmDialog tone="normal" title={`${askingBulk[0]!.toUpperCase()}${askingBulk.slice(1)} all?`} text={actions.find((a) => a.kind === askingBulk)!.label} confirmLabel={`${askingBulk[0]!.toUpperCase()}${askingBulk.slice(1)} all`} cancelLabel="Not now" onConfirm={() => void runBulk(askingBulk)} onCancel={() => setAskingBulk(null)} />}
+    {/* FARMUI-14: choosing the seed is the confirmation. */}
+    {askingBulk === "plant" && <Sheet labelledBy="seed-title" onClosed={() => setAskingBulk((now) => (now === "plant" ? null : now))}>
+      {(close) => <div className="flex flex-col items-center gap-3">
+        <h2 id="seed-title" className="font-rounded text-xl font-bold">What do you want to plant?</h2>
+        <SeedChoice month={month} items={items} busy={busy} line={(n) => `Plants ${of(Math.min(n, empty), empty)} slot${empty === 1 ? "" : "s"} · You have ${n}`} onPick={(crop) => { close(); void runBulk("plant", crop); }} onBuy={() => { close(); onGo?.("petunia"); }} />
+        <button type="button" onClick={close} className="min-h-11 min-w-11 w-full rounded-xl px-6 font-semibold text-bark/70">Not now</button>
+      </div>}
+    </Sheet>}
+    {askingBulk && askingBulk !== "plant" && <ConfirmDialog tone="normal" title={`${askingBulk[0]!.toUpperCase()}${askingBulk.slice(1)} all?`} text={actions.find((a) => a.kind === askingBulk)!.label} confirmLabel={`${askingBulk[0]!.toUpperCase()}${askingBulk.slice(1)} all`} cancelLabel="Not now" onConfirm={() => void runBulk(askingBulk)} onCancel={() => setAskingBulk(null)} />}
   </>;
 }

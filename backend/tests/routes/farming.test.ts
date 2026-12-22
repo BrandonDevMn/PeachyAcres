@@ -24,7 +24,7 @@ async function farmer(items: Record<string, number> = { "strawberry-seeds": 5, "
 }
 
 const field = async (cookie: string) => ((await (await call(app, "GET", "/api/v1/me/field", cookie)).json()) as { slots: { crop: string | null; wateredDays: number; wateredToday: boolean; ripe: boolean }[] }).slots;
-const plant = (cookie: string, slot: number) => call(app, "POST", "/api/v1/me/field/plantings", cookie, { slot });
+const plant = (cookie: string, slot: number, crop?: unknown) => call(app, "POST", "/api/v1/me/field/plantings", cookie, { slot, crop });
 const water = (cookie: string, slot?: number) => call(app, "POST", "/api/v1/me/field/waterings", cookie, slot === undefined ? {} : { slot });
 const harvest = (cookie: string, slot: number) => call(app, "POST", "/api/v1/me/field/harvests", cookie, { slot });
 const qty = async (farmId: string, itemId: string) =>
@@ -76,6 +76,22 @@ describe("FARM-5: planting", () => {
     expect(await (await plant(cookie, 5)).json()).toEqual({ error: { code: "out_of_season", message: "The ground is frozen. Nothing grows in Winter." } });
     expect((await plant(cookie, 11)).status).toBe(400);
     expect((await call(app, "POST", "/api/v1/me/field/plantings", cookie, "{nope")).status).toBe(400);
+  });
+
+  it("FARM-1: plants the crop asked for; coffee in any season but Winter", async () => {
+    const { cookie, farmId } = await farmer({ "coffee-seeds": 3, "strawberry-seeds": 1, "peach-seeds": 1 });
+    const error = async (res: Response) => ((await res.json()) as { error: { code: string; message: string } }).error;
+    expect((await plant(cookie, 1, "coffee-beans")).status).toBe(200);
+    expect((await field(cookie))[0]!.crop).toBe("coffee-beans");
+    expect([await qty(farmId, "coffee-seeds"), await qty(farmId, "strawberry-seeds")]).toEqual([2, 1]);
+    expect(await error(await plant(cookie, 2, "peach"))).toEqual({ code: "out_of_season", message: "That doesn't grow this season." });
+    for (const bad of ["turnip", 3, null]) expect((await plant(cookie, 2, bad)).status).toBe(400);
+    await setDay(farmId, 60);
+    expect((await field(cookie))[0]!.crop).toBeNull(); // FARM-9: Spring's coffee withered
+    expect((await plant(cookie, 1, "coffee-beans")).status).toBe(200);
+    await setDay(farmId, 90);
+    expect((await error(await plant(cookie, 1, "coffee-beans"))).message).toBe("The ground is frozen. Nothing grows in Winter.");
+    expect(await qty(farmId, "coffee-seeds")).toBe(1);
   });
 
   it("only this season's seed works (Peach seeds in Spring don't)", async () => {

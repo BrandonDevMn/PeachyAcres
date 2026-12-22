@@ -1,5 +1,5 @@
-import { CROPS } from "@shared/crops";
-import { foodInfo } from "@shared/food";
+import { CROPS, type Crop } from "@shared/crops";
+import { foodInfo, isDrink } from "@shared/food";
 import { SMELTS } from "@shared/smelting";
 import { type BagItemId, type ItemId, itemName, medalOf } from "@shared/items";
 import { PONDS } from "@shared/ponds";
@@ -71,12 +71,14 @@ const ORES: Partial<Record<string, string>> = Object.fromEntries(
 );
 const seasonalFrom = (gather: StageSkill) => stageName(balance.gathering.dice[gather].find((d) => d.find === "seasonal")!.from);
 const SEASONAL_FROM: Record<StageSkill, string> = { fishing: seasonalFrom("fishing"), mining: seasonalFrom("mining"), foraging: seasonalFrom("foraging") };
-/** docs/design/smelters.md: the ore an ingot comes from. */
-const smeltedFrom = (id: BagItemId) => SMELTS.find((s) => s.ingot === id)?.ore ?? null;
+/** docs/design/smelters.md (SMELT-3): the ore an ingot comes from. */
+const smeltedFrom = (id: BagItemId) => (id === "coal" ? null : (SMELTS.find((s) => s.ingot === id)?.ore ?? null)); // Coal is mined too
 /** GATHER-11: the cut jewels, which players only have from before. */
 const isCut = (id: BagItemId) => TUNNELS.some((t) => t.jewel === id);
 
 const month = (m: Month) => MONTH_NAMES[m];
+/** "Spring", or "Spring, Summer and Fall". */
+export const months = (crop: Crop) => crop.months.map(month).join(", ").replace(/, ([^,]*)$/, " and $1");
 
 /** An item's category, or null for Peachies (the HUD shows it). */
 export function categoryOf(id: BagItemId): Category | null {
@@ -100,7 +102,7 @@ export function originOf(bagId: BagItemId): string {
   const id = bagId as ItemId;
   const tool = TOOLS[toolInfo(id)?.kind ?? id] ?? KEEPSAKES[id];
   if (tool) return id in balance.crafting.recipes ? `${tool}, or made at your workbench` : tool; // CRAFT-3
-  if (foodInfo(id)) return "Cooked in your kitchen"; // COOK-2
+  if (foodInfo(id)) return `${isDrink(id) ? "Brewed" : "Cooked"} in your kitchen`; // COOK-2
   const smelted = smeltedFrom(id);
   if (smelted) return `Smelted from ${itemName(smelted)}. Makes tools at your workbench`; // SMELT-3
   if (id === "trout") return "Caught at every season's pond";
@@ -111,7 +113,7 @@ export function originOf(bagId: BagItemId): string {
   if (pond) return `Caught at ${pond.name} in ${month(pond.month)}, from stage ${SEASONAL_FROM.fishing}`;
   if (id === "stone") return "Found in every season's tunnel";
   const ore = ORES[id];
-  if (ore) return `Found in every season's tunnel, from stage ${ore}`;
+  if (ore) return `Found in every season's tunnel, from stage ${ore}${id === "coal" ? ", or smelted from Oak Wood" : ""}`;
   const tunnel = TUNNELS.find((t) => t.uncut === id);
   if (tunnel) return `Found in ${tunnel.name} in ${month(tunnel.month)}, from stage ${SEASONAL_FROM.mining}`;
   if (isCut(id)) return "A cut jewel. The mine gives only uncut ones, and nobody buys these for now"; // GATHER-11
@@ -119,9 +121,9 @@ export function originOf(bagId: BagItemId): string {
   const woodland = WOODLANDS.find((w) => w.discovery === id);
   if (woodland) return `Found in ${woodland.name} in ${month(woodland.month)}, from stage ${SEASONAL_FROM.foraging}`;
   const seed = CROPS.find((c) => c.seed === id);
-  if (seed) return `Petunia sells these in ${month(seed.month)}`;
+  if (seed) return `Petunia sells these in ${months(seed)}`;
   const crop = CROPS.find((c) => c.id === id)!;
-  return `Grows in ${month(crop.month)}`;
+  return `Grows in ${months(crop)}`;
 }
 
 /** Who might buy an item; the shop's own answer says whether and for how much. */

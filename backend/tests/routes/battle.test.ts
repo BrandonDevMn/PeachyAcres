@@ -269,6 +269,17 @@ describe("COMBAT-7: items", () => {
     expect(await state(farmId)).toMatchObject({ "scrambled-eggs": 1, health: 10 });
   });
 
+  it("COOK-5: Coffee with full energy is refused with no turn used, even when hurt", async () => {
+    const app = arena(0);
+    const { cookie, farmId } = await fighter(app, { health: 5 });
+    await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'coffee', 1)").bind(farmId).run();
+    const b = await startBattle(app, cookie);
+    await env.DB.prepare("update characters set energy = energy_max where farm_id = ?").bind(farmId).run();
+    const res = await turn(app, cookie, b, "item", undefined, "coffee");
+    expect(((await res.json()) as { error: { message: string } }).error.message).toBe("Your energy is full.");
+    expect((await state(farmId)).health).toBe(5);
+  });
+
   it("something that isn't food, or nothing named (old pages): 409 no_usable_item, no turn used", async () => {
     const app = arena(0);
     const { cookie } = await fighter(app);

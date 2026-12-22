@@ -189,3 +189,25 @@ describe("FARM-10: bad requests", () => {
     expect((await all(await signedInFarm(), "water")).status).toBe(404);
   });
 });
+
+describe("FARM-10: Plant all with the crop asked for", () => {
+  const plantAll = (cookie: string, crop?: unknown) => call(app, "POST", "/api/v1/me/field/all", cookie, { action: "plant", crop });
+
+  it("plants only that one, and harvests coffee as Coffee Beans", async () => {
+    const { cookie, farmId } = await farmer({ items: { "coffee-seeds": 12, "strawberry-seeds": 5, "watering-can": 1 } });
+    const b = await body(await plantAll(cookie, "coffee-beans"));
+    expect(b.slots).toBe(12);
+    expect(b.plots.flatMap((p) => p.slots).filter((s) => s.crop === "coffee-beans")).toHaveLength(12);
+    expect([await qty(farmId, "coffee-seeds"), await qty(farmId, "strawberry-seeds")]).toEqual([0, 5]);
+    await env.DB.prepare("update field_slots set watered_days = 10, last_watered_day = 4 where farm_id = ?").bind(farmId).run();
+    expect(await body(await all(cookie, "harvest"))).toMatchObject({ crops: 10 });
+    expect(await qty(farmId, "coffee-beans")).toBe(10);
+  });
+
+  it("older pages name none: the season's own. Refusals: not a crop, not this season", async () => {
+    const { cookie } = await farmer({ items: { "coffee-seeds": 1, "strawberry-seeds": 1 } });
+    expect((await plantAll(cookie, "turnip")).status).toBe(400);
+    expect((await body(await plantAll(cookie, "pumpkin"))).error?.code).toBe("out_of_season");
+    expect((await body(await plantAll(cookie))).plots[0]!.slots[0]!.crop).toBe("strawberry");
+  });
+});

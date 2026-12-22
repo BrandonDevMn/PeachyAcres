@@ -17,7 +17,8 @@ scene, playable one-handed.
   happened ("You hit Rattlebones for 4!", "Rattlebones hits you for 2!", "You got away!", "You
   couldn't get away!", "You won! You found a Bone.", "You're worn out... You head home to rest."),
   then Attack, Item and Run, each at least 44 points.
-- **BATTLEUI-6** Item opens a sheet of the food you carry, each with what it gives and Eat, and "Eating uses your
+- **BATTLEUI-6** Item opens a sheet of the food you carry, each with what it gives and Eat (Drink for
+  Coffee), off and saying why when it would add nothing (COOK-5), and "Eating uses your
   turn."; with none, "You have no food. Cook some in your kitchen." Cancel costs no turn. The message is "You
   ate Scrambled Eggs: +3 health, +5 energy!", then the enemy's hit.
 - **BATTLEUI-3** Without a Sword, or with none in use ("Pick a sword to use."), Attack is greyed out with

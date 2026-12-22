@@ -81,6 +81,18 @@ describe("SMELT-3, SMELT-4: an ore and a Coal become an ingot the next day", () 
   });
 });
 
+describe("SMELT-3: Oak Wood becomes Coal", () => {
+  it("2 Oak Wood, no Coal needed, ready the next day; one is too few", async () => {
+    const { cookie, farmId } = await farmer({ "oak-wood": 5 });
+    await own(farmId, 3);
+    expect(await json(await load(cookie, { ore: "oak-wood", all: true }))).toMatchObject({ count: 2, items: [{ itemId: "oak-wood", quantity: 1 }] });
+    expect((await json(await load(cookie, { ore: "oak-wood", smelter: 3 }))).error).toEqual({ code: "not_enough", message: "You need 1 more Oak Wood." });
+    await call(app, "POST", "/api/v1/me/sleep", cookie);
+    expect(await json(await take(cookie, { all: true }))).toMatchObject({ count: 2, got: [{ itemId: "coal", quantity: 2 }] });
+    expect(await bag(farmId)).toEqual({ "oak-wood": 1, coal: 2 });
+  });
+});
+
 describe("SMELT-5: all of them at once", () => {
   it("loads as many empty ones as the ore, Coal and energy go, and takes every ingot it has the energy for", async () => {
     const { cookie, farmId } = await farmer({ "iron-ore": 5, "gold-ore": 1, coal: 3 });

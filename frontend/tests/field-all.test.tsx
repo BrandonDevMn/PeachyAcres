@@ -33,13 +33,13 @@ function server(fields: Record<number, FieldSlot[]>, answer: () => Response | Pr
 const answerOf = (fields: Record<number, FieldSlot[]>, over: object) =>
   Response.json({ plots: Object.entries(fields).map(([n, slots]) => ({ plot: Number(n), ...countsOf(slots), slots })), items: [], stats: STATS, slots: 20, crops: 0, ...over });
 
-function page(items = [{ itemId: "strawberry-seeds", quantity: 3 }, { itemId: "diamond-watering-can", quantity: 1 }] as InventoryItem[]) {
+function page(items = [{ itemId: "strawberry-seeds", quantity: 3 }, { itemId: "coffee-seeds", quantity: 25 }, { itemId: "diamond-watering-can", quantity: 1 }] as InventoryItem[]) {
   const spies = { onItems: vi.fn(), onStats: vi.fn(), onToast: vi.fn(), onOffline: vi.fn() };
   render(<PlotsScreen gold={0} items={items} date={DATE} energy={50} {...spies} />);
   return spies;
 }
 const button = (name: RegExp | string) => screen.getByRole("button", { name });
-async function confirm(label: RegExp, action: string) {
+async function confirm(label: RegExp, action: string | RegExp) {
   await waitFor(() => expect(button(label)).toBeEnabled());
   await userEvent.click(button(label));
   await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: action }));
@@ -67,8 +67,8 @@ describe("FARM-10, FARMUI-17: farm-wide actions", () => {
   });
 
   it.each([
-    ["Water all", "water", THIRSTY, /^Water all · 20 crops/, "Watering…", "Watered 20 plants"],
-    ["Plant all", "plant", {}, /^Plant all · 3 of 20 slots · 3 seeds/, "Planting…", "Planted 20 crops"],
+    ["Water all", { action: "water" }, THIRSTY, /^Water all · 20 crops/, "Watering…", "Watered 20 plants"],
+    [/^Coffee Beans/, { action: "plant", crop: "coffee-beans" }, {}, /^Plant all · 20 empty slots/, "Planting…", "Planted 20 crops"],
   ])("%s is one request too", async (action, sent, start, label, doing, toast) => {
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));
@@ -82,7 +82,7 @@ describe("FARM-10, FARMUI-17: farm-wide actions", () => {
     expect(await screen.findByRole("button", { name: doing })).toBeDisabled();
     await act(async () => release());
     await waitFor(() => expect(spies.onToast).toHaveBeenCalledWith(expect.objectContaining({ text: toast })));
-    expect(posts).toEqual([{ url: "/api/v1/me/field/all", body: { action: sent } }]);
+    expect(posts).toEqual([{ url: "/api/v1/me/field/all", body: sent }]);
   });
 
   it("a refusal shows the server's words", async () => {
@@ -112,7 +112,7 @@ describe("FARMUI-4: the farm-wide labels count a single slot's change at once", 
     await userEvent.click(first);
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Harvest (1 energy)" }));
     expect(await screen.findByRole("button", { name: /^Harvest all · 9 crops/ })).toBeInTheDocument();
-    expect(button("Plant all · 1 slots · 1 seeds")).toBeInTheDocument();
+    expect(button("Plant all · 1 empty slot")).toBeInTheDocument();
     expect(spies.onItems).toHaveBeenCalledWith([{ itemId: "strawberry", quantity: 1 }]);
   });
 });
@@ -131,5 +131,40 @@ describe("FARMUI-15: Water all with less energy than crops", () => {
   it("not even one: what's missing", async () => {
     show(3, "watering-can");
     expect(await screen.findByRole("button", { name: "Water all · Need 2 more energy" })).toBeDisabled();
+  });
+});
+
+describe("FARMUI-14: Plant all asks which seed", () => {
+  const seeds = (n: number) => [{ itemId: "strawberry-seeds", quantity: n }].filter((i) => i.quantity) as InventoryItem[];
+  const open = async (n: number) => {
+    const posts = server({ 1: ten({}) }, async () => Response.json({}));
+    const onGo = vi.fn();
+    render(<PlotsScreen gold={0} items={seeds(n)} date={DATE} energy={50} onOffline={() => {}} onGo={onGo} />);
+    await waitFor(() => expect(button(/^Plant all/)).toBeEnabled());
+    await userEvent.click(button(/^Plant all/));
+    return { posts, onGo, sheet: screen.getByRole("dialog", { name: "What do you want to plant?" }) };
+  };
+
+  it("says how many each would plant; one you have none of is off, with the way to Petunia", async () => {
+    const { posts, onGo, sheet } = await open(3);
+    expect(within(sheet).getByRole("button", { name: "Strawberries, Plants 3 of 10 slots · You have 3" })).toBeEnabled();
+    expect(within(sheet).getByRole("button", { name: /^Coffee Beans/ })).toBeDisabled();
+    await userEvent.click(within(sheet).getByRole("button", { name: "Buy seeds from Petunia" }));
+    expect(onGo).toHaveBeenCalledWith("petunia");
+    expect(posts).toEqual([]);
+  });
+
+  it("Not now plants nothing", async () => {
+    const { posts, sheet } = await open(12);
+    expect(sheet).toHaveTextContent("Plants 10 slots · You have 12");
+    await userEvent.click(within(sheet).getByRole("button", { name: "Not now" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(posts).toEqual([]);
+  });
+
+  it("no seeds at all: off", async () => {
+    server({ 1: ten({}) }, async () => Response.json({}));
+    render(<PlotsScreen gold={0} items={[]} date={DATE} energy={50} onOffline={() => {}} />);
+    expect(await screen.findByRole("button", { name: "Plant all · No seeds" })).toBeDisabled();
   });
 });

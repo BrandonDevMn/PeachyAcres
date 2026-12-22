@@ -1,4 +1,4 @@
-import { foodInfo } from "@shared/food";
+import { foodInfo, isDrink } from "@shared/food";
 import { type ItemId, type InventoryItem, itemName } from "@shared/items";
 import { toolInfo } from "@shared/tools";
 import type { PlayerStats, RecipeView, WorkbenchResponse } from "@shared/types";
@@ -215,7 +215,7 @@ function RecipeSheet({ place, recipe, items, energy, fresh, onStats, onItems, on
               </h2>
               <Equation needs={parts} energy={recipe.energy} makes={recipe.itemId} have={(id) => have(items, id)} energyNow={energy} />
               {tool && <p className="text-sm text-bark/80">{toolLine(tool)}</p>}
-              {food && <p className="text-sm text-bark/80">Eating it gives {gainText(food)}</p>}
+              {food && <p className="text-sm text-bark/80">{isDrink(recipe.itemId) ? "Drinking" : "Eating"} it gives {gainText(food)}</p>}
               <button type="button" disabled={why !== null || !fresh} onClick={() => void craft()} className={primary}>
                 {place.verb} · {recipe.energy} energy
               </button>

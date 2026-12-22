@@ -1,7 +1,7 @@
 import type { InventoryItem as BagItem } from "@shared/items";
 import { pickOne } from "@shared/tools";
 import { useEffect, useRef, useState } from "react";
-import { foodInfo } from "@shared/food";
+import { foodInfo, isDrink, noUse } from "@shared/food";
 import { ITEMS, type InventoryItem, type ItemId, itemName } from "@shared/items";
 import type { Battle, BattleEvent, PlayerStats } from "@shared/types";
 import { getInventory, takeTurn } from "../api";
@@ -29,7 +29,7 @@ export function eventText(event: BattleEvent, enemy: string): string {
     case "enemy_hit":
       return `${enemy} hits you for ${event.amount}!`;
     case "ate":
-      return `You ate ${itemName(event.itemId)}: ${gainText(event)}!`;
+      return `You ${isDrink(event.itemId) ? "drank" : "ate"} ${itemName(event.itemId)}: ${gainText(event)}!`;
     case "escaped":
       return "You got away!";
     case "no_escape":
@@ -95,8 +95,8 @@ export default function BattleScreen({
   const cantAttack = hasSword === false || (hasSword === true && !inUse("sword", tools));
   const over = battle.status !== "active";
   const foods = (bag ?? []).filter((i) => foodInfo(i.itemId));
-  const energy = player.stats?.energy ?? { current: 0, max: 0 };
-  const full = player.stats !== undefined && health.current >= health.max && energy.current >= energy.max; // COOK-5
+  // COOK-5: why this food would add nothing now; unknown stats leave it to the server.
+  const useless = (id: unknown) => (player.stats ? noUse(foodInfo(id)!, player.stats) : null);
 
   const act = async (action: "attack" | "run" | "item", itemId?: ItemId) => {
     if (busy) return;
@@ -239,23 +239,23 @@ export default function BattleScreen({
                             {itemName(f.itemId)} ×{f.quantity}
                           </span>
                           <span className="block text-sm text-bark/80">{gainText(foodInfo(f.itemId)!)}</span>
+                          {useless(f.itemId) && <span className="block text-sm text-bark/80">{useless(f.itemId)}</span>}
                         </span>
                         <button
                           type="button"
-                          aria-label={`Eat ${itemName(f.itemId)}`}
-                          disabled={full}
+                          aria-label={`${isDrink(f.itemId) ? "Drink" : "Eat"} ${itemName(f.itemId)}`}
+                          disabled={useless(f.itemId) !== null}
                           onClick={() => {
                             close();
                             void act("item", f.itemId as ItemId);
                           }}
                           className="min-h-11 min-w-11 rounded-xl bg-peach-600 px-4 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
                         >
-                          Eat
+                          {isDrink(f.itemId) ? "Drink" : "Eat"}
                         </button>
                       </li>
                     ))}
                   </ul>
-                  {full && <p className="text-sm text-bark/80">You&apos;re full.</p>}
                 </>
               )}
               <button type="button" autoFocus onClick={close} className="min-h-11 min-w-11 w-full rounded-xl border-2 border-peach-600 bg-white px-6 font-semibold text-peach-600">

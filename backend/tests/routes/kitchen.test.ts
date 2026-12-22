@@ -40,13 +40,22 @@ describe("COOK-1, COOK-2, COOK-3: the kitchen", () => {
     const built = await Promise.all([0, 1].map(() => call(app, "POST", KITCHEN, cookie)));
     expect(built.map((r) => r.status).sort()).toEqual([201, 409]);
     expect(await bag(farmId)).toEqual({ coal: 2, egg: 1 });
-    expect((await json(await call(app, "GET", KITCHEN, cookie))).recipes).toEqual([{ itemId: "scrambled-eggs", needs: { coal: 1, egg: 1 }, energy: balance.kitchen.energy }]);
+    expect((await json(await call(app, "GET", KITCHEN, cookie))).recipes).toEqual(
+      [["scrambled-eggs", { coal: 1, egg: 1 }], ["cooked-fish", { coal: 1, trout: 1 }], ["coffee", { coal: 1, "coffee-beans": 1 }]].map(([itemId, needs]) => ({ itemId, needs, energy: balance.kitchen.energy })),
+    );
     const answers = await Promise.all([0, 1].map(() => call(app, "POST", `${KITCHEN}/crafts`, cookie, { itemId: "scrambled-eggs" })));
     expect(answers.map((r) => r.status).sort()).toEqual([200, 409]);
     expect(await bag(farmId)).toEqual({ coal: 1, "scrambled-eggs": 1 });
     expect((await statsOf(farmId))!.energy).toBe(50 - balance.kitchen.energy);
     // Tools are the workbench's.
     expect((await call(app, "POST", `${KITCHEN}/crafts`, cookie, { itemId: "stone-axe" })).status).toBe(400);
+  });
+
+  it.each([["cooked-fish", "trout"], ["coffee", "coffee-beans"]])("makes %s from Coal and %s", async (dish, from) => {
+    const { cookie, farmId } = await farmer({ coal: 1, [from]: 1 });
+    await env.DB.prepare("insert into kitchens (farm_id, id, built_at) values (?, 'k', 0)").bind(farmId).run();
+    expect((await call(app, "POST", `${KITCHEN}/crafts`, cookie, { itemId: dish })).status).toBe(200);
+    expect(await bag(farmId)).toEqual({ [dish]: 1 });
   });
 
   it("too tired to cook takes nothing", async () => {
@@ -63,6 +72,14 @@ describe("COOK-4: eating", () => {
     const body = await json(await eat(cookie));
     expect(body).toMatchObject({ itemId: "scrambled-eggs", ...EGGS, items: [{ itemId: "scrambled-eggs", quantity: 1 }] });
     expect(await statsOf(farmId)).toEqual({ energy: 50 + EGGS.energy, health: 5 + EGGS.health });
+  });
+
+  it("Coffee gives energy and no health; Cooked Fish the same as Scrambled Eggs", async () => {
+    expect(balance.food.coffee).toEqual({ health: 0, energy: 25 });
+    expect(balance.food["cooked-fish"]).toEqual(EGGS);
+    const { cookie, farmId } = await farmer({ coffee: 1 });
+    expect(await json(await eat(cookie, "coffee"))).toMatchObject({ itemId: "coffee", health: 0, energy: 25, items: [] });
+    expect(await statsOf(farmId)).toEqual({ energy: 75, health: 5 });
   });
 
   it("never goes past a maximum, and says what it really added", async () => {
@@ -89,6 +106,13 @@ describe("COOK-5, COOK-6: refusals change nothing", () => {
     expect(await bag(farmId)).toEqual({ "scrambled-eggs": 1, egg: 1 });
     expect((await json(await eat((await farmer({})).cookie))).error.code).toBe("not_enough");
     expect((await eat(await signedInFarm())).status).toBe(404);
+  });
+
+  it("Coffee with full energy is refused, even when hurt; food that heals isn't", async () => {
+    const { cookie, farmId } = await farmer({ coffee: 1, "cooked-fish": 1 }, { energy: 100, health: 5 });
+    expect((await json(await eat(cookie, "coffee"))).error).toEqual({ code: "not_hungry", message: "Your energy is full." });
+    expect((await eat(cookie, "cooked-fish")).status).toBe(200);
+    expect(await bag(farmId)).toEqual({ coffee: 1 });
   });
 
   it("in a battle, the Bag can't be used to eat", async () => {

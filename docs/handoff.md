@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-22 (after changes 098 to 100). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-22 (after change 101). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -84,9 +84,15 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   CRAFTUI-3); the kitchen, Scrambled Eggs, and eating from the Bag or as a turn in battle (COOK, COMBAT-7,
   BAG-8); smelters, ingots, and Iron and Gold tools at the workbench (SMELT, SMELTUI, CRAFT-3). Migration 0030: two
   new tables and an empty column. The user approved every number.
+- Change 101 shipped: coffee. Coffee Beans grow in every season but Winter, so planting asks which seed (FARM-1,
+  FARM-5, FARMUI-13, FARMUI-14); Coffee and Cooked Fish in the kitchen (COOK-2, COOK-5, COOK-7); 2 Oak Wood smelt into
+  a Coal (SMELT-3). No migration. Coffee Beans selling for 40 is Claude's pick. The user has coffee tweaks to come.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
+
+- **From change 101** (2026-12-22): screenshots of "What do you want to plant?" from one slot and from Plant all, a
+  coffee plant growing and ripe, the smelter pop-up with three recipes, the Kitchen's list, and Coffee open in the Bag.
 
 - **From changes 098 to 100** (2026-12-22): screenshots of the Workbench list (does every equation fit on one
   line?), the Kitchen, Smelters with one lit and one ready, the "What do you want to load?" pop-up, Scrambled

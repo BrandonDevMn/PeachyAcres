@@ -1,5 +1,5 @@
 import { peachies } from "@shared/money";
-import { foodInfo } from "@shared/food";
+import { foodInfo, isDrink, noUse } from "@shared/food";
 import { type InventoryItem, itemName } from "@shared/items";
 import type { PlayerStats } from "@shared/types";
 import { useEffect, useState } from "react";
@@ -80,8 +80,8 @@ export default function InventoryGrid({
   const [eating, setEating] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
   const food = open && foodInfo(open.itemId);
-  const full = !!stats && stats.health.current >= stats.health.max && stats.energy.current >= stats.energy.max;
-  const cantEat = inBattle ? "You're in a battle. Eat from its Item button." : full ? "You're full." : null;
+  const verb = open && isDrink(open.itemId) ? "Drink" : "Eat"; // COOK-7
+  const cantEat = inBattle ? `You're in a battle. ${verb} from its Item button.` : food && stats ? noUse(food, stats) : null;
   const eat = async (item: InventoryItem, close: () => void) => {
     setEating(true);
     setRefusal(null);
@@ -178,7 +178,7 @@ export default function InventoryGrid({
                     onClick={() => void eat(open, close)}
                     className="mt-2 min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-6 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
                   >
-                    Eat
+                    {verb}
                   </button>
                   {(refusal ?? cantEat) && (
                     <p role="status" className="text-sm text-bark/80">

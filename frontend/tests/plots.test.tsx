@@ -180,9 +180,9 @@ describe("FARM-4: a bought plot's field", () => {
     const { calls } = server({ seeds: 3 });
     render(<FieldScreen plot={2} date={{ dayCount: 3, year: 1, month: "sprong", day: 4 }} onStats={() => {}} onOffline={() => {}} />);
     await userEvent.click(within(await screen.findByRole("list", { name: "Field" })).getAllByRole("button")[0]!);
-    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: /Plant/ }));
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: /Strawberries/ }));
     await waitFor(() => expect(calls.some((c) => c.url === "/api/v1/me/field/plantings")).toBe(true));
     expect(calls.find((c) => c.url.startsWith("/api/v1/me/field?"))?.url).toBe("/api/v1/me/field?plot=2");
-    expect(calls.find((c) => c.url === "/api/v1/me/field/plantings")?.body).toEqual({ slot: 1, plot: 2 });
+    expect(calls.find((c) => c.url === "/api/v1/me/field/plantings")?.body).toEqual({ slot: 1, plot: 2, crop: "strawberry" });
   });
 });

@@ -1,5 +1,5 @@
 import { balance } from "../shared/balance";
-import { cropFor } from "../shared/crops";
+import { cropsFor } from "../shared/crops";
 import type { ItemId } from "../shared/items";
 import { toolsOf } from "../shared/tools";
 import type { Month } from "../shared/types";
@@ -27,8 +27,7 @@ export function stockFor(merchant: MerchantId, month: Month): { itemId: ItemId; 
   const stock: { itemId: ItemId; price: number }[] = [{ itemId: STARTERS[merchant], price: 0 }];
   // TOWN-7: every better tier of their tool, whatever the player has.
   for (const tool of toolsOf(STARTERS[merchant]).slice(1)) stock.push({ itemId: tool.itemId, price: tool.price });
-  const crop = merchant === "petunia" ? cropFor(month) : null;
-  if (crop) stock.push({ itemId: crop.seed, price: SEED_PRICE });
+  if (merchant === "petunia") for (const crop of cropsFor(month)) stock.push({ itemId: crop.seed, price: SEED_PRICE });
   if (merchant === "daisy") stock.push({ itemId: "feed", price: FEED_PRICE });
   return stock;
 }

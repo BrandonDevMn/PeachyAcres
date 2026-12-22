@@ -21,8 +21,8 @@ skills, and your name and picture.
   it comes from, and, for items someone buys, that shop's price read when the sheet opens ("Gill
   pays 5 Peachies each") with a button to that shop. No price if the read fails or the shop doesn't
   list it; tools show no price, but each one's uses left, with the one in use marked. No made-up descriptions or rarity.
-- **BAG-8** Food's sheet says what it gives ("+3 health, +5 energy") and has an Eat button (COOK-4). A toast says
-  what it added, and the sheet stays open for another until the last one is gone. When you're full or in a
+- **BAG-8** Food's sheet says what it gives ("+3 health, +5 energy") and has an Eat button (COOK-4; Drink for Coffee, COOK-7). A toast says
+  what it added, and the sheet stays open for another until the last one is gone. When it would add nothing (COOK-5) or in a
   battle the button is off and says why.
 - **BAG-5** If the backpack can't be read, the offline screen shows; with the database down, the
   closed message.

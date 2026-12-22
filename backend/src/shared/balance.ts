@@ -108,7 +108,8 @@ export const balance = {
       gill: { trout: 5, "bloom-bass": 50, "sunburn-trout": 50, "pumpkin-perch": 50, "frostbite-flounder": 50 },
       // Raw things only: nobody buys cut jewels for now (the user, 2026-12-22).
       rocky: { stone: 2, coal: 5, "iron-ore": 10, "gold-ore": 25, "uncut-diamond": 100, "uncut-bloomstone": 50, "uncut-sunburst-ruby": 50, "uncut-amberleaf": 50, "uncut-frost-sapphire": 50 },
-      petunia: { strawberry: 40, peach: 40, pumpkin: 40 },
+      // Coffee Beans at 40 match the other crops: Claude's pick (2026-12-22).
+      petunia: { strawberry: 40, peach: 40, pumpkin: 40, "coffee-beans": 40 },
       walter: { "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 },
       marnie: { bone: 15, "serpent-scale": 15, "tuft-of-fur": 15 },
       daisy: { milk: 20, egg: 10 },
@@ -182,20 +183,28 @@ export const balance = {
     /** What each dish takes, by what it makes. */
     recipes: {
       "scrambled-eggs": { coal: 1, egg: 1 },
+      "cooked-fish": { coal: 1, trout: 1 },
+      coffee: { coal: 1, "coffee-beans": 1 },
     },
   },
   /** docs/design/kitchen.md: what eating one gives, never past the maximum. The user's (2026-12-22). */
   food: {
     "scrambled-eggs": { health: 3, energy: 5 },
+    // The same as Scrambled Eggs for now.
+    "cooked-fish": { health: 3, energy: 5 },
+    coffee: { health: 0, energy: 25 },
   },
   /** docs/design/smelters.md. The user's (2026-12-22). */
   smelting: {
     /** The first smelter's cost in Stone and in Peachies; each one after doubles both. */
     firstCost: 50,
-    /** What loading one takes, of the ore and of Coal. */
-    ore: 1,
-    coal: 1,
-    /** Energy to load one, and to take an ingot out. */
+    /** What loading one takes, by what it makes, in the order the pop-up asks. */
+    recipes: {
+      "iron-ingot": { "iron-ore": 1, coal: 1 },
+      "gold-ingot": { "gold-ore": 1, coal: 1 },
+      coal: { "oak-wood": 2 },
+    },
+    /** Energy to load one, and to take out what it made. */
     loadEnergy: 1,
     takeEnergy: 1,
   },

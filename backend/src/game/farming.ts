@@ -1,5 +1,5 @@
 import { balance } from "../shared/balance";
-import { type Crop, cropById, cropFor } from "../shared/crops";
+import { type Crop, cropById, growsIn } from "../shared/crops";
 import type { FieldSlot, Month } from "../shared/types";
 import { successFrom } from "./skills";
 import type { RandomInt } from "./character";
@@ -14,6 +14,7 @@ export const DAYS_TO_RIPEN = balance.farming.daysToRipen;
 export interface SlotRow {
   slot: number;
   crop: string;
+  plantedDay: number;
   wateredDays: number;
   lastWateredDay: number | null;
 }
@@ -27,10 +28,10 @@ export function isRipe(row: SlotRow, today: number): boolean {
   return row.wateredDays >= DAYS_TO_RIPEN && row.lastWateredDay !== null && today > row.lastWateredDay;
 }
 
-/** Rule 6: an unripe crop of another season has withered. */
+/** FARM-9: an unripe crop from another season has withered, coffee too, though it grows in the next one. */
 export function hasWithered(row: SlotRow, today: number, month: Month): boolean {
   const crop = cropById(row.crop);
-  return !isRipe(row, today) && (!crop || crop.month !== month);
+  return !isRipe(row, today) && (!crop || !growsIn(crop, month) || seasonOf(row.plantedDay) !== seasonOf(today));
 }
 
 /**
@@ -64,19 +65,24 @@ export function waterAllPlan(field: readonly FieldSlot[], energy: number, each: 
   return field.filter(needsWater).slice(0, affordable).map((s) => s.slot);
 }
 
+/** Which season a day is in, counted from the first. */
+const seasonOf = (day: number): number => Math.floor(day / balance.time.daysPerMonth);
+
 export type PlantRefusal = "out_of_season" | "slot_taken" | "no_seed";
 
-/** Rule 2, in order: a crop for this month, an empty slot, a seed. */
+/** FARM-5, in order: a crop that grows this month, an empty slot, a seed. */
 export function plantRefusal({
+  crop,
   month,
   slotTaken,
   hasSeed,
 }: {
+  crop: Crop | null;
   month: Month;
   slotTaken: boolean;
   hasSeed: boolean;
 }): PlantRefusal | null {
-  if (!cropFor(month)) return "out_of_season";
+  if (!crop || !growsIn(crop, month)) return "out_of_season";
   if (slotTaken) return "slot_taken";
   if (!hasSeed) return "no_seed";
   return null;

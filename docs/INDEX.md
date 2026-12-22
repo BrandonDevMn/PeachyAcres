@@ -18,7 +18,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/dogs.md](design/dogs.md) | DOG | Kennels, Cavaliers, daily adventures |
 | [design/crafting.md](design/crafting.md) | CRAFT | The workbench Walter builds, the recipes, what a craft takes |
 | [design/kitchen.md](design/kitchen.md) | COOK | The kitchen Walter builds, its recipes, eating and what food gives |
-| [design/smelters.md](design/smelters.md) | SMELT | Smelters: their cost, loading ore and Coal, ingots the next day |
+| [design/smelters.md](design/smelters.md) | SMELT | Smelters: their cost, the recipes (ingots, and Coal from wood), ready the next day |
 | [design/casino.md](design/casino.md) | CASINO | Lola's casino: cost and payout, Slots, Blackjack, Solitaire |
 | [design/hay-there.md](design/hay-there.md) | HAY | Hay There at the casino: the flapping hen, how it gets harder, what a run costs and pays |
 | [design/community.md](design/community.md) | COMM | Bonnie's weekly goal, giving, ranks and medals, the Mailbox |

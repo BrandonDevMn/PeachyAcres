@@ -6,14 +6,14 @@ import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import { balance } from "../shared/balance";
 import type { InventoryItem } from "../shared/items";
-import { type OreId, ingotOf } from "../shared/smelting";
+import { type OreId, ingotOf, smeltNeeds } from "../shared/smelting";
 import type { SmelterBuildResponse, SmelterWorkResponse, SmeltersResponse } from "../shared/types";
 import { backpack } from "./barns";
 import { statColumns } from "./energy-action";
 import { hasAll, shortOf, takeAll } from "./workbench";
 
-// Smelters, docs/design/smelters.md, at /api/v1/me/smelters. Walter builds them; an ore and a Coal go in,
-// and the next day an ingot comes out. Each smelter is worked by its own few statements, whose first one
+// Smelters, docs/design/smelters.md, at /api/v1/me/smelters. Walter builds them; an ore and a Coal (or Oak
+// Wood) go in, and the next day an ingot (or a Coal) comes out. Each smelter is worked by its own few statements, whose first one
 // checks everything and leaves a mark the rest look for, so two taps at once never pay or get twice.
 
 const S = balance.smelting;
@@ -102,7 +102,7 @@ export function smelterRoutes() {
   const mine = "exists (select 1 from smelters where farm_id = ?1 and mark = ?2)";
   const spend = (c: Context<AuthEnv>, mark: string, energy: number) => c.env.DB.prepare(`update characters set energy = energy - ?3 where farm_id = ?1 and ${mine}`).bind(c.get("farmId"), mark, energy);
 
-  // SMELT-3, SMELT-5: an ore and a Coal in.
+  // SMELT-3, SMELT-5: a recipe's things in.
   routes.post("/loads", async (c) => {
     const input = (await c.req.json().catch(() => null)) as { ore?: unknown; smelter?: unknown; all?: unknown } | null;
     if (input && !ingotOf(input.ore)) return apiError(c, 400, "bad_request", "That can't be smelted");
@@ -112,7 +112,7 @@ export function smelterRoutes() {
     const farmId = c.get("farmId");
     const empty = found.rows.filter((r) => !r.ore);
     if (empty.length === 0) return apiError(c, 409, "already_full", input!.all ? "You have no empty smelters." : "That smelter is already full.");
-    const cost = { [ore]: S.ore, coal: S.coal };
+    const cost = smeltNeeds(ore);
     const short = await shortOf(c, farmId, cost);
     if (short) return apiError(c, 409, "not_enough", short);
     if (found.s.character.energy! < S.loadEnergy) return apiError(c, 409, "too_tired", "Too tired to load a smelter.");
@@ -134,7 +134,7 @@ export function smelterRoutes() {
     if (found instanceof Response) return found;
     const farmId = c.get("farmId");
     const ready = found.rows.filter((r) => isReady(r.loaded_day, found.s.today));
-    if (ready.length === 0) return apiError(c, 409, "not_ready", "Nothing is ready yet. Ore takes until the next day.");
+    if (ready.length === 0) return apiError(c, 409, "not_ready", "Nothing is ready yet. It takes until the next day.");
     if (found.s.character.energy! < S.takeEnergy) return apiError(c, 409, "too_tired", "Too tired to empty a smelter.");
     const emptied = await work(c, ready, (r, mark) => [
       c.env.DB.prepare(

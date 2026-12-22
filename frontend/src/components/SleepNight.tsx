@@ -1,5 +1,5 @@
 import type { GameDate } from "@shared/types";
-import { cropFor } from "@shared/crops";
+import { cropNames } from "@shared/crops";
 import { pondFor } from "@shared/ponds";
 import { tunnelFor } from "@shared/tunnels";
 import { woodlandFor } from "@shared/woodlands";
@@ -45,7 +45,7 @@ export function Night({ onTap }: { onTap?: () => void }) {
 
 /** docs/ux/sleep.md: what a new month brings. */
 function NewSeason({ date }: { date: GameDate }) {
-  const crop = cropFor(date.month);
+  const crops = cropNames(date.month);
   return (
     <div data-testid="new-season" className="result-in flex flex-col items-center gap-2 rounded-2xl bg-card/80 p-4 shadow-sm">
       <img src={monthIcon(date.month)} alt="" width={64} height={64} className="h-16 w-16" />
@@ -54,7 +54,7 @@ function NewSeason({ date }: { date: GameDate }) {
       <p>
         Open now: {pondFor(date.month).name}, {tunnelFor(date.month).name} and {woodlandFor(date.month).name}
       </p>
-      <p>{crop ? `${crop.name} grow this season.` : "The ground is frozen this season."}</p>
+      <p>{crops ? `${crops} grow this season.` : "The ground is frozen this season."}</p>
     </div>
   );
 }

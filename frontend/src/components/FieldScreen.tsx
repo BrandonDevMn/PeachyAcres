@@ -1,7 +1,7 @@
 import { balance } from "@shared/balance";
 import { useEffect, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
-import { cropFor } from "@shared/crops";
+import { type Crop, cropFor, cropNames } from "@shared/crops";
 import { type OwnedTool, toolInfo, toolsOf } from "@shared/tools";
 import type { FieldSlot, GameDate, Month, PlayerStats } from "@shared/types";
 import { getField, getInventory, harvestSlot, plantSlot, waterSlots } from "../api";
@@ -10,6 +10,7 @@ import { type FieldIcon, farmIcon, fieldIcon, itemIcon } from "../icons";
 import { forgetKnown, known, remember } from "../known";
 import type { Page } from "../menus";
 import { inUse, useMyTools } from "../myTools";
+import SeedChoice from "./SeedChoice";
 import Sheet from "./Sheet";
 import type { Toast } from "./Toasts";
 
@@ -109,7 +110,7 @@ export function FarmBanner({
       <div className="min-w-0">
         {/* The farm's name is the HUD's title, so the banner leads with the season. */}
         <h2 id={headingId} className="font-rounded text-lg font-bold">
-          {crop ? `${crop.name} grow in ${MONTH_NAMES[month]}` : "Winter: the ground is frozen"}
+          {crop ? `${cropNames(month)} grow in ${MONTH_NAMES[month]}` : "Winter: the ground is frozen"}
         </h2>
         <p className="text-sm text-bark/80">{crop ? crop.about : "Nothing grows until Spring."}</p>
       </div>
@@ -189,8 +190,7 @@ export default function FieldScreen({
   const numbered = (n: number) => (inGrid ? storedNumber(plot, n) : n);
   const [open, setOpen] = useState<number | null>(null);
   const month = date?.month ?? "sprong";
-  const crop = cropFor(month);
-  const winter = crop === null;
+  const winter = cropFor(month) === null;
 
   useEffect(() => {
     getField(plot)
@@ -234,14 +234,14 @@ export default function FieldScreen({
     }
   };
 
-  const plant = (slot: FieldSlot) =>
+  const plant = (slot: FieldSlot, crop: Crop) =>
     run(async () => {
-      const answer = await plantSlot(slot.slot, plot);
+      const answer = await plantSlot(slot.slot, plot, crop.id);
       if (answer.kind === "refused") return answer;
       // docs/design/farming.md's warning: a crop planted late can't get its 10 days.
       const left = 30 - ((date?.dayCount ?? 0) % 30);
       const say = left < 10 ? `Planted! Only ${left} day${left === 1 ? "" : "s"} left this season.` : undefined;
-      const seed = crop!.seed;
+      const { seed } = crop;
       return { kind: "done", slots: answer.result.slots, items: answer.result.items, say, toast: { icon: itemIcon(seed), text: `−1 ${NAMES[seed]}` } };
     });
 
@@ -271,7 +271,6 @@ export default function FieldScreen({
 
   const thirsty = (slots ?? []).filter((s) => slotState(s, winter) === "thirsty").length;
   const openSlot = slots?.find((s) => s.slot === open) ?? null;
-  const seeds = crop && items ? (items.find((i) => i.itemId === crop.seed)?.quantity ?? 0) : null;
 
   return (
     <section aria-labelledby={inGrid ? undefined : headingId} aria-label={inGrid ? `Plot ${plot}` : undefined} className="flex flex-col gap-3">
@@ -376,23 +375,16 @@ export default function FieldScreen({
                 ) : state === "empty" ? (
                   <>
                     <h2 id="slot-sheet-title" className="font-rounded text-xl font-bold">
-                      Plant {crop!.name.toLowerCase()}
+                      What do you want to plant?
                     </h2>
-                    <img src={itemIcon(crop!.seed)} alt="" width={64} height={64} className="h-16 w-16 rounded-xl bg-peach-100" />
-                    {seeds !== null && (
-                      <p>
-                        You have {seeds} {NAMES[crop!.seed]!.toLowerCase()}
-                      </p>
-                    )}
-                    {seeds === 0 ? (
-                      <button type="button" onClick={goTo("petunia")} className={secondary}>
-                        Buy seeds from Petunia
-                      </button>
-                    ) : (
-                      <button type="button" disabled={busy} onClick={act(() => plant(openSlot))} className={primary}>
-                        Plant
-                      </button>
-                    )}
+                    <SeedChoice
+                      month={month}
+                      items={items}
+                      busy={busy}
+                      line={(n) => `You have ${n}`}
+                      onPick={(crop) => void act(() => plant(openSlot, crop))()}
+                      onBuy={goTo("petunia")}
+                    />
                   </>
                 ) : state === "ripe" ? (
                   <>

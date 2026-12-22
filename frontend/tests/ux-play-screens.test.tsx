@@ -250,7 +250,7 @@ describe("FARMUI-1: the farm banner", () => {
     const banner = screen.getByTestId("farm-banner");
     expect(banner.className).toContain(tint);
     expect(banner.querySelector("img")?.getAttribute("src")).toBe(`/icons/farm-${iconId}.png`);
-    expect(within(banner).getByRole("heading", { name: "Strawberries grow in Spring" })).toBeInTheDocument();
+    expect(within(banner).getByRole("heading", { name: "Strawberries and Coffee Beans grow in Spring" })).toBeInTheDocument();
     await screen.findByRole("list", { name: "Field" });
   });
 
@@ -264,7 +264,7 @@ describe("FARMUI-1: the farm banner", () => {
     fieldServer(tenWith());
     render(<FieldScreen date={undefined} onStats={() => {}} onOffline={() => {}} />);
     expect(screen.getByTestId("farm-banner").querySelector("img")).toBeNull();
-    expect(screen.getByRole("heading", { name: "Strawberries grow in Spring" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Strawberries and Coffee Beans grow in Spring" })).toBeInTheDocument();
     await screen.findByRole("list", { name: "Field" });
   });
 });
@@ -297,19 +297,19 @@ describe("FARMUI-3: each slot's state", () => {
 });
 
 describe("FARMUI-4: the slot's sheet", () => {
-  it("empty: the seed count and Plant", async () => {
+  it("FARMUI-13: empty asks which seed, with how many you have", async () => {
     farm(tenWith());
     await userEvent.click(await slotButton(1));
-    const sheet = screen.getByRole("dialog", { name: "Plant strawberries" });
-    expect(sheet).toHaveTextContent("You have 2 strawberry seeds");
-    expect(within(sheet).getByRole("button", { name: "Plant" })).toBeEnabled();
+    const sheet = screen.getByRole("dialog", { name: "What do you want to plant?" });
+    expect(within(sheet).getByRole("button", { name: "Strawberries, You have 2" })).toBeEnabled();
+    expect(within(sheet).getByRole("button", { name: "Coffee Beans, You need Coffee seeds." })).toBeDisabled();
   });
 
   it("no seeds: Buy seeds from Petunia goes there", async () => {
     const { onGo } = farm(tenWith(), { items: [] });
     await userEvent.click(await slotButton(1));
     const sheet = screen.getByRole("dialog");
-    await waitFor(() => expect(sheet).toHaveTextContent("You have 0 strawberry seeds"));
+    await waitFor(() => expect(sheet).toHaveTextContent("You need Strawberry seeds."));
     await userEvent.click(within(sheet).getByRole("button", { name: "Buy seeds from Petunia" }));
     expect(onGo).toHaveBeenCalledWith("petunia");
   });
@@ -319,7 +319,8 @@ describe("FARMUI-4: the slot's sheet", () => {
     await userEvent.click(await slotButton(1));
     const sheet = screen.getByRole("dialog");
     expect(sheet).not.toHaveTextContent("You have");
-    expect(within(sheet).getByRole("button", { name: "Plant" })).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: "Strawberries" })).toBeEnabled();
+    expect(within(sheet).getByRole("button", { name: "Coffee Beans" })).toBeEnabled();
   });
 
   it("growing: the days so far and Water; watered: come back tomorrow", async () => {

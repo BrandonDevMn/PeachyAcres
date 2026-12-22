@@ -33,7 +33,7 @@ your first tools. Prices live only on the server.
   | ------ | ------------ | -------------------------------- | -------------- |
   | Gill Netter | Buys anything with fins | `gill`: fish | Wooden Fishing pole (starter); Stone to Diamond ones |
   | Rocky Rhodes | Buys stone and jewels | `rocky`: stone, coal, ores, uncut jewels and Diamonds | Wooden Pickaxe (starter); Stone to Diamond ones |
-  | Petunia Potts | Sells seeds, buys crops | `petunia`: crops | Wooden Watering can (starter); Stone to Diamond ones; this season's seeds at `seedPrice` (none in Winter) |
+  | Petunia Potts | Sells seeds, buys crops | `petunia`: crops | Wooden Watering can (starter); Stone to Diamond ones; the seeds that grow this season at `seedPrice` (none in Winter) |
   | Walter Wall | Builds barns, buys wood | `walter`: wood, discoveries | Wooden Axe (starter); Stone to Diamond ones; builds the workbench (CRAFT), the kitchen (COOK), smelters (SMELT), barns, coops (ANIMAL) and kennels (DOG) |
   | Marnie Trinkett | Buys battle keepsakes | `marnie`: drops | Wooden Sword (starter); Stone to Diamond ones |
   | Daisy Grazer | Animals (ANIMAL) | `daisy`: milk, eggs | Wooden Milk pail (starter); Stone to Diamond ones; feed at `feedPrice`; cows and chickens (ANIMAL) |
