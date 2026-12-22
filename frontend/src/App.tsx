@@ -2,8 +2,8 @@ import { bestTool } from "@shared/tools";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { balance } from "@shared/balance";
 import type { Character, FarmProfile, GameDate, PlotsResponse } from "@shared/types";
-import { CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, getSkills, sessionIsAdmin, getBarns, getCoops, getBattle, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
-import type { AdminPlayer, Battle, SkillGain, SkillView } from "@shared/types";
+import { CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getBattle, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import type { AdminPlayer, Battle, SkillGain, SkillView, StageGain, StageView } from "@shared/types";
 import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
 import { type FarmCounts, goldOf, totalOf } from "./home";
@@ -173,6 +173,29 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       window.removeEventListener(SKILL_EVENT, onSkill);
       window.removeEventListener(CHARACTER_LEVEL_EVENT, onLevel);
     };
+  }, [showToast]);
+  // docs/design/stages.md: read when the game opens and each new day (a new season starts them again),
+  // and kept up by every find's answer.
+  const [stages, setStages] = useState<StageView[] | null>(null);
+  const dayCount = player?.date?.dayCount;
+  useEffect(() => {
+    if (status !== "online") return;
+    let cancelled = false;
+    getStages()
+      .then((list) => !cancelled && Array.isArray(list) && setStages(list))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [status, dayCount]);
+  useEffect(() => {
+    const onStage = (e: Event) => {
+      const { movedUp, ...view } = (e as CustomEvent<StageGain>).detail;
+      setStages((now) => [...(now ?? []).filter((s) => s.skill !== view.skill), view]);
+      if (movedUp) showToast({ icon: skillIcon(view.skill), text: `${SKILL_NAME[view.skill]} stage ${view.world}-${view.stage}!` });
+    };
+    window.addEventListener(STAGE_EVENT, onStage);
+    return () => window.removeEventListener(STAGE_EVENT, onStage);
   }, [showToast]);
   const hideToast = useCallback(() => setToasts((now) => now.slice(1)), []);
   // docs/design/combat.md: the battle going on, if any. Read when the game opens, so a reload resumes it.
@@ -666,6 +689,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               stats={player!.stats}
               items={bag}
               skill={skills?.find((s) => s.skill === (page === "pond" ? "fishing" : page === "tunnel" ? "mining" : "foraging"))}
+              stage={stages?.find((s) => s.skill === (page === "pond" ? "fishing" : page === "tunnel" ? "mining" : "foraging"))}
               onItems={showItems}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onRefresh={() => {

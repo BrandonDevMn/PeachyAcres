@@ -2,7 +2,7 @@ import { balance } from "@shared/balance";
 import { useEffect, useRef, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
 import { bestTool, toolsOf } from "@shared/tools";
-import type { Battle, PlayerStats, SkillView } from "@shared/types";
+import type { Battle, PlayerStats, SkillView, StageView } from "@shared/types";
 import { SKILL_NAME } from "../skills";
 import type { Activity } from "../activities";
 import { getInventory } from "../api";
@@ -29,6 +29,7 @@ export default function ActivityScreen({
   stats,
   items: known = null,
   skill,
+  stage,
   onItems,
   onStats,
   onRefresh,
@@ -41,6 +42,8 @@ export default function ActivityScreen({
   stats: PlayerStats | undefined;
   items?: InventoryItem[] | null;
   skill?: SkillView;
+  /** docs/design/stages.md: how far this activity is this season; left out until it has been read. */
+  stage?: StageView;
   onItems?: (items: InventoryItem[]) => void;
   onStats: (stats: PlayerStats) => void;
   onRefresh: () => void;
@@ -176,6 +179,30 @@ export default function ActivityScreen({
         />
         {moving && !prefersCalm() && <img data-testid="motion" src={animIcon(activity.frames[frame]!)} alt="" className="sr-only" />}
       </div>
+
+      {stage && (
+        // STAGE-5: the stage and the way to the next one.
+        <section data-testid="stage-line" aria-label="Stage" className="rounded-xl bg-card px-3 py-2 shadow-sm ring-1 ring-bark/10">
+          <div className="mb-1 flex items-center justify-between text-sm font-semibold">
+            <span>
+              Stage {stage.world}-{stage.stage}
+            </span>
+            <span className="tabular-nums text-bark/70">
+              {stage.catches}/{stage.needed} {activity.skill === "fishing" ? "catches" : "finds"}
+            </span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Way to the next stage"
+            aria-valuemin={0}
+            aria-valuemax={stage.needed}
+            aria-valuenow={stage.catches}
+            className="h-2 overflow-hidden rounded-full bg-peach-100"
+          >
+            <div className="h-full rounded-full bg-peach-600 transition-[width]" style={{ width: `${(stage.catches / stage.needed) * 100}%` }} />
+          </div>
+        </section>
+      )}
 
       <section
         data-testid="skill-line"

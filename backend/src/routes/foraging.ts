@@ -14,6 +14,7 @@ import { MONTH_NAMES } from "../shared/months";
 import type { ForageResponse } from "../shared/types";
 import { bestToolIn, spendEnergyAndAdd, statColumns } from "./energy-action";
 import { progressAfter, totalXp } from "./skills";
+import { stageAfter } from "./stages";
 import { levelOf } from "../game/skills";
 
 // Foraging, docs/design/gathering.md. Mounted under /api/v1/me/foraging, behind the session
@@ -60,7 +61,7 @@ export function foragingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =
     // Rule 5: the find and the energy are saved together (see energy-action.ts).
     const updated = await spendEnergyAndAdd(c, farmId, axe.energyPerGo, found, "foraging");
     if (!updated) return apiError(c, 409, "too_tired", tooTiredToForage(axe.energyPerGo));
-    const body: ForageResponse = { roll: d100, d10, find: found, stats: toStats(statColumns(updated), c.get("realMonth")), ...(await progressAfter(c, farmId, "foraging", before)) };
+    const body: ForageResponse = { roll: d100, d10, find: found, stats: toStats(statColumns(updated), c.get("realMonth")), ...(await progressAfter(c, farmId, "foraging", before)), ...stageAfter("foraging", updated) };
     return c.json(body);
   });
 

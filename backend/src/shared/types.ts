@@ -63,6 +63,8 @@ export interface CastResponse {
   skill?: SkillGain;
   /** docs/design/player.md: the character level after this. */
   characterLevel?: CharacterLevelGain;
+  /** docs/design/stages.md: on a find, the stage after it. */
+  stage?: StageGain;
 }
 
 // Gill Netter, docs/design/town.md.
@@ -127,6 +129,8 @@ export interface SwingResponse {
   skill?: SkillGain;
   /** docs/design/player.md: the character level after this. */
   characterLevel?: CharacterLevelGain;
+  /** docs/design/stages.md: on a find, the stage after it. */
+  stage?: StageGain;
 }
 
 // Battles, docs/design/combat.md.
@@ -198,6 +202,8 @@ export interface ForageResponse {
   skill?: SkillGain;
   /** docs/design/player.md: the character level after this. */
   characterLevel?: CharacterLevelGain;
+  /** docs/design/stages.md: on a find, the stage after it. */
+  stage?: StageGain;
 }
 
 // Farming, docs/design/farming.md.
@@ -735,6 +741,30 @@ export interface SkillGain extends SkillView {
 /** GET /api/v1/me/skills. */
 export interface SkillsResponse {
   skills: SkillView[];
+}
+
+// Gathering stages, docs/design/stages.md.
+
+export type StageSkill = "fishing" | "mining" | "foraging";
+
+export interface StageView {
+  skill: StageSkill;
+  world: number;
+  stage: number;
+  /** Catches so far in this stage, and how many clear it. */
+  catches: number;
+  needed: number;
+}
+
+/** A stage after a catch. */
+export interface StageGain extends StageView {
+  /** True when this catch cleared a stage; the view is the new one. */
+  movedUp: boolean;
+}
+
+/** GET /api/v1/me/stages. */
+export interface StagesResponse {
+  stages: StageView[];
 }
 
 // Character level, docs/design/player.md.

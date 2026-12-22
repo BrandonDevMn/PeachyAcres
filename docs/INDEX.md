@@ -12,6 +12,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/time.md](design/time.md) | TIME | The calendar and seasons, sleep, monthly blessings and the News Board |
 | [design/skills.md](design/skills.md) | SKILL | Six skills, XP per try, levels, success chances, where skills show |
 | [design/gathering.md](design/gathering.md) | GATHER | Fishing, mining, foraging: the seasonal places, a go's checks, rolls and finds |
+| [design/stages.md](design/stages.md) | STAGE | Stages for fishing, mining and foraging: catches, worlds, the season reset |
 | [design/town.md](design/town.md) | TOWN | Peachyville's order, the shops (who buys and gives what), selling, buying, their words |
 | [design/animals.md](design/animals.md) | ANIMAL | Barns and coops, buying cows and chickens, troughs, milking and eggs |
 | [design/dogs.md](design/dogs.md) | DOG | Dog beds, Cavaliers, daily adventures |

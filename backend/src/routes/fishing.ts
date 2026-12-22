@@ -14,6 +14,7 @@ import { MONTH_NAMES } from "../shared/months";
 import { bestToolIn, spendEnergyAndAdd, statColumns } from "./energy-action";
 import type { CastResponse, Month } from "../shared/types";
 import { progressAfter, totalXp } from "./skills";
+import { stageAfter } from "./stages";
 import { levelOf } from "../game/skills";
 
 // Fishing, docs/design/gathering.md and 021-seasonal-ponds.md. Mounted under /api/v1/me/fishing,
@@ -71,6 +72,7 @@ export function fishingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =>
       catch: caught,
       stats: toStats(statColumns(updated), c.get("realMonth")),
       ...(await progressAfter(c, farmId, "fishing", before)), // docs/design/skills.md
+      ...stageAfter("fishing", updated), // docs/design/stages.md
     };
     return c.json(body);
   });

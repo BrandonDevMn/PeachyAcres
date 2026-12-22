@@ -14,6 +14,7 @@ import { MONTH_NAMES } from "../shared/months";
 import type { Month, SwingResponse } from "../shared/types";
 import { bestToolIn, spendEnergyAndAdd, statColumns } from "./energy-action";
 import { progressAfter, totalXp } from "./skills";
+import { stageAfter } from "./stages";
 import { levelOf } from "../game/skills";
 
 // Mining, docs/design/gathering.md. Mounted under /api/v1/me/mining, behind the session check.
@@ -59,7 +60,7 @@ export function miningRoutes(randomInt: RandomInt, battleInt: RandomInt = () => 
     // Rule 4: the find and the energy are saved together (see energy-action.ts).
     const updated = await spendEnergyAndAdd(c, farmId, pickaxe.energyPerGo, found, "mining");
     if (!updated) return apiError(c, 409, "too_tired", tooTiredToMine(pickaxe.energyPerGo));
-    const body: SwingResponse = { roll: d100, d10, d6: null, find: found, stats: toStats(statColumns(updated), c.get("realMonth")), ...(await progressAfter(c, farmId, "mining", before)) };
+    const body: SwingResponse = { roll: d100, d10, d6: null, find: found, stats: toStats(statColumns(updated), c.get("realMonth")), ...(await progressAfter(c, farmId, "mining", before)), ...stageAfter("mining", updated) };
     return c.json(body);
   });
 

@@ -61,6 +61,13 @@ export const balance = {
     /** Mining and foraging: on a find, the d10 roll from which it's the season's rare find. */
     rareFromD10: 10,
   },
+  /** docs/design/stages.md. The user's (2026-12-22). */
+  stages: {
+    /** Goes that find something to clear a stage. */
+    catchesPerStage: 10,
+    /** Stages in each world: 1-1 to 1-10, then 2-1. */
+    stagesPerWorld: 10,
+  },
   /** docs/design/town.md */
   shops: {
     /** What each townsperson pays per item, in Gold. Someone who isn't listed for an item doesn't buy it. */

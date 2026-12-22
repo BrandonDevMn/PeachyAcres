@@ -383,6 +383,20 @@ export const jobs = sqliteTable("jobs", {
   doneMark: text("done_mark"),
 });
 
+// Gathering stages, docs/design/stages.md and migrations/0024_stages.sql.
+export const stages = sqliteTable(
+  "stages",
+  {
+    farmId: text("farm_id")
+      .notNull()
+      .references(() => farms.id),
+    skill: text("skill").notNull(),
+    season: integer("season").notNull(),
+    catches: integer("catches").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.farmId, t.skill] })],
+);
+
 export const townHearts = sqliteTable(
   "town_hearts",
   {

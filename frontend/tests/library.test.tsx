@@ -79,8 +79,8 @@ describe("LIB-3: the real numbers", () => {
     const typed = [...source.slice(source.indexOf("export const BOOKS")).matchAll(/["`][^"`\n]*["`]/g)]
       .map(([s]) => s.replace(/\$\{[^}]*\}/g, ""))
       .filter((s) => /\d/.test(s));
-    // The rules of counting: level 1 and 2, "1% a level", Plot 1 and 2 and its 10 slots, "1 to N", 21.
-    const known = /level [12]\b|\b1%|Plot [12]\b|has 10 slots|\b1 to |instead of 1\b|to 21\b/g;
+    // The rules of counting: level 1 and 2, "1% a level", Plot 1 and 2 and its 10 slots, "1 to N", 21, stages 1-1 and 2-1.
+    const known = /level [12]\b|\b1%|Plot [12]\b|has 10 slots|\b1 to |instead of 1\b|to 21\b|\b[12]-1?/g;
     expect(typed.map((s) => s.replace(known, "")).filter((s) => /\d/.test(s))).toEqual([]);
   });
 

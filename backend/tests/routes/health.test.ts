@@ -50,6 +50,7 @@ describe("BE-13: test database", () => {
       "plot_slots", // docs/design/farming.md
       "sessions",
       "skills", // docs/design/skills.md
+      "stages", // docs/design/stages.md
       "town_hearts", // docs/design/news-board.md
       "troughs", // docs/design/animals.md
     ]);

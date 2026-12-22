@@ -25,7 +25,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, DogBedBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, DogBedBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageGain, StagesResponse, StageView, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import type { InventoryItem } from "@shared/items";
@@ -62,6 +62,9 @@ export const SKILL_EVENT = "peachy:skill";
 /** Fired on window with the new level when an action took the character up a level (docs/design/player.md). */
 export const CHARACTER_LEVEL_EVENT = "peachy:character-level";
 
+/** Fired on window with a StageGain when a gather finds something (docs/design/stages.md). */
+export const STAGE_EVENT = "peachy:stage";
+
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
   headers.set(BUILD_HEADER, BUILD_INFO.commit);
@@ -79,8 +82,9 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
     void res
       .clone()
       .json()
-      .then((body: { skill?: SkillGain; characterLevel?: CharacterLevelGain }) => {
+      .then((body: { skill?: SkillGain; stage?: StageGain; characterLevel?: CharacterLevelGain }) => {
         if (body?.skill) window.dispatchEvent(new CustomEvent(SKILL_EVENT, { detail: body.skill }));
+        if (body?.stage) window.dispatchEvent(new CustomEvent(STAGE_EVENT, { detail: body.stage }));
         if (body?.characterLevel?.leveledUp) window.dispatchEvent(new CustomEvent(CHARACTER_LEVEL_EVENT, { detail: body.characterLevel.level }));
       })
       .catch(() => {});
@@ -130,6 +134,13 @@ export async function getSkills(): Promise<SkillView[]> {
   const res = await apiFetch("/me/skills");
   if (!res.ok) throw new Error(`Skills failed: ${res.status}`);
   return ((await res.json()) as SkillsResponse).skills;
+}
+
+/** docs/design/stages.md: how far fishing, mining and foraging are this season. */
+export async function getStages(): Promise<StageView[]> {
+  const res = await apiFetch("/me/stages");
+  if (!res.ok) throw new Error(`Stages failed: ${res.status}`);
+  return ((await res.json()) as StagesResponse).stages;
 }
 
 export async function getHealth(): Promise<HealthResponse> {

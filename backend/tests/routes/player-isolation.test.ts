@@ -53,6 +53,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
       env.DB.prepare("insert into job_boards (farm_id, filled_day, posted) values (?, 5, 1)").bind(farmId),
       env.DB.prepare("insert into jobs (id, farm_id, number, person, item_id, quantity, pay, posted_day) values (?, ?, 0, 'gill', 'trout', 4, 40, 5)").bind(`job-${farmId}`, farmId),
       env.DB.prepare("insert into town_hearts (farm_id, person, hearts) values (?, 'gill', 3)").bind(farmId),
+      env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, 'fishing', 0, 7)").bind(farmId),
       env.DB.prepare("insert into chickens (id, farm_id, coop, nest, name, created_at) values (?, ?, 1, 1, 'Nugget', 0)").bind(`hen-${farmId}`, farmId),
     ]);
   }
@@ -62,7 +63,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   return { cookie, farmId, userName, farmName: farmName.name };
 }
 
-const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts"] as const;
+const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts", "stages"] as const;
 
 /** Every row of a player's, in every table that has one. */
 async function rowsOf(farmId: string) {
@@ -152,6 +153,8 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/dogs/names", a: "full", body: () => ({ dogId: "x", name: "Rex" }) },
   { method: "POST", path: "/api/v1/me/dogs/adventures", a: "full", body: () => ({ all: true }) },
   { method: "POST", path: "/api/v1/me/dogs/troughs", a: "full", body: () => ({ dogId: "x" }) },
+  // docs/design/stages.md.
+  { method: "GET", path: "/api/v1/me/stages", a: "full" },
   // docs/design/casino.md: the casino plays with A's Gold and A's hand only.
   { method: "POST", path: "/api/v1/me/casino/spins", a: "full" },
   { method: "GET", path: "/api/v1/me/casino/blackjack", a: "full" },
