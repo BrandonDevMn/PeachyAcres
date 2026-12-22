@@ -11,7 +11,7 @@ go next to the rule or in the tech doc's gotchas.
 
 | Issue | Summary |
 | ----- | ------- |
-None.
+| [002 Hay There's difficulty](002-hay-there-difficulty.md) | How hard it should be: the numbers tried, what the user said, robot results, and the next steps ready to try. Waiting for the user's results on change 094. |
 
 ## Solved
 

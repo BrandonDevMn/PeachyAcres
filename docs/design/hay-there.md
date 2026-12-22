@@ -16,8 +16,8 @@ Lola's fourth game: a hen who would rather not be flying, and a great deal of ha
 - **HAY-4** Every `harderEvery` bales it gets faster by `speedStep` and the gaps tighter by `gapStep`,
   `hardestAfter` times at most. It can always be survived: a test looks ahead for a way
   through on the hardest part.
-  *Tuning:* one flap lifts her about 53 and she's 24 tall, so a gap needs 77 before any mistake is allowed. The user
-  passed 20 every time with little effort at speed 145, gap 146, 190 apart.
+  *Tuning:* one flap lifts her about 53 and she's 24 tall, so a gap needs 77 before any mistake is allowed.
+  Numbers tried and how they felt: [issue 002](../issues/002-hay-there-difficulty.md).
 - **HAY-5** Every `balesPerGold` bales pays 1 Gold, with no cap (the user's choice).
 - **HAY-6** Leaving the page or the app ends the run, and what it won is kept. A claim that didn't get
   through is made again when the page next opens. No scores are kept: the end says how many bales

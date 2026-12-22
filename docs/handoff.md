@@ -71,15 +71,15 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   flapping hen when a deal is slow (CASINO-17). No API or migration change.
 - Change 093 shipped with it: Hay There is harder from the start (the user asked after playing): faster, tighter
   gaps, towers closer together. Still Claude's picks; ask how it feels.
-- Change 094 shipped: Hay There is a lot harder (the user passed 20 bales every time on 093's numbers). Ask how
-  many bales they pass now; about 10 for a run with some effort is the aim (Claude's guess).
+- Change 094 shipped: Hay There is a lot harder. The user wants to tweak it more later: everything is in
+  [issue 002](issues/002-hay-there-difficulty.md).
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
 - **From changes 090 and 091** (2026-12-22): on the phone only: dragging solitaire cards follows the finger and
-  the page doesn't scroll with it (the user, after playing: "solitaire feels great now"); Hay There is smooth and flaps at once; whether it's too easy or too
-  hard. Screenshots of both mid-game.
+  the page doesn't scroll with it (the user, after playing: "solitaire feels great now"); Hay There is smooth and flaps at once; how many bales five runs
+  pass (issue 002). Screenshots of both mid-game.
 
 - **From changes 087 to 089** (2026-12-22): screenshots of the launcher's bottom, Dice after a roll, the Life
   Counter, and a solitaire game some moves in. On the phone only: suits are plain symbols, not emoji;
