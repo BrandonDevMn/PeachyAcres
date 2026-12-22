@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-22 (after change 093). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-22 (after change 094). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -71,6 +71,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   flapping hen when a deal is slow (CASINO-17). No API or migration change.
 - Change 093 shipped with it: Hay There is harder from the start (the user asked after playing): faster, tighter
   gaps, towers closer together. Still Claude's picks; ask how it feels.
+- Change 094 shipped: Hay There is a lot harder (the user passed 20 bales every time on 093's numbers). Ask how
+  many bales they pass now; about 10 for a run with some effort is the aim (Claude's guess).
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
