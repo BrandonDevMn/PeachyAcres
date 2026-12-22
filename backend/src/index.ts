@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
-import { Hono } from "hono";
+import { type Context, Hono } from "hono";
 import { authRoutes } from "./auth/routes";
-import { type AuthEnv, requireSession } from "./auth/session";
+import { type AuthEnv, accountOf, requireSession } from "./auth/session";
 import { blessingMonth, blessingRoutes } from "./routes/blessing";
 import { communityRoutes, mailRoutes } from "./routes/community";
 import { COOP, animalRoutes, barnRoutes, buildingRoutes, cowRoutes } from "./routes/barns";
@@ -9,7 +9,7 @@ import { adminRoutes, isAdmin } from "./routes/admin";
 import { getDb } from "./db/client";
 import type { RandomInt } from "./game/character";
 import { apiError } from "./http/errors";
-import { type Limiters, bindingLimiters, clientAddress, rateLimit } from "./http/rate-limit";
+import { type Limiters, bindingLimiters, clientAddress, overLimit, rateLimit } from "./http/rate-limit";
 import { sameSiteOnly } from "./http/same-site";
 import { accountRoutes } from "./routes/account";
 import { characterRoutes, cryptoRandomInt } from "./routes/character";
@@ -58,6 +58,15 @@ export function createApp(
   });
   // docs/tech/backend.md: changes from other websites are refused.
   app.use("/api/*", sameSiteOnly());
+  // BE-15: signed out, everything counts against the address; signed in, against the passkey's
+  // account. /me and /admin count for themselves once their session is read, so it's read only once.
+  const signedOut = <E extends { Bindings: Cloudflare.Env }>(c: Context<E>) => overLimit(c, limiters, "signedOut", clientAddress(c));
+  app.use("/api/*", async (c, next) => {
+    if (/^\/api\/v1\/(me|admin)(\/|$)/.test(c.req.path)) return next();
+    // Sign-in always counts against the address.
+    const account = c.req.path.startsWith("/api/v1/auth/") ? undefined : await accountOf(c, now());
+    return (account ? await overLimit(c, limiters, "player", account) : await signedOut(c)) ?? next();
+  });
 
   v1.get("/health", async (c) => {
     const db = getDb(c.env.DB);
@@ -70,8 +79,6 @@ export function createApp(
   v1.get("/version", (c) => c.json(BUILD_INFO));
 
   // Passkey sign-in (docs/tech/backend.md BE-19 to BE-23). These keep the usual passkey action names.
-  // Sign-in is limited per address, docs/tech/backend.md.
-  v1.use("/auth/*", rateLimit(limiters, "signIn", clientAddress));
   v1.route("/auth", authRoutes(now));
 
   // This month's blessing, docs/design/time.md (the same for everyone; no session needed).
@@ -79,20 +86,20 @@ export function createApp(
 
   // Everything about the signed-in player needs a session.
   const me = new Hono<AuthEnv>();
-  me.use("*", requireSession(now));
-  // Limited per farm, docs/tech/backend.md. Name suggestions also count against their own, smaller limit.
-  const farmKey = (c: { get: (key: "farmId") => string }) => c.get("farmId");
-  me.use("*", rateLimit<AuthEnv>(limiters, "player", farmKey));
+  me.use("*", requireSession(now, signedOut));
+  // Limited per account, docs/tech/backend.md BE-15. Name suggestions also count against their own, smaller limit.
+  const accountKey = (c: { get: (key: "accountId") => string }) => c.get("accountId");
+  me.use("*", rateLimit<AuthEnv>(limiters, "player", accountKey));
   me.use("*", blessingMonth(now)); // docs/design/time.md
-  me.use("/character/name-suggestion", rateLimit<AuthEnv>(limiters, "names", farmKey));
-  me.use("/farm/name-suggestion", rateLimit<AuthEnv>(limiters, "names", farmKey));
+  me.use("/character/name-suggestion", rateLimit<AuthEnv>(limiters, "names", accountKey));
+  me.use("/farm/name-suggestion", rateLimit<AuthEnv>(limiters, "names", accountKey));
   me.get("/", async (c) => {
     // docs/design/admin.md: admins are told so, to show the Admin panel; nobody else gets the field.
     const body: SignedInResponse = (await isAdmin(c, c.get("farmId"))) ? { signedIn: true, admin: true } : { signedIn: true };
     return c.json(body);
   });
   // GUILD-4: guessing codes is held back by the smaller limit too.
-  me.use("/guilds/joins", rateLimit<AuthEnv>(limiters, "names", farmKey));
+  me.use("/guilds/joins", rateLimit<AuthEnv>(limiters, "names", accountKey));
   me.route("/", accountRoutes(now));
   me.route("/session", sessionRoutes(now)); // docs/design/account.md
   me.route("/farmers", farmerRoutes(now)); // docs/design/account.md
@@ -127,10 +134,10 @@ export function createApp(
   me.route("/chickens", animalRoutes(COOP, "gatherings", now, randomInt)); // docs/design/animals.md
   v1.route("/me", me);
 
-  // docs/design/admin.md: the admin panel. A session, the per-farm rate limit, then admins only (in adminRoutes).
+  // docs/design/admin.md: the admin panel. A session, the per-account rate limit, then admins only (in adminRoutes).
   const admin = new Hono<AuthEnv>();
-  admin.use("*", requireSession(now));
-  admin.use("*", rateLimit<AuthEnv>(limiters, "player", farmKey));
+  admin.use("*", requireSession(now, signedOut));
+  admin.use("*", rateLimit<AuthEnv>(limiters, "player", accountKey));
   admin.route("/", adminRoutes(now));
   v1.route("/admin", admin);
 

@@ -3,7 +3,7 @@ declare namespace Cloudflare {
   interface Env {
     DB: D1Database;
     // Rate limits, docs/tech/backend.md BE-15 (see src/http/rate-limit.ts).
-    SIGN_IN_LIMIT: RateLimit;
+    SIGNED_OUT_LIMIT: RateLimit;
     PLAYER_LIMIT: RateLimit;
     NAMES_LIMIT: RateLimit;
     // "true" only under `wrangler dev` (see package.json): accept localhost passkeys.

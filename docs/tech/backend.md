@@ -69,11 +69,14 @@ apart, rate limits, sign-in, and the gotchas that cost time.
 
 ## Rate limits (`src/http/rate-limit.ts`)
 
-- **BE-15** Cloudflare rate-limit bindings count over `RATE_PERIOD_SECONDS`. Sign-in
-  (`/api/v1/auth/*`) is limited per IP address to `RATE_LIMITS.signIn`; everything under
-  `/api/v1/me` per farm to `RATE_LIMITS.player`; the two name-suggestion endpoints per farm to
-  `RATE_LIMITS.names` (they count against the player limit too). Health and version are never
-  limited. A request without a valid session gets 401 before it's counted.
+- **BE-15** Cloudflare rate-limit bindings count over `RATE_PERIOD_SECONDS`. A request with no
+  valid session counts against its IP address, `RATE_LIMITS.signedOut`: sign-in, health, version,
+  the blessing, unknown addresses and every 401 share it. A signed-in one counts against the
+  passkey's account, `RATE_LIMITS.player`, which all its farmers share. The two name suggestions
+  and joining a guild by code also count against `RATE_LIMITS.names`, per account. Sign-in
+  (`/api/v1/auth/*`) always counts against the address. Requests refused by BE-14 aren't counted.
+  *Why per account:* four farmers on one passkey would otherwise be four limits. Opening the game
+  and signing in uses about 4 requests, so several people can share an address.
 - **BE-16** Over a limit: 429 `rate_limited` with `Retry-After: 60`, and nothing changes.
 - **BE-17** A failing or missing limiter lets requests through, so the game stays playable.
   The limiters are an argument of `createApp`, so tests count exactly instead of on wall-clock
