@@ -89,6 +89,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   a Coal (SMELT-3). No migration. Coffee Beans selling for 40 is Claude's pick. The user has coffee tweaks to come.
 - Change 102 shipped: every skill starts at 60% instead of 50% at level 1 (SKILL-4, `balance.skills.baseChance`): gathering, abundant
   harvests, milk, eggs, dog finds and running away. No migration. Ask how it feels.
+- The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
+  the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user

@@ -38,3 +38,8 @@ How releases work (a push to `main` deploys): [docs/tech/deploy.md](docs/tech/de
 ## How we work
 
 See [CLAUDE.md](CLAUDE.md). In short: agree a change file first, tests first, high coverage.
+
+## License
+
+[MIT](LICENSE), for the code, the pictures and the words. Use them for anything, as long as you keep the
+notice. Peachy Acres is its own game, not connected with Farm RPG or Stardew Valley.

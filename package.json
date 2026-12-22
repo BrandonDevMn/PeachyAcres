@@ -2,6 +2,7 @@
   "name": "peachy-acres",
   "private": true,
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Peachy Acres: a menu-based farming RPG that runs in the browser on Cloudflare.",
   "workspaces": [
     "frontend",
