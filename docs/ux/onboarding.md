@@ -23,13 +23,12 @@ A new farmer on a passkey that has others starts here too, with a way back (ACCO
 
 - **ONBOARD-3** The character screen says "Step 1 of 2" and the farm screen "Step 2 of 2" above
   their titles.
-- **ONBOARD-4** Above each picker, the chosen picture shows large (128 points) with its name under
-  it (the character's name, or the farm's name and its look, such as "Cottage"). The chosen tile
-  gets a terracotta ring and a white check in a terracotta circle in its corner, and is
-  `aria-pressed`.
-- **ONBOARD-5** "Start farming" and "Move in" stick to the bottom of the screen on a cream band
-  while the grid scrolls. After tapping, the button shows it's working and the screen stays until
-  the next one is ready (DS-16).
+- **ONBOARD-4** Each step shows the card (PLAYER-16) with its picture large (128 points), the farm's look
+  under it ("Cottage"), and the name. Before a choice there's a dashed "Choose a picture" and "Choose a
+  name". The chosen tile in the popup gets a terracotta ring and a white check in a terracotta circle in
+  its corner, and is `aria-pressed`.
+- **ONBOARD-5** "Start farming" and "Move in" stay in reach at the bottom of the screen, on a cream band.
+  After tapping, the button shows it's working and the screen stays until the next one is ready (DS-16).
 
 ## Ideas / not now
 

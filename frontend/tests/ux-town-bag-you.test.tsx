@@ -290,7 +290,7 @@ describe("BAG-6, BAG-7: you", () => {
     // BAG-6: the farm's name and day count are on the farm page now (FARMUI-1).
     expect(card).not.toHaveTextContent("Bramble Farm");
     expect([...card.querySelectorAll("img")].map((i) => i.getAttribute("src"))).toEqual(["/icons/character-fox.png"]);
-    expect(card.compareDocumentPosition(screen.getByLabelText("Your name"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(card).toContainElement(screen.getByRole("button", { name: "Change your name" }));
   });
 
   it("ACCOUNT-9: Settings: About, then Account with the delete line", () => {

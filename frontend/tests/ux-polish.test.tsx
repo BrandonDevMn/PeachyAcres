@@ -8,6 +8,7 @@ import { ALL_ICONS, PRELOAD_IMAGES } from "../src/icons";
 import { preloadIcons } from "../src/pwa/preload";
 import { CACHE_NAME, ICON_CACHE, cleanupOldCaches, handleRequest } from "../src/sw/logic";
 import { makeCaches } from "./helpers/fakeCaches";
+import { pickPicture, typeName } from "./helpers/editCard";
 import { openPlace } from "./helpers/nav";
 
 // Covers docs/ux/design-system.md. AC-9 is the user's new screen recording.
@@ -134,17 +135,6 @@ describe("DS-5: fixed size and a placeholder behind every picture", () => {
     await openPlace("Profile");
     check();
   });
-
-  it("the name area shows a placeholder bar, not dots, while it loads", async () => {
-    let release!: () => void;
-    // Session and character answer; the name suggestion (third request) waits.
-    fakeServer({ character: null, hold: { after: 2, release: new Promise((r) => (release = r)) } });
-    render(<App />);
-    expect(await screen.findByTestId("name-placeholder")).toBeInTheDocument();
-    expect(screen.queryByText("…")).not.toBeInTheDocument();
-    act(() => release());
-    expect(await screen.findByDisplayValue("CozyOtter7")).toBeInTheDocument();
-  });
 });
 
 describe("DS-16: no loading screen between steps", () => {
@@ -153,10 +143,10 @@ describe("DS-16: no loading screen between steps", () => {
     const server: Server = { character: null, farm: null };
     fakeServer(server);
     render(<App />);
-    await screen.findByDisplayValue("CozyOtter7");
+    await typeName("CozyOtter7");
+    await pickPicture("Fox");
     server.hold = { after: 0, release: new Promise((r) => (release = r)) };
     // Saving goes through after release too; hold only what comes after the click.
-    await userEvent.click(screen.getByRole("button", { name: "Fox" }));
     const start = screen.getByRole("button", { name: "Start farming" });
     await userEvent.click(start);
     expect(screen.queryByText("Checking the farm gate...")).not.toBeInTheDocument();

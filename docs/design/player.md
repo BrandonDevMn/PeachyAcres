@@ -4,7 +4,7 @@ Rule prefix: `PLAYER` · Numbers: `balance.player` · Code: `backend/src/shared/
 `shared/icons.ts`, `shared/farm-icons.ts`, `game/character.ts`, `game/farm.ts`, `game/stats.ts`,
 `game/skills.ts` (character level), `routes/character.ts`, `routes/farm.ts`,
 `frontend/src/components/NameField.tsx`, `CharacterScreen.tsx`, `FarmScreen.tsx`,
-`FarmEditSheet.tsx` · Screens: [ux/onboarding.md](../ux/onboarding.md)
+`EditCard.tsx`, `ProfileCards.tsx` · Screens: [ux/onboarding.md](../ux/onboarding.md)
 
 Each farm has one character (a name and a picture) and one farm (a name and a picture). The
 character has energy and health, and a level that grows with their skills.
@@ -14,11 +14,11 @@ character has energy and health, and a level that grows with their skills.
 - **PLAYER-1** A signed-in farm without a character sees "Create your character" (Step 1 of 2)
   every time until it saves one; then, without a farm set up, "Choose your farm" (Step 2 of 2);
   then the game. Closing the app halfway comes back to the step it left.
-- **PLAYER-2** The character screen has a name field and the 21 character pictures
-  (`shared/icons.ts`; three portraits too close to famous characters were left out on purpose);
-  none is picked at first, and "Start farming" waits for a picture. The farm
-  screen has a name field and the 4 farm pictures (`shared/farm-icons.ts`: Cottage, Tech dome,
-  Swamp hut, Desert oasis, each with its name); "Move in" waits for a picture.
+- **PLAYER-2** Each setup screen starts with an empty card (PLAYER-16): "Choose a picture" and "Choose a
+  name". The character has 21 pictures (`shared/icons.ts`; three portraits too close to famous
+  characters were left out on purpose) and the farm 4 (`shared/farm-icons.ts`: Cottage, Tech dome, Swamp
+  hut, Desert oasis, each with its name). "Start farming" and "Move in" wait for both. Nothing is saved
+  to the server before that, so both can be changed again.
   *Why:* the farm picture is looks only; it never changes the game.
 - **PLAYER-3** One character and one farm per account: saving either a second time answers 409.
   Changing them later is ACCOUNT-6 (character) and PLAYER-8 (farm).
@@ -33,19 +33,25 @@ character has energy and health, and a level that grows with their skills.
   its refusal shows until the name changes.
   *Why some short rude words are missing:* they hide inside ordinary words ("Scunthorpe").
 - **PLAYER-5** Character names and farm names are each unique ignoring capitals and spacing
-  (`nameKey`); your own current name counts as free. A taken name says "That name is taken" and
-  stays in the box; the dice gives another.
+  (`nameKey`); your own current name counts as free. A taken name says "That name is taken" in
+  the name's popup, which stays open, and stays in the box; the dice gives another. Setup finds out at
+  "Start farming" or "Move in", and opens the popup again.
 - **PLAYER-6** The dice suggests a free name: for a character, an adjective, a noun and a number
   from 1 to 999 ("SunnyPeach42", from the lists in `game/character.ts`); for a farm, a word and a
   place word ("Bramble Farm", `game/farm.ts`).
-- **PLAYER-7** Under the name field on setup screens: "Don't use your real name."
+- **PLAYER-7** Under the name field: "Don't use your real name."
   *Why:* a typed name is game text, not personal data; the game stores nothing personal.
 
-## Editing the farm
+## Editing names and pictures
 
-- **PLAYER-8** On the farm page, the banner (with a pencil) opens "Edit your farm": the name field
-  with the dice and the 4 farm pictures. Save stays off until something changes; Cancel or a tap
-  outside changes nothing. Saving updates the title, the banner and the launcher's Farm tile.
+- **PLAYER-16** A name-and-picture card (`EditCard.tsx`) has the picture and the name, each with a
+  pencil. The whole picture and the whole name are tappable, not only the pencils. The picture opens a
+  popup with every picture, the chosen one outlined; the name opens one with the name box, the dice and
+  "Don't use your real name." Each popup has its own Save, off until something differs. Closing it any
+  other way changes nothing.
+
+- **PLAYER-8** The farm page has the farm's card (PLAYER-16) with the 4 farm pictures. Saving updates the
+  title, the card and the launcher's Farm tile.
 
 ## Energy and health
 

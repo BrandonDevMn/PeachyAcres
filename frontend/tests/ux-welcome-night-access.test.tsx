@@ -1,3 +1,4 @@
+import { openPicture, pickPicture } from "./helpers/editCard";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
@@ -51,13 +52,16 @@ describe("AC-2: setup", () => {
     server("CozyOtter7");
     render(<CharacterScreen onDone={() => {}} onOffline={() => {}} />);
     expect(screen.getByText("Step 1 of 2")).toBeInTheDocument();
-    expect(screen.queryByTestId("chosen")).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Fox" }));
-    expect(screen.getByTestId("chosen")).toHaveAttribute("src", "/icons/character-fox.png");
-    const fox = screen.getByRole("button", { name: "Fox" });
+    const popup = await openPicture();
+    const fox = within(popup).getByRole("button", { name: "Fox" });
+    await userEvent.click(fox);
     expect(within(fox).getByTestId("chosen-check")).toBeInTheDocument();
     expect(screen.getAllByTestId("chosen-check")).toHaveLength(1);
     expect(fox).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(within(popup).getByRole("button", { name: "Save" }));
+    const chosen = screen.getByTestId("setup-card").querySelector("img")!;
+    expect(chosen).toHaveAttribute("src", "/icons/character-fox.png");
+    expect(chosen).toHaveAttribute("width", "128");
     const action = screen.getByTestId("setup-action");
     expect(action.className).toContain("sticky");
     expect(action.className).toContain("bottom-[calc(-1*(env(safe-area-inset-bottom)+1rem))]"); // flush with the screen's bottom
@@ -68,12 +72,10 @@ describe("AC-2: setup", () => {
     server("Juniper Ranch");
     render(<FarmScreen onDone={() => {}} onOffline={() => {}} />);
     expect(screen.getByText("Step 2 of 2")).toBeInTheDocument();
-    const tiles = within(screen.getByRole("list", { name: "Pick your farm" })).getAllByRole("button");
-    await userEvent.click(tiles[1]!);
-    const chosen = screen.getByTestId("chosen");
-    expect(chosen.querySelector("img")?.getAttribute("src")).toMatch(/^\/icons\/farm-/);
-    expect(chosen.textContent).toBe(tiles[1]!.textContent?.replace("✓", ""));
-    expect(within(tiles[1]!).getByTestId("chosen-check")).toBeInTheDocument();
+    await pickPicture("Tech dome");
+    const card = screen.getByTestId("setup-card");
+    expect(card.querySelector("img")).toHaveAttribute("src", "/icons/farm-tech-dome.png");
+    expect(card).toHaveTextContent("Tech dome");
     expect(within(screen.getByTestId("setup-action")).getByRole("button", { name: "Move in" })).toBeInTheDocument();
   });
 });

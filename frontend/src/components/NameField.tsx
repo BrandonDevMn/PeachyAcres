@@ -19,10 +19,11 @@ export default function NameField({
   diceLabel,
   busy = false,
   refusal = null,
+  quietWhenEmpty = false,
 }: {
   id: string;
   label: string;
-  value: string | null | undefined;
+  value: string;
   onChange: (value: string) => void;
   /** Fills the box with a suggestion; without it there's no dice (a cow's name, docs/design/animals.md). */
   onDice?: () => void;
@@ -30,30 +31,28 @@ export default function NameField({
   busy?: boolean;
   /** The server's last word on this name, shown until it changes. */
   refusal?: string | null;
+  /** An empty box shows the hint, not what's wrong with it. */
+  quietWhenEmpty?: boolean;
 }) {
-  const error = value == null ? null : (refusal ?? typedNameError(value));
+  const error = quietWhenEmpty && value === "" ? null : (refusal ?? typedNameError(value));
   return (
     <div className="flex w-full flex-col gap-1 text-left">
       <label htmlFor={id} className="font-semibold">
         {label}
       </label>
       <div className="flex gap-2">
-        {value == null ? (
-          <span data-testid="name-placeholder" className="inline-block h-11 flex-1 animate-pulse rounded-xl bg-peach-100" />
-        ) : (
-          <input
-            id={id}
-            type="text"
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            autoComplete="off"
-            autoCapitalize="words"
-            spellCheck={false}
-            aria-invalid={error !== null}
-            aria-describedby={`${id}-hint`}
-            className="min-h-11 min-w-0 flex-1 rounded-xl border-2 border-peach-100 bg-white px-3 text-lg font-semibold text-peach-600 focus:border-peach-600"
-          />
-        )}
+        <input
+          id={id}
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          autoComplete="off"
+          autoCapitalize="words"
+          spellCheck={false}
+          aria-invalid={error !== null}
+          aria-describedby={`${id}-hint`}
+          className="min-h-11 min-w-0 flex-1 rounded-xl border-2 border-peach-100 bg-white px-3 text-lg font-semibold text-peach-600 focus:border-peach-600"
+        />
         {onDice && (
           <button
             type="button"

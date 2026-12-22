@@ -26,10 +26,11 @@ skills, and your name and picture.
 
 ## Profile
 
-- **BAG-6** Profile starts with a character card: your portrait (96 points), your name, "Level N"
+- **BAG-6** Profile starts with a character card: your portrait (96 points) and your name, each with a
+  pencil (ACCOUNT-6), "Level N"
   and the skill levels to the next (PLAYER-15). The farm's name and day count are on the farm page
   (FARMUI-1).
-- **BAG-7** Under the card: your skills (SKILL), then the name and picture editor (ACCOUNT-6).
+- **BAG-7** Under the card: your skills (SKILL), the last thing on the page.
 
 ## Ideas / not now
 

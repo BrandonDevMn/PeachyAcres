@@ -26,7 +26,6 @@ import CalendarScreen from "./components/CalendarScreen";
 import MailboxScreen from "./components/MailboxScreen";
 import FieldScreen, { rememberField } from "./components/FieldScreen";
 import PlotsScreen from "./components/PlotsScreen";
-import FarmEditSheet from "./components/FarmEditSheet";
 import CowShop, { CHICKENS } from "./components/CowShop";
 import { AdminLogScreen, AdminPlayerScreen, AdminScreen } from "./components/AdminScreens";
 import CarpenterScreen from "./components/CarpenterScreen";
@@ -47,7 +46,7 @@ import CharacterScreen from "./components/CharacterScreen";
 import FarmScreen from "./components/FarmScreen";
 import InfoScreen from "./components/InfoScreen";
 import InventoryGrid from "./components/InventoryGrid";
-import ProfileScreen from "./components/ProfileScreen";
+import { CharacterCard, FarmCard } from "./components/ProfileCards";
 import SettingsScreen from "./components/SettingsScreen";
 import AppShell, { type LauncherSection, type MenuBar } from "./components/AppShell";
 import InstallGate from "./components/InstallGate";
@@ -124,7 +123,6 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [guildPick, setGuildPick] = useState<{ id: string; name: string } | null>(null);
   const [memberPick, setMemberPick] = useState<{ id: string; name: string } | null>(null);
   // docs/design/player.md: the farm's editor, from the banner.
-  const [editingFarm, setEditingFarm] = useState(false);
   // docs/design/account.md: other farmers to go back to from a new one's setup.
   const [canGoBack, setCanGoBack] = useState(false);
   // docs/ux/app-shell.md: one page at a time, starting at the empty launcher (SHELL-15); Back goes
@@ -659,25 +657,21 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             </section>
           ) : page === "profile" ? (
             <>
-              {/* BAG-6: the character card. */}
-              <div data-testid="character-card" className="flex items-center gap-4 rounded-2xl bg-card p-4 shadow-sm">
-                <img src={characterIcon(player!.iconId)} alt="" width={96} height={96} className="h-24 w-24 shrink-0 rounded-2xl bg-peach-100" />
-                <div className="min-w-0 flex flex-col gap-1">
-                  <p className="truncate font-rounded text-xl font-bold">{player!.userName}</p>
-                  {player!.level !== undefined && (
-                    // docs/design/player.md: the character level and the way to the next.
-                    <p data-testid="character-level" className="text-sm">
-                      <span className="font-semibold">Level {player!.level}</span>
-                      {player!.levelProgress && (
-                        <span className="text-bark/70">
-                          {" · "}
-                          {plural(player!.levelProgress.next - player!.levelProgress.sum, "more skill level", "more skill levels")} to level {player!.level + 1}
-                        </span>
-                      )}
-                    </p>
-                  )}
-                </div>
-              </div>
+              {/* BAG-6, ACCOUNT-6: the character card, with its pencils. */}
+              <CharacterCard player={player!} onSaved={setPlayer} onOffline={goOffline}>
+                {player!.level !== undefined && (
+                  // docs/design/player.md: the character level and the way to the next.
+                  <p data-testid="character-level" className="text-sm">
+                    <span className="font-semibold">Level {player!.level}</span>
+                    {player!.levelProgress && (
+                      <span className="text-bark/70">
+                        {" · "}
+                        {plural(player!.levelProgress.next - player!.levelProgress.sum, "more skill level", "more skill levels")} to level {player!.level + 1}
+                      </span>
+                    )}
+                  </p>
+                )}
+              </CharacterCard>
               {skills && (
                 // docs/design/skills.md: each skill's level, XP and chance.
                 <section aria-labelledby="skills-title" className="rounded-2xl bg-card p-3 shadow-sm">
@@ -717,8 +711,6 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                   </ul>
                 </section>
               )}
-              {/* BAG-7, ACCOUNT-6: the name and picture editor. */}
-              <ProfileScreen player={player!} onSaved={setPlayer} onOffline={goOffline} />
             </>
           ) : page === "pond" || page === "tunnel" || page === "woodland" ? (
             <ActivityScreen
@@ -952,8 +944,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             />
           ) : page === "farm" ? (
             <>
-              <button type="button" aria-label="Edit your farm" onClick={() => setEditingFarm(true)} className="min-h-11 w-full rounded-xl bg-peach-600 px-6 font-semibold text-white">Edit farm</button>
-              {editingFarm && farm && <FarmEditSheet farm={farm} onSaved={setFarm} onClosed={() => setEditingFarm(false)} onOffline={goOffline} />}
+              {farm && <FarmCard farm={farm} onSaved={setFarm} onOffline={goOffline} />}
               <ul aria-label="Farm stats" className="flex flex-col gap-2 rounded-2xl bg-card p-4 shadow-sm">
                 {farmStatLines(farmStats, player!.date).map((line) => (
                   <li key={line.id} data-testid={`farm-stat-${line.id}`} className="flex items-center gap-3">

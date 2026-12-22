@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { readdirSync } from "node:fs";
 import path from "node:path";
@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { FARM_ICONS } from "@shared/farm-icons";
 import { getFarm, saveFarm, suggestFarmName } from "../src/api";
 import App from "../src/App";
+import { openName, openPicture, pickPicture, typeName } from "./helpers/editCard";
 
 // Covers docs/design/player.md (browser side).
 // Name rules and server checks are in backend/tests/game/farm.test.ts and routes/farm-setup.test.ts.
@@ -75,8 +76,8 @@ describe("PLAYER-1: who sees the farm screen", () => {
   it("follows straight on from creating the character", async () => {
     fakeServer({ character: null, farm: null, names: ["Bramble Farm"] });
     render(<App />);
-    await screen.findByDisplayValue("CozyOtter7");
-    await userEvent.click(screen.getByRole("button", { name: "Fox" }));
+    await typeName("CozyOtter7");
+    await pickPicture("Fox");
     await userEvent.click(screen.getByRole("button", { name: "Start farming" }));
     expect(await screen.findByRole("heading", { name: "Choose your farm" })).toBeInTheDocument();
   });
@@ -86,6 +87,8 @@ describe("PLAYER-6: New name", () => {
   it("shows the server's name and another on each tap", async () => {
     fakeServer({ character: CHARACTER, farm: null, names: ["Bramble Farm", "Juniper Ranch"] });
     render(<App />);
+    await openName();
+    await userEvent.click(screen.getByRole("button", { name: "Suggest a farm name" }));
     expect(await screen.findByDisplayValue("Bramble Farm")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Suggest a farm name" }));
     expect(await screen.findByDisplayValue("Juniper Ranch")).toBeInTheDocument();
@@ -93,18 +96,17 @@ describe("PLAYER-6: New name", () => {
 });
 
 describe("PLAYER-2: farm pictures", () => {
-  it("shows the 4 with their names, and Move in waits for a pick", async () => {
-    fakeServer({ character: CHARACTER, farm: null, names: ["Bramble Farm"] });
+  it("shows the 4 with their names, and Move in waits for a picture and a name", async () => {
+    fakeServer({ character: CHARACTER, farm: null, names: [] });
     render(<App />);
-    await screen.findByDisplayValue("Bramble Farm");
-    const grid = screen.getByRole("list", { name: "Pick your farm" });
-    const buttons = within(grid).getAllByRole("button");
+    const popup = await openPicture();
+    const buttons = within(within(popup).getByRole("list", { name: "Pictures" })).getAllByRole("button");
     expect(buttons.map((b) => b.textContent)).toEqual(["Cottage", "Tech dome", "Swamp hut", "Desert oasis"]);
+    await userEvent.click(within(popup).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await pickPicture("Swamp hut");
     expect(moveIn()).toBeDisabled();
-    await userEvent.click(within(grid).getByRole("button", { name: "Swamp hut" }));
-    expect(within(grid).getByRole("button", { name: "Swamp hut" })).toHaveAttribute("aria-pressed", "true");
-    expect(within(grid).getByRole("button", { name: "Swamp hut" }).className).toContain("ring-4");
-    expect(within(grid).getByRole("button", { name: "Cottage" })).toHaveAttribute("aria-pressed", "false");
+    await typeName("Bramble Farm");
     expect(moveIn()).toBeEnabled();
   });
 
@@ -118,8 +120,8 @@ describe("PLAYER-2: Move in", () => {
   it("saves the name and picture, then opens the game", async () => {
     const fetchMock = fakeServer({ character: CHARACTER, farm: null, names: ["Bramble Farm"] });
     render(<App />);
-    await screen.findByDisplayValue("Bramble Farm");
-    await userEvent.click(screen.getByRole("button", { name: "Desert oasis" }));
+    await typeName("Bramble Farm");
+    await pickPicture("Desert oasis");
     await userEvent.click(moveIn());
     expect(await screen.findByTestId("launcher-arrow")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
@@ -133,14 +135,15 @@ describe("failures go to the offline screen", () => {
   it("when no name can be fetched", async () => {
     fakeServer({ character: CHARACTER, farm: null, names: [], nameStatus: 500 });
     render(<App />);
+    await userEvent.click(within(await openName()).getByRole("button", { name: "Suggest a farm name" }));
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
   });
 
   it("when saving fails", async () => {
     fakeServer({ character: CHARACTER, farm: null, names: ["Bramble Farm"], saveStatus: 409 });
     render(<App />);
-    await screen.findByDisplayValue("Bramble Farm");
-    await userEvent.click(screen.getByRole("button", { name: "Cottage" }));
+    await typeName("Bramble Farm");
+    await pickPicture("Cottage");
     await userEvent.click(moveIn());
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
   });
@@ -150,7 +153,7 @@ describe("FE-11: tap targets", () => {
   it("every button is at least 44 x 44 points", async () => {
     fakeServer({ character: CHARACTER, farm: null, names: ["Bramble Farm"] });
     render(<App />);
-    await screen.findByDisplayValue("Bramble Farm");
+    await openPicture();
     for (const b of screen.getAllByRole("button")) {
       expect(b.className, b.textContent ?? "").toContain("min-h-11");
       expect(b.className).toContain("min-w-11");

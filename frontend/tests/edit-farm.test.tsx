@@ -2,9 +2,9 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
-import FarmEditSheet from "../src/components/FarmEditSheet";
-import ProfileScreen from "../src/components/ProfileScreen";
+import { FarmCard } from "../src/components/ProfileCards";
 import { plotsOf } from "./helpers/fakePlots";
+import { openName, pickPicture, typeName } from "./helpers/editCard";
 import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/player.md.
@@ -33,72 +33,49 @@ function server(patch: () => Response | Promise<Response> = () => Response.json(
   return fetch;
 }
 
-describe("PLAYER-8: edit your farm from the Farm page", () => {
-  it("the farm action opens the editor; Save changes the name and picture everywhere", async () => {
-    const fetch = server();
+describe("PLAYER-8, FARMUI-8: your farm's card on the Farm page", () => {
+  it("its two pencils change the picture and the name everywhere", async () => {
+    let farm = FARM;
+    const fetch = server(() => Response.json({ farm }));
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     await openPlace("Farm");
-    const banner = screen.getByRole("button", { name: "Edit your farm" });
-    expect(banner).toHaveTextContent("Edit farm");
-    await userEvent.click(banner);
-
-    const sheet = screen.getByRole("dialog", { name: "Edit your farm" });
-    expect(within(sheet).getByLabelText("Your farm's name")).toHaveValue("Bramble Farm");
-    expect(within(sheet).getByRole("button", { name: "Cottage" })).toHaveAttribute("aria-pressed", "true");
-    expect(within(sheet).getByRole("button", { name: "Save" })).toBeDisabled();
-    await userEvent.clear(within(sheet).getByLabelText("Your farm's name"));
-    await userEvent.type(within(sheet).getByLabelText("Your farm's name"), "Cloud Nine");
-    await userEvent.click(within(sheet).getByRole("button", { name: "Swamp hut" }));
-    await userEvent.click(within(sheet).getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(fetch).toHaveBeenCalledWith("/api/v1/me/farm", expect.objectContaining({ method: "PATCH", body: JSON.stringify({ name: "Cloud Nine", iconId: "swamp-hut" }) }));
+    expect(screen.queryByText("Edit farm")).not.toBeInTheDocument();
+    expect(within(screen.getByTestId("farm-card")).getAllByTestId("edit-pencil")).toHaveLength(2);
+    farm = { name: "Bramble Farm", iconId: "swamp-hut" };
+    await pickPicture("Swamp hut", "Change your farm's picture");
+    expect(await screen.findByRole("status")).toHaveTextContent("Saved.");
+    farm = { name: "Cloud Nine", iconId: "swamp-hut" };
+    await typeName("Cloud Nine", "Change your farm's name");
+    const sent = fetch.mock.calls.filter(([, init]) => init?.method === "PATCH").map(([, init]) => JSON.parse(String(init!.body)));
+    expect(sent).toEqual([{ name: "Bramble Farm", iconId: "swamp-hut" }, { name: "Cloud Nine", iconId: "swamp-hut" }]);
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Cloud Nine" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Open places" }));
     const farmTile = within(screen.getByRole("dialog", { name: "Places" })).getByRole("button", { name: "Farm" });
     expect(farmTile.querySelector("img")?.getAttribute("src")).toBe("/icons/farm-swamp-hut.png");
   });
 
-  it("Cancel changes nothing; the dice fills a suggestion", async () => {
-    const fetch = server();
-    const saved = vi.fn();
-    const closed = vi.fn();
-    render(<FarmEditSheet farm={FARM} onSaved={saved} onClosed={closed} onOffline={() => {}} />);
-    await userEvent.click(screen.getByRole("button", { name: "Suggest a farm name" }));
-    expect(await screen.findByDisplayValue("Wren Hollow")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(closed).toHaveBeenCalled());
-    expect(saved).not.toHaveBeenCalled();
-    expect(fetch).not.toHaveBeenCalledWith("/api/v1/me/farm", expect.objectContaining({ method: "PATCH" }));
-  });
-
-  it("a taken name says so; a failure goes offline", async () => {
-    server(() => Response.json({ error: { code: "name_taken", message: "That name is taken" } }, { status: 409 }));
-    const first = render(<FarmEditSheet farm={FARM} onSaved={() => {}} onClosed={() => {}} onOffline={() => {}} />);
-    await userEvent.type(first.getByLabelText("Your farm's name"), "s");
-    await userEvent.click(first.getByRole("button", { name: "Save" }));
-    expect(await first.findByRole("alert")).toHaveTextContent("That name is taken");
-    expect(first.getByRole("button", { name: "Save" })).toBeDisabled();
-    first.unmount();
-
+  it("the dice fills a suggestion; a taken name says so; a failure goes offline", async () => {
     const offline = vi.fn();
-    server(() => new Response("", { status: 500 }));
-    render(<FarmEditSheet farm={FARM} onSaved={() => {}} onClosed={() => {}} onOffline={offline} />);
-    await userEvent.type(screen.getByLabelText("Your farm's name"), "s");
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    let answer = () => Response.json({ error: { code: "name_taken", message: "That name is taken" } }, { status: 409 });
+    server(() => answer());
+    render(<FarmCard farm={FARM} onSaved={() => {}} onOffline={offline} />);
+    const popup = await openName("Change your farm's name");
+    await userEvent.click(within(popup).getByRole("button", { name: "Suggest a farm name" }));
+    expect(await screen.findByDisplayValue("Wren Hollow")).toBeInTheDocument();
+    await userEvent.click(within(popup).getByRole("button", { name: "Save" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("That name is taken");
+    answer = () => new Response("", { status: 500 });
+    await userEvent.type(within(popup).getByLabelText("Your farm's name"), "s");
+    await userEvent.click(within(popup).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(offline).toHaveBeenCalled());
   });
 
   it("a failed suggestion goes offline", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 500 })));
     const offline = vi.fn();
-    render(<FarmEditSheet farm={FARM} onSaved={() => {}} onClosed={() => {}} onOffline={offline} />);
-    await userEvent.click(screen.getByRole("button", { name: "Suggest a farm name" }));
+    render(<FarmCard farm={FARM} onSaved={() => {}} onOffline={offline} />);
+    await userEvent.click(within(await openName("Change your farm's name")).getByRole("button", { name: "Suggest a farm name" }));
     await waitFor(() => expect(offline).toHaveBeenCalled());
-  });
-
-  it("Profile no longer has the farm's name", () => {
-    render(<ProfileScreen player={{ userName: "SunnyPeach42", iconId: "fox" }} onSaved={() => {}} onOffline={() => {}} />);
-    expect(screen.queryByLabelText("Your farm's name")).not.toBeInTheDocument();
   });
 });

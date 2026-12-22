@@ -74,13 +74,12 @@ describe("SHELL-2: the menu top bar", () => {
 describe("SHELL-12: screens before the game keep the plain bar", () => {
   it.each([
     ["sign-in", { signedIn: false }, "Create my farm"],
-    ["character creation", { character: null }, "CozyOtter7"],
-    ["farm setup", { farm: null }, "Juniper Ranch"],
+    ["character creation", { character: null }, "Create your character"],
+    ["farm setup", { farm: null }, "Choose your farm"],
   ] as const)("%s", async (_name, opts, waitFor) => {
     fakeServer(opts);
     render(<App />);
-    // docs/design/player.md: a suggested name is in a text box.
-    await (_name === "sign-in" ? screen.findByText(waitFor) : screen.findByDisplayValue(waitFor));
+    await screen.findByText(waitFor);
     const bar = screen.getByRole("banner");
     // docs/ux/design-system.md: sign-in has the big wordmark instead of the small title.
     if (_name === "sign-in") expect(within(bar).queryByRole("heading")).not.toBeInTheDocument();

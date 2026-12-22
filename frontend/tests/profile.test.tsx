@@ -1,8 +1,9 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { updateCharacter } from "../src/api";
 import App from "../src/App";
+import { openName, openPicture, pickPicture } from "./helpers/editCard";
 import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/account.md (browser side). The server's checks are in
@@ -45,8 +46,7 @@ function fakeServer(server: Server) {
 afterEach(() => vi.unstubAllGlobals());
 
 const bar = () => screen.getByRole("banner");
-const save = () => screen.getByRole("button", { name: "Save changes" });
-const grid = () => screen.getByRole("list", { name: "Pick your icon" });
+const card = () => screen.getByTestId("character-card");
 
 async function onYourPage(server: Server) {
   const fetchMock = fakeServer(server);
@@ -60,84 +60,87 @@ const inProfile = onYourPage;
 
 const ME = () => ({ character: { userName: "SunnyPeach42", iconId: "fox" }, names: ["MossyBadger817", "TidyTulip5"] });
 
-describe("BAG-6, BAG-7: Profile", () => {
-  it("the character card, then the skills, then the name and picture editor", async () => {
+describe("BAG-6, BAG-7, ACCOUNT-6: Profile", () => {
+  it("the card has the picture and the name, each with a pencil; the long grid and Save changes are gone", async () => {
     await onYourPage(ME());
-    const card = screen.getByTestId("character-card");
-    expect(card).toHaveTextContent("SunnyPeach42");
-    expect(card.querySelector("img")?.getAttribute("src")).toBe("/icons/character-fox.png");
-    const name = screen.getByLabelText("Your name");
-    expect(card.compareDocumentPosition(name)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(screen.queryByText("More coming soon.")).not.toBeInTheDocument();
-    expect(screen.queryByRole("list", { name: "Your things" })).not.toBeInTheDocument();
-  });
-});
-
-describe("ACCOUNT-6: the Profile menu", () => {
-  it("shows your name, your icon outlined, and a disabled Save changes", async () => {
-    await inProfile(ME());
     expect(within(bar()).getByRole("heading", { name: "Profile" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Your name")).toHaveValue("SunnyPeach42");
-    expect(within(grid()).getAllByRole("button")).toHaveLength(21);
-    expect(within(grid()).getByRole("button", { name: "Fox" })).toHaveAttribute("aria-pressed", "true");
-    expect(save()).toBeDisabled();
-    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument(); // SHELL-6
+    expect(card()).toHaveTextContent("SunnyPeach42");
+    expect(card().querySelector("img")).toHaveAttribute("src", "/icons/character-fox.png");
+    expect(within(card()).getAllByTestId("edit-pencil")).toHaveLength(2);
+    expect(screen.queryByLabelText("Your name")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Ghost" })).not.toBeInTheDocument();
   });
 
-  it("New name enables Save changes; picking your own icon again does not", async () => {
+  it("PLAYER-16: the picture's popup starts on yours, and Save waits for another", async () => {
     await inProfile(ME());
-    await userEvent.click(within(grid()).getByRole("button", { name: "Fox" }));
-    expect(save()).toBeDisabled();
-    await userEvent.click(screen.getByRole("button", { name: "Suggest a name" }));
-    expect(await screen.findByDisplayValue("MossyBadger817")).toBeInTheDocument();
-    expect(save()).toBeEnabled();
-  });
-
-  it("picking another icon enables Save changes", async () => {
-    await inProfile(ME());
-    await userEvent.click(within(grid()).getByRole("button", { name: "Ghost" }));
-    expect(within(grid()).getByRole("button", { name: "Ghost" })).toHaveAttribute("aria-pressed", "true");
-    expect(within(grid()).getByRole("button", { name: "Fox" })).toHaveAttribute("aria-pressed", "false");
-    expect(save()).toBeEnabled();
+    const popup = await openPicture("Change your picture");
+    expect(within(popup).getByRole("button", { name: "Fox" })).toHaveAttribute("aria-pressed", "true");
+    const save = within(popup).getByRole("button", { name: "Save" });
+    expect(save).toBeDisabled();
+    await userEvent.click(within(popup).getByRole("button", { name: "Ghost" }));
+    expect(save).toBeEnabled();
+    await userEvent.click(within(popup).getByRole("button", { name: "Fox" }));
+    expect(save).toBeDisabled();
   });
 });
 
 describe("ACCOUNT-7: saving", () => {
-  it("sends the change, says Saved., and the top bar updates", async () => {
+  it("each popup saves only its own change, says Saved., and the card follows", async () => {
     const fetchMock = await inProfile(ME());
-    await userEvent.click(screen.getByRole("button", { name: "Suggest a name" }));
-    await screen.findByDisplayValue("MossyBadger817");
-    await userEvent.click(within(grid()).getByRole("button", { name: "Frog" }));
-    await userEvent.click(save());
+    const sent = () => fetchMock.mock.calls.filter(([, init]) => init?.method === "PATCH").map(([, init]) => JSON.parse(String(init!.body)));
+    await pickPicture("Frog", "Change your picture");
     expect(await screen.findByRole("status")).toHaveTextContent("Saved.");
-    expect(fetchMock).toHaveBeenCalledWith(
-      "/api/v1/me/character",
-      expect.objectContaining({ method: "PATCH", body: JSON.stringify({ userName: "MossyBadger817", iconId: "frog" }) }),
-    );
-    expect(save()).toBeDisabled();
-    // BAG-6: the card above shows the new name and picture.
-    expect(screen.getByTestId("character-card")).toHaveTextContent("MossyBadger817");
-    expect(screen.getByTestId("character-card").querySelector("img")!.getAttribute("src")).toBe("/icons/character-frog.png");
+    expect(card().querySelector("img")).toHaveAttribute("src", "/icons/character-frog.png");
+    const popup = await openName("Change your name");
+    expect(within(popup).getByLabelText("Your name")).toHaveValue("SunnyPeach42");
+    expect(within(popup).getByRole("button", { name: "Save" })).toBeDisabled();
+    await userEvent.click(within(popup).getByRole("button", { name: "Suggest a name" }));
+    await screen.findByDisplayValue("MossyBadger817");
+    await userEvent.click(within(popup).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(card()).toHaveTextContent("MossyBadger817"));
+    expect(sent()).toEqual([{ userName: "SunnyPeach42", iconId: "frog" }, { userName: "MossyBadger817", iconId: "frog" }]);
+  });
+
+  it("Cancel, Escape and a tap outside save nothing", async () => {
+    const fetchMock = await inProfile(ME());
+    const close = [
+      async () => userEvent.click(screen.getByRole("button", { name: "Cancel" })),
+      async () => userEvent.keyboard("{Escape}"),
+      async () => userEvent.click(screen.getByTestId("dialog-backdrop")),
+    ];
+    for (const shut of close) {
+      const popup = await openName("Change your name");
+      await userEvent.type(within(popup).getByLabelText("Your name"), "9");
+      await shut();
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    }
+    expect(card()).toHaveTextContent("SunnyPeach42");
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === "PATCH")).toBe(false);
   });
 });
 
-describe("ACCOUNT-8: a name someone else has", () => {
-  it("says so and keeps your name; Save waits until it changes", async () => {
+describe("ACCOUNT-8, PLAYER-5: a name someone else has", () => {
+  it("says so in the popup, which stays open; Save waits until it changes", async () => {
     await inProfile({ ...ME(), patchStatus: 409, takenSuggestion: "JollyRobin12" });
-    await userEvent.click(screen.getByRole("button", { name: "Suggest a name" }));
-    await screen.findByDisplayValue("MossyBadger817");
-    await userEvent.click(save());
+    const popup = await openName("Change your name");
+    const box = within(popup).getByLabelText("Your name");
+    const save = within(popup).getByRole("button", { name: "Save" });
+    await userEvent.type(box, "s");
+    await userEvent.click(save);
     expect(await screen.findByRole("alert")).toHaveTextContent("That name is taken");
-    expect(screen.getByLabelText("Your name")).toHaveValue("MossyBadger817");
-    expect(save()).toBeDisabled();
-    await userEvent.type(screen.getByLabelText("Your name"), "9");
-    expect(save()).toBeEnabled();
+    expect(box).toHaveValue("SunnyPeach42s");
+    expect(save).toBeDisabled();
+    expect(card()).toHaveTextContent("SunnyPeach42");
+    await userEvent.type(box, "9");
+    expect(save).toBeEnabled();
   });
 
   it("other failures go to the offline screen", async () => {
     await inProfile({ ...ME(), patchStatus: 500 });
-    await userEvent.click(within(grid()).getByRole("button", { name: "Ghost" }));
-    await userEvent.click(save());
+    const popup = await openPicture("Change your picture");
+    await userEvent.click(within(popup).getByRole("button", { name: "Ghost" }));
+    await userEvent.click(within(popup).getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
   });
 });
@@ -145,6 +148,7 @@ describe("ACCOUNT-8: a name someone else has", () => {
 describe("FE-11: tap targets", () => {
   it("every button is at least 44 x 44 points", async () => {
     await inProfile(ME());
+    await openName("Change your name");
     for (const b of screen.getAllByRole("button")) {
       expect(b.className, b.getAttribute("aria-label") ?? b.textContent ?? "").toContain("min-h-11");
     }

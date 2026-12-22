@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { readdirSync } from "node:fs";
 import path from "node:path";
@@ -7,6 +7,7 @@ import { ICON_IDS } from "@shared/icons";
 import { getCharacter, saveCharacter, suggestName } from "../src/api";
 import App from "../src/App";
 import { iconLabel } from "../src/components/CharacterScreen";
+import { openName, openPicture, pickPicture, typeName } from "./helpers/editCard";
 
 // Covers docs/design/player.md (browser side).
 // Name rules and the server checks are in backend/tests/game and backend/tests/routes.
@@ -69,33 +70,55 @@ describe("PLAYER-1: who sees the character screen", () => {
 });
 
 describe("PLAYER-6: the dice suggests a name into the text box", () => {
-  it("shows the server's suggestion and a new one on each tap", async () => {
+  it("shows a suggestion, and a new one on each tap", async () => {
     fakeServer({ character: null, names: ["CozyOtter7", "MossyBadger817"] });
     render(<App />);
-    expect(await screen.findByDisplayValue("CozyOtter7")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Suggest a name" }));
-    expect(await screen.findByDisplayValue("MossyBadger817")).toBeInTheDocument();
+    const popup = await openName();
+    for (const name of ["CozyOtter7", "MossyBadger817"]) {
+      await userEvent.click(within(popup).getByRole("button", { name: "Suggest a name" }));
+      expect(await screen.findByDisplayValue(name)).toBeInTheDocument();
+    }
   });
 });
 
 describe("PLAYER-2: icons", () => {
-  it("shows all 21, and Start farming waits for a pick", async () => {
-    fakeServer({ character: null, names: ["CozyOtter7"] });
+  it("PLAYER-16: an empty card at first; Start farming waits for both a picture and a name", async () => {
+    fakeServer({ character: null, names: [] });
     render(<App />);
-    await screen.findByDisplayValue("CozyOtter7");
-    const grid = screen.getByRole("list", { name: "Pick your icon" });
-    const icons = within(grid).getAllByRole("button");
-    expect(icons).toHaveLength(21);
+    const card = await screen.findByTestId("setup-card");
+    expect(card).toHaveTextContent(/Choose a picture.*Choose a name/);
+    expect(within(card).getAllByTestId("edit-pencil")).toHaveLength(2);
     expect(startButton()).toBeDisabled();
+    const popup = await openPicture();
+    const icons = within(within(popup).getByRole("list", { name: "Pictures" })).getAllByRole("button");
+    expect(icons).toHaveLength(21);
     for (const b of icons) expect(b).toHaveAttribute("aria-pressed", "false");
-
-    await userEvent.click(within(grid).getByRole("button", { name: "Plague doctor" }));
-    expect(within(grid).getByRole("button", { name: "Plague doctor" })).toHaveAttribute("aria-pressed", "true");
-    expect(within(grid).getByRole("button", { name: "Plague doctor" }).className).toContain("ring-4");
+    const save = within(popup).getByRole("button", { name: "Save" });
+    expect(save).toBeDisabled();
+    const doctor = within(popup).getByRole("button", { name: "Plague doctor" });
+    await userEvent.click(doctor);
+    expect(doctor).toHaveAttribute("aria-pressed", "true");
+    expect(doctor.className).toContain("ring-4");
+    await userEvent.click(save);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(card.querySelector("img")).toHaveAttribute("src", "/icons/character-plague-doctor.png");
+    expect(startButton()).toBeDisabled();
+    await typeName("CozyOtter7");
+    expect(card).toHaveTextContent("CozyOtter7");
     expect(startButton()).toBeEnabled();
+  });
 
-    await userEvent.click(within(grid).getByRole("button", { name: "Fox" }));
-    expect(within(grid).getByRole("button", { name: "Plague doctor" })).toHaveAttribute("aria-pressed", "false");
+  it("PLAYER-16: Cancel changes nothing, and both can be changed again before the end", async () => {
+    fakeServer({ character: null, names: [] });
+    render(<App />);
+    await pickPicture("Fox");
+    const popup = await openPicture("Change your picture");
+    await userEvent.click(within(popup).getByRole("button", { name: "Ghost" }));
+    await userEvent.click(within(popup).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByTestId("setup-card").querySelector("img")).toHaveAttribute("src", "/icons/character-fox.png");
+    await pickPicture("Frog", "Change your picture");
+    expect(screen.getByTestId("setup-card").querySelector("img")).toHaveAttribute("src", "/icons/character-frog.png");
   });
 
   it("has a pixel icon in public/icons for every character icon id, and no others (docs/ux/design-system.md)", () => {
@@ -113,8 +136,8 @@ describe("PLAYER-2: Start farming", () => {
   it("saves the name and icon, then opens the game", async () => {
     const fetchMock = fakeServer({ character: null, names: ["CozyOtter7"] });
     render(<App />);
-    await screen.findByDisplayValue("CozyOtter7");
-    await userEvent.click(screen.getByRole("button", { name: "Frog" }));
+    await typeName("CozyOtter7");
+    await pickPicture("Frog");
     await userEvent.click(startButton());
     expect(await screen.findByTestId("launcher-arrow")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
@@ -128,15 +151,21 @@ describe("PLAYER-5: a name someone else has", () => {
   it("says so, keeps the name and icon, and saves once the name changes", async () => {
     fakeServer({ character: null, names: ["CozyOtter7"], saveStatus: 409, takenSuggestion: "JollyRobin12" });
     render(<App />);
-    await screen.findByDisplayValue("CozyOtter7");
-    await userEvent.click(screen.getByRole("button", { name: "Frog" }));
+    await typeName("CozyOtter7");
+    await pickPicture("Frog");
     await userEvent.click(startButton());
     expect(await screen.findByRole("alert")).toHaveTextContent("That name is taken");
-    expect(screen.getByLabelText("Your name")).toHaveValue("CozyOtter7");
-    expect(screen.getByRole("button", { name: "Frog" })).toHaveAttribute("aria-pressed", "true");
+    const popup = screen.getByRole("dialog", { name: "Change your name" });
+    expect(within(popup).getByLabelText("Your name")).toHaveValue("CozyOtter7");
+    expect(within(popup).getByText("Tap the dice for a free one.")).toBeInTheDocument();
+    // Closing it leaves the words on the page, and the button off until the name changes.
+    await userEvent.click(within(popup).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByRole("alert")).toHaveTextContent("That name is taken");
     expect(startButton()).toBeDisabled();
-    await userEvent.type(screen.getByLabelText("Your name"), "8");
+    await typeName("CozyOtter78", "Change your name");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByTestId("setup-card").querySelector("img")).toHaveAttribute("src", "/icons/character-frog.png");
     await userEvent.click(startButton());
     expect(await screen.findByTestId("launcher-arrow")).toBeInTheDocument();
   });
@@ -146,14 +175,15 @@ describe("failures go to the offline screen", () => {
   it("when no name can be fetched", async () => {
     fakeServer({ character: null, names: [], nameStatus: 503 });
     render(<App />);
+    await userEvent.click(within(await openName()).getByRole("button", { name: "Suggest a name" }));
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
   });
 
   it("when saving fails for another reason", async () => {
     fakeServer({ character: null, names: ["CozyOtter7"], saveStatus: 500 });
     render(<App />);
-    await screen.findByDisplayValue("CozyOtter7");
-    await userEvent.click(screen.getByRole("button", { name: "Frog" }));
+    await typeName("CozyOtter7");
+    await pickPicture("Frog");
     await userEvent.click(startButton());
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
   });
@@ -163,7 +193,7 @@ describe("FE-11: tap targets", () => {
   it("every button on the screen is at least 44 x 44 points", async () => {
     fakeServer({ character: null, names: ["CozyOtter7"] });
     render(<App />);
-    await screen.findByDisplayValue("CozyOtter7");
+    await openPicture();
     for (const b of screen.getAllByRole("button")) {
       expect(b.className, b.getAttribute("aria-label") ?? b.textContent ?? "").toContain("min-h-11");
       expect(b.className).toContain("min-w-11");

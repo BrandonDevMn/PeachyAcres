@@ -1,6 +1,6 @@
 # Account
 
-Rule prefix: `ACCOUNT` · Code: `frontend/src/components/SignInScreen.tsx`, `ProfileScreen.tsx`,
+Rule prefix: `ACCOUNT` · Code: `frontend/src/components/SignInScreen.tsx`, `ProfileCards.tsx`,
 `SettingsScreen.tsx`, `FarmerPicker.tsx`, `InfoScreen.tsx`, `frontend/src/share.ts`, `backend/src/routes/account.ts`, `routes/farmers.ts`,
 `routes/character.ts` · Server side of sign-in: [tech/backend.md](../tech/backend.md) (BE-19 to
 BE-23) · Screens: [ux/onboarding.md](../ux/onboarding.md)
@@ -25,13 +25,13 @@ picture, switch farmers, log out, see build details, delete a farmer, and share 
 
 ## Profile
 
-- **ACCOUNT-6** Profile (the launcher's Profile tile, under the character card and skills) shows the name in a name field (PLAYER rules,
-  with a dice for a suggestion) and the character pictures with the current one outlined. "Save
-  changes" stays disabled until something differs from what's saved.
-- **ACCOUNT-7** Saving changes the name, the picture or both (keeping your own name is allowed),
-  says "Saved." and updates the page title. The old name is free for others at once.
-- **ACCOUNT-8** A name someone else has is refused (409 `name_taken` with a fresh suggestion);
-  the page says so, keeps your name, and Save waits until it changes. Nothing changes on the server.
+- **ACCOUNT-6** Profile (the launcher's Profile tile) has the character card with its two pencils
+  (PLAYER-16): your name (PLAYER rules, with a dice for a suggestion) and the character pictures.
+- **ACCOUNT-7** A popup's Save changes only that one thing, says "Saved." and updates the card. The old
+  name is free for others at once.
+- **ACCOUNT-8** A name someone else has is refused (409 `name_taken` with a fresh suggestion); the popup
+  stays open and says so, keeps what you typed, and Save waits until it changes. Nothing changes on the
+  server.
 
 ## Settings
 

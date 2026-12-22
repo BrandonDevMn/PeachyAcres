@@ -1,10 +1,11 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renameFarm, saveFarm } from "../src/api";
 import CharacterScreen from "../src/components/CharacterScreen";
 import FarmScreen from "../src/components/FarmScreen";
 import { typedNameError } from "../src/components/NameField";
+import { openName, pickPicture, typeName } from "./helpers/editCard";
 
 // Covers docs/design/player.md (browser side). The server checks the same rules.
 
@@ -23,48 +24,38 @@ function server(answers: Record<string, () => Response | Promise<Response>>) {
 }
 
 describe("PLAYER-4, PLAYER-7: typing a name", () => {
-  it("warns as you type; the hint asks for no real name; Start waits for a good name", async () => {
-    server({ "GET /api/v1/me/character/name-suggestion": () => Response.json({ userName: "CozyOtter7" }) });
+  it("warns as you type; the hint asks for no real name; Save waits for a good name", async () => {
+    server({});
     render(<CharacterScreen onDone={() => {}} onOffline={() => {}} />);
-    const box = await screen.findByDisplayValue("CozyOtter7");
-    expect(screen.getByText("Don't use your real name.")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Fox" }));
-    const start = screen.getByRole("button", { name: "Start farming" });
-    expect(start).toBeEnabled();
-
-    await userEvent.clear(box);
-    await userEvent.type(box, "Jo");
-    expect(screen.getByRole("alert")).toHaveTextContent("3 to 20 characters");
-    expect(box).toHaveAttribute("aria-invalid", "true");
-    expect(start).toBeDisabled();
-    await userEvent.type(box, "!");
-    expect(screen.getByRole("alert")).toHaveTextContent("Letters, numbers, spaces, - and ' only");
-    await userEvent.clear(box);
-    await userEvent.type(box, "Big Shit");
-    expect(screen.getByRole("alert")).toHaveTextContent("Please pick a different name");
+    const popup = await openName();
+    const box = within(popup).getByLabelText("Your name");
+    const save = within(popup).getByRole("button", { name: "Save" });
+    expect(within(popup).getByText("Don't use your real name.")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument(); // an empty box isn't a mistake yet
+    expect(save).toBeDisabled();
+    for (const [typed, why] of [["Jo", "3 to 20 characters"], ["Jo!", "Letters, numbers, spaces, - and ' only"], ["Big Shit", "Please pick a different name"]] as const) {
+      await userEvent.clear(box);
+      await userEvent.type(box, typed);
+      expect(screen.getByRole("alert")).toHaveTextContent(why);
+      expect(box).toHaveAttribute("aria-invalid", "true");
+      expect(save).toBeDisabled();
+    }
+    await userEvent.type(box, "{enter}");
+    expect(popup).toBeInTheDocument(); // Enter saves nothing bad either
     await userEvent.clear(box);
     await userEvent.type(box, "Zoë the Brave");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    expect(start).toBeEnabled();
-  });
-
-  it("the dice fills the box with a suggestion", async () => {
-    const names = ["CozyOtter7", "MossyBadger817"];
-    server({ "GET /api/v1/me/character/name-suggestion": () => Response.json({ userName: names.shift() }) });
-    render(<CharacterScreen onDone={() => {}} onOffline={() => {}} />);
-    await userEvent.type(await screen.findByDisplayValue("CozyOtter7"), " jr");
-    await userEvent.click(screen.getByRole("button", { name: "Suggest a name" }));
-    expect(await screen.findByDisplayValue("MossyBadger817")).toBeInTheDocument();
+    expect(save).toBeEnabled();
+    await userEvent.type(box, "{enter}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByTestId("setup-card")).toHaveTextContent("Zoë the Brave");
   });
 
   it("the server's refusal shows in the player's words", async () => {
-    server({
-      "GET /api/v1/me/character/name-suggestion": () => Response.json({ userName: "CozyOtter7" }),
-      "POST /api/v1/me/character": () => refuse("invalid_name", "Please pick a different name", 400),
-    });
+    server({ "POST /api/v1/me/character": () => refuse("invalid_name", "Please pick a different name", 400) });
     render(<CharacterScreen onDone={() => {}} onOffline={() => {}} />);
-    await screen.findByDisplayValue("CozyOtter7");
-    await userEvent.click(screen.getByRole("button", { name: "Fox" }));
+    await typeName("CozyOtter7");
+    await pickPicture("Fox");
     await userEvent.click(screen.getByRole("button", { name: "Start farming" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Please pick a different name");
   });
@@ -80,7 +71,6 @@ describe("PLAYER-5: farm names", () => {
     const done = vi.fn();
     let first = true;
     server({
-      "GET /api/v1/me/farm/name-suggestion": () => Response.json({ name: "Bramble Farm" }),
       "POST /api/v1/me/farm": () => {
         if (first) {
           first = false;
@@ -90,13 +80,15 @@ describe("PLAYER-5: farm names", () => {
       },
     });
     render(<FarmScreen onDone={done} onOffline={() => {}} />);
-    const box = await screen.findByDisplayValue("Bramble Farm");
-    await userEvent.click(screen.getByRole("button", { name: /Cottage/ }));
+    await typeName("Bramble Farm");
+    await pickPicture("Cottage");
     await userEvent.click(screen.getByRole("button", { name: "Move in" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("That name is taken");
     expect(screen.getByRole("button", { name: "Move in" })).toBeDisabled();
+    const box = within(screen.getByRole("dialog", { name: "Change your farm's name" })).getByLabelText("Your farm's name");
     await userEvent.clear(box);
-    await userEvent.type(box, "Cloud Nine");
+    await userEvent.type(box, "Cloud Nine{enter}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await userEvent.click(screen.getByRole("button", { name: "Move in" }));
     await waitFor(() => expect(done).toHaveBeenCalled());
   });

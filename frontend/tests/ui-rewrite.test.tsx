@@ -343,7 +343,7 @@ describe("FARMUI-1: the farm page", () => {
       "2 coops · 2 chickens",
       "1 dog",
     ]);
-    expect(screen.getByRole("button", { name: /Edit/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Change your farm's name" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Plots|Sleep|Mailbox/ })).not.toBeInTheDocument();
   });
 

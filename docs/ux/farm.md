@@ -1,7 +1,7 @@
 # Your Farm, Plots and fields
 
 Rule prefix: `FARMUI` · Code: `frontend/src/components/FieldScreen.tsx`, `PlotsScreen.tsx`,
-`FarmEditSheet.tsx`, the farm page in `src/App.tsx` · Game rules:
+`ProfileCards.tsx`, the farm page in `src/App.tsx` · Game rules:
 [design/farming.md](../design/farming.md) · Related UX:
 [animals.md](animals.md), [dogs.md](dogs.md), [mail.md](mail.md), [sleep.md](sleep.md)
 
@@ -34,7 +34,7 @@ actions when the page has them, the page's complete content, and an add or buy c
 
 - **FARMUI-7** The farm profile is titled with the farm's name. Its banner shows a farmer standing
   proudly beside the farmhouse. The banner is not itself a control.
-- **FARMUI-8** “Edit farm” appears below the banner and opens the existing name-and-picture editor.
+- **FARMUI-8** The farm's card is below the banner: its picture and name, each with a pencil (PLAYER-8).
   Below it are the farm stats: “Day {n} on the farm” (day count + 1), plots owned, barns and cows,
   coops and chickens, and dogs. A stat the game could not read is omitted.
 - **FARMUI-9** Plots, Barns, Coops, Kennels, Mailbox, Calendar and Sleep remain their own launcher tiles; the
