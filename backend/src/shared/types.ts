@@ -900,3 +900,31 @@ export interface GuildProfile {
   dogs: number;
   items: import("./items").InventoryItem[];
 }
+
+// The News Board's jobs and the town's hearts, docs/design/news-board.md.
+
+export interface TownJob {
+  id: string;
+  person: import("./townspeople").Townsperson;
+  itemId: "oak-wood" | "trout" | "stone";
+  quantity: number;
+  /** Gold for finishing it. */
+  pay: number;
+  /** Game days left, today included. */
+  daysLeft: number;
+}
+
+/** GET /api/v1/me/jobs: the board (filled on the first call of a game day) and everyone's hearts, in the town's order. */
+export interface JobsResponse {
+  jobs: TownJob[];
+  hearts: { person: import("./townspeople").Townsperson; hearts: number }[];
+}
+
+/** POST /api/v1/me/jobs/deliveries. */
+export interface JobDeliveryRequest {
+  jobId: string;
+}
+export interface JobDoneResponse extends JobsResponse {
+  goldEarned: number;
+  items: import("./items").InventoryItem[];
+}

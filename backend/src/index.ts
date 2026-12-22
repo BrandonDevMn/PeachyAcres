@@ -26,6 +26,7 @@ import { skillRoutes } from "./routes/skills";
 import { casinoRoutes } from "./routes/casino";
 import { dogRoutes } from "./routes/dogs";
 import { guildRoutes } from "./routes/guilds";
+import { jobRoutes } from "./routes/jobs";
 import { BUILD_INFO } from "./shared/build-info";
 import type { HealthResponse, SignedInResponse } from "./shared/types";
 
@@ -110,6 +111,7 @@ export function createApp(
   me.route("/skills", skillRoutes()); // docs/design/skills.md
   me.route("/casino", casinoRoutes(now, randomInt)); // docs/design/casino.md
   me.route("/guilds", guildRoutes(now, randomInt)); // docs/design/guilds.md
+  me.route("/jobs", jobRoutes(randomInt)); // docs/design/news-board.md
   me.route("/dogs", dogRoutes(now, randomInt)); // docs/design/dogs.md
   me.route("/barns", barnRoutes()); // docs/design/animals.md
   me.route("/cows", cowRoutes(now, randomInt)); // docs/design/animals.md

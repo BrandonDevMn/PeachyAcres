@@ -23,6 +23,7 @@ function town(blessing: unknown) {
     if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
     if (url === "/api/v1/me/inventory") return Response.json({ items: [] });
     if (url === "/api/v1/me/field") return Response.json({ slots: [] });
+    if (url === "/api/v1/me/jobs") return Response.json({ jobs: [], hearts: [] });
     if (url === "/api/v1/blessing") return blessing instanceof Error ? Promise.reject(blessing) : Response.json(blessing);
     throw new Error(`unexpected ${url}`);
   });
@@ -36,7 +37,7 @@ describe("TIME-10: the News Board inside Town", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     const row = (await townTiles()).at(-1)!;
-    expect(row).toHaveAccessibleName("News Board, Monthly blessing");
+    expect(row).toHaveAccessibleName("News Board, Jobs & updates");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-news-board.png");
     await userEvent.click(row);
 

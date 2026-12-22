@@ -6,7 +6,7 @@ import type { Woodland } from "@shared/woodlands";
 // Every page, its name, picture and parent: docs/ux/app-shell.md (SHELL-1, SHELL-6). Pages the
 // launcher opens have no parent; deep pages go Back to theirs.
 
-export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "timber" | "marnie" | "news" | "community" | "mailbox" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "dogs" | "guilds" | "guild" | "guild-member" | "library" | "library-topic" | "battle" | "inventory" | "profile" | "settings" | "info";
+export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "timber" | "marnie" | "news" | "relationships" | "community" | "mailbox" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "dogs" | "guilds" | "guild" | "guild-member" | "library" | "library-topic" | "battle" | "inventory" | "profile" | "settings" | "info";
 
 export interface PageConfig {
   /** The title in the top bar. */
@@ -41,7 +41,7 @@ export const PAGES: Record<Page, PageConfig> = {
   lola: { name: "The Lucky Peach", tagline: "Casino", iconSrc: shopIcon("lola") }, // docs/design/casino.md
   guilds: { name: "Join the Club", tagline: "Guild hall", iconSrc: shopIcon("buddy") }, // docs/design/guilds.md
   library: { name: "Shelf Help", tagline: "Library", iconSrc: shopIcon("paige") }, // docs/design/library.md
-  news: { name: "News Board", tagline: "Monthly blessing", iconSrc: menuIcon("news-board") }, // docs/design/time.md
+  news: { name: "News Board", tagline: "Jobs & updates", iconSrc: menuIcon("news-board") }, // docs/design/time.md
   mailbox: { name: "Mailbox", iconSrc: menuIcon("mailbox") }, // docs/design/community.md
   plots: { name: "Plots", iconSrc: fieldIcon("soil") }, // docs/design/farming.md
   barns: { name: "Barns", iconSrc: menuIcon("barns") }, // docs/design/animals.md
@@ -49,6 +49,7 @@ export const PAGES: Record<Page, PageConfig> = {
   dogs: { name: "Dogs", iconSrc: menuIcon("dogs") }, // docs/design/dogs.md
   inventory: { name: "Bag", iconSrc: menuIcon("inventory") },
   profile: { name: "Profile", iconSrc: menuIcon("profile") },
+  relationships: { name: "Relationships", iconSrc: menuIcon("relationships") }, // docs/design/news-board.md
   settings: { name: "Settings", iconSrc: menuIcon("settings") },
   admin: { name: "Admin", iconSrc: menuIcon("admin") }, // docs/design/admin.md: its own icon
   // docs/design/combat.md: no Back and no launcher; a battle ends by winning, running or losing.

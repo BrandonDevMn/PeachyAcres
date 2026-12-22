@@ -79,7 +79,7 @@ describe("TOWN-1, COMM-10: Bonnie Fyde in Town", () => {
     const rows = await townTiles();
     const names = rows.map((r) => r.getAttribute("aria-label"));
     expect(names.slice(names.indexOf("Bone to Pick, Monster keepsakes"), names.indexOf("Bone to Pick, Monster keepsakes") + 2)).toEqual(["Bone to Pick, Monster keepsakes", "All Together Now, Community center"]);
-    expect(names.at(-1)).toBe("News Board, Monthly blessing");
+    expect(names.at(-1)).toBe("News Board, Jobs & updates");
     const row = rows[names.indexOf("All Together Now, Community center")]!;
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/shop-bonnie.png");
     await userEvent.click(row);

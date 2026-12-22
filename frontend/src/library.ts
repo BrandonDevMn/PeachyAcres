@@ -305,6 +305,30 @@ export const BOOKS: readonly Book[] = [
     ],
   },
   {
+    id: "jobs",
+    title: "Jobs and hearts",
+    about: "Helping out from the News Board",
+    icon: gameIcon("heart-full"),
+    sections: [
+      {
+        title: "Jobs",
+        lines: [
+          `Each morning the News Board fills up to ${B.jobs.onBoard} jobs. Each is someone in town asking for ${B.jobs.quantity} Oak Wood, Trout or Stone.`,
+          `A job pays ${B.jobs.payTimes} times what a shop does: ${gold(B.shops.buys.timber["oak-wood"] * B.jobs.quantity * B.jobs.payTimes)} for wood, ${gold(B.shops.buys.gill.trout * B.jobs.quantity * B.jobs.payTimes)} for Trout and ${gold(B.shops.buys.rocky.stone * B.jobs.quantity * B.jobs.payTimes)} for Stone.`,
+          `A job stays up for ${B.jobs.lastsDays} days. Letting one go costs you nothing.`,
+        ],
+      },
+      {
+        title: "Hearts",
+        lines: [
+          `Finish a job and you gain a heart with whoever asked, up to ${B.jobs.maxHearts} each. You never lose them.`,
+          "Someone with full hearts still asks and still pays. Hearts don't do anything else yet.",
+          "See everyone's in Relationships, under You.",
+        ],
+      },
+    ],
+  },
+  {
     id: "casino",
     title: "The casino",
     about: "Slots and Blackjack at The Lucky Peach",

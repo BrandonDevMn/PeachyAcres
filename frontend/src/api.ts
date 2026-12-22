@@ -5,6 +5,8 @@ import type {
   FarmProfile,
   FarmResponse,
   HealthResponse,
+  JobDoneResponse,
+  JobsResponse,
   InventoryResponse,
   NameSuggestionResponse,
   ApiErrorBody,
@@ -541,6 +543,22 @@ export async function takeLetter(letterId: string): Promise<{ kind: "taken"; ans
   if (res.status === 404) return { kind: "gone" };
   if (!res.ok) throw new Error(`Take failed: ${res.status}`);
   return { kind: "taken", answer: (await res.json()) as MailTakeResponse };
+}
+
+// The News Board's jobs and everyone's hearts, docs/design/news-board.md.
+
+export async function getJobs(): Promise<JobsResponse> {
+  const res = await apiFetch("/me/jobs");
+  if (!res.ok) throw new Error(`Jobs failed: ${res.status}`);
+  return (await res.json()) as JobsResponse;
+}
+
+/** Finish a job: the board, hearts and Bag after it, or "refused" (too few, or it's gone: the screen re-reads). */
+export async function finishJob(jobId: string): Promise<{ kind: "done"; answer: JobDoneResponse } | { kind: "refused" }> {
+  const res = await post("/me/jobs/deliveries", { jobId });
+  if (res.status === 409 || res.status === 404) return { kind: "refused" };
+  if (!res.ok) throw new Error(`Job failed: ${res.status}`);
+  return { kind: "done", answer: (await res.json()) as JobDoneResponse };
 }
 
 /** This month's blessing (docs/design/time.md; no session needed). */

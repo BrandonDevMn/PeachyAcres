@@ -2,6 +2,7 @@ import { FARM_ICONS } from "@shared/farm-icons";
 import { ICON_IDS } from "@shared/icons";
 import { ITEMS, type BagItemId, itemPicture } from "@shared/items";
 import { PONDS, type PondId } from "@shared/ponds";
+import { TOWNSPEOPLE } from "@shared/townspeople";
 import { TUNNELS, type TunnelId } from "@shared/tunnels";
 import { WOODLANDS, type WoodlandId } from "@shared/woodlands";
 
@@ -53,6 +54,8 @@ export const MENU_ICONS = [
   "dogs-black-tan",
   // docs/design/admin.md.
   "admin",
+  // docs/design/news-board.md.
+  "relationships",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 
@@ -60,12 +63,12 @@ export type MenuIcon = (typeof MENU_ICONS)[number];
 export const STAT_ICONS = ["energy", "health"] as const;
 export type StatIcon = (typeof STAT_ICONS)[number];
 
-/** Pieces of mini games: the night's moon (docs/design/time.md). The dice are gone (no dice on screen). */
-export const GAME_ICONS = ["moon", "blessing"] as const;
+/** The night's moon and the blessing (docs/design/time.md), and hearts (docs/design/news-board.md). */
+export const GAME_ICONS = ["moon", "blessing", "heart-full", "heart-empty"] as const;
 export type GameIcon = (typeof GAME_ICONS)[number];
 
 /** People of Peachyville: Gill Netter, docs/design/town.md. */
-export const PEOPLE_ICONS = ["gill", "rocky", "petunia", "timber", "marnie", "bonnie", "walter", "daisy", "lola", "buddy", "paige"] as const;
+export const PEOPLE_ICONS = TOWNSPEOPLE;
 export type PersonIcon = (typeof PEOPLE_ICONS)[number];
 
 /** Their storefronts, docs/ux/app-shell.md SHELL-14: the launcher's Town tiles. */

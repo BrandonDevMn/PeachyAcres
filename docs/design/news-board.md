@@ -1,0 +1,51 @@
+# News Board: jobs, hearts and updates
+
+Rule prefix: `NEWS` · Numbers: `balance.jobs` · Code: `backend/src/game/jobs.ts`,
+`routes/jobs.ts`, `shared/townspeople.ts`, `frontend/src/components/NewsBoardScreen.tsx`,
+`RelationshipsScreen.tsx`, `frontend/src/updates.ts` (every version's words)
+
+A Town tile to come back to every day: this month's blessing, errands for the townspeople that earn
+Gold and hearts, and what changed in the game.
+
+## The board
+
+- **NEWS-1** This month's blessing (TIME-10) is always at the top. Under it are two tabs, "Jobs" and
+  "Updates". Every visit opens on Jobs.
+
+## Jobs
+
+- **NEWS-2** A job is one townsperson asking for `balance.jobs.quantity` of one item. Each player has
+  their own jobs. The item goes in turn: Oak Wood, Trout, Stone, then Oak Wood again. The person is
+  any of the 11, at random each time: one person can have several jobs at once, and people with full
+  hearts still ask.
+- **NEWS-3** On each new game day, expired jobs go, and then the board fills up to
+  `balance.jobs.onBoard`. A job finished today is replaced tomorrow, not at once. The board fills on
+  the first read of the day (no timers), once even if two reads arrive together.
+- **NEWS-4** A job lasts `balance.jobs.lastsDays` game days, counting the day it appears, and shows
+  how many are left ("Last day" on the last). An expired job costs nothing and takes no hearts.
+- **NEWS-5** Finishing a job takes the items and pays `balance.jobs.payTimes` what a shop pays for
+  them (`balance.shops.buys`), and adds 1 heart with that person, all in one write: two taps never
+  pay twice. It costs no energy and no time. Refusals: too few items, 409 `not_enough`; a job that's
+  done or expired, 404. The button says how many you have when that's too few.
+
+## Hearts
+
+- **NEWS-6** Each townsperson has 0 to `balance.jobs.maxHearts` hearts. They never go down. A job for
+  someone with full hearts still pays Gold. Hearts do nothing else yet.
+- **NEWS-7** Relationships, a tile in the launcher's You section, lists all 11 townspeople in the
+  town's order: picture, name, place and a row of hearts, filled and empty.
+
+## Updates
+
+- **NEWS-8** Updates lists every version, newest first. A version is titled with its date in UTC
+  ("December 22, 2026") and has a few short bullets. Where a bullet's subject has a book, a link under
+  it opens that book in Shelf Help. The versions are in `frontend/src/updates.ts`.
+- **NEWS-9** (manual) Claude adds a version only when the user asks, covering everything released
+  since the last one. A second one on the same day adds to that day's version.
+
+## Ideas / not now
+
+- Hearts earning something: better prices, a gift at full hearts, new lines in Talk (the user,
+  2026-12-22: just for show for now; hearts already earned will count).
+- A daily chat that builds friendship (offered 2026-12-22).
+- Jobs for each season's own fish, a Skip button, taking turns (offered and declined 2026-12-22).

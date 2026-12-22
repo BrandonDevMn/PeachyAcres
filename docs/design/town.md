@@ -25,7 +25,7 @@ your first tools. Prices live only on the server.
   | The Lucky Peach | Casino | Lola Stakes |
   | Join the Club | Guild hall | Buddy Upp |
   | Shelf Help | Library | Paige Turner |
-  | News Board (TIME-10) | Monthly blessing | |
+  | News Board (NEWS-1) | Jobs & updates | |
 
   The menu and page titles name the place; messages name the person ("From Bonnie Fyde").
 - **TOWN-2** The shops:

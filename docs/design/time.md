@@ -58,11 +58,10 @@ time never matters for the farm, with one exception: the real month's blessing.
   to it the next time the server reads the character (no timers).
 - **TIME-10** The News Board (a Town tile in the launcher) shows this month's blessing by name
   with what it does in plain words (`BLESSING_TEXT`); in a month without one: "There's no blessing
-  this month. Check back next month!" Nothing in the bars and no morning announcement.
+  this month. Check back next month!" The rest of the board is NEWS. Nothing in the bars and no morning announcement.
 
 ## Ideas / not now
 
 - Rejected (2026-12-19): themed blessing names, the player's own time zone, a month with no
   monsters at all.
 
-- More News Board posts.

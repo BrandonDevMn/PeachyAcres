@@ -43,11 +43,14 @@ describe("BE-13: test database", () => {
       "guild_members", // docs/design/guilds.md
       "guilds", // docs/design/guilds.md
       "inventory",
+      "job_boards", // docs/design/news-board.md
+      "jobs", // docs/design/news-board.md
       "mail", // docs/design/community.md
       "passkeys",
       "plot_slots", // docs/design/farming.md
       "sessions",
       "skills", // docs/design/skills.md
+      "town_hearts", // docs/design/news-board.md
       "troughs", // docs/design/animals.md
     ]);
   });

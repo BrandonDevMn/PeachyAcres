@@ -52,7 +52,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   - **Activities:** Go fishing, Go mining, Go foraging (each opens this season's place);
   - **Your farm:** Farm, Plots, Barns, Coops, Dogs, Sleep (its own page, SLEEPUI-1), Mail;
   - **Town:** the places in the town's order (TOWN-1), then the News Board;
-  - **You:** Profile, Settings, Bag, Welcome, then Admin for admins only (ADMIN-2).
+  - **You:** Profile, Relationships (NEWS-7), Settings, Bag, Welcome, then Admin for admins only (ADMIN-2).
   Town tiles show each place's storefront (`shop-<person>`). The others reuse a picture: this season's place for the activities, the farm's own
   picture for Farm, the soil for Plots, the first dog's coat for Dogs, the
   peach app icon for Welcome. It stays drawn while closed (hidden and out of reach) so its
@@ -70,7 +70,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
 - **SHELL-9** Deeper pages slide in, Back slides out (DS-7); jumps from the launcher crossfade. The
   page's name changes at once. Each page keeps its scroll position.
 - **SHELL-10** No pop-in: the game reads the backpack, the plots and their fields, the barns, the
-  coops, the dogs and the mailbox when it starts (the farm's again each new day), so pages open
+  coops, the dogs, the mailbox and the News Board when it starts (the farm's again each new day), so pages open
   complete and refresh in place (DS-15).
   *Why:* pages that read their own data on opening grew rows and filled in after a moment. When a
   new page needs data, read it at game start.

@@ -2,7 +2,7 @@ import { bestTool } from "@shared/tools";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { balance } from "@shared/balance";
 import type { Character, FarmProfile, GameDate, PlotsResponse } from "@shared/types";
-import { CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, getSkills, sessionIsAdmin, getBarns, getCoops, getBattle, getField, getMail, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import { CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, getSkills, sessionIsAdmin, getBarns, getCoops, getBattle, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
 import type { AdminPlayer, Battle, SkillGain, SkillView } from "@shared/types";
 import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
@@ -18,6 +18,7 @@ import ActivityScreen from "./components/ActivityScreen";
 import BattleScreen, { ENEMY_NAMES } from "./components/BattleScreen";
 import MerchantScreen, { forgetShops } from "./components/MerchantScreen";
 import { NewsBoardScreen } from "./components/NewsBoardScreen";
+import RelationshipsScreen from "./components/RelationshipsScreen";
 import CommunityScreen from "./components/CommunityScreen";
 import MailboxScreen from "./components/MailboxScreen";
 import FieldScreen, { rememberField } from "./components/FieldScreen";
@@ -302,10 +303,18 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     const today = player?.date?.dayCount ?? 0;
     const newDay = readOn.current !== today;
     readOn.current = today;
-    if (newDay)
+    if (newDay) {
       getMail()
         .then((m) => Array.isArray(m?.letters) && remember("mail", m.letters))
         .catch(() => {});
+      // The News Board and Relationships (docs/design/news-board.md).
+      getJobs()
+        .then((b) => Array.isArray(b?.jobs) && Array.isArray(b.hearts) && remember("jobs", b))
+        .catch(() => {});
+      getBlessing()
+        .then((b) => typeof b?.month === "number" && remember("blessing", b))
+        .catch(() => {});
+    }
     const set = (next: FarmStats) => !cancelled && setFarmStats((now) => ({ ...now, ...next }));
     getPlots()
       .then((p) => {
@@ -413,6 +422,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       title: "You",
       tiles: [
         { id: "profile", label: "Profile", iconSrc: menuIcon("profile"), onClick: () => jump("profile") },
+        { id: "relationships", label: "Relationships", iconSrc: menuIcon("relationships"), onClick: () => jump("relationships") }, // docs/design/news-board.md
         { id: "settings", label: "Settings", iconSrc: menuIcon("settings"), onClick: () => jump("settings") },
         { id: "bag", label: "Bag", iconSrc: menuIcon("inventory"), onClick: () => jump("inventory") },
         { id: "welcome", label: "Welcome", iconSrc: APP_ICON, onClick: () => jump("empty-launcher") },
@@ -703,7 +713,18 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           ) : page === "mailbox" ? (
             <MailboxScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
           ) : page === "news" ? (
-            <NewsBoardScreen onOffline={goOffline} />
+            <NewsBoardScreen
+              bag={bag}
+              onItems={showItems}
+              onOffline={goOffline}
+              onToast={showToast}
+              onBook={(b) => {
+                setBook(b);
+                go("library-topic");
+              }}
+            />
+          ) : page === "relationships" ? (
+            <RelationshipsScreen onOffline={goOffline} />
           ) : page === "gill" || page === "rocky" || page === "petunia" || page === "timber" || page === "marnie" || page === "daisy" ? (
               <MerchantScreen
                 key={page}

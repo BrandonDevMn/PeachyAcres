@@ -1,0 +1,151 @@
+import { env } from "cloudflare:workers";
+import { describe, expect, it } from "vitest";
+import { hashToken } from "../../src/auth/session";
+import { createApp } from "../../src/index";
+import type { JobDoneResponse, JobsResponse } from "../../src/shared/types";
+import { NOW, call, picks, signedInFarm } from "../helpers/session";
+
+// docs/design/news-board.md: the board, finishing jobs and hearts.
+
+const app = createApp(() => NOW, picks(0)); // everyone who asks is Gill
+let made = 0;
+
+async function player({ day = 0, bag = {} as Record<string, number> } = {}) {
+  const cookie = await signedInFarm();
+  const { farm_id: farmId } = (await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(await hashToken(cookie.split("=")[1]!)).first<{ farm_id: string }>())!;
+  expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: `JobBee${700 + ++made}`, iconId: "fox" })).status).toBe(201);
+  const setDay = (d: number) => env.DB.prepare("update characters set day_count = ? where farm_id = ?").bind(d, farmId).run();
+  await setDay(day);
+  for (const [item, n] of Object.entries(bag)) await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, ?, ?)").bind(farmId, item, n).run();
+  const board = async () => (await (await call(app, "GET", "/api/v1/me/jobs", cookie)).json()) as JobsResponse;
+  const give = (jobId: unknown) => call(app, "POST", "/api/v1/me/jobs/deliveries", cookie, { jobId });
+  const bagNow = async () => Object.fromEntries((await env.DB.prepare("select item_id, quantity from inventory where farm_id = ?").bind(farmId).all<{ item_id: string; quantity: number }>()).results.map((r) => [r.item_id, r.quantity]));
+  return { cookie, farmId, setDay, board, give, bagNow };
+}
+const items = (b: JobsResponse) => b.jobs.map((j) => j.itemId);
+
+describe("NEWS-2, NEWS-3, NEWS-4: the board", () => {
+  it("starts with three jobs, and asking again the same day changes nothing", async () => {
+    const p = await player();
+    const first = await p.board();
+    expect(items(first)).toEqual(["oak-wood", "trout", "stone"]);
+    expect(first.jobs[1]).toMatchObject({ person: "gill", quantity: 10, pay: 100, daysLeft: 7 });
+    expect(Object.keys(first.jobs[0]!).sort()).toEqual(["daysLeft", "id", "itemId", "pay", "person", "quantity"]);
+    expect(await p.board()).toEqual(first);
+    expect(first.hearts).toHaveLength(11);
+    expect(first.hearts.every((h) => h.hearts === 0)).toBe(true);
+  });
+
+  it("two first calls at once fill it once", async () => {
+    const p = await player();
+    await Promise.all([p.board(), p.board(), p.board()]);
+    expect(items(await p.board())).toEqual(["oak-wood", "trout", "stone"]);
+  });
+
+  it("a finished job is replaced the next day, the item's turn going on", async () => {
+    const p = await player({ bag: { trout: 10 } });
+    const [, trout] = (await p.board()).jobs;
+    expect((await p.give(trout!.id)).status).toBe(200);
+    expect(items(await p.board())).toEqual(["oak-wood", "stone"]);
+    expect((await call(app, "POST", "/api/v1/me/sleep", p.cookie)).status).toBe(200);
+    const next = await p.board();
+    expect(items(next)).toEqual(["oak-wood", "stone", "oak-wood"]);
+    expect(next.jobs.map((j) => j.daysLeft)).toEqual([6, 6, 7]);
+  });
+
+  it("a job's last day is its 7th; the day after, new ones take its place and no heart is lost", async () => {
+    const p = await player({ day: 5, bag: { trout: 10 } });
+    const first = await p.board();
+    await p.give(first.jobs[1]!.id);
+    await p.setDay(11);
+    const last = await p.board();
+    expect(last.jobs.map((j) => [j.itemId, j.daysLeft])).toEqual([["oak-wood", 1], ["stone", 1], ["oak-wood", 7]]);
+    await p.setDay(12);
+    const after = await p.board();
+    expect(after.jobs.map((j) => [j.itemId, j.daysLeft])).toEqual([["oak-wood", 6], ["trout", 7], ["stone", 7]]);
+    expect(after.hearts[0]).toEqual({ person: "gill", hearts: 1 });
+  });
+
+  it("needs a character", async () => {
+    const cookie = await signedInFarm();
+    expect((await call(app, "GET", "/api/v1/me/jobs", cookie)).status).toBe(404);
+    expect((await call(app, "POST", "/api/v1/me/jobs/deliveries", cookie, { jobId: "x" })).status).toBe(404);
+  });
+});
+
+describe("NEWS-5: finishing a job", () => {
+  it("takes the items, pays, adds a heart, and costs no energy or time", async () => {
+    const p = await player({ bag: { trout: 13, gold: 5 } });
+    const stats = () => env.DB.prepare("select energy, day_count from characters where farm_id = ?").bind(p.farmId).first();
+    const before = await stats();
+    const job = (await p.board()).jobs[1]!;
+    const res = await p.give(job.id);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as JobDoneResponse;
+    expect(body.goldEarned).toBe(100);
+    expect(body.items).toEqual([{ itemId: "gold", quantity: 105 }, { itemId: "trout", quantity: 3 }]);
+    expect(body.jobs.map((j) => j.id)).not.toContain(job.id);
+    expect(body.hearts[0]).toEqual({ person: "gill", hearts: 1 });
+    expect(await stats()).toEqual(before);
+  });
+
+  it("the last ones leave no empty stack; the first Gold makes one", async () => {
+    const p = await player({ bag: { "oak-wood": 10 } });
+    await p.give((await p.board()).jobs[0]!.id);
+    expect(await p.bagNow()).toEqual({ gold: 40 });
+  });
+
+  it("twenty of an item loses only ten", async () => {
+    const p = await player({ bag: { stone: 20 } });
+    await p.give((await p.board()).jobs[2]!.id);
+    expect(await p.bagNow()).toEqual({ gold: 40, stone: 10 });
+  });
+
+  it("two taps at once pay once", async () => {
+    const p = await player({ bag: { trout: 30 } });
+    const { id } = (await p.board()).jobs[1]!;
+    const answers = await Promise.all([p.give(id), p.give(id), p.give(id)]);
+    expect(answers.map((r) => r.status).sort()).toEqual([200, 404, 404]);
+    expect(await p.bagNow()).toEqual({ gold: 100, trout: 20 });
+    expect((await p.board()).hearts[0]!.hearts).toBe(1);
+  });
+
+  it("refusals change nothing", async () => {
+    const p = await player({ bag: { trout: 9 } });
+    const board = await p.board();
+    const short = await p.give(board.jobs[1]!.id);
+    expect(short.status).toBe(409);
+    expect(await short.json()).toMatchObject({ error: { code: "not_enough" } });
+    expect((await p.give("nope")).status).toBe(404);
+    expect((await p.give(7)).status).toBe(400);
+    expect((await p.give("x".repeat(65))).status).toBe(400);
+    expect((await call(app, "POST", "/api/v1/me/jobs/deliveries", p.cookie, "{")).status).toBe(400);
+    expect(await p.board()).toEqual(board);
+    expect(await p.bagNow()).toEqual({ trout: 9 });
+  });
+
+  it("an expired job can't be finished, even before the board is read again", async () => {
+    const p = await player({ bag: { trout: 10 } });
+    const { id } = (await p.board()).jobs[1]!;
+    await p.setDay(7);
+    expect((await p.give(id)).status).toBe(404);
+    expect(await p.bagNow()).toEqual({ trout: 10 });
+  });
+});
+
+describe("NEWS-6: hearts", () => {
+  it("stop at 10, and a job for someone full still pays", async () => {
+    const p = await player({ bag: { trout: 10 } });
+    await env.DB.prepare("insert into town_hearts (farm_id, person, hearts) values (?, 'gill', 10)").bind(p.farmId).run();
+    const body = (await (await p.give((await p.board()).jobs[1]!.id)).json()) as JobDoneResponse;
+    expect([body.goldEarned, body.hearts[0]!.hearts]).toEqual([100, 10]);
+  });
+
+  it("deleting the farm deletes its jobs and hearts", async () => {
+    const p = await player({ bag: { trout: 10 } });
+    await p.give((await p.board()).jobs[1]!.id);
+    expect((await call(app, "DELETE", "/api/v1/me", p.cookie)).status).toBe(204);
+    for (const table of ["jobs", "job_boards", "town_hearts"])
+      expect((await env.DB.prepare(`select count(*) as n from ${table} where farm_id = ?`).bind(p.farmId).first<{ n: number }>())!.n).toBe(0);
+  });
+});

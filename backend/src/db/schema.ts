@@ -354,3 +354,39 @@ export const guildChest = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.guildId, t.itemId] })],
 );
+
+// News Board jobs and hearts, docs/design/news-board.md and migrations/0022_jobs.sql.
+export const jobBoards = sqliteTable("job_boards", {
+  farmId: text("farm_id")
+    .primaryKey()
+    .references(() => farms.id),
+  filledDay: integer("filled_day").notNull(),
+  posted: integer("posted").notNull().default(0),
+  fillMark: text("fill_mark"),
+});
+
+export const jobs = sqliteTable("jobs", {
+  id: text("id").primaryKey(),
+  farmId: text("farm_id")
+    .notNull()
+    .references(() => farms.id),
+  number: integer("number").notNull(),
+  person: text("person").notNull(),
+  itemId: text("item_id").notNull(),
+  quantity: integer("quantity").notNull(),
+  pay: integer("pay").notNull(),
+  postedDay: integer("posted_day").notNull(),
+  doneMark: text("done_mark"),
+});
+
+export const townHearts = sqliteTable(
+  "town_hearts",
+  {
+    farmId: text("farm_id")
+      .notNull()
+      .references(() => farms.id),
+    person: text("person").notNull(),
+    hearts: integer("hearts").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.farmId, t.person] })],
+);

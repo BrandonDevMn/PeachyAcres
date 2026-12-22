@@ -27,6 +27,7 @@ const ANSWERS: Record<string, unknown> = {
   "/me/dogs": { beds: [], nextCost: { "oak-wood": 50, gold: 50 } },
   "/me/mail": { letters: [] },
   "/me/guilds": { guilds: [] },
+  "/me/jobs": { jobs: [], hearts: [] },
   "/community": { week: { itemId: "stone", goal: 20, total: 5, tier: 1, reached: false, afterMiss: false, endsAt: 9e15 }, leaders: [], you: { given: 0, place: null } },
   "/me/community": { week: { itemId: "stone", goal: 20, total: 5, tier: 1, reached: false, afterMiss: false, endsAt: 9e15 }, leaders: [], you: { given: 0, place: null } },
   "/blessing": { month: 12, blessing: null },

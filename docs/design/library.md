@@ -12,7 +12,8 @@ real numbers. It's part of the page; the server isn't asked.
   shelf: "Every item" first, then a row for each book with its picture and one line.
 - **LIB-2** The books, in order: Getting started, The seasons, Fishing, mining and foraging, Tools,
   Monsters, Growing crops, Cows, chickens and dogs, Skills and levels, Monthly blessings, Who's who
-  in Peachyville, The town goal and medals, The casino, Guilds. A book is its own page, a card for
+  in Peachyville, The town goal and medals, Jobs and
+  hearts, The casino, Guilds. A book is its own page, a card for
   each part, with Back to the shelf.
 - **LIB-3** Books say everything, chances included, and nothing is held back for players who
   haven't found it yet (the user's choice). Every game number in them is read from `balance.ts` or

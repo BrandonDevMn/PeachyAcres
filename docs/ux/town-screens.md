@@ -30,7 +30,7 @@ Each place in town is a tile in the launcher's Town section (SHELL-14); each pag
   | Join the Club | Guilds (yours, join, start), Talk |
   | Shelf Help | Books, Talk |
 
-  The News Board has a banner but no person, so no card.
+  The News Board has a banner but no person, so no card; its tabs are NEWS-1.
 - **TOWNUI-8** Talk shows the person's bio and a "Talk" button. Each tap puts another of their
   greetings in the bubble, never the one showing. Talking is free: no energy, no time, no server.
 

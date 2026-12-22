@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-22 (after change 073). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-22 (after change 074). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -40,9 +40,13 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Change 072 shipped: the library, Shelf Help (LIB). When a rule changes, change its book too.
 - Change 073 shipped: town places (TOWNUI-2, TOWNUI-6 to TOWNUI-8): storefront tiles, a banner of each
   place's inside, you and the townsperson face to face, and tabs ending with Talk.
+- Change 074 shipped: the News Board's Jobs and Updates tabs, hearts and Relationships (NEWS;
+  migration 0022). Add a version to `updates.ts` only when the user asks (NEWS-9).
 
 ## Waiting on the user
 
+- **Screenshots from change 074** (2026-12-22): both News Board tabs, right after finishing a job (the
+  toasts), Relationships.
 - **Screenshots from change 073** (2026-12-22): the launcher's Town section, Off the Hook on each tab,
   The Moo-tique's Buy tab, All Together Now, the News Board.
 - **Screenshots from changes 068 to 072** (2026-12-21): Plots (one grid, no gaps), Barns, mining

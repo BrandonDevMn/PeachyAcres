@@ -17,6 +17,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/dogs.md](design/dogs.md) | DOG | Dog beds, Cavaliers, daily adventures |
 | [design/casino.md](design/casino.md) | CASINO | Lola's casino: cost and payout, Slots, Blackjack |
 | [design/community.md](design/community.md) | COMM | Bonnie's weekly goal, giving, ranks and medals, the Mailbox |
+| [design/news-board.md](design/news-board.md) | NEWS | The News Board: daily jobs, what they pay, hearts and Relationships, the Updates tab |
 | [design/guilds.md](design/guilds.md) | GUILD | Starting, joining and leaving guilds, codes, the guild master, profiles, the shared chest |
 | [design/library.md](design/library.md) | LIB | Shelf Help: the books, where their numbers come from, the item guide |
 | [design/farming.md](design/farming.md) | FARM | Crops, plots and their prices, planting, watering, ripening, harvesting, withering |

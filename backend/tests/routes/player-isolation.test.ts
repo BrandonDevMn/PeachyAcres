@@ -49,6 +49,10 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
       // docs/design/guilds.md: their own guild. Only its members may see it (GUILD-3).
       env.DB.prepare("insert into guilds (id, name, code, master_farm_id, created_at) values (?, ?, ?, ?, 0)").bind(`guild-${farmId}`, `Guild of ${userName}`, `CODE-${farmId}`, farmId),
       env.DB.prepare("insert into guild_members (id, guild_id, farm_id, joined_at) values (?, ?, ?, 0)").bind(`member-${farmId}`, `guild-${farmId}`, farmId),
+      // docs/design/news-board.md: a job they can finish, and a heart.
+      env.DB.prepare("insert into job_boards (farm_id, filled_day, posted) values (?, 5, 1)").bind(farmId),
+      env.DB.prepare("insert into jobs (id, farm_id, number, person, item_id, quantity, pay, posted_day) values (?, ?, 0, 'gill', 'trout', 4, 40, 5)").bind(`job-${farmId}`, farmId),
+      env.DB.prepare("insert into town_hearts (farm_id, person, hearts) values (?, 'gill', 3)").bind(farmId),
       env.DB.prepare("insert into chickens (id, farm_id, coop, nest, name, created_at) values (?, ?, 1, 1, 'Nugget', 0)").bind(`hen-${farmId}`, farmId),
     ]);
   }
@@ -58,7 +62,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   return { cookie, farmId, userName, farmName: farmName.name };
 }
 
-const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "dogs", "guilds", "guild_members"] as const;
+const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts"] as const;
 
 /** Every row of a player's, in every table that has one. */
 async function rowsOf(farmId: string) {
@@ -138,6 +142,9 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/cows/moves", a: "full", body: (_a, b) => ({ cowId: `cow-${b.farmId}`, barn: 1 }) },
   { method: "POST", path: "/api/v1/me/cows/milkings", a: "full", body: (_a, b) => ({ cowId: `cow-${b.farmId}` }) },
   { method: "POST", path: "/api/v1/me/barns/troughs", a: "full", body: () => ({ barn: 1 }) },
+  // docs/design/news-board.md: A's own board; B's job, with A holding enough for it, stays B's.
+  { method: "GET", path: "/api/v1/me/jobs", a: "full" },
+  { method: "POST", path: "/api/v1/me/jobs/deliveries", a: "full", body: (_a, b) => ({ jobId: `job-${b.farmId}` }) },
   // docs/design/dogs.md: A's dogs and beds only.
   { method: "GET", path: "/api/v1/me/dogs", a: "full" },
   { method: "POST", path: "/api/v1/me/dogs/beds", a: "full", body: () => ({ bed: 1 }) },

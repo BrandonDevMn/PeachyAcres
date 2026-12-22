@@ -5,7 +5,7 @@ import { SESSION_COOKIE } from "../auth/rules";
 import { leaveStatements } from "./guilds";
 import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
-import { characters, farmProfiles, farms, fieldSlots, inventory, passkeys, sessions, admins, battles, chickens, communityGifts, coopTroughs, cows, mail, plotSlots, skills, troughs, blackjackHands, dogs } from "../db/schema";
+import { characters, farmProfiles, farms, fieldSlots, inventory, passkeys, sessions, admins, battles, chickens, communityGifts, coopTroughs, cows, mail, plotSlots, skills, troughs, blackjackHands, dogs, jobBoards, jobs, townHearts } from "../db/schema";
 
 // Delete my character, docs/design/account.md: DELETE /api/v1/me (ACCOUNT-13). Erases
 // this farm only, in one write. Mounted behind the session check.
@@ -31,6 +31,9 @@ export function accountRoutes() {
       db.delete(skills).where(eq(skills.farmId, farmId)), // docs/design/skills.md
       db.delete(blackjackHands).where(eq(blackjackHands.farmId, farmId)), // docs/design/casino.md
       db.delete(dogs).where(eq(dogs.farmId, farmId)), // docs/design/dogs.md
+      db.delete(jobs).where(eq(jobs.farmId, farmId)), // docs/design/news-board.md
+      db.delete(jobBoards).where(eq(jobBoards.farmId, farmId)), // docs/design/news-board.md
+      db.delete(townHearts).where(eq(townHearts.farmId, farmId)), // docs/design/news-board.md
       db.delete(inventory).where(eq(inventory.farmId, farmId)),
       db.delete(farmProfiles).where(eq(farmProfiles.farmId, farmId)),
       db.delete(characters).where(eq(characters.farmId, farmId)),
