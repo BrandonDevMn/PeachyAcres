@@ -12,7 +12,6 @@ const RANKS: readonly CardRank[] = ["A", "2", "3", "4", "5", "6", "7", "8", "9",
 export const suitOf = (c: CardNo) => Math.floor(c / 13);
 export const rankOf = (c: CardNo) => c % 13;
 export const cardOf = (c: CardNo): Card => ({ rank: RANKS[rankOf(c)]!, suit: SUITS[suitOf(c)]! });
-export const PILE_SUITS = SUITS;
 
 export interface Column {
   down: readonly CardNo[];
@@ -25,6 +24,8 @@ export interface Table {
   waste: readonly CardNo[];
   /** How many cards each suit's pile holds, ace up. */
   piles: readonly number[];
+  /** Which suit is on each of the four places, left to right: an ace takes the first free one. */
+  places: readonly (number | null)[];
   columns: readonly Column[];
 }
 
@@ -57,7 +58,7 @@ export function deal(deck: readonly CardNo[]): Table {
     const cards = deck.slice(next, (next += i + 1));
     return { down: cards.slice(0, -1), up: cards.slice(-1) };
   });
-  return { stock: deck.slice(next), waste: [], piles: [0, 0, 0, 0], columns };
+  return { stock: deck.slice(next), waste: [], piles: [0, 0, 0, 0], places: [null, null, null, null], columns };
 }
 
 /** The cards a pick-up would take, or null when it can't be taken. */
@@ -92,6 +93,9 @@ export function play(t: Table, move: Move): Table | null {
 
   const waste = from.at === "waste" ? t.waste.slice(0, -1) : t.waste;
   const piles = t.piles.map((n, suit) => n + (to.at === "piles" && suit === suitOf(first) ? 1 : 0) - (from.at === "pile" && suit === from.suit ? 1 : 0));
+  const suit = suitOf(first);
+  const free = t.places.indexOf(null);
+  const places = t.places.map((on, i) => (to.at === "piles" && rankOf(first) === 0 && i === free ? suit : on === suit && piles[suit] === 0 ? null : on));
   const columns = t.columns.map((c, i) => {
     if (to.at === "column" && i === to.column) return { ...c, up: [...c.up, ...cards] };
     if (from.at !== "column" || i !== from.column) return c;
@@ -99,7 +103,7 @@ export function play(t: Table, move: Move): Table | null {
     // The last face-up card gone: the one under it turns over.
     return up.length || !c.down.length ? { ...c, up } : { down: c.down.slice(0, -1), up: c.down.slice(-1) };
   });
-  return { ...t, waste, piles, columns };
+  return { ...t, waste, piles, places, columns };
 }
 
 export const isWon = (t: Table) => t.piles.every((n) => n === 13);

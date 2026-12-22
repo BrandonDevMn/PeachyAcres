@@ -13,6 +13,7 @@ request, the user gets the art made and sends a zip, and Claude imports it.
 | `frontend/public/icons/` | What the game serves, written by `make-pixel-icons.py` |
 | `frontend/art/banners/<id>.png` | Source art for the farm's, the town's and the Miscellaneous pages' location banners (3:1); the town's are `town-<person>` |
 | `frontend/public/farm/`, `public/town/` | The banners the game serves, written by `make-banners.py` |
+| `frontend/art/games/<id>.png` | The casino games' own pictures (a card back, a backdrop), any size; copied as they are to `frontend/public/games/` and listed in `GAME_PICTURES` |
 | `docs/art/brief.md` | The brief for an artist: sheet sizes, style, colours (send it with requests) |
 | `docs/art/sheets/` | Template and current sheets for each art batch |
 | `docs/art/reference/` | Reference pictures from earlier requests (style, comparisons) |

@@ -360,7 +360,7 @@ export const BOOKS: readonly Book[] = [
           `A game is free but takes ${B.casino.solitaireEnergy} energy. Finish it and you win ${gold(B.casino.solitaireWinGold)}.`,
           "Build columns down in turns of red and black, and each suit up from ace to king. Only a king can fill an empty column.",
           "The deck turns one card at a time, as often as you like, and you can undo as far back as you like.",
-          "Tap a card, then tap where it goes. Tap it twice to send it to its suit's pile.",
+          "Drag a card where it goes, or tap it and then tap the place. Tap it twice to send it to its suit's pile.",
           "An unfinished game waits for you on this phone.",
         ],
       },

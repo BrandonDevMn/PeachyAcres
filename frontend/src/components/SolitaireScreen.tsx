@@ -1,17 +1,17 @@
 import { balance } from "@shared/balance";
 import type { InventoryItem } from "@shared/items";
 import type { PlayerStats } from "@shared/types";
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getInventory, startSolitaire, winSolitaire } from "../api";
 import { LOLA } from "../casino";
-import { itemIcon } from "../icons";
+import { GAME_PICTURES, itemIcon } from "../icons";
 import { randomBelow } from "../random";
-import { type CardNo, type From, type Game, type Move, PILE_SUITS, type To, cardOf, isWon, play, saveGame, savedGame, shuffled, suitOf, tableOf, taken } from "../solitaire";
+import { type CardNo, type From, type Game, type Move, type To, cardOf, isWon, play, saveGame, savedGame, shuffled, suitOf, tableOf, taken } from "../solitaire";
 import { RANK_NAME, SUIT, SUIT_NAME } from "./cards";
 import ConfirmDialog from "./ConfirmDialog";
 import type { Toast } from "./Toasts";
 
-// Solitaire at The Lucky Peach, docs/design/casino.md (CASINO-9 to CASINO-14). Only a new game and a
+// Solitaire at The Lucky Peach, docs/design/casino.md (CASINO-9 to CASINO-15). Only a new game and a
 // win call the server; every move is played here (src/solitaire.ts).
 
 const C = balance.casino;
@@ -23,6 +23,8 @@ const CARD_HEIGHT = 72;
 const nameOf = (c: CardNo) => `${RANK_NAME[cardOf(c).rank]} of ${SUIT_NAME[cardOf(c).suit]}`;
 const same = (a: From | null, b: From) => JSON.stringify(a) === JSON.stringify(b);
 
+/** How far left each drawn card sits from the one on top of it, in % of the two columns they share. */
+const FAN_STEP = 25;
 const cardBox = "h-[72px] w-full rounded-md";
 
 function Face({ card, picked }: { card: CardNo; picked: boolean }) {
@@ -41,17 +43,22 @@ function Face({ card, picked }: { card: CardNo; picked: boolean }) {
   );
 }
 
-const Back = () => (
-  <span aria-hidden="true" className={`flex ${cardBox} items-center justify-center border-2 border-card bg-peach-600 text-lg text-card shadow-sm`}>
-    ✿
-  </span>
-);
+const Back = () => <img src={GAME_PICTURES.cardBack} alt="" draggable={false} className={`${cardBox} block object-fill shadow-sm ring-1 ring-card/60`} />;
 
 const Space = ({ children }: { children?: ReactNode }) => (
   <span aria-hidden="true" className={`flex ${cardBox} items-center justify-center border-2 border-dashed border-card/50 text-2xl text-card/70`}>
     {children}
   </span>
 );
+
+/** How far a finger moves before a press becomes a drag, in points. */
+const DRAG_FROM = 8;
+/** How long a wrong drop takes to slide back. */
+export const SLIDE_BACK_MS = 180;
+
+type Box = Pick<DOMRect, "left" | "right" | "top" | "bottom">;
+/** How much two boxes overlap. */
+export const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
 export interface SolitaireProps {
   /** Whose game it is: each farmer's waits apart. */
@@ -80,7 +87,16 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
     };
   }, []);
 
-  const table = game && tableOf(game);
+  // CASINO-11: the cards under the finger. They follow it through two CSS variables on the felt, so a
+  // drag doesn't redraw the table.
+  const felt = useRef<HTMLDivElement>(null);
+  const press = useRef<{ from: From; x: number; y: number; pointer: number; dragging: boolean } | null>(null);
+  const dragged = useRef(false);
+  const [drag, setDrag] = useState<{ from: From; back: boolean } | null>(null);
+  const slide = useRef(0);
+  useEffect(() => () => window.clearTimeout(slide.current), []);
+
+  const table = useMemo(() => game && tableOf(game), [game]);
   const won = !!table && isWon(table);
   const tired = !!stats && stats.energy.current < C.solitaireEnergy;
 
@@ -112,7 +128,7 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
     },
     [farmer, onItems, onToast, onOffline],
   );
-  const wonId = won ? game.id : null;
+  const wonId = won && game ? game.id : null;
   useEffect(() => {
     if (wonId && !paid) void claim(wonId);
   }, [wonId, paid, claim]);
@@ -194,56 +210,158 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
     }
   };
 
+  const moveBy = (x: number, y: number) => {
+    felt.current?.style.setProperty("--drag-x", `${x}px`);
+    felt.current?.style.setProperty("--drag-y", `${y}px`);
+  };
+  const slideBack = (from: From) => {
+    setDrag({ from, back: true });
+    moveBy(0, 0);
+    slide.current = window.setTimeout(() => setDrag(null), SLIDE_BACK_MS);
+  };
+  /** Where dropped cards go: of the places that take them, the one they cover most. */
+  const dropAt = (from: From, card: Element): To | null => {
+    const box = card.getBoundingClientRect();
+    let best: { to: To; area: number } | null = null;
+    for (const place of felt.current?.querySelectorAll("[data-drop]") ?? []) {
+      const at = place.getAttribute("data-drop")!;
+      const to: To = at === "piles" ? { at: "piles" } : { at: "column", column: Number(at) };
+      const area = overlap(box, place.getBoundingClientRect());
+      if (area > (best?.area ?? 0) && play(table, { from, to })) best = { to, area };
+    }
+    return best?.to ?? null;
+  };
+  /** The handlers and style that make a card, with those on top of it, follow a finger. */
+  const draggable = (from: From) => ({
+    onPointerDown: (e: PointerEvent<HTMLElement>) => {
+      dragged.current = false;
+      if (won || press.current || drag || !e.isPrimary || e.button !== 0) return;
+      press.current = { from, x: e.clientX, y: e.clientY, pointer: e.pointerId, dragging: false };
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    },
+    onPointerMove: (e: PointerEvent<HTMLElement>) => {
+      const p = press.current;
+      if (!p || p.pointer !== e.pointerId) return;
+      const x = e.clientX - p.x;
+      const y = e.clientY - p.y;
+      if (!p.dragging) {
+        if (Math.hypot(x, y) < DRAG_FROM) return;
+        p.dragging = true;
+        dragged.current = true;
+        setPicked(null);
+        setLine(null);
+        setDrag({ from: p.from, back: false });
+      }
+      moveBy(x, y);
+    },
+    onPointerUp: (e: PointerEvent<HTMLElement>) => {
+      const p = press.current;
+      if (!p || p.pointer !== e.pointerId) return;
+      press.current = null;
+      if (!p.dragging) return;
+      window.setTimeout(() => (dragged.current = false), 0); // after this drag's own click, if it makes one
+      const to = dropAt(p.from, e.currentTarget);
+      if (to && move({ from: p.from, to })) setDrag(null);
+      else slideBack(p.from);
+    },
+    onPointerCancel: (e: PointerEvent<HTMLElement>) => {
+      const p = press.current;
+      if (!p || p.pointer !== e.pointerId) return;
+      press.current = null;
+      if (p.dragging) slideBack(p.from);
+    },
+  });
+  /** A drag ends in a click on the card it started on; that one isn't a tap. */
+  const unlessDragged = (act: () => void) => () => {
+    if (dragged.current) dragged.current = false;
+    else act();
+  };
+  const following = (on: boolean): CSSProperties =>
+    on ? { transform: "translate(var(--drag-x, 0px), var(--drag-y, 0px))", transition: drag?.back ? `transform ${SLIDE_BACK_MS}ms ease-out` : "none", opacity: 1, zIndex: 20 } : {};
+  const dragsColumn = (column: number, count: number) => drag?.from.at === "column" && drag.from.column === column && count <= drag.from.count;
+
   const pickedColumn = (column: number, count: number) => picked?.at === "column" && picked.column === column && count <= picked.count;
-  const drawn = table.waste.at(-1);
+  const fan = table.waste.slice(-3);
   const tapped = (on: boolean) => ({ "aria-pressed": on });
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-3 rounded-2xl bg-[#3f6b46] p-2 shadow-sm">
-        <div className="grid grid-cols-7 gap-1">
+      <div ref={felt} data-testid="felt" className="flex flex-col gap-3 rounded-2xl bg-[#3f6b46] p-2 shadow-sm">
+        {/* CASINO-15: the piles on the left, the drawn cards, the deck in the right corner. The row
+            being dragged from is drawn over the other. */}
+        <div className={`grid grid-cols-7 gap-1 ${drag && drag.from.at !== "column" ? "relative z-10" : ""}`}>
+          <div data-drop="piles" role="group" aria-label="Piles" className="col-span-4 grid grid-cols-4 gap-1">
+            {table.places.map((suit, place) => {
+              const from: From | null = suit === null ? null : { at: "pile", suit };
+              const on = !!from && !!picked && same(picked, from);
+              const card = suit === null ? null : suit * 13 + table.piles[suit]! - 1;
+              return (
+                <span key={place} className="relative">
+                  {/* What's under a card being dragged off its pile. */}
+                  <span className="absolute inset-0">{card !== null && card % 13 > 0 ? <Face card={card - 1} picked={false} /> : <Space>A</Space>}</span>
+                  <button
+                    type="button"
+                    aria-label={card === null ? `Empty pile ${place + 1}` : `${nameOf(card)}, on its pile`}
+                    {...tapped(on)}
+                    {...(from && draggable(from))}
+                    onClick={unlessDragged(() => tap(from, { at: "piles" }))}
+                    className="relative block w-full touch-none"
+                    style={following(!!from && !!drag && same(drag.from, from))}
+                  >
+                    {card === null ? <span className={`block ${cardBox}`} /> : <Face card={card} picked={on} />}
+                  </button>
+                </span>
+              );
+            })}
+          </div>
+          <div role="group" aria-label="Drawn cards" className="relative col-span-2 h-[72px]">
+            {fan.map((card, i) => {
+              const last = i === fan.length - 1;
+              const place = { right: `${(fan.length - 1 - i) * FAN_STEP}%` };
+              return last ? (
+                <button
+                  key={card}
+                  type="button"
+                  aria-label={`${nameOf(card)}, drawn`}
+                  {...tapped(picked?.at === "waste")}
+                  {...draggable({ at: "waste" })}
+                  onClick={unlessDragged(() => tap({ at: "waste" }, null))}
+                  className="absolute top-0 w-[calc(50%-2px)] touch-none"
+                  style={{ ...place, ...following(drag?.from.at === "waste") }}
+                >
+                  <Face card={card} picked={picked?.at === "waste"} />
+                </button>
+              ) : (
+                <span key={card} role="img" aria-label={`${nameOf(card)}, under it`} className="absolute top-0 w-[calc(50%-2px)]" style={place}>
+                  <Face card={card} picked={false} />
+                </span>
+              );
+            })}
+          </div>
           <button
             type="button"
             aria-label={table.stock.length ? `Deck, ${table.stock.length} left` : table.waste.length ? "Turn the deck over" : "Deck, empty"}
-            disabled={won || (!table.stock.length && !table.waste.length)}
+            disabled={won || !!drag || (!table.stock.length && !table.waste.length)}
             onClick={() => move("draw")}
           >
             {table.stock.length ? <Back /> : <Space>{table.waste.length ? "↻" : ""}</Space>}
           </button>
-          {drawn === undefined ? (
-            <Space />
-          ) : (
-            <button type="button" aria-label={`${nameOf(drawn)}, drawn`} {...tapped(picked?.at === "waste")} onClick={() => tap({ at: "waste" }, null)}>
-              <Face card={drawn} picked={picked?.at === "waste"} />
-            </button>
-          )}
-          <span />
-          {table.piles.map((count, suit) => {
-            const on = picked?.at === "pile" && picked.suit === suit;
-            const name = SUIT_NAME[PILE_SUITS[suit]!];
-            return (
-              <button
-                key={suit}
-                type="button"
-                aria-label={count ? `${nameOf(suit * 13 + count - 1)}, on its pile` : `Empty ${name} pile`}
-                {...tapped(on)}
-                onClick={() => tap(count ? { at: "pile", suit } : null, { at: "piles" })}
-              >
-                {count ? <Face card={suit * 13 + count - 1} picked={on} /> : <Space>{SUIT[PILE_SUITS[suit]!]}</Space>}
-              </button>
-            );
-          })}
         </div>
-        <ul aria-label="Columns" className="grid min-h-72 grid-cols-7 items-start gap-1">
+        <ul aria-label="Columns" className="grid min-h-72 grid-cols-7 gap-1">
           {table.columns.map((c, column) => {
             const top = c.down.length * DOWN_STEP;
             return (
-              <li key={column} aria-label={`Column ${column + 1}${c.down.length ? `, ${c.down.length} face down` : ""}`} className="relative" style={{ height: top + Math.max(0, c.up.length - 1) * UP_STEP + CARD_HEIGHT }}>
+              <li key={column} aria-label={`Column ${column + 1}${c.down.length ? `, ${c.down.length} face down` : ""}`} data-drop={column} className={`relative ${drag?.from.at === "column" && drag.from.column === column ? "z-10" : ""}`} style={{ minHeight: top + Math.max(0, c.up.length - 1) * UP_STEP + CARD_HEIGHT }}>
                 {c.down.map((_, i) => (
                   <span key={`down-${i}`} data-testid="face-down" className="absolute inset-x-0" style={{ top: i * DOWN_STEP }}>
                     <Back />
                   </span>
                 ))}
+                {c.down.length === 0 && c.up.length > 0 && (
+                  <span className="absolute inset-x-0 top-0">
+                    <Space />
+                  </span>
+                )}
                 {c.up.length === 0 && (
                   <button type="button" aria-label={`Empty column ${column + 1}`} className="block w-full" onClick={() => tap(null, { at: "column", column })}>
                     <Space />
@@ -258,9 +376,10 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
                       type="button"
                       aria-label={nameOf(card)}
                       {...tapped(on)}
-                      onClick={() => tap({ at: "column", column, count }, { at: "column", column })}
-                      className="absolute inset-x-0"
-                      style={{ top: top + i * UP_STEP }}
+                      {...draggable({ at: "column", column, count })}
+                      onClick={unlessDragged(() => tap({ at: "column", column, count }, { at: "column", column }))}
+                      className="absolute inset-x-0 touch-none"
+                      style={{ top: top + i * UP_STEP, ...following(!!dragsColumn(column, count)) }}
                     >
                       <Face card={card} picked={on} />
                     </button>
@@ -280,6 +399,7 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
             type="button"
             disabled={busy || !game.moves.length}
             onClick={() => {
+              if (drag) return;
               keep({ ...game, moves: game.moves.slice(0, -1) });
               setPicked(null);
               setLine(null);

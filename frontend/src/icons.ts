@@ -216,8 +216,11 @@ export const TOWN_BANNERS = {
   news: "/town/town-news-board.webp",
 } as const;
 
+/** The casino games' own pictures, docs/ux/art.md: neither icons nor scenes. */
+export const GAME_PICTURES = { cardBack: "/games/card-back.png" } as const;
+
 /** Every picture the game loads up front (DS-6): the icons, the scenes and the location banners. */
-export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...SCENES.map(sceneSrc), ...Object.values(FARM_BANNERS), ...Object.values(TOWN_BANNERS)];
+export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...SCENES.map(sceneSrc), ...Object.values(FARM_BANNERS), ...Object.values(TOWN_BANNERS), ...Object.values(GAME_PICTURES)];
 
 export function iconSrc(name: IconName): string {
   return `/icons/${name}.png`;

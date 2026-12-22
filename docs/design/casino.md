@@ -40,10 +40,12 @@ Blackjack and Solitaire. Small stakes, quick plays.
 - **CASINO-10** Klondike with one 52-card deck, shuffled fairly: seven columns of 1 to 7 cards, the last
   one face up, and the other 24 in the deck. Columns build down in alternating colours; any face-up
   run moves together; only a king, or a run from one, fills an empty column; a face-down card turns
-  over when it's uncovered. Each suit's pile builds from ace to king, and its top card can come
-  back down. The deck turns one card at a time and can be gone through without limit. All four
+  over when it's uncovered. Each ace starts a pile in the next free place; piles build by suit from
+  ace to king, and a pile's top card can come back down. The deck turns one card at a time and can be gone through without limit. All four
   piles full wins.
-- **CASINO-11** Tap a card to pick it up (with every card on top of it), then tap where it goes. Tapping
+- **CASINO-11** Drag a card, with every card on top of it, to where it goes: of the places that take it, it
+  goes to the one it covers most; dropped anywhere else it slides back and nothing changes. Or tap a card
+  to pick it up (with every card on top of it), then tap where it goes. Tapping
   the same card again sends it to its suit's pile, or puts it down if it can't go there. Undo takes
   back the last move, as many times as you like, until the game is won.
 - **CASINO-12** An unfinished game waits on the phone, each farmer's apart, through leaving the page,
@@ -61,6 +63,10 @@ Blackjack and Solitaire. Small stakes, quick plays.
 - **CASINO-14** Solitaire's page shows The Lucky Peach's banner. Overlapped cards show a strip 28
   points tall with their rank and suit, under the 44 points of FE-11, so that a long column fits; a
   wrong tap costs nothing and can be undone. Results are said plainly ("You won 10 Gold.").
+- **CASINO-15** Solitaire's top row, left to right: the four piles (an "A" where one is free), the last three
+  drawn cards fanned out with only the top one playable, and the deck in the right corner under the
+  thumb. The columns run from 1 card on the left to 7 on the right. Face-down cards show the user's
+  peach card back (`/games/card-back.png`).
 
 - **CASINO-8** Lola's page greets you; its Games tab lists Slots, Blackjack and Solitaire with their cost; each
   opens its own page, with Back to The Lucky Peach. After each spin or hand Lola says one of her
@@ -69,5 +75,6 @@ Blackjack and Solitaire. Small stakes, quick plays.
 ## Ideas / not now
 
 - Lola's own solitaire lines: when the user writes some.
-- Dragging cards: maybe later.
+- Cards gliding by themselves, a full-screen table, a timer, a move count, a score and hints: not chosen
+  (the user, 2026-12-22).
 - Turning three cards at a time, and only one undo: not chosen (the user, 2026-12-22).

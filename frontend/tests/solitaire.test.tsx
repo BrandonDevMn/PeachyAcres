@@ -3,8 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { LOLA } from "../src/casino";
-import SolitaireScreen from "../src/components/SolitaireScreen";
-import { TOWN_BANNERS } from "../src/icons";
+import SolitaireScreen, { overlap } from "../src/components/SolitaireScreen";
+import { GAME_PICTURES, TOWN_BANNERS } from "../src/icons";
 import { randomBelow } from "../src/random";
 import { type Game, type Move, type Table, deal, isWon, play, rankOf, renameSavedGame, saveGame, savedGame, shuffled, suitOf, tableOf, taken } from "../src/solitaire";
 import { openPlace } from "./helpers/nav";
@@ -15,7 +15,7 @@ vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () =>
 beforeEach(() => window.localStorage.clear());
 
 const SPADES = 0, HEARTS = 13, CLUBS = 26; // + rank, ace is 0
-const table = (over: Partial<Table> = {}): Table => ({ stock: [], waste: [], piles: [0, 0, 0, 0], columns: Array.from({ length: 7 }, () => ({ down: [], up: [] })), ...over });
+const table = (over: Partial<Table> = {}): Table => ({ stock: [], waste: [], piles: [0, 0, 0, 0], places: [null, null, null, null], columns: Array.from({ length: 7 }, () => ({ down: [], up: [] })), ...over });
 const withColumns = (...cols: { down?: number[]; up: number[] }[]) => table({ columns: Array.from({ length: 7 }, (_, i) => ({ down: cols[i]?.down ?? [], up: cols[i]?.up ?? [] })) });
 
 /** A deck that plays itself out: the deck gives aces to 6s in order, then the columns 7s to kings. */
@@ -93,6 +93,17 @@ describe("CASINO-10: the rules", () => {
     expect(play(two, { from: { at: "pile", suit: 1 }, to })).toBeNull();
     expect(play(two, { from: { at: "pile", suit: 0 }, to: { at: "column", column: 1 } })).toBeNull();
     expect(play(two, { from: { at: "waste" }, to })).toBeNull();
+  });
+
+  it("each ace takes the next free place; one taken off leaves its place free", () => {
+    const go = (t: Table, column: number) => play(t, { from: { at: "column", column, count: 1 }, to: { at: "piles" } })!;
+    let t = withColumns({ up: [HEARTS] }, { up: [SPADES] }, { up: [CLUBS] }, { up: [HEARTS + 1] }, { up: [CLUBS + 1] });
+    t = go(go(go(t, 0), 1), 2);
+    expect(t.places).toEqual([1, 0, 2, null]);
+    expect(go(t, 3).places).toEqual([1, 0, 2, null]);
+    const back = play(t, { from: { at: "pile", suit: 0 }, to: { at: "column", column: 3 } })!; // the ace of spades on the 2 of hearts
+    expect(back.places).toEqual([1, null, 2, null]);
+    expect(play(back, { from: { at: "column", column: 3, count: 1 }, to: { at: "piles" } })!.places).toEqual([1, 0, 2, null]);
   });
 
   it("random play never loses, doubles or misorders a card", () => {
@@ -282,17 +293,33 @@ describe("CASINO-11, CASINO-14: tapping, undo and New game", () => {
     saveGame("Wren", handGame());
     render(<SolitaireScreen {...props()} />);
     await userEvent.click(button("Queen of hearts"));
-    await userEvent.click(button("Empty hearts pile"));
+    await userEvent.click(button("Empty pile 2"));
     expect(says()).toHaveTextContent("Those cards can't go there.");
     await userEvent.dblClick(button("Queen of hearts"));
     expect(button("Queen of hearts")).toHaveAttribute("aria-pressed", "false");
-    await userEvent.click(button("Empty hearts pile"));
+    await userEvent.click(button("Empty pile 2"));
     expect(says()).toHaveTextContent("");
     for (let i = 0; i < 24; i++) fireEvent.click(button(/^Deck, /));
     await userEvent.click(button(/, drawn$/));
     expect(button(/, drawn$/)).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(button("Turn the deck over"));
     expect(button("Deck, 24 left")).toBeInTheDocument();
+  });
+
+  it("CASINO-15: piles, the last three drawn cards, then the deck; only the top drawn card plays", async () => {
+    saveGame("Wren", handGame());
+    const { container } = render(<SolitaireScreen {...props()} />);
+    const row = container.querySelector('[data-testid="felt"] > div')!;
+    expect([...row.children].map((c) => c.getAttribute("aria-label"))).toEqual(["Piles", "Drawn cards", "Deck, 24 left"]);
+    expect(within(screen.getByRole("group", { name: "Piles" })).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Empty pile 1", "Empty pile 2", "Empty pile 3", "Empty pile 4"]);
+    const drawn = within(screen.getByRole("group", { name: "Drawn cards" }));
+    expect(drawn.queryAllByRole("button")).toHaveLength(0);
+    for (const under of [0, 1, 2, 2, 2]) {
+      fireEvent.click(button(/^Deck, /));
+      expect(drawn.queryAllByRole("img")).toHaveLength(under);
+      expect(drawn.getAllByRole("button")).toHaveLength(1);
+    }
+    expect(screen.getAllByTestId("face-down")[0]!.querySelector("img")).toHaveAttribute("src", GAME_PICTURES.cardBack);
   });
 
   it("New game asks first, then costs energy and deals again", async () => {
@@ -327,5 +354,94 @@ describe("CASINO-11, CASINO-14: tapping, undo and New game", () => {
     await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to The Lucky Peach" }));
     expect(screen.getByRole("list", { name: "Games" })).toBeInTheDocument();
     await act(() => Promise.resolve());
+  });
+});
+
+describe("CASINO-11: dragging", () => {
+  // jsdom lays nothing out, so the places get boxes here: seven columns 50 wide under a 72-tall top row.
+  const box = (left: number, top: number, width: number, height: number) => ({ left, top, right: left + width, bottom: top + height, width, height, x: left, y: top, toJSON() {} }) as DOMRect;
+  function layOut() {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const drop = this.getAttribute("data-drop");
+      if (drop === "piles") return box(0, 0, 200, 72);
+      if (drop) return box(Number(drop) * 50, 80, 50, 400);
+      return box(finger.x - 20, finger.y - 20, 50, 72); // the dragged card, under the finger
+    });
+  }
+  const finger = { x: 0, y: 0 };
+  const at = (x: number, y: number) => {
+    Object.assign(finger, { x, y });
+    return { clientX: x, clientY: y, pointerId: 1, isPrimary: true, button: 0 };
+  };
+  function dragTo(card: HTMLElement, x: number, y: number, end: "pointerUp" | "pointerCancel" = "pointerUp") {
+    fireEvent.pointerDown(card, at(10, 100));
+    fireEvent.pointerMove(card, at(14, 100)); // a wobble isn't a drag yet
+    expect(card.style.transform).toBe("");
+    fireEvent.pointerMove(card, at(x, y));
+    expect(card.style.transform).toContain("translate");
+    expect(screen.getByTestId("felt").style.getPropertyValue("--drag-x")).toBe(`${x - 10}px`);
+    fireEvent[end](card, at(x, y));
+    fireEvent.click(card); // the browser's click after a drag
+  }
+  const column = (n: number) => within(screen.getByRole("listitem", { name: new RegExp(`^Column ${n}`) })).queryAllByRole("button").map((b) => b.getAttribute("aria-label"));
+  /** Column 1: the queen of hearts. Column 2: the king of spades over the ace of clubs. Column 3: the jack of spades. */
+  function table3() {
+    const first = [HEARTS + 11, CLUBS, SPADES + 12, 1, 2, SPADES + 10];
+    saveGame("Wren", { id: "drag", deck: [...first, ...Array.from({ length: 52 }, (_, i) => i).filter((c) => !first.includes(c))], moves: [] });
+    layOut();
+    render(<SolitaireScreen {...props()} />);
+  }
+
+  it("a card, then a run with it, goes where it's dropped; the end of a drag isn't a tap", () => {
+    table3();
+    dragTo(button("Jack of spades"), 25, 200);
+    expect(column(1)).toEqual(["Queen of hearts", "Jack of spades"]);
+    expect(screen.queryAllByRole("button", { pressed: true })).toHaveLength(0);
+    fireEvent.pointerDown(button("Queen of hearts"), at(10, 100));
+    fireEvent.pointerMove(button("Queen of hearts"), at(80, 200));
+    expect(button("Jack of spades").style.transform).toContain("translate"); // the whole run follows
+    fireEvent.pointerUp(button("Queen of hearts"), at(80, 200));
+    expect(column(2)).toEqual(["King of spades", "Queen of hearts", "Jack of spades"]);
+    dragTo(button("King of spades"), 25, 200);
+    expect(column(1)).toEqual(["King of spades", "Queen of hearts", "Jack of spades"]);
+    dragTo(button("Ace of clubs"), 150, 30);
+    expect(button("Ace of clubs, on its pile")).toBeInTheDocument();
+    expect(savedGame("Wren")!.moves).toHaveLength(4);
+  });
+
+  it("a wrong drop, or one the phone takes over, slides back and changes nothing", async () => {
+    table3();
+    for (const [x, y, end] of [[125, 200, "pointerUp"], [900, 900, "pointerUp"], [60, 200, "pointerCancel"]] as const) {
+      const queen = button("Queen of hearts");
+      dragTo(queen, x, y, end);
+      expect(screen.getByTestId("felt").style.getPropertyValue("--drag-x")).toBe("0px");
+      expect(queen.style.transition).toContain("180ms");
+      await waitFor(() => expect(queen.style.transform).toBe(""));
+    }
+    expect(savedGame("Wren")!.moves).toEqual([]);
+    fireEvent.click(button("Queen of hearts")); // and a tap still picks up
+    expect(button("Queen of hearts")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("the drawn card drags too; a second finger is ignored", async () => {
+    table3();
+    fireEvent.click(button(/^Deck, /));
+    const drawn = button(/, drawn$/);
+    fireEvent.pointerDown(drawn, { ...at(10, 100), isPrimary: false });
+    fireEvent.pointerMove(drawn, at(90, 200));
+    fireEvent.pointerUp(drawn, at(90, 200));
+    expect(drawn.style.transform).toBe("");
+    dragTo(drawn, 900, 900);
+    await waitFor(() => expect(drawn.style.transform).toBe(""));
+    fireEvent.pointerDown(drawn, at(10, 100));
+    fireEvent.pointerMove(drawn, { ...at(90, 200), pointerId: 2 });
+    fireEvent.pointerUp(drawn, { ...at(90, 200), pointerId: 2 });
+    fireEvent.pointerCancel(drawn, { ...at(90, 200), pointerId: 2 });
+    expect(drawn.style.transform).toBe("");
+  });
+
+  it("overlap measures how much of two boxes is shared", () => {
+    expect(overlap(box(0, 0, 50, 70), box(25, 35, 50, 70))).toBe(25 * 35);
+    expect(overlap(box(0, 0, 50, 70), box(60, 0, 50, 70))).toBe(0);
   });
 });
