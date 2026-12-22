@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-22 (after change 092). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-22 (after change 093). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -69,6 +69,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   new table only). Hay There's speeds and gaps are Claude's picks, to tune once the user has played.
 - Change 092 shipped: solitaire only deals games the phone has found a way to win (CASINO-16), with the
   flapping hen when a deal is slow (CASINO-17). No API or migration change.
+- Change 093 shipped with it: Hay There is harder from the start (the user asked after playing): faster, tighter
+  gaps, towers closer together. Still Claude's picks; ask how it feels.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user

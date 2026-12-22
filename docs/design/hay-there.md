@@ -14,7 +14,9 @@ Lola's fourth game: a hen who would rather not be flying, and a great deal of ha
 - **HAY-3** Gaps are placed at random, never so far from the last one that she can't get there. The flight
   is worked out in steps of the same length on every phone, whatever its screen's speed.
 - **HAY-4** Every `harderEvery` bales it gets faster by `speedStep` and the gaps tighter by `gapStep`,
-  `hardestAfter` times at most. The hardest can still be flown for good (a test's robot does).
+  `hardestAfter` times at most. It can always be survived: a test looks ahead for a way
+  through on the hardest part.
+  *Tuning:* a gap under about 110 leaves almost no room, since one flap lifts her about 53 and she's 24 tall.
 - **HAY-5** Every `balesPerGold` bales pays 1 Gold, with no cap (the user's choice).
 - **HAY-6** Leaving the page or the app ends the run, and what it won is kept. A claim that didn't get
   through is made again when the page next opens. No scores are kept: the end says how many bales

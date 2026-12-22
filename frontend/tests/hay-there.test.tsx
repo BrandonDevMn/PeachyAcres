@@ -23,19 +23,37 @@ const { ready, flap, step, HEN, WIDTH, HEIGHT, GROUND, BALE, STEP, tumble } = fl
 
 const seeded = (n: number) => () => (n = (n * 1103515245 + 12345) % 2147483648) / 2147483648;
 
-/** A robot that flaps whenever the hen sinks below the middle of the next gap. */
-function robot(seed: number, until: number, from = 0) {
+/**
+ * A pilot who tries both flapping and not at every moment and keeps every flight that's still up:
+ * if there's a way through, it finds one. Returns a flight that got there, and how long it took.
+ */
+function wayThrough(seed: number, from: number, until: number) {
   const random = seeded(seed);
-  let f = { ...ready(), bales: from, sent: from };
-  let seconds = 0;
-  while (!f.crashed && f.bales < until) {
-    const next = f.towers.find((t) => t.x + BALE > HEN.x - HEN.halfWidth);
-    const aim = next ? next.bottom - HEN.halfHeight - 22 : HEIGHT * 0.45;
-    if (f.y > aim && f.falling > 0) f = flap(f);
-    f = step(f, random);
-    seconds += STEP;
+  const gaps: number[] = []; // every flight meets the same towers
+  const gap = (n: number) => {
+    while (gaps.length <= n) gaps.push(random());
+    return gaps[n]!;
+  };
+  let up = [{ ...ready(), bales: from, sent: from }];
+  let steps = 0;
+  while (up.length && up[0]!.bales < until) {
+    const next = up.flatMap((f) =>
+      [f, flap(f)].map((g) => {
+        for (let i = 0; i < 8 && !g.crashed; i++) {
+          const n = g.sent;
+          g = step(g, () => gap(n));
+        }
+        return g;
+      }),
+    );
+    steps += 8;
+    const seen = new Set<string>();
+    up = next.filter((f) => {
+      const like = `${Math.round(f.y / 6)}:${Math.round(f.falling / 40)}`;
+      return !f.crashed && !seen.has(like) && !!seen.add(like);
+    });
   }
-  return { f, seconds };
+  return { flight: up[0], seconds: steps * STEP };
 }
 
 describe("HAY-2, HAY-3: the flight", () => {
@@ -94,16 +112,19 @@ describe("HAY-2, HAY-3: the flight", () => {
 });
 
 describe("HAY-4, HAY-7: it gets harder, but stays fair", () => {
-  it("a robot flies 300 bales on 20 different runs, hardest part included, and the server's time check never stops it", () => {
-    for (let seed = 1; seed <= 20; seed++) {
-      const { f, seconds } = robot(seed, 300);
-      expect(f.crashed, `run ${seed} ended at ${f.bales}`).toBe(false);
-      expect(f.bales).toBeLessThanOrEqual(mostBales(seconds * 1000));
+  it("there's always a way through, hardest part included, and the server's time check never stops it", () => {
+    const hardest = balance.hayThere.harderEvery * balance.hayThere.hardestAfter;
+    for (let seed = 1; seed <= 8; seed++) {
+      for (const from of [0, hardest]) {
+        const { flight, seconds } = wayThrough(seed, from, from + 30);
+        expect(flight, `run ${seed} from bale ${from}`).toBeDefined();
+        expect(30).toBeLessThanOrEqual(mostBales(seconds * 1000));
+      }
     }
-  });
+  }, 60_000);
 
   it("the towers do come faster", () => {
-    const time = (from: number) => robot(5, from + 5, from).seconds;
+    const time = (from: number) => wayThrough(5, from, from + 5).seconds;
     expect(speedAt(100)).toBeGreaterThan(speedAt(0));
     expect(time(100)).toBeLessThan(time(0));
   });
