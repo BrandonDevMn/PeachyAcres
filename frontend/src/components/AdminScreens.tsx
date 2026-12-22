@@ -333,7 +333,7 @@ function PlayerTabs({ details, bag }: { details: AdminPlayerDetails; bag: ReactN
           ))}
         {tab === "Animals" && (
           <>
-            {d.barns.length + d.coops.length + d.dogs.length === 0 && <p className="text-bark/70">No barns, coops or dog beds yet.</p>}
+            {d.barns.length + d.coops.length + d.kennels.length === 0 && <p className="text-bark/70">No barns, coops or kennels yet.</p>}
             {d.barns.map((b) => (
               <section key={`b${b.barn}`} aria-label={`Barn ${b.barn}`} className={card}>
                 <h3 className="font-rounded font-bold">
@@ -364,19 +364,21 @@ function PlayerTabs({ details, bag }: { details: AdminPlayerDetails; bag: ReactN
                 </ul>
               </section>
             ))}
-            {d.dogs.length > 0 && (
-              <section aria-label="Dog beds" className={card}>
-                <h3 className="font-rounded font-bold">Dog beds</h3>
+            {d.kennels.map((k) => (
+              <section key={`k${k.kennel}`} aria-labelledby={`k${k.kennel}`} className={card}>
+                <h3 id={`k${k.kennel}`} className="font-rounded font-bold">
+                  Kennel {k.kennel} · trough {k.trough ? "full" : "empty"}
+                </h3>
                 <ul className="flex flex-col gap-1 text-sm">
-                  {d.dogs.map(({ bed, dog }) => (
-                    <li key={bed} className="flex items-center gap-2">
+                  {k.dogs.map((dog, i) => (
+                    <li key={i} className="flex items-center gap-2">
                       {dog && <img src={sleepingPicture(dog.coat)} alt="" width={24} height={24} className="h-6 w-6" />}
-                      {dog ? `${dog.name} (${COAT_NAME[dog.coat]}): ${dog.wentToday ? "been on today's adventure" : "not out yet today"}` : `Bed ${bed}: empty`}
+                      {dog ? `${dog.name} (${COAT_NAME[dog.coat]}): ${yes(dog.fed, "fed")}, ${dog.wentToday ? "been on today's adventure" : "not out yet today"}` : `Spot ${i + 1}: empty`}
                     </li>
                   ))}
                 </ul>
               </section>
-            )}
+            ))}
           </>
         )}
       </div>

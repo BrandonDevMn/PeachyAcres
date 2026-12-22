@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ADVENTURE_ENERGY, COATS, DOG_FINDS, DOG_NAMES, DOG_PRICE, adventureRoll, bedCost, dogName, firstEmptyBed, isCoat } from "../../src/game/dogs";
+import { ADVENTURE_ENERGY, COATS, DOG_FINDS, DOG_NAMES, DOG_PRICE, KENNEL_SPOTS, adventureRoll, dogName, firstOpenSpot, isCoat, kennelCost, kennelOf } from "../../src/game/dogs";
 
 // Covers docs/design/dogs.md (the pure rules).
 
@@ -8,20 +8,19 @@ const dice = (...values: number[]) => {
   return () => values[i++ % values.length]!;
 };
 
-describe("DOG-1: dog beds", () => {
-  it("50 Oak Wood and 50 Gold, doubling", () => {
-    expect([1, 2, 3].map(bedCost)).toEqual([
-      { "oak-wood": 50, gold: 50 },
-      { "oak-wood": 100, gold: 100 },
-      { "oak-wood": 200, gold: 200 },
-    ]);
-    expect(bedCost(0)).toEqual({ "oak-wood": 50, gold: 50 });
+describe("DOG-1: kennels", () => {
+  it("50 Oak Wood, 50 Stone and 50 Gold, doubling", () => {
+    expect([1, 2, 3].map(kennelCost)).toEqual([50, 100, 200].map((n) => ({ "oak-wood": n, stone: n, gold: n })));
+    expect(kennelCost(0)).toEqual(kennelCost(1));
   });
 
-  it("the first empty bed, or none", () => {
-    expect(firstEmptyBed(3, [1, 3])).toBe(2);
-    expect(firstEmptyBed(2, [1, 2])).toBeNull();
-    expect(firstEmptyBed(0, [])).toBeNull();
+  it("DOG-2: four dogs to a kennel; the first open spot, or none", () => {
+    expect(KENNEL_SPOTS).toBe(4);
+    expect([1, 4, 5, 8, 9].map(kennelOf)).toEqual([1, 1, 2, 2, 3]);
+    expect(firstOpenSpot(1, [1, 3])).toBe(2);
+    expect(firstOpenSpot(2, [1, 2, 3, 4])).toBe(5);
+    expect(firstOpenSpot(1, [1, 2, 3, 4])).toBeNull();
+    expect(firstOpenSpot(0, [])).toBeNull();
   });
 });
 

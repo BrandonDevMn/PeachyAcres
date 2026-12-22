@@ -3,7 +3,8 @@ import type { Context } from "hono";
 import { Hono } from "hono";
 import { type AuthEnv, randomToken } from "../auth/session";
 import type { RandomInt } from "../game/character";
-import { ADVENTURE_ENERGY, DOG_PRICE, adventureRoll, bedCost, dogName, firstEmptyBed, isCoat } from "../game/dogs";
+import { ADVENTURE_ENERGY, DOG_PRICE, KENNEL_SPOTS, adventureRoll, dogName, firstOpenSpot, isCoat, kennelCost, kennelOf } from "../game/dogs";
+import { shortfall } from "../game/barns";
 import { inventoryView } from "../game/inventory";
 import { FILL_ENERGY, FILL_FEED } from "../game/livestock";
 import { levelOf } from "../game/skills";
@@ -15,13 +16,13 @@ import { statColumns } from "./energy-action";
 import { breakIfSpent, hasUses, needTool, toolsAfter, wear } from "./tools";
 import { progressAfter, totalXp, xpStatement } from "./skills";
 
-// Cavaliers, docs/design/dogs.md, at /api/v1/me/dogs. Walter builds the beds, Daisy sells
-// the dogs, the farm's Dogs page sends them on adventures. Like barns (routes/barns.ts), every
+// Cavaliers, docs/design/dogs.md, at /api/v1/me/dogs. Walter builds the kennels, Daisy sells
+// the dogs, the farm's Kennels page sends them on adventures. Like barns (routes/barns.ts), every
 // change is one D1 batch whose later statements check a mark the first one wrote, so two taps at
 // once never charge twice.
 
 /** The user's words for refusals (DOGS.md). */
-export const NO_BED = "Every bed is spoken for, sugar—ask Walter to make another!";
+export const NO_BED = "Every kennel is full, sugar—ask Walter to make another!";
 export const TOO_TIRED = "You need 5 energy to set off on a dog adventure.";
 export const NO_PAIL = "You need a milk pail. Daisy has one for you in Peachyville.";
 export const alreadyWent = (name: string) => `${name} has already had today’s adventure.`;
@@ -40,26 +41,35 @@ async function farmOf(c: Context<AuthEnv>, farmId: string) {
   const character = await c.env.DB.prepare("select * from characters where farm_id = ?").bind(farmId).first<Record<string, number>>();
   if (!character) return null;
   const { results } = await c.env.DB.prepare("select id, bed, name, coat, adventure_day, fed_day, trough_full from dogs where farm_id = ? order by bed").bind(farmId).all<DogRow>();
-  return { character, beds: character.dog_beds!, today: character.day_count!, dogs: results };
+  return { character, kennels: character.dog_beds!, today: character.day_count!, dogs: results };
 }
 type Farm = NonNullable<Awaited<ReturnType<typeof farmOf>>>;
 
-const dogOf = (row: DogRow, today: number): Dog => ({
+/** DOG-9: a kennel's trough is full when any dog in it says so. */
+const troughOf = (dogs: readonly DogRow[], kennel: number) => (dogs.some((d) => kennelOf(d.bed) === kennel && d.trough_full) ? 1 : 0);
+
+const dogOf = (row: DogRow, { today, dogs }: Pick<Farm, "today" | "dogs">): Dog => ({
   id: row.id,
   name: row.name,
   coat: row.coat,
   wentToday: row.adventure_day === today,
   fed: row.fed_day === today,
-  trough: row.trough_full ? 1 : 0,
+  trough: troughOf(dogs, kennelOf(row.bed)),
 });
 
 function view(farm: Farm): DogsResponse {
+  const beds = Array.from({ length: farm.kennels * KENNEL_SPOTS }, (_, i) => {
+    const row = farm.dogs.find((d) => d.bed === i + 1);
+    return { bed: i + 1, dog: row ? dogOf(row, farm) : null };
+  });
   return {
-    beds: Array.from({ length: farm.beds }, (_, i) => {
-      const row = farm.dogs.find((d) => d.bed === i + 1);
-      return { bed: i + 1, dog: row ? dogOf(row, farm.today) : null };
-    }),
-    nextCost: bedCost(farm.beds + 1),
+    kennels: Array.from({ length: farm.kennels }, (_, i) => ({
+      kennel: i + 1,
+      dogs: beds.slice(i * KENNEL_SPOTS, (i + 1) * KENNEL_SPOTS).map((b) => b.dog),
+      trough: troughOf(farm.dogs, i + 1),
+    })),
+    beds,
+    nextCost: kennelCost(farm.kennels + 1),
   };
 }
 
@@ -85,9 +95,9 @@ function take(c: Context<AuthEnv>, farmId: string, mark: string, itemId: string,
   ];
 }
 
-const NAMES = { "oak-wood": "Oak Wood", gold: "Gold" } as const;
+const NAMES = { "oak-wood": "Oak Wood", stone: "Stone", gold: "Gold" } as const;
 
-/** docs/design/admin.md: a farm's dog beds as the player sees them, for the admin panel (read-only). */
+/** docs/design/admin.md: a farm's kennels as the player sees them, for the admin panel (read-only). */
 export async function dogsView(c: Context<AuthEnv>, farmId: string): Promise<DogsResponse | null> {
   const farm = await farmOf(c, farmId);
   return farm ? view(farm) : null;
@@ -102,40 +112,54 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
     return c.json(view(farm));
   });
 
-  // Rule 1: Walter builds the next bed. The count first (only with the wood and Gold there and the
+  // DOG-1: Walter builds the next kennel. The count first (only with everything there and the
   // count still one less), then each item, only if this request's mark is on the character.
-  routes.post("/beds", async (c) => {
-    const input = await body(c);
-    const n = input?.bed;
-    if (typeof n !== "number" || !Number.isInteger(n) || n < 1) return apiError(c, 400, "bad_request", "Bad bed");
+  const build = async (c: Context<AuthEnv>, farm: Farm, n: number) => {
     const farmId = c.get("farmId");
-    const farm = await farmOf(c, farmId);
-    if (!farm) return apiError(c, 404, "not_found", "No character yet");
-    if (n <= farm.beds) return apiError(c, 409, "already_have", `You already have Dog bed ${n}.`);
-    if (n > farm.beds + 1) return apiError(c, 400, "bad_request", "Build the beds in order.");
-    const cost = bedCost(n);
-    const each = cost.gold;
+    if (n <= farm.kennels) return apiError(c, 409, "already_have", `You already have Kennel ${n}.`);
+    if (n > farm.kennels + 1) return apiError(c, 400, "bad_request", "Build the kennels in order.");
+    const cost = kennelCost(n);
+    const each = cost.gold; // the three amounts are the same
     const mark = randomToken();
     const has = (item: string) => `exists (select 1 from inventory where farm_id = ?1 and item_id = '${item}' and quantity >= ?4)`;
     const built = "exists (select 1 from characters where farm_id = ?1 and dog_beds_mark = ?2)";
     const [added] = await c.env.DB.batch([
       c.env.DB.prepare(
-        `update characters set dog_beds = ?3, dog_beds_mark = ?2 where farm_id = ?1 and dog_beds = ?3 - 1 and ${has("oak-wood")} and ${has("gold")}`,
+        `update characters set dog_beds = ?3, dog_beds_mark = ?2 where farm_id = ?1 and dog_beds = ?3 - 1 and ${has("oak-wood")} and ${has("stone")} and ${has("gold")}`,
       ).bind(farmId, mark, n, each),
-      ...(["oak-wood", "gold"] as const).flatMap((item) => take(c, farmId, mark, item, each, built)),
+      ...(["oak-wood", "stone", "gold"] as const).flatMap((item) => take(c, farmId, mark, item, each, built)),
     ]);
     if (!added!.meta.changes) {
       const again = (await farmOf(c, farmId))!;
-      if (again.beds >= n) return apiError(c, 409, "already_have", `You already have Dog bed ${n}.`);
+      if (again.kennels >= n) return apiError(c, 409, "already_have", `You already have Kennel ${n}.`);
       const have = Object.fromEntries((await backpack(c, farmId)).map((i) => [i.itemId, i.quantity]));
-      const missing = (["oak-wood", "gold"] as const).filter((id) => (have[id] ?? 0) < each).map((id) => `${each - (have[id] ?? 0)} more ${NAMES[id]}`);
-      return apiError(c, 409, "not_enough", `You need ${missing.join(", ")}.`);
+      return apiError(c, 409, "not_enough", `You need ${shortfall(have, cost).map((s) => `${s.missing} more ${NAMES[s.itemId]}`).join(", ")}.`);
     }
     return c.json({ ...view((await farmOf(c, farmId))!), items: await backpack(c, farmId) }, 201);
+  };
+  const counting = (x: unknown): x is number => typeof x === "number" && Number.isInteger(x) && x >= 1;
+
+  routes.post("/kennels", async (c) => {
+    const n = (await body(c))?.kennel;
+    if (!counting(n)) return apiError(c, 400, "bad_request", "Bad kennel");
+    const farm = await farmOf(c, c.get("farmId"));
+    if (!farm) return apiError(c, 404, "not_found", "No character yet");
+    return build(c, farm, n);
   });
 
-  // Rule 2: a Cavalier from Daisy into the first empty bed. The dog first (only with the Gold;
-  // the one-per-bed index stops a second), then the Gold.
+  // BE-7: a page from before kennels asks for the bed after the last one in `beds`, which is either
+  // the count it saw before the release or every spot in every kennel. Both mean the next kennel.
+  routes.post("/beds", async (c) => {
+    const n = (await body(c))?.bed;
+    if (!counting(n)) return apiError(c, 400, "bad_request", "Bad bed");
+    const farm = await farmOf(c, c.get("farmId"));
+    if (!farm) return apiError(c, 404, "not_found", "No character yet");
+    const next = n === farm.kennels + 1 || n === farm.kennels * KENNEL_SPOTS + 1;
+    return build(c, farm, next ? farm.kennels + 1 : kennelOf(n));
+  });
+
+  // Rule 2: a Cavalier from Daisy into the first open spot. The dog first (only with the Gold;
+  // the one-per-spot index stops a second), then the Gold.
   routes.post("/", async (c) => {
     const input = await body(c);
     const coat = input?.coat ?? "blenheim";
@@ -143,7 +167,7 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
     const farmId = c.get("farmId");
     const farm = await farmOf(c, farmId);
     if (!farm) return apiError(c, 404, "not_found", "No character yet");
-    const bed = firstEmptyBed(farm.beds, farm.dogs.map((d) => d.bed));
+    const bed = firstOpenSpot(farm.kennels, farm.dogs.map((d) => d.bed));
     if (bed === null) return apiError(c, 409, "no_bed", NO_BED);
     const id = crypto.randomUUID();
     const bought = "exists (select 1 from dogs where farm_id = ?1 and id = ?2)";
@@ -157,12 +181,12 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
         ...take(c, farmId, id, "gold", DOG_PRICE, bought),
       ]);
     } catch {
-      return apiError(c, 409, "no_bed", NO_BED); // another purchase took that bed first
+      return apiError(c, 409, "no_bed", NO_BED); // another purchase took that spot first
     }
     if (!added!.meta.changes) return apiError(c, 409, "not_enough_gold", `A Cavalier costs ${DOG_PRICE} Gold.`);
     const after = (await farmOf(c, farmId))!;
     const row = after.dogs.find((d) => d.id === id)!;
-    return c.json({ ...view(after), items: await backpack(c, farmId), dog: { ...dogOf(row, after.today), bed: row.bed } }, 201);
+    return c.json({ ...view(after), items: await backpack(c, farmId), dog: { ...dogOf(row, after), bed: row.bed, kennel: kennelOf(row.bed) } }, 201);
   });
 
   // Rule 3: rename (docs/design/player.md's rules; names can repeat).
@@ -182,28 +206,39 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
     return c.json(view((await farmOf(c, farmId))!));
   });
 
-  // DOG-9: fill one dog's trough, like a barn's (routes/barns.ts). The trough first (only if it's
-  // empty, with the Feed and the energy there), then the Feed and the energy.
+  // DOG-9: fill one kennel's trough, like a barn's (routes/barns.ts). The trough first (only if it's
+  // empty, with the Feed and the energy there), then the Feed and the energy. An older page names a
+  // dog instead (BE-7): its kennel's trough is the one.
   routes.post("/troughs", async (c) => {
     const input = await body(c);
     if (!input) return apiError(c, 400, "bad_request", "Bad request");
     const farmId = c.get("farmId");
     const farm = await farmOf(c, farmId);
     if (!farm) return apiError(c, 404, "not_found", "No character yet");
-    const row = farm.dogs.find((d) => d.id === input.dogId);
-    if (!row) return apiError(c, 404, "not_found", "No such dog");
-    if (row.trough_full) return apiError(c, 409, "already_full", "The trough is already full.");
+    let kennel: number;
+    if (input.dogId !== undefined) {
+      const row = farm.dogs.find((d) => d.id === input.dogId);
+      if (!row) return apiError(c, 404, "not_found", "No such dog");
+      kennel = kennelOf(row.bed);
+    } else {
+      if (!counting(input.kennel) || input.kennel > farm.kennels) return apiError(c, 404, "not_found", "No such kennel");
+      kennel = input.kennel;
+    }
+    if (!farm.dogs.some((d) => kennelOf(d.bed) === kennel)) return apiError(c, 409, "no_dogs", "No dogs live there yet.");
+    if (troughOf(farm.dogs, kennel)) return apiError(c, 409, "already_full", "The trough is already full.");
     const feed = (await backpack(c, farmId)).find((i) => i.itemId === "feed")?.quantity ?? 0;
     if (feed < FILL_FEED) return apiError(c, 409, "no_feed", "You need feed. Daisy sells it in Peachyville.");
     if (farm.character.energy! < FILL_ENERGY) return apiError(c, 409, "too_tired", "Too tired to fill the trough.");
     const mark = randomToken();
+    const last = kennel * KENNEL_SPOTS;
     const filled = "exists (select 1 from dogs where farm_id = ?1 and trough_mark = ?2)";
     const [done] = await c.env.DB.batch([
       c.env.DB.prepare(
-        `update dogs set trough_full = 1, trough_mark = ?2 where farm_id = ?1 and id = ?3 and trough_full = 0
-           and exists (select 1 from inventory where farm_id = ?1 and item_id = 'feed' and quantity >= ?4)
-           and (select energy from characters where farm_id = ?1) >= ?5`,
-      ).bind(farmId, mark, row.id, FILL_FEED, FILL_ENERGY),
+        `update dogs set trough_full = 1, trough_mark = ?2 where farm_id = ?1 and bed between ?3 and ?4
+           and not exists (select 1 from dogs d where d.farm_id = ?1 and d.bed between ?3 and ?4 and d.trough_full = 1)
+           and exists (select 1 from inventory where farm_id = ?1 and item_id = 'feed' and quantity >= ?5)
+           and (select energy from characters where farm_id = ?1) >= ?6`,
+      ).bind(farmId, mark, last - KENNEL_SPOTS + 1, last, FILL_FEED, FILL_ENERGY),
       ...take(c, farmId, mark, "feed", FILL_FEED, filled),
       c.env.DB.prepare(`update characters set energy = energy - ?3 where farm_id = ?1 and ${filled}`).bind(farmId, mark, FILL_ENERGY),
     ]);
@@ -235,7 +270,7 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
     const pail = await needTool(c, farmId, "milk-pail", "no_milk_pail", NO_PAIL);
     if (pail instanceof Response) return pail;
     if (targets.length && farm.character.energy! < ADVENTURE_ENERGY) return apiError(c, 409, "too_tired", TOO_TIRED);
-    // DOG-5: as many as energy and the pail cover, bed 1 first.
+    // DOG-5: as many as energy and the pail cover, kennel 1 first.
     targets = targets.slice(0, Math.min(pail.usesLeft, Math.floor(farm.character.energy! / ADVENTURE_ENERGY)));
 
     const before = await totalXp(c, farmId, "ranching");

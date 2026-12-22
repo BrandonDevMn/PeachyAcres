@@ -56,10 +56,10 @@ describe("ADMIN-4: everything about a player, read-only", () => {
     expect(details.plots[1].slots[1]).toMatchObject({ slot: 2, crop: "strawberry", wateredToday: true, ripe: false });
     expect(details.barns).toEqual([{ barn: 1, stalls: [{ id: "cow-d", name: "Bessie", fed: true, milkedToday: false }, null, null, null], trough: 0 }]);
     expect(details.coops[0].nests[1]).toEqual({ id: "hen-d", name: "Peep", fed: false, gatheredToday: false });
-    expect(details.dogs).toEqual([
-      { bed: 1, dog: null },
-      { bed: 2, dog: { id: "dog-d", name: "Biscuit", coat: "black-tan", wentToday: true, fed: false, trough: 0 } },
-    ]);
+    const biscuit = { id: "dog-d", name: "Biscuit", coat: "black-tan", wentToday: true, fed: false, trough: 0 };
+    expect(details.kennels).toEqual([{ kennel: 1, dogs: [null, biscuit, null, null], trough: 0 }, { kennel: 2, dogs: [null, null, null, null], trough: 0 }]);
+    expect(details.dogs).toHaveLength(8); // BE-7: the spots, for pages loaded before kennels
+    expect(details.dogs[1]).toEqual({ bed: 2, dog: biscuit });
     expect(details.battle).toMatchObject({ enemy: "sasquatch", enemyHp: 4, enemyHpMax: 6, status: "active" });
     expect(details.blackjack).toMatchObject({ playerTotal: 16, dealerTotal: 10, dealer: [{ rank: "K", suit: "spades" }, null] });
     expect(details.letters).toBe(1);

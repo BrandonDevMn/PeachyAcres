@@ -31,7 +31,7 @@ part of the game.
     Trout from SunnyPeach42?"); adds don't;
   - Skills: each skill's level, XP into the level and chance;
   - Farm: every plot's slots (empty, or the crop: ripe, watered today or thirsty);
-  - Animals: each barn's cows and trough, each coop's chickens and trough, each bed's Cavalier.
+  - Animals: each barn's cows and trough, each coop's chickens and trough, each kennel's Cavaliers and trough.
 
 ## The log
 

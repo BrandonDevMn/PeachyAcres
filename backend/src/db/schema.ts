@@ -70,7 +70,7 @@ export const characters = sqliteTable(
     level: integer("level").notNull().default(1),
     // docs/design/casino.md: the casino batch's mark, so a play's Gold moves only with its own energy.
     casinoMark: text("casino_mark"),
-    // docs/design/dogs.md: dog beds built, and the build batch's mark.
+    // docs/design/dogs.md: kennels built, and the build batch's mark.
     dogBeds: integer("dog_beds").notNull().default(0),
     dogBedsMark: text("dog_beds_mark"),
   },
@@ -308,8 +308,8 @@ export const blackjackHands = sqliteTable("blackjack_hands", {
   createdAt: integer("created_at").notNull(),
 });
 
-// Cavaliers, docs/design/dogs.md and migrations/0020_dogs.sql. One dog per bed (a unique
-// index in the migration).
+// Cavaliers, docs/design/dogs.md and migrations/0020_dogs.sql. `bed` is the dog's spot, four to a
+// kennel (kennelOf in game/dogs.ts), one dog each (a unique index in the migration).
 export const dogs = sqliteTable("dogs", {
   id: text("id").primaryKey(),
   farmId: text("farm_id")
@@ -320,7 +320,8 @@ export const dogs = sqliteTable("dogs", {
   coat: text("coat").notNull(),
   adventureDay: integer("adventure_day"),
   adventureMark: text("adventure_mark"),
-  // DOG-9, migrations/0023_dog_troughs.sql: the day it was last fed for, and its own trough.
+  // DOG-9, migrations/0023_dog_troughs.sql: the day it was last fed for; its kennel's
+  // trough is full when any dog in the kennel has trough_full.
   fedDay: integer("fed_day"),
   troughFull: integer("trough_full").notNull().default(0),
   troughMark: text("trough_mark"),

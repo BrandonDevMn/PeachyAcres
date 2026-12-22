@@ -1,9 +1,9 @@
 import type { InventoryItem } from "@shared/items";
 import { itemName } from "@shared/items";
 import { balance } from "@shared/balance";
-import type { AdventureResponse, Dog, DogCoat, DogsResponse, PlayerStats } from "@shared/types";
+import type { AdventureResponse, Dog, DogCoat, DogsResponse, KennelView, PlayerStats } from "@shared/types";
 import { useEffect, useState } from "react";
-import { buyDog, fillDogTrough, getDogs, getInventory, nameDog, sendAllDogs, sendDog } from "../api";
+import { buyDog, fillKennelTrough, getDogs, getInventory, nameDog, sendAllDogs, sendDog } from "../api";
 import { ADVENTURE_ENERGY, COAT_NAME, DOGS_SAY, DOG_PRICE, dogPicture, fill, sleepingPicture } from "../dogs";
 import { dogBedIcon, dogIcon, itemIcon } from "../icons";
 import { known, remember } from "../known";
@@ -14,7 +14,7 @@ import ConfirmDialog from "./ConfirmDialog";
 import Sheet from "./Sheet";
 import type { Toast } from "./Toasts";
 
-// Cavaliers, docs/design/dogs.md: Daisy's Cavaliers (her shop page) and the farm's Dogs
+// Cavaliers, docs/design/dogs.md: Daisy's Cavaliers (her shop page) and the farm's Kennels
 // page. The server builds, sells, rolls and keeps everything; these show it in the user's words.
 
 const primary = "min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
@@ -23,7 +23,7 @@ const secondary = "min-h-11 min-w-11 rounded-xl border-2 border-peach-600 px-3 f
 const NO_PAIL = "You need a milk pail. Daisy has one for you in Peachyville.";
 const pick = <T,>(lines: readonly T[], random: () => number) => lines[Math.floor(random() * lines.length)]!;
 
-/** Daisy's Cavaliers, under her shop: pick a coat, buy into the first empty bed. */
+/** Daisy's Cavaliers, under her shop: pick a coat, buy into the first open spot. */
 export function DogShop({ onItems, onOffline, onToast }: { onItems?: (items: InventoryItem[]) => void; onOffline: () => void; onToast?: (toast: Toast) => void }) {
   const [dogs, setDogs] = useState<DogsResponse | null>(null);
   const [gold, setGold] = useState<number | null>(null);
@@ -46,7 +46,7 @@ export function DogShop({ onItems, onOffline, onToast }: { onItems?: (items: Inv
   }, []);
 
   if (!dogs || gold === null) return null;
-  const empty = dogs.beds.filter((b) => b.dog === null).length;
+  const empty = dogs.kennels.flatMap((k) => k.dogs).filter((d) => d === null).length;
   const why = empty === 0 ? DOGS_SAY.noBed : gold < DOG_PRICE ? `You need ${DOG_PRICE} Gold` : null;
 
   const buy = async () => {
@@ -61,7 +61,7 @@ export function DogShop({ onItems, onOffline, onToast }: { onItems?: (items: Inv
         setGold(items.find((i) => i.itemId === "gold")?.quantity ?? 0);
         onItems?.(items);
         setSaid(fill(DOGS_SAY.daisyBought, dog.name));
-        onToast?.({ icon: dogPicture(dog.coat), text: `${dog.name} moved into Dog bed ${dog.bed}` });
+        onToast?.({ icon: dogPicture(dog.coat), text: `${dog.name} moved into Kennel ${dog.kennel}` });
       } else {
         setSaid(answer.message);
         await load();
@@ -93,7 +93,7 @@ export function DogShop({ onItems, onOffline, onToast }: { onItems?: (items: Inv
           </button>
         ))}
       </div>
-      <p className="text-sm text-bark/70">{DOG_PRICE} Gold · sleeps in a dog bed</p>
+      <p className="text-sm text-bark/70">{DOG_PRICE} Gold · sleeps in a kennel</p>
       {(said ?? why) && (
         <p data-testid="dog-says" role="status" className="rounded-2xl bg-peach-100 p-3 font-semibold">
           {said ?? why}
@@ -106,7 +106,7 @@ export function DogShop({ onItems, onOffline, onToast }: { onItems?: (items: Inv
         <ConfirmDialog
           tone="normal"
           title={`Buy a ${COAT_NAME[coat]} Cavalier for ${DOG_PRICE} Gold?`}
-          text="They'll move into your first empty dog bed."
+          text="They'll move into your first kennel with room."
           confirmLabel="Buy"
           cancelLabel="Not now"
           onConfirm={() => void buy()}
@@ -123,7 +123,7 @@ const FILL_ENERGY = balance.animals.fillEnergy;
 /** DOGUI-9: a dog's state in words, like a cow's. */
 const dogState = (dog: Dog) => (dog.wentToday ? "Back from today's adventure" : dog.fed ? "Fed · ready for an adventure" : "Not fed last night");
 
-/** The farm's Kennels page: each bed and its trough, Send all, Fill all, and one dog's sheet to send it or rename it. */
+/** The farm's Kennels page: each kennel with its dogs and trough, Send all, Fill all, and one dog's sheet to send it or rename it. */
 export function DogsScreen({
   stats,
   items = null,
@@ -176,20 +176,22 @@ export function DogsScreen({
     );
   }
 
-  const all = dogs.beds.flatMap((b) => (b.dog ? [b.dog] : []));
+  const all = dogs.kennels.flatMap((k) => k.dogs.filter((d) => d !== null));
   const waiting = all.filter((d) => !d.wentToday);
   const energy = stats?.energy.current ?? 0;
   const tired = energy < ADVENTURE_ENERGY;
   const noPail = ownsAny("milk-pail", tools) === false;
   const pail = inUse("milk-pail", tools);
   const unpicked = tools !== null && !noPail && !pail;
-  // DOG-5: as many as energy and the pail in use cover, bed 1 first.
+  // DOG-5: as many as energy and the pail in use cover, kennel 1 first.
   const going = waiting.slice(0, Math.min(pail?.usesLeft ?? (tools ? 0 : waiting.length), Math.floor(energy / ADVENTURE_ENERGY)));
   const allCost = going.length * ADVENTURE_ENERGY;
   const open = all.find((d) => d.id === openId) ?? null;
   const unfed = going.filter((d) => !d.fed).length;
-  // DOGUI-10: as many troughs as the Feed and energy cover, like barns (ANIMALUI-4).
-  const empty = all.filter((d) => !d.trough);
+  // DOGUI-10: as many troughs as the Feed and energy cover, like barns (ANIMALUI-4), but only where
+  // a dog lives (DOG-9).
+  const livedIn = (k: KennelView) => k.dogs.some((d) => d !== null);
+  const empty = dogs.kennels.filter((k) => livedIn(k) && !k.trough);
   const feed = items?.find((i) => i.itemId === "feed")?.quantity ?? 0;
   const canFill = Math.min(empty.length, Math.floor(feed / FILL_FEED), Math.floor(energy / FILL_ENERGY));
   const troughs = (n: number) => `${n} ${n === 1 ? "trough" : "troughs"}`;
@@ -232,15 +234,15 @@ export function DogsScreen({
     }
   };
 
-  /** DOG-9: fill these dogs' troughs, one after another; a refusal stops and shows the server's words. */
-  const fillTroughs = async (which: Dog[]) => {
+  /** DOG-9: fill these kennels' troughs, one after another; a refusal stops and shows the server's words. */
+  const fillTroughs = async (which: KennelView[]) => {
     if (busy) return;
     setBusy(true);
     try {
       let done = 0;
       let refused: string | null = null;
-      for (const d of which) {
-        const result = await fillDogTrough(d.id);
+      for (const k of which) {
+        const result = await fillKennelTrough(k.kennel);
         if (result.kind === "refused") {
           refused = result.message;
           setDogs(await getDogs());
@@ -278,51 +280,61 @@ export function DogsScreen({
         </div>
       )}
       {all.length > 0 && <ToolCard kind="milk-pail" items={items} noTool={NO_PAIL} onOffline={onOffline} />}
-      {dogs.beds.length === 0 && <p role="status" className="text-center text-stone-600">No dog beds yet.</p>}
-      <ul aria-label="Dog beds" className="grid grid-cols-2 gap-2">
-        {dogs.beds.map(({ bed, dog }) => (
-          <li key={bed} className="flex flex-col gap-2">
-            {dog ? (
-              <button
-                type="button"
-                aria-label={`${dog.name}, ${dog.wentToday ? "back from today's adventure" : dog.fed ? "fed, ready for an adventure" : "not fed last night"}`}
-                onClick={() => {
-                  setOpenId(dog.id);
-                  setName(dog.name);
-                  setRefusal(null);
-                }}
-                className="flex min-h-11 w-full flex-1 flex-col items-center gap-1 rounded-2xl bg-white p-2 text-center shadow-sm ring-1 ring-peach-100 active:bg-peach-100"
-              >
-                <img src={sleepingPicture(dog.coat)} alt="" width={72} height={72} className="h-18 w-18" />
-                <span className="font-rounded font-bold">{dog.name}</span>
-                <span className="text-xs text-bark/70">{dogState(dog)}</span>
-              </button>
-            ) : (
-              <div className="flex h-full flex-col items-center gap-1 rounded-2xl bg-white/60 p-2 text-center ring-1 ring-peach-100">
-                <img src={dogBedIcon("empty")} alt="" width={72} height={72} className="h-18 w-18" />
-                <span className="font-semibold text-bark/70">Dog bed {bed}</span>
-                <span className="text-xs text-bark/70">Daisy sells Cavaliers</span>
-              </div>
-            )}
-            {dog && (
-              // DOGUI-9: this dog's own trough.
-              <button
-                type="button"
-                aria-label={dog.trough ? `${dog.name}'s trough is full` : `Fill ${dog.name}'s trough`}
-                disabled={locked || dog.trough > 0 || feed < FILL_FEED || energy < FILL_ENERGY}
-                onClick={() => void fillTroughs([dog])}
-                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white px-2 text-sm font-semibold text-peach-600 ring-1 ring-peach-100 active:bg-peach-100 disabled:text-stone-600"
-              >
-                <img src={dogIcon(dog.trough ? "trough-full" : "trough")} alt="" width={40} height={40} className="h-10 w-10" />
-                {dog.trough ? "Full" : "Fill"}
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
+      {dogs.kennels.length === 0 && <p role="status" className="text-center text-stone-600">No kennels yet.</p>}
+      {dogs.kennels.map((k) => (
+        <section key={k.kennel} aria-labelledby={`kennel-${k.kennel}`} className="flex flex-col gap-3 rounded-2xl bg-peach-100/40 p-3">
+          <h2 id={`kennel-${k.kennel}`} className="font-rounded text-lg font-bold">
+            Kennel {k.kennel}
+          </h2>
+          <ul aria-label={`Dogs in Kennel ${k.kennel}`} className="grid grid-cols-2 gap-3">
+            {k.dogs.map((dog, i) => (
+              <li key={dog?.id ?? `empty-${i}`}>
+                {dog ? (
+                  <button
+                    type="button"
+                    aria-label={`${dog.name}, ${dog.wentToday ? "back from today's adventure" : dog.fed ? "fed, ready for an adventure" : "not fed last night"}`}
+                    onClick={() => {
+                      setOpenId(dog.id);
+                      setName(dog.name);
+                      setRefusal(null);
+                    }}
+                    className="flex h-full min-h-11 w-full flex-col items-center gap-1 rounded-2xl bg-card p-2 text-center shadow-sm active:bg-peach-100"
+                  >
+                    <img src={sleepingPicture(dog.coat)} alt="" width={72} height={72} className="h-18 w-18" />
+                    <span className="font-rounded font-bold">{dog.name}</span>
+                    <span className="text-xs text-bark/70">{dogState(dog)}</span>
+                  </button>
+                ) : (
+                  <div className="flex h-full flex-col items-center gap-1 rounded-2xl bg-card/60 p-2 text-center">
+                    <img src={dogBedIcon("empty")} alt="" width={72} height={72} className="h-18 w-18" />
+                    <span className="font-semibold text-bark/70">Open spot</span>
+                    <span className="text-xs text-bark/70">Daisy sells Cavaliers</span>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+          <div className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-sm">
+            <img src={dogIcon(k.trough ? "trough-full" : "trough")} alt="" width={64} height={64} className="h-16 w-16 rounded-xl bg-peach-100" />
+            <div className="flex-1">
+              <h3 className="font-rounded text-lg font-bold">Feeding trough</h3>
+              <p className="text-bark/70">{k.trough ? "Full: the dogs eat tonight" : livedIn(k) ? "Empty" : "No dogs live here yet"}</p>
+            </div>
+            <button
+              type="button"
+              aria-label={k.trough ? `Kennel ${k.kennel}'s trough is full` : `Fill Kennel ${k.kennel}'s trough`}
+              disabled={locked || k.trough > 0 || !livedIn(k) || feed < FILL_FEED || energy < FILL_ENERGY}
+              onClick={() => void fillTroughs([k])}
+              className="min-h-11 min-w-11 rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
+            >
+              {k.trough ? "Full" : "Fill"}
+            </button>
+          </div>
+        </section>
+      ))}
       {all.length > 0 && (
         <p className="text-center text-sm text-bark/70">
-          Fill takes {FILL_FEED} feed and {FILL_ENERGY} energy. A fed dog finds something {chance ? `${chance}% of the time (your Ranching chance)` : "at your Ranching chance"}. An unfed one never does.
+          Fill takes {FILL_FEED} feed and {FILL_ENERGY} energy, and feeds every dog in that kennel. A fed dog finds something {chance ? `${chance}% of the time (your Ranching chance)` : "at your Ranching chance"}. An unfed one never does.
         </p>
       )}
 

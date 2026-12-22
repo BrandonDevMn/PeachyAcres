@@ -110,6 +110,7 @@ async function detailsOf(c: Context<AuthEnv>, id: string): Promise<AdminPlayerDe
     plots: Array.from({ length: ch.plots }, (_, i) => ({ plot: i + 1, slots: fieldView(rows, ch.day_count, month, i + 1) })),
     barns: (barns!.barns as BarnView[]) ?? [],
     coops: (coops!.coops as CoopView[]) ?? [],
+    kennels: dogs!.kennels,
     dogs: dogs!.beds,
     battle,
     blackjack,

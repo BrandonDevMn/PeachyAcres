@@ -4,6 +4,7 @@ import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
 import { characters, chickens, coopTroughs, cows, dogs, troughs } from "../db/schema";
 import { dateOf } from "../game/calendar";
+import { KENNEL_SPOTS } from "../game/dogs";
 import { SLEEP_DAYS } from "../game/sleep";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
@@ -46,11 +47,12 @@ export function sleepRoutes() {
         .set({ fedDay: sql`(select ${characters.dayCount} from ${characters} where ${characters.farmId} = ${farmId})` })
         .where(and(eq(chickens.farmId, farmId), sql`${chickens.coop} in (select ${coopTroughs.coop} from ${coopTroughs} where ${coopTroughs.farmId} = ${farmId} and ${coopTroughs.full} = 1)`)),
       db.update(coopTroughs).set({ full: 0 }).where(eq(coopTroughs.farmId, farmId)),
-      // docs/design/dogs.md DOG-10: the same for each dog and its own trough.
+      // docs/design/dogs.md DOG-10: the same for every dog in a kennel with a full trough.
       db
         .update(dogs)
-        .set({ fedDay: sql`(select ${characters.dayCount} from ${characters} where ${characters.farmId} = ${farmId})`, troughFull: 0 })
-        .where(and(eq(dogs.farmId, farmId), eq(dogs.troughFull, 1))),
+        .set({ fedDay: sql`(select ${characters.dayCount} from ${characters} where ${characters.farmId} = ${farmId})` })
+        .where(and(eq(dogs.farmId, farmId), sql`(${dogs.bed} - 1) / ${sql.raw(String(KENNEL_SPOTS))} in (select (d.bed - 1) / ${sql.raw(String(KENNEL_SPOTS))} from dogs d where d.farm_id = ${farmId} and d.trough_full = 1)`)),
+      db.update(dogs).set({ troughFull: 0 }).where(eq(dogs.farmId, farmId)),
     ]);
     const row = rows[0];
     if (!row) return apiError(c, 404, "not_found", "No character yet");

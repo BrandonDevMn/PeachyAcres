@@ -2,11 +2,12 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { InventoryItem } from "@shared/items";
-import type { Dog, DogsResponse } from "@shared/types";
+import type { Dog } from "@shared/types";
 import App from "../src/App";
 import CarpenterScreen from "../src/components/CarpenterScreen";
 import { DogShop, DogsScreen } from "../src/components/DogScreens";
 import { DOGS_SAY, fill } from "../src/dogs";
+import { fakeKennels } from "./helpers/fakeKennels";
 import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/dogs.md (the app); AC-3's rules are the server's.
@@ -15,7 +16,9 @@ vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () =>
 
 const STATS = { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } };
 const dog = (over: Partial<Dog> = {}): Dog => ({ id: "d1", name: "Biscuit", coat: "blenheim", wentToday: false, fed: true, trough: 0, ...over });
-const kennel = (beds: (Dog | null)[]): DogsResponse => ({ beds: beds.map((d, i) => ({ bed: i + 1, dog: d })), nextCost: { "oak-wood": 50 * 2 ** beds.length, gold: 50 * 2 ** beds.length } });
+const kennel = fakeKennels;
+
+const three = ["d7", "d8", "d9"].map((id) => dog({ id }));
 
 type Answers = Record<string, (init?: RequestInit) => Response>;
 function server(answers: Answers) {
@@ -32,30 +35,31 @@ function server(answers: Answers) {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("DOG-1: Walter builds dog beds", () => {
-  it("a Dog bed card with his words, 50 Oak Wood and 50 Gold, a confirm, then his built line", async () => {
+describe("DOG-1: Walter builds kennels", () => {
+  it("a Kennel card with his words, 50 Oak Wood, 50 Stone and 50 Gold, a confirm, then his built line", async () => {
     let built = false;
     server({
       "GET /api/v1/me/barns": () => Response.json({ barns: [], nextCost: { "oak-wood": 100, stone: 100, gold: 100 } }),
       "GET /api/v1/me/coops": () => Response.json({ coops: [], nextCost: { "oak-wood": 100, stone: 100, gold: 100 } }),
       "GET /api/v1/me/dogs": () => Response.json(built ? kennel([null]) : kennel([])),
-      "GET /api/v1/me/inventory": () => Response.json({ items: [{ itemId: "oak-wood", quantity: 60 }, { itemId: "gold", quantity: 70 }] }),
-      "POST /api/v1/me/dogs/beds": () => {
+      "GET /api/v1/me/inventory": () => Response.json({ items: [{ itemId: "oak-wood", quantity: 60 }, { itemId: "stone", quantity: 50 }, { itemId: "gold", quantity: 70 }] }),
+      "POST /api/v1/me/dogs/kennels": () => {
         built = true;
         return Response.json({ ...kennel([null]), items: [{ itemId: "oak-wood", quantity: 10 }, { itemId: "gold", quantity: 20 }] }, { status: 201 });
       },
     });
     const toast = vi.fn();
     render(<CarpenterScreen onOffline={() => {}} onToast={toast} random={() => 0} />);
-    const card = (await screen.findByRole("heading", { name: "Build Dog bed 1" })).closest("section")!;
+    const card = (await screen.findByRole("heading", { name: "Build Kennel 1" })).closest("section")!;
     expect(card).toHaveTextContent(DOGS_SAY.walterShop);
-    expect(within(card).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["50 Oak WoodYou have 60", "50 GoldYou have 70"]);
-    await userEvent.click(within(card).getByRole("button", { name: "Build Dog bed 1" }));
-    expect(screen.getByRole("dialog")).toHaveTextContent("Build Dog bed 1 for 50 Oak Wood and 50 Gold?");
+    expect(card).toHaveTextContent("4 dogs and a feeding trough");
+    expect(within(card).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["50 Oak WoodYou have 60", "50 StoneYou have 50", "50 GoldYou have 70"]);
+    await userEvent.click(within(card).getByRole("button", { name: "Build Kennel 1" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("Build Kennel 1 for 50 Oak Wood, 50 Stone and 50 Gold?");
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Build" }));
     await waitFor(() => expect(screen.getByTestId("walter-says")).toHaveTextContent(DOGS_SAY.walterBuilt));
-    expect(toast).toHaveBeenCalledWith({ icon: "/icons/dogbed-empty.png", text: "Dog bed 1 built" });
-    expect(await screen.findByRole("heading", { name: "Build Dog bed 2" })).toBeInTheDocument();
+    expect(toast).toHaveBeenCalledWith({ icon: "/icons/menu-kennels.png", text: "Kennel 1 built" });
+    expect(await screen.findByRole("heading", { name: "Build Kennel 2" })).toBeInTheDocument();
   });
 });
 
@@ -63,11 +67,11 @@ describe("DOG-2: Daisy sells Cavaliers", () => {
   it("her line, the two coats, Buy, then her bought line with the name", async () => {
     let body = "";
     server({
-      "GET /api/v1/me/dogs": () => Response.json(kennel([null])),
-      "GET /api/v1/me/inventory": () => Response.json({ items: [{ itemId: "gold", quantity: 250 }] }),
+      "GET /api/v1/me/dogs": () => Response.json(kennel([...three, null])),
+      "GET /api/v1/me/inventory": () => Response.json({ items: [{ itemId: "gold", quantity: 650 }] }),
       "POST /api/v1/me/dogs": (init) => {
         body = String(init!.body);
-        return Response.json({ ...kennel([dog({ name: "Duchess", coat: "black-tan" })]), items: [{ itemId: "gold", quantity: 50 }], dog: { ...dog({ name: "Duchess", coat: "black-tan" }), bed: 1 } }, { status: 201 });
+        return Response.json({ ...kennel([...three, dog({ name: "Duchess", coat: "black-tan" })]), items: [{ itemId: "gold", quantity: 450 }], dog: { ...dog({ name: "Duchess", coat: "black-tan" }), bed: 4, kennel: 1 } }, { status: 201 });
       },
     });
     const toast = vi.fn();
@@ -83,13 +87,13 @@ describe("DOG-2: Daisy sells Cavaliers", () => {
     await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Buy" }));
     await waitFor(() => expect(screen.getByTestId("dog-says")).toHaveTextContent("Oh, Duchess already knows you’re their favorite—happy birthday, little one!"));
     expect(body).toBe(JSON.stringify({ coat: "black-tan" }));
-    expect(items).toHaveBeenCalledWith([{ itemId: "gold", quantity: 50 }]);
-    expect(toast).toHaveBeenCalledWith({ icon: "/icons/animal-cavalier-black-tan.png", text: "Duchess moved into Dog bed 1" });
-    expect(screen.getByRole("button", { name: "Buy a Cavalier" })).toBeDisabled(); // every bed is taken now
+    expect(items).toHaveBeenCalledWith([{ itemId: "gold", quantity: 450 }]);
+    expect(toast).toHaveBeenCalledWith({ icon: "/icons/animal-cavalier-black-tan.png", text: "Duchess moved into Kennel 1" });
+    expect(screen.getByRole("button", { name: "Buy a Cavalier" })).toBeDisabled(); // the kennel is full now
   });
 
-  it("no empty bed or not enough Gold: greyed with why; a refusal shows the server's words", async () => {
-    server({ "GET /api/v1/me/dogs": () => Response.json(kennel([dog()])), "GET /api/v1/me/inventory": () => Response.json({ items: [{ itemId: "gold", quantity: 900 }] }) });
+  it("no open spot or not enough Gold: greyed with why; a refusal shows the server's words", async () => {
+    server({ "GET /api/v1/me/dogs": () => Response.json(kennel([...three, dog()])), "GET /api/v1/me/inventory": () => Response.json({ items: [{ itemId: "gold", quantity: 900 }] }) });
     const a = render(<DogShop onOffline={() => {}} />);
     expect(await screen.findByTestId("dog-says")).toHaveTextContent(DOGS_SAY.noBed);
     a.unmount();
@@ -134,7 +138,7 @@ describe("DOG-6, SHELL-14: Kennels", () => {
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-kennels.png");
     await userEvent.click(tile);
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Kennels" })).toBeInTheDocument();
-    expect(await screen.findByRole("list", { name: "Dog beds" })).toBeInTheDocument();
+    expect(await screen.findByRole("list", { name: "Dogs in Kennel 1" })).toBeInTheDocument();
   });
 
   function page(beds: (Dog | null)[], answers: Answers = {}, energy = 90, items: InventoryItem[] | null = null) {
@@ -144,13 +148,16 @@ describe("DOG-6, SHELL-14: Kennels", () => {
     return props;
   }
 
-  it("DOGUI-1 DOGUI-6 DOGUI-7 DOGUI-8: each bed, individual controls, and the Daisy route", async () => {
-    page([dog(), dog({ id: "d2", name: "Pip", coat: "black-tan", wentToday: true }), null]);
-    const beds = within(await screen.findByRole("list", { name: "Dog beds" })).getAllByRole("listitem");
-    expect(beds.map((b) => b.querySelector("img")?.getAttribute("src"))).toEqual(["/icons/dogbed-dog.png", "/icons/dogbed-dog-black-tan.png", "/icons/dogbed-empty.png"]);
-    expect(screen.getByRole("button", { name: "Biscuit, fed, ready for an adventure" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Pip, back from today's adventure" })).toBeInTheDocument();
-    expect(beds[2]).toHaveTextContent("Dog bed 3");
+  it("DOG-6 DOGUI-1 DOGUI-4 DOGUI-6 DOGUI-7 DOGUI-8: a card for each kennel, with its dogs, open spots and one trough", async () => {
+    page([dog(), dog({ id: "d2", name: "Pip", coat: "black-tan", wentToday: true }), dog({ id: "d3", name: "Teddy" }), dog({ id: "d4", name: "Poppy" }), dog({ id: "d5", name: "Mabel" })]);
+    const first = await screen.findByRole("region", { name: "Kennel 1" });
+    const second = screen.getByRole("region", { name: "Kennel 2" });
+    const pictures = within(second).getAllByRole("listitem").map((b) => b.querySelector("img")?.getAttribute("src"));
+    expect(pictures).toEqual(["/icons/dogbed-dog.png", ...Array(3).fill("/icons/dogbed-empty.png")]);
+    expect(within(first).getByRole("button", { name: "Biscuit, fed, ready for an adventure" })).toBeInTheDocument();
+    expect(within(first).getByRole("button", { name: "Pip, back from today's adventure" })).toBeInTheDocument();
+    expect(within(second).getAllByText("Open spot")).toHaveLength(3);
+    for (const k of [first, second]) expect(within(k).getAllByText("Feeding trough")).toHaveLength(1);
   });
 
   it("send one: the user's found line with the name and the item, a toast, the stats", async () => {
@@ -235,32 +242,41 @@ describe("DOG-6, SHELL-14: Kennels", () => {
   const BAG: InventoryItem[] = [{ itemId: "milk-pail", quantity: 1 }, { itemId: "feed", quantity: 2 }];
   const filledAnswer = (beds: (Dog | null)[]) => Response.json({ ...kennel(beds), stats: { ...STATS, energy: { current: 89, max: 100 } }, items: BAG });
 
-  it("DOGUI-9, DOG-9: each dog says whether it was fed, and has its own trough to fill", async () => {
-    const props = page([dog(), dog({ id: "d2", name: "Pip", fed: false, trough: 1 }), null], { "POST /api/v1/me/dogs/troughs": () => filledAnswer([dog({ trough: 1 }), dog({ id: "d2", name: "Pip", fed: false, trough: 1 }), null]) }, 90, BAG);
-    const beds = within(await screen.findByRole("list", { name: "Dog beds" })).getAllByRole("listitem");
-    expect(beds[0]).toHaveTextContent("Fed · ready for an adventure");
-    expect(beds[1]).toHaveTextContent("Not fed last night");
-    expect(within(beds[2]!).queryByRole("button")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Pip's trough is full" })).toBeDisabled();
-    const fillOne = screen.getByRole("button", { name: "Fill Biscuit's trough" });
-    expect(fillOne.querySelector("img")?.getAttribute("src")).toBe("/icons/dog-trough.png");
+  const five = (over: Partial<Dog> = {}) => ["Biscuit", "Pip", "Mabel", "Teddy", "Poppy"].map((name, i) => dog({ id: `d${i + 1}`, name, ...over }));
+
+  it("DOGUI-9, DOG-9: each dog says whether it was fed; one Fill does the whole kennel", async () => {
+    const dogs = [dog(), dog({ id: "d2", name: "Pip", fed: false })];
+    const props = page(dogs, { "POST /api/v1/me/dogs/troughs": () => filledAnswer(dogs.map((d) => ({ ...d, trough: 1 }))) }, 90, BAG);
+    const spots = within(await screen.findByRole("list", { name: "Dogs in Kennel 1" })).getAllByRole("listitem");
+    expect(spots[0]).toHaveTextContent("Fed · ready for an adventure");
+    expect(spots[1]).toHaveTextContent("Not fed last night");
+    expect(within(spots[2]!).queryByRole("button")).not.toBeInTheDocument();
+    const fillOne = screen.getByRole("button", { name: "Fill Kennel 1's trough" });
     await waitFor(() => expect(fillOne).toBeEnabled());
     await userEvent.click(fillOne);
-    const full = await screen.findByRole("button", { name: "Biscuit's trough is full" });
-    expect(full.querySelector("img")?.getAttribute("src")).toBe("/icons/dog-trough-full.png");
-    expect(fetch).toHaveBeenCalledWith("/api/v1/me/dogs/troughs", expect.objectContaining({ body: JSON.stringify({ dogId: "d1" }) }));
+    expect(await screen.findByRole("button", { name: "Kennel 1's trough is full" })).toBeDisabled();
+    expect(screen.getByText("Full: the dogs eat tonight")).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledWith("/api/v1/me/dogs/troughs", expect.objectContaining({ body: JSON.stringify({ kennel: 1 }) }));
     expect(props.onStats).toHaveBeenCalled();
     expect(props.onItems).toHaveBeenCalledWith(BAG);
-    expect(screen.getByText(/A fed dog finds something at your Ranching chance. An unfed one never does./)).toBeInTheDocument();
+    expect(screen.getByText(/feeds every dog in that kennel. A fed dog finds something at your Ranching chance. An unfed one never does./)).toBeInTheDocument();
   });
 
-  it("DOGUI-10: Fill all asks first and fills as many as the Feed covers", async () => {
-    const sent: string[] = [];
-    const three = [dog(), dog({ id: "d2", name: "Pip" }), dog({ id: "d3", name: "Mabel" })];
-    page(three, {
+  it("DOGUI-9, DOGUI-10, DOG-9: a kennel with no dogs can't be filled, and Fill all leaves it out", async () => {
+    page([dog(), null, null, null, null], {}, 90, BAG);
+    const all = await screen.findByRole("button", { name: "Fill all troughs · 1 trough · 1 Feed · 1 energy" });
+    await waitFor(() => expect(all).toBeEnabled());
+    expect(screen.getByRole("button", { name: "Fill Kennel 2's trough" })).toBeDisabled();
+    expect(within(screen.getByRole("region", { name: "Kennel 2" })).getByText("No dogs live here yet")).toBeInTheDocument();
+  });
+
+  it("DOGUI-10: Fill all asks first and fills as many kennels as the Feed covers", async () => {
+    const sent: number[] = [];
+    const nine = [...five(), ...five().map((d) => ({ ...d, id: `e${d.id}` }))].slice(0, 9);
+    page(nine, {
       "POST /api/v1/me/dogs/troughs": (init) => {
-        sent.push(JSON.parse(String(init!.body)).dogId);
-        return filledAnswer(three.map((d) => ({ ...d, trough: sent.includes(d.id) ? 1 : 0 })));
+        sent.push(JSON.parse(String(init!.body)).kennel);
+        return filledAnswer(nine.map((d, i) => ({ ...d, trough: sent.includes(Math.floor(i / 4) + 1) ? 1 : 0 })));
       },
     }, 90, BAG);
     const all = await screen.findByRole("button", { name: "Fill all troughs · 2 of 3 troughs · 2 Feed · 2 energy" });
@@ -268,7 +284,7 @@ describe("DOG-6, SHELL-14: Kennels", () => {
     await userEvent.click(all);
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Fill all" }));
     await waitFor(() => expect(screen.getByTestId("adventure-lines")).toHaveTextContent("2 troughs filled."));
-    expect(sent).toEqual(["d1", "d2"]);
+    expect(sent).toEqual([1, 2]);
   });
 
   it("DOGUI-10: says why it can't fill; a refusal shows the server's words", async () => {
@@ -285,7 +301,7 @@ describe("DOG-6, SHELL-14: Kennels", () => {
     expect(await screen.findByRole("button", { name: "Fill all troughs · No dogs yet" })).toBeDisabled();
     cleanup();
     page([dog()], { "POST /api/v1/me/dogs/troughs": () => Response.json({ error: { code: "already_full", message: "The trough is already full." } }, { status: 409 }) }, 90, BAG);
-    const one = await screen.findByRole("button", { name: "Fill Biscuit's trough" });
+    const one = await screen.findByRole("button", { name: "Fill Kennel 1's trough" });
     await waitFor(() => expect(one).toBeEnabled());
     await userEvent.click(one);
     await waitFor(() => expect(screen.getByTestId("adventure-lines")).toHaveTextContent("The trough is already full."));

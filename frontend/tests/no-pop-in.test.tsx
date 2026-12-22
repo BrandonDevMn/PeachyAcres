@@ -8,6 +8,7 @@ import { FARM_BANNERS, PRELOAD_IMAGES, TOWN_BANNERS } from "../src/icons";
 import { ICON_CACHE, handleRequest } from "../src/sw/logic";
 import { makeCaches } from "./helpers/fakeCaches";
 import { openPlace } from "./helpers/nav";
+import { fakeKennels } from "./helpers/fakeKennels";
 
 // The screen recording of 2026-12-21: banners showed the last page's picture, and pages filled in late.
 
@@ -16,7 +17,7 @@ vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () =>
 const slots = Array.from({ length: 10 }, (_, i) => ({ slot: i + 1, crop: "strawberry", wateredDays: 10, wateredToday: false, ripe: true }));
 const cow = { id: "c1", name: "Stick", fed: true, milkedToday: false };
 const hen = { id: "h1", name: "Peep", fed: true, gatheredToday: false };
-const dog = { id: "d1", name: "Biscuit", coat: "blenheim", bed: 1, wentToday: false };
+const dog = { id: "d1", name: "Biscuit", coat: "blenheim" as const, wentToday: false, fed: false, trough: 0 as const };
 
 const ANSWERS: Record<string, unknown> = {
   "/me": { signedIn: true },
@@ -28,7 +29,7 @@ const ANSWERS: Record<string, unknown> = {
   "/me/plots": { plots: [{ plot: 1, ripe: 10, thirsty: 0, growing: 0, empty: 0 }], nextPrice: 250 },
   "/me/barns": { barns: [{ barn: 1, trough: 0, stalls: [cow, null, null, null] }] },
   "/me/coops": { coops: [{ coop: 1, trough: 0, nests: [hen, null, null, null] }] },
-  "/me/dogs": { beds: [{ bed: 1, dog }] },
+  "/me/dogs": fakeKennels([dog]),
   "/me/mail": { letters: [{ id: "l1", place: 1, itemId: "gold-medal" }] },
 };
 

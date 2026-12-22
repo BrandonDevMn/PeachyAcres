@@ -154,6 +154,7 @@ const CASES: Case[] = [
   // docs/design/dogs.md: A's dogs and beds only.
   { method: "GET", path: "/api/v1/me/dogs", a: "full" },
   { method: "POST", path: "/api/v1/me/dogs/beds", a: "full", body: () => ({ bed: 1 }) },
+  { method: "POST", path: "/api/v1/me/dogs/kennels", a: "full", body: () => ({ kennel: 1 }) },
   { method: "POST", path: "/api/v1/me/dogs", a: "full", body: () => ({ coat: "blenheim" }) },
   { method: "POST", path: "/api/v1/me/dogs/names", a: "full", body: () => ({ dogId: "x", name: "Rex" }) },
   { method: "POST", path: "/api/v1/me/dogs/adventures", a: "full", body: () => ({ all: true }) },

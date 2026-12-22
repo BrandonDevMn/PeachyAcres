@@ -8,6 +8,7 @@ import ActivityScreen from "../src/components/ActivityScreen";
 import { miningAt } from "../src/activities";
 import { toolLine } from "../src/itemInfo";
 import { tunnelFor } from "@shared/tunnels";
+import { fakeKennels } from "./helpers/fakeKennels";
 
 // Covers the tool tiers on screen: docs/ux/town-screens.md, dogs.md, farm.md and design/skills.md.
 
@@ -42,7 +43,7 @@ describe("SKILL-8, SKILL-10: the chance on an action screen counts the tool", ()
 });
 
 describe("DOG-8, DOGUI-2: no Milk pail", () => {
-  const dogs = { beds: [{ bed: 1, dog: { id: "d", name: "Pip", coat: "blenheim", wentToday: false } }], nextCost: { "oak-wood": 100, gold: 100 } };
+  const dogs = fakeKennels([{ id: "d", name: "Pip", coat: "blenheim", wentToday: false, fed: false, trough: 0 }]);
   const show = (bag: InventoryItem[]) => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json(dogs)));
     render(<DogsScreen stats={STATS} items={bag} onStats={() => {}} onOffline={() => {}} onDaisy={() => {}} />);

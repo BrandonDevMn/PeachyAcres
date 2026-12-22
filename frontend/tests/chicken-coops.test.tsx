@@ -12,6 +12,7 @@ import { categoryOf } from "../src/itemInfo";
 import { coopMenu } from "../src/menus";
 import { plotsOf } from "./helpers/fakePlots";
 import { openPlace } from "./helpers/nav";
+import { fakeKennels } from "./helpers/fakeKennels";
 
 // Covers docs/design/animals.md (browser side): the barn pattern for coops and chickens.
 
@@ -45,7 +46,7 @@ function server({ coops = [] as CoopView[], barns = 0, items = [] as { itemId: s
     if (url === "/api/v1/me/battle") return Response.json({ battle: null });
     if (url === "/api/v1/me/barns") return Response.json({ barns: Array.from({ length: barns }, (_, i) => ({ barn: i + 1, stalls: [null, null, null, null], trough: 0 })), nextCost: COST(barns + 1) });
     if (url === "/api/v1/me/coops") return Response.json({ coops: list, nextCost: COST(list.length + 1) });
-    if (url === "/api/v1/me/dogs") return Response.json({ beds: [], nextCost: { "oak-wood": 50, gold: 50 } }); // docs/design/dogs.md
+    if (url === "/api/v1/me/dogs") return Response.json(fakeKennels([])); // docs/design/dogs.md
     throw new Error(`unexpected ${key}`);
   });
   vi.stubGlobal("fetch", fetch);

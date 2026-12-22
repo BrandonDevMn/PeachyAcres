@@ -27,10 +27,8 @@ const DETAILS: AdminPlayerDetails = {
   ],
   barns: [{ barn: 1, stalls: [{ id: "c1", name: "Bessie", fed: true, milkedToday: false }, null, null, null], trough: 1 }],
   coops: [{ coop: 1, nests: [null, { id: "h1", name: "Peep", fed: false, gatheredToday: true }, null, null], trough: 0 }],
-  dogs: [
-    { bed: 1, dog: { id: "d1", name: "Biscuit", coat: "black-tan", wentToday: true, fed: true, trough: 0 } },
-    { bed: 2, dog: null },
-  ],
+  kennels: [{ kennel: 1, dogs: [{ id: "d1", name: "Biscuit", coat: "black-tan", wentToday: true, fed: true, trough: 1 }, null, null, null], trough: 1 }],
+  dogs: [],
   battle: { id: "b1", enemy: "sasquatch", placeId: "blossomwood-grove", enemyHp: 4, enemyHpMax: 6, turn: 2, status: "active" },
   blackjack: { id: "h", turn: 1, status: "active", player: [{ rank: "10", suit: "hearts" }, { rank: "6", suit: "clubs" }], dealer: [{ rank: "K", suit: "spades" }, null], playerTotal: 16, dealerTotal: 10, goldWon: 0 },
   letters: 2,
@@ -103,8 +101,8 @@ describe("ADMIN-4: a player's tabs", () => {
     expect(screen.getByRole("region", { name: "Barn 1" })).toHaveTextContent("Stall 2: empty");
     expect(screen.getByRole("region", { name: "Coop 1" })).toHaveTextContent("Coop 1 · trough empty");
     expect(screen.getByRole("region", { name: "Coop 1" })).toHaveTextContent("Peep: not fed, gathered today");
-    expect(screen.getByRole("region", { name: "Dog beds" })).toHaveTextContent("Biscuit (Black and tan): been on today's adventure");
-    expect(screen.getByRole("region", { name: "Dog beds" })).toHaveTextContent("Bed 2: empty");
+    expect(screen.getByRole("region", { name: "Kennel 1 · trough full" })).toHaveTextContent("Biscuit (Black and tan): fed, been on today's adventure");
+    expect(screen.getByRole("region", { name: "Kennel 1 · trough full" })).toHaveTextContent("Spot 2: empty");
     expect(screen.queryByRole("button", { name: /Add|Remove/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("tab", { name: "Bag" }));
     expect(screen.getByRole("list", { name: "Their items" })).toHaveTextContent("Gold×12");
@@ -112,7 +110,7 @@ describe("ADMIN-4: a player's tabs", () => {
   });
 
   it("quiet days: no battle, hand or letters; empty farm and animals; one letter", async () => {
-    serve({ ...ANSWER, details: { ...DETAILS, battle: null, blackjack: null, letters: 1, plots: [], barns: [], coops: [], dogs: [] } });
+    serve({ ...ANSWER, details: { ...DETAILS, battle: null, blackjack: null, letters: 1, plots: [], barns: [], coops: [], kennels: [], dogs: [] } });
     render(<AdminPlayerScreen id="farm-pal" />);
     expect(await screen.findByTestId("admin-battle")).toHaveTextContent("Not in a battle");
     expect(screen.getByTestId("admin-blackjack")).toHaveTextContent("No Blackjack hand open");
@@ -120,7 +118,7 @@ describe("ADMIN-4: a player's tabs", () => {
     await userEvent.click(screen.getByRole("tab", { name: "Farm" }));
     expect(screen.getByText("No plots.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("tab", { name: "Animals" }));
-    expect(screen.getByText("No barns, coops or dog beds yet.")).toBeInTheDocument();
+    expect(screen.getByText("No barns, coops or kennels yet.")).toBeInTheDocument();
   });
 
   it("no character: no tabs, the Bag as before", async () => {

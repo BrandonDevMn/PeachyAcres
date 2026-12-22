@@ -381,8 +381,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       .catch(() => {});
     getDogs()
       .then((d) => {
-        if (cancelled || !Array.isArray(d?.beds)) return;
-        const dogs = remember("dogs", d).beds.flatMap((x) => (x.dog ? [x.dog] : []));
+        if (cancelled || !Array.isArray(d?.kennels)) return;
+        const dogs = remember("dogs", d).kennels.flatMap((k) => k.dogs.filter((x) => x !== null));
         set({ dogs: dogs.length });
       })
       .catch(() => {});

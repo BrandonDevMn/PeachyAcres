@@ -11,7 +11,7 @@ export const ADVENTURE_ENERGY = balance.animals.adventureEnergy;
 export const DOGS_SAY = {
   daisyShop: "Cavaliers are cuddly little shadows with ears like silk!",
   daisyBought: "Oh, {name} already knows you’re their favorite—happy birthday, little one!",
-  noBed: "Every bed is spoken for, sugar—ask Walter to make another!",
+  noBed: "Every kennel is full, sugar—ask Walter to make another!",
   walterShop: "Round, snug, and tea-break tested—every pup deserves a proper bed.",
   walterBuilt: "There we are! I call this one the Snuggle-Nest—mind the fresh sawdust.",
   found: ["{name} trots home proudly with {item}!", "A muddy nose, a wagging tail, and {item}—well found, {name}!", "{name} drops {item} at your feet and beams."],

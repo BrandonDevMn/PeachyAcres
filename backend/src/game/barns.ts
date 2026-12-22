@@ -8,11 +8,14 @@ export const STALLS = balance.animals.perBuilding;
 /** What a barn costs, by the item ids the Bag uses. */
 export type BarnCost = { "oak-wood": number; stone: number; gold: number };
 
-/** Barn N's cost: 100 Oak Wood, 100 Stone and 100 Gold for the first, each after doubling all three. */
-export function barnCost(barn: number): BarnCost {
-  const each = balance.animals.firstBuildingCost * 2 ** (Math.max(1, barn) - 1);
+/** Building N of a kind: the first's cost in all three, each after doubling them. */
+export function buildingCost(first: number, n: number): BarnCost {
+  const each = first * 2 ** (Math.max(1, n) - 1);
   return { "oak-wood": each, stone: each, gold: each };
 }
+/** ANIMAL-1: barns and coops, each on its own count. */
+export const barnCost = (barn: number) => buildingCost(balance.animals.firstBarnCost, barn);
+export const coopCost = (coop: number) => buildingCost(balance.animals.firstCoopCost, coop);
 
 /** What's still missing for a cost, in the cost's order; empty when there's enough. */
 export function shortfall(have: Partial<Record<keyof BarnCost, number>>, cost: BarnCost): { itemId: keyof BarnCost; missing: number }[] {

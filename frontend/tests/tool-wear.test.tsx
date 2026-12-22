@@ -14,6 +14,7 @@ import BattleScreen from "../src/components/BattleScreen";
 import { DogsScreen } from "../src/components/DogScreens";
 import InventoryGrid from "../src/components/InventoryGrid";
 import PlotsScreen from "../src/components/PlotsScreen";
+import { fakeKennels } from "./helpers/fakeKennels";
 
 // Covers docs/design/skills.md SKILL-12 to SKILL-14 on screen, and docs/ux: ACT-5, ACT-6, ACT-10, BAG-4,
 // FARMUI-4, DOGUI-2, BATTLEUI-3. The rules themselves are in backend/tests/routes/tool-wear.test.ts.
@@ -148,14 +149,14 @@ describe("SKILL-14, FARMUI-4: the labels count what the tool covers", () => {
     expect(await card(label)).toBeInTheDocument();
   });
 
-  const dog = (id: string, fed = true) => ({ bed: Number(id), dog: { id, name: `Dog ${id}`, coat: "ruby", wentToday: false, fed, trough: 1 } });
+  const dog = (id: string, fed = true) => ({ id, name: `Dog ${id}`, coat: "blenheim" as const, wentToday: false, fed, trough: 1 as const });
   it.each([
     [[tool("milk-pail", 2, { inUse: true })], 100, "Send all · 2 of 3 dogs · 10 energy"],
     [[tool("milk-pail", 90, { inUse: true })], 7, "Send all · 1 of 3 dogs · 5 energy"],
     [[tool("milk-pail", 90, { inUse: true })], 3, "Send all · Need 2 more energy"],
     [[tool("milk-pail", 90)], 100, "Send all · Pick a milk pail"],
   ] as const)("DOGUI-2, DOGUI-3: Kennels with %o and %s energy", async (tools, energy, label) => {
-    server([...tools], { "/dogs": () => ({ beds: [dog("1"), dog("2", false), dog("3", false)], nextCost: null }) });
+    server([...tools], { "/dogs": () => fakeKennels([dog("1"), dog("2", false), dog("3", false)]) });
     const { getInventory } = await import("../src/api");
     await getInventory();
     render(<DogsScreen stats={{ ...STATS, energy: { current: energy, max: 100 } }} items={stacks([...tools])} onStats={() => {}} onOffline={() => {}} />);

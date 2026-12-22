@@ -437,7 +437,8 @@ export type ErrorCode =
   | "no_gold" // docs/design/casino.md
   | "hand_open" // docs/design/casino.md
   | "hand_over" // docs/design/casino.md
-  | "no_bed" // docs/design/dogs.md
+  | "no_bed"
+  | "no_dogs" // docs/design/dogs.md
   | "already_went" // docs/design/dogs.md
   | "already_milked"
   | "already_full"
@@ -679,6 +680,8 @@ export interface AdminPlayerDetails {
   plots: { plot: number; slots: FieldSlot[] }[];
   barns: BarnView[];
   coops: CoopView[];
+  kennels: KennelView[];
+  /** Every spot, for pages loaded before kennels (BE-7). */
   dogs: DogsResponse["beds"];
   /** A battle in progress (docs/design/combat.md), or null. */
   battle: Battle | null;
@@ -889,32 +892,41 @@ export interface Dog {
   wentToday: boolean;
   /** DOG-10: fed for today; an unfed dog never finds anything. */
   fed: boolean;
-  /** DOG-9: its trough, 1 when full. */
+  /** DOG-9: its kennel's trough, 1 when full. */
+  trough: 0 | 1;
+}
+
+/** One kennel, docs/design/dogs.md: its spots and its one trough (1 when full). */
+export interface KennelView {
+  kennel: number;
+  dogs: (Dog | null)[];
   trough: 0 | 1;
 }
 
 /** GET /api/v1/me/dogs, and the base of every dog answer. */
 export interface DogsResponse {
+  kennels: KennelView[];
+  /** Every spot in every kennel, in order: for pages loaded before kennels (BE-7). */
   beds: { bed: number; dog: Dog | null }[];
-  /** What the next bed costs at Walter's. */
-  nextCost: { "oak-wood": number; gold: number };
+  /** What the next kennel costs at Walter's. */
+  nextCost: { "oak-wood": number; stone: number; gold: number };
 }
 
-/** POST /api/v1/me/dogs/troughs (`{ dogId }`): fills that dog's trough. */
+/** POST /api/v1/me/dogs/troughs (`{ kennel }`, or `{ dogId }` from older pages): fills that kennel's trough. */
 export interface DogTroughFillResponse extends DogsResponse {
   stats: PlayerStats;
   items: import("./items").InventoryItem[];
 }
 
-/** POST /api/v1/me/dogs/beds (`{ bed }`). */
-export interface DogBedBuildResponse extends DogsResponse {
+/** POST /api/v1/me/dogs/kennels (`{ kennel }`), and /beds (`{ bed }`) from older pages. */
+export interface KennelBuildResponse extends DogsResponse {
   items: import("./items").InventoryItem[];
 }
 
-/** POST /api/v1/me/dogs (`{ coat }`): a Cavalier from Daisy into the first empty bed. */
+/** POST /api/v1/me/dogs (`{ coat }`): a Cavalier from Daisy into the first open spot. */
 export interface DogPurchaseResponse extends DogsResponse {
   items: import("./items").InventoryItem[];
-  dog: Dog & { bed: number };
+  dog: Dog & { bed: number; kennel: number };
 }
 
 /** POST /api/v1/me/dogs/adventures (`{ dogId }` or `{ all: true }`). */

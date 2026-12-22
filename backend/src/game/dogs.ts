@@ -1,3 +1,4 @@
+import { buildingCost } from "./barns";
 import type { RandomInt } from "./character";
 import { successFrom } from "./skills";
 import type { DogCoat } from "../shared/types";
@@ -23,15 +24,17 @@ export const DOG_NAMES = [
 export const dogName = (r: RandomInt): string => DOG_NAMES[r(DOG_NAMES.length)]!;
 export const isCoat = (x: unknown): x is DogCoat => (COATS as readonly unknown[]).includes(x);
 
-/** Rule 1: bed N costs 50 Oak Wood and 50 Gold, doubling each time. */
-export function bedCost(bed: number): { "oak-wood": number; gold: number } {
-  const each = balance.animals.firstBedCost * 2 ** (Math.max(1, bed) - 1);
-  return { "oak-wood": each, gold: each };
-}
+/** DOG-1: kennel N, doubling each time. */
+export const kennelCost = (kennel: number) => buildingCost(balance.animals.firstKennelCost, kennel);
 
-/** The lowest bed with no dog, or null when every bed has one. */
-export function firstEmptyBed(beds: number, taken: readonly number[]): number | null {
-  for (let bed = 1; bed <= beds; bed++) if (!taken.includes(bed)) return bed;
+/** DOG-1: Cavaliers in each kennel. */
+export const KENNEL_SPOTS = balance.animals.perBuilding;
+/** A dog's `bed` is its spot, counted across the farm: spots 1 to 4 are kennel 1, 5 to 8 kennel 2. */
+export const kennelOf = (spot: number) => Math.ceil(spot / KENNEL_SPOTS);
+
+/** DOG-2: the lowest spot with no dog, or null when every kennel is full. */
+export function firstOpenSpot(kennels: number, taken: readonly number[]): number | null {
+  for (let spot = 1; spot <= kennels * KENNEL_SPOTS; spot++) if (!taken.includes(spot)) return spot;
   return null;
 }
 

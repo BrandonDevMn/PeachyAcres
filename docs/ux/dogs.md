@@ -13,25 +13,26 @@ Rule prefix: `DOGUI` · Code: `frontend/src/components/DogScreens.tsx` · Game r
   With no pail the page also says so, with "Visit Daisy".
 - **DOGUI-3** It sends as many as energy and the pail cover (DOG-5). It requires confirmation naming the
   dog count and total energy, and how many of those weren't fed and won't find anything.
-- **DOGUI-4** All dog beds remain visible in their existing two-column grid. Tapping an occupied bed
-  keeps the dog's existing individual Adventure and Rename sheet; the farm-wide action does not
-  replace individual controls.
-- **DOGUI-5** Adventure results update all beds, energy and Bag together. The result area names each
+- **DOGUI-4** Every kennel is fully expanded in numeric order. Its card shows “Kennel N”, its spots in a
+  two-column grid (a dog, or “Open spot”) and its trough. Tapping a dog opens its Adventure and Rename
+  sheet; the farm-wide action does not replace individual controls.
+- **DOGUI-5** Adventure results update every kennel, energy and Bag together. The result area names each
   dog and its outcome; one concise toast summarizes finds without discarding the individual lines.
-- **DOGUI-6** “Visit Daisy to buy a dog” is the final control after all beds. It opens Daisy’s shop.
-  If no bed is available, Daisy owns the explanation and route to Walter; the Dogs page does not
+- **DOGUI-6** “Visit Daisy to buy a dog” is the final control after all kennels. It opens Daisy’s shop.
+  If no spot is open, Daisy owns the explanation and route to Walter; the Dogs page does not
   sell or place an animal directly.
-- **DOGUI-7** With no beds, the title, banner, disabled action and existing “No dog beds yet” state
+- **DOGUI-7** With no kennels, the title, banner, disabled action and “No kennels yet.” line
   still appear, followed by the Daisy control.
 - **DOGUI-9** Each dog's card says “Fed · ready for an adventure”, “Not fed last night” or “Back from today's
-  adventure”. Under it is that dog's trough, with its picture: “Fill”, or “Full” and not tappable. It
-  is also greyed out without enough Feed or energy. A line under the beds gives the cost and the real
-  chance, as ANIMAL-13 does.
+  adventure”. Under a kennel's dogs is its one trough, with its picture: “Fill”, or “Full” and not
+  tappable. Fill is also greyed out without enough Feed or energy, or with no dogs in the kennel (“No
+  dogs live here yet”). A line under the kennels gives the cost, says it feeds every dog in the kennel,
+  and gives the real chance, as ANIMAL-13 does.
 - **DOGUI-10** The second farm-wide action is “Fill all troughs”. It asks first, fills as many empty
-  troughs as Feed and energy cover, and says why when it can't, like ANIMALUI-4.
+  troughs as Feed and energy cover (only kennels with a dog, DOG-9), and says why when it can't, like ANIMALUI-4.
 - **DOGUI-8** The banner is decorative. Dog names, readiness, costs, disabled reasons and adventure
   results remain textual and accessible without the artwork.
 
 ## Ideas / not now
 
-- No farm-page control for building dog beds; Walter remains the builder.
+- No farm-page control for building kennels; Walter remains the builder.

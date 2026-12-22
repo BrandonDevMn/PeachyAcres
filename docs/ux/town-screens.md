@@ -25,7 +25,7 @@ Each place in town is a tile in the launcher's Town section (SHELL-14); each pag
   | Off the Hook, Rock Bottom, Seed You Later, Knock on Wood, Bone to Pick | Buy, Sell, Talk |
   | The Moo-tique | Buy (tools and feed, then cows, chickens and Cavaliers), Sell, Talk |
   | All Together Now | Goal (the goal, giving, the leaderboard), Talk |
-  | Nailed It | Buy (barns, coops, dog beds), Talk |
+  | Nailed It | Buy (barns, coops, kennels), Talk |
   | The Lucky Peach | Games, Talk |
   | Join the Club | Guilds (yours, join, start), Talk |
   | Shelf Help | Books, Talk |

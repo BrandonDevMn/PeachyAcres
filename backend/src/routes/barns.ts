@@ -2,7 +2,7 @@ import { ranchingBonus, realMonthOf } from "../game/blessings";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { type AuthEnv, randomToken } from "../auth/session";
-import { STALLS, barnCost, shortfall } from "../game/barns";
+import { type BarnCost, STALLS, barnCost, coopCost, shortfall } from "../game/barns";
 import type { RandomInt } from "../game/character";
 import { inventoryView } from "../game/inventory";
 import { CHICKEN_PRICE, COW_PRICE, FILL_ENERGY, FILL_FEED, MILK_ENERGY, chickenName, cowName, firstOpenStall, milkRoll } from "../game/livestock";
@@ -31,6 +31,8 @@ interface Kind {
   /** The character's count and the build batch's mark. */
   countCol: "barns" | "coops";
   markCol: "barns_mark" | "coops_mark";
+  /** What building N costs. */
+  cost: (n: number) => BarnCost;
   animals: "cows" | "chickens";
   troughs: "troughs" | "coop_troughs";
   /** The animal: its answer key, its request field, its price and names. */
@@ -64,6 +66,7 @@ export const BARN: Kind = {
   slot: "stall",
   countCol: "barns",
   markCol: "barns_mark",
+  cost: barnCost,
   animals: "cows",
   troughs: "troughs",
   animal: "cow",
@@ -94,6 +97,7 @@ export const COOP: Kind = {
   slot: "nest",
   countCol: "coops",
   markCol: "coops_mark",
+  cost: coopCost,
   animals: "chickens",
   troughs: "coop_troughs",
   animal: "chicken",
@@ -159,7 +163,7 @@ function view(k: Kind, farm: Farm): Record<string, unknown> {
         trough: farm.troughs.find((t) => t.barn === n)?.full ? 1 : 0,
       };
     }),
-    nextCost: barnCost(farm.owned + 1),
+    nextCost: k.cost(farm.owned + 1),
   };
 }
 
@@ -217,7 +221,7 @@ export function buildingRoutes(k: Kind) {
     if (!farm) return apiError(c, 404, "not_found", "No character yet");
     if (n <= farm.owned) return apiError(c, 409, "already_have", `You already have ${k.Single} ${n}.`);
     if (n > farm.owned + 1) return apiError(c, 400, "bad_request", `Build the ${k.plural} in order.`);
-    const cost = barnCost(n);
+    const cost = k.cost(n);
     const mark = randomToken();
     const has = (item: string) => `exists (select 1 from inventory where farm_id = ?1 and item_id = '${item}' and quantity >= ?4)`;
     const built = `exists (select 1 from characters where farm_id = ?1 and ${k.markCol} = ?2)`;

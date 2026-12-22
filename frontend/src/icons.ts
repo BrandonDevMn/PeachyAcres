@@ -112,9 +112,9 @@ export const BARN_ICONS = ["stall", "trough", "trough-full"] as const; // trough
 
 /** Animals, docs/design/animals.md. */
 export const ANIMAL_ICONS = ["cow", "chicken", "cavalier", "cavalier-black-tan"] as const; // chicken: docs/design/animals.md; Cavaliers: docs/design/dogs.md
-/** Dog beds, docs/design/dogs.md: empty, or a Cavalier asleep in it. */
+/** A spot in a kennel, docs/design/dogs.md: empty, or a Cavalier asleep in it. */
 export const DOGBED_ICONS = ["empty", "dog", "dog-black-tan"] as const;
-/** One dog's trough, docs/design/dogs.md. */
+/** A kennel's trough, docs/design/dogs.md. */
 export const DOG_ICONS = ["trough", "trough-full"] as const;
 export type DogIcon = (typeof DOG_ICONS)[number];
 export type DogBedIcon = (typeof DOGBED_ICONS)[number];

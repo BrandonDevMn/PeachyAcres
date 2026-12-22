@@ -10,6 +10,7 @@ import { ALL_ICONS } from "../src/icons";
 import { TOWN_BIOS, barnMenu } from "../src/menus";
 import { plotsOf } from "./helpers/fakePlots";
 import { openPlace, townTiles } from "./helpers/nav";
+import { fakeKennels } from "./helpers/fakeKennels";
 
 // Covers docs/design/animals.md (browser side). The server decides costs and barns.
 
@@ -36,7 +37,7 @@ function server(fake: Fake = {}) {
     if (url === "/api/v1/me/mail") return Response.json({ letters: [] });
     if (url === "/api/v1/me/battle") return Response.json({ battle: null });
     if (url === "/api/v1/me/coops") return Response.json({ coops: [], nextCost: cost(1) }); // docs/design/animals.md
-    if (url === "/api/v1/me/dogs") return Response.json({ beds: [], nextCost: { "oak-wood": 50, gold: 50 } }); // docs/design/dogs.md
+    if (url === "/api/v1/me/dogs") return Response.json(fakeKennels([])); // docs/design/dogs.md
     if (url === "/api/v1/me/barns" && !init?.method) {
       if (fake.barnsFail) return Promise.reject(new Error("down"));
       return Response.json({ barns: Array.from({ length: owned }, (_, i) => barn(i + 1)), nextCost: cost(owned + 1) });

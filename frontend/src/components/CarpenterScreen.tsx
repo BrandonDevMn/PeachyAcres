@@ -1,36 +1,37 @@
 import { type InventoryItem, itemName } from "@shared/items";
 import type { BarnsResponse, CoopsResponse } from "@shared/types";
 import { useEffect, useState } from "react";
-import { buildBarn, buildCoop, buildDogBed, getBarns, getCoops, getDogs, getInventory } from "../api";
+import { buildBarn, buildCoop, buildKennel, getBarns, getCoops, getDogs, getInventory } from "../api";
 import { DOGS_SAY } from "../dogs";
 import { WALTER_SAYS } from "../carpenter";
-import { dogBedIcon, itemIcon, menuIcon } from "../icons";
+import { itemIcon, menuIcon } from "../icons";
 import ConfirmDialog from "./ConfirmDialog";
 import type { Toast } from "./Toasts";
 import TownPage from "./TownPage";
 
 // Walter Wall builds barns (docs/design/animals.md), coops (050-chicken-
-// coops.md) and dog beds (056-cavaliers.md): his line, then the next of each with what it costs and
+// coops.md) and kennels (dogs.md): his line, then the next of each with what it costs and
 // what you have; Build asks first. The server decides everything.
 
 type CostItem = "oak-wood" | "stone" | "gold";
 type Cost = Partial<Record<CostItem, number>>;
 const THREE: readonly CostItem[] = ["oak-wood", "stone", "gold"];
 
-/** The things Walter builds; a dog bed takes no Stone. */
+/** The things Walter builds, all from the same three things. */
 const BUILDS: readonly {
   Single: string;
   about: string;
+  /** His own words about it. */
+  says?: string;
   icon: string;
-  items: readonly CostItem[];
   built?: string;
   read: () => Promise<{ owned: number; next: Cost }>;
   build: (n: number) => Promise<{ kind: "built" | "done"; answer: { items: InventoryItem[] } } | { kind: "refused"; message: string }>;
 }[] = [
-  { Single: "Barn", about: "4 stalls and a feeding trough", icon: menuIcon("barns"), items: THREE, read: async () => { const b: BarnsResponse = await getBarns(); return { owned: b.barns.length, next: b.nextCost }; }, build: buildBarn },
-  { Single: "Coop", about: "4 nest boxes and a feeding trough", icon: menuIcon("coops"), items: THREE, read: async () => { const c: CoopsResponse = await getCoops(); return { owned: c.coops.length, next: c.nextCost }; }, build: buildCoop },
+  { Single: "Barn", about: "4 stalls and a feeding trough", icon: menuIcon("barns"), read: async () => { const b: BarnsResponse = await getBarns(); return { owned: b.barns.length, next: b.nextCost }; }, build: buildBarn },
+  { Single: "Coop", about: "4 nest boxes and a feeding trough", icon: menuIcon("coops"), read: async () => { const c: CoopsResponse = await getCoops(); return { owned: c.coops.length, next: c.nextCost }; }, build: buildCoop },
   // docs/design/dogs.md: Walter's words are the user's.
-  { Single: "Dog bed", about: DOGS_SAY.walterShop, icon: dogBedIcon("empty"), items: ["oak-wood", "gold"], built: DOGS_SAY.walterBuilt, read: async () => { const d = await getDogs(); return { owned: d.beds.length, next: d.nextCost }; }, build: buildDogBed },
+  { Single: "Kennel", about: "4 dogs and a feeding trough", says: DOGS_SAY.walterShop, icon: menuIcon("kennels"), built: DOGS_SAY.walterBuilt, read: async () => { const d = await getDogs(); return { owned: d.kennels.length, next: d.nextCost }; }, build: buildKennel },
 ];
 const n = (x: number) => x.toLocaleString("en-US");
 /** "a, b and c". */
@@ -80,7 +81,7 @@ export default function CarpenterScreen({
   }
 
   const have = (id: string) => items.find((i) => i.itemId === id)?.quantity ?? 0;
-  const shortOf = (k: number) => BUILDS[k]!.items.some((id) => have(id) < (owned[k]!.next[id] ?? 0));
+  const shortOf = (k: number) => THREE.some((id) => have(id) < (owned[k]!.next[id] ?? 0));
   // His short line when nothing can be built yet.
   const short = owned.every((_, k) => shortOf(k));
   const primary = "min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
@@ -121,10 +122,11 @@ export default function CarpenterScreen({
                   Build {kind.Single} {next}
                 </h2>
                 <p className="text-sm text-bark/70">{kind.about}</p>
+                {kind.says && <p className="text-sm text-bark/70">{kind.says}</p>}
               </div>
             </div>
             <ul aria-label={`${kind.Single} cost`} className="flex flex-col gap-2">
-              {kind.items.map((id) => {
+              {THREE.map((id) => {
                 const need = cost[id] ?? 0;
                 const got = have(id);
                 return (
@@ -151,7 +153,7 @@ export default function CarpenterScreen({
         <ConfirmDialog
           tone="normal"
           title={`Build ${BUILDS[asking]!.Single} ${owned[asking]!.owned + 1}?`}
-          text={`Build ${BUILDS[asking]!.Single} ${owned[asking]!.owned + 1} for ${and(BUILDS[asking]!.items.map((id) => `${n(owned[asking]!.next[id] ?? 0)} ${itemName(id)}`))}?`}
+          text={`Build ${BUILDS[asking]!.Single} ${owned[asking]!.owned + 1} for ${and(THREE.map((id) => `${n(owned[asking]!.next[id] ?? 0)} ${itemName(id)}`))}?`}
           confirmLabel="Build"
           cancelLabel="Not now"
           onConfirm={() => {

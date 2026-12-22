@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-22 (after change 082). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-22 (after change 083). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -51,9 +51,16 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   COMBAT-6), Send all dogs sends as many as it can (DOG-5), no Wooden tools in the guild chest (GUILD-9);
   each cleared stage makes finds 2% harder (STAGE-6); names and pictures have pencils (PLAYER-16). Pop-ups
   are now drawn over the whole screen (DS-10).
+- Change 083 shipped: a kennel holds 4 dogs and has one trough (DOG-1, DOG-9, DOG-10); every dog bed
+  already built is now a whole kennel. Barns start at 150, coops at 100, kennels at 50, all three
+  materials. No migration: `dogs.bed` is the spot, four to a kennel. `/me/dogs/beds` and `beds` stay
+  for older pages (BE-7).
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
+
+- **From change 083** (2026-12-22): screenshots of Kennels (dogs together four to a card, one trough
+  each) and Nailed It's Buy tab.
 
 - **From changes 080 to 082** (2026-12-22): screenshots of a pond's "Currently using" card and its popup, Plots,
   a battle, a tool opened in the Bag, Profile and its two popups, and a new farmer's empty card. On the phone

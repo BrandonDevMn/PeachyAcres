@@ -106,12 +106,12 @@ export const balance = {
   },
   /** docs/design/animals.md and docs/design/dogs.md */
   animals: {
-    /** Barn 1 and Coop 1 each cost this much Oak Wood, Stone and Gold; each next one doubles all three. */
-    firstBuildingCost: 100,
-    /** Animals in each barn (stalls) and each coop (nest boxes). */
+    /** What the first of each costs in Oak Wood, Stone and Gold, each; every next one of its kind doubles all three. */
+    firstBarnCost: 150,
+    firstCoopCost: 100,
+    firstKennelCost: 50,
+    /** Animals in each barn (stalls), coop (nest boxes) and kennel. */
     perBuilding: 4,
-    /** Dog bed 1 costs this much Oak Wood and Gold; each next one doubles both. */
-    firstBedCost: 50,
     /** Gold at Daisy Grazer's. */
     cowPrice: 250,
     chickenPrice: 100,

@@ -12,9 +12,9 @@ characters.
 
 ## Buildings
 
-- **ANIMAL-1** Walter builds barns and coops, counted separately. Barn 1 and Coop 1 each cost
-  `balance.animals.firstBuildingCost` Oak Wood, Stone and Gold; each next one of its kind doubles
-  all three; no limit. A confirm sheet first ("Build Barn N for {wood} Oak Wood, {stone} Stone and
+- **ANIMAL-1** Walter builds barns and coops, counted separately. Barn 1 costs
+  `balance.animals.firstBarnCost` and Coop 1 `firstCoopCost` Oak Wood, Stone and Gold; each next one
+  of its kind doubles all three; no limit. A confirm sheet first ("Build Barn N for {wood} Oak Wood, {stone} Stone and
   {gold} Gold?"). Short of anything, the button is greyed out with what's missing ("You need {n} more
   Stone").
 - **ANIMAL-2** Building takes the wood, stone and Gold and adds the building in one write; the
@@ -59,7 +59,7 @@ characters.
 - **ANIMAL-9** A building's card: the stalls or nests (the animal's picture
   and name, or "Empty stall" / "Empty nest", and whether it's been done today), and the trough
   (Full or Empty) with Fill. Tapping an animal opens a sheet with Milk / Gather, Rename and Move.
-- **ANIMAL-10** Walter's Buy tab has a card per kind, "Build Barn N" and "Build Coop N" (and dog beds,
+- **ANIMAL-10** Walter's Buy tab has a card per kind, "Build Barn N" and "Build Coop N" (and kennels,
   DOG). Daisy's Buy tab: the Milk pails, Feed with − / + (TOWNUI-4), then the cow and the chicken,
   each greyed with why (no building, full, Gold). Her Sell tab buys milk and eggs (TOWN-3).
 

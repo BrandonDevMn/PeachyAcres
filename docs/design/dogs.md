@@ -4,17 +4,18 @@ Rule prefix: `DOG` · Numbers: `balance.animals` · Code: `backend/src/game/dogs
 `routes/dogs.ts`, `frontend/src/dogs.ts` (the user's names and lines, verbatim),
 `components/DogScreens.tsx`
 
-Cavalier King Charles Spaniels as farm dogs: Walter builds dog beds, Daisy sells Cavaliers, and
-once a day each dog can go on an adventure and, if it was fed, may bring something back. Their page is
-called Kennels.
+Cavalier King Charles Spaniels as farm dogs: Walter builds kennels, Daisy sells Cavaliers, and
+once a day each dog can go on an adventure and, if it was fed, may bring something back.
 
 ## Rules
 
-- **DOG-1** Walter builds dog beds, one Cavalier per bed. Bed 1 costs `balance.animals.firstBedCost`
-  Oak Wood and Gold; each next bed doubles both; no limit. A confirm first; one write, a repeated
-  tap builds one (like ANIMAL-2). The Kennels tile is always there.
-- **DOG-2** Daisy sells a Cavalier for `cavalierPrice` Gold into the first empty bed; the player
-  picks the coat, Blenheim or Black and tan. With no empty bed, Daisy says no.
+- **DOG-1** Walter builds kennels, `perBuilding` Cavaliers in each. Kennel 1 costs
+  `balance.animals.firstKennelCost` Oak Wood, Stone and Gold; each next one doubles all three; no
+  limit. A confirm first; one write, a repeated tap builds one (like ANIMAL-2). The Kennels tile is
+  always there.
+- **DOG-2** Daisy sells a Cavalier for `cavalierPrice` Gold into the first open spot (the
+  lowest kennel with room); the player picks the coat, Blenheim or Black and tan. With no open spot,
+  Daisy says no.
 - **DOG-7** Buying a Cavalier asks first: "Buy a {coat} Cavalier for {price} Gold?" with "Buy" and
   "Not now".
 - **DOG-3** A new dog gets a random name from the user's 30; rename any time (PLAYER-4's rules);
@@ -27,20 +28,21 @@ called Kennels.
   *Note:* the user's tired line ("You need 5 energy…") repeats `adventureEnergy`; change both
   together.
 - **DOG-5** "Send all" sends as many dogs that haven't gone today as energy and the Milk pail cover,
-  bed 1 first (SKILL-14).
+  kennel 1 first (SKILL-14).
 - **DOG-8** An adventure needs a Milk pail, any tier: without one, 409 `no_milk_pail`, "You need a
   milk pail. Daisy has one for you in Peachyville." and nothing is taken. The pail in use wears by 1 for each dog
   (SKILL-11), and a better one adds to the chance (SKILL-10).
-- **DOG-9** Each dog has its own trough. Filling it takes `troughFeed` Feed and `fillEnergy` energy, the
-  same as a barn's (ANIMAL-6); a full one is refused ("The trough is already full."). A repeated tap
-  fills it once and charges once.
-- **DOG-10** Sleeping marks every dog with a full trough as fed for the new day and empties those
-  troughs (like ANIMAL-7). Only a fed dog can find something. An unfed one can still go: it costs the
+- **DOG-9** Each kennel has one trough. Filling it takes `troughFeed` Feed and `fillEnergy` energy,
+  however many dogs live there, the same as a barn's (ANIMAL-6); a full one is refused ("The trough is
+  already full."), and so is a kennel with no dogs ("No dogs live there yet."). A repeated tap fills it
+  once and charges once.
+- **DOG-10** Sleeping marks every dog in a kennel with a full trough as fed for the new day and empties
+  those troughs (like ANIMAL-7). Only a fed dog can find something. An unfed one can still go: it costs the
   energy, earns the XP and never finds anything, the same as an unfed cow (the user's choice). A dog
-  bought today can find something tomorrow if its trough is filled tonight.
-- **DOG-6** The Kennels page lists each bed: the dog asleep in it (or the empty bed), its name, whether
-  it's fed and whether it has been out today, and its trough; Send all and Fill all at the top; tap a
-  dog to send or rename it. The result shows one of the user's found or empty lines.
+  bought today can find something tomorrow if its kennel's trough is full tonight.
+- **DOG-6** The Kennels page has a card for each kennel: its dogs and open spots, each dog's name, whether
+  it's fed and whether it has been out today, and the kennel's one trough; Send all and Fill all at the
+  top; tap a dog to send or rename it. The result shows one of the user's found or empty lines.
 
 ## Ideas / not now
 

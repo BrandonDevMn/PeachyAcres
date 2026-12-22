@@ -71,7 +71,7 @@ describe("ANIMAL-4: buying a cow", () => {
     expect(body.cow).toEqual({ id: expect.any(String), name: "Pudding", fed: false, milkedToday: false, barn: 1, stall: 2 });
     expect(body.barns[0].stalls[1]).toEqual({ id: body.cow.id, name: "Pudding", fed: false, milkedToday: false });
     expect(body.barns).toHaveLength(2);
-    expect(body.nextCost).toEqual({ "oak-wood": 400, stone: 400, gold: 400 });
+    expect(body.nextCost).toEqual({ "oak-wood": 600, stone: 600, gold: 600 });
     expect(body.items).toEqual([{ itemId: "gold", quantity: 350 }]);
   });
 

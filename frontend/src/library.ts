@@ -231,28 +231,28 @@ export const BOOKS: readonly Book[] = [
   {
     id: "animals",
     title: "Cows, chickens and dogs",
-    about: "Barns, coops, beds and feeding",
+    about: "Barns, coops, kennels and feeding",
     icon: menuIcon("barns"),
     sections: [
       {
         title: "Homes",
         lines: [
-          `Walter builds them. Your first barn and first coop each cost ${B.animals.firstBuildingCost} Oak Wood, Stone and Gold, and each holds ${B.animals.perBuilding} animals.`,
-          `Your first dog bed costs ${B.animals.firstBedCost} Oak Wood and Gold, and holds one dog. Each next one of anything costs double.`,
+          `Walter builds them. Your first barn costs ${B.animals.firstBarnCost} Oak Wood, Stone and Gold, your first coop ${B.animals.firstCoopCost} of each and your first kennel ${B.animals.firstKennelCost} of each.`,
+          `Each holds ${B.animals.perBuilding} animals and has one trough. The next one of the same kind costs double.`,
           `Daisy sells cows for ${gold(B.animals.cowPrice)}, chickens for ${gold(B.animals.chickenPrice)} and Cavaliers for ${gold(B.animals.cavalierPrice)}.`,
         ],
       },
       {
         title: "Milk and eggs",
         lines: [
-          `Fill the trough with ${B.animals.troughFeed} Feed and ${B.animals.fillEnergy} energy, then sleep. Everyone in that barn or coop is fed for the new day.`,
+          `Fill the trough with ${B.animals.troughFeed} Feed and ${B.animals.fillEnergy} energy, then sleep. Everyone in that barn, coop or kennel is fed for the new day.`,
           `Milking or gathering costs ${B.animals.collectEnergy} energy for each animal, once a day. A fed one gives ${START}% of the time at Ranching level 1, plus 1% a level and your Milk pail's bonus. An unfed one never does.`,
           `Milk sells for ${gold(B.shops.buys.daisy.milk)} and an egg for ${gold(B.shops.buys.daisy.egg)}.`,
         ],
       },
       {
         title: "Dog adventures",
-        lines: [`Once a day each dog can go on an adventure for ${B.animals.adventureEnergy} energy. You need a Milk pail. A fed dog brings back Oak Wood, Stone or Trout with the same chance as milk. An unfed one never does.`, `Each dog has its own trough. Fill it with ${B.animals.troughFeed} Feed and ${B.animals.fillEnergy} energy, then sleep, and the dog is fed for the new day.`],
+        lines: [`Once a day each dog can go on an adventure for ${B.animals.adventureEnergy} energy. You need a Milk pail. A fed dog brings back Oak Wood, Stone or Trout with the same chance as milk. An unfed one never does.`, `Each kennel has one trough. Fill it with ${B.animals.troughFeed} Feed and ${B.animals.fillEnergy} energy, then sleep, and every dog in that kennel is fed for the new day.`],
       },
     ],
   },
@@ -296,7 +296,7 @@ export const BOOKS: readonly Book[] = [
           "Knock on Wood: Timber Woods buys wood and woodland finds and sells Axes.",
           "Bone to Pick: Marnie Trinkett buys monster keepsakes and sells Swords.",
           "All Together Now: Bonnie Fyde runs the weekly town goal.",
-          "Nailed It: Walter Wall builds barns, coops and dog beds.",
+          "Nailed It: Walter Wall builds barns, coops and kennels.",
           "The Moo-tique: Daisy Grazer sells animals, Feed and Milk pails, and buys milk and eggs.",
           "The Lucky Peach: Lola Stakes runs the casino.",
           "Join the Club: Buddy Upp looks after the guilds.",

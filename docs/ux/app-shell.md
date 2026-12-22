@@ -59,7 +59,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   picture for Farm, the soil for Plots, the
   peach app icon for Welcome. It stays drawn while closed (hidden and out of reach) so its
   pictures are ready. Tiles show no badges or counts. With none built yet, Barns, Coops and Kennels
-  say so: "No barns yet.", "No coops yet.", "No dog beds yet."
+  say so: "No barns yet.", "No coops yet.", "No kennels yet."
 - **SHELL-15** The empty launcher (`empty-launcher` in `PAGES`) is where the game opens. Its title
   and its tile read "Welcome"; it says "Welcome" and has an arrow pointing down at the launcher
   button. It has no Back.

@@ -8,6 +8,7 @@ import { TOWN_BANNERS } from "../src/icons";
 import { GILL_NETTER, PETUNIA_POTTS } from "../src/merchants";
 import { TOWN_BIOS } from "../src/menus";
 import { openPlace, openTab, townTiles } from "./helpers/nav";
+import { fakeKennels } from "./helpers/fakeKennels";
 
 // Covers docs/ux/town-screens.md TOWNUI-2, TOWNUI-6 to TOWNUI-8, docs/design/town.md TOWN-6 and the
 // town's part of SHELL-14 and SHELL-16.
@@ -24,7 +25,7 @@ const ANSWERS: Record<string, unknown> = {
   "/me/plots": { plots: [], nextPrice: 250 },
   "/me/barns": { barns: [], nextCost: { "oak-wood": 100, stone: 100, gold: 100 } },
   "/me/coops": { coops: [], nextCost: { "oak-wood": 100, stone: 100, gold: 100 } },
-  "/me/dogs": { beds: [], nextCost: { "oak-wood": 50, gold: 50 } },
+  "/me/dogs": fakeKennels([]),
   "/me/mail": { letters: [] },
   "/me/guilds": { guilds: [] },
   "/me/jobs": { jobs: [], hearts: [] },

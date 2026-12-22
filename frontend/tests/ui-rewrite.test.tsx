@@ -8,6 +8,7 @@ import AppShell, { shortDate } from "../src/components/AppShell";
 import MenuItemRow from "../src/components/MenuItemRow";
 import { PAGES } from "../src/menus";
 import { openPlace } from "./helpers/nav";
+import { fakeKennels } from "./helpers/fakeKennels";
 
 // Covers docs/ux/app-shell.md: the top bar, the footer, the launcher and the empty launcher.
 
@@ -17,9 +18,9 @@ const BATTLE: Battle = { id: "b1", enemy: "sasquatch", placeId: "blossomwood-gro
 const slot = (n: number, over: Partial<FieldSlot> = {}): FieldSlot => ({ slot: n, crop: null, wateredDays: 0, wateredToday: false, ripe: false, ...over });
 const field = (...slots: FieldSlot[]) => Array.from({ length: 10 }, (_, i) => slots.find((s) => s.slot === i + 1) ?? slot(i + 1));
 const COW = { id: "c1", name: "Moo", fed: false, done: false };
-const DOG = { id: "d1", name: "Biscuit", coat: "blenheim", wentToday: false };
+const DOG = { id: "d1", name: "Biscuit", coat: "blenheim" as const, wentToday: false, fed: false, trough: 0 as const };
 
-function server({ admin = false, battle = null as Battle | null, slots = field(), month = "sprong", barns = 0, coops = 0, dogBeds = 0, db = true } = {}) {
+function server({ admin = false, battle = null as Battle | null, slots = field(), month = "sprong", barns = 0, coops = 0, kennels = 0, db = true } = {}) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string) => {
@@ -44,7 +45,7 @@ function server({ admin = false, battle = null as Battle | null, slots = field()
       if (url === "/api/v1/me/barns")
         return Response.json({ barns: Array.from({ length: barns }, (_, i) => ({ barn: i + 1, stalls: [COW, COW, null, null], trough: 0 })), nextCost: {} });
       if (url === "/api/v1/me/coops") return Response.json({ coops: Array.from({ length: coops }, (_, i) => ({ coop: i + 1, nests: [COW, null, null, null], trough: 0 })), nextCost: {} });
-      if (url === "/api/v1/me/dogs") return Response.json({ beds: Array.from({ length: dogBeds }, (_, i) => ({ bed: i + 1, dog: i === 0 ? DOG : null })) });
+      if (url === "/api/v1/me/dogs") return Response.json(fakeKennels(Array.from({ length: kennels * 4 }, (_, i) => (i === 0 ? DOG : null))));
       throw new Error(`unexpected ${url}`);
     }),
   );
@@ -274,14 +275,14 @@ describe("SHELL-14: the launcher", () => {
     expect(l.className).toContain("pointer-events-none");
   });
 
-  it("with no barns, coops or dog beds, those pages say so", async () => {
+  it("with no barns, coops or kennels, those pages say so", async () => {
     await atStart();
     await openPlace("Barns");
     expect(await screen.findByText("No barns yet.")).toBeInTheDocument();
     await openPlace("Coops");
     expect(await screen.findByText("No coops yet.")).toBeInTheDocument();
     await openPlace("Kennels");
-    expect(await screen.findByText("No dog beds yet.")).toBeInTheDocument();
+    expect(await screen.findByText("No kennels yet.")).toBeInTheDocument();
   });
 });
 
@@ -332,7 +333,7 @@ describe("SHELL-9: moving around", () => {
 
 describe("FARMUI-1: the farm page", () => {
   it("the banner, then the day and what the farm has", async () => {
-    await atStart({ barns: 1, coops: 2, dogBeds: 2 });
+    await atStart({ barns: 1, coops: 2, kennels: 2 });
     await openPlace("Farm");
     const stats = await screen.findByRole("list", { name: "Farm stats" });
     await waitFor(() => expect(within(stats).getAllByRole("listitem")).toHaveLength(5));
