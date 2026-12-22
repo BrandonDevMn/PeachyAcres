@@ -22,10 +22,14 @@ export const levelNow = async (c: Context<AuthEnv>, farmId: string, skill: Skill
  * 1 XP for one try, only if `when` holds (a SQL condition: ?1 is the farm, ?2 the skill, and
  * ?3 onwards are `binds`). Put it in the action's batch next to the statement it depends on.
  */
-export function xpStatement(c: Context<AuthEnv>, farmId: string, skill: SkillId, when: string, ...binds: unknown[]) {
+export const xpStatement = (c: Context<AuthEnv>, farmId: string, skill: SkillId, when: string, ...binds: unknown[]) => xpForTries(c, farmId, skill, 1, when, ...binds);
+
+/** The same for an action that counts as several tries at once (a whole number). */
+export function xpForTries(c: Context<AuthEnv>, farmId: string, skill: SkillId, tries: number, when: string, ...binds: unknown[]) {
+  const xp = XP_PER_TRY * tries;
   return c.env.DB.prepare(
-    `insert into skills (farm_id, skill, xp) select ?1, ?2, ${XP_PER_TRY} where ${when}
-     on conflict (farm_id, skill) do update set xp = xp + ${XP_PER_TRY}`,
+    `insert into skills (farm_id, skill, xp) select ?1, ?2, ${xp} where ${when}
+     on conflict (farm_id, skill) do update set xp = xp + ${xp}`,
   ).bind(farmId, skill, ...binds);
 }
 

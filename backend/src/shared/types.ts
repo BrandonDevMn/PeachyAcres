@@ -273,6 +273,26 @@ export interface HarvestResponse extends FieldResponse {
   abundant?: boolean;
 }
 
+/** docs/design/farming.md FARM-10: one action on every plot. */
+export type FieldAllAction = "plant" | "water" | "harvest";
+export interface FieldAllRequest {
+  action: FieldAllAction;
+}
+export interface FieldAllResponse {
+  /** Every plot after it: its counts and its slots. */
+  plots: (PlotSummary & { slots: FieldSlot[] })[];
+  items: import("./items").InventoryItem[];
+  stats: PlayerStats;
+  /** How many slots it planted, watered or harvested. */
+  slots: number;
+  /** The crops harvested, abundant harvests included (0 for the others). */
+  crops: number;
+  /** docs/design/skills.md: the skill this earned XP in, after it (watering). */
+  skill?: SkillGain;
+  /** docs/design/player.md: the character level after this (watering). */
+  characterLevel?: CharacterLevelGain;
+}
+
 // Sleep, docs/design/time.md.
 
 export interface SleepResponse {
@@ -360,6 +380,7 @@ export type ErrorCode =
   | "no_watering_can"
   | "already_watered"
   | "not_ripe"
+  | "field_changed"
   | "not_enough_gold"
   // docs/design/animals.md.
   | "no_barn"

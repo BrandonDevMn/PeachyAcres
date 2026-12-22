@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-21 (after change 063). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-21 (after change 064). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -22,6 +22,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   scene banners; Plots, Barns and Coops expand all owned content; confirmed farm-wide actions
   show targets, costs and disabled reasons; Dogs send-all is all-or-nothing; add controls route
   to the right shop while Mailbox remains action-free.
+- Change 064 shipped: Plant all, Water all and Harvest all are one all-or-nothing request each
+  (FARM-10), their buttons say what they're doing, and their labels count single-slot changes.
 
 ## Waiting on the user
 
@@ -41,6 +43,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - **Screen recording for the no-pop-in fix** (2026-12-21): Farm, Plots, Barns, Mail and Sleep opened
   one after another, then a sleep and straight to Plots; no page may show another page's banner or
   a loading line.
+- **Screen recording from change 064** (2026-12-21): Harvest all on 10 or more crops; it should take
+  about a second and the button should say "Harvesting…".
 
 ## Next
 

@@ -17,6 +17,8 @@ import type {
   SaleRequest,
   SwingRequest,
   SwingResponse,
+  FieldAllAction,
+  FieldAllResponse,
   FieldResponse,
   PlantingResponse,
   WateringResponse,
@@ -332,6 +334,8 @@ const onPlot = (plot: number) => (plot === 1 ? {} : { plot });
 export const plantSlot = (slot: number, plot = 1) => fieldAction<PlantingResponse>("plantings", { slot, ...onPlot(plot) });
 export const waterSlots = (slot?: number, plot = 1) => fieldAction<WateringResponse>("waterings", { ...(slot === undefined ? {} : { slot }), ...onPlot(plot) });
 export const harvestSlot = (slot: number, plot = 1) => fieldAction<HarvestResponse>("harvests", { slot, ...onPlot(plot) });
+/** FARM-10: one action on every plot, all of it or none of it. */
+export const fieldAll = (action: FieldAllAction) => fieldAction<FieldAllResponse>("all", { action });
 
 // Barns, docs/design/animals.md.
 

@@ -33,8 +33,8 @@ it once it has had enough watered days. Winter is frozen.
   (`slot_taken`), no seed (`no_seed`). A crop planted too late to ripen this season is allowed.
 - **FARM-6** Watering needs a Watering can (`no_watering_can`) and `balance.farming.waterEnergy`
   energy per slot (`too_tired`), once per slot per day, growing crops only (`already_watered`).
-  "Water all" waters every growing slot not yet watered today, in slot order, as far as energy
-  goes. Each crop watered earns Farming XP (SKILL-2).
+  Watering one whole plot takes every growing slot not yet watered today, in slot order, as far
+  as energy goes (every plot at once: FARM-10). Each crop watered earns Farming XP (SKILL-2).
 - **FARM-7** Each day a crop is watered counts once. It is ripe the morning after its
   `balance.farming.daysToRipen`th watered day (once the day has moved on). A day without water
   doesn't count, and nothing dies of thirst. Each field action is one write; statements that
@@ -45,6 +45,13 @@ it once it has had enough watered days. Winter is frozen.
 - **FARM-9** On the first day of a new month, every unripe crop of another season has withered and
   its slot is empty (worked out when the field is read, no timers). Ripe crops stay until
   harvested. A seed planted in November starts with a watered day (TIME-8).
+- **FARM-10** Plant all, Water all and Harvest all are one request each for every owned plot
+  (`POST /me/field/all`), saved together: all of it happens or none of it does. Planting stops at
+  the seeds the player has. Watering refuses with `too_tired` unless energy covers every thirsty
+  crop. Each harvested slot makes its own abundant roll (FARM-8), and XP is the same as doing each
+  slot by hand. A field that changed since it was read refuses with `field_changed`.
+  *Why:* one request per slot took about 6 seconds for 10 crops on the phone, and a lost
+  connection left the job half done.
 
 ## Ideas / not now
 

@@ -6,14 +6,14 @@ import { getDb } from "../db/client";
 import { characters, fieldSlots, inventory, plotSlots } from "../db/schema";
 import { dateOf } from "../game/calendar";
 import { plantedWateredDays } from "../game/blessings";
-import { WATER_ENERGY, fieldView, hasWithered, isPlot, isSlot, needsWater, plantRefusal, plotCounts, plotPrice, storedSlot, waterAllPlan } from "../game/farming";
+import { DAYS_TO_RIPEN, WATER_ENERGY, fieldView, hasWithered, isPlot, isSlot, needsWater, plantRefusal, plotCounts, plotPrice, storedSlot, waterAllPlan } from "../game/farming";
 import { inventoryView } from "../game/inventory";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import { cropFor } from "../shared/crops";
 import { ITEMS } from "../shared/items";
-import type { FieldResponse, HarvestResponse, PlantingResponse, PlotPurchaseResponse, PlotsResponse, WateringResponse } from "../shared/types";
-import { progressAfter, levelNow, totalXp, xpStatement } from "./skills";
+import type { FieldAllAction, FieldAllResponse, FieldResponse, FieldSlot, HarvestResponse, PlantingResponse, PlotPurchaseResponse, PlotsResponse, WateringResponse } from "../shared/types";
+import { progressAfter, levelNow, totalXp, xpForTries, xpStatement } from "./skills";
 import { harvestRoll } from "../game/farming";
 import type { RandomInt } from "../game/character";
 
@@ -28,6 +28,7 @@ const MESSAGES = {
   already_watered: "Already watered today.",
   too_tired: "Too tired to water.",
   not_ripe: "Not ripe yet.",
+  field_changed: "Your field just changed. Try again.",
 } as const;
 
 /** "You need Strawberry seeds. ...", named after the seed item. */
@@ -252,8 +253,121 @@ export function fieldRoutes(randomInt: RandomInt) {
     return c.json(body);
   });
 
+  // FARM-10: one action on every plot, in one batch. The first statement claims it: it leaves this
+  // request's mark on the character only if every slot is still as it was read (and the energy or
+  // seeds are there); the others run only with that mark, so it all happens or none of it does.
+  routes.post("/all", async (c) => {
+    const action = ((await slotFrom(c)) as { action?: unknown } | null)?.action;
+    if (!isFieldAll(action)) return apiError(c, 400, "bad_request", "Bad action");
+    const farmId = c.get("farmId");
+    const field = await loadField(c, farmId);
+    if (!field) return apiError(c, 404, "not_found", "No character yet");
+    const { today } = field;
+    const targets = (wanted: (slot: FieldSlot) => boolean) =>
+      everyPlot(field).flatMap(({ plot, slots }) => slots.filter(wanted).map((s) => ({ slot: storedSlot(plot, s.slot), crop: s.crop })));
+
+    const DB = c.env.DB;
+    const mark = randomToken();
+    const claimed = "exists (select 1 from characters where farm_id = ?1 and plots_mark = ?2)";
+    const listed = "slot in (select value from json_each(?3))";
+    /** Rows among the listed slots that match, in both tables. */
+    const rows = (when: string) =>
+      `(select count(*) from (select * from field_slots where farm_id = ?1 union all select * from plot_slots where farm_id = ?1) where ${listed} and ${when})`;
+    const claim = (n: number, slots: string, when: string, energy = 0) =>
+      DB.prepare(
+        `update characters set plots_mark = ?2, energy = energy - ?6 where farm_id = ?1 and day_count = ?4 and energy >= ?6 and ${when}`,
+      ).bind(farmId, mark, slots, today, n, energy);
+    /** One statement for each table the slots live in. */
+    const both = (sql: (table: string) => string, ...binds: unknown[]) => ["field_slots", "plot_slots"].map((T) => DB.prepare(sql(T)).bind(farmId, mark, ...binds));
+
+    let statements: D1PreparedStatement[];
+    let count: number;
+    let crops = 0;
+    const before = action === "water" ? await totalXp(c, farmId, "farming") : 0;
+
+    if (action === "plant") {
+      const crop = cropFor(field.month);
+      if (!crop) return apiError(c, 409, "out_of_season", MESSAGES.out_of_season);
+      const empty = targets((s) => s.crop === null);
+      if (empty.length === 0) return apiError(c, 409, "slot_taken", MESSAGES.slot_taken);
+      const seeds = (await backpack(c, farmId)).find((i) => i.itemId === crop.seed)?.quantity ?? 0;
+      if (seeds === 0) return apiError(c, 409, "no_seed", noSeedMessage(crop.seed));
+      const chosen = empty.slice(0, seeds).map((t) => t.slot);
+      count = chosen.length;
+      const slots = JSON.stringify(chosen);
+      statements = [
+        DB.prepare(
+          `update characters set plots_mark = ?2 where farm_id = ?1 and day_count = ?4 and ${rows("1")} = 0
+             and exists (select 1 from inventory where farm_id = ?1 and item_id = ?5 and quantity >= ?6)`,
+        ).bind(farmId, mark, slots, today, crop.seed, count),
+        ...both(
+          (T) => `insert into ${T} (farm_id, slot, crop, planted_day, watered_days, last_watered_day, plant_mark)
+                    select ?1, value, ?4, ?5, ?6, null, ?2 from json_each(?3) where ${T === "field_slots" ? "value <= 10" : "value > 10"} and ${claimed}`,
+          slots, crop.id, today, plantedWateredDays(c.get("realMonth")),
+        ),
+        // The last seeds' row is deleted before subtracting (the inventory never holds a 0).
+        DB.prepare(`delete from inventory where farm_id = ?1 and item_id = ?3 and quantity = ?4 and ${claimed}`).bind(farmId, mark, crop.seed, count),
+        DB.prepare(`update inventory set quantity = quantity - ?4 where farm_id = ?1 and item_id = ?3 and quantity > ?4 and ${claimed}`).bind(farmId, mark, crop.seed, count),
+      ];
+    } else if (action === "water") {
+      if (!(await hasItem(c, farmId, "watering-can"))) return apiError(c, 409, "no_watering_can", MESSAGES.no_watering_can);
+      const thirsty = targets(needsWater).map((t) => t.slot);
+      count = thirsty.length;
+      if (count === 0) return apiError(c, 409, "already_watered", MESSAGES.already_watered);
+      const cost = count * WATER_ENERGY;
+      if (field.character.energy < cost) return apiError(c, 409, "too_tired", MESSAGES.too_tired);
+      const slots = JSON.stringify(thirsty);
+      statements = [
+        claim(count, slots, `${rows(`(last_watered_day is null or last_watered_day < ?4) and watered_days < ${DAYS_TO_RIPEN}`)} = ?5`, cost),
+        ...both((T) => `update ${T} set watered_days = watered_days + 1, last_watered_day = ?4, water_mark = ?2 where farm_id = ?1 and ${listed} and ${claimed}`, slots, today),
+        // docs/design/skills.md: 1 Farming XP per slot watered.
+        xpForTries(c, farmId, "farming", count, "exists (select 1 from characters where farm_id = ?1 and plots_mark = ?3)", mark),
+      ];
+    } else {
+      const ripe = targets((s) => s.ripe);
+      count = ripe.length;
+      if (count === 0) return apiError(c, 409, "not_ripe", MESSAGES.not_ripe);
+      // docs/design/skills.md: each slot makes its own roll.
+      const level = await levelNow(c, farmId, "farming");
+      const got: Record<string, number> = {};
+      for (const { crop } of ripe) {
+        const n = harvestRoll(randomInt, level).crops;
+        got[crop!] = (got[crop!] ?? 0) + n;
+        crops += n;
+      }
+      const slots = JSON.stringify(ripe.map((t) => t.slot));
+      statements = [
+        claim(count, slots, `${rows(`watered_days >= ${DAYS_TO_RIPEN} and last_watered_day < ?4`)} = ?5`),
+        DB.prepare(
+          `insert into inventory (farm_id, item_id, quantity) select ?1, key, value from json_each(?3) where ${claimed}
+           on conflict (farm_id, item_id) do update set quantity = quantity + excluded.quantity`,
+        ).bind(farmId, mark, JSON.stringify(got)),
+        ...both((T) => `delete from ${T} where farm_id = ?1 and ${listed} and ${claimed}`, slots),
+      ];
+    }
+
+    const [claiming] = await DB.batch(statements);
+    if (!claiming!.meta.changes) return apiError(c, 409, "field_changed", MESSAGES.field_changed);
+    const after = (await loadField(c, farmId))!;
+    const body: FieldAllResponse = {
+      plots: everyPlot(after).map(({ plot, slots }) => ({ plot, ...plotCounts(slots), slots })),
+      items: await backpack(c, farmId),
+      stats: toStats(after.character, c.get("realMonth")),
+      slots: count,
+      crops,
+      ...(action === "water" ? await progressAfter(c, farmId, "farming", before) : {}),
+    };
+    return c.json(body);
+  });
+
   return routes;
 }
+
+const isFieldAll = (action: unknown): action is FieldAllAction => action === "plant" || action === "water" || action === "harvest";
+
+/** Every plot the player owns, with its 10 slots. */
+const everyPlot = (field: NonNullable<Awaited<ReturnType<typeof loadField>>>) =>
+  Array.from({ length: field.character.plots }, (_, i) => ({ plot: i + 1, slots: fieldView(field.rows, field.today, field.month, i + 1) }));
 
 // Plots, docs/design/farming.md. Mounted at /api/v1/me/plots.
 

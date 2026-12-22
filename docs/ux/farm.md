@@ -21,7 +21,8 @@ actions when the page has them, the page's complete content, and an add or buy c
 - **FARMUI-4** Bulk-action labels show both the number of targets and the total cost, when they have
   either: “Water all · 14 crops · 14 energy”. A bulk action always remains visible. When there is
   nothing to do or the full action cannot be afforded, it is disabled and its label states why:
-  “Harvest all · Nothing ready” or “Water all · Need 6 more energy”.
+  “Harvest all · Nothing ready” or “Water all · Need 6 more energy”. On Plots, the labels count an
+  individual slot's change at once.
 - **FARMUI-5** Every bulk action asks for confirmation before it changes anything. The confirmation
   names the complete effect and cost. A confirmed bulk action is all-or-nothing: it is offered only
   when every eligible target can be processed. Individual actions remain available.
@@ -67,7 +68,8 @@ actions when the page has them, the page's complete content, and an add or buy c
 - **FARMUI-16** “Harvest all” targets every ripe crop across all owned plots. It has no energy cost.
   Its confirmation states the ripe-crop count. Results use the normal harvest rules for every
   target and summarize everything added to the Bag.
-- **FARMUI-17** Bulk results update every affected plot, the HUD and Bag together, and show one
+- **FARMUI-17** While a farm-wide action runs, its button says “Planting…”, “Watering…” or
+  “Harvesting…”. Bulk results update every affected plot, the HUD and Bag together, and show one
   concise toast or result summary. Individual Plant, Water and Harvest retain their current toasts.
 - **FARMUI-18** “Buy Plot N” is the final row after all owned plots. It shows its price, is disabled
   with the Gold shortfall in its label, and retains the confirmation dialog before purchase.

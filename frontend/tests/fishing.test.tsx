@@ -236,7 +236,9 @@ describe("ACT-6: no fishing pole", () => {
     await atCrossroads();
     // docs/ux/app-shell.md: Go fishing opens the pond at once, so the failure is set up first.
     server.items = null as unknown as Server["items"];
-    vi.mocked(fetch).mockImplementationOnce(async () => new Response("", { status: 500 }));
+    // Only the backpack fails: a one-time failure could go to a read the game's start is still making.
+    const answer = vi.mocked(fetch).getMockImplementation()!;
+    vi.mocked(fetch).mockImplementation(async (url, init) => (url === "/api/v1/me/inventory" ? new Response("", { status: 500 }) : answer(url, init)));
     await openPlace("Go fishing");
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
   });

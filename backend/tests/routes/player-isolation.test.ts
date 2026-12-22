@@ -107,6 +107,7 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/field/plantings", a: "full", body: () => ({ slot: 1 }) },
   { method: "POST", path: "/api/v1/me/field/waterings", a: "full", body: () => ({}) },
   { method: "POST", path: "/api/v1/me/field/harvests", a: "full", body: () => ({ slot: 2 }) },
+  { method: "POST", path: "/api/v1/me/field/all", a: "full", body: () => ({ action: "harvest" }) },
   // docs/design/town.md.
   { method: "GET", path: "/api/v1/me/petunia", a: "full" },
   { method: "POST", path: "/api/v1/me/petunia/sales", a: "full", body: () => ({ itemId: "strawberry", quantity: 1 }) },

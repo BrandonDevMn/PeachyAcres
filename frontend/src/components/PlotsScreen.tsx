@@ -1,9 +1,10 @@
 import { balance } from "@shared/balance";
 import { cropFor } from "@shared/crops";
 import type { InventoryItem } from "@shared/items";
-import type { GameDate, PlayerStats, PlotsResponse } from "@shared/types";
+import type { FieldAllAction, FieldSlot, GameDate, PlayerStats, PlotsResponse } from "@shared/types";
 import { useEffect, useState } from "react";
-import { buyPlot, getField, getPlots, harvestSlot, plantSlot, waterSlots } from "../api";
+import { buyPlot, fieldAll, getPlots } from "../api";
+import { countsOf } from "../home";
 import { fieldIcon, itemIcon } from "../icons";
 import { known, remember } from "../known";
 import type { Page } from "../menus";
@@ -13,7 +14,9 @@ import MenuItemRow from "./MenuItemRow";
 import type { Toast } from "./Toasts";
 
 const gold = (n: number) => `${n.toLocaleString("en-US")} Gold`;
-type Bulk = "plant" | "water" | "harvest";
+type Bulk = FieldAllAction;
+/** FARMUI-17: the button while its action runs. */
+const RUNNING: Record<Bulk, string> = { plant: "Planting…", water: "Watering…", harvest: "Harvesting…" };
 
 export default function PlotsScreen({ gold: have, items = null, date, energy = 0, farm, onStats = () => {}, onItems, onOffline, onGo, onToast }: {
   gold: number | null; items?: InventoryItem[] | null; date?: GameDate; energy?: number;
@@ -27,6 +30,8 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
   const [askingBulk, setAskingBulk] = useState<Bulk | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [running, setRunning] = useState<Bulk | null>(null);
+  const [given, setGiven] = useState<Record<number, FieldSlot[]>>({});
   const [revision, setRevision] = useState(0);
   const load = () => getPlots().then((p) => { setList(remember("plots", p)); setFresh(true); }).catch(onOffline);
   useEffect(() => { void load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -57,33 +62,27 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
   };
 
   const refresh = async () => { await load(); setRevision((n) => n + 1); };
+  // FARM-10: one request for the whole farm; its answer updates every plot, the Bag and the energy.
   const runBulk = async (kind: Bulk) => {
-    if (busy) return; setAskingBulk(null); setBusy(true); setMessage(null);
+    if (busy) return; setAskingBulk(null); setBusy(true); setRunning(kind); setMessage(null);
     try {
-      const fields = await Promise.all(list.plots.map(async (p) => ({ plot: p.plot, slots: await getField(p.plot) })));
-      if (kind === "plant") {
-        const targets = fields.flatMap((f) => f.slots.filter((s) => !s.crop).map((s) => ({ plot: f.plot, slot: s.slot }))).slice(0, plantCount);
-        let after: InventoryItem[] | undefined;
-        for (const target of targets) { const answer = await plantSlot(target.slot, target.plot); if (answer.kind === "refused") throw new Error(answer.message); after = answer.result.items; }
-        if (after) onItems?.(after);
-        onToast?.({ icon: crop ? itemIcon(crop.seed) : undefined, text: `Planted ${targets.length} crop${targets.length === 1 ? "" : "s"}` });
-      } else if (kind === "water") {
-        let watered = 0;
-        for (const field of fields.filter((f) => f.slots.some((s) => s.crop && !s.ripe && !s.wateredToday))) {
-          const answer = await waterSlots(undefined, field.plot); if (answer.kind === "refused") throw new Error(answer.message);
-          watered += answer.result.watered; onStats(answer.result.stats);
-        }
-        onToast?.({ text: `Watered ${watered} plant${watered === 1 ? "" : "s"}` });
-      } else {
-        const targets = fields.flatMap((f) => f.slots.filter((s) => s.ripe).map((s) => ({ plot: f.plot, slot: s.slot })));
-        let after: InventoryItem[] | undefined; let harvested = 0;
-        for (const target of targets) { const answer = await harvestSlot(target.slot, target.plot); if (answer.kind === "refused") throw new Error(answer.message); after = answer.result.items; harvested += answer.result.harvested.quantity; }
-        if (after) onItems?.(after);
-        onToast?.({ text: `Harvested ${harvested} crop${harvested === 1 ? "" : "s"}` });
-      }
-      await refresh(); setBusy(false);
-    } catch (error) { setMessage(error instanceof Error ? error.message : "That farm job could not finish."); await refresh(); setBusy(false); }
+      const answer = await fieldAll(kind);
+      if (answer.kind === "done") {
+        const { plots, items: after, stats, slots, crops } = answer.result;
+        setGiven(Object.fromEntries(plots.map((p) => [p.plot, p.slots])));
+        setList(remember("plots", { plots: plots.map(({ slots: _, ...counts }) => counts), nextPrice: list.nextPrice }));
+        onItems?.(after); onStats(stats);
+        const n = kind === "harvest" ? crops : slots;
+        onToast?.(kind === "plant"
+          ? { icon: crop ? itemIcon(crop.seed) : undefined, text: `Planted ${n} crop${n === 1 ? "" : "s"}` }
+          : kind === "water" ? { text: `Watered ${n} plant${n === 1 ? "" : "s"}` } : { text: `Harvested ${n} crop${n === 1 ? "" : "s"}` });
+      } else { setMessage(answer.message); await refresh(); }
+      setRunning(null); setBusy(false);
+    } catch { onOffline(); }
   };
+  /** FARMUI-4: one slot changed, so the farm-wide labels count it at once. */
+  const counted = (plot: number, slots: FieldSlot[]) =>
+    setList((now) => now && remember("plots", { ...now, plots: now.plots.map((p) => (p.plot === plot ? { plot, ...countsOf(slots) } : p)) }));
 
   const actions: Array<{ kind: Bulk; label: string; disabled: boolean }> = [
     { kind: "plant", label: !crop ? "Plant all · Ground frozen" : plantCount === 0 ? (empty === 0 ? "Plant all · No empty slots" : "Plant all · No seeds") : `Plant all · ${plantCount} slots · ${plantCount} seeds`, disabled: locked || plantCount === 0 },
@@ -93,13 +92,13 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
 
   return <>
     <div aria-label="Farm-wide plot actions" className="grid grid-cols-2 gap-2">
-      {actions.map((a) => <button key={a.kind} type="button" disabled={a.disabled} onClick={() => setAskingBulk(a.kind)} className="min-h-14 rounded-xl bg-peach-600 px-3 py-2 font-semibold text-white disabled:bg-stone-300 disabled:text-stone-600 last:col-span-2">{a.label}</button>)}
+      {actions.map((a) => <button key={a.kind} type="button" disabled={a.disabled} onClick={() => setAskingBulk(a.kind)} className="min-h-14 rounded-xl bg-peach-600 px-3 py-2 font-semibold text-white disabled:bg-stone-300 disabled:text-stone-600 last:col-span-2">{running === a.kind ? RUNNING[a.kind] : a.label}</button>)}
     </div>
     {message && <p role="status" className="text-center font-semibold text-peach-600">{message}</p>}
     <div aria-label="Your plots" className="flex flex-col gap-5">
       {list.plots.map((p) => <section key={p.plot} aria-labelledby={`plot-${p.plot}`} className="rounded-2xl bg-card p-3 shadow-sm">
         <h2 id={`plot-${p.plot}`} className="mb-3 font-rounded text-lg font-bold">Plot {p.plot}</h2>
-        <FieldScreen reload={revision} plot={p.plot} date={date} energy={energy} farm={farm} showBanner={false} showWaterAll={false} headingId={`plot-${p.plot}`} onStats={onStats} onOffline={onOffline} onGo={onGo} onToast={onToast} />
+        <FieldScreen reload={revision} given={given[p.plot]} bag={items} onItems={onItems} onSlots={(slots) => counted(p.plot, slots)} plot={p.plot} date={date} energy={energy} farm={farm} showBanner={false} showWaterAll={false} headingId={`plot-${p.plot}`} onStats={onStats} onOffline={onOffline} onGo={onGo} onToast={onToast} />
       </section>)}
     </div>
     <ul aria-label="Buy land" className="flex flex-col gap-3"><li><MenuItemRow iconSrc={fieldIcon("sprout")} name={`Buy Plot ${next}`} description={short ? `You need ${gold(list.nextPrice)}` : gold(list.nextPrice)} disabled={short || locked} onClick={() => setAskingBuy(true)} /></li></ul>

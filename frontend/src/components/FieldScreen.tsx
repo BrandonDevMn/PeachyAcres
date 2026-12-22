@@ -125,7 +125,11 @@ export default function FieldScreen({
   showWaterAll = true,
   headingId = "your-field",
   reload = 0,
+  given,
+  bag,
   onStats,
+  onItems,
+  onSlots,
   onOffline,
   onGo,
   onToast,
@@ -141,8 +145,15 @@ export default function FieldScreen({
   showBanner?: boolean;
   showWaterAll?: boolean;
   headingId?: string;
-  /** Changes when a farm-wide action changed the field: read it again in place. */
+  /** Changes when the field should be read again in place. */
   reload?: number;
+  /** The slots a farm-wide action just answered with, shown in place. */
+  given?: FieldSlot[];
+  /** The Bag, when the page keeps it (for the seed count). */
+  bag?: InventoryItem[] | null;
+  onItems?: (items: InventoryItem[]) => void;
+  /** This plot's slots after planting, watering or harvesting one, for the page's counts (FARMUI-4). */
+  onSlots?: (slots: FieldSlot[]) => void;
   onStats: (stats: PlayerStats) => void;
   onOffline: () => void;
   /** Rule 8: the sheet's links to Petunia, fishing and mining. */
@@ -153,7 +164,8 @@ export default function FieldScreen({
   // docs/ux/design-system.md: a remembered field shows at once; its buttons wait for the fresh one.
   const [fresh, setFresh] = useState(false);
   const tired = energy !== undefined && energy < WATER;
-  const [items, setItems] = useState<InventoryItem[] | null>(null);
+  const [ownItems, setItems] = useState<InventoryItem[] | null>(null);
+  const items = bag ?? ownItems;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [open, setOpen] = useState<number | null>(null);
@@ -172,6 +184,10 @@ export default function FieldScreen({
     getInventory().then(setItems).catch(() => {});
   }, [reload]);
 
+  useEffect(() => {
+    if (given) setSlots(given);
+  }, [given]);
+
   /** Runs one action; a refusal shows its message and re-reads the field. */
   const run = async (action: () => Promise<Answer>) => {
     if (busy) return;
@@ -180,12 +196,18 @@ export default function FieldScreen({
       const answer = await action();
       if (answer.kind === "done") {
         setSlots(answer.slots);
-        if (answer.items) setItems(answer.items);
+        onSlots?.(answer.slots);
+        if (answer.items) {
+          setItems(answer.items);
+          onItems?.(answer.items);
+        }
         setMessage(answer.say ?? null);
         if (answer.toast) onToast?.(answer.toast);
       } else {
         setMessage(answer.message);
-        setSlots(await getField(plot));
+        const now = await getField(plot);
+        setSlots(now);
+        onSlots?.(now);
       }
       setBusy(false);
     } catch {
