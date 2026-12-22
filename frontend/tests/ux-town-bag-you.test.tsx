@@ -9,7 +9,7 @@ import SettingsScreen from "../src/components/SettingsScreen";
 import { CATEGORY_NAME, buyerOf, categoryOf, originOf } from "../src/itemInfo";
 import { GILL_NETTER, PETUNIA_POTTS, ROCKY_RHODES } from "../src/merchants";
 import { ITEMS } from "@shared/items";
-import { openPlace } from "./helpers/nav";
+import { openPlace, openTab } from "./helpers/nav";
 
 // Covers docs/ux/town-screens.md and docs/ux/bag-and-you.md.
 
@@ -43,12 +43,12 @@ describe("TOWNUI-2: the shops lead with their person", () => {
   it.each([GILL_NETTER, ROCKY_RHODES, PETUNIA_POTTS])("$name: portrait, name, what they do, the bubble, Sell", async (merchant) => {
     shopServer([], { prices: [], stock: [] });
     render(<MerchantScreen merchant={merchant} onOffline={() => {}} random={() => 0} />);
-    const card = screen.getByTestId("merchant-card");
+    const card = screen.getByTestId("person-card");
     expect(within(card).getByRole("img", { name: merchant.name })).toHaveAttribute("src", `/icons/person-${merchant.portrait}.png`);
     expect(card).toHaveTextContent(merchant.tagline);
     expect(within(card).getByTestId("merchant-says")).toHaveTextContent(merchant.greetings[0]!);
-    expect(await screen.findByRole("heading", { name: "Sell" })).toBeInTheDocument();
-    expect(screen.getByText(merchant.empty)).toBeInTheDocument();
+    await openTab("Sell");
+    expect(await screen.findByText(merchant.empty)).toBeVisible();
   });
 
   it("Petunia with nothing for sale says so", async () => {
@@ -70,6 +70,7 @@ describe("TOWNUI-4: choosing how many", () => {
   it("stays between 1 and what you carry; All jumps to the top; the sale sends that number", async () => {
     const sales = shopServer([{ itemId: "trout", quantity: 3 }]);
     render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} />);
+    await openTab("Sell");
     const row = within(await screen.findByRole("list", { name: "Your fish" })).getByRole("listitem");
     const fewer = within(row).getByRole("button", { name: "Fewer Trout" });
     const more = within(row).getByRole("button", { name: "More Trout" });
@@ -123,6 +124,7 @@ describe("TOWNUI-5: after a trade", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     await openPlace(/Off the Hook/);
+    await openTab("Sell");
     await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Gold" }));
     expect(await screen.findByTestId("toast")).toHaveTextContent("+5 Gold");
     expect(within(screen.getByRole("contentinfo")).getByTestId("hud-gold")).toHaveAccessibleName("15 gold");
@@ -302,8 +304,8 @@ describe("FE-11: tap targets", () => {
   it("every shop and Bag button is at least 44 x 44", async () => {
     shopServer(BAG, { prices: [{ itemId: "trout", price: 5 }], stock: [{ itemId: "strawberry-seeds", price: 10 }] });
     const { unmount } = render(<MerchantScreen merchant={PETUNIA_POTTS} onOffline={() => {}} />);
-    await screen.findByRole("heading", { name: "Sell" });
-    for (const b of screen.getAllByRole("button")) {
+    await screen.findByRole("list", { name: "For sale" });
+    for (const b of [...screen.getAllByRole("button", { hidden: true }), ...screen.getAllByRole("tab")]) {
       expect(b.className).toContain("min-h-11");
       expect(b.className).toContain("min-w-11");
     }

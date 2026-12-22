@@ -35,7 +35,7 @@ Blackjack. Small stakes, quick plays.
 
 ## Screens
 
-- **CASINO-8** Lola's page greets you and lists Slots and Blackjack with their cost; each opens its
+- **CASINO-8** Lola's page greets you; its Games tab lists Slots and Blackjack with their cost; each opens its
   own page. Back goes Slots or Blackjack → The Lucky Peach. After each play Lola says one of her
   lines for the result (win, lose, bust).
 

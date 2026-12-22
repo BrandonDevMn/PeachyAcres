@@ -12,3 +12,8 @@ export async function townTiles() {
   await userEvent.click(await screen.findByRole("button", { name: "Open places" }));
   return within(screen.getByRole("region", { name: "Town" })).getAllByRole("button");
 }
+
+// docs/ux/town-screens.md TOWNUI-7: a town page's tab.
+export async function openTab(name: string) {
+  await userEvent.click(await screen.findByRole("tab", { name }));
+}

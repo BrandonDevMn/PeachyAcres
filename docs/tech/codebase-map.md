@@ -25,6 +25,7 @@ frontend/                React + Vite + Tailwind v4 PWA
   src/icons.ts           every icon id; ALL_ICONS must match public/icons exactly (a test checks)
   src/components/        screens and pieces (MenuItemRow, Sheet, ConfirmDialog, NameField, …)
   src/merchants.ts, community.ts, carpenter.ts   townspeople's words (the user's, verbatim)
+  src/components/TownPage.tsx   every townsperson's page: the card, the tabs, Talk
   src/itemInfo.ts        Bag categories, "where it comes from", who buys it
   art/pixel/<id>.png     48×48 source art → scripts/make-pixel-icons.py → public/icons/
   tests/                 Vitest + Testing Library; fake servers per test file

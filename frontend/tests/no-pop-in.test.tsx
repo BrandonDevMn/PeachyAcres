@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import App from "../src/App";
-import { FARM_BANNERS, PRELOAD_IMAGES } from "../src/icons";
+import { FARM_BANNERS, PRELOAD_IMAGES, TOWN_BANNERS } from "../src/icons";
 import { ICON_CACHE, handleRequest } from "../src/sw/logic";
 import { makeCaches } from "./helpers/fakeCaches";
 import { openPlace } from "./helpers/nav";
@@ -95,22 +95,24 @@ describe("SHELL-16: the banner never shows another page's picture", () => {
   });
 });
 
-describe("DS-6, FE-12: farm banners are ready before they're needed", () => {
-  const folder = path.resolve(import.meta.dirname, "../public/farm");
-
-  it("are loaded when the game starts, and kept on the phone", async () => {
-    expect(PRELOAD_IMAGES).toEqual(expect.arrayContaining(Object.values(FARM_BANNERS)));
+describe("DS-6, FE-12: location banners are ready before they're needed", () => {
+  it.each([FARM_BANNERS.plots, TOWN_BANNERS.gill])("are loaded when the game starts, and kept on the phone: %s", async (banner) => {
+    expect(PRELOAD_IMAGES).toEqual(expect.arrayContaining([...Object.values(FARM_BANNERS), ...Object.values(TOWN_BANNERS)]));
     const storage = makeCaches();
     const fetchFn = vi.fn(async () => new Response("webp", { status: 200, headers: { "Content-Type": "image/webp" } }));
-    const req = new Request(`https://peachy.test${FARM_BANNERS.plots}`);
+    const req = new Request(`https://peachy.test${banner}`);
     await handleRequest(req, { caches: storage, fetch: fetchFn });
     await handleRequest(req, { caches: storage, fetch: fetchFn });
     expect(fetchFn).toHaveBeenCalledTimes(1);
     expect(await (await storage.open(ICON_CACHE)).match(req.url)).toBeDefined();
   });
 
-  it("ART-1: every banner is a WebP under 200 KB", () => {
-    expect(readdirSync(folder).map((f) => `/farm/${f}`).sort()).toEqual(Object.values(FARM_BANNERS).sort());
+  it.each([
+    ["farm", FARM_BANNERS],
+    ["town", TOWN_BANNERS],
+  ])("ART-1: every %s banner is a WebP under 200 KB", (name, banners) => {
+    const folder = path.resolve(import.meta.dirname, "../public", name);
+    expect(readdirSync(folder).map((f) => `/${name}/${f}`).sort()).toEqual(Object.values(banners).sort());
     for (const f of readdirSync(folder)) {
       expect(readFileSync(path.join(folder, f)).subarray(8, 12).toString()).toBe("WEBP");
       expect(statSync(path.join(folder, f)).size, f).toBeLessThan(200_000);

@@ -41,7 +41,7 @@ pieces below; screen docs name them instead of restyling them.
   *Why PNG, not SVG:* smaller and easier to edit for pixel art.
 - **DS-5** Every picture keeps a fixed size and a soft peach placeholder while it loads, so
   nothing jumps (small glyphs in bars, menus and the wordmark have no placeholder).
-- **DS-6** Icons, scenes and farm banners load in the background when the game starts and the
+- **DS-6** Icons, scenes and location banners load in the background when the game starts and the
   service worker serves them from the phone afterwards (FE-20).
 
 ## Motion (all of it gives way to Reduce Motion, DS-12)

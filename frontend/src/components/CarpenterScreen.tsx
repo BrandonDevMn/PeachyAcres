@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import { buildBarn, buildCoop, buildDogBed, getBarns, getCoops, getDogs, getInventory } from "../api";
 import { DOGS_SAY } from "../dogs";
 import { WALTER_SAYS } from "../carpenter";
-import { dogBedIcon, itemIcon, menuIcon, personIcon } from "../icons";
+import { dogBedIcon, itemIcon, menuIcon } from "../icons";
 import ConfirmDialog from "./ConfirmDialog";
 import type { Toast } from "./Toasts";
+import TownPage from "./TownPage";
 
 // Walter Wall builds barns (docs/design/animals.md), coops (050-chicken-
 // coops.md) and dog beds (056-cavaliers.md): his line, then the next of each with what it costs and
@@ -106,22 +107,8 @@ export default function CarpenterScreen({
     }
   };
 
-  return (
+  const builds = (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 rounded-2xl bg-card p-3 shadow-sm">
-        <div className="flex items-center gap-3">
-          <img src={personIcon("walter")} alt={WALTER_SAYS.name} width={112} height={112} className="h-28 w-28 shrink-0 rounded-2xl bg-peach-100" />
-          <div>
-            <p className="font-rounded text-lg font-bold">{WALTER_SAYS.name}</p>
-            <p className="text-sm text-bark/70">Carpenter</p>
-          </div>
-        </div>
-        <p data-testid="walter-says" aria-live="polite" className="relative rounded-2xl bg-peach-100 p-3 font-semibold">
-          <span aria-hidden="true" className="absolute -top-1.5 left-12 h-3 w-3 rotate-45 bg-peach-100" />
-          {said ?? (short ? WALTER_SAYS.short : greeting)}
-        </p>
-      </div>
-
       {BUILDS.map((kind, k) => {
         const next = owned[k]!.owned + 1;
         const cost = owned[k]!.next;
@@ -177,4 +164,6 @@ export default function CarpenterScreen({
       )}
     </div>
   );
+
+  return <TownPage person="walter" name={WALTER_SAYS.name} line="Carpenter" says={said ?? (short ? WALTER_SAYS.short : greeting)} testId="walter-says" lines={WALTER_SAYS.greetings} onTalk={setSaid} random={random} tabs={[{ name: "Buy", content: builds }]} />;
 }

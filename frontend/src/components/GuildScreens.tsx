@@ -10,9 +10,9 @@ import { SKILL_NAME, skillIcon } from "../skills";
 import ConfirmDialog from "./ConfirmDialog";
 import MenuItemRow from "./MenuItemRow";
 import NameField, { typedNameError } from "./NameField";
-import PersonCard from "./PersonCard";
 import Sheet from "./Sheet";
 import type { Toast } from "./Toasts";
+import TownPage from "./TownPage";
 
 // Join the Club, docs/design/guilds.md and docs/ux/guilds.md: Buddy's page with your guilds, one
 // guild (members, code, chest), and a fellow member's profile. The server decides everything.
@@ -84,10 +84,8 @@ export function GuildsScreen({ gold: have, onOpen, onItems, onOffline, random = 
     });
   const short = have !== null && have < PRICE;
 
-  return (
+  const guilds = (
     <div className="flex flex-col gap-4">
-      <PersonCard portrait="buddy" name={BUDDY.name} line={BUDDY.menuLine} says={said ?? (answer.guilds.length === 0 ? BUDDY.none : greeting)} testId="buddy-says" />
-
       {answer.guilds.length > 0 && (
         <section aria-labelledby="your-guilds" className="flex flex-col gap-2">
           <h2 id="your-guilds" className={heading}>
@@ -156,6 +154,8 @@ export function GuildsScreen({ gold: have, onOpen, onItems, onOffline, random = 
       )}
     </div>
   );
+
+  return <TownPage person="buddy" name={BUDDY.name} line={BUDDY.menuLine} says={said ?? (answer.guilds.length === 0 ? BUDDY.none : greeting)} testId="buddy-says" lines={BUDDY.greetings} onTalk={setSaid} random={random} tabs={[{ name: "Guilds", content: guilds }]} />;
 }
 
 /** A grid of items to pick from. */

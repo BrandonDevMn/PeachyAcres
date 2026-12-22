@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BarnView, Cow } from "@shared/types";
 import App from "../src/App";
-import { townTiles } from "./helpers/nav";
+import { townTiles, openTab } from "./helpers/nav";
 import { BARNS, BarnScreen, ConsolidatedBuildingsScreen, cowState } from "../src/components/BarnsScreen";
 import CowShop from "../src/components/CowShop";
 import { ALL_ICONS } from "../src/icons";
@@ -65,14 +65,15 @@ describe("ANIMAL-10, TOWN-6: Daisy Grazer", () => {
     await screen.findByRole("heading", { name: "Welcome" });
     const tile = (await townTiles())[7]!;
     expect(tile).toHaveAccessibleName("The Moo-tique, Farm animals");
-    expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/person-daisy.png");
+    expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/shop-daisy.png");
     await userEvent.click(tile);
     const bar = screen.getByRole("banner");
     expect(within(bar).getByRole("heading", { name: "The Moo-tique" })).toBeInTheDocument();
     expect(DAISY_GRAZER.greetings).toContain((await screen.findByTestId("merchant-says")).textContent);
-    expect(await screen.findByRole("list", { name: "Your milk" })).toHaveTextContent("Milk ×2");
-    expect(screen.getByRole("heading", { name: "Cows" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Cows" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Buy a cow" })).toBeEnabled();
+    await openTab("Sell");
+    expect(screen.getByRole("list", { name: "Your milk" })).toHaveTextContent("Milk ×2");
     expect(ALL_ICONS).toEqual(expect.arrayContaining(["person-daisy", "animal-cow", "barn-trough-full", "item-milk-pail", "item-feed", "item-milk"]));
   });
 

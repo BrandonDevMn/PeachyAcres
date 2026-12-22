@@ -7,7 +7,7 @@ Join the Club (Buddy Upp) → a guild → a member. Each is its own page with Ba
 
 ## Rules
 
-- **GUILDUI-1** Join the Club shows Buddy's card (TOWNUI-2), then "Your guilds": a row each with the
+- **GUILDUI-1** Join the Club shows Buddy's card (TOWNUI-2); its Guilds tab starts with "Your guilds": a row each with the
   name, how many members and whether you lead it. With none, Buddy says his no-guild line.
 - **GUILDUI-2** Under them, "Join a guild" (a code box and Join) and "Start a guild" (a name and
   "Start it for 1,000 Gold", or "You need 1,000 Gold"), which asks first. Buddy says his joined,

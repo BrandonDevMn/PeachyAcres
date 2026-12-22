@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import App from "../src/App";
-import { townTiles } from "./helpers/nav";
+import { townTiles, openTab } from "./helpers/nav";
 import MerchantScreen from "../src/components/MerchantScreen";
 import { ALL_ICONS } from "../src/icons";
 import { TOWN_BIOS } from "../src/menus";
@@ -53,7 +53,7 @@ describe("TOWN-1: Rocky in Town", () => {
     await screen.findByRole("heading", { name: "Welcome" });
     const rows = await townTiles();
     expect(rows.map((r) => r.getAttribute("aria-label"))).toEqual(["Off the Hook, Fishmonger", "Rock Bottom, Rocks & jewels", "Seed You Later, Seeds & crops", "Knock on Wood, Lumber yard", "Bone to Pick, Monster keepsakes", "All Together Now, Community center", "Nailed It, Carpenter", "The Moo-tique, Farm animals", "The Lucky Peach, Casino", "Join the Club, Guild hall", "Shelf Help, Library", "News Board, Monthly blessing"]); // Lola: docs/design/casino.md; Petunia: docs/design/town.md; Timber: docs/design/town.md; Marnie: docs/design/town.md; Bonnie: docs/design/community.md; Walter: docs/design/animals.md; Daisy: docs/design/animals.md; News Board: docs/design/time.md
-    expect(rows[1]!.querySelector("img")?.getAttribute("src")).toBe("/icons/person-rocky.png");
+    expect(rows[1]!.querySelector("img")?.getAttribute("src")).toBe("/icons/shop-rocky.png");
     await userEvent.click(rows[1]!);
     expect(within(bar()).getByRole("heading", { name: "Rock Bottom" })).toBeInTheDocument();
     expect(TOWN_BIOS.rocky).toContain("a pet pebble named Gerald");
@@ -79,6 +79,7 @@ describe("TOWN-6: what Rocky says", () => {
     ]);
     const onToast = vi.fn();
     render(<MerchantScreen merchant={ROCKY_RHODES} onOffline={() => {}} onToast={onToast} />);
+    await openTab("Sell");
     const rows = within(await screen.findByRole("list", { name: "Your rocks" })).getAllByRole("listitem");
     expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Stone ×3", "Frost Sapphire ×1"]);
     await userEvent.click(within(rows[1]!).getByRole("button", { name: "Sell 1 for 50 Gold" }));

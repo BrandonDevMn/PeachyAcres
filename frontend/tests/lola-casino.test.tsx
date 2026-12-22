@@ -55,7 +55,7 @@ describe("TOWN-1, CASINO-8: Lola in Town", () => {
     await screen.findByRole("heading", { name: "Welcome" });
     const tile = (await townTiles())[8]!;
     expect(tile).toHaveAccessibleName("The Lucky Peach, Casino");
-    expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/person-lola.png");
+    expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/shop-lola.png");
     await userEvent.click(tile);
     const bar = screen.getByRole("banner");
     expect(within(bar).getByRole("heading", { name: "The Lucky Peach" })).toBeInTheDocument();

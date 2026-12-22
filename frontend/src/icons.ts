@@ -68,6 +68,9 @@ export type GameIcon = (typeof GAME_ICONS)[number];
 export const PEOPLE_ICONS = ["gill", "rocky", "petunia", "timber", "marnie", "bonnie", "walter", "daisy", "lola", "buddy", "paige"] as const;
 export type PersonIcon = (typeof PEOPLE_ICONS)[number];
 
+/** Their storefronts, docs/ux/app-shell.md SHELL-14: the launcher's Town tiles. */
+export const SHOP_ICONS = PEOPLE_ICONS;
+
 /** Action animation frames, docs/ux/design-system.md DS-9: 4 per action. */
 export const ANIM_ICONS = ["cast-1", "cast-2", "cast-3", "cast-4", "swing-1", "swing-2", "swing-3", "swing-4", "chop-1", "chop-2", "chop-3", "chop-4"] as const;
 export type AnimIcon = (typeof ANIM_ICONS)[number];
@@ -125,6 +128,7 @@ export type IconName =
   | `month-${MonthIcon}`
   | `game-${GameIcon}`
   | `person-${PersonIcon}`
+  | `shop-${PersonIcon}`
   | `anim-${AnimIcon}`
   | `field-${FieldIcon}`
   | `enemy-${EnemyIcon}`
@@ -143,6 +147,7 @@ export const ALL_ICONS: readonly string[] = [
   ...MONTH_ICONS.map((id) => `month-${id}`),
   ...GAME_ICONS.map((id) => `game-${id}`),
   ...PEOPLE_ICONS.map((id) => `person-${id}`),
+  ...SHOP_ICONS.map((id) => `shop-${id}`),
   ...ANIM_ICONS.map((id) => `anim-${id}`),
   ...FIELD_ICONS.map((id) => `field-${id}`),
   ...ENEMY_ICONS.map((id) => `enemy-${id}`),
@@ -173,8 +178,24 @@ export const FARM_BANNERS = {
   sleep: "/farm/sleep-banner.webp",
 } as const;
 
-/** Every picture the game loads up front (DS-6): the icons, the scenes and the farm banners. */
-export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...SCENES.map(sceneSrc), ...Object.values(FARM_BANNERS)];
+/** The town pages' location banners (SHELL-16), by page: the inside of each place. */
+export const TOWN_BANNERS = {
+  gill: "/town/town-gill.webp",
+  rocky: "/town/town-rocky.webp",
+  petunia: "/town/town-petunia.webp",
+  timber: "/town/town-timber.webp",
+  marnie: "/town/town-marnie.webp",
+  community: "/town/town-bonnie.webp",
+  walter: "/town/town-walter.webp",
+  daisy: "/town/town-daisy.webp",
+  lola: "/town/town-lola.webp",
+  guilds: "/town/town-buddy.webp",
+  library: "/town/town-paige.webp",
+  news: "/town/town-news-board.webp",
+} as const;
+
+/** Every picture the game loads up front (DS-6): the icons, the scenes and the location banners. */
+export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...SCENES.map(sceneSrc), ...Object.values(FARM_BANNERS), ...Object.values(TOWN_BANNERS)];
 
 export function iconSrc(name: IconName): string {
   return `/icons/${name}.png`;
@@ -186,6 +207,7 @@ export const fieldIcon = (id: FieldIcon) => iconSrc(`field-${id}`);
 export const enemyIcon = (id: EnemyIcon) => iconSrc(`enemy-${id}`);
 export const animIcon = (id: AnimIcon) => iconSrc(`anim-${id}`);
 export const personIcon = (id: PersonIcon) => iconSrc(`person-${id}`);
+export const shopIcon = (id: PersonIcon) => iconSrc(`shop-${id}`);
 export const gameIcon = (id: GameIcon) => iconSrc(`game-${id}`);
 export const monthIcon = (id: MonthIcon) => iconSrc(`month-${id}`);
 export const statIcon = (id: StatIcon) => iconSrc(`stat-${id}`);

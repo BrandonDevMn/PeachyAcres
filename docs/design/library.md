@@ -8,7 +8,7 @@ real numbers. It's part of the page; the server isn't asked.
 
 ## Rules
 
-- **LIB-1** Shelf Help shows Paige's card (TOWNUI-2) with one of her greetings at random, then the
+- **LIB-1** Shelf Help shows Paige's card (TOWNUI-2) with one of her greetings at random; its Books tab is the
   shelf: "Every item" first, then a row for each book with its picture and one line.
 - **LIB-2** The books, in order: Getting started, The seasons, Fishing, mining and foraging, Tools,
   Monsters, Growing crops, Cows, chickens and dogs, Skills and levels, Monthly blessings, Who's who

@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-21 (after change 072). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-22 (after change 073). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -38,9 +38,13 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   grid (FARMUI-4, FARMUI-11, ANIMALUI-2). Dogs' Send all is still all-or-nothing (DOGUI-3).
 - Change 071 shipped: guilds at Join the Club (GUILD, GUILDUI; migration 0021). (070 was not used.)
 - Change 072 shipped: the library, Shelf Help (LIB). When a rule changes, change its book too.
+- Change 073 shipped: town places (TOWNUI-2, TOWNUI-6 to TOWNUI-8): storefront tiles, a banner of each
+  place's inside, you and the townsperson face to face, and tabs ending with Talk.
 
 ## Waiting on the user
 
+- **Screenshots from change 073** (2026-12-22): the launcher's Town section, Off the Hook on each tab,
+  The Moo-tique's Buy tab, All Together Now, the News Board.
 - **Screenshots from changes 068 to 072** (2026-12-21): Plots (one grid, no gaps), Barns, mining
   after a swing (the miner stays), Join the Club and a guild's page, copying a guild code (only the
   phone shows if it copies), Shelf Help and a book.

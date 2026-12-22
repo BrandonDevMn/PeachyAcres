@@ -53,8 +53,8 @@ Easy to play one-handed: open the launcher, tap a place, act.
   - **Your farm:** Farm, Plots, Barns, Coops, Dogs, Sleep (its own page, SLEEPUI-1), Mail;
   - **Town:** the places in the town's order (TOWN-1), then the News Board;
   - **You:** Profile, Settings, Bag, Welcome, then Admin for admins only (ADMIN-2).
-  Every tile reuses an existing picture: this season's place for the activities, the farm's own
-  picture for Farm, the soil for Plots, the first dog's coat for Dogs, each person's portrait, the
+  Town tiles show each place's storefront (`shop-<person>`). The others reuse a picture: this season's place for the activities, the farm's own
+  picture for Farm, the soil for Plots, the first dog's coat for Dogs, the
   peach app icon for Welcome. It stays drawn while closed (hidden and out of reach) so its
   pictures are ready. Tiles show no badges or counts. With none built yet, Barns, Coops and Dogs
   say so: "No barns yet.", "No coops yet.", "No dog beds yet."
@@ -89,6 +89,5 @@ Easy to play one-handed: open the launcher, tap a place, act.
 - A bottom tab bar: rejected by the user (2026-12-19). The launcher is one button, not tabs.
 - Badges on launcher tiles and a dot on the launcher button for crops ready and new letters: not
   now (the user, 2026-12-21).
-- Per-page help (ⓘ), and the explanations only it gave: dropped (the user, 2026-12-21). The
-  townspeople's bios stay in `TOWN_BIOS` (`menus.ts`), shown nowhere for now.
+- Per-page help (ⓘ), and the explanations only it gave: dropped (the user, 2026-12-21).
 - New art for the launcher button and the Welcome tile: later (the user, 2026-12-21).

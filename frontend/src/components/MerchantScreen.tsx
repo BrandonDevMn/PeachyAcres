@@ -1,13 +1,14 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { ITEMS, type InventoryItem, type ItemId } from "@shared/items";
 import { toolInfo } from "@shared/tools";
 import type { MerchantResponse, Month } from "@shared/types";
 import { buyFrom, getInventory, getMerchant, sellTo } from "../api";
-import { itemIcon, personIcon } from "../icons";
+import { itemIcon } from "../icons";
 import { toolLine } from "../itemInfo";
 import type { Merchant } from "../merchants";
 import QuantityPicker from "./QuantityPicker";
 import type { Toast } from "./Toasts";
+import TownPage from "./TownPage";
 
 // A town merchant: Gill Netter (docs/design/town.md), Rocky Rhodes (026) and Petunia
 // Potts (030). The server sets the prices and does each sale and purchase; this screen shows them.
@@ -27,6 +28,7 @@ export default function MerchantScreen({
   onItems,
   onOffline,
   onToast,
+  more,
   random = Math.random,
 }: {
   merchant: Merchant;
@@ -37,6 +39,8 @@ export default function MerchantScreen({
   onOffline: () => void;
   /** docs/ux/town-screens.md: "+15 Gold" after a trade. */
   onToast?: (toast: Toast) => void;
+  /** More to buy, under the shop's own rows: Daisy's animals (TOWNUI-7). */
+  more?: ReactNode;
   random?: () => number;
 }) {
   const [greeting] = useState(() =>
@@ -122,137 +126,125 @@ export default function MerchantScreen({
 
   const locked = busy || !fresh;
   const primary = "min-h-11 min-w-11 rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
-  const heading = "font-rounded text-lg font-bold";
+  const loading = (
+    <ul aria-label="Loading" aria-busy="true" className="flex flex-col gap-3">
+      {[0, 1].map((i) => (
+        <li key={i} className="h-20 animate-pulse rounded-2xl bg-peach-100" />
+      ))}
+    </ul>
+  );
+  const ready = items !== null && prices !== null;
+  // TOWNUI-3: the two tabs of a shop.
+  const buyRows = !ready ? loading : (stock.length === 0 ? (
+      <p className="text-bark/70">Nothing for sale this season.</p>
+    ) : (
+      <ul aria-label="For sale" className="flex flex-col gap-3">
+        {stock.map(({ itemId, price }) => {
+          const owned = items.some((i) => i.itemId === itemId && i.quantity >= 1);
+          // Rule 3: up to 99 (docs/design/town.md), and never past what Gold pays for.
+          const max = price > 0 ? Math.min(99, Math.floor(gold / price)) : 1;
+          const n = countOf(itemId, Math.max(1, max));
+          const tool = toolInfo(itemId); // TOWN-7: one of each, so no choosing how many
+          const single = price === 0 || tool !== null;
+          return (
+            <li key={itemId} className="flex flex-col gap-2 rounded-2xl bg-card p-3 shadow-sm">
+              <div className="flex items-center gap-3">
+                <img src={itemIcon(itemId)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl bg-peach-100" />
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold">{NAMES[itemId]}</p>
+                  <p className="text-sm text-bark/70">{price === 0 ? "Starter" : tool ? `${price} Gold` : `${price} Gold each`}</p>
+                  {tool && (
+                    <p className="text-sm text-bark/70">{toolLine(tool)}</p>
+                  )}
+                </div>
+                {(price === 0 || (single && owned)) &&
+                  (owned ? (
+                    <span className="text-sm font-semibold text-bark/70">You have one</span>
+                  ) : (
+                    <button type="button" disabled={locked} onClick={() => void take(itemId)} className={primary}>
+                      Take one (free)
+                    </button>
+                  ))}
+              </div>
+              {tool && price > 0 && !owned && (
+                <button type="button" disabled={locked || max < 1} onClick={() => void take(itemId, 1, true)} aria-label={`Buy ${NAMES[itemId]} for ${price} Gold`} className={`${primary} w-full`}>
+                  Buy for {price} Gold
+                </button>
+              )}
+              {!single && (
+                <div className="flex items-center justify-between gap-2">
+                  <QuantityPicker value={n} max={Math.max(1, max)} name={NAMES[itemId]!} disabled={locked || max < 1} onChange={(v) => setCount(itemId, v)} />
+                  <button type="button" disabled={locked || max < 1} onClick={() => void take(itemId, n, true)} className={`${primary} flex-1`}>
+                    Buy {n} for {price * n} Gold
+                  </button>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    ));
+  const sellRows = !ready ? loading : (wares.length === 0 ? (
+      <p className="text-bark/70">{merchant.empty}</p>
+    ) : (
+      <ul aria-label={merchant.listLabel} className="flex flex-col gap-3">
+        {wares.map(({ itemId, quantity }) => {
+          const price = priceOf(itemId)!;
+          const n = countOf(itemId, quantity);
+          return (
+            <li key={itemId} className="flex flex-col gap-2 rounded-2xl bg-card p-3 shadow-sm">
+              <div className="flex items-center gap-3">
+                <img src={itemIcon(itemId)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl bg-peach-100" />
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold">
+                    {NAMES[itemId]} <span className="font-normal text-bark/70">×{quantity}</span>
+                  </p>
+                  <p className="text-sm text-bark/70">{price} Gold each</p>
+                </div>
+                <button
+                  type="button"
+                  disabled={locked || n === quantity}
+                  onClick={() => setCount(itemId, quantity)}
+                  aria-label={`All ${NAMES[itemId]}`}
+                  className="min-h-11 min-w-11 rounded-xl px-3 font-semibold text-peach-600 ring-2 ring-peach-600 disabled:opacity-40"
+                >
+                  All
+                </button>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <QuantityPicker value={n} max={quantity} name={NAMES[itemId]!} disabled={locked} onChange={(v) => setCount(itemId, v)} />
+                <button type="button" disabled={locked} onClick={() => void sell(itemId as ItemId, n) /* wares are only items this shop prices */} className={`${primary} flex-1`}>
+                  Sell {n} for {price * n} Gold
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    ));
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Rule 1: the person first. */}
-      <div data-testid="merchant-card" className="flex flex-col gap-3 rounded-2xl bg-card p-3 shadow-sm">
-        <div className="flex items-center gap-3">
-          <img src={personIcon(merchant.portrait)} alt={merchant.name} width={112} height={112} className="h-28 w-28 shrink-0 rounded-2xl bg-peach-100" />
-          <div className="min-w-0">
-            <p className="font-rounded text-xl font-bold">{merchant.name}</p>
-            <p className="text-sm text-bark/80">{merchant.tagline}</p>
-          </div>
-        </div>
-        <p data-testid="merchant-says" aria-live="polite" className="relative rounded-2xl bg-peach-100 p-3 font-semibold">
-          <span aria-hidden="true" className="absolute -top-1.5 left-12 h-3 w-3 rotate-45 bg-peach-100" />
-          {said}
-        </p>
-      </div>
-
-      {items === null || prices === null ? (
-        <ul aria-label="Loading" aria-busy="true" className="flex flex-col gap-3">
-          {[0, 1].map((i) => (
-            <li key={i} className="h-20 animate-pulse rounded-2xl bg-peach-100" />
-          ))}
-        </ul>
-      ) : (
-        <>
-          {/* Rule 2: Buy (only shops that sell something). */}
-          {(stock.length > 0 || merchant.id === "petunia") && (
-            <section aria-labelledby="for-sale" className="flex flex-col gap-2">
-              <h2 id="for-sale" className={heading}>
-                Buy
-              </h2>
-              {stock.length === 0 ? (
-                <p className="text-bark/70">Nothing for sale this season.</p>
-              ) : (
-                <ul aria-label="For sale" className="flex flex-col gap-3">
-                  {stock.map(({ itemId, price }) => {
-                    const owned = items.some((i) => i.itemId === itemId && i.quantity >= 1);
-                    // Rule 3: up to 99 (docs/design/town.md), and never past what Gold pays for.
-                    const max = price > 0 ? Math.min(99, Math.floor(gold / price)) : 1;
-                    const n = countOf(itemId, Math.max(1, max));
-                    const tool = toolInfo(itemId); // TOWN-7: one of each, so no choosing how many
-                    const single = price === 0 || tool !== null;
-                    return (
-                      <li key={itemId} className="flex flex-col gap-2 rounded-2xl bg-card p-3 shadow-sm">
-                        <div className="flex items-center gap-3">
-                          <img src={itemIcon(itemId)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl bg-peach-100" />
-                          <div className="min-w-0 flex-1">
-                            <p className="font-bold">{NAMES[itemId]}</p>
-                            <p className="text-sm text-bark/70">{price === 0 ? "Starter" : tool ? `${price} Gold` : `${price} Gold each`}</p>
-                            {tool && (
-                              <p className="text-sm text-bark/70">{toolLine(tool)}</p>
-                            )}
-                          </div>
-                          {(price === 0 || (single && owned)) &&
-                            (owned ? (
-                              <span className="text-sm font-semibold text-bark/70">You have one</span>
-                            ) : (
-                              <button type="button" disabled={locked} onClick={() => void take(itemId)} className={primary}>
-                                Take one (free)
-                              </button>
-                            ))}
-                        </div>
-                        {tool && price > 0 && !owned && (
-                          <button type="button" disabled={locked || max < 1} onClick={() => void take(itemId, 1, true)} aria-label={`Buy ${NAMES[itemId]} for ${price} Gold`} className={`${primary} w-full`}>
-                            Buy for {price} Gold
-                          </button>
-                        )}
-                        {!single && (
-                          <div className="flex items-center justify-between gap-2">
-                            <QuantityPicker value={n} max={Math.max(1, max)} name={NAMES[itemId]!} disabled={locked || max < 1} onChange={(v) => setCount(itemId, v)} />
-                            <button type="button" disabled={locked || max < 1} onClick={() => void take(itemId, n, true)} className={`${primary} flex-1`}>
-                              Buy {n} for {price * n} Gold
-                            </button>
-                          </div>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </section>
-          )}
-
-          {/* Rule 2: Sell. */}
-          <section aria-labelledby="to-sell" className="flex flex-col gap-2">
-            <h2 id="to-sell" className={heading}>
-              Sell
-            </h2>
-            {wares.length === 0 ? (
-              <p className="text-bark/70">{merchant.empty}</p>
-            ) : (
-              <ul aria-label={merchant.listLabel} className="flex flex-col gap-3">
-                {wares.map(({ itemId, quantity }) => {
-                  const price = priceOf(itemId)!;
-                  const n = countOf(itemId, quantity);
-                  return (
-                    <li key={itemId} className="flex flex-col gap-2 rounded-2xl bg-card p-3 shadow-sm">
-                      <div className="flex items-center gap-3">
-                        <img src={itemIcon(itemId)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl bg-peach-100" />
-                        <div className="min-w-0 flex-1">
-                          <p className="font-bold">
-                            {NAMES[itemId]} <span className="font-normal text-bark/70">×{quantity}</span>
-                          </p>
-                          <p className="text-sm text-bark/70">{price} Gold each</p>
-                        </div>
-                        <button
-                          type="button"
-                          disabled={locked || n === quantity}
-                          onClick={() => setCount(itemId, quantity)}
-                          aria-label={`All ${NAMES[itemId]}`}
-                          className="min-h-11 min-w-11 rounded-xl px-3 font-semibold text-peach-600 ring-2 ring-peach-600 disabled:opacity-40"
-                        >
-                          All
-                        </button>
-                      </div>
-                      <div className="flex items-center justify-between gap-2">
-                        <QuantityPicker value={n} max={quantity} name={NAMES[itemId]!} disabled={locked} onChange={(v) => setCount(itemId, v)} />
-                        <button type="button" disabled={locked} onClick={() => void sell(itemId as ItemId, n) /* wares are only items this shop prices */} className={`${primary} flex-1`}>
-                          Sell {n} for {price * n} Gold
-                        </button>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-        </>
-      )}
-    </div>
+    <TownPage
+      person={merchant.portrait}
+      name={merchant.name}
+      line={merchant.tagline}
+      says={said}
+      testId="merchant-says"
+      lines={month === "winturr" && merchant.winturr ? [...merchant.greetings, merchant.winturr] : merchant.greetings}
+      onTalk={setSaid}
+      random={random}
+      tabs={[
+        {
+          name: "Buy",
+          content: (
+            <div className="flex flex-col gap-3">
+              {buyRows}
+              {more}
+            </div>
+          ),
+        },
+        { name: "Sell", content: sellRows },
+      ]}
+    />
   );
 }

@@ -182,7 +182,7 @@ describe("SHELL-14: the launcher", () => {
     expect(tile.parentElement!.className).toContain("flex"); // the tile stretches to its row
   });
 
-  it("tiles use pictures the game already has: this season's places, the farm, the peach icon", async () => {
+  it("tiles' pictures: this season's places, the farm, the storefronts, the peach icon", async () => {
     await atStart({ month: "winturr" });
     await userEvent.click(openButton());
     const src = (name: string) => within(launcher()).getByRole("button", { name }).querySelector("img")?.getAttribute("src");
@@ -191,7 +191,7 @@ describe("SHELL-14: the launcher", () => {
     expect(src("Go foraging")).toBe("/icons/menu-shiverpine-forest.png");
     expect(src("Farm")).toBe("/icons/farm-cottage.png");
     expect(src("Plots")).toBe("/icons/field-soil.png");
-    expect(src("Off the Hook, Fishmonger")).toBe("/icons/person-gill.png");
+    expect(src("Off the Hook, Fishmonger")).toBe("/icons/shop-gill.png");
     expect(src("Welcome")).toBe("/icon-192.png");
   });
 

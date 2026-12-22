@@ -10,7 +10,7 @@ import { GILL_NETTER } from "../src/merchants";
 import { dateFromDayCount } from "../src/calendar";
 import { pondFor } from "@shared/ponds";
 import type { FieldSlot } from "@shared/types";
-import { openPlace } from "./helpers/nav";
+import { openPlace, openTab } from "./helpers/nav";
 
 // Covers docs/ux/design-system.md.
 
@@ -109,16 +109,18 @@ describe("DS-15: no flash on return", () => {
       }),
     );
     const first = render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} />);
+    await openTab("Sell");
     await screen.findByRole("list", { name: "Your fish" });
     first.unmount();
     const second = render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} />);
-    expect(screen.getByRole("list", { name: "Your fish" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Sell 1 for 5 Gold" })).toBeDisabled();
-    await waitFor(() => expect(screen.getByRole("button", { name: "Sell 1 for 5 Gold" })).toBeEnabled());
+    expect(screen.getByRole("list", { name: "Your fish", hidden: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sell 1 for 5 Gold", hidden: true })).toBeDisabled();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Sell 1 for 5 Gold", hidden: true })).toBeEnabled());
     second.unmount();
     forgetShops();
     render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} />);
     expect(screen.getByRole("list", { name: "Loading" })).toBeInTheDocument();
+    await openTab("Sell");
     await screen.findByRole("list", { name: "Your fish" });
   });
 });

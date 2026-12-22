@@ -1,4 +1,4 @@
-import { fieldIcon, menuIcon, personIcon } from "./icons";
+import { fieldIcon, menuIcon, personIcon, shopIcon } from "./icons";
 import type { Pond } from "@shared/ponds";
 import type { Tunnel } from "@shared/tunnels";
 import type { Woodland } from "@shared/woodlands";
@@ -30,17 +30,17 @@ export const PAGES: Record<Page, PageConfig> = {
   pond: { name: "Pond", iconSrc: menuIcon("fishing") },
   tunnel: { name: "Tunnel", iconSrc: menuIcon("mining") },
   woodland: { name: "Woodland", iconSrc: menuIcon("foraging") },
-  gill: { name: "Off the Hook", tagline: "Fishmonger", iconSrc: personIcon("gill") },
-  rocky: { name: "Rock Bottom", tagline: "Rocks & jewels", iconSrc: personIcon("rocky") },
-  petunia: { name: "Seed You Later", tagline: "Seeds & crops", iconSrc: personIcon("petunia") },
-  timber: { name: "Knock on Wood", tagline: "Lumber yard", iconSrc: personIcon("timber") },
-  marnie: { name: "Bone to Pick", tagline: "Monster keepsakes", iconSrc: personIcon("marnie") },
-  community: { name: "All Together Now", tagline: "Community center", iconSrc: personIcon("bonnie") }, // docs/design/community.md
-  walter: { name: "Nailed It", tagline: "Carpenter", iconSrc: personIcon("walter") }, // docs/design/animals.md
-  daisy: { name: "The Moo-tique", tagline: "Farm animals", iconSrc: personIcon("daisy") }, // docs/design/animals.md
-  lola: { name: "The Lucky Peach", tagline: "Casino", iconSrc: personIcon("lola") }, // docs/design/casino.md
-  guilds: { name: "Join the Club", tagline: "Guild hall", iconSrc: personIcon("buddy") }, // docs/design/guilds.md
-  library: { name: "Shelf Help", tagline: "Library", iconSrc: personIcon("paige") }, // docs/design/library.md
+  gill: { name: "Off the Hook", tagline: "Fishmonger", iconSrc: shopIcon("gill") },
+  rocky: { name: "Rock Bottom", tagline: "Rocks & jewels", iconSrc: shopIcon("rocky") },
+  petunia: { name: "Seed You Later", tagline: "Seeds & crops", iconSrc: shopIcon("petunia") },
+  timber: { name: "Knock on Wood", tagline: "Lumber yard", iconSrc: shopIcon("timber") },
+  marnie: { name: "Bone to Pick", tagline: "Monster keepsakes", iconSrc: shopIcon("marnie") },
+  community: { name: "All Together Now", tagline: "Community center", iconSrc: shopIcon("bonnie") }, // docs/design/community.md
+  walter: { name: "Nailed It", tagline: "Carpenter", iconSrc: shopIcon("walter") }, // docs/design/animals.md
+  daisy: { name: "The Moo-tique", tagline: "Farm animals", iconSrc: shopIcon("daisy") }, // docs/design/animals.md
+  lola: { name: "The Lucky Peach", tagline: "Casino", iconSrc: shopIcon("lola") }, // docs/design/casino.md
+  guilds: { name: "Join the Club", tagline: "Guild hall", iconSrc: shopIcon("buddy") }, // docs/design/guilds.md
+  library: { name: "Shelf Help", tagline: "Library", iconSrc: shopIcon("paige") }, // docs/design/library.md
   news: { name: "News Board", tagline: "Monthly blessing", iconSrc: menuIcon("news-board") }, // docs/design/time.md
   mailbox: { name: "Mailbox", iconSrc: menuIcon("mailbox") }, // docs/design/community.md
   plots: { name: "Plots", iconSrc: fieldIcon("soil") }, // docs/design/farming.md
@@ -95,10 +95,7 @@ export const BACK_TO: Partial<Record<Page, string>> = {
   settings: "Back to settings",
 };
 
-/**
- * The townspeople's bios, in the user's words. No screen shows them since the launcher dropped
- * per-page help (change 060); kept so they aren't lost.
- */
+/** The townspeople's bios, in the user's words: the Talk tab (TOWNUI-8). */
 export const TOWN_BIOS: Record<string, string> = {
   gill: "A jolly, slightly fish-smelling merchant who buys anything with fins. Gill claims to have caught a fish bigger than the town hall, though the story gets longer every time he tells it. Nobody knows what he does with all the fish he buys, and nobody really wants to ask.",
   rocky: "An eccentric geologist who insists every rock has feelings. He buys stone and precious jewels, keeps a pet pebble named Gerald, and gets unreasonably excited about shiny objects.",

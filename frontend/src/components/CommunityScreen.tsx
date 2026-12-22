@@ -3,8 +3,9 @@ import type { CommunityResponse } from "@shared/types";
 import { useEffect, useState } from "react";
 import { getCommunity, getInventory, giveToCommunity } from "../api";
 import { BONNIE, endsText } from "../community";
-import { characterIcon, itemIcon, personIcon } from "../icons";
+import { characterIcon, itemIcon } from "../icons";
 import QuantityPicker from "./QuantityPicker";
+import TownPage from "./TownPage";
 
 // The Community Center and Bonnie Fyde, docs/design/community.md. Top to bottom:
 // her line, this week's goal with a progress bar, Give, the top 3 plus your place, the countdown.
@@ -30,6 +31,7 @@ export default function CommunityScreen({
   const [count, setCount] = useState(1);
   const [busy, setBusy] = useState(false);
   const [thanked, setThanked] = useState(false);
+  const [talk, setTalk] = useState<string | null>(null); // TOWNUI-8, until the next gift
   const [greeting] = useState(() => BONNIE.greetings[Math.floor(random() * BONNIE.greetings.length)]!);
 
   const load = () =>
@@ -62,7 +64,7 @@ export default function CommunityScreen({
   const have = items.find((i) => i.itemId === week.itemId)?.quantity ?? 0;
   const n = Math.min(Math.max(1, count), Math.max(1, have));
   // Rule 3 and the user's choice on lines: thanks after giving, else reached, missed or a greeting.
-  const said = thanked ? BONNIE.thanks : week.reached ? BONNIE.reached : week.afterMiss ? BONNIE.missed : greeting;
+  const said = talk ?? (thanked ? BONNIE.thanks : week.reached ? BONNIE.reached : week.afterMiss ? BONNIE.missed : greeting);
   const percent = Math.min(100, Math.round((week.total / week.goal) * 100));
   const primary = "min-h-11 min-w-11 rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
   const heading = "font-rounded text-lg font-bold";
@@ -77,6 +79,7 @@ export default function CommunityScreen({
         setTown(standing);
         setItems(bag);
         setThanked(true);
+        setTalk(null);
         setCount(1);
         onToast?.({ icon: itemIcon(week.itemId), text: `−${n} ${name}` });
       } else {
@@ -88,22 +91,8 @@ export default function CommunityScreen({
     }
   };
 
-  return (
+  const goal = (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 rounded-2xl bg-card p-3 shadow-sm">
-        <div className="flex items-center gap-3">
-          <img src={personIcon("bonnie")} alt={BONNIE.name} width={112} height={112} className="h-28 w-28 shrink-0 rounded-2xl bg-peach-100" />
-          <div>
-            <p className="font-rounded text-lg font-bold">{BONNIE.name}</p>
-            <p className="text-sm text-bark/70">Community Center</p>
-          </div>
-        </div>
-        <p data-testid="bonnie-says" aria-live="polite" className="relative rounded-2xl bg-peach-100 p-3 font-semibold">
-          <span aria-hidden="true" className="absolute -top-1.5 left-12 h-3 w-3 rotate-45 bg-peach-100" />
-          {said}
-        </p>
-      </div>
-
       <section aria-labelledby="goal" className="flex flex-col gap-2 rounded-2xl bg-card p-3 shadow-sm">
         <h2 id="goal" className={heading}>
           This week's goal
@@ -178,6 +167,8 @@ export default function CommunityScreen({
       </section>
     </div>
   );
+
+  return <TownPage person="bonnie" name={BONNIE.name} line="Community Center" says={said} testId="bonnie-says" lines={BONNIE.greetings} onTalk={setTalk} random={random} tabs={[{ name: "Goal", content: goal }]} />;
 }
 
 function suffix(n: number): string {

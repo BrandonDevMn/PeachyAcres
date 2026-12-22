@@ -7,7 +7,7 @@ import { plotsOf } from "./helpers/fakePlots";
 import App from "../src/App";
 import { goldOf } from "../src/home";
 import type { FieldSlot } from "@shared/types";
-import { openPlace } from "./helpers/nav";
+import { openPlace, openTab } from "./helpers/nav";
 
 // Covers docs/ux/design-system.md, phase 1: AC-1, AC-2, AC-4, AC-5 (words) and AC-8. The tab
 // bar, tiles, Today panel and hidden tabs (AC-3, AC-5, AC-6) were replaced by docs/ux/app-shell.md
@@ -125,6 +125,7 @@ describe("SHELL-4: the stats and Gold", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     await openPlace(/Off the Hook/);
+    await openTab("Sell");
     await userEvent.click(await screen.findByRole("button", { name: /Sell 1/ }));
     await waitFor(() => expect(within(screen.getByRole("contentinfo")).getByTestId("hud-gold")).toHaveAccessibleName("51 gold"));
   });

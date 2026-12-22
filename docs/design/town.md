@@ -2,7 +2,7 @@
 
 Rule prefix: `TOWN` · Numbers: `balance.shops` · Code: `backend/src/game/merchants.ts`,
 `routes/merchant.ts`, `frontend/src/merchants.ts` (each townsperson's words, verbatim),
-`frontend/src/components/MerchantScreen.tsx` · Screens:
+`frontend/src/components/MerchantScreen.tsx`, `TownPage.tsx` · Screens:
 [ux/town-screens.md](../ux/town-screens.md)
 
 Peachyville is the town down the road: the people who buy what you gather and grow, and give you
@@ -66,7 +66,8 @@ your first tools. Prices live only on the server.
 
 - **TOWN-6** Each visit opens with one of the person's greetings, at random. After a sale they say
   their catchphrase; after a starter or a better tool, their thanks line. With nothing they buy, their empty line.
-  Petunia has her own Winter line. All words are the user's, verbatim.
+  Petunia has her own Winter line. Talk (TOWNUI-8) goes through the greetings, and Petunia's Winter
+  line with them in Winter. The bios are `TOWN_BIOS` (`menus.ts`). All words are the user's, verbatim.
 
 ## Ideas / not now
 

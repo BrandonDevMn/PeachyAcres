@@ -37,11 +37,12 @@ every player gives items toward one shared target, and the top three givers get 
 
 ## Bonnie's page
 
-- **COMM-9** Top to bottom: Bonnie's portrait and line, this week's goal with a progress bar
+- **COMM-9** Under Bonnie's card (TOWNUI-2), the Goal tab, top to bottom: this week's goal with a progress bar
   ("Goal reached!" once reached), Give with − / + (TOWNUI-4), the top 3 and your place, and the
   countdown: "Ends Sunday" while more than a day is left, then "Ends in 5h".
 - **COMM-10** She greets you at random; after a gift, her thanks; once the goal is reached, her
   goal-reached line instead of a greeting; all week after a missed goal, her missed-goal line.
+  Talk (TOWNUI-8) replaces it until the next gift.
 
 ## Ideas / not now
 

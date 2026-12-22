@@ -65,7 +65,7 @@ describe("ANIMAL-1, ANIMAL-10: Walter Wall", () => {
     await screen.findByRole("heading", { name: "Welcome" });
     const tile = (await townTiles())[6]!;
     expect(tile).toHaveAccessibleName("Nailed It, Carpenter");
-    expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/person-walter.png");
+    expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/shop-walter.png");
     await userEvent.click(tile);
     const bar = screen.getByRole("banner");
     expect(within(bar).getByRole("heading", { name: "Nailed It" })).toBeInTheDocument();

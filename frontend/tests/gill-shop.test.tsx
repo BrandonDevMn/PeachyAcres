@@ -10,7 +10,7 @@ const CATCHPHRASE = GILL_NETTER.catchphrase;
 const NO_FISH = GILL_NETTER.empty;
 import { TOWN_BIOS } from "../src/menus";
 import { ALL_ICONS } from "../src/icons";
-import { openPlace, townTiles } from "./helpers/nav";
+import { openPlace, townTiles, openTab } from "./helpers/nav";
 
 // Covers docs/design/town.md (browser side). AC-3 to AC-6
 // are in backend/tests.
@@ -71,16 +71,16 @@ async function atGill() {
 }
 
 describe("TOWN-1: Gill in Town", () => {
-  it("the first Town tile with his portrait; his page has no Back", async () => {
+  it("the first Town tile with his storefront; his page has no Back", async () => {
     fakeServer([]);
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     const row = (await townTiles())[0]!; // Rocky is second (docs/design/town.md)
     expect(row).toHaveAccessibleName("Off the Hook, Fishmonger");
-    expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/person-gill.png");
+    expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/shop-gill.png");
     await userEvent.click(row);
     expect(within(bar()).getByRole("heading", { name: "Off the Hook" })).toBeInTheDocument();
-    expect(TOWN_BIOS.gill).toContain("bigger than the town hall"); // kept, though no screen shows it
+    expect(TOWN_BIOS.gill).toContain("bigger than the town hall");
     expect(within(bar()).queryByRole("button")).not.toBeInTheDocument(); // SHELL-6
   });
 });
@@ -108,6 +108,7 @@ describe("TOWNUI-3: only the fish you carry", () => {
       { itemId: "bloom-bass", quantity: 2 },
     ]);
     await atGill();
+    await openTab("Sell");
     const list = await screen.findByRole("list", { name: "Your fish" });
     const rows = within(list).getAllByRole("listitem");
     expect(rows).toHaveLength(2);
@@ -139,6 +140,7 @@ describe("TOWNUI-5, TOWN-6: after a sale", () => {
     ]);
     await atGill();
     const gold = () => within(screen.getByRole("contentinfo")).getByTestId("hud-gold");
+    await openTab("Sell");
     await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Gold" }));
     await waitFor(() => expect(gold()).toHaveAccessibleName("15 gold"));
     expect(screen.getByTestId("merchant-says")).toHaveTextContent(CATCHPHRASE);
@@ -157,6 +159,7 @@ describe("TOWNUI-5, TOWN-6: after a sale", () => {
     const server = fakeServer([{ itemId: "trout", quantity: 3 }]);
     await atGill();
     server.refuse = true;
+    await openTab("Sell");
     await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Gold" }));
     expect(await screen.findByText(NO_FISH)).toBeInTheDocument();
   });
@@ -165,6 +168,7 @@ describe("TOWNUI-5, TOWN-6: after a sale", () => {
     const server = fakeServer([{ itemId: "trout", quantity: 3 }]);
     await atGill();
     server.failSale = true;
+    await openTab("Sell");
     await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Gold" }));
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
     const offline = vi.fn();

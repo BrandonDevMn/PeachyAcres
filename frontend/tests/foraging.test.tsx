@@ -163,11 +163,11 @@ describe("038 AC-1: Timber Woods", () => {
     await screen.findByRole("heading", { name: "Welcome" });
     const row = (await townTiles())[3]!;
     expect(row).toHaveAccessibleName("Knock on Wood, Lumber yard");
-    expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/person-timber.png");
+    expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/shop-timber.png");
     await userEvent.click(row);
     expect(within(bar()).getByRole("heading", { name: "Knock on Wood" })).toBeInTheDocument();
     expect(TIMBER_WOODS.greetings).toContain(screen.getByTestId("merchant-says").textContent);
-    expect(TOWN_BIOS.timber).toContain("licking its bark"); // kept, though no screen shows it
+    expect(TOWN_BIOS.timber).toContain("licking its bark");
   });
 
   it("the free Axe, his thanks, and his lines", async () => {

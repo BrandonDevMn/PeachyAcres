@@ -35,7 +35,7 @@ function fakeServer(merchant: "gill" | "rocky" | "petunia" | "timber" | "marnie"
 
 const forSale = async () => within(await screen.findByRole("list", { name: "For sale" })).getAllByRole("listitem");
 
-describe("TOWNUI-3: For sale, above the Gold line", () => {
+describe("TOWNUI-3: the Buy tab", () => {
   it.each([
     [GILL_NETTER, "fishing-pole", "Wooden Fishing pole"],
     [ROCKY_RHODES, "pickaxe", "Wooden Pickaxe"],
@@ -46,15 +46,14 @@ describe("TOWNUI-3: For sale, above the Gold line", () => {
     expect(row).toHaveTextContent(name);
     expect(row).toHaveTextContent("Starter");
     expect(row!.querySelector("img")?.getAttribute("src")).toBe(`/icons/item-${itemId}.png`);
-    // docs/ux/town-screens.md: Buy comes before Sell.
-    expect(screen.getByRole("heading", { name: "Buy" }).compareDocumentPosition(screen.getByRole("heading", { name: "Sell" }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Buy", "Sell", "Talk"]);
   });
 
-  it("an older server without stock shows no Buy section", async () => {
+  it("with nothing in stock, Buy says so", async () => {
     fakeServer("gill", { items: [] });
     render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} />);
     await screen.findByText(GILL_NETTER.empty);
-    expect(screen.queryByRole("heading", { name: "Buy" })).not.toBeInTheDocument();
+    expect(screen.getByText("Nothing for sale this season.")).toBeVisible();
   });
 });
 

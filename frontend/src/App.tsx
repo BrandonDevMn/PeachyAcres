@@ -11,7 +11,7 @@ import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
 import { APP_ICON, BACK_TO, PAGES, barnMenu, coopMenu, farmMenu, plotMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
 import { pondFor } from "@shared/ponds";
-import { FARM_BANNERS, characterIcon, enemyIcon, farmIcon, fieldIcon, menuIcon, sceneSrc } from "./icons";
+import { FARM_BANNERS, TOWN_BANNERS, characterIcon, enemyIcon, farmIcon, fieldIcon, menuIcon, sceneSrc } from "./icons";
 import { forgetKnown, known, remember } from "./known";
 import ShareButton from "./components/ShareButton";
 import ActivityScreen from "./components/ActivityScreen";
@@ -51,6 +51,7 @@ import InstallGate from "./components/InstallGate";
 import OfflineScreen from "./components/OfflineScreen";
 import RotatePrompt from "./components/RotatePrompt";
 import SignInScreen from "./components/SignInScreen";
+import { VisitorContext } from "./components/TownPage";
 import UpdateBanner from "./components/UpdateBanner";
 import { useMediaQuery } from "./hooks/useMediaQuery";
 import { PHONE_QUERY, isStandalone, shouldShowInstallGate } from "./pwa/install";
@@ -74,7 +75,7 @@ const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "noCharacter
   closed: "The farm is closed. Try again soon.",
 };
 
-const farmBanners: Partial<Record<Page, string>> = FARM_BANNERS;
+const banners: Partial<Record<Page, string>> = { ...FARM_BANNERS, ...TOWN_BANNERS };
 
 export default function App() {
   const isPhone = useMediaQuery(PHONE_QUERY);
@@ -455,7 +456,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const menu: MenuBar | undefined = inMenu
     ? {
         name: config.name,
-        bannerSrc: farmBanners[page] ?? (
+        bannerSrc: banners[page] ?? (
           page === "pond"
             ? sceneSrc(`${pond.id}-1`)
             : page === "tunnel"
@@ -463,8 +464,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               : page === "woodland"
                 ? sceneSrc(`${woodland.id}-1`)
                 : config.iconSrc || APP_ICON),
-        bannerFit: farmBanners[page] || page === "pond" || page === "tunnel" || page === "woodland" ? "cover" : "contain",
-        bannerAlt: farmBanners[page] ? "" : config.name,
+        bannerFit: banners[page] || page === "pond" || page === "tunnel" || page === "woodland" ? "cover" : "contain",
+        bannerAlt: banners[page] ? "" : config.name,
         player,
         gold,
         back: config.parent && back ? { ariaLabel: back, onClick: () => go(config.parent!) } : undefined,
@@ -491,6 +492,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   }
 
   return (
+    <VisitorContext.Provider value={player}>
     <AppShell menu={menu} bare={status === "signedOut"} overlay={inMenu ? <Toasts toast={toasts[0] ?? null} onDone={hideToast} /> : undefined}>
       {applyUpdate && <UpdateBanner onReload={applyUpdate} />}
       {inMenu && status === "online" && battle?.status === "active" && page !== "battle" && (
@@ -703,7 +705,6 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           ) : page === "news" ? (
             <NewsBoardScreen onOffline={goOffline} />
           ) : page === "gill" || page === "rocky" || page === "petunia" || page === "timber" || page === "marnie" || page === "daisy" ? (
-            <>
               <MerchantScreen
                 key={page}
                 merchant={{ gill: GILL_NETTER, rocky: ROCKY_RHODES, petunia: PETUNIA_POTTS, timber: TIMBER_WOODS, marnie: MARNIE_TRINKETT, daisy: DAISY_GRAZER }[page]}
@@ -711,18 +712,17 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 onItems={showItems}
                 onOffline={goOffline}
                 onToast={showToast}
+                // Daisy's animals (docs/design/animals.md, dogs.md), under her own rows.
+                more={
+                  page === "daisy" && (
+                    <>
+                      <CowShop onItems={showItems} onOffline={goOffline} onToast={showToast} />
+                      <CowShop kind={CHICKENS} onItems={showItems} onOffline={goOffline} onToast={showToast} />
+                      <DogShop onItems={showItems} onOffline={goOffline} onToast={showToast} />
+                    </>
+                  )
+                }
               />
-              {/* docs/design/animals.md: Daisy's cows, under her shop. */}
-              {page === "daisy" && (
-                <>
-                  <CowShop onItems={showItems} onOffline={goOffline} onToast={showToast} />
-                  {/* docs/design/animals.md: chickens. */}
-                  <CowShop kind={CHICKENS} onItems={showItems} onOffline={goOffline} onToast={showToast} />
-                  {/* docs/design/dogs.md: Cavaliers. */}
-                  <DogShop onItems={showItems} onOffline={goOffline} onToast={showToast} />
-                </>
-              )}
-            </>
           ) : page === "admin" ? (
             <AdminScreen
               onOpen={(p) => {
@@ -893,6 +893,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         <Morning date={sleepStep} onStart={() => { setSleepStep(null); jump("farm"); }} />
       )}
     </AppShell>
+    </VisitorContext.Provider>
   );
 }
 

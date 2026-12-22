@@ -4,10 +4,11 @@ import type { InventoryItem } from "@shared/items";
 import type { BlackjackHand, Card, PlayerStats, SlotSymbol } from "@shared/types";
 import { dealBlackjack, getBlackjack, moveBlackjack, spinSlots } from "../api";
 import { LOLA, PLAY_ENERGY, PLAY_GOLD, pick } from "../casino";
-import { itemIcon, menuIcon, personIcon } from "../icons";
+import { itemIcon, menuIcon } from "../icons";
 import type { Page } from "../menus";
 import MenuItemRow from "./MenuItemRow";
 import type { Toast } from "./Toasts";
+import TownPage from "./TownPage";
 
 // Lola Stakes's casino, docs/design/casino.md: her page, Slots and Blackjack. The server
 // rolls, deals and pays; these screens show it in Lola's words.
@@ -40,33 +41,18 @@ function Says({ line, testId = "lola-says" }: { line: string | null; testId?: st
 
 /** Lola's page: a greeting and the two games. */
 export function LolaScreen({ onGo }: { onGo: (page: Page) => void }) {
-  const [greeting] = useState(() => pick(LOLA.greetings));
-  return (
-    <div className="flex flex-col gap-3">
-      {/* TOWNUI-2: the person first, as in every shop. */}
-      <div className="flex flex-col gap-3 rounded-2xl bg-card p-3 shadow-sm">
-        <div className="flex items-center gap-3">
-          <img src={personIcon("lola")} alt={LOLA.name} width={112} height={112} className="h-28 w-28 shrink-0 rounded-2xl bg-peach-100" />
-          <div className="min-w-0">
-            <p className="font-rounded text-xl font-bold">{LOLA.name}</p>
-            <p className="text-sm text-bark/80">{LOLA.menuLine}</p>
-          </div>
-        </div>
-        <p data-testid="lola-greeting" className="relative rounded-2xl bg-peach-100 p-3 font-semibold">
-          <span aria-hidden="true" className="absolute -top-1.5 left-12 h-3 w-3 rotate-45 bg-peach-100" />
-          {greeting}
-        </p>
-      </div>
-      <ul aria-label="Games" className="flex flex-col gap-2">
-        <li>
-          <MenuItemRow iconSrc={menuIcon("slots")} name="Slots" description={`${C.playGold} Gold · ${C.playEnergy} energy a spin`} onClick={() => onGo("slots")} />
-        </li>
-        <li>
-          <MenuItemRow iconSrc={menuIcon("blackjack")} name="Blackjack" description={`${C.playGold} Gold · ${C.playEnergy} energy a hand`} onClick={() => onGo("blackjack")} />
-        </li>
-      </ul>
-    </div>
+  const [said, setSaid] = useState<string>(() => pick(LOLA.greetings));
+  const games = (
+    <ul aria-label="Games" className="flex flex-col gap-2">
+      <li>
+        <MenuItemRow iconSrc={menuIcon("slots")} name="Slots" description={`${C.playGold} Gold · ${C.playEnergy} energy a spin`} onClick={() => onGo("slots")} />
+      </li>
+      <li>
+        <MenuItemRow iconSrc={menuIcon("blackjack")} name="Blackjack" description={`${C.playGold} Gold · ${C.playEnergy} energy a hand`} onClick={() => onGo("blackjack")} />
+      </li>
+    </ul>
   );
+  return <TownPage person="lola" name={LOLA.name} line={LOLA.menuLine} says={said} testId="lola-greeting" lines={LOLA.greetings} onTalk={setSaid} tabs={[{ name: "Games", content: games }]} />;
 }
 
 interface PlayProps {

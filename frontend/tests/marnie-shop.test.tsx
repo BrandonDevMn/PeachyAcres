@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
-import { townTiles } from "./helpers/nav";
+import { townTiles, openTab } from "./helpers/nav";
 import MerchantScreen, { forgetShops } from "../src/components/MerchantScreen";
 import { ALL_ICONS } from "../src/icons";
 import { MARNIE_TRINKETT } from "../src/merchants";
@@ -34,20 +34,20 @@ function shop(items: { itemId: string; quantity: number }[]) {
 }
 
 describe("TOWN-1, TOWN-2: Marnie in Town", () => {
-  it("fifth; her page, bio, greeting; no Buy section", async () => {
+  it("fifth; her page, bio, greeting and Sell tab", async () => {
     shop([{ itemId: "bone", quantity: 2 }]);
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     const row = (await townTiles())[4]!;
     expect(row).toHaveAccessibleName("Bone to Pick, Monster keepsakes");
-    expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/person-marnie.png");
+    expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/shop-marnie.png");
     await userEvent.click(row);
     const bar = screen.getByRole("banner");
     expect(within(bar).getByRole("heading", { name: "Bone to Pick" })).toBeInTheDocument();
     expect(MARNIE_TRINKETT.greetings).toContain(screen.getByTestId("merchant-says").textContent);
+    await openTab("Sell");
     const list = await screen.findByRole("list", { name: "Your keepsakes" });
     expect(list).toHaveTextContent("Bone ×2");
-    expect(screen.queryByRole("heading", { name: "Buy" })).not.toBeInTheDocument();
     expect(TOWN_BIOS.marnie).toContain("only has one sleeve");
   });
 

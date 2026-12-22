@@ -2,7 +2,7 @@ import { useState } from "react";
 import { itemIcon } from "../icons";
 import { BOOKS, ITEM_ENTRIES, PAIGE } from "../library";
 import MenuItemRow from "./MenuItemRow";
-import PersonCard from "./PersonCard";
+import TownPage from "./TownPage";
 
 // Shelf Help, docs/design/library.md: Paige's page with the shelf, and one book. Nothing here asks
 // the server: the books are part of the page.
@@ -12,22 +12,20 @@ export const ITEMS_BOOK = { id: "items", title: "Every item" } as const;
 
 /** LIB-1, LIB-2: Paige, then the shelf. */
 export function LibraryScreen({ onOpen, random = Math.random }: { onOpen: (book: { id: string; title: string }) => void; random?: () => number }) {
-  const [greeting] = useState(() => PAIGE.greetings[Math.floor(random() * PAIGE.greetings.length)]!);
-  return (
-    <div className="flex flex-col gap-4">
-      <PersonCard portrait="paige" name={PAIGE.name} line={PAIGE.menuLine} says={greeting} testId="paige-says" />
-      <ul aria-label="Books" className="flex flex-col gap-2">
-        <li>
-          <MenuItemRow iconSrc={itemIcon("trout")} name={ITEMS_BOOK.title} description="What it's for, where it's from, who buys it" onClick={() => onOpen(ITEMS_BOOK)} />
+  const [said, setSaid] = useState<string>(() => PAIGE.greetings[Math.floor(random() * PAIGE.greetings.length)]!);
+  const books = (
+    <ul aria-label="Books" className="flex flex-col gap-2">
+      <li>
+        <MenuItemRow iconSrc={itemIcon("trout")} name={ITEMS_BOOK.title} description="What it's for, where it's from, who buys it" onClick={() => onOpen(ITEMS_BOOK)} />
+      </li>
+      {BOOKS.map((b) => (
+        <li key={b.id}>
+          <MenuItemRow iconSrc={b.icon} name={b.title} description={b.about} onClick={() => onOpen({ id: b.id, title: b.title })} />
         </li>
-        {BOOKS.map((b) => (
-          <li key={b.id}>
-            <MenuItemRow iconSrc={b.icon} name={b.title} description={b.about} onClick={() => onOpen({ id: b.id, title: b.title })} />
-          </li>
-        ))}
-      </ul>
-    </div>
+      ))}
+    </ul>
   );
+  return <TownPage person="paige" name={PAIGE.name} line={PAIGE.menuLine} says={said} testId="paige-says" lines={PAIGE.greetings} onTalk={setSaid} random={random} tabs={[{ name: "Books", content: books }]} />;
 }
 
 /** LIB-4: every item, with a search box. */
