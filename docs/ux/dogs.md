@@ -1,18 +1,19 @@
-# Dogs
+# Kennels
 
 Rule prefix: `DOGUI` · Code: `frontend/src/components/DogScreens.tsx` · Game rules:
 [design/dogs.md](../design/dogs.md) · Shared farm layout: [farm.md](farm.md)
 
 ## Rules
 
-- **DOGUI-1** Dogs is titled above a 120-point, artwork-only detailed pixel-art banner showing a
+- **DOGUI-1** The page is titled Kennels above a 120-point, artwork-only detailed pixel-art banner showing a
   farmer playing with the dogs. The farmer may differ from farmers in other banners.
-- **DOGUI-2** The one farm-wide action is “Send all dogs on adventures”. Its label shows the number
+- **DOGUI-2** The first farm-wide action is “Send all dogs on adventures”. Its label shows the number
   of ready dogs and total energy. It remains visible and is disabled with the reason inside its
   label when there are no ready dogs, no Milk pail (DOG-8) or energy cannot send every ready dog.
   With no pail the page also says so, with "Visit Daisy".
 - **DOGUI-3** The action is all-or-nothing: it never sends a partial group. It requires confirmation
-  naming the dog count and total energy before every ready dog is sent.
+  naming the dog count and total energy, and how many weren't fed and won't find anything, before
+  every ready dog is sent.
 - **DOGUI-4** All dog beds remain visible in their existing two-column grid. Tapping an occupied bed
   keeps the dog's existing individual Adventure and Rename sheet; the farm-wide action does not
   replace individual controls.
@@ -23,6 +24,12 @@ Rule prefix: `DOGUI` · Code: `frontend/src/components/DogScreens.tsx` · Game r
   sell or place an animal directly.
 - **DOGUI-7** With no beds, the title, banner, disabled action and existing “No dog beds yet” state
   still appear, followed by the Daisy control.
+- **DOGUI-9** Each dog's card says “Fed · ready for an adventure”, “Not fed last night” or “Back from today's
+  adventure”. Under it is that dog's trough, with its picture: “Fill”, or “Full” and not tappable. It
+  is also greyed out without enough Feed or energy. A line under the beds gives the cost and the real
+  chance, as ANIMAL-13 does.
+- **DOGUI-10** The second farm-wide action is “Fill all troughs”. It asks first, fills as many empty
+  troughs as Feed and energy cover, and says why when it can't, like ANIMALUI-4.
 - **DOGUI-8** The banner is decorative. Dog names, readiness, costs, disabled reasons and adventure
   results remain textual and accessible without the artwork.
 

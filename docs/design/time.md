@@ -30,7 +30,7 @@ time never matters for the farm, with one exception: the real month's blessing.
   battle.
 - **TIME-5** Sleeping is one server write: the day count goes up `balance.time.daysPerSleep`, and
   energy and health fill to this month's maximum. In the same write the animals with a full trough
-  are fed for the new day (ANIMAL). Nothing else changes. Pressing Sleep twice quickly sleeps once.
+  are fed for the new day (ANIMAL, DOG-10). Nothing else changes. Pressing Sleep twice quickly sleeps once.
 - **TIME-6** Seasons turn by sleeping: sleeping on day 30 wakes on day 1 of the next month;
   Winter 30 wakes on Spring 1 of the next year. The new season's places open (GATHER) and crops
   that aren't ripe wither (FARM).

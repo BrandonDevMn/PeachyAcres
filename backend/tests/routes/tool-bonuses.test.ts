@@ -105,7 +105,7 @@ describe("ANIMAL-8, DOG-4, DOG-8: the Milk pail", () => {
     const id = crypto.randomUUID();
     await env.DB.prepare("insert into cows (id, farm_id, barn, stall, name, fed_day, created_at) values (?, ?, 1, 1, 'Moo', 0, 0)").bind(id, p.farmId).run();
     const dog = crypto.randomUUID();
-    await env.DB.prepare("insert into dogs (id, farm_id, bed, name, coat, created_at) values (?, ?, 1, 'Pip', 'blenheim', 0)").bind(dog, p.farmId).run();
+    await env.DB.prepare("insert into dogs (id, farm_id, bed, name, coat, fed_day, created_at) values (?, ?, 1, 'Pip', 'blenheim', 0, 0)").bind(dog, p.farmId).run();
     return { ...p, id, dog };
   };
 

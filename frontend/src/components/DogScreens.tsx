@@ -1,11 +1,12 @@
 import type { InventoryItem } from "@shared/items";
 import { itemName } from "@shared/items";
 import { bestTool } from "@shared/tools";
-import type { AdventureResponse, DogCoat, DogsResponse, PlayerStats } from "@shared/types";
+import { balance } from "@shared/balance";
+import type { AdventureResponse, Dog, DogCoat, DogsResponse, PlayerStats } from "@shared/types";
 import { useEffect, useState } from "react";
-import { buyDog, getDogs, getInventory, nameDog, sendAllDogs, sendDog } from "../api";
+import { buyDog, fillDogTrough, getDogs, getInventory, nameDog, sendAllDogs, sendDog } from "../api";
 import { ADVENTURE_ENERGY, COAT_NAME, DOGS_SAY, DOG_PRICE, dogPicture, fill, sleepingPicture } from "../dogs";
-import { dogBedIcon, itemIcon } from "../icons";
+import { dogBedIcon, dogIcon, itemIcon } from "../icons";
 import { known, remember } from "../known";
 import NameField, { typedNameError } from "./NameField";
 import ConfirmDialog from "./ConfirmDialog";
@@ -115,10 +116,17 @@ export function DogShop({ onItems, onOffline, onToast }: { onItems?: (items: Inv
   );
 }
 
-/** The farm's Dogs page: each bed, Send all, and one dog's sheet to send it or rename it. */
+const FILL_FEED = balance.animals.troughFeed;
+const FILL_ENERGY = balance.animals.fillEnergy;
+
+/** DOGUI-9: a dog's state in words, like a cow's. */
+const dogState = (dog: Dog) => (dog.wentToday ? "Back from today's adventure" : dog.fed ? "Fed · ready for an adventure" : "Not fed last night");
+
+/** The farm's Kennels page: each bed and its trough, Send all, Fill all, and one dog's sheet to send it or rename it. */
 export function DogsScreen({
   stats,
   items = null,
+  chance,
   onStats,
   onItems,
   onOffline,
@@ -129,6 +137,8 @@ export function DogsScreen({
   stats: PlayerStats | undefined;
   /** The Bag, for DOG-8's Milk pail; unknown leaves it to the server. */
   items?: InventoryItem[] | null;
+  /** The Ranching chance with the best Milk pail, if known (ANIMAL-13). */
+  chance?: number;
   onStats: (stats: PlayerStats) => void;
   onItems?: (items: InventoryItem[]) => void;
   onOffline: () => void;
@@ -145,6 +155,7 @@ export function DogsScreen({
   const [name, setName] = useState("");
   const [refusal, setRefusal] = useState<string | null>(null);
   const [askingAll, setAskingAll] = useState(false);
+  const [askingFill, setAskingFill] = useState(false);
 
   useEffect(() => {
     getDogs().then((d) => { setDogs(d); setFresh(true); }).catch(onOffline);
@@ -171,6 +182,18 @@ export function DogsScreen({
   const allCost = waiting.length * ADVENTURE_ENERGY;
   const shortAll = energy < allCost;
   const open = all.find((d) => d.id === openId) ?? null;
+  const unfed = waiting.filter((d) => !d.fed).length;
+  // DOGUI-10: as many troughs as the Feed and energy cover, like barns (ANIMALUI-4).
+  const empty = all.filter((d) => !d.trough);
+  const feed = items?.find((i) => i.itemId === "feed")?.quantity ?? 0;
+  const canFill = Math.min(empty.length, Math.floor(feed / FILL_FEED), Math.floor(energy / FILL_ENERGY));
+  const troughs = (n: number) => `${n} ${n === 1 ? "trough" : "troughs"}`;
+  const fillLabel =
+    all.length === 0 ? "Fill all troughs · No dogs yet"
+    : empty.length === 0 ? "Fill all troughs · Already full"
+    : feed < FILL_FEED ? `Fill all troughs · Need ${FILL_FEED - feed} more Feed`
+    : canFill === 0 ? `Fill all troughs · Need ${FILL_ENERGY - energy} more energy`
+    : `Fill all troughs · ${canFill < empty.length ? `${canFill} of ` : ""}${troughs(empty.length)} · ${canFill * FILL_FEED} Feed · ${canFill * FILL_ENERGY} energy`;
 
   const back = (answer: AdventureResponse) => {
     setDogs(answer);
@@ -204,11 +227,38 @@ export function DogsScreen({
     }
   };
 
+  /** DOG-9: fill these dogs' troughs, one after another; a refusal stops and shows the server's words. */
+  const fillTroughs = async (which: Dog[]) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      let done = 0;
+      let refused: string | null = null;
+      for (const d of which) {
+        const result = await fillDogTrough(d.id);
+        if (result.kind === "refused") {
+          refused = result.message;
+          setDogs(await getDogs());
+          break;
+        }
+        done += 1;
+        setDogs(result.answer);
+        onStats(result.answer.stats);
+        onItems?.(result.answer.items);
+      }
+      setLines(refused ? [refused] : [`${troughs(done)} filled.`]);
+      setBusy(false);
+    } catch {
+      onOffline();
+    }
+  };
+
   return (
     <div className="flex flex-col gap-3">
       <button type="button" disabled={locked || waiting.length === 0 || shortAll || noPail} onClick={() => setAskingAll(true)} className={primary}>
         {waiting.length === 0 && all.length > 0 ? "Send all · Everyone's been out today" : noPail ? "Send all · Need milk pail" : shortAll ? `Send all · Need ${allCost - energy} more energy` : `Send all · ${waiting.length} dogs · ${allCost} energy`}
       </button>
+      <button type="button" disabled={locked || canFill === 0} onClick={() => setAskingFill(true)} className={primary}>{fillLabel}</button>
       {lines.length > 0 && (
         <ul data-testid="adventure-lines" role="status" className="flex flex-col gap-1 rounded-2xl bg-peach-100 p-3 font-semibold">
           {lines.map((l, i) => (
@@ -225,21 +275,21 @@ export function DogsScreen({
       {dogs.beds.length === 0 && <p role="status" className="text-center text-stone-600">No dog beds yet.</p>}
       <ul aria-label="Dog beds" className="grid grid-cols-2 gap-2">
         {dogs.beds.map(({ bed, dog }) => (
-          <li key={bed}>
+          <li key={bed} className="flex flex-col gap-2">
             {dog ? (
               <button
                 type="button"
-                aria-label={`${dog.name}, ${dog.wentToday ? "back from today's adventure" : "ready for an adventure"}`}
+                aria-label={`${dog.name}, ${dog.wentToday ? "back from today's adventure" : dog.fed ? "fed, ready for an adventure" : "not fed last night"}`}
                 onClick={() => {
                   setOpenId(dog.id);
                   setName(dog.name);
                   setRefusal(null);
                 }}
-                className="flex h-full min-h-11 w-full flex-col items-center gap-1 rounded-2xl bg-white p-2 text-center shadow-sm ring-1 ring-peach-100 active:bg-peach-100"
+                className="flex min-h-11 w-full flex-1 flex-col items-center gap-1 rounded-2xl bg-white p-2 text-center shadow-sm ring-1 ring-peach-100 active:bg-peach-100"
               >
                 <img src={sleepingPicture(dog.coat)} alt="" width={72} height={72} className="h-18 w-18" />
                 <span className="font-rounded font-bold">{dog.name}</span>
-                <span className="text-xs text-bark/70">{dog.wentToday ? "Back from today's adventure" : "Ready for an adventure"}</span>
+                <span className="text-xs text-bark/70">{dogState(dog)}</span>
               </button>
             ) : (
               <div className="flex h-full flex-col items-center gap-1 rounded-2xl bg-white/60 p-2 text-center ring-1 ring-peach-100">
@@ -248,9 +298,27 @@ export function DogsScreen({
                 <span className="text-xs text-bark/70">Daisy sells Cavaliers</span>
               </div>
             )}
+            {dog && (
+              // DOGUI-9: this dog's own trough.
+              <button
+                type="button"
+                aria-label={dog.trough ? `${dog.name}'s trough is full` : `Fill ${dog.name}'s trough`}
+                disabled={locked || dog.trough > 0 || feed < FILL_FEED || energy < FILL_ENERGY}
+                onClick={() => void fillTroughs([dog])}
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white px-2 text-sm font-semibold text-peach-600 ring-1 ring-peach-100 active:bg-peach-100 disabled:text-stone-600"
+              >
+                <img src={dogIcon(dog.trough ? "trough-full" : "trough")} alt="" width={40} height={40} className="h-10 w-10" />
+                {dog.trough ? "Full" : "Fill"}
+              </button>
+            )}
           </li>
         ))}
       </ul>
+      {all.length > 0 && (
+        <p className="text-center text-sm text-bark/70">
+          Fill takes {FILL_FEED} feed and {FILL_ENERGY} energy. A fed dog finds something {chance ? `${chance}% of the time (your Ranching chance)` : "at your Ranching chance"}. An unfed one never does.
+        </p>
+      )}
 
       {onDaisy && <button type="button" onClick={onDaisy} className={secondary}>Visit Daisy to buy a dog</button>}
 
@@ -258,11 +326,23 @@ export function DogsScreen({
         <ConfirmDialog
           tone="normal"
           title="Send all dogs on adventures?"
-          text={`Send ${waiting.length} ${waiting.length === 1 ? "dog" : "dogs"} for ${allCost} energy?`}
+          text={`Send ${waiting.length} ${waiting.length === 1 ? "dog" : "dogs"} for ${allCost} energy?${unfed > 0 ? ` ${unfed} ${unfed === 1 ? "wasn't" : "weren't"} fed and won't find anything.` : ""}`}
           confirmLabel="Send all"
           cancelLabel="Not now"
           onConfirm={() => { setAskingAll(false); void send(sendAllDogs); }}
           onCancel={() => setAskingAll(false)}
+        />
+      )}
+
+      {askingFill && (
+        <ConfirmDialog
+          tone="normal"
+          title="Fill all troughs?"
+          text={fillLabel}
+          confirmLabel="Fill all"
+          cancelLabel="Not now"
+          onConfirm={() => { setAskingFill(false); void fillTroughs(empty.slice(0, canFill)); }}
+          onCancel={() => setAskingFill(false)}
         />
       )}
 
@@ -277,6 +357,7 @@ export function DogsScreen({
                     {open.name}
                   </h2>
                   <p className="text-bark/70">{COAT_NAME[open.coat]} Cavalier</p>
+                  <p className="text-bark/70">{dogState(open)}</p>
                 </div>
               </div>
               <button

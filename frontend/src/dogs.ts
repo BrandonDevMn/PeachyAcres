@@ -1,6 +1,6 @@
 import { balance } from "@shared/balance";
 import type { DogCoat } from "@shared/types";
-import { animalIcon, dogBedIcon, menuIcon } from "./icons";
+import { animalIcon, dogBedIcon } from "./icons";
 
 // Cavaliers, docs/design/dogs.md. Every line is the user's (DOGS.md), verbatim; {name} and
 // {item} are filled in.
@@ -26,4 +26,3 @@ export const fill = (line: string, name: string, item = "") => line.replaceAll("
 export const COAT_NAME: Record<DogCoat, string> = { blenheim: "Blenheim", "black-tan": "Black and tan" };
 export const dogPicture = (coat: DogCoat) => animalIcon(coat === "blenheim" ? "cavalier" : "cavalier-black-tan");
 export const sleepingPicture = (coat: DogCoat) => dogBedIcon(coat === "blenheim" ? "dog" : "dog-black-tan");
-export const dogsMenuIcon = (coat: DogCoat | undefined) => menuIcon(coat === "black-tan" ? "dogs-black-tan" : "dogs");

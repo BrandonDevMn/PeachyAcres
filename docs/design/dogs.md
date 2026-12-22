@@ -5,13 +5,14 @@ Rule prefix: `DOG` · Numbers: `balance.animals` · Code: `backend/src/game/dogs
 `components/DogScreens.tsx`
 
 Cavalier King Charles Spaniels as farm dogs: Walter builds dog beds, Daisy sells Cavaliers, and
-once a day each dog can go on an adventure and may bring something back.
+once a day each dog can go on an adventure and, if it was fed, may bring something back. Their page is
+called Kennels.
 
 ## Rules
 
 - **DOG-1** Walter builds dog beds, one Cavalier per bed. Bed 1 costs `balance.animals.firstBedCost`
   Oak Wood and Gold; each next bed doubles both; no limit. A confirm first; one write, a repeated
-  tap builds one (like ANIMAL-2). The farm's Dogs row appears with the first bed.
+  tap builds one (like ANIMAL-2). The Kennels tile is always there.
 - **DOG-2** Daisy sells a Cavalier for `cavalierPrice` Gold into the first empty bed; the player
   picks the coat, Blenheim or Black and tan. With no empty bed, Daisy says no.
 - **DOG-7** Buying a Cavalier asks first: "Buy a {coat} Cavalier for {price} Gold?" with "Buy" and
@@ -30,10 +31,16 @@ once a day each dog can go on an adventure and may bring something back.
 - **DOG-8** An adventure needs a Milk pail, any tier: without one, 409 `no_milk_pail`, "You need a
   milk pail. Daisy has one for you in Peachyville." and nothing is taken. A better one adds to the
   chance (SKILL-10).
-- **DOG-6** The Dogs page lists each bed: the dog asleep in it (or the empty bed), its name, and "Go
-  on an adventure" or "Back from today's adventure"; Send all at the top; tap a dog's name to rename
-  it. The result shows one of the user's found or empty lines. The Dogs row's picture follows the
-  first dog's coat.
+- **DOG-9** Each dog has its own trough. Filling it takes `troughFeed` Feed and `fillEnergy` energy, the
+  same as a barn's (ANIMAL-6); a full one is refused ("The trough is already full."). A repeated tap
+  fills it once and charges once.
+- **DOG-10** Sleeping marks every dog with a full trough as fed for the new day and empties those
+  troughs (like ANIMAL-7). Only a fed dog can find something. An unfed one can still go: it costs the
+  energy, earns the XP and never finds anything, the same as an unfed cow (the user's choice). A dog
+  bought today can find something tomorrow if its trough is filled tonight.
+- **DOG-6** The Kennels page lists each bed: the dog asleep in it (or the empty bed), its name, whether
+  it's fed and whether it has been out today, and its trough; Send all and Fill all at the top; tap a
+  dog to send or rename it. The result shows one of the user's found or empty lines.
 
 ## Ideas / not now
 

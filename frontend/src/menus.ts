@@ -46,7 +46,7 @@ export const PAGES: Record<Page, PageConfig> = {
   plots: { name: "Plots", iconSrc: fieldIcon("soil") }, // docs/design/farming.md
   barns: { name: "Barns", iconSrc: menuIcon("barns") }, // docs/design/animals.md
   coops: { name: "Coops", iconSrc: menuIcon("coops") }, // docs/design/animals.md
-  dogs: { name: "Dogs", iconSrc: menuIcon("dogs") }, // docs/design/dogs.md
+  dogs: { name: "Kennels", iconSrc: menuIcon("kennels") }, // docs/design/dogs.md
   inventory: { name: "Bag", iconSrc: menuIcon("inventory") },
   profile: { name: "Profile", iconSrc: menuIcon("profile") },
   relationships: { name: "Relationships", iconSrc: menuIcon("relationships") }, // docs/design/news-board.md

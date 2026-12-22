@@ -5,6 +5,7 @@ import { type AuthEnv, randomToken } from "../auth/session";
 import type { RandomInt } from "../game/character";
 import { ADVENTURE_ENERGY, DOG_PRICE, adventureRoll, bedCost, dogName, firstEmptyBed, isCoat } from "../game/dogs";
 import { inventoryView } from "../game/inventory";
+import { FILL_ENERGY, FILL_FEED } from "../game/livestock";
 import { levelOf } from "../game/skills";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
@@ -30,17 +31,26 @@ interface DogRow {
   name: string;
   coat: DogCoat;
   adventure_day: number | null;
+  fed_day: number | null;
+  trough_full: number;
 }
 
 async function farmOf(c: Context<AuthEnv>, farmId: string) {
   const character = await c.env.DB.prepare("select * from characters where farm_id = ?").bind(farmId).first<Record<string, number>>();
   if (!character) return null;
-  const { results } = await c.env.DB.prepare("select id, bed, name, coat, adventure_day from dogs where farm_id = ? order by bed").bind(farmId).all<DogRow>();
+  const { results } = await c.env.DB.prepare("select id, bed, name, coat, adventure_day, fed_day, trough_full from dogs where farm_id = ? order by bed").bind(farmId).all<DogRow>();
   return { character, beds: character.dog_beds!, today: character.day_count!, dogs: results };
 }
 type Farm = NonNullable<Awaited<ReturnType<typeof farmOf>>>;
 
-const dogOf = (row: DogRow, today: number): Dog => ({ id: row.id, name: row.name, coat: row.coat, wentToday: row.adventure_day === today });
+const dogOf = (row: DogRow, today: number): Dog => ({
+  id: row.id,
+  name: row.name,
+  coat: row.coat,
+  wentToday: row.adventure_day === today,
+  fed: row.fed_day === today,
+  trough: row.trough_full ? 1 : 0,
+});
 
 function view(farm: Farm): DogsResponse {
   return {
@@ -171,6 +181,36 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
     return c.json(view((await farmOf(c, farmId))!));
   });
 
+  // DOG-9: fill one dog's trough, like a barn's (routes/barns.ts). The trough first (only if it's
+  // empty, with the Feed and the energy there), then the Feed and the energy.
+  routes.post("/troughs", async (c) => {
+    const input = await body(c);
+    if (!input) return apiError(c, 400, "bad_request", "Bad request");
+    const farmId = c.get("farmId");
+    const farm = await farmOf(c, farmId);
+    if (!farm) return apiError(c, 404, "not_found", "No character yet");
+    const row = farm.dogs.find((d) => d.id === input.dogId);
+    if (!row) return apiError(c, 404, "not_found", "No such dog");
+    if (row.trough_full) return apiError(c, 409, "already_full", "The trough is already full.");
+    const feed = (await backpack(c, farmId)).find((i) => i.itemId === "feed")?.quantity ?? 0;
+    if (feed < FILL_FEED) return apiError(c, 409, "no_feed", "You need feed. Daisy sells it in Peachyville.");
+    if (farm.character.energy! < FILL_ENERGY) return apiError(c, 409, "too_tired", "Too tired to fill the trough.");
+    const mark = randomToken();
+    const filled = "exists (select 1 from dogs where farm_id = ?1 and trough_mark = ?2)";
+    const [done] = await c.env.DB.batch([
+      c.env.DB.prepare(
+        `update dogs set trough_full = 1, trough_mark = ?2 where farm_id = ?1 and id = ?3 and trough_full = 0
+           and exists (select 1 from inventory where farm_id = ?1 and item_id = 'feed' and quantity >= ?4)
+           and (select energy from characters where farm_id = ?1) >= ?5`,
+      ).bind(farmId, mark, row.id, FILL_FEED, FILL_ENERGY),
+      ...take(c, farmId, mark, "feed", FILL_FEED, filled),
+      c.env.DB.prepare(`update characters set energy = energy - ?3 where farm_id = ?1 and ${filled}`).bind(farmId, mark, FILL_ENERGY),
+    ]);
+    if (!done!.meta.changes) return apiError(c, 409, "already_full", "The trough is already full.");
+    const after = (await farmOf(c, farmId))!;
+    return c.json({ ...view(after), stats: toStats(statColumns(after.character), c.get("realMonth")), items: await backpack(c, farmId) });
+  });
+
   // Rule 4: one dog, or every dog that hasn't gone today. A send-all starts only when the farm has
   // enough energy for the complete group. Per dog: mark it gone, then spend energy, grant XP, and
   // award any find only for a dog this request marked.
@@ -200,7 +240,7 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
 
     const before = await totalXp(c, farmId, "ranching");
     const mark = randomToken();
-    const rolls = targets.map((row) => ({ row, ...adventureRoll(randomInt, levelOf(before), ranchingBonus(realMonthOf(now())) + pail.bonus) }));
+    const rolls = targets.map((row) => ({ row, ...adventureRoll(randomInt, levelOf(before), ranchingBonus(realMonthOf(now())) + pail.bonus, row.fed_day === farm.today) }));
     const statements = rolls.flatMap(({ row, found }) => {
       const mine = "exists (select 1 from dogs where id = ?2 and farm_id = ?1 and adventure_mark = ?3)";
       return [

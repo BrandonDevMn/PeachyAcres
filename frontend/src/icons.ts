@@ -221,6 +221,7 @@ export function iconSrc(name: IconName): string {
 export const menuIcon = (id: MenuIcon) => iconSrc(`menu-${id}`);
 export const fieldIcon = (id: FieldIcon) => iconSrc(`field-${id}`);
 export const enemyIcon = (id: EnemyIcon) => iconSrc(`enemy-${id}`);
+export const dogIcon = (id: DogIcon) => iconSrc(`dog-${id}`);
 export const animIcon = (id: AnimIcon) => iconSrc(`anim-${id}`);
 export const personIcon = (id: PersonIcon) => iconSrc(`person-${id}`);
 export const shopIcon = (id: PersonIcon) => iconSrc(`shop-${id}`);

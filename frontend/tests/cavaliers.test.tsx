@@ -1,11 +1,12 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { InventoryItem } from "@shared/items";
 import type { Dog, DogsResponse } from "@shared/types";
 import App from "../src/App";
 import CarpenterScreen from "../src/components/CarpenterScreen";
 import { DogShop, DogsScreen } from "../src/components/DogScreens";
-import { DOGS_SAY, dogsMenuIcon, fill } from "../src/dogs";
+import { DOGS_SAY, fill } from "../src/dogs";
 import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/dogs.md (the app); AC-3's rules are the server's.
@@ -13,7 +14,7 @@ import { openPlace } from "./helpers/nav";
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
 const STATS = { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } };
-const dog = (over: Partial<Dog> = {}): Dog => ({ id: "d1", name: "Biscuit", coat: "blenheim", wentToday: false, ...over });
+const dog = (over: Partial<Dog> = {}): Dog => ({ id: "d1", name: "Biscuit", coat: "blenheim", wentToday: false, fed: true, trough: 0, ...over });
 const kennel = (beds: (Dog | null)[]): DogsResponse => ({ beds: beds.map((d, i) => ({ bed: i + 1, dog: d })), nextCost: { "oak-wood": 50 * 2 ** beds.length, gold: 50 * 2 ** beds.length } });
 
 type Answers = Record<string, (init?: RequestInit) => Response>;
@@ -115,8 +116,8 @@ describe("DOG-2: Daisy sells Cavaliers", () => {
   });
 });
 
-describe("DOG-6: the farm's Dogs", () => {
-  it("the Dogs tile shows the first dog's coat and opens the page", async () => {
+describe("DOG-6, SHELL-14: Kennels", () => {
+  it("the Kennels tile has the kennel picture and opens the page", async () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
     server({
       "GET /api/v1/me": () => Response.json({ signedIn: true }),
@@ -129,17 +130,16 @@ describe("DOG-6: the farm's Dogs", () => {
     await screen.findByRole("heading", { name: "Welcome" });
     await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/v1/me/dogs", expect.anything()));
     await userEvent.click(screen.getByRole("button", { name: "Open places" }));
-    const tile = within(screen.getByRole("dialog", { name: "Places" })).getByRole("button", { name: "Dogs" });
-    await waitFor(() => expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-dogs-black-tan.png"));
+    const tile = within(screen.getByRole("dialog", { name: "Places" })).getByRole("button", { name: "Kennels" });
+    expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-kennels.png");
     await userEvent.click(tile);
-    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Dogs" })).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Kennels" })).toBeInTheDocument();
     expect(await screen.findByRole("list", { name: "Dog beds" })).toBeInTheDocument();
-    expect(dogsMenuIcon(undefined)).toBe("/icons/menu-dogs.png");
   });
 
-  function page(beds: (Dog | null)[], answers: Answers = {}, energy = 90) {
+  function page(beds: (Dog | null)[], answers: Answers = {}, energy = 90, items: InventoryItem[] | null = null) {
     server({ "GET /api/v1/me/dogs": () => Response.json(kennel(beds)), ...answers });
-    const props = { stats: { ...STATS, energy: { current: energy, max: 100 } }, onStats: vi.fn(), onItems: vi.fn(), onOffline: vi.fn(), onToast: vi.fn(), random: () => 0 };
+    const props = { stats: { ...STATS, energy: { current: energy, max: 100 } }, onStats: vi.fn(), onItems: vi.fn(), onOffline: vi.fn(), onToast: vi.fn(), random: () => 0, items };
     render(<DogsScreen {...props} />);
     return props;
   }
@@ -148,7 +148,7 @@ describe("DOG-6: the farm's Dogs", () => {
     page([dog(), dog({ id: "d2", name: "Pip", coat: "black-tan", wentToday: true }), null]);
     const beds = within(await screen.findByRole("list", { name: "Dog beds" })).getAllByRole("listitem");
     expect(beds.map((b) => b.querySelector("img")?.getAttribute("src"))).toEqual(["/icons/dogbed-dog.png", "/icons/dogbed-dog-black-tan.png", "/icons/dogbed-empty.png"]);
-    expect(screen.getByRole("button", { name: "Biscuit, ready for an adventure" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Biscuit, fed, ready for an adventure" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Pip, back from today's adventure" })).toBeInTheDocument();
     expect(beds[2]).toHaveTextContent("Dog bed 3");
   });
@@ -158,7 +158,7 @@ describe("DOG-6: the farm's Dogs", () => {
       "POST /api/v1/me/dogs/adventures": () =>
         Response.json({ ...kennel([dog({ wentToday: true })]), stats: { ...STATS, energy: { current: 85, max: 100 } }, items: [{ itemId: "stone", quantity: 1 }], adventures: [{ dogId: "d1", found: { itemId: "stone", quantity: 1 } }] }),
     });
-    await userEvent.click(await screen.findByRole("button", { name: /Biscuit/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Biscuit/ }));
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Go on an adventure (5 energy)" }));
     await waitFor(() => expect(screen.getByTestId("adventure-lines")).toHaveTextContent("Biscuit trots home proudly with Stone!"));
     expect(props.onToast).toHaveBeenCalledWith({ icon: "/icons/item-stone.png", text: "+1 Stone" });
@@ -203,7 +203,7 @@ describe("DOG-6: the farm's Dogs", () => {
     page([dog({ wentToday: true }), dog({ id: "d2", name: "Pip" })], {
       "POST /api/v1/me/dogs/adventures": () => Response.json({ error: { code: "already_went", message: "Pip has already had today’s adventure." } }, { status: 409 }),
     });
-    await userEvent.click(await screen.findByRole("button", { name: /Biscuit/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Biscuit/ }));
     expect(within(screen.getByRole("dialog")).getByRole("button", { name: fill(DOGS_SAY.alreadyWent, "Biscuit") })).toBeDisabled();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -219,7 +219,7 @@ describe("DOG-6: the farm's Dogs", () => {
           ? Response.json(kennel([dog({ name: "Lady Grey" })]))
           : Response.json({ error: { code: "invalid_name", message: "That name isn't allowed." } }, { status: 400 }),
     });
-    await userEvent.click(await screen.findByRole("button", { name: /Biscuit/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Biscuit/ }));
     const sheet = screen.getByRole("dialog");
     const box = within(sheet).getByLabelText("Name");
     await userEvent.clear(box);
@@ -230,6 +230,73 @@ describe("DOG-6: the farm's Dogs", () => {
     await userEvent.type(box, "Rudy");
     await userEvent.click(within(sheet).getByRole("button", { name: "Save name" }));
     expect(await within(sheet).findByText("That name isn't allowed.")).toBeInTheDocument();
+  });
+
+  const BAG: InventoryItem[] = [{ itemId: "milk-pail", quantity: 1 }, { itemId: "feed", quantity: 2 }];
+  const filledAnswer = (beds: (Dog | null)[]) => Response.json({ ...kennel(beds), stats: { ...STATS, energy: { current: 89, max: 100 } }, items: BAG });
+
+  it("DOGUI-9, DOG-9: each dog says whether it was fed, and has its own trough to fill", async () => {
+    const props = page([dog(), dog({ id: "d2", name: "Pip", fed: false, trough: 1 }), null], { "POST /api/v1/me/dogs/troughs": () => filledAnswer([dog({ trough: 1 }), dog({ id: "d2", name: "Pip", fed: false, trough: 1 }), null]) }, 90, BAG);
+    const beds = within(await screen.findByRole("list", { name: "Dog beds" })).getAllByRole("listitem");
+    expect(beds[0]).toHaveTextContent("Fed · ready for an adventure");
+    expect(beds[1]).toHaveTextContent("Not fed last night");
+    expect(within(beds[2]!).queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pip's trough is full" })).toBeDisabled();
+    const fillOne = screen.getByRole("button", { name: "Fill Biscuit's trough" });
+    expect(fillOne.querySelector("img")?.getAttribute("src")).toBe("/icons/dog-trough.png");
+    await waitFor(() => expect(fillOne).toBeEnabled());
+    await userEvent.click(fillOne);
+    const full = await screen.findByRole("button", { name: "Biscuit's trough is full" });
+    expect(full.querySelector("img")?.getAttribute("src")).toBe("/icons/dog-trough-full.png");
+    expect(fetch).toHaveBeenCalledWith("/api/v1/me/dogs/troughs", expect.objectContaining({ body: JSON.stringify({ dogId: "d1" }) }));
+    expect(props.onStats).toHaveBeenCalled();
+    expect(props.onItems).toHaveBeenCalledWith(BAG);
+    expect(screen.getByText(/A fed dog finds something at your Ranching chance. An unfed one never does./)).toBeInTheDocument();
+  });
+
+  it("DOGUI-10: Fill all asks first and fills as many as the Feed covers", async () => {
+    const sent: string[] = [];
+    const three = [dog(), dog({ id: "d2", name: "Pip" }), dog({ id: "d3", name: "Mabel" })];
+    page(three, {
+      "POST /api/v1/me/dogs/troughs": (init) => {
+        sent.push(JSON.parse(String(init!.body)).dogId);
+        return filledAnswer(three.map((d) => ({ ...d, trough: sent.includes(d.id) ? 1 : 0 })));
+      },
+    }, 90, BAG);
+    const all = await screen.findByRole("button", { name: "Fill all troughs · 2 of 3 troughs · 2 Feed · 2 energy" });
+    await waitFor(() => expect(all).toBeEnabled());
+    await userEvent.click(all);
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Fill all" }));
+    await waitFor(() => expect(screen.getByTestId("adventure-lines")).toHaveTextContent("2 troughs filled."));
+    expect(sent).toEqual(["d1", "d2"]);
+  });
+
+  it("DOGUI-10: says why it can't fill; a refusal shows the server's words", async () => {
+    page([dog({ trough: 1 })], {}, 90, BAG);
+    expect(await screen.findByRole("button", { name: "Fill all troughs · Already full" })).toBeDisabled();
+    cleanup();
+    page([dog()], {}, 90, []);
+    expect(await screen.findByRole("button", { name: "Fill all troughs · Need 1 more Feed" })).toBeDisabled();
+    cleanup();
+    page([dog()], {}, 0, BAG);
+    expect(await screen.findByRole("button", { name: "Fill all troughs · Need 1 more energy" })).toBeDisabled();
+    cleanup();
+    page([], {}, 90, BAG);
+    expect(await screen.findByRole("button", { name: "Fill all troughs · No dogs yet" })).toBeDisabled();
+    cleanup();
+    page([dog()], { "POST /api/v1/me/dogs/troughs": () => Response.json({ error: { code: "already_full", message: "The trough is already full." } }, { status: 409 }) }, 90, BAG);
+    const one = await screen.findByRole("button", { name: "Fill Biscuit's trough" });
+    await waitFor(() => expect(one).toBeEnabled());
+    await userEvent.click(one);
+    await waitFor(() => expect(screen.getByTestId("adventure-lines")).toHaveTextContent("The trough is already full."));
+  });
+
+  it("DOGUI-3, DOG-10: Send all warns about dogs that weren't fed", async () => {
+    page([dog(), dog({ id: "d2", name: "Pip", fed: false })], {}, 90, BAG);
+    const all = await screen.findByRole("button", { name: /Send all/ });
+    await waitFor(() => expect(all).toBeEnabled());
+    await userEvent.click(all);
+    expect(screen.getByRole("dialog")).toHaveTextContent("Send 2 dogs for 10 energy? 1 wasn't fed and won't find anything.");
   });
 
   it("failures go offline", async () => {

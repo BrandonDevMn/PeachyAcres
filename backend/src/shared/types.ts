@@ -810,6 +810,10 @@ export interface Dog {
   coat: DogCoat;
   /** True once it has been on today's adventure. */
   wentToday: boolean;
+  /** DOG-10: fed for today; an unfed dog never finds anything. */
+  fed: boolean;
+  /** DOG-9: its trough, 1 when full. */
+  trough: 0 | 1;
 }
 
 /** GET /api/v1/me/dogs, and the base of every dog answer. */
@@ -817,6 +821,12 @@ export interface DogsResponse {
   beds: { bed: number; dog: Dog | null }[];
   /** What the next bed costs at Walter's. */
   nextCost: { "oak-wood": number; gold: number };
+}
+
+/** POST /api/v1/me/dogs/troughs (`{ dogId }`): fills that dog's trough. */
+export interface DogTroughFillResponse extends DogsResponse {
+  stats: PlayerStats;
+  items: import("./items").InventoryItem[];
 }
 
 /** POST /api/v1/me/dogs/beds (`{ bed }`). */

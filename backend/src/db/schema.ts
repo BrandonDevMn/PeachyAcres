@@ -317,6 +317,10 @@ export const dogs = sqliteTable("dogs", {
   coat: text("coat").notNull(),
   adventureDay: integer("adventure_day"),
   adventureMark: text("adventure_mark"),
+  // DOG-9, migrations/0023_dog_troughs.sql: the day it was last fed for, and its own trough.
+  fedDay: integer("fed_day"),
+  troughFull: integer("trough_full").notNull().default(0),
+  troughMark: text("trough_mark"),
   createdAt: integer("created_at").notNull(),
 });
 

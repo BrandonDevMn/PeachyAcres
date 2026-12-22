@@ -63,7 +63,7 @@ describe("SHELL-10, DS-15: farm pages open complete, before the server answers a
     ["Plots", "Walking out to the fields…", /^Harvest all · 10 crops/],
     ["Barns", "Opening the barn doors…", /^Milk all · 1 cows/],
     ["Coops", "Opening the coop door…", /^Gather all · 1 chickens/],
-    ["Dogs", "Counting tails…", /^Send all · 1 dogs/],
+    ["Kennels", "Counting tails…", /^Send all · 1 dogs/],
   ])("%s shows what the game last read; its buttons wait for the fresh answer", async (place, loading, button) => {
     const s = await started();
     await openPlace(place);

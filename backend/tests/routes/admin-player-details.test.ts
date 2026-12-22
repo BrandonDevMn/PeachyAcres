@@ -58,7 +58,7 @@ describe("ADMIN-4: everything about a player, read-only", () => {
     expect(details.coops[0].nests[1]).toEqual({ id: "hen-d", name: "Peep", fed: false, gatheredToday: false });
     expect(details.dogs).toEqual([
       { bed: 1, dog: null },
-      { bed: 2, dog: { id: "dog-d", name: "Biscuit", coat: "black-tan", wentToday: true } },
+      { bed: 2, dog: { id: "dog-d", name: "Biscuit", coat: "black-tan", wentToday: true, fed: false, trough: 0 } },
     ]);
     expect(details.battle).toMatchObject({ enemy: "sasquatch", enemyHp: 4, enemyHpMax: 6, status: "active" });
     expect(details.blackjack).toMatchObject({ playerTotal: 16, dealerTotal: 10, dealer: [{ rank: "K", suit: "spades" }, null] });

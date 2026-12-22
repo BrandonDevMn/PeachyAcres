@@ -28,7 +28,7 @@ const DETAILS: AdminPlayerDetails = {
   barns: [{ barn: 1, stalls: [{ id: "c1", name: "Bessie", fed: true, milkedToday: false }, null, null, null], trough: 1 }],
   coops: [{ coop: 1, nests: [null, { id: "h1", name: "Peep", fed: false, gatheredToday: true }, null, null], trough: 0 }],
   dogs: [
-    { bed: 1, dog: { id: "d1", name: "Biscuit", coat: "black-tan", wentToday: true } },
+    { bed: 1, dog: { id: "d1", name: "Biscuit", coat: "black-tan", wentToday: true, fed: true, trough: 0 } },
     { bed: 2, dog: null },
   ],
   battle: { id: "b1", enemy: "sasquatch", placeId: "blossomwood-grove", enemyHp: 4, enemyHpMax: 6, turn: 2, status: "active" },

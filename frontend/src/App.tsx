@@ -32,8 +32,6 @@ import { BlackjackScreen, LolaScreen, SlotsScreen } from "./components/CasinoScr
 import { GuildMemberScreen, GuildScreen, GuildsScreen } from "./components/GuildScreens";
 import { BookScreen, LibraryScreen } from "./components/LibraryScreens";
 import { DogShop, DogsScreen } from "./components/DogScreens";
-import { dogsMenuIcon } from "./dogs";
-import type { DogCoat } from "@shared/types";
 import { fishingAt, foragingAt, miningAt } from "./activities";
 import { GILL_NETTER, MARNIE_TRINKETT, PETUNIA_POTTS, ROCKY_RHODES, TIMBER_WOODS, DAISY_GRAZER } from "./merchants";
 import { woodlandFor } from "@shared/woodlands";
@@ -112,8 +110,6 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [coop, setCoop] = useState(1);
   // docs/ux/farm.md FARMUI-1: the farm page's stats, read when the game opens and on the farm page.
   const [farmStats, setFarmStats] = useState<FarmStats>({});
-  // docs/design/dogs.md: the first dog's coat, for the Dogs tile's picture.
-  const [dogCoat, setDogCoat] = useState<DogCoat | undefined>(undefined);
   // docs/design/admin.md: admins see the Admin panel; the player it has open.
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminPick, setAdminPick] = useState<AdminPlayer | null>(null);
@@ -334,7 +330,6 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         if (cancelled || !Array.isArray(d?.beds)) return;
         const dogs = remember("dogs", d).beds.flatMap((x) => (x.dog ? [x.dog] : []));
         set({ dogs: dogs.length });
-        setDogCoat(dogs[0]?.coat);
       })
       .catch(() => {});
     return () => {
@@ -408,7 +403,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         { id: "plots", label: "Plots", iconSrc: fieldIcon("soil"), onClick: () => jump("plots") },
         { id: "barns", label: "Barns", iconSrc: menuIcon("barns"), onClick: () => jump("barns") },
         { id: "coops", label: "Coops", iconSrc: menuIcon("coops"), onClick: () => jump("coops") },
-        { id: "dogs", label: "Dogs", iconSrc: dogsMenuIcon(dogCoat), onClick: () => jump("dogs") },
+        { id: "dogs", label: "Kennels", iconSrc: menuIcon("kennels"), onClick: () => jump("dogs") },
         { id: "sleep", label: "Sleep", iconSrc: menuIcon("sleep"), onClick: openSleep },
         { id: "mail", label: "Mail", iconSrc: menuIcon("mailbox"), onClick: () => jump("mailbox") },
       ],
@@ -795,6 +790,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             <DogsScreen
               items={bag}
               stats={player!.stats}
+              chance={ranching}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onItems={showItems}
               onOffline={goOffline}

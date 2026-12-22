@@ -236,7 +236,7 @@ export const BOOKS: readonly Book[] = [
       },
       {
         title: "Dog adventures",
-        lines: [`Once a day each dog can go on an adventure for ${B.animals.adventureEnergy} energy. You need a Milk pail. It brings back Oak Wood, Stone or Trout with the same chance as milk.`],
+        lines: [`Once a day each dog can go on an adventure for ${B.animals.adventureEnergy} energy. You need a Milk pail. A fed dog brings back Oak Wood, Stone or Trout with the same chance as milk. An unfed one never does.`, `Each dog has its own trough. Fill it with ${B.animals.troughFeed} Feed and ${B.animals.fillEnergy} energy, then sleep, and the dog is fed for the new day.`],
       },
     ],
   },
