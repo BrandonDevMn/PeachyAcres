@@ -1,3 +1,5 @@
+import { nameFor } from "../shared/items";
+import { peachies } from "../shared/money";
 import { ranchingBonus, realMonthOf } from "../game/blessings";
 import type { Context } from "hono";
 import { Hono } from "hono";
@@ -95,7 +97,6 @@ function take(c: Context<AuthEnv>, farmId: string, mark: string, itemId: string,
   ];
 }
 
-const NAMES = { "oak-wood": "Oak Wood", stone: "Stone", gold: "Gold" } as const;
 
 /** docs/design/admin.md: a farm's kennels as the player sees them, for the admin panel (read-only). */
 export async function dogsView(c: Context<AuthEnv>, farmId: string): Promise<DogsResponse | null> {
@@ -133,7 +134,7 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
       const again = (await farmOf(c, farmId))!;
       if (again.kennels >= n) return apiError(c, 409, "already_have", `You already have Kennel ${n}.`);
       const have = Object.fromEntries((await backpack(c, farmId)).map((i) => [i.itemId, i.quantity]));
-      return apiError(c, 409, "not_enough", `You need ${shortfall(have, cost).map((s) => `${s.missing} more ${NAMES[s.itemId]}`).join(", ")}.`);
+      return apiError(c, 409, "not_enough", `You need ${shortfall(have, cost).map((s) => `${s.missing} more ${nameFor(s.itemId, s.missing)}`).join(", ")}.`);
     }
     return c.json({ ...view((await farmOf(c, farmId))!), items: await backpack(c, farmId) }, 201);
   };
@@ -158,8 +159,8 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
     return build(c, farm, next ? farm.kennels + 1 : kennelOf(n));
   });
 
-  // Rule 2: a Cavalier from Daisy into the first open spot. The dog first (only with the Gold;
-  // the one-per-spot index stops a second), then the Gold.
+  // Rule 2: a Cavalier from Daisy into the first open spot. The dog first (only with the Peachies;
+  // the one-per-spot index stops a second), then the Peachies.
   routes.post("/", async (c) => {
     const input = await body(c);
     const coat = input?.coat ?? "blenheim";
@@ -183,7 +184,7 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
     } catch {
       return apiError(c, 409, "no_bed", NO_BED); // another purchase took that spot first
     }
-    if (!added!.meta.changes) return apiError(c, 409, "not_enough_gold", `A Cavalier costs ${DOG_PRICE} Gold.`);
+    if (!added!.meta.changes) return apiError(c, 409, "not_enough_gold", `A Cavalier costs ${peachies(DOG_PRICE)}.`);
     const after = (await farmOf(c, farmId))!;
     const row = after.dogs.find((d) => d.id === id)!;
     return c.json({ ...view(after), items: await backpack(c, farmId), dog: { ...dogOf(row, after), bed: row.bed, kennel: kennelOf(row.bed) } }, 201);

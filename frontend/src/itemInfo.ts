@@ -3,7 +3,7 @@ import { type BagItemId, type ItemId, medalOf } from "@shared/items";
 import { PONDS } from "@shared/ponds";
 import { balance } from "@shared/balance";
 import { type Tool, toolInfo } from "@shared/tools";
-import type { Month } from "@shared/types";
+import type { Month, StageAt, StageSkill } from "@shared/types";
 import { TUNNELS } from "@shared/tunnels";
 import { WOODLANDS } from "@shared/woodlands";
 import { MONTH_NAMES } from "./calendar";
@@ -59,15 +59,25 @@ const KEEPSAKES: Partial<Record<ItemId, string>> = {
   "tuft-of-fur": "From Sasquatch in the woods",
 };
 
+/** GATHER-10: the stage each find opens at, as "3-1". */
+const stageName = (at: StageAt) => `${at.world}-${at.stage}`;
+const ORES: Partial<Record<string, string>> = Object.fromEntries(
+  balance.gathering.dice.mining.filter((d) => d.find !== "stone" && d.find !== "seasonal").map((d) => [d.find, stageName(d.from)]),
+);
+const seasonalFrom = (gather: StageSkill) => stageName(balance.gathering.dice[gather].find((d) => d.find === "seasonal")!.from);
+const SEASONAL_FROM: Record<StageSkill, string> = { fishing: seasonalFrom("fishing"), mining: seasonalFrom("mining"), foraging: seasonalFrom("foraging") };
+/** GATHER-11: the cut jewels, which players only have from before. */
+const isCut = (id: BagItemId) => TUNNELS.some((t) => t.jewel === id);
+
 const month = (m: Month) => MONTH_NAMES[m];
 
-/** An item's category, or null for Gold (the HUD shows it). */
+/** An item's category, or null for Peachies (the HUD shows it). */
 export function categoryOf(id: BagItemId): Category | null {
   if (medalOf(id)) return "medals";
   if (id === "gold") return null;
   if (id in TOOLS || toolInfo(id)) return "tools";
   if (id === "trout" || PONDS.some((p) => p.fish === id)) return "fish";
-  if (id === "stone" || TUNNELS.some((t) => t.jewel === id)) return "stone";
+  if (id === "stone" || id in ORES || TUNNELS.some((t) => t.uncut === id || t.jewel === id)) return "stone";
   if (id in KEEPSAKES) return "keepsakes";
   if (id === "milk" || id === "feed" || id === "egg") return "animals"; // specs 048 and 050
   if (id === "oak-wood" || WOODLANDS.some((w) => w.discovery === id)) return "woods";
@@ -87,13 +97,16 @@ export function originOf(bagId: BagItemId): string {
   if (id === "feed") return "Daisy Grazer sells it. 1 fills a trough";
   if (id === "egg") return "From your chickens. Daisy Grazer buys it"; // docs/design/animals.md
   const pond = PONDS.find((p) => p.fish === id);
-  if (pond) return `Caught at ${pond.name} in ${month(pond.month)}`;
+  if (pond) return `Caught at ${pond.name} in ${month(pond.month)}, from stage ${SEASONAL_FROM.fishing}`;
   if (id === "stone") return "Found in every season's tunnel";
-  const tunnel = TUNNELS.find((t) => t.jewel === id);
-  if (tunnel) return `Found in ${tunnel.name} in ${month(tunnel.month)}`;
+  const ore = ORES[id];
+  if (ore) return `Found in every season's tunnel, from stage ${ore}`;
+  const tunnel = TUNNELS.find((t) => t.uncut === id);
+  if (tunnel) return `Found in ${tunnel.name} in ${month(tunnel.month)}, from stage ${SEASONAL_FROM.mining}`;
+  if (isCut(id)) return "A cut jewel. The mine gives only uncut ones, and nobody buys these for now"; // GATHER-11
   if (id === "oak-wood") return "Found in every season's woodland";
   const woodland = WOODLANDS.find((w) => w.discovery === id);
-  if (woodland) return `Found in ${woodland.name} in ${month(woodland.month)}`;
+  if (woodland) return `Found in ${woodland.name} in ${month(woodland.month)}, from stage ${SEASONAL_FROM.foraging}`;
   const seed = CROPS.find((c) => c.seed === id);
   if (seed) return `Petunia sells these in ${month(seed.month)}`;
   const crop = CROPS.find((c) => c.id === id)!;
@@ -103,6 +116,7 @@ export function originOf(bagId: BagItemId): string {
 /** Who might buy an item; the shop's own answer says whether and for how much. */
 export function buyerOf(id: BagItemId): "gill" | "rocky" | "petunia" | "walter" | "marnie" | "daisy" | null {
   if (id === "milk" || id === "egg") return "daisy"; // specs 048 and 050
+  if (isCut(id)) return null; // TOWN-2
   const category = categoryOf(id);
   return category === "fish" ? "gill" : category === "stone" ? "rocky" : category === "crops" ? "petunia" : category === "woods" ? "walter" : category === "keepsakes" ? "marnie" : null;
 }

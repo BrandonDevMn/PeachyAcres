@@ -1,3 +1,4 @@
+import { peachies } from "@shared/money";
 import { balance } from "@shared/balance";
 import type { InventoryItem } from "@shared/items";
 import { useEffect, useState } from "react";
@@ -15,7 +16,7 @@ export const CHICKEN_PRICE = balance.animals.chickenPrice;
 
 interface AnimalKind {
   title: string;
-  /** "a cow", for the confirm: "Buy a cow for 250 Gold?" */
+  /** "a cow", for the confirm: "Buy a cow for 250 Peachies?" */
   one: string;
   label: string;
   price: number;
@@ -106,7 +107,7 @@ export default function CowShop({
   }, []);
 
   if (!room || gold === null) return null;
-  const why = room.buildings === 0 ? kind.noBuilding : room.open === 0 ? kind.full : gold < kind.price ? `You need ${kind.price} Gold` : null;
+  const why = room.buildings === 0 ? kind.noBuilding : room.open === 0 ? kind.full : gold < kind.price ? `You need ${peachies(kind.price)}` : null;
 
   const buy = async () => {
     setAsking(false);
@@ -142,7 +143,7 @@ export default function CowShop({
         <div className="flex-1">
           <p className="font-semibold">{kind.label}</p>
           <p className="text-sm text-bark/70">
-            {kind.price} Gold · {kind.home}
+            {peachies(kind.price)} · {kind.home}
           </p>
         </div>
       </div>
@@ -161,7 +162,7 @@ export default function CowShop({
       </button>
       {asking && (
         <ConfirmDialog
-          title={`Buy ${kind.one} for ${kind.price} Gold?`}
+          title={`Buy ${kind.one} for ${peachies(kind.price)}?`}
           text={`${kind.label}, ${kind.home}.`}
           confirmLabel="Buy"
           cancelLabel="Not now"

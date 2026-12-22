@@ -108,5 +108,5 @@ export function playMove(state: HandState, action: "hit" | "stand"): HandState {
   return total === 21 ? finish(next) : next;
 }
 
-/** Gold a finished hand pays back. */
+/** Peachies a finished hand pays back. */
 export const handPays = (status: HandStatus): number => (status === "won" ? WIN_GOLD : 0);

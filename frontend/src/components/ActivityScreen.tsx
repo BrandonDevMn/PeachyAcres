@@ -1,14 +1,15 @@
-import { chanceOf, harderBy } from "@shared/chance";
+import { chanceOf, findBonus, harderBy } from "@shared/chance";
 import { useEffect, useRef, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
 import { pickOne, toolInfo, toolsOf } from "@shared/tools";
 import { inUse, ownsAny, useMyTools } from "../myTools";
+import ChanceCard from "./ChanceCard";
 import ToolCard from "./ToolCard";
-import type { Battle, PlayerStats, SkillView, StageView } from "@shared/types";
+import type { Battle, PlayerStats, RealMonth, SkillView, StageView } from "@shared/types";
 import { SKILL_NAME } from "../skills";
 import type { Activity } from "../activities";
 import { getInventory } from "../api";
-import { animIcon, itemIcon } from "../icons";
+import { animIcon, itemIcon, sceneSrc } from "../icons";
 import { type StagePick, playedStage, stageIndex } from "../stages";
 import type { Page } from "../menus";
 import type { Toast } from "./Toasts";
@@ -25,8 +26,14 @@ const prefersCalm = () =>
 
 const arrow = "flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl bg-peach-100 text-2xl font-bold text-peach-600 active:opacity-70 disabled:opacity-40";
 
+/** "3 Stone, 1 Coal and 1 Iron Ore". */
+const listed = (finds: InventoryItem[]) => {
+  const parts = finds.map((f) => `${f.quantity} ${NAMES[f.itemId]}`);
+  return `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
+};
+
 type Phase = "idle" | "action" | "success" | "failure";
-type Shown = { found: InventoryItem | null } | { refused: string } | null;
+type Shown = { finds: InventoryItem[] } | { refused: string } | null;
 const PHASE_ROW: Record<Phase, number> = { idle: 0, action: 1, success: 2, failure: 3 };
 
 export default function ActivityScreen({
@@ -37,6 +44,7 @@ export default function ActivityScreen({
   stage: furthest,
   pick,
   season = 0,
+  month,
   onPick,
   onItems,
   onStats,
@@ -55,6 +63,8 @@ export default function ActivityScreen({
   /** ACT-12: the stage picked with back and forward, the season it is now, and picking another. */
   pick?: StagePick;
   season?: number;
+  /** ACT-13: the real month, once it has been read. */
+  month?: RealMonth;
   onPick?: (pick: StagePick | undefined) => void;
   onItems?: (items: InventoryItem[]) => void;
   onStats: (stats: PlayerStats) => void;
@@ -112,9 +122,10 @@ export default function ActivityScreen({
     // Back at the furthest there's no pick, so clearing it moves on (ACT-12).
     onPick?.(index < stageIndex(furthest) ? { season, index } : undefined);
   };
-  // SKILL-10: the skill's chance with the tool in use, less what the stage takes off.
+  // SKILL-10, TIME-8: the skill's chance with the tool in use and the month's blessing, less what the stage takes off.
+  const blessing = month ? findBonus(activity.skill, month) : 0;
   const harder = stage ? harderBy(stage) : 0; // STAGE-6
-  const chance = skill ? chanceOf(skill.level, (used ? tool.bonus : 0) - harder) : null;
+  const chance = skill ? chanceOf(skill.level, (used ? tool.bonus : 0) + blessing - harder) : null;
   const inBag = (items ?? [])
     .filter((i) => (activity.bag as readonly string[]).includes(i.itemId))
     .reduce((n, i) => n + i.quantity, 0);
@@ -143,16 +154,24 @@ export default function ActivityScreen({
       if (!alive.current) return;
       if (answer.kind === "done") {
         onStats(answer.stats);
-        const found = answer.found;
-        setShown({ found });
-        if (found) {
-          setItems((now) => {
-            const list = now ?? [];
-            return list.some((i) => i.itemId === found.itemId)
-              ? list.map((i) => (i.itemId === found.itemId ? { ...i, quantity: i.quantity + found.quantity } : i))
-              : [...list, found];
-          });
-          onToast?.({ icon: itemIcon(found.itemId), text: NAMES[found.itemId]!, detail: `×${found.quantity}` });
+        const { finds } = answer;
+        setShown({ finds });
+        if (finds.length > 0) {
+          setItems((now) =>
+            finds.reduce(
+              (list, found) =>
+                list.some((i) => i.itemId === found.itemId)
+                  ? list.map((i) => (i.itemId === found.itemId ? { ...i, quantity: i.quantity + found.quantity } : i))
+                  : [...list, found],
+              now ?? [],
+            ),
+          );
+          // ACT-4: one toast for everything the go found.
+          onToast?.(
+            finds.length === 1
+              ? { icon: itemIcon(finds[0]!.itemId), text: NAMES[finds[0]!.itemId]!, detail: `×${finds[0]!.quantity}` }
+              : { text: listed(finds), finds: finds.map((f) => ({ icon: itemIcon(f.itemId), count: `×${f.quantity}` })) },
+          );
           await react("success");
         } else {
           await react("failure");
@@ -176,7 +195,7 @@ export default function ActivityScreen({
     }
   };
 
-  const found = shown && "found" in shown ? shown.found : undefined;
+  const finds = shown && "finds" in shown ? shown.finds : undefined;
   const spriteStyle = {
     backgroundImage: `url(/activity/${activity.skill}-sprites.png)`,
     backgroundPosition: `${(frame / 3) * 100}% ${(PHASE_ROW[phase] / 3) * 100}%`,
@@ -187,16 +206,17 @@ export default function ActivityScreen({
     <div className="flex flex-col gap-3">
       <div
         data-testid="activity-stage"
-        className="relative flex h-40 shrink-0 items-end justify-center overflow-hidden rounded-2xl bg-card bg-cover bg-center shadow-sm ring-1 ring-bark/10"
-        style={{ backgroundImage: `url(/activity/${activity.skill}-stage.png)` }}
+        className="relative flex h-40 shrink-0 items-end justify-center overflow-hidden rounded-2xl bg-peach-100 shadow-sm ring-1 ring-bark/10"
       >
+        {/* ACT-1: the place's own scene, behind the character. */}
+        <img src={sceneSrc(activity.scenes[0])} alt={activity.place.name} width={256} height={240} decoding="sync" className="absolute inset-0 h-full w-full object-cover [image-rendering:pixelated]" />
         <div
           data-testid="activity-sprite"
           data-phase={phase}
           data-frame={frame + 1}
           role="img"
           aria-label={`${SKILL_NAME[activity.skill]} character ${phase}`}
-          className={`h-40 w-40 bg-no-repeat [image-rendering:pixelated] ${phase === "idle" ? "activity-idle-breathe" : ""}`}
+          className={`relative h-40 w-40 bg-no-repeat [image-rendering:pixelated] ${phase === "idle" ? "activity-idle-breathe" : ""}`}
           style={spriteStyle}
         />
         {moving && !prefersCalm() && <img data-testid="motion" src={animIcon(activity.frames[frame]!)} alt="" className="sr-only" />}
@@ -273,6 +293,18 @@ export default function ActivityScreen({
         </button>
       </div>
 
+      {skill && stage && (
+        <ChanceCard
+          gather={activity.skill}
+          seasonal={activity.seasonal}
+          level={skill.level}
+          tool={used ? { name: NAMES[used.itemId]!, points: tool.bonus } : null}
+          stage={stage}
+          month={month}
+          finds={finds}
+        />
+      )}
+
       <ToolCard kind={activity.tool} items={items} noTool={activity.noTool} open={toolPickerOpen} onOpen={setToolPickerOpen} onOffline={onOffline} />
 
       <div data-testid="carry" className="sr-only">
@@ -281,9 +313,10 @@ export default function ActivityScreen({
       </div>
 
       <div aria-live="polite" className="sr-only">
-        {found !== undefined && (
+        {finds !== undefined && (
           <div data-testid="latest-find" role="status">
-            {found ? <><img src={itemIcon(found.itemId)} alt="" />{activity.found(NAMES[found.itemId]!, found.quantity)}</> : activity.miss}
+            {finds.map((f) => <img key={f.itemId} src={itemIcon(f.itemId)} alt="" />)}
+            {finds.length === 0 ? activity.miss : finds.length === 1 ? activity.found(NAMES[finds[0]!.itemId]!, finds[0]!.quantity) : `${activity.skill === "fishing" ? "You caught" : "You found"} ${listed(finds)}!`}
           </div>
         )}
       </div>

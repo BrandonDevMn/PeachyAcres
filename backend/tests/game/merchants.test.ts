@@ -9,8 +9,8 @@ import { type ToolKind, toolsOf } from "../../src/shared/tools";
 const better = (kind: ToolKind) => toolsOf(kind).slice(1).map(({ itemId, price }) => ({ itemId, price }));
 
 describe("TOWN-2: Gill's prices", () => {
-  it("Trout 5, the seasonal fish 20", () => {
-    expect(MERCHANTS.gill).toEqual({ trout: 5, "bloom-bass": 20, "sunburn-trout": 20, "pumpkin-perch": 20, "frostbite-flounder": 20 });
+  it("Trout 5, the seasonal fish 50", () => {
+    expect(MERCHANTS.gill).toEqual({ trout: 5, "bloom-bass": 50, "sunburn-trout": 50, "pumpkin-perch": 50, "frostbite-flounder": 50 });
     expect(priceAt("gill", "trout")).toBe(5);
   });
 
@@ -20,13 +20,23 @@ describe("TOWN-2: Gill's prices", () => {
 });
 
 describe("TOWN-2: Rocky's prices", () => {
-  it("Stone 2, the four jewels 50", () => {
-    expect(MERCHANTS.rocky).toEqual({ stone: 2, bloomstone: 50, "sunburst-ruby": 50, amberleaf: 50, "frost-sapphire": 50 });
-    expect(priceAt("rocky", "frost-sapphire")).toBe(50);
+  it("Stone 2, Coal 5, Iron Ore 10, Gold Ore 25, uncut jewels 50, Uncut Diamond 100", () => {
+    expect(MERCHANTS.rocky).toEqual({
+      stone: 2,
+      coal: 5,
+      "iron-ore": 10,
+      "gold-ore": 25,
+      "uncut-diamond": 100,
+      "uncut-bloomstone": 50,
+      "uncut-sunburst-ruby": 50,
+      "uncut-amberleaf": 50,
+      "uncut-frost-sapphire": 50,
+    });
+    expect(priceAt("rocky", "uncut-frost-sapphire")).toBe(50);
   });
 
-  it("he buys no fish or tools", () => {
-    for (const id of ["trout", "bloom-bass", "pickaxe", "gold", "hasOwnProperty"]) expect(priceAt("rocky", id)).toBeNull();
+  it("GATHER-11: he buys no cut jewels, fish or tools", () => {
+    for (const id of ["bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire", "trout", "bloom-bass", "pickaxe", "gold", "hasOwnProperty"]) expect(priceAt("rocky", id)).toBeNull();
   });
 });
 
@@ -60,7 +70,7 @@ describe("TOWN-2, TOWN-5: what they sell", () => {
     expect(stockPrice("gill", "fishing-pole", "fumble")).toBe(0);
   });
 
-  it("Petunia: this season's seeds at 10 Gold, none in Winter", () => {
+  it("Petunia: this season's seeds at 10 Peachies, none in Winter", () => {
     expect(SEED_PRICE).toBe(10);
     expect(stockFor("petunia", "sprong")).toEqual([
       { itemId: "watering-can", price: 0 },

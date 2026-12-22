@@ -78,7 +78,7 @@ describe("ANIMAL-10, TOWN-6: Daisy Grazer", () => {
     expect(ALL_ICONS).toEqual(expect.arrayContaining(["person-daisy", "animal-cow", "barn-trough-full", "item-milk-pail", "item-feed", "item-milk"]));
   });
 
-  it("buying a cow: Daisy's line, a toast, the Gold follows", async () => {
+  it("buying a cow: Daisy's line, a toast, the Peachies follows", async () => {
     const items = vi.fn();
     const toast = vi.fn();
     const { posts } = server({
@@ -99,10 +99,10 @@ describe("ANIMAL-10, TOWN-6: Daisy Grazer", () => {
     expect(posts).toEqual([{ url: "/api/v1/me/cows", body: {} }]);
     expect(toast).toHaveBeenCalledWith({ icon: "/icons/animal-cow.png", text: "Pudding moved into Barn 1" });
     expect(items).toHaveBeenCalledWith([{ itemId: "gold", quantity: 50 }]);
-    expect(screen.getByRole("button", { name: "Buy a cow" })).toBeDisabled(); // 50 Gold left
+    expect(screen.getByRole("button", { name: "Buy a cow" })).toBeDisabled(); // 50 Peachies left
   });
 
-  it("no barn, full barns, too little Gold: greyed with why", async () => {
+  it("no barn, full barns, too little Peachies: greyed with why", async () => {
     server({ barns: [], items: [{ itemId: "gold", quantity: 300 }] });
     const a = render(<CowShop onOffline={() => {}} />);
     expect(await a.findByTestId("cow-says")).toHaveTextContent("Build a barn first. Walter Wall builds them.");
@@ -114,7 +114,7 @@ describe("ANIMAL-10, TOWN-6: Daisy Grazer", () => {
     b.unmount();
     server({ barns: [barn(1, [])], items: [] });
     render(<CowShop onOffline={() => {}} />);
-    expect(await screen.findByTestId("cow-says")).toHaveTextContent("You need 250 Gold");
+    expect(await screen.findByTestId("cow-says")).toHaveTextContent("You need 250 Peachies");
   });
 
   it("a refusal shows the server's words and re-reads; failures go offline", async () => {
@@ -254,7 +254,7 @@ describe("BAG-3: the Bag", () => {
 });
 
 describe("ANIMAL-11: buying an animal asks first", () => {
-  it("Buy a cow opens \"Buy a cow for 250 Gold?\"; Not now buys nothing; Buy buys", async () => {
+  it("Buy a cow opens \"Buy a cow for 250 Peachies?\"; Not now buys nothing; Buy buys", async () => {
     const posts: string[] = [];
     server({
       barns: [barn(1, [])],
@@ -269,7 +269,7 @@ describe("ANIMAL-11: buying an animal asks first", () => {
     render(<CowShop onOffline={() => {}} />);
     await userEvent.click(await screen.findByRole("button", { name: "Buy a cow" }));
     const sheet = await screen.findByRole("dialog");
-    expect(sheet).toHaveTextContent("Buy a cow for 250 Gold?");
+    expect(sheet).toHaveTextContent("Buy a cow for 250 Peachies?");
     expect(sheet).toHaveTextContent("A dairy cow, lives in your barn.");
     await userEvent.click(within(sheet).getByRole("button", { name: "Not now" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());

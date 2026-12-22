@@ -6,7 +6,7 @@ import { catchStatement } from "./stages";
 import { xpStatement } from "./skills";
 import { type HeldTool, breakIfSpent, wearFirst, worn } from "./tools";
 
-// Spend energy, wear the tool and maybe add an item, saved together: fishing, mining and foraging
+// Spend energy, wear the tool and add what was found, saved together: fishing, mining and foraging
 // (docs/design/gathering.md). The tool's wear goes first in the D1 batch (one transaction), only with
 // the energy and a use there, and leaves a mark every other statement checks: so it all happens or none
 // of it does, and two actions at once never take energy or uses below 0. Returns the character's row
@@ -15,7 +15,7 @@ export async function spendEnergyAndAdd(
   c: Context<AuthEnv>,
   farmId: string,
   held: HeldTool,
-  item: InventoryItem | null,
+  items: InventoryItem[],
   /** docs/design/skills.md: the skill this try earns 1 XP in, with the same condition. */
   skill: StageSkill,
   /** STAGE-8: false on a stage already cleared: the find is no catch. */
@@ -27,9 +27,9 @@ export async function spendEnergyAndAdd(
     wearFirst(c, farmId, held, mark, "exists (select 1 from characters where farm_id = ?1 and energy >= ?3)", cost),
     xpStatement(c, farmId, skill, worn(held, "?3"), mark),
   ];
-  const catchAt = item && counts ? statements.length : null;
+  const catchAt = items.length > 0 && counts ? statements.length : null;
   if (catchAt !== null) statements.push(catchStatement(c, farmId, skill, worn(held, "?3"), mark)); // STAGE-2: read back below
-  if (item) {
+  for (const item of items) {
     statements.push(
       c.env.DB.prepare(
         `insert into inventory (farm_id, item_id, quantity) select ?1, ?3, ?4 where ${worn(held, "?2")}

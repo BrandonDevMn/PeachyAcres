@@ -128,7 +128,7 @@ describe("TOWNUI-2, TOWNUI-6, TOWNUI-7, SHELL-16: every place", () => {
     await userEvent.click(screen.getByRole("button", { name: "Talk" }));
     const said = screen.getByTestId("merchant-says").textContent;
     await openTab("Sell");
-    expect(screen.getByRole("button", { name: "Sell 3 for 15 Gold" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sell 3 for 15 Peachies" })).toBeInTheDocument();
     expect(screen.getByTestId("merchant-says")).toHaveTextContent(said!);
   });
 });

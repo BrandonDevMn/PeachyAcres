@@ -1,3 +1,4 @@
+import { peachies } from "@shared/money";
 import { type InventoryItem, itemName } from "@shared/items";
 import { useEffect, useState } from "react";
 import { getMerchant, takeInventory } from "../api";
@@ -9,7 +10,7 @@ import { UsesBar, usesText } from "./ToolCard";
 import Sheet from "./Sheet";
 
 // The Bag, docs/ux/bag-and-you.md (BAG-2 to BAG-4).
-// The server sends the items; this shows them in categories (Gold is in the HUD), and tapping
+// The server sends the items; this shows them in categories (Peachies are in the footer), and tapping
 // one tells what the game knows about it.
 
 const BUYER_NAME = { gill: "Gill", rocky: "Rocky", petunia: "Petunia", walter: "Walter", marnie: "Marnie", daisy: "Daisy" } as const;
@@ -33,7 +34,7 @@ export default function InventoryGrid({
   // The open item's price at the shop that buys it: undefined while asking, null for none.
   const [price, setPrice] = useState<number | null | undefined>(undefined);
 
-  // docs/ux/design-system.md: the HUD's Gold follows the backpack.
+  // docs/ux/design-system.md: the footer's Peachies follow the backpack.
   useEffect(() => {
     if (items) onItems?.(items);
   }, [items, onItems]);
@@ -72,7 +73,7 @@ export default function InventoryGrid({
       </ul>
     );
   }
-  // Rule 5: Gold shows in the HUD, not as a tile.
+  // Rule 5: Peachies show in the footer, not as a tile.
   const things = items.filter((i) => categoryOf(i.itemId) !== null);
   if (things.length === 0) return <p className="pt-5 text-center text-stone-600">Your backpack is empty.</p>;
 
@@ -143,7 +144,7 @@ export default function InventoryGrid({
               )}
               {buyer && price !== null && (
                 <p data-testid="item-price" className="font-semibold">
-                  {price === undefined ? "Asking the shop…" : `${BUYER_NAME[buyer]} pays ${price} Gold each`}
+                  {price === undefined ? "Asking the shop…" : `${BUYER_NAME[buyer]} pays ${peachies(price)} each`}
                 </p>
               )}
               {buyer && typeof price === "number" && onGo && (

@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-22 (after change 095). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-22 (after changes 096 and 097). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -76,14 +76,17 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Change 095 shipped: the workbench (CRAFT, CRAFTUI; migration 0029, a new table only) and Timber Woods
   merged into Walter Wall at Nailed It (TOWN-2). `/me/timber` stays for older pages (BE-7). Timber's
   hearts are ignored, not deleted. More recipes come later, when the user is ready.
+- Changes 096 and 097 shipped together: resource dice, so later stages find more (GATHER-5, GATHER-10); raw ores and
+  uncut gems from the mine, and nobody buys cut jewels for now (GATHER-11); the action stage in the banner's place and
+  the chance card (ACT-1, ACT-13, ACT-14); money is Peachies (ITEM-6). No migration. The seasonal fish's price (50)
+  and June's 20% are Claude's picks. Diamonds open at 3-5, which is a long climb: ask how it feels.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
-- **8 pictures for change 096** (the request is in `docs/changes/096-resource-dice.md`). Changes 096 (resource
-  dice, raw ores and gems, the new action screen) and 097 (money is Peachies) are approved; build and release them
-  together once the zip arrives. The user may add more to this batch first.
-
+- **From changes 096 and 097** (2026-12-22): screenshots of a pond, a tunnel and a woodland (is the character clear
+  against the scene?), scrolled down to the chance card; the toast when a hit brings several things; a shop's Buy tab.
+- **Can Claude delete the three old action backdrops** (`frontend/public/activity/*-stage.png`)? Nothing uses them now.
 - **Walter's words** (from change 095): after buying wood or finds; with nothing to sell him; giving the
   free Axe; the workbench built. Plain facts stand in for them (`WALTER_WALL`, `WORKBENCH_BUILT` in
   `carpenter.ts`).
@@ -145,5 +148,4 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 
 ## Next
 
-1. Changes 096 and 097, when the pictures arrive.
-2. Whatever the user asks; new work starts as a change file (CLAUDE.md, "Change workflow").
+1. Whatever the user asks; new work starts as a change file (CLAUDE.md, "Change workflow").

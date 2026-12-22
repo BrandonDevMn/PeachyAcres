@@ -107,11 +107,11 @@ describe("DS-1, DS-2: the palette", () => {
   });
 });
 
-describe("SHELL-4: the stats and Gold", () => {
-  it("shows where you are, the date, energy and health with numbers, and Gold", async () => {
+describe("SHELL-4: the stats and Peachies", () => {
+  it("shows where you are, the date, energy and health with numbers, and Peachies", async () => {
     await atCrossroads();
     expect(within(bar()).getByRole("heading", { name: "Welcome" })).toBeInTheDocument();
-    // docs/ux/app-shell.md: the date, stats and Gold moved to the footer.
+    // docs/ux/app-shell.md: the date, stats and Peachies moved to the footer.
     const footer = screen.getByRole("contentinfo");
     expect(within(footer).getByTestId("game-date")).toHaveTextContent("Spring 1");
     expect(within(footer).getByRole("meter", { name: "Energy" })).toHaveTextContent("80/100");
@@ -120,7 +120,7 @@ describe("SHELL-4: the stats and Gold", () => {
     expect(within(screen.getByRole("contentinfo")).getByTestId("hud-gold").querySelector("img")?.getAttribute("src")).toBe("/icons/item-gold.png");
   });
 
-  it("Gold keeps up after a trade", async () => {
+  it("Peachies keeps up after a trade", async () => {
     fakeServer({ items: [{ itemId: "gold", quantity: 46 }, { itemId: "trout", quantity: 1 }] });
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
@@ -130,7 +130,7 @@ describe("SHELL-4: the stats and Gold", () => {
     await waitFor(() => expect(within(screen.getByRole("contentinfo")).getByTestId("hud-gold")).toHaveAccessibleName("51 gold"));
   });
 
-  it("no Gold shows before the backpack has loaded", async () => {
+  it("no Peachies shows before the backpack has loaded", async () => {
     fakeServer();
     const real = vi.mocked(fetch).getMockImplementation()!;
     vi.mocked(fetch).mockImplementation(async (url, init) =>
@@ -159,7 +159,7 @@ describe("SHELL-6: back buttons in the top bar", () => {
 });
 
 describe("the words, from real state", () => {
-  it("Gold", () => {
+  it("Peachies", () => {
     expect(goldOf([])).toBe(0);
     expect(goldOf([{ itemId: "trout", quantity: 2 }, { itemId: "gold", quantity: 7 }])).toBe(7);
   });

@@ -29,12 +29,13 @@ Easy to play one-handed: open the launcher, tap a place, act.
   scene art, its existing pixel picture is centred on the same surface. The banner identifies the
   current location and scrolls with the title and content. It contains no controls or animation.
   It never shows another page's picture: until its own is ready, it is the plain peach surface.
+  Ponds, tunnels and woodlands have no banner: their activity stage is in its place (ACT-1).
 
 ## Footer
 
 - **SHELL-4** One row, at least 44 points tall, above the home indicator, on every game page. The
   launcher button is in the middle; on its left "Lv N", energy ("86/100") and health ("10/10"); on
-  its right Gold (once known) and the short date ("Spring 11", read aloud as the full date). In a
+  its right Peachies (once known) and the short date ("Spring 11", read aloud as the full date). In a
   battle only the stats show, with no launcher button. Stats are numbers, not bars.
   *Why "Spring 11":* a three-letter month read oddly ("Fal").
   *Why the middle:* it's where the thumb rests, one-handed.

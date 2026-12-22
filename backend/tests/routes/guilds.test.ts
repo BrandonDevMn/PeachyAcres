@@ -42,7 +42,7 @@ const chest = async (id: string) =>
   Object.fromEntries((await env.DB.prepare("select item_id as i, quantity as q from guild_chest where guild_id = ?").bind(id).all<{ i: string; q: number }>()).results.map((r) => [r.i, r.q]));
 
 describe("GUILD-1, GUILD-2: creating", () => {
-  it("costs 1,000 Gold and makes you its master; the shape is pinned", async () => {
+  it("costs 1,000 Peachies and makes you its master; the shape is pinned", async () => {
     const p = await player({ gold: 1200 });
     expect(await json(await get(p))).toEqual({ guilds: [], createPrice: 1000 });
     const res = await post(p, "", { name: "  Peach   Pals " });
@@ -62,7 +62,7 @@ describe("GUILD-1, GUILD-2: creating", () => {
     expect((await json(await get(p))).guilds).toEqual([{ id: guild.id, name: "Peach Pals", members: 1, master: true }]);
   });
 
-  it("too little Gold, a bad name, no character: nothing is made or taken", async () => {
+  it("too little Peachies, a bad name, no character: nothing is made or taken", async () => {
     const p = await player({ gold: 999 });
     expect((await json(await post(p, "", { name: "Peach Pals" }))).error.code).toBe("not_enough_gold");
     for (const name of ["ab", "x".repeat(21), "sh1t shit", "<b>hi</b>", 5]) expect((await json(await post(p, "", { name }))).error.code).toBe("invalid_name");
@@ -71,7 +71,7 @@ describe("GUILD-1, GUILD-2: creating", () => {
     expect([await bag(p), (await json(await get(p))).guilds]).toEqual([{ gold: 999 }, []]);
   });
 
-  it("two taps at once with the Gold for one make one", async () => {
+  it("two taps at once with the Peachies for one make one", async () => {
     const p = await player({ gold: 1000 });
     const both = await Promise.all([post(p, "", { name: "Peach Pals" }), post(p, "", { name: "Peach Pals" })]);
     expect(both.map((r) => r.status).sort()).toEqual([201, 409]);
@@ -227,7 +227,7 @@ describe("GUILD-8: a fellow member's profile", () => {
 describe("GUILD-9: the chest", () => {
   const move = (p: Player, guildId: string, way: string, itemId: string, quantity: unknown) => post(p, "/chest", { guildId, move: way, itemId, quantity });
 
-  it("one puts in, another takes out: Gold, tools and medals too", async () => {
+  it("one puts in, another takes out: Peachies, tools and medals too", async () => {
     const p = await player({ gold: 30, trout: 5, "diamond-axe": 1, "gold-medal-2": 1 });
     const { master, id } = await guildOf(p);
     for (const [item, n] of [["gold", 30], ["trout", 2], ["diamond-axe", 1], ["gold-medal-2", 1]] as const) expect((await move(p, id, "put", item, n)).status).toBe(200);

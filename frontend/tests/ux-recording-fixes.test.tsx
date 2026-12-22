@@ -114,8 +114,8 @@ describe("DS-15: no flash on return", () => {
     first.unmount();
     const second = render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} />);
     expect(screen.getByRole("list", { name: "Your fish", hidden: true })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Sell 1 for 5 Gold", hidden: true })).toBeDisabled();
-    await waitFor(() => expect(screen.getByRole("button", { name: "Sell 1 for 5 Gold", hidden: true })).toBeEnabled());
+    expect(screen.getByRole("button", { name: "Sell 1 for 5 Peachies", hidden: true })).toBeDisabled();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Sell 1 for 5 Peachies", hidden: true })).toBeEnabled());
     second.unmount();
     forgetShops();
     render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} />);

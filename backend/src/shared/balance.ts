@@ -66,10 +66,28 @@ export const balance = {
       gold: { energyPerGo: 7, findDie: 4 },
       diamond: { energyPerGo: 6, findDie: 5 },
     },
-    /** Fishing: on a catch, the d6 roll from which it's the pond's own fish (else a Trout). */
-    pondFishFromD6: 5,
-    /** Mining and foraging: on a find, the d10 roll from which it's the season's rare find. */
-    rareFromD10: 10,
+    /**
+     * GATHER-5, GATHER-10: the dice a hit rolls, the stage each opens at, and its sides: the highest number
+     * finds the item. "seasonal" is the place's own find. The user's (2026-12-22); the fish's die too.
+     */
+    dice: {
+      fishing: [
+        { find: "trout", from: { world: 1, stage: 1 }, die: 1 },
+        { find: "seasonal", from: { world: 3, stage: 1 }, die: 10 },
+      ],
+      mining: [
+        { find: "stone", from: { world: 1, stage: 1 }, die: 1 },
+        { find: "coal", from: { world: 1, stage: 5 }, die: 2 },
+        { find: "iron-ore", from: { world: 2, stage: 1 }, die: 3 },
+        { find: "gold-ore", from: { world: 3, stage: 1 }, die: 6 },
+        { find: "seasonal", from: { world: 3, stage: 1 }, die: 10 },
+        { find: "uncut-diamond", from: { world: 3, stage: 5 }, die: 20 },
+      ],
+      foraging: [
+        { find: "oak-wood", from: { world: 1, stage: 1 }, die: 1 },
+        { find: "seasonal", from: { world: 3, stage: 1 }, die: 10 },
+      ],
+    },
   },
   /** docs/design/stages.md. The user's (2026-12-22). */
   stages: {
@@ -84,10 +102,12 @@ export const balance = {
   },
   /** docs/design/town.md */
   shops: {
-    /** What each townsperson pays per item, in Gold. Someone who isn't listed for an item doesn't buy it. */
+    /** What each townsperson pays per item, in Peachies. Someone who isn't listed for an item doesn't buy it. */
     buys: {
-      gill: { trout: 5, "bloom-bass": 20, "sunburn-trout": 20, "pumpkin-perch": 20, "frostbite-flounder": 20 },
-      rocky: { stone: 2, bloomstone: 50, "sunburst-ruby": 50, amberleaf: 50, "frost-sapphire": 50 },
+      // The seasonal fish at 50 are Claude's pick (2026-12-22), to match the other seasonal finds.
+      gill: { trout: 5, "bloom-bass": 50, "sunburn-trout": 50, "pumpkin-perch": 50, "frostbite-flounder": 50 },
+      // Raw things only: nobody buys cut jewels for now (the user, 2026-12-22).
+      rocky: { stone: 2, coal: 5, "iron-ore": 10, "gold-ore": 25, "uncut-diamond": 100, "uncut-bloomstone": 50, "uncut-sunburst-ruby": 50, "uncut-amberleaf": 50, "uncut-frost-sapphire": 50 },
       petunia: { strawberry: 40, peach: 40, pumpkin: 40 },
       walter: { "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 },
       marnie: { bone: 15, "serpent-scale": 15, "tuft-of-fur": 15 },
@@ -106,13 +126,13 @@ export const balance = {
   },
   /** docs/design/animals.md and docs/design/dogs.md */
   animals: {
-    /** What the first of each costs in Oak Wood, Stone and Gold, each; every next one of its kind doubles all three. */
+    /** What the first of each costs in Oak Wood, Stone and Peachies, each; every next one of its kind doubles all three. */
     firstBarnCost: 150,
     firstCoopCost: 100,
     firstKennelCost: 50,
     /** Animals in each barn (stalls), coop (nest boxes) and kennel. */
     perBuilding: 4,
-    /** Gold at Daisy Grazer's. */
+    /** Peachies at Daisy Grazer's. */
     cowPrice: 250,
     chickenPrice: 100,
     cavalierPrice: 200,
@@ -142,10 +162,10 @@ export const balance = {
   },
   /** docs/design/casino.md */
   casino: {
-    /** Each Slots or Blackjack play (a spin or a Blackjack hand) costs this Gold and energy, taken when it starts. */
+    /** Each Slots or Blackjack play (a spin or a Blackjack hand) costs these Peachies and energy, taken when it starts. */
     playGold: 2,
     playEnergy: 5,
-    /** A win pays back this much Gold. */
+    /** A win pays back this many Peachies. */
     winGold: 3,
     /** Slots: a d100 of this or more wins. */
     slotsWinFrom: 51,
@@ -156,12 +176,12 @@ export const balance = {
     /** Solitaire: what a win pays. The user's (2026-12-22). */
     solitaireWinGold: 10,
   },
-  /** docs/design/hay-there.md. The energy and the Gold are the user's (2026-12-22); the rest is Claude's
+  /** docs/design/hay-there.md. The energy and the Peachies are the user's (2026-12-22); the rest is Claude's
    *  pick, made harder twice at the user's request the same day. */
   hayThere: {
     /** What a run costs, taken when it starts. */
     energy: 1,
-    /** Every this many bales pays 1 Gold, with no cap. */
+    /** Every this many bales pays 1 Peachy, with no cap. */
     balesPerGold: 10,
     /** Every this many bales it gets harder, this many times at most. */
     harderEvery: 10,
@@ -206,7 +226,7 @@ export const balance = {
   },
   /** docs/design/guilds.md */
   guilds: {
-    /** Gold to create one; joining is free. */
+    /** Peachies to create one; joining is free. */
     createPrice: 1000,
     /** The most members one guild can have. Claude's pick (2026-12-21). */
     maxMembers: 50,
@@ -221,7 +241,7 @@ export const balance = {
     waterEnergy: { wooden: 5, stone: 4, iron: 3, gold: 2, diamond: 1 },
     /** Energy to harvest one slot, with any Watering can. The user's (2026-12-22). */
     harvestEnergy: 1,
-    /** Gold for Plot 2; each plot after costs double the one before. Plot 1 is free. */
+    /** Peachies for Plot 2; each plot after costs double the one before. Plot 1 is free. */
     secondPlotPrice: 250,
     /** An abundant harvest rolls a d3; on this roll it gives abundantCrops instead of 1. */
     abundantOnD3: 3,
@@ -250,9 +270,7 @@ export const balance = {
     findBonus: 10,
     /** January energy and February health: the maximum grows by max ÷ this (a tenth). */
     maxDivisor: 10,
-    /** June: a catch's second roll is a d100, and this or more is the pond's own fish. */
-    juneSeasonalFishFrom: 58,
-    /** July jewels and August woodland discoveries: the d10 roll from which it's the rare find. */
+    /** June fish, July jewels and August discoveries: the seasonal die's roll from which it's found. June's is Claude's pick (2026-12-22). */
     rareFrom: 9,
     /** September: the highest d20 that starts a battle. */
     septemberBattleUpTo: 1,

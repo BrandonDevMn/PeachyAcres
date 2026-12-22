@@ -33,7 +33,7 @@ const GATHERS = [
 
 describe("GATHER-3, GATHER-8, GATHER-9: a go with better tools", () => {
   it.each(GATHERS)("a Diamond %s: 6 energy and up to 5, in use before any pick, even with the others in the Bag", async (kind, path, body, item) => {
-    const app = createApp(() => NOW, picks(99, 0, 4));
+    const app = createApp(() => NOW, picks(99, 4));
     const { cookie, farmId } = await player(app, { [kind]: 1, [`stone-${kind}`]: 1, [`diamond-${kind}`]: 1 });
     const answer = (await (await call(app, "POST", path, cookie, body)).json()) as Record<string, unknown>;
     expect(answer.find ?? answer.catch).toEqual({ itemId: item, quantity: 5 });
@@ -66,7 +66,7 @@ describe("TOWN-7: buying a better tool", () => {
   const app = createApp(() => NOW);
   const buy = (cookie: string, body: unknown) => call(app, "POST", "/api/v1/me/rocky/purchases", cookie, body);
 
-  it("skips straight to any tier; the old one stays; the Gold goes", async () => {
+  it("skips straight to any tier; the old one stays; the Peachies goes", async () => {
     const { cookie, farmId } = await player(app, { gold: 1200, pickaxe: 1 });
     const res = await buy(cookie, { itemId: "diamond-pickaxe" });
     expect(res.status).toBe(200);
@@ -75,7 +75,7 @@ describe("TOWN-7: buying a better tool", () => {
     expect((await buy(cookie, { itemId: "stone-pickaxe" })).status).toBe(200); // a worse one, for the collection
   });
 
-  it("spending the last Gold removes its row", async () => {
+  it("spending the last Peachies removes its row", async () => {
     const { cookie, farmId } = await player(app, { gold: 100 });
     expect((await buy(cookie, { itemId: "stone-pickaxe" })).status).toBe(200);
     expect(await backpack(farmId)).toEqual({ "stone-pickaxe": 1 });
@@ -94,7 +94,7 @@ describe("TOWN-7: buying a better tool", () => {
     expect(await backpack(farmId)).toEqual(items);
   });
 
-  it("any number of the same one, and two at once never spend Gold they don't have", async () => {
+  it("any number of the same one, and two at once never spend Peachies they don't have", async () => {
     const { cookie, farmId } = await player(app, { gold: 600 });
     const results = await Promise.all(Array.from({ length: 5 }, () => buy(cookie, { itemId: "iron-pickaxe" })));
     expect(results.map((r) => r.status).sort()).toEqual([200, 200, 409, 409, 409]);

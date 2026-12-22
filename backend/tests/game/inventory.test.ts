@@ -5,9 +5,9 @@ import { ITEMS } from "../../src/shared/items";
 // Covers docs/design/items.md (pure logic), AC-1 and AC-3.
 
 describe("ITEM-1: items", () => {
-  it("lists Gold then Fishing pole (then Trout, docs/design/gathering.md, then the seasonal fish, docs/design/gathering.md)", () => {
+  it("lists Peachies then Fishing pole (then Trout, docs/design/gathering.md, then the seasonal fish, docs/design/gathering.md)", () => {
     expect(ITEMS).toEqual([
-      { id: "gold", name: "Gold" },
+      { id: "gold", name: "Peachies" },
       { id: "fishing-pole", name: "Wooden Fishing pole" },
       { id: "stone-fishing-pole", name: "Stone Fishing pole" },
       { id: "iron-fishing-pole", name: "Iron Fishing pole" },
@@ -25,6 +25,14 @@ describe("ITEM-1: items", () => {
       { id: "gold-pickaxe", name: "Gold Pickaxe" },
       { id: "diamond-pickaxe", name: "Diamond Pickaxe" },
       { id: "stone", name: "Stone" },
+      { id: "coal", name: "Coal" },
+      { id: "iron-ore", name: "Iron Ore" },
+      { id: "gold-ore", name: "Gold Ore" },
+      { id: "uncut-diamond", name: "Uncut Diamond" },
+      { id: "uncut-bloomstone", name: "Uncut Bloomstone" },
+      { id: "uncut-sunburst-ruby", name: "Uncut Sunburst Ruby" },
+      { id: "uncut-amberleaf", name: "Uncut Amberleaf" },
+      { id: "uncut-frost-sapphire", name: "Uncut Frost Sapphire" },
       { id: "bloomstone", name: "Bloomstone" },
       { id: "sunburst-ruby", name: "Sunburst Ruby" },
       { id: "amberleaf", name: "Amberleaf" },

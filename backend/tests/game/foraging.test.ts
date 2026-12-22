@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WOOD_UNTIL, forageOutcome, forageRefusal, rollForage, woodlandOf } from "../../src/game/foraging";
+import { forageRefusal, woodlandOf } from "../../src/game/foraging";
 import { WOODLANDS, woodlandFor } from "../../src/shared/woodlands";
 import { ITEMS } from "../../src/shared/items";
 import { bestTool } from "../../src/shared/tools";
@@ -45,35 +45,6 @@ describe("GATHER-1: one woodland and one discovery per season", () => {
       ["royal-acorn", "Royal Acorn"],
       ["frostcap-mushroom", "Frostcap Mushroom"],
     ]);
-  });
-});
-
-describe("GATHER-5: what a forage finds", () => {
-  const w = woodlandFor("sprong");
-  it.each([
-    [null, null],
-    [1, "oak-wood"],
-    [9, "oak-wood"],
-    [10, "fairy-truffle"],
-  ])("d10 %s finds %s", (d10, item) => {
-    expect(forageOutcome(w, d10)).toEqual(item ? { itemId: item, quantity: 1 } : null);
-  });
-
-  it("each season's discovery only in its own woodland", () => {
-    for (const wood of WOODLANDS) expect(forageOutcome(wood, 10)!.itemId).toBe(wood.discovery);
-  });
-
-  it("the dice: a d100, and on 51 or more a d10 (boundaries 50 and 51)", () => {
-    const sides: number[] = [];
-    const picks = (...values: number[]) => (n: number) => {
-      sides.push(n);
-      return values.shift()!;
-    };
-    expect(rollForage(picks(50, 0))).toEqual({ d100: 51, d10: 1 });
-    expect(rollForage(picks(49))).toEqual({ d100: 50, d10: null });
-    expect(rollForage(picks(99, 9))).toEqual({ d100: 100, d10: 10 });
-    expect(sides).toEqual([100, 10, 100, 100, 10]);
-    expect(WOOD_UNTIL).toBe(9);
   });
 });
 

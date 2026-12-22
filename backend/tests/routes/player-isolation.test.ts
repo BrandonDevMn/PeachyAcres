@@ -146,7 +146,7 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/marnie/purchases", a: "full", body: () => ({ itemId: "bone" }) },
   // docs/design/combat.md. A has no battle; B's must stay untouched.
   { method: "GET", path: "/api/v1/me/battle", a: "full" },
-  // docs/design/animals.md: building a barn spends only A's wood, stone and Gold.
+  // docs/design/animals.md: building a barn spends only A's wood, stone and Peachies.
   { method: "GET", path: "/api/v1/me/barns", a: "full" },
   { method: "POST", path: "/api/v1/me/barns", a: "full", body: () => ({ barn: 1 }) },
   // docs/design/animals.md: Daisy's shop, cows, milking and troughs touch only A's.
@@ -178,7 +178,7 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/tools/picks", a: "full", body: (_a, b) => ({ itemId: "pickaxe", toolId: `${b.farmId}-pick` }) },
   // docs/design/stages.md.
   { method: "GET", path: "/api/v1/me/stages", a: "full" },
-  // docs/design/casino.md: the casino plays with A's Gold and A's hand only.
+  // docs/design/casino.md: the casino plays with A's Peachies and A's hand only.
   { method: "POST", path: "/api/v1/me/casino/spins", a: "full" },
   { method: "GET", path: "/api/v1/me/casino/blackjack", a: "full" },
   { method: "POST", path: "/api/v1/me/casino/blackjack", a: "full" },
@@ -200,7 +200,7 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/chickens/gatherings", a: "full", body: (_a, b) => ({ chickenId: `hen-${b.farmId}` }) },
   // docs/design/player.md: renaming A's farm leaves B's alone.
   { method: "PATCH", path: "/api/v1/me/farm", a: "full", body: () => ({ name: `Renamed ${++renames}` }) },
-  // docs/design/farming.md: plots. Buying one spends only A's Gold.
+  // docs/design/farming.md: plots. Buying one spends only A's Peachies.
   { method: "GET", path: "/api/v1/me/plots", a: "full" },
   { method: "POST", path: "/api/v1/me/plots", a: "full", body: () => ({ plot: 2 }) },
   // docs/design/community.md: the Community Center and the Mailbox. B's letter must stay B's.

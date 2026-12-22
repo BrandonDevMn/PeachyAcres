@@ -82,8 +82,8 @@ describe("TOWN-6: what Rocky says", () => {
     await openTab("Sell");
     const rows = within(await screen.findByRole("list", { name: "Your rocks" })).getAllByRole("listitem");
     expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Stone ×3", "Frost Sapphire ×1"]);
-    await userEvent.click(within(rows[1]!).getByRole("button", { name: "Sell 1 for 50 Gold" }));
-    await waitFor(() => expect(onToast).toHaveBeenCalledWith({ icon: "/icons/item-gold.png", text: "+50 Gold" }));
+    await userEvent.click(within(rows[1]!).getByRole("button", { name: "Sell 1 for 50 Peachies" }));
+    await waitFor(() => expect(onToast).toHaveBeenCalledWith({ icon: "/icons/item-gold.png", text: "+50 Peachies" }));
     expect(screen.getByTestId("merchant-says")).toHaveTextContent("Never take a good rock for granite!");
   });
 });

@@ -41,7 +41,7 @@ function server(fake: Fake = {}) {
     }
     if (url === "/api/v1/me/plots" && init?.method === "POST") {
       if (fake.buy === "fail") return Promise.reject(new Error("down"));
-      if (fake.buy === "409") return Response.json({ error: { code: "not_enough_gold", message: "You need 250 Gold." } }, { status: 409 });
+      if (fake.buy === "409") return Response.json({ error: { code: "not_enough_gold", message: "You need 250 Peachies." } }, { status: 409 });
       gold -= price();
       plots = [...plots, counts({ plot: plots.length + 1 })];
       return Response.json({ plots, nextPrice: price(), items: gold ? [{ itemId: "gold", quantity: gold }] : [] }, { status: 201 });
@@ -105,7 +105,7 @@ describe("FARMUI-10 FARMUI-11 FARMUI-12 FARMUI-13 FARMUI-14 FARMUI-15 FARMUI-16 
 });
 
 describe("FARMUI-2, FARM-2: buying a plot", () => {
-  it("a confirm first; then the Gold goes, a toast, and the next costs double", async () => {
+  it("a confirm first; then the Peachies goes, a toast, and the next costs double", async () => {
     server({ gold: 300 });
     const items = vi.fn();
     const toast = vi.fn();
@@ -113,15 +113,15 @@ describe("FARMUI-2, FARM-2: buying a plot", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Walking out to the fields…");
     const buyRow = within(await screen.findByRole("list", { name: "Buy land" })).getByRole("button");
     expect(buyRow).toHaveTextContent("Buy Plot 2");
-    expect(buyRow).toHaveTextContent("250 Gold");
+    expect(buyRow).toHaveTextContent("250 Peachies");
     expect(buyRow.querySelector("img")?.getAttribute("src")).toBe("/icons/field-sprout.png");
 
     await userEvent.click(buyRow);
     const sheet = screen.getByRole("dialog", { name: "Buy Plot 2?" });
-    expect(sheet).toHaveTextContent("Buy Plot 2 for 250 Gold?");
+    expect(sheet).toHaveTextContent("Buy Plot 2 for 250 Peachies?");
     await userEvent.click(within(sheet).getByRole("button", { name: "Buy" }));
     await waitFor(() => expect(within(screen.getByLabelText("Your plots")).getByRole("region", { name: "Plot 2" })).toBeInTheDocument());
-    expect(toast).toHaveBeenCalledWith({ icon: "/icons/item-gold.png", text: "−250 Gold" });
+    expect(toast).toHaveBeenCalledWith({ icon: "/icons/item-gold.png", text: "−250 Peachies" });
     expect(items).toHaveBeenCalledWith([{ itemId: "gold", quantity: 50 }]);
     expect(within(screen.getByRole("list", { name: "Buy land" })).getByRole("button")).toHaveTextContent("Buy Plot 3");
   });
@@ -138,18 +138,18 @@ describe("FARMUI-2, FARM-2: buying a plot", () => {
     await waitFor(() => expect(calls.filter((c) => c.body)).toEqual([{ url: "/api/v1/me/plots", body: { plot: 2 } }]));
   });
 
-  it("greyed out with too little Gold", async () => {
+  it("greyed out with too little Peachies", async () => {
     server({ gold: 249 });
     render(<PlotsScreen gold={249} onOpen={() => {}} onOffline={() => {}} />);
     const row = within(await screen.findByRole("list", { name: "Buy land" })).getByRole("button");
     expect(row).toBeDisabled();
-    expect(row).toHaveTextContent("You need 250 Gold");
+    expect(row).toHaveTextContent("You need 250 Peachies");
   });
 
   it("prices past a thousand read with a comma", async () => {
     server({ plots: [1, 2, 3, 4].map((plot) => counts({ plot })) });
     render(<PlotsScreen gold={null} onOpen={() => {}} onOffline={() => {}} />);
-    expect(within(await screen.findByRole("list", { name: "Buy land" })).getByRole("button")).toHaveTextContent("2,000 Gold");
+    expect(within(await screen.findByRole("list", { name: "Buy land" })).getByRole("button")).toHaveTextContent("2,000 Peachies");
   });
 
   it("a refusal shows the server's words; failures go offline", async () => {
@@ -157,7 +157,7 @@ describe("FARMUI-2, FARM-2: buying a plot", () => {
     const first = render(<PlotsScreen gold={300} onOpen={() => {}} onOffline={() => {}} />);
     await userEvent.click(within(await first.findByRole("list", { name: "Buy land" })).getByRole("button"));
     await userEvent.click(first.getByRole("button", { name: "Buy" }));
-    expect(await first.findByText("You need 250 Gold.")).toBeInTheDocument();
+    expect(await first.findByText("You need 250 Peachies.")).toBeInTheDocument();
     first.unmount();
 
     const offline = vi.fn();

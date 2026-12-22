@@ -1,8 +1,8 @@
 import type { InventoryItem, ItemId } from "@shared/items";
 import type { Pond } from "@shared/ponds";
-import type { Battle, PlayerStats, SkillId, StageAt } from "@shared/types";
+import type { Battle, PlayerStats, StageAt, StageSkill } from "@shared/types";
 import type { GatherTool } from "@shared/tools";
-import type { Tunnel } from "@shared/tunnels";
+import { TUNNELS, type Tunnel } from "@shared/tunnels";
 import type { Woodland } from "@shared/woodlands";
 import { castLine, forage, swingPick } from "./api";
 import type { AnimIcon, Scene } from "./icons";
@@ -13,14 +13,17 @@ import type { Page } from "./menus";
 
 /** What one go at an activity came to. */
 export type ActResult =
-  | { kind: "done"; found: InventoryItem | null; stats: PlayerStats }
+  | { kind: "done"; finds: InventoryItem[]; stats: PlayerStats }
   | { kind: "battle"; battle: Battle; stats: PlayerStats } // docs/design/combat.md: a d20 of 1
   | { kind: "refused"; message: string };
 
+/** GATHER-5: everything a go found; a server from before the dice sends only the one. */
+const findsOf = (finds: InventoryItem[] | undefined, only: InventoryItem | null): InventoryItem[] => finds ?? (only ? [only] : []);
+
 export interface Activity {
   /** The skill it trains (docs/design/skills.md). */
-  skill: SkillId;
-  /** The place's name and its two scene frames. */
+  skill: StageSkill;
+  /** The place's name and its scene, behind the character (ACT-1). */
   place: { id: string; name: string };
   scenes: [Scene, Scene];
   /** The tool the player must carry, any tier (GATHER-8), and what it is called in general. */
@@ -68,7 +71,7 @@ export function fishingAt(pond: Pond): Activity {
       return answer.kind === "cast"
         ? answer.result.battle
           ? { kind: "battle", battle: answer.result.battle, stats: answer.result.stats }
-          : { kind: "done", found: answer.result.catch, stats: answer.result.stats }
+          : { kind: "done", finds: findsOf(answer.result.finds, answer.result.catch), stats: answer.result.stats }
         : { kind: "refused", message: answer.message };
     },
   };
@@ -81,9 +84,9 @@ export function miningAt(tunnel: Tunnel): Activity {
     scenes: [`${tunnel.id}-1`, `${tunnel.id}-2`],
     tool: "pickaxe",
     toolName: "Pickaxe",
-    seasonal: tunnel.jewel,
-    bag: ["stone", "bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire"],
-    bagWord: "stone and jewels",
+    seasonal: tunnel.uncut,
+    bag: ["stone", "coal", "iron-ore", "gold-ore", "uncut-diamond", ...TUNNELS.flatMap((t) => [t.uncut, t.jewel])],
+    bagWord: "stone, ores and jewels",
     giver: { page: "rocky", label: "Visit Rocky" },
     frames: ["swing-1", "swing-2", "swing-3", "swing-4"],
     button: "Swing your pickaxe",
@@ -98,7 +101,7 @@ export function miningAt(tunnel: Tunnel): Activity {
       return answer.kind === "swing"
         ? answer.result.battle
           ? { kind: "battle", battle: answer.result.battle, stats: answer.result.stats }
-          : { kind: "done", found: answer.result.find, stats: answer.result.stats }
+          : { kind: "done", finds: findsOf(answer.result.finds, answer.result.find), stats: answer.result.stats }
         : { kind: "refused", message: answer.message };
     },
   };
@@ -128,7 +131,7 @@ export function foragingAt(woodland: Woodland): Activity {
       return answer.kind === "forage"
         ? answer.result.battle
           ? { kind: "battle", battle: answer.result.battle, stats: answer.result.stats }
-          : { kind: "done", found: answer.result.find, stats: answer.result.stats }
+          : { kind: "done", finds: findsOf(answer.result.finds, answer.result.find), stats: answer.result.stats }
         : { kind: "refused", message: answer.message };
     },
   };

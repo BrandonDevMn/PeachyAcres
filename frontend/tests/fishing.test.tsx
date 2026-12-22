@@ -114,8 +114,8 @@ describe("ACT-1, ACT-2: the pond screen", () => {
     fakeServer();
     await atPond();
     const main = screen.getByRole("main");
-    const pond = screen.getByTestId("location-banner");
-    expect(pond.className).toContain("h-[120px]"); // ACT-1: a banner
+    const pond = screen.getByTestId("activity-stage");
+    expect(screen.queryByTestId("location-banner")).not.toBeInTheDocument(); // ACT-1: the stage is in its place
     expect(within(pond).getByRole("img", { name: "Puddlewick Pond" })).toHaveAttribute("src", "/scenes/puddlewick-pond-1.png");
     expect(screen.queryByTestId("scene-frame-2")).not.toBeInTheDocument();
     expect(pond.compareDocumentPosition(fishButton())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
@@ -266,7 +266,7 @@ describe("ITEM-1: the trout in the inventory", () => {
     expect(ITEMS.map((i) => i.id)).toEqual([
       "gold", "fishing-pole", "stone-fishing-pole", "iron-fishing-pole", "gold-fishing-pole", "diamond-fishing-pole", "trout", "bloom-bass", "sunburn-trout", "pumpkin-perch", "frostbite-flounder",
       // docs/design/gathering.md.
-      "pickaxe", "stone-pickaxe", "iron-pickaxe", "gold-pickaxe", "diamond-pickaxe", "stone", "bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire",
+      "pickaxe", "stone-pickaxe", "iron-pickaxe", "gold-pickaxe", "diamond-pickaxe", "stone", "coal", "iron-ore", "gold-ore", "uncut-diamond", "uncut-bloomstone", "uncut-sunburst-ruby", "uncut-amberleaf", "uncut-frost-sapphire", "bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire",
       // docs/design/farming.md.
       "watering-can", "stone-watering-can", "iron-watering-can", "gold-watering-can", "diamond-watering-can", "strawberry-seeds", "peach-seeds", "pumpkin-seeds", "strawberry", "peach", "pumpkin",
       // docs/design/gathering.md.

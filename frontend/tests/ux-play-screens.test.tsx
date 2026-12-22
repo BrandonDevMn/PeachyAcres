@@ -47,8 +47,8 @@ function pond(energy = 100, extra: { onGo?: (p: string) => void; onToast?: (t: u
   render(<ActivityScreen activity={fishingAt(pondFor("sprong"))} stats={stats(energy)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} {...extra} />);
 }
 
-describe("ACT-1: the cast plays below the static scene", () => {
-  it("in a separate activity stage", async () => {
+describe("ACT-1: the cast plays in front of the place's scene", () => {
+  it("in the activity stage", async () => {
     reduceMotion(false);
     activityServer([POLE]);
     pond();
@@ -105,15 +105,15 @@ describe("ACT-5: what you carry", () => {
     await waitFor(() => expect(carry).toHaveTextContent("In your bag: 4 fish"));
   });
 
-  it("a first catch of a new kind joins the bag; mining counts stone and jewels", async () => {
+  it("a first catch of a new kind joins the bag; mining counts stone, ores and jewels", async () => {
     reduceMotion(true);
     activityServer([{ itemId: "pickaxe", quantity: 1 }], { itemId: "stone", quantity: 1 });
     render(<ActivityScreen activity={miningAt(tunnelFor("sprong"))} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
     const carry = screen.getByTestId("carry");
     await waitFor(() => expect(carry).toHaveTextContent("Tool: Wooden Pickaxe"));
-    expect(carry).toHaveTextContent("In your bag: 0 stone and jewels");
+    expect(carry).toHaveTextContent("In your bag: 0 stone, ores and jewels");
     await userEvent.click(screen.getByRole("button", { name: /Swing your pickaxe/ }));
-    await waitFor(() => expect(carry).toHaveTextContent("In your bag: 1 stone and jewels"));
+    await waitFor(() => expect(carry).toHaveTextContent("In your bag: 1 stone, ores and jewels"));
   });
 
   it("shows Tool: none without one", async () => {

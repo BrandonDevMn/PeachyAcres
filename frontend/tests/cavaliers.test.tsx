@@ -36,7 +36,7 @@ function server(answers: Answers) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("DOG-1: Walter builds kennels", () => {
-  it("a Kennel card with his words, 50 Oak Wood, 50 Stone and 50 Gold, a confirm, then his built line", async () => {
+  it("a Kennel card with his words, 50 Oak Wood, 50 Stone and 50 Peachies, a confirm, then his built line", async () => {
     let built = false;
     server({
       "GET /api/v1/me/barns": () => Response.json({ barns: [], nextCost: { "oak-wood": 100, stone: 100, gold: 100 } }),
@@ -55,9 +55,9 @@ describe("DOG-1: Walter builds kennels", () => {
     const card = (await screen.findByRole("heading", { name: "Build Kennel 1" })).closest("section")!;
     expect(card).toHaveTextContent(DOGS_SAY.walterShop);
     expect(card).toHaveTextContent("4 dogs and a feeding trough");
-    expect(within(card).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["50 Oak WoodYou have 60", "50 StoneYou have 50", "50 GoldYou have 70"]);
+    expect(within(card).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["50 Oak WoodYou have 60", "50 StoneYou have 50", "50 PeachiesYou have 70"]);
     await userEvent.click(within(card).getByRole("button", { name: "Build Kennel 1" }));
-    expect(screen.getByRole("dialog")).toHaveTextContent("Build Kennel 1 for 50 Oak Wood, 50 Stone and 50 Gold?");
+    expect(screen.getByRole("dialog")).toHaveTextContent("Build Kennel 1 for 50 Oak Wood, 50 Stone and 50 Peachies?");
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Build" }));
     await waitFor(() => expect(screen.getByTestId("merchant-says")).toHaveTextContent(DOGS_SAY.walterBuilt));
     expect(toast).toHaveBeenCalledWith({ icon: "/icons/menu-kennels.png", text: "Kennel 1 built" });
@@ -94,14 +94,14 @@ describe("DOG-2: Daisy sells Cavaliers", () => {
     expect(screen.getByRole("button", { name: "Buy a Cavalier" })).toBeDisabled(); // the kennel is full now
   });
 
-  it("no open spot or not enough Gold: greyed with why; a refusal shows the server's words", async () => {
+  it("no open spot or not enough Peachies: greyed with why; a refusal shows the server's words", async () => {
     server({ "GET /api/v1/me/dogs": () => Response.json(kennel([...three, dog()])), "GET /api/v1/me/inventory": () => Response.json({ items: [{ itemId: "gold", quantity: 900 }] }) });
     const a = render(<DogShop onOffline={() => {}} />);
     expect(await screen.findByTestId("dog-says")).toHaveTextContent(DOGS_SAY.noBed);
     a.unmount();
     server({ "GET /api/v1/me/dogs": () => Response.json(kennel([null])), "GET /api/v1/me/inventory": () => Response.json({ items: [] }) });
     const b = render(<DogShop onOffline={() => {}} />);
-    expect(await screen.findByTestId("dog-says")).toHaveTextContent("You need 200 Gold");
+    expect(await screen.findByTestId("dog-says")).toHaveTextContent("You need 200 Peachies");
     b.unmount();
     server({
       "GET /api/v1/me/dogs": () => Response.json(kennel([null])),
@@ -339,7 +339,7 @@ describe("DOG-7: buying a Cavalier asks first", () => {
     render(<DogShop onOffline={() => {}} />);
     await userEvent.click(await screen.findByRole("button", { name: "Buy a Cavalier" }));
     const sheet = await screen.findByRole("dialog");
-    expect(sheet).toHaveTextContent("Buy a Blenheim Cavalier for 200 Gold?");
+    expect(sheet).toHaveTextContent("Buy a Blenheim Cavalier for 200 Peachies?");
     await userEvent.click(within(sheet).getByRole("button", { name: "Not now" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(posts).toEqual([]);

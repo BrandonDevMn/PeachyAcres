@@ -1,3 +1,4 @@
+import { peachies } from "../shared/money";
 import { and, eq } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
@@ -420,8 +421,8 @@ export function plotRoutes() {
   });
 
   // Rule 2: buy the next plot. The request names it, so a repeated tap can't buy two. The plot
-  // and the Gold go in one batch: the plot first (only with the Gold there and the count still
-  // one less), then the Gold, only if this request's mark is on the character.
+  // and the Peachies go in one batch: the plot first (only with the Peachies there and the count still
+  // one less), then the Peachies, only if this request's mark is on the character.
   routes.post("/", async (c) => {
     let input: { plot?: unknown };
     try {
@@ -444,7 +445,7 @@ export function plotRoutes() {
         `update characters set plots = ?3, plots_mark = ?2 where farm_id = ?1 and plots = ?3 - 1
            and exists (select 1 from inventory where farm_id = ?1 and item_id = 'gold' and quantity >= ?4)`,
       ).bind(farmId, mark, plot, price),
-      // The last Gold's row is deleted before subtracting (the inventory never holds a 0).
+      // The last Peachies' row is deleted before subtracting (the inventory never holds a 0).
       c.env.DB.prepare(`delete from inventory where farm_id = ?1 and item_id = 'gold' and quantity = ?3 and ${bought}`).bind(farmId, mark, price),
       c.env.DB.prepare(`update inventory set quantity = quantity - ?3 where farm_id = ?1 and item_id = 'gold' and quantity > ?3 and ${bought}`).bind(
         farmId,
@@ -456,7 +457,7 @@ export function plotRoutes() {
       const now = await getDb(c.env.DB).query.characters.findFirst({ where: eq(characters.farmId, farmId) });
       return now!.plots >= plot
         ? apiError(c, 409, "already_have", `You already have Plot ${plot}.`)
-        : apiError(c, 409, "not_enough_gold", `You need ${price.toLocaleString("en-US")} Gold.`);
+        : apiError(c, 409, "not_enough_gold", `You need ${peachies(price)}.`);
     }
     const body: PlotPurchaseResponse = { ...(await plotsView(c, farmId))!, items: await backpack(c, farmId) };
     return c.json(body, 201);

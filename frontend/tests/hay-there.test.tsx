@@ -190,11 +190,11 @@ describe("HAY-1, HAY-5, HAY-6: the screen", () => {
     fireEvent.pointerDown(screen.getByRole("button", { name: "Flap" }));
   };
 
-  it("a run that wins: two calls, the Gold, plain words", async () => {
+  it("a run that wins: two calls, the Peachies, plain words", async () => {
     const calls = server({ [START]: started, [LAND]: paid(2) });
     const p = props();
     render(<HayThereScreen {...p} />);
-    expect(says()).toHaveTextContent("Every 10 you pass wins 1 Gold.");
+    expect(says()).toHaveTextContent("Every 10 you pass wins 1 Peachy.");
     fireEvent.pointerDown(screen.getByRole("button", { name: "Flap" })); // nothing to fly yet
     crashAfter(24);
     await takeOff();
@@ -205,10 +205,10 @@ describe("HAY-1, HAY-5, HAY-6: the screen", () => {
     frame(10);
     expect(readPhone(landingKey("Wren"))).toEqual({ id: "r1", bales: 10 }); // kept even if the app is closed now
     frame(20);
-    await waitFor(() => expect(says()).toHaveTextContent("You passed 24 bales and won 2 Gold."));
+    await waitFor(() => expect(says()).toHaveTextContent("You passed 24 bales and won 2 Peachies."));
     expect(calls).toEqual([START, `${LAND} {"runId":"r1","bales":24}`]);
     expect(p.onItems).toHaveBeenCalledWith([{ itemId: "gold", quantity: 2 }]);
-    expect(p.onToast).toHaveBeenCalledWith({ icon: "/icons/item-gold.png", text: "+2 Gold" });
+    expect(p.onToast).toHaveBeenCalledWith({ icon: "/icons/item-gold.png", text: "+2 Peachies" });
     expect(readPhone(landingKey("Wren"))).toBeNull();
     await waitFor(() => expect(screen.getByRole("button", { name: /^Fly again/ })).toBeEnabled());
   });
@@ -227,7 +227,7 @@ describe("HAY-1, HAY-5, HAY-6: the screen", () => {
     expect(screen.queryByTestId("hay-says")).not.toBeInTheDocument(); // she tumbles first
     fireEvent.pointerDown(screen.getByRole("button", { name: "Flap" }));
     frame(4);
-    await waitFor(() => expect(says()).toHaveTextContent("You passed 1 bale. Every 10 wins 1 Gold."));
+    await waitFor(() => expect(says()).toHaveTextContent("You passed 1 bale. Every 10 wins 1 Peachy."));
     expect(fly()).toBeDisabled();
     await waitFor(() => expect(fly()).toBeEnabled(), { timeout: BREATHER_MS + 1000 });
     expect(calls).toEqual([START]);
@@ -249,7 +249,7 @@ describe("HAY-1, HAY-5, HAY-6: the screen", () => {
     frame(13);
     vi.spyOn(document, "hidden", "get").mockReturnValue(true);
     act(() => void document.dispatchEvent(new Event("visibilitychange")));
-    await waitFor(() => expect(says()).toHaveTextContent("won 1 Gold."));
+    await waitFor(() => expect(says()).toHaveTextContent("won 1 Peachy."));
     expect(p.onItems).toHaveBeenCalledTimes(2);
   });
 

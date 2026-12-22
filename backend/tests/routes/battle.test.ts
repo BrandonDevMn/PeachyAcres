@@ -173,7 +173,7 @@ describe("COMBAT-5, COMBAT-6, COMBAT-8, COMBAT-9, COMBAT-10: fighting to the end
     expect(await (await call(app, "GET", "/api/v1/me/battle", cookie)).json()).toEqual({ battle: null });
   });
 
-  it("losing: 1 health and 0 energy; Gold and items kept", async () => {
+  it("losing: 1 health and 0 energy; Peachies and items kept", async () => {
     // Start, attack 2 (raw 0), hit back 2 (raw 1) on 2 health.
     const app = arena(0, 0, 1);
     const { cookie, farmId } = await fighter(app, { health: 2 });

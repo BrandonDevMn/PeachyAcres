@@ -6,7 +6,7 @@ import type { Month } from "../shared/types";
 
 // The town's shops, docs/design/town.md. Pure: no I/O. The numbers are balance.shops.
 
-/** What each pays per item, in Gold. The server's prices are the only ones. */
+/** What each pays per item, in Peachies. The server's prices are the only ones. */
 export const MERCHANTS = balance.shops.buys satisfies Record<string, Partial<Record<ItemId, number>>>;
 export type MerchantId = keyof typeof MERCHANTS;
 

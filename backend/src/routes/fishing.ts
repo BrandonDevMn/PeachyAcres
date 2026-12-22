@@ -5,8 +5,8 @@ import { getDb } from "../db/client";
 import { characters } from "../db/schema";
 import { dateOf } from "../game/calendar";
 import type { RandomInt } from "../game/character";
-import { castOutcome, castRefusal, pondOf, rollCast } from "../game/fishing";
-import { rollAmount } from "../game/tools";
+import { castRefusal, pondOf } from "../game/fishing";
+import { rollGo } from "../game/gather";
 import { pickOne } from "../shared/tools";
 import { toolInUse, toolsAfter } from "./tools";
 import { toStats } from "../game/stats";
@@ -60,23 +60,22 @@ export function fishingRoutes(randomInt: RandomInt, battleInt: RandomInt = () =>
     if (played instanceof Response) return played;
 
     const before = await totalXp(c, farmId, "fishing"); // docs/design/skills.md
-    const { d100, d6, pondFish } = rollCast(randomInt, c.get("realMonth"), levelOf(before), pole.bonus - played.harder); // STAGE-6
-    const amount = () => rollAmount(randomInt, pole); // GATHER-9
-    const caught = castOutcome(pond, pondFish, amount);
+    const { d100, finds } = rollGo(randomInt, { gather: "fishing", seasonal: pond.fish, at: played.at, harder: played.harder, month: c.get("realMonth"), level: levelOf(before), tool: pole });
     // COMBAT-1: only a go that finds nothing can meet a monster (the energy is spent once).
-    const started = caught ? null : await maybeStartBattle(c, farmId, "fishing", pond.id, pole, battleInt, now);
+    const started = finds.length > 0 ? null : await maybeStartBattle(c, farmId, "fishing", pond.id, pole, battleInt, now);
     if (started instanceof Response) return started;
-    if (started) return c.json({ roll: 0, d6: null, catch: null, stats: started.stats, battle: started.battle, ...(await progressAfter(c, farmId, "fishing", before)), ...(await toolsAfter(c, farmId, pole)) } satisfies CastResponse);
+    if (started) return c.json({ roll: 0, d6: null, catch: null, finds: [], stats: started.stats, battle: started.battle, ...(await progressAfter(c, farmId, "fishing", before)), ...(await toolsAfter(c, farmId, pole)) } satisfies CastResponse);
 
     // Rule 3.2: the catch and the energy are saved together (see energy-action.ts).
-    const updated = await spendEnergyAndAdd(c, farmId, pole, caught, "fishing", played.counts);
+    const updated = await spendEnergyAndAdd(c, farmId, pole, finds, "fishing", played.counts);
     // Another cast took the last energy between the check and now.
     if (!updated) return apiError(c, 409, "too_tired", tooTiredToFish(pole.energyPerGo));
 
     const body: CastResponse = {
       roll: d100,
-      d6,
-      catch: caught,
+      d6: null,
+      catch: finds[0] ?? null,
+      finds,
       stats: toStats(statColumns(updated), c.get("realMonth")),
       ...(await progressAfter(c, farmId, "fishing", before)), ...(await toolsAfter(c, farmId, pole)), // docs/design/skills.md
       ...stageAfter("fishing", updated), // docs/design/stages.md

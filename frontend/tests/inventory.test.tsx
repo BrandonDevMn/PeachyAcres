@@ -58,11 +58,11 @@ describe("BAG-1: the Bag page", () => {
 });
 
 describe("BAG-2: the grid", () => {
-  it("shows Fishing pole with 1, with its icon and name, from the server (Gold is in the HUD)", async () => {
+  it("shows Fishing pole with 1, with its icon and name, from the server (Peachies is in the HUD)", async () => {
     const fetchMock = await inInventory();
     const grid = await screen.findByRole("list", { name: "Your items" });
     const tiles = within(grid).getAllByRole("listitem");
-    // BAG-2: Gold shows in the footer, not as a tile; tiles open a sheet.
+    // BAG-2: Peachies shows in the footer, not as a tile; tiles open a sheet.
     expect(tiles.map((t) => t.textContent)).toEqual(["1Wooden Fishing pole"]);
     expect(tiles.map((t) => t.querySelector("img")?.getAttribute("src"))).toEqual(["/icons/item-fishing-pole.png"]);
     expect(grid.className).toContain("grid-cols-3");

@@ -24,7 +24,7 @@ async function monthOf(c: Context<AuthEnv>) {
 }
 const NAMES: Record<MerchantId, string> = { gill: "Gill", rocky: "Rocky", petunia: "Petunia", walter: "Walter", marnie: "Marnie", daisy: "Daisy" };
 
-/** Takes the Gold if they have it; the last Gold's row is deleted (the inventory never holds a 0). */
+/** Takes the Peachies if they have it; the last Peachies' row is deleted (the inventory never holds a 0). */
 const payGold = (c: Context<AuthEnv>, farmId: string, cost: number) => [
   c.env.DB.prepare("delete from inventory where farm_id = ?1 and item_id = 'gold' and quantity = ?2").bind(farmId, cost),
   c.env.DB.prepare("update inventory set quantity = quantity - ?2 where farm_id = ?1 and item_id = 'gold' and quantity > ?2").bind(farmId, cost),
@@ -57,7 +57,7 @@ export function merchantRoutes(merchant: MerchantId) {
     const farmId = c.get("farmId");
     const gold = quantity * price;
 
-    // Rule 3: the fish go and the Gold comes in one transaction. Every statement carries the same
+    // Rule 3: the fish go and the Peachies come in one transaction. Every statement carries the same
     // "has at least N" condition (read before anything changes), so either all happen or none,
     // and two sales at once can never sell more than the player has. The inventory never holds a
     // 0, so selling the last ones deletes the row.
@@ -89,7 +89,7 @@ export function merchantRoutes(merchant: MerchantId) {
 
   // TOWN-4: a starter tool, free, only if the player has no tool of its kind. One statement: it adds the
   // tool only if there is none, so two requests at once never give two.
-  // docs/design/town.md: anything else in stock costs Gold, taken in the same batch as the items are added.
+  // docs/design/town.md: anything else in stock costs Peachies, taken in the same batch as the items are added.
   routes.post("/purchases", async (c) => {
     let input: { itemId?: unknown; quantity?: unknown };
     try {
@@ -116,8 +116,8 @@ export function merchantRoutes(merchant: MerchantId) {
         .run();
       if (!added.meta.changes) return apiError(c, 409, "already_have", "You already have one.");
     } else {
-      // Every statement carries the same "has the Gold" condition, read before anything changes;
-      // the last Gold's row is deleted (the inventory never holds a 0).
+      // Every statement carries the same "has the Peachies" condition, read before anything changes;
+      // the last Peachies' row is deleted (the inventory never holds a 0).
       const cost = price * quantity;
       const [added] = await c.env.DB.batch([
         c.env.DB.prepare(
@@ -127,7 +127,7 @@ export function merchantRoutes(merchant: MerchantId) {
         ).bind(farmId, itemId, quantity, cost),
         ...payGold(c, farmId, cost),
       ]);
-      if (!added!.meta.changes) return apiError(c, 409, "not_enough_gold", "Not enough Gold.");
+      if (!added!.meta.changes) return apiError(c, 409, "not_enough_gold", "Not enough Peachies.");
     }
     await pickIfFirst(c, farmId, itemId); // SKILL-13
     const rows = await getDb(c.env.DB)

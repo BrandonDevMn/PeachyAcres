@@ -84,12 +84,12 @@ describe("STAGE-2: ten catches", () => {
 /** This farm's catches this season in one activity. */
 const reach = (farmId: string, skill: string, catches: number, season = 0) => env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, ?, ?, ?)").bind(farmId, skill, season, catches).run();
 
-describe("STAGE-3: a stage changes only the chance", () => {
-  it("a high stage finds and costs the same", async () => {
+describe("STAGE-3: a stage changes the chance and the dice, nothing else", () => {
+  it("a high stage costs the same and still finds the main item", async () => {
     const low = await gatherer();
     const high = await gatherer();
     await reach(high.farmId, "fishing", 555);
-    const strip = ({ stage: _stage, tools: _tools, ...rest }: Record<string, unknown>) => rest;
+    const strip = ({ stage: _stage, tools: _tools, finds: _finds, ...rest }: Record<string, unknown>) => rest;
     expect(strip(await go(lucky, high.cookie, "fishing"))).toEqual(strip(await go(lucky, low.cookie, "fishing")));
   });
 });

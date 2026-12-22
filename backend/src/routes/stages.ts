@@ -5,7 +5,7 @@ import { STAGE_SKILLS, compareStages, seasonOf, stageAtOf, stageGain, stageView 
 import { apiError } from "../http/errors";
 import { balance } from "../shared/balance";
 import { harderBy } from "../shared/chance";
-import type { StageGain, StageSkill, StagesResponse } from "../shared/types";
+import type { StageAt, StageGain, StageSkill, StagesResponse } from "../shared/types";
 
 // Gathering stages, docs/design/stages.md. GET /api/v1/me/stages, and the catch each gather adds in
 // its own D1 batch (energy-action.ts).
@@ -26,16 +26,17 @@ export const stageAfter = (skill: StageSkill, row: Record<string, number>): { st
 
 /**
  * STAGE-6 to STAGE-8: the stage a gather is played at (`asked`, or the furthest when a page sends none):
- * the points it takes off the chance, and whether a find there is a catch. A Response is the refusal.
+ * where it is, the points it takes off the chance, and whether a find there is a catch. A Response is the refusal.
  */
-export async function stagePlayed(c: Context<AuthEnv>, farmId: string, skill: StageSkill, dayCount: number, asked: unknown): Promise<{ harder: number; counts: boolean } | Response> {
+export async function stagePlayed(c: Context<AuthEnv>, farmId: string, skill: StageSkill, dayCount: number, asked: unknown): Promise<{ at: StageAt; harder: number; counts: boolean } | Response> {
   const at = asked === undefined ? undefined : stageAtOf(asked);
   if (at === null) return apiError(c, 400, "bad_request", "Bad request");
   const row = await c.env.DB.prepare("select catches from stages where farm_id = ? and skill = ? and season = ?").bind(farmId, skill, seasonOf(dayCount)).first<{ catches: number }>();
   const furthest = stageView(skill, row?.catches ?? 0);
   const ahead = at ? compareStages(at, furthest) : 0;
   if (ahead > 0) return apiError(c, 409, "stage_locked", "You haven't reached that stage yet.");
-  return { harder: harderBy(at ?? furthest), counts: ahead === 0 };
+  const { world, stage } = at ?? furthest;
+  return { at: { world, stage }, harder: harderBy({ world, stage }), counts: ahead === 0 };
 }
 
 export function stageRoutes() {

@@ -33,7 +33,7 @@ const wallet = async (farmId: string) => {
 };
 
 describe("CASINO-1, CASINO-2, CASINO-3: slots", () => {
-  it("a win: three of a kind, 3 Gold back (net +1), 5 energy", async () => {
+  it("a win: three of a kind, 3 Peachies back (net +1), 5 energy", async () => {
     const app = createApp(() => NOW, picks(50, 1));
     const { cookie, farmId } = await gambler();
     const res = await call(app, "POST", SPIN, cookie);
@@ -45,7 +45,7 @@ describe("CASINO-1, CASINO-2, CASINO-3: slots", () => {
     expect(await wallet(farmId)).toEqual({ gold: 11, energy: 95 });
   });
 
-  it("a loss takes 2 Gold; the last 2 Gold leave no empty row", async () => {
+  it("a loss takes 2 Peachies; the last 2 Peachies leave no empty row", async () => {
     const app = createApp(() => NOW, picks(49, 0, 1, 2));
     const { cookie, farmId } = await gambler({ gold: 2 });
     const body = await json(await call(app, "POST", SPIN, cookie));
@@ -54,10 +54,10 @@ describe("CASINO-1, CASINO-2, CASINO-3: slots", () => {
     expect(await env.DB.prepare("select count(*) as n from inventory where farm_id = ? and item_id = 'gold'").bind(farmId).first<{ n: number }>()).toEqual({ n: 0 });
   });
 
-  it("refused without 2 Gold or 5 energy, and nothing is taken", async () => {
+  it("refused without 2 Peachies or 5 energy, and nothing is taken", async () => {
     const app = createApp(() => NOW, picks(50, 1));
     const broke = await gambler({ gold: 1 });
-    expect(await json(await call(app, "POST", SPIN, broke.cookie))).toEqual({ error: { code: "no_gold", message: "You need 2 Gold to play." } });
+    expect(await json(await call(app, "POST", SPIN, broke.cookie))).toEqual({ error: { code: "no_gold", message: "You need 2 Peachies to play." } });
     expect(await wallet(broke.farmId)).toEqual({ gold: 1, energy: 100 });
     const tired = await gambler({ energy: 4 });
     expect(await json(await call(app, "POST", SPIN, tired.cookie))).toEqual({ error: { code: "too_tired", message: "You need 5 energy to play." } });
@@ -66,7 +66,7 @@ describe("CASINO-1, CASINO-2, CASINO-3: slots", () => {
     expect((await call(app, "POST", SPIN, nobody)).status).toBe(404);
   });
 
-  it("two spins at once with Gold for one: one plays, one is refused", async () => {
+  it("two spins at once with Peachies for one: one plays, one is refused", async () => {
     const app = createApp(() => NOW, picks(49, 0, 1, 2));
     const { cookie, farmId } = await gambler({ gold: 3 });
     const results = await Promise.all([call(app, "POST", SPIN, cookie), call(app, "POST", SPIN, cookie)]);
@@ -80,7 +80,7 @@ describe("CASINO-9, CASINO-12, CASINO-13: solitaire", () => {
   const WIN = "/api/v1/me/casino/solitaire/wins";
   const app = createApp(() => NOW);
 
-  it("free but for 5 energy; a win pays 10 Gold", async () => {
+  it("free but for 5 energy; a win pays 10 Peachies", async () => {
     const { cookie, farmId } = await gambler({ gold: 0 });
     const res = await call(app, "POST", START, cookie);
     expect(res.status).toBe(201);

@@ -1,3 +1,4 @@
+import { nameFor } from "../shared/items";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { type AuthEnv, randomToken } from "../auth/session";
@@ -5,7 +6,7 @@ import { RECIPES, WORKBENCH_COST, missingFor, partsOf, recipeFor } from "../game
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import type { CraftCost, CraftResponse, WorkbenchBuildResponse, WorkbenchResponse } from "../shared/types";
-import { NAMES, backpack, take } from "./barns";
+import { backpack, take } from "./barns";
 import { statColumns } from "./energy-action";
 import { pickIfFirst, toolsAfter } from "./tools";
 
@@ -22,11 +23,11 @@ const hasAll = (cost: CraftCost) => partsOf(cost).map(([id, n]) => `exists (sele
 /** Take all of a cost, only if this request's mark is there. */
 const takeAll = (c: Context<AuthEnv>, farmId: string, mark: string, cost: CraftCost, when: string) => partsOf(cost).flatMap(([id, n]) => take(c, farmId, mark, id, n, when));
 
-/** "You need 3 more Stone, 1 more Gold.", or null with enough. */
+/** "You need 3 more Stone, 1 more Peachies.", or null with enough. */
 async function shortOf(c: Context<AuthEnv>, farmId: string, cost: CraftCost): Promise<string | null> {
   const have = Object.fromEntries((await backpack(c, farmId)).map((i) => [i.itemId, i.quantity]));
   const missing = missingFor(have, cost);
-  return missing.length ? `You need ${missing.map((m) => `${m.missing} more ${NAMES[m.itemId]}`).join(", ")}.` : null;
+  return missing.length ? `You need ${missing.map((m) => `${m.missing} more ${nameFor(m.itemId, m.missing)}`).join(", ")}.` : null;
 }
 
 export function workbenchRoutes(now: () => number) {

@@ -69,11 +69,11 @@ describe("ANIMAL-1: Walter builds coops", () => {
     expect(within(screen.getByRole("list", { name: "Coop cost" })).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
       "100 Oak WoodYou have 150",
       "100 StoneYou have 150",
-      "100 GoldYou have 150",
+      "100 PeachiesYou have 150",
     ]);
     await userEvent.click(screen.getByRole("button", { name: "Build Coop 1" }));
     const sheet = screen.getByRole("dialog", { name: "Build Coop 1?" });
-    expect(sheet).toHaveTextContent("Build Coop 1 for 100 Oak Wood, 100 Stone and 100 Gold?");
+    expect(sheet).toHaveTextContent("Build Coop 1 for 100 Oak Wood, 100 Stone and 100 Peachies?");
     await userEvent.click(within(sheet).getByRole("button", { name: "Build" }));
     expect(await screen.findByText(WALTER_SAYS.built)).toBeInTheDocument();
     expect(posts).toEqual([{ url: "/api/v1/me/coops", body: { coop: 1 } }]);
@@ -94,7 +94,7 @@ describe("ANIMAL-4, ANIMAL-10, ANIMAL-12: Daisy sells chickens", () => {
     });
     render(<CowShop kind={CHICKENS} onOffline={() => {}} onToast={toast} />);
     expect(await screen.findByRole("heading", { name: "Chickens" })).toBeInTheDocument();
-    expect(screen.getByText("100 Gold · lives in your coop")).toBeInTheDocument();
+    expect(screen.getByText("100 Peachies · lives in your coop")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Buy a chicken" }));
     await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Buy" }));
     expect(await screen.findByTestId("chicken-says")).toHaveTextContent("Cluck-tastic choice! She's already fluffing up her nest. Give her a scratch behind the wattle for me!");

@@ -13,12 +13,12 @@ import { statColumns } from "./energy-action";
 
 // Lola Stakes's casino, docs/design/casino.md. Mounted at /api/v1/me/casino.
 //
-// A play's cost (2 Gold, 5 energy) and its Gold back are one D1 batch. The first statement takes
-// the energy and writes this request's mark on the character, only if the energy and the Gold are
+// A play's cost (2 Peachies, 5 energy) and its Peachies back are one D1 batch. The first statement takes
+// the energy and writes this request's mark on the character, only if the energy and the Peachies are
 // there; every later statement acts only if the mark is this request's. Two taps at once can never
 // charge twice or pay twice.
 
-export const NO_GOLD = "You need 2 Gold to play.";
+export const NO_GOLD = "You need 2 Peachies to play.";
 const HAY = balance.hayThere;
 export const HAY_TIRED = `You need ${HAY.energy} energy to fly.`;
 const SOLITAIRE = balance.casino;
@@ -41,7 +41,7 @@ async function backpack(c: Context<AuthEnv>, farmId: string) {
   return inventoryView(results);
 }
 
-/** Why a play can't start, or null: the Gold first, then the energy (rule 1). */
+/** Why a play can't start, or null: the Peachies first, then the energy (rule 1). */
 async function refusal(c: Context<AuthEnv>, farmId: string) {
   const row = await c.env.DB.prepare(
     "select energy, (select quantity from inventory where farm_id = ?1 and item_id = 'gold') as gold from characters where farm_id = ?1",
@@ -56,7 +56,7 @@ async function refusal(c: Context<AuthEnv>, farmId: string) {
 
 const MINE = "exists (select 1 from characters where farm_id = ?1 and casino_mark = ?2)";
 
-/** The cost: the energy and the mark, only with 5 energy and 2 Gold there. */
+/** The cost: the energy and the mark, only with 5 energy and 2 Peachies there. */
 function charge(c: Context<AuthEnv>, farmId: string, mark: string) {
   return c.env.DB.prepare(
     `update characters set energy = energy - ${PLAY_ENERGY}, casino_mark = ?2
@@ -65,7 +65,7 @@ function charge(c: Context<AuthEnv>, farmId: string, mark: string) {
   ).bind(farmId, mark);
 }
 
-/** Change the Gold by `delta` (the bet and any win together), only for this request's play. */
+/** Change the Peachies by `delta` (the bet and any win together), only for this request's play. */
 function goldBy(c: Context<AuthEnv>, farmId: string, mark: string, delta: number) {
   if (delta > 0) {
     return [
@@ -175,7 +175,7 @@ export function casinoRoutes(now: () => number, randomInt: RandomInt) {
   });
 
   // Hit or Stand, on the turn the player saw. A win pays once: only the request whose mark moved the
-  // hand on gets the Gold.
+  // hand on gets the Peachies.
   routes.post("/blackjack/moves", async (c) => {
     let input: { handId?: unknown; turn?: unknown; action?: unknown };
     try {

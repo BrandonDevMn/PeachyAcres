@@ -22,7 +22,7 @@ pieces below; screen docs name them instead of restyling them.
   | `bark` | #493127 espresso | text |
   | `orchard` | #527A43 | success, "Seasonal find!" |
   | `energy` | #3F7FB5 | energy |
-  | `gold` | #8A6212 | Gold |
+  | `gold` | #8A6212 | Peachies |
 
   *Why the odd names:* the old token names were kept with new values so every screen changed at
   once.
@@ -51,8 +51,7 @@ pieces below; screen docs name them instead of restyling them.
   top bar stays put. Setup steps fade and slide in gently.
 - **DS-8** Pressed buttons and links dim and shrink very slightly, like iOS.
 - **DS-9** Action animations are 4 frames of 48 × 48 art (`anim-<action>-1` to `-4`), 250 ms
-  each, shown at 96 points in the page content below the static location banner, never inside the
-  banner. Animations never decide or delay anything: the server's answer shows as soon as the
+  each, shown in the activity stage (ACT-1), never inside a location banner. Animations never decide or delay anything: the server's answer shows as soon as the
   animation's fixed time is over.
 
 ## Pieces
@@ -63,7 +62,8 @@ pieces below; screen docs name them instead of restyling them.
   everything"), next to a safe one ("Keep playing"). They're drawn at the end of the document.
   *Why:* inside a page, its slide-in animation pins them to the page instead of the screen.
 - **DS-11** **Toasts** (`Toasts`): one at a time, dropping in 12 points at the top of the content
-  just under the top bar, an item icon and a short line ("+1 Strawberry", "Watered 3 plants"),
+  just under the top bar, an item icon and a short line ("+1 Strawberry", "Watered 3 plants"), or several pictures
+  with how many of each (ACT-4),
   for `TOAST_MS`, then fading. VoiceOver reads each once (a polite live region).
 - **DS-13** **Rows** (`MenuItemRow`): a 40-point picture, a name on one line (truncated), an
   optional subtitle and badge, and "›" when it goes deeper. Each row is a button at least 44

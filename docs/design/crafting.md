@@ -9,10 +9,10 @@ Oak Wood, Stone and energy become Stone tools.
 ## The workbench
 
 - **CRAFT-1** Walter builds one workbench per farm, for `balance.crafting.workbenchCost` Oak Wood, Stone
-  and Gold. A confirm sheet first ("Build Workbench for {wood} Oak Wood, {stone} Stone and {gold}
-  Gold?"). Short of anything, the button is off and says what's missing (as ANIMAL-1). It never wears
+  and Peachies. A confirm sheet first ("Build Workbench for {wood} Oak Wood, {stone} Stone and {gold}
+  Peachies?"). Short of anything, the button is off and says what's missing (as ANIMAL-1). It never wears
   out, and once it's built Walter stops offering it.
-- **CRAFT-2** Building takes the materials and Gold and adds the workbench in one write. A second is 409
+- **CRAFT-2** Building takes the materials and Peachies and adds the workbench in one write. A second is 409
   `already_have`; two taps at once build one and charge once.
 
 ## Recipes

@@ -1,5 +1,6 @@
+import { peachies } from "@shared/money";
 import { balance } from "@shared/balance";
-import { type InventoryItem, itemName } from "@shared/items";
+import { type InventoryItem, itemName, nameFor } from "@shared/items";
 import { toolInfo } from "@shared/tools";
 import Tabs from "./Tabs";
 import type { GuildProfile, GuildView, GuildsResponse } from "@shared/types";
@@ -27,7 +28,6 @@ const card = "flex flex-col gap-3 rounded-2xl bg-card p-3 shadow-sm";
 const heading = "font-rounded text-lg font-bold";
 const field = "min-h-11 min-w-0 flex-1 rounded-xl border-2 border-peach-100 bg-white px-3 text-lg font-semibold text-peach-600 focus:border-peach-600";
 const PRICE = balance.guilds.createPrice;
-const gold = (n: number) => `${n.toLocaleString("en-US")} Gold`;
 const members = (n: number) => `${n} ${n === 1 ? "member" : "members"}`;
 
 const Waiting = ({ children }: { children: ReactNode }) => (
@@ -138,7 +138,7 @@ export function GuildsScreen({ gold: have, onOpen, onItems, onOffline, random = 
           refusal={name === "" ? "3 to 20 characters" : refusal}
         />
         <button type="button" disabled={busy || short || name === "" || typedNameError(name) !== null || refusal !== null} onClick={() => setAsking(true)} className={primary}>
-          {short ? `You need ${gold(PRICE)}` : `Start it for ${gold(PRICE)}`}
+          {short ? `You need ${peachies(PRICE)}` : `Start it for ${peachies(PRICE)}`}
         </button>
       </section>
 
@@ -146,7 +146,7 @@ export function GuildsScreen({ gold: have, onOpen, onItems, onOffline, random = 
         <ConfirmDialog
           tone="normal"
           title={`Start ${name.trim()}?`}
-          text={`It costs ${gold(PRICE)}. You'll be the guild master.`}
+          text={`It costs ${peachies(PRICE)}. You'll be the guild master.`}
           confirmLabel="Start it"
           cancelLabel="Not now"
           onConfirm={() => {
@@ -320,7 +320,7 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
       ({ guild: now, items }) => {
         setGuild(now);
         onItems?.(items);
-        onToast?.({ icon: itemIcon(item.itemId), text: `${way === "put" ? "−" : "+"}${n.toLocaleString("en-US")} ${itemName(item.itemId)}` });
+        onToast?.({ icon: itemIcon(item.itemId), text: `${way === "put" ? "−" : "+"}${n.toLocaleString("en-US")} ${nameFor(item.itemId, n)}` });
       },
     );
   const copy = async () => {

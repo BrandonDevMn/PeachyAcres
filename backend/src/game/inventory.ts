@@ -4,7 +4,7 @@ import { ITEMS, MEDAL_COLORS, type BagItemId, type InventoryItem, type ItemId, m
 
 /**
  * What a new character's farm starts with (rule 1): nothing (ITEM-3). Every tool is a free
- * starter from its shop. (It was 10 Gold, a Fishing pole and, from docs/design/gathering.md, a Pickaxe.)
+ * starter from its shop. (It was 10 Peachies, a Fishing pole and, from docs/design/gathering.md, a Pickaxe.)
  */
 export const STARTING_ITEMS: readonly InventoryItem[] = [];
 

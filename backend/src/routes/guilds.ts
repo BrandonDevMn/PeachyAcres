@@ -1,3 +1,4 @@
+import { peachies } from "../shared/money";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
@@ -121,7 +122,7 @@ export function guildRoutes(now: () => number, randomInt: RandomInt) {
 
   routes.get("/", async (c) => c.json(await listOf(c)));
 
-  // GUILD-2: the guild and its first member, only with the Gold there; then the Gold.
+  // GUILD-2: the guild and its first member, only with the Peachies there; then the Peachies.
   routes.post("/", async (c) => {
     const input = await body(c);
     if (!input) return apiError(c, 400, "bad_request", "Bad request");
@@ -143,7 +144,7 @@ export function guildRoutes(now: () => number, randomInt: RandomInt) {
       c.env.DB.prepare(`delete from inventory where farm_id = ?1 and item_id = 'gold' and quantity = ?3 and ${made}`).bind(farmId, id, createPrice),
       c.env.DB.prepare(`update inventory set quantity = quantity - ?3 where farm_id = ?1 and item_id = 'gold' and quantity > ?3 and ${made}`).bind(farmId, id, createPrice),
     ]);
-    if (!added!.meta.changes) return apiError(c, 409, "not_enough_gold", `A guild costs ${createPrice.toLocaleString("en-US")} Gold.`);
+    if (!added!.meta.changes) return apiError(c, 409, "not_enough_gold", `A guild costs ${peachies(createPrice)}.`);
     const answer: GuildAndBagResponse = { guild: await viewOf(c, id), items: await backpack(c, farmId) };
     return c.json(answer, 201);
   });

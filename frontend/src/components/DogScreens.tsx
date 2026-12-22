@@ -1,3 +1,4 @@
+import { peachies } from "@shared/money";
 import type { InventoryItem } from "@shared/items";
 import { itemName } from "@shared/items";
 import { balance } from "@shared/balance";
@@ -47,7 +48,7 @@ export function DogShop({ onItems, onOffline, onToast }: { onItems?: (items: Inv
 
   if (!dogs || gold === null) return null;
   const empty = dogs.kennels.flatMap((k) => k.dogs).filter((d) => d === null).length;
-  const why = empty === 0 ? DOGS_SAY.noBed : gold < DOG_PRICE ? `You need ${DOG_PRICE} Gold` : null;
+  const why = empty === 0 ? DOGS_SAY.noBed : gold < DOG_PRICE ? `You need ${peachies(DOG_PRICE)}` : null;
 
   const buy = async () => {
     setAsking(false);
@@ -93,7 +94,7 @@ export function DogShop({ onItems, onOffline, onToast }: { onItems?: (items: Inv
           </button>
         ))}
       </div>
-      <p className="text-sm text-bark/70">{DOG_PRICE} Gold · sleeps in a kennel</p>
+      <p className="text-sm text-bark/70">{peachies(DOG_PRICE)} · sleeps in a kennel</p>
       {(said ?? why) && (
         <p data-testid="dog-says" role="status" className="rounded-2xl bg-peach-100 p-3 font-semibold">
           {said ?? why}
@@ -105,7 +106,7 @@ export function DogShop({ onItems, onOffline, onToast }: { onItems?: (items: Inv
       {asking && (
         <ConfirmDialog
           tone="normal"
-          title={`Buy a ${COAT_NAME[coat]} Cavalier for ${DOG_PRICE} Gold?`}
+          title={`Buy a ${COAT_NAME[coat]} Cavalier for ${peachies(DOG_PRICE)}?`}
           text="They'll move into your first kennel with room."
           confirmLabel="Buy"
           cancelLabel="Not now"

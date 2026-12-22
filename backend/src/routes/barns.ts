@@ -1,3 +1,5 @@
+import { nameFor } from "../shared/items";
+import { peachies } from "../shared/money";
 import { ranchingBonus, realMonthOf } from "../game/blessings";
 import type { Context } from "hono";
 import { Hono } from "hono";
@@ -190,7 +192,6 @@ export function take(c: Context<AuthEnv>, farmId: string, mark: string, itemId: 
   ];
 }
 
-export const NAMES = { "oak-wood": "Oak Wood", stone: "Stone", gold: "Gold" } as const;
 
 /** docs/design/admin.md: a farm's buildings of this kind as the player sees them, for the admin panel (read-only). */
 export async function buildingsView(c: Context<AuthEnv>, farmId: string, k: Kind): Promise<Record<string, unknown> | null> {
@@ -237,7 +238,7 @@ export function buildingRoutes(k: Kind) {
       const now = (await farmOf(c, farmId, k))!;
       if (now.owned >= n) return apiError(c, 409, "already_have", `You already have ${k.Single} ${n}.`);
       const have = Object.fromEntries((await backpack(c, farmId)).map((i) => [i.itemId, i.quantity]));
-      const missing = shortfall(have, cost).map((s) => `${s.missing} more ${NAMES[s.itemId]}`);
+      const missing = shortfall(have, cost).map((s) => `${s.missing} more ${nameFor(s.itemId, s.missing)}`);
       return apiError(c, 409, "not_enough", `You need ${missing.join(", ")}.`);
     }
     return c.json({ ...view(k, (await farmOf(c, farmId, k))!), items: await backpack(c, farmId) }, 201);
@@ -282,8 +283,8 @@ export function buildingRoutes(k: Kind) {
 export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", now: () => number, randomInt: RandomInt) {
   const routes = new Hono<AuthEnv>();
 
-  // Buy one from Daisy into the first open slot. The animal first (only with the Gold there; the
-  // one-per-slot index stops a second in that slot), then the Gold.
+  // Buy one from Daisy into the first open slot. The animal first (only with the Peachies there; the
+  // one-per-slot index stops a second in that slot), then the Peachies.
   routes.post("/", async (c) => {
     const farmId = c.get("farmId");
     const farm = await farmOf(c, farmId, k);
@@ -307,7 +308,7 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
       // Another purchase took that slot first.
       return apiError(c, 409, k.fullCode, `That ${k.slot} was just taken. Try again.`);
     }
-    if (!added!.meta.changes) return apiError(c, 409, "not_enough_gold", `A ${k.animal} costs ${k.price} Gold.`);
+    if (!added!.meta.changes) return apiError(c, 409, "not_enough_gold", `A ${k.animal} costs ${peachies(k.price)}.`);
     const after = (await farmOf(c, farmId, k))!;
     const row = after.animals.find((a) => a.id === id)!;
     return c.json(

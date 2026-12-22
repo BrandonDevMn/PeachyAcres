@@ -1,12 +1,13 @@
 # Gathering: fishing, mining, foraging
 
 Rule prefix: `GATHER` · Numbers: `balance.gathering`, `balance.skills` (success chances, SKILL) · Code:
-`backend/src/game/fishing.ts`, `game/mining.ts`, `game/foraging.ts`, `routes/fishing.ts`,
+`backend/src/game/gather.ts` (the dice), `shared/chance.ts`, `backend/src/game/fishing.ts`, `game/mining.ts`, `game/foraging.ts`, `routes/fishing.ts`,
 `routes/mining.ts`, `routes/foraging.ts`, `routes/energy-action.ts`, `shared/ponds.ts`,
 `shared/tunnels.ts`, `shared/woodlands.ts` · Screens: [ux/action-screens.md](../ux/action-screens.md)
 
 Three activities that work the same way: go to this season's place, spend energy, roll for a
-find. Each season has its own pond, tunnel and woodland, each with one find you can only get there.
+find. Each season has its own pond, tunnel and woodland, each with one find you can only get there. Later
+stages (STAGE) have more to find.
 
 ## Places
 
@@ -36,21 +37,36 @@ find. Each season has its own pond, tunnel and woodland, each with one find you 
   blessing, less STAGE-6) finds something, and no monster can turn up. Below it nothing is found, and a d20
   decides whether a monster turns up (COMBAT-1): then the energy and XP are spent once and the
   battle starts.
-- **GATHER-5** On a find:
-  - fishing: a d6 at or above `balance.gathering.pondFishFromD6` is the pond's own fish, else a
-    Trout (in June the second roll is a d100 instead, TIME-8);
-  - mining: a d10 at or above `balance.gathering.rareFromD10` is the tunnel's jewel, else Stone;
-  - foraging: a d10 at or above `balance.gathering.rareFromD10` is the woodland's discovery, else
-    Oak Wood.
-- **GATHER-6** The energy, the find and the XP are saved together in one write, or not at all; two
-  goes at once never take energy below 0. The answer carries the rolls, the find (or null), the new
+- **GATHER-5** On a hit, every resource die open at the stage being played (GATHER-10) is rolled once. A die's
+  highest number finds its item, so one hit can bring several. The main item's die is a d1: every hit finds it.
+
+  | Activity | Dice, in order (`balance.gathering.dice`: the stage each opens at and its sides) |
+  | -------- | ----------------------------------------- |
+  | Fishing | Trout, then the pond's own fish |
+  | Mining | Stone, Coal, Iron Ore, Gold Ore, the tunnel's own jewel (uncut), Uncut Diamond |
+  | Foraging | Oak Wood, then the woodland's own discovery |
+
+  June, July and August make the seasonal die find more often (TIME-8).
+- **GATHER-6** The energy, everything found and the XP are saved together in one write, or not at all; two
+  goes at once never take energy below 0. The answer carries the d100, the finds (none on a miss), the new
   stats and the skill's progress. Gathering never moves the calendar. A go answers 200 (an
   action, nothing created at an address).
   *How:* every statement in the batch carries `energy >= cost`, so both happen or neither, with
   no read-then-write race (`routes/energy-action.ts`).
 - **GATHER-7** (manual) Old pages keep working: a cast for `"trout-pond"` means this season's pond,
-  and the swing answer keeps a `d6` field that is always null.
-  *Why:* installed apps run old pages until they reload (BE-7). Removing either needs a decision.
+  the answers keep `d6` and `d10` fields that are always null,
+  and `catch` / `find` carry only the main item (`finds` has them all).
+  *Why:* installed apps run old pages until they reload (BE-7). Removing any needs a decision.
+
+## Resource dice
+
+- **GATHER-10** Each die opens at its own stage and stays open at every later one. The dice follow the stage being
+  played, not the furthest reached: going back to 1-1 finds only the main item.
+  *Why:* otherwise the easy 1-1 would be the best place for rare finds (the user's choice, 2026-12-22).
+  *Why seasonal finds start at 3-1:* the user's choice, knowing that a new player with Wooden tools can't get there
+  in one season.
+- **GATHER-11** The mine gives raw things only: ores, and jewels and Diamonds uncut. Bloomstone, Sunburst Ruby,
+  Amberleaf and Frost Sapphire are the cut jewels: players keep the ones they have, and nothing gives more.
 
 ## Tools
 
@@ -59,10 +75,10 @@ find. Each season has its own pond, tunnel and woodland, each with one find you 
   `balance.gathering.tools`. A go uses the one the player has in use for that activity
   (SKILL-13); the page never sends it.
 - **GATHER-9** A find of Trout, Stone or Oak Wood gives 1 to the tool's `findDie`, each equally
-  likely. The season's own fish, jewel or discovery is always 1. Better tiers also
+  likely. All other finds are always 1 each. Better tiers also
   find something more often (SKILL-10).
-  *Why rare finds stay at 1:* they are worth too much Gold to come in handfuls (the user's choice).
+  *Why rare finds stay at 1:* they are worth too many Peachies to come in handfuls (the user's choice).
 
 ## Ideas / not now
 
-- None yet.
+- Cutting raw jewels, and smelting ores (the names leave room for both).

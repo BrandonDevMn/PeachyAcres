@@ -28,7 +28,7 @@ async function pilot(energy = 100) {
 const gold = async (farmId: string) => (await env.DB.prepare("select quantity from inventory where farm_id = ? and item_id = 'gold'").bind(farmId).first<{ quantity: number }>())?.quantity ?? 0;
 
 describe("HAY-1, HAY-5: a run", () => {
-  it("costs 1 energy and no Gold; 1 Gold for every 10 bales, with no cap", async () => {
+  it("costs 1 energy and no Peachies; 1 Peachy for every 10 bales, with no cap", async () => {
     const { cookie, farmId } = await pilot();
     for (const [bales, pays] of [[10, 1], [29, 2], [1234, 123]] as const) {
       const res = await call(app, "POST", START, cookie);

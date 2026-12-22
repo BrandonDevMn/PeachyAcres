@@ -183,11 +183,11 @@ let games = 0;
 const started = () => Response.json({ gameId: `new-${++games}`, stats: STATS }, { status: 201 });
 
 describe("CASINO-9, CASINO-13: a whole game on screen", () => {
-  it("deal, play all 52 cards by tapping, win 10 Gold: two calls in all", async () => {
+  it("deal, play all 52 cards by tapping, win 10 Peachies: two calls in all", async () => {
     const calls = server({ [START]: started, [WIN]: () => Response.json({ goldWon: 10, items: [{ itemId: "gold", quantity: 12 }] }) });
     const p = props();
     const r = render(<SolitaireScreen {...p} />);
-    expect(screen.getByText(/win 10 Gold/)).toBeInTheDocument();
+    expect(screen.getByText(/win 10 Peachies/)).toBeInTheDocument();
     await userEvent.click(button(/^Deal/));
     await screen.findByRole("list", { name: "Columns" }, { timeout: 10_000 });
     expect(p.onStats).toHaveBeenCalledWith(STATS);
@@ -210,7 +210,7 @@ describe("CASINO-9, CASINO-13: a whole game on screen", () => {
         fireEvent.click(target);
       }
     }
-    await waitFor(() => expect(says()).toHaveTextContent("You won 10 Gold."));
+    await waitFor(() => expect(says()).toHaveTextContent("You won 10 Peachies."));
     expect(calls).toEqual([START, `${WIN} {"gameId":"${id}"}`]);
     expect(p.onItems).toHaveBeenCalledWith([{ itemId: "gold", quantity: 12 }]);
     expect(p.onToast).toHaveBeenCalledTimes(1);

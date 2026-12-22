@@ -11,7 +11,7 @@ it says otherwise.
 ## Rules
 
 - **GUILD-1** A player can be in any number of guilds.
-- **GUILD-2** Starting a guild costs `balance.guilds.createPrice` Gold (409 `not_enough_gold`), taken
+- **GUILD-2** Starting a guild costs `balance.guilds.createPrice` Peachies (409 `not_enough_gold`), taken
   in the same write. Its name follows PLAYER-4's rules for typed names; two guilds can share a name.
   Whoever starts it is its guild master. Joining is free.
 - **GUILD-3** Only a guild's members can see or change anything in it. To anyone else it answers 404,
@@ -29,9 +29,9 @@ it says otherwise.
   last member does, the guild closes and what's in its chest is lost. Deleting your account
   (ACCOUNT-13) leaves every guild the same way.
 - **GUILD-8** Members can look at each other's profile: name, picture, level, skills, farm, day,
-  what they own, and their whole Bag with its Gold. Nothing about signing in, and never a farm id.
+  what they own, and their whole Bag with its Peachies. Nothing about signing in, and never a farm id.
 - **GUILD-9** Every member can put anything from their Bag into the guild chest and take anything
-  out, tools, medals and Gold included, 1 to `balance.guilds.maxMove` at a time. More than there is,
+  out, tools, medals and Peachies included, 1 to `balance.guilds.maxMove` at a time. More than there is,
   is 409 `not_enough`. Tools move one at a time:
   the player chooses which, and it keeps its durability (SKILL-11). Wooden tools can't be put in (409
   `no_wooden_tools`, "Wooden tools can't go in the chest."); any already there can be taken out. Each move is one write: two at once never make or lose items.
@@ -42,4 +42,4 @@ it says otherwise.
 
 - A leaderboard of members' furthest stages in fishing, mining and foraging (postponed 2026-12-22). Each
   farmer has their own season, so it needs a saved best to be fair.
-- A log of who took what, and Gold or tools kept out of the chest (offered and declined 2026-12-21).
+- A log of who took what, and Peachies or tools kept out of the chest (offered and declined 2026-12-21).

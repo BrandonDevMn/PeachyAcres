@@ -1,3 +1,4 @@
+import type { RealMonth } from "@shared/types";
 import { toolInfo } from "@shared/tools";
 import { type ItemId, itemName } from "@shared/items";
 import { inUse, setMyTools, useMyTools } from "./myTools";
@@ -137,7 +138,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // Which way the last menu change went: iOS-style slides (DS-7), a crossfade for jumps from the
   // launcher (SHELL-9).
   const [direction, setDirection] = useState<"push" | "pop" | "fade">("push");
-  // docs/ux/design-system.md: Gold for the HUD.
+  // docs/ux/design-system.md: Peachies for the HUD.
   const [gold, setGold] = useState<number | null>(null);
   // The Bag as last read (bug 2026-12-19: pages open with it at once, then refresh).
   const [bag, setBag] = useState<InventoryItem[] | null>(null);
@@ -163,6 +164,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // docs/design/skills.md: the player's skills, read when the game opens and on Profile, and kept up by
   // every action's answer (SKILL_EVENT).
   const [skills, setSkills] = useState<SkillView[] | null>(null);
+  /** ACT-13: the real month, for what its blessing adds. */
+  const [realMonth, setRealMonth] = useState<RealMonth | undefined>();
   useEffect(() => {
     const onSkill = (e: Event) => {
       const gain = (e as CustomEvent<SkillGain>).detail;
@@ -345,7 +348,10 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   useEffect(() => {
     if (status !== "online" || (page !== "profile" && skills)) return;
     getSkills()
-      .then((list) => Array.isArray(list) && setSkills(list))
+      .then(({ skills: list, month }) => {
+        if (Array.isArray(list)) setSkills(list);
+        setRealMonth(month);
+      })
       .catch(() => {});
   }, [status, page]);
 
@@ -539,15 +545,9 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const menu: MenuBar | undefined = inMenu
     ? {
         name: config.name,
-        bannerSrc: banners[page] ?? (
-          page === "pond"
-            ? sceneSrc(`${pond.id}-1`)
-            : page === "tunnel"
-              ? sceneSrc(`${tunnel.id}-1`)
-              : page === "woodland"
-                ? sceneSrc(`${woodland.id}-1`)
-                : config.iconSrc || APP_ICON),
-        bannerFit: banners[page] || page === "pond" || page === "tunnel" || page === "woodland" ? "cover" : "contain",
+        // ACT-1: a pond, tunnel or woodland has its action stage instead.
+        bannerSrc: page === "pond" || page === "tunnel" || page === "woodland" ? undefined : (banners[page] ?? (config.iconSrc || APP_ICON)),
+        bannerFit: banners[page] ? "cover" : "contain",
         bannerAlt: banners[page] ? "" : config.name,
         player,
         gold,
@@ -748,6 +748,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               stage={stages?.find((s) => s.skill === (page === "pond" ? "fishing" : page === "tunnel" ? "mining" : "foraging"))}
               pick={stagePicks[page === "pond" ? "fishing" : page === "tunnel" ? "mining" : "foraging"]}
               season={seasonOf(dayCount ?? 0)}
+              month={realMonth}
               onPick={(pick) => setStagePicks((now) => ({ ...now, [page === "pond" ? "fishing" : page === "tunnel" ? "mining" : "foraging"]: pick }))}
               onItems={showItems}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}

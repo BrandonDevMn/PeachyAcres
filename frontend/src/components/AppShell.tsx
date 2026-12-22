@@ -4,7 +4,7 @@ import { MONTH_NAMES, spokenDate } from "../calendar";
 import type { GameDate, PlayerStats, Stat } from "@shared/types";
 
 // The game's frame, docs/ux/app-shell.md: a one-row top bar (Back on deep pages, the name), the
-// content, and a footer (Lv, energy, health, the launcher button, Gold, the date). The launcher
+// content, and a footer (Lv, energy, health, the launcher button, Peachies, the date). The launcher
 // covers the page above the footer. The top pads itself with the safe area (a terracotta strip,
 // so the iPhone's white status bar stays readable) and the footer with the home indicator's. On
 // wide screens the game stays a phone-width column.
@@ -31,8 +31,8 @@ export interface LauncherSection {
 export interface MenuBar {
   /** Where you are. */
   name: string;
-  /** SHELL-16: the picture that establishes this page as a place. */
-  bannerSrc: string;
+  /** SHELL-16: the picture that establishes this page as a place; none where the page has its own (ACT-1). */
+  bannerSrc?: string;
   /** Empty for decorative artwork whose page title already supplies the meaning. */
   bannerAlt?: string;
   /** Scene art fills the banner; existing icon art is centred until that place has a scene. */
@@ -43,7 +43,7 @@ export interface MenuBar {
     /** docs/design/player.md: the character level ("Lv 3" in the footer). */
     level?: number;
   };
-  /** Gold in the backpack, once it has loaded. */
+  /** Peachies in the backpack, once it has loaded. */
   gold?: number | null;
   /** SHELL-6: Back to the parent page, on deep pages only. */
   back?: { ariaLabel: string; onClick: () => void };
@@ -161,6 +161,7 @@ export default function AppShell({
         <div className="w-20 shrink-0" />
       </div>
       {/* SHELL-16: a static location banner. Interaction and animation belong below it. */}
+      {menu.bannerSrc && (
       <div data-testid="location-banner" className="relative h-[120px] shrink-0 overflow-hidden rounded-2xl bg-peach-100 shadow-sm ring-1 ring-peach-100">
         {/* Keyed by its picture: a reused <img> keeps showing the last page's until the new one loads. */}
         <img
@@ -173,6 +174,7 @@ export default function AppShell({
           className={`absolute inset-0 h-full w-full ${menu.bannerFit === "contain" ? "object-contain p-3" : "object-cover"}`}
         />
       </div>
+      )}
     </header>
   );
 
@@ -244,7 +246,7 @@ export default function AppShell({
       </div>
 
       {menu && (
-        // SHELL-4: Lv, energy and health, the launcher button, Gold and the date.
+        // SHELL-4: Lv, energy and health, the launcher button, Peachies and the date.
         <footer data-testid="footer" className="relative z-40 bg-peach-600 pb-[env(safe-area-inset-bottom)]">
           {launcher ? (
             <div data-testid="stats-row" className="grid min-h-14 grid-cols-[1fr_auto_1fr] items-center gap-1 border-t border-bark/10 bg-card px-1">

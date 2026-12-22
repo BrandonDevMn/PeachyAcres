@@ -51,7 +51,7 @@ describe("SHELL-2: the menu top bar", () => {
     expect(within(bar).queryByRole("link")).not.toBeInTheDocument();
   });
 
-  it("keeps a long menu name from pushing Gold off the screen", () => {
+  it("keeps a long menu name from pushing Peachies off the screen", () => {
     render(
       <AppShell
         menu={{

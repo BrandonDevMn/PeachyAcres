@@ -12,14 +12,14 @@ skills, and your name and picture.
 - **BAG-1** The page is titled "Bag". It opens filled with what the game last knew (SHELL-10); if nothing is
   known yet, soft placeholder tiles show, never text.
 - **BAG-2** A grid of tiles, 3 per row: the item's picture, its name under it, and its count in a
-  badge on the picture's corner. Gold is not a tile (the footer shows it). With nothing else:
+  badge on the picture's corner. Peachies are not a tile (the footer shows them). With nothing else:
   "Your backpack is empty."
 - **BAG-3** Category chips above the grid: All, then only the categories with something in them
   (Tools, Fish, Stone and jewels, Wood and finds, Keepsakes, Seeds, Crops, Animals, Medals). A chip
   filters the grid.
 - **BAG-4** Tapping a tile opens a sheet (DS-10): the picture, name, how many, its category, where
   it comes from, and, for items someone buys, that shop's price read when the sheet opens ("Gill
-  pays 5 Gold each") with a button to that shop. No price if the read fails or the shop doesn't
+  pays 5 Peachies each") with a button to that shop. No price if the read fails or the shop doesn't
   list it; tools show no price, but each one's uses left, with the one in use marked. No made-up descriptions or rarity.
 - **BAG-5** If the backpack can't be read, the offline screen shows; with the database down, the
   closed message.

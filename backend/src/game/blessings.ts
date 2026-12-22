@@ -1,4 +1,5 @@
-import type { RealMonth } from "../shared/types";
+import type { RealMonth, StageSkill } from "../shared/types";
+import { findBonus } from "../shared/chance";
 import { successFrom } from "./skills";
 import { balance } from "../shared/balance";
 import { BLESSING_TEXT } from "../shared/blessing-text";
@@ -31,25 +32,15 @@ export { BLESSING_TEXT };
 /** The blessing's name: every month has one. */
 export const blessingName = (m: RealMonth): string => `Blessing of ${MONTH_NAMES[m - 1]}`;
 
-export type Gather = "fishing" | "mining" | "foraging";
-const FIND_MONTH: Record<Gather, RealMonth> = { fishing: 3, foraging: 4, mining: 5 };
+export { findBonus };
 
 /** The usual lowest d100 roll that finds something (51 to 100: half the time). */
 export const FIND_FROM = 51;
-/** The blessing's extra chance for a gather: +10% in its own blessed month. */
-export const findBonus = (gather: Gather, m: RealMonth): number => (FIND_MONTH[gather] === m ? B.findBonus : 0);
 /**
  * The lowest d100 roll that finds something: 51 at skill level 1, 41 in the gather's own blessed
  * month, 1 lower per skill level above 1, and lower by the tool's bonus (docs/design/skills.md: they add up).
  */
-export const findFrom = (gather: Gather, m: RealMonth, level = 1, tool = 0): number => successFrom(level, findBonus(gather, m) + tool);
-
-/** The lowest d10 roll for the seasonal jewel (July) or discovery (August): 9, else 10. */
-export const rareFrom = (gather: "mining" | "foraging", m: RealMonth): number => ((gather === "mining" ? 7 : 8) === m ? B.rareFrom : balance.gathering.rareFromD10);
-
-/** June: a catch's second roll is a d100 and 58 or more is the pond's own fish (43%). */
-export const SEASONAL_FISH_MONTH: RealMonth = 6;
-export const SEASONAL_FISH_FROM = B.juneSeasonalFishFrom;
+export const findFrom = (gather: StageSkill, m: RealMonth, level = 1, tool = 0): number => successFrom(level, findBonus(gather, m) + tool);
 
 /** The highest d20 roll that starts a battle after a gather finds nothing (TIME-8). */
 export const encounterUpTo = (m: RealMonth): number => (m === 9 ? B.septemberBattleUpTo : m === 10 ? B.octoberBattleUpTo : balance.combat.battleUpTo);

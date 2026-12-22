@@ -6,15 +6,15 @@ export const LOLA = {
   bio: "Lola Stakes runs Peachyville's pocket-sized casino, where the lamps are warm, the cards are clean, and nobody is allowed to glare at the dice. She remembers every neighbor's favorite snack but routinely forgets where she put the key to the till. Lola claims luck is just good manners with sparkles on it. Secretly, she turns every chair one inch clockwise before opening because she is convinced the building prefers it that way.",
   greetings: ["Come in! Luck wiped its feet.", "Warm seat, fresh deck?", "Feeling lucky—or just cozy?"],
   slots: {
-    win: ["Three Gold! The reels approve.", "Jingle, jangle—nicely done!", "A tiny jackpot for a big grin!"],
+    win: ["Three Peachies! The reels approve.", "Jingle, jangle—nicely done!", "A tiny jackpot for a big grin!"],
     lose: ["The reels are feeling bashful.", "Close! Even the cherries winced.", "No prize, but excellent spinning."],
   },
   blackjack: {
-    win: ["Clean hand! Three Gold for you.", "Twenty-one-ish perfection!", "You outfoxed the deck politely."],
+    win: ["Clean hand! Three Peachies for you.", "Twenty-one-ish perfection!", "You outfoxed the deck politely."],
     lose: ["Dealer wins. Tea still likes you.", "The cards had other plans.", "A brave hand, gently defeated."],
     bust: ["Over twenty-one—whoops-a-daisy!", "Bust! That hand got ambitious."],
   },
-  broke: "You'll need 2 Gold, sugar.",
+  broke: "You'll need 2 Peachies, sugar.",
   tired: "Rest up—games need 5 energy.",
 } as const;
 

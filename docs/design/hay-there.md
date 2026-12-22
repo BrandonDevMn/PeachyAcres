@@ -6,7 +6,7 @@ Rule prefix: `HAY` · Numbers: `balance.hayThere` · Code: `frontend/src/hayTher
 
 Lola's fourth game: a hen who would rather not be flying, and a great deal of hay.
 
-- **HAY-1** A run costs `energy` energy and no Gold, taken when Fly is tapped. Without it, Fly is greyed
+- **HAY-1** A run costs `energy` energy and no Peachies, taken when Fly is tapped. Without it, Fly is greyed
   out and says what to do.
 - **HAY-2** The hen falls; a tap anywhere on the picture (or Space) flaps her up. The first tap starts the
   flight. Towers of hay come from the right, each with one gap. Touching hay or the ground ends the
@@ -18,11 +18,11 @@ Lola's fourth game: a hen who would rather not be flying, and a great deal of ha
   through on the hardest part.
   *Tuning:* one flap lifts her about 53 and she's 24 tall, so a gap needs 77 before any mistake is allowed.
   Numbers tried and how they felt: [issue 002](../issues/002-hay-there-difficulty.md).
-- **HAY-5** Every `balesPerGold` bales pays 1 Gold, with no cap (the user's choice).
+- **HAY-5** Every `balesPerGold` bales pays 1 Peachy, with no cap (the user's choice).
 - **HAY-6** Leaving the page or the app ends the run, and what it won is kept. A claim that didn't get
   through is made again when the page next opens. No scores are kept: the end says how many bales
-  and how much Gold, in plain words.
-- **HAY-7** A run makes one call when it starts and a second only if it won Gold (BE-15). The server
+  and how many Peachies, in plain words.
+- **HAY-7** A run makes one call when it starts and a second only if it won Peachies (BE-15). The server
   believes the phone's count, with two checks: each run is paid once, and it refuses more bales than
   could be passed at top speed in the time since the run started. A new run ends the last.
   *Why:* see CASINO-13. The time check isn't a cap; an honest run never meets it.

@@ -88,7 +88,7 @@ describe("SHELL-15: the empty launcher", () => {
 });
 
 describe("SHELL-2: the top bar is one row", () => {
-  it("the centred name, and no ☰, ⓘ, date, Gold or stats", async () => {
+  it("the centred name, and no ☰, ⓘ, date, Peachies or stats", async () => {
     await atStart();
     const top = within(bar()).getByTestId("top-bar");
     expect(within(top).queryByRole("button")).not.toBeInTheDocument();
@@ -126,7 +126,7 @@ describe("SHELL-16: every game page is a place", () => {
 });
 
 describe("SHELL-4: the footer", () => {
-  it("Lv, energy and health on the left, the launcher button, Gold and the date on the right", async () => {
+  it("Lv, energy and health on the left, the launcher button, Peachies and the date on the right", async () => {
     await atStart();
     const f = footer();
     expect(within(f).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Open places"]);
@@ -153,7 +153,7 @@ describe("SHELL-4: the footer", () => {
     expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it("the shell without stats, Gold or a date still has the launcher button", () => {
+  it("the shell without stats, Peachies or a date still has the launcher button", () => {
     render(<AppShell menu={{ name: "Somewhere", bannerSrc: "/icons/menu-settings.png", player: {}, launcher: [] }}>x</AppShell>);
     expect(within(footer()).queryByRole("meter")).not.toBeInTheDocument();
     expect(within(footer()).queryByTestId("game-date")).not.toBeInTheDocument();
@@ -372,14 +372,13 @@ describe("DS-13: dense rows", () => {
 });
 
 describe("ACT-1, ACT-2: action screens", () => {
-  it("a static 120 pt banner, then a separate activity stage, progress and actions", async () => {
+  it("the activity stage in the banner's place, then progress and actions", async () => {
     await atStart();
     await openPlace("Go mining");
-    const scene = screen.getByTestId("location-banner");
-    expect(scene.className).toContain("h-[120px]");
+    expect(screen.queryByTestId("location-banner")).not.toBeInTheDocument(); // SHELL-16
     const stage = screen.getByTestId("activity-stage");
     const button = screen.getByRole("button", { name: /Swing your pickaxe/ });
-    expect(scene.compareDocumentPosition(stage)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(within(stage).getByRole("img", { name: /Tunnel$/ })).toHaveAttribute("src", expect.stringMatching(/^\/scenes\/.*-tunnel-1\.png$/));
     const progress = screen.getByRole("progressbar", { name: "Mining skill progress" });
     const actions = screen.getByLabelText("Activity actions");
     expect(stage.nextElementSibling).toContainElement(progress);

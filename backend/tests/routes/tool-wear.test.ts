@@ -59,7 +59,7 @@ describe("SKILL-11, SKILL-12: gathering wears the tool, and the last use breaks 
     const { cookie, farmId } = await player({ [kind]: 1, [`iron-${kind}`]: 1, trout: 3 });
     await used(farmId, `iron-${kind}`, 2, kind);
     expect((await json(await go(cookie, kind))).tools[0]).toMatchObject({ itemId: `iron-${kind}`, usesLeft: 1, inUse: true });
-    const last = await json(await go(cookie, kind, createApp(() => NOW, picks(99, 0, 2)))); // a find of 3
+    const last = await json(await go(cookie, kind, createApp(() => NOW, picks(99, 2)))); // a find of 3
     expect((last.find ?? last.catch).quantity).toBe(3);
     expect(last.broke).toBe(`iron-${kind}`);
     expect(last.tools).toEqual([{ itemId: kind, id: null, usesLeft: 100, count: 1, inUse: false }]);

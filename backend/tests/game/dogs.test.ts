@@ -9,7 +9,7 @@ const dice = (...values: number[]) => {
 };
 
 describe("DOG-1: kennels", () => {
-  it("50 Oak Wood, 50 Stone and 50 Gold, doubling", () => {
+  it("50 Oak Wood, 50 Stone and 50 Peachies, doubling", () => {
     expect([1, 2, 3].map(kennelCost)).toEqual([50, 100, 200].map((n) => ({ "oak-wood": n, stone: n, gold: n })));
     expect(kennelCost(0)).toEqual(kennelCost(1));
   });
@@ -25,7 +25,7 @@ describe("DOG-1: kennels", () => {
 });
 
 describe("DOG-2, DOG-3: Cavaliers", () => {
-  it("200 Gold, two coats, the user's 30 names", () => {
+  it("200 Peachies, two coats, the user's 30 names", () => {
     expect(DOG_PRICE).toBe(200);
     expect(COATS).toEqual(["blenheim", "black-tan"]);
     expect([isCoat("blenheim"), isCoat("merle"), isCoat(undefined)]).toEqual([true, false, false]);

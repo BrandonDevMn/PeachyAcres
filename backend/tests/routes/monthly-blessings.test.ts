@@ -125,31 +125,19 @@ describe("TIME-8: March, April, May: each gather finds on a d100 of 41 or more",
   });
 });
 
-describe("TIME-8: June: a catch's second roll is a d100; 58 or more is the pond's own fish", () => {
-  it("58 is the Bloom Bass, 57 a Trout; d6 is null", async () => {
-    const { cookie } = await player(6);
-    const bass = await json(await call(app(6, [99, 57]), "POST", "/api/v1/me/fishing/casts", cookie, { spotId: "puddlewick-pond" }));
-    expect(bass).toMatchObject({ roll: 100, d6: null, catch: { itemId: "bloom-bass", quantity: 1 } });
-    const trout = await json(await call(app(6, [99, 56]), "POST", "/api/v1/me/fishing/casts", cookie, { spotId: "puddlewick-pond" }));
-    expect(trout).toMatchObject({ d6: null, catch: { itemId: "trout", quantity: 1 } });
-  });
-});
-
-describe("TIME-8: July and August: the seasonal jewel and discovery on a d10 of 9 or 10", () => {
-  it("July: a 9 is the jewel; in December a 9 is Stone", async () => {
-    const { cookie } = await player(7);
-    const swing = (month: number) => call(app(month, [99, 8]), "POST", "/api/v1/me/mining/swings", cookie, { tunnelId: "sproutstone-tunnel" });
-    expect((await json(await swing(7))).find).toEqual({ itemId: "bloomstone", quantity: 1 });
-    expect((await json(await swing(12))).find).toEqual({ itemId: "stone", quantity: 1 });
-    expect((await json(await swing(8))).find).toEqual({ itemId: "stone", quantity: 1 });
-  });
-
-  it("August: a 9 is the discovery; in July a 9 is Oak Wood", async () => {
-    const { cookie } = await player(8);
-    const forage = (month: number) =>
-      call(app(month, [99, 8]), "POST", "/api/v1/me/foraging/forages", cookie, { woodlandId: "blossomwood-grove" });
-    expect((await json(await forage(8))).find).toEqual({ itemId: "fairy-truffle", quantity: 1 });
-    expect((await json(await forage(7))).find).toEqual({ itemId: "oak-wood", quantity: 1 });
+describe("TIME-8: June, July and August: the seasonal find on a d10 of 9 or 10, from 3-1", () => {
+  it.each([
+    [6, "fishing", "/api/v1/me/fishing/casts", { spotId: "puddlewick-pond" }, "trout", "bloom-bass"],
+    [7, "mining", "/api/v1/me/mining/swings", { tunnelId: "sproutstone-tunnel" }, "stone", "uncut-bloomstone"],
+    [8, "foraging", "/api/v1/me/foraging/forages", { woodlandId: "blossomwood-grove" }, "oak-wood", "fairy-truffle"],
+  ] as const)("month %s, %s: a 9 finds it; in December it doesn't", async (month, skill, path, body, main, own) => {
+    const { cookie, farmId } = await player(month);
+    await env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, ?, 0, 200)").bind(farmId, skill).run();
+    // Mining rolls coal, iron and gold first; 0 finds none of them.
+    const dice = skill === "mining" ? [99, 0, 0, 0, 8] : [99, 8];
+    const go = async (m: number) => (await json(await call(app(m, dice), "POST", path, cookie, body))).finds.map((f: { itemId: string }) => f.itemId);
+    expect(await go(month)).toEqual([main, own]);
+    expect(await go(12)).toEqual([main]);
   });
 });
 

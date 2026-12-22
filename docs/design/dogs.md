@@ -10,13 +10,13 @@ once a day each dog can go on an adventure and, if it was fed, may bring somethi
 ## Rules
 
 - **DOG-1** Walter builds kennels, `perBuilding` Cavaliers in each. Kennel 1 costs
-  `balance.animals.firstKennelCost` Oak Wood, Stone and Gold; each next one doubles all three; no
+  `balance.animals.firstKennelCost` Oak Wood, Stone and Peachies; each next one doubles all three; no
   limit. A confirm first; one write, a repeated tap builds one (like ANIMAL-2). The Kennels tile is
   always there.
-- **DOG-2** Daisy sells a Cavalier for `cavalierPrice` Gold into the first open spot (the
+- **DOG-2** Daisy sells a Cavalier for `cavalierPrice` Peachies into the first open spot (the
   lowest kennel with room); the player picks the coat, Blenheim or Black and tan. With no open spot,
   Daisy says no.
-- **DOG-7** Buying a Cavalier asks first: "Buy a {coat} Cavalier for {price} Gold?" with "Buy" and
+- **DOG-7** Buying a Cavalier asks first: "Buy a {coat} Cavalier for {price} Peachies?" with "Buy" and
   "Not now".
 - **DOG-3** A new dog gets a random name from the user's 30; rename any time (PLAYER-4's rules);
   names can repeat.

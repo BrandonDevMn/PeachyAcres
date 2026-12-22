@@ -98,7 +98,7 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
   return res;
 }
 
-// Lola Stakes's casino, docs/design/casino.md. A refusal (no Gold, too tired, a hand
+// Lola Stakes's casino, docs/design/casino.md. A refusal (no Peachies, too tired, a hand
 // already open, a hand that moved on) comes back as its code for the screen to say in Lola's words.
 
 export type CasinoRefusal = { kind: "refused"; code: string; hand?: BlackjackHand };
@@ -125,7 +125,7 @@ export const moveBlackjack = async (move: BlackjackMoveRequest) => casinoAnswer<
 export const startSolitaire = async () => casinoAnswer<SolitaireStartResponse>(await post("/me/casino/solitaire"), "Solitaire");
 export const winSolitaire = async (win: SolitaireWinRequest) => casinoAnswer<SolitaireWinResponse>(await post("/me/casino/solitaire/wins", win), "Solitaire win");
 
-// Hay There, docs/design/hay-there.md: one call to start, one more if it won Gold (HAY-7).
+// Hay There, docs/design/hay-there.md: one call to start, one more if it won Peachies (HAY-7).
 export const startHayThere = async () => casinoAnswer<HayStartResponse>(await post("/me/casino/hay-there"), "Hay There");
 export const landHayThere = async (landing: HayLandingRequest) => casinoAnswer<HayLandingResponse>(await post("/me/casino/hay-there/landings", landing), "Landing");
 
@@ -152,11 +152,11 @@ export async function pickTool(itemId: ToolPickRequest["itemId"], toolId: string
   return { kind: "picked" };
 }
 
-/** docs/design/skills.md: the player's skills. */
-export async function getSkills(): Promise<SkillView[]> {
+/** docs/design/skills.md: the player's skills, and the real month (ACT-13). */
+export async function getSkills(): Promise<SkillsResponse> {
   const res = await apiFetch("/me/skills");
   if (!res.ok) throw new Error(`Skills failed: ${res.status}`);
-  return ((await res.json()) as SkillsResponse).skills;
+  return (await res.json()) as SkillsResponse;
 }
 
 /** docs/design/stages.md: how far fishing, mining and foraging are this season. */
@@ -341,7 +341,7 @@ export async function buyFrom(
   purchase: PurchaseRequest,
 ): Promise<{ kind: "bought"; purchase: PurchaseResponse } | { kind: "refused" }> {
   const res = await post(`/me/${merchant}/purchases`, purchase);
-  // 409: already have the starter, or not enough Gold (docs/design/town.md): the screen re-reads.
+  // 409: already have the starter, or not enough Peachies (docs/design/town.md): the screen re-reads.
   if (res.status === 409) return { kind: "refused" };
   if (!res.ok) throw new Error(`Purchase failed: ${res.status}`);
   return { kind: "bought", purchase: (await res.json()) as PurchaseResponse };

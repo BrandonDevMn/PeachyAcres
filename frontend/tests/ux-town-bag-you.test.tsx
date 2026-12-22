@@ -77,15 +77,15 @@ describe("TOWNUI-4: choosing how many", () => {
     expect(fewer).toBeDisabled();
     await userEvent.click(more);
     expect(within(row).getByLabelText("2 Trout")).toBeInTheDocument();
-    expect(within(row).getByRole("button", { name: "Sell 2 for 10 Gold" })).toBeInTheDocument();
+    expect(within(row).getByRole("button", { name: "Sell 2 for 10 Peachies" })).toBeInTheDocument();
     await userEvent.click(within(row).getByRole("button", { name: "All Trout" }));
     expect(more).toBeDisabled();
     expect(within(row).getByRole("button", { name: "All Trout" })).toBeDisabled();
     await userEvent.click(fewer);
-    await userEvent.click(within(row).getByRole("button", { name: "Sell 2 for 10 Gold" }));
+    await userEvent.click(within(row).getByRole("button", { name: "Sell 2 for 10 Peachies" }));
     await waitFor(() => expect(sales).toEqual([{ itemId: "trout", quantity: 2 }]));
     // One left: the number starts again at 1.
-    await waitFor(() => expect(screen.getByRole("button", { name: "Sell 1 for 5 Gold" })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Sell 1 for 5 Peachies" })).toBeInTheDocument());
   });
 
   it("the picker on its own", async () => {
@@ -98,7 +98,7 @@ describe("TOWNUI-4: choosing how many", () => {
 });
 
 describe("TOWNUI-5: after a trade", () => {
-  it("the toast, the HUD's Gold and the catchphrase", async () => {
+  it("the toast, the HUD's Peachies and the catchphrase", async () => {
     const stats = { energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } };
     let backpack: Item[] = [
       { itemId: "gold", quantity: 10 },
@@ -125,11 +125,11 @@ describe("TOWNUI-5: after a trade", () => {
     await screen.findByRole("heading", { name: "Welcome" });
     await openPlace(/Off the Hook/);
     await openTab("Sell");
-    await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Gold" }));
-    expect(await screen.findByTestId("toast")).toHaveTextContent("+5 Gold");
+    await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Peachies" }));
+    expect(await screen.findByTestId("toast")).toHaveTextContent("+5 Peachies");
     expect(within(screen.getByRole("contentinfo")).getByTestId("hud-gold")).toHaveAccessibleName("15 gold");
     expect(screen.getByTestId("merchant-says")).toHaveTextContent(GILL_NETTER.catchphrase);
-    expect(screen.queryByText(/You have \d+ Gold/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/You have \d+ Peachies/)).not.toBeInTheDocument();
   });
 });
 
@@ -142,7 +142,7 @@ const BAG: Item[] = [
 ];
 
 describe("BAG-3: categories", () => {
-  it("only the ones with something show; they filter; Gold is not a tile", async () => {
+  it("only the ones with something show; they filter; Peachies is not a tile", async () => {
     shopServer(BAG);
     render(<InventoryGrid onOffline={() => {}} />);
     const chips = within(await screen.findByRole("group", { name: "Categories" })).getAllByRole("button");
@@ -155,7 +155,7 @@ describe("BAG-3: categories", () => {
     expect(chips[2]).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("a backpack of only Gold is empty", async () => {
+  it("a backpack of only Peachies is empty", async () => {
     shopServer([{ itemId: "gold", quantity: 40 }]);
     render(<InventoryGrid onOffline={() => {}} />);
     expect(await screen.findByText("Your backpack is empty.")).toBeInTheDocument();
@@ -171,20 +171,25 @@ describe("BAG-3: categories", () => {
       "gold-fishing-pole": ["Tools", "From Gill Netter"],
       "diamond-fishing-pole": ["Tools", "From Gill Netter"],
       trout: ["Fish", "Caught at every season's pond"],
-      "bloom-bass": ["Fish", "Caught at Puddlewick Pond in Spring"],
-      "sunburn-trout": ["Fish", "Caught at Sizzlewater Pond in Summer"],
-      "pumpkin-perch": ["Fish", "Caught at Tumbleleaf Pond in Fall"],
-      "frostbite-flounder": ["Fish", "Caught at Shiverdeep Pond in Winter"],
+      "bloom-bass": ["Fish", "Caught at Puddlewick Pond in Spring, from stage 3-1"],
+      "sunburn-trout": ["Fish", "Caught at Sizzlewater Pond in Summer, from stage 3-1"],
+      "pumpkin-perch": ["Fish", "Caught at Tumbleleaf Pond in Fall, from stage 3-1"],
+      "frostbite-flounder": ["Fish", "Caught at Shiverdeep Pond in Winter, from stage 3-1"],
       pickaxe: ["Tools", "From Rocky Rhodes"],
       "stone-pickaxe": ["Tools", "From Rocky Rhodes, or made at your workbench"],
       "iron-pickaxe": ["Tools", "From Rocky Rhodes"],
       "gold-pickaxe": ["Tools", "From Rocky Rhodes"],
       "diamond-pickaxe": ["Tools", "From Rocky Rhodes"],
       stone: ["Stone and jewels", "Found in every season's tunnel"],
-      bloomstone: ["Stone and jewels", "Found in Sproutstone Tunnel in Spring"],
-      "sunburst-ruby": ["Stone and jewels", "Found in Sizzlepeak Tunnel in Summer"],
-      amberleaf: ["Stone and jewels", expect.stringMatching(/^Found in .* Tunnel in Fall$/)],
-      "frost-sapphire": ["Stone and jewels", expect.stringMatching(/^Found in .* Tunnel in Winter$/)],
+      coal: ["Stone and jewels", "Found in every season's tunnel, from stage 1-5"],
+      "iron-ore": ["Stone and jewels", "Found in every season's tunnel, from stage 2-1"],
+      "gold-ore": ["Stone and jewels", "Found in every season's tunnel, from stage 3-1"],
+      "uncut-diamond": ["Stone and jewels", "Found in every season's tunnel, from stage 3-5"],
+      "uncut-bloomstone": ["Stone and jewels", "Found in Sproutstone Tunnel in Spring, from stage 3-1"],
+      "uncut-sunburst-ruby": ["Stone and jewels", "Found in Sizzlepeak Tunnel in Summer, from stage 3-1"],
+      "uncut-amberleaf": ["Stone and jewels", "Found in Crumblebrook Tunnel in Fall, from stage 3-1"],
+      "uncut-frost-sapphire": ["Stone and jewels", "Found in Shiverrock Tunnel in Winter, from stage 3-1"],
+      ...Object.fromEntries(["bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire"].map((id) => [id, ["Stone and jewels", expect.stringMatching(/^A cut jewel\..*nobody buys these for now$/)]])),
       "watering-can": ["Tools", "From Petunia Potts"],
       "stone-watering-can": ["Tools", "From Petunia Potts, or made at your workbench"],
       "iron-watering-can": ["Tools", "From Petunia Potts"],
@@ -202,10 +207,10 @@ describe("BAG-3: categories", () => {
       "gold-sword": ["Tools", "From Marnie Trinkett"],
       "diamond-sword": ["Tools", "From Marnie Trinkett"],
       "oak-wood": ["Wood and finds", "Found in every season's woodland"],
-      "fairy-truffle": ["Wood and finds", "Found in Blossomwood Grove in Spring"],
-      "golden-honeycomb": ["Wood and finds", "Found in Sizzleleaf Forest in Summer"],
-      "royal-acorn": ["Wood and finds", "Found in Tumbletwig Woods in Fall"],
-      "frostcap-mushroom": ["Wood and finds", "Found in Shiverpine Forest in Winter"],
+      "fairy-truffle": ["Wood and finds", "Found in Blossomwood Grove in Spring, from stage 3-1"],
+      "golden-honeycomb": ["Wood and finds", "Found in Sizzleleaf Forest in Summer, from stage 3-1"],
+      "royal-acorn": ["Wood and finds", "Found in Tumbletwig Woods in Fall, from stage 3-1"],
+      "frostcap-mushroom": ["Wood and finds", "Found in Shiverpine Forest in Winter, from stage 3-1"],
       bone: ["Keepsakes", "From Rattlebones in the tunnels"],
       "serpent-scale": ["Keepsakes", "From the Pond Serpent at the ponds"],
       "tuft-of-fur": ["Keepsakes", "From Sasquatch in the woods"],
@@ -238,8 +243,8 @@ describe("BAG-4: an item's sheet", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Bloom Bass, 1" }));
     const sheet = screen.getByRole("dialog", { name: "Bloom Bass ×1" });
     expect(sheet).toHaveTextContent("Fish");
-    expect(within(sheet).getByTestId("item-origin")).toHaveTextContent("Caught at Puddlewick Pond in Spring");
-    await waitFor(() => expect(within(sheet).getByTestId("item-price")).toHaveTextContent("Gill pays 20 Gold each"));
+    expect(within(sheet).getByTestId("item-origin")).toHaveTextContent("Caught at Puddlewick Pond in Spring, from stage 3-1");
+    await waitFor(() => expect(within(sheet).getByTestId("item-price")).toHaveTextContent("Gill pays 20 Peachies each"));
     await userEvent.click(within(sheet).getByRole("button", { name: "Sell at Gill's" }));
     expect(onGo).toHaveBeenCalledWith("gill");
   });

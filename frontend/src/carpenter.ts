@@ -21,7 +21,7 @@ export const WALTER_WALL: Merchant = {
   portrait: "walter",
   tagline: "Builds barns, buys wood",
   greetings: WALTER_SAYS.greetings,
-  catchphrase: "Sold. Here's your Gold.",
+  catchphrase: "Sold. Here's your Peachies.",
   empty: "You have no wood or woodland finds to sell.",
   listLabel: "Your wood and finds",
   thanks: "Here's your axe.",

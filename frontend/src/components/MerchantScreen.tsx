@@ -1,3 +1,4 @@
+import { peachies } from "@shared/money";
 import { type ReactNode, useEffect, useState } from "react";
 import { ITEMS, type InventoryItem, type ItemId } from "@shared/items";
 import { toolInfo } from "@shared/tools";
@@ -42,10 +43,10 @@ export default function MerchantScreen({
   merchant: Merchant;
   /** The player's month: Petunia has her own line in Winturr (docs/design/town.md). */
   month?: Month;
-  /** docs/ux/design-system.md: the backpack after loading and after each trade, so the HUD's Gold keeps up. */
+  /** docs/ux/design-system.md: the backpack after loading and after each trade, so the footer's Peachies keep up. */
   onItems?: (items: InventoryItem[]) => void;
   onOffline: () => void;
-  /** docs/ux/town-screens.md: "+15 Gold" after a trade. */
+  /** docs/ux/town-screens.md: "+15 Peachies" after a trade. */
   onToast?: (toast: Toast) => void;
   /** More to buy, under the shop's own rows: Daisy's animals (TOWNUI-7). */
   more?: ReactNode | ((desk: ShopDesk) => ReactNode);
@@ -96,7 +97,7 @@ export default function MerchantScreen({
         setItems(answer.sale.items);
         setSaid(merchant.catchphrase);
         setCount(itemId, 1);
-        onToast?.({ icon: itemIcon("gold"), text: `+${answer.sale.goldEarned} Gold` });
+        onToast?.({ icon: itemIcon("gold"), text: `+${peachies(answer.sale.goldEarned)}` });
       } else {
         await load(); // the backpack changed elsewhere: show what's really there
       }
@@ -106,7 +107,7 @@ export default function MerchantScreen({
     }
   };
 
-  // docs/design/town.md: take a starter tool. docs/design/town.md: buy seeds for Gold.
+  // docs/design/town.md: take a starter tool. docs/design/town.md: buy seeds for Peachies.
   const take = async (itemId: ItemId, quantity = 1, paid = false) => {
     if (busy) return;
     setBusy(true);
@@ -118,7 +119,7 @@ export default function MerchantScreen({
         setCount(itemId, 1);
         onToast?.(
           paid
-            ? { icon: itemIcon("gold"), text: `−${answer.purchase.goldSpent} Gold` }
+            ? { icon: itemIcon("gold"), text: `−${peachies(answer.purchase.goldSpent)}` }
             : { icon: itemIcon(itemId), text: `+1 ${NAMES[itemId]}` },
         );
       } else {
@@ -150,7 +151,7 @@ export default function MerchantScreen({
     ) : (
       <ul aria-label="For sale" className="flex flex-col gap-3">
         {stock.map(({ itemId, price }) => {
-          // Rule 3: up to 99 (docs/design/town.md), and never past what Gold pays for.
+          // Rule 3: up to 99 (docs/design/town.md), and never past what the Peachies pay for.
           const max = price > 0 ? Math.min(99, Math.floor(gold / price)) : 1;
           const n = countOf(itemId, Math.max(1, max));
           const tool = toolInfo(itemId); // TOWN-7: one at a time, so no choosing how many
@@ -164,7 +165,7 @@ export default function MerchantScreen({
                 <img src={itemIcon(itemId)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl bg-peach-100" />
                 <div className="min-w-0 flex-1">
                   <p className="font-bold">{NAMES[itemId]}</p>
-                  <p className="text-sm text-bark/70">{price === 0 ? "Starter" : tool ? `${price} Gold` : `${price} Gold each`}</p>
+                  <p className="text-sm text-bark/70">{price === 0 ? "Starter" : tool ? peachies(price) : `${peachies(price)} each`}</p>
                   {tool && (
                     <p className="text-sm text-bark/70">{toolLine(tool)}</p>
                   )}
@@ -180,15 +181,15 @@ export default function MerchantScreen({
                   ))}
               </div>
               {tool && price > 0 && (
-                <button type="button" disabled={locked || max < 1} onClick={() => void take(itemId, 1, true)} aria-label={`Buy ${NAMES[itemId]} for ${price} Gold`} className={`${primary} w-full`}>
-                  Buy for {price} Gold
+                <button type="button" disabled={locked || max < 1} onClick={() => void take(itemId, 1, true)} aria-label={`Buy ${NAMES[itemId]} for ${peachies(price)}`} className={`${primary} w-full`}>
+                  Buy for {peachies(price)}
                 </button>
               )}
               {!single && (
                 <div className="flex items-center justify-between gap-2">
                   <QuantityPicker value={n} max={Math.max(1, max)} name={NAMES[itemId]!} disabled={locked || max < 1} onChange={(v) => setCount(itemId, v)} />
                   <button type="button" disabled={locked || max < 1} onClick={() => void take(itemId, n, true)} className={`${primary} flex-1`}>
-                    Buy {n} for {price * n} Gold
+                    Buy {n} for {peachies(price * n)}
                   </button>
                 </div>
               )}
@@ -212,7 +213,7 @@ export default function MerchantScreen({
                   <p className="font-bold">
                     {NAMES[itemId]} <span className="font-normal text-bark/70">×{quantity}</span>
                   </p>
-                  <p className="text-sm text-bark/70">{price} Gold each</p>
+                  <p className="text-sm text-bark/70">{peachies(price)} each</p>
                 </div>
                 <button
                   type="button"
@@ -227,7 +228,7 @@ export default function MerchantScreen({
               <div className="flex items-center justify-between gap-2">
                 <QuantityPicker value={n} max={quantity} name={NAMES[itemId]!} disabled={locked} onChange={(v) => setCount(itemId, v)} />
                 <button type="button" disabled={locked} onClick={() => void sell(itemId as ItemId, n) /* wares are only items this shop prices */} className={`${primary} flex-1`}>
-                  Sell {n} for {price * n} Gold
+                  Sell {n} for {peachies(price * n)}
                 </button>
               </div>
             </li>

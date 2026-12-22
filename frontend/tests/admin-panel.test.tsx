@@ -124,7 +124,7 @@ describe("ADMIN-4: one player's Bag", () => {
     await userEvent.clear(screen.getByLabelText("Amount (1 to 9,999)"));
     await userEvent.type(screen.getByLabelText("Amount (1 to 9,999)"), "500");
     await userEvent.click(screen.getByRole("button", { name: "Add" }));
-    expect(await screen.findByText("Added 500 Gold.")).toBeInTheDocument();
+    expect(await screen.findByText("Added 500 Peachies.")).toBeInTheDocument();
     expect(calls.at(-1)).toEqual({ url: "/api/v1/admin/players/farm-pal/items", body: { itemId: "gold", change: 500 } });
     expect(within(screen.getByRole("list", { name: "Their items" })).getByText("×500")).toBeInTheDocument();
   });
@@ -183,7 +183,7 @@ describe("ADMIN-5: recent changes", () => {
     render(<AdminLogScreen />);
     const list = await screen.findByRole("list", { name: "Recent changes" });
     const rows = within(list).getAllByRole("listitem").map((li) => li.textContent);
-    expect(rows[0]).toContain("brandon04 added 500 Gold to Gumdrop7");
+    expect(rows[0]).toContain("brandon04 added 500 Peachies to Gumdrop7");
     expect(rows[1]).toContain("brandon04 removed 2 Trout from Gumdrop7");
   });
 

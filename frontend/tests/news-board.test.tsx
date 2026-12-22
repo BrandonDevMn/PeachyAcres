@@ -89,22 +89,22 @@ describe("NEWS-2, NEWS-4, NEWS-5: the Jobs tab", () => {
     server();
     render(<NewsBoardScreen onOffline={() => {}} />);
     const [lola, gill, stone] = await rows();
-    expect(lola).toHaveTextContent("Lola StakesNeeds 10 Oak WoodLast day40 Gold1 heart");
+    expect(lola).toHaveTextContent("Lola StakesNeeds 10 Oak WoodLast day40 Peachies1 heart");
     expect(lola!.querySelector("img")!.getAttribute("src")).toBe("/icons/person-lola.png");
     expect(within(lola!).getByRole("button", { name: "You have 4 of 10 Oak Wood" })).toBeDisabled();
-    expect(gill).toHaveTextContent("Gill NetterNeeds 10 Trout7 days left100 Gold");
+    expect(gill).toHaveTextContent("Gill NetterNeeds 10 Trout7 days left100 Peachies");
     expect(within(gill!).getByRole("button", { name: "Give Gill Netter 10 Trout" })).toBeEnabled();
     expect(within(stone!).getByRole("button", { name: "You have 0 of 10 Stone" })).toBeDisabled();
   });
 
-  it("finishing one: Gold and a heart in toasts, the Bag follows, the job goes", async () => {
+  it("finishing one: Peachies and a heart in toasts, the Bag follows, the job goes", async () => {
     const s = server();
     const onToast = vi.fn();
     const onItems = vi.fn();
     render(<NewsBoardScreen onOffline={() => {}} onToast={onToast} onItems={onItems} />);
     await userEvent.click(await screen.findByRole("button", { name: "Give Gill Netter 10 Trout" }));
     await waitFor(() => expect(onToast.mock.calls.map(([t]) => t)).toEqual([
-      { icon: "/icons/item-gold.png", text: "+100 Gold" },
+      { icon: "/icons/item-gold.png", text: "+100 Peachies" },
       { icon: "/icons/game-heart-full.png", text: "+1 heart with Gill Netter" },
     ]));
     expect(onItems).toHaveBeenLastCalledWith(s.items);
@@ -112,7 +112,7 @@ describe("NEWS-2, NEWS-4, NEWS-5: the Jobs tab", () => {
     expect(await rows()).toHaveLength(2);
   });
 
-  it("NEWS-6: with full hearts there's Gold but no heart, promised or given; none left says when more come", async () => {
+  it("NEWS-6: with full hearts there's Peachies but no heart, promised or given; none left says when more come", async () => {
     server({ jobs: [JOBS[1]!], hearts: { gill: 10 } });
     const onToast = vi.fn();
     render(<NewsBoardScreen onOffline={() => {}} onToast={onToast} />);
@@ -190,6 +190,6 @@ describe("LIB-2, LIB-3: the Jobs and hearts book", () => {
   it("comes after the town goal, with the real numbers", () => {
     const ids = BOOKS.map((b) => b.id);
     expect(ids[ids.indexOf("jobs") - 1]).toBe("community");
-    expect(BOOKS.find((b) => b.id === "jobs")!.sections.flatMap((s) => s.lines).join(" ")).toContain("pays 2 times what a shop does: 40 Gold for wood, 100 Gold for Trout and 40 Gold for Stone");
+    expect(BOOKS.find((b) => b.id === "jobs")!.sections.flatMap((s) => s.lines).join(" ")).toContain("pays 2 times what a shop does: 40 Peachies for wood, 100 Peachies for Trout and 40 Peachies for Stone");
   });
 });

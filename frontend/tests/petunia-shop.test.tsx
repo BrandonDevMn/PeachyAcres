@@ -46,25 +46,25 @@ describe("TOWN-1, TOWN-6: Petunia", () => {
 });
 
 describe("TOWN-2, TOWN-5: the can and the seeds", () => {
-  it("the free can, then seeds with − / + (docs/ux/town-screens.md), never past what Gold pays for", async () => {
+  it("the free can, then seeds with − / + (docs/ux/town-screens.md), never past what Peachies pays for", async () => {
     const buys = fakeServer([{ itemId: "gold", quantity: 30 }]);
     const onToast = vi.fn();
     render(<MerchantScreen merchant={PETUNIA_POTTS} month="sprong" onOffline={() => {}} onToast={onToast} />);
     const rows = within(await screen.findByRole("list", { name: "For sale" })).getAllByRole("listitem");
     expect(rows[0]).toHaveTextContent("Watering can");
     expect(rows[1]).toHaveTextContent("Strawberry seeds");
-    expect(rows[1]).toHaveTextContent("10 Gold each");
+    expect(rows[1]).toHaveTextContent("10 Peachies each");
     const more = within(rows[1]!).getByRole("button", { name: "More Strawberry seeds" });
     await userEvent.click(more);
     await userEvent.click(more);
-    expect(more).toBeDisabled(); // 30 Gold pays for 3
+    expect(more).toBeDisabled(); // 30 Peachies pays for 3
     expect(within(rows[1]!).getByLabelText("3 Strawberry seeds")).toBeInTheDocument();
     await userEvent.click(within(rows[0]!).getByRole("button", { name: "Take one (free)" }));
     await waitFor(() => expect(within(rows[0]!).getByText("You have one")).toBeInTheDocument());
     expect(onToast).toHaveBeenLastCalledWith({ icon: "/icons/item-watering-can.png", text: "+1 Wooden Watering can" });
     await userEvent.click(within(rows[1]!).getByRole("button", { name: "Fewer Strawberry seeds" }));
-    await userEvent.click(within(rows[1]!).getByRole("button", { name: "Buy 2 for 20 Gold" }));
-    await waitFor(() => expect(onToast).toHaveBeenLastCalledWith({ icon: "/icons/item-gold.png", text: "−20 Gold" }));
+    await userEvent.click(within(rows[1]!).getByRole("button", { name: "Buy 2 for 20 Peachies" }));
+    await waitFor(() => expect(onToast).toHaveBeenLastCalledWith({ icon: "/icons/item-gold.png", text: "−20 Peachies" }));
     expect(screen.getByTestId("merchant-says")).toHaveTextContent("Lettuce do business!");
     expect(buys).toEqual([{ itemId: "watering-can" }, { itemId: "strawberry-seeds", quantity: 2 }]);
   });

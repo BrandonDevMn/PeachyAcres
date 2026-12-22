@@ -10,7 +10,7 @@ Join the Club (Buddy Upp) → a guild → a member. Each is its own page with Ba
 - **GUILDUI-1** Join the Club shows Buddy's card (TOWNUI-2); its Guilds tab starts with "Your guilds": a row each with the
   name, how many members and whether you lead it. With none, Buddy says his no-guild line.
 - **GUILDUI-2** Under them, "Join a guild" (a code box and Join) and "Start a guild" (a name and
-  "Start it for 1,000 Gold", or "You need 1,000 Gold"), which asks first. Buddy says his joined,
+  "Start it for 1,000 Peachies", or "You need 1,000 Peachies"), which asks first. Buddy says his joined,
   created and wrong-code lines; other refusals show in his bubble in the server's words.
 - **GUILDUI-8** A guild's page has tabs: Chest, Members and, for the guild master only, Guild. It opens on
   Chest; Back from a member's page returns to Members. Someone who becomes the guild master gets the

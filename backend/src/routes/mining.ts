@@ -5,8 +5,8 @@ import { getDb } from "../db/client";
 import { characters } from "../db/schema";
 import { dateOf } from "../game/calendar";
 import type { RandomInt } from "../game/character";
-import { findOutcome, rollSwing, swingRefusal, tunnelOf } from "../game/mining";
-import { rollAmount } from "../game/tools";
+import { swingRefusal, tunnelOf } from "../game/mining";
+import { rollGo } from "../game/gather";
 import { pickOne } from "../shared/tools";
 import { toolInUse, toolsAfter } from "./tools";
 import { toStats } from "../game/stats";
@@ -56,18 +56,16 @@ export function miningRoutes(randomInt: RandomInt, battleInt: RandomInt = () => 
     if (played instanceof Response) return played;
 
     const before = await totalXp(c, farmId, "mining"); // docs/design/skills.md
-    const { d100, d10 } = rollSwing(randomInt, c.get("realMonth"), levelOf(before), pickaxe.bonus - played.harder); // STAGE-6
-    const amount = () => rollAmount(randomInt, pickaxe); // GATHER-9
-    const found = findOutcome(tunnel, d10, c.get("realMonth"), amount);
+    const { d100, finds } = rollGo(randomInt, { gather: "mining", seasonal: tunnel.uncut, at: played.at, harder: played.harder, month: c.get("realMonth"), level: levelOf(before), tool: pickaxe });
     // COMBAT-1: only a go that finds nothing can meet a monster (the energy is spent once).
-    const started = found ? null : await maybeStartBattle(c, farmId, "mining", tunnel.id, pickaxe, battleInt, now);
+    const started = finds.length > 0 ? null : await maybeStartBattle(c, farmId, "mining", tunnel.id, pickaxe, battleInt, now);
     if (started instanceof Response) return started;
-    if (started) return c.json({ roll: 0, d10: null, d6: null, find: null, stats: started.stats, battle: started.battle, ...(await progressAfter(c, farmId, "mining", before)), ...(await toolsAfter(c, farmId, pickaxe)) } satisfies SwingResponse);
+    if (started) return c.json({ roll: 0, d10: null, d6: null, find: null, finds: [], stats: started.stats, battle: started.battle, ...(await progressAfter(c, farmId, "mining", before)), ...(await toolsAfter(c, farmId, pickaxe)) } satisfies SwingResponse);
 
     // Rule 4: the find and the energy are saved together (see energy-action.ts).
-    const updated = await spendEnergyAndAdd(c, farmId, pickaxe, found, "mining", played.counts);
+    const updated = await spendEnergyAndAdd(c, farmId, pickaxe, finds, "mining", played.counts);
     if (!updated) return apiError(c, 409, "too_tired", tooTiredToMine(pickaxe.energyPerGo));
-    const body: SwingResponse = { roll: d100, d10, d6: null, find: found, stats: toStats(statColumns(updated), c.get("realMonth")), ...(await progressAfter(c, farmId, "mining", before)), ...(await toolsAfter(c, farmId, pickaxe)), ...stageAfter("mining", updated) };
+    const body: SwingResponse = { roll: d100, d10: null, d6: null, find: finds[0] ?? null, finds, stats: toStats(statColumns(updated), c.get("realMonth")), ...(await progressAfter(c, farmId, "mining", before)), ...(await toolsAfter(c, farmId, pickaxe)), ...stageAfter("mining", updated) };
     return c.json(body);
   });
 

@@ -2,10 +2,9 @@ import { describe, expect, it } from "vitest";
 import { resolveTurn } from "../../src/game/battle";
 import { findFrom } from "../../src/game/blessings";
 import { harvestRoll } from "../../src/game/farming";
-import { rollCast } from "../../src/game/fishing";
-import { rollForage } from "../../src/game/foraging";
+import { rollGo } from "../../src/game/gather";
 import { milkRoll } from "../../src/game/livestock";
-import { rollSwing } from "../../src/game/mining";
+import { bestTool } from "../../src/shared/tools";
 import { BASE_CHANCE, SKILL_IDS, chanceOf, isSkillId, levelOf, skillGain, skillView, successFrom, xpForLevel } from "../../src/game/skills";
 
 // Covers docs/design/skills.md (the pure rules).
@@ -54,11 +53,9 @@ describe("SKILL-3, SKILL-4: levels and chance", () => {
 
 describe("SKILL-4: the gathers, Ranching and Run use the skill", () => {
   it("level 2 finds on a d100 of 50; level 1 doesn't", () => {
-    expect(rollSwing(dice(49, 0), 12, 2).d10).toBe(1);
-    expect(rollSwing(dice(49), 12, 1).d10).toBeNull();
-    expect(rollForage(dice(49, 0), 12, 2).d10).toBe(1);
-    expect(rollCast(dice(49, 0), 12, 2).pondFish).toBe(false);
-    expect(rollCast(dice(49), 12).pondFish).toBeNull();
+    const go = (gather: "fishing" | "mining" | "foraging", level: number) =>
+      rollGo(dice(49), { gather, seasonal: "bloom-bass", at: { world: 1, stage: 1 }, harder: 0, month: 12, level, tool: bestTool("axe", ["axe"])! }).finds.length;
+    for (const gather of ["fishing", "mining", "foraging"] as const) expect([go(gather, 2), go(gather, 1)]).toEqual([1, 0]);
   });
 
   it("a fed animal at Ranching level 2 gives on 50; unfed never", () => {

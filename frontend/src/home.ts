@@ -1,10 +1,10 @@
 import type { InventoryItem } from "@shared/items";
 import type { FieldSlot, PlotSummary } from "@shared/types";
 
-// What the field and the backpack add up to (Gold, crops ready and thirsty). Everything here
+// What the field and the backpack add up to (Peachies, crops ready and thirsty). Everything here
 // comes from what the server sent; nothing is made up.
 
-/** Gold in the backpack (0 when there is none). */
+/** Peachies in the backpack (0 when there is none). */
 export function goldOf(items: readonly InventoryItem[]): number {
   return items.find((i) => i.itemId === "gold")?.quantity ?? 0;
 }

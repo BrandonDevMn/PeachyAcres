@@ -100,7 +100,7 @@ describe("TOWN-6: the greeting", () => {
 });
 
 describe("TOWNUI-3: only the fish you carry", () => {
-  it("rows with price, count and both buttons; Gold shown; other items not listed", async () => {
+  it("rows with price, count and both buttons; Peachies shown; other items not listed", async () => {
     fakeServer([
       { itemId: "gold", quantity: 10 },
       { itemId: "fishing-pole", quantity: 1 },
@@ -113,12 +113,12 @@ describe("TOWNUI-3: only the fish you carry", () => {
     const rows = within(list).getAllByRole("listitem");
     expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveTextContent("Trout ×3");
-    expect(rows[0]).toHaveTextContent("5 Gold each");
+    expect(rows[0]).toHaveTextContent("5 Peachies each");
     // docs/ux/town-screens.md: − / + with one total button, and an All shortcut.
-    expect(within(rows[0]!).getByRole("button", { name: "Sell 1 for 5 Gold" })).toBeInTheDocument();
+    expect(within(rows[0]!).getByRole("button", { name: "Sell 1 for 5 Peachies" })).toBeInTheDocument();
     expect(within(rows[0]!).getByRole("button", { name: "All Trout" })).toBeInTheDocument();
     expect(rows[1]).toHaveTextContent("Bloom Bass ×2");
-    expect(within(rows[1]!).getByRole("button", { name: "Sell 1 for 20 Gold" })).toBeInTheDocument();
+    expect(within(rows[1]!).getByRole("button", { name: "Sell 1 for 20 Peachies" })).toBeInTheDocument();
     expect(within(screen.getByRole("contentinfo")).getByTestId("hud-gold")).toHaveAccessibleName("10 gold");
     expect(screen.queryByText(/Fishing pole/)).not.toBeInTheDocument();
     for (const b of within(list).getAllByRole("button")) expect(b.className).toContain("min-h-11");
@@ -133,7 +133,7 @@ describe("TOWNUI-3: only the fish you carry", () => {
 });
 
 describe("TOWNUI-5, TOWN-6: after a sale", () => {
-  it("Sell 1 then Sell all: the catchphrase, Gold and rows update, sold-out fish disappear", async () => {
+  it("Sell 1 then Sell all: the catchphrase, Peachies and rows update, sold-out fish disappear", async () => {
     const server = fakeServer([
       { itemId: "gold", quantity: 10 },
       { itemId: "trout", quantity: 3 },
@@ -141,12 +141,12 @@ describe("TOWNUI-5, TOWN-6: after a sale", () => {
     await atGill();
     const gold = () => within(screen.getByRole("contentinfo")).getByTestId("hud-gold");
     await openTab("Sell");
-    await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Gold" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Peachies" }));
     await waitFor(() => expect(gold()).toHaveAccessibleName("15 gold"));
     expect(screen.getByTestId("merchant-says")).toHaveTextContent(CATCHPHRASE);
     expect(within(screen.getByRole("list", { name: "Your fish" })).getByRole("listitem")).toHaveTextContent("Trout ×2");
     await userEvent.click(screen.getByRole("button", { name: "All Trout" }));
-    await userEvent.click(screen.getByRole("button", { name: "Sell 2 for 10 Gold" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sell 2 for 10 Peachies" }));
     expect(await screen.findByText(NO_FISH)).toBeInTheDocument();
     expect(gold()).toHaveAccessibleName("25 gold");
     expect(server.sales).toEqual([
@@ -160,7 +160,7 @@ describe("TOWNUI-5, TOWN-6: after a sale", () => {
     await atGill();
     server.refuse = true;
     await openTab("Sell");
-    await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Gold" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Peachies" }));
     expect(await screen.findByText(NO_FISH)).toBeInTheDocument();
   });
 
@@ -169,7 +169,7 @@ describe("TOWNUI-5, TOWN-6: after a sale", () => {
     await atGill();
     server.failSale = true;
     await openTab("Sell");
-    await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Gold" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Peachies" }));
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
     const offline = vi.fn();
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 500 })));

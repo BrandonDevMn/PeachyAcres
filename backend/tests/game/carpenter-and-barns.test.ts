@@ -4,7 +4,7 @@ import { STALLS, barnCost, coopCost, shortfall } from "../../src/game/barns";
 // Covers docs/design/animals.md (pure logic).
 
 describe("ANIMAL-1: barn costs", () => {
-  it("100 Oak Wood, 100 Stone, 100 Gold, then double, no limit", () => {
+  it("100 Oak Wood, 100 Stone, 100 Peachies, then double, no limit", () => {
     expect(barnCost(1)).toEqual({ "oak-wood": 150, stone: 150, gold: 150 });
     expect([1, 2, 3].map((n) => coopCost(n))).toEqual([100, 200, 400].map((n) => ({ "oak-wood": n, stone: n, gold: n })));
     expect(coopCost(0)).toEqual(coopCost(1));

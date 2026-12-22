@@ -1,3 +1,4 @@
+import { peachies } from "@shared/money";
 import { balance } from "@shared/balance";
 import { type InventoryItem, itemName } from "@shared/items";
 import type { BlessingResponse, JobsResponse, TownJob } from "@shared/types";
@@ -86,7 +87,7 @@ function Jobs({ bag, onItems, onOffline, onToast }: { bag: InventoryItem[] | nul
       const result = await finishJob(job.id);
       if (result.kind === "done") {
         show(result.answer, result.answer.items);
-        onToast?.({ icon: itemIcon("gold"), text: `+${result.answer.goldEarned} Gold` });
+        onToast?.({ icon: itemIcon("gold"), text: `+${peachies(result.answer.goldEarned)}` });
         if (heartsWith(result.answer, job) > before) onToast?.({ icon: gameIcon("heart-full"), text: `+1 heart with ${personName(job.person)}` });
       } else {
         await load(); // done or expired elsewhere: show what's really there
@@ -127,7 +128,7 @@ function Jobs({ bag, onItems, onOffline, onToast }: { bag: InventoryItem[] | nul
             </div>
             <p className="flex items-center gap-1.5 text-sm font-semibold">
               <img src={itemIcon("gold")} alt="" width={20} height={20} className="h-5 w-5" />
-              {job.pay} Gold
+              {peachies(job.pay)}
               {heartsWith(board, job) < balance.jobs.maxHearts && (
                 <>
                   <img src={gameIcon("heart-full")} alt="" width={20} height={20} className="ml-2 h-5 w-5" />1 heart

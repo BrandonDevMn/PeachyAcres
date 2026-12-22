@@ -90,7 +90,7 @@ export default function FarmerPicker({
           {refusal}
         </p>
       )}
-      <p className="text-center text-sm text-bark/70">Each farmer has their own farm, bag, Gold and skills.</p>
+      <p className="text-center text-sm text-bark/70">Each farmer has their own farm, bag, Peachies and skills.</p>
     </section>
   );
 }

@@ -67,7 +67,7 @@ describe("TOWN-2, TOWN-5: what Petunia sells", () => {
 });
 
 describe("TOWN-5: paying for seeds", () => {
-  it("Buy 1 takes 10 Gold; Buy 5 takes 50; shape pinned", async () => {
+  it("Buy 1 takes 10 Peachies; Buy 5 takes 50; shape pinned", async () => {
     const { cookie, farmId } = await buyer({ gold: 70 });
     const res = await buy(cookie, { itemId: "strawberry-seeds" });
     expect(res.status).toBe(200);
@@ -77,16 +77,16 @@ describe("TOWN-5: paying for seeds", () => {
     expect(await backpack(farmId)).toEqual({ gold: 10, "strawberry-seeds": 6 });
   });
 
-  it("spending the last Gold removes the Gold row; not enough Gold changes nothing", async () => {
+  it("spending the last Peachies removes the Peachies row; not enough Peachies changes nothing", async () => {
     const { cookie, farmId } = await buyer({ gold: 10 });
     expect((await buy(cookie, { itemId: "strawberry-seeds" })).status).toBe(200);
     expect(await backpack(farmId)).toEqual({ "strawberry-seeds": 1 });
     const res = await buy(cookie, { itemId: "strawberry-seeds" });
-    expect(await res.json()).toEqual({ error: { code: "not_enough_gold", message: "Not enough Gold." } });
+    expect(await res.json()).toEqual({ error: { code: "not_enough_gold", message: "Not enough Peachies." } });
     expect(await backpack(farmId)).toEqual({ "strawberry-seeds": 1 });
   });
 
-  it("parallel buys never go below 0 Gold", async () => {
+  it("parallel buys never go below 0 Peachies", async () => {
     const { cookie, farmId } = await buyer({ gold: 25 });
     const results = await Promise.all(Array.from({ length: 5 }, () => buy(cookie, { itemId: "strawberry-seeds" })));
     expect(results.map((r) => r.status).sort()).toEqual([200, 200, 409, 409, 409]);
@@ -101,7 +101,7 @@ describe("TOWN-5: paying for seeds", () => {
 });
 
 describe("TOWN-3: selling crops", () => {
-  it("40 Gold each", async () => {
+  it("40 Peachies each", async () => {
     const { cookie, farmId } = await buyer({ strawberry: 3 });
     const res = await call(app, "POST", "/api/v1/me/petunia/sales", cookie, { itemId: "strawberry", quantity: 3 });
     expect(((await res.json()) as { goldEarned: number }).goldEarned).toBe(120);

@@ -1,3 +1,4 @@
+import { peachies } from "@shared/money";
 import { balance } from "@shared/balance";
 import { useEffect, useRef, useState } from "react";
 import type { InventoryItem } from "@shared/items";
@@ -23,7 +24,7 @@ export const CALM_SPIN_MS = 150;
 const button =
   "flex h-16 min-h-11 w-full flex-col items-center justify-center rounded-2xl bg-peach-600 px-6 font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
 const C = balance.casino;
-const cost = <span className="text-sm font-normal opacity-90">{C.playGold} Gold · {C.playEnergy} energy</span>;
+const cost = <span className="text-sm font-normal opacity-90">{peachies(C.playGold)} · {C.playEnergy} energy</span>;
 
 /** Why a play can't start yet, in Lola's words, or null. */
 function blockedBy(gold: number | null, stats: PlayerStats | undefined): string | null {
@@ -46,10 +47,10 @@ export function LolaScreen({ onGo }: { onGo: (page: Page) => void }) {
   const games = (
     <ul aria-label="Games" className="flex flex-col gap-2">
       <li>
-        <MenuItemRow iconSrc={menuIcon("slots")} name="Slots" description={`${C.playGold} Gold · ${C.playEnergy} energy a spin`} onClick={() => onGo("slots")} />
+        <MenuItemRow iconSrc={menuIcon("slots")} name="Slots" description={`${peachies(C.playGold)} · ${C.playEnergy} energy a spin`} onClick={() => onGo("slots")} />
       </li>
       <li>
-        <MenuItemRow iconSrc={menuIcon("blackjack")} name="Blackjack" description={`${C.playGold} Gold · ${C.playEnergy} energy a hand`} onClick={() => onGo("blackjack")} />
+        <MenuItemRow iconSrc={menuIcon("blackjack")} name="Blackjack" description={`${peachies(C.playGold)} · ${C.playEnergy} energy a hand`} onClick={() => onGo("blackjack")} />
       </li>
       <li>
         <MenuItemRow iconSrc={menuIcon("solitaire")} name="Solitaire" description={`Free · ${C.solitaireEnergy} energy a game`} onClick={() => onGo("solitaire")} />
@@ -112,7 +113,7 @@ export function SlotsScreen({ gold, stats, onItems, onStats, onToast, onOffline 
         onItems(result.items);
         onStats(result.stats);
         setLine(pick(result.win ? LOLA.slots.win : LOLA.slots.lose));
-        if (result.win) onToast?.({ icon: itemIcon("gold"), text: `+${result.goldWon} Gold` });
+        if (result.win) onToast?.({ icon: itemIcon("gold"), text: `+${peachies(result.goldWon)}` });
       }
       setSpinning(false);
     } catch {
@@ -200,7 +201,7 @@ export function BlackjackScreen({ gold, stats, onItems, onStats, onToast, onOffl
   const ended = (h: BlackjackHand) => {
     if (h.status === "active") return;
     setLine(pick(h.status === "won" ? LOLA.blackjack.win : h.status === "bust" ? LOLA.blackjack.bust : LOLA.blackjack.lose));
-    if (h.status === "won") onToast?.({ icon: itemIcon("gold"), text: `+${h.goldWon} Gold` });
+    if (h.status === "won") onToast?.({ icon: itemIcon("gold"), text: `+${peachies(h.goldWon)}` });
   };
 
   const run = async (act: () => ReturnType<typeof dealBlackjack>) => {

@@ -13,18 +13,18 @@ characters.
 ## Buildings
 
 - **ANIMAL-1** Walter builds barns and coops, counted separately. Barn 1 costs
-  `balance.animals.firstBarnCost` and Coop 1 `firstCoopCost` Oak Wood, Stone and Gold; each next one
+  `balance.animals.firstBarnCost` and Coop 1 `firstCoopCost` Oak Wood, Stone and Peachies; each next one
   of its kind doubles all three; no limit. A confirm sheet first ("Build Barn N for {wood} Oak Wood, {stone} Stone and
-  {gold} Gold?"). Short of anything, the button is greyed out with what's missing ("You need {n} more
+  {gold} Peachies?"). Short of anything, the button is greyed out with what's missing ("You need {n} more
   Stone").
-- **ANIMAL-2** Building takes the wood, stone and Gold and adds the building in one write; the
+- **ANIMAL-2** Building takes the wood, stone and Peachies and adds the building in one write; the
   request names the building, so a repeated tap builds one and charges once.
 - **ANIMAL-3** Each barn has `perBuilding` stalls and each coop `perBuilding` nest boxes, and each
   has one trough. Players start with none; the farm's Barns and Coops rows appear with the first.
 
 ## Buying animals
 
-- **ANIMAL-4** Daisy sells a cow for `cowPrice` and a chicken for `chickenPrice` Gold, one at a
+- **ANIMAL-4** Daisy sells a cow for `cowPrice` and a chicken for `chickenPrice` Peachies, one at a
   time, into the first open stall or nest (lowest building with room). No building: "Build a barn
   first. Walter Wall builds them." (coop likewise); all full: "Your barns are full." /
   "Your coops are full." Animals aren't Bag items and can't be sold.
@@ -32,7 +32,7 @@ characters.
   (PLAYER-4's rules; names can repeat). It can move, free, to another building of its kind with
   room, keeping today's fed and collected state.
 
-- **ANIMAL-11** Buying a cow or a chicken asks first, in a sheet: "Buy a cow for {price} Gold?"
+- **ANIMAL-11** Buying a cow or a chicken asks first, in a sheet: "Buy a cow for {price} Peachies?"
   ("Buy a chicken …") with "Buy" and "Not now". Not now, tapping outside or Escape buys nothing.
 - **ANIMAL-12** After a chicken is bought Daisy says her chicken line (`DAISY_CHICKENS` in
   `merchants.ts`; Claude's words, at the user's request).
@@ -61,7 +61,7 @@ characters.
   (Full or Empty) with Fill. Tapping an animal opens a sheet with Milk / Gather, Rename and Move.
 - **ANIMAL-10** Walter's Buy tab, under his Axes and the workbench (CRAFT-1), has a card per kind, "Build Barn N" and "Build Coop N" (and kennels,
   DOG). Daisy's Buy tab: the Milk pails, Feed with − / + (TOWNUI-4), then the cow and the chicken,
-  each greyed with why (no building, full, Gold). Her Sell tab buys milk and eggs (TOWN-3).
+  each greyed with why (no building, full, Peachies). Her Sell tab buys milk and eggs (TOWN-3).
 
 ## Ideas / not now
 

@@ -1,8 +1,10 @@
 // Items, docs/design/items.md. Shared with the frontend, which shows /items/<id>.png and the
 // name. The tools come in tiers (shared/tools.ts). List order is the order the inventory shows them in.
 
+import { peachyWord } from "./money";
+
 export const ITEMS = [
-  { id: "gold", name: "Gold" },
+  { id: "gold", name: "Peachies" },
   { id: "fishing-pole", name: "Wooden Fishing pole" },
   { id: "stone-fishing-pole", name: "Stone Fishing pole" },
   { id: "iron-fishing-pole", name: "Iron Fishing pole" },
@@ -15,13 +17,21 @@ export const ITEMS = [
   { id: "sunburn-trout", name: "Sunburn Trout" },
   { id: "pumpkin-perch", name: "Pumpkin Perch" },
   { id: "frostbite-flounder", name: "Frostbite Flounder" },
-  // Mining, docs/design/gathering.md: the tool, Stone, and each tunnel's jewel.
+  // Mining, docs/design/gathering.md: the tool, what the mine gives (raw, GATHER-11), and the cut jewels.
   { id: "pickaxe", name: "Wooden Pickaxe" },
   { id: "stone-pickaxe", name: "Stone Pickaxe" },
   { id: "iron-pickaxe", name: "Iron Pickaxe" },
   { id: "gold-pickaxe", name: "Gold Pickaxe" },
   { id: "diamond-pickaxe", name: "Diamond Pickaxe" },
   { id: "stone", name: "Stone" },
+  { id: "coal", name: "Coal" },
+  { id: "iron-ore", name: "Iron Ore" },
+  { id: "gold-ore", name: "Gold Ore" },
+  { id: "uncut-diamond", name: "Uncut Diamond" },
+  { id: "uncut-bloomstone", name: "Uncut Bloomstone" },
+  { id: "uncut-sunburst-ruby", name: "Uncut Sunburst Ruby" },
+  { id: "uncut-amberleaf", name: "Uncut Amberleaf" },
+  { id: "uncut-frost-sapphire", name: "Uncut Frost Sapphire" },
   { id: "bloomstone", name: "Bloomstone" },
   { id: "sunburst-ruby", name: "Sunburst Ruby" },
   { id: "amberleaf", name: "Amberleaf" },
@@ -100,6 +110,9 @@ export function itemName(id: BagItemId): string {
   if (medal) return `${COLOR_NAME[medal.color]} Community Medal · Tier ${medal.tier}`;
   return ITEMS.find((i) => i.id === id)?.name ?? id;
 }
+
+/** ITEM-6: an item's name after a number: only money has another word for one ("1 Peachy"). */
+export const nameFor = (id: BagItemId, quantity: number): string => (id === "gold" ? peachyWord(quantity) : itemName(id));
 
 /** The picture an item uses: a medal's colour picture ("gold-medal"), else its own id. */
 export function itemPicture(id: BagItemId): string {

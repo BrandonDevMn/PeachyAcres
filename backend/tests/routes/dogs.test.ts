@@ -42,7 +42,7 @@ const names = (k: { dogs: ({ name: string } | null)[] }) => k.dogs.map((d) => d?
 describe("DOG-1: Walter builds kennels", () => {
   const build = (cookie: string, kennel: unknown) => call(createApp(() => NOW, picks(0)), "POST", "/api/v1/me/dogs/kennels", cookie, { kennel });
 
-  it("50 Oak Wood, Stone and Gold, then double; in order; short says what's missing", async () => {
+  it("50 Oak Wood, Stone and Peachies, then double; in order; short says what's missing", async () => {
     const { cookie, farmId } = await owner({ items: { "oak-wood": 150, stone: 90, gold: 120 } });
     const app = createApp(() => NOW, picks(0));
     expect(await json(await call(app, "GET", "/api/v1/me/dogs", cookie))).toEqual({ kennels: [], beds: [], nextCost: { "oak-wood": 50, stone: 50, gold: 50 } });
@@ -55,7 +55,7 @@ describe("DOG-1: Walter builds kennels", () => {
     expect(built.nextCost).toEqual({ "oak-wood": 100, stone: 100, gold: 100 });
     expect([await qty(farmId, "oak-wood"), await qty(farmId, "stone"), await qty(farmId, "gold")]).toEqual([100, 40, 70]);
     expect(await json(await build(cookie, 1))).toEqual({ error: { code: "already_have", message: "You already have Kennel 1." } });
-    expect(await json(await build(cookie, 2))).toEqual({ error: { code: "not_enough", message: "You need 60 more Stone, 30 more Gold." } });
+    expect(await json(await build(cookie, 2))).toEqual({ error: { code: "not_enough", message: "You need 60 more Stone, 30 more Peachies." } });
     for (const bad of [undefined, 0, "1"]) expect((await build(cookie, bad)).status).toBe(400);
   });
 
@@ -90,7 +90,7 @@ describe("DOG-1: Walter builds kennels", () => {
 });
 
 describe("DOG-2, DOG-3: Daisy sells Cavaliers", () => {
-  it("200 Gold into the first open spot, the chosen coat, a name from the list", async () => {
+  it("200 Peachies into the first open spot, the chosen coat, a name from the list", async () => {
     const app = createApp(() => NOW, picks(3));
     const { cookie, farmId } = await owner({ items: { gold: 650 }, kennels: 1 });
     await dogIn(farmId, 1);
@@ -115,12 +115,12 @@ describe("DOG-2, DOG-3: Daisy sells Cavaliers", () => {
     expect((await json(await call(app, "POST", "/api/v1/me/dogs", cookie, {}))).dog).toMatchObject({ kennel: 2 });
   });
 
-  it("no kennel, no dog; not enough Gold says the price", async () => {
+  it("no kennel, no dog; not enough Peachies says the price", async () => {
     const app = createApp(() => NOW, picks(0));
     const none = await owner({ items: { gold: 500 } });
     expect((await json(await call(app, "POST", "/api/v1/me/dogs", none.cookie, { coat: "blenheim" }))).error.code).toBe("no_bed");
     const poor = await owner({ items: { gold: 199 }, kennels: 1 });
-    expect(await json(await call(app, "POST", "/api/v1/me/dogs", poor.cookie, { coat: "blenheim" }))).toEqual({ error: { code: "not_enough_gold", message: "A Cavalier costs 200 Gold." } });
+    expect(await json(await call(app, "POST", "/api/v1/me/dogs", poor.cookie, { coat: "blenheim" }))).toEqual({ error: { code: "not_enough_gold", message: "A Cavalier costs 200 Peachies." } });
   });
 
   it("two purchases at once for the last spot: one dog, one charge", async () => {

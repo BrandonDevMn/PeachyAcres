@@ -1,3 +1,4 @@
+import { peachies } from "@shared/money";
 import { balance } from "@shared/balance";
 import { goldFor } from "@shared/hay-there";
 import type { InventoryItem } from "@shared/items";
@@ -11,7 +12,7 @@ import { randomBelow } from "../random";
 import type { Toast } from "./Toasts";
 
 // Hay There, docs/design/hay-there.md. The flight is worked out in src/hayThere.ts and drawn on a canvas;
-// the server hears about a run when it starts, and again only if it won Gold (HAY-7).
+// the server hears about a run when it starts, and again only if it won Peachies (HAY-7).
 
 const H = balance.hayThere;
 /** How long she tumbles before the result shows, and how long after the crash the button waits, so a
@@ -23,7 +24,7 @@ interface Landing {
   id: string;
   bales: number;
 }
-/** A landing that's won Gold and hasn't been paid, kept on the phone until it is. */
+/** A landing that's won Peachies and hasn't been paid, kept on the phone until it is. */
 export const landingKey = (farmer: string) => `peachy-hay:${farmer.toLowerCase()}`;
 
 const random = () => randomBelow(1_000_000) / 1_000_000;
@@ -120,7 +121,7 @@ export default function HayThereScreen({ farmer, stats, onItems, onStats, onToas
   };
   const tired = !!stats && stats.energy.current < H.energy;
 
-  // HAY-6: the Gold a run won is asked for once it's over. It stays on the phone until the server has
+  // HAY-6: the Peachies a run won are asked for once it's over. It stays on the phone until the server has
   // answered, so one that didn't get through is asked for again when the page next opens.
   const claim = useCallback(
     async ({ id, bales: count }: Landing) => {
@@ -130,10 +131,10 @@ export default function HayThereScreen({ farmer, stats, onItems, onStats, onToas
         writePhone(landingKey(farmer), null);
         if (answer.kind === "ok") {
           onItems(answer.result.items);
-          onToast?.({ icon: itemIcon("gold"), text: `+${answer.result.goldWon} Gold` });
+          onToast?.({ icon: itemIcon("gold"), text: `+${peachies(answer.result.goldWon)}` });
         }
         if (!alive.current) return;
-        setLine(answer.kind === "ok" ? `You passed ${bales(count)} and won ${answer.result.goldWon} Gold.` : `You passed ${bales(count)}, but this run was already over.`);
+        setLine(answer.kind === "ok" ? `You passed ${bales(count)} and won ${peachies(answer.result.goldWon)}.` : `You passed ${bales(count)}, but this run was already over.`);
         setBusy(false);
       } catch {
         if (alive.current) onOffline();
@@ -156,7 +157,7 @@ export default function HayThereScreen({ farmer, stats, onItems, onStats, onToas
       void latestClaim.current(landing);
     }
     if (!alive.current) return;
-    if (goldFor(count) === 0) setLine(`You passed ${bales(count)}. Every ${H.balesPerGold} wins 1 Gold.`);
+    if (goldFor(count) === 0) setLine(`You passed ${bales(count)}. Every ${H.balesPerGold} wins 1 Peachy.`);
     if (!flight.current.crashed) return go("waiting"); // left, not crashed
     go("tumbling");
     setBreather(true);
@@ -271,7 +272,7 @@ export default function HayThereScreen({ farmer, stats, onItems, onStats, onToas
         {mode === "waiting" && (
           <div className="absolute inset-x-4 top-1/2 flex -translate-y-1/2 flex-col gap-3 rounded-2xl bg-card p-4 text-center shadow-sm">
             <p role="status" data-testid="hay-says" className="font-semibold">
-              {line ?? `Flap between the hay bales. Every ${H.balesPerGold} you pass wins 1 Gold.`}
+              {line ?? `Flap between the hay bales. Every ${H.balesPerGold} you pass wins 1 Peachy.`}
             </p>
             <button
               type="button"

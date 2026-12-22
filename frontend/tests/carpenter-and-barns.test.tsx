@@ -98,10 +98,10 @@ describe("ANIMAL-1, ANIMAL-10: Walter Wall", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Walter is sharpening his pencil…");
     expect(await screen.findByTestId("merchant-says")).toHaveTextContent(WALTER_SAYS.greetings[0]);
     const costs = within(screen.getByRole("list", { name: "Barn cost" })).getAllByRole("listitem").map((li) => li.textContent);
-    expect(costs).toEqual(["100 Oak WoodYou have 150", "100 StoneYou have 100", "100 GoldYou have 120"]);
+    expect(costs).toEqual(["100 Oak WoodYou have 150", "100 StoneYou have 100", "100 PeachiesYou have 120"]);
     await userEvent.click(screen.getByRole("button", { name: "Build Barn 1" }));
     const sheet = screen.getByRole("dialog", { name: "Build Barn 1?" });
-    expect(sheet).toHaveTextContent("Build Barn 1 for 100 Oak Wood, 100 Stone and 100 Gold?");
+    expect(sheet).toHaveTextContent("Build Barn 1 for 100 Oak Wood, 100 Stone and 100 Peachies?");
     await userEvent.click(within(sheet).getByRole("button", { name: "Build" }));
     expect(await screen.findByText(WALTER_SAYS.built)).toBeInTheDocument();
     expect(posts).toEqual([{ barn: 1 }]);
@@ -118,7 +118,7 @@ describe("ANIMAL-1, ANIMAL-10: Walter Wall", () => {
     expect(await screen.findByTestId("merchant-says")).toHaveTextContent(WALTER_SAYS.short);
     expect(screen.getByRole("button", { name: "Build Barn 1" })).toBeDisabled();
     const costs = within(screen.getByRole("list", { name: "Barn cost" })).getAllByRole("listitem").map((li) => li.textContent);
-    expect(costs).toEqual(["100 Oak WoodYou have 100", "100 StoneYou need 40 more", "100 GoldYou need 100 more"]);
+    expect(costs).toEqual(["100 Oak WoodYou have 100", "100 StoneYou need 40 more", "100 PeachiesYou need 100 more"]);
   });
 
   it("Not now builds nothing; a refusal re-reads with his short line; failures go offline", async () => {
@@ -156,7 +156,7 @@ describe("CRAFT-1, TOWN-2, TOWNUI-7: Walter's workbench and lumber yard", () => 
     expect((await screen.findAllByRole("heading", { level: 2 })).map((h) => h.textContent)).toEqual(["Build Workbench", "Build Barn 1", "Build Coop 1", "Build Kennel 1"]);
     await userEvent.click(screen.getByRole("button", { name: "Build Workbench" }));
     const sheet = screen.getByRole("dialog", { name: "Build Workbench?" });
-    expect(sheet).toHaveTextContent("Build Workbench for 25 Oak Wood, 25 Stone and 25 Gold?");
+    expect(sheet).toHaveTextContent("Build Workbench for 25 Oak Wood, 25 Stone and 25 Peachies?");
     await userEvent.click(within(sheet).getByRole("button", { name: "Build" }));
     expect(await screen.findByText(WORKBENCH_BUILT)).toBeInTheDocument();
     expect(toast).toHaveBeenCalledWith({ icon: "/icons/menu-workbench.png", text: "Workbench built" });
@@ -170,7 +170,7 @@ describe("CRAFT-1, TOWN-2, TOWNUI-7: Walter's workbench and lumber yard", () => 
     const all = await screen.findByRole("button", { name: "All Oak Wood" });
     await waitFor(() => expect(all).toBeEnabled());
     await userEvent.click(all);
-    await userEvent.click(screen.getByRole("button", { name: "Sell 150 for 300 Gold" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sell 150 for 300 Peachies" }));
     expect(await screen.findByText(WALTER_WALL.empty)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("tab", { name: "Buy" }));
     expect(screen.getByRole("button", { name: "Build Workbench" })).toBeDisabled();

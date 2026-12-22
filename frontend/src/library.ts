@@ -1,3 +1,4 @@
+import { peachies } from "@shared/money";
 import { balance } from "@shared/balance";
 import { BLESSING_TEXT } from "@shared/blessing-text";
 import { CROPS, WINTURR_ABOUT, cropFor } from "@shared/crops";
@@ -6,7 +7,7 @@ import { MONTH_NAMES } from "@shared/months";
 import { pondFor } from "@shared/ponds";
 import { TOOL_KINDS, type Tool, toolInfo, toolsOf } from "@shared/tools";
 import { tunnelFor } from "@shared/tunnels";
-import type { Month, RealMonth } from "@shared/types";
+import type { Month, RealMonth, StageSkill } from "@shared/types";
 import { woodlandFor } from "@shared/woodlands";
 import { CATEGORY_NAME, categoryOf, originOf, toolLine } from "./itemInfo";
 import { fieldIcon, gameIcon, itemIcon, menuIcon, personIcon, skillPicture } from "./icons";
@@ -36,8 +37,7 @@ export interface Book {
 
 const B = balance;
 const n = (x: number) => x.toLocaleString("en-US");
-const gold = (x: number) => `${n(x)} Gold`;
-/** "2 Oak Wood and 3 Stone", "25 Oak Wood, 25 Stone and 25 Gold". */
+/** "2 Oak Wood and 3 Stone", "25 Oak Wood, 25 Stone and 25 Peachies". */
 const costText = (cost: Record<string, number>) => {
   const parts = Object.entries(cost).map(([id, x]) => `${n(x)} ${itemName(id as ItemId)}`);
   return `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
@@ -46,6 +46,13 @@ const percent = (chance: number) => `${Math.round(chance * 100)}%`;
 /** A d-sided die landing on `from` or more. */
 const atLeast = (from: number, sides: number) => percent((sides - from + 1) / sides);
 const upTo = (to: number, sides: number) => percent(to / sides);
+/** GATHER-5, GATHER-10: "Stone every time. Coal 50% of the time from stage 1-5, ...". */
+const findsText = (gather: StageSkill, own: string) => {
+  const [main, ...rest] = B.gathering.dice[gather];
+  const parts = rest.map((d) => `${d.find === "seasonal" ? own : itemName(d.find)} ${percent(1 / d.die)} of the time from stage ${d.from.world}-${d.from.stage}`);
+  const all = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]!;
+  return `every find brings ${itemName(main.find as ItemId)}. You also get ${all}.`;
+};
 const START = B.skills.baseChance + 1;
 const MONTHS: readonly Month[] = ["sprong", "soomer", "fumble", "winturr"];
 const REAL_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -57,7 +64,7 @@ const SHOP: Record<Buyer, string> = { gill: "Gill at Off the Hook", rocky: "Rock
 export function sellsFor(id: string): string | null {
   for (const [who, prices] of Object.entries(B.shops.buys)) {
     const price = (prices as Partial<Record<string, number>>)[id];
-    if (price !== undefined) return `${SHOP[who as Buyer]} pays ${gold(price)}`;
+    if (price !== undefined) return `${SHOP[who as Buyer]} pays ${peachies(price)}`;
   }
   return null;
 }
@@ -78,7 +85,7 @@ export const ITEM_ENTRIES: readonly ItemEntry[] = ITEMS.map(({ id, name }) => {
     icon: itemIcon(id),
     lines: [
       `${CATEGORY_NAME[categoryOf(id)!]}. ${originOf(id)}.`,
-      ...(tool ? [`${toolLine(tool)}.`, tool.price === 0 ? "Free when you have none." : `Costs ${gold(tool.price)}.`] : []),
+      ...(tool ? [`${toolLine(tool)}.`, tool.price === 0 ? "Free when you have none." : `Costs ${peachies(tool.price)}.`] : []),
       ...(sellsFor(id) ? [`${sellsFor(id)}.`] : []),
     ],
   };
@@ -88,7 +95,7 @@ const TOOL_NAME: Record<(typeof TOOL_KINDS)[number], string> = { "fishing-pole":
 const TOOL_SHOP: Record<(typeof TOOL_KINDS)[number], Buyer> = { "fishing-pole": "gill", pickaxe: "rocky", axe: "walter", "watering-can": "petunia", sword: "marnie", "milk-pail": "daisy" };
 
 const tierName = (t: Tool) => t.tier.charAt(0).toUpperCase() + t.tier.slice(1);
-const priceOf = (t: Tool) => (t.price === 0 ? "free" : gold(t.price));
+const priceOf = (t: Tool) => (t.price === 0 ? "free" : peachies(t.price));
 
 /** LIB-2: the books, in the order they stand on the shelf. The items have their own page. */
 export const BOOKS: readonly Book[] = [
@@ -101,7 +108,7 @@ export const BOOKS: readonly Book[] = [
       {
         lines: [
           "You start with nothing but a farm. Visit the shops in town: each gives you your first tool free.",
-          "Then fish, mine or forage, sell what you find, and use the Gold for seeds, animals and better tools.",
+          "Then fish, mine or forage, sell what you find, and use the Peachies for seeds, animals and better tools.",
         ],
       },
       {
@@ -114,7 +121,7 @@ export const BOOKS: readonly Book[] = [
       },
       {
         title: "More farmers",
-        lines: [`Your passkey can have up to ${B.account.maxFarmers} farmers, each with their own farm, bag and Gold. Switch or start a new one in Settings. They can join the same guild and share its chest.`],
+        lines: [`Your passkey can have up to ${B.account.maxFarmers} farmers, each with their own farm, bag and Peachies. Switch or start a new one in Settings. They can join the same guild and share its chest.`],
       },
     ],
   },
@@ -130,7 +137,7 @@ export const BOOKS: readonly Book[] = [
         lines: [
           cropFor(m) ? `Grows: ${cropFor(m)!.name}. ${cropFor(m)!.about}` : `Grows: nothing. ${WINTURR_ABOUT}`,
           `Fishing: ${pondFor(m).name}, home of the ${itemName(pondFor(m).fish)}.`,
-          `Mining: ${tunnelFor(m).name}, home of the ${itemName(tunnelFor(m).jewel)}.`,
+          `Mining: ${tunnelFor(m).name}, home of the ${itemName(tunnelFor(m).uncut)}.`,
           `Foraging: ${woodlandFor(m).name}, home of the ${itemName(woodlandFor(m).discovery)}.`,
         ],
       })),
@@ -152,10 +159,12 @@ export const BOOKS: readonly Book[] = [
       {
         title: "What you find",
         lines: [
-          `Fishing: ${atLeast(B.gathering.pondFishFromD6, 6)} of catches are the season's own fish. The rest are Trout.`,
-          `Mining: ${atLeast(B.gathering.rareFromD10, 10)} of finds are the season's jewel. The rest are Stone.`,
-          `Foraging: ${atLeast(B.gathering.rareFromD10, 10)} of finds are the season's discovery. The rest are Oak Wood.`,
-          `Better tools bring back more Trout, Stone and Oak Wood at once, up to ${B.gathering.tools.diamond.findDie}. The season's own finds always come one at a time.`,
+          `Fishing: ${findsText("fishing", "the season's own fish")}`,
+          `Mining: ${findsText("mining", "the season's own jewel, uncut")}`,
+          `Foraging: ${findsText("foraging", "the season's own discovery")}`,
+          "Each one is its own chance, so one go can bring back several. They depend on the stage you're playing, so going back to an early one finds less.",
+          "The mine gives only uncut jewels. Nobody buys cut ones for now.",
+          `Better tools bring back more Trout, Stone and Oak Wood at once, up to ${B.gathering.tools.diamond.findDie}. Everything else comes one at a time.`,
         ],
       },
       {
@@ -163,8 +172,8 @@ export const BOOKS: readonly Book[] = [
         lines: [
           `Fishing, mining and foraging each start at stage 1-1. Find something on ${B.stages.catchesPerStage} goes and you move up one. After 1-${B.stages.stagesPerWorld} comes 2-1, and there's no last world.`,
           "A go counts once, however much it brings back. Misses and monsters don't count, but never set you back.",
-          `Each stage you clear makes the next one harder: ${B.stages.harderPerStage}% off your chance of a find, never below ${B.stages.lowestChance}%. Clearing one gives no reward.`,
-          "You can go back to any stage you've cleared, where finds are easier. You keep what you find and the XP, but only your furthest stage moves you up.",
+          `Each stage you clear makes the next one harder: ${B.stages.harderPerStage}% off your chance of a find, never below ${B.stages.lowestChance}%. Later stages have more to find.`,
+          "You can go back to any stage you've cleared, where finds are easier but fewer kinds turn up. You keep what you find and the XP, but only your furthest stage moves you up.",
           "They're there to see how far you can go: all three start again at 1-1 when the season changes.",
         ],
       },
@@ -222,8 +231,8 @@ export const BOOKS: readonly Book[] = [
           `Every monster has ${B.combat.enemyHealth} health and hits back for 1 to ${B.combat.enemyHitDie}.`,
           `You need a Sword to attack. A Wooden one hits for ${1 + B.combat.attackBonus.wooden} to ${B.combat.attackDie + B.combat.attackBonus.wooden}, a Diamond one for ${1 + B.combat.attackBonus.diamond} to ${B.combat.attackDie + B.combat.attackBonus.diamond}.`,
           `Running away works ${START}% of the time at Combat level 1, plus 1% a level and your Sword's bonus. Each try costs ${B.combat.runEnergy} energy, but you can always try, even with none left or without a Sword.`,
-          `Win and you get a keepsake that Marnie buys for ${gold(B.shops.buys.marnie.bone)}.`,
-          `Lose and you're sent home with ${B.combat.lostHealth} health and ${B.combat.lostEnergy} energy. You never lose Gold or items.`,
+          `Win and you get a keepsake that Marnie buys for ${peachies(B.shops.buys.marnie.bone)}.`,
+          `Lose and you're sent home with ${B.combat.lostHealth} health and ${B.combat.lostEnergy} energy. You never lose Peachies or items.`,
         ],
       },
     ],
@@ -236,7 +245,7 @@ export const BOOKS: readonly Book[] = [
     sections: [
       {
         lines: [
-          `Petunia sells this season's seeds for ${gold(B.shops.seedPrice)}, and buys crops for ${gold(B.shops.buys.petunia.strawberry)}.`,
+          `Petunia sells this season's seeds for ${peachies(B.shops.seedPrice)}, and buys crops for ${peachies(B.shops.buys.petunia.strawberry)}.`,
           `Water a crop on ${B.farming.daysToRipen} different days and it's ripe the next morning. Missing a day doesn't hurt it.`,
           `Watering costs ${B.farming.waterEnergy.wooden} energy a crop with a Wooden can, down to ${B.farming.waterEnergy.diamond} with a Diamond one. Planting is free. Harvesting needs a can too and costs ${B.farming.harvestEnergy} energy a crop.`,
           "When the season ends, crops that aren't ripe wither. Ripe ones wait for you.",
@@ -246,7 +255,7 @@ export const BOOKS: readonly Book[] = [
         title: "Abundant harvests",
         lines: [`Each harvest has a ${START}% chance at Farming level 1 to be abundant, plus 1% a level and your Watering can's bonus. One in three of those gives ${B.farming.abundantCrops} crops instead of 1.`],
       },
-      { title: "Plots", lines: [`Plot 1 is free and has 10 slots. Plot 2 costs ${gold(B.farming.secondPlotPrice)}, and each one after costs double the last.`] },
+      { title: "Plots", lines: [`Plot 1 is free and has 10 slots. Plot 2 costs ${peachies(B.farming.secondPlotPrice)}, and each one after costs double the last.`] },
       { title: "What grows when", lines: CROPS.map((c) => `${MONTH_NAMES[c.month]}: ${c.name}`) },
     ],
   },
@@ -259,9 +268,9 @@ export const BOOKS: readonly Book[] = [
       {
         title: "Homes",
         lines: [
-          `Walter builds them. Your first barn costs ${B.animals.firstBarnCost} Oak Wood, Stone and Gold, your first coop ${B.animals.firstCoopCost} of each and your first kennel ${B.animals.firstKennelCost} of each.`,
+          `Walter builds them. Your first barn costs ${B.animals.firstBarnCost} Oak Wood, Stone and Peachies, your first coop ${B.animals.firstCoopCost} of each and your first kennel ${B.animals.firstKennelCost} of each.`,
           `Each holds ${B.animals.perBuilding} animals and has one trough. The next one of the same kind costs double.`,
-          `Daisy sells cows for ${gold(B.animals.cowPrice)}, chickens for ${gold(B.animals.chickenPrice)} and Cavaliers for ${gold(B.animals.cavalierPrice)}.`,
+          `Daisy sells cows for ${peachies(B.animals.cowPrice)}, chickens for ${peachies(B.animals.chickenPrice)} and Cavaliers for ${peachies(B.animals.cavalierPrice)}.`,
         ],
       },
       {
@@ -269,7 +278,7 @@ export const BOOKS: readonly Book[] = [
         lines: [
           `Fill the trough with ${B.animals.troughFeed} Feed and ${B.animals.fillEnergy} energy, then sleep. Everyone in that barn, coop or kennel is fed for the new day.`,
           `Milking or gathering costs ${B.animals.collectEnergy} energy for each animal, once a day. A fed one gives ${START}% of the time at Ranching level 1, plus 1% a level and your Milk pail's bonus. An unfed one never does.`,
-          `Milk sells for ${gold(B.shops.buys.daisy.milk)} and an egg for ${gold(B.shops.buys.daisy.egg)}.`,
+          `Milk sells for ${peachies(B.shops.buys.daisy.milk)} and an egg for ${peachies(B.shops.buys.daisy.egg)}.`,
         ],
       },
       {
@@ -351,7 +360,7 @@ export const BOOKS: readonly Book[] = [
         title: "Jobs",
         lines: [
           `Each morning the News Board fills up to ${B.jobs.onBoard} jobs. Each is someone in town asking for ${B.jobs.quantity} Oak Wood, Trout or Stone.`,
-          `A job pays ${B.jobs.payTimes} times what a shop does: ${gold(B.shops.buys.walter["oak-wood"] * B.jobs.quantity * B.jobs.payTimes)} for wood, ${gold(B.shops.buys.gill.trout * B.jobs.quantity * B.jobs.payTimes)} for Trout and ${gold(B.shops.buys.rocky.stone * B.jobs.quantity * B.jobs.payTimes)} for Stone.`,
+          `A job pays ${B.jobs.payTimes} times what a shop does: ${peachies(B.shops.buys.walter["oak-wood"] * B.jobs.quantity * B.jobs.payTimes)} for wood, ${peachies(B.shops.buys.gill.trout * B.jobs.quantity * B.jobs.payTimes)} for Trout and ${peachies(B.shops.buys.rocky.stone * B.jobs.quantity * B.jobs.payTimes)} for Stone.`,
           `A job stays up for ${B.jobs.lastsDays} days. Letting one go costs you nothing.`,
         ],
       },
@@ -371,13 +380,13 @@ export const BOOKS: readonly Book[] = [
     about: "Slots, Blackjack, Solitaire and Hay There at The Lucky Peach",
     icon: menuIcon("casino"),
     sections: [
-      { lines: [`A spin or a hand costs ${gold(B.casino.playGold)} and ${B.casino.playEnergy} energy. A win pays back ${gold(B.casino.winGold)}.`] },
+      { lines: [`A spin or a hand costs ${peachies(B.casino.playGold)} and ${B.casino.playEnergy} energy. A win pays back ${peachies(B.casino.winGold)}.`] },
       { title: "Slots", lines: [`You win ${atLeast(B.casino.slotsWinFrom, 100)} of the time.`] },
       { title: "Blackjack", lines: [`Get closer to 21 than the dealer without going over. The dealer draws until ${B.casino.dealerStandsOn} or more.`] },
       {
         title: "Solitaire",
         lines: [
-          `A game is free but takes ${B.casino.solitaireEnergy} energy. Finish it and you win ${gold(B.casino.solitaireWinGold)}.`,
+          `A game is free but takes ${B.casino.solitaireEnergy} energy. Finish it and you win ${peachies(B.casino.solitaireWinGold)}.`,
           "Build columns down in turns of red and black, and each suit up from ace to king. Only a king can fill an empty column.",
           "The deck turns one card at a time, as often as you like, and you can undo as far back as you like.",
           "Drag a card where it goes, or tap it and then tap the place. Tap it twice to send it to its suit's pile.",
@@ -389,7 +398,7 @@ export const BOOKS: readonly Book[] = [
         title: "Hay There",
         lines: [
           `Tap to flap the hen between the hay bales. A run is free but takes ${B.hayThere.energy} energy.`,
-          `Every ${B.hayThere.balesPerGold} bales wins you a Gold, however far you fly. Every ${B.hayThere.harderEvery} bales it gets a little faster and the gaps a little tighter.`,
+          `Every ${B.hayThere.balesPerGold} bales wins you a Peachy, however far you fly. Every ${B.hayThere.harderEvery} bales it gets a little faster and the gaps a little tighter.`,
         ],
       },
     ],
@@ -402,8 +411,8 @@ export const BOOKS: readonly Book[] = [
     sections: [
       {
         lines: [
-          `Start a guild for ${gold(B.guilds.createPrice)}, or join one free with its code. You can be in as many as you like, and each holds up to ${B.guilds.maxMembers} players.`,
-          "Members can see each other's profile, farm and Bag, Gold included.",
+          `Start a guild for ${peachies(B.guilds.createPrice)}, or join one free with its code. You can be in as many as you like, and each holds up to ${B.guilds.maxMembers} players.`,
+          "Members can see each other's profile, farm and Bag, Peachies included.",
           "Anyone in the guild can put things in the guild chest, and anyone can take them out.",
           "The guild master sees the code on the Guild tab, can change it, and can remove people. If they leave, the longest member takes over.",
         ],

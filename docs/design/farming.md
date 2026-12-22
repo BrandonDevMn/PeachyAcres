@@ -15,9 +15,9 @@ it once it has had enough watered days. Winter is frozen.
 ## Plots
 
 - **FARM-2** Everyone has Plot 1, free. Plot N (2 or more) costs `balance.farming.secondPlotPrice` ×
-  2^(N − 2) Gold, with no limit; plots are bought in order. Buying takes the Gold and adds the plot
+  2^(N − 2) Peachies, with no limit; plots are bought in order. Buying takes the Peachies and adds the plot
   in one write: two taps at once buy one and charge once (the request names the plot it buys).
-  Too little Gold is 409 `not_enough_gold`.
+  Too few Peachies is 409 `not_enough_gold`.
 - **FARM-3** (manual) Plot 1's slots are stored in `field_slots` (slots 1 to 10); plots 2 and up in
   `plot_slots`, numbered across plots (Plot 2's slot 1 is 11).
   *Why:* `field_slots` has `CHECK (slot BETWEEN 1 AND 10)`, which SQLite can't change without

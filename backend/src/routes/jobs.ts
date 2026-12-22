@@ -83,7 +83,7 @@ export function jobRoutes(randomInt: RandomInt) {
     return c.json(await boardView(c, farmId, today));
   });
 
-  // NEWS-5: the items go, and the Gold and the heart come, in one write. The first statement marks
+  // NEWS-5: the items go, and the Peachies and the heart come, in one write. The first statement marks
   // the job only if it's open and the player has the items; every other one needs that mark, so two
   // taps at once pay once.
   routes.post("/deliveries", async (c) => {

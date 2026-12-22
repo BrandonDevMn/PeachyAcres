@@ -75,7 +75,7 @@ actions when the page has them, the page's complete content, and an add or buy c
   “Harvesting…”. Bulk results update every affected plot, the HUD and Bag together, and show one
   concise toast or result summary. Individual Plant, Water and Harvest retain their current toasts.
 - **FARMUI-18** “Buy Plot N” is the final row after all owned plots. It shows its price, is disabled
-  with the Gold shortfall in its label, and retains the confirmation dialog before purchase.
+  with the Peachies shortfall in its label, and retains the confirmation dialog before purchase.
 
 ## Accessibility and loading
 

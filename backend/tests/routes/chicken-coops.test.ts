@@ -46,14 +46,14 @@ describe("ANIMAL-1, ANIMAL-3: coops", () => {
     });
     expect((await env.DB.prepare("select barns, coops from characters where farm_id = ?").bind(farmId).first())).toEqual({ barns: 3, coops: 1 });
     expect((await json(await call(app, "POST", "/api/v1/me/coops", cookie, { coop: 1 }))).error).toEqual({ code: "already_have", message: "You already have Coop 1." });
-    expect((await json(await call(app, "POST", "/api/v1/me/coops", cookie, { coop: 2 }))).error.message).toBe("You need 200 more Oak Wood, 200 more Stone, 200 more Gold.");
+    expect((await json(await call(app, "POST", "/api/v1/me/coops", cookie, { coop: 2 }))).error.message).toBe("You need 200 more Oak Wood, 200 more Stone, 200 more Peachies.");
     expect((await call(app, "POST", "/api/v1/me/coops", cookie, { coop: 3 })).status).toBe(400);
     expect((await call(app, "POST", "/api/v1/me/coops", cookie, { barn: 2 })).status).toBe(400);
   });
 });
 
 describe("ANIMAL-4: chickens", () => {
-  it("100 Gold into the first open nest, with a random name", async () => {
+  it("100 Peachies into the first open nest, with a random name", async () => {
     const { cookie } = await farmer({ items: { gold: 150 } });
     const body = await json(await call(appWith(1), "POST", "/api/v1/me/chickens", cookie));
     expect(body.chicken).toEqual({ id: expect.any(String), name: "Henrietta", fed: false, gatheredToday: false, coop: 1, nest: 1 });
@@ -61,14 +61,14 @@ describe("ANIMAL-4: chickens", () => {
     expect(body.items).toEqual([{ itemId: "gold", quantity: 50 }]);
   });
 
-  it("no coop, full coops, too little Gold", async () => {
+  it("no coop, full coops, too little Peachies", async () => {
     const none = await farmer({ coops: 0, barns: 1, items: { gold: 500 } });
     expect((await json(await call(appWith(), "POST", "/api/v1/me/chickens", none.cookie))).error).toEqual({ code: "no_coop", message: "Build a coop first. Walter Wall builds them." });
     const full = await farmer({ items: { gold: 500 } });
     for (const nest of [1, 2, 3, 4]) await hen(full.farmId, 1, nest);
     expect((await json(await call(appWith(), "POST", "/api/v1/me/chickens", full.cookie))).error).toEqual({ code: "coops_full", message: "Your coops are full." });
     const poor = await farmer({ items: { gold: 99 } });
-    expect((await json(await call(appWith(), "POST", "/api/v1/me/chickens", poor.cookie))).error).toEqual({ code: "not_enough_gold", message: "A chicken costs 100 Gold." });
+    expect((await json(await call(appWith(), "POST", "/api/v1/me/chickens", poor.cookie))).error).toEqual({ code: "not_enough_gold", message: "A chicken costs 100 Peachies." });
   });
 });
 

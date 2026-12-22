@@ -84,26 +84,26 @@ describe("GUILDUI-1: Buddy's page", () => {
     await waitFor(() => expect(screen.getByTestId("buddy-says")).toHaveTextContent("That guild is full."));
   });
 
-  it("GUILDUI-2: starting one asks first; the Gold follows", async () => {
+  it("GUILDUI-2: starting one asks first; the Peachies follows", async () => {
     const p = show({ "GET /me/guilds": () => Response.json(LIST), "POST /me/guilds": () => Response.json({ guild: GUILD, items: [{ itemId: "gold", quantity: 500 }] }, { status: 201 }) });
-    const button = await screen.findByRole("button", { name: "Start it for 1,000 Gold" });
+    const button = await screen.findByRole("button", { name: "Start it for 1,000 Peachies" });
     expect(button).toBeDisabled();
     await userEvent.type(screen.getByLabelText("Guild name"), "Peach Pals");
     await userEvent.click(button);
     const dialog = screen.getByRole("dialog", { name: "Start Peach Pals?" });
-    expect(dialog).toHaveTextContent("It costs 1,000 Gold. You'll be the guild master.");
+    expect(dialog).toHaveTextContent("It costs 1,000 Peachies. You'll be the guild master.");
     await userEvent.click(within(dialog).getByRole("button", { name: "Start it" }));
     await waitFor(() => expect(screen.getByTestId("buddy-says")).toHaveTextContent(BUDDY.created));
     expect(p.onItems).toHaveBeenCalledWith([{ itemId: "gold", quantity: 500 }]);
   });
 
-  it("too little Gold, a refused name, and a server that's down", async () => {
+  it("too little Peachies, a refused name, and a server that's down", async () => {
     show({ "GET /me/guilds": () => Response.json(NONE) }, 10);
-    expect(await screen.findByRole("button", { name: "You need 1,000 Gold" })).toBeDisabled();
+    expect(await screen.findByRole("button", { name: "You need 1,000 Peachies" })).toBeDisabled();
     document.body.innerHTML = "";
     const p = show({ "GET /me/guilds": () => Response.json(NONE), "POST /me/guilds": refuse(400, "invalid_name", "Please pick a different name") });
     await userEvent.type(await screen.findByLabelText("Guild name"), "Peach Pals");
-    await userEvent.click(screen.getByRole("button", { name: "Start it for 1,000 Gold" }));
+    await userEvent.click(screen.getByRole("button", { name: "Start it for 1,000 Peachies" }));
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Start it" }));
     expect(await screen.findByText("Please pick a different name")).toBeInTheDocument();
     server({ "GET /me/guilds": () => Response.json(NONE), "POST /me/guilds/joins": () => new Response("", { status: 500 }) });
@@ -176,8 +176,8 @@ describe("GUILDUI-3 GUILDUI-4 GUILDUI-5: a guild's page", () => {
   it("taking from the chest: how many, or all", async () => {
     const p = show(MEMBER, { "POST /me/guilds/chest": () => Response.json({ guild: { ...MEMBER, chest: [] }, items: [{ itemId: "gold", quantity: 1540 }] }) });
     await screen.findByRole("button", { name: "Iron Axe, 2" });
-    await userEvent.click(screen.getByRole("button", { name: "Gold, 1500" }));
-    const sheet = screen.getByRole("dialog", { name: "Gold ×1,500" });
+    await userEvent.click(screen.getByRole("button", { name: "Peachies, 1500" }));
+    const sheet = screen.getByRole("dialog", { name: "Peachies ×1,500" });
     await userEvent.clear(within(sheet).getByLabelText("How many"));
     expect(within(sheet).getByRole("button", { name: "1 to 1,500" })).toBeDisabled();
     await userEvent.click(within(sheet).getByRole("button", { name: "All" }));
@@ -185,7 +185,7 @@ describe("GUILDUI-3 GUILDUI-4 GUILDUI-5: a guild's page", () => {
     expect(await screen.findByText("The chest is empty.")).toBeInTheDocument();
     expect(p.posts).toEqual([{ path: "/chest", body: { guildId: "g1", move: "take", itemId: "gold", quantity: 1500 } }]);
     expect(p.onItems).toHaveBeenCalledWith([{ itemId: "gold", quantity: 1540 }]);
-    expect(p.onToast).toHaveBeenCalledWith({ icon: "/icons/item-gold.png", text: "+1,500 Gold" });
+    expect(p.onToast).toHaveBeenCalledWith({ icon: "/icons/item-gold.png", text: "+1,500 Peachies" });
   });
 
   it("GUILDUI-7: a tool: which one, with its uses left, in both directions; Wooden ones aren't offered to put in", async () => {
@@ -271,7 +271,7 @@ describe("GUILDUI-6: a member's profile", () => {
     expect(screen.getByText("Level 2")).toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "Goose Farm" })).getAllByRole("listitem").map((l) => l.textContent)).toEqual(["Day 10 on the farm", "1 plot", "1 barn · 4 cows", "0 coops · 0 chickens", "1 dog"]);
     expect(screen.getByRole("region", { name: "Skills" })).toHaveTextContent("Fishing · 3");
-    expect(within(screen.getByRole("list", { name: "Their Bag" })).getByText("Gold")).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Their Bag" })).getByText("Peachies")).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 

@@ -58,7 +58,7 @@ describe("FARM-4: the Plots list", () => {
 });
 
 describe("FARM-2: buying a plot", () => {
-  it("takes the Gold and adds the plot; the next costs double", async () => {
+  it("takes the Peachies and adds the plot; the next costs double", async () => {
     const { cookie, farmId } = await farmer({ gold: 800 });
     const res = await buy(cookie, 2);
     expect(res.status).toBe(201);
@@ -76,17 +76,17 @@ describe("FARM-2: buying a plot", () => {
     expect((await json(await call(app, "GET", "/api/v1/me/plots", cookie))).nextPrice).toBe(1000);
   });
 
-  it("the exact price spends the last Gold", async () => {
+  it("the exact price spends the last Peachies", async () => {
     const { cookie, farmId } = await farmer({ gold: 250 });
     expect((await buy(cookie, 2)).status).toBe(201);
     expect(await gold(farmId)).toBe(0);
   });
 
-  it("without enough Gold: 409, nothing changes", async () => {
+  it("without enough Peachies: 409, nothing changes", async () => {
     const { cookie, farmId } = await farmer({ gold: 249 });
     const res = await buy(cookie, 2);
     expect(res.status).toBe(409);
-    expect(await res.json()).toEqual({ error: { code: "not_enough_gold", message: "You need 250 Gold." } });
+    expect(await res.json()).toEqual({ error: { code: "not_enough_gold", message: "You need 250 Peachies." } });
     expect(await gold(farmId)).toBe(249);
     expect(await owned(farmId)).toBe(1);
   });

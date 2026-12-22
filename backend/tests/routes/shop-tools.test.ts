@@ -26,7 +26,7 @@ describe("TOWN-4: taking the starter when you have none", () => {
   it.each([
     ["gill", "fishing-pole"],
     ["rocky", "pickaxe"],
-  ])("%s gives a %s for 0 Gold", async (merchant, itemId) => {
+  ])("%s gives a %s for 0 Peachies", async (merchant, itemId) => {
     const { cookie, farmId } = await farmWith({ gold: 10 });
     const res = await call(app, "POST", `/api/v1/me/${merchant}/purchases`, cookie, { itemId });
     expect(res.status).toBe(200);

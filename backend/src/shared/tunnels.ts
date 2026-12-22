@@ -1,7 +1,7 @@
 import type { Month } from "./types";
 
 // The seasonal mining tunnels, docs/design/gathering.md. Shared with the frontend for names and
-// pictures; the find rules live in src/game/mining.ts.
+// pictures. The mine gives `uncut`; `jewel` is the cut one, which nothing gives (GATHER-11).
 
 export const TUNNELS = [
   {
@@ -11,6 +11,7 @@ export const TUNNELS = [
     line: "Roots, vines and pink crystals",
     about: "An overgrown cavern filled with tangled roots, flowering vines, and sparkling pink crystals.",
     jewel: "bloomstone",
+    uncut: "uncut-bloomstone",
   },
   {
     id: "sizzlepeak-tunnel",
@@ -19,6 +20,7 @@ export const TUNNELS = [
     line: "Warm rocks and steaming cracks",
     about: "A suspiciously warm tunnel with glowing orange rocks, steaming cracks, and shimmering red jewels.",
     jewel: "sunburst-ruby",
+    uncut: "uncut-sunburst-ruby",
   },
   {
     id: "crumblebrook-tunnel",
@@ -27,6 +29,7 @@ export const TUNNELS = [
     line: "Fallen leaves and giant mushrooms",
     about: "A rustic cavern covered in fallen leaves, golden minerals, and oversized mushrooms.",
     jewel: "amberleaf",
+    uncut: "uncut-amberleaf",
   },
   {
     id: "shiverrock-tunnel",
@@ -35,8 +38,9 @@ export const TUNNELS = [
     line: "Icicles and frozen pools",
     about: "A freezing cavern filled with icicles, frozen pools, and brilliant blue crystals.",
     jewel: "frost-sapphire",
+    uncut: "uncut-frost-sapphire",
   },
-] as const satisfies readonly { id: string; month: Month; name: string; line: string; about: string; jewel: string }[];
+] as const satisfies readonly { id: string; month: Month; name: string; line: string; about: string; jewel: string; uncut: string }[];
 
 export type Tunnel = (typeof TUNNELS)[number];
 export type TunnelId = Tunnel["id"];

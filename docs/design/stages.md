@@ -14,9 +14,8 @@ Fishing, mining and foraging each have stages: how far can you go before the sea
 - **STAGE-2** A stage takes `balance.stages.catchesPerStage` catches. A catch is a go on the furthest
   stage that finds something, however many items it brings back. A miss or a monster doesn't count, and never sets
   you back. The catch is saved in the same write as the find and its energy (GATHER-6).
-- **STAGE-3** Stages change only the chance of a find (STAGE-6). Not the finds, the costs or the d20 for a
-  monster, and clearing one gives no reward. More misses do mean more monsters.
-  *Why no reward:* they're a challenge, to see how far you can go (the user's choice, 2026-12-22).
+- **STAGE-3** A stage changes the chance of a find (STAGE-6) and what can be found (GATHER-10). Not the costs or the
+  d20 for a monster, and clearing one gives no reward of its own. More misses do mean more monsters.
 - **STAGE-4** All three go back to 1-1 when the season changes. How far you got isn't kept.
 - **STAGE-5** Each activity's page shows its stage and the way to the next: "Stage 1-3" and "4/10
   catches" ("finds" for mining and foraging), with a bar. Clearing a stage shows a toast, "Fishing
@@ -37,4 +36,4 @@ Fishing, mining and foraging each have stages: how far can you go before the sea
 ## Ideas / not now
 
 - A saved best, and comparing bests with guildmates (offered 2026-12-22, "just reset for now").
-- New finds, bigger hauls, tougher monsters or rewards at higher stages (rewards offered and declined 2026-12-22).
+- Bigger hauls, tougher monsters, or a reward for clearing a stage (rewards offered and declined 2026-12-22).

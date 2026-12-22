@@ -1,4 +1,4 @@
-import { ITEMS, MEDAL_COLORS, type MedalColor, itemName, medalId } from "@shared/items";
+import { ITEMS, MEDAL_COLORS, type MedalColor, itemName, nameFor, medalId } from "@shared/items";
 import type { AdminLogResponse, AdminPlayer, AdminPlayerDetails, AdminPlayerResponse, AdminPlayersResponse, Card } from "@shared/types";
 import { type ReactNode, useEffect, useState } from "react";
 import { adminChange, adminLog, adminPlayer, adminPlayers } from "../api";
@@ -124,7 +124,7 @@ export function AdminPlayerScreen({ id }: { id: string }) {
     setBusy(true);
     try {
       setAnswer(await adminChange(player.id, itemId, change));
-      setSaid(`${change > 0 ? "Added" : "Removed"} ${Math.abs(change)} ${itemName(itemId as never)}.`);
+      setSaid(`${change > 0 ? "Added" : "Removed"} ${Math.abs(change)} ${nameFor(itemId as never, Math.abs(change))}.`);
     } catch {
       setSaid("That didn't work. Try again.");
     }
@@ -413,7 +413,7 @@ export function AdminLogScreen() {
     <ul aria-label="Recent changes" className="flex flex-col gap-2">
       {log.entries.map((e) => (
         <li key={e.id} className="rounded-xl bg-card p-3 text-sm shadow-sm">
-          <span className="font-semibold">{e.adminName}</span> {e.change > 0 ? "added" : "removed"} {Math.abs(e.change)} {itemName(e.itemId as never)}{" "}
+          <span className="font-semibold">{e.adminName}</span> {e.change > 0 ? "added" : "removed"} {Math.abs(e.change)} {nameFor(e.itemId as never, Math.abs(e.change))}{" "}
           {e.change > 0 ? "to" : "from"} <span className="font-semibold">{e.playerName}</span>
           <span className="block text-bark/70">{new Date(e.at).toLocaleString("en-US", { timeZone: "UTC" })} UTC</span>
         </li>

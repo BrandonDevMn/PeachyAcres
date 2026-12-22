@@ -56,7 +56,7 @@ describe("TOWN-2: Walter's prices", () => {
 });
 
 describe("TOWN-3: selling", () => {
-  it("wood out and Gold in, together", async () => {
+  it("wood out and Peachies in, together", async () => {
     const { cookie, farmId } = await seller({ gold: 10, "oak-wood": 5, "royal-acorn": 1 });
     const res = await call(app, "POST", SALES, cookie, { itemId: "oak-wood", quantity: 3 });
     expect(res.status).toBe(200);

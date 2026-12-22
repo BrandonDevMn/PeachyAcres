@@ -31,17 +31,21 @@ async function backpack(farmId: string) {
 }
 
 describe("TOWN-2: Rocky's prices", () => {
-  it("answers the five prices", async () => {
+  it("answers the nine prices", async () => {
     const res = await call(app, "GET", "/api/v1/me/rocky", await signedInFarm());
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(await res.json()).toEqual({
       prices: [
         { itemId: "stone", price: 2 },
-        { itemId: "bloomstone", price: 50 },
-        { itemId: "sunburst-ruby", price: 50 },
-        { itemId: "amberleaf", price: 50 },
-        { itemId: "frost-sapphire", price: 50 },
+        { itemId: "coal", price: 5 },
+        { itemId: "iron-ore", price: 10 },
+        { itemId: "gold-ore", price: 25 },
+        { itemId: "uncut-diamond", price: 100 },
+        { itemId: "uncut-bloomstone", price: 50 },
+        { itemId: "uncut-sunburst-ruby", price: 50 },
+        { itemId: "uncut-amberleaf", price: 50 },
+        { itemId: "uncut-frost-sapphire", price: 50 },
       ],
       stock: [
       { itemId: "pickaxe", price: 0 },
@@ -72,9 +76,9 @@ describe("TOWN-3: selling", () => {
     expect(await backpack(farmId)).toEqual({ gold: 12, stone: 2 });
   });
 
-  it("sell all: the row goes, and Gold appears even if there was none", async () => {
-    const { cookie, farmId } = await seller({ "frost-sapphire": 2, pickaxe: 1 });
-    const res = await call(app, "POST", SALES, cookie, { itemId: "frost-sapphire", quantity: 2 });
+  it("sell all: the row goes, and Peachies appears even if there was none", async () => {
+    const { cookie, farmId } = await seller({ "uncut-frost-sapphire": 2, pickaxe: 1 });
+    const res = await call(app, "POST", SALES, cookie, { itemId: "uncut-frost-sapphire", quantity: 2 });
     expect(((await res.json()) as { goldEarned: number }).goldEarned).toBe(100);
     expect(await backpack(farmId)).toEqual({ gold: 100, pickaxe: 1 });
   });
@@ -86,7 +90,8 @@ describe("TOWN-3: what can't be sold", () => {
     [{ itemId: "pickaxe", quantity: 1 }, 400, "not_for_sale"],
     [{ itemId: "stone", quantity: 0 }, 400, "bad_request"],
     [{ itemId: "stone", quantity: 4 }, 409, "not_enough"],
-    [{ itemId: "amberleaf", quantity: 1 }, 409, "not_enough"],
+    [{ itemId: "uncut-amberleaf", quantity: 1 }, 409, "not_enough"],
+    [{ itemId: "amberleaf", quantity: 1 }, 400, "not_for_sale"], // a cut jewel
   ])("%o → %s %s, nothing changes", async (sale, status, code) => {
     const { cookie, farmId } = await seller({ gold: 10, stone: 3, trout: 3 });
     const res = await call(app, "POST", SALES, cookie, sale);

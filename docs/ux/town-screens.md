@@ -37,16 +37,16 @@ Each place in town is a tile in the launcher's Town section (SHELL-14); each pag
 ## A shop
 
 - **TOWNUI-3** Two tabs: "Buy" (starter tools, then priced things) and "Sell" (what you carry
-  that they buy, in Bag order, with "{price} Gold each"). Each says why when empty ("Nothing for
+  that they buy, in Bag order, with "{price} Peachies each"). Each says why when empty ("Nothing for
   sale this season." or the person's empty line).
 - **TOWNUI-4** Choosing how many: each priced row has − / number / + and one button with the total
-  ("Sell 3 for 15 Gold", "Buy 4 for 40 Gold"). The number starts at 1. Selling goes up to what you
-  carry, with an "All" shortcut; buying goes up to the server's limit and never past what your Gold
+  ("Sell 3 for 15 Peachies", "Buy 4 for 40 Peachies"). The number starts at 1. Selling goes up to what you
+  carry, with an "All" shortcut; buying goes up to the server's limit and never past what your Peachies
   pays for. A starter is one button: "Take one (free)", or "You have one" with no button when they have any tier
   of that tool.
   A better tool (TOWN-7) shows what it does ("8 energy, finds 1 to 3, +10% chance, lasts 200 uses") and is one button, "Buy for
-  250 Gold", off when you can't pay, with "You have 2" once owned. Tiers are listed Wooden to Diamond.
-- **TOWNUI-5** After a trade: a toast ("+15 Gold", "−40 Gold", DS-11), the footer's Gold changes,
+  250 Peachies", off when you can't pay, with "You have 2" once owned. Tiers are listed Wooden to Diamond.
+- **TOWNUI-5** After a trade: a toast ("+15 Peachies", "−40 Peachies", DS-11), the footer's Peachies changes,
   the rows update (an item sold out disappears), and the person speaks. Buttons are busy until the
   answer comes. A server refusal shows its message and refreshes the rows.
 

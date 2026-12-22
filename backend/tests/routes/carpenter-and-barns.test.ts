@@ -59,7 +59,7 @@ describe("ANIMAL-1, ANIMAL-2: barns", () => {
     const { cookie, farmId } = await builder({ "oak-wood": 150, stone: 110 });
     const res = await build(cookie, 1);
     expect(res.status).toBe(409);
-    expect(await res.json()).toEqual({ error: { code: "not_enough", message: "You need 40 more Stone, 150 more Gold." } });
+    expect(await res.json()).toEqual({ error: { code: "not_enough", message: "You need 40 more Stone, 150 more Peachies." } });
     expect(await bag(farmId)).toEqual({ "oak-wood": 150, stone: 110 });
   });
 

@@ -17,7 +17,7 @@ async function farmIdOf(cookie: string): Promise<string> {
   return row!.farm_id;
 }
 
-/** Dice as the player would see them: the d100, then on a find the d10 (docs/design/gathering.md, 2026-12-18). */
+/** Dice as the player would see them: the d100, then on a find each open die. */
 const rolling = (...dice: number[]) => createApp(() => NOW, picks(...dice.map((r) => r - 1)));
 
 async function miner(app: ReturnType<typeof createApp>) {
@@ -45,16 +45,17 @@ describe("GATHER-3: the miner's Pickaxe", () => {
 });
 
 describe("GATHER-6: a swing takes its energy and adds the find", () => {
-  it("d100 74, d10 9: Stone", async () => {
-    const app = rolling(74, 9);
+  it("d100 74: Stone", async () => {
+    const app = rolling(74);
     const { cookie, farmId } = await miner(app);
     const res = await call(app, "POST", SWINGS, cookie, SWING);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
       roll: 74,
-      d10: 9,
-      d6: null, // kept for old pages (docs/tech/backend.md); mining no longer rolls a d6
+      d10: null, // GATHER-7: kept for old pages
+      d6: null,
       find: { itemId: "stone", quantity: 1 },
+      finds: [{ itemId: "stone", quantity: 1 }],
       stats: { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } },
       skill: { skill: "mining", level: 1, xp: 1, xpToNext: 10, chance: 50, leveledUp: false }, // docs/design/skills.md
       characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md
@@ -64,12 +65,20 @@ describe("GATHER-6: a swing takes its energy and adds the find", () => {
     expect(await state(farmId)).toEqual({ energy: 90, stone: 1 });
   });
 
-  it("a 10 finds the jewel; a miss finds nothing but costs energy", async () => {
-    const app = rolling(99, 10, 20);
+  it("GATHER-10: at 3-5 one hit can find everything, saved together as one catch; back at 1-1 only Stone", async () => {
+    const app = rolling(100, 2, 3, 6, 10, 20, 100, 20);
     const { cookie, farmId } = await miner(app);
-    expect(((await (await call(app, "POST", SWINGS, cookie, SWING)).json()) as { find: unknown }).find).toEqual({ itemId: "bloomstone", quantity: 1 });
-    expect(await (await call(app, "POST", SWINGS, cookie, SWING)).json()).toMatchObject({ roll: 20, d10: null, d6: null, find: null });
-    expect(await state(farmId)).toEqual({ energy: 80, bloomstone: 1 });
+    await env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, 'mining', 0, 240)").bind(farmId).run();
+    const all = (await (await call(app, "POST", SWINGS, cookie, SWING)).json()) as { find: unknown; finds: { itemId: string }[]; stage: unknown };
+    expect(all.finds.map((f) => f.itemId)).toEqual(["stone", "coal", "iron-ore", "gold-ore", "uncut-bloomstone", "uncut-diamond"]);
+    expect(all.find).toEqual({ itemId: "stone", quantity: 1 });
+    expect(all.stage).toMatchObject({ world: 3, stage: 5, catches: 1 }); // STAGE-2
+    const back = (await (await call(app, "POST", SWINGS, cookie, { ...SWING, stage: { world: 1, stage: 1 } })).json()) as { finds: unknown };
+    expect(back.finds).toEqual([{ itemId: "stone", quantity: 1 }]);
+    expect(await (await call(app, "POST", SWINGS, cookie, { ...SWING, stage: { world: 1, stage: 1 } })).json()).toMatchObject({ roll: 20, d10: null, d6: null, find: null, finds: [] });
+    const rows = await env.DB.prepare("select item_id, quantity from inventory where farm_id = ? order by item_id").bind(farmId).all<{ item_id: string; quantity: number }>();
+    expect(Object.fromEntries(rows.results.filter((r) => r.item_id !== "pickaxe").map((r) => [r.item_id, r.quantity]))).toEqual({ stone: 2, coal: 1, "iron-ore": 1, "gold-ore": 1, "uncut-bloomstone": 1, "uncut-diamond": 1 });
+    expect((await state(farmId)).energy).toBe(70);
   });
 });
 
@@ -113,7 +122,7 @@ describe("GATHER-2: what stops a swing, nothing changes", () => {
 
 describe("GATHER-6: parallel swings never go below 0 energy", () => {
   it("five at once with energy for two", async () => {
-    const app = rolling(80, 2);
+    const app = rolling(80);
     const { cookie, farmId } = await miner(app);
     await env.DB.prepare("update characters set energy = 20 where farm_id = ?").bind(farmId).run();
     const results = await Promise.all(Array.from({ length: 5 }, () => call(app, "POST", SWINGS, cookie, SWING)));

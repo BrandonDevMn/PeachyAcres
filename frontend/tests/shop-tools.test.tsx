@@ -104,8 +104,8 @@ describe("TOWN-4, TOWNUI-4: you already have one", () => {
     await waitFor(() => expect(offline).toHaveBeenCalled());
     fakeServer("daisy", { items: [], stock: [{ itemId: "feed", price: 25 }] });
     render(<MerchantScreen merchant={DAISY_GRAZER} onOffline={() => {}} />);
-    // docs/design/town.md and 033: priced items have − / + and a total, greyed out without the Gold.
-    expect(await screen.findByRole("button", { name: "Buy 1 for 25 Gold" })).toBeDisabled();
+    // docs/design/town.md and 033: priced items have − / + and a total, greyed out without the Peachies.
+    expect(await screen.findByRole("button", { name: "Buy 1 for 25 Peachies" })).toBeDisabled();
   });
 });
 
@@ -124,17 +124,17 @@ describe("TOWN-7, TOWNUI-4: better tools", () => {
     expect(wooden).toHaveTextContent("You have one");
     expect(stone).toHaveTextContent("Stone Pickaxe");
     expect(stone).toHaveTextContent("9 energy, finds 1 to 2, +5% chance, lasts 150 uses");
-    const buy = within(stone!).getByRole("button", { name: "Buy Stone Pickaxe for 100 Gold" });
+    const buy = within(stone!).getByRole("button", { name: "Buy Stone Pickaxe for 100 Peachies" });
     await waitFor(() => expect(buy).toBeEnabled());
-    expect(buy).toHaveTextContent("Buy for 100 Gold");
+    expect(buy).toHaveTextContent("Buy for 100 Peachies");
     expect(within(iron!).getAllByRole("button")).toHaveLength(1);
     expect(within(iron!).getByRole("button")).toBeDisabled();
     expect(stone!.querySelector("img")?.getAttribute("src")).toBe("/icons/item-stone-pickaxe.png");
     await userEvent.click(buy);
     await waitFor(() => expect(stone).toHaveTextContent("You have 1"));
-    expect(within(stone!).getByRole("button", { name: "Buy Stone Pickaxe for 100 Gold" })).toBeInTheDocument(); // TOWN-7: another any time
+    expect(within(stone!).getByRole("button", { name: "Buy Stone Pickaxe for 100 Peachies" })).toBeInTheDocument(); // TOWN-7: another any time
     expect(server.buys).toEqual([{ itemId: "stone-pickaxe", quantity: 1 }]);
     expect(screen.getByTestId("merchant-says")).toHaveTextContent(ROCKY_RHODES.thanks);
-    expect(onToast).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining("Gold") }));
+    expect(onToast).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining("Peachies") }));
   });
 });

@@ -40,7 +40,7 @@ async function cowIn(farmId: string, barn: number, stall: number, name = "Bessie
 }
 
 describe("TOWN-2: Daisy Grazer's shop", () => {
-  it("a free Milk pail, feed for 1 Gold, and she buys milk for 20", async () => {
+  it("a free Milk pail, feed for 1 Peachy, and she buys milk for 20", async () => {
     const app = appWith();
     const { cookie, farmId } = await rancher({ items: { gold: 5, milk: 3 } });
     expect(await json(await call(app, "GET", "/api/v1/me/daisy", cookie))).toEqual({
@@ -62,7 +62,7 @@ describe("TOWN-2: Daisy Grazer's shop", () => {
 });
 
 describe("ANIMAL-4: buying a cow", () => {
-  it("250 Gold, into the first open stall, with a random name; the shape is pinned", async () => {
+  it("250 Peachies, into the first open stall, with a random name; the shape is pinned", async () => {
     const { cookie, farmId } = await rancher({ barns: 2, items: { gold: 600 } });
     await cowIn(farmId, 1, 1);
     const res = await call(appWith(2), "POST", "/api/v1/me/cows", cookie);
@@ -75,18 +75,18 @@ describe("ANIMAL-4: buying a cow", () => {
     expect(body.items).toEqual([{ itemId: "gold", quantity: 350 }]);
   });
 
-  it("no barn, full barns, or too little Gold: 409, nothing changes", async () => {
+  it("no barn, full barns, or too little Peachies: 409, nothing changes", async () => {
     const none = await rancher({ barns: 0, items: { gold: 500 } });
     expect((await json(await call(appWith(), "POST", "/api/v1/me/cows", none.cookie))).error).toEqual({ code: "no_barn", message: "Build a barn first. Walter Wall builds them." });
     const full = await rancher({ items: { gold: 500 } });
     for (const stall of [1, 2, 3, 4]) await cowIn(full.farmId, 1, stall);
     expect((await json(await call(appWith(), "POST", "/api/v1/me/cows", full.cookie))).error.code).toBe("barns_full");
     const poor = await rancher({ items: { gold: 249 } });
-    expect((await json(await call(appWith(), "POST", "/api/v1/me/cows", poor.cookie))).error).toEqual({ code: "not_enough_gold", message: "A cow costs 250 Gold." });
+    expect((await json(await call(appWith(), "POST", "/api/v1/me/cows", poor.cookie))).error).toEqual({ code: "not_enough_gold", message: "A cow costs 250 Peachies." });
     expect(await qty(poor.farmId, "gold")).toBe(249);
   });
 
-  it("the exact price spends the last Gold; two at once each get their own stall or a refusal, never one stall twice", async () => {
+  it("the exact price spends the last Peachies; two at once each get their own stall or a refusal, never one stall twice", async () => {
     const { cookie, farmId } = await rancher({ items: { gold: 500 } });
     const answers = await Promise.all([call(appWith(), "POST", "/api/v1/me/cows", cookie), call(appWith(), "POST", "/api/v1/me/cows", cookie)]);
     const ok = answers.filter((r) => r.status === 201).length;

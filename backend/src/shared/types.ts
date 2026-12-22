@@ -78,10 +78,12 @@ export interface CastRequest {
 export interface CastResponse extends ToolsAfter {
   /** The d100 roll, 1 to 100. */
   roll: number;
-  /** On a catch, the d6 that picked the fish (docs/design/gathering.md); null on a miss. */
+  /** Kept for old pages (GATHER-7): always null. */
   d6: number | null;
-  /** What was caught, or null. */
+  /** The Trout caught, or null. Old pages read only this. */
   catch: import("./items").InventoryItem | null;
+  /** GATHER-5: everything the catch brought, the Trout first; empty on a miss. Optional for older servers. */
+  finds?: import("./items").InventoryItem[];
   /** Energy and health after the cast. */
   stats: PlayerStats;
   /** docs/design/combat.md: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
@@ -97,7 +99,7 @@ export interface CastResponse extends ToolsAfter {
 // Gill Netter, docs/design/town.md.
 
 export interface GillResponse {
-  /** What the merchant pays per item, in Gold. */
+  /** What the merchant pays per item, in Peachies. */
   prices: { itemId: import("./items").ItemId; price: number }[];
   /** What the merchant sells, and for how much (docs/design/town.md). Optional for older servers. */
   stock?: { itemId: import("./items").ItemId; price: number }[];
@@ -145,12 +147,14 @@ export interface SwingRequest {
 export interface SwingResponse extends ToolsAfter {
   /** The d100 roll, 1 to 100 (not shown on screen). */
   roll: number;
-  /** On a find, the d10 that picked it (10 is the jewel); null on a miss. docs/design/gathering.md, 2026-12-18. */
+  /** Kept for old pages (GATHER-7): always null. */
   d10: number | null;
   /** Kept for old pages (docs/tech/backend.md): mining no longer rolls a d6, so always null. */
   d6: number | null;
-  /** What was found, or null. */
+  /** The main item found (Stone or Oak Wood), or null. Old pages read only this. */
   find: import("./items").InventoryItem | null;
+  /** GATHER-5: everything the find brought, the main item first; empty on a miss. Optional for older servers. */
+  finds?: import("./items").InventoryItem[];
   stats: PlayerStats;
   /** docs/design/combat.md: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
   battle?: Battle;
@@ -222,10 +226,12 @@ export interface ForageRequest {
 export interface ForageResponse extends ToolsAfter {
   /** The d100 roll, 1 to 100 (not shown on screen). */
   roll: number;
-  /** On a find, the d10 that picked it (10 is the discovery); null on a miss. */
+  /** Kept for old pages (GATHER-7): always null. */
   d10: number | null;
-  /** What was found, or null. */
+  /** The main item found (Stone or Oak Wood), or null. Old pages read only this. */
   find: import("./items").InventoryItem | null;
+  /** GATHER-5: everything the find brought, the main item first; empty on a miss. Optional for older servers. */
+  finds?: import("./items").InventoryItem[];
   stats: PlayerStats;
   /** docs/design/combat.md: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
   battle?: Battle;
@@ -276,7 +282,7 @@ export interface PlotSummary {
 /** GET /api/v1/me/plots. */
 export interface PlotsResponse {
   plots: PlotSummary[];
-  /** Gold for the next plot. */
+  /** Peachies for the next plot. */
   nextPrice: number;
 }
 
@@ -607,7 +613,7 @@ export interface BarnBuildResponse extends BarnsResponse {
 
 // Livestock, docs/design/animals.md. Every answer carries the barns as they are now.
 
-/** POST /api/v1/me/cows: buy a cow from Daisy (250 Gold); it goes in the first open stall. */
+/** POST /api/v1/me/cows: buy a cow from Daisy (250 Peachies); it goes in the first open stall. */
 export interface CowPurchaseResponse extends BarnsResponse {
   items: import("./items").InventoryItem[];
   /** The new cow. */
@@ -758,7 +764,7 @@ export interface CoopTroughFillResponse extends CoopsResponse {
   items: import("./items").InventoryItem[];
 }
 
-/** POST /api/v1/me/chickens: buy a chicken from Daisy (100 Gold) into the first open nest. */
+/** POST /api/v1/me/chickens: buy a chicken from Daisy (100 Peachies) into the first open nest. */
 export interface ChickenPurchaseResponse extends CoopsResponse {
   items: import("./items").InventoryItem[];
   chicken: Chicken & { coop: number; nest: number };
@@ -801,6 +807,8 @@ export interface SkillGain extends SkillView {
 /** GET /api/v1/me/skills. */
 export interface SkillsResponse {
   skills: SkillView[];
+  /** The real month now, so a page can show what its blessing adds (ACT-13). Optional for older servers. */
+  month?: RealMonth;
 }
 
 // Gathering stages, docs/design/stages.md.
@@ -916,7 +924,7 @@ export interface HayStartResponse {
   stats: PlayerStats;
 }
 
-/** POST /api/v1/me/casino/hay-there/landings: a run that won Gold. */
+/** POST /api/v1/me/casino/hay-there/landings: a run that won Peachies. */
 export interface HayLandingRequest {
   runId: string;
   bales: number;
@@ -1056,7 +1064,7 @@ export interface TownJob {
   person: import("./townspeople").Townsperson;
   itemId: "oak-wood" | "trout" | "stone";
   quantity: number;
-  /** Gold for finishing it. */
+  /** Peachies for finishing it. */
   pay: number;
   /** Game days left, today included. */
   daysLeft: number;

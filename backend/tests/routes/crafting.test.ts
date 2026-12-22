@@ -33,7 +33,7 @@ async function bag(farmId: string) {
 const energyOf = async (farmId: string) => (await env.DB.prepare("select energy from characters where farm_id = ?").bind(farmId).first<{ energy: number }>())!.energy;
 
 describe("CRAFT-1, CRAFT-2: Walter builds a workbench", () => {
-  it("takes the wood, stone and Gold, once, even with two taps at once", async () => {
+  it("takes the wood, stone and Peachies, once, even with two taps at once", async () => {
     const { cookie, farmId } = await crafter({ "oak-wood": 60, stone: 60, gold: 60 }, { bench: false });
     expect(await json(await call(app, "GET", BENCH, cookie))).toMatchObject({ built: false, cost: COST });
     const answers = await Promise.all([0, 1].map(() => call(app, "POST", BENCH, cookie)));
@@ -47,7 +47,7 @@ describe("CRAFT-1, CRAFT-2: Walter builds a workbench", () => {
     const { cookie, farmId } = await crafter({ "oak-wood": 25, stone: 20 }, { bench: false });
     const res = await call(app, "POST", BENCH, cookie);
     expect(res.status).toBe(409);
-    expect((await json(res)).error).toEqual({ code: "not_enough", message: "You need 5 more Stone, 25 more Gold." });
+    expect((await json(res)).error).toEqual({ code: "not_enough", message: "You need 5 more Stone, 25 more Peachies." });
     expect(await bag(farmId)).toEqual({ "oak-wood": 25, stone: 20 });
     expect((await call(app, "POST", BENCH, await signedInFarm())).status).toBe(404);
   });

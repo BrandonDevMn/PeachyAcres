@@ -38,10 +38,10 @@ describe("TOWN-2: Gill's prices", () => {
     expect(await res.json()).toEqual({
       prices: [
         { itemId: "trout", price: 5 },
-        { itemId: "bloom-bass", price: 20 },
-        { itemId: "sunburn-trout", price: 20 },
-        { itemId: "pumpkin-perch", price: 20 },
-        { itemId: "frostbite-flounder", price: 20 },
+        { itemId: "bloom-bass", price: 50 },
+        { itemId: "sunburn-trout", price: 50 },
+        { itemId: "pumpkin-perch", price: 50 },
+        { itemId: "frostbite-flounder", price: 50 },
       ],
       stock: [
       { itemId: "fishing-pole", price: 0 },
@@ -79,11 +79,11 @@ describe("TOWN-3: selling", () => {
     expect(await backpack(farmId)).toEqual({ gold: 10, trout: 2 });
   });
 
-  it("sell all: the row goes, and Gold appears even if there was none", async () => {
+  it("sell all: the row goes, and Peachies appears even if there was none", async () => {
     const { cookie, farmId } = await seller({ "bloom-bass": 2, "fishing-pole": 1 });
     const res = await call(app, "POST", SALES, cookie, { itemId: "bloom-bass", quantity: 2 });
-    expect(((await res.json()) as { goldEarned: number }).goldEarned).toBe(40);
-    expect(await backpack(farmId)).toEqual({ gold: 40, "fishing-pole": 1 });
+    expect(((await res.json()) as { goldEarned: number }).goldEarned).toBe(100);
+    expect(await backpack(farmId)).toEqual({ gold: 100, "fishing-pole": 1 });
   });
 });
 

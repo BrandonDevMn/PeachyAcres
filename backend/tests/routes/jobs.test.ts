@@ -89,7 +89,7 @@ describe("NEWS-5: finishing a job", () => {
     expect(await stats()).toEqual(before);
   });
 
-  it("the last ones leave no empty stack; the first Gold makes one", async () => {
+  it("the last ones leave no empty stack; the first Peachies makes one", async () => {
     const p = await player({ bag: { "oak-wood": 10 } });
     await p.give((await p.board()).jobs[0]!.id);
     expect(await p.bagNow()).toEqual({ gold: 40 });

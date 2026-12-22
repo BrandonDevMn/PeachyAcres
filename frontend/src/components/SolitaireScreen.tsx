@@ -1,3 +1,4 @@
+import { peachies } from "@shared/money";
 import { balance } from "@shared/balance";
 import type { InventoryItem } from "@shared/items";
 import type { PlayerStats } from "@shared/types";
@@ -124,9 +125,9 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
         // Already over: the first claim was paid and its answer got lost, or another phone started a new game.
         const items = answer.kind === "ok" ? answer.result.items : await getInventory();
         onItems(items);
-        if (answer.kind === "ok") onToast?.({ icon: itemIcon("gold"), text: `+${answer.result.goldWon} Gold` });
+        if (answer.kind === "ok") onToast?.({ icon: itemIcon("gold"), text: `+${peachies(answer.result.goldWon)}` });
         if (!alive.current) return;
-        setLine(answer.kind === "ok" ? `You won ${answer.result.goldWon} Gold.` : "This game was already finished.");
+        setLine(answer.kind === "ok" ? `You won ${peachies(answer.result.goldWon)}.` : "This game was already finished.");
         setPaid(true);
       } catch {
         claiming.current = null;
@@ -201,7 +202,7 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
     return (
       <div className="flex flex-col gap-3">
         <p className="rounded-2xl bg-card p-4 text-center font-semibold shadow-sm">
-          Build all four suits up from ace to king and win {C.solitaireWinGold} Gold.
+          Build all four suits up from ace to king and win {peachies(C.solitaireWinGold)}.
         </p>
         {startButton("Deal")}
         {says(tired && !busy ? LOLA.tired : line)}

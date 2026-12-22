@@ -63,7 +63,7 @@ describe("TOWN-1, CASINO-8: Lola in Town", () => {
     expect(screen.getByRole("img", { name: "Lola Stakes" })).toHaveAttribute("src", "/icons/person-lola.png");
     expect(screen.getByTestId("lola-greeting")).toHaveTextContent("Warm seat, fresh deck?");
     const games = within(screen.getByRole("list", { name: "Games" })).getAllByRole("button");
-    expect(games.map((g) => g.textContent)).toEqual(["Slots2 Gold · 5 energy a spin›", "Blackjack2 Gold · 5 energy a hand›", "SolitaireFree · 5 energy a game›", "Hay ThereFree · 1 energy a run›"]);
+    expect(games.map((g) => g.textContent)).toEqual(["Slots2 Peachies · 5 energy a spin›", "Blackjack2 Peachies · 5 energy a hand›", "SolitaireFree · 5 energy a game›", "Hay ThereFree · 1 energy a run›"]);
     await userEvent.click(games[1]!);
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Blackjack" })).toBeInTheDocument();
     await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to The Lucky Peach" }));
@@ -95,11 +95,11 @@ describe("CASINO-3, CASINO-8: Slots", () => {
     const props = screenProps();
     render(<SlotsScreen {...props} />);
     await userEvent.click(screen.getByRole("button", { name: /Spin/ }));
-    await waitFor(() => expect(screen.getByTestId("lola-says")).toHaveTextContent("Three Gold! The reels approve."));
+    await waitFor(() => expect(screen.getByTestId("lola-says")).toHaveTextContent("Three Peachies! The reels approve."));
     expect(within(screen.getByRole("list", { name: "Reels" })).getAllByRole("img").map((i) => i.getAttribute("alt"))).toEqual(["Egg", "Egg", "Egg"]);
     expect(props.onItems).toHaveBeenCalledWith([{ itemId: "gold", quantity: 11 }]);
     expect(props.onStats).toHaveBeenCalledWith(STATS);
-    expect(props.onToast).toHaveBeenCalledWith({ icon: "/icons/item-gold.png", text: "+3 Gold" });
+    expect(props.onToast).toHaveBeenCalledWith({ icon: "/icons/item-gold.png", text: "+3 Peachies" });
   });
 
   it("a loss says so; the reels tumble while spinning", async () => {
@@ -118,7 +118,7 @@ describe("CASINO-3, CASINO-8: Slots", () => {
     calm();
     const broke = render(<SlotsScreen {...screenProps(1)} />);
     expect(screen.getByRole("button", { name: /Spin/ })).toBeDisabled();
-    expect(screen.getByTestId("lola-says")).toHaveTextContent("You'll need 2 Gold, sugar.");
+    expect(screen.getByTestId("lola-says")).toHaveTextContent("You'll need 2 Peachies, sugar.");
     broke.unmount();
     const tired = render(<SlotsScreen {...screenProps(10, 4)} />);
     expect(screen.getByTestId("lola-says")).toHaveTextContent("Rest up—games need 5 energy.");
@@ -178,9 +178,9 @@ describe("CASINO-7, CASINO-8: Blackjack", () => {
     await waitFor(() => expect(screen.getByTestId("your-total")).toHaveTextContent("19"));
     expect(fetch).toHaveBeenLastCalledWith("/api/v1/me/casino/blackjack/moves", expect.objectContaining({ body: JSON.stringify({ handId: "h1", turn: 0, action: "hit" }) }));
     await userEvent.click(screen.getByRole("button", { name: "Stand" }));
-    await waitFor(() => expect(screen.getByTestId("lola-says")).toHaveTextContent("Clean hand! Three Gold for you."));
+    await waitFor(() => expect(screen.getByTestId("lola-says")).toHaveTextContent("Clean hand! Three Peachies for you."));
     expect(screen.getByRole("listitem", { name: "7 of hearts" })).toBeInTheDocument();
-    expect(props.onToast).toHaveBeenCalledWith({ icon: "/icons/item-gold.png", text: "+3 Gold" });
+    expect(props.onToast).toHaveBeenCalledWith({ icon: "/icons/item-gold.png", text: "+3 Peachies" });
     expect(screen.getByRole("button", { name: /Deal again/ })).toBeEnabled();
   });
 

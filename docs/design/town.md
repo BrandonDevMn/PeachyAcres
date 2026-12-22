@@ -32,18 +32,18 @@ your first tools. Prices live only on the server.
   | Person | What they do | Buys (`balance.shops.buys.<id>`) | Gives or sells |
   | ------ | ------------ | -------------------------------- | -------------- |
   | Gill Netter | Buys anything with fins | `gill`: fish | Wooden Fishing pole (starter); Stone to Diamond ones |
-  | Rocky Rhodes | Buys stone and jewels | `rocky`: stone, jewels | Wooden Pickaxe (starter); Stone to Diamond ones |
+  | Rocky Rhodes | Buys stone and jewels | `rocky`: stone, coal, ores, uncut jewels and Diamonds | Wooden Pickaxe (starter); Stone to Diamond ones |
   | Petunia Potts | Sells seeds, buys crops | `petunia`: crops | Wooden Watering can (starter); Stone to Diamond ones; this season's seeds at `seedPrice` (none in Winter) |
   | Walter Wall | Builds barns, buys wood | `walter`: wood, discoveries | Wooden Axe (starter); Stone to Diamond ones; builds the workbench (CRAFT), barns, coops (ANIMAL) and kennels (DOG) |
   | Marnie Trinkett | Buys battle keepsakes | `marnie`: drops | Wooden Sword (starter); Stone to Diamond ones |
   | Daisy Grazer | Animals (ANIMAL) | `daisy`: milk, eggs | Wooden Milk pail (starter); Stone to Diamond ones; feed at `feedPrice`; cows and chickens (ANIMAL) |
 
-  Nobody buys tools, seeds or feed.
+  Nobody buys tools, seeds, feed or cut jewels (GATHER-11).
 
 ## Selling
 
 - **TOWN-3** A sale is N (1 or more) of one item the person buys, which the player has at least N
-  of. The server takes the N and adds N × their price in Gold in one write: two sales at once
+  of. The server takes the N and adds N × their price in Peachies in one write: two sales at once
   never sell more than the player has (all its statements share the "has at least N" check). Refusals: an item they don't buy, 400 `not_for_sale`; too
   few, 409 `not_enough`. Selling costs no energy and doesn't move time.
 
@@ -54,12 +54,12 @@ your first tools. Prices live only on the server.
   `already_have` ("You already have one."); something this person doesn't sell is 400
   `not_for_sale`. Two requests at once never give two (one statement).
 - **TOWN-5** Priced things (seeds, feed) are bought 1 to `balance.shops.maxPurchase` at a time; the
-  Gold is taken in the same write (409 `not_enough_gold` if short). Only what they stock this
+  Peachies are taken in the same write (409 `not_enough_gold` if short). Only what they stock this
   month can be bought (Petunia's seeds follow the season).
 - **TOWN-7** The better tools (SKILL-10) cost `balance.shops.toolPrices`, and Swords and Milk pails
   `balance.shops.smallToolPrices`. Every tier is on
-  sale from the start, in any order, to anyone with the Gold. A player can buy any
-  number of them, one at a time, each at full durability (SKILL-11). The Gold and the tool move in one write, so two requests at once
+  sale from the start, in any order, to anyone with the Peachies. A player can buy any
+  number of them, one at a time, each at full durability (SKILL-11). The Peachies and the tool move in one write, so two requests at once
   never charge twice. Older tools stay in the Bag.
 
 ## What they say (`frontend/src/merchants.ts`)

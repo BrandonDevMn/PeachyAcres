@@ -165,7 +165,7 @@ describe("DS-16: no loading screen between steps", () => {
 });
 
 describe("BAG-1: the backpack opens filled", () => {
-  it("the Bag loads the backpack once (the Crossroads reads it too, for Gold)", async () => {
+  it("the Bag loads the backpack once (the Crossroads reads it too, for Peachies)", async () => {
     const fetchMock = fakeServer();
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });

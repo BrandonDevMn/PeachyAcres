@@ -5,7 +5,7 @@ Rule prefix: `NEWS` · Numbers: `balance.jobs` · Code: `backend/src/game/jobs.t
 `RelationshipsScreen.tsx`, `frontend/src/updates.ts` (every version's words)
 
 A Town tile to come back to every day: this month's blessing, errands for the townspeople that earn
-Gold and hearts, and what changed in the game.
+Peachies and hearts, and what changed in the game.
 
 ## The board
 
@@ -31,7 +31,7 @@ Gold and hearts, and what changed in the game.
 ## Hearts
 
 - **NEWS-6** Each townsperson has 0 to `balance.jobs.maxHearts` hearts. They never go down. A job for
-  someone with full hearts still pays Gold. Hearts do nothing else yet.
+  someone with full hearts still pays Peachies. Hearts do nothing else yet.
 - **NEWS-7** Relationships, a tile in the launcher's You section, lists all 10 townspeople in the
   town's order: picture, name, place and a row of hearts, filled and empty.
 

@@ -68,7 +68,7 @@ export const characters = sqliteTable(
     coopsMark: text("coops_mark"),
     // docs/design/player.md: the character level; energy_max and health_max already include its bonus.
     level: integer("level").notNull().default(1),
-    // docs/design/casino.md: the casino batch's mark, so a play's Gold moves only with its own energy.
+    // docs/design/casino.md: the casino batch's mark, so a play's Peachies move only with its own energy.
     casinoMark: text("casino_mark"),
     // docs/design/dogs.md: kennels built, and the build batch's mark.
     dogBeds: integer("dog_beds").notNull().default(0),

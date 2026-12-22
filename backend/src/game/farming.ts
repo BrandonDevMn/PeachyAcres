@@ -92,7 +92,7 @@ export function daysLeftInMonth(today: number): number {
 /** Plot 2's price; each plot after costs double the one before. Plot 1 is free. */
 export const SECOND_PLOT_PRICE = balance.farming.secondPlotPrice;
 
-/** Gold for plot N: 0 for plot 1, then 250, 500, 1,000 ... (no limit). */
+/** Peachies for plot N: 0 for plot 1, then 250, 500, 1,000 ... (no limit). */
 export function plotPrice(plot: number): number {
   return plot <= 1 ? 0 : SECOND_PLOT_PRICE * 2 ** (plot - 2);
 }

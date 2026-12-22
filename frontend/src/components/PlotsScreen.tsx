@@ -1,3 +1,4 @@
+import { peachies } from "@shared/money";
 import { cropFor } from "@shared/crops";
 import type { InventoryItem } from "@shared/items";
 import type { FieldAllAction, FieldSlot, GameDate, PlayerStats, PlotsResponse } from "@shared/types";
@@ -14,7 +15,6 @@ import ToolCard from "./ToolCard";
 import MenuItemRow from "./MenuItemRow";
 import type { Toast } from "./Toasts";
 
-const gold = (n: number) => `${n.toLocaleString("en-US")} Gold`;
 type Bulk = FieldAllAction;
 /** FARMUI-17: the button while its action runs. */
 const RUNNING: Record<Bulk, string> = { plant: "Planting…", water: "Watering…", harvest: "Harvesting…" };
@@ -64,7 +64,7 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
       if (answer.kind === "bought") {
         const { items: after, ...plots } = answer.answer;
         setList(remember("plots", plots)); onItems?.(after); setMessage(null);
-        onToast?.({ icon: itemIcon("gold"), text: `−${gold(list.nextPrice)}` });
+        onToast?.({ icon: itemIcon("gold"), text: `−${peachies(list.nextPrice)}` });
       } else { setMessage(answer.message); await load(); }
       setBusy(false);
     } catch { onOffline(); }
@@ -109,8 +109,8 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
     <div aria-label="Your plots" className="flex flex-col gap-1.5 rounded-2xl bg-card p-3 shadow-sm">
       {list.plots.map((p) => <FieldScreen key={p.plot} inGrid onSay={(m) => { setMessage(m); if (m) onToast?.({ text: m }); }} reload={revision} given={given[p.plot]} bag={items} onItems={onItems} onSlots={(slots) => counted(p.plot, slots)} plot={p.plot} date={date} energy={energy} farm={farm} onStats={onStats} onOffline={onOffline} onGo={onGo} onToast={onToast} />)}
     </div>
-    <ul aria-label="Buy land" className="flex flex-col gap-3"><li><MenuItemRow iconSrc={fieldIcon("sprout")} name={`Buy Plot ${next}`} description={short ? `You need ${gold(list.nextPrice)}` : gold(list.nextPrice)} disabled={short || locked} onClick={() => setAskingBuy(true)} /></li></ul>
-    {askingBuy && <ConfirmDialog tone="normal" title={`Buy Plot ${next}?`} text={`Buy Plot ${next} for ${gold(list.nextPrice)}?`} confirmLabel="Buy" cancelLabel="Not now" onConfirm={() => { setAskingBuy(false); void buy(); }} onCancel={() => setAskingBuy(false)} />}
+    <ul aria-label="Buy land" className="flex flex-col gap-3"><li><MenuItemRow iconSrc={fieldIcon("sprout")} name={`Buy Plot ${next}`} description={short ? `You need ${peachies(list.nextPrice)}` : peachies(list.nextPrice)} disabled={short || locked} onClick={() => setAskingBuy(true)} /></li></ul>
+    {askingBuy && <ConfirmDialog tone="normal" title={`Buy Plot ${next}?`} text={`Buy Plot ${next} for ${peachies(list.nextPrice)}?`} confirmLabel="Buy" cancelLabel="Not now" onConfirm={() => { setAskingBuy(false); void buy(); }} onCancel={() => setAskingBuy(false)} />}
     {askingBulk && <ConfirmDialog tone="normal" title={`${askingBulk[0]!.toUpperCase()}${askingBulk.slice(1)} all?`} text={actions.find((a) => a.kind === askingBulk)!.label} confirmLabel={`${askingBulk[0]!.toUpperCase()}${askingBulk.slice(1)} all`} cancelLabel="Not now" onConfirm={() => void runBulk(askingBulk)} onCancel={() => setAskingBulk(null)} />}
   </>;
 }

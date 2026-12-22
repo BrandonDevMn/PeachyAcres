@@ -80,7 +80,7 @@ export function skillRoutes() {
   routes.get("/", async (c) => {
     const rows = await c.env.DB.prepare("select skill, xp from skills where farm_id = ?").bind(c.get("farmId")).all<{ skill: SkillId; xp: number }>();
     const xp = new Map(rows.results.map((r) => [r.skill, r.xp]));
-    const body: SkillsResponse = { skills: SKILL_IDS.map((s) => skillView(s, xp.get(s) ?? 0)) };
+    const body: SkillsResponse = { skills: SKILL_IDS.map((s) => skillView(s, xp.get(s) ?? 0)), month: c.get("realMonth") };
     return c.json(body);
   });
 

@@ -9,11 +9,11 @@ Blackjack, Solitaire and [Hay There](hay-there.md). Small stakes, quick plays.
 
 ## Playing
 
-- **CASINO-1** Each spin or Blackjack hand costs `balance.casino.playGold` Gold and
+- **CASINO-1** Each spin or Blackjack hand costs `balance.casino.playGold` Peachies and
   `playEnergy` energy, taken together when it starts. Without either, it's refused with Lola's
   broke or tired line and nothing is taken.
   *Note:* those two lines repeat the numbers; change them together.
-- **CASINO-2** A win at either pays back `winGold` Gold; a loss pays nothing. No XP and no skill.
+- **CASINO-2** A win at either pays back `winGold` Peachies; a loss pays nothing. No XP and no skill.
 
 ## Slots
 
@@ -35,8 +35,8 @@ Blackjack, Solitaire and [Hay There](hay-there.md). Small stakes, quick plays.
 
 ## Solitaire
 
-- **CASINO-9** A new game costs no Gold and `balance.casino.solitaireEnergy` energy, taken when it
-  starts. A win pays `solitaireWinGold` Gold. Giving up or losing costs nothing more.
+- **CASINO-9** A new game costs no Peachies and `balance.casino.solitaireEnergy` energy, taken when it
+  starts. A win pays `solitaireWinGold` Peachies. Giving up or losing costs nothing more.
 - **CASINO-10** Klondike with one shuffled 52-card deck (CASINO-16): seven columns of 1 to 7 cards, the last
   one face up, and the other 24 in the deck. Columns build down in alternating colours; any face-up
   run moves together; only a king, or a run from one, fills an empty column; a face-down card turns
@@ -68,7 +68,7 @@ Blackjack, Solitaire and [Hay There](hay-there.md). Small stakes, quick plays.
 
 - **CASINO-14** Solitaire's page shows The Lucky Peach's banner. Overlapped cards show a strip 28
   points tall with their rank and suit, under the 44 points of FE-11, so that a long column fits; a
-  wrong tap costs nothing and can be undone. Results are said plainly ("You won 10 Gold.").
+  wrong tap costs nothing and can be undone. Results are said plainly ("You won 10 Peachies.").
 - **CASINO-15** Solitaire's top row, left to right: the four piles (an "A" where one is free), the last three
   drawn cards fanned out with only the top one playable, and the deck in the right corner under the
   thumb. The columns run from 1 card on the left to 7 on the right. Face-down cards show the user's

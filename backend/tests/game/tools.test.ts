@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { castOutcome } from "../../src/game/fishing";
-import { forageOutcome, woodlandOf } from "../../src/game/foraging";
-import { findOutcome, tunnelOf } from "../../src/game/mining";
 import { rollAmount } from "../../src/game/tools";
 import { pondFor } from "../../src/shared/ponds";
 import { GATHER_TOOLS, TOOL_KINDS, bestTool, toolInfo, toolsOf } from "../../src/shared/tools";
@@ -48,15 +45,5 @@ describe("GATHER-9: how many a find gives", () => {
     expect(rollAmount(roll(1), bestTool("axe", ["stone-axe"])!)).toBe(2);
     expect(rollAmount(roll(9), bestTool("axe", ["axe"])!)).toBe(1);
     expect(sizes).toEqual([5, 5, 2]);
-  });
-
-  it("the common find only: the season's own is always 1", () => {
-    const five = () => 5;
-    expect(castOutcome(pondFor("sprong"), false, five)).toEqual({ itemId: "trout", quantity: 5 });
-    expect(castOutcome(pondFor("sprong"), true, five)).toEqual({ itemId: "bloom-bass", quantity: 1 });
-    expect(findOutcome(tunnelOf("sproutstone-tunnel")!, 9, 12, five)).toEqual({ itemId: "stone", quantity: 5 });
-    expect(findOutcome(tunnelOf("sproutstone-tunnel")!, 10, 12, five)).toEqual({ itemId: "bloomstone", quantity: 1 });
-    expect(forageOutcome(woodlandOf("blossomwood-grove")!, 9, 12, five)).toEqual({ itemId: "oak-wood", quantity: 5 });
-    expect(forageOutcome(woodlandOf("blossomwood-grove")!, 10, 12, five)).toEqual({ itemId: "fairy-truffle", quantity: 1 });
   });
 });

@@ -5,7 +5,7 @@ import { MERCHANTS } from "../../src/game/merchants";
 // Covers docs/design/animals.md (pure logic; the rest is the barn pattern).
 
 describe("ANIMAL-4, ANIMAL-5: chickens", () => {
-  it("100 Gold each, eggs sell for 10, 30 names", () => {
+  it("100 Peachies each, eggs sell for 10, 30 names", () => {
     expect(CHICKEN_PRICE).toBe(100);
     expect(MERCHANTS.daisy.egg).toBe(10);
     expect(CHICKEN_NAMES).toHaveLength(30);

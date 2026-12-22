@@ -3,7 +3,6 @@ import {
   BLESSING_TEXT,
   FIND_FROM,
   MONTH_NAMES,
-  SEASONAL_FISH_FROM,
   blessingName,
   encounterUpTo,
   energyMaxFor,
@@ -11,13 +10,10 @@ import {
   healthMaxFor,
   plantedWateredDays,
   ranchingBonus,
-  rareFrom,
   realMonthOf,
 } from "../../src/game/blessings";
 import { startsBattle } from "../../src/game/battle";
-import { castOutcome, rollCast } from "../../src/game/fishing";
-import { forageOutcome, rollForage, woodlandOf } from "../../src/game/foraging";
-import { findOutcome, rollSwing, tunnelOf } from "../../src/game/mining";
+import { findDice } from "../../src/shared/chance";
 import { afterSleep } from "../../src/game/sleep";
 import { milkRoll } from "../../src/game/livestock";
 import { adventureRoll } from "../../src/game/dogs";
@@ -55,36 +51,16 @@ describe("TIME-8, TIME-9: finds: 41 or more in the gather's own month, else 51",
     expect(ALL.filter((m) => findFrom("mining", m) === 41)).toEqual([5]);
     expect(FIND_FROM).toBe(51);
   });
-
-  it("the rolls follow it", () => {
-    expect(rollCast(draws(40, 0), 3)).toEqual({ d100: 41, d6: 1, pondFish: false });
-    expect(rollCast(draws(40), 4).pondFish).toBeNull();
-    expect(rollSwing(draws(40, 0), 5)).toEqual({ d100: 41, d10: 1 });
-    expect(rollSwing(draws(40), 3).d10).toBeNull();
-    expect(rollForage(draws(40, 0), 4)).toEqual({ d100: 41, d10: 1 });
-    expect(rollForage(draws(40), 5).d10).toBeNull();
-  });
 });
 
 describe("TIME-8: seasonal finds", () => {
-  it("June: the second roll is a d100, 58 or more is the pond's fish (43%)", () => {
-    expect(rollCast(draws(99, 57), 6)).toEqual({ d100: 100, d6: null, pondFish: true });
-    expect(rollCast(draws(99, 56), 6)).toEqual({ d100: 100, d6: null, pondFish: false });
-    expect(SEASONAL_FISH_FROM).toBe(58);
-    expect(castOutcome(pondFor("sprong"), true)).toEqual({ itemId: "bloom-bass", quantity: 1 });
-  });
-
-  it("July: the jewel on 9 or 10; August: the discovery on 9 or 10", () => {
-    expect(ALL.filter((m) => rareFrom("mining", m) === 9)).toEqual([7]);
-    expect(ALL.filter((m) => rareFrom("foraging", m) === 9)).toEqual([8]);
-    const tunnel = tunnelOf("sproutstone-tunnel")!;
-    const woods = woodlandOf("blossomwood-grove")!;
-    expect([findOutcome(tunnel, 9, 7)?.itemId, findOutcome(tunnel, 8, 7)?.itemId, findOutcome(tunnel, 9)?.itemId]).toEqual([tunnel.jewel, "stone", "stone"]);
-    expect([forageOutcome(woods, 9, 8)?.itemId, forageOutcome(woods, 8, 8)?.itemId, forageOutcome(woods, 9)?.itemId]).toEqual([
-      woods.discovery,
-      "oak-wood",
-      "oak-wood",
-    ]);
+  it("June fish, July jewels and August discoveries on a 9 or 10; every other month a 10", () => {
+    const on = (gather: "fishing" | "mining" | "foraging", m: RealMonth) => findDice(gather, "bloom-bass", { world: 3, stage: 1 }, m).find((d) => d.itemId === "bloom-bass")!;
+    expect(ALL.filter((m) => on("fishing", m).hitsFrom === 9)).toEqual([6]);
+    expect(ALL.filter((m) => on("mining", m).hitsFrom === 9)).toEqual([7]);
+    expect(ALL.filter((m) => on("foraging", m).hitsFrom === 9)).toEqual([8]);
+    expect([on("fishing", 6).percent, on("fishing", 7).percent]).toEqual([20, 10]);
+    expect([6, 7, 8].map((m) => BLESSING_TEXT[m as RealMonth])).toEqual([6, 7, 8].map(() => expect.stringContaining("From stage 3-1")));
   });
 });
 
