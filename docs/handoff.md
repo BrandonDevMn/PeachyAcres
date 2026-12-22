@@ -80,6 +80,10 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 
 ## Waiting on the user
 
+- **8 pictures for change 096** (the request is in `docs/changes/096-resource-dice.md`). Changes 096 (resource
+  dice, raw ores and gems, the new action screen) and 097 (money is Peachies) are approved; build and release them
+  together once the zip arrives. The user may add more to this batch first.
+
 - **Walter's words** (from change 095): after buying wood or finds; with nothing to sell him; giving the
   free Axe; the workbench built. Plain facts stand in for them (`WALTER_WALL`, `WORKBENCH_BUILT` in
   `carpenter.ts`).
@@ -141,4 +145,5 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 
 ## Next
 
-1. Whatever the user asks; new work starts as a change file (CLAUDE.md, "Change workflow").
+1. Changes 096 and 097, when the pictures arrive.
+2. Whatever the user asks; new work starts as a change file (CLAUDE.md, "Change workflow").
