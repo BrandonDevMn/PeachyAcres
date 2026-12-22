@@ -38,7 +38,7 @@ const PLAYERS = `
   select f.id, f.created_at as joinedAt, ch.user_name as userName, ch.icon_id as iconId,
          fp.name as farmName, fp.icon_id as farmIconId,
          ch.day_count as dayCount, ch.energy, ch.health, ch.plots, ch.barns, ch.coops, ch.level,
-         (select max(s.expires_at) from sessions s where s.farm_id = f.id) as lastExpires
+         nullif(max(coalesce((select max(s.expires_at) - ${SESSION_TTL_MS} from sessions s where s.farm_id = f.id), 0), coalesce(f.last_played_at, 0)), 0) as lastPlayedAt
     from farms f
     left join characters ch on ch.farm_id = f.id
     left join farm_profiles fp on fp.farm_id = f.id`;
@@ -57,7 +57,7 @@ interface PlayerRow {
   barns: number | null;
   coops: number | null;
   level: number | null;
-  lastExpires: number | null;
+  lastPlayedAt: number | null;
 }
 
 const toPlayer = (r: PlayerRow): AdminPlayer => ({
@@ -68,8 +68,9 @@ const toPlayer = (r: PlayerRow): AdminPlayer => ({
   farmIconId: r.farmIconId,
   joinedAt: r.joinedAt,
   level: r.level, // docs/design/player.md
-  // Sessions slide forward a year on every call (BE-23), so the newest one shows the last use.
-  lastPlayedAt: r.lastExpires === null ? null : r.lastExpires - SESSION_TTL_MS,
+  // Sessions slide forward a year on every call (BE-23), so the newest one shows the last use; a farm
+  // whose session moved on or logged out keeps when that was (docs/design/account.md).
+  lastPlayedAt: r.lastPlayedAt,
   stats:
     r.userName === null
       ? null
@@ -131,7 +132,7 @@ export function adminRoutes(now: () => number) {
   routes.get("/players", async (c) => {
     const q = (c.req.query("q") ?? "").trim().toLowerCase().slice(0, 40);
     const where = q ? " where ch.user_name_key like ?1 or lower(fp.name) like ?1" : "";
-    const stmt = c.env.DB.prepare(`${PLAYERS}${where} order by lastExpires is null, lastExpires desc, f.created_at desc limit 500`);
+    const stmt = c.env.DB.prepare(`${PLAYERS}${where} order by lastPlayedAt is null, lastPlayedAt desc, f.created_at desc limit 500`);
     const { results } = await (q ? stmt.bind(`%${q.replace(/[%_]/g, "")}%`) : stmt).all<PlayerRow>();
     const body: AdminPlayersResponse = { players: results.map(toPlayer) };
     return c.json(body);

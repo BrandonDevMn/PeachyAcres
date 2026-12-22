@@ -51,7 +51,7 @@ async function inSettings(opts: Parameters<typeof fakeServer>[0] = {}) {
 }
 
 describe("ACCOUNT-9: the Settings menu", () => {
-  it("bar, pop-up, Info, Source code, Delete my character", async () => {
+  it("Info, Source code, Switch farmer, Log out, Delete this farmer", async () => {
     await inSettings();
     expect(within(bar()).getByRole("heading", { name: "Settings" })).toBeInTheDocument();
     expect(within(bar()).queryByRole("button")).not.toBeInTheDocument(); // SHELL-6: a launcher page
@@ -59,7 +59,9 @@ describe("ACCOUNT-9: the Settings menu", () => {
     expect(controls).toEqual([
       expect.stringContaining("Info"),
       expect.stringContaining("Source code"),
-      "Delete my character",
+      expect.stringContaining("Switch farmer"),
+      "Log out",
+      "Delete this farmer",
     ]);
   });
 
@@ -79,9 +81,9 @@ describe("ACCOUNT-9: the About rows", () => {
 describe("ACCOUNT-12: cancelling the delete", () => {
   async function openConfirm() {
     const fetchMock = await inSettings();
-    await userEvent.click(screen.getByRole("button", { name: "Delete my character" }));
-    const dialog = screen.getByRole("dialog", { name: "Delete everything?" });
-    expect(dialog).toHaveTextContent("This erases your character, your farm and everything in your backpack. It cannot be undone.");
+    await userEvent.click(screen.getByRole("button", { name: "Delete this farmer" }));
+    const dialog = screen.getByRole("dialog", { name: "Delete SunnyPeach42 and Bramble Farm?" });
+    expect(dialog).toHaveTextContent("This erases this farmer, their farm and everything in their backpack. It cannot be undone.");
     return { fetchMock, dialog };
   }
   const deleted = (fetchMock: ReturnType<typeof vi.fn>) =>
@@ -112,11 +114,11 @@ describe("ACCOUNT-12: cancelling the delete", () => {
   });
 });
 
-describe("ACCOUNT-14: after Delete everything", () => {
+describe("ACCOUNT-14: after deleting the only farmer", () => {
   it("shows Your farm is gone with the passkey steps, and Start over goes to sign-in", async () => {
     const fetchMock = await inSettings();
-    await userEvent.click(screen.getByRole("button", { name: "Delete my character" }));
-    await userEvent.click(screen.getByRole("button", { name: "Delete everything" }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete this farmer" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Delete this farmer" }));
     expect(await screen.findByRole("heading", { name: "Your farm is gone." })).toBeInTheDocument();
     expect(
       screen.getByText("To finish, remove the Peachy Acres passkey from your phone: Settings, Passwords, Peachy Acres."),
@@ -129,8 +131,8 @@ describe("ACCOUNT-14: after Delete everything", () => {
 
   it("a failed delete shows the offline screen", async () => {
     await inSettings({ deleteStatus: 500 });
-    await userEvent.click(screen.getByRole("button", { name: "Delete my character" }));
-    await userEvent.click(screen.getByRole("button", { name: "Delete everything" }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete this farmer" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Delete this farmer" }));
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
   });
 });
@@ -145,7 +147,7 @@ describe("FE-11: tap targets", () => {
       }
     };
     check();
-    await userEvent.click(screen.getByRole("button", { name: "Delete my character" }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete this farmer" }));
     check();
   });
 });

@@ -14,6 +14,31 @@ export interface SignedInResponse {
 }
 
 
+// Several farmers for one passkey, docs/design/account.md.
+
+export interface Farmer {
+  /** Names it in a switch; only ever one of the player's own. */
+  id: string;
+  userName: string;
+  iconId: string;
+  level: number;
+  /** Null until its farm is set up. */
+  farmName: string | null;
+  /** The one being played. */
+  current: boolean;
+}
+
+/** GET /api/v1/me/farmers, and the answer to making (POST) or switching to (POST /switches) one. */
+export interface FarmersResponse {
+  farmers: Farmer[];
+  max: number;
+}
+
+/** DELETE /api/v1/me when other farmers are left (200): the session is on one of them. With none left it's a 204. */
+export interface FarmerDeletedResponse {
+  farmersLeft: number;
+}
+
 // Character creation, docs/design/player.md.
 
 export interface Character {
@@ -410,7 +435,9 @@ export type ErrorCode =
   | "no_guild"
   | "already_member"
   | "guild_full"
-  | "not_master";
+  | "not_master"
+  // docs/design/account.md.
+  | "farmers_full";
 
 export interface ApiErrorBody {
   error: {

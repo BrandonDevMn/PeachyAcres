@@ -189,7 +189,7 @@ describe("BE-22: no personal data in the database", () => {
       (await env.DB.prepare(`select name from pragma_table_info('${table}') order by cid`).all<{ name: string }>()).results.map(
         (r) => r.name,
       );
-    expect(await columns("farms")).toEqual(["id", "created_at"]);
+    expect(await columns("farms")).toEqual(["id", "created_at", "account_id", "last_played_at"]);
     expect(await columns("passkeys")).toEqual(["credential_id", "farm_id", "public_key", "sign_count", "created_at"]);
     expect(await columns("sessions")).toEqual(["token_hash", "farm_id", "created_at", "expires_at"]);
     expect(await columns("auth_challenges")).toEqual(["challenge", "kind", "farm_id", "expires_at"]);

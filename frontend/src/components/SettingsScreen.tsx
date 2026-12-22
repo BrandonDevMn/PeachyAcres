@@ -1,31 +1,51 @@
 import { useState } from "react";
-import { deleteAccount } from "../api";
+import { deleteFarmer, logOut } from "../api";
 import { menuIcon } from "../icons";
 import { SOURCE_CODE_URL } from "../menus";
+import { restart } from "../pwa/restart";
 import ConfirmDialog from "./ConfirmDialog";
 import MenuItemRow from "./MenuItemRow";
 
 // The Settings content, docs/design/account.md.
 export default function SettingsScreen({
+  names,
   onInfo,
+  onFarmers,
   onDeleted,
   onOffline,
 }: {
+  /** The farmer and farm being played, for the delete question. */
+  names: { farmer: string; farm: string };
   onInfo: () => void;
-  onDeleted: () => void;
+  onFarmers: () => void;
+  /** How many of the passkey's farmers are left. */
+  onDeleted: (left: number) => void;
   onOffline: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
+  const [leaving, setLeaving] = useState(false);
 
-  const remove = async () => {
-    setConfirming(false);
+  const leave = async () => {
+    setLeaving(false);
     try {
-      await deleteAccount();
+      await logOut();
     } catch {
       onOffline();
       return;
     }
-    onDeleted();
+    restart();
+  };
+
+  const remove = async () => {
+    setConfirming(false);
+    let left: number;
+    try {
+      left = await deleteFarmer();
+    } catch {
+      onOffline();
+      return;
+    }
+    onDeleted(left);
   };
 
   return (
@@ -49,22 +69,42 @@ export default function SettingsScreen({
         </span>
       </a>
       <h2 className="mt-4 font-rounded text-lg font-bold">Account</h2>
+      <MenuItemRow iconSrc={menuIcon("switch-farmer")} name="Switch farmer" description="Play another, or start a new one" onClick={onFarmers} />
+      <button
+        type="button"
+        onClick={() => setLeaving(true)}
+        className="min-h-11 min-w-11 w-full rounded-xl border-2 border-peach-600 bg-white px-6 font-semibold text-peach-600 active:bg-peach-100"
+      >
+        Log out
+      </button>
+      {/* ACCOUNT-9: apart from the everyday buttons. */}
       <button
         type="button"
         onClick={() => setConfirming(true)}
         aria-describedby="delete-line"
-        className="min-h-11 min-w-11 w-full rounded-xl border-2 border-red-700 bg-white px-6 font-semibold text-red-700 active:bg-red-50"
+        className="mt-8 min-h-11 min-w-11 w-full rounded-xl border-2 border-red-700 bg-white px-6 font-semibold text-red-700 active:bg-red-50"
       >
-        Delete my character
+        Delete this farmer
       </button>
       <p id="delete-line" className="text-center text-sm text-bark/70">
-        Erases your character, farm and backpack.
+        Erases this farmer, their farm and backpack. Your other farmers stay.
       </p>
+      {leaving && (
+        <ConfirmDialog
+          tone="normal"
+          title="Log out?"
+          text="Your farm stays saved. You'll need your Peachy Acres passkey to sign in again."
+          confirmLabel="Log out"
+          cancelLabel="Keep playing"
+          onConfirm={() => void leave()}
+          onCancel={() => setLeaving(false)}
+        />
+      )}
       {confirming && (
         <ConfirmDialog
-          title="Delete everything?"
-          text="This erases your character, your farm and everything in your backpack. It cannot be undone."
-          confirmLabel="Delete everything"
+          title={`Delete ${names.farmer} and ${names.farm}?`}
+          text="This erases this farmer, their farm and everything in their backpack. It cannot be undone."
+          confirmLabel="Delete this farmer"
           cancelLabel="Keep playing"
           onConfirm={remove}
           onCancel={() => setConfirming(false)}

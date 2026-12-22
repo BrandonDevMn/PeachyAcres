@@ -22,6 +22,11 @@ export const balance = {
     /** Max health added by each character level above 1. */
     healthPerLevel: 1,
   },
+  /** docs/design/account.md */
+  account: {
+    /** Farmers one passkey can have. The user's (2026-12-22). */
+    maxFarmers: 4,
+  },
   /** docs/design/time.md */
   time: {
     /** Days in each of the four months; a year is four months. */

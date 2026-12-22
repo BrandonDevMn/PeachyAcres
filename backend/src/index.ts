@@ -14,6 +14,7 @@ import { sameSiteOnly } from "./http/same-site";
 import { accountRoutes } from "./routes/account";
 import { characterRoutes, cryptoRandomInt } from "./routes/character";
 import { farmRoutes } from "./routes/farm";
+import { farmerRoutes, sessionRoutes } from "./routes/farmers";
 import { fishingRoutes } from "./routes/fishing";
 import { inventoryRoutes } from "./routes/inventory";
 import { sleepRoutes } from "./routes/sleep";
@@ -91,7 +92,9 @@ export function createApp(
   });
   // GUILD-4: guessing codes is held back by the smaller limit too.
   me.use("/guilds/joins", rateLimit<AuthEnv>(limiters, "names", farmKey));
-  me.route("/", accountRoutes());
+  me.route("/", accountRoutes(now));
+  me.route("/session", sessionRoutes(now)); // docs/design/account.md
+  me.route("/farmers", farmerRoutes(now)); // docs/design/account.md
   me.route("/character", characterRoutes(now, randomInt));
   me.route("/farm", farmRoutes(now, randomInt));
   me.route("/inventory", inventoryRoutes());

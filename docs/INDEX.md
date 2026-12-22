@@ -24,7 +24,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/farming.md](design/farming.md) | FARM | Crops, plots and their prices, planting, watering, ripening, harvesting, withering |
 | [design/combat.md](design/combat.md) | COMBAT | Battles: when they start, enemies and drops, turns, winning and losing |
 | [design/items.md](design/items.md) | ITEM | The item list, stacks, starting with nothing, item pictures and categories |
-| [design/account.md](design/account.md) | ACCOUNT | Signing in, profile, settings and build info, deleting everything, sharing the game |
+| [design/account.md](design/account.md) | ACCOUNT | Signing in and out, several farmers on one passkey, profile, settings, deleting a farmer, sharing |
 | [design/admin.md](design/admin.md) | ADMIN | Who is an admin, the player list and a player's tabs, Bag changes and their log |
 
 ## UX: how it looks and feels

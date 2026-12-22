@@ -25,7 +25,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, DogBedBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageGain, StagesResponse, StageView, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, DogBedBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageGain, StagesResponse, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import type { InventoryItem } from "@shared/items";
@@ -595,11 +595,35 @@ export async function getBuildInfo(): Promise<BuildInfo> {
   return (await res.json()) as BuildInfo;
 }
 
-/** Delete my character: erases this farm on the server and ends the session (204). */
-export async function deleteAccount(): Promise<void> {
+/** ACCOUNT-13: erases this farmer. How many of the passkey's farmers are left; with none, the session ended. */
+export async function deleteFarmer(): Promise<number> {
   const res = await apiFetch("/me", { method: "DELETE" });
   if (!res.ok) throw new Error(`Delete failed: ${res.status}`);
+  return res.status === 204 ? 0 : ((await res.json()) as FarmerDeletedResponse).farmersLeft;
 }
+
+/** ACCOUNT-18: ends this phone's session. */
+export async function logOut(): Promise<void> {
+  const res = await apiFetch("/me/session", { method: "DELETE" });
+  // Already signed out is what was asked for.
+  if (!res.ok && res.status !== 401) throw new Error(`Log out failed: ${res.status}`);
+}
+
+/** docs/design/account.md: this passkey's farmers. */
+export async function getFarmers(): Promise<FarmersResponse> {
+  const res = await apiFetch("/me/farmers");
+  if (!res.ok) throw new Error(`Farmers failed: ${res.status}`);
+  return (await res.json()) as FarmersResponse;
+}
+
+/** ACCOUNT-20, ACCOUNT-21: null when the session is on the other farmer, or the server's refusal. */
+async function moveTo(res: Response): Promise<string | null> {
+  if (res.status === 409 || res.status === 404) return ((await res.json()) as ApiErrorBody).error.message;
+  if (!res.ok) throw new Error(`Switching farmers failed: ${res.status}`);
+  return null;
+}
+export const switchFarmer = async (farmerId: string) => moveTo(await post("/me/farmers/switches", { farmerId }));
+export const newFarmer = async () => moveTo(await post("/me/farmers"));
 
 // Profile, docs/design/account.md.
 

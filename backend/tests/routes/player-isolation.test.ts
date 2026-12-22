@@ -153,6 +153,11 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/dogs/names", a: "full", body: () => ({ dogId: "x", name: "Rex" }) },
   { method: "POST", path: "/api/v1/me/dogs/adventures", a: "full", body: () => ({ all: true }) },
   { method: "POST", path: "/api/v1/me/dogs/troughs", a: "full", body: () => ({ dogId: "x" }) },
+  // docs/design/account.md: only A's own farmers (BE-25).
+  { method: "DELETE", path: "/api/v1/me/session", a: "full" },
+  { method: "GET", path: "/api/v1/me/farmers", a: "full" },
+  { method: "POST", path: "/api/v1/me/farmers", a: "full" },
+  { method: "POST", path: "/api/v1/me/farmers/switches", a: "full", body: (_a, b) => ({ farmerId: b.farmId }) },
   // docs/design/stages.md.
   { method: "GET", path: "/api/v1/me/stages", a: "full" },
   // docs/design/casino.md: the casino plays with A's Gold and A's hand only.

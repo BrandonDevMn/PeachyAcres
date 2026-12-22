@@ -107,6 +107,10 @@ export const BOOKS: readonly Book[] = [
           "Time only moves when you sleep.",
         ],
       },
+      {
+        title: "More farmers",
+        lines: [`Your passkey can have up to ${B.account.maxFarmers} farmers, each with their own farm, bag and Gold. Switch or start a new one in Settings. They can join the same guild and share its chest.`],
+      },
     ],
   },
   {

@@ -2,7 +2,7 @@ import { bestTool } from "@shared/tools";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { balance } from "@shared/balance";
 import type { Character, FarmProfile, GameDate, PlotsResponse } from "@shared/types";
-import { CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getBattle, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import { CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getBattle, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
 import type { AdminPlayer, Battle, SkillGain, SkillView, StageGain, StageView } from "@shared/types";
 import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
@@ -33,6 +33,7 @@ import { BlackjackScreen, LolaScreen, SlotsScreen } from "./components/CasinoScr
 import { GuildMemberScreen, GuildScreen, GuildsScreen } from "./components/GuildScreens";
 import { BookScreen, LibraryScreen } from "./components/LibraryScreens";
 import { DogShop, DogsScreen } from "./components/DogScreens";
+import FarmerPicker from "./components/FarmerPicker";
 import { fishingAt, foragingAt, miningAt } from "./activities";
 import { GILL_NETTER, MARNIE_TRINKETT, PETUNIA_POTTS, ROCKY_RHODES, TIMBER_WOODS, DAISY_GRAZER } from "./merchants";
 import { woodlandFor } from "@shared/woodlands";
@@ -60,6 +61,7 @@ import { useServiceWorkerUpdate } from "./pwa/useServiceWorkerUpdate";
 type Status =
   | "checking"
   | "signedOut"
+  | "picking"
   | "noCharacter"
   | "noFarm"
   | "online"
@@ -69,7 +71,7 @@ type Status =
   | "outdated"
   | "slowDown";
 
-const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "noCharacter" | "noFarm" | "deleted" | "outdated" | "slowDown">, string> = {
+const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "picking" | "noCharacter" | "noFarm" | "deleted" | "outdated" | "slowDown">, string> = {
   checking: "Checking the farm gate...",
   online: "Coming soon",
   closed: "The farm is closed. Try again soon.",
@@ -121,6 +123,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [memberPick, setMemberPick] = useState<{ id: string; name: string } | null>(null);
   // docs/design/player.md: the farm's editor, from the banner.
   const [editingFarm, setEditingFarm] = useState(false);
+  // docs/design/account.md: other farmers to go back to from a new one's setup.
+  const [canGoBack, setCanGoBack] = useState(false);
   // docs/ux/app-shell.md: one page at a time, starting at the empty launcher (SHELL-15); Back goes
   // to a deep page's parent.
   const [page, setPage] = useState<Page>("empty-launcher");
@@ -231,7 +235,13 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       .then(async (session) => {
         if (session === "signedOut") return "signedOut" as const;
         if (!cancelled) setIsAdmin(sessionIsAdmin()); // docs/design/admin.md
+        if (askWho.current) {
+          askWho.current = false;
+          if ((await farmerCount()) > 1) return "picking" as const;
+        }
         const character = await getCharacter();
+        // ACCOUNT-21: a farmer being set up can be left for one that's ready.
+        if (!character) void farmerCount().then((n) => !cancelled && setCanGoBack(n > 0));
         if (!character) return "noCharacter" as const;
         if (!cancelled) setPlayer(character);
         const farmProfile = await getFarm();
@@ -266,6 +276,13 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const retry = () => {
     setStatus("checking");
     setAttempt((n) => n + 1);
+  };
+
+  // ACCOUNT-19: after signing in, more than one farmer means asking who's playing.
+  const askWho = useRef(false);
+  const onSignedIn = () => {
+    askWho.current = true;
+    advance();
   };
 
   // Moving on after sign-in or a setup step (DS-16): the current screen stays, its
@@ -392,8 +409,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     go(b.status === "lost" ? "farm" : b.enemy === "rattlebones" ? "tunnel" : b.enemy === "pond-serpent" ? "pond" : "woodland");
   };
 
-  // After "Delete everything" (docs/design/account.md): forget the player and start from the top later.
-  const onDeleted = () => {
+  // After "Delete this farmer" (ACCOUNT-14): forget them, then ask who's playing, or start from the top later.
+  const onDeleted = (left: number) => {
     setPlayer(null);
     setFarm(null);
     setPage("empty-launcher");
@@ -402,7 +419,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     readOn.current = null;
     forgetKnown(); // docs/ux/design-system.md
     forgetShops();
-    setStatus("deleted");
+    setStatus(left > 0 ? "picking" : "deleted");
   };
 
 
@@ -572,9 +589,11 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           </button>
         </section>
       ) : status === "signedOut" ? (
-        <SignInScreen onSignedIn={advance} onOffline={goOffline} />
+        <SignInScreen onSignedIn={onSignedIn} onOffline={goOffline} />
+      ) : status === "picking" ? (
+        <FarmerPicker title="Who's playing?" onOffline={goOffline} />
       ) : status === "noCharacter" ? (
-        <CharacterScreen onDone={advance} onOffline={goOffline} />
+        <CharacterScreen onDone={advance} onOffline={goOffline} onBack={canGoBack ? () => setStatus("picking") : undefined} />
       ) : status === "noFarm" ? (
         <FarmScreen onDone={advance} onOffline={goOffline} />
       ) : !menu ? (
@@ -726,7 +745,9 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           ) : page === "inventory" ? (
             <InventoryGrid initialItems={bag} onOffline={goOffline} onItems={showItems} onGo={go} />
           ) : page === "settings" ? (
-            <SettingsScreen onInfo={() => go("info")} onDeleted={onDeleted} onOffline={goOffline} />
+            <SettingsScreen names={{ farmer: player!.userName, farm: farm?.name ?? "their farm" }} onInfo={() => go("info")} onFarmers={() => go("farmers")} onDeleted={onDeleted} onOffline={goOffline} />
+          ) : page === "farmers" ? (
+            <FarmerPicker onOffline={goOffline} onStay={() => go("settings")} />
           ) : page === "info" ? (
             <InfoScreen />
           ) : page === "community" ? (
@@ -950,6 +971,12 @@ export function sleepNotes(farm: FarmCounts | null, date: GameDate | undefined):
   if (date?.day === 30 && farm.growing > 0) notes.push("Tomorrow is a new season. Crops that aren't ripe will wither.");
   return notes;
 }
+
+/** docs/design/account.md: how many farmers the passkey has; 0 when it can't be read, so nothing is asked. */
+const farmerCount = () =>
+  getFarmers()
+    .then((l) => l.farmers.length)
+    .catch(() => 0);
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 

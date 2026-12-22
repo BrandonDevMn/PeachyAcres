@@ -248,8 +248,8 @@ describe("DS-10: pop-ups are centered", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     await openPlace("Settings");
-    await userEvent.click(screen.getByRole("button", { name: "Delete my character" }));
-    const dialog = screen.getByRole("dialog", { name: "Delete everything?" });
+    await userEvent.click(screen.getByRole("button", { name: "Delete this farmer" }));
+    const dialog = screen.getByRole("dialog", { name: /^Delete .* and .*\?$/ });
     expect(dialog.className).toContain("sheet-panel");
     expect(screen.getByTestId("dialog-backdrop").className).toContain("sheet-backdrop");
     expect(screen.getByTestId("dialog-backdrop").className).toContain("items-center");

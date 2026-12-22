@@ -50,6 +50,10 @@ apart, rate limits, sign-in, and the gotchas that cost time.
   each other's profile and share its chest. Every call under `/me/guilds` first checks that the
   session's farm is in the guild it names, and names other members by their membership's id, never
   their farm. `tests/routes/guilds.test.ts` covers both.
+- **BE-25** The other exception is a passkey's own farmers (ACCOUNT-20): `/me/farmers/switches` names one
+  by id, and the server only accepts a farm of the session's own account. Farms of one account share
+  `farms.account_id`; null means the farm is an account of one. The session is still on one farm, so
+  every other call knows only that one.
 - **BE-12** Every `/api/v1/me` endpoint has a case in `tests/routes/player-isolation.test.ts`:
   two players with everything set up; A's call leaves all of B's rows unchanged and A's answer
   holds nothing of B's (each case also slips B's id into the query and body). A watchdog test
@@ -79,16 +83,18 @@ apart, rate limits, sign-in, and the gotchas that cost time.
 ## Sign-in and sessions (`src/auth/`)
 
 - **BE-19** Passkeys only (`@simplewebauthn/server`): discoverable credentials, `none`
-  attestation, user verification preferred, labelled `PASSKEY_LABEL`, one passkey per farm.
+  attestation, user verification preferred, labelled `PASSKEY_LABEL`, one passkey per account (up to
+  `balance.account.maxFarmers` farms). `passkeys.farm_id` is the farmer it opens.
   No email, password, guest or Apple/Google sign-in, and no recovery: a player who loses every
-  device with their passkey loses the farm.
+  device with their passkey loses their farms.
   *Why:* the user wants no personal data stored and nothing to set up.
 - **BE-20** The server makes each challenge (`auth_challenges`), accepts it once, for its own
   kind (register or login), within `CHALLENGE_TTL_MS`. The passkey must belong to this site:
   `LIVE_SITE` on the live Worker; localhost only when `ALLOW_LOCALHOST=true` (`npm run dev`).
 - **BE-21** (manual) The game stays on `peachyacres.2cgyzybd7r.workers.dev` for good.
   *Why:* passkeys are tied to the domain; moving would lock every player out.
-- **BE-22** Stored per farm: a random id and creation time; per passkey: credential id, public
+- **BE-22** Stored per farm: a random id, the account's id, creation time, and when it was last
+  played once its session moves on or logs out (ADMIN-3); per passkey: credential id, public
   key, signature counter, creation time; per session: only the SHA-256 of the token. Nothing
   personal (a test checks the columns).
 - **BE-23** The session cookie (`SESSION_COOKIE`) is `HttpOnly`, `Secure`, `SameSite=Lax`, lasts
@@ -124,4 +130,4 @@ apart, rate limits, sign-in, and the gotchas that cost time.
 
 ## Ideas / not now
 
-- A second passkey per farm; sign out (open since 2026-12-18).
+- A second passkey per account (open since 2026-12-18).

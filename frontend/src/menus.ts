@@ -6,7 +6,7 @@ import type { Woodland } from "@shared/woodlands";
 // Every page, its name, picture and parent: docs/ux/app-shell.md (SHELL-1, SHELL-6). Pages the
 // launcher opens have no parent; deep pages go Back to theirs.
 
-export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "timber" | "marnie" | "news" | "relationships" | "community" | "mailbox" | "calendar" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "dogs" | "guilds" | "guild" | "guild-member" | "library" | "library-topic" | "battle" | "inventory" | "profile" | "settings" | "info";
+export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "timber" | "marnie" | "news" | "relationships" | "community" | "mailbox" | "calendar" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "dogs" | "guilds" | "guild" | "guild-member" | "library" | "library-topic" | "battle" | "inventory" | "profile" | "settings" | "farmers" | "info";
 
 export interface PageConfig {
   /** The title in the top bar. */
@@ -66,6 +66,7 @@ export const PAGES: Record<Page, PageConfig> = {
   blackjack: { name: "Blackjack", iconSrc: menuIcon("blackjack"), parent: "lola" },
   "admin-player": { name: "Player", iconSrc: menuIcon("settings"), parent: "admin" },
   "admin-log": { name: "Recent changes", iconSrc: menuIcon("settings"), parent: "admin" },
+  farmers: { name: "Who's playing?", iconSrc: menuIcon("switch-farmer"), parent: "settings" }, // docs/design/account.md
   info: { name: "Info", iconSrc: menuIcon("settings"), parent: "settings" },
 };
 

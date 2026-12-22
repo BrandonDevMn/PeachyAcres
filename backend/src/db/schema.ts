@@ -8,6 +8,9 @@ import { integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm
 export const farms = sqliteTable("farms", {
   id: text("id").primaryKey(),
   createdAt: integer("created_at").notNull(),
+  // docs/design/account.md, migrations/0025_farmers.sql: null is an account of one.
+  accountId: text("account_id"),
+  lastPlayedAt: integer("last_played_at"),
 });
 
 export const passkeys = sqliteTable("passkeys", {

@@ -20,7 +20,7 @@ part of the game.
   health, plots, barns and coops, joined and last played, with a search box. It's ordered last
   played first; farms that never played go last, newest first. Dates show the date and time in the
   admin's phone's time zone ("Dec 19, 2026, 3:42 PM"), or "Never". Last played is the newest
-  session's last use; nothing else about a player is stored or shown (no sign-in details, passkeys
+  session's last use, or when the farm's session moved to another farmer or logged out; nothing else about a player is stored or shown (no sign-in details, passkeys
   or addresses).
 - **ADMIN-4** A player's page has five tabs, read-only except the Bag:
   - Summary: names and pictures, level and the way to the next, day, energy, health, joined, last

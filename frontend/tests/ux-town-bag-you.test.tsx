@@ -294,9 +294,9 @@ describe("BAG-6, BAG-7: you", () => {
   });
 
   it("ACCOUNT-9: Settings: About, then Account with the delete line", () => {
-    render(<SettingsScreen onInfo={() => {}} onDeleted={() => {}} onOffline={() => {}} />);
+    render(<SettingsScreen names={{ farmer: "Wren", farm: "farmton" }} onFarmers={() => {}} onInfo={() => {}} onDeleted={() => {}} onOffline={() => {}} />);
     expect(screen.getAllByRole("heading").map((h) => h.textContent)).toEqual(["About", "Account"]);
-    expect(screen.getByRole("button", { name: "Delete my character" })).toHaveAccessibleDescription("Erases your character, farm and backpack.");
+    expect(screen.getByRole("button", { name: "Delete this farmer" })).toHaveAccessibleDescription("Erases this farmer, their farm and backpack. Your other farmers stay.");
   });
 });
 

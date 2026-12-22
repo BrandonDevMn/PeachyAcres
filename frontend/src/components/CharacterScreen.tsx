@@ -13,7 +13,16 @@ export function iconLabel(id: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-export default function CharacterScreen({ onDone, onOffline }: { onDone: () => void; onOffline: () => void }) {
+export default function CharacterScreen({
+  onDone,
+  onOffline,
+  onBack,
+}: {
+  onDone: () => void;
+  onOffline: () => void;
+  /** docs/design/account.md: back to the passkey's other farmers, when there are any. */
+  onBack?: () => void;
+}) {
   const [name, setName] = useState<string | null>(null);
   const [icon, setIcon] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -58,6 +67,11 @@ export default function CharacterScreen({ onDone, onOffline }: { onDone: () => v
 
   return (
     <section className="flex flex-col items-center gap-4 text-center">
+      {onBack && (
+        <button type="button" onClick={onBack} className="min-h-11 min-w-11 self-start rounded-xl px-2 font-semibold text-peach-600 active:bg-peach-100">
+          <span aria-hidden="true">‹ </span>Back to your farmers
+        </button>
+      )}
       <p className="text-sm font-semibold text-bark/70">Step 1 of 2</p>
       <h2 className="-mt-3 font-rounded text-2xl font-bold">Create your character</h2>
       {icon && (
