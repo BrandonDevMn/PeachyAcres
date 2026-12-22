@@ -212,7 +212,7 @@ export default function ActivityScreen({
         className="rounded-xl bg-card px-3 py-2 shadow-sm ring-1 ring-bark/10"
       >
           <div className="mb-1 flex items-center justify-between text-sm font-semibold">
-            <span>{SKILL_NAME[activity.skill]} Lv {skill?.level ?? "—"} · </span>
+            <span>{SKILL_NAME[activity.skill]} Lv {skill?.level ?? "—"}</span>
             <span className="tabular-nums text-bark/70">{chance}%</span>
           </div>
           <div
