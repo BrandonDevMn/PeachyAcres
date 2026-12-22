@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-21 (after change 062). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-21 (after change 063). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -18,6 +18,10 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Change 062 shipped: each game page has a scrollable page title and static 120-point location
   banner above its content (SHELL-2, SHELL-16); the footer launcher stays fixed (SHELL-11), and
   gathering animations now play in a separate stage below the banner (ACT-1, DS-9).
+- Change 063 shipped: Your Farm tiles use the farm name; all seven destinations use optimized
+  scene banners; Plots, Barns and Coops expand all owned content; confirmed farm-wide actions
+  show targets, costs and disabled reasons; Dogs send-all is all-or-nothing; add controls route
+  to the right shop while Mailbox remains action-free.
 
 ## Waiting on the user
 
@@ -32,6 +36,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   launcher open, top and bottom; the Welcome arrow lining up with the button.
 - **Screenshots from change 062** (2026-12-21): Fishing and one non-activity page at the top and
   after scrolling; confirm the title and banner scroll away while the footer stays visible.
+- **Screenshots from change 063** (2026-12-21): all seven Your Farm pages; include a long Plots
+  page and the enabled, disabled and confirmation states for each farm-wide action.
 
 ## Next
 

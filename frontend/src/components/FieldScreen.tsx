@@ -122,6 +122,9 @@ export default function FieldScreen({
   date,
   energy,
   farm,
+  showBanner = true,
+  showWaterAll = true,
+  headingId = "your-field",
   onStats,
   onOffline,
   onGo,
@@ -134,6 +137,10 @@ export default function FieldScreen({
   energy?: number;
   /** Rule 6: the banner's picture and tint. */
   farm?: { name: string; iconId: string };
+  /** Consolidated Plots supplies the page banner and farm-wide actions. */
+  showBanner?: boolean;
+  showWaterAll?: boolean;
+  headingId?: string;
   onStats: (stats: PlayerStats) => void;
   onOffline: () => void;
   /** Rule 8: the sheet's links to Petunia, fishing and mining. */
@@ -223,9 +230,9 @@ export default function FieldScreen({
   const seeds = crop && items ? (items.find((i) => i.itemId === crop.seed)?.quantity ?? 0) : null;
 
   return (
-    <section aria-labelledby="your-field" className="flex flex-col gap-3">
+    <section aria-labelledby={headingId} className="flex flex-col gap-3">
       {/* Rule 6: the farm's banner. */}
-      <FarmBanner farm={farm} month={month} headingId="your-field" />
+      {showBanner ? <FarmBanner farm={farm} month={month} headingId={headingId} /> : null}
 
       {slots === null ? (
         <div aria-busy="true" aria-label="Loading your field" className="grid grid-cols-5 gap-1.5">
@@ -269,7 +276,7 @@ export default function FieldScreen({
       )}
 
       {/* Rule 9: Water all, saying how many. */}
-      <button
+      {showWaterAll && <button
         type="button"
         disabled={busy || !fresh || thirsty === 0 || tired}
         aria-label={thirsty === 0 ? "Nothing needs water" : `Water all, ${needs(thirsty)}, ${WATER} energy each`}
@@ -284,8 +291,8 @@ export default function FieldScreen({
             <span className="text-xs font-normal">{WATER} energy each</span>
           </>
         )}
-      </button>
-      {tired && thirsty > 0 && <p className="text-center text-sm text-bark/80">{NO_ENERGY}</p>}
+      </button>}
+      {showWaterAll && tired && thirsty > 0 && <p className="text-center text-sm text-bark/80">{NO_ENERGY}</p>}
       <p role="status" className="min-h-6 text-center text-sm font-semibold text-bark/80">
         {message}
       </p>

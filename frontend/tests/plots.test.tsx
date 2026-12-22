@@ -76,8 +76,8 @@ describe("FARMUI-2: words", () => {
   });
 });
 
-describe("FARMUI-2: Plots → a plot", () => {
-  it("the Plots tile lists them; a plot's page is titled and goes back", async () => {
+describe("FARMUI-10 FARMUI-11 FARMUI-12 FARMUI-13 FARMUI-14 FARMUI-15 FARMUI-16 FARMUI-17 FARMUI-18 FARMUI-20: consolidated Plots", () => {
+  it("shows every owned plot's field on one page under the farm-wide actions", async () => {
     server({ plots: [counts({ plot: 1, ripe: 2, growing: 3, thirsty: 1 }), counts({ plot: 2 })], gold: 10 });
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
@@ -85,13 +85,11 @@ describe("FARMUI-2: Plots → a plot", () => {
 
     const bar = screen.getByRole("banner");
     expect(within(bar).getByRole("heading", { name: "Plots" })).toBeInTheDocument();
-    const list = await screen.findByRole("list", { name: "Your plots" });
-    expect(within(list).getAllByRole("button").map((b) => b.textContent)).toEqual(["Plot 12 ripe, 1 needs water›", "Plot 2Empty›"]);
-    await userEvent.click(within(list).getByRole("button", { name: /Plot 2/ }));
-    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Plot 2" })).toBeInTheDocument();
-    expect(await screen.findByRole("list", { name: "Field" })).toBeInTheDocument();
-    await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to Plots" }));
-    expect(await screen.findByRole("list", { name: "Your plots" })).toBeInTheDocument();
+    const plots = await screen.findByLabelText("Your plots");
+    expect(within(plots).getByRole("heading", { name: "Plot 1" })).toBeInTheDocument();
+    expect(within(plots).getByRole("heading", { name: "Plot 2" })).toBeInTheDocument();
+    expect(within(plots).getAllByRole("list", { name: "Field" })).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Back to Plots" })).not.toBeInTheDocument();
   });
 
   it("FARMUI-1: the farm page counts the plots", async () => {
@@ -119,7 +117,7 @@ describe("FARMUI-2, FARM-2: buying a plot", () => {
     const sheet = screen.getByRole("dialog", { name: "Buy Plot 2?" });
     expect(sheet).toHaveTextContent("Buy Plot 2 for 250 Gold?");
     await userEvent.click(within(sheet).getByRole("button", { name: "Buy" }));
-    await waitFor(() => expect(within(screen.getByRole("list", { name: "Your plots" })).getAllByRole("button")).toHaveLength(2));
+    await waitFor(() => expect(within(screen.getByLabelText("Your plots")).getByRole("heading", { name: "Plot 2" })).toBeInTheDocument());
     expect(toast).toHaveBeenCalledWith({ icon: "/icons/item-gold.png", text: "−250 Gold" });
     expect(items).toHaveBeenCalledWith([{ itemId: "gold", quantity: 50 }]);
     expect(within(screen.getByRole("list", { name: "Buy land" })).getByRole("button")).toHaveTextContent("Buy Plot 3");

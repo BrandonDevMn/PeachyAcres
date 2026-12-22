@@ -144,7 +144,7 @@ describe("DOG-6: the farm's Dogs", () => {
     return props;
   }
 
-  it("each bed: the dog asleep (by coat) or the empty bed", async () => {
+  it("DOGUI-1 DOGUI-6 DOGUI-7 DOGUI-8: each bed, individual controls, and the Daisy route", async () => {
     page([dog(), dog({ id: "d2", name: "Pip", coat: "black-tan", wentToday: true }), null]);
     const beds = within(await screen.findByRole("list", { name: "Dog beds" })).getAllByRole("listitem");
     expect(beds.map((b) => b.querySelector("img")?.getAttribute("src"))).toEqual(["/icons/dogbed-dog.png", "/icons/dogbed-dog-black-tan.png", "/icons/dogbed-empty.png"]);
@@ -167,7 +167,7 @@ describe("DOG-6: the farm's Dogs", () => {
     expect(fetch).toHaveBeenCalledWith("/api/v1/me/dogs/adventures", expect.objectContaining({ body: JSON.stringify({ dogId: "d1" }) }));
   });
 
-  it("Send all: a line per dog (found or empty-pawed) and one toast for the finds", async () => {
+  it("DOGUI-2 DOGUI-3 DOGUI-4 DOGUI-5: confirms Send all, then reports every dog", async () => {
     const props = page([dog(), dog({ id: "d2", name: "Pip" }), dog({ id: "d3", name: "Mabel" })], {
       "POST /api/v1/me/dogs/adventures": () =>
         Response.json({
@@ -181,7 +181,8 @@ describe("DOG-6: the farm's Dogs", () => {
           ],
         }),
     });
-    await userEvent.click(await screen.findByRole("button", { name: "Send all on adventures (5 energy each)" }));
+    await userEvent.click(await screen.findByRole("button", { name: /Send all/ }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Send all" }));
     await waitFor(() =>
       expect(within(screen.getByTestId("adventure-lines")).getAllByRole("listitem").map((l) => l.textContent)).toEqual([
         "Biscuit trots home proudly with Trout!",
@@ -190,13 +191,12 @@ describe("DOG-6: the farm's Dogs", () => {
       ]),
     );
     expect(props.onToast).toHaveBeenCalledWith({ icon: "/icons/item-trout.png", text: "2 finds" });
-    expect(screen.getByRole("button", { name: "Everyone's been out today" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Everyone's been out today/ })).toBeDisabled();
   });
 
   it("tired: Send all greyed with the user's line; a refusal shows the server's words", async () => {
     page([dog()], {}, 4);
-    expect(await screen.findByText(DOGS_SAY.tired)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Send all/ })).toBeDisabled();
+    expect(await screen.findByRole("button", { name: /Send all · Need 1 more energy/ })).toBeDisabled();
   });
 
   it("a dog that already went says so; refused sends show the message and re-read", async () => {
@@ -206,7 +206,9 @@ describe("DOG-6: the farm's Dogs", () => {
     await userEvent.click(await screen.findByRole("button", { name: /Biscuit/ }));
     expect(within(screen.getByRole("dialog")).getByRole("button", { name: fill(DOGS_SAY.alreadyWent, "Biscuit") })).toBeDisabled();
     await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await userEvent.click(screen.getByRole("button", { name: /Send all/ }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Send all" }));
     await waitFor(() => expect(screen.getByTestId("adventure-lines")).toHaveTextContent("Pip has already had today’s adventure."));
   });
 

@@ -96,14 +96,12 @@ describe("SHELL-2: the top bar is one row", () => {
     expect(within(bar()).queryByRole("meter")).not.toBeInTheDocument();
   });
 
-  it("Back on a deep page, nothing on the right", async () => {
+  it("consolidated Barns has no deep-page Back button", async () => {
     await atStart({ barns: 1 });
     await openPlace("Barns");
     expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
-    await userEvent.click(await screen.findByRole("button", { name: /Barn 1/ }));
-    const buttons = within(bar()).getAllByRole("button");
-    expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual(["Back to Barns"]);
-    expect(buttons[0]).toHaveTextContent("‹Back");
+    expect(await screen.findByRole("heading", { name: "Barn 1" })).toBeInTheDocument();
+    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
   });
 });
 
@@ -292,11 +290,10 @@ describe("SHELL-1, SHELL-6: only deep pages have a parent", () => {
     expect(PAGES.info.parent).toBe("settings");
   });
 
-  it("Back from a barn goes to Barns", async () => {
+  it("Barn content stays on the consolidated Barns page", async () => {
     await atStart({ barns: 1 });
     await openPlace("Barns");
-    await userEvent.click(await screen.findByRole("button", { name: /Barn 1/ }));
-    await userEvent.click(within(bar()).getByRole("button", { name: "Back to Barns" }));
+    expect(await screen.findByRole("heading", { name: "Barn 1" })).toBeInTheDocument();
     expect(within(bar()).getByRole("heading", { name: "Barns" })).toBeInTheDocument();
   });
 });

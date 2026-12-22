@@ -2,6 +2,8 @@ import { balance } from "@shared/balance";
 import type { InventoryItem } from "@shared/items";
 
 const A = balance.animals;
+const actionPrimary = "min-h-11 min-w-11 rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
+const actionSecondary = "min-h-11 min-w-11 rounded-xl border-2 border-peach-600 bg-white px-3 font-semibold text-peach-600 disabled:opacity-50";
 /** ANIMAL-13: "53% of the time (your Ranching chance)", or just "at your Ranching chance" when it isn't known. */
 const odds = (chance: number | undefined) => (chance === undefined ? "at your Ranching chance" : `${chance}% of the time (your Ranching chance)`);
 import type { BarnsResponse, CoopsResponse, PlayerStats } from "@shared/types";
@@ -11,6 +13,7 @@ import { animalIcon, barnIcon, coopIcon, itemIcon, menuIcon } from "../icons";
 import MenuItemRow from "./MenuItemRow";
 import NameField, { typedNameError } from "./NameField";
 import Sheet from "./Sheet";
+import ConfirmDialog from "./ConfirmDialog";
 import type { Toast } from "./Toasts";
 
 // Farm buildings: barns with cows (specs 045 and 048) and coops with chickens (docs/design/animals.md), one
@@ -427,5 +430,69 @@ export const BarnsScreen = (props: { onOpen: (n: number) => void; onOffline: () 
 export const BarnScreen = ({ barn, ...props }: { barn: number } & Omit<Parameters<typeof BuildingScreen>[0], "kind" | "n">) => (
   <BuildingScreen kind={BARNS} n={barn} {...props} />
 );
+
+/** ANIMALUI: every building, farm-wide shortcuts, then Walter. */
+export function ConsolidatedBuildingsScreen({ kind, stats, items, chance, onStats, onItems, onOffline, onToast, onWalter }: {
+  kind: BuildingKind;
+  stats: PlayerStats | undefined;
+  items: InventoryItem[] | null;
+  chance?: number;
+  onStats?: (stats: PlayerStats) => void;
+  onItems?: (items: InventoryItem[]) => void;
+  onOffline: () => void;
+  onToast?: (toast: Toast) => void;
+  onWalter: () => void;
+}) {
+  const [list, setList] = useState<Building[] | null>(null);
+  const [asking, setAsking] = useState<"collect" | "fill" | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [revision, setRevision] = useState(0);
+  const load = () => kind.read().then(setList).catch(onOffline);
+  useEffect(() => { void load(); }, [kind]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!list) return <p role="status" className="pt-5 text-center text-stone-600">{kind.loading}</p>;
+
+  const toCollect = list.flatMap((b) => b.slots).filter((a) => a && !a.done).length;
+  const emptyTroughs = list.filter((b) => b.trough === 0).length;
+  const energy = stats?.energy.current ?? 0;
+  const feed = items?.find((i) => i.itemId === "feed")?.quantity ?? 0;
+  const pail = items?.some((i) => i.itemId === "milk-pail") ?? false;
+  const collectCost = toCollect * A.collectEnergy;
+  const fillEnergy = emptyTroughs * A.fillEnergy;
+  const fillFeed = emptyTroughs * A.troughFeed;
+  const collectLabel = toCollect === 0 ? `${kind.collectAll} · Nothing ready` : !pail ? `${kind.collectAll} · Need milk pail` : energy < collectCost ? `${kind.collectAll} · Need ${collectCost - energy} more energy` : `${kind.collectAll} · ${toCollect} ${kind.animalPlural} · ${collectCost} energy`;
+  const fillLabel = emptyTroughs === 0 ? "Fill all troughs · Already full" : feed < fillFeed ? `Fill all troughs · Need ${fillFeed - feed} more Feed` : energy < fillEnergy ? `Fill all troughs · Need ${fillEnergy - energy} more energy` : `Fill all troughs · ${emptyTroughs} troughs · ${fillFeed} Feed · ${fillEnergy} energy`;
+
+  const run = async (action: "collect" | "fill") => {
+    setAsking(null); setBusy(true); setMessage(null);
+    try {
+      let lastStats: PlayerStats | undefined; let lastItems: InventoryItem[] | undefined; let products = 0;
+      for (const building of list) {
+        if (action === "collect" && building.slots.some((a) => a && !a.done)) {
+          const answer = await kind.collectEvery(building.n); if (answer.kind === "refused") throw new Error(answer.message);
+          const done = answer.answer as Collected; lastStats = done.stats; lastItems = done.items; products += done.got.filter((g) => g.yes).length;
+        }
+        if (action === "fill" && building.trough === 0) {
+          const answer = await kind.fill(building.n); if (answer.kind === "refused") throw new Error(answer.message);
+          lastStats = answer.answer.stats; lastItems = answer.answer.items;
+        }
+      }
+      if (lastStats) onStats?.(lastStats); if (lastItems) onItems?.(lastItems);
+      setMessage(action === "collect" ? `${products} ${kind.productName.toLowerCase()}${products === 1 ? "" : "s"} collected.` : `${emptyTroughs} trough${emptyTroughs === 1 ? "" : "s"} filled.`);
+      await load(); setRevision((n) => n + 1); setBusy(false);
+    } catch (error) { setMessage(error instanceof Error ? error.message : "That farm job could not finish."); await load(); setRevision((n) => n + 1); setBusy(false); }
+  };
+
+  return <div className="flex flex-col gap-4">
+    <div aria-label={`Farm-wide ${kind.plural} actions`} className="grid grid-cols-2 gap-2">
+      <button type="button" disabled={busy || toCollect === 0 || !pail || energy < collectCost} onClick={() => setAsking("collect")} className={`${actionPrimary} min-h-14`}>{collectLabel}</button>
+      <button type="button" disabled={busy || emptyTroughs === 0 || feed < fillFeed || energy < fillEnergy} onClick={() => setAsking("fill")} className={`${actionPrimary} min-h-14`}>{fillLabel}</button>
+    </div>
+    {message && <p role="status" className="text-center font-semibold text-peach-600">{message}</p>}
+    {list.length === 0 ? <p className="text-center text-stone-600">{kind.none}</p> : list.map((b) => <section key={`${revision}-${b.n}`} aria-labelledby={`${kind.Single}-${b.n}`} className="rounded-2xl bg-peach-100/40 p-3"><h2 id={`${kind.Single}-${b.n}`} className="mb-3 font-rounded text-lg font-bold">{kind.Single} {b.n}</h2><BuildingScreen kind={kind} n={b.n} chance={chance} onStats={onStats} onItems={onItems} onOffline={onOffline} onToast={onToast} /></section>)}
+    <button type="button" onClick={onWalter} className={actionSecondary}>Add {kind.Single}</button>
+    {asking && <ConfirmDialog tone="normal" title={asking === "collect" ? `${kind.collectAll}?` : "Fill all troughs?"} text={asking === "collect" ? collectLabel : fillLabel} confirmLabel={asking === "collect" ? kind.collectAll : "Fill all"} cancelLabel="Not now" onConfirm={() => void run(asking)} onCancel={() => setAsking(null)} />}
+  </div>;
+}
 /** A cow's state (docs/design/animals.md), as before. */
 export const cowState = (cow: { fed: boolean; milkedToday: boolean }) => animalState(BARNS, { id: "", name: "", fed: cow.fed, done: cow.milkedToday });

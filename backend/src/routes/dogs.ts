@@ -170,9 +170,9 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
     return c.json(view((await farmOf(c, farmId))!));
   });
 
-  // Rule 4: one dog, or every dog that hasn't gone today, as far as the energy goes. Per dog: mark
-  // it gone (if it hadn't and the energy is there), then the energy, the XP and any find, only for
-  // a dog this request marked.
+  // Rule 4: one dog, or every dog that hasn't gone today. A send-all starts only when the farm has
+  // enough energy for the complete group. Per dog: mark it gone, then spend energy, grant XP, and
+  // award any find only for a dog this request marked.
   routes.post("/adventures", async (c) => {
     const input = await body(c);
     const one = input?.dogId;
@@ -189,8 +189,10 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
     } else {
       targets = farm.dogs.filter((d) => d.adventure_day !== farm.today);
     }
-    if (targets.length && farm.character.energy! < ADVENTURE_ENERGY) return apiError(c, 409, "too_tired", TOO_TIRED);
-    targets = targets.slice(0, Math.floor(farm.character.energy! / ADVENTURE_ENERGY));
+    const energyNeeded = targets.length * ADVENTURE_ENERGY;
+    if (targets.length && farm.character.energy! < (one === undefined ? energyNeeded : ADVENTURE_ENERGY)) {
+      return apiError(c, 409, "too_tired", one === undefined ? `You need ${energyNeeded} energy to send every ready dog.` : TOO_TIRED);
+    }
 
     const before = await totalXp(c, farmId, "ranching");
     const mark = randomToken();

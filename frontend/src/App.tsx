@@ -18,13 +18,13 @@ import MerchantScreen, { forgetShops } from "./components/MerchantScreen";
 import { NewsBoardScreen } from "./components/NewsBoardScreen";
 import CommunityScreen from "./components/CommunityScreen";
 import MailboxScreen from "./components/MailboxScreen";
-import FieldScreen, { FarmBanner, forgetField } from "./components/FieldScreen";
+import FieldScreen, { forgetField } from "./components/FieldScreen";
 import PlotsScreen from "./components/PlotsScreen";
 import FarmEditSheet from "./components/FarmEditSheet";
 import CowShop, { CHICKENS } from "./components/CowShop";
 import { AdminLogScreen, AdminPlayerScreen, AdminScreen } from "./components/AdminScreens";
 import CarpenterScreen from "./components/CarpenterScreen";
-import { BarnScreen, BarnsScreen, BuildingScreen, BuildingsScreen, COOPS } from "./components/BarnsScreen";
+import { BarnScreen, BuildingScreen, ConsolidatedBuildingsScreen, BARNS, COOPS } from "./components/BarnsScreen";
 import { BlackjackScreen, LolaScreen, SlotsScreen } from "./components/CasinoScreens";
 import { DogShop, DogsScreen } from "./components/DogScreens";
 import { dogsMenuIcon } from "./dogs";
@@ -68,6 +68,16 @@ const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "noCharacter
   checking: "Checking the farm gate...",
   online: "Coming soon",
   closed: "The farm is closed. Try again soon.",
+};
+
+const FARM_BANNERS: Partial<Record<Page, string>> = {
+  farm: "/farm/farm-profile-banner.png",
+  plots: "/farm/plots-banner.png",
+  barns: "/farm/barns-banner.png",
+  coops: "/farm/coops-banner.png",
+  dogs: "/farm/dogs-banner.png",
+  mailbox: "/farm/mailbox-banner.png",
+  sleep: "/farm/sleep-banner.png",
 };
 
 export default function App() {
@@ -363,7 +373,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     {
       title: "Your farm",
       tiles: [
-        { id: "farm", label: "Farm", iconSrc: farmIcon(farm?.iconId ?? "cottage"), onClick: () => jump("farm") },
+        { id: "farm", label: farm?.name ?? "Your farm", ariaLabel: "Farm", iconSrc: farmIcon(farm?.iconId ?? "cottage"), onClick: () => jump("farm") },
         { id: "plots", label: "Plots", iconSrc: fieldIcon("soil"), onClick: () => jump("plots") },
         { id: "barns", label: "Barns", iconSrc: menuIcon("barns"), onClick: () => jump("barns") },
         { id: "coops", label: "Coops", iconSrc: menuIcon("coops"), onClick: () => jump("coops") },
@@ -418,15 +428,16 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const menu: MenuBar | undefined = inMenu
     ? {
         name: config.name,
-        bannerSrc:
+        bannerSrc: FARM_BANNERS[page] ?? (
           page === "pond"
             ? sceneSrc(`${pond.id}-1`)
             : page === "tunnel"
               ? sceneSrc(`${tunnel.id}-1`)
               : page === "woodland"
                 ? sceneSrc(`${woodland.id}-1`)
-                : config.iconSrc || APP_ICON,
-        bannerFit: page === "pond" || page === "tunnel" || page === "woodland" ? "cover" : "contain",
+                : config.iconSrc || APP_ICON),
+        bannerFit: FARM_BANNERS[page] || page === "pond" || page === "tunnel" || page === "woodland" ? "cover" : "contain",
+        bannerAlt: FARM_BANNERS[page] ? "" : config.name,
         player,
         gold,
         back: config.parent && back ? { ariaLabel: back, onClick: () => go(config.parent!) } : undefined,
@@ -532,7 +543,6 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         <section className="flex flex-col gap-3">
           {page === "sleep" ? (
             <section aria-labelledby="sleep-page-title" className="flex flex-col items-center gap-4 rounded-2xl bg-card p-5 text-center shadow-sm">
-              <img src={menuIcon("sleep")} alt="" width={96} height={96} className="h-24 w-24 [image-rendering:pixelated]" />
               <div>
                 <h2 id="sleep-page-title" className="font-rounded text-2xl font-bold">Ready for tomorrow?</h2>
                 <p className="mt-2 text-bark/80">
@@ -544,10 +554,11 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               ))}
               <button
                 type="button"
+                aria-label="Sleep"
                 onClick={() => void goToSleep()}
                 className="min-h-14 w-full rounded-2xl bg-peach-600 px-6 text-lg font-semibold text-white shadow-sm active:bg-peach-500"
               >
-                Sleep
+                Sleep until morning
               </button>
             </section>
           ) : page === "profile" ? (
@@ -704,6 +715,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               onItems={showItems}
               onOffline={goOffline}
               onToast={showToast}
+              onDaisy={() => go("daisy")}
             />
           ) : page === "lola" ? (
             <LolaScreen onGo={go} />
@@ -722,12 +734,16 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           ) : page === "walter" ? (
             <CarpenterScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
           ) : page === "barns" ? (
-            <BarnsScreen
-              onOpen={(n) => {
-                setBarn(n);
-                go("barn");
-              }}
+            <ConsolidatedBuildingsScreen
+              kind={BARNS}
+              stats={player!.stats}
+              items={bag}
+              chance={skills?.find((s) => s.skill === "ranching")?.chance}
+              onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
+              onItems={showItems}
               onOffline={goOffline}
+              onToast={showToast}
+              onWalter={() => go("walter")}
             />
           ) : page === "barn" ? (
             <BarnScreen
@@ -740,13 +756,16 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               onToast={showToast}
             />
           ) : page === "coops" ? (
-            <BuildingsScreen
+            <ConsolidatedBuildingsScreen
               kind={COOPS}
-              onOpen={(n) => {
-                setCoop(n);
-                go("coop");
-              }}
+              stats={player!.stats}
+              items={bag}
+              chance={skills?.find((s) => s.skill === "ranching")?.chance}
+              onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
+              onItems={showItems}
               onOffline={goOffline}
+              onToast={showToast}
+              onWalter={() => go("walter")}
             />
           ) : page === "coop" ? (
             <BuildingScreen
@@ -762,12 +781,14 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           ) : page === "plots" ? (
             <PlotsScreen
               gold={gold}
-              onOpen={(n) => {
-                setPlot(n);
-                go("plot");
-              }}
+              items={bag}
+              date={player!.date}
+              energy={player!.stats?.energy.current}
+              farm={farm ?? undefined}
+              onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onItems={showItems}
               onOffline={goOffline}
+              onGo={go}
               onToast={showToast}
             />
           ) : page === "plot" ? (
@@ -785,8 +806,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             />
           ) : page === "farm" ? (
             <>
-              {/* FARMUI-1: the banner, then the farm's stats. */}
-              <FarmBanner farm={farm ?? undefined} month={player!.date?.month ?? "sprong"} onEdit={farm ? () => setEditingFarm(true) : undefined} />
+              <button type="button" aria-label="Edit your farm" onClick={() => setEditingFarm(true)} className="min-h-11 w-full rounded-xl bg-peach-600 px-6 font-semibold text-white">Edit farm</button>
               {editingFarm && farm && <FarmEditSheet farm={farm} onSaved={setFarm} onClosed={() => setEditingFarm(false)} onOffline={goOffline} />}
               <ul aria-label="Farm stats" className="flex flex-col gap-2 rounded-2xl bg-card p-4 shadow-sm">
                 {farmStatLines(farmStats, player!.date).map((line) => (

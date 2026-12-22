@@ -130,7 +130,7 @@ describe("ANIMAL-1, ANIMAL-10: Walter McHammer", () => {
   });
 });
 
-describe("ANIMAL-3, ANIMAL-9: barns on the farm", () => {
+describe("ANIMAL-3 ANIMAL-9 ANIMALUI-4 ANIMALUI-5 ANIMALUI-6 ANIMALUI-7 ANIMALUI-11 ANIMALUI-12 ANIMALUI-13 ANIMALUI-14: barns on the farm", () => {
   it("no barns yet: the Barns tile says so", async () => {
     server();
     render(<App />);
@@ -139,25 +139,20 @@ describe("ANIMAL-3, ANIMAL-9: barns on the farm", () => {
     expect(await screen.findByText("No barns yet.")).toBeInTheDocument();
   });
 
-  it("with barns: the list, and a barn's page with 4 stalls and the trough", async () => {
+  it("ANIMALUI-1 ANIMALUI-2 ANIMALUI-3 ANIMALUI-8: expands every barn, its stalls, and trough on one page", async () => {
     server({ barns: 2 });
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     await openPlace("Barns");
-    const list = await screen.findByRole("list", { name: "Your barns" });
-    expect(within(list).getAllByRole("button").map((b) => b.textContent)).toEqual(["Barn 10 of 4 stalls›", "Barn 20 of 4 stalls›"]);
-    await userEvent.click(within(list).getAllByRole("button")[1]!);
-    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Barn 2" })).toBeInTheDocument();
-    const stalls = await screen.findByRole("list", { name: "Stalls" });
-    expect(within(stalls).getAllByRole("listitem")).toHaveLength(4);
-    expect(within(stalls).getAllByText("Empty stall")).toHaveLength(4);
-    expect(stalls.querySelector("img")?.getAttribute("src")).toBe("/icons/barn-stall.png");
-    expect(screen.getByRole("heading", { name: "Feeding trough" })).toBeInTheDocument();
-    expect(screen.getByText("Empty")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Barn 1" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Barn 2" })).toBeInTheDocument();
+    const stalls = await screen.findAllByRole("list", { name: "Stalls" });
+    expect(stalls).toHaveLength(2);
+    expect(stalls.flatMap((list) => within(list).getAllByRole("listitem"))).toHaveLength(8);
+    expect(screen.getAllByRole("heading", { name: "Feeding trough" })).toHaveLength(2);
     // ANIMAL-13: how feeding works, with the Ranching chance when it is known.
-    expect(screen.getByText(/^Fill takes 1 feed and 1 energy\. A fed cow gives milk (\d+% of the time \(your Ranching chance\)|at your Ranching chance)\.$/)).toBeInTheDocument();
-    await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to Barns" }));
-    expect(await screen.findByRole("list", { name: "Your barns" })).toBeInTheDocument();
+    expect(screen.getAllByText(/^Fill takes 1 feed and 1 energy\. A fed cow gives milk (\d+% of the time \(your Ranching chance\)|at your Ranching chance)\.$/)).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Add Barn" })).toBeInTheDocument();
   });
 
   it("one barn reads \"1 barn\" on the farm page; loading and failures", async () => {

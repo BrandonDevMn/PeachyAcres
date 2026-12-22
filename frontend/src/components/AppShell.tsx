@@ -31,6 +31,8 @@ export interface MenuBar {
   name: string;
   /** SHELL-16: the picture that establishes this page as a place. */
   bannerSrc: string;
+  /** Empty for decorative artwork whose page title already supplies the meaning. */
+  bannerAlt?: string;
   /** Scene art fills the banner; existing icon art is centred until that place has a scene. */
   bannerFit?: "cover" | "contain";
   player: {
@@ -160,7 +162,7 @@ export default function AppShell({
       <div data-testid="location-banner" className="relative h-[120px] shrink-0 overflow-hidden rounded-2xl bg-peach-100 shadow-sm ring-1 ring-peach-100">
         <img
           src={menu.bannerSrc}
-          alt={menu.name}
+          alt={menu.bannerAlt ?? menu.name}
           width={256}
           height={120}
           className={`absolute inset-0 h-full w-full ${menu.bannerFit === "contain" ? "object-contain p-3" : "object-cover"}`}

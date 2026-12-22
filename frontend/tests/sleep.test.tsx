@@ -68,7 +68,7 @@ describe("TIME-4, SHELL-14: the Sleep tile", () => {
   });
 });
 
-describe("SLEEPUI-1: the sleep page", () => {
+describe("SLEEPUI-1 SLEEPUI-5 SLEEPUI-6 SLEEPUI-7: the sleep page", () => {
   it("names tomorrow and waits for the action button", async () => {
     const server = fakeServer({ dayCount: 29 });
     await atFarm();

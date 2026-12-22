@@ -34,6 +34,9 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/action-screens.md](ux/action-screens.md) | ACT | The pond, tunnel and woodland screen: banner, button, finds, can't-act help |
 | [ux/town-screens.md](ux/town-screens.md) | TOWNUI | A shop's card, Buy and Sell, choosing how many |
 | [ux/farm.md](ux/farm.md) | FARMUI | The farm page, Plots, the field grid and slot sheets |
+| [ux/animals.md](ux/animals.md) | ANIMALUI | Consolidated Barns and Coops pages, farm-wide and individual animal work |
+| [ux/dogs.md](ux/dogs.md) | DOGUI | The Dogs farm page, adventures and Daisy link |
+| [ux/mail.md](ux/mail.md) | MAILUI | The illustrated Mailbox page and individual letters |
 | [ux/battle.md](ux/battle.md) | BATTLEUI | The battle screen: layout, messages, buttons, the end card |
 | [ux/sleep.md](ux/sleep.md) | SLEEPUI | The sleep page, the night, the morning |
 | [ux/art.md](ux/art.md) | ART | Art folders, asking the user for art, importing a zip |

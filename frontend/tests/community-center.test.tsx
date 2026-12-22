@@ -187,7 +187,7 @@ describe("COMM-6, COMM-9, COMM-10: the Community Center page", () => {
   });
 });
 
-describe("COMM-8: the Mailbox on the farm", () => {
+describe("COMM-8 MAILUI-1 MAILUI-2 MAILUI-3 MAILUI-4 MAILUI-5 MAILUI-6: the Mailbox on the farm", () => {
   it("the Mail tile opens the Mailbox, with no counts elsewhere; open a letter, Take, and it goes", async () => {
     server({ letters: [LETTER, { ...LETTER, id: "l2", place: 3, itemId: "bronze-medal-1", tier: 1 }] });
     render(<App />);

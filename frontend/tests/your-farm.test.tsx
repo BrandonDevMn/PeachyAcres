@@ -17,7 +17,7 @@ async function atStart(options?: Parameters<typeof fakePlayerServer>[0]) {
 
 const bar = () => screen.getByRole("banner");
 
-describe("FARMUI-1, SHELL-6: the farm page", () => {
+describe("FARMUI-1 FARMUI-7 FARMUI-8 FARMUI-9 FARMUI-19, SHELL-6: the farm page", () => {
   it("is titled with the farm name, has no Back, and the date shows in the footer", async () => {
     await atStart();
     await openPlace("Farm");

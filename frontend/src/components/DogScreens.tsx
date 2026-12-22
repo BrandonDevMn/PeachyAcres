@@ -118,6 +118,7 @@ export function DogsScreen({
   onItems,
   onOffline,
   onToast,
+  onDaisy,
   random = Math.random,
 }: {
   stats: PlayerStats | undefined;
@@ -125,6 +126,7 @@ export function DogsScreen({
   onItems?: (items: InventoryItem[]) => void;
   onOffline: () => void;
   onToast?: (toast: Toast) => void;
+  onDaisy?: () => void;
   random?: () => number;
 }) {
   const [dogs, setDogs] = useState<DogsResponse | null>(null);
@@ -133,6 +135,7 @@ export function DogsScreen({
   const [openId, setOpenId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [refusal, setRefusal] = useState<string | null>(null);
+  const [askingAll, setAskingAll] = useState(false);
 
   useEffect(() => {
     getDogs().then(setDogs).catch(onOffline);
@@ -146,18 +149,12 @@ export function DogsScreen({
     );
   }
 
-  // SHELL-14: the launcher's Dogs tile opens this even before there's a bed.
-  if (dogs.beds.length === 0) {
-    return (
-      <p role="status" className="pt-5 text-center text-stone-600">
-        No dog beds yet.
-      </p>
-    );
-  }
-
   const all = dogs.beds.flatMap((b) => (b.dog ? [b.dog] : []));
   const waiting = all.filter((d) => !d.wentToday);
-  const tired = (stats?.energy.current ?? ADVENTURE_ENERGY) < ADVENTURE_ENERGY;
+  const energy = stats?.energy.current ?? 0;
+  const tired = energy < ADVENTURE_ENERGY;
+  const allCost = waiting.length * ADVENTURE_ENERGY;
+  const shortAll = energy < allCost;
   const open = all.find((d) => d.id === openId) ?? null;
 
   const back = (answer: AdventureResponse) => {
@@ -194,10 +191,9 @@ export function DogsScreen({
 
   return (
     <div className="flex flex-col gap-3">
-      <button type="button" disabled={busy || waiting.length === 0 || tired} onClick={() => void send(sendAllDogs)} className={primary}>
-        {waiting.length === 0 && all.length > 0 ? "Everyone's been out today" : `Send all on adventures (${ADVENTURE_ENERGY} energy each)`}
+      <button type="button" disabled={busy || waiting.length === 0 || shortAll} onClick={() => setAskingAll(true)} className={primary}>
+        {waiting.length === 0 && all.length > 0 ? "Send all · Everyone's been out today" : shortAll ? `Send all · Need ${allCost - energy} more energy` : `Send all · ${waiting.length} dogs · ${allCost} energy`}
       </button>
-      {tired && waiting.length > 0 && <p className="text-center text-sm text-bark/80">{DOGS_SAY.tired}</p>}
       {lines.length > 0 && (
         <ul data-testid="adventure-lines" role="status" className="flex flex-col gap-1 rounded-2xl bg-peach-100 p-3 font-semibold">
           {lines.map((l, i) => (
@@ -205,6 +201,7 @@ export function DogsScreen({
           ))}
         </ul>
       )}
+      {dogs.beds.length === 0 && <p role="status" className="text-center text-stone-600">No dog beds yet.</p>}
       <ul aria-label="Dog beds" className="grid grid-cols-2 gap-2">
         {dogs.beds.map(({ bed, dog }) => (
           <li key={bed}>
@@ -233,6 +230,20 @@ export function DogsScreen({
           </li>
         ))}
       </ul>
+
+      {onDaisy && <button type="button" onClick={onDaisy} className={secondary}>Visit Daisy to buy a dog</button>}
+
+      {askingAll && (
+        <ConfirmDialog
+          tone="normal"
+          title="Send all dogs on adventures?"
+          text={`Send ${waiting.length} ${waiting.length === 1 ? "dog" : "dogs"} for ${allCost} energy?`}
+          confirmLabel="Send all"
+          cancelLabel="Not now"
+          onConfirm={() => { setAskingAll(false); void send(sendAllDogs); }}
+          onCancel={() => setAskingAll(false)}
+        />
+      )}
 
       {open && (
         <Sheet labelledBy="dog-title" onClosed={() => setOpenId(null)}>

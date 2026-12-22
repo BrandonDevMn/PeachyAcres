@@ -34,13 +34,13 @@ function server(patch: () => Response | Promise<Response> = () => Response.json(
 }
 
 describe("PLAYER-8: edit your farm from the Farm page", () => {
-  it("the banner has a pencil and opens the editor; Save changes the name and picture everywhere", async () => {
+  it("the farm action opens the editor; Save changes the name and picture everywhere", async () => {
     const fetch = server();
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     await openPlace("Farm");
     const banner = screen.getByRole("button", { name: "Edit your farm" });
-    expect(within(banner).getByTestId("edit-pencil")).toBeInTheDocument();
+    expect(banner).toHaveTextContent("Edit farm");
     await userEvent.click(banner);
 
     const sheet = screen.getByRole("dialog", { name: "Edit your farm" });

@@ -187,19 +187,15 @@ describe("ANIMAL-9: a coop with chickens", () => {
   });
 });
 
-describe("ANIMAL-3: coops on the farm", () => {
-  it("the Coops tile: the list and a coop's page", async () => {
+describe("ANIMAL-3 ANIMALUI-9 ANIMALUI-10 ANIMALUI-15: coops on the farm", () => {
+  it("expands the coop, nests, and add control on one page", async () => {
     server({ coops: [coop(1, [hen("h1", "Nugget")])], barns: 1 });
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     await openPlace("Coops");
-    const list = await screen.findByRole("list", { name: "Your coops" });
-    expect(within(list).getByRole("button")).toHaveTextContent("Coop 11 of 4 nests");
-    await userEvent.click(within(list).getByRole("button"));
-    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Coop 1" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Coop 1" })).toBeInTheDocument();
     expect(await screen.findByRole("list", { name: "Nests" })).toBeInTheDocument();
-    await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to Coops" }));
-    expect(await screen.findByRole("list", { name: "Your coops" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add Coop" })).toBeInTheDocument();
   });
 
   it("pictures, the page name, and eggs in the Bag", () => {

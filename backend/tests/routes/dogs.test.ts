@@ -124,20 +124,24 @@ describe("DOG-4, DOG-5: adventures", () => {
     expect(await energyOf(farmId)).toBe(95);
   });
 
-  it("Send all: every dog not gone today, as far as the energy goes; a miss finds nothing", async () => {
+  it("Send all: refuses unless every ready dog can go, then sends them all", async () => {
     const app = createApp(() => NOW, picks(0));
     const { cookie, farmId } = await owner({ beds: 4, energy: 12 });
     await dogIn(farmId, 1, "Biscuit", 4); // already went today
     const a = await dogIn(farmId, 2, "Maple");
     const b = await dogIn(farmId, 3, "Clover");
-    await dogIn(farmId, 4, "Teddy"); // no energy left for this one
+    const c = await dogIn(farmId, 4, "Teddy");
+    const refused = await json(await call(app, "POST", "/api/v1/me/dogs/adventures", cookie, { all: true }));
+    expect(refused).toEqual({ error: { code: "too_tired", message: "You need 15 energy to send every ready dog." } });
+    expect(await energyOf(farmId)).toBe(12);
+    await env.DB.prepare("update characters set energy = 15 where farm_id = ?").bind(farmId).run();
     const body = await json(await call(app, "POST", "/api/v1/me/dogs/adventures", cookie, { all: true }));
     expect(body.adventures).toEqual([
       { dogId: a, found: null },
       { dogId: b, found: null },
+      { dogId: c, found: null },
     ]);
-    expect(await energyOf(farmId)).toBe(2);
-    expect((await json(await call(app, "POST", "/api/v1/me/dogs/adventures", cookie, { all: true }))).error.code).toBe("too_tired");
+    expect(await energyOf(farmId)).toBe(0);
   });
 
   it("refusals: tired, no dog, bad input; yesterday's adventure doesn't count", async () => {
