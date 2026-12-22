@@ -7,7 +7,7 @@ import { DAISY_CHICKENS, DAISY_COWS } from "../merchants";
 import ConfirmDialog from "./ConfirmDialog";
 import type { Toast } from "./Toasts";
 
-// Daisy McMoo's animals, shown on her page under her shop: cows and chickens
+// Daisy Grazer's animals, shown on her page under her shop: cows and chickens
 // (docs/design/animals.md), each into the first open slot, after a confirm (ANIMAL-11).
 
 export const COW_PRICE = balance.animals.cowPrice;
@@ -41,7 +41,7 @@ export const COWS: AnimalKind = {
   home: "lives in your barn",
   icon: animalIcon("cow"),
   button: "Buy a cow",
-  noBuilding: "Build a barn first. Walter McHammer builds them.",
+  noBuilding: "Build a barn first. Walter Wall builds them.",
   full: DAISY_COWS.full,
   bought: DAISY_COWS.bought,
   read: async () => {
@@ -62,7 +62,7 @@ export const CHICKENS: AnimalKind = {
   home: "lives in your coop",
   icon: animalIcon("chicken"),
   button: "Buy a chicken",
-  noBuilding: "Build a coop first. Walter McHammer builds them.",
+  noBuilding: "Build a coop first. Walter Wall builds them.",
   full: "Your coops are full.",
   bought: DAISY_CHICKENS.bought,
   read: async () => {

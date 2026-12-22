@@ -35,7 +35,7 @@ async function cowIn(farmId: string, barn: number, stall: number, name = "Bessie
   return id;
 }
 
-describe("TOWN-2: Daisy McMoo's shop", () => {
+describe("TOWN-2: Daisy Grazer's shop", () => {
   it("a free Milk pail, feed for 1 Gold, and she buys milk for 20", async () => {
     const app = appWith();
     const { cookie, farmId } = await rancher({ items: { gold: 5, milk: 3 } });
@@ -72,7 +72,7 @@ describe("ANIMAL-4: buying a cow", () => {
 
   it("no barn, full barns, or too little Gold: 409, nothing changes", async () => {
     const none = await rancher({ barns: 0, items: { gold: 500 } });
-    expect((await json(await call(appWith(), "POST", "/api/v1/me/cows", none.cookie))).error).toEqual({ code: "no_barn", message: "Build a barn first. Walter McHammer builds them." });
+    expect((await json(await call(appWith(), "POST", "/api/v1/me/cows", none.cookie))).error).toEqual({ code: "no_barn", message: "Build a barn first. Walter Wall builds them." });
     const full = await rancher({ items: { gold: 500 } });
     for (const stall of [1, 2, 3, 4]) await cowIn(full.farmId, 1, stall);
     expect((await json(await call(appWith(), "POST", "/api/v1/me/cows", full.cookie))).error.code).toBe("barns_full");

@@ -10,20 +10,32 @@ your first tools. Prices live only on the server.
 
 ## The town
 
-- **TOWN-1** The launcher's Town section (SHELL-14) lists, in this order: Gill McReel, Rocky
-  McPebble, Petunia McSprout, Timber McStump, Marnie McKeepsake, Bonnie (the Community Center, COMM), Walter McHammer
-  (barns and coops, ANIMAL), Daisy McMoo, Lola McLucky (the casino, CASINO), and the News Board
-  (TIME-10). Each opens its own page.
+- **TOWN-1** The launcher's Town section (SHELL-14) lists, in this order, each opening its own page:
+
+  | Place | Little text | Person |
+  | ----- | ----------- | ------ |
+  | Off the Hook | Fishmonger | Gill Netter |
+  | Rock Bottom | Rocks & jewels | Rocky Rhodes |
+  | Seed You Later | Seeds & crops | Petunia Potts |
+  | Knock on Wood | Lumber yard | Timber Woods |
+  | Bone to Pick | Monster keepsakes | Marnie Trinkett |
+  | All Together Now | Community center | Bonnie Fyde |
+  | Nailed It | Carpenter | Walter Wall |
+  | The Moo-tique | Farm animals | Daisy Grazer |
+  | The Lucky Peach | Casino | Lola Stakes |
+  | News Board (TIME-10) | Monthly blessing | |
+
+  The menu and page titles name the place; messages name the person ("From Bonnie Fyde").
 - **TOWN-2** The shops:
 
   | Person | What they do | Buys (`balance.shops.buys.<id>`) | Gives or sells |
   | ------ | ------------ | -------------------------------- | -------------- |
-  | Gill McReel | Buys anything with fins | `gill`: fish | Wooden Fishing pole (starter); Stone to Diamond ones |
-  | Rocky McPebble | Buys stone and jewels | `rocky`: stone, jewels | Wooden Pickaxe (starter); Stone to Diamond ones |
-  | Petunia McSprout | Sells seeds, buys crops | `petunia`: crops | Watering can (starter); this season's seeds at `seedPrice` (none in Winter) |
-  | Timber McStump | Buys wood and woodland finds | `timber`: wood, discoveries | Wooden Axe (starter); Stone to Diamond ones |
-  | Marnie McKeepsake | Buys battle keepsakes | `marnie`: drops | Sword (starter) |
-  | Daisy McMoo | Animals (ANIMAL) | `daisy`: milk, eggs | Milk pail (starter); feed at `feedPrice`; cows and chickens (ANIMAL) |
+  | Gill Netter | Buys anything with fins | `gill`: fish | Wooden Fishing pole (starter); Stone to Diamond ones |
+  | Rocky Rhodes | Buys stone and jewels | `rocky`: stone, jewels | Wooden Pickaxe (starter); Stone to Diamond ones |
+  | Petunia Potts | Sells seeds, buys crops | `petunia`: crops | Watering can (starter); this season's seeds at `seedPrice` (none in Winter) |
+  | Timber Woods | Buys wood and woodland finds | `timber`: wood, discoveries | Wooden Axe (starter); Stone to Diamond ones |
+  | Marnie Trinkett | Buys battle keepsakes | `marnie`: drops | Sword (starter) |
+  | Daisy Grazer | Animals (ANIMAL) | `daisy`: milk, eggs | Milk pail (starter); feed at `feedPrice`; cows and chickens (ANIMAL) |
 
   Nobody buys tools, seeds or feed.
 

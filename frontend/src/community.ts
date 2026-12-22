@@ -1,8 +1,8 @@
-// Bonnie McTogether and her letters, docs/design/community.md. Every line here is the
+// Bonnie Fyde and her letters, docs/design/community.md. Every line here is the
 // user's (2026-12-19); change the spec before changing the wording.
 
 export const BONNIE = {
-  name: "Bonnie McTogether",
+  name: "Bonnie Fyde",
   menuLine: "Weekly town goals and medals",
   catchphrase: "It takes a village, and I've got the clipboard!",
   greetings: [
@@ -21,7 +21,7 @@ export const LETTERS: Record<1 | 2 | 3, string> = {
   2: "You came 2nd this week! Please accept this Silver Community Medal and a tremendous thank-you from everyone in Peachyville.",
   3: "You came 3rd this week! You've earned a Bronze Community Medal and a permanent spot in my very crowded scrapbook of wonderful neighbors.",
 };
-export const SIGNATURE = "Bonnie McTogether";
+export const SIGNATURE = "Bonnie Fyde";
 
 /** Rule 9: "Ends Sunday" while more than a day is left, then hours, then minutes. */
 export function endsText(endsAt: number, now: number): string {

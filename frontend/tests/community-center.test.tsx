@@ -71,20 +71,20 @@ function server(fake: Fake = {}) {
   return fetch;
 }
 
-describe("TOWN-1, COMM-10: Bonnie McTogether in Town", () => {
+describe("TOWN-1, COMM-10: Bonnie Fyde in Town", () => {
   it("is after Marnie, before the News Board; her page, bio and art", async () => {
     server({ items: [{ itemId: "oak-wood", quantity: 12 }] });
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     const rows = await townTiles();
     const names = rows.map((r) => r.getAttribute("aria-label"));
-    expect(names.slice(names.indexOf("Marnie McKeepsake"), names.indexOf("Marnie McKeepsake") + 2)).toEqual(["Marnie McKeepsake", "Bonnie McTogether"]);
-    expect(names.at(-1)).toBe("News Board");
-    const row = rows[names.indexOf("Bonnie McTogether")]!;
+    expect(names.slice(names.indexOf("Bone to Pick, Monster keepsakes"), names.indexOf("Bone to Pick, Monster keepsakes") + 2)).toEqual(["Bone to Pick, Monster keepsakes", "All Together Now, Community center"]);
+    expect(names.at(-1)).toBe("News Board, Monthly blessing");
+    const row = rows[names.indexOf("All Together Now, Community center")]!;
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/person-bonnie.png");
     await userEvent.click(row);
     const bar = screen.getByRole("banner");
-    expect(within(bar).getByRole("heading", { name: "Bonnie McTogether" })).toBeInTheDocument();
+    expect(within(bar).getByRole("heading", { name: "All Together Now" })).toBeInTheDocument();
     expect(BONNIE.greetings).toContain((await screen.findByTestId("bonnie-says")).textContent);
     expect(TOWN_BIOS.bonnie).toContain("confetti cupboard");
     expect(ALL_ICONS).toEqual(expect.arrayContaining(["person-bonnie", "menu-community-center", "menu-mailbox", "item-letter", "item-gold-medal", "item-silver-medal", "item-bronze-medal"]));
@@ -198,13 +198,13 @@ describe("COMM-8 MAILUI-1 MAILUI-2 MAILUI-3 MAILUI-4 MAILUI-5 MAILUI-6: the Mail
 
     const letters = await screen.findByRole("list", { name: "Letters" });
     expect(within(letters).getAllByRole("button").map((b) => b.textContent)).toEqual([
-      "From Bonnie McTogetherGold Community Medal · Tier 2",
-      "From Bonnie McTogetherBronze Community Medal · Tier 1",
+      "From Bonnie FydeGold Community Medal · Tier 2",
+      "From Bonnie FydeBronze Community Medal · Tier 1",
     ]);
     await userEvent.click(within(letters).getAllByRole("button")[0]!);
     const sheet = screen.getByRole("dialog", { name: "A letter from Bonnie" });
     expect(within(sheet).getByTestId("letter-text")).toHaveTextContent(LETTERS[1]);
-    expect(sheet).toHaveTextContent("— Bonnie McTogether");
+    expect(sheet).toHaveTextContent("— Bonnie Fyde");
     await userEvent.click(within(sheet).getByRole("button", { name: "Take" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(within(screen.getByRole("list", { name: "Letters" })).getAllByRole("button")).toHaveLength(1);
@@ -244,7 +244,7 @@ describe("COMM-7: medals in the Bag", () => {
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/item-gold-medal.png");
     expect(screen.getByRole("button", { name: "Medals" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Bronze Community Medal · Tier 3, 1" }));
-    expect(screen.getByTestId("item-origin")).toHaveTextContent("From Bonnie McTogether, for a top-3 week. Can't be sold.");
+    expect(screen.getByTestId("item-origin")).toHaveTextContent("From Bonnie Fyde, for a top-3 week. Can't be sold.");
     expect(screen.queryByTestId("item-price")).not.toBeInTheDocument();
   });
 });

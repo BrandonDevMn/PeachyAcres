@@ -124,7 +124,7 @@ describe("SHELL-4: the stats and Gold", () => {
     fakeServer({ items: [{ itemId: "gold", quantity: 46 }, { itemId: "trout", quantity: 1 }] });
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
-    await openPlace(/Gill McReel/);
+    await openPlace(/Off the Hook/);
     await userEvent.click(await screen.findByRole("button", { name: /Sell 1/ }));
     await waitFor(() => expect(within(screen.getByRole("contentinfo")).getByTestId("hud-gold")).toHaveAccessibleName("51 gold"));
   });
@@ -144,7 +144,7 @@ describe("SHELL-4: the stats and Gold", () => {
 describe("SHELL-6: back buttons in the top bar", () => {
   it("say where they go and go there, one level at a time; a shop has none", async () => {
     await atCrossroads();
-    await openPlace(/Gill McReel/);
+    await openPlace(/Off the Hook/);
     expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
     await openPlace("Settings");
     await userEvent.click(screen.getByRole("button", { name: /Info/ }));

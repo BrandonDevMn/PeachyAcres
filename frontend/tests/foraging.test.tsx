@@ -8,7 +8,7 @@ import { forgetField } from "../src/components/FieldScreen";
 import MerchantScreen, { forgetShops } from "../src/components/MerchantScreen";
 import { dateFromDayCount } from "../src/calendar";
 import { ALL_ICONS, PRELOAD_IMAGES } from "../src/icons";
-import { TIMBER_MCSTUMP } from "../src/merchants";
+import { TIMBER_WOODS } from "../src/merchants";
 import { TOWN_BIOS, woodlandMenu } from "../src/menus";
 import { WOODLANDS, woodlandFor } from "@shared/woodlands";
 import { openPlace, townTiles } from "./helpers/nav";
@@ -94,7 +94,7 @@ describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
     game({ items: [] });
     const onGo = vi.fn();
     render(<ActivityScreen activity={foragingAt(woodlandFor("sprong"))} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} onGo={onGo} />);
-    expect(await screen.findByText("You need an axe. Timber McStump gives your first one free.")).toBeInTheDocument();
+    expect(await screen.findByText("You need an axe. Timber Woods gives your first one free.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Visit Timber" }));
     expect(onGo).toHaveBeenCalledWith("timber");
     expect(foragingAt(woodlandFor("sprong")).frames).toEqual(["chop-1", "chop-2", "chop-3", "chop-4"]);
@@ -156,17 +156,17 @@ describe("DS-4: the pictures", () => {
   });
 });
 
-describe("038 AC-1: Timber McStump", () => {
+describe("038 AC-1: Timber Woods", () => {
   it("fourth in Town; his page, bio and greeting", async () => {
     game();
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     const row = (await townTiles())[3]!;
-    expect(row).toHaveAccessibleName("Timber McStump");
+    expect(row).toHaveAccessibleName("Knock on Wood, Lumber yard");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/person-timber.png");
     await userEvent.click(row);
-    expect(within(bar()).getByRole("heading", { name: "Timber McStump" })).toBeInTheDocument();
-    expect(TIMBER_MCSTUMP.greetings).toContain(screen.getByTestId("merchant-says").textContent);
+    expect(within(bar()).getByRole("heading", { name: "Knock on Wood" })).toBeInTheDocument();
+    expect(TIMBER_WOODS.greetings).toContain(screen.getByTestId("merchant-says").textContent);
     expect(TOWN_BIOS.timber).toContain("licking its bark"); // kept, though no screen shows it
   });
 
@@ -184,12 +184,12 @@ describe("038 AC-1: Timber McStump", () => {
         throw new Error(`unexpected ${url}`);
       }),
     );
-    render(<MerchantScreen merchant={TIMBER_MCSTUMP} onOffline={() => {}} />);
+    render(<MerchantScreen merchant={TIMBER_WOODS} onOffline={() => {}} />);
     expect(await screen.findByText("Nothing from the woods yet? Grab an axe and get chopping!")).toBeInTheDocument();
     const take = within(screen.getByRole("list", { name: "For sale" })).getByRole("button", { name: "Take one (free)" });
     await waitFor(() => expect(take).toBeEnabled());
     await userEvent.click(take);
     await waitFor(() => expect(screen.getByTestId("merchant-says")).toHaveTextContent("There you go! Swing from the hips."));
-    expect(TIMBER_MCSTUMP.catchphrase).toBe("Wood you like to make a deal?");
+    expect(TIMBER_WOODS.catchphrase).toBe("Wood you like to make a deal?");
   });
 });

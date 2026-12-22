@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import MerchantScreen from "../src/components/MerchantScreen";
 import { TOWN_BIOS } from "../src/menus";
-import { PETUNIA_MCSPROUT } from "../src/merchants";
+import { PETUNIA_POTTS } from "../src/merchants";
 
 // Covers docs/design/town.md (browser side; the server's are in
 // backend/tests/routes/petunia-mcsprout.test.ts).
@@ -33,15 +33,15 @@ function fakeServer(items: { itemId: string; quantity: number }[], stock = [{ it
 describe("TOWN-1, TOWN-6: Petunia", () => {
   it("her bio and greeting lines", () => {
     expect(TOWN_BIOS.petunia).toContain("considers Winter a personal insult");
-    expect(PETUNIA_MCSPROUT.catchphrase).toBe("Lettuce do business!");
-    expect(PETUNIA_MCSPROUT.greetings).toHaveLength(4);
+    expect(PETUNIA_POTTS.catchphrase).toBe("Lettuce do business!");
+    expect(PETUNIA_POTTS.greetings).toHaveLength(4);
   });
 
   it("in Winter she only says her Winter line", async () => {
     fakeServer([], [{ itemId: "watering-can", price: 0 }]);
-    render(<MerchantScreen merchant={PETUNIA_MCSPROUT} month="winturr" onOffline={() => {}} />);
+    render(<MerchantScreen merchant={PETUNIA_POTTS} month="winturr" onOffline={() => {}} />);
     expect(screen.getByTestId("merchant-says")).toHaveTextContent("Winter. Ugh. Don't get me started. Come back in Spring!");
-    await screen.findByText(PETUNIA_MCSPROUT.empty);
+    await screen.findByText(PETUNIA_POTTS.empty);
   });
 });
 
@@ -49,7 +49,7 @@ describe("TOWN-2, TOWN-5: the can and the seeds", () => {
   it("the free can, then seeds with − / + (docs/ux/town-screens.md), never past what Gold pays for", async () => {
     const buys = fakeServer([{ itemId: "gold", quantity: 30 }]);
     const onToast = vi.fn();
-    render(<MerchantScreen merchant={PETUNIA_MCSPROUT} month="sprong" onOffline={() => {}} onToast={onToast} />);
+    render(<MerchantScreen merchant={PETUNIA_POTTS} month="sprong" onOffline={() => {}} onToast={onToast} />);
     const rows = within(await screen.findByRole("list", { name: "For sale" })).getAllByRole("listitem");
     expect(rows[0]).toHaveTextContent("Watering can");
     expect(rows[1]).toHaveTextContent("Strawberry seeds");

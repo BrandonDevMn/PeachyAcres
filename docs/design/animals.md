@@ -6,7 +6,7 @@ Rule prefix: `ANIMAL` · Numbers: `balance.animals`, prices for milk and eggs `b
 `frontend/src/carpenter.ts` and `merchants.ts` (Walter's and Daisy's words, verbatim; animal names
 in `game/livestock.ts`) · Dogs: [dogs.md](dogs.md) · Farm page: [ux/farm.md](../ux/farm.md)
 
-Walter McHammer builds barns and coops; Daisy McMoo sells cows and chickens and buys their milk and
+Walter Wall builds barns and coops; Daisy Grazer sells cows and chickens and buys their milk and
 eggs. Animals eat from a trough at night and give something each day. Both are the user's
 characters.
 
@@ -26,7 +26,7 @@ characters.
 
 - **ANIMAL-4** Daisy sells a cow for `cowPrice` and a chicken for `chickenPrice` Gold, one at a
   time, into the first open stall or nest (lowest building with room). No building: "Build a barn
-  first. Walter McHammer builds them." (coop likewise); all full: "Your barns are full." /
+  first. Walter Wall builds them." (coop likewise); all full: "Your barns are full." /
   "Your coops are full." Animals aren't Bag items and can't be sold.
 - **ANIMAL-5** A new animal gets a random name from the user's list; it can be renamed any time
   (PLAYER-4's rules; names can repeat). It can move, free, to another building of its kind with

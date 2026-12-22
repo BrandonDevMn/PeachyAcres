@@ -87,7 +87,7 @@ export const balance = {
     perBuilding: 4,
     /** Dog bed 1 costs this much Oak Wood and Gold; each next one doubles both. */
     firstBedCost: 50,
-    /** Gold at Daisy McMoo's. */
+    /** Gold at Daisy Grazer's. */
     cowPrice: 250,
     chickenPrice: 100,
     cavalierPrice: 200,

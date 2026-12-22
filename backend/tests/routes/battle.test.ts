@@ -207,7 +207,7 @@ describe("COMBAT-5: no sword, no attack", () => {
     const b = await startBattle(app, cookie);
     const res = await turn(app, cookie, b, "attack");
     expect(res.status).toBe(409);
-    expect(await res.json()).toEqual({ error: { code: "no_sword", message: "You need a sword. Marnie McKeepsake gives your first one free." } });
+    expect(await res.json()).toEqual({ error: { code: "no_sword", message: "You need a sword. Marnie Trinkett gives your first one free." } });
     expect(((await (await call(app, "GET", "/api/v1/me/battle", cookie)).json()) as { battle: Battle }).battle.turn).toBe(0);
     const away = (await (await turn(app, cookie, b, "run")).json()) as Turn;
     expect(away.battle.status).toBe("fled");

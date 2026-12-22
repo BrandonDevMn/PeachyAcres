@@ -3,11 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import MerchantScreen from "../src/components/MerchantScreen";
-import { GILL_MCREEL } from "../src/merchants";
+import { GILL_NETTER } from "../src/merchants";
 
-const GREETINGS = GILL_MCREEL.greetings;
-const CATCHPHRASE = GILL_MCREEL.catchphrase;
-const NO_FISH = GILL_MCREEL.empty;
+const GREETINGS = GILL_NETTER.greetings;
+const CATCHPHRASE = GILL_NETTER.catchphrase;
+const NO_FISH = GILL_NETTER.empty;
 import { TOWN_BIOS } from "../src/menus";
 import { ALL_ICONS } from "../src/icons";
 import { openPlace, townTiles } from "./helpers/nav";
@@ -66,8 +66,8 @@ const bar = () => screen.getByRole("banner");
 async function atGill() {
   render(<App />);
   await screen.findByRole("heading", { name: "Welcome" });
-  await openPlace(/Gill McReel/);
-  await screen.findByRole("heading", { name: "Gill McReel" });
+  await openPlace(/Off the Hook/);
+  await screen.findByRole("heading", { name: "Off the Hook" });
 }
 
 describe("TOWN-1: Gill in Town", () => {
@@ -76,10 +76,10 @@ describe("TOWN-1: Gill in Town", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     const row = (await townTiles())[0]!; // Rocky is second (docs/design/town.md)
-    expect(row).toHaveAccessibleName("Gill McReel");
+    expect(row).toHaveAccessibleName("Off the Hook, Fishmonger");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/person-gill.png");
     await userEvent.click(row);
-    expect(within(bar()).getByRole("heading", { name: "Gill McReel" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Off the Hook" })).toBeInTheDocument();
     expect(TOWN_BIOS.gill).toContain("bigger than the town hall"); // kept, though no screen shows it
     expect(within(bar()).queryByRole("button")).not.toBeInTheDocument(); // SHELL-6
   });
@@ -93,7 +93,7 @@ describe("TOWN-6: the greeting", () => {
     [0.99, 3],
   ])("random %s gives line %s", async (r, line) => {
     fakeServer([]);
-    render(<MerchantScreen merchant={GILL_MCREEL} onOffline={() => {}} random={() => r} />);
+    render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} random={() => r} />);
     expect(screen.getByTestId("merchant-says")).toHaveTextContent(GREETINGS[line]!);
     await screen.findByText(NO_FISH);
   });
@@ -169,7 +169,7 @@ describe("TOWNUI-5, TOWN-6: after a sale", () => {
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
     const offline = vi.fn();
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 500 })));
-    render(<MerchantScreen merchant={GILL_MCREEL} onOffline={offline} />);
+    render(<MerchantScreen merchant={GILL_NETTER} onOffline={offline} />);
     await waitFor(() => expect(offline).toHaveBeenCalled());
   });
 });

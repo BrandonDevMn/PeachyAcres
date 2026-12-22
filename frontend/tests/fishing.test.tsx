@@ -214,7 +214,7 @@ describe("ACT-6: no fishing pole", () => {
     fakeServer({ items: [{ itemId: "gold", quantity: 10 }] });
     await atCrossroads();
     await openPlace("Go fishing");
-    expect(await screen.findByText("You need a fishing pole. Gill McReel gives your first one free.")).toBeInTheDocument();
+    expect(await screen.findByText("You need a fishing pole. Gill Netter gives your first one free.")).toBeInTheDocument();
     expect(fishButton()).toBeDisabled();
   });
 

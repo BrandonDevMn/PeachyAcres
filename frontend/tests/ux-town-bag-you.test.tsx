@@ -7,7 +7,7 @@ import MerchantScreen from "../src/components/MerchantScreen";
 import QuantityPicker from "../src/components/QuantityPicker";
 import SettingsScreen from "../src/components/SettingsScreen";
 import { CATEGORY_NAME, buyerOf, categoryOf, originOf } from "../src/itemInfo";
-import { GILL_MCREEL, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE } from "../src/merchants";
+import { GILL_NETTER, PETUNIA_POTTS, ROCKY_RHODES } from "../src/merchants";
 import { ITEMS } from "@shared/items";
 import { openPlace } from "./helpers/nav";
 
@@ -40,7 +40,7 @@ function shopServer(items: Item[], { prices = [{ itemId: "trout", price: 5 }], s
 }
 
 describe("TOWNUI-2: the shops lead with their person", () => {
-  it.each([GILL_MCREEL, ROCKY_MCPEBBLE, PETUNIA_MCSPROUT])("$name: portrait, name, what they do, the bubble, Sell", async (merchant) => {
+  it.each([GILL_NETTER, ROCKY_RHODES, PETUNIA_POTTS])("$name: portrait, name, what they do, the bubble, Sell", async (merchant) => {
     shopServer([], { prices: [], stock: [] });
     render(<MerchantScreen merchant={merchant} onOffline={() => {}} random={() => 0} />);
     const card = screen.getByTestId("merchant-card");
@@ -53,12 +53,12 @@ describe("TOWNUI-2: the shops lead with their person", () => {
 
   it("Petunia with nothing for sale says so", async () => {
     shopServer([], { prices: [], stock: [] });
-    render(<MerchantScreen merchant={PETUNIA_MCSPROUT} onOffline={() => {}} />);
+    render(<MerchantScreen merchant={PETUNIA_POTTS} onOffline={() => {}} />);
     expect(await screen.findByText("Nothing for sale this season.")).toBeInTheDocument();
   });
 
   it("the taglines match Peachyville's rows", () => {
-    expect([GILL_MCREEL, ROCKY_MCPEBBLE, PETUNIA_MCSPROUT].map((m) => m.tagline)).toEqual([
+    expect([GILL_NETTER, ROCKY_RHODES, PETUNIA_POTTS].map((m) => m.tagline)).toEqual([
       "Buys anything with fins",
       "Buys stone and jewels",
       "Sells seeds, buys crops",
@@ -69,7 +69,7 @@ describe("TOWNUI-2: the shops lead with their person", () => {
 describe("TOWNUI-4: choosing how many", () => {
   it("stays between 1 and what you carry; All jumps to the top; the sale sends that number", async () => {
     const sales = shopServer([{ itemId: "trout", quantity: 3 }]);
-    render(<MerchantScreen merchant={GILL_MCREEL} onOffline={() => {}} />);
+    render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} />);
     const row = within(await screen.findByRole("list", { name: "Your fish" })).getByRole("listitem");
     const fewer = within(row).getByRole("button", { name: "Fewer Trout" });
     const more = within(row).getByRole("button", { name: "More Trout" });
@@ -122,11 +122,11 @@ describe("TOWNUI-5: after a trade", () => {
     );
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
-    await openPlace(/Gill McReel/);
+    await openPlace(/Off the Hook/);
     await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Gold" }));
     expect(await screen.findByTestId("toast")).toHaveTextContent("+5 Gold");
     expect(within(screen.getByRole("contentinfo")).getByTestId("hud-gold")).toHaveAccessibleName("15 gold");
-    expect(screen.getByTestId("merchant-says")).toHaveTextContent(GILL_MCREEL.catchphrase);
+    expect(screen.getByTestId("merchant-says")).toHaveTextContent(GILL_NETTER.catchphrase);
     expect(screen.queryByText(/You have \d+ Gold/)).not.toBeInTheDocument();
   });
 });
@@ -163,34 +163,34 @@ describe("BAG-3: categories", () => {
     expect(categoryOf("gold")).toBeNull();
     const lines = Object.fromEntries(ITEMS.filter((i) => i.id !== "gold").map((i) => [i.id, [CATEGORY_NAME[categoryOf(i.id)!], originOf(i.id)]]));
     expect(lines).toEqual({
-      "fishing-pole": ["Tools", "From Gill McReel"],
-      "stone-fishing-pole": ["Tools", "From Gill McReel"],
-      "iron-fishing-pole": ["Tools", "From Gill McReel"],
-      "gold-fishing-pole": ["Tools", "From Gill McReel"],
-      "diamond-fishing-pole": ["Tools", "From Gill McReel"],
+      "fishing-pole": ["Tools", "From Gill Netter"],
+      "stone-fishing-pole": ["Tools", "From Gill Netter"],
+      "iron-fishing-pole": ["Tools", "From Gill Netter"],
+      "gold-fishing-pole": ["Tools", "From Gill Netter"],
+      "diamond-fishing-pole": ["Tools", "From Gill Netter"],
       trout: ["Fish", "Caught at every season's pond"],
       "bloom-bass": ["Fish", "Caught at Puddlewick Pond in Spring"],
       "sunburn-trout": ["Fish", "Caught at Sizzlewater Pond in Summer"],
       "pumpkin-perch": ["Fish", "Caught at Tumbleleaf Pond in Fall"],
       "frostbite-flounder": ["Fish", "Caught at Shiverdeep Pond in Winter"],
-      pickaxe: ["Tools", "From Rocky McPebble"],
-      "stone-pickaxe": ["Tools", "From Rocky McPebble"],
-      "iron-pickaxe": ["Tools", "From Rocky McPebble"],
-      "gold-pickaxe": ["Tools", "From Rocky McPebble"],
-      "diamond-pickaxe": ["Tools", "From Rocky McPebble"],
+      pickaxe: ["Tools", "From Rocky Rhodes"],
+      "stone-pickaxe": ["Tools", "From Rocky Rhodes"],
+      "iron-pickaxe": ["Tools", "From Rocky Rhodes"],
+      "gold-pickaxe": ["Tools", "From Rocky Rhodes"],
+      "diamond-pickaxe": ["Tools", "From Rocky Rhodes"],
       stone: ["Stone and jewels", "Found in every season's tunnel"],
       bloomstone: ["Stone and jewels", "Found in Sproutstone Tunnel in Spring"],
       "sunburst-ruby": ["Stone and jewels", "Found in Sizzlepeak Tunnel in Summer"],
       amberleaf: ["Stone and jewels", expect.stringMatching(/^Found in .* Tunnel in Fall$/)],
       "frost-sapphire": ["Stone and jewels", expect.stringMatching(/^Found in .* Tunnel in Winter$/)],
-      "watering-can": ["Tools", "From Petunia McSprout"],
+      "watering-can": ["Tools", "From Petunia Potts"],
       "strawberry-seeds": ["Seeds", "Petunia sells these in Spring"],
-      axe: ["Tools", "From Timber McStump"],
-      "stone-axe": ["Tools", "From Timber McStump"],
-      "iron-axe": ["Tools", "From Timber McStump"],
-      "gold-axe": ["Tools", "From Timber McStump"],
-      "diamond-axe": ["Tools", "From Timber McStump"],
-      sword: ["Tools", "From Marnie McKeepsake"], // docs/design/town.md
+      axe: ["Tools", "From Timber Woods"],
+      "stone-axe": ["Tools", "From Timber Woods"],
+      "iron-axe": ["Tools", "From Timber Woods"],
+      "gold-axe": ["Tools", "From Timber Woods"],
+      "diamond-axe": ["Tools", "From Timber Woods"],
+      sword: ["Tools", "From Marnie Trinkett"], // docs/design/town.md
       "oak-wood": ["Wood and finds", "Found in every season's woodland"],
       "fairy-truffle": ["Wood and finds", "Found in Blossomwood Grove in Spring"],
       "golden-honeycomb": ["Wood and finds", "Found in Sizzleleaf Forest in Summer"],
@@ -200,10 +200,10 @@ describe("BAG-3: categories", () => {
       "serpent-scale": ["Keepsakes", "From the Pond Serpent at the ponds"],
       "tuft-of-fur": ["Keepsakes", "From Sasquatch in the woods"],
       // docs/design/animals.md.
-      "milk-pail": ["Tools", "From Daisy McMoo"],
-      feed: ["Animals", "Daisy McMoo sells it. 1 fills a trough"],
-      milk: ["Animals", "From your cows. Daisy McMoo buys it"],
-      egg: ["Animals", "From your chickens. Daisy McMoo buys it"], // docs/design/animals.md
+      "milk-pail": ["Tools", "From Daisy Grazer"],
+      feed: ["Animals", "Daisy Grazer sells it. 1 fills a trough"],
+      milk: ["Animals", "From your cows. Daisy Grazer buys it"],
+      egg: ["Animals", "From your chickens. Daisy Grazer buys it"], // docs/design/animals.md
       "peach-seeds": ["Seeds", "Petunia sells these in Summer"],
       "pumpkin-seeds": ["Seeds", "Petunia sells these in Fall"],
       strawberry: ["Crops", "Grows in Spring"],
@@ -235,7 +235,7 @@ describe("BAG-4: an item's sheet", () => {
     render(<InventoryGrid onOffline={() => {}} onGo={() => {}} />);
     await userEvent.click(await screen.findByRole("button", { name: "Wooden Fishing pole, 1" }));
     let sheet = screen.getByRole("dialog");
-    expect(sheet).toHaveTextContent("From Gill McReel");
+    expect(sheet).toHaveTextContent("From Gill Netter");
     expect(within(sheet).queryByTestId("item-price")).not.toBeInTheDocument();
     await userEvent.click(within(sheet).getByRole("button", { name: "Close" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -289,7 +289,7 @@ describe("BAG-6, BAG-7: you", () => {
 describe("FE-11: tap targets", () => {
   it("every shop and Bag button is at least 44 x 44", async () => {
     shopServer(BAG, { prices: [{ itemId: "trout", price: 5 }], stock: [{ itemId: "strawberry-seeds", price: 10 }] });
-    const { unmount } = render(<MerchantScreen merchant={PETUNIA_MCSPROUT} onOffline={() => {}} />);
+    const { unmount } = render(<MerchantScreen merchant={PETUNIA_POTTS} onOffline={() => {}} />);
     await screen.findByRole("heading", { name: "Sell" });
     for (const b of screen.getAllByRole("button")) {
       expect(b.className).toContain("min-h-11");

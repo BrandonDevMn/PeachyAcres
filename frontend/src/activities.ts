@@ -62,7 +62,7 @@ export function fishingAt(pond: Pond): Activity {
     button: "Cast your line",
     busy: "Casting…",
     tooTired: "You're out of energy. Sleep at your farm to fill it up.",
-    noTool: "You need a fishing pole. Gill McReel gives your first one free.",
+    noTool: "You need a fishing pole. Gill Netter gives your first one free.",
     miss: "Nothing bit. Try again.",
     found: (name, n) => (n > 1 ? `You caught ${n} ${name}!` : `You caught a ${name}!`),
     act: async () => {
@@ -92,7 +92,7 @@ export function miningAt(tunnel: Tunnel): Activity {
     button: "Swing your pickaxe",
     busy: "Swinging…",
     tooTired: "You're out of energy. Sleep at your farm to fill it up.",
-    noTool: "You need a pickaxe. Rocky McPebble gives your first one free.",
+    noTool: "You need a pickaxe. Rocky Rhodes gives your first one free.",
     miss: "Just dust. Try again.",
     // "You found Stone!" but "You found a Bloomstone!" (docs/design/gathering.md).
     found: (name, n) => (n > 1 ? `You found ${n} ${name}!` : name === "Stone" ? "You found Stone!" : `You found a ${name}!`),
@@ -124,7 +124,7 @@ export function foragingAt(woodland: Woodland): Activity {
     button: "Forage",
     busy: "Foraging…",
     tooTired: "You're out of energy. Sleep at your farm to fill it up.",
-    noTool: "You need an axe. Timber McStump gives your first one free.",
+    noTool: "You need an axe. Timber Woods gives your first one free.",
     miss: "Just leaves. Try again.",
     found: (name, n) => (n > 1 ? `You found ${n} ${name}!` : name === "Oak Wood" ? "You found Oak Wood!" : `You found a ${name}!`),
     act: async () => {

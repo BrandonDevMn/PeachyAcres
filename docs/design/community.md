@@ -4,7 +4,7 @@ Rule prefix: `COMM` · Numbers: `balance.community` · Code: `backend/src/game/c
 `routes/community.ts`, `frontend/src/community.ts` (Bonnie's words and letters, verbatim),
 `components/CommunityScreen.tsx`, `components/MailboxScreen.tsx`
 
-A server-wide weekly goal in Peachyville, hosted by Bonnie McTogether (the user's character):
+A server-wide weekly goal in Peachyville, hosted by Bonnie Fyde (the user's character):
 every player gives items toward one shared target, and the top three givers get medals by mail.
 
 ## The weekly goal

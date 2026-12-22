@@ -1,10 +1,10 @@
-# Casino: Lola McLucky
+# Casino: Lola Stakes
 
 Rule prefix: `CASINO` · Numbers: `balance.casino` · Code: `backend/src/game/casino.ts`,
 `routes/casino.ts`, `frontend/src/casino.ts` (Lola's words, verbatim),
 `components/CasinoScreens.tsx`
 
-Lola McLucky (the user's character) runs Peachyville's pocket-sized casino with two games, Slots and
+Lola Stakes (the user's character) runs Peachyville's pocket-sized casino with two games, Slots and
 Blackjack. Small stakes, quick plays.
 
 ## Playing
@@ -36,7 +36,7 @@ Blackjack. Small stakes, quick plays.
 ## Screens
 
 - **CASINO-8** Lola's page greets you and lists Slots and Blackjack with their cost; each opens its
-  own page. Back goes Slots or Blackjack → Lola → Peachyville. After each play Lola says one of her
+  own page. Back goes Slots or Blackjack → The Lucky Peach. After each play Lola says one of her
   lines for the result (win, lose, bust).
 
 ## Ideas / not now

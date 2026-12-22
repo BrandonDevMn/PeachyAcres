@@ -6,7 +6,7 @@ import { fishingAt } from "../src/activities";
 import ActivityScreen from "../src/components/ActivityScreen";
 import FieldScreen, { forgetField } from "../src/components/FieldScreen";
 import MerchantScreen, { forgetShops } from "../src/components/MerchantScreen";
-import { GILL_MCREEL } from "../src/merchants";
+import { GILL_NETTER } from "../src/merchants";
 import { dateFromDayCount } from "../src/calendar";
 import { pondFor } from "@shared/ponds";
 import type { FieldSlot } from "@shared/types";
@@ -108,16 +108,16 @@ describe("DS-15: no flash on return", () => {
         throw new Error(`unexpected ${url}`);
       }),
     );
-    const first = render(<MerchantScreen merchant={GILL_MCREEL} onOffline={() => {}} />);
+    const first = render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} />);
     await screen.findByRole("list", { name: "Your fish" });
     first.unmount();
-    const second = render(<MerchantScreen merchant={GILL_MCREEL} onOffline={() => {}} />);
+    const second = render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} />);
     expect(screen.getByRole("list", { name: "Your fish" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sell 1 for 5 Gold" })).toBeDisabled();
     await waitFor(() => expect(screen.getByRole("button", { name: "Sell 1 for 5 Gold" })).toBeEnabled());
     second.unmount();
     forgetShops();
-    render(<MerchantScreen merchant={GILL_MCREEL} onOffline={() => {}} />);
+    render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} />);
     expect(screen.getByRole("list", { name: "Loading" })).toBeInTheDocument();
     await screen.findByRole("list", { name: "Your fish" });
   });

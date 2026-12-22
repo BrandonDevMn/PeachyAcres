@@ -125,7 +125,7 @@ describe("ACT-4, ACT-7: a swing", () => {
   it("greyed out: no pickaxe, or too tired; a refusal shows its message", async () => {
     fakeServer({ items: [{ itemId: "gold", quantity: 10 }] });
     await atTunnel();
-    expect(await screen.findByText("You need a pickaxe. Rocky McPebble gives your first one free.")).toBeInTheDocument();
+    expect(await screen.findByText("You need a pickaxe. Rocky Rhodes gives your first one free.")).toBeInTheDocument();
     expect(mineButton()).toBeDisabled();
   });
 

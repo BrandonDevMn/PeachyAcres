@@ -3,14 +3,14 @@
 Rule prefix: `TOWNUI` · Code: `frontend/src/components/MerchantScreen.tsx`,
 `QuantityPicker.tsx` · Game rules: [design/town.md](../design/town.md)
 
-Each townsperson is a tile in the launcher's Town section (SHELL-14); each shop leads with its person.
+Each place in town is a tile in the launcher's Town section (SHELL-14); each page leads with its person.
 
 (TOWNUI-1 is retired: the townspeople are launcher tiles, SHELL-14.)
 
 ## A shop
 
-- **TOWNUI-2** A card on top: the portrait (112 points), the name and what they do, and a speech
-  bubble under it (TOWN-6).
+- **TOWNUI-2** The page's title is the place's name (TOWN-1). A card on top: the portrait (112
+  points), the person's full name and what they do, and a speech bubble under it (TOWN-6).
 - **TOWNUI-3** Two sections: "Buy" (starter tools, then priced things) and "Sell" (what you carry
   that they buy, in Bag order, with "{price} Gold each"). Each says why when empty ("Nothing for
   sale this season." or the person's empty line).

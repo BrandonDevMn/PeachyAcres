@@ -188,7 +188,7 @@ describe("DS-14: what to do when you can't", () => {
     activityServer([]);
     const onGo = vi.fn();
     pond(100, { onGo });
-    expect(await screen.findByText("You need a fishing pole. Gill McReel gives your first one free.")).toBeInTheDocument();
+    expect(await screen.findByText("You need a fishing pole. Gill Netter gives your first one free.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Visit Gill" }));
     expect(onGo).toHaveBeenCalledWith("gill");
     expect(miningAt(tunnelFor("sprong")).giver).toEqual({ page: "rocky", label: "Visit Rocky" });
@@ -212,7 +212,7 @@ describe("DS-14: what to do when you can't", () => {
     await screen.findByRole("heading", { name: "Welcome" });
     await openPlace("Go fishing");
     await userEvent.click(await screen.findByRole("button", { name: "Visit Gill" }));
-    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Gill McReel" })).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Off the Hook" })).toBeInTheDocument();
   });
 });
 

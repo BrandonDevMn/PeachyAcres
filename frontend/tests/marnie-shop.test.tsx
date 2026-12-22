@@ -5,7 +5,7 @@ import App from "../src/App";
 import { townTiles } from "./helpers/nav";
 import MerchantScreen, { forgetShops } from "../src/components/MerchantScreen";
 import { ALL_ICONS } from "../src/icons";
-import { MARNIE_MCKEEPSAKE } from "../src/merchants";
+import { MARNIE_TRINKETT } from "../src/merchants";
 import { TOWN_BIOS } from "../src/menus";
 
 // Covers docs/design/town.md (browser side).
@@ -39,12 +39,12 @@ describe("TOWN-1, TOWN-2: Marnie in Town", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     const row = (await townTiles())[4]!;
-    expect(row).toHaveAccessibleName("Marnie McKeepsake");
+    expect(row).toHaveAccessibleName("Bone to Pick, Monster keepsakes");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/person-marnie.png");
     await userEvent.click(row);
     const bar = screen.getByRole("banner");
-    expect(within(bar).getByRole("heading", { name: "Marnie McKeepsake" })).toBeInTheDocument();
-    expect(MARNIE_MCKEEPSAKE.greetings).toContain(screen.getByTestId("merchant-says").textContent);
+    expect(within(bar).getByRole("heading", { name: "Bone to Pick" })).toBeInTheDocument();
+    expect(MARNIE_TRINKETT.greetings).toContain(screen.getByTestId("merchant-says").textContent);
     const list = await screen.findByRole("list", { name: "Your keepsakes" });
     expect(list).toHaveTextContent("Bone ×2");
     expect(screen.queryByRole("heading", { name: "Buy" })).not.toBeInTheDocument();
@@ -53,10 +53,10 @@ describe("TOWN-1, TOWN-2: Marnie in Town", () => {
 
   it("her empty line and catchphrase are the user's", async () => {
     shop([]);
-    render(<MerchantScreen merchant={MARNIE_MCKEEPSAKE} onOffline={() => {}} />);
-    await waitFor(() => expect(screen.getByText(MARNIE_MCKEEPSAKE.empty)).toBeInTheDocument());
-    expect(MARNIE_MCKEEPSAKE.empty).toBe("No keepsakes today? No bones about it \u2014 there\u2019s always another adventure!");
-    expect(MARNIE_MCKEEPSAKE.catchphrase).toBe("I\u2019ve got a bone to pick \u2014 and I\u2019ll pay for it!");
+    render(<MerchantScreen merchant={MARNIE_TRINKETT} onOffline={() => {}} />);
+    await waitFor(() => expect(screen.getByText(MARNIE_TRINKETT.empty)).toBeInTheDocument());
+    expect(MARNIE_TRINKETT.empty).toBe("No keepsakes today? No bones about it \u2014 there\u2019s always another adventure!");
+    expect(MARNIE_TRINKETT.catchphrase).toBe("I\u2019ve got a bone to pick \u2014 and I\u2019ll pay for it!");
   });
 });
 

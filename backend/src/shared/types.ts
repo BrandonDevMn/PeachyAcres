@@ -65,7 +65,7 @@ export interface CastResponse {
   characterLevel?: CharacterLevelGain;
 }
 
-// Gill McReel, docs/design/town.md.
+// Gill Netter, docs/design/town.md.
 
 export interface GillResponse {
   /** What the merchant pays per item, in Gold. */
@@ -475,7 +475,7 @@ export interface CommunityGiftResponse extends CommunityResponse {
   items: import("./items").InventoryItem[];
 }
 
-/** A medal letter from Bonnie McTogether. */
+/** A medal letter from Bonnie Fyde. */
 export interface Letter {
   id: string;
   /** 1, 2 or 3. */
@@ -740,7 +740,7 @@ export interface CharacterLevelGain {
   leveledUp: boolean;
 }
 
-// Lola McLucky's casino, docs/design/casino.md.
+// Lola Stakes's casino, docs/design/casino.md.
 
 export type SlotSymbol = "strawberry" | "peach" | "pumpkin" | "trout" | "egg";
 export type CardRank = "A" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "J" | "Q" | "K";

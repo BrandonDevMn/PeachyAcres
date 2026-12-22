@@ -28,12 +28,12 @@ export const CATEGORY_NAME: Record<Category | "all", string> = {
 };
 
 const TOOLS: Partial<Record<ItemId, string>> = {
-  "fishing-pole": "From Gill McReel",
-  pickaxe: "From Rocky McPebble",
-  "watering-can": "From Petunia McSprout",
-  axe: "From Timber McStump",
-  sword: "From Marnie McKeepsake", // docs/design/town.md
-  "milk-pail": "From Daisy McMoo", // docs/design/animals.md
+  "fishing-pole": "From Gill Netter",
+  pickaxe: "From Rocky Rhodes",
+  "watering-can": "From Petunia Potts",
+  axe: "From Timber Woods",
+  sword: "From Marnie Trinkett", // docs/design/town.md
+  "milk-pail": "From Daisy Grazer", // docs/design/animals.md
 };
 
 /** Battle drops, docs/design/combat.md and 040-marnie-mckeepsake.md. */
@@ -62,14 +62,14 @@ export function categoryOf(id: BagItemId): Category | null {
 /** Where an item comes from, in a short line. */
 export function originOf(bagId: BagItemId): string {
   const medal = medalOf(bagId);
-  if (medal) return `From Bonnie McTogether, for a top-3 week. Can't be sold.`;
+  if (medal) return `From Bonnie Fyde, for a top-3 week. Can't be sold.`;
   const id = bagId as ItemId;
   const tool = TOOLS[toolInfo(id)?.kind ?? id] ?? KEEPSAKES[id];
   if (tool) return tool;
   if (id === "trout") return "Caught at every season's pond";
-  if (id === "milk") return "From your cows. Daisy McMoo buys it"; // docs/design/animals.md
-  if (id === "feed") return "Daisy McMoo sells it. 1 fills a trough";
-  if (id === "egg") return "From your chickens. Daisy McMoo buys it"; // docs/design/animals.md
+  if (id === "milk") return "From your cows. Daisy Grazer buys it"; // docs/design/animals.md
+  if (id === "feed") return "Daisy Grazer sells it. 1 fills a trough";
+  if (id === "egg") return "From your chickens. Daisy Grazer buys it"; // docs/design/animals.md
   const pond = PONDS.find((p) => p.fish === id);
   if (pond) return `Caught at ${pond.name} in ${month(pond.month)}`;
   if (id === "stone") return "Found in every season's tunnel";

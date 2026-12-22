@@ -7,7 +7,7 @@ import { townTiles } from "./helpers/nav";
 import { BarnScreen, cowState } from "../src/components/BarnsScreen";
 import CowShop from "../src/components/CowShop";
 import { ALL_ICONS } from "../src/icons";
-import { DAISY_COWS, DAISY_MCMOO } from "../src/merchants";
+import { DAISY_COWS, DAISY_GRAZER } from "../src/merchants";
 import { plotsOf } from "./helpers/fakePlots";
 
 // Covers docs/design/animals.md (browser side). The server decides feeding, rolls and prices.
@@ -58,18 +58,18 @@ function server(fake: Fake = {}) {
 
 const refuse = (code: string, message: string) => () => Response.json({ error: { code, message } }, { status: 409 });
 
-describe("ANIMAL-10, TOWN-6: Daisy McMoo", () => {
+describe("ANIMAL-10, TOWN-6: Daisy Grazer", () => {
   it("a town tile; her shop sells the pail and feed, buys milk; cows below", async () => {
     server({ barns: [barn(1, [])], items: [{ itemId: "gold", quantity: 300 }, { itemId: "milk", quantity: 2 }] });
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     const tile = (await townTiles())[7]!;
-    expect(tile).toHaveAccessibleName("Daisy McMoo");
+    expect(tile).toHaveAccessibleName("The Moo-tique, Farm animals");
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/person-daisy.png");
     await userEvent.click(tile);
     const bar = screen.getByRole("banner");
-    expect(within(bar).getByRole("heading", { name: "Daisy McMoo" })).toBeInTheDocument();
-    expect(DAISY_MCMOO.greetings).toContain((await screen.findByTestId("merchant-says")).textContent);
+    expect(within(bar).getByRole("heading", { name: "The Moo-tique" })).toBeInTheDocument();
+    expect(DAISY_GRAZER.greetings).toContain((await screen.findByTestId("merchant-says")).textContent);
     expect(await screen.findByRole("list", { name: "Your milk" })).toHaveTextContent("Milk ×2");
     expect(screen.getByRole("heading", { name: "Cows" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Buy a cow" })).toBeEnabled();
@@ -103,7 +103,7 @@ describe("ANIMAL-10, TOWN-6: Daisy McMoo", () => {
   it("no barn, full barns, too little Gold: greyed with why", async () => {
     server({ barns: [], items: [{ itemId: "gold", quantity: 300 }] });
     const a = render(<CowShop onOffline={() => {}} />);
-    expect(await a.findByTestId("cow-says")).toHaveTextContent("Build a barn first. Walter McHammer builds them.");
+    expect(await a.findByTestId("cow-says")).toHaveTextContent("Build a barn first. Walter Wall builds them.");
     expect(a.getByRole("button", { name: "Buy a cow" })).toBeDisabled();
     a.unmount();
     server({ barns: [barn(1, [cow("a", "A1a"), cow("b", "B1b"), cow("c", "C1c"), cow("d", "D1d")])], items: [{ itemId: "gold", quantity: 300 }] });

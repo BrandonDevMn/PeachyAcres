@@ -48,8 +48,8 @@ code, or every test up front: open them when the task touches them.
   point out conflicts and edge cases. "hold on" means stop now and wait.
 - **Game rules are the user's.** Never invent a rule or number and treat it as decided. Numbers
   the user leaves to Claude ("you pick for now") are marked in `balance.ts` as Claude's pick.
-- **Townspeople are the user's.** For a new character, give one copy-paste prompt (name in the
-  "First McSomething" style, bio, one-line town description, greetings, situational lines, art
+- **Townspeople are the user's.** For a new character, give one copy-paste prompt (a punny full
+  name like "Gill Netter", a shop name with its little text, bio, one-line town description, greetings, situational lines, art
   request). Use their words verbatim; where they gave no line, say something factual instead.
 - **Never draw or generate images.** Write an art request as one copy-paste block; the user
   sends a zip. Pipeline: [`docs/ux/art.md`](docs/ux/art.md).

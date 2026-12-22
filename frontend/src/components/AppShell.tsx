@@ -13,6 +13,8 @@ import type { GameDate, PlayerStats, Stat } from "@shared/types";
 export interface LauncherTile {
   id: string;
   label: string;
+  /** Little text under the label (Town, TOWN-1). */
+  tagline?: string;
   /** What VoiceOver reads, if not the label. */
   ariaLabel?: string;
   iconSrc: string;
@@ -217,7 +219,7 @@ export default function AppShell({
                   <h2 className="px-1 pb-2 font-rounded text-lg font-bold">{section.title}</h2>
                   <ul className="grid grid-cols-3 gap-2">
                     {section.tiles.map((tile) => (
-                      <li key={tile.id}>
+                      <li key={tile.id} className="flex">
                         <button
                           type="button"
                           aria-label={tile.ariaLabel ?? tile.label}
@@ -229,6 +231,7 @@ export default function AppShell({
                         >
                           <img src={tile.iconSrc} alt="" width={48} height={48} className="h-12 w-12 rounded-xl bg-peach-100" />
                           <span className="line-clamp-2 text-xs font-semibold leading-tight">{tile.label}</span>
+                          {tile.tagline && <span className="text-[11px] leading-tight text-bark/70">{tile.tagline}</span>}
                         </button>
                       </li>
                     ))}

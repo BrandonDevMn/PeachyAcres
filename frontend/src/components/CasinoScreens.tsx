@@ -4,12 +4,12 @@ import type { InventoryItem } from "@shared/items";
 import type { BlackjackHand, Card, PlayerStats, SlotSymbol } from "@shared/types";
 import { dealBlackjack, getBlackjack, moveBlackjack, spinSlots } from "../api";
 import { LOLA, PLAY_ENERGY, PLAY_GOLD, pick } from "../casino";
-import { itemIcon, menuIcon } from "../icons";
+import { itemIcon, menuIcon, personIcon } from "../icons";
 import type { Page } from "../menus";
 import MenuItemRow from "./MenuItemRow";
 import type { Toast } from "./Toasts";
 
-// Lola McLucky's casino, docs/design/casino.md: her page, Slots and Blackjack. The server
+// Lola Stakes's casino, docs/design/casino.md: her page, Slots and Blackjack. The server
 // rolls, deals and pays; these screens show it in Lola's words.
 
 const calm = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -43,10 +43,18 @@ export function LolaScreen({ onGo }: { onGo: (page: Page) => void }) {
   const [greeting] = useState(() => pick(LOLA.greetings));
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-sm">
-        <img src={menuIcon("casino")} alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-xl bg-peach-100" />
-        <p data-testid="lola-greeting" className="font-rounded text-lg font-bold">
-          “{greeting}”
+      {/* TOWNUI-2: the person first, as in every shop. */}
+      <div className="flex flex-col gap-3 rounded-2xl bg-card p-3 shadow-sm">
+        <div className="flex items-center gap-3">
+          <img src={personIcon("lola")} alt={LOLA.name} width={112} height={112} className="h-28 w-28 shrink-0 rounded-2xl bg-peach-100" />
+          <div className="min-w-0">
+            <p className="font-rounded text-xl font-bold">{LOLA.name}</p>
+            <p className="text-sm text-bark/80">{LOLA.menuLine}</p>
+          </div>
+        </div>
+        <p data-testid="lola-greeting" className="relative rounded-2xl bg-peach-100 p-3 font-semibold">
+          <span aria-hidden="true" className="absolute -top-1.5 left-12 h-3 w-3 rotate-45 bg-peach-100" />
+          {greeting}
         </p>
       </div>
       <ul aria-label="Games" className="flex flex-col gap-2">

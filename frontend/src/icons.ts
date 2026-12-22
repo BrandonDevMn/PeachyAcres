@@ -64,7 +64,7 @@ export type StatIcon = (typeof STAT_ICONS)[number];
 export const GAME_ICONS = ["moon", "blessing"] as const;
 export type GameIcon = (typeof GAME_ICONS)[number];
 
-/** People of Peachyville: Gill McReel, docs/design/town.md. */
+/** People of Peachyville: Gill Netter, docs/design/town.md. */
 export const PEOPLE_ICONS = ["gill", "rocky", "petunia", "timber", "marnie", "bonnie", "walter", "daisy", "lola"] as const;
 export type PersonIcon = (typeof PEOPLE_ICONS)[number];
 

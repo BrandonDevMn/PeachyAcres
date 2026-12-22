@@ -6,7 +6,7 @@ import { BONNIE, endsText } from "../community";
 import { characterIcon, itemIcon, personIcon } from "../icons";
 import QuantityPicker from "./QuantityPicker";
 
-// The Community Center and Bonnie McTogether, docs/design/community.md. Top to bottom:
+// The Community Center and Bonnie Fyde, docs/design/community.md. Top to bottom:
 // her line, this week's goal with a progress bar, Give, the top 3 plus your place, the countdown.
 // The server decides everything; this shows it.
 

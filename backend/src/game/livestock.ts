@@ -5,7 +5,7 @@ import { balance } from "../shared/balance";
 
 // Livestock, docs/design/animals.md. Pure: no I/O. The numbers are balance.animals.
 
-/** A cow costs 250 Gold at Daisy McMoo's. */
+/** A cow costs 250 Gold at Daisy Grazer's. */
 export const COW_PRICE = balance.animals.cowPrice;
 /** Filling a trough takes 1 feed and 1 energy; milking a cow takes 1 energy. */
 export const FILL_FEED = balance.animals.troughFeed;

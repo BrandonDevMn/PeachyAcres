@@ -84,7 +84,7 @@ export default function MailboxScreen({
               >
                 <img src={itemIcon("letter")} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl bg-peach-100" />
                 <span className="flex-1">
-                  <span className="block font-semibold">From Bonnie McTogether</span>
+                  <span className="block font-semibold">From Bonnie Fyde</span>
                   <span className="block text-sm text-bark/70">{itemName(letter.itemId)}</span>
                 </span>
               </button>

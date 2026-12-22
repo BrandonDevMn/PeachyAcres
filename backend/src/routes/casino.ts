@@ -9,7 +9,7 @@ import { apiError } from "../http/errors";
 import type { BlackjackHand, BlackjackPlayResponse, BlackjackResponse, Card, SpinResponse } from "../shared/types";
 import { statColumns } from "./energy-action";
 
-// Lola McLucky's casino, docs/design/casino.md. Mounted at /api/v1/me/casino.
+// Lola Stakes's casino, docs/design/casino.md. Mounted at /api/v1/me/casino.
 //
 // A play's cost (2 Gold, 5 energy) and its Gold back are one D1 batch. The first statement takes
 // the energy and writes this request's mark on the character, only if the energy and the Gold are

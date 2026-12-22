@@ -344,7 +344,7 @@ describe("BATTLEUI-3, COMBAT-5: the Sword", () => {
     );
     screenFor();
     await waitFor(() => expect(screen.getByRole("button", { name: "Attack" })).toBeDisabled());
-    expect(screen.getByRole("button", { name: "Attack" })).toHaveAccessibleDescription("You need a sword. Marnie McKeepsake gives your first one free. You can still run.");
+    expect(screen.getByRole("button", { name: "Attack" })).toHaveAccessibleDescription("You need a sword. Marnie Trinkett gives your first one free. You can still run.");
     await userEvent.click(screen.getByRole("button", { name: "Run" }));
     await screen.findByTestId("battle-end");
     expect(ran).toBe(true);
@@ -366,7 +366,7 @@ describe("BATTLEUI-3, COMBAT-5: the Sword", () => {
   });
 
   it("Marnie's line after the Sword", async () => {
-    const { MARNIE_MCKEEPSAKE } = await import("../src/merchants");
-    expect(MARNIE_MCKEEPSAKE.thanks).toBe("Every adventurer needs one! Bring me back a story.");
+    const { MARNIE_TRINKETT } = await import("../src/merchants");
+    expect(MARNIE_TRINKETT.thanks).toBe("Every adventurer needs one! Bring me back a story.");
   });
 });

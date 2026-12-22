@@ -8,7 +8,7 @@ import { dogBedIcon, itemIcon, menuIcon, personIcon } from "../icons";
 import ConfirmDialog from "./ConfirmDialog";
 import type { Toast } from "./Toasts";
 
-// Walter McHammer builds barns (docs/design/animals.md), coops (050-chicken-
+// Walter Wall builds barns (docs/design/animals.md), coops (050-chicken-
 // coops.md) and dog beds (056-cavaliers.md): his line, then the next of each with what it costs and
 // what you have; Build asks first. The server decides everything.
 

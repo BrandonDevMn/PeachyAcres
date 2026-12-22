@@ -63,7 +63,7 @@ describe("ANIMAL-4: chickens", () => {
 
   it("no coop, full coops, too little Gold", async () => {
     const none = await farmer({ coops: 0, barns: 1, items: { gold: 500 } });
-    expect((await json(await call(appWith(), "POST", "/api/v1/me/chickens", none.cookie))).error).toEqual({ code: "no_coop", message: "Build a coop first. Walter McHammer builds them." });
+    expect((await json(await call(appWith(), "POST", "/api/v1/me/chickens", none.cookie))).error).toEqual({ code: "no_coop", message: "Build a coop first. Walter Wall builds them." });
     const full = await farmer({ items: { gold: 500 } });
     for (const nest of [1, 2, 3, 4]) await hen(full.farmId, 1, nest);
     expect((await json(await call(appWith(), "POST", "/api/v1/me/chickens", full.cookie))).error).toEqual({ code: "coops_full", message: "Your coops are full." });

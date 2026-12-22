@@ -1,6 +1,6 @@
 import type { PersonIcon } from "./icons";
 
-// The town's buyers as the app shows them: Gill McReel (docs/design/town.md) and Rocky McPebble (docs/design/town.md).
+// The town's buyers as the app shows them: Gill Netter (docs/design/town.md) and Rocky Rhodes (docs/design/town.md).
 // Their prices come from the server; these are their words.
 
 export interface Merchant {
@@ -21,9 +21,9 @@ export interface Merchant {
   winturr?: string;
 }
 
-export const GILL_MCREEL: Merchant = {
+export const GILL_NETTER: Merchant = {
   id: "gill",
-  name: "Gill McReel",
+  name: "Gill Netter",
   portrait: "gill",
   tagline: "Buys anything with fins",
   greetings: [
@@ -38,9 +38,9 @@ export const GILL_MCREEL: Merchant = {
   thanks: "There you go! Now go hook 'em.",
 };
 
-export const ROCKY_MCPEBBLE: Merchant = {
+export const ROCKY_RHODES: Merchant = {
   id: "rocky",
-  name: "Rocky McPebble",
+  name: "Rocky Rhodes",
   portrait: "rocky",
   tagline: "Buys stone and jewels",
   greetings: [
@@ -55,9 +55,9 @@ export const ROCKY_MCPEBBLE: Merchant = {
   thanks: "A fine pick! Be gentle with the rocks.",
 };
 
-export const PETUNIA_MCSPROUT: Merchant = {
+export const PETUNIA_POTTS: Merchant = {
   id: "petunia",
-  name: "Petunia McSprout",
+  name: "Petunia Potts",
   portrait: "petunia",
   tagline: "Sells seeds, buys crops",
   greetings: [
@@ -73,10 +73,10 @@ export const PETUNIA_MCSPROUT: Merchant = {
   winturr: "Winter. Ugh. Don't get me started. Come back in Spring!",
 };
 
-// Timber McStump, docs/design/town.md. Greetings and lines: drafts the user kept.
-export const TIMBER_MCSTUMP: Merchant = {
+// Timber Woods, docs/design/town.md. Greetings and lines: drafts the user kept.
+export const TIMBER_WOODS: Merchant = {
   id: "timber",
-  name: "Timber McStump",
+  name: "Timber Woods",
   portrait: "timber",
   tagline: "Buys wood and woodland finds",
   greetings: [
@@ -91,10 +91,10 @@ export const TIMBER_MCSTUMP: Merchant = {
   thanks: "There you go! Swing from the hips.",
 };
 
-// Marnie McKeepsake, docs/design/town.md. Her words are the user's CONTENT.json.
-export const MARNIE_MCKEEPSAKE: Merchant = {
+// Marnie Trinkett, docs/design/town.md. Her words are the user's CONTENT.json.
+export const MARNIE_TRINKETT: Merchant = {
   id: "marnie",
-  name: "Marnie McKeepsake",
+  name: "Marnie Trinkett",
   portrait: "marnie",
   tagline: "Buys battle keepsakes",
   greetings: [
@@ -110,11 +110,11 @@ export const MARNIE_MCKEEPSAKE: Merchant = {
   thanks: "Every adventurer needs one! Bring me back a story.",
 };
 
-// Daisy McMoo, docs/design/animals.md. Every line is the user's (2026-12-19). Her cows are
+// Daisy Grazer, docs/design/animals.md. Every line is the user's (2026-12-19). Her cows are
 // sold on her page by CowShop, below this shop.
-export const DAISY_MCMOO: Merchant = {
+export const DAISY_GRAZER: Merchant = {
   id: "daisy",
-  name: "Daisy McMoo",
+  name: "Daisy Grazer",
   portrait: "daisy",
   tagline: "Sells cows, buys milk",
   greetings: [

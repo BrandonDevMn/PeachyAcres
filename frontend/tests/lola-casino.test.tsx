@@ -54,20 +54,22 @@ describe("TOWN-1, CASINO-8: Lola in Town", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     const tile = (await townTiles())[8]!;
-    expect(tile).toHaveAccessibleName("Lola McLucky");
+    expect(tile).toHaveAccessibleName("The Lucky Peach, Casino");
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/person-lola.png");
     await userEvent.click(tile);
     const bar = screen.getByRole("banner");
-    expect(within(bar).getByRole("heading", { name: "Lola McLucky" })).toBeInTheDocument();
+    expect(within(bar).getByRole("heading", { name: "The Lucky Peach" })).toBeInTheDocument();
+    expect(screen.getByText("Lola Stakes")).toBeInTheDocument(); // TOWNUI-2: the person's card
+    expect(screen.getByRole("img", { name: "Lola Stakes" })).toHaveAttribute("src", "/icons/person-lola.png");
     expect(screen.getByTestId("lola-greeting")).toHaveTextContent("Warm seat, fresh deck?");
     const games = within(screen.getByRole("list", { name: "Games" })).getAllByRole("button");
     expect(games.map((g) => g.textContent)).toEqual(["Slots2 Gold · 5 energy a spin›", "Blackjack2 Gold · 5 energy a hand›"]);
     await userEvent.click(games[1]!);
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Blackjack" })).toBeInTheDocument();
-    await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to Lola McLucky" }));
+    await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to The Lucky Peach" }));
     await userEvent.click(screen.getByRole("button", { name: /Slots/ }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Slots" })).toBeInTheDocument();
-    await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to Lola McLucky" }));
+    await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to The Lucky Peach" }));
     expect(within(screen.getByRole("banner")).queryByRole("button")).not.toBeInTheDocument(); // SHELL-6
   });
 

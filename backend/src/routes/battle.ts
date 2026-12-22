@@ -29,7 +29,7 @@ interface BattleRow {
 }
 
 export const IN_BATTLE = "You're in a battle! Finish it first.";
-export const NO_SWORD = "You need a sword. Marnie McKeepsake gives your first one free.";
+export const NO_SWORD = "You need a sword. Marnie Trinkett gives your first one free.";
 
 const toBattle = (row: BattleRow): Battle => ({
   id: row.id,

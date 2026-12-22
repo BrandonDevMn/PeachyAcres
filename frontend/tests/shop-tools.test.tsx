@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import MerchantScreen from "../src/components/MerchantScreen";
-import { DAISY_MCMOO, GILL_MCREEL, ROCKY_MCPEBBLE } from "../src/merchants";
+import { DAISY_GRAZER, GILL_NETTER, ROCKY_RHODES } from "../src/merchants";
 
 // Covers docs/design/town.md (browser side). AC-4 and AC-5 are in
 // backend/tests/routes/shop-tools.test.ts.
@@ -37,8 +37,8 @@ const forSale = async () => within(await screen.findByRole("list", { name: "For 
 
 describe("TOWNUI-3: For sale, above the Gold line", () => {
   it.each([
-    [GILL_MCREEL, "fishing-pole", "Wooden Fishing pole"],
-    [ROCKY_MCPEBBLE, "pickaxe", "Wooden Pickaxe"],
+    [GILL_NETTER, "fishing-pole", "Wooden Fishing pole"],
+    [ROCKY_RHODES, "pickaxe", "Wooden Pickaxe"],
   ] as const)("%s sells a starter %s", async (merchant, itemId, name) => {
     fakeServer(merchant.id, { items: [{ itemId: "gold", quantity: 10 }], stock: [{ itemId, price: 0 }] });
     render(<MerchantScreen merchant={merchant} onOffline={() => {}} />);
@@ -52,8 +52,8 @@ describe("TOWNUI-3: For sale, above the Gold line", () => {
 
   it("an older server without stock shows no Buy section", async () => {
     fakeServer("gill", { items: [] });
-    render(<MerchantScreen merchant={GILL_MCREEL} onOffline={() => {}} />);
-    await screen.findByText(GILL_MCREEL.empty);
+    render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} />);
+    await screen.findByText(GILL_NETTER.empty);
     expect(screen.queryByRole("heading", { name: "Buy" })).not.toBeInTheDocument();
   });
 });
@@ -61,7 +61,7 @@ describe("TOWNUI-3: For sale, above the Gold line", () => {
 describe("TOWN-4, TOWNUI-4: taking one free", () => {
   it("adds it, says the thank-you line, and the row turns into You have one", async () => {
     const server = fakeServer("rocky", { items: [{ itemId: "gold", quantity: 10 }], stock: [{ itemId: "pickaxe", price: 0 }] });
-    render(<MerchantScreen merchant={ROCKY_MCPEBBLE} onOffline={() => {}} />);
+    render(<MerchantScreen merchant={ROCKY_RHODES} onOffline={() => {}} />);
     const [row] = await forSale();
     const button = within(row!).getByRole("button", { name: "Take one (free)" });
     expect(button.className).toContain("min-h-11");
@@ -74,7 +74,7 @@ describe("TOWN-4, TOWNUI-4: taking one free", () => {
 
   it("Gill's thank-you line", async () => {
     fakeServer("gill", { items: [], stock: [{ itemId: "fishing-pole", price: 0 }] });
-    render(<MerchantScreen merchant={GILL_MCREEL} onOffline={() => {}} />);
+    render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} />);
     await userEvent.click(within((await forSale())[0]!).getByRole("button"));
     await waitFor(() => expect(screen.getByTestId("merchant-says")).toHaveTextContent("There you go! Now go hook 'em."));
   });
@@ -83,7 +83,7 @@ describe("TOWN-4, TOWNUI-4: taking one free", () => {
 describe("TOWN-4, TOWNUI-4: you already have one", () => {
   it("You have one, no button", async () => {
     fakeServer("gill", { items: [{ itemId: "fishing-pole", quantity: 1 }], stock: [{ itemId: "fishing-pole", price: 0 }] });
-    render(<MerchantScreen merchant={GILL_MCREEL} onOffline={() => {}} />);
+    render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} />);
     const [row] = await forSale();
     expect(row).toHaveTextContent("You have one");
     expect(within(row!).queryByRole("button")).not.toBeInTheDocument();
@@ -91,7 +91,7 @@ describe("TOWN-4, TOWNUI-4: you already have one", () => {
 
   it("a 409 (taken on another device) refreshes the row", async () => {
     fakeServer("gill", { items: [], stock: [{ itemId: "fishing-pole", price: 0 }], refuse: true });
-    render(<MerchantScreen merchant={GILL_MCREEL} onOffline={() => {}} />);
+    render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} />);
     await userEvent.click(within((await forSale())[0]!).getByRole("button"));
     await waitFor(async () => expect((await forSale())[0]).toHaveTextContent("You have one"));
     expect(screen.getByTestId("merchant-says")).not.toHaveTextContent("There you go");
@@ -100,11 +100,11 @@ describe("TOWN-4, TOWNUI-4: you already have one", () => {
   it("a failed take shows the offline screen; a priced item (later) shows its price", async () => {
     const offline = vi.fn();
     fakeServer("gill", { items: [], stock: [{ itemId: "fishing-pole", price: 0 }], fail: true });
-    render(<MerchantScreen merchant={GILL_MCREEL} onOffline={offline} />);
+    render(<MerchantScreen merchant={GILL_NETTER} onOffline={offline} />);
     await userEvent.click(within((await forSale())[0]!).getByRole("button"));
     await waitFor(() => expect(offline).toHaveBeenCalled());
     fakeServer("daisy", { items: [], stock: [{ itemId: "feed", price: 25 }] });
-    render(<MerchantScreen merchant={DAISY_MCMOO} onOffline={() => {}} />);
+    render(<MerchantScreen merchant={DAISY_GRAZER} onOffline={() => {}} />);
     // docs/design/town.md and 033: priced items have − / + and a total, greyed out without the Gold.
     expect(await screen.findByRole("button", { name: "Buy 1 for 25 Gold" })).toBeDisabled();
   });
@@ -120,7 +120,7 @@ describe("TOWN-7, TOWNUI-4: better tools", () => {
   it("one button each: off when it costs too much, You have one when owned, no choosing how many", async () => {
     const server = fakeServer("rocky", { items: [{ itemId: "gold", quantity: 120 }, { itemId: "pickaxe", quantity: 1 }], stock });
     const onToast = vi.fn();
-    render(<MerchantScreen merchant={ROCKY_MCPEBBLE} onOffline={() => {}} onToast={onToast} />);
+    render(<MerchantScreen merchant={ROCKY_RHODES} onOffline={() => {}} onToast={onToast} />);
     const [wooden, stone, iron] = await forSale();
     expect(wooden).toHaveTextContent("You have one");
     expect(stone).toHaveTextContent("Stone Pickaxe");
@@ -135,7 +135,7 @@ describe("TOWN-7, TOWNUI-4: better tools", () => {
     await userEvent.click(buy);
     await waitFor(() => expect(stone).toHaveTextContent("You have one"));
     expect(server.buys).toEqual([{ itemId: "stone-pickaxe", quantity: 1 }]);
-    expect(screen.getByTestId("merchant-says")).toHaveTextContent(ROCKY_MCPEBBLE.thanks);
+    expect(screen.getByTestId("merchant-says")).toHaveTextContent(ROCKY_RHODES.thanks);
     expect(onToast).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining("Gold") }));
   });
 });

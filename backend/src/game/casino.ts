@@ -2,7 +2,7 @@ import { balance } from "../shared/balance";
 import type { RandomInt } from "./character";
 import type { Card, CardRank, CardSuit, SlotSymbol } from "../shared/types";
 
-// Lola McLucky's casino, docs/design/casino.md. Pure: no I/O. Every number is the user's
+// Lola Stakes's casino, docs/design/casino.md. Pure: no I/O. Every number is the user's
 // (2026-12-19).
 
 /** Rule 1: what a play costs. */

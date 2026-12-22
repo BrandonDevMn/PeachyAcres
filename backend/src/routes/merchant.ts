@@ -13,8 +13,8 @@ import { apiError } from "../http/errors";
 import type { ItemId } from "../shared/items";
 import type { MerchantResponse, PurchaseResponse, SaleResponse } from "../shared/types";
 
-// The town's merchants: Gill McReel (docs/design/town.md) at /api/v1/me/gill, Rocky McPebble (docs/design/town.md) at
-// /api/v1/me/rocky and Petunia McSprout (docs/design/town.md) at /api/v1/me/petunia, behind the session check.
+// The town's merchants: Gill Netter (docs/design/town.md) at /api/v1/me/gill, Rocky Rhodes (docs/design/town.md) at
+// /api/v1/me/rocky and Petunia Potts (docs/design/town.md) at /api/v1/me/petunia, behind the session check.
 
 /** The player's month, for what is in stock (Sprong before a character exists). */
 async function monthOf(c: Context<AuthEnv>) {

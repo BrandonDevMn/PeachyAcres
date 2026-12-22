@@ -6,7 +6,7 @@ import { townTiles } from "./helpers/nav";
 import MerchantScreen from "../src/components/MerchantScreen";
 import { ALL_ICONS } from "../src/icons";
 import { TOWN_BIOS } from "../src/menus";
-import { ROCKY_MCPEBBLE } from "../src/merchants";
+import { ROCKY_RHODES } from "../src/merchants";
 
 // Covers docs/design/town.md (browser side). AC-3 and AC-4 are
 // in backend/tests/routes/rocky-mcpebble.test.ts; AC-5 in player-isolation.test.ts.
@@ -52,10 +52,10 @@ describe("TOWN-1: Rocky in Town", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     const rows = await townTiles();
-    expect(rows.map((r) => r.getAttribute("aria-label"))).toEqual(["Gill McReel", "Rocky McPebble", "Petunia McSprout", "Timber McStump", "Marnie McKeepsake", "Bonnie McTogether", "Walter McHammer", "Daisy McMoo", "Lola McLucky", "News Board"]); // Lola: docs/design/casino.md; Petunia: docs/design/town.md; Timber: docs/design/town.md; Marnie: docs/design/town.md; Bonnie: docs/design/community.md; Walter: docs/design/animals.md; Daisy: docs/design/animals.md; News Board: docs/design/time.md
+    expect(rows.map((r) => r.getAttribute("aria-label"))).toEqual(["Off the Hook, Fishmonger", "Rock Bottom, Rocks & jewels", "Seed You Later, Seeds & crops", "Knock on Wood, Lumber yard", "Bone to Pick, Monster keepsakes", "All Together Now, Community center", "Nailed It, Carpenter", "The Moo-tique, Farm animals", "The Lucky Peach, Casino", "News Board, Monthly blessing"]); // Lola: docs/design/casino.md; Petunia: docs/design/town.md; Timber: docs/design/town.md; Marnie: docs/design/town.md; Bonnie: docs/design/community.md; Walter: docs/design/animals.md; Daisy: docs/design/animals.md; News Board: docs/design/time.md
     expect(rows[1]!.querySelector("img")?.getAttribute("src")).toBe("/icons/person-rocky.png");
     await userEvent.click(rows[1]!);
-    expect(within(bar()).getByRole("heading", { name: "Rocky McPebble" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Rock Bottom" })).toBeInTheDocument();
     expect(TOWN_BIOS.rocky).toContain("a pet pebble named Gerald");
     expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
     expect(await screen.findByText("No rocks? Gerald is disappointed. Come back with something shiny!")).toBeInTheDocument();
@@ -65,9 +65,9 @@ describe("TOWN-1: Rocky in Town", () => {
 describe("TOWN-6: what Rocky says", () => {
   it.each([0, 1, 2, 3])("greeting %s", async (i) => {
     fakeServer([]);
-    render(<MerchantScreen merchant={ROCKY_MCPEBBLE} onOffline={() => {}} random={() => i / 4 + 0.01} />);
-    expect(screen.getByTestId("merchant-says")).toHaveTextContent(ROCKY_MCPEBBLE.greetings[i]!);
-    await screen.findByText(ROCKY_MCPEBBLE.empty);
+    render(<MerchantScreen merchant={ROCKY_RHODES} onOffline={() => {}} random={() => i / 4 + 0.01} />);
+    expect(screen.getByTestId("merchant-says")).toHaveTextContent(ROCKY_RHODES.greetings[i]!);
+    await screen.findByText(ROCKY_RHODES.empty);
   });
 
   it("sells stone and jewels, then says his catchphrase", async () => {
@@ -78,7 +78,7 @@ describe("TOWN-6: what Rocky says", () => {
       { itemId: "frost-sapphire", quantity: 1 },
     ]);
     const onToast = vi.fn();
-    render(<MerchantScreen merchant={ROCKY_MCPEBBLE} onOffline={() => {}} onToast={onToast} />);
+    render(<MerchantScreen merchant={ROCKY_RHODES} onOffline={() => {}} onToast={onToast} />);
     const rows = within(await screen.findByRole("list", { name: "Your rocks" })).getAllByRole("listitem");
     expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Stone ×3", "Frost Sapphire ×1"]);
     await userEvent.click(within(rows[1]!).getByRole("button", { name: "Sell 1 for 50 Gold" }));

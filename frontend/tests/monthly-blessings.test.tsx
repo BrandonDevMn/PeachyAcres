@@ -36,7 +36,7 @@ describe("TIME-10: the News Board inside Town", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     const row = (await townTiles()).at(-1)!;
-    expect(row).toHaveAccessibleName("News Board");
+    expect(row).toHaveAccessibleName("News Board, Monthly blessing");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-news-board.png");
     await userEvent.click(row);
 

@@ -169,9 +169,17 @@ describe("SHELL-14: the launcher", () => {
     const tiles = (name: string) => within(within(l).getByRole("region", { name })).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
     expect(tiles("Activities")).toEqual(["Go fishing", "Go mining", "Go foraging"]);
     expect(tiles("Your farm")).toEqual(["Farm", "Plots", "Barns", "Coops", "Dogs", "Sleep", "Mail"]);
-    expect(tiles("Town")).toEqual(["Gill McReel", "Rocky McPebble", "Petunia McSprout", "Timber McStump", "Marnie McKeepsake", "Bonnie McTogether", "Walter McHammer", "Daisy McMoo", "Lola McLucky", "News Board"]);
+    expect(tiles("Town")).toEqual(["Off the Hook, Fishmonger", "Rock Bottom, Rocks & jewels", "Seed You Later, Seeds & crops", "Knock on Wood, Lumber yard", "Bone to Pick, Monster keepsakes", "All Together Now, Community center", "Nailed It, Carpenter", "The Moo-tique, Farm animals", "The Lucky Peach, Casino", "News Board, Monthly blessing"]);
     expect(tiles("You")).toEqual(["Profile", "Settings", "Bag", "Welcome"]);
     expect(within(l).getAllByRole("list")[0]!.className).toContain("grid-cols-3");
+  });
+
+  it("TOWN-1: a Town tile shows the place and its little text, and tiles in a row are the same height", async () => {
+    await atStart();
+    await userEvent.click(openButton());
+    const tile = within(launcher()).getByRole("button", { name: "Nailed It, Carpenter" });
+    expect([...tile.querySelectorAll("span")].map((s) => s.textContent)).toEqual(["Nailed It", "Carpenter"]);
+    expect(tile.parentElement!.className).toContain("flex"); // the tile stretches to its row
   });
 
   it("tiles use pictures the game already has: this season's places, the farm, the peach icon", async () => {
@@ -183,7 +191,7 @@ describe("SHELL-14: the launcher", () => {
     expect(src("Go foraging")).toBe("/icons/menu-shiverpine-forest.png");
     expect(src("Farm")).toBe("/icons/farm-cottage.png");
     expect(src("Plots")).toBe("/icons/field-soil.png");
-    expect(src("Gill McReel")).toBe("/icons/person-gill.png");
+    expect(src("Off the Hook, Fishmonger")).toBe("/icons/person-gill.png");
     expect(src("Welcome")).toBe("/icon-192.png");
   });
 
@@ -219,7 +227,7 @@ describe("SHELL-14: the launcher", () => {
     ["Coops", "Coops"],
     ["Dogs", "Dogs"],
     ["Mail", "Mailbox"],
-    ["Lola McLucky", "Lola McLucky"],
+    ["The Lucky Peach, Casino", "The Lucky Peach"],
     ["Profile", "Profile"],
     ["Settings", "Settings"],
     ["Bag", "Bag"],

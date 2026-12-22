@@ -1,8 +1,8 @@
-// Walter McHammer, docs/design/animals.md. Every line is the user's (2026-12-19);
+// Walter Wall, docs/design/animals.md. Every line is the user's (2026-12-19);
 // change the spec before changing the wording.
 
 export const WALTER_SAYS = {
-  name: "Walter McHammer",
+  name: "Walter Wall",
   menuLine: "Builds barns for your farm",
   greetings: ["Well, knock on wood! Look who's here!", "Fancy a barn? I've got just the boards for it.", "Measure twice, build once, tea whenever!"],
   built: "Nailed it! Your new barn is ready. I've already wished it good luck!",

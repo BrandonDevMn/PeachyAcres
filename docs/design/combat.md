@@ -34,7 +34,7 @@ playful, never gory. Never on the farm, and never from sleeping or shops.
   action. The server rolls, applies and saves the whole turn in one write (conditioned on the
   battle's turn and status): the same request twice gets the first answer again; an old turn
   number gets 409 `stale_turn` with the battle as it is; of two turns at once, one wins.
-- **COMBAT-5** Attack needs a Sword (else 409 `no_sword`, "You need a sword. Marnie McKeepsake
+- **COMBAT-5** Attack needs a Sword (else 409 `no_sword`, "You need a sword. Marnie Trinkett
   gives your first one free.", no turn used). It deals a d`attackDie` + `attackBonus`. If the enemy
   still has health, it hits back for a d`enemyHitDie`.
 - **COMBAT-6** Run escapes on a d100 at the Combat skill's chance (SKILL-4), with no drop. Otherwise

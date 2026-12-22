@@ -102,7 +102,7 @@ describe("ANIMAL-4, ANIMAL-10, ANIMAL-12: Daisy sells chickens", () => {
   it("no coop, full coops: greyed with why", async () => {
     server({ items: [{ itemId: "gold", quantity: 500 }] });
     const a = render(<CowShop kind={CHICKENS} onOffline={() => {}} />);
-    expect(await a.findByTestId("chicken-says")).toHaveTextContent("Build a coop first. Walter McHammer builds them.");
+    expect(await a.findByTestId("chicken-says")).toHaveTextContent("Build a coop first. Walter Wall builds them.");
     a.unmount();
     server({ coops: [coop(1, [hen("a", "Aaa"), hen("b", "Bbb"), hen("c", "Ccc"), hen("d", "Ddd")])], items: [{ itemId: "gold", quantity: 500 }] });
     render(<CowShop kind={CHICKENS} onOffline={() => {}} />);
@@ -117,7 +117,7 @@ describe("ANIMAL-4, ANIMAL-10, ANIMAL-12: Daisy sells chickens", () => {
     );
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
-    await openPlace("Daisy McMoo");
+    await openPlace("The Moo-tique, Farm animals");
     expect(await screen.findByRole("heading", { name: "Cows" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Chickens" })).toBeInTheDocument();
   });

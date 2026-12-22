@@ -31,7 +31,7 @@ import { DogShop, DogsScreen } from "./components/DogScreens";
 import { dogsMenuIcon } from "./dogs";
 import type { DogCoat } from "@shared/types";
 import { fishingAt, foragingAt, miningAt } from "./activities";
-import { GILL_MCREEL, MARNIE_MCKEEPSAKE, PETUNIA_MCSPROUT, ROCKY_MCPEBBLE, TIMBER_MCSTUMP, DAISY_MCMOO } from "./merchants";
+import { GILL_NETTER, MARNIE_TRINKETT, PETUNIA_POTTS, ROCKY_RHODES, TIMBER_WOODS, DAISY_GRAZER } from "./merchants";
 import { woodlandFor } from "@shared/woodlands";
 import { tunnelFor } from "@shared/tunnels";
 import Toasts, { type Toast } from "./components/Toasts";
@@ -394,7 +394,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     {
       // TOWN-1: the town's order, then the News Board.
       title: "Town",
-      tiles: TOWN.map((t) => ({ id: t, label: PAGES[t].name, iconSrc: PAGES[t].iconSrc, onClick: () => jump(t) })),
+      tiles: TOWN.map((t) => ({ id: t, label: PAGES[t].name, tagline: PAGES[t].tagline, ariaLabel: `${PAGES[t].name}, ${PAGES[t].tagline}`, iconSrc: PAGES[t].iconSrc, onClick: () => jump(t) })),
     },
     {
       title: "You",
@@ -688,7 +688,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             <>
               <MerchantScreen
                 key={page}
-                merchant={{ gill: GILL_MCREEL, rocky: ROCKY_MCPEBBLE, petunia: PETUNIA_MCSPROUT, timber: TIMBER_MCSTUMP, marnie: MARNIE_MCKEEPSAKE, daisy: DAISY_MCMOO }[page]}
+                merchant={{ gill: GILL_NETTER, rocky: ROCKY_RHODES, petunia: PETUNIA_POTTS, timber: TIMBER_WOODS, marnie: MARNIE_TRINKETT, daisy: DAISY_GRAZER }[page]}
                 month={player!.date?.month}
                 onItems={showItems}
                 onOffline={goOffline}

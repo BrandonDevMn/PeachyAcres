@@ -194,7 +194,7 @@ export default function BattleScreen({
 
       {!over && hasSword === false && (
         <p id="no-sword" className="text-center text-sm text-bark/80">
-          You need a sword. Marnie McKeepsake gives your first one free. You can still run.
+          You need a sword. Marnie Trinkett gives your first one free. You can still run.
         </p>
       )}
 

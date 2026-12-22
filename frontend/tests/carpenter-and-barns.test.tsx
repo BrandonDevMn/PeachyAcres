@@ -58,17 +58,18 @@ function server(fake: Fake = {}) {
 
 const ENOUGH = { "oak-wood": 150, stone: 100, gold: 120 };
 
-describe("ANIMAL-1, ANIMAL-10: Walter McHammer", () => {
+describe("ANIMAL-1, ANIMAL-10: Walter Wall", () => {
   it("a town tile after Bonnie; his page, bio and art", async () => {
     server({ items: ENOUGH });
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
     const tile = (await townTiles())[6]!;
-    expect(tile).toHaveAccessibleName("Walter McHammer");
+    expect(tile).toHaveAccessibleName("Nailed It, Carpenter");
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/person-walter.png");
     await userEvent.click(tile);
     const bar = screen.getByRole("banner");
-    expect(within(bar).getByRole("heading", { name: "Walter McHammer" })).toBeInTheDocument();
+    expect(within(bar).getByRole("heading", { name: "Nailed It" })).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: "Walter Wall" })).toBeInTheDocument(); // TOWNUI-2: the person on the card
     expect(WALTER_SAYS.greetings).toContain((await screen.findByTestId("walter-says")).textContent);
     expect(TOWN_BIOS.walter).toContain("eleven years");
     expect(ALL_ICONS).toEqual(expect.arrayContaining(["person-walter", "menu-barns", "barn-stall", "barn-trough"]));

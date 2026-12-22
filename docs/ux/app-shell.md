@@ -47,10 +47,11 @@ Easy to play one-handed: open the launcher, tap a place, act.
   the launcher: a full-screen overlay above the footer, read as "Places". The button reads "Open
   places" / "Close places"; tapping it again closes the launcher, as does Escape. The page behind
   keeps its state. Tapping a tile goes there and closes the launcher. Tiles are 3 per row: the
-  picture over the name. Four sections with headings, in this order:
+  picture over the name. Town tiles add a little text under it (TOWN-1) and are read as "Nailed It,
+  Carpenter". Tiles in a row are the same height. Four sections with headings, in this order:
   - **Activities:** Go fishing, Go mining, Go foraging (each opens this season's place);
   - **Your farm:** Farm, Plots, Barns, Coops, Dogs, Sleep (its own page, SLEEPUI-1), Mail;
-  - **Town:** the townspeople in the town's order (TOWN-1), then the News Board;
+  - **Town:** the places in the town's order (TOWN-1), then the News Board;
   - **You:** Profile, Settings, Bag, Welcome, then Admin for admins only (ADMIN-2).
   Every tile reuses an existing picture: this season's place for the activities, the farm's own
   picture for Farm, the soil for Plots, the first dog's coat for Dogs, each person's portrait, the

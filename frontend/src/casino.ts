@@ -1,9 +1,9 @@
-// Lola McLucky's words, docs/design/casino.md: the user's CHARACTER.md, verbatim.
+// Lola Stakes's words, docs/design/casino.md: the user's CHARACTER.md, verbatim.
 
 export const LOLA = {
-  name: "Lola McLucky",
+  name: "Lola Stakes",
   menuLine: "Runs the cozy casino",
-  bio: "Lola McLucky runs Peachyville's pocket-sized casino, where the lamps are warm, the cards are clean, and nobody is allowed to glare at the dice. She remembers every neighbor's favorite snack but routinely forgets where she put the key to the till. Lola claims luck is just good manners with sparkles on it. Secretly, she turns every chair one inch clockwise before opening because she is convinced the building prefers it that way.",
+  bio: "Lola Stakes runs Peachyville's pocket-sized casino, where the lamps are warm, the cards are clean, and nobody is allowed to glare at the dice. She remembers every neighbor's favorite snack but routinely forgets where she put the key to the till. Lola claims luck is just good manners with sparkles on it. Secretly, she turns every chair one inch clockwise before opening because she is convinced the building prefers it that way.",
   greetings: ["Come in! Luck wiped its feet.", "Warm seat, fresh deck?", "Feeling lucky—or just cozy?"],
   slots: {
     win: ["Three Gold! The reels approve.", "Jingle, jangle—nicely done!", "A tiny jackpot for a big grin!"],

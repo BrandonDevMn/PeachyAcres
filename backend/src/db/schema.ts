@@ -289,7 +289,7 @@ export const skills = sqliteTable(
   (t) => [primaryKey({ columns: [t.farmId, t.skill] })],
 );
 
-// Lola McLucky's casino, docs/design/casino.md and migrations/0019_blackjack.sql. Cards are
+// Lola Stakes's casino, docs/design/casino.md and migrations/0019_blackjack.sql. Cards are
 // JSON; at most one active hand per farm (a partial unique index in the migration).
 export const blackjackHands = sqliteTable("blackjack_hands", {
   id: text("id").primaryKey(),

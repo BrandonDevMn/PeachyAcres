@@ -11,6 +11,8 @@ export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunn
 export interface PageConfig {
   /** The title in the top bar. */
   name: string;
+  /** The little text under a Town tile (TOWN-1). */
+  tagline?: string;
   iconSrc: string;
   /** Where Back goes; only deep pages have one (SHELL-6). */
   parent?: Page;
@@ -28,16 +30,16 @@ export const PAGES: Record<Page, PageConfig> = {
   pond: { name: "Pond", iconSrc: menuIcon("fishing") },
   tunnel: { name: "Tunnel", iconSrc: menuIcon("mining") },
   woodland: { name: "Woodland", iconSrc: menuIcon("foraging") },
-  gill: { name: "Gill McReel", iconSrc: personIcon("gill") },
-  rocky: { name: "Rocky McPebble", iconSrc: personIcon("rocky") },
-  petunia: { name: "Petunia McSprout", iconSrc: personIcon("petunia") },
-  timber: { name: "Timber McStump", iconSrc: personIcon("timber") },
-  marnie: { name: "Marnie McKeepsake", iconSrc: personIcon("marnie") },
-  community: { name: "Bonnie McTogether", iconSrc: personIcon("bonnie") }, // docs/design/community.md
-  walter: { name: "Walter McHammer", iconSrc: personIcon("walter") }, // docs/design/animals.md
-  daisy: { name: "Daisy McMoo", iconSrc: personIcon("daisy") }, // docs/design/animals.md
-  lola: { name: "Lola McLucky", iconSrc: personIcon("lola") }, // docs/design/casino.md
-  news: { name: "News Board", iconSrc: menuIcon("news-board") }, // docs/design/time.md
+  gill: { name: "Off the Hook", tagline: "Fishmonger", iconSrc: personIcon("gill") },
+  rocky: { name: "Rock Bottom", tagline: "Rocks & jewels", iconSrc: personIcon("rocky") },
+  petunia: { name: "Seed You Later", tagline: "Seeds & crops", iconSrc: personIcon("petunia") },
+  timber: { name: "Knock on Wood", tagline: "Lumber yard", iconSrc: personIcon("timber") },
+  marnie: { name: "Bone to Pick", tagline: "Monster keepsakes", iconSrc: personIcon("marnie") },
+  community: { name: "All Together Now", tagline: "Community center", iconSrc: personIcon("bonnie") }, // docs/design/community.md
+  walter: { name: "Nailed It", tagline: "Carpenter", iconSrc: personIcon("walter") }, // docs/design/animals.md
+  daisy: { name: "The Moo-tique", tagline: "Farm animals", iconSrc: personIcon("daisy") }, // docs/design/animals.md
+  lola: { name: "The Lucky Peach", tagline: "Casino", iconSrc: personIcon("lola") }, // docs/design/casino.md
+  news: { name: "News Board", tagline: "Monthly blessing", iconSrc: menuIcon("news-board") }, // docs/design/time.md
   mailbox: { name: "Mailbox", iconSrc: menuIcon("mailbox") }, // docs/design/community.md
   plots: { name: "Plots", iconSrc: fieldIcon("soil") }, // docs/design/farming.md
   barns: { name: "Barns", iconSrc: menuIcon("barns") }, // docs/design/animals.md
@@ -80,7 +82,7 @@ export const BACK_TO: Partial<Record<Page, string>> = {
   plots: "Back to Plots",
   barns: "Back to Barns",
   coops: "Back to Coops",
-  lola: "Back to Lola McLucky",
+  lola: "Back to The Lucky Peach",
   admin: "Back to Admin",
   settings: "Back to settings",
 };
@@ -97,7 +99,7 @@ export const TOWN_BIOS: Record<string, string> = {
   marnie: "A cheerful collector of curious critter keepsakes, Marnie loves the stories behind every find. She insists every bone has a funny story and keeps a tiny sweater knitted from Sasquatch fluff on display. Nobody has the heart to tell her it only has one sleeve.",
   walter: "Walter is a good-natured carpenter who believes anything can be fixed with a hammer, a few nails and a cup of tea. He insists on giving every barn he builds a name and quietly wishes it good luck before leaving. His own garden shed has been under construction for eleven years.",
   daisy: "Daisy is a cheerful livestock dealer who knows every cow in Peachyville by name, birthday and favorite snack. She insists that happy cows produce happier milk and reads them bedtime stories whenever business is slow. Her favorite cow, Pudding, has been employee of the month for six consecutive years.",
-  lola: "Lola McLucky runs Peachyville's pocket-sized casino, where the lamps are warm, the cards are clean, and nobody is allowed to glare at the dice. She remembers every neighbor's favorite snack but routinely forgets where she put the key to the till. Lola claims luck is just good manners with sparkles on it. Secretly, she turns every chair one inch clockwise before opening because she is convinced the building prefers it that way.",
+  lola: "Lola Stakes runs Peachyville's pocket-sized casino, where the lamps are warm, the cards are clean, and nobody is allowed to glare at the dice. She remembers every neighbor's favorite snack but routinely forgets where she put the key to the till. Lola claims luck is just good manners with sparkles on it. Secretly, she turns every chair one inch clockwise before opening because she is convinced the building prefers it that way.",
   bonnie: "Bonnie is an enthusiastic community organizer who believes anything can be accomplished with teamwork, a clipboard and a plate of cookies. She keeps a scrapbook of every town achievement and insists on throwing a celebration whenever someone donates the first log of the week. Her emergency confetti cupboard is considerably larger than her actual office.",
 };
 
