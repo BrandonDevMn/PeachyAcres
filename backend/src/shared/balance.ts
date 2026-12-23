@@ -265,6 +265,11 @@ export const balance = {
     /** Points from one tower to the next. */
     apart: 172,
   },
+  /** docs/ux/todos.md. The user's (2026-12-23). */
+  todos: {
+    /** With less energy than this, the only thing to do is sleep. */
+    sleepBelow: 10,
+  },
   /** docs/ux/misc.md. All the user's (2026-12-22). */
   misc: {
     /** The dice, by their sides. */

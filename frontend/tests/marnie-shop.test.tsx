@@ -37,7 +37,7 @@ describe("TOWN-1, TOWN-2: Marnie in Town", () => {
   it("fifth; her page, bio, greeting and Sell tab", async () => {
     shop([{ itemId: "bone", quantity: 2 }]);
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     const row = (await townTiles())[3]!;
     expect(row).toHaveAccessibleName("Bone to Pick, Monster keepsakes");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/shop-marnie.png");

@@ -71,7 +71,7 @@ describe("CRAFTUI-1: the Workbench page", () => {
       }),
     );
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Workbench");
     expect(await screen.findByRole("list", { name: "Stone tools" })).toBeInTheDocument();
     expect(screen.getByTestId("location-banner").querySelector("img")).toHaveAttribute("src", FARM_BANNERS.workbench);

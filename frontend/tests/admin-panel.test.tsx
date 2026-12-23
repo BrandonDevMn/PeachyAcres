@@ -53,7 +53,7 @@ function server({ admin = true, items = [{ itemId: "trout", quantity: 3 }] as { 
 
 async function toYouPage() {
   render(<App />);
-  await screen.findByRole("heading", { name: "Welcome" });
+  await screen.findByRole("heading", { name: "Todos" });
   await openPlace("Profile");
 }
 

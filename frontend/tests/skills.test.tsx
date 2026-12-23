@@ -40,7 +40,7 @@ afterEach(() => vi.unstubAllGlobals());
 async function atCrossroads(opts: Parameters<typeof server>[0] = {}) {
   server(opts);
   render(<App />);
-  await screen.findByRole("heading", { name: "Welcome" });
+  await screen.findByRole("heading", { name: "Todos" });
 }
 
 async function toYou() {

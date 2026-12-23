@@ -107,7 +107,7 @@ describe("CAL-1, CAL-2, CAL-6: the page", () => {
     const player = globalThis.fetch;
     vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => (url === "/api/v1/me/plots" ? Response.json({ plots: [{ plot: 1 }] }) : url === "/api/v1/me/jobs" ? Response.json({ jobs: [], hearts: [] }) : player(url, init))));
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Calendar");
     expect(screen.getByRole("heading", { name: "Calendar" })).toBeInTheDocument();
     expect(screen.getByTestId("location-banner").querySelector("img")).toHaveAttribute("src", "/farm/calendar-banner.webp");

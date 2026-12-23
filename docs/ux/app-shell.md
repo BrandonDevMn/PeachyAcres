@@ -11,7 +11,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
 ## Pages
 
 - **SHELL-1** Every page is in `PAGES` (`menus.ts`) with its name, icon and parent (deep pages
-  only). A page is app state, not an address: reopening the app starts at the empty launcher
+  only). A page is app state, not an address: reopening the app starts at Todos
   (SHELL-15).
 - **SHELL-6** Pages the launcher opens have no Back: the launcher is how you leave them. Deep pages
   have Back, which goes to their fixed parent: a plot to Plots, a barn to Barns, a coop to Coops,
@@ -50,17 +50,17 @@ Easy to play one-handed: open the launcher, tap a place, act.
   keeps its state. Tapping a tile goes there and closes the launcher. Tiles are 3 per row: the
   picture over the name. Town tiles add a little text under it (TOWN-1) and are read as "Nailed It,
   Carpenter". Tiles in a row are the same height. Five sections with headings, in this order:
+  - **You:** Todos (TODO), Bag, Profile, Relationships (NEWS-7);
   - **Activities:** Go fishing, Go mining, Go foraging (each opens this season's place);
   - **Your farm:** Farm, Plots, Barns, Coops, Kennels (the Dogs page), Workbench (CRAFTUI-1), Kitchen (CRAFTUI-6),
     Smelters (SMELTUI-1), Creamery (CREAMUI-1), Sleep (its own page, SLEEPUI-1), Mail,
     Calendar (CAL-1). Barns to Creamery each show only once built (SHELL-17);
   - **Town:** the places in the town's order (TOWN-1), then the News Board;
-  - **You:** Profile, Relationships (NEWS-7), Settings, Bag, Share (ACCOUNT-15; it opens no page),
-    Welcome;
-  - **Miscellaneous:** Dice, Life Counter (MISC-1), then Admin for admins only (ADMIN-2).
+  - **Miscellaneous:** Dice, Life Counter (MISC-1), Settings, Share (ACCOUNT-15; it opens no page), then Admin for
+    admins only (ADMIN-2).
   Town tiles show each place's storefront (`shop-<person>`). The others reuse a picture: this season's place for the activities, the farm's own
   picture for Farm, the soil for Plots, the
-  peach app icon for Welcome. It stays drawn while closed (hidden and out of reach) so its
+  peach app icon for Todos. It stays drawn while closed (hidden and out of reach) so its
   pictures are ready. Tiles show no badges or counts.
 - **SHELL-17** Barns, Coops, Kennels, Workbench, Kitchen, Smelters and Creamery each have a tile once the player has at least
   one, empty or not, and as soon as Walter has built it, with no restart (`built.ts`). Before the game knows, there's
@@ -68,12 +68,10 @@ Easy to play one-handed: open the launcher, tap a place, act.
   nothing on it says so ("No barns yet.").
   *Why nothing in the launcher says what's missing:* players find out from Walter at Nailed It, who lists
   everything he builds (the user's choice, 2026-12-22).
-- **SHELL-15** The empty launcher (`empty-launcher` in `PAGES`) is where the game opens. Its title
-  and its tile read "Welcome"; it says "Welcome" and has an arrow pointing down at the launcher
-  button. It has no Back.
-  *Why not "welcome" in code:* the signed-out screen is already "the welcome" (ONBOARD-1).
-- **SHELL-8** If the server says the database is down, the empty launcher shows "The farm is
-  closed. Try again soon." under its title, and no arrow.
+- **SHELL-15** Todos ([todos.md](todos.md)) is where the game opens. It has no Back.
+  *In code* it's `empty-launcher` in `PAGES`.
+- **SHELL-8** If the server says the database is down, Todos shows "The farm is
+  closed. Try again soon." under its title, and no list.
 
 ## Moving around
 
@@ -100,4 +98,4 @@ Easy to play one-handed: open the launcher, tap a place, act.
 - Badges on launcher tiles and a dot on the launcher button for crops ready and new letters: not
   now (the user, 2026-12-21).
 - Per-page help (ⓘ), and the explanations only it gave: dropped (the user, 2026-12-21).
-- New art for the launcher button and the Welcome tile: later (the user, 2026-12-21).
+- New art for the launcher button and the Todos tile: later (the user, 2026-12-21).

@@ -31,7 +31,7 @@ describe("ACCOUNT-15, SHELL-14: the launcher's Share tile", () => {
     const share = vi.fn(async () => undefined);
     fakePlayerServer();
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     setNavigator("share", share);
     await openPlace("Profile");
     expect(within(screen.getByRole("main")).queryByRole("button", { name: /Share/ })).not.toBeInTheDocument();
@@ -44,7 +44,7 @@ describe("ACCOUNT-15, SHELL-14: the launcher's Share tile", () => {
   it("a failure shows in a toast", async () => {
     fakePlayerServer();
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     setNavigator("share", vi.fn(async () => Promise.reject(new Error("nope"))));
     await openPlace("Share");
     expect(await screen.findByTestId("toast")).toHaveTextContent("Couldn't share");

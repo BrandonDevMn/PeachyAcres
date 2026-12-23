@@ -12,7 +12,7 @@ vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () =>
 async function atStart(options?: Parameters<typeof fakePlayerServer>[0]) {
   fakePlayerServer(options);
   render(<App />);
-  await screen.findByRole("heading", { name: "Welcome" });
+  await screen.findByRole("heading", { name: "Todos" });
 }
 
 const bar = () => screen.getByRole("banner");
@@ -29,7 +29,7 @@ describe("FARMUI-1 FARMUI-7 FARMUI-8 FARMUI-9 FARMUI-19, SHELL-6: the farm page"
 
   it("the Farm tile shows the farm's picture", async () => {
     await atStart();
-    await openPlace("Welcome"); // opens and closes the launcher
+    await openPlace("Todos"); // opens and closes the launcher
     const { getByRole } = within(screen.getByTestId("launcher"));
     expect(getByRole("button", { name: "Farm", hidden: true }).querySelector("img")?.getAttribute("src")).toBe("/icons/farm-cottage.png");
   });

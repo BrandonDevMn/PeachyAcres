@@ -299,7 +299,7 @@ describe("COMBAT-3, COMBAT-10: in the game", () => {
     reduceMotion(true);
     game({ startOn: true });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Go foraging");
     const forage = screen.getByRole("button", { name: /Forage|Foraging/ });
     await waitFor(() => expect(forage).toBeEnabled());
@@ -317,7 +317,7 @@ describe("COMBAT-3, COMBAT-10: in the game", () => {
     reduceMotion(true);
     game({ battle: { ...SASQUATCH, enemy: "rattlebones", placeId: "sproutstone-tunnel" } });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     const banner = await screen.findByTestId("battle-banner");
     expect(banner).toHaveTextContent("You're in a battle with Rattlebones!");
     await openPlace("Bag");

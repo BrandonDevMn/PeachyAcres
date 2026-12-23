@@ -136,7 +136,7 @@ describe("DOG-6, SHELL-14: Kennels", () => {
       "GET /api/v1/me/dogs": () => Response.json(kennel([dog({ coat: "black-tan" }), dog({ id: "d2", wentToday: true }), null])),
     });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/v1/me/dogs", expect.anything()));
     await userEvent.click(screen.getByRole("button", { name: "Open places" }));
     const tile = within(screen.getByRole("dialog", { name: "Places" })).getByRole("button", { name: "Kennels" });

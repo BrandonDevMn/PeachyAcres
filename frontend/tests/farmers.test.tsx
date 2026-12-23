@@ -48,7 +48,7 @@ function server({ farmers = [WREN, MOSS], signedIn = true, character = true, ans
 async function inSettings(opts?: Parameters<typeof server>[0]) {
   const calls = server(opts);
   render(<App />);
-  await screen.findByRole("heading", { name: "Welcome" });
+  await screen.findByRole("heading", { name: "Todos" });
   await openPlace("Settings");
   return calls;
 }
@@ -171,11 +171,11 @@ describe("ACCOUNT-19: after signing in", () => {
     server({ signedIn: false, farmers: [WREN] });
     const first = render(<App />);
     await userEvent.click(await screen.findByRole("button", { name: "Sign in" }));
-    expect(await screen.findByRole("heading", { name: "Welcome" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Todos" })).toBeInTheDocument();
     first.unmount();
     server();
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "Welcome" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Todos" })).toBeInTheDocument();
   });
 });
 

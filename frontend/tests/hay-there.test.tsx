@@ -297,7 +297,7 @@ describe("HAY-8: the page", () => {
       "GET /api/v1/health": () => Response.json({ ok: true, db: true }),
     });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("The Lucky Peach, Casino");
     await userEvent.click(screen.getByRole("button", { name: /Hay There/ }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Hay There" })).toBeInTheDocument();

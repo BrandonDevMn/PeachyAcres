@@ -81,7 +81,7 @@ const fishButton = () => screen.getByRole("button", { name: /Cast your line|Cast
 
 async function atCrossroads() {
   render(<App />);
-  await screen.findByRole("heading", { name: "Welcome" });
+  await screen.findByRole("heading", { name: "Todos" });
 }
 
 async function atPond() {
@@ -174,7 +174,7 @@ describe("ACT-4, GATHER-5: a cast", () => {
     const server = fakeServer();
     await atPond();
     await userEvent.click(fishButton());
-    await openPlace("Welcome");
+    await openPlace("Todos");
     await act(() => new Promise((r) => setTimeout(r, 2 * CALM_MS + 50)));
     expect(screen.queryByText("You caught a Trout!")).not.toBeInTheDocument();
     server.castAnswer = () => new Response("", { status: 500 });
@@ -254,7 +254,7 @@ describe("ITEM-1: the trout in the inventory", () => {
     await waitFor(() => expect(fishButton()).toBeEnabled());
     await userEvent.click(fishButton());
     await screen.findByText("You caught a Bloom Bass!");
-    await openPlace("Welcome");
+    await openPlace("Todos");
     await openPlace("Bag");
     const tiles = await screen.findAllByRole("listitem");
     expect(tiles.map((t) => t.textContent)).toEqual([

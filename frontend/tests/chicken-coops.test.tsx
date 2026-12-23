@@ -122,7 +122,7 @@ describe("ANIMAL-4, ANIMAL-10, ANIMAL-12: Daisy sells chickens", () => {
         String(url) === "/api/v1/me/daisy" ? Response.json({ prices: [{ itemId: "egg", price: 10 }], stock: [] }) : real(url, init))(vi.mocked(fetch).getMockImplementation()!),
     );
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("The Moo-tique, Farm animals");
     expect(await screen.findByRole("heading", { name: "Cows" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Chickens" })).toBeInTheDocument();
@@ -183,7 +183,7 @@ describe("ANIMAL-3 ANIMALUI-9 ANIMALUI-10 ANIMALUI-15: coops on the farm", () =>
   it("expands the coop, nests, and add control on one page", async () => {
     server({ coops: [coop(1, [hen("h1", "Nugget")])], barns: 1 });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Coops");
     expect(await screen.findByRole("heading", { name: "Coop 1" })).toBeInTheDocument();
     expect(await screen.findByRole("list", { name: "Nests" })).toBeInTheDocument();

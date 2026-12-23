@@ -1,0 +1,32 @@
+# Todos
+
+Rule prefix: `TODO` · Numbers: `balance.todos` · Code: `frontend/src/todos.ts` (which rows),
+`components/TodosScreen.tsx` · The page's place in the game: [app-shell.md](app-shell.md) (SHELL-15)
+
+Where the game opens: a list of what's worth doing now, most of it one tap each, so a player can clear a morning
+without leaving the page.
+
+- **TODO-1** Each row has a picture on the left, what there is to do and its count and cost in the middle, and one
+  button on the right.
+- **TODO-2** Below `balance.todos.sleepBelow` energy the only row is Sleep, and its button opens the Sleep page.
+  *Why:* the user's choice (2026-12-23), knowing that some things cost less and that food could help.
+- **TODO-3** Otherwise the rows with something to do show, in this order: fill troughs (barns, coops, kennels), milk the
+  cows, gather eggs, harvest, take from smelters, take from creameries, send dogs, water, plant, load smelters, load
+  creameries, finish a job, then fish, mine and forage, which always show.
+  *Why troughs first:* tomorrow's milk and eggs are safe before energy runs low (the user's choice).
+- **TODO-4** A button does its job there, on one tap, as the page's own bulk button would (FARMUI-5): as many as energy,
+  Feed and the tool in use cover, with the count and cost in the row (“3 of 5 cows · 3 energy”) and what came of it in
+  toasts. A done row goes. Animals and dogs that weren't fed are counted (“2 not fed”): they give nothing. What needs a
+  choice (plant, load) or a place (jobs, fish, mine, forage) opens its page. Buttons that do something wait until the
+  farm has been read again (FARMUI-20), which happens each time the page opens.
+- **TODO-5** When a row needs Feed or a Milk pail, it says so and its button opens Daisy's shop. With a Milk pail or
+  Watering can owned but none in use (SKILL-13), it opens the page where one is picked.
+- **TODO-6** A farmer without a Fishing pole, Pickaxe, Axe or Watering can sees a row for each at the top, leading to
+  the shop that gives the free one. Each goes once they have it. With no Watering can, that row stands in for Harvest and Water.
+- **TODO-7** Load rows show only when there's enough for a recipe; Plant only with seeds of the season and an empty
+  slot; a job only when the player has all its items.
+
+## Ideas / not now
+
+- "Drink Coffee" below `sleepBelow` energy: offered and declined (the user, 2026-12-23).
+- Its own picture for the tile and the banner: they show the peach app icon for now.

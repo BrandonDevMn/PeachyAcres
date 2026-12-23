@@ -30,11 +30,11 @@ function fakeServer(opts: { db?: boolean; character?: object | null; farm?: obje
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("SHELL-15: the empty launcher after setup", () => {
+describe("SHELL-15: Todos after setup", () => {
   it("is the first page", async () => {
     fakeServer();
     render(<App />);
-    expect(await screen.findByTestId("launcher-arrow")).toBeInTheDocument();
+    expect(await screen.findByRole("list", { name: "Todos" })).toBeInTheDocument();
     expect(screen.queryByText("The farm is open!")).not.toBeInTheDocument();
   });
 });
@@ -43,9 +43,9 @@ describe("SHELL-2: the menu top bar", () => {
   it("DS-3: the page's name in the rounded font, no version or link", async () => {
     fakeServer();
     render(<App />);
-    await screen.findByTestId("launcher-arrow");
+    await screen.findByRole("list", { name: "Todos" });
     const bar = screen.getByRole("banner");
-    expect(within(bar).getByRole("heading", { name: "Welcome" }).className).toContain("font-rounded");
+    expect(within(bar).getByRole("heading", { name: "Todos" }).className).toContain("font-rounded");
     expect(within(bar).queryByText("Peachy Acres")).not.toBeInTheDocument();
     expect(bar.textContent).not.toMatch(/v\d+\.\d{2}/);
     expect(within(bar).queryByRole("link")).not.toBeInTheDocument();
@@ -96,11 +96,11 @@ describe("SHELL-12: screens before the game keep the plain bar", () => {
 });
 
 describe("SHELL-8: database down", () => {
-  it("shows the closed message on the empty launcher", async () => {
+  it("shows the closed message on Todos", async () => {
     fakeServer({ db: false });
     render(<App />);
     expect(await screen.findByText("The farm is closed. Try again soon.")).toBeInTheDocument();
-    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Welcome" })).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Todos" })).toBeInTheDocument();
   });
 });
 
@@ -108,7 +108,7 @@ describe("no height readout", () => {
   it("is not in the menu bar", async () => {
     fakeServer();
     render(<App />);
-    await screen.findByTestId("launcher-arrow");
+    await screen.findByRole("list", { name: "Todos" });
     expect(screen.getByRole("banner").textContent).not.toMatch(/h\d+ s\d+ b\d+/);
   });
 });

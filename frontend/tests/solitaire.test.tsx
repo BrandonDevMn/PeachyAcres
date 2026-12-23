@@ -348,7 +348,7 @@ describe("CASINO-11, CASINO-14: tapping, undo and New game", () => {
       "GET /api/v1/health": () => Response.json({ ok: true, db: true }),
     });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("The Lucky Peach, Casino");
     await userEvent.click(button(/Solitaire/));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Solitaire" })).toBeInTheDocument();

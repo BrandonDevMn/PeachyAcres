@@ -122,7 +122,7 @@ describe("TOWNUI-5: after a trade", () => {
       }),
     );
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace(/Off the Hook/);
     await openTab("Sell");
     await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Peachies" }));
@@ -302,7 +302,7 @@ describe("BAG-6, BAG-7: you", () => {
       }),
     );
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Profile");
     const card = screen.getByTestId("character-card");
     expect(card).toHaveTextContent("SunnyPeach42");

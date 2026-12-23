@@ -75,7 +75,7 @@ describe("TOWN-1, COMM-10: Bonnie Fyde in Town", () => {
   it("is after Marnie, before the News Board; her page, bio and art", async () => {
     server({ items: [{ itemId: "oak-wood", quantity: 12 }] });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     const rows = await townTiles();
     const names = rows.map((r) => r.getAttribute("aria-label"));
     expect(names.slice(names.indexOf("Bone to Pick, Monster keepsakes"), names.indexOf("Bone to Pick, Monster keepsakes") + 2)).toEqual(["Bone to Pick, Monster keepsakes", "All Together Now, Community center"]);
@@ -191,7 +191,7 @@ describe("COMM-8 MAILUI-1 MAILUI-2 MAILUI-3 MAILUI-4 MAILUI-5 MAILUI-6: the Mail
   it("the Mail tile opens the Mailbox, with no counts elsewhere; open a letter, Take, and it goes", async () => {
     server({ letters: [LETTER, { ...LETTER, id: "l2", place: 3, itemId: "bronze-medal-1", tier: 1 }] });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Mail");
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Mailbox" })).toBeInTheDocument();
     expect(screen.queryByTestId(/badge/)).not.toBeInTheDocument();

@@ -80,7 +80,7 @@ describe("FARMUI-10 FARMUI-11 FARMUI-12 FARMUI-13 FARMUI-14 FARMUI-15 FARMUI-16 
   it("shows every owned plot's field on one page under the farm-wide actions", async () => {
     server({ plots: [counts({ plot: 1, ripe: 2, growing: 3, thirsty: 1 }), counts({ plot: 2 })], gold: 10 });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Plots");
 
     const bar = screen.getByRole("banner");
@@ -98,7 +98,7 @@ describe("FARMUI-10 FARMUI-11 FARMUI-12 FARMUI-13 FARMUI-14 FARMUI-15 FARMUI-16 
   it("FARMUI-1: the farm page counts the plots", async () => {
     server({ plots: [counts({ plot: 1, ripe: 1 }), counts({ plot: 2, ripe: 2 })] });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Farm");
     expect(await screen.findByText("2 plots")).toBeInTheDocument();
   });

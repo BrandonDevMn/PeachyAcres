@@ -134,7 +134,7 @@ function sleepServer(start: Partial<Sleeper> = {}) {
 
 async function atFarm() {
   render(<App />);
-  await screen.findByRole("heading", { name: "Welcome" });
+  await screen.findByRole("heading", { name: "Todos" });
   await openPlace("Farm");
   await screen.findByRole("list", { name: "Farm stats" }); // FARMUI-1
 }

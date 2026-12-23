@@ -52,7 +52,7 @@ describe("NEWS-1: the board", () => {
   it("the blessing on top, then Jobs and Updates, opening on Jobs, in the app", async () => {
     server();
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("News Board, Jobs & updates");
     const blessing = await screen.findByRole("heading", { name: "Blessing of December" });
     const tabs = screen.getAllByRole("tab");
@@ -70,7 +70,7 @@ describe("NEWS-1: the board", () => {
   it("SHELL-10: opens with the jobs already read, its buttons waiting for the fresh answer", async () => {
     const s = server();
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await waitFor(() => expect(vi.mocked(fetch).mock.calls.map(([u]) => u)).toContain("/api/v1/me/jobs"));
     await new Promise((r) => setTimeout(r, 20));
     let release = () => {};
@@ -141,7 +141,7 @@ describe("NEWS-7: Relationships", () => {
   it("a tile under You; everyone in the town's order, with their place and hearts", async () => {
     server({ hearts: { gill: 3, paige: 10 } });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Relationships");
     const people = within(await screen.findByRole("list", { name: "Townspeople" })).getAllByRole("listitem");
     expect(people).toHaveLength(10);

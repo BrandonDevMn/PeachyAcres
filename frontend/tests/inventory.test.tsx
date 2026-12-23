@@ -41,7 +41,7 @@ const bar = () => screen.getByRole("banner");
 async function inInventory(opts: Parameters<typeof fakeServer>[0] = {}) {
   const fetchMock = fakeServer(opts);
   render(<App />);
-  await screen.findByRole("heading", { name: "Welcome" });
+  await screen.findByRole("heading", { name: "Todos" });
   await openPlace("Bag"); // docs/ux/design-system.md: the Bag tab
   return fetchMock;
 }

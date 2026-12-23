@@ -84,7 +84,7 @@ describe("DS-6: pictures are ready before they are needed", () => {
     );
     fakeServer();
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     expect(srcs).toEqual(expect.arrayContaining(ALL_ICONS.map((id) => `/icons/${id}.png`)));
   });
 
@@ -121,7 +121,7 @@ describe("DS-5: fixed size and a placeholder behind every picture", () => {
   it("menu, row and tile icons have a size and a peach placeholder; HUD and tab glyphs a size", async () => {
     fakeServer();
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     const check = () => {
       for (const img of document.querySelectorAll("img")) {
         // docs/ux/design-system.md: the small glyphs in the top bar, the footer (docs/ux/app-shell.md) and the wordmark sit on their own.
@@ -168,7 +168,7 @@ describe("BAG-1: the backpack opens filled", () => {
   it("the Bag loads the backpack once (the Crossroads reads it too, for Peachies)", async () => {
     const fetchMock = fakeServer();
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await waitFor(() => expect(fetchMock.mock.calls.filter(([u]) => u === "/api/v1/me/inventory")).toHaveLength(1));
     await openPlace("Bag");
     expect(await screen.findByRole("list", { name: "Your items" })).toBeInTheDocument();
@@ -180,7 +180,7 @@ describe("BAG-1: the backpack opens filled", () => {
     let release!: () => void;
     fakeServer({ inventoryDelay: new Promise((r) => (release = r)) });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Bag");
     const loading = screen.getByRole("list", { name: "Loading your items" });
     expect(loading).toHaveAttribute("aria-busy", "true");
@@ -201,7 +201,7 @@ describe("BAG-1: the backpack opens filled", () => {
       return real(url, init);
     });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Bag");
     expect(await screen.findByRole("list", { name: "Your items" })).toBeInTheDocument();
   });
@@ -211,7 +211,7 @@ describe("DS-7: iOS-style slides", () => {
   it("deeper slides in from the right, back from the left, arrival rises in; the title shows at once (bug 2026-12-19)", async () => {
     fakeServer();
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     expect(screenEl().className).toBe("screen-step");
     expect(within(bar()).getByRole("heading").className).not.toContain("title-fade");
     // SHELL-9: launcher jumps crossfade; deep pages still slide.
@@ -221,7 +221,7 @@ describe("DS-7: iOS-style slides", () => {
     expect(screenEl().className).toBe("screen-push");
     await userEvent.click(screen.getByRole("button", { name: "Back to settings" }));
     expect(screenEl().className).toBe("screen-pop");
-    await openPlace("Welcome");
+    await openPlace("Todos");
     expect(screenEl().className).toBe("screen-fade");
   });
 
@@ -236,7 +236,7 @@ describe("DS-10: pop-ups are centered", () => {
   it("scales in at the center, and fades before it goes away", async () => {
     fakeServer();
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Settings");
     await userEvent.click(screen.getByRole("button", { name: "Delete this farmer" }));
     const dialog = screen.getByRole("dialog", { name: /^Delete .* and .*\?$/ });
@@ -346,6 +346,6 @@ describe("DS-16: the loading screen", () => {
     await new Promise((r) => setTimeout(r, 50));
     expect(screen.getByTestId("loading-screen")).toBeInTheDocument();
     act(() => finish());
-    expect(await screen.findByRole("heading", { name: "Welcome" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Todos" })).toBeInTheDocument();
   });
 });

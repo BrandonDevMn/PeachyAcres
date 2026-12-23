@@ -35,7 +35,7 @@ function server(stages: StageView[] | null, cast?: unknown) {
 
 async function openPond() {
   render(<App />);
-  await screen.findByRole("heading", { name: "Welcome" });
+  await screen.findByRole("heading", { name: "Todos" });
   await openPlace("Go fishing");
 }
 

@@ -78,7 +78,7 @@ export const knownField = (plot: number) => known<FieldSlot[]>(fieldKey(plot));
 export const forgetField = forgetKnown;
 
 /** FARM-11: energy to water one crop with the Watering can in use; the Wooden one's with none. */
-export const waterCost = (tools: OwnedTool[] | null): number => {
+export const waterCost = (tools: readonly OwnedTool[] | null): number => {
   const can = inUse("watering-can", tools);
   return (can ? toolInfo(can.itemId)! : toolsOf("watering-can")[0]!).energyPerGo;
 };

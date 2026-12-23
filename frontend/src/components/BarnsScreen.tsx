@@ -31,7 +31,7 @@ export interface Animal {
 }
 
 /** A building as these screens see it. */
-interface Building {
+export interface BuildingView {
   n: number;
   slots: (Animal | null)[];
   trough: number;
@@ -69,8 +69,8 @@ export interface BuildingKind {
   /** ANIMAL-13: how feeding works, with the Ranching chance when it's known. */
   howTo: (chance: number | undefined) => string;
   /** The server's answers, turned into buildings and remembered under `plural` (DS-15). */
-  read: () => Promise<Building[]>;
-  normalize: (answer: unknown) => Building[];
+  read: () => Promise<BuildingView[]>;
+  normalize: (answer: unknown) => BuildingView[];
   collect: (id: string) => Refusable<Collected>;
   collectEvery: (n: number) => Refusable<Collected>;
   fill: (n: number) => Refusable<{ stats: PlayerStats; items: InventoryItem[] }>;
@@ -78,9 +78,9 @@ export interface BuildingKind {
   move: (id: string, n: number) => Refusable<unknown>;
 }
 
-const fromBarns = (a: unknown): Building[] =>
+const fromBarns = (a: unknown): BuildingView[] =>
   (a as BarnsResponse).barns.map((b) => ({ n: b.barn, trough: b.trough, slots: b.stalls.map((c) => (c ? { id: c.id, name: c.name, fed: c.fed, done: c.milkedToday } : null)) }));
-const fromCoops = (a: unknown): Building[] =>
+const fromCoops = (a: unknown): BuildingView[] =>
   (a as CoopsResponse).coops.map((b) => ({ n: b.coop, trough: b.trough, slots: b.nests.map((c) => (c ? { id: c.id, name: c.name, fed: c.fed, done: c.gatheredToday } : null)) }));
 
 /** Each answer keeps its buildings; collecting answers carry which animals gave something. */
@@ -163,7 +163,7 @@ const filled = (slots: readonly unknown[]) => slots.filter((s) => s !== null).le
 
 /** The list of buildings on the farm. */
 export function BuildingsScreen({ kind, onOpen, onOffline }: { kind: BuildingKind; onOpen: (n: number) => void; onOffline: () => void }) {
-  const [list, setList] = useState<Building[] | null>(known<Building[]>(kind.plural));
+  const [list, setList] = useState<BuildingView[] | null>(known<BuildingView[]>(kind.plural));
   useEffect(() => {
     kind.read().then(setList).catch(onOffline);
   }, [kind, onOffline]);
@@ -220,7 +220,7 @@ export function BuildingScreen({
   /** Changes when a farm-wide action changed the building: read it again in place. */
   reload?: number;
 }) {
-  const [list, setList] = useState<Building[] | null>(known<Building[]>(kind.plural));
+  const [list, setList] = useState<BuildingView[] | null>(known<BuildingView[]>(kind.plural));
   // DS-15: what was last known shows at once; the buttons wait for the fresh answer.
   const [fresh, setFresh] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -435,6 +435,29 @@ export const BarnScreen = ({ barn, ...props }: { barn: number } & Omit<Parameter
   <BuildingScreen kind={BARNS} n={barn} {...props} />
 );
 
+/**
+ * ANIMALUI-3, ANIMALUI-4: milk, gather or fill, building by building from the first, as far as `most` goes. A refusal
+ * stops it, keeping what's done; a lost connection throws. The Barns and Coops pages and Todos (TODO-4) use it.
+ */
+export async function workEvery(kind: BuildingKind, list: readonly BuildingView[], action: "collect" | "fill", most: number) {
+  const result: { stats?: PlayerStats; items?: InventoryItem[]; products: number; done: number; refused?: string } = { products: 0, done: 0 };
+  for (const b of list) {
+    if (result.done >= most) break;
+    if (action === "collect" ? !b.slots.some((a) => a && !a.done) : b.trough !== 0) continue;
+    const answer = action === "collect" ? await kind.collectEvery(b.n) : await kind.fill(b.n);
+    if (answer.kind === "refused") {
+      result.refused = answer.message;
+      break;
+    }
+    result.stats = answer.answer.stats;
+    result.items = answer.answer.items;
+    const got = "got" in answer.answer ? (answer.answer as Collected).got : null;
+    result.products += got?.filter((g) => g.yes).length ?? 0;
+    result.done += got ? got.length : 1;
+  }
+  return result;
+}
+
 /** ANIMALUI: every building, farm-wide shortcuts, then Walter. */
 export function ConsolidatedBuildingsScreen({ kind, stats, items, chance, onStats, onItems, onOffline, onToast, onWalter }: {
   kind: BuildingKind;
@@ -447,7 +470,7 @@ export function ConsolidatedBuildingsScreen({ kind, stats, items, chance, onStat
   onToast?: (toast: Toast) => void;
   onWalter: () => void;
 }) {
-  const [list, setList] = useState<Building[] | null>(known<Building[]>(kind.plural));
+  const [list, setList] = useState<BuildingView[] | null>(known<BuildingView[]>(kind.plural));
   const [fresh, setFresh] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -480,22 +503,11 @@ export function ConsolidatedBuildingsScreen({ kind, stats, items, chance, onStat
   const run = async (action: "collect" | "fill") => {
     setBusy(true); setMessage(null);
     try {
-      let lastStats: PlayerStats | undefined; let lastItems: InventoryItem[] | undefined; let products = 0; let left = action === "collect" ? canCollect : canFill;
-      for (const building of list) {
-        if (left <= 0) break;
-        if (action === "collect" && building.slots.some((a) => a && !a.done)) {
-          const answer = await kind.collectEvery(building.n); if (answer.kind === "refused") throw new Error(answer.message);
-          const done = answer.answer as Collected; lastStats = done.stats; lastItems = done.items; products += done.got.filter((g) => g.yes).length; left -= done.got.length;
-        }
-        if (action === "fill" && building.trough === 0) {
-          const answer = await kind.fill(building.n); if (answer.kind === "refused") throw new Error(answer.message);
-          lastStats = answer.answer.stats; lastItems = answer.answer.items; left -= 1;
-        }
-      }
+      const { stats: lastStats, items: lastItems, products, done, refused } = await workEvery(kind, list, action, action === "collect" ? canCollect : canFill);
       if (lastStats) onStats?.(lastStats); if (lastItems) onItems?.(lastItems);
-      setMessage(action === "collect" ? `${products} ${kind.productName.toLowerCase()}${products === 1 ? "" : "s"} collected.` : `${canFill} trough${canFill === 1 ? "" : "s"} filled.`);
-      await load(); setRevision((n) => n + 1); setBusy(false);
-    } catch (error) { setMessage(error instanceof Error ? error.message : "That farm job could not finish."); await load(); setRevision((n) => n + 1); setBusy(false); }
+      setMessage(refused ?? (action === "collect" ? `${products} ${kind.productName.toLowerCase()}${products === 1 ? "" : "s"} collected.` : `${done} trough${done === 1 ? "" : "s"} filled.`));
+    } catch { setMessage("That farm job could not finish."); }
+    await load(); setRevision((n) => n + 1); setBusy(false);
   };
 
   return <div className="flex flex-col gap-4">

@@ -3,6 +3,8 @@
 Rule prefix: `MISC` · Numbers: `balance.misc` · Code: `frontend/src/components/MiscScreens.tsx`,
 `src/random.ts`, `src/phoneStore.ts` · Tiles: [app-shell.md](app-shell.md) (SHELL-14)
 
+The launcher's Miscellaneous section also has Settings, Share and Admin (SHELL-14); this page is about the rest.
+
 Two table-top helpers that have nothing to do with the farm: dice, and a life counter for card games.
 
 - **MISC-1** Dice and Life Counter are tiles in the launcher's Miscellaneous section, each its own

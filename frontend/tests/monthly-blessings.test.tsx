@@ -35,7 +35,7 @@ describe("TIME-10: the News Board inside Town", () => {
   it("is the last Town tile and shows this month's blessing on top", async () => {
     town(MARCH);
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     const row = (await townTiles()).at(-1)!;
     expect(row).toHaveAccessibleName("News Board, Jobs & updates");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-news-board.png");

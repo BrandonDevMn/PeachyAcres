@@ -37,7 +37,8 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | Doc | Prefix | What's in it |
 | --- | ------ | ------------ |
 | [ux/design-system.md](ux/design-system.md) | DS | Palette, type, pixel pictures, motion, sheets, toasts, rows, can't-act states, loading, accessibility |
-| [ux/app-shell.md](ux/app-shell.md) | SHELL | Pages and parents, top bar, footer, the launcher, the empty launcher, moving between pages |
+| [ux/app-shell.md](ux/app-shell.md) | SHELL | Pages and parents, top bar, footer, the launcher, moving between pages |
+| [ux/todos.md](ux/todos.md) | TODO | Todos, where the game opens: the rows, their order, what each button does |
 | [ux/onboarding.md](ux/onboarding.md) | ONBOARD | The welcome, the setup steps |
 | [ux/bag-and-you.md](ux/bag-and-you.md) | BAG | The Bag grid, categories and item sheet; Profile's card |
 | [ux/action-screens.md](ux/action-screens.md) | ACT | The pond, tunnel and woodland screen: banner, button, finds, can't-act help |

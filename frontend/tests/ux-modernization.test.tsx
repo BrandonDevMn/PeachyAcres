@@ -58,7 +58,7 @@ const bar = () => screen.getByRole("banner");
 async function atCrossroads(opts: Parameters<typeof fakeServer>[0] = {}) {
   const fetchMock = fakeServer(opts);
   render(<App />);
-  await screen.findByRole("heading", { name: "Welcome" });
+  await screen.findByRole("heading", { name: "Todos" });
   return fetchMock;
 }
 
@@ -110,7 +110,7 @@ describe("DS-1, DS-2: the palette", () => {
 describe("SHELL-4: the stats and Peachies", () => {
   it("shows where you are, the date, energy and health with numbers, and Peachies", async () => {
     await atCrossroads();
-    expect(within(bar()).getByRole("heading", { name: "Welcome" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Todos" })).toBeInTheDocument();
     // docs/ux/app-shell.md: the date, stats and Peachies moved to the footer.
     const footer = screen.getByRole("contentinfo");
     expect(within(footer).getByTestId("game-date")).toHaveTextContent("Spring 1");
@@ -123,7 +123,7 @@ describe("SHELL-4: the stats and Peachies", () => {
   it("Peachies keeps up after a trade", async () => {
     fakeServer({ items: [{ itemId: "gold", quantity: 46 }, { itemId: "trout", quantity: 1 }] });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace(/Off the Hook/);
     await openTab("Sell");
     await userEvent.click(await screen.findByRole("button", { name: /Sell 1/ }));
@@ -137,7 +137,7 @@ describe("SHELL-4: the stats and Peachies", () => {
       url === "/api/v1/me/inventory" ? new Promise<Response>(() => {}) : real(url as string, init),
     );
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     expect(screen.queryByTestId("hud-gold")).not.toBeInTheDocument();
   });
 });

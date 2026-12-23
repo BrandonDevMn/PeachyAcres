@@ -54,7 +54,7 @@ function server() {
 async function atStart() {
   const fetch = server();
   render(<App />);
-  await screen.findByRole("heading", { name: "Welcome" });
+  await screen.findByRole("heading", { name: "Todos" });
   return fetch;
 }
 const tabs = () => screen.getAllByRole("tab").map((t) => t.textContent);

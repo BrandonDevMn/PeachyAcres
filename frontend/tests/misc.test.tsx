@@ -35,7 +35,7 @@ describe("MISC-1: the tiles open their pages and nothing calls the server", () =
     });
     vi.stubGlobal("fetch", calls);
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await act(() => new Promise((r) => setTimeout(r, 50)));
     calls.mockClear();
     for (const [tile, icon, banner] of [["Dice", "dice", FARM_BANNERS.dice], ["Life Counter", "life-counter", FARM_BANNERS["life-counter"]]] as const) {

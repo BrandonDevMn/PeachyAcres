@@ -10,7 +10,7 @@ import MachinesScreen, { type MachineKind, type MachinePageProps } from "./Machi
 
 const worked = ({ creameries, nextCost, ...rest }: CreameryWorkResponse) => ({ state: { creameries, nextCost }, ...rest });
 
-const CREAMERY: MachineKind<CreameriesResponse> = {
+export const CREAMERY: MachineKind<CreameriesResponse> = {
   Name: "Creamery",
   Names: "Creameries",
   key: "creameries",

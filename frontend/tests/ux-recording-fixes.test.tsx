@@ -48,7 +48,7 @@ describe("DS-11: toasts at the top", () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
     gameServer();
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     const region = screen.getByTestId("toasts");
     expect(region.className).toContain("top-2");
     expect(region.className).not.toMatch(/bottom-/);
@@ -129,7 +129,7 @@ describe("TIME-3, SLEEPUI-1: one date style", () => {
   it("the Sleep page says Spring · Day 2 · Year 1", async () => {
     gameServer();
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Sleep");
     expect(screen.getByRole("region", { name: "Ready for tomorrow?" })).toHaveTextContent("Your energy and health fill up, and it becomes Spring · Day 2 · Year 1.");
   });

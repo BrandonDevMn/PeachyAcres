@@ -99,6 +99,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   opens at 2-5; foraging finds Honey from 2-1 (GATHER-5), so Yogurt can be made; food gives about twice the energy, with
   Cheese below Coffee (COOK-4). No migration. The user has more items coming for foraging's 1-5, 2-5 and 3-5, fishing's
   gaps and World 4.
+- Change 107 shipped: the page the game opens on is Todos (TODO, SHELL-15), and the launcher starts with You; Settings and
+  Share are in Miscellaneous (SHELL-14). No API or migration change.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
@@ -106,6 +108,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 ## Waiting on the user
 
 - **From change 104** (2026-12-22): a new farmer's launcher (five tiles under Your farm), and again after building something.
+- **From change 107** (2026-12-23): screenshots of Todos in the morning, below 10 energy, and for a new farmer; the
+  launcher's top and bottom. Todos has no picture of its own yet (it shows the peach).
 - **From change 106** (2026-12-23): screenshots of a tunnel's and a woodland's chance card at 2-1 or later. How do 1 point a
   stage and one-tap buttons feel?
 - **From change 105** (2026-12-23): dragging the footer or the top bar doesn't move the page, and typing a name

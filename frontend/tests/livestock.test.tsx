@@ -63,7 +63,7 @@ describe("ANIMAL-10, TOWN-6: Daisy Grazer", () => {
   it("a town tile; her shop sells the pail and feed, buys milk; cows below", async () => {
     server({ barns: [barn(1, [])], items: [{ itemId: "gold", quantity: 300 }, { itemId: "milk", quantity: 2 }] });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     const tile = (await townTiles())[6]!;
     expect(tile).toHaveAccessibleName("The Moo-tique, Farm animals");
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/shop-daisy.png");

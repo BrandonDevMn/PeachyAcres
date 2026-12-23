@@ -124,7 +124,7 @@ describe("FARMUI-1, FARMUI-3: the field", () => {
       throw new Error(`unexpected ${u} ${init?.method}`);
     });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Farm");
     expect(screen.getByTestId("location-banner").querySelector("img")?.getAttribute("src")).toBe("/farm/farm-profile-banner.webp");
     expect(screen.getByRole("list", { name: "Farm stats" })).toBeInTheDocument();

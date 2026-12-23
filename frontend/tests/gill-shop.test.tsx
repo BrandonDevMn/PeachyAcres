@@ -65,7 +65,7 @@ const bar = () => screen.getByRole("banner");
 
 async function atGill() {
   render(<App />);
-  await screen.findByRole("heading", { name: "Welcome" });
+  await screen.findByRole("heading", { name: "Todos" });
   await openPlace(/Off the Hook/);
   await screen.findByRole("heading", { name: "Off the Hook" });
 }
@@ -74,7 +74,7 @@ describe("TOWN-1: Gill in Town", () => {
   it("the first Town tile with his storefront; his page has no Back", async () => {
     fakeServer([]);
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     const row = (await townTiles())[0]!; // Rocky is second (docs/design/town.md)
     expect(row).toHaveAccessibleName("Off the Hook, Fishmonger");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/shop-gill.png");

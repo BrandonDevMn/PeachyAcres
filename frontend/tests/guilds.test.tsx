@@ -297,7 +297,7 @@ describe("TOWN-1, GUILDUI-1: from the launcher and back", () => {
       "GET /me/guilds/profile": () => Response.json({ userName: "Goose", iconId: "frog", level: 2, dayCount: 0, plots: 1, barns: 0, cows: 0, coops: 0, chickens: 0, dogs: 0, farm: null, skills: [], items: [] }),
     });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Join the Club, Guild hall");
     const title = (name: string) => within(screen.getByRole("banner")).findByRole("heading", { name });
     await title("Join the Club");

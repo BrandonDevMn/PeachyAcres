@@ -49,7 +49,7 @@ describe("LIB-1, LIB-2: Shelf Help", () => {
       throw new Error(`unexpected ${url}`);
     }));
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Shelf Help, Library");
     await userEvent.click(await screen.findByRole("button", { name: /The seasons/ }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "The seasons" })).toBeInTheDocument();

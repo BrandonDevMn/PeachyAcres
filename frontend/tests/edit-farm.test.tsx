@@ -38,7 +38,7 @@ describe("PLAYER-8, FARMUI-8: your farm's card on the Farm page", () => {
     let farm = FARM;
     const fetch = server(() => Response.json({ farm }));
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Farm");
     expect(screen.queryByText("Edit farm")).not.toBeInTheDocument();
     expect(within(screen.getByTestId("farm-card")).getAllByTestId("edit-pencil")).toHaveLength(2);

@@ -57,6 +57,7 @@ import FarmScreen from "./components/FarmScreen";
 import InfoScreen from "./components/InfoScreen";
 import InventoryGrid from "./components/InventoryGrid";
 import { CharacterCard, FarmCard } from "./components/ProfileCards";
+import TodosScreen from "./components/TodosScreen";
 import SettingsScreen from "./components/SettingsScreen";
 import AppShell, { type LauncherSection, type MenuBar } from "./components/AppShell";
 import InstallGate from "./components/InstallGate";
@@ -361,11 +362,20 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
 
   // FARMUI-1: the farm's stats (plots, barns and cows, coops and chickens, dogs), read when the game
   // opens and each time the farm page shows. A failed read leaves that stat out.
-  const onFarm = page === "farm";
+  // Todos (TODO-3) reads them again each time it shows too, and its buttons wait for the answers.
+  const readsFarm = page === "farm" || page === "empty-launcher" ? page : null;
   const readOn = useRef<number | null>(null);
+  const [farmRead, setFarmRead] = useState(false);
+  // Another farmer: whatever is still on its way belongs to the last one.
+  const farmerNow = useRef(0);
+  const lastRead = useRef(0);
   useEffect(() => {
-    if (status !== "online") return;
-    let cancelled = false;
+    if (status !== "online" || (!readsFarm && readOn.current !== null)) return;
+    // Leaving the page doesn't stop a read: the next page opens with it (DS-15).
+    const farmer = farmerNow.current;
+    const gone = () => farmerNow.current !== farmer;
+    const read = ++lastRead.current;
+    setFarmRead(false);
     // SHELL-10: each plot's field and the mailbox too, once a day (waking up goes to the farm page),
     // so Plots and Mailbox open complete.
     const today = player?.date?.dayCount ?? 0;
@@ -395,32 +405,30 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         .then((b) => typeof b?.month === "number" && remember("blessing", b))
         .catch(() => {});
     }
-    const set = (next: FarmStats) => !cancelled && setFarmStats((now) => ({ ...now, ...next }));
-    getPlots()
+    const set = (next: FarmStats) => !gone() && setFarmStats((now) => ({ ...now, ...next }));
+    const plots = getPlots()
       .then((p) => {
-        if (cancelled || !Array.isArray(p?.plots)) return;
+        if (gone() || !Array.isArray(p?.plots)) return;
         set({ plots: remember("plots", p).plots.length });
         if (newDay) for (const { plot: n } of p.plots) getField(n).then((slots) => rememberField(n, slots)).catch(() => {});
       })
       .catch(() => {});
-    getBarns()
+    const barns = getBarns()
       .then((b) => (Array.isArray(b?.barns) ? BARNS.normalize(b) && set({ barns: b.barns.length, cows: b.barns.reduce((n, x) => n + x.stalls.filter(Boolean).length, 0) }) : cantTell("barns")))
       .catch(() => cantTell("barns"));
-    getCoops()
+    const coops = getCoops()
       .then((c) => (Array.isArray(c?.coops) ? COOPS.normalize(c) && set({ coops: c.coops.length, chickens: c.coops.reduce((n, x) => n + x.nests.filter(Boolean).length, 0) }) : cantTell("coops")))
       .catch(() => cantTell("coops"));
-    getDogs()
+    const dogs = getDogs()
       .then((d) => {
-        if (cancelled) return;
+        if (gone()) return;
         if (!Array.isArray(d?.kennels)) return cantTell("dogs");
-        const dogs = remember("dogs", d).kennels.flatMap((k) => k.dogs.filter((x) => x !== null));
-        set({ dogs: dogs.length });
+        const all = remember("dogs", d).kennels.flatMap((k) => k.dogs.filter((x) => x !== null));
+        set({ dogs: all.length });
       })
       .catch(() => cantTell("dogs"));
-    return () => {
-      cancelled = true;
-    };
-  }, [status, onFarm]);
+    void Promise.all([plots, barns, coops, dogs]).then(() => lastRead.current === read && setFarmRead(true));
+  }, [status, readsFarm]);
 
   // docs/design/time.md: the night lasts about 2 seconds (longer only if the server is slow).
   // docs/ux/sleep.md: a tap on the night ends its wait (the server's answer is still awaited).
@@ -462,6 +470,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     setGold(null);
     setFarmStats({});
     readOn.current = null;
+    farmerNow.current += 1;
     setMyTools(null);
     forgetKnown(); // docs/ux/design-system.md
     forgetShops();
@@ -476,6 +485,15 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
 
   // SHELL-14: the launcher's sections and tiles.
   const launcherSections = (): LauncherSection[] => [
+    {
+      title: "You",
+      tiles: [
+        { id: "todos", label: "Todos", iconSrc: APP_ICON, onClick: () => jump("empty-launcher") }, // docs/ux/todos.md
+        { id: "bag", label: "Bag", iconSrc: menuIcon("inventory"), onClick: () => jump("inventory") },
+        { id: "profile", label: "Profile", iconSrc: menuIcon("profile"), onClick: () => jump("profile") },
+        { id: "relationships", label: "Relationships", iconSrc: menuIcon("relationships"), onClick: () => jump("relationships") }, // docs/design/news-board.md
+      ],
+    },
     {
       title: "Activities",
       tiles: [
@@ -512,21 +530,12 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       tiles: TOWN.map((t) => ({ id: t, label: PAGES[t].name, tagline: PAGES[t].tagline, ariaLabel: `${PAGES[t].name}, ${PAGES[t].tagline}`, iconSrc: PAGES[t].iconSrc, onClick: () => jump(t) })),
     },
     {
-      title: "You",
-      tiles: [
-        { id: "profile", label: "Profile", iconSrc: menuIcon("profile"), onClick: () => jump("profile") },
-        { id: "relationships", label: "Relationships", iconSrc: menuIcon("relationships"), onClick: () => jump("relationships") }, // docs/design/news-board.md
-        { id: "settings", label: "Settings", iconSrc: menuIcon("settings"), onClick: () => jump("settings") },
-        { id: "bag", label: "Bag", iconSrc: menuIcon("inventory"), onClick: () => jump("inventory") },
-        { id: "share", label: "Share", iconSrc: menuIcon("share"), onClick: () => void shareGame(showToast) }, // ACCOUNT-15
-        { id: "welcome", label: "Welcome", iconSrc: APP_ICON, onClick: () => jump("empty-launcher") },
-      ],
-    },
-    {
       title: "Miscellaneous",
       tiles: [
         { id: "dice", label: "Dice", iconSrc: menuIcon("dice"), onClick: () => jump("dice") }, // docs/ux/misc.md
         { id: "life-counter", label: "Life Counter", iconSrc: menuIcon("life-counter"), onClick: () => jump("life-counter") }, // docs/ux/misc.md
+        { id: "settings", label: "Settings", iconSrc: menuIcon("settings"), onClick: () => jump("settings") },
+        { id: "share", label: "Share", iconSrc: menuIcon("share"), onClick: () => void shareGame(showToast) }, // ACCOUNT-15
         ...(isAdmin ? [{ id: "admin", label: "Admin", iconSrc: menuIcon("admin"), onClick: () => jump("admin") }] : []), // docs/design/admin.md
       ],
     },
@@ -658,19 +667,29 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
           {STATUS_TEXT[status as "checking" | "online" | "closed"]}
         </p>
       ) : page === "empty-launcher" ? (
-        // SHELL-15: where the game opens. SHELL-8: the database is down, so no arrow.
-        <section className="flex min-h-full flex-col items-center gap-4 pt-10 text-center">
-          <p className="font-rounded text-3xl font-bold">Welcome</p>
-          {status === "closed" ? (
-            <p role="status" className="text-stone-600">
-              {STATUS_TEXT.closed}
-            </p>
-          ) : (
-            <span data-testid="launcher-arrow" aria-hidden="true" className="mt-auto pb-2 text-6xl leading-none text-peach-600">
-              ↓
-            </span>
-          )}
-        </section>
+        // SHELL-15: where the game opens. SHELL-8: the database is down.
+        status === "closed" ? (
+          <p role="status" className="pt-10 text-center text-stone-600">
+            {STATUS_TEXT.closed}
+          </p>
+        ) : (
+          <TodosScreen
+            stats={player!.stats}
+            month={player?.date?.month ?? "sprong"}
+            items={bag}
+            places={[
+              { page: "pond", id: pond.id, name: pond.name },
+              { page: "tunnel", id: tunnel.id, name: tunnel.name },
+              { page: "woodland", id: woodland.id, name: woodland.name },
+            ]}
+            fresh={farmRead}
+            onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
+            onItems={showItems}
+            onGo={(next) => (next === "sleep" ? openSleep() : jump(next))}
+            onToast={showToast}
+            onOffline={goOffline}
+          />
+        )
       ) : status === "closed" ? (
         <p role="status" className="pt-5 text-center text-stone-600">
           {STATUS_TEXT.closed}

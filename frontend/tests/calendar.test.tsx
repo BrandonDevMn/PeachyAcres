@@ -17,7 +17,7 @@ const bar = () => screen.getByRole("banner");
 async function atCrossroads(options?: Parameters<typeof fakePlayerServer>[0]) {
   fakePlayerServer(options);
   render(<App />);
-  await screen.findByRole("heading", { name: "Welcome" });
+  await screen.findByRole("heading", { name: "Todos" });
 }
 
 describe("TIME-3: the date above the menu name, on every menu", () => {
@@ -71,7 +71,7 @@ describe("SHELL-12: without the menu bar, Peachy Acres stays", () => {
 
   it("and when an older server sends no date, the HUD leaves the date line out", async () => {
     await atCrossroads({ date: null });
-    expect(within(bar()).getByRole("heading", { name: "Welcome" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Todos" })).toBeInTheDocument();
     expect(screen.queryByTestId("game-date")).not.toBeInTheDocument();
   });
 });

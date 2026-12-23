@@ -94,7 +94,7 @@ describe("ANIMAL-1, ANIMAL-10: Walter Wall", () => {
   it("a town tile after Bonnie; his page, bio and art", async () => {
     server({ items: ENOUGH });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     const tile = (await townTiles())[5]!;
     expect(tile).toHaveAccessibleName("Nailed It, Carpenter");
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/shop-walter.png");
@@ -235,7 +235,7 @@ describe("ANIMAL-3 ANIMAL-9 ANIMALUI-4 ANIMALUI-5 ANIMALUI-6 ANIMALUI-7 ANIMALUI
     forgetKnown();
     server({ items: ENOUGH });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Nailed It, Carpenter");
     const build = async (name: string) => {
       await userEvent.click(await screen.findByRole("button", { name: `Build ${name}` }));
@@ -254,7 +254,7 @@ describe("ANIMAL-3 ANIMAL-9 ANIMALUI-4 ANIMALUI-5 ANIMALUI-6 ANIMALUI-7 ANIMALUI
   it("ANIMALUI-1 ANIMALUI-2 ANIMALUI-3 ANIMALUI-8: expands every barn, its stalls, and trough on one page", async () => {
     server({ barns: 2 });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Barns");
     expect(await screen.findByRole("heading", { name: "Barn 1" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Barn 2" })).toBeInTheDocument();
@@ -270,7 +270,7 @@ describe("ANIMAL-3 ANIMAL-9 ANIMALUI-4 ANIMALUI-5 ANIMALUI-6 ANIMALUI-7 ANIMALUI
   it("one barn reads \"1 barn\" on the farm page; loading and failures", async () => {
     server({ barns: 1 });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Farm");
     expect(await screen.findByText(/^1 barn · /)).toBeInTheDocument();
 

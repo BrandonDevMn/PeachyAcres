@@ -55,7 +55,7 @@ describe("SHELL-14, GATHER-1: the launcher and the woods", () => {
   it("Go foraging is third in Activities and opens this season's woodland", async () => {
     game({ dayCount: 95 });
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await userEvent.click(screen.getByRole("button", { name: "Open places" }));
     const tile = within(screen.getByRole("region", { name: "Activities" })).getAllByRole("button")[2]!;
     expect(tile).toHaveAccessibleName("Go foraging");
@@ -75,7 +75,7 @@ describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
     const forages = game();
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Go foraging");
     expect(within(bar()).getByRole("heading", { name: "Blossomwood Grove" })).toBeInTheDocument();
     expect(within(screen.getByTestId("activity-stage")).getByRole("img", { name: "Blossomwood Grove" })).toHaveAttribute("src", "/scenes/blossomwood-grove-1.png");

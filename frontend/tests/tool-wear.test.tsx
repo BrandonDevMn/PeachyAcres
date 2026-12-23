@@ -206,7 +206,7 @@ describe("SKILL-12: a tool that breaks", () => {
       throw new Error("not needed");
     }));
     render(<App />);
-    await screen.findByRole("heading", { name: "Welcome" });
+    await screen.findByRole("heading", { name: "Todos" });
     await waitFor(() => expect(reads).toBeGreaterThan(0));
     const before = reads;
     await act(async () => { await apiFetch("/me/tools/picks", { method: "POST" }); });

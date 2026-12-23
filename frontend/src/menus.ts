@@ -18,11 +18,11 @@ export interface PageConfig {
   parent?: Page;
 }
 
-/** SHELL-15: the peach app icon, the Welcome tile's picture for now. */
+/** SHELL-15: the peach app icon, the Todos tile's picture for now. */
 export const APP_ICON = "/icon-192.png";
 
 export const PAGES: Record<Page, PageConfig> = {
-  "empty-launcher": { name: "Welcome", iconSrc: APP_ICON }, // SHELL-15
+  "empty-launcher": { name: "Todos", iconSrc: APP_ICON }, // SHELL-15
   // The farm page takes its name and picture from the player's farm; see farmMenu().
   farm: { name: "Your farm", iconSrc: "" },
   sleep: { name: "Sleep", iconSrc: menuIcon("sleep") },

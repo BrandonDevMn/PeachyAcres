@@ -51,7 +51,7 @@ const card = () => screen.getByTestId("character-card");
 async function onYourPage(server: Server) {
   const fetchMock = fakeServer(server);
   render(<App />);
-  await screen.findByRole("heading", { name: "Welcome" });
+  await screen.findByRole("heading", { name: "Todos" });
   await openPlace("Profile");
   return fetchMock;
 }

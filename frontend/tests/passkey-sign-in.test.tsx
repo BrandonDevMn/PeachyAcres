@@ -94,7 +94,7 @@ describe("ACCOUNT-1: Sign in", () => {
     const fetchMock = fakeServer();
     render(<App />);
     await userEvent.click(await screen.findByRole("button", { name: "Sign in" }));
-    expect(await screen.findByTestId("launcher-arrow")).toBeInTheDocument();
+    expect(await screen.findByRole("list", { name: "Todos" })).toBeInTheDocument();
     expect(webauthn.startAuthentication).toHaveBeenCalledWith({ optionsJSON: OPTIONS });
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/auth/login/verify", expect.objectContaining({ method: "POST" }));
   });
@@ -178,7 +178,7 @@ describe("ACCOUNT-4: already signed in", () => {
   it("goes straight to the game with no passkey prompt", async () => {
     fakeServer({ signedIn: true });
     render(<App />);
-    expect(await screen.findByTestId("launcher-arrow")).toBeInTheDocument();
+    expect(await screen.findByRole("list", { name: "Todos" })).toBeInTheDocument();
     expect(webauthn.startAuthentication).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: "Sign in" })).not.toBeInTheDocument();
   });

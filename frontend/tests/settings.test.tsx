@@ -45,7 +45,7 @@ const main = () => screen.getByRole("main");
 async function inSettings(opts: Parameters<typeof fakeServer>[0] = {}) {
   const fetchMock = fakeServer(opts);
   render(<App />);
-  await screen.findByRole("heading", { name: "Welcome" });
+  await screen.findByRole("heading", { name: "Todos" });
   await openPlace("Settings");
   return fetchMock;
 }

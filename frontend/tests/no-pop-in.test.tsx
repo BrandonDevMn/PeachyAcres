@@ -52,7 +52,7 @@ function server() {
 async function started() {
   const s = server();
   render(<App />);
-  await screen.findByRole("heading", { name: "Welcome" });
+  await screen.findByRole("heading", { name: "Todos" });
   await waitFor(() => expect(s.asked).toEqual(expect.arrayContaining(["/me/field", "/me/mail", "/me/barns", "/me/coops", "/me/dogs"])));
   await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
   s.hold();

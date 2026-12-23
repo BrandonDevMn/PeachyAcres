@@ -16,7 +16,7 @@ const bar = () => screen.getByRole("banner");
 async function atCrossroads(options?: Parameters<typeof fakePlayerServer>[0]) {
   fakePlayerServer(options);
   render(<App />);
-  await screen.findByRole("heading", { name: "Welcome" });
+  await screen.findByRole("heading", { name: "Todos" });
 }
 
 describe("PLAYER-10: every menu screen shows the row", () => {

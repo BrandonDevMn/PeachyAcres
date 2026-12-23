@@ -52,7 +52,7 @@ const bar = () => screen.getByRole("banner");
 
 async function atFarm() {
   render(<App />);
-  await screen.findByRole("heading", { name: "Welcome" });
+  await screen.findByRole("heading", { name: "Todos" });
   await openPlace("Farm");
   await screen.findByRole("heading", { name: "Bramble Farm" });
 }
@@ -126,7 +126,7 @@ describe("SLEEPUI-3, TIME-6: a new month opens a new pond", () => {
     await openPlace("Sleep");
     await userEvent.click(screen.getByRole("button", { name: "Sleep" }));
     await userEvent.click(await screen.findByRole("button", { name: "Start the day" }));
-    await openPlace("Welcome");
+    await openPlace("Todos");
     await openPlace("Go fishing");
     expect(within(bar()).getByRole("heading", { name: "Sizzlewater Pond" })).toBeInTheDocument();
   });
