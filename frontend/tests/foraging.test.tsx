@@ -56,9 +56,9 @@ describe("SHELL-14, GATHER-1: the launcher and the woods", () => {
     game({ dayCount: 95 });
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
-    await userEvent.click(screen.getByRole("button", { name: "Open places" }));
+    await userEvent.click(screen.getByRole("button", { name: "Open farm menu" }));
     const tile = within(screen.getByRole("region", { name: "Activities" })).getAllByRole("button")[2]!;
-    expect(tile).toHaveAccessibleName("Go foraging");
+    expect(tile).toHaveAccessibleName("Foraging");
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-shiverpine-forest.png");
     await userEvent.click(tile);
     expect(within(bar()).getByRole("heading", { name: "Shiverpine Forest" })).toBeInTheDocument();
@@ -76,7 +76,7 @@ describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
     const forages = game();
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
-    await openPlace("Go foraging");
+    await openPlace("Foraging");
     expect(within(bar()).getByRole("heading", { name: "Blossomwood Grove" })).toBeInTheDocument();
     expect(within(screen.getByTestId("activity-stage")).getByRole("img", { name: "Blossomwood Grove" })).toHaveAttribute("src", "/scenes/blossomwood-grove-1.png");
     const button = screen.getByRole("button", { name: /Forage|Foraging/ });

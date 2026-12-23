@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import App from "../src/App";
-import { FARM_BANNERS, PRELOAD_IMAGES, TOWN_BANNERS } from "../src/icons";
+import { FARM_BANNERS, FARM_MENU_PICTURE, PRELOAD_IMAGES, TOWN_BANNERS } from "../src/icons";
 import { ICON_CACHE, handleRequest } from "../src/sw/logic";
 import { makeCaches } from "./helpers/fakeCaches";
 import { openPlace } from "./helpers/nav";
@@ -109,7 +109,7 @@ describe("DS-6, FE-12: location banners are ready before they're needed", () => 
   });
 
   it.each([
-    ["farm", FARM_BANNERS],
+    ["farm", { ...FARM_BANNERS, menu: FARM_MENU_PICTURE }],
     ["town", TOWN_BANNERS],
   ])("ART-1: every %s banner is a WebP under 200 KB", (name, banners) => {
     const folder = path.resolve(import.meta.dirname, "../public", name);

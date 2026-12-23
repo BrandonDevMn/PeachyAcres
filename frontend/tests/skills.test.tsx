@@ -87,7 +87,7 @@ describe("SKILL-8, SKILL-9: action screens and the level-up toast", () => {
   it("shows the level and its XP; a level-up shows a toast that stays over the find", async () => {
     await atCrossroads({ swing: { skill: "mining", level: 2, xp: 0, xpToNext: 20, chance: 61, leveledUp: true } });
     await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/v1/me/skills", expect.anything()));
-    await openPlace("Go mining");
+    await openPlace("Mining");
     expect(await screen.findByTestId("skill-line")).toHaveTextContent(/^Mining Lv 1\s*\d+\/10 XP$/);
     const button = screen.getByRole("button", { name: /Swing your pickaxe/ });
     await waitFor(() => expect(button).toBeEnabled());
@@ -99,7 +99,7 @@ describe("SKILL-8, SKILL-9: action screens and the level-up toast", () => {
 
   it("without a level-up the find's toast shows as usual", async () => {
     await atCrossroads({ swing: { skill: "mining", level: 1, xp: 1, xpToNext: 10, chance: 60, leveledUp: false } });
-    await openPlace("Go mining");
+    await openPlace("Mining");
     const button = screen.getByRole("button", { name: /Swing your pickaxe/ });
     await waitFor(() => expect(button).toBeEnabled());
     await userEvent.click(button);

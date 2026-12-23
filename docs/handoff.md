@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-23 (after change 107). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-23 (after change 108). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -101,6 +101,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   gaps and World 4.
 - Change 107 shipped: the page the game opens on is Todos (TODO, SHELL-15), and the launcher starts with You; Settings and
   Share are in Miscellaneous (SHELL-14). The user's Todos picture and the four You banners are in. No API or migration change.
+- Change 108 shipped: the launcher is the Farm menu, a sheet with Recent and a search (SHELL-14, SHELL-18, SHELL-19), and the
+  footer is a rounded bar with the user's four-tile button (SHELL-4). From the user's mockup. No API or migration change.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
@@ -108,6 +110,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 ## Waiting on the user
 
 - **From change 104** (2026-12-22): a new farmer's launcher (five tiles under Your farm), and again after building something.
+- **From change 108** (2026-12-23): screenshots of the Farm menu, top and bottom, and of the bar. On the phone only:
+  dragging the menu down closes it smoothly; search with the keyboard up; the bar in a battle.
 - **From change 107** (2026-12-23): screenshots of Todos in the morning, below 10 energy, and for a new farmer; the
   launcher's top and bottom; the new banners on Todos, Bag, Profile and Relationships.
 - **From change 106** (2026-12-23): screenshots of a tunnel's and a woodland's chance card at 2-1 or later. How do 1 point a

@@ -5,7 +5,7 @@ Rule prefix: `SHELL` · Code: `frontend/src/components/AppShell.tsx` (top bar, f
 · Pieces: [design-system.md](design-system.md)
 
 The frame around every game page: a page title and location banner, a one-row footer with the launcher button in
-the middle, and the launcher: a grid of every place in the game, so anywhere is two taps away.
+the middle, and the launcher (the Farm menu): a grid of every place in the game, so anywhere is two taps away.
 Easy to play one-handed: open the launcher, tap a place, act.
 
 ## Pages
@@ -33,25 +33,27 @@ Easy to play one-handed: open the launcher, tap a place, act.
 
 ## Footer
 
-- **SHELL-4** One row, at least 44 points tall, above the home indicator, on every game page. The
-  launcher button is in the middle; on its left "Lv N", energy ("86/100") and health ("10/10"); on
-  its right Peachies (once known) and the short date ("Spring 11", read aloud as the full date). In a
-  battle only the stats show, with no launcher button. Stats are numbers, not bars.
+- **SHELL-4** One row in a floating rounded bar, cream with a thin terracotta edge, above the home indicator, on every
+  game page. The launcher button is in the middle, taller than the bar and standing up out of it; on its left "Lv N", energy
+  ("86/100") and health ("10/10"); on its right Peachies (once known) and the short date ("Spring 11", read aloud as the
+  full date). In a battle only the stats show, with no launcher button. Stats are numbers, not bars. The page fades out as it
+  goes under the bar. To fit: from 10,000, Peachies are short and never rounded up ("12.3k", read aloud in full), and phones
+  narrower than 440 points show energy and health without their maximums.
   *Why "Spring 11":* a three-letter month read oddly ("Fal").
   *Why the middle:* it's where the thumb rests, one-handed.
-- **SHELL-13** The footer's cream runs on through the home-indicator inset, down to the bottom of
-  the screen (FE-21).
+- **SHELL-13** The page's cream runs on around and under the bar, down to the bottom of the screen (FE-21).
 
 ## The launcher
 
-- **SHELL-14** The footer's middle button, with the Crossroads picture (`menu-crossroads`), opens
-  the launcher: a full-screen overlay above the footer, read as "Places". The button reads "Open
-  places" / "Close places"; tapping it again closes the launcher, as does Escape. The page behind
-  keeps its state. Tapping a tile goes there and closes the launcher. Tiles are 3 per row: the
-  picture over the name. Town tiles add a little text under it (TOWN-1) and are read as "Nailed It,
-  Carpenter". Tiles in a row are the same height. Five sections with headings, in this order:
+- **SHELL-14** The footer's middle button, with the user's four-tile picture (`FARM_MENU_PICTURE`), opens the
+  launcher: the **Farm menu** (`FarmMenu.tsx`), a sheet that slides up over the page, which is dimmed behind it. The
+  button reads "Open farm menu" / "Close farm menu" and shows a small arrow down while it's open. It closes on a tap of the
+  button or the dimmed page, a drag down on its top, or Escape. The page behind keeps its state. Tapping a tile goes there
+  and closes the menu. Tiles are 4 per row: the picture over the name, with no card behind them. Town tiles show only the
+  place's name, on up to two lines, and are read as "Nailed It, Carpenter". Each heading has a line after it. After Recent
+  (SHELL-18), five sections with headings, in this order:
   - **You:** Todos (TODO), Bag, Profile, Relationships (NEWS-7);
-  - **Activities:** Go fishing, Go mining, Go foraging (each opens this season's place);
+  - **Activities:** Fishing, Mining, Foraging (each opens this season's place);
   - **Your farm:** Farm, Plots, Barns, Coops, Kennels (the Dogs page), Workbench (CRAFTUI-1), Kitchen (CRAFTUI-6),
     Smelters (SMELTUI-1), Creamery (CREAMUI-1), Sleep (its own page, SLEEPUI-1), Mail,
     Calendar (CAL-1). Barns to Creamery each show only once built (SHELL-17);
@@ -67,6 +69,12 @@ Easy to play one-handed: open the launcher, tap a place, act.
   nothing on it says so ("No barns yet.").
   *Why nothing in the launcher says what's missing:* players find out from Walter at Nailed It, who lists
   everything he builds (the user's choice, 2026-12-22).
+- **SHELL-18** Recent is the last four places opened, newest first, on soft peach cards at the top of the Farm menu. It's
+  kept on the phone for each farmer (`recentPlaces.ts`), and isn't there until a place has been opened. A place whose tile
+  isn't shown (SHELL-17) isn't in it. The game opening on Todos doesn't count as opening it, and Share isn't a place.
+- **SHELL-19** The search button turns the menu's title into a box to type in. It finds the places whose name, section or
+  little text (TOWN-1) has every word typed ("fish" finds Fishing and Off the Hook), and says "Nothing called that." when
+  none does. Closing the menu clears it.
 - **SHELL-15** Todos ([todos.md](todos.md)) is where the game opens. It has no Back.
   *In code* it's `empty-launcher` in `PAGES`.
 - **SHELL-8** If the server says the database is down, Todos shows "The farm is
@@ -94,7 +102,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
 ## Ideas / not now
 
 - A bottom tab bar: rejected by the user (2026-12-19). The launcher is one button, not tabs.
-- Badges on launcher tiles and a dot on the launcher button for crops ready and new letters: not
-  now (the user, 2026-12-21).
+- Badges on launcher tiles and a dot on the launcher button for crops ready and new letters: no (the user, 2026-12-21,
+  and again 2026-12-23: Todos lists what needs doing).
 - Per-page help (ⓘ), and the explanations only it gave: dropped (the user, 2026-12-21).
-- New art for the launcher button: later (the user, 2026-12-21).
+- Colours behind the Recent tiles, as in the user's mockup: one colour, since they'd mean nothing.

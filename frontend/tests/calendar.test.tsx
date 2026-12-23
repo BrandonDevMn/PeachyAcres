@@ -31,7 +31,7 @@ describe("TIME-3: the date above the menu name, on every menu", () => {
       expect(within(bar()).queryByText("Peachy Acres")).not.toBeInTheDocument();
     };
     check();
-    await openPlace("Go fishing");
+    await openPlace("Fishing");
     check();
     await openPlace("Profile");
     check();

@@ -40,6 +40,7 @@ import { BarnScreen, BuildingScreen, ConsolidatedBuildingsScreen, BARNS, COOPS }
 import { BlackjackScreen, LolaScreen, SlotsScreen } from "./components/CasinoScreens";
 import HayThereScreen from "./components/HayThereScreen";
 import SolitaireScreen from "./components/SolitaireScreen";
+import { forgetPlaces, openedPlace, recentPlaces, renamePlaces } from "./recentPlaces";
 import { renameSavedGame, saveGame } from "./solitaire";
 import { GuildMemberScreen, GuildScreen, GuildsScreen } from "./components/GuildScreens";
 import { BookScreen, LibraryScreen } from "./components/LibraryScreens";
@@ -88,6 +89,9 @@ const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "picking" | 
   online: "Coming soon",
   closed: "The farm is closed. Try again soon.",
 };
+
+/** The tile that opens a page, where its id isn't the page's own (SHELL-18). */
+const TILE_OF: Partial<Record<Page, string>> = { "empty-launcher": "todos", inventory: "bag", mailbox: "mail", pond: "fishing", tunnel: "mining", woodland: "foraging" };
 
 const banners: Partial<Record<Page, string>> = { ...FARM_BANNERS, ...TOWN_BANNERS, solitaire: TOWN_BANNERS.lola, "hay-there": TOWN_BANNERS.lola };
 
@@ -323,6 +327,9 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const go = (next: Page, jump = false) => {
     setDirection(jump ? "fade" : depth(next) > depth(page) ? "push" : "pop");
     if (next === "inventory") prefetchInventory(); // DS-16: the backpack opens filled
+    const place = TILE_OF[next] ?? next;
+    // SHELL-18: only what has a tile is a place; deep pages and battles aren't.
+    if (player && launcherSections().some((s) => s.tiles.some((t) => t.id === place))) openedPlace(player.userName, place);
     setPage(next);
   };
   const jump = (next: Page) => go(next, true);
@@ -463,7 +470,10 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
 
   // After "Delete this farmer" (ACCOUNT-14): forget them, then ask who's playing, or start from the top later.
   const onDeleted = (left: number) => {
-    if (player) saveGame(player.userName, null); // CASINO-12
+    if (player) {
+      saveGame(player.userName, null); // CASINO-12
+      forgetPlaces(player.userName); // SHELL-18
+    }
     setPlayer(null);
     setFarm(null);
     setPage("empty-launcher");
@@ -497,9 +507,9 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     {
       title: "Activities",
       tiles: [
-        { id: "fishing", label: "Go fishing", iconSrc: menuIcon(pond.id), onClick: () => jump("pond") },
-        { id: "mining", label: "Go mining", iconSrc: menuIcon(tunnel.id), onClick: () => jump("tunnel") },
-        { id: "foraging", label: "Go foraging", iconSrc: menuIcon(woodland.id), onClick: () => jump("woodland") },
+        { id: "fishing", label: "Fishing", iconSrc: menuIcon(pond.id), onClick: () => jump("pond") },
+        { id: "mining", label: "Mining", iconSrc: menuIcon(tunnel.id), onClick: () => jump("tunnel") },
+        { id: "foraging", label: "Foraging", iconSrc: menuIcon(woodland.id), onClick: () => jump("woodland") },
       ],
     },
     {
@@ -585,6 +595,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         back: config.parent && back ? { ariaLabel: back, onClick: () => go(config.parent!) } : undefined,
         // SHELL-4: the launcher, except in a battle.
         launcher: page === "battle" ? undefined : launcherSections(),
+        recent: recentPlaces(player.userName),
         scrollKey: page,
       }
     : undefined;
@@ -723,6 +734,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 player={player!}
                 onSaved={(saved) => {
                   renameSavedGame(player!.userName, saved.userName); // CASINO-12
+                  renamePlaces(player!.userName, saved.userName); // SHELL-18
                   setPlayer(saved);
                 }}
                 onOffline={goOffline}>

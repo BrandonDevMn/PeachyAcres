@@ -92,7 +92,7 @@ describe("PLAYER-15: where the level shows", () => {
 describe("PLAYER-15: the level-up", () => {
   it("shows its toast over the skill's, then the new level and maximums", async () => {
     await atCrossroads({ levelUp: true });
-    await openPlace("Go mining");
+    await openPlace("Mining");
     const button = screen.getByRole("button", { name: /Swing your pickaxe/ });
     await waitFor(() => expect(button).toBeEnabled());
     await userEvent.click(button);

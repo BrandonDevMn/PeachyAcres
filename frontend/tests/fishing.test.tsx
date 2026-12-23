@@ -86,7 +86,7 @@ async function atCrossroads() {
 
 async function atPond() {
   await atCrossroads();
-  await openPlace("Go fishing");
+  await openPlace("Fishing");
   await screen.findByRole("heading", { name: "Puddlewick Pond" });
   await waitFor(() => expect(fishButton()).toBeEnabled());
 }
@@ -99,9 +99,9 @@ describe("SHELL-14, GATHER-1: the Go fishing tile", () => {
   it("is first in Activities, with this season's pond picture, and opens it with no Back", async () => {
     fakeServer();
     await atCrossroads();
-    await userEvent.click(screen.getByRole("button", { name: "Open places" }));
+    await userEvent.click(screen.getByRole("button", { name: "Open farm menu" }));
     const tile = within(screen.getByRole("region", { name: "Activities" })).getAllByRole("button")[0]!;
-    expect(tile).toHaveAccessibleName("Go fishing");
+    expect(tile).toHaveAccessibleName("Fishing");
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-puddlewick-pond.png");
     await userEvent.click(tile);
     expect(within(bar()).getByRole("heading", { name: "Puddlewick Pond" })).toBeInTheDocument();
@@ -178,7 +178,7 @@ describe("ACT-4, GATHER-5: a cast", () => {
     await act(() => new Promise((r) => setTimeout(r, 2 * CALM_MS + 50)));
     expect(screen.queryByText("You caught a Trout!")).not.toBeInTheDocument();
     server.castAnswer = () => new Response("", { status: 500 });
-    await openPlace("Go fishing");
+    await openPlace("Fishing");
     await waitFor(() => expect(fishButton()).toBeEnabled());
     await userEvent.click(fishButton());
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
@@ -189,7 +189,7 @@ describe("ACT-6: too tired", () => {
   it("under 10 energy the button is greyed out with the reason", async () => {
     fakeServer({ energy: 9 });
     await atCrossroads();
-    await openPlace("Go fishing");
+    await openPlace("Fishing");
     expect(await screen.findByText("You're out of energy. Sleep at your farm to fill it up.")).toBeInTheDocument();
     expect(fishButton()).toBeDisabled();
   });
@@ -213,7 +213,7 @@ describe("ACT-6: no fishing pole", () => {
   it("the button is greyed out: You need a fishing pole.", async () => {
     fakeServer({ items: [{ itemId: "gold", quantity: 10 }] });
     await atCrossroads();
-    await openPlace("Go fishing");
+    await openPlace("Fishing");
     expect(await screen.findByText("You need a fishing pole. Gill Netter gives your first one free.")).toBeInTheDocument();
     expect(fishButton()).toBeDisabled();
   });
@@ -239,7 +239,7 @@ describe("ACT-6: no fishing pole", () => {
     // Only the backpack fails: a one-time failure could go to a read the game's start is still making.
     const answer = vi.mocked(fetch).getMockImplementation()!;
     vi.mocked(fetch).mockImplementation(async (url, init) => (url === "/api/v1/me/inventory" ? new Response("", { status: 500 }) : answer(url, init)));
-    await openPlace("Go fishing");
+    await openPlace("Fishing");
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
   });
 });
@@ -330,7 +330,7 @@ describe("GATHER-1: the pond follows the season", () => {
     fakeServer({ month });
     await atCrossroads();
     expect(line).not.toBe("");
-    await openPlace("Go fishing");
+    await openPlace("Fishing");
     expect(within(bar()).getByRole("heading", { name })).toBeInTheDocument();
   });
 
@@ -338,7 +338,7 @@ describe("GATHER-1: the pond follows the season", () => {
     reduceMotion(true);
     fakeServer({ month: "winturr", rolls: [97], d6s: [6] });
     await atCrossroads();
-    await openPlace("Go fishing");
+    await openPlace("Fishing");
     await waitFor(() => expect(fishButton()).toBeEnabled());
     await userEvent.click(fishButton());
     expect(await screen.findByText("You caught a Frostbite Flounder!")).toBeInTheDocument();

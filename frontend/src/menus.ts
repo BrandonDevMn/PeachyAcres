@@ -11,7 +11,7 @@ export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunn
 export interface PageConfig {
   /** The title in the top bar. */
   name: string;
-  /** The little text under a Town tile (TOWN-1). */
+  /** What a Town place is (TOWN-1): read aloud, and found by search (SHELL-19). */
   tagline?: string;
   iconSrc: string;
   /** Where Back goes; only deep pages have one (SHELL-6). */

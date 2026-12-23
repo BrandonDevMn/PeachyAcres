@@ -25,3 +25,8 @@ for src in sorted((ROOT / "art" / "banners").glob("*.png")):
         if dest.stat().st_size < MAX_BYTES:
             break
     print(dest.name, quality, dest.stat().st_size)
+
+# The launcher button's picture (SHELL-14): its four tiles, trimmed, at 3x its size on the button. See-through between them.
+button = Image.open(ROOT / "art" / "farm-menu-source.png").convert("RGBA")
+button = button.crop(button.getchannel("A").point(lambda a: 255 if a > 200 else 0).getbbox()).resize((156, 156), Image.LANCZOS)
+button.save(ROOT / "public" / "farm" / "farm-menu.webp", "WEBP", quality=92, method=6)

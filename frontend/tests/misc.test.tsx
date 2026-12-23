@@ -43,7 +43,7 @@ describe("MISC-1: the tiles open their pages and nothing calls the server", () =
       expect(within(screen.getByRole("banner")).getByRole("heading", { name: tile })).toBeInTheDocument();
       expect(within(screen.getByRole("banner")).queryByRole("button")).not.toBeInTheDocument();
       expect(screen.getByTestId("location-banner").querySelector("img")?.getAttribute("src")).toBe(banner);
-      expect(within(screen.getByTestId("launcher")).getByRole("button", { name: tile, hidden: true }).querySelector("img")?.getAttribute("src")).toBe(`/icons/menu-${icon}.png`);
+      expect(within(screen.getByTestId("launcher")).getAllByRole("button", { name: tile, hidden: true }).at(-1)!.querySelector("img")?.getAttribute("src")).toBe(`/icons/menu-${icon}.png`);
     }
     await userEvent.click(screen.getByRole("button", { name: "Lose 1 life" }));
     await openPlace("Dice");

@@ -64,7 +64,7 @@ const mineButton = () => screen.getByRole("button", { name: /Swing your pickaxe|
 async function atTunnel(name = /Sproutstone Tunnel/) {
   render(<App />);
   await screen.findByRole("heading", { name: "Todos" });
-  await openPlace("Go mining"); // docs/ux/app-shell.md: straight in
+  await openPlace("Mining"); // docs/ux/app-shell.md: straight in
   await screen.findByRole("heading", { name });
 }
 
@@ -73,9 +73,9 @@ describe("SHELL-14, GATHER-1: the Go mining tile", () => {
     fakeServer();
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
-    await userEvent.click(screen.getByRole("button", { name: "Open places" }));
+    await userEvent.click(screen.getByRole("button", { name: "Open farm menu" }));
     const tile = within(screen.getByRole("region", { name: "Activities" })).getAllByRole("button")[1]!;
-    expect(tile).toHaveAccessibleName("Go mining");
+    expect(tile).toHaveAccessibleName("Mining");
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-sproutstone-tunnel.png");
     await userEvent.click(tile);
     expect(within(bar()).getByRole("heading", { name: "Sproutstone Tunnel" })).toBeInTheDocument();
@@ -86,7 +86,7 @@ describe("SHELL-14, GATHER-1: the Go mining tile", () => {
     fakeServer({ month });
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
-    await openPlace("Go mining");
+    await openPlace("Mining");
     expect(within(bar()).getByRole("heading", { name })).toBeInTheDocument();
   });
 });

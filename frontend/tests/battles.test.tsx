@@ -300,7 +300,7 @@ describe("COMBAT-3, COMBAT-10: in the game", () => {
     game({ startOn: true });
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
-    await openPlace("Go foraging");
+    await openPlace("Foraging");
     const forage = screen.getByRole("button", { name: /Forage|Foraging/ });
     await waitFor(() => expect(forage).toBeEnabled());
     await userEvent.click(forage);

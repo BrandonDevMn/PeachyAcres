@@ -210,7 +210,7 @@ describe("DS-14: what to do when you can't", () => {
     );
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
-    await openPlace("Go fishing");
+    await openPlace("Fishing");
     await userEvent.click(await screen.findByRole("button", { name: "Visit Gill" }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Off the Hook" })).toBeInTheDocument();
   });
@@ -397,7 +397,7 @@ describe("DS-11, DS-12: toasts", () => {
     );
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
-    await openPlace("Go fishing");
+    await openPlace("Fishing");
     await waitFor(() => expect(castButton()).toBeEnabled());
     await userEvent.click(castButton());
     expect(await screen.findByTestId("toast")).toHaveTextContent("Trout×1");

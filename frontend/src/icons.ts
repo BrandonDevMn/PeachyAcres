@@ -252,8 +252,11 @@ export const TOWN_BANNERS = {
 /** The casino games' own pictures, docs/ux/art.md: neither icons nor scenes. */
 export const GAME_PICTURES = { cardBack: "/games/card-back.png", hayThere: "/games/hay-there-background.png" } as const;
 
+/** The launcher button's four tiles (SHELL-14), written by scripts/make-banners.py: bigger than an icon, to stay sharp. */
+export const FARM_MENU_PICTURE = "/farm/farm-menu.webp";
+
 /** Every picture the game loads up front (DS-6): the icons, the scenes and the location banners. */
-export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...SCENES.map(sceneSrc), ...Object.values(FARM_BANNERS), ...Object.values(TOWN_BANNERS), ...Object.values(GAME_PICTURES)];
+export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...SCENES.map(sceneSrc), ...Object.values(FARM_BANNERS), ...Object.values(TOWN_BANNERS), ...Object.values(GAME_PICTURES), FARM_MENU_PICTURE];
 
 export function iconSrc(name: IconName): string {
   return `/icons/${name}.png`;

@@ -37,7 +37,7 @@ describe("ACCOUNT-15, SHELL-14: the launcher's Share tile", () => {
     expect(within(screen.getByRole("main")).queryByRole("button", { name: /Share/ })).not.toBeInTheDocument();
     await openPlace("Share");
     expect(share).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("button", { name: "Open places" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open farm menu" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Profile" })).toBeInTheDocument();
   });
 

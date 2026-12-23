@@ -61,7 +61,7 @@ describe("TIME-4, SHELL-14: the Sleep tile", () => {
   it("is in Your farm with the bed icon", async () => {
     fakeServer();
     await atFarm();
-    await userEvent.click(screen.getByRole("button", { name: "Open places" }));
+    await userEvent.click(screen.getByRole("button", { name: "Open farm menu" }));
     const tile = within(screen.getByRole("region", { name: "Your farm" })).getByRole("button", { name: "Sleep" });
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-sleep.png");
     expect(screen.queryByText("Coming soon")).not.toBeInTheDocument();
@@ -127,7 +127,7 @@ describe("SLEEPUI-3, TIME-6: a new month opens a new pond", () => {
     await userEvent.click(screen.getByRole("button", { name: "Sleep" }));
     await userEvent.click(await screen.findByRole("button", { name: "Start the day" }));
     await openPlace("Todos");
-    await openPlace("Go fishing");
+    await openPlace("Fishing");
     expect(within(bar()).getByRole("heading", { name: "Sizzlewater Pond" })).toBeInTheDocument();
   });
 });

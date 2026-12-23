@@ -33,7 +33,7 @@ describe("PLAYER-10: every menu screen shows the row", () => {
       expect(health).toHaveTextContent("10/10");
     };
     check();
-    await openPlace("Go fishing");
+    await openPlace("Fishing");
     check();
     await openPlace("Profile");
     check();

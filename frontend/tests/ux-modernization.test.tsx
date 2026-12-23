@@ -174,8 +174,8 @@ describe("SHELL-9, DS-19: motion and VoiceOver", () => {
 
   it("DS-19: launcher tiles read as where they go; their pictures are decoration", async () => {
     await atCrossroads();
-    await userEvent.click(screen.getByRole("button", { name: "Open places" }));
-    const tile = within(screen.getByRole("dialog", { name: "Places" })).getByRole("button", { name: "Go mining" });
+    await userEvent.click(screen.getByRole("button", { name: "Open farm menu" }));
+    const tile = within(screen.getByRole("dialog", { name: "Farm menu" })).getByRole("button", { name: "Mining" });
     expect(tile.querySelector("img")?.getAttribute("alt")).toBe("");
   });
 });

@@ -36,7 +36,7 @@ function server(stages: StageView[] | null, cast?: unknown) {
 async function openPond() {
   render(<App />);
   await screen.findByRole("heading", { name: "Todos" });
-  await openPlace("Go fishing");
+  await openPlace("Fishing");
 }
 
 describe("STAGE-5, ACT-9: the stage on an activity's page", () => {
@@ -50,7 +50,7 @@ describe("STAGE-5, ACT-9: the stage on an activity's page", () => {
     expect(line).toHaveTextContent("2% harder");
     expect(within(line).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "4");
     expect(line.compareDocumentPosition(screen.getByTestId("skill-line"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    await openPlace("Go mining");
+    await openPlace("Mining");
     expect(await screen.findByTestId("stage-line")).toHaveTextContent("Stage 2-1 · 10% harder0/10 finds");
   });
 
@@ -131,10 +131,10 @@ describe("ACT-11, ACT-12: back and forward through the stages", () => {
     await userEvent.click(back());
     await cast();
     expect(casts()).toEqual([{ spotId: "puddlewick-pond" }, { spotId: "puddlewick-pond", stage: { world: 1, stage: 2 } }]);
-    await openPlace("Go mining");
+    await openPlace("Mining");
     expect(await screen.findByTestId("stage-line")).toHaveTextContent("Stage 1-2");
     expect(line()).toHaveTextContent("0/10 finds");
-    await openPlace("Go fishing");
+    await openPlace("Fishing");
     expect(await screen.findByTestId("stage-line")).toHaveTextContent("Stage 1-2 · 1% harderCleared");
   });
 

@@ -8,6 +8,7 @@ afterEach(() => {
   cleanup();
   forgetKnown();
   setMyTools(null);
+  for (const key of Object.keys(globalThis.localStorage ?? {})) if (key.startsWith("recent-places-")) localStorage.removeItem(key); // SHELL-18
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });

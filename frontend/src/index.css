@@ -140,8 +140,18 @@ img[src^="/icons/"] {
   animation: peachy-idle-breathe 2.4s ease-in-out infinite;
   transform-origin: 50% 90%;
 }
-/* docs/ux/app-shell.md SHELL-14: the launcher fades in and out (it stays drawn while closed). */
-.launcher-fade { transition: opacity 0.2s ease-out; }
+/* docs/ux/app-shell.md SHELL-14: the Farm menu slides up over the dimmed page (it stays drawn while closed). */
+.launcher-fade { transition: opacity 0.25s ease-out; }
+.menu-sheet {
+  transform: translateY(102%);
+  visibility: hidden;
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.3s;
+}
+.menu-sheet-open {
+  transform: none;
+  visibility: visible;
+  transition-delay: 0s;
+}
 
 /* Tap feedback (DS-8): pressed controls dim and shrink a little, like iOS. */
 button,
@@ -308,5 +318,14 @@ a:active {
   }
   .launcher-fade {
     transition-duration: 0.1s;
+  }
+  .menu-sheet {
+    opacity: 0;
+    transform: none;
+    transition: opacity 0.1s ease-out, visibility 0s linear 0.1s;
+  }
+  .menu-sheet-open {
+    opacity: 1;
+    transition-delay: 0s;
   }
 }
