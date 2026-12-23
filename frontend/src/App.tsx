@@ -488,7 +488,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     {
       title: "You",
       tiles: [
-        { id: "todos", label: "Todos", iconSrc: APP_ICON, onClick: () => jump("empty-launcher") }, // docs/ux/todos.md
+        { id: "todos", label: "Todos", iconSrc: menuIcon("todos"), onClick: () => jump("empty-launcher") }, // docs/ux/todos.md
         { id: "bag", label: "Bag", iconSrc: menuIcon("inventory"), onClick: () => jump("inventory") },
         { id: "profile", label: "Profile", iconSrc: menuIcon("profile"), onClick: () => jump("profile") },
         { id: "relationships", label: "Relationships", iconSrc: menuIcon("relationships"), onClick: () => jump("relationships") }, // docs/design/news-board.md

@@ -29,4 +29,3 @@ without leaving the page.
 ## Ideas / not now
 
 - "Drink Coffee" below `sleepBelow` energy: offered and declined (the user, 2026-12-23).
-- Its own picture for the tile and the banner: they show the peach app icon for now.

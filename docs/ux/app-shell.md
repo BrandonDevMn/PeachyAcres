@@ -59,8 +59,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   - **Miscellaneous:** Dice, Life Counter (MISC-1), Settings, Share (ACCOUNT-15; it opens no page), then Admin for
     admins only (ADMIN-2).
   Town tiles show each place's storefront (`shop-<person>`). The others reuse a picture: this season's place for the activities, the farm's own
-  picture for Farm, the soil for Plots, the
-  peach app icon for Todos. It stays drawn while closed (hidden and out of reach) so its
+  picture for Farm, the soil for Plots. It stays drawn while closed (hidden and out of reach) so its
   pictures are ready. Tiles show no badges or counts.
 - **SHELL-17** Barns, Coops, Kennels, Workbench, Kitchen, Smelters and Creamery each have a tile once the player has at least
   one, empty or not, and as soon as Walter has built it, with no restart (`built.ts`). Before the game knows, there's
@@ -98,4 +97,4 @@ Easy to play one-handed: open the launcher, tap a place, act.
 - Badges on launcher tiles and a dot on the launcher button for crops ready and new letters: not
   now (the user, 2026-12-21).
 - Per-page help (ⓘ), and the explanations only it gave: dropped (the user, 2026-12-21).
-- New art for the launcher button and the Todos tile: later (the user, 2026-12-21).
+- New art for the launcher button: later (the user, 2026-12-21).

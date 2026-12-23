@@ -13,6 +13,7 @@ export const MENU_ICONS = [
   "crossroads",
   "peachyville",
   "your-page",
+  "todos", // docs/ux/todos.md
   "inventory",
   "profile",
   "settings",
@@ -210,7 +211,7 @@ export const SCENES = [...PONDS, ...TUNNELS, ...WOODLANDS].flatMap((p) => [`${p.
 export type Scene = `${PondId | TunnelId | WoodlandId}-${1 | 2}`;
 export const sceneSrc = (id: Scene) => `/scenes/${id}.png`;
 
-/** The Your Farm and Miscellaneous pages' location banners (SHELL-16), written by scripts/make-banners.py. */
+/** The You, Your farm and Miscellaneous pages' location banners (SHELL-16), written by scripts/make-banners.py. */
 export const FARM_BANNERS = {
   farm: "/farm/farm-profile-banner.webp",
   plots: "/farm/plots-banner.webp",
@@ -224,6 +225,11 @@ export const FARM_BANNERS = {
   kitchen: "/farm/kitchen-banner.webp",
   smelters: "/farm/smelters-banner.webp", // docs/ux/smelters.md
   creamery: "/farm/creamery-banner.webp", // docs/ux/creameries.md
+  // The You section (SHELL-14): Todos, the Bag, Profile and Relationships.
+  "empty-launcher": "/farm/todos-banner.webp",
+  inventory: "/farm/bag-banner.webp",
+  profile: "/farm/profile-banner.webp",
+  relationships: "/farm/relationships-banner.webp",
   dice: "/farm/dice-banner.webp", // docs/ux/misc.md
   "life-counter": "/farm/life-counter-banner.webp",
 } as const;
