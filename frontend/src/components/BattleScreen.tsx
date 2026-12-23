@@ -7,7 +7,7 @@ import type { Battle, BattleEvent, PlayerStats } from "@shared/types";
 import { getInventory, takeTurn } from "../api";
 import { type Enemy, type Scene, characterIcon, enemyIcon, itemIcon, sceneSrc } from "../icons";
 import { gainText } from "../itemInfo";
-import Sheet from "./Sheet";
+import Sheet, { sheetBody, sheetList } from "./Sheet";
 import ToolCard from "./ToolCard";
 import { inUse, ownsAny, useMyTools } from "../myTools";
 
@@ -221,7 +221,7 @@ export default function BattleScreen({
         // COMBAT-7: food uses the turn; closing costs nothing.
         <Sheet labelledBy="battle-items-title" onClosed={() => setItemsOpen(false)}>
           {(close) => (
-            <div className="flex flex-col items-center gap-3">
+            <div className={`${sheetBody} items-center`}>
               <h2 id="battle-items-title" className="font-rounded text-xl font-bold">
                 Items
               </h2>
@@ -230,9 +230,9 @@ export default function BattleScreen({
               ) : (
                 <>
                   <p className="text-sm text-bark/80">Eating uses your turn.</p>
-                  <ul aria-label="Food" className="flex w-full flex-col gap-2">
+                  <ul aria-label="Food" className={`${sheetList} self-stretch`}>
                     {foods.map((f) => (
-                      <li key={f.itemId} className="flex items-center gap-3 rounded-xl bg-card p-2 text-left shadow-sm ring-1 ring-bark/10">
+                      <li key={f.itemId} className="flex shrink-0 items-center gap-3 rounded-xl bg-card p-2 text-left shadow-sm ring-1 ring-bark/10">
                         <img src={itemIcon(f.itemId)} alt="" width={48} height={48} className="h-12 w-12 rounded-lg bg-peach-100" />
                         <span className="min-w-0 flex-1">
                           <span className="block font-semibold">

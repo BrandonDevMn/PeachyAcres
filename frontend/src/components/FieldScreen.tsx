@@ -12,7 +12,7 @@ import { forgetKnown, known, remember } from "../known";
 import type { Page } from "../menus";
 import { inUse, useMyTools } from "../myTools";
 import SeedChoice from "./SeedChoice";
-import Sheet from "./Sheet";
+import Sheet, { sheetBody } from "./Sheet";
 import type { Toast } from "./Toasts";
 
 const DAYS = balance.farming.daysToRipen;
@@ -351,7 +351,7 @@ export default function FieldScreen({
             const primary = "min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-6 font-semibold text-white active:bg-peach-500 disabled:opacity-60";
             const secondary = "min-h-11 min-w-11 w-full rounded-xl border-2 border-peach-600 px-6 font-semibold text-peach-600";
             return (
-              <div className="flex flex-col items-center gap-3">
+              <div className={`${sheetBody} items-center`}>
                 {state === "frozen" ? (
                   <>
                     <h2 id="slot-sheet-title" className="font-rounded text-xl font-bold">

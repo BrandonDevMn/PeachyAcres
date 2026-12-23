@@ -5,7 +5,7 @@ import { useState } from "react";
 import { eatItem } from "../api";
 import { itemIcon, menuIcon } from "../icons";
 import { gainText } from "../itemInfo";
-import Sheet from "./Sheet";
+import Sheet, { sheetBody, sheetList } from "./Sheet";
 import type { Toast } from "./Toasts";
 
 // "Out of energy", docs/ux/design-system.md DS-20: one pop-up for every button that costs more energy than there is.
@@ -60,7 +60,7 @@ export default function OutOfEnergy({
   return (
     <Sheet labelledBy="out-of-energy-title" onClosed={onClosed}>
       {(close) => (
-        <div className="flex max-h-[75dvh] flex-col gap-3">
+        <div className={sheetBody}>
           <h2 id="out-of-energy-title" className="font-rounded text-xl font-bold">
             Out of energy
           </h2>
@@ -68,9 +68,9 @@ export default function OutOfEnergy({
             {need === undefined ? "You don't have enough energy for that." : `That takes ${need} energy, and you have ${stats?.energy.current ?? 0}.`} {meals.length > 0 ? "Eat something, or sleep to fill it up." : "Sleep to fill it up."}
           </p>
           {meals.length > 0 && (
-            <ul aria-label="Food in your Bag" className="flex min-h-0 flex-col gap-2 overflow-y-auto text-left">
+            <ul aria-label="Food in your Bag" className={`${sheetList} text-left`}>
               {meals.map((i) => (
-                <li key={i.itemId} className="flex items-center gap-3 rounded-2xl bg-peach-100/60 p-2">
+                <li key={i.itemId} className="flex shrink-0 items-center gap-3 rounded-2xl bg-peach-100/60 p-2">
                   <img src={itemIcon(i.itemId)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl bg-peach-100" />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold leading-tight">

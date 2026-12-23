@@ -6,7 +6,7 @@ import { withEnergy } from "../energy";
 import { itemIcon } from "../icons";
 import { known, remember } from "../known";
 import Equation from "./Equation";
-import Sheet from "./Sheet";
+import Sheet, { sheetBody, sheetList } from "./Sheet";
 import type { Toast } from "./Toasts";
 
 // A machine that works overnight: smelters (docs/ux/smelters.md, SMELTUI) and creameries
@@ -206,31 +206,33 @@ export default function MachinesScreen<State extends object>({ kind, items, ener
       {asking !== null && (
         <Sheet labelledBy="load-title" onClosed={() => setAsking(null)}>
           {(close) => (
-            <div className="flex flex-col gap-3">
+            <div className={sheetBody}>
               <h2 id="load-title" className="font-rounded text-xl font-bold">
                 What do you want to load?
               </h2>
-              {recipes.map((recipe) => {
-                const count = canLoad(recipe, asking === "all" ? empty : 1, items, energy, S.loadEnergy);
-                const why = whyNot(recipe, items, energy, S.loadEnergy);
-                return (
-                  <button
-                    key={recipe.load}
-                    type="button"
-                    disabled={canLoad(recipe, 1, items, Infinity, S.loadEnergy) === 0}
-                    onClick={withEnergy(energy, S.loadEnergy, () => {
-                      close();
-                      void load(recipe.load, asking);
-                    })}
-                    className={`flex flex-col items-center gap-1 rounded-lg border-4 bg-card p-2 ${count === 0 ? "border-peach-100" : "border-orchard"}`}
-                  >
-                    <span className="font-rounded font-bold">{itemName(recipe.makes)}</span>
-                    <Equation needs={partsOf(recipe)} energy={S.loadEnergy} makes={recipe.makes} have={(id) => have(items, id)} energyNow={energy} />
-                    <span className="text-sm text-bark/80">{why ?? (asking === "all" ? `Loads ${count} of ${empty} · ${count * S.loadEnergy} energy` : `You have ${recipe.shows.map((id) => `${have(items, id)} ${itemName(id)}`).join(" and ")}`)}</span>
-                  </button>
-                );
-              })}
-              <button type="button" onClick={close} className={secondary}>
+              <div role="group" aria-label="Recipes" className={sheetList}>
+                {recipes.map((recipe) => {
+                  const count = canLoad(recipe, asking === "all" ? empty : 1, items, energy, S.loadEnergy);
+                  const why = whyNot(recipe, items, energy, S.loadEnergy);
+                  return (
+                    <button
+                      key={recipe.load}
+                      type="button"
+                      disabled={canLoad(recipe, 1, items, Infinity, S.loadEnergy) === 0}
+                      onClick={withEnergy(energy, S.loadEnergy, () => {
+                        close();
+                        void load(recipe.load, asking);
+                      })}
+                      className={`flex shrink-0 flex-col items-center gap-1 rounded-lg border-4 bg-card p-2 ${count === 0 ? "border-peach-100" : "border-orchard"}`}
+                    >
+                      <span className="font-rounded font-bold">{itemName(recipe.makes)}</span>
+                      <Equation needs={partsOf(recipe)} energy={S.loadEnergy} makes={recipe.makes} have={(id) => have(items, id)} energyNow={energy} />
+                      <span className="text-sm text-bark/80">{why ?? (asking === "all" ? `Loads ${count} of ${empty} · ${count * S.loadEnergy} energy` : `You have ${recipe.shows.map((id) => `${have(items, id)} ${itemName(id)}`).join(" and ")}`)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <button type="button" onClick={close} className={`${secondary} shrink-0`}>
                 Not now
               </button>
             </div>

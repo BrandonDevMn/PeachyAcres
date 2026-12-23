@@ -61,6 +61,8 @@ pieces below; screen docs name them instead of restyling them.
   them and nothing happens. A dangerous action's button is red and says what it does ("Delete
   everything"), next to a safe one ("Keep playing"). They're drawn at the end of the document.
   *Why:* inside a page, its slide-in animation pins them to the page instead of the screen.
+- **DS-21** **A pop-up never leaves the screen**: it's at most as tall as the space between the clock and the home bar, and
+  what's in it scrolls. A long list (`sheetList` in `Sheet.tsx`) scrolls by itself, so the title and the way out stay in view.
 - **DS-11** **Toasts** (`Toasts`): one at a time, dropping in 12 points just under
   the status bar, an item icon and a short line ("+1 Strawberry", "Watered 3 plants"), or several pictures
   with how many of each (ACT-4),

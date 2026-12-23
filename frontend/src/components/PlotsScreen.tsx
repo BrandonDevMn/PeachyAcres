@@ -12,7 +12,7 @@ import type { Page } from "../menus";
 import { inUse, ownsAny, useMyTools } from "../myTools";
 import ConfirmDialog from "./ConfirmDialog";
 import SeedChoice, { seedsOf } from "./SeedChoice";
-import Sheet from "./Sheet";
+import Sheet, { sheetBody } from "./Sheet";
 import FieldScreen, { HARVEST_ENERGY, waterCost } from "./FieldScreen";
 import ToolCard from "./ToolCard";
 import MenuItemRow from "./MenuItemRow";
@@ -117,7 +117,7 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
     {askingBuy && <ConfirmDialog tone="normal" title={`Buy Plot ${next}?`} text={`Buy Plot ${next} for ${peachies(list.nextPrice)}?`} confirmLabel="Buy" cancelLabel="Not now" onConfirm={() => { setAskingBuy(false); void buy(); }} onCancel={() => setAskingBuy(false)} />}
     {/* FARMUI-14: the only farm-wide action that asks, because it needs a choice (FARMUI-5). */}
     {askingPlant && <Sheet labelledBy="seed-title" onClosed={() => setAskingPlant(false)}>
-      {(close) => <div className="flex flex-col items-center gap-3">
+      {(close) => <div className={`${sheetBody} items-center`}>
         <h2 id="seed-title" className="font-rounded text-xl font-bold">What do you want to plant?</h2>
         <SeedChoice month={month} items={items} busy={busy} line={(n) => `Plants ${of(Math.min(n, empty), empty)} slot${empty === 1 ? "" : "s"} · You have ${n}`} onPick={(crop) => { close(); void runBulk("plant", crop); }} onBuy={() => { close(); onGo?.("petunia"); }} />
         <button type="button" onClick={close} className="min-h-11 min-w-11 w-full rounded-xl px-6 font-semibold text-bark/70">Not now</button>

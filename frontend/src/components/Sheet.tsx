@@ -3,9 +3,16 @@ import { createPortal } from "react-dom";
 
 // The shared centered pop-up (docs/ux/design-system.md DS-10). Escape and a tap outside close it.
 // It is drawn at the end of the document: a page's slide-in animation would pin it to the page.
+// DS-21: never taller than the screen between the clock and the home bar. What's in it can scroll; a long list
+// (`sheetBody` around it, `sheetList` on it) scrolls by itself, so the title and the buttons stay in view.
 
 /** How long the closing slide runs before the sheet is removed. */
 export const SHEET_CLOSE_MS = 250;
+
+/** Around a pop-up with a long list. */
+export const sheetBody = "flex min-h-0 flex-col gap-3";
+/** The list itself: it gives way, and the padding keeps outlines from being cut off. */
+export const sheetList = "-mx-1 flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain p-1";
 
 export default function Sheet({
   labelledBy,
@@ -39,13 +46,13 @@ export default function Sheet({
     <div
       data-testid="dialog-backdrop"
       onClick={(e) => e.target === e.currentTarget && close()}
-      className={`sheet-backdrop fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4 ${closing ? "closing" : ""}`}
+      className={`sheet-backdrop fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-[calc(env(safe-area-inset-bottom)+0.75rem)] ${closing ? "closing" : ""}`}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
-        className={`sheet-panel w-full max-w-sm rounded-3xl bg-white p-5 text-center text-bark shadow-xl ${closing ? "closing" : ""}`}
+        className={`sheet-panel flex max-h-full w-full max-w-sm flex-col overflow-y-auto overscroll-contain rounded-3xl bg-white p-5 text-center text-bark shadow-xl ${closing ? "closing" : ""}`}
       >
         {children(close)}
       </div>

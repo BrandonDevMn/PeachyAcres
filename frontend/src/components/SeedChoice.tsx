@@ -2,6 +2,7 @@ import { type Crop, cropsFor } from "@shared/crops";
 import { type InventoryItem, itemName } from "@shared/items";
 import type { Month } from "@shared/types";
 import { itemIcon } from "../icons";
+import { sheetList } from "./Sheet";
 
 /** How many of a crop's seeds are in the Bag. */
 export const seedsOf = (crop: Crop, items: readonly InventoryItem[]) => items.find((i) => i.itemId === crop.seed)?.quantity ?? 0;
@@ -30,9 +31,9 @@ export default function SeedChoice({
   });
   return (
     <>
-      <ul aria-label="Seeds" className="flex w-full flex-col gap-2">
+      <ul aria-label="Seeds" className={`${sheetList} self-stretch`}>
         {crops.map(({ crop, seeds, says }) => (
-          <li key={crop.id}>
+          <li key={crop.id} className="shrink-0">
             <button
               type="button"
               aria-label={says ? `${crop.name}, ${says}` : crop.name}
@@ -50,7 +51,7 @@ export default function SeedChoice({
         ))}
       </ul>
       {crops.some((c) => c.seeds === 0) && (
-        <button type="button" onClick={onBuy} className="min-h-11 min-w-11 w-full rounded-xl border-2 border-peach-600 px-6 font-semibold text-peach-600">
+        <button type="button" onClick={onBuy} className="shrink-0 min-h-11 min-w-11 w-full rounded-xl border-2 border-peach-600 px-6 font-semibold text-peach-600">
           Buy seeds from Petunia
         </button>
       )}
