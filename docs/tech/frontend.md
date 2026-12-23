@@ -52,8 +52,8 @@ worker, talking to the server, build stamps, and the test gotchas. How screens l
 - **FE-9** In the installed app, `html` and `body` are terracotta (`--color-peach-600`); browser
   tabs and desktops keep cream.
   *Why:* if iOS still leaves a strip under the web view (FE-21, issue 001), it matches the top.
-- **FE-10** Safe areas come from `env(safe-area-inset-*)`, never hard-coded: a terracotta strip the
-  top inset's height above the top bar, and bottom padding above the home indicator.
+- **FE-10** Safe areas come from `env(safe-area-inset-*)`, never hard-coded: the strip or the
+  scrim behind the clock is the top inset's height (SHELL-16), and the footer bar sits above the bottom one (SHELL-4).
 - **FE-11** Every control is at least 44 × 44 points (solitaire's overlapped cards aside, CASINO-14); no hover-only interactions; text inputs use
   at least 16 px text (so iOS doesn't zoom on focus); no text selection on game UI.
 

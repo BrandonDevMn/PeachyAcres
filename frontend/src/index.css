@@ -140,6 +140,16 @@ img[src^="/icons/"] {
   animation: peachy-idle-breathe 2.4s ease-in-out infinite;
   transform-origin: 50% 90%;
 }
+/*
+ * docs/ux/app-shell.md SHELL-16: behind the white clock and battery, over any picture. The same dark for every banner,
+ * strong enough for white text on a pure white picture (4.5 to 1), and gone by the bottom of the status bar.
+ */
+.status-scrim { background: linear-gradient(rgb(28 14 8 / 0.62) 64%, rgb(28 14 8 / 0.36) 80%, rgb(28 14 8 / 0.12) 92%, rgb(28 14 8 / 0)); }
+/* The picture's top edge melts into the soft copy of it above. */
+.hero-art { -webkit-mask-image: linear-gradient(transparent, #000 0.875rem); mask-image: linear-gradient(transparent, #000 0.875rem); }
+/* SHELL-20 */
+.small-title { transition: opacity 0.18s ease-out, transform 0.18s ease-out; }
+
 /* docs/ux/app-shell.md SHELL-14: the Farm menu slides up over the dimmed page (it stays drawn while closed). */
 .launcher-fade { transition: opacity 0.25s ease-out; }
 .menu-sheet {
@@ -318,6 +328,9 @@ a:active {
   }
   .launcher-fade {
     transition-duration: 0.1s;
+  }
+  .small-title {
+    transition-duration: 0.01s;
   }
   .menu-sheet {
     opacity: 0;

@@ -9,7 +9,7 @@ visible on one page; farm-wide shortcuts sit above the individual controls.
 
 ## Barns
 
-- **ANIMALUI-1** Barns is titled above a 120-point, artwork-only detailed pixel-art banner showing
+- **ANIMALUI-1** Barns is titled under an artwork-only detailed pixel-art banner showing
   a farmer filling a feeding trough.
 - **ANIMALUI-2** The farm-wide actions are “Milk all cows” and “Fill all troughs”. Their labels show
   eligible targets and total energy, Feed or both. Both remain visible, start on one tap (FARMUI-5), do as
@@ -30,7 +30,7 @@ visible on one page; farm-wide shortcuts sit above the individual controls.
 
 ## Coops
 
-- **ANIMALUI-7** Coops is titled above a 120-point, artwork-only detailed pixel-art banner showing
+- **ANIMALUI-7** Coops is titled under an artwork-only detailed pixel-art banner showing
   a farmer gathering eggs.
 - **ANIMALUI-8** The farm-wide actions are “Gather all eggs” and “Fill all troughs”, following the
   same one-tap, as-many-as-you-can rules as Barns.

@@ -5,7 +5,7 @@ Rule prefix: `DOGUI` · Code: `frontend/src/components/DogScreens.tsx` · Game r
 
 ## Rules
 
-- **DOGUI-1** The page is titled Kennels above a 120-point, artwork-only detailed pixel-art banner showing a
+- **DOGUI-1** The page is titled Kennels under an artwork-only detailed pixel-art banner showing a
   farmer playing with the dogs. The farmer may differ from farmers in other banners.
 - **DOGUI-2** The first farm-wide action is “Send all dogs on adventures”. Its label shows the number
   of ready dogs it can send and total energy (“Send all · 3 of 5 dogs · 15 energy”). It remains visible and is disabled with the reason inside its

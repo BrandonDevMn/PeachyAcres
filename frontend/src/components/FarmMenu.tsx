@@ -132,7 +132,7 @@ export default function FarmMenu({ open, sections, recent, onClose }: {
             </button>
           </div>
         </div>
-        <div ref={list} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6">
+        <div ref={list} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[calc(max(0.5rem,env(safe-area-inset-bottom))+5.25rem)]">
           {found ? (
             <section aria-label="Found">{found.length ? grid(found) : <p role="status" className="pt-4 text-center text-bark/70">Nothing called that.</p>}</section>
           ) : (

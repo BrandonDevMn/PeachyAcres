@@ -20,28 +20,36 @@ Easy to play one-handed: open the launcher, tap a place, act.
 
 ## Top bar
 
-- **SHELL-2** At the top of each game page's scrollable content, one row at least 44 points tall
-  shows "‹ Back" on the left (read as "Back to {parent}") on deep pages only; the page's name is
-  centred, in the rounded font, on one line cut off with "…". Nothing is on the right. There is no
-  per-page help. The title scrolls with its page.
-- **SHELL-16** Every game page is presented as a place. Directly below its title it shows a static,
-  120-point-tall, full-width, rounded location banner. Scene art fills the banner; until a place has
-  scene art, its existing pixel picture is centred on the same surface. The banner identifies the
-  current location and scrolls with the title and content. It contains no controls or animation.
-  It never shows another page's picture: until its own is ready, it is the plain peach surface.
-  Ponds, tunnels and woodlands have no banner: their activity stage is in its place (ACT-1).
+- **SHELL-2** Every game page's name is one row at least 44 points tall in its scrollable content, under its picture (SHELL-16):
+  "‹ Back" on the left (read as "Back to {parent}") on deep pages only; the name centred, in the rounded font, on one line
+  cut off with "…". Nothing is on the right. There is no per-page help.
+- **SHELL-16** Every game page is presented as a place, with a picture at the very top of the page, across its full width. The
+  whole banner shows, in its own 3:1 shape, starting right below the status bar and the Dynamic Island
+  (`env(safe-area-inset-top)`), so they never cover a face at any phone's width; behind them is a soft mirrored copy of the
+  picture's top edge, which the picture melts into (`Hero.tsx`). Over that, a fixed dark fade (`.status-scrim`), the same for every
+  banner and only as tall as the status bar, keeps the white clock at least 4.5 to 1 over any picture. As the page scrolls, the solid
+  terracotta strip fades in over it, solid by the time the picture has gone.
+  A page with no scene of its own (Settings, Admin) keeps the solid strip, then its name, then its pixel picture on a
+  120-point card. The picture has no controls or animation, and is never another page's: until its own is ready, it's the plain
+  peach surface. Ponds, tunnels and woodlands put their activity stage there (ACT-1).
+  *Why not the picture up to the edge:* the island covered the farmers' faces (the user's choice, 2026-12-23).
+  *Why the fade is fixed:* the banners are bright at the top, each differently.
+- **SHELL-20** Once a page's name has scrolled away, a small one shows under the status bar, with Back on deep pages, and
+  goes when the name is back.
 
 ## Footer
 
 - **SHELL-4** One row in a floating rounded bar, cream with a thin terracotta edge, above the home indicator, on every
   game page. The launcher button is in the middle, taller than the bar and standing up out of it; on its left "Lv N", energy
   ("86/100") and health ("10/10"); on its right Peachies (once known) and the short date ("Spring 11", read aloud as the
-  full date). In a battle only the stats show, with no launcher button. Stats are numbers, not bars. The page fades out as it
-  goes under the bar. To fit: from 10,000, Peachies are short and never rounded up ("12.3k", read aloud in full), and phones
+  full date). In a battle only the stats show, with no launcher button. Stats are numbers, not bars. To fit: from 10,000, Peachies are short and never rounded up ("12.3k", read aloud in full), and phones
   narrower than 440 points show energy and health without their maximums.
   *Why "Spring 11":* a three-letter month read oddly ("Fal").
   *Why the middle:* it's where the thumb rests, one-handed.
-- **SHELL-13** The page's cream runs on around and under the bar, down to the bottom of the screen (FE-21).
+- **SHELL-13** The page, and the Farm menu, run on behind the bar, down to the bottom of the screen (FE-21). The end of each
+  has room to scroll clear of it: the bar, the button standing up out of it, and about 20 points more. Solitaire, Hay There and battles
+  stop above the bar instead.
+  *Why:* those are played with taps and drags low on the screen.
 
 ## The launcher
 

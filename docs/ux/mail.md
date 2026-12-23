@@ -5,7 +5,7 @@ Rule prefix: `MAILUI` · Code: `frontend/src/components/MailboxScreen.tsx` · Ga
 
 ## Rules
 
-- **MAILUI-1** Mailbox is titled above a 120-point, artwork-only detailed pixel-art banner showing
+- **MAILUI-1** Mailbox is titled under an artwork-only detailed pixel-art banner showing
   a farmer opening the mailbox.
 - **MAILUI-2** Mailbox is the deliberate exception to the farm action-row pattern: it has no action
   row. Opening letters and taking their rewards remain individual, meaningful actions in the

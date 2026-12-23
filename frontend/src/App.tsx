@@ -589,6 +589,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         // ACT-1: a pond, tunnel or woodland has its action stage instead.
         bannerSrc: page === "pond" || page === "tunnel" || page === "woodland" ? undefined : (banners[page] ?? (config.iconSrc || APP_ICON)),
         bannerFit: banners[page] ? "cover" : "contain",
+        ownHero: page === "pond" || page === "tunnel" || page === "woodland",
+        solidBar: page === "solitaire" || page === "hay-there",
         bannerAlt: banners[page] ? "" : config.name,
         player,
         gold,

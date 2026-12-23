@@ -1,4 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Battle, FieldSlot } from "@shared/types";
@@ -164,12 +166,20 @@ describe("SHELL-4: the footer", () => {
     expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it("SHELL-13: the page's cream runs on around and under the bar, with no terracotta", () => {
-    render(<AppShell menu={{ name: "Somewhere", bannerSrc: "/icons/menu-settings.png", player: {}, launcher: [] }}>x</AppShell>);
+  it("SHELL-13: the page runs on behind the bar, and its end scrolls clear of it", () => {
+    const { rerender } = render(<AppShell menu={{ name: "Somewhere", bannerSrc: "/icons/menu-settings.png", player: {}, launcher: [] }}>x</AppShell>);
     const classes = footer().className.split(/\s+/);
-    expect(classes).toContain("bg-cream");
-    expect(classes).toContain("pb-[max(0.5rem,env(safe-area-inset-bottom))]");
-    expect(within(footer()).getByTestId("stats-row").className).toContain("rounded-full");
+    expect(classes).toEqual(expect.arrayContaining(["absolute", "bottom-0", "pointer-events-none", "pb-[max(0.5rem,env(safe-area-inset-bottom))]"]));
+    expect(classes).not.toContain("bg-cream");
+    expect(within(footer()).getByTestId("stats-row").className).toContain("pointer-events-auto");
+    expect(screen.getByRole("main").className).toContain("pb-[calc(max(0.5rem,env(safe-area-inset-bottom))+5.25rem)]");
+    // Solitaire, Hay There and battles stop above it.
+    for (const menu of [{ launcher: [], solidBar: true }, {}]) {
+      rerender(<AppShell menu={{ name: "Somewhere", player: {}, ...menu }}>x</AppShell>);
+      expect(footer().className).toContain("bg-cream");
+      expect(footer().className).not.toContain("absolute");
+      expect(screen.getByRole("main").className).toContain("pb-6");
+    }
   });
 
   it("many Peachies are short, never rounded up, and read aloud in full", () => {
@@ -456,7 +466,9 @@ describe("ACT-1, ACT-2: action screens", () => {
     expect(within(stage).getByRole("img", { name: /Tunnel$/ })).toHaveAttribute("src", expect.stringMatching(/^\/scenes\/.*-tunnel-1\.png$/));
     const progress = screen.getByRole("progressbar", { name: "Mining skill progress" });
     const actions = screen.getByLabelText("Activity actions");
-    expect(stage.nextElementSibling).toContainElement(progress);
+    // At the very top, above the page's name (SHELL-16).
+    expect(stage.compareDocumentPosition(within(bar()).getByRole("heading", { name: /Tunnel$/ }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(stage.compareDocumentPosition(progress)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(actions).toContainElement(button);
     expect(progress.compareDocumentPosition(actions)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(button.compareDocumentPosition(screen.getByTestId("carry"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
@@ -465,6 +477,78 @@ describe("ACT-1, ACT-2: action screens", () => {
 
 // Bug 2026-12-19 (the user's recording): pages filled in after they opened. What the game already
 // knows is read when it starts and shown the moment a page opens, then refreshed.
+describe("SHELL-16: a picture fills the top of the page", () => {
+  const SCENE = { name: "Barns", bannerSrc: "/farm/barns-banner.webp", bannerFit: "cover" as const, bannerAlt: "", player: {}, launcher: [] };
+  const show = (menu: Parameters<typeof AppShell>[0]["menu"]) => render(<AppShell menu={menu}>x</AppShell>);
+
+  it("the whole picture starts below the status bar and the island, above the page's name", () => {
+    show(SCENE);
+    const banner = screen.getByTestId("location-banner");
+    expect(banner.className).toContain("pt-[env(safe-area-inset-top)]");
+    const art = banner.querySelector("img")!;
+    expect(art).toHaveAttribute("src", "/farm/barns-banner.webp");
+    expect(art.className).toContain("aspect-[3/1]"); // the banners' own shape, so nothing is cut off at any width
+    expect(within(banner).getByTestId("hero-blend")).toHaveAttribute("aria-hidden", "true");
+    expect(banner.compareDocumentPosition(screen.getByRole("heading", { name: "Barns" }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("a page with no scene keeps the solid strip, its name first and its picture on a card", () => {
+    show({ ...SCENE, name: "Settings", bannerSrc: "/icons/menu-settings.png", bannerFit: "contain" });
+    expect(screen.queryByTestId("status-scrim")).not.toBeInTheDocument();
+    expect(screen.getByTestId("status-strip").style.opacity).toBe("");
+    expect(screen.getByTestId("location-banner").compareDocumentPosition(screen.getByRole("heading", { name: "Settings" }))).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+  });
+
+  it("the scrim is the same for every banner, and white on it reads over any picture", () => {
+    const css = readFileSync(path.resolve(import.meta.dirname, "../src/index.css"), "utf8");
+    const [, r, g, b, alpha, until] = /\.status-scrim \{ background: linear-gradient\(rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\) (\d+)%/.exec(css)!.map(Number);
+    const light = (v: number) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+    const over = (dark: number) => light(255 * (1 - alpha!) + dark * alpha!); // the worst case: pure white
+    const contrast = 1.05 / (0.2126 * over(r!) + 0.7152 * over(g!) + 0.0722 * over(b!) + 0.05);
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
+    expect(until).toBeGreaterThanOrEqual(60); // down past the clock
+  });
+
+  /** jsdom lays nothing out: a 209-point picture under a 62-point status bar, and the name after it. */
+  function laidOut(scrollTop: number) {
+    const main = screen.getByRole("main");
+    const strip = screen.getByTestId("status-strip");
+    const title = screen.getByTestId("top-bar");
+    Object.defineProperty(strip, "offsetHeight", { configurable: true, value: 62 });
+    Object.defineProperty(screen.getByTestId("location-banner").parentElement!, "offsetHeight", { configurable: true, value: 209 });
+    strip.getBoundingClientRect = () => ({ bottom: 62 }) as DOMRect;
+    title.getBoundingClientRect = () => ({ bottom: 257 - scrollTop }) as DOMRect;
+    main.scrollTop = scrollTop;
+    fireEvent.scroll(main);
+    return Number(strip.style.opacity);
+  }
+
+  it("scrolling turns the scrim into the solid strip bit by bit, solid as the picture leaves", () => {
+    show(SCENE);
+    const seen = [0, 40, 70, 100, 130, 147, 400].map(laidOut);
+    expect(seen.slice(0, 2)).toEqual([0, 0]);
+    expect(seen.slice(-2)).toEqual([1, 1]);
+    expect(seen).toEqual([...seen].sort((a, b) => a - b));
+    expect(seen[3]).toBeGreaterThan(0.3);
+    expect(seen[3]).toBeLessThan(0.7);
+  });
+
+  it("SHELL-20: once the name has scrolled away a small one shows, with Back on deep pages", async () => {
+    const onClick = vi.fn();
+    show({ ...SCENE, back: { ariaLabel: "Back to Barns", onClick } });
+    const small = screen.getByTestId("small-title");
+    laidOut(100);
+    expect(small).toHaveAttribute("aria-hidden", "true");
+    laidOut(200);
+    expect(small).toHaveAttribute("aria-hidden", "false");
+    expect(small).toHaveTextContent("Barns");
+    await userEvent.click(within(small).getByRole("button", { name: "Back to Barns" }));
+    expect(onClick).toHaveBeenCalled();
+    laidOut(0);
+    expect(small).toHaveAttribute("aria-hidden", "true");
+  });
+});
+
 describe("SHELL-18: Recent", () => {
   const recent = () => within(within(launcher()).getByRole("region", { name: "Recent" })).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
 

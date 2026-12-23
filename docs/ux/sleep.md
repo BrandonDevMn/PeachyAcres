@@ -9,9 +9,9 @@ morning that announces a new season.
 
 ## Sleep page
 
-- **SLEEPUI-1** Sleep is titled above a 120-point, artwork-only detailed pixel-art banner showing a
+- **SLEEPUI-1** Sleep is titled under an artwork-only detailed pixel-art banner showing a
   farmer climbing into bed.
-- **SLEEPUI-2** The single action directly under the banner is “Sleep until morning”. It uses the
+- **SLEEPUI-2** The single action directly under the title is “Sleep until morning”. It uses the
   full available width and retains the existing sleep confirmation and warnings; it is not a bulk
   farm action.
 - **SLEEPUI-3** Below the action, “Ready for tomorrow?” says “Your energy and health fill up, and it

@@ -61,8 +61,8 @@ pieces below; screen docs name them instead of restyling them.
   them and nothing happens. A dangerous action's button is red and says what it does ("Delete
   everything"), next to a safe one ("Keep playing"). They're drawn at the end of the document.
   *Why:* inside a page, its slide-in animation pins them to the page instead of the screen.
-- **DS-11** **Toasts** (`Toasts`): one at a time, dropping in 12 points at the top of the content
-  just under the top bar, an item icon and a short line ("+1 Strawberry", "Watered 3 plants"), or several pictures
+- **DS-11** **Toasts** (`Toasts`): one at a time, dropping in 12 points just under
+  the status bar, an item icon and a short line ("+1 Strawberry", "Watered 3 plants"), or several pictures
   with how many of each (ACT-4),
   for `TOAST_MS`, then fading. VoiceOver reads each once (a polite live region).
 - **DS-13** **Rows** (`MenuItemRow`): a 40-point picture, a name on one line (truncated), an

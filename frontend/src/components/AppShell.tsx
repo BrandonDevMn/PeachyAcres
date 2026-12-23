@@ -3,10 +3,11 @@ import { FARM_MENU_PICTURE, itemIcon, monthIcon, statIcon } from "../icons";
 import { MONTH_NAMES, spokenDate } from "../calendar";
 import type { GameDate, PlayerStats, Stat } from "@shared/types";
 import FarmMenu from "./FarmMenu";
+import { HeroBanner, HeroSlot } from "./Hero";
 
 // The game's frame, docs/ux/app-shell.md: a one-row top bar (Back on deep pages, the name), the
 // content, and a footer (Lv, energy, health, the launcher button, Peachies, the date). The launcher
-// (FarmMenu) slides up over the page, above the footer. The top pads itself with the safe area (a terracotta strip,
+// (FarmMenu) slides up over the page, behind the footer. The top pads itself with the safe area (a terracotta strip,
 // so the iPhone's white status bar stays readable) and the footer with the home indicator's. On
 // wide screens the game stays a phone-width column.
 
@@ -38,6 +39,10 @@ export interface MenuBar {
   bannerAlt?: string;
   /** Scene art fills the banner; existing icon art is centred until that place has a scene. */
   bannerFit?: "cover" | "contain";
+  /** ACT-1: the page puts its own picture at the top (Hero.tsx). */
+  ownHero?: boolean;
+  /** SHELL-4: the page stops above the bar, for games played low on the screen. */
+  solidBar?: boolean;
   player: {
     stats?: PlayerStats;
     date?: GameDate;
@@ -106,6 +111,29 @@ export default function AppShell({
 }) {
   const [launcherOpen, setLauncherOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
+  const heroRef = useRef<HTMLDivElement>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLDivElement>(null);
+  const [heroSlot, setHeroSlot] = useState<HTMLElement | null>(null);
+  // SHELL-20: the title has scrolled away, so the small one shows.
+  const [titleGone, setTitleGone] = useState(false);
+  /** SHELL-16: a picture fills the top of the page, behind the clock. */
+  const hero = !!menu && (!!menu.ownHero || (!!menu.bannerSrc && menu.bannerFit === "cover"));
+
+  /** SHELL-16, SHELL-20: how much of the solid strip shows, and which title, for how far down the page is. */
+  const settle = () => {
+    const main = mainRef.current!;
+    const strip = stripRef.current;
+    if (!strip) return;
+    const safe = strip.offsetHeight;
+    if (hero) {
+      // Nothing for the first part of the picture, then more and more, and solid just as the picture is gone.
+      const gone = Math.max(1, (heroRef.current?.offsetHeight ?? 0) - safe);
+      strip.style.opacity = `${Math.min(1, Math.max(0, (main.scrollTop / gone - 0.35) / 0.65))}`;
+    } else strip.style.opacity = "";
+    const title = titleRef.current;
+    setTitleGone(!!title && main.scrollTop > 0 && title.getBoundingClientRect().bottom <= strip.getBoundingClientRect().bottom + 16);
+  };
   const scrolls = useRef(new Map<string, number>());
   const shownKey = useRef<string | undefined>(undefined);
 
@@ -116,8 +144,10 @@ export default function AppShell({
     if (shownKey.current === key) return;
     shownKey.current = key;
     main.scrollTop = key ? (scrolls.current.get(key) ?? 0) : 0;
+    settle();
   });
   const onScroll = () => {
+    settle();
     if (menu?.scrollKey) scrolls.current.set(menu.scrollKey, mainRef.current!.scrollTop);
   };
 
@@ -155,47 +185,56 @@ export default function AppShell({
   );
   const statClass = "flex min-w-0 items-center gap-1.5 whitespace-nowrap text-xs font-semibold";
 
+  const backButton = menu?.back && (
+    <button type="button" aria-label={menu.back.ariaLabel} onClick={menu.back.onClick} className={`${iconButton} gap-0.5 px-2 font-semibold`}>
+      <span aria-hidden="true" className="text-2xl leading-none">
+        ‹
+      </span>
+      <span>Back</span>
+    </button>
+  );
+
   const pageHeader = menu && (
-    <header data-testid="page-header" className="flex flex-col gap-3 pb-3">
+    <header data-testid="page-header" className={`relative flex flex-col pb-3 ${hero ? "gap-1" : "gap-3"}`}>
+      {hero && (
+        <>
+          {/* What shows above the picture when iOS lets the page be pulled down. */}
+          <div aria-hidden="true" className="absolute -inset-x-3 bottom-full h-96 bg-peach-600" />
+          <div ref={heroRef} className="-mx-3">
+            {menu.ownHero ? <div ref={setHeroSlot} /> : <HeroBanner src={menu.bannerSrc!} alt={menu.bannerAlt ?? menu.name} />}
+          </div>
+        </>
+      )}
       {/* SHELL-2: Back on deep pages, the name in the middle; the row scrolls with the page. */}
-      <div data-testid="top-bar" className="flex min-h-11 items-center gap-1">
-        <div className="flex w-20 shrink-0 items-center">
-          {menu.back && (
-            <button type="button" aria-label={menu.back.ariaLabel} onClick={menu.back.onClick} className={`${iconButton} gap-0.5 px-2 font-semibold`}>
-              <span aria-hidden="true" className="text-2xl leading-none">
-                ‹
-              </span>
-              <span>Back</span>
-            </button>
-          )}
-        </div>
+      <div ref={titleRef} data-testid="top-bar" className="flex min-h-11 items-center gap-1">
+        <div className="flex w-20 shrink-0 items-center">{backButton}</div>
         <h1 className="min-w-0 flex-1 truncate text-center font-rounded text-lg font-bold">{menu.name}</h1>
         <div className="w-20 shrink-0" />
       </div>
-      {/* SHELL-16: a static location banner. Interaction and animation belong below it. */}
-      {menu.bannerSrc && (
-      <div data-testid="location-banner" className="relative h-[120px] shrink-0 overflow-hidden rounded-2xl bg-peach-100 shadow-sm ring-1 ring-peach-100">
-        {/* Keyed by its picture: a reused <img> keeps showing the last page's until the new one loads. */}
-        <img
-          key={menu.bannerSrc}
-          decoding="sync"
-          src={menu.bannerSrc}
-          alt={menu.bannerAlt ?? menu.name}
-          width={256}
-          height={120}
-          className={`absolute inset-0 h-full w-full ${menu.bannerFit === "contain" ? "object-contain p-3" : "object-cover"}`}
-        />
-      </div>
+      {/* SHELL-16: a page with no scene of its own yet shows its picture on a card. */}
+      {!hero && menu.bannerSrc && (
+        <div data-testid="location-banner" className="relative h-[120px] shrink-0 overflow-hidden rounded-2xl bg-peach-100 shadow-sm ring-1 ring-peach-100">
+          <img key={menu.bannerSrc} decoding="sync" src={menu.bannerSrc} alt={menu.bannerAlt ?? menu.name} width={256} height={120} className="absolute inset-0 h-full w-full object-contain p-3" />
+        </div>
       )}
     </header>
   );
+
+  const solidBar = !!menu && (!!menu.solidBar || !launcher);
+  // SHELL-4: the last thing on a page can scroll clear of the bar: its height, the button standing up out of it, and 20 points.
+  const clearOfBar = "pb-[calc(max(0.5rem,env(safe-area-inset-bottom))+5.25rem)]";
 
   // The shell is pinned to the web view's edges and never given its own height (docs/tech/frontend.md FE-8).
   return (
     <div className="fixed inset-0 mx-auto flex w-full max-w-[440px] flex-col bg-cream text-bark shadow-xl">
       <div className="relative flex min-h-0 flex-1 flex-col">
-        <header role={menu ? "presentation" : undefined} className={!menu && !bare ? "border-b border-bark/10 bg-cream" : undefined}>
-          <div data-testid="status-strip" className="h-[env(safe-area-inset-top)] shrink-0 bg-peach-600" />
+        <header
+          role={menu ? "presentation" : undefined}
+          className={hero ? "pointer-events-none absolute inset-x-0 top-0 z-20" : !menu && !bare ? "border-b border-bark/10 bg-cream" : undefined}
+        >
+          {/* SHELL-16: over a picture, a fixed dark fade keeps the white clock readable, until the solid strip takes over. */}
+          {hero && <div data-testid="status-scrim" aria-hidden="true" className="status-scrim absolute inset-x-0 top-0 h-[env(safe-area-inset-top)]" />}
+          <div ref={stripRef} data-testid="status-strip" className="relative h-[env(safe-area-inset-top)] shrink-0 bg-peach-600" />
           {!menu && !bare && (
             <div className="flex min-h-11 items-center justify-center gap-2 px-4">
               <h1 className="font-rounded text-xl font-bold">Peachy Acres</h1>
@@ -207,12 +246,26 @@ export default function AppShell({
           <main
             ref={mainRef}
             onScroll={onScroll}
-            className={`min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-3 ${menu ? "pb-6" : "pb-[calc(env(safe-area-inset-bottom)+1rem)]"}`}
+            className={`min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-3 ${hero ? "pt-0" : ""} ${!menu ? "pb-[calc(env(safe-area-inset-bottom)+1rem)]" : solidBar ? "pb-6" : clearOfBar}`}
           >
             {pageHeader}
-            {children}
+            <HeroSlot.Provider value={menu?.ownHero ? heroSlot : undefined}>{children}</HeroSlot.Provider>
           </main>
-          {overlay}
+          {menu && (
+            // SHELL-20: where you are, once the page's own title has scrolled away.
+            <div
+              data-testid="small-title"
+              aria-hidden={!titleGone}
+              inert={!titleGone}
+              className={`small-title absolute inset-x-0 z-10 flex min-h-11 items-center gap-1 border-b border-bark/10 bg-cream px-3 ${hero ? "top-[env(safe-area-inset-top)]" : "top-0"} ${titleGone ? "opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
+            >
+              <div className="flex w-20 shrink-0 items-center">{backButton}</div>
+              <p className="min-w-0 flex-1 truncate text-center font-rounded font-bold">{menu.name}</p>
+              <div className="w-20 shrink-0" />
+            </div>
+          )}
+          {/* DS-11: toasts drop in under the status bar, whatever the page has there. */}
+          {overlay && <div className={`pointer-events-none absolute inset-x-0 z-30 ${hero ? "top-[env(safe-area-inset-top)]" : "top-0"}`}>{overlay}</div>}
         </div>
 
         {launcher && <FarmMenu open={isOpen} sections={launcher} recent={menu.recent ?? []} onClose={() => setLauncherOpen(false)} />}
@@ -220,12 +273,10 @@ export default function AppShell({
 
       {menu && (
         // SHELL-4: Lv, energy and health, the launcher button, Peachies and the date.
-        <footer data-testid="footer" className="relative z-40 bg-cream px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1">
-          {/* The page fades out as it goes under the bar. */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-full h-3 bg-gradient-to-t from-cream to-transparent" />
+        <footer data-testid="footer" className={`z-40 px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1 ${solidBar ? "relative bg-cream" : "pointer-events-none absolute inset-x-0 bottom-0"}`}>
           <div
             data-testid="stats-row"
-            className={`min-h-13 items-center rounded-full bg-card px-3 shadow-md ring-1 ring-peach-600/50 ${launcher ? "grid grid-cols-[1fr_auto_1fr] gap-1" : `${statClass} justify-center gap-2.5`}`}
+            className={`pointer-events-auto min-h-13 items-center rounded-full bg-card px-3 shadow-md ring-1 ring-peach-600/50 ${launcher ? "grid grid-cols-[1fr_auto_1fr] gap-1" : `${statClass} justify-center gap-2.5`}`}
           >
             {launcher ? (
               <>
@@ -241,7 +292,7 @@ export default function AppShell({
                   onClick={() => setLauncherOpen((o) => !o)}
                   className="relative z-10 -mb-1 -mt-4 flex h-16 min-h-11 w-16 min-w-11 shrink-0 flex-col items-center justify-center rounded-2xl bg-peach-600 shadow-md ring-2 ring-card active:bg-peach-500"
                 >
-                  <img src={FARM_MENU_PICTURE} alt="" width={52} height={52} className={isOpen ? "h-11 w-11" : "h-13 w-13"} />
+                  <img src={FARM_MENU_PICTURE} alt="" width={46} height={46} className={isOpen ? "h-10 w-10" : "h-11.5 w-11.5"} />
                   {isOpen && (
                     <svg data-testid="menu-arrow" aria-hidden="true" viewBox="0 0 16 8" width={16} height={8} fill="none" stroke="white" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="mt-1">
                       <path d="M3 2l5 4 5-4" />

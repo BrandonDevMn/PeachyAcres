@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
 import { pickOne, toolInfo, toolsOf } from "@shared/tools";
 import { inUse, ownsAny, useMyTools } from "../myTools";
+import { Hero } from "./Hero";
 import ChanceCard from "./ChanceCard";
 import ToolCard from "./ToolCard";
 import type { Battle, PlayerStats, RealMonth, SkillView, StageView } from "@shared/types";
@@ -204,9 +205,10 @@ export default function ActivityScreen({
 
   return (
     <div className="flex flex-col gap-3">
+      <Hero>
       <div
         data-testid="activity-stage"
-        className="relative flex h-40 shrink-0 items-end justify-center overflow-hidden rounded-2xl bg-peach-100 shadow-sm ring-1 ring-bark/10"
+        className="relative flex h-[calc(env(safe-area-inset-top)+10.5rem)] shrink-0 items-end justify-center overflow-hidden rounded-b-[1.75rem] bg-peach-100 shadow-sm"
       >
         {/* ACT-1: the place's own scene, behind the character. */}
         <img src={sceneSrc(activity.scenes[0])} alt={activity.place.name} width={256} height={240} decoding="sync" className="absolute inset-0 h-full w-full object-cover [image-rendering:pixelated]" />
@@ -221,6 +223,7 @@ export default function ActivityScreen({
         />
         {moving && !prefersCalm() && <img data-testid="motion" src={animIcon(activity.frames[frame]!)} alt="" className="sr-only" />}
       </div>
+      </Hero>
 
       {stage && (
         // STAGE-5, ACT-11: the stage and the way to the next one, between back and forward.

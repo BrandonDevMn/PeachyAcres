@@ -12,10 +12,10 @@ actions when the page has them, the page's complete content, and an add or buy c
 
 - **FARMUI-1** The launcher section remains titled “Your Farm”. Its farm-profile tile is titled
   with the farm's actual name instead of “Farm”; its picture remains the chosen farm picture.
-- **FARMUI-2** Every page in Your Farm has its page title above a 120-point, artwork-only banner.
+- **FARMUI-2** Every page in Your Farm has an artwork-only banner at its top (SHELL-16), and its title under it.
   Banners are detailed pixel-art scenes that fit the existing world. They contain no words,
   controls or status. Different farmers may appear across the scenes.
-- **FARMUI-3** Actions sit immediately under the banner and scroll normally with the page; they are
+- **FARMUI-3** Actions sit immediately under the title and scroll normally with the page; they are
   not sticky. Two or more use a two-column wrapping grid. One action may use the full width.
   Every control is at least 44 × 44 points.
 - **FARMUI-4** Bulk-action labels show both the number of targets and the total cost, when they have
