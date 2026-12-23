@@ -95,11 +95,11 @@ describe("LIB-4: every item", () => {
   it("each one, with where it's from and who buys it", () => {
     expect(ITEM_ENTRIES.map((e) => e.id)).toEqual(ITEMS.map((i) => i.id));
     const lines = (id: string) => ITEM_ENTRIES.find((e) => e.id === id)!.lines;
-    expect(lines("trout")).toEqual(["Fish. Caught at Puddlewick Pond.", `Gill at Off the Hook pays ${balance.shops.buys.gill.trout} Peachies.`]);
+    expect(lines("trout")).toEqual(["Fish. Caught at Lazy Lure Pond.", `Gill at Off the Hook pays ${balance.shops.buys.gill.trout} Peachies.`]);
     expect(lines("iron-axe")).toEqual(["Tools. From Walter Wall, or made at your workbench.", "7 energy a try, +15% chance, lasts 250 uses.", "Costs 1,000 Peachies."]);
     expect(lines("sword")).toContain("Free when you have none.");
     expect(lines("gold-axe")).toEqual(["Tools. Made at your workbench.", "6 energy a try, +20% chance, lasts 300 uses."]); // TOWN-7
-    expect(lines("sand")).toEqual(["Stone and jewels. Found in Sproutstone Tunnel, from stage 15. No use for it yet."]);
+    expect(lines("sand")).toEqual(["Stone and jewels. Found in Pebblepick Tunnel, from stage 15. No use for it yet."]);
     expect(lines("bloom-bass")[0]).toBe("Fish. Can't be caught for now. Gill Netter still buys them."); // GATHER-12
     expect(sellsFor("feed")).toBeNull();
     for (const e of ITEM_ENTRIES) expect(e.lines.join(" "), e.id).not.toMatch(/undefined|null|\.\./);

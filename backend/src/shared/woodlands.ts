@@ -39,8 +39,8 @@ export const WOODLANDS = [
   },
 ] as const satisfies readonly { id: string; month: Month; name: string; line: string; about: string; discovery: string }[];
 
-export type Woodland = (typeof WOODLANDS)[number];
-export type WoodlandId = Woodland["id"];
+export type WoodlandId = (typeof WOODLANDS)[number]["id"] | "acornwhistle-woods";
 
-/** GATHER-1: the one that's open, all year. The others are here for their finds, and for old pages (GATHER-7). */
-export const WOODLAND: Woodland = WOODLANDS[0];
+/** GATHER-1: the one that's open, all year, with the user's name and picture. The seasonal ones above are closed: they're here for their finds, and for old pages (GATHER-7). */
+export const WOODLAND = { id: "acornwhistle-woods", name: "Acornwhistle Woods", picture: "foraging" } as const;
+export type Woodland = typeof WOODLAND;

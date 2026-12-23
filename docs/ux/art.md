@@ -24,7 +24,10 @@ request, the user gets the art made and sends a zip, and Claude imports it.
 1. Write the request as **one copy-paste block**: each picture's id, size (48 × 48 for icons and
    items, 256 × 240 for scenes), what it shows, at most 32 colours, dark brown outline (#34241C),
    magenta (#FF00FF) background for objects, a full square for places and scenes.
-2. Until the art arrives, show what exists (item icons, plain tiles). Never fill the gap with
+2. For an image generator, send a **style reference** made from the game's own art with the request, and ask for one large
+   picture at a time, painted, not drawn with code. Asking for tiny sizes, few colours or a zip gets flat, simple shapes (seen
+   2026-12-23). For a scene, ask for clear ground in the bottom quarter, where the character stands (ACT-1).
+3. Until the art arrives, show what exists (item icons, plain tiles). Never fill the gap with
    drawn art.
 
 ## Importing a zip
@@ -37,10 +40,11 @@ request, the user gets the art made and sends a zip, and Claude imports it.
 3. `python3 frontend/scripts/make-pixel-icons.py` writes `public/icons/`. Add the ids to
    `frontend/src/icons.ts` and bump the count in `frontend/tests/pixel-icons.test.ts`
    (`ALL_ICONS` must match `public/icons` exactly).
-4. Whole sheets: add the sheet to `frontend/scripts/art_sheets.py`, regenerate templates with
+4. One large picture: `import-big-picture.py` makes a scene or an icon of it, at game size.
+5. Whole sheets: add the sheet to `frontend/scripts/art_sheets.py`, regenerate templates with
    `make-art-sheets.py`, import with `import-art-sheet.py`. Scenes and panels split by gutters:
    `import-scene-panels.py` or `import-panel-art.py`.
-5. If the user sent a CHARACTER.md, its lines go verbatim into the code file the design doc names.
+6. If the user sent a CHARACTER.md, its lines go verbatim into the code file the design doc names.
 
 Scenes are 256 × 240 (one frame each, up to 64 colours); when an artist sends tall panels,
 `import-scene-panels.py` cuts a 256 × 240 window from each.

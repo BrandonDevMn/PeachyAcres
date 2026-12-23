@@ -13,12 +13,12 @@ import { bestTool } from "../../src/shared/tools";
 const WOODEN = bestTool("fishing-pole", ["fishing-pole"])!;
 
 describe("GATHER-1, GATHER-7: one pond, all year", () => {
-  it("Puddlewick Pond; any pond an old page names means it", () => {
-    expect(POND).toMatchObject({ id: "puddlewick-pond", name: "Puddlewick Pond" });
+  it("Lazy Lure Pond; any pond an old page names means it", () => {
+    expect(POND).toMatchObject({ id: "lazy-lure-pond", name: "Lazy Lure Pond" });
     expect(PONDS).toHaveLength(4);
     expect(isPondId("puddlewick-pond")).toBe(true);
     expect(isPondId("trout-pond")).toBe(false);
-    for (const id of [LEGACY_SPOT, ...PONDS.map((p) => p.id)]) expect(pondOf(id)).toBe(POND);
+    for (const id of [POND.id, LEGACY_SPOT, ...PONDS.map((p) => p.id)]) expect(pondOf(id)).toBe(POND);
     expect([pondOf("ocean"), pondOf(7)]).toEqual([null, null]);
   });
 });

@@ -67,7 +67,7 @@ describe("DS-6: pictures are ready before they are needed", () => {
     // Every icon, plus the scenes (docs/design/gathering.md).
     expect(made.map((i) => i.src)).toEqual(PRELOAD_IMAGES);
     expect(PRELOAD_IMAGES).toEqual(expect.arrayContaining(ALL_ICONS.map((id) => `/icons/${id}.png`)));
-    expect(PRELOAD_IMAGES).toEqual(expect.arrayContaining(["/scenes/puddlewick-pond-1.png", "/scenes/shiverdeep-pond-2.png"]));
+    expect(PRELOAD_IMAGES).toEqual(expect.arrayContaining(["/scenes/lazy-lure-pond-1.png", "/scenes/shiverdeep-pond-2.png"]));
     expect(made.every((i) => i.decoding === "async")).toBe(true);
   });
 
@@ -102,7 +102,7 @@ describe("DS-6: pictures are ready before they are needed", () => {
   it("scenes (docs/design/gathering.md) are kept the same way", async () => {
     const storage = makeCaches();
     const fetchFn = vi.fn(async () => new Response("png", { status: 200 }));
-    const req = new Request("https://peachy.test/scenes/puddlewick-pond-1.png");
+    const req = new Request("https://peachy.test/scenes/lazy-lure-pond-1.png");
     await handleRequest(req, { caches: storage, fetch: fetchFn });
     await handleRequest(req, { caches: storage, fetch: fetchFn });
     expect(fetchFn).toHaveBeenCalledTimes(1);

@@ -44,7 +44,7 @@ function fakeServer(start: Partial<Server> = {}): Server {
         s.swings++;
         if (s.answer) return s.answer();
         const { tunnelId } = JSON.parse(String(init.body)) as { tunnelId: string };
-        expect(TUNNELS.find((t) => t.id === tunnelId)!.month).toBe(s.month);
+        expect(tunnelId).toBe(TUNNEL.id);
         s.energy -= 10;
         const itemId = s.finds.shift() ?? null;
         return Response.json({ roll: itemId ? 80 : 20, d6: itemId ? 3 : null, find: itemId ? { itemId, quantity: 1 } : null, stats: stats() });
@@ -62,7 +62,7 @@ function reduceMotion(on: boolean) {
 const bar = () => screen.getByRole("banner");
 const mineButton = () => screen.getByRole("button", { name: /Swing your pickaxe|Swinging/ });
 
-async function atTunnel(name = /Sproutstone Tunnel/) {
+async function atTunnel(name = /Pebblepick Tunnel/) {
   render(<App />);
   await screen.findByRole("heading", { name: "Todos" });
   await openPlace("Mining"); // docs/ux/app-shell.md: straight in
@@ -77,18 +77,18 @@ describe("SHELL-14, GATHER-1: the Go mining tile", () => {
     await userEvent.click(screen.getByRole("button", { name: "Open The Crossroads" }));
     const tile = within(screen.getByRole("region", { name: "Activities" })).getAllByRole("button")[1]!;
     expect(tile).toHaveAccessibleName("Mining");
-    expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-sproutstone-tunnel.png");
+    expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-mining.png");
     await userEvent.click(tile);
-    expect(within(bar()).getByRole("heading", { name: "Sproutstone Tunnel" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Pebblepick Tunnel" })).toBeInTheDocument();
     expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it.each(["sprong", "soomer", "fumble", "winturr"] as const)("GATHER-1: in %s it opens Sproutstone Tunnel", async (month) => {
+  it.each(["sprong", "soomer", "fumble", "winturr"] as const)("GATHER-1: in %s it opens Pebblepick Tunnel", async (month) => {
     fakeServer({ month });
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Mining");
-    expect(within(bar()).getByRole("heading", { name: "Sproutstone Tunnel" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Pebblepick Tunnel" })).toBeInTheDocument();
   });
 });
 
@@ -98,7 +98,7 @@ describe("ACT-4, ACT-7: a swing", () => {
     fakeServer({ finds: ["stone"] });
     await atTunnel();
     await waitFor(() => expect(mineButton()).toBeEnabled());
-    expect(screen.getByTestId("activity-stage").querySelector("img")?.getAttribute("src")).toBe("/scenes/sproutstone-tunnel-1.png");
+    expect(screen.getByTestId("activity-stage").querySelector("img")?.getAttribute("src")).toBe("/scenes/pebblepick-tunnel-1.png");
     const started = Date.now();
     await userEvent.click(mineButton());
     expect(screen.getByTestId("motion")).toHaveAttribute("src", "/icons/anim-swing-1.png"); // docs/ux/design-system.md
@@ -159,7 +159,7 @@ describe("ACT-4, ACT-7: a swing", () => {
 
 describe("ITEM-1, DS-4: items and pictures", () => {
   it("the tunnel menus, icons and two-frame scenes", () => {
-    expect(tunnelMenu(TUNNEL).name).toBe("Sproutstone Tunnel");
+    expect(tunnelMenu(TUNNEL).name).toBe("Pebblepick Tunnel");
     expect(ALL_ICONS).toEqual(
       expect.arrayContaining([
         "menu-mining",

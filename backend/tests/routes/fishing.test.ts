@@ -143,7 +143,7 @@ describe("GATHER-6: fishing doesn't move time", () => {
 });
 
 describe("GATHER-1, GATHER-7, GATHER-12: one pond all year", () => {
-  it.each(["trout-pond", "puddlewick-pond", "sizzlewater-pond", "tumbleleaf-pond", "shiverdeep-pond"])("%s, as an old page may ask for, fishes at the open pond in any season", async (spotId) => {
+  it.each(["lazy-lure-pond", "trout-pond", "puddlewick-pond", "sizzlewater-pond", "tumbleleaf-pond", "shiverdeep-pond"])("%s, as an old page may ask for, fishes at the open pond in any season", async (spotId) => {
     for (const day of [0, 35, 65, 100]) {
       const app = rolling(88);
       const { cookie, farmId } = await angler(app);

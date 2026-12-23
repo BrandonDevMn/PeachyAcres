@@ -83,9 +83,9 @@ export function farmMenu(farm: { name: string; iconSrc: string }): PageConfig {
 }
 
 /** The pond, tunnel and woodland (docs/design/gathering.md). */
-export const pondMenu = (pond: Pond): PageConfig => ({ name: pond.name, iconSrc: menuIcon(pond.id) });
-export const tunnelMenu = (tunnel: Tunnel): PageConfig => ({ name: tunnel.name, iconSrc: menuIcon(tunnel.id) });
-export const woodlandMenu = (woodland: Woodland): PageConfig => ({ name: woodland.name, iconSrc: menuIcon(woodland.id) });
+export const pondMenu = (pond: Pond): PageConfig => ({ name: pond.name, iconSrc: menuIcon(pond.picture) });
+export const tunnelMenu = (tunnel: Tunnel): PageConfig => ({ name: tunnel.name, iconSrc: menuIcon(tunnel.picture) });
+export const woodlandMenu = (woodland: Woodland): PageConfig => ({ name: woodland.name, iconSrc: menuIcon(woodland.picture) });
 
 /** A plot's, a barn's and a coop's page, named after its number. */
 export const plotMenu = (plot: number): PageConfig => ({ ...PAGES.plot, name: `Plot ${plot}` });

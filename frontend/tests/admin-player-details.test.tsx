@@ -29,7 +29,7 @@ const DETAILS: AdminPlayerDetails = {
   coops: [{ coop: 1, nests: [null, { id: "h1", name: "Peep", fed: false, gatheredToday: true }, null, null], trough: 0 }],
   kennels: [{ kennel: 1, dogs: [{ id: "d1", name: "Biscuit", coat: "black-tan", wentToday: true, fed: true, trough: 1 }, null, null, null], trough: 1 }],
   dogs: [],
-  battle: { id: "b1", enemy: "sasquatch", placeId: "blossomwood-grove", enemyHp: 4, enemyHpMax: 6, turn: 2, status: "active" },
+  battle: { id: "b1", enemy: "sasquatch", placeId: "acornwhistle-woods", enemyHp: 4, enemyHpMax: 6, turn: 2, status: "active" },
   blackjack: { id: "h", turn: 1, status: "active", player: [{ rank: "10", suit: "hearts" }, { rank: "6", suit: "clubs" }], dealer: [{ rank: "K", suit: "spades" }, null], playerTotal: 16, dealerTotal: 10, goldWon: 0 },
   letters: 2,
 };

@@ -11,7 +11,7 @@ export function isPondId(id: unknown): id is PondId {
 }
 
 /** The open pond, for a cast at any pond an old page may name (GATHER-7), or null for anything else. */
-export const pondOf = (spotId: unknown): Pond | null => (spotId === LEGACY_SPOT || isPondId(spotId) ? POND : null);
+export const pondOf = (spotId: unknown): Pond | null => (spotId === POND.id || spotId === LEGACY_SPOT || isPondId(spotId) ? POND : null);
 
 export type CastRefusal = "no_fishing_pole" | "too_tired";
 

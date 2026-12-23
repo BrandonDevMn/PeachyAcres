@@ -136,7 +136,7 @@ describe("SLEEPUI-2, SLEEPUI-3: the night, then the morning", () => {
 });
 
 describe("GATHER-1: a new month, the same pond", () => {
-  it("sleeping from Spring 30 keeps Puddlewick Pond", async () => {
+  it("sleeping from Spring 30 keeps Lazy Lure Pond", async () => {
     reduceMotion(true);
     fakeServer({ dayCount: 29 });
     await atFarm();
@@ -144,7 +144,7 @@ describe("GATHER-1: a new month, the same pond", () => {
     await userEvent.click(screen.getByRole("button", { name: "Sleep" }));
     await userEvent.click(await screen.findByRole("button", { name: "Go to Todos" }));
     await openPlace("Fishing");
-    expect(within(bar()).getByRole("heading", { name: "Puddlewick Pond" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Lazy Lure Pond" })).toBeInTheDocument();
   });
 });
 

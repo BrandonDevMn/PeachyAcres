@@ -19,7 +19,7 @@ import { fakeKennels } from "./helpers/fakeKennels";
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
-const BATTLE: Battle = { id: "b1", enemy: "sasquatch", placeId: "blossomwood-grove", enemyHp: 6, enemyHpMax: 6, turn: 0, status: "active" };
+const BATTLE: Battle = { id: "b1", enemy: "sasquatch", placeId: "acornwhistle-woods", enemyHp: 6, enemyHpMax: 6, turn: 0, status: "active" };
 const slot = (n: number, over: Partial<FieldSlot> = {}): FieldSlot => ({ slot: n, crop: null, wateredDays: 0, wateredToday: false, ripe: false, ...over });
 const field = (...slots: FieldSlot[]) => Array.from({ length: 10 }, (_, i) => slots.find((s) => s.slot === i + 1) ?? slot(i + 1));
 const COW = { id: "c1", name: "Moo", fed: false, done: false };
@@ -82,7 +82,7 @@ describe("SHELL-15: Todos is where the game opens", () => {
   it("has no Back, and lists what there is to do", async () => {
     await atStart();
     expect(within(bar()).getByRole("heading", { name: "Todos" })).toBeInTheDocument();
-    expect(within(screen.getByRole("list", { name: "Todos" })).getByRole("button", { name: "Go: Mine in Sproutstone Tunnel" })).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Todos" })).getByRole("button", { name: "Go: Mine in Pebblepick Tunnel" })).toBeInTheDocument();
     expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
   });
 
@@ -123,7 +123,7 @@ describe("SHELL-2: the top bar is one row", () => {
 describe("SHELL-16: every game page is a place", () => {
   it("puts the title and a static 120 point banner before the page content", () => {
     render(
-      <AppShell menu={{ name: "Pond", bannerSrc: "/scenes/puddlewick-pond-1.png", player: {} }}>
+      <AppShell menu={{ name: "Pond", bannerSrc: "/scenes/lazy-lure-pond-1.png", player: {} }}>
         <div data-testid="page-content">Content</div>
       </AppShell>,
     );
@@ -132,7 +132,7 @@ describe("SHELL-16: every game page is a place", () => {
     const banner = screen.getByTestId("location-banner");
     expect(main).toContainElement(header);
     expect(banner.className).toContain("h-[120px]");
-    expect(within(banner).getByRole("img", { name: "Pond" })).toHaveAttribute("src", "/scenes/puddlewick-pond-1.png");
+    expect(within(banner).getByRole("img", { name: "Pond" })).toHaveAttribute("src", "/scenes/lazy-lure-pond-1.png");
     expect(header.compareDocumentPosition(screen.getByTestId("page-content"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(within(banner).queryByRole("button")).not.toBeInTheDocument();
   });
@@ -225,9 +225,9 @@ describe("SHELL-14: the launcher", () => {
     await atStart({ month: "winturr" });
     await userEvent.click(openButton());
     const src = (name: string) => within(launcher()).getByRole("button", { name }).querySelector("img")?.getAttribute("src");
-    expect(src("Fishing")).toBe("/icons/menu-puddlewick-pond.png");
-    expect(src("Mining")).toBe("/icons/menu-sproutstone-tunnel.png");
-    expect(src("Foraging")).toBe("/icons/menu-blossomwood-grove.png");
+    expect(src("Fishing")).toBe("/icons/menu-fishing.png");
+    expect(src("Mining")).toBe("/icons/menu-mining.png");
+    expect(src("Foraging")).toBe("/icons/menu-foraging.png");
     expect(src("Farm")).toBe("/icons/farm-cottage.png");
     expect(src("Plots")).toBe("/icons/field-soil.png");
     expect(src("Off the Hook, Fishmonger")).toBe("/icons/shop-gill.png");
@@ -244,7 +244,7 @@ describe("SHELL-14: the launcher", () => {
     expect(screen.queryByRole("dialog", { name: "The Crossroads" })).not.toBeInTheDocument();
     await openPlace("Mining");
     expect(screen.queryByRole("dialog", { name: "The Crossroads" })).not.toBeInTheDocument();
-    expect(within(bar()).getByRole("heading", { name: "Sproutstone Tunnel" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Pebblepick Tunnel" })).toBeInTheDocument();
   });
 
   it("Escape closes it; other keys don't", async () => {
@@ -257,9 +257,9 @@ describe("SHELL-14: the launcher", () => {
   });
 
   it.each([
-    ["Fishing", "Puddlewick Pond"],
-    ["Mining", "Sproutstone Tunnel"],
-    ["Foraging", "Blossomwood Grove"],
+    ["Fishing", "Lazy Lure Pond"],
+    ["Mining", "Pebblepick Tunnel"],
+    ["Foraging", "Acornwhistle Woods"],
     ["Farm", "Wren Farm"],
     ["Plots", "Plots"],
     ["Barns", "Barns"],
@@ -282,7 +282,7 @@ describe("SHELL-14: the launcher", () => {
   it("GATHER-1: in Winter the activities open the same places", async () => {
     await atStart({ month: "winturr" });
     await openPlace("Mining");
-    expect(within(bar()).getByRole("heading", { name: "Sproutstone Tunnel" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Pebblepick Tunnel" })).toBeInTheDocument();
   });
 
   it("Sleep opens its own page from anywhere", async () => {

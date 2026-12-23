@@ -234,8 +234,8 @@ export default function ActivityScreen({
         data-testid="activity-stage"
         className="relative flex h-[calc(env(safe-area-inset-top)+10.5rem)] shrink-0 items-end justify-center overflow-hidden rounded-b-[1.75rem] bg-peach-100 shadow-sm"
       >
-        {/* ACT-1: the place's own scene, behind the character. */}
-        <img src={sceneSrc(activity.scenes[0])} alt={activity.place.name} width={256} height={240} decoding="sync" className="absolute inset-0 h-full w-full object-cover [image-rendering:pixelated]" />
+        {/* ACT-1: the place's own scene, behind the character; its bottom shows, where the ground is. */}
+        <img src={sceneSrc(activity.scene)} alt={activity.place.name} width={256} height={240} decoding="sync" className="absolute inset-0 h-full w-full object-cover object-bottom [image-rendering:pixelated]" />
         <div
           data-testid="activity-sprite"
           data-phase={phase}

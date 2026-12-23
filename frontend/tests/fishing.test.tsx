@@ -57,12 +57,11 @@ function fakeServer(start: Partial<Server> = {}): Server {
         s.casts++;
         if (s.castAnswer) return s.castAnswer();
         const { spotId } = JSON.parse(String(init.body)) as { spotId: string };
-        const pond = PONDS.find((p) => p.id === spotId)!;
-        expect(pond.month).toBe(s.month);
+        expect(spotId).toBe(POND.id);
         const roll = s.rolls[(s.casts - 1) % s.rolls.length]!;
         s.energy -= 10;
         const d6 = roll >= 51 ? s.d6s.shift() ?? 1 : null;
-        const itemId = d6 === null ? null : d6 >= 5 ? pond.fish : "trout";
+        const itemId = d6 === null ? null : d6 >= 5 ? "bloom-bass" : "trout";
         if (itemId) {
           const t = s.items.find((i) => i.itemId === itemId);
           if (t) t.quantity++;
@@ -87,7 +86,7 @@ async function atCrossroads() {
 async function atPond() {
   await atCrossroads();
   await openPlace("Fishing");
-  await screen.findByRole("heading", { name: "Puddlewick Pond" });
+  await screen.findByRole("heading", { name: "Lazy Lure Pond" });
   await waitFor(() => expect(fishButton()).toBeEnabled());
 }
 
@@ -102,9 +101,9 @@ describe("SHELL-14, GATHER-1: the Go fishing tile", () => {
     await userEvent.click(screen.getByRole("button", { name: "Open The Crossroads" }));
     const tile = within(screen.getByRole("region", { name: "Activities" })).getAllByRole("button")[0]!;
     expect(tile).toHaveAccessibleName("Fishing");
-    expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-puddlewick-pond.png");
+    expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-fishing.png");
     await userEvent.click(tile);
-    expect(within(bar()).getByRole("heading", { name: "Puddlewick Pond" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Lazy Lure Pond" })).toBeInTheDocument();
     expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
   });
 });
@@ -116,7 +115,7 @@ describe("ACT-1, ACT-2: the pond screen", () => {
     const main = screen.getByRole("main");
     const pond = screen.getByTestId("activity-stage");
     expect(screen.queryByTestId("location-banner")).not.toBeInTheDocument(); // ACT-1: the stage is in its place
-    expect(within(pond).getByRole("img", { name: "Puddlewick Pond" })).toHaveAttribute("src", "/scenes/puddlewick-pond-1.png");
+    expect(within(pond).getByRole("img", { name: "Lazy Lure Pond" })).toHaveAttribute("src", "/scenes/lazy-lure-pond-1.png");
     expect(screen.queryByTestId("scene-frame-2")).not.toBeInTheDocument();
     expect(pond.compareDocumentPosition(fishButton())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(fishButton()).toHaveTextContent("10 energy");
@@ -304,7 +303,7 @@ describe("DS-12: Reduce Motion", () => {
 });
 
 describe("DS-4: the pictures", () => {
-  it("the icons are listed, the Trout pond's are gone, and each pond has two frames on disk", () => {
+  it("the icons are listed, the Trout pond's are gone, and every pond's scenes are on disk", () => {
     expect(ALL_ICONS).toEqual(
       expect.arrayContaining([
         "menu-fishing",
@@ -316,6 +315,7 @@ describe("DS-4: the pictures", () => {
     expect(ALL_ICONS).not.toContain("menu-trout-pond");
     // No dice pictures any more (2026-12-18).
     expect(ALL_ICONS.filter((id) => id === "game-d10" || id === "game-d6")).toEqual([]);
+    expect(SCENES).toContain(`${POND.id}-1`);
     expect(SCENES).toEqual(expect.arrayContaining(PONDS.flatMap((p) => [`${p.id}-1`, `${p.id}-2`])));
     for (const id of SCENES.filter((s) => s.includes("pond"))) {
       const file = path.join(import.meta.dirname, `../public/scenes/${id}.png`);
@@ -327,12 +327,12 @@ describe("DS-4: the pictures", () => {
 });
 
 describe("GATHER-1: one pond all year", () => {
-  it.each(["sprong", "soomer", "fumble", "winturr"] as const)("in %s, Go fishing opens Puddlewick Pond", async (month) => {
+  it.each(["sprong", "soomer", "fumble", "winturr"] as const)("in %s, Go fishing opens Lazy Lure Pond", async (month) => {
     fakeServer({ month });
     await atCrossroads();
     await openPlace("Fishing");
-    expect(within(bar()).getByRole("heading", { name: "Puddlewick Pond" })).toBeInTheDocument();
-    expect(pondMenu(POND).name).toBe("Puddlewick Pond");
+    expect(within(bar()).getByRole("heading", { name: "Lazy Lure Pond" })).toBeInTheDocument();
+    expect(pondMenu(POND).name).toBe("Lazy Lure Pond");
   });
 
   it("a refusal shows the server's message", async () => {

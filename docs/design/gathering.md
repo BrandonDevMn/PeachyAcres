@@ -10,8 +10,9 @@ find. Later stages (STAGE) of the mine and the woods have more to find.
 
 ## Places
 
-- **GATHER-1** One place of each kind, open all year: Puddlewick Pond, Sproutstone Tunnel and Blossomwood Grove. Names and
-  descriptions are in the shared place files. The other nine places are kept there for their pictures and for old pages (GATHER-7).
+- **GATHER-1** One place of each kind, open all year: Lazy Lure Pond, Pebblepick Tunnel and Acornwhistle Woods (the
+  user's names). They belong to no season. The twelve seasonal places are kept in the shared place files for their finds and for
+  old pages (GATHER-7).
 - **GATHER-12** The seasonal finds can't be found for now: Bloom Bass, Sunburn Trout, Pumpkin Perch and Frostbite Flounder;
   the uncut Bloomstone, Sunburst Ruby, Amberleaf and Frost Sapphire; Fairy Truffle, Golden Honeycomb, Royal Acorn and
   Frostcap Mushroom. Players keep the ones they have, and the shops still buy them.
@@ -44,7 +45,7 @@ find. Later stages (STAGE) of the mine and the woods have more to find.
   action, nothing created at an address).
   *How:* every statement in the batch carries `energy >= cost`, so both happen or neither, with
   no read-then-write race (`routes/energy-action.ts`).
-- **GATHER-7** (manual) Old pages keep working: a go at `"trout-pond"` or at another season's place means the open one,
+- **GATHER-7** (manual) Old pages keep working: a go at `"trout-pond"` or at a seasonal place means the open one,
   the answers keep `d6` and `d10` fields that are always null,
   and `catch` / `find` carry only the main item (`finds` has them all).
   *Why:* installed apps run old pages until they reload (BE-7). Removing any needs a decision.

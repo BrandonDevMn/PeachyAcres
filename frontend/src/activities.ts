@@ -25,7 +25,7 @@ export interface Activity {
   skill: StageSkill;
   /** The place's name and its scene, behind the character (ACT-1). */
   place: { id: string; name: string };
-  scenes: [Scene, Scene];
+  scene: Scene;
   /** The tool the player must carry, any tier (GATHER-8), and what it is called in general. */
   tool: GatherTool;
   toolName: string;
@@ -49,7 +49,7 @@ export function fishingAt(pond: Pond): Activity {
   return {
     skill: "fishing",
     place: pond,
-    scenes: [`${pond.id}-1`, `${pond.id}-2`],
+    scene: `${pond.id}-1`,
     tool: "fishing-pole",
     toolName: "Fishing pole",
     bag: ["trout", "bloom-bass", "sunburn-trout", "pumpkin-perch", "frostbite-flounder"],
@@ -76,7 +76,7 @@ export function miningAt(tunnel: Tunnel): Activity {
   return {
     skill: "mining",
     place: tunnel,
-    scenes: [`${tunnel.id}-1`, `${tunnel.id}-2`],
+    scene: `${tunnel.id}-1`,
     tool: "pickaxe",
     toolName: "Pickaxe",
     bag: ["stone", "coal", "copper-ore", "sand", "iron-ore", "gold-ore", "uncut-diamond", "darksteel-ore", "mythreal-ore", "adamantine-ore", "necronium-ore", ...TUNNELS.flatMap((t) => [t.uncut, t.jewel])],
@@ -105,7 +105,7 @@ export function foragingAt(woodland: Woodland): Activity {
   return {
     skill: "foraging",
     place: woodland,
-    scenes: [`${woodland.id}-1`, `${woodland.id}-2`],
+    scene: `${woodland.id}-1`,
     tool: "axe",
     toolName: "Axe",
     bag: ["oak-wood", "honey", "fairy-truffle", "golden-honeycomb", "royal-acorn", "frostcap-mushroom"],

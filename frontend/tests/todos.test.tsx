@@ -19,9 +19,9 @@ const building = (n: number, trough: number, ...slots: ReturnType<typeof animal>
 const dog = (id: string, over = {}) => ({ id, name: id, coat: "blenheim" as const, wentToday: false, fed: true, trough: 1 as 0 | 1, ...over });
 const plots = (over = {}) => ({ plots: [{ plot: 1, ripe: 0, thirsty: 0, growing: 0, empty: 0, ...over }], nextPrice: 250 });
 const PLACES: Farm["places"] = [
-  { page: "pond", id: "puddlewick-pond", name: "Puddlewick Pond" },
-  { page: "tunnel", id: "sproutstone-tunnel", name: "Sproutstone Tunnel" },
-  { page: "woodland", id: "blossomwood-grove", name: "Blossomwood Grove" },
+  { page: "pond", id: "fishing", name: "Lazy Lure Pond" },
+  { page: "tunnel", id: "mining", name: "Pebblepick Tunnel" },
+  { page: "woodland", id: "foraging", name: "Acornwhistle Woods" },
 ];
 const QUIET: Farm = {
   energy: 100, month: "sprong", items: [], tools: TOOLS, plots: plots(), barns: [], coops: [], dogs: fakeKennels([]),
@@ -60,7 +60,7 @@ describe("TODO-3, TODO-7: the rows and their order", () => {
 
   it("nothing to do leaves fishing, mining and foraging", () => {
     expect(ids({})).toEqual(GATHERS);
-    expect(row("pond", {})).toMatchObject({ title: "Fish at Puddlewick Pond", detail: "10 energy a go", go: "pond" });
+    expect(row("pond", {})).toMatchObject({ title: "Fish at Lazy Lure Pond", detail: "10 energy a go", go: "pond" });
   });
 
   it("nothing known yet makes nothing up", () => {
@@ -150,9 +150,9 @@ describe("TODO-1, TODO-4: the page", () => {
     const p = page(QUIET, {});
     const rows = within(screen.getByRole("list", { name: "Todos" })).getAllByRole("listitem");
     expect(rows).toHaveLength(3);
-    expect(rows[1]!.querySelector("img")).toHaveAttribute("src", "/icons/menu-sproutstone-tunnel.png");
+    expect(rows[1]!.querySelector("img")).toHaveAttribute("src", "/icons/menu-mining.png");
     expect(within(rows[1]!).getAllByRole("button")).toHaveLength(1);
-    await press("Go: Mine in Sproutstone Tunnel");
+    await press("Go: Mine in Pebblepick Tunnel");
     expect(p.onGo).toHaveBeenCalledWith("tunnel");
   });
 

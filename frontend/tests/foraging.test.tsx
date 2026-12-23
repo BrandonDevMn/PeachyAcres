@@ -59,13 +59,13 @@ describe("SHELL-14, GATHER-1: the launcher and the woods", () => {
     await userEvent.click(screen.getByRole("button", { name: "Open The Crossroads" }));
     const tile = within(screen.getByRole("region", { name: "Activities" })).getAllByRole("button")[2]!;
     expect(tile).toHaveAccessibleName("Foraging");
-    expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-blossomwood-grove.png");
+    expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-foraging.png");
     await userEvent.click(tile);
-    expect(within(bar()).getByRole("heading", { name: "Blossomwood Grove" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Acornwhistle Woods" })).toBeInTheDocument();
   });
 
   it("the woodland's name, and no Back", () => {
-    expect(woodlandMenu(WOODLAND).name).toBe("Blossomwood Grove");
+    expect(woodlandMenu(WOODLAND).name).toBe("Acornwhistle Woods");
     expect(woodlandMenu(WOODLAND).parent).toBeUndefined(); // SHELL-6
   });
 });
@@ -77,8 +77,8 @@ describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Foraging");
-    expect(within(bar()).getByRole("heading", { name: "Blossomwood Grove" })).toBeInTheDocument();
-    expect(within(screen.getByTestId("activity-stage")).getByRole("img", { name: "Blossomwood Grove" })).toHaveAttribute("src", "/scenes/blossomwood-grove-1.png");
+    expect(within(bar()).getByRole("heading", { name: "Acornwhistle Woods" })).toBeInTheDocument();
+    expect(within(screen.getByTestId("activity-stage")).getByRole("img", { name: "Acornwhistle Woods" })).toHaveAttribute("src", "/scenes/acornwhistle-woods-1.png");
     const button = screen.getByRole("button", { name: /Forage|Foraging/ });
     await waitFor(() => expect(button).toBeEnabled());
     expect(screen.getByRole("progressbar", { name: "Foraging skill progress" })).toBeInTheDocument();
@@ -87,7 +87,7 @@ describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
     expect(toast).toHaveTextContent("Fairy Truffle×1");
     expect(screen.getByTestId("carry")).toHaveTextContent("Tool: Wooden Axe");
     expect(screen.getByTestId("carry")).toHaveTextContent("In your bag: 1 wood and finds");
-    expect(forages).toEqual([{ woodlandId: "blossomwood-grove" }]);
+    expect(forages).toEqual([{ woodlandId: "acornwhistle-woods" }]);
   });
 
   it("no axe: Visit Walter; the frames are the chop", async () => {

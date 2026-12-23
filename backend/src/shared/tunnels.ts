@@ -42,8 +42,8 @@ export const TUNNELS = [
   },
 ] as const satisfies readonly { id: string; month: Month; name: string; line: string; about: string; jewel: string; uncut: string }[];
 
-export type Tunnel = (typeof TUNNELS)[number];
-export type TunnelId = Tunnel["id"];
+export type TunnelId = (typeof TUNNELS)[number]["id"] | "pebblepick-tunnel";
 
-/** GATHER-1: the one that's open, all year. The others are here for their finds, and for old pages (GATHER-7). */
-export const TUNNEL: Tunnel = TUNNELS[0];
+/** GATHER-1: the one that's open, all year, with the user's name and picture. The seasonal ones above are closed: they're here for their finds, and for old pages (GATHER-7). */
+export const TUNNEL = { id: "pebblepick-tunnel", name: "Pebblepick Tunnel", picture: "mining" } as const;
+export type Tunnel = typeof TUNNEL;

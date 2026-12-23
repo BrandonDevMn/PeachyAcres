@@ -9,15 +9,15 @@ import { bestTool } from "../../src/shared/tools";
 const WOODEN = bestTool("axe", ["axe"])!;
 
 describe("GATHER-1, GATHER-7: one woodland, all year", () => {
-  it("Blossomwood Grove; any woodland an old page names means it", () => {
+  it("Acornwhistle Woods; any woodland an old page names means it", () => {
     expect(WOODLANDS.map((w) => [w.month, w.id, w.name, w.discovery])).toEqual([
       ["sprong", "blossomwood-grove", "Blossomwood Grove", "fairy-truffle"],
       ["soomer", "sizzleleaf-forest", "Sizzleleaf Forest", "golden-honeycomb"],
       ["fumble", "tumbletwig-woods", "Tumbletwig Woods", "royal-acorn"],
       ["winturr", "shiverpine-forest", "Shiverpine Forest", "frostcap-mushroom"],
     ]);
-    expect(WOODLAND.id).toBe("blossomwood-grove");
-    for (const w of WOODLANDS) expect(woodlandOf(w.id)).toBe(WOODLAND);
+    expect(WOODLAND).toMatchObject({ id: "acornwhistle-woods", name: "Acornwhistle Woods" });
+    for (const w of [WOODLAND, ...WOODLANDS]) expect(woodlandOf(w.id)).toBe(WOODLAND);
     expect(woodlandOf("sproutstone-tunnel")).toBeNull();
     expect(woodlandOf(7)).toBeNull();
   });

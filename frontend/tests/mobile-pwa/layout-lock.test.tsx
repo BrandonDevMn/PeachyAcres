@@ -79,7 +79,7 @@ describe("FE-7: only the content area scrolls", () => {
   });
 
   it("SHELL-2: a game page's title and location banner scroll with the content", () => {
-    render(<AppShell menu={{ name: "Pond", bannerSrc: "/scenes/puddlewick-pond-1.png", player: {} }}>x</AppShell>);
+    render(<AppShell menu={{ name: "Pond", bannerSrc: "/scenes/lazy-lure-pond-1.png", player: {} }}>x</AppShell>);
     const main = screen.getByRole("main");
     const header = screen.getByRole("banner");
     expect(main).toContainElement(header);

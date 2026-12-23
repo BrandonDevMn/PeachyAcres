@@ -22,7 +22,7 @@ afterEach(() => {
 });
 
 const stats = (health: number, energy = 90) => ({ energy: { current: energy, max: 100 }, health: { current: health, max: 10 } });
-const SASQUATCH: Battle = { id: "b1", enemy: "sasquatch", placeId: "blossomwood-grove", enemyHp: 6, enemyHpMax: 6, turn: 0, status: "active" };
+const SASQUATCH: Battle = { id: "b1", enemy: "sasquatch", placeId: "acornwhistle-woods", enemyHp: 6, enemyHpMax: 6, turn: 0, status: "active" };
 const PLAYER = { userName: "SunnyPeach42", iconId: "fox", stats: stats(10) };
 
 function reduceMotion(on: boolean) {
@@ -60,7 +60,7 @@ describe("BATTLEUI-1, BATTLEUI-2: the layout", () => {
     screenFor();
     const scene = screen.getByTestId("battle-scene");
     expect(scene.className).toContain("aspect-[256/240]");
-    expect(scene.querySelector("img")?.getAttribute("src")).toBe("/scenes/blossomwood-grove-1.png");
+    expect(scene.querySelector("img")?.getAttribute("src")).toBe("/scenes/acornwhistle-woods-1.png");
     expect(within(scene).getByRole("img", { name: "Sasquatch" })).toHaveAttribute("src", "/icons/enemy-sasquatch-1.png");
     expect(within(scene).getByRole("img", { name: "SunnyPeach42" })).toHaveAttribute("src", "/icons/character-fox.png");
     expect(within(scene).getByRole("meter", { name: "Sasquatch's health" })).toHaveTextContent("6/6");
@@ -310,12 +310,12 @@ describe("COMBAT-3, COMBAT-10: in the game", () => {
     expect(screen.queryByRole("button", { name: "Home" })).not.toBeInTheDocument(); // docs/ux/app-shell.md
     await userEvent.click(screen.getByRole("button", { name: "Run" }));
     await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
-    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Blossomwood Grove" })).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Acornwhistle Woods" })).toBeInTheDocument();
   });
 
   it("a reload resumes the battle: every page leads back to it, the Bag still works", async () => {
     reduceMotion(true);
-    game({ battle: { ...SASQUATCH, enemy: "rattlebones", placeId: "sproutstone-tunnel" } });
+    game({ battle: { ...SASQUATCH, enemy: "rattlebones", placeId: "pebblepick-tunnel" } });
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
     const banner = await screen.findByTestId("battle-banner");
@@ -327,7 +327,7 @@ describe("COMBAT-3, COMBAT-10: in the game", () => {
     expect(screen.getByRole("img", { name: "Rattlebones" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Run" }));
     await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
-    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Sproutstone Tunnel" })).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Pebblepick Tunnel" })).toBeInTheDocument();
     expect(screen.queryByTestId("battle-banner")).not.toBeInTheDocument();
   });
 

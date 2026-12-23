@@ -1,10 +1,10 @@
 import { FARM_ICONS } from "@shared/farm-icons";
 import { ICON_IDS } from "@shared/icons";
 import { ITEMS, type BagItemId, itemPicture } from "@shared/items";
-import { PONDS, type PondId } from "@shared/ponds";
+import { POND, PONDS } from "@shared/ponds";
 import { TOWNSPEOPLE } from "@shared/townspeople";
-import { TUNNELS, type TunnelId } from "@shared/tunnels";
-import { WOODLANDS, type WoodlandId } from "@shared/woodlands";
+import { TUNNEL, TUNNELS } from "@shared/tunnels";
+import { WOODLAND, WOODLANDS } from "@shared/woodlands";
 
 // Every in-game icon, docs/ux/design-system.md DS-4. Each id is a 48 x 48 pixel-art PNG in
 // /icons/<id>.png, built by frontend/scripts/make-pixel-icons.py. Screens ask for icons by id.
@@ -207,9 +207,9 @@ export const ALL_ICONS: readonly string[] = [
   ...DOG_ICONS.map((id) => `dog-${id}`),
 ];
 
-/** Bigger pixel-art scenes (not 48 x 48), in /scenes/: two frames per pond (021) and tunnel (025). */
-export const SCENES = [...PONDS, ...TUNNELS, ...WOODLANDS].flatMap((p) => [`${p.id}-1`, `${p.id}-2`] as const);
-export type Scene = `${PondId | TunnelId | WoodlandId}-${1 | 2}`;
+/** Bigger pixel-art scenes (not 48 x 48), in /scenes/: the open places', then two frames for each closed seasonal one. */
+export const SCENES = [...[POND, TUNNEL, WOODLAND].map((p) => `${p.id}-1` as const), ...[...PONDS, ...TUNNELS, ...WOODLANDS].flatMap((p) => [`${p.id}-1`, `${p.id}-2`] as const)];
+export type Scene = (typeof SCENES)[number];
 export const sceneSrc = (id: Scene) => `/scenes/${id}.png`;
 
 /** The You, Your farm and Miscellaneous pages' location banners (SHELL-16), written by scripts/make-banners.py. */

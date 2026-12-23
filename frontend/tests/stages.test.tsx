@@ -130,7 +130,7 @@ describe("ACT-11, ACT-12: back and forward through the stages", () => {
     await cast();
     await userEvent.click(back());
     await cast();
-    expect(casts()).toEqual([{ spotId: "puddlewick-pond" }, { spotId: "puddlewick-pond", stage: { world: 1, stage: 2 } }]);
+    expect(casts()).toEqual([{ spotId: "lazy-lure-pond" }, { spotId: "lazy-lure-pond", stage: { world: 1, stage: 2 } }]);
     await openPlace("Mining");
     expect(await screen.findByTestId("stage-line")).toHaveTextContent("Stage 02");
     expect(line()).toHaveTextContent("0/10 finds");

@@ -4,7 +4,7 @@ import type { Tool } from "../shared/tools";
 // Mining, docs/design/gathering.md. Pure: no I/O. The dice are gather.ts.
 
 /** The open tunnel, for any tunnel an old page may name (GATHER-7), or null for anything else. */
-export const tunnelOf = (id: unknown): Tunnel | null => (TUNNELS.some((x) => x.id === id) ? TUNNEL : null);
+export const tunnelOf = (id: unknown): Tunnel | null => (id === TUNNEL.id || TUNNELS.some((x) => x.id === id) ? TUNNEL : null);
 
 export type SwingRefusal = "no_pickaxe" | "too_tired";
 

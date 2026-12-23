@@ -10,10 +10,10 @@ import { bestTool } from "../../src/shared/tools";
 const WOODEN = bestTool("pickaxe", ["pickaxe"])!;
 
 describe("GATHER-1, GATHER-7: one tunnel, all year", () => {
-  it("Sproutstone Tunnel; any tunnel an old page names means it; unknown ids are null", () => {
-    expect(TUNNEL).toMatchObject({ id: "sproutstone-tunnel", name: "Sproutstone Tunnel" });
+  it("Pebblepick Tunnel; any tunnel an old page names means it; unknown ids are null", () => {
+    expect(TUNNEL).toMatchObject({ id: "pebblepick-tunnel", name: "Pebblepick Tunnel" });
     expect(TUNNELS).toHaveLength(4);
-    for (const t of TUNNELS) expect(tunnelOf(t.id)).toBe(TUNNEL);
+    for (const t of [TUNNEL, ...TUNNELS]) expect(tunnelOf(t.id)).toBe(TUNNEL);
     expect([tunnelOf("mine-shaft"), tunnelOf(undefined)]).toEqual([null, null]);
   });
 });

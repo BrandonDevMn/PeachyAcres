@@ -524,9 +524,9 @@ function Game() {
     {
       title: "Activities",
       tiles: [
-        { id: "fishing", label: "Fishing", iconSrc: menuIcon(POND.id), onClick: () => jump("pond") },
-        { id: "mining", label: "Mining", iconSrc: menuIcon(TUNNEL.id), onClick: () => jump("tunnel") },
-        { id: "foraging", label: "Foraging", iconSrc: menuIcon(WOODLAND.id), onClick: () => jump("woodland") },
+        { id: "fishing", label: "Fishing", iconSrc: menuIcon(POND.picture), onClick: () => jump("pond") },
+        { id: "mining", label: "Mining", iconSrc: menuIcon(TUNNEL.picture), onClick: () => jump("tunnel") },
+        { id: "foraging", label: "Foraging", iconSrc: menuIcon(WOODLAND.picture), onClick: () => jump("woodland") },
       ],
     },
     {
@@ -717,9 +717,9 @@ function Game() {
             month={player?.date?.month ?? "sprong"}
             items={bag}
             places={[
-              { page: "pond", id: POND.id, name: POND.name },
-              { page: "tunnel", id: TUNNEL.id, name: TUNNEL.name },
-              { page: "woodland", id: WOODLAND.id, name: WOODLAND.name },
+              { page: "pond", id: POND.picture, name: POND.name },
+              { page: "tunnel", id: TUNNEL.picture, name: TUNNEL.name },
+              { page: "woodland", id: WOODLAND.picture, name: WOODLAND.name },
             ]}
             fresh={farmRead}
             onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}

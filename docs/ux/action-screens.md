@@ -10,7 +10,7 @@ button, your chances, then your tool. Built to be tapped over and over with a th
 ## Layout (top to bottom)
 
 - **ACT-1** The activity stage is at the very top, in the banner's place (SHELL-16): 168 points below the status bar, with the scene going on up behind it, the
-  place's own scene with the character in front. During a go the action's 4 frames play there (DS-9).
+  place's own scene with the character in front. It's cut to its bottom part, so the character stands on the ground. During a go the action's 4 frames play there (DS-9).
 - **ACT-2** The activity stage is followed by the button, one size in every state: "Cast your line" / "Swing your pickaxe" /
   "Forage", with "{energy} energy · {chance}% chance" under the label (the cost with the tool in use, GATHER-8; the chance with the skill, that
   tool, this month's blessing and the stage being played, SKILL-10, TIME-8, STAGE-6), and "Casting…" / "Swinging…" while it
