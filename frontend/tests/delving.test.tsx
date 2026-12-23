@@ -133,8 +133,7 @@ describe("BATTLEUI-1, BATTLEUI-3, BATTLEUI-5: the fight", () => {
       ),
     );
     render(<BattleScreen battle={fight(5, 20)} player={{ userName: "Wren", iconId: "fox", stats: stats() }} onStats={() => {}} onDone={() => {}} onOffline={() => {}} />);
-    expect(screen.getByTestId("battle-scene")).toHaveTextContent("Rattlebones Lvl 5");
-    expect(screen.getByTestId("battle-scene").querySelector("img")).toHaveAttribute("src", "/scenes/mosslantern-depths-1.png");
+    expect(screen.getByTestId("battle-fighters")).toHaveTextContent("Rattlebones Lvl 5");
     await userEvent.click(await screen.findByRole("button", { name: "Attack 10 energy" }));
     expect(await screen.findByTestId("battle-end")).toHaveTextContent("Level 06 is open!");
     expect(known("delving")).toEqual({ deepest: 6 });
@@ -177,6 +176,10 @@ describe("DELVEUI-1, SKILL-15: in the game", () => {
     expect(screen.getByRole("img", { name: "Mosslantern Depths" })).toHaveAttribute("src", "/scenes/mosslantern-depths-1.png");
     await waitFor(async () => expect(await delve()).toBeEnabled());
     await userEvent.click(await delve());
+    // BATTLEUI-1: the dungeon's own banner and name.
+    await screen.findByTestId("battle-fighters");
+    expect(bar().getByRole("heading", { name: "Mosslantern Depths" })).toBeInTheDocument();
+    expect(screen.getByTestId("location-banner").querySelector("img")).toHaveAttribute("src", "/farm/mosslantern-depths-banner.webp");
     await userEvent.click(await screen.findByRole("button", { name: "Run" }));
     await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
     expect(bar().getByRole("heading", { name: "Mosslantern Depths" })).toBeInTheDocument();

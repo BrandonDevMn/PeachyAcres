@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
 import { pickOne, toolInfo, toolsOf } from "@shared/tools";
 import { inUse, ownsAny, useMyTools } from "../myTools";
+import AutoArrows from "./AutoArrows";
 import { Hero } from "./Hero";
 import ChanceCard from "./ChanceCard";
 import ToolCard from "./ToolCard";
@@ -326,9 +327,7 @@ export default function ActivityScreen({
           disabled={!auto && (hasTool === null || !stats || blocked !== null)}
           className={`flex min-h-16 w-20 shrink-0 flex-col items-center justify-center rounded-2xl border-2 font-semibold shadow-sm disabled:border-stone-300 disabled:bg-stone-300 disabled:text-stone-600 ${auto ? "border-orchard bg-orchard text-white" : "border-peach-600 bg-card text-peach-600"}`}
         >
-          <svg data-testid="auto-arrows" aria-hidden="true" viewBox="0 0 24 24" width={24} height={24} fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className={auto ? "auto-turn" : ""}>
-            <path d="M20 11a8 8 0 0 0-14.5-3.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15M20 20v-5h-5" />
-          </svg>
+          <AutoArrows turning={auto} />
           <span>Auto</span>
         </button>
       </div>

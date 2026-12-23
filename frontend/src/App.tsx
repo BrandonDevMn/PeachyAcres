@@ -485,6 +485,8 @@ function Game() {
   };
 
   /** docs/design/combat.md: where Continue goes. Losing sends you home to sleep. */
+  /** BATTLEUI-1: where the fight is. Older battles were in the gathering places. */
+  const battlePlace = (b: Battle) => (b.placeId === DUNGEON.id ? DUNGEON : b.enemy === "rattlebones" ? TUNNEL : b.enemy === "pond-serpent" ? POND : WOODLAND).name;
   const afterBattle = (b: Battle) => {
     setBattle(null);
     if (b.status === "lost") openSleep();
@@ -604,7 +606,9 @@ function Game() {
           ? tunnelMenu(TUNNEL)
           : page === "woodland"
             ? woodlandMenu(WOODLAND)
-            : PAGES[page];
+            : page === "battle" && battle
+              ? { ...PAGES.battle, name: battlePlace(battle) }
+              : PAGES[page];
   const back = config.parent && BACK_TO[config.parent];
   const menu: MenuBar | undefined = inMenu
     ? {

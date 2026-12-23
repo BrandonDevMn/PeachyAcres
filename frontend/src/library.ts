@@ -287,6 +287,7 @@ export const BOOKS: readonly Book[] = [
         lines: [
           `Starting a fight is free, but you need a Sword. Each attack takes energy: ${B.combat.attackEnergy.wooden} with a Wooden one, down to ${B.combat.attackEnergy.necronium} with a Necronium one.`,
           `A Wooden Sword hits for ${1 + B.combat.attackBonus.wooden} to ${B.combat.attackDie + B.combat.attackBonus.wooden}, a Necronium one for ${1 + B.combat.attackBonus.necronium} to ${B.combat.attackDie + B.combat.attackBonus.necronium}. A monster still standing hits back for 1 to ${B.combat.enemyHitDie}.`,
+          "Auto attacks for you until the fight ends, your energy runs out or your Sword breaks. It doesn't stop when your health is low, so it can lose.",
           "Running away always works and costs nothing. The next monster starts fresh.",
           `Win and you get a keepsake that Marnie buys for ${peachies(B.shops.buys.marnie.bone)}.`,
           `Lose and you're sent home to sleep, with ${B.combat.lostHealth} health and ${B.combat.lostEnergy} energy. You never lose Peachies or items.`,

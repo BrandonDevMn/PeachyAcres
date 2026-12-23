@@ -216,6 +216,7 @@ export const sceneSrc = (id: Scene) => `/scenes/${id}.png`;
 
 /** The You, Your farm and Miscellaneous pages' location banners (SHELL-16), written by scripts/make-banners.py. */
 export const FARM_BANNERS = {
+  battle: "/farm/mosslantern-depths-banner.webp", // docs/ux/battle.md
   farm: "/farm/farm-profile-banner.webp",
   plots: "/farm/plots-banner.webp",
   barns: "/farm/barns-banner.webp",

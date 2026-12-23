@@ -7,14 +7,15 @@ import { foodInfo, isDrink, noUse } from "@shared/food";
 import { ITEMS, type InventoryItem, type ItemId, itemName } from "@shared/items";
 import type { Battle, BattleEvent, PlayerStats } from "@shared/types";
 import { getInventory, takeTurn } from "../api";
-import { type Enemy, type Scene, characterIcon, enemyIcon, itemIcon, sceneSrc } from "../icons";
+import { type Enemy, characterIcon, enemyIcon, itemIcon } from "../icons";
 import { gainText } from "../itemInfo";
 import Sheet, { sheetBody, sheetList } from "./Sheet";
+import AutoArrows from "./AutoArrows";
 import ToolCard from "./ToolCard";
 import { inUse, ownsAny, useMyTools } from "../myTools";
 
-// A battle, docs/design/combat.md: the place's scene with the enemy upper right
-// and your portrait lower left, a message, and Attack, Item and Run. The server rolls and decides
+// A battle, docs/design/combat.md: you and the enemy face to face, what has happened so far, and
+// Attack, Auto, Item and Run. The place's banner and name are the page's own. The server rolls and decides
 // everything; this shows what it answered. A failed request can be tried again with the same
 // request id, so nothing happens twice.
 
@@ -22,14 +23,24 @@ export const ENEMY_NAMES: Record<Enemy, string> = { rattlebones: "Rattlebones", 
 const NAMES: Record<string, string> = Object.fromEntries(ITEMS.map((i) => [i.id, i.name]));
 /** How long the enemy shows its attack or hit frame after a turn. */
 export const POSE_MS = 600;
+/** BATTLEUI-7: the pause before Auto's next attack: time to read the last turn, and under the request limit (BE-15). */
+export const BATTLE_AUTO_GAP_MS = 1000;
 
-/** Rule 4: what each event says. */
-export function eventText(event: BattleEvent, enemy: string): string {
+/** BATTLEUI-2: how each enemy attacks. The user's (2026-12-23). */
+const ENEMY_MOVES: Record<Enemy, string> = {
+  rattlebones: "swung its sword at you",
+  "pond-serpent": "lashed its tail at you",
+  sasquatch: "swung a big fist at you",
+};
+
+/** BATTLEUI-2: what each event says. `sword` is the one that attacked. */
+export function eventText(event: BattleEvent, id: Enemy, sword = "Sword"): string {
+  const enemy = ENEMY_NAMES[id];
   switch (event.type) {
     case "you_hit":
-      return `You hit ${enemy} for ${event.amount}!`;
+      return `You swung your ${sword} at ${enemy}! It hit, dealing ${event.amount} damage.`;
     case "enemy_hit":
-      return `${enemy} hits you for ${event.amount}!`;
+      return `${enemy} ${ENEMY_MOVES[id]}! It hit, dealing ${event.amount} damage.`;
     case "ate":
       return `You ${isDrink(event.itemId) ? "drank" : "ate"} ${itemName(event.itemId)}: ${gainText(event)}!`;
     case "escaped":
@@ -48,8 +59,8 @@ const prefersCalm = () =>
 
 function HealthBar({ label, current, max }: { label: string; current: number; max: number }) {
   return (
-    <div role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={current} aria-valuetext={`${current} of ${max}`} className="flex items-center gap-1.5">
-      <div className="h-2 w-20 overflow-hidden rounded-full bg-bark/15">
+    <div role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={current} aria-valuetext={`${current} of ${max}`} className="flex w-full items-center gap-1.5">
+      <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-bark/15">
         <div className="h-full rounded-full bg-orchard transition-[width] duration-300" style={{ width: `${max > 0 ? (current / max) * 100 : 0}%` }} />
       </div>
       <span className="text-xs font-bold tabular-nums">
@@ -77,7 +88,17 @@ export default function BattleScreen({
 }) {
   const [battle, setBattle] = useState(start);
   const enemyName = ENEMY_NAMES[battle.enemy];
-  const [message, setMessage] = useState(`${enemyName} blocks your way!`);
+  /** BATTLEUI-2: everything said so far, a turn at a time, the newest first. */
+  const [turns, setTurns] = useState<string[][]>([[`${enemyName} blocks your way!`]]);
+  const historyRef = useRef<HTMLDivElement>(null);
+  const say = (lines: string[]) => setTurns((before) => [lines, ...before]);
+  useEffect(() => {
+    if (historyRef.current) historyRef.current.scrollTop = 0;
+  }, [turns]);
+  /** BATTLEUI-7 */
+  const [auto, setAuto] = useState(false);
+  /** The turn Auto was tapped on: its first attack doesn't wait. */
+  const autoFrom = useRef(-1);
   const [busy, setBusy] = useState(false);
   const [trouble, setTrouble] = useState(false);
   const [itemsOpen, setItemsOpen] = useState(false);
@@ -85,7 +106,7 @@ export default function BattleScreen({
   const [opened, setOpened] = useState<number | null>(null);
   const [pose, setPose] = useState<1 | 2 | 3>(1);
   // The request being sent; kept after a failure so "Try again" repeats it exactly.
-  const pending = useRef<{ action: "attack" | "run" | "item"; itemId?: ItemId; requestId: string; turn: number } | null>(null);
+  const pending = useRef<{ action: "attack" | "run" | "item"; itemId?: ItemId; requestId: string; turn: number; sword?: string } | null>(null);
   const health = player.stats?.health ?? { current: 0, max: 0 };
   // COMBAT-5: Attack needs a Sword. Unknown (the backpack didn't load) leaves it to the server.
   const [bag, setBag] = useState<BagItem[] | null>(null);
@@ -108,11 +129,12 @@ export default function BattleScreen({
 
   const act = async (action: "attack" | "run" | "item", itemId?: ItemId) => {
     if (busy) return;
-    pending.current ??= { action, itemId, requestId: crypto.randomUUID(), turn: battle.turn };
+    pending.current ??= { action, itemId, requestId: crypto.randomUUID(), turn: battle.turn, sword: sword ? itemName(sword.itemId) : undefined };
     setBusy(true);
     setTrouble(false);
     try {
-      const answer = await takeTurn({ battleId: battle.id, ...pending.current });
+      const { sword: swung, ...turn } = pending.current;
+      const answer = await takeTurn({ battleId: battle.id, ...turn });
       pending.current = null;
       if (answer.kind === "turn") {
         const { result } = answer;
@@ -125,7 +147,7 @@ export default function BattleScreen({
           onItems?.(result.items);
           setBag(result.items);
         }
-        setMessage(result.events.map((e) => eventText(e, enemyName)).join(" "));
+        say(result.events.map((e) => eventText(e, battle.enemy, swung)));
         setBattle(result.battle);
         // The enemy flinches or lunges, only after the server answered (rule 5).
         if (!prefersCalm() && result.battle.status === "active") {
@@ -133,55 +155,71 @@ export default function BattleScreen({
           window.setTimeout(() => setPose(1), POSE_MS);
         }
       } else if (answer.kind === "moved") {
+        setAuto(false);
         setBattle(answer.battle); // another device or tab moved it on
       } else {
         pending.current = null; // refused: no turn was used
-        setMessage(answer.message);
+        setAuto(false);
+        say([answer.message]);
       }
       setBusy(false);
     } catch {
       // Not knowing whether it counted: offer to send the very same request again (rule 3).
+      setAuto(false);
       setTrouble(true);
       setBusy(false);
     }
   };
 
+  // BATTLEUI-7: while Auto is on, the next attack starts by itself, until the fight ends or it can't.
+  const next = useRef(act);
+  next.current = act;
+  useEffect(() => {
+    if (!auto || busy) return;
+    if (over || cantAttack) return setAuto(false);
+    const timer = window.setTimeout(() => void next.current("attack"), battle.turn === autoFrom.current ? 0 : BATTLE_AUTO_GAP_MS);
+    return () => window.clearTimeout(timer);
+  }, [auto, busy, over, cantAttack, battle.turn]);
+
   const frame = battle.status === "won" ? 4 : pose;
+  const portrait = "h-24 w-24 rounded-2xl bg-peach-100";
   const button = "flex min-h-11 min-w-11 h-16 flex-1 flex-col items-center justify-center rounded-2xl font-rounded text-lg font-bold shadow-sm disabled:opacity-50";
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Rule 5: the place's scene; the enemy upper right, you lower left. */}
-      <div data-testid="battle-scene" className="relative aspect-[256/240] w-full overflow-hidden rounded-2xl shadow-sm ring-1 ring-peach-100">
-        <img src={sceneSrc(`${battle.placeId}-1` as Scene)} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute left-2 top-2 rounded-xl bg-card/90 px-2 py-1 shadow-sm">
-          <p className="font-rounded text-sm font-bold">
+      {/* BATTLEUI-1: you and the enemy, face to face like in a shop (TOWNUI-6), each with their health. */}
+      <div data-testid="battle-fighters" className="grid grid-cols-2 gap-4 rounded-2xl bg-card p-3 text-center shadow-sm">
+        <div className="flex min-w-0 flex-col items-center gap-1">
+          <img src={characterIcon(player.iconId)} alt={player.userName} width={96} height={96} className={`${portrait} -scale-x-100`} />
+          <p className="w-full truncate font-rounded font-bold">{player.userName}</p>
+          <HealthBar label="Your health" current={health.current} max={health.max} />
+        </div>
+        <div className="flex min-w-0 flex-col items-center gap-1">
+          {/* The enemies are drawn facing left, towards you. */}
+          <img data-testid="enemy" data-frame={frame} src={enemyIcon(`${battle.enemy}-${frame}`)} alt={enemyName} width={96} height={96} className={portrait} />
+          <p className="w-full whitespace-nowrap font-rounded font-bold">
             {enemyName}
             {battle.level !== undefined && <span className="text-peach-600"> Lvl {battle.level}</span>}
           </p>
           <HealthBar label={`${enemyName}'s health`} current={battle.enemyHp} max={battle.enemyHpMax} />
         </div>
-        <img
-          data-testid="enemy"
-          data-frame={frame}
-          src={enemyIcon(`${battle.enemy}-${frame}`)}
-          alt={enemyName}
-          width={48}
-          height={48}
-          className="absolute right-[6%] top-[14%] h-[42%] w-auto drop-shadow-[0_6px_0_rgba(0,0,0,0.25)]"
-        />
-        <span className="absolute bottom-[6%] left-[6%] rounded-2xl bg-card p-1 shadow-md ring-4 ring-peach-600">
-          <img src={characterIcon(player.iconId)} alt={player.userName} width={48} height={48} className="block h-20 w-20 rounded-xl bg-peach-100" />
-        </span>
-        <div className="absolute bottom-2 right-2 rounded-xl bg-card/90 px-2 py-1 text-right shadow-sm">
-          <p className="font-rounded text-sm font-bold">{player.userName}</p>
-          <HealthBar label="Your health" current={health.current} max={health.max} />
-        </div>
       </div>
 
-      <p role="status" aria-live="polite" data-testid="battle-message" className="min-h-14 rounded-2xl bg-card p-3 font-semibold shadow-sm">
-        {message}
+      {/* BATTLEUI-2: the whole fight, the newest on top. VoiceOver hears each turn once, in order. */}
+      <p role="status" aria-live="polite" data-testid="battle-message" className="sr-only">
+        {turns[0]!.join(" ")}
       </p>
+      <div ref={historyRef} role="region" aria-label="What happened" tabIndex={0} data-testid="battle-history" className="h-36 overflow-y-auto overscroll-contain rounded-2xl bg-card px-3 shadow-sm">
+        <ol className="divide-y divide-bark/10">
+          {turns.map((lines, i) => (
+            <li key={turns.length - i} className={`flex flex-col gap-1 py-2 text-sm ${i === 0 ? "font-semibold" : "text-bark/70"}`}>
+              {[...lines].reverse().map((line, n) => (
+                <p key={n}>{line}</p>
+              ))}
+            </li>
+          ))}
+        </ol>
+      </div>
 
       {over ? (
         // Rule 6: the end, with Continue.
@@ -205,11 +243,11 @@ export default function BattleScreen({
               </button>
             </div>
           )}
-          {/* Rule 5: three steady buttons. */}
+          {/* BATTLEUI-2: four steady buttons. While Auto is on, the others wait. */}
           <div className="flex gap-2">
             <button
               type="button"
-              disabled={busy || trouble || cantAttack}
+              disabled={busy || trouble || auto || cantAttack}
               aria-describedby={cantAttack ? "no-sword" : undefined}
               onClick={() => void act("attack")}
               className={`${button} bg-peach-600 text-white`}
@@ -217,10 +255,23 @@ export default function BattleScreen({
               Attack{" "}
               {cost > 0 && <span className="text-xs font-normal opacity-90">{cost} energy</span>}
             </button>
-            <button type="button" disabled={busy || trouble} onClick={() => setItemsOpen(true)} className={`${button} bg-card text-bark`}>
+            <button
+              type="button"
+              aria-pressed={auto}
+              disabled={!auto && (busy || trouble || cantAttack)}
+              onClick={() => {
+                autoFrom.current = battle.turn;
+                setAuto((on) => !on);
+              }}
+              className={`${button} border-2 ${auto ? "border-orchard bg-orchard text-white" : "border-peach-600 bg-card text-peach-600"}`}
+            >
+              <AutoArrows turning={auto} />
+              <span className="text-base leading-tight">Auto</span>
+            </button>
+            <button type="button" disabled={busy || trouble || auto} onClick={() => setItemsOpen(true)} className={`${button} bg-card text-bark`}>
               Item
             </button>
-            <button type="button" disabled={busy || trouble} onClick={() => void act("run")} className={`${button} bg-card text-bark`}>
+            <button type="button" disabled={busy || trouble || auto} onClick={() => void act("run")} className={`${button} bg-card text-bark`}>
               Run
             </button>
           </div>

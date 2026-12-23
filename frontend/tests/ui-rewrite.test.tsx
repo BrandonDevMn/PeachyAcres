@@ -159,7 +159,7 @@ describe("SHELL-4: the footer", () => {
   it("in a battle only the stats show: no launcher button", async () => {
     await atStart({ battle: BATTLE });
     await userEvent.click(await screen.findByRole("button", { name: "Back to the battle" }));
-    expect(within(bar()).getByRole("heading", { name: "Battle" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Acornwhistle Woods" })).toBeInTheDocument();
     expect(within(footer()).queryByRole("button")).not.toBeInTheDocument();
     expect(within(footer()).getByRole("meter", { name: "Energy" })).toBeInTheDocument();
     expect(screen.queryByTestId("launcher")).not.toBeInTheDocument();
