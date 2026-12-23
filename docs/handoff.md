@@ -112,8 +112,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 ## Waiting on the user
 
 - **From change 104** (2026-12-22): a new farmer's launcher (five tiles under Your farm), and again after building something.
-- **From change 109** (2026-12-23): is the clock easy to read on Todos and Plots; does the top turn terracotta smoothly while
-  scrolling; what shows when a page is pulled down at its top; a toast on a page with a picture.
+- **From change 109** (2026-12-23): the user's recording shows the clock, the scrolling, the small title and the menu working.
+  Still to see: a pull down at a page's top (terracotta now, it was cream), and a toast on a page with a picture.
 - **A simpler four-tile picture** for the launcher button: the user finds it busy at its size. An art request was offered.
 - **From change 108** (2026-12-23): screenshots of the Farm menu, top and bottom, and of the bar. On the phone only:
   dragging the menu down closes it smoothly; search with the keyboard up; the bar in a battle.

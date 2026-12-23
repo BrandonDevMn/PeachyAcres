@@ -114,6 +114,7 @@ export default function AppShell({
   const heroRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
+  const behindRef = useRef<HTMLDivElement>(null);
   const [heroSlot, setHeroSlot] = useState<HTMLElement | null>(null);
   // SHELL-20: the title has scrolled away, so the small one shows.
   const [titleGone, setTitleGone] = useState(false);
@@ -126,6 +127,8 @@ export default function AppShell({
     const strip = stripRef.current;
     if (!strip) return;
     const safe = strip.offsetHeight;
+    // Only while the picture still covers it: further down it would show between the rows.
+    behindRef.current?.classList.toggle("invisible", main.scrollTop > 20);
     if (hero) {
       // Nothing for the first part of the picture, then more and more, and solid just as the picture is gone.
       const gone = Math.max(1, (heroRef.current?.offsetHeight ?? 0) - safe);
@@ -198,8 +201,6 @@ export default function AppShell({
     <header data-testid="page-header" className={`relative flex flex-col pb-3 ${hero ? "gap-1" : "gap-3"}`}>
       {hero && (
         <>
-          {/* What shows above the picture when iOS lets the page be pulled down. */}
-          <div aria-hidden="true" className="absolute -inset-x-3 bottom-full h-96 bg-peach-600" />
           <div ref={heroRef} className="-mx-3">
             {menu.ownHero ? <div ref={setHeroSlot} /> : <HeroBanner src={menu.bannerSrc!} alt={menu.bannerAlt ?? menu.name} />}
           </div>
@@ -243,10 +244,13 @@ export default function AppShell({
         </header>
 
         <div className="relative flex min-h-0 flex-1 flex-col">
+          {/* SHELL-16: what shows above the picture when iOS bounces the page at its top. Behind the page, since iOS draws
+              nothing placed above a scroller's start. */}
+          {hero && <div ref={behindRef} data-testid="behind-picture" aria-hidden="true" className="absolute inset-x-0 top-0 h-36 bg-peach-600" />}
           <main
             ref={mainRef}
             onScroll={onScroll}
-            className={`min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-3 ${hero ? "pt-0" : ""} ${!menu ? "pb-[calc(env(safe-area-inset-bottom)+1rem)]" : solidBar ? "pb-6" : clearOfBar}`}
+            className={`relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-3 ${hero ? "pt-0" : ""} ${!menu ? "pb-[calc(env(safe-area-inset-bottom)+1rem)]" : solidBar ? "pb-6" : clearOfBar}`}
           >
             {pageHeader}
             <HeroSlot.Provider value={menu?.ownHero ? heroSlot : undefined}>{children}</HeroSlot.Provider>

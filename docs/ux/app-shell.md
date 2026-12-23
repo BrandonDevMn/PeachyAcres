@@ -32,6 +32,8 @@ Easy to play one-handed: open the launcher, tap a place, act.
   A page with no scene of its own (Settings, Admin) keeps the solid strip, then its name, then its pixel picture on a
   120-point card. The picture has no controls or animation, and is never another page's: until its own is ready, it's the plain
   peach surface. Ponds, tunnels and woodlands put their activity stage there (ACT-1).
+  Pulled down at its top, a page shows terracotta above the picture. *How:* it's behind the page, because iOS draws nothing
+  placed above a scroller's start (seen on the user's phone).
   *Why not the picture up to the edge:* the island covered the farmers' faces (the user's choice, 2026-12-23).
   *Why the fade is fixed:* the banners are bright at the top, each differently.
 - **SHELL-20** Once a page's name has scrolled away, a small one shows under the status bar, with Back on deep pages, and

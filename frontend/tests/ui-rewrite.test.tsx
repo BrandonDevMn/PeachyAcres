@@ -533,6 +533,23 @@ describe("SHELL-16: a picture fills the top of the page", () => {
     expect(seen[3]).toBeLessThan(0.7);
   });
 
+  it("pulled down at its top, a page shows terracotta above the picture; not once it has scrolled", () => {
+    show(SCENE);
+    const behind = screen.getByTestId("behind-picture");
+    const main = screen.getByRole("main");
+    // iOS draws nothing placed above a scroller's start, so it's behind the page, not in it.
+    expect(main).not.toContainElement(behind);
+    expect(behind.compareDocumentPosition(main)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(behind.className).toContain("bg-peach-600");
+    expect(main.className).toContain("relative");
+    laidOut(0);
+    expect(behind).not.toHaveClass("invisible");
+    laidOut(60);
+    expect(behind).toHaveClass("invisible");
+    laidOut(0);
+    expect(behind).not.toHaveClass("invisible");
+  });
+
   it("SHELL-20: once the name has scrolled away a small one shows, with Back on deep pages", async () => {
     const onClick = vi.fn();
     show({ ...SCENE, back: { ariaLabel: "Back to Barns", onClick } });
