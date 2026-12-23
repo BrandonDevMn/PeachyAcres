@@ -36,7 +36,7 @@ const toolOf = (kind: ToolKind, tier: ToolTier): Tool => ({
   kind,
   tier,
   price: ((kind === "sword" || kind === "milk-pail" ? balance.shops.smallToolPrices : balance.shops.toolPrices) as Partial<Record<ToolTier, number>>)[tier] ?? null,
-  bonus: kind === "sword" ? 0 : TOOL_TIERS.indexOf(tier) * balance.skills.toolBonusPerTier,
+  bonus: kind === "sword" ? 0 : balance.skills.toolBonus + TOOL_TIERS.indexOf(tier) * balance.skills.toolBonusPerTier,
   energyPerGo: isGather(kind) ? balance.gathering.energyPerGo[tier] : kind === "watering-can" ? balance.farming.waterEnergy[tier] : kind === "sword" ? balance.combat.attackEnergy[tier] : 0,
   durability: balance.skills.toolDurability[tier],
   attackBonus: kind === "sword" ? balance.combat.attackBonus[tier] : 0,

@@ -36,7 +36,7 @@ describe("SKILL-10: what each tier adds", () => {
   it("a Sword has none", () => {
     expect(new Set(toolsOf("sword").map((t) => t.bonus))).toEqual(new Set([0]));
   });
-  it.each(TOOL_KINDS.filter((k) => k !== "sword"))("%s: 5 more points each, 0 to 45", (kind) => {
-    expect(toolsOf(kind).map((t) => t.bonus)).toEqual([0, 5, 10, 15, 20, 25, 30, 35, 40, 45]);
+  it.each(TOOL_KINDS.filter((k) => k !== "sword"))("%s: 5 with a Wooden one, then 5 more each, up to 50", (kind) => {
+    expect(toolsOf(kind).map((t) => t.bonus)).toEqual([5, 10, 15, 20, 25, 30, 35, 40, 45, 50]);
   });
 });

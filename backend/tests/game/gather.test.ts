@@ -39,8 +39,8 @@ const MINE = [
 
 describe("GATHER-5: a hit rolls every open die", () => {
   it("a miss finds nothing and rolls only the d100", () => {
-    const dice = rolls(40);
-    expect(rollGo(dice, mine(81))).toEqual({ d100: 40, finds: [] });
+    const dice = rolls(35);
+    expect(rollGo(dice, mine(81))).toEqual({ d100: 35, finds: [] });
     expect(dice.sides).toEqual([100]);
   });
 
@@ -97,9 +97,9 @@ describe("GATHER-9: one of everything, whatever the tool", () => {
 });
 
 describe("GATHER-4, STAGE-6: the d100 has the stage's points taken off", () => {
-  it("40 points off needs an 81 at level 1", () => {
+  it("40 points off needs a 76 at level 1 with a Wooden tool", () => {
     const go = { ...mine(1), harder: 40 };
-    expect(ids(go, 80)).toEqual([]);
-    expect(ids(go, 81)).toEqual(["stone"]);
+    expect(ids(go, 75)).toEqual([]);
+    expect(ids(go, 76)).toEqual(["stone"]);
   });
 });

@@ -61,11 +61,11 @@ describe("GATHER-3, GATHER-6: a cast takes its energy and adds a trout on a catc
     expect(await state(farmId)).toEqual({ energy: 90, trout: 1, dayCount: 0 });
   });
 
-  it("a miss (roll 40): no trout, energy still goes down", async () => {
-    const app = rolling(40);
+  it("a miss (roll 35): no trout, energy still goes down", async () => {
+    const app = rolling(35);
     const { cookie, farmId } = await angler(app);
     expect(await (await call(app, "POST", CASTS, cookie, CAST)).json()).toEqual({
-      roll: 40,
+      roll: 35,
       d6: null,
       catch: null,
       finds: [],

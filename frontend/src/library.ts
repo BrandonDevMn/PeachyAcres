@@ -54,7 +54,8 @@ const atLeast = (from: number, sides: number) => percent((sides - from + 1) / si
 /** GATHER-5, GATHER-10: "Coal 50% of the time from stage 05". */
 const findLines = (gather: StageSkill) => findDice(gather, FIRST).filter((d) => d.sides > 1).map((d) => `${itemName(d.itemId)}: ${d.percent}% of the time, from stage ${stageName(d.from)}.`);
 const FIRST = { world: 1, stage: 1 };
-const START = B.skills.baseChance + 1;
+/** SKILL-4, SKILL-10: the chance at level 1 with a Wooden tool. */
+const START = B.skills.baseChance + 1 + B.skills.toolBonus;
 const MONTHS: readonly Month[] = ["sprong", "soomer", "fumble", "winturr"];
 const REAL_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -152,7 +153,7 @@ export const BOOKS: readonly Book[] = [
     sections: [
       {
         lines: [
-          `At skill level 1 you find something ${START}% of the time. Each level adds 1%, and better tools add more.`,
+          `At skill level 1 with a Wooden tool you find something ${START}% of the time. Each level adds 1%, and better tools add more.`,
           `A go costs ${B.gathering.energyPerGo.wooden} energy with a Wooden tool, down to ${B.gathering.energyPerGo.necronium} with a Necronium one, whether or not you find anything.`,
           `Fish at ${POND.name}, mine in ${TUNNEL.name} and forage in ${WOODLAND.name}. They're open all year.`,
         ],
@@ -172,7 +173,7 @@ export const BOOKS: readonly Book[] = [
         lines: [
           `Fishing, mining and foraging each start at stage ${stageName(1)}. Find something on ${B.stages.catchesPerStage} goes and you move up one. There's no last stage.`,
           "A go counts once, however much it brings back. Misses don't count, but never set you back.",
-          `Each stage you clear makes the next one harder: ${B.stages.harderPerStage}% off your chance of a find, never below ${B.stages.lowestChance}%. The mine's later stages have more to find.`,
+          `It gets harder every ${B.stages.harderEvery} stages: ${B.stages.harderBy}% off your chance of a find each time, never below ${B.stages.lowestChance}%. The mine's later stages have more to find.`,
           "You can go back to any stage you've cleared, where finds are easier but fewer kinds turn up. You keep what you find and the XP, but only your furthest stage moves you up.",
           "You never lose a stage, whatever the season.",
         ],
@@ -185,7 +186,7 @@ export const BOOKS: readonly Book[] = [
     about: "All ten tiers of all six tools",
     icon: itemIcon("diamond-pickaxe"),
     sections: [
-      { lines: [`Each tier above Wooden adds ${B.skills.toolBonusPerTier}% to your chances. Shops give the Wooden ones and sell Iron ones. The rest you make at your workbench. Own as many as you like, and pick which one to use.`,
+      { lines: [`A Wooden tool adds ${B.skills.toolBonus}% to your chances, and each tier above it ${B.skills.toolBonusPerTier}% more. A Sword never misses: a better one hits harder. Shops give the Wooden ones and sell Iron ones. The rest you make at your workbench. Own as many as you like, and pick which one to use.`,
         `Tools wear out. A new Wooden one lasts ${B.skills.toolDurability.wooden} uses, up to ${B.skills.toolDurability.necronium} for a Necronium one. Every try takes one use, whether or not it works. After the last one it breaks and is gone.`,
         "Watering, harvesting, milking and sending dogs take one use for each crop, animal or dog.",
         "A Wooden one is free whenever you have none of that tool."] },
@@ -309,7 +310,7 @@ export const BOOKS: readonly Book[] = [
       },
       {
         title: "Abundant harvests",
-        lines: [`Each harvest has a ${START}% chance at Farming level 1 to be abundant, plus 1% a level and your Watering can's bonus. One in three of those gives ${B.farming.abundantCrops} crops instead of 1.`],
+        lines: [`Each harvest has a ${START}% chance at Farming level 1 with a Wooden Watering can to be abundant, plus 1% a level and more with a better can. One in three of those gives ${B.farming.abundantCrops} crops instead of 1.`],
       },
       { title: "Plots", lines: [`Plot 1 is free and has 10 slots. Plot 2 costs ${peachies(B.farming.secondPlotPrice)}, and each one after costs double the last.`] },
       { title: "What to plant when", lines: CROPS.map((c) => `${c.name}: ${months(c)}`) },
@@ -333,7 +334,7 @@ export const BOOKS: readonly Book[] = [
         title: "Milk and eggs",
         lines: [
           `Fill the trough with ${B.animals.troughFeed} Feed and ${B.animals.fillEnergy} energy, then sleep. Everyone in that barn, coop or kennel is fed for the new day.`,
-          `Milking or gathering costs ${B.animals.collectEnergy} energy for each animal, once a day. A fed one gives ${START}% of the time at Ranching level 1, plus 1% a level and your Milk pail's bonus. An unfed one never does.`,
+          `Milking or gathering costs ${B.animals.collectEnergy} energy for each animal, once a day. A fed one gives ${START}% of the time at Ranching level 1 with a Wooden Milk pail, plus 1% a level and more with a better pail. An unfed one never does.`,
           `Milk sells for ${peachies(B.shops.buys.daisy.milk)} and an egg for ${peachies(B.shops.buys.daisy.egg)}.`,
         ],
       },

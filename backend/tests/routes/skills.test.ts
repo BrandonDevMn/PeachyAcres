@@ -48,15 +48,15 @@ describe("SKILL-1: every player starts at level 1", () => {
 });
 
 describe("SKILL-2, SKILL-3: XP per try, and levels", () => {
-  it("a miss still gives 1 XP; the 10th levels up; level 2 finds on a d100 of 40", async () => {
-    const app = createApp(() => NOW, picks(39, 39, 0)); // a 40, a 40, then the d10
+  it("a miss still gives 1 XP; the 10th levels up; level 2 finds on a d100 of 35", async () => {
+    const app = createApp(() => NOW, picks(34, 34, 0)); // a 35, a 35, then the d10
     const { cookie, farmId } = await player({ items: { pickaxe: 1 } });
     await setXp(farmId, "mining", 9);
     const first = await json(await call(app, "POST", SWING[0], cookie, SWING[1]));
-    expect(first.find).toBeNull(); // 40 misses at level 1
+    expect(first.find).toBeNull(); // 35 misses with a Wooden pickaxe at level 1
     expect(first.skill).toEqual({ skill: "mining", level: 2, xp: 0, xpToNext: 20, chance: 61, leveledUp: true });
     const second = await json(await call(app, "POST", SWING[0], cookie, SWING[1]));
-    expect(second.find).toEqual({ itemId: "stone", quantity: 1 }); // 40 finds at level 2
+    expect(second.find).toEqual({ itemId: "stone", quantity: 1 }); // 35 finds at level 2
     expect(second.skill).toMatchObject({ level: 2, xp: 1, leveledUp: false });
     expect((await skillsOf(app, cookie)).find((s) => s.skill === "mining")).toEqual({ skill: "mining", level: 2, xp: 1, xpToNext: 20, chance: 61 });
   });
@@ -108,7 +108,7 @@ describe("SKILL-2, SKILL-4: Farming XP from watering; the abundant harvest", () 
   it.each([
     [[40, 2], 2, true],
     [[40, 0], 1, true],
-    [[39], 1, false],
+    [[34], 1, false],
   ])("dice %o: %s crops, abundant %s; no XP for harvesting", async (raw, crops, abundant) => {
     const app = createApp(() => NOW, picks(...raw));
     const { cookie, farmId } = await player({ items: { "watering-can": 1 }, day: 10 });

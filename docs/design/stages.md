@@ -19,8 +19,8 @@ Fishing, mining and foraging each have stages: one climb with no end and nothing
 - **STAGE-5** Each activity's page shows its stage and the way to the next: "Stage 03" and "4/10
   catches" ("finds" for mining and foraging), with a bar. Clearing a stage shows a toast, "Fishing
   stage 04!".
-- **STAGE-6** Each stage before the one being played takes `balance.stages.harderPerStage` points off that
-  activity's chance: 01 none, 02 once, 11 ten times. It comes off the whole sum (skill, tool and
+- **STAGE-6** Every `balance.stages.harderEvery` stages, `balance.stages.harderBy` more comes off that
+  activity's chance: 01 and 02 none, 03 and 04 once, 11 five times. It comes off the whole sum (skill, tool and
   blessing) before the `balance.skills.maxChance` limit, and the result is never below
   `balance.stages.lowestChance`.
   *Why before the limit:* points above 100 still help a skilled player at late stages.

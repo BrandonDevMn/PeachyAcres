@@ -168,11 +168,11 @@ describe("ANIMAL-8: milking", () => {
     });
   });
 
-  it("40 or less gives none (outside December), still 1 energy; an unfed cow never gives milk", async () => {
+  it("35 or less with a Wooden pail gives none (outside December), still 1 energy; an unfed cow never gives milk", async () => {
     const { cookie, farmId } = await rancher({ items: { "milk-pail": 1 } });
     const fed = await cowIn(farmId, 1, 1, "Bessie", 3);
     const unfed = await cowIn(farmId, 1, 2, "Mabel", 2);
-    const november = createApp(() => NOVEMBER, picks(39));
+    const november = createApp(() => NOVEMBER, picks(34));
     const miss = await json(await call(november, "POST", "/api/v1/me/cows/milkings", cookie, { cowId: fed }));
     expect(miss.milked).toEqual([{ cowId: fed, milk: false }]);
     const never = await json(await call(appWith(99), "POST", "/api/v1/me/cows/milkings", cookie, { cowId: unfed }));

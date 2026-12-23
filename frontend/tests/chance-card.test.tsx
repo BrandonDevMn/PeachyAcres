@@ -49,19 +49,19 @@ const card = () => within(screen.getByRole("list", { name: "Finds" })).getAllByR
 describe("ACT-13: why the chance is what it is", () => {
   it("the base, the level, the tool and the stage add up to the button's chance", async () => {
     mine();
-    await waitFor(() => expect(why()).toEqual(["Everyone starts with59%", "Mining Lv 5+5%", "Diamond Pickaxe+25%", "Stage 03−2%"]));
-    expect(swing()).toHaveTextContent("87% chance");
+    await waitFor(() => expect(why()).toEqual(["Everyone starts with59%", "Mining Lv 5+5%", "Diamond Pickaxe+30%", "Stage 03−1%"]));
+    expect(swing()).toHaveTextContent("93% chance");
   });
 
-  it("this month's blessing, in the button too; a Wooden tool and stage 01 add no line", async () => {
+  it("this month's blessing, in the button too; a Wooden tool adds its line, stage 01 none", async () => {
     mine({ month: 5, tool: "pickaxe", stage: at(1, 1), level: 1 });
     await waitFor(() => expect(swing()).toBeEnabled());
-    expect(why()).toEqual(["Everyone starts with59%", "Mining Lv 1+1%", "Blessing of May+10%"]);
-    expect(swing()).toHaveTextContent("70% chance");
+    expect(why()).toEqual(["Everyone starts with59%", "Mining Lv 1+1%", "Wooden Pickaxe+5%", "Blessing of May+10%"]);
+    expect(swing()).toHaveTextContent("75% chance");
   });
 
   it("says when a limit holds it", async () => {
-    mine({ tool: "pickaxe", stage: at(7, 1), level: 1 });
+    mine({ tool: "pickaxe", stage: at(13, 1), level: 1 });
     await waitFor(() => expect(why().at(-1)).toBe("It never goes below 5%."));
     expect(swing()).toHaveTextContent("5% chance");
   });

@@ -3,8 +3,8 @@ import type { RealMonth } from "./types";
 
 // Shared by the News Board (through the server) and the library.
 
-/** SKILL-4: a level 1 player's chance, with a find blessing and without. */
-const START = balance.skills.baseChance + 1;
+/** SKILL-4, SKILL-10: a level 1 player's chance with a Wooden tool, with a find blessing and without. */
+const START = balance.skills.baseChance + 1 + balance.skills.toolBonus;
 const MORE = `${START + balance.blessings.findBonus}% instead of ${START}%`;
 
 /** What each month's blessing does, in plain words (TIME-8, TIME-10). June to October have none. */

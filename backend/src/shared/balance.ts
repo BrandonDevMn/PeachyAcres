@@ -44,7 +44,9 @@ export const balance = {
     xpPerTry: 1,
     /** Going from level L to L + 1 takes L × this XP. */
     xpPerLevel: 10,
-    /** Points a tool adds to its skill's chance, for each tier above Wooden. */
+    /** Points any tool but a Sword adds to its skill's chance, a Wooden one too. The user's (2026-12-23). */
+    toolBonus: 5,
+    /** Points it adds on top of that, for each tier above Wooden. */
     toolBonusPerTier: 5,
     /**
      * Uses in a new tool, by tier: 50 more each. The user's, from Claude's suggestion (2026-12-23).
@@ -86,8 +88,10 @@ export const balance = {
     catchesPerStage: 10,
     /** Only in the API, for old pages (STAGE-9): it says stage 23 as world 3, stage 3. */
     stagesPerWorld: 10,
-    /** Points each cleared stage takes off that activity's chance of a find. The user's (2026-12-23). */
-    harderPerStage: 1,
+    /** Every this many stages it gets harder: stages 1 and 2 take nothing off. The user's (2026-12-23). */
+    harderEvery: 2,
+    /** Points each time takes off that activity's chance of a find. The user's (2026-12-23). */
+    harderBy: 1,
     /** The chance never goes below this. The user's (2026-12-22). */
     lowestChance: 5,
   },

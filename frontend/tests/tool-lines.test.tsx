@@ -19,10 +19,10 @@ describe("TOWNUI-4: what each tool does, in its shop", () => {
   it("Wooden and Diamond of each kind, and Necronium", () => {
     const lines = (["pickaxe", "watering-can", "sword", "milk-pail"] as const).map((k) => [toolLine(toolsOf(k)[0]!), toolLine(toolsOf(k)[5]!), toolLine(toolsOf(k)[9]!)]);
     expect(lines).toEqual([
-      ["10 energy a try, lasts 100 uses", "5 energy a try, +25% chance, lasts 350 uses", "1 energy a try, +45% chance, lasts 550 uses"],
-      ["5 energy a crop, lasts 100 uses", "1 energy a crop, +25% abundant harvests, lasts 350 uses", "1 energy a crop, +45% abundant harvests, lasts 550 uses"],
+      ["10 energy a try, +5% chance, lasts 100 uses", "5 energy a try, +30% chance, lasts 350 uses", "1 energy a try, +50% chance, lasts 550 uses"],
+      ["5 energy a crop, +5% abundant harvests, lasts 100 uses", "1 energy a crop, +30% abundant harvests, lasts 350 uses", "1 energy a crop, +50% abundant harvests, lasts 550 uses"],
       ["Hits for 2 to 5, 10 energy an attack, lasts 100 uses", "Hits for 7 to 10, 5 energy an attack, lasts 350 uses", "Hits for 11 to 14, 1 energy an attack, lasts 550 uses"],
-      ["For milk, eggs and dog adventures, lasts 100 uses", "+25% milk, eggs and dog finds, lasts 350 uses", "+45% milk, eggs and dog finds, lasts 550 uses"],
+      ["+5% milk, eggs and dog finds, lasts 100 uses", "+30% milk, eggs and dog finds, lasts 350 uses", "+50% milk, eggs and dog finds, lasts 550 uses"],
     ]);
   });
 });
@@ -35,7 +35,7 @@ describe("FARM-11: the cost on the field is the can's in use", () => {
 });
 
 describe("ACT-2, SKILL-10: the chance on an action screen counts the tool", () => {
-  it.each([[["pickaxe"], "10 energy · 60% chance"], [["pickaxe", "diamond-pickaxe"], "5 energy · 85% chance"]])("%s: %s", (owned, shown) => {
+  it.each([[["pickaxe"], "10 energy · 65% chance"], [["pickaxe", "diamond-pickaxe"], "5 energy · 90% chance"]])("%s: %s", (owned, shown) => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: items(...owned) })));
     render(<ActivityScreen activity={miningAt(TUNNEL)} stats={STATS} items={items(...owned)} skill={{ skill: "mining", level: 1, xp: 0, xpToNext: 10, chance: 50 }} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
     expect(screen.getByRole("button", { name: /Swing your pickaxe/ })).toHaveTextContent(shown);

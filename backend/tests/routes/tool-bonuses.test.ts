@@ -30,8 +30,8 @@ const GATHERS = [
 ] as const;
 
 describe("SKILL-10, GATHER-9: a better tool finds more often", () => {
-  it.each(GATHERS)("Diamond %s: a d100 of 16 finds at level 1, 15 doesn't", async (kind, path, body) => {
-    for (const [roll, finds] of [[16, true], [15, false]] as const) {
+  it.each(GATHERS)("Diamond %s: a d100 of 11 finds at level 1, 10 doesn't", async (kind, path, body) => {
+    for (const [roll, finds] of [[11, true], [10, false]] as const) {
       const app = createApp(() => NOW, picks(roll - 1, 0, 0));
       const { cookie } = await player(app, { [`diamond-${kind}`]: 1 });
       const answer = await json(await call(app, "POST", path, cookie, body));
@@ -66,7 +66,7 @@ describe("FARM-6, FARM-11: the Watering can", () => {
   });
 
   it("SKILL-10: a better can makes abundant harvests likelier, one at a time and all at once", async () => {
-    for (const [roll, abundant] of [[16, true], [15, false]] as const) {
+    for (const [roll, abundant] of [[11, true], [10, false]] as const) {
       const app = createApp(() => NOW, picks(roll - 1, 2));
       const { cookie, farmId } = await player(app, { "diamond-watering-can": 1 });
       await env.DB.prepare("update characters set day_count = 12 where farm_id = ?").bind(farmId).run();
@@ -112,7 +112,7 @@ describe("ANIMAL-8, DOG-4, DOG-8: the Milk pail", () => {
     // NOW's month may be blessed; the bonus is read from the same roll with a Wooden pail.
     const lowest = async (pail: string, path: string, body: (r: Awaited<ReturnType<typeof ranch>>) => object, got: (a: Record<string, any>) => boolean) => { // eslint-disable-line @typescript-eslint/no-explicit-any -- as above
       for (let roll = 1; roll <= 100; roll += 1) {
-        if (![6, 16, 31, 41].includes(roll)) continue;
+        if (![1, 11, 26, 36].includes(roll)) continue;
         const app = createApp(() => NOW, picks(roll - 1, 0));
         const r = await ranch(app, { [pail]: 1 });
         if (got(await json(await call(app, "POST", path, r.cookie, body(r))))) return roll;
