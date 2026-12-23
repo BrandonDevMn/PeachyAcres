@@ -31,7 +31,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   terracotta strip fades in over it, solid by the time the picture has gone.
   A page with no scene of its own (Settings, Admin) keeps the solid strip, then its name, then its pixel picture on a
   120-point card. The picture has no controls or animation, and is never another page's: until its own is ready, it's the plain
-  peach surface. Ponds, tunnels and woodlands put their activity stage there (ACT-1).
+  peach surface. Ponds, tunnels and woodlands put their activity stage there (ACT-1), and Delving the dungeon (DELVEUI-1).
   Pulled down at its top, a page shows terracotta above the picture. *How:* it's behind the page, because iOS draws nothing
   placed above a scroller's start (seen on the user's phone).
   *Why not the picture up to the edge:* the island covered the farmers' faces (the user's choice, 2026-12-23).
@@ -63,7 +63,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   place is (“Carpenter”, TOWN-1), on up to two lines, and are read as "Nailed It, Carpenter". Each heading has a line after it. After Recent
   (SHELL-18), five sections with headings, in this order:
   - **You:** Todos (TODO), Bag, Profile, Relationships (NEWS-7);
-  - **Activities:** Fishing, Mining, Foraging (each opens its place);
+  - **Activities:** Fishing, Mining, Foraging, Delving (each opens its place);
   - **Your farm:** Farm, Plots, Barns, Coops, Kennels (the Dogs page), Workbench (CRAFTUI-1), Kitchen (CRAFTUI-6),
     Smelters (SMELTUI-1), Creamery (CREAMUI-1), Sleep (its own page, SLEEPUI-1), Mail,
     Calendar (CAL-1). Barns to Creamery each show only once built (SHELL-17);
@@ -95,7 +95,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
 - **SHELL-9** Deeper pages slide in, Back slides out (DS-7); jumps from the launcher crossfade. The
   page's name changes at once. Each page keeps its scroll position.
 - **SHELL-10** No pop-in: the game reads the backpack, the plots and their fields, the barns, the
-  coops, the dogs, the mailbox and the News Board when it starts (the farm's again each new day), so pages open
+  coops, the dogs, the mailbox, the News Board and the dungeon when it starts (the farm's again each new day), so pages open
   complete and refresh in place (DS-15).
   *Why:* pages that read their own data on opening grew rows and filled in after a moment. When a
   new page needs data, read it at game start.

@@ -150,6 +150,7 @@ export const battles = sqliteTable("battles", {
     .references(() => farms.id),
   enemy: text("enemy").notNull(),
   placeId: text("place_id").notNull(),
+  level: integer("level"), // docs/design/delving.md, migrations/0032_delving.sql
   enemyHp: integer("enemy_hp").notNull(),
   enemyHpMax: integer("enemy_hp_max").notNull(),
   turn: integer("turn").notNull().default(0),
@@ -158,6 +159,14 @@ export const battles = sqliteTable("battles", {
   lastAnswer: text("last_answer"),
   createdAt: integer("created_at").notNull(),
   updatedAt: integer("updated_at").notNull(),
+});
+
+// Delving, docs/design/delving.md and migrations/0032_delving.sql.
+export const delves = sqliteTable("delves", {
+  farmId: text("farm_id")
+    .primaryKey()
+    .references(() => farms.id),
+  cleared: integer("cleared").notNull().default(0),
 });
 
 // Community Center and Mailbox, docs/design/community.md and migrations/0010.

@@ -65,8 +65,9 @@ describe("LIB-3: the real numbers", () => {
     for (const line of ["Coal: 50% of the time, from stage 05.", "Copper Ore: 33% of the time, from stage 11.", "Necronium Ore: 9% of the time, from stage 81.", "Honey: 50% of the time, from stage 11."]) expect(text("gathering")).toContain(line);
     expect(text("gathering")).toContain("10 energy with a Wooden tool, down to 1 with a Necronium one");
     expect(text("creamery")).toContain("Honey turns up when you forage, from stage 11.");
-    expect(text("monsters")).toContain("Bosses are on their way");
-    expect(text("monsters")).toContain("Wooden one hits for 2 to 5, a Necronium one for 11 to 14");
+    expect(text("monsters")).toContain("6 health on level 01 and 1 more each level. Every 5th level holds a stronger one, with 2 times the health: 20 on level 05, 30 on 10.");
+    expect(text("monsters")).toContain("Each attack takes energy: 10 with a Wooden one, down to 1 with a Necronium one");
+    expect(text("monsters")).toContain("Wooden Sword hits for 2 to 5, a Necronium one for 11 to 14");
     expect(text("casino")).toContain("You win 50% of the time");
     expect(text("farming")).toContain("5 energy a crop with a Wooden can, down to 1");
     expect(text("tools")).toContain("Iron (1,000 Peachies): 7 energy a try, +15% chance");

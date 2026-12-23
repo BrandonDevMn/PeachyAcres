@@ -1,5 +1,7 @@
 import type { InventoryItem as BagItem } from "@shared/items";
-import { pickOne } from "@shared/tools";
+import { pickOne, toolInfo } from "@shared/tools";
+import { stageName } from "@shared/stages";
+import { remember } from "../known";
 import { useEffect, useRef, useState } from "react";
 import { foodInfo, isDrink, noUse } from "@shared/food";
 import { ITEMS, type InventoryItem, type ItemId, itemName } from "@shared/items";
@@ -79,6 +81,8 @@ export default function BattleScreen({
   const [busy, setBusy] = useState(false);
   const [trouble, setTrouble] = useState(false);
   const [itemsOpen, setItemsOpen] = useState(false);
+  /** DELVE-2: the level this win opened. */
+  const [opened, setOpened] = useState<number | null>(null);
   const [pose, setPose] = useState<1 | 2 | 3>(1);
   // The request being sent; kept after a failure so "Try again" repeats it exactly.
   const pending = useRef<{ action: "attack" | "run" | "item"; itemId?: ItemId; requestId: string; turn: number } | null>(null);
@@ -92,7 +96,11 @@ export default function BattleScreen({
   }, []);
   const tools = useMyTools(bag);
   const hasSword = ownsAny("sword", tools);
-  const cantAttack = hasSword === false || (hasSword === true && !inUse("sword", tools));
+  const sword = inUse("sword", tools);
+  const cost = (sword && toolInfo(sword.itemId)?.energyPerGo) || 0;
+  // COMBAT-12: a plain reason here, not DS-20's pop-up: its food and its bed don't work in a battle.
+  const tired = !!sword && !!player.stats && player.stats.energy.current < cost;
+  const cantAttack = hasSword === false || (hasSword === true && !sword) || tired;
   const over = battle.status !== "active";
   const foods = (bag ?? []).filter((i) => foodInfo(i.itemId));
   // COOK-5: why this food would add nothing now; unknown stats leave it to the server.
@@ -108,6 +116,10 @@ export default function BattleScreen({
       pending.current = null;
       if (answer.kind === "turn") {
         const { result } = answer;
+        if (result.opened) {
+          setOpened(result.opened);
+          remember("delving", { deepest: result.opened });
+        }
         onStats(result.stats);
         if (result.items) {
           onItems?.(result.items);
@@ -143,7 +155,10 @@ export default function BattleScreen({
       <div data-testid="battle-scene" className="relative aspect-[256/240] w-full overflow-hidden rounded-2xl shadow-sm ring-1 ring-peach-100">
         <img src={sceneSrc(`${battle.placeId}-1` as Scene)} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute left-2 top-2 rounded-xl bg-card/90 px-2 py-1 shadow-sm">
-          <p className="font-rounded text-sm font-bold">{enemyName}</p>
+          <p className="font-rounded text-sm font-bold">
+            {enemyName}
+            {battle.level !== undefined && <span className="text-peach-600"> Lvl {battle.level}</span>}
+          </p>
           <HealthBar label={`${enemyName}'s health`} current={battle.enemyHp} max={battle.enemyHpMax} />
         </div>
         <img
@@ -175,6 +190,7 @@ export default function BattleScreen({
             <img src={itemIcon(battle.enemy === "rattlebones" ? "bone" : battle.enemy === "pond-serpent" ? "serpent-scale" : "tuft-of-fur")} alt="" width={48} height={48} className="h-16 w-16 rounded-xl bg-peach-100" />
           )}
           <p className="font-rounded text-xl font-bold">{battle.status === "won" ? "You won!" : battle.status === "fled" ? "You got away!" : "Home to rest"}</p>
+          {opened && <p className="font-semibold text-orchard">Level {stageName(opened)} is open!</p>}
           <button type="button" autoFocus onClick={() => onDone(battle)} className="min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-6 font-semibold text-white active:bg-peach-500">
             Continue
           </button>
@@ -198,7 +214,8 @@ export default function BattleScreen({
               onClick={() => void act("attack")}
               className={`${button} bg-peach-600 text-white`}
             >
-              Attack
+              Attack{" "}
+              {cost > 0 && <span className="text-xs font-normal opacity-90">{cost} energy</span>}
             </button>
             <button type="button" disabled={busy || trouble} onClick={() => setItemsOpen(true)} className={`${button} bg-card text-bark`}>
               Item
@@ -212,7 +229,7 @@ export default function BattleScreen({
 
       {!over && cantAttack && (
         <p id="no-sword" className="text-center text-sm text-bark/80">
-          {hasSword ? pickOne("sword") : "You need a sword. Marnie Trinkett gives your first one free."} You can still run.
+          {tired ? `Too tired to attack. You need ${cost} energy. Eat something, or run.` : `${hasSword ? pickOne("sword") : "You need a sword. Marnie Trinkett gives your first one free."} You can still run.`}
         </p>
       )}
       {!over && <ToolCard kind="sword" items={bag} noTool="You need a sword. Marnie Trinkett gives your first one free." onOffline={onOffline} />}

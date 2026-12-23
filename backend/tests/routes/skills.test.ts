@@ -159,20 +159,15 @@ describe("SKILL-2: Ranching XP per animal", () => {
 });
 
 describe("SKILL-2: Combat XP per Attack and Run", () => {
-  it("each turn gives 1 Combat XP", async () => {
-    // An attack of 2, the enemy's 1, then a run of 41 (escapes).
-    const app = createApp(() => NOW, picks(0), undefined, picks(0, 0, 40));
+  it("each Attack gives 1 Combat XP, once however often it's sent; Run gives none", async () => {
+    const app = createApp(() => NOW, picks(0), undefined, picks(0));
     const { cookie, farmId } = await player({ items: { pickaxe: 1, sword: 1 } });
-    let battle: { id: string } = await putInBattle(farmId);
-    const hit = await json(await call(app, "POST", "/api/v1/me/battle/turns", cookie, { battleId: battle.id, turn: 0, requestId: "a", action: "attack" }));
-    expect(hit.skill).toMatchObject({ skill: "combat", xp: 1 });
-    battle = hit.battle;
-    const run = await json(await call(app, "POST", "/api/v1/me/battle/turns", cookie, { battleId: battle.id, turn: 1, requestId: "b", action: "run" }));
-    expect(run.battle.status).toBe("fled");
-    expect(run.skill).toMatchObject({ skill: "combat", xp: 2 });
-    // The same request again doesn't count twice.
-    await call(app, "POST", "/api/v1/me/battle/turns", cookie, { battleId: battle.id, turn: 1, requestId: "b", action: "run" });
-    expect(await xpOf(farmId, "combat")).toBe(2);
+    const battle = await putInBattle(farmId);
+    const turn = async (n: number, requestId: string, action: string) => json(await call(app, "POST", "/api/v1/me/battle/turns", cookie, { battleId: battle.id, turn: n, requestId, action }));
+    expect((await turn(0, "a", "attack")).skill).toMatchObject({ skill: "combat", xp: 1 });
+    await turn(0, "a", "attack");
+    expect((await turn(1, "b", "run")).battle.status).toBe("fled");
+    expect(await xpOf(farmId, "combat")).toBe(1);
   });
 });
 

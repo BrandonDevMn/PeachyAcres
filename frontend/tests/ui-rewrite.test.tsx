@@ -205,7 +205,7 @@ describe("SHELL-14: the launcher", () => {
     const l = launcher();
     expect(within(l).getAllByRole("heading").map((h) => h.textContent)).toEqual(["The Crossroads", "You", "Activities", "Your farm", "Town", "Miscellaneous"]);
     const tiles = (name: string) => within(within(l).getByRole("region", { name })).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
-    expect(tiles("Activities")).toEqual(["Fishing", "Mining", "Foraging"]);
+    expect(tiles("Activities")).toEqual(["Fishing", "Mining", "Foraging", "Delving"]);
     expect(tiles("Your farm")).toEqual(["Farm", "Plots", "Barns", "Coops", "Kennels", "Workbench", "Kitchen", "Smelters", "Creamery", "Sleep", "Mail", "Calendar"]);
     expect(tiles("Town")).toEqual(["Off the Hook, Fishmonger", "Rock Bottom, Rocks & jewels", "Seed You Later, Seeds & crops", "Bone to Pick, Monster hunter", "All Together Now, Community center", "Nailed It, Carpenter", "The Moo-tique, Farm animals", "The Lucky Peach, Casino", "Join the Club, Guild hall", "Shelf Help, Library", "News Board, Jobs & updates"]);
     expect(tiles("You")).toEqual(["Todos", "Bag", "Profile", "Relationships"]);
@@ -617,7 +617,7 @@ describe("SHELL-19: searching The Crossroads", () => {
     await look("FISH");
     expect(found()).toEqual(["Fishing", "Off the Hook, Fishmonger"]);
     await look("activities");
-    expect(found()).toEqual(["Fishing", "Mining", "Foraging"]);
+    expect(found()).toEqual(["Fishing", "Mining", "Foraging", "Delving"]);
     await look("zebra");
     expect(within(launcher()).getByRole("status")).toHaveTextContent("Nothing called that.");
     await look("seeds");

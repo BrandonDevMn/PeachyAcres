@@ -27,13 +27,16 @@ describe("SKILL-10, GATHER-8: ten tiers", () => {
 
   it("knows a tool from another item", () => {
     expect(toolInfo("gold-pickaxe")).toMatchObject({ kind: "pickaxe", tier: "gold" });
-    expect(toolInfo("sword")).toMatchObject({ kind: "sword", tier: "wooden", attackBonus: 1, energyPerGo: 0 });
+    expect(toolInfo("sword")).toMatchObject({ kind: "sword", tier: "wooden", attackBonus: 1, energyPerGo: 10 });
     expect(toolInfo("feed")).toBeNull();
   });
 });
 
 describe("SKILL-10: what each tier adds", () => {
-  it.each(TOOL_KINDS)("%s: 5 more points each, 0 to 45", (kind) => {
+  it("a Sword has none", () => {
+    expect(new Set(toolsOf("sword").map((t) => t.bonus))).toEqual(new Set([0]));
+  });
+  it.each(TOOL_KINDS.filter((k) => k !== "sword"))("%s: 5 more points each, 0 to 45", (kind) => {
     expect(toolsOf(kind).map((t) => t.bonus)).toEqual([0, 5, 10, 15, 20, 25, 30, 35, 40, 45]);
   });
 });

@@ -36,6 +36,7 @@ describe("BE-13: test database", () => {
       "coop_troughs", // docs/design/animals.md
       "cows", // docs/design/animals.md
       "creameries", // docs/design/creameries.md
+      "delves", // docs/design/delving.md
       "dogs", // docs/design/dogs.md
       "farm_profiles",
       "farms",

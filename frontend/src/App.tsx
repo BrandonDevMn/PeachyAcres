@@ -5,7 +5,7 @@ import { inUse, setMyTools, useMyTools } from "./myTools";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { balance } from "@shared/balance";
 import type { Character, FarmProfile, GameDate, PlotsResponse } from "@shared/types";
-import { TOOL_BROKE_EVENT, CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getWorkbench, getKitchen, getSmelters, getCreameries, getBattle, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import { TOOL_BROKE_EVENT, CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getWorkbench, getKitchen, getSmelters, getCreameries, getBattle, getDelving, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
 import type { AdminPlayer, Battle, SkillGain, SkillView, StageGain, StageSkill, StageView } from "@shared/types";
 import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
@@ -23,6 +23,8 @@ import { cantTell, useBuilt } from "./built";
 import { shareGame } from "./share";
 import ActivityScreen from "./components/ActivityScreen";
 import BattleScreen, { ENEMY_NAMES } from "./components/BattleScreen";
+import DelvingScreen from "./components/DelvingScreen";
+import { DUNGEON } from "@shared/delving";
 import MerchantScreen, { forgetShops } from "./components/MerchantScreen";
 import { NewsBoardScreen } from "./components/NewsBoardScreen";
 import RelationshipsScreen from "./components/RelationshipsScreen";
@@ -207,6 +209,7 @@ function Game() {
   // and kept up by every find's answer.
   const [stages, setStages] = useState<StageView[] | null>(null);
   // ACT-12: the stage picked for each activity, until the game closes.
+  const [levelPick, setLevelPick] = useState<number | undefined>(); // DELVEUI-2
   const [stagePicks, setStagePicks] = useState<Partial<Record<StageSkill, number>>>({});
   const dayCount = player?.date?.dayCount;
   useEffect(() => {
@@ -404,6 +407,9 @@ function Game() {
     const newDay = readOn.current !== today;
     readOn.current = today;
     if (newDay) {
+      getDelving()
+        .then((d) => typeof d?.deepest === "number" && remember("delving", d))
+        .catch(() => {});
       getMail()
         .then((m) => Array.isArray(m?.letters) && remember("mail", m.letters))
         .catch(() => {});
@@ -482,6 +488,7 @@ function Game() {
   const afterBattle = (b: Battle) => {
     setBattle(null);
     if (b.status === "lost") openSleep();
+    else if (b.placeId === DUNGEON.id) go("delving");
     else go(b.enemy === "rattlebones" ? "tunnel" : b.enemy === "pond-serpent" ? "pond" : "woodland");
   };
 
@@ -491,6 +498,7 @@ function Game() {
       saveGame(player.userName, null); // CASINO-12
       forgetPlaces(player.userName); // SHELL-18
     }
+    setLevelPick(undefined);
     setPlayer(null);
     setFarm(null);
     setPage("empty-launcher");
@@ -527,6 +535,7 @@ function Game() {
         { id: "fishing", label: "Fishing", iconSrc: menuIcon(POND.picture), onClick: () => jump("pond") },
         { id: "mining", label: "Mining", iconSrc: menuIcon(TUNNEL.picture), onClick: () => jump("tunnel") },
         { id: "foraging", label: "Foraging", iconSrc: menuIcon(WOODLAND.picture), onClick: () => jump("woodland") },
+        { id: "delving", label: "Delving", iconSrc: menuIcon(DUNGEON.picture), onClick: () => jump("delving") }, // docs/ux/delving.md
       ],
     },
     {
@@ -600,10 +609,10 @@ function Game() {
   const menu: MenuBar | undefined = inMenu
     ? {
         name: config.name,
-        // ACT-1: a pond, tunnel or woodland has its action stage instead.
-        bannerSrc: page === "pond" || page === "tunnel" || page === "woodland" ? undefined : (banners[page] ?? (config.iconSrc || APP_ICON)),
+        // ACT-1, DELVEUI-1: a pond, tunnel, woodland or dungeon has its scene instead.
+        bannerSrc: page === "delving" || page === "pond" || page === "tunnel" || page === "woodland" ? undefined : (banners[page] ?? (config.iconSrc || APP_ICON)),
         bannerFit: banners[page] ? "cover" : "contain",
-        ownHero: page === "pond" || page === "tunnel" || page === "woodland",
+        ownHero: page === "delving" || page === "pond" || page === "tunnel" || page === "woodland",
         solidBar: page === "solitaire" || page === "hay-there",
         bannerAlt: banners[page] ? "" : config.name,
         player,
@@ -652,8 +661,8 @@ function Game() {
         // docs/design/combat.md: while a battle is on, every page shows the way back to it first.
         <section data-testid="battle-banner" className="mb-3 flex flex-col items-center gap-3 rounded-2xl bg-card p-4 text-center shadow-sm">
           <img src={enemyIcon(`${battle.enemy}-1`)} alt="" width={48} height={48} className="h-20 w-20" />
-          <h2 className="font-rounded text-xl font-bold">You're in a battle with {ENEMY_NAMES[battle.enemy]}!</h2>
-          <p className="text-bark/80">Finish it before gathering or sleeping.</p>
+          <h2 className="font-rounded text-xl font-bold">You're in a battle with {ENEMY_NAMES[battle.enemy]}{battle.level === undefined ? "" : ` Lvl ${battle.level}`}!</h2>
+          <p className="text-bark/80">Finish it before gathering, delving or sleeping.</p>
           <button type="button" onClick={() => go("battle")} className="min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-6 font-semibold text-white active:bg-peach-500">
             Back to the battle
           </button>
@@ -796,7 +805,8 @@ function Game() {
                             <span className="font-semibold">
                               {SKILL_NAME[s.skill]} · Level {s.level}
                             </span>
-                            <span className="tabular-nums text-bark/70">{s.chance}%</span>
+                            {/* SKILL-7: Combat has no chance. */}
+                            {s.skill !== "combat" && <span className="tabular-nums text-bark/70">{s.chance}%</span>}
                           </p>
                           <div
                             role="progressbar"
@@ -846,6 +856,21 @@ function Game() {
                 setBattle(b);
                 go("battle");
               }}
+            />
+          ) : page === "delving" ? (
+            <DelvingScreen
+              stats={player!.stats}
+              items={bag}
+              skill={skills?.find((s) => s.skill === "combat")}
+              pick={levelPick}
+              onPick={setLevelPick}
+              onItems={showItems}
+              onBattle={(b) => {
+                setBattle(b);
+                go("battle");
+              }}
+              onGo={go}
+              onOffline={goOffline}
             />
           ) : page === "battle" ? (
             battle ? (

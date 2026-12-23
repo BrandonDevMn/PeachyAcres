@@ -64,11 +64,8 @@ describe("SKILL-4: the gathers, Ranching and Run use the skill", () => {
     expect(milkRoll(dice(99), false, 80).milk).toBe(false);
   });
 
-  it("Run is a d100: 41 escapes at level 1, 31 at level 11", () => {
-    const run = (raw: number, level?: number) => resolveTurn({ enemy: "sasquatch", enemyHp: 6, health: 5 }, "run", dice(raw, 0), level).status;
-    expect(run(40)).toBe("fled");
-    expect(run(39)).toBe("active");
-    expect(run(30, 11)).toBe("fled");
+  it("SKILL-15: Combat has no chance: Run rolls nothing", () => {
+    expect(resolveTurn({ enemy: "sasquatch", enemyHp: 6, health: 5 }, "run", dice()).status).toBe("fled");
   });
 });
 

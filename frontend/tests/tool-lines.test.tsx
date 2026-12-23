@@ -21,7 +21,7 @@ describe("TOWNUI-4: what each tool does, in its shop", () => {
     expect(lines).toEqual([
       ["10 energy a try, lasts 100 uses", "5 energy a try, +25% chance, lasts 350 uses", "1 energy a try, +45% chance, lasts 550 uses"],
       ["5 energy a crop, lasts 100 uses", "1 energy a crop, +25% abundant harvests, lasts 350 uses", "1 energy a crop, +45% abundant harvests, lasts 550 uses"],
-      ["Hits for 2 to 5, lasts 100 uses", "Hits for 7 to 10, +25% to run away, lasts 350 uses", "Hits for 11 to 14, +45% to run away, lasts 550 uses"],
+      ["Hits for 2 to 5, 10 energy an attack, lasts 100 uses", "Hits for 7 to 10, 5 energy an attack, lasts 350 uses", "Hits for 11 to 14, 1 energy an attack, lasts 550 uses"],
       ["For milk, eggs and dog adventures, lasts 100 uses", "+25% milk, eggs and dog finds, lasts 350 uses", "+45% milk, eggs and dog finds, lasts 550 uses"],
     ]);
   });

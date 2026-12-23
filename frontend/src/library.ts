@@ -5,6 +5,7 @@ import { CROPS, WINTURR_ABOUT, cropsFor } from "@shared/crops";
 import { ITEMS, type ItemId, itemName } from "@shared/items";
 import { MONTH_NAMES } from "@shared/months";
 import { findDice } from "@shared/chance";
+import { DUNGEON, monsterHealth } from "@shared/delving";
 import { POND } from "@shared/ponds";
 import { DAIRY, dairyNeeds } from "@shared/creameries";
 import { SMELTS, smeltNeeds } from "@shared/smelting";
@@ -268,22 +269,24 @@ export const BOOKS: readonly Book[] = [
   },
   {
     id: "monsters",
-    title: "Monsters",
-    about: "Who they are and how to win",
-    icon: itemIcon("sword"),
+    title: "Delving and monsters",
+    about: "The dungeon, who's in it and how to win",
+    icon: menuIcon(DUNGEON.picture),
     sections: [
       {
-        title: "Where they went",
+        title: "The dungeon",
         lines: [
-          "Nothing turns up while you fish, mine or forage any more. Bosses are on their way.",
+          `${DUNGEON.name} goes down level by level, with no end. Win a fight on your deepest level and the next one opens. You never lose a level, and you can go back to any you've cleared.`,
+          "Each fight is with Rattlebones, the Pond Serpent or Sasquatch, whoever turns up. Nothing turns up while you fish, mine or forage.",
+          `A monster has ${monsterHealth(1)} health on level ${stageName(1)} and ${B.delving.healthPerLevel} more each level. Every ${B.delving.strongEvery}th level holds a stronger one, with ${B.delving.strongTimes} times the health: ${monsterHealth(B.delving.strongEvery)} on level ${stageName(B.delving.strongEvery)}, ${monsterHealth(2 * B.delving.strongEvery)} on ${stageName(2 * B.delving.strongEvery)}.`,
         ],
       },
       {
         title: "Fighting",
         lines: [
-          `Every monster has ${B.combat.enemyHealth} health and hits back for 1 to ${B.combat.enemyHitDie}.`,
-          `You need a Sword to attack. A Wooden one hits for ${1 + B.combat.attackBonus.wooden} to ${B.combat.attackDie + B.combat.attackBonus.wooden}, a Necronium one for ${1 + B.combat.attackBonus.necronium} to ${B.combat.attackDie + B.combat.attackBonus.necronium}.`,
-          `Running away works ${START}% of the time at Combat level 1, plus 1% a level and your Sword's bonus. Each try costs ${B.combat.runEnergy} energy, but you can always try, even with none left or without a Sword.`,
+          `Starting a fight is free, but you need a Sword. Each attack takes energy: ${B.combat.attackEnergy.wooden} with a Wooden one, down to ${B.combat.attackEnergy.necronium} with a Necronium one.`,
+          `A Wooden Sword hits for ${1 + B.combat.attackBonus.wooden} to ${B.combat.attackDie + B.combat.attackBonus.wooden}, a Necronium one for ${1 + B.combat.attackBonus.necronium} to ${B.combat.attackDie + B.combat.attackBonus.necronium}. A monster still standing hits back for 1 to ${B.combat.enemyHitDie}.`,
+          "Running away always works and costs nothing. The next monster starts fresh.",
           `Win and you get a keepsake that Marnie buys for ${peachies(B.shops.buys.marnie.bone)}.`,
           `Lose and you're sent home to sleep, with ${B.combat.lostHealth} health and ${B.combat.lostEnergy} energy. You never lose Peachies or items.`,
         ],
@@ -349,8 +352,8 @@ export const BOOKS: readonly Book[] = [
       {
         lines: [
           "There are six skills: Fishing, Mining, Foraging, Farming, Ranching and Combat.",
-          `Every try earns ${B.skills.xpPerTry} XP, whether or not it works. Farming earns it by watering, Ranching from each animal, and Combat from each Attack or Run.`,
-          `Going up from level 1 takes ${B.skills.xpPerLevel} XP, from level 2 ${2 * B.skills.xpPerLevel}, and so on. Each level adds 1% to that skill's chance.`,
+          `Every try earns ${B.skills.xpPerTry} XP, whether or not it works. Farming earns it by watering, Ranching from each animal, and Combat from each Attack.`,
+          `Going up from level 1 takes ${B.skills.xpPerLevel} XP, from level 2 ${2 * B.skills.xpPerLevel}, and so on. Each level adds 1% to that skill's chance. Combat has no chance: for now its levels only count toward your own.`,
           `Every ${B.player.skillLevelsPerCharacterLevel} skill levels, added up, raise your own level: +${B.player.energyPerLevel} energy and +${B.player.healthPerLevel} health.`,
         ],
       },

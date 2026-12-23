@@ -38,7 +38,7 @@ Fishing, mining and foraging each have stages: one climb with no end and nothing
 
 ## Ideas / not now
 
-- Bosses on stages 10, 20, 30 and so on (the user, 2026-12-23: "we'll get there"). Until then those are ordinary stages.
-
+- Bosses on stages 10, 20, 30 and so on (the user, 2026-12-23: "we'll get there"). Until then those are ordinary stages;
+  fights are in the dungeon ([delving.md](delving.md)).
 - A saved best, and comparing bests with guildmates (offered and declined 2026-12-22).
 - Bigger hauls, or a reward for clearing a stage (rewards offered and declined 2026-12-22).

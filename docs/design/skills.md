@@ -13,15 +13,16 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
   Combat. Everyone starts each at level 1 with 0 XP.
 - **SKILL-2** Every try the server accepts earns `balance.skills.xpPerTry` XP, whether or not it
   works: each cast, swing and forage; each crop watered (Water all counts each crop; planting and
-  harvesting earn none); each animal milked or collected from; each Attack and each Run. A refused
+  harvesting earn none); each animal milked or collected from; and each Attack. A refused
   try earns nothing. The XP is added in the same
   write as the action, so two taps at once count once each.
 - **SKILL-3** Going from level L to L + 1 takes L × `balance.skills.xpPerLevel` XP. There is no top
   level.
 - **SKILL-4** A skill's success chance is `balance.skills.baseChance` + its level, in percent, never
   above `balance.skills.maxChance`. It is the d100 for: a find (fishing, mining, foraging); milk or
-  an egg from a fed animal (an unfed one never gives); getting away with Run (Combat); an abundant
+  an egg from a fed animal (an unfed one never gives); an abundant
   harvest (Farming, FARM).
+- **SKILL-15** Combat has no chance: its levels only count toward the character level for now (the user, 2026-12-23).
 - **SKILL-5** A blessed month adds its points on top of the skill's chance (TIME-8): March fishing
   at level 3 is base + 3 + the bonus.
 - **SKILL-10** Every tool comes in ten tiers: Wooden, Stone, Copper, Iron, Gold, Diamond, Darksteel, Mythreal, Adamantine,
@@ -29,11 +30,11 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
   Each tier above Wooden adds `balance.skills.toolBonusPerTier` points to its skill's chance, on top
   of the level and any blessing, up to the same maximum. The one in use counts (SKILL-13):
   Fishing pole, Pickaxe and Axe for finds; Watering can for abundant harvests; Milk pail for milk,
-  eggs and dog finds; Sword for Run.
+  eggs and dog finds. A Sword has no chance to help: it hits harder (COMBAT-11) and takes less energy (COMBAT-12).
 - **SKILL-11** Each tool has its own durability, starting at `balance.skills.toolDurability` for its
   tier. Every try the server accepts takes 1 from the tool in use, whether or not it works: a cast,
   swing or forage, each crop watered or harvested, each animal milked
-  or gathered from, each dog sent, each Attack and each Run. A refused try takes nothing. It is saved
+  or gathered from, each dog sent, and each Attack. A refused try takes nothing. It is saved
   in the same write as the action, so two at once never take a tool below 0.
 - **SKILL-12** At 0 the tool breaks and is gone, after its last use counts in full. A toast says "Your
   Iron Pickaxe broke." Nothing is put in use in its place, even with others in the Bag.
@@ -51,7 +52,7 @@ Skills don't change what a find is, Attack damage, energy costs or prices. (SKIL
 ## Where it shows
 
 - **SKILL-7** Profile has a Skills section: a row per skill with its icon, "Mining · Level 3",
-  an XP bar ("12/30 XP") and the chance ("61%").
+  an XP bar ("12/30 XP") and the chance ("61%"), which Combat hasn't (SKILL-15).
 - **SKILL-8** Action screens show a small line above the button: "Mining Lv 3", with "12/30 XP" at its other
   end and a bar of the way to the next level. The chance is in the button (ACT-2). Profile shows the chance without tools.
 - **SKILL-9** Any action answer carrying a skill updates the page's skills; a level-up shows a toast,

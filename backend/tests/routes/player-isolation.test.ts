@@ -54,6 +54,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
       env.DB.prepare("insert into jobs (id, farm_id, number, person, item_id, quantity, pay, posted_day) values (?, ?, 0, 'gill', 'trout', 4, 40, 5)").bind(`job-${farmId}`, farmId),
       env.DB.prepare("insert into town_hearts (farm_id, person, hearts) values (?, 'gill', 3)").bind(farmId),
       env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, 'fishing', 0, 7)").bind(farmId),
+      env.DB.prepare("insert into delves (farm_id, cleared) values (?, 4)").bind(farmId),
       env.DB.prepare("insert into solitaire_games (farm_id, id, created_at) values (?, ?, 0)").bind(farmId, `solitaire-${farmId}`),
       env.DB.prepare("insert into workbenches (farm_id, id, built_at) values (?, ?, 0)").bind(farmId, `bench-${farmId}`),
       env.DB.prepare("insert into kitchens (farm_id, id, built_at) values (?, ?, 0)").bind(farmId, `kitchen-${farmId}`),
@@ -75,7 +76,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   return { cookie, farmId, userName, farmName: farmName.name };
 }
 
-const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "solitaire_games", "hay_runs", "workbenches", "kitchens", "smelters", "creameries", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts", "stages", "tools", "tool_picks"] as const;
+const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "solitaire_games", "hay_runs", "workbenches", "kitchens", "smelters", "creameries", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts", "stages", "delves", "tools", "tool_picks"] as const;
 
 /** Every row of a player's, in every table that has one. */
 async function rowsOf(farmId: string) {
@@ -163,6 +164,9 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/marnie/purchases", a: "full", body: () => ({ itemId: "bone" }) },
   // docs/design/combat.md. A has no battle; B's must stay untouched.
   { method: "GET", path: "/api/v1/me/battle", a: "full" },
+  // docs/design/delving.md.
+  { method: "GET", path: "/api/v1/me/delving", a: "full" },
+  { method: "POST", path: "/api/v1/me/delving/fights", a: "full", body: () => ({ level: 2 }) },
   // docs/design/animals.md: building a barn spends only A's wood, stone and Peachies.
   { method: "GET", path: "/api/v1/me/barns", a: "full" },
   { method: "POST", path: "/api/v1/me/barns", a: "full", body: () => ({ barn: 1 }) },

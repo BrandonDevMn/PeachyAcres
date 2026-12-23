@@ -1,4 +1,5 @@
 import { fieldIcon, menuIcon, personIcon, shopIcon } from "./icons";
+import { DUNGEON } from "@shared/delving";
 import type { Pond } from "@shared/ponds";
 import type { Tunnel } from "@shared/tunnels";
 import type { Woodland } from "@shared/woodlands";
@@ -6,7 +7,7 @@ import type { Woodland } from "@shared/woodlands";
 // Every page, its name, picture and parent: docs/ux/app-shell.md (SHELL-1, SHELL-6). Pages the
 // launcher opens have no parent; deep pages go Back to theirs.
 
-export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "marnie" | "news" | "relationships" | "community" | "mailbox" | "calendar" | "workbench" | "kitchen" | "smelters" | "creamery" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "solitaire" | "hay-there" | "dogs" | "guilds" | "guild" | "guild-member" | "library" | "library-topic" | "battle" | "inventory" | "profile" | "settings" | "farmers" | "updater" | "dice" | "life-counter";
+export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "delving" | "marnie" | "news" | "relationships" | "community" | "mailbox" | "calendar" | "workbench" | "kitchen" | "smelters" | "creamery" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "solitaire" | "hay-there" | "dogs" | "guilds" | "guild" | "guild-member" | "library" | "library-topic" | "battle" | "inventory" | "profile" | "settings" | "farmers" | "updater" | "dice" | "life-counter";
 
 export interface PageConfig {
   /** The title in the top bar. */
@@ -30,6 +31,7 @@ export const PAGES: Record<Page, PageConfig> = {
   pond: { name: "Pond", iconSrc: menuIcon("fishing") },
   tunnel: { name: "Tunnel", iconSrc: menuIcon("mining") },
   woodland: { name: "Woodland", iconSrc: menuIcon("foraging") },
+  delving: { name: DUNGEON.name, iconSrc: menuIcon(DUNGEON.picture) }, // docs/ux/delving.md
   gill: { name: "Off the Hook", tagline: "Fishmonger", iconSrc: shopIcon("gill") },
   rocky: { name: "Rock Bottom", tagline: "Rocks & jewels", iconSrc: shopIcon("rocky") },
   petunia: { name: "Seed You Later", tagline: "Seeds & crops", iconSrc: shopIcon("petunia") },
@@ -60,7 +62,7 @@ export const PAGES: Record<Page, PageConfig> = {
   updater: { name: "Updater", iconSrc: menuIcon("updater") }, // docs/ux/misc.md
   admin: { name: "Admin", iconSrc: menuIcon("admin") }, // docs/design/admin.md: its own icon
   // docs/design/combat.md: no Back and no launcher; a battle ends by winning, running or losing.
-  battle: { name: "Battle", iconSrc: menuIcon("crossroads") },
+  battle: { name: "Battle", iconSrc: menuIcon(DUNGEON.picture) },
   // Deep pages (SHELL-6).
   plot: { name: "Plot", iconSrc: fieldIcon("soil"), parent: "plots" }, // see plotMenu()
   barn: { name: "Barn", iconSrc: menuIcon("barns"), parent: "barns" }, // see barnMenu()

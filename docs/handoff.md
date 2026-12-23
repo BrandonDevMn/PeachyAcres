@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-23 (after change 120). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-23 (after change 124). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -117,16 +117,27 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   the user's eleven mining finds (GATHER-5), no seasonal finds (GATHER-12), no monsters (COMBAT-1) and no blessings from June
   to October (TIME-8); ten tool materials (SKILL-10), shops with only Wooden and Iron tools (TOWN-7), five new ores and
   ingots, and Sand with no use yet. No migration. The user's 41 pictures are in. The user approved every number.
+- Changes 121 to 124 shipped the same day: pop-ups never leave the screen, and long lists scroll inside them (DS-21); a job gives a
+  quarter heart and a shop's price plus 10% (NEWS-5, NEWS-6; jobs already on a board keep the pay they showed); Lazy Lure Pond,
+  Pebblepick Tunnel and Acornwhistle Woods, with the user's season-less art (GATHER-1; the twelve seasonal places' pictures are
+  kept but not shown); delving at Mosslantern Depths (DELVE, DELVEUI; migration 0032, a new table and an empty column), each
+  Attack costs energy (COMBAT-12), Run is free and always works (COMBAT-6), and Combat levels do nothing for now (SKILL-15).
+  The user approved every number. How to ask an image generator for art that fits is in `docs/ux/art.md`.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
+- **From changes 121 to 124** (2026-12-23): screenshots of the smelter pop-up scrolled to its end, a quarter heart, the pond, and a
+  delving fight at level 05. Ask how the attacks' energy and the climb feel: by simulation a Wooden Sword is stopped at about 10
+  and a Necronium one at about 50.
+- **Ideas offered** (2026-12-23): a Todos row for delving; the battle page without its picture, so nothing needs scrolling; an entry
+  on the News Board's Updates for changes 105 to 124 (NEWS-9); deleting the seasonal places' unused pictures.
 - **From changes 118 to 120** (2026-12-23): screenshots of the pop-up with food and without, the tunnel's chance card (eleven
   finds), the Workbench's list (48 recipes: is it too long to scroll?) and the smelter pop-up (eight recipes). Ask how 10 energy
   a go with Wooden tools and the climb to each new ore feel.
-- **Later, the user's** (2026-12-23): bosses on stages 10, 20, 30 …; cutting Diamonds, which Diamond tools wait for; a use for
+- **Later, the user's** (2026-12-23): minions and bosses for delving; bosses on stages 10, 20, 30 …; cutting Diamonds, which Diamond tools wait for; a use for
   Sand; more to find in the pond and the woods, whose later stages only get harder for now; the 12 seasonal finds.
 - **From changes 116 and 117** (2026-12-23): a screenshot of a solitaire Hint. On the phone only: the cards going up by themselves
   look smooth. Todos says Sleep below 10 energy (`balance.todos.sleepBelow`), a Wooden go's cost, though better tools cost less: ask if it should drop.

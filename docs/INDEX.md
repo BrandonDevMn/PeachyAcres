@@ -13,6 +13,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/skills.md](design/skills.md) | SKILL | Six skills, XP per try, levels, success chances, where skills show |
 | [design/gathering.md](design/gathering.md) | GATHER | Fishing, mining, foraging: the seasonal places, a go's checks, rolls and finds |
 | [design/stages.md](design/stages.md) | STAGE | Stages for fishing, mining and foraging: catches, worlds, the season reset |
+| [design/delving.md](design/delving.md) | DELVE | Mosslantern Depths: its levels, the monsters there and their health, starting a fight |
 | [design/town.md](design/town.md) | TOWN | Peachyville's order, the shops (who buys and gives what), selling, buying, their words |
 | [design/animals.md](design/animals.md) | ANIMAL | Barns and coops, buying cows and chickens, troughs, milking and eggs |
 | [design/dogs.md](design/dogs.md) | DOG | Kennels, Cavaliers, daily adventures |
@@ -42,6 +43,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/onboarding.md](ux/onboarding.md) | ONBOARD | The welcome, the setup steps |
 | [ux/bag-and-you.md](ux/bag-and-you.md) | BAG | The Bag grid, categories and item sheet; Profile's card |
 | [ux/action-screens.md](ux/action-screens.md) | ACT | The pond, tunnel and woodland screen: banner, button, finds, can't-act help |
+| [ux/delving.md](ux/delving.md) | DELVEUI | The Delving page: the dungeon, choosing a level, Delve |
 | [ux/town-screens.md](ux/town-screens.md) | TOWNUI | A shop's card, Buy and Sell, choosing how many |
 | [ux/farm.md](ux/farm.md) | FARMUI | The farm page, Plots, the field grid and slot sheets |
 | [ux/animals.md](ux/animals.md) | ANIMALUI | Consolidated Barns and Coops pages, farm-wide and individual animal work |

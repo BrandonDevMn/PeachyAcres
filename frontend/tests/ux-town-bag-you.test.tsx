@@ -203,9 +203,9 @@ describe("BAG-3: categories", () => {
       "golden-honeycomb": ["Wood and finds", "Can't be found for now. Walter Wall still buys them"],
       "royal-acorn": ["Wood and finds", "Can't be found for now. Walter Wall still buys them"],
       "frostcap-mushroom": ["Wood and finds", "Can't be found for now. Walter Wall still buys them"],
-      bone: ["Keepsakes", "From Rattlebones. Can't be found for now"],
-      "serpent-scale": ["Keepsakes", "From the Pond Serpent. Can't be found for now"],
-      "tuft-of-fur": ["Keepsakes", "From Sasquatch. Can't be found for now"],
+      bone: ["Keepsakes", "From Rattlebones, in Mosslantern Depths"],
+      "serpent-scale": ["Keepsakes", "From the Pond Serpent, in Mosslantern Depths"],
+      "tuft-of-fur": ["Keepsakes", "From Sasquatch, in Mosslantern Depths"],
       // docs/design/animals.md.
       "milk-pail": ["Tools", "From Daisy Grazer"],
       "iron-milk-pail": ["Tools", "From Daisy Grazer, or made at your workbench"],

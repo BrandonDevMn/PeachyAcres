@@ -174,8 +174,10 @@ export type BattleStatus = "active" | "won" | "fled" | "lost";
 export interface Battle {
   id: string;
   enemy: EnemyId;
-  /** The pond, tunnel or woodland it started in. */
+  /** Where it started. */
   placeId: string;
+  /** The monster's level (DELVE-4); left out for a battle from before there were levels. */
+  level?: number;
   enemyHp: number;
   enemyHpMax: number;
   /** Turns taken so far; a turn request names the one it was shown. */
@@ -189,9 +191,22 @@ export type BattleEvent =
   /** docs/design/combat.md COMBAT-7: what eating really added. */
   | { type: "ate"; itemId: import("./items").ItemId; health: number; energy: number }
   | { type: "escaped" }
+  /** Only in answers saved before Run always worked (COMBAT-6). */
   | { type: "no_escape" }
   | { type: "won"; drop: import("./items").ItemId }
   | { type: "lost" };
+
+/** GET /api/v1/me/delving, docs/design/delving.md: the deepest level open. */
+export interface DelvingResponse {
+  deepest: number;
+}
+/** POST /api/v1/me/delving/fights: at a level already reached; without one, the deepest. */
+export interface DelveFightRequest {
+  level?: number;
+}
+export interface DelveFightResponse {
+  battle: Battle;
+}
 
 export interface BattleResponse {
   battle: Battle | null;
@@ -209,6 +224,8 @@ export interface BattleTurnRequest {
 
 export interface BattleTurnResponse extends ToolsAfter {
   battle: Battle;
+  /** DELVE-2: the level a win just opened, when it did. */
+  opened?: number;
   events: BattleEvent[];
   stats: PlayerStats;
   /** The backpack, after a win or a meal. */
@@ -441,6 +458,8 @@ export type ErrorCode =
   | "no_usable_item"
   | "not_in_battle"
   | "no_sword"
+  /** COMBAT-12. Not `too_tired`: that one opens the page's "Out of energy" pop-up, whose food and bed don't work in a battle. */
+  | "too_tired_to_attack"
   | "already_have"
   | "slot_taken"
   | "no_seed"

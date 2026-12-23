@@ -175,11 +175,11 @@ describe("BATTLEUI-3, ACT-10: Swords in a battle", () => {
     const posts = server([tool("stone-sword", 12)]);
     render(<BattleScreen battle={battle} player={{ userName: "Wren", iconId: "fox", stats: STATS }} onStats={() => {}} onDone={() => {}} onOffline={() => {}} />);
     expect(await screen.findByText("Pick a sword to use. You can still run.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Attack" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^Attack/ })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Run" })).toBeEnabled();
     await userEvent.click(screen.getByRole("button", { name: /^No sword in use/ }));
     await userEvent.click(within(screen.getByRole("dialog", { name: "Your tools" })).getByRole("button", { name: /Stone Sword/ }));
-    await waitFor(() => expect(screen.getByRole("button", { name: "Attack" })).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole("button", { name: /^Attack/ })).toBeEnabled());
     expect(posts.map((p) => p.path)).toEqual(["/tools/picks"]);
   });
 });

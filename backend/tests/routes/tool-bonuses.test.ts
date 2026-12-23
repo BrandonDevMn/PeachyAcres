@@ -91,10 +91,9 @@ describe("COMBAT-5, COMBAT-6, COMBAT-11: the Sword", () => {
     expect((await fight({ [sword]: 1 }, "attack", 0, 0)).events[0]).toEqual({ type: "you_hit", amount });
   });
 
-  it("Run: a d100 of 16 escapes with a Diamond Sword; with none it needs 41", async () => {
-    expect((await fight({ "diamond-sword": 1 }, "run", 15)).battle.status).toBe("fled");
-    expect((await fight({}, "run", 39, 0)).battle.status).toBe("active");
-    expect((await fight({}, "run", 40)).battle.status).toBe("fled");
+  it("COMBAT-6, SKILL-10: Run always works, with any Sword or none", async () => {
+    expect((await fight({ "diamond-sword": 1 }, "run", 0)).battle.status).toBe("fled");
+    expect((await fight({}, "run", 0)).battle.status).toBe("fled");
   });
 });
 

@@ -1,0 +1,187 @@
+import type { Battle } from "@shared/types";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useState } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import App from "../src/App";
+import BattleScreen from "../src/components/BattleScreen";
+import DelvingScreen from "../src/components/DelvingScreen";
+import { dateFromDayCount } from "../src/calendar";
+import { forgetKnown, known } from "../src/known";
+import { setMyTools } from "../src/myTools";
+import { asksForEnergy } from "./helpers/energy";
+import { openPlace } from "./helpers/nav";
+
+// Covers docs/ux/delving.md, and the battle screen's part of docs/design/delving.md.
+
+vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
+
+beforeEach(() => {
+  forgetKnown();
+  setMyTools(null);
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const stats = (energy = 100, health = 10) => ({ energy: { current: energy, max: 100 }, health: { current: health, max: 10 } });
+const fight = (level: number, enemyHp: number): Battle => ({ id: "d1", enemy: "rattlebones", placeId: "mosslantern-depths", level, enemyHp, enemyHpMax: enemyHp, turn: 0, status: "active" });
+
+function page({ deepest = 5, bag = ["sword"], energy = 100, refuse = false, down = false, tools = undefined as unknown } = {}) {
+  const posts: unknown[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (down) return new Response("", { status: 500 });
+      if (url === "/api/v1/me/inventory") return Response.json({ items: bag.map((itemId) => ({ itemId, quantity: 1 })), tools });
+      if (url === "/api/v1/me/delving") return Response.json({ deepest });
+      if (url === "/api/v1/me/delving/fights") {
+        posts.push(JSON.parse(String(init!.body)));
+        return refuse ? Response.json({ error: { code: "in_battle", message: "You're in a battle! Finish it first." } }, { status: 409 }) : Response.json({ battle: fight(5, 20) }, { status: 201 });
+      }
+      throw new Error(`unexpected ${url}`);
+    }),
+  );
+  const spies = { onBattle: vi.fn(), onGo: vi.fn(), onOffline: vi.fn() };
+  function Page() {
+    const [pick, setPick] = useState<number | undefined>();
+    return <DelvingScreen stats={stats(energy)} skill={{ skill: "combat", level: 2, xp: 5, xpToNext: 20, chance: 61 }} pick={pick} onPick={setPick} {...spies} />;
+  }
+  render(<Page />);
+  return { posts, ...spies };
+}
+const delve = () => screen.findByRole("button", { name: /^Delve/ });
+
+describe("DELVEUI-2, DELVEUI-5: the level and what waits there", () => {
+  it("opens on the deepest; a fifth level is stronger; back and forward go through the cleared ones", async () => {
+    page();
+    const line = await screen.findByTestId("level-line");
+    expect(line).toHaveTextContent("Level 05Your deepest");
+    const waits = screen.getByRole("region", { name: "What waits here" });
+    expect(waits).toHaveTextContent("A stronger monster waits hereLvl 5 · 20 healthRattlebonesPond SerpentSasquatch");
+    expect(screen.getByRole("button", { name: "Forward a level" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Back a level" }));
+    expect(line).toHaveTextContent("Level 04Cleared");
+    expect(waits).toHaveTextContent("One of these waits hereLvl 4 · 9 health");
+    await userEvent.click(screen.getByRole("button", { name: "Forward a level" }));
+    expect(line).toHaveTextContent("Level 05Your deepest");
+    expect(screen.getByRole("region", { name: "Combat progress" })).toHaveTextContent("Combat Lv 25/20 XP");
+  });
+
+  it("a new delver is at 01, with nowhere back", async () => {
+    page({ deepest: 1 });
+    expect(await screen.findByTestId("level-line")).toHaveTextContent("Level 01");
+    expect(screen.getByRole("button", { name: "Back a level" })).toBeDisabled();
+  });
+});
+
+describe("DELVEUI-3: Delve", () => {
+  it("says what an attack takes, starts at the deepest, or at the level picked", async () => {
+    const p = page();
+    await waitFor(async () => expect(await delve()).toBeEnabled());
+    expect(await delve()).toHaveTextContent("Each attack takes 10 energy");
+    await userEvent.click(await delve());
+    await waitFor(() => expect(p.onBattle).toHaveBeenCalledWith(fight(5, 20)));
+    expect(p.posts).toEqual([{}]);
+  });
+
+  it("at a cleared one it names it; a refusal is said", async () => {
+    const p = page({ refuse: true });
+    await waitFor(async () => expect(await delve()).toBeEnabled());
+    await userEvent.click(screen.getByRole("button", { name: "Back a level" }));
+    await userEvent.click(await delve());
+    expect(await screen.findByText("You're in a battle! Finish it first.")).toBeInTheDocument();
+    expect(p.posts).toEqual([{ level: 4 }]);
+    expect(p.onBattle).not.toHaveBeenCalled();
+  });
+
+  it("no connection goes offline", async () => {
+    const p = page({ down: true });
+    expect(screen.getByRole("status")).toHaveTextContent("Lighting a lantern…");
+    await waitFor(() => expect(p.onOffline).toHaveBeenCalled());
+  });
+});
+
+describe("DELVEUI-4: when it can't", () => {
+  it("too little energy for one attack opens the pop-up and sends nothing", async () => {
+    const p = page({ energy: 9 });
+    await asksForEnergy(await delve(), 10);
+    expect(p.posts).toEqual([]);
+  });
+
+  it("no Sword leads to Marnie", async () => {
+    const p = page({ bag: [] });
+    expect(await screen.findByText("You need a sword. Marnie Trinkett gives your first one free.")).toBeInTheDocument();
+    expect(await delve()).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Visit Marnie" }));
+    expect(p.onGo).toHaveBeenCalledWith("marnie");
+  });
+
+  it("none in use leads to Your tools", async () => {
+    page({ tools: [{ id: null, itemId: "sword", usesLeft: 100, count: 1, inUse: false }] });
+    await userEvent.click(await screen.findByRole("button", { name: "Your tools" }));
+    expect(screen.getByRole("dialog", { name: "Your tools" })).toBeInTheDocument();
+  });
+});
+
+describe("BATTLEUI-1, BATTLEUI-3, BATTLEUI-5: the fight", () => {
+  it("shows the monster's level, and the level a win opened", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        url === "/api/v1/me/inventory"
+          ? Response.json({ items: [{ itemId: "sword", quantity: 1 }] })
+          : Response.json({ battle: { ...fight(5, 20), enemyHp: 0, turn: 1, status: "won" }, opened: 6, events: [{ type: "you_hit", amount: 5 }, { type: "won", drop: "bone" }], stats: stats(90) }),
+      ),
+    );
+    render(<BattleScreen battle={fight(5, 20)} player={{ userName: "Wren", iconId: "fox", stats: stats() }} onStats={() => {}} onDone={() => {}} onOffline={() => {}} />);
+    expect(screen.getByTestId("battle-scene")).toHaveTextContent("Rattlebones Lvl 5");
+    expect(screen.getByTestId("battle-scene").querySelector("img")).toHaveAttribute("src", "/scenes/mosslantern-depths-1.png");
+    await userEvent.click(await screen.findByRole("button", { name: "Attack 10 energy" }));
+    expect(await screen.findByTestId("battle-end")).toHaveTextContent("Level 06 is open!");
+    expect(known("delving")).toEqual({ deepest: 6 });
+  });
+
+  it("COMBAT-12: too tired to attack, says so, and Run and Item still work", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [{ itemId: "sword", quantity: 1 }] })));
+    render(<BattleScreen battle={fight(1, 6)} player={{ userName: "Wren", iconId: "fox", stats: stats(9) }} onStats={() => {}} onDone={() => {}} onOffline={() => {}} />);
+    await waitFor(() => expect(screen.getByRole("button", { name: /^Attack/ })).toBeDisabled());
+    expect(screen.getByRole("button", { name: /^Attack/ })).toHaveAccessibleDescription("Too tired to attack. You need 10 energy. Eat something, or run.");
+    for (const name of ["Item", "Run"]) expect(screen.getByRole("button", { name })).toBeEnabled();
+  });
+});
+
+describe("DELVEUI-1, SKILL-15: in the game", () => {
+  it("is after Foraging, opens the dungeon, and Continue comes back to it; Profile shows no chance for Combat", async () => {
+    let battle: Battle | null = null;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        const at = url.replace("/api/v1", "");
+        if (at === "/me") return Response.json({ signedIn: true });
+        if (at === "/me/character") return Response.json({ character: { userName: "Wren", iconId: "fox", stats: stats(), date: dateFromDayCount(0) } });
+        if (at === "/me/farm") return Response.json({ farm: { name: "Wren Farm", iconId: "cottage" } });
+        if (at === "/health") return Response.json({ ok: true, db: true });
+        if (at === "/me/inventory") return Response.json({ items: [{ itemId: "sword", quantity: 1 }] });
+        if (at === "/me/skills") return Response.json({ skills: ["mining", "combat"].map((skill) => ({ skill, level: 1, xp: 0, xpToNext: 10, chance: 60 })) });
+        if (at === "/me/delving") return Response.json({ deepest: 1 });
+        if (at === "/me/battle") return Response.json({ battle });
+        if (at === "/me/delving/fights") return Response.json({ battle: (battle = fight(1, 6)) }, { status: 201 });
+        if (at === "/me/battle/turns") return Response.json({ battle: { ...battle!, turn: 1, status: "fled" }, events: [{ type: "escaped" }], stats: stats() });
+        throw new Error(`unexpected ${url}`);
+      }),
+    );
+    render(<App />);
+    await screen.findByRole("heading", { name: "Todos" });
+    await openPlace("Delving");
+    const bar = () => within(screen.getByRole("banner"));
+    expect(bar().getByRole("heading", { name: "Mosslantern Depths" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Mosslantern Depths" })).toHaveAttribute("src", "/scenes/mosslantern-depths-1.png");
+    await waitFor(async () => expect(await delve()).toBeEnabled());
+    await userEvent.click(await delve());
+    await userEvent.click(await screen.findByRole("button", { name: "Run" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    expect(bar().getByRole("heading", { name: "Mosslantern Depths" })).toBeInTheDocument();
+    await openPlace("Profile");
+    expect(screen.getByTestId("skill-mining")).toHaveTextContent("60%");
+    expect(screen.getByTestId("skill-combat")).not.toHaveTextContent("%");
+  });
+});

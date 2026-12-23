@@ -23,6 +23,7 @@ import { merchantRoutes } from "./routes/merchant";
 import { miningRoutes } from "./routes/mining";
 import { foragingRoutes } from "./routes/foraging";
 import { battleRoutes } from "./routes/battle";
+import { delvingRoutes } from "./routes/delving";
 import { stageRoutes } from "./routes/stages";
 import { skillRoutes } from "./routes/skills";
 import { toolRoutes } from "./routes/tools";
@@ -46,9 +47,8 @@ export function createApp(
   now: () => number = Date.now,
   randomInt: RandomInt = cryptoRandomInt,
   limiters: (env: Cloudflare.Env) => Limiters = bindingLimiters,
-  // docs/design/combat.md: battle dice are their own stream, so the gathers' dice stay as they were. Left out
-  // (tests), a gather's d20 is always 20: no battles unless a test asks for them.
-  battleInt: RandomInt = () => 19,
+  // docs/design/combat.md: battle dice are their own stream, so the gathers' dice stay as they were.
+  battleInt: RandomInt = () => 0,
 ) {
   const app = new Hono<{ Bindings: Cloudflare.Env }>();
   const v1 = new Hono<{ Bindings: Cloudflare.Env }>();
@@ -116,6 +116,7 @@ export function createApp(
   me.route("/petunia", merchantRoutes("petunia"));
   me.route("/mining", miningRoutes(randomInt));
   me.route("/battle", battleRoutes(now, battleInt)); // docs/design/combat.md
+  me.route("/delving", delvingRoutes(now, battleInt)); // docs/design/delving.md
   me.route("/walter", merchantRoutes("walter")); // docs/design/town.md
   me.route("/timber", merchantRoutes("walter")); // BE-7: pages from before Walter took over the lumber yard
   me.route("/workbench", craftingRoutes(WORKBENCH, now)); // docs/design/crafting.md

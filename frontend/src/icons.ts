@@ -1,6 +1,7 @@
 import { FARM_ICONS } from "@shared/farm-icons";
 import { ICON_IDS } from "@shared/icons";
 import { ITEMS, type BagItemId, itemPicture } from "@shared/items";
+import { DUNGEON } from "@shared/delving";
 import { POND, PONDS } from "@shared/ponds";
 import { TOWNSPEOPLE } from "@shared/townspeople";
 import { TUNNEL, TUNNELS } from "@shared/tunnels";
@@ -37,6 +38,7 @@ export const MENU_ICONS = [
   "sizzleleaf-forest",
   "tumbletwig-woods",
   "shiverpine-forest",
+  "delving", // docs/design/delving.md
   // docs/design/time.md.
   "news-board",
   // docs/design/community.md.
@@ -208,7 +210,7 @@ export const ALL_ICONS: readonly string[] = [
 ];
 
 /** Bigger pixel-art scenes (not 48 x 48), in /scenes/: the open places', then two frames for each closed seasonal one. */
-export const SCENES = [...[POND, TUNNEL, WOODLAND].map((p) => `${p.id}-1` as const), ...[...PONDS, ...TUNNELS, ...WOODLANDS].flatMap((p) => [`${p.id}-1`, `${p.id}-2`] as const)];
+export const SCENES = [...[POND, TUNNEL, WOODLAND, DUNGEON].map((p) => `${p.id}-1` as const), ...[...PONDS, ...TUNNELS, ...WOODLANDS].flatMap((p) => [`${p.id}-1`, `${p.id}-2`] as const)];
 export type Scene = (typeof SCENES)[number];
 export const sceneSrc = (id: Scene) => `/scenes/${id}.png`;
 

@@ -308,7 +308,7 @@ function PlayerTabs({ details, bag }: { details: AdminPlayerDetails; bag: ReactN
                   {SKILL_NAME[s.skill]} · Level {s.level}
                 </span>
                 <span className="text-sm tabular-nums text-bark/70">
-                  {s.xp}/{s.xpToNext} XP · {s.chance}%
+                  {s.xp}/{s.xpToNext} XP{s.skill === "combat" ? "" : ` · ${s.chance}%`}
                 </span>
               </li>
             ))}

@@ -1,17 +1,16 @@
 # Combat
 
-Rule prefix: `COMBAT` · Numbers: `balance.combat` (Run's chance: SKILL-4) · Code:
+Rule prefix: `COMBAT` · Numbers: `balance.combat` · Code:
 `backend/src/game/battle.ts`, `routes/battle.ts` (turns) · Screen:
 [ux/battle.md](../ux/battle.md)
 
-Friendly, turn-based fights. Cozy and playful, never gory. Nothing starts one until there are bosses (STAGE's
-"Ideas"); everything else here works and waits for them.
+Friendly, turn-based fights. Cozy and playful, never gory. Delving starts them
+([delving.md](delving.md)).
 
 ## Starting a battle
 
-- **COMBAT-1** Nothing starts a battle for now. One that was under way when monsters went away can be finished.
-  Marnie's shop, Swords and the Combat skill stay in sight (the user's choice, 2026-12-23).
-- **COMBAT-2** The enemies, each with `balance.combat.enemyHealth` health, and their drop:
+- **COMBAT-1** Only delving starts a battle (DELVE-3). Gathering never does.
+- **COMBAT-2** The enemies and their drop. Their health is the level's (DELVE-4):
 
   | Enemy | Drop |
   | ----- | ---- |
@@ -19,7 +18,7 @@ Friendly, turn-based fights. Cozy and playful, never gory. Nothing starts one un
   | Pond Serpent | Serpent Scale |
   | Sasquatch | Tuft of Fur |
 
-- **COMBAT-3** One battle at a time. While one is on, gathers and sleeping answer 409 `in_battle`
+- **COMBAT-3** One battle at a time. While one is on, gathers, another delve and sleeping answer 409 `in_battle`
   and change nothing; everything else still works. Every page shows "You're in a battle with
   {enemy}!" with a button back to it. Reloading, restarting or a second device shows the same
   battle, never a new roll. Two battles can't start at once.
@@ -34,18 +33,17 @@ Friendly, turn-based fights. Cozy and playful, never gory. Nothing starts one un
   gives your first one free.", no turn used; with none in use, SKILL-13). It deals a d`attackDie` + the
   Sword's `attackBonus` (COMBAT-11). If the enemy
   still has health, it hits back for a d`enemyHitDie`.
-- **COMBAT-6** Run costs `balance.combat.runEnergy` energy, or what's left if that's less, so it always
-  works at 0. It escapes on a d100 at the Combat skill's chance (SKILL-4), with no drop. With a Sword
-  in use it adds that Sword's bonus (SKILL-10) and wears it (SKILL-11). Without one, Run still works,
-  with no bonus. Otherwise the enemy hits back and the battle goes on.
-  *Why it never needs a Sword:* the battle screen has no way out, so a player without one would be
-  stuck (the user, 2026-12-22).
+- **COMBAT-6** Run always works: the battle ends with no drop and no hit back. It costs no energy, earns no XP, wears no
+  Sword and needs none. The next battle is a new one, at full health.
+  *Why no XP:* starting a fight is free too, so starting and running over and over would be free levels.
 - **COMBAT-7** Item eats one food from the Bag (COOK-4): it heals first, then the enemy hits back. It needs no
   Sword, wears none and earns no XP. Something that isn't food or that you have none of (409
   `no_usable_item`), or that would add nothing (COOK-5, 409 `not_hungry`), uses no turn.
 - **COMBAT-8** Health is the character's own; a battle never takes it below 0.
 - **COMBAT-11** A turn uses the Sword in use (SKILL-13); switching is free and uses no turn. Each tier has its own
-  `balance.combat.attackBonus`; a Gold one or better beats any enemy in one hit.
+  `balance.combat.attackBonus`; an Attack's damage doesn't depend on the Combat skill.
+- **COMBAT-12** An Attack takes energy, by the Sword's tier (`balance.combat.attackEnergy`). With less than that it's 409
+  `too_tired_to_attack`, "Too tired to attack. You need {energy} energy.", and no turn is used. Item and Run still work.
 
 ## Ending
 

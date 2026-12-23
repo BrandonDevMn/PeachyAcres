@@ -354,18 +354,25 @@ export const balance = {
   },
   /** docs/design/combat.md */
   combat: {
-    /** Every enemy's health. */
-    enemyHealth: 6,
     /** Your attack: a d(this) + the Sword tier's attackBonus, 1 more each tier (Claude's suggestion, approved 2026-12-23). */
     attackDie: 4,
     attackBonus: { wooden: 1, stone: 2, copper: 3, iron: 4, gold: 5, diamond: 6, darksteel: 7, mythreal: 8, adamantine: 9, necronium: 10 },
     /** The enemy's hit back: a d(this). */
     enemyHitDie: 2,
-    /** Energy for each try to Run, or what's left if that's less. The user's (2026-12-22). */
-    runEnergy: 1,
+    /** Energy an Attack takes, by the Sword's tier: the same as a gathering go. The user's (2026-12-23). */
+    attackEnergy: { wooden: 10, stone: 9, copper: 8, iron: 7, gold: 6, diamond: 5, darksteel: 4, mythreal: 3, adamantine: 2, necronium: 1 },
     /** After losing: your health and energy. */
     lostHealth: 1,
     lostEnergy: 0,
+  },
+  /** docs/design/delving.md. The user's, from Claude's suggestion (2026-12-23). */
+  delving: {
+    /** A monster's health: this, and healthPerLevel for each level: 6 at 01. */
+    healthBase: 5,
+    healthPerLevel: 1,
+    /** Every one of these levels holds a stronger monster, with strongTimes the health. */
+    strongEvery: 5,
+    strongTimes: 2,
   },
   /** docs/design/time.md, "Monthly blessings". "10%" means +10 percentage points. */
   blessings: {

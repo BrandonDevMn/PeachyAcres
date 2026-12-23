@@ -3,6 +3,7 @@ import { dairyOf } from "@shared/creameries";
 import { foodInfo, isDrink } from "@shared/food";
 import { SMELTS } from "@shared/smelting";
 import { type BagItemId, type ItemId, itemName, medalOf } from "@shared/items";
+import { DUNGEON } from "@shared/delving";
 import { POND, PONDS } from "@shared/ponds";
 import { balance } from "@shared/balance";
 import { type Tool, toolInfo } from "@shared/tools";
@@ -50,7 +51,7 @@ export function toolLine(tool: Tool): string {
     pickaxe: [`${tool.energyPerGo} energy a try`, plus("chance")],
     axe: [`${tool.energyPerGo} energy a try`, plus("chance")],
     "watering-can": [`${tool.energyPerGo} energy a crop`, plus("abundant harvests")],
-    sword: [`Hits for ${1 + tool.attackBonus} to ${balance.combat.attackDie + tool.attackBonus}`, plus("to run away")],
+    sword: [`Hits for ${1 + tool.attackBonus} to ${balance.combat.attackDie + tool.attackBonus}`, `${tool.energyPerGo} energy an attack`],
     "milk-pail": [plus("milk, eggs and dog finds") ?? "For milk, eggs and dog adventures"],
   };
   return [...lines[tool.kind], `lasts ${tool.durability} uses`].filter(Boolean).join(", ");
@@ -60,9 +61,9 @@ export const gainText = (g: { health: number; energy: number }) => [g.health && 
 
 /** Battle drops, docs/design/combat.md and 040-marnie-mckeepsake.md. */
 const KEEPSAKES: Partial<Record<ItemId, string>> = {
-  bone: "From Rattlebones. Can't be found for now",
-  "serpent-scale": "From the Pond Serpent. Can't be found for now",
-  "tuft-of-fur": "From Sasquatch. Can't be found for now",
+  bone: `From Rattlebones, in ${DUNGEON.name}`,
+  "serpent-scale": `From the Pond Serpent, in ${DUNGEON.name}`,
+  "tuft-of-fur": `From Sasquatch, in ${DUNGEON.name}`,
 };
 
 /** GATHER-10: the stage each of the mine's finds after Stone opens at, as "05". */

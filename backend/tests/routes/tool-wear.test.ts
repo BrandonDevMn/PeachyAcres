@@ -213,18 +213,23 @@ describe("SKILL-11, COMBAT-6: Swords in a battle", () => {
     return { ...p, turn, battle, app };
   }
 
-  it("Attack and Run each take 1; a broken one leaves Run, and another can be picked with no turn used", async () => {
-    const f = await fight({ sword: 1, "stone-sword": 1 }, 0, 0, 0, 0, 3, 0);
-    await used(f.farmId, "sword", 2);
-    expect((await json(await f.turn("attack"))).tools.find((t: OwnedTool) => t.itemId === "sword").usesLeft).toBe(1);
-    const run = await json(await f.turn("run")); // fails, and it's the last use
-    expect([run.broke, run.battle.status, run.stats.energy.current]).toEqual(["sword", "active", 99]);
-    const refused = await call(f.app, "POST", "/api/v1/me/battle/turns", f.cookie, { battleId: f.battle.id, turn: 2, requestId: "x", action: "attack" });
+  it("each Attack takes 1, Run none; another can be picked after one breaks, with no turn used", async () => {
+    const f = await fight({ sword: 1, "stone-sword": 1 }, 0, 0, 3, 0);
+    await used(f.farmId, "sword", 1);
+    const last = await json(await f.turn("attack")); // 2, and it's the last use
+    expect([last.broke, last.battle.status, last.stats.energy.current]).toEqual(["sword", "active", 90]);
+    const refused = await call(f.app, "POST", "/api/v1/me/battle/turns", f.cookie, { battleId: f.battle.id, turn: 1, requestId: "x", action: "attack" });
     expect((await json(refused)).error).toEqual({ code: "no_tool_picked", message: "Pick a sword to use." });
     await call(f.app, "POST", "/api/v1/me/tools/picks", f.cookie, { itemId: "stone-sword", toolId: null });
     const hit = await json(await f.turn("attack")); // d4 of 4 + 2 beats what's left
-    expect([hit.battle.turn, hit.battle.status]).toEqual([3, "won"]);
+    expect([hit.battle.turn, hit.battle.status, hit.stats.energy.current]).toEqual([2, "won", 81]);
     expect(hit.tools.filter((t: OwnedTool) => t.itemId !== "pickaxe")).toMatchObject([{ itemId: "stone-sword", usesLeft: 149, inUse: true }]);
+  });
+
+  it("Run wears nothing", async () => {
+    const f = await fight({ sword: 1 }, 0);
+    await used(f.farmId, "sword", 2);
+    expect((await json(await f.turn("run"))).tools.find((t: OwnedTool) => t.itemId === "sword").usesLeft).toBe(2);
   });
 
   it("the same turn sent twice wears it once", async () => {

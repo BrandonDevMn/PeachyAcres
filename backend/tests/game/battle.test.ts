@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   ENEMIES,
-  ENEMY_HP,
-  ESCAPE_FROM,
   attackDamage,
   enemyHit,
   resolveTurn,
@@ -27,7 +25,6 @@ describe("COMBAT-2: who there is to meet", () => {
       "pond-serpent": { name: "Pond Serpent", drop: "serpent-scale" },
       sasquatch: { name: "Sasquatch", drop: "tuft-of-fur" },
     });
-    expect(ENEMY_HP).toBe(6);
   });
 });
 
@@ -66,22 +63,10 @@ describe("COMBAT-5: the dice", () => {
 });
 
 describe("COMBAT-6: running", () => {
-  it(`a d100 of ${ESCAPE_FROM} or more escapes (docs/design/skills.md), with no drop and no hit`, () => {
-    expect(resolveTurn({ enemy: "pond-serpent", enemyHp: 6, health: 4 }, "run", dice(40))).toEqual({
-      enemyHp: 6,
-      health: 4,
-      status: "fled",
-      events: [{ type: "escaped" }],
-    });
-  });
-
-  it("40 fails, and the enemy hits back", () => {
-    expect(resolveTurn({ enemy: "pond-serpent", enemyHp: 6, health: 4 }, "run", dice(39, 0))).toEqual({
-      enemyHp: 6,
-      health: 3,
-      status: "active",
-      events: [{ type: "no_escape" }, { type: "enemy_hit", amount: 1 }],
-    });
+  it("always works, with nothing rolled, no drop and no hit", () => {
+    const r = dice();
+    expect(resolveTurn({ enemy: "pond-serpent", enemyHp: 6, health: 4 }, "run", r)).toEqual({ enemyHp: 6, health: 4, status: "fled", events: [{ type: "escaped" }] });
+    expect(r.sizes).toEqual([]);
   });
 });
 
@@ -99,7 +84,7 @@ describe("COMBAT-8, COMBAT-10: losing", () => {
     });
   });
 
-  it("a failed run can lose too, and health never goes below 0 on the way", () => {
-    expect(resolveTurn({ enemy: "sasquatch", enemyHp: 2, health: 1 }, "run", dice(0, 1))).toMatchObject({ health: 1, status: "lost" });
+  it("health never goes below 0 on the way", () => {
+    expect(resolveTurn({ enemy: "sasquatch", enemyHp: 9, health: 1 }, "attack", dice(0, 1))).toMatchObject({ health: 1, status: "lost" });
   });
 });
