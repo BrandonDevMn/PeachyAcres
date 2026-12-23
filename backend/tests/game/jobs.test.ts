@@ -10,9 +10,9 @@ describe("NEWS-2: a job", () => {
   it("wood, Trout, stone, in turn, from anyone in town, repeats allowed", () => {
     expect(TOWNSPEOPLE).toHaveLength(10);
     expect(newJobs(0, 0, picks(0, 9, 0))).toEqual([
-      { number: 0, person: "gill", itemId: "oak-wood", quantity: 10, pay: 40 },
-      { number: 1, person: "paige", itemId: "trout", quantity: 10, pay: 100 },
-      { number: 2, person: "gill", itemId: "stone", quantity: 10, pay: 40 },
+      { number: 0, person: "gill", itemId: "oak-wood", quantity: 10, pay: 22 },
+      { number: 1, person: "paige", itemId: "trout", quantity: 10, pay: 55 },
+      { number: 2, person: "gill", itemId: "stone", quantity: 10, pay: 22 },
     ]);
     expect(newJobs(4, 1, () => 3).map((j) => [j.number, j.itemId])).toEqual([[4, "trout"], [5, "stone"]]);
   });
@@ -31,8 +31,8 @@ describe("NEWS-3, NEWS-4: filling and expiring", () => {
 });
 
 describe("NEWS-5: the pay", () => {
-  it("double what a shop pays", () => {
-    expect(JOB_ITEMS.map(jobPay)).toEqual([40, 100, 40]);
-    expect(jobPay("trout")).toBe(balance.shops.buys.gill.trout * balance.jobs.quantity * balance.jobs.payTimes);
+  it("a shop's price and 10% more, in whole Peachies", () => {
+    expect(JOB_ITEMS.map(jobPay)).toEqual([22, 55, 22]);
+    expect(balance.jobs.bonusPercent).toBe(10);
   });
 });

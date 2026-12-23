@@ -123,7 +123,7 @@ describe("NEWS-2, NEWS-6: a job Timber posted before he left", () => {
     const board = await json(await call(app, "GET", "/api/v1/me/jobs", cookie));
     expect(board.jobs.map((j: { person: string }) => j.person)).toEqual(["walter"]);
     const done = await json(await call(app, "POST", "/api/v1/me/jobs/deliveries", cookie, { jobId: `old-${farmId}` }));
-    expect(done.hearts.find((h: { person: string }) => h.person === "walter").hearts).toBe(1);
+    expect(done.hearts.find((h: { person: string }) => h.person === "walter").hearts).toBe(0.25);
     expect(done.hearts.some((h: { person: string }) => h.person === "timber")).toBe(false);
   });
 });

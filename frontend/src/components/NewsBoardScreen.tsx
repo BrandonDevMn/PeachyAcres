@@ -9,6 +9,7 @@ import { known, remember } from "../known";
 import { BOOKS } from "../library";
 import { personName } from "../townspeople";
 import { UPDATES, updateTitle } from "../updates";
+import { heartsText } from "./Hearts";
 import Tabs from "./Tabs";
 import type { Toast } from "./Toasts";
 
@@ -88,7 +89,8 @@ function Jobs({ bag, onItems, onOffline, onToast }: { bag: InventoryItem[] | nul
       if (result.kind === "done") {
         show(result.answer, result.answer.items);
         onToast?.({ icon: itemIcon("gold"), text: `+${peachies(result.answer.goldEarned)}` });
-        if (heartsWith(result.answer, job) > before) onToast?.({ icon: gameIcon("heart-full"), text: `+1 heart with ${personName(job.person)}` });
+        const gained = heartsWith(result.answer, job) - before;
+        if (gained > 0) onToast?.({ icon: gameIcon("heart-full"), text: `+${heartsText(gained)} heart with ${personName(job.person)}` });
       } else {
         await load(); // done or expired elsewhere: show what's really there
       }
@@ -131,7 +133,8 @@ function Jobs({ bag, onItems, onOffline, onToast }: { bag: InventoryItem[] | nul
               {peachies(job.pay)}
               {heartsWith(board, job) < balance.jobs.maxHearts && (
                 <>
-                  <img src={gameIcon("heart-full")} alt="" width={20} height={20} className="ml-2 h-5 w-5" />1 heart
+                  <img src={gameIcon("heart-full")} alt="" width={20} height={20} className="ml-2 h-5 w-5" />
+                  {heartsText(balance.jobs.heartsPerJob)} heart
                 </>
               )}
             </p>

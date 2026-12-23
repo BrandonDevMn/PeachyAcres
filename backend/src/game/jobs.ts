@@ -1,4 +1,5 @@
 import { balance } from "../shared/balance";
+import { jobPrice } from "../shared/money";
 import { TOWNSPEOPLE, type Townsperson } from "../shared/townspeople";
 import type { RandomInt } from "./character";
 import { MERCHANTS } from "./merchants";
@@ -11,10 +12,10 @@ const J = balance.jobs;
 export const JOB_ITEMS = ["oak-wood", "trout", "stone"] as const;
 export type JobItem = (typeof JOB_ITEMS)[number];
 
-/** NEWS-5: what a job pays: so many times what a shop in town pays for the same items. */
+/** NEWS-5: what a job pays: what a shop in town pays for the same items, and a bonus, to the nearest Peachy. */
 export function jobPay(itemId: JobItem): number {
   const prices = Object.values(MERCHANTS).map((buys) => (buys as Partial<Record<string, number>>)[itemId] ?? 0);
-  return Math.max(...prices) * J.quantity * J.payTimes;
+  return jobPrice(Math.max(...prices));
 }
 
 export interface NewJob {

@@ -83,7 +83,7 @@ export function jobRoutes(randomInt: RandomInt) {
     return c.json(await boardView(c, farmId, today));
   });
 
-  // NEWS-5: the items go, and the Peachies and the heart come, in one write. The first statement marks
+  // NEWS-5: the items go, and the Peachies and part of a heart come, in one write. The first statement marks
   // the job only if it's open and the player has the items; every other one needs that mark, so two
   // taps at once pay once.
   routes.post("/deliveries", async (c) => {
@@ -118,11 +118,11 @@ export function jobRoutes(randomInt: RandomInt) {
         job.itemId,
         job.quantity,
       ),
-      // NEWS-6: one more heart, up to the most there are.
+      // NEWS-6: part of a heart more, up to the most there are. SQLite keeps a fraction in an integer column as it is.
       c.env.DB.prepare(
-        `insert into town_hearts (farm_id, person, hearts) select ?1, ?4, 1 where ${mine}
-         on conflict (farm_id, person) do update set hearts = min(?5, hearts + 1)`,
-      ).bind(farmId, job.id, mark, job.person, balance.jobs.maxHearts),
+        `insert into town_hearts (farm_id, person, hearts) select ?1, ?4, ?6 where ${mine}
+         on conflict (farm_id, person) do update set hearts = min(?5, hearts + ?6)`,
+      ).bind(farmId, job.id, mark, job.person, balance.jobs.maxHearts, balance.jobs.heartsPerJob),
       c.env.DB.prepare("delete from jobs where id = ?1 and done_mark = ?2").bind(job.id, mark),
     ]);
     if (!done!.meta.changes) {

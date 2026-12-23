@@ -29,7 +29,7 @@ describe("NEWS-2, NEWS-3, NEWS-4: the board", () => {
     const p = await player();
     const first = await p.board();
     expect(items(first)).toEqual(["oak-wood", "trout", "stone"]);
-    expect(first.jobs[1]).toMatchObject({ person: "gill", quantity: 10, pay: 100, daysLeft: 7 });
+    expect(first.jobs[1]).toMatchObject({ person: "gill", quantity: 10, pay: 55, daysLeft: 7 });
     expect(Object.keys(first.jobs[0]!).sort()).toEqual(["daysLeft", "id", "itemId", "pay", "person", "quantity"]);
     expect(await p.board()).toEqual(first);
     expect(first.hearts).toHaveLength(10);
@@ -63,7 +63,7 @@ describe("NEWS-2, NEWS-3, NEWS-4: the board", () => {
     await p.setDay(12);
     const after = await p.board();
     expect(after.jobs.map((j) => [j.itemId, j.daysLeft])).toEqual([["oak-wood", 6], ["trout", 7], ["stone", 7]]);
-    expect(after.hearts[0]).toEqual({ person: "gill", hearts: 1 });
+    expect(after.hearts[0]).toEqual({ person: "gill", hearts: 0.25 });
   });
 
   it("needs a character", async () => {
@@ -74,7 +74,7 @@ describe("NEWS-2, NEWS-3, NEWS-4: the board", () => {
 });
 
 describe("NEWS-5: finishing a job", () => {
-  it("takes the items, pays, adds a heart, and costs no energy or time", async () => {
+  it("takes the items, pays, adds a quarter heart, and costs no energy or time", async () => {
     const p = await player({ bag: { trout: 13, gold: 5 } });
     const stats = () => env.DB.prepare("select energy, day_count from characters where farm_id = ?").bind(p.farmId).first();
     const before = await stats();
@@ -82,23 +82,23 @@ describe("NEWS-5: finishing a job", () => {
     const res = await p.give(job.id);
     expect(res.status).toBe(200);
     const body = (await res.json()) as JobDoneResponse;
-    expect(body.goldEarned).toBe(100);
-    expect(body.items).toEqual([{ itemId: "gold", quantity: 105 }, { itemId: "trout", quantity: 3 }]);
+    expect(body.goldEarned).toBe(55);
+    expect(body.items).toEqual([{ itemId: "gold", quantity: 60 }, { itemId: "trout", quantity: 3 }]);
     expect(body.jobs.map((j) => j.id)).not.toContain(job.id);
-    expect(body.hearts[0]).toEqual({ person: "gill", hearts: 1 });
+    expect(body.hearts[0]).toEqual({ person: "gill", hearts: 0.25 });
     expect(await stats()).toEqual(before);
   });
 
   it("the last ones leave no empty stack; the first Peachies makes one", async () => {
     const p = await player({ bag: { "oak-wood": 10 } });
     await p.give((await p.board()).jobs[0]!.id);
-    expect(await p.bagNow()).toEqual({ gold: 40 });
+    expect(await p.bagNow()).toEqual({ gold: 22 });
   });
 
   it("twenty of an item loses only ten", async () => {
     const p = await player({ bag: { stone: 20 } });
     await p.give((await p.board()).jobs[2]!.id);
-    expect(await p.bagNow()).toEqual({ gold: 40, stone: 10 });
+    expect(await p.bagNow()).toEqual({ gold: 22, stone: 10 });
   });
 
   it("two taps at once pay once", async () => {
@@ -106,8 +106,8 @@ describe("NEWS-5: finishing a job", () => {
     const { id } = (await p.board()).jobs[1]!;
     const answers = await Promise.all([p.give(id), p.give(id), p.give(id)]);
     expect(answers.map((r) => r.status).sort()).toEqual([200, 404, 404]);
-    expect(await p.bagNow()).toEqual({ gold: 100, trout: 20 });
-    expect((await p.board()).hearts[0]!.hearts).toBe(1);
+    expect(await p.bagNow()).toEqual({ gold: 55, trout: 20 });
+    expect((await p.board()).hearts[0]!.hearts).toBe(0.25);
   });
 
   it("refusals change nothing", async () => {
@@ -138,7 +138,18 @@ describe("NEWS-6: hearts", () => {
     const p = await player({ bag: { trout: 10 } });
     await env.DB.prepare("insert into town_hearts (farm_id, person, hearts) values (?, 'gill', 10)").bind(p.farmId).run();
     const body = (await (await p.give((await p.board()).jobs[1]!.id)).json()) as JobDoneResponse;
-    expect([body.goldEarned, body.hearts[0]!.hearts]).toEqual([100, 10]);
+    expect([body.goldEarned, body.hearts[0]!.hearts]).toEqual([55, 10]);
+  });
+
+  it("four jobs make a whole one, on top of what was earned before", async () => {
+    const p = await player({ bag: { trout: 100, "oak-wood": 100, stone: 100 } });
+    await env.DB.prepare("insert into town_hearts (farm_id, person, hearts) values (?, 'gill', 3)").bind(p.farmId).run();
+    const seen: number[] = [];
+    for (const day of [0, 1]) {
+      await p.setDay(day);
+      for (const { id } of (await p.board()).jobs) seen.push(((await (await p.give(id)).json()) as JobDoneResponse).hearts[0]!.hearts);
+    }
+    expect(seen).toEqual([3.25, 3.5, 3.75, 4, 4.25, 4.5]);
   });
 
   it("deleting the farm deletes its jobs and hearts", async () => {

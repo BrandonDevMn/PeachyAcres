@@ -1083,6 +1083,7 @@ export interface TownJob {
 /** GET /api/v1/me/jobs: the board (filled on the first call of a game day) and everyone's hearts, in the town's order. */
 export interface JobsResponse {
   jobs: TownJob[];
+  /** In quarters: 2.25 is two and a quarter (NEWS-6). */
   hearts: { person: import("./townspeople").Townsperson; hearts: number }[];
 }
 

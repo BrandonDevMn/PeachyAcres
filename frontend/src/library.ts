@@ -1,4 +1,4 @@
-import { peachies } from "@shared/money";
+import { jobPrice, peachies } from "@shared/money";
 import { balance } from "@shared/balance";
 import { BLESSING_TEXT } from "@shared/blessing-text";
 import { CROPS, WINTURR_ABOUT, cropsFor } from "@shared/crops";
@@ -14,6 +14,7 @@ import { stageName } from "@shared/stages";
 import type { Month, RealMonth, StageSkill } from "@shared/types";
 import { WOODLAND } from "@shared/woodlands";
 import { HONEY_FROM, CATEGORY_NAME, categoryOf, gainText, months, originOf, toolLine } from "./itemInfo";
+import { heartsText } from "./components/Hearts";
 import { fieldIcon, gameIcon, itemIcon, menuIcon, personIcon, skillPicture } from "./icons";
 
 // What Shelf Help's books say, docs/design/library.md. Every number is read from balance.ts (LIB-3),
@@ -412,14 +413,14 @@ export const BOOKS: readonly Book[] = [
         title: "Jobs",
         lines: [
           `Each morning the News Board fills up to ${B.jobs.onBoard} jobs. Each is someone in town asking for ${B.jobs.quantity} Oak Wood, Trout or Stone.`,
-          `A job pays ${B.jobs.payTimes} times what a shop does: ${peachies(B.shops.buys.walter["oak-wood"] * B.jobs.quantity * B.jobs.payTimes)} for wood, ${peachies(B.shops.buys.gill.trout * B.jobs.quantity * B.jobs.payTimes)} for Trout and ${peachies(B.shops.buys.rocky.stone * B.jobs.quantity * B.jobs.payTimes)} for Stone.`,
+          `A job pays ${B.jobs.bonusPercent}% more than a shop does: ${peachies(jobPrice(B.shops.buys.walter["oak-wood"]))} for wood, ${peachies(jobPrice(B.shops.buys.gill.trout))} for Trout and ${peachies(jobPrice(B.shops.buys.rocky.stone))} for Stone.`,
           `A job stays up for ${B.jobs.lastsDays} days. Letting one go costs you nothing.`,
         ],
       },
       {
         title: "Hearts",
         lines: [
-          `Finish a job and you gain a heart with whoever asked, up to ${B.jobs.maxHearts} each. You never lose them.`,
+          `Finish a job and you gain ${heartsText(B.jobs.heartsPerJob)} of a heart with whoever asked, up to ${B.jobs.maxHearts} hearts each. You never lose them.`,
           "Someone with full hearts still asks and still pays. Hearts don't do anything else yet.",
           "See everyone's in Relationships, under You.",
         ],

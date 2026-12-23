@@ -23,17 +23,19 @@ Peachies and hearts, and what changed in the game.
   the first read of the day (no timers), once even if two reads arrive together.
 - **NEWS-4** A job lasts `balance.jobs.lastsDays` game days, counting the day it appears, and shows
   how many are left ("Last day" on the last). An expired job costs nothing and takes no hearts.
-- **NEWS-5** Finishing a job takes the items and pays `balance.jobs.payTimes` what a shop pays for
-  them (`balance.shops.buys`), and adds 1 heart with that person, all in one write: two taps never
+- **NEWS-5** Finishing a job takes the items and pays what a shop pays for them
+  (`balance.shops.buys`) plus `balance.jobs.bonusPercent`, to the nearest Peachy, and adds
+  `balance.jobs.heartsPerJob` of a heart with that person, all in one write: two taps never
   pay twice. It costs no energy and no time. Refusals: too few items, 409 `not_enough`; a job that's
   done or expired, 404. The button says how many you have when that's too few.
 
 ## Hearts
 
-- **NEWS-6** Each townsperson has 0 to `balance.jobs.maxHearts` hearts. They never go down. A job for
+- **NEWS-6** Each townsperson has 0 to `balance.jobs.maxHearts` hearts, counted in quarters. They never go down. A job for
   someone with full hearts still pays Peachies. Hearts do nothing else yet.
+  *Why quarters:* a whole heart a job filled them too fast (the user, 2026-12-23).
 - **NEWS-7** Relationships, a tile in the launcher's You section, lists all 10 townspeople in the
-  town's order: picture, name, place and a row of hearts, filled and empty.
+  town's order: picture, name, place and a row of hearts: filled, part filled from the left, and empty.
 
 ## Updates
 

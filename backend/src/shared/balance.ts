@@ -314,18 +314,20 @@ export const balance = {
     /** The most one gift can be. */
     maxGift: 9999,
   },
-  /** docs/design/news-board.md. All the user's (2026-12-22). */
+  /** docs/design/news-board.md. All the user's. */
   jobs: {
     /** Jobs on the board once it's filled each game day. */
     onBoard: 3,
     /** How many of the item each job asks for. */
     quantity: 10,
-    /** A job pays this many times what a shop pays for the same items. */
-    payTimes: 2,
+    /** Percent a job pays on top of what a shop pays for the same items. The user's (2026-12-23). */
+    bonusPercent: 10,
     /** Game days a job stays up, counting the day it appears. */
     lastsDays: 7,
-    /** The most hearts with each townsperson; each job adds one. */
+    /** The most hearts with each townsperson. */
     maxHearts: 10,
+    /** What each job adds. The user's (2026-12-23). */
+    heartsPerJob: 0.25,
   },
   /** docs/design/guilds.md */
   guilds: {

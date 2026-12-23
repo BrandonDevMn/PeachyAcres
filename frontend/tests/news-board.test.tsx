@@ -4,6 +4,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import App from "../src/App";
+import Hearts, { heartsText } from "../src/components/Hearts";
 import { NewsBoardScreen } from "../src/components/NewsBoardScreen";
 import RelationshipsScreen from "../src/components/RelationshipsScreen";
 import { BOOKS } from "../src/library";
@@ -16,7 +17,7 @@ import { openPlace, openTab } from "./helpers/nav";
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
 const job = (id: string, person: string, itemId: string, pay: number, daysLeft: number) => ({ id, person, itemId, quantity: 10, pay, daysLeft });
-const JOBS = [job("a", "lola", "oak-wood", 40, 1), job("b", "gill", "trout", 100, 7), job("c", "gill", "stone", 40, 6)];
+const JOBS = [job("a", "lola", "oak-wood", 22, 1), job("b", "gill", "trout", 55, 7), job("c", "gill", "stone", 22, 6)];
 
 function server({ jobs = JOBS, trout = 13, hearts = {} as Record<string, number>, answer = "done" as "done" | "gone" | "down", jobsDown = false } = {}) {
   const s = { jobs, items: [{ itemId: "gold", quantity: 5 }, { itemId: "trout", quantity: trout }, { itemId: "oak-wood", quantity: 4 }], posts: [] as unknown[], hold: null as Promise<void> | null };
@@ -38,7 +39,7 @@ function server({ jobs = JOBS, trout = 13, hearts = {} as Record<string, number>
       if (answer === "down") return new Response("", { status: 500 });
       s.jobs = s.jobs.filter((j) => j !== done);
       if (answer === "gone") return Response.json({ error: { code: "not_found", message: "x" } }, { status: 404 });
-      hearts[done.person] = Math.min(10, (hearts[done.person] ?? 0) + 1);
+      hearts[done.person] = Math.min(10, (hearts[done.person] ?? 0) + 0.25);
       s.items = [{ itemId: "gold", quantity: 5 + done.pay }, { itemId: "trout", quantity: 3 }];
       return Response.json({ ...view(), goldEarned: done.pay, items: s.items });
     }
@@ -89,23 +90,23 @@ describe("NEWS-2, NEWS-4, NEWS-5: the Jobs tab", () => {
     server();
     render(<NewsBoardScreen onOffline={() => {}} />);
     const [lola, gill, stone] = await rows();
-    expect(lola).toHaveTextContent("Lola StakesNeeds 10 Oak WoodLast day40 Peachies1 heart");
+    expect(lola).toHaveTextContent("Lola StakesNeeds 10 Oak WoodLast day22 Peachies¼ heart");
     expect(lola!.querySelector("img")!.getAttribute("src")).toBe("/icons/person-lola.png");
     expect(within(lola!).getByRole("button", { name: "You have 4 of 10 Oak Wood" })).toBeDisabled();
-    expect(gill).toHaveTextContent("Gill NetterNeeds 10 Trout7 days left100 Peachies");
+    expect(gill).toHaveTextContent("Gill NetterNeeds 10 Trout7 days left55 Peachies¼ heart");
     expect(within(gill!).getByRole("button", { name: "Give Gill Netter 10 Trout" })).toBeEnabled();
     expect(within(stone!).getByRole("button", { name: "You have 0 of 10 Stone" })).toBeDisabled();
   });
 
-  it("finishing one: Peachies and a heart in toasts, the Bag follows, the job goes", async () => {
+  it("finishing one: Peachies and a quarter heart in toasts, the Bag follows, the job goes", async () => {
     const s = server();
     const onToast = vi.fn();
     const onItems = vi.fn();
     render(<NewsBoardScreen onOffline={() => {}} onToast={onToast} onItems={onItems} />);
     await userEvent.click(await screen.findByRole("button", { name: "Give Gill Netter 10 Trout" }));
     await waitFor(() => expect(onToast.mock.calls.map(([t]) => t)).toEqual([
-      { icon: "/icons/item-gold.png", text: "+100 Peachies" },
-      { icon: "/icons/game-heart-full.png", text: "+1 heart with Gill Netter" },
+      { icon: "/icons/item-gold.png", text: "+55 Peachies" },
+      { icon: "/icons/game-heart-full.png", text: "+¼ heart with Gill Netter" },
     ]));
     expect(onItems).toHaveBeenLastCalledWith(s.items);
     expect(s.posts).toEqual(["b"]);
@@ -116,7 +117,7 @@ describe("NEWS-2, NEWS-4, NEWS-5: the Jobs tab", () => {
     server({ jobs: [JOBS[1]!], hearts: { gill: 10 } });
     const onToast = vi.fn();
     render(<NewsBoardScreen onOffline={() => {}} onToast={onToast} />);
-    expect((await rows())[0]).not.toHaveTextContent("1 heart");
+    expect((await rows())[0]).not.toHaveTextContent("heart");
     await userEvent.click(await screen.findByRole("button", { name: "Give Gill Netter 10 Trout" }));
     expect(await screen.findByText("No jobs left today. New ones go up after you sleep.")).toBeInTheDocument();
     expect(onToast).toHaveBeenCalledTimes(1);
@@ -152,6 +153,16 @@ describe("NEWS-7: Relationships", () => {
     expect(pictures.filter((p) => p === "/icons/game-heart-full.png")).toHaveLength(3);
     expect(pictures.filter((p) => p === "/icons/game-heart-empty.png")).toHaveLength(balance.jobs.maxHearts - 3);
     expect(within(people[9]!).getByRole("img", { name: "10 of 10 hearts" })).toBeInTheDocument();
+  });
+
+  it("NEWS-6: quarters fill a heart from the left, and are read as fractions", () => {
+    expect([0, 0.25, 0.5, 2.75, 10].map(heartsText)).toEqual(["0", "¼", "½", "2¾", "10"]);
+    render(<Hearts count={2.75} />);
+    const row = screen.getByRole("img", { name: "2¾ of 10 hearts" });
+    const part = row.querySelector<HTMLImageElement>("[data-fill]")!;
+    expect([part.dataset.fill, part.style.clipPath]).toEqual(["0.75", "inset(0px 28.125% 0px 0px)"]);
+    expect(row.querySelectorAll("[data-fill]")).toHaveLength(1);
+    expect([...row.querySelectorAll("img:not([data-fill])")].filter((i) => i.getAttribute("src")!.includes("full"))).toHaveLength(2);
   });
 
   it("can't load: the offline screen", async () => {
@@ -190,6 +201,6 @@ describe("LIB-2, LIB-3: the Jobs and hearts book", () => {
   it("comes after the town goal, with the real numbers", () => {
     const ids = BOOKS.map((b) => b.id);
     expect(ids[ids.indexOf("jobs") - 1]).toBe("community");
-    expect(BOOKS.find((b) => b.id === "jobs")!.sections.flatMap((s) => s.lines).join(" ")).toContain("pays 2 times what a shop does: 40 Peachies for wood, 100 Peachies for Trout and 40 Peachies for Stone");
+    expect(BOOKS.find((b) => b.id === "jobs")!.sections.flatMap((s) => s.lines).join(" ")).toContain("pays 10% more than a shop does: 22 Peachies for wood, 55 Peachies for Trout and 22 Peachies for Stone");
   });
 });
