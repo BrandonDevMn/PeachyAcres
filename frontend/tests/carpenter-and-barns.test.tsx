@@ -231,12 +231,24 @@ describe("CRAFT-1, TOWN-2, TOWNUI-7: Walter's workbench and lumber yard", () => 
 });
 
 describe("ANIMAL-3 ANIMAL-9 ANIMALUI-4 ANIMALUI-5 ANIMALUI-6 ANIMALUI-7 ANIMALUI-11 ANIMALUI-12 ANIMALUI-13 ANIMALUI-14: barns on the farm", () => {
-  it("no barns yet: the Barns tile says so", async () => {
-    server();
+  it("SHELL-17: no Barns or Creamery tile until Walter builds one, and then at once", async () => {
+    forgetKnown();
+    server({ items: ENOUGH });
     render(<App />);
     await screen.findByRole("heading", { name: "Welcome" });
-    await openPlace("Barns");
-    expect(await screen.findByText("No barns yet.")).toBeInTheDocument();
+    await openPlace("Nailed It, Carpenter");
+    const build = async (name: string) => {
+      await userEvent.click(await screen.findByRole("button", { name: `Build ${name}` }));
+      await userEvent.click(within(screen.getByRole("dialog", { name: `Build ${name}?` })).getByRole("button", { name: "Build" }));
+    };
+    const tile = (name: string) => within(screen.getByTestId("launcher")).queryByRole("button", { name, hidden: true });
+    await screen.findByRole("button", { name: "Build Barn 1" });
+    expect([tile("Barns"), tile("Creamery")]).toEqual([null, null]);
+    await build("Creamery 1");
+    await waitFor(() => expect(tile("Creamery")).toBeInTheDocument());
+    expect(tile("Barns")).toBeNull();
+    await build("Barn 1");
+    await waitFor(() => expect(tile("Barns")).toBeInTheDocument());
   });
 
   it("ANIMALUI-1 ANIMALUI-2 ANIMALUI-3 ANIMALUI-8: expands every barn, its stalls, and trough on one page", async () => {

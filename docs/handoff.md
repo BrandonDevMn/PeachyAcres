@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-22 (after change 103). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-22 (after change 104). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -93,12 +93,16 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   (`routes/overnight.ts`, `MachinesScreen.tsx`). Thistle grows in every season but Winter; Milk can be drunk. Honey has no
   source yet, so nobody can make Yogurt (CREAM-7, the user's choice). The user kept the thistle pictures as they
   came, soil included.
+- Change 104 shipped: the launcher's Your farm shows only the buildings a player has (SHELL-17). No API or migration change.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
+- **From change 104** (2026-12-22): a new farmer's launcher (five tiles under Your farm), and again after building something.
+- **The strip under the footer** measured about 96 points on the user's 2026-12-22 screenshot, with no cream below
+  the footer row; FE-9 and issue 001 say 62, with cream through the home indicator (SHELL-13). Asked whether it's new.
 - **From change 103** (2026-12-22): screenshots of the Creamery with one working and one ready, "What do you want to
   load?", a thistle growing and ripe, Milk and Cheese open in the Bag, and Daisy's Sell tab.
 - **Where does Honey come from?** (change 103).

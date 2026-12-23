@@ -6,6 +6,7 @@ import { DOGS_SAY } from "../dogs";
 import { CREAMERY_BUILT, KITCHEN_BUILT, SMELTER_BUILT, WALTER_SAYS, WALTER_WALL, WORKBENCH_BUILT } from "../carpenter";
 import { itemIcon, menuIcon } from "../icons";
 import { remember } from "../known";
+import { BARNS, COOPS } from "./BarnsScreen";
 import ConfirmDialog from "./ConfirmDialog";
 import MerchantScreen, { type ShopDesk } from "./MerchantScreen";
 import type { Toast } from "./Toasts";
@@ -21,7 +22,7 @@ const THREE: readonly CostItem[] = ["oak-wood", "stone", "gold"];
 /** What a cost asks for, in that order. */
 const idsOf = (cost: Cost) => THREE.filter((id) => cost[id]);
 
-/** The things Walter builds, from some of the same three things. */
+/** The things Walter builds, from some of the same three things. What each read says is remembered, so the launcher shows a new one at once (SHELL-17). */
 const BUILDS: readonly {
   Single: string;
   /** Built once and never again, so it has no number (CRAFT-1). */
@@ -38,10 +39,10 @@ const BUILDS: readonly {
   { Single: "Kitchen", once: true, about: "Cook food that gives health and energy", icon: menuIcon("kitchen"), built: KITCHEN_BUILT, read: async () => { const k = remember("kitchen", await getKitchen()); return { owned: k.built ? 1 : 0, next: k.cost }; }, build: buildKitchen },
   { Single: "Smelter", about: "Turns ore into ingots, or wood into Coal, overnight", icon: menuIcon("smelters"), built: SMELTER_BUILT, read: async () => { const s = remember("smelters", await getSmelters()); return { owned: s.smelters.length, next: s.nextCost }; }, build: buildSmelter },
   { Single: "Creamery", about: "Turns Milk into Mayonnaise, Cheese or Yogurt, overnight", icon: menuIcon("creamery"), built: CREAMERY_BUILT, read: async () => { const c = remember("creameries", await getCreameries()); return { owned: c.creameries.length, next: c.nextCost }; }, build: buildCreamery },
-  { Single: "Barn", about: "4 stalls and a feeding trough", icon: menuIcon("barns"), read: async () => { const b: BarnsResponse = await getBarns(); return { owned: b.barns.length, next: b.nextCost }; }, build: buildBarn },
-  { Single: "Coop", about: "4 nest boxes and a feeding trough", icon: menuIcon("coops"), read: async () => { const c: CoopsResponse = await getCoops(); return { owned: c.coops.length, next: c.nextCost }; }, build: buildCoop },
+  { Single: "Barn", about: "4 stalls and a feeding trough", icon: menuIcon("barns"), read: async () => { const b: BarnsResponse = await getBarns(); BARNS.normalize(b); return { owned: b.barns.length, next: b.nextCost }; }, build: buildBarn },
+  { Single: "Coop", about: "4 nest boxes and a feeding trough", icon: menuIcon("coops"), read: async () => { const c: CoopsResponse = await getCoops(); COOPS.normalize(c); return { owned: c.coops.length, next: c.nextCost }; }, build: buildCoop },
   // docs/design/dogs.md: Walter's words are the user's.
-  { Single: "Kennel", about: "4 dogs and a feeding trough", says: DOGS_SAY.walterShop, icon: menuIcon("kennels"), built: DOGS_SAY.walterBuilt, read: async () => { const d = await getDogs(); return { owned: d.kennels.length, next: d.nextCost }; }, build: buildKennel },
+  { Single: "Kennel", about: "4 dogs and a feeding trough", says: DOGS_SAY.walterShop, icon: menuIcon("kennels"), built: DOGS_SAY.walterBuilt, read: async () => { const d = remember("dogs", await getDogs()); return { owned: d.kennels.length, next: d.nextCost }; }, build: buildKennel },
 ];
 interface Owned {
   owned: number;

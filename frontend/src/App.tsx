@@ -17,6 +17,7 @@ import { APP_ICON, BACK_TO, PAGES, barnMenu, coopMenu, farmMenu, plotMenu, pondM
 import { pondFor } from "@shared/ponds";
 import { itemIcon, FARM_BANNERS, TOWN_BANNERS, characterIcon, enemyIcon, farmIcon, fieldIcon, menuIcon, sceneSrc } from "./icons";
 import { forgetKnown, known, remember } from "./known";
+import { cantTell, useBuilt } from "./built";
 import { shareGame } from "./share";
 import ActivityScreen from "./components/ActivityScreen";
 import BattleScreen, { ENEMY_NAMES } from "./components/BattleScreen";
@@ -122,6 +123,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   const [barn, setBarn] = useState(1);
   const [coop, setCoop] = useState(1);
   // docs/ux/farm.md FARMUI-1: the farm page's stats, read when the game opens and on the farm page.
+  const isBuilt = useBuilt(); // SHELL-17
   const [farmStats, setFarmStats] = useState<FarmStats>({});
   // docs/design/admin.md: admins see the Admin panel; the player it has open.
   const [isAdmin, setIsAdmin] = useState(false);
@@ -374,17 +376,17 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         .then((m) => Array.isArray(m?.letters) && remember("mail", m.letters))
         .catch(() => {});
       getWorkbench()
-        .then((w) => Array.isArray(w?.recipes) && remember("workbench", w))
-        .catch(() => {});
+        .then((w) => (Array.isArray(w?.recipes) ? remember("workbench", w) : cantTell("workbench")))
+        .catch(() => cantTell("workbench"));
       getKitchen()
-        .then((k) => Array.isArray(k?.recipes) && remember("kitchen", k))
-        .catch(() => {});
+        .then((k) => (Array.isArray(k?.recipes) ? remember("kitchen", k) : cantTell("kitchen")))
+        .catch(() => cantTell("kitchen"));
       getSmelters()
-        .then((s) => Array.isArray(s?.smelters) && remember("smelters", s))
-        .catch(() => {});
+        .then((s) => (Array.isArray(s?.smelters) ? remember("smelters", s) : cantTell("smelters")))
+        .catch(() => cantTell("smelters"));
       getCreameries()
-        .then((c) => Array.isArray(c?.creameries) && remember("creameries", c))
-        .catch(() => {});
+        .then((c) => (Array.isArray(c?.creameries) ? remember("creameries", c) : cantTell("creameries")))
+        .catch(() => cantTell("creameries"));
       // The News Board and Relationships (docs/design/news-board.md).
       getJobs()
         .then((b) => Array.isArray(b?.jobs) && Array.isArray(b.hearts) && remember("jobs", b))
@@ -402,18 +404,19 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       })
       .catch(() => {});
     getBarns()
-      .then((b) => Array.isArray(b?.barns) && BARNS.normalize(b) && set({ barns: b.barns.length, cows: b.barns.reduce((n, x) => n + x.stalls.filter(Boolean).length, 0) }))
-      .catch(() => {});
+      .then((b) => (Array.isArray(b?.barns) ? BARNS.normalize(b) && set({ barns: b.barns.length, cows: b.barns.reduce((n, x) => n + x.stalls.filter(Boolean).length, 0) }) : cantTell("barns")))
+      .catch(() => cantTell("barns"));
     getCoops()
-      .then((c) => Array.isArray(c?.coops) && COOPS.normalize(c) && set({ coops: c.coops.length, chickens: c.coops.reduce((n, x) => n + x.nests.filter(Boolean).length, 0) }))
-      .catch(() => {});
+      .then((c) => (Array.isArray(c?.coops) ? COOPS.normalize(c) && set({ coops: c.coops.length, chickens: c.coops.reduce((n, x) => n + x.nests.filter(Boolean).length, 0) }) : cantTell("coops")))
+      .catch(() => cantTell("coops"));
     getDogs()
       .then((d) => {
-        if (cancelled || !Array.isArray(d?.kennels)) return;
+        if (cancelled) return;
+        if (!Array.isArray(d?.kennels)) return cantTell("dogs");
         const dogs = remember("dogs", d).kennels.flatMap((k) => k.dogs.filter((x) => x !== null));
         set({ dogs: dogs.length });
       })
-      .catch(() => {});
+      .catch(() => cantTell("dogs"));
     return () => {
       cancelled = true;
     };
@@ -486,13 +489,18 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       tiles: [
         { id: "farm", label: farm?.name ?? "Your farm", ariaLabel: "Farm", iconSrc: farmIcon(farm?.iconId ?? "cottage"), onClick: () => jump("farm") },
         { id: "plots", label: "Plots", iconSrc: fieldIcon("soil"), onClick: () => jump("plots") },
-        { id: "barns", label: "Barns", iconSrc: menuIcon("barns"), onClick: () => jump("barns") },
-        { id: "coops", label: "Coops", iconSrc: menuIcon("coops"), onClick: () => jump("coops") },
-        { id: "dogs", label: "Kennels", iconSrc: menuIcon("kennels"), onClick: () => jump("dogs") },
-        { id: "workbench", label: "Workbench", iconSrc: menuIcon("workbench"), onClick: () => jump("workbench") }, // docs/ux/workbench.md
-        { id: "kitchen", label: "Kitchen", iconSrc: menuIcon("kitchen"), onClick: () => jump("kitchen") },
-        { id: "smelters", label: "Smelters", iconSrc: menuIcon("smelters"), onClick: () => jump("smelters") }, // docs/ux/smelters.md
-        { id: "creamery", label: "Creamery", iconSrc: menuIcon("creamery"), onClick: () => jump("creamery") }, // docs/ux/creameries.md
+        // SHELL-17: only what Walter has built.
+        ...(
+          [
+            { building: "barns", id: "barns", label: "Barns", iconSrc: menuIcon("barns"), onClick: () => jump("barns") },
+            { building: "coops", id: "coops", label: "Coops", iconSrc: menuIcon("coops"), onClick: () => jump("coops") },
+            { building: "dogs", id: "dogs", label: "Kennels", iconSrc: menuIcon("kennels"), onClick: () => jump("dogs") },
+            { building: "workbench", id: "workbench", label: "Workbench", iconSrc: menuIcon("workbench"), onClick: () => jump("workbench") }, // docs/ux/workbench.md
+            { building: "kitchen", id: "kitchen", label: "Kitchen", iconSrc: menuIcon("kitchen"), onClick: () => jump("kitchen") },
+            { building: "smelters", id: "smelters", label: "Smelters", iconSrc: menuIcon("smelters"), onClick: () => jump("smelters") }, // docs/ux/smelters.md
+            { building: "creameries", id: "creamery", label: "Creamery", iconSrc: menuIcon("creamery"), onClick: () => jump("creamery") }, // docs/ux/creameries.md
+          ] as const
+        ).filter((t) => isBuilt(t.building)),
         { id: "sleep", label: "Sleep", iconSrc: menuIcon("sleep"), onClick: openSleep },
         { id: "mail", label: "Mail", iconSrc: menuIcon("mailbox"), onClick: () => jump("mailbox") },
         { id: "calendar", label: "Calendar", iconSrc: menuIcon("calendar"), onClick: () => jump("calendar") }, // docs/ux/calendar.md

@@ -53,7 +53,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   - **Activities:** Go fishing, Go mining, Go foraging (each opens this season's place);
   - **Your farm:** Farm, Plots, Barns, Coops, Kennels (the Dogs page), Workbench (CRAFTUI-1), Kitchen (CRAFTUI-6),
     Smelters (SMELTUI-1), Creamery (CREAMUI-1), Sleep (its own page, SLEEPUI-1), Mail,
-    Calendar (CAL-1);
+    Calendar (CAL-1). Barns to Creamery each show only once built (SHELL-17);
   - **Town:** the places in the town's order (TOWN-1), then the News Board;
   - **You:** Profile, Relationships (NEWS-7), Settings, Bag, Share (ACCOUNT-15; it opens no page),
     Welcome;
@@ -61,8 +61,13 @@ Easy to play one-handed: open the launcher, tap a place, act.
   Town tiles show each place's storefront (`shop-<person>`). The others reuse a picture: this season's place for the activities, the farm's own
   picture for Farm, the soil for Plots, the
   peach app icon for Welcome. It stays drawn while closed (hidden and out of reach) so its
-  pictures are ready. Tiles show no badges or counts. With none built yet, Barns, Coops and Kennels
-  say so: "No barns yet.", "No coops yet.", "No kennels yet."
+  pictures are ready. Tiles show no badges or counts.
+- **SHELL-17** Barns, Coops, Kennels, Workbench, Kitchen, Smelters and Creamery each have a tile once the player has at least
+  one, empty or not, and as soon as Walter has built it, with no restart (`built.ts`). Before the game knows, there's
+  no tile; if it can't find out, the tile shows, so nobody loses the way to their own barn, and a page with
+  nothing on it says so ("No barns yet.").
+  *Why nothing in the launcher says what's missing:* players find out from Walter at Nailed It, who lists
+  everything he builds (the user's choice, 2026-12-22).
 - **SHELL-15** The empty launcher (`empty-launcher` in `PAGES`) is where the game opens. Its title
   and its tile read "Welcome"; it says "Welcome" and has an arrow pointing down at the launcher
   button. It has no Back.

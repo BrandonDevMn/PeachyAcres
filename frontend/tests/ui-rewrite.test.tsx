@@ -1,11 +1,12 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Battle, FieldSlot } from "@shared/types";
 import { plotsOf } from "./helpers/fakePlots";
 import App, { farmStatLines } from "../src/App";
 import AppShell, { shortDate } from "../src/components/AppShell";
 import MenuItemRow from "../src/components/MenuItemRow";
+import { forgetKnown } from "../src/known";
 import { PAGES } from "../src/menus";
 import { openPlace } from "./helpers/nav";
 import { fakeKennels } from "./helpers/fakeKennels";
@@ -20,10 +21,15 @@ const field = (...slots: FieldSlot[]) => Array.from({ length: 10 }, (_, i) => sl
 const COW = { id: "c1", name: "Moo", fed: false, done: false };
 const DOG = { id: "d1", name: "Biscuit", coat: "blenheim" as const, wentToday: false, fed: false, trough: 0 as const };
 
-function server({ admin = false, battle = null as Battle | null, slots = field(), month = "sprong", barns = 0, coops = 0, kennels = 0, db = true } = {}) {
+function server({ admin = false, battle = null as Battle | null, slots = field(), month = "sprong", barns = 0, coops = 0, kennels = 0, crafts = 0, failFirst = false, db = true } = {}) {
+  const failed = new Set<string>();
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string) => {
+      if (failFirst && /\/(barns|coops|dogs)$/.test(url) && !failed.has(url)) {
+        failed.add(url);
+        throw new Error("down");
+      }
       if (url === "/api/v1/me") return Response.json({ signedIn: true, admin });
       if (url === "/api/v1/me/character")
         return Response.json({
@@ -46,11 +52,15 @@ function server({ admin = false, battle = null as Battle | null, slots = field()
         return Response.json({ barns: Array.from({ length: barns }, (_, i) => ({ barn: i + 1, stalls: [COW, COW, null, null], trough: 0 })), nextCost: {} });
       if (url === "/api/v1/me/coops") return Response.json({ coops: Array.from({ length: coops }, (_, i) => ({ coop: i + 1, nests: [COW, null, null, null], trough: 0 })), nextCost: {} });
       if (url === "/api/v1/me/dogs") return Response.json(fakeKennels(Array.from({ length: kennels * 4 }, (_, i) => (i === 0 ? DOG : null))));
+      if (/\/(workbench|kitchen)$/.test(url)) return Response.json({ built: crafts > 0, cost: {}, recipes: [] });
+      if (url === "/api/v1/me/smelters") return Response.json({ smelters: Array.from({ length: crafts }, (_, i) => ({ smelter: i + 1, ore: null, ready: false })), nextCost: {} });
+      if (url === "/api/v1/me/creameries") return Response.json({ creameries: Array.from({ length: crafts }, (_, i) => ({ creamery: i + 1, making: null, ready: false })), nextCost: {} });
       throw new Error(`unexpected ${url}`);
     }),
   );
 }
 
+beforeEach(() => forgetKnown());
 afterEach(() => vi.unstubAllGlobals());
 
 const bar = () => screen.getByRole("banner");
@@ -163,8 +173,9 @@ describe("SHELL-4: the footer", () => {
 
 describe("SHELL-14: the launcher", () => {
   it("five sections of tiles, 3 per row, in order", async () => {
-    await atStart();
+    await atStart({ barns: 1, coops: 1, kennels: 1, crafts: 1 });
     await userEvent.click(openButton());
+    await waitFor(() => expect(within(launcher()).getByRole("region", { name: "Your farm" }).querySelectorAll("button")).toHaveLength(12));
     const l = launcher();
     expect(within(l).getAllByRole("heading").map((h) => h.textContent)).toEqual(["Activities", "Your farm", "Town", "You", "Miscellaneous"]);
     const tiles = (name: string) => within(within(l).getByRole("region", { name })).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
@@ -236,7 +247,7 @@ describe("SHELL-14: the launcher", () => {
     ["Dice", "Dice"],
     ["Life Counter", "Life Counter"],
   ])("%s opens %s, with no Back", async (tile, title) => {
-    await atStart();
+    await atStart({ barns: 1, coops: 1, kennels: 1 });
     await openPlace(tile);
     expect(within(bar()).getByRole("heading", { name: title })).toBeInTheDocument();
     expect(within(bar()).queryByRole("button", { name: /Back/ })).not.toBeInTheDocument();
@@ -278,14 +289,36 @@ describe("SHELL-14: the launcher", () => {
     expect(l.className).toContain("pointer-events-none");
   });
 
-  it("with no barns, coops or kennels, those pages say so", async () => {
-    await atStart();
+  it("SHELL-17: when it can't find out, the tiles show; with none after all, those pages say so", async () => {
+    await atStart({ failFirst: true });
     await openPlace("Barns");
     expect(await screen.findByText("No barns yet.")).toBeInTheDocument();
     await openPlace("Coops");
     expect(await screen.findByText("No coops yet.")).toBeInTheDocument();
     await openPlace("Kennels");
     expect(await screen.findByText("No kennels yet.")).toBeInTheDocument();
+  });
+});
+
+describe("SHELL-17: only what Walter has built", () => {
+  const farmTiles = () => within(within(launcher()).getByRole("region", { name: "Your farm" })).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
+  const settled = async () => {
+    for (const path of ["barns", "coops", "dogs", "workbench", "kitchen", "smelters", "creameries"]) await waitFor(() => expect(fetch).toHaveBeenCalledWith(`/api/v1/me/${path}`, expect.anything()));
+    await act(async () => void (await new Promise((r) => setTimeout(r, 20))));
+  };
+
+  it("a new player sees five tiles", async () => {
+    await atStart();
+    await userEvent.click(openButton());
+    await settled();
+    expect(farmTiles()).toEqual(["Farm", "Plots", "Sleep", "Mail", "Calendar"]);
+  });
+
+  it("each building shows by itself, in its place", async () => {
+    await atStart({ coops: 1, crafts: 1 });
+    await userEvent.click(openButton());
+    await settled();
+    expect(farmTiles()).toEqual(["Farm", "Plots", "Coops", "Workbench", "Kitchen", "Smelters", "Creamery", "Sleep", "Mail", "Calendar"]);
   });
 });
 
