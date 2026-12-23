@@ -14,10 +14,8 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
 - **SKILL-2** Every try the server accepts earns `balance.skills.xpPerTry` XP, whether or not it
   works: each cast, swing and forage; each crop watered (Water all counts each crop; planting and
   harvesting earn none); each animal milked or collected from; each Attack and each Run. A refused
-  try earns nothing. A gather that starts a battle still earns its XP. The XP is added in the same
+  try earns nothing. The XP is added in the same
   write as the action, so two taps at once count once each.
-  *Why the battle case:* the try and its energy counted (Claude's call while building; the user
-  can change it).
 - **SKILL-3** Going from level L to L + 1 takes L × `balance.skills.xpPerLevel` XP. There is no top
   level.
 - **SKILL-4** A skill's success chance is `balance.skills.baseChance` + its level, in percent, never
@@ -26,14 +24,15 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
   harvest (Farming, FARM).
 - **SKILL-5** A blessed month adds its points on top of the skill's chance (TIME-8): March fishing
   at level 3 is base + 3 + the bonus.
-- **SKILL-10** Every tool comes in five tiers: Wooden, Stone, Iron, Gold, Diamond (`shared/tools.ts`).
+- **SKILL-10** Every tool comes in ten tiers: Wooden, Stone, Copper, Iron, Gold, Diamond, Darksteel, Mythreal, Adamantine,
+  Necronium (`shared/tools.ts`; the user's order and spelling).
   Each tier above Wooden adds `balance.skills.toolBonusPerTier` points to its skill's chance, on top
   of the level and any blessing, up to the same maximum. The one in use counts (SKILL-13):
   Fishing pole, Pickaxe and Axe for finds; Watering can for abundant harvests; Milk pail for milk,
   eggs and dog finds; Sword for Run.
 - **SKILL-11** Each tool has its own durability, starting at `balance.skills.toolDurability` for its
   tier. Every try the server accepts takes 1 from the tool in use, whether or not it works: a cast,
-  swing or forage (one that starts a battle too), each crop watered or harvested, each animal milked
+  swing or forage, each crop watered or harvested, each animal milked
   or gathered from, each dog sent, each Attack and each Run. A refused try takes nothing. It is saved
   in the same write as the action, so two at once never take a tool below 0.
 - **SKILL-12** At 0 the tool breaks and is gone, after its last use counts in full. A toast says "Your
@@ -47,8 +46,7 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
   *How it's stored:* the Bag's stack is the count; `tools` has a row for each one that has been used,
   and one with no row is new. `tool_picks` says which is in use (`routes/tools.ts`).
 
-Skills don't change what a find is (the seasonal rolls), the d20 for a battle, Attack damage,
-energy costs or prices. A higher level does mean fewer failed checks, so fewer battles. (SKILL-6 is retired.)
+Skills don't change what a find is, Attack damage, energy costs or prices. (SKILL-6 is retired.)
 
 ## Where it shows
 

@@ -1,6 +1,6 @@
 import { foodInfo, isDrink } from "@shared/food";
 import { type ItemId, type InventoryItem, itemName } from "@shared/items";
-import { toolInfo } from "@shared/tools";
+import { TOOL_TIERS, tierWord, toolInfo } from "@shared/tools";
 import type { PlayerStats, RecipeView, WorkbenchResponse } from "@shared/types";
 import { useEffect, useRef, useState } from "react";
 import { cookItem, craftItem, getInventory, getKitchen, getWorkbench } from "../api";
@@ -40,9 +40,8 @@ const have = (items: readonly InventoryItem[], id: string) => items.find((i) => 
 const oneOf = (id: ItemId) => (foodInfo(id) ? itemName(id) : `${/^[AEIOU]/.test(itemName(id)) ? "an" : "a"} ${itemName(id)}`);
 
 /** CRAFTUI-2: the recipes under their tier's heading; food has none. */
-const TIERS = { stone: "Stone tools", iron: "Iron tools", gold: "Gold tools" } as const;
 const groupsOf = (recipes: readonly RecipeView[]) => {
-  const groups = Object.entries(TIERS).map(([tier, title]) => ({ title, recipes: recipes.filter((r) => toolInfo(r.itemId)?.tier === tier) }));
+  const groups = TOOL_TIERS.map((tier) => ({ title: `${tierWord(tier)} tools`, recipes: recipes.filter((r) => toolInfo(r.itemId)?.tier === tier) }));
   return [...groups, { title: "Recipes", recipes: recipes.filter((r) => !toolInfo(r.itemId)) }].filter((g) => g.recipes.length > 0);
 };
 

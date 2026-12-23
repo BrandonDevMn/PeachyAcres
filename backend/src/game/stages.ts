@@ -1,24 +1,15 @@
 import { balance } from "../shared/balance";
+import { stageAt, stageNumber } from "../shared/stages";
 import type { StageAt, StageGain, StageSkill, StageView } from "../shared/types";
 
 // Gathering stages, docs/design/stages.md. Pure: no I/O.
 
 export const STAGE_SKILLS: readonly StageSkill[] = ["fishing", "mining", "foraging"];
 
-/** STAGE-4: which season a day falls in, counted from the farm's first; it never repeats. */
-export const seasonOf = (dayCount: number): number => Math.floor(Math.max(0, dayCount) / balance.time.daysPerMonth);
-
-/** STAGE-1, STAGE-2: where this many catches this season put you. */
+/** STAGE-1, STAGE-2: where this many catches have put you. */
 export function stageView(skill: StageSkill, catches: number): StageView {
-  const { catchesPerStage, stagesPerWorld } = balance.stages;
-  const cleared = Math.floor(catches / catchesPerStage);
-  return {
-    skill,
-    world: Math.floor(cleared / stagesPerWorld) + 1,
-    stage: (cleared % stagesPerWorld) + 1,
-    catches: catches % catchesPerStage,
-    needed: catchesPerStage,
-  };
+  const { catchesPerStage } = balance.stages;
+  return { skill, ...stageAt(Math.floor(catches / catchesPerStage) + 1), catches: catches % catchesPerStage, needed: catchesPerStage };
 }
 
 /** The stage after a catch, and whether that catch cleared one. */
@@ -33,4 +24,4 @@ export function stageAtOf(value: unknown): StageAt | null {
 }
 
 /** Whether `a` comes before (below 0), is (0) or comes after (above 0) `b`. */
-export const compareStages = (a: StageAt, b: StageAt): number => a.world - b.world || a.stage - b.stage;
+export const compareStages = (a: StageAt, b: StageAt): number => stageNumber(a) - stageNumber(b);

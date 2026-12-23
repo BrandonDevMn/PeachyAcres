@@ -60,7 +60,7 @@ describe("TODO-3, TODO-7: the rows and their order", () => {
 
   it("nothing to do leaves fishing, mining and foraging", () => {
     expect(ids({})).toEqual(GATHERS);
-    expect(row("pond", {})).toMatchObject({ title: "Fish at Puddlewick Pond", detail: "8 energy a go", go: "pond" });
+    expect(row("pond", {})).toMatchObject({ title: "Fish at Puddlewick Pond", detail: "10 energy a go", go: "pond" });
   });
 
   it("nothing known yet makes nothing up", () => {

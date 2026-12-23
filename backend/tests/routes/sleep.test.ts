@@ -79,12 +79,11 @@ describe("TIME-6: seasons turn by sleeping", () => {
   });
 });
 
-describe("TIME-6: the new month's pond opens", () => {
-  it("after sleeping into Summer, Puddlewick is closed and Sizzlewater is open", async () => {
+describe("GATHER-1: the pond stays open", () => {
+  it("before and after sleeping into Summer", async () => {
     const { cookie, farmId } = await sleeper();
     await env.DB.prepare("update characters set day_count = 29 where farm_id = ?").bind(farmId).run();
     await call(app, "POST", SLEEP, cookie);
-    expect((await call(app, "POST", "/api/v1/me/fishing/casts", cookie, { spotId: "puddlewick-pond" })).status).toBe(409);
-    expect((await call(app, "POST", "/api/v1/me/fishing/casts", cookie, { spotId: "sizzlewater-pond" })).status).toBe(200);
+    expect((await call(app, "POST", "/api/v1/me/fishing/casts", cookie, { spotId: "puddlewick-pond" })).status).toBe(200);
   });
 });

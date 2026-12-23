@@ -53,7 +53,7 @@ describe("LIB-1, LIB-2: Shelf Help", () => {
     await openPlace("Shelf Help, Library");
     await userEvent.click(await screen.findByRole("button", { name: /The seasons/ }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "The seasons" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Winter" })).toHaveTextContent("Shiverdeep Pond, home of the Frostbite Flounder");
+    expect(screen.getByRole("region", { name: "Summer" })).toHaveTextContent("Plant: Peach");
     await userEvent.click(screen.getByRole("button", { name: "Back to Shelf Help" }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Shelf Help" })).toBeInTheDocument();
   });
@@ -62,18 +62,18 @@ describe("LIB-1, LIB-2: Shelf Help", () => {
 describe("LIB-3: the real numbers", () => {
   it("the ones worked out from dice", () => {
     expect(text("gathering")).toContain("find something 60% of the time");
-    expect(text("gathering")).toContain("Fishing: every find brings Trout. You also get the season's own fish 10% of the time from stage 3-1.");
-    expect(text("gathering")).toContain("Coal 50% of the time from stage 1-5, Iron Ore 33% of the time from stage 2-1, Gold Ore 17% of the time from stage 2-5");
-    expect(text("gathering")).toContain("Foraging: every find brings Oak Wood. You also get Honey 33% of the time from stage 2-1 and the season's own discovery 10% of the time from stage 3-1.");
-    expect(text("creamery")).toContain("Honey turns up when you forage, in every season, from stage 2-1.");
-    expect(text("monsters")).toContain("a 10% chance of a monster");
-    expect(text("monsters")).toContain("September it's 5%, and in October 20%");
-    expect(text("monsters")).toContain("Wooden one hits for 2 to 5, a Diamond one for 6 to 9");
+    for (const line of ["Coal: 50% of the time, from stage 05.", "Copper Ore: 33% of the time, from stage 11.", "Necronium Ore: 9% of the time, from stage 81.", "Honey: 50% of the time, from stage 11."]) expect(text("gathering")).toContain(line);
+    expect(text("gathering")).toContain("10 energy with a Wooden tool, down to 1 with a Necronium one");
+    expect(text("creamery")).toContain("Honey turns up when you forage, from stage 11.");
+    expect(text("monsters")).toContain("Bosses are on their way");
+    expect(text("monsters")).toContain("Wooden one hits for 2 to 5, a Necronium one for 11 to 14");
     expect(text("casino")).toContain("You win 50% of the time");
     expect(text("farming")).toContain("5 energy a crop with a Wooden can, down to 1");
-    expect(text("tools")).toContain("Diamond (1,000 Peachies): 4 energy a try, +20% chance");
-    expect(text("tools")).toContain("Diamond (500 Peachies): +20% milk, eggs and dog finds");
-    expect(text("blessings")).toContain("5% instead of 10% when you find nothing");
+    expect(text("tools")).toContain("Iron (1,000 Peachies): 7 energy a try, +15% chance");
+    expect(text("tools")).toContain("Iron (500 Peachies): +15% milk, eggs and dog finds");
+    expect(text("tools")).toContain("Copper (made at your workbench): 8 energy a try");
+    expect(text("tools")).toContain("Diamond (can't be made yet): 5 energy a try");
+    expect(text("blessings").match(/No blessing this month/g)).toHaveLength(5);
   });
 
   it("no number is typed into a book: they all come from balance.ts", () => {
@@ -81,8 +81,8 @@ describe("LIB-3: the real numbers", () => {
     const typed = [...source.slice(source.indexOf("export const BOOKS")).matchAll(/["`][^"`\n]*["`]/g)]
       .map(([s]) => s.replace(/\$\{[^}]*\}/g, ""))
       .filter((s) => /\d/.test(s));
-    // The rules of counting: level 1 and 2, "1% a level", Plot 1 and 2 and its 10 slots, "1 to N", 21, stages 1-1 and 2-1.
-    const known = /level [12]\b|\b1%|Plot [12]\b|has 10 slots|\b1 to |instead of 1\b|to 21\b|\b[12]-1?/g;
+    // The rules of counting: level 1 and 2, "1% a level", Plot 1 and 2 and its 10 slots, "1 to N", 21.
+    const known = /level [12]\b|\b1%|Plot [12]\b|has 10 slots|\b1 to |instead of 1\b|to 21\b/g;
     expect(typed.map((s) => s.replace(known, "")).filter((s) => /\d/.test(s))).toEqual([]);
   });
 
@@ -95,9 +95,12 @@ describe("LIB-4: every item", () => {
   it("each one, with where it's from and who buys it", () => {
     expect(ITEM_ENTRIES.map((e) => e.id)).toEqual(ITEMS.map((i) => i.id));
     const lines = (id: string) => ITEM_ENTRIES.find((e) => e.id === id)!.lines;
-    expect(lines("trout")).toEqual(["Fish. Caught at every season's pond.", `Gill at Off the Hook pays ${balance.shops.buys.gill.trout} Peachies.`]);
-    expect(lines("iron-axe")).toEqual(["Tools. From Walter Wall, or made at your workbench.", "6 energy a try, +10% chance, lasts 200 uses.", "Costs 250 Peachies."]);
+    expect(lines("trout")).toEqual(["Fish. Caught at Puddlewick Pond.", `Gill at Off the Hook pays ${balance.shops.buys.gill.trout} Peachies.`]);
+    expect(lines("iron-axe")).toEqual(["Tools. From Walter Wall, or made at your workbench.", "7 energy a try, +15% chance, lasts 250 uses.", "Costs 1,000 Peachies."]);
     expect(lines("sword")).toContain("Free when you have none.");
+    expect(lines("gold-axe")).toEqual(["Tools. Made at your workbench.", "6 energy a try, +20% chance, lasts 300 uses."]); // TOWN-7
+    expect(lines("sand")).toEqual(["Stone and jewels. Found in Sproutstone Tunnel, from stage 15. No use for it yet."]);
+    expect(lines("bloom-bass")[0]).toBe("Fish. Can't be caught for now. Gill Netter still buys them."); // GATHER-12
     expect(sellsFor("feed")).toBeNull();
     for (const e of ITEM_ENTRIES) expect(e.lines.join(" "), e.id).not.toMatch(/undefined|null|\.\./);
   });

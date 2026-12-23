@@ -29,7 +29,7 @@ export const MONTH_NAMES = [
 
 export { BLESSING_TEXT };
 
-/** The blessing's name: every month has one. */
+/** A blessing's name. June to October have none (TIME-8). */
 export const blessingName = (m: RealMonth): string => `Blessing of ${MONTH_NAMES[m - 1]}`;
 
 export { findBonus };
@@ -41,9 +41,6 @@ export const FIND_FROM = successFrom(1);
  * month, 1 lower per skill level above 1, and lower by the tool's bonus (docs/design/skills.md: they add up).
  */
 export const findFrom = (gather: StageSkill, m: RealMonth, level = 1, tool = 0): number => successFrom(level, findBonus(gather, m) + tool);
-
-/** The highest d20 roll that starts a battle after a gather finds nothing (TIME-8). */
-export const encounterUpTo = (m: RealMonth): number => (m === 9 ? B.septemberBattleUpTo : m === 10 ? B.octoberBattleUpTo : balance.combat.battleUpTo);
 
 /** A tenth more: 100 -> 110, 10 -> 11. */
 const blessed = (max: number): number => max + Math.floor(max / B.maxDivisor);

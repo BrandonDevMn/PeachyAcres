@@ -26,37 +26,35 @@ async function backpack(farmId: string) {
 const energyOf = async (farmId: string) => (await env.DB.prepare("select energy from characters where farm_id = ?").bind(farmId).first<{ energy: number }>())!.energy;
 
 const GATHERS = [
-  ["fishing-pole", "/api/v1/me/fishing/casts", { spotId: "puddlewick-pond" }, "trout", "Too tired to fish. You need 4 energy."],
-  ["pickaxe", "/api/v1/me/mining/swings", { tunnelId: "sproutstone-tunnel" }, "stone", "Too tired to mine. You need 4 energy."],
-  ["axe", "/api/v1/me/foraging/forages", { woodlandId: "blossomwood-grove" }, "oak-wood", "Too tired to forage. You need 4 energy."],
+  ["fishing-pole", "/api/v1/me/fishing/casts", { spotId: "puddlewick-pond" }, "trout", "Too tired to fish. You need 1 energy."],
+  ["pickaxe", "/api/v1/me/mining/swings", { tunnelId: "sproutstone-tunnel" }, "stone", "Too tired to mine. You need 1 energy."],
+  ["axe", "/api/v1/me/foraging/forages", { woodlandId: "blossomwood-grove" }, "oak-wood", "Too tired to forage. You need 1 energy."],
 ] as const;
 
 describe("GATHER-3, GATHER-8, GATHER-9: a go with better tools", () => {
-  it.each(GATHERS)("a Diamond %s: 4 energy and 1 find, in use before any pick, even with the others in the Bag", async (kind, path, body, item) => {
+  it.each(GATHERS)("a Necronium %s: 1 energy and 1 find, in use before any pick, even with the others in the Bag", async (kind, path, body, item) => {
     const app = createApp(() => NOW, picks(99, 4));
-    const { cookie, farmId } = await player(app, { [kind]: 1, [`stone-${kind}`]: 1, [`diamond-${kind}`]: 1 });
+    const { cookie, farmId } = await player(app, { [kind]: 1, [`stone-${kind}`]: 1, [`necronium-${kind}`]: 1 });
     const answer = (await (await call(app, "POST", path, cookie, body)).json()) as Record<string, unknown>;
     expect(answer.find ?? answer.catch).toEqual({ itemId: item, quantity: 1 });
-    expect(await energyOf(farmId)).toBe(96);
+    expect(await energyOf(farmId)).toBe(99);
     expect((await backpack(farmId))[item]).toBe(1);
   });
 
-  it.each(GATHERS)("no Wooden %s needed; a miss and a battle cost the tool's energy too", async (kind, path, body) => {
-    const app = createApp(() => NOW, picks(0), undefined, picks(19, 0));
+  it.each(GATHERS)("no Wooden %s needed; a miss costs the tool's energy too", async (kind, path, body) => {
+    const app = createApp(() => NOW, picks(0));
     const { cookie, farmId } = await player(app, { [`iron-${kind}`]: 1 });
     expect((await call(app, "POST", path, cookie, body)).status).toBe(200);
-    expect(await energyOf(farmId)).toBe(94);
-    expect(((await (await call(app, "POST", path, cookie, body)).json()) as { battle?: unknown }).battle).toBeDefined();
-    expect(await energyOf(farmId)).toBe(88);
+    expect(await energyOf(farmId)).toBe(93);
   });
 
-  it.each(GATHERS)("GATHER-2: with a Diamond %s, 4 energy is enough and 3 is too tired", async (kind, path, body, _item, message) => {
+  it.each(GATHERS)("GATHER-2: with a Necronium %s, 1 energy is enough and 0 is too tired", async (kind, path, body, _item, message) => {
     const app = createApp(() => NOW, picks(0));
-    const { cookie, farmId } = await player(app, { [`diamond-${kind}`]: 1 }, 3);
+    const { cookie, farmId } = await player(app, { [`necronium-${kind}`]: 1 }, 0);
     const res = await call(app, "POST", path, cookie, body);
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({ error: { code: "too_tired", message } });
-    await env.DB.prepare("update characters set energy = 4 where farm_id = ?").bind(farmId).run();
+    await env.DB.prepare("update characters set energy = 1 where farm_id = ?").bind(farmId).run();
     expect((await call(app, "POST", path, cookie, body)).status).toBe(200);
     expect(await energyOf(farmId)).toBe(0);
   });
@@ -66,26 +64,32 @@ describe("TOWN-7: buying a better tool", () => {
   const app = createApp(() => NOW);
   const buy = (cookie: string, body: unknown) => call(app, "POST", "/api/v1/me/rocky/purchases", cookie, body);
 
-  it("skips straight to any tier; the old one stays; the Peachies goes", async () => {
+  it("an Iron one, with the old one kept; the Peachies go", async () => {
     const { cookie, farmId } = await player(app, { gold: 1200, pickaxe: 1 });
-    const res = await buy(cookie, { itemId: "diamond-pickaxe" });
+    const res = await buy(cookie, { itemId: "iron-pickaxe" });
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ itemId: "diamond-pickaxe", quantity: 1, goldSpent: 1000 });
-    expect(await backpack(farmId)).toEqual({ gold: 200, pickaxe: 1, "diamond-pickaxe": 1 });
-    expect((await buy(cookie, { itemId: "stone-pickaxe" })).status).toBe(200); // a worse one, for the collection
+    expect(await res.json()).toMatchObject({ itemId: "iron-pickaxe", quantity: 1, goldSpent: 1000 });
+    expect(await backpack(farmId)).toEqual({ gold: 200, pickaxe: 1, "iron-pickaxe": 1 });
+  });
+
+  it.each(["stone", "copper", "gold", "diamond", "darksteel", "mythreal", "adamantine", "necronium"])("no %s one: it can only be made", async (tier) => {
+    const { cookie, farmId } = await player(app, { gold: 9000 });
+    const res = await buy(cookie, { itemId: `${tier}-pickaxe` });
+    expect([res.status, ((await res.json()) as { error: { code: string } }).error.code]).toEqual([400, "not_for_sale"]);
+    expect(await backpack(farmId)).toEqual({ gold: 9000 });
   });
 
   it("spending the last Peachies removes its row", async () => {
-    const { cookie, farmId } = await player(app, { gold: 100 });
-    expect((await buy(cookie, { itemId: "stone-pickaxe" })).status).toBe(200);
-    expect(await backpack(farmId)).toEqual({ "stone-pickaxe": 1 });
+    const { cookie, farmId } = await player(app, { gold: 1000 });
+    expect((await buy(cookie, { itemId: "iron-pickaxe" })).status).toBe(200);
+    expect(await backpack(farmId)).toEqual({ "iron-pickaxe": 1 });
   });
 
   it.each([
-    [{ gold: 99 }, { itemId: "stone-pickaxe" }, 409, "not_enough_gold"],
-    [{ gold: 5, "stone-pickaxe": 1 }, { itemId: "stone-pickaxe" }, 409, "not_enough_gold"],
-    [{ gold: 900 }, { itemId: "stone-pickaxe", quantity: 2 }, 400, "bad_request"],
-    [{ gold: 900 }, { itemId: "stone-axe" }, 400, "not_for_sale"],
+    [{ gold: 999 }, { itemId: "iron-pickaxe" }, 409, "not_enough_gold"],
+    [{ gold: 5, "iron-pickaxe": 1 }, { itemId: "iron-pickaxe" }, 409, "not_enough_gold"],
+    [{ gold: 9000 }, { itemId: "iron-pickaxe", quantity: 2 }, 400, "bad_request"],
+    [{ gold: 9000 }, { itemId: "iron-axe" }, 400, "not_for_sale"],
   ])("%o buying %o: %s %s, nothing changes", async (items, body, status, code) => {
     const { cookie, farmId } = await player(app, items as unknown as Record<string, number>);
     const res = await buy(cookie, body);
@@ -95,9 +99,9 @@ describe("TOWN-7: buying a better tool", () => {
   });
 
   it("any number of the same one, and two at once never spend Peachies they don't have", async () => {
-    const { cookie, farmId } = await player(app, { gold: 600 });
+    const { cookie, farmId } = await player(app, { gold: 2400 });
     const results = await Promise.all(Array.from({ length: 5 }, () => buy(cookie, { itemId: "iron-pickaxe" })));
     expect(results.map((r) => r.status).sort()).toEqual([200, 200, 409, 409, 409]);
-    expect(await backpack(farmId)).toEqual({ gold: 100, "iron-pickaxe": 2 });
+    expect(await backpack(farmId)).toEqual({ gold: 400, "iron-pickaxe": 2 });
   });
 });

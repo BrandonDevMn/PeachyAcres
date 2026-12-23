@@ -164,71 +164,59 @@ describe("BAG-3: categories", () => {
   it("ITEM-5: every item has a category and a line about where it comes from", () => {
     expect(categoryOf("gold")).toBeNull();
     const lines = Object.fromEntries(ITEMS.filter((i) => i.id !== "gold").map((i) => [i.id, [CATEGORY_NAME[categoryOf(i.id)!], originOf(i.id)]]));
+    const made = (kind: string) => Object.fromEntries([...["stone", "copper", "gold", "darksteel", "mythreal", "adamantine", "necronium"].map((t) => [`${t}-${kind}`, ["Tools", "Made at your workbench"]]), [`diamond-${kind}`, ["Tools", "Can't be made until Diamonds can be cut"]]]);
     expect(lines).toEqual({
       "fishing-pole": ["Tools", "From Gill Netter"],
-      "stone-fishing-pole": ["Tools", "From Gill Netter, or made at your workbench"],
       "iron-fishing-pole": ["Tools", "From Gill Netter, or made at your workbench"],
-      "gold-fishing-pole": ["Tools", "From Gill Netter, or made at your workbench"],
-      "diamond-fishing-pole": ["Tools", "From Gill Netter"],
-      trout: ["Fish", "Caught at every season's pond"],
-      "bloom-bass": ["Fish", "Caught at Puddlewick Pond in Spring, from stage 3-1"],
-      "iron-ingot": ["Stone and jewels", "Smelted from Iron Ore. Makes tools at your workbench"], // docs/design/smelters.md
-      "gold-ingot": ["Stone and jewels", "Smelted from Gold Ore. Makes tools at your workbench"],
-      "sunburn-trout": ["Fish", "Caught at Sizzlewater Pond in Summer, from stage 3-1"],
-      "pumpkin-perch": ["Fish", "Caught at Tumbleleaf Pond in Fall, from stage 3-1"],
-      "frostbite-flounder": ["Fish", "Caught at Shiverdeep Pond in Winter, from stage 3-1"],
+      ...made("fishing-pole"),
+      ...Object.fromEntries(["Copper", "Iron", "Gold", "Darksteel", "Mythreal", "Adamantine", "Necronium"].map((m) => [`${m.toLowerCase()}-ingot`, ["Stone and jewels", `Smelted from ${m} Ore. Makes tools at your workbench`]])), // docs/design/smelters.md
+      trout: ["Fish", "Caught at Puddlewick Pond"],
+      "bloom-bass": ["Fish", "Can't be caught for now. Gill Netter still buys them"],
+      "sunburn-trout": ["Fish", "Can't be caught for now. Gill Netter still buys them"],
+      "pumpkin-perch": ["Fish", "Can't be caught for now. Gill Netter still buys them"],
+      "frostbite-flounder": ["Fish", "Can't be caught for now. Gill Netter still buys them"],
       pickaxe: ["Tools", "From Rocky Rhodes"],
-      "stone-pickaxe": ["Tools", "From Rocky Rhodes, or made at your workbench"],
       "iron-pickaxe": ["Tools", "From Rocky Rhodes, or made at your workbench"],
-      "gold-pickaxe": ["Tools", "From Rocky Rhodes, or made at your workbench"],
-      "diamond-pickaxe": ["Tools", "From Rocky Rhodes"],
-      stone: ["Stone and jewels", "Found in every season's tunnel"],
-      coal: ["Stone and jewels", "Found in every season's tunnel, from stage 1-5, or smelted from Oak Wood"],
-      "iron-ore": ["Stone and jewels", "Found in every season's tunnel, from stage 2-1"],
-      "gold-ore": ["Stone and jewels", "Found in every season's tunnel, from stage 2-5"],
-      "uncut-diamond": ["Stone and jewels", "Found in every season's tunnel, from stage 3-5"],
-      "uncut-bloomstone": ["Stone and jewels", "Found in Sproutstone Tunnel in Spring, from stage 3-1"],
-      "uncut-sunburst-ruby": ["Stone and jewels", "Found in Sizzlepeak Tunnel in Summer, from stage 3-1"],
-      "uncut-amberleaf": ["Stone and jewels", "Found in Crumblebrook Tunnel in Fall, from stage 3-1"],
-      "uncut-frost-sapphire": ["Stone and jewels", "Found in Shiverrock Tunnel in Winter, from stage 3-1"],
+      ...made("pickaxe"),
+      stone: ["Stone and jewels", "Found in Sproutstone Tunnel"],
+      coal: ["Stone and jewels", "Found in Sproutstone Tunnel, from stage 05, or smelted from Oak Wood"],
+      ...Object.fromEntries([["copper", 11], ["iron", 21], ["gold", 31], ["darksteel", 51], ["mythreal", 61], ["adamantine", 71], ["necronium", 81]].map(([m, from]) => [`${m}-ore`, ["Stone and jewels", `Found in Sproutstone Tunnel, from stage ${from}. Smelt it into an ingot`]])),
+      sand: ["Stone and jewels", "Found in Sproutstone Tunnel, from stage 15. No use for it yet"],
+      "uncut-diamond": ["Stone and jewels", "Found in Sproutstone Tunnel, from stage 41"],
+      "uncut-bloomstone": ["Stone and jewels", "Can't be found for now. Rocky Rhodes still buys them"],
+      "uncut-sunburst-ruby": ["Stone and jewels", "Can't be found for now. Rocky Rhodes still buys them"],
+      "uncut-amberleaf": ["Stone and jewels", "Can't be found for now. Rocky Rhodes still buys them"],
+      "uncut-frost-sapphire": ["Stone and jewels", "Can't be found for now. Rocky Rhodes still buys them"],
       ...Object.fromEntries(["bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire"].map((id) => [id, ["Stone and jewels", expect.stringMatching(/^A cut jewel\..*nobody buys these for now$/)]])),
       "watering-can": ["Tools", "From Petunia Potts"],
-      "stone-watering-can": ["Tools", "From Petunia Potts, or made at your workbench"],
       "iron-watering-can": ["Tools", "From Petunia Potts, or made at your workbench"],
-      "gold-watering-can": ["Tools", "From Petunia Potts, or made at your workbench"],
-      "diamond-watering-can": ["Tools", "From Petunia Potts"],
+      ...made("watering-can"),
       "strawberry-seeds": ["Seeds", "Petunia sells these in Spring"],
       axe: ["Tools", "From Walter Wall"],
-      "stone-axe": ["Tools", "From Walter Wall, or made at your workbench"],
       "iron-axe": ["Tools", "From Walter Wall, or made at your workbench"],
-      "gold-axe": ["Tools", "From Walter Wall, or made at your workbench"],
-      "diamond-axe": ["Tools", "From Walter Wall"],
+      ...made("axe"),
       sword: ["Tools", "From Marnie Trinkett"], // docs/design/town.md
-      "stone-sword": ["Tools", "From Marnie Trinkett, or made at your workbench"],
       "iron-sword": ["Tools", "From Marnie Trinkett, or made at your workbench"],
-      "gold-sword": ["Tools", "From Marnie Trinkett, or made at your workbench"],
-      "diamond-sword": ["Tools", "From Marnie Trinkett"],
-      "oak-wood": ["Wood and finds", "Found in every season's woodland"],
-      "fairy-truffle": ["Wood and finds", "Found in Blossomwood Grove in Spring, from stage 3-1"],
-      "golden-honeycomb": ["Wood and finds", "Found in Sizzleleaf Forest in Summer, from stage 3-1"],
-      "royal-acorn": ["Wood and finds", "Found in Tumbletwig Woods in Fall, from stage 3-1"],
-      "frostcap-mushroom": ["Wood and finds", "Found in Shiverpine Forest in Winter, from stage 3-1"],
-      bone: ["Keepsakes", "From Rattlebones in the tunnels"],
-      "serpent-scale": ["Keepsakes", "From the Pond Serpent at the ponds"],
-      "tuft-of-fur": ["Keepsakes", "From Sasquatch in the woods"],
+      ...made("sword"),
+      "oak-wood": ["Wood and finds", "Found in Blossomwood Grove"],
+      "fairy-truffle": ["Wood and finds", "Can't be found for now. Walter Wall still buys them"],
+      "golden-honeycomb": ["Wood and finds", "Can't be found for now. Walter Wall still buys them"],
+      "royal-acorn": ["Wood and finds", "Can't be found for now. Walter Wall still buys them"],
+      "frostcap-mushroom": ["Wood and finds", "Can't be found for now. Walter Wall still buys them"],
+      bone: ["Keepsakes", "From Rattlebones. Can't be found for now"],
+      "serpent-scale": ["Keepsakes", "From the Pond Serpent. Can't be found for now"],
+      "tuft-of-fur": ["Keepsakes", "From Sasquatch. Can't be found for now"],
       // docs/design/animals.md.
       "milk-pail": ["Tools", "From Daisy Grazer"],
-      "stone-milk-pail": ["Tools", "From Daisy Grazer, or made at your workbench"],
       "iron-milk-pail": ["Tools", "From Daisy Grazer, or made at your workbench"],
-      "gold-milk-pail": ["Tools", "From Daisy Grazer, or made at your workbench"],
-      "diamond-milk-pail": ["Tools", "From Daisy Grazer"],
+      ...made("milk-pail"),
       feed: ["Animals", "Daisy Grazer sells it. 1 fills a trough"],
       milk: ["Animals", "From your cows. Drink it, or use it in your creamery. Daisy Grazer buys it"],
       egg: ["Animals", "From your chickens. Daisy Grazer buys it"], // docs/design/animals.md
       "scrambled-eggs": ["Food", "Cooked in your kitchen"], // docs/design/kitchen.md
       "cooked-fish": ["Food", "Cooked in your kitchen"],
       coffee: ["Food", "Brewed in your kitchen"],
-      honey: ["Food", "Found in every season's woodland, from stage 2-1. Makes Yogurt in your creamery"], // GATHER-5
+      honey: ["Food", "Found foraging, from stage 11. Makes Yogurt in your creamery"], // GATHER-5
       mayonnaise: ["Food", "Made in your creamery. Can't be eaten on its own"],
       cheese: ["Food", "Made in your creamery"],
       yogurt: ["Food", "Made in your creamery"],
@@ -257,7 +245,7 @@ describe("BAG-4: an item's sheet", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Bloom Bass, 1" }));
     const sheet = screen.getByRole("dialog", { name: "Bloom Bass ×1" });
     expect(sheet).toHaveTextContent("Fish");
-    expect(within(sheet).getByTestId("item-origin")).toHaveTextContent("Caught at Puddlewick Pond in Spring, from stage 3-1");
+    expect(within(sheet).getByTestId("item-origin")).toHaveTextContent("Can't be caught for now. Gill Netter still buys them");
     await waitFor(() => expect(within(sheet).getByTestId("item-price")).toHaveTextContent("Gill pays 20 Peachies each"));
     await userEvent.click(within(sheet).getByRole("button", { name: "Sell at Gill's" }));
     expect(onGo).toHaveBeenCalledWith("gill");

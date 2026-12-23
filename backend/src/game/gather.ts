@@ -1,5 +1,5 @@
 import { findDice } from "../shared/chance";
-import type { InventoryItem, ItemId } from "../shared/items";
+import type { InventoryItem } from "../shared/items";
 import type { Tool } from "../shared/tools";
 import type { RealMonth, StageAt, StageSkill } from "../shared/types";
 import { findFrom } from "./blessings";
@@ -13,8 +13,6 @@ export const rollD100 = (randomInt: RandomInt): number => randomInt(100) + 1;
 
 export interface Go {
   gather: StageSkill;
-  /** The place's own find. */
-  seasonal: ItemId;
   /** The stage being played. */
   at: StageAt;
   /** STAGE-6: the points it takes off. */
@@ -29,11 +27,11 @@ export interface Go {
  * The d100, and everything it finds: nothing on a miss; on a hit 1 of the main item, and 1
  * of each other open die that rolls high enough (GATHER-9). A die of 1 always hits, so it isn't rolled.
  */
-export function rollGo(randomInt: RandomInt, { gather, seasonal, at, harder, month, level, tool }: Go): { d100: number; finds: InventoryItem[] } {
+export function rollGo(randomInt: RandomInt, { gather, at, harder, month, level, tool }: Go): { d100: number; finds: InventoryItem[] } {
   const d100 = rollD100(randomInt);
   if (d100 < findFrom(gather, month, level, tool.bonus - harder)) return { d100, finds: [] };
-  const finds = findDice(gather, seasonal, at, month)
-    .filter((d) => d.open && (d.sides === 1 || randomInt(d.sides) + 1 >= d.hitsFrom))
+  const finds = findDice(gather, at)
+    .filter((d) => d.open && (d.sides === 1 || randomInt(d.sides) + 1 === d.sides))
     .map((d) => ({ itemId: d.itemId, quantity: 1 }));
   return { d100, finds };
 }

@@ -45,7 +45,7 @@ Each place in town is a tile in the launcher's Town section (SHELL-14); each pag
   pays for. A starter is one button: "Take one (free)", or "You have one" with no button when they have any tier
   of that tool.
   A better tool (TOWN-7) shows what it does ("8 energy, finds 1 to 3, +10% chance, lasts 200 uses") and is one button, "Buy for
-  250 Peachies", off when you can't pay, with "You have 2" once owned. Tiers are listed Wooden to Diamond.
+  250 Peachies", off when you can't pay, with "You have 2" once owned. The Wooden one is listed first, then the Iron one.
 - **TOWNUI-5** After a trade: a toast ("+15 Peachies", "−40 Peachies", DS-11), the footer's Peachies changes,
   the rows update (an item sold out disappears), and the person speaks. Buttons are busy until the
   answer comes. A server refusal shows its message and refreshes the rows.

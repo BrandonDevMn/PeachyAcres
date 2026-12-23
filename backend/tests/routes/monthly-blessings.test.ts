@@ -43,12 +43,12 @@ const json = async (res: Response) => (await res.json()) as Record<string, any>;
 describe("TIME-7, TIME-10: GET /api/v1/blessing: this month's blessing, by name", () => {
   const NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-  it.each(NAMES.map((name, i) => [i + 1, name] as const))("month %s is the Blessing of %s", async (month, name) => {
+  it.each(NAMES.map((name, i) => [i + 1, name] as const))("month %s, %s: a blessing by name, or none from June to October", async (month, name) => {
     const res = await call(app(month), "GET", "/api/v1/blessing");
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("no-store");
     const body = await json(res);
-    expect(body).toEqual({ month, blessing: { month, name: `Blessing of ${name}`, text: expect.any(String) } });
+    expect(body).toEqual({ month, blessing: month >= 6 && month <= 10 ? null : { month, name: `Blessing of ${name}`, text: expect.any(String) } });
   });
 
   it("pins the shape; no session needed", async () => {
@@ -100,11 +100,11 @@ describe("TIME-8, TIME-9: January and February: the maximum grows, and is cut wh
     expect((await json(await call(app(1), "POST", "/api/v1/me/sleep", cookie))).stats.energy).toEqual({ current: 11, max: 11 });
   });
 
-  it("spending in January starts from the bonus: 110 - 8 = 102", async () => {
+  it("spending in January starts from the bonus: 110 - 10 = 100", async () => {
     const { cookie } = await player(1);
     await call(app(1), "POST", "/api/v1/me/sleep", cookie);
     const cast = await json(await call(app(1, [99, 0]), "POST", "/api/v1/me/fishing/casts", cookie, { spotId: "puddlewick-pond" }));
-    expect(cast.stats.energy).toEqual({ current: 102, max: 110 });
+    expect(cast.stats.energy).toEqual({ current: 100, max: 110 });
   });
 });
 
@@ -122,46 +122,6 @@ describe("TIME-8: March, April, May: each gather finds on a d100 of 31 or more",
     // Only its own month: the other gathers' months don't help.
     const other = CASES.find((c) => c[0] !== month)![0];
     expect((await json(await call(app(other, [30, 0]), "POST", path, cookie, body)))[key]).toBeNull();
-  });
-});
-
-describe("TIME-8: June, July and August: the seasonal find on a d10 of 9 or 10, from 3-1", () => {
-  it.each([
-    [6, "fishing", "/api/v1/me/fishing/casts", { spotId: "puddlewick-pond" }, "trout", "bloom-bass"],
-    [7, "mining", "/api/v1/me/mining/swings", { tunnelId: "sproutstone-tunnel" }, "stone", "uncut-bloomstone"],
-    [8, "foraging", "/api/v1/me/foraging/forages", { woodlandId: "blossomwood-grove" }, "oak-wood", "fairy-truffle"],
-  ] as const)("month %s, %s: a 9 finds it; in December it doesn't", async (month, skill, path, body, main, own) => {
-    const { cookie, farmId } = await player(month);
-    await env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, ?, 0, 200)").bind(farmId, skill).run();
-    // Mining rolls coal, iron and gold first, foraging honey; 0 finds none of them.
-    const dice = skill === "mining" ? [99, 0, 0, 0, 8] : skill === "foraging" ? [99, 0, 8] : [99, 8];
-    const go = async (m: number) => (await json(await call(app(m, dice), "POST", path, cookie, body))).finds.map((f: { itemId: string }) => f.itemId);
-    expect(await go(month)).toEqual([main, own]);
-    expect(await go(12)).toEqual([main]);
-  });
-});
-
-describe("TIME-8: monsters after a miss: a d20 of 1-2 usually, 1 in September, 1-4 in October", () => {
-  const gather = (month: number, d20: number, cookie: string) =>
-    call(app(month, [0], [d20 - 1]), "POST", "/api/v1/me/mining/swings", cookie, { tunnelId: "sproutstone-tunnel" });
-
-  it.each([
-    [9, 1, true],
-    [9, 2, false],
-    [10, 4, true],
-    [10, 5, false],
-    [12, 2, true],
-    [12, 3, false],
-  ])("month %s, d20 %s: battle %s", async (month, d20, starts) => {
-    const { cookie } = await player(month);
-    const answer = await json(await gather(month, d20, cookie));
-    expect(answer.battle !== undefined).toBe(starts);
-  });
-
-  it("the News Board says the new odds", async () => {
-    const text = async (month: number) => (await json(await call(app(month), "GET", "/api/v1/blessing"))).blessing.text;
-    expect(await text(9)).toBe("Fewer monsters this month: 5% instead of 10% when you find nothing.");
-    expect(await text(10)).toBe("More monsters this month: 20% instead of 10% when you find nothing. Watch out!");
   });
 });
 

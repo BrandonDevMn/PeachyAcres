@@ -69,9 +69,9 @@ export interface PlayerStats {
 // Fishing, docs/design/gathering.md.
 
 export interface CastRequest {
-  /** A seasonal pond (docs/design/gathering.md); "trout-pond" is kept for old pages and means this season's pond. */
+  /** A seasonal pond (docs/design/gathering.md); "trout-pond" is kept for old pages. Any of them means the pond that's open (GATHER-7). */
   spotId: import("./ponds").PondId | "trout-pond";
-  /** STAGE-7: a stage reached this season; left out, the furthest one. */
+  /** STAGE-7: a stage reached; left out, the furthest one. */
   stage?: StageAt;
 }
 
@@ -86,7 +86,7 @@ export interface CastResponse extends ToolsAfter {
   finds?: import("./items").InventoryItem[];
   /** Energy and health after the cast. */
   stats: PlayerStats;
-  /** docs/design/combat.md: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
+  /** docs/design/combat.md: a battle that started instead of a find. Nothing starts one until there are bosses (COMBAT-1). */
   battle?: Battle;
   /** docs/design/skills.md: the skill this earned XP in, after it. */
   skill?: SkillGain;
@@ -140,7 +140,7 @@ export type MerchantResponse = GillResponse;
 
 export interface SwingRequest {
   tunnelId: import("./tunnels").TunnelId;
-  /** STAGE-7: a stage reached this season; left out, the furthest one. */
+  /** STAGE-7: a stage reached; left out, the furthest one. */
   stage?: StageAt;
 }
 
@@ -156,7 +156,7 @@ export interface SwingResponse extends ToolsAfter {
   /** GATHER-5: everything the find brought, the main item first; empty on a miss. Optional for older servers. */
   finds?: import("./items").InventoryItem[];
   stats: PlayerStats;
-  /** docs/design/combat.md: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
+  /** docs/design/combat.md: a battle that started instead of a find. Nothing starts one until there are bosses (COMBAT-1). */
   battle?: Battle;
   /** docs/design/skills.md: the skill this earned XP in, after it. */
   skill?: SkillGain;
@@ -223,7 +223,7 @@ export interface BattleTurnResponse extends ToolsAfter {
 
 export interface ForageRequest {
   woodlandId: import("./woodlands").WoodlandId;
-  /** STAGE-7: a stage reached this season; left out, the furthest one. */
+  /** STAGE-7: a stage reached; left out, the furthest one. */
   stage?: StageAt;
 }
 
@@ -237,7 +237,7 @@ export interface ForageResponse extends ToolsAfter {
   /** GATHER-5: everything the find brought, the main item first; empty on a miss. Optional for older servers. */
   finds?: import("./items").InventoryItem[];
   stats: PlayerStats;
-  /** docs/design/combat.md: on a d20 of 1, the battle that started instead of a find (then the find is null and roll is 0). */
+  /** docs/design/combat.md: a battle that started instead of a find. Nothing starts one until there are bosses (COMBAT-1). */
   battle?: Battle;
   /** docs/design/skills.md: the skill this earned XP in, after it. */
   skill?: SkillGain;
@@ -825,7 +825,7 @@ export interface SkillsResponse {
 
 export type StageSkill = "fishing" | "mining" | "foraging";
 
-/** Which stage: 2-3 is world 2, stage 3. */
+/** Which stage, as the API says it: stage 23 is world 3, stage 3 (STAGE-9, shared/stages.ts). */
 export interface StageAt {
   world: number;
   stage: number;

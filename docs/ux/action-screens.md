@@ -16,14 +16,14 @@ button, your chances, then your tool. Built to be tapped over and over with a th
   tool, this month's blessing and the stage being played, SKILL-10, TIME-8, STAGE-6), and "Casting…" / "Swinging…" while it
   works. Only one go at a time.
 (ACT-3 is retired: how many goes are left.)
-- **ACT-9** Between the stage and the skill line, the activity's stage and its bar (STAGE-5). From 1-2 on
+- **ACT-9** Between the stage and the skill line, the activity's stage and its bar (STAGE-5). From 02 on
   it also says what the stage takes off: "2% harder". The chance in the button has it taken off
   (STAGE-6); Profile shows the chance without it.
 - **ACT-11** The stage bar has a back button on its left and a forward button on its right, one stage a tap
-  (STAGE-7). Back is off at 1-1, forward is off at the furthest stage, and both are off during a go or Auto. A
+  (STAGE-7). Back is off at 01, forward is off at the furthest stage, and both are off during a go or Auto. A
   cleared stage shows "Cleared" and a full bar.
 - **ACT-12** Each activity's page opens on the furthest stage, and remembers the one picked until the
-  game is closed or the season changes. Clearing the furthest stage moves on to the next.
+  game is closed. Clearing the furthest stage moves on to the next.
 - **ACT-4** A hit shows one toast (DS-11) for everything it found: one thing as its picture, name and "×{n}"; several
   as each one's picture and "×{n}". The chance card marks what was found in orchard green, "got {n}", until the next
   go. VoiceOver hears it in words ("You found 3 Stone, 1 Coal and 1 Iron Ore!"), and a miss too: "Nothing bit. Try
@@ -38,7 +38,7 @@ button, your chances, then your tool. Built to be tapped over and over with a th
   month's blessing when it helps, and what the stage takes off. The lines add up to the button's chance; when a
   limit holds it, a last line says so ("It never goes below 5%.").
 - **ACT-14** Below that, everything a hit can bring here, with its picture and its odds in percent ("Every time" for the
-  main item). One that isn't open yet is dimmed and says where it opens: "From stage 1-5" (GATHER-10).
+  main item). One that isn't open yet is dimmed and says where it opens: "From stage 05" (GATHER-10).
 - **ACT-10** The same card and popup (`ToolCard.tsx`) are on Plots (Watering can), Barns, Coops and
   Kennels (Milk pail) and the battle screen (Sword).
 - **ACT-15** To the right of the action button, "Auto": a refresh symbol over the word. Tapped, it turns green and its

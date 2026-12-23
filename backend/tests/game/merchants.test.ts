@@ -6,7 +6,7 @@ import { type ToolKind, toolsOf } from "../../src/shared/tools";
 // what can be sold (pure logic).
 
 /** TOWN-7: a tool's Stone to Diamond tiers as a shop lists them (tool-bonuses.test.ts pins the prices). */
-const better = (kind: ToolKind) => toolsOf(kind).slice(1).map(({ itemId, price }) => ({ itemId, price }));
+const better = (kind: ToolKind) => toolsOf(kind).filter((t) => t.price).map(({ itemId, price }) => ({ itemId, price }));
 
 describe("TOWN-2: Gill's prices", () => {
   it("Trout 5, the seasonal fish 50", () => {
@@ -20,19 +20,25 @@ describe("TOWN-2: Gill's prices", () => {
 });
 
 describe("TOWN-2: Rocky's prices", () => {
-  it("Stone 2, Coal 5, Iron Ore 10, Gold Ore 25, uncut jewels 50, Uncut Diamond 100", () => {
+  it("what the mine gives, dearer the deeper it is; no Sand", () => {
     expect(MERCHANTS.rocky).toEqual({
       stone: 2,
       coal: 5,
+      "copper-ore": 8,
       "iron-ore": 10,
       "gold-ore": 25,
-      "uncut-diamond": 100,
+      "uncut-diamond": 50,
+      "darksteel-ore": 75,
+      "mythreal-ore": 100,
+      "adamantine-ore": 150,
+      "necronium-ore": 200,
       "uncut-bloomstone": 50,
       "uncut-sunburst-ruby": 50,
       "uncut-amberleaf": 50,
       "uncut-frost-sapphire": 50,
     });
     expect(priceAt("rocky", "uncut-frost-sapphire")).toBe(50);
+    expect(priceAt("rocky", "sand")).toBeNull();
   });
 
   it("GATHER-11: he buys no cut jewels, fish or tools", () => {
@@ -41,31 +47,22 @@ describe("TOWN-2: Rocky's prices", () => {
 });
 
 describe("TOWN-2, TOWN-5: what they sell", () => {
-  it("TOWN-7: free starters, and every tier of the tool at its price", () => {
+  it("TOWN-7: free starters, and an Iron tool; every other tier is only made", () => {
     expect(STARTERS).toEqual({ gill: "fishing-pole", rocky: "pickaxe", petunia: "watering-can", walter: "axe", marnie: "sword", daisy: "milk-pail" }); // timber: docs/design/town.md; marnie: docs/design/town.md; daisy: docs/design/animals.md
     expect(stockFor("walter", "winturr")).toEqual([
       { itemId: "axe", price: 0 },
-      { itemId: "stone-axe", price: 100 },
-      { itemId: "iron-axe", price: 250 },
-      { itemId: "gold-axe", price: 500 },
-      { itemId: "diamond-axe", price: 1000 },
+      { itemId: "iron-axe", price: 1000 },
     ]);
     expect(MERCHANTS.marnie).toEqual({ bone: 15, "serpent-scale": 15, "tuft-of-fur": 15 }); // docs/design/town.md
     expect(stockFor("marnie", "sprong")).toEqual([{ itemId: "sword", price: 0 }, ...better("sword")]); // docs/design/town.md
     expect(MERCHANTS.walter).toEqual({ "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 });
     expect(stockFor("gill", "sprong")).toEqual([
       { itemId: "fishing-pole", price: 0 },
-      { itemId: "stone-fishing-pole", price: 100 },
-      { itemId: "iron-fishing-pole", price: 250 },
-      { itemId: "gold-fishing-pole", price: 500 },
-      { itemId: "diamond-fishing-pole", price: 1000 },
+      { itemId: "iron-fishing-pole", price: 1000 },
     ]);
     expect(stockFor("rocky", "winturr")).toEqual([
       { itemId: "pickaxe", price: 0 },
-      { itemId: "stone-pickaxe", price: 100 },
-      { itemId: "iron-pickaxe", price: 250 },
-      { itemId: "gold-pickaxe", price: 500 },
-      { itemId: "diamond-pickaxe", price: 1000 },
+      { itemId: "iron-pickaxe", price: 1000 },
     ]);
     expect(stockPrice("gill", "fishing-pole", "fumble")).toBe(0);
   });

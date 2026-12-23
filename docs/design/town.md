@@ -31,14 +31,14 @@ your first tools. Prices live only on the server.
 
   | Person | What they do | Buys (`balance.shops.buys.<id>`) | Gives or sells |
   | ------ | ------------ | -------------------------------- | -------------- |
-  | Gill Netter | Buys anything with fins | `gill`: fish | Wooden Fishing pole (starter); Stone to Diamond ones |
-  | Rocky Rhodes | Buys stone and jewels | `rocky`: stone, coal, ores, uncut jewels and Diamonds | Wooden Pickaxe (starter); Stone to Diamond ones |
-  | Petunia Potts | Sells seeds, buys crops | `petunia`: crops | Wooden Watering can (starter); Stone to Diamond ones; the seeds that can be planted this season at `seedPrice` (none in Winter) |
-  | Walter Wall | Builds barns, buys wood | `walter`: wood, discoveries | Wooden Axe (starter); Stone to Diamond ones; builds the workbench (CRAFT), the kitchen (COOK), smelters (SMELT), creameries (CREAM), barns, coops (ANIMAL) and kennels (DOG) |
-  | Marnie Trinkett | Buys battle keepsakes | `marnie`: drops | Wooden Sword (starter); Stone to Diamond ones |
-  | Daisy Grazer | Animals (ANIMAL) | `daisy`: milk, eggs, Mayonnaise, Cheese | Wooden Milk pail (starter); Stone to Diamond ones; feed at `feedPrice`; cows and chickens (ANIMAL) |
+  | Gill Netter | Buys anything with fins | `gill`: fish | Wooden Fishing pole (starter); an Iron one |
+  | Rocky Rhodes | Buys stone and jewels | `rocky`: stone, coal, ores, uncut jewels and Diamonds | Wooden Pickaxe (starter); an Iron one |
+  | Petunia Potts | Sells seeds, buys crops | `petunia`: crops | Wooden Watering can (starter); an Iron one; the seeds that can be planted this season at `seedPrice` (none in Winter) |
+  | Walter Wall | Builds barns, buys wood | `walter`: wood, discoveries | Wooden Axe (starter); an Iron one; builds the workbench (CRAFT), the kitchen (COOK), smelters (SMELT), creameries (CREAM), barns, coops (ANIMAL) and kennels (DOG) |
+  | Marnie Trinkett | Buys battle keepsakes | `marnie`: drops | Wooden Sword (starter); an Iron one |
+  | Daisy Grazer | Animals (ANIMAL) | `daisy`: milk, eggs, Mayonnaise, Cheese | Wooden Milk pail (starter); an Iron one; feed at `feedPrice`; cows and chickens (ANIMAL) |
 
-  Nobody buys tools, seeds, feed, ingots, food or cut jewels (GATHER-11).
+  Nobody buys tools, seeds, feed, Sand, ingots, food or cut jewels (GATHER-11).
 
 ## Selling
 
@@ -56,11 +56,12 @@ your first tools. Prices live only on the server.
 - **TOWN-5** Priced things (seeds, feed) are bought 1 to `balance.shops.maxPurchase` at a time; the
   Peachies are taken in the same write (409 `not_enough_gold` if short). Only what they stock this
   month can be bought (Petunia's seeds follow the season).
-- **TOWN-7** The better tools (SKILL-10) cost `balance.shops.toolPrices`, and Swords and Milk pails
-  `balance.shops.smallToolPrices`. Every tier is on
-  sale from the start, in any order, to anyone with the Peachies. A player can buy any
+- **TOWN-7** Besides the free Wooden one, a shop sells its tool in Iron only, for `balance.shops.toolPrices`, and Swords and
+  Milk pails for `balance.shops.smallToolPrices`. Every other tier is only made (CRAFT-3). It's on
+  sale from the start, to anyone with the Peachies. A player can buy any
   number of them, one at a time, each at full durability (SKILL-11). The Peachies and the tool move in one write, so two requests at once
   never charge twice. Older tools stay in the Bag.
+  *Why Iron, and dear:* a shortcut past Stone and Copper worth saving for (the user's choice, 2026-12-23).
 
 ## What they say (`frontend/src/merchants.ts`)
 

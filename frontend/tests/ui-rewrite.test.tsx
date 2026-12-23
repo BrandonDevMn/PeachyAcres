@@ -221,13 +221,13 @@ describe("SHELL-14: the launcher", () => {
     expect([...within(launcher()).getByRole("region", { name: "Town" }).querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Fishmonger", "Rocks & jewels", "Seeds & crops", "Monster hunter", "Community center", "Carpenter", "Farm animals", "Casino", "Guild hall", "Library", "News Board"]);
   });
 
-  it("tiles' pictures: this season's places, the farm, the storefronts, Todos", async () => {
+  it("tiles' pictures: the places, the farm, the storefronts, Todos", async () => {
     await atStart({ month: "winturr" });
     await userEvent.click(openButton());
     const src = (name: string) => within(launcher()).getByRole("button", { name }).querySelector("img")?.getAttribute("src");
-    expect(src("Fishing")).toBe("/icons/menu-shiverdeep-pond.png");
-    expect(src("Mining")).toBe("/icons/menu-shiverrock-tunnel.png");
-    expect(src("Foraging")).toBe("/icons/menu-shiverpine-forest.png");
+    expect(src("Fishing")).toBe("/icons/menu-puddlewick-pond.png");
+    expect(src("Mining")).toBe("/icons/menu-sproutstone-tunnel.png");
+    expect(src("Foraging")).toBe("/icons/menu-blossomwood-grove.png");
     expect(src("Farm")).toBe("/icons/farm-cottage.png");
     expect(src("Plots")).toBe("/icons/field-soil.png");
     expect(src("Off the Hook, Fishmonger")).toBe("/icons/shop-gill.png");
@@ -279,10 +279,10 @@ describe("SHELL-14: the launcher", () => {
     expect(within(bar()).queryByRole("button", { name: /Back/ })).not.toBeInTheDocument();
   });
 
-  it("in Winter the activities open Winter's places", async () => {
+  it("GATHER-1: in Winter the activities open the same places", async () => {
     await atStart({ month: "winturr" });
     await openPlace("Mining");
-    expect(within(bar()).getByRole("heading", { name: "Shiverrock Tunnel" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Sproutstone Tunnel" })).toBeInTheDocument();
   });
 
   it("Sleep opens its own page from anywhere", async () => {

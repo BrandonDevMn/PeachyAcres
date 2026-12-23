@@ -14,7 +14,7 @@ import type { Page } from "./menus";
 /** What one go at an activity came to. */
 export type ActResult =
   | { kind: "done"; finds: InventoryItem[]; stats: PlayerStats }
-  | { kind: "battle"; battle: Battle; stats: PlayerStats } // docs/design/combat.md: a d20 of 1
+  | { kind: "battle"; battle: Battle; stats: PlayerStats } // docs/design/combat.md: none until there are bosses
   | { kind: "refused"; message: string };
 
 /** GATHER-5: everything a go found; a server from before the dice sends only the one. */
@@ -29,8 +29,6 @@ export interface Activity {
   /** The tool the player must carry, any tier (GATHER-8), and what it is called in general. */
   tool: GatherTool;
   toolName: string;
-  /** The place's own fish or jewel: a "Seasonal find!" (docs/ux/action-screens.md). */
-  seasonal: ItemId;
   /** What counts as "in your bag" here, and how it is said (docs/ux/action-screens.md). */
   bag: readonly ItemId[];
   bagWord: string;
@@ -55,7 +53,6 @@ export function fishingAt(pond: Pond): Activity {
     scenes: [`${pond.id}-1`, `${pond.id}-2`],
     tool: "fishing-pole",
     toolName: "Fishing pole",
-    seasonal: pond.fish,
     bag: ["trout", "bloom-bass", "sunburn-trout", "pumpkin-perch", "frostbite-flounder"],
     bagWord: "fish",
     giver: { page: "gill", label: "Visit Gill" },
@@ -84,8 +81,7 @@ export function miningAt(tunnel: Tunnel): Activity {
     scenes: [`${tunnel.id}-1`, `${tunnel.id}-2`],
     tool: "pickaxe",
     toolName: "Pickaxe",
-    seasonal: tunnel.uncut,
-    bag: ["stone", "coal", "iron-ore", "gold-ore", "uncut-diamond", ...TUNNELS.flatMap((t) => [t.uncut, t.jewel])],
+    bag: ["stone", "coal", "copper-ore", "sand", "iron-ore", "gold-ore", "uncut-diamond", "darksteel-ore", "mythreal-ore", "adamantine-ore", "necronium-ore", ...TUNNELS.flatMap((t) => [t.uncut, t.jewel])],
     bagWord: "stone, ores and jewels",
     giver: { page: "rocky", label: "Visit Rocky" },
     frames: ["swing-1", "swing-2", "swing-3", "swing-4"],
@@ -94,8 +90,8 @@ export function miningAt(tunnel: Tunnel): Activity {
     tooTired: "You're out of energy. Sleep at your farm to fill it up.",
     noTool: "You need a pickaxe. Rocky Rhodes gives your first one free.",
     miss: "Just dust. Try again.",
-    // "You found Stone!" but "You found a Bloomstone!" (docs/design/gathering.md).
-    found: (name, n) => (n > 1 ? `You found ${n} ${name}!` : name === "Stone" ? "You found Stone!" : `You found a ${name}!`),
+    // "You found Stone!" but "You found an Uncut Diamond!" (docs/design/gathering.md).
+    found: (name, n) => (n > 1 ? `You found ${n} ${name}!` : name === "Uncut Diamond" ? "You found an Uncut Diamond!" : `You found ${name}!`),
     act: async (stage) => {
       const answer = await swingPick(tunnel.id, stage);
       return answer.kind === "swing"
@@ -115,7 +111,6 @@ export function foragingAt(woodland: Woodland): Activity {
     scenes: [`${woodland.id}-1`, `${woodland.id}-2`],
     tool: "axe",
     toolName: "Axe",
-    seasonal: woodland.discovery,
     bag: ["oak-wood", "honey", "fairy-truffle", "golden-honeycomb", "royal-acorn", "frostcap-mushroom"],
     bagWord: "wood and finds",
     giver: { page: "walter", label: "Visit Walter" },

@@ -13,7 +13,5 @@ export const PONDS = [
 export type Pond = (typeof PONDS)[number];
 export type PondId = Pond["id"];
 
-/** The pond open in a month (rule 1). */
-export function pondFor(month: Month): Pond {
-  return PONDS.find((p) => p.month === month)!;
-}
+/** GATHER-1: the one that's open, all year. The others are here for their finds, and for old pages (GATHER-7). */
+export const POND: Pond = PONDS[0];

@@ -47,37 +47,36 @@ export const balance = {
     /** Points a tool adds to its skill's chance, for each tier above Wooden. */
     toolBonusPerTier: 5,
     /**
-     * Uses in a new tool, by tier. Wooden to Gold are the user's; Diamond carries on their steps of 50,
-     * approved by the user (2026-12-22).
+     * Uses in a new tool, by tier: 50 more each. The user's, from Claude's suggestion (2026-12-23).
      */
-    toolDurability: { wooden: 100, stone: 150, iron: 200, gold: 250, diamond: 300 },
+    toolDurability: { wooden: 100, stone: 150, copper: 200, iron: 250, gold: 300, diamond: 350, darksteel: 400, mythreal: 450, adamantine: 500, necronium: 550 },
   },
   /** docs/design/gathering.md */
   gathering: {
     /** Energy a go costs, found or not, by the tier of Fishing pole, Pickaxe or Axe. The user's (2026-12-23). */
-    energyPerGo: { wooden: 8, stone: 7, iron: 6, gold: 5, diamond: 4 },
+    energyPerGo: { wooden: 10, stone: 9, copper: 8, iron: 7, gold: 6, diamond: 5, darksteel: 4, mythreal: 3, adamantine: 2, necronium: 1 },
     /**
      * GATHER-5, GATHER-10: the dice a hit rolls, the stage each opens at, and its sides: the highest number
-     * finds the item. "seasonal" is the place's own find. The user's (2026-12-22); the fish's die too.
+     * finds the item. The nth find's die has n sides. The user's (2026-12-23).
      */
     dice: {
-      fishing: [
-        { find: "trout", from: { world: 1, stage: 1 }, die: 1 },
-        { find: "seasonal", from: { world: 3, stage: 1 }, die: 10 },
-      ],
+      fishing: [{ find: "trout", from: 1, die: 1 }],
       mining: [
-        { find: "stone", from: { world: 1, stage: 1 }, die: 1 },
-        { find: "coal", from: { world: 1, stage: 5 }, die: 2 },
-        { find: "iron-ore", from: { world: 2, stage: 1 }, die: 3 },
-        { find: "gold-ore", from: { world: 2, stage: 5 }, die: 6 },
-        { find: "seasonal", from: { world: 3, stage: 1 }, die: 10 },
-        { find: "uncut-diamond", from: { world: 3, stage: 5 }, die: 20 },
+        { find: "stone", from: 1, die: 1 },
+        { find: "coal", from: 5, die: 2 },
+        { find: "copper-ore", from: 11, die: 3 },
+        { find: "sand", from: 15, die: 4 },
+        { find: "iron-ore", from: 21, die: 5 },
+        { find: "gold-ore", from: 31, die: 6 },
+        { find: "uncut-diamond", from: 41, die: 7 },
+        { find: "darksteel-ore", from: 51, die: 8 },
+        { find: "mythreal-ore", from: 61, die: 9 },
+        { find: "adamantine-ore", from: 71, die: 10 },
+        { find: "necronium-ore", from: 81, die: 11 },
       ],
       foraging: [
-        { find: "oak-wood", from: { world: 1, stage: 1 }, die: 1 },
-        // The user's, from Claude's suggestion (2026-12-23).
-        { find: "honey", from: { world: 2, stage: 1 }, die: 3 },
-        { find: "seasonal", from: { world: 3, stage: 1 }, die: 10 },
+        { find: "oak-wood", from: 1, die: 1 },
+        { find: "honey", from: 11, die: 2 },
       ],
     },
   },
@@ -85,7 +84,7 @@ export const balance = {
   stages: {
     /** Goes that find something to clear a stage. */
     catchesPerStage: 10,
-    /** Stages in each world: 1-1 to 1-10, then 2-1. */
+    /** Only in the API, for old pages (STAGE-9): it says stage 23 as world 3, stage 3. */
     stagesPerWorld: 10,
     /** Points each cleared stage takes off that activity's chance of a find. The user's (2026-12-23). */
     harderPerStage: 1,
@@ -98,8 +97,9 @@ export const balance = {
     buys: {
       // The seasonal fish at 50 are Claude's pick (2026-12-22), to match the other seasonal finds.
       gill: { trout: 5, "bloom-bass": 50, "sunburn-trout": 50, "pumpkin-perch": 50, "frostbite-flounder": 50 },
-      // Raw things only: nobody buys cut jewels for now (the user, 2026-12-22).
-      rocky: { stone: 2, coal: 5, "iron-ore": 10, "gold-ore": 25, "uncut-diamond": 100, "uncut-bloomstone": 50, "uncut-sunburst-ruby": 50, "uncut-amberleaf": 50, "uncut-frost-sapphire": 50 },
+      // Raw things only: nobody buys cut jewels for now (the user, 2026-12-22), or Sand. The ores and Diamonds are the
+      // user's, from Claude's suggestions (2026-12-23).
+      rocky: { stone: 2, coal: 5, "copper-ore": 8, "iron-ore": 10, "gold-ore": 25, "uncut-diamond": 50, "darksteel-ore": 75, "mythreal-ore": 100, "adamantine-ore": 150, "necronium-ore": 200, "uncut-bloomstone": 50, "uncut-sunburst-ruby": 50, "uncut-amberleaf": 50, "uncut-frost-sapphire": 50 },
       // Coffee Beans at 40 match the other crops: Claude's pick (2026-12-22).
       petunia: { strawberry: 40, peach: 40, pumpkin: 40, "coffee-beans": 40, thistle: 40 },
       walter: { "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 },
@@ -107,10 +107,13 @@ export const balance = {
       // Mayonnaise and Cheese pay 15 more than what goes in them: the user's, from Claude's suggestions (2026-12-22).
       daisy: { milk: 20, egg: 10, mayonnaise: 45, cheese: 75 },
     },
-    /** A better Fishing pole, Pickaxe, Axe or Watering can; Wooden is the free starter. Claude's pick, approved by the user (2026-12-21). */
-    toolPrices: { wooden: 0, stone: 100, iron: 250, gold: 500, diamond: 1000 },
-    /** A better Sword or Milk pail. Claude's pick, approved by the user (2026-12-21). */
-    smallToolPrices: { wooden: 0, stone: 50, iron: 125, gold: 250, diamond: 500 },
+    /**
+     * The tools a shop has: the free Wooden starter and an Iron one, the shortcut past Stone and Copper. Every other
+     * tier is only made. The user's, the prices from Claude's suggestion (2026-12-23). Fishing pole, Pickaxe, Axe, Watering can.
+     */
+    toolPrices: { wooden: 0, iron: 1000 },
+    /** The same for a Sword or Milk pail. */
+    smallToolPrices: { wooden: 0, iron: 500 },
     /** A seed at Petunia's. */
     seedPrice: 10,
     /** Feed at Daisy's. */
@@ -152,7 +155,13 @@ export const balance = {
       "stone-watering-can": { "oak-wood": 1, stone: 4 },
       "stone-sword": { "oak-wood": 1, stone: 2 },
       "stone-milk-pail": { "oak-wood": 2, stone: 1 },
-      // The Stone recipes with ingots for the stone.
+      // The Stone recipes with ingots for the stone. Diamond has none until Diamonds can be cut (CRAFT-3).
+      "copper-fishing-pole": { "oak-wood": 4, "copper-ingot": 1 },
+      "copper-pickaxe": { "oak-wood": 2, "copper-ingot": 3 },
+      "copper-axe": { "oak-wood": 2, "copper-ingot": 3 },
+      "copper-watering-can": { "oak-wood": 1, "copper-ingot": 4 },
+      "copper-sword": { "oak-wood": 1, "copper-ingot": 2 },
+      "copper-milk-pail": { "oak-wood": 2, "copper-ingot": 1 },
       "iron-fishing-pole": { "oak-wood": 4, "iron-ingot": 1 },
       "iron-pickaxe": { "oak-wood": 2, "iron-ingot": 3 },
       "iron-axe": { "oak-wood": 2, "iron-ingot": 3 },
@@ -165,6 +174,30 @@ export const balance = {
       "gold-watering-can": { "oak-wood": 1, "gold-ingot": 4 },
       "gold-sword": { "oak-wood": 1, "gold-ingot": 2 },
       "gold-milk-pail": { "oak-wood": 2, "gold-ingot": 1 },
+      "darksteel-fishing-pole": { "oak-wood": 4, "darksteel-ingot": 1 },
+      "darksteel-pickaxe": { "oak-wood": 2, "darksteel-ingot": 3 },
+      "darksteel-axe": { "oak-wood": 2, "darksteel-ingot": 3 },
+      "darksteel-watering-can": { "oak-wood": 1, "darksteel-ingot": 4 },
+      "darksteel-sword": { "oak-wood": 1, "darksteel-ingot": 2 },
+      "darksteel-milk-pail": { "oak-wood": 2, "darksteel-ingot": 1 },
+      "mythreal-fishing-pole": { "oak-wood": 4, "mythreal-ingot": 1 },
+      "mythreal-pickaxe": { "oak-wood": 2, "mythreal-ingot": 3 },
+      "mythreal-axe": { "oak-wood": 2, "mythreal-ingot": 3 },
+      "mythreal-watering-can": { "oak-wood": 1, "mythreal-ingot": 4 },
+      "mythreal-sword": { "oak-wood": 1, "mythreal-ingot": 2 },
+      "mythreal-milk-pail": { "oak-wood": 2, "mythreal-ingot": 1 },
+      "adamantine-fishing-pole": { "oak-wood": 4, "adamantine-ingot": 1 },
+      "adamantine-pickaxe": { "oak-wood": 2, "adamantine-ingot": 3 },
+      "adamantine-axe": { "oak-wood": 2, "adamantine-ingot": 3 },
+      "adamantine-watering-can": { "oak-wood": 1, "adamantine-ingot": 4 },
+      "adamantine-sword": { "oak-wood": 1, "adamantine-ingot": 2 },
+      "adamantine-milk-pail": { "oak-wood": 2, "adamantine-ingot": 1 },
+      "necronium-fishing-pole": { "oak-wood": 4, "necronium-ingot": 1 },
+      "necronium-pickaxe": { "oak-wood": 2, "necronium-ingot": 3 },
+      "necronium-axe": { "oak-wood": 2, "necronium-ingot": 3 },
+      "necronium-watering-can": { "oak-wood": 1, "necronium-ingot": 4 },
+      "necronium-sword": { "oak-wood": 1, "necronium-ingot": 2 },
+      "necronium-milk-pail": { "oak-wood": 2, "necronium-ingot": 1 },
     },
   },
   /** docs/design/kitchen.md. The user's (2026-12-22). */
@@ -198,8 +231,13 @@ export const balance = {
     firstCost: 50,
     /** What loading one takes, by what it makes, in the order the pop-up asks. */
     recipes: {
+      "copper-ingot": { "copper-ore": 1, coal: 1 },
       "iron-ingot": { "iron-ore": 1, coal: 1 },
       "gold-ingot": { "gold-ore": 1, coal: 1 },
+      "darksteel-ingot": { "darksteel-ore": 1, coal: 1 },
+      "mythreal-ingot": { "mythreal-ore": 1, coal: 1 },
+      "adamantine-ingot": { "adamantine-ore": 1, coal: 1 },
+      "necronium-ingot": { "necronium-ore": 1, coal: 1 },
       coal: { "oak-wood": 2 },
     },
     /** Energy to load one, and to take out what it made. */
@@ -302,8 +340,8 @@ export const balance = {
   farming: {
     /** Watered days a crop needs before it's ripe. */
     daysToRipen: 10,
-    /** Energy to water one slot, by the Watering can's tier. */
-    waterEnergy: { wooden: 5, stone: 4, iron: 3, gold: 2, diamond: 1 },
+    /** Energy to water one slot, by the Watering can's tier. The new tiers from Claude's suggestion (2026-12-23). */
+    waterEnergy: { wooden: 5, stone: 4, copper: 4, iron: 3, gold: 2, diamond: 1, darksteel: 1, mythreal: 1, adamantine: 1, necronium: 1 },
     /** Energy to harvest one slot, with any Watering can. The user's (2026-12-22). */
     harvestEnergy: 1,
     /** Peachies for Plot 2; each plot after costs double the one before. Plot 1 is free. */
@@ -314,13 +352,11 @@ export const balance = {
   },
   /** docs/design/combat.md */
   combat: {
-    /** A gather that finds nothing rolls a d20; this or lower starts a battle (blessings change it). */
-    battleUpTo: 2,
     /** Every enemy's health. */
     enemyHealth: 6,
-    /** Your attack: a d(this) + the Sword tier's attackBonus. The bonuses are Claude's pick, approved by the user (2026-12-21). */
+    /** Your attack: a d(this) + the Sword tier's attackBonus, 1 more each tier (Claude's suggestion, approved 2026-12-23). */
     attackDie: 4,
-    attackBonus: { wooden: 1, stone: 2, iron: 3, gold: 4, diamond: 5 },
+    attackBonus: { wooden: 1, stone: 2, copper: 3, iron: 4, gold: 5, diamond: 6, darksteel: 7, mythreal: 8, adamantine: 9, necronium: 10 },
     /** The enemy's hit back: a d(this). */
     enemyHitDie: 2,
     /** Energy for each try to Run, or what's left if that's less. The user's (2026-12-22). */
@@ -335,12 +371,6 @@ export const balance = {
     findBonus: 10,
     /** January energy and February health: the maximum grows by max ÷ this (a tenth). */
     maxDivisor: 10,
-    /** June fish, July jewels and August discoveries: the seasonal die's roll from which it's found. June's is Claude's pick (2026-12-22). */
-    rareFrom: 9,
-    /** September: the highest d20 that starts a battle. */
-    septemberBattleUpTo: 1,
-    /** October: the highest d20 that starts a battle. */
-    octoberBattleUpTo: 4,
     /** November: watered days a seed starts with. */
     novemberWateredDays: 1,
     /** December: points added to the Ranching chance for milk, eggs and dog adventures. */

@@ -54,7 +54,7 @@ describe("SKILL-3, SKILL-4: levels and chance", () => {
 describe("SKILL-4: the gathers, Ranching and Run use the skill", () => {
   it("level 2 finds on a d100 of 40; level 1 doesn't", () => {
     const go = (gather: "fishing" | "mining" | "foraging", level: number) =>
-      rollGo(dice(39), { gather, seasonal: "bloom-bass", at: { world: 1, stage: 1 }, harder: 0, month: 12, level, tool: bestTool("axe", ["axe"])! }).finds.length;
+      rollGo(dice(39), { gather, at: { world: 1, stage: 1 }, harder: 0, month: 12, level, tool: bestTool("axe", ["axe"])! }).finds.length;
     for (const gather of ["fishing", "mining", "foraging"] as const) expect([go(gather, 2), go(gather, 1)]).toEqual([1, 0]);
   });
 

@@ -25,8 +25,8 @@ export const FEED_PRICE = balance.shops.feedPrice;
 export function stockFor(merchant: MerchantId, month: Month): { itemId: ItemId; price: number }[] {
   // Every shop has a free starter (docs/design/town.md: Marnie's is the Sword).
   const stock: { itemId: ItemId; price: number }[] = [{ itemId: STARTERS[merchant], price: 0 }];
-  // TOWN-7: every better tier of their tool, whatever the player has.
-  for (const tool of toolsOf(STARTERS[merchant]).slice(1)) stock.push({ itemId: tool.itemId, price: tool.price });
+  // TOWN-7: the better tier with a price, whatever the player has.
+  for (const tool of toolsOf(STARTERS[merchant]).slice(1)) if (tool.price !== null) stock.push({ itemId: tool.itemId, price: tool.price });
   if (merchant === "petunia") for (const crop of cropsFor(month)) stock.push({ itemId: crop.seed, price: SEED_PRICE });
   if (merchant === "daisy") stock.push({ itemId: "feed", price: FEED_PRICE });
   return stock;

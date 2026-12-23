@@ -1,18 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { pondFor } from "../../src/shared/ponds";
 import { GATHER_TOOLS, TOOL_KINDS, bestTool, toolInfo, toolsOf } from "../../src/shared/tools";
 
 // Covers docs/design/gathering.md, the tool tiers (pure logic).
 
-describe("GATHER-8: five tiers, and a go uses the best one", () => {
-  it.each(GATHER_TOOLS)("%s: energy 8, 7, 6, 5, 4", (kind) => {
-    expect(toolsOf(kind).map((t) => [t.itemId, t.energyPerGo])).toEqual([
-      [kind, 8],
-      [`stone-${kind}`, 7],
-      [`iron-${kind}`, 6],
-      [`gold-${kind}`, 5],
-      [`diamond-${kind}`, 4],
-    ]);
+/** The user's order (2026-12-23). */
+const TIERS = ["wooden", "stone", "copper", "iron", "gold", "diamond", "darksteel", "mythreal", "adamantine", "necronium"];
+
+describe("SKILL-10, GATHER-8: ten tiers", () => {
+  it.each(GATHER_TOOLS)("%s: energy 10 down to 1", (kind) => {
+    expect(toolsOf(kind).map((t) => t.tier)).toEqual(TIERS);
+    expect(toolsOf(kind).map((t) => t.itemId)).toEqual(TIERS.map((t) => (t === "wooden" ? kind : `${t}-${kind}`)));
+    expect(toolsOf(kind).map((t) => t.energyPerGo)).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
+  });
+
+  it.each(TOOL_KINDS)("SKILL-11, TOWN-7: %s lasts 100 to 550 uses; only Wooden and Iron have a price", (kind) => {
+    expect(toolsOf(kind).map((t) => t.durability)).toEqual([100, 150, 200, 250, 300, 350, 400, 450, 500, 550]);
+    expect(toolsOf(kind).filter((t) => t.price !== null).map((t) => [t.tier, t.price])).toEqual([["wooden", 0], ["iron", kind === "sword" || kind === "milk-pail" ? 500 : 1000]]);
   });
 
   it("the best owned, in any order; another activity's tool doesn't count", () => {
@@ -30,7 +33,7 @@ describe("GATHER-8: five tiers, and a go uses the best one", () => {
 });
 
 describe("SKILL-10: what each tier adds", () => {
-  it.each(TOOL_KINDS)("%s: 0, 5, 10, 15 and 20 points", (kind) => {
-    expect(toolsOf(kind).map((t) => t.bonus)).toEqual([0, 5, 10, 15, 20]);
+  it.each(TOOL_KINDS)("%s: 5 more points each, 0 to 45", (kind) => {
+    expect(toolsOf(kind).map((t) => t.bonus)).toEqual([0, 5, 10, 15, 20, 25, 30, 35, 40, 45]);
   });
 });

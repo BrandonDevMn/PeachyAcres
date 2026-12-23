@@ -26,7 +26,7 @@ export const PAGES: Record<Page, PageConfig> = {
   // The farm page takes its name and picture from the player's farm; see farmMenu().
   farm: { name: "Your farm", iconSrc: "" },
   sleep: { name: "Sleep", iconSrc: menuIcon("sleep") },
-  // The pond, tunnel and woodland take this season's place's name and picture (docs/design/gathering.md).
+  // The pond, tunnel and woodland take the open place's name and picture (docs/design/gathering.md).
   pond: { name: "Pond", iconSrc: menuIcon("fishing") },
   tunnel: { name: "Tunnel", iconSrc: menuIcon("mining") },
   woodland: { name: "Woodland", iconSrc: menuIcon("foraging") },
@@ -82,7 +82,7 @@ export function farmMenu(farm: { name: string; iconSrc: string }): PageConfig {
   return { name: farm.name, iconSrc: farm.iconSrc };
 }
 
-/** This season's pond, tunnel and woodland (docs/design/gathering.md). */
+/** The pond, tunnel and woodland (docs/design/gathering.md). */
 export const pondMenu = (pond: Pond): PageConfig => ({ name: pond.name, iconSrc: menuIcon(pond.id) });
 export const tunnelMenu = (tunnel: Tunnel): PageConfig => ({ name: tunnel.name, iconSrc: menuIcon(tunnel.id) });
 export const woodlandMenu = (woodland: Woodland): PageConfig => ({ name: woodland.name, iconSrc: menuIcon(woodland.id) });

@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fishingAt, miningAt } from "../src/activities";
 import ActivityScreen, { FRAME_MS, MOTION_MS } from "../src/components/ActivityScreen";
 import { ALL_ICONS, PRELOAD_IMAGES } from "../src/icons";
-import { pondFor } from "@shared/ponds";
-import { tunnelFor } from "@shared/tunnels";
+import { POND } from "@shared/ponds";
+import { TUNNEL } from "@shared/tunnels";
 
 // Covers docs/ux/design-system.md. AC-4 (the importer) was checked by a
 // round trip of today's art on 2026-12-18 (the user's call).
@@ -32,8 +32,8 @@ function reduceMotion(on: boolean) {
 
 describe("DS-9: the frames play in order, 250 ms each, then the result", () => {
   it.each([
-    ["fishing", "/api/v1/me/fishing/casts", () => fishingAt(pondFor("sprong")), "cast", /Cast your line/],
-    ["mining", "/api/v1/me/mining/swings", () => miningAt(tunnelFor("sprong")), "swing", /Swing your pickaxe/],
+    ["fishing", "/api/v1/me/fishing/casts", () => fishingAt(POND), "cast", /Cast your line/],
+    ["mining", "/api/v1/me/mining/swings", () => miningAt(TUNNEL), "swing", /Swing your pickaxe/],
   ] as const)("%s", async (_name, path, activity, kind, button) => {
     reduceMotion(false);
     server(path, { itemId: "trout", quantity: 1 });
@@ -59,7 +59,7 @@ describe("DS-9, DS-12: Reduce Motion", () => {
   it("no frames play", async () => {
     reduceMotion(true);
     server("/api/v1/me/mining/swings", null);
-    render(<ActivityScreen activity={miningAt(tunnelFor("sprong"))} stats={stats} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
+    render(<ActivityScreen activity={miningAt(TUNNEL)} stats={stats} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
     await waitFor(() => expect(screen.getByRole("button", { name: /Swing your pickaxe/ })).toBeEnabled());
     await userEvent.click(screen.getByRole("button", { name: /Swing your pickaxe/ }));
     expect(screen.queryByTestId("motion")).not.toBeInTheDocument();

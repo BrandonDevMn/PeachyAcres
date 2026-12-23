@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { pondFor } from "@shared/ponds";
+import { POND } from "@shared/ponds";
 import type { ActResult } from "../src/activities";
 import { fishingAt } from "../src/activities";
 import ActivityScreen from "../src/components/ActivityScreen";
@@ -20,7 +20,7 @@ function pond(energy: number, answer: (go: number, left: number) => ActResult = 
   const onBattle = vi.fn();
   function Pond() {
     const [now, setNow] = useState(stats(energy));
-    return <ActivityScreen activity={{ ...fishingAt(pondFor("sprong")), act: cast }} stats={now} items={[{ itemId: "fishing-pole", quantity: 1 }]} onStats={setNow} onRefresh={() => {}} onOffline={() => {}} onGo={() => {}} onBattle={onBattle} />;
+    return <ActivityScreen activity={{ ...fishingAt(POND), act: cast }} stats={now} items={[{ itemId: "fishing-pole", quantity: 1 }]} onStats={setNow} onRefresh={() => {}} onOffline={() => {}} onGo={() => {}} onBattle={onBattle} />;
   }
   return { cast, onBattle, ...render(<Pond />) };
 }

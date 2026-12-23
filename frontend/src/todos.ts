@@ -50,7 +50,7 @@ export interface Farm {
   smelters: SmeltersResponse | null;
   creameries: CreameriesResponse | null;
   jobs: JobsResponse | null;
-  /** This season's places. */
+  /** The open places. */
   places: { page: "pond" | "tunnel" | "woodland"; id: Parameters<typeof menuIcon>[0]; name: string }[];
 }
 

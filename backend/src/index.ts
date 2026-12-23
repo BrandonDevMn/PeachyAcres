@@ -108,13 +108,13 @@ export function createApp(
   me.route("/character", characterRoutes(now, randomInt));
   me.route("/farm", farmRoutes(now, randomInt));
   me.route("/inventory", inventoryRoutes());
-  me.route("/fishing", fishingRoutes(randomInt, battleInt, now));
+  me.route("/fishing", fishingRoutes(randomInt));
   me.route("/sleep", sleepRoutes());
   me.route("/field", fieldRoutes(randomInt)); // docs/design/skills.md: the harvest's Farming roll
   me.route("/gill", merchantRoutes("gill"));
   me.route("/rocky", merchantRoutes("rocky"));
   me.route("/petunia", merchantRoutes("petunia"));
-  me.route("/mining", miningRoutes(randomInt, battleInt, now));
+  me.route("/mining", miningRoutes(randomInt));
   me.route("/battle", battleRoutes(now, battleInt)); // docs/design/combat.md
   me.route("/walter", merchantRoutes("walter")); // docs/design/town.md
   me.route("/timber", merchantRoutes("walter")); // BE-7: pages from before Walter took over the lumber yard
@@ -123,7 +123,7 @@ export function createApp(
   me.route("/smelters", smelterRoutes()); // docs/design/smelters.md
   me.route("/creameries", creameryRoutes()); // docs/design/creameries.md
   me.route("/marnie", merchantRoutes("marnie")); // docs/design/town.md
-  me.route("/foraging", foragingRoutes(randomInt, battleInt, now)); // docs/design/gathering.md
+  me.route("/foraging", foragingRoutes(randomInt)); // docs/design/gathering.md
   me.route("/community", communityRoutes(now)); // docs/design/community.md
   me.route("/mail", mailRoutes(now)); // docs/design/community.md
   me.route("/plots", plotRoutes()); // docs/design/farming.md

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
 import type { OwnedTool } from "../../src/shared/tools";
-import { NOW, call, picks, signedInFarm } from "../helpers/session";
+import { NOW, call, picks, putInBattle, signedInFarm } from "../helpers/session";
 
 // Covers docs/design/skills.md SKILL-11 to SKILL-14: tools wear out, break, and the player picks one.
 
@@ -65,28 +65,20 @@ describe("SKILL-11, SKILL-12: gathering wears the tool, and the last use breaks 
     expect(last.tools).toEqual([{ itemId: kind, id: null, usesLeft: 100, count: 1, inUse: false }]);
     expect(await bag(farmId)).toMatchObject({ [kind]: 1 });
     expect((await bag(farmId))[`iron-${kind}`]).toBeUndefined();
-    expect(await energyOf(farmId)).toBe(88);
+    expect(await energyOf(farmId)).toBe(86);
     // SKILL-13: others in the Bag, none picked.
     const res = await go(cookie, kind);
     expect(res.status).toBe(409);
     expect((await json(res)).error.code).toBe("no_tool_picked");
-    expect(await energyOf(farmId)).toBe(88);
+    expect(await energyOf(farmId)).toBe(86);
   });
 
-  it("a go that starts a battle wears it too; a refused one doesn't", async () => {
-    const fight = createApp(() => NOW, picks(0), undefined, picks(0));
+  it("a refused go doesn't wear it", async () => {
     const { cookie, farmId } = await player({ pickaxe: 1 });
-    expect((await json(await go(cookie, "pickaxe", fight))).battle).toBeDefined();
+    await go(cookie, "pickaxe");
+    await putInBattle(farmId);
+    expect((await go(cookie, "pickaxe")).status).toBe(409);
     expect(await rowsLeft(farmId)).toEqual([99]);
-    expect((await go(cookie, "pickaxe", fight)).status).toBe(409);
-    expect(await rowsLeft(farmId)).toEqual([99]);
-  });
-
-  it("the last use can start a battle, and the tool is gone", async () => {
-    const { cookie, farmId } = await player({ pickaxe: 1 });
-    await used(farmId, "pickaxe", 1);
-    const body = await json(await go(cookie, "pickaxe", createApp(() => NOW, picks(0), undefined, picks(0))));
-    expect([!!body.battle, body.broke, body.tools]).toEqual([true, "pickaxe", []]);
   });
 
   it("five at once with one use left: one go, one energy cost, and one tool gone", async () => {
@@ -94,7 +86,7 @@ describe("SKILL-11, SKILL-12: gathering wears the tool, and the last use breaks 
     await used(farmId, "pickaxe", 1);
     const answers = await Promise.all(Array.from({ length: 5 }, () => go(cookie, "pickaxe")));
     expect(answers.filter((r) => r.status === 200)).toHaveLength(1);
-    expect(await energyOf(farmId)).toBe(92);
+    expect(await energyOf(farmId)).toBe(90);
     expect([await bag(farmId), await rowsLeft(farmId)]).toEqual([{ pickaxe: 1 }, []]);
   });
 
@@ -113,7 +105,7 @@ describe("SKILL-13: picking which one is in use", () => {
     const body = await json(await pick(cookie, "axe"));
     expect(body.tools.find((t: OwnedTool) => t.inUse).itemId).toBe("axe");
     await go(cookie, "axe");
-    expect(await energyOf(farmId)).toBe(92); // the Wooden one's 8, not the Diamond's 4
+    expect(await energyOf(farmId)).toBe(90); // the Wooden one's 10, not the Diamond's 5
     expect((await toolsOf(cookie)).filter((t) => t.inUse)).toMatchObject([{ itemId: "axe", usesLeft: 99 }]);
   });
 
@@ -139,11 +131,11 @@ describe("SKILL-13: picking which one is in use", () => {
   });
 
   it("the first one bought is in use and stays so after a better one is bought; so is the next after the last one broke", async () => {
-    const { cookie, farmId } = await player({ gold: 500 });
+    const { cookie, farmId } = await player({ gold: 1500 });
     const buy = (itemId: string) => call(miss, "POST", "/api/v1/me/rocky/purchases", cookie, { itemId });
     expect((await json(await buy("pickaxe"))).tools).toMatchObject([{ itemId: "pickaxe", inUse: true }]);
-    expect((await json(await buy("stone-pickaxe"))).tools).toMatchObject([{ itemId: "stone-pickaxe", inUse: false }, { itemId: "pickaxe", inUse: true }]);
-    await env.DB.prepare("delete from inventory where farm_id = ? and item_id = 'stone-pickaxe'").bind(farmId).run();
+    expect((await json(await buy("iron-pickaxe"))).tools).toMatchObject([{ itemId: "iron-pickaxe", inUse: false }, { itemId: "pickaxe", inUse: true }]);
+    await env.DB.prepare("delete from inventory where farm_id = ? and item_id = 'iron-pickaxe'").bind(farmId).run();
     await used(farmId, "pickaxe", 1);
     await go(cookie, "pickaxe");
     expect(await toolsOf(cookie)).toEqual([]);
@@ -213,9 +205,9 @@ describe("SKILL-14: farm-wide work takes 1 each and stops when the tool breaks",
 
 describe("SKILL-11, COMBAT-6: Swords in a battle", () => {
   async function fight(items: Record<string, number>, ...dice: number[]) {
-    const app = createApp(() => NOW, picks(0), undefined, picks(0, ...dice));
+    const app = createApp(() => NOW, picks(0), undefined, picks(...dice));
     const p = await player({ pickaxe: 1, ...items });
-    const { battle } = await json(await go(p.cookie, "pickaxe", app));
+    const battle = await putInBattle(p.farmId);
     let n = 0;
     const turn = (action: string) => call(app, "POST", "/api/v1/me/battle/turns", p.cookie, { battleId: battle.id, turn: n, requestId: `r${n++}`, action });
     return { ...p, turn, battle, app };
@@ -226,7 +218,7 @@ describe("SKILL-11, COMBAT-6: Swords in a battle", () => {
     await used(f.farmId, "sword", 2);
     expect((await json(await f.turn("attack"))).tools.find((t: OwnedTool) => t.itemId === "sword").usesLeft).toBe(1);
     const run = await json(await f.turn("run")); // fails, and it's the last use
-    expect([run.broke, run.battle.status, run.stats.energy.current]).toEqual(["sword", "active", 91]);
+    expect([run.broke, run.battle.status, run.stats.energy.current]).toEqual(["sword", "active", 99]);
     const refused = await call(f.app, "POST", "/api/v1/me/battle/turns", f.cookie, { battleId: f.battle.id, turn: 2, requestId: "x", action: "attack" });
     expect((await json(refused)).error).toEqual({ code: "no_tool_picked", message: "Pick a sword to use." });
     await call(f.app, "POST", "/api/v1/me/tools/picks", f.cookie, { itemId: "stone-sword", toolId: null });

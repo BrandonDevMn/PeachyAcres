@@ -4,7 +4,6 @@ import {
   FIND_FROM,
   MONTH_NAMES,
   blessingName,
-  encounterUpTo,
   energyMaxFor,
   findFrom,
   healthMaxFor,
@@ -12,14 +11,11 @@ import {
   ranchingBonus,
   realMonthOf,
 } from "../../src/game/blessings";
-import { startsBattle } from "../../src/game/battle";
-import { findDice } from "../../src/shared/chance";
 import { afterSleep } from "../../src/game/sleep";
 import { milkRoll } from "../../src/game/livestock";
 import { adventureRoll } from "../../src/game/dogs";
 import { picks } from "../helpers/session";
 import { toStats } from "../../src/game/stats";
-import { pondFor } from "../../src/shared/ponds";
 import type { RealMonth } from "../../src/shared/types";
 
 // Covers docs/design/time.md (pure logic). "10%" is +10 points.
@@ -38,9 +34,8 @@ describe("TIME-7: the month and its name", () => {
     expect(realMonthOf(Date.UTC(2027, 2, 1) - 1)).toBe(2);
   });
 
-  it("names every month's blessing plainly", () => {
+  it("names a blessing plainly", () => {
     expect(ALL.map(blessingName)).toEqual(MONTH_NAMES.map((m) => `Blessing of ${m}`));
-    expect(ALL.filter((m) => BLESSING_TEXT[m] !== null)).toHaveLength(12);
   });
 });
 
@@ -53,21 +48,13 @@ describe("TIME-8, TIME-9: finds: 31 or more in the gather's own month, else 41",
   });
 });
 
-describe("TIME-8: seasonal finds", () => {
-  it("June fish, July jewels and August discoveries on a 9 or 10; every other month a 10", () => {
-    const on = (gather: "fishing" | "mining" | "foraging", m: RealMonth) => findDice(gather, "bloom-bass", { world: 3, stage: 1 }, m).find((d) => d.itemId === "bloom-bass")!;
-    expect(ALL.filter((m) => on("fishing", m).hitsFrom === 9)).toEqual([6]);
-    expect(ALL.filter((m) => on("mining", m).hitsFrom === 9)).toEqual([7]);
-    expect(ALL.filter((m) => on("foraging", m).hitsFrom === 9)).toEqual([8]);
-    expect([on("fishing", 6).percent, on("fishing", 7).percent]).toEqual([20, 10]);
-    expect([6, 7, 8].map((m) => BLESSING_TEXT[m as RealMonth])).toEqual([6, 7, 8].map(() => expect.stringContaining("From stage 3-1")));
-  });
-});
-
-describe("TIME-8: monsters after a miss: 1-2 usually, 1 in September, 1-4 in October", () => {
-  it("the highest roll that starts a battle", () => {
-    expect(ALL.map(encounterUpTo)).toEqual([2, 2, 2, 2, 2, 2, 2, 2, 1, 4, 2, 2]);
-    expect([startsBattle(1, 9), startsBattle(2, 9), startsBattle(4, 10), startsBattle(5, 10)]).toEqual([true, false, true, false]);
+describe("TIME-8: June to October have no blessing", () => {
+  it("nothing to say, and nothing changes", () => {
+    expect(ALL.filter((m) => BLESSING_TEXT[m] === undefined)).toEqual([6, 7, 8, 9, 10]);
+    for (const m of [6, 7, 8, 9, 10] as const) {
+      expect((["fishing", "mining", "foraging"] as const).map((g) => findFrom(g, m))).toEqual([41, 41, 41]);
+      expect([energyMaxFor(100, m), healthMaxFor(10, m), plantedWateredDays(m), ranchingBonus(m)]).toEqual([100, 10, 0, 0]);
+    }
   });
 });
 

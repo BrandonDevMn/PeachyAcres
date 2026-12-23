@@ -8,8 +8,8 @@ proud moment with what you made.
 
 - **CRAFTUI-1** Workbench is a tile in the launcher's Your farm section (SHELL-14). With none built, its
   page says "No workbench yet." and leads to Walter.
-- **CRAFTUI-2** The page is the banner, then the recipes as a list under "Stone tools", "Iron tools" and "Gold
-  tools". Each is its name over an equation in pictures and numbers on one line (2 wood + 3 stone + 10
+- **CRAFTUI-2** The page is the banner, then the recipes as a list under a heading for each tier, "Stone tools" to
+  "Necronium tools". Each is its name over an equation in pictures and numbers on one line (2 wood + 3 stone + 10
   energy = the tool), read aloud in words ("2 Oak Wood + 3 Stone + 10 energy = Stone Axe"). A number there
   isn't enough for is red. One that can be made now is edged in green and says "Ready to craft"; the others
   say what's missing ("Needs 1 more Stone", "Needs 10 energy").

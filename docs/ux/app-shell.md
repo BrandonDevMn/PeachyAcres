@@ -63,14 +63,14 @@ Easy to play one-handed: open the launcher, tap a place, act.
   place is (“Carpenter”, TOWN-1), on up to two lines, and are read as "Nailed It, Carpenter". Each heading has a line after it. After Recent
   (SHELL-18), five sections with headings, in this order:
   - **You:** Todos (TODO), Bag, Profile, Relationships (NEWS-7);
-  - **Activities:** Fishing, Mining, Foraging (each opens this season's place);
+  - **Activities:** Fishing, Mining, Foraging (each opens its place);
   - **Your farm:** Farm, Plots, Barns, Coops, Kennels (the Dogs page), Workbench (CRAFTUI-1), Kitchen (CRAFTUI-6),
     Smelters (SMELTUI-1), Creamery (CREAMUI-1), Sleep (its own page, SLEEPUI-1), Mail,
     Calendar (CAL-1). Barns to Creamery each show only once built (SHELL-17);
   - **Town:** the places in the town's order (TOWN-1), then the News Board;
   - **Miscellaneous:** Dice, Life Counter (MISC-1), Settings, Updater (MISC-5), Share (ACCOUNT-15; it opens no page), then Admin for
     admins only (ADMIN-2).
-  Town tiles show each place's storefront (`shop-<person>`). The others reuse a picture: this season's place for the activities, the farm's own
+  Town tiles show each place's storefront (`shop-<person>`). The others reuse a picture: the place for the activities, the farm's own
   picture for Farm, the soil for Plots. It stays drawn while closed (hidden and out of reach) so its
   pictures are ready. Tiles show no badges or counts.
 - **SHELL-17** Barns, Coops, Kennels, Workbench, Kitchen, Smelters and Creamery each have a tile once the player has at least

@@ -2,7 +2,7 @@ import type { InventoryItem } from "@shared/items";
 import type { OwnedTool } from "@shared/tools";
 import { ownedTools } from "@shared/tools";
 import type { Battle } from "@shared/types";
-import { pondFor } from "@shared/ponds";
+import { POND } from "@shared/ponds";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -49,7 +49,7 @@ function server(start: OwnedTool[], more: Record<string, () => unknown> = {}) {
 }
 const pond = (props = {}) => {
   const spies = { onOffline: vi.fn(), onGo: vi.fn(), onStats: vi.fn() };
-  render(<ActivityScreen activity={fishingAt(pondFor("sprong"))} stats={STATS} onRefresh={() => {}} {...spies} {...props} />);
+  render(<ActivityScreen activity={fishingAt(POND)} stats={STATS} onRefresh={() => {}} {...spies} {...props} />);
   return spies;
 };
 const card = (name: RegExp) => screen.findByRole("button", { name });
@@ -60,7 +60,7 @@ describe("SKILL-13: which tools there are, and which is in use", () => {
       [{ itemId: "axe", quantity: 3 }, { itemId: "iron-axe", quantity: 1 }, { itemId: "trout", quantity: 9 }],
       [{ id: "b", itemId: "axe", usesLeft: 60 }, { id: "a", itemId: "axe", usesLeft: 5 }],
     );
-    expect(list.map((t) => [t.itemId, t.id, t.usesLeft, t.count, t.inUse])).toEqual([["iron-axe", null, 200, 1, true], ["axe", "a", 5, 1, false], ["axe", "b", 60, 1, false], ["axe", null, 100, 1, false]]);
+    expect(list.map((t) => [t.itemId, t.id, t.usesLeft, t.count, t.inUse])).toEqual([["iron-axe", null, 250, 1, true], ["axe", "a", 5, 1, false], ["axe", "b", 60, 1, false], ["axe", null, 100, 1, false]]);
   });
 
   it("a pick of nothing, or of a tool that's gone, leaves none in use", () => {
@@ -72,14 +72,14 @@ describe("ACT-5, ACT-10: Currently using, and Your tools", () => {
   it("shows the uses left, and tapping another puts it in use", async () => {
     const posts = server([tool("diamond-fishing-pole", 142, { inUse: true }), tool("fishing-pole", 100, { id: null, count: 2 })]);
     pond();
-    await userEvent.click(await card(/Diamond Fishing pole142 of 300 uses left/));
+    await userEvent.click(await card(/Diamond Fishing pole142 of 350 uses left/));
     const list = screen.getByRole("dialog", { name: "Your tools" });
-    expect(within(list).getAllByRole("listitem").map((r) => r.textContent)).toEqual(["Diamond Fishing pole142 of 300 uses leftIn use", "Wooden Fishing pole ×2100 of 100 uses left"]);
+    expect(within(list).getAllByRole("listitem").map((r) => r.textContent)).toEqual(["Diamond Fishing pole142 of 350 uses leftIn use", "Wooden Fishing pole ×2100 of 100 uses left"]);
     await userEvent.click(within(list).getByRole("button", { name: /Wooden Fishing pole/ }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(posts).toEqual([{ path: "/tools/picks", body: { itemId: "fishing-pole", toolId: null } }]);
     expect(await card(/^Wooden Fishing pole/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("8 energy");
+    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("10 energy");
   });
 
   it("the one in use just closes; a refusal shows the server's words; a lost connection goes offline", async () => {
@@ -128,7 +128,7 @@ describe("SKILL-14, FARMUI-4: the labels count what the tool covers", () => {
     await show([tool("diamond-watering-can", 3, { inUse: true })]);
     expect(await card(/^Water all · 3 of 4 crops · 3 energy/)).toBeEnabled();
     expect(await card(/^Harvest all · 3 of 6 crops · 3 energy/)).toBeEnabled();
-    expect(await card(/^Diamond Watering can3 of 300/)).toBeInTheDocument();
+    expect(await card(/^Diamond Watering can3 of 350/)).toBeInTheDocument();
   });
 
   it("Plots: no energy, no can, or none picked", async () => {
@@ -184,10 +184,10 @@ describe("BATTLEUI-3, ACT-10: Swords in a battle", () => {
 
 describe("BAG-4: a tool in the Bag", () => {
   it("one tile with the count, and each one's uses in its sheet", async () => {
-    server([tool("diamond-pickaxe", 8), tool("diamond-pickaxe", 120, { inUse: true }), tool("diamond-pickaxe", 300, { id: null })]);
+    server([tool("diamond-pickaxe", 8), tool("diamond-pickaxe", 120, { inUse: true }), tool("diamond-pickaxe", 350, { id: null })]);
     render(<InventoryGrid onOffline={() => {}} />);
     await userEvent.click(await card(/^Diamond Pickaxe, 3/));
-    expect(within(screen.getByRole("list", { name: "Each one" })).getAllByRole("listitem").map((r) => r.textContent)).toEqual(["8 of 300 uses left", "120 of 300 uses leftIn use", "300 of 300 uses left"]);
+    expect(within(screen.getByRole("list", { name: "Each one" })).getAllByRole("listitem").map((r) => r.textContent)).toEqual(["8 of 350 uses left", "120 of 350 uses leftIn use", "350 of 350 uses left"]);
   });
 });
 

@@ -45,7 +45,5 @@ export const TUNNELS = [
 export type Tunnel = (typeof TUNNELS)[number];
 export type TunnelId = Tunnel["id"];
 
-/** The tunnel open in a month. */
-export function tunnelFor(month: Month): Tunnel {
-  return TUNNELS.find((t) => t.month === month)!;
-}
+/** GATHER-1: the one that's open, all year. The others are here for their finds, and for old pages (GATHER-7). */
+export const TUNNEL: Tunnel = TUNNELS[0];

@@ -4,15 +4,15 @@ Rule prefix: `SMELT` · Numbers: `balance.smelting` · Code: `backend/src/game/s
 `shared/smelting.ts` (what makes what), `routes/overnight.ts` (shared with creameries) · Page:
 [ux/smelters.md](../ux/smelters.md)
 
-Walter builds smelters at the farm. An ore and a Coal go in, and the next day an ingot comes out, for Iron
-and Gold tools at the workbench (CRAFT-3). Oak Wood makes Coal the same way.
+Walter builds smelters at the farm. An ore and a Coal go in, and the next day an ingot comes out, for
+tools at the workbench (CRAFT-3). Oak Wood makes Coal the same way.
 
 - **SMELT-1** The first smelter costs `balance.smelting.firstCost` Stone and as many Peachies; each one after
   doubles both. A confirm sheet first, as for a barn (ANIMAL-1). There's no most.
 - **SMELT-2** They are built in order, each named by its number, in one write with its cost: two taps at once
   build one and charge once (409 `already_have`).
-- **SMELT-3** The recipes are `balance.smelting.recipes`: Iron Ore and Coal make an Iron Ingot, Gold Ore and Coal
-  a Gold Ingot, and Oak Wood alone makes a Coal. Loading an empty smelter takes one recipe's things and
+- **SMELT-3** The recipes are `balance.smelting.recipes`: Copper, Iron, Gold, Darksteel, Mythreal,
+  Adamantine or Necronium Ore and Coal make an ingot of it, and Oak Wood alone makes a Coal. Loading an empty smelter takes one recipe's things and
   `loadEnergy` energy. They can't be taken back out.
   *Why the API says "ore":* a load is named by its ore, or `oak-wood`, in the field older pages know (BE-7).
 - **SMELT-4** What it makes is ready once the calendar has moved on by a day (TIME-5), and waits until it's
@@ -28,4 +28,4 @@ Nobody buys ingots for now (TOWN-2).
 
 ## Ideas / not now
 
-- Smelters for Diamonds: Diamond tools are only sold in shops.
+- Diamonds: they are to be cut, not smelted.

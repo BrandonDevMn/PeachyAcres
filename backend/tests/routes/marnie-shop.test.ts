@@ -8,7 +8,7 @@ import { type ToolKind, toolsOf } from "../../src/shared/tools";
 // Rocky's and Timber's.
 
 /** TOWN-7: a tool's Stone to Diamond tiers as a shop lists them (tool-bonuses.test.ts pins the prices). */
-const better = (kind: ToolKind) => toolsOf(kind).slice(1).map(({ itemId, price }) => ({ itemId, price }));
+const better = (kind: ToolKind) => toolsOf(kind).filter((t) => t.price).map(({ itemId, price }) => ({ itemId, price }));
 
 const app = createApp(() => NOW, () => 0);
 const SALES = "/api/v1/me/marnie/sales";

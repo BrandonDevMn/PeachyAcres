@@ -83,7 +83,7 @@ describe("SMELTUI-3, SMELTUI-4: loading asks which ore", () => {
     await userEvent.click(all(/Load Smelter 1/));
     const sheet = screen.getByRole("dialog", { name: "What do you want to load?" });
     expect(within(sheet).getByRole("img", { name: "1 Gold Ore + 1 Coal + 1 energy = Gold Ingot" })).toBeInTheDocument();
-    expect(within(sheet).getAllByRole("img", { name: /=/ }).map((i) => i.getAttribute("aria-label"))).toEqual(["1 Iron Ore + 1 Coal + 1 energy = Iron Ingot", "1 Gold Ore + 1 Coal + 1 energy = Gold Ingot", "2 Oak Wood + 1 energy = Coal"]);
+    expect(within(sheet).getAllByRole("img", { name: /=/ }).map((i) => i.getAttribute("aria-label"))).toEqual(["1 Copper Ore + 1 Coal + 1 energy = Copper Ingot", "1 Iron Ore + 1 Coal + 1 energy = Iron Ingot", "1 Gold Ore + 1 Coal + 1 energy = Gold Ingot", "1 Darksteel Ore + 1 Coal + 1 energy = Darksteel Ingot", "1 Mythreal Ore + 1 Coal + 1 energy = Mythreal Ingot", "1 Adamantine Ore + 1 Coal + 1 energy = Adamantine Ingot", "1 Necronium Ore + 1 Coal + 1 energy = Necronium Ingot", "2 Oak Wood + 1 energy = Coal"]);
     expect(within(sheet).getByRole("button", { name: /Iron Ingot/ })).toBeDisabled();
     expect(sheet).toHaveTextContent("You need 2 more Oak Wood.");
     expect(sheet).toHaveTextContent("You need Iron Ore.");

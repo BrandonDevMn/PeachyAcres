@@ -11,7 +11,8 @@ import { SKILL_NAME } from "../skills";
 import type { Activity } from "../activities";
 import { getInventory } from "../api";
 import { animIcon, itemIcon, sceneSrc } from "../icons";
-import { type StagePick, playedStage, stageIndex } from "../stages";
+import { stageName, stageNumber } from "@shared/stages";
+import { playedStage } from "../stages";
 import type { Page } from "../menus";
 import type { Toast } from "./Toasts";
 
@@ -47,7 +48,6 @@ export default function ActivityScreen({
   skill,
   stage: furthest,
   pick,
-  season = 0,
   month,
   onPick,
   onItems,
@@ -62,14 +62,13 @@ export default function ActivityScreen({
   stats: PlayerStats | undefined;
   items?: InventoryItem[] | null;
   skill?: SkillView;
-  /** docs/design/stages.md: how far this activity is this season; left out until it has been read. */
+  /** docs/design/stages.md: how far this activity is; left out until it has been read. */
   stage?: StageView;
-  /** ACT-12: the stage picked with back and forward, the season it is now, and picking another. */
-  pick?: StagePick;
-  season?: number;
+  /** ACT-12: the number of the stage picked with back and forward, and picking another. */
+  pick?: number;
   /** ACT-13: the real month, once it has been read. */
   month?: RealMonth;
-  onPick?: (pick: StagePick | undefined) => void;
+  onPick?: (pick: number | undefined) => void;
   onItems?: (items: InventoryItem[]) => void;
   onStats: (stats: PlayerStats) => void;
   onRefresh: () => void;
@@ -119,13 +118,13 @@ export default function ActivityScreen({
   const hasTool = ownsAny(activity.tool, tools);
   const tool = (used && toolInfo(used.itemId)) ?? toolsOf(activity.tool)[0]!;
   // STAGE-7: the stage being played, which may be one already cleared.
-  const stage = furthest && playedStage(furthest, pick, season);
+  const stage = furthest && playedStage(furthest, pick);
   const cleared = !!stage && stage !== furthest;
   const turn = (by: 1 | -1) => {
     if (!furthest || !stage) return;
-    const index = stageIndex(stage) + by;
+    const next = stageNumber(stage) + by;
     // Back at the furthest there's no pick, so clearing it moves on (ACT-12).
-    onPick?.(index < stageIndex(furthest) ? { season, index } : undefined);
+    onPick?.(next < stageNumber(furthest) ? next : undefined);
   };
   // SKILL-10, TIME-8: the skill's chance with the tool in use and the month's blessing, less what the stage takes off.
   const blessing = month ? findBonus(activity.skill, month) : 0;
@@ -249,13 +248,13 @@ export default function ActivityScreen({
       {stage && (
         // STAGE-5, ACT-11: the stage and the way to the next one, between back and forward.
         <section data-testid="stage-line" aria-label="Stage" className="flex items-center gap-2 rounded-xl bg-card p-2 shadow-sm ring-1 ring-bark/10">
-          <button type="button" aria-label="Back a stage" disabled={working || stageIndex(stage) === 0} onClick={() => turn(-1)} className={arrow}>
+          <button type="button" aria-label="Back a stage" disabled={working || stageNumber(stage) === 1} onClick={() => turn(-1)} className={arrow}>
             <span aria-hidden="true">‹</span>
           </button>
           <div className="min-w-0 flex-1">
             <div className="mb-1 flex items-center justify-between gap-2 text-sm font-semibold">
               <span>
-                Stage {stage.world}-{stage.stage}
+                Stage {stageName(stageNumber(stage))}
                 {harder > 0 && <span className="font-normal text-bark/70"> · {harder}% harder</span>}
               </span>
               <span className="tabular-nums text-bark/70">
@@ -333,7 +332,6 @@ export default function ActivityScreen({
       {skill && stage && (
         <ChanceCard
           gather={activity.skill}
-          seasonal={activity.seasonal}
           level={skill.level}
           tool={used ? { name: NAMES[used.itemId]!, points: tool.bonus } : null}
           stage={stage}

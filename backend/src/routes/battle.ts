@@ -3,7 +3,7 @@ import type { Context } from "hono";
 import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
 import type { RandomInt } from "../game/character";
-import { ENEMY_HP, ENEMIES, resolveTurn, rollEncounter, startsBattle, type Activity, enemyAt } from "../game/battle";
+import { ENEMIES, resolveTurn } from "../game/battle";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import type { Battle, BattleEvent, BattleResponse, BattleTurnResponse, EnemyId, BattleStatus } from "../shared/types";
@@ -16,10 +16,10 @@ import { progressAfter, totalXp, xpStatement } from "./skills";
 import { levelOf } from "../game/skills";
 import { itemName } from "../shared/items";
 import { pickOne } from "../shared/tools";
-import { type HeldTool, breakIfSpent, hasUses, toolInUse, toolsAfter, wear } from "./tools";
+import { breakIfSpent, hasUses, toolInUse, toolsAfter, wear } from "./tools";
 
 // Battles, docs/design/combat.md. The turn route is mounted at /api/v1/me/battle; the gathers
-// (fishing, mining, foraging) call battleCheck() and maybeStartBattle() below.
+// (fishing, mining, foraging) call battleCheck() below. Nothing starts one until there are bosses (COMBAT-1).
 
 interface BattleRow {
   id: string;
@@ -60,51 +60,6 @@ export async function battleView(c: Context<AuthEnv>, farmId: string): Promise<B
 /** Rule 2: a gather or sleep during a battle is refused; returns the refusal, or null. */
 export async function battleCheck(c: Context<AuthEnv>, farmId: string) {
   return (await activeBattle(c, farmId)) ? apiError(c, 409, "in_battle", IN_BATTLE) : null;
-}
-
-/**
- * Rolls the d20 of a gather that found nothing (COMBAT-1). If a battle starts, the energy is spent once
- * and the battle saved, together, in one batch with the same "has the energy" condition. The
- * unique index on active battles stops a second one; that batch then fails as a whole.
- * Returns null (no battle: an ordinary miss), the started battle and stats, or a refusal.
- */
-export async function maybeStartBattle(
-  c: Context<AuthEnv>,
-  farmId: string,
-  activity: Activity,
-  placeId: string,
-  held: HeldTool,
-  battleInt: RandomInt,
-  now: () => number,
-): Promise<null | { battle: Battle; stats: ReturnType<typeof toStats> } | Response> {
-  if (!startsBattle(rollEncounter(battleInt), c.get("realMonth"))) return null;
-  const id = crypto.randomUUID();
-  const cost = held.energyPerGo;
-  const at = now();
-  let results;
-  try {
-    results = await c.env.DB.batch<Record<string, number>>([
-      c.env.DB.prepare(
-        `insert into battles (id, farm_id, enemy, place_id, enemy_hp, enemy_hp_max, turn, status, created_at, updated_at)
-           select ?, farm_id, ?, ?, ?, ?, 0, 'active', ?, ? from characters where farm_id = ? and energy >= ? and ${hasUses(held)}`,
-      ).bind(id, enemyAt(activity), placeId, ENEMY_HP, ENEMY_HP, at, at, farmId, cost),
-      // docs/design/skills.md: the try still earns its gather XP (only if the battle was saved).
-      xpStatement(c, farmId, activity, "exists (select 1 from battles where id = ?3)", id),
-      wear(c, farmId, held, 1, "exists (select 1 from battles where id = ?2)", id), // SKILL-11
-      c.env.DB.prepare(
-        "update characters set energy = energy - ? where farm_id = ? and energy >= ? and exists (select 1 from battles where id = ?) returning *",
-      ).bind(cost, farmId, cost, id),
-      ...breakIfSpent(c, farmId, held),
-    ]);
-  } catch {
-    return apiError(c, 409, "in_battle", IN_BATTLE); // another battle started first
-  }
-  const row = results[3]!.results[0];
-  if (!row) return null; // no energy after all: the caller refuses as usual
-  return {
-    battle: { id, enemy: enemyAt(activity), placeId, enemyHp: ENEMY_HP, enemyHpMax: ENEMY_HP, turn: 0, status: "active" },
-    stats: toStats(statColumns(row), c.get("realMonth")),
-  };
 }
 
 const ACTIONS = ["attack", "item", "run"] as const;

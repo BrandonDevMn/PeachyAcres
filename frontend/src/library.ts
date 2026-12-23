@@ -4,13 +4,15 @@ import { BLESSING_TEXT } from "@shared/blessing-text";
 import { CROPS, WINTURR_ABOUT, cropsFor } from "@shared/crops";
 import { ITEMS, type ItemId, itemName } from "@shared/items";
 import { MONTH_NAMES } from "@shared/months";
-import { pondFor } from "@shared/ponds";
+import { findDice } from "@shared/chance";
+import { POND } from "@shared/ponds";
 import { DAIRY, dairyNeeds } from "@shared/creameries";
 import { SMELTS, smeltNeeds } from "@shared/smelting";
-import { TOOL_KINDS, type Tool, toolInfo, toolsOf } from "@shared/tools";
-import { tunnelFor } from "@shared/tunnels";
+import { TOOL_KINDS, type Tool, tierWord, toolInfo, toolsOf } from "@shared/tools";
+import { TUNNEL } from "@shared/tunnels";
+import { stageName } from "@shared/stages";
 import type { Month, RealMonth, StageSkill } from "@shared/types";
-import { woodlandFor } from "@shared/woodlands";
+import { WOODLAND } from "@shared/woodlands";
 import { HONEY_FROM, CATEGORY_NAME, categoryOf, gainText, months, originOf, toolLine } from "./itemInfo";
 import { fieldIcon, gameIcon, itemIcon, menuIcon, personIcon, skillPicture } from "./icons";
 
@@ -47,14 +49,9 @@ const costText = (cost: Record<string, number>) => {
 const percent = (chance: number) => `${Math.round(chance * 100)}%`;
 /** A d-sided die landing on `from` or more. */
 const atLeast = (from: number, sides: number) => percent((sides - from + 1) / sides);
-const upTo = (to: number, sides: number) => percent(to / sides);
-/** GATHER-5, GATHER-10: "Stone every time. Coal 50% of the time from stage 1-5, ...". */
-const findsText = (gather: StageSkill, own: string) => {
-  const [main, ...rest] = B.gathering.dice[gather];
-  const parts = rest.map((d) => `${d.find === "seasonal" ? own : itemName(d.find)} ${percent(1 / d.die)} of the time from stage ${d.from.world}-${d.from.stage}`);
-  const all = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]!;
-  return `every find brings ${itemName(main.find as ItemId)}. You also get ${all}.`;
-};
+/** GATHER-5, GATHER-10: "Coal 50% of the time from stage 05". */
+const findLines = (gather: StageSkill) => findDice(gather, FIRST).filter((d) => d.sides > 1).map((d) => `${itemName(d.itemId)}: ${d.percent}% of the time, from stage ${stageName(d.from)}.`);
+const FIRST = { world: 1, stage: 1 };
 const START = B.skills.baseChance + 1;
 const MONTHS: readonly Month[] = ["sprong", "soomer", "fumble", "winturr"];
 const REAL_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -87,7 +84,7 @@ export const ITEM_ENTRIES: readonly ItemEntry[] = ITEMS.map(({ id, name }) => {
     icon: itemIcon(id),
     lines: [
       `${CATEGORY_NAME[categoryOf(id)!]}. ${originOf(id)}.`,
-      ...(tool ? [`${toolLine(tool)}.`, tool.price === 0 ? "Free when you have none." : `Costs ${peachies(tool.price)}.`] : []),
+      ...(tool ? [`${toolLine(tool)}.`, ...(tool.price === null ? [] : [tool.price === 0 ? "Free when you have none." : `Costs ${peachies(tool.price)}.`])] : []),
       ...(sellsFor(id) ? [`${sellsFor(id)}.`] : []),
     ],
   };
@@ -96,8 +93,8 @@ export const ITEM_ENTRIES: readonly ItemEntry[] = ITEMS.map(({ id, name }) => {
 const TOOL_NAME: Record<(typeof TOOL_KINDS)[number], string> = { "fishing-pole": "Fishing pole", pickaxe: "Pickaxe", axe: "Axe", "watering-can": "Watering can", sword: "Sword", "milk-pail": "Milk pail" };
 const TOOL_SHOP: Record<(typeof TOOL_KINDS)[number], Buyer> = { "fishing-pole": "gill", pickaxe: "rocky", axe: "walter", "watering-can": "petunia", sword: "marnie", "milk-pail": "daisy" };
 
-const tierName = (t: Tool) => t.tier.charAt(0).toUpperCase() + t.tier.slice(1);
-const priceOf = (t: Tool) => (t.price === 0 ? "free" : peachies(t.price));
+/** Where a tier comes from: "free", "1,000 Peachies", "made at your workbench". */
+const priceOf = (t: Tool) => (t.price === 0 ? "free" : t.price !== null ? peachies(t.price) : t.itemId in B.crafting.recipes ? "made at your workbench" : "can't be made yet");
 
 /** LIB-2: the books, in the order they stand on the shelf. The items have their own page. */
 export const BOOKS: readonly Book[] = [
@@ -134,15 +131,12 @@ export const BOOKS: readonly Book[] = [
     about: "What each one brings",
     icon: menuIcon("sleep"),
     sections: [
-      { lines: [`Each season lasts ${B.time.daysPerMonth} days, and a year is four seasons. The season decides what you can plant and where you can go.`] },
+      { lines: [`Each season lasts ${B.time.daysPerMonth} days, and a year is four seasons. The season decides what you can plant. Fishing, mining and foraging are the same all year.`] },
       ...MONTHS.map((m) => ({
         title: MONTH_NAMES[m],
         lines: [
           ...cropsFor(m).map((c) => `Plant: ${c.name}. ${c.about}`),
           ...(cropsFor(m).length ? [] : [`Plant: nothing new. ${WINTURR_ABOUT}`]),
-          `Fishing: ${pondFor(m).name}, home of the ${itemName(pondFor(m).fish)}.`,
-          `Mining: ${tunnelFor(m).name}, home of the ${itemName(tunnelFor(m).uncut)}.`,
-          `Foraging: ${woodlandFor(m).name}, home of the ${itemName(woodlandFor(m).discovery)}.`,
         ],
       })),
     ],
@@ -156,29 +150,28 @@ export const BOOKS: readonly Book[] = [
       {
         lines: [
           `At skill level 1 you find something ${START}% of the time. Each level adds 1%, and better tools add more.`,
-          `A go costs ${B.gathering.energyPerGo.wooden} energy with a Wooden tool, down to ${B.gathering.energyPerGo.diamond} with a Diamond one, whether or not you find anything.`,
-          "If you find nothing, a monster might turn up. A find is always safe.",
+          `A go costs ${B.gathering.energyPerGo.wooden} energy with a Wooden tool, down to ${B.gathering.energyPerGo.necronium} with a Necronium one, whether or not you find anything.`,
+          `Fish at ${POND.name}, mine in ${TUNNEL.name} and forage in ${WOODLAND.name}. They're open all year.`,
         ],
       },
       {
         title: "What you find",
         lines: [
-          `Fishing: ${findsText("fishing", "the season's own fish")}`,
-          `Mining: ${findsText("mining", "the season's own jewel, uncut")}`,
-          `Foraging: ${findsText("foraging", "the season's own discovery")}`,
-          "Each one is its own chance, so one go can bring back several. They depend on the stage you're playing, so going back to an early one finds less.",
-          "The mine gives only uncut jewels. Nobody buys cut ones for now.",
+          "Every find brings Trout when you fish, Stone when you mine and Oak Wood when you forage.",
+          "Later stages add more. Each one is its own chance, so one go can bring back several. They depend on the stage you're playing, so going back to an early one finds less.",
           "Whatever the tool, everything comes one at a time. Better tools find something more often and take less energy.",
         ],
       },
+      { title: "In the mine", lines: [...findLines("mining"), "Sand has no use yet."] },
+      { title: "In the woods", lines: findLines("foraging") },
       {
         title: "Stages",
         lines: [
-          `Fishing, mining and foraging each start at stage 1-1. Find something on ${B.stages.catchesPerStage} goes and you move up one. After 1-${B.stages.stagesPerWorld} comes 2-1, and there's no last world.`,
-          "A go counts once, however much it brings back. Misses and monsters don't count, but never set you back.",
-          `Each stage you clear makes the next one harder: ${B.stages.harderPerStage}% off your chance of a find, never below ${B.stages.lowestChance}%. Later stages have more to find.`,
+          `Fishing, mining and foraging each start at stage ${stageName(1)}. Find something on ${B.stages.catchesPerStage} goes and you move up one. There's no last stage.`,
+          "A go counts once, however much it brings back. Misses don't count, but never set you back.",
+          `Each stage you clear makes the next one harder: ${B.stages.harderPerStage}% off your chance of a find, never below ${B.stages.lowestChance}%. The mine's later stages have more to find.`,
           "You can go back to any stage you've cleared, where finds are easier but fewer kinds turn up. You keep what you find and the XP, but only your furthest stage moves you up.",
-          "They're there to see how far you can go: all three start again at 1-1 when the season changes.",
+          "You never lose a stage, whatever the season.",
         ],
       },
     ],
@@ -186,16 +179,16 @@ export const BOOKS: readonly Book[] = [
   {
     id: "tools",
     title: "Tools",
-    about: "All five tiers of all six tools",
+    about: "All ten tiers of all six tools",
     icon: itemIcon("diamond-pickaxe"),
     sections: [
-      { lines: [`Each tier above Wooden adds ${B.skills.toolBonusPerTier}% to your chances. You can buy any tier in any order, own as many as you like, and pick which one to use.`,
-        `Tools wear out. A new Wooden one lasts ${B.skills.toolDurability.wooden} uses, up to ${B.skills.toolDurability.diamond} for a Diamond one. Every try takes one use, whether or not it works. After the last one it breaks and is gone.`,
+      { lines: [`Each tier above Wooden adds ${B.skills.toolBonusPerTier}% to your chances. Shops give the Wooden ones and sell Iron ones. The rest you make at your workbench. Own as many as you like, and pick which one to use.`,
+        `Tools wear out. A new Wooden one lasts ${B.skills.toolDurability.wooden} uses, up to ${B.skills.toolDurability.necronium} for a Necronium one. Every try takes one use, whether or not it works. After the last one it breaks and is gone.`,
         "Watering, harvesting, milking and sending dogs take one use for each crop, animal or dog.",
         "A Wooden one is free whenever you have none of that tool."] },
       ...TOOL_KINDS.map((kind) => ({
         title: TOOL_NAME[kind],
-        lines: [`Sold by ${SHOP[TOOL_SHOP[kind]]}.`, ...toolsOf(kind).map((t) => `${tierName(t)} (${priceOf(t)}): ${toolLine(t)}`)],
+        lines: [`From ${SHOP[TOOL_SHOP[kind]]}.`, ...toolsOf(kind).map((t) => `${tierWord(t.tier)} (${priceOf(t)}): ${toolLine(t)}`)],
       })),
     ],
   },
@@ -248,7 +241,7 @@ export const BOOKS: readonly Book[] = [
         lines: [
           `Walter builds smelters. The first costs ${n(B.smelting.firstCost)} Stone and ${n(B.smelting.firstCost)} Peachies, and each one after costs double. Find them under Your farm.`,
           `Loading one costs ${B.smelting.loadEnergy} energy, and it's done after a night's sleep. Taking it out costs ${B.smelting.takeEnergy} energy, and it waits until you do.`,
-          "Ingots make Iron and Gold tools at your workbench. Nobody buys them for now.",
+          "Ingots make tools at your workbench. Nobody buys them for now.",
         ],
       },
       { title: "Recipes", lines: SMELTS.map((s) => `${itemName(s.ingot)}: ${costText(smeltNeeds(s.ore))}`) },
@@ -268,28 +261,26 @@ export const BOOKS: readonly Book[] = [
           "Cheese and Yogurt are food. Mayonnaise can't be eaten on its own.",
         ],
       },
-      { title: "Recipes", lines: [...DAIRY.map((id) => `${itemName(id)}: ${costText(dairyNeeds(id))}`), `Honey turns up when you forage, in every season, from stage ${HONEY_FROM}.`] },
+      { title: "Recipes", lines: [...DAIRY.map((id) => `${itemName(id)}: ${costText(dairyNeeds(id))}`), `Honey turns up when you forage, from stage ${HONEY_FROM}.`] },
     ],
   },
   {
     id: "monsters",
     title: "Monsters",
-    about: "Where they hide and how to win",
+    about: "Who they are and how to win",
     icon: itemIcon("sword"),
     sections: [
       {
-        title: "Meeting one",
+        title: "Where they went",
         lines: [
-          `When you find nothing fishing, mining or foraging, there's a ${upTo(B.combat.battleUpTo, 20)} chance of a monster.`,
-          `In real-life September it's ${upTo(B.blessings.septemberBattleUpTo, 20)}, and in October ${upTo(B.blessings.octoberBattleUpTo, 20)}.`,
-          "Rattlebones live in the tunnels, the Pond Serpent in the ponds and Sasquatch in the woods.",
+          "Nothing turns up while you fish, mine or forage any more. Bosses are on their way.",
         ],
       },
       {
         title: "Fighting",
         lines: [
           `Every monster has ${B.combat.enemyHealth} health and hits back for 1 to ${B.combat.enemyHitDie}.`,
-          `You need a Sword to attack. A Wooden one hits for ${1 + B.combat.attackBonus.wooden} to ${B.combat.attackDie + B.combat.attackBonus.wooden}, a Diamond one for ${1 + B.combat.attackBonus.diamond} to ${B.combat.attackDie + B.combat.attackBonus.diamond}.`,
+          `You need a Sword to attack. A Wooden one hits for ${1 + B.combat.attackBonus.wooden} to ${B.combat.attackDie + B.combat.attackBonus.wooden}, a Necronium one for ${1 + B.combat.attackBonus.necronium} to ${B.combat.attackDie + B.combat.attackBonus.necronium}.`,
           `Running away works ${START}% of the time at Combat level 1, plus 1% a level and your Sword's bonus. Each try costs ${B.combat.runEnergy} energy, but you can always try, even with none left or without a Sword.`,
           `Win and you get a keepsake that Marnie buys for ${peachies(B.shops.buys.marnie.bone)}.`,
           `Lose and you're sent home to sleep, with ${B.combat.lostHealth} health and ${B.combat.lostEnergy} energy. You never lose Peachies or items.`,
@@ -307,7 +298,7 @@ export const BOOKS: readonly Book[] = [
         lines: [
           `Petunia sells this season's seeds for ${peachies(B.shops.seedPrice)}, and buys crops for ${peachies(B.shops.buys.petunia.strawberry)}.`,
           `Water a crop on ${B.farming.daysToRipen} different days and it's ripe the next morning. Missing a day doesn't hurt it.`,
-          `Watering costs ${B.farming.waterEnergy.wooden} energy a crop with a Wooden can, down to ${B.farming.waterEnergy.diamond} with a Diamond one. Planting is free. Harvesting needs a can too and costs ${B.farming.harvestEnergy} energy a crop.`,
+          `Watering costs ${B.farming.waterEnergy.wooden} energy a crop with a Wooden can, down to ${B.farming.waterEnergy.diamond} with a Diamond one or better. Planting is free. Harvesting needs a can too and costs ${B.farming.harvestEnergy} energy a crop.`,
           "The season only decides what you can plant. What's in the ground keeps growing until you harvest it, even in Winter.",
         ],
       },
@@ -370,7 +361,7 @@ export const BOOKS: readonly Book[] = [
     icon: gameIcon("blessing"),
     sections: [
       { lines: ["These follow the real calendar, not the farm's. The News Board always shows this month's."] },
-      ...REAL_MONTHS.map((title, i) => ({ title, lines: [BLESSING_TEXT[(i + 1) as RealMonth]] })),
+      ...REAL_MONTHS.map((title, i) => ({ title, lines: [BLESSING_TEXT[(i + 1) as RealMonth] ?? "No blessing this month."] })),
     ],
   },
   {
@@ -381,12 +372,12 @@ export const BOOKS: readonly Book[] = [
     sections: [
       {
         lines: [
-          "Off the Hook: Gill Netter buys fish and sells Fishing poles.",
-          "Rock Bottom: Rocky Rhodes buys stone and jewels and sells Pickaxes.",
-          "Seed You Later: Petunia Potts buys crops and sells seeds and Watering cans.",
-          "Bone to Pick: Marnie Trinkett buys monster keepsakes and sells Swords.",
+          "Off the Hook: Gill Netter buys fish and has Fishing poles.",
+          "Rock Bottom: Rocky Rhodes buys stone and jewels and has Pickaxes.",
+          "Seed You Later: Petunia Potts buys crops, sells seeds and has Watering cans.",
+          "Bone to Pick: Marnie Trinkett buys monster keepsakes and has Swords.",
           "All Together Now: Bonnie Fyde runs the weekly town goal.",
-          "Nailed It: Walter Wall builds barns, coops, kennels, smelters, creameries, your workbench and your kitchen, buys wood and woodland finds, and sells Axes.",
+          "Nailed It: Walter Wall builds barns, coops, kennels, smelters, creameries, your workbench and your kitchen, buys wood and woodland finds, and has Axes.",
           "The Moo-tique: Daisy Grazer sells animals, Feed and Milk pails, and buys milk, eggs, Mayonnaise and Cheese.",
           "The Lucky Peach: Lola Stakes runs the casino.",
           "Join the Club: Buddy Upp looks after the guilds.",

@@ -10,7 +10,7 @@ import { dateFromDayCount } from "../src/calendar";
 import { ALL_ICONS, PRELOAD_IMAGES } from "../src/icons";
 import { WALTER_WALL } from "../src/carpenter";
 import { TOWN_BIOS, woodlandMenu } from "../src/menus";
-import { WOODLANDS, woodlandFor } from "@shared/woodlands";
+import { WOODLANDS, WOODLAND } from "@shared/woodlands";
 import { openPlace, townTiles } from "./helpers/nav";
 
 // Covers docs/design/gathering.md and docs/design/town.md (Walter), and
@@ -52,21 +52,21 @@ function game({ dayCount = 0, items = [{ itemId: "axe", quantity: 1 }] as Item[]
 const bar = () => screen.getByRole("banner");
 
 describe("SHELL-14, GATHER-1: the launcher and the woods", () => {
-  it("Go foraging is third in Activities and opens this season's woodland", async () => {
+  it("Go foraging is third in Activities and opens the same woodland in Winter", async () => {
     game({ dayCount: 95 });
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
     await userEvent.click(screen.getByRole("button", { name: "Open The Crossroads" }));
     const tile = within(screen.getByRole("region", { name: "Activities" })).getAllByRole("button")[2]!;
     expect(tile).toHaveAccessibleName("Foraging");
-    expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-shiverpine-forest.png");
+    expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-blossomwood-grove.png");
     await userEvent.click(tile);
-    expect(within(bar()).getByRole("heading", { name: "Shiverpine Forest" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Blossomwood Grove" })).toBeInTheDocument();
   });
 
-  it("each woodland's name, and no Back", () => {
-    expect(woodlandMenu(woodlandFor("fumble")).name).toBe("Tumbletwig Woods");
-    expect(woodlandMenu(woodlandFor("sprong")).parent).toBeUndefined(); // SHELL-6
+  it("the woodland's name, and no Back", () => {
+    expect(woodlandMenu(WOODLAND).name).toBe("Blossomwood Grove");
+    expect(woodlandMenu(WOODLAND).parent).toBeUndefined(); // SHELL-6
   });
 });
 
@@ -93,14 +93,14 @@ describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
   it("no axe: Visit Walter; the frames are the chop", async () => {
     game({ items: [] });
     const onGo = vi.fn();
-    render(<ActivityScreen activity={foragingAt(woodlandFor("sprong"))} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} onGo={onGo} />);
+    render(<ActivityScreen activity={foragingAt(WOODLAND)} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} onGo={onGo} />);
     expect(await screen.findByText("You need an axe. Walter Wall gives your first one free.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Visit Walter" }));
     expect(onGo).toHaveBeenCalledWith("walter");
-    expect(foragingAt(woodlandFor("sprong")).frames).toEqual(["chop-1", "chop-2", "chop-3", "chop-4"]);
-    expect(foragingAt(woodlandFor("sprong")).found("Oak Wood", 1)).toBe("You found Oak Wood!");
-    expect(foragingAt(woodlandFor("sprong")).found("Oak Wood", 4)).toBe("You found 4 Oak Wood!");
-    expect(foragingAt(woodlandFor("sprong")).miss).toBe("Just leaves. Try again.");
+    expect(foragingAt(WOODLAND).frames).toEqual(["chop-1", "chop-2", "chop-3", "chop-4"]);
+    expect(foragingAt(WOODLAND).found("Oak Wood", 1)).toBe("You found Oak Wood!");
+    expect(foragingAt(WOODLAND).found("Oak Wood", 4)).toBe("You found 4 Oak Wood!");
+    expect(foragingAt(WOODLAND).miss).toBe("Just leaves. Try again.");
   });
 
   it("a refusal from the server shows its message", async () => {
@@ -113,7 +113,7 @@ describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
         throw new Error(`unexpected ${url}`);
       }),
     );
-    render(<ActivityScreen activity={foragingAt(woodlandFor("soomer"))} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
+    render(<ActivityScreen activity={foragingAt(WOODLAND)} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
     const button = screen.getByRole("button", { name: /Forage|Foraging/ });
     await waitFor(() => expect(button).toBeEnabled());
     await userEvent.click(button);
@@ -130,7 +130,7 @@ describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
       }),
     );
     const onOffline = vi.fn();
-    render(<ActivityScreen activity={foragingAt(woodlandFor("sprong"))} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={onOffline} />);
+    render(<ActivityScreen activity={foragingAt(WOODLAND)} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={onOffline} />);
     const button = screen.getByRole("button", { name: /Forage|Foraging/ });
     await waitFor(() => expect(button).toBeEnabled());
     await userEvent.click(button);

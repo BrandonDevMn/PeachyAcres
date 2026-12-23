@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { CALM_MS, MOTION_MS } from "../src/components/ActivityScreen";
 import { pondMenu } from "../src/menus";
-import { PONDS, pondFor } from "@shared/ponds";
+import { PONDS, POND } from "@shared/ponds";
 import { ALL_ICONS, SCENES } from "../src/icons";
 import { ITEMS } from "@shared/items";
 import { readFileSync, statSync } from "node:fs";
@@ -110,7 +110,7 @@ describe("SHELL-14, GATHER-1: the Go fishing tile", () => {
 });
 
 describe("ACT-1, ACT-2: the pond screen", () => {
-  it("the pond on top, the Fish button with 8 energy", async () => {
+  it("the pond on top, the Fish button with 10 energy", async () => {
     fakeServer();
     await atPond();
     const main = screen.getByRole("main");
@@ -119,7 +119,7 @@ describe("ACT-1, ACT-2: the pond screen", () => {
     expect(within(pond).getByRole("img", { name: "Puddlewick Pond" })).toHaveAttribute("src", "/scenes/puddlewick-pond-1.png");
     expect(screen.queryByTestId("scene-frame-2")).not.toBeInTheDocument();
     expect(pond.compareDocumentPosition(fishButton())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(fishButton()).toHaveTextContent("8 energy");
+    expect(fishButton()).toHaveTextContent("10 energy");
     expect(fishButton().className).toContain("min-h-16");
     expect(main).toContainElement(fishButton());
   });
@@ -264,19 +264,19 @@ describe("ITEM-1: the trout in the inventory", () => {
     ]);
     // 021 AC-8: the seasonal fish come after Trout.
     expect(ITEMS.map((i) => i.id)).toEqual([
-      "gold", "fishing-pole", "stone-fishing-pole", "iron-fishing-pole", "gold-fishing-pole", "diamond-fishing-pole", "trout", "bloom-bass", "sunburn-trout", "pumpkin-perch", "frostbite-flounder",
+      "gold", "fishing-pole", "stone-fishing-pole", "copper-fishing-pole", "iron-fishing-pole", "gold-fishing-pole", "diamond-fishing-pole", "darksteel-fishing-pole", "mythreal-fishing-pole", "adamantine-fishing-pole", "necronium-fishing-pole", "trout", "bloom-bass", "sunburn-trout", "pumpkin-perch", "frostbite-flounder",
       // docs/design/gathering.md.
-      "pickaxe", "stone-pickaxe", "iron-pickaxe", "gold-pickaxe", "diamond-pickaxe", "stone", "coal", "iron-ore", "gold-ore", "iron-ingot", "gold-ingot", "uncut-diamond", "uncut-bloomstone", "uncut-sunburst-ruby", "uncut-amberleaf", "uncut-frost-sapphire", "bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire",
+      "pickaxe", "stone-pickaxe", "copper-pickaxe", "iron-pickaxe", "gold-pickaxe", "diamond-pickaxe", "darksteel-pickaxe", "mythreal-pickaxe", "adamantine-pickaxe", "necronium-pickaxe", "stone", "coal", "copper-ore", "sand", "iron-ore", "gold-ore", "darksteel-ore", "mythreal-ore", "adamantine-ore", "necronium-ore", "copper-ingot", "iron-ingot", "gold-ingot", "darksteel-ingot", "mythreal-ingot", "adamantine-ingot", "necronium-ingot", "uncut-diamond", "uncut-bloomstone", "uncut-sunburst-ruby", "uncut-amberleaf", "uncut-frost-sapphire", "bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire",
       // docs/design/farming.md.
-      "watering-can", "stone-watering-can", "iron-watering-can", "gold-watering-can", "diamond-watering-can", "strawberry-seeds", "peach-seeds", "pumpkin-seeds", "coffee-seeds", "thistle-seeds", "strawberry", "peach", "pumpkin", "coffee-beans", "thistle",
+      "watering-can", "stone-watering-can", "copper-watering-can", "iron-watering-can", "gold-watering-can", "diamond-watering-can", "darksteel-watering-can", "mythreal-watering-can", "adamantine-watering-can", "necronium-watering-can", "strawberry-seeds", "peach-seeds", "pumpkin-seeds", "coffee-seeds", "thistle-seeds", "strawberry", "peach", "pumpkin", "coffee-beans", "thistle",
       // docs/design/gathering.md.
-      "axe", "stone-axe", "iron-axe", "gold-axe", "diamond-axe", "oak-wood", "fairy-truffle", "golden-honeycomb", "royal-acorn", "frostcap-mushroom",
+      "axe", "stone-axe", "copper-axe", "iron-axe", "gold-axe", "diamond-axe", "darksteel-axe", "mythreal-axe", "adamantine-axe", "necronium-axe", "oak-wood", "fairy-truffle", "golden-honeycomb", "royal-acorn", "frostcap-mushroom",
       // docs/design/town.md.
-      "sword", "stone-sword", "iron-sword", "gold-sword", "diamond-sword",
+      "sword", "stone-sword", "copper-sword", "iron-sword", "gold-sword", "diamond-sword", "darksteel-sword", "mythreal-sword", "adamantine-sword", "necronium-sword",
       // docs/design/town.md.
       "bone", "serpent-scale", "tuft-of-fur",
       // docs/design/animals.md.
-      "milk-pail", "stone-milk-pail", "iron-milk-pail", "gold-milk-pail", "diamond-milk-pail", "feed", "milk",
+      "milk-pail", "stone-milk-pail", "copper-milk-pail", "iron-milk-pail", "gold-milk-pail", "diamond-milk-pail", "darksteel-milk-pail", "mythreal-milk-pail", "adamantine-milk-pail", "necronium-milk-pail", "feed", "milk",
       // docs/design/animals.md.
       "egg",
       "scrambled-eggs", "cooked-fish", "coffee",
@@ -325,28 +325,16 @@ describe("DS-4: the pictures", () => {
   });
 });
 
-describe("GATHER-1: the pond follows the season", () => {
-  it.each(PONDS.map((p) => [p.month, p.name, p.line] as const))("in %s, Go fishing opens %s", async (month, name, line) => {
+describe("GATHER-1: one pond all year", () => {
+  it.each(["sprong", "soomer", "fumble", "winturr"] as const)("in %s, Go fishing opens Puddlewick Pond", async (month) => {
     fakeServer({ month });
     await atCrossroads();
-    expect(line).not.toBe("");
     await openPlace("Fishing");
-    expect(within(bar()).getByRole("heading", { name })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Puddlewick Pond" })).toBeInTheDocument();
+    expect(pondMenu(POND).name).toBe("Puddlewick Pond");
   });
 
-  it("each pond's own fish and its name", async () => {
-    reduceMotion(true);
-    fakeServer({ month: "winturr", rolls: [97], d6s: [6] });
-    await atCrossroads();
-    await openPlace("Fishing");
-    await waitFor(() => expect(fishButton()).toBeEnabled());
-    await userEvent.click(fishButton());
-    expect(await screen.findByText("You caught a Frostbite Flounder!")).toBeInTheDocument();
-    expect(screen.getByRole("status").querySelector("img")?.getAttribute("src")).toBe("/icons/item-frostbite-flounder.png");
-    expect(pondMenu(pondFor("fumble")).name).toBe("Tumbleleaf Pond");
-  });
-
-  it("an out-of-season answer shows its message", async () => {
+  it("a refusal shows the server's message", async () => {
     reduceMotion(true);
     const server = fakeServer();
     await atPond();

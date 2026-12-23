@@ -8,14 +8,17 @@ export const GATHER_TOOLS = ["fishing-pole", "pickaxe", "axe"] as const;
 export type GatherTool = (typeof GATHER_TOOLS)[number];
 export const TOOL_KINDS = [...GATHER_TOOLS, "watering-can", "sword", "milk-pail"] as const;
 export type ToolKind = (typeof TOOL_KINDS)[number];
-export const TOOL_TIERS = ["wooden", "stone", "iron", "gold", "diamond"] as const;
+export const TOOL_TIERS = ["wooden", "stone", "copper", "iron", "gold", "diamond", "darksteel", "mythreal", "adamantine", "necronium"] as const;
 export type ToolTier = (typeof TOOL_TIERS)[number];
+/** "Wooden", "Darksteel". */
+export const tierWord = (tier: ToolTier): string => tier.charAt(0).toUpperCase() + tier.slice(1);
 
 export interface Tool {
   itemId: ItemId;
   kind: ToolKind;
   tier: ToolTier;
-  price: number;
+  /** TOWN-7: what a shop asks; null for a tier no shop has. */
+  price: number | null;
   /** SKILL-10: points added to the chance of the skill this tool serves. */
   bonus: number;
   /** Energy for one go (gathering tools) or one crop (Watering can); 0 for the others. */
@@ -32,7 +35,7 @@ const toolOf = (kind: ToolKind, tier: ToolTier): Tool => ({
   itemId: tier === "wooden" ? kind : `${tier}-${kind}`,
   kind,
   tier,
-  price: (kind === "sword" || kind === "milk-pail" ? balance.shops.smallToolPrices : balance.shops.toolPrices)[tier],
+  price: ((kind === "sword" || kind === "milk-pail" ? balance.shops.smallToolPrices : balance.shops.toolPrices) as Partial<Record<ToolTier, number>>)[tier] ?? null,
   bonus: TOOL_TIERS.indexOf(tier) * balance.skills.toolBonusPerTier,
   energyPerGo: isGather(kind) ? balance.gathering.energyPerGo[tier] : kind === "watering-can" ? balance.farming.waterEnergy[tier] : 0,
   durability: balance.skills.toolDurability[tier],
@@ -41,7 +44,7 @@ const toolOf = (kind: ToolKind, tier: ToolTier): Tool => ({
 
 const TOOLS: readonly Tool[] = TOOL_KINDS.flatMap((kind) => TOOL_TIERS.map((tier) => toolOf(kind, tier)));
 
-/** Every tier of one tool, Wooden to Diamond. */
+/** Every tier of one tool, Wooden to Necronium. */
 export const toolsOf = (kind: ToolKind): Tool[] => TOOLS.filter((t) => t.kind === kind);
 
 /** What an item is as a tool, or null for anything else. */

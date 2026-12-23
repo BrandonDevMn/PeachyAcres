@@ -59,7 +59,7 @@ describe("CAL-5, CAL-7: jobs and the season", () => {
     const events = comingUp(fall(9), [], [job(), job({ daysLeft: 1 })]);
     expect(events.map((e) => [e.kind, e.dayCount])).toEqual([["job", 68], ["job", 70], ["season", 89]]);
     expect(events[1]!.text).toBe("Last day for Gill Netter's job: 10 Trout");
-    expect(events[2]!.text).toBe("Last day of Fall. Tomorrow is Winter: new places open and stages start again.");
+    expect(events[2]!.text).toBe("Last day of Fall. Tomorrow is Winter.");
     expect(events.map((e) => e.text).join()).not.toMatch(/bless/i);
   });
 });

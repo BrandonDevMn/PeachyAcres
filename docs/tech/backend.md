@@ -118,8 +118,8 @@ apart, rate limits, sign-in, and the gotchas that cost time.
   Check constraints before designing a migration; add a table instead (`plot_slots` exists
   because `field_slots` has `CHECK (slot BETWEEN 1 AND 10)`).
 - **Dice come from `randomInt`** passed into `createApp`, so tests pick them (`picks(...)` in
-  `tests/helpers/session.ts`). Battles have their own stream (the 4th argument): tests that
-  leave it out get a d20 of 20 (never a battle), so adding battles didn't shift every gather test.
+  `tests/helpers/session.ts`). Battles have their own stream (the 4th argument).
+- **Nothing in the game starts a battle** (COMBAT-1), so tests that need one use `putInBattle` in the same file.
 - **The test clock `NOW`** (`tests/helpers/session.ts`) is 11 December 2026, so December's
   blessing applies: milk, egg and dog rolls succeed from 41, not 51. Tests that need the usual roll
   use a November clock; tests about a month set their own clock.

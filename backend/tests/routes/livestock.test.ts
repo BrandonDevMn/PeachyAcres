@@ -8,7 +8,7 @@ import { type ToolKind, toolsOf } from "../../src/shared/tools";
 // Covers docs/design/animals.md (server side). Gather dice: picks(...) answers each roll.
 
 /** TOWN-7: a tool's Stone to Diamond tiers as a shop lists them (tool-bonuses.test.ts pins the prices). */
-const better = (kind: ToolKind) => toolsOf(kind).slice(1).map(({ itemId, price }) => ({ itemId, price }));
+const better = (kind: ToolKind) => toolsOf(kind).filter((t) => t.price).map(({ itemId, price }) => ({ itemId, price }));
 
 let ranchers = 0;
 /** A month without the animal blessing (TIME-8), for the usual 41+ roll. */

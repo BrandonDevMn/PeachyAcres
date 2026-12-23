@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { peachies } from "@shared/money";
 import { itemName, nameFor } from "@shared/items";
-import { tunnelFor } from "@shared/tunnels";
+import { TUNNEL } from "@shared/tunnels";
 import type { RealMonth, StageView } from "@shared/types";
 import { miningAt } from "../src/activities";
 import ActivityScreen from "../src/components/ActivityScreen";
@@ -29,7 +29,7 @@ function mine({ level = 5, stage = at(1, 3), month = 12 as RealMonth, tool = "di
   );
   render(
     <ActivityScreen
-      activity={miningAt(tunnelFor("fumble"))}
+      activity={miningAt(TUNNEL)}
       stats={STATS}
       skill={{ skill: "mining", level, xp: 1, xpToNext: 50, chance: 59 + level }}
       stage={stage}
@@ -49,11 +49,11 @@ const card = () => within(screen.getByRole("list", { name: "Finds" })).getAllByR
 describe("ACT-13: why the chance is what it is", () => {
   it("the base, the level, the tool and the stage add up to the button's chance", async () => {
     mine();
-    await waitFor(() => expect(why()).toEqual(["Everyone starts with59%", "Mining Lv 5+5%", "Diamond Pickaxe+20%", "Stage 1-3−2%"]));
-    expect(swing()).toHaveTextContent("82% chance");
+    await waitFor(() => expect(why()).toEqual(["Everyone starts with59%", "Mining Lv 5+5%", "Diamond Pickaxe+25%", "Stage 03−2%"]));
+    expect(swing()).toHaveTextContent("87% chance");
   });
 
-  it("this month's blessing, in the button too; a Wooden tool and stage 1-1 add no line", async () => {
+  it("this month's blessing, in the button too; a Wooden tool and stage 01 add no line", async () => {
     mine({ month: 5, tool: "pickaxe", stage: at(1, 1), level: 1 });
     await waitFor(() => expect(swing()).toBeEnabled());
     expect(why()).toEqual(["Everyone starts with59%", "Mining Lv 1+1%", "Blessing of May+10%"]);
@@ -69,20 +69,15 @@ describe("ACT-13: why the chance is what it is", () => {
 
 describe("ACT-14: what a hit can bring", () => {
   it("every find with its odds, and where the locked ones open; no dice", () => {
-    mine({ stage: at(2, 1) });
-    expect(card()).toEqual(["StoneEvery time", "Coal50%", "Iron Ore33%", "Gold OreFrom stage 2-5", "Uncut AmberleafFrom stage 3-1", "Uncut DiamondFrom stage 3-5"]);
+    mine({ stage: at(3, 1) });
+    expect(card()).toEqual(["StoneEvery time", "Coal50%", "Copper Ore33%", "Sand25%", "Iron Ore20%", "Gold OreFrom stage 31", "Uncut DiamondFrom stage 41", "Darksteel OreFrom stage 51", "Mythreal OreFrom stage 61", "Adamantine OreFrom stage 71", "Necronium OreFrom stage 81"]);
     expect(screen.getByTestId("chance-card").textContent).not.toMatch(/\bd\d+\b|dice/i);
-  });
-
-  it("TIME-8: July's jewel is 20%", () => {
-    mine({ stage: at(3, 5), month: 7 });
-    expect(card()).toEqual(["StoneEvery time", "Coal50%", "Iron Ore33%", "Gold Ore17%", "Uncut Amberleaf20%", "Uncut Diamond5%"]);
   });
 });
 
 describe("ACT-4: a hit that brings several things", () => {
   it("one toast for them all, marked in the card, read aloud, and all in the bag", async () => {
-    const onToast = mine({ stage: at(2, 1), finds: [{ itemId: "stone", quantity: 3 }, { itemId: "coal", quantity: 1 }, { itemId: "iron-ore", quantity: 1 }] });
+    const onToast = mine({ stage: at(3, 1), finds: [{ itemId: "stone", quantity: 3 }, { itemId: "coal", quantity: 1 }, { itemId: "iron-ore", quantity: 1 }] });
     await waitFor(() => expect(swing()).toBeEnabled());
     await userEvent.click(swing());
     expect(await screen.findByTestId("latest-find")).toHaveTextContent("You found 3 Stone, 1 Coal and 1 Iron Ore!");
@@ -91,7 +86,7 @@ describe("ACT-4: a hit that brings several things", () => {
       text: "3 Stone, 1 Coal and 1 Iron Ore",
       finds: [{ icon: "/icons/item-stone.png", count: "×3" }, { icon: "/icons/item-coal.png", count: "×1" }, { icon: "/icons/item-iron-ore.png", count: "×1" }],
     });
-    expect(card().slice(0, 3)).toEqual(["StoneEvery time · got 3", "Coal50% · got 1", "Iron Ore33% · got 1"]);
+    expect(card().filter((l) => l!.includes("got"))).toEqual(["StoneEvery time · got 3", "Coal50% · got 1", "Iron Ore20% · got 1"]);
     expect(screen.getByTestId("carry")).toHaveTextContent("In your bag: 5 stone, ores and jewels");
   });
 
@@ -105,7 +100,7 @@ describe("ACT-4: a hit that brings several things", () => {
 describe("GATHER-11, TOWN-2: cut jewels", () => {
   it("have no buyer; uncut ones go to Rocky", () => {
     expect((["amberleaf", "bloomstone", "sunburst-ruby", "frost-sapphire"] as const).map(buyerOf)).toEqual([null, null, null, null]);
-    expect((["uncut-amberleaf", "uncut-diamond", "coal", "iron-ore", "gold-ore"] as const).map(buyerOf)).toEqual(["rocky", "rocky", "rocky", "rocky", "rocky"]);
+    expect((["uncut-amberleaf", "uncut-diamond", "coal", "iron-ore", "necronium-ore", "sand", "copper-ingot"] as const).map(buyerOf)).toEqual(["rocky", "rocky", "rocky", "rocky", "rocky", null, null]);
   });
 });
 

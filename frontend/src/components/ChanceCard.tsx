@@ -1,6 +1,7 @@
 import { balance } from "@shared/balance";
 import { chanceOf, findBonus, findDice, harderBy } from "@shared/chance";
-import { type InventoryItem, type ItemId, itemName } from "@shared/items";
+import { type InventoryItem, itemName } from "@shared/items";
+import { stageName, stageNumber } from "@shared/stages";
 import type { RealMonth, StageAt, StageSkill } from "@shared/types";
 import { itemIcon } from "../icons";
 import { SKILL_NAME } from "../skills";
@@ -11,7 +12,6 @@ const signed = (points: number) => `${points < 0 ? "−" : "+"}${Math.abs(points
 /** ACT-13, ACT-14: why the chance is what it is, and what a hit can bring here. The server rolls; this only shows. */
 export default function ChanceCard({
   gather,
-  seasonal,
   level,
   tool,
   stage,
@@ -19,7 +19,6 @@ export default function ChanceCard({
   finds = [],
 }: {
   gather: StageSkill;
-  seasonal: ItemId;
   level: number;
   /** The one in use, and the points it adds. */
   tool: { name: string; points: number } | null;
@@ -33,7 +32,7 @@ export default function ChanceCard({
   const reasons: [string, number][] = [[`${SKILL_NAME[gather]} Lv ${level}`, level]];
   if (tool && tool.points > 0) reasons.push([tool.name, tool.points]);
   if (blessing > 0) reasons.push([`Blessing of ${MONTHS[month! - 1]}`, blessing]);
-  if (harder > 0) reasons.push([`Stage ${stage.world}-${stage.stage}`, -harder]);
+  if (harder > 0) reasons.push([`Stage ${stageName(stageNumber(stage))}`, -harder]);
   const sum = balance.skills.baseChance + reasons.reduce((n, [, points]) => n + points, 0);
   const chance = chanceOf(level, (tool?.points ?? 0) + blessing - harder);
 
@@ -56,7 +55,7 @@ export default function ChanceCard({
       </ul>
       <h3 className="mt-2 border-t border-bark/10 pt-2 text-sm font-semibold">When you do, you get</h3>
       <ul aria-label="Finds" className="mt-1 grid grid-cols-2 gap-1.5">
-        {findDice(gather, seasonal, stage, month).map((die) => {
+        {findDice(gather, stage).map((die) => {
           const got = finds.find((f) => f.itemId === die.itemId);
           return (
             <li key={die.itemId} data-open={die.open} className={`flex min-w-0 items-center gap-2 rounded-lg p-1 ${got ? "bg-orchard/15 ring-1 ring-orchard" : ""}`}>
@@ -64,7 +63,7 @@ export default function ChanceCard({
               <span className="min-w-0 text-xs leading-tight">
                 <span className="block font-semibold">{itemName(die.itemId)}</span>
                 <span className="block text-bark/70">
-                  {!die.open ? `From stage ${die.from.world}-${die.from.stage}` : die.percent === 100 ? "Every time" : `${die.percent}%`}
+                  {!die.open ? `From stage ${stageName(die.from)}` : die.percent === 100 ? "Every time" : `${die.percent}%`}
                   {got && <span className="font-bold text-orchard"> · got {got.quantity}</span>}
                 </span>
               </span>

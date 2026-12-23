@@ -160,7 +160,7 @@ export async function getSkills(): Promise<SkillsResponse> {
   return (await res.json()) as SkillsResponse;
 }
 
-/** docs/design/stages.md: how far fishing, mining and foraging are this season. */
+/** docs/design/stages.md: how far fishing, mining and foraging are. */
 export async function getStages(): Promise<StageView[]> {
   const res = await apiFetch("/me/stages");
   if (!res.ok) throw new Error(`Stages failed: ${res.status}`);

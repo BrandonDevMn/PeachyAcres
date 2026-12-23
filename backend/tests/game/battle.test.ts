@@ -4,11 +4,8 @@ import {
   ENEMY_HP,
   ESCAPE_FROM,
   attackDamage,
-  enemyAt,
   enemyHit,
   resolveTurn,
-  rollEncounter,
-  startsBattle,
 } from "../../src/game/battle";
 
 // Covers docs/design/combat.md (pure logic).
@@ -23,22 +20,14 @@ function dice(...values: number[]) {
   return Object.assign(r, { sizes });
 }
 
-describe("COMBAT-1, COMBAT-2: who you meet, and when", () => {
-  it("each activity has its own enemy and drop; never the farm", () => {
+describe("COMBAT-2: who there is to meet", () => {
+  it("three enemies, each with its drop", () => {
     expect(ENEMIES).toEqual({
       rattlebones: { name: "Rattlebones", drop: "bone" },
       "pond-serpent": { name: "Pond Serpent", drop: "serpent-scale" },
       sasquatch: { name: "Sasquatch", drop: "tuft-of-fur" },
     });
-    expect([enemyAt("mining"), enemyAt("fishing"), enemyAt("foraging")]).toEqual(["rattlebones", "pond-serpent", "sasquatch"]);
     expect(ENEMY_HP).toBe(6);
-  });
-
-  it("a d20: 1 or 2 starts a battle (boundaries 2 and 3)", () => {
-    const r = dice(0, 1, 19);
-    expect([rollEncounter(r), rollEncounter(r), rollEncounter(r)]).toEqual([1, 2, 20]);
-    expect(r.sizes).toEqual([20, 20, 20]);
-    expect([startsBattle(1), startsBattle(2), startsBattle(3), startsBattle(20)]).toEqual([true, true, false, false]);
   });
 });
 

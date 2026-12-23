@@ -31,7 +31,7 @@ async function backpack(farmId: string) {
 }
 
 describe("TOWN-2: Rocky's prices", () => {
-  it("answers the nine prices", async () => {
+  it("answers his prices", async () => {
     const res = await call(app, "GET", "/api/v1/me/rocky", await signedInFarm());
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
@@ -39,9 +39,14 @@ describe("TOWN-2: Rocky's prices", () => {
       prices: [
         { itemId: "stone", price: 2 },
         { itemId: "coal", price: 5 },
+        { itemId: "copper-ore", price: 8 },
         { itemId: "iron-ore", price: 10 },
         { itemId: "gold-ore", price: 25 },
-        { itemId: "uncut-diamond", price: 100 },
+        { itemId: "uncut-diamond", price: 50 },
+        { itemId: "darksteel-ore", price: 75 },
+        { itemId: "mythreal-ore", price: 100 },
+        { itemId: "adamantine-ore", price: 150 },
+        { itemId: "necronium-ore", price: 200 },
         { itemId: "uncut-bloomstone", price: 50 },
         { itemId: "uncut-sunburst-ruby", price: 50 },
         { itemId: "uncut-amberleaf", price: 50 },
@@ -49,10 +54,7 @@ describe("TOWN-2: Rocky's prices", () => {
       ],
       stock: [
       { itemId: "pickaxe", price: 0 },
-      { itemId: "stone-pickaxe", price: 100 },
-      { itemId: "iron-pickaxe", price: 250 },
-      { itemId: "gold-pickaxe", price: 500 },
-      { itemId: "diamond-pickaxe", price: 1000 },
+      { itemId: "iron-pickaxe", price: 1000 },
     ], // docs/design/town.md
     });
     expect((await call(app, "GET", "/api/v1/me/rocky")).status).toBe(401);

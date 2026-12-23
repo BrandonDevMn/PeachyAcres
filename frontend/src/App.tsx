@@ -10,11 +10,11 @@ import type { AdminPlayer, Battle, SkillGain, SkillView, StageGain, StageSkill, 
 import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
 import { type FarmCounts, goldOf, totalOf } from "./home";
-import { type StagePick, seasonOf } from "./stages";
+import { stageName, stageNumber } from "@shared/stages";
 import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
 import { APP_ICON, BACK_TO, PAGES, barnMenu, coopMenu, farmMenu, plotMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
-import { pondFor } from "@shared/ponds";
+import { POND } from "@shared/ponds";
 import { itemIcon, FARM_BANNERS, TOWN_BANNERS, characterIcon, enemyIcon, farmIcon, fieldIcon, menuIcon, sceneSrc } from "./icons";
 import { forgetKnown, known, remember } from "./known";
 import { cantTell, useBuilt } from "./built";
@@ -48,8 +48,8 @@ import { DogShop, DogsScreen } from "./components/DogScreens";
 import FarmerPicker from "./components/FarmerPicker";
 import { fishingAt, foragingAt, miningAt } from "./activities";
 import { GILL_NETTER, MARNIE_TRINKETT, PETUNIA_POTTS, ROCKY_RHODES, DAISY_GRAZER } from "./merchants";
-import { woodlandFor } from "@shared/woodlands";
-import { tunnelFor } from "@shared/tunnels";
+import { WOODLAND } from "@shared/woodlands";
+import { TUNNEL } from "@shared/tunnels";
 import Toasts, { type Toast } from "./components/Toasts";
 import { Morning, Night } from "./components/SleepNight";
 import { dateFromDayCount, hudDate } from "./calendar";
@@ -201,11 +201,11 @@ function Game() {
       window.removeEventListener(CHARACTER_LEVEL_EVENT, onLevel);
     };
   }, [showToast]);
-  // docs/design/stages.md: read when the game opens and each new day (a new season starts them again),
+  // docs/design/stages.md: read when the game opens and each new day,
   // and kept up by every find's answer.
   const [stages, setStages] = useState<StageView[] | null>(null);
-  // ACT-12: the stage picked for each activity, until the game closes or the season changes.
-  const [stagePicks, setStagePicks] = useState<Partial<Record<StageSkill, StagePick>>>({});
+  // ACT-12: the stage picked for each activity, until the game closes.
+  const [stagePicks, setStagePicks] = useState<Partial<Record<StageSkill, number>>>({});
   const dayCount = player?.date?.dayCount;
   useEffect(() => {
     if (status !== "online") return;
@@ -221,7 +221,7 @@ function Game() {
     const onStage = (e: Event) => {
       const { movedUp, ...view } = (e as CustomEvent<StageGain>).detail;
       setStages((now) => [...(now ?? []).filter((s) => s.skill !== view.skill), view]);
-      if (movedUp) showToast({ icon: skillIcon(view.skill), text: `${SKILL_NAME[view.skill]} stage ${view.world}-${view.stage}!` });
+      if (movedUp) showToast({ icon: skillIcon(view.skill), text: `${SKILL_NAME[view.skill]} stage ${stageName(stageNumber(view))}!` });
     };
     window.addEventListener(STAGE_EVENT, onStage);
     return () => window.removeEventListener(STAGE_EVENT, onStage);
@@ -514,9 +514,9 @@ function Game() {
     {
       title: "Activities",
       tiles: [
-        { id: "fishing", label: "Fishing", iconSrc: menuIcon(pond.id), onClick: () => jump("pond") },
-        { id: "mining", label: "Mining", iconSrc: menuIcon(tunnel.id), onClick: () => jump("tunnel") },
-        { id: "foraging", label: "Foraging", iconSrc: menuIcon(woodland.id), onClick: () => jump("woodland") },
+        { id: "fishing", label: "Fishing", iconSrc: menuIcon(POND.id), onClick: () => jump("pond") },
+        { id: "mining", label: "Mining", iconSrc: menuIcon(TUNNEL.id), onClick: () => jump("tunnel") },
+        { id: "foraging", label: "Foraging", iconSrc: menuIcon(WOODLAND.id), onClick: () => jump("woodland") },
       ],
     },
     {
@@ -562,10 +562,6 @@ function Game() {
   // Menu screens get the menu top bar (docs/ux/app-shell.md). Each page's icon, pop-up text and back row come
   // from PAGES in menus.ts (specs 006 to 008).
   const inMenu = (status === "online" || status === "closed") && player;
-  // docs/design/gathering.md: the open pond is the one for the player's month (Sprong until time moves).
-  const pond = pondFor(player?.date?.month ?? "sprong");
-  const tunnel = tunnelFor(player?.date?.month ?? "sprong"); // docs/design/gathering.md, the same way
-  const woodland = woodlandFor(player?.date?.month ?? "sprong"); // docs/design/gathering.md, the same way
   const config =
     page === "farm" && farm
       ? farmMenu({ name: farm.name, iconSrc: farmIcon(farm.iconId) })
@@ -584,11 +580,11 @@ function Game() {
       : page === "admin-player" && adminPick
         ? { ...PAGES["admin-player"], name: adminPick.userName ?? "Player" }
       : page === "pond"
-        ? pondMenu(pond)
+        ? pondMenu(POND)
         : page === "tunnel"
-          ? tunnelMenu(tunnel)
+          ? tunnelMenu(TUNNEL)
           : page === "woodland"
-            ? woodlandMenu(woodland)
+            ? woodlandMenu(WOODLAND)
             : PAGES[page];
   const back = config.parent && BACK_TO[config.parent];
   const menu: MenuBar | undefined = inMenu
@@ -698,9 +694,9 @@ function Game() {
             month={player?.date?.month ?? "sprong"}
             items={bag}
             places={[
-              { page: "pond", id: pond.id, name: pond.name },
-              { page: "tunnel", id: tunnel.id, name: tunnel.name },
-              { page: "woodland", id: woodland.id, name: woodland.name },
+              { page: "pond", id: POND.id, name: POND.name },
+              { page: "tunnel", id: TUNNEL.id, name: TUNNEL.name },
+              { page: "woodland", id: WOODLAND.id, name: WOODLAND.name },
             ]}
             fresh={farmRead}
             onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
@@ -804,14 +800,13 @@ function Game() {
             </>
           ) : page === "pond" || page === "tunnel" || page === "woodland" ? (
             <ActivityScreen
-              key={page === "pond" ? pond.id : page === "tunnel" ? tunnel.id : woodland.id}
-              activity={page === "pond" ? fishingAt(pond) : page === "tunnel" ? miningAt(tunnel) : foragingAt(woodland)}
+              key={page === "pond" ? POND.id : page === "tunnel" ? TUNNEL.id : WOODLAND.id}
+              activity={page === "pond" ? fishingAt(POND) : page === "tunnel" ? miningAt(TUNNEL) : foragingAt(WOODLAND)}
               stats={player!.stats}
               items={bag}
               skill={skills?.find((s) => s.skill === (page === "pond" ? "fishing" : page === "tunnel" ? "mining" : "foraging"))}
               stage={stages?.find((s) => s.skill === (page === "pond" ? "fishing" : page === "tunnel" ? "mining" : "foraging"))}
               pick={stagePicks[page === "pond" ? "fishing" : page === "tunnel" ? "mining" : "foraging"]}
-              season={seasonOf(dayCount ?? 0)}
               month={realMonth}
               onPick={(pick) => setStagePicks((now) => ({ ...now, [page === "pond" ? "fishing" : page === "tunnel" ? "mining" : "foraging"]: pick }))}
               onItems={showItems}

@@ -5,8 +5,13 @@ import type { ItemId } from "./items";
 // thing that names a load (Oak Wood too): the API and the database call it that.
 
 export const SMELTS = [
+  { ore: "copper-ore", ingot: "copper-ingot" },
   { ore: "iron-ore", ingot: "iron-ingot" },
   { ore: "gold-ore", ingot: "gold-ingot" },
+  { ore: "darksteel-ore", ingot: "darksteel-ingot" },
+  { ore: "mythreal-ore", ingot: "mythreal-ingot" },
+  { ore: "adamantine-ore", ingot: "adamantine-ingot" },
+  { ore: "necronium-ore", ingot: "necronium-ingot" },
   { ore: "oak-wood", ingot: "coal" },
 ] as const satisfies readonly { ore: ItemId; ingot: ItemId }[];
 

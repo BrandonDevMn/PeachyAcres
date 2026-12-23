@@ -163,11 +163,11 @@ describe("SLEEPUI-3: the morning", () => {
     expect(screen.queryByTestId("new-season")).not.toBeInTheDocument();
   });
 
-  it("a new season: its name, what is open and what grows", () => {
+  it("a new season: its name and what grows", () => {
     render(<Morning date={dateFromDayCount(30)} onStart={() => {}} />);
     const news = screen.getByTestId("new-season");
     expect(news).toHaveTextContent("A new season: Summer!");
-    expect(news).toHaveTextContent("Open now: Sizzlewater Pond, Sizzlepeak Tunnel and Sizzleleaf Forest"); // the woodland: docs/design/gathering.md
+    expect(news).not.toHaveTextContent("Open now"); // GATHER-1
     expect(news).toHaveTextContent("You can plant Peaches, Coffee Beans and Thistles this season.");
     expect(news).not.toHaveTextContent("A new year");
     expect(news.querySelector("img")?.getAttribute("src")).toBe("/icons/month-soomer.png");

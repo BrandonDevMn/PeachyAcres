@@ -39,3 +39,12 @@ export function picks(...values: number[]) {
   let i = 0;
   return () => values[i++ % values.length]!;
 }
+
+/** COMBAT-1: nothing in the game starts a battle until there are bosses, so tests put one in themselves. */
+export async function putInBattle(farmId: string, enemy: "rattlebones" | "pond-serpent" | "sasquatch" = "sasquatch", enemyHp = 6) {
+  const id = crypto.randomUUID();
+  await env.DB.prepare(
+    "insert into battles (id, farm_id, enemy, place_id, enemy_hp, enemy_hp_max, turn, status, created_at, updated_at) values (?, ?, ?, 'blossomwood-grove', ?, ?, 0, 'active', ?, ?)",
+  ).bind(id, farmId, enemy, enemyHp, enemyHp, NOW, NOW).run();
+  return { id, enemy, placeId: "blossomwood-grove", enemyHp, enemyHpMax: enemyHp, turn: 0, status: "active" };
+}

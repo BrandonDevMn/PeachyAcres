@@ -2,8 +2,7 @@ import type { RandomInt } from "./character";
 import type { Tool } from "../shared/tools";
 import type { Food } from "../shared/food";
 import type { ItemId } from "../shared/items";
-import type { BattleEvent, BattleStatus, EnemyId, RealMonth } from "../shared/types";
-import { encounterUpTo } from "./blessings";
+import type { BattleEvent, BattleStatus, EnemyId } from "../shared/types";
 import { successFrom } from "./skills";
 import { balance } from "../shared/balance";
 
@@ -18,20 +17,10 @@ export const ENEMIES = {
   sasquatch: { name: "Sasquatch", drop: "tuft-of-fur" },
 } as const satisfies Record<EnemyId, { name: string; drop: ItemId }>;
 
-export type Activity = "mining" | "fishing" | "foraging";
-const AT: Record<Activity, EnemyId> = { mining: "rattlebones", fishing: "pond-serpent", foraging: "sasquatch" };
-
 /** Every enemy's health. */
 export const ENEMY_HP = C.enemyHealth;
 /** The lowest d100 roll that escapes at Combat level 1 (SKILL-4: Run is a d100, 1 lower per level). */
 export const ESCAPE_FROM = successFrom(1);
-
-/** Who you meet while doing an activity. Farming has none. */
-export const enemyAt = (activity: Activity): EnemyId => AT[activity];
-
-/** The d20 a gather that finds nothing rolls (COMBAT-1); the month decides how high starts a battle (TIME-8). */
-export const rollEncounter = (r: RandomInt): number => r(20) + 1;
-export const startsBattle = (d20: number, month: RealMonth = 12): boolean => d20 <= encounterUpTo(month);
 
 /** Your attack: a d4 plus the Sword's bonus (COMBAT-11): 2 to 5 with a Wooden one. */
 export const attackDamage = (r: RandomInt, bonus: number = C.attackBonus.wooden): number => r(C.attackDie) + 1 + bonus;

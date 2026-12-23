@@ -37,7 +37,7 @@ time never matters for the farm, with one exception: the real month's blessing.
 
 ## Monthly blessings
 
-- **TIME-7** Each real month (by the server's clock, in UTC, the same moment for everyone) has one
+- **TIME-7** Each real month (by the server's clock, in UTC, the same moment for everyone) has at most one
   blessing, "Blessing of {Month}", applied by the server; game code gets the month passed in, like
   "now". "10%" means +10 percentage points (the user's choice).
 - **TIME-8** The blessings (each number is in `balance.blessings`):
@@ -47,8 +47,7 @@ time never matters for the farm, with one exception: the real month's blessing.
   | January | Max energy grows by a tenth (`maxDivisor`) |
   | February | Max health grows by a tenth |
   | March, April, May | Fishing, foraging, mining find `findBonus` points more often |
-  | June, July, August | From the stage it opens at (GATHER-10), the seasonal fish / jewel / discovery on its d10 of `rareFrom`+ |
-  | September, October | After a gather that finds nothing, battles on a d20 of 1 to `septemberBattleUpTo` / `octoberBattleUpTo` |
+  | June to October | None (the user's choice, 2026-12-23: theirs were about seasonal finds and monsters) |
   | November | A seed planted now starts with `novemberWateredDays` watered day, kept if it ripens in December |
   | December | Milk, eggs and dog adventures `decemberRanchingBonus` points more often (Ranching chance) |
 
@@ -61,6 +60,6 @@ time never matters for the farm, with one exception: the real month's blessing.
 
 ## Ideas / not now
 
-- Rejected (2026-12-19): themed blessing names, the player's own time zone, a month with no
-  monsters at all.
+- Rejected (2026-12-19): themed blessing names, the player's own time zone.
+- New blessings for June to October (offered and declined 2026-12-23).
 

@@ -55,7 +55,7 @@ export function comingUp(date: GameDate, slots: readonly FieldSlot[], jobs: read
       kind: "season" as const,
       dayCount: lastDay,
       icon: monthIcon(nextMonth),
-      text: `Last day of ${MONTH_NAMES[date.month]}. Tomorrow is ${MONTH_NAMES[nextMonth]}: new places open and stages start again.`,
+      text: `Last day of ${MONTH_NAMES[date.month]}. Tomorrow is ${MONTH_NAMES[nextMonth]}.`,
     },
   ];
   return events.sort((a, b) => a.dayCount - b.dayCount);

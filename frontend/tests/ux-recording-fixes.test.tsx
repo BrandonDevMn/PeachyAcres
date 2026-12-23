@@ -8,7 +8,7 @@ import FieldScreen, { forgetField } from "../src/components/FieldScreen";
 import MerchantScreen, { forgetShops } from "../src/components/MerchantScreen";
 import { GILL_NETTER } from "../src/merchants";
 import { dateFromDayCount } from "../src/calendar";
-import { pondFor } from "@shared/ponds";
+import { POND } from "@shared/ponds";
 import type { FieldSlot } from "@shared/types";
 import { openPlace, openTab } from "./helpers/nav";
 
@@ -168,7 +168,7 @@ describe("ACT-4: result toasts queue independently from the stage", () => {
   it("keeps the action stage free of a persistent result card", async () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
     gameServer();
-    render(<ActivityScreen activity={fishingAt(pondFor("sprong"))} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
+    render(<ActivityScreen activity={fishingAt(POND)} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
     const cast = () => screen.getByRole("button", { name: /Cast your line|Casting/ });
     await waitFor(() => expect(cast()).toBeEnabled());
     await userEvent.click(cast());

@@ -3,12 +3,13 @@ import { dairyOf } from "@shared/creameries";
 import { foodInfo, isDrink } from "@shared/food";
 import { SMELTS } from "@shared/smelting";
 import { type BagItemId, type ItemId, itemName, medalOf } from "@shared/items";
-import { PONDS } from "@shared/ponds";
+import { POND, PONDS } from "@shared/ponds";
 import { balance } from "@shared/balance";
 import { type Tool, toolInfo } from "@shared/tools";
-import type { Month, StageAt, StageSkill } from "@shared/types";
-import { TUNNELS } from "@shared/tunnels";
-import { WOODLANDS } from "@shared/woodlands";
+import { stageName } from "@shared/stages";
+import type { Month } from "@shared/types";
+import { TUNNEL, TUNNELS } from "@shared/tunnels";
+import { WOODLAND, WOODLANDS } from "@shared/woodlands";
 import { MONTH_NAMES } from "./calendar";
 
 // What the Bag says about an item, docs/ux/bag-and-you.md (BAG-4). Everything
@@ -59,18 +60,13 @@ export const gainText = (g: { health: number; energy: number }) => [g.health && 
 
 /** Battle drops, docs/design/combat.md and 040-marnie-mckeepsake.md. */
 const KEEPSAKES: Partial<Record<ItemId, string>> = {
-  bone: "From Rattlebones in the tunnels",
-  "serpent-scale": "From the Pond Serpent at the ponds",
-  "tuft-of-fur": "From Sasquatch in the woods",
+  bone: "From Rattlebones. Can't be found for now",
+  "serpent-scale": "From the Pond Serpent. Can't be found for now",
+  "tuft-of-fur": "From Sasquatch. Can't be found for now",
 };
 
-/** GATHER-10: the stage each find opens at, as "3-1". */
-const stageName = (at: StageAt) => `${at.world}-${at.stage}`;
-const ORES: Partial<Record<string, string>> = Object.fromEntries(
-  balance.gathering.dice.mining.filter((d) => d.find !== "stone" && d.find !== "seasonal").map((d) => [d.find, stageName(d.from)]),
-);
-const seasonalFrom = (gather: StageSkill) => stageName(balance.gathering.dice[gather].find((d) => d.find === "seasonal")!.from);
-const SEASONAL_FROM: Record<StageSkill, string> = { fishing: seasonalFrom("fishing"), mining: seasonalFrom("mining"), foraging: seasonalFrom("foraging") };
+/** GATHER-10: the stage each of the mine's finds after Stone opens at, as "05". */
+const MINED: Partial<Record<string, string>> = Object.fromEntries(balance.gathering.dice.mining.filter((d) => d.from > 1).map((d) => [d.find, stageName(d.from)]));
 /** The stage Honey opens at (GATHER-5). */
 export const HONEY_FROM = stageName(balance.gathering.dice.foraging.find((d) => d.find === "honey")!.from);
 /** docs/design/smelters.md (SMELT-3): the ore an ingot comes from. */
@@ -90,7 +86,7 @@ export function categoryOf(id: BagItemId): Category | null {
   if (id === "trout" || PONDS.some((p) => p.fish === id)) return "fish";
   if (id === "milk" || id === "feed" || id === "egg") return "animals"; // specs 048 and 050; Milk is food too (COOK-4)
   if (foodInfo(id) || dairyOf(id) || id === "honey") return "food";
-  if (id === "stone" || smeltedFrom(id) || id in ORES || TUNNELS.some((t) => t.uncut === id || t.jewel === id)) return "stone";
+  if (id === "stone" || smeltedFrom(id) || id in MINED || TUNNELS.some((t) => t.uncut === id || t.jewel === id)) return "stone";
   if (id in KEEPSAKES) return "keepsakes";
   if (id === "oak-wood" || WOODLANDS.some((w) => w.discovery === id)) return "woods";
   if (CROPS.some((c) => c.seed === id)) return "seeds";
@@ -102,28 +98,30 @@ export function originOf(bagId: BagItemId): string {
   const medal = medalOf(bagId);
   if (medal) return `From Bonnie Fyde, for a top-3 week. Can't be sold.`;
   const id = bagId as ItemId;
-  const tool = TOOLS[toolInfo(id)?.kind ?? id] ?? KEEPSAKES[id];
-  if (tool) return id in balance.crafting.recipes ? `${tool}, or made at your workbench` : tool; // CRAFT-3
+  const tool = toolInfo(id);
+  if (tool) {
+    const made = id in balance.crafting.recipes; // CRAFT-3
+    if (tool.price === null) return made ? "Made at your workbench" : "Can't be made until Diamonds can be cut";
+    return made ? `${TOOLS[tool.kind]}, or made at your workbench` : TOOLS[tool.kind]!; // TOWN-7
+  }
+  if (id in KEEPSAKES) return KEEPSAKES[id]!;
   if (id === "milk") return "From your cows. Drink it, or use it in your creamery. Daisy Grazer buys it"; // docs/design/animals.md
   if (dairyOf(id)) return `Made in your creamery${foodInfo(id) ? "" : ". Can't be eaten on its own"}`; // CREAM-3
-  if (id === "honey") return `Found in every season's woodland, from stage ${HONEY_FROM}. Makes Yogurt in your creamery`; // GATHER-5
+  if (id === "honey") return `Found foraging, from stage ${HONEY_FROM}. Makes Yogurt in your creamery`; // GATHER-5
   if (foodInfo(id)) return `${isDrink(id) ? "Brewed" : "Cooked"} in your kitchen`; // COOK-2
   const smelted = smeltedFrom(id);
   if (smelted) return `Smelted from ${itemName(smelted)}. Makes tools at your workbench`; // SMELT-3
-  if (id === "trout") return "Caught at every season's pond";
+  if (id === "trout") return `Caught at ${POND.name}`;
   if (id === "feed") return "Daisy Grazer sells it. 1 fills a trough";
   if (id === "egg") return "From your chickens. Daisy Grazer buys it"; // docs/design/animals.md
-  const pond = PONDS.find((p) => p.fish === id);
-  if (pond) return `Caught at ${pond.name} in ${month(pond.month)}, from stage ${SEASONAL_FROM.fishing}`;
-  if (id === "stone") return "Found in every season's tunnel";
-  const ore = ORES[id];
-  if (ore) return `Found in every season's tunnel, from stage ${ore}${id === "coal" ? ", or smelted from Oak Wood" : ""}`;
-  const tunnel = TUNNELS.find((t) => t.uncut === id);
-  if (tunnel) return `Found in ${tunnel.name} in ${month(tunnel.month)}, from stage ${SEASONAL_FROM.mining}`;
+  if (PONDS.some((p) => p.fish === id)) return "Can't be caught for now. Gill Netter still buys them"; // GATHER-12
+  if (id === "stone") return `Found in ${TUNNEL.name}`;
+  const from = MINED[id];
+  if (from) return `Found in ${TUNNEL.name}, from stage ${from}${id === "coal" ? ", or smelted from Oak Wood" : id === "sand" ? ". No use for it yet" : id === "uncut-diamond" ? "" : ". Smelt it into an ingot"}`;
+  if (TUNNELS.some((t) => t.uncut === id)) return "Can't be found for now. Rocky Rhodes still buys them"; // GATHER-12
   if (isCut(id)) return "A cut jewel. The mine gives only uncut ones, and nobody buys these for now"; // GATHER-11
-  if (id === "oak-wood") return "Found in every season's woodland";
-  const woodland = WOODLANDS.find((w) => w.discovery === id);
-  if (woodland) return `Found in ${woodland.name} in ${month(woodland.month)}, from stage ${SEASONAL_FROM.foraging}`;
+  if (id === "oak-wood") return `Found in ${WOODLAND.name}`;
+  if (WOODLANDS.some((w) => w.discovery === id)) return "Can't be found for now. Walter Wall still buys them"; // GATHER-12
   const seed = CROPS.find((c) => c.seed === id);
   if (seed) return `Petunia sells these in ${months(seed)}`;
   const crop = CROPS.find((c) => c.id === id)!;
@@ -133,7 +131,7 @@ export function originOf(bagId: BagItemId): string {
 /** Who might buy an item; the shop's own answer says whether and for how much. */
 export function buyerOf(id: BagItemId): "gill" | "rocky" | "petunia" | "walter" | "marnie" | "daisy" | null {
   if (id in balance.shops.buys.daisy) return "daisy"; // TOWN-2
-  if (isCut(id) || smeltedFrom(id)) return null; // TOWN-2
+  if (isCut(id) || smeltedFrom(id) || id === "sand") return null; // TOWN-2
   const category = categoryOf(id);
   return category === "fish" ? "gill" : category === "stone" ? "rocky" : category === "crops" ? "petunia" : category === "woods" ? "walter" : category === "keepsakes" ? "marnie" : null;
 }

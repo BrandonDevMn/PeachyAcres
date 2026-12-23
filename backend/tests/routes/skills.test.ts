@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
-import { NOW, call, picks, signedInFarm } from "../helpers/session";
+import { NOW, call, picks, putInBattle, signedInFarm } from "../helpers/session";
 
 // Covers docs/design/skills.md (server side). Dice are raw: a d100 of N is N - 1.
 
@@ -159,15 +159,11 @@ describe("SKILL-2: Ranching XP per animal", () => {
 });
 
 describe("SKILL-2: Combat XP per Attack and Run", () => {
-  it("a battle start still counts the gather; each turn gives 1 Combat XP", async () => {
-    // Gather dice: never used (the battle starts). Battle dice: the d20 of 1, an attack of 2, the
-    // enemy's 1, then a run of 41 (escapes).
-    const app = createApp(() => NOW, picks(0), undefined, picks(0, 0, 0, 40));
+  it("each turn gives 1 Combat XP", async () => {
+    // An attack of 2, the enemy's 1, then a run of 41 (escapes).
+    const app = createApp(() => NOW, picks(0), undefined, picks(0, 0, 40));
     const { cookie, farmId } = await player({ items: { pickaxe: 1, sword: 1 } });
-    const start = await json(await call(app, "POST", SWING[0], cookie, SWING[1]));
-    expect(start.battle).toBeDefined();
-    expect(start.skill).toMatchObject({ skill: "mining", xp: 1 });
-    let battle = start.battle;
+    let battle: { id: string } = await putInBattle(farmId);
     const hit = await json(await call(app, "POST", "/api/v1/me/battle/turns", cookie, { battleId: battle.id, turn: 0, requestId: "a", action: "attack" }));
     expect(hit.skill).toMatchObject({ skill: "combat", xp: 1 });
     battle = hit.battle;

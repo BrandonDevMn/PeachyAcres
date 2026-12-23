@@ -8,8 +8,8 @@ import ActivityScreen from "../src/components/ActivityScreen";
 import FieldScreen, { FARM_TINT, slotState } from "../src/components/FieldScreen";
 import Toasts, { TOAST_MS } from "../src/components/Toasts";
 import App from "../src/App";
-import { pondFor } from "@shared/ponds";
-import { tunnelFor } from "@shared/tunnels";
+import { POND } from "@shared/ponds";
+import { TUNNEL } from "@shared/tunnels";
 import type { FieldSlot, GameDate } from "@shared/types";
 import { openPlace } from "./helpers/nav";
 
@@ -44,7 +44,7 @@ const POLE = { itemId: "fishing-pole", quantity: 1 };
 const castButton = () => screen.getByRole("button", { name: /Cast your line|Casting/ });
 
 function pond(energy = 100, extra: { onGo?: (p: string) => void; onToast?: (t: unknown) => void } = {}) {
-  render(<ActivityScreen activity={fishingAt(pondFor("sprong"))} stats={stats(energy)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} {...extra} />);
+  render(<ActivityScreen activity={fishingAt(POND)} stats={stats(energy)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} {...extra} />);
 }
 
 describe("ACT-1: the cast plays in front of the place's scene", () => {
@@ -77,7 +77,7 @@ describe("ACT-4: result toasts", () => {
     reduceMotion(true);
     activityServer([{ itemId: "pickaxe", quantity: 1 }], { itemId: "bloomstone", quantity: 1 });
     const onToast = vi.fn();
-    render(<ActivityScreen activity={miningAt(tunnelFor("sprong"))} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} onToast={onToast} />);
+    render(<ActivityScreen activity={miningAt(TUNNEL)} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} onToast={onToast} />);
     const swing = () => screen.getByRole("button", { name: /Swing your pickaxe|Swinging/ });
     await waitFor(() => expect(swing()).toBeEnabled());
     await userEvent.click(swing());
@@ -108,7 +108,7 @@ describe("ACT-5: what you carry", () => {
   it("a first catch of a new kind joins the bag; mining counts stone, ores and jewels", async () => {
     reduceMotion(true);
     activityServer([{ itemId: "pickaxe", quantity: 1 }], { itemId: "stone", quantity: 1 });
-    render(<ActivityScreen activity={miningAt(tunnelFor("sprong"))} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
+    render(<ActivityScreen activity={miningAt(TUNNEL)} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
     const carry = screen.getByTestId("carry");
     await waitFor(() => expect(carry).toHaveTextContent("Tool: Wooden Pickaxe"));
     expect(carry).toHaveTextContent("In your bag: 0 stone, ores and jewels");
@@ -127,14 +127,14 @@ describe("GATHER-8, ACT-2, ACT-4, ACT-5, ACT-6: with a better tool", () => {
   it("shows the best one and its cost, and counts a bigger find", async () => {
     reduceMotion(true);
     activityServer([POLE, { itemId: "iron-fishing-pole", quantity: 1 }], { itemId: "trout", quantity: 3 });
-    pond(6);
+    pond(7);
     const carry = screen.getByTestId("carry");
     await waitFor(() => expect(carry).toHaveTextContent("Tool: Iron Fishing pole"));
-    expect(castButton()).toHaveTextContent("6 energy");
-    await waitFor(() => expect(castButton()).toBeEnabled()); // 6 energy is enough
+    expect(castButton()).toHaveTextContent("7 energy");
+    await waitFor(() => expect(castButton()).toBeEnabled()); // 7 energy is enough
     await userEvent.click(screen.getByRole("button", { name: /Iron Fishing pole/ }));
     const rows = within(screen.getByRole("dialog", { name: "Your tools" })).getAllByRole("listitem");
-    expect(rows.map((r) => r.textContent)).toEqual(["Iron Fishing pole200 of 200 uses leftIn use", "Wooden Fishing pole100 of 100 uses left"]);
+    expect(rows.map((r) => r.textContent)).toEqual(["Iron Fishing pole250 of 250 uses leftIn use", "Wooden Fishing pole100 of 100 uses left"]);
     await userEvent.click(screen.getByRole("button", { name: "Close tool picker" }));
     await userEvent.click(castButton());
     expect(await screen.findByText("You caught 3 Trout!")).toBeInTheDocument();
@@ -156,7 +156,7 @@ describe("ACT-2: repeatable activity actions", () => {
     activityServer([POLE]);
     pond(64);
     expect(castButton().className).toContain("min-h-16");
-    expect(castButton()).toHaveTextContent("8 energy");
+    expect(castButton()).toHaveTextContent("10 energy");
     expect(screen.queryByText(/casts left today/)).not.toBeInTheDocument();
     await waitFor(() => expect(castButton()).toBeEnabled());
     await userEvent.click(castButton());
@@ -167,9 +167,9 @@ describe("ACT-2: repeatable activity actions", () => {
 
   it("mining uses energy as its only limit", () => {
     activityServer([]);
-    render(<ActivityScreen activity={miningAt(tunnelFor("sprong"))} stats={stats(25)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
+    render(<ActivityScreen activity={miningAt(TUNNEL)} stats={stats(25)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
     expect(screen.queryByText(/swings left today/)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Swing your pickaxe/ })).toHaveTextContent("8 energy");
+    expect(screen.getByRole("button", { name: /Swing your pickaxe/ })).toHaveTextContent("10 energy");
   });
 });
 
@@ -191,7 +191,7 @@ describe("DS-14: what to do when you can't", () => {
     expect(await screen.findByText("You need a fishing pole. Gill Netter gives your first one free.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Visit Gill" }));
     expect(onGo).toHaveBeenCalledWith("gill");
-    expect(miningAt(tunnelFor("sprong")).giver).toEqual({ page: "rocky", label: "Visit Rocky" });
+    expect(miningAt(TUNNEL).giver).toEqual({ page: "rocky", label: "Visit Rocky" });
   });
 
   it("in the game, the help button goes there", async () => {

@@ -1,27 +1,23 @@
 # Combat
 
 Rule prefix: `COMBAT` · Numbers: `balance.combat` (Run's chance: SKILL-4) · Code:
-`backend/src/game/battle.ts`, `routes/battle.ts` (`maybeStartBattle`, turns) · Screen:
+`backend/src/game/battle.ts`, `routes/battle.ts` (turns) · Screen:
 [ux/battle.md](../ux/battle.md)
 
-Friendly, turn-based fights that sometimes interrupt fishing, mining and foraging. Cozy and
-playful, never gory. Never on the farm, and never from sleeping or shops.
+Friendly, turn-based fights. Cozy and playful, never gory. Nothing starts one until there are bosses (STAGE's
+"Ideas"); everything else here works and waits for them.
 
 ## Starting a battle
 
-- **COMBAT-1** Every allowed gather that finds nothing also rolls a d20; at or below
-  `balance.combat.battleUpTo` (changed by September and October's blessings, TIME-8) a battle
-  starts. A gather that finds something never starts one. The energy and the gather's XP are spent
-  once. The battle and the energy are saved together.
-  *Why only on a miss:* a find is always safe, and skill levels make monsters rarer (the user's
-  choice).
-- **COMBAT-2** Who you meet, each with `balance.combat.enemyHealth` health, and their drop:
+- **COMBAT-1** Nothing starts a battle for now. One that was under way when monsters went away can be finished.
+  Marnie's shop, Swords and the Combat skill stay in sight (the user's choice, 2026-12-23).
+- **COMBAT-2** The enemies, each with `balance.combat.enemyHealth` health, and their drop:
 
-  | Where | Enemy | Drop |
-  | ----- | ----- | ---- |
-  | Tunnels | Rattlebones | Bone |
-  | Ponds | Pond Serpent | Serpent Scale |
-  | Woodlands | Sasquatch | Tuft of Fur |
+  | Enemy | Drop |
+  | ----- | ---- |
+  | Rattlebones | Bone |
+  | Pond Serpent | Serpent Scale |
+  | Sasquatch | Tuft of Fur |
 
 - **COMBAT-3** One battle at a time. While one is on, gathers and sleeping answer 409 `in_battle`
   and change nothing; everything else still works. Every page shows "You're in a battle with
@@ -49,7 +45,7 @@ playful, never gory. Never on the farm, and never from sleeping or shops.
   `no_usable_item`), or that would add nothing (COOK-5, 409 `not_hungry`), uses no turn.
 - **COMBAT-8** Health is the character's own; a battle never takes it below 0.
 - **COMBAT-11** A turn uses the Sword in use (SKILL-13); switching is free and uses no turn. Each tier has its own
-  `balance.combat.attackBonus`; a Diamond one beats any enemy in one hit.
+  `balance.combat.attackBonus`; a Gold one or better beats any enemy in one hit.
 
 ## Ending
 

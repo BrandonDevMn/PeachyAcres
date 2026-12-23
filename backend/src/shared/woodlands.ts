@@ -42,7 +42,5 @@ export const WOODLANDS = [
 export type Woodland = (typeof WOODLANDS)[number];
 export type WoodlandId = Woodland["id"];
 
-/** The woodland open in a month. */
-export function woodlandFor(month: Month): Woodland {
-  return WOODLANDS.find((w) => w.month === month)!;
-}
+/** GATHER-1: the one that's open, all year. The others are here for their finds, and for old pages (GATHER-7). */
+export const WOODLAND: Woodland = WOODLANDS[0];

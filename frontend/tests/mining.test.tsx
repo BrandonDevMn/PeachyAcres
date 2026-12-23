@@ -5,7 +5,7 @@ import App from "../src/App";
 import { MOTION_MS } from "../src/components/ActivityScreen";
 import { ALL_ICONS, SCENES } from "../src/icons";
 import { tunnelMenu } from "../src/menus";
-import { TUNNELS, tunnelFor } from "@shared/tunnels";
+import { TUNNELS, TUNNEL } from "@shared/tunnels";
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { openPlace } from "./helpers/nav";
@@ -69,7 +69,7 @@ async function atTunnel(name = /Sproutstone Tunnel/) {
 }
 
 describe("SHELL-14, GATHER-1: the Go mining tile", () => {
-  it("is second in Activities, with this season's tunnel picture, and opens it with no Back", async () => {
+  it("is second in Activities, with the tunnel's picture, and opens it with no Back", async () => {
     fakeServer();
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
@@ -82,12 +82,12 @@ describe("SHELL-14, GATHER-1: the Go mining tile", () => {
     expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it.each(TUNNELS.map((t) => [t.month, t.name] as const))("in %s it opens %s", async (month, name) => {
+  it.each(["sprong", "soomer", "fumble", "winturr"] as const)("GATHER-1: in %s it opens Sproutstone Tunnel", async (month) => {
     fakeServer({ month });
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Mining");
-    expect(within(bar()).getByRole("heading", { name })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Sproutstone Tunnel" })).toBeInTheDocument();
   });
 });
 
@@ -108,14 +108,14 @@ describe("ACT-4, ACT-7: a swing", () => {
     expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("90/100");
   });
 
-  it("a jewel, and a miss", async () => {
+  it("an Uncut Diamond, and a miss", async () => {
     reduceMotion(true);
-    fakeServer({ finds: ["bloomstone", null] });
+    fakeServer({ finds: ["uncut-diamond", null] });
     await atTunnel();
     await waitFor(() => expect(mineButton()).toBeEnabled());
     await userEvent.click(mineButton());
-    expect(await screen.findByText("You found a Bloomstone!")).toBeInTheDocument();
-    expect(screen.getByRole("status").querySelector("img")?.getAttribute("src")).toBe("/icons/item-bloomstone.png");
+    expect(await screen.findByText("You found an Uncut Diamond!")).toBeInTheDocument();
+    expect(screen.getByRole("status").querySelector("img")?.getAttribute("src")).toBe("/icons/item-uncut-diamond.png");
     await waitFor(() => expect(mineButton()).toBeEnabled());
     await userEvent.click(mineButton());
     await waitFor(() => expect(screen.getByTestId("activity-sprite")).toHaveAttribute("data-phase", "failure"));
@@ -159,7 +159,7 @@ describe("ACT-4, ACT-7: a swing", () => {
 
 describe("ITEM-1, DS-4: items and pictures", () => {
   it("the tunnel menus, icons and two-frame scenes", () => {
-    expect(tunnelMenu(tunnelFor("winturr")).name).toBe("Shiverrock Tunnel");
+    expect(tunnelMenu(TUNNEL).name).toBe("Sproutstone Tunnel");
     expect(ALL_ICONS).toEqual(
       expect.arrayContaining([
         "menu-mining",
