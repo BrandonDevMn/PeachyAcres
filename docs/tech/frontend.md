@@ -26,8 +26,8 @@ worker, talking to the server, build stamps, and the test gotchas. How screens l
 - **FE-4** Sideways on a touch phone, the rotate prompt covers everything, and goes away upright.
   It never shows on desktops.
 - **FE-5** (device) Opened from the Home Screen: no Safari bars, nothing under the Dynamic Island
-  or home indicator, no accidental zoom, and the terracotta strip iOS leaves under the web view
-  matches the top.
+  or home indicator, no accidental zoom, and the game reaches the bottom of the screen with no
+  strip under the footer (FE-21).
 - **FE-6** The app icon comes from `frontend/art/peach-icon-source.png` via
   `scripts/make-icons.py` (the maskable one shrinks the peach to 75%); launch images for each
   iPhone size are in `public/launch/`. Keep file names and sizes. iOS keeps an old Home Screen
@@ -43,11 +43,15 @@ worker, talking to the server, build stamps, and the test gotchas. How screens l
   (`fixed inset-0`) and never get a height of their own (no `dvh`, `vh` or chain of percentage
   heights). Wide screens get a phone-width column in the middle.
   *Why:* sizing the shell to the screen made it taller than the installed web view and cut off
-  the bottom.
+  the bottom. The page grows instead (FE-21), and the shell follows it.
+- **FE-21** In the installed app (`display-mode` standalone or fullscreen), `html` has
+  `min-height: min(100lvh, calc(100% + env(safe-area-inset-top)))`: the screen's full height.
+  *Why:* with a `black-translucent` status bar iOS starts the app one status bar short (62 points
+  on the user's phone) and leaves a strip at the bottom, unless the page is as tall as the screen
+  (WebKit 301108, issue 001). `100lvh` is only the cap: plain `100lvh` could scroll the page.
 - **FE-9** In the installed app, `html` and `body` are terracotta (`--color-peach-600`); browser
   tabs and desktops keep cream.
-  *Why:* iOS leaves a strip about 62 points tall under the web view (issue 001); colouring it is
-  the workaround, confirmed on the device.
+  *Why:* if iOS still leaves a strip under the web view (FE-21, issue 001), it matches the top.
 - **FE-10** Safe areas come from `env(safe-area-inset-*)`, never hard-coded: a terracotta strip the
   top inset's height above the top bar, and bottom padding above the home indicator.
 - **FE-11** Every control is at least 44 × 44 points (solitaire's overlapped cards aside, CASINO-14); no hover-only interactions; text inputs use

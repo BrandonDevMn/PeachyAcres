@@ -247,7 +247,7 @@ export default function AppShell({
 
       {menu && (
         // SHELL-4: Lv, energy and health, the launcher button, Peachies and the date.
-        <footer data-testid="footer" className="relative z-40 bg-peach-600 pb-[env(safe-area-inset-bottom)]">
+        <footer data-testid="footer" className="relative z-40 bg-card pb-[env(safe-area-inset-bottom)]">
           {launcher ? (
             <div data-testid="stats-row" className="grid min-h-14 grid-cols-[1fr_auto_1fr] items-center gap-1 border-t border-bark/10 bg-card px-1">
               <div className={`${statClass} justify-end`}>

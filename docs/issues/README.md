@@ -11,13 +11,14 @@ go next to the rule or in the tech doc's gotchas.
 
 | Issue | Summary |
 | ----- | ------- |
+| [001 iOS bottom gap](001-ios-bottom-gap.md) | The installed app stopped about 62 points above the bottom. Change 105 makes the page as tall as the screen (FE-21). Waiting for the user's screenshot. |
 | [002 Hay There's difficulty](002-hay-there-difficulty.md) | How hard it should be: the numbers tried, what the user said, robot results, and the next steps ready to try. Waiting for the user's results on change 094. |
 
 ## Solved
 
 | Issue | Summary |
 | ----- | ------- |
-| [001 iOS bottom gap](001-ios-bottom-gap.md) | The installed iPhone app's web view ends about 62 points above the bottom. Workaround: colour the strip peach (spec 001 AC-17); confirmed on the device 2026-12-18. |
+| None yet | |
 
 ## Rules
 

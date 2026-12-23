@@ -39,8 +39,8 @@ Easy to play one-handed: open the launcher, tap a place, act.
   battle only the stats show, with no launcher button. Stats are numbers, not bars.
   *Why "Spring 11":* a three-letter month read oddly ("Fal").
   *Why the middle:* it's where the thumb rests, one-handed.
-- **SHELL-13** (device) The footer is cream through the home-indicator inset; below the web view
-  the terracotta strip shows (FE-9).
+- **SHELL-13** The footer's cream runs on through the home-indicator inset, down to the bottom of
+  the screen (FE-21).
 
 ## The launcher
 

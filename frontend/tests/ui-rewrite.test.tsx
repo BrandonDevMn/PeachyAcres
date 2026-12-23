@@ -163,6 +163,14 @@ describe("SHELL-4: the footer", () => {
     expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
   });
 
+  it("SHELL-13: the row's cream runs on through the home-indicator inset, with no terracotta", () => {
+    render(<AppShell menu={{ name: "Somewhere", bannerSrc: "/icons/menu-settings.png", player: {}, launcher: [] }}>x</AppShell>);
+    const classes = footer().className.split(/\s+/);
+    expect(classes).toContain("bg-card");
+    expect(classes).toContain("pb-[env(safe-area-inset-bottom)]");
+    expect(classes).not.toContain("bg-peach-600");
+  });
+
   it("the shell without stats, Peachies or a date still has the launcher button", () => {
     render(<AppShell menu={{ name: "Somewhere", bannerSrc: "/icons/menu-settings.png", player: {}, launcher: [] }}>x</AppShell>);
     expect(within(footer()).queryByRole("meter")).not.toBeInTheDocument();

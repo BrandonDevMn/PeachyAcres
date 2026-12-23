@@ -53,10 +53,17 @@ body {
 }
 
 /*
- * Installed app only (docs/tech/frontend.md FE-9): iOS leaves a strip under the web view. Colour the page
- * behind the game terracotta, like the strip at the top (the user's choice).
+ * Installed app only. FE-21: iOS starts the app one status bar short and leaves a strip under it,
+ * unless the page is as tall as the screen; then it gives the app the whole screen, and everything
+ * pinned with inset 0 reaches the bottom. So html is the short height plus the status bar, never
+ * more than the screen. iOS calls the installed app standalone or fullscreen, depending on the version.
+ * FE-9: behind the game is terracotta, like the strip at the top, for whenever iOS still falls short.
  */
-@media (display-mode: standalone) {
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html {
+    min-height: min(100lvh, calc(100% + env(safe-area-inset-top)));
+  }
+
   html,
   body {
     background: var(--color-peach-600);
