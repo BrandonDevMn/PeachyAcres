@@ -1,16 +1,16 @@
 # 001 iOS bottom gap in the installed app
 
-**Status:** Fix shipped in change 105 (2026-12-23), **waiting for the user's screenshot**. The page
-(`html`) is now as tall as the screen in the installed app (FE-21), which should make iOS give the game
-the whole screen.
+**Status:** Solved 2026-12-23 by change 105, confirmed by the user's screenshot: the footer sits 62 points
+lower and reaches the bottom of the screen. The page (`html`) is as tall as the screen in the installed app
+(FE-21), so iOS gives the game the whole screen.
 
-- **Why it should work:** other installed apps with the same status bar had the same gap (WebKit
-  301108), and this rule closed it in an iOS 26.2 simulator (frappe-ui pull request 1284). Not yet proven
-  on the user's phone, or with our `overflow: hidden` on `html` (FE-7).
+- **Why it works:** other installed apps with the same status bar had the same gap (WebKit
+  301108), and this rule closed it in an iOS 26.2 simulator (frappe-ui pull request 1284). It
+  works with our `overflow: hidden` on `html` too (FE-7).
 - **Why v0.02 failed:** it made the shell taller, not the page, so iOS still drew only the short area.
 - **The strip measured 96 points on 2026-12-22 and 23:** 62 from iOS, plus the footer's 34 points of
   home-indicator padding, which commit 4c1ade7 had turned terracotta. Change 105 made that cream again.
-- **If the strip is still there:** if it's 62 points, the page didn't grow: check which `display-mode`
+- **If the strip ever comes back:** if it's 62 points, the page didn't grow: check which `display-mode`
   the phone reports. Undo with `git revert` if anything is cut off or the page scrolls.
 
 Everything below is the history from 2026-12-18.

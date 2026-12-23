@@ -94,8 +94,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   source yet, so nobody can make Yogurt (CREAM-7, the user's choice). The user kept the thistle pictures as they
   came, soil included.
 - Change 104 shipped: the launcher's Your farm shows only the buildings a player has (SHELL-17). No API or migration change. The News Board's December 23 update covers changes 084 to 104 (NEWS-9).
-- Change 105 shipped: the installed app should fill the whole screen (FE-21), and the footer is cream to the bottom
-  (SHELL-13). Only the phone can confirm it: [issue 001](issues/001-ios-bottom-gap.md). No API or migration change.
+- Change 105 shipped: the installed app fills the whole screen (FE-21, confirmed on the phone), and the footer is cream to the bottom
+  (SHELL-13). Solved: [issue 001](issues/001-ios-bottom-gap.md). No API or migration change.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
@@ -103,8 +103,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 ## Waiting on the user
 
 - **From change 104** (2026-12-22): a new farmer's launcher (five tiles under Your farm), and again after building something.
-- **From change 105** (2026-12-23): close and reopen the app, then a screenshot of the launcher: no terracotta
-  under the footer. Also: dragging the footer or the top bar doesn't move the page, and typing a name still works.
+- **From change 105** (2026-12-23): dragging the footer or the top bar doesn't move the page, and typing a name
+  still works.
 - **From change 103** (2026-12-22): screenshots of the Creamery with one working and one ready, "What do you want to
   load?", a thistle growing and ripe, Milk and Cheese open in the Bag, and Daisy's Sell tab.
 - **Where does Honey come from?** (change 103).
@@ -160,7 +160,7 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   nothing cut off), Rock Bottom's Buy section, "Your tools" at the pond, The Lucky Peach.
 
 - **Device checks** (the `(device)` rules): FE-5 (installed app, safe areas), SHELL-11 (nothing
-  scrolls on the main screens), FE-21 (the game fills the screen), ACCOUNT-5 (reinstall
+  scrolls on the main screens), ACCOUNT-5 (reinstall
   and sign in again). Also never checked on the phone: Community Center and Mailbox, plots, barns
   and cows, coops and chickens, typed names, farm editing, admin, skills, levels, casino,
   Cavaliers. Ask for screenshots.

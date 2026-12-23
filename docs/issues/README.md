@@ -11,14 +11,13 @@ go next to the rule or in the tech doc's gotchas.
 
 | Issue | Summary |
 | ----- | ------- |
-| [001 iOS bottom gap](001-ios-bottom-gap.md) | The installed app stopped about 62 points above the bottom. Change 105 makes the page as tall as the screen (FE-21). Waiting for the user's screenshot. |
 | [002 Hay There's difficulty](002-hay-there-difficulty.md) | How hard it should be: the numbers tried, what the user said, robot results, and the next steps ready to try. Waiting for the user's results on change 094. |
 
 ## Solved
 
 | Issue | Summary |
 | ----- | ------- |
-| None yet | |
+| [001 iOS bottom gap](001-ios-bottom-gap.md) | The installed app stopped 62 points above the bottom. Fixed by making the page as tall as the screen (FE-21); confirmed on the device 2026-12-23. |
 
 ## Rules
 
