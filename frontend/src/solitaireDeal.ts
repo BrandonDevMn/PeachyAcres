@@ -1,4 +1,4 @@
-import { type CardNo, type Move, deal, isWon, play, rankOf, shuffled, suitOf } from "./solitaire";
+import { type CardNo, type Move, type Table, deal, isWon, play, rankOf, shuffled, suitOf } from "./solitaire";
 
 // Finding a shuffle that can be won, docs/design/casino.md CASINO-16: a search for one way to win. It
 // doesn't need every way, or to be sure a shuffle can't be won: one it gives up on is thrown away.
@@ -94,10 +94,12 @@ function after(s: Spot, { from, count, card, to }: Leap): Spot {
 /** The same position whichever order the columns are in. */
 const nameOf = (s: Spot) => s.up.map((u, i) => `${s.down[i]!.length ? s.down[i]!.at(-1) : ""}:${u.join()}`).sort().join("|") + `/${s.piles.join()}/${s.hand.length}`;
 
-/** Looks for a way to win, pausing (`yield`) after each position; returns its leaps, or null. */
-export function* search(deck: readonly CardNo[], limit = SEARCH_LIMIT): Generator<void, Leap[] | null> {
-  const t = deal(deck);
-  const start: Spot = { piles: [0, 0, 0, 0], down: t.columns.map((c) => [...c.down]), up: t.columns.map((c) => [...c.up]), hand: [...t.stock] };
+/** The deck's cards in the order they come up, the drawn one first: a way to win then turns the deck less, and a hint never skips a card that's in front of the player. */
+const soonest = (t: Table): CardNo[] => [...t.waste.slice(-1), ...[...t.stock].reverse(), ...t.waste.slice(0, -1)];
+
+/** Looks for a way to win from a table, pausing (`yield`) after each position; returns its leaps, or null. */
+export function* searchFrom(t: Table, limit = SEARCH_LIMIT): Generator<void, Leap[] | null> {
+  const start: Spot = { piles: [...t.piles], down: t.columns.map((c) => [...c.down]), up: t.columns.map((c) => [...c.up]), hand: soonest(t) };
   const seen = new Set([nameOf(start)]);
   const path: Leap[] = [];
   const stack = [{ s: start, left: leaps(start) }];
@@ -122,9 +124,12 @@ export function* search(deck: readonly CardNo[], limit = SEARCH_LIMIT): Generato
   return null;
 }
 
+/** The same from the start of a deal. */
+export const search = (deck: readonly CardNo[], limit = SEARCH_LIMIT) => searchFrom(deal(deck), limit);
+
 /** An answer as real moves on the real table, or null if the rules refuse any of it. */
-export function asMoves(deck: readonly CardNo[], answer: readonly Leap[]): Move[] | null {
-  let t = deal(deck);
+export function movesFrom(table: Table, answer: readonly Leap[]): Move[] | null {
+  let t = table;
   const moves: Move[] = [];
   const make = (m: Move) => {
     const next = play(t, m);
@@ -140,6 +145,8 @@ export function asMoves(deck: readonly CardNo[], answer: readonly Leap[]): Move[
   return isWon(t) ? moves : null;
 }
 
+export const asMoves = (deck: readonly CardNo[], answer: readonly Leap[]) => movesFrom(deal(deck), answer);
+
 /** Shuffles until it has one with a way to win. Pauses after each position it looks at. */
 export function* winnableDeck(below: (n: number) => number): Generator<void, CardNo[]> {
   for (;;) {
@@ -152,9 +159,8 @@ export function* winnableDeck(below: (n: number) => number): Generator<void, Car
 /** How long the search works before letting the screen draw, in milliseconds. */
 const SLICE_MS = 8;
 
-/** CASINO-16: a winnable shuffle, found a little at a time so the page stays smooth; null once `stopped`. */
-export async function findDeck(below: (n: number) => number, stopped: () => boolean): Promise<CardNo[] | null> {
-  const looking = winnableDeck(below);
+/** Runs a search a little at a time so the page stays smooth; null once `stopped`. */
+async function gently<T>(looking: Generator<void, T>, stopped: () => boolean): Promise<T | null> {
   while (!stopped()) {
     const until = performance.now() + SLICE_MS;
     while (performance.now() < until) {
@@ -164,4 +170,16 @@ export async function findDeck(below: (n: number) => number, stopped: () => bool
     await new Promise((r) => window.setTimeout(r, 0));
   }
   return null;
+}
+
+/** CASINO-16: a winnable shuffle; null once `stopped`. */
+export const findDeck = (below: (n: number) => number, stopped: () => boolean) => gently(winnableDeck(below), stopped);
+
+/** A hint looks at more positions than a deal: there's no other table to try instead. */
+export const HINT_LIMIT = 20_000;
+
+/** CASINO-19: moves that win from here, or null when none are found (or once `stopped`). */
+export async function findWay(t: Table, stopped: () => boolean): Promise<Move[] | null> {
+  const answer = await gently(searchFrom(t, HINT_LIMIT), stopped);
+  return answer && movesFrom(t, answer);
 }

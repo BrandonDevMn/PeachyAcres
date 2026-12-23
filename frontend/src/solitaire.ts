@@ -108,6 +108,28 @@ export function play(t: Table, move: Move): Table | null {
 
 export const isWon = (t: Table) => t.piles.every((n) => n === 13);
 
+/**
+ * CASINO-18: every card on the table is face up, so the game can't be lost: the lowest card not on a pile is
+ * either in the deck or at the end of its column (what's on top of a card is always lower).
+ */
+export const isAllUp = (t: Table) => !isWon(t) && t.columns.every((c) => !c.down.length);
+
+/** CASINO-18: the moves that put the next card on its pile, turning the deck to reach it when no column has one. */
+export function nextUp(table: Table): Move[] {
+  const to = { at: "piles" } as const;
+  for (let column = 0; column < 7; column++) {
+    const move: Move = { from: { at: "column", column, count: 1 }, to };
+    if (play(table, move)) return [move];
+  }
+  const moves: Move[] = [];
+  const up: Move = { from: { at: "waste" }, to };
+  for (let t: Table | null = table; t && moves.length < 60; t = play(t, "draw")) {
+    if (play(t, up)) return [...moves, up];
+    moves.push("draw");
+  }
+  return [];
+}
+
 /** The table a game is at, or null when its moves don't add up (a damaged save). */
 export function tableOf(game: Pick<Game, "deck" | "moves">): Table | null {
   let t: Table | null = deal(game.deck);

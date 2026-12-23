@@ -3,11 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { LOLA } from "../src/casino";
-import SolitaireScreen, { HEN_STAYS_MS, SLOW_DEAL_MS, overlap } from "../src/components/SolitaireScreen";
+import SolitaireScreen, { HEN_STAYS_MS, SLOW_DEAL_MS, hintWords, overlap } from "../src/components/SolitaireScreen";
 import { GAME_PICTURES, TOWN_BANNERS } from "../src/icons";
 import { randomBelow } from "../src/random";
-import { type Game, type Move, type Table, deal, isWon, play, rankOf, renameSavedGame, saveGame, savedGame, shuffled, suitOf, tableOf, taken } from "../src/solitaire";
-import { asMoves, findDeck, search, winnableDeck } from "../src/solitaireDeal";
+import { type Game, type Move, type Table, deal, isAllUp, isWon, nextUp, play, rankOf, renameSavedGame, saveGame, savedGame, shuffled, suitOf, tableOf, taken } from "../src/solitaire";
+import { asMoves, findDeck, findWay, search, winnableDeck } from "../src/solitaireDeal";
 import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/casino.md, "Solitaire" (the app; the server's side is in backend casino.test.ts).
@@ -522,5 +522,112 @@ describe("CASINO-17: the hen", () => {
     }
     if (performance.now() - before < SLOW_DEAL_MS) expect(seen).toBe(false);
     expect(screen.queryByTestId("dealing")).not.toBeInTheDocument();
+  });
+});
+
+describe("CASINO-18: every card face up is a win", () => {
+  /** Plays a won game on until the table is all face up. */
+  const untilAllUp = (game: Game): Game => {
+    for (let n = 1; ; n++) {
+      const part = { ...game, moves: game.moves.slice(0, n) };
+      if (isAllUp(tableOf(part)!)) return part;
+    }
+  };
+
+  it("not while a card is face down, nor once it's won", () => {
+    expect(isAllUp(deal(easyGame().deck))).toBe(false);
+    expect(isAllUp(withColumns({ down: [3], up: [4] }))).toBe(false);
+    expect(isAllUp({ ...withColumns({ up: [4] }), stock: [7] })).toBe(true); // cards left in the deck don't matter
+    expect(isAllUp(tableOf(easyGame())!)).toBe(false);
+  });
+
+  it("always goes up to a win, cards in the deck and long runs too (60 games)", () => {
+    let withDeck = 0;
+    for (let g = 0; g < 60; g++) {
+      const found = winnableDeck(randomBelow);
+      let r = found.next();
+      while (!r.done) r = found.next();
+      const looking = search(r.value);
+      let a = looking.next();
+      while (!a.done) a = looking.next();
+      let t: Table = tableOf(untilAllUp({ id: "x", deck: r.value, moves: asMoves(r.value, a.value!)! }))!;
+      if (t.stock.length + t.waste.length) withDeck++;
+      for (let steps = 0; isAllUp(t); steps++) {
+        expect(steps).toBeLessThan(52);
+        const moves = nextUp(t);
+        expect(moves.length).toBeGreaterThan(0);
+        for (const m of moves) t = play(t, m)!;
+      }
+      expect(isWon(t)).toBe(true);
+    }
+    expect(withDeck).toBeGreaterThan(0);
+    expect(nextUp(withColumns({ up: [SPADES + 4] }))).toEqual([]); // nothing to put up: no endless loop
+  });
+
+  it.each([false, true])("on screen it finishes by itself and pays, with no taps (Reduce Motion %s)", async (calm) => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: calm && q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+    const calls = server({ [WIN]: () => Response.json({ goldWon: 10, items: [] }) });
+    saveGame("Wren", untilAllUp(easyGame()));
+    render(<SolitaireScreen {...props()} />);
+    expect(says()).toHaveTextContent("Every card is face up. You've won!");
+    for (const name of ["Undo", "Hint", "New game"]) expect(button(name)).toBeDisabled();
+    await waitFor(() => expect(says()).toHaveTextContent("You won 10 Peachies."), { timeout: 10_000 });
+    expect(calls).toHaveLength(1);
+    expect(savedGame("Wren")).toBeNull();
+  });
+});
+
+describe("CASINO-19: hints", () => {
+  it("following every hint wins, from the start and after wandering off", async () => {
+    const deck = (await findDeck(randomBelow, () => false))!;
+    const way = (await findWay(deal(deck), () => false))!;
+    expect(isWon(way.reduce<Table>((t, m) => play(t, m)!, deal(deck)))).toBe(true);
+    expect(await findWay(deal(deck), () => true)).toBeNull(); // stopped
+  });
+
+  it("shows the move in blue and in words, moves nothing, and goes on from there", async () => {
+    const calls = server({});
+    const game = easyGame();
+    saveGame("Wren", { ...game, moves: [] });
+    const { container } = render(<SolitaireScreen {...props()} />);
+    const blue = () => container.querySelectorAll(".ring-sky-400").length;
+    expect(blue()).toBe(0);
+    await userEvent.click(button("Hint"));
+    await waitFor(() => expect(says()).toHaveTextContent("Turn a card from the deck."));
+    expect(button("Deck, 24 left").className).toContain("ring-sky-400");
+    expect(savedGame("Wren")!.moves).toEqual([]);
+    await userEvent.click(button("Deck, 24 left"));
+    expect(blue()).toBe(0); // done with
+    await userEvent.click(button("Hint"));
+    await waitFor(() => expect(says()).toHaveTextContent("Move the Ace of spades to its pile."));
+    expect(blue()).toBe(2); // the card and the piles
+    await userEvent.dblClick(button(/, drawn$/));
+    await userEvent.click(button("Undo"));
+    await userEvent.click(button("Hint"));
+    await waitFor(() => expect(says()).toHaveTextContent("Move the Ace of spades to its pile."));
+    expect(calls).toEqual([]);
+  });
+
+  it("says when it finds no way to win", async () => {
+    // About one shuffle in five has no way the search finds.
+    const lost = async () => {
+      for (;;) {
+        const deck = shuffled(randomBelow);
+        if (!(await findWay(deal(deck), () => false))) return deck;
+      }
+    };
+    const deck = await lost();
+    saveGame("Wren", { id: "stuck", deck, moves: [] });
+    render(<SolitaireScreen {...props()} />);
+    await userEvent.click(button("Hint"));
+    await waitFor(() => expect(says()).toHaveTextContent("I can't find a way to win from here."), { timeout: 20_000 });
+    expect(button("Hint")).toBeEnabled();
+  });
+
+  it("each kind of move in words", () => {
+    const t = { ...withColumns({ up: [SPADES + 7] }, { up: [HEARTS + 6] }, { up: [] }), waste: [CLUBS + 12] };
+    expect(hintWords(t, "draw")).toBe("Turn the deck over.");
+    expect(hintWords(t, { from: { at: "column", column: 1, count: 1 }, to: { at: "column", column: 0 } })).toBe("Move the 7 of hearts onto the 8 of spades.");
+    expect(hintWords(t, { from: { at: "waste" }, to: { at: "column", column: 2 } })).toBe("Move the King of clubs to the empty column.");
   });
 });

@@ -47,7 +47,7 @@ Blackjack, Solitaire and [Hay There](hay-there.md). Small stakes, quick plays.
   goes to the one it covers most; dropped anywhere else it slides back and nothing changes. Or tap a card
   to pick it up (with every card on top of it), then tap where it goes. Tapping
   the same card again sends it to its suit's pile, or puts it down if it can't go there. Undo takes
-  back the last move, as many times as you like, until the game is won.
+  back the last move, as many times as you like, until the game is won (CASINO-18).
 - **CASINO-12** An unfinished game waits on the phone, each farmer's apart, through leaving the page,
   closing the app and a new name; deleting the farmer forgets it. New game over an unfinished one
   asks first, ends it, and costs the energy again.
@@ -57,6 +57,16 @@ Blackjack, Solitaire and [Hay There](hay-there.md). Small stakes, quick plays.
   again when the page next opens.
   *Why the phone is trusted here and in Hay There (HAY-7), and nowhere else:* a call a move would use up the rate limit
   (BE-15), and the user isn't worried about cheating at these stakes (2026-12-22).
+- **CASINO-18** Once every card on the table is face up, the game is won, even with cards left in the deck: the rest goes
+  up to the piles by itself, one card every `FINISH_STEP_MS` (all at once with Reduce Motion), and then the win is claimed
+  as usual. Nothing can be tapped meanwhile. A saved game in that state finishes when it's opened.
+  *Why it's fair:* such a game can't be lost. The lowest card not on a pile is in the deck, which has no limit, or at
+  the end of its column, since what's on top of a card is always lower.
+- **CASINO-19** Hint, between Undo and New game, is free and has no limit. It looks for a way to win from the table as it is
+  (up to `HINT_LIMIT` positions) and shows its next move: a blue ring around the cards and the place they go, and words
+  ("Move the 7 of spades onto the 8 of hearts."). It never moves a card. When it finds no way: "I can't find a way to win from here. Undo
+  a few moves and ask again." Following hints one after another wins the game.
+  *How:* it keeps the way it found, so the next hint continues it instead of starting again.
 - **CASINO-16** Every game dealt can be won. Before a game is paid for, the phone shuffles fairly and looks
   for one way to win, playing by the same rules; a shuffle it finds none for within `SEARCH_LIMIT`
   positions is thrown away and it shuffles again (`src/solitaireDeal.ts`). Leaving while it looks costs
