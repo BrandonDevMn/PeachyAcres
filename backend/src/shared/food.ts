@@ -12,7 +12,7 @@ export interface Food {
 export const foodInfo = (id: unknown): Food | null => (typeof id === "string" && Object.hasOwn(balance.food, id) ? balance.food[id as keyof typeof balance.food] : null);
 
 /** COOK-7: food you drink, in words. */
-export const isDrink = (id: unknown): boolean => id === "coffee";
+export const isDrink = (id: unknown): boolean => id === "coffee" || id === "milk";
 
 /** COOK-5: why eating this now would add nothing, or null when it would. */
 export function noUse(food: Food, stats: PlayerStats): string | null {

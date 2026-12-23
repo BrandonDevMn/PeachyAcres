@@ -268,7 +268,7 @@ describe("ITEM-1: the trout in the inventory", () => {
       // docs/design/gathering.md.
       "pickaxe", "stone-pickaxe", "iron-pickaxe", "gold-pickaxe", "diamond-pickaxe", "stone", "coal", "iron-ore", "gold-ore", "iron-ingot", "gold-ingot", "uncut-diamond", "uncut-bloomstone", "uncut-sunburst-ruby", "uncut-amberleaf", "uncut-frost-sapphire", "bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire",
       // docs/design/farming.md.
-      "watering-can", "stone-watering-can", "iron-watering-can", "gold-watering-can", "diamond-watering-can", "strawberry-seeds", "peach-seeds", "pumpkin-seeds", "coffee-seeds", "strawberry", "peach", "pumpkin", "coffee-beans",
+      "watering-can", "stone-watering-can", "iron-watering-can", "gold-watering-can", "diamond-watering-can", "strawberry-seeds", "peach-seeds", "pumpkin-seeds", "coffee-seeds", "thistle-seeds", "strawberry", "peach", "pumpkin", "coffee-beans", "thistle",
       // docs/design/gathering.md.
       "axe", "stone-axe", "iron-axe", "gold-axe", "diamond-axe", "oak-wood", "fairy-truffle", "golden-honeycomb", "royal-acorn", "frostcap-mushroom",
       // docs/design/town.md.
@@ -280,6 +280,7 @@ describe("ITEM-1: the trout in the inventory", () => {
       // docs/design/animals.md.
       "egg",
       "scrambled-eggs", "cooked-fish", "coffee",
+      "honey", "mayonnaise", "cheese", "yogurt", // docs/design/creameries.md
     ]);
   });
 });

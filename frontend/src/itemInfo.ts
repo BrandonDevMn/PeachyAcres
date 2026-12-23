@@ -1,4 +1,5 @@
 import { CROPS, type Crop } from "@shared/crops";
+import { dairyOf } from "@shared/creameries";
 import { foodInfo, isDrink } from "@shared/food";
 import { SMELTS } from "@shared/smelting";
 import { type BagItemId, type ItemId, itemName, medalOf } from "@shared/items";
@@ -86,10 +87,10 @@ export function categoryOf(id: BagItemId): Category | null {
   if (id === "gold") return null;
   if (id in TOOLS || toolInfo(id)) return "tools";
   if (id === "trout" || PONDS.some((p) => p.fish === id)) return "fish";
-  if (foodInfo(id)) return "food";
+  if (id === "milk" || id === "feed" || id === "egg") return "animals"; // specs 048 and 050; Milk is food too (COOK-4)
+  if (foodInfo(id) || dairyOf(id) || id === "honey") return "food";
   if (id === "stone" || smeltedFrom(id) || id in ORES || TUNNELS.some((t) => t.uncut === id || t.jewel === id)) return "stone";
   if (id in KEEPSAKES) return "keepsakes";
-  if (id === "milk" || id === "feed" || id === "egg") return "animals"; // specs 048 and 050
   if (id === "oak-wood" || WOODLANDS.some((w) => w.discovery === id)) return "woods";
   if (CROPS.some((c) => c.seed === id)) return "seeds";
   return "crops";
@@ -102,11 +103,13 @@ export function originOf(bagId: BagItemId): string {
   const id = bagId as ItemId;
   const tool = TOOLS[toolInfo(id)?.kind ?? id] ?? KEEPSAKES[id];
   if (tool) return id in balance.crafting.recipes ? `${tool}, or made at your workbench` : tool; // CRAFT-3
+  if (id === "milk") return "From your cows. Drink it, or use it in your creamery. Daisy Grazer buys it"; // docs/design/animals.md
+  if (dairyOf(id)) return `Made in your creamery${foodInfo(id) ? "" : ". Can't be eaten on its own"}`; // CREAM-3
+  if (id === "honey") return "Not found anywhere yet"; // CREAM-7
   if (foodInfo(id)) return `${isDrink(id) ? "Brewed" : "Cooked"} in your kitchen`; // COOK-2
   const smelted = smeltedFrom(id);
   if (smelted) return `Smelted from ${itemName(smelted)}. Makes tools at your workbench`; // SMELT-3
   if (id === "trout") return "Caught at every season's pond";
-  if (id === "milk") return "From your cows. Daisy Grazer buys it"; // docs/design/animals.md
   if (id === "feed") return "Daisy Grazer sells it. 1 fills a trough";
   if (id === "egg") return "From your chickens. Daisy Grazer buys it"; // docs/design/animals.md
   const pond = PONDS.find((p) => p.fish === id);
@@ -128,7 +131,7 @@ export function originOf(bagId: BagItemId): string {
 
 /** Who might buy an item; the shop's own answer says whether and for how much. */
 export function buyerOf(id: BagItemId): "gill" | "rocky" | "petunia" | "walter" | "marnie" | "daisy" | null {
-  if (id === "milk" || id === "egg") return "daisy"; // specs 048 and 050
+  if (id in balance.shops.buys.daisy) return "daisy"; // TOWN-2
   if (isCut(id) || smeltedFrom(id)) return null; // TOWN-2
   const category = categoryOf(id);
   return category === "fish" ? "gill" : category === "stone" ? "rocky" : category === "crops" ? "petunia" : category === "woods" ? "walter" : category === "keepsakes" ? "marnie" : null;

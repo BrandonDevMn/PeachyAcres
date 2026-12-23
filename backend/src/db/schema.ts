@@ -492,3 +492,18 @@ export const smelters = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.farmId, t.number] })],
 );
+
+// Creameries, docs/design/creameries.md (migrations/0031_creameries.sql).
+export const creameries = sqliteTable(
+  "creameries",
+  {
+    farmId: text("farm_id")
+      .notNull()
+      .references(() => farms.id),
+    number: integer("number").notNull(),
+    making: text("making"),
+    loadedDay: integer("loaded_day"),
+    mark: text("mark"),
+  },
+  (t) => [primaryKey({ columns: [t.farmId, t.number] })],
+);

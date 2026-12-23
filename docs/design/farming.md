@@ -10,7 +10,7 @@ it once it has had enough watered days. Winter is frozen.
 ## Crops
 
 - **FARM-1** Each season has its own crop (`shared/crops.ts`): Strawberries in Spring, Peaches in Summer,
-  Pumpkins in Fall. Coffee Beans grow in all three. Each comes from its own seeds. Nothing grows in Winter.
+  Pumpkins in Fall. Coffee Beans and Thistles grow in all three. Each comes from its own seeds. Nothing grows in Winter.
 
 ## Plots
 
@@ -46,7 +46,7 @@ it once it has had enough watered days. Winter is frozen.
   the Watering can's bonus, SKILL-10), then a d3 of `abundantOnD3` gives `abundantCrops` crops. Unripe
   slots refuse (`not_ripe`).
 - **FARM-9** On the first day of a new month, every unripe crop planted before it has withered, coffee
-  too, and its slot is empty (worked out when the field is read, no timers). Ripe crops stay until
+  and thistles too, and its slot is empty (worked out when the field is read, no timers). Ripe crops stay until
   harvested. A seed planted in November starts with a watered day (TIME-8).
 - **FARM-10** Plant all, Water all and Harvest all are one request each for every owned plot
   (`POST /me/field/all`), saved together: everything it set out to do happens, or nothing does. Planting is one

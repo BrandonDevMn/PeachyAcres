@@ -1,7 +1,7 @@
 # Smelters
 
 Rule prefix: `SMELT` · Numbers: `balance.smelting` · Code: `backend/src/game/smelting.ts`,
-`shared/smelting.ts` (what makes what), `routes/smelters.ts` · Page:
+`shared/smelting.ts` (what makes what), `routes/overnight.ts` (shared with creameries) · Page:
 [ux/smelters.md](../ux/smelters.md)
 
 Walter builds smelters at the farm. An ore and a Coal go in, and the next day an ingot comes out, for Iron

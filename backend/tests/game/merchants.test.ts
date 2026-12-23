@@ -77,10 +77,11 @@ describe("TOWN-2, TOWN-5: what they sell", () => {
       ...better("watering-can"),
       { itemId: "strawberry-seeds", price: 10 },
       { itemId: "coffee-seeds", price: 10 },
+      { itemId: "thistle-seeds", price: 10 },
     ]);
     expect(stockPrice("petunia", "peach-seeds", "soomer")).toBe(10);
     expect(stockPrice("petunia", "peach-seeds", "sprong")).toBeNull();
-    expect(stockFor("petunia", "fumble").map((s) => s.itemId)).toEqual(["watering-can", ...better("watering-can").map((s) => s.itemId), "pumpkin-seeds", "coffee-seeds"]);
+    expect(stockFor("petunia", "fumble").map((s) => s.itemId)).toEqual(["watering-can", ...better("watering-can").map((s) => s.itemId), "pumpkin-seeds", "coffee-seeds", "thistle-seeds"]);
     expect(stockFor("petunia", "winturr")).toEqual([{ itemId: "watering-can", price: 0 }, ...better("watering-can")]);
   });
 
@@ -95,8 +96,8 @@ describe("TOWN-2, TOWN-5: what they sell", () => {
 });
 
 describe("TOWN-2: Petunia's prices", () => {
-  it("she buys the four crops for 40 each, nothing else", () => {
-    expect(MERCHANTS.petunia).toEqual({ strawberry: 40, peach: 40, pumpkin: 40, "coffee-beans": 40 });
+  it("she buys the five crops for 40 each, nothing else", () => {
+    expect(MERCHANTS.petunia).toEqual({ strawberry: 40, peach: 40, pumpkin: 40, "coffee-beans": 40, thistle: 40 });
     expect(priceAt("petunia", "strawberry-seeds")).toBeNull();
     expect(priceAt("petunia", "trout")).toBeNull();
   });

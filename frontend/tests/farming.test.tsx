@@ -91,7 +91,7 @@ describe("FARMUI-1, FARMUI-3: the field", () => {
     expect(slots[3]!.querySelector("img")?.getAttribute("src")).toBe("/icons/field-strawberry-ripe.png");
     expect(slots[3]).toHaveTextContent("★");
     expect(slots[3]).toHaveAccessibleName("Slot 4: Strawberry, ripe");
-    expect(screen.getByRole("heading", { name: "Strawberries and Coffee Beans grow in Spring" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Strawberries, Coffee Beans and Thistles grow in Spring" })).toBeInTheDocument();
     expect(screen.getByText(/Sweet, juicy berries/)).toBeInTheDocument();
   });
 

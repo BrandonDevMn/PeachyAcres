@@ -1,6 +1,6 @@
 # The Smelters page
 
-Rule prefix: `SMELTUI` · Code: `frontend/src/components/SmeltersScreen.tsx`, `Equation.tsx` · Game rules:
+Rule prefix: `SMELTUI` · Code: `frontend/src/components/SmeltersScreen.tsx`, `MachinesScreen.tsx` (shared with creameries), `Equation.tsx` · Game rules:
 [design/smelters.md](../design/smelters.md)
 
 - **SMELTUI-1** Smelters is a tile in the launcher's Your farm section (SHELL-14), with its own banner. With

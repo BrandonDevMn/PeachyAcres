@@ -250,7 +250,7 @@ describe("FARMUI-1: the farm banner", () => {
     const banner = screen.getByTestId("farm-banner");
     expect(banner.className).toContain(tint);
     expect(banner.querySelector("img")?.getAttribute("src")).toBe(`/icons/farm-${iconId}.png`);
-    expect(within(banner).getByRole("heading", { name: "Strawberries and Coffee Beans grow in Spring" })).toBeInTheDocument();
+    expect(within(banner).getByRole("heading", { name: "Strawberries, Coffee Beans and Thistles grow in Spring" })).toBeInTheDocument();
     await screen.findByRole("list", { name: "Field" });
   });
 
@@ -264,7 +264,7 @@ describe("FARMUI-1: the farm banner", () => {
     fieldServer(tenWith());
     render(<FieldScreen date={undefined} onStats={() => {}} onOffline={() => {}} />);
     expect(screen.getByTestId("farm-banner").querySelector("img")).toBeNull();
-    expect(screen.getByRole("heading", { name: "Strawberries and Coffee Beans grow in Spring" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Strawberries, Coffee Beans and Thistles grow in Spring" })).toBeInTheDocument();
     await screen.findByRole("list", { name: "Field" });
   });
 });

@@ -3,7 +3,8 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import SmeltersScreen, { canLoad } from "../src/components/SmeltersScreen";
+import { canLoad as canLoadRecipe } from "../src/components/MachinesScreen";
+import SmeltersScreen, { SMELTER } from "../src/components/SmeltersScreen";
 import { FARM_BANNERS } from "../src/icons";
 import { forgetKnown } from "../src/known";
 import { PAGES } from "../src/menus";
@@ -111,6 +112,7 @@ describe("SMELTUI-3, SMELTUI-4: loading asks which ore", () => {
   });
 
   it("canLoad stops at whatever runs out first", () => {
+    const canLoad = (ore: string, count: number, items: never[], energy: number) => canLoadRecipe(SMELTER.recipes.find((r) => r.load === ore)!, count, items, energy, 1);
     const bag = [{ itemId: "coal", quantity: 3 }, { itemId: "iron-ore", quantity: 2 }] as never[];
     expect([canLoad("iron-ore", 5, bag, 9), canLoad("iron-ore", 1, bag, 9), canLoad("iron-ore", 5, bag, 1), canLoad("gold-ore", 5, bag, 9)]).toEqual([2, 1, 1, 0]);
   });

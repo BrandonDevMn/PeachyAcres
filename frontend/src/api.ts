@@ -26,7 +26,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, HayStartResponse, HayLandingRequest, HayLandingResponse, SolitaireStartResponse, SolitaireWinRequest, SolitaireWinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageAt, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView, WorkbenchResponse, WorkbenchBuildResponse, CraftRequest, CraftResponse, MealResponse, SmeltersResponse, SmelterBuildResponse, SmelterLoadRequest, SmelterTakeRequest, SmelterWorkResponse } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, HayStartResponse, HayLandingRequest, HayLandingResponse, SolitaireStartResponse, SolitaireWinRequest, SolitaireWinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageAt, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView, WorkbenchResponse, WorkbenchBuildResponse, CraftRequest, CraftResponse, MealResponse, SmeltersResponse, SmelterBuildResponse, SmelterLoadRequest, SmelterTakeRequest, SmelterWorkResponse, CreameriesResponse, CreameryBuildResponse, CreameryLoadRequest, CreameryTakeRequest, CreameryWorkResponse } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
 import type { Merchant } from "./merchants";
 import { setMyTools } from "./myTools";
@@ -393,7 +393,7 @@ export async function buildBarn(barn: number): Promise<{ kind: "built"; answer: 
 
 // Livestock, docs/design/animals.md. A refusal (409) comes back as the server's words.
 
-type Answer<T> = { kind: "done"; answer: T } | { kind: "refused"; message: string };
+export type Answer<T> = { kind: "done"; answer: T } | { kind: "refused"; message: string };
 
 async function livestock<T>(path: string, body: unknown, what: string): Promise<Answer<T>> {
   const res = await post(path, body);
@@ -404,6 +404,12 @@ async function livestock<T>(path: string, body: unknown, what: string): Promise<
   if (!res.ok) throw new Error(`${what} failed: ${res.status}`);
   return { kind: "done", answer: (await res.json()) as T };
 }
+
+/** An answer with its body turned into something else; a refusal stays as it is. */
+export const mappedAnswer = async <A, B>(request: Promise<Answer<A>>, to: (answer: A) => B): Promise<Answer<B>> => {
+  const result = await request;
+  return result.kind === "done" ? { kind: "done", answer: to(result.answer) } : result;
+};
 
 /** docs/design/crafting.md. */
 export async function getWorkbench(): Promise<WorkbenchResponse> {
@@ -433,6 +439,16 @@ export async function getSmelters(): Promise<SmeltersResponse> {
 export const buildSmelter = (smelter: number) => livestock<SmelterBuildResponse>("/me/smelters", { smelter }, "Building a smelter");
 export const loadSmelters = (request: SmelterLoadRequest) => livestock<SmelterWorkResponse>("/me/smelters/loads", request, "Loading a smelter");
 export const takeIngots = (request: SmelterTakeRequest) => livestock<SmelterWorkResponse>("/me/smelters/ingots", request, "Emptying a smelter");
+
+/** docs/design/creameries.md. */
+export async function getCreameries(): Promise<CreameriesResponse> {
+  const res = await apiFetch("/me/creameries");
+  if (!res.ok) throw new Error(`Creameries failed: ${res.status}`);
+  return (await res.json()) as CreameriesResponse;
+}
+export const buildCreamery = (creamery: number) => livestock<CreameryBuildResponse>("/me/creameries", { creamery }, "Building a creamery");
+export const loadCreameries = (request: CreameryLoadRequest) => livestock<CreameryWorkResponse>("/me/creameries/loads", request, "Loading a creamery");
+export const takeDairy = (request: CreameryTakeRequest) => livestock<CreameryWorkResponse>("/me/creameries/products", request, "Emptying a creamery");
 
 export const buyCow = () => livestock<CowPurchaseResponse>("/me/cows", {}, "Buying a cow");
 export const nameCow = (cowId: string, name: string) => livestock<BarnsResponse>("/me/cows/names", { cowId, name }, "Naming a cow");

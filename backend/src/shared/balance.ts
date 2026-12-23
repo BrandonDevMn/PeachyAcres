@@ -109,10 +109,11 @@ export const balance = {
       // Raw things only: nobody buys cut jewels for now (the user, 2026-12-22).
       rocky: { stone: 2, coal: 5, "iron-ore": 10, "gold-ore": 25, "uncut-diamond": 100, "uncut-bloomstone": 50, "uncut-sunburst-ruby": 50, "uncut-amberleaf": 50, "uncut-frost-sapphire": 50 },
       // Coffee Beans at 40 match the other crops: Claude's pick (2026-12-22).
-      petunia: { strawberry: 40, peach: 40, pumpkin: 40, "coffee-beans": 40 },
+      petunia: { strawberry: 40, peach: 40, pumpkin: 40, "coffee-beans": 40, thistle: 40 },
       walter: { "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 },
       marnie: { bone: 15, "serpent-scale": 15, "tuft-of-fur": 15 },
-      daisy: { milk: 20, egg: 10 },
+      // Mayonnaise and Cheese pay 15 more than what goes in them: the user's, from Claude's suggestions (2026-12-22).
+      daisy: { milk: 20, egg: 10, mayonnaise: 45, cheese: 75 },
     },
     /** A better Fishing pole, Pickaxe, Axe or Watering can; Wooden is the free starter. Claude's pick, approved by the user (2026-12-21). */
     toolPrices: { wooden: 0, stone: 100, iron: 250, gold: 500, diamond: 1000 },
@@ -193,6 +194,10 @@ export const balance = {
     // The same as Scrambled Eggs for now.
     "cooked-fish": { health: 3, energy: 5 },
     coffee: { health: 0, energy: 25 },
+    // Milk only a little, the creamery's a lot more. The user's, from Claude's suggestions (2026-12-22).
+    milk: { health: 1, energy: 3 },
+    yogurt: { health: 5, energy: 20 },
+    cheese: { health: 8, energy: 30 },
   },
   /** docs/design/smelters.md. The user's (2026-12-22). */
   smelting: {
@@ -205,6 +210,20 @@ export const balance = {
       coal: { "oak-wood": 2 },
     },
     /** Energy to load one, and to take out what it made. */
+    loadEnergy: 1,
+    takeEnergy: 1,
+  },
+  /** docs/design/creameries.md. The recipes are the user's, the rest too from Claude's suggestions (2026-12-22). */
+  creamery: {
+    /** The first creamery's cost in Oak Wood, Stone and Peachies, each; each one after doubles all three. */
+    firstCost: 50,
+    /** What loading one takes, by what it makes, in the order the pop-up asks. Honey has no source yet (CREAM-7). */
+    recipes: {
+      mayonnaise: { milk: 1, egg: 1 },
+      cheese: { milk: 1, thistle: 1 },
+      yogurt: { milk: 1, honey: 1 },
+    },
+    /** Energy to load one, and to take out what it made: the same as a smelter. */
     loadEnergy: 1,
     takeEnergy: 1,
   },

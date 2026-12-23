@@ -73,6 +73,8 @@ export const MENU_ICONS = [
   "kitchen",
   // docs/ux/smelters.md.
   "smelters",
+  // docs/ux/creameries.md.
+  "creamery",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 
@@ -109,10 +111,12 @@ export const FIELD_ICONS = [
   "peach-plant",
   "pumpkin-plant",
   "coffee-beans-plant",
+  "thistle-plant",
   "strawberry-ripe",
   "peach-ripe",
   "pumpkin-ripe",
   "coffee-beans-ripe",
+  "thistle-ripe",
 ] as const;
 export type FieldIcon = (typeof FIELD_ICONS)[number];
 
@@ -141,6 +145,10 @@ export type BarnIcon = (typeof BARN_ICONS)[number];
 export const SMELTER_ICONS = ["empty", "lit", "ready"] as const;
 export type SmelterIcon = (typeof SMELTER_ICONS)[number];
 
+/** A creamery, docs/ux/creameries.md: empty, at work, and with something ready. */
+export const CREAMERY_ICONS = ["empty", "working", "ready"] as const;
+export type CreameryIcon = (typeof CREAMERY_ICONS)[number];
+
 /** The months, docs/design/time.md. */
 export const MONTH_ICONS = ["sprong", "soomer", "fumble", "winturr"] as const;
 export type MonthIcon = (typeof MONTH_ICONS)[number];
@@ -166,6 +174,7 @@ export type IconName =
   | `animal-${AnimalIcon}`
   | `coop-${CoopIcon}`
   | `smelter-${SmelterIcon}`
+  | `creamery-${CreameryIcon}`
   | `item-${(typeof ITEMS)[number]["id"]}`
   | `item-${(typeof EXTRA_ITEM_ICONS)[number]}`
   | `farm-${(typeof FARM_ICONS)[number]["id"]}`
@@ -186,6 +195,7 @@ export const ALL_ICONS: readonly string[] = [
   ...ANIMAL_ICONS.map((id) => `animal-${id}`),
   ...COOP_ICONS.map((id) => `coop-${id}`),
   ...SMELTER_ICONS.map((id) => `smelter-${id}`),
+  ...CREAMERY_ICONS.map((id) => `creamery-${id}`),
   ...ITEMS.map(({ id }) => `item-${id}`),
   ...EXTRA_ITEM_ICONS.map((id) => `item-${id}`),
   ...FARM_ICONS.map(({ id }) => `farm-${id}`),
@@ -213,6 +223,7 @@ export const FARM_BANNERS = {
   workbench: "/farm/workbench-banner.webp", // docs/ux/workbench.md
   kitchen: "/farm/kitchen-banner.webp",
   smelters: "/farm/smelters-banner.webp", // docs/ux/smelters.md
+  creamery: "/farm/creamery-banner.webp", // docs/ux/creameries.md
   dice: "/farm/dice-banner.webp", // docs/ux/misc.md
   "life-counter": "/farm/life-counter-banner.webp",
 } as const;
@@ -259,6 +270,7 @@ export const barnIcon = (id: BarnIcon) => iconSrc(`barn-${id}`);
 export const animalIcon = (id: AnimalIcon) => iconSrc(`animal-${id}`);
 export const coopIcon = (id: CoopIcon) => iconSrc(`coop-${id}`);
 export const smelterIcon = (id: SmelterIcon) => iconSrc(`smelter-${id}`);
+export const creameryIcon = (id: CreameryIcon) => iconSrc(`creamery-${id}`);
 /** An item's picture; every tier of a medal shares its colour's picture (docs/design/community.md). */
 export const itemIcon = (id: string) => `/icons/item-${itemPicture(id as BagItemId)}.png`;
 export const farmIcon = (id: string) => `/icons/farm-${id}.png`;

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { BarnScreen, BarnsScreen } from "../src/components/BarnsScreen";
 import CarpenterScreen from "../src/components/CarpenterScreen";
-import { KITCHEN_BUILT, SMELTER_BUILT, WALTER_SAYS, WALTER_WALL, WORKBENCH_BUILT } from "../src/carpenter";
+import { CREAMERY_BUILT, KITCHEN_BUILT, SMELTER_BUILT, WALTER_SAYS, WALTER_WALL, WORKBENCH_BUILT } from "../src/carpenter";
 import { ALL_ICONS } from "../src/icons";
 import { TOWN_BIOS, barnMenu } from "../src/menus";
 import { plotsOf } from "./helpers/fakePlots";
@@ -28,6 +28,7 @@ function server(fake: Fake = {}) {
   let bench = fake.bench ?? false;
   let kitchen = false;
   let smelters = 0;
+  let creameries = 0;
   const smelting = () => ({ smelters: Array.from({ length: smelters }, (_, i) => ({ smelter: i + 1, ore: null, ready: false })), nextCost: { stone: 50 * 2 ** smelters, gold: 50 * 2 ** smelters } });
   let items = { ...(fake.items ?? {}) };
   const bag = () => Object.entries(items).filter(([, q]) => q > 0).map(([itemId, quantity]) => ({ itemId, quantity }));
@@ -56,6 +57,11 @@ function server(fake: Fake = {}) {
     if (url === "/api/v1/me/smelters") {
       if (init?.method) smelters++;
       return Response.json({ ...smelting(), items: bag() }, { status: init?.method ? 201 : 200 });
+    }
+    if (url === "/api/v1/me/creameries") {
+      if (init?.method) creameries++;
+      const each = 50 * 2 ** creameries;
+      return Response.json({ creameries: Array.from({ length: creameries }, (_, i) => ({ creamery: i + 1, making: null, ready: false })), nextCost: { "oak-wood": each, stone: each, gold: each }, items: bag() }, { status: init?.method ? 201 : 200 });
     }
     if (url === "/api/v1/me/walter/sales") {
       const sale = JSON.parse(String(init!.body)) as { itemId: string; quantity: number };
@@ -181,12 +187,25 @@ describe("COOK-1, SMELT-1: Walter's kitchen and smelters", () => {
   });
 });
 
+describe("CREAM-1: Walter's creameries", () => {
+  it("one after another, for Oak Wood, Stone and Peachies, doubling", async () => {
+    server({ items: ENOUGH });
+    render(<CarpenterScreen onOffline={() => {}} random={() => 0} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Build Creamery 1" }));
+    const sheet = screen.getByRole("dialog", { name: "Build Creamery 1?" });
+    expect(sheet).toHaveTextContent("Build Creamery 1 for 50 Oak Wood, 50 Stone and 50 Peachies?");
+    await userEvent.click(within(sheet).getByRole("button", { name: "Build" }));
+    expect(await screen.findByText(CREAMERY_BUILT)).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Creamery cost" })).toHaveTextContent("100 Oak Wood");
+  });
+});
+
 describe("CRAFT-1, TOWN-2, TOWNUI-7: Walter's workbench and lumber yard", () => {
   it("builds a workbench once, after asking, and then stops offering it", async () => {
     const toast = vi.fn();
     server({ items: ENOUGH });
     render(<CarpenterScreen onOffline={() => {}} onToast={toast} />);
-    expect((await screen.findAllByRole("heading", { level: 2 })).map((h) => h.textContent)).toEqual(["Build Workbench", "Build Kitchen", "Build Smelter 1", "Build Barn 1", "Build Coop 1", "Build Kennel 1"]);
+    expect((await screen.findAllByRole("heading", { level: 2 })).map((h) => h.textContent)).toEqual(["Build Workbench", "Build Kitchen", "Build Smelter 1", "Build Creamery 1", "Build Barn 1", "Build Coop 1", "Build Kennel 1"]);
     await userEvent.click(screen.getByRole("button", { name: "Build Workbench" }));
     const sheet = screen.getByRole("dialog", { name: "Build Workbench?" });
     expect(sheet).toHaveTextContent("Build Workbench for 25 Oak Wood, 25 Stone and 25 Peachies?");

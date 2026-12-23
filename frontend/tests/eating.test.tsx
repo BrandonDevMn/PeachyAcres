@@ -56,6 +56,13 @@ describe("BAG-8, COOK-4: eating from the Bag", () => {
     expect(screen.getByRole("button", { name: "Drink" })).toBeDisabled();
     expect(screen.getByRole("status")).toHaveTextContent("Your energy is full.");
   });
+  it("COOK-7: Milk is drunk too", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [{ itemId: "milk", quantity: 1 }] })));
+    render(<InventoryGrid stats={at(5, 90)} onOffline={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Milk, 1" }));
+    expect(screen.getByTestId("food-gain")).toHaveTextContent("+1 health, +3 energy");
+    expect(screen.getByRole("button", { name: "Drink" })).toBeInTheDocument();
+  });
   it("COOK-6: in a battle", async () => {
     await openEggs({ inBattle: true });
     expect(eat()).toBeDisabled();

@@ -35,6 +35,7 @@ describe("BE-13: test database", () => {
       "community_weeks", // docs/design/community.md
       "coop_troughs", // docs/design/animals.md
       "cows", // docs/design/animals.md
+      "creameries", // docs/design/creameries.md
       "dogs", // docs/design/dogs.md
       "farm_profiles",
       "farms",

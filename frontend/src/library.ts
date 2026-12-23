@@ -5,6 +5,7 @@ import { CROPS, WINTURR_ABOUT, cropsFor } from "@shared/crops";
 import { ITEMS, type ItemId, itemName } from "@shared/items";
 import { MONTH_NAMES } from "@shared/months";
 import { pondFor } from "@shared/ponds";
+import { DAIRY, dairyNeeds } from "@shared/creameries";
 import { SMELTS, smeltNeeds } from "@shared/smelting";
 import { TOOL_KINDS, type Tool, toolInfo, toolsOf } from "@shared/tools";
 import { tunnelFor } from "@shared/tunnels";
@@ -230,7 +231,7 @@ export const BOOKS: readonly Book[] = [
         title: "Eating",
         lines: [
           ...Object.entries(B.food).map(([id, food]) => `${itemName(id as ItemId)}: ${gainText(food)}.`),
-          "Tap food in your Bag to eat it. It never takes you past your maximum, and you can't eat what would give you nothing.",
+          "Tap food in your Bag to eat it, or drink it. It never takes you past your maximum, and you can't eat what would give you nothing.",
           "In a battle, eat with the Item button. It uses your turn, so the monster hits back.",
         ],
       },
@@ -250,6 +251,23 @@ export const BOOKS: readonly Book[] = [
         ],
       },
       { title: "Recipes", lines: SMELTS.map((s) => `${itemName(s.ingot)}: ${costText(smeltNeeds(s.ore))}`) },
+    ],
+  },
+  {
+    id: "creamery",
+    title: "The creamery",
+    about: "Mayonnaise, Cheese and Yogurt from Milk",
+    icon: menuIcon("creamery"),
+    sections: [
+      {
+        lines: [
+          `Walter builds creameries. The first costs ${n(B.creamery.firstCost)} Oak Wood, Stone and Peachies, and each one after costs double. Find them under Your farm.`,
+          `Loading one costs ${B.creamery.loadEnergy} energy, and it's done after a night's sleep. Taking it out costs ${B.creamery.takeEnergy} energy, and it waits until you do.`,
+          `Daisy buys Mayonnaise for ${peachies(B.shops.buys.daisy.mayonnaise)} and Cheese for ${peachies(B.shops.buys.daisy.cheese)}. Nobody buys Yogurt for now.`,
+          "Cheese and Yogurt are food. Mayonnaise can't be eaten on its own.",
+        ],
+      },
+      { title: "Recipes", lines: [...DAIRY.map((id) => `${itemName(id)}: ${costText(dairyNeeds(id))}`), "Honey isn't found anywhere yet, so nobody can make Yogurt for now."] },
     ],
   },
   {
@@ -289,7 +307,7 @@ export const BOOKS: readonly Book[] = [
           `Petunia sells this season's seeds for ${peachies(B.shops.seedPrice)}, and buys crops for ${peachies(B.shops.buys.petunia.strawberry)}.`,
           `Water a crop on ${B.farming.daysToRipen} different days and it's ripe the next morning. Missing a day doesn't hurt it.`,
           `Watering costs ${B.farming.waterEnergy.wooden} energy a crop with a Wooden can, down to ${B.farming.waterEnergy.diamond} with a Diamond one. Planting is free. Harvesting needs a can too and costs ${B.farming.harvestEnergy} energy a crop.`,
-          "When the season ends, crops that aren't ripe wither, coffee too. Ripe ones wait for you.",
+          "When the season ends, crops that aren't ripe wither, coffee and thistles too. Ripe ones wait for you.",
         ],
       },
       {
@@ -367,8 +385,8 @@ export const BOOKS: readonly Book[] = [
           "Seed You Later: Petunia Potts buys crops and sells seeds and Watering cans.",
           "Bone to Pick: Marnie Trinkett buys monster keepsakes and sells Swords.",
           "All Together Now: Bonnie Fyde runs the weekly town goal.",
-          "Nailed It: Walter Wall builds barns, coops, kennels, smelters, your workbench and your kitchen, buys wood and woodland finds, and sells Axes.",
-          "The Moo-tique: Daisy Grazer sells animals, Feed and Milk pails, and buys milk and eggs.",
+          "Nailed It: Walter Wall builds barns, coops, kennels, smelters, creameries, your workbench and your kitchen, buys wood and woodland finds, and sells Axes.",
+          "The Moo-tique: Daisy Grazer sells animals, Feed and Milk pails, and buys milk, eggs, Mayonnaise and Cheese.",
           "The Lucky Peach: Lola Stakes runs the casino.",
           "Join the Club: Buddy Upp looks after the guilds.",
           "Shelf Help: Paige Turner. You're here!",

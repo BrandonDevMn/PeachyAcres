@@ -31,14 +31,14 @@ describe("FARM-1: which crop grows when", () => {
     expect(cropFor("fumble")!.id).toBe("pumpkin");
     expect(cropFor("winturr")).toBeNull();
     expect(WINTURR_ABOUT).toBe("The ground freezes, and farmland becomes dormant.");
-    expect(CROPS.map((c) => c.seed)).toEqual(["strawberry-seeds", "peach-seeds", "pumpkin-seeds", "coffee-seeds"]);
+    expect(CROPS.map((c) => c.seed)).toEqual(["strawberry-seeds", "peach-seeds", "pumpkin-seeds", "coffee-seeds", "thistle-seeds"]);
     expect(cropById("peach")!.name).toBe("Peaches");
     expect(cropById("turnip")).toBeNull();
   });
 
-  it("Coffee Beans too in every season but Winter, after the season's own", () => {
-    expect((["sprong", "soomer", "fumble", "winturr"] as const).map((m) => cropsFor(m).map((c) => c.id))).toEqual([["strawberry", "coffee-beans"], ["peach", "coffee-beans"], ["pumpkin", "coffee-beans"], []]);
-    expect([cropNames("soomer"), cropNames("winturr")]).toEqual(["Peaches and Coffee Beans", null]);
+  it("Coffee Beans and Thistles too in every season but Winter, after the season's own", () => {
+    expect((["sprong", "soomer", "fumble", "winturr"] as const).map((m) => cropsFor(m).map((c) => c.id))).toEqual([["strawberry", "coffee-beans", "thistle"], ["peach", "coffee-beans", "thistle"], ["pumpkin", "coffee-beans", "thistle"], []]);
+    expect([cropNames("soomer"), cropNames("winturr")]).toEqual(["Peaches, Coffee Beans and Thistles", null]);
   });
 
   it("one plot of 10 slots; 10 days", () => {

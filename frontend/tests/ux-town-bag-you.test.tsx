@@ -223,11 +223,17 @@ describe("BAG-3: categories", () => {
       "gold-milk-pail": ["Tools", "From Daisy Grazer, or made at your workbench"],
       "diamond-milk-pail": ["Tools", "From Daisy Grazer"],
       feed: ["Animals", "Daisy Grazer sells it. 1 fills a trough"],
-      milk: ["Animals", "From your cows. Daisy Grazer buys it"],
+      milk: ["Animals", "From your cows. Drink it, or use it in your creamery. Daisy Grazer buys it"],
       egg: ["Animals", "From your chickens. Daisy Grazer buys it"], // docs/design/animals.md
       "scrambled-eggs": ["Food", "Cooked in your kitchen"], // docs/design/kitchen.md
       "cooked-fish": ["Food", "Cooked in your kitchen"],
       coffee: ["Food", "Brewed in your kitchen"],
+      honey: ["Food", "Not found anywhere yet"], // CREAM-7
+      mayonnaise: ["Food", "Made in your creamery. Can't be eaten on its own"],
+      cheese: ["Food", "Made in your creamery"],
+      yogurt: ["Food", "Made in your creamery"],
+      "thistle-seeds": ["Seeds", "Petunia sells these in Spring, Summer and Fall"],
+      thistle: ["Crops", "Grows in Spring, Summer and Fall"],
       "peach-seeds": ["Seeds", "Petunia sells these in Summer"],
       "pumpkin-seeds": ["Seeds", "Petunia sells these in Fall"],
       "coffee-seeds": ["Seeds", "Petunia sells these in Spring, Summer and Fall"],
@@ -238,6 +244,7 @@ describe("BAG-3: categories", () => {
     });
     expect([buyerOf("trout"), buyerOf("stone"), buyerOf("peach"), buyerOf("pickaxe"), buyerOf("peach-seeds")]).toEqual(["gill", "rocky", "petunia", null, null]);
     expect([buyerOf("oak-wood"), buyerOf("royal-acorn"), buyerOf("axe")]).toEqual(["walter", "walter", null]);
+    expect(["milk", "mayonnaise", "cheese", "yogurt", "honey", "thistle"].map((id) => buyerOf(id as never))).toEqual(["daisy", "daisy", "daisy", null, null, "petunia"]);
     expect(buyerOf("bone")).toBe("marnie"); // docs/design/town.md
   });
 });

@@ -50,6 +50,7 @@ function server({ coops = [] as CoopView[], barns = 0, items = [] as { itemId: s
     if (url === "/api/v1/me/workbench") return Response.json({ built: true, cost: { "oak-wood": 25, stone: 25, gold: 25 }, recipes: [] });
     if (url === "/api/v1/me/kitchen") return Response.json({ built: true, cost: { "oak-wood": 50, stone: 50, gold: 50 }, recipes: [] });
     if (url === "/api/v1/me/smelters") return Response.json({ smelters: [], nextCost: { stone: 50, gold: 50 } });
+    if (url === "/api/v1/me/creameries") return Response.json({ creameries: [], nextCost: { "oak-wood": 50, stone: 50, gold: 50 } });
     if (url === "/api/v1/me/dogs") return Response.json(fakeKennels([])); // docs/design/dogs.md
     throw new Error(`unexpected ${key}`);
   });

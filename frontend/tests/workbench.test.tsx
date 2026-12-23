@@ -57,7 +57,7 @@ const craftButton = async () => {
 };
 
 describe("CRAFTUI-1: the Workbench page", () => {
-  it("is a tile in Your farm, making eleven, with its own banner", async () => {
+  it("is a tile in Your farm, making twelve, with its own banner", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
@@ -76,7 +76,7 @@ describe("CRAFTUI-1: the Workbench page", () => {
     expect(await screen.findByRole("list", { name: "Stone tools" })).toBeInTheDocument();
     expect(screen.getByTestId("location-banner").querySelector("img")).toHaveAttribute("src", FARM_BANNERS.workbench);
     await userEvent.click(screen.getByRole("button", { name: "Open places" }));
-    expect(within(screen.getByRole("region", { name: "Your farm" })).getAllByRole("button")).toHaveLength(11);
+    expect(within(screen.getByRole("region", { name: "Your farm" })).getAllByRole("button")).toHaveLength(12);
   });
 
   it("with none built says so and leads to Walter", async () => {

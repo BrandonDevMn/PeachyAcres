@@ -49,10 +49,12 @@ describe("ITEM-1: items", () => {
       { id: "peach-seeds", name: "Peach seeds" },
       { id: "pumpkin-seeds", name: "Pumpkin seeds" },
       { id: "coffee-seeds", name: "Coffee seeds" },
+      { id: "thistle-seeds", name: "Thistle seeds" },
       { id: "strawberry", name: "Strawberry" },
       { id: "peach", name: "Peach" },
       { id: "pumpkin", name: "Pumpkin" },
       { id: "coffee-beans", name: "Coffee Beans" },
+      { id: "thistle", name: "Thistle" },
       // Foraging, docs/design/gathering.md.
       { id: "axe", name: "Wooden Axe" },
       { id: "stone-axe", name: "Stone Axe" },
@@ -87,6 +89,11 @@ describe("ITEM-1: items", () => {
       { id: "scrambled-eggs", name: "Scrambled Eggs" },
       { id: "cooked-fish", name: "Cooked Fish" },
       { id: "coffee", name: "Coffee" },
+      // docs/design/creameries.md.
+      { id: "honey", name: "Honey" },
+      { id: "mayonnaise", name: "Mayonnaise" },
+      { id: "cheese", name: "Cheese" },
+      { id: "yogurt", name: "Yogurt" },
     ]);
   });
 

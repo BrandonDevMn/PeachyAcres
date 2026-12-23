@@ -34,9 +34,9 @@ your first tools. Prices live only on the server.
   | Gill Netter | Buys anything with fins | `gill`: fish | Wooden Fishing pole (starter); Stone to Diamond ones |
   | Rocky Rhodes | Buys stone and jewels | `rocky`: stone, coal, ores, uncut jewels and Diamonds | Wooden Pickaxe (starter); Stone to Diamond ones |
   | Petunia Potts | Sells seeds, buys crops | `petunia`: crops | Wooden Watering can (starter); Stone to Diamond ones; the seeds that grow this season at `seedPrice` (none in Winter) |
-  | Walter Wall | Builds barns, buys wood | `walter`: wood, discoveries | Wooden Axe (starter); Stone to Diamond ones; builds the workbench (CRAFT), the kitchen (COOK), smelters (SMELT), barns, coops (ANIMAL) and kennels (DOG) |
+  | Walter Wall | Builds barns, buys wood | `walter`: wood, discoveries | Wooden Axe (starter); Stone to Diamond ones; builds the workbench (CRAFT), the kitchen (COOK), smelters (SMELT), creameries (CREAM), barns, coops (ANIMAL) and kennels (DOG) |
   | Marnie Trinkett | Buys battle keepsakes | `marnie`: drops | Wooden Sword (starter); Stone to Diamond ones |
-  | Daisy Grazer | Animals (ANIMAL) | `daisy`: milk, eggs | Wooden Milk pail (starter); Stone to Diamond ones; feed at `feedPrice`; cows and chickens (ANIMAL) |
+  | Daisy Grazer | Animals (ANIMAL) | `daisy`: milk, eggs, Mayonnaise, Cheese | Wooden Milk pail (starter); Stone to Diamond ones; feed at `feedPrice`; cows and chickens (ANIMAL) |
 
   Nobody buys tools, seeds, feed, ingots, food or cut jewels (GATHER-11).
 
@@ -69,7 +69,7 @@ your first tools. Prices live only on the server.
   Petunia has her own Winter line. Talk (TOWNUI-8) goes through the greetings, and Petunia's Winter
   line with them in Winter. The bios are `TOWN_BIOS` (`menus.ts`). All words are the user's, verbatim,
   except four of Walter's that state plain facts until the user writes them (`WALTER_WALL`,
-  `WORKBENCH_BUILT`) and two the user left to Claude (`KITCHEN_BUILT`, `SMELTER_BUILT`). When nothing can be built, Walter opens with his "few planks short" line.
+  `WORKBENCH_BUILT`) and two the user left to Claude (`KITCHEN_BUILT`, `SMELTER_BUILT`), and `CREAMERY_BUILT`, the same plain fact. When nothing can be built, Walter opens with his "few planks short" line.
 
 ## Ideas / not now
 

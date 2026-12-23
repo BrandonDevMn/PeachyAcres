@@ -1175,3 +1175,33 @@ export interface SmelterWorkResponse extends SmeltersResponse {
   stats: PlayerStats;
   items: import("./items").InventoryItem[];
 }
+
+// Creameries, docs/design/creameries.md: the same as smelters.
+
+export interface CreameryView {
+  creamery: number;
+  /** What it's making, or null when it's empty. */
+  making: import("./creameries").DairyId | null;
+  ready: boolean;
+}
+/** GET /api/v1/me/creameries. */
+export interface CreameriesResponse {
+  creameries: CreameryView[];
+  nextCost: CraftCost;
+}
+/** POST /api/v1/me/creameries { creamery }: Walter builds the next one. */
+export interface CreameryBuildResponse extends CreameriesResponse {
+  items: import("./items").InventoryItem[];
+}
+/** POST /api/v1/me/creameries/loads: one creamery, or as many empty ones as can be. */
+export type CreameryLoadRequest = { makes: import("./creameries").DairyId } & ({ creamery: number } | { all: true });
+/** POST /api/v1/me/creameries/products. */
+export type CreameryTakeRequest = { creamery: number } | { all: true };
+export interface CreameryWorkResponse extends CreameriesResponse {
+  /** How many creameries this loaded or emptied. */
+  count: number;
+  /** What came out, by item; empty after loading. */
+  got: import("./items").InventoryItem[];
+  stats: PlayerStats;
+  items: import("./items").InventoryItem[];
+}

@@ -5,7 +5,7 @@ import { inUse, setMyTools, useMyTools } from "./myTools";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { balance } from "@shared/balance";
 import type { Character, FarmProfile, GameDate, PlotsResponse } from "@shared/types";
-import { TOOL_BROKE_EVENT, CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getWorkbench, getKitchen, getSmelters, getBattle, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import { TOOL_BROKE_EVENT, CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getWorkbench, getKitchen, getSmelters, getCreameries, getBattle, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
 import type { AdminPlayer, Battle, SkillGain, SkillView, StageGain, StageSkill, StageView } from "@shared/types";
 import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
@@ -33,6 +33,7 @@ import CowShop, { CHICKENS } from "./components/CowShop";
 import { AdminLogScreen, AdminPlayerScreen, AdminScreen } from "./components/AdminScreens";
 import WorkbenchScreen, { KitchenScreen } from "./components/WorkbenchScreen";
 import SmeltersScreen from "./components/SmeltersScreen";
+import CreameryScreen from "./components/CreameryScreen";
 import CarpenterScreen from "./components/CarpenterScreen";
 import { BarnScreen, BuildingScreen, ConsolidatedBuildingsScreen, BARNS, COOPS } from "./components/BarnsScreen";
 import { BlackjackScreen, LolaScreen, SlotsScreen } from "./components/CasinoScreens";
@@ -381,6 +382,9 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       getSmelters()
         .then((s) => Array.isArray(s?.smelters) && remember("smelters", s))
         .catch(() => {});
+      getCreameries()
+        .then((c) => Array.isArray(c?.creameries) && remember("creameries", c))
+        .catch(() => {});
       // The News Board and Relationships (docs/design/news-board.md).
       getJobs()
         .then((b) => Array.isArray(b?.jobs) && Array.isArray(b.hearts) && remember("jobs", b))
@@ -488,6 +492,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         { id: "workbench", label: "Workbench", iconSrc: menuIcon("workbench"), onClick: () => jump("workbench") }, // docs/ux/workbench.md
         { id: "kitchen", label: "Kitchen", iconSrc: menuIcon("kitchen"), onClick: () => jump("kitchen") },
         { id: "smelters", label: "Smelters", iconSrc: menuIcon("smelters"), onClick: () => jump("smelters") }, // docs/ux/smelters.md
+        { id: "creamery", label: "Creamery", iconSrc: menuIcon("creamery"), onClick: () => jump("creamery") }, // docs/ux/creameries.md
         { id: "sleep", label: "Sleep", iconSrc: menuIcon("sleep"), onClick: openSleep },
         { id: "mail", label: "Mail", iconSrc: menuIcon("mailbox"), onClick: () => jump("mailbox") },
         { id: "calendar", label: "Calendar", iconSrc: menuIcon("calendar"), onClick: () => jump("calendar") }, // docs/ux/calendar.md
@@ -925,7 +930,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
             <LifeCounterScreen />
           ) : page === "walter" ? (
             <CarpenterScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
-          ) : page === "workbench" || page === "kitchen" || page === "smelters" ? (
+          ) : page === "workbench" || page === "kitchen" || page === "smelters" || page === "creamery" ? (
             (() => {
               const props = {
                 items: bag,
@@ -936,7 +941,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                 onToast: showToast,
                 onWalter: () => go("walter"),
               };
-              return page === "workbench" ? <WorkbenchScreen {...props} /> : page === "kitchen" ? <KitchenScreen {...props} /> : <SmeltersScreen {...props} />;
+              return page === "workbench" ? <WorkbenchScreen {...props} /> : page === "kitchen" ? <KitchenScreen {...props} /> : page === "creamery" ? <CreameryScreen {...props} /> : <SmeltersScreen {...props} />;
             })()
           ) : page === "barns" ? (
             <ConsolidatedBuildingsScreen

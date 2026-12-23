@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-22 (after changes 101 and 102). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-22 (after change 103). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -89,11 +89,19 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   a Coal (SMELT-3). No migration. Coffee Beans selling for 40 is Claude's pick. The user has coffee tweaks to come.
 - Change 102 shipped: every skill starts at 60% instead of 50% at level 1 (SKILL-4, `balance.skills.baseChance`): gathering, abundant
   harvests, milk, eggs, dog finds and running away. No migration. Ask how it feels.
+- Change 103 shipped: creameries (CREAM, CREAMUI; migration 0031, a new table only), sharing the smelters' code
+  (`routes/overnight.ts`, `MachinesScreen.tsx`). Thistle grows in every season but Winter; Milk can be drunk. Honey has no
+  source yet, so nobody can make Yogurt (CREAM-7, the user's choice). The user kept the thistle pictures as they
+  came, soil included.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
+
+- **From change 103** (2026-12-22): screenshots of the Creamery with one working and one ready, "What do you want to
+  load?", a thistle growing and ripe, Milk and Cheese open in the Bag, and Daisy's Sell tab.
+- **Where does Honey come from?** (change 103).
 
 - **From change 101** (2026-12-22): screenshots of "What do you want to plant?" from one slot and from Plant all, a
   coffee plant growing and ripe, the smelter pop-up with three recipes, the Kitchen's list, and Coffee open in the Bag.

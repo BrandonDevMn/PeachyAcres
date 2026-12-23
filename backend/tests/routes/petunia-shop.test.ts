@@ -34,9 +34,9 @@ const buy = (cookie: string, body: unknown) => call(app, "POST", "/api/v1/me/pet
 
 describe("TOWN-2, TOWN-5: what Petunia sells", () => {
   it.each([
-    [0, [{ itemId: "watering-can", price: 0 }, ...better("watering-can"), { itemId: "strawberry-seeds", price: 10 }, { itemId: "coffee-seeds", price: 10 }]],
-    [30, [{ itemId: "watering-can", price: 0 }, ...better("watering-can"), { itemId: "peach-seeds", price: 10 }, { itemId: "coffee-seeds", price: 10 }]],
-    [60, [{ itemId: "watering-can", price: 0 }, ...better("watering-can"), { itemId: "pumpkin-seeds", price: 10 }, { itemId: "coffee-seeds", price: 10 }]],
+    [0, [{ itemId: "watering-can", price: 0 }, ...better("watering-can"), { itemId: "strawberry-seeds", price: 10 }, { itemId: "coffee-seeds", price: 10 }, { itemId: "thistle-seeds", price: 10 }]],
+    [30, [{ itemId: "watering-can", price: 0 }, ...better("watering-can"), { itemId: "peach-seeds", price: 10 }, { itemId: "coffee-seeds", price: 10 }, { itemId: "thistle-seeds", price: 10 }]],
+    [60, [{ itemId: "watering-can", price: 0 }, ...better("watering-can"), { itemId: "pumpkin-seeds", price: 10 }, { itemId: "coffee-seeds", price: 10 }, { itemId: "thistle-seeds", price: 10 }]],
     [90, [{ itemId: "watering-can", price: 0 }, ...better("watering-can")]],
   ])("on day %s; she buys crops for 40", async (day, stock) => {
     const { cookie } = await buyer({}, day);
@@ -46,6 +46,7 @@ describe("TOWN-2, TOWN-5: what Petunia sells", () => {
         { itemId: "peach", price: 40 },
         { itemId: "pumpkin", price: 40 },
         { itemId: "coffee-beans", price: 40 },
+        { itemId: "thistle", price: 40 },
       ],
       stock,
     });

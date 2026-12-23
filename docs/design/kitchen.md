@@ -27,9 +27,10 @@ and the pond become dishes that give back health and energy, and coffee.
   that isn't food is 400; none left is 409 `not_enough`.
   *Why:* eating from the Bag for free would out-heal any monster.
 
-- **COOK-7** Coffee gives energy and no health. It's food in every rule, but the page says "Drink" and "drank".
+- **COOK-7** Coffee gives energy and no health. Coffee and Milk are food in every rule, but the page says "Drink" and
+  "drank". Milk, Cheese and Yogurt (CREAM-3) are food too; an Egg isn't, until it's cooked.
 
-Nobody buys food for now (TOWN-2).
+Nobody buys the kitchen's dishes or coffee for now (TOWN-2).
 
 ## Ideas / not now
 

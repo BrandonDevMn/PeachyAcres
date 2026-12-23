@@ -49,10 +49,12 @@ export const ITEMS = [
   { id: "peach-seeds", name: "Peach seeds" },
   { id: "pumpkin-seeds", name: "Pumpkin seeds" },
   { id: "coffee-seeds", name: "Coffee seeds" },
+  { id: "thistle-seeds", name: "Thistle seeds" },
   { id: "strawberry", name: "Strawberry" },
   { id: "peach", name: "Peach" },
   { id: "pumpkin", name: "Pumpkin" },
   { id: "coffee-beans", name: "Coffee Beans" },
+  { id: "thistle", name: "Thistle" },
   // Foraging, docs/design/gathering.md: the tool, the wood and each woodland's discovery.
   { id: "axe", name: "Wooden Axe" },
   { id: "stone-axe", name: "Stone Axe" },
@@ -88,6 +90,11 @@ export const ITEMS = [
   { id: "scrambled-eggs", name: "Scrambled Eggs" },
   { id: "cooked-fish", name: "Cooked Fish" },
   { id: "coffee", name: "Coffee" },
+  // The creamery, docs/design/creameries.md: Honey (no source yet, CREAM-7) and what it makes.
+  { id: "honey", name: "Honey" },
+  { id: "mayonnaise", name: "Mayonnaise" },
+  { id: "cheese", name: "Cheese" },
+  { id: "yogurt", name: "Yogurt" },
 ] as const;
 
 export type ItemId = (typeof ITEMS)[number]["id"];

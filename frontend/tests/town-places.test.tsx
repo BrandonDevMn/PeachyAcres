@@ -29,6 +29,7 @@ const ANSWERS: Record<string, unknown> = {
   "/me/workbench": { built: false, cost: { "oak-wood": 25, stone: 25, gold: 25 }, recipes: [] },
   "/me/kitchen": { built: false, cost: { "oak-wood": 50, stone: 50, gold: 50 }, recipes: [] },
   "/me/smelters": { smelters: [], nextCost: { stone: 50, gold: 50 } },
+  "/me/creameries": { creameries: [], nextCost: { "oak-wood": 50, stone: 50, gold: 50 } },
   "/me/mail": { letters: [] },
   "/me/guilds": { guilds: [] },
   "/me/jobs": { jobs: [], hearts: [] },
