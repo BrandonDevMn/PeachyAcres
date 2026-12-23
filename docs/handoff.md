@@ -93,7 +93,7 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   (`routes/overnight.ts`, `MachinesScreen.tsx`). Thistle grows in every season but Winter; Milk can be drunk. Honey has no
   source yet, so nobody can make Yogurt (CREAM-7, the user's choice). The user kept the thistle pictures as they
   came, soil included.
-- Change 104 shipped: the launcher's Your farm shows only the buildings a player has (SHELL-17). No API or migration change.
+- Change 104 shipped: the launcher's Your farm shows only the buildings a player has (SHELL-17). No API or migration change. The News Board's December 23 update covers changes 084 to 104 (NEWS-9).
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
