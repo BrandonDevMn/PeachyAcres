@@ -4,7 +4,7 @@ Rule prefix: `TODO` · Numbers: `balance.todos` · Code: `frontend/src/todos.ts`
 `components/TodosScreen.tsx` · The page's place in the game: [app-shell.md](app-shell.md) (SHELL-15)
 
 Where the game opens: a list of what's worth doing now, most of it one tap each, so a player can clear a morning
-without leaving the page.
+without leaving the page, or with one tap on "Handle all".
 
 - **TODO-1** Each row has a picture on the left, what there is to do and its count and cost in the middle, and one
   button on the right.
@@ -25,6 +25,13 @@ without leaving the page.
   the shop that gives the free one. Each goes once they have it. With no Watering can, that row stands in for Harvest and Water.
 - **TODO-7** Load rows show only when there's enough for a recipe; Plant only with seeds of the season and an empty
   slot; a job only when the player has all its items.
+- **TODO-8** At the top, when at least one row can do its job there, "Handle all" with how many ("8 jobs"). One tap does every
+  one-tap row (fill, milk, gather, harvest, take, send, water) in the rows' order, once each, as TODO-4 does it. What's left is
+  worked out again after each, so it covers as much as energy, Feed and the tools allow, even below `balance.todos.sleepBelow`
+  once it's going, and skips what it can't do. A refusal doesn't stop it; leaving the page does, after the job under way. While it
+  works, the arrows of Auto turn (still with Reduce Motion), the button says "Working…" and the job it's on, and every other
+  one-tap button waits. At the end, one toast shows everything it brought back, one says what it did ("Filled 3 troughs, watered
+  12 plants"), and each refusal shows once.
 
 ## Ideas / not now
 

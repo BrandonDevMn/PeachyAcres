@@ -34,6 +34,8 @@ export interface Todo {
   button: string;
   /** One or the other: a job done here, or a page to open. */
   job?: TodoJob;
+  /** How many the job covers now; 0 when there's no energy for any. */
+  covers?: number;
   go?: Page;
 }
 
@@ -73,11 +75,18 @@ const GATHER = {
 } as const;
 
 export function todosFor(farm: Farm): Todo[] {
-  const { energy, items, tools } = farm;
   // TODO-2
-  if (energy < balance.todos.sleepBelow) {
+  if (farm.energy < balance.todos.sleepBelow) {
     return [{ id: "sleep", icon: menuIcon("sleep"), title: "Get some sleep", detail: "You're low on energy", button: "Go", go: "sleep" }];
   }
+  return rowsFor(farm);
+}
+
+/** TODO-8: the jobs Handle all can do now, in the rows' order. Once started it goes on below `sleepBelow`: some cost 1 energy. */
+export const jobsFor = (farm: Farm): (Todo & { job: TodoJob })[] => rowsFor(farm).filter((t): t is Todo & { job: TodoJob } => t.job !== undefined && (t.covers ?? 0) > 0);
+
+function rowsFor(farm: Farm): Todo[] {
+  const { energy, items, tools } = farm;
   const rows: Todo[] = [];
   const have = (id: ItemId) => items?.find((i) => i.itemId === id)?.quantity ?? 0;
 
@@ -98,7 +107,7 @@ export function todosFor(farm: Farm): Todo[] {
     rows.push(
       count === 0
         ? { id: `fill-${where}`, icon, title, detail: "You need Feed", button: "Visit Daisy", go: "daisy" }
-        : { id: `fill-${where}`, icon, title, detail: `${some(count, empty, "trough")} · ${count * A.troughFeed} Feed · ${count * A.fillEnergy} energy`, button: "Fill all", job: { kind: "fill", where, count } },
+        : { id: `fill-${where}`, icon, title, detail: `${some(count, empty, "trough")} · ${count * A.troughFeed} Feed · ${count * A.fillEnergy} energy`, button: "Fill all", covers: count, job: { kind: "fill", where, count } },
     );
   }
 
@@ -120,7 +129,7 @@ export function todosFor(farm: Farm): Todo[] {
     const base = { id: `collect-${where}`, icon, title };
     withPail(base, where, (uses) => {
       const count = Math.min(waiting.length, uses, Math.floor(energy / A.collectEnergy));
-      return { ...base, detail: `${some(count, waiting.length, one)} · ${count * A.collectEnergy} energy${unfedNote(waiting.filter((a) => !a!.fed).length)}`, button, job: { kind: "collect", where, count } };
+      return { ...base, detail: `${some(count, waiting.length, one)} · ${count * A.collectEnergy} energy${unfedNote(waiting.filter((a) => !a!.fed).length)}`, button, covers: count, job: { kind: "collect", where, count } };
     });
   }
 
@@ -130,7 +139,7 @@ export function todosFor(farm: Farm): Todo[] {
   const withCan = (base: { id: string; icon: string; title: string }, waiting: number, each: number, row: { button: string; job: TodoJob }) => {
     if (waiting === 0) return;
     const count = Math.min(waiting, can?.usesLeft ?? 0, Math.floor(energy / each));
-    if (count > 0) rows.push({ ...base, detail: `${some(count, waiting, "crop")} · ${count * each} energy`, ...row });
+    if (count > 0) rows.push({ ...base, detail: `${some(count, waiting, "crop")} · ${count * each} energy`, covers: count, ...row });
     else if (ownsAny("watering-can", tools)) rows.push({ ...base, detail: "Pick a Watering can to use", button: "Go", go: "plots" });
   };
   withCan({ id: "harvest", icon: fieldIcon(`${cropsFor(farm.month)[0]?.id ?? "pumpkin"}-ripe`), title: "Harvest your crops" }, field?.ripe ?? 0, HARVEST_ENERGY, { button: "Harvest all", job: { kind: "harvest" } });
@@ -146,7 +155,7 @@ export function todosFor(farm: Farm): Todo[] {
     const base = { id: "send", icon: menuIcon("dogs"), title: "Send the dogs on adventures" };
     withPail(base, "dogs", (uses) => {
       const count = Math.min(dogs.length, uses, Math.floor(energy / A.adventureEnergy));
-      return { ...base, detail: `${some(count, dogs.length, "dog")} · ${count * A.adventureEnergy} energy${unfedNote(dogs.filter((d) => !d!.fed).length)}`, button: "Send all", job: { kind: "send" } };
+      return { ...base, detail: `${some(count, dogs.length, "dog")} · ${count * A.adventureEnergy} energy${unfedNote(dogs.filter((d) => !d!.fed).length)}`, button: "Send all", covers: count, job: { kind: "send" } };
     });
   }
 
@@ -181,7 +190,7 @@ function machineRows<State extends object>(
   const count = Math.min(ready, Math.floor(energy / kind.energy.takeEnergy));
   const loads = items && empty > 0 ? Math.max(...kind.recipes.map((r) => canLoad(r, empty, items, energy, kind.energy.loadEnergy))) : 0;
   return {
-    take: ready > 0 ? [{ id: `take-${words.key}`, icon: words.icon, title: words.take, detail: `${some(count, ready, "ready", "ready")} · ${count * kind.energy.takeEnergy} energy`, button: "Take all", job: { kind: "take", from: words.key } }] : [],
+    take: ready > 0 ? [{ id: `take-${words.key}`, icon: words.icon, title: words.take, detail: `${some(count, ready, "ready", "ready")} · ${count * kind.energy.takeEnergy} energy`, button: "Take all", covers: count, job: { kind: "take", from: words.key } }] : [],
     load: loads > 0 ? [{ id: `load-${words.key}`, icon: words.icon, title: words.load, detail: `${empty} empty`, button: "Go", go: words.page }] : [],
   };
 }

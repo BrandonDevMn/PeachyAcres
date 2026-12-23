@@ -1,13 +1,14 @@
 import type { InventoryItem } from "@shared/items";
 import { itemName } from "@shared/items";
 import type { CreameriesResponse, DogsResponse, JobsResponse, Month, PlayerStats, PlotsResponse, SmeltersResponse } from "@shared/types";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type Answer, fieldAll, fillKennelTrough, getDogs, getPlots, sendAllDogs } from "../api";
 import { itemIcon } from "../icons";
 import { known, onKnown, remember } from "../known";
 import type { Page } from "../menus";
-import { useMyTools } from "../myTools";
-import { type Farm, type Todo, type TodoJob, todosFor } from "../todos";
+import { myTools, useMyTools } from "../myTools";
+import { type Farm, type Todo, type TodoJob, jobsFor, todosFor } from "../todos";
+import AutoArrows from "./AutoArrows";
 import { BARNS, type BuildingView, COOPS, workEvery } from "./BarnsScreen";
 import { CREAMERY } from "./CreameryScreen";
 import { rememberField } from "./FieldScreen";
@@ -19,12 +20,45 @@ import type { Toast } from "./Toasts";
 
 /** What a done job says and changes. */
 interface Done {
-  toasts: Toast[];
+  /** What it brought back, each with its picture. */
+  got?: { icon: string; name: string; quantity: number }[];
+  /** What it did: "Filled 2 troughs". */
+  did?: { verb: string; count: number; one: string };
+  /** What it says when it brought nothing back. */
+  nothing?: string;
+  refused?: string;
   stats?: PlayerStats;
   items?: InventoryItem[];
 }
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
-const refusal = (message: string): Done => ({ toasts: [{ text: message }] });
+const refusal = (refused: string): Done => ({ refused });
+const didText = ({ verb, count, one }: NonNullable<Done["did"]>) => `${verb} ${plural(count, one)}`;
+
+/** TODO-4: one job's toasts. */
+const toastsOf = ({ got = [], did, nothing, refused }: Done): Toast[] => [
+  ...got.map((g) => ({ icon: g.icon, text: `+${g.quantity} ${g.name}` })),
+  ...(did ? [{ text: didText(did) }] : []),
+  ...(nothing ? [{ text: nothing }] : []),
+  ...(refused ? [{ text: refused }] : []),
+];
+
+/** TODO-8: many jobs' toasts: one for everything they brought back, one for what they did, and each refusal once. */
+export function toastsOfAll(all: readonly Done[]): Toast[] {
+  const got = new Map<string, { icon: string; name: string; quantity: number }>();
+  for (const g of all.flatMap((d) => d.got ?? [])) got.set(g.name, { ...g, quantity: g.quantity + (got.get(g.name)?.quantity ?? 0) });
+  const did = new Map<string, NonNullable<Done["did"]>>();
+  for (const d of all.flatMap((x) => x.did ?? [])) did.set(d.verb, { ...d, count: d.count + (did.get(d.verb)?.count ?? 0) });
+  const finds = [...got.values()];
+  const words = [...did.values()].map(didText).join(", ");
+  const nothing = finds.length === 0 && !words ? all.find((d) => d.nothing)?.nothing : undefined;
+  return [
+    ...(finds.length ? [{ text: finds.map((g) => `+${g.quantity} ${g.name}`).join(", "), finds: finds.map((g) => ({ icon: g.icon, count: `×${g.quantity}` })) }] : []),
+    // One sentence: only its first word keeps its capital.
+    ...(words ? [{ text: words.charAt(0) + words.slice(1).toLowerCase() }] : []),
+    ...(nothing ? [{ text: nothing }] : []),
+    ...[...new Set(all.flatMap((d) => d.refused ?? []))].map((text) => ({ text })),
+  ];
+}
 
 /** TODO-4: do it, as the page's own bulk button would, and keep what the farm looks like after. */
 async function perform(job: TodoJob): Promise<Done> {
@@ -44,7 +78,7 @@ async function perform(job: TodoJob): Promise<Done> {
       const { plots, items, stats, slots, crops } = answer.result;
       plots.forEach((p) => rememberField(p.plot, p.slots));
       remember("plots", { plots: plots.map(({ slots: _, ...counts }) => counts), nextPrice: known<PlotsResponse>("plots")?.nextPrice ?? 0 });
-      return { stats, items, toasts: [{ text: job.kind === "harvest" ? `Harvested ${plural(crops, "crop")}` : `Watered ${plural(slots, "plant")}` }] };
+      return { stats, items, did: job.kind === "harvest" ? { verb: "Harvested", count: crops, one: "crop" } : { verb: "Watered", count: slots, one: "plant" } };
     }
     case "take":
       return job.from === "smelters" ? takeAll(SMELTER) : takeAll(CREAMERY);
@@ -59,7 +93,7 @@ async function perform(job: TodoJob): Promise<Done> {
       return {
         stats: answer.answer.stats,
         items: answer.answer.items,
-        toasts: finds.length ? finds.map((f) => ({ icon: itemIcon(f.itemId), text: `+${f.quantity} ${itemName(f.itemId)}` })) : [{ text: "The dogs are back. No finds this time." }],
+        ...(finds.length ? { got: finds.map((f) => ({ icon: itemIcon(f.itemId), name: itemName(f.itemId), quantity: f.quantity })) } : { nothing: "The dogs are back. No finds this time." }),
       };
     }
   }
@@ -69,19 +103,19 @@ async function building(where: "barns" | "coops", action: "fill" | "collect", co
   const kind = where === "barns" ? BARNS : COOPS;
   const { stats, items, products, done, refused } = await workEvery(kind, known<BuildingView[]>(kind.plural) ?? [], action, count);
   await kind.read(); // remembers it
-  const said: Toast = action === "fill" ? { text: `Filled ${plural(done, "trough")}` } : products ? { icon: kind.productIcon, text: `+${products} ${kind.productName}` } : { text: kind.gotNone };
-  return { stats, items, toasts: [...(done ? [said] : []), ...(refused ? [{ text: refused }] : [])] };
+  const said: Done = action === "fill" ? { did: { verb: "Filled", count: done, one: "trough" } } : products ? { got: [{ icon: kind.productIcon, name: kind.productName, quantity: products }] } : { nothing: kind.gotNone };
+  return { stats, items, refused, ...(done ? said : {}) };
 }
 
 async function fillKennels(count: number): Promise<Done> {
   const empty = (known<DogsResponse>("dogs")?.kennels ?? []).filter((k) => !k.trough && k.dogs.some(Boolean)).slice(0, count);
-  const after: Done = { toasts: [] };
+  const after: Done = {};
   let filled = 0;
   for (const k of empty) {
     const answer = await fillKennelTrough(k.kennel);
     if (answer.kind === "refused") {
       remember("dogs", await getDogs());
-      after.toasts.push({ text: answer.message });
+      after.refused = answer.message;
       break;
     }
     filled += 1;
@@ -89,7 +123,7 @@ async function fillKennels(count: number): Promise<Done> {
     after.stats = answer.answer.stats;
     after.items = answer.answer.items;
   }
-  if (filled) after.toasts.unshift({ text: `Filled ${plural(filled, "trough")}` });
+  if (filled) after.did = { verb: "Filled", count: filled, one: "trough" };
   return after;
 }
 
@@ -101,7 +135,7 @@ async function takeAll<State extends object>(kind: MachineKind<State>): Promise<
   }
   const { state, stats, items, got } = answer.answer;
   remember(kind.key, state);
-  return { stats, items, toasts: got.map((g) => ({ icon: itemIcon(g.itemId), text: `+${g.quantity} ${itemName(g.itemId)}` })) };
+  return { stats, items, got: got.map((g) => ({ icon: itemIcon(g.itemId), name: itemName(g.itemId), quantity: g.quantity })) };
 }
 
 export default function TodosScreen({
@@ -134,11 +168,20 @@ export default function TodosScreen({
   const tools = useMyTools(items);
   const [running, setRunning] = useState<string | null>(null);
 
-  const rows = todosFor({
-    energy: stats?.energy.current ?? Infinity,
+  /** TODO-8: Handle all is on. */
+  const [handling, setHandling] = useState(false);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => void (alive.current = false);
+  }, []);
+
+  /** The farm as it was last read, with what the player has now. */
+  const farmWith = (energy: number, bag: InventoryItem[] | null, using: Farm["tools"]): Farm => ({
+    energy,
     month,
-    items,
-    tools,
+    items: bag,
+    tools: using,
     plots: known<PlotsResponse>("plots"),
     barns: known<BuildingView[]>("barns"),
     coops: known<BuildingView[]>("coops"),
@@ -148,6 +191,39 @@ export default function TodosScreen({
     jobs: known<JobsResponse>("jobs"),
     places,
   });
+  const energyNow = stats?.energy.current ?? Infinity;
+  const rows = todosFor(farmWith(energyNow, items, tools));
+  const jobs = rows.filter((t) => t.job && t.covers);
+
+  // TODO-8: each job once, in the rows' order, worked out again after each from what it left.
+  const handleAll = async () => {
+    if (running) return;
+    setHandling(true);
+    const all: Done[] = [];
+    const tried = new Set<string>();
+    let energy = energyNow;
+    let bag = items;
+    try {
+      while (alive.current) {
+        const todo = jobsFor(farmWith(energy, bag, myTools() ?? tools)).find((t) => !tried.has(t.id));
+        if (!todo) break;
+        tried.add(todo.id);
+        setRunning(todo.id);
+        const done = await perform(todo.job);
+        all.push(done);
+        if (done.stats) {
+          energy = done.stats.energy.current;
+          onStats(done.stats);
+        }
+        if (done.items) onItems((bag = done.items));
+      }
+      toastsOfAll(all).forEach((t) => onToast(t));
+      setRunning(null);
+      setHandling(false);
+    } catch {
+      onOffline();
+    }
+  };
 
   const tap = async (todo: Todo) => {
     if (todo.go) return onGo(todo.go);
@@ -157,7 +233,7 @@ export default function TodosScreen({
       const done = await perform(todo.job);
       if (done.stats) onStats(done.stats);
       if (done.items) onItems(done.items);
-      done.toasts.forEach((t) => onToast(t));
+      toastsOf(done).forEach((t) => onToast(t));
       setRunning(null);
     } catch {
       onOffline();
@@ -165,6 +241,25 @@ export default function TodosScreen({
   };
 
   return (
+    <div className="flex flex-col gap-3">
+      {(jobs.length > 0 || handling) && (
+        <button
+          type="button"
+          onClick={() => void handleAll()}
+          disabled={!handling && (!fresh || running !== null)}
+          aria-disabled={handling || undefined}
+          aria-busy={handling}
+          className="flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-peach-600 px-4 font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
+        >
+          {handling && <AutoArrows turning quick />}
+          <span className="flex min-w-0 flex-col items-center">
+            <span className="text-lg">{handling ? "Working…" : "Handle all"}</span>
+            <span aria-live="polite" className="max-w-full truncate text-sm font-normal opacity-90">
+              {handling ? (rows.find((t) => t.id === running)?.title ?? "Nearly done") : plural(jobs.length, "job")}
+            </span>
+          </span>
+        </button>
+      )}
     <ul aria-label="Todos" className="flex flex-col gap-2">
       {rows.map((todo) => (
         <li key={todo.id} className="flex items-center gap-3 rounded-2xl bg-card p-2 shadow-sm">
@@ -185,5 +280,6 @@ export default function TodosScreen({
         </li>
       ))}
     </ul>
+    </div>
   );
 }

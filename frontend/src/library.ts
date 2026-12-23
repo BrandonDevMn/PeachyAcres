@@ -110,7 +110,7 @@ export const BOOKS: readonly Book[] = [
       {
         lines: [
           "You start with nothing but a farm. Visit the shops in town: each gives you your first tool free.",
-          "Todos is where the game opens. It lists what there is to do, and most of it takes one tap.",
+          "Todos is where the game opens. It lists what there is to do, and most of it takes one tap. Handle all does every one-tap job your energy, Feed and tools can cover.",
           "Then fish, mine or forage, sell what you find, and use the Peachies for seeds, animals and better tools.",
         ],
       },

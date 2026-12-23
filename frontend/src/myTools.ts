@@ -17,6 +17,9 @@ const subscribe = (tell: () => void) => {
   return () => void listeners.delete(tell);
 };
 
+/** The tools as the server last sent them, outside a component; null before it has. */
+export const myTools = (): OwnedTool[] | null => current;
+
 /** The tools now; until the server has sent them, what the Bag's stacks say. Null when neither is known. */
 export function useMyTools(items: readonly InventoryItem[] | null | undefined): OwnedTool[] | null {
   const tools = useSyncExternalStore(subscribe, () => current);

@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-23 (after change 124). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-23 (after change 127). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -123,16 +123,23 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   kept but not shown); delving at Mosslantern Depths (DELVE, DELVEUI; migration 0032, a new table and an empty column), each
   Attack costs energy (COMBAT-12), Run is free and always works (COMBAT-6), and Combat levels do nothing for now (SKILL-15).
   The user approved every number. How to ask an image generator for art that fits is in `docs/ux/art.md`.
+- Changes 125 to 127 shipped together: every tool but a Sword adds 5 more points, a Wooden one too (SKILL-10), and stages get
+  harder every second one (STAGE-6); the battle page has the dungeon's banner, you and the enemy face to face, the whole fight in a box,
+  and Auto (BATTLEUI-1, BATTLEUI-2, BATTLEUI-7); Handle all on Todos (TODO-8). No API or migration change. The leftover magenta
+  under Rattlebones' and Sasquatch's feet is gone. The user chose both changes to the chance, knowing a Gold Pickaxe now
+  finds something 56% of the time at stage 81 with Mining level 12.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
+- **From changes 125 to 127** (2026-12-23): screenshots of a battle some turns in (do the four buttons and "Rattlebones Lvl 10" fit?)
+  and of Todos with Handle all. On the phone only: Auto's pace in a battle, and the turning arrows while Handle all works.
 - **From changes 121 to 124** (2026-12-23): screenshots of the smelter pop-up scrolled to its end, a quarter heart, the pond, and a
   delving fight at level 05. Ask how the attacks' energy and the climb feel: by simulation a Wooden Sword is stopped at about 10
   and a Necronium one at about 50.
-- **Ideas offered** (2026-12-23): a Todos row for delving; the battle page without its picture, so nothing needs scrolling; an entry
+- **Ideas offered** (2026-12-23): a Todos row for delving; an entry
   on the News Board's Updates for changes 105 to 124 (NEWS-9); deleting the seasonal places' unused pictures.
 - **From changes 118 to 120** (2026-12-23): screenshots of the pop-up with food and without, the tunnel's chance card (eleven
   finds), the Workbench's list (48 recipes: is it too long to scroll?) and the smelter pop-up (eight recipes). Ask how 10 energy
