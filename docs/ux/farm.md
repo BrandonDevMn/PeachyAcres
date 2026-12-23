@@ -20,8 +20,8 @@ actions when the page has them, the page's complete content, and an add or buy c
   Every control is at least 44 × 44 points.
 - **FARMUI-4** Bulk-action labels show both the number of targets and the total cost, when they have
   either: “Water all · 14 crops · 14 energy”. A bulk action always remains visible. When there is
-  nothing to do or not even one can be afforded, it is disabled and its label states why:
-  “Harvest all · Nothing ready”, “Harvest all · Pick a watering can” or “Water all · Need 2 more energy”. On Plots, the labels count an
+  nothing to do it is disabled, and its label states why:
+  “Harvest all · Nothing ready”, “Harvest all · Pick a watering can” . Without the energy for even one it says “Water all · Need 2 more energy” and a tap opens DS-20. On Plots, the labels count an
   individual slot's change at once.
 - **FARMUI-5** A bulk action starts on one tap, with no confirmation: its label already names its targets and cost
   (FARMUI-4). Only Plant all (FARMUI-14) and Load all (SMELTUI-4, CREAMUI-4) ask something first, because they

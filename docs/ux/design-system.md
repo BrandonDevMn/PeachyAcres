@@ -69,8 +69,14 @@ pieces below; screen docs name them instead of restyling them.
   optional subtitle and badge, and "›" when it goes deeper. Each row is a button at least 44
   points tall.
 - **DS-14** **When the player can't act**, the button greys out with one line under it saying why
-  and what to do ("You're out of energy. Sleep at your farm to fill it up."), often with a button
-  that goes there. The server still decides; a refusal shows its message.
+  and what to do ("You need a pickaxe. Rocky Rhodes gives your first one free."), often with a button
+  that goes there. Too little energy is DS-20 instead. The server still decides; a refusal shows its message.
+- **DS-20** **Out of energy** (`OutOfEnergy.tsx`): a button that costs more energy than the player has still works. Tapping
+  it sends nothing and opens a pop-up: what it takes and what the player has, each food in the Bag that gives energy with
+  what it gives and Eat (or Drink, COOK-7), "Go to sleep", which opens the Sleep page, and "Not now". With no such food it
+  offers only sleep. It stays up after a bite until there's enough. A server's `too_tired` opens it too. Anything else in
+  the way (nothing to do, no tool, missing materials) comes first and greys the button out as in DS-14.
+  *How:* buttons use `withEnergy` (`src/energy.ts`), which fires an event the app listens for, so every page shares one pop-up.
 - **DS-15** **No flash on return:** screens the player comes back to show what they last knew at
   once (`src/known.ts`) while the fresh answer loads; their action buttons wait for the fresh
   answer. After a farm-wide action the page updates in place, without reloading its sections.

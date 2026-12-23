@@ -15,6 +15,7 @@ import { DogsScreen } from "../src/components/DogScreens";
 import InventoryGrid from "../src/components/InventoryGrid";
 import PlotsScreen from "../src/components/PlotsScreen";
 import { fakeKennels } from "./helpers/fakeKennels";
+import { asksForEnergy } from "./helpers/energy";
 
 // Covers docs/design/skills.md SKILL-12 to SKILL-14 on screen, and docs/ux: ACT-5, ACT-6, ACT-10, BAG-4,
 // FARMUI-4, DOGUI-2, BATTLEUI-3. The rules themselves are in backend/tests/routes/tool-wear.test.ts.
@@ -133,7 +134,7 @@ describe("SKILL-14, FARMUI-4: the labels count what the tool covers", () => {
 
   it("Plots: no energy, no can, or none picked", async () => {
     await show([tool("watering-can", 50, { inUse: true })], 0);
-    expect(await card(/^Harvest all · Need 1 more energy/)).toBeDisabled();
+    await asksForEnergy(await card(/^Harvest all · Need 1 more energy/), 1);
   });
   it.each([[[], "Need watering can"], [[tool("watering-can", 50)], "Pick a watering can"]] as const)("Plots with %o: %s", async (tools, why) => {
     await show([...tools]);
@@ -163,7 +164,8 @@ describe("SKILL-14, FARMUI-4: the labels count what the tool covers", () => {
     const button = await screen.findByRole("button", { name: label });
     if (label.includes(" of ")) {
       await waitFor(() => expect(button).toBeEnabled());
-    } else expect(button).toBeDisabled();
+    } else if (label.includes("energy")) await asksForEnergy(button, 5);
+    else expect(button).toBeDisabled();
   });
 });
 

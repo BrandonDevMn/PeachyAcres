@@ -44,12 +44,11 @@ button, your chances, then your tool. Built to be tapped over and over with a th
 - **ACT-15** To the right of the action button, "Auto": a refresh symbol over the word. Tapped, it turns green and its
   arrows turn slowly (still with Reduce Motion), and one go starts after another as if the player kept tapping, with every
   toast and animation. While it's on, the action button and the stage arrows wait. It turns off when it's tapped again (the
-  go under way finishes), when a monster turns up, when there's no energy for another, when the tool breaks, on any
+  go under way finishes), when there's no energy for another (DS-20's pop-up says so), when the tool breaks, on any
   refusal, and when the player leaves the page. It's never on when a page opens.
-  *Why off after a battle:* so nobody spends energy they didn't mean to (the user's choice, 2026-12-23).
   *How:* it sends the same requests as tapping; the pause between goes (`AUTO_GAP_MS`) keeps it under BE-15's limit.
-- **ACT-6** When you can't act (DS-14): less energy than the tool costs, "You're out of energy. Sleep at your farm to
-  fill it up." with "Go to sleep", which opens the Sleep page; no tool, "You need a fishing pole. Gill Netter gives your
+- **ACT-6** With less energy than the tool costs, the button and Auto open "Out of energy" (DS-20). When you can't act
+  (DS-14): no tool, "You need a fishing pole. Gill Netter gives your
   first one free." with "Visit Gill" (Rocky and the pickaxe, Walter and the axe); some but none in use,
   "Pick a fishing pole to use." with "Your tools", which opens the popup. A server refusal
   shows its message.

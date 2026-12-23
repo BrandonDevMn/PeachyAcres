@@ -6,6 +6,7 @@ import type { PlayerStats } from "@shared/types";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { landHayThere, startHayThere } from "../api";
 import { type Flight, BALE, GROUND, HEIGHT, HEN, STEP, WIDTH, flap, ready, step, tumble } from "../hayThere";
+import { withEnergy } from "../energy";
 import { GAME_PICTURES, iconSrc, itemIcon } from "../icons";
 import { readPhone, writePhone } from "../phoneStore";
 import { randomBelow } from "../random";
@@ -119,7 +120,6 @@ export default function HayThereScreen({ farmer, stats, onItems, onStats, onToas
     modeNow.current = next;
     setMode(next);
   };
-  const tired = !!stats && stats.energy.current < H.energy;
 
   // HAY-6: the Peachies a run won are asked for once it's over. It stays on the phone until the server has
   // answered, so one that didn't get through is asked for again when the page next opens.
@@ -276,14 +276,13 @@ export default function HayThereScreen({ farmer, stats, onItems, onStats, onToas
             </p>
             <button
               type="button"
-              disabled={busy || breather || tired}
-              onClick={() => void start()}
+              disabled={busy || breather}
+              onClick={withEnergy(stats?.energy.current, H.energy, start)}
               className="flex h-16 min-h-11 w-full flex-col items-center justify-center rounded-2xl bg-peach-600 px-6 font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
             >
               <span className="text-xl">{passed || line ? "Fly again" : "Fly"}</span>
               <span className="text-sm font-normal opacity-90">Free · {H.energy} energy</span>
             </button>
-            {tired && <p className="text-sm font-semibold text-bark/80">You need {H.energy} energy to fly. Sleep at your farm to fill it up.</p>}
           </div>
         )}
       </div>

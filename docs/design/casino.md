@@ -11,7 +11,7 @@ Blackjack, Solitaire and [Hay There](hay-there.md). Small stakes, quick plays.
 
 - **CASINO-1** Each spin or Blackjack hand costs `balance.casino.playGold` Peachies and
   `playEnergy` energy, taken together when it starts. Without either, it's refused with Lola's
-  broke or tired line and nothing is taken.
+  broke or tired line and nothing is taken. When tired, the page's button opens "Out of energy" (DS-20).
   *Note:* those two lines repeat the numbers; change them together.
 - **CASINO-2** A win at either pays back `winGold` Peachies; a loss pays nothing. No XP and no skill.
 

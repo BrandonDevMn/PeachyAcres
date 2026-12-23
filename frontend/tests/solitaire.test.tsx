@@ -9,6 +9,7 @@ import { randomBelow } from "../src/random";
 import { type Game, type Move, type Table, deal, isAllUp, isWon, nextUp, play, rankOf, renameSavedGame, saveGame, savedGame, shuffled, suitOf, tableOf, taken } from "../src/solitaire";
 import { asMoves, findDeck, findWay, search, winnableDeck } from "../src/solitaireDeal";
 import { openPlace } from "./helpers/nav";
+import { asksForEnergy } from "./helpers/energy";
 
 // Covers docs/design/casino.md, "Solitaire" (the app; the server's side is in backend casino.test.ts).
 
@@ -236,9 +237,9 @@ describe("CASINO-9, CASINO-13: a whole game on screen", () => {
     expect(savedGame("Wren")).toBeNull();
   });
 
-  it("too tired: greyed out with Lola's line; a refusal says it too; a failure goes offline", async () => {
+  it("too tired: Lola's line, and the pop-up (DS-20); a refusal says it too; a failure goes offline", async () => {
     const r = render(<SolitaireScreen {...props(4)} />);
-    expect(button(/^Deal/)).toBeDisabled();
+    await asksForEnergy(button(/^Deal/), 5);
     expect(says()).toHaveTextContent(LOLA.tired);
     r.unmount();
     server({ [START]: () => Response.json({ error: { code: "too_tired", message: "x" } }, { status: 409 }) });

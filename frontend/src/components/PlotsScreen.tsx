@@ -5,6 +5,7 @@ import type { FieldAllAction, FieldSlot, GameDate, PlayerStats, PlotsResponse } 
 import { useEffect, useState } from "react";
 import { buyPlot, fieldAll, getPlots } from "../api";
 import { countsOf } from "../home";
+import { withEnergy } from "../energy";
 import { fieldIcon, itemIcon } from "../icons";
 import { known, remember } from "../known";
 import type { Page } from "../menus";
@@ -96,15 +97,15 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
   const counted = (plot: number, slots: FieldSlot[]) =>
     setList((now) => now && remember("plots", { ...now, plots: now.plots.map((p) => (p.plot === plot ? { plot, ...countsOf(slots) } : p)) }));
 
-  const actions: Array<{ kind: Bulk; label: string; disabled: boolean }> = [
-    { kind: "plant", label: crops.length === 0 ? "Plant all · Not in Winter" : empty === 0 ? "Plant all · No empty slots" : seeds === 0 ? "Plant all · No seeds" : `Plant all · ${empty} empty slot${empty === 1 ? "" : "s"}`, disabled: locked || !canPlant },
-    { kind: "water", label: thirsty === 0 ? "Water all · Nothing thirsty" : !can ? `Water all · ${noCan}` : canWater === 0 ? `Water all · Need ${each - energy} more energy` : `Water all · ${of(canWater, thirsty)} crops · ${canWater * each} energy`, disabled: locked || canWater === 0 },
-    { kind: "harvest", label: ripe === 0 ? "Harvest all · Nothing ready" : !can ? `Harvest all · ${noCan}` : canHarvest === 0 ? `Harvest all · Need ${HARVEST_ENERGY - energy} more energy` : `Harvest all · ${of(canHarvest, ripe)} crops · ${canHarvest * HARVEST_ENERGY} energy`, disabled: locked || canHarvest === 0 },
+  const actions: Array<{ kind: Bulk; label: string; disabled: boolean; cost: number }> = [
+    { kind: "plant", label: crops.length === 0 ? "Plant all · Not in Winter" : empty === 0 ? "Plant all · No empty slots" : seeds === 0 ? "Plant all · No seeds" : `Plant all · ${empty} empty slot${empty === 1 ? "" : "s"}`, disabled: locked || !canPlant, cost: 0 },
+    { kind: "water", label: thirsty === 0 ? "Water all · Nothing thirsty" : !can ? `Water all · ${noCan}` : canWater === 0 ? `Water all · Need ${each - energy} more energy` : `Water all · ${of(canWater, thirsty)} crops · ${canWater * each} energy`, disabled: locked || thirsty === 0 || !can, cost: each },
+    { kind: "harvest", label: ripe === 0 ? "Harvest all · Nothing ready" : !can ? `Harvest all · ${noCan}` : canHarvest === 0 ? `Harvest all · Need ${HARVEST_ENERGY - energy} more energy` : `Harvest all · ${of(canHarvest, ripe)} crops · ${canHarvest * HARVEST_ENERGY} energy`, disabled: locked || ripe === 0 || !can, cost: HARVEST_ENERGY },
   ];
 
   return <>
     <div aria-label="Farm-wide plot actions" className="grid grid-cols-2 gap-2">
-      {actions.map((a) => <button key={a.kind} type="button" disabled={a.disabled} onClick={() => (a.kind === "plant" ? setAskingPlant(true) : void runBulk(a.kind))} className="min-h-14 rounded-xl bg-peach-600 px-3 py-2 font-semibold text-white disabled:bg-stone-300 disabled:text-stone-600 last:col-span-2">{running === a.kind ? RUNNING[a.kind] : a.label}</button>)}
+      {actions.map((a) => <button key={a.kind} type="button" disabled={a.disabled} onClick={withEnergy(energy, a.cost, () => (a.kind === "plant" ? setAskingPlant(true) : runBulk(a.kind)))} className="min-h-14 rounded-xl bg-peach-600 px-3 py-2 font-semibold text-white disabled:bg-stone-300 disabled:text-stone-600 last:col-span-2">{running === a.kind ? RUNNING[a.kind] : a.label}</button>)}
     </div>
     {message && <p role="status" className="text-center font-semibold text-peach-600">{message}</p>}
     <ToolCard kind="watering-can" items={items} noTool="You need a watering can. Petunia gives your first one free." onOffline={onOffline} />

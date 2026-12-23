@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { OUT_OF_ENERGY_EVENT } from "../src/energy";
 import { POND } from "@shared/ponds";
 import type { ActResult } from "../src/activities";
 import { fishingAt } from "../src/activities";
@@ -40,8 +41,10 @@ afterEach(() => {
 });
 
 describe("ACT-15: Auto", () => {
-  it("goes again and again until the energy is gone, then turns off", async () => {
+  it("goes again and again until the energy is gone, then turns off and says so", async () => {
     const { cast } = pond(30);
+    const asked = vi.fn();
+    window.addEventListener(OUT_OF_ENERGY_EVENT, asked, { once: true });
     expect(auto()).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByTestId("auto-arrows")).not.toHaveClass("auto-turn");
     fireEvent.click(auto());
@@ -51,8 +54,7 @@ describe("ACT-15: Auto", () => {
     await pass(20_000);
     expect(cast).toHaveBeenCalledTimes(3);
     expect(auto()).toHaveAttribute("aria-pressed", "false");
-    expect(auto()).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Go to sleep" })).toBeInTheDocument();
+    expect(asked).toHaveBeenCalledTimes(1); // DS-20
   });
 
   it("one more tap stops it: the go under way finishes and no other starts", async () => {

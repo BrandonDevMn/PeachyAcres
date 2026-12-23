@@ -14,7 +14,7 @@ proud moment with what you made.
   isn't enough for is red. One that can be made now is edged in green and says "Ready to craft"; the others
   say what's missing ("Needs 1 more Stone", "Needs 10 energy").
 - **CRAFTUI-3** Tapping a recipe asks first, in a pop-up: "Make a Stone Axe?", the equation, what the tool does
-  (as TOWNUI-4), and "Craft · 10 energy", off with the reason under it, or "Not now".
+  (as TOWNUI-4), and "Craft · 10 energy", off with the reason under it when materials are short, or "Not now".
 - **CRAFTUI-4** Crafting plays a short scene (`CRAFT_MS`): the ingredients hop onto the bench, three knocks
   shake it, and the tool pops up with "You made a Stone Pickaxe!". Tapping the scene skips it. With
   Reduce Motion the tool shows at once. It uses only the user's pictures. If the sheet is closed

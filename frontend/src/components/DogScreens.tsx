@@ -6,6 +6,7 @@ import type { AdventureResponse, Dog, DogCoat, DogsResponse, KennelView, PlayerS
 import { useEffect, useState } from "react";
 import { buyDog, fillKennelTrough, getDogs, getInventory, nameDog, sendAllDogs, sendDog } from "../api";
 import { ADVENTURE_ENERGY, COAT_NAME, DOGS_SAY, DOG_PRICE, dogPicture, fill, sleepingPicture } from "../dogs";
+import { withEnergy } from "../energy";
 import { dogBedIcon, dogIcon, itemIcon } from "../icons";
 import { known, remember } from "../known";
 import { inUse, ownsAny, useMyTools } from "../myTools";
@@ -178,7 +179,6 @@ export function DogsScreen({
   const all = dogs.kennels.flatMap((k) => k.dogs.filter((d) => d !== null));
   const waiting = all.filter((d) => !d.wentToday);
   const energy = stats?.energy.current ?? 0;
-  const tired = energy < ADVENTURE_ENERGY;
   const noPail = ownsAny("milk-pail", tools) === false;
   const pail = inUse("milk-pail", tools);
   const unpicked = tools !== null && !noPail && !pail;
@@ -260,10 +260,10 @@ export function DogsScreen({
 
   return (
     <div className="flex flex-col gap-3">
-      <button type="button" disabled={locked || going.length === 0} onClick={() => void send(sendAllDogs)} className={primary}>
+      <button type="button" disabled={locked || waiting.length === 0 || noPail || unpicked} onClick={withEnergy(energy, ADVENTURE_ENERGY, () => send(sendAllDogs))} className={primary}>
         {waiting.length === 0 && all.length > 0 ? "Send all · Everyone's been out today" : noPail ? "Send all · Need milk pail" : unpicked ? "Send all · Pick a milk pail" : waiting.length > 0 && going.length === 0 ? `Send all · Need ${ADVENTURE_ENERGY - energy} more energy` : `Send all · ${going.length < waiting.length ? `${going.length} of ` : ""}${waiting.length} dogs · ${allCost} energy`}
       </button>
-      <button type="button" disabled={locked || canFill === 0} onClick={() => void fillTroughs(empty.slice(0, canFill))} className={primary}>{fillLabel}</button>
+      <button type="button" disabled={locked || empty.length === 0 || feed < FILL_FEED} onClick={withEnergy(energy, FILL_ENERGY, () => fillTroughs(empty.slice(0, canFill)))} className={primary}>{fillLabel}</button>
       {lines.length > 0 && (
         <ul data-testid="adventure-lines" role="status" className="flex flex-col gap-1 rounded-2xl bg-peach-100 p-3 font-semibold">
           {lines.map((l, i) => (
@@ -321,8 +321,8 @@ export function DogsScreen({
             <button
               type="button"
               aria-label={k.trough ? `Kennel ${k.kennel}'s trough is full` : `Fill Kennel ${k.kennel}'s trough`}
-              disabled={locked || k.trough > 0 || !livedIn(k) || feed < FILL_FEED || energy < FILL_ENERGY}
-              onClick={() => void fillTroughs([k])}
+              disabled={locked || k.trough > 0 || !livedIn(k) || feed < FILL_FEED}
+              onClick={withEnergy(energy, FILL_ENERGY, () => fillTroughs([k]))}
               className="min-h-11 min-w-11 rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
             >
               {k.trough ? "Full" : "Fill"}
@@ -354,11 +354,11 @@ export function DogsScreen({
               </div>
               <button
                 type="button"
-                disabled={locked || open.wentToday || tired || noPail || unpicked}
-                onClick={() => {
+                disabled={locked || open.wentToday || noPail || unpicked}
+                onClick={withEnergy(energy, ADVENTURE_ENERGY, () => {
                   close();
                   void send(() => sendDog(open.id));
-                }}
+                })}
                 className={primary}
               >
                 {open.wentToday ? fill(DOGS_SAY.alreadyWent, open.name) : `Go on an adventure (${ADVENTURE_ENERGY} energy)`}

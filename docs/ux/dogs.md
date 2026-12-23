@@ -9,7 +9,7 @@ Rule prefix: `DOGUI` · Code: `frontend/src/components/DogScreens.tsx` · Game r
   farmer playing with the dogs. The farmer may differ from farmers in other banners.
 - **DOGUI-2** The first farm-wide action is “Send all dogs on adventures”. Its label shows the number
   of ready dogs it can send and total energy (“Send all · 3 of 5 dogs · 15 energy”). It remains visible and is disabled with the reason inside its
-  label when there are no ready dogs, no Milk pail (DOG-8), none in use, or not enough energy for one dog.
+  label when there are no ready dogs, no Milk pail (DOG-8), or none in use. Without the energy for one dog the label says so and a tap opens DS-20.
   With no pail the page also says so, with "Visit Daisy".
 - **DOGUI-3** It sends as many as energy and the pail cover (DOG-5), on one tap (FARMUI-5). A dog that
   wasn't fed goes too, and finds nothing: its card says so (DOGUI-9).
@@ -25,7 +25,7 @@ Rule prefix: `DOGUI` · Code: `frontend/src/components/DogScreens.tsx` · Game r
   still appear, followed by the Daisy control.
 - **DOGUI-9** Each dog's card says “Fed · ready for an adventure”, “Not fed last night” or “Back from today's
   adventure”. Under a kennel's dogs is its one trough, with its picture: “Fill”, or “Full” and not
-  tappable. Fill is also greyed out without enough Feed or energy, or with no dogs in the kennel (“No
+  tappable. Fill is also greyed out without enough Feed, or with no dogs in the kennel (“No
   dogs live here yet”). A line under the kennels gives the cost, says it feeds every dog in the kennel,
   and gives the real chance, as ANIMAL-13 does.
 - **DOGUI-10** The second farm-wide action is “Fill all troughs”. One tap fills as many empty

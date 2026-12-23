@@ -186,12 +186,13 @@ describe("ACT-4, GATHER-5: a cast", () => {
 });
 
 describe("ACT-6: too tired", () => {
-  it("under 8 energy the button is greyed out with the reason", async () => {
-    fakeServer({ energy: 7 });
+  it("DS-20: under 10 energy the button opens the pop-up", async () => {
+    fakeServer({ energy: 9 });
     await atCrossroads();
     await openPlace("Fishing");
-    expect(await screen.findByText("You're out of energy. Sleep at your farm to fill it up.")).toBeInTheDocument();
-    expect(fishButton()).toBeDisabled();
+    await waitFor(() => expect(fishButton()).toBeEnabled());
+    await userEvent.click(fishButton());
+    expect(screen.getByRole("dialog", { name: "Out of energy" })).toHaveTextContent("That takes 10 energy, and you have 9.");
   });
 
   it("a 409 from the server shows the message and re-reads the character", async () => {

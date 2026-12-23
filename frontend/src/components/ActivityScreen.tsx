@@ -10,6 +10,7 @@ import type { Battle, PlayerStats, RealMonth, SkillView, StageView } from "@shar
 import { SKILL_NAME } from "../skills";
 import type { Activity } from "../activities";
 import { getInventory } from "../api";
+import { outOfEnergy } from "../energy";
 import { animIcon, itemIcon, sceneSrc } from "../icons";
 import { stageName, stageNumber } from "@shared/stages";
 import { playedStage } from "../stages";
@@ -133,9 +134,10 @@ export default function ActivityScreen({
   const inBag = (items ?? [])
     .filter((i) => (activity.bag as readonly string[]).includes(i.itemId))
     .reduce((n, i) => n + i.quantity, 0);
-  const energy = stats?.energy.current ?? 0;
-  const blocked = hasTool === false ? "tool" : hasTool && !used ? "pick" : energy < tool.energyPerGo ? "energy" : null;
-  const disabled = moving || hasTool === null || blocked !== null;
+  const blocked = hasTool === false ? "tool" : hasTool && !used ? "pick" : null;
+  const disabled = moving || hasTool === null || !stats || blocked !== null;
+  /** DS-20: the button still works, and says so in a pop-up. */
+  const tired = !!stats && hasTool === true && blocked === null && stats.energy.current < tool.energyPerGo;
   /** ACT-15: Auto shows as working between goes too, so nothing flickers. */
   const working = moving || auto;
 
@@ -151,6 +153,7 @@ export default function ActivityScreen({
 
   const go = async () => {
     if (disabled) return;
+    if (tired) return outOfEnergy(tool.energyPerGo);
     setMoving(true);
     setShown(null);
     setPhase("action");
@@ -208,13 +211,14 @@ export default function ActivityScreen({
   next.current = go;
   useEffect(() => {
     if (!auto || moving || hasTool === null) return;
-    if (blocked) {
+    if (blocked || tired) {
       setAuto(false);
+      if (tired) outOfEnergy(tool.energyPerGo);
       return;
     }
     const timer = window.setTimeout(() => void next.current(), prefersCalm() ? CALM_AUTO_GAP_MS : AUTO_GAP_MS);
     return () => window.clearTimeout(timer);
-  }, [auto, moving, hasTool, blocked]);
+  }, [auto, moving, hasTool, blocked, tired]);
 
   const finds = shown && "finds" in shown ? shown.finds : undefined;
   const spriteStyle = {
@@ -319,7 +323,7 @@ export default function ActivityScreen({
           type="button"
           aria-pressed={auto}
           onClick={() => setAuto((on) => !on)}
-          disabled={!auto && (hasTool === null || blocked !== null)}
+          disabled={!auto && (hasTool === null || !stats || blocked !== null)}
           className={`flex min-h-16 w-20 shrink-0 flex-col items-center justify-center rounded-2xl border-2 font-semibold shadow-sm disabled:border-stone-300 disabled:bg-stone-300 disabled:text-stone-600 ${auto ? "border-orchard bg-orchard text-white" : "border-peach-600 bg-card text-peach-600"}`}
         >
           <svg data-testid="auto-arrows" aria-hidden="true" viewBox="0 0 24 24" width={24} height={24} fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className={auto ? "auto-turn" : ""}>
@@ -361,20 +365,20 @@ export default function ActivityScreen({
       {blocked && !working && !(shown && "refused" in shown) && (
         <div className="flex flex-col items-center gap-2 text-center">
           <p id="act-blocked" className="text-sm text-bark/80">
-            {blocked === "tool" ? activity.noTool : blocked === "pick" ? pickOne(activity.tool) : activity.tooTired}
+            {blocked === "tool" ? activity.noTool : pickOne(activity.tool)}
           </p>
           {blocked === "pick" && (
             <button type="button" onClick={() => setToolPickerOpen(true)} className="min-h-11 min-w-11 rounded-xl border-2 border-peach-600 px-5 font-semibold text-peach-600">
               Your tools
             </button>
           )}
-          {onGo && blocked !== "pick" && (
+          {onGo && blocked === "tool" && (
             <button
               type="button"
-              onClick={() => onGo(blocked === "tool" ? activity.giver.page : "sleep")}
+              onClick={() => onGo(activity.giver.page)}
               className="min-h-11 min-w-11 rounded-xl border-2 border-peach-600 px-5 font-semibold text-peach-600"
             >
-              {blocked === "tool" ? activity.giver.label : "Go to sleep"}
+              {activity.giver.label}
             </button>
           )}
         </div>

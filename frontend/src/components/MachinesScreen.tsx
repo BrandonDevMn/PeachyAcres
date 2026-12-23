@@ -2,6 +2,7 @@ import { type InventoryItem, type ItemId, itemName } from "@shared/items";
 import type { PlayerStats } from "@shared/types";
 import { useEffect, useState } from "react";
 import { type Answer, getInventory } from "../api";
+import { withEnergy } from "../energy";
 import { itemIcon } from "../icons";
 import { known, remember } from "../known";
 import Equation from "./Equation";
@@ -155,18 +156,19 @@ export default function MachinesScreen<State extends object>({ kind, items, ener
   const ready = machines.filter((s) => s.ready).length;
   const empty = machines.filter((s) => !s.load).length;
   const canTake = Math.min(ready, Math.floor(energy / S.takeEnergy));
-  const canFill = Math.max(...recipes.map((recipe) => canLoad(recipe, empty, items, energy, S.loadEnergy)));
+  /** With energy to spare: DS-20 has its own answer when there isn't. */
+  const canFill = Math.max(...recipes.map((recipe) => canLoad(recipe, empty, items, Infinity, S.loadEnergy)));
 
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" disabled={off || canTake === 0} onClick={() => void take({ all: true })} className={`${primary} py-2`}>
+        <button type="button" disabled={off || ready === 0} onClick={withEnergy(energy, S.takeEnergy, () => take({ all: true }))} className={`${primary} py-2`}>
           Take all
           <span className="block text-sm font-normal">{ready === 0 ? "Nothing ready" : canTake === 0 ? "Too tired" : `${canTake} of ${ready} · ${canTake * S.takeEnergy} energy`}</span>
         </button>
-        <button type="button" disabled={off || canFill === 0} onClick={() => setAsking("all")} className={`${primary} py-2`}>
+        <button type="button" disabled={off || canFill === 0} onClick={withEnergy(energy, S.loadEnergy, () => setAsking("all"))} className={`${primary} py-2`}>
           Load all
-          <span className="block text-sm font-normal">{empty === 0 ? "None empty" : energy < S.loadEnergy ? "Too tired" : canFill === 0 ? "Nothing to load" : `${empty} empty`}</span>
+          <span className="block text-sm font-normal">{empty === 0 ? "None empty" : canFill === 0 ? "Nothing to load" : energy < S.loadEnergy ? "Too tired" : `${empty} empty`}</span>
         </button>
       </div>
       {refusal && (
@@ -184,7 +186,7 @@ export default function MachinesScreen<State extends object>({ kind, items, ener
               <p className="text-sm text-bark/80">{!s.load ? "Empty" : s.ready ? `${itemName(recipeOf(s.load).makes)} ready` : kind.working(recipeOf(s.load))}</p>
             </div>
             {s.ready ? (
-              <button type="button" aria-label={`Take the ${itemName(recipeOf(s.load!).makes)} from ${Name} ${s.n}`} disabled={off || energy < S.takeEnergy} onClick={() => void take({ n: s.n })} className={primary}>
+              <button type="button" aria-label={`Take the ${itemName(recipeOf(s.load!).makes)} from ${Name} ${s.n}`} disabled={off} onClick={withEnergy(energy, S.takeEnergy, () => take({ n: s.n }))} className={primary}>
                 Take
               </button>
             ) : (
@@ -215,11 +217,11 @@ export default function MachinesScreen<State extends object>({ kind, items, ener
                   <button
                     key={recipe.load}
                     type="button"
-                    disabled={count === 0}
-                    onClick={() => {
+                    disabled={canLoad(recipe, 1, items, Infinity, S.loadEnergy) === 0}
+                    onClick={withEnergy(energy, S.loadEnergy, () => {
                       close();
                       void load(recipe.load, asking);
-                    }}
+                    })}
                     className={`flex flex-col items-center gap-1 rounded-lg border-4 bg-card p-2 ${count === 0 ? "border-peach-100" : "border-orchard"}`}
                   >
                     <span className="font-rounded font-bold">{itemName(recipe.makes)}</span>

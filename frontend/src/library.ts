@@ -116,6 +116,7 @@ export const BOOKS: readonly Book[] = [
         lines: [
           `You start with ${B.player.startEnergy} energy and ${B.player.startHealth} health. Most things you do cost energy.`,
           "Sleeping fills both up and moves you to the next day. You can sleep whenever you like, except in a battle.",
+          "If you tap something you don't have the energy for, you can eat something from your Bag right there, or go to sleep.",
           "Time only moves when you sleep.",
         ],
       },

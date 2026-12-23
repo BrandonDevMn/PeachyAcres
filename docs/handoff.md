@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-23 (after change 117). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-23 (after change 120). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -112,14 +112,24 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Changes 116 and 117 shipped together: the pole, pickaxe and axe cost 8 to 4 energy a go and every find is 1 of its item
   (GATHER-8, GATHER-9; tool uses unchanged, the user's choice after comparing); solitaire has a Hint (CASINO-19) and finishes by
   itself once every card is face up (CASINO-18). No API or migration change. Better tools now find more rare things a day: ask how it feels.
+- Changes 118 to 120 shipped together: "Out of energy", one pop-up for every button that costs energy (DS-20,
+  `src/energy.ts`); stages are one count that never resets (STAGE-1, STAGE-4, STAGE-9), one place each all year (GATHER-1),
+  the user's eleven mining finds (GATHER-5), no seasonal finds (GATHER-12), no monsters (COMBAT-1) and no blessings from June
+  to October (TIME-8); ten tool materials (SKILL-10), shops with only Wooden and Iron tools (TOWN-7), five new ores and
+  ingots, and Sand with no use yet. No migration. The user's 41 pictures are in. The user approved every number.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
+- **From changes 118 to 120** (2026-12-23): screenshots of the pop-up with food and without, the tunnel's chance card (eleven
+  finds), the Workbench's list (48 recipes: is it too long to scroll?) and the smelter pop-up (eight recipes). Ask how 10 energy
+  a go with Wooden tools and the climb to each new ore feel.
+- **Later, the user's** (2026-12-23): bosses on stages 10, 20, 30 …; cutting Diamonds, which Diamond tools wait for; a use for
+  Sand; more to find in the pond and the woods, whose later stages only get harder for now; the 12 seasonal finds.
 - **From changes 116 and 117** (2026-12-23): a screenshot of a solitaire Hint. On the phone only: the cards going up by themselves
-  look smooth. Todos still says Sleep below 10 energy (`balance.todos.sleepBelow`), though a go can cost 4 now: ask if it should drop.
+  look smooth. Todos says Sleep below 10 energy (`balance.todos.sleepBelow`), a Wooden go's cost, though better tools cost less: ask if it should drop.
 - **From changes 110 to 115** (2026-12-23): screenshots of the Town section (do two-line labels fit?), a pond with Auto
   on, the Sleep page after a night, and the Updater. On the phone only: Auto's pace feels right; the Updater finds the
   next release and starts the game again on it.

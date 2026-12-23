@@ -38,7 +38,6 @@ export interface Activity {
   frames: readonly AnimIcon[];
   button: string;
   busy: string;
-  tooTired: string;
   noTool: string;
   miss: string;
   found: (name: string, quantity: number) => string;
@@ -59,7 +58,6 @@ export function fishingAt(pond: Pond): Activity {
     frames: ["cast-1", "cast-2", "cast-3", "cast-4"],
     button: "Cast your line",
     busy: "Casting…",
-    tooTired: "You're out of energy. Sleep at your farm to fill it up.",
     noTool: "You need a fishing pole. Gill Netter gives your first one free.",
     miss: "Nothing bit. Try again.",
     found: (name, n) => (n > 1 ? `You caught ${n} ${name}!` : `You caught a ${name}!`),
@@ -87,7 +85,6 @@ export function miningAt(tunnel: Tunnel): Activity {
     frames: ["swing-1", "swing-2", "swing-3", "swing-4"],
     button: "Swing your pickaxe",
     busy: "Swinging…",
-    tooTired: "You're out of energy. Sleep at your farm to fill it up.",
     noTool: "You need a pickaxe. Rocky Rhodes gives your first one free.",
     miss: "Just dust. Try again.",
     // "You found Stone!" but "You found an Uncut Diamond!" (docs/design/gathering.md).
@@ -117,7 +114,6 @@ export function foragingAt(woodland: Woodland): Activity {
     frames: ["chop-1", "chop-2", "chop-3", "chop-4"],
     button: "Forage",
     busy: "Foraging…",
-    tooTired: "You're out of energy. Sleep at your farm to fill it up.",
     noTool: "You need an axe. Walter Wall gives your first one free.",
     miss: "Just leaves. Try again.",
     found: (name, n) => (n > 1 ? `You found ${n} ${name}!` : name === "Oak Wood" || name === "Honey" ? `You found ${name}!` : `You found a ${name}!`),

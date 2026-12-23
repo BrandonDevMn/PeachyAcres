@@ -5,6 +5,7 @@ import type { FieldSlot } from "@shared/types";
 import { describe, expect, it, vi } from "vitest";
 import PlotsScreen from "../src/components/PlotsScreen";
 import { countsOf } from "../src/home";
+import { asksForEnergy } from "./helpers/energy";
 
 // FARM-10 on the Plots page: farm-wide actions are one request, and every label counts at once.
 
@@ -132,7 +133,7 @@ describe("FARMUI-15: Water all with less energy than crops", () => {
 
   it("not even one: what's missing", async () => {
     show(3, "watering-can");
-    expect(await screen.findByRole("button", { name: "Water all · Need 2 more energy" })).toBeDisabled();
+    await asksForEnergy(await screen.findByRole("button", { name: "Water all · Need 2 more energy" }), 5);
   });
 });
 

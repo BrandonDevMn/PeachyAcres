@@ -9,6 +9,7 @@ import { DogShop, DogsScreen } from "../src/components/DogScreens";
 import { DOGS_SAY, fill } from "../src/dogs";
 import { fakeKennels } from "./helpers/fakeKennels";
 import { openPlace } from "./helpers/nav";
+import { asksForEnergy } from "./helpers/energy";
 
 // Covers docs/design/dogs.md (the app); AC-3's rules are the server's.
 
@@ -205,9 +206,9 @@ describe("DOG-6, SHELL-14: Kennels", () => {
     expect(screen.getByRole("button", { name: /Everyone's been out today/ })).toBeDisabled();
   });
 
-  it("tired: Send all greyed with the user's line; a refusal shows the server's words", async () => {
+  it("DS-20: tired: Send all says what's missing and opens the pop-up", async () => {
     page([dog()], {}, 4);
-    expect(await screen.findByRole("button", { name: /Send all · Need 1 more energy/ })).toBeDisabled();
+    await asksForEnergy(await screen.findByRole("button", { name: /Send all · Need 1 more energy/ }), 5);
   });
 
   it("a dog that already went says so; refused sends show the message and re-read", async () => {
@@ -297,7 +298,8 @@ describe("DOG-6, SHELL-14: Kennels", () => {
     expect(await screen.findByRole("button", { name: "Fill all troughs · Need 1 more Feed" })).toBeDisabled();
     cleanup();
     page([dog()], {}, 0, BAG);
-    expect(await screen.findByRole("button", { name: "Fill all troughs · Need 1 more energy" })).toBeDisabled();
+    await asksForEnergy(await screen.findByRole("button", { name: "Fill all troughs · Need 1 more energy" }), 1);
+    await asksForEnergy(screen.getByRole("button", { name: "Fill Kennel 1's trough" }), 1);
     cleanup();
     page([], {}, 90, BAG);
     expect(await screen.findByRole("button", { name: "Fill all troughs · No dogs yet" })).toBeDisabled();

@@ -10,6 +10,8 @@ import type { AdminPlayer, Battle, SkillGain, SkillView, StageGain, StageSkill, 
 import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
 import { type FarmCounts, goldOf, totalOf } from "./home";
+import { OUT_OF_ENERGY_EVENT } from "./energy";
+import OutOfEnergy from "./components/OutOfEnergy";
 import { stageName, stageNumber } from "@shared/stages";
 import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
@@ -226,6 +228,14 @@ function Game() {
     window.addEventListener(STAGE_EVENT, onStage);
     return () => window.removeEventListener(STAGE_EVENT, onStage);
   }, [showToast]);
+  // DS-20: a tap that needed more energy than there is, on any page.
+  const [needEnergy, setNeedEnergy] = useState<{ need: number | undefined } | null>(null);
+  useEffect(() => {
+    // A page's own answer (with the number) stays when the server's refusal of the same tap follows.
+    const onShort = (e: Event) => setNeedEnergy((now) => now ?? { need: (e as CustomEvent<number | undefined>).detail ?? undefined });
+    window.addEventListener(OUT_OF_ENERGY_EVENT, onShort);
+    return () => window.removeEventListener(OUT_OF_ENERGY_EVENT, onShort);
+  }, []);
   // SKILL-12: a tool that broke says so, on every page, and the Bag is read again without it.
   useEffect(() => {
     const onBroke = (e: Event) => {
@@ -625,6 +635,19 @@ function Game() {
   return (
     <VisitorContext.Provider value={player}>
     <AppShell menu={menu} bare={status === "signedOut"} overlay={inMenu ? <Toasts toast={toasts[0] ?? null} onDone={hideToast} /> : undefined}>
+      {needEnergy && inMenu && (
+        <OutOfEnergy
+          need={needEnergy.need}
+          stats={player.stats}
+          items={bag}
+          onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
+          onItems={showItems}
+          onToast={showToast}
+          onSleep={openSleep}
+          onOffline={goOffline}
+          onClosed={() => setNeedEnergy(null)}
+        />
+      )}
       {inMenu && status === "online" && battle?.status === "active" && page !== "battle" && (
         // docs/design/combat.md: while a battle is on, every page shows the way back to it first.
         <section data-testid="battle-banner" className="mb-3 flex flex-col items-center gap-3 rounded-2xl bg-card p-4 text-center shadow-sm">
@@ -1004,6 +1027,7 @@ function Game() {
             <BarnScreen
               key={barn}
               barn={barn}
+              energy={player!.stats?.energy.current}
               chance={ranching}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onItems={showItems}
@@ -1025,6 +1049,7 @@ function Game() {
           ) : page === "coop" ? (
             <BuildingScreen
               key={`coop-${coop}`}
+              energy={player!.stats?.energy.current}
               kind={COOPS}
               n={coop}
               chance={ranching}

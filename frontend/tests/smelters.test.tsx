@@ -8,6 +8,7 @@ import SmeltersScreen, { SMELTER } from "../src/components/SmeltersScreen";
 import { FARM_BANNERS } from "../src/icons";
 import { forgetKnown } from "../src/known";
 import { PAGES } from "../src/menus";
+import { asksForEnergy } from "./helpers/energy";
 
 // Covers docs/ux/smelters.md, and docs/design/smelters.md as the page shows it.
 
@@ -138,9 +139,10 @@ describe("SMELTUI-3: Take all, and why a button is off", () => {
   ])("%o with %i energy", async (bag, energy, why) => {
     setup([empty(1), done(2)], bag as Record<string, number>, { energy });
     await cards();
-    expect(all(/^Load all/)).toBeDisabled();
     expect(all(/^Load all/)).toHaveTextContent(why);
-    if (energy === 0) expect(all(/^Take all/)).toHaveTextContent("Too tired");
+    if (energy > 0) return void expect(all(/^Load all/)).toBeDisabled();
+    expect(all(/^Take all/)).toHaveTextContent("Too tired");
+    for (const name of [/^Load all/, /^Take all/, /^Take the/]) await asksForEnergy(all(name), 1); // DS-20
   });
 
   it("a refusal shows the server's words; a failure goes offline", async () => {

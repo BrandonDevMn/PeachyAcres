@@ -6,6 +6,7 @@ import { type OwnedTool, toolInfo, toolsOf } from "@shared/tools";
 import type { FieldSlot, GameDate, Month, PlayerStats } from "@shared/types";
 import { getField, getInventory, harvestSlot, plantSlot, waterSlots } from "../api";
 import { MONTH_NAMES } from "../calendar";
+import { withEnergy } from "../energy";
 import { type FieldIcon, farmIcon, fieldIcon, itemIcon } from "../icons";
 import { forgetKnown, known, remember } from "../known";
 import type { Page } from "../menus";
@@ -85,8 +86,6 @@ export const waterCost = (tools: readonly OwnedTool[] | null): number => {
 /** FARM-8. */
 export const HARVEST_ENERGY = balance.farming.harvestEnergy;
 
-/** FARMUI-5: what shows when there's no energy to water. */
-export const NO_ENERGY = "Not enough energy. Sleep to fill it up.";
 
 type Answer = { kind: "done"; slots: FieldSlot[]; items?: InventoryItem[]; toast?: Toast; say?: string } | { kind: "refused"; message: string };
 
@@ -150,7 +149,7 @@ export default function FieldScreen({
   /** docs/design/farming.md: which plot this is (1 is the house's). */
   plot?: number;
   date: GameDate | undefined;
-  /** docs/ux/design-system.md: energy now, so watering greys out at 0. Unknown counts as enough. */
+  /** docs/ux/design-system.md: energy now (DS-20). Unknown counts as enough. */
   energy?: number;
   /** Rule 6: the banner's picture and tint. */
   farm?: { name: string; iconId: string };
@@ -181,8 +180,6 @@ export default function FieldScreen({
   const items = bag ?? ownItems;
   // FARM-11: what watering one crop costs with the can in use (the server decides).
   const each = waterCost(useMyTools(items));
-  const tired = energy !== undefined && energy < each;
-  const tooTiredToHarvest = energy !== undefined && energy < HARVEST_ENERGY;
   const [busy, setBusy] = useState(false);
   const [message, setOwnMessage] = useState<string | null>(null);
   const setMessage = onSay ?? setOwnMessage;
@@ -318,9 +315,9 @@ export default function FieldScreen({
       {/* Rule 9: Water all, saying how many. */}
       {!inGrid && <button
         type="button"
-        disabled={busy || !fresh || thirsty === 0 || tired}
+        disabled={busy || !fresh || thirsty === 0}
         aria-label={thirsty === 0 ? "Nothing needs water" : `Water all, ${needs(thirsty)}, ${each} energy each`}
-        onClick={() => void water()}
+        onClick={withEnergy(energy, each, () => water())}
         className="flex min-h-11 w-full flex-col items-center justify-center rounded-xl bg-energy px-6 py-2 font-semibold text-white active:opacity-80 disabled:bg-stone-300 disabled:text-stone-600"
       >
         {thirsty === 0 ? (
@@ -332,7 +329,6 @@ export default function FieldScreen({
           </>
         )}
       </button>}
-      {!inGrid && tired && thirsty > 0 && <p className="text-center text-sm text-bark/80">{NO_ENERGY}</p>}
       {!inGrid && (
         <p role="status" className="min-h-6 text-center text-sm font-semibold text-bark/80">
           {message}
@@ -389,10 +385,9 @@ export default function FieldScreen({
                       {NAMES[openSlot.crop!]} is ready!
                     </h2>
                     <img src={fieldIcon(slotPicture(openSlot))} alt="" width={64} height={64} className="h-16 w-16 rounded-xl" />
-                    <button type="button" disabled={busy || tooTiredToHarvest} onClick={act(() => harvest(openSlot))} className={primary}>
+                    <button type="button" disabled={busy} onClick={withEnergy(energy, HARVEST_ENERGY, act(() => harvest(openSlot)))} className={primary}>
                       Harvest ({HARVEST_ENERGY} energy)
                     </button>
-                    {tooTiredToHarvest && <p className="text-sm text-bark/80">{NO_ENERGY}</p>}
                   </>
                 ) : (
                   <>
@@ -415,10 +410,9 @@ export default function FieldScreen({
                       <p className="font-semibold text-orchard">Watered today. Come back tomorrow.</p>
                     ) : (
                       <>
-                        <button type="button" disabled={busy || tired} onClick={act(() => water(openSlot))} className={primary}>
+                        <button type="button" disabled={busy} onClick={withEnergy(energy, each, act(() => water(openSlot)))} className={primary}>
                           Water ({each} energy)
                         </button>
-                        {tired && <p className="text-sm text-bark/80">{NO_ENERGY}</p>}
                       </>
                     )}
                   </>

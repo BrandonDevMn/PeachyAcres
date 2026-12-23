@@ -9,6 +9,7 @@ import { TUNNELS, TUNNEL } from "@shared/tunnels";
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { openPlace } from "./helpers/nav";
+import { asksForEnergy } from "./helpers/energy";
 
 // Covers docs/design/gathering.md (browser side). AC-2 to AC-6 are in
 // backend/tests.
@@ -132,8 +133,7 @@ describe("ACT-4, ACT-7: a swing", () => {
   it("too tired", async () => {
     fakeServer({ energy: 5 });
     await atTunnel();
-    expect(await screen.findByText("You're out of energy. Sleep at your farm to fill it up.")).toBeInTheDocument();
-    expect(mineButton()).toBeDisabled();
+    await asksForEnergy(mineButton(), 10);
   });
 
   it("an out-of-season answer shows its message", async () => {

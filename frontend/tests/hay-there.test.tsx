@@ -9,6 +9,7 @@ import * as flying from "../src/hayThere";
 import { GAME_PICTURES, PRELOAD_IMAGES, TOWN_BANNERS } from "../src/icons";
 import { readPhone, writePhone } from "../src/phoneStore";
 import { openPlace } from "./helpers/nav";
+import { asksForEnergy } from "./helpers/energy";
 
 // Covers docs/design/hay-there.md (the app; the server's side is in backend hay-there.test.ts).
 
@@ -271,8 +272,7 @@ describe("HAY-1, HAY-5, HAY-6: the screen", () => {
 
   it("too tired says what to do; a refusal says it too; a failure goes offline", async () => {
     const r = render(<HayThereScreen {...props(0)} />);
-    expect(fly()).toBeDisabled();
-    expect(screen.getByText("You need 1 energy to fly. Sleep at your farm to fill it up.")).toBeInTheDocument();
+    await asksForEnergy(fly(), 1);
     r.unmount();
     server({ [START]: () => Response.json({ error: { code: "too_tired", message: "x" } }, { status: 409 }) });
     const r2 = render(<HayThereScreen {...props()} />);

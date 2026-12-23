@@ -12,6 +12,7 @@ import { POND } from "@shared/ponds";
 import { TUNNEL } from "@shared/tunnels";
 import type { FieldSlot, GameDate } from "@shared/types";
 import { openPlace } from "./helpers/nav";
+import { asksForEnergy } from "./helpers/energy";
 
 // Covers docs/ux/action-screens.md and docs/ux/farm.md. docs/design/farming.md's own farming rules are in
 // farming.test.tsx; the cast and swing frames in action-animations.test.tsx.
@@ -145,8 +146,7 @@ describe("GATHER-8, ACT-2, ACT-4, ACT-5, ACT-6: with a better tool", () => {
     activityServer([{ itemId: "diamond-fishing-pole", quantity: 1 }]);
     pond(3);
     await waitFor(() => expect(screen.getByTestId("carry")).toHaveTextContent("Tool: Diamond Fishing pole"));
-    expect(castButton()).toBeDisabled();
-    expect(await screen.findByText("You're out of energy. Sleep at your farm to fill it up.")).toBeInTheDocument();
+    await asksForEnergy(castButton(), 5);
   });
 });
 
@@ -174,14 +174,11 @@ describe("ACT-2: repeatable activity actions", () => {
 });
 
 describe("DS-14: what to do when you can't", () => {
-  it("ACT-6: out of energy: Go to sleep", async () => {
+  it("ACT-6, DS-20: out of energy: Cast and Auto open the pop-up", async () => {
     activityServer([POLE]);
-    const onGo = vi.fn();
-    pond(5, { onGo });
-    expect(await screen.findByText("You're out of energy. Sleep at your farm to fill it up.")).toBeInTheDocument();
-    expect(screen.queryByText(/casts left today/)).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Go to sleep" }));
-    expect(onGo).toHaveBeenCalledWith("sleep");
+    pond(5);
+    await asksForEnergy(castButton(), 10);
+    await asksForEnergy(screen.getByRole("button", { name: "Auto" }), 10);
   });
 
   it("no tool: Visit Gill (and Visit Rocky for a pickaxe)", async () => {

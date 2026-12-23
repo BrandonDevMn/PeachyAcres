@@ -5,6 +5,7 @@ import type { PlayerStats } from "@shared/types";
 import { type CSSProperties, type PointerEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getInventory, startSolitaire, winSolitaire } from "../api";
 import { LOLA } from "../casino";
+import { withEnergy } from "../energy";
 import { GAME_PICTURES, itemIcon } from "../icons";
 import { randomBelow } from "../random";
 import { type CardNo, type From, type Game, type Move, type Table, type To, cardOf, isAllUp, isWon, nextUp, play, saveGame, savedGame, suitOf, tableOf, taken } from "../solitaire";
@@ -250,8 +251,8 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
   const startButton = (label: string) => (
     <button
       type="button"
-      disabled={busy || tired}
-      onClick={() => void start()}
+      disabled={busy}
+      onClick={withEnergy(stats?.energy.current, C.solitaireEnergy, start)}
       className="flex h-16 min-h-11 w-full flex-col items-center justify-center rounded-2xl bg-peach-600 px-6 font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
     >
       <span className="text-xl">{busy ? "Dealing…" : label}</span>
@@ -520,15 +521,14 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
           </button>
           <button
             type="button"
-            disabled={busy || finishing || tired}
-            onClick={() => setAsking(true)}
+            disabled={busy || finishing}
+            onClick={withEnergy(stats?.energy.current, C.solitaireEnergy, () => setAsking(true))}
             className="h-14 rounded-2xl border-2 border-peach-600 bg-white text-lg font-semibold text-peach-600 disabled:border-stone-300 disabled:text-stone-600"
           >
             {busy ? "Dealing…" : "New game"}
           </button>
         </div>
       )}
-      {tired && (!won || paid) && <p className="text-center text-sm font-semibold text-bark/80">A new game costs {C.solitaireEnergy} energy. Sleep at your farm to fill it up.</p>}
       {slow && <DealingPopup />}
       {asking && (
         <ConfirmDialog

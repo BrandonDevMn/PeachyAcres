@@ -4,6 +4,7 @@ import { TOOL_TIERS, tierWord, toolInfo } from "@shared/tools";
 import type { PlayerStats, RecipeView, WorkbenchResponse } from "@shared/types";
 import { useEffect, useRef, useState } from "react";
 import { cookItem, craftItem, getInventory, getKitchen, getWorkbench } from "../api";
+import { withEnergy } from "../energy";
 import { itemIcon, menuIcon } from "../icons";
 import { gainText, toolLine } from "../itemInfo";
 import { known, remember } from "../known";
@@ -151,6 +152,8 @@ function RecipeSheet({ place, recipe, items, energy, fresh, onStats, onItems, on
   const food = foodInfo(recipe.itemId);
   const why = missing(recipe, items, energy);
   const parts = needsOf(recipe);
+  /** Materials only: too little energy opens DS-20's pop-up instead. */
+  const short = missing(recipe, items, Infinity) !== null;
 
   const craft = async () => {
     setStep("crafting");
@@ -199,7 +202,7 @@ function RecipeSheet({ place, recipe, items, energy, fresh, onStats, onItems, on
               <h2 id="recipe-title" role="status" className="font-rounded text-xl font-bold">
                 You made {oneOf(recipe.itemId)}!
               </h2>
-              <button type="button" disabled={why !== null} onClick={() => void craft()} className={primary}>
+              <button type="button" disabled={short} onClick={withEnergy(energy, recipe.energy, craft)} className={primary}>
                 {place.verb} another
               </button>
               {why && <p className="text-sm text-bark/80">You need {why} for another.</p>}
@@ -215,7 +218,7 @@ function RecipeSheet({ place, recipe, items, energy, fresh, onStats, onItems, on
               <Equation needs={parts} energy={recipe.energy} makes={recipe.itemId} have={(id) => have(items, id)} energyNow={energy} />
               {tool && <p className="text-sm text-bark/80">{toolLine(tool)}</p>}
               {food && <p className="text-sm text-bark/80">{isDrink(recipe.itemId) ? "Drinking" : "Eating"} it gives {gainText(food)}</p>}
-              <button type="button" disabled={why !== null || !fresh} onClick={() => void craft()} className={primary}>
+              <button type="button" disabled={short || !fresh} onClick={withEnergy(energy, recipe.energy, craft)} className={primary}>
                 {place.verb} · {recipe.energy} energy
               </button>
               {(refusal ?? why) && <p role="status" className="text-sm text-bark/80">{refusal ?? `You need ${why}.`}</p>}

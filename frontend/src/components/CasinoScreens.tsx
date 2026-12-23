@@ -5,6 +5,7 @@ import type { InventoryItem } from "@shared/items";
 import type { BlackjackHand, Card, PlayerStats, SlotSymbol } from "@shared/types";
 import { dealBlackjack, getBlackjack, moveBlackjack, spinSlots } from "../api";
 import { LOLA, PLAY_ENERGY, PLAY_GOLD, pick } from "../casino";
+import { withEnergy } from "../energy";
 import { itemIcon, menuIcon } from "../icons";
 import type { Page } from "../menus";
 import { RANK_NAME, SUIT, SUIT_NAME } from "./cards";
@@ -26,7 +27,7 @@ const button =
 const C = balance.casino;
 const cost = <span className="text-sm font-normal opacity-90">{peachies(C.playGold)} · {C.playEnergy} energy</span>;
 
-/** Why a play can't start yet, in Lola's words, or null. */
+/** Why a play can't start yet, in Lola's words, or null. Too little energy leaves the button on (DS-20). */
 function blockedBy(gold: number | null, stats: PlayerStats | undefined): string | null {
   if (gold !== null && gold < PLAY_GOLD) return LOLA.broke;
   if (stats && stats.energy.current < PLAY_ENERGY) return LOLA.tired;
@@ -75,6 +76,8 @@ interface PlayProps {
 const REEL_ORDER: readonly SlotSymbol[] = ["strawberry", "peach", "pumpkin", "trout", "egg"];
 const NAMES: Record<SlotSymbol, string> = { strawberry: "Strawberry", peach: "Peach", pumpkin: "Pumpkin", trout: "Trout", egg: "Egg" };
 
+const broke = (gold: number | null) => gold !== null && gold < PLAY_GOLD;
+
 /** Slots: three reels and a Spin button (rule 3). */
 export function SlotsScreen({ gold, stats, onItems, onStats, onToast, onOffline }: PlayProps) {
   const [reels, setReels] = useState<[SlotSymbol, SlotSymbol, SlotSymbol]>(["strawberry", "peach", "pumpkin"]);
@@ -90,7 +93,7 @@ export function SlotsScreen({ gold, stats, onItems, onStats, onToast, onOffline 
   const blocked = blockedBy(gold, stats);
 
   const spin = async () => {
-    if (spinning || blocked) return;
+    if (spinning || broke(gold)) return;
     setSpinning(true);
     setLine(null);
     // The reels tumble through the pictures until the answer and the pause are both in.
@@ -131,7 +134,7 @@ export function SlotsScreen({ gold, stats, onItems, onStats, onToast, onOffline 
           </li>
         ))}
       </ul>
-      <button type="button" onClick={() => void spin()} disabled={spinning || !!blocked} className={button}>
+      <button type="button" onClick={withEnergy(stats?.energy.current, PLAY_ENERGY, spin)} disabled={spinning || broke(gold)} className={button}>
         <span className="text-xl">{spinning ? "Spinning…" : "Spin"}</span>
         {cost}
       </button>
@@ -254,7 +257,7 @@ export function BlackjackScreen({ gold, stats, onItems, onStats, onToast, onOffl
           </button>
         </div>
       ) : (
-        <button type="button" disabled={busy || !!blocked} onClick={() => void run(dealBlackjack)} className={button}>
+        <button type="button" disabled={busy || broke(gold)} onClick={withEnergy(stats?.energy.current, PLAY_ENERGY, () => run(dealBlackjack))} className={button}>
           <span className="text-xl">{hand ? "Deal again" : "Deal"}</span>
           {cost}
         </button>

@@ -28,6 +28,7 @@ import type {
   HarvestResponse,
   SaleResponse, ForageRequest, ForageResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, HayStartResponse, HayLandingRequest, HayLandingResponse, SolitaireStartResponse, SolitaireWinRequest, SolitaireWinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageAt, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView, WorkbenchResponse, WorkbenchBuildResponse, CraftRequest, CraftResponse, MealResponse, SmeltersResponse, SmelterBuildResponse, SmelterLoadRequest, SmelterTakeRequest, SmelterWorkResponse, CreameriesResponse, CreameryBuildResponse, CreameryLoadRequest, CreameryTakeRequest, CreameryWorkResponse } from "@shared/types";
 import { BUILD_HEADER } from "@shared/types";
+import { outOfEnergy } from "./energy";
 import type { Merchant } from "./merchants";
 import { setMyTools } from "./myTools";
 import type { InventoryItem } from "@shared/items";
@@ -81,6 +82,14 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
   if (res.status === 429) {
     window.dispatchEvent(new Event(RATE_LIMITED_EVENT));
     throw new RateLimitedError();
+  }
+  // DS-20: the server knows better than the page how much energy is left.
+  if (init.method === "POST" && res.status === 409 && typeof res.clone === "function") {
+    void res
+      .clone()
+      .json()
+      .then((body: ApiErrorBody) => body?.error?.code === "too_tired" && outOfEnergy())
+      .catch(() => {});
   }
   // docs/design/skills.md: an action that earned XP says so; the game keeps its skills and shows a level-up.
   if (init.method === "POST" && res.ok && typeof res.clone === "function") {

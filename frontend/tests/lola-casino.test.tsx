@@ -7,6 +7,7 @@ import { townTiles } from "./helpers/nav";
 import { BlackjackScreen, SlotsScreen } from "../src/components/CasinoScreens";
 import { LOLA, pick } from "../src/casino";
 import { PAGES, TOWN_BIOS } from "../src/menus";
+import { asksForEnergy } from "./helpers/energy";
 
 // Covers docs/design/casino.md (the app): Lola in town, her page, Slots
 // and Blackjack in her words.
@@ -122,6 +123,7 @@ describe("CASINO-3, CASINO-8: Slots", () => {
     broke.unmount();
     const tired = render(<SlotsScreen {...screenProps(10, 4)} />);
     expect(screen.getByTestId("lola-says")).toHaveTextContent("Rest up—games need 5 energy.");
+    await asksForEnergy(screen.getByRole("button", { name: /Spin/ }), 5);
     tired.unmount();
     for (const [code, said] of [["no_gold", LOLA.broke], ["too_tired", LOLA.tired]] as const) {
       vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: { code, message: "x" } }, { status: 409 })));

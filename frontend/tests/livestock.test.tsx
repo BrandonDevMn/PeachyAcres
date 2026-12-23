@@ -10,6 +10,7 @@ import { ALL_ICONS } from "../src/icons";
 import { DAISY_COWS, DAISY_GRAZER } from "../src/merchants";
 import { plotsOf } from "./helpers/fakePlots";
 import { fakeKennels } from "./helpers/fakeKennels";
+import { asksForEnergy } from "./helpers/energy";
 
 // Covers docs/design/animals.md (browser side). The server decides feeding, rolls and prices.
 
@@ -336,8 +337,9 @@ describe("ANIMALUI-2, ANIMALUI-3, ANIMALUI-4, ANIMALUI-13: the farm-wide buttons
     expect(f.posts).toHaveLength(1);
     cleanup();
     farm({ have: 0 });
-    expect(await screen.findByRole("button", { name: "Milk all · Need 1 more energy" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Fill all troughs · Need 1 more energy" })).toBeDisabled();
+    await asksForEnergy(await screen.findByRole("button", { name: "Milk all · Need 1 more energy" }), 1);
+    await asksForEnergy(screen.getByRole("button", { name: "Fill all troughs · Need 1 more energy" }), 1);
+    await asksForEnergy(screen.getAllByRole("button", { name: "Fill" })[0]!, 1); // one barn's own
     cleanup();
     farm({ pail: false });
     expect(await screen.findByRole("button", { name: "Milk all · Need milk pail" })).toBeDisabled();

@@ -6,8 +6,8 @@ Rule prefix: `HAY` · Numbers: `balance.hayThere` · Code: `frontend/src/hayTher
 
 Lola's fourth game: a hen who would rather not be flying, and a great deal of hay.
 
-- **HAY-1** A run costs `energy` energy and no Peachies, taken when Fly is tapped. Without it, Fly is greyed
-  out and says what to do.
+- **HAY-1** A run costs `energy` energy and no Peachies, taken when Fly is tapped. Without it, a tap on
+  Fly opens "Out of energy" (DS-20).
 - **HAY-2** The hen falls; a tap anywhere on the picture (or Space) flaps her up. The first tap starts the
   flight. Towers of hay come from the right, each with one gap. Touching hay or the ground ends the
   run; the top of the sky only stops her. A tower counts as one bale once she's past it.

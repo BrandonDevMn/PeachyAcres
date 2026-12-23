@@ -7,6 +7,7 @@ import App from "../src/App";
 import WorkbenchScreen, { KitchenScreen } from "../src/components/WorkbenchScreen";
 import { FARM_BANNERS } from "../src/icons";
 import { forgetKnown } from "../src/known";
+import { asksForEnergy } from "./helpers/energy";
 import { openPlace } from "./helpers/nav";
 
 // Covers docs/ux/workbench.md, and docs/design/crafting.md as the page shows it.
@@ -132,6 +133,8 @@ describe("CRAFTUI-2, CRAFTUI-3: the recipes", () => {
     setup({ "oak-wood": 9, stone: 9 }, { energy: 4 });
     await screen.findByRole("list", { name: "Stone tools" });
     expect(card(/Stone Axe/)).toHaveTextContent("Needs 10 energy");
+    await userEvent.click(card(/Stone Axe/));
+    await asksForEnergy(within(screen.getByRole("dialog")).getByRole("button", { name: /^Craft/ }), 10); // DS-20
   });
 });
 

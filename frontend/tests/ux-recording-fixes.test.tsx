@@ -11,6 +11,7 @@ import { dateFromDayCount } from "../src/calendar";
 import { POND } from "@shared/ponds";
 import type { FieldSlot } from "@shared/types";
 import { openPlace, openTab } from "./helpers/nav";
+import { asksForEnergy } from "./helpers/energy";
 
 // Covers docs/ux/design-system.md.
 
@@ -57,17 +58,15 @@ describe("DS-11: toasts at the top", () => {
   });
 });
 
-describe("DS-14, FARMUI-5: watering with no energy", () => {
-  it("Water all and the sheet's Water are greyed out with the line", async () => {
+describe("DS-20, FARMUI-5: watering with no energy", () => {
+  it("Water all and the sheet's Water open the pop-up", async () => {
     gameServer({ energy: 0 });
     render(<FieldScreen date={dateFromDayCount(0)} energy={0} onStats={() => {}} onOffline={() => {}} />);
     await screen.findByRole("list", { name: "Field" });
-    expect(screen.getByRole("button", { name: /Water all/ })).toBeDisabled();
-    expect(screen.getByText("Not enough energy. Sleep to fill it up.")).toBeInTheDocument();
+    await asksForEnergy(screen.getByRole("button", { name: /Water all/ }), 5);
     await userEvent.click(within(screen.getByRole("list", { name: "Field" })).getAllByRole("button")[0]!);
     const sheet = screen.getByRole("dialog");
-    expect(within(sheet).getByRole("button", { name: "Water (5 energy)" })).toBeDisabled();
-    expect(sheet).toHaveTextContent("Not enough energy. Sleep to fill it up.");
+    await asksForEnergy(within(sheet).getByRole("button", { name: "Water (5 energy)" }), 5);
   });
 
   it("with energy, nothing changes", async () => {
@@ -75,7 +74,6 @@ describe("DS-14, FARMUI-5: watering with no energy", () => {
     render(<FieldScreen date={dateFromDayCount(0)} energy={5} onStats={() => {}} onOffline={() => {}} />);
     await screen.findByRole("list", { name: "Field" });
     expect(screen.getByRole("button", { name: /Water all/ })).toBeEnabled();
-    expect(screen.queryByText("Not enough energy. Sleep to fill it up.")).not.toBeInTheDocument();
   });
 });
 
