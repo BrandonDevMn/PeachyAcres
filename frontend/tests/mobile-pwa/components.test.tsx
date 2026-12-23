@@ -4,9 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AppShell from "../../src/components/AppShell";
 import OfflineScreen from "../../src/components/OfflineScreen";
 import RotatePrompt from "../../src/components/RotatePrompt";
-import UpdateBanner from "../../src/components/UpdateBanner";
 
-// docs/tech/frontend.md FE-4, FE-10, FE-13, FE-14.
+// docs/tech/frontend.md FE-4, FE-10, FE-13.
 
 const IPHONE_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
@@ -122,22 +121,5 @@ describe("FE-4: RotatePrompt", () => {
     render(<RotatePrompt />);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     vi.unstubAllGlobals();
-  });
-});
-
-describe("FE-14: UpdateBanner", () => {
-  it("tells the player a new version is ready", () => {
-    render(<UpdateBanner onReload={() => {}} />);
-    expect(screen.getByRole("status")).toHaveTextContent("A new version is ready");
-  });
-
-  it("reloads when tapped, with a button at least 44 x 44 points", async () => {
-    const onReload = vi.fn();
-    render(<UpdateBanner onReload={onReload} />);
-    const button = screen.getByRole("button", { name: "Reload" });
-    expect(button.className).toContain("min-h-11");
-    expect(button.className).toContain("min-w-11");
-    await userEvent.click(button);
-    expect(onReload).toHaveBeenCalledTimes(1);
   });
 });

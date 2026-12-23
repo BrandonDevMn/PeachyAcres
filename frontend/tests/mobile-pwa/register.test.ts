@@ -1,59 +1,21 @@
 import { describe, expect, it, vi } from "vitest";
-import { registerServiceWorker, reloadPage, type NavigatorLike } from "../../src/pwa/register";
+import { type NavigatorLike, registerServiceWorker, reloadPage } from "../../src/pwa/register";
 
-// docs/tech/frontend.md FE-14: the update prompt.
+// docs/tech/frontend.md FE-14: a new version taking over. Looking for one is in updater.test.tsx.
 
-type Listener = () => void;
-
-function fakeWorker(state = "installing") {
-  const listeners: Record<string, Listener> = {};
-  return {
-    state,
-    postMessage: vi.fn(),
-    addEventListener: (type: string, l: Listener) => {
-      listeners[type] = l;
-    },
-    fire(type: string) {
-      listeners[type]?.();
-    },
-  };
-}
-
-function setup(opts: { controller?: boolean; waiting?: ReturnType<typeof fakeWorker> | null } = {}) {
-  const regListeners: Record<string, Listener> = {};
-  const registration = {
-    waiting: opts.waiting ?? null,
-    installing: null as ReturnType<typeof fakeWorker> | null,
-    addEventListener: (type: string, l: Listener) => {
-      regListeners[type] = l;
-    },
-  };
-  const swListeners: Record<string, Listener> = {};
+function setup(controlled = true) {
+  let handover = () => {};
+  const register = vi.fn(async () => ({}));
   const nav: NavigatorLike = {
-    serviceWorker: {
-      controller: opts.controller === false ? null : {},
-      register: vi.fn(async () => registration),
-      addEventListener: (type: string, l: Listener) => {
-        swListeners[type] = l;
-      },
-    },
+    serviceWorker: { controller: controlled ? {} : null, register, addEventListener: (_type, l) => void (handover = l) },
   };
-  const onUpdate = vi.fn();
-  const reload = vi.fn();
-  return { nav, registration, regListeners, swListeners, onUpdate, reload };
+  return { nav, register, reload: vi.fn(), handover: () => handover() };
 }
 
 describe("registerServiceWorker", () => {
   it("does nothing when the browser has no service workers", async () => {
-    const onUpdate = vi.fn();
-    await expect(registerServiceWorker({ onUpdate, nav: {}, reload: vi.fn() })).resolves.toBeUndefined();
-    expect(onUpdate).not.toHaveBeenCalled();
-  });
-
-  it("uses the real browser navigator by default, which has no service worker in the test browser", async () => {
-    const onUpdate = vi.fn();
-    await expect(registerServiceWorker({ onUpdate })).resolves.toBeUndefined();
-    expect(onUpdate).not.toHaveBeenCalled();
+    await expect(registerServiceWorker({ nav: {} })).resolves.toBeUndefined();
+    await expect(registerServiceWorker()).resolves.toBeUndefined(); // the test browser has none
   });
 
   it("reloadPage asks the browser to reload", () => {
@@ -63,83 +25,19 @@ describe("registerServiceWorker", () => {
     noisy.mockRestore();
   });
 
-  it("registers /sw.js", async () => {
+  it("FE-14: registers /sw.js, and reloads once a new version takes over", async () => {
     const s = setup();
-    await registerServiceWorker({ onUpdate: s.onUpdate, nav: s.nav, reload: s.reload });
-    expect(s.nav.serviceWorker?.register).toHaveBeenCalledWith("/sw.js");
-  });
-
-  it("FE-14: offers an update when a new version is already waiting", async () => {
-    const waiting = fakeWorker("installed");
-    const s = setup({ waiting });
-    await registerServiceWorker({ onUpdate: s.onUpdate, nav: s.nav, reload: s.reload });
-
-    expect(s.onUpdate).toHaveBeenCalledTimes(1);
-    s.onUpdate.mock.calls[0]![0]();
-    expect(waiting.postMessage).toHaveBeenCalledWith({ type: "SKIP_WAITING" });
-  });
-
-  it("FE-14: offers an update when a new version finishes installing", async () => {
-    const s = setup();
-    await registerServiceWorker({ onUpdate: s.onUpdate, nav: s.nav, reload: s.reload });
-    const incoming = fakeWorker("installing");
-    s.registration.installing = incoming;
-
-    s.regListeners.updatefound!();
-    expect(s.onUpdate).not.toHaveBeenCalled();
-
-    incoming.state = "installed";
-    incoming.fire("statechange");
-    expect(s.onUpdate).toHaveBeenCalledTimes(1);
-    s.onUpdate.mock.calls[0]![0]();
-    expect(incoming.postMessage).toHaveBeenCalledWith({ type: "SKIP_WAITING" });
-  });
-
-  it("does not offer an update for other state changes", async () => {
-    const s = setup();
-    await registerServiceWorker({ onUpdate: s.onUpdate, nav: s.nav, reload: s.reload });
-    const incoming = fakeWorker("activating");
-    s.registration.installing = incoming;
-    s.regListeners.updatefound!();
-    incoming.fire("statechange");
-    expect(s.onUpdate).not.toHaveBeenCalled();
-  });
-
-  it("does not offer an update on the very first install", async () => {
-    const s = setup({ controller: false });
-    await registerServiceWorker({ onUpdate: s.onUpdate, nav: s.nav, reload: s.reload });
-    const first = fakeWorker("installing");
-    s.registration.installing = first;
-    s.regListeners.updatefound!();
-    first.state = "installed";
-    first.fire("statechange");
-    expect(s.onUpdate).not.toHaveBeenCalled();
-  });
-
-  it("does not offer an update for a waiting worker when nothing is controlled yet", async () => {
-    const s = setup({ controller: false, waiting: fakeWorker("installed") });
-    await registerServiceWorker({ onUpdate: s.onUpdate, nav: s.nav, reload: s.reload });
-    expect(s.onUpdate).not.toHaveBeenCalled();
-  });
-
-  it("ignores an update event with no installing worker", async () => {
-    const s = setup();
-    await registerServiceWorker({ onUpdate: s.onUpdate, nav: s.nav, reload: s.reload });
-    expect(() => s.regListeners.updatefound!()).not.toThrow();
-    expect(s.onUpdate).not.toHaveBeenCalled();
-  });
-
-  it("FE-14: reloads once the new version takes over", async () => {
-    const s = setup();
-    await registerServiceWorker({ onUpdate: s.onUpdate, nav: s.nav, reload: s.reload });
-    s.swListeners.controllerchange!();
+    await registerServiceWorker(s);
+    expect(s.register).toHaveBeenCalledWith("/sw.js");
+    expect(s.reload).not.toHaveBeenCalled();
+    s.handover();
     expect(s.reload).toHaveBeenCalledTimes(1);
   });
 
-  it("does not reload when a worker takes control for the first time", async () => {
-    const s = setup({ controller: false });
-    await registerServiceWorker({ onUpdate: s.onUpdate, nav: s.nav, reload: s.reload });
-    s.swListeners.controllerchange!();
+  it("FE-14: does not reload when a worker takes control for the first time", async () => {
+    const s = setup(false);
+    await registerServiceWorker(s);
+    s.handover();
     expect(s.reload).not.toHaveBeenCalled();
   });
 });

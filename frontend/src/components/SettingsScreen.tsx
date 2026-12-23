@@ -9,14 +9,12 @@ import MenuItemRow from "./MenuItemRow";
 // The Settings content, docs/design/account.md.
 export default function SettingsScreen({
   names,
-  onInfo,
   onFarmers,
   onDeleted,
   onOffline,
 }: {
   /** The farmer and farm being played, for the delete question. */
   names: { farmer: string; farm: string };
-  onInfo: () => void;
   onFarmers: () => void;
   /** How many of the passkey's farmers are left. */
   onDeleted: (left: number) => void;
@@ -52,7 +50,6 @@ export default function SettingsScreen({
     <>
       {/* docs/ux/town-screens.md: About, then Account. */}
       <h2 className="font-rounded text-lg font-bold">About</h2>
-      <MenuItemRow iconSrc={menuIcon("settings")} name="Info" description="Build details" onClick={onInfo} />
       <a
         href={SOURCE_CODE_URL}
         target="_blank"

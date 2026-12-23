@@ -147,13 +147,13 @@ describe("SHELL-6: back buttons in the top bar", () => {
     await atCrossroads();
     await openPlace(/Off the Hook/);
     expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
-    await openPlace("Settings");
-    await userEvent.click(screen.getByRole("button", { name: /Info/ }));
-    const back = within(bar()).getByRole("button", { name: "Back to settings" });
+    await openPlace(/Shelf Help/);
+    await userEvent.click(await screen.findByRole("button", { name: /The seasons/ }));
+    const back = within(bar()).getByRole("button", { name: "Back to Shelf Help" });
     expect(back).toHaveTextContent("‹Back"); // docs/ux/app-shell.md
     expect(back.className).toContain("min-h-11");
     await userEvent.click(back);
-    expect(within(bar()).getByRole("heading", { name: "Settings" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Shelf Help" })).toBeInTheDocument();
     expect(within(bar()).queryByRole("button", { name: /Back to/ })).not.toBeInTheDocument();
   });
 });
@@ -174,8 +174,8 @@ describe("SHELL-9, DS-19: motion and VoiceOver", () => {
 
   it("DS-19: launcher tiles read as where they go; their pictures are decoration", async () => {
     await atCrossroads();
-    await userEvent.click(screen.getByRole("button", { name: "Open farm menu" }));
-    const tile = within(screen.getByRole("dialog", { name: "Farm menu" })).getByRole("button", { name: "Mining" });
+    await userEvent.click(screen.getByRole("button", { name: "Open The Crossroads" }));
+    const tile = within(screen.getByRole("dialog", { name: "The Crossroads" })).getByRole("button", { name: "Mining" });
     expect(tile.querySelector("img")?.getAttribute("alt")).toBe("");
   });
 });

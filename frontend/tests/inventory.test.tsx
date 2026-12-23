@@ -51,7 +51,7 @@ describe("BAG-1: the Bag page", () => {
     await inInventory();
     expect(within(bar()).getByRole("heading", { name: "Bag" })).toBeInTheDocument();
     expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Open farm menu" }));
+    await userEvent.click(screen.getByRole("button", { name: "Open The Crossroads" }));
     const tile = within(screen.getByRole("region", { name: "You" })).getByRole("button", { name: "Bag" });
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-inventory.png");
   });

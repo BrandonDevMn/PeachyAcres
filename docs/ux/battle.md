@@ -26,8 +26,8 @@ scene, playable one-handed.
   answer explains.
 - **BATTLEUI-4** Animations (a short lunge, a flash on a hit, the enemy's frames) play only after
   the server answers; Reduce Motion skips them.
-- **BATTLEUI-5** The end card says "You won!", "You got away!" or "Back to the farm", with the drop,
-  and Continue: back to the place after a win or an escape, to the farm after losing.
+- **BATTLEUI-5** The end card says "You won!", "You got away!" or "Home to rest", with the drop,
+  and Continue: back to the place after a win or an escape, to the Sleep page after losing.
 
 ## Ideas / not now
 

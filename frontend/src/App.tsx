@@ -55,7 +55,7 @@ import { Morning, Night } from "./components/SleepNight";
 import { dateFromDayCount, hudDate } from "./calendar";
 import CharacterScreen from "./components/CharacterScreen";
 import FarmScreen from "./components/FarmScreen";
-import InfoScreen from "./components/InfoScreen";
+import UpdaterScreen from "./components/UpdaterScreen";
 import InventoryGrid from "./components/InventoryGrid";
 import { CharacterCard, FarmCard } from "./components/ProfileCards";
 import TodosScreen from "./components/TodosScreen";
@@ -66,10 +66,9 @@ import OfflineScreen from "./components/OfflineScreen";
 import RotatePrompt from "./components/RotatePrompt";
 import SignInScreen from "./components/SignInScreen";
 import { VisitorContext } from "./components/TownPage";
-import UpdateBanner from "./components/UpdateBanner";
 import { useMediaQuery } from "./hooks/useMediaQuery";
 import { PHONE_QUERY, isStandalone, shouldShowInstallGate } from "./pwa/install";
-import { useServiceWorkerUpdate } from "./pwa/useServiceWorkerUpdate";
+import { registerServiceWorker } from "./pwa/register";
 
 type Status =
   | "checking"
@@ -97,7 +96,10 @@ const banners: Partial<Record<Page, string>> = { ...FARM_BANNERS, ...TOWN_BANNER
 
 export default function App() {
   const isPhone = useMediaQuery(PHONE_QUERY);
-  const applyUpdate = useServiceWorkerUpdate();
+  // FE-14: production builds only.
+  useEffect(() => {
+    if (import.meta.env.PROD) void registerServiceWorker();
+  }, []);
   const gated = shouldShowInstallGate({
     isPhone,
     standalone: isStandalone(),
@@ -107,19 +109,20 @@ export default function App() {
   return (
     <>
       <RotatePrompt />
-      {gated ? <InstallGate /> : <Game applyUpdate={applyUpdate} />}
+      {gated ? <InstallGate /> : <Game />}
     </>
   );
 }
 
 // The game only mounts once the gate is out of the way, so a gated phone asks the server nothing.
-function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
+function Game() {
   const [status, setStatus] = useState<Status>("checking");
   const [attempt, setAttempt] = useState(0);
   const [player, setPlayer] = useState<Character | null>(null);
   const [farm, setFarm] = useState<FarmProfile | null>(null);
-  // docs/design/time.md: sleeping at the farm. The page starts the night cover, then morning shows the new date.
-  const [sleepStep, setSleepStep] = useState<null | "night" | GameDate>(null);
+  // docs/design/time.md: the night's cover, then the Sleep page says good morning with the new date (SLEEPUI-6).
+  const [asleep, setAsleep] = useState(false);
+  const [morning, setMorning] = useState<GameDate | null>(null);
   // docs/ux/sleep.md: the farm as the sleep page opens, for its warnings (every plot, docs/design/farming.md).
   const [sleepField, setSleepField] = useState<FarmCounts | null>(null);
   // docs/design/farming.md: the plot page that's open.
@@ -330,6 +333,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     const place = TILE_OF[next] ?? next;
     // SHELL-18: only what has a tile is a place; deep pages and battles aren't.
     if (player && launcherSections().some((s) => s.tiles.some((t) => t.id === place))) openedPlace(player.userName, place);
+    setMorning(null); // SLEEPUI-6: said once
     setPage(next);
   };
   const jump = (next: Page) => go(next, true);
@@ -370,7 +374,8 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // FARMUI-1: the farm's stats (plots, barns and cows, coops and chickens, dogs), read when the game
   // opens and each time the farm page shows. A failed read leaves that stat out.
   // Todos (TODO-3) reads them again each time it shows too, and its buttons wait for the answers.
-  const readsFarm = page === "farm" || page === "empty-launcher" ? page : null;
+  // So does waking up: a new day (SHELL-10).
+  const readsFarm = page === "farm" || page === "empty-launcher" ? page : morning ? `day-${morning.dayCount}` : null;
   const readOn = useRef<number | null>(null);
   const [farmRead, setFarmRead] = useState(false);
   // Another farmer: whatever is still on its way belongs to the last one.
@@ -383,7 +388,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     const gone = () => farmerNow.current !== farmer;
     const read = ++lastRead.current;
     setFarmRead(false);
-    // SHELL-10: each plot's field and the mailbox too, once a day (waking up goes to the farm page),
+    // SHELL-10: each plot's field and the mailbox too, once a day,
     // so Plots and Mailbox open complete.
     const today = player?.date?.dayCount ?? 0;
     const newDay = readOn.current !== today;
@@ -441,7 +446,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   // docs/ux/sleep.md: a tap on the night ends its wait (the server's answer is still awaited).
   const wake = useRef<(() => void) | null>(null);
   const goToSleep = async () => {
-    setSleepStep("night");
+    setAsleep(true);
     const calm = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     try {
       const night = new Promise<void>((r) => {
@@ -450,9 +455,10 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
       });
       const [woke] = await Promise.all([sleep(), night]);
       setPlayer((p) => (p ? { ...p, stats: woke.stats, date: woke.date } : p));
-      setSleepStep(woke.date);
+      setAsleep(false);
+      setMorning(woke.date);
     } catch (e) {
-      setSleepStep(null);
+      setAsleep(false);
       if (e instanceof InBattleError) {
         // docs/design/combat.md: finish the battle first; the banner leads back to it.
         void getBattle().then(setBattle).catch(goOffline);
@@ -462,10 +468,11 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     }
   };
 
-  /** docs/design/combat.md: where Continue goes. Losing sends you home. */
+  /** docs/design/combat.md: where Continue goes. Losing sends you home to sleep. */
   const afterBattle = (b: Battle) => {
     setBattle(null);
-    go(b.status === "lost" ? "farm" : b.enemy === "rattlebones" ? "tunnel" : b.enemy === "pond-serpent" ? "pond" : "woodland");
+    if (b.status === "lost") openSleep();
+    else go(b.enemy === "rattlebones" ? "tunnel" : b.enemy === "pond-serpent" ? "pond" : "woodland");
   };
 
   // After "Delete this farmer" (ACCOUNT-14): forget them, then ask who's playing, or start from the top later.
@@ -537,7 +544,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
     {
       // TOWN-1: the town's order, then the News Board.
       title: "Town",
-      tiles: TOWN.map((t) => ({ id: t, label: PAGES[t].name, tagline: PAGES[t].tagline, ariaLabel: `${PAGES[t].name}, ${PAGES[t].tagline}`, iconSrc: PAGES[t].iconSrc, onClick: () => jump(t) })),
+      tiles: TOWN.map((t) => ({ id: t, label: t === "news" ? PAGES[t].name : PAGES[t].tagline!, tagline: PAGES[t].tagline, ariaLabel: `${PAGES[t].name}, ${PAGES[t].tagline}`, iconSrc: PAGES[t].iconSrc, onClick: () => jump(t) })),
     },
     {
       title: "Miscellaneous",
@@ -545,6 +552,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         { id: "dice", label: "Dice", iconSrc: menuIcon("dice"), onClick: () => jump("dice") }, // docs/ux/misc.md
         { id: "life-counter", label: "Life Counter", iconSrc: menuIcon("life-counter"), onClick: () => jump("life-counter") }, // docs/ux/misc.md
         { id: "settings", label: "Settings", iconSrc: menuIcon("settings"), onClick: () => jump("settings") },
+        { id: "updater", label: "Updater", iconSrc: menuIcon("updater"), onClick: () => jump("updater") }, // docs/ux/misc.md
         { id: "share", label: "Share", iconSrc: menuIcon("share"), onClick: () => void shareGame(showToast) }, // ACCOUNT-15
         ...(isAdmin ? [{ id: "admin", label: "Admin", iconSrc: menuIcon("admin"), onClick: () => jump("admin") }] : []), // docs/design/admin.md
       ],
@@ -621,7 +629,6 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
   return (
     <VisitorContext.Provider value={player}>
     <AppShell menu={menu} bare={status === "signedOut"} overlay={inMenu ? <Toasts toast={toasts[0] ?? null} onDone={hideToast} /> : undefined}>
-      {applyUpdate && <UpdateBanner onReload={applyUpdate} />}
       {inMenu && status === "online" && battle?.status === "active" && page !== "battle" && (
         // docs/design/combat.md: while a battle is on, every page shows the way back to it first.
         <section data-testid="battle-banner" className="mb-3 flex flex-col items-center gap-3 rounded-2xl bg-card p-4 text-center shadow-sm">
@@ -709,7 +716,9 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         </p>
       ) : (
         <section className="flex flex-col gap-3">
-          {page === "sleep" ? (
+          {page === "sleep" && morning ? (
+            <Morning date={morning} onStart={() => jump("empty-launcher")} />
+          ) : page === "sleep" ? (
             <section aria-labelledby="sleep-page-title" className="flex flex-col items-center gap-4 rounded-2xl bg-card p-5 text-center shadow-sm">
               <div>
                 <h2 id="sleep-page-title" className="font-rounded text-2xl font-bold">Ready for tomorrow?</h2>
@@ -717,7 +726,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                   Your energy and health fill up, and it becomes {hudDate(dateFromDayCount((player?.date?.dayCount ?? 0) + 1))}.
                 </p>
               </div>
-              {sleepNotes(sleepField, player?.date).map((note) => (
+              {sleepNotes(sleepField).map((note) => (
                 <p key={note} data-testid="sleep-note" className="font-semibold text-peach-600">{note}</p>
               ))}
               <button
@@ -813,7 +822,7 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
                   .catch(goOffline);
               }}
               onOffline={goOffline}
-              onGo={go}
+              onGo={(next) => (next === "sleep" ? openSleep() : go(next))}
               onToast={showToast}
               onBattle={(b) => {
                 setBattle(b);
@@ -848,11 +857,11 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
               onToast={showToast}
             />
           ) : page === "settings" ? (
-            <SettingsScreen names={{ farmer: player!.userName, farm: farm?.name ?? "their farm" }} onInfo={() => go("info")} onFarmers={() => go("farmers")} onDeleted={onDeleted} onOffline={goOffline} />
+            <SettingsScreen names={{ farmer: player!.userName, farm: farm?.name ?? "their farm" }} onFarmers={() => go("farmers")} onDeleted={onDeleted} onOffline={goOffline} />
           ) : page === "farmers" ? (
             <FarmerPicker onOffline={goOffline} onStay={() => go("settings")} />
-          ) : page === "info" ? (
-            <InfoScreen />
+          ) : page === "updater" ? (
+            <UpdaterScreen />
           ) : page === "community" ? (
             <CommunityScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
           ) : page === "mailbox" ? (
@@ -1075,21 +1084,17 @@ function Game({ applyUpdate }: { applyUpdate: (() => void) | null }) {
         </section>
       )}
       </div>
-      {sleepStep === "night" && <Night onTap={() => wake.current?.()} />}
-      {sleepStep !== null && typeof sleepStep === "object" && (
-        <Morning date={sleepStep} onStart={() => { setSleepStep(null); jump("farm"); }} />
-      )}
+      {asleep && <Night onTap={() => wake.current?.()} />}
     </AppShell>
     </VisitorContext.Provider>
   );
 }
 
 /** docs/ux/sleep.md: what the sleep page warns about, from the field (nothing if unread). */
-export function sleepNotes(farm: FarmCounts | null, date: GameDate | undefined): string[] {
+export function sleepNotes(farm: FarmCounts | null): string[] {
   if (!farm) return [];
   const notes: string[] = [];
   if (farm.thirsty > 0) notes.push(`${farm.thirsty} ${farm.thirsty === 1 ? "crop still needs" : "crops still need"} water today.`);
-  if (date?.day === 30 && farm.growing > 0) notes.push("Tomorrow is a new season. Crops that aren't ripe will wither.");
   return notes;
 }
 

@@ -138,8 +138,8 @@ describe("DOG-6, SHELL-14: Kennels", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
     await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/v1/me/dogs", expect.anything()));
-    await userEvent.click(screen.getByRole("button", { name: "Open farm menu" }));
-    const tile = within(screen.getByRole("dialog", { name: "Farm menu" })).getByRole("button", { name: "Kennels" });
+    await userEvent.click(screen.getByRole("button", { name: "Open The Crossroads" }));
+    const tile = within(screen.getByRole("dialog", { name: "The Crossroads" })).getByRole("button", { name: "Kennels" });
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-kennels.png");
     await userEvent.click(tile);
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Kennels" })).toBeInTheDocument();

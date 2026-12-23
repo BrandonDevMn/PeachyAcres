@@ -79,8 +79,7 @@ const toPlayer = (r: PlayerRow): AdminPlayer => ({
 });
 
 /**
- * docs/design/admin.md: everything about a player, read with the game's own views and changing nothing (the
- * field is read without clearing withered crops; fieldView leaves them out).
+ * docs/design/admin.md: everything about a player, read with the game's own views and changing nothing.
  */
 async function detailsOf(c: Context<AuthEnv>, id: string): Promise<AdminPlayerDetails | null> {
   const ch = await c.env.DB.prepare("select level, plots, day_count from characters where farm_id = ?").bind(id).first<{ level: number; plots: number; day_count: number }>();
@@ -107,7 +106,7 @@ async function detailsOf(c: Context<AuthEnv>, id: string): Promise<AdminPlayerDe
     level: ch.level,
     levelProgress: levelProgress(levelSum(xp)),
     skills: SKILL_IDS.map((s) => skillView(s, xp[s] ?? 0)),
-    plots: Array.from({ length: ch.plots }, (_, i) => ({ plot: i + 1, slots: fieldView(rows, ch.day_count, month, i + 1) })),
+    plots: Array.from({ length: ch.plots }, (_, i) => ({ plot: i + 1, slots: fieldView(rows, ch.day_count, i + 1) })),
     barns: (barns!.barns as BarnView[]) ?? [],
     coops: (coops!.coops as CoopView[]) ?? [],
     kennels: dogs!.kennels,

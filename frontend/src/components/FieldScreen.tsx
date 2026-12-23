@@ -1,7 +1,7 @@
 import { balance } from "@shared/balance";
 import { useEffect, useState } from "react";
 import { ITEMS, type InventoryItem } from "@shared/items";
-import { type Crop, cropFor, cropNames } from "@shared/crops";
+import { type Crop, WINTURR_ABOUT, cropFor, cropNames } from "@shared/crops";
 import { type OwnedTool, toolInfo, toolsOf } from "@shared/tools";
 import type { FieldSlot, GameDate, Month, PlayerStats } from "@shared/types";
 import { getField, getInventory, harvestSlot, plantSlot, waterSlots } from "../api";
@@ -17,7 +17,7 @@ import type { Toast } from "./Toasts";
 const DAYS = balance.farming.daysToRipen;
 
 // The field on the farm page, docs/design/farming.md, laid out by docs/ux/farm.md. The
-// server decides everything (planting, watering, ripening, withering); this screen shows the 10
+// server decides everything (planting, watering, ripening); this screen shows the 10
 // slots, opens a sheet for the one you tap, and sends what you choose.
 
 /** Watered days before a growing crop shows its bigger plant (docs/design/farming.md). */
@@ -64,7 +64,7 @@ const storedNumber = (plot: number, slot: number) => (plot - 1) * 10 + slot;
 
 /** What a slot says to VoiceOver. Tapping opens its sheet. */
 function slotLabel(slot: FieldSlot, state: SlotState): string {
-  if (state === "frozen") return `Slot ${slot.slot}: frozen`;
+  if (state === "frozen") return `Slot ${slot.slot}: empty, no planting in Winter`;
   if (!slot.crop) return `Slot ${slot.slot}: empty`;
   const name = NAMES[slot.crop];
   if (state === "ripe") return `Slot ${slot.slot}: ${name}, ripe`;
@@ -110,9 +110,9 @@ export function FarmBanner({
       <div className="min-w-0">
         {/* The farm's name is the HUD's title, so the banner leads with the season. */}
         <h2 id={headingId} className="font-rounded text-lg font-bold">
-          {crop ? `${cropNames(month)} grow in ${MONTH_NAMES[month]}` : "Winter: the ground is frozen"}
+          {crop ? `Plant ${cropNames(month)} in ${MONTH_NAMES[month]}` : "Nothing new can be planted in Winter"}
         </h2>
-        <p className="text-sm text-bark/80">{crop ? crop.about : "Nothing grows until Spring."}</p>
+        <p className="text-sm text-bark/80">{crop ? crop.about : WINTURR_ABOUT}</p>
       </div>
       {onEdit && (
         <span aria-hidden="true" data-testid="edit-pencil" className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/80 text-lg">
@@ -238,11 +238,8 @@ export default function FieldScreen({
     run(async () => {
       const answer = await plantSlot(slot.slot, plot, crop.id);
       if (answer.kind === "refused") return answer;
-      // docs/design/farming.md's warning: a crop planted late can't get its 10 days.
-      const left = 30 - ((date?.dayCount ?? 0) % 30);
-      const say = left < 10 ? `Planted! Only ${left} day${left === 1 ? "" : "s"} left this season.` : undefined;
       const { seed } = crop;
-      return { kind: "done", slots: answer.result.slots, items: answer.result.items, say, toast: { icon: itemIcon(seed), text: `−1 ${NAMES[seed]}` } };
+      return { kind: "done", slots: answer.result.slots, items: answer.result.items, toast: { icon: itemIcon(seed), text: `−1 ${NAMES[seed]}` } };
     });
 
   const harvest = (slot: FieldSlot) =>
@@ -362,9 +359,9 @@ export default function FieldScreen({
                 {state === "frozen" ? (
                   <>
                     <h2 id="slot-sheet-title" className="font-rounded text-xl font-bold">
-                      Slot {numbered(openSlot.slot)} is frozen
+                      Slot {numbered(openSlot.slot)} is empty
                     </h2>
-                    <p>The ground is frozen until Spring.</p>
+                    <p>Nothing new can be planted until Spring.</p>
                     <button type="button" onClick={goTo("pond")} className={secondary}>
                       Go fishing
                     </button>

@@ -69,8 +69,8 @@ afterEach(() => vi.unstubAllGlobals());
 
 const bar = () => screen.getByRole("banner");
 const footer = () => screen.getByRole("contentinfo");
-const launcher = () => screen.getByRole("dialog", { name: "Farm menu" });
-const openButton = () => within(footer()).getByRole("button", { name: /farm menu/ });
+const launcher = () => screen.getByRole("dialog", { name: "The Crossroads" });
+const openButton = () => within(footer()).getByRole("button", { name: /The Crossroads/ });
 
 async function atStart(opts: Parameters<typeof server>[0] = {}) {
   server(opts);
@@ -142,11 +142,11 @@ describe("SHELL-4: the footer", () => {
   it("Lv, energy and health on the left, the launcher button, Peachies and the date on the right", async () => {
     await atStart();
     const f = footer();
-    expect(within(f).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Open farm menu"]);
+    expect(within(f).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Open The Crossroads"]);
     const [left, button, right] = Array.from(within(f).getByTestId("stats-row").children);
     expect(within(left as HTMLElement).getByRole("meter", { name: "Energy" })).toHaveTextContent("86/100");
     expect(within(left as HTMLElement).getByRole("meter", { name: "Health" })).toHaveTextContent("10/10");
-    expect(button).toHaveAccessibleName("Open farm menu");
+    expect(button).toHaveAccessibleName("Open The Crossroads");
     expect(button!.querySelector("img")?.getAttribute("src")).toBe("/farm/farm-menu.webp");
     expect(await within(right as HTMLElement).findByTestId("hud-gold")).toHaveTextContent("564");
     expect(within(right as HTMLElement).getByTestId("game-date")).toHaveTextContent("Spring 11");
@@ -193,7 +193,7 @@ describe("SHELL-4: the footer", () => {
     render(<AppShell menu={{ name: "Somewhere", bannerSrc: "/icons/menu-settings.png", player: {}, launcher: [] }}>x</AppShell>);
     expect(within(footer()).queryByRole("meter")).not.toBeInTheDocument();
     expect(within(footer()).queryByTestId("game-date")).not.toBeInTheDocument();
-    expect(within(footer()).getByRole("button", { name: "Open farm menu" })).toBeInTheDocument();
+    expect(within(footer()).getByRole("button", { name: "Open The Crossroads" })).toBeInTheDocument();
   });
 });
 
@@ -203,21 +203,22 @@ describe("SHELL-14: the launcher", () => {
     await userEvent.click(openButton());
     await waitFor(() => expect(within(launcher()).getByRole("region", { name: "Your farm" }).querySelectorAll("button")).toHaveLength(12));
     const l = launcher();
-    expect(within(l).getAllByRole("heading").map((h) => h.textContent)).toEqual(["Farm menu", "You", "Activities", "Your farm", "Town", "Miscellaneous"]);
+    expect(within(l).getAllByRole("heading").map((h) => h.textContent)).toEqual(["The Crossroads", "You", "Activities", "Your farm", "Town", "Miscellaneous"]);
     const tiles = (name: string) => within(within(l).getByRole("region", { name })).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
     expect(tiles("Activities")).toEqual(["Fishing", "Mining", "Foraging"]);
     expect(tiles("Your farm")).toEqual(["Farm", "Plots", "Barns", "Coops", "Kennels", "Workbench", "Kitchen", "Smelters", "Creamery", "Sleep", "Mail", "Calendar"]);
-    expect(tiles("Town")).toEqual(["Off the Hook, Fishmonger", "Rock Bottom, Rocks & jewels", "Seed You Later, Seeds & crops", "Bone to Pick, Monster keepsakes", "All Together Now, Community center", "Nailed It, Carpenter", "The Moo-tique, Farm animals", "The Lucky Peach, Casino", "Join the Club, Guild hall", "Shelf Help, Library", "News Board, Jobs & updates"]);
+    expect(tiles("Town")).toEqual(["Off the Hook, Fishmonger", "Rock Bottom, Rocks & jewels", "Seed You Later, Seeds & crops", "Bone to Pick, Monster hunter", "All Together Now, Community center", "Nailed It, Carpenter", "The Moo-tique, Farm animals", "The Lucky Peach, Casino", "Join the Club, Guild hall", "Shelf Help, Library", "News Board, Jobs & updates"]);
     expect(tiles("You")).toEqual(["Todos", "Bag", "Profile", "Relationships"]);
-    expect(tiles("Miscellaneous")).toEqual(["Dice", "Life Counter", "Settings", "Share"]);
+    expect(tiles("Miscellaneous")).toEqual(["Dice", "Life Counter", "Settings", "Updater", "Share"]);
     expect(within(l).getAllByRole("list")[0]!.className).toContain("grid-cols-4");
   });
 
-  it("TOWN-1: a Town tile shows only the place's name, and is read with what it is", async () => {
+  it("TOWN-1, SHELL-14: a Town tile shows what the place is, and is read with its name; the News Board keeps its own", async () => {
     await atStart();
     await userEvent.click(openButton());
     const tile = within(launcher()).getByRole("button", { name: "Nailed It, Carpenter" });
-    expect([...tile.querySelectorAll("span")].map((s) => s.textContent)).toEqual(["Nailed It"]);
+    expect(tile).toHaveTextContent(/^Carpenter$/);
+    expect([...within(launcher()).getByRole("region", { name: "Town" }).querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Fishmonger", "Rocks & jewels", "Seeds & crops", "Monster hunter", "Community center", "Carpenter", "Farm animals", "Casino", "Guild hall", "Library", "News Board"]);
   });
 
   it("tiles' pictures: this season's places, the farm, the storefronts, Todos", async () => {
@@ -235,14 +236,14 @@ describe("SHELL-14: the launcher", () => {
 
   it("the button opens and closes it; a tile goes there and closes it", async () => {
     await atStart();
-    expect(screen.queryByRole("dialog", { name: "Farm menu" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "The Crossroads" })).not.toBeInTheDocument();
     await userEvent.click(openButton());
-    expect(openButton()).toHaveAccessibleName("Close farm menu");
+    expect(openButton()).toHaveAccessibleName("Close The Crossroads");
     expect(openButton()).toHaveAttribute("aria-expanded", "true");
     await userEvent.click(openButton());
-    expect(screen.queryByRole("dialog", { name: "Farm menu" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "The Crossroads" })).not.toBeInTheDocument();
     await openPlace("Mining");
-    expect(screen.queryByRole("dialog", { name: "Farm menu" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "The Crossroads" })).not.toBeInTheDocument();
     expect(within(bar()).getByRole("heading", { name: "Sproutstone Tunnel" })).toBeInTheDocument();
   });
 
@@ -252,7 +253,7 @@ describe("SHELL-14: the launcher", () => {
     await userEvent.keyboard("a");
     expect(launcher()).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
-    expect(screen.queryByRole("dialog", { name: "Farm menu" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "The Crossroads" })).not.toBeInTheDocument();
   });
 
   it.each([
@@ -320,7 +321,7 @@ describe("SHELL-14: the launcher", () => {
     await userEvent.click(openButton());
     expect(screen.getByTestId("menu-arrow")).toBeInTheDocument();
     await userEvent.click(screen.getByTestId("menu-backdrop"));
-    expect(screen.queryByRole("dialog", { name: "Farm menu" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "The Crossroads" })).not.toBeInTheDocument();
   });
 
   it("dragging its top far enough down closes it; a short drag, or one cut off, springs back", async () => {
@@ -338,7 +339,7 @@ describe("SHELL-14: the launcher", () => {
     pull(DRAG_CLOSES + 50, "pointerCancel");
     expect(launcher()).toBeInTheDocument();
     pull(DRAG_CLOSES + 10, "pointerUp");
-    expect(screen.queryByRole("dialog", { name: "Farm menu" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "The Crossroads" })).not.toBeInTheDocument();
   });
 
   it("SHELL-17: when it can't find out, the tiles show; with none after all, those pages say so", async () => {
@@ -385,7 +386,7 @@ describe("SHELL-1, SHELL-6: only deep pages have a parent", () => {
     expect(PAGES.blackjack.parent).toBe("lola");
     expect(PAGES["admin-player"].parent).toBe("admin");
     expect(PAGES["admin-log"].parent).toBe("admin");
-    expect(PAGES.info.parent).toBe("settings");
+    expect(PAGES.farmers.parent).toBe("settings");
   });
 
   it("Barn content stays on the consolidated Barns page", async () => {
@@ -600,10 +601,10 @@ describe("SHELL-18: Recent", () => {
   });
 });
 
-describe("SHELL-19: searching the Farm menu", () => {
+describe("SHELL-19: searching The Crossroads", () => {
   const found = () => within(within(launcher()).getByRole("region", { name: "Found" })).queryAllByRole("button").map((b) => b.getAttribute("aria-label"));
   const look = async (words: string) => {
-    const box = within(launcher()).getByRole("textbox", { name: "Search the Farm menu" });
+    const box = within(launcher()).getByRole("textbox", { name: "Search The Crossroads" });
     await userEvent.clear(box);
     await userEvent.type(box, words);
   };
@@ -632,7 +633,7 @@ describe("SHELL-19: searching the Farm menu", () => {
     await userEvent.click(within(launcher()).getByRole("button", { name: "Search" }));
     await look("bag");
     await userEvent.click(within(launcher()).getByRole("button", { name: "Stop searching" }));
-    expect(within(launcher()).getByRole("heading", { name: "Farm menu" })).toBeInTheDocument();
+    expect(within(launcher()).getByRole("heading", { name: "The Crossroads" })).toBeInTheDocument();
     await userEvent.click(within(launcher()).getByRole("button", { name: "Search" }));
     await look("bag");
     await userEvent.click(openButton());

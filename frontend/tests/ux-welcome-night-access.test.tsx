@@ -83,16 +83,14 @@ describe("AC-2: setup", () => {
 const growing = (slot: number, over: Partial<FieldSlot> = {}): FieldSlot => ({ slot, crop: "strawberry", wateredDays: 3, wateredToday: false, ripe: false, ...over });
 
 describe("SLEEPUI-1: before you sleep", () => {
-  it("the water line and, on day 30 only, the wither warning", () => {
-    const day = (d: number) => dateFromDayCount(d - 1);
-    expect(sleepNotes(null, day(5))).toEqual([]);
-    expect(sleepNotes(countsOf([growing(1, { wateredToday: true })]), day(5))).toEqual([]);
-    expect(sleepNotes(countsOf([growing(1), growing(2), growing(3, { ripe: true })]), day(5))).toEqual(["2 crops still need water today."]);
-    expect(sleepNotes(countsOf([growing(1)]), day(30))).toEqual([
+  it("the water line, and nothing about the season (FARM-9)", () => {
+    expect(sleepNotes(null)).toEqual([]);
+    expect(sleepNotes(countsOf([growing(1, { wateredToday: true })]))).toEqual([]);
+    expect(sleepNotes(countsOf([growing(1), growing(2), growing(3, { ripe: true })]))).toEqual(["2 crops still need water today."]);
+    expect(sleepNotes(countsOf([growing(1)]))).toEqual([
       "1 crop still needs water today.",
-      "Tomorrow is a new season. Crops that aren't ripe will wither.",
     ]);
-    expect(sleepNotes(countsOf([growing(1, { ripe: true })]), day(30))).toEqual([]);
+    expect(sleepNotes(countsOf([growing(1, { ripe: true })]))).toEqual([]);
   });
 
   it("show on the sleep page", async () => {
@@ -101,7 +99,6 @@ describe("SLEEPUI-1: before you sleep", () => {
     await openPlace("Sleep");
     await waitFor(() => expect(screen.getAllByTestId("sleep-note").map((n) => n.textContent)).toEqual([
       "1 crop still needs water today.",
-      "Tomorrow is a new season. Crops that aren't ripe will wither.",
     ]));
   });
 });
@@ -171,20 +168,20 @@ describe("SLEEPUI-3: the morning", () => {
     const news = screen.getByTestId("new-season");
     expect(news).toHaveTextContent("A new season: Summer!");
     expect(news).toHaveTextContent("Open now: Sizzlewater Pond, Sizzlepeak Tunnel and Sizzleleaf Forest"); // the woodland: docs/design/gathering.md
-    expect(news).toHaveTextContent("Peaches, Coffee Beans and Thistles grow this season.");
+    expect(news).toHaveTextContent("You can plant Peaches, Coffee Beans and Thistles this season.");
     expect(news).not.toHaveTextContent("A new year");
     expect(news.querySelector("img")?.getAttribute("src")).toBe("/icons/month-soomer.png");
   });
 
-  it("Winter is frozen; Spring of a new year says so too", () => {
+  it("Winter has no planting; Spring of a new year says so too", () => {
     const { unmount } = render(<Morning date={dateFromDayCount(90)} onStart={() => {}} />);
-    expect(screen.getByTestId("new-season")).toHaveTextContent("The ground is frozen this season.");
+    expect(screen.getByTestId("new-season")).toHaveTextContent("Nothing new can be planted this season. What's already growing keeps growing.");
     unmount();
     render(<Morning date={dateFromDayCount(120)} onStart={() => {}} />);
     const news = screen.getByTestId("new-season");
     expect(news).toHaveTextContent("A new year: Year 2!");
     expect(news).toHaveTextContent("A new season: Spring!");
-    expect(news).toHaveTextContent("Strawberries, Coffee Beans and Thistles grow this season.");
+    expect(news).toHaveTextContent("You can plant Strawberries, Coffee Beans and Thistles this season.");
   });
 });
 

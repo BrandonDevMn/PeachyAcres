@@ -99,7 +99,7 @@ describe("SHELL-14, GATHER-1: the Go fishing tile", () => {
   it("is first in Activities, with this season's pond picture, and opens it with no Back", async () => {
     fakeServer();
     await atCrossroads();
-    await userEvent.click(screen.getByRole("button", { name: "Open farm menu" }));
+    await userEvent.click(screen.getByRole("button", { name: "Open The Crossroads" }));
     const tile = within(screen.getByRole("region", { name: "Activities" })).getAllByRole("button")[0]!;
     expect(tile).toHaveAccessibleName("Fishing");
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-puddlewick-pond.png");

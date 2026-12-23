@@ -68,9 +68,10 @@ worker, talking to the server, build stamps, and the test gotchas. How screens l
   (single-page fallback); kept as the stylesheet, it leaves the game unstyled on every open.
 - **FE-13** Game state is never cached or played offline. With no connection the app shows
   "Can't reach the farm" with a Try again button.
-- **FE-14** When a new version is waiting, an update banner says "A new version is ready." with a
-  Reload button; Reload tells the waiting worker to take over and reloads once it has. The very
-  first install never offers an update.
+- **FE-14** The game never offers an update by itself. A new version is loaded when the game is closed and opened again
+  (pages are network first, FE-12), or by the Updater (MISC-7), which downloads the new worker, tells it to take over and
+  reloads once it has. The very first install never reloads.
+  *Why no banner:* the user's choice (2026-12-23). FE-16 still covers a page too old to work.
 
 ## Talking to the server (`src/api.ts`)
 
@@ -88,7 +89,7 @@ worker, talking to the server, build stamps, and the test gotchas. How screens l
 - **FE-19** Cloudflare's build writes the time and commit (`WORKERS_CI_COMMIT_SHA`) into
   `backend/src/shared/build-info.ts` (`scripts/write-build-info.mjs`) before building, so page
   and server carry the same stamp; local builds leave it alone and show "Development build". The
-  Info page shows both stamps; when they differ, the phone runs an old cached page.
+  Updater shows both stamps; when they differ, the phone runs an old cached page.
   *Why not version numbers:* a hand-bumped "v0.14" was easy to forget; the stamp is automatic.
 - **FE-20** The service worker's icon cache is named after the commit (`peachy-icons-<commit>`),
   via a Vite `define` (`__ICON_CACHE__`), not an import.

@@ -147,12 +147,12 @@ describe("FARM-3, FARM-4: farming in a bought plot", () => {
     expect((await call(app, "POST", "/api/v1/me/field/harvests", cookie, { slot: 1, plot: 1.5 })).status).toBe(400);
   });
 
-  it("crops of another season wither in every plot", async () => {
+  it("FARM-9: crops of another season keep growing in every plot", async () => {
     const { cookie, farmId } = await farmer({ gold: 250 }, 30); // Summer
     await buy(cookie, 2);
     await env.DB.prepare("insert into plot_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 15, 'strawberry', 0, 2, 3)").bind(farmId).run();
-    expect((await json(await call(app, "GET", "/api/v1/me/plots", cookie))).plots[1]).toMatchObject({ plot: 2, growing: 0, empty: 10 });
-    expect((await env.DB.prepare("select count(*) as n from plot_slots where farm_id = ?").bind(farmId).first<{ n: number }>())!.n).toBe(0);
+    expect((await json(await call(app, "GET", "/api/v1/me/plots", cookie))).plots[1]).toMatchObject({ plot: 2, growing: 1, thirsty: 1, empty: 9 });
+    expect((await env.DB.prepare("select count(*) as n from plot_slots where farm_id = ?").bind(farmId).first<{ n: number }>())!.n).toBe(1);
   });
 
   it("deleting the account removes bought plots' crops", async () => {

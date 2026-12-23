@@ -97,7 +97,7 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
     setList((now) => now && remember("plots", { ...now, plots: now.plots.map((p) => (p.plot === plot ? { plot, ...countsOf(slots) } : p)) }));
 
   const actions: Array<{ kind: Bulk; label: string; disabled: boolean }> = [
-    { kind: "plant", label: crops.length === 0 ? "Plant all · Ground frozen" : empty === 0 ? "Plant all · No empty slots" : seeds === 0 ? "Plant all · No seeds" : `Plant all · ${empty} empty slot${empty === 1 ? "" : "s"}`, disabled: locked || !canPlant },
+    { kind: "plant", label: crops.length === 0 ? "Plant all · Not in Winter" : empty === 0 ? "Plant all · No empty slots" : seeds === 0 ? "Plant all · No seeds" : `Plant all · ${empty} empty slot${empty === 1 ? "" : "s"}`, disabled: locked || !canPlant },
     { kind: "water", label: thirsty === 0 ? "Water all · Nothing thirsty" : !can ? `Water all · ${noCan}` : canWater === 0 ? `Water all · Need ${each - energy} more energy` : `Water all · ${of(canWater, thirsty)} crops · ${canWater * each} energy`, disabled: locked || canWater === 0 },
     { kind: "harvest", label: ripe === 0 ? "Harvest all · Nothing ready" : !can ? `Harvest all · ${noCan}` : canHarvest === 0 ? `Harvest all · Need ${HARVEST_ENERGY - energy} more energy` : `Harvest all · ${of(canHarvest, ripe)} crops · ${canHarvest * HARVEST_ENERGY} energy`, disabled: locked || canHarvest === 0 },
   ];

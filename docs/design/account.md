@@ -1,13 +1,13 @@
 # Account
 
 Rule prefix: `ACCOUNT` · Code: `frontend/src/components/SignInScreen.tsx`, `ProfileCards.tsx`,
-`SettingsScreen.tsx`, `FarmerPicker.tsx`, `InfoScreen.tsx`, `frontend/src/share.ts`, `backend/src/routes/account.ts`, `routes/farmers.ts`,
+`SettingsScreen.tsx`, `FarmerPicker.tsx`, `frontend/src/share.ts`, `backend/src/routes/account.ts`, `routes/farmers.ts`,
 `routes/character.ts` · Server side of sign-in: [tech/backend.md](../tech/backend.md) (BE-19 to
 BE-23) · Screens: [ux/onboarding.md](../ux/onboarding.md)
 
 A passkey holds up to `balance.account.maxFarmers` farmers, like profiles, each with their own farm: no
 email, no password, nothing personal. From Profile and Settings players change their name and
-picture, switch farmers, log out, see build details, delete a farmer, and share the game.
+picture, switch farmers, log out, delete a farmer, and share the game.
 
 ## Signing in
 
@@ -35,13 +35,11 @@ picture, switch farmers, log out, see build details, delete a farmer, and share 
 
 ## Settings
 
-- **ACCOUNT-9** Settings has an "About" section (Info: "Build details"; Source code: "See how the
-  game is made"), two rows of the same size, and an "Account" section: Switch farmer ("Play another,
+- **ACCOUNT-9** Settings has an "About" section (Source code: "See how the
+  game is made") and an "Account" section: Switch farmer ("Play another,
   or start a new one"), "Log out", and, with a gap above it, "Delete this farmer" with "Erases this
   farmer, their farm and backpack. Your other farmers stay." under it.
-- **ACCOUNT-10** Info shows the build stamps of the game (frontend) and the server (backend), as
-  "Dec 18, 2026, 3:42 PM · 6ead015" in the phone's timezone, "Development build" for a local
-  build, or "unknown" when the server can't be reached (FE-19).
+(ACCOUNT-10 is retired: the Info page. The Updater has the build stamps, MISC-6.)
 - **ACCOUNT-11** Source code links to https://github.com/BrandonDevMn/PeachyAcres and opens outside
   the game (in the installed iPhone app, iOS's Safari panel).
 

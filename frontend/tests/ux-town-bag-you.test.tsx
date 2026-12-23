@@ -233,14 +233,14 @@ describe("BAG-3: categories", () => {
       cheese: ["Food", "Made in your creamery"],
       yogurt: ["Food", "Made in your creamery"],
       "thistle-seeds": ["Seeds", "Petunia sells these in Spring, Summer and Fall"],
-      thistle: ["Crops", "Grows in Spring, Summer and Fall"],
+      thistle: ["Crops", "Plant in Spring, Summer and Fall"],
       "peach-seeds": ["Seeds", "Petunia sells these in Summer"],
       "pumpkin-seeds": ["Seeds", "Petunia sells these in Fall"],
       "coffee-seeds": ["Seeds", "Petunia sells these in Spring, Summer and Fall"],
-      strawberry: ["Crops", "Grows in Spring"],
-      peach: ["Crops", "Grows in Summer"],
-      pumpkin: ["Crops", "Grows in Fall"],
-      "coffee-beans": ["Crops", "Grows in Spring, Summer and Fall"],
+      strawberry: ["Crops", "Plant in Spring"],
+      peach: ["Crops", "Plant in Summer"],
+      pumpkin: ["Crops", "Plant in Fall"],
+      "coffee-beans": ["Crops", "Plant in Spring, Summer and Fall"],
     });
     expect([buyerOf("trout"), buyerOf("stone"), buyerOf("peach"), buyerOf("pickaxe"), buyerOf("peach-seeds")]).toEqual(["gill", "rocky", "petunia", null, null]);
     expect([buyerOf("oak-wood"), buyerOf("royal-acorn"), buyerOf("axe")]).toEqual(["walter", "walter", null]);
@@ -313,7 +313,7 @@ describe("BAG-6, BAG-7: you", () => {
   });
 
   it("ACCOUNT-9: Settings: About, then Account with the delete line", () => {
-    render(<SettingsScreen names={{ farmer: "Wren", farm: "farmton" }} onFarmers={() => {}} onInfo={() => {}} onDeleted={() => {}} onOffline={() => {}} />);
+    render(<SettingsScreen names={{ farmer: "Wren", farm: "farmton" }} onFarmers={() => {}} onDeleted={() => {}} onOffline={() => {}} />);
     expect(screen.getAllByRole("heading").map((h) => h.textContent)).toEqual(["About", "Account"]);
     expect(screen.getByRole("button", { name: "Delete this farmer" })).toHaveAccessibleDescription("Erases this farmer, their farm and backpack. Your other farmers stay.");
   });

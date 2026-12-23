@@ -50,8 +50,8 @@ describe("PLAYER-8, FARMUI-8: your farm's card on the Farm page", () => {
     const sent = fetch.mock.calls.filter(([, init]) => init?.method === "PATCH").map(([, init]) => JSON.parse(String(init!.body)));
     expect(sent).toEqual([{ name: "Bramble Farm", iconId: "swamp-hut" }, { name: "Cloud Nine", iconId: "swamp-hut" }]);
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Cloud Nine" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Open farm menu" }));
-    const farmTile = within(screen.getByRole("dialog", { name: "Farm menu" })).getAllByRole("button", { name: "Farm" }).at(-1)!;
+    await userEvent.click(screen.getByRole("button", { name: "Open The Crossroads" }));
+    const farmTile = within(screen.getByRole("dialog", { name: "The Crossroads" })).getAllByRole("button", { name: "Farm" }).at(-1)!;
     expect(farmTile.querySelector("img")?.getAttribute("src")).toBe("/icons/farm-swamp-hut.png");
   });
 

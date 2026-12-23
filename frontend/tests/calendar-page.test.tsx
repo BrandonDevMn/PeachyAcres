@@ -40,7 +40,7 @@ describe("CAL-3, FARM-7: when a crop will be ripe", () => {
   });
 
   it("groups by crop and day, across empty slots", () => {
-    const { events } = comingUp(fall(9), [slot({ crop: null }), slot({ wateredDays: 7 }), slot({ wateredDays: 7 }), slot({ wateredDays: 10, ripe: true })], []);
+    const events = comingUp(fall(9), [slot({ crop: null }), slot({ wateredDays: 7 }), slot({ wateredDays: 7 }), slot({ wateredDays: 10, ripe: true })], []);
     expect(events.filter((e) => e.kind === "ripe").map((e) => [e.dayCount, e.text])).toEqual([
       [68, "Pumpkin ×1 ready to harvest"],
       [71, "Pumpkin ×2 ripe"],
@@ -48,20 +48,15 @@ describe("CAL-3, FARM-7: when a crop will be ripe", () => {
   });
 });
 
-describe("CAL-4, FARM-9: too late to ripen", () => {
-  it("the last chance is a tenth watering on day 30; after that it says so instead of a day", () => {
-    const inTime = comingUp(fall(21), [slot()], []);
-    expect(inTime.tooLate).toEqual([]);
-    expect(inTime.events.find((e) => e.kind === "ripe")!.dayCount).toBe(90); // Winter 1
-    const late = comingUp(fall(22), [slot(), slot()], []);
-    expect(late.tooLate).toEqual(["Pumpkin ×2 won't ripen before Winter, even watered every day."]);
-    expect(late.events.some((e) => e.kind === "ripe")).toBe(false);
+describe("CAL-3, FARM-9: a crop that ripens after the season ends", () => {
+  it("is listed with its date, like any other", () => {
+    expect(comingUp(fall(29), [slot(), slot()], []).filter((e) => e.kind === "ripe").map((e) => [e.dayCount, e.text])).toEqual([[98, "Pumpkin ×2 ripe"]]); // Winter 9
   });
 });
 
 describe("CAL-5, CAL-7: jobs and the season", () => {
   it("a job is on its last day, the season on day 30, and nothing about blessings", () => {
-    const { events } = comingUp(fall(9), [], [job(), job({ daysLeft: 1 })]);
+    const events = comingUp(fall(9), [], [job(), job({ daysLeft: 1 })]);
     expect(events.map((e) => [e.kind, e.dayCount])).toEqual([["job", 68], ["job", 70], ["season", 89]]);
     expect(events[1]!.text).toBe("Last day for Gill Netter's job: 10 Trout");
     expect(events[2]!.text).toBe("Last day of Fall. Tomorrow is Winter: new places open and stages start again.");
@@ -85,14 +80,14 @@ describe("CAL-1, CAL-2, CAL-6: the page", () => {
     expect(screen.getByText("Ripe days count on watering every day, today too.")).toBeInTheDocument();
   });
 
-  it("opens with what it last knew, then warns about crops that won't make it", async () => {
+  it("opens with what it last knew, with crops that ripen next season", async () => {
     server([slot({ wateredDays: 1 })], []);
     const first = render(<CalendarScreen date={fall(29)} onOffline={() => {}} />);
-    expect(await screen.findByTestId("too-late")).toHaveTextContent("Pumpkin ×1 won't ripen before Winter"); // Plot 2's makes it, on Winter 1
+    await screen.findByText(/^Winter 8/);
     expect(within(screen.getByRole("region", { name: "Coming up" })).getAllByRole("listitem")[0]).toHaveTextContent("Tomorrow");
     first.unmount();
     render(<CalendarScreen date={fall(29)} onOffline={() => {}} />);
-    expect(screen.getByTestId("too-late")).toBeInTheDocument(); // at once, before any answer
+    expect(screen.getByText(/^Winter 8/)).toBeInTheDocument(); // at once, before any answer
   });
 
   it("a failed read goes offline", async () => {

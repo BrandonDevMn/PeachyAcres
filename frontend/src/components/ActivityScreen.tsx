@@ -20,6 +20,9 @@ export const MOTION_MS = 4 * FRAME_MS;
 export const CALM_MS = 300;
 
 const REACTION_MS = 700;
+/** ACT-15: the pause before Auto's next go; longer with Reduce Motion, whose goes are short, to stay under the request limit (BE-15). */
+export const AUTO_GAP_MS = 250;
+export const CALM_AUTO_GAP_MS = 900;
 const NAMES: Record<string, string> = Object.fromEntries(ITEMS.map((i) => [i.id, i.name]));
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 const prefersCalm = () =>
@@ -77,6 +80,7 @@ export default function ActivityScreen({
 }) {
   const [items, setItems] = useState<InventoryItem[] | null>(known);
   const [moving, setMoving] = useState(false);
+  const [auto, setAuto] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle");
   const [frame, setFrame] = useState(0);
   const [shown, setShown] = useState<Shown>(null);
@@ -133,6 +137,8 @@ export default function ActivityScreen({
   const energy = stats?.energy.current ?? 0;
   const blocked = hasTool === false ? "tool" : hasTool && !used ? "pick" : energy < tool.energyPerGo ? "energy" : null;
   const disabled = moving || hasTool === null || blocked !== null;
+  /** ACT-15: Auto shows as working between goes too, so nothing flickers. */
+  const working = moving || auto;
 
   const react = async (next: "success" | "failure") => {
     setPhase(next);
@@ -179,11 +185,13 @@ export default function ActivityScreen({
         }
       } else if (answer.kind === "battle") {
         onStats(answer.stats);
+        setAuto(false);
         setMoving(false);
         setPhase("idle");
         onBattle?.(answer.battle);
         return;
       } else {
+        setAuto(false);
         setShown({ refused: answer.message });
         setPhase("failure");
         onRefresh();
@@ -195,6 +203,19 @@ export default function ActivityScreen({
       if (alive.current) onOffline();
     }
   };
+
+  // ACT-15: while Auto is on, the next go starts by itself, until something stops one.
+  const next = useRef(go);
+  next.current = go;
+  useEffect(() => {
+    if (!auto || moving || hasTool === null) return;
+    if (blocked) {
+      setAuto(false);
+      return;
+    }
+    const timer = window.setTimeout(() => void next.current(), prefersCalm() ? CALM_AUTO_GAP_MS : AUTO_GAP_MS);
+    return () => window.clearTimeout(timer);
+  }, [auto, moving, hasTool, blocked]);
 
   const finds = shown && "finds" in shown ? shown.finds : undefined;
   const spriteStyle = {
@@ -228,7 +249,7 @@ export default function ActivityScreen({
       {stage && (
         // STAGE-5, ACT-11: the stage and the way to the next one, between back and forward.
         <section data-testid="stage-line" aria-label="Stage" className="flex items-center gap-2 rounded-xl bg-card p-2 shadow-sm ring-1 ring-bark/10">
-          <button type="button" aria-label="Back a stage" disabled={moving || stageIndex(stage) === 0} onClick={() => turn(-1)} className={arrow}>
+          <button type="button" aria-label="Back a stage" disabled={working || stageIndex(stage) === 0} onClick={() => turn(-1)} className={arrow}>
             <span aria-hidden="true">‹</span>
           </button>
           <div className="min-w-0 flex-1">
@@ -252,7 +273,7 @@ export default function ActivityScreen({
               <div className="h-full rounded-full bg-peach-600 transition-[width]" style={{ width: `${(stage.catches / stage.needed) * 100}%` }} />
             </div>
           </div>
-          <button type="button" aria-label="Forward a stage" disabled={moving || !cleared} onClick={() => turn(1)} className={arrow}>
+          <button type="button" aria-label="Forward a stage" disabled={working || !cleared} onClick={() => turn(1)} className={arrow}>
             <span aria-hidden="true">›</span>
           </button>
         </section>
@@ -283,16 +304,29 @@ export default function ActivityScreen({
           </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-2" aria-label="Activity actions">
+      <div className="flex gap-2" aria-label="Activity actions">
         <button
           type="button"
           onClick={() => void go()}
-          disabled={disabled}
+          disabled={disabled || auto}
           aria-describedby={blocked && !moving ? "act-blocked" : undefined}
-          className="col-span-2 flex min-h-16 flex-col items-center justify-center rounded-2xl bg-peach-600 px-4 font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
+          className="flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center rounded-2xl bg-peach-600 px-4 font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
         >
-          <span className="text-lg">{moving ? activity.busy : activity.button}</span>
+          <span className="text-lg">{working ? activity.busy : activity.button}</span>
           <span className="text-sm font-normal opacity-90">{tool.energyPerGo} energy{chance !== null && ` · ${chance}% chance`}</span>
+        </button>
+        {/* ACT-15: a go after another until it's tapped again or can't. */}
+        <button
+          type="button"
+          aria-pressed={auto}
+          onClick={() => setAuto((on) => !on)}
+          disabled={!auto && (hasTool === null || blocked !== null)}
+          className={`flex min-h-16 w-20 shrink-0 flex-col items-center justify-center rounded-2xl border-2 font-semibold shadow-sm disabled:border-stone-300 disabled:bg-stone-300 disabled:text-stone-600 ${auto ? "border-orchard bg-orchard text-white" : "border-peach-600 bg-card text-peach-600"}`}
+        >
+          <svg data-testid="auto-arrows" aria-hidden="true" viewBox="0 0 24 24" width={24} height={24} fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className={auto ? "auto-turn" : ""}>
+            <path d="M20 11a8 8 0 0 0-14.5-3.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15M20 20v-5h-5" />
+          </svg>
+          <span>Auto</span>
         </button>
       </div>
 
@@ -326,7 +360,7 @@ export default function ActivityScreen({
 
       {shown && "refused" in shown && <p role="status" className="text-center text-sm font-semibold text-bark/80">{shown.refused}</p>}
 
-      {blocked && !moving && !(shown && "refused" in shown) && (
+      {blocked && !working && !(shown && "refused" in shown) && (
         <div className="flex flex-col items-center gap-2 text-center">
           <p id="act-blocked" className="text-sm text-bark/80">
             {blocked === "tool" ? activity.noTool : blocked === "pick" ? pickOne(activity.tool) : activity.tooTired}
@@ -339,10 +373,10 @@ export default function ActivityScreen({
           {onGo && blocked !== "pick" && (
             <button
               type="button"
-              onClick={() => onGo(blocked === "tool" ? activity.giver.page : "farm")}
+              onClick={() => onGo(blocked === "tool" ? activity.giver.page : "sleep")}
               className="min-h-11 min-w-11 rounded-xl border-2 border-peach-600 px-5 font-semibold text-peach-600"
             >
-              {blocked === "tool" ? activity.giver.label : "Go to your farm"}
+              {blocked === "tool" ? activity.giver.label : "Go to sleep"}
             </button>
           )}
         </div>

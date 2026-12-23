@@ -128,7 +128,7 @@ export function originOf(bagId: BagItemId): string {
   const seed = CROPS.find((c) => c.seed === id);
   if (seed) return `Petunia sells these in ${months(seed)}`;
   const crop = CROPS.find((c) => c.id === id)!;
-  return `Grows in ${months(crop)}`;
+  return `Plant in ${months(crop)}`;
 }
 
 /** Who might buy an item; the shop's own answer says whether and for how much. */

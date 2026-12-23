@@ -56,7 +56,7 @@ playful, never gory. Never on the farm, and never from sleeping or shops.
 - **COMBAT-9** Win (the enemy reaches 0): one of the enemy's drop, nothing else. Coming back later
   never gives the drop again. Marnie buys drops (TOWN).
 - **COMBAT-10** Lose (your health reaches 0): health becomes `balance.combat.lostHealth` and energy
-  `balance.combat.lostEnergy`, and you're sent home; no Peachies or items are lost. Sleep refills both.
+  `balance.combat.lostEnergy`, and you're sent home to the Sleep page; no Peachies or items are lost. Sleep refills both.
 
 ## Ideas / not now
 

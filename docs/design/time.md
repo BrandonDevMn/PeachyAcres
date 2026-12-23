@@ -25,15 +25,15 @@ time never matters for the farm, with one exception: the real month's blessing.
 
 ## Sleep
 
-- **TIME-4** The farm page has a "Sleep" row ("Rest until tomorrow"). It asks first (ux/sleep.md).
+- **TIME-4** Sleep has its own page (ux/sleep.md).
   A player can sleep any time, as often as they like: the cost is a day. No sleeping during a
   battle.
 - **TIME-5** Sleeping is one server write: the day count goes up `balance.time.daysPerSleep`, and
   energy and health fill to this month's maximum. In the same write the animals with a full trough
   are fed for the new day (ANIMAL, DOG-10). Nothing else changes. Pressing Sleep twice quickly sleeps once.
 - **TIME-6** Seasons turn by sleeping: sleeping on day 30 wakes on day 1 of the next month;
-  Winter 30 wakes on Spring 1 of the next year. The new season's places open (GATHER) and crops
-  that aren't ripe wither (FARM), and gathering stages start again (STAGE-4).
+  Winter 30 wakes on Spring 1 of the next year. The new season's places open (GATHER) and
+  gathering stages start again (STAGE-4).
 
 ## Monthly blessings
 

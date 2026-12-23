@@ -1,5 +1,5 @@
 import { balance } from "../shared/balance";
-import { type Crop, cropById, growsIn } from "../shared/crops";
+import { type Crop, growsIn } from "../shared/crops";
 import type { FieldSlot, Month } from "../shared/types";
 import { successFrom } from "./skills";
 import type { RandomInt } from "./character";
@@ -28,20 +28,14 @@ export function isRipe(row: SlotRow, today: number): boolean {
   return row.wateredDays >= DAYS_TO_RIPEN && row.lastWateredDay !== null && today > row.lastWateredDay;
 }
 
-/** FARM-9: an unripe crop from another season has withered, coffee too, though it grows in the next one. */
-export function hasWithered(row: SlotRow, today: number, month: Month): boolean {
-  const crop = cropById(row.crop);
-  return !isRipe(row, today) && (!crop || !growsIn(crop, month) || seasonOf(row.plantedDay) !== seasonOf(today));
-}
-
 /**
- * One plot as the player sees it: 10 slots numbered 1 to 10, withered crops already gone. docs/design/farming.md:
+ * One plot as the player sees it: 10 slots numbered 1 to 10. A crop stays whatever the season (FARM-9). docs/design/farming.md:
  * slots are stored numbered across plots (plot 2 holds 11 to 20), so plot 1 is today's field.
  */
-export function fieldView(rows: readonly SlotRow[], today: number, month: Month, plot = 1): FieldSlot[] {
+export function fieldView(rows: readonly SlotRow[], today: number, plot = 1): FieldSlot[] {
   return Array.from({ length: FIELD_SLOTS }, (_, i) => {
     const row = rows.find((r) => r.slot === storedSlot(plot, i + 1));
-    if (!row || hasWithered(row, today, month)) {
+    if (!row) {
       return { slot: i + 1, crop: null, wateredDays: 0, wateredToday: false, ripe: false };
     }
     return {
@@ -65,9 +59,6 @@ export function waterAllPlan(field: readonly FieldSlot[], energy: number, each: 
   return field.filter(needsWater).slice(0, affordable).map((s) => s.slot);
 }
 
-/** Which season a day is in, counted from the first. */
-const seasonOf = (day: number): number => Math.floor(day / balance.time.daysPerMonth);
-
 export type PlantRefusal = "out_of_season" | "slot_taken" | "no_seed";
 
 /** FARM-5, in order: a crop that grows this month, an empty slot, a seed. */
@@ -86,11 +77,6 @@ export function plantRefusal({
   if (slotTaken) return "slot_taken";
   if (!hasSeed) return "no_seed";
   return null;
-}
-
-/** Rule 6's warning: days left in this month to water a crop planted today (day count). */
-export function daysLeftInMonth(today: number): number {
-  return 30 - (today % 30);
 }
 
 // Plots, docs/design/farming.md. Every number is the user's (2026-12-19).

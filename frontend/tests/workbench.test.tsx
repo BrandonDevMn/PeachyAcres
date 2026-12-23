@@ -75,7 +75,7 @@ describe("CRAFTUI-1: the Workbench page", () => {
     await openPlace("Workbench");
     expect(await screen.findByRole("list", { name: "Stone tools" })).toBeInTheDocument();
     expect(screen.getByTestId("location-banner").querySelector("img")).toHaveAttribute("src", FARM_BANNERS.workbench);
-    await userEvent.click(screen.getByRole("button", { name: "Open farm menu" }));
+    await userEvent.click(screen.getByRole("button", { name: "Open The Crossroads" }));
     expect(within(screen.getByRole("region", { name: "Your farm" })).getAllByRole("button")).toHaveLength(12);
   });
 

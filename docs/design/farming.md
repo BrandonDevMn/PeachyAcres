@@ -5,12 +5,12 @@ Rule prefix: `FARM` · Numbers: `balance.farming` (seed prices: TOWN) · Code:
 [ux/farm.md](../ux/farm.md)
 
 Fields on the farm, in plots of 10 slots. Plant a seed of the season, water it every day, and harvest
-it once it has had enough watered days. Winter is frozen.
+it once it has had enough watered days. In Winter nothing new can be planted.
 
 ## Crops
 
 - **FARM-1** Each season has its own crop (`shared/crops.ts`): Strawberries in Spring, Peaches in Summer,
-  Pumpkins in Fall. Coffee Beans and Thistles grow in all three. Each comes from its own seeds. Nothing grows in Winter.
+  Pumpkins in Fall. Coffee Beans and Thistles are planted in all three. Each comes from its own seeds. Nothing is planted in Winter.
 
 ## Plots
 
@@ -30,13 +30,13 @@ it once it has had enough watered days. Winter is frozen.
 
 - **FARM-5** Planting puts the crop the player chose (`crop`; the season's own when the request names none, for
   older pages) in an empty slot and takes one of its seeds from the Bag. It costs no energy. Something that
-  isn't a crop is 400. Refusals, in order: it doesn't grow this season (`out_of_season`), slot taken
-  (`slot_taken`), no seed (`no_seed`). A crop planted too late to ripen this season is allowed.
+  isn't a crop is 400. Refusals, in order: it can't be planted this season (`out_of_season`), slot taken
+  (`slot_taken`), no seed (`no_seed`).
 - **FARM-6** Watering needs a Watering can, any tier (`no_watering_can`), and its energy per slot
   (FARM-11; `too_tired`), once per slot per day, growing crops only (`already_watered`).
   Watering one whole plot takes every growing slot not yet watered today, in slot order, as far
   as energy goes (every plot at once: FARM-10). Each crop watered earns Farming XP (SKILL-2).
-- **FARM-7** Each day a crop is watered counts once. It is ripe the morning after its
+- **FARM-7** Each day a crop is watered counts once (a seed planted in November starts with one, TIME-8). It is ripe the morning after its
   `balance.farming.daysToRipen`th watered day (once the day has moved on). A day without water
   doesn't count, and nothing dies of thirst. Each field action is one write; statements that
   follow an earlier one check the random mark it wrote (`plant_mark`, `water_mark`).
@@ -45,9 +45,9 @@ it once it has had enough watered days. Winter is frozen.
   slot and gives 1 crop, or on an abundant harvest more: a d100 at the Farming chance (SKILL-4, plus
   the Watering can's bonus, SKILL-10), then a d3 of `abundantOnD3` gives `abundantCrops` crops. Unripe
   slots refuse (`not_ripe`).
-- **FARM-9** On the first day of a new month, every unripe crop planted before it has withered, coffee
-  and thistles too, and its slot is empty (worked out when the field is read, no timers). Ripe crops stay until
-  harvested. A seed planted in November starts with a watered day (TIME-8).
+- **FARM-9** The season only decides what can be planted. A planted crop stays in its slot through every season,
+  Winter too, and is watered, ripens and is harvested as usual. Nothing withers.
+  *Why:* the user's choice (2026-12-23), knowing plots filled on Fall 30 are a whole Winter harvest.
 - **FARM-10** Plant all, Water all and Harvest all are one request each for every owned plot
   (`POST /me/field/all`), saved together: everything it set out to do happens, or nothing does. Planting is one
   chosen crop (FARM-5) and stops at the seeds the player has. Watering waters as many thirsty crops as
@@ -61,4 +61,4 @@ it once it has had enough watered days. Winter is frozen.
 
 ## Ideas / not now
 
-- Coffee that lives through several seasons or is harvested more than once (the user, 2026-12-22: "tweaks to come").
+- Coffee that is harvested more than once (the user, 2026-12-22: "tweaks to come").

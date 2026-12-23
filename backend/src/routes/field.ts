@@ -7,7 +7,7 @@ import { getDb } from "../db/client";
 import { characters, fieldSlots, inventory, plotSlots } from "../db/schema";
 import { dateOf } from "../game/calendar";
 import { plantedWateredDays } from "../game/blessings";
-import { DAYS_TO_RIPEN, fieldView, hasWithered, isPlot, isSlot, needsWater, plantRefusal, plotCounts, plotPrice, storedSlot, waterAllPlan } from "../game/farming";
+import { DAYS_TO_RIPEN, fieldView, isPlot, isSlot, needsWater, plantRefusal, plotCounts, plotPrice, storedSlot, waterAllPlan } from "../game/farming";
 import { inventoryView } from "../game/inventory";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
@@ -27,7 +27,7 @@ import type { RandomInt } from "../game/character";
 const HARVEST_ENERGY = balance.farming.harvestEnergy;
 
 const MESSAGES = {
-  out_of_season: "The ground is frozen. Nothing grows in Winter.",
+  out_of_season: "Nothing new can be planted in Winter.",
   slot_taken: "Something is already growing there.",
   no_watering_can: "You need a watering can. Petunia has one for you in Peachyville.",
   already_watered: "Already watered today.",
@@ -48,7 +48,7 @@ async function backpack(c: Context<AuthEnv>, farmId: string) {
   return inventoryView(rows);
 }
 
-/** The character's day and month, and one plot with withered crops cleared (rule 6, every plot). */
+/** The character's day and month, and one plot. */
 async function loadField(c: Context<AuthEnv>, farmId: string, plot = 1) {
   const db = getDb(c.env.DB);
   const character = await db.query.characters.findFirst({ where: eq(characters.farmId, farmId) });
@@ -60,14 +60,7 @@ async function loadField(c: Context<AuthEnv>, farmId: string, plot = 1) {
     ...(await db.select().from(fieldSlots).where(eq(fieldSlots.farmId, farmId))),
     ...(await db.select().from(plotSlots).where(eq(plotSlots.farmId, farmId))),
   ];
-  const withered = rows.filter((r) => hasWithered(r, today, month));
-  // Rule 6 is worked out when the field is read: a withered crop's row goes.
-  for (const r of withered) {
-    const table = r.slot > 10 ? plotSlots : fieldSlots;
-    await db.delete(table).where(and(eq(table.farmId, farmId), eq(table.slot, r.slot), eq(table.crop, r.crop)));
-  }
-  const kept = rows.filter((r) => !withered.includes(r));
-  return { character, today, month, rows: kept, plot, view: fieldView(kept, today, month, plot) };
+  return { character, today, month, rows, plot, view: fieldView(rows, today, plot) };
 }
 
 async function hasItem(c: Context<AuthEnv>, farmId: string, itemId: string) {
@@ -90,7 +83,7 @@ function cropAsked(crop: unknown, month: Month): Crop | null | "bad" {
   if (crop === undefined) return cropFor(month);
   return (typeof crop === "string" && cropById(crop)) || "bad";
 }
-const outOfSeason = (month: Month) => (cropFor(month) ? "That doesn't grow this season." : MESSAGES.out_of_season);
+const outOfSeason = (month: Month) => (cropFor(month) ? "That can't be planted this season." : MESSAGES.out_of_season);
 
 /** docs/design/farming.md: the table a plot's slots live in. */
 const tableOf = (plot: number) => (plot === 1 ? "field_slots" : "plot_slots");
@@ -411,7 +404,7 @@ const isFieldAll = (action: unknown): action is FieldAllAction => action === "pl
 
 /** Every plot the player owns, with its 10 slots. */
 const everyPlot = (field: NonNullable<Awaited<ReturnType<typeof loadField>>>) =>
-  Array.from({ length: field.character.plots }, (_, i) => ({ plot: i + 1, slots: fieldView(field.rows, field.today, field.month, i + 1) }));
+  Array.from({ length: field.character.plots }, (_, i) => ({ plot: i + 1, slots: fieldView(field.rows, field.today, i + 1) }));
 
 // Plots, docs/design/farming.md. Mounted at /api/v1/me/plots.
 
@@ -419,7 +412,7 @@ async function plotsView(c: Context<AuthEnv>, farmId: string): Promise<PlotsResp
   const field = await loadField(c, farmId);
   if (!field) return null;
   const owned = field.character.plots;
-  const plots = Array.from({ length: owned }, (_, i) => ({ plot: i + 1, ...plotCounts(fieldView(field.rows, field.today, field.month, i + 1)) }));
+  const plots = Array.from({ length: owned }, (_, i) => ({ plot: i + 1, ...plotCounts(fieldView(field.rows, field.today, i + 1)) }));
   return { plots, nextPrice: plotPrice(owned + 1) };
 }
 

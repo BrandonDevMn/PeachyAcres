@@ -174,14 +174,14 @@ describe("ACT-2: repeatable activity actions", () => {
 });
 
 describe("DS-14: what to do when you can't", () => {
-  it("out of energy: Go to your farm", async () => {
+  it("ACT-6: out of energy: Go to sleep", async () => {
     activityServer([POLE]);
     const onGo = vi.fn();
     pond(5, { onGo });
     expect(await screen.findByText("You're out of energy. Sleep at your farm to fill it up.")).toBeInTheDocument();
     expect(screen.queryByText(/casts left today/)).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Go to your farm" }));
-    expect(onGo).toHaveBeenCalledWith("farm");
+    await userEvent.click(screen.getByRole("button", { name: "Go to sleep" }));
+    expect(onGo).toHaveBeenCalledWith("sleep");
   });
 
   it("no tool: Visit Gill (and Visit Rocky for a pickaxe)", async () => {
@@ -250,7 +250,7 @@ describe("FARMUI-1: the farm banner", () => {
     const banner = screen.getByTestId("farm-banner");
     expect(banner.className).toContain(tint);
     expect(banner.querySelector("img")?.getAttribute("src")).toBe(`/icons/farm-${iconId}.png`);
-    expect(within(banner).getByRole("heading", { name: "Strawberries, Coffee Beans and Thistles grow in Spring" })).toBeInTheDocument();
+    expect(within(banner).getByRole("heading", { name: "Plant Strawberries, Coffee Beans and Thistles in Spring" })).toBeInTheDocument();
     await screen.findByRole("list", { name: "Field" });
   });
 
@@ -264,7 +264,7 @@ describe("FARMUI-1: the farm banner", () => {
     fieldServer(tenWith());
     render(<FieldScreen date={undefined} onStats={() => {}} onOffline={() => {}} />);
     expect(screen.getByTestId("farm-banner").querySelector("img")).toBeNull();
-    expect(screen.getByRole("heading", { name: "Strawberries, Coffee Beans and Thistles grow in Spring" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Plant Strawberries, Coffee Beans and Thistles in Spring" })).toBeInTheDocument();
     await screen.findByRole("list", { name: "Field" });
   });
 });
@@ -289,7 +289,7 @@ describe("FARMUI-3: each slot's state", () => {
     farm(tenWith(), { date: WINTURR });
     const first = await slotButton(1);
     expect(first.dataset.state).toBe("frozen");
-    expect(first).toHaveAccessibleName("Slot 1: frozen");
+    expect(first).toHaveAccessibleName("Slot 1: empty, no planting in Winter");
     expect(within(first).getByTestId("badge")).toHaveTextContent("❄");
     expect(slotState(empty(1), true)).toBe("frozen");
     expect(slotState(growing(1), true)).toBe("thirsty");
@@ -344,11 +344,11 @@ describe("FARMUI-4: the slot's sheet", () => {
     expect(within(screen.getByRole("dialog", { name: "Strawberry is ready!" })).getByRole("button", { name: "Harvest (1 energy)" })).toBeInTheDocument();
   });
 
-  it("Winter: frozen until Spring, with fishing and mining", async () => {
+  it("Winter: no planting until Spring, with fishing and mining", async () => {
     const { onGo } = farm(tenWith(), { date: WINTURR });
     await userEvent.click(await slotButton(3));
-    let sheet = screen.getByRole("dialog", { name: "Slot 3 is frozen" });
-    expect(sheet).toHaveTextContent("The ground is frozen until Spring.");
+    let sheet = screen.getByRole("dialog", { name: "Slot 3 is empty" });
+    expect(sheet).toHaveTextContent("Nothing new can be planted until Spring.");
     await userEvent.click(within(sheet).getByRole("button", { name: "Go fishing" }));
     expect(onGo).toHaveBeenLastCalledWith("pond"); // docs/ux/app-shell.md: straight to the pond
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());

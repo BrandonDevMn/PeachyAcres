@@ -5,7 +5,7 @@ Rule prefix: `SHELL` · Code: `frontend/src/components/AppShell.tsx` (top bar, f
 · Pieces: [design-system.md](design-system.md)
 
 The frame around every game page: a page title and location banner, a one-row footer with the launcher button in
-the middle, and the launcher (the Farm menu): a grid of every place in the game, so anywhere is two taps away.
+the middle, and the launcher (The Crossroads): a grid of every place in the game, so anywhere is two taps away.
 Easy to play one-handed: open the launcher, tap a place, act.
 
 ## Pages
@@ -15,7 +15,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   (SHELL-15).
 - **SHELL-6** Pages the launcher opens have no Back: the launcher is how you leave them. Deep pages
   have Back, which goes to their fixed parent: a plot to Plots, a barn to Barns, a coop to Coops,
-  Slots and Blackjack to Lola, an admin's player and Recent changes to Admin, Info to Settings.
+  Slots and Blackjack to Lola, an admin's player and Recent changes to Admin, Who's playing? to Settings.
   *Why a fixed parent, not history:* Back is always predictable.
 
 ## Top bar
@@ -48,7 +48,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   narrower than 440 points show energy and health without their maximums.
   *Why "Spring 11":* a three-letter month read oddly ("Fal").
   *Why the middle:* it's where the thumb rests, one-handed.
-- **SHELL-13** The page, and the Farm menu, run on behind the bar, down to the bottom of the screen (FE-21). The end of each
+- **SHELL-13** The page, and the launcher, run on behind the bar, down to the bottom of the screen (FE-21). The end of each
   has room to scroll clear of it: the bar, the button standing up out of it, and about 20 points more. Solitaire, Hay There and battles
   stop above the bar instead.
   *Why:* those are played with taps and drags low on the screen.
@@ -56,11 +56,11 @@ Easy to play one-handed: open the launcher, tap a place, act.
 ## The launcher
 
 - **SHELL-14** The footer's middle button, with the user's four-tile picture (`FARM_MENU_PICTURE`), opens the
-  launcher: the **Farm menu** (`FarmMenu.tsx`), a sheet that slides up over the page, which is dimmed behind it. The
-  button reads "Open farm menu" / "Close farm menu" and shows a small arrow down while it's open. It closes on a tap of the
+  launcher: **The Crossroads** (`FarmMenu.tsx`), a sheet that slides up over the page, which is dimmed behind it. The
+  button reads "Open The Crossroads" / "Close The Crossroads" and shows a small arrow down while it's open. It closes on a tap of the
   button or the dimmed page, a drag down on its top, or Escape. The page behind keeps its state. Tapping a tile goes there
-  and closes the menu. Tiles are 4 per row: the picture over the name, with no card behind them. Town tiles show only the
-  place's name, on up to two lines, and are read as "Nailed It, Carpenter". Each heading has a line after it. After Recent
+  and closes the menu. Tiles are 4 per row: the picture over the name, with no card behind them. Town tiles show what the
+  place is (“Carpenter”, TOWN-1), on up to two lines, and are read as "Nailed It, Carpenter". Each heading has a line after it. After Recent
   (SHELL-18), five sections with headings, in this order:
   - **You:** Todos (TODO), Bag, Profile, Relationships (NEWS-7);
   - **Activities:** Fishing, Mining, Foraging (each opens this season's place);
@@ -68,7 +68,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
     Smelters (SMELTUI-1), Creamery (CREAMUI-1), Sleep (its own page, SLEEPUI-1), Mail,
     Calendar (CAL-1). Barns to Creamery each show only once built (SHELL-17);
   - **Town:** the places in the town's order (TOWN-1), then the News Board;
-  - **Miscellaneous:** Dice, Life Counter (MISC-1), Settings, Share (ACCOUNT-15; it opens no page), then Admin for
+  - **Miscellaneous:** Dice, Life Counter (MISC-1), Settings, Updater (MISC-5), Share (ACCOUNT-15; it opens no page), then Admin for
     admins only (ADMIN-2).
   Town tiles show each place's storefront (`shop-<person>`). The others reuse a picture: this season's place for the activities, the farm's own
   picture for Farm, the soil for Plots. It stays drawn while closed (hidden and out of reach) so its
@@ -79,7 +79,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   nothing on it says so ("No barns yet.").
   *Why nothing in the launcher says what's missing:* players find out from Walter at Nailed It, who lists
   everything he builds (the user's choice, 2026-12-22).
-- **SHELL-18** Recent is the last four places opened, newest first, on soft peach cards at the top of the Farm menu. It's
+- **SHELL-18** Recent is the last four places opened, newest first, on soft peach cards at the top of the launcher. It's
   kept on the phone for each farmer (`recentPlaces.ts`), and isn't there until a place has been opened. A place whose tile
   isn't shown (SHELL-17) isn't in it. The game opening on Todos doesn't count as opening it, and Share isn't a place.
 - **SHELL-19** The search button turns the menu's title into a box to type in. It finds the places whose name, section or
@@ -107,7 +107,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
 - **SHELL-12** Sign-in, character and farm setup and the offline screen have a plain bar with
   "Peachy Acres" and no pictures (the welcome has none, ONBOARD), no footer and no launcher.
 
-(SHELL-3, SHELL-5 and SHELL-7 are retired: ⓘ, the ☰ menu and the Crossroads.)
+(SHELL-3, SHELL-5 and SHELL-7 are retired: ⓘ, the ☰ menu and the old Crossroads page.)
 
 ## Ideas / not now
 

@@ -56,7 +56,7 @@ describe("SHELL-14, GATHER-1: the launcher and the woods", () => {
     game({ dayCount: 95 });
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
-    await userEvent.click(screen.getByRole("button", { name: "Open farm menu" }));
+    await userEvent.click(screen.getByRole("button", { name: "Open The Crossroads" }));
     const tile = within(screen.getByRole("region", { name: "Activities" })).getAllByRole("button")[2]!;
     expect(tile).toHaveAccessibleName("Foraging");
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-shiverpine-forest.png");

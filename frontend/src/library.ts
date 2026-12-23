@@ -134,12 +134,12 @@ export const BOOKS: readonly Book[] = [
     about: "What each one brings",
     icon: menuIcon("sleep"),
     sections: [
-      { lines: [`Each season lasts ${B.time.daysPerMonth} days, and a year is four seasons. The season decides what grows and where you can go.`] },
+      { lines: [`Each season lasts ${B.time.daysPerMonth} days, and a year is four seasons. The season decides what you can plant and where you can go.`] },
       ...MONTHS.map((m) => ({
         title: MONTH_NAMES[m],
         lines: [
-          ...cropsFor(m).map((c) => `Grows: ${c.name}. ${c.about}`),
-          ...(cropsFor(m).length ? [] : [`Grows: nothing. ${WINTURR_ABOUT}`]),
+          ...cropsFor(m).map((c) => `Plant: ${c.name}. ${c.about}`),
+          ...(cropsFor(m).length ? [] : [`Plant: nothing new. ${WINTURR_ABOUT}`]),
           `Fishing: ${pondFor(m).name}, home of the ${itemName(pondFor(m).fish)}.`,
           `Mining: ${tunnelFor(m).name}, home of the ${itemName(tunnelFor(m).uncut)}.`,
           `Foraging: ${woodlandFor(m).name}, home of the ${itemName(woodlandFor(m).discovery)}.`,
@@ -292,7 +292,7 @@ export const BOOKS: readonly Book[] = [
           `You need a Sword to attack. A Wooden one hits for ${1 + B.combat.attackBonus.wooden} to ${B.combat.attackDie + B.combat.attackBonus.wooden}, a Diamond one for ${1 + B.combat.attackBonus.diamond} to ${B.combat.attackDie + B.combat.attackBonus.diamond}.`,
           `Running away works ${START}% of the time at Combat level 1, plus 1% a level and your Sword's bonus. Each try costs ${B.combat.runEnergy} energy, but you can always try, even with none left or without a Sword.`,
           `Win and you get a keepsake that Marnie buys for ${peachies(B.shops.buys.marnie.bone)}.`,
-          `Lose and you're sent home with ${B.combat.lostHealth} health and ${B.combat.lostEnergy} energy. You never lose Peachies or items.`,
+          `Lose and you're sent home to sleep, with ${B.combat.lostHealth} health and ${B.combat.lostEnergy} energy. You never lose Peachies or items.`,
         ],
       },
     ],
@@ -308,7 +308,7 @@ export const BOOKS: readonly Book[] = [
           `Petunia sells this season's seeds for ${peachies(B.shops.seedPrice)}, and buys crops for ${peachies(B.shops.buys.petunia.strawberry)}.`,
           `Water a crop on ${B.farming.daysToRipen} different days and it's ripe the next morning. Missing a day doesn't hurt it.`,
           `Watering costs ${B.farming.waterEnergy.wooden} energy a crop with a Wooden can, down to ${B.farming.waterEnergy.diamond} with a Diamond one. Planting is free. Harvesting needs a can too and costs ${B.farming.harvestEnergy} energy a crop.`,
-          "When the season ends, crops that aren't ripe wither, coffee and thistles too. Ripe ones wait for you.",
+          "The season only decides what you can plant. What's in the ground keeps growing until you harvest it, even in Winter.",
         ],
       },
       {
@@ -316,7 +316,7 @@ export const BOOKS: readonly Book[] = [
         lines: [`Each harvest has a ${START}% chance at Farming level 1 to be abundant, plus 1% a level and your Watering can's bonus. One in three of those gives ${B.farming.abundantCrops} crops instead of 1.`],
       },
       { title: "Plots", lines: [`Plot 1 is free and has 10 slots. Plot 2 costs ${peachies(B.farming.secondPlotPrice)}, and each one after costs double the last.`] },
-      { title: "What grows when", lines: CROPS.map((c) => `${c.name}: ${months(c)}`) },
+      { title: "What to plant when", lines: CROPS.map((c) => `${c.name}: ${months(c)}`) },
     ],
   },
   {

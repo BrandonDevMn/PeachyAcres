@@ -20,7 +20,7 @@ button, your chances, then your tool. Built to be tapped over and over with a th
   it also says what the stage takes off: "2% harder". The chance in the button has it taken off
   (STAGE-6); Profile shows the chance without it.
 - **ACT-11** The stage bar has a back button on its left and a forward button on its right, one stage a tap
-  (STAGE-7). Back is off at 1-1, forward is off at the furthest stage, and both are off during a go. A
+  (STAGE-7). Back is off at 1-1, forward is off at the furthest stage, and both are off during a go or Auto. A
   cleared stage shows "Cleared" and a full bar.
 - **ACT-12** Each activity's page opens on the furthest stage, and remembers the one picked until the
   game is closed or the season changes. Clearing the furthest stage moves on to the next.
@@ -41,8 +41,15 @@ button, your chances, then your tool. Built to be tapped over and over with a th
   main item). One that isn't open yet is dimmed and says where it opens: "From stage 1-5" (GATHER-10).
 - **ACT-10** The same card and popup (`ToolCard.tsx`) are on Plots (Watering can), Barns, Coops and
   Kennels (Milk pail) and the battle screen (Sword).
+- **ACT-15** To the right of the action button, "Auto": a refresh symbol over the word. Tapped, it turns green and its
+  arrows turn slowly (still with Reduce Motion), and one go starts after another as if the player kept tapping, with every
+  toast and animation. While it's on, the action button and the stage arrows wait. It turns off when it's tapped again (the
+  go under way finishes), when a monster turns up, when there's no energy for another, when the tool breaks, on any
+  refusal, and when the player leaves the page. It's never on when a page opens.
+  *Why off after a battle:* so nobody spends energy they didn't mean to (the user's choice, 2026-12-23).
+  *How:* it sends the same requests as tapping; the pause between goes (`AUTO_GAP_MS`) keeps it under BE-15's limit.
 - **ACT-6** When you can't act (DS-14): less energy than the tool costs, "You're out of energy. Sleep at your farm to
-  fill it up." with "Go to your farm"; no tool, "You need a fishing pole. Gill Netter gives your
+  fill it up." with "Go to sleep", which opens the Sleep page; no tool, "You need a fishing pole. Gill Netter gives your
   first one free." with "Visit Gill" (Rocky and the pickaxe, Walter and the axe); some but none in use,
   "Pick a fishing pole to use." with "Your tools", which opens the popup. A server refusal
   shows its message.

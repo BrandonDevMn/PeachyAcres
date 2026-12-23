@@ -91,7 +91,7 @@ describe("FARMUI-1, FARMUI-3: the field", () => {
     expect(slots[3]!.querySelector("img")?.getAttribute("src")).toBe("/icons/field-strawberry-ripe.png");
     expect(slots[3]).toHaveTextContent("★");
     expect(slots[3]).toHaveAccessibleName("Slot 4: Strawberry, ripe");
-    expect(screen.getByRole("heading", { name: "Strawberries, Coffee Beans and Thistles grow in Spring" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Plant Strawberries, Coffee Beans and Thistles in Spring" })).toBeInTheDocument();
     expect(screen.getByText(/Sweet, juicy berries/)).toBeInTheDocument();
   });
 
@@ -102,10 +102,10 @@ describe("FARMUI-1, FARMUI-3: the field", () => {
     expect(slotPicture({ slot: 1, crop: "peach", wateredDays: 10, wateredToday: false, ripe: true })).toBe("peach-ripe");
   });
 
-  it("Winter says the ground is frozen", async () => {
+  it("FARM-9: Winter says nothing new can be planted", async () => {
     field(SLOTS.map((s) => empty(s.slot)), { dayCount: 95, year: 1, month: "winturr", day: 6 });
-    expect(await screen.findByRole("heading", { name: "Winter: the ground is frozen" })).toBeInTheDocument();
-    expect(screen.getByText("Nothing grows until Spring.")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Nothing new can be planted in Winter" })).toBeInTheDocument();
+    expect(screen.getByText("What's already growing keeps growing.")).toBeInTheDocument();
   });
 
   it("the field is in Plots: Farm shows the banner and stats, no rows; Plots opens a plot's field", async () => {
@@ -149,12 +149,6 @@ describe("FARMUI-4, FARMUI-6: the actions, from the slot's sheet", () => {
       { path: "waterings", body: { slot: 2 } },
       { path: "harvests", body: { slot: 4 } },
     ]);
-  });
-
-  it("planting late warns how many days are left", async () => {
-    field(SLOTS, { dayCount: 23, year: 1, month: "sprong", day: 24 });
-    await inSheet(1, "Strawberries, You have 3");
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Planted! Only 7 days left this season."));
   });
 
   it("Water all says how many, then greys out when none need water", async () => {

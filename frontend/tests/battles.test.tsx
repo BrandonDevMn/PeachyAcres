@@ -241,7 +241,7 @@ describe("BATTLEUI-5: the end", () => {
   it.each([
     ["won", "You won!", [{ type: "you_hit", amount: 5 }, { type: "won", drop: "tuft-of-fur" }]],
     ["fled", "You got away!", [{ type: "escaped" }]],
-    ["lost", "Back to the farm", [{ type: "you_hit", amount: 2 }, { type: "enemy_hit", amount: 2 }, { type: "lost" }]],
+    ["lost", "Home to rest", [{ type: "you_hit", amount: 2 }, { type: "enemy_hit", amount: 2 }, { type: "lost" }]],
   ] as const)("%s: a card with Continue", async (status, title, events) => {
     reduceMotion(true);
     turnServer([() => Response.json({ battle: { ...SASQUATCH, turn: 1, status }, events, stats: stats(status === "lost" ? 1 : 10), items: status === "won" ? [{ itemId: "tuft-of-fur", quantity: 1 }] : undefined })]);
@@ -331,7 +331,7 @@ describe("COMBAT-3, COMBAT-10: in the game", () => {
     expect(screen.queryByTestId("battle-banner")).not.toBeInTheDocument();
   });
 
-  it("losing sends you to the farm", async () => {
+  it("COMBAT-10: losing sends you to the Sleep page", async () => {
     reduceMotion(true);
     game({ battle: SASQUATCH });
     vi.mocked(fetch).mockImplementation(async (url: string | URL | Request) => {
@@ -351,7 +351,8 @@ describe("COMBAT-3, COMBAT-10: in the game", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Back to the battle" }));
     await userEvent.click(screen.getByRole("button", { name: "Attack" }));
     await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
-    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Bramble Farm" })).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Sleep" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Ready for tomorrow?" })).toBeInTheDocument();
     expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("0/100");
   });
 

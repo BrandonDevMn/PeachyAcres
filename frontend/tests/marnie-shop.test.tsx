@@ -39,7 +39,7 @@ describe("TOWN-1, TOWN-2: Marnie in Town", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
     const row = (await townTiles())[3]!;
-    expect(row).toHaveAccessibleName("Bone to Pick, Monster keepsakes");
+    expect(row).toHaveAccessibleName("Bone to Pick, Monster hunter");
     expect(row.querySelector("img")?.getAttribute("src")).toBe("/icons/shop-marnie.png");
     await userEvent.click(row);
     const bar = screen.getByRole("banner");

@@ -215,11 +215,11 @@ describe("DS-7: iOS-style slides", () => {
     expect(screenEl().className).toBe("screen-step");
     expect(within(bar()).getByRole("heading").className).not.toContain("title-fade");
     // SHELL-9: launcher jumps crossfade; deep pages still slide.
-    await openPlace("Settings");
+    await openPlace(/Shelf Help/);
     expect(screenEl().className).toBe("screen-fade");
-    await userEvent.click(screen.getByRole("button", { name: /Info/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /The seasons/ }));
     expect(screenEl().className).toBe("screen-push");
-    await userEvent.click(screen.getByRole("button", { name: "Back to settings" }));
+    await userEvent.click(screen.getByRole("button", { name: "Back to Shelf Help" }));
     expect(screenEl().className).toBe("screen-pop");
     await openPlace("Todos");
     expect(screenEl().className).toBe("screen-fade");
@@ -261,7 +261,7 @@ describe("DS-8, DS-12: tap feedback and Reduce Motion", () => {
   it("Reduce Motion turns slides into short fades and drops the press shrink", () => {
     const block = /@media \(prefers-reduced-motion: reduce\) \{([\s\S]*)\}\s*$/.exec(css)?.[1] ?? "";
     expect(block).toMatch(/\.screen-push,\s*\.screen-pop,\s*\.screen-step,\s*\.sheet-panel \{\s*animation: peachy-fade-in 0\.15s/);
-    expect(block).toMatch(/\.launcher-fade \{\s*transition-duration: 0\.1s;/); // SHELL-14: the Farm menu just appears
+    expect(block).toMatch(/\.launcher-fade \{\s*transition-duration: 0\.1s;/); // SHELL-14: The Crossroads just appears
     expect(block).toMatch(/transform: none;/);
   });
 });

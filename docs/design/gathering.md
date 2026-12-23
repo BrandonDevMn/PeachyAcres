@@ -21,7 +21,7 @@ stages (STAGE) have more to find.
   | Winter | Shiverdeep Pond (Frostbite Flounder) | Shiverrock Tunnel (Frost Sapphire) | Shiverpine Forest (Frostcap Mushroom) |
 
   Names, one-line descriptions and the user's longer descriptions are in the shared place files.
-  Foraging works in Winter too, when the farm is frozen.
+  Foraging works in Winter too, when nothing can be planted.
 
 ## A go (a cast, a swing, a forage)
 

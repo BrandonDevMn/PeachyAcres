@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
@@ -239,20 +239,12 @@ describe("AC-10: updates", () => {
     expect(registerMock).not.toHaveBeenCalled();
   });
 
-  it("registers the service worker in production and offers the reload prompt", async () => {
+  it("FE-14: registers the service worker in production, with no banner about new versions", async () => {
     vi.stubEnv("PROD", true);
     mockFetch(async () => Response.json({ ok: true, db: true }));
     render(<App />);
     expect(registerMock).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(/new version/i)).not.toBeInTheDocument();
-
-    const apply = vi.fn();
-    const call = registerMock.mock.calls[0] as unknown as [{ onUpdate: (apply: () => void) => void }];
-    act(() => call[0].onUpdate(apply));
-
-    const button = await screen.findByRole("button", { name: "Reload" });
-    await userEvent.click(button);
-    expect(apply).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -264,13 +256,10 @@ describe("AC-4: tap targets across every screen state", () => {
       throw new Error("network down");
     });
     render(<App />);
-    const call = registerMock.mock.calls[0] as unknown as [{ onUpdate: (apply: () => void) => void }];
-    act(() => call[0].onUpdate(() => {}));
     await screen.findByText("Can't reach the farm");
-    await screen.findByRole("button", { name: "Reload" });
 
     const buttons = screen.getAllByRole("button");
-    expect(buttons.length).toBeGreaterThanOrEqual(2); // Try again, Reload
+    expect(buttons.length).toBeGreaterThanOrEqual(1); // Try again
     for (const b of buttons) {
       expect(b.className, b.textContent ?? "").toContain("min-h-11");
       expect(b.className, b.textContent ?? "").toContain("min-w-11");

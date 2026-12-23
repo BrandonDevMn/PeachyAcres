@@ -174,7 +174,7 @@ export default function BattleScreen({
           {battle.status === "won" && (
             <img src={itemIcon(battle.enemy === "rattlebones" ? "bone" : battle.enemy === "pond-serpent" ? "serpent-scale" : "tuft-of-fur")} alt="" width={48} height={48} className="h-16 w-16 rounded-xl bg-peach-100" />
           )}
-          <p className="font-rounded text-xl font-bold">{battle.status === "won" ? "You won!" : battle.status === "fled" ? "You got away!" : "Back to the farm"}</p>
+          <p className="font-rounded text-xl font-bold">{battle.status === "won" ? "You won!" : battle.status === "fled" ? "You got away!" : "Home to rest"}</p>
           <button type="button" autoFocus onClick={() => onDone(battle)} className="min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-6 font-semibold text-white active:bg-peach-500">
             Continue
           </button>

@@ -6,12 +6,12 @@ import type { Woodland } from "@shared/woodlands";
 // Every page, its name, picture and parent: docs/ux/app-shell.md (SHELL-1, SHELL-6). Pages the
 // launcher opens have no parent; deep pages go Back to theirs.
 
-export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "marnie" | "news" | "relationships" | "community" | "mailbox" | "calendar" | "workbench" | "kitchen" | "smelters" | "creamery" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "solitaire" | "hay-there" | "dogs" | "guilds" | "guild" | "guild-member" | "library" | "library-topic" | "battle" | "inventory" | "profile" | "settings" | "farmers" | "info" | "dice" | "life-counter";
+export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "marnie" | "news" | "relationships" | "community" | "mailbox" | "calendar" | "workbench" | "kitchen" | "smelters" | "creamery" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "solitaire" | "hay-there" | "dogs" | "guilds" | "guild" | "guild-member" | "library" | "library-topic" | "battle" | "inventory" | "profile" | "settings" | "farmers" | "updater" | "dice" | "life-counter";
 
 export interface PageConfig {
   /** The title in the top bar. */
   name: string;
-  /** What a Town place is (TOWN-1): read aloud, and found by search (SHELL-19). */
+  /** What a Town place is (TOWN-1): its tile's label, and found by search (SHELL-19). */
   tagline?: string;
   iconSrc: string;
   /** Where Back goes; only deep pages have one (SHELL-6). */
@@ -33,7 +33,7 @@ export const PAGES: Record<Page, PageConfig> = {
   gill: { name: "Off the Hook", tagline: "Fishmonger", iconSrc: shopIcon("gill") },
   rocky: { name: "Rock Bottom", tagline: "Rocks & jewels", iconSrc: shopIcon("rocky") },
   petunia: { name: "Seed You Later", tagline: "Seeds & crops", iconSrc: shopIcon("petunia") },
-  marnie: { name: "Bone to Pick", tagline: "Monster keepsakes", iconSrc: shopIcon("marnie") },
+  marnie: { name: "Bone to Pick", tagline: "Monster hunter", iconSrc: shopIcon("marnie") },
   community: { name: "All Together Now", tagline: "Community center", iconSrc: shopIcon("bonnie") }, // docs/design/community.md
   walter: { name: "Nailed It", tagline: "Carpenter", iconSrc: shopIcon("walter") }, // docs/design/animals.md
   daisy: { name: "The Moo-tique", tagline: "Farm animals", iconSrc: shopIcon("daisy") }, // docs/design/animals.md
@@ -57,6 +57,7 @@ export const PAGES: Record<Page, PageConfig> = {
   settings: { name: "Settings", iconSrc: menuIcon("settings") },
   dice: { name: "Dice", iconSrc: menuIcon("dice") }, // docs/ux/misc.md
   "life-counter": { name: "Life Counter", iconSrc: menuIcon("life-counter") }, // docs/ux/misc.md
+  updater: { name: "Updater", iconSrc: menuIcon("updater") }, // docs/ux/misc.md
   admin: { name: "Admin", iconSrc: menuIcon("admin") }, // docs/design/admin.md: its own icon
   // docs/design/combat.md: no Back and no launcher; a battle ends by winning, running or losing.
   battle: { name: "Battle", iconSrc: menuIcon("crossroads") },
@@ -74,7 +75,6 @@ export const PAGES: Record<Page, PageConfig> = {
   "admin-player": { name: "Player", iconSrc: menuIcon("settings"), parent: "admin" },
   "admin-log": { name: "Recent changes", iconSrc: menuIcon("settings"), parent: "admin" },
   farmers: { name: "Who's playing?", iconSrc: menuIcon("switch-farmer"), parent: "settings" }, // docs/design/account.md
-  info: { name: "Info", iconSrc: menuIcon("settings"), parent: "settings" },
 };
 
 /** The farm page, named after the player's farm. */

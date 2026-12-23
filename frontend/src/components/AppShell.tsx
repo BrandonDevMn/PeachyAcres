@@ -291,7 +291,7 @@ export default function AppShell({
                 </div>
                 <button
                   type="button"
-                  aria-label={isOpen ? "Close farm menu" : "Open farm menu"}
+                  aria-label={isOpen ? "Close The Crossroads" : "Open The Crossroads"}
                   aria-expanded={isOpen}
                   onClick={() => setLauncherOpen((o) => !o)}
                   className="relative z-10 -mb-1 -mt-4 flex h-16 min-h-11 w-16 min-w-11 shrink-0 flex-col items-center justify-center rounded-2xl bg-peach-600 shadow-md ring-2 ring-card active:bg-peach-500"

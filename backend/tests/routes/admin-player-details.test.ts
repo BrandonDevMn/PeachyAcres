@@ -30,7 +30,7 @@ describe("ADMIN-4: everything about a player, read-only", () => {
     await env.DB.prepare("insert into skills (farm_id, skill, xp) values (?, 'mining', 30)").bind(id).run();
     await env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 1, 'strawberry', 0, 10, 11)").bind(id).run();
     await env.DB.prepare("insert into plot_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 12, 'strawberry', 0, 3, 12)").bind(id).run();
-    await env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 5, 'pumpkin', 0, 2, 5)").bind(id).run(); // withered: not shown, not deleted
+    await env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 5, 'pumpkin', 0, 2, 5)").bind(id).run();
     await env.DB.prepare("insert into cows (id, farm_id, barn, stall, name, fed_day, created_at) values ('cow-d', ?, 1, 1, 'Bessie', 12, 0)").bind(id).run();
     await env.DB.prepare("insert into chickens (id, farm_id, coop, nest, name, created_at) values ('hen-d', ?, 1, 2, 'Peep', 0)").bind(id).run();
     await env.DB.prepare("insert into dogs (id, farm_id, bed, name, coat, adventure_day, created_at) values ('dog-d', ?, 2, 'Biscuit', 'black-tan', 12, 0)").bind(id).run();
@@ -52,7 +52,7 @@ describe("ADMIN-4: everything about a player, read-only", () => {
     expect(details.skills).toHaveLength(6);
     expect(details.plots.map((x: { plot: number }) => x.plot)).toEqual([1, 2]);
     expect(details.plots[0].slots[0]).toMatchObject({ slot: 1, crop: "strawberry", ripe: true });
-    expect(details.plots[0].slots[4].crop).toBeNull();
+    expect(details.plots[0].slots[4].crop).toBe("pumpkin");
     expect(details.plots[1].slots[1]).toMatchObject({ slot: 2, crop: "strawberry", wateredToday: true, ripe: false });
     expect(details.barns).toEqual([{ barn: 1, stalls: [{ id: "cow-d", name: "Bessie", fed: true, milkedToday: false }, null, null, null], trough: 0 }]);
     expect(details.coops[0].nests[1]).toEqual({ id: "hen-d", name: "Peep", fed: false, gatheredToday: false });
@@ -63,8 +63,6 @@ describe("ADMIN-4: everything about a player, read-only", () => {
     expect(details.battle).toMatchObject({ enemy: "sasquatch", enemyHp: 4, enemyHpMax: 6, status: "active" });
     expect(details.blackjack).toMatchObject({ playerTotal: 16, dealerTotal: 10, dealer: [{ rank: "K", suit: "spades" }, null] });
     expect(details.letters).toBe(1);
-    // Read-only: the withered pumpkin is still stored.
-    expect(await env.DB.prepare("select count(*) as n from field_slots where farm_id = ? and slot = 5").bind(id).first<{ n: number }>()).toEqual({ n: 1 });
   });
 
   it("a farm without a character has no details; a fresh player's are empty", async () => {

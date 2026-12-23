@@ -12,12 +12,12 @@ your first tools. Prices live only on the server.
 
 - **TOWN-1** The launcher's Town section (SHELL-14) lists, in this order, each opening its own page:
 
-  | Place | Little text | Person |
+  | Place | What it is (its tile's label) | Person |
   | ----- | ----------- | ------ |
   | Off the Hook | Fishmonger | Gill Netter |
   | Rock Bottom | Rocks & jewels | Rocky Rhodes |
   | Seed You Later | Seeds & crops | Petunia Potts |
-  | Bone to Pick | Monster keepsakes | Marnie Trinkett |
+  | Bone to Pick | Monster hunter | Marnie Trinkett |
   | All Together Now | Community center | Bonnie Fyde |
   | Nailed It | Carpenter | Walter Wall |
   | The Moo-tique | Farm animals | Daisy Grazer |
@@ -26,14 +26,14 @@ your first tools. Prices live only on the server.
   | Shelf Help | Library | Paige Turner |
   | News Board (NEWS-1) | Jobs & updates | |
 
-  The menu and page titles name the place; messages name the person ("From Bonnie Fyde").
+  A tile shows what the place is, so new players find their way; the News Board shows its name. Page titles name the place; messages name the person ("From Bonnie Fyde").
 - **TOWN-2** The shops:
 
   | Person | What they do | Buys (`balance.shops.buys.<id>`) | Gives or sells |
   | ------ | ------------ | -------------------------------- | -------------- |
   | Gill Netter | Buys anything with fins | `gill`: fish | Wooden Fishing pole (starter); Stone to Diamond ones |
   | Rocky Rhodes | Buys stone and jewels | `rocky`: stone, coal, ores, uncut jewels and Diamonds | Wooden Pickaxe (starter); Stone to Diamond ones |
-  | Petunia Potts | Sells seeds, buys crops | `petunia`: crops | Wooden Watering can (starter); Stone to Diamond ones; the seeds that grow this season at `seedPrice` (none in Winter) |
+  | Petunia Potts | Sells seeds, buys crops | `petunia`: crops | Wooden Watering can (starter); Stone to Diamond ones; the seeds that can be planted this season at `seedPrice` (none in Winter) |
   | Walter Wall | Builds barns, buys wood | `walter`: wood, discoveries | Wooden Axe (starter); Stone to Diamond ones; builds the workbench (CRAFT), the kitchen (COOK), smelters (SMELT), creameries (CREAM), barns, coops (ANIMAL) and kennels (DOG) |
   | Marnie Trinkett | Buys battle keepsakes | `marnie`: drops | Wooden Sword (starter); Stone to Diamond ones |
   | Daisy Grazer | Animals (ANIMAL) | `daisy`: milk, eggs, Mayonnaise, Cheese | Wooden Milk pail (starter); Stone to Diamond ones; feed at `feedPrice`; cows and chickens (ANIMAL) |

@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-23 (after change 109). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-23 (after change 115). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -105,12 +105,19 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   footer is a rounded bar with the user's four-tile button (SHELL-4). From the user's mockup. No API or migration change.
 - Change 109 shipped: a page's picture fills the top of the screen, behind the clock (SHELL-16), a small title shows after
   scrolling (SHELL-20), and pages run on behind the footer bar (SHELL-13). The button's picture is 10% smaller. No API or migration change.
+- Changes 110 to 115 shipped together: nothing withers, only planting depends on the season (FARM-9); Town tiles show
+  what each place is (TOWN-1); Auto beside the action button (ACT-15); waking up on the Sleep page, which leads to Todos
+  (SLEEPUI-6), with a lost battle and "out of energy" leading to Sleep; the Farm menu is The Crossroads (SHELL-14); the
+  Updater (MISC-5 to MISC-8) in place of the update banner (FE-14) and the Info page. No API or migration change.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
+- **From changes 110 to 115** (2026-12-23): screenshots of the Town section (do two-line labels fit?), a pond with Auto
+  on, the Sleep page after a night, and the Updater. On the phone only: Auto's pace feels right; the Updater finds the
+  next release and starts the game again on it.
 - **From change 104** (2026-12-22): a new farmer's launcher (five tiles under Your farm), and again after building something.
 - **From change 109** (2026-12-23): the user's recording shows the clock, the scrolling, the small title and the menu working.
   Still to see: a pull down at a page's top (terracotta now, it was cream), and a toast on a page with a picture.

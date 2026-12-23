@@ -69,6 +69,7 @@ export const MENU_ICONS = [
   // docs/ux/misc.md.
   "dice",
   "life-counter",
+  "updater",
   // docs/ux/workbench.md.
   "workbench",
   "kitchen",
@@ -232,6 +233,7 @@ export const FARM_BANNERS = {
   relationships: "/farm/relationships-banner.webp",
   dice: "/farm/dice-banner.webp", // docs/ux/misc.md
   "life-counter": "/farm/life-counter-banner.webp",
+  updater: "/farm/updater-banner.webp",
 } as const;
 
 /** The town pages' location banners (SHELL-16), by page: the inside of each place. */

@@ -61,7 +61,7 @@ describe("TIME-4, SHELL-14: the Sleep tile", () => {
   it("is in Your farm with the bed icon", async () => {
     fakeServer();
     await atFarm();
-    await userEvent.click(screen.getByRole("button", { name: "Open farm menu" }));
+    await userEvent.click(screen.getByRole("button", { name: "Open The Crossroads" }));
     const tile = within(screen.getByRole("region", { name: "Your farm" })).getByRole("button", { name: "Sleep" });
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-sleep.png");
     expect(screen.queryByText("Coming soon")).not.toBeInTheDocument();
@@ -83,7 +83,7 @@ describe("SLEEPUI-1 SLEEPUI-5 SLEEPUI-6 SLEEPUI-7: the sleep page", () => {
 });
 
 describe("SLEEPUI-2, SLEEPUI-3: the night, then the morning", () => {
-  it("about 2 seconds of night, then Good morning with the new date; Start the day goes back to the farm", async () => {
+  it("about 2 seconds of night, then Good morning on the Sleep page with the new date; Go to Todos goes there", async () => {
     reduceMotion(false);
     const server = fakeServer({ dayCount: 0, energy: 30 });
     await atFarm();
@@ -100,11 +100,28 @@ describe("SLEEPUI-2, SLEEPUI-3: the night, then the morning", () => {
     expect(within(morning).getByRole("heading", { name: "Good morning!" })).toBeInTheDocument();
     expect(morning).toHaveTextContent("Spring · Day 2 · Year 1"); // docs/ux/sleep.md
     expect(server.sleeps).toBe(1);
-    await userEvent.click(within(morning).getByRole("button", { name: "Start the day" }));
+    expect(within(bar()).getByRole("heading", { name: "Sleep" })).toBeInTheDocument();
+    expect(screen.queryByText("Ready for tomorrow?")).not.toBeInTheDocument();
+    await waitFor(() => expect(vi.mocked(fetch).mock.calls.filter(([u]) => u === "/api/v1/me/field").length).toBeGreaterThan(1)); // SHELL-10: the new day is read
+    await userEvent.click(within(morning).getByRole("button", { name: "Go to Todos" }));
     expect(screen.queryByTestId("morning")).not.toBeInTheDocument();
-    expect(within(bar()).getByRole("heading", { name: "Bramble Farm" })).toBeInTheDocument();
+    expect(within(bar()).getByRole("heading", { name: "Todos" })).toBeInTheDocument();
     expect(within(screen.getByRole("contentinfo")).getByTestId("game-date")).toHaveTextContent("Spring 2"); // docs/ux/app-shell.md: the footer
     expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("100/100");
+  });
+
+  it("SLEEPUI-6: opening Sleep again is an ordinary Sleep page, for another night", async () => {
+    reduceMotion(true);
+    const server = fakeServer();
+    await atFarm();
+    await openPlace("Sleep");
+    await userEvent.click(screen.getByRole("button", { name: "Sleep" }));
+    await screen.findByTestId("morning");
+    await openPlace("Sleep");
+    expect(screen.queryByTestId("morning")).not.toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole("region", { name: "Ready for tomorrow?" })).getByRole("button", { name: "Sleep" }));
+    expect(await screen.findByTestId("morning")).toHaveTextContent("Spring · Day 3 · Year 1");
+    expect(server.sleeps).toBe(2);
   });
 
   it("SLEEPUI-4: a failed sleep shows the offline screen", async () => {
@@ -125,8 +142,7 @@ describe("SLEEPUI-3, TIME-6: a new month opens a new pond", () => {
     await atFarm();
     await openPlace("Sleep");
     await userEvent.click(screen.getByRole("button", { name: "Sleep" }));
-    await userEvent.click(await screen.findByRole("button", { name: "Start the day" }));
-    await openPlace("Todos");
+    await userEvent.click(await screen.findByRole("button", { name: "Go to Todos" }));
     await openPlace("Fishing");
     expect(within(bar()).getByRole("heading", { name: "Sizzlewater Pond" })).toBeInTheDocument();
   });

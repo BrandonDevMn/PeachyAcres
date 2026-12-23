@@ -17,13 +17,12 @@ It only shows things; time moves by sleeping.
 - **CAL-3** Growing crops from every plot are marked on the day they'll be ripe if they're watered every
   day, today included (FARM-7), grouped by crop and day: "Pumpkin ×8 ripe". Ripe ones show today as
   "ready to harvest". A line says the days count on daily watering.
-- **CAL-4** Crops that can't be ripe before the season ends (FARM-9) get no day. A line says so:
-  "Pumpkin ×3 won't ripen before Winter, even watered every day."
 - **CAL-5** Each job on the News Board is marked on its last day (NEWS-4), and the season's last day says
   which season is next.
 - **CAL-6** "Coming up" lists all of them under the grid, soonest first, with "Today", "Tomorrow" or the
   date. A job or crop that falls just after the season's end is listed with its date but isn't on the
   grid.
+(CAL-4 is retired: crops that won't make it.)
 - **CAL-7** Monthly blessings aren't on it.
   *Why:* they follow the real calendar, not the player's (TIME-7).
 

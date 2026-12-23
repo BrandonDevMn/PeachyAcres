@@ -1,7 +1,7 @@
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 import type { LauncherSection, LauncherTile } from "./AppShell";
 
-// The Farm menu, docs/ux/app-shell.md (SHELL-14, SHELL-18, SHELL-19): a sheet with every place in the game that
+// The launcher, named The Crossroads, docs/ux/app-shell.md (SHELL-14, SHELL-18, SHELL-19): a sheet with every place in the game that
 // slides up over the page. It stays drawn while closed (hidden and out of reach), so its pictures are ready.
 
 /** How far down a drag on the sheet's top closes it, in points. */
@@ -96,7 +96,7 @@ export default function FarmMenu({ open, sections, recent, onClose }: {
       <div data-testid="menu-backdrop" onClick={onClose} className={`launcher-fade absolute inset-0 bg-black/50 ${open ? "opacity-100" : "opacity-0"}`} />
       <div
         role="dialog"
-        aria-label="Farm menu"
+        aria-label="The Crossroads"
         style={open && dragged > 0 ? { transform: `translateY(${dragged}px)`, transition: "none" } : undefined}
         className={`menu-sheet absolute inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top)+3rem)] flex flex-col rounded-t-[2rem] bg-cream shadow-xl ring-1 ring-peach-600/30 ${open ? "menu-sheet-open" : ""}`}
       >
@@ -104,13 +104,13 @@ export default function FarmMenu({ open, sections, recent, onClose }: {
           <div aria-hidden="true" className="mx-auto mb-2 h-1.5 w-14 rounded-full bg-peach-600/50" />
           <div className="flex min-h-11 items-center gap-3">
             {typed === null ? (
-              <h2 className="min-w-0 flex-1 font-rounded text-3xl font-bold">Farm menu</h2>
+              <h2 className="min-w-0 flex-1 font-rounded text-3xl font-bold">The Crossroads</h2>
             ) : (
               <input
                 ref={box}
                 autoFocus
                 type="text"
-                aria-label="Search the Farm menu"
+                aria-label="Search The Crossroads"
                 placeholder="Find a place"
                 autoComplete="off"
                 autoCorrect="off"

@@ -150,7 +150,7 @@ img[src^="/icons/"] {
 /* SHELL-20 */
 .small-title { transition: opacity 0.18s ease-out, transform 0.18s ease-out; }
 
-/* docs/ux/app-shell.md SHELL-14: the Farm menu slides up over the dimmed page (it stays drawn while closed). */
+/* docs/ux/app-shell.md SHELL-14: the launcher slides up over the dimmed page (it stays drawn while closed). */
 .launcher-fade { transition: opacity 0.25s ease-out; }
 .menu-sheet {
   transform: translateY(102%);
@@ -281,7 +281,14 @@ a:active {
 .craft-knock { animation: craft-knock 0.25s 0.5s ease-out 3; }
 .craft-pop { animation: craft-pop 0.45s ease-out both; }
 
+/* ACT-15: Auto's arrows turn slowly while it's on. */
+@keyframes auto-turn {
+  to { transform: rotate(360deg); }
+}
+.auto-turn { animation: auto-turn 3s linear infinite; }
+
 @media (prefers-reduced-motion: reduce) {
+  .auto-turn,
   .craft-hop,
   .craft-knock,
   .craft-pop {

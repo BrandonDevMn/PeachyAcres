@@ -2,10 +2,8 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BUILD_INFO } from "@shared/build-info";
-import { getBuildInfo } from "../src/api";
 import App from "../src/App";
 import AppShell from "../src/components/AppShell";
-import { formatStamp } from "../src/components/InfoScreen";
 import { openPlace } from "./helpers/nav";
 
 // Covers docs/design/account.md (browser side). The delete and
@@ -51,13 +49,12 @@ async function inSettings(opts: Parameters<typeof fakeServer>[0] = {}) {
 }
 
 describe("ACCOUNT-9: the Settings menu", () => {
-  it("Info, Source code, Switch farmer, Log out, Delete this farmer", async () => {
+  it("Source code, Switch farmer, Log out, Delete this farmer", async () => {
     await inSettings();
     expect(within(bar()).getByRole("heading", { name: "Settings" })).toBeInTheDocument();
     expect(within(bar()).queryByRole("button")).not.toBeInTheDocument(); // SHELL-6: a launcher page
     const controls = [...main().querySelectorAll("button, a")].map((el) => el.getAttribute("aria-label") ?? el.textContent);
     expect(controls).toEqual([
-      expect.stringContaining("Info"),
       expect.stringContaining("Source code"),
       expect.stringContaining("Switch farmer"),
       "Log out",
@@ -67,14 +64,15 @@ describe("ACCOUNT-9: the Settings menu", () => {
 
 });
 
-describe("ACCOUNT-9: the About rows", () => {
-  it("Info and Source code have the same picture size and padding", async () => {
+describe("ACCOUNT-9: the About row", () => {
+  it("Source code looks like the other rows, and there's no Info page", async () => {
     await inSettings();
-    const info = screen.getByRole("button", { name: /Info/ });
+    const row = screen.getByRole("button", { name: /Switch farmer/ });
     const source = screen.getByRole("link", { name: /Source code/ });
-    expect(source.querySelector("img")!.className).toBe(info.querySelector("img")!.className);
+    expect(source.querySelector("img")!.className).toBe(row.querySelector("img")!.className);
     expect(source.className).toContain("px-2 py-2");
-    expect(info.className).toContain("px-2 py-2");
+    expect(row.className).toContain("px-2 py-2");
+    expect(screen.queryByRole("button", { name: /Info/ })).not.toBeInTheDocument();
   });
 });
 
@@ -149,41 +147,6 @@ describe("FE-11: tap targets", () => {
     check();
     await userEvent.click(screen.getByRole("button", { name: "Delete this farmer" }));
     check();
-  });
-});
-
-describe("ACCOUNT-10: the Info page", () => {
-  it("opens from Settings, shows both stamps, and Back returns to Settings", async () => {
-    await inSettings();
-    await userEvent.click(screen.getByRole("button", { name: /Info/ }));
-    expect(within(bar()).getByRole("heading", { name: "Info" })).toBeInTheDocument();
-    expect(await screen.findByText(formatStamp(SERVER_STAMP))).toBeInTheDocument();
-    expect(screen.getByText("Game (frontend)")).toBeInTheDocument();
-    expect(screen.getByText("Server (backend)")).toBeInTheDocument();
-    // The page's own stamp: "Development build" locally, the real stamp on Cloudflare's build (which
-    // writes it before the tests run). Never assert a fixed value here.
-    expect(screen.getByText(formatStamp(BUILD_INFO))).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Back to settings" }));
-    expect(within(bar()).getByRole("heading", { name: "Settings" })).toBeInTheDocument();
-  });
-
-  it("says unknown when the server can't be reached", async () => {
-    await inSettings({ versionStatus: 503 });
-    await userEvent.click(screen.getByRole("button", { name: /Info/ }));
-    expect(await screen.findByText("unknown")).toBeInTheDocument();
-  });
-
-  it("formats stamps in the phone's timezone, with the commit", () => {
-    const expected = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(
-      new Date(SERVER_STAMP.time),
-    );
-    expect(formatStamp(SERVER_STAMP)).toBe(`${expected} · 6ead015`);
-    expect(formatStamp({ time: null, commit: "dev" })).toBe("Development build");
-  });
-
-  it("getBuildInfo throws on a server error", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 500 })));
-    await expect(getBuildInfo()).rejects.toThrow("Version failed: 500");
   });
 });
 

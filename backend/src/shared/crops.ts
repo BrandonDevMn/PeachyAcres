@@ -8,15 +8,15 @@ export const CROPS = [
   { id: "strawberry", months: ["sprong"], name: "Strawberries", seed: "strawberry-seeds", about: "Sweet, juicy berries that thrive in the spring rain." },
   { id: "peach", months: ["soomer"], name: "Peaches", seed: "peach-seeds", about: "Golden, sun-ripened peaches. The signature crop of Peachy Acres." },
   { id: "pumpkin", months: ["fumble"], name: "Pumpkins", seed: "pumpkin-seeds", about: "Big, plump orange pumpkins perfect for harvest season." },
-  { id: "coffee-beans", months: ["sprong", "soomer", "fumble"], name: "Coffee Beans", seed: "coffee-seeds", about: "Grows in every season but Winter. Brew the beans in your kitchen." },
-  { id: "thistle", months: ["sprong", "soomer", "fumble"], name: "Thistles", seed: "thistle-seeds", about: "Grows in every season but Winter. Turns Milk into Cheese in your creamery." },
+  { id: "coffee-beans", months: ["sprong", "soomer", "fumble"], name: "Coffee Beans", seed: "coffee-seeds", about: "Plant in every season but Winter. Brew the beans in your kitchen." },
+  { id: "thistle", months: ["sprong", "soomer", "fumble"], name: "Thistles", seed: "thistle-seeds", about: "Plant in every season but Winter. Turns Milk into Cheese in your creamery." },
 ] as const satisfies readonly { id: string; months: readonly Month[]; name: string; seed: string; about: string }[];
 
 export type Crop = (typeof CROPS)[number];
 export type CropId = Crop["id"];
 
-/** What Winturr says instead of a crop. */
-export const WINTURR_ABOUT = "The ground freezes, and farmland becomes dormant.";
+/** FARM-9: what Winturr says instead of a crop. */
+export const WINTURR_ABOUT = "What's already growing keeps growing.";
 
 /** Does this crop grow in a month? */
 export const growsIn = (crop: Crop, month: Month): boolean => (crop.months as readonly Month[]).includes(month);

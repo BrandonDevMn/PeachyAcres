@@ -73,7 +73,7 @@ describe("FARM-5: planting", () => {
     const noSeed = await plant(cookie, 2);
     expect(await noSeed.json()).toEqual({ error: { code: "no_seed", message: "You need Strawberry seeds. Petunia sells them in Peachyville." } });
     await setDay(farmId, 95);
-    expect(await (await plant(cookie, 5)).json()).toEqual({ error: { code: "out_of_season", message: "The ground is frozen. Nothing grows in Winter." } });
+    expect(await (await plant(cookie, 5)).json()).toEqual({ error: { code: "out_of_season", message: "Nothing new can be planted in Winter." } });
     expect((await plant(cookie, 11)).status).toBe(400);
     expect((await call(app, "POST", "/api/v1/me/field/plantings", cookie, "{nope")).status).toBe(400);
   });
@@ -84,14 +84,28 @@ describe("FARM-5: planting", () => {
     expect((await plant(cookie, 1, "coffee-beans")).status).toBe(200);
     expect((await field(cookie))[0]!.crop).toBe("coffee-beans");
     expect([await qty(farmId, "coffee-seeds"), await qty(farmId, "strawberry-seeds")]).toEqual([2, 1]);
-    expect(await error(await plant(cookie, 2, "peach"))).toEqual({ code: "out_of_season", message: "That doesn't grow this season." });
+    expect(await error(await plant(cookie, 2, "peach"))).toEqual({ code: "out_of_season", message: "That can't be planted this season." });
     for (const bad of ["turnip", 3, null]) expect((await plant(cookie, 2, bad)).status).toBe(400);
     await setDay(farmId, 60);
-    expect((await field(cookie))[0]!.crop).toBeNull(); // FARM-9: Spring's coffee withered
-    expect((await plant(cookie, 1, "coffee-beans")).status).toBe(200);
+    expect((await field(cookie))[0]!.crop).toBe("coffee-beans"); // FARM-9: Spring's coffee is still there
+    expect((await plant(cookie, 2, "coffee-beans")).status).toBe(200);
     await setDay(farmId, 90);
-    expect((await error(await plant(cookie, 1, "coffee-beans"))).message).toBe("The ground is frozen. Nothing grows in Winter.");
+    expect((await error(await plant(cookie, 1, "coffee-beans"))).message).toBe("Nothing new can be planted in Winter.");
     expect(await qty(farmId, "coffee-seeds")).toBe(1);
+  });
+
+  it("FARM-9: a Fall crop is watered, ripens and is harvested in Winter; its slot can't be planted again", async () => {
+    const { cookie, farmId } = await farmer({ "pumpkin-seeds": 2, "watering-can": 1 });
+    await setDay(farmId, 89); // Fall 30
+    expect((await plant(cookie, 1, "pumpkin")).status).toBe(200);
+    for (let day = 90; day < 100; day++) {
+      await setDay(farmId, day);
+      expect((await call(app, "POST", "/api/v1/me/field/waterings", cookie, { slot: 1 })).status).toBe(200);
+    }
+    await setDay(farmId, 100);
+    expect((await field(cookie))[0]).toMatchObject({ crop: "pumpkin", ripe: true });
+    expect((await call(app, "POST", "/api/v1/me/field/harvests", cookie, { slot: 1 })).status).toBe(200);
+    expect((await plant(cookie, 1, "pumpkin")).status).toBe(409);
   });
 
   it("only this season's seed works (Peach seeds in Spring don't)", async () => {
@@ -192,7 +206,7 @@ describe("FARM-7, FARM-8: ripening and harvesting", () => {
 });
 
 describe("FARM-9: seasons", () => {
-  it("on the first day of Summer the unripe strawberries are gone; ripe ones stay", async () => {
+  it("on the first day of Summer the unripe strawberries keep growing; ripe ones stay", async () => {
     const { cookie, farmId } = await farmer({});
     await env.DB.batch([
       env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 1, 'strawberry', 20, 5, 28)").bind(farmId),
@@ -200,9 +214,9 @@ describe("FARM-9: seasons", () => {
     ]);
     await setDay(farmId, 30);
     const slots = await field(cookie);
-    expect(slots[0]!.crop).toBeNull();
+    expect(slots[0]).toMatchObject({ crop: "strawberry", wateredDays: 5, ripe: false });
     expect(slots[1]).toMatchObject({ crop: "strawberry", ripe: true });
-    expect((await env.DB.prepare("select count(*) as n from field_slots where farm_id = ?").bind(farmId).first<{ n: number }>())!.n).toBe(1);
+    expect((await env.DB.prepare("select count(*) as n from field_slots where farm_id = ?").bind(farmId).first<{ n: number }>())!.n).toBe(2);
   });
 });
 

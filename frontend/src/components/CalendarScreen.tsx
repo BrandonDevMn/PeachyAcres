@@ -36,7 +36,7 @@ export default function CalendarScreen({ date, onOffline }: { date: GameDate; on
     };
   }, [onOffline]);
 
-  const { events, tooLate } = comingUp(date, slots ?? [], jobs ?? []);
+  const events = comingUp(date, slots ?? [], jobs ?? []);
   const first = date.dayCount - date.day + 1;
 
   return (
@@ -70,12 +70,6 @@ export default function CalendarScreen({ date, onOffline }: { date: GameDate; on
           })}
         </ol>
       </section>
-
-      {tooLate.map((line) => (
-        <p key={line} data-testid="too-late" className="rounded-2xl bg-peach-100 p-3 font-semibold">
-          {line}
-        </p>
-      ))}
 
       <section aria-labelledby="calendar-next">
         <h2 id="calendar-next" className="mb-2 px-1 font-rounded text-lg font-bold">

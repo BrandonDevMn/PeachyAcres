@@ -26,7 +26,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/news-board.md](design/news-board.md) | NEWS | The News Board: daily jobs, what they pay, hearts and Relationships, the Updates tab |
 | [design/guilds.md](design/guilds.md) | GUILD | Starting, joining and leaving guilds, codes, the guild master, profiles, the shared chest |
 | [design/library.md](design/library.md) | LIB | Shelf Help: the books, where their numbers come from, the item guide |
-| [design/farming.md](design/farming.md) | FARM | Crops, plots and their prices, planting, watering, ripening, harvesting, withering |
+| [design/farming.md](design/farming.md) | FARM | Crops, plots and their prices, planting, watering, ripening, harvesting |
 | [design/combat.md](design/combat.md) | COMBAT | Battles: when they start, enemies and drops, turns, winning and losing |
 | [design/items.md](design/items.md) | ITEM | The item list, stacks, starting with nothing, item pictures and categories |
 | [design/account.md](design/account.md) | ACCOUNT | Signing in and out, several farmers on one passkey, profile, settings, deleting a farmer, sharing |
@@ -50,7 +50,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/smelters.md](ux/smelters.md) | SMELTUI | The Smelters page: a card for each, Take all, Load all and its pop-up |
 | [ux/creameries.md](ux/creameries.md) | CREAMUI | The Creamery page: the Smelters page with its own words and pictures |
 | [ux/calendar.md](ux/calendar.md) | CAL | The Calendar page: this season's days, ripe crops, job deadlines, the season change |
-| [ux/misc.md](ux/misc.md) | MISC | Dice and the Life Counter: on the phone only, no server |
+| [ux/misc.md](ux/misc.md) | MISC | Dice and the Life Counter (on the phone only), and the Updater |
 | [ux/mail.md](ux/mail.md) | MAILUI | The illustrated Mailbox page and individual letters |
 | [ux/guilds.md](ux/guilds.md) | GUILDUI | Join the Club, a guild's page, a member's profile |
 | [ux/battle.md](ux/battle.md) | BATTLEUI | The battle screen: layout, messages, buttons, the end card |

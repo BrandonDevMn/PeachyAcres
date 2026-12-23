@@ -5,7 +5,7 @@ sleep page) · Game rules: [design/time.md](../design/time.md) · Shared farm la
 [farm.md](farm.md)
 
 Going to bed is a small moment: a farm page that says what the new day brings, a short night, and a
-morning that announces a new season.
+morning that announces a new season and leads to Todos.
 
 ## Sleep page
 
@@ -15,9 +15,8 @@ morning that announces a new season.
   full available width and retains the existing sleep confirmation and warnings; it is not a bulk
   farm action.
 - **SLEEPUI-3** Below the action, “Ready for tomorrow?” says “Your energy and health fill up, and it
-  becomes {tomorrow's long date}.” Only when true, it also says “{n} crops still need water
-  today.”; and on day 30 with crops growing, “Tomorrow is a new season. Crops that aren't ripe will
-  wither.” If the farm cannot be read, those warning lines are omitted rather than guessed.
+  becomes {tomorrow's long date}.” When true, it also says “{n} crops still need water
+  today.” If the farm cannot be read, that line is omitted rather than guessed.
 - **SLEEPUI-4** The banner is decorative. The date, warnings and action label contain all meaning
   and are available to assistive technology.
 
@@ -26,11 +25,12 @@ morning that announces a new season.
 - **SLEEPUI-5** After confirmed sleep, a full-screen night covers the app: dark blue, twinkling
   stars, a moon and floating “Z”s, for `NIGHT_MS` (longer only if the server is slow). A tap ends it
   as soon as the server has answered. With Reduce Motion nothing twinkles or floats; it only fades.
-- **SLEEPUI-6** Then “Good morning!” shows the new long date and “Start the day”, which returns to
-  the farm profile with full stats. On the first day of a month it also shows the month's icon
-  large and “A new season: {Month}!” (“A new year: Year {n}!” above it when Spring begins a new
-  year), “Open now: {pond}, {tunnel} and {woodland}”, and “{Crops} grow this season.” (“Strawberries, Coffee Beans and Thistles”) or “The ground
-  is frozen this season.”
+- **SLEEPUI-6** Then you wake on the Sleep page, which says “Good morning!”, the new long date and “You're rested, with
+  full energy and health.” in place of “Ready for tomorrow?”, with one button, “Go to Todos”. On the first day of a month
+  it also shows the month's icon large and “A new season: {Month}!” (“A new year: Year {n}!” above it when Spring begins a
+  new year), “Open now: {pond}, {tunnel} and {woodland}”, and “You can plant {crops} this season.” (“Strawberries, Coffee
+  Beans and Thistles”) or “Nothing new can be planted this season. What's already growing keeps growing.” It's said once:
+  leaving the page, or opening Sleep again, brings back the ordinary one.
 - **SLEEPUI-7** If sleeping fails, the offline screen shows; after Try again the bars show whatever
   the server has.
 
