@@ -54,18 +54,8 @@ export const balance = {
   },
   /** docs/design/gathering.md */
   gathering: {
-    /**
-     * Each tier of Fishing pole, Pickaxe and Axe: the energy a go costs, found or not, and the die
-     * for how many of the common find it brings (1 to findDie). The dice are the user's; the
-     * energy is Claude's pick, approved by the user (2026-12-21).
-     */
-    tools: {
-      wooden: { energyPerGo: 10, findDie: 1 },
-      stone: { energyPerGo: 9, findDie: 2 },
-      iron: { energyPerGo: 8, findDie: 3 },
-      gold: { energyPerGo: 7, findDie: 4 },
-      diamond: { energyPerGo: 6, findDie: 5 },
-    },
+    /** Energy a go costs, found or not, by the tier of Fishing pole, Pickaxe or Axe. The user's (2026-12-23). */
+    energyPerGo: { wooden: 8, stone: 7, iron: 6, gold: 5, diamond: 4 },
     /**
      * GATHER-5, GATHER-10: the dice a hit rolls, the stage each opens at, and its sides: the highest number
      * finds the item. "seasonal" is the place's own find. The user's (2026-12-22); the fish's die too.

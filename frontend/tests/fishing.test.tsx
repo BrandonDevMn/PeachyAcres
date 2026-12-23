@@ -110,7 +110,7 @@ describe("SHELL-14, GATHER-1: the Go fishing tile", () => {
 });
 
 describe("ACT-1, ACT-2: the pond screen", () => {
-  it("the pond on top, the Fish button with 10 energy", async () => {
+  it("the pond on top, the Fish button with 8 energy", async () => {
     fakeServer();
     await atPond();
     const main = screen.getByRole("main");
@@ -119,7 +119,7 @@ describe("ACT-1, ACT-2: the pond screen", () => {
     expect(within(pond).getByRole("img", { name: "Puddlewick Pond" })).toHaveAttribute("src", "/scenes/puddlewick-pond-1.png");
     expect(screen.queryByTestId("scene-frame-2")).not.toBeInTheDocument();
     expect(pond.compareDocumentPosition(fishButton())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(fishButton()).toHaveTextContent("10 energy");
+    expect(fishButton()).toHaveTextContent("8 energy");
     expect(fishButton().className).toContain("min-h-16");
     expect(main).toContainElement(fishButton());
   });
@@ -186,8 +186,8 @@ describe("ACT-4, GATHER-5: a cast", () => {
 });
 
 describe("ACT-6: too tired", () => {
-  it("under 10 energy the button is greyed out with the reason", async () => {
-    fakeServer({ energy: 9 });
+  it("under 8 energy the button is greyed out with the reason", async () => {
+    fakeServer({ energy: 7 });
     await atCrossroads();
     await openPlace("Fishing");
     expect(await screen.findByText("You're out of energy. Sleep at your farm to fill it up.")).toBeInTheDocument();
@@ -200,10 +200,10 @@ describe("ACT-6: too tired", () => {
     await atPond();
     server.castAnswer = () => {
       server.energy = 0; // another cast took it
-      return Response.json({ error: { code: "too_tired", message: "Too tired to fish. You need 10 energy." } }, { status: 409 });
+      return Response.json({ error: { code: "too_tired", message: "Too tired to fish. You need 8 energy." } }, { status: 409 });
     };
     await userEvent.click(fishButton());
-    expect(await screen.findByText("Too tired to fish. You need 10 energy.")).toBeInTheDocument();
+    expect(await screen.findByText("Too tired to fish. You need 8 energy.")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("0/100"));
     expect(fishButton()).toBeDisabled();
   });

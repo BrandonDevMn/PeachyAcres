@@ -53,8 +53,8 @@ describe("GATHER-2: what stops a forage, in order", () => {
   it.each([
     [{ month: "soomer", axe: WOODEN, energy: 100 }, "out_of_season"],
     [{ month: "sprong", axe: null, energy: 100 }, "no_axe"],
-    [{ month: "sprong", axe: WOODEN, energy: 9 }, "too_tired"],
-    [{ month: "sprong", axe: WOODEN, energy: 10 }, null],
+    [{ month: "sprong", axe: WOODEN, energy: 7 }, "too_tired"],
+    [{ month: "sprong", axe: WOODEN, energy: 8 }, null],
   ] as const)("%o: %s", (state, refusal) => {
     expect(forageRefusal({ woodland: w, ...state })).toBe(refusal);
   });

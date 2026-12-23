@@ -30,7 +30,7 @@ stages (STAGE) have more to find.
   woodlands), no battle going on (409 `in_battle`), the tool, any tier (409 `no_fishing_pole` /
   `no_pickaxe` / `no_axe`: "You need a …"; with none in use, SKILL-13), and at least that tool's energy per go (409
   `too_tired`: "Too tired to fish. You need {energy} energy." and so on), then the stage (STAGE-7). A refusal changes nothing.
-- **GATHER-3** A go costs its tool's `energyPerGo` (GATHER-8) whether or not it finds anything or
+- **GATHER-3** A go costs its tool's energy (GATHER-8) whether or not it finds anything or
   starts a battle, wears the tool (SKILL-11) and earns 1 XP in its skill (SKILL). The Wooden one is
   a free starter from its shop (TOWN): Fishing pole from Gill, Pickaxe from Rocky, Axe from Walter.
 - **GATHER-4** First a d100 at or above the skill's success roll (SKILL-4, with this month's
@@ -73,13 +73,12 @@ stages (STAGE) have more to find.
 ## Tools
 
 - **GATHER-8** The Fishing pole, Pickaxe and Axe each come in five tiers: Wooden, Stone, Iron,
-  Gold, Diamond (`shared/tools.ts`), each with its own `energyPerGo` and `findDie` in
-  `balance.gathering.tools`. A go uses the one the player has in use for that activity
+  Gold, Diamond (`shared/tools.ts`), each with its own energy per go,
+  `balance.gathering.energyPerGo`. A go uses the one the player has in use for that activity
   (SKILL-13); the page never sends it.
-- **GATHER-9** A find of Trout, Stone or Oak Wood gives 1 to the tool's `findDie`, each equally
-  likely. All other finds are always 1 each. Better tiers also
-  find something more often (SKILL-10).
-  *Why rare finds stay at 1:* they are worth too many Peachies to come in handfuls (the user's choice).
+- **GATHER-9** Every find is 1 of its item, whatever the tool. Better tiers cost less energy and find something more
+  often (SKILL-10).
+  *Why:* the user's choice (2026-12-23), together with the lower energy, so better tools mean more goes, not handfuls.
 
 ## Ideas / not now
 

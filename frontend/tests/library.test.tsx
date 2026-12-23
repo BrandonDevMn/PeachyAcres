@@ -71,7 +71,7 @@ describe("LIB-3: the real numbers", () => {
     expect(text("monsters")).toContain("Wooden one hits for 2 to 5, a Diamond one for 6 to 9");
     expect(text("casino")).toContain("You win 50% of the time");
     expect(text("farming")).toContain("5 energy a crop with a Wooden can, down to 1");
-    expect(text("tools")).toContain("Diamond (1,000 Peachies): 6 energy, finds 1 to 5, +20% chance");
+    expect(text("tools")).toContain("Diamond (1,000 Peachies): 4 energy a try, +20% chance");
     expect(text("tools")).toContain("Diamond (500 Peachies): +20% milk, eggs and dog finds");
     expect(text("blessings")).toContain("5% instead of 10% when you find nothing");
   });
@@ -96,7 +96,7 @@ describe("LIB-4: every item", () => {
     expect(ITEM_ENTRIES.map((e) => e.id)).toEqual(ITEMS.map((i) => i.id));
     const lines = (id: string) => ITEM_ENTRIES.find((e) => e.id === id)!.lines;
     expect(lines("trout")).toEqual(["Fish. Caught at every season's pond.", `Gill at Off the Hook pays ${balance.shops.buys.gill.trout} Peachies.`]);
-    expect(lines("iron-axe")).toEqual(["Tools. From Walter Wall, or made at your workbench.", "8 energy, finds 1 to 3, +10% chance, lasts 200 uses.", "Costs 250 Peachies."]);
+    expect(lines("iron-axe")).toEqual(["Tools. From Walter Wall, or made at your workbench.", "6 energy a try, +10% chance, lasts 200 uses.", "Costs 250 Peachies."]);
     expect(lines("sword")).toContain("Free when you have none.");
     expect(sellsFor("feed")).toBeNull();
     for (const e of ITEM_ENTRIES) expect(e.lines.join(" "), e.id).not.toMatch(/undefined|null|\.\./);

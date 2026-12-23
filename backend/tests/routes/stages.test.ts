@@ -52,12 +52,12 @@ describe("STAGE-1: stages and worlds", () => {
 describe("STAGE-2: ten catches", () => {
   it("the tenth catch moves up; a go that brings back several counts once", async () => {
     const { cookie, farmId } = await gatherer();
-    const many = createApp(() => NOW, (sides) => (sides === 10 ? 0 : best(sides))); // Stone, and 5 of it
-    const first = await go(many, cookie, "mining");
-    expect(first.find.quantity).toBeGreaterThan(1);
-    expect(first.stage).toEqual({ skill: "mining", world: 1, stage: 1, catches: 1, needed: 10, movedUp: false });
-    await env.DB.prepare("update stages set catches = 9 where farm_id = ?").bind(farmId).run();
-    expect((await go(many, cookie, "mining")).stage).toEqual({ skill: "mining", world: 1, stage: 2, catches: 0, needed: 10, movedUp: true });
+    await reach(farmId, "mining", 240); // 3-5, where every die is open
+    const first = await go(lucky, cookie, "mining");
+    expect(first.finds.length).toBeGreaterThan(1);
+    expect(first.stage).toEqual({ skill: "mining", world: 3, stage: 5, catches: 1, needed: 10, movedUp: false });
+    await env.DB.prepare("update stages set catches = 249 where farm_id = ?").bind(farmId).run();
+    expect((await go(lucky, cookie, "mining")).stage).toEqual({ skill: "mining", world: 3, stage: 6, catches: 0, needed: 10, movedUp: true });
   });
 
   it("a miss, a monster and a refused go don't count and don't set you back", async () => {

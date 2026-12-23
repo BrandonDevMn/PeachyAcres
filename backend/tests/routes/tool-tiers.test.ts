@@ -26,37 +26,37 @@ async function backpack(farmId: string) {
 const energyOf = async (farmId: string) => (await env.DB.prepare("select energy from characters where farm_id = ?").bind(farmId).first<{ energy: number }>())!.energy;
 
 const GATHERS = [
-  ["fishing-pole", "/api/v1/me/fishing/casts", { spotId: "puddlewick-pond" }, "trout", "Too tired to fish. You need 6 energy."],
-  ["pickaxe", "/api/v1/me/mining/swings", { tunnelId: "sproutstone-tunnel" }, "stone", "Too tired to mine. You need 6 energy."],
-  ["axe", "/api/v1/me/foraging/forages", { woodlandId: "blossomwood-grove" }, "oak-wood", "Too tired to forage. You need 6 energy."],
+  ["fishing-pole", "/api/v1/me/fishing/casts", { spotId: "puddlewick-pond" }, "trout", "Too tired to fish. You need 4 energy."],
+  ["pickaxe", "/api/v1/me/mining/swings", { tunnelId: "sproutstone-tunnel" }, "stone", "Too tired to mine. You need 4 energy."],
+  ["axe", "/api/v1/me/foraging/forages", { woodlandId: "blossomwood-grove" }, "oak-wood", "Too tired to forage. You need 4 energy."],
 ] as const;
 
 describe("GATHER-3, GATHER-8, GATHER-9: a go with better tools", () => {
-  it.each(GATHERS)("a Diamond %s: 6 energy and up to 5, in use before any pick, even with the others in the Bag", async (kind, path, body, item) => {
+  it.each(GATHERS)("a Diamond %s: 4 energy and 1 find, in use before any pick, even with the others in the Bag", async (kind, path, body, item) => {
     const app = createApp(() => NOW, picks(99, 4));
     const { cookie, farmId } = await player(app, { [kind]: 1, [`stone-${kind}`]: 1, [`diamond-${kind}`]: 1 });
     const answer = (await (await call(app, "POST", path, cookie, body)).json()) as Record<string, unknown>;
-    expect(answer.find ?? answer.catch).toEqual({ itemId: item, quantity: 5 });
-    expect(await energyOf(farmId)).toBe(94);
-    expect((await backpack(farmId))[item]).toBe(5);
+    expect(answer.find ?? answer.catch).toEqual({ itemId: item, quantity: 1 });
+    expect(await energyOf(farmId)).toBe(96);
+    expect((await backpack(farmId))[item]).toBe(1);
   });
 
   it.each(GATHERS)("no Wooden %s needed; a miss and a battle cost the tool's energy too", async (kind, path, body) => {
     const app = createApp(() => NOW, picks(0), undefined, picks(19, 0));
     const { cookie, farmId } = await player(app, { [`iron-${kind}`]: 1 });
     expect((await call(app, "POST", path, cookie, body)).status).toBe(200);
-    expect(await energyOf(farmId)).toBe(92);
+    expect(await energyOf(farmId)).toBe(94);
     expect(((await (await call(app, "POST", path, cookie, body)).json()) as { battle?: unknown }).battle).toBeDefined();
-    expect(await energyOf(farmId)).toBe(84);
+    expect(await energyOf(farmId)).toBe(88);
   });
 
-  it.each(GATHERS)("GATHER-2: with a Diamond %s, 6 energy is enough and 5 is too tired", async (kind, path, body, _item, message) => {
+  it.each(GATHERS)("GATHER-2: with a Diamond %s, 4 energy is enough and 3 is too tired", async (kind, path, body, _item, message) => {
     const app = createApp(() => NOW, picks(0));
-    const { cookie, farmId } = await player(app, { [`diamond-${kind}`]: 1 }, 5);
+    const { cookie, farmId } = await player(app, { [`diamond-${kind}`]: 1 }, 3);
     const res = await call(app, "POST", path, cookie, body);
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({ error: { code: "too_tired", message } });
-    await env.DB.prepare("update characters set energy = 6 where farm_id = ?").bind(farmId).run();
+    await env.DB.prepare("update characters set energy = 4 where farm_id = ?").bind(farmId).run();
     expect((await call(app, "POST", path, cookie, body)).status).toBe(200);
     expect(await energyOf(farmId)).toBe(0);
   });

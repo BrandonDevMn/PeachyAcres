@@ -39,8 +39,8 @@ describe("GATHER-2: what stops a cast, in order", () => {
   it.each([
     [{ pond: sprong, month: "soomer", pole: null, energy: 0 }, "out_of_season"],
     [{ pond: sprong, month: "sprong", pole: null, energy: 0 }, "no_fishing_pole"],
-    [{ pond: sprong, month: "sprong", pole: WOODEN, energy: 9 }, "too_tired"],
-    [{ pond: sprong, month: "sprong", pole: WOODEN, energy: 10 }, null],
+    [{ pond: sprong, month: "sprong", pole: WOODEN, energy: 7 }, "too_tired"],
+    [{ pond: sprong, month: "sprong", pole: WOODEN, energy: 8 }, null],
   ] as const)("%o → %s", (state, refusal) => {
     expect(castRefusal(state)).toBe(refusal);
   });

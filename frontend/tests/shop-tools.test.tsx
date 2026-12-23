@@ -123,7 +123,7 @@ describe("TOWN-7, TOWNUI-4: better tools", () => {
     const [wooden, stone, iron] = await forSale();
     expect(wooden).toHaveTextContent("You have one");
     expect(stone).toHaveTextContent("Stone Pickaxe");
-    expect(stone).toHaveTextContent("9 energy, finds 1 to 2, +5% chance, lasts 150 uses");
+    expect(stone).toHaveTextContent("7 energy a try, +5% chance, lasts 150 uses");
     const buy = within(stone!).getByRole("button", { name: "Buy Stone Pickaxe for 100 Peachies" });
     await waitFor(() => expect(buy).toBeEnabled());
     expect(buy).toHaveTextContent("Buy for 100 Peachies");

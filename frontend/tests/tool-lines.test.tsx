@@ -19,7 +19,7 @@ describe("TOWNUI-4: what each tool does, in its shop", () => {
   it("Wooden and Diamond of each kind", () => {
     const lines = (["pickaxe", "watering-can", "sword", "milk-pail"] as const).map((k) => [toolLine(toolsOf(k)[0]!), toolLine(toolsOf(k)[4]!)]);
     expect(lines).toEqual([
-      ["10 energy, finds 1, lasts 100 uses", "6 energy, finds 1 to 5, +20% chance, lasts 300 uses"],
+      ["8 energy a try, lasts 100 uses", "4 energy a try, +20% chance, lasts 300 uses"],
       ["5 energy a crop, lasts 100 uses", "1 energy a crop, +20% abundant harvests, lasts 300 uses"],
       ["Hits for 2 to 5, lasts 100 uses", "Hits for 6 to 9, +20% to run away, lasts 300 uses"],
       ["For milk, eggs and dog adventures, lasts 100 uses", "+20% milk, eggs and dog finds, lasts 300 uses"],
@@ -35,7 +35,7 @@ describe("FARM-11: the cost on the field is the can's in use", () => {
 });
 
 describe("ACT-2, SKILL-10: the chance on an action screen counts the tool", () => {
-  it.each([[["pickaxe"], "10 energy · 60% chance"], [["pickaxe", "diamond-pickaxe"], "6 energy · 80% chance"]])("%s: %s", (owned, shown) => {
+  it.each([[["pickaxe"], "8 energy · 60% chance"], [["pickaxe", "diamond-pickaxe"], "4 energy · 80% chance"]])("%s: %s", (owned, shown) => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: items(...owned) })));
     render(<ActivityScreen activity={miningAt(tunnelFor("sprong"))} stats={STATS} items={items(...owned)} skill={{ skill: "mining", level: 1, xp: 0, xpToNext: 10, chance: 50 }} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
     expect(screen.getByRole("button", { name: /Swing your pickaxe/ })).toHaveTextContent(shown);

@@ -95,10 +95,10 @@ describe("GATHER-10: each die opens at its own stage", () => {
   });
 });
 
-describe("GATHER-9: a better tool brings more of the main item only", () => {
-  it("up to 5 Stone with a Diamond Pickaxe, and 1 of everything else", () => {
-    expect(rollGo(rolls(100, 2, 3, 1, 10, 1, 5), mine("3-5", "diamond-pickaxe")).finds).toEqual([
-      { itemId: "stone", quantity: 5 },
+describe("GATHER-9: one of everything, whatever the tool", () => {
+  it("1 Stone with a Diamond Pickaxe, and 1 of everything else", () => {
+    expect(rollGo(rolls(100, 2, 3, 1, 10, 1), mine("3-5", "diamond-pickaxe")).finds).toEqual([
+      { itemId: "stone", quantity: 1 },
       { itemId: "coal", quantity: 1 },
       { itemId: "iron-ore", quantity: 1 },
       { itemId: "uncut-amberleaf", quantity: 1 },

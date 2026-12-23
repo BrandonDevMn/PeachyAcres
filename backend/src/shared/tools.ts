@@ -20,8 +20,6 @@ export interface Tool {
   bonus: number;
   /** Energy for one go (gathering tools) or one crop (Watering can); 0 for the others. */
   energyPerGo: number;
-  /** Gathering tools: how many of the common find, 1 to this. */
-  findDie: number;
   /** SKILL-11: uses in a new one. */
   durability: number;
   /** Sword: added to the attack die. */
@@ -36,8 +34,7 @@ const toolOf = (kind: ToolKind, tier: ToolTier): Tool => ({
   tier,
   price: (kind === "sword" || kind === "milk-pail" ? balance.shops.smallToolPrices : balance.shops.toolPrices)[tier],
   bonus: TOOL_TIERS.indexOf(tier) * balance.skills.toolBonusPerTier,
-  energyPerGo: isGather(kind) ? balance.gathering.tools[tier].energyPerGo : kind === "watering-can" ? balance.farming.waterEnergy[tier] : 0,
-  findDie: isGather(kind) ? balance.gathering.tools[tier].findDie : 1,
+  energyPerGo: isGather(kind) ? balance.gathering.energyPerGo[tier] : kind === "watering-can" ? balance.farming.waterEnergy[tier] : 0,
   durability: balance.skills.toolDurability[tier],
   attackBonus: kind === "sword" ? balance.combat.attackBonus[tier] : 0,
 });

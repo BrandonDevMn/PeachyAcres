@@ -44,8 +44,8 @@ describe("GATHER-2: what stops a swing, in order", () => {
   it.each([
     [{ tunnel: t, month: "soomer", pickaxe: null, energy: 0 }, "out_of_season"],
     [{ tunnel: t, month: "sprong", pickaxe: null, energy: 0 }, "no_pickaxe"],
-    [{ tunnel: t, month: "sprong", pickaxe: WOODEN, energy: 9 }, "too_tired"],
-    [{ tunnel: t, month: "sprong", pickaxe: WOODEN, energy: 10 }, null],
+    [{ tunnel: t, month: "sprong", pickaxe: WOODEN, energy: 7 }, "too_tired"],
+    [{ tunnel: t, month: "sprong", pickaxe: WOODEN, energy: 8 }, null],
   ] as const)("%o → %s", (state, refusal) => {
     expect(swingRefusal(state)).toBe(refusal);
   });

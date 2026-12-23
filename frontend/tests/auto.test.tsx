@@ -12,11 +12,11 @@ import ActivityScreen from "../src/components/ActivityScreen";
 
 const stats = (energy: number) => ({ energy: { current: energy, max: 100 }, health: { current: 10, max: 10 } });
 
-/** A pond that takes 10 energy a go; `answer` can change what a go comes to. */
+/** A pond whose go takes 8 energy; `answer` can change what a go comes to. */
 function pond(energy: number, answer: (go: number, left: number) => ActResult = (_, left) => ({ kind: "done", finds: [], stats: stats(left) })) {
   let left = energy;
   let goes = 0;
-  const cast = vi.fn(async () => answer(++goes, (left -= 10)));
+  const cast = vi.fn(async () => answer(++goes, (left -= 8)));
   const onBattle = vi.fn();
   function Pond() {
     const [now, setNow] = useState(stats(energy));
@@ -41,7 +41,7 @@ afterEach(() => {
 
 describe("ACT-15: Auto", () => {
   it("goes again and again until the energy is gone, then turns off", async () => {
-    const { cast } = pond(35);
+    const { cast } = pond(30);
     expect(auto()).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByTestId("auto-arrows")).not.toHaveClass("auto-turn");
     fireEvent.click(auto());

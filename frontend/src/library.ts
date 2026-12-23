@@ -156,7 +156,7 @@ export const BOOKS: readonly Book[] = [
       {
         lines: [
           `At skill level 1 you find something ${START}% of the time. Each level adds 1%, and better tools add more.`,
-          `A go costs ${B.gathering.tools.wooden.energyPerGo} energy with a Wooden tool, down to ${B.gathering.tools.diamond.energyPerGo} with a Diamond one, whether or not you find anything.`,
+          `A go costs ${B.gathering.energyPerGo.wooden} energy with a Wooden tool, down to ${B.gathering.energyPerGo.diamond} with a Diamond one, whether or not you find anything.`,
           "If you find nothing, a monster might turn up. A find is always safe.",
         ],
       },
@@ -168,7 +168,7 @@ export const BOOKS: readonly Book[] = [
           `Foraging: ${findsText("foraging", "the season's own discovery")}`,
           "Each one is its own chance, so one go can bring back several. They depend on the stage you're playing, so going back to an early one finds less.",
           "The mine gives only uncut jewels. Nobody buys cut ones for now.",
-          `Better tools bring back more Trout, Stone and Oak Wood at once, up to ${B.gathering.tools.diamond.findDie}. Everything else comes one at a time.`,
+          "Whatever the tool, everything comes one at a time. Better tools find something more often and take less energy.",
         ],
       },
       {
@@ -450,7 +450,8 @@ export const BOOKS: readonly Book[] = [
           "Build columns down in turns of red and black, and each suit up from ace to king. Only a king can fill an empty column.",
           "The deck turns one card at a time, as often as you like, and you can undo as far back as you like.",
           "Drag a card where it goes, or tap it and then tap the place. Tap it twice to send it to its suit's pile.",
-          "Every game dealt can be won, if you find the way.",
+          "Every game dealt can be won, if you find the way. Hint shows you the next move of one that works, and it's free.",
+          "Once every card on the table is face up you've won, and the rest goes up by itself.",
           "An unfinished game waits for you on this phone.",
         ],
       },

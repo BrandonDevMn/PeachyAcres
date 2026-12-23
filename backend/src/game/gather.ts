@@ -4,9 +4,8 @@ import type { Tool } from "../shared/tools";
 import type { RealMonth, StageAt, StageSkill } from "../shared/types";
 import { findFrom } from "./blessings";
 import type { RandomInt } from "./character";
-import { rollAmount } from "./tools";
 
-// A go's dice, docs/design/gathering.md (GATHER-4, GATHER-5, GATHER-9, GATHER-10), the same for fishing,
+// A go's dice, docs/design/gathering.md (GATHER-4, GATHER-5, GATHER-10), the same for fishing,
 // mining and foraging. Pure: no I/O.
 
 /** A d100: a whole number from 1 to 100, each equally likely. */
@@ -27,8 +26,8 @@ export interface Go {
 }
 
 /**
- * The d100, and everything it finds: nothing on a miss; on a hit the main item, as many as the tool's
- * die says, and 1 of each other open die that rolls high enough. A die of 1 always hits, so it isn't rolled.
+ * The d100, and everything it finds: nothing on a miss; on a hit 1 of the main item, and 1
+ * of each other open die that rolls high enough (GATHER-9). A die of 1 always hits, so it isn't rolled.
  */
 export function rollGo(randomInt: RandomInt, { gather, seasonal, at, harder, month, level, tool }: Go): { d100: number; finds: InventoryItem[] } {
   const d100 = rollD100(randomInt);
@@ -36,6 +35,5 @@ export function rollGo(randomInt: RandomInt, { gather, seasonal, at, harder, mon
   const finds = findDice(gather, seasonal, at, month)
     .filter((d) => d.open && (d.sides === 1 || randomInt(d.sides) + 1 >= d.hitsFrom))
     .map((d) => ({ itemId: d.itemId, quantity: 1 }));
-  finds[0]!.quantity = rollAmount(randomInt, tool); // GATHER-9
   return { d100, finds };
 }

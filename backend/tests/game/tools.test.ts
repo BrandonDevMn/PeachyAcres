@@ -1,18 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { rollAmount } from "../../src/game/tools";
 import { pondFor } from "../../src/shared/ponds";
 import { GATHER_TOOLS, TOOL_KINDS, bestTool, toolInfo, toolsOf } from "../../src/shared/tools";
 
 // Covers docs/design/gathering.md, the tool tiers (pure logic).
 
 describe("GATHER-8: five tiers, and a go uses the best one", () => {
-  it.each(GATHER_TOOLS)("%s: energy 10, 9, 8, 7, 6 and dice 1 to 5", (kind) => {
-    expect(toolsOf(kind).map((t) => [t.itemId, t.energyPerGo, t.findDie])).toEqual([
-      [kind, 10, 1],
-      [`stone-${kind}`, 9, 2],
-      [`iron-${kind}`, 8, 3],
-      [`gold-${kind}`, 7, 4],
-      [`diamond-${kind}`, 6, 5],
+  it.each(GATHER_TOOLS)("%s: energy 8, 7, 6, 5, 4", (kind) => {
+    expect(toolsOf(kind).map((t) => [t.itemId, t.energyPerGo])).toEqual([
+      [kind, 8],
+      [`stone-${kind}`, 7],
+      [`iron-${kind}`, 6],
+      [`gold-${kind}`, 5],
+      [`diamond-${kind}`, 4],
     ]);
   });
 
@@ -33,17 +32,5 @@ describe("GATHER-8: five tiers, and a go uses the best one", () => {
 describe("SKILL-10: what each tier adds", () => {
   it.each(TOOL_KINDS)("%s: 0, 5, 10, 15 and 20 points", (kind) => {
     expect(toolsOf(kind).map((t) => t.bonus)).toEqual([0, 5, 10, 15, 20]);
-  });
-});
-
-describe("GATHER-9: how many a find gives", () => {
-  it("rolls 1 to the tier's die; the Wooden one rolls nothing", () => {
-    const sizes: number[] = [];
-    const roll = (value: number) => (n: number) => (sizes.push(n), value);
-    expect(rollAmount(roll(4), bestTool("axe", ["diamond-axe"])!)).toBe(5);
-    expect(rollAmount(roll(0), bestTool("axe", ["diamond-axe"])!)).toBe(1);
-    expect(rollAmount(roll(1), bestTool("axe", ["stone-axe"])!)).toBe(2);
-    expect(rollAmount(roll(9), bestTool("axe", ["axe"])!)).toBe(1);
-    expect(sizes).toEqual([5, 5, 2]);
   });
 });

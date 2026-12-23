@@ -79,7 +79,7 @@ describe("ACT-5, ACT-10: Currently using, and Your tools", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(posts).toEqual([{ path: "/tools/picks", body: { itemId: "fishing-pole", toolId: null } }]);
     expect(await card(/^Wooden Fishing pole/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("10 energy");
+    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("8 energy");
   });
 
   it("the one in use just closes; a refusal shows the server's words; a lost connection goes offline", async () => {

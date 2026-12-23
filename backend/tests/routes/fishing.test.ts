@@ -42,7 +42,7 @@ async function state(farmId: string) {
 const rolling = (...dice: number[]) => createApp(() => NOW, picks(...dice.map((r) => r - 1)));
 
 describe("GATHER-3, GATHER-6: a cast takes its energy and adds a trout on a catch", () => {
-  it("a catch (d100 74): 200, the rolls, one trout, energy 90", async () => {
+  it("a catch (d100 74): 200, the rolls, one trout, energy 92", async () => {
     const app = rolling(74);
     const { cookie, farmId } = await angler(app);
     const res = await call(app, "POST", CASTS, cookie, CAST);
@@ -53,13 +53,13 @@ describe("GATHER-3, GATHER-6: a cast takes its energy and adds a trout on a catc
       d6: null, // GATHER-7
       catch: { itemId: "trout", quantity: 1 },
       finds: [{ itemId: "trout", quantity: 1 }],
-      stats: { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } },
+      stats: { energy: { current: 92, max: 100 }, health: { current: 10, max: 10 } },
       skill: { skill: "fishing", level: 1, xp: 1, xpToNext: 10, chance: 60, leveledUp: false }, // docs/design/skills.md
       characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md
       stage: { skill: "fishing", world: 1, stage: 1, catches: 1, needed: 10, movedUp: false }, // docs/design/stages.md
       tools: [{ itemId: "fishing-pole", id: expect.any(String), usesLeft: 99, count: 1, inUse: true }], // docs/design/skills.md
     });
-    expect(await state(farmId)).toEqual({ energy: 90, trout: 1, dayCount: 0 });
+    expect(await state(farmId)).toEqual({ energy: 92, trout: 1, dayCount: 0 });
   });
 
   it("a miss (roll 40): no trout, energy still goes down", async () => {
@@ -70,39 +70,39 @@ describe("GATHER-3, GATHER-6: a cast takes its energy and adds a trout on a catc
       d6: null,
       catch: null,
       finds: [],
-      stats: { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } },
+      stats: { energy: { current: 92, max: 100 }, health: { current: 10, max: 10 } },
       skill: { skill: "fishing", level: 1, xp: 1, xpToNext: 10, chance: 60, leveledUp: false }, // docs/design/skills.md
       characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md
       tools: [{ itemId: "fishing-pole", id: expect.any(String), usesLeft: 99, count: 1, inUse: true }], // a miss wears it too
     });
-    expect(await state(farmId)).toEqual({ energy: 90, trout: 0, dayCount: 0 });
+    expect(await state(farmId)).toEqual({ energy: 92, trout: 0, dayCount: 0 });
   });
 
   it("trout add up", async () => {
     const app = rolling(41, 100, 3);
     const { cookie, farmId } = await angler(app);
     for (let i = 0; i < 3; i++) await call(app, "POST", CASTS, cookie, CAST);
-    expect(await state(farmId)).toEqual({ energy: 70, trout: 2, dayCount: 0 });
+    expect(await state(farmId)).toEqual({ energy: 76, trout: 2, dayCount: 0 });
     const inv = (await (await call(app, "GET", "/api/v1/me/inventory", cookie)).json()) as { items: { itemId: string }[] };
     expect(inv.items.map((i) => i.itemId)).toEqual(["fishing-pole", "trout"]); // docs/design/town.md: no starting Peachies or Pickaxe
   });
 });
 
-describe("GATHER-2: under 10 energy", () => {
+describe("GATHER-2: under 8 energy", () => {
   it("409 too_tired, nothing changes", async () => {
     const app = rolling(99);
     const { cookie, farmId } = await angler(app);
-    await env.DB.prepare("update characters set energy = 9 where farm_id = ?").bind(farmId).run();
+    await env.DB.prepare("update characters set energy = 7 where farm_id = ?").bind(farmId).run();
     const res = await call(app, "POST", CASTS, cookie, CAST);
     expect(res.status).toBe(409);
-    expect(await res.json()).toEqual({ error: { code: "too_tired", message: "Too tired to fish. You need 10 energy." } });
-    expect(await state(farmId)).toEqual({ energy: 9, trout: 0, dayCount: 0 });
+    expect(await res.json()).toEqual({ error: { code: "too_tired", message: "Too tired to fish. You need 8 energy." } });
+    expect(await state(farmId)).toEqual({ energy: 7, trout: 0, dayCount: 0 });
   });
 
-  it("exactly 10 is enough, then 0 is not", async () => {
+  it("exactly 8 is enough, then 0 is not", async () => {
     const app = rolling(80, 1);
     const { cookie, farmId } = await angler(app);
-    await env.DB.prepare("update characters set energy = 10 where farm_id = ?").bind(farmId).run();
+    await env.DB.prepare("update characters set energy = 8 where farm_id = ?").bind(farmId).run();
     expect((await call(app, "POST", CASTS, cookie, CAST)).status).toBe(200);
     expect((await call(app, "POST", CASTS, cookie, CAST)).status).toBe(409);
     expect(await state(farmId)).toEqual({ energy: 0, trout: 1, dayCount: 0 });
@@ -126,7 +126,7 @@ describe("GATHER-6: casts at the same time never take energy below 0", () => {
   it("five casts at once with energy for two: two succeed, energy 0", async () => {
     const app = rolling(90);
     const { cookie, farmId } = await angler(app);
-    await env.DB.prepare("update characters set energy = 20 where farm_id = ?").bind(farmId).run();
+    await env.DB.prepare("update characters set energy = 16 where farm_id = ?").bind(farmId).run();
     const results = await Promise.all(Array.from({ length: 5 }, () => call(app, "POST", CASTS, cookie, CAST)));
     expect(results.map((r) => r.status).sort()).toEqual([200, 200, 409, 409, 409]);
     expect(await state(farmId)).toEqual({ energy: 0, trout: 2, dayCount: 0 });
@@ -153,7 +153,7 @@ describe("GATHER-5: the pond's own fish", () => {
     await call(app, "POST", CASTS, cookie, CAST);
     const fish = await env.DB.prepare("select quantity from inventory where farm_id = ? and item_id = 'bloom-bass'").bind(farmId).first();
     expect(fish).toEqual({ quantity: 1 });
-    expect(await state(farmId)).toMatchObject({ energy: 80, trout: 2 });
+    expect(await state(farmId)).toMatchObject({ energy: 84, trout: 2 });
   });
 });
 

@@ -45,9 +45,9 @@ const TOOLS: Partial<Record<ItemId, string>> = {
 export function toolLine(tool: Tool): string {
   const plus = (what: string) => (tool.bonus > 0 ? `+${tool.bonus}% ${what}` : null);
   const lines: Record<Tool["kind"], (string | null)[]> = {
-    "fishing-pole": [`${tool.energyPerGo} energy, finds ${upTo(tool.findDie)}`, plus("chance")],
-    pickaxe: [`${tool.energyPerGo} energy, finds ${upTo(tool.findDie)}`, plus("chance")],
-    axe: [`${tool.energyPerGo} energy, finds ${upTo(tool.findDie)}`, plus("chance")],
+    "fishing-pole": [`${tool.energyPerGo} energy a try`, plus("chance")],
+    pickaxe: [`${tool.energyPerGo} energy a try`, plus("chance")],
+    axe: [`${tool.energyPerGo} energy a try`, plus("chance")],
     "watering-can": [`${tool.energyPerGo} energy a crop`, plus("abundant harvests")],
     sword: [`Hits for ${1 + tool.attackBonus} to ${balance.combat.attackDie + tool.attackBonus}`, plus("to run away")],
     "milk-pail": [plus("milk, eggs and dog finds") ?? "For milk, eggs and dog adventures"],
@@ -56,7 +56,6 @@ export function toolLine(tool: Tool): string {
 }
 /** COOK-4: "+3 health, +5 energy". What it adds nothing to is left out. */
 export const gainText = (g: { health: number; energy: number }) => [g.health && `+${g.health} health`, g.energy && `+${g.energy} energy`].filter(Boolean).join(", ");
-const upTo = (die: number) => (die > 1 ? `1 to ${die}` : "1");
 
 /** Battle drops, docs/design/combat.md and 040-marnie-mckeepsake.md. */
 const KEEPSAKES: Partial<Record<ItemId, string>> = {

@@ -127,11 +127,11 @@ describe("GATHER-8, ACT-2, ACT-4, ACT-5, ACT-6: with a better tool", () => {
   it("shows the best one and its cost, and counts a bigger find", async () => {
     reduceMotion(true);
     activityServer([POLE, { itemId: "iron-fishing-pole", quantity: 1 }], { itemId: "trout", quantity: 3 });
-    pond(8);
+    pond(6);
     const carry = screen.getByTestId("carry");
     await waitFor(() => expect(carry).toHaveTextContent("Tool: Iron Fishing pole"));
-    expect(castButton()).toHaveTextContent("8 energy");
-    await waitFor(() => expect(castButton()).toBeEnabled()); // 8 energy is enough
+    expect(castButton()).toHaveTextContent("6 energy");
+    await waitFor(() => expect(castButton()).toBeEnabled()); // 6 energy is enough
     await userEvent.click(screen.getByRole("button", { name: /Iron Fishing pole/ }));
     const rows = within(screen.getByRole("dialog", { name: "Your tools" })).getAllByRole("listitem");
     expect(rows.map((r) => r.textContent)).toEqual(["Iron Fishing pole200 of 200 uses leftIn use", "Wooden Fishing pole100 of 100 uses left"]);
@@ -143,7 +143,7 @@ describe("GATHER-8, ACT-2, ACT-4, ACT-5, ACT-6: with a better tool", () => {
 
   it("too tired only below the tool's own cost", async () => {
     activityServer([{ itemId: "diamond-fishing-pole", quantity: 1 }]);
-    pond(5);
+    pond(3);
     await waitFor(() => expect(screen.getByTestId("carry")).toHaveTextContent("Tool: Diamond Fishing pole"));
     expect(castButton()).toBeDisabled();
     expect(await screen.findByText("You're out of energy. Sleep at your farm to fill it up.")).toBeInTheDocument();
@@ -156,7 +156,7 @@ describe("ACT-2: repeatable activity actions", () => {
     activityServer([POLE]);
     pond(64);
     expect(castButton().className).toContain("min-h-16");
-    expect(castButton()).toHaveTextContent("10 energy");
+    expect(castButton()).toHaveTextContent("8 energy");
     expect(screen.queryByText(/casts left today/)).not.toBeInTheDocument();
     await waitFor(() => expect(castButton()).toBeEnabled());
     await userEvent.click(castButton());
@@ -169,7 +169,7 @@ describe("ACT-2: repeatable activity actions", () => {
     activityServer([]);
     render(<ActivityScreen activity={miningAt(tunnelFor("sprong"))} stats={stats(25)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
     expect(screen.queryByText(/swings left today/)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Swing your pickaxe/ })).toHaveTextContent("10 energy");
+    expect(screen.getByRole("button", { name: /Swing your pickaxe/ })).toHaveTextContent("8 energy");
   });
 });
 
