@@ -156,8 +156,6 @@ export function DogsScreen({
   const [openId, setOpenId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [refusal, setRefusal] = useState<string | null>(null);
-  const [askingAll, setAskingAll] = useState(false);
-  const [askingFill, setAskingFill] = useState(false);
 
   useEffect(() => {
     getDogs().then((d) => { setDogs(d); setFresh(true); }).catch(onOffline);
@@ -188,7 +186,6 @@ export function DogsScreen({
   const going = waiting.slice(0, Math.min(pail?.usesLeft ?? (tools ? 0 : waiting.length), Math.floor(energy / ADVENTURE_ENERGY)));
   const allCost = going.length * ADVENTURE_ENERGY;
   const open = all.find((d) => d.id === openId) ?? null;
-  const unfed = going.filter((d) => !d.fed).length;
   // DOGUI-10: as many troughs as the Feed and energy cover, like barns (ANIMALUI-4), but only where
   // a dog lives (DOG-9).
   const livedIn = (k: KennelView) => k.dogs.some((d) => d !== null);
@@ -263,10 +260,10 @@ export function DogsScreen({
 
   return (
     <div className="flex flex-col gap-3">
-      <button type="button" disabled={locked || going.length === 0} onClick={() => setAskingAll(true)} className={primary}>
+      <button type="button" disabled={locked || going.length === 0} onClick={() => void send(sendAllDogs)} className={primary}>
         {waiting.length === 0 && all.length > 0 ? "Send all · Everyone's been out today" : noPail ? "Send all · Need milk pail" : unpicked ? "Send all · Pick a milk pail" : waiting.length > 0 && going.length === 0 ? `Send all · Need ${ADVENTURE_ENERGY - energy} more energy` : `Send all · ${going.length < waiting.length ? `${going.length} of ` : ""}${waiting.length} dogs · ${allCost} energy`}
       </button>
-      <button type="button" disabled={locked || canFill === 0} onClick={() => setAskingFill(true)} className={primary}>{fillLabel}</button>
+      <button type="button" disabled={locked || canFill === 0} onClick={() => void fillTroughs(empty.slice(0, canFill))} className={primary}>{fillLabel}</button>
       {lines.length > 0 && (
         <ul data-testid="adventure-lines" role="status" className="flex flex-col gap-1 rounded-2xl bg-peach-100 p-3 font-semibold">
           {lines.map((l, i) => (
@@ -340,30 +337,6 @@ export function DogsScreen({
       )}
 
       {onDaisy && <button type="button" onClick={onDaisy} className={secondary}>Visit Daisy to buy a dog</button>}
-
-      {askingAll && (
-        <ConfirmDialog
-          tone="normal"
-          title="Send all dogs on adventures?"
-          text={`Send ${going.length}${going.length < waiting.length ? ` of ${waiting.length}` : ""} ${waiting.length === 1 ? "dog" : "dogs"} for ${allCost} energy?${unfed > 0 ? ` ${unfed} ${unfed === 1 ? "wasn't" : "weren't"} fed and won't find anything.` : ""}`}
-          confirmLabel="Send all"
-          cancelLabel="Not now"
-          onConfirm={() => { setAskingAll(false); void send(sendAllDogs); }}
-          onCancel={() => setAskingAll(false)}
-        />
-      )}
-
-      {askingFill && (
-        <ConfirmDialog
-          tone="normal"
-          title="Fill all troughs?"
-          text={fillLabel}
-          confirmLabel="Fill all"
-          cancelLabel="Not now"
-          onConfirm={() => { setAskingFill(false); void fillTroughs(empty.slice(0, canFill)); }}
-          onCancel={() => setAskingFill(false)}
-        />
-      )}
 
       {open && (
         <Sheet labelledBy="dog-title" onClosed={() => setOpenId(null)}>

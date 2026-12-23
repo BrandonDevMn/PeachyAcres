@@ -173,7 +173,7 @@ describe("BATTLEUI-4, COMBAT-4, COMBAT-7: turns", () => {
     screenFor(SASQUATCH, { player: { ...PLAYER, stats: stats(6) } });
     const eat = async (left: number) => {
       await userEvent.click(screen.getByRole("button", { name: "Item" }));
-      expect(within(await screen.findByRole("list", { name: "Food" })).getAllByRole("listitem").map((l) => l.textContent)).toEqual([`Scrambled Eggs ×${left}+3 health, +5 energyEat`]);
+      expect(within(await screen.findByRole("list", { name: "Food" })).getAllByRole("listitem").map((l) => l.textContent)).toEqual([`Scrambled Eggs ×${left}+3 health, +10 energyEat`]);
       await userEvent.click(screen.getByRole("button", { name: "Eat Scrambled Eggs" }));
       await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     };

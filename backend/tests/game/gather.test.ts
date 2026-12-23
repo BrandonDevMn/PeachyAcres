@@ -61,13 +61,13 @@ describe("GATHER-5: a hit rolls every open die", () => {
     expect(findDice("mining", "uncut-amberleaf", at("9-9")).map((d) => [d.sides, d.percent])).toEqual([[1, 100], [2, 50], [3, 33], [6, 17], [10, 10], [20, 5]]);
   });
 
-  it("fishing and foraging have two: the main item and the place's own, a d10", () => {
+  it("fishing has two, the main item and the pond's own, a d10; foraging has Honey between them, a d3", () => {
     const fish: Go = { ...mine("3-1"), gather: "fishing", seasonal: pondFor("winturr").fish };
     const wood: Go = { ...mine("3-1"), gather: "foraging", seasonal: woodlandFor("winturr").discovery };
     expect(ids(fish, 100, 10)).toEqual(["trout", "frostbite-flounder"]);
     expect(ids(fish, 100, 9)).toEqual(["trout"]);
-    expect(ids(wood, 100, 10)).toEqual(["oak-wood", "frostcap-mushroom"]);
-    expect(ids(wood, 100, 9)).toEqual(["oak-wood"]);
+    expect(ids(wood, 100, 3, 10)).toEqual(["oak-wood", "honey", "frostcap-mushroom"]);
+    expect(ids(wood, 100, 2, 9)).toEqual(["oak-wood"]);
   });
 });
 
@@ -78,7 +78,9 @@ describe("GATHER-10: each die opens at its own stage", () => {
     ["1-5", ["stone", "coal"]],
     ["1-10", ["stone", "coal"]],
     ["2-1", ["stone", "coal", "iron-ore"]],
-    ["2-10", ["stone", "coal", "iron-ore"]],
+    ["2-4", ["stone", "coal", "iron-ore"]],
+    ["2-5", ["stone", "coal", "iron-ore", "gold-ore"]],
+    ["2-10", ["stone", "coal", "iron-ore", "gold-ore"]],
     ["3-1", ["stone", "coal", "iron-ore", "gold-ore", "uncut-amberleaf"]],
     ["3-4", ["stone", "coal", "iron-ore", "gold-ore", "uncut-amberleaf"]],
     ["3-5", ["stone", "coal", "iron-ore", "gold-ore", "uncut-amberleaf", "uncut-diamond"]],
@@ -87,9 +89,9 @@ describe("GATHER-10: each die opens at its own stage", () => {
     expect(findDice("mining", "uncut-amberleaf", at(stage)).filter((d) => d.open).map((d) => d.itemId)).toEqual(open);
   });
 
-  it.each(["fishing", "foraging"] as const)("%s: the season's own from 3-1", (gather) => {
+  it.each([["fishing", [1, 1, 1, 2, 2]], ["foraging", [1, 1, 2, 3, 3]]] as const)("%s: Honey from 2-1 in the woods, and the season's own from 3-1", (gather, counts) => {
     const open = (stage: string) => findDice(gather, "bloom-bass", at(stage)).filter((d) => d.open).length;
-    expect([open("1-1"), open("2-10"), open("3-1"), open("4-1")]).toEqual([1, 1, 2, 2]);
+    expect(["1-1", "1-10", "2-1", "3-1", "4-1"].map(open)).toEqual(counts);
   });
 });
 

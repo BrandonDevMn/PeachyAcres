@@ -72,6 +72,8 @@ const ORES: Partial<Record<string, string>> = Object.fromEntries(
 );
 const seasonalFrom = (gather: StageSkill) => stageName(balance.gathering.dice[gather].find((d) => d.find === "seasonal")!.from);
 const SEASONAL_FROM: Record<StageSkill, string> = { fishing: seasonalFrom("fishing"), mining: seasonalFrom("mining"), foraging: seasonalFrom("foraging") };
+/** The stage Honey opens at (GATHER-5). */
+export const HONEY_FROM = stageName(balance.gathering.dice.foraging.find((d) => d.find === "honey")!.from);
 /** docs/design/smelters.md (SMELT-3): the ore an ingot comes from. */
 const smeltedFrom = (id: BagItemId) => (id === "coal" ? null : (SMELTS.find((s) => s.ingot === id)?.ore ?? null)); // Coal is mined too
 /** GATHER-11: the cut jewels, which players only have from before. */
@@ -105,7 +107,7 @@ export function originOf(bagId: BagItemId): string {
   if (tool) return id in balance.crafting.recipes ? `${tool}, or made at your workbench` : tool; // CRAFT-3
   if (id === "milk") return "From your cows. Drink it, or use it in your creamery. Daisy Grazer buys it"; // docs/design/animals.md
   if (dairyOf(id)) return `Made in your creamery${foodInfo(id) ? "" : ". Can't be eaten on its own"}`; // CREAM-3
-  if (id === "honey") return "Not found anywhere yet"; // CREAM-7
+  if (id === "honey") return `Found in every season's woodland, from stage ${HONEY_FROM}. Makes Yogurt in your creamery`; // GATHER-5
   if (foodInfo(id)) return `${isDrink(id) ? "Brewed" : "Cooked"} in your kitchen`; // COOK-2
   const smelted = smeltedFrom(id);
   if (smelted) return `Smelted from ${itemName(smelted)}. Makes tools at your workbench`; // SMELT-3

@@ -116,7 +116,7 @@ export function foragingAt(woodland: Woodland): Activity {
     tool: "axe",
     toolName: "Axe",
     seasonal: woodland.discovery,
-    bag: ["oak-wood", "fairy-truffle", "golden-honeycomb", "royal-acorn", "frostcap-mushroom"],
+    bag: ["oak-wood", "honey", "fairy-truffle", "golden-honeycomb", "royal-acorn", "frostcap-mushroom"],
     bagWord: "wood and finds",
     giver: { page: "walter", label: "Visit Walter" },
     frames: ["chop-1", "chop-2", "chop-3", "chop-4"],
@@ -125,7 +125,7 @@ export function foragingAt(woodland: Woodland): Activity {
     tooTired: "You're out of energy. Sleep at your farm to fill it up.",
     noTool: "You need an axe. Walter Wall gives your first one free.",
     miss: "Just leaves. Try again.",
-    found: (name, n) => (n > 1 ? `You found ${n} ${name}!` : name === "Oak Wood" ? "You found Oak Wood!" : `You found a ${name}!`),
+    found: (name, n) => (n > 1 ? `You found ${n} ${name}!` : name === "Oak Wood" || name === "Honey" ? `You found ${name}!` : `You found a ${name}!`),
     act: async (stage) => {
       const answer = await forage(woodland.id, stage);
       return answer.kind === "forage"

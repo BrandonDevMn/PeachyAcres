@@ -179,7 +179,7 @@ describe("DOG-6, SHELL-14: Kennels", () => {
     expect(fetch).toHaveBeenCalledWith("/api/v1/me/dogs/adventures", expect.objectContaining({ body: JSON.stringify({ dogId: "d1" }) }));
   });
 
-  it("DOGUI-2 DOGUI-3 DOGUI-4 DOGUI-5: confirms Send all, then reports every dog", async () => {
+  it("DOGUI-2 DOGUI-3 DOGUI-4 DOGUI-5, FARMUI-5: Send all goes on one tap, then reports every dog", async () => {
     const props = page([dog(), dog({ id: "d2", name: "Pip" }), dog({ id: "d3", name: "Mabel" })], {
       "POST /api/v1/me/dogs/adventures": () =>
         Response.json({
@@ -194,7 +194,6 @@ describe("DOG-6, SHELL-14: Kennels", () => {
         }),
     });
     await userEvent.click(await screen.findByRole("button", { name: /Send all/ }));
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Send all" }));
     await waitFor(() =>
       expect(within(screen.getByTestId("adventure-lines")).getAllByRole("listitem").map((l) => l.textContent)).toEqual([
         "Biscuit trots home proudly with Trout!",
@@ -220,7 +219,6 @@ describe("DOG-6, SHELL-14: Kennels", () => {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await userEvent.click(screen.getByRole("button", { name: /Send all/ }));
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Send all" }));
     await waitFor(() => expect(screen.getByTestId("adventure-lines")).toHaveTextContent("Pip has already had today’s adventure."));
   });
 
@@ -275,7 +273,7 @@ describe("DOG-6, SHELL-14: Kennels", () => {
     expect(within(screen.getByRole("region", { name: "Kennel 2" })).getByText("No dogs live here yet")).toBeInTheDocument();
   });
 
-  it("DOGUI-10: Fill all asks first and fills as many kennels as the Feed covers", async () => {
+  it("DOGUI-10, FARMUI-5: Fill all, on one tap, fills as many kennels as the Feed covers", async () => {
     const sent: number[] = [];
     const nine = [...five(), ...five().map((d) => ({ ...d, id: `e${d.id}` }))].slice(0, 9);
     page(nine, {
@@ -287,7 +285,6 @@ describe("DOG-6, SHELL-14: Kennels", () => {
     const all = await screen.findByRole("button", { name: "Fill all troughs · 2 of 3 troughs · 2 Feed · 2 energy" });
     await waitFor(() => expect(all).toBeEnabled());
     await userEvent.click(all);
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Fill all" }));
     await waitFor(() => expect(screen.getByTestId("adventure-lines")).toHaveTextContent("2 troughs filled."));
     expect(sent).toEqual([1, 2]);
   });
@@ -312,12 +309,10 @@ describe("DOG-6, SHELL-14: Kennels", () => {
     await waitFor(() => expect(screen.getByTestId("adventure-lines")).toHaveTextContent("The trough is already full."));
   });
 
-  it("DOGUI-3, DOG-10: Send all warns about dogs that weren't fed", async () => {
+  it("DOGUI-3, DOGUI-9: a dog that wasn't fed is counted in Send all, and its card says so", async () => {
     page([dog(), dog({ id: "d2", name: "Pip", fed: false })], {}, 90, BAG);
-    const all = await screen.findByRole("button", { name: /Send all/ });
-    await waitFor(() => expect(all).toBeEnabled());
-    await userEvent.click(all);
-    expect(screen.getByRole("dialog")).toHaveTextContent("Send 2 dogs for 10 energy? 1 wasn't fed and won't find anything.");
+    expect(await screen.findByRole("button", { name: "Send all · 2 dogs · 10 energy" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pip, not fed last night" })).toBeInTheDocument();
   });
 
   it("failures go offline", async () => {

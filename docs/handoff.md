@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-23 (after change 105). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-23 (after change 107). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -90,12 +90,15 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Change 102 shipped: every skill starts at 60% instead of 50% at level 1 (SKILL-4, `balance.skills.baseChance`): gathering, abundant
   harvests, milk, eggs, dog finds and running away. No migration. Ask how it feels.
 - Change 103 shipped: creameries (CREAM, CREAMUI; migration 0031, a new table only), sharing the smelters' code
-  (`routes/overnight.ts`, `MachinesScreen.tsx`). Thistle grows in every season but Winter; Milk can be drunk. Honey has no
-  source yet, so nobody can make Yogurt (CREAM-7, the user's choice). The user kept the thistle pictures as they
+  (`routes/overnight.ts`, `MachinesScreen.tsx`). Thistle grows in every season but Winter; Milk can be drunk. The user kept the thistle pictures as they
   came, soil included.
 - Change 104 shipped: the launcher's Your farm shows only the buildings a player has (SHELL-17). No API or migration change. The News Board's December 23 update covers changes 084 to 104 (NEWS-9).
 - Change 105 shipped: the installed app fills the whole screen (FE-21, confirmed on the phone), and the footer is cream to the bottom
   (SHELL-13). Solved: [issue 001](issues/001-ios-bottom-gap.md). No API or migration change.
+- Change 106 shipped: bulk buttons start on one tap (FARMUI-5); a stage takes 1 point off instead of 2 (STAGE-6); Gold Ore
+  opens at 2-5; foraging finds Honey from 2-1 (GATHER-5), so Yogurt can be made; food gives about twice the energy, with
+  Cheese below Coffee (COOK-4). No migration. The user has more items coming for foraging's 1-5, 2-5 and 3-5, fishing's
+  gaps and World 4.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
@@ -103,11 +106,12 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 ## Waiting on the user
 
 - **From change 104** (2026-12-22): a new farmer's launcher (five tiles under Your farm), and again after building something.
+- **From change 106** (2026-12-23): screenshots of a tunnel's and a woodland's chance card at 2-1 or later. How do 1 point a
+  stage and one-tap buttons feel?
 - **From change 105** (2026-12-23): dragging the footer or the top bar doesn't move the page, and typing a name
   still works.
 - **From change 103** (2026-12-22): screenshots of the Creamery with one working and one ready, "What do you want to
   load?", a thistle growing and ripe, Milk and Cheese open in the Bag, and Daisy's Sell tab.
-- **Where does Honey come from?** (change 103).
 
 - **From change 101** (2026-12-22): screenshots of "What do you want to plant?" from one slot and from Plant all, a
   coffee plant growing and ripe, the smelter pop-up with three recipes, the Kitchen's list, and Coffee open in the Bag.

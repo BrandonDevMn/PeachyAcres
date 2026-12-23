@@ -185,7 +185,7 @@ describe("BAG-3: categories", () => {
       stone: ["Stone and jewels", "Found in every season's tunnel"],
       coal: ["Stone and jewels", "Found in every season's tunnel, from stage 1-5, or smelted from Oak Wood"],
       "iron-ore": ["Stone and jewels", "Found in every season's tunnel, from stage 2-1"],
-      "gold-ore": ["Stone and jewels", "Found in every season's tunnel, from stage 3-1"],
+      "gold-ore": ["Stone and jewels", "Found in every season's tunnel, from stage 2-5"],
       "uncut-diamond": ["Stone and jewels", "Found in every season's tunnel, from stage 3-5"],
       "uncut-bloomstone": ["Stone and jewels", "Found in Sproutstone Tunnel in Spring, from stage 3-1"],
       "uncut-sunburst-ruby": ["Stone and jewels", "Found in Sizzlepeak Tunnel in Summer, from stage 3-1"],
@@ -228,7 +228,7 @@ describe("BAG-3: categories", () => {
       "scrambled-eggs": ["Food", "Cooked in your kitchen"], // docs/design/kitchen.md
       "cooked-fish": ["Food", "Cooked in your kitchen"],
       coffee: ["Food", "Brewed in your kitchen"],
-      honey: ["Food", "Not found anywhere yet"], // CREAM-7
+      honey: ["Food", "Found in every season's woodland, from stage 2-1. Makes Yogurt in your creamery"], // GATHER-5
       mayonnaise: ["Food", "Made in your creamery. Can't be eaten on its own"],
       cheese: ["Food", "Made in your creamery"],
       yogurt: ["Food", "Made in your creamery"],

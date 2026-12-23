@@ -75,11 +75,11 @@ describe("COOK-4: eating", () => {
   });
 
   it("Coffee gives energy and no health; Cooked Fish the same as Scrambled Eggs", async () => {
-    expect(balance.food.coffee).toEqual({ health: 0, energy: 25 });
+    expect(balance.food.coffee).toEqual({ health: 0, energy: 50 });
     expect(balance.food["cooked-fish"]).toEqual(EGGS);
     const { cookie, farmId } = await farmer({ coffee: 1 });
-    expect(await json(await eat(cookie, "coffee"))).toMatchObject({ itemId: "coffee", health: 0, energy: 25, items: [] });
-    expect(await statsOf(farmId)).toEqual({ energy: 75, health: 5 });
+    expect(await json(await eat(cookie, "coffee"))).toMatchObject({ itemId: "coffee", health: 0, energy: 50, items: [] });
+    expect(await statsOf(farmId)).toEqual({ energy: 100, health: 5 });
   });
 
   it("never goes past a maximum, and says what it really added", async () => {

@@ -79,12 +79,14 @@ export const balance = {
         { find: "stone", from: { world: 1, stage: 1 }, die: 1 },
         { find: "coal", from: { world: 1, stage: 5 }, die: 2 },
         { find: "iron-ore", from: { world: 2, stage: 1 }, die: 3 },
-        { find: "gold-ore", from: { world: 3, stage: 1 }, die: 6 },
+        { find: "gold-ore", from: { world: 2, stage: 5 }, die: 6 },
         { find: "seasonal", from: { world: 3, stage: 1 }, die: 10 },
         { find: "uncut-diamond", from: { world: 3, stage: 5 }, die: 20 },
       ],
       foraging: [
         { find: "oak-wood", from: { world: 1, stage: 1 }, die: 1 },
+        // The user's, from Claude's suggestion (2026-12-23).
+        { find: "honey", from: { world: 2, stage: 1 }, die: 3 },
         { find: "seasonal", from: { world: 3, stage: 1 }, die: 10 },
       ],
     },
@@ -95,8 +97,8 @@ export const balance = {
     catchesPerStage: 10,
     /** Stages in each world: 1-1 to 1-10, then 2-1. */
     stagesPerWorld: 10,
-    /** Points each cleared stage takes off that activity's chance of a find. The user's (2026-12-22). */
-    harderPerStage: 2,
+    /** Points each cleared stage takes off that activity's chance of a find. The user's (2026-12-23). */
+    harderPerStage: 1,
     /** The chance never goes below this. The user's (2026-12-22). */
     lowestChance: 5,
   },
@@ -188,16 +190,17 @@ export const balance = {
       coffee: { coal: 1, "coffee-beans": 1 },
     },
   },
-  /** docs/design/kitchen.md: what eating one gives, never past the maximum. The user's (2026-12-22). */
+  /** docs/design/kitchen.md: what eating one gives, never past the maximum. The user's (health 2026-12-22, energy doubled 2026-12-23). */
   food: {
-    "scrambled-eggs": { health: 3, energy: 5 },
+    "scrambled-eggs": { health: 3, energy: 10 },
     // The same as Scrambled Eggs for now.
-    "cooked-fish": { health: 3, energy: 5 },
-    coffee: { health: 0, energy: 25 },
-    // Milk only a little, the creamery's a lot more. The user's, from Claude's suggestions (2026-12-22).
-    milk: { health: 1, energy: 3 },
-    yogurt: { health: 5, energy: 20 },
-    cheese: { health: 8, energy: 30 },
+    "cooked-fish": { health: 3, energy: 10 },
+    // The most energy of any food (the user, 2026-12-23): Cheese stays below it.
+    coffee: { health: 0, energy: 50 },
+    milk: { health: 1, energy: 6 },
+    yogurt: { health: 5, energy: 40 },
+    // Claude's suggestion, approved by the user (2026-12-23).
+    cheese: { health: 8, energy: 45 },
   },
   /** docs/design/smelters.md. The user's (2026-12-22). */
   smelting: {
@@ -217,7 +220,7 @@ export const balance = {
   creamery: {
     /** The first creamery's cost in Oak Wood, Stone and Peachies, each; each one after doubles all three. */
     firstCost: 50,
-    /** What loading one takes, by what it makes, in the order the pop-up asks. Honey has no source yet (CREAM-7). */
+    /** What loading one takes, by what it makes, in the order the pop-up asks. */
     recipes: {
       mayonnaise: { milk: 1, egg: 1 },
       cheese: { milk: 1, thistle: 1 },

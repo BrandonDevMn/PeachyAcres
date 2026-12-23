@@ -11,7 +11,7 @@ import { TOOL_KINDS, type Tool, toolInfo, toolsOf } from "@shared/tools";
 import { tunnelFor } from "@shared/tunnels";
 import type { Month, RealMonth, StageSkill } from "@shared/types";
 import { woodlandFor } from "@shared/woodlands";
-import { CATEGORY_NAME, categoryOf, gainText, months, originOf, toolLine } from "./itemInfo";
+import { HONEY_FROM, CATEGORY_NAME, categoryOf, gainText, months, originOf, toolLine } from "./itemInfo";
 import { fieldIcon, gameIcon, itemIcon, menuIcon, personIcon, skillPicture } from "./icons";
 
 // What Shelf Help's books say, docs/design/library.md. Every number is read from balance.ts (LIB-3),
@@ -267,7 +267,7 @@ export const BOOKS: readonly Book[] = [
           "Cheese and Yogurt are food. Mayonnaise can't be eaten on its own.",
         ],
       },
-      { title: "Recipes", lines: [...DAIRY.map((id) => `${itemName(id)}: ${costText(dairyNeeds(id))}`), "Honey isn't found anywhere yet, so nobody can make Yogurt for now."] },
+      { title: "Recipes", lines: [...DAIRY.map((id) => `${itemName(id)}: ${costText(dairyNeeds(id))}`), `Honey turns up when you forage, in every season, from stage ${HONEY_FROM}.`] },
     ],
   },
   {

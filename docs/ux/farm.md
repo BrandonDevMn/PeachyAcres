@@ -23,10 +23,12 @@ actions when the page has them, the page's complete content, and an add or buy c
   nothing to do or not even one can be afforded, it is disabled and its label states why:
   “Harvest all · Nothing ready”, “Harvest all · Pick a watering can” or “Water all · Need 2 more energy”. On Plots, the labels count an
   individual slot's change at once.
-- **FARMUI-5** Every bulk action asks for confirmation before it changes anything. The confirmation
-  names the complete effect and cost. Plant all, Water all, Milk all, Gather all and Fill all
-  troughs do as many as energy, seeds, Feed and the tool in use (SKILL-14) cover, first plot or building first, and their labels
-  say so: “Water all · 28 of 30 crops · 140 energy”. Individual actions remain available.
+- **FARMUI-5** A bulk action starts on one tap, with no confirmation: its label already names its targets and cost
+  (FARMUI-4). Only Plant all (FARMUI-14) and Load all (SMELTUI-4, CREAMUI-4) ask something first, because they
+  need a choice; the choice starts them. Plant all, Water all, Harvest all, Milk all, Gather all, Fill all troughs and
+  Send all do as many as energy, seeds, Feed and the tool in use (SKILL-14) cover, first plot or building
+  first, and their labels say so: “Water all · 28 of 30 crops · 140 energy”. Individual actions remain available.
+  *Why no confirmation:* the user's choice (2026-12-23).
 - **FARMUI-6** Add and buy controls are not bulk actions. They appear after all existing page
   content. Existing purchase and construction confirmations remain in force.
 
@@ -64,14 +66,11 @@ actions when the page has them, the page's complete content, and an add or buy c
   “What do you want to plant?” as for one slot, each crop saying what it would do (“Plants 6 of 10 slots ·
   You have 6”). A tap plants that one, as many slots as its seeds allow. It fills Plot 1 before Plot 2, and slots in
   numeric order within each plot. It is disabled in Winter or when there are no seeds of the season or
-  no empty slots. Its label counts the empty slots (“Plant all · 6 empty slots”). The question is its
-  confirmation (FARMUI-5).
+  no empty slots. Its label counts the empty slots (“Plant all · 6 empty slots”). The choice starts it (FARMUI-5).
 - **FARMUI-15** “Water all” targets every crop that needs water across all owned plots. With
-  less energy or fewer uses left than that it waters as many as it can. Its confirmation states the crop count
-  and total energy.
+  less energy or fewer uses left than that it waters as many as it can.
 - **FARMUI-16** “Harvest all” targets every ripe crop across all owned plots. With
-  less energy or fewer uses left it harvests as many as it can. Its confirmation states the crop count
-  and total energy. Results use the normal harvest rules for every
+  less energy or fewer uses left it harvests as many as it can. Results use the normal harvest rules for every
   target and summarize everything added to the Bag.
 - **FARMUI-17** While a farm-wide action runs, its button says “Planting…”, “Watering…” or
   “Harvesting…”. Bulk results update every affected plot, the HUD and Bag together, and show one

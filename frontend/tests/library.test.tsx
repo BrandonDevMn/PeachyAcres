@@ -63,7 +63,9 @@ describe("LIB-3: the real numbers", () => {
   it("the ones worked out from dice", () => {
     expect(text("gathering")).toContain("find something 60% of the time");
     expect(text("gathering")).toContain("Fishing: every find brings Trout. You also get the season's own fish 10% of the time from stage 3-1.");
-    expect(text("gathering")).toContain("Coal 50% of the time from stage 1-5, Iron Ore 33% of the time from stage 2-1, Gold Ore 17% of the time from stage 3-1");
+    expect(text("gathering")).toContain("Coal 50% of the time from stage 1-5, Iron Ore 33% of the time from stage 2-1, Gold Ore 17% of the time from stage 2-5");
+    expect(text("gathering")).toContain("Foraging: every find brings Oak Wood. You also get Honey 33% of the time from stage 2-1 and the season's own discovery 10% of the time from stage 3-1.");
+    expect(text("creamery")).toContain("Honey turns up when you forage, in every season, from stage 2-1.");
     expect(text("monsters")).toContain("a 10% chance of a monster");
     expect(text("monsters")).toContain("September it's 5%, and in October 20%");
     expect(text("monsters")).toContain("Wooden one hits for 2 to 5, a Diamond one for 6 to 9");

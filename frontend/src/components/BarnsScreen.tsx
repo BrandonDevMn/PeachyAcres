@@ -16,7 +16,6 @@ import { inUse, ownsAny, useMyTools } from "../myTools";
 import ToolCard from "./ToolCard";
 import NameField, { typedNameError } from "./NameField";
 import Sheet from "./Sheet";
-import ConfirmDialog from "./ConfirmDialog";
 import type { Toast } from "./Toasts";
 
 // Farm buildings: barns with cows (specs 045 and 048) and coops with chickens (docs/design/animals.md), one
@@ -450,7 +449,6 @@ export function ConsolidatedBuildingsScreen({ kind, stats, items, chance, onStat
 }) {
   const [list, setList] = useState<Building[] | null>(known<Building[]>(kind.plural));
   const [fresh, setFresh] = useState(false);
-  const [asking, setAsking] = useState<"collect" | "fill" | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
@@ -480,7 +478,7 @@ export function ConsolidatedBuildingsScreen({ kind, stats, items, chance, onStat
     : `Fill all troughs · ${of(canFill, emptyTroughs)} troughs · ${canFill * A.troughFeed} Feed · ${canFill * A.fillEnergy} energy`;
 
   const run = async (action: "collect" | "fill") => {
-    setAsking(null); setBusy(true); setMessage(null);
+    setBusy(true); setMessage(null);
     try {
       let lastStats: PlayerStats | undefined; let lastItems: InventoryItem[] | undefined; let products = 0; let left = action === "collect" ? canCollect : canFill;
       for (const building of list) {
@@ -502,14 +500,13 @@ export function ConsolidatedBuildingsScreen({ kind, stats, items, chance, onStat
 
   return <div className="flex flex-col gap-4">
     <div aria-label={`Farm-wide ${kind.plural} actions`} className="grid grid-cols-2 gap-2">
-      <button type="button" disabled={busy || !fresh || canCollect === 0 || !pail} onClick={() => setAsking("collect")} className={`${actionPrimary} min-h-14 py-2`}>{collectLabel}</button>
-      <button type="button" disabled={busy || !fresh || canFill === 0} onClick={() => setAsking("fill")} className={`${actionPrimary} min-h-14 py-2`}>{fillLabel}</button>
+      <button type="button" disabled={busy || !fresh || canCollect === 0 || !pail} onClick={() => void run("collect")} className={`${actionPrimary} min-h-14 py-2`}>{collectLabel}</button>
+      <button type="button" disabled={busy || !fresh || canFill === 0} onClick={() => void run("fill")} className={`${actionPrimary} min-h-14 py-2`}>{fillLabel}</button>
     </div>
     {message && <p role="status" className="text-center font-semibold text-peach-600">{message}</p>}
     <ToolCard kind="milk-pail" items={items} noTool="You need a milk pail. Daisy gives your first one free." onOffline={onOffline} />
     {list.length === 0 ? <p className="text-center text-stone-600">{kind.none}</p> : list.map((b) => <section key={b.n} aria-labelledby={`${kind.Single}-${b.n}`} className="rounded-2xl bg-peach-100/40 p-3"><h2 id={`${kind.Single}-${b.n}`} className="mb-3 font-rounded text-lg font-bold">{kind.Single} {b.n}</h2><BuildingScreen reload={revision} kind={kind} n={b.n} chance={chance} onStats={onStats} onItems={onItems} onOffline={onOffline} onToast={onToast} /></section>)}
     <button type="button" onClick={onWalter} className={actionSecondary}>Add {kind.Single}</button>
-    {asking && <ConfirmDialog tone="normal" title={asking === "collect" ? `${kind.collectAll}?` : "Fill all troughs?"} text={asking === "collect" ? collectLabel : fillLabel} confirmLabel={asking === "collect" ? kind.collectAll : "Fill all"} cancelLabel="Not now" onConfirm={() => void run(asking)} onCancel={() => setAsking(null)} />}
   </div>;
 }
 /** A cow's state (docs/design/animals.md), as before. */

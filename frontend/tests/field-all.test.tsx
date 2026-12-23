@@ -39,13 +39,15 @@ function page(items = [{ itemId: "strawberry-seeds", quantity: 3 }, { itemId: "c
   return spies;
 }
 const button = (name: RegExp | string) => screen.getByRole("button", { name });
-async function confirm(label: RegExp, action: string | RegExp) {
+/** FARMUI-5: one tap starts it; only planting asks which seed. */
+async function press(label: RegExp, seed?: RegExp) {
   await waitFor(() => expect(button(label)).toBeEnabled());
   await userEvent.click(button(label));
-  await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: action }));
+  if (seed) await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: seed }));
+  else expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 }
 
-describe("FARM-10, FARMUI-17: farm-wide actions", () => {
+describe("FARM-10, FARMUI-5, FARMUI-17: farm-wide actions", () => {
   it("Harvest all: one request, says Harvesting… while it works, then every plot changes in place", async () => {
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));
@@ -54,7 +56,7 @@ describe("FARM-10, FARMUI-17: farm-wide actions", () => {
       return answerOf({ 1: ten({}), 2: ten({}) }, { crops: 23, items: [{ itemId: "strawberry", quantity: 23 }] });
     });
     const spies = page();
-    await confirm(/^Harvest all · 20 crops/, "Harvest all");
+    await press(/^Harvest all · 20 crops/);
     expect(await screen.findByRole("button", { name: "Harvesting…" })).toBeDisabled();
     await act(async () => release());
     expect(await screen.findByRole("button", { name: "Harvest all · Nothing ready" })).toBeDisabled();
@@ -67,9 +69,9 @@ describe("FARM-10, FARMUI-17: farm-wide actions", () => {
   });
 
   it.each([
-    ["Water all", { action: "water" }, THIRSTY, /^Water all · 20 crops/, "Watering…", "Watered 20 plants"],
+    [undefined, { action: "water" }, THIRSTY, /^Water all · 20 crops/, "Watering…", "Watered 20 plants"],
     [/^Coffee Beans/, { action: "plant", crop: "coffee-beans" }, {}, /^Plant all · 20 empty slots/, "Planting…", "Planted 20 crops"],
-  ])("%s is one request too", async (action, sent, start, label, doing, toast) => {
+  ])("one request too: %s %j", async (seed, sent, start, label, doing, toast) => {
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));
     const after = ten({ ...THIRSTY, wateredToday: true });
@@ -78,7 +80,7 @@ describe("FARM-10, FARMUI-17: farm-wide actions", () => {
       return answerOf({ 1: after, 2: after }, {});
     });
     const spies = page();
-    await confirm(label, action);
+    await press(label, seed);
     expect(await screen.findByRole("button", { name: doing })).toBeDisabled();
     await act(async () => release());
     await waitFor(() => expect(spies.onToast).toHaveBeenCalledWith(expect.objectContaining({ text: toast })));
@@ -88,7 +90,7 @@ describe("FARM-10, FARMUI-17: farm-wide actions", () => {
   it("a refusal shows the server's words", async () => {
     server({ 1: ten(RIPE) }, () => Response.json({ error: { code: "field_changed", message: "Your field just changed. Try again." } }, { status: 409 }));
     page();
-    await confirm(/^Harvest all · 10/, "Harvest all");
+    await press(/^Harvest all · 10/);
     expect(await screen.findByText("Your field just changed. Try again.")).toBeInTheDocument();
     await waitFor(() => expect(button(/^Harvest all · 10/)).toBeEnabled());
   });
@@ -96,7 +98,7 @@ describe("FARM-10, FARMUI-17: farm-wide actions", () => {
   it("a lost connection goes offline", async () => {
     server({ 1: ten(RIPE) }, () => Promise.reject(new Error("down")));
     const spies = page();
-    await confirm(/^Harvest all · 10/, "Harvest all");
+    await press(/^Harvest all · 10/);
     await waitFor(() => expect(spies.onOffline).toHaveBeenCalled());
   });
 });

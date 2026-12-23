@@ -49,8 +49,8 @@ const card = () => within(screen.getByRole("list", { name: "Finds" })).getAllByR
 describe("ACT-13: why the chance is what it is", () => {
   it("the base, the level, the tool and the stage add up to the button's chance", async () => {
     mine();
-    await waitFor(() => expect(why()).toEqual(["Everyone starts with59%", "Mining Lv 5+5%", "Diamond Pickaxe+20%", "Stage 1-3−4%"]));
-    expect(swing()).toHaveTextContent("80% chance");
+    await waitFor(() => expect(why()).toEqual(["Everyone starts with59%", "Mining Lv 5+5%", "Diamond Pickaxe+20%", "Stage 1-3−2%"]));
+    expect(swing()).toHaveTextContent("82% chance");
   });
 
   it("this month's blessing, in the button too; a Wooden tool and stage 1-1 add no line", async () => {
@@ -61,7 +61,7 @@ describe("ACT-13: why the chance is what it is", () => {
   });
 
   it("says when a limit holds it", async () => {
-    mine({ tool: "pickaxe", stage: at(4, 1), level: 1 });
+    mine({ tool: "pickaxe", stage: at(7, 1), level: 1 });
     await waitFor(() => expect(why().at(-1)).toBe("It never goes below 5%."));
     expect(swing()).toHaveTextContent("5% chance");
   });
@@ -70,7 +70,7 @@ describe("ACT-13: why the chance is what it is", () => {
 describe("ACT-14: what a hit can bring", () => {
   it("every find with its odds, and where the locked ones open; no dice", () => {
     mine({ stage: at(2, 1) });
-    expect(card()).toEqual(["StoneEvery time", "Coal50%", "Iron Ore33%", "Gold OreFrom stage 3-1", "Uncut AmberleafFrom stage 3-1", "Uncut DiamondFrom stage 3-5"]);
+    expect(card()).toEqual(["StoneEvery time", "Coal50%", "Iron Ore33%", "Gold OreFrom stage 2-5", "Uncut AmberleafFrom stage 3-1", "Uncut DiamondFrom stage 3-5"]);
     expect(screen.getByTestId("chance-card").textContent).not.toMatch(/\bd\d+\b|dice/i);
   });
 

@@ -32,7 +32,7 @@ async function forager(app: ReturnType<typeof createApp>, { axe = true, dayCount
 async function state(farmId: string) {
   const c = await env.DB.prepare("select energy from characters where farm_id = ?").bind(farmId).first<{ energy: number }>();
   const rows = await env.DB.prepare(
-    "select item_id, quantity from inventory where farm_id = ? and item_id in ('oak-wood', 'fairy-truffle', 'frostcap-mushroom')",
+    "select item_id, quantity from inventory where farm_id = ? and item_id in ('oak-wood', 'honey', 'fairy-truffle', 'frostcap-mushroom')",
   )
     .bind(farmId)
     .all<{ item_id: string; quantity: number }>();
@@ -60,13 +60,13 @@ describe("GATHER-6: a forage takes its energy and adds the find together", () =>
     expect(await state(farmId)).toEqual({ energy: 90, "oak-wood": 1 });
   });
 
-  it("at 3-1 a 10 adds a Fairy Truffle; a miss finds nothing but costs energy", async () => {
-    const app = rolling(91, 10, 40);
+  it("at 3-1 a 10 adds a Fairy Truffle and a 3 Honey; a miss finds nothing but costs energy", async () => {
+    const app = rolling(91, 3, 10, 40);
     const { cookie, farmId } = await forager(app);
     await env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, 'foraging', 0, 200)").bind(farmId).run();
-    expect(((await (await call(app, "POST", FORAGES, cookie, BLOSSOM)).json()) as { finds: unknown }).finds).toEqual([{ itemId: "oak-wood", quantity: 1 }, { itemId: "fairy-truffle", quantity: 1 }]);
+    expect(((await (await call(app, "POST", FORAGES, cookie, BLOSSOM)).json()) as { finds: unknown }).finds).toEqual([{ itemId: "oak-wood", quantity: 1 }, { itemId: "honey", quantity: 1 }, { itemId: "fairy-truffle", quantity: 1 }]);
     expect(await (await call(app, "POST", FORAGES, cookie, BLOSSOM)).json()).toMatchObject({ roll: 40, d10: null, find: null });
-    expect(await state(farmId)).toEqual({ energy: 80, "oak-wood": 1, "fairy-truffle": 1 });
+    expect(await state(farmId)).toEqual({ energy: 80, "oak-wood": 1, honey: 1, "fairy-truffle": 1 });
   });
 
   it("works in Winter, when the farm is frozen", async () => {

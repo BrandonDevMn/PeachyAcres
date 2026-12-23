@@ -44,7 +44,7 @@ stages (STAGE) have more to find.
   | -------- | ----------------------------------------- |
   | Fishing | Trout, then the pond's own fish |
   | Mining | Stone, Coal, Iron Ore, Gold Ore, the tunnel's own jewel (uncut), Uncut Diamond |
-  | Foraging | Oak Wood, then the woodland's own discovery |
+  | Foraging | Oak Wood, Honey, then the woodland's own discovery |
 
   June, July and August make the seasonal die find more often (TIME-8).
 - **GATHER-6** The energy, everything found and the XP are saved together in one write, or not at all; two
@@ -65,6 +65,8 @@ stages (STAGE) have more to find.
   *Why:* otherwise the easy 1-1 would be the best place for rare finds (the user's choice, 2026-12-22).
   *Why seasonal finds start at 3-1:* the user's choice, knowing that a new player with Wooden tools can't get there
   in one season.
+  *Why finds open at stages 1 and 5 of a world:* so there's something new every few stages (the user, 2026-12-23). Mining
+  has one at each up to 3-5; foraging and fishing have gaps, and nothing opens from 4-1, until the user has more items.
 - **GATHER-11** The mine gives raw things only: ores, and jewels and Diamonds uncut. Bloomstone, Sunburst Ruby,
   Amberleaf and Frost Sapphire are the cut jewels: players keep the ones they have, and nothing gives more.
 

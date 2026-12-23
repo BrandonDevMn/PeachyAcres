@@ -114,7 +114,7 @@ describe("CREAM-6, CREAM-7: refusals change nothing", () => {
 });
 
 describe("COOK-4, COOK-7: what the farm's dairy gives", () => {
-  it.each([["milk", 1, 3], ["yogurt", 5, 20], ["cheese", 8, 30]])("%s: +%i health, +%i energy", async (itemId, health, energy) => {
+  it.each([["milk", 1, 6], ["yogurt", 5, 40], ["cheese", 8, 45]])("%s: +%i health, +%i energy", async (itemId, health, energy) => {
     const { cookie, farmId } = await farmer({ [itemId]: 1 }, { health: 1 });
     expect(await json(await call(app, "POST", "/api/v1/me/inventory/meals", cookie, { itemId }))).toMatchObject({ itemId, health, energy, items: [] });
     expect(await statsOf(farmId)).toEqual({ health: 1 + health, energy: 50 + energy });

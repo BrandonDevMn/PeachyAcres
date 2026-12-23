@@ -20,7 +20,7 @@ async function openEggs(extra: Partial<Parameters<typeof InventoryGrid>[0]> = {}
       meals.push(JSON.parse(String(init!.body)));
       if (answer) return answer();
       left--;
-      return Response.json({ itemId: "scrambled-eggs", health: 3, energy: 5, stats: at(13, 9), items: items() });
+      return Response.json({ itemId: "scrambled-eggs", health: 3, energy: 10, stats: at(13, 9), items: items() });
     }),
   );
   const spies = { onStats: vi.fn(), onToast: vi.fn(), onOffline: vi.fn() };
@@ -33,11 +33,11 @@ const eat = () => screen.getByRole("button", { name: "Eat" });
 describe("BAG-8, COOK-4: eating from the Bag", () => {
   it("says what it gives, eats one at a time, and closes with the last", async () => {
     const { meals, onStats, onToast } = await openEggs();
-    expect(screen.getByTestId("food-gain")).toHaveTextContent("+3 health, +5 energy");
+    expect(screen.getByTestId("food-gain")).toHaveTextContent("+3 health, +10 energy");
     await userEvent.click(eat());
     expect(await screen.findByRole("heading", { name: "Scrambled Eggs ×1" })).toBeInTheDocument();
     expect(onStats).toHaveBeenCalledWith(at(13, 9));
-    expect(onToast).toHaveBeenCalledWith({ icon: "/icons/item-scrambled-eggs.png", text: "+3 health, +5 energy" });
+    expect(onToast).toHaveBeenCalledWith({ icon: "/icons/item-scrambled-eggs.png", text: "+3 health, +10 energy" });
     await userEvent.click(eat());
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(meals).toEqual([{ itemId: "scrambled-eggs" }, { itemId: "scrambled-eggs" }]);
@@ -52,7 +52,7 @@ describe("BAG-8, COOK-4: eating from the Bag", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [{ itemId: "coffee", quantity: 1 }] })));
     render(<InventoryGrid stats={at(5, 140)} onOffline={() => {}} />);
     await userEvent.click(await screen.findByRole("button", { name: "Coffee, 1" }));
-    expect(screen.getByTestId("food-gain")).toHaveTextContent(/^\+25 energy$/);
+    expect(screen.getByTestId("food-gain")).toHaveTextContent(/^\+50 energy$/);
     expect(screen.getByRole("button", { name: "Drink" })).toBeDisabled();
     expect(screen.getByRole("status")).toHaveTextContent("Your energy is full.");
   });
@@ -60,7 +60,7 @@ describe("BAG-8, COOK-4: eating from the Bag", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [{ itemId: "milk", quantity: 1 }] })));
     render(<InventoryGrid stats={at(5, 90)} onOffline={() => {}} />);
     await userEvent.click(await screen.findByRole("button", { name: "Milk, 1" }));
-    expect(screen.getByTestId("food-gain")).toHaveTextContent("+1 health, +3 energy");
+    expect(screen.getByTestId("food-gain")).toHaveTextContent("+1 health, +6 energy");
     expect(screen.getByRole("button", { name: "Drink" })).toBeInTheDocument();
   });
   it("COOK-6: in a battle", async () => {

@@ -12,15 +12,14 @@ visible on one page; farm-wide shortcuts sit above the individual controls.
 - **ANIMALUI-1** Barns is titled above a 120-point, artwork-only detailed pixel-art banner showing
   a farmer filling a feeding trough.
 - **ANIMALUI-2** The farm-wide actions are “Milk all cows” and “Fill all troughs”. Their labels show
-  eligible targets and total energy, Feed or both. Both remain visible, require confirmation, do as
+  eligible targets and total energy, Feed or both. Both remain visible, start on one tap (FARMUI-5), do as
   many as the player can pay for (“Milk all · 10 of 12 cows · 10 energy”), and are disabled with the
   reason in the label when there is nothing to do or not even one can be afforded.
 - **ANIMALUI-3** “Milk all cows” targets every cow not yet milked today across every barn. It
-  needs a Milk pail, and goes barn by barn as far as energy and the pail go. Its confirmation states
-  the cow count and total energy. Normal fed-state, Ranching chance, XP and product rolls still
+  needs a Milk pail, and goes barn by barn as far as energy and the pail go. Normal fed-state, Ranching chance, XP and product rolls still
   apply independently to every cow.
 - **ANIMALUI-4** “Fill all troughs” targets every empty barn trough. It goes barn by barn as
-  far as Feed and energy go. Its confirmation states the trough count, Feed and total energy.
+  far as Feed and energy go.
 - **ANIMALUI-5** Every barn is fully expanded in numeric order. Its card shows “Barn N”, all stalls
   and the trough. Tapping a cow keeps its existing Milk, Rename and Move sheet. The trough keeps
   its individual Fill control. A barn has no Milk all of its own: one cow at a time, or
@@ -34,7 +33,7 @@ visible on one page; farm-wide shortcuts sit above the individual controls.
 - **ANIMALUI-7** Coops is titled above a 120-point, artwork-only detailed pixel-art banner showing
   a farmer gathering eggs.
 - **ANIMALUI-8** The farm-wide actions are “Gather all eggs” and “Fill all troughs”, following the
-  same confirmed, as-many-as-you-can rules as Barns.
+  same one-tap, as-many-as-you-can rules as Barns.
 - **ANIMALUI-9** “Gather all eggs” targets every chicken not yet gathered from today across every
   coop. It needs a Milk pail, and goes coop by coop as far as energy and the pail go. Normal
   fed-state, Ranching chance, XP and egg rolls still apply independently.

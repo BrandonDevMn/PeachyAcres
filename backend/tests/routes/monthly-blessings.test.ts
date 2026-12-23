@@ -133,8 +133,8 @@ describe("TIME-8: June, July and August: the seasonal find on a d10 of 9 or 10, 
   ] as const)("month %s, %s: a 9 finds it; in December it doesn't", async (month, skill, path, body, main, own) => {
     const { cookie, farmId } = await player(month);
     await env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, ?, 0, 200)").bind(farmId, skill).run();
-    // Mining rolls coal, iron and gold first; 0 finds none of them.
-    const dice = skill === "mining" ? [99, 0, 0, 0, 8] : [99, 8];
+    // Mining rolls coal, iron and gold first, foraging honey; 0 finds none of them.
+    const dice = skill === "mining" ? [99, 0, 0, 0, 8] : skill === "foraging" ? [99, 0, 8] : [99, 8];
     const go = async (m: number) => (await json(await call(app(m, dice), "POST", path, cookie, body))).finds.map((f: { itemId: string }) => f.itemId);
     expect(await go(month)).toEqual([main, own]);
     expect(await go(12)).toEqual([main]);

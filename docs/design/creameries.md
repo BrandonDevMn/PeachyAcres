@@ -20,14 +20,14 @@ Yogurt comes out. They work just as [smelters](smelters.md) do.
 - **CREAM-5** Both can be asked for every creamery at once. It does as many as the recipe's things and the energy allow,
   in order, each creamery all or nothing.
 - **CREAM-6** Refusals change nothing and are the smelters' (SMELT-6); something no creamery makes is 400.
-- **CREAM-7** Honey has no source. Yogurt is still listed like any other recipe, and says what's missing.
-  *Why:* the user's choice (2026-12-22). It isn't a bug.
+
+(CREAM-7 is retired: Honey had no source. Foraging finds it, GATHER-5.)
 
 Cheese and Yogurt are food (COOK-4). Mayonnaise and Honey can't be eaten. Daisy buys Mayonnaise and Cheese; nobody
 buys Yogurt or Honey for now (TOWN-2).
 
 ## Ideas / not now
 
-- Where Honey comes from: beehives Walter builds were talked about.
+- Beehives Walter builds, as another way to Honey, were talked about.
 - Butter, cream and ice cream, and fruit yogurts.
 - Salt from the mine, and dishes that use Mayonnaise (Egg Salad).

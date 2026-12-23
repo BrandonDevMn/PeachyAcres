@@ -163,8 +163,6 @@ describe("SKILL-14, FARMUI-4: the labels count what the tool covers", () => {
     const button = await screen.findByRole("button", { name: label });
     if (label.includes(" of ")) {
       await waitFor(() => expect(button).toBeEnabled());
-      await userEvent.click(button);
-      expect(screen.getByRole("dialog")).toHaveTextContent(energy === 100 ? "Send 2 of 3 dogs for 10 energy? 1 wasn't fed" : "Send 1 of 3 dogs for 5 energy?");
     } else expect(button).toBeDisabled();
   });
 });

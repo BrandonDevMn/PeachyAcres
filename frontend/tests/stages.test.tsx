@@ -47,11 +47,11 @@ describe("STAGE-5, ACT-9: the stage on an activity's page", () => {
     expect(line).toHaveTextContent("Stage 1-3");
     expect(line).toHaveTextContent("4/10 catches");
     // STAGE-6, ACT-9: what the stage takes off.
-    expect(line).toHaveTextContent("4% harder");
+    expect(line).toHaveTextContent("2% harder");
     expect(within(line).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "4");
     expect(line.compareDocumentPosition(screen.getByTestId("skill-line"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     await openPlace("Go mining");
-    expect(await screen.findByTestId("stage-line")).toHaveTextContent("Stage 2-1 · 20% harder0/10 finds");
+    expect(await screen.findByTestId("stage-line")).toHaveTextContent("Stage 2-1 · 10% harder0/10 finds");
   });
 
   it("the catch that clears a stage shows the new one and a toast", async () => {
@@ -61,7 +61,7 @@ describe("STAGE-5, ACT-9: the stage on an activity's page", () => {
     await waitFor(() => expect(button).toBeEnabled());
     await userEvent.click(button);
     expect(await screen.findByText("Fishing stage 1-4!")).toBeInTheDocument();
-    expect(screen.getByTestId("stage-line")).toHaveTextContent("Stage 1-4 · 6% harder0/10 catches");
+    expect(screen.getByTestId("stage-line")).toHaveTextContent("Stage 1-4 · 3% harder0/10 catches");
   });
 
   it("STAGE-6, ACT-2: the chance in the button has it taken off; 1-1 says nothing", () => {
@@ -71,8 +71,8 @@ describe("STAGE-5, ACT-9: the stage on an activity's page", () => {
     expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("6 energy · 86% chance");
     expect(screen.getByTestId("stage-line")).not.toHaveTextContent("harder");
     rerender(page(at("fishing", 1, 2, 3)));
-    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("6 energy · 84% chance");
-    rerender(page(at("fishing", 9, 1, 0)));
+    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("6 energy · 85% chance");
+    rerender(page(at("fishing", 9, 3, 0)));
     expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("6 energy · 5% chance");
   });
 
@@ -105,13 +105,13 @@ describe("ACT-11, ACT-12: back and forward through the stages", () => {
     await screen.findByTestId("stage-line");
     expect(forward()).toBeDisabled();
     await userEvent.click(back());
-    expect(line()).toHaveTextContent("Stage 1-10 · 18% harderCleared");
+    expect(line()).toHaveTextContent("Stage 1-10 · 9% harderCleared");
     expect(within(line()).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "10");
     for (let i = 0; i < 9; i++) await userEvent.click(back());
     expect(line()).toHaveTextContent("Stage 1-1Cleared");
     expect(back()).toBeDisabled();
     for (let i = 0; i < 10; i++) await userEvent.click(forward());
-    expect(line()).toHaveTextContent("Stage 2-1 · 20% harder4/10 catches");
+    expect(line()).toHaveTextContent("Stage 2-1 · 10% harder4/10 catches");
     expect(forward()).toBeDisabled();
   });
 
@@ -135,7 +135,7 @@ describe("ACT-11, ACT-12: back and forward through the stages", () => {
     expect(await screen.findByTestId("stage-line")).toHaveTextContent("Stage 1-2");
     expect(line()).toHaveTextContent("0/10 finds");
     await openPlace("Go fishing");
-    expect(await screen.findByTestId("stage-line")).toHaveTextContent("Stage 1-2 · 2% harderCleared");
+    expect(await screen.findByTestId("stage-line")).toHaveTextContent("Stage 1-2 · 1% harderCleared");
   });
 
   it("back to the furthest, then clearing it, moves on to the next", async () => {
@@ -145,7 +145,7 @@ describe("ACT-11, ACT-12: back and forward through the stages", () => {
     await userEvent.click(back());
     await userEvent.click(forward());
     await cast();
-    expect(line()).toHaveTextContent("Stage 1-4 · 6% harder0/10 catches");
+    expect(line()).toHaveTextContent("Stage 1-4 · 3% harder0/10 catches");
   });
 
   it("both are off during a go", async () => {

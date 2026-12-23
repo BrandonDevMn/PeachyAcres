@@ -30,7 +30,7 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
   // DS-15: what was last known shows at once; the buttons wait for the fresh answer.
   const [fresh, setFresh] = useState(false);
   const [askingBuy, setAskingBuy] = useState(false);
-  const [askingBulk, setAskingBulk] = useState<Bulk | null>(null);
+  const [askingPlant, setAskingPlant] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [running, setRunning] = useState<Bulk | null>(null);
@@ -76,7 +76,7 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
   const refresh = async () => { await load(); setRevision((n) => n + 1); };
   // FARM-10: one request for the whole farm; its answer updates every plot, the Bag and the energy.
   const runBulk = async (kind: Bulk, crop?: Crop) => {
-    if (busy) return; setAskingBulk(null); setBusy(true); setRunning(kind); setMessage(null);
+    if (busy) return; setBusy(true); setRunning(kind); setMessage(null);
     try {
       const answer = await fieldAll(kind, crop?.id);
       if (answer.kind === "done") {
@@ -104,7 +104,7 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
 
   return <>
     <div aria-label="Farm-wide plot actions" className="grid grid-cols-2 gap-2">
-      {actions.map((a) => <button key={a.kind} type="button" disabled={a.disabled} onClick={() => setAskingBulk(a.kind)} className="min-h-14 rounded-xl bg-peach-600 px-3 py-2 font-semibold text-white disabled:bg-stone-300 disabled:text-stone-600 last:col-span-2">{running === a.kind ? RUNNING[a.kind] : a.label}</button>)}
+      {actions.map((a) => <button key={a.kind} type="button" disabled={a.disabled} onClick={() => (a.kind === "plant" ? setAskingPlant(true) : void runBulk(a.kind))} className="min-h-14 rounded-xl bg-peach-600 px-3 py-2 font-semibold text-white disabled:bg-stone-300 disabled:text-stone-600 last:col-span-2">{running === a.kind ? RUNNING[a.kind] : a.label}</button>)}
     </div>
     {message && <p role="status" className="text-center font-semibold text-peach-600">{message}</p>}
     <ToolCard kind="watering-can" items={items} noTool="You need a watering can. Petunia gives your first one free." onOffline={onOffline} />
@@ -114,14 +114,13 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
     </div>
     <ul aria-label="Buy land" className="flex flex-col gap-3"><li><MenuItemRow iconSrc={fieldIcon("sprout")} name={`Buy Plot ${next}`} description={short ? `You need ${peachies(list.nextPrice)}` : peachies(list.nextPrice)} disabled={short || locked} onClick={() => setAskingBuy(true)} /></li></ul>
     {askingBuy && <ConfirmDialog tone="normal" title={`Buy Plot ${next}?`} text={`Buy Plot ${next} for ${peachies(list.nextPrice)}?`} confirmLabel="Buy" cancelLabel="Not now" onConfirm={() => { setAskingBuy(false); void buy(); }} onCancel={() => setAskingBuy(false)} />}
-    {/* FARMUI-14: choosing the seed is the confirmation. */}
-    {askingBulk === "plant" && <Sheet labelledBy="seed-title" onClosed={() => setAskingBulk((now) => (now === "plant" ? null : now))}>
+    {/* FARMUI-14: the only farm-wide action that asks, because it needs a choice (FARMUI-5). */}
+    {askingPlant && <Sheet labelledBy="seed-title" onClosed={() => setAskingPlant(false)}>
       {(close) => <div className="flex flex-col items-center gap-3">
         <h2 id="seed-title" className="font-rounded text-xl font-bold">What do you want to plant?</h2>
         <SeedChoice month={month} items={items} busy={busy} line={(n) => `Plants ${of(Math.min(n, empty), empty)} slot${empty === 1 ? "" : "s"} · You have ${n}`} onPick={(crop) => { close(); void runBulk("plant", crop); }} onBuy={() => { close(); onGo?.("petunia"); }} />
         <button type="button" onClick={close} className="min-h-11 min-w-11 w-full rounded-xl px-6 font-semibold text-bark/70">Not now</button>
       </div>}
     </Sheet>}
-    {askingBulk && askingBulk !== "plant" && <ConfirmDialog tone="normal" title={`${askingBulk[0]!.toUpperCase()}${askingBulk.slice(1)} all?`} text={actions.find((a) => a.kind === askingBulk)!.label} confirmLabel={`${askingBulk[0]!.toUpperCase()}${askingBulk.slice(1)} all`} cancelLabel="Not now" onConfirm={() => void runBulk(askingBulk)} onCancel={() => setAskingBulk(null)} />}
   </>;
 }

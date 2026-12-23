@@ -308,30 +308,30 @@ describe("ANIMALUI-2, ANIMALUI-3, ANIMALUI-4, ANIMALUI-13: the farm-wide buttons
     render(<ConsolidatedBuildingsScreen kind={BARNS} stats={energy(have)} items={items() as never} {...props} />);
     return { posts, ...props };
   }
-  const press = async (label: string, confirm: string) => {
+  const press = async (label: string) => {
     const button = await screen.findByRole("button", { name: label });
     await waitFor(() => expect(button).toBeEnabled());
     await userEvent.click(button);
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: confirm }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(); // FARMUI-5
   };
 
   it("enough for everyone: every barn", async () => {
     const f = farm();
-    await press("Milk all · 8 cows · 8 energy", "Milk all");
+    await press("Milk all · 8 cows · 8 energy");
     expect(await screen.findByText("8 milks collected.")).toBeInTheDocument();
     expect(f.posts.map((p) => p.body.barn)).toEqual([1, 2]);
   });
 
   it("6 energy for 8 cows: 6 of them, Barn 1 first", async () => {
     const f = farm({ have: 6 });
-    await press("Milk all · 6 of 8 cows · 6 energy", "Milk all");
+    await press("Milk all · 6 of 8 cows · 6 energy");
     expect(await screen.findByText("6 milks collected.")).toBeInTheDocument();
     expect(f.onStats).toHaveBeenLastCalledWith(energy(0));
   });
 
   it("3 energy stops after Barn 1; no energy or no pail says why", async () => {
     const f = farm({ have: 3 });
-    await press("Milk all · 3 of 8 cows · 3 energy", "Milk all");
+    await press("Milk all · 3 of 8 cows · 3 energy");
     await screen.findByText("3 milks collected.");
     expect(f.posts).toHaveLength(1);
     cleanup();
@@ -345,7 +345,7 @@ describe("ANIMALUI-2, ANIMALUI-3, ANIMALUI-4, ANIMALUI-13: the farm-wide buttons
 
   it("1 Feed for 2 troughs fills 1; none says so", async () => {
     const f = farm({ feed: 1 });
-    await press("Fill all troughs · 1 of 2 troughs · 1 Feed · 1 energy", "Fill all");
+    await press("Fill all troughs · 1 of 2 troughs · 1 Feed · 1 energy");
     expect(await screen.findByText("1 trough filled.")).toBeInTheDocument();
     expect(f.posts).toEqual([{ url: "/api/v1/me/barns/troughs", body: { barn: 1 } }]);
     cleanup();
