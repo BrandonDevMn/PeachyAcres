@@ -245,6 +245,7 @@ describe("the Life Counter's steps and tables", () => {
     expect(table()).not.toBeInTheDocument();
     press(`${players} players`);
     expect(chosen()).toEqual([usual]);
+    expect(within(screen.getByRole("group", { name: "Starting life" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["10", "20", "30", "40"]);
     press("30");
     press("Cancel");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -253,10 +254,10 @@ describe("the Life Counter's steps and tables", () => {
     press("Exit");
     // Nobody's total changed, so it asks again.
     press(`${players} players`);
-    press("25");
+    press("10");
     press("Start");
     await waitFor(() => expect(table()).toBeInTheDocument());
-    expect(totals()).toEqual(Array(players).fill("25"));
+    expect(totals()).toEqual(Array(players).fill("10"));
   });
 
   it("MISC-25: each panel faces its player", async () => {

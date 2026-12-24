@@ -180,8 +180,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   user's painted table, buttons and icon; and offline mode (OFF): Solitaire, Dice, the Life Counter and Shelf Help with no connection, and a
   switch in Settings. No migration. Next, after a while: remove solitaire's old endpoints and table (`docs/tech/backend.md`, Gotchas).
 - Change 156 shipped: the Life Counter has −20, −10, +10 and +20, and full-screen tables for two or four players (MISC-3, MISC-23 to MISC-28), from the user's
-  screenshots. The user chose asking the starting life (20 for two, 40 for four already chosen) and Exit with Reset in the middle; 25 and 30 as choices, and
-  the panel colors, are Claude's picks. Phone only, no server change.
+  screenshots. The user chose asking the starting life (10, 20, 30 or 40; 20 for two and 40 for four already chosen) and Exit with Reset in the middle;
+  the panel colors are Claude's pick. Phone only, no server change.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
