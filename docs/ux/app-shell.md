@@ -30,7 +30,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   banner and only as tall as the status bar, keeps the white clock at least 4.5 to 1 over any picture. As the page scrolls, the solid
   terracotta strip fades in over it, solid by the time the picture has gone.
   A page with no scene of its own (Settings, Admin) keeps the solid strip, then its name, then its pixel picture on a
-  120-point card; the Aquarium has neither, because its tank is its picture (AQUAUI-2). The picture has no controls or animation, and is never another page's: until its own is ready, it's the plain
+  120-point card. The picture has no controls or animation, and is never another page's: until its own is ready, it's the plain
   peach surface.
   Pulled down at its top, a page shows terracotta above the picture. *How:* it's behind the page, because iOS draws nothing
   placed above a scroller's start (seen on the user's phone).

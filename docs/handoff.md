@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-23 (after change 139). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-23 (after change 140). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -144,6 +144,7 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Change 139 shipped: an aquarium from Walter for 20 Oak Wood, 20 Glass and 500 Peachies, with up to 10 fish swimming in it (AQUA, AQUAUI;
   migration 0034, two new tables only), and Glass from Sand and Coal (SMELT-3). Decoration only for now. A new fish goes in `FISH`
   (`shared/fish.ts`), with a side view facing right. The user has lots of fish coming, and probably more tanks later. Their 2 pictures are in.
+- Change 140 shipped: the Aquarium page has the user's banner (AQUAUI-1). No API or migration change.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).

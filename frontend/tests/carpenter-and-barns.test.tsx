@@ -206,7 +206,7 @@ describe("CREAM-1: Walter's creameries", () => {
 });
 
 describe("AQUA-1, AQUAUI-1: Walter's aquarium", () => {
-  it("built once, for Oak Wood, Glass and Peachies; its tile shows, and its page has the tank for a picture", async () => {
+  it("built once, for Oak Wood, Glass and Peachies; its tile shows, and its page has its own banner", async () => {
     forgetKnown();
     server({ items: { "oak-wood": 30, glass: 20, gold: 600 } });
     render(<App />);
@@ -225,7 +225,7 @@ describe("AQUA-1, AQUAUI-1: Walter's aquarium", () => {
     await waitFor(() => expect(tile()).toBeInTheDocument());
     await openPlace("Aquarium");
     expect(await screen.findByText("0 of 10 fish")).toBeInTheDocument(); // AQUAUI-2
-    expect(screen.queryByTestId("location-banner")).toBeNull();
+    expect(screen.getByTestId("location-banner").querySelector("img")).toHaveAttribute("src", "/farm/aquarium-banner.webp");
   });
 });
 

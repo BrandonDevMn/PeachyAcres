@@ -654,8 +654,7 @@ function Game() {
   const menu: MenuBar | undefined = inMenu
     ? {
         name: config.name,
-        // AQUAUI-2: the aquarium's tank is its picture.
-        bannerSrc: page === "aquarium" ? undefined : (banner ?? (config.iconSrc || APP_ICON)),
+        bannerSrc: banner ?? (config.iconSrc || APP_ICON),
         bannerFit: banner ? "cover" : "contain",
         solidBar: page === "solitaire" || page === "hay-there",
         bannerAlt: banner ? "" : config.name,

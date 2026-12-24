@@ -237,6 +237,7 @@ export const FARM_BANNERS = {
   kitchen: "/farm/kitchen-banner.webp",
   smelters: "/farm/smelters-banner.webp", // docs/ux/smelters.md
   creamery: "/farm/creamery-banner.webp", // docs/ux/creameries.md
+  aquarium: "/farm/aquarium-banner.webp", // docs/ux/aquarium.md
   // The You section (SHELL-14): Todos, the Bag, Profile and Relationships.
   "empty-launcher": "/farm/todos-banner.webp",
   inventory: "/farm/bag-banner.webp",

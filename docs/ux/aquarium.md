@@ -3,10 +3,10 @@
 Rule prefix: `AQUAUI` · Code: `frontend/src/components/AquariumScreen.tsx`, `src/swim.ts` (how fish swim) · Game rules:
 [design/aquarium.md](../design/aquarium.md)
 
-- **AQUAUI-1** Aquarium is a tile in Your farm once it's built (SHELL-17). With none built, its page says "No
+- **AQUAUI-1** Aquarium is a tile in Your farm once it's built (SHELL-17), with its own banner. With none built, its page says "No
   aquarium yet." and leads to Walter.
-- **AQUAUI-2** The page is the count ("3 of 10 fish") and two buttons side by side, "Add fish" and "Remove fish", then the
-  tank: a blue box as wide as the page. The tank takes the place of a banner, and tapping it does nothing. An empty one
+- **AQUAUI-2** Under the banner, the page is the count ("3 of 10 fish") and two buttons side by side, "Add fish" and "Remove fish", then the
+  tank: a blue box as wide as the page. Tapping the tank does nothing. An empty one
   says "No fish yet."
   *Why buttons and not the fish:* nobody has to catch a moving fish with a finger (the user's choice, 2026-12-23).
 - **AQUAUI-3** Each fish in the tank swims on its own, with its item picture: across at its own speed and depth, with a
