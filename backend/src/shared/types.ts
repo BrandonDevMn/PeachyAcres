@@ -966,7 +966,7 @@ export interface SolitaireStartResponse {
   stats: PlayerStats;
 }
 
-/** POST /api/v1/me/casino/solitaire/wins. */
+/** POST /api/v1/me/solitaire/wins (docs/ux/solitaire.md SOLI-17), and /me/casino/solitaire/wins for older pages. */
 export interface SolitaireWinRequest {
   gameId: string;
 }

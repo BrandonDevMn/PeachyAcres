@@ -7,9 +7,8 @@ A card game that has nothing to do with the farm, like [Dice](misc.md).
 
 ## The place
 
-- **SOLI-1** Solitaire is a tile in the launcher's Miscellaneous section, after Life Counter, with no Back. It never calls the server: a
-  game costs nothing and a win pays nothing.
-  *Why:* the user's choice (2026-12-24). It works with no connection (OFF-1). The old endpoints: [backend.md](../tech/backend.md), Gotchas.
+- **SOLI-1** Solitaire is a tile in the launcher's Miscellaneous section, after Life Counter, with no Back. A game costs nothing and
+  works with no connection (OFF-1). The server hears only of a win (SOLI-17). The old endpoints: [backend.md](../tech/backend.md), Gotchas.
 - **SOLI-2** The page has its name but no picture above it, only the solid strip behind the clock.
   *Why:* the table needs the room. It's the only page like that; the others stay alike (the user's choice, 2026-12-24).
 - **SOLI-3** The page stays still, and the table fills the room between the name and the buttons: the wood frame stretches between its
@@ -19,8 +18,20 @@ A card game that has nothing to do with the farm, like [Dice](misc.md).
 - **SOLI-4** The lantern and the cat are painted on the felt, behind the cards: a long column covers them, and no card gives way to them.
 - **SOLI-5** Undo, Hint and New game are three buttons with a picture over the word, like the dice (MISC-2). New game asks first ("Start a
   new game? This one ends."), unless no move has been made.
-- **SOLI-6** A win says "You won!" and offers "Play again". Nothing is counted (the user's choice, 2026-12-24).
-- **SOLI-7** A game from when solitaire was at the casino goes on. One already won says so and pays nothing.
+- **SOLI-6** A win says "You won!", then what it paid ("+5 Peachies.") or why not (SOLI-18), and offers "Play again". Wins aren't counted
+  (the user's choice, 2026-12-24).
+- **SOLI-7** A game from when solitaire was at the casino goes on, and winning it pays like any other. One already won says so and pays nothing.
+
+## What a win pays
+
+Code: `backend/src/routes/solitaire.ts` · Numbers: `balance.solitaire`
+
+- **SOLI-17** Every win pays `balance.solitaire.winGold` Peachies, with no limit and no energy.
+  *Why no limit:* the user's choice (2026-12-24), knowing every deal can be won and Hint can lead the way.
+- **SOLI-18** Only a win with a connection pays. With none, or in Offline mode, it says "No connection, so no Peachies this time." and nothing is
+  kept for later (the user's choice, 2026-12-24). If the server answers but won't pay: "The farm couldn't pay this one."
+- **SOLI-19** The phone names each game when it's dealt, and the server remembers the last one it paid each farm (`solitaire_wins`), so a repeated
+  call can't pay twice. It believes the phone about the win.
 
 ## The game
 

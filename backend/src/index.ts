@@ -26,6 +26,7 @@ import { battleRoutes } from "./routes/battle";
 import { delvingRoutes } from "./routes/delving";
 import { stageRoutes } from "./routes/stages";
 import { skillRoutes } from "./routes/skills";
+import { solitaireRoutes } from "./routes/solitaire";
 import { toolRoutes } from "./routes/tools";
 import { casinoRoutes } from "./routes/casino";
 import { dogRoutes } from "./routes/dogs";
@@ -136,6 +137,7 @@ export function createApp(
   me.route("/tools", toolRoutes()); // docs/design/skills.md
   me.route("/stages", stageRoutes()); // docs/design/stages.md
   me.route("/casino", casinoRoutes(now, randomInt)); // docs/design/casino.md
+  me.route("/solitaire", solitaireRoutes()); // docs/ux/solitaire.md
   me.route("/guilds", guildRoutes(now, randomInt)); // docs/design/guilds.md
   me.route("/jobs", jobRoutes(randomInt)); // docs/design/news-board.md
   me.route("/dogs", dogRoutes(now, randomInt)); // docs/design/dogs.md

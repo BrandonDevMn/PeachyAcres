@@ -8,6 +8,7 @@ What needs no server works with no connection, and a switch lets the player choo
 - **OFF-1** With no connection the page says "Can't reach the farm", with Try again, and under it "These work without the internet":
   tiles for Solitaire, Dice, Life Counter and Shelf Help (`OFFLINE_PLACES`). Each opens as its own page, with Back to this one and no bar
   at the bottom, since there's no farm to show.
+  Solitaire is just for fun there: only a win with a connection pays (SOLI-18).
 - **OFF-2** Everything about the farm stays online (FE-13).
   *Why:* the server keeps the farm. If the phone kept its own copy, two could disagree about what the player owns.
 - **OFF-3** Settings has a switch, "Offline mode": "Only what works without the internet. Your farm waits." It's off until switched on,

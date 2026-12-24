@@ -326,6 +326,11 @@ export const balance = {
     solitaireEnergy: 5,
     solitaireWinGold: 10,
   },
+  /** docs/ux/solitaire.md. */
+  solitaire: {
+    /** What every win pays, in Peachies. The user's (2026-12-24). */
+    winGold: 5,
+  },
   /** docs/design/hay-there.md. The energy and the Peachies are the user's (2026-12-22); the rest is Claude's
    *  pick, made harder twice at the user's request the same day. */
   hayThere: {

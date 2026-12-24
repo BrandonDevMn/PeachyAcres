@@ -26,7 +26,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  AquariumChangeResponse, AquariumFishRequest, AquariumResponse, BonfireBuildResponse, BonfireResponse, SaleResponse, ForageRequest, ForageResponse, DelvingResponse, DelveFightRequest, DelveFightResponse, BossFightRequest, BossFightResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, HayStartResponse, HayLandingRequest, HayLandingResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageAt, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView, WorkbenchResponse, WorkbenchBuildResponse, CraftRequest, CraftResponse, MealResponse, DiscardResponse, SmeltersResponse, SmelterBuildResponse, SmelterLoadRequest, SmelterTakeRequest, SmelterWorkResponse, CreameriesResponse, CreameryBuildResponse, CreameryLoadRequest, CreameryTakeRequest, CreameryWorkResponse } from "@shared/types";
+  AquariumChangeResponse, AquariumFishRequest, AquariumResponse, BonfireBuildResponse, BonfireResponse, SaleResponse, ForageRequest, ForageResponse, DelvingResponse, DelveFightRequest, DelveFightResponse, BossFightRequest, BossFightResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SolitaireWinResponse, SpinResponse, HayStartResponse, HayLandingRequest, HayLandingResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageAt, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView, WorkbenchResponse, WorkbenchBuildResponse, CraftRequest, CraftResponse, MealResponse, DiscardResponse, SmeltersResponse, SmelterBuildResponse, SmelterLoadRequest, SmelterTakeRequest, SmelterWorkResponse, CreameriesResponse, CreameryBuildResponse, CreameryLoadRequest, CreameryTakeRequest, CreameryWorkResponse } from "@shared/types";
 import type { BossId } from "@shared/bosses";
 import { BUILD_HEADER } from "@shared/types";
 import { outOfEnergy } from "./energy";
@@ -145,6 +145,13 @@ export const moveBlackjack = async (move: BlackjackMoveRequest) => casinoAnswer<
 // Hay There, docs/design/hay-there.md: one call to start, one more if it won Peachies (HAY-7).
 export const startHayThere = async () => casinoAnswer<HayStartResponse>(await post("/me/casino/hay-there"), "Hay There");
 export const landHayThere = async (landing: HayLandingRequest) => casinoAnswer<HayLandingResponse>(await post("/me/casino/hay-there/landings", landing), "Landing");
+
+/** SOLI-17: a won game, paid. Throws with no connection, or when the server won't pay. */
+export async function winSolitaire(gameId: string): Promise<SolitaireWinResponse> {
+  const res = await post("/me/solitaire/wins", { gameId });
+  if (!res.ok) throw new Error(`Solitaire win failed: ${res.status}`);
+  return (await res.json()) as SolitaireWinResponse;
+}
 
 // Cavaliers, docs/design/dogs.md.
 

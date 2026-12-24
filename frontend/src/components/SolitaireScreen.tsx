@@ -1,4 +1,7 @@
+import type { InventoryItem } from "@shared/items";
+import { peachies } from "@shared/money";
 import { type CSSProperties, type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { OfflineModeError, winSolitaire } from "../api";
 import { GAME_PICTURES, SOLITAIRE_PICTURES } from "../icons";
 import { calm } from "../motion";
 import { randomBelow } from "../random";
@@ -8,7 +11,7 @@ import { RANK_NAME, SUIT, SUIT_NAME } from "./cards";
 import ConfirmDialog from "./ConfirmDialog";
 import DealingPopup from "./DealingPopup";
 
-// Solitaire, docs/ux/solitaire.md (SOLI). It never calls the server (SOLI-1): every move is played here (src/solitaire.ts).
+// Solitaire, docs/ux/solitaire.md (SOLI). Every move is played here (src/solitaire.ts); the server hears only of a win (SOLI-1).
 
 const CARD_HEIGHT = 72;
 /** SOLI-3: how much of a card shows under the next one, in points: with room, and at the least on all but the smallest phones. */
@@ -98,14 +101,19 @@ function PictureButton({ picture, children, disabled, onClick }: { picture: stri
   );
 }
 
-/** `farmer`: whose game it is. Each farmer's waits apart (SOLI-10). */
-export default function SolitaireScreen({ farmer }: { farmer: string }) {
+/** SOLI-18: what a win that couldn't be paid says. */
+export const NOT_PAID = { offline: "No connection, so no Peachies this time.", refused: "The farm couldn't pay this one." };
+
+/** `farmer`: whose game it is. Each farmer's waits apart (SOLI-10). `onItems`: the Bag after a win. */
+export default function SolitaireScreen({ farmer, onItems }: { farmer: string; onItems: (items: InventoryItem[]) => void }) {
   const [game, setGame] = useState<Game | null>(() => savedGame(farmer));
   const [picked, setPicked] = useState<From | null>(null);
   const [line, setLine] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
   const [slow, setSlow] = useState(false);
+  /** SOLI-6: what the win paid, or why not. */
+  const [prize, setPrize] = useState<string | null>(null);
   // SOLI-15: a hint is for the game as it was when asked; any move makes it old.
   const [hint, setHint] = useState<{ game: Game; move: Move } | null>(null);
   const [looking, setLooking] = useState(false);
@@ -153,6 +161,21 @@ export default function SolitaireScreen({ farmer }: { farmer: string }) {
   const keep = (next: Game) => {
     setGame(next);
     saveGame(farmer, next);
+    if (isWon(tableOf(next)!)) void collect(next.id);
+  };
+
+  // SOLI-17, SOLI-18: only the move that wins asks, so a game that was already won when the page opened pays nothing.
+  const collect = async (gameId: string) => {
+    let says: string;
+    try {
+      const { goldWon, items } = await winSolitaire(gameId);
+      onItems(items);
+      says = `+${peachies(goldWon)}.`;
+    } catch (e) {
+      // `fetch` throws a TypeError when it can't reach the server.
+      says = e instanceof TypeError || e instanceof OfflineModeError ? NOT_PAID.offline : NOT_PAID.refused;
+    }
+    if (alive.current && gameNow.current?.id === gameId) setPrize(says);
   };
 
   useEffect(() => {
@@ -218,6 +241,7 @@ export default function SolitaireScreen({ farmer }: { farmer: string }) {
     else window.clearTimeout(timer);
     if (!deck || !alive.current) return;
     keep({ id: crypto.randomUUID(), deck, moves: [] });
+    setPrize(null);
     setPicked(null);
     setLine(null);
     setBusy(false);
@@ -472,7 +496,7 @@ export default function SolitaireScreen({ farmer }: { farmer: string }) {
         </ul>
         </>,
       )}
-      {says(won ? "You won!" : finishing ? "Every card is face up. You've won!" : line)}
+      {says(won ? `You won!${prize ? ` ${prize}` : ""}` : finishing ? "Every card is face up. You've won!" : line)}
       {won ? (
         startButton("Play again")
       ) : (

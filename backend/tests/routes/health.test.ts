@@ -62,6 +62,7 @@ describe("BE-13: test database", () => {
       "skills", // docs/design/skills.md
       "smelters", // docs/design/smelters.md
       "solitaire_games", // docs/design/casino.md
+      "solitaire_wins", // docs/ux/solitaire.md
       "stages", // docs/design/stages.md
       "tool_picks", // docs/design/skills.md
       "tools", // docs/design/skills.md

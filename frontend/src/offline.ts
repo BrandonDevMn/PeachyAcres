@@ -3,7 +3,7 @@ import { readPhone, writePhone } from "./phoneStore";
 
 // Offline mode, docs/ux/offline.md (OFF): what works with no connection, and who it's for.
 
-/** OFF-1: the places that ask the server nothing, in their tiles' order. */
+/** OFF-1: the places that work without the server (Solitaire only tells it of a win, SOLI-18), in their tiles' order. */
 export const OFFLINE_PLACES = ["solitaire", "dice", "life-counter", "library"] as const satisfies readonly Page[];
 export type OfflinePlace = (typeof OFFLINE_PLACES)[number] | "library-topic";
 

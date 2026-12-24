@@ -734,14 +734,14 @@ function Game() {
           scrollKey: `offline-${alone}`,
         }
       : undefined);
-  /** The places that ask the server nothing (OFF-1), online or not. */
+  /** The places that work without the server (OFF-1), online or not. */
   const phonePlace = (at: OfflinePlace, open: (next: "library-topic") => void) =>
     at === "dice" ? (
       <DiceScreen />
     ) : at === "life-counter" ? (
       <LifeCounterScreen />
     ) : at === "solitaire" ? (
-      <SolitaireScreen farmer={visitor!.userName} />
+      <SolitaireScreen farmer={visitor!.userName} onItems={showItems} />
     ) : at === "library" ? (
       <LibraryScreen
         onOpen={(b) => {

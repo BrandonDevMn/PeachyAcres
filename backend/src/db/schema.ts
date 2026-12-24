@@ -575,3 +575,11 @@ export const fishCatches = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.farmId, t.itemId] })],
 );
+
+// The last solitaire game each farm was paid for, docs/ux/solitaire.md SOLI-19 (migrations/0038_solitaire_wins.sql).
+export const solitaireWins = sqliteTable("solitaire_wins", {
+  farmId: text("farm_id")
+    .primaryKey()
+    .references(() => farms.id),
+  gameId: text("game_id").notNull(),
+});

@@ -558,12 +558,13 @@ export const BOOKS: readonly Book[] = [
   {
     id: "solitaire",
     title: "Solitaire",
-    about: "A card game on your phone, free and just for fun",
+    about: "A free card game that pays a little when you win",
     icon: menuIcon("solitaire"),
     sections: [
       {
         lines: [
-          "It's in The Crossroads, under Miscellaneous. A game costs nothing and a win pays nothing.",
+          `It's in The Crossroads, under Miscellaneous. A game costs nothing, and every win pays ${peachies(balance.solitaire.winGold)}.`,
+          "A win only pays with the internet: without it, or in Offline mode, you play just for fun.",
           "Build columns down in turns of red and black, and each suit up from ace to king. Only a king can fill an empty column.",
           "The deck turns one card at a time, as often as you like, and you can undo as far back as you like.",
           "Drag a card where it goes, or tap it and then tap the place. Tap it twice to send it to its suit's pile.",
