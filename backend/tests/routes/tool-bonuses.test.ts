@@ -92,9 +92,9 @@ describe("COMBAT-5, COMBAT-6, COMBAT-11: the Sword", () => {
   });
 
   it("COMBAT-13: a Sword's bonus and the Combat level help it hit", async () => {
-    // Combat level 1 against a level 1 monster: 51 with a Wooden Sword, 60 with a Necronium one.
+    // Combat level 1 against a level 1 monster: 51 with a Wooden Sword, 96 with a Necronium one.
     const at = async (sword: string, roll: number) => (await fight({ [sword]: 1 }, "attack", roll - 1, 0, 1, 99)).events[0].type;
-    expect([await at("sword", 51), await at("sword", 52), await at("necronium-sword", 60), await at("necronium-sword", 61)]).toEqual(["you_hit", "you_miss", "you_hit", "you_miss"]);
+    expect([await at("sword", 51), await at("sword", 52), await at("necronium-sword", 96), await at("necronium-sword", 97)]).toEqual(["you_hit", "you_miss", "you_hit", "you_miss"]);
   });
 
   it("COMBAT-6, SKILL-10: Run always works, with any Sword or none", async () => {

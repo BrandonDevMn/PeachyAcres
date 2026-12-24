@@ -36,8 +36,10 @@ Both sides work the same way, with a weapon or a move, so a player could one day
   Combat level; a monster's are its offense and defense.
 - **COMBAT-14** A hit does the weapon's or move's damage die + its damage bonus − the target's armor, and never less than
   `balance.combat.leastDamage`. A miss does nothing.
-- **COMBAT-11** A Sword of any tier rolls a d`swordDie`. Each tier has its own `balance.combat.attackBonus` and `damageBonus`: two
-  numbers that match for now and can change apart (the user). A turn uses the Sword in use (SKILL-13); switching is free and
+- **COMBAT-11** A Sword of any tier rolls a d`swordDie`. Each tier has its own `balance.combat.attackBonus` and `damageBonus`,
+  which change apart.
+  *Why the attack bonus grows like a tool's (SKILL-10):* a tier wins back what ten levels of defense take (the user, 2026-12-23).
+  A turn uses the Sword in use (SKILL-13); switching is free and
   uses no turn.
 - **COMBAT-16** Armor takes `balance.combat.armor` off each hit, by its tier. It's worn and picked like a tool (SKILL-10, SKILL-13), and
   wears 1 use for each hit taken, none for a miss. No shop has it: every tier is made at the workbench (CRAFT-3).

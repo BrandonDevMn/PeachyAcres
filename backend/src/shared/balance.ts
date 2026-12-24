@@ -382,8 +382,9 @@ export const balance = {
     initiativeDie: 20,
     /** A Sword's damage die, any tier. */
     swordDie: 6,
-    /** Added to the Sword's chance to hit, in points, and to its damage: separate numbers that match for now. */
-    attackBonus: { wooden: 0, stone: 1, copper: 2, iron: 3, gold: 4, diamond: 5, darksteel: 6, mythreal: 7, adamantine: 8, necronium: 9 },
+    /** Added to the Sword's chance to hit, in points: 5 a tier, as the other tools add to theirs. The user's (2026-12-23). */
+    attackBonus: { wooden: 0, stone: 5, copper: 10, iron: 15, gold: 20, diamond: 25, darksteel: 30, mythreal: 35, adamantine: 40, necronium: 45 },
+    /** Added to its damage. The user's (2026-12-23). */
     damageBonus: { wooden: 0, stone: 1, copper: 2, iron: 3, gold: 4, diamond: 5, darksteel: 6, mythreal: 7, adamantine: 8, necronium: 9 },
     /** COMBAT-16: what armor takes off every hit. */
     armor: { wooden: 1, stone: 2, copper: 3, iron: 4, gold: 5, diamond: 6, darksteel: 7, mythreal: 8, adamantine: 9, necronium: 10 },
