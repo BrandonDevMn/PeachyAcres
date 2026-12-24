@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-23 (after change 142). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-23 (after change 143). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -149,14 +149,17 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   user chose it over needing Seymour's Diamond Monocle. The user's picture is in. Shelf Help's one-item recipes read right.
 - Change 142 shipped: the Aquarium page follows the user's mockup: a curved page top with a badge (SHELL-21), a progress bar, pill
   buttons, a painted tank with rising bubbles, and full screen (AQUAUI-2, AQUAUI-8, AQUAUI-9). No API or migration change.
+- Change 143 shipped: the Aquarium page never scrolls, and its tank fills the room above the bar (SHELL-22); the badge is gone from its curved top (SHELL-21). No API or migration change. The user
+  saw the blurred band behind the clock (SHELL-16) as in the way, then said to ignore it for now: Claude suggested plain terracotta.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
-- **From change 142**: a screenshot of the Aquarium page and of full screen (is anything under the clock in the way?). If the look feels right:
-  the curved top on every page with a banner (check no badge covers a face), then pill buttons and progress bars, a few screens at a
+- **From change 143**: does the Aquarium page stay still when dragged, and is the gap above the bar right?
+- **From change 142**: a screenshot of full screen (is anything under the clock in the way?). If the look feels right:
+  the curved top on every page with a banner, then pill buttons and progress bars, a few screens at a
   time. Unanswered: should the ⓘ button in the mockup come back, opening the page's book?
 - **From change 141**: a screenshot of the workbench's Diamond section.
 - **From change 139**: a screenshot of the aquarium with a few fish, and of Walter's Buy tab. On the phone only: ten fish swim smoothly

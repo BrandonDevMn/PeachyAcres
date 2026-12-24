@@ -226,7 +226,13 @@ describe("AQUA-1, AQUAUI-1: Walter's aquarium", () => {
     await openPlace("Aquarium");
     expect(await screen.findByText("0 of 10 fish · No fish in your Bag")).toBeInTheDocument(); // AQUAUI-2
     expect(screen.getByTestId("location-banner").querySelector("img")).toHaveAttribute("src", "/farm/aquarium-banner.webp");
-    expect(screen.getByTestId("page-curve").querySelector("img")).toHaveAttribute("src", "/icons/menu-aquarium.png"); // SHELL-21
+    expect(screen.getByTestId("page-curve")).toBeInTheDocument(); // SHELL-21
+    // SHELL-22: the page never scrolls, and the tank takes the room that's left; the next page scrolls again.
+    const main = () => screen.getByTestId("page-header").parentElement!;
+    expect(main().className).toContain("overflow-hidden");
+    for (let el = screen.getByTestId("tank").parentElement!; el !== main(); el = el.parentElement!) expect(el.className).toMatch(/(^| )flex-1( |$)/); // all the way down
+    await openPlace("Nailed It, Carpenter");
+    expect(main().className).not.toContain("overflow-hidden");
   });
 });
 

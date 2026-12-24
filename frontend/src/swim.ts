@@ -34,8 +34,11 @@ const BOB = 3;
 export const MARGIN = (FISH_SIZE * 1.1) / 2 + BOB + 4;
 
 const between = (random: () => number, from: number, to: number) => from + random() * (to - from);
-/** The part of a tank's picture that's water: below it is sand (AQUAUI-3). */
-export const WATER = 0.92;
+/** The part of a tank's picture that's sand, at the bottom (AQUAUI-3). */
+const SAND = 0.08;
+/** The water in a box whose picture covers it from the bottom up. `shape` is the picture's width over its height: in a wide box
+ *  the picture is taller than the box, and its sand with it. */
+export const waterIn = ({ width, height }: Tank, shape: number): Tank => ({ width, height: height - SAND * Math.max(height, width / shape) });
 /** Keeps it inside. One swimming in from outside may stay as far out as it was, never further. */
 const inside = (now: number, was: number, size: number) => Math.min(Math.max(now, Math.min(MARGIN, was)), Math.max(size - MARGIN, was));
 

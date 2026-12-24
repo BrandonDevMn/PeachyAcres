@@ -13,7 +13,7 @@ import { FARM_BANNERS, AQUARIUM_PICTURES, PRELOAD_IMAGES } from "../src/icons";
 import { HeroBanner } from "../src/components/Hero";
 import { existsSync, statSync } from "node:fs";
 import path from "node:path";
-import { MARGIN, WATER, type Swimmer, drawn, resting, startSwimming, swim } from "../src/swim";
+import { MARGIN, type Swimmer, drawn, resting, startSwimming, swim, waterIn } from "../src/swim";
 
 // Covers docs/ux/aquarium.md, and docs/design/aquarium.md as the page shows it.
 
@@ -210,7 +210,10 @@ describe("AQUAUI-3: swimming", () => {
   it("stays above the sand", async () => {
     setup({ fish: fishOf("trout", "trout", "trout", "trout", "trout") });
     await screen.findByText(/5 of 10 fish/);
-    for (const p of pictures()) expect(parseFloat(/, ([\d.]+)px/.exec(p.style.transform)![1]!) + 64).toBeLessThan(430 * WATER);
+    for (const p of pictures()) expect(parseFloat(/, ([\d.]+)px/.exec(p.style.transform)![1]!) + 64).toBeLessThan(waterIn({ width: 360, height: 430 }, 0.872).height);
+    // A picture as tall as the box, and one that is taller because the box is wide.
+    expect(waterIn({ width: 100, height: 400 }, 0.5).height).toBe(368);
+    expect(waterIn({ width: 400, height: 200 }, 0.5).height).toBe(136);
   });
 
   it("each at its own speed and depth", () => {
@@ -282,10 +285,10 @@ describe("AQUAUI-9: full screen", () => {
   });
 });
 
-describe("SHELL-21: the curved page top", () => {
-  it("only with a badge, which shows the page's tile picture", () => {
-    const { rerender } = render(<HeroBanner src={FARM_BANNERS.aquarium} alt="" badge="/icons/menu-aquarium.png" />);
-    expect(screen.getByTestId("page-curve").querySelector("img")).toHaveAttribute("src", "/icons/menu-aquarium.png");
+describe("SHELL-21: the page curves up over its picture", () => {
+  it("only when asked to", () => {
+    const { rerender } = render(<HeroBanner src={FARM_BANNERS.aquarium} alt="" curved />);
+    expect(screen.getByTestId("page-curve")).toBeEmptyDOMElement();
     rerender(<HeroBanner src={FARM_BANNERS.kitchen} alt="" />);
     expect(screen.queryByTestId("page-curve")).toBeNull();
   });

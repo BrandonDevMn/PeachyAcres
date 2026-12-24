@@ -656,8 +656,9 @@ function Game() {
         name: config.name,
         bannerSrc: banner ?? (config.iconSrc || APP_ICON),
         bannerFit: banner ? "cover" : "contain",
-        badgeSrc: page === "aquarium" ? config.iconSrc : undefined, // SHELL-21
+        curved: page === "aquarium", // SHELL-21
         solidBar: page === "solitaire" || page === "hay-there",
+        still: page === "aquarium", // SHELL-22
         bannerAlt: banner ? "" : config.name,
         player,
         gold,
@@ -712,7 +713,7 @@ function Game() {
           </button>
         </section>
       )}
-      <div key={screenKey} data-testid="screen" className={motionRef.current.cls}>
+      <div key={screenKey} data-testid="screen" className={`${motionRef.current.cls}${menu?.still ? " flex min-h-0 flex-1 flex-col" : ""}`}>
       {status === "outdated" ? (
         <section className="flex flex-col items-center gap-4 pt-8 text-center">
           <h2 className="text-2xl font-bold">A new version of Peachy Acres is ready.</h2>
@@ -788,7 +789,7 @@ function Game() {
           {STATUS_TEXT.closed}
         </p>
       ) : (
-        <section className="flex flex-col gap-3">
+        <section className={`flex flex-col gap-3${menu?.still ? " min-h-0 flex-1" : ""}`}>
           {page === "sleep" && morning ? (
             <Morning date={morning} onStart={() => jump("empty-launcher")} />
           ) : page === "sleep" ? (

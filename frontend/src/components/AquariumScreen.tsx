@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { addFish, getAquarium, getInventory, removeFish } from "../api";
 import { AQUARIUM_PICTURES, itemIcon } from "../icons";
 import { known, remember } from "../known";
-import { FISH_SIZE, type Swimmer, WATER, drawn, resting, startSwimming, swim } from "../swim";
+import { FISH_SIZE, type Swimmer, drawn, resting, startSwimming, swim, waterIn } from "../swim";
 import Sheet, { sheetBody, sheetList } from "./Sheet";
 import type { Toast } from "./Toasts";
 
@@ -122,7 +122,7 @@ export default function AquariumScreen({
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex flex-col items-center gap-1.5">
         <p id="tank-count" className="text-center font-semibold tabular-nums text-bark/80">
           {fish.length} of {capacity} fish{cantAdd && ` · ${cantAdd}`}
@@ -139,7 +139,7 @@ export default function AquariumScreen({
           <span aria-hidden="true" className="text-xl leading-none">−</span> Remove fish
         </button>
       </div>
-      <div className="relative">
+      <div className="relative min-h-40 flex-1">
         <Tank fish={fish} random={random} paused={full} />
         <button type="button" aria-label="Full screen" onClick={() => setFull(true)} className={`${round} absolute bottom-3 right-3`}>
           <Glyph d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" />
@@ -209,7 +209,7 @@ function Tank({ fish, random, paused = false, full = false }: { fish: readonly A
   const still = calm();
 
   /** The water in the box as it is now; a browser that hasn't laid it out yet gets a phone's. */
-  const size = () => ({ width: box.current?.clientWidth || 360, height: (box.current?.clientHeight || 430) * WATER });
+  const size = () => waterIn({ width: box.current?.clientWidth || 360, height: box.current?.clientHeight || 430 }, full ? 832 / 1827 : 1145 / 1313);
   const draw = () => {
     for (const [id, swimmer] of swimmers.current ?? []) {
       const picture = pictures.current.get(id);
@@ -248,9 +248,9 @@ function Tank({ fish, random, paused = false, full = false }: { fish: readonly A
       role="img"
       aria-label={inIt.length ? `Your aquarium, with ${inIt.join(", ")}` : "Your aquarium, empty"}
       data-testid="tank"
-      className={`tank relative w-full overflow-hidden bg-sky-500 ${full ? "h-full" : "aspect-[7/8] rounded-3xl shadow-md ring-2 ring-white/80"}`}
+      className={`tank relative w-full overflow-hidden bg-sky-500 h-full ${full ? "" : "rounded-3xl shadow-md ring-2 ring-white/80"}`}
     >
-      <img src={full ? AQUARIUM_PICTURES.tall : AQUARIUM_PICTURES.tank} alt="" decoding="sync" className="absolute inset-0 h-full w-full object-cover" />
+      <img src={full ? AQUARIUM_PICTURES.tall : AQUARIUM_PICTURES.tank} alt="" decoding="sync" className="absolute inset-0 h-full w-full object-cover object-bottom" />
       {!still &&
         !paused &&
         BUBBLES.map(({ left, size: across, sway, seconds, wait }) => (

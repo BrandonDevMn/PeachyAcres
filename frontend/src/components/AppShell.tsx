@@ -39,10 +39,12 @@ export interface MenuBar {
   bannerAlt?: string;
   /** Scene art fills the banner; existing icon art is centred until that place has a scene. */
   bannerFit?: "cover" | "contain";
-  /** SHELL-21: the page curves up over its picture, into a badge with this one. */
-  badgeSrc?: string;
+  /** SHELL-21: the page curves up over its picture. */
+  curved?: boolean;
   /** SHELL-4: the page stops above the bar, for games played low on the screen. */
   solidBar?: boolean;
+  /** SHELL-22: the page fills the screen and never scrolls; what's in it takes the room there is. */
+  still?: boolean;
   player: {
     stats?: PlayerStats;
     date?: GameDate;
@@ -199,11 +201,11 @@ export default function AppShell({
   );
 
   const pageHeader = menu && (
-    <header data-testid="page-header" className={`relative flex flex-col pb-3 ${hero ? "gap-1" : "gap-3"}`}>
+    <header data-testid="page-header" className={`relative flex shrink-0 flex-col pb-3 ${hero ? "gap-1" : "gap-3"}`}>
       {hero && (
         <>
           <div ref={heroRef} className="-mx-3">
-            <HeroBanner src={menu.bannerSrc!} alt={menu.bannerAlt ?? menu.name} badge={menu.badgeSrc} />
+            <HeroBanner src={menu.bannerSrc!} alt={menu.bannerAlt ?? menu.name} curved={menu.curved} />
           </div>
         </>
       )}
@@ -226,6 +228,10 @@ export default function AppShell({
   // SHELL-4: the last thing on a page can scroll clear of the bar: its height, the button standing up out of it, and 20 points.
   const clearOfBar = "pb-[calc(max(0.5rem,env(safe-area-inset-bottom))+5.25rem)]";
 
+  // SHELL-22: nothing to scroll or bounce. A window too short for even the smallest tank still scrolls.
+  const still = !!menu?.still;
+  const scrolling = still ? "flex touch-manipulation flex-col overflow-hidden [@media(max-height:520px)]:overflow-y-auto" : "overflow-x-hidden overflow-y-auto";
+
   // The shell is pinned to the web view's edges and never given its own height (docs/tech/frontend.md FE-8).
   return (
     <div className="fixed inset-0 mx-auto flex w-full max-w-[440px] flex-col bg-cream text-bark shadow-xl">
@@ -247,11 +253,11 @@ export default function AppShell({
         <div className="relative flex min-h-0 flex-1 flex-col">
           {/* SHELL-16: what shows above the picture when iOS bounces the page at its top. Behind the page, since iOS draws
               nothing placed above a scroller's start. */}
-          {hero && <div ref={behindRef} data-testid="behind-picture" aria-hidden="true" className="absolute inset-x-0 top-0 h-36 bg-peach-600" />}
+          {hero && !still && <div ref={behindRef} data-testid="behind-picture" aria-hidden="true" className="absolute inset-x-0 top-0 h-36 bg-peach-600" />}
           <main
             ref={mainRef}
             onScroll={onScroll}
-            className={`relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-3 ${hero ? "pt-0" : ""} ${!menu ? "pb-[calc(env(safe-area-inset-bottom)+1rem)]" : solidBar ? "pb-6" : clearOfBar}`}
+            className={`relative min-h-0 flex-1 ${scrolling} overscroll-contain p-3 ${hero ? "pt-0" : ""} ${!menu ? "pb-[calc(env(safe-area-inset-bottom)+1rem)]" : solidBar ? "pb-6" : clearOfBar}`}
           >
             {pageHeader}
             {children}
