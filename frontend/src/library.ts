@@ -565,6 +565,7 @@ export const BOOKS: readonly Book[] = [
         lines: [
           `It's in The Crossroads, under Miscellaneous. A game costs nothing, and every win pays ${peachies(balance.solitaire.winGold)}.`,
           "A win only pays with the internet: without it, or in Offline mode, you play just for fun.",
+          "Each suit has its animal: dogs for hearts, hens for diamonds, pigs for clubs and cows for spades.",
           "Build columns down in turns of red and black, and each suit up from ace to king. Only a king can fill an empty column.",
           "The deck turns one card at a time, as often as you like, and you can undo as far back as you like.",
           "Drag a card where it goes, or tap it and then tap the place. Tap it twice to send it to its suit's pile.",

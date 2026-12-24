@@ -1,7 +1,7 @@
 import { type Rarity, RARITIES } from "@shared/fish";
 import { type ItemId, itemName } from "@shared/items";
 import type { CSSProperties } from "react";
-import { itemIcon, menuIcon } from "../icons";
+import { CARD_BACK, itemIcon } from "../icons";
 import { RARITY_COLOR, RARITY_NAME, withA } from "../rarity";
 
 /** A catch, face down until it's flipped. The fish is in the Bag already. */
@@ -28,11 +28,11 @@ export default function CatchCard({ caught, onFlip }: { caught: Catch; onFlip: (
         onClick={onFlip}
         disabled={flipped}
         aria-label={flipped ? `${itemName(fish)}, ${RARITY_NAME[rarity]}` : `Flip over ${withA(RARITY_NAME[rarity])} catch`}
-        className={`catch-card relative h-28 w-22 shrink-0 rounded-xl ${flipped ? "catch-flipped" : "catch-waiting"}`}
+        className={`catch-card relative h-28 w-[84px] shrink-0 rounded-xl ${flipped ? "catch-flipped" : "catch-waiting"}`}
       >
         <span className="catch-turn absolute inset-0">
           <span className={`${face} bg-peach-100`}>
-            <img src={menuIcon("fishing")} alt="" width={48} height={48} className="h-12 w-12 rounded-lg" />
+            <img src={CARD_BACK} alt="" draggable={false} className="h-full w-full rounded-lg object-cover" />
           </span>
           {/* Only once it's flipped, so nothing gives the fish away early. */}
           <span className={`${face} catch-front bg-card`}>{flipped && <img src={itemIcon(fish)} alt="" width={72} height={72} className="h-18 w-18 [image-rendering:pixelated]" />}</span>

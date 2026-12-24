@@ -9,6 +9,7 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type ActResult, fishingAt } from "../src/activities";
 import ActivityScreen, { AUTO_FLIP_MS, AUTO_GAP_MS, MOTION_MS } from "../src/components/ActivityScreen";
+import { CARD_BACK } from "../src/icons";
 import { BOOKS } from "../src/library";
 import { RARITY_COLOR, RARITY_NAME, oddsText } from "../src/rarity";
 
@@ -58,6 +59,7 @@ describe("FISHUI-2, FISHUI-3, FISHUI-5: a catch lies face down until it's tapped
     pond([["aurora-ray", "mythic"]]);
     await castOnce();
     expect(card()).toHaveAttribute("data-flipped", "false");
+    expect(card().querySelector("img")).toHaveAttribute("src", CARD_BACK); // CARDS-3
     expect(card()).toHaveTextContent("MythicSomething's on the line! Tap to see it.");
     expect(card().style.getPropertyValue("--rarity")).toBe(RARITY_COLOR.mythic);
     expect(document.body.innerHTML).not.toMatch(/aurora/i);

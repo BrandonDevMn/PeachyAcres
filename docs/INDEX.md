@@ -61,6 +61,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/bonfire.md](ux/bonfire.md) | FIREUI | The Bonfire page: the fire, how it moves, full screen |
 | [ux/calendar.md](ux/calendar.md) | CAL | The Calendar page: this season's days, ripe crops, job deadlines, the season change |
 | [ux/solitaire.md](ux/solitaire.md) | SOLI | Solitaire: the card game on the phone, its table, deals that can be won, hints |
+| [ux/cards.md](ux/cards.md) | CARDS | The playing cards of Solitaire and Blackjack: suits and their animals, their shape, the paintings |
 | [ux/offline.md](ux/offline.md) | OFF | What works with no connection, and the Offline mode switch |
 | [ux/misc.md](ux/misc.md) | MISC | Dice and the Life Counter (on the phone only), the Updater, keeping the screen awake, sounds and music, and Beta features |
 | [ux/mail.md](ux/mail.md) | MAILUI | The illustrated Mailbox page and individual letters |

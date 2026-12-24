@@ -14,11 +14,12 @@ request, the user gets the art made and sends a zip, and Claude imports it.
 | `frontend/art/banners/<id>.png` | Source art for the You section's, the farm's, the town's and the Miscellaneous pages' location banners (3:1); the town's are `town-<person>` |
 | `frontend/public/farm/`, `public/town/` | The banners the game serves, written by `make-banners.py` |
 | `frontend/art/farm-menu-source.png` | The launcher button's four tiles; `make-banners.py` writes `public/farm/farm-menu.webp`, larger than an icon so it stays sharp |
-| `frontend/art/games/<id>.png` | The casino games' own pictures (a card back, a backdrop), any size; copied as they are to `frontend/public/games/` and listed in `GAME_PICTURES` |
+| `frontend/art/games/<id>.png` | The casino games' own pictures (a backdrop), any size; copied as they are to `frontend/public/games/` and listed in `GAME_PICTURES` |
 | `frontend/art/aquarium/<id>.png` | The aquarium's tank, its full-screen one and the bubble; `make-aquarium.py` writes `public/aquarium/`, listed in `AQUARIUM_PICTURES` |
 | `frontend/art/bonfire/<id>.png` | The bonfire's clearing, its full-screen one and four flames on black in one picture; `make-bonfire.py` writes `public/bonfire/`, listed in `BONFIRE_PICTURES` |
 | `frontend/art/dice/<id>.png` | The Dice page's eight dice on one sheet, and the parchment, both on magenta; `make-dice.py` writes `public/dice/`, listed as `diePicture` and `PARCHMENT_PICTURE` |
-| `frontend/art/solitaire/<id>.png` | Solitaire's table, and one sheet with the lantern, the cat and three buttons, on magenta; `make-solitaire.py` writes `public/solitaire/`, listed in `SOLITAIRE_PICTURES` |
+| `frontend/art/solitaire/<id>.png` | Solitaire's table (only its felt is shown), and one sheet with the lantern, the cat and three buttons, on magenta; `make-solitaire.py` writes `public/solitaire/`, listed in `SOLITAIRE_PICTURES` |
+| `frontend/art/cards/<id>.png` | The playing cards: four suits in black on white, aces and face cards on magenta, the back; `make-cards.py` writes `public/cards/`, listed in `CARD_PICTURES` |
 | `docs/art/brief.md` | The brief for an artist: sheet sizes, style, colours (send it with requests) |
 | `docs/art/sheets/` | Template and current sheets for each art batch |
 | `docs/art/reference/` | Reference pictures from earlier requests (style, comparisons) |

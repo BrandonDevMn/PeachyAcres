@@ -11,10 +11,11 @@ A card game that has nothing to do with the farm, like [Dice](misc.md).
   works with no connection (OFF-1). The server hears only of a win (SOLI-17). The old endpoints: [backend.md](../tech/backend.md), Gotchas.
 - **SOLI-2** The page has its name but no picture above it, only the solid strip behind the clock.
   *Why:* the table needs the room. It's the only page like that; the others stay alike (the user's choice, 2026-12-24).
-- **SOLI-3** The page stays still, and the table fills the room between the name and the buttons: the wood frame stretches between its
-  leafy corners, and every card sits on the green, clear of the wood. Overlapped cards show a strip 28 points tall with their rank and suit, under the 44 points of FE-11; a wrong tap
-  can be undone. A column that wouldn't fit gets narrower strips, down to 18 points, then its face-down cards give way too. Only the
-  smallest phones go under that.
+- **SOLI-3** The page stays still. The felt runs from one edge of the screen to the other, with no frame, and fills the room between the name
+  and the buttons. The seven columns share its width, 6 points in from the edges and 3 apart: on an iPhone 16e a card is 51 by 72 points
+  ([CARDS-2](cards.md)). Overlapped cards show a strip 28 points tall with their rank and suit, under the 44 points of FE-11; a wrong tap can
+  be undone. In a column that wouldn't fit, strips narrow to 24 points, then its face-down cards give way. Only the smallest phones go under that.
+  *Why no frame:* the wood took the width the cards need (the user's choice, 2026-12-24).
 - **SOLI-4** The lantern and the cat are painted on the felt, behind the cards: a long column covers them, and no card gives way to them.
 - **SOLI-5** Undo, Hint and New game are three buttons with a picture over the word, like the dice (MISC-2). New game asks first ("Start a
   new game? This one ends."), unless no move has been made.
@@ -51,7 +52,7 @@ Code: `backend/src/routes/solitaire.ts` · Numbers: `balance.solitaire`
 - **SOLI-11** Solitaire's top row, left to right: the four piles (an "A" where one is free), the last three
   drawn cards fanned out with only the top one playable, and the deck in the right corner under the
   thumb. The columns run from 1 card on the left to 7 on the right. Face-down cards show the user's
-  peach card back (`/games/card-back.png`).
+  peach card back ([CARDS-3](cards.md)).
 - **SOLI-12** Every game dealt can be won. Before the cards are out, the phone shuffles fairly and looks
   for one way to win, playing by the same rules; a shuffle it finds none for within `SEARCH_LIMIT`
   positions is thrown away and it shuffles again (`src/solitaireDeal.ts`). Leaving while it looks stops it. Being winnable doesn't make a game easy, and a wrong move can still lose it.
@@ -69,10 +70,12 @@ Code: `backend/src/routes/solitaire.ts` · Numbers: `balance.solitaire`
   ("Move the 7 of spades onto the 8 of hearts."). It never moves a card. When it finds no way: "I can't find a way to win from here. Undo
   a few moves and ask again." Following hints one after another wins the game.
   *How:* it keeps the way it found, so the next hint continues it instead of starting again.
+- **SOLI-20** While a wrong drop slides back, the next tap or drag already counts.
 - **SOLI-16** (device) Dragging follows the finger, and the page never moves with it.
 
 ## Ideas / not now
 
+- The painted table's wood frame, whole or thinner at the sides: taken off for wider cards (2026-12-24). It's still in `art/solitaire/table.png`.
 - Cards gliding by themselves, a full-screen table, a timer, a move count and a score: not chosen (the user, 2026-12-22).
 - Turning three cards at a time, and only one undo: not chosen (the user, 2026-12-22).
 - Counting wins, or a streak: not chosen (the user, 2026-12-24).

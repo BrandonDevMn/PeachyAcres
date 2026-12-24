@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-24 (after change 158). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-24 (after change 160). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -187,12 +187,18 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   also makes goes and the night faster. Phone only, no server change.
 - Change 158 shipped: every Solitaire win pays 5 Peachies, with a connection only (SOLI-17 to SOLI-19; migration 0038, a new table only). The user chose no
   limit and no pay for offline wins, knowing the server believes the phone. A daily cap was offered.
+- Change 160 shipped: Solitaire and Blackjack have the user's farm cards (CARDS, `docs/ux/cards.md`): always 5 by 7, so never squeezed on an iPhone 16e, with
+  dogs for hearts, hens for diamonds, pigs for clubs and cows for spades. Solitaire's felt has no frame (SOLI-3), a tap counts while a wrong drop slides back
+  (SOLI-20), and a fishing catch has the cards' peach back (FISHUI-2). The user's 21 pictures are in. No API or migration change. The dogs' clothes are navy
+  and the cows' red, from before the user swapped them; new art for those six was offered, and for the New game, Solitaire and Blackjack icons.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
+- **From change 160**, on the iPhone 16e: screenshots of Solitaire some moves in and of a catch face down. On the phone only: dragging the wider cards feels good
+  (SOLI-16), a deck tap right after a quick flick of a card counts, and the catch turns over smoothly (FISHUI-8).
 - **From change 158**: a screenshot of a Solitaire win with a connection, and one in Offline mode.
 - **From change 157**: screenshots of Settings with the iPhone's Reduce Motion on and off (iOS Settings, Accessibility, Motion).
 - **From change 156**: screenshots of the Life Counter, and of both tables. On the phone only (MISC-28): two players tapping at once both count, a quick

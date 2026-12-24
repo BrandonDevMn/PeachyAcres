@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes Solitaire's pictures from the user's source art (docs/ux/art.md): the card table, the lantern and the cat, and the
+"""Writes Solitaire's pictures from the user's source art (docs/ux/art.md): the plain felt, the lantern and the cat, and the
 three buttons' pictures. All come on magenta.
 
 frontend/art/solitaire/*.png -> frontend/public/solitaire/*.webp
@@ -20,7 +20,8 @@ BUTTON = 160
 
 table = cut_out(ART / "table.png")
 table = table.crop(table.getbbox())
-table.save(OUT / "table.webp", "WEBP", quality=86, method=6)
+# SOLI-3: only the plain felt is shown: the middle of the table, clear of its wood and its corners' leaves.
+table.crop((215, 70, table.width - 215, table.height - 80)).convert("RGB").save(OUT / "felt.webp", "WEBP", quality=86, method=6)
 
 sheet = cut_out(ART / "sheet.png", holes=True)
 half, third = sheet.width // 2, sheet.width // 3

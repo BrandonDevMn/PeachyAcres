@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import SolitaireScreen, { NOT_PAID, HEN_STAYS_MS, LEAST_STEP, SLOW_DEAL_MS, hintWords, overlap, stepsFor } from "../src/components/SolitaireScreen";
-import { GAME_PICTURES, PRELOAD_IMAGES, SOLITAIRE_PICTURES } from "../src/icons";
+import { CARD_BACK, PRELOAD_IMAGES, SOLITAIRE_PICTURES } from "../src/icons";
 import { randomBelow } from "../src/random";
 import { type Game, type Move, type Table, deal, isAllUp, isWon, nextUp, play, rankOf, renameSavedGame, saveGame, savedGame, shuffled, suitOf, tableOf, taken } from "../src/solitaire";
 import * as deals from "../src/solitaireDeal";
@@ -279,19 +279,20 @@ describe("SOLI-17 to SOLI-19: what a win pays", () => {
 });
 
 describe("SOLI-2 to SOLI-4: the table", () => {
-  it("SOLI-3: strips are 28 points with room, then narrower, and never under 18 while the face-down cards can give way", () => {
-    expect(stepsFor(0, 1, 500)).toEqual({ down: 10, up: 28 });
-    expect(stepsFor(6, 13, 500)).toEqual({ down: 10, up: 28 });
-    const tight = stepsFor(6, 13, 400);
+  it("SOLI-3: strips are 28 points with room, then the face-down cards give way before a strip goes under 24", () => {
+    expect(stepsFor(0, 1, 500, 72)).toEqual({ down: 10, up: 28 });
+    expect(stepsFor(6, 13, 500, 72)).toEqual({ down: 10, up: 28 });
+    const tight = stepsFor(6, 13, 430, 72);
     expect(tight.down).toBe(10);
     expect(tight.up).toBeGreaterThan(LEAST_STEP);
     expect(tight.up).toBeLessThan(28);
-    expect(stepsFor(6, 13, 335)).toEqual({ down: 4, up: 18 });
-    expect(stepsFor(3, 5, Infinity)).toEqual({ down: 10, up: 28 });
-    for (let room = 240; room < 600; room += 7) {
-      const { down, up } = stepsFor(6, 13, room);
-      expect(6 * down + 12 * up + 72).toBeLessThanOrEqual(room); // always fits
-    }
+    expect(stepsFor(6, 13, 400, 72)).toEqual({ down: 4, up: 24 });
+    expect(stepsFor(3, 5, Infinity, 72)).toEqual({ down: 10, up: 28 });
+    for (const height of [58, 72, 84])
+      for (let room = 240; room < 600; room += 7) {
+        const { down, up } = stepsFor(6, 13, room, height);
+        expect(6 * down + 12 * up + height).toBeLessThanOrEqual(room + 1e-9); // always fits
+      }
   });
 
   it("SOLI-4: the lantern and the cat are behind the cards, and no tap meets them", () => {
@@ -378,7 +379,7 @@ describe("SOLI-5, SOLI-9: tapping, undo and New game", () => {
       expect(drawn.queryAllByRole("img")).toHaveLength(under);
       expect(drawn.getAllByRole("button")).toHaveLength(1);
     }
-    expect(screen.getAllByTestId("face-down")[0]!.querySelector("img")).toHaveAttribute("src", GAME_PICTURES.cardBack);
+    expect(screen.getAllByTestId("face-down")[0]!.querySelector("img")).toHaveAttribute("src", CARD_BACK);
   });
 
   it("SOLI-5: New game asks first, but not when nothing has been moved", async () => {
@@ -484,6 +485,20 @@ describe("SOLI-9: dragging", () => {
     expect(savedGame("Wren")!.moves).toEqual([]);
     fireEvent.click(button("Queen of hearts")); // and a tap still picks up
     expect(button("Queen of hearts")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("SOLI-20: while a wrong drop slides back, a tap or another drag already counts", () => {
+    table3();
+    dragTo(button("Queen of hearts"), 900, 900);
+    expect(button("Queen of hearts").style.transition).toContain("180ms"); // still on its way
+    fireEvent.click(button("Deck, 24 left"));
+    expect(button("Deck, 23 left")).toBeInTheDocument();
+    dragTo(button("Queen of hearts"), 900, 900);
+    dragTo(button("Jack of spades"), 25, 200);
+    expect(column(1)).toEqual(["Queen of hearts", "Jack of spades"]);
+    dragTo(button("Jack of spades"), 900, 900);
+    fireEvent.click(button("Undo"));
+    expect(column(1)).toEqual(["Queen of hearts"]);
   });
 
   it("the drawn card drags too; a second finger is ignored", async () => {

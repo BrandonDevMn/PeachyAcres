@@ -23,7 +23,7 @@ Blackjack and [Hay There](hay-there.md). Small stakes, quick plays.
 
 ## Blackjack
 
-- **CASINO-4** One 52-card deck, shuffled for each hand. You get two cards, the dealer two (one face
+- **CASINO-4** One 52-card deck ([the farm's cards](../ux/cards.md)), shuffled for each hand. You get two cards, the dealer two (one face
   down). 2 to 10 count their number, J, Q and K count 10, an ace 11 or 1.
 - **CASINO-5** Hit takes a card; over 21 is a bust and loses at once. Stand ends your turn. Reaching
   21 (from the deal or by hitting) stands at once. The dealer then shows the hidden card and draws

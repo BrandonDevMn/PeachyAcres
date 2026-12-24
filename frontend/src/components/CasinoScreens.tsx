@@ -9,8 +9,9 @@ import { withEnergy } from "../energy";
 import { itemIcon, menuIcon } from "../icons";
 import type { Page } from "../menus";
 import { calm } from "../motion";
-import { RANK_NAME, SUIT, SUIT_NAME } from "./cards";
+import { RANK_NAME, SUIT_NAME } from "./cards";
 import MenuItemRow from "./MenuItemRow";
+import { CardBack, CardFront } from "./PlayingCard";
 import type { Toast } from "./Toasts";
 import TownPage from "./TownPage";
 
@@ -140,31 +141,12 @@ export function SlotsScreen({ gold, stats, onItems, onStats, onToast, onOffline 
   );
 }
 
-/** A card drawn by the app: rank and suit on white, or the back while it's face down. */
-function CardFace({ card }: { card: Card | null }) {
-  if (!card)
-    return (
-      <li aria-label="Face-down card" className="flex h-20 w-14 items-center justify-center rounded-lg border-2 border-card bg-peach-600 shadow-sm">
-        <span aria-hidden="true" className="text-2xl text-card">
-          ✿
-        </span>
-      </li>
-    );
-  const red = card.suit === "hearts" || card.suit === "diamonds";
-  return (
-    <li
-      aria-label={`${RANK_NAME[card.rank]} of ${SUIT_NAME[card.suit]}`}
-      className={`flex h-20 w-14 flex-col items-center justify-center rounded-lg bg-white font-bold shadow-sm ring-1 ring-bark/15 ${red ? "text-red-700" : "text-bark"}`}
-    >
-      <span aria-hidden="true" className="text-lg leading-none">
-        {card.rank}
-      </span>
-      <span aria-hidden="true" className="text-2xl leading-none">
-        {SUIT[card.suit]}
-      </span>
-    </li>
-  );
-}
+/** A card of the dealer's or yours, or the back while it's face down. */
+const CardFace = ({ card }: { card: Card | null }) => (
+  <li aria-label={card ? `${RANK_NAME[card.rank]} of ${SUIT_NAME[card.suit]}` : "Face-down card"} className="w-[62px]">
+    {card ? <CardFront card={card} /> : <CardBack />}
+  </li>
+);
 
 function Row({ title, total, cards }: { title: string; total: number; cards: (Card | null)[] }) {
   return (

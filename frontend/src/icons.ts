@@ -268,7 +268,7 @@ export const TOWN_BANNERS = {
 } as const;
 
 /** The casino games' own pictures, docs/ux/art.md: neither icons nor scenes. */
-export const GAME_PICTURES = { cardBack: "/games/card-back.png", hayThere: "/games/hay-there-background.png" } as const;
+export const GAME_PICTURES = { hayThere: "/games/hay-there-background.png" } as const;
 
 /** The aquarium's tank, its full-screen one and a bubble (docs/ux/aquarium.md), written by scripts/make-aquarium.py. */
 export const AQUARIUM_PICTURES = { tank: "/aquarium/tank.webp", tall: "/aquarium/tank-tall.webp", bubble: "/aquarium/bubble.webp" } as const;
@@ -285,13 +285,22 @@ export const BONFIRE_PICTURES = {
 
 /** Solitaire's table, what's painted on it and its buttons (docs/ux/solitaire.md), written by scripts/make-solitaire.py. */
 export const SOLITAIRE_PICTURES = {
-  table: "/solitaire/table.webp",
+  felt: "/solitaire/felt.webp",
   lantern: "/solitaire/lantern.webp",
   cat: "/solitaire/cat.webp",
   undo: "/solitaire/undo.webp",
   hint: "/solitaire/hint.webp",
   newGame: "/solitaire/new-game.webp",
 } as const;
+
+/** The playing cards (docs/ux/cards.md), written by scripts/make-cards.py. */
+export const CARD_BACK = "/cards/back.webp";
+const CARD_ANIMALS = ["cow", "hen", "pig", "dog"] as const;
+const PAINTED_RANKS = ["ace", "jack", "queen", "king"] as const;
+export type CardAnimal = (typeof CARD_ANIMALS)[number];
+export const suitPicture = (animal: CardAnimal) => `/cards/suit-${animal}.webp`;
+export const cardPicture = (rank: (typeof PAINTED_RANKS)[number], animal: CardAnimal) => `/cards/${rank}-${animal}.webp`;
+export const CARD_PICTURES: readonly string[] = [CARD_BACK, ...CARD_ANIMALS.flatMap((a) => [suitPicture(a), ...PAINTED_RANKS.map((r) => cardPicture(r, a))])];
 
 /** The Dice page's dice and the parchment they land on (docs/ux/misc.md), written by scripts/make-dice.py. */
 export const diePicture = (sides: number) => `/dice/d${sides}.webp`;
@@ -301,7 +310,7 @@ export const PARCHMENT_PICTURE = "/dice/parchment.webp";
 export const FARM_MENU_PICTURE = "/farm/farm-menu.webp";
 
 /** Every picture the game loads up front (DS-6): the icons and the location banners. */
-export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...new Set(Object.values(FARM_BANNERS)), ...Object.values(TOWN_BANNERS), ...Object.values(GAME_PICTURES), ...Object.values(AQUARIUM_PICTURES), ...Object.values(BONFIRE_PICTURES), ...balance.misc.dice.map(diePicture), PARCHMENT_PICTURE, ...Object.values(SOLITAIRE_PICTURES), FARM_MENU_PICTURE];
+export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...new Set(Object.values(FARM_BANNERS)), ...Object.values(TOWN_BANNERS), ...Object.values(GAME_PICTURES), ...Object.values(AQUARIUM_PICTURES), ...Object.values(BONFIRE_PICTURES), ...balance.misc.dice.map(diePicture), PARCHMENT_PICTURE, ...Object.values(SOLITAIRE_PICTURES), ...CARD_PICTURES, FARM_MENU_PICTURE];
 
 /** What the places that work with no connection show (docs/ux/offline.md OFF-7): Shelf Help has every item's icon. */
 export const OFFLINE_PICTURES: readonly string[] = [
@@ -309,7 +318,7 @@ export const OFFLINE_PICTURES: readonly string[] = [
   FARM_BANNERS.dice,
   FARM_BANNERS["life-counter"],
   TOWN_BANNERS.library,
-  GAME_PICTURES.cardBack,
+  ...CARD_PICTURES,
   ...balance.misc.dice.map(diePicture),
   PARCHMENT_PICTURE,
   ...Object.values(SOLITAIRE_PICTURES),

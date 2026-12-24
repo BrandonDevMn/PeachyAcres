@@ -266,10 +266,40 @@ a:active {
 .catch-face { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .catch-front { transform: rotateY(180deg); }
 
-/* SOLI-3: the painted table. Its corners, leaves and all, keep their size; the plain wood and felt between them stretch. */
-.card-table {
-  border-image: url("/solitaire/table.webp") 205 fill / 70px / 0 stretch;
+/* CARDS-2: a playing card fills the width it's given and keeps its shape; all on it is a share of that width. */
+.playing-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
 }
+.playing-card-front {
+  container-type: inline-size;
+  overflow: hidden;
+  border: 1.5px solid #6b4a3a;
+  background: var(--color-card);
+}
+.playing-card-corner {
+  position: absolute;
+  top: 5cqw;
+  left: 6cqw;
+  right: 5cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 43cqw;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+}
+.playing-card-symbol { width: 34cqw; height: 34cqw; }
+.playing-card-suit { position: absolute; left: 23cqw; bottom: 8cqw; width: 54cqw; }
+.playing-card-painted { position: absolute; left: 6cqw; bottom: 0; width: 88cqw; }
+
+/* SOLI-3: the felt, from edge to edge. */
+.card-table { background: #0c4119 url("/solitaire/felt.webp") center / cover; }
 /* SOLI-13: the hen flapping while a deal is slow. */
 @keyframes hen-wing {
   0%, 49.9% { opacity: 1; }

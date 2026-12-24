@@ -6,8 +6,8 @@ Rule prefix: `FISHUI` · Code: `frontend/src/components/CatchCard.tsx`, `Activit
 The same screen as mining and foraging ([action-screens.md](action-screens.md)), made to feel like opening a pack of cards.
 
 - **FISHUI-1** There's no stage bar: the skill bar comes first. The chance card has no stage line either.
-- **FISHUI-2** A catch comes up in the message box (ACT-4), taller here and always the same height, as a card lying face down, glowing in its
-  rarity's color, wider the rarer it is. Beside it: the rarity's name and "Something's on the line! Tap to see it." Nothing
+- **FISHUI-2** A catch comes up in the message box (ACT-4), taller here and always the same height, as a card lying face down, with the playing
+  cards' peach back ([CARDS-3](cards.md)), edged and glowing in its rarity's color, the glow wider the rarer it is. Beside it: the rarity's name and "Something's on the line! Tap to see it." Nothing
   names or shows the fish yet, to VoiceOver either.
 - **FISHUI-3** A tap on the card, or on the action button, which says "See your catch" meanwhile, turns it over: the fish, its rarity, and the
   message ("Got one! You caught a Trout!"). The next cast can't start before that. The fish is already in the Bag, so leaving first
