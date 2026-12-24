@@ -82,6 +82,8 @@ export const MENU_ICONS = [
   "creamery",
   // docs/ux/aquarium.md.
   "aquarium",
+  // docs/ux/bonfire.md.
+  "bonfire",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 
@@ -238,6 +240,7 @@ export const FARM_BANNERS = {
   smelters: "/farm/smelters-banner.webp", // docs/ux/smelters.md
   creamery: "/farm/creamery-banner.webp", // docs/ux/creameries.md
   aquarium: "/farm/aquarium-banner.webp", // docs/ux/aquarium.md
+  bonfire: "/farm/bonfire-banner.webp", // docs/ux/bonfire.md
   // The You section (SHELL-14): Todos, the Bag, Profile and Relationships.
   "empty-launcher": "/farm/todos-banner.webp",
   inventory: "/farm/bag-banner.webp",
@@ -269,11 +272,21 @@ export const GAME_PICTURES = { cardBack: "/games/card-back.png", hayThere: "/gam
 /** The aquarium's tank, its full-screen one and a bubble (docs/ux/aquarium.md), written by scripts/make-aquarium.py. */
 export const AQUARIUM_PICTURES = { tank: "/aquarium/tank.webp", tall: "/aquarium/tank-tall.webp", bubble: "/aquarium/bubble.webp" } as const;
 
+/** The bonfire's clearing, its full-screen one and its four flames (docs/ux/bonfire.md), written by scripts/make-bonfire.py. */
+export const BONFIRE_PICTURES = {
+  scene: "/bonfire/scene.webp",
+  tall: "/bonfire/scene-tall.webp",
+  flame1: "/bonfire/flame-1.webp",
+  flame2: "/bonfire/flame-2.webp",
+  flame3: "/bonfire/flame-3.webp",
+  flame4: "/bonfire/flame-4.webp",
+} as const;
+
 /** The launcher button's four tiles (SHELL-14), written by scripts/make-banners.py: bigger than an icon, to stay sharp. */
 export const FARM_MENU_PICTURE = "/farm/farm-menu.webp";
 
 /** Every picture the game loads up front (DS-6): the icons and the location banners. */
-export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...new Set(Object.values(FARM_BANNERS)), ...Object.values(TOWN_BANNERS), ...Object.values(GAME_PICTURES), ...Object.values(AQUARIUM_PICTURES), FARM_MENU_PICTURE];
+export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...new Set(Object.values(FARM_BANNERS)), ...Object.values(TOWN_BANNERS), ...Object.values(GAME_PICTURES), ...Object.values(AQUARIUM_PICTURES), ...Object.values(BONFIRE_PICTURES), FARM_MENU_PICTURE];
 
 export function iconSrc(name: IconName): string {
   return `/icons/${name}.png`;

@@ -72,7 +72,8 @@ describe("LIB-3: the real numbers", () => {
     expect(text("monsters")).toContain("Armor takes damage off every hit: 1 for Wooden, up to 10 for Necronium.");
     expect(text("monsters")).toContain("Sasquatch: Big Swat (1 to 4 damage), Mega Hug (1 to 8 damage, recharges on a d6).");
     expect(text("tools")).toContain("Gold (made at your workbench): Blocks 5 damage a hit, lasts 300 uses");
-    expect(text("aquarium")).toContain("Walter builds you an aquarium for 20 Oak Wood, 20 Glass and 500 Peachies.");
+    expect(text("aquarium")).toContain("Walter builds you an aquarium for 5 Oak Wood, 5 Glass and 500 Peachies.");
+    expect(text("bonfire")).toContain("Walter builds you a bonfire for 25 Oak Wood and 25 Peachies."); // FIRE-1, FIRE-2
     expect(text("crafting")).toContain("Diamond: 1 Uncut Diamond");
     expect(text("aquarium")).toContain("It holds 10 fish"); // AQUA-2
     expect(text("smelters")).toContain("Glass: 1 Sand and 1 Coal");

@@ -16,6 +16,7 @@ request, the user gets the art made and sends a zip, and Claude imports it.
 | `frontend/art/farm-menu-source.png` | The launcher button's four tiles; `make-banners.py` writes `public/farm/farm-menu.webp`, larger than an icon so it stays sharp |
 | `frontend/art/games/<id>.png` | The casino games' own pictures (a card back, a backdrop), any size; copied as they are to `frontend/public/games/` and listed in `GAME_PICTURES` |
 | `frontend/art/aquarium/<id>.png` | The aquarium's tank, its full-screen one and the bubble; `make-aquarium.py` writes `public/aquarium/`, listed in `AQUARIUM_PICTURES` |
+| `frontend/art/bonfire/<id>.png` | The bonfire's clearing, its full-screen one and four flames on black in one picture; `make-bonfire.py` writes `public/bonfire/`, listed in `BONFIRE_PICTURES` |
 | `docs/art/brief.md` | The brief for an artist: sheet sizes, style, colours (send it with requests) |
 | `docs/art/sheets/` | Template and current sheets for each art batch |
 | `docs/art/reference/` | Reference pictures from earlier requests (style, comparisons) |
@@ -29,7 +30,8 @@ request, the user gets the art made and sends a zip, and Claude imports it.
    picture at a time, painted, not drawn with code. Say that each is a different picture, and ask for a zip with named files (2026-12-23). Asking for tiny sizes, few colours or a zip gets flat, simple shapes (seen
    2026-12-23).
 3. A new fish is a side view facing right, like the others: the aquarium flips it to swim left (AQUAUI-3).
-4. Until the art arrives, show what exists (item icons, plain tiles). Never fill the gap with
+4. Fire, and anything else that glows, goes on pure black, not magenta: its brightness becomes how solid it is, with no pink rim.
+5. Until the art arrives, show what exists (item icons, plain tiles). Never fill the gap with
    drawn art.
 
 ## Importing a zip

@@ -49,7 +49,8 @@ function server({ coops = [] as CoopView[], barns = 0, items = [] as { itemId: s
     if (url === "/api/v1/me/walter") return Response.json({ prices: [], stock: [] });
     if (url === "/api/v1/me/workbench") return Response.json({ built: true, cost: { "oak-wood": 25, stone: 25, gold: 25 }, recipes: [] });
     if (url === "/api/v1/me/kitchen") return Response.json({ built: true, cost: { "oak-wood": 50, stone: 50, gold: 50 }, recipes: [] });
-    if (url === "/api/v1/me/aquarium") return Response.json({ built: false, cost: { "oak-wood": 20, glass: 20, gold: 500 }, capacity: 10, fish: [] });
+    if (url === "/api/v1/me/aquarium") return Response.json({ built: false, cost: { "oak-wood": 5, glass: 5, gold: 500 }, capacity: 10, fish: [] });
+    if (url === "/api/v1/me/bonfire") return Response.json({ built: false, cost: { "oak-wood": 25, gold: 25 } });
     if (url === "/api/v1/me/smelters") return Response.json({ smelters: [], nextCost: { stone: 50, gold: 50 } });
     if (url === "/api/v1/me/creameries") return Response.json({ creameries: [], nextCost: { "oak-wood": 50, stone: 50, gold: 50 } });
     if (url === "/api/v1/me/dogs") return Response.json(fakeKennels([])); // docs/design/dogs.md

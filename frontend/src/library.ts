@@ -307,6 +307,20 @@ export const BOOKS: readonly Book[] = [
     ],
   },
   {
+    id: "bonfire",
+    title: "The bonfire",
+    about: "A fire to watch at night",
+    icon: menuIcon("bonfire"),
+    sections: [
+      {
+        lines: [
+          `Walter builds you a bonfire for ${costText(B.bonfire.cost)}. You only need one. Find it under Your farm.`,
+          "It's only to look at. It never goes out and needs no more wood. The button in its corner fills the whole screen with it.",
+        ],
+      },
+    ],
+  },
+  {
     id: "monsters",
     title: "Delving and monsters",
     about: "The dungeon, who's in it and how to win",
@@ -433,7 +447,7 @@ export const BOOKS: readonly Book[] = [
           "Seed You Later: Petunia Potts buys crops, sells seeds and has Watering cans.",
           "Bone to Pick: Marnie Trinkett buys monster keepsakes and has Swords.",
           "All Together Now: Bonnie Fyde runs the weekly town goal.",
-          "Nailed It: Walter Wall builds barns, coops, kennels, smelters, creameries, your workbench, your kitchen and your aquarium, buys wood and woodland finds, and has Axes.",
+          "Nailed It: Walter Wall builds barns, coops, kennels, smelters, creameries, your workbench, your kitchen, your aquarium and your bonfire, buys wood and woodland finds, and has Axes.",
           "The Moo-tique: Daisy Grazer sells animals, Feed and Milk pails, and buys milk, eggs, Mayonnaise and Cheese.",
           "The Lucky Peach: Lola Stakes runs the casino.",
           "Join the Club: Buddy Upp looks after the guilds.",

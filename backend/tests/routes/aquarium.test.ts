@@ -38,18 +38,18 @@ const remove = (cookie: string, itemId: unknown) => call(app, "POST", `${AQUARIU
 describe("AQUA-1: Walter builds one aquarium", () => {
   it("for Oak Wood, Glass and Peachies, once, whatever the taps", async () => {
     const { cookie, farmId } = await farmer({ "oak-wood": 50, glass: 45, gold: 1200 }, false);
-    expect(await json(await call(app, "GET", AQUARIUM, cookie))).toEqual({ built: false, cost: { "oak-wood": 20, glass: 20, gold: 500 }, capacity: 10, fish: [] });
+    expect(await json(await call(app, "GET", AQUARIUM, cookie))).toEqual({ built: false, cost: { "oak-wood": 5, glass: 5, gold: 500 }, capacity: 10, fish: [] });
     const answers = await Promise.all([0, 1].map(() => call(app, "POST", AQUARIUM, cookie)));
     expect(answers.map((r) => r.status).sort()).toEqual([201, 409]);
     expect((await json(answers.find((r) => r.status === 409)!)).error).toEqual({ code: "already_have", message: "You already have an aquarium." });
     expect(await json(answers.find((r) => r.status === 201)!)).toMatchObject({ built: true, fish: [] });
-    expect(await bag(farmId)).toEqual({ "oak-wood": 30, glass: 25, gold: 700 });
+    expect(await bag(farmId)).toEqual({ "oak-wood": 45, glass: 40, gold: 700 });
   });
 
   it("refusals: short, and no character", async () => {
-    const { cookie, farmId } = await farmer({ "oak-wood": 20, glass: 19, gold: 500 }, false);
+    const { cookie, farmId } = await farmer({ "oak-wood": 5, glass: 4, gold: 500 }, false);
     expect((await json(await call(app, "POST", AQUARIUM, cookie))).error).toEqual({ code: "not_enough", message: "You need 1 more Glass." });
-    expect(await bag(farmId)).toEqual({ "oak-wood": 20, glass: 19, gold: 500 });
+    expect(await bag(farmId)).toEqual({ "oak-wood": 5, glass: 4, gold: 500 });
     expect((await call(app, "POST", AQUARIUM, await signedInFarm())).status).toBe(404);
   });
 });

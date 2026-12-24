@@ -31,6 +31,7 @@ describe("BE-13: test database", () => {
       "auth_challenges",
       "battles", // docs/design/combat.md
       "blackjack_hands", // docs/design/casino.md
+      "bonfires", // docs/design/bonfire.md
       "characters",
       "chickens", // docs/design/animals.md
       "community_gifts", // docs/design/community.md

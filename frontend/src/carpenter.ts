@@ -28,8 +28,9 @@ export const WALTER_WALL: Merchant = {
 };
 /** After he builds a workbench: a plain fact too, until the user's words come. */
 export const WORKBENCH_BUILT = "Your workbench is ready. You'll find it at your farm.";
-/** After a kitchen and a smelter: the user asked Claude to pick these (2026-12-22). The creamery's and the aquarium's are the same plain fact. */
+/** After a kitchen and a smelter: the user asked Claude to pick these (2026-12-22). The creamery's, the aquarium's and the bonfire's are the same plain fact. */
 export const KITCHEN_BUILT = "Your kitchen is ready. You'll find it at your farm.";
 export const SMELTER_BUILT = "Your smelter is ready. You'll find it at your farm.";
 export const AQUARIUM_BUILT = "Your aquarium is ready. You'll find it at your farm.";
+export const BONFIRE_BUILT = "Your bonfire is ready. You'll find it at your farm.";
 export const CREAMERY_BUILT = "Your creamery is ready. You'll find it at your farm.";

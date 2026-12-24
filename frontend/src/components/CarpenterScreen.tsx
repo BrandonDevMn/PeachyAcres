@@ -1,9 +1,9 @@
 import { type InventoryItem, itemName } from "@shared/items";
 import type { BarnsResponse, CoopsResponse } from "@shared/types";
 import { useEffect, useState } from "react";
-import { buildAquarium, buildBarn, buildCoop, buildCreamery, buildKennel, buildKitchen, buildSmelter, buildWorkbench, getBarns, getCoops, getCreameries, getDogs, getInventory, getKitchen, getSmelters, getAquarium, getWorkbench } from "../api";
+import { buildAquarium, buildBarn, buildBonfire, buildCoop, buildCreamery, buildKennel, buildKitchen, buildSmelter, buildWorkbench, getBarns, getCoops, getCreameries, getDogs, getInventory, getKitchen, getSmelters, getAquarium, getBonfire, getWorkbench } from "../api";
 import { DOGS_SAY } from "../dogs";
-import { AQUARIUM_BUILT, CREAMERY_BUILT, KITCHEN_BUILT, SMELTER_BUILT, WALTER_SAYS, WALTER_WALL, WORKBENCH_BUILT } from "../carpenter";
+import { AQUARIUM_BUILT, BONFIRE_BUILT, CREAMERY_BUILT, KITCHEN_BUILT, SMELTER_BUILT, WALTER_SAYS, WALTER_WALL, WORKBENCH_BUILT } from "../carpenter";
 import { itemIcon, menuIcon } from "../icons";
 import { remember } from "../known";
 import { BARNS, COOPS } from "./BarnsScreen";
@@ -12,7 +12,7 @@ import MerchantScreen, { type ShopDesk } from "./MerchantScreen";
 import type { Toast } from "./Toasts";
 
 // Walter Wall's shop (docs/design/town.md): his axes and what he buys, like any shop, and under the
-// axes the workbench (crafting.md), kitchen (kitchen.md), smelters (smelters.md), creameries (creameries.md), barns, coops (animals.md), kennels (dogs.md) and the aquarium (aquarium.md): the next of each
+// axes the workbench (crafting.md), kitchen (kitchen.md), smelters (smelters.md), creameries (creameries.md), barns, coops (animals.md), kennels (dogs.md), the aquarium (aquarium.md) and the bonfire (bonfire.md): the next of each
 // with what it costs and what you have; Build asks first. The server decides everything.
 
 type CostItem = "oak-wood" | "stone" | "glass" | "gold";
@@ -44,6 +44,7 @@ const BUILDS: readonly {
   // docs/design/dogs.md: Walter's words are the user's.
   { Single: "Kennel", about: "4 dogs and a feeding trough", says: DOGS_SAY.walterShop, icon: menuIcon("kennels"), built: DOGS_SAY.walterBuilt, read: async () => { const d = remember("dogs", await getDogs()); return { owned: d.kennels.length, next: d.nextCost }; }, build: buildKennel },
   { Single: "Aquarium", once: true, about: "A tank to watch your fish swim in", icon: menuIcon("aquarium"), built: AQUARIUM_BUILT, read: async () => { const a = remember("aquarium", await getAquarium()); return { owned: a.built ? 1 : 0, next: a.cost }; }, build: buildAquarium },
+  { Single: "Bonfire", once: true, about: "A fire to watch at night", icon: menuIcon("bonfire"), built: BONFIRE_BUILT, read: async () => { const b = remember("bonfire", await getBonfire()); return { owned: b.built ? 1 : 0, next: b.cost }; }, build: buildBonfire },
 ];
 interface Owned {
   owned: number;

@@ -26,7 +26,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  AquariumChangeResponse, AquariumFishRequest, AquariumResponse, SaleResponse, ForageRequest, ForageResponse, DelvingResponse, DelveFightRequest, DelveFightResponse, BossFightRequest, BossFightResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, HayStartResponse, HayLandingRequest, HayLandingResponse, SolitaireStartResponse, SolitaireWinRequest, SolitaireWinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageAt, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView, WorkbenchResponse, WorkbenchBuildResponse, CraftRequest, CraftResponse, MealResponse, SmeltersResponse, SmelterBuildResponse, SmelterLoadRequest, SmelterTakeRequest, SmelterWorkResponse, CreameriesResponse, CreameryBuildResponse, CreameryLoadRequest, CreameryTakeRequest, CreameryWorkResponse } from "@shared/types";
+  AquariumChangeResponse, AquariumFishRequest, AquariumResponse, BonfireBuildResponse, BonfireResponse, SaleResponse, ForageRequest, ForageResponse, DelvingResponse, DelveFightRequest, DelveFightResponse, BossFightRequest, BossFightResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, HayStartResponse, HayLandingRequest, HayLandingResponse, SolitaireStartResponse, SolitaireWinRequest, SolitaireWinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageAt, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView, WorkbenchResponse, WorkbenchBuildResponse, CraftRequest, CraftResponse, MealResponse, SmeltersResponse, SmelterBuildResponse, SmelterLoadRequest, SmelterTakeRequest, SmelterWorkResponse, CreameriesResponse, CreameryBuildResponse, CreameryLoadRequest, CreameryTakeRequest, CreameryWorkResponse } from "@shared/types";
 import type { BossId } from "@shared/bosses";
 import { BUILD_HEADER } from "@shared/types";
 import { outOfEnergy } from "./energy";
@@ -459,6 +459,14 @@ export async function getAquarium(): Promise<AquariumResponse> {
 export const buildAquarium = () => livestock<AquariumChangeResponse>("/me/aquarium", {}, "Building an aquarium");
 export const addFish = (itemId: AquariumFishRequest["itemId"]) => livestock<AquariumChangeResponse>("/me/aquarium/fish", { itemId } satisfies AquariumFishRequest, "Adding a fish");
 export const removeFish = (itemId: AquariumFishRequest["itemId"]) => livestock<AquariumChangeResponse>("/me/aquarium/removals", { itemId } satisfies AquariumFishRequest, "Removing a fish");
+
+/** docs/design/bonfire.md. */
+export async function getBonfire(): Promise<BonfireResponse> {
+  const res = await apiFetch("/me/bonfire");
+  if (!res.ok) throw new Error(`Bonfire failed: ${res.status}`);
+  return (await res.json()) as BonfireResponse;
+}
+export const buildBonfire = () => livestock<BonfireBuildResponse>("/me/bonfire", {}, "Building a bonfire");
 
 /** docs/design/creameries.md. */
 export async function getCreameries(): Promise<CreameriesResponse> {

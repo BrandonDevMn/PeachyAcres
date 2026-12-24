@@ -23,6 +23,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/smelters.md](design/smelters.md) | SMELT | Smelters: their cost, the recipes (ingots, Glass from Sand, and Coal from wood), ready the next day |
 | [design/creameries.md](design/creameries.md) | CREAM | Creameries: their cost, the recipes (Mayonnaise, Cheese, Yogurt), ready the next day |
 | [design/aquarium.md](design/aquarium.md) | AQUA | The aquarium Walter builds: its cost, what goes in it, adding and taking out |
+| [design/bonfire.md](design/bonfire.md) | FIRE | The bonfire Walter builds, only to look at: its cost |
 | [design/casino.md](design/casino.md) | CASINO | Lola's casino: cost and payout, Slots, Blackjack, Solitaire |
 | [design/hay-there.md](design/hay-there.md) | HAY | Hay There at the casino: the flapping hen, how it gets harder, what a run costs and pays |
 | [design/community.md](design/community.md) | COMM | Bonnie's weekly goal, giving, ranks and medals, the Mailbox |
@@ -54,6 +55,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/smelters.md](ux/smelters.md) | SMELTUI | The Smelters page: a card for each, Take all, Load all and its pop-up |
 | [ux/creameries.md](ux/creameries.md) | CREAMUI | The Creamery page: the Smelters page with its own words and pictures |
 | [ux/aquarium.md](ux/aquarium.md) | AQUAUI | The Aquarium page: Add fish, Remove fish, and the tank they swim in |
+| [ux/bonfire.md](ux/bonfire.md) | FIREUI | The Bonfire page: the fire, how it moves, full screen |
 | [ux/calendar.md](ux/calendar.md) | CAL | The Calendar page: this season's days, ripe crops, job deadlines, the season change |
 | [ux/misc.md](ux/misc.md) | MISC | Dice and the Life Counter (on the phone only), and the Updater |
 | [ux/mail.md](ux/mail.md) | MAILUI | The illustrated Mailbox page and individual letters |

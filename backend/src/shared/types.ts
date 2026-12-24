@@ -1249,6 +1249,19 @@ export interface AquariumFishRequest {
   itemId: import("./fish").FishId;
 }
 
+// The bonfire, docs/design/bonfire.md.
+
+/** GET /api/v1/me/bonfire. */
+export interface BonfireResponse {
+  built: boolean;
+  /** What Walter asks for one. */
+  cost: CraftCost;
+}
+/** POST /api/v1/me/bonfire: Walter builds it. */
+export interface BonfireBuildResponse extends BonfireResponse {
+  items: import("./items").InventoryItem[];
+}
+
 // Creameries, docs/design/creameries.md: the same as smelters.
 
 export interface CreameryView {

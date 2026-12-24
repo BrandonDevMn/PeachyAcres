@@ -553,3 +553,12 @@ export const aquariumFish = sqliteTable(
   },
   (t) => [index("aquarium_fish_farm").on(t.farmId, t.tank)],
 );
+
+// The bonfire, docs/design/bonfire.md (migrations/0036_bonfires.sql).
+export const bonfires = sqliteTable("bonfires", {
+  farmId: text("farm_id")
+    .primaryKey()
+    .references(() => farms.id),
+  id: text("id").notNull(),
+  builtAt: integer("built_at").notNull(),
+});

@@ -36,10 +36,10 @@ Easy to play one-handed: open the launcher, tap a place, act.
   placed above a scroller's start (seen on the user's phone).
   *Why not the picture up to the edge:* the island covered the farmers' faces (the user's choice, 2026-12-23).
   *Why the fade is fixed:* the banners are bright at the top, each differently.
-- **SHELL-21** On the Aquarium page, the cream page curves up over the foot of its picture, with rounded corners.
+- **SHELL-21** On the Aquarium and Bonfire pages, the cream page curves up over the foot of its picture, with rounded corners.
   *Why only there:* the user is trying it before it goes on every page with a picture (2026-12-23).
-- **SHELL-22** The Aquarium page fills the screen and stays still: it doesn't scroll or bounce, and its tank takes the room left above
-  the bar, on any phone. Only a window too short for a small tank scrolls.
+- **SHELL-22** The Aquarium and Bonfire pages fill the screen and stay still: they don't scroll or bounce, and the tank or the fire takes the room left above
+  the bar, on any phone. Only a window too short for a small one scrolls.
   *Why only there:* the other pages have lists longer than a screen (the user's choice, 2026-12-23).
 - **SHELL-20** Once a page's name has scrolled away, a small one shows under the status bar, with Back on deep pages, and
   goes when the name is back.
@@ -71,15 +71,15 @@ Easy to play one-handed: open the launcher, tap a place, act.
   - **You:** Todos (TODO), Bag, Profile, Relationships (NEWS-7);
   - **Activities:** Fishing, Mining, Foraging, Delving (each opens its place);
   - **Your farm:** Farm, Plots, Barns, Coops, Kennels (the Dogs page), Workbench (CRAFTUI-1), Kitchen (CRAFTUI-6),
-    Smelters (SMELTUI-1), Creamery (CREAMUI-1), Aquarium (AQUAUI-1), Sleep (its own page, SLEEPUI-1), Mail,
-    Calendar (CAL-1). Barns to Aquarium each show only once built (SHELL-17);
+    Smelters (SMELTUI-1), Creamery (CREAMUI-1), Aquarium (AQUAUI-1), Bonfire (FIREUI-1), Sleep (its own page, SLEEPUI-1), Mail,
+    Calendar (CAL-1). Barns to Bonfire each show only once built (SHELL-17);
   - **Town:** the places in the town's order (TOWN-1), then the News Board;
   - **Miscellaneous:** Dice, Life Counter (MISC-1), Settings, Updater (MISC-5), Share (ACCOUNT-15; it opens no page), then Admin for
     admins only (ADMIN-2).
   Town tiles show each place's storefront (`shop-<person>`). The others reuse a picture: the place for the activities, the farm's own
   picture for Farm, the soil for Plots. It stays drawn while closed (hidden and out of reach) so its
   pictures are ready. Tiles show no badges or counts.
-- **SHELL-17** Barns, Coops, Kennels, Workbench, Kitchen, Smelters, Creamery and Aquarium each have a tile once the player has at least
+- **SHELL-17** Barns, Coops, Kennels, Workbench, Kitchen, Smelters, Creamery, Aquarium and Bonfire each have a tile once the player has at least
   one, empty or not, and as soon as Walter has built it, with no restart (`built.ts`). Before the game knows, there's
   no tile; if it can't find out, the tile shows, so nobody loses the way to their own barn, and a page with
   nothing on it says so ("No barns yet.").

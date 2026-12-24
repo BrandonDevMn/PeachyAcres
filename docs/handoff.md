@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-23 (after change 144). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-23 (after change 146). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -154,12 +154,18 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Change 144 shipped: each level gives 2 max health instead of 1 (PLAYER-13; migration 0035 gives it for past levels too), and the bosses
   are stronger, for 6 wins in 10 at a likely level and gear (BOSS-5). Bosses already beaten stay beaten. Delving's monsters didn't change, so
   they're easier now. Talked about, not decided: losing takes all your energy (COMBAT-10), which Claude suggested softening first.
+- Changes 145 and 146 shipped together: the aquarium costs 5 Oak Wood, 5 Glass and 500 Peachies (AQUA-1), with nothing back for those built
+  before (the user's choice); and a bonfire from Walter for 25 Oak Wood and 25 Peachies, only to watch, with full screen (FIRE, FIREUI;
+  migration 0036, a new table only). The user's 5 pictures are in. How it moves and glows is Claude's pick.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
+- **From changes 145 and 146**: screenshots of the Bonfire page and of its full screen (does the fire sit on the logs, and is anything
+  under the clock in the way?). On the phone only: it burns smoothly (FIREUI-6), and its speed feels right. Walter's words after building
+  it; a plain fact stands in (`BONFIRE_BUILT`).
 - **From change 144**: how do the bosses and Delving feel with more health?
 - **From change 143**: does the Aquarium page stay still when dragged, and is the gap above the bar right?
 - **From change 142**: a screenshot of full screen (is anything under the clock in the way?). If the look feels right:

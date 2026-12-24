@@ -3,11 +3,11 @@ import { isFish } from "@shared/fish";
 import { type InventoryItem, itemName } from "@shared/items";
 import type { AquariumFish, AquariumResponse } from "@shared/types";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { addFish, getAquarium, getInventory, removeFish } from "../api";
 import { AQUARIUM_PICTURES, itemIcon } from "../icons";
 import { known, remember } from "../known";
 import { FISH_SIZE, type Swimmer, drawn, resting, startSwimming, swim, waterIn } from "../swim";
+import FullScreen, { FullScreenButton } from "./FullScreen";
 import Sheet, { sheetBody, sheetList } from "./Sheet";
 import type { Toast } from "./Toasts";
 
@@ -19,13 +19,6 @@ const primary = "min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-3 font-semi
 const secondary = "min-h-11 min-w-11 w-full rounded-xl px-3 font-semibold text-peach-600 ring-2 ring-peach-600 disabled:text-stone-600 disabled:ring-stone-300";
 /** AQUAUI-2: the two buttons over the tank. */
 const pill = "flex min-h-12 items-center justify-center gap-2 !rounded-full shadow-sm";
-/** A round button on the water. */
-const round = "flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-bark shadow-md active:bg-peach-100";
-const Glyph = ({ d }: { d: string }) => (
-  <svg aria-hidden="true" viewBox="0 0 24 24" width={22} height={22} fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
-    <path d={d} />
-  </svg>
-);
 
 /** AQUAUI-8: where each bubble starts across the tank, how big it is, how far it sways, how long it takes and when it first goes. */
 const BUBBLES = [
@@ -141,11 +134,13 @@ export default function AquariumScreen({
       </div>
       <div className="relative min-h-40 flex-1">
         <Tank fish={fish} random={random} paused={full} />
-        <button type="button" aria-label="Full screen" onClick={() => setFull(true)} className={`${round} absolute bottom-3 right-3`}>
-          <Glyph d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" />
-        </button>
+        <FullScreenButton onClick={() => setFull(true)} />
       </div>
-      {full && <FullTank fish={fish} random={random} onClose={() => setFull(false)} />}
+      {full && (
+        <FullScreen label="Your aquarium, full screen" onClose={() => setFull(false)}>
+          <Tank fish={fish} random={random} full />
+        </FullScreen>
+      )}
       {asking && (
         <FishSheet
           title={asking === "add" ? "Which fish do you want to add?" : "Which fish do you want to remove?"}
@@ -274,30 +269,5 @@ function Tank({ fish, random, paused = false, full = false }: { fish: readonly A
         />
       ))}
     </div>
-  );
-}
-
-/** AQUAUI-9: nothing but the tank. Drawn at the end of the document, as pop-ups are (DS-10). */
-function FullTank({ fish, random, onClose }: { fish: readonly AquariumFish[]; random: () => number; onClose: () => void }) {
-  const closer = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
-    closer.current?.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      before?.focus({ preventScroll: true });
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for as long as it's open
-  }, []);
-  return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="Your aquarium, full screen" className="fixed inset-0 z-50 mx-auto max-w-[440px]">
-      <Tank fish={fish} random={random} full />
-      <button ref={closer} type="button" aria-label="Close" onClick={onClose} className={`${round} absolute right-4 top-[calc(env(safe-area-inset-top)+0.75rem)]`}>
-        <Glyph d="M6 6l12 12M18 6L6 18" />
-      </button>
-    </div>,
-    document.body,
   );
 }

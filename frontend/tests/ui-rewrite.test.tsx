@@ -58,6 +58,7 @@ function server({ admin = false, battle = null as Battle | null, slots = field()
       if (url === "/api/v1/me/dogs") return Response.json(fakeKennels(Array.from({ length: kennels * 4 }, (_, i) => (i === 0 ? DOG : null))));
       if (/\/(workbench|kitchen)$/.test(url)) return Response.json({ built: crafts > 0, cost: {}, recipes: [] });
       if (url === "/api/v1/me/aquarium") return Response.json({ built: crafts > 0, cost: {}, capacity: 10, fish: [] });
+      if (url === "/api/v1/me/bonfire") return Response.json({ built: crafts > 0, cost: {} });
       if (url === "/api/v1/me/smelters") return Response.json({ smelters: Array.from({ length: crafts }, (_, i) => ({ smelter: i + 1, ore: null, ready: false })), nextCost: {} });
       if (url === "/api/v1/me/creameries") return Response.json({ creameries: Array.from({ length: crafts }, (_, i) => ({ creamery: i + 1, making: null, ready: false })), nextCost: {} });
       throw new Error(`unexpected ${url}`);
@@ -215,12 +216,12 @@ describe("SHELL-14: the launcher", () => {
   it("five sections of tiles, 4 per row, in order, under the title", async () => {
     await atStart({ barns: 1, coops: 1, kennels: 1, crafts: 1 });
     await userEvent.click(openButton());
-    await waitFor(() => expect(within(launcher()).getByRole("region", { name: "Your farm" }).querySelectorAll("button")).toHaveLength(13));
+    await waitFor(() => expect(within(launcher()).getByRole("region", { name: "Your farm" }).querySelectorAll("button")).toHaveLength(14));
     const l = launcher();
     expect(within(l).getAllByRole("heading").map((h) => h.textContent)).toEqual(["The Crossroads", "You", "Activities", "Your farm", "Town", "Miscellaneous"]);
     const tiles = (name: string) => within(within(l).getByRole("region", { name })).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
     expect(tiles("Activities")).toEqual(["Fishing", "Mining", "Foraging", "Delving"]);
-    expect(tiles("Your farm")).toEqual(["Farm", "Plots", "Barns", "Coops", "Kennels", "Workbench", "Kitchen", "Smelters", "Creamery", "Aquarium", "Sleep", "Mail", "Calendar"]);
+    expect(tiles("Your farm")).toEqual(["Farm", "Plots", "Barns", "Coops", "Kennels", "Workbench", "Kitchen", "Smelters", "Creamery", "Aquarium", "Bonfire", "Sleep", "Mail", "Calendar"]);
     expect(tiles("Town")).toEqual(["Off the Hook, Fishmonger", "Rock Bottom, Rocks & jewels", "Seed You Later, Seeds & crops", "Bone to Pick, Monster hunter", "All Together Now, Community center", "Nailed It, Carpenter", "The Moo-tique, Farm animals", "The Lucky Peach, Casino", "Join the Club, Guild hall", "Shelf Help, Library", "News Board, Jobs & updates"]);
     expect(tiles("You")).toEqual(["Todos", "Bag", "Profile", "Relationships"]);
     expect(tiles("Miscellaneous")).toEqual(["Dice", "Life Counter", "Settings", "Updater", "Share"]);
@@ -371,7 +372,7 @@ describe("SHELL-14: the launcher", () => {
 describe("SHELL-17: only what Walter has built", () => {
   const farmTiles = () => within(within(launcher()).getByRole("region", { name: "Your farm" })).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
   const settled = async () => {
-    for (const path of ["barns", "coops", "dogs", "workbench", "kitchen", "smelters", "creameries", "aquarium"]) await waitFor(() => expect(fetch).toHaveBeenCalledWith(`/api/v1/me/${path}`, expect.anything()));
+    for (const path of ["barns", "coops", "dogs", "workbench", "kitchen", "smelters", "creameries", "aquarium", "bonfire"]) await waitFor(() => expect(fetch).toHaveBeenCalledWith(`/api/v1/me/${path}`, expect.anything()));
     await act(async () => void (await new Promise((r) => setTimeout(r, 20))));
   };
 
@@ -386,7 +387,7 @@ describe("SHELL-17: only what Walter has built", () => {
     await atStart({ coops: 1, crafts: 1 });
     await userEvent.click(openButton());
     await settled();
-    expect(farmTiles()).toEqual(["Farm", "Plots", "Coops", "Workbench", "Kitchen", "Smelters", "Creamery", "Aquarium", "Sleep", "Mail", "Calendar"]);
+    expect(farmTiles()).toEqual(["Farm", "Plots", "Coops", "Workbench", "Kitchen", "Smelters", "Creamery", "Aquarium", "Bonfire", "Sleep", "Mail", "Calendar"]);
   });
 });
 
