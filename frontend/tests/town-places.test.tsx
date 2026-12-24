@@ -71,7 +71,7 @@ const PLACES: [string, string, string[], keyof typeof TOWN_BANNERS, string][] = 
   ["The Moo-tique", "daisy", ["Buy", "Talk"], "daisy", "Daisy Grazer"],
   ["The Lucky Peach", "lola", ["Games", "Talk"], "lola", "Lola Stakes"],
   ["Join the Club", "buddy", ["Guilds", "Talk"], "guilds", "Buddy Upp"],
-  ["Shelf Help", "paige", ["Books", "Talk"], "library", "Paige Turner"],
+  ["Shelf Help", "paige", [], "library", "Paige Turner"],
 ];
 
 describe("SHELL-14: the Town tiles are storefronts", () => {
@@ -97,6 +97,10 @@ describe("TOWNUI-2, TOWNUI-6, TOWNUI-7, SHELL-16: every place", () => {
     expect(card).toHaveTextContent("SunnyPeach42");
     expect(card).toHaveTextContent(fullName);
 
+    if (names.length === 0) {
+      expect(screen.queryByRole("tab")).not.toBeInTheDocument(); // LIBUI-1: no talking in the library
+      return;
+    }
     expect(tabs()).toEqual(names);
     expect(screen.getAllByRole("tab")[0]).toHaveAttribute("aria-selected", "true"); // opens on the first
     for (const t of screen.getAllByRole("tab")) expect(t.className).toContain("min-h-11");
@@ -118,8 +122,8 @@ describe("TOWNUI-2, TOWNUI-6, TOWNUI-7, SHELL-16: every place", () => {
     await atStart();
     await openPlace(/^Off the Hook/);
     await openTab("Talk");
-    await openPlace(/^Shelf Help/);
-    expect(screen.getByRole("tab", { name: "Books" })).toHaveAttribute("aria-selected", "true");
+    await openPlace(/^Join the Club/);
+    expect(await screen.findByRole("tab", { name: "Guilds" })).toHaveAttribute("aria-selected", "true");
     await openPlace(/^Off the Hook/);
     expect(screen.getByRole("tab", { name: "Buy" })).toHaveAttribute("aria-selected", "true");
   });

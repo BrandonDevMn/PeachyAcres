@@ -149,7 +149,7 @@ describe("SHELL-6: back buttons in the top bar", () => {
     await openPlace(/Off the Hook/);
     expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
     await openPlace(/Shelf Help/);
-    await userEvent.click(await screen.findByRole("button", { name: /The seasons/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Places/ }));
     const back = within(bar()).getByRole("button", { name: "Back to Shelf Help" });
     expect(back).toHaveTextContent("‹Back"); // docs/ux/app-shell.md
     expect(back.className).toContain("min-h-11");

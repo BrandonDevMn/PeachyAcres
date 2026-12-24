@@ -17,6 +17,34 @@ export function nextLine(lines: readonly string[], showing: string, random: () =
 
 const face = "h-24 w-24 rounded-2xl bg-peach-100 -scale-x-100"; // TOWNUI-6: mirrored, to face each other
 
+/** TOWNUI-2: you and the townsperson face to face, and what they say. */
+export function PersonCard({ person, name, line, says, testId }: { person: PersonIcon; name: string; line: string; says: string; testId: string }) {
+  const visitor = useContext(VisitorContext);
+  return (
+    <div data-testid="person-card" className="flex flex-col gap-3 rounded-2xl bg-card p-3 shadow-sm">
+      <div className="grid grid-cols-2 gap-2 text-center">
+        <div className="flex min-w-0 flex-col items-center gap-1">
+          {visitor && (
+            <>
+              <img src={characterIcon(visitor.iconId)} alt="" width={96} height={96} className={face} />
+              <p className="w-full truncate font-rounded font-bold">{visitor.userName}</p>
+            </>
+          )}
+        </div>
+        <div className="flex min-w-0 flex-col items-center gap-1">
+          <img src={personIcon(person)} alt={name} width={96} height={96} className={face} />
+          <p className="font-rounded font-bold">{name}</p>
+          <p className="text-sm leading-tight text-bark/80">{line}</p>
+        </div>
+      </div>
+      <p data-testid={testId} aria-live="polite" className="relative rounded-2xl bg-peach-100 p-3 font-semibold">
+        <span aria-hidden="true" className="absolute -top-1.5 left-3/4 h-3 w-3 -translate-x-1/2 rotate-45 bg-peach-100" />
+        {says}
+      </p>
+    </div>
+  );
+}
+
 export default function TownPage({
   person,
   name,
@@ -45,7 +73,6 @@ export default function TownPage({
   action?: ReactNode;
   random?: () => number;
 }) {
-  const visitor = useContext(VisitorContext);
   const all: Tab[] = [
     ...tabs,
     {
@@ -63,27 +90,7 @@ export default function TownPage({
 
   return (
     <div className="flex flex-col gap-4">
-      <div data-testid="person-card" className="flex flex-col gap-3 rounded-2xl bg-card p-3 shadow-sm">
-        <div className="grid grid-cols-2 gap-2 text-center">
-          <div className="flex min-w-0 flex-col items-center gap-1">
-            {visitor && (
-              <>
-                <img src={characterIcon(visitor.iconId)} alt="" width={96} height={96} className={face} />
-                <p className="w-full truncate font-rounded font-bold">{visitor.userName}</p>
-              </>
-            )}
-          </div>
-          <div className="flex min-w-0 flex-col items-center gap-1">
-            <img src={personIcon(person)} alt={name} width={96} height={96} className={face} />
-            <p className="font-rounded font-bold">{name}</p>
-            <p className="text-sm leading-tight text-bark/80">{line}</p>
-          </div>
-        </div>
-        <p data-testid={testId} aria-live="polite" className="relative rounded-2xl bg-peach-100 p-3 font-semibold">
-          <span aria-hidden="true" className="absolute -top-1.5 left-3/4 h-3 w-3 -translate-x-1/2 rotate-45 bg-peach-100" />
-          {says}
-        </p>
-      </div>
+      <PersonCard person={person} name={name} line={line} says={says} testId={testId} />
 
       {action}
       <Tabs label={name} tabs={all} />

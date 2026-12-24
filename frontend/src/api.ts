@@ -176,7 +176,7 @@ export async function pickTool(itemId: ToolPickRequest["itemId"], toolId: string
   return { kind: "picked" };
 }
 
-/** docs/design/skills.md: the player's skills, and the real month (ACT-13). */
+/** docs/design/skills.md: the player's skills, and the real month (ACT-2). */
 export async function getSkills(): Promise<SkillsResponse> {
   const res = await apiFetch("/me/skills");
   if (!res.ok) throw new Error(`Skills failed: ${res.status}`);

@@ -86,6 +86,15 @@ export const MENU_ICONS = [
   "aquarium",
   // docs/ux/bonfire.md.
   "bonfire",
+  // docs/ux/library.md: its sections' tiles, and the library icon that places all over the game link with.
+  "lib-how-to-play",
+  "lib-items",
+  "lib-recipes",
+  "lib-people",
+  "lib-places",
+  "lib-monsters",
+  "lib-fishe-dex",
+  "library",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 

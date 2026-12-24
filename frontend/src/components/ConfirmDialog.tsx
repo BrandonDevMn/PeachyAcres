@@ -13,7 +13,8 @@ export default function ConfirmDialog({
   notes = [],
 }: {
   title: string;
-  text: string;
+  /** Left out when the title is the whole question. */
+  text?: string;
   confirmLabel: string;
   cancelLabel: string;
   onConfirm: () => void;
@@ -33,7 +34,7 @@ export default function ConfirmDialog({
           <h2 id="confirm-dialog-title" className={`text-xl font-bold ${danger ? "text-red-700" : "text-peach-600"}`}>
             {title}
           </h2>
-          <p className="mt-3">{text}</p>
+          {text && <p className="mt-3">{text}</p>}
           {notes.map((note) => (
             <p key={note} data-testid="confirm-note" className="mt-2 font-semibold text-peach-600">
               {note}

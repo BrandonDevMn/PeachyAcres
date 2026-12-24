@@ -9,9 +9,7 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type ActResult, fishingAt } from "../src/activities";
 import ActivityScreen, { AUTO_BIG_CATCH_MS, AUTO_GAP_MS, FLIP_MS, MOTION_MS } from "../src/components/ActivityScreen";
-import ChanceCard from "../src/components/ChanceCard";
 import { CARD_BACK } from "../src/icons";
-import { BOOKS } from "../src/library";
 import { RARITY_COLOR, RARITY_NAME, oddsText } from "../src/rarity";
 
 // Covers docs/ux/fishing.md (FISHUI): a catch as a card that turns itself over.
@@ -44,7 +42,6 @@ const castOnce = async () => {
 };
 const card = () => screen.getByTestId("catch-card");
 const auto = () => screen.getByRole("button", { name: "Auto" });
-const got = () => within(screen.getByRole("list", { name: "Rarities" })).getAllByRole("listitem").filter((li) => li.className.includes("ring-orchard")).map((li) => li.textContent);
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -64,13 +61,11 @@ describe("FISHUI-2, FISHUI-3, FISHUI-5: a catch lies face down, then turns itsel
     expect(card()).toHaveTextContent("MythicSomething's on the line!");
     expect(card().style.getPropertyValue("--rarity")).toBe(RARITY_COLOR.mythic);
     expect(document.body.innerHTML).not.toMatch(/aurora/i);
-    expect(got()).toEqual([]);
     expect(screen.getByRole("img", { name: "Mythic catch, face down" })).toBe(card().firstElementChild);
     await pass(FLIP_MS);
     expect(card()).toHaveAttribute("data-flipped", "true");
     expect(card()).toHaveTextContent(/^Mythic(Got one!|Reel it in!|What a catch!) You caught an Aurora Ray!$/);
     expect(card().querySelector('img[src="/icons/item-aurora-ray.png"]')).not.toBeNull();
-    expect(got()).toEqual(["Mythic0.04%"]); // FISHUI-6
   });
 
   it.each(RARITIES)("a %s one needs no tap; the button waits for it, and each catch gets a new card", async (rarity) => {
@@ -161,32 +156,14 @@ describe("FISHUI-4: Auto", () => {
   });
 });
 
-describe("FISHUI-1, FISHUI-6: the chance card", () => {
-  it("six rarities with their exact odds, no finds and no stage", async () => {
+describe("FISHUI-1: the pond", () => {
+  it("no stage, and the odds are in the library", async () => {
     pond([null]);
     await pass(50);
-    const list = within(screen.getByRole("list", { name: "Rarities" })).getAllByRole("listitem").map((li) => li.textContent);
-    expect(list).toEqual(["Common50.26%", "Uncommon35%", "Rare13%", "Epic1.5%", "Legendary0.2%", "Mythic0.04%"]);
-    expect(list).toEqual(RARITIES.map((r) => `${RARITY_NAME[r]}${balance.fishing.rarityOdds[r]}%`));
-    expect(screen.queryByRole("list", { name: "Finds" })).not.toBeInTheDocument();
     expect(screen.queryByTestId("stage-line")).not.toBeInTheDocument();
+    expect(screen.queryByText("Legendary")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("6 energy · 55% chance");
-  });
-
-  it.each([["sprong", "Spring"], ["soomer", "Summer"], ["fumble", "Fall"], ["winturr", "Winter"]] as const)("FISHUI-9: which sets are biting in %s", (season, name) => {
-    const { rerender } = render(<ChanceCard gather="fishing" level={1} tool={null} season={season} />);
-    expect(screen.getByTestId("chance-card")).toHaveTextContent(`Core and ${name} fish are biting.`);
-    rerender(<ChanceCard gather="mining" level={1} tool={null} season={season} />);
-    expect(screen.getByTestId("chance-card")).not.toHaveTextContent("biting");
-  });
-
-  it("LIB-3: the book has them too, and says fishing has no stages", () => {
-    const words = BOOKS.find((b) => b.id === "gathering")!.sections.flatMap((s) => s.lines).join(" ");
-    for (const r of RARITIES) expect(words).toContain(`${RARITY_NAME[r]} ${oddsText(r)}`);
-    expect(words).toContain("Mythic 2,500 Peachies.");
-    expect(words).toContain("Winter. Common: Snowflake Minnow, Mitten Chub");
-    for (const id of RARITIES.flatMap((r) => FISH_BY_RARITY[r])) expect(words).toContain(itemName(id)); // FISH-6
-    expect(words).toContain("Fishing has no stages.");
+    expect(screen.getByRole("button", { name: "Library: how fishing works" })).toHaveAttribute("data-library", "how:fishing"); // LIBUI-7
   });
 });
 

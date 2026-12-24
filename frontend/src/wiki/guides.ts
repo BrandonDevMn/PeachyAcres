@@ -1,0 +1,867 @@
+import { balance } from "@shared/balance";
+import { chanceOf, harderBy } from "@shared/chance";
+import { hitChance } from "@shared/combat";
+import { CROPS, WINTURR_ABOUT, cropsFor } from "@shared/crops";
+import { DUNGEON, monsterHealth } from "@shared/delving";
+import { FISH, FISH_BY_RARITY, FISH_SET_IDS, RARITIES, fishBiting } from "@shared/fish";
+import { type ItemId, itemName } from "@shared/items";
+import { jobPrice, peachies } from "@shared/money";
+import { MONTH_NAMES } from "@shared/months";
+import { POND } from "@shared/ponds";
+import { stageAt, stageName } from "@shared/stages";
+import { TOOL_KINDS, type ToolKind, tierWord, toolInfo, toolsOf } from "@shared/tools";
+import { TUNNEL } from "@shared/tunnels";
+import type { DiceSkill, Month } from "@shared/types";
+import { WOODLAND } from "@shared/woodlands";
+import { BOSSES } from "@shared/bosses";
+import { heartsText } from "../components/Hearts";
+import { fieldIcon, gameIcon, itemIcon, menuIcon, personIcon, skillPicture } from "../icons";
+import { gainText, months } from "../itemInfo";
+import { RARITY_NAME, oddsText, withA } from "../rarity";
+import { TOOL_SHOP, fishOf, oneFish, oneIn } from "./items";
+import { BUILDINGS, RECIPES } from "./recipes";
+import { type Fact, type Part, type WikiPage, costText, num, upTo } from "./text";
+
+// How to play, docs/design/library.md (LIB-9): one subject a page, every roll in order, every bonus and limit, and a
+// worked example. Game terms only (LIB-10), and every number read from balance.ts (LIB-3). When a rule changes, change
+// its page in the same commit.
+
+const B = balance;
+/** The die behind most rolls. */
+const SIDES = 100;
+const D100 = `d${SIDES}`;
+const MONTHS: readonly Month[] = ["sprong", "soomer", "fumble", "winturr"];
+const energyOf = (tier: keyof typeof B.skills.toolEnergy) => B.skills.toolEnergy[tier];
+const plusOf = (itemId: ItemId) => toolInfo(itemId)!.bonus;
+/** SKILL-4, SKILL-10: level 1 with a Wooden tool. */
+const START = chanceOf(1, B.skills.toolBonus);
+
+const guide = (id: string, group: string, title: string, about: string, icon: string, parts: Part[], more: Partial<Pick<WikiPage, "facts" | "beta">> = {}): WikiPage => ({ id: `how:${id}`, section: "how", group, title, about, icon, facts: [], parts, ...more });
+
+/** The sum every chance starts with, for a skill and its tool. A line with "- " in front is a bullet. */
+const chanceSum = (skill: string, tool: string): string[] => [`- ${B.skills.baseChance}% to start with`, `- +1% for each ${skill} level`, `- +${B.skills.toolBonusPerTier}% for each tier your ${tool} is above Wooden`];
+
+/** STAGE-6: what a stage takes off. */
+const off = (stage: number) => harderBy(stageAt(stage));
+
+/** GATHER-5: the dice of the mine or the woods. */
+const diceTable = (skill: DiceSkill): Part => ({
+  title: "What a find brings",
+  lines: [
+    "Each thing below that's open at your stage gets a die of its own, all rolled at once. The highest number on the die brings 1. So one find can bring several things, or only the first.",
+    "Whatever your tool, each comes 1 at a time.",
+  ],
+  table: { head: ["Item", "From stage", "Die", "Chance"], rows: B.gathering.dice[skill].map((d) => [`[[item:${d.find}]]`, stageName(d.from), d.die === 1 ? "None" : `d${d.die}`, d.die === 1 ? "Every find" : `${upTo(SIDES / d.die, 1)}%`]) },
+});
+
+/** A gather's worked example: these levels, tools and stages are only examples. */
+const example = (level: number, tool: ItemId, stage: number | null, skill: string) => {
+  const cut = stage === null ? 0 : off(stage);
+  const sum = chanceOf(level, plusOf(tool) - cut);
+  return `${skill} level ${level} with [[item:${tool}|${withA(itemName(tool))}]]${stage === null ? "" : ` on stage ${stageName(stage)}`}: ${B.skills.baseChance} + ${level} + ${plusOf(tool)}${cut ? ` − ${cut}` : ""} = ${sum}%.`;
+};
+/** A skilled farmer, for an example. */
+const SKILLED = 20;
+const SKILLED_HARVEST = chanceOf(SKILLED, plusOf("diamond-watering-can"));
+/** A day's goes with this much energy. */
+const day = (energy: number, tier: "wooden" | "gold") => Math.floor(energy / energyOf(tier));
+
+const FIRST_DAYS = "Your first days";
+const FISHING = "Fishing";
+const GATHERING = "Mining and foraging";
+const FARMING = "Farming";
+const ANIMALS = "Animals";
+const MAKING = "Making things";
+const FIGHTING = "Fighting";
+const TOWN = "Town";
+const GAMES = "Games";
+/** LIB-9: in this order. */
+export const GUIDE_GROUPS = [FIRST_DAYS, FISHING, GATHERING, FARMING, ANIMALS, MAKING, FIGHTING, TOWN, GAMES] as const;
+
+const costOf = (id: (typeof BUILDINGS)[number]["id"]) => costText(BUILDINGS.find((b) => b.id === id)!.cost);
+const recipesAt = (at: (typeof RECIPES)[number]["at"], only: (id: ItemId) => boolean = () => true): Part => ({
+  title: "Recipes",
+  table: { head: ["Makes", "From"], rows: RECIPES.filter((r) => r.at === at && only(r.makes)).map((r) => [`[[item:${r.makes}]]`, costText(r.needs)]) },
+});
+
+const TOOL_NAMES: Record<ToolKind, string> = { "fishing-pole": "Fishing pole", pickaxe: "Pickaxe", axe: "Axe", "watering-can": "Watering can", sword: "Sword", "milk-pail": "Milk pail", armor: "Armor" };
+const TIERS = toolsOf("pickaxe");
+/** SKILL-3: XP from level 1 to this one. */
+const xpTo = (level: number) => (B.skills.xpPerLevel * level * (level - 1)) / 2;
+const LEVELS_SHOWN = [2, 3, 5, 10, 20, 30, 50];
+const STAGES_SHOWN = [1, 3, 6, 11, 21, 31, 41, 51, 61, 71, 81];
+const YOU_SHOWN = [1, 2, 3, 5, 10];
+
+/** What an average catch sells for. */
+const averageCatch = RARITIES.reduce((sum, r) => sum + (B.fishing.rarityOdds[r] / SIDES) * B.shops.buys.gill[FISH_BY_RARITY[r][0]!], 0);
+/** The goal in each of the first rounds (COMM-1). */
+const goals = Array.from({ length: 5 }).reduce<number[]>((g) => [...g, g.length ? Math.ceil(g.at(-1)! * B.community.loopGrowth) : B.community.firstGoal], []);
+const plots = Array.from({ length: 5 }, (_, i) => [`Plot ${i + 2}`, peachies(B.farming.secondPlotPrice * 2 ** i)]);
+const slotsWin = (SIDES - B.casino.slotsWinFrom + 1) / SIDES;
+const slotsAverage = B.casino.playGold - slotsWin * B.casino.winGold;
+const hardest = B.hayThere.hardestAfter * B.hayThere.harderEvery;
+
+export const GUIDES: readonly WikiPage[] = [
+  // ---- Your first days
+  guide("start", FIRST_DAYS, "Getting started", "What to do on your first day", menuIcon("your-page"), [
+    {
+      lines: [
+        "You start with a farm, an empty Bag and no Peachies. Everything you need first is free.",
+        "Visit the shops in town: each gives you its Wooden tool free. Then fish, mine or forage until you run out of energy, sell what you find, and sleep. That's a day.",
+      ],
+    },
+    { title: "Your free tools", rows: (Object.keys(TOOL_SHOP) as ToolKind[]).map((kind) => ({ id: `item:${kind}`, note: `from ${TOOL_SHOP[kind]!.charAt(0).toUpperCase()}${TOOL_SHOP[kind]!.slice(1)}` })) },
+    {
+      title: "What a first day is worth",
+      lines: [
+        `You have ${B.player.startEnergy} energy, and a go with a Wooden tool costs ${energyOf("wooden")}. That's ${day(B.player.startEnergy, "wooden")} goes, and ${START}% of them find something: about ${Math.round((day(B.player.startEnergy, "wooden") * START) / SIDES)} finds.`,
+        `A fish sells for ${upTo(averageCatch, 1)} Peachies on average, while [[item:oak-wood]] and [[item:stone]] sell for ${peachies(B.shops.buys.walter["oak-wood"])}. So fishing earns the most at first, but wood and stone build your farm.`,
+      ],
+    },
+    { title: "What to save for", lines: [`[[item:strawberry-seeds|Seeds]] cost ${peachies(B.shops.seedPrice)} and a crop sells for ${peachies(B.shops.buys.petunia.strawberry)}: see [[how:farming]]. A [[place:workbench]] makes better tools. [[place:walter]] shows everything Walter can build.`] },
+    { title: "Todos", lines: ["Todos is where the game opens. It lists what there is to do, and most of it takes one tap. Handle all does every one-tap job your energy, Feed and tools can cover."] },
+  ]),
+  guide("energy", FIRST_DAYS, "Energy and health", "What uses them and what fills them", "/icons/stat-energy.png", [
+    { lines: [`You start with ${B.player.startEnergy} energy and ${B.player.startHealth} health. Each level of your own adds ${B.player.energyPerLevel} energy and ${B.player.healthPerLevel} health: see [[how:skills]].`, "Sleeping fills both. [[how:cooking|Food]] gives some back during the day."] },
+    {
+      title: "What costs energy",
+      table: {
+        head: ["What", "Energy"],
+        rows: [
+          ["One use of a tool", `${energyOf("wooden")} to ${energyOf("necronium")}, by its [[how:tools|tier]]`],
+          ["[[how:farming|Planting]] a seed", num(B.farming.plantEnergy)],
+          ["[[how:harvest|Harvesting]] a crop", num(B.farming.harvestEnergy)],
+          ["Filling a [[how:animals|trough]]", num(B.animals.fillEnergy)],
+          ["[[how:crafting|Crafting]]", num(B.crafting.energy)],
+          ["[[how:cooking|Cooking]]", num(B.kitchen.energy)],
+          ["Loading a [[how:smelting|smelter]] or [[how:creamery|creamery]], or emptying one", num(B.smelting.loadEnergy)],
+          ["Starting a [[how:fighting|fight]]", num(B.delving.startEnergy)],
+          ["Finishing a [[how:jobs|job]]", num(B.jobs.energy)],
+          ["A game of [[how:slots]] or [[how:blackjack]]", num(B.casino.playEnergy)],
+          ["A run of [[how:hay-there]]", num(B.hayThere.energy)],
+        ],
+      },
+    },
+    { title: "Free", lines: ["Selling, buying, building, eating, giving to the town goal, running from a fight, and Solitaire cost no energy."] },
+    { title: "When you run out", lines: ["Tap something you're too tired for, and you can eat something from your Bag right there, or go to sleep. Health only matters in a fight."] },
+  ]),
+  guide("sleep", FIRST_DAYS, "Sleep and days", "How time moves", menuIcon("sleep"), [
+    {
+      lines: [
+        "Time only moves when you sleep. Leave the farm for a week and it's still the same day when you come back.",
+        "You can sleep whenever you like, as often as you like, except in a battle. It costs you nothing but the rest of the day.",
+      ],
+    },
+    {
+      title: "What a night does",
+      lines: [
+        "Your energy and health fill all the way up.",
+        `It's ${B.time.daysPerSleep} day later. Each season has ${B.time.daysPerMonth} days, and after Winter comes Spring of the next year.`,
+        "Crops you watered count the day. See [[how:farming]].",
+        "Animals and dogs in a home with a full trough are fed for the new day, and the trough is empty again. See [[how:animals]].",
+        "Smelters and creameries you loaded are ready.",
+        "The News Board fills up with new jobs.",
+      ],
+    },
+  ]),
+  guide("seasons", FIRST_DAYS, "The seasons", "What each one brings", menuIcon("calendar"), [
+    {
+      lines: [
+        `Each season lasts ${B.time.daysPerMonth} days, and a year is four seasons: Spring, Summer, Fall and Winter. They're your farm's own and only move when you sleep.`,
+        "The season decides two things: what you can plant, and which fish are in the pond besides the Core ones. Mining, foraging and everything else are the same all year.",
+        "Nothing withers. A crop planted on the last day of Fall grows all through Winter.",
+      ],
+    },
+    ...MONTHS.map((m) => ({
+      title: MONTH_NAMES[m],
+      lines: [
+        cropsFor(m).length ? `Plant: ${cropsFor(m).map((c) => `[[item:${c.id}|${c.name}]]`).join(", ")}.` : `Plant: nothing new. ${WINTURR_ABOUT}`,
+        `In the pond: the ${MONTH_NAMES[m]} set, with the Mythic ${fishOf(m, "mythic")}. See [[how:fish-rarity]].`,
+      ],
+    })),
+  ]),
+  guide("skills", FIRST_DAYS, "Skills and levels", "XP, skill levels and your own level", skillPicture("mining"), [
+    {
+      lines: [
+        "There are six skills: Fishing, Mining, Foraging, Farming, Ranching and Combat. Everyone starts each at level 1.",
+        `Every try earns ${B.skills.xpPerTry} XP, whether or not it works: each cast, swing and forage, each crop you water, each animal you milk or gather from, each dog you send, and each attack. Planting, harvesting, crafting and cooking earn none.`,
+      ],
+    },
+    {
+      title: "Going up a level",
+      lines: [`From any level to the next takes that level × ${B.skills.xpPerLevel} XP. There's no top level.`],
+      table: { head: ["Level", "XP from the one before", "XP in all"], rows: LEVELS_SHOWN.map((l) => [num(l), num((l - 1) * B.skills.xpPerLevel), num(xpTo(l))]) },
+    },
+    {
+      title: "What a level does",
+      lines: [
+        "Fishing, Mining and Foraging: +1% chance of finding something, each level.",
+        "Farming: +1% chance of an [[how:harvest|abundant harvest]].",
+        "Ranching: +1% chance of [[how:animals|milk and eggs]] and [[how:dogs|dog finds]].",
+        "Combat: +1% to hit, 1% less chance of being hit, and +1 on your roll for who goes first. See [[how:fighting]].",
+        `No chance goes above ${B.skills.maxChance}%.`,
+      ],
+    },
+    {
+      title: "Your own level",
+      lines: [
+        `Add up all six skill levels. Your own level is that sum divided by ${B.player.skillLevelsPerCharacterLevel}, rounded down, plus 1.`,
+        `Each one above the first gives you ${B.player.energyPerLevel} more energy and ${B.player.healthPerLevel} more health. They fill the next time you sleep.`,
+      ],
+      table: {
+        head: ["Level", "Skill levels in all", "Energy", "Health"],
+        rows: YOU_SHOWN.map((l) => [num(l), num(l === 1 ? 6 : (l - 1) * B.player.skillLevelsPerCharacterLevel), num(B.player.startEnergy + (l - 1) * B.player.energyPerLevel), num(B.player.startHealth + (l - 1) * B.player.healthPerLevel)]),
+      },
+    },
+  ]),
+  guide("dice", FIRST_DAYS, "How a roll works", "Dice, chances and percentages", menuIcon("dice"), [
+    {
+      lines: [
+        `A d followed by a number is a die with that many sides. A d${B.combat.swordDie} lands on 1 to ${B.combat.swordDie}, each as likely as the others.`,
+        `Anything with a chance in percent rolls a ${D100}: 1 to ${SIDES}. With a ${START}% chance, ${START} of the ${SIDES} numbers work and ${SIDES - START} don't.`,
+        `Bonuses add up. A ${START}% chance with +${B.skills.toolBonusPerTier}% is ${START + B.skills.toolBonusPerTier}%, not ${START}% and a bit.`,
+        "Every roll starts fresh. Ten misses in a row don't make the next one likelier to work, and nothing is ever due.",
+      ],
+    },
+    {
+      title: "What luck looks like",
+      lines: [
+        `At ${START}%, three misses in a row happen about ${upTo(((SIDES - START) / SIDES) ** 3 * SIDES, 0)}% of the time. That's not a broken tool, just dice.`,
+        `Something that happens 1 time in ${SIDES} isn't sure to happen in ${SIDES} tries: you'd see it at least once about ${upTo((1 - (1 - 1 / SIDES) ** SIDES) * SIDES, 0)}% of the time.`,
+      ],
+    },
+    {
+      title: "Every roll in the game",
+      lines: [
+        "[[how:fishing|A bite, and which fish]], [[how:mining|a find in the mine]], [[how:foraging|a find in the woods]], [[how:harvest|an abundant harvest]], [[how:animals|milk and eggs]], [[how:dogs|what a dog brings]], [[how:fighting|every hit in a fight]] and [[how:slots|the slots]].",
+        "Crafting, cooking, smelting and everything you buy or build always work.",
+      ],
+    },
+  ]),
+  guide("tools", FIRST_DAYS, "Tools and their tiers", "Energy, bonuses and how long they last", itemIcon("diamond-pickaxe"), [
+    {
+      lines: [
+        "There are six tools, and Armor, each in ten tiers from Wooden to Necronium. A better one costs less energy, works more often and lasts longer.",
+        "You can own as many as you like, and pick which one to use. Your Bag and the page where you use it both let you switch, free.",
+      ],
+    },
+    {
+      title: "The tiers",
+      lines: ["The same for every tool. The bonus goes to the chance that tool helps with. A Sword's bonus is to hit, and Armor has neither energy nor a bonus."],
+      table: { head: ["Tier", "Energy", "Bonus", "Uses"], rows: TIERS.map((t) => [tierWord(t.tier), num(t.energyPerGo), `+${t.bonus}%`, num(t.durability)]) },
+    },
+    {
+      title: "Wearing out",
+      lines: [
+        "Every try takes one use, whether or not it works. Watering, harvesting, milking and sending dogs take one for each crop, animal or dog. Armor loses one for each hit you take, none for a miss.",
+        "After its last use, which still counts in full, a tool breaks and is gone. Nothing takes its place by itself: pick another.",
+        `A Wooden one makes ${num(B.skills.toolDurability.wooden)} tries for ${num(B.skills.toolDurability.wooden * energyOf("wooden"))} energy in all. A Necronium one makes ${num(B.skills.toolDurability.necronium)} for ${num(B.skills.toolDurability.necronium * energyOf("necronium"))}.`,
+      ],
+    },
+    {
+      title: "Where they come from",
+      lines: [
+        "Wooden: free from a shop whenever you have none of that tool.",
+        `Iron: the same shops sell a [[item:iron-fishing-pole|Fishing pole]], [[item:iron-pickaxe|Pickaxe]], [[item:iron-axe|Axe]] and [[item:iron-watering-can|Watering can]] for ${peachies(B.shops.toolPrices.iron)}, and a [[item:iron-sword|Sword]] and [[item:iron-milk-pail|Milk pail]] for ${peachies(B.shops.smallToolPrices.iron)}.`,
+        "Every other tier, and all Armor, you make at your [[place:workbench]]. See [[how:crafting]].",
+      ],
+      rows: (Object.keys(TOOL_SHOP) as ToolKind[]).map((kind) => ({ id: `item:${kind}`, note: `from ${TOOL_SHOP[kind]!.charAt(0).toUpperCase()}${TOOL_SHOP[kind]!.slice(1)}` })),
+    },
+  ]),
+  guide("bag", FIRST_DAYS, "Your Bag", "Carrying, using and throwing away", menuIcon("inventory"), [
+    {
+      lines: [
+        "It holds as much as you like. Tap an item for everything about it: what it does, what it's used in, how a tool compares with the one you're using, and what you can do with it.",
+        "With more than a few things in it you can search, sort, and switch between pictures and a list.",
+        "You can sell from your Bag wherever you are, at the shop's price: see [[how:selling]]. You can eat from it too: see [[how:cooking]].",
+        "What no shop buys can be thrown away, tools included, but not Peachies or [[item:medals|medals]]. You get nothing back.",
+      ],
+    },
+  ]),
+  guide("blessings", FIRST_DAYS, "Monthly blessings", "What each real-life month changes", gameIcon("blessing"), [
+    {
+      lines: ["These follow the real calendar, not your farm's, and are the same for everyone. [[place:news|The News Board]] shows this month's. The points add to your chance before the roll."],
+      table: {
+        head: ["Month", "Blessing"],
+        rows: [
+          ["January", `Your most energy is a tenth higher: ${B.player.startEnergy + B.player.startEnergy / B.blessings.maxDivisor} instead of ${B.player.startEnergy} at level 1.`],
+          ["February", `Your most health is a tenth higher: ${B.player.startHealth + B.player.startHealth / B.blessings.maxDivisor} instead of ${B.player.startHealth} at level 1.`],
+          ["March", `+${B.blessings.findBonus}% chance when you [[how:fishing|fish]].`],
+          ["April", `+${B.blessings.findBonus}% chance when you [[how:foraging|forage]].`],
+          ["May", `+${B.blessings.findBonus}% chance when you [[how:mining|mine]].`],
+          ["June to October", "None."],
+          ["November", `A seed you plant starts with ${B.blessings.novemberWateredDays} watered day already counted. See [[how:farming]].`],
+          ["December", `+${B.blessings.decemberRanchingBonus}% chance of [[how:animals|milk and eggs]] and [[how:dogs|dog finds]].`],
+        ],
+      },
+    },
+  ]),
+  guide("settings", FIRST_DAYS, "Settings and offline", "More farmers, sound, and no internet", menuIcon("settings"), [
+    { title: "More farmers", lines: [`You can have up to ${B.account.maxFarmers} farmers, each with their own farm, Bag and Peachies. Switch or start a new one in Settings. They can join the same guild and share its chest.`] },
+    { title: "Without the internet", lines: ["Your farm needs the internet. [[how:solitaire]], [[how:dice-and-life|Dice and the Life Counter]] and this library don't: with no connection the game offers you those.", "Offline mode, in Settings, keeps you to them on purpose, until you tap Go online."] },
+    { title: "Your screen and sound", lines: ["Your phone's screen stays awake while the game is open. To save battery, switch that off in Settings.", "Sounds and music are off until you switch them on in Settings. With your phone on silent, the game is silent too."] },
+  ]),
+
+  // ---- Fishing
+  guide(
+    "fishing",
+    FISHING,
+    "How fishing works",
+    "Every roll in a cast",
+    menuIcon("fishing"),
+    [
+      { lines: ["A cast rolls up to three times: whether something bites, which rarity it is, and which fish."] },
+      {
+        title: "First: does something bite?",
+        lines: [
+          `A ${D100} against your chance. It's the sum of:`,
+          ...chanceSum("Fishing", "Fishing pole"),
+          `- +${B.blessings.findBonus}% in March, from the [[how:blessings|blessing]]`,
+          `It never goes above ${B.skills.maxChance}%. Fishing has no stages, so nothing ever makes it harder.`,
+        ],
+      },
+      { title: "For example", lines: [example(1, "fishing-pole", null, "Fishing"), example(12, "gold-fishing-pole", null, "Fishing")] },
+      {
+        title: "Second: which rarity?",
+        lines: ["These odds are the same for everyone, always. No level, pole or blessing changes them, and bad luck doesn't build up to anything."],
+        table: { head: ["Rarity", "Of catches", "Sells for"], rows: RARITIES.map((r) => [RARITY_NAME[r], oddsText(r), peachies(B.shops.buys.gill[FISH_BY_RARITY[r][0]!])]) },
+      },
+      { title: "Third: which fish?", lines: [`Every fish of that rarity in the pond is as likely as the others: the Core ones and this season's. [[how:fish-rarity]] lists them all.`, "A catch is always exactly 1 fish."] },
+      {
+        title: "What a cast costs",
+        lines: [
+          `${energyOf("wooden")} energy with a Wooden pole, down to ${energyOf("necronium")} with a Necronium one, and one use of the pole. You pay whether or not something bites, and earn ${B.skills.xpPerTry} Fishing XP either way.`,
+          `So a better pole earns twice: more bites, and more casts a day. With ${B.player.startEnergy} energy, a Wooden pole casts ${day(B.player.startEnergy, "wooden")} times and [[item:gold-fishing-pole|a Gold Fishing pole]] ${day(B.player.startEnergy, "gold")}.`,
+          `An average catch sells for ${upTo(averageCatch, 1)} Peachies.`,
+        ],
+      },
+      { title: "The card", lines: ["A catch comes up face down, glowing in its rarity's color, and turns itself over. With Auto on, an Epic, Legendary or Mythic fish stays up longer before the next cast."] },
+    ],
+    { facts: [{ label: "Where", value: "[[place:pond]]" }, { label: "Needs", value: "[[item:fishing-pole|A Fishing pole]]" }, { label: "At level 1", value: `${START}% of casts` }] },
+  ),
+  guide("fish-rarity", FISHING, "Rarities and fish sets", "All the fish, when they bite and how rare they are", itemIcon("aurora-ray"), [
+    {
+      lines: [
+        `There are ${FISH.length} fish in ${FISH_SET_IDS.length} sets. Core fish are in the pond all year. Each season has its own set, which leaves when the season does and comes back next year.`,
+        "So the pond always holds two sets: Core and the season's.",
+      ],
+    },
+    {
+      title: "How rare one fish is",
+      lines: ["A rarity's odds, shared by every fish of it in the pond:"],
+      table: { head: ["Rarity", "Of catches", "In the pond", "One fish"], rows: RARITIES.map((r) => [RARITY_NAME[r], oddsText(r), num(fishBiting(r, "sprong").length), `${upTo(oneFish(r), 3)}%, ${oneIn(oneFish(r))}`]) },
+    },
+    ...FISH_SET_IDS.map((set) => ({
+      title: set === "core" ? "Core, all year" : MONTH_NAMES[set],
+      table: { head: ["Rarity", "Fish"], rows: RARITIES.map((r) => [RARITY_NAME[r], fishOf(set, r)]) },
+    })),
+  ]),
+
+  // ---- Mining and foraging
+  guide(
+    "mining",
+    GATHERING,
+    "How mining works",
+    "Every roll in a swing",
+    menuIcon("mining"),
+    [
+      { lines: ["A swing rolls once to see if you find anything. If you do, every kind of ore open at your stage rolls its own die."] },
+      {
+        title: "Do you find something?",
+        lines: [
+          `A ${D100} against your chance. It's the sum of:`,
+          ...chanceSum("Mining", "Pickaxe"),
+          `- +${B.blessings.findBonus}% in May, from the [[how:blessings|blessing]]`,
+          `- −${B.stages.harderBy}% for every ${B.stages.harderEvery} [[how:stages|stages]] you've gone down`,
+          `It never goes below ${B.stages.lowestChance}% or above ${B.skills.maxChance}%. The stage comes off before the ${B.skills.maxChance}% limit, so points past it still help deep down.`,
+        ],
+      },
+      { title: "For example", lines: [example(1, "pickaxe", 1, "Mining"), example(12, "gold-pickaxe", 31, "Mining")] },
+      diceTable("mining"),
+      {
+        title: "What a swing costs",
+        lines: [`${energyOf("wooden")} energy with a Wooden Pickaxe, down to ${energyOf("necronium")} with a Necronium one, and one use of the Pickaxe. You pay whether or not you find anything, and earn ${B.skills.xpPerTry} Mining XP either way.`],
+      },
+      { title: "Going deeper", lines: ["[[how:stages]] says how you move on, and [[how:bosses]] who's in the way."] },
+    ],
+    { facts: [{ label: "Where", value: "[[place:tunnel]]" }, { label: "Needs", value: "[[item:pickaxe|A Pickaxe]]" }, { label: "At level 1", value: `${START}% of swings` }] },
+  ),
+  guide(
+    "foraging",
+    GATHERING,
+    "How foraging works",
+    "Every roll in a go",
+    menuIcon("foraging"),
+    [
+      { lines: ["A go rolls once to see if you find anything. If you do, everything open at your stage rolls its own die."] },
+      {
+        title: "Do you find something?",
+        lines: [
+          `A ${D100} against your chance. It's the sum of:`,
+          ...chanceSum("Foraging", "Axe"),
+          `- +${B.blessings.findBonus}% in April, from the [[how:blessings|blessing]]`,
+          `- −${B.stages.harderBy}% for every ${B.stages.harderEvery} [[how:stages|stages]] you've gone in`,
+          `It never goes below ${B.stages.lowestChance}% or above ${B.skills.maxChance}%. The stage comes off before the ${B.skills.maxChance}% limit.`,
+        ],
+      },
+      { title: "For example", lines: [example(1, "axe", 1, "Foraging"), example(8, "iron-axe", 11, "Foraging")] },
+      diceTable("foraging"),
+      {
+        title: "What a go costs",
+        lines: [
+          `${energyOf("wooden")} energy with a Wooden Axe, down to ${energyOf("necronium")} with a Necronium one, and one use of the Axe. You pay whether or not you find anything, and earn ${B.skills.xpPerTry} Foraging XP either way.`,
+          `Past stage ${stageName(B.gathering.dice.foraging.at(-1)!.from)} there's nothing new to find for now, only harder goes. You can go back whenever you like.`,
+        ],
+      },
+    ],
+    { facts: [{ label: "Where", value: "[[place:woodland]]" }, { label: "Needs", value: "[[item:axe|An Axe]]" }, { label: "At level 1", value: `${START}% of goes` }] },
+  ),
+  guide("stages", GATHERING, "Stages", "How you go deeper, and what it costs you", itemIcon("coal"), [
+    {
+      lines: [
+        `The mine and the woods each have their own, starting at stage ${stageName(1)}, with no last one.`,
+        `Find something on ${B.stages.catchesPerStage} goes and you move up. A go counts once, however much it brings back. A miss doesn't count, but never sets you back.`,
+        "You never lose a stage, whatever the season.",
+      ],
+    },
+    {
+      title: "It gets harder",
+      lines: [`Every ${B.stages.harderEvery} stages take ${B.stages.harderBy}% off your chance, a point at a time. One tier of tool wins back ${B.skills.toolBonusPerTier}%, about ${upTo((B.skills.toolBonusPerTier * B.stages.harderEvery) / B.stages.harderBy, 1)} stages' worth.`],
+      table: { head: ["Stage", "Takes off"], rows: STAGES_SHOWN.map((s) => [stageName(s), off(s) ? `${off(s)}%` : "Nothing"]) },
+    },
+    {
+      title: "Going back",
+      lines: ["You can play any stage you've cleared. Finds are easier there, but only what's open at that stage turns up. You keep what you find and the XP, but only your furthest stage moves you up.", "Clearing a stage has no prize of its own: what's new is what you can find."],
+    },
+    { title: "Bosses", lines: ["Some of the mine's stages are a fight. See [[how:bosses]]."] },
+  ]),
+  guide("bosses", GATHERING, "The mine's bosses", "Who blocks the way, and where", "/icons/enemy-scorchibald-1.png", [
+    {
+      lines: [
+        `Eight stages of the mine hold a boss and nothing else. Beat it once and the next stage opens for good.`,
+        "There's nothing to mine on a boss's stage. If you're not ready, go back a stage: you keep what you find, but it won't move you up.",
+        "You choose when to fight, with the Fight button. Bring a [[item:sword|Sword]] and [[item:armor|Armor]], and [[how:cooking|food]] if you have it. Lose or run, and you can try again as often as you like. The boss is at full health each time.",
+        "Go back to a boss you've beaten and you can fight it again. It drops its item every time.",
+      ],
+    },
+    {
+      title: "All eight",
+      table: { head: ["Stage", "Boss", "Health", "Guards"], rows: BOSSES.map((b) => [num(B.bosses[b.id].stage), `[[monster:${b.id}]]`, num(B.bosses[b.id].health), `[[item:${B.gathering.dice.mining.find((d) => d.from === B.bosses[b.id].stage + 1)!.find}]]`]) },
+    },
+    { lines: ["Each boss's page has its moves and your odds against it. [[how:fighting]] has every roll."] },
+  ]),
+
+  // ---- Farming
+  guide(
+    "farming",
+    FARMING,
+    "Growing crops",
+    "From a seed to a ripe crop",
+    fieldIcon("sprout"),
+    [
+      {
+        title: "Planting",
+        lines: [`[[person:petunia]] sells the season's seeds for ${peachies(B.shops.seedPrice)}. Planting one takes ${B.farming.plantEnergy} energy and an empty slot in a [[how:plots|plot]]. The season only decides what you can plant.`],
+        table: { head: ["Crop", "Plant in", "Sells for"], rows: CROPS.map((c) => [`[[item:${c.id}|${c.name}]]`, months(c), peachies(B.shops.buys.petunia[c.id])]) },
+      },
+      {
+        title: "Watering",
+        lines: [
+          `A crop needs water on ${B.farming.daysToRipen} different days. It's ripe the morning after the last one.`,
+          "Water each crop once a day. A day you miss doesn't count, but doesn't hurt it either. Nothing dies and nothing withers, even in Winter.",
+          `Each one costs ${energyOf("wooden")} energy with a Wooden Watering can, down to ${energyOf("necronium")} with a Necronium one, takes one use of the can, and earns ${B.skills.xpPerTry} Farming XP.`,
+          `In November a new seed starts with ${B.blessings.novemberWateredDays} watered day.`,
+        ],
+      },
+      {
+        title: "What a crop costs and earns",
+        lines: [
+          `With a Wooden can: ${B.farming.plantEnergy} energy to plant, ${B.farming.daysToRipen} × ${energyOf("wooden")} to water and ${B.farming.harvestEnergy} to harvest: ${B.farming.plantEnergy + B.farming.daysToRipen * energyOf("wooden") + B.farming.harvestEnergy} in all. With a Necronium one it's ${B.farming.plantEnergy + B.farming.daysToRipen * energyOf("necronium") + B.farming.harvestEnergy}.`,
+          `A crop sells for ${peachies(B.shops.buys.petunia.strawberry)}, so after the seed you're ${peachies(B.shops.buys.petunia.strawberry - B.shops.seedPrice)} up.`,
+        ],
+      },
+      { title: "All at once", lines: ["Plant all, Water all and Harvest all do every plot you own, as far as your seeds, energy and can go."] },
+    ],
+    { facts: [{ label: "Where", value: "[[place:plots]]" }, { label: "Needs", value: "[[item:watering-can|A Watering can]]" }, { label: "Ripe after", value: `${B.farming.daysToRipen} watered days` }] },
+  ),
+  guide("harvest", FARMING, "Harvesting", "The roll for an abundant harvest", fieldIcon("pumpkin-ripe"), [
+    { lines: [`Harvesting a ripe crop takes ${B.farming.harvestEnergy} energy with any Watering can, and one use of it. You always get at least 1.`] },
+    {
+      title: "The rolls",
+      lines: [
+        `First a ${D100} against your Farming chance, the sum of:`,
+        ...chanceSum("Farming", "Watering can"),
+        `If that works, a d${B.farming.abundantOnD3}. On a ${B.farming.abundantOnD3} the harvest is abundant and gives ${B.farming.abundantCrops} crops.`,
+      ],
+    },
+    {
+      title: "For example",
+      lines: [
+        `Farming level 1 with a Wooden can: ${START}% × 1 in ${B.farming.abundantOnD3} = ${upTo(START / B.farming.abundantOnD3, 1)}% of harvests give ${B.farming.abundantCrops}.`,
+        `Farming level ${SKILLED} with [[item:diamond-watering-can|a Diamond Watering can]]: ${SKILLED_HARVEST}% × 1 in ${B.farming.abundantOnD3} = ${upTo(SKILLED_HARVEST / B.farming.abundantOnD3, 1)}%.`,
+      ],
+    },
+  ]),
+  guide("plots", FARMING, "Plots", "More room to grow", fieldIcon("soil"), [
+    { lines: ["Each plot has 10 slots, for one crop each. Plot 1 is free. You buy the others in order, each for twice the last, with no limit."], table: { head: ["Plot", "Costs"], rows: plots } },
+  ]),
+
+  // ---- Animals
+  guide("animals", ANIMALS, "Cows and chickens", "Feeding, milk and eggs", "/icons/animal-cow.png", [
+    {
+      title: "Homes",
+      lines: [
+        `Cows live in [[place:barns]] and chickens in [[place:coops]], ${B.animals.perBuilding} to each. [[person:walter]] builds them: the first barn costs ${costOf("barns")}, the first coop ${costOf("coops")}. The next one of the same kind costs double.`,
+        `[[person:daisy]] sells cows for ${peachies(B.animals.cowPrice)} and chickens for ${peachies(B.animals.chickenPrice)}.`,
+      ],
+    },
+    {
+      title: "Feeding",
+      lines: [
+        `Each barn and coop has one trough. Filling it takes ${B.animals.troughFeed} [[item:feed]] and ${B.animals.fillEnergy} energy, however many live there.`,
+        "Fill it before you sleep. In the morning everyone there is fed for the day and the trough is empty again. So an animal you buy today can give tomorrow.",
+      ],
+    },
+    {
+      title: "The roll for milk and eggs",
+      lines: [
+        `Once a day for each animal, a ${D100} against your Ranching chance, the sum of:`,
+        ...chanceSum("Ranching", "Milk pail"),
+        `- +${B.blessings.decemberRanchingBonus}% in December, from the [[how:blessings|blessing]]`,
+        "It gives 1 [[item:milk]] or 1 [[item:egg]]. An animal that wasn't fed never gives anything, but still costs you the energy.",
+        `At level 1 with a Wooden pail that's ${START}%.`,
+        `Each animal costs ${energyOf("wooden")} energy with a Wooden Milk pail, down to ${energyOf("necronium")} with a Necronium one, takes one use of the pail, and earns ${B.skills.xpPerTry} Ranching XP.`,
+      ],
+    },
+    {
+      title: "What it's worth",
+      lines: [
+        `Milk sells for ${peachies(B.shops.buys.daisy.milk)}. At ${START}% a cow earns about ${upTo((B.shops.buys.daisy.milk * START) / SIDES, 1)} Peachies a day, so she pays for herself in about ${Math.ceil(B.animals.cowPrice / ((B.shops.buys.daisy.milk * START) / SIDES))} days.`,
+        `An egg sells for ${peachies(B.shops.buys.daisy.egg)}, which makes a chicken's about ${upTo((B.shops.buys.daisy.egg * START) / SIDES, 1)} a day and ${Math.ceil(B.animals.chickenPrice / ((B.shops.buys.daisy.egg * START) / SIDES))} days.`,
+        "The [[how:creamery|creamery]] turns both into something worth more.",
+      ],
+    },
+  ]),
+  guide("dogs", ANIMALS, "Dog adventures", "Kennels, Cavaliers and what they find", menuIcon("dogs"), [
+    { lines: [`[[place:dogs]] hold ${B.animals.perBuilding} Cavaliers each. The first costs ${costOf("dogs")}, and each one after costs double. [[person:daisy]] sells Cavaliers for ${peachies(B.animals.cavalierPrice)}, in two coats.`, `Each kennel has one trough: ${B.animals.troughFeed} [[item:feed]] and ${B.animals.fillEnergy} energy before you sleep feeds every dog in it for the next day.`] },
+    {
+      title: "The rolls",
+      lines: [
+        `Once a day each dog can go on an adventure. First a ${D100} against your Ranching chance, the sum of:`,
+        ...chanceSum("Ranching", "Milk pail"),
+        `- +${B.blessings.decemberRanchingBonus}% in December, from the [[how:blessings|blessing]]`,
+        "If that works, a d3 picks 1 [[item:oak-wood]], 1 [[item:stone]] or 1 [[item:trout]].",
+        "A dog that wasn't fed can still go, but never finds anything.",
+      ],
+    },
+    { title: "What it costs", lines: [`The same as milking a cow: ${energyOf("wooden")} energy with a Wooden Milk pail, down to ${energyOf("necronium")} with a Necronium one, and one use of the pail for each dog. Each earns ${B.skills.xpPerTry} Ranching XP.`] },
+  ]),
+
+  // ---- Making things
+  guide("crafting", MAKING, "The workbench", "Making your own tools and armor", menuIcon("workbench"), [
+    {
+      lines: [
+        `[[person:walter]] builds you a [[place:workbench]] for ${costOf("workbench")}. You only need one, and it never wears out.`,
+        `Each craft takes its materials and ${B.crafting.energy} energy, always works, and is ready at once. It earns no XP.`,
+        "A tool you make is just as good as one from a shop.",
+      ],
+    },
+    {
+      title: "The path up",
+      lines: [
+        "Stone tools take [[item:oak-wood]] and [[item:stone]]. Above that, the same recipes take ingots, or Diamonds, in place of the stone.",
+        "Ore becomes an ingot in a [[how:smelting|smelter]]. An [[item:uncut-diamond]] is cut into a [[item:diamond]] right here at the workbench.",
+        "Armor takes only its own material.",
+      ],
+    },
+    {
+      title: "What each tool takes",
+      lines: ["The material is Stone, an ingot or a Diamond, whichever the tier is made of."],
+      table: {
+        head: ["Tool", "Oak Wood", "Material"],
+        rows: TOOL_KINDS.map((kind) => {
+          const needs = B.crafting.recipes[`stone-${kind}`] as Partial<Record<ItemId, number>>;
+          return [TOOL_NAMES[kind], needs["oak-wood"] ? num(needs["oak-wood"]) : "None", num(needs.stone!)];
+        }),
+      },
+    },
+    { title: "Every recipe", lines: ["The Recipes section of the library lists them all, and each item's page has its own."] },
+  ]),
+  guide("cooking", MAKING, "Cooking and eating", "Recipes, and what food gives you", menuIcon("kitchen"), [
+    { lines: [`[[person:walter]] builds you a [[place:kitchen]] for ${costOf("kitchen")}. You only need one.`, `Each dish takes ${B.kitchen.energy} energy, always works, and is ready at once.`] },
+    { ...recipesAt("kitchen"), lines: ["Any Common fish works in place of the Trout. See [[how:fish-rarity]]."] },
+    {
+      title: "What food gives",
+      lines: ["Tap food in your Bag to eat it, or drink it. It never takes you past your maximum, and you can't eat what would give you nothing.", "In a battle, eat with the Item button. It uses your turn, so the monster gets its attack."],
+      table: { head: ["Food", "Gives"], rows: Object.entries(B.food).map(([id, food]) => [`[[item:${id}]]`, gainText(food)]) },
+    },
+    {
+      title: "Is it worth it?",
+      lines: [
+        `[[item:coffee]] gives the most energy, ${B.food.coffee.energy}: ${Math.floor(B.food.coffee.energy / energyOf("wooden"))} more goes with a Wooden tool, or ${Math.floor(B.food.coffee.energy / energyOf("necronium"))} with a Necronium one. The beans alone would sell for ${peachies(B.shops.buys.petunia["coffee-beans"])}.`,
+        "[[item:cheese]] and [[item:yogurt]] come from the [[how:creamery|creamery]], and [[item:milk]] straight from the cow.",
+      ],
+    },
+  ]),
+  guide("smelting", MAKING, "Smelting", "Ingots, Glass and Coal overnight", menuIcon("smelters"), [
+    {
+      lines: [
+        `[[person:walter]] builds [[place:smelters]]. The first costs ${costOf("smelters")}, and each one after costs double.`,
+        `Loading one takes ${B.smelting.loadEnergy} energy, and it's done after a night's sleep. Taking it out takes ${B.smelting.takeEnergy}, and it waits until you do. It always works, and what's inside can't be taken back.`,
+        "Each smelter makes 1 thing a night, so more smelters means more ingots a day.",
+      ],
+    },
+    recipesAt("smelters"),
+    {
+      title: "Coal",
+      lines: [
+        `Nearly everything here needs [[item:coal]]. You can mine it from stage ${stageName(B.gathering.dice.mining.find((d) => d.find === "coal")!.from)}, or smelt it from ${B.smelting.recipes.coal["oak-wood"]} Oak Wood.`,
+        "Nobody buys ingots or Glass. Ingots make [[how:crafting|tools and armor]], and Glass goes into an [[place:aquarium|aquarium]].",
+      ],
+    },
+  ]),
+  guide("creamery", MAKING, "The creamery", "Mayonnaise, Cheese and Yogurt from Milk", menuIcon("creamery"), [
+    {
+      lines: [
+        `[[person:walter]] builds [[place:creamery|creameries]]. The first costs ${costOf("creamery")}, and each one after costs double.`,
+        `Loading one takes ${B.creamery.loadEnergy} energy, and it's done after a night's sleep. Taking it out takes ${B.creamery.takeEnergy}, and it waits until you do. It always works.`,
+      ],
+    },
+    recipesAt("creamery"),
+    {
+      title: "Is it worth it?",
+      lines: [
+        `Mayonnaise sells for ${peachies(B.shops.buys.daisy.mayonnaise)}. The Milk and Egg in it would sell for ${peachies(B.shops.buys.daisy.milk + B.shops.buys.daisy.egg)}, so it adds ${peachies(B.shops.buys.daisy.mayonnaise - B.shops.buys.daisy.milk - B.shops.buys.daisy.egg)}.`,
+        `Cheese sells for ${peachies(B.shops.buys.daisy.cheese)}. The Milk and Thistle in it would sell for ${peachies(B.shops.buys.daisy.milk + B.shops.buys.petunia.thistle)}, so it adds ${peachies(B.shops.buys.daisy.cheese - B.shops.buys.daisy.milk - B.shops.buys.petunia.thistle)}. You can eat it too.`,
+        "Nobody buys Yogurt for now, but it's good [[how:cooking|food]]. Mayonnaise can't be eaten on its own.",
+      ],
+    },
+  ]),
+
+  // ---- Fighting
+  guide(
+    "fighting",
+    FIGHTING,
+    "How a fight works",
+    "Every roll, in order",
+    itemIcon("iron-sword"),
+    [
+      {
+        title: "Before it starts",
+        lines: [`Starting a fight takes ${B.delving.startEnergy} energy, and you need a [[item:sword|Sword]] in use and enough energy left for one attack. Nothing jumps out at you: a fight only starts when you tap the button.`],
+      },
+      {
+        title: "Who goes first",
+        lines: [
+          `You and the monster each roll a d${B.combat.initiativeDie}. You add your Combat level, it adds its initiative. The higher goes first, and on a tie, you do.`,
+          "If the monster is first, it attacks once right away. After that it's your turn, then its turn, until someone's health is gone.",
+        ],
+      },
+      {
+        title: "Does it hit?",
+        lines: [
+          `The attacker rolls a ${D100}. The same sum works for both sides:`,
+          `- You: ${B.combat.baseHit}% + your Combat level + your Sword's bonus − the monster's defense.`,
+          `- The monster: ${B.combat.baseHit}% + its offense − your Combat level.`,
+          `It's never under ${B.combat.lowestHit}% or over ${B.combat.highestHit}%.`,
+        ],
+      },
+      {
+        title: "How hard?",
+        lines: [
+          `- You: a d${B.combat.swordDie} + your Sword's damage − the monster's armor.`,
+          "- The monster: its move's die + its extra damage − your Armor.",
+          `A hit always does at least ${B.combat.leastDamage}, whatever the armor.`,
+        ],
+      },
+      {
+        title: "Swords and Armor",
+        table: {
+          head: ["Tier", "To hit", "Damage", "Armor blocks"],
+          rows: toolsOf("sword").map((t) => [`[[item:${t.itemId}|${tierWord(t.tier)}]]`, `+${t.attackBonus}%`, `${1 + t.damageBonus} to ${B.combat.swordDie + t.damageBonus}`, num(B.combat.armor[t.tier])]),
+        },
+      },
+      {
+        title: "For example",
+        lines: [
+          `Combat level ${5} with [[item:iron-sword|an Iron Sword]] and [[item:iron-armor]] against [[monster:scorchibald]]:`,
+          `You hit ${B.combat.baseHit} + ${5} + ${B.combat.attackBonus.iron} − ${B.bosses.scorchibald.defense} = ${hitChance(5, B.combat.attackBonus.iron, B.bosses.scorchibald.defense)}% of the time, for ${1 + B.combat.damageBonus.iron} to ${B.combat.swordDie + B.combat.damageBonus.iron}.`,
+          `It hits ${B.combat.baseHit} + ${B.bosses.scorchibald.offense} − ${5} = ${hitChance(B.bosses.scorchibald.offense, 0, 5)}% of the time. Its Belly Bump does ${1 + B.bosses.scorchibald.damageBonus} to ${B.combat.moves["belly-bump"].damageDie + B.bosses.scorchibald.damageBonus}, less the ${B.combat.armor.iron} your Armor blocks.`,
+        ],
+      },
+      {
+        title: "The monster's moves",
+        lines: [`Each monster has a weak move that's always ready and a strong one. At the start of its turn it rolls a die for the strong one, and on a 1 uses it at once. Each monster's page has both.`],
+      },
+      {
+        title: "Your turn",
+        lines: [
+          `Attack takes ${energyOf("wooden")} energy with a Wooden Sword, down to ${energyOf("necronium")} with a Necronium one, hit or miss, and one use of the Sword. It earns ${B.skills.xpPerTry} Combat XP.`,
+          "Item eats one [[how:cooking|food]]. It costs no energy but uses your turn.",
+          "Switching Swords or Armor is free and uses no turn.",
+          "Run always works and costs nothing. Going to another page is running away too, and the next fight starts fresh. Close the game, and the fight waits for you.",
+          "Auto attacks for you until the fight ends, your energy runs out or your Sword breaks. It doesn't stop when your health is low, so it can lose.",
+        ],
+      },
+      { title: "How it ends", lines: ["Win and you get the monster's item, every time.", `Lose and you're sent home to sleep, with ${B.combat.lostHealth} health and ${B.combat.lostEnergy} energy. You never lose Peachies or items.`] },
+    ],
+    { facts: [{ label: "Needs", value: "[[item:sword|A Sword]]" }, { label: "Trains", value: "[[how:skills|Combat]]" }] },
+  ),
+  guide(
+    "delving",
+    FIGHTING,
+    "Delving",
+    "Going down the dungeon",
+    menuIcon("delving"),
+    [
+      {
+        lines: [
+          `${DUNGEON.name} goes down stage by stage, with no end. Win a fight on your deepest stage and the next one opens. You never lose a stage, and you can go back to any you've cleared.`,
+          `Each fight is with [[monster:rattlebones]], the [[monster:pond-serpent]] or [[monster:sasquatch]], each as likely.`,
+          `Starting one takes ${B.delving.startEnergy} energy. [[how:fighting]] has the rest.`,
+        ],
+      },
+      {
+        title: "How they grow",
+        lines: [
+          `A monster has ${monsterHealth(1)} health on stage ${stageName(1)} and ${B.delving.healthPerLevel} more each stage. Every ${B.delving.strongEvery}th stage holds a stronger one, with ${B.delving.strongTimes} times the health: ${monsterHealth(B.delving.strongEvery)} on stage ${stageName(B.delving.strongEvery)}, ${monsterHealth(2 * B.delving.strongEvery)} on ${stageName(2 * B.delving.strongEvery)}.`,
+          `Offense, defense and initiative go up by 1 every ${B.combat.monsters.rattlebones.offenseEvery} stages, and damage by 1 every ${B.combat.monsters.rattlebones.damageEvery}.`,
+        ],
+      },
+      { title: "What you win", lines: [`A keepsake every time, which [[person:marnie]] buys for ${peachies(B.shops.buys.marnie.bone)}.`] },
+    ],
+    { beta: true },
+  ),
+
+  // ---- Town
+  guide("selling", TOWN, "Buying and selling", "Who buys what, and how", itemIcon("gold"), [
+    {
+      lines: [
+        "Each shop buys its own kind of thing, always at the same price. Sell from your Bag wherever you are, or with the Sell button at a shop. It takes no energy and no time.",
+        "Nobody buys tools, seeds, Feed, Sand, Glass, ingots, cut jewels or most food.",
+      ],
+    },
+    { title: "Who buys what", rows: [{ id: "person:gill", note: "fish" }, { id: "person:rocky", note: "stone, ores and uncut jewels" }, { id: "person:petunia", note: "crops" }, { id: "person:marnie", note: "keepsakes" }, { id: "person:walter", note: "wood and finds" }, { id: "person:daisy", note: "milk, eggs, Mayonnaise and Cheese" }] },
+    { title: "Buying", lines: [`Seeds and Feed come 1 to ${B.shops.maxPurchase} at a time. Tools come one at a time, and you can own as many as you like.`] },
+  ]),
+  guide("jobs", TOWN, "Jobs and hearts", "Helping out from the News Board", gameIcon("heart-full"), [
+    {
+      title: "Jobs",
+      lines: [
+        `Each morning [[place:news|the News Board]] fills up to ${B.jobs.onBoard} jobs. Each is one of the ten townspeople, at random, asking for ${B.jobs.quantity} [[item:oak-wood]] or [[item:stone]].`,
+        `A job pays ${B.jobs.bonusPercent}% more than a shop does, to the nearest Peachy: ${B.jobs.quantity} × ${B.shops.buys.walter["oak-wood"]} + ${B.jobs.bonusPercent}% = ${peachies(jobPrice(B.shops.buys.walter["oak-wood"]))}.`,
+        `Handing one over takes ${B.jobs.energy} energy. It stays up for ${B.jobs.lastsDays} days, counting the day it appears, and letting one go costs you nothing. A job you finish is replaced the next morning.`,
+      ],
+    },
+    {
+      title: "Hearts",
+      lines: [
+        `Each job gives you ${heartsText(B.jobs.heartsPerJob)} of a heart with whoever asked, up to ${B.jobs.maxHearts} hearts each. That's ${B.jobs.maxHearts / B.jobs.heartsPerJob} jobs to fill one person's. You never lose them.`,
+        "Someone with full hearts still asks and still pays. Hearts don't do anything else yet.",
+        "See everyone's in Relationships, under You.",
+      ],
+    },
+  ]),
+  guide("town-goal", TOWN, "Town goal and medals", "Giving together at All Together Now", menuIcon("community-center"), [
+    {
+      lines: [
+        "Each real week, Monday to Sunday, the whole town works toward one goal: [[item:oak-wood]] one week, [[item:stone]] the next. The two together are a round.",
+        `Every round asks for ${B.community.loopGrowth} times as much as the last, rounded up. Miss a goal and it starts over from round 1.`,
+      ],
+      table: { head: ["Round", "Goal for each"], rows: goals.map((g, i) => [num(i + 1), num(g)]) },
+    },
+    {
+      title: "Giving",
+      lines: ["Give as much as you like to [[person:bonnie]], even after the goal is reached. Everything counts toward your place, and you get nothing back for it. It takes no energy."],
+    },
+    { title: "Medals", lines: ["If the goal is met, the three who gave the most get a [[item:medals|medal]]: gold, silver or bronze. On a tie, whoever got to that amount first is ahead. It comes in the mail: take it from your Mailbox."] },
+  ]),
+  guide("guilds", TOWN, "Guilds", "Playing together at Join the Club", personIcon("buddy"), [
+    {
+      lines: [
+        `Start a guild with [[person:buddy]] for ${peachies(B.guilds.createPrice)}, or join one free with its code. You can be in as many as you like, and each holds up to ${B.guilds.maxMembers} players.`,
+        "Members can see each other's profile, farm and Bag, Peachies included.",
+      ],
+    },
+    { title: "The chest", lines: ["Anyone in the guild can put things in, and anyone can take them out. A tool keeps the uses it had. Wooden tools can't go in.", "When the last member leaves, the guild closes and what's in its chest is gone."] },
+    { title: "The guild master", lines: ["Whoever starts it. They see the code on the Guild tab, can change it, and can remove people, which changes the code too. If they leave, the longest member takes over."] },
+  ]),
+
+  // ---- Games
+  guide(
+    "slots",
+    GAMES,
+    "Slots",
+    "The odds, and what they cost you",
+    menuIcon("slots"),
+    [
+      {
+        lines: [
+          `A spin costs ${peachies(B.casino.playGold)} and ${B.casino.playEnergy} energy. A win pays back ${peachies(B.casino.winGold)}.`,
+          `It rolls a ${D100}, and ${B.casino.slotsWinFrom} or more wins: ${upTo(slotsWin * SIDES, 1)}% of spins. A win shows three of a kind. Which kind it is makes no difference.`,
+          `On average that's ${upTo(slotsWin, 2)} × ${B.casino.winGold} = ${upTo(slotsWin * B.casino.winGold, 2)} Peachies back for ${B.casino.playGold} spent, so a spin costs you ${upTo(slotsAverage, 2)} Peachies in the long run. Play for fun.`,
+        ],
+      },
+    ],
+    { facts: [{ label: "Where", value: "[[place:lola]]" }] },
+  ),
+  guide(
+    "blackjack",
+    GAMES,
+    "Blackjack",
+    "The rules at Lola's table",
+    menuIcon("blackjack"),
+    [
+      {
+        lines: [
+          `A hand costs ${peachies(B.casino.playGold)} and ${B.casino.playEnergy} energy. A win pays back ${peachies(B.casino.winGold)}.`,
+          "One deck of 52 cards, shuffled for every hand. Get closer to 21 than the dealer without going over.",
+          "Number cards count their number, a jack, queen or king counts 10, and an ace 11 or 1, whichever is better.",
+          "You get two cards. Hit for another, or Stand to stop. Over 21 loses at once, and at exactly 21 you stand.",
+          `The dealer then draws until ${B.casino.dealerStandsOn} or more. If they go over 21, you win. A tie loses.`,
+          `You need to win ${upTo((B.casino.playGold / B.casino.winGold) * SIDES, 1)}% of your hands to break even.`,
+        ],
+      },
+    ],
+    { facts: [{ label: "Where", value: "[[place:lola]]" }] },
+  ),
+  guide(
+    "hay-there",
+    GAMES,
+    "Hay There",
+    "The hen, the hay and what a run pays",
+    menuIcon("hay-there"),
+    [
+      {
+        lines: [
+          `Tap to flap the hen between the hay bales. A run takes ${B.hayThere.energy} energy and no Peachies.`,
+          `Every ${B.hayThere.balesPerGold} bales wins you 1 Peachy, however far you fly. Stop any time and you keep what you've won.`,
+          `Every ${B.hayThere.harderEvery} bales it gets ${upTo((B.hayThere.speedStep / B.hayThere.speed) * SIDES, 0)}% of its starting speed faster, and the gaps ${upTo((B.hayThere.gapStep / B.hayThere.gap) * SIDES, 0)}% tighter. After ${hardest} bales it stays as hard as it is.`,
+        ],
+      },
+    ],
+    { facts: [{ label: "Where", value: "[[place:lola]]" }] },
+  ),
+  guide("solitaire", GAMES, "Solitaire", "A free card game that pays a little", menuIcon("solitaire"), [
+    {
+      lines: [
+        `It's in The Crossroads, under Miscellaneous. A game costs nothing, and every win pays ${peachies(B.solitaire.winGold)}. A win only pays with the internet: without it you play just for fun.`,
+        "Every game dealt can be won, if you find the way. Hint shows you the next move of one that works.",
+      ],
+    },
+    {
+      title: "The rules",
+      lines: [
+        "Each suit has its animal: dogs for hearts, hens for diamonds, pigs for clubs and cows for spades.",
+        "Build columns down in turns of red and black, and each suit up from ace to king. Only a king can fill an empty column.",
+        "The deck turns one card at a time, as often as you like, and you can undo as far back as you like.",
+        "Drag a card where it goes, or tap it and then tap the place. Tap it twice to send it to its suit's pile.",
+        "Once every card on the table is face up you've won, and the rest goes up by itself. An unfinished game waits for you.",
+      ],
+    },
+  ]),
+  guide("dice-and-life", GAMES, "Dice and Life Counter", "For your own tabletop games", menuIcon("life-counter"), [
+    { title: "Dice", lines: [`Dice with ${B.misc.dice.map(num).join(", ").replace(/, ([^,]*)$/, " and $1")} sides. Every side is as likely, and a d2 says Heads or Tails. The last ${B.misc.rollsShown} rolls stay up. Nothing in your farm depends on them.`] },
+    { title: "The Life Counter", lines: [`Starts at ${B.misc.lifeStart}, with a full-screen table for two or four players.`] },
+  ]),
+];

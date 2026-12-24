@@ -12,7 +12,7 @@ import ActivityScreen from "../src/components/ActivityScreen";
 import Toasts from "../src/components/Toasts";
 import { buyerOf } from "../src/itemInfo";
 
-// Covers docs/ux/action-screens.md ACT-4, ACT-13 and ACT-14, and docs/design/items.md ITEM-6.
+// Covers docs/ux/action-screens.md ACT-2 and ACT-4, and docs/design/items.md ITEM-6.
 
 const STATS = { energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } };
 const at = (world: number, stage: number): StageView => ({ skill: "mining", world, stage, catches: 5, needed: 10 });
@@ -41,47 +41,41 @@ function mine({ level = 5, stage = at(1, 3), month = 12 as RealMonth, tool = "di
   );
 }
 const swing = () => screen.getByRole("button", { name: /Swing your pickaxe/ });
-const why = () => within(screen.getByRole("list", { name: "Why" })).getAllByRole("listitem").map((li) => li.textContent);
-const card = () => within(screen.getByRole("list", { name: "Finds" })).getAllByRole("listitem").map((li) => li.textContent);
 
-describe("ACT-13: why the chance is what it is", () => {
-  it("the base, the level, the tool and the stage add up to the button's chance", async () => {
+describe("ACT-2: the chance in the button", () => {
+  it("the skill, the tool and the stage, added up", async () => {
     mine();
-    await waitFor(() => expect(why()).toEqual(["Everyone starts with54%", "Mining Lv 5+5%", "Diamond Pickaxe+25%", "Stage 03−1%"]));
-    expect(swing()).toHaveTextContent("83% chance");
+    await waitFor(() => expect(swing()).toHaveTextContent("83% chance")); // 54 + 5 + 25 − 1
   });
 
-  it("this month's blessing, in the button too; a Wooden tool and stage 01 add no line", async () => {
+  it("this month's blessing too", async () => {
     mine({ month: 5, tool: "pickaxe", stage: at(1, 1), level: 1 });
     await waitFor(() => expect(swing()).toBeEnabled());
-    expect(why()).toEqual(["Everyone starts with54%", "Mining Lv 1+1%", "Blessing of May+10%"]);
     expect(swing()).toHaveTextContent("65% chance");
   });
 
-  it("says when a limit holds it", async () => {
+  it("never below the lowest there is", async () => {
     mine({ tool: "pickaxe", stage: at(13, 1), level: 1 });
-    await waitFor(() => expect(why().at(-1)).toBe("It never goes below 5%."));
+    await waitFor(() => expect(swing()).toBeEnabled());
     expect(swing()).toHaveTextContent("5% chance");
   });
-});
 
-describe("ACT-14: what a hit can bring", () => {
-  it("every find with its odds, and where the locked ones open; no dice", () => {
+  it("LIBUI-7: how it adds up is in the library: its icon is on the skill line, and there's no list of chances", async () => {
     mine({ stage: at(3, 1) });
-    expect(card()).toEqual(["StoneEvery time", "Coal33%", "Copper Ore20%", "Sand14%", "Iron Ore11%", "Gold OreFrom stage 31", "Uncut DiamondFrom stage 41", "Darksteel OreFrom stage 51", "Mythreal OreFrom stage 61", "Adamantine OreFrom stage 71", "Necronium OreFrom stage 81"]);
-    expect(screen.getByTestId("chance-card").textContent).not.toMatch(/\bd\d+\b|dice/i);
+    expect(within(screen.getByTestId("skill-line")).getByRole("button", { name: "Library: how mining works" })).toHaveAttribute("data-library", "how:mining");
+    expect(screen.queryByTestId("chance-card")).not.toBeInTheDocument();
+    expect(screen.queryByText("Coal")).not.toBeInTheDocument();
   });
 });
 
 describe("ACT-4: a hit that brings several things", () => {
-  it("one message for them all, not one each, marked in the card, read aloud, and all in the bag", async () => {
+  it("one message for them all, not one each, read aloud, and all in the bag", async () => {
     mine({ stage: at(3, 1), finds: [{ itemId: "stone", quantity: 3 }, { itemId: "coal", quantity: 1 }, { itemId: "iron-ore", quantity: 1 }] });
     await waitFor(() => expect(swing()).toBeEnabled());
     await userEvent.click(swing());
     await waitFor(() => expect(screen.getByTestId("latest-find")).toHaveTextContent(/^(Clink!|Something glints!|Nice swing!) You found 3 Stone, Coal and Iron Ore!$/));
     expect(screen.getByTestId("latest-find").querySelectorAll("img")).toHaveLength(3);
     expect(screen.queryByTestId("toast")).not.toBeInTheDocument();
-    expect(card().filter((l) => l!.includes("got"))).toEqual(["StoneEvery time · got 3", "Coal33% · got 1", "Iron Ore11% · got 1"]);
     expect(screen.getByTestId("carry")).toHaveTextContent("In your bag: 5 stone, ores and jewels");
   });
 

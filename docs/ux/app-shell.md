@@ -15,7 +15,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   (SHELL-15).
 - **SHELL-6** Pages the launcher opens have no Back: the launcher is how you leave them. Deep pages
   have Back, which goes to their fixed parent: a plot to Plots, a barn to Barns, a coop to Coops,
-  Slots and Blackjack to Lola, an admin's player and Recent changes to Admin, Who's playing? to Settings.
+  Slots and Blackjack to Lola, an admin's player and Recent changes to Admin, Who's playing? to Settings. Only the library's pages go back the way they were opened (LIBUI-5).
   *Why a fixed parent, not history:* Back is always predictable.
 
 ## Top bar

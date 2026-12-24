@@ -59,7 +59,7 @@ Skill levels don't change what a find is, Attack damage, energy costs or prices.
 ## Where it shows
 
 - **SKILL-7** Profile has a Skills section: a row per skill with its icon, "Mining · Level 3",
-  and an XP bar ("12/30 XP"). No percentages: the chance is on each action screen (ACT-2, ACT-13).
+  and an XP bar ("12/30 XP"). No percentages: the chance is on each action screen (ACT-2).
 - **SKILL-8** Action screens show a small line above the button: "Mining Lv 3", with "12/30 XP" at its other
   end and a bar of the way to the next level. The chance is in the button (ACT-2).
 - **SKILL-9** Any action answer carrying a skill updates the page's skills; a level-up shows a toast,

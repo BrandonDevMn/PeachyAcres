@@ -2,9 +2,8 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import App from "../src/App";
-import { BookScreen, LibraryScreen } from "../src/components/LibraryScreens";
+import { WikiScreen } from "../src/components/LibraryScreens";
 import SettingsScreen from "../src/components/SettingsScreen";
-import { BOOKS, booksFor } from "../src/library";
 import { openedPlace } from "../src/recentPlaces";
 import { isOn, setOn } from "../src/switches";
 import { dateFromDayCount } from "../src/calendar";
@@ -86,23 +85,12 @@ describe("MISC-18: what's in beta", () => {
     expect(await screen.findByRole("heading", { name: "Todos" })).toBeInTheDocument();
   });
 
-  it("the library leaves out the dungeon and keeps how fights work", () => {
-    const words = booksFor(false).flatMap((b) => [b.title, b.about, ...b.sections.flatMap((s) => [s.title ?? "", ...s.lines])]).join("\n");
-    for (const hidden of ["Mosslantern", "Delving", "dungeon", "Sasquatch", "Rattlebones"]) expect(words).not.toContain(hidden);
-    expect(words).toContain("Your chance to hit is 50%");
-    expect(booksFor(false).map((b) => b.id)).toEqual(BOOKS.map((b) => b.id));
-    expect(booksFor(true)).toBe(BOOKS);
-    const shelf = render(<LibraryScreen onOpen={() => {}} />);
-    expect(screen.getByRole("button", { name: /Swords and fighting/ })).toBeInTheDocument();
+  it("the library's Monsters are only the mine's bosses, until it's on (LIB-12)", () => {
+    const shelf = render(<WikiScreen id="section:monsters" onGroup={() => {}} onOpen={() => {}} />);
+    expect(screen.getAllByRole("heading").map((h) => h.textContent)).toEqual(["The mine's bosses"]);
     shelf.unmount();
-    render(<BookScreen id="monsters" />);
-    expect(screen.queryByText("The dungeon")).not.toBeInTheDocument();
-    expect(screen.getByText("Fighting")).toBeInTheDocument();
-  });
-
-  it("with it on, the book has the dungeon again", () => {
     setOn("beta", true);
-    render(<BookScreen id="monsters" />);
-    expect(screen.getByText("The dungeon")).toBeInTheDocument();
+    render(<WikiScreen id="section:monsters" onGroup={() => {}} onOpen={() => {}} />);
+    expect(screen.getAllByRole("heading").map((h) => h.textContent)).toEqual(["The mine's bosses", "Mosslantern Depths"]);
   });
 });

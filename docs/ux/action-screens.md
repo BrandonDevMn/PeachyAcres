@@ -4,7 +4,7 @@ Rule prefix: `ACT` · Code: `frontend/src/components/ActivityScreen.tsx` (one sc
 three), `src/activities.ts` (each activity's words and pictures) · Game rules:
 [design/gathering.md](../design/gathering.md) · What's different at the pond: [fishing.md](fishing.md)
 
-One screen for every gathering place: its banner, the stage and skill bars, the button, what you found, your chances, then your tool. Built to be tapped over and over with a thumb.
+One screen for every gathering place: its banner, the stage and skill bars, the button, what you found, then your tool. Built to be tapped over and over with a thumb.
 
 ## Layout (top to bottom)
 
@@ -28,19 +28,13 @@ One screen for every gathering place: its banner, the stage and skill bars, the 
   things it found, and no toast. A find is in green: a cheer, then what it was ("Clink! You found Stone, Coal and Sand!"), with
   each one's picture; more than three are pictures alone, after "Look at all this!". A miss says something kind ("Just a nibble. It got
   away."). Each activity has three cheers and three misses (`activities.ts`), one at random and never the last one again. The last
-  message stays, dimmed, during the next go. The chance card marks what was found in orchard green, "got {n}", until the next
-  go. VoiceOver hears every find by name.
+  message stays, dimmed, during the next go. VoiceOver hears every find by name.
 - **ACT-5** "Currently using": the picture and name of the tool in use, "142 of 200 uses left" and a bar
   (terracotta for the last fifth). Tapping it opens "Your tools" (DS-10, `ToolRows.tsx`): every tool of that kind you
   own, best tier first, each with its uses left, new ones of a tier together ("×2"), and the one in use
   marked. Tapping one puts it in use (SKILL-13) and closes the popup. What you carry is read aloud:
   "In your bag: {n} fish" / "{n} stone, ores and jewels" / "{n} wood and finds".
-- **ACT-13** Between the button and the tool, the chance card (`ChanceCard.tsx`) says why the chance is what it is, one
-  line each: what everyone starts with (`balance.skills.baseChance`), the skill's level, the tool in use, this
-  month's blessing when it helps, and what the stage takes off. The lines add up to the button's chance; when a
-  limit holds it, a last line says so ("It never goes below 5%.").
-- **ACT-14** Below that, in the mine and the woods (FISHUI-6 for the pond), everything a hit can bring here, with its picture and its odds in percent ("Every time" for the
-  main item). One that isn't open yet is dimmed and says where it opens: "From stage 05" (GATHER-10).
+(ACT-13 and ACT-14 are retired: the chance card. The library explains the chance and the finds, LIBUI-7.)
 - **ACT-10** The same card and popup (`ToolCard.tsx`) are on Plots (Watering can), Barns, Coops and
   Kennels (Milk pail) and the battle screen (Sword and armor, which says "Wearing", "Your armor" and how much it blocks). Delving has both too.
 - **ACT-15** To the right of the action button, "Auto": a refresh symbol, its arrows pointing clockwise, over the word. Tapped, it turns green and its

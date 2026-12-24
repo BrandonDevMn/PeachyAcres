@@ -40,8 +40,8 @@ Peachies and hearts, and what changed in the game.
 ## Updates
 
 - **NEWS-8** Updates lists every version, newest first. A version is titled with its date in UTC
-  ("December 22, 2026") and has a few short bullets. Where a bullet's subject has a book, a link under
-  it opens that book in Shelf Help. The versions are in `frontend/src/updates.ts`.
+  ("December 22, 2026") and has a few short bullets. Where a bullet's subject has a library page, a link under
+  it opens that page (LIB-11). The versions are in `frontend/src/updates.ts`.
 - **NEWS-9** (manual) Claude adds a version only when the user asks, covering everything released
   since the last one. A second one on the same day adds to that day's version.
 

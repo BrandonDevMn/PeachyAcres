@@ -13,7 +13,7 @@ import ActivityScreen from "../src/components/ActivityScreen";
 import { eventText } from "../src/components/BattleScreen";
 import { categoryOf, originOf } from "../src/itemInfo";
 import { forgetKnown, known } from "../src/known";
-import { BOOKS } from "../src/library";
+import { pageFor, wordsOf } from "../src/library";
 import { setMyTools } from "../src/myTools";
 import { asksForEnergy } from "./helpers/energy";
 import { openPlace } from "./helpers/nav";
@@ -197,10 +197,9 @@ describe("BATTLEUI-2: what a win says", () => {
 
 describe("LIB-3, BAG-4: what the game says about them", () => {
   it("the library lists all eight, and each item says where it's from", () => {
-    const lines = BOOKS.flatMap((b) => b.sections).find((s) => s.title === "The mine's bosses")!.lines;
-    expect(lines).toContain("Stage 10: Hissy Fitz, 21 health. Snake Snap (3 to 6 damage), Stony Stare (3 to 10 damage, recharges on a d6). Drops Shed Snakeskin, which Marnie buys for 100 Peachies.");
+    const all = wordsOf(pageFor("how:bosses", false)!);
     for (const b of BOSSES) {
-      expect(lines.some((l) => l.startsWith(`Stage ${balance.bosses[b.id].stage}: ${b.name}`))).toBe(true);
+      expect(all).toContain(`${balance.bosses[b.id].stage} ${b.name} ${balance.bosses[b.id].health}`);
       expect([categoryOf(b.drop), originOf(b.drop)]).toEqual(["keepsakes", `From ${b.name}, on stage ${balance.bosses[b.id].stage} of Pebblepick Tunnel`]);
     }
   });

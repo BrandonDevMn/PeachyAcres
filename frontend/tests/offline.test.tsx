@@ -63,7 +63,7 @@ describe("OFF-1: no connection", () => {
     expect(OFFLINE_PLACES).toHaveLength(4);
     await settle();
     calls = [];
-    for (const [name, there] of [["Solitaire", "Deal"], ["Dice", "Roll a d20"], ["Life Counter", "Gain 1 life"], ["Shelf Help", /^Every item/]] as const) {
+    for (const [name, there] of [["Solitaire", "Deal"], ["Dice", "Roll a d20"], ["Life Counter", "Gain 1 life"], ["Shelf Help", /^How to play/]] as const) {
       await userEvent.click(button(name));
       expect(within(screen.getByRole("banner")).getByRole("heading", { name })).toBeInTheDocument();
       expect(button(there)).toBeInTheDocument();
@@ -74,16 +74,18 @@ describe("OFF-1: no connection", () => {
     expect(calls).toEqual([]);
   });
 
-  it("a book opens and goes back to the shelf; Paige knows the farmer", async () => {
+  it("a page opens from a page, and goes back the way it came; Paige knows the farmer", async () => {
     rememberFarmer(WREN);
     signal = false;
     render(<App />);
     await userEvent.click(await screen.findByRole("button", { name: "Shelf Help" }));
     expect(screen.getByTestId("person-card")).toHaveTextContent("Wren");
-    await userEvent.click(button(/^Getting started/));
+    await userEvent.click(button(/^How to play/));
+    await userEvent.click(button(/^Settings and offline/));
     expect(screen.getByRole("region", { name: "Without the internet" })).toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to How to play" }));
     await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to Shelf Help" }));
-    expect(screen.getByRole("list", { name: "Books" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Sections" })).toBeInTheDocument();
   });
 
   it("OFF-2: nothing about the farm is offered, and Try again brings it all back", async () => {

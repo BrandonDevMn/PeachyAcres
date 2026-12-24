@@ -860,7 +860,7 @@ export interface SkillGain extends SkillView {
 /** GET /api/v1/me/skills. */
 export interface SkillsResponse {
   skills: SkillView[];
-  /** The real month now, so a page can show what its blessing adds (ACT-13). Optional for older servers. */
+  /** The real month now, so a page can show what its blessing adds (ACT-2). Optional for older servers. */
   month?: RealMonth;
 }
 

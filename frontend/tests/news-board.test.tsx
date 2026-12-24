@@ -7,7 +7,7 @@ import App from "../src/App";
 import Hearts, { heartsText } from "../src/components/Hearts";
 import { NewsBoardScreen } from "../src/components/NewsBoardScreen";
 import RelationshipsScreen from "../src/components/RelationshipsScreen";
-import { BOOKS } from "../src/library";
+import { ALL_PAGES, titleOf } from "../src/library";
 import { TOWN_LIST } from "../src/townspeople";
 import { UPDATES, updateTitle } from "../src/updates";
 import { openPlace, openTab } from "./helpers/nav";
@@ -62,10 +62,10 @@ describe("NEWS-1: the board", () => {
     expect(blessing.compareDocumentPosition(tabs[0]!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     await openTab("Updates");
     expect(blessing).toBeVisible();
-    // An update's book opens in the library.
+    // An update's page opens in the library, and Back is here again.
     await userEvent.click(screen.getByRole("button", { name: /Jobs and hearts/ }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Jobs and hearts" })).toBeInTheDocument();
-    expect(within(screen.getByRole("banner")).getByRole("button", { name: "Back to Shelf Help" })).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByRole("button", { name: "Back to where you were" })).toBeInTheDocument();
   });
 
   it("SHELL-10: opens with the jobs already read, its buttons waiting for the fresh answer", async () => {
@@ -179,28 +179,21 @@ describe("NEWS-8: Updates", () => {
     expect(updateTitle("2026-12-22")).toBe("December 22, 2026");
     const dates = UPDATES.map((u) => u.date);
     expect(dates).toEqual([...new Set(dates)].sort().reverse());
-    const onBook = vi.fn();
+    const onLibrary = vi.fn();
     server();
-    render(<NewsBoardScreen onOffline={() => {}} onBook={onBook} />);
+    render(<NewsBoardScreen onOffline={() => {}} onLibrary={onLibrary} />);
     await openTab("Updates");
     const list = screen.getByRole("list", { name: "Updates" });
     expect(within(list).getAllByRole("heading").map((h) => h.textContent)).toEqual(dates.map(updateTitle));
     for (const line of UPDATES[0]!.lines) expect(list).toHaveTextContent(line.text);
     await userEvent.click(within(list).getAllByRole("button")[0]!);
-    const first = BOOKS.find((b) => b.id === UPDATES.flatMap((u) => u.lines).find((l) => l.book)!.book)!;
-    expect(onBook).toHaveBeenCalledWith({ id: first.id, title: first.title });
+    const first = UPDATES.flatMap((u) => u.lines).find((l) => l.page)!.page!;
+    expect(within(list).getAllByRole("button")[0]).toHaveTextContent(`In the library: ${titleOf(first)}`);
+    expect(onLibrary).toHaveBeenCalledWith(first);
   });
 
-  it("every book an update points to is on the shelf", () => {
-    const shelf = new Set(BOOKS.map((b) => b.id));
-    for (const { book } of UPDATES.flatMap((u) => u.lines)) if (book) expect(shelf).toContain(book);
-  });
-});
-
-describe("LIB-2, LIB-3: the Jobs and hearts book", () => {
-  it("comes after the town goal, with the real numbers", () => {
-    const ids = BOOKS.map((b) => b.id);
-    expect(ids[ids.indexOf("jobs") - 1]).toBe("community");
-    expect(BOOKS.find((b) => b.id === "jobs")!.sections.flatMap((s) => s.lines).join(" ")).toContain("pays 10% more than a shop does: 22 Peachies for wood and 22 Peachies for Stone");
+  it("every page an update points to is in the library", () => {
+    const pages = new Set(ALL_PAGES.map((p) => p.id));
+    for (const { page } of UPDATES.flatMap((u) => u.lines)) if (page) expect(pages).toContain(page);
   });
 });

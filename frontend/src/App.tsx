@@ -51,7 +51,8 @@ import SolitaireScreen from "./components/SolitaireScreen";
 import { forgetPlaces, openedPlace, recentPlaces, renamePlaces } from "./recentPlaces";
 import { renameSavedGame, saveGame } from "./solitaire";
 import { GuildMemberScreen, GuildScreen, GuildsScreen } from "./components/GuildScreens";
-import { BookScreen, LibraryScreen } from "./components/LibraryScreens";
+import { LibraryContext } from "./components/LibraryIcon";
+import { LibraryScreen, WikiScreen, headOf } from "./components/LibraryScreens";
 import { DogShop, DogsScreen } from "./components/DogScreens";
 import FarmerPicker from "./components/FarmerPicker";
 import { fishingAt, foragingAt, miningAt } from "./activities";
@@ -154,8 +155,14 @@ function Game() {
   // docs/design/admin.md: admins see the Admin panel; the player it has open.
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminPick, setAdminPick] = useState<AdminPlayer | null>(null);
-  // docs/design/library.md: the book that's open.
-  const [book, setBook] = useState<{ id: string; title: string } | null>(null);
+  // docs/ux/library.md LIBUI-5: the library pages opened, the last one showing. Each has its own number, so one opened
+  // again starts at its top, while Back finds the one before as it was.
+  const [trail, setTrail] = useState<{ id: string; n: number; group?: string }[]>([]);
+  const opened = useRef(0);
+  /** Where a library icon was tapped; null from Shelf Help itself. */
+  const [cameFrom, setCameFrom] = useState<Page | null>(null);
+  const [libraryQuery, setLibraryQuery] = useState("");
+  const reading = trail.at(-1);
   // docs/design/guilds.md: the guild and the member that are open.
   const [guildPick, setGuildPick] = useState<{ id: string; name: string } | null>(null);
   const [memberPick, setMemberPick] = useState<{ id: string; name: string } | null>(null);
@@ -199,7 +206,7 @@ function Game() {
   // docs/design/skills.md: the player's skills, read when the game opens and on Profile, and kept up by
   // every action's answer (SKILL_EVENT).
   const [skills, setSkills] = useState<SkillView[] | null>(null);
-  /** ACT-13: the real month, for what its blessing adds. */
+  /** ACT-2: the real month, for what its blessing adds. */
   const [realMonth, setRealMonth] = useState<RealMonth | undefined>();
   useEffect(() => {
     const onSkill = (e: Event) => {
@@ -417,7 +424,29 @@ function Game() {
     setMorning(null); // SLEEPUI-6: said once
     setPage(next);
   };
-  const jump = (next: Page) => go(next, true);
+  const jump = (next: Page) => {
+    if (next === "library") setLibraryQuery(""); // walking in, not coming back
+    go(next, true);
+  };
+  /** LIBUI-5, LIBUI-6: opens a library page, from the library or from anywhere in the game. */
+  const openWiki = (id: string) => {
+    const entry = { id, n: ++opened.current };
+    if (page === "library-topic") {
+      setDirection("push");
+      return setTrail((now) => [...now, entry]);
+    }
+    // COMBAT-6: a fight is over once it's left, so Back goes to where it was found.
+    setCameFrom(page === "library" ? null : page === "battle" ? (bossOf(battle?.enemy) ? "tunnel" : "delving") : page);
+    setTrail([entry]);
+    go("library-topic");
+  };
+  const closeWiki = () => {
+    if (trail.length > 1) {
+      setDirection("pop");
+      return setTrail((now) => now.slice(0, -1));
+    }
+    go(cameFrom ?? "library");
+  };
   /** BAG-11: a shop's Sell button. */
   const openSell = (to: ShopId) => {
     setShop(to);
@@ -681,8 +710,8 @@ function Game() {
         ? barnMenu(barn)
       : page === "coop"
         ? coopMenu(coop)
-      : page === "library-topic" && book
-        ? { ...PAGES["library-topic"], name: book.title }
+      : page === "library-topic" && reading
+        ? { ...PAGES["library-topic"], ...headOf(reading.id) }
       : page === "guild" && guildPick
         ? { ...PAGES.guild, name: guildPick.name }
       : page === "guild-member" && memberPick
@@ -703,6 +732,8 @@ function Game() {
   // BATTLEUI-1: a boss is fought in the mine.
   const banner = banners[page === "battle" && bossOf(battle?.enemy) ? "tunnel" : page === "sell" ? shop : page];
   const back = config.parent && BACK_TO[config.parent];
+  const before = trail.at(-2);
+  const wikiBack = before ? `Back to ${headOf(before.id).name}` : cameFrom ? "Back to where you were" : BACK_TO.library!;
   const menu: MenuBar | undefined = inMenu
     ? {
         name: config.name,
@@ -714,35 +745,38 @@ function Game() {
         bannerAlt: banner ? "" : config.name,
         player,
         gold,
-        back: config.parent && back ? { ariaLabel: back, onClick: () => go(config.parent!) } : undefined,
+        back: page === "library-topic" ? { ariaLabel: wikiBack, onClick: closeWiki } : config.parent && back ? { ariaLabel: back, onClick: () => go(config.parent!) } : undefined,
         launcher: sections,
         hereSrc: tileFor(page)?.iconSrc ?? (config.iconSrc || APP_ICON),
         recent: recentPlaces(player.userName),
-        scrollKey: page,
+        scrollKey: page === "library-topic" ? `library-topic-${reading?.n}` : page,
       }
     : undefined;
 
   // OFF-1: a place that works with no connection: its own page, with Back to the offline one, and no bar.
   const visitor = player ?? (status === "offline" ? lastFarmer() : null);
   const alone = status === "offline" && visitor ? offlinePlace : null;
-  const place = alone && (alone === "library-topic" ? { name: book!.title, banner: banners[alone] ?? TOWN_BANNERS.library } : { name: PAGES[alone].name, banner: banners[alone] });
+  const place = alone && (alone === "library-topic" ? { name: headOf(reading!.id).name, banner: headOf(reading!.id).iconSrc } : { name: PAGES[alone].name, banner: banners[alone] });
   const frame: MenuBar | undefined =
     menu ??
     (alone && place
       ? {
           name: place.name,
           bannerSrc: place.banner,
-          bannerFit: "cover",
+          bannerFit: alone === "library-topic" ? "contain" : "cover",
           bannerAlt: "",
           still: alone === "solitaire",
           noBar: true,
           player: {},
-          back: alone === "library-topic" ? { ariaLabel: BACK_TO.library!, onClick: () => setOfflinePlace("library") } : { ariaLabel: "Back to the offline page", onClick: () => setOfflinePlace(null) },
-          scrollKey: `offline-${alone}`,
+          back:
+            alone === "library-topic"
+              ? { ariaLabel: wikiBack, onClick: () => (before ? setTrail((now) => now.slice(0, -1)) : setOfflinePlace("library")) }
+              : { ariaLabel: "Back to the offline page", onClick: () => setOfflinePlace(null) },
+          scrollKey: `offline-${alone}${alone === "library-topic" ? `-${reading?.n}` : ""}`,
         }
       : undefined);
   /** The places that work without the server (OFF-1), online or not. */
-  const phonePlace = (at: OfflinePlace, open: (next: "library-topic") => void) =>
+  const phonePlace = (at: OfflinePlace, onWiki: (id: string) => void) =>
     at === "dice" ? (
       <DiceScreen />
     ) : at === "life-counter" ? (
@@ -750,20 +784,31 @@ function Game() {
     ) : at === "solitaire" ? (
       <SolitaireScreen farmer={visitor!.userName} onItems={showItems} />
     ) : at === "library" ? (
-      <LibraryScreen
-        onOpen={(b) => {
-          setBook(b);
-          open("library-topic");
-        }}
-      />
+      <LibraryScreen query={libraryQuery} onQuery={setLibraryQuery} onOpen={onWiki} />
     ) : (
-      book && <BookScreen key={book.id} id={book.id} />
+      reading && (
+        <WikiScreen
+          key={reading.n}
+          id={reading.id}
+          group={reading.group}
+          onGroup={(group) => setTrail((now) => [...now.slice(0, -1), { ...now.at(-1)!, group }])}
+          onOpen={onWiki}
+        />
+      )
     );
+  /** OFF-1: the same with no connection. */
+  const openWikiAlone = (id: string) => {
+    const entry = { id, n: ++opened.current };
+    setCameFrom(null);
+    setTrail((now) => (alone === "library-topic" ? [...now, entry] : [entry]));
+    setOfflinePlace("library-topic");
+  };
 
   // Each screen gets its entrance (DS-7): menu to menu slides by direction, anything
   // else (setup steps, first arrival at the empty launcher) rises in gently. Decided once per screen,
   // so later re-renders never restart the animation.
-  const screenKey = inMenu ? `menu-${page}` : alone ? `offline-${alone}` : status;
+  const reads = page === "library-topic" || alone === "library-topic" ? `-${reading?.n}` : "";
+  const screenKey = inMenu ? `menu-${page}${reads}` : alone ? `offline-${alone}${reads}` : status;
   const motionRef = useRef({ key: screenKey, cls: "screen-step" });
   if (motionRef.current.key !== screenKey) {
     const fromMenu = motionRef.current.key.startsWith("menu-");
@@ -777,6 +822,7 @@ function Game() {
   }
 
   return (
+    <LibraryContext.Provider value={openWiki}>
     <VisitorContext.Provider value={visitor}>
     <AppShell menu={frame} bare={status === "signedOut"} overlay={inMenu ? <Toasts toast={toasts[0] ?? null} onDone={hideToast} /> : undefined}>
       {needEnergy && inMenu && (
@@ -817,7 +863,7 @@ function Game() {
         </section>
       ) : status === "offline" ? (
         alone ? (
-          <section className={`flex flex-col gap-3${frame?.still ? " min-h-0 flex-1" : ""}`}>{phonePlace(alone, setOfflinePlace)}</section>
+          <section className={`flex flex-col gap-3${frame?.still ? " min-h-0 flex-1" : ""}`}>{phonePlace(alone, openWikiAlone)}</section>
         ) : offlineMode ? (
           <OfflineScreen
             title="Offline mode is on"
@@ -990,7 +1036,6 @@ function Game() {
               stage={page === "pond" ? undefined : stages?.find((s) => s.skill === (page === "tunnel" ? "mining" : "foraging"))} // FISH-1: none at the pond
               pick={page === "pond" ? undefined : stagePicks[page === "tunnel" ? "mining" : "foraging"]}
               month={realMonth}
-              season={player!.date?.month}
               onPick={(pick) => setStagePicks((now) => ({ ...now, [page === "tunnel" ? "mining" : "foraging"]: pick }))}
               onItems={showItems}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
@@ -1066,10 +1111,7 @@ function Game() {
               onItems={showItems}
               onOffline={goOffline}
               onToast={showToast}
-              onBook={(b) => {
-                setBook(b);
-                go("library-topic");
-              }}
+              onLibrary={openWiki}
             />
           ) : page === "relationships" ? (
             <RelationshipsScreen onOffline={goOffline} />
@@ -1106,7 +1148,7 @@ function Game() {
           ) : page === "admin-log" ? (
             <AdminLogScreen />
           ) : isOfflinePlace(page) ? (
-            phonePlace(page, go)
+            phonePlace(page, openWiki)
           ) : page === "guilds" ? (
             <GuildsScreen
               gold={gold}
@@ -1276,6 +1318,7 @@ function Game() {
       {asleep && <Night onTap={() => wake.current?.()} />}
     </AppShell>
     </VisitorContext.Provider>
+    </LibraryContext.Provider>
   );
 }
 

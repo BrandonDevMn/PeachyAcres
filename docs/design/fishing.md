@@ -36,5 +36,5 @@ a Mythic. What a cast needs and costs is [gathering.md](gathering.md)'s (GATHER-
 
 ## Ideas / not now
 
-- The collection page, next (the user, 2026-12-24): a slot for each fish by set and rarity, dark shapes until caught, and "New!" at the flip.
+- The Fishe-dex, in Shelf Help, next (the user, 2026-12-24): `docs/changes/167-fishe-dex.md`. And "New!" at the flip.
 - Always a fish, or a guaranteed rarity after enough catches (both offered and declined 2026-12-24).

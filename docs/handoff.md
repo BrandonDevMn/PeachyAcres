@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-24 (after change 165). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-24 (after change 166). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -198,10 +198,15 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   Talked about and dropped: a Necronium pole as the only one at 100%.
 - Change 164 shipped: 105 fish in five sets of 21, Core all year and one for each season (FISH-6, FISH-9, FISHUI-9). The user's 89 new pictures are in
   (`import-fish.py`); the names are Claude's. The four old seasonal fish are Rares at 40, Aurora Ray is Winter's Mythic. The rarity odds didn't change. No API
-  or migration change. **Next, the user's choice: the collection page**, a slot for each fish by set; catches are already counted (FISH-8).
+  or migration change.
 - Change 165 shipped: on an iPad or a computer a farm in the game's season fills the space beside the game (SHELL-23 to SHELL-25), and the night stays inside
   the game's strip (SLEEPUI-5). The user's 4 pictures are in, and they chose one a season and a full-height strip. The dimming and the 700 by 601 points are
   Claude's picks. Phones neither show nor download it. No API or migration change.
+- Change 166 shipped: Shelf Help is a wiki (LIB, LIBUI) in place of its books: a page for every item, person, place and monster, 36 How to play pages, a
+  search, and links. The first library icons are on Fishing, Mining and Foraging, in place of the chance card (ACT-13, ACT-14, the user's choice, knowing
+  the player's own sum then shows nowhere). The user's 8 pictures are in, the Fishe-dex's tile among them, unused until change 167. The guides' words and
+  groups are Claude's. No API or migration change. **Next: the Fishe-dex**, a draft in `docs/changes/167-fishe-dex.md` with questions open. After that, library
+  icons in more places, a few at a time.
 - The user asked about storage (2026-12-24): iOS 17 and later gives a Home Screen app about 60% of the disk; everything in `public/` is 15 MB.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
@@ -209,6 +214,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 
 ## Waiting on the user
 
+- **From change 166**: screenshots of Shelf Help's front page, of an item's page and of Mining with its library icon. On the phone only (LIBUI-8): links in
+  sentences are easy to tap, long pages scroll smoothly, and the search box stays in view with the keyboard up.
 - **From change 165**: on the iPhone, one look that nothing changed, a night's sleep included; and an iPad, if there is one.
 - **From change 164**: screenshots of a new fish on its card, of the line under the rarities, and of the aquarium with a few new fish.
 - **From changes 161 to 163**: screenshots of a catch turned over, and of Todos. On the phone only: Auto's arrows turn the way they point, and cards turning

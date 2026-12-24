@@ -6,9 +6,9 @@ import { calm } from "../motion";
 import { inUse, ownsAny, useMyTools } from "../myTools";
 import AutoArrows from "./AutoArrows";
 import CatchCard, { type Catch } from "./CatchCard";
-import ChanceCard from "./ChanceCard";
+import LibraryIcon from "./LibraryIcon";
 import ToolCard from "./ToolCard";
-import type { Battle, BattleEvent, PlayerStats, Month, RealMonth, SkillView, StageView } from "@shared/types";
+import type { Battle, BattleEvent, PlayerStats, RealMonth, SkillView, StageView } from "@shared/types";
 import { SKILL_NAME } from "../skills";
 import type { Activity } from "../activities";
 import { getInventory } from "../api";
@@ -66,7 +66,6 @@ export default function ActivityScreen({
   stage: furthest,
   pick,
   month,
-  season,
   onPick,
   onItems,
   onStats,
@@ -83,10 +82,8 @@ export default function ActivityScreen({
   stage?: StageView;
   /** ACT-12: the number of the stage picked with back and forward, and picking another. */
   pick?: number;
-  /** ACT-13: the real month, once it has been read. */
+  /** ACT-2: the real month, once it has been read, for its blessing. */
   month?: RealMonth;
-  /** FISHUI-9: the player's season, for the pond. */
-  season?: Month;
   onPick?: (pick: number | undefined) => void;
   onItems?: (items: InventoryItem[]) => void;
   onStats: (stats: PlayerStats) => void;
@@ -106,8 +103,6 @@ export default function ActivityScreen({
   /** FISHUI-2: the last catch, on its card. */
   const [caught, setCaught] = useState<Catch | null>(null);
   const casts = useRef(0);
-  /** The chance card marks these until the next go (ACT-14). */
-  const [finds, setFinds] = useState<InventoryItem[] | undefined>();
   const [refused, setRefused] = useState<string | null>(null);
   const [toolPickerOpen, setToolPickerOpen] = useState(false);
   const alive = useRef(true);
@@ -168,7 +163,6 @@ export default function ActivityScreen({
     if (!caught || caught.flipped) return;
     autoFirst.current = false; // the fish gets its time before Auto goes on
     setCaught({ ...caught, flipped: true });
-    setFinds([{ itemId: caught.fish, quantity: 1 }]);
   };
   const disabled = moving || waiting || hasTool === null || !stats || blocked !== null;
   /** DS-20: the button still works, and says so in a pop-up. */
@@ -181,7 +175,6 @@ export default function ActivityScreen({
     if (tired) return outOfEnergy(tool.energyPerGo);
     setMoving(true);
     void playSound(activity.skill); // MISC-13
-    setFinds(undefined);
     setRefused(null);
     setCaught((now) => now && { ...now, flipped: true });
     try {
@@ -191,7 +184,6 @@ export default function ActivityScreen({
         onStats(answer.stats);
         const { finds, rarity } = answer;
         const card = rarity && finds[0]; // FISHUI-2: the fish stays a surprise until it's turned over
-        setFinds(card ? undefined : finds);
         // ACT-4: one message, whatever the go found.
         const opening = pickLine(finds.length > 0 ? activity.cheers : activity.misses, lastLine.current);
         lastLine.current = opening;
@@ -323,8 +315,9 @@ export default function ActivityScreen({
       <section
         data-testid="skill-line"
         aria-label={`${SKILL_NAME[activity.skill]} progress`}
-        className="rounded-xl bg-card px-3 py-2 shadow-sm ring-1 ring-bark/10"
+        className="flex items-center gap-1 rounded-xl bg-card py-1 pl-3 pr-1 shadow-sm ring-1 ring-bark/10"
       >
+        <div className="min-w-0 flex-1">
           <div className="mb-1 flex items-center justify-between text-sm font-semibold">
             <span>{SKILL_NAME[activity.skill]} Lv {skill?.level ?? "—"}</span>
             {skill && (
@@ -343,6 +336,9 @@ export default function ActivityScreen({
           >
             <div className="h-full rounded-full bg-orchard transition-[width]" style={{ width: `${skill ? (skill.xp / skill.xpToNext) * 100 : 0}%` }} />
           </div>
+        </div>
+        {/* LIBUI-7: how the chance in the button adds up, and what a find can be. */}
+        <LibraryIcon page={`how:${activity.skill}`} about={`how ${activity.skill} works`} />
       </section>
 
       <div className="flex gap-2" aria-label="Activity actions">
@@ -408,18 +404,6 @@ export default function ActivityScreen({
           <p className="text-sm text-bark/60">What you find shows up here.</p>
         )}
       </div>}
-
-      {skill && (stage || activity.skill === "fishing") && !boss && (
-        <ChanceCard
-          gather={activity.skill}
-          level={skill.level}
-          tool={used ? { name: NAMES[used.itemId]!, points: tool.bonus } : null}
-          stage={stage}
-          month={month}
-          season={season}
-          finds={finds}
-        />
-      )}
 
       {!boss && <ToolCard kind={activity.tool} items={items} noTool={activity.noTool} open={toolPickerOpen} onOpen={setToolPickerOpen} onOffline={onOffline} />}
 

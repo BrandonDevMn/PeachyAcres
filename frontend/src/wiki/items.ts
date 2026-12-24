@@ -1,0 +1,198 @@
+import { balance } from "@shared/balance";
+import { BOSSES } from "@shared/bosses";
+import { stageName } from "@shared/stages";
+import { CROPS } from "@shared/crops";
+import { FISH_SETS, type FishId, type Rarity, fishBiting, isFish, rarityOf, setOf } from "@shared/fish";
+import { foodInfo, isDrink } from "@shared/food";
+import { ITEMS, type ItemId } from "@shared/items";
+import { peachies } from "@shared/money";
+import { MONTH_NAMES } from "@shared/months";
+import { TUNNELS } from "@shared/tunnels";
+import { type Tool, type ToolKind, tierWord, toolInfo } from "@shared/tools";
+import type { DiceSkill, Month } from "@shared/types";
+import { WOODLANDS } from "@shared/woodlands";
+import { itemIcon } from "../icons";
+import { CATEGORY_NAME, categoryOf, gainText, months } from "../itemInfo";
+import { RARITY_NAME, oddsText } from "../rarity";
+import { SHOP_IDS, type ShopId } from "../shopkeepers";
+import { BUILDINGS, recipeFor, usedIn } from "./recipes";
+import { type Fact, type Line, type Part, type WikiPage, num, upTo } from "./text";
+
+// A page for every item, docs/design/library.md (LIB-6, LIB-7), made from the shared lists.
+
+const B = balance;
+
+/** Who buys it and for how much, or null. */
+export function buyer(id: ItemId): { who: ShopId; price: number } | null {
+  for (const who of SHOP_IDS) {
+    const price = (B.shops.buys[who] as Partial<Record<string, number>>)[id];
+    if (price !== undefined) return { who, price };
+  }
+  return null;
+}
+
+/** Who gives or sells each tool. Armor is only made. */
+export const TOOL_SHOP: Partial<Record<ToolKind, ShopId>> = { "fishing-pole": "gill", pickaxe: "rocky", "watering-can": "petunia", axe: "walter", sword: "marnie", "milk-pail": "daisy" };
+/** What each tool is for, and the page that explains it. */
+const TOOL_FOR: Record<ToolKind, string> = {
+  "fishing-pole": "Every cast at the pond uses it. [[how:fishing]] has the roll.",
+  pickaxe: "Every swing in the mine uses it. [[how:mining]] has the roll.",
+  axe: "Every go in the woods uses it. [[how:foraging]] has the roll.",
+  "watering-can": "You water and harvest with it. See [[how:farming]] and [[how:harvest]].",
+  sword: "You can't attack without one. [[how:fighting]] has every roll.",
+  "milk-pail": "You need one to milk cows, gather eggs and send dogs out. See [[how:animals]] and [[how:dogs]].",
+  armor: "It takes damage off every hit you take. [[how:fighting]] has the sums.",
+};
+export const bonusFor = (t: Tool): string => ({ "fishing-pole": "chance of a bite", pickaxe: "chance of a find", axe: "chance of a find", "watering-can": "chance of an abundant harvest", "milk-pail": "chance of milk, eggs and dog finds", sword: "chance to hit", armor: "" })[t.kind];
+
+/** FISH-2, FISH-3: how often a catch is this one fish, in percent. */
+export const oneFish = (rarity: Rarity): number => B.fishing.rarityOdds[rarity] / fishBiting(rarity, "sprong").length;
+/** "1 in 5,000 catches". */
+export const oneIn = (percent: number): string => `1 in ${num(Math.round(100 / percent))}`;
+
+const mined = (skill: DiceSkill, id: ItemId): Line[] =>
+  B.gathering.dice[skill]
+    .filter((d) => d.find === id)
+    .map((d) => {
+      const where = skill === "mining" ? "[[how:mining|Mining]] in [[place:tunnel]]" : "[[how:foraging|Foraging]] in [[place:woodland]]";
+      return d.die === 1
+        ? `${where}: every find brings 1.`
+        : `${where}, from stage ${stageName(d.from)}: each find rolls a d${d.die} for it, and a ${d.die} brings 1. That's 1 find in ${d.die}, or ${upTo(100 / d.die, 1)}%.`;
+    });
+
+/** Can't be found for now (GATHER-11, GATHER-12). */
+const gone = (id: ItemId) => TUNNELS.some((t) => t.uncut === id || t.jewel === id) || WOODLANDS.some((w) => w.discovery === id);
+const DELVED: Partial<Record<ItemId, string>> = { bone: "rattlebones", "serpent-scale": "pond-serpent", "tuft-of-fur": "sasquatch" };
+
+/** LIB-7: each way to get it, with its odds. */
+function sources(id: ItemId): Line[] {
+  const tool = toolInfo(id);
+  const lines: Line[] = [...mined("mining", id), ...mined("foraging", id)];
+  const rarity = rarityOf(id);
+  if (rarity) {
+    const set = setOf(id)!;
+    const all = fishBiting(rarity, set === "core" ? "sprong" : set).length;
+    lines.push(
+      set === "core" ? "Caught at [[place:pond]], all year." : `Caught at [[place:pond]], only in ${MONTH_NAMES[set]}.`,
+      `${oddsText(rarity)} of catches are ${RARITY_NAME[rarity]}. ${num(all)} ${RARITY_NAME[rarity]} fish are in the pond at a time, each as likely, so ${upTo(oneFish(rarity), 3)}% of catches ${set === "core" ? "" : `in ${MONTH_NAMES[set]} `}are this one: about ${oneIn(oneFish(rarity))}.`,
+    );
+  }
+  if (id === "trout" || id === "stone" || id === "oak-wood") lines.push("A fed dog can bring one back: 1 in 3 of what dogs find. See [[how:dogs]].");
+  if (tool) {
+    const shop = TOOL_SHOP[tool.kind];
+    if (tool.price === 0) lines.push(`[[person:${shop}]] gives you one free whenever you have none of any kind.`);
+    else if (tool.price) lines.push(`[[person:${shop}]] sells it for ${peachies(tool.price)}.`);
+  }
+  const boss = BOSSES.find((b) => b.drop === id);
+  if (boss) lines.push(`Dropped by [[monster:${boss.id}]] every time you win, on stage ${B.bosses[boss.id].stage} of the mine.`);
+  if (DELVED[id]) lines.push({ beta: true, text: `Dropped by [[monster:${DELVED[id]}]] every time you win, in [[place:delving]].` }, { beta: false, text: "Can't be found for now." });
+  const crop = CROPS.find((c) => c.id === id);
+  if (crop) lines.push(`Grown from [[item:${crop.seed}]], planted in ${months(crop)}. A harvest gives 1, or ${B.farming.abundantCrops} now and then: see [[how:harvest]].`);
+  const seed = CROPS.find((c) => c.seed === id);
+  if (seed) lines.push(`[[person:petunia]] sells them for ${peachies(B.shops.seedPrice)} each in ${months(seed)}.`);
+  if (id === "feed") lines.push(`[[person:daisy]] sells it for ${peachies(B.shops.feedPrice)} each.`);
+  if (id === "milk") lines.push("From a fed cow, once a day. See [[how:animals]].");
+  if (id === "egg") lines.push("From a fed chicken, once a day. See [[how:animals]].");
+  if (id === "gold") lines.push("Sell things to [[how:selling|the shops]], finish [[how:jobs|jobs]], or win at [[place:lola]] and [[how:solitaire]].");
+  if (gone(id)) lines.push("Can't be found for now. Keep any you have.");
+  return lines;
+}
+
+function facts(id: ItemId): Fact[] {
+  const tool = toolInfo(id);
+  const food = foodInfo(id);
+  const rarity = rarityOf(id);
+  const sold = buyer(id);
+  const plus = tool && (tool.kind === "sword" ? tool.attackBonus : tool.bonus);
+  return [
+    ...(rarity ? [{ label: "Rarity", value: `[[how:fish-rarity|${RARITY_NAME[rarity]}]]` }, { label: "Set", value: setOf(id) === "core" ? "Core" : MONTH_NAMES[setOf(id) as Month] }] : []),
+    ...(tool ? [{ label: "Tier", value: `[[how:tools|${tierWord(tool.tier)}]]` }] : []),
+    ...(tool?.energyPerGo ? [{ label: "Energy a use", value: num(tool.energyPerGo) }] : []),
+    ...(tool && plus ? [{ label: "Adds", value: `+${plus}% ${bonusFor(tool)}` }] : []),
+    ...(tool?.kind === "sword" ? [{ label: "Damage", value: `${1 + tool.damageBonus} to ${B.combat.swordDie + tool.damageBonus}` }] : []),
+    ...(tool?.kind === "armor" ? [{ label: "Blocks", value: `${tool.armor} damage a hit` }] : []),
+    ...(tool ? [{ label: "Lasts", value: `${num(tool.durability)} uses` }] : []),
+    ...(food ? [{ label: isDrink(id) ? "Drinking one" : "Eating one", value: gainText(food) }] : []),
+    ...(id === "gold" ? [] : [{ label: "Sells for", value: sold ? `${peachies(sold.price)}, to [[person:${sold.who}]]` : "Nobody buys it" }]),
+  ];
+}
+
+const AT = { workbench: "at your [[place:workbench]]", kitchen: "in your [[place:kitchen]]", smelters: "in one of your [[place:smelters]]", creamery: "in your [[place:creamery]]" } as const;
+/** How making it goes, by where. */
+const HOW = {
+  workbench: `Takes ${B.crafting.energy} energy. It always works, and it's ready at once. See [[how:crafting]].`,
+  kitchen: `Takes ${B.kitchen.energy} energy. It always works, and it's ready at once. See [[how:cooking]].`,
+  smelters: `Takes ${B.smelting.loadEnergy} energy to load and ${B.smelting.takeEnergy} to take out. It always works, and it's ready after a night's sleep. See [[how:smelting]].`,
+  creamery: `Takes ${B.creamery.loadEnergy} energy to load and ${B.creamery.takeEnergy} to take out. It always works, and it's ready after a night's sleep. See [[how:creamery]].`,
+} as const;
+
+function parts(id: ItemId): Part[] {
+  const tool = toolInfo(id);
+  const recipe = recipeFor(id);
+  const from = sources(id);
+  const uses = usedIn(id);
+  const built = BUILDINGS.filter((b) => b.cost[id]);
+  const crop = CROPS.find((c) => c.seed === id);
+  const what: Line[] = [
+    ...(tool ? [TOOL_FOR[tool.kind]] : []),
+    ...(foodInfo(id) ? ["It never takes you past your maximum. In a battle it uses your turn. See [[how:cooking]]."] : []),
+    ...(isFish(id) ? ["It can live in your [[place:aquarium]]."] : []),
+    ...(id === "feed" ? [`${B.animals.troughFeed} fills a trough, which feeds everyone in that barn, coop or kennel for a day.`] : []),
+    ...(id === "gold" ? ["Money. You spend it at the shops, on Walter's buildings, on plots and animals, and at the casino."] : []),
+    ...(crop ? [`Plant one in a plot for ${B.farming.plantEnergy} energy, and it grows [[item:${crop.id}|${crop.name}]]. See [[how:farming]].`] : []),
+    ...(id === "oak-wood" || id === "stone" ? ["Townspeople ask for it in [[how:jobs|jobs]], and it's what [[how:town-goal|the town goal]] collects."] : []),
+  ];
+  return [
+    ...(what.length ? [{ title: "What it's for", lines: what }] : []),
+    ...(from.length ? [{ title: "Where to get it", lines: from }] : []),
+    ...(recipe
+      ? [
+          {
+            title: from.length ? "Or make it" : "How it's made",
+            lines: [`Made ${AT[recipe.at]}, from:`],
+            rows: Object.entries(recipe.needs).map(([need, n]) => ({ id: `item:${need}`, note: `×${n}` })),
+          },
+          { lines: [HOW[recipe.at], ...(id === "cooked-fish" ? ["Any Common fish works in place of the Trout."] : [])] },
+        ]
+      : []),
+    ...(uses.length ? [{ title: "Makes", rows: uses.map((r) => ({ id: `item:${r.makes}`, note: r.needs[id] ? `takes ${r.needs[id]}` : "takes 1" })) }] : []),
+    ...(built.length ? [{ title: "Builds", rows: built.map((b) => ({ id: `place:${b.id}`, note: `${b.doubles ? "from " : "takes "}${num(b.cost[id]!)}` })) }] : []),
+  ];
+}
+
+const about = (id: ItemId): string => {
+  const tool = toolInfo(id);
+  const rarity = rarityOf(id);
+  const sold = buyer(id);
+  if (id === "gold") return "Money";
+  if (tool) return `${CATEGORY_NAME.tools}, lasts ${num(tool.durability)} uses`;
+  return `${rarity ? RARITY_NAME[rarity] : CATEGORY_NAME[categoryOf(id)!]}${sold ? `, sells for ${peachies(sold.price)}` : ""}`;
+};
+
+/** Medals have no top tier, so one page has them all (ITEM-1). */
+const MEDALS: WikiPage = {
+  id: "item:medals",
+  section: "items",
+  group: CATEGORY_NAME.medals,
+  title: "Community Medals",
+  about: "For the week's three biggest givers",
+  icon: itemIcon("gold-medal-1"),
+  facts: [{ label: "Sells for", value: "Nobody buys them" }],
+  parts: [
+    {
+      title: "Where to get them",
+      lines: [
+        "When the town meets its weekly goal, whoever gave the most gets a gold one, the second a silver and the third a bronze. [[person:bonnie]] sends them by mail.",
+        "A medal's tier is the round the town is on, and a round is one goal for each item. See [[how:town-goal]].",
+      ],
+    },
+  ],
+};
+
+export const ITEM_PAGES: readonly WikiPage[] = [
+  ...ITEMS.map(({ id, name }): WikiPage => ({ id: `item:${id}`, section: "items", group: id === "gold" ? "Money" : CATEGORY_NAME[categoryOf(id)!], title: name, about: about(id), icon: itemIcon(id), facts: facts(id), parts: parts(id) })),
+  MEDALS,
+];
+
+/** FISH-6: the fish of a rarity in a set, as links. */
+export const fishOf = (set: keyof typeof FISH_SETS, rarity: Rarity): string => (FISH_SETS[set][rarity] as readonly FishId[]).map((id) => `[[item:${id}]]`).join(", ");

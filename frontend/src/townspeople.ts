@@ -3,7 +3,7 @@ import { WALTER_SAYS } from "./carpenter";
 import { LOLA } from "./casino";
 import { BONNIE } from "./community";
 import { BUDDY } from "./guilds";
-import { PAIGE } from "./library";
+import { PAIGE } from "./paige";
 import { type Page, PAGES } from "./menus";
 import { DAISY_GRAZER, GILL_NETTER, MARNIE_TRINKETT, PETUNIA_POTTS, ROCKY_RHODES } from "./merchants";
 

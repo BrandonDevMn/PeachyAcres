@@ -219,7 +219,7 @@ describe("DS-7: iOS-style slides", () => {
     // SHELL-9: launcher jumps crossfade; deep pages still slide.
     await openPlace(/Shelf Help/);
     expect(screenEl().className).toBe("screen-fade");
-    await userEvent.click(await screen.findByRole("button", { name: /The seasons/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Places/ }));
     expect(screenEl().className).toBe("screen-push");
     await userEvent.click(screen.getByRole("button", { name: "Back to Shelf Help" }));
     expect(screenEl().className).toBe("screen-pop");

@@ -7,7 +7,7 @@ import { finishJob, getBlessing, getInventory, getJobs } from "../api";
 import { withEnergy } from "../energy";
 import { gameIcon, itemIcon, personIcon } from "../icons";
 import { known, remember } from "../known";
-import { booksFor } from "../library";
+import { isOpen, titleOf } from "../library";
 import { useSwitch } from "../switches";
 import { personName } from "../townspeople";
 import { UPDATES, updateTitle } from "../updates";
@@ -158,8 +158,8 @@ function Jobs({ bag, energy, onStats, onItems, onOffline, onToast }: { bag: Inve
 }
 
 /** NEWS-8: what changed, newest version first. */
-function Updates({ onBook }: { onBook: (book: { id: string; title: string }) => void }) {
-  const books = booksFor(useSwitch("beta"));
+function Updates({ onLibrary }: { onLibrary: (page: string) => void }) {
+  const beta = useSwitch("beta");
   return (
     <ul aria-label="Updates" className="flex flex-col gap-3">
       {UPDATES.map((u) => (
@@ -167,13 +167,13 @@ function Updates({ onBook }: { onBook: (book: { id: string; title: string }) => 
           <h2 className="font-rounded text-lg font-bold">{updateTitle(u.date)}</h2>
           <ul className="flex list-disc flex-col gap-2 pl-5">
             {u.lines.map((line) => {
-              const book = books.find((b) => b.id === line.book);
+              const page = line.page && isOpen(line.page, beta) ? line.page : null;
               return (
                 <li key={line.text}>
                   {line.text}
-                  {book && (
-                    <button type="button" onClick={() => onBook({ id: book.id, title: book.title })} className="flex min-h-11 min-w-11 items-center text-left font-semibold text-peach-600">
-                      In the library: {book.title} ›
+                  {page && (
+                    <button type="button" onClick={() => onLibrary(page)} className="flex min-h-11 min-w-11 items-center text-left font-semibold text-peach-600">
+                      In the library: {titleOf(page)} ›
                     </button>
                   )}
                 </li>
@@ -193,7 +193,7 @@ export function NewsBoardScreen({
   onItems,
   onOffline,
   onToast,
-  onBook = () => {},
+  onLibrary = () => {},
 }: {
   bag?: InventoryItem[] | null;
   /** NEWS-5: delivering costs energy. */
@@ -202,8 +202,8 @@ export function NewsBoardScreen({
   onItems?: (items: InventoryItem[]) => void;
   onOffline: () => void;
   onToast?: (toast: Toast) => void;
-  /** Opens a library book from an update. */
-  onBook?: (book: { id: string; title: string }) => void;
+  /** Opens a library page from an update. */
+  onLibrary?: (page: string) => void;
 }) {
   return (
     <div className="flex flex-col gap-4">
@@ -212,7 +212,7 @@ export function NewsBoardScreen({
         label="News Board"
         tabs={[
           { name: "Jobs", content: <Jobs bag={bag} energy={energy} onStats={onStats} onItems={onItems} onOffline={onOffline} onToast={onToast} /> },
-          { name: "Updates", content: <Updates onBook={onBook} /> },
+          { name: "Updates", content: <Updates onLibrary={onLibrary} /> },
         ]}
       />
     </div>

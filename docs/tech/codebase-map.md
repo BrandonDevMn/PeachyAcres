@@ -27,6 +27,7 @@ frontend/                React + Vite + Tailwind v4 PWA
   src/merchants.ts, community.ts, carpenter.ts   townspeople's words (the user's, verbatim)
   src/components/TownPage.tsx   every townsperson's page: the card, the tabs, Talk
   src/itemInfo.ts        Bag categories, "where it comes from", who buys it
+  src/library.ts, src/wiki/   Shelf Help: guides.ts is written, the other pages make themselves from the shared lists
   art/pixel/<id>.png     48×48 source art → scripts/make-pixel-icons.py → public/icons/
   tests/                 Vitest + Testing Library; fake servers per test file
 docs/INDEX.md            every reference doc, one line each: start here
@@ -46,6 +47,8 @@ docs/art/                the artist brief, sheets and reference pictures
   named after the system (`design/fishing.md` → `fishing.test.ts(x)`) that cite rule IDs.
 - **Showing or picking items** is always `Inventory.tsx` ([inventory.md](../ux/inventory.md)): give it the items, and `onPick` in a pop-up
   or `card` on a page. A new fact about items goes in `src/inventory.ts` and `ItemCard.tsx`.
+- **Explaining a rule or a chance** is the library's job: write it in `src/wiki/guides.ts` and put a `<LibraryIcon page="how:…">` where players
+  need it (LIBUI-6).
 - **Money and items move in one D1 batch** with a condition on every statement, and later
   statements check a **mark** (a random token the first statement wrote) so two taps at once can
   never charge twice. Examples: `routes/field.ts` (plots), `routes/barns.ts` (buildings, animals),

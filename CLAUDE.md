@@ -77,7 +77,7 @@ code, or every test up front: open them when the task touches them.
 2. Push back and ask questions until the user approves. Status **Approved**. No code before this.
 3. Run the full suite to confirm we start green.
 4. Write the tests (citing rule IDs), then the code.
-5. In the **same commit**: update the reference docs and the library book that explains it (LIB-3), put new numbers in `balance.ts`, delete the
+5. In the **same commit**: update the reference docs and the library page that explains it (LIB-3), put new numbers in `balance.ts`, delete the
    change file. `main` never has code and docs that disagree.
 6. Rerun the full suite with coverage, push, check the build, report.
 
