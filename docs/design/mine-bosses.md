@@ -38,8 +38,8 @@ further.
   Scorchibald Belly Bump and Hot Breath, Seymour Lots Club Bonk and Evil Eye, Sir Mortimer Gloom Gloomy Slash and Knight Night,
   Count Snackula Fork Poke and Midnight Snack, Tara Rasque Mane Event and Sting Operation, Lichard Staff Whack and Grave Mistake.
   *Why these numbers:* about 6 fights in 10 are won at full health and energy with no food (the user's choice, 2026-12-23), by
-  simulation, at the level a player likely has by then (3 for the first, then 4, 5, 5, 6, 7, 7 and 8) in a Sword and armor of Stone,
-  Copper, Iron, Gold, Diamond, Darksteel, Mythreal and Adamantine. A level behind wins about 46%, a level ahead about 72%. A test
+  simulation, at the levels and in the Sword and armor a player likely has by then
+  (`balance.workedOut.bossReady`, which the library tells players, LIB-13). A level behind and ahead: `bossWins`. A test
   plays them: when health, tools or levels change, it says which boss to look at again.
 - **BOSS-6** Losing and running are as in any battle (COMBAT-6, COMBAT-10) and open nothing. There's no limit on tries, and each
   finds the boss at full health.

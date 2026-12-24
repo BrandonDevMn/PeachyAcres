@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { balance } from "../../src/shared/balance";
 import { DEALER_STANDS_ON, PLAY_ENERGY, PLAY_GOLD, SLOT_SYMBOLS, WIN_GOLD, dealFrom, dealHand, handPays, handTotal, playMove, shuffledDeck, spinSlots } from "../../src/game/casino";
 import type { Card, CardRank } from "../../src/shared/types";
 
@@ -79,5 +80,21 @@ describe("CASINO-4, CASINO-5, CASINO-6: Blackjack", () => {
     const over = playMove(dealFrom(deck("10", "10", "9", "7")), "stand");
     expect(playMove(over, "hit")).toBe(over);
     expect([handPays("won"), handPays("lost"), handPays("bust"), handPays("active")]).toEqual([3, 0, 0, 0]);
+  });
+});
+
+describe("LIB-13: the Blackjack odds the library gives", () => {
+  it("hitting until 14 or more wins about 42 hands in 100", () => {
+    const { standOn, wins } = balance.workedOut.blackjack;
+    let seed = 20261224;
+    const dice = (n: number) => Math.floor(((seed = (seed * 48271) % 2147483647) / 2147483647) * n);
+    const hands = 40000;
+    let won = 0;
+    for (let i = 0; i < hands; i++) {
+      let hand = dealHand(dice);
+      while (hand.status === "active") hand = playMove(hand, handTotal(hand.player) < standOn ? "hit" : "stand");
+      if (hand.status === "won") won++;
+    }
+    expect(Math.abs((100 * won) / hands - wins)).toBeLessThan(1);
   });
 });

@@ -524,6 +524,27 @@ export const balance = {
     "tara-rasque": { stage: 70, health: 82, offense: 15, defense: 30, initiative: 7, damageBonus: 8, armor: 0 },
     lichard: { stage: 80, health: 98, offense: 15, defense: 35, initiative: 7, damageBonus: 9, armor: 0 },
   },
+  /**
+   * docs/design/library.md LIB-13: worked out from the numbers above by playing them thousands of times, for the library to say.
+   * Changing one changes nothing in the game. Tests play them again and fail when one is no longer true.
+   */
+  workedOut: {
+    /** BOSS-5: who each boss is made for: your own level, your Combat level, and the tier of your Sword and armor. */
+    bossReady: {
+      "hissy-fitz": { level: 3, combat: 3, tier: "stone" },
+      "rusty-hinges": { level: 4, combat: 4, tier: "copper" },
+      scorchibald: { level: 5, combat: 5, tier: "iron" },
+      "seymour-lots": { level: 5, combat: 6, tier: "gold" },
+      "sir-mortimer-gloom": { level: 6, combat: 7, tier: "diamond" },
+      "count-snackula": { level: 7, combat: 7, tier: "darksteel" },
+      "tara-rasque": { level: 7, combat: 8, tier: "mythreal" },
+      lichard: { level: 8, combat: 8, tier: "adamantine" },
+    },
+    /** Out of 100 fights at full health and energy with no food: like that, and with both levels one lower or higher. */
+    bossWins: { ready: 60, behind: 46, ahead: 72 },
+    /** Blackjack: out of 100 hands, how many you win by hitting until this total or more. */
+    blackjack: { standOn: 14, wins: 42 },
+  },
   /** docs/design/time.md, "Monthly blessings". "10%" means +10 percentage points. */
   blessings: {
     /** March fishing, April foraging, May mining: points added to the find chance. */

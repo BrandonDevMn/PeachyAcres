@@ -1,12 +1,13 @@
 import { balance } from "@shared/balance";
 import { chanceOf, harderBy } from "@shared/chance";
-import { hitChance } from "@shared/combat";
+import { hitChance, monsterStats } from "@shared/combat";
 import { CROPS, WINTURR_ABOUT, cropsFor } from "@shared/crops";
 import { DUNGEON, monsterHealth } from "@shared/delving";
 import { FISH, FISH_BY_RARITY, FISH_SET_IDS, RARITIES, fishBiting } from "@shared/fish";
 import { type ItemId, itemName } from "@shared/items";
 import { jobPrice, peachies } from "@shared/money";
 import { MONTH_NAMES } from "@shared/months";
+import { NAME_MAX, NAME_MIN } from "@shared/names";
 import { POND } from "@shared/ponds";
 import { stageAt, stageName } from "@shared/stages";
 import { TOOL_KINDS, type ToolKind, tierWord, toolInfo, toolsOf } from "@shared/tools";
@@ -63,6 +64,8 @@ const example = (level: number, tool: ItemId, stage: number | null, skill: strin
 /** A skilled farmer, for an example. */
 const SKILLED = 20;
 const SKILLED_HARVEST = chanceOf(SKILLED, plusOf("diamond-watering-can"));
+/** The chance of a bite in the skilled example: Fishing level 12 and a pole of the fifth tier. */
+const SKILLED_CAST = chanceOf(12, plusOf("gold-fishing-pole"));
 /** A day's goes with this much energy. */
 const day = (energy: number, tier: "wooden" | "gold") => Math.floor(energy / energyOf(tier));
 
@@ -90,6 +93,8 @@ const TIERS = toolsOf("pickaxe");
 const xpTo = (level: number) => (B.skills.xpPerLevel * level * (level - 1)) / 2;
 const LEVELS_SHOWN = [2, 3, 5, 10, 20, 30, 50];
 const STAGES_SHOWN = [1, 3, 6, 11, 21, 31, 41, 51, 61, 71, 81];
+const COMBAT_SHOWN = [1, 5, 10, 20];
+const DEPTHS_SHOWN = [1, 5, 10, 20, 30, 50, 75, 100];
 const YOU_SHOWN = [1, 2, 3, 5, 10];
 
 /** What an average catch sells for. */
@@ -119,7 +124,7 @@ export const GUIDES: readonly WikiPage[] = [
       ],
     },
     { title: "What to save for", lines: [`[[item:strawberry-seeds|Seeds]] cost ${peachies(B.shops.seedPrice)} and a crop sells for ${peachies(B.shops.buys.petunia.strawberry)}: see [[how:farming]]. A [[place:workbench]] makes better tools. [[place:walter]] shows everything Walter can build.`] },
-    { title: "Todos", lines: ["Todos is where the game opens. It lists what there is to do, and most of it takes one tap. Handle all does every one-tap job your energy, Feed and tools can cover."] },
+    { title: "Todos", lines: ["[[place:todos]] is where the game opens. It lists what there is to do, and most of it takes one tap. Handle all does every one-tap job your energy, Feed and tools can cover."] },
   ]),
   guide("energy", FIRST_DAYS, "Energy and health", "What uses them and what fills them", "/icons/stat-energy.png", [
     { lines: [`You start with ${B.player.startEnergy} energy and ${B.player.startHealth} health. Each level of your own adds ${B.player.energyPerLevel} energy and ${B.player.healthPerLevel} health: see [[how:skills]].`, "Sleeping fills both. [[how:cooking|Food]] gives some back during the day."] },
@@ -268,6 +273,25 @@ export const GUIDES: readonly WikiPage[] = [
       rows: (Object.keys(TOOL_SHOP) as ToolKind[]).map((kind) => ({ id: `item:${kind}`, note: `from ${TOOL_SHOP[kind]!.charAt(0).toUpperCase()}${TOOL_SHOP[kind]!.slice(1)}` })),
     },
   ]),
+  guide("auto", FIRST_DAYS, "Auto", "Going again and again by itself", menuIcon("updater"), [
+    {
+      lines: [
+        "Fishing, mining, foraging and fights have an Auto button. Tap it and one go starts after another, just as if you kept tapping. The odds, the energy, the wear on your tool and the XP are all the same: it only saves your thumb.",
+        "Tap it again to stop. The go under way finishes first.",
+      ],
+    },
+    {
+      title: "When it stops by itself",
+      lines: [
+        "- You don't have the energy for another go",
+        "- Your tool breaks",
+        "- You find what takes you to one of [[how:bosses|the mine's bosses]]",
+        "- You go to another page",
+        "In a [[how:fighting|fight]] it stops when the fight ends, your energy runs out or your Sword breaks. It doesn't watch your health, so it can lose.",
+        "It doesn't stop for a rare fish, but leaves an Epic, Legendary or Mythic one up longer. It's always off when a page opens.",
+      ],
+    },
+  ]),
   guide("bag", FIRST_DAYS, "Your Bag", "Carrying, using and throwing away", menuIcon("inventory"), [
     {
       lines: [
@@ -280,7 +304,7 @@ export const GUIDES: readonly WikiPage[] = [
   ]),
   guide("blessings", FIRST_DAYS, "Monthly blessings", "What each real-life month changes", gameIcon("blessing"), [
     {
-      lines: ["These follow the real calendar, not your farm's, and are the same for everyone. [[place:news|The News Board]] shows this month's. The points add to your chance before the roll."],
+      lines: ["These follow the real calendar, not your farm's, and are the same for everyone. [[place:news|The News Board]] shows this month's. The points add to your chance before the roll.", "A month starts at midnight UTC on its first day. Across the Americas that's still the afternoon or evening of the day before."],
       table: {
         head: ["Month", "Blessing"],
         rows: [
@@ -296,10 +320,22 @@ export const GUIDES: readonly WikiPage[] = [
       },
     },
   ]),
-  guide("settings", FIRST_DAYS, "Settings and offline", "More farmers, sound, and no internet", menuIcon("settings"), [
-    { title: "More farmers", lines: [`You can have up to ${B.account.maxFarmers} farmers, each with their own farm, Bag and Peachies. Switch or start a new one in Settings. They can join the same guild and share its chest.`] },
+  guide("settings", FIRST_DAYS, "Settings and offline", "Sound, your screen, and no internet", menuIcon("settings"), [
     { title: "Without the internet", lines: ["Your farm needs the internet. [[how:solitaire]], [[how:dice-and-life|Dice and the Life Counter]] and this library don't: with no connection the game offers you those.", "Offline mode, in Settings, keeps you to them on purpose, until you tap Go online."] },
     { title: "Your screen and sound", lines: ["Your phone's screen stays awake while the game is open. To save battery, switch that off in Settings.", "Sounds and music are off until you switch them on in Settings. With your phone on silent, the game is silent too."] },
+  ]),
+  guide("farmers", FIRST_DAYS, "Your farmers", "Names, pictures, switching and deleting", menuIcon("switch-farmer"), [
+    {
+      title: "Names and pictures",
+      lines: [
+        "Tap the pencil by your name or picture in [[place:profile]], or by your farm's on the Farm page. It's free, and you can change them as often as you like.",
+        `A name is ${NAME_MIN} to ${NAME_MAX} characters: letters, numbers, spaces, - and '. No two farmers can share one, and no two farms. Don't use your real name.`,
+        "Your farm's picture is only for looks.",
+      ],
+    },
+    { title: "More than one", lines: [`You can have up to ${B.account.maxFarmers} farmers, each with their own farm, Bag and Peachies. Switch or start a new one with Switch farmer, in Settings. They can join the same [[how:guilds|guild]] and share its chest.`] },
+    { title: "Logging out", lines: ["Log out, in Settings, keeps your farm safe. You need your Peachy Acres passkey to come back in. Without it, nobody can get your farm back for you."] },
+    { title: "Deleting one", lines: ["Delete this farmer, in Settings, erases them, their farm and everything they have, for good. Your other farmers stay. They leave their guilds, and what they put in a chest stays there, unless they were the last member."] },
   ]),
 
   // ---- Fishing
@@ -335,7 +371,15 @@ export const GUIDES: readonly WikiPage[] = [
           `An average catch sells for ${upTo(averageCatch, 1)} Peachies.`,
         ],
       },
-      { title: "The card", lines: ["A catch comes up face down, glowing in its rarity's color, and turns itself over. With Auto on, an Epic, Legendary or Mythic fish stays up longer before the next cast."] },
+      {
+        title: "How often in casts, not catches",
+        lines: ["The odds above are for each catch. A cast has to bite first, so for each cast multiply the two: your chance × the rarity's."],
+        table: {
+          head: ["Rarity", `At ${START}%`, `At ${SKILLED_CAST}%`],
+          rows: RARITIES.map((r) => [RARITY_NAME[r], ...[START, SKILLED_CAST].map((c) => `${upTo((c * B.fishing.rarityOdds[r]) / SIDES, 2)}%, ${oneIn((c * B.fishing.rarityOdds[r]) / SIDES)}`)]),
+        },
+      },
+      { title: "The card", lines: ["[[how:auto|Auto]] casts for you. A catch comes up face down, glowing in its rarity's color, and turns itself over. With Auto on, an Epic, Legendary or Mythic fish stays up longer before the next cast."] },
     ],
     { facts: [{ label: "Where", value: "[[place:pond]]" }, { label: "Needs", value: "[[item:fishing-pole|A Fishing pole]]" }, { label: "At level 1", value: `${START}% of casts` }] },
   ),
@@ -382,7 +426,7 @@ export const GUIDES: readonly WikiPage[] = [
         title: "What a swing costs",
         lines: [`${energyOf("wooden")} energy with a Wooden Pickaxe, down to ${energyOf("necronium")} with a Necronium one, and one use of the Pickaxe. You pay whether or not you find anything, and earn ${B.skills.xpPerTry} Mining XP either way.`],
       },
-      { title: "Going deeper", lines: ["[[how:stages]] says how you move on, and [[how:bosses]] who's in the way."] },
+      { title: "Going deeper", lines: ["[[how:auto|Auto]] swings for you. [[how:stages]] says how you move on, and [[how:bosses]] who's in the way."] },
     ],
     { facts: [{ label: "Where", value: "[[place:tunnel]]" }, { label: "Needs", value: "[[item:pickaxe|A Pickaxe]]" }, { label: "At level 1", value: `${START}% of swings` }] },
   ),
@@ -411,6 +455,7 @@ export const GUIDES: readonly WikiPage[] = [
         lines: [
           `${energyOf("wooden")} energy with a Wooden Axe, down to ${energyOf("necronium")} with a Necronium one, and one use of the Axe. You pay whether or not you find anything, and earn ${B.skills.xpPerTry} Foraging XP either way.`,
           `Past stage ${stageName(B.gathering.dice.foraging.at(-1)!.from)} there's nothing new to find for now, only harder goes. You can go back whenever you like.`,
+          "[[how:auto|Auto]] goes for you.",
         ],
       },
     ],
@@ -448,7 +493,7 @@ export const GUIDES: readonly WikiPage[] = [
       title: "All eight",
       table: { head: ["Stage", "Boss", "Health", "Guards"], rows: BOSSES.map((b) => [num(B.bosses[b.id].stage), `[[monster:${b.id}]]`, num(B.bosses[b.id].health), `[[item:${B.gathering.dice.mining.find((d) => d.from === B.bosses[b.id].stage + 1)!.find}]]`]) },
     },
-    { lines: ["Each boss's page has its moves and your odds against it. [[how:fighting]] has every roll."] },
+    { lines: ["Each boss's page says who it's a fair fight for, and has its moves and your odds against it. [[how:fighting]] has every roll."] },
   ]),
 
   // ---- Farming
@@ -511,7 +556,7 @@ export const GUIDES: readonly WikiPage[] = [
     {
       title: "Homes",
       lines: [
-        `Cows live in [[place:barns]] and chickens in [[place:coops]], ${B.animals.perBuilding} to each. [[person:walter]] builds them: the first barn costs ${costOf("barns")}, the first coop ${costOf("coops")}. The next one of the same kind costs double.`,
+        `[[animal:cow|Cows]] live in [[place:barns]] and [[animal:chicken|chickens]] in [[place:coops]], ${B.animals.perBuilding} to each. [[person:walter]] builds them: the first barn costs ${costOf("barns")}, the first coop ${costOf("coops")}. The next one of the same kind costs double.`,
         `[[person:daisy]] sells cows for ${peachies(B.animals.cowPrice)} and chickens for ${peachies(B.animals.chickenPrice)}.`,
       ],
     },
@@ -543,7 +588,7 @@ export const GUIDES: readonly WikiPage[] = [
     },
   ]),
   guide("dogs", ANIMALS, "Dog adventures", "Kennels, Cavaliers and what they find", menuIcon("dogs"), [
-    { lines: [`[[place:dogs]] hold ${B.animals.perBuilding} Cavaliers each. The first costs ${costOf("dogs")}, and each one after costs double. [[person:daisy]] sells Cavaliers for ${peachies(B.animals.cavalierPrice)}, in two coats.`, `Each kennel has one trough: ${B.animals.troughFeed} [[item:feed]] and ${B.animals.fillEnergy} energy before you sleep feeds every dog in it for the next day.`] },
+    { lines: [`[[place:dogs]] hold ${B.animals.perBuilding} [[animal:cavalier|Cavaliers]] each. The first costs ${costOf("dogs")}, and each one after costs double. [[person:daisy]] sells Cavaliers for ${peachies(B.animals.cavalierPrice)}, in two coats.`, `Each kennel has one trough: ${B.animals.troughFeed} [[item:feed]] and ${B.animals.fillEnergy} energy before you sleep feeds every dog in it for the next day.`] },
     {
       title: "The rolls",
       lines: [
@@ -663,7 +708,7 @@ export const GUIDES: readonly WikiPage[] = [
           `The attacker rolls a ${D100}. The same sum works for both sides:`,
           `- You: ${B.combat.baseHit}% + your Combat level + your Sword's bonus − the monster's defense.`,
           `- The monster: ${B.combat.baseHit}% + its offense − your Combat level.`,
-          `It's never under ${B.combat.lowestHit}% or over ${B.combat.highestHit}%.`,
+          `It's never under ${B.combat.lowestHit}% or over ${B.combat.highestHit}%. [[how:hit-chance]] has it all in tables.`,
         ],
       },
       {
@@ -707,6 +752,32 @@ export const GUIDES: readonly WikiPage[] = [
     ],
     { facts: [{ label: "Needs", value: "[[item:sword|A Sword]]" }, { label: "Trains", value: "[[how:skills|Combat]]" }] },
   ),
+  guide("hit-chance", FIGHTING, "Your chance to hit", "By Combat level, Sword and monster", itemIcon("gold-sword"), [
+    {
+      title: "By level and Sword",
+      lines: ["Against no defense at all. Take off the monster's defense, 1% for each point.", `It's never under ${B.combat.lowestHit}% or over ${B.combat.highestHit}%, but the limit comes after the defense: points past it still count against a tough one.`],
+      table: { head: ["Sword", ...COMBAT_SHOWN.map((l) => `Level ${l}`)], rows: toolsOf("sword").map((t) => [tierWord(t.tier), ...COMBAT_SHOWN.map((l) => `${B.combat.baseHit + l + t.attackBonus}%`)]) },
+    },
+    {
+      title: "Against the mine's bosses",
+      lines: ["With the Combat level and Sword each one is made for. Each boss's page says which."],
+      table: {
+        head: ["Boss", "Defense", "You hit", "It hits"],
+        rows: BOSSES.map((b) => {
+          const { combat, tier } = B.workedOut.bossReady[b.id];
+          const s = B.bosses[b.id];
+          return [`[[monster:${b.id}]]`, num(s.defense), `${hitChance(combat, B.combat.attackBonus[tier], s.defense)}%`, `${hitChance(s.offense, 0, combat)}%`];
+        }),
+      },
+    },
+    {
+      beta: true,
+      title: "Down the dungeon",
+      lines: ["What a monster's defense takes off your chance, and what its offense adds to its own, by stage."],
+      table: { head: ["Stage", "Off yours", "On its own"], rows: DEPTHS_SHOWN.map((d) => { const m = monsterStats("rattlebones", d); return [stageName(d), `${m.defense}%`, `${m.offense}%`]; }) },
+    },
+    { lines: ["[[how:fighting]] has the rest of the sums."] },
+  ]),
   guide(
     "delving",
     FIGHTING,
@@ -758,15 +829,16 @@ export const GUIDES: readonly WikiPage[] = [
       lines: [
         `Each job gives you ${heartsText(B.jobs.heartsPerJob)} of a heart with whoever asked, up to ${B.jobs.maxHearts} hearts each. That's ${B.jobs.maxHearts / B.jobs.heartsPerJob} jobs to fill one person's. You never lose them.`,
         "Someone with full hearts still asks and still pays. Hearts don't do anything else yet.",
-        "See everyone's in Relationships, under You.",
+        "See everyone's in [[place:relationships]].",
       ],
     },
   ]),
   guide("town-goal", TOWN, "Town goal and medals", "Giving together at All Together Now", menuIcon("community-center"), [
     {
       lines: [
-        "Each real week, Monday to Sunday, the whole town works toward one goal: [[item:oak-wood]] one week, [[item:stone]] the next. The two together are a round.",
+        "Each real week the whole town works toward one goal: [[item:oak-wood]] one week, [[item:stone]] the next. The two together are a round.",
         `Every round asks for ${B.community.loopGrowth} times as much as the last, rounded up. Miss a goal and it starts over from round 1.`,
+        "A week starts at midnight UTC on Monday. Across the Americas that's Sunday afternoon or evening, so give before then.",
       ],
       table: { head: ["Round", "Goal for each"], rows: goals.map((g, i) => [num(i + 1), num(g)]) },
     },
@@ -774,7 +846,7 @@ export const GUIDES: readonly WikiPage[] = [
       title: "Giving",
       lines: ["Give as much as you like to [[person:bonnie]], even after the goal is reached. Everything counts toward your place, and you get nothing back for it. It takes no energy."],
     },
-    { title: "Medals", lines: ["If the goal is met, the three who gave the most get a [[item:medals|medal]]: gold, silver or bronze. On a tie, whoever got to that amount first is ahead. It comes in the mail: take it from your Mailbox."] },
+    { title: "Medals", lines: ["If the goal is met, the three who gave the most get a [[item:medals|medal]]: gold, silver or bronze. On a tie, whoever got to that amount first is ahead. It comes in the mail: take it from your [[place:mailbox]]."] },
   ]),
   guide("guilds", TOWN, "Guilds", "Playing together at Join the Club", personIcon("buddy"), [
     {
@@ -819,7 +891,7 @@ export const GUIDES: readonly WikiPage[] = [
           "Number cards count their number, a jack, queen or king counts 10, and an ace 11 or 1, whichever is better.",
           "You get two cards. Hit for another, or Stand to stop. Over 21 loses at once, and at exactly 21 you stand.",
           `The dealer then draws until ${B.casino.dealerStandsOn} or more. If they go over 21, you win. A tie loses.`,
-          `You need to win ${upTo((B.casino.playGold / B.casino.winGold) * SIDES, 1)}% of your hands to break even.`,
+          `You need to win ${upTo((B.casino.playGold / B.casino.winGold) * SIDES, 1)}% of your hands to break even. Hit until you have ${B.workedOut.blackjack.standOn} or more and you win about ${B.workedOut.blackjack.wins}%, so a hand costs you about ${upTo(B.casino.playGold - (B.workedOut.blackjack.wins / SIDES) * B.casino.winGold, 2)} Peachies in the long run. Play for fun.`,
         ],
       },
     ],

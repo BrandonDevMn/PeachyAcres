@@ -1,6 +1,7 @@
 import { itemName } from "@shared/items";
 import { menuIcon } from "./icons";
 import { CATEGORIES, CATEGORY_NAME } from "./itemInfo";
+import { ANIMAL_PAGES, OWN_PAGES } from "./wiki/farm";
 import { GUIDES, GUIDE_GROUPS } from "./wiki/guides";
 import { ITEM_PAGES } from "./wiki/items";
 import { RECIPES } from "./wiki/recipes";
@@ -13,7 +14,7 @@ import { MONSTER_PAGES, PEOPLE_PAGES, PLACE_PAGES } from "./wiki/town";
 export { PAIGE } from "./paige";
 export { SECTIONS, type SectionId, type WikiPage };
 
-export const ALL_PAGES: readonly WikiPage[] = [...GUIDES, ...ITEM_PAGES, ...PEOPLE_PAGES, ...PLACE_PAGES, ...MONSTER_PAGES];
+export const ALL_PAGES: readonly WikiPage[] = [...GUIDES, ...ITEM_PAGES, ...ANIMAL_PAGES, ...PEOPLE_PAGES, ...PLACE_PAGES, ...OWN_PAGES, ...MONSTER_PAGES];
 const BY_ID = new Map(ALL_PAGES.map((p) => [p.id, p]));
 export const titleOf = (id: string): string => BY_ID.get(id)?.title ?? id;
 

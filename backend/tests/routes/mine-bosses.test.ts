@@ -206,18 +206,12 @@ describe("BOSS-5: how strong they are", () => {
   });
 });
 
-describe("BOSS-5: about 6 wins in 10", () => {
-  // The level and Combat level a player likely has at each, from the first one far into the mine (2026-12-23).
-  it.each([
-    ["hissy-fitz", "stone", 3, 3],
-    ["rusty-hinges", "copper", 4, 4],
-    ["scorchibald", "iron", 5, 5],
-    ["seymour-lots", "gold", 5, 6],
-    ["sir-mortimer-gloom", "diamond", 6, 7],
-    ["count-snackula", "darksteel", 7, 7],
-    ["tara-rasque", "mythreal", 7, 8],
-    ["lichard", "adamantine", 8, 8],
-  ] as const)("%s, in %s at level %i", (enemy, tier, level, skill) => {
+describe("BOSS-5, LIB-13: about 6 wins in 10, for who each boss is made for", () => {
+  const { bossReady, bossWins } = balance.workedOut;
+  /** Out of 100 fights, attacking until it ends, with both levels this many higher. */
+  const play = (enemy: keyof typeof bossReady, more = 0) => {
+    const { tier } = bossReady[enemy];
+    const [level, skill] = [bossReady[enemy].level + more, bossReady[enemy].combat + more];
     let seed = 20261223;
     const dice = (n: number) => Math.floor(((seed = (seed * 48271) % 2147483647) / 2147483647) * n);
     const { attackBonus, damageBonus, armor } = balance.combat;
@@ -236,9 +230,20 @@ describe("BOSS-5: about 6 wins in 10", () => {
       if (s.status === "won") wins++;
       if (s.status === "active") tired++;
     }
-    expect(wins / 40).toBeGreaterThan(56);
-    expect(wins / 40).toBeLessThan(65);
-    expect(tired / 40).toBeLessThan(3); // hardly anyone runs out of energy
+    return { wins: wins / 40, tired: tired / 40 };
+  };
+  const average = (more: number) => BOSSES.reduce((sum, b) => sum + play(b.id, more).wins, 0) / BOSSES.length;
+
+  it.each(BOSSES.map((b) => b.id))("%s", (enemy) => {
+    const { wins, tired } = play(enemy);
+    expect(wins).toBeGreaterThan(bossWins.ready - 4);
+    expect(wins).toBeLessThan(bossWins.ready + 5);
+    expect(tired).toBeLessThan(3); // hardly anyone runs out of energy
+  });
+
+  it("a level behind, and a level ahead", () => {
+    expect(Math.abs(average(-1) - bossWins.behind)).toBeLessThan(2);
+    expect(Math.abs(average(1) - bossWins.ahead)).toBeLessThan(2);
   });
 });
 

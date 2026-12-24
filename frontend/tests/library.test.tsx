@@ -51,6 +51,8 @@ describe("LIB-5, LIB-6: a page for everything", () => {
       ...TOWNSPEOPLE.flatMap((t) => [`person:${t}`, `place:${t}`]),
       ...BUILDINGS.map((b) => `place:${b.id}`),
       ...["pond", "tunnel", "woodland", "delving", "news", "plots"].map((p) => `place:${p}`),
+      ...["cow", "chicken", "cavalier"].map((a) => `animal:${a}`),
+      ...["todos", "profile", "relationships", "mailbox", "calendar"].map((p) => `place:${p}`),
       ...[...BOSSES.map((b) => b.id), ...ENEMIES].map((m) => `monster:${m}`),
     ];
     for (const id of wanted) expect(ids, id).toContain(id);
@@ -148,6 +150,44 @@ describe("LIB-8: people, places and monsters", () => {
   });
 });
 
+describe("LIB-6: the animals and the player's own pages", () => {
+  it("what an animal costs, where it lives, what it gives, names and moving", () => {
+    expect(words("animal:cow")).toContain("Costs: 250 Peachies, from Daisy Grazer");
+    expect(words("animal:chicken")).toContain("Gives: Egg");
+    expect(words("animal:cavalier")).toContain("Coats: Blenheim, or Black and tan");
+    expect(words("animal:cow")).toContain("then Move"); // ANIMAL-5
+    expect(words("animal:cavalier")).not.toContain("then Move"); // DOG-3: only names
+    expect(groupsOf("items", false).find((g) => g.name === "Animals")!.entries.map((e) => e.title)).toEqual(["Feed", "Milk", "Egg", "Cow", "Chicken", "Cavalier"]);
+  });
+  it("a page of the game says where it is and what it's for", () => {
+    expect(words("place:todos")).toContain("With less than 6 energy the only row is Sleep.");
+    expect(words("place:calendar")).toContain("Find it in: The Crossroads, under Your farm");
+    expect(words("how:farmers")).toContain("up to 4 farmers");
+  });
+});
+
+describe("LIB-13: worked out by playing it", () => {
+  it("each boss's page says who it's a fair fight for", () => {
+    expect(words("monster:hissy-fitz")).toContain("Hissy Fitz is a fair fight at level 3, with Combat level 3, a Stone Sword and Stone Armor. With full health and energy and no food, that wins about 60 fights in 100.");
+    expect(words("monster:rusty-hinges")).toContain("With both levels one lower it's about 46, and one higher about 72.");
+    expect(words("monster:lichard")).toContain("50 + 8 + 40 − 35 = 63%");
+  });
+  it("Blackjack, and the odds for each cast", () => {
+    expect(words("how:blackjack")).toContain("Hit until you have 14 or more and you win about 42%, so a hand costs you about 0.74 Peachies");
+    expect(words("how:fishing")).toContain("Epic 0.82%, 1 in 121 1.29%, 1 in 78"); // 55% and 86% of 1.5%
+  });
+  it("the hit tables, the dungeon's only with Beta features", () => {
+    expect(words("how:hit-chance")).toContain("Iron 66% 70% 75% 85%");
+    expect(words("how:hit-chance", false)).toContain("Scorchibald 10 60% 55%");
+    expect(words("how:hit-chance", true)).toContain("50 25% 25%");
+    expect(words("how:hit-chance", false)).not.toContain("50 25% 25%");
+  });
+  it("Auto, and when weeks and months turn", () => {
+    expect(words("how:auto")).toContain("The odds, the energy, the wear on your tool and the XP are all the same");
+    for (const id of ["how:blessings", "how:town-goal"]) expect(words(id)).toContain("midnight UTC"); // TIME-7, COMM-1
+  });
+});
+
 describe("LIB-9: How to play", () => {
   it("nine groups, in order, each with something in it", () => {
     expect(groupsOf("how", true).map((g) => g.name)).toEqual([...GUIDE_GROUPS]);
@@ -192,12 +232,12 @@ describe("LIB-9: How to play", () => {
 
 describe("LIB-3, LIB-10: how pages are written", () => {
   it("LIB-3: no number is typed into a page: they all come from balance.ts", () => {
-    const typed = ["guides.ts", "town.ts", "items.ts"].flatMap((file) => {
+    const typed = ["guides.ts", "town.ts", "items.ts", "farm.ts"].flatMap((file) => {
       const source = readFileSync(path.join(src, "wiki", file), "utf8").replace(/^import .*$/gm, "").replace(/^\s*(\/\/|\*|\/\*).*$/gm, "");
       return [...source.matchAll(/["`][^"`\n]*["`]/g)].map(([s]) => s.replace(/\$\{[^}]*\}/g, "")).filter((s) => /\d/.test(s));
     });
     // The rules of counting, of cards, and class names: "level 1", "+1%", "1 to N", a d3 of three things, 10 slots, 21.
-    const known = /scorchibald-1|gold-medal-1|1 in 3 of|1 in (?!\d)|52 cards|level 1\b|round 1\b|[+]1%|, 1% less|\+1 on your|\bplus 1\b|\bby 1\b|\bbrings? 1\b|\bby 1 every\b|\b1 to |\bgives? 1\b|\b1 \[\[|\b1 fight\b|\b1 fish\b|\b1 find\b|\b1 in \b|1 in 3\b|a d3\b|\ba d2\b|Plot 1\b|10 slots|\bto 21 than\b|\b(a 1|counts 10|ace 11|or 1|than 21|Over 21|over 21|exactly 21)\b|\b1 time\b|\b1 thing\b|1 Peachy|\btakes 1\b|get at least 1\b|comes 1 at|come 1 to|-1`|\.png|A harvest gives 1|get at least 1/g;
+    const known = /, 1% for each|fights in 100|defense, 1%|scorchibald-1|gold-medal-1|1 in 3 of|1 in (?!\d)|52 cards|level 1\b|round 1\b|[+]1%|, 1% less|\+1 on your|\bplus 1\b|\bby 1\b|\bbrings? 1\b|\bby 1 every\b|\b1 to |\bgives? 1\b|\b1 \[\[|\b1 fight\b|\b1 fish\b|\b1 find\b|\b1 in \b|1 in 3\b|a d3\b|\ba d2\b|Plot 1\b|10 slots|\bto 21 than\b|\b(a 1|counts 10|ace 11|or 1|than 21|Over 21|over 21|exactly 21)\b|\b1 time\b|\b1 thing\b|1 Peachy|\btakes 1\b|get at least 1\b|comes 1 at|come 1 to|-1`|\.png|A harvest gives 1|get at least 1/g;
     expect(typed.map((s) => s.replace(known, "")).filter((s) => /\d/.test(s))).toEqual([]);
   });
 
@@ -302,7 +342,7 @@ describe("LIBUI-3, LIBUI-4: lists and pages", () => {
     render(<Library start="how:fishing" />);
     const article = screen.getByRole("article");
     expect(article.querySelector("dl")!.compareDocumentPosition(screen.getByRole("region", { name: "First: does something bite?" }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(screen.getByRole("table")).toHaveTextContent("Mythic0.04%2,500 Peachies");
+    expect(screen.getAllByRole("table")[0]).toHaveTextContent("Mythic0.04%2,500 Peachies");
     await userEvent.click(screen.getByRole("button", { name: "Lazy Lure Pond" }));
     expect(screen.getByRole("article", { name: "Lazy Lure Pond" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Rarities and fish sets" }));

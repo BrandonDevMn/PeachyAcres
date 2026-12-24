@@ -93,7 +93,7 @@ export const PEOPLE_PAGES: readonly WikiPage[] = TOWNSPEOPLE.map((id) => ({
       ? [
           {
             title: "Animals",
-            table: { head: ["Animal", "Costs", "Needs room in"], rows: [["Cow", peachies(B.animals.cowPrice), "[[place:barns]]"], ["Chicken", peachies(B.animals.chickenPrice), "[[place:coops]]"], ["Cavalier", peachies(B.animals.cavalierPrice), "[[place:dogs]]"]] },
+            table: { head: ["Animal", "Costs", "Needs room in"], rows: [["[[animal:cow]]", peachies(B.animals.cowPrice), "[[place:barns]]"], ["[[animal:chicken]]", peachies(B.animals.chickenPrice), "[[place:coops]]"], ["[[animal:cavalier]]", peachies(B.animals.cavalierPrice), "[[place:dogs]]"]] },
           },
         ]
       : []),
@@ -179,9 +179,9 @@ const OUTSIDE: readonly WikiPage[] = [
 
 /** What each building is for, its limits, and the guide to it. */
 const BUILDING: Record<Building["id"], { about: string; icon: string; lines: string[] }> = {
-  barns: { about: "A home for cows", icon: menuIcon("barns"), lines: [`Each holds ${B.animals.perBuilding} cows and has one trough. [[how:animals]] explains feeding and milk.`] },
-  coops: { about: "A home for chickens", icon: menuIcon("coops"), lines: [`Each holds ${B.animals.perBuilding} chickens and has one trough. [[how:animals]] explains feeding and eggs.`] },
-  dogs: { about: "A home for Cavaliers", icon: menuIcon("kennels"), lines: [`Each holds ${B.animals.perBuilding} dogs and has one trough. [[how:dogs]] explains their adventures.`] },
+  barns: { about: "A home for cows", icon: menuIcon("barns"), lines: [`Each holds ${B.animals.perBuilding} [[animal:cow|cows]] and has one trough. [[how:animals]] explains feeding and milk.`] },
+  coops: { about: "A home for chickens", icon: menuIcon("coops"), lines: [`Each holds ${B.animals.perBuilding} [[animal:chicken|chickens]] and has one trough. [[how:animals]] explains feeding and eggs.`] },
+  dogs: { about: "A home for Cavaliers", icon: menuIcon("kennels"), lines: [`Each holds ${B.animals.perBuilding} [[animal:cavalier|dogs]] and has one trough. [[how:dogs]] explains their adventures.`] },
   workbench: { about: "Makes tools and armor", icon: menuIcon("workbench"), lines: ["[[how:crafting]] explains it. The Recipes section lists everything it makes."] },
   kitchen: { about: "Makes food and coffee", icon: menuIcon("kitchen"), lines: ["[[how:cooking]] explains it, and what eating does."] },
   smelters: { about: "Makes ingots, Glass and Coal", icon: menuIcon("smelters"), lines: ["Each one makes one thing a night. [[how:smelting]] explains it."] },
@@ -262,9 +262,10 @@ const DEPTHS = [1, 5, 10, 20, 30, 50, 75, 100];
 const bossPage = (b: (typeof BOSSES)[number]): WikiPage => {
   const s = B.bosses[b.id];
   const guards = B.gathering.dice.mining.find((d) => d.from === s.stage + 1)!;
-  // The Sword a player likely has by then, as an example.
-  const sword = toolsOf("sword")[BOSSES.indexOf(b) + 1]!;
-  const level = 5;
+  const { level: yours, combat: level, tier } = B.workedOut.bossReady[b.id];
+  const sword = toolsOf("sword").find((t) => t.tier === tier)!;
+  const armor = toolsOf("armor").find((t) => t.tier === tier)!;
+  const wins = B.workedOut.bossWins;
   return {
     id: `monster:${b.id}`,
     section: "monsters",
@@ -283,6 +284,13 @@ const bossPage = (b: (typeof BOSSES)[number]): WikiPage => {
       { label: "Guards", value: `[[item:${guards.find}]], from stage ${guards.from}` },
     ],
     parts: [
+      {
+        title: "Are you ready?",
+        lines: [
+          `${b.name} is a fair fight at level ${yours}, with Combat level ${level}, [[item:${sword.itemId}|${withA(itemName(sword.itemId))}]] and [[item:${armor.itemId}]]. With full health and energy and no food, that wins about ${wins.ready} fights in 100.`,
+          `With both levels one lower it's about ${wins.behind}, and one higher about ${wins.ahead}. [[how:cooking|Food]] helps in any of them. Losing costs you only the rest of the day.`,
+        ],
+      },
       movesTable(b.id, s.damageBonus),
       {
         title: "Your chance to hit it",
