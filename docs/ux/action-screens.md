@@ -43,8 +43,8 @@ One screen for every gathering place: its banner, the stage and skill bars, the 
   main item). One that isn't open yet is dimmed and says where it opens: "From stage 05" (GATHER-10).
 - **ACT-10** The same card and popup (`ToolCard.tsx`) are on Plots (Watering can), Barns, Coops and
   Kennels (Milk pail) and the battle screen (Sword and armor, which says "Wearing", "Your armor" and how much it blocks). Delving has both too.
-- **ACT-15** To the right of the action button, "Auto": a refresh symbol over the word. Tapped, it turns green and its
-  arrows turn slowly (still with Reduce Motion), and one go starts after another as if the player kept tapping, with every
+- **ACT-15** To the right of the action button, "Auto": a refresh symbol, its arrows pointing clockwise, over the word. Tapped, it turns green and its
+  arrows turn slowly the way they point (still with Reduce Motion), and one go starts after another as if the player kept tapping, with every
   message and animation. While it's on, the action button and the stage arrows wait. It turns off when it's tapped again (the
   go under way finishes), when there's no energy for another (DS-20's pop-up says so), when the tool breaks, when a find leads to a boss (ACT-16), on any
   refusal, and when the player leaves the page. It's never on when a page opens.
