@@ -46,6 +46,22 @@ Code: `frontend/src/awake.ts`
 - **MISC-11** (device) An iPhone left alone with the game open stays lit past its Auto-Lock time, also after going to the Home Screen
   and back, and locks as usual with the switch off.
 
+## Sounds and music
+
+Code: `frontend/src/sound.ts`, `src/switches.ts` · Files: `public/sounds/`, made by `scripts/make-sounds.py`
+
+- **MISC-12** Settings has two switches, off until switched on and kept on the phone for every farmer on it: "Sounds" ("When you
+  fish, mine, forage or swing a sword.") and "Music" ("A farm tune in the background."). Each works at once.
+- **MISC-13** With Sounds on, a go plays its sound as its animation starts, whether or not it finds something: fishing, mining, foraging
+  and a Sword's attack (Delving and the mine's bosses), by tap or Auto. A go that can't start makes none, and nor does Todos.
+- **MISC-14** With Music on, one tune ("Peach Porch", the user's pick) loops with no gap on every page. It stops when the game leaves the
+  screen and goes on when it's back. The phone needs one tap after the game opens before it lets anything play. Music is quieter than
+  the sounds.
+- **MISC-15** (device) On silent the game makes no sound, and it never stops what else is playing (`audioSession.type = "ambient"`).
+- **MISC-16** Nothing is downloaded until its switch is on; then it's kept like the icons (FE-20). A sound that can't load, or would come too
+  late after its tap, is skipped, and nothing is said.
+  *Why every sound is computed by the script:* nothing is recorded or borrowed, so they share the game's license.
+
 ## Beta features
 
 Code: `frontend/src/beta.ts`, `src/switches.ts`

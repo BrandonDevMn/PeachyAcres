@@ -152,8 +152,11 @@ export const BOOKS: readonly Book[] = [
         ],
       },
       {
-        title: "Your screen",
-        lines: ["Your phone's screen stays awake while the game is open. To save battery, switch that off in Settings."],
+        title: "Your screen and sound",
+        lines: [
+          "Your phone's screen stays awake while the game is open. To save battery, switch that off in Settings.",
+          "Sounds and music are off until you switch them on in Settings. With your phone on silent, the game is silent too.",
+        ],
       },
       {
         title: "More farmers",

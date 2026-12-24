@@ -56,6 +56,8 @@ describe("ACCOUNT-9: the Settings menu", () => {
     const controls = [...main().querySelectorAll("button, a")].map((el) => el.getAttribute("aria-label") ?? el.textContent);
     expect(controls).toEqual([
       expect.stringContaining("Keep the screen awake"),
+      expect.stringContaining("Sounds"),
+      expect.stringContaining("Music"),
       expect.stringContaining("Beta features"),
       expect.stringContaining("Source code"),
       expect.stringContaining("Switch farmer"),

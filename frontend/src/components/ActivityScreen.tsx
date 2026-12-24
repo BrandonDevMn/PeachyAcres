@@ -18,6 +18,7 @@ import { stageName, stageNumber } from "@shared/stages";
 import { playedStage } from "../stages";
 import { bossAt } from "@shared/bosses";
 import BossCard from "./BossCard";
+import { playSound } from "../sound";
 import type { Page } from "../menus";
 
 export const FRAME_MS = 250;
@@ -177,6 +178,7 @@ export default function ActivityScreen({
     if (disabled) return;
     if (tired) return outOfEnergy(tool.energyPerGo);
     setMoving(true);
+    void playSound(activity.skill); // MISC-13
     setFinds(undefined);
     setRefused(null);
     setCaught((now) => now && { ...now, flipped: true });

@@ -59,6 +59,7 @@ import { WOODLAND } from "@shared/woodlands";
 import { TUNNEL } from "@shared/tunnels";
 import { startAwake } from "./awake";
 import { shows } from "./beta";
+import { startSound } from "./sound";
 import { useSwitch } from "./switches";
 import { SHOPKEEPERS, type ShopId, firstName } from "./shopkeepers";
 import Toasts, { type Toast } from "./components/Toasts";
@@ -159,6 +160,7 @@ function Game() {
   // to a deep page's parent.
   const [page, setPage] = useState<Page>("empty-launcher");
   useEffect(startAwake, []); // MISC-9
+  useEffect(startSound, []); // MISC-14
   const beta = useSwitch("beta"); // MISC-17
   // Which way the last menu change went: iOS-style slides (DS-7), a crossfade for jumps from the
   // launcher (SHELL-9).

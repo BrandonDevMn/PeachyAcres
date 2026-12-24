@@ -43,8 +43,8 @@ export async function handleRequest(request: Request, deps: Deps): Promise<Respo
   if (url.pathname.startsWith("/assets/")) {
     return cacheFirst(request, deps, CACHE_NAME);
   }
-  // Icons, scenes, banners and the casino games' pictures never change within a build: cache-first, per-build cache.
-  if (["/icons/", "/scenes/", "/farm/", "/town/", "/games/", "/aquarium/", "/bonfire/"].some((folder) => url.pathname.startsWith(folder))) {
+  // Icons, scenes, banners, the casino games' pictures and the sounds never change within a build: cache-first, per-build cache.
+  if (["/icons/", "/scenes/", "/farm/", "/town/", "/games/", "/aquarium/", "/bonfire/", "/sounds/"].some((folder) => url.pathname.startsWith(folder))) {
     return cacheFirst(request, deps, ICON_CACHE);
   }
   return networkFirst(request, deps, request.url);

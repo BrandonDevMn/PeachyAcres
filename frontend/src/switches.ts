@@ -3,7 +3,7 @@ import { readPhone, writePhone } from "./phoneStore";
 
 // The switches in Settings that start off, docs/ux/misc.md: kept on this phone, for every farmer on it.
 
-export type SwitchId = "beta";
+export type SwitchId = "beta" | "sounds" | "music";
 
 const listeners = new Set<() => void>();
 const key = (id: SwitchId) => `switch-${id}`;

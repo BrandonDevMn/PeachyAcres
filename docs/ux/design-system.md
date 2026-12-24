@@ -103,4 +103,4 @@ pieces below; screen docs name them instead of restyling them.
 - Swipe from the edge to go back (2026-12-18).
 - Following the iPhone's Text Size setting; allowing pinch zoom (the handoff's wish, left for a
   separate decision).
-- Sounds (iOS web apps can't vibrate).
+- Vibration: iOS web apps can't. Sounds are in [misc.md](misc.md) (MISC-12).

@@ -15,6 +15,7 @@ import Inventory from "./Inventory";
 import Sheet, { sheetBody } from "./Sheet";
 import AutoArrows from "./AutoArrows";
 import ToolCard, { NO_ARMOR } from "./ToolCard";
+import { playSound } from "../sound";
 import { inUse, ownsAny, useMyTools } from "../myTools";
 
 // A battle, docs/design/combat.md: you and the enemy face to face, what has happened so far, and
@@ -141,6 +142,7 @@ export default function BattleScreen({
 
   const act = async (action: "attack" | "run" | "item", itemId?: ItemId) => {
     if (busy) return;
+    if (action === "attack") void playSound("sword"); // MISC-13
     pending.current ??= { action, itemId, requestId: crypto.randomUUID(), turn: battle.turn, sword: sword ? itemName(sword.itemId) : undefined };
     setBusy(true);
     setTrouble(false);

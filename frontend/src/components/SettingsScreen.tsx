@@ -55,6 +55,8 @@ export default function SettingsScreen({
   const able = canStayAwake();
   const [awake, setAwakeShown] = useState(wantsAwake);
   const beta = useSwitch("beta"); // MISC-17
+  const sounds = useSwitch("sounds"); // MISC-12
+  const music = useSwitch("music");
 
   const leave = async () => {
     setLeaving(false);
@@ -84,6 +86,8 @@ export default function SettingsScreen({
       {/* ACCOUNT-9: This phone, About, then Account. */}
       <h2 className="font-rounded text-lg font-bold">This phone</h2>
       <SettingSwitch id="awake" name="Keep the screen awake" about={able ? "While the game is open. Uses more battery." : "This phone can't do this."} on={able && awake} disabled={!able} onChange={(on) => { setAwake(on); setAwakeShown(on); }} />
+      <SettingSwitch id="sounds" name="Sounds" about="When you fish, mine, forage or swing a sword." on={sounds} onChange={(on) => setOn("sounds", on)} />
+      <SettingSwitch id="music" name="Music" about="A farm tune in the background." on={music} onChange={(on) => setOn("music", on)} />
       <SettingSwitch id="beta" name="Beta features" about="Show things that aren't finished yet." on={beta} onChange={(on) => setOn("beta", on)} />
       <h2 className="mt-4 font-rounded text-lg font-bold">About</h2>
       <a
