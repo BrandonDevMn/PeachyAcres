@@ -49,7 +49,7 @@ const n = (x: number) => x.toLocaleString("en-US");
 /** "2 Oak Wood and 3 Stone", "25 Oak Wood, 25 Stone and 25 Peachies". */
 const costText = (cost: Record<string, number>) => {
   const parts = Object.entries(cost).map(([id, x]) => `${n(x)} ${itemName(id as ItemId)}`);
-  return `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
+  return parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
 };
 const percent = (chance: number) => `${Math.round(chance * 100)}%`;
 /** A d-sided die landing on `from` or more. */
@@ -110,7 +110,7 @@ const MONSTERS = Object.keys(ENEMY_NAMES) as MonsterId[];
 const [FIRST_BOSS, LAST_BOSS] = [B.bosses[BOSSES[0].id].stage, B.bosses[BOSSES.at(-1)!.id].stage];
 
 /** Where a tier comes from: "free", "1,000 Peachies", "made at your workbench". */
-const priceOf = (t: Tool) => (t.price === 0 ? "free" : t.price !== null ? peachies(t.price) : t.itemId in B.crafting.recipes ? "made at your workbench" : "can't be made yet");
+const priceOf = (t: Tool) => (t.price === 0 ? "free" : t.price !== null ? peachies(t.price) : "made at your workbench");
 
 /** LIB-2: the books, in the order they stand on the shelf. The items have their own page. */
 export const BOOKS: readonly Book[] = [

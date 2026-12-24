@@ -162,7 +162,7 @@ export const balance = {
       "stone-watering-can": { "oak-wood": 1, stone: 4 },
       "stone-sword": { "oak-wood": 1, stone: 2 },
       "stone-milk-pail": { "oak-wood": 2, stone: 1 },
-      // The Stone recipes with ingots for the stone. Diamond has none until Diamonds can be cut (CRAFT-3).
+      // The Stone recipes with ingots, or Diamonds, for the stone (CRAFT-3).
       "copper-fishing-pole": { "oak-wood": 4, "copper-ingot": 1 },
       "copper-pickaxe": { "oak-wood": 2, "copper-ingot": 3 },
       "copper-axe": { "oak-wood": 2, "copper-ingot": 3 },
@@ -181,6 +181,14 @@ export const balance = {
       "gold-watering-can": { "oak-wood": 1, "gold-ingot": 4 },
       "gold-sword": { "oak-wood": 1, "gold-ingot": 2 },
       "gold-milk-pail": { "oak-wood": 2, "gold-ingot": 1 },
+      // Cutting one (CRAFT-7): the user's (2026-12-23).
+      diamond: { "uncut-diamond": 1 },
+      "diamond-fishing-pole": { "oak-wood": 4, diamond: 1 },
+      "diamond-pickaxe": { "oak-wood": 2, diamond: 3 },
+      "diamond-axe": { "oak-wood": 2, diamond: 3 },
+      "diamond-watering-can": { "oak-wood": 1, diamond: 4 },
+      "diamond-sword": { "oak-wood": 1, diamond: 2 },
+      "diamond-milk-pail": { "oak-wood": 2, diamond: 1 },
       "darksteel-fishing-pole": { "oak-wood": 4, "darksteel-ingot": 1 },
       "darksteel-pickaxe": { "oak-wood": 2, "darksteel-ingot": 3 },
       "darksteel-axe": { "oak-wood": 2, "darksteel-ingot": 3 },
@@ -211,6 +219,7 @@ export const balance = {
       "copper-armor": { "copper-ingot": 6 },
       "iron-armor": { "iron-ingot": 6 },
       "gold-armor": { "gold-ingot": 6 },
+      "diamond-armor": { diamond: 6 },
       "darksteel-armor": { "darksteel-ingot": 6 },
       "mythreal-armor": { "mythreal-ingot": 6 },
       "adamantine-armor": { "adamantine-ingot": 6 },

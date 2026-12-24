@@ -19,9 +19,11 @@ Oak Wood, Stone or ingots, and energy become tools. The kitchen ([kitchen.md](ki
 
 - **CRAFT-3** A recipe is a list of materials, an energy cost and the one item it makes
   (`balance.crafting.recipes`, `energy`). The recipes are six tools (Fishing pole, Pickaxe,
-  Axe, Watering can, Sword and Milk pail) in every tier but Wooden and Diamond. Above Stone they take ingots (SMELT)
-  where the Stone one takes Stone. Armor has a recipe in every tier but Diamond, Wooden too, and takes only its material (the user, 2026-12-23). Everyone with a workbench knows them all.
-  *Why no Diamond:* they need cut Diamonds, and nothing cuts them yet (the user, 2026-12-23). Players keep the ones they have.
+  Axe, Watering can, Sword and Milk pail) in every tier but Wooden. Above Stone they take ingots (SMELT), or
+  Diamonds, where the Stone one takes Stone. Armor has a recipe in every tier, Wooden too, and takes only its material (the user, 2026-12-23). Everyone with a workbench knows them all.
+- **CRAFT-7** Diamonds are cut here too, from 1 Uncut Diamond each. It's a craft like any other (CRAFT-4): the same energy, and it
+  always works.
+  *Why no risk of breaking one:* they're rare, and a tool takes several (2026-12-23).
 - **CRAFT-4** Crafting takes the materials and energy and adds the item in one write, so two taps at once
   never spend what isn't there. It always works: no roll. It doesn't move time and earns no XP.
 - **CRAFT-5** A crafted tool is the same as a bought one: full durability (SKILL-11), any number owned, and

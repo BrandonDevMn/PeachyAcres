@@ -71,5 +71,5 @@ and the mine has bosses ([mine-bosses.md](mine-bosses.md)).
 
 ## Ideas / not now
 
-- Cutting Diamonds, which Diamond tools wait for (CRAFT-3), and other jewels.
+- Cutting other jewels.
 - More to find in the pond and the woods.

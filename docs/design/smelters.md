@@ -28,4 +28,4 @@ Nobody buys ingots or Glass for now (TOWN-2).
 
 ## Ideas / not now
 
-- Diamonds: they are to be cut, not smelted.
+- Diamonds: they are cut at the workbench (CRAFT-7), not smelted.

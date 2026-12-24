@@ -91,7 +91,7 @@ export function categoryOf(id: BagItemId): Category | null {
   if (isFish(id)) return "fish"; // AQUA-3
   if (id === "milk" || id === "feed" || id === "egg") return "animals"; // specs 048 and 050; Milk is food too (COOK-4)
   if (foodInfo(id) || dairyOf(id) || id === "honey") return "food";
-  if (id === "stone" || smeltedFrom(id) || id in MINED || TUNNELS.some((t) => t.uncut === id || t.jewel === id)) return "stone";
+  if (id === "stone" || id === "diamond" || smeltedFrom(id) || id in MINED || TUNNELS.some((t) => t.uncut === id || t.jewel === id)) return "stone";
   if (id in KEEPSAKES) return "keepsakes";
   if (id === "oak-wood" || WOODLANDS.some((w) => w.discovery === id)) return "woods";
   if (CROPS.some((c) => c.seed === id)) return "seeds";
@@ -105,15 +105,15 @@ export function originOf(bagId: BagItemId): string {
   const id = bagId as ItemId;
   const tool = toolInfo(id);
   if (tool) {
-    const made = id in balance.crafting.recipes; // CRAFT-3
-    if (tool.price === null) return made ? "Made at your workbench" : "Can't be made until Diamonds can be cut";
-    return made ? `${TOOLS[tool.kind]}, or made at your workbench` : TOOLS[tool.kind]!; // TOWN-7
+    if (tool.price === null) return "Made at your workbench"; // CRAFT-3
+    return id in balance.crafting.recipes ? `${TOOLS[tool.kind]}, or made at your workbench` : TOOLS[tool.kind]!; // TOWN-7
   }
   if (id in KEEPSAKES) return KEEPSAKES[id]!;
   if (id === "milk") return "From your cows. Drink it, or use it in your creamery. Daisy Grazer buys it"; // docs/design/animals.md
   if (dairyOf(id)) return `Made in your creamery${foodInfo(id) ? "" : ". Can't be eaten on its own"}`; // CREAM-3
   if (id === "honey") return `Found foraging, from stage ${HONEY_FROM}. Makes Yogurt in your creamery`; // GATHER-5
   if (foodInfo(id)) return `${isDrink(id) ? "Brewed" : "Cooked"} in your kitchen`; // COOK-2
+  if (id === "diamond") return "Cut from an Uncut Diamond at your workbench. Makes Diamond tools and armor there"; // CRAFT-7
   if (id === "glass") return "Smelted from Sand. Walter Wall builds an aquarium with it"; // SMELT-3, AQUA-1
   const smelted = smeltedFrom(id);
   if (smelted) return `Smelted from ${itemName(smelted)}. Makes tools at your workbench`; // SMELT-3
@@ -123,7 +123,7 @@ export function originOf(bagId: BagItemId): string {
   if (PONDS.some((p) => p.fish === id)) return "Can't be caught for now. Gill Netter still buys them"; // GATHER-12
   if (id === "stone") return `Found in ${TUNNEL.name}`;
   const from = MINED[id];
-  if (from) return `Found in ${TUNNEL.name}, from stage ${from}${id === "coal" ? ", or smelted from Oak Wood" : id === "sand" ? ". Smelt it into Glass" : id === "uncut-diamond" ? "" : ". Smelt it into an ingot"}`;
+  if (from) return `Found in ${TUNNEL.name}, from stage ${from}${id === "coal" ? ", or smelted from Oak Wood" : id === "sand" ? ". Smelt it into Glass" : id === "uncut-diamond" ? ". Cut it at your workbench" : ". Smelt it into an ingot"}`;
   if (TUNNELS.some((t) => t.uncut === id)) return "Can't be found for now. Rocky Rhodes still buys them"; // GATHER-12
   if (isCut(id)) return "A cut jewel. The mine gives only uncut ones, and nobody buys these for now"; // GATHER-11
   if (id === "oak-wood") return `Found in ${WOODLAND.name}`;
@@ -137,7 +137,7 @@ export function originOf(bagId: BagItemId): string {
 /** Who might buy an item; the shop's own answer says whether and for how much. */
 export function buyerOf(id: BagItemId): "gill" | "rocky" | "petunia" | "walter" | "marnie" | "daisy" | null {
   if (id in balance.shops.buys.daisy) return "daisy"; // TOWN-2
-  if (isCut(id) || smeltedFrom(id) || id === "sand") return null; // TOWN-2
+  if (isCut(id) || smeltedFrom(id) || id === "sand" || id === "diamond") return null; // TOWN-2
   const category = categoryOf(id);
   return category === "fish" ? "gill" : category === "stone" ? "rocky" : category === "crops" ? "petunia" : category === "woods" ? "walter" : category === "keepsakes" ? "marnie" : null;
 }

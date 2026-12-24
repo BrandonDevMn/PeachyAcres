@@ -38,7 +38,7 @@ your first tools. Prices live only on the server.
   | Marnie Trinkett | Buys battle keepsakes | `marnie`: monsters' and bosses' drops | Wooden Sword (starter); an Iron one |
   | Daisy Grazer | Animals (ANIMAL) | `daisy`: milk, eggs, Mayonnaise, Cheese | Wooden Milk pail (starter); an Iron one; feed at `feedPrice`; cows and chickens (ANIMAL) |
 
-  Nobody buys tools, seeds, feed, Sand, Glass, ingots, food or cut jewels (GATHER-11).
+  Nobody buys tools, seeds, feed, Sand, Glass, ingots, food or cut jewels, Diamonds included (GATHER-11).
 
 ## Selling
 

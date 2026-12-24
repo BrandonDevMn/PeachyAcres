@@ -113,7 +113,7 @@ describe("ACT-4: a hit that brings several things", () => {
 describe("GATHER-11, TOWN-2: cut jewels", () => {
   it("have no buyer; uncut ones go to Rocky", () => {
     expect((["amberleaf", "bloomstone", "sunburst-ruby", "frost-sapphire"] as const).map(buyerOf)).toEqual([null, null, null, null]);
-    expect((["uncut-amberleaf", "uncut-diamond", "coal", "iron-ore", "necronium-ore", "sand", "copper-ingot", "glass"] as const).map(buyerOf)).toEqual(["rocky", "rocky", "rocky", "rocky", "rocky", null, null, null]);
+    expect((["uncut-amberleaf", "uncut-diamond", "coal", "iron-ore", "necronium-ore", "sand", "copper-ingot", "glass", "diamond"] as const).map(buyerOf)).toEqual(["rocky", "rocky", "rocky", "rocky", "rocky", null, null, null, null]);
   });
 });
 

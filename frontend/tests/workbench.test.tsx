@@ -117,6 +117,19 @@ describe("CRAFTUI-2, CRAFTUI-3: the recipes", () => {
     expect(within(screen.getByRole("list", { name: "Gold tools and armor" })).getAllByRole("button")).toHaveLength(7);
   });
 
+  it("CRAFT-7: cutting a Diamond comes first under the Diamond tools and armor", async () => {
+    setup({ "uncut-diamond": 1 });
+    const list = await screen.findByRole("list", { name: "Diamond tools and armor" });
+    const rows = within(list).getAllByRole("button");
+    expect(rows).toHaveLength(8);
+    expect(within(rows[0]!).getByRole("img", { name: "1 Uncut Diamond + 10 energy = Diamond" })).toBeInTheDocument();
+    expect(rows[0]).toHaveTextContent("Ready to craft");
+    expect(within(list).getByRole("img", { name: "2 Oak Wood + 3 Diamond + 10 energy = Diamond Pickaxe" })).toBeInTheDocument();
+    await userEvent.click(rows[0]!);
+    expect(screen.getByRole("dialog", { name: "Make a Diamond?" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Recipes" })).toBeNull();
+  });
+
   it("CRAFT-3: armor takes 6 of its material and nothing else, and Wooden armor has its own heading", async () => {
     setup({ "oak-wood": 6 });
     const wooden = await screen.findByRole("list", { name: "Wooden armor" });

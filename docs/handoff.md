@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-23 (after change 140). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-23 (after change 141). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -145,12 +145,15 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   migration 0034, two new tables only), and Glass from Sand and Coal (SMELT-3). Decoration only for now. A new fish goes in `FISH`
   (`shared/fish.ts`), with a side view facing right. The user has lots of fish coming, and probably more tanks later. Their 2 pictures are in.
 - Change 140 shipped: the Aquarium page has the user's banner (AQUAUI-1). No API or migration change.
+- Change 141 shipped: Diamonds are cut at the workbench for energy (CRAFT-7), and make Diamond tools and armor (CRAFT-3). No migration. The
+  user chose it over needing Seymour's Diamond Monocle. The user's picture is in. Shelf Help's one-item recipes read right.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
+- **From change 141**: a screenshot of the workbench's Diamond section.
 - **From change 139**: a screenshot of the aquarium with a few fish, and of Walter's Buy tab. On the phone only: ten fish swim smoothly
   (AQUAUI-7), and their speed feels right. Walter's words after building it; a plain fact stands in (`AQUARIUM_BUILT`).
 
@@ -174,7 +177,7 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - **From changes 118 to 120** (2026-12-23): screenshots of the pop-up with food and without, the tunnel's chance card (eleven
   finds), the Workbench's list (48 recipes: is it too long to scroll?) and the smelter pop-up (eight recipes). Ask how 10 energy
   a go with Wooden tools and the climb to each new ore feel.
-- **Later, the user's** (2026-12-23): minions and bosses for delving; the mine bosses' items as crafting materials; cutting Diamonds, which Diamond tools wait for; more to find in the pond and the woods, whose later stages only get harder for now; the 12 seasonal finds.
+- **Later, the user's** (2026-12-23): minions and bosses for delving; the mine bosses' items as crafting materials; more to find in the pond and the woods, whose later stages only get harder for now; the 12 seasonal finds.
 - **From changes 116 and 117** (2026-12-23): a screenshot of a solitaire Hint. On the phone only: the cards going up by themselves
   look smooth. Todos says Sleep below 10 energy (`balance.todos.sleepBelow`), a Wooden go's cost, though better tools cost less: ask if it should drop.
 - **From changes 110 to 115** (2026-12-23): screenshots of the Town section (do two-line labels fit?), a pond with Auto

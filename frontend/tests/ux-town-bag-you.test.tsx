@@ -164,13 +164,12 @@ describe("BAG-3: categories", () => {
   it("ITEM-5: every item has a category and a line about where it comes from", () => {
     expect(categoryOf("gold")).toBeNull();
     const lines = Object.fromEntries(ITEMS.filter((i) => i.id !== "gold").map((i) => [i.id, [CATEGORY_NAME[categoryOf(i.id)!], originOf(i.id)]]));
-    const made = (kind: string) => Object.fromEntries([...["stone", "copper", "gold", "darksteel", "mythreal", "adamantine", "necronium"].map((t) => [`${t}-${kind}`, ["Tools", "Made at your workbench"]]), [`diamond-${kind}`, ["Tools", "Can't be made until Diamonds can be cut"]]]);
+    const made = (kind: string) => Object.fromEntries([...["stone", "copper", "gold", "diamond", "darksteel", "mythreal", "adamantine", "necronium"].map((t) => [`${t}-${kind}`, ["Tools", "Made at your workbench"]])]);
     expect(lines).toEqual({
       "fishing-pole": ["Tools", "From Gill Netter"],
       "iron-fishing-pole": ["Tools", "From Gill Netter, or made at your workbench"],
       ...made("fishing-pole"),
-      ...Object.fromEntries(["armor", "stone-armor", "copper-armor", "iron-armor", "gold-armor", "darksteel-armor", "mythreal-armor", "adamantine-armor", "necronium-armor"].map((id) => [id, ["Tools", "Made at your workbench"]])),
-      "diamond-armor": ["Tools", "Can't be made until Diamonds can be cut"],
+      ...Object.fromEntries(["armor", "stone-armor", "copper-armor", "iron-armor", "gold-armor", "diamond-armor", "darksteel-armor", "mythreal-armor", "adamantine-armor", "necronium-armor"].map((id) => [id, ["Tools", "Made at your workbench"]])),
       ...Object.fromEntries(["Copper", "Iron", "Gold", "Darksteel", "Mythreal", "Adamantine", "Necronium"].map((m) => [`${m.toLowerCase()}-ingot`, ["Stone and jewels", `Smelted from ${m} Ore. Makes tools at your workbench`]])), // docs/design/smelters.md
       trout: ["Fish", "Caught at Lazy Lure Pond"],
       "bloom-bass": ["Fish", "Can't be caught for now. Gill Netter still buys them"],
@@ -185,7 +184,8 @@ describe("BAG-3: categories", () => {
       ...Object.fromEntries([["copper", 11], ["iron", 21], ["gold", 31], ["darksteel", 51], ["mythreal", 61], ["adamantine", 71], ["necronium", 81]].map(([m, from]) => [`${m}-ore`, ["Stone and jewels", `Found in Pebblepick Tunnel, from stage ${from}. Smelt it into an ingot`]])),
       sand: ["Stone and jewels", "Found in Pebblepick Tunnel, from stage 15. Smelt it into Glass"],
       glass: ["Stone and jewels", "Smelted from Sand. Walter Wall builds an aquarium with it"], // SMELT-3
-      "uncut-diamond": ["Stone and jewels", "Found in Pebblepick Tunnel, from stage 41"],
+      "uncut-diamond": ["Stone and jewels", "Found in Pebblepick Tunnel, from stage 41. Cut it at your workbench"],
+      diamond: ["Stone and jewels", "Cut from an Uncut Diamond at your workbench. Makes Diamond tools and armor there"], // CRAFT-7
       "uncut-bloomstone": ["Stone and jewels", "Can't be found for now. Rocky Rhodes still buys them"],
       "uncut-sunburst-ruby": ["Stone and jewels", "Can't be found for now. Rocky Rhodes still buys them"],
       "uncut-amberleaf": ["Stone and jewels", "Can't be found for now. Rocky Rhodes still buys them"],

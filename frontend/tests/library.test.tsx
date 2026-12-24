@@ -73,6 +73,7 @@ describe("LIB-3: the real numbers", () => {
     expect(text("monsters")).toContain("Sasquatch: Big Swat (1 to 4 damage), Mega Hug (1 to 8 damage, recharges on a d6).");
     expect(text("tools")).toContain("Gold (made at your workbench): Blocks 5 damage a hit, lasts 300 uses");
     expect(text("aquarium")).toContain("Walter builds you an aquarium for 20 Oak Wood, 20 Glass and 500 Peachies.");
+    expect(text("crafting")).toContain("Diamond: 1 Uncut Diamond");
     expect(text("aquarium")).toContain("It holds 10 fish"); // AQUA-2
     expect(text("smelters")).toContain("Glass: 1 Sand and 1 Coal");
     expect(text("casino")).toContain("You win 50% of the time");
@@ -80,7 +81,7 @@ describe("LIB-3: the real numbers", () => {
     expect(text("tools")).toContain("Iron (1,000 Peachies): 7 energy a try, +15% chance");
     expect(text("tools")).toContain("Iron (500 Peachies): +15% milk, eggs and dog finds");
     expect(text("tools")).toContain("Copper (made at your workbench): 8 energy a try");
-    expect(text("tools")).toContain("Diamond (can't be made yet): 5 energy a try");
+    expect(text("tools")).toContain("Diamond (made at your workbench): 5 energy a try");
     expect(text("blessings").match(/No blessing this month/g)).toHaveLength(5);
   });
 
@@ -92,6 +93,11 @@ describe("LIB-3: the real numbers", () => {
     // The rules of counting: level 1 and 2, "1% a level", Plot 1 and 2 and its 10 slots, "1 to N", 21.
     const known = /level [12]\b|\b1%|Plot [12]\b|has 10 slots|\b1 to |instead of 1\b|to 21\b/g;
     expect(typed.map((s) => s.replace(known, "")).filter((s) => /\d/.test(s))).toEqual([]);
+  });
+
+  it("a recipe with one ingredient reads right", () => {
+    expect(text("smelters")).toContain("Coal: 2 Oak Wood");
+    for (const line of all) expect(line).not.toMatch(/: +and /);
   });
 
   it("names every shop as the town does", () => {

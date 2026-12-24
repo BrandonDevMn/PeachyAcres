@@ -53,6 +53,7 @@ export const ITEMS = [
   { id: "necronium-ingot", name: "Necronium Ingot" },
   { id: "glass", name: "Glass" },
   { id: "uncut-diamond", name: "Uncut Diamond" },
+  { id: "diamond", name: "Diamond" }, // cut at the workbench (CRAFT-7)
   { id: "uncut-bloomstone", name: "Uncut Bloomstone" },
   { id: "uncut-sunburst-ruby", name: "Uncut Sunburst Ruby" },
   { id: "uncut-amberleaf", name: "Uncut Amberleaf" },
