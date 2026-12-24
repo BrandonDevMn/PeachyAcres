@@ -16,6 +16,10 @@ export const LIFE_KEY = "peachy-life";
 export const ROLL_MS = 500;
 const calm = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** MISC-31: the d2 is a coin, so its result says the side too. */
+const COIN = ["Heads (1)", "Tails (2)"];
+const landedOn = (r: Roll) => (r.sides === 2 ? COIN[r.value - 1] : r.value);
+
 type Roll = { sides: number; value: number; n: number };
 
 /** MISC-2, MISC-19, MISC-20: tap a die, it tumbles on the parchment and lands on its number. */
@@ -51,8 +55,8 @@ export function DiceScreen() {
           {roll && !rolling && (
             <>
               <p className="absolute inset-x-[15%] top-[8%] text-xl leading-tight">You rolled a d{roll.sides}!</p>{" "}
-              <p data-testid="roll-value" className="die-number absolute left-[31.5%] top-[70.5%] flex h-[17%] w-[33%] items-center justify-center text-4xl leading-none tabular-nums">
-                {roll.value}
+              <p data-testid="roll-value" className={`die-number absolute left-[31.5%] top-[70.5%] flex h-[17%] w-[33%] items-center justify-center whitespace-nowrap leading-none tabular-nums ${roll.sides === 2 ? "text-2xl" : "text-4xl"}`}>
+                {landedOn(roll)}
               </p>
             </>
           )}

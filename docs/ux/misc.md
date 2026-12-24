@@ -23,6 +23,8 @@ getting the newest version of the game, and keeping the screen awake.
   leaves the page.
 - **MISC-21** The dice pictures have no numbers or dots on them, and the d2 is a coin.
   *Why:* a die drawn showing a 5 over a rolled 3 looks wrong.
+- **MISC-31** A d2's result says "Heads (1)" or "Tails (2)" on the ribbon. In the last rolls it stays a number ("d2: 1").
+  *Why a number there:* five rolls have to fit on one line (MISC-20).
 - **MISC-22** (device) The tumble is smooth, and the sound comes with the tap.
 - **MISC-3** The Life Counter opens on one player's total, starting at `balance.misc.lifeStart`, with − and +, one at a time, and
   under them a button for each of `balance.misc.lifeSteps`. It has no lowest or highest number: some cards allow less than 0.

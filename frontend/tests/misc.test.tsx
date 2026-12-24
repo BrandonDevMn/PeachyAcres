@@ -76,6 +76,18 @@ describe("MISC-2: Dice", () => {
   });
   afterEach(() => void vi.useRealTimers());
 
+  it("MISC-31: a d2 lands on Heads (1) or Tails (2), and stays a number in the last rolls", () => {
+    randoms(0, 1, 0);
+    render(<DiceScreen />);
+    roll(2);
+    expect(value()).toBe("Heads (1)");
+    roll(2);
+    expect(value()).toBe("Tails (2)");
+    roll(6);
+    expect(value()).toBe("1");
+    expect(within(screen.getByRole("list", { name: "Last rolls" })).getAllByRole("listitem").map((r) => r.textContent)).toEqual(["d6: 1", "d2: 2", "d2: 1"]);
+  });
+
   it("all eight dice, in order, each with its picture; a tap rolls that one, and it's outlined", () => {
     randoms(19, 0);
     render(<DiceScreen />);
@@ -89,7 +101,7 @@ describe("MISC-2: Dice", () => {
     expect(screen.getByTestId("die")).toHaveAttribute("src", diePicture(20));
     expect(buttons.filter((b) => b.className.includes("ring-peach-600"))).toEqual([die(20)]);
     roll(2);
-    expect(value()).toBe("1");
+    expect(value()).toBe("Heads (1)");
     expect(buttons.filter((b) => b.className.includes("ring-peach-600"))).toEqual([die(2)]);
   });
 
