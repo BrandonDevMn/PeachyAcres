@@ -502,6 +502,7 @@ export type ErrorCode =
   | "too_many_bales" // docs/design/hay-there.md
   | "no_workbench" // docs/design/crafting.md
   | "no_kitchen" // docs/design/kitchen.md
+  | "no_aquarium" // docs/design/aquarium.md
   | "not_hungry" // docs/design/kitchen.md
   | "not_ready" // docs/design/smelters.md
   | "nothing_to_do" // docs/design/smelters.md
@@ -1221,6 +1222,31 @@ export interface SmelterWorkResponse extends SmeltersResponse {
   got: import("./items").InventoryItem[];
   stats: PlayerStats;
   items: import("./items").InventoryItem[];
+}
+
+// The aquarium, docs/design/aquarium.md.
+
+export interface AquariumFish {
+  /** This one fish, for as long as it's in the tank. */
+  id: string;
+  itemId: import("./fish").FishId;
+}
+/** GET /api/v1/me/aquarium. */
+export interface AquariumResponse {
+  built: boolean;
+  /** What Walter asks for one. */
+  cost: CraftCost;
+  /** The most fish it holds. */
+  capacity: number;
+  /** Longest in the tank first. */
+  fish: AquariumFish[];
+}
+/** POST /api/v1/me/aquarium: Walter builds it. POST .../fish and .../removals { itemId }: 1 fish in, or back to the Bag. */
+export interface AquariumChangeResponse extends AquariumResponse {
+  items: import("./items").InventoryItem[];
+}
+export interface AquariumFishRequest {
+  itemId: import("./fish").FishId;
 }
 
 // Creameries, docs/design/creameries.md: the same as smelters.

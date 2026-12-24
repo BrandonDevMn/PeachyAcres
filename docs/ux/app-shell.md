@@ -30,7 +30,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   banner and only as tall as the status bar, keeps the white clock at least 4.5 to 1 over any picture. As the page scrolls, the solid
   terracotta strip fades in over it, solid by the time the picture has gone.
   A page with no scene of its own (Settings, Admin) keeps the solid strip, then its name, then its pixel picture on a
-  120-point card. The picture has no controls or animation, and is never another page's: until its own is ready, it's the plain
+  120-point card; the Aquarium has neither, because its tank is its picture (AQUAUI-2). The picture has no controls or animation, and is never another page's: until its own is ready, it's the plain
   peach surface.
   Pulled down at its top, a page shows terracotta above the picture. *How:* it's behind the page, because iOS draws nothing
   placed above a scroller's start (seen on the user's phone).
@@ -66,15 +66,15 @@ Easy to play one-handed: open the launcher, tap a place, act.
   - **You:** Todos (TODO), Bag, Profile, Relationships (NEWS-7);
   - **Activities:** Fishing, Mining, Foraging, Delving (each opens its place);
   - **Your farm:** Farm, Plots, Barns, Coops, Kennels (the Dogs page), Workbench (CRAFTUI-1), Kitchen (CRAFTUI-6),
-    Smelters (SMELTUI-1), Creamery (CREAMUI-1), Sleep (its own page, SLEEPUI-1), Mail,
-    Calendar (CAL-1). Barns to Creamery each show only once built (SHELL-17);
+    Smelters (SMELTUI-1), Creamery (CREAMUI-1), Aquarium (AQUAUI-1), Sleep (its own page, SLEEPUI-1), Mail,
+    Calendar (CAL-1). Barns to Aquarium each show only once built (SHELL-17);
   - **Town:** the places in the town's order (TOWN-1), then the News Board;
   - **Miscellaneous:** Dice, Life Counter (MISC-1), Settings, Updater (MISC-5), Share (ACCOUNT-15; it opens no page), then Admin for
     admins only (ADMIN-2).
   Town tiles show each place's storefront (`shop-<person>`). The others reuse a picture: the place for the activities, the farm's own
   picture for Farm, the soil for Plots. It stays drawn while closed (hidden and out of reach) so its
   pictures are ready. Tiles show no badges or counts.
-- **SHELL-17** Barns, Coops, Kennels, Workbench, Kitchen, Smelters and Creamery each have a tile once the player has at least
+- **SHELL-17** Barns, Coops, Kennels, Workbench, Kitchen, Smelters, Creamery and Aquarium each have a tile once the player has at least
   one, empty or not, and as soon as Walter has built it, with no restart (`built.ts`). Before the game knows, there's
   no tile; if it can't find out, the tile shows, so nobody loses the way to their own barn, and a page with
   nothing on it says so ("No barns yet.").

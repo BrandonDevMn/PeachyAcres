@@ -179,7 +179,7 @@ export const BOOKS: readonly Book[] = [
           "Whatever the tool, everything comes one at a time. Better tools find something more often and take less energy.",
         ],
       },
-      { title: "In the mine", lines: [...findLines("mining"), "Sand has no use yet."] },
+      { title: "In the mine", lines: [...findLines("mining"), "Sand smelts into Glass."] },
       { title: "In the woods", lines: findLines("foraging") },
       {
         title: "Stages",
@@ -260,14 +260,14 @@ export const BOOKS: readonly Book[] = [
   {
     id: "smelters",
     title: "Smelters",
-    about: "Ingots from ore, Coal from wood",
+    about: "Ingots from ore, Glass from Sand, Coal from wood",
     icon: menuIcon("smelters"),
     sections: [
       {
         lines: [
           `Walter builds smelters. The first costs ${n(B.smelting.firstCost)} Stone and ${n(B.smelting.firstCost)} Peachies, and each one after costs double. Find them under Your farm.`,
           `Loading one costs ${B.smelting.loadEnergy} energy, and it's done after a night's sleep. Taking it out costs ${B.smelting.takeEnergy} energy, and it waits until you do.`,
-          "Ingots make tools at your workbench. Nobody buys them for now.",
+          "Ingots make tools at your workbench, and Walter builds an aquarium with Glass. Nobody buys either for now.",
         ],
       },
       { title: "Recipes", lines: SMELTS.map((s) => `${itemName(s.ingot)}: ${costText(smeltNeeds(s.ore))}`) },
@@ -288,6 +288,22 @@ export const BOOKS: readonly Book[] = [
         ],
       },
       { title: "Recipes", lines: [...DAIRY.map((id) => `${itemName(id)}: ${costText(dairyNeeds(id))}`), `Honey turns up when you forage, from stage ${HONEY_FROM}.`] },
+    ],
+  },
+  {
+    id: "aquarium",
+    title: "The aquarium",
+    about: "A tank for your favorite fish",
+    icon: menuIcon("aquarium"),
+    sections: [
+      {
+        lines: [
+          `Walter builds you an aquarium for ${costText(B.aquarium.cost)}. You only need one. Find it under Your farm.`,
+          "Glass comes from Sand and Coal in a smelter, and Sand comes from the mine.",
+          `It holds ${B.aquarium.capacity} fish, of any kind. Adding one or taking it out is free.`,
+          "Fish in the tank never need feeding, and stay until you take them out. They aren't in your Bag, so they can't be sold or cooked.",
+        ],
+      },
     ],
   },
   {
@@ -417,7 +433,7 @@ export const BOOKS: readonly Book[] = [
           "Seed You Later: Petunia Potts buys crops, sells seeds and has Watering cans.",
           "Bone to Pick: Marnie Trinkett buys monster keepsakes and has Swords.",
           "All Together Now: Bonnie Fyde runs the weekly town goal.",
-          "Nailed It: Walter Wall builds barns, coops, kennels, smelters, creameries, your workbench and your kitchen, buys wood and woodland finds, and has Axes.",
+          "Nailed It: Walter Wall builds barns, coops, kennels, smelters, creameries, your workbench, your kitchen and your aquarium, buys wood and woodland finds, and has Axes.",
           "The Moo-tique: Daisy Grazer sells animals, Feed and Milk pails, and buys milk, eggs, Mayonnaise and Cheese.",
           "The Lucky Peach: Lola Stakes runs the casino.",
           "Join the Club: Buddy Upp looks after the guilds.",

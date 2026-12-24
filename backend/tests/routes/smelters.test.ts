@@ -62,7 +62,7 @@ describe("SMELT-1, SMELT-2: Walter builds smelters", () => {
 });
 
 describe("SMELT-3, SMELT-4: an ore and a Coal become an ingot the next day", () => {
-  it.each([["iron-ore", "iron-ingot"], ["gold-ore", "gold-ingot"]])("%s makes %s", async (ore, ingot) => {
+  it.each([["iron-ore", "iron-ingot"], ["gold-ore", "gold-ingot"], ["sand", "glass"]])("%s makes %s", async (ore, ingot) => {
     const { cookie, farmId } = await farmer({ [ore]: 1, coal: 1 });
     await own(farmId, 1);
     const loaded = await json(await load(cookie, { ore, smelter: 1 }));

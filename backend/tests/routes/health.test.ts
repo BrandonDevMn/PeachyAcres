@@ -26,6 +26,8 @@ describe("BE-13: test database", () => {
     expect(results.map((r) => r.name)).toEqual([
       "admin_log", // docs/design/admin.md
       "admins", // docs/design/admin.md
+      "aquarium_fish", // docs/design/aquarium.md
+      "aquariums", // docs/design/aquarium.md
       "auth_challenges",
       "battles", // docs/design/combat.md
       "blackjack_hands", // docs/design/casino.md

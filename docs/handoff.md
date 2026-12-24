@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-23 (after change 138). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-23 (after change 139). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -141,11 +141,17 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   fights costing what a delve does is Claude's pick too.
 - Change 138 shipped: a boss's stage in the mine is only the fight, with nothing to mine, and the boss is there as soon as the stage before is
   cleared (BOSS-2, STAGE-10, ACT-16). The climb is 80 finds shorter for it. No migration.
+- Change 139 shipped: an aquarium from Walter for 20 Oak Wood, 20 Glass and 500 Peachies, with up to 10 fish swimming in it (AQUA, AQUAUI;
+  migration 0034, two new tables only), and Glass from Sand and Coal (SMELT-3). Decoration only for now. A new fish goes in `FISH`
+  (`shared/fish.ts`), with a side view facing right. The user has lots of fish coming, and probably more tanks later. Their 2 pictures are in.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
+
+- **From change 139**: a screenshot of the aquarium with a few fish, and of Walter's Buy tab. On the phone only: ten fish swim smoothly
+  (AQUAUI-7), and their speed feels right. Walter's words after building it; a plain fact stands in (`AQUARIUM_BUILT`).
 
 - **From changes 136 to 138**: screenshots of the tunnel on stage 10 (go back to 10 if you're past it), a boss
   fight with the four buttons, and Sir Mortimer Gloom's or Count Snackula's name if you get that far. Ask how Hissy Fitz feels with Stone
@@ -167,8 +173,7 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - **From changes 118 to 120** (2026-12-23): screenshots of the pop-up with food and without, the tunnel's chance card (eleven
   finds), the Workbench's list (48 recipes: is it too long to scroll?) and the smelter pop-up (eight recipes). Ask how 10 energy
   a go with Wooden tools and the climb to each new ore feel.
-- **Later, the user's** (2026-12-23): minions and bosses for delving; the mine bosses' items as crafting materials; cutting Diamonds, which Diamond tools wait for; a use for
-  Sand; more to find in the pond and the woods, whose later stages only get harder for now; the 12 seasonal finds.
+- **Later, the user's** (2026-12-23): minions and bosses for delving; the mine bosses' items as crafting materials; cutting Diamonds, which Diamond tools wait for; more to find in the pond and the woods, whose later stages only get harder for now; the 12 seasonal finds.
 - **From changes 116 and 117** (2026-12-23): a screenshot of a solitaire Hint. On the phone only: the cards going up by themselves
   look smooth. Todos says Sleep below 10 energy (`balance.todos.sleepBelow`), a Wooden go's cost, though better tools cost less: ask if it should drop.
 - **From changes 110 to 115** (2026-12-23): screenshots of the Town section (do two-line labels fit?), a pond with Auto

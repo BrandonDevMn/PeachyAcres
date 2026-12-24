@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { BarnScreen, BarnsScreen } from "../src/components/BarnsScreen";
 import CarpenterScreen from "../src/components/CarpenterScreen";
-import { CREAMERY_BUILT, KITCHEN_BUILT, SMELTER_BUILT, WALTER_SAYS, WALTER_WALL, WORKBENCH_BUILT } from "../src/carpenter";
+import { AQUARIUM_BUILT, CREAMERY_BUILT, KITCHEN_BUILT, SMELTER_BUILT, WALTER_SAYS, WALTER_WALL, WORKBENCH_BUILT } from "../src/carpenter";
 import { ALL_ICONS } from "../src/icons";
 import { TOWN_BIOS, barnMenu } from "../src/menus";
 import { plotsOf } from "./helpers/fakePlots";
@@ -29,6 +29,7 @@ function server(fake: Fake = {}) {
   let kitchen = false;
   let smelters = 0;
   let creameries = 0;
+  let aquarium = false;
   const smelting = () => ({ smelters: Array.from({ length: smelters }, (_, i) => ({ smelter: i + 1, ore: null, ready: false })), nextCost: { stone: 50 * 2 ** smelters, gold: 50 * 2 ** smelters } });
   let items = { ...(fake.items ?? {}) };
   const bag = () => Object.entries(items).filter(([, q]) => q > 0).map(([itemId, quantity]) => ({ itemId, quantity }));
@@ -57,6 +58,10 @@ function server(fake: Fake = {}) {
     if (url === "/api/v1/me/smelters") {
       if (init?.method) smelters++;
       return Response.json({ ...smelting(), items: bag() }, { status: init?.method ? 201 : 200 });
+    }
+    if (url === "/api/v1/me/aquarium") {
+      if (init?.method) aquarium = true;
+      return Response.json({ built: aquarium, cost: { "oak-wood": 20, glass: 20, gold: 500 }, capacity: 10, fish: [], items: bag() }, { status: init?.method ? 201 : 200 });
     }
     if (url === "/api/v1/me/creameries") {
       if (init?.method) creameries++;
@@ -200,12 +205,36 @@ describe("CREAM-1: Walter's creameries", () => {
   });
 });
 
+describe("AQUA-1, AQUAUI-1: Walter's aquarium", () => {
+  it("built once, for Oak Wood, Glass and Peachies; its tile shows, and its page has the tank for a picture", async () => {
+    forgetKnown();
+    server({ items: { "oak-wood": 30, glass: 20, gold: 600 } });
+    render(<App />);
+    await screen.findByRole("heading", { name: "Todos" });
+    const tile = () => within(screen.getByTestId("launcher")).queryByRole("button", { name: "Aquarium", hidden: true });
+    await openPlace("Nailed It, Carpenter");
+    const costs = within(await screen.findByRole("list", { name: "Aquarium cost" })).getAllByRole("listitem");
+    expect(costs.map((li) => li.textContent)).toEqual(["20 Oak WoodYou have 30", "20 GlassYou have 20", "500 PeachiesYou have 600"]);
+    expect(tile()).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Build Aquarium" }));
+    const sheet = screen.getByRole("dialog", { name: "Build Aquarium?" });
+    expect(sheet).toHaveTextContent("Build Aquarium for 20 Oak Wood, 20 Glass and 500 Peachies?");
+    await userEvent.click(within(sheet).getByRole("button", { name: "Build" }));
+    expect(await screen.findByText(AQUARIUM_BUILT)).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Build Aquarium" })).not.toBeInTheDocument();
+    await waitFor(() => expect(tile()).toBeInTheDocument());
+    await openPlace("Aquarium");
+    expect(await screen.findByText("0 of 10 fish")).toBeInTheDocument(); // AQUAUI-2
+    expect(screen.queryByTestId("location-banner")).toBeNull();
+  });
+});
+
 describe("CRAFT-1, TOWN-2, TOWNUI-7: Walter's workbench and lumber yard", () => {
   it("builds a workbench once, after asking, and then stops offering it", async () => {
     const toast = vi.fn();
     server({ items: ENOUGH });
     render(<CarpenterScreen onOffline={() => {}} onToast={toast} />);
-    expect((await screen.findAllByRole("heading", { level: 2 })).map((h) => h.textContent)).toEqual(["Build Workbench", "Build Kitchen", "Build Smelter 1", "Build Creamery 1", "Build Barn 1", "Build Coop 1", "Build Kennel 1"]);
+    expect((await screen.findAllByRole("heading", { level: 2 })).map((h) => h.textContent)).toEqual(["Build Workbench", "Build Kitchen", "Build Smelter 1", "Build Creamery 1", "Build Barn 1", "Build Coop 1", "Build Kennel 1", "Build Aquarium"]);
     await userEvent.click(screen.getByRole("button", { name: "Build Workbench" }));
     const sheet = screen.getByRole("dialog", { name: "Build Workbench?" });
     expect(sheet).toHaveTextContent("Build Workbench for 25 Oak Wood, 25 Stone and 25 Peachies?");

@@ -1,4 +1,4 @@
-import { integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 // Timestamps are milliseconds since the Unix epoch.
 
@@ -523,4 +523,33 @@ export const creameries = sqliteTable(
     mark: text("mark"),
   },
   (t) => [primaryKey({ columns: [t.farmId, t.number] })],
+);
+
+// The aquarium, docs/design/aquarium.md (migrations/0034_aquariums.sql).
+export const aquariums = sqliteTable(
+  "aquariums",
+  {
+    farmId: text("farm_id")
+      .notNull()
+      .references(() => farms.id),
+    number: integer("number").notNull(),
+    id: text("id").notNull(),
+    builtAt: integer("built_at").notNull(),
+    mark: text("mark"),
+  },
+  (t) => [primaryKey({ columns: [t.farmId, t.number] })],
+);
+
+export const aquariumFish = sqliteTable(
+  "aquarium_fish",
+  {
+    id: text("id").primaryKey(),
+    farmId: text("farm_id")
+      .notNull()
+      .references(() => farms.id),
+    tank: integer("tank").notNull(),
+    itemId: text("item_id").notNull(),
+    addedAt: integer("added_at").notNull(),
+  },
+  (t) => [index("aquarium_fish_farm").on(t.farmId, t.tank)],
 );

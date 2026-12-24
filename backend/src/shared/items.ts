@@ -36,7 +36,7 @@ export const ITEMS = [
   { id: "stone", name: "Stone" },
   { id: "coal", name: "Coal" },
   { id: "copper-ore", name: "Copper Ore" },
-  { id: "sand", name: "Sand" }, // no use yet (the user, 2026-12-23)
+  { id: "sand", name: "Sand" }, // smelts into Glass (SMELT-3)
   { id: "iron-ore", name: "Iron Ore" },
   { id: "gold-ore", name: "Gold Ore" },
   { id: "darksteel-ore", name: "Darksteel Ore" },
@@ -51,6 +51,7 @@ export const ITEMS = [
   { id: "mythreal-ingot", name: "Mythreal Ingot" },
   { id: "adamantine-ingot", name: "Adamantine Ingot" },
   { id: "necronium-ingot", name: "Necronium Ingot" },
+  { id: "glass", name: "Glass" },
   { id: "uncut-diamond", name: "Uncut Diamond" },
   { id: "uncut-bloomstone", name: "Uncut Bloomstone" },
   { id: "uncut-sunburst-ruby", name: "Uncut Sunburst Ruby" },

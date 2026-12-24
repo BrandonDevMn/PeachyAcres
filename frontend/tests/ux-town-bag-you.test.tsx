@@ -183,7 +183,8 @@ describe("BAG-3: categories", () => {
       stone: ["Stone and jewels", "Found in Pebblepick Tunnel"],
       coal: ["Stone and jewels", "Found in Pebblepick Tunnel, from stage 05, or smelted from Oak Wood"],
       ...Object.fromEntries([["copper", 11], ["iron", 21], ["gold", 31], ["darksteel", 51], ["mythreal", 61], ["adamantine", 71], ["necronium", 81]].map(([m, from]) => [`${m}-ore`, ["Stone and jewels", `Found in Pebblepick Tunnel, from stage ${from}. Smelt it into an ingot`]])),
-      sand: ["Stone and jewels", "Found in Pebblepick Tunnel, from stage 15. No use for it yet"],
+      sand: ["Stone and jewels", "Found in Pebblepick Tunnel, from stage 15. Smelt it into Glass"],
+      glass: ["Stone and jewels", "Smelted from Sand. Walter Wall builds an aquarium with it"], // SMELT-3
       "uncut-diamond": ["Stone and jewels", "Found in Pebblepick Tunnel, from stage 41"],
       "uncut-bloomstone": ["Stone and jewels", "Can't be found for now. Rocky Rhodes still buys them"],
       "uncut-sunburst-ruby": ["Stone and jewels", "Can't be found for now. Rocky Rhodes still buys them"],

@@ -125,9 +125,9 @@ describe("AC-6: offline", () => {
 
     expect(await screen.findByRole("list", { name: "Todos" })).toBeInTheDocument();
     // One failed session check, then session, character (docs/design/player.md), farm (docs/design/player.md) and health,
-    // then (SHELL-10) the game reads the backpack, the dungeon (docs/design/delving.md), the plots, the barns, the coops, the dogs, the mailbox, the workbench (docs/design/crafting.md), the kitchen (kitchen.md), the smelters (smelters.md), the creameries (creameries.md), the jobs and the blessing (docs/design/news-board.md), the
+    // then (SHELL-10) the game reads the backpack, the dungeon (docs/design/delving.md), the plots, the barns, the coops, the dogs, the mailbox, the workbench (docs/design/crafting.md), the kitchen (kitchen.md), the smelters (smelters.md), the creameries (creameries.md), the aquarium (aquarium.md), the jobs and the blessing (docs/design/news-board.md), the
     // skills (docs/design/skills.md), the stages (docs/design/stages.md), and whether a battle is going on (docs/design/combat.md).
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(21));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(22));
   });
 });
 

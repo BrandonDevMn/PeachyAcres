@@ -51,6 +51,7 @@ describe("ITEM-1: items", () => {
       { id: "mythreal-ingot", name: "Mythreal Ingot" },
       { id: "adamantine-ingot", name: "Adamantine Ingot" },
       { id: "necronium-ingot", name: "Necronium Ingot" },
+      { id: "glass", name: "Glass" },
       { id: "uncut-diamond", name: "Uncut Diamond" },
       { id: "uncut-bloomstone", name: "Uncut Bloomstone" },
       { id: "uncut-sunburst-ruby", name: "Uncut Sunburst Ruby" },

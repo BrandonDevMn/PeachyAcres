@@ -1,9 +1,9 @@
 import { type InventoryItem, itemName } from "@shared/items";
 import type { BarnsResponse, CoopsResponse } from "@shared/types";
 import { useEffect, useState } from "react";
-import { buildBarn, buildCoop, buildCreamery, buildKennel, buildKitchen, buildSmelter, buildWorkbench, getBarns, getCoops, getCreameries, getDogs, getInventory, getKitchen, getSmelters, getWorkbench } from "../api";
+import { buildAquarium, buildBarn, buildCoop, buildCreamery, buildKennel, buildKitchen, buildSmelter, buildWorkbench, getBarns, getCoops, getCreameries, getDogs, getInventory, getKitchen, getSmelters, getAquarium, getWorkbench } from "../api";
 import { DOGS_SAY } from "../dogs";
-import { CREAMERY_BUILT, KITCHEN_BUILT, SMELTER_BUILT, WALTER_SAYS, WALTER_WALL, WORKBENCH_BUILT } from "../carpenter";
+import { AQUARIUM_BUILT, CREAMERY_BUILT, KITCHEN_BUILT, SMELTER_BUILT, WALTER_SAYS, WALTER_WALL, WORKBENCH_BUILT } from "../carpenter";
 import { itemIcon, menuIcon } from "../icons";
 import { remember } from "../known";
 import { BARNS, COOPS } from "./BarnsScreen";
@@ -12,17 +12,17 @@ import MerchantScreen, { type ShopDesk } from "./MerchantScreen";
 import type { Toast } from "./Toasts";
 
 // Walter Wall's shop (docs/design/town.md): his axes and what he buys, like any shop, and under the
-// axes the workbench (crafting.md), kitchen (kitchen.md), smelters (smelters.md), creameries (creameries.md), barns, coops (animals.md) and kennels (dogs.md): the next of each
+// axes the workbench (crafting.md), kitchen (kitchen.md), smelters (smelters.md), creameries (creameries.md), barns, coops (animals.md), kennels (dogs.md) and the aquarium (aquarium.md): the next of each
 // with what it costs and what you have; Build asks first. The server decides everything.
 
-type CostItem = "oak-wood" | "stone" | "gold";
+type CostItem = "oak-wood" | "stone" | "glass" | "gold";
 type Cost = Partial<Record<CostItem, number>>;
-const THREE: readonly CostItem[] = ["oak-wood", "stone", "gold"];
+const COST_ORDER: readonly CostItem[] = ["oak-wood", "stone", "glass", "gold"];
 
 /** What a cost asks for, in that order. */
-const idsOf = (cost: Cost) => THREE.filter((id) => cost[id]);
+const idsOf = (cost: Cost) => COST_ORDER.filter((id) => cost[id]);
 
-/** The things Walter builds, from some of the same three things. What each read says is remembered, so the launcher shows a new one at once (SHELL-17). */
+/** The things Walter builds, from some of the same few things. What each read says is remembered, so the launcher shows a new one at once (SHELL-17). */
 const BUILDS: readonly {
   Single: string;
   /** Built once and never again, so it has no number (CRAFT-1). */
@@ -43,6 +43,7 @@ const BUILDS: readonly {
   { Single: "Coop", about: "4 nest boxes and a feeding trough", icon: menuIcon("coops"), read: async () => { const c: CoopsResponse = await getCoops(); COOPS.normalize(c); return { owned: c.coops.length, next: c.nextCost }; }, build: buildCoop },
   // docs/design/dogs.md: Walter's words are the user's.
   { Single: "Kennel", about: "4 dogs and a feeding trough", says: DOGS_SAY.walterShop, icon: menuIcon("kennels"), built: DOGS_SAY.walterBuilt, read: async () => { const d = remember("dogs", await getDogs()); return { owned: d.kennels.length, next: d.nextCost }; }, build: buildKennel },
+  { Single: "Aquarium", once: true, about: "A tank to watch your fish swim in", icon: menuIcon("aquarium"), built: AQUARIUM_BUILT, read: async () => { const a = remember("aquarium", await getAquarium()); return { owned: a.built ? 1 : 0, next: a.cost }; }, build: buildAquarium },
 ];
 interface Owned {
   owned: number;
@@ -89,7 +90,7 @@ export default function CarpenterScreen({
   }
 
   const have = (items: InventoryItem[], id: string) => items.find((i) => i.itemId === id)?.quantity ?? 0;
-  const shortOf = (items: InventoryItem[], k: number) => THREE.some((id) => have(items, id) < (owned[k]!.next[id] ?? 0));
+  const shortOf = (items: InventoryItem[], k: number) => COST_ORDER.some((id) => have(items, id) < (owned[k]!.next[id] ?? 0));
   const onOffer = (k: number) => !(BUILDS[k]!.once && owned[k]!.owned > 0);
   // His short line when nothing can be built yet.
   const short = BUILDS.every((_, k) => !onOffer(k) || shortOf(first, k));

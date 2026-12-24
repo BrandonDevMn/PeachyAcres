@@ -1,6 +1,7 @@
 import { CROPS, type Crop } from "@shared/crops";
 import { dairyOf } from "@shared/creameries";
 import { foodInfo, isDrink } from "@shared/food";
+import { isFish } from "@shared/fish";
 import { SMELTS } from "@shared/smelting";
 import { type BagItemId, type ItemId, itemName, medalOf } from "@shared/items";
 import { BOSSES } from "@shared/bosses";
@@ -87,7 +88,7 @@ export function categoryOf(id: BagItemId): Category | null {
   if (medalOf(id)) return "medals";
   if (id === "gold") return null;
   if (id in TOOLS || toolInfo(id)) return "tools";
-  if (id === "trout" || PONDS.some((p) => p.fish === id)) return "fish";
+  if (isFish(id)) return "fish"; // AQUA-3
   if (id === "milk" || id === "feed" || id === "egg") return "animals"; // specs 048 and 050; Milk is food too (COOK-4)
   if (foodInfo(id) || dairyOf(id) || id === "honey") return "food";
   if (id === "stone" || smeltedFrom(id) || id in MINED || TUNNELS.some((t) => t.uncut === id || t.jewel === id)) return "stone";
@@ -113,6 +114,7 @@ export function originOf(bagId: BagItemId): string {
   if (dairyOf(id)) return `Made in your creamery${foodInfo(id) ? "" : ". Can't be eaten on its own"}`; // CREAM-3
   if (id === "honey") return `Found foraging, from stage ${HONEY_FROM}. Makes Yogurt in your creamery`; // GATHER-5
   if (foodInfo(id)) return `${isDrink(id) ? "Brewed" : "Cooked"} in your kitchen`; // COOK-2
+  if (id === "glass") return "Smelted from Sand. Walter Wall builds an aquarium with it"; // SMELT-3, AQUA-1
   const smelted = smeltedFrom(id);
   if (smelted) return `Smelted from ${itemName(smelted)}. Makes tools at your workbench`; // SMELT-3
   if (id === "trout") return `Caught at ${POND.name}`;
@@ -121,7 +123,7 @@ export function originOf(bagId: BagItemId): string {
   if (PONDS.some((p) => p.fish === id)) return "Can't be caught for now. Gill Netter still buys them"; // GATHER-12
   if (id === "stone") return `Found in ${TUNNEL.name}`;
   const from = MINED[id];
-  if (from) return `Found in ${TUNNEL.name}, from stage ${from}${id === "coal" ? ", or smelted from Oak Wood" : id === "sand" ? ". No use for it yet" : id === "uncut-diamond" ? "" : ". Smelt it into an ingot"}`;
+  if (from) return `Found in ${TUNNEL.name}, from stage ${from}${id === "coal" ? ", or smelted from Oak Wood" : id === "sand" ? ". Smelt it into Glass" : id === "uncut-diamond" ? "" : ". Smelt it into an ingot"}`;
   if (TUNNELS.some((t) => t.uncut === id)) return "Can't be found for now. Rocky Rhodes still buys them"; // GATHER-12
   if (isCut(id)) return "A cut jewel. The mine gives only uncut ones, and nobody buys these for now"; // GATHER-11
   if (id === "oak-wood") return `Found in ${WOODLAND.name}`;

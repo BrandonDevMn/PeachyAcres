@@ -80,6 +80,8 @@ export const MENU_ICONS = [
   "smelters",
   // docs/ux/creameries.md.
   "creamery",
+  // docs/ux/aquarium.md.
+  "aquarium",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 

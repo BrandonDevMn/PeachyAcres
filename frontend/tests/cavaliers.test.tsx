@@ -45,6 +45,7 @@ describe("DOG-1: Walter builds kennels", () => {
       "GET /api/v1/me/walter": () => Response.json({ prices: [], stock: [] }),
       "GET /api/v1/me/workbench": () => Response.json({ built: true, cost: { "oak-wood": 25, stone: 25, gold: 25 }, recipes: [] }),
       "GET /api/v1/me/kitchen": () => Response.json({ built: true, cost: { "oak-wood": 50, stone: 50, gold: 50 }, recipes: [] }),
+      "GET /api/v1/me/aquarium": () => Response.json({ built: false, cost: { "oak-wood": 20, glass: 20, gold: 500 }, capacity: 10, fish: [] }),
       "GET /api/v1/me/smelters": () => Response.json({ smelters: [], nextCost: { stone: 50, gold: 50 } }),
       "GET /api/v1/me/creameries": () => Response.json({ creameries: [], nextCost: { "oak-wood": 50, stone: 50, gold: 50 } }),
       "GET /api/v1/me/dogs": () => Response.json(built ? kennel([null]) : kennel([])),

@@ -72,6 +72,9 @@ describe("LIB-3: the real numbers", () => {
     expect(text("monsters")).toContain("Armor takes damage off every hit: 1 for Wooden, up to 10 for Necronium.");
     expect(text("monsters")).toContain("Sasquatch: Big Swat (1 to 4 damage), Mega Hug (1 to 8 damage, recharges on a d6).");
     expect(text("tools")).toContain("Gold (made at your workbench): Blocks 5 damage a hit, lasts 300 uses");
+    expect(text("aquarium")).toContain("Walter builds you an aquarium for 20 Oak Wood, 20 Glass and 500 Peachies.");
+    expect(text("aquarium")).toContain("It holds 10 fish"); // AQUA-2
+    expect(text("smelters")).toContain("Glass: 1 Sand and 1 Coal");
     expect(text("casino")).toContain("You win 50% of the time");
     expect(text("farming")).toContain("5 energy a crop with a Wooden can, down to 1");
     expect(text("tools")).toContain("Iron (1,000 Peachies): 7 energy a try, +15% chance");
@@ -104,7 +107,7 @@ describe("LIB-4: every item", () => {
     expect(lines("iron-axe")).toEqual(["Tools. From Walter Wall, or made at your workbench.", "7 energy a try, +15% chance, lasts 250 uses.", "Costs 1,000 Peachies."]);
     expect(lines("sword")).toContain("Free when you have none.");
     expect(lines("gold-axe")).toEqual(["Tools. Made at your workbench.", "6 energy a try, +20% chance, lasts 300 uses."]); // TOWN-7
-    expect(lines("sand")).toEqual(["Stone and jewels. Found in Pebblepick Tunnel, from stage 15. No use for it yet."]);
+    expect(lines("sand")).toEqual(["Stone and jewels. Found in Pebblepick Tunnel, from stage 15. Smelt it into Glass."]);
     expect(lines("bloom-bass")[0]).toBe("Fish. Can't be caught for now. Gill Netter still buys them."); // GATHER-12
     expect(sellsFor("feed")).toBeNull();
     for (const e of ITEM_ENTRIES) expect(e.lines.join(" "), e.id).not.toMatch(/undefined|null|\.\./);

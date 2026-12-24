@@ -5,7 +5,7 @@ import { inUse, setMyTools, useMyTools } from "./myTools";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { balance } from "@shared/balance";
 import type { Character, FarmProfile, GameDate, PlotsResponse } from "@shared/types";
-import { TOOL_BROKE_EVENT, CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getWorkbench, getKitchen, getSmelters, getCreameries, getBattle, leaveBattle, getDelving, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import { TOOL_BROKE_EVENT, CHARACTER_LEVEL_EVENT, getAquarium, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getWorkbench, getKitchen, getSmelters, getCreameries, getBattle, leaveBattle, getDelving, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
 import type { AdminPlayer, Battle, BattleEvent, SkillGain, SkillView, StageGain, StageSkill, StageView } from "@shared/types";
 import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
@@ -40,6 +40,7 @@ import { AdminLogScreen, AdminPlayerScreen, AdminScreen } from "./components/Adm
 import WorkbenchScreen, { KitchenScreen } from "./components/WorkbenchScreen";
 import SmeltersScreen from "./components/SmeltersScreen";
 import CreameryScreen from "./components/CreameryScreen";
+import AquariumScreen from "./components/AquariumScreen";
 import CarpenterScreen from "./components/CarpenterScreen";
 import { BarnScreen, BuildingScreen, ConsolidatedBuildingsScreen, BARNS, COOPS } from "./components/BarnsScreen";
 import { BlackjackScreen, LolaScreen, SlotsScreen } from "./components/CasinoScreens";
@@ -452,6 +453,9 @@ function Game() {
       getCreameries()
         .then((c) => (Array.isArray(c?.creameries) ? remember("creameries", c) : cantTell("creameries")))
         .catch(() => cantTell("creameries"));
+      getAquarium()
+        .then((a) => (Array.isArray(a?.fish) ? remember("aquarium", a) : cantTell("aquarium")))
+        .catch(() => cantTell("aquarium"));
       // The News Board and Relationships (docs/design/news-board.md).
       getJobs()
         .then((b) => Array.isArray(b?.jobs) && Array.isArray(b.hearts) && remember("jobs", b))
@@ -582,6 +586,7 @@ function Game() {
             { building: "kitchen", id: "kitchen", label: "Kitchen", iconSrc: menuIcon("kitchen"), onClick: () => jump("kitchen") },
             { building: "smelters", id: "smelters", label: "Smelters", iconSrc: menuIcon("smelters"), onClick: () => jump("smelters") }, // docs/ux/smelters.md
             { building: "creameries", id: "creamery", label: "Creamery", iconSrc: menuIcon("creamery"), onClick: () => jump("creamery") }, // docs/ux/creameries.md
+            { building: "aquarium", id: "aquarium", label: "Aquarium", iconSrc: menuIcon("aquarium"), onClick: () => jump("aquarium") }, // docs/ux/aquarium.md
           ] as const
         ).filter((t) => isBuilt(t.building)),
         { id: "sleep", label: "Sleep", iconSrc: menuIcon("sleep"), onClick: openSleep },
@@ -649,7 +654,8 @@ function Game() {
   const menu: MenuBar | undefined = inMenu
     ? {
         name: config.name,
-        bannerSrc: banner ?? (config.iconSrc || APP_ICON),
+        // AQUAUI-2: the aquarium's tank is its picture.
+        bannerSrc: page === "aquarium" ? undefined : (banner ?? (config.iconSrc || APP_ICON)),
         bannerFit: banner ? "cover" : "contain",
         solidBar: page === "solitaire" || page === "hay-there",
         bannerAlt: banner ? "" : config.name,
@@ -1058,6 +1064,8 @@ function Game() {
             <LifeCounterScreen />
           ) : page === "walter" ? (
             <CarpenterScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
+          ) : page === "aquarium" ? (
+            <AquariumScreen items={bag} onItems={showItems} onOffline={goOffline} onToast={showToast} onWalter={() => go("walter")} />
           ) : page === "workbench" || page === "kitchen" || page === "smelters" || page === "creamery" ? (
             (() => {
               const props = {

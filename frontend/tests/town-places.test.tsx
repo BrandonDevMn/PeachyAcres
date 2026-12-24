@@ -28,6 +28,7 @@ const ANSWERS: Record<string, unknown> = {
   "/me/dogs": fakeKennels([]),
   "/me/workbench": { built: false, cost: { "oak-wood": 25, stone: 25, gold: 25 }, recipes: [] },
   "/me/kitchen": { built: false, cost: { "oak-wood": 50, stone: 50, gold: 50 }, recipes: [] },
+  "/me/aquarium": { built: false, cost: { "oak-wood": 20, glass: 20, gold: 500 }, capacity: 10, fish: [] },
   "/me/smelters": { smelters: [], nextCost: { stone: 50, gold: 50 } },
   "/me/creameries": { creameries: [], nextCost: { "oak-wood": 50, stone: 50, gold: 50 } },
   "/me/mail": { letters: [] },

@@ -255,6 +255,8 @@ export const balance = {
       "mythreal-ingot": { "mythreal-ore": 1, coal: 1 },
       "adamantine-ingot": { "adamantine-ore": 1, coal: 1 },
       "necronium-ingot": { "necronium-ore": 1, coal: 1 },
+      // The user's (2026-12-23), knowing an aquarium is 20 loads.
+      glass: { sand: 1, coal: 1 },
       coal: { "oak-wood": 2 },
     },
     /** Energy to load one, and to take out what it made. */
@@ -274,6 +276,13 @@ export const balance = {
     /** Energy to load one, and to take out what it made: the same as a smelter. */
     loadEnergy: 1,
     takeEnergy: 1,
+  },
+  /** docs/design/aquarium.md. The user's (2026-12-23). */
+  aquarium: {
+    /** What Walter asks for one. */
+    cost: { "oak-wood": 20, glass: 20, gold: 500 },
+    /** The most fish in it. */
+    capacity: 10,
   },
   /** docs/design/casino.md */
   casino: {

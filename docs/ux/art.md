@@ -27,7 +27,8 @@ request, the user gets the art made and sends a zip, and Claude imports it.
 2. For an image generator, send a **style reference** made from the game's own art with the request, and ask for one large
    picture at a time, painted, not drawn with code. Asking for tiny sizes, few colours or a zip gets flat, simple shapes (seen
    2026-12-23).
-3. Until the art arrives, show what exists (item icons, plain tiles). Never fill the gap with
+3. A new fish is a side view facing right, like the others: the aquarium flips it to swim left (AQUAUI-3).
+4. Until the art arrives, show what exists (item icons, plain tiles). Never fill the gap with
    drawn art.
 
 ## Importing a zip

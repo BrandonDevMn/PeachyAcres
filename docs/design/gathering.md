@@ -40,7 +40,7 @@ and the mine has bosses ([mine-bosses.md](mine-bosses.md)).
   | Mining | Stone, Coal, Copper Ore, Sand, Iron Ore, Gold Ore, Uncut Diamond, Darksteel Ore, Mythreal Ore, Adamantine Ore, Necronium Ore |
   | Foraging | Oak Wood, Honey |
 
-  Sand has no use yet, and nobody buys it (the user: "for later").
+  Sand smelts into Glass (SMELT-3), and nobody buys it.
 - **GATHER-6** The energy, everything found and the XP are saved together in one write, or not at all; two
   goes at once never take energy below 0. The answer carries the d100, the finds (none on a miss), the new
   stats and the skill's progress. Gathering never moves the calendar. A go answers 200 (an
@@ -72,4 +72,4 @@ and the mine has bosses ([mine-bosses.md](mine-bosses.md)).
 ## Ideas / not now
 
 - Cutting Diamonds, which Diamond tools wait for (CRAFT-3), and other jewels.
-- More to find in the pond and the woods, and a use for Sand.
+- More to find in the pond and the woods.
