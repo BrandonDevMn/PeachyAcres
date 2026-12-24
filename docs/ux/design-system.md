@@ -40,7 +40,7 @@ pieces below; screen docs name them instead of restyling them.
   `menu-`, `item-`, `farm-`, `character-`, `anim-`, and so on. Scenes may use up to 64 colours.
   *Why PNG, not SVG:* smaller and easier to edit for pixel art.
 - **DS-5** Every picture keeps a fixed size and a soft peach placeholder while it loads, so
-  nothing jumps (small glyphs in bars, menus and the wordmark have no placeholder).
+  nothing jumps (small glyphs in bars, menus and the wordmark have no placeholder, nor does the farm on wide screens, SHELL-24).
 - **DS-6** Icons, scenes and location banners load in the background when the game starts and the
   service worker serves them from the phone afterwards (FE-20).
 

@@ -66,6 +66,9 @@ Scenes are 256 × 240 (one frame each, up to 64 colours); when an artist sends t
   source art in `public/`: save it in `frontend/art/banners/`, run
   `python3 frontend/scripts/make-banners.py`, and add the id to `FARM_BANNERS` or `TOWN_BANNERS` in `icons.ts`.
   *Why:* the originals are about 2 MB each, slow enough to appear a second after their page.
+- **ART-3** The farms behind the game on wide screens (SHELL-23) are 16:9, one a season, served as WebP under 500 KB each. The
+  source art is `frontend/art/backdrops/<season>.png`; `make-backdrops.py` writes `public/backdrops/`, listed in `BACKDROPS`.
+  Their middle quarter is behind the game, so it holds nothing worth seeing.
 - **ART-2** Every PNG in `frontend/public/` is whole: all its chunks are there with the right
   checksums.
   *Why:* a cut-off file shows its first rows with no error. The miner's sheet lost its last two rows

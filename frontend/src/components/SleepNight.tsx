@@ -19,7 +19,7 @@ export function Night({ onTap }: { onTap?: () => void }) {
       role="status"
       aria-label="Sleeping"
       onClick={onTap}
-      className="night-in fixed inset-0 z-50 overflow-hidden bg-gradient-to-b from-[#101a44] to-[#2a2f6e]"
+      className="night-in fixed inset-0 z-50 mx-auto max-w-[440px] overflow-hidden bg-gradient-to-b from-[#101a44] to-[#2a2f6e]"
     >
       {STARS.map(([x, y], i) => (
         <span

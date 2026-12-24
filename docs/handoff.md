@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-24 (after change 164). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-24 (after change 165). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -199,6 +199,9 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Change 164 shipped: 105 fish in five sets of 21, Core all year and one for each season (FISH-6, FISH-9, FISHUI-9). The user's 89 new pictures are in
   (`import-fish.py`); the names are Claude's. The four old seasonal fish are Rares at 40, Aurora Ray is Winter's Mythic. The rarity odds didn't change. No API
   or migration change. **Next, the user's choice: the collection page**, a slot for each fish by set; catches are already counted (FISH-8).
+- Change 165 shipped: on an iPad or a computer a farm in the game's season fills the space beside the game (SHELL-23 to SHELL-25), and the night stays inside
+  the game's strip (SLEEPUI-5). The user's 4 pictures are in, and they chose one a season and a full-height strip. The dimming and the 700 by 601 points are
+  Claude's picks. Phones neither show nor download it. No API or migration change.
 - The user asked about storage (2026-12-24): iOS 17 and later gives a Home Screen app about 60% of the disk; everything in `public/` is 15 MB.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
@@ -206,6 +209,7 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 
 ## Waiting on the user
 
+- **From change 165**: on the iPhone, one look that nothing changed, a night's sleep included; and an iPad, if there is one.
 - **From change 164**: screenshots of a new fish on its card, of the line under the rarities, and of the aquarium with a few new fish.
 - **From changes 161 to 163**: screenshots of a catch turned over, and of Todos. On the phone only: Auto's arrows turn the way they point, and cards turning
   over by themselves feels right (0.7 seconds face down, 3 seconds for Epic and up with Auto). Ask how watering at 6 to 2 a crop feels, and eggs, which sell for 10.

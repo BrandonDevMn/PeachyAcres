@@ -126,7 +126,9 @@ describe("DS-5: fixed size and a placeholder behind every picture", () => {
       for (const img of document.querySelectorAll("img")) {
         // docs/ux/design-system.md: the small glyphs in the top bar, the footer (docs/ux/app-shell.md) and the wordmark sit on their own.
         const glyph = img.closest("header, footer, nav, [data-testid='wordmark']") !== null;
-        if (!glyph) expect(img.className, img.getAttribute("src") ?? "").toContain("bg-peach-100");
+        // SHELL-24: the farm behind the game shows the plain color until it has loaded.
+        const backdrop = img.closest("[data-testid='backdrop']") !== null;
+        if (!glyph && !backdrop) expect(img.className, img.getAttribute("src") ?? "").toContain("bg-peach-100");
         expect(img.getAttribute("width")).toBeTruthy();
         expect(img.getAttribute("height")).toBeTruthy();
       }

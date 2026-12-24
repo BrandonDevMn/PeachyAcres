@@ -116,6 +116,19 @@ Easy to play one-handed: open the launcher, tap a place, act.
 
 (SHELL-3, SHELL-5 and SHELL-7 are retired: ⓘ, the ☰ menu and the old Crossroads page.)
 
+## On an iPad or a computer
+
+The game is made for phones. A wide screen only needs to look finished.
+
+- **SHELL-23** On a screen at least 700 points wide and 601 high, a large pixel-art farm fills the window
+  behind the game, slightly dimmed (`Backdrop.tsx`). The game stays a strip in the middle, at most 440 points wide and the window's
+  full height (the user's choice, over a phone-shaped card). The picture fills the window without stretching, centered, so what
+  doesn't fit is cut off evenly. It's decoration: it can't be tapped, doesn't move, and screen readers skip it.
+- **SHELL-24** There is one picture for each season, and it follows the farmer's calendar: it changes when the
+  new season begins. Before a farmer is known (signing in, choosing who's playing, no connection) it's the last season
+  shown on that device, or Spring's the first time (`season.ts`). Until a picture has loaded, or if it can't, the plain color shows.
+- **SHELL-25** A smaller screen, every phone included, never downloads these pictures, and they aren't fetched ahead for offline.
+
 ## Ideas / not now
 
 - A bottom tab bar: rejected by the user (2026-12-19). The launcher is one button, not tabs.

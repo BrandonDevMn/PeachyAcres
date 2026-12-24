@@ -22,7 +22,7 @@ morning that announces a new season and leads to Todos.
 
 ## Night and morning
 
-- **SLEEPUI-5** After confirmed sleep, a full-screen night covers the app: dark blue, twinkling
+- **SLEEPUI-5** After confirmed sleep, a night covers the game's strip, the whole screen on a phone (SHELL-23): dark blue, twinkling
   stars, a moon and floating “Z”s, for `NIGHT_MS` (longer only if the server is slow). A tap ends it
   as soon as the server has answered. With Reduce Motion nothing twinkles or floats; it only fades.
 - **SLEEPUI-6** Then you wake on the Sleep page, which says “Good morning!”, the new long date and “You're rested, with

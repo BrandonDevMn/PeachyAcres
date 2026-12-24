@@ -8,6 +8,7 @@ import { POND, PONDS } from "@shared/ponds";
 import { TOWNSPEOPLE } from "@shared/townspeople";
 import { TUNNEL, TUNNELS } from "@shared/tunnels";
 import { WOODLAND, WOODLANDS } from "@shared/woodlands";
+import type { Month } from "@shared/types";
 
 // Every in-game icon, docs/ux/design-system.md DS-4. Each id is a 48 x 48 pixel-art PNG in
 // /icons/<id>.png, built by frontend/scripts/make-pixel-icons.py. Screens ask for icons by id.
@@ -308,6 +309,14 @@ export const PARCHMENT_PICTURE = "/dice/parchment.webp";
 
 /** The launcher button's four tiles (SHELL-14), written by scripts/make-banners.py: bigger than an icon, to stay sharp. */
 export const FARM_MENU_PICTURE = "/farm/farm-menu.webp";
+
+/** The farm behind the game on wide screens (SHELL-23), written by scripts/make-backdrops.py. Never loaded up front: phones don't show it (SHELL-25). */
+export const BACKDROPS: Record<Month, string> = {
+  sprong: "/backdrops/sprong.webp",
+  soomer: "/backdrops/soomer.webp",
+  fumble: "/backdrops/fumble.webp",
+  winturr: "/backdrops/winturr.webp",
+};
 
 /** Every picture the game loads up front (DS-6): the icons and the location banners. */
 export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...new Set(Object.values(FARM_BANNERS)), ...Object.values(TOWN_BANNERS), ...Object.values(GAME_PICTURES), ...Object.values(AQUARIUM_PICTURES), ...Object.values(BONFIRE_PICTURES), ...balance.misc.dice.map(diePicture), PARCHMENT_PICTURE, ...Object.values(SOLITAIRE_PICTURES), ...CARD_PICTURES, FARM_MENU_PICTURE];

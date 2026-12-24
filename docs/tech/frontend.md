@@ -41,7 +41,7 @@ worker, talking to the server, build stamps, and the test gotchas. How screens l
   *Why:* iOS rubber-banded the whole game with only `overscroll-behavior` set.
 - **FE-8** The app shell and the install page are pinned to the web view's four edges
   (`fixed inset-0`) and never get a height of their own (no `dvh`, `vh` or chain of percentage
-  heights). Wide screens get a phone-width column in the middle.
+  heights). Wide screens get a phone-width column in the middle, with a farm behind it (SHELL-23).
   *Why:* sizing the shell to the screen made it taller than the installed web view and cut off
   the bottom. The page grows instead (FE-21), and the shell follows it.
 - **FE-21** In the installed app (`display-mode` standalone or fullscreen), `html` has
@@ -50,7 +50,7 @@ worker, talking to the server, build stamps, and the test gotchas. How screens l
   on the user's phone) and leaves a strip at the bottom, unless the page is as tall as the screen
   (WebKit 301108, issue 001). `100lvh` is only the cap: plain `100lvh` could scroll the page.
 - **FE-9** In the installed app, `html` and `body` are terracotta (`--color-peach-600`); browser
-  tabs and desktops keep cream.
+  tabs and desktops keep cream, which wide screens cover with a farm (SHELL-23).
   *Why:* if iOS still leaves a strip under the web view (FE-21, issue 001), it matches the top.
 - **FE-10** Safe areas come from `env(safe-area-inset-*)`, never hard-coded: the strip or the
   scrim behind the clock is the top inset's height (SHELL-16), and the footer bar sits above the bottom one (SHELL-4).
@@ -60,8 +60,8 @@ worker, talking to the server, build stamps, and the test gotchas. How screens l
 ## Service worker (`src/sw/`, served unhashed at `/sw.js`)
 
 - **FE-12** Never handles `/api/*`, non-GET or other-origin requests. Pages are network first,
-  falling back to the cached app shell (`/`); built assets (hashed), icons, scenes, sounds and location
-  banners are cache first; other files (the manifest) are network first with the cache as fallback. Failed responses are never
+  falling back to the cached app shell (`/`); built assets (hashed), icons, scenes, sounds, location
+  banners and `/backdrops/` are cache first; other files (the manifest) are network first with the cache as fallback. Failed responses are never
   cached, and neither is a page answered in place of a built asset, icon or scene; a cached one is
   ignored. On activate it deletes every other cache and takes control of open pages.
   *Why:* mid-release the server can answer a new file's name with the game page and a 200

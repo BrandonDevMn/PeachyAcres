@@ -60,6 +60,7 @@ import { WOODLAND } from "@shared/woodlands";
 import { TUNNEL } from "@shared/tunnels";
 import { startAwake } from "./awake";
 import { shows } from "./beta";
+import { showSeason } from "./season";
 import { startSound } from "./sound";
 import { isOn, setOn, useSwitch } from "./switches";
 import { type OfflinePlace, isOfflinePlace, lastFarmer, rememberFarmer } from "./offline";
@@ -76,6 +77,7 @@ import { CharacterCard, FarmCard } from "./components/ProfileCards";
 import TodosScreen from "./components/TodosScreen";
 import SettingsScreen from "./components/SettingsScreen";
 import AppShell, { type LauncherSection, type LauncherTile, type MenuBar } from "./components/AppShell";
+import Backdrop from "./components/Backdrop";
 import InstallGate from "./components/InstallGate";
 import OfflineScreen from "./components/OfflineScreen";
 import RotatePrompt from "./components/RotatePrompt";
@@ -124,6 +126,7 @@ export default function App() {
   return (
     <>
       <RotatePrompt />
+      {!gated && <Backdrop />}
       {gated ? <InstallGate /> : <Game />}
     </>
   );
@@ -228,6 +231,10 @@ function Game() {
   const [levelPick, setLevelPick] = useState<number | undefined>(); // DELVEUI-2
   const [stagePicks, setStagePicks] = useState<Partial<Record<StageSkill, number>>>({});
   const dayCount = player?.date?.dayCount;
+  const month = player?.date?.month;
+  useEffect(() => {
+    if (month) showSeason(month); // SHELL-24
+  }, [month]);
   useEffect(() => {
     if (status !== "online") return;
     let cancelled = false;
