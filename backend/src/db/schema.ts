@@ -562,3 +562,16 @@ export const bonfires = sqliteTable("bonfires", {
   id: text("id").notNull(),
   builtAt: integer("built_at").notNull(),
 });
+
+// How many of each fish a farm has caught, docs/design/fishing.md FISH-8 (migrations/0037_fish_catches.sql).
+export const fishCatches = sqliteTable(
+  "fish_catches",
+  {
+    farmId: text("farm_id")
+      .notNull()
+      .references(() => farms.id),
+    itemId: text("item_id").notNull(),
+    caught: integer("caught").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.farmId, t.itemId] })],
+);

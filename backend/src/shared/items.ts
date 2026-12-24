@@ -15,9 +15,20 @@ export const ITEMS = [
   { id: "mythreal-fishing-pole", name: "Mythreal Fishing pole" },
   { id: "adamantine-fishing-pole", name: "Adamantine Fishing pole" },
   { id: "necronium-fishing-pole", name: "Necronium Fishing pole" },
-  // Caught at the Trout pond, docs/design/gathering.md.
+  // Caught at the pond, docs/design/fishing.md, commonest first (shared/fish.ts has their rarities).
   { id: "trout", name: "Trout" },
-  // The seasonal ponds' own fish, docs/design/gathering.md.
+  { id: "puddle-perch", name: "Puddle Perch" },
+  { id: "clover-carp", name: "Clover Carp" },
+  { id: "buttermilk-catfish", name: "Buttermilk Catfish" },
+  { id: "honeycomb-bream", name: "Honeycomb Bream" },
+  { id: "bluebell-betta", name: "Bluebell Betta" },
+  { id: "thunder-pike", name: "Thunder Pike" },
+  { id: "lanternfin", name: "Lanternfin" },
+  { id: "golden-peach-koi", name: "Golden Peach Koi" },
+  { id: "moonlit-sturgeon", name: "Moonlit Sturgeon" },
+  { id: "starfall-dragonfish", name: "Starfall Dragonfish" },
+  { id: "aurora-ray", name: "Aurora Ray" },
+  // The seasonal fish, which can't be caught for now (GATHER-12).
   { id: "bloom-bass", name: "Bloom Bass" },
   { id: "sunburn-trout", name: "Sunburn Trout" },
   { id: "pumpkin-perch", name: "Pumpkin Perch" },

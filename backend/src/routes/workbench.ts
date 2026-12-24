@@ -3,7 +3,7 @@ import { toolInfo } from "../shared/tools";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { type AuthEnv, randomToken } from "../auth/session";
-import { DISHES, KITCHEN_COST, RECIPES, WORKBENCH_COST, missingFor, partsOf } from "../game/crafting";
+import { DISHES, KITCHEN_COST, RECIPES, WORKBENCH_COST, missingFor, needsWith, partsOf } from "../game/crafting";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import type { CraftCost, CraftResponse, ErrorCode, RecipeView, WorkbenchBuildResponse, WorkbenchResponse } from "../shared/types";
@@ -72,19 +72,21 @@ export function craftingRoutes(p: Place, now: () => number) {
 
   // CRAFT-4 to CRAFT-6, COOK-3: the place takes this craft's mark only with the materials and the energy there.
   routes.post("/crafts", async (c) => {
-    const input = (await c.req.json().catch(() => null)) as { itemId?: unknown } | null;
+    const input = (await c.req.json().catch(() => null)) as { itemId?: unknown; with?: unknown } | null;
     const recipe = p.recipes.find((r) => r.itemId === input?.itemId);
     if (!recipe) return apiError(c, 400, "bad_request", "No such recipe");
+    const needs = needsWith(recipe, input?.with); // COOK-2
+    if (!needs) return apiError(c, 400, "bad_request", "That can't go in it");
     const farmId = c.get("farmId");
     const mark = randomToken();
     const mine = `exists (select 1 from ${p.table} where farm_id = ?1 and craft_mark = ?2)`;
     const [, spent] = await c.env.DB.batch<Record<string, number>>([
       c.env.DB.prepare(
-        `update ${p.table} set craft_mark = ?2 where farm_id = ?1 and ${hasAll(recipe.needs)}
+        `update ${p.table} set craft_mark = ?2 where farm_id = ?1 and ${hasAll(needs)}
            and exists (select 1 from characters where farm_id = ?1 and energy >= ?3)`,
       ).bind(farmId, mark, recipe.energy),
       c.env.DB.prepare(`update characters set energy = energy - ?3 where farm_id = ?1 and ${mine} returning *`).bind(farmId, mark, recipe.energy),
-      ...takeAll(c, farmId, mark, recipe.needs, mine),
+      ...takeAll(c, farmId, mark, needs, mine),
       c.env.DB.prepare(
         `insert into inventory (farm_id, item_id, quantity) select ?1, ?3, 1 where ${mine}
          on conflict (farm_id, item_id) do update set quantity = quantity + 1`,
@@ -93,7 +95,7 @@ export function craftingRoutes(p: Place, now: () => number) {
     const row = spent!.results[0];
     if (!row) {
       if (!(await isBuilt(c, farmId, p))) return apiError(c, 409, p.noneCode, p.none);
-      const short = await shortOf(c, farmId, recipe.needs);
+      const short = await shortOf(c, farmId, needs);
       return short ? apiError(c, 409, "not_enough", short) : apiError(c, 409, "too_tired", `You need ${recipe.energy} energy to ${p.verb}.`);
     }
     if (toolInfo(recipe.itemId)) await pickIfFirst(c, farmId, recipe.itemId); // CRAFT-5, SKILL-13

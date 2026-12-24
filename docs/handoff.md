@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-23 (after change 146). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-24 (after change 147). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -157,12 +157,19 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Changes 145 and 146 shipped together: the aquarium costs 5 Oak Wood, 5 Glass and 500 Peachies (AQUA-1), with nothing back for those built
   before (the user's choice); and a bonfire from Walter for 25 Oak Wood and 25 Peachies, only to watch, with full screen (FIRE, FIREUI;
   migration 0036, a new table only). The user's 5 pictures are in. How it moves and glows is Claude's pick.
+- Change 147 shipped: fishing is opening packs (FISH, FISHUI; migration 0037, a new table only, which counts catches for a later collection
+  page). No stages, one fish a catch, six rarities with fixed odds, and a glowing card to turn over; Auto waits on Epic and up. The user chose
+  every number; the fish names and rarity colors are Claude's. The user's 11 pictures are in. No more Trout jobs or Trout weeks (NEWS-2, COMM-1), and
+  Cooked Fish takes any Common fish (COOK-2). Fishing stages already climbed just went.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
+- **From change 147**: screenshots of a catch before and after the tap, and of Cooked Fish with two kinds of Common fish. On the phone only: the card pops up,
+  glows and turns over smoothly (FISHUI-8). Ask how the odds feel: a new farmer averages an Epic every 12 days, a Legendary every 91 and a
+  Mythic every 455.
 - **From changes 145 and 146**: screenshots of the Bonfire page and of its full screen (does the fire sit on the logs, and is anything
   under the clock in the way?). On the phone only: it burns smoothly (FIREUI-6), and its speed feels right. Walter's words after building
   it; a plain fact stands in (`BONFIRE_BUILT`).
@@ -195,7 +202,7 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - **From changes 118 to 120** (2026-12-23): screenshots of the pop-up with food and without, the tunnel's chance card (eleven
   finds), the Workbench's list (48 recipes: is it too long to scroll?) and the smelter pop-up (eight recipes). Ask how 10 energy
   a go with Wooden tools and the climb to each new ore feel.
-- **Later, the user's** (2026-12-23): minions and bosses for delving; the mine bosses' items as crafting materials; more to find in the pond and the woods, whose later stages only get harder for now; the 12 seasonal finds.
+- **Later, the user's** (2026-12-23): minions and bosses for delving; the mine bosses' items as crafting materials; more to find in the woods, whose later stages only get harder for now; the collection page for fish; the 12 seasonal finds.
 - **From changes 116 and 117** (2026-12-23): a screenshot of a solitaire Hint. On the phone only: the cards going up by themselves
   look smooth. Todos says Sleep below 10 energy (`balance.todos.sleepBelow`), a Wooden go's cost, though better tools cost less: ask if it should drop.
 - **From changes 110 to 115** (2026-12-23): screenshots of the Town section (do two-line labels fit?), a pond with Auto

@@ -1,4 +1,5 @@
 import { balance } from "../shared/balance";
+import { FISH_BY_RARITY } from "../shared/fish";
 import type { ItemId } from "../shared/items";
 import type { CraftCost, RecipeView } from "../shared/types";
 
@@ -13,7 +14,17 @@ const recipesOf = (from: { energy: number; recipes: Record<string, CraftCost> })
 
 /** CRAFT-3, COOK-2: every recipe, in the order its page shows them. */
 export const RECIPES = recipesOf(balance.crafting);
-export const DISHES = recipesOf(balance.kitchen);
+/** COOK-2: Cooked Fish takes any Common fish. */
+export const DISHES = recipesOf(balance.kitchen).map((r): RecipeView => (r.itemId === "cooked-fish" ? { ...r, swap: { item: "trout", for: [...FISH_BY_RARITY.common] } } : r));
+
+/** What a craft takes with the player's pick for its swap, or null when that can't be used in it. */
+export function needsWith(recipe: RecipeView, pick: unknown): CraftCost | null {
+  if (pick === undefined) return recipe.needs;
+  const { swap } = recipe;
+  if (!swap || !(swap.for as unknown[]).includes(pick)) return null;
+  const { [swap.item]: n, ...rest } = recipe.needs;
+  return { ...rest, [pick as ItemId]: n };
+}
 
 /** What a cost takes, as a list. */
 export const partsOf = (cost: CraftCost) => Object.entries(cost) as [ItemId, number][];

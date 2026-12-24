@@ -170,7 +170,7 @@ export async function getSkills(): Promise<SkillsResponse> {
   return (await res.json()) as SkillsResponse;
 }
 
-/** docs/design/stages.md: how far fishing, mining and foraging are. */
+/** docs/design/stages.md: how far mining and foraging are. */
 export async function getStages(): Promise<StageView[]> {
   const res = await apiFetch("/me/stages");
   if (!res.ok) throw new Error(`Stages failed: ${res.status}`);
@@ -305,8 +305,8 @@ export type CastResult =
   | { kind: "cast"; result: CastResponse }
   | { kind: "refused"; code: "no_tool_picked" | "no_fishing_pole" | "too_tired" | "out_of_season" | "stage_locked" | "in_battle"; message: string };
 
-export async function castLine(spotId: CastRequest["spotId"], stage?: StageAt): Promise<CastResult> {
-  const res = await post("/me/fishing/casts", { spotId, stage } satisfies CastRequest);
+export async function castLine(spotId: CastRequest["spotId"]): Promise<CastResult> {
+  const res = await post("/me/fishing/casts", { spotId } satisfies CastRequest);
   if (res.status === 409) {
     const { error } = (await res.json()) as ApiErrorBody;
     if (error.code === "no_tool_picked" || error.code === "no_fishing_pole" || error.code === "too_tired" || error.code === "out_of_season" || error.code === "stage_locked" || error.code === "in_battle") {
@@ -437,7 +437,7 @@ export async function getKitchen(): Promise<WorkbenchResponse> {
   return (await res.json()) as WorkbenchResponse;
 }
 export const buildKitchen = () => livestock<WorkbenchBuildResponse>("/me/kitchen", {}, "Building a kitchen");
-export const cookItem = (itemId: CraftRequest["itemId"]) => livestock<CraftResponse>("/me/kitchen/crafts", { itemId } satisfies CraftRequest, "Cooking");
+export const cookItem = (itemId: CraftRequest["itemId"], pick?: CraftRequest["with"]) => livestock<CraftResponse>("/me/kitchen/crafts", { itemId, with: pick } satisfies CraftRequest, "Cooking");
 export const eatItem = (itemId: string) => livestock<MealResponse>("/me/inventory/meals", { itemId }, "Eating");
 
 /** docs/design/smelters.md. */

@@ -15,7 +15,9 @@ import type { MonsterId } from "@shared/types";
 import { TOOL_KINDS, type Tool, tierWord, toolInfo, toolsOf } from "@shared/tools";
 import { TUNNEL } from "@shared/tunnels";
 import { stageName } from "@shared/stages";
-import type { Month, RealMonth, StageSkill } from "@shared/types";
+import { FISH_BY_RARITY, RARITIES } from "@shared/fish";
+import { RARITY_NAME, oddsText } from "./rarity";
+import type { DiceSkill, Month, RealMonth } from "@shared/types";
 import { WOODLAND } from "@shared/woodlands";
 import { HONEY_FROM, CATEGORY_NAME, categoryOf, gainText, months, originOf, toolLine } from "./itemInfo";
 import { heartsText } from "./components/Hearts";
@@ -55,7 +57,7 @@ const percent = (chance: number) => `${Math.round(chance * 100)}%`;
 /** A d-sided die landing on `from` or more. */
 const atLeast = (from: number, sides: number) => percent((sides - from + 1) / sides);
 /** GATHER-5, GATHER-10: "Coal 50% of the time from stage 05". */
-const findLines = (gather: StageSkill) => findDice(gather, FIRST).filter((d) => d.sides > 1).map((d) => `${itemName(d.itemId)}: ${d.percent}% of the time, from stage ${stageName(d.from)}.`);
+const findLines = (gather: DiceSkill) => findDice(gather, FIRST).filter((d) => d.sides > 1).map((d) => `${itemName(d.itemId)}: ${d.percent}% of the time, from stage ${stageName(d.from)}.`);
 const FIRST = { world: 1, stage: 1 };
 /** SKILL-4, SKILL-10: the chance at level 1 with a Wooden tool. */
 const START = B.skills.baseChance + 1 + B.skills.toolBonus;
@@ -174,9 +176,18 @@ export const BOOKS: readonly Book[] = [
       {
         title: "What you find",
         lines: [
-          "Every find brings Trout when you fish, Stone when you mine and Oak Wood when you forage.",
-          "Later stages add more. Each one is its own chance, so one go can bring back several. They depend on the stage you're playing, so going back to an early one finds less.",
+          "Every find brings Stone when you mine and Oak Wood when you forage. Fishing always brings one fish.",
+          "In the mine and the woods, later stages add more. Each one is its own chance, so one go can bring back several. They depend on the stage you're playing, so going back to an early one finds less.",
           "Whatever the tool, everything comes one at a time. Better tools find something more often and take less energy.",
+        ],
+      },
+      {
+        title: "At the pond",
+        lines: [
+          `Every fish has a rarity: ${RARITIES.map((r) => `${RARITY_NAME[r]} ${oddsText(r)}`).join(", ")}. Those are the odds each time you catch something.`,
+          "The odds never change. Fishing levels and better poles only make you catch something more often, for less energy.",
+          ...RARITIES.map((r) => `${RARITY_NAME[r]}: ${FISH_BY_RARITY[r].map((id) => itemName(id)).join(" and ")}. Gill pays ${peachies(B.shops.buys.gill[FISH_BY_RARITY[r][0]])}.`),
+          "A catch comes up as a card, glowing in its rarity's color. Tap to turn it over. With Auto on, only Epic, Legendary and Mythic ones wait for you.",
         ],
       },
       { title: "In the mine", lines: [...findLines("mining"), "Sand smelts into Glass."] },
@@ -184,11 +195,11 @@ export const BOOKS: readonly Book[] = [
       {
         title: "Stages",
         lines: [
-          `Fishing, mining and foraging each start at stage ${stageName(1)}. Find something on ${B.stages.catchesPerStage} goes and you move up one. There's no last stage.`,
+          `Mining and foraging each start at stage ${stageName(1)}. Find something on ${B.stages.catchesPerStage} goes and you move up one. There's no last stage.`,
           "A go counts once, however much it brings back. Misses don't count, but never set you back.",
           `It gets harder as you go: every ${B.stages.harderEvery} stages take ${B.stages.harderBy}% off your chance of a find, never below ${B.stages.lowestChance}%. The mine's later stages have more to find.`,
           "You can go back to any stage you've cleared, where finds are easier but fewer kinds turn up. You keep what you find and the XP, but only your furthest stage moves you up.",
-          "You never lose a stage, whatever the season.",
+          "You never lose a stage, whatever the season. Fishing has no stages.",
         ],
       },
       {
@@ -231,7 +242,7 @@ export const BOOKS: readonly Book[] = [
           "A tool you make is just as good as one from a shop. Armor is only made here, each kind from one material.",
         ],
       },
-      { title: "Recipes", lines: Object.entries(B.crafting.recipes).map(([id, needs]) => `${itemName(id as ItemId)}: ${costText(needs)}`) },
+      { title: "Recipes", lines: Object.entries(B.crafting.recipes).map(([id, needs]) => `${itemName(id as ItemId)}: ${costText(needs)}${id === "cooked-fish" ? ", or any other Common fish" : ""}`) },
     ],
   },
   {
@@ -464,7 +475,7 @@ export const BOOKS: readonly Book[] = [
     sections: [
       {
         lines: [
-          `Each week the whole town works toward one goal: Oak Wood, then Stone, then Trout. The first goals are ${B.community.firstGoal} of each, and every time round they grow by half.`,
+          `Each week the whole town works toward one goal: Oak Wood, then Stone. The first goals are ${B.community.firstGoal} of each, and every time round they grow by half.`,
           "If the goal is met, the three who gave the most get a Gold, Silver or Bronze medal in the mail. Take it from your Mailbox.",
           "Miss a goal and it starts over from the beginning. Weeks run Monday to Sunday.",
         ],
@@ -480,8 +491,8 @@ export const BOOKS: readonly Book[] = [
       {
         title: "Jobs",
         lines: [
-          `Each morning the News Board fills up to ${B.jobs.onBoard} jobs. Each is someone in town asking for ${B.jobs.quantity} Oak Wood, Trout or Stone.`,
-          `A job pays ${B.jobs.bonusPercent}% more than a shop does: ${peachies(jobPrice(B.shops.buys.walter["oak-wood"]))} for wood, ${peachies(jobPrice(B.shops.buys.gill.trout))} for Trout and ${peachies(jobPrice(B.shops.buys.rocky.stone))} for Stone.`,
+          `Each morning the News Board fills up to ${B.jobs.onBoard} jobs. Each is someone in town asking for ${B.jobs.quantity} Oak Wood or Stone.`,
+          `A job pays ${B.jobs.bonusPercent}% more than a shop does: ${peachies(jobPrice(B.shops.buys.walter["oak-wood"]))} for wood and ${peachies(jobPrice(B.shops.buys.rocky.stone))} for Stone.`,
           `Handing one over takes ${B.jobs.energy} energy.`,
           `A job stays up for ${B.jobs.lastsDays} days. Letting one go costs you nothing.`,
         ],

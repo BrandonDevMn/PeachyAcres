@@ -1,18 +1,18 @@
 import { findDice } from "../shared/chance";
 import type { InventoryItem } from "../shared/items";
 import type { Tool } from "../shared/tools";
-import type { RealMonth, StageAt, StageSkill } from "../shared/types";
+import type { DiceSkill, RealMonth, StageAt } from "../shared/types";
 import { findFrom } from "./blessings";
 import type { RandomInt } from "./character";
 
-// A go's dice, docs/design/gathering.md (GATHER-4, GATHER-5, GATHER-10), the same for fishing,
-// mining and foraging. Pure: no I/O.
+// A go's dice, docs/design/gathering.md (GATHER-4, GATHER-5, GATHER-10), the same for mining
+// and foraging. Fishing has its own (fishing.ts). Pure: no I/O.
 
 /** A d100: a whole number from 1 to 100, each equally likely. */
 export const rollD100 = (randomInt: RandomInt): number => randomInt(100) + 1;
 
 export interface Go {
-  gather: StageSkill;
+  gather: DiceSkill;
   /** The stage being played. */
   at: StageAt;
   /** STAGE-6: the points it takes off. */

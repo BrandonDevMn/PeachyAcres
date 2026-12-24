@@ -23,6 +23,8 @@ proud moment with what you made.
   footer's energy and the Bag are already up to date.
 - **CRAFTUI-6** The Kitchen is the same page with its own tile, banner and words ("Ready to cook", "Cook · 1
   energy", "Cook another"). Its recipes are under "Recipes", and the pop-up says what eating the dish (drinking, for Coffee) gives.
+- **CRAFTUI-7** Cooked Fish shows the Common fish the player has most of. With more than one kind in the Bag, its pop-up has a row of them,
+  each with how many, and the one that goes in is marked; a tap picks another (COOK-2). With none, it needs "1 more Common fish".
 
 ## Ideas / not now
 

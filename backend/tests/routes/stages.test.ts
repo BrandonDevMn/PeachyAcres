@@ -35,10 +35,10 @@ const stagesOf = async (cookie: string) => ((await (await call(lucky, "GET", "/a
 
 describe("STAGE-1, STAGE-9: one count, which the API says as worlds of ten", () => {
   it("01, 02 and on, without end", () => {
-    const at = (catches: number) => { const s = stageView("fishing", catches); return `${s.world}-${s.stage} ${s.catches}/${s.needed}`; };
+    const at = (catches: number) => { const s = stageView("foraging", catches); return `${s.world}-${s.stage} ${s.catches}/${s.needed}`; };
     expect([0, 9, 10, 99, 100, 199, 200, 1234].map(at)).toEqual(["1-1 0/10", "1-1 9/10", "1-2 0/10", "1-10 9/10", "2-1 0/10", "2-10 9/10", "3-1 0/10", "13-4 4/10"]);
     expect([1, 9, 10, 11, 21, 104].map((n) => [stageName(n), stageNumber(stageAt(n))])).toEqual([["01", 1], ["09", 9], ["10", 10], ["11", 11], ["21", 21], ["104", 104]]);
-    expect([0, 9, 10, 100].map((n) => stageGain("fishing", n).movedUp)).toEqual([false, false, true, true]);
+    expect([0, 9, 10, 100].map((n) => stageGain("foraging", n).movedUp)).toEqual([false, false, true, true]);
   });
 
   it("each activity has its own, and everyone starts at 1-1", async () => {
@@ -64,17 +64,17 @@ describe("STAGE-2: ten catches", () => {
 
   it("a miss and a refused go don't count and don't set you back", async () => {
     const { cookie, farmId } = await gatherer();
-    await go(lucky, cookie, "fishing");
-    expect((await go(unlucky, cookie, "fishing")).stage).toBeUndefined();
+    await go(lucky, cookie, "foraging");
+    expect((await go(unlucky, cookie, "foraging")).stage).toBeUndefined();
     await env.DB.prepare("update characters set energy = 3 where farm_id = ?").bind(farmId).run();
-    expect((await go(lucky, cookie, "fishing")).error.code).toBe("too_tired");
-    expect((await stagesOf(cookie))[0]).toBe("fishing 1-1 1");
+    expect((await go(lucky, cookie, "foraging")).error.code).toBe("too_tired");
+    expect((await stagesOf(cookie))[2]).toBe("foraging 1-1 1");
   });
 
   it("two goes at once with energy for one count one catch", async () => {
     const { cookie } = await gatherer(0, 10);
-    await Promise.all([go(lucky, cookie, "fishing"), go(lucky, cookie, "fishing")]);
-    expect((await stagesOf(cookie))[0]).toBe("fishing 1-1 1");
+    await Promise.all([go(lucky, cookie, "foraging"), go(lucky, cookie, "foraging")]);
+    expect((await stagesOf(cookie))[2]).toBe("foraging 1-1 1");
   });
 });
 
@@ -85,9 +85,9 @@ describe("STAGE-3: a stage changes the chance and the dice, nothing else", () =>
   it("a high stage costs the same and still finds the main item", async () => {
     const low = await gatherer();
     const high = await gatherer();
-    await reach(high.farmId, "fishing", 555);
+    await reach(high.farmId, "foraging", 555);
     const strip = ({ stage: _stage, tools: _tools, finds: _finds, ...rest }: Record<string, unknown>) => rest;
-    expect(strip(await go(lucky, high.cookie, "fishing"))).toEqual(strip(await go(lucky, low.cookie, "fishing")));
+    expect(strip(await go(lucky, high.cookie, "foraging"))).toEqual(strip(await go(lucky, low.cookie, "foraging")));
   });
 });
 
@@ -109,11 +109,11 @@ describe("STAGE-6, GATHER-4: every 3 stages take 2 points off", () => {
     [0, 46, true], [0, 45, false], [10, 46, true], [10, 45, false], [20, 47, true], [20, 46, false], [105, 52, true], [105, 51, false], [5000, 96, true], [5000, 95, false],
   ])("with %s catches a roll of %s finds something: %s", async (catches, roll, found) => {
     const { cookie, farmId } = await gatherer();
-    if (catches) await reach(farmId, "fishing", catches);
-    expect((await go(rolls(roll), cookie, "fishing")).catch !== null).toBe(found);
+    if (catches) await reach(farmId, "foraging", catches);
+    expect((await go(rolls(roll), cookie, "foraging")).find !== null).toBe(found);
   });
 
-  it("a Diamond pickaxe's bonus still counts, another activity's stage doesn't", async () => {
+  it("a Diamond pickaxe's bonus still counts, another activity's stage doesn't, and fishing has none", async () => {
     const { cookie, farmId } = await gatherer();
     await reach(farmId, "mining", 100); // 55 + 25 - 6
     await env.DB.prepare("insert into mine_bosses (farm_id, cleared) values (?, 10)").bind(farmId).run(); // docs/design/mine-bosses.md
@@ -127,18 +127,18 @@ describe("STAGE-6, GATHER-4: every 3 stages take 2 points off", () => {
 describe("STAGE-4: stages never go back", () => {
   it("sleeping into Summer keeps all three, and the next catch counts on", async () => {
     const { cookie, farmId } = await gatherer(29);
-    await reach(farmId, "fishing", 47);
+    await reach(farmId, "foraging", 47);
     await reach(farmId, "mining", 12);
     expect((await call(lucky, "POST", "/api/v1/me/sleep", cookie)).status).toBe(200);
-    expect(await stagesOf(cookie)).toEqual(["fishing 1-5 7", "mining 1-2 2", "foraging 1-1 0"]);
-    expect((await go(lucky, cookie, "fishing")).stage).toMatchObject({ world: 1, stage: 5, catches: 8 });
+    expect(await stagesOf(cookie)).toEqual(["fishing 1-1 0", "mining 1-2 2", "foraging 1-5 7"]);
+    expect((await go(lucky, cookie, "foraging")).stage).toMatchObject({ world: 1, stage: 5, catches: 8 });
   });
 
   it("a stage from a season long gone is where they still are, and its stages are open", async () => {
     const { cookie, farmId } = await gatherer(400);
-    await reach(farmId, "fishing", 47, 0);
-    expect((await stagesOf(cookie))[0]).toBe("fishing 1-5 7");
-    expect((await call(lucky, "POST", PLACES.fishing[0], cookie, { ...PLACES.fishing[1], stage: { world: 1, stage: 3 } })).status).toBe(200);
+    await reach(farmId, "foraging", 47, 0);
+    expect((await stagesOf(cookie))[2]).toBe("foraging 1-5 7");
+    expect((await call(lucky, "POST", PLACES.foraging[0], cookie, { ...PLACES.foraging[1], stage: { world: 1, stage: 3 } })).status).toBe(200);
   });
 });
 
@@ -151,12 +151,12 @@ describe("STAGE-7, STAGE-8: gathering at a stage already reached", () => {
   };
   const row = (farmId: string) => env.DB.prepare("select energy from characters where farm_id = ?").bind(farmId).first<{ energy: number }>();
 
-  it.each(["fishing", "mining", "foraging"] as const)("%s: a cleared stage gives its find and XP but no catch; the furthest one counts", async (what) => {
+  it.each(["mining", "foraging"] as const)("%s: a cleared stage gives its find and XP but no catch; the furthest one counts", async (what) => {
     const { cookie, farmId } = await gatherer();
     await reach(farmId, what, 14); // 1-2, 4/10
     const old = await at(lucky, cookie, what, { world: 1, stage: 1 });
     expect(old.status).toBe(200);
-    expect(old.body[what === "fishing" ? "catch" : "find"]).not.toBeNull();
+    expect(old.body.find).not.toBeNull();
     expect(old.body.skill.xp).toBe(1);
     expect(old.body.stage).toBeUndefined();
     const spent = await row(farmId);
@@ -168,11 +168,11 @@ describe("STAGE-7, STAGE-8: gathering at a stage already reached", () => {
   // Level 1, a Wooden pole, 1-5 reached: 1-1 finds on 36, 1-3 on 37, 1-5 on 38.
   it.each([[1, 46, true], [1, 45, false], [3, 47, true], [3, 46, false], [5, 48, true], [5, 47, false]])("STAGE-6: at 1-%s a roll of %s finds something: %s", async (stage, roll, found) => {
     const { cookie, farmId } = await gatherer();
-    await reach(farmId, "fishing", 40);
-    expect((await at(rolls(roll), cookie, "fishing", { world: 1, stage })).body.catch !== null).toBe(found);
+    await reach(farmId, "foraging", 40);
+    expect((await at(rolls(roll), cookie, "foraging", { world: 1, stage })).body.find !== null).toBe(found);
   });
 
-  it.each(["fishing", "mining", "foraging"] as const)("%s: a stage not reached yet is refused and costs nothing", async (what) => {
+  it.each(["mining", "foraging"] as const)("%s: a stage not reached yet is refused and costs nothing", async (what) => {
     const { cookie, farmId } = await gatherer();
     await reach(farmId, what, 9);
     const no = await at(lucky, cookie, what, { world: 1, stage: 2 });
@@ -183,6 +183,6 @@ describe("STAGE-7, STAGE-8: gathering at a stage already reached", () => {
 
   it.each([null, "1-1", {}, { world: 0, stage: 1 }, { world: 1, stage: 11 }, { world: 1, stage: 1.5 }, { world: "1", stage: 1 }])("%j isn't a stage", async (stage) => {
     const { cookie } = await gatherer();
-    expect((await at(lucky, cookie, "fishing", stage)).status).toBe(400);
+    expect((await at(lucky, cookie, "foraging", stage)).status).toBe(400);
   });
 });

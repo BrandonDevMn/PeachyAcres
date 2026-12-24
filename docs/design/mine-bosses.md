@@ -49,4 +49,4 @@ further.
 
 - The items as crafting materials (the user, 2026-12-23: "might be crafting soon").
 - The same eight again, stronger, on 90 and on (offered 2026-12-23; the user chose none for now).
-- Bosses for fishing and foraging, whose later stages have nothing new to guard yet.
+- Bosses for foraging, whose later stages have nothing new to guard yet.

@@ -33,7 +33,7 @@ const GATHERS = [
 
 describe("GATHER-3, GATHER-8, GATHER-9: a go with better tools", () => {
   it.each(GATHERS)("a Necronium %s: 1 energy and 1 find, in use before any pick, even with the others in the Bag", async (kind, path, body, item) => {
-    const app = createApp(() => NOW, picks(99, 4));
+    const app = createApp(() => NOW, (sides) => (sides === 100 ? 99 : 0));
     const { cookie, farmId } = await player(app, { [kind]: 1, [`stone-${kind}`]: 1, [`necronium-${kind}`]: 1 });
     const answer = (await (await call(app, "POST", path, cookie, body)).json()) as Record<string, unknown>;
     expect(answer.find ?? answer.catch).toEqual({ itemId: item, quantity: 1 });

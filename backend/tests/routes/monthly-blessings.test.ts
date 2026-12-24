@@ -103,7 +103,7 @@ describe("TIME-8, TIME-9: January and February: the maximum grows, and is cut wh
   it("spending in January starts from the bonus: 110 - 10 = 100", async () => {
     const { cookie } = await player(1);
     await call(app(1), "POST", "/api/v1/me/sleep", cookie);
-    const cast = await json(await call(app(1, [99, 0]), "POST", "/api/v1/me/fishing/casts", cookie, { spotId: "puddlewick-pond" }));
+    const cast = await json(await call(app(1, [99, 0, 0]), "POST", "/api/v1/me/fishing/casts", cookie, { spotId: "puddlewick-pond" }));
     expect(cast.stats.energy).toEqual({ current: 100, max: 110 });
   });
 });
@@ -117,11 +117,11 @@ describe("TIME-8: March, April, May: each gather finds on a d100 of 36 or more w
 
   it.each(CASES)("month %s, %s: 36 finds, 35 misses; in another month 36 misses", async (month, path, body, key) => {
     const { cookie } = await player(month);
-    expect((await json(await call(app(month, [35, 0]), "POST", path, cookie, body)))[key]).not.toBeNull();
+    expect((await json(await call(app(month, [35, 0, 0]), "POST", path, cookie, body)))[key]).not.toBeNull();
     expect((await json(await call(app(month, [34, 0]), "POST", path, cookie, body)))[key]).toBeNull();
     // Only its own month: the other gathers' months don't help.
     const other = CASES.find((c) => c[0] !== month)![0];
-    expect((await json(await call(app(other, [35, 0]), "POST", path, cookie, body)))[key]).toBeNull();
+    expect((await json(await call(app(other, [35, 0, 0]), "POST", path, cookie, body)))[key]).toBeNull();
   });
 });
 

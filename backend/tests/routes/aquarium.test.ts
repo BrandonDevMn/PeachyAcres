@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
 import { balance } from "../../src/shared/balance";
-import { FISH, isFish } from "../../src/shared/fish";
+import { FISH, FISH_BY_RARITY, isFish } from "../../src/shared/fish";
 import { ITEMS } from "../../src/shared/items";
 import { PONDS } from "../../src/shared/ponds";
 import { NOW, call, signedInFarm } from "../helpers/session";
@@ -60,7 +60,7 @@ describe("AQUA-3: what's a fish", () => {
     for (const id of FISH) expect(ids).toContain(id);
     for (const p of PONDS) expect(isFish(p.fish)).toBe(true);
     for (const id of Object.keys(balance.shops.buys.gill)) expect(isFish(id)).toBe(true);
-    for (const { find } of balance.gathering.dice.fishing) expect(isFish(find)).toBe(true);
+    for (const id of Object.values(FISH_BY_RARITY).flat()) expect(isFish(id)).toBe(true);
     for (const id of ["cooked-fish", "stone", "constructor", undefined, 3]) expect(isFish(id)).toBe(false);
   });
 });

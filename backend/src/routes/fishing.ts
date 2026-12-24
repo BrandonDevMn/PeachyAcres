@@ -4,8 +4,7 @@ import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
 import { characters } from "../db/schema";
 import type { RandomInt } from "../game/character";
-import { castRefusal, pondOf } from "../game/fishing";
-import { rollGo } from "../game/gather";
+import { castRefusal, pondOf, rollCast } from "../game/fishing";
 import { pickOne } from "../shared/tools";
 import { toolInUse, toolsAfter } from "./tools";
 import { toStats } from "../game/stats";
@@ -14,10 +13,9 @@ import { battleCheck } from "./battle";
 import { spendEnergyAndAdd, statColumns } from "./energy-action";
 import type { CastResponse } from "../shared/types";
 import { progressAfter, totalXp } from "./skills";
-import { stageAfter, stagePlayed } from "./stages";
 import { levelOf } from "../game/skills";
 
-// Fishing, docs/design/gathering.md and 021-seasonal-ponds.md. Mounted under /api/v1/me/fishing,
+// Fishing, docs/design/fishing.md and gathering.md. Mounted under /api/v1/me/fishing,
 // behind the session check.
 
 export const tooTiredToFish = (energy: number) => `Too tired to fish. You need ${energy} energy.`;
@@ -27,7 +25,7 @@ export function fishingRoutes(randomInt: RandomInt) {
   const routes = new Hono<AuthEnv>();
 
   routes.post("/casts", async (c) => {
-    let input: { spotId?: unknown; stage?: unknown };
+    let input: { spotId?: unknown }; // old pages send a stage too, which means nothing now (FISH-1)
     try {
       input = await c.req.json();
     } catch {
@@ -49,13 +47,11 @@ export function fishingRoutes(randomInt: RandomInt) {
     if (refusal === "no_fishing_pole" || !pole) return apiError(c, 409, "no_fishing_pole", NO_POLE_MESSAGE);
     if (refusal === "too_tired") return apiError(c, 409, "too_tired", tooTiredToFish(pole.energyPerGo));
 
-    const played = await stagePlayed(c, farmId, "fishing", input.stage); // STAGE-7
-    if (played instanceof Response) return played;
-
     const before = await totalXp(c, farmId, "fishing"); // docs/design/skills.md
-    const { d100, finds } = rollGo(randomInt, { gather: "fishing", at: played.at, harder: played.harder, month: c.get("realMonth"), level: levelOf(before), tool: pole });
-    // Rule 3.2: the catch and the energy are saved together (see energy-action.ts).
-    const updated = await spendEnergyAndAdd(c, farmId, pole, finds, "fishing", played.counts);
+    const { d100, caught } = rollCast(randomInt, { month: c.get("realMonth"), level: levelOf(before), pole });
+    const finds = caught ? [{ itemId: caught.fish, quantity: 1 }] : [];
+    // GATHER-6, FISH-8: the catch, its count and the energy are saved together (see energy-action.ts).
+    const updated = await spendEnergyAndAdd(c, farmId, pole, finds, "fishing", false, caught?.fish);
     // Another cast took the last energy between the check and now.
     if (!updated) return apiError(c, 409, "too_tired", tooTiredToFish(pole.energyPerGo));
 
@@ -64,9 +60,9 @@ export function fishingRoutes(randomInt: RandomInt) {
       d6: null,
       catch: finds[0] ?? null,
       finds,
+      ...(caught && { rarity: caught.rarity }), // FISH-3
       stats: toStats(statColumns(updated), c.get("realMonth")),
       ...(await progressAfter(c, farmId, "fishing", before)), ...(await toolsAfter(c, farmId, pole)), // docs/design/skills.md
-      ...stageAfter("fishing", updated), // docs/design/stages.md
     };
     return c.json(body);
   });

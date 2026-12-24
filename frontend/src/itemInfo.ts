@@ -1,7 +1,8 @@
 import { CROPS, type Crop } from "@shared/crops";
 import { dairyOf } from "@shared/creameries";
 import { foodInfo, isDrink } from "@shared/food";
-import { isFish } from "@shared/fish";
+import { RARITY_NAME } from "./rarity";
+import { isFish, rarityOf } from "@shared/fish";
 import { SMELTS } from "@shared/smelting";
 import { type BagItemId, type ItemId, itemName, medalOf } from "@shared/items";
 import { BOSSES } from "@shared/bosses";
@@ -117,7 +118,8 @@ export function originOf(bagId: BagItemId): string {
   if (id === "glass") return "Smelted from Sand. Walter Wall builds an aquarium with it"; // SMELT-3, AQUA-1
   const smelted = smeltedFrom(id);
   if (smelted) return `Smelted from ${itemName(smelted)}. Makes tools at your workbench`; // SMELT-3
-  if (id === "trout") return `Caught at ${POND.name}`;
+  const rarity = rarityOf(id);
+  if (rarity) return `${RARITY_NAME[rarity]}. Caught at ${POND.name}`; // FISH-3
   if (id === "feed") return "Daisy Grazer sells it. 1 fills a trough";
   if (id === "egg") return "From your chickens. Daisy Grazer buys it"; // docs/design/animals.md
   if (PONDS.some((p) => p.fish === id)) return "Can't be caught for now. Gill Netter still buys them"; // GATHER-12

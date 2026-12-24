@@ -1,5 +1,6 @@
 import type { Context } from "hono";
 import { type AuthEnv, randomToken } from "../auth/session";
+import type { FishId } from "../shared/fish";
 import type { InventoryItem } from "../shared/items";
 import type { StageSkill } from "../shared/types";
 import { catchStatement } from "./stages";
@@ -18,8 +19,10 @@ export async function spendEnergyAndAdd(
   items: InventoryItem[],
   /** docs/design/skills.md: the skill this try earns 1 XP in, with the same condition. */
   skill: StageSkill,
-  /** STAGE-8, STAGE-10: false on a stage already cleared or behind a boss: the find is no catch. Else the most catches there can be. */
+  /** STAGE-8, STAGE-10: false on a stage already cleared or behind a boss, and for fishing (FISH-1): the find is no catch. Else the most catches there can be. */
   counts: false | { most: number | null },
+  /** FISH-8: the fish caught, to count. */
+  fish?: FishId,
 ): Promise<Record<string, number> | null> {
   const cost = held.energyPerGo;
   const mark = randomToken();
@@ -35,6 +38,14 @@ export async function spendEnergyAndAdd(
         `insert into inventory (farm_id, item_id, quantity) select ?1, ?3, ?4 where ${worn(held, "?2")}
          on conflict (farm_id, item_id) do update set quantity = quantity + excluded.quantity`,
       ).bind(farmId, mark, item.itemId, item.quantity),
+    );
+  }
+  if (fish) {
+    statements.push(
+      c.env.DB.prepare(
+        `insert into fish_catches (farm_id, item_id, caught) select ?1, ?3, 1 where ${worn(held, "?2")}
+         on conflict (farm_id, item_id) do update set caught = caught + 1`,
+      ).bind(farmId, mark, fish),
     );
   }
   const energyAt = statements.length;

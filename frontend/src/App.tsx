@@ -887,10 +887,10 @@ function Game() {
               stats={player!.stats}
               items={bag}
               skill={skills?.find((s) => s.skill === (page === "pond" ? "fishing" : page === "tunnel" ? "mining" : "foraging"))}
-              stage={stages?.find((s) => s.skill === (page === "pond" ? "fishing" : page === "tunnel" ? "mining" : "foraging"))}
-              pick={stagePicks[page === "pond" ? "fishing" : page === "tunnel" ? "mining" : "foraging"]}
+              stage={page === "pond" ? undefined : stages?.find((s) => s.skill === (page === "tunnel" ? "mining" : "foraging"))} // FISH-1: none at the pond
+              pick={page === "pond" ? undefined : stagePicks[page === "tunnel" ? "mining" : "foraging"]}
               month={realMonth}
-              onPick={(pick) => setStagePicks((now) => ({ ...now, [page === "pond" ? "fishing" : page === "tunnel" ? "mining" : "foraging"]: pick }))}
+              onPick={(pick) => setStagePicks((now) => ({ ...now, [page === "tunnel" ? "mining" : "foraging"]: pick }))}
               onItems={showItems}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onRefresh={() => {

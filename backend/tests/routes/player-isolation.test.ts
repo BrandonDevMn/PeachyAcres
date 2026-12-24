@@ -62,6 +62,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
       env.DB.prepare("insert into smelters (farm_id, number, ore, loaded_day) values (?1, 1, null, null), (?1, 2, 'iron-ore', 0)").bind(farmId),
       env.DB.prepare("insert into creameries (farm_id, number, making, loaded_day) values (?1, 1, null, null), (?1, 2, 'cheese', 0)").bind(farmId),
       env.DB.prepare("insert into aquariums (farm_id, number, id, built_at) values (?, 1, ?, 0)").bind(farmId, `tank-${farmId}`),
+      env.DB.prepare("insert into fish_catches (farm_id, item_id, caught) values (?, 'trout', 4)").bind(farmId),
       env.DB.prepare("insert into bonfires (farm_id, id, built_at) values (?1, ?1 || '-fire', 0)").bind(farmId),
       env.DB.prepare("insert into aquarium_fish (id, farm_id, tank, item_id, added_at) values (?1 || '-fish', ?1, 1, 'trout', 0)").bind(farmId),
       env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?1, 'coal', 3), (?1, 'egg', 3), (?1, 'milk', 3), (?1, 'iron-ore', 3), (?1, 'scrambled-eggs', 3)").bind(farmId),
@@ -80,7 +81,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   return { cookie, farmId, userName, farmName: farmName.name };
 }
 
-const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "solitaire_games", "hay_runs", "workbenches", "kitchens", "smelters", "creameries", "aquariums", "aquarium_fish", "bonfires", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts", "stages", "delves", "mine_bosses", "tools", "tool_picks"] as const;
+const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "solitaire_games", "hay_runs", "workbenches", "kitchens", "smelters", "creameries", "aquariums", "aquarium_fish", "bonfires", "fish_catches", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts", "stages", "delves", "mine_bosses", "tools", "tool_picks"] as const;
 
 /** Every row of a player's, in every table that has one. */
 async function rowsOf(farmId: string) {

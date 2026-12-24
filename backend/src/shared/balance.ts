@@ -62,7 +62,6 @@ export const balance = {
      * finds the item. Each find's die has two more sides than the one before it. The user's (2026-12-23).
      */
     dice: {
-      fishing: [{ find: "trout", from: 1, die: 1 }],
       mining: [
         { find: "stone", from: 1, die: 1 },
         { find: "coal", from: 5, die: 3 },
@@ -82,6 +81,14 @@ export const balance = {
       ],
     },
   },
+  /** docs/design/fishing.md */
+  fishing: {
+    /**
+     * FISH-3: out of 100 catches (not casts), how many are of each rarity; two decimals at most, 100 in all. The user's (2026-12-24),
+     * who made the top three rarer after seeing the waits: a new farmer averages a Mythic about every 455 days.
+     */
+    rarityOdds: { common: 71.26, uncommon: 20, rare: 7, epic: 1.5, legendary: 0.2, mythic: 0.04 },
+  },
   /** docs/design/stages.md. The user's (2026-12-22). */
   stages: {
     /** Goes that find something to clear a stage. */
@@ -98,8 +105,13 @@ export const balance = {
   shops: {
     /** What each townsperson pays per item, in Peachies. Someone who isn't listed for an item doesn't buy it. */
     buys: {
-      // The seasonal fish at 50 are Claude's pick (2026-12-22), to match the other seasonal finds.
-      gill: { trout: 5, "bloom-bass": 50, "sunburn-trout": 50, "pumpkin-perch": 50, "frostbite-flounder": 50 },
+      // By rarity, 5 to 2,500: the user's, from Claude's suggestion (2026-12-24). The seasonal fish at 50 are Claude's pick
+      // (2026-12-22), to match the other seasonal finds.
+      gill: {
+        trout: 5, "puddle-perch": 5, "clover-carp": 15, "buttermilk-catfish": 15, "honeycomb-bream": 40, "bluebell-betta": 40,
+        "thunder-pike": 100, lanternfin: 100, "golden-peach-koi": 500, "moonlit-sturgeon": 500, "starfall-dragonfish": 2500, "aurora-ray": 2500,
+        "bloom-bass": 50, "sunburn-trout": 50, "pumpkin-perch": 50, "frostbite-flounder": 50,
+      },
       // Raw things only: nobody buys cut jewels for now (the user, 2026-12-22), or Sand. The ores and Diamonds are the
       // user's, from Claude's suggestions (2026-12-23).
       rocky: { stone: 2, coal: 5, "copper-ore": 8, "iron-ore": 10, "gold-ore": 25, "uncut-diamond": 50, "darksteel-ore": 75, "mythreal-ore": 100, "adamantine-ore": 150, "necronium-ore": 200, "uncut-bloomstone": 50, "uncut-sunburst-ruby": 50, "uncut-amberleaf": 50, "uncut-frost-sapphire": 50 },
@@ -235,6 +247,7 @@ export const balance = {
     /** What each dish takes, by what it makes. */
     recipes: {
       "scrambled-eggs": { coal: 1, egg: 1 },
+      // COOK-2: any Common fish stands in for the Trout.
       "cooked-fish": { coal: 1, trout: 1 },
       coffee: { coal: 1, "coffee-beans": 1 },
     },

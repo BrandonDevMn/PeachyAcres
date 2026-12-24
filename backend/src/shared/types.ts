@@ -71,7 +71,7 @@ export interface PlayerStats {
 export interface CastRequest {
   /** A seasonal pond (docs/design/gathering.md); "trout-pond" is kept for old pages. Any of them means the pond that's open (GATHER-7). */
   spotId: import("./ponds").PondId | "trout-pond";
-  /** STAGE-7: a stage reached; left out, the furthest one. */
+  /** Only old pages send it, and it's ignored: fishing has no stages (FISH-1). */
   stage?: StageAt;
 }
 
@@ -80,10 +80,12 @@ export interface CastResponse extends ToolsAfter {
   roll: number;
   /** Kept for old pages (GATHER-7): always null. */
   d6: number | null;
-  /** The Trout caught, or null. Old pages read only this. */
+  /** FISH-5: the one fish caught, or null. */
   catch: import("./items").InventoryItem | null;
-  /** GATHER-5: everything the catch brought, the Trout first; empty on a miss. Optional for older servers. */
+  /** The same as a list, empty on a miss. Optional for older servers. */
   finds?: import("./items").InventoryItem[];
+  /** FISH-3: how rare the catch is; left out on a miss. */
+  rarity?: import("./fish").Rarity;
   /** Energy and health after the cast. */
   stats: PlayerStats;
   /** docs/design/combat.md: a battle that started instead of a find. Nothing starts one until there are bosses (COMBAT-1). */
@@ -92,8 +94,6 @@ export interface CastResponse extends ToolsAfter {
   skill?: SkillGain;
   /** docs/design/player.md: the character level after this. */
   characterLevel?: CharacterLevelGain;
-  /** docs/design/stages.md: on a find, the stage after it. */
-  stage?: StageGain;
 }
 
 // Gill Netter, docs/design/town.md.
@@ -866,7 +866,10 @@ export interface SkillsResponse {
 
 // Gathering stages, docs/design/stages.md.
 
+/** The three gathering skills. Fishing has no stages (FISH-1), but the API still says one, for old pages (BE-7). */
 export type StageSkill = "fishing" | "mining" | "foraging";
+/** GATHER-5: those with stages and resource dice. */
+export type DiceSkill = Exclude<StageSkill, "fishing">;
 
 /** Which stage, as the API says it: stage 23 is world 3, stage 3 (STAGE-9, shared/stages.ts). */
 export interface StageAt {
@@ -1153,6 +1156,8 @@ export interface RecipeView {
   itemId: import("./items").ItemId;
   needs: CraftCost;
   energy: number;
+  /** COOK-2: `item` in `needs` can be any one of these instead, itself among them; the player picks. */
+  swap?: { item: import("./items").ItemId; for: import("./items").ItemId[] };
 }
 
 /** GET /api/v1/me/workbench and /me/kitchen. */
@@ -1171,6 +1176,8 @@ export interface WorkbenchBuildResponse extends WorkbenchResponse {
 /** POST /api/v1/me/workbench/crafts and /me/kitchen/crafts. */
 export interface CraftRequest {
   itemId: import("./items").ItemId;
+  /** COOK-2: which of a recipe's `swap.for` to use; left out (as by old pages), what `needs` says. */
+  with?: import("./items").ItemId;
 }
 export interface CraftResponse extends ToolsAfter {
   itemId: import("./items").ItemId;

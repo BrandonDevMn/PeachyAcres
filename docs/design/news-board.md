@@ -15,9 +15,9 @@ Peachies and hearts, and what changed in the game.
 ## Jobs
 
 - **NEWS-2** A job is one townsperson asking for `balance.jobs.quantity` of one item. Each player has
-  their own jobs. The item goes in turn: Oak Wood, Trout, Stone, then Oak Wood again. The person is
+  their own jobs. The item goes in turn: Oak Wood, Stone, then Oak Wood again. The person is
   any of the 10, at random each time: one person can have several jobs at once, and people with full
-  hearts still ask. A stored job from `timber` is Walter's.
+  hearts still ask. A stored job from `timber` is Walter's, and a stored one for Trout stays until it's done or expires.
 - **NEWS-3** On each new game day, expired jobs go, and then the board fills up to
   `balance.jobs.onBoard`. A job finished today is replaced tomorrow, not at once. The board fills on
   the first read of the day (no timers), once even if two reads arrive together.

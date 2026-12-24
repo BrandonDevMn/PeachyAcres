@@ -22,9 +22,10 @@ interface Place {
   /** Its button and its pop-up's words. */
   verb: "Craft" | "Cook";
   read: () => Promise<WorkbenchResponse>;
-  make: typeof craftItem;
+  /** COOK-2: `pick` is the fish that goes in, for a recipe with a choice. */
+  make: (itemId: ItemId, pick?: ItemId) => ReturnType<typeof craftItem>;
 }
-const WORKBENCH: Place = { id: "workbench", loading: "Dusting off the workbench…", none: "No workbench yet.", verb: "Craft", read: getWorkbench, make: craftItem };
+const WORKBENCH: Place = { id: "workbench", loading: "Dusting off the workbench…", none: "No workbench yet.", verb: "Craft", read: getWorkbench, make: (itemId) => craftItem(itemId) };
 const KITCHEN: Place = { id: "kitchen", loading: "Warming up the stove…", none: "No kitchen yet.", verb: "Cook", read: getKitchen, make: cookItem };
 
 /** CRAFTUI-4: the hop, the knocks and the pop (index.css, craft-*). */
@@ -52,10 +53,19 @@ const groupsOf = (recipes: readonly RecipeView[]) => {
   return [...groups, { title: "Recipes", recipes: recipes.filter((r) => !tierOf(r.itemId)) }].filter((g) => g.recipes.length > 0);
 };
 
+/** COOK-2: the choices in the Bag, most first; and the recipe with one of them in it: the player's, or the one they have most of. */
+const choicesOf = (r: RecipeView, items: readonly InventoryItem[]) => (r.swap?.for ?? []).filter((id) => have(items, id) > 0).sort((a, b) => have(items, b) - have(items, a));
+const pickOf = (r: RecipeView, items: readonly InventoryItem[], picked?: ItemId | null) => {
+  const choices = choicesOf(r, items);
+  return picked && choices.includes(picked) ? picked : (choices[0] ?? r.swap?.item);
+};
+const using = (r: RecipeView, pick: ItemId | undefined): RecipeView =>
+  r.swap && pick ? { ...r, needs: Object.fromEntries(needsOf(r).map(([id, n]) => [id === r.swap!.item ? pick : id, n])) } : r;
+
 /** What's in the way of a craft: "1 more Stone", "10 energy", or null when nothing is. */
 export function missing(r: RecipeView, items: readonly InventoryItem[], energy: number): string | null {
   const short = needsOf(r).filter(([id, n]) => have(items, id) < n);
-  if (short.length) return short.map(([id, n]) => `${n - have(items, id)} more ${itemName(id)}`).join(" and ");
+  if (short.length) return short.map(([id, n]) => `${n - have(items, id)} more ${r.swap?.for.includes(id) ? "Common fish" : itemName(id)}`).join(" and ");
   return energy < r.energy ? `${r.energy} energy` : null;
 }
 
@@ -121,11 +131,12 @@ function CraftingScreen(props: Props & { place: Place }) {
             {group.title}
           </h2>
           <ul aria-label={group.title} className="flex flex-col gap-2">
-            {group.recipes.map((r) => {
+            {group.recipes.map((recipe) => {
+              const r = using(recipe, pickOf(recipe, items));
               const why = missing(r, items, energy);
               return (
                 <li key={r.itemId}>
-                  <button type="button" onClick={() => setOpen(r)} className={`flex w-full flex-col gap-1 rounded-lg border-4 bg-card px-2 py-2 text-left shadow-sm ${why ? "border-peach-100" : "border-orchard"}`}>
+                  <button type="button" onClick={() => setOpen(recipe)} className={`flex w-full flex-col gap-1 rounded-lg border-4 bg-card px-2 py-2 text-left shadow-sm ${why ? "border-peach-100" : "border-orchard"}`}>
                     <span className="font-rounded font-bold leading-tight">{itemName(r.itemId)}</span>
                     <Equation needs={needsOf(r)} energy={r.energy} makes={r.itemId} have={(id) => have(items, id)} energyNow={energy} />
                     <span className={`text-sm leading-tight ${why ? "text-bark/80" : "font-semibold text-orchard"}`}>{why ? `Needs ${why}` : `Ready to ${place.verb.toLowerCase()}`}</span>
@@ -141,7 +152,7 @@ function CraftingScreen(props: Props & { place: Place }) {
   );
 }
 
-function RecipeSheet({ place, recipe, items, energy, fresh, onStats, onItems, onOffline, onToast, onClosed }: Omit<Props, "items" | "energy"> & { place: Place; recipe: RecipeView; items: InventoryItem[]; energy: number; fresh: boolean; onClosed: () => void }) {
+function RecipeSheet({ place, recipe: asked, items, energy, fresh, onStats, onItems, onOffline, onToast, onClosed }: Omit<Props, "items" | "energy"> & { place: Place; recipe: RecipeView; items: InventoryItem[]; energy: number; fresh: boolean; onClosed: () => void }) {
   const [step, setStep] = useState<"recipe" | "crafting" | "made">("recipe");
   const [refusal, setRefusal] = useState<string | null>(null);
   const skip = useRef<(() => void) | null>(null);
@@ -153,6 +164,10 @@ function RecipeSheet({ place, recipe, items, energy, fresh, onStats, onItems, on
     };
   }, []);
 
+  const [picked, setPicked] = useState<ItemId | null>(null);
+  const choices = choicesOf(asked, items);
+  const pick = pickOf(asked, items, picked);
+  const recipe = using(asked, pick);
   const name = itemName(recipe.itemId);
   const tool = toolInfo(recipe.itemId);
   const food = foodInfo(recipe.itemId);
@@ -169,7 +184,7 @@ function RecipeSheet({ place, recipe, items, energy, fresh, onStats, onItems, on
       window.setTimeout(done, calm() ? 0 : CRAFT_MS);
     });
     try {
-      const [answer] = await Promise.all([place.make(recipe.itemId), scene]);
+      const [answer] = await Promise.all([place.make(recipe.itemId, asked.swap && pick), scene]);
       if (answer.kind === "done") {
         onStats(answer.answer.stats);
         onItems(answer.answer.items);
@@ -222,6 +237,17 @@ function RecipeSheet({ place, recipe, items, energy, fresh, onStats, onItems, on
                 Make {oneOf(recipe.itemId)}?
               </h2>
               <Equation needs={parts} energy={recipe.energy} makes={recipe.itemId} have={(id) => have(items, id)} energyNow={energy} />
+              {choices.length > 1 && (
+                // CRAFTUI-7: which fish goes in.
+                <div role="radiogroup" aria-label="Which fish?" className="flex w-full flex-wrap justify-center gap-2">
+                  {choices.map((id) => (
+                    <button key={id} type="button" role="radio" aria-checked={id === pick} onClick={() => setPicked(id)} className={`flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold ${id === pick ? "bg-orchard/15 ring-2 ring-orchard" : "bg-card ring-1 ring-bark/20"}`}>
+                      <img src={itemIcon(id)} alt="" width={32} height={32} className="h-8 w-8" />
+                      {itemName(id)} ×{have(items, id)}
+                    </button>
+                  ))}
+                </div>
+              )}
               {tool && <p className="text-sm text-bark/80">{toolLine(tool)}</p>}
               {food && <p className="text-sm text-bark/80">{isDrink(recipe.itemId) ? "Drinking" : "Eating"} it gives {gainText(food)}</p>}
               <button type="button" disabled={short || !fresh} onClick={withEnergy(energy, recipe.energy, craft)} className={primary}>

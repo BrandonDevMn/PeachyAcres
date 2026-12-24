@@ -31,13 +31,24 @@ async function backpack(farmId: string) {
 }
 
 describe("TOWN-2: Gill's prices", () => {
-  it("answers the five prices", async () => {
+  it("answers what he pays for every fish", async () => {
     const res = await call(app, "GET", "/api/v1/me/gill", await signedInFarm());
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(await res.json()).toEqual({
       prices: [
         { itemId: "trout", price: 5 },
+        { itemId: "puddle-perch", price: 5 },
+        { itemId: "clover-carp", price: 15 },
+        { itemId: "buttermilk-catfish", price: 15 },
+        { itemId: "honeycomb-bream", price: 40 },
+        { itemId: "bluebell-betta", price: 40 },
+        { itemId: "thunder-pike", price: 100 },
+        { itemId: "lanternfin", price: 100 },
+        { itemId: "golden-peach-koi", price: 500 },
+        { itemId: "moonlit-sturgeon", price: 500 },
+        { itemId: "starfall-dragonfish", price: 2500 },
+        { itemId: "aurora-ray", price: 2500 },
         { itemId: "bloom-bass", price: 50 },
         { itemId: "sunburn-trout", price: 50 },
         { itemId: "pumpkin-perch", price: 50 },

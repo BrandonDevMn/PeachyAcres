@@ -1,3 +1,4 @@
+import { FISH, type Rarity } from "@shared/fish";
 import type { InventoryItem, ItemId } from "@shared/items";
 import type { Pond } from "@shared/ponds";
 import type { Battle, PlayerStats, StageAt, StageSkill } from "@shared/types";
@@ -6,6 +7,7 @@ import { TUNNELS, type Tunnel } from "@shared/tunnels";
 import type { Woodland } from "@shared/woodlands";
 import { castLine, forage, swingPick } from "./api";
 import type { AnimIcon } from "./icons";
+import { withA } from "./rarity";
 import type { Page } from "./menus";
 
 // The two energy activities, fishing (specs 020, 021) and mining (docs/design/gathering.md), described the same way
@@ -13,7 +15,7 @@ import type { Page } from "./menus";
 
 /** What one go at an activity came to. */
 export type ActResult =
-  | { kind: "done"; finds: InventoryItem[]; stats: PlayerStats }
+  | { kind: "done"; finds: InventoryItem[]; stats: PlayerStats; /** FISH-3: a catch's, to turn over. */ rarity?: Rarity }
   | { kind: "battle"; battle: Battle; stats: PlayerStats } // docs/design/combat.md: none until there are bosses
   | { kind: "refused"; message: string };
 
@@ -41,7 +43,7 @@ export interface Activity {
   cheers: readonly string[];
   misses: readonly string[];
   found: (name: string, quantity: number) => string;
-  /** One go, at a stage already reached; without one, the furthest (STAGE-7). */
+  /** One go, at a stage already reached; without one, the furthest (STAGE-7). Fishing has none (FISH-1). */
   act: (stage?: StageAt) => Promise<ActResult>;
 }
 
@@ -51,7 +53,7 @@ export function fishingAt(pond: Pond): Activity {
     place: pond,
     tool: "fishing-pole",
     toolName: "Fishing pole",
-    bag: ["trout", "bloom-bass", "sunburn-trout", "pumpkin-perch", "frostbite-flounder"],
+    bag: FISH,
     bagWord: "fish",
     giver: { page: "gill", label: "Visit Gill" },
     frames: ["cast-1", "cast-2", "cast-3", "cast-4"],
@@ -60,13 +62,13 @@ export function fishingAt(pond: Pond): Activity {
     noTool: "You need a fishing pole. Gill Netter gives your first one free.",
     cheers: ["Got one!", "Reel it in!", "What a catch!"],
     misses: ["Just a nibble. It got away.", "The pond keeps its secrets for now.", "Only ripples this time."],
-    found: (name, n) => (n > 1 ? `You caught ${n} ${name}!` : `You caught a ${name}!`),
-    act: async (stage) => {
-      const answer = await castLine(pond.id, stage);
+    found: (name, n) => (n > 1 ? `You caught ${n} ${name}!` : `You caught ${withA(name)}!`),
+    act: async () => {
+      const answer = await castLine(pond.id);
       return answer.kind === "cast"
         ? answer.result.battle
           ? { kind: "battle", battle: answer.result.battle, stats: answer.result.stats }
-          : { kind: "done", finds: findsOf(answer.result.finds, answer.result.catch), stats: answer.result.stats }
+          : { kind: "done", finds: findsOf(answer.result.finds, answer.result.catch), stats: answer.result.stats, rarity: answer.result.rarity }
         : { kind: "refused", message: answer.message };
     },
   };

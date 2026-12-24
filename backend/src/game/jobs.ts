@@ -8,8 +8,8 @@ import { MERCHANTS } from "./merchants";
 
 const J = balance.jobs;
 
-/** NEWS-2: what jobs ask for, in turn. */
-export const JOB_ITEMS = ["oak-wood", "trout", "stone"] as const;
+/** NEWS-2: what jobs ask for, in turn. A Trout job posted before they stopped stays until it's done or expires. */
+export const JOB_ITEMS = ["oak-wood", "stone"] as const;
 export type JobItem = (typeof JOB_ITEMS)[number];
 
 /** NEWS-5: what a job pays: what a shop in town pays for the same items, and a bonus, to the nearest Peachy. */

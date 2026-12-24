@@ -5,9 +5,9 @@ Rule prefix: `GATHER` · Numbers: `balance.gathering`, `balance.skills` (success
 `routes/mining.ts`, `routes/foraging.ts`, `routes/energy-action.ts`, `shared/ponds.ts`,
 `shared/tunnels.ts`, `shared/woodlands.ts` · Screens: [ux/action-screens.md](../ux/action-screens.md)
 
-Three activities that work the same way: go to the pond, the tunnel or the woodland, spend energy, roll for a
+Three activities that begin the same way: go to the pond, the tunnel or the woodland, spend energy, roll for a
 find. Later stages (STAGE) of the mine and the woods have more to find,
-and the mine has bosses ([mine-bosses.md](mine-bosses.md)).
+and the mine has bosses ([mine-bosses.md](mine-bosses.md)). What a cast brings is [fishing.md](fishing.md)'s.
 
 ## Places
 
@@ -24,19 +24,18 @@ and the mine has bosses ([mine-bosses.md](mine-bosses.md)).
 - **GATHER-2** The server checks, in order: a character (404), a known place (404),
   no battle going on (409 `in_battle`), the tool, any tier (409 `no_fishing_pole` /
   `no_pickaxe` / `no_axe`: "You need a …"; with none in use, SKILL-13), and at least that tool's energy per go (409
-  `too_tired`: "Too tired to fish. You need {energy} energy." and so on), then the stage (STAGE-7). A refusal changes nothing.
+  `too_tired`: "Too tired to fish. You need {energy} energy." and so on), then, in the mine and the woods, the stage (STAGE-7). A refusal changes nothing.
 - **GATHER-3** A go costs its tool's energy (GATHER-8) whether or not it finds anything,
   wears the tool (SKILL-11) and earns 1 XP in its skill (SKILL). The Wooden one is
   a free starter from its shop (TOWN): Fishing pole from Gill, Pickaxe from Rocky, Axe from Walter.
 - **GATHER-4** A d100 at or above the skill's success roll (SKILL-4, with this month's
   blessing, less STAGE-6) finds something. Below it nothing is found, and nothing else happens.
-- **GATHER-5** On a hit, every resource die open at the stage being played (GATHER-10) is rolled once. A die's
+- **GATHER-5** In the mine and the woods, on a hit, every resource die open at the stage being played (GATHER-10) is rolled once. A die's
   highest number finds its item, so one hit can bring several. Each find's die has two more
   sides than the one before it, starting from 1, so the first is found every time.
 
   | Activity | Dice, in order (`balance.gathering.dice`: the stage each opens at and its sides) |
   | -------- | ----------------------------------------- |
-  | Fishing | Trout |
   | Mining | Stone, Coal, Copper Ore, Sand, Iron Ore, Gold Ore, Uncut Diamond, Darksteel Ore, Mythreal Ore, Adamantine Ore, Necronium Ore |
   | Foraging | Oak Wood, Honey |
 
@@ -54,7 +53,7 @@ and the mine has bosses ([mine-bosses.md](mine-bosses.md)).
 
 ## Resource dice
 
-- **GATHER-10** Each die opens at its own stage and stays open at every later one. The dice follow the stage being
+- **GATHER-10** In the mine and the woods, each die opens at its own stage and stays open at every later one. The dice follow the stage being
   played, not the furthest reached: going back to 01 finds only the main item.
   *Why:* otherwise the easy 01 would be the best place for rare finds (the user's choice, 2026-12-22).
 - **GATHER-11** The mine gives raw things only: ores, Sand, and Diamonds uncut. Bloomstone, Sunburst Ruby,
@@ -72,4 +71,4 @@ and the mine has bosses ([mine-bosses.md](mine-bosses.md)).
 ## Ideas / not now
 
 - Cutting other jewels.
-- More to find in the pond and the woods.
+- More to find in the woods.

@@ -28,15 +28,15 @@ describe("COMM-1: weeks run Monday 00:00 UTC to Sunday", () => {
   });
 });
 
-describe("COMM-1, COMM-2: the loop: wood, stone, trout; 50% more each loop, rounded up", () => {
+describe("COMM-1, COMM-2: the loop: wood, stone; 50% more each loop, rounded up", () => {
   it("amounts", () => {
     expect([1, 2, 3, 4, 5, 6, 7].map(goalAmount)).toEqual([20, 30, 45, 68, 102, 153, 230]);
   });
 
   it("goals and tiers", () => {
-    expect(GOAL_ITEMS).toEqual(["oak-wood", "stone", "trout"]);
+    expect(GOAL_ITEMS).toEqual(["oak-wood", "stone"]);
     expect(goalOf(FIRST_PLAN)).toEqual({ itemId: "oak-wood", goal: 20, tier: 1 });
-    expect(goalOf({ loop: 2, step: 2 })).toEqual({ itemId: "trout", goal: 30, tier: 2 });
+    expect(goalOf({ loop: 2, step: 1 })).toEqual({ itemId: "stone", goal: 30, tier: 2 });
   });
 
   it("a met week moves on; Trout starts the next loop", () => {

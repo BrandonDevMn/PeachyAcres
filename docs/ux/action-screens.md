@@ -2,7 +2,7 @@
 
 Rule prefix: `ACT` · Code: `frontend/src/components/ActivityScreen.tsx` (one screen for all
 three), `src/activities.ts` (each activity's words and pictures) · Game rules:
-[design/gathering.md](../design/gathering.md)
+[design/gathering.md](../design/gathering.md) · What's different at the pond: [fishing.md](fishing.md)
 
 One screen for every gathering place: its banner, the stage and skill bars, the button, what you found, your chances, then your tool. Built to be tapped over and over with a thumb.
 
@@ -16,7 +16,7 @@ One screen for every gathering place: its banner, the stage and skill bars, the 
   tool, this month's blessing and the stage being played, SKILL-10, TIME-8, STAGE-6), and "Casting…" / "Swinging…" while it
   works. Only one go at a time.
 (ACT-3 is retired: how many goes are left.)
-- **ACT-9** Above the skill line, the activity's stage and its bar (STAGE-5). From 03 on
+- **ACT-9** Above the skill line, but not at the pond (FISHUI-1), the activity's stage and its bar (STAGE-5). From 03 on
   it also says what the stage takes off: "1% harder". The chance in the button has it taken off
   (STAGE-6); Profile shows the chance without it.
 - **ACT-11** The stage bar has a back button on its left and a forward button on its right, one stage a tap
@@ -39,7 +39,7 @@ One screen for every gathering place: its banner, the stage and skill bars, the 
   line each: what everyone starts with (`balance.skills.baseChance`), the skill's level, the tool in use, this
   month's blessing when it helps, and what the stage takes off. The lines add up to the button's chance; when a
   limit holds it, a last line says so ("It never goes below 5%.").
-- **ACT-14** Below that, everything a hit can bring here, with its picture and its odds in percent ("Every time" for the
+- **ACT-14** Below that, in the mine and the woods (FISHUI-6 for the pond), everything a hit can bring here, with its picture and its odds in percent ("Every time" for the
   main item). One that isn't open yet is dimmed and says where it opens: "From stage 05" (GATHER-10).
 - **ACT-10** The same card and popup (`ToolCard.tsx`) are on Plots (Watering can), Barns, Coops and
   Kennels (Milk pail) and the battle screen (Sword and armor, which says "Wearing", "Your armor" and how much it blocks). Delving has both too.

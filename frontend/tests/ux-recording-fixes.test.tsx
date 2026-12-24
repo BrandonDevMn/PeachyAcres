@@ -176,6 +176,6 @@ describe("ACT-4: the message stays put", () => {
     await userEvent.click(cast());
     expect(box).toHaveAttribute("data-found");
     expect(box.className).toContain("opacity-60");
-    expect(box.className).toContain("h-24");
+    expect(box.className).toContain("h-36");
   });
 });

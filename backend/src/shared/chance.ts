@@ -1,7 +1,7 @@
 import { balance } from "./balance";
 import type { ItemId } from "./items";
 import { stageNumber } from "./stages";
-import type { RealMonth, StageAt, StageSkill } from "./types";
+import type { DiceSkill, RealMonth, StageAt, StageSkill } from "./types";
 
 // The chance of a find, docs/design/skills.md (SKILL-4) and stages.md (STAGE-6), and what a hit brings,
 // gathering.md (GATHER-5). Both sides use it: the server to roll, the page to show it.
@@ -31,5 +31,5 @@ export interface FindDie {
 }
 
 /** GATHER-5, GATHER-10: an activity's dice in order, the main item first, at a stage. */
-export const findDice = (gather: StageSkill, at: StageAt): FindDie[] =>
+export const findDice = (gather: DiceSkill, at: StageAt): FindDie[] =>
   balance.gathering.dice[gather].map(({ find, from, die }) => ({ itemId: find, from, open: stageNumber(at) >= from, sides: die, percent: Math.round(100 / die) }));

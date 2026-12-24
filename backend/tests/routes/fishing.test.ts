@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
-// Covers docs/design/gathering.md (server side).
+// Covers docs/design/fishing.md and gathering.md (server side).
 
 const CASTS = "/api/v1/me/fishing/casts";
 const CAST = { spotId: "puddlewick-pond" };
@@ -36,13 +36,13 @@ async function state(farmId: string) {
 }
 
 // The app's random source picks 0..max-1; a die shows that + 1. Name generation also draws, but
-// these tests make characters by name, so every draw here is a die: the d100, then on a catch
-// one for each open die (none at 1-1).
+// these tests make characters by name, so every draw here is a die: the d100, then on a catch the
+// rarity (1 to 10,000, Common lowest) and which of its fish (1 or 2).
 const rolling = (...dice: number[]) => createApp(() => NOW, picks(...dice.map((r) => r - 1)));
 
 describe("GATHER-3, GATHER-6: a cast takes its energy and adds a trout on a catch", () => {
   it("a catch (d100 74): 200, the rolls, one trout, energy 90", async () => {
-    const app = rolling(74);
+    const app = rolling(74, 1, 1);
     const { cookie, farmId } = await angler(app);
     const res = await call(app, "POST", CASTS, cookie, CAST);
     expect(res.status).toBe(200);
@@ -52,10 +52,10 @@ describe("GATHER-3, GATHER-6: a cast takes its energy and adds a trout on a catc
       d6: null, // GATHER-7
       catch: { itemId: "trout", quantity: 1 },
       finds: [{ itemId: "trout", quantity: 1 }],
+      rarity: "common", // FISH-3
       stats: { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } },
       skill: { skill: "fishing", level: 1, xp: 1, xpToNext: 10, chance: 55, leveledUp: false }, // docs/design/skills.md
       characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md
-      stage: { skill: "fishing", world: 1, stage: 1, catches: 1, needed: 10, movedUp: false }, // docs/design/stages.md
       tools: [{ itemId: "fishing-pole", id: expect.any(String), usesLeft: 99, count: 1, inUse: true }], // docs/design/skills.md
     });
     expect(await state(farmId)).toEqual({ energy: 90, trout: 1, dayCount: 0 });
@@ -77,8 +77,8 @@ describe("GATHER-3, GATHER-6: a cast takes its energy and adds a trout on a catc
     expect(await state(farmId)).toEqual({ energy: 90, trout: 0, dayCount: 0 });
   });
 
-  it("trout add up", async () => {
-    const app = rolling(46, 100, 3);
+  it("fish add up", async () => {
+    const app = rolling(46, 1, 1, 100, 1, 1, 3);
     const { cookie, farmId } = await angler(app);
     for (let i = 0; i < 3; i++) await call(app, "POST", CASTS, cookie, CAST);
     expect(await state(farmId)).toEqual({ energy: 70, trout: 2, dayCount: 0 });
@@ -99,7 +99,7 @@ describe("GATHER-2: under 10 energy", () => {
   });
 
   it("exactly 10 is enough, then 0 is not", async () => {
-    const app = rolling(80, 1);
+    const app = rolling(80, 1, 1);
     const { cookie, farmId } = await angler(app);
     await env.DB.prepare("update characters set energy = 10 where farm_id = ?").bind(farmId).run();
     expect((await call(app, "POST", CASTS, cookie, CAST)).status).toBe(200);
@@ -123,7 +123,7 @@ describe("GATHER-2: without a fishing pole", () => {
 
 describe("GATHER-6: casts at the same time never take energy below 0", () => {
   it("five casts at once with energy for two: two succeed, energy 0", async () => {
-    const app = rolling(90);
+    const app = createApp(() => NOW, (sides) => (sides === 100 ? 89 : 0));
     const { cookie, farmId } = await angler(app);
     await env.DB.prepare("update characters set energy = 20 where farm_id = ?").bind(farmId).run();
     const results = await Promise.all(Array.from({ length: 5 }, () => call(app, "POST", CASTS, cookie, CAST)));
@@ -145,7 +145,7 @@ describe("GATHER-6: fishing doesn't move time", () => {
 describe("GATHER-1, GATHER-7, GATHER-12: one pond all year", () => {
   it.each(["lazy-lure-pond", "trout-pond", "puddlewick-pond", "sizzlewater-pond", "tumbleleaf-pond", "shiverdeep-pond"])("%s, as an old page may ask for, fishes at the open pond in any season", async (spotId) => {
     for (const day of [0, 35, 65, 100]) {
-      const app = rolling(88);
+      const app = rolling(88, 1, 1);
       const { cookie, farmId } = await angler(app);
       await env.DB.prepare("update characters set day_count = ? where farm_id = ?").bind(day, farmId).run();
       await env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, 'fishing', 0, 200)").bind(farmId).run();
@@ -168,5 +168,60 @@ describe("GATHER-2: bad requests", () => {
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ error: { code: "not_found", message: "No character yet" } });
     expect((await call(app, "POST", CASTS, undefined, CAST)).status).toBe(401);
+  });
+});
+
+describe("FISH-1: no stages", () => {
+  const stages = async (app: ReturnType<typeof createApp>, cookie: string) => ((await (await call(app, "GET", "/api/v1/me/stages", cookie)).json()) as { stages: unknown[] }).stages[0];
+
+  it("a farm that had climbed to 100 bites on the same roll as a new one, and its old stage stays where it was", async () => {
+    const app = rolling(46, 1, 1);
+    const { cookie, farmId } = await angler(app);
+    await env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, 'fishing', 0, 993)").bind(farmId).run();
+    const before = await stages(app, cookie);
+    const body = (await (await call(app, "POST", CASTS, cookie, CAST)).json()) as Record<string, unknown>;
+    expect(body.catch).toEqual({ itemId: "trout", quantity: 1 });
+    expect(body.stage).toBeUndefined();
+    expect(await stages(app, cookie)).toEqual(before);
+  });
+
+  it.each([{ world: 1, stage: 1 }, { world: 9, stage: 9 }, "nonsense"])("BE-7: a stage an old page sends (%j) is ignored", async (stage) => {
+    const app = rolling(46, 1, 1);
+    const { cookie } = await angler(app);
+    expect((await call(app, "POST", CASTS, cookie, { ...CAST, stage })).status).toBe(200);
+  });
+});
+
+describe("FISH-2, FISH-3, FISH-5: what a catch is", () => {
+  it.each([
+    [1, 2, "puddle-perch", "common"],
+    [7127, 1, "clover-carp", "uncommon"],
+    [10000, 2, "aurora-ray", "mythic"],
+  ])("a rarity roll of %s and a fish roll of %s: 1 %s, %s", async (rarityRoll, fishRoll, fish, rarity) => {
+    const app = rolling(100, rarityRoll, fishRoll);
+    const { cookie } = await angler(app);
+    expect(await (await call(app, "POST", CASTS, cookie, CAST)).json()).toMatchObject({ catch: { itemId: fish, quantity: 1 }, finds: [{ itemId: fish, quantity: 1 }], rarity });
+  });
+});
+
+describe("FISH-8: catches are counted", () => {
+  const counts = async (farmId: string) => (await env.DB.prepare("select item_id, caught from fish_catches where farm_id = ? order by item_id").bind(farmId).all<{ item_id: string; caught: number }>()).results;
+
+  it("by fish, not on a miss, and selling them changes nothing", async () => {
+    const app = rolling(100, 1, 1, 100, 1, 1, 100, 10000, 1, 1);
+    const { cookie, farmId } = await angler(app);
+    for (let i = 0; i < 4; i++) await call(app, "POST", CASTS, cookie, CAST);
+    const all = [{ item_id: "starfall-dragonfish", caught: 1 }, { item_id: "trout", caught: 2 }];
+    expect(await counts(farmId)).toEqual(all);
+    expect((await call(app, "POST", "/api/v1/me/gill/sales", cookie, { itemId: "trout", quantity: 2 })).status).toBe(200);
+    expect(await counts(farmId)).toEqual(all);
+  });
+
+  it("two casts at once with energy for one count one", async () => {
+    const app = createApp(() => NOW, (sides) => (sides === 100 ? 99 : 0));
+    const { cookie, farmId } = await angler(app);
+    await env.DB.prepare("update characters set energy = 10 where farm_id = ?").bind(farmId).run();
+    await Promise.all([0, 1].map(() => call(app, "POST", CASTS, cookie, CAST)));
+    expect(await counts(farmId)).toEqual([{ item_id: "trout", caught: 1 }]);
   });
 });

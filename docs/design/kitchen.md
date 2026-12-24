@@ -12,7 +12,8 @@ and the pond become dishes that give back health and energy, and coffee.
 - **COOK-1** Walter builds one kitchen per farm for `balance.kitchen.cost`, just as he does a workbench
   (CRAFT-1, CRAFT-2). It's kept on its own: neither needs the other.
 - **COOK-2** The recipes are `balance.kitchen.recipes`: Scrambled Eggs, from Coal and an Egg; Cooked Fish, from
-  Coal and a Trout; Coffee, from Coal and Coffee Beans (FARM-1). Everyone with a kitchen knows them all.
+  Coal and any one Common fish (FISH-3); Coffee, from Coal and Coffee Beans (FARM-1). Everyone with a kitchen knows them all.
+  The player picks which fish (`with` in the request, one of the recipe's `swap.for`); an old page that sends none uses a Trout (BE-7).
 - **COOK-3** Cooking takes the ingredients and `balance.kitchen.energy` and always works, just as crafting does
   (CRAFT-4, CRAFT-6), with 409 `no_kitchen` for none built.
 
@@ -35,4 +36,4 @@ Nobody buys the kitchen's dishes or coffee for now (TOWN-2).
 ## Ideas / not now
 
 - Cooked Fish gives the same as Scrambled Eggs for now (the user, 2026-12-22); its own numbers may come later.
-- Dishes from the seasonal fish.
+- Dishes from the other fish.

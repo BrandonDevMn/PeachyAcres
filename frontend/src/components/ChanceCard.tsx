@@ -1,9 +1,11 @@
 import { balance } from "@shared/balance";
 import { chanceOf, findBonus, findDice, harderBy } from "@shared/chance";
+import { RARITIES, rarityOf } from "@shared/fish";
 import { type InventoryItem, itemName } from "@shared/items";
 import { stageName, stageNumber } from "@shared/stages";
 import type { RealMonth, StageAt, StageSkill } from "@shared/types";
 import { itemIcon } from "../icons";
+import { RARITY_COLOR, RARITY_NAME, oddsText } from "../rarity";
 import { SKILL_NAME } from "../skills";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -22,17 +24,18 @@ export default function ChanceCard({
   level: number;
   /** The one in use, and the points it adds. */
   tool: { name: string; points: number } | null;
-  stage: StageAt;
+  /** Fishing has none (FISH-1). */
+  stage?: StageAt;
   month?: RealMonth;
   /** What the last go found, marked until the next. */
   finds?: InventoryItem[];
 }) {
   const blessing = month ? findBonus(gather, month) : 0;
-  const harder = harderBy(stage);
+  const harder = stage ? harderBy(stage) : 0;
   const reasons: [string, number][] = [[`${SKILL_NAME[gather]} Lv ${level}`, level]];
   if (tool && tool.points > 0) reasons.push([tool.name, tool.points]);
   if (blessing > 0) reasons.push([`Blessing of ${MONTHS[month! - 1]}`, blessing]);
-  if (harder > 0) reasons.push([`Stage ${stageName(stageNumber(stage))}`, -harder]);
+  if (stage && harder > 0) reasons.push([`Stage ${stageName(stageNumber(stage))}`, -harder]);
   const sum = balance.skills.baseChance + reasons.reduce((n, [, points]) => n + points, 0);
   const chance = chanceOf(level, (tool?.points ?? 0) + blessing - harder);
 
@@ -53,7 +56,23 @@ export default function ChanceCard({
         ))}
         {chance !== sum && <li>{chance > sum ? `It never goes below ${chance}%.` : `It never goes above ${chance}%.`}</li>}
       </ul>
-      <h3 className="mt-2 border-t border-bark/10 pt-2 text-sm font-semibold">When you do, you get</h3>
+      {gather === "fishing" && (
+        <>
+          <h3 className="mt-2 border-t border-bark/10 pt-2 text-sm font-semibold">When you do, it's</h3>
+          <ul aria-label="Rarities" className="mt-1 grid grid-cols-2 gap-1.5">
+            {RARITIES.map((rarity) => (
+              <li key={rarity} className={`flex items-center gap-2 rounded-lg px-1.5 py-1 text-sm ${finds.some((f) => rarityOf(f.itemId) === rarity) ? "bg-orchard/15 ring-1 ring-orchard" : ""}`}>
+                <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 rounded-full" style={{ background: RARITY_COLOR[rarity] }} />
+                <span className="min-w-0 flex-1 font-semibold">{RARITY_NAME[rarity]}</span>
+                <span className="tabular-nums text-bark/80">{oddsText(rarity)}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {gather !== "fishing" && stage && (
+        <>
+          <h3 className="mt-2 border-t border-bark/10 pt-2 text-sm font-semibold">When you do, you get</h3>
       <ul aria-label="Finds" className="mt-1 grid grid-cols-2 gap-1.5">
         {findDice(gather, stage).map((die) => {
           const got = finds.find((f) => f.itemId === die.itemId);
@@ -71,6 +90,8 @@ export default function ChanceCard({
           );
         })}
       </ul>
+        </>
+      )}
     </section>
   );
 }

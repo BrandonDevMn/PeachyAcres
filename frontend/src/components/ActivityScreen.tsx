@@ -1,9 +1,10 @@
 import { chanceOf, findBonus, harderBy } from "@shared/chance";
 import { useEffect, useRef, useState } from "react";
-import { ITEMS, type InventoryItem } from "@shared/items";
+import { ITEMS, type InventoryItem, type ItemId } from "@shared/items";
 import { pickOne, toolInfo, toolsOf } from "@shared/tools";
 import { inUse, ownsAny, useMyTools } from "../myTools";
 import AutoArrows from "./AutoArrows";
+import CatchCard, { type Catch } from "./CatchCard";
 import ChanceCard from "./ChanceCard";
 import ToolCard from "./ToolCard";
 import type { Battle, BattleEvent, PlayerStats, RealMonth, SkillView, StageView } from "@shared/types";
@@ -11,6 +12,7 @@ import { SKILL_NAME } from "../skills";
 import type { Activity } from "../activities";
 import { getInventory } from "../api";
 import { outOfEnergy } from "../energy";
+import { waitsForTap } from "../rarity";
 import { animIcon, itemIcon } from "../icons";
 import { stageName, stageNumber } from "@shared/stages";
 import { playedStage } from "../stages";
@@ -28,6 +30,8 @@ export const CALM_MS = 300;
  */
 export const AUTO_GAP_MS = 950;
 export const CALM_AUTO_GAP_MS = 1200;
+/** FISHUI-4: how long Auto leaves a card face down, to see its color. */
+export const AUTO_FLIP_MS = 700;
 const NAMES: Record<string, string> = Object.fromEntries(ITEMS.map((i) => [i.id, i.name]));
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 const prefersCalm = () =>
@@ -94,6 +98,9 @@ export default function ActivityScreen({
   const [frame, setFrame] = useState(0);
   const [said, setSaid] = useState<Said | null>(null);
   const lastLine = useRef<string | null>(null);
+  /** FISHUI-2: the last catch, on its card. */
+  const [caught, setCaught] = useState<Catch | null>(null);
+  const casts = useRef(0);
   /** The chance card marks these until the next go (ACT-14). */
   const [finds, setFinds] = useState<InventoryItem[] | undefined>();
   const [refused, setRefused] = useState<string | null>(null);
@@ -150,11 +157,21 @@ export default function ActivityScreen({
     .filter((i) => (activity.bag as readonly string[]).includes(i.itemId))
     .reduce((n, i) => n + i.quantity, 0);
   const blocked = hasTool === false ? "tool" : hasTool && !used ? "pick" : null;
+  /** FISHUI-3: a catch is face down, and the button turns it over. */
+  const waiting = !!caught && !caught.flipped && !moving;
+  const flip = () => {
+    if (!caught || caught.flipped) return;
+    autoFirst.current = false; // the fish gets its time before Auto goes on
+    setCaught({ ...caught, flipped: true });
+    setFinds([{ itemId: caught.fish, quantity: 1 }]);
+  };
   const disabled = moving || hasTool === null || !stats || blocked !== null;
   /** DS-20: the button still works, and says so in a pop-up. */
   const tired = !!stats && hasTool === true && blocked === null && stats.energy.current < tool.energyPerGo;
   /** ACT-15: Auto shows as working between goes too, so nothing flickers. */
-  const working = moving || auto;
+  /** FISHUI-3, FISHUI-4: the button turns the card over, unless Auto is about to. */
+  const asks = waiting && !(auto && !waitsForTap(caught.rarity));
+  const working = (moving || auto) && !asks;
 
   const go = async () => {
     if (disabled) return;
@@ -162,18 +179,22 @@ export default function ActivityScreen({
     setMoving(true);
     setFinds(undefined);
     setRefused(null);
+    setCaught((now) => now && { ...now, flipped: true });
     try {
       const [answer] = await Promise.all([activity.act(cleared ? { world: stage.world, stage: stage.stage } : undefined), wait(prefersCalm() ? CALM_MS : MOTION_MS)]);
       if (!alive.current) return;
       if (answer.kind === "done") {
         onStats(answer.stats);
-        const { finds } = answer;
-        setFinds(finds);
+        const { finds, rarity } = answer;
+        const card = rarity && finds[0]; // FISHUI-2: the fish stays a surprise until it's turned over
+        setFinds(card ? undefined : finds);
         // ACT-4: one message, whatever the go found.
         const opening = pickLine(finds.length > 0 ? activity.cheers : activity.misses, lastLine.current);
         lastLine.current = opening;
         const what = finds.length === 0 ? "" : finds.length === 1 ? activity.found(NAMES[finds[0]!.itemId]!, finds[0]!.quantity) : `You ${activity.skill === "fishing" ? "caught" : "found"} ${listed(finds)}!`;
-        setSaid({ line: `${opening} ${what}`.trim(), finds });
+        const line = `${opening} ${what}`.trim();
+        setCaught(card ? { id: ++casts.current, fish: card.itemId as ItemId, rarity, flipped: false, line } : null);
+        setSaid({ line, finds });
         if (finds.length > 0) {
           setItems((now) =>
             finds.reduce(
@@ -195,6 +216,7 @@ export default function ActivityScreen({
         setAuto(false);
         setRefused(answer.message);
         setSaid(null);
+        setCaught(null);
         onRefresh();
         void readBag();
       }
@@ -207,8 +229,15 @@ export default function ActivityScreen({
   // ACT-15: while Auto is on, the next go starts by itself, until something stops one.
   const next = useRef(go);
   next.current = go;
+  const flipNow = useRef(flip);
+  flipNow.current = flip;
   useEffect(() => {
     if (!auto || moving || hasTool === null) return;
+    if (caught && waiting) {
+      if (waitsForTap(caught.rarity)) return;
+      const timer = window.setTimeout(() => flipNow.current(), AUTO_FLIP_MS);
+      return () => window.clearTimeout(timer);
+    }
     if (blocked || tired) {
       setAuto(false);
       if (tired) outOfEnergy(tool.energyPerGo);
@@ -219,7 +248,7 @@ export default function ActivityScreen({
       void next.current();
     }, autoFirst.current ? 0 : prefersCalm() ? CALM_AUTO_GAP_MS : AUTO_GAP_MS);
     return () => window.clearTimeout(timer);
-  }, [auto, moving, hasTool, blocked, tired]);
+  }, [auto, moving, hasTool, blocked, tired, waiting]);
 
   // ACT-15: the find that leads to a boss stops Auto.
   const bossWaiting = !!furthest?.bossWaiting;
@@ -309,16 +338,16 @@ export default function ActivityScreen({
       <div className="flex gap-2" aria-label="Activity actions">
         <button
           type="button"
-          onClick={() => void go()}
-          disabled={disabled || auto}
+          onClick={() => (asks ? flip() : void go())}
+          disabled={!asks && (disabled || auto)}
           aria-describedby={blocked && !moving ? "act-blocked" : undefined}
           className={`flex min-h-16 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-peach-600 px-2 font-semibold text-white shadow-sm active:bg-peach-500 ${working ? "" : "disabled:bg-stone-300 disabled:text-stone-600"}`}
         >
           {/* ACT-1: the tool alone, at rest, and swinging while a go is under way. */}
           <img data-testid="swing" data-frame={frame + 1} src={animIcon(activity.frames[frame]!)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 [image-rendering:pixelated]" />
           <span className="flex min-w-0 flex-col">
-            <span className="text-lg leading-tight">{working ? activity.busy : activity.button}</span>
-            <span className="text-sm font-normal opacity-90">{tool.energyPerGo} energy{chance !== null && ` · ${chance}% chance`}</span>
+            <span className="text-lg leading-tight">{asks ? "See your catch" : working ? activity.busy : activity.button}</span>
+            <span className="text-sm font-normal opacity-90">{asks ? "Tap to turn it over" : `${tool.energyPerGo} energy${chance !== null ? ` · ${chance}% chance` : ""}`}</span>
           </span>
         </button>
         {/* ACT-15: a go after another until it's tapped again or can't. */}
@@ -340,9 +369,11 @@ export default function ActivityScreen({
       )}
 
       {/* ACT-4: one message a go, in a box of one height, so nothing under it moves. On a boss's stage, only the find that led there. */}
-      {(!boss || (said && !cleared)) && <div role="status" aria-live="polite" data-testid="latest-find" data-found={said ? said.finds.length > 0 : undefined} className={`flex h-24 flex-col items-center justify-center gap-1.5 rounded-xl px-2 text-center ${said?.finds.length ? "bg-orchard/15 ring-1 ring-orchard" : "bg-card ring-1 ring-bark/10"} ${moving ? "opacity-60" : ""}`}>
+      {(!boss || (said && !cleared)) && <div role="status" aria-live="polite" data-testid="latest-find" data-found={said ? said.finds.length > 0 : undefined} className={`flex ${activity.skill === "fishing" ? "h-36" : "h-24"} flex-col items-center justify-center gap-1.5 rounded-xl px-2 text-center ${said?.finds.length ? "bg-orchard/15 ring-1 ring-orchard" : "bg-card ring-1 ring-bark/10"} ${moving ? "opacity-60" : ""}`}>
         {refused ? (
           <p className="text-sm font-semibold text-bark/80">{refused}</p>
+        ) : caught ? (
+          <CatchCard key={caught.id} caught={caught} onFlip={flip} />
         ) : said ? (
           <>
             <p className={`line-clamp-2 font-semibold leading-snug ${said.finds.length ? "text-bark" : "text-bark/70"}`}>
@@ -368,7 +399,7 @@ export default function ActivityScreen({
         )}
       </div>}
 
-      {skill && stage && !boss && (
+      {skill && (stage || activity.skill === "fishing") && !boss && (
         <ChanceCard
           gather={activity.skill}
           level={skill.level}

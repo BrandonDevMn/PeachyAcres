@@ -12,7 +12,8 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/time.md](design/time.md) | TIME | The calendar and seasons, sleep, monthly blessings and the News Board |
 | [design/skills.md](design/skills.md) | SKILL | Six skills, XP per try, levels, success chances, where skills show |
 | [design/gathering.md](design/gathering.md) | GATHER | Fishing, mining, foraging: the seasonal places, a go's checks, rolls and finds |
-| [design/stages.md](design/stages.md) | STAGE | Stages for fishing, mining and foraging: catches, worlds, the season reset |
+| [design/fishing.md](design/fishing.md) | FISH | The pond: six rarities and their odds, the fish, one a catch, no stages |
+| [design/stages.md](design/stages.md) | STAGE | Stages for mining and foraging: catches, worlds, no going back |
 | [design/mine-bosses.md](design/mine-bosses.md) | BOSS | The mine's eight bosses: their stages, items, strength, and how they block the way |
 | [design/delving.md](design/delving.md) | DELVE | Mosslantern Depths: its levels, the monsters there and their health, starting a fight |
 | [design/town.md](design/town.md) | TOWN | Peachyville's order, the shops (who buys and gives what), selling, buying, their words |
@@ -46,6 +47,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/onboarding.md](ux/onboarding.md) | ONBOARD | The welcome, the setup steps |
 | [ux/bag-and-you.md](ux/bag-and-you.md) | BAG | The Bag grid, categories and item sheet; Profile's card |
 | [ux/action-screens.md](ux/action-screens.md) | ACT | The pond, tunnel and woodland screen: banner, button, finds, can't-act help |
+| [ux/fishing.md](ux/fishing.md) | FISHUI | The Fishing page: a catch as a glowing card to turn over, the odds, Auto |
 | [ux/delving.md](ux/delving.md) | DELVEUI | The Delving page: the dungeon, choosing a level, Delve |
 | [ux/town-screens.md](ux/town-screens.md) | TOWNUI | A shop's card, Buy and Sell, choosing how many |
 | [ux/farm.md](ux/farm.md) | FARMUI | The farm page, Plots, the field grid and slot sheets |

@@ -262,3 +262,56 @@ describe("CRAFTUI-6: the Kitchen", () => {
     expect(await screen.findByText("No kitchen yet.")).toBeInTheDocument();
   });
 });
+
+describe("CRAFTUI-7, COOK-2: which fish goes in Cooked Fish", () => {
+  const recipe = { itemId: "cooked-fish", needs: { coal: 1, trout: 1 }, energy: 1, swap: { item: "trout", for: ["trout", "puddle-perch"] } };
+  async function open(bag: Bag) {
+    calm(true);
+    const sent: unknown[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === "/api/v1/me/kitchen") return Response.json({ built: true, cost: {}, recipes: [recipe] });
+      if (url === "/api/v1/me/kitchen/crafts") {
+        const body = JSON.parse(String(init!.body)) as { with: string };
+        sent.push(body);
+        bag.coal! -= 1;
+        bag[body.with]! -= 1;
+        return Response.json({ itemId: "cooked-fish", items: listOf(bag), stats: { energy: { current: 9, max: 100 }, health: { current: 10, max: 10 } } });
+      }
+      return Response.json({ items: listOf(bag) });
+    }));
+    function Page() {
+      const [items, setItems] = useState<never[] | null>(null);
+      return <KitchenScreen items={items} energy={10} onItems={(i) => setItems(i as never[])} onStats={() => {}} onOffline={() => {}} onWalter={() => {}} />;
+    }
+    render(<Page />);
+    const list = await screen.findByRole("list", { name: "Recipes" });
+    return { sent, list, tap: () => userEvent.click(within(list).getByRole("button")) };
+  }
+
+  it("shows the one you have most of, and a tap picks the other", async () => {
+    const { sent, list, tap } = await open({ coal: 3, trout: 1, "puddle-perch": 4, "clover-carp": 9 });
+    expect(within(list).getByRole("img", { name: "1 Coal + 1 Puddle Perch + 1 energy = Cooked Fish" })).toBeInTheDocument();
+    await tap();
+    const choices = () => within(screen.getByRole("radiogroup", { name: "Which fish?" })).getAllByRole("radio").map((r) => `${r.textContent} ${r.getAttribute("aria-checked")}`);
+    expect(choices()).toEqual(["Puddle Perch ×4 true", "Trout ×1 false"]);
+    await userEvent.click(screen.getByRole("radio", { name: /Trout/ }));
+    expect(choices()).toEqual(["Puddle Perch ×4 false", "Trout ×1 true"]);
+    await userEvent.click(screen.getByRole("button", { name: "Cook · 1 energy" }));
+    expect(await screen.findByText("You made Cooked Fish!")).toBeInTheDocument();
+    // The Trout ran out: another takes a Perch.
+    await userEvent.click(screen.getByRole("button", { name: "Cook another" }));
+    await waitFor(() => expect(sent).toEqual([{ itemId: "cooked-fish", with: "trout" }, { itemId: "cooked-fish", with: "puddle-perch" }]));
+  });
+
+  it("one kind asks nothing", async () => {
+    const one = await open({ coal: 1, "puddle-perch": 1 });
+    expect(one.list).toHaveTextContent("Ready to cook");
+    await one.tap();
+    expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
+  });
+
+  it("none needs a Common fish, whatever else swims in the Bag", async () => {
+    const { list } = await open({ coal: 1, "clover-carp": 5, "bloom-bass": 5 });
+    expect(list).toHaveTextContent("Needs 1 more Common fish");
+  });
+});

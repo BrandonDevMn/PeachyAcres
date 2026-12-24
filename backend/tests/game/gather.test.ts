@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type Go, rollGo } from "../../src/game/gather";
 import { findDice } from "../../src/shared/chance";
+import { FISH_BY_RARITY } from "../../src/shared/fish";
 import { PONDS } from "../../src/shared/ponds";
 import { stageAt } from "../../src/shared/stages";
 import { bestTool } from "../../src/shared/tools";
@@ -61,8 +62,7 @@ describe("GATHER-5: a hit rolls every open die", () => {
     expect(findDice("mining", stageAt(81)).map((d) => d.percent)).toEqual([100, 33, 20, 14, 11, 9, 8, 7, 6, 5, 5]);
   });
 
-  it("fishing has only Trout; foraging has Oak Wood, and Honey 1 in 3 from 11", () => {
-    expect(ids({ ...mine(99), gather: "fishing" }, 100)).toEqual(["trout"]);
+  it("foraging has Oak Wood, and Honey 1 in 3 from 11", () => {
     const wood = (stage: number): Go => ({ ...mine(stage), gather: "foraging" });
     expect(ids(wood(10), 100)).toEqual(["oak-wood"]);
     expect(ids(wood(11), 100, 3)).toEqual(["oak-wood", "honey"]);
@@ -81,7 +81,7 @@ describe("GATHER-10: each die opens at its own stage", () => {
 
 describe("GATHER-12: the seasonal finds can't be found", () => {
   it("no die of any activity has one", () => {
-    const found = (["fishing", "mining", "foraging"] as const).flatMap((g) => findDice(g, stageAt(500)).map((d) => d.itemId as string));
+    const found = [...(["mining", "foraging"] as const).flatMap((g) => findDice(g, stageAt(500)).map((d) => d.itemId as string)), ...Object.values(FISH_BY_RARITY).flat()];
     for (const id of [...PONDS.map((p) => p.fish), ...TUNNELS.flatMap((t) => [t.uncut, t.jewel]), ...WOODLANDS.map((w) => w.discovery)]) expect(found).not.toContain(id);
   });
 });

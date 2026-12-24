@@ -149,16 +149,24 @@ describe("COMM-2, COMM-4, COMM-5: the week ends: medals by mail, then the next g
     expect((await view(week(1), a.cookie)).week).toMatchObject({ itemId: "stone", goal: 20, tier: 1, total: 0, afterMiss: false });
   });
 
-  it("three met weeks start loop 2: 30 Oak Wood, tier 2", async () => {
-    const a = await player({ "oak-wood": 50, stone: 20, trout: 20 });
+  it("two met weeks start loop 2: 30 Oak Wood, tier 2", async () => {
+    const a = await player({ "oak-wood": 50, stone: 20 });
     await give(week(0), a.cookie, 20);
     await give(week(1), a.cookie, 20);
-    await give(week(2), a.cookie, 20);
-    expect((await view(week(3), a.cookie)).week).toMatchObject({ itemId: "oak-wood", goal: 30, tier: 2 });
-    await give(week(3), a.cookie, 30);
-    await call(at(week(4)), "GET", "/api/v1/me/mail", a.cookie);
-    const letters = (await json(await call(at(week(4)), "GET", "/api/v1/me/mail", a.cookie))).letters as { itemId: string }[];
-    expect(letters.map((l) => l.itemId).sort()).toEqual(["gold-medal-1", "gold-medal-1", "gold-medal-1", "gold-medal-2"]);
+    expect((await view(week(2), a.cookie)).week).toMatchObject({ itemId: "oak-wood", goal: 30, tier: 2 });
+    await give(week(2), a.cookie, 30);
+    await call(at(week(3)), "GET", "/api/v1/me/mail", a.cookie);
+    const letters = (await json(await call(at(week(3)), "GET", "/api/v1/me/mail", a.cookie))).letters as { itemId: string }[];
+    expect(letters.map((l) => l.itemId).sort()).toEqual(["gold-medal-1", "gold-medal-1", "gold-medal-2"]);
+  });
+
+  it("COMM-1: a Trout week from before they stopped plays out, and the next loop follows it", async () => {
+    const a = await player({ trout: 20 });
+    await view(week(0), a.cookie);
+    await env.DB.prepare("update community_weeks set step = 2, item_id = 'trout'").run();
+    expect((await view(week(0), a.cookie)).week).toMatchObject({ itemId: "trout", goal: 20, tier: 1 });
+    await give(week(0), a.cookie, 20);
+    expect((await view(week(1), a.cookie)).week).toMatchObject({ itemId: "oak-wood", goal: 30, tier: 2, afterMiss: false });
   });
 
   it("missed: no medals, and the loop starts over at 20 Oak Wood with Bonnie's missed line", async () => {

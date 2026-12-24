@@ -9,11 +9,11 @@ every player gives items toward one shared target, and the top three givers get 
 
 ## The weekly goal
 
-- **COMM-1** Weeks run Monday 00:00 to Sunday 23:59:59 UTC. One goal per week, in a 3-week loop:
-  Oak Wood, then Stone, then Trout. Loop 1 asks for `balance.community.firstGoal` of each; every new
+- **COMM-1** Weeks run Monday 00:00 to Sunday 23:59:59 UTC. One goal per week, in a 2-week loop:
+  Oak Wood, then Stone. Loop 1 asks for `balance.community.firstGoal` of each; every new
   loop asks `loopGrowth` times more, rounded up (20, 30, 45, 68, 102 …). The medal tier is the loop.
 - **COMM-2** A missed goal (the week ends short) gives no medals and resets the loop to the start.
-  A week nobody played through counts as missed.
+  A week nobody played through counts as missed. A stored Trout week plays out as it is, and the next loop follows it.
 - **COMM-3** Giving: 1 to what you hold (at most `maxGift`) of exactly this week's item (not
   seasonal fish, jewels or finds); a character is needed; too few is 409 `not_enough`. Giving stays
   open all week, even past the goal, and everything given counts. It gives nothing back. It works

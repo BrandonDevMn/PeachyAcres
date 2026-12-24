@@ -244,6 +244,28 @@ a:active {
 }
 .find-glow { animation: find-glow 0.6s ease-out 1; }
 
+/* FISHUI-2, FISHUI-3: a catch's card: it pops up, glows in its rarity's color (--rarity, --glow), and turns over. */
+@keyframes catch-pop {
+  0% { transform: translateY(24px) scale(0.6); opacity: 0; }
+  70% { transform: translateY(-4px) scale(1.05); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes catch-glow {
+  0%, 100% { box-shadow: 0 0 calc(var(--glow) * 0.5) 0 var(--rarity); }
+  50% { box-shadow: 0 0 var(--glow) calc(var(--glow) * 0.3) var(--rarity); }
+}
+@keyframes catch-burst {
+  0% { box-shadow: 0 0 0 0 var(--rarity); }
+  100% { box-shadow: 0 0 calc(var(--glow) * 1.5) calc(var(--glow) * 1.2) transparent; }
+}
+.catch-card { perspective: 600px; }
+.catch-waiting { box-shadow: 0 0 var(--glow) 0 var(--rarity); animation: catch-pop 0.35s ease-out, catch-glow 1.4s 0.35s ease-in-out infinite; }
+.catch-flipped { animation: catch-burst 0.7s 0.2s ease-out both; }
+.catch-turn { transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.catch-flipped .catch-turn { transform: rotateY(180deg); }
+.catch-face { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.catch-front { transform: rotateY(180deg); }
+
 /* CASINO-17: the hen flapping while a deal is slow. */
 @keyframes hen-wing {
   0%, 49.9% { opacity: 1; }
@@ -355,8 +377,13 @@ a:active {
   .toast-in {
     animation: toast-fade 2s linear both;
   }
-  .find-glow {
+  .find-glow,
+  .catch-waiting,
+  .catch-flipped {
     animation: none;
+  }
+  .catch-turn {
+    transition: none;
   }
   .star,
   .zzz {

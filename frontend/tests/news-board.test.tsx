@@ -201,6 +201,6 @@ describe("LIB-2, LIB-3: the Jobs and hearts book", () => {
   it("comes after the town goal, with the real numbers", () => {
     const ids = BOOKS.map((b) => b.id);
     expect(ids[ids.indexOf("jobs") - 1]).toBe("community");
-    expect(BOOKS.find((b) => b.id === "jobs")!.sections.flatMap((s) => s.lines).join(" ")).toContain("pays 10% more than a shop does: 22 Peachies for wood, 55 Peachies for Trout and 22 Peachies for Stone");
+    expect(BOOKS.find((b) => b.id === "jobs")!.sections.flatMap((s) => s.lines).join(" ")).toContain("pays 10% more than a shop does: 22 Peachies for wood and 22 Peachies for Stone");
   });
 });
