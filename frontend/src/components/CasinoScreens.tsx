@@ -8,6 +8,7 @@ import { LOLA, PLAY_ENERGY, PLAY_GOLD, pick } from "../casino";
 import { withEnergy } from "../energy";
 import { itemIcon, menuIcon } from "../icons";
 import type { Page } from "../menus";
+import { calm } from "../motion";
 import { RANK_NAME, SUIT, SUIT_NAME } from "./cards";
 import MenuItemRow from "./MenuItemRow";
 import type { Toast } from "./Toasts";
@@ -16,7 +17,6 @@ import TownPage from "./TownPage";
 // Lola Stakes's casino, docs/design/casino.md: her page, Slots and Blackjack. The server
 // rolls, deals and pays; these screens show it in Lola's words.
 
-const calm = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
 /** How long the reels spin before they stop (a short pause with Reduce Motion). */
 export const SPIN_MS = 700;

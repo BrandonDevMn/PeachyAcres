@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-24 (after change 159). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-24 (after change 157). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -183,12 +183,15 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   screenshots. The user chose asking the starting life (10, 20, 30 or 40; 20 for two and 40 for four already chosen) and Exit with Reset in the middle;
   the panel colors are Claude's pick. Phone only, no server change.
 - Change 159 shipped: the d2 says "Heads (1)" or "Tails (2)" (MISC-31). Phone only, no server change.
+- Change 157 shipped: a Reduce motion switch in Settings, on and grayed out while the phone's own is on (MISC-29, MISC-30, `src/motion.ts`). The user kept that it
+  also makes goes and the night faster. Phone only, no server change.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
+- **From change 157**: screenshots of Settings with the iPhone's Reduce Motion on and off (iOS Settings, Accessibility, Motion).
 - **From change 156**: screenshots of the Life Counter, and of both tables. On the phone only (MISC-28): two players tapping at once both count, a quick
   double tap doesn't zoom, and nothing sits under the clock.
 - **From changes 154 and 155**: screenshots of a Solitaire game some moves in, and of the offline page. On the phone only: dragging cards still

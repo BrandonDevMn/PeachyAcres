@@ -103,6 +103,6 @@ describe("ACT-15: Auto", () => {
     expect(cast.mock.calls.length).toBeGreaterThan(20);
     expect(cast.mock.calls.length).toBeLessThan(60);
     const css = readFileSync(path.join(import.meta.dirname, "../src/index.css"), "utf8");
-    expect(css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"))).toMatch(/\.auto-turn,[^}]*animation: none;/);
+    expect(css.slice(css.indexOf("html.calm {"))).toMatch(/\.auto-turn,[^}]*animation: none;/);
   });
 });

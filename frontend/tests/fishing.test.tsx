@@ -289,7 +289,7 @@ describe("ITEM-1: the trout in the inventory", () => {
 describe("DS-12: Reduce Motion", () => {
   it("no ripple and no tumble; the result comes after a short pause", async () => {
     const css = readFileSync(path.join(import.meta.dirname, "../src/index.css"), "utf8");
-    const calm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+    const calm = css.slice(css.indexOf("html.calm {"));
     expect(calm).toMatch(/\.pond-ripple\s*{\s*animation: none;/);
     expect(CALM_MS).toBeLessThan(MOTION_MS);
     reduceMotion(true);

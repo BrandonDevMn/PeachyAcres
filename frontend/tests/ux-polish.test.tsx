@@ -259,7 +259,7 @@ describe("DS-8, DS-12: tap feedback and Reduce Motion", () => {
   });
 
   it("Reduce Motion turns slides into short fades and drops the press shrink", () => {
-    const block = /@media \(prefers-reduced-motion: reduce\) \{([\s\S]*)\}\s*$/.exec(css)?.[1] ?? "";
+    const block = /html\.calm \{([\s\S]*)\}\s*$/.exec(css)?.[1] ?? "";
     expect(block).toMatch(/\.screen-push,\s*\.screen-pop,\s*\.screen-step,\s*\.sheet-panel \{\s*animation: peachy-fade-in 0\.15s/);
     expect(block).toMatch(/\.launcher-fade \{\s*transition-duration: 0\.1s;/); // SHELL-14: The Crossroads just appears
     expect(block).toMatch(/transform: none;/);

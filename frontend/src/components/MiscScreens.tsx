@@ -1,6 +1,7 @@
 import { balance } from "@shared/balance";
 import { useEffect, useState } from "react";
 import { PARCHMENT_PICTURE, diePicture } from "../icons";
+import { calm } from "../motion";
 import { readPhone, writePhone } from "../phoneStore";
 import { randomBelow } from "../random";
 import { playSound } from "../sound";
@@ -14,7 +15,6 @@ export const LIFE_KEY = "peachy-life";
 
 /** How long a die tumbles (MISC-19). Claude's pick; the sound lands with it (make-sounds.py). */
 export const ROLL_MS = 500;
-const calm = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** MISC-31: the d2 is a coin, so its result says the side too. */
 const COIN = ["Heads (1)", "Tails (2)"];

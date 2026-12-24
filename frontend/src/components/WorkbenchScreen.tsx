@@ -8,6 +8,7 @@ import { withEnergy } from "../energy";
 import { itemIcon, menuIcon } from "../icons";
 import { gainText, toolLine } from "../itemInfo";
 import { known, remember } from "../known";
+import { calm } from "../motion";
 import Equation from "./Equation";
 import Sheet from "./Sheet";
 import type { Toast } from "./Toasts";
@@ -31,7 +32,6 @@ const KITCHEN: Place = { id: "kitchen", loading: "Warming up the stove…", none
 /** CRAFTUI-4: the hop, the knocks and the pop (index.css, craft-*). */
 export const CRAFT_MS = 1500;
 
-const calm = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const primary = "min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
 const secondary = "min-h-11 min-w-11 w-full rounded-xl px-3 font-semibold text-peach-600 ring-2 ring-peach-600";
 

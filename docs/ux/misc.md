@@ -73,6 +73,16 @@ Code: `frontend/src/awake.ts`
 - **MISC-11** (device) An iPhone left alone with the game open stays lit past its Auto-Lock time, also after going to the Home Screen
   and back, and locks as usual with the switch off.
 
+## Reduce motion
+
+Code: `frontend/src/motion.ts`, `src/switches.ts`, `html.calm` in `index.css`
+
+- **MISC-29** Settings has a switch, "Reduce motion": "Less movement: short fades instead of slides." It's off until switched on, works at
+  once, and is kept on the phone for every farmer on it.
+  *Note:* it also shortens goes and the night (DS-12), so anyone can use it to go faster: the user's choice (2026-12-24).
+- **MISC-30** While the phone's own Reduce Motion is on, the switch is on, grayed out and can't be tapped, with "Your phone has this on." It
+  follows the phone at once. When the phone's is off again, the switch goes back to what the player chose.
+
 ## Sounds and music
 
 Code: `frontend/src/sound.ts`, `src/switches.ts` · Files: `public/sounds/`, made by `scripts/make-sounds.py`

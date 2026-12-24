@@ -64,7 +64,7 @@ describe("ACT-1, DS-9: the tool swings in the button", () => {
 describe("ACT-4: what a go found", () => {
   it("the glow is off with Reduce Motion", () => {
     const css = readFileSync(path.resolve(import.meta.dirname, "../src/index.css"), "utf8");
-    const calm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+    const calm = css.slice(css.indexOf("html.calm {"));
     expect(css).toMatch(/\.find-glow \{ animation: find-glow 0\.6s ease-out 1; \}/);
     expect(calm).toMatch(/\.find-glow,[^}]*animation: none;/);
   });
@@ -348,7 +348,7 @@ describe("DS-11, DS-12: toasts", () => {
 
   it("rise in, or only fade with Reduce Motion", () => {
     const css = readFileSync(path.resolve(import.meta.dirname, "../src/index.css"), "utf8");
-    const calm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+    const calm = css.slice(css.indexOf("html.calm {"));
     expect(css).toMatch(/\.toast-in \{ animation: toast-rise 2s/);
     expect(calm).toMatch(/\.toast-in \{\s*animation: toast-fade 2s/);
   });

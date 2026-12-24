@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { addFish, getAquarium, getInventory, removeFish } from "../api";
 import { AQUARIUM_PICTURES, itemIcon } from "../icons";
 import { known, remember } from "../known";
+import { calm } from "../motion";
 import { FISH_SIZE, type Swimmer, drawn, resting, startSwimming, swim, waterIn } from "../swim";
 import FullScreen, { FullScreenButton } from "./FullScreen";
 import Inventory from "./Inventory";
@@ -15,7 +16,6 @@ import type { Toast } from "./Toasts";
 // The aquarium, docs/ux/aquarium.md (AQUAUI): two buttons, and the tank with the player's fish swimming in it.
 // The server says which fish are in it (docs/design/aquarium.md); where they swim is only here.
 
-const calm = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const primary = "min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
 const secondary = "min-h-11 min-w-11 w-full rounded-xl px-3 font-semibold text-peach-600 ring-2 ring-peach-600 disabled:text-stone-600 disabled:ring-stone-300";
 /** AQUAUI-2: the two buttons over the tank. */

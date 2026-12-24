@@ -3,12 +3,12 @@ import { type CSSProperties, useEffect, useState } from "react";
 import { getBonfire } from "../api";
 import { BONFIRE_PICTURES } from "../icons";
 import { known, remember } from "../known";
+import { calm } from "../motion";
 import FullScreen, { FullScreenButton } from "./FullScreen";
 
 // The bonfire, docs/ux/bonfire.md (FIREUI): a fire to watch, and nothing else. The server only says whether there is one
 // (docs/design/bonfire.md).
 
-const calm = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Each painting's shape, and where its logs are: the fire's middle, foot and width, in percent of the picture. */
 const PLACES = {

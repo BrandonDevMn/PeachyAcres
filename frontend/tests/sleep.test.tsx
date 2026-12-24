@@ -151,7 +151,7 @@ describe("GATHER-1: a new month, the same pond", () => {
 describe("SLEEPUI-2: Reduce Motion", () => {
   it("no twinkle or float, and a shorter night", async () => {
     const css = readFileSync(path.join(import.meta.dirname, "../src/index.css"), "utf8");
-    const calm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+    const calm = css.slice(css.indexOf("html.calm {"));
     expect(calm).toMatch(/\.star,\s*\.zzz\s*{\s*animation: none;/);
     expect(CALM_NIGHT_MS).toBeLessThan(NIGHT_MS);
     reduceMotion(true);

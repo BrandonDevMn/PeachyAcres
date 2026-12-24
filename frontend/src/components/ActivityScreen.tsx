@@ -2,6 +2,7 @@ import { chanceOf, findBonus, harderBy } from "@shared/chance";
 import { useEffect, useRef, useState } from "react";
 import { ITEMS, type InventoryItem, type ItemId } from "@shared/items";
 import { pickOne, toolInfo, toolsOf } from "@shared/tools";
+import { calm } from "../motion";
 import { inUse, ownsAny, useMyTools } from "../myTools";
 import AutoArrows from "./AutoArrows";
 import CatchCard, { type Catch } from "./CatchCard";
@@ -35,8 +36,6 @@ export const CALM_AUTO_GAP_MS = 1200;
 export const AUTO_FLIP_MS = 700;
 const NAMES: Record<string, string> = Object.fromEntries(ITEMS.map((i) => [i.id, i.name]));
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
-const prefersCalm = () =>
-  typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const arrow = "flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl bg-peach-100 text-2xl font-bold text-peach-600 active:opacity-70 disabled:opacity-40";
 
@@ -126,7 +125,7 @@ export default function ActivityScreen({
   }, [items]);
 
   useEffect(() => {
-    if (prefersCalm() || !moving) {
+    if (calm() || !moving) {
       setFrame(0);
       return;
     }
@@ -183,7 +182,7 @@ export default function ActivityScreen({
     setRefused(null);
     setCaught((now) => now && { ...now, flipped: true });
     try {
-      const [answer] = await Promise.all([activity.act(cleared ? { world: stage.world, stage: stage.stage } : undefined), wait(prefersCalm() ? CALM_MS : MOTION_MS)]);
+      const [answer] = await Promise.all([activity.act(cleared ? { world: stage.world, stage: stage.stage } : undefined), wait(calm() ? CALM_MS : MOTION_MS)]);
       if (!alive.current) return;
       if (answer.kind === "done") {
         onStats(answer.stats);
@@ -248,7 +247,7 @@ export default function ActivityScreen({
     const timer = window.setTimeout(() => {
       autoFirst.current = false;
       void next.current();
-    }, autoFirst.current ? 0 : prefersCalm() ? CALM_AUTO_GAP_MS : AUTO_GAP_MS);
+    }, autoFirst.current ? 0 : calm() ? CALM_AUTO_GAP_MS : AUTO_GAP_MS);
     return () => window.clearTimeout(timer);
   }, [auto, moving, hasTool, blocked, tired, waiting]);
 

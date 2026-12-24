@@ -169,7 +169,7 @@ describe("FISHUI-1, FISHUI-6: the chance card", () => {
 describe("FISHUI-7: Reduce Motion", () => {
   it("no glow pulse, no pop and no turning", () => {
     const css = readFileSync(path.join(import.meta.dirname, "../src/index.css"), "utf8");
-    const calm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+    const calm = css.slice(css.indexOf("html.calm {"));
     expect(calm).toMatch(/\.catch-waiting,\s*\.catch-flipped \{\s*animation: none;/);
     expect(calm).toMatch(/\.catch-turn \{\s*transition: none;/);
   });

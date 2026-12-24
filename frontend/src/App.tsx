@@ -16,6 +16,7 @@ import { stageName, stageNumber } from "@shared/stages";
 import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
 import { APP_ICON, BACK_TO, PAGES, barnMenu, coopMenu, farmMenu, plotMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
+import { calm } from "./motion";
 import { POND } from "@shared/ponds";
 import { itemIcon, FARM_BANNERS, TOWN_BANNERS, characterIcon, enemyIcon, farmIcon, fieldIcon, menuIcon } from "./icons";
 import { forgetKnown, known, remember } from "./known";
@@ -534,11 +535,10 @@ function Game() {
   const wake = useRef<(() => void) | null>(null);
   const goToSleep = async () => {
     setAsleep(true);
-    const calm = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     try {
       const night = new Promise<void>((r) => {
         wake.current = r;
-        window.setTimeout(r, calm ? CALM_NIGHT_MS : NIGHT_MS);
+        window.setTimeout(r, calm() ? CALM_NIGHT_MS : NIGHT_MS);
       });
       const [woke] = await Promise.all([sleep(), night]);
       setPlayer((p) => (p ? { ...p, stats: woke.stats, date: woke.date } : p));

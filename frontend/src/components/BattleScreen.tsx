@@ -15,6 +15,7 @@ import Inventory from "./Inventory";
 import Sheet, { sheetBody } from "./Sheet";
 import AutoArrows from "./AutoArrows";
 import ToolCard, { NO_ARMOR } from "./ToolCard";
+import { calm } from "../motion";
 import { playSound } from "../sound";
 import { inUse, ownsAny, useMyTools } from "../myTools";
 
@@ -59,8 +60,6 @@ export function eventText(event: BattleEvent, id: Enemy, sword = "Sword"): strin
   }
 }
 
-const prefersCalm = () =>
-  typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function HealthBar({ label, current, max }: { label: string; current: number; max: number }) {
   return (
@@ -164,7 +163,7 @@ export default function BattleScreen({
         say(result.events.map((e) => eventText(e, battle.enemy, swung)));
         setBattle(result.battle);
         // The enemy flinches or lunges, only after the server answered (rule 5).
-        if (!prefersCalm() && result.battle.status === "active") {
+        if (!calm() && result.battle.status === "active") {
           setPose(result.events.some((e) => e.type === "enemy_hit") ? 2 : 3);
           window.setTimeout(() => setPose(1), POSE_MS);
         }

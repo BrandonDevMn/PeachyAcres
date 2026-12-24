@@ -8,6 +8,7 @@ import { landHayThere, startHayThere } from "../api";
 import { type Flight, BALE, GROUND, HEIGHT, HEN, STEP, WIDTH, flap, ready, step, tumble } from "../hayThere";
 import { withEnergy } from "../energy";
 import { GAME_PICTURES, iconSrc, itemIcon } from "../icons";
+import { calm } from "../motion";
 import { readPhone, writePhone } from "../phoneStore";
 import { randomBelow } from "../random";
 import type { Toast } from "./Toasts";
@@ -29,7 +30,6 @@ interface Landing {
 export const landingKey = (farmer: string) => `peachy-hay:${farmer.toLowerCase()}`;
 
 const random = () => randomBelow(1_000_000) / 1_000_000;
-const calm = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const pictures = new Map<string, HTMLImageElement>();
 function picture(src: string): HTMLImageElement | null {

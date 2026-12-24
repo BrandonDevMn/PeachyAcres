@@ -1,5 +1,6 @@
 import { type CSSProperties, type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { GAME_PICTURES, SOLITAIRE_PICTURES } from "../icons";
+import { calm } from "../motion";
 import { randomBelow } from "../random";
 import { type CardNo, type From, type Game, type Move, type Table, type To, cardOf, isAllUp, isWon, nextUp, play, saveGame, savedGame, suitOf, tableOf, taken } from "../solitaire";
 import { findDeck, findWay } from "../solitaireDeal";
@@ -64,7 +65,6 @@ export const SLIDE_BACK_MS = 180;
 
 /** SOLI-14: between two cards going up by themselves. */
 export const FINISH_STEP_MS = 70;
-const prefersCalm = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** A deal longer than this shows the hen (SOLI-13), who then stays long enough to be seen. */
 export const SLOW_DEAL_MS = 400;
@@ -165,12 +165,12 @@ export default function SolitaireScreen({ farmer }: { farmer: string }) {
           const step = nextUp(t);
           for (const m of step) t = play(t, m)!;
           moves.push(...step);
-        } while (prefersCalm() && isAllUp(t));
+        } while (calm() && isAllUp(t));
         setPicked(null);
         setLine(null);
         keep({ ...game, moves: [...game.moves, ...moves] });
       },
-      prefersCalm() ? 0 : FINISH_STEP_MS,
+      calm() ? 0 : FINISH_STEP_MS,
     );
     return () => window.clearTimeout(timer);
   }, [game, table, finishing]);
