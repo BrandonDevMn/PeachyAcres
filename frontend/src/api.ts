@@ -26,7 +26,8 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  SaleResponse, ForageRequest, ForageResponse, DelvingResponse, DelveFightRequest, DelveFightResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, HayStartResponse, HayLandingRequest, HayLandingResponse, SolitaireStartResponse, SolitaireWinRequest, SolitaireWinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageAt, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView, WorkbenchResponse, WorkbenchBuildResponse, CraftRequest, CraftResponse, MealResponse, SmeltersResponse, SmelterBuildResponse, SmelterLoadRequest, SmelterTakeRequest, SmelterWorkResponse, CreameriesResponse, CreameryBuildResponse, CreameryLoadRequest, CreameryTakeRequest, CreameryWorkResponse } from "@shared/types";
+  SaleResponse, ForageRequest, ForageResponse, DelvingResponse, DelveFightRequest, DelveFightResponse, BossFightRequest, BossFightResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, HayStartResponse, HayLandingRequest, HayLandingResponse, SolitaireStartResponse, SolitaireWinRequest, SolitaireWinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageAt, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView, WorkbenchResponse, WorkbenchBuildResponse, CraftRequest, CraftResponse, MealResponse, SmeltersResponse, SmelterBuildResponse, SmelterLoadRequest, SmelterTakeRequest, SmelterWorkResponse, CreameriesResponse, CreameryBuildResponse, CreameryLoadRequest, CreameryTakeRequest, CreameryWorkResponse } from "@shared/types";
+import type { BossId } from "@shared/bosses";
 import { BUILD_HEADER } from "@shared/types";
 import { outOfEnergy } from "./energy";
 import type { Merchant } from "./merchants";
@@ -540,6 +541,9 @@ export async function getDelving(): Promise<DelvingResponse> {
 }
 /** A fight at a level already reached, or at the deepest. */
 export const startDelve = (level?: number) => livestock<DelveFightResponse>("/me/delving/fights", { level } satisfies DelveFightRequest, "Delving");
+
+/** docs/design/mine-bosses.md. */
+export const startBossFight = (boss: BossId) => livestock<BossFightResponse>("/me/mining/bosses/fights", { boss } satisfies BossFightRequest, "The fight");
 
 // Battles, docs/design/combat.md.
 

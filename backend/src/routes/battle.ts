@@ -1,4 +1,7 @@
 import { balance } from "../shared/balance";
+import { bossOf } from "../shared/bosses";
+import { stageGain, stageView } from "../game/stages";
+import { stageNow } from "./stages";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
@@ -18,7 +21,7 @@ import { pickOne } from "../shared/tools";
 import { type HeldTool, breakIfSpent, hasUses, toolInUse, toolsAfter, wear } from "./tools";
 
 // Battles, docs/design/combat.md. The turn route is mounted at /api/v1/me/battle; the gathers
-// (fishing, mining, foraging) call battleCheck() below. Delving starts them (routes/delving.ts, COMBAT-1).
+// (fishing, mining, foraging) call battleCheck() below. Delving and the mine's bosses start them (routes/fights.ts, COMBAT-1).
 
 interface BattleRow {
   id: string;
@@ -146,7 +149,18 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
     // DELVE-2: a win at the deepest level opens the next. Reached levels only grow, so the read can't be ahead of the write.
     const won = result.status === "won" && row.level !== null;
     const cleared = won ? ((await c.env.DB.prepare("select cleared from delves where farm_id = ?").bind(farmId).first<{ cleared: number }>())?.cleared ?? 0) : 0;
-    const answer = { battle, events: result.events, ...(won && row.level! > cleared ? { opened: row.level! + 1 } : {}) };
+    // BOSS-3: a win over the boss in the way opens the mine's next stage; one fought again opens nothing.
+    const boss = result.status === "won" ? bossOf(row.enemy) : null;
+    const bossStage = boss && balance.bosses[boss.id].stage;
+    const mineAt = bossStage === null ? null : await stageNow(c, farmId, "mining");
+    const inTheWay = mineAt !== null && stageView("mining", mineAt.catches, mineAt.cleared).bossWaiting === true && mineAt.catches === bossStage! * balance.stages.catchesPerStage;
+    const answer = {
+      battle,
+      events: result.events,
+      ...(won && row.level! > cleared ? { opened: row.level! + 1 } : {}),
+      // movedUp is for a catch, whose toast says so; here the end card does (BATTLEUI-5).
+      ...(inTheWay ? { opened: bossStage! + 1, stage: { ...stageGain("mining", mineAt.catches, bossStage!), movedUp: false } } : {}),
+    };
     const drop = result.events.find((e): e is Extract<BattleEvent, { type: "won" }> => e.type === "won")?.drop;
 
     // Rule 3: the whole turn in one batch. The first statement only moves the battle on from the
@@ -174,6 +188,11 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
     if (won) {
       statements.push(
         c.env.DB.prepare(`insert into delves (farm_id, cleared) select ?, ? where ${mine} on conflict (farm_id) do update set cleared = max(cleared, excluded.cleared)`).bind(farmId, row.level, row.id, requestId),
+      );
+    }
+    if (bossStage !== null) {
+      statements.push(
+        c.env.DB.prepare(`insert into mine_bosses (farm_id, cleared) select ?, ? where ${mine} on conflict (farm_id) do update set cleared = max(cleared, excluded.cleared)`).bind(farmId, bossStage, row.id, requestId),
       );
     }
     const thisTurn = "exists (select 1 from battles where id = ?2 and last_request_id = ?3)";

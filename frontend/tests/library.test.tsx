@@ -62,7 +62,7 @@ describe("LIB-1, LIB-2: Shelf Help", () => {
 describe("LIB-3: the real numbers", () => {
   it("the ones worked out from dice", () => {
     expect(text("gathering")).toContain("find something 55% of the time");
-    for (const line of ["Coal: 50% of the time, from stage 05.", "Copper Ore: 33% of the time, from stage 11.", "Necronium Ore: 9% of the time, from stage 81.", "Honey: 50% of the time, from stage 11."]) expect(text("gathering")).toContain(line);
+    for (const line of ["Coal: 33% of the time, from stage 05.", "Copper Ore: 20% of the time, from stage 11.", "Necronium Ore: 5% of the time, from stage 81.", "Honey: 33% of the time, from stage 11."]) expect(text("gathering")).toContain(line);
     expect(text("gathering")).toContain("10 energy with a Wooden tool, down to 1 with a Necronium one");
     expect(text("creamery")).toContain("Honey turns up when you forage, from stage 11.");
     expect(text("monsters")).toContain("6 health on stage 01 and 1 more each stage. Every 5th stage holds a stronger one, with 2 times the health: 20 on stage 05, 30 on 10.");
@@ -119,7 +119,7 @@ describe("LIB-4: every item", () => {
     expect(names()).toEqual(["Diamond Pickaxe"]);
     await userEvent.clear(box);
     await userEvent.type(box, "marnie at");
-    expect(names()).toEqual(["Bone", "Serpent Scale", "Tuft of Fur"]);
+    expect(names()).toEqual(["Bone", "Serpent Scale", "Tuft of Fur", "Shed Snakeskin", "Iron Heart", "Ember Scale", "Diamond Monocle", "Cracked Helm", "Velvet Cape", "Spiked Shell", "Cursed Crown"]);
     await userEvent.type(box, "zzz");
     expect(screen.getByRole("status")).toHaveTextContent("Nothing by that name.");
   });

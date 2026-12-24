@@ -9,5 +9,6 @@ const { catchesPerStage } = balance.stages;
 /** ACT-12: the stage being played: the number picked with back and forward, else the furthest. A cleared one has all its catches. */
 export function playedStage(furthest: StageView, pick: number | undefined): StageView {
   if (!pick || pick >= stageNumber(furthest)) return furthest;
-  return { ...furthest, ...stageAt(pick), catches: catchesPerStage, needed: catchesPerStage };
+  const { bossWaiting: _bossWaiting, ...view } = furthest;
+  return { ...view, ...stageAt(pick), catches: catchesPerStage, needed: catchesPerStage };
 }

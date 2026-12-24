@@ -6,7 +6,8 @@ Rule prefix: `GATHER` · Numbers: `balance.gathering`, `balance.skills` (success
 `shared/tunnels.ts`, `shared/woodlands.ts` · Screens: [ux/action-screens.md](../ux/action-screens.md)
 
 Three activities that work the same way: go to the pond, the tunnel or the woodland, spend energy, roll for a
-find. Later stages (STAGE) of the mine and the woods have more to find.
+find. Later stages (STAGE) of the mine and the woods have more to find,
+and the mine has bosses ([mine-bosses.md](mine-bosses.md)).
 
 ## Places
 
@@ -30,7 +31,8 @@ find. Later stages (STAGE) of the mine and the woods have more to find.
 - **GATHER-4** A d100 at or above the skill's success roll (SKILL-4, with this month's
   blessing, less STAGE-6) finds something. Below it nothing is found, and nothing else happens.
 - **GATHER-5** On a hit, every resource die open at the stage being played (GATHER-10) is rolled once. A die's
-  highest number finds its item, so one hit can bring several. The nth find's die has n sides, so the first is found every time.
+  highest number finds its item, so one hit can bring several. Each find's die has two more
+  sides than the one before it, starting from 1, so the first is found every time.
 
   | Activity | Dice, in order (`balance.gathering.dice`: the stage each opens at and its sides) |
   | -------- | ----------------------------------------- |

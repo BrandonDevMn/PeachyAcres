@@ -3,17 +3,19 @@ import type { Food } from "../shared/food";
 import type { ItemId } from "../shared/items";
 import type { BattleEvent, BattleStatus, EnemyId } from "../shared/types";
 import { balance } from "../shared/balance";
+import { BOSSES, type BossId } from "../shared/bosses";
 import { MONSTER_MOVES, type MoveId, hitChance, monsterStats } from "../shared/combat";
 
 const C = balance.combat;
 
 // Battles, docs/design/combat.md. Pure: no I/O. The numbers are balance.combat.
 
-/** The three enemies, and what each drops on a win. */
+/** Every enemy, and what each drops on a win: Delving's three, and the mine's bosses. */
 export const ENEMIES = {
   rattlebones: { name: "Rattlebones", drop: "bone" },
   "pond-serpent": { name: "Pond Serpent", drop: "serpent-scale" },
   sasquatch: { name: "Sasquatch", drop: "tuft-of-fur" },
+  ...(Object.fromEntries(BOSSES.map(({ id, name, drop }) => [id, { name, drop }])) as Record<BossId, { name: string; drop: ItemId }>),
 } as const satisfies Record<EnemyId, { name: string; drop: ItemId }>;
 
 /** A weapon or a move (COMBAT-13, COMBAT-14). */

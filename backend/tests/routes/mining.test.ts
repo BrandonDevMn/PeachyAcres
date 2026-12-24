@@ -66,10 +66,11 @@ describe("GATHER-6: a swing takes its energy and adds the find", () => {
   });
 
   it("GATHER-10: at 81 one hit can find everything, saved together as one catch; back at 01 only Stone", async () => {
-    const app = rolling(100, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 100, 20);
+    const app = rolling(100, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 100, 20);
     const { cookie, farmId } = await miner(app);
     const every = ["stone", "coal", "copper-ore", "sand", "iron-ore", "gold-ore", "uncut-diamond", "darksteel-ore", "mythreal-ore", "adamantine-ore", "necronium-ore"];
     await env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, 'mining', 0, 800)").bind(farmId).run();
+    await env.DB.prepare("insert into mine_bosses (farm_id, cleared) values (?, 80)").bind(farmId).run(); // docs/design/mine-bosses.md
     const all = (await (await call(app, "POST", SWINGS, cookie, SWING)).json()) as { find: unknown; finds: { itemId: string }[]; stage: unknown };
     expect(all.finds.map((f) => f.itemId)).toEqual(every);
     expect(all.find).toEqual({ itemId: "stone", quantity: 1 });

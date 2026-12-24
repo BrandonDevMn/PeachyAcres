@@ -35,7 +35,7 @@ your first tools. Prices live only on the server.
   | Rocky Rhodes | Buys stone and jewels | `rocky`: stone, coal, ores, uncut jewels and Diamonds | Wooden Pickaxe (starter); an Iron one |
   | Petunia Potts | Sells seeds, buys crops | `petunia`: crops | Wooden Watering can (starter); an Iron one; the seeds that can be planted this season at `seedPrice` (none in Winter) |
   | Walter Wall | Builds barns, buys wood | `walter`: wood, discoveries | Wooden Axe (starter); an Iron one; builds the workbench (CRAFT), the kitchen (COOK), smelters (SMELT), creameries (CREAM), barns, coops (ANIMAL) and kennels (DOG) |
-  | Marnie Trinkett | Buys battle keepsakes | `marnie`: drops | Wooden Sword (starter); an Iron one |
+  | Marnie Trinkett | Buys battle keepsakes | `marnie`: monsters' and bosses' drops | Wooden Sword (starter); an Iron one |
   | Daisy Grazer | Animals (ANIMAL) | `daisy`: milk, eggs, Mayonnaise, Cheese | Wooden Milk pail (starter); an Iron one; feed at `feedPrice`; cows and chickens (ANIMAL) |
 
   Nobody buys tools, seeds, feed, Sand, ingots, food or cut jewels (GATHER-11).

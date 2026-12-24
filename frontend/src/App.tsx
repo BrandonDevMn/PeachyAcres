@@ -24,6 +24,7 @@ import { shareGame } from "./share";
 import ActivityScreen from "./components/ActivityScreen";
 import BattleScreen, { ENEMY_NAMES } from "./components/BattleScreen";
 import DelvingScreen from "./components/DelvingScreen";
+import { bossOf } from "@shared/bosses";
 import { DUNGEON } from "@shared/delving";
 import MerchantScreen, { forgetShops } from "./components/MerchantScreen";
 import { NewsBoardScreen } from "./components/NewsBoardScreen";
@@ -512,12 +513,12 @@ function Game() {
 
   /** docs/design/combat.md: where Continue goes. Losing sends you home to sleep. */
   /** BATTLEUI-1: where the fight is. Older battles were in the gathering places. */
-  const battlePlace = (b: Battle) => (b.placeId === DUNGEON.id ? DUNGEON : b.enemy === "rattlebones" ? TUNNEL : b.enemy === "pond-serpent" ? POND : WOODLAND).name;
+  const battlePlace = (b: Battle) => (b.placeId === DUNGEON.id ? DUNGEON : bossOf(b.enemy) || b.enemy === "rattlebones" ? TUNNEL : b.enemy === "pond-serpent" ? POND : WOODLAND).name;
   const afterBattle = (b: Battle) => {
     endBattle();
     if (b.status === "lost") openSleep();
     else if (b.placeId === DUNGEON.id) go("delving");
-    else go(b.enemy === "rattlebones" ? "tunnel" : b.enemy === "pond-serpent" ? "pond" : "woodland");
+    else go(bossOf(b.enemy) || b.enemy === "rattlebones" ? "tunnel" : b.enemy === "pond-serpent" ? "pond" : "woodland");
   };
 
   // After "Delete this farmer" (ACCOUNT-14): forget them, then ask who's playing, or start from the top later.
@@ -607,9 +608,9 @@ function Game() {
   ];
 
   const sections = launcherSections();
-  /** SHELL-4: the tile of the page they're on; a page without one has its parent's, and a battle Delving's. */
+  /** SHELL-4: the tile of the page they're on; a page without one has its parent's, and a battle Delving's, or the mine's for a boss. */
   const tileFor = (at: Page): LauncherTile | undefined => {
-    const up = at === "battle" ? "delving" : PAGES[at].parent;
+    const up = at === "battle" ? (bossOf(battle?.enemy) ? "tunnel" : "delving") : PAGES[at].parent;
     return sections.flatMap((x) => x.tiles).find((t) => t.id === (TILE_OF[at] ?? at)) ?? (up && tileFor(up));
   };
 
@@ -642,14 +643,16 @@ function Game() {
             : page === "battle" && battle
               ? { ...PAGES.battle, name: battlePlace(battle) }
               : PAGES[page];
+  // BATTLEUI-1: a boss is fought in the mine.
+  const banner = banners[page === "battle" && bossOf(battle?.enemy) ? "tunnel" : page];
   const back = config.parent && BACK_TO[config.parent];
   const menu: MenuBar | undefined = inMenu
     ? {
         name: config.name,
-        bannerSrc: banners[page] ?? (config.iconSrc || APP_ICON),
-        bannerFit: banners[page] ? "cover" : "contain",
+        bannerSrc: banner ?? (config.iconSrc || APP_ICON),
+        bannerFit: banner ? "cover" : "contain",
         solidBar: page === "solitaire" || page === "hay-there",
-        bannerAlt: banners[page] ? "" : config.name,
+        bannerAlt: banner ? "" : config.name,
         player,
         gold,
         back: config.parent && back ? { ariaLabel: back, onClick: () => go(config.parent!) } : undefined,
@@ -885,7 +888,7 @@ function Game() {
               }}
               onOffline={goOffline}
               onGo={(next) => (next === "sleep" ? openSleep() : go(next))}
-              onBattle={(b) => startBattle(b)}
+              onBattle={startBattle}
             />
           ) : page === "delving" ? (
             <DelvingScreen

@@ -46,9 +46,14 @@ One screen for every gathering place: its banner, the stage and skill bars, the 
 - **ACT-15** To the right of the action button, "Auto": a refresh symbol over the word. Tapped, it turns green and its
   arrows turn slowly (still with Reduce Motion), and one go starts after another as if the player kept tapping, with every
   message and animation. While it's on, the action button and the stage arrows wait. It turns off when it's tapped again (the
-  go under way finishes), when there's no energy for another (DS-20's pop-up says so), when the tool breaks, on any
+  go under way finishes), when there's no energy for another (DS-20's pop-up says so), when the tool breaks, when a boss shows up (ACT-16; it can be turned on again), on any
   refusal, and when the player leaves the page. It's never on when a page opens.
   *How:* it sends the same requests as tapping; the pause between goes (`AUTO_GAP_MS`) keeps it under BE-15's limit.
+- **ACT-16** On a boss's stage of the mine (BOSS-1), its card (`BossCard.tsx`) is above the chance card. Before its finds are made: its
+  picture, "Hissy Fitz guards stage 11" and "Shows up after 10 finds here." Once it blocks the way, an outlined card: its picture,
+  larger, "Blocks the way to stage 11", its health and stats, what it drops, and Fight, with its energy under the word; then the
+  Sword and armor in use (ACT-10). On a cleared stage it's the same with "Ready for a rematch". Without a Sword, or none in use,
+  Fight is off and says why, as on the Delving page (DELVEUI-4); with too little energy it opens DS-20's pop-up.
 - **ACT-6** With less energy than the tool costs, the button and Auto open "Out of energy" (DS-20). When you can't act
   (DS-14): no tool, "You need a fishing pole. Gill Netter gives your
   first one free." with "Visit Gill" (Rocky and the pickaxe, Walter and the axe); some but none in use,

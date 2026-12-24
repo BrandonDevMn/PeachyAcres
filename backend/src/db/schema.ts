@@ -169,6 +169,14 @@ export const delves = sqliteTable("delves", {
   cleared: integer("cleared").notNull().default(0),
 });
 
+// The mine's bosses, docs/design/mine-bosses.md and migrations/0033_mine_bosses.sql.
+export const mineBosses = sqliteTable("mine_bosses", {
+  farmId: text("farm_id")
+    .primaryKey()
+    .references(() => farms.id),
+  cleared: integer("cleared").notNull().default(0),
+});
+
 // Community Center and Mailbox, docs/design/community.md and migrations/0010.
 export const communityWeeks = sqliteTable("community_weeks", {
   weekStart: integer("week_start").primaryKey(),

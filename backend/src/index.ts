@@ -114,7 +114,7 @@ export function createApp(
   me.route("/gill", merchantRoutes("gill"));
   me.route("/rocky", merchantRoutes("rocky"));
   me.route("/petunia", merchantRoutes("petunia"));
-  me.route("/mining", miningRoutes(randomInt));
+  me.route("/mining", miningRoutes(randomInt, now, battleInt));
   me.route("/battle", battleRoutes(now, battleInt)); // docs/design/combat.md
   me.route("/delving", delvingRoutes(now, battleInt)); // docs/design/delving.md
   me.route("/walter", merchantRoutes("walter")); // docs/design/town.md

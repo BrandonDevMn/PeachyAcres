@@ -1,0 +1,201 @@
+import { env } from "cloudflare:workers";
+import { describe, expect, it } from "vitest";
+import migration from "../../migrations/0033_mine_bosses.sql?raw";
+import { hashToken } from "../../src/auth/session";
+import { stageGain, stageView } from "../../src/game/stages";
+import { createApp } from "../../src/index";
+import { balance } from "../../src/shared/balance";
+import { BOSSES, type BossId } from "../../src/shared/bosses";
+import { MONSTER_MOVES, monsterStats } from "../../src/shared/combat";
+import { stageAt } from "../../src/shared/stages";
+import type { Battle, BattleTurnResponse, BossFightResponse } from "../../src/shared/types";
+import { NOW, call, picks, signedInFarm } from "../helpers/session";
+
+// Covers docs/design/mine-bosses.md (server side), and STAGE-10.
+
+let made = 0;
+/** Every gather finds everything; the battle dice are given (a d20 each for who goes first, then the attacks). */
+const mine = (...dice: number[]) => createApp(() => NOW, (sides) => sides - 1, undefined, picks(...dice));
+const SWINGS = "/api/v1/me/mining/swings";
+const FIGHTS = "/api/v1/me/mining/bosses/fights";
+
+async function miner(app: ReturnType<typeof createApp>, catches: number, { cleared = 0, sword = "sword" as string | null } = {}) {
+  const cookie = await signedInFarm();
+  const { farm_id: farmId } = (await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(await hashToken(cookie.split("=")[1]!)).first<{ farm_id: string }>())!;
+  expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: `BossFox${800 + ++made}`, iconId: "fox" })).status).toBe(201);
+  await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'pickaxe', 1)").bind(farmId).run();
+  if (sword) await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, ?, 1)").bind(farmId, sword).run();
+  if (catches) await env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, 'mining', 0, ?)").bind(farmId, catches).run();
+  if (cleared) await env.DB.prepare("insert into mine_bosses (farm_id, cleared) values (?, ?)").bind(farmId, cleared).run();
+  const swing = async (stage?: number) => (await call(app, "POST", SWINGS, cookie, { tunnelId: "pebblepick-tunnel", ...(stage ? { stage: stageAt(stage) } : {}) })).json() as Promise<Record<string, any>>; // eslint-disable-line @typescript-eslint/no-explicit-any -- checked field by field
+  const fight = (boss: unknown) => call(app, "POST", FIGHTS, cookie, { boss });
+  const start = async (boss: BossId) => ((await (await fight(boss)).json()) as BossFightResponse).battle;
+  const attack = async (b: Battle, requestId = crypto.randomUUID(), action = "attack") =>
+    (await (await call(app, "POST", "/api/v1/me/battle/turns", cookie, { battleId: b.id, turn: b.turn, requestId, action })).json()) as BattleTurnResponse;
+  const weaken = (b: Battle) => env.DB.prepare("update battles set enemy_hp = 1 where id = ?").bind(b.id).run();
+  const stage = async () => ((await (await call(app, "GET", "/api/v1/me/stages", cookie)).json()) as { stages: Record<string, unknown>[] }).stages.find((s) => s.skill === "mining")!;
+  const stats = () => env.DB.prepare("select energy, health from characters where farm_id = ?").bind(farmId).first();
+  return { cookie, farmId, swing, fight, start, attack, weaken, stage, stats };
+}
+const waiting = (stage: number) => ({ skill: "mining", ...stageAt(stage), catches: 10, needed: 10, bossWaiting: true });
+
+describe("BOSS-1, BOSS-7: the eight", () => {
+  it("one every ten stages from 10 to 80, in the user's order, each with its own item", () => {
+    expect(BOSSES.map((b) => [balance.bosses[b.id].stage, b.name, b.drop])).toEqual([
+      [10, "Hissy Fitz", "shed-snakeskin"],
+      [20, "Rusty Hinges", "iron-heart"],
+      [30, "Scorchibald", "ember-scale"],
+      [40, "Seymour Lots", "diamond-monocle"],
+      [50, "Sir Mortimer Gloom", "cracked-helm"],
+      [60, "Count Snackula", "velvet-cape"],
+      [70, "Tara Rasque", "spiked-shell"],
+      [80, "Lichard", "cursed-crown"],
+    ]);
+  });
+  it("Marnie buys the items for 100 to 800", () => {
+    expect(BOSSES.map((b) => balance.shops.buys.marnie[b.drop])).toEqual([100, 200, 300, 400, 500, 600, 700, 800]);
+  });
+});
+
+describe("BOSS-2, STAGE-10: ten finds, then the boss", () => {
+  it("the tenth find on a boss's stage doesn't move up; later ones bring things but don't count", async () => {
+    const p = await miner(mine(0), 99);
+    const tenth = await p.swing();
+    expect(tenth.stage).toEqual({ ...waiting(10), movedUp: false });
+    expect(await p.stage()).toEqual(waiting(10));
+    const more = await p.swing();
+    expect(more.finds).toContainEqual({ itemId: "stone", quantity: 1 });
+    expect(more.stage).toBeUndefined();
+    expect(await p.stage()).toEqual(waiting(10));
+    expect(await p.swing(11)).toMatchObject({ error: { code: "stage_locked" } });
+  });
+
+  it("finds sent at the same moment can't slip past", async () => {
+    const p = await miner(mine(0), 99);
+    await Promise.all([p.swing(), p.swing(), p.swing()]);
+    expect(await p.stage()).toEqual(waiting(10));
+  });
+
+  it("the other stages, the other activities, and 90 and on have none", () => {
+    expect(stageView("mining", 90)).toMatchObject({ world: 1, stage: 10, catches: 0 });
+    expect(stageView("fishing", 100)).toEqual({ skill: "fishing", world: 2, stage: 1, catches: 0, needed: 10 });
+    expect(stageGain("mining", 900, 80)).toMatchObject({ world: 10, stage: 1, catches: 0, movedUp: true });
+    expect(stageView("mining", 1000, 80)).toMatchObject({ world: 11, stage: 1 });
+  });
+});
+
+describe("BOSS-3, BOSS-6: beating one", () => {
+  it("opens the next stage, gives the item, and says so again to a repeated request", async () => {
+    const p = await miner(mine(5, 0, 0, 3), 100);
+    const res = await p.fight("hissy-fitz");
+    expect(res.status).toBe(201);
+    const { battle, events } = (await res.json()) as BossFightResponse;
+    expect(battle).toEqual({ id: expect.any(String), enemy: "hissy-fitz", placeId: "pebblepick-tunnel", enemyHp: 15, enemyHpMax: 15, turn: 0, status: "active" });
+    expect(events[0]).toMatchObject({ type: "initiative", first: "you" });
+    expect(await p.stats()).toEqual({ energy: 99, health: 10 });
+    await p.weaken(battle);
+    const id = crypto.randomUUID();
+    const won = await p.attack(battle, id);
+    expect(won).toMatchObject({ battle: { status: "won" }, opened: 11, stage: { skill: "mining", world: 2, stage: 1, catches: 0 } });
+    expect(won.items).toContainEqual({ itemId: "shed-snakeskin", quantity: 1 });
+    expect(await p.attack(battle, id)).toMatchObject({ opened: 11 });
+    expect(await p.stage()).toEqual({ skill: "mining", world: 2, stage: 1, catches: 0, needed: 10 });
+    expect((await p.swing()).stage).toMatchObject({ world: 2, stage: 1, catches: 1 });
+    // Nothing to do with the dungeon.
+    expect(await env.DB.prepare("select 1 from delves where farm_id = ?").bind(p.farmId).first()).toBeNull();
+  });
+
+  it("going back: it can be fought again and drops its item every time, and opens nothing", async () => {
+    const p = await miner(mine(5, 0, 0, 3), 230, { cleared: 20 });
+    for (const quantity of [1, 2]) {
+      const b = await p.start("hissy-fitz");
+      await p.weaken(b);
+      const won = await p.attack(b);
+      expect(won.opened).toBeUndefined();
+      expect(won.items).toContainEqual({ itemId: "shed-snakeskin", quantity });
+    }
+    expect(await p.stage()).toMatchObject({ world: 3, stage: 4, catches: 0 });
+    expect(await env.DB.prepare("select cleared from mine_bosses where farm_id = ?").bind(p.farmId).first()).toEqual({ cleared: 20 });
+  });
+
+  it("running or losing opens nothing; losing sends you home", async () => {
+    const p = await miner(mine(5, 0, 99, 0, 0, 7), 100);
+    const ran = await p.attack(await p.start("hissy-fitz"), undefined, "run");
+    expect(ran.battle.status).toBe("fled");
+    await env.DB.prepare("update characters set health = 1 where farm_id = ?").bind(p.farmId).run();
+    const always = createApp(() => NOW, () => 0, undefined, () => 0);
+    const b = ((await (await call(always, "POST", FIGHTS, p.cookie, { boss: "hissy-fitz" })).json()) as BossFightResponse).battle;
+    expect(b.enemyHp).toBe(15);
+    const lost = (await (await call(always, "POST", "/api/v1/me/battle/turns", p.cookie, { battleId: b.id, turn: b.turn, requestId: "lose", action: "attack" })).json()) as BattleTurnResponse;
+    expect(lost.battle.status).toBe("lost");
+    expect(await p.stats()).toEqual({ energy: 0, health: 1 });
+    expect(await p.stage()).toEqual(waiting(10));
+  });
+});
+
+describe("BOSS-3: players already past a boss", () => {
+  it("the migration counts every boss they had passed as cleared", async () => {
+    const at = async (catches: number) => {
+      const p = await miner(mine(0), catches);
+      return p.farmId;
+    };
+    const [early, edge, far, beyond] = [await at(99), await at(100), await at(457), await at(2000)];
+    const insert = migration.split("--> statement-breakpoint")[1]!.replace(/^--.*$/gm, "").replace("insert into", "insert or ignore into");
+    await env.DB.prepare(insert).run();
+    const cleared = async (farmId: string) => (await env.DB.prepare("select cleared from mine_bosses where farm_id = ?").bind(farmId).first<{ cleared: number }>())?.cleared;
+    expect([await cleared(early), await cleared(edge), await cleared(far), await cleared(beyond)]).toEqual([undefined, 10, 40, 80]);
+  });
+
+  it("nobody past a boss's stage is ever sent back to it", async () => {
+    const p = await miner(mine(5, 0, 0, 3), 457);
+    expect(await p.stage()).toMatchObject({ world: 5, stage: 6, catches: 7 });
+    expect((await p.fight("seymour-lots")).status).toBe(201);
+  });
+});
+
+describe("BOSS-4: starting a fight", () => {
+  it("not before its ten finds, not before its stage, and only a real boss", async () => {
+    const p = await miner(mine(0), 95);
+    expect(await (await p.fight("hissy-fitz")).json()).toEqual({ error: { code: "boss_not_ready", message: "Hissy Fitz shows up after 10 finds here." } });
+    expect(await (await p.fight("rusty-hinges")).json()).toMatchObject({ error: { code: "stage_locked" } });
+    for (const odd of ["rattlebones", "toString", 10, undefined]) expect((await p.fight(odd)).status).toBe(404);
+    expect((await call(mine(0), "POST", FIGHTS, p.cookie, "{")).status).toBe(400);
+  });
+
+  it("needs a character, a Sword, and the energy to start and attack once", async () => {
+    expect((await call(mine(0), "POST", FIGHTS, await signedInFarm(), { boss: "hissy-fitz" })).status).toBe(404);
+    const none = await miner(mine(0), 100, { sword: null });
+    expect(await (await none.fight("hissy-fitz")).json()).toMatchObject({ error: { code: "no_sword" } });
+    const p = await miner(mine(0), 100);
+    await env.DB.prepare("update characters set energy = 10 where farm_id = ?").bind(p.farmId).run();
+    expect(await (await p.fight("hissy-fitz")).json()).toEqual({ error: { code: "too_tired", message: "Too tired to fight. You need 11 energy." } });
+  });
+
+  it("one battle at a time, and mining waits for it", async () => {
+    const p = await miner(mine(5, 0), 100);
+    const both = await Promise.all([p.fight("hissy-fitz"), p.fight("hissy-fitz")]);
+    expect(both.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect(await p.swing()).toMatchObject({ error: { code: "in_battle" } });
+  });
+});
+
+describe("BOSS-5: how strong they are", () => {
+  it("the same whatever the level, with two moves each, the strong one on a recharge die", () => {
+    for (const { id } of BOSSES) {
+      const { stage: _stage, ...stats } = balance.bosses[id];
+      expect(monsterStats(id, 1)).toEqual({ ...stats, strong: true });
+      expect(monsterStats(id, 99)).toEqual(monsterStats(id, 1));
+      const [strong, weak] = MONSTER_MOVES[id].map((m) => balance.combat.moves[m]);
+      expect([strong!.damageDie, strong!.rechargeDie, weak!.damageDie, weak!.rechargeDie]).toEqual([8, 6, 4, 0]);
+    }
+    expect(BOSSES.map((b) => balance.bosses[b.id].health)).toEqual([15, 22, 30, 40, 45, 60, 70, 85]);
+  });
+});
+
+describe("ACCOUNT-13: deleting the farmer", () => {
+  it("forgets the bosses", async () => {
+    const p = await miner(mine(0), 100, { cleared: 10 });
+    expect((await call(mine(0), "DELETE", "/api/v1/me", p.cookie)).status).toBe(204);
+    expect(await env.DB.prepare("select 1 from mine_bosses where farm_id = ?").bind(p.farmId).first()).toBeNull();
+  });
+});

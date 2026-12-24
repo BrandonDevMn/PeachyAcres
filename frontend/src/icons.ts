@@ -1,3 +1,4 @@
+import { BOSSES, type BossId } from "@shared/bosses";
 import { FARM_ICONS } from "@shared/farm-icons";
 import { ICON_IDS } from "@shared/icons";
 import { ITEMS, type BagItemId, itemPicture } from "@shared/items";
@@ -101,10 +102,11 @@ export const SHOP_ICONS = PEOPLE_ICONS;
 export const ANIM_ICONS = ["cast-1", "cast-2", "cast-3", "cast-4", "swing-1", "swing-2", "swing-3", "swing-4", "chop-1", "chop-2", "chop-3", "chop-4", "hen-1", "hen-2", "hen-3"] as const;
 export type AnimIcon = (typeof ANIM_ICONS)[number];
 
-/** Battle enemies, docs/design/combat.md: frames 1 idle, 2 attack, 3 hit, 4 defeated. */
+/** Delving's monsters, docs/design/combat.md: frames 1 idle, 2 attack, 3 hit, 4 defeated. */
 export const ENEMIES = ["rattlebones", "pond-serpent", "sasquatch"] as const;
-export type Enemy = (typeof ENEMIES)[number];
-export const ENEMY_ICONS = ENEMIES.flatMap((e) => [1, 2, 3, 4].map((n) => `${e}-${n}` as const));
+export type Enemy = (typeof ENEMIES)[number] | BossId;
+/** With the mine's bosses, docs/design/mine-bosses.md. */
+export const ENEMY_ICONS = [...ENEMIES, ...BOSSES.map((b) => b.id)].flatMap((e) => [1, 2, 3, 4].map((n) => `${e}-${n}` as const));
 export type EnemyIcon = (typeof ENEMY_ICONS)[number];
 
 /** Field slot pictures, docs/design/farming.md: soil, a sprout, each crop growing and ripe. */

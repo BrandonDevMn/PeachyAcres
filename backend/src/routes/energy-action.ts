@@ -18,8 +18,8 @@ export async function spendEnergyAndAdd(
   items: InventoryItem[],
   /** docs/design/skills.md: the skill this try earns 1 XP in, with the same condition. */
   skill: StageSkill,
-  /** STAGE-8: false on a stage already cleared: the find is no catch. */
-  counts: boolean,
+  /** STAGE-8, STAGE-10: false on a stage already cleared or behind a boss: the find is no catch. Else the most catches there can be. */
+  counts: false | { most: number | null },
 ): Promise<Record<string, number> | null> {
   const cost = held.energyPerGo;
   const mark = randomToken();
@@ -28,7 +28,7 @@ export async function spendEnergyAndAdd(
     xpStatement(c, farmId, skill, worn(held, "?3"), mark),
   ];
   const catchAt = items.length > 0 && counts ? statements.length : null;
-  if (catchAt !== null) statements.push(catchStatement(c, farmId, skill, worn(held, "?3"), mark)); // STAGE-2: read back below
+  if (counts && catchAt !== null) statements.push(catchStatement(c, farmId, skill, counts.most, worn(held, "?3"), mark)); // STAGE-2: read back below
   for (const item of items) {
     statements.push(
       c.env.DB.prepare(
@@ -45,7 +45,8 @@ export async function spendEnergyAndAdd(
   const results = await c.env.DB.batch<Record<string, number>>(statements);
   const row = results[energyAt]!.results[0];
   if (!row) return null;
-  return catchAt === null ? row : { ...row, stage_catches: results[catchAt]!.results[0]!.catches! };
+  const caught = catchAt === null ? undefined : results[catchAt]!.results[0]; // none when another go just made the last one
+  return caught ? { ...row, stage_catches: caught.catches! } : row;
 }
 
 /** The stats columns of a returned row, for toStats(). */

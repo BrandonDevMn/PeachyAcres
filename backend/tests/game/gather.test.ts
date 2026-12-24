@@ -25,16 +25,16 @@ const ids = (go: Go, ...dice: number[]) => rollGo(rolls(...dice), go).finds.map(
 /** The user's list (2026-12-23): each find, the stage it opens at, and its die. */
 const MINE = [
   ["stone", 1, 1],
-  ["coal", 5, 2],
-  ["copper-ore", 11, 3],
-  ["sand", 15, 4],
-  ["iron-ore", 21, 5],
-  ["gold-ore", 31, 6],
-  ["uncut-diamond", 41, 7],
-  ["darksteel-ore", 51, 8],
-  ["mythreal-ore", 61, 9],
-  ["adamantine-ore", 71, 10],
-  ["necronium-ore", 81, 11],
+  ["coal", 5, 3],
+  ["copper-ore", 11, 5],
+  ["sand", 15, 7],
+  ["iron-ore", 21, 9],
+  ["gold-ore", 31, 11],
+  ["uncut-diamond", 41, 13],
+  ["darksteel-ore", 51, 15],
+  ["mythreal-ore", 61, 17],
+  ["adamantine-ore", 71, 19],
+  ["necronium-ore", 81, 21],
 ] as const;
 
 describe("GATHER-5: a hit rolls every open die", () => {
@@ -51,22 +51,22 @@ describe("GATHER-5: a hit rolls every open die", () => {
   });
 
   it("the highest number on a die finds its item, anything lower doesn't", () => {
-    expect(ids(mine(81), 100, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)).toEqual(MINE.map(([id]) => id));
-    expect(ids(mine(81), 100, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10)).toEqual(["stone"]);
-    expect(ids(mine(21), 100, 1, 3, 1, 5)).toEqual(["stone", "copper-ore", "iron-ore"]);
+    expect(ids(mine(81), 100, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21)).toEqual(MINE.map(([id]) => id));
+    expect(ids(mine(81), 100, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20)).toEqual(["stone"]);
+    expect(ids(mine(21), 100, 1, 5, 1, 9)).toEqual(["stone", "copper-ore", "iron-ore"]);
   });
 
-  it("the nth find in the mine is 1 in n", () => {
+  it("each find's die in the mine has two more sides than the one before", () => {
     expect(findDice("mining", stageAt(81)).map((d) => [d.itemId, d.from, d.sides])).toEqual(MINE);
-    expect(findDice("mining", stageAt(81)).map((d) => d.percent)).toEqual([100, 50, 33, 25, 20, 17, 14, 13, 11, 10, 9]);
+    expect(findDice("mining", stageAt(81)).map((d) => d.percent)).toEqual([100, 33, 20, 14, 11, 9, 8, 7, 6, 5, 5]);
   });
 
-  it("fishing has only Trout; foraging has Oak Wood, and Honey 1 in 2 from 11", () => {
+  it("fishing has only Trout; foraging has Oak Wood, and Honey 1 in 3 from 11", () => {
     expect(ids({ ...mine(99), gather: "fishing" }, 100)).toEqual(["trout"]);
     const wood = (stage: number): Go => ({ ...mine(stage), gather: "foraging" });
     expect(ids(wood(10), 100)).toEqual(["oak-wood"]);
-    expect(ids(wood(11), 100, 2)).toEqual(["oak-wood", "honey"]);
-    expect(ids(wood(11), 100, 1)).toEqual(["oak-wood"]);
+    expect(ids(wood(11), 100, 3)).toEqual(["oak-wood", "honey"]);
+    expect(ids(wood(11), 100, 2)).toEqual(["oak-wood"]);
   });
 });
 
@@ -88,7 +88,7 @@ describe("GATHER-12: the seasonal finds can't be found", () => {
 
 describe("GATHER-9: one of everything, whatever the tool", () => {
   it("1 Stone with a Necronium Pickaxe, and 1 of everything else", () => {
-    expect(rollGo(rolls(100, 2, 3), mine(11, "necronium-pickaxe")).finds).toEqual([
+    expect(rollGo(rolls(100, 3, 5), mine(11, "necronium-pickaxe")).finds).toEqual([
       { itemId: "stone", quantity: 1 },
       { itemId: "coal", quantity: 1 },
       { itemId: "copper-ore", quantity: 1 },

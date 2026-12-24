@@ -3,6 +3,7 @@ import { dairyOf } from "@shared/creameries";
 import { foodInfo, isDrink } from "@shared/food";
 import { SMELTS } from "@shared/smelting";
 import { type BagItemId, type ItemId, itemName, medalOf } from "@shared/items";
+import { BOSSES } from "@shared/bosses";
 import { DUNGEON } from "@shared/delving";
 import { POND, PONDS } from "@shared/ponds";
 import { balance } from "@shared/balance";
@@ -65,6 +66,7 @@ const KEEPSAKES: Partial<Record<ItemId, string>> = {
   bone: `From Rattlebones, in ${DUNGEON.name}`,
   "serpent-scale": `From the Pond Serpent, in ${DUNGEON.name}`,
   "tuft-of-fur": `From Sasquatch, in ${DUNGEON.name}`,
+  ...Object.fromEntries(BOSSES.map((b) => [b.drop, `From ${b.name}, on stage ${balance.bosses[b.id].stage} of ${TUNNEL.name}`])), // docs/design/mine-bosses.md
 };
 
 /** GATHER-10: the stage each of the mine's finds after Stone opens at, as "05". */

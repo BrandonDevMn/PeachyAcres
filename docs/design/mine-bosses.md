@@ -1,0 +1,51 @@
+# The mine's bosses
+
+Rule prefix: `BOSS` · Numbers: `balance.bosses`, `balance.combat.moves`, `balance.shops.buys.marnie` · Code:
+`backend/src/shared/bosses.ts` (who they are), `routes/mining.ts` (starting a fight), `routes/fights.ts` (shared with
+[delving](delving.md)), `routes/battle.ts` (what a win opens), `game/stages.ts` · The fights: [combat.md](combat.md) · Screen:
+ACT-16 in [ux/action-screens.md](../ux/action-screens.md)
+
+Pebblepick Tunnel has a boss on every tenth stage from 10 to 80, just before a new ore or gem opens. It has to be beaten to go
+further.
+
+## Rules
+
+- **BOSS-1** The eight, each with its stage (`balance.bosses`) and its own item. The names and items are the user's.
+
+  | Stage | Boss | What it is | Drops | Guards |
+  | ----- | ---- | ---------- | ----- | ------ |
+  | 10 | Hissy Fitz | Medusa | Shed Snakeskin | Copper Ore |
+  | 20 | Rusty Hinges | Iron golem | Iron Heart | Iron Ore |
+  | 30 | Scorchibald | Red dragon | Ember Scale | Gold Ore |
+  | 40 | Seymour Lots | Cyclops | Diamond Monocle | Uncut Diamond |
+  | 50 | Sir Mortimer Gloom | Death knight | Cracked Helm | Darksteel Ore |
+  | 60 | Count Snackula | Vampire | Velvet Cape | Mythreal Ore |
+  | 70 | Tara Rasque | The Tarasque of French legend | Spiked Shell | Adamantine Ore |
+  | 80 | Lichard | Lich | Cursed Crown | Necronium Ore |
+
+- **BOSS-2** A boss shows up once its stage has all its finds (STAGE-10), and blocks the way to the next stage until it's beaten.
+  The player chooses when to fight. Meanwhile the mine works as always, on that stage and the ones before it, but finds there
+  no longer count.
+- **BOSS-3** A win gives the boss's item, every time. The first also opens the next stage, saved in the same write as the win. A
+  boss on a stage already cleared can be fought again by going back to that stage, and opens nothing. Players who were past a
+  boss's stage before there were bosses keep their stage, and can go back and fight the ones they passed.
+  *Why every time:* players can sell one now and still earn another if the items get a use in crafting.
+- **BOSS-4** Starting a fight takes and needs what a delve does (DELVE-6): 409 `too_tired`, `no_sword`, `no_tool_picked` or
+  `in_battle`. On its stage before the finds are made it's 409 `boss_not_ready`, "Hissy Fitz shows up after 10 finds here."; on a
+  stage not reached yet, 409 `stage_locked`; no such boss, 404.
+- **BOSS-5** A boss's health, offense, defense, initiative and damage are its own numbers (`balance.bosses`) and never grow. Each
+  has two moves, as in COMBAT-18: Hissy Fitz has Snake Snap and Stony Stare, Rusty Hinges Creaky Clobber and Door Slam,
+  Scorchibald Belly Bump and Hot Breath, Seymour Lots Club Bonk and Evil Eye, Sir Mortimer Gloom Gloomy Slash and Knight Night,
+  Count Snackula Fork Poke and Midnight Snack, Tara Rasque Mane Event and Sting Operation, Lichard Staff Whack and Grave Mistake.
+  *Why these numbers:* a Sword and armor of the best metal to be had by then win about 6 fights in 10 at full health and energy
+  with no food (the user's choice, 2026-12-23), by simulation: Stone for the first, then Copper, Iron, Gold, Gold (no Diamond
+  tools yet), Darksteel, Mythreal and Adamantine.
+- **BOSS-6** Losing and running are as in any battle (COMBAT-6, COMBAT-10) and open nothing. There's no limit on tries, and each
+  finds the boss at full health.
+- **BOSS-7** Stages 90, 100 and on have no boss.
+
+## Ideas / not now
+
+- The items as crafting materials (the user, 2026-12-23: "might be crafting soon").
+- The same eight again, stronger, on 90 and on (offered 2026-12-23; the user chose none for now).
+- Bosses for fishing and foraging, whose later stages have nothing new to guard yet.

@@ -38,7 +38,7 @@ describe("STAGE-1, STAGE-9: one count, which the API says as worlds of ten", () 
     const at = (catches: number) => { const s = stageView("fishing", catches); return `${s.world}-${s.stage} ${s.catches}/${s.needed}`; };
     expect([0, 9, 10, 99, 100, 199, 200, 1234].map(at)).toEqual(["1-1 0/10", "1-1 9/10", "1-2 0/10", "1-10 9/10", "2-1 0/10", "2-10 9/10", "3-1 0/10", "13-4 4/10"]);
     expect([1, 9, 10, 11, 21, 104].map((n) => [stageName(n), stageNumber(stageAt(n))])).toEqual([["01", 1], ["09", 9], ["10", 10], ["11", 11], ["21", 21], ["104", 104]]);
-    expect([0, 9, 10, 100].map((n) => stageGain("mining", n).movedUp)).toEqual([false, false, true, true]);
+    expect([0, 9, 10, 100].map((n) => stageGain("fishing", n).movedUp)).toEqual([false, false, true, true]);
   });
 
   it("each activity has its own, and everyone starts at 1-1", async () => {

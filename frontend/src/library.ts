@@ -10,7 +10,8 @@ import { POND } from "@shared/ponds";
 import { DAIRY, dairyNeeds } from "@shared/creameries";
 import { SMELTS, smeltNeeds } from "@shared/smelting";
 import { MONSTER_MOVES, MOVE_NAMES, type MoveId } from "@shared/combat";
-import type { EnemyId } from "@shared/types";
+import { BOSSES } from "@shared/bosses";
+import type { MonsterId } from "@shared/types";
 import { TOOL_KINDS, type Tool, tierWord, toolInfo, toolsOf } from "@shared/tools";
 import { TUNNEL } from "@shared/tunnels";
 import { stageName } from "@shared/stages";
@@ -99,11 +100,14 @@ const TOOL_NAME: Record<(typeof TOOL_KINDS)[number], string> = { "fishing-pole":
 const TOOL_SHOP: Partial<Record<(typeof TOOL_KINDS)[number], Buyer>> = { "fishing-pole": "gill", pickaxe: "rocky", axe: "walter", "watering-can": "petunia", sword: "marnie", "milk-pail": "daisy" };
 
 /** "Rib Rattler (1 to 8 damage, recharges on a d6)". */
-const moveText = (id: MoveId) => {
+const moveText = (id: MoveId, bonus = 0) => {
   const m = B.combat.moves[id];
-  return `${MOVE_NAMES[id]} (${1 + m.damageBonus} to ${m.damageDie + m.damageBonus} damage${m.rechargeDie ? `, recharges on a d${m.rechargeDie}` : ""})`;
+  return `${MOVE_NAMES[id]} (${1 + m.damageBonus + bonus} to ${m.damageDie + m.damageBonus + bonus} damage${m.rechargeDie ? `, recharges on a d${m.rechargeDie}` : ""})`;
 };
-const ENEMY_NAMES: Record<EnemyId, string> = { rattlebones: "Rattlebones", "pond-serpent": "Pond Serpent", sasquatch: "Sasquatch" };
+const ENEMY_NAMES: Record<MonsterId, string> = { rattlebones: "Rattlebones", "pond-serpent": "Pond Serpent", sasquatch: "Sasquatch" };
+const MONSTERS = Object.keys(ENEMY_NAMES) as MonsterId[];
+/** BOSS-1: the first and last stage with one. */
+const [FIRST_BOSS, LAST_BOSS] = [B.bosses[BOSSES[0].id].stage, B.bosses[BOSSES.at(-1)!.id].stage];
 
 /** Where a tier comes from: "free", "1,000 Peachies", "made at your workbench". */
 const priceOf = (t: Tool) => (t.price === 0 ? "free" : t.price !== null ? peachies(t.price) : t.itemId in B.crafting.recipes ? "made at your workbench" : "can't be made yet");
@@ -185,6 +189,15 @@ export const BOOKS: readonly Book[] = [
           `It gets harder as you go: every ${B.stages.harderEvery} stages take ${B.stages.harderBy}% off your chance of a find, never below ${B.stages.lowestChance}%. The mine's later stages have more to find.`,
           "You can go back to any stage you've cleared, where finds are easier but fewer kinds turn up. You keep what you find and the XP, but only your furthest stage moves you up.",
           "You never lose a stage, whatever the season.",
+        ],
+      },
+      {
+        title: "The mine's bosses",
+        lines: [
+          `In the mine, a boss waits on every tenth stage from ${FIRST_BOSS} to ${LAST_BOSS}. After your ${B.stages.catchesPerStage} finds there it blocks the way: beat it and the next stage opens. You can keep mining in the meantime, but it won't move you up.`,
+          "You choose when to fight, with the Fight button. It works like a fight in the dungeon: bring a Sword and armor, and food if you have it. Lose or run, and you can try again as often as you like.",
+          ...BOSSES.map((b) => `Stage ${B.bosses[b.id].stage}: ${b.name}, ${B.bosses[b.id].health} health. ${[...MONSTER_MOVES[b.id]].reverse().map((id) => moveText(id, B.bosses[b.id].damageBonus)).join(", ")}. Drops ${itemName(b.drop)}, which Marnie buys for ${peachies(B.shops.buys.marnie[b.drop])}.`),
+          "Go back to a boss's stage and you can fight it again. It drops its item every time.",
         ],
       },
     ],
@@ -287,7 +300,7 @@ export const BOOKS: readonly Book[] = [
         title: "The dungeon",
         lines: [
           `${DUNGEON.name} goes down stage by stage, with no end. Win a fight on your deepest stage and the next one opens. You never lose a stage, and you can go back to any you've cleared.`,
-          "Each fight is with Rattlebones, the Pond Serpent or Sasquatch, whoever turns up. Nothing turns up while you fish, mine or forage.",
+          "Each fight is with Rattlebones, the Pond Serpent or Sasquatch, whoever turns up. Nothing jumps out while you fish, mine or forage. The mine has bosses, though, and you choose when to fight them.",
           `A monster has ${monsterHealth(1)} health on stage ${stageName(1)} and ${B.delving.healthPerLevel} more each stage. Every ${B.delving.strongEvery}th stage holds a stronger one, with ${B.delving.strongTimes} times the health: ${monsterHealth(B.delving.strongEvery)} on stage ${stageName(B.delving.strongEvery)}, ${monsterHealth(2 * B.delving.strongEvery)} on ${stageName(2 * B.delving.strongEvery)}.`,
         ],
       },
@@ -295,7 +308,7 @@ export const BOOKS: readonly Book[] = [
         title: "The monsters",
         lines: [
           `They get stronger as you go down: one more offense, defense and initiative every ${B.combat.monsters.rattlebones.offenseEvery} stages, and one more damage every ${B.combat.monsters.rattlebones.damageEvery}.`,
-          ...Object.entries(MONSTER_MOVES).map(([id, moves]) => `${ENEMY_NAMES[id as EnemyId]}: ${[...moves].reverse().map(moveText).join(", ")}.`),
+          ...MONSTERS.map((id) => `${ENEMY_NAMES[id]}: ${[...MONSTER_MOVES[id]].reverse().map((m) => moveText(m)).join(", ")}.`),
           "A strong move is ready when the monster rolls a one on its recharge die, and then it always uses it.",
         ],
       },

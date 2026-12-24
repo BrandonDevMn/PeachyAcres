@@ -9,7 +9,7 @@ Fishing, mining and foraging each have stages: one climb with no end and nothing
 ## Rules
 
 - **STAGE-1** Fishing, mining and foraging each have their own stage, starting at 01. Clearing 01 leads to 02 and so
-  on, one count with no last stage. Players see two digits until 100 (`shared/stages.ts`).
+  on (past a boss in the mine, STAGE-10), one count with no last stage. Players see two digits until 100 (`shared/stages.ts`).
 - **STAGE-2** A stage takes `balance.stages.catchesPerStage` catches. A catch is a go on the furthest
   stage that finds something, however many items it brings back. A miss doesn't count, and never sets
   you back. The catch is saved in the same write as the find and its energy (GATHER-6).
@@ -37,9 +37,11 @@ Fishing, mining and foraging each have stages: one climb with no end and nothing
   world 3, stage 3. `stages.season` is still written, and nothing reads it.
   *Why:* installed pages from before the single count read and send it (BE-7).
 
+- **STAGE-10** In the mine, a stage with a boss (BOSS-1) stays at all its catches, "10/10 finds", until the boss is beaten, and only
+  then leads to the next. Finds past those bring their things but aren't catches, however many goes come at once. The API says
+  `bossWaiting` on that stage.
+
 ## Ideas / not now
 
-- Bosses on stages 10, 20, 30 and so on (the user, 2026-12-23: "we'll get there"). Until then those are ordinary stages;
-  fights are in the dungeon ([delving.md](delving.md)).
 - A saved best, and comparing bests with guildmates (offered and declined 2026-12-22).
 - Bigger hauls, or a reward for clearing a stage (rewards offered and declined 2026-12-22).

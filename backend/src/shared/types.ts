@@ -168,7 +168,9 @@ export interface SwingResponse extends ToolsAfter {
 
 // Battles, docs/design/combat.md.
 
-export type EnemyId = "rattlebones" | "pond-serpent" | "sasquatch";
+/** Delving's monsters. */
+export type MonsterId = "rattlebones" | "pond-serpent" | "sasquatch";
+export type EnemyId = MonsterId | import("./bosses").BossId;
 export type BattleStatus = "active" | "won" | "fled" | "lost";
 
 export interface Battle {
@@ -176,7 +178,7 @@ export interface Battle {
   enemy: EnemyId;
   /** Where it started. */
   placeId: string;
-  /** The monster's level (DELVE-4); left out for a battle from before there were levels. */
+  /** The monster's level (DELVE-4); left out for a mine boss, and for a battle from before there were levels. */
   level?: number;
   enemyHp: number;
   enemyHpMax: number;
@@ -217,6 +219,12 @@ export interface DelveFightResponse extends ToolsAfter {
   stats: PlayerStats;
 }
 
+/** POST /api/v1/me/mining/bosses/fights, docs/design/mine-bosses.md. */
+export interface BossFightRequest {
+  boss: import("./bosses").BossId;
+}
+export type BossFightResponse = DelveFightResponse;
+
 export interface BattleResponse {
   battle: Battle | null;
 }
@@ -233,8 +241,10 @@ export interface BattleTurnRequest {
 
 export interface BattleTurnResponse extends ToolsAfter {
   battle: Battle;
-  /** DELVE-2: the level a win just opened, when it did. */
+  /** DELVE-2, BOSS-3: the stage a win just opened, when it did. */
   opened?: number;
+  /** BOSS-3: the mine's stage, when a win over a boss opened it. */
+  stage?: StageGain;
   events: BattleEvent[];
   stats: PlayerStats;
   /** The backpack, after a win or a meal. */
@@ -461,6 +471,7 @@ export type ErrorCode =
   | "too_tired"
   | "out_of_season"
   | "stage_locked"
+  | "boss_not_ready" // docs/design/mine-bosses.md
   | "not_for_sale"
   | "not_enough"
   | "forbidden_origin"
@@ -868,6 +879,8 @@ export interface StageView extends StageAt {
   /** Catches so far in this stage, and how many clear it. */
   catches: number;
   needed: number;
+  /** STAGE-10: all its catches are made, and its boss blocks the way to the next. */
+  bossWaiting?: true;
 }
 
 /** A stage after a catch. */

@@ -51,6 +51,7 @@ describe("BE-13: test database", () => {
       "jobs", // docs/design/news-board.md
       "kitchens", // docs/design/kitchen.md
       "mail", // docs/design/community.md
+      "mine_bosses", // docs/design/mine-bosses.md
       "passkeys",
       "plot_slots", // docs/design/farming.md
       "sessions",

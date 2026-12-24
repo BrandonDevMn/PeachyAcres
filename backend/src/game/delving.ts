@@ -1,13 +1,13 @@
-import type { EnemyId } from "../shared/types";
-import { ENEMIES } from "./battle";
+import { balance } from "../shared/balance";
+import type { MonsterId } from "../shared/types";
 import type { RandomInt } from "./character";
 
 // Delving, docs/design/delving.md. Pure: no I/O. What a level holds is in shared/delving.ts.
 
-const IDS = Object.keys(ENEMIES) as EnemyId[];
+const IDS = Object.keys(balance.combat.monsters) as MonsterId[];
 
 /** DELVE-3: any of the monsters, each as likely. */
-export const pickMonster = (r: RandomInt): EnemyId => IDS[r(IDS.length)]!;
+export const pickMonster = (r: RandomInt): MonsterId => IDS[r(IDS.length)]!;
 
 /** DELVE-2: the deepest level a farm can fight at, one past the deepest it has won at. */
 export const deepestOf = (cleared: number): number => cleared + 1;

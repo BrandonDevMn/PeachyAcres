@@ -68,7 +68,7 @@ describe("ACT-13: why the chance is what it is", () => {
 describe("ACT-14: what a hit can bring", () => {
   it("every find with its odds, and where the locked ones open; no dice", () => {
     mine({ stage: at(3, 1) });
-    expect(card()).toEqual(["StoneEvery time", "Coal50%", "Copper Ore33%", "Sand25%", "Iron Ore20%", "Gold OreFrom stage 31", "Uncut DiamondFrom stage 41", "Darksteel OreFrom stage 51", "Mythreal OreFrom stage 61", "Adamantine OreFrom stage 71", "Necronium OreFrom stage 81"]);
+    expect(card()).toEqual(["StoneEvery time", "Coal33%", "Copper Ore20%", "Sand14%", "Iron Ore11%", "Gold OreFrom stage 31", "Uncut DiamondFrom stage 41", "Darksteel OreFrom stage 51", "Mythreal OreFrom stage 61", "Adamantine OreFrom stage 71", "Necronium OreFrom stage 81"]);
     expect(screen.getByTestId("chance-card").textContent).not.toMatch(/\bd\d+\b|dice/i);
   });
 });
@@ -81,7 +81,7 @@ describe("ACT-4: a hit that brings several things", () => {
     await waitFor(() => expect(screen.getByTestId("latest-find")).toHaveTextContent(/^(Clink!|Something glints!|Nice swing!) You found 3 Stone, Coal and Iron Ore!$/));
     expect(screen.getByTestId("latest-find").querySelectorAll("img")).toHaveLength(3);
     expect(screen.queryByTestId("toast")).not.toBeInTheDocument();
-    expect(card().filter((l) => l!.includes("got"))).toEqual(["StoneEvery time · got 3", "Coal50% · got 1", "Iron Ore20% · got 1"]);
+    expect(card().filter((l) => l!.includes("got"))).toEqual(["StoneEvery time · got 3", "Coal33% · got 1", "Iron Ore11% · got 1"]);
     expect(screen.getByTestId("carry")).toHaveTextContent("In your bag: 5 stone, ores and jewels");
   });
 

@@ -122,6 +122,15 @@ describe("ITEM-1: items", () => {
       { id: "bone", name: "Bone" },
       { id: "serpent-scale", name: "Serpent Scale" },
       { id: "tuft-of-fur", name: "Tuft of Fur" },
+      // docs/design/mine-bosses.md.
+      { id: "shed-snakeskin", name: "Shed Snakeskin" },
+      { id: "iron-heart", name: "Iron Heart" },
+      { id: "ember-scale", name: "Ember Scale" },
+      { id: "diamond-monocle", name: "Diamond Monocle" },
+      { id: "cracked-helm", name: "Cracked Helm" },
+      { id: "velvet-cape", name: "Velvet Cape" },
+      { id: "spiked-shell", name: "Spiked Shell" },
+      { id: "cursed-crown", name: "Cursed Crown" },
       // docs/design/animals.md.
       { id: "milk-pail", name: "Wooden Milk pail" },
       { id: "stone-milk-pail", name: "Stone Milk pail" },

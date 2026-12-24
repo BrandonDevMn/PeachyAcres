@@ -12,7 +12,8 @@ the buttons, playable one-handed.
 - **BATTLEUI-1** At the top, the place's banner (SHELL-16) and its name: "Mosslantern Depths". Then one card with your portrait on
   the left, mirrored to face the enemy, and the enemy on the right (its idle frame), each with its name and a health bar with
   numbers under it. The page has no Back. The launcher button is there: going
-  anywhere is running away (COMBAT-6), and a toast says "You got away!". The banner is Delving's (DELVEUI-1).
+  anywhere is running away (COMBAT-6), and a toast says "You got away!". The banner is Delving's (DELVEUI-1). A mine boss is fought
+  in "Pebblepick Tunnel", with the mine's banner. A long name wraps.
 - **BATTLEUI-2** Under the card, a box of one height with the whole fight in it, the newest line on top and the last turn in bold;
   it scrolls by itself. It starts with "Sasquatch blocks your way!", and starts again when the game is reopened. Then who goes
   first ("You rolled 14, Rattlebones rolled 9. You go first!") and the monster's attack if it did (COMBAT-15). The lines: "You swung your Iron
@@ -36,7 +37,7 @@ the buttons, playable one-handed.
 - **BATTLEUI-4** Animations (a short lunge, a flash on a hit, the enemy's frames) play only after
   the server answers; Reduce Motion skips them.
 - **BATTLEUI-5** The end card says "You won!", "You got away!" or "Home to rest", with the drop,
-  "Stage 06 is open!" when the win opened one (DELVE-2), and Continue: back to the dungeon after a win or an escape, to the Sleep page after losing.
+  "Stage 06 is open!" when the win opened one (DELVE-2, BOSS-3), and Continue: back to the dungeon, or the mine, after a win or an escape, to the Sleep page after losing.
 
 ## Ideas / not now
 

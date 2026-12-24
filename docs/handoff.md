@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-23 (after change 135). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-23 (after change 137). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -135,12 +135,19 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   a Wooden Sword and armor win 93% at level 01, 38% at 05 and 3% at 10; Copper 82% at 10; Gold 49% at 30; Necronium 99% at 60 and 69% at 75.
 - Changes 133 to 135 shipped together: Delving says stages, and monsters show no level (DELVE-2); the closed launcher button shows where you are, with an arrow
   up (SHELL-4); stages take 2 points off every 3 (STAGE-6). Fishing's and foraging's later stages still bring nothing new: Claude suggested new finds.
+- Changes 136 and 137 shipped together: each find's die has two more sides than the one before, in the mine and the woods (GATHER-5); eight
+  bosses in the mine, on stages 10 to 80, that have to be beaten to go on (BOSS, STAGE-10, ACT-16; migration 0033, a new table that
+  counts bosses already passed as cleared). The user's 40 pictures are in. Their stats are Claude's picks for the user's 6 wins in 10;
+  Auto stopping when a boss shows up, and fights costing what a delve does, are Claude's picks too.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
+- **From changes 136 and 137**: screenshots of the tunnel on stage 10 before and after its 10 finds (go back to 10 if you're past it), a boss
+  fight with the four buttons, and Sir Mortimer Gloom's or Count Snackula's name if you get that far. Ask how Hissy Fitz feels with Stone
+  gear, and how the climb to Copper feels now that Coal and Copper are rarer.
 - **From changes 133 to 135**: a screenshot of the closed button on a few pages, a town shop included.
 
 - **From changes 128 to 131**: screenshots of Fishing after a find and after a miss, Mining with several finds, Delving, a battle some turns in (do the four
@@ -158,7 +165,7 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - **From changes 118 to 120** (2026-12-23): screenshots of the pop-up with food and without, the tunnel's chance card (eleven
   finds), the Workbench's list (48 recipes: is it too long to scroll?) and the smelter pop-up (eight recipes). Ask how 10 energy
   a go with Wooden tools and the climb to each new ore feel.
-- **Later, the user's** (2026-12-23): minions and bosses for delving; bosses on stages 10, 20, 30 …; cutting Diamonds, which Diamond tools wait for; a use for
+- **Later, the user's** (2026-12-23): minions and bosses for delving; the mine bosses' items as crafting materials; cutting Diamonds, which Diamond tools wait for; a use for
   Sand; more to find in the pond and the woods, whose later stages only get harder for now; the 12 seasonal finds.
 - **From changes 116 and 117** (2026-12-23): a screenshot of a solitaire Hint. On the phone only: the cards going up by themselves
   look smooth. Todos says Sleep below 10 energy (`balance.todos.sleepBelow`), a Wooden go's cost, though better tools cost less: ask if it should drop.

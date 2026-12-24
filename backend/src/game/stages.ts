@@ -1,4 +1,5 @@
 import { balance } from "../shared/balance";
+import { BOSSES, bossAt } from "../shared/bosses";
 import { stageAt, stageNumber } from "../shared/stages";
 import type { StageAt, StageGain, StageSkill, StageView } from "../shared/types";
 
@@ -6,14 +7,29 @@ import type { StageAt, StageGain, StageSkill, StageView } from "../shared/types"
 
 export const STAGE_SKILLS: readonly StageSkill[] = ["fishing", "mining", "foraging"];
 
-/** STAGE-1, STAGE-2: where this many catches have put you. */
-export function stageView(skill: StageSkill, catches: number): StageView {
+/** STAGE-10: whether a stage has a boss in the way. `cleared` is the stage of the furthest one that isn't any more. */
+const blocks = (skill: StageSkill, stage: number, cleared: number) => skill === "mining" && stage > cleared && bossAt(stage) !== null;
+
+/** STAGE-1, STAGE-2, STAGE-10: where this many catches have put you. */
+export function stageView(skill: StageSkill, catches: number, cleared = 0): StageView {
   const { catchesPerStage } = balance.stages;
+  const done = catches / catchesPerStage;
+  if (blocks(skill, done, cleared)) return { skill, ...stageAt(done), catches: catchesPerStage, needed: catchesPerStage, bossWaiting: true };
   return { skill, ...stageAt(Math.floor(catches / catchesPerStage) + 1), catches: catches % catchesPerStage, needed: catchesPerStage };
 }
 
 /** The stage after a catch, and whether that catch cleared one. */
-export const stageGain = (skill: StageSkill, catches: number): StageGain => ({ ...stageView(skill, catches), movedUp: catches > 0 && catches % balance.stages.catchesPerStage === 0 });
+export function stageGain(skill: StageSkill, catches: number, cleared = 0): StageGain {
+  const view = stageView(skill, catches, cleared);
+  return { ...view, movedUp: catches > 0 && view.catches === 0 };
+}
+
+/** STAGE-10: the most catches there can be until the next boss is beaten; null when none is ahead. */
+export function mostCatches(skill: StageSkill, catches: number, cleared: number): number | null {
+  const { catchesPerStage } = balance.stages;
+  const next = BOSSES.map((b) => balance.bosses[b.id].stage).find((stage) => blocks(skill, stage, cleared) && stage * catchesPerStage >= catches);
+  return next === undefined ? null : next * catchesPerStage;
+}
 
 /** STAGE-7: a stage as a page may send it, or null when it isn't one. */
 export function stageAtOf(value: unknown): StageAt | null {

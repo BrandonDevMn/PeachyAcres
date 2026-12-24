@@ -53,7 +53,7 @@ describe("TOWN-2, TOWN-5: what they sell", () => {
       { itemId: "axe", price: 0 },
       { itemId: "iron-axe", price: 1000 },
     ]);
-    expect(MERCHANTS.marnie).toEqual({ bone: 15, "serpent-scale": 15, "tuft-of-fur": 15 }); // docs/design/town.md
+    expect(MERCHANTS.marnie).toMatchObject({ bone: 15, "serpent-scale": 15, "tuft-of-fur": 15 }); // docs/design/town.md
     expect(stockFor("marnie", "sprong")).toEqual([{ itemId: "sword", price: 0 }, ...better("sword")]); // docs/design/town.md
     expect(MERCHANTS.walter).toEqual({ "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 });
     expect(stockFor("gill", "sprong")).toEqual([

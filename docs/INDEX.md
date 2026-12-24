@@ -13,6 +13,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/skills.md](design/skills.md) | SKILL | Six skills, XP per try, levels, success chances, where skills show |
 | [design/gathering.md](design/gathering.md) | GATHER | Fishing, mining, foraging: the seasonal places, a go's checks, rolls and finds |
 | [design/stages.md](design/stages.md) | STAGE | Stages for fishing, mining and foraging: catches, worlds, the season reset |
+| [design/mine-bosses.md](design/mine-bosses.md) | BOSS | The mine's eight bosses: their stages, items, strength, and how they block the way |
 | [design/delving.md](design/delving.md) | DELVE | Mosslantern Depths: its levels, the monsters there and their health, starting a fight |
 | [design/town.md](design/town.md) | TOWN | Peachyville's order, the shops (who buys and gives what), selling, buying, their words |
 | [design/animals.md](design/animals.md) | ANIMAL | Barns and coops, buying cows and chickens, troughs, milking and eggs |

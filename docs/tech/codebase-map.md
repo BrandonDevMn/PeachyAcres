@@ -61,6 +61,8 @@ docs/art/                the artist brief, sheets and reference pictures
   `CowShop.tsx` has `COWS` / `CHICKENS`. A third kind is mostly a third entry plus a migration.
 - **Places to make things**: `WORKBENCH` / `KITCHEN` in `routes/workbench.ts` (table, recipes, words) and in
   `components/WorkbenchScreen.tsx`. A third is a third entry on each side plus a table.
+- **Fights** start in `routes/fights.ts` (energy, who goes first, the battle, one write), for Delving and the mine's bosses; the
+  turns are `routes/battle.ts`. An enemy's stats come from `monsterStats` in `shared/combat.ts`.
 - **Names** typed by players (characters, farms, animals) all go through
   `backend/src/shared/names.ts` (`cleanName`, `nameProblem`), on both sides.
 - **Medals** are Bag items with an id pattern, `gold-medal-N` (`shared/items.ts`: `medalOf`,

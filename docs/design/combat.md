@@ -4,13 +4,13 @@ Rule prefix: `COMBAT` · Numbers: `balance.combat` · Code:
 `backend/src/game/battle.ts`, `routes/battle.ts` (turns) · Screen:
 [ux/battle.md](../ux/battle.md)
 
-Friendly, turn-based fights. Cozy and playful, never gory. Delving starts them
-([delving.md](delving.md)).
+Friendly, turn-based fights. Cozy and playful, never gory. Delving
+([delving.md](delving.md)) and the mine's bosses ([mine-bosses.md](mine-bosses.md)) start them.
 
 ## Starting a battle
 
-- **COMBAT-1** Only delving starts a battle (DELVE-3). Gathering never does.
-- **COMBAT-2** The enemies and their drop. Their health is the level's (DELVE-4):
+- **COMBAT-1** Delving (DELVE-3) and the mine's bosses (BOSS-4) start a battle, each with its own button. A gather never does.
+- **COMBAT-2** Delving's enemies and their drop. Their health is the level's (DELVE-4). The mine's bosses are BOSS-1:
 
   | Enemy | Drop |
   | ----- | ---- |

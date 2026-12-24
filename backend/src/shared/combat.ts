@@ -1,4 +1,5 @@
 import { balance } from "./balance";
+import { type BossId, bossOf } from "./bosses";
 import { isStrong, monsterHealth } from "./delving";
 import type { EnemyId } from "./types";
 
@@ -16,13 +17,39 @@ export const MOVE_NAMES: Record<MoveId, string> = {
   "tidal-chomp": "Tidal Chomp",
   "big-swat": "Big Swat",
   "mega-hug": "Mega Hug",
+  "snake-snap": "Snake Snap",
+  "stony-stare": "Stony Stare",
+  "creaky-clobber": "Creaky Clobber",
+  "door-slam": "Door Slam",
+  "belly-bump": "Belly Bump",
+  "hot-breath": "Hot Breath",
+  "club-bonk": "Club Bonk",
+  "evil-eye": "Evil Eye",
+  "gloomy-slash": "Gloomy Slash",
+  "knight-night": "Knight Night",
+  "fork-poke": "Fork Poke",
+  "midnight-snack": "Midnight Snack",
+  "mane-event": "Mane Event",
+  "sting-operation": "Sting Operation",
+  "staff-whack": "Staff Whack",
+  "grave-mistake": "Grave Mistake",
 };
 /** Each monster's moves, the strongest first: it uses the first that's ready. */
 export const MONSTER_MOVES: Record<EnemyId, readonly MoveId[]> = {
   rattlebones: ["rib-rattler", "bone-bonk"],
   "pond-serpent": ["tidal-chomp", "tail-slap"],
   sasquatch: ["mega-hug", "big-swat"],
+  "hissy-fitz": ["stony-stare", "snake-snap"],
+  "rusty-hinges": ["door-slam", "creaky-clobber"],
+  scorchibald: ["hot-breath", "belly-bump"],
+  "seymour-lots": ["evil-eye", "club-bonk"],
+  "sir-mortimer-gloom": ["knight-night", "gloomy-slash"],
+  "count-snackula": ["midnight-snack", "fork-poke"],
+  "tara-rasque": ["sting-operation", "mane-event"],
+  lichard: ["grave-mistake", "staff-whack"],
 };
+
+const isBoss = (enemy: EnemyId): enemy is BossId => bossOf(enemy) !== null;
 
 /** COMBAT-13: the chance to hit, in percent. */
 export const hitChance = (skill: number, attackBonus: number, defense: number): number =>
@@ -39,8 +66,12 @@ export interface MonsterStats {
   armor: number;
 }
 
-/** COMBAT-17, DELVE-4: a monster's stats at a level. */
+/** COMBAT-17, DELVE-4: a monster's stats at a level. BOSS-5: a boss's, which are its own at any. */
 export function monsterStats(enemy: EnemyId, level: number): MonsterStats {
+  if (isBoss(enemy)) {
+    const { stage: _stage, ...stats } = balance.bosses[enemy];
+    return { ...stats, strong: true };
+  }
   const m = C.monsters[enemy];
   const each = (every: number) => Math.floor(level / every);
   return {

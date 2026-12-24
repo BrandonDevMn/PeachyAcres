@@ -46,6 +46,8 @@ One sheet with everything on it works for icons (cut out, 48 × 48), never for b
 5. Whole sheets: add the sheet to `frontend/scripts/art_sheets.py`, regenerate templates with
    `make-art-sheets.py`, import with `import-art-sheet.py`. Scenes and panels split by gutters:
    `import-scene-panels.py` or `import-panel-art.py`.
+   Painted poses or items on magenta, any size: `import-pose-sheets.py` cuts them, one scale for all of a monster's poses. Look
+   for leftover pink in a glow or smoke: it can't tell those from the background.
 6. If the user sent a CHARACTER.md, its lines go verbatim into the code file the design doc names.
 
 Scenes are 256 × 240 (one frame each, up to 64 colours); when an artist sends tall panels,

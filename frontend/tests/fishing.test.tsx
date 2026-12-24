@@ -275,6 +275,7 @@ describe("ITEM-1: the trout in the inventory", () => {
       "armor", "stone-armor", "copper-armor", "iron-armor", "gold-armor", "diamond-armor", "darksteel-armor", "mythreal-armor", "adamantine-armor", "necronium-armor", // docs/design/combat.md
       // docs/design/town.md.
       "bone", "serpent-scale", "tuft-of-fur",
+      "shed-snakeskin", "iron-heart", "ember-scale", "diamond-monocle", "cracked-helm", "velvet-cape", "spiked-shell", "cursed-crown",
       // docs/design/animals.md.
       "milk-pail", "stone-milk-pail", "copper-milk-pail", "iron-milk-pail", "gold-milk-pail", "diamond-milk-pail", "darksteel-milk-pail", "mythreal-milk-pail", "adamantine-milk-pail", "necronium-milk-pail", "feed", "milk",
       // docs/design/animals.md.

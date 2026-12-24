@@ -1,5 +1,6 @@
 import type { InventoryItem as BagItem } from "@shared/items";
 import { pickOne, toolInfo } from "@shared/tools";
+import { BOSSES, type BossId, bossOf } from "@shared/bosses";
 import { MOVE_NAMES, hitChance, monsterStats } from "@shared/combat";
 import { stageName } from "@shared/stages";
 import { remember } from "../known";
@@ -20,7 +21,9 @@ import { inUse, ownsAny, useMyTools } from "../myTools";
 // everything; this shows what it answered. A failed request can be tried again with the same
 // request id, so nothing happens twice.
 
-export const ENEMY_NAMES: Record<Enemy, string> = { rattlebones: "Rattlebones", "pond-serpent": "Pond Serpent", sasquatch: "Sasquatch" };
+export const ENEMY_NAMES: Record<Enemy, string> = { rattlebones: "Rattlebones", "pond-serpent": "Pond Serpent", sasquatch: "Sasquatch", ...(Object.fromEntries(BOSSES.map((b) => [b.id, b.name])) as Record<BossId, string>) };
+/** What each leaves behind (COMBAT-2, BOSS-1), for the end card. */
+const DROPS: Partial<Record<Enemy, ItemId>> = { rattlebones: "bone", "pond-serpent": "serpent-scale", sasquatch: "tuft-of-fur" };
 const NAMES: Record<string, string> = Object.fromEntries(ITEMS.map((i) => [i.id, i.name]));
 /** How long the enemy shows its attack or hit frame after a turn. */
 export const POSE_MS = 600;
@@ -48,7 +51,7 @@ export function eventText(event: BattleEvent, id: Enemy, sword = "Sword"): strin
     case "no_escape":
       return "You couldn't get away!";
     case "won":
-      return `You won! You found a ${NAMES[event.drop]}.`;
+      return `You won! You found ${/^[AEIOU]/.test(NAMES[event.drop]!) ? "an" : "a"} ${NAMES[event.drop]}.`;
     case "lost":
       return "You're worn out... You head home to rest.";
   }
@@ -108,7 +111,7 @@ export default function BattleScreen({
   const [busy, setBusy] = useState(false);
   const [trouble, setTrouble] = useState(false);
   const [itemsOpen, setItemsOpen] = useState(false);
-  /** DELVE-2: the level this win opened. */
+  /** DELVE-2, BOSS-3: the stage this win opened. */
   const [opened, setOpened] = useState<number | null>(null);
   const [pose, setPose] = useState<1 | 2 | 3>(1);
   // The request being sent; kept after a failure so "Try again" repeats it exactly.
@@ -148,7 +151,7 @@ export default function BattleScreen({
         const { result } = answer;
         if (result.opened) {
           setOpened(result.opened);
-          remember("delving", { deepest: result.opened });
+          if (!bossOf(battle.enemy)) remember("delving", { deepest: result.opened });
         }
         onStats(result.stats);
         if (result.items) {
@@ -205,7 +208,7 @@ export default function BattleScreen({
         <div className="flex min-w-0 flex-col items-center gap-1">
           {/* The enemies are drawn facing left, towards you. */}
           <img data-testid="enemy" data-frame={frame} src={enemyIcon(`${battle.enemy}-${frame}`)} alt={enemyName} width={96} height={96} className={portrait} />
-          <p className="w-full whitespace-nowrap font-rounded font-bold">
+          <p className="w-full text-balance font-rounded font-bold">
             {enemyName}
           </p>
           <HealthBar label={`${enemyName}'s health`} current={battle.enemyHp} max={battle.enemyHpMax} />
@@ -232,7 +235,7 @@ export default function BattleScreen({
         // Rule 6: the end, with Continue.
         <div data-testid="battle-end" className="flex flex-col items-center gap-3 rounded-2xl bg-card p-4 shadow-sm">
           {battle.status === "won" && (
-            <img src={itemIcon(battle.enemy === "rattlebones" ? "bone" : battle.enemy === "pond-serpent" ? "serpent-scale" : "tuft-of-fur")} alt="" width={48} height={48} className="h-16 w-16 rounded-xl bg-peach-100" />
+            <img src={itemIcon((bossOf(battle.enemy)?.drop ?? DROPS[battle.enemy])!)} alt="" width={48} height={48} className="h-16 w-16 rounded-xl bg-peach-100" />
           )}
           <p className="font-rounded text-xl font-bold">{battle.status === "won" ? "You won!" : battle.status === "fled" ? "You got away!" : "Home to rest"}</p>
           {opened && <p className="font-semibold text-orchard">Stage {stageName(opened)} is open!</p>}

@@ -6,7 +6,7 @@ import { inUse, ownsAny, useMyTools } from "../myTools";
 import AutoArrows from "./AutoArrows";
 import ChanceCard from "./ChanceCard";
 import ToolCard from "./ToolCard";
-import type { Battle, PlayerStats, RealMonth, SkillView, StageView } from "@shared/types";
+import type { Battle, BattleEvent, PlayerStats, RealMonth, SkillView, StageView } from "@shared/types";
 import { SKILL_NAME } from "../skills";
 import type { Activity } from "../activities";
 import { getInventory } from "../api";
@@ -14,6 +14,8 @@ import { outOfEnergy } from "../energy";
 import { animIcon, itemIcon } from "../icons";
 import { stageName, stageNumber } from "@shared/stages";
 import { playedStage } from "../stages";
+import { bossAt } from "@shared/bosses";
+import BossCard from "./BossCard";
 import type { Page } from "../menus";
 
 export const FRAME_MS = 250;
@@ -82,7 +84,7 @@ export default function ActivityScreen({
   onRefresh: () => void;
   onOffline: () => void;
   onGo?: (page: Page) => void;
-  onBattle?: (battle: Battle) => void;
+  onBattle?: (battle: Battle, events?: BattleEvent[]) => void;
 }) {
   const [items, setItems] = useState<InventoryItem[] | null>(known);
   const [moving, setMoving] = useState(false);
@@ -132,6 +134,8 @@ export default function ActivityScreen({
   // STAGE-7: the stage being played, which may be one already cleared.
   const stage = furthest && playedStage(furthest, pick);
   const cleared = !!stage && stage !== furthest;
+  // BOSS-1, ACT-16: only the mine has them.
+  const boss = stage && activity.skill === "mining" ? bossAt(stageNumber(stage)) : null;
   const turn = (by: 1 | -1) => {
     if (!furthest || !stage) return;
     const next = stageNumber(stage) + by;
@@ -216,6 +220,12 @@ export default function ActivityScreen({
     }, autoFirst.current ? 0 : prefersCalm() ? CALM_AUTO_GAP_MS : AUTO_GAP_MS);
     return () => window.clearTimeout(timer);
   }, [auto, moving, hasTool, blocked, tired]);
+
+  // ACT-15: the find that brings a boss out stops Auto, once. It can be turned on again to keep mining here.
+  const bossWaiting = !!furthest?.bossWaiting;
+  useEffect(() => {
+    if (bossWaiting) setAuto(false);
+  }, [bossWaiting]);
 
   return (
     <div className="flex flex-col gap-3">
@@ -336,6 +346,23 @@ export default function ActivityScreen({
           <p className="text-sm text-bark/60">What you find shows up here.</p>
         )}
       </div>
+
+      {boss && stage && (
+        <BossCard
+          key={boss.id}
+          boss={boss}
+          state={cleared ? "again" : stage.bossWaiting ? "waiting" : "soon"}
+          needed={stage.needed}
+          stats={stats}
+          items={items}
+          waiting={working}
+          onBattle={(battle, events) => onBattle?.(battle, events)}
+          onStats={onStats}
+          onRefresh={onRefresh}
+          onGo={onGo}
+          onOffline={onOffline}
+        />
+      )}
 
       {skill && stage && (
         <ChanceCard

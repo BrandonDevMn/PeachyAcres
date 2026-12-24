@@ -20,8 +20,8 @@ const foe = { enemy: "rattlebones", enemyHp: 6, health: 10, level: 1 } as const;
 const MISS = 99; // a d100 of 100
 
 describe("COMBAT-2: who there is to meet", () => {
-  it("three enemies, each with its drop", () => {
-    expect(ENEMIES).toEqual({
+  it("three enemies, each with its drop; the bosses are in mine-bosses.test.ts", () => {
+    expect(ENEMIES).toMatchObject({
       rattlebones: { name: "Rattlebones", drop: "bone" },
       "pond-serpent": { name: "Pond Serpent", drop: "serpent-scale" },
       sasquatch: { name: "Sasquatch", drop: "tuft-of-fur" },

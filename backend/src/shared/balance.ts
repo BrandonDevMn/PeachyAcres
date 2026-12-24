@@ -59,26 +59,26 @@ export const balance = {
     energyPerGo: { wooden: 10, stone: 9, copper: 8, iron: 7, gold: 6, diamond: 5, darksteel: 4, mythreal: 3, adamantine: 2, necronium: 1 },
     /**
      * GATHER-5, GATHER-10: the dice a hit rolls, the stage each opens at, and its sides: the highest number
-     * finds the item. The nth find's die has n sides. The user's (2026-12-23).
+     * finds the item. Each find's die has two more sides than the one before it. The user's (2026-12-23).
      */
     dice: {
       fishing: [{ find: "trout", from: 1, die: 1 }],
       mining: [
         { find: "stone", from: 1, die: 1 },
-        { find: "coal", from: 5, die: 2 },
-        { find: "copper-ore", from: 11, die: 3 },
-        { find: "sand", from: 15, die: 4 },
-        { find: "iron-ore", from: 21, die: 5 },
-        { find: "gold-ore", from: 31, die: 6 },
-        { find: "uncut-diamond", from: 41, die: 7 },
-        { find: "darksteel-ore", from: 51, die: 8 },
-        { find: "mythreal-ore", from: 61, die: 9 },
-        { find: "adamantine-ore", from: 71, die: 10 },
-        { find: "necronium-ore", from: 81, die: 11 },
+        { find: "coal", from: 5, die: 3 },
+        { find: "copper-ore", from: 11, die: 5 },
+        { find: "sand", from: 15, die: 7 },
+        { find: "iron-ore", from: 21, die: 9 },
+        { find: "gold-ore", from: 31, die: 11 },
+        { find: "uncut-diamond", from: 41, die: 13 },
+        { find: "darksteel-ore", from: 51, die: 15 },
+        { find: "mythreal-ore", from: 61, die: 17 },
+        { find: "adamantine-ore", from: 71, die: 19 },
+        { find: "necronium-ore", from: 81, die: 21 },
       ],
       foraging: [
         { find: "oak-wood", from: 1, die: 1 },
-        { find: "honey", from: 11, die: 2 },
+        { find: "honey", from: 11, die: 3 },
       ],
     },
   },
@@ -106,7 +106,11 @@ export const balance = {
       // Coffee Beans at 40 match the other crops: Claude's pick (2026-12-22).
       petunia: { strawberry: 40, peach: 40, pumpkin: 40, "coffee-beans": 40, thistle: 40 },
       walter: { "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 },
-      marnie: { bone: 15, "serpent-scale": 15, "tuft-of-fur": 15 },
+      marnie: {
+        bone: 15, "serpent-scale": 15, "tuft-of-fur": 15,
+        // The mine bosses' items: the user's, from Claude's suggestions (2026-12-23).
+        "shed-snakeskin": 100, "iron-heart": 200, "ember-scale": 300, "diamond-monocle": 400, "cracked-helm": 500, "velvet-cape": 600, "spiked-shell": 700, "cursed-crown": 800,
+      },
       // Mayonnaise and Cheese pay 15 more than what goes in them: the user's, from Claude's suggestions (2026-12-22).
       daisy: { milk: 20, egg: 10, mayonnaise: 45, cheese: 75 },
     },
@@ -404,6 +408,23 @@ export const balance = {
       "tidal-chomp": { damageDie: 8, damageBonus: 0, attackBonus: 0, rechargeDie: 6 },
       "big-swat": { damageDie: 4, damageBonus: 0, attackBonus: 0, rechargeDie: 0 },
       "mega-hug": { damageDie: 8, damageBonus: 0, attackBonus: 0, rechargeDie: 6 },
+      // The mine's bosses (BOSS-5): the same two dice as the monsters', and each boss's own damage bonus on top.
+      "snake-snap": { damageDie: 4, damageBonus: 0, attackBonus: 0, rechargeDie: 0 },
+      "stony-stare": { damageDie: 8, damageBonus: 0, attackBonus: 0, rechargeDie: 6 },
+      "creaky-clobber": { damageDie: 4, damageBonus: 0, attackBonus: 0, rechargeDie: 0 },
+      "door-slam": { damageDie: 8, damageBonus: 0, attackBonus: 0, rechargeDie: 6 },
+      "belly-bump": { damageDie: 4, damageBonus: 0, attackBonus: 0, rechargeDie: 0 },
+      "hot-breath": { damageDie: 8, damageBonus: 0, attackBonus: 0, rechargeDie: 6 },
+      "club-bonk": { damageDie: 4, damageBonus: 0, attackBonus: 0, rechargeDie: 0 },
+      "evil-eye": { damageDie: 8, damageBonus: 0, attackBonus: 0, rechargeDie: 6 },
+      "gloomy-slash": { damageDie: 4, damageBonus: 0, attackBonus: 0, rechargeDie: 0 },
+      "knight-night": { damageDie: 8, damageBonus: 0, attackBonus: 0, rechargeDie: 6 },
+      "fork-poke": { damageDie: 4, damageBonus: 0, attackBonus: 0, rechargeDie: 0 },
+      "midnight-snack": { damageDie: 8, damageBonus: 0, attackBonus: 0, rechargeDie: 6 },
+      "mane-event": { damageDie: 4, damageBonus: 0, attackBonus: 0, rechargeDie: 0 },
+      "sting-operation": { damageDie: 8, damageBonus: 0, attackBonus: 0, rechargeDie: 6 },
+      "staff-whack": { damageDie: 4, damageBonus: 0, attackBonus: 0, rechargeDie: 0 },
+      "grave-mistake": { damageDie: 8, damageBonus: 0, attackBonus: 0, rechargeDie: 6 },
     },
     /** Energy an Attack takes, by the Sword's tier: the same as a gathering go. The user's (2026-12-23). */
     attackEnergy: { wooden: 10, stone: 9, copper: 8, iron: 7, gold: 6, diamond: 5, darksteel: 4, mythreal: 3, adamantine: 2, necronium: 1 },
@@ -421,6 +442,20 @@ export const balance = {
     /** Every one of these levels holds a stronger monster, with strongTimes the health. */
     strongEvery: 5,
     strongTimes: 2,
+  },
+  /**
+   * docs/design/mine-bosses.md: the stage of the mine each guards, and its stats, which never grow. The stages are the user's; the
+   * stats are Claude's picks (2026-12-23), for the user's 6 wins in 10 in a Sword and armor of the best metal to be had by then.
+   */
+  bosses: {
+    "hissy-fitz": { stage: 10, health: 15, offense: 5, defense: 0, initiative: 2, damageBonus: 2, armor: 0 },
+    "rusty-hinges": { stage: 20, health: 22, offense: 10, defense: 5, initiative: 5, damageBonus: 3, armor: 0 },
+    scorchibald: { stage: 30, health: 30, offense: 10, defense: 10, initiative: 5, damageBonus: 4, armor: 0 },
+    "seymour-lots": { stage: 40, health: 40, offense: 10, defense: 15, initiative: 5, damageBonus: 5, armor: 0 },
+    "sir-mortimer-gloom": { stage: 50, health: 45, offense: 10, defense: 15, initiative: 5, damageBonus: 5, armor: 0 },
+    "count-snackula": { stage: 60, health: 60, offense: 15, defense: 25, initiative: 7, damageBonus: 7, armor: 0 },
+    "tara-rasque": { stage: 70, health: 70, offense: 15, defense: 30, initiative: 7, damageBonus: 8, armor: 0 },
+    lichard: { stage: 80, health: 85, offense: 15, defense: 35, initiative: 7, damageBonus: 9, armor: 0 },
   },
   /** docs/design/time.md, "Monthly blessings". "10%" means +10 percentage points. */
   blessings: {

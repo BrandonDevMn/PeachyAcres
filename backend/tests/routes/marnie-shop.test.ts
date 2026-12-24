@@ -35,7 +35,7 @@ async function backpack(farmId: string) {
 }
 
 describe("TOWN-2: Marnie's prices", () => {
-  it("15 for each keepsake, and the free Sword (docs/design/town.md)", async () => {
+  it("15 for each monster's keepsake, 100 to 800 for the bosses', and the free Sword (docs/design/town.md)", async () => {
     const res = await call(app, "GET", "/api/v1/me/marnie", await signedInFarm());
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
@@ -43,6 +43,15 @@ describe("TOWN-2: Marnie's prices", () => {
         { itemId: "bone", price: 15 },
         { itemId: "serpent-scale", price: 15 },
         { itemId: "tuft-of-fur", price: 15 },
+        // docs/design/mine-bosses.md.
+        { itemId: "shed-snakeskin", price: 100 },
+        { itemId: "iron-heart", price: 200 },
+        { itemId: "ember-scale", price: 300 },
+        { itemId: "diamond-monocle", price: 400 },
+        { itemId: "cracked-helm", price: 500 },
+        { itemId: "velvet-cape", price: 600 },
+        { itemId: "spiked-shell", price: 700 },
+        { itemId: "cursed-crown", price: 800 },
       ],
       stock: [{ itemId: "sword", price: 0 }, ...better("sword")],
     });
