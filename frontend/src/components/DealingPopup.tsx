@@ -1,7 +1,7 @@
 import { createPortal } from "react-dom";
 import { iconSrc } from "../icons";
 
-/** CASINO-17: Hay There's hen flaps while a slow deal finishes. Nothing to tap: it goes by itself. */
+/** SOLI-13: Hay There's hen flaps while a slow deal finishes. Nothing to tap: it goes by itself. */
 export default function DealingPopup() {
   return createPortal(
     <div data-testid="dealing" className="sheet-backdrop fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">

@@ -25,7 +25,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/creameries.md](design/creameries.md) | CREAM | Creameries: their cost, the recipes (Mayonnaise, Cheese, Yogurt), ready the next day |
 | [design/aquarium.md](design/aquarium.md) | AQUA | The aquarium Walter builds: its cost, what goes in it, adding and taking out |
 | [design/bonfire.md](design/bonfire.md) | FIRE | The bonfire Walter builds, only to look at: its cost |
-| [design/casino.md](design/casino.md) | CASINO | Lola's casino: cost and payout, Slots, Blackjack, Solitaire |
+| [design/casino.md](design/casino.md) | CASINO | Lola's casino: cost and payout, Slots, Blackjack |
 | [design/hay-there.md](design/hay-there.md) | HAY | Hay There at the casino: the flapping hen, how it gets harder, what a run costs and pays |
 | [design/community.md](design/community.md) | COMM | Bonnie's weekly goal, giving, ranks and medals, the Mailbox |
 | [design/news-board.md](design/news-board.md) | NEWS | The News Board: daily jobs, what they pay, hearts and Relationships, the Updates tab |
@@ -60,6 +60,8 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/aquarium.md](ux/aquarium.md) | AQUAUI | The Aquarium page: Add fish, Remove fish, and the tank they swim in |
 | [ux/bonfire.md](ux/bonfire.md) | FIREUI | The Bonfire page: the fire, how it moves, full screen |
 | [ux/calendar.md](ux/calendar.md) | CAL | The Calendar page: this season's days, ripe crops, job deadlines, the season change |
+| [ux/solitaire.md](ux/solitaire.md) | SOLI | Solitaire: the card game on the phone, its table, deals that can be won, hints |
+| [ux/offline.md](ux/offline.md) | OFF | What works with no connection, and the Offline mode switch |
 | [ux/misc.md](ux/misc.md) | MISC | Dice and the Life Counter (on the phone only), the Updater, keeping the screen awake, sounds and music, and Beta features |
 | [ux/mail.md](ux/mail.md) | MAILUI | The illustrated Mailbox page and individual letters |
 | [ux/guilds.md](ux/guilds.md) | GUILDUI | Join the Club, a guild's page, a member's profile |

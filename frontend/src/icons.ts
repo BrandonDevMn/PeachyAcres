@@ -283,6 +283,16 @@ export const BONFIRE_PICTURES = {
   flame4: "/bonfire/flame-4.webp",
 } as const;
 
+/** Solitaire's table, what's painted on it and its buttons (docs/ux/solitaire.md), written by scripts/make-solitaire.py. */
+export const SOLITAIRE_PICTURES = {
+  table: "/solitaire/table.webp",
+  lantern: "/solitaire/lantern.webp",
+  cat: "/solitaire/cat.webp",
+  undo: "/solitaire/undo.webp",
+  hint: "/solitaire/hint.webp",
+  newGame: "/solitaire/new-game.webp",
+} as const;
+
 /** The Dice page's dice and the parchment they land on (docs/ux/misc.md), written by scripts/make-dice.py. */
 export const diePicture = (sides: number) => `/dice/d${sides}.webp`;
 export const PARCHMENT_PICTURE = "/dice/parchment.webp";
@@ -291,7 +301,19 @@ export const PARCHMENT_PICTURE = "/dice/parchment.webp";
 export const FARM_MENU_PICTURE = "/farm/farm-menu.webp";
 
 /** Every picture the game loads up front (DS-6): the icons and the location banners. */
-export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...new Set(Object.values(FARM_BANNERS)), ...Object.values(TOWN_BANNERS), ...Object.values(GAME_PICTURES), ...Object.values(AQUARIUM_PICTURES), ...Object.values(BONFIRE_PICTURES), ...balance.misc.dice.map(diePicture), PARCHMENT_PICTURE, FARM_MENU_PICTURE];
+export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...new Set(Object.values(FARM_BANNERS)), ...Object.values(TOWN_BANNERS), ...Object.values(GAME_PICTURES), ...Object.values(AQUARIUM_PICTURES), ...Object.values(BONFIRE_PICTURES), ...balance.misc.dice.map(diePicture), PARCHMENT_PICTURE, ...Object.values(SOLITAIRE_PICTURES), FARM_MENU_PICTURE];
+
+/** What the places that work with no connection show (docs/ux/offline.md OFF-7): Shelf Help has every item's icon. */
+export const OFFLINE_PICTURES: readonly string[] = [
+  ...ALL_ICONS.map((id) => `/icons/${id}.png`),
+  FARM_BANNERS.dice,
+  FARM_BANNERS["life-counter"],
+  TOWN_BANNERS.library,
+  GAME_PICTURES.cardBack,
+  ...balance.misc.dice.map(diePicture),
+  PARCHMENT_PICTURE,
+  ...Object.values(SOLITAIRE_PICTURES),
+];
 
 export function iconSrc(name: IconName): string {
   return `/icons/${name}.png`;

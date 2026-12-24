@@ -25,7 +25,7 @@ Lola's fourth game: a hen who would rather not be flying, and a great deal of ha
 - **HAY-7** A run makes one call when it starts and a second only if it won Peachies (BE-15). The server
   believes the phone's count, with two checks: each run is paid once, and it refuses more bales than
   could be passed at top speed in the time since the run started. A new run ends the last.
-  *Why:* see CASINO-13. The time check isn't a cap; an honest run never meets it.
+  *Why:* a call a flap would use up the rate limit (BE-15), and the user isn't worried about cheating at these stakes (2026-12-22). The time check isn't a cap; an honest run never meets it.
 - **HAY-8** The page shows The Lucky Peach's banner. The hen, bale, backdrop and icon are the user's art;
   every other copy of the backdrop is flipped so its edges meet. With Reduce Motion the backdrop
   stands still. After a crash she tumbles to the ground before the result shows, and Fly again waits `BREATHER_MS`, so a last flap doesn't pay for a new run.

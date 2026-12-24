@@ -54,9 +54,6 @@ export function LolaScreen({ onGo }: { onGo: (page: Page) => void }) {
         <MenuItemRow iconSrc={menuIcon("blackjack")} name="Blackjack" description={`${peachies(C.playGold)} · ${C.playEnergy} energy a hand`} onClick={() => onGo("blackjack")} />
       </li>
       <li>
-        <MenuItemRow iconSrc={menuIcon("solitaire")} name="Solitaire" description={`Free · ${C.solitaireEnergy} energy a game`} onClick={() => onGo("solitaire")} />
-      </li>
-      <li>
         <MenuItemRow iconSrc={menuIcon("hay-there")} name="Hay There" description={`Free · ${balance.hayThere.energy} energy a run`} onClick={() => onGo("hay-there")} />
       </li>
     </ul>

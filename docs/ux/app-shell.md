@@ -29,6 +29,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   picture's top edge, which the picture melts into (`Hero.tsx`). Over that, a fixed dark fade (`.status-scrim`), the same for every
   banner and only as tall as the status bar, keeps the white clock at least 4.5 to 1 over any picture. As the page scrolls, the solid
   terracotta strip fades in over it, solid by the time the picture has gone.
+  Solitaire alone has no picture (SOLI-2).
   A page with no scene of its own (Settings, Admin) keeps the solid strip, then its name, then its pixel picture on a
   120-point card. The picture has no controls or animation, and is never another page's: until its own is ready, it's the plain
   peach surface.
@@ -38,7 +39,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   *Why the fade is fixed:* the banners are bright at the top, each differently.
 - **SHELL-21** On the Aquarium and Bonfire pages, the cream page curves up over the foot of its picture, with rounded corners.
   *Why only there:* the user is trying it before it goes on every page with a picture (2026-12-23).
-- **SHELL-22** The Aquarium and Bonfire pages fill the screen and stay still: they don't scroll or bounce, and the tank or the fire takes the room left above
+- **SHELL-22** The Aquarium, Bonfire and Solitaire (SOLI-3) pages fill the screen and stay still: they don't scroll or bounce, and the tank or the fire takes the room left above
   the bar, on any phone. Only a window too short for a small one scrolls.
   *Why only there:* the other pages have lists longer than a screen (the user's choice, 2026-12-23).
 - **SHELL-20** Once a page's name has scrolled away, a small one shows under the status bar, with Back on deep pages, and
@@ -74,7 +75,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
     Smelters (SMELTUI-1), Creamery (CREAMUI-1), Aquarium (AQUAUI-1), Bonfire (FIREUI-1), Sleep (its own page, SLEEPUI-1), Mail,
     Calendar (CAL-1). Barns to Bonfire each show only once built (SHELL-17);
   - **Town:** the places in the town's order (TOWN-1), then the News Board;
-  - **Miscellaneous:** Dice, Life Counter (MISC-1), Settings, Updater (MISC-5), Share (ACCOUNT-15; it opens no page), then Admin for
+  - **Miscellaneous:** Dice, Life Counter (MISC-1), Solitaire (SOLI-1), Settings, Updater (MISC-5), Share (ACCOUNT-15; it opens no page), then Admin for
     admins only (ADMIN-2).
   Town tiles show each place's storefront (`shop-<person>`). The others reuse a picture: the place for the activities, the farm's own
   picture for Farm, the soil for Plots. It stays drawn while closed (hidden and out of reach) so its

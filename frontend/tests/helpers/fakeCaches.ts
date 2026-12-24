@@ -6,6 +6,7 @@ const keyOf = (k: Key) => (typeof k === "string" ? k : k.url);
 export interface FakeCache {
   match(key: Key): Promise<Response | undefined>;
   put(key: Key, res: Response): Promise<void>;
+  delete(key: Key): Promise<boolean>;
   entries: Map<string, Response>;
 }
 
@@ -19,6 +20,7 @@ export function makeCaches() {
       cache = {
         entries,
         match: async (key) => entries.get(keyOf(key))?.clone(),
+        delete: async (key) => entries.delete(keyOf(key)),
         put: async (key, res) => {
           entries.set(keyOf(key), res);
         },

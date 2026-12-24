@@ -1,28 +1,28 @@
-import { peachies } from "@shared/money";
-import { balance } from "@shared/balance";
-import type { InventoryItem } from "@shared/items";
-import type { PlayerStats } from "@shared/types";
-import { type CSSProperties, type PointerEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { getInventory, startSolitaire, winSolitaire } from "../api";
-import { LOLA } from "../casino";
-import { withEnergy } from "../energy";
-import { GAME_PICTURES, itemIcon } from "../icons";
+import { type CSSProperties, type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { GAME_PICTURES, SOLITAIRE_PICTURES } from "../icons";
 import { randomBelow } from "../random";
 import { type CardNo, type From, type Game, type Move, type Table, type To, cardOf, isAllUp, isWon, nextUp, play, saveGame, savedGame, suitOf, tableOf, taken } from "../solitaire";
 import { findDeck, findWay } from "../solitaireDeal";
 import { RANK_NAME, SUIT, SUIT_NAME } from "./cards";
 import ConfirmDialog from "./ConfirmDialog";
 import DealingPopup from "./DealingPopup";
-import type { Toast } from "./Toasts";
 
-// Solitaire at The Lucky Peach, docs/design/casino.md (CASINO-9 to CASINO-19). Only a new game and a
-// win call the server; every move is played here (src/solitaire.ts).
+// Solitaire, docs/ux/solitaire.md (SOLI). It never calls the server (SOLI-1): every move is played here (src/solitaire.ts).
 
-const C = balance.casino;
-/** How much of a card shows under the next one, in points (CASINO-14). */
-const UP_STEP = 28;
-const DOWN_STEP = 10;
 const CARD_HEIGHT = 72;
+/** SOLI-3: how much of a card shows under the next one, in points: with room, and at the least on all but the smallest phones. */
+const UP_STEP = 28;
+export const LEAST_STEP = 18;
+const DOWN_STEP = 10;
+const LEAST_DOWN_STEP = 4;
+
+/** SOLI-3: the strips of a column with this many cards face down and up, so that it fits in `room` points. */
+export function stepsFor(down: number, up: number, room: number): { down: number; up: number } {
+  const upStep = (downStep: number) => (up > 1 ? (room - CARD_HEIGHT - down * downStep) / (up - 1) : UP_STEP);
+  const roomy = upStep(DOWN_STEP);
+  if (roomy >= LEAST_STEP) return { down: DOWN_STEP, up: Math.min(UP_STEP, roomy) };
+  return { down: LEAST_DOWN_STEP, up: Math.max(1, Math.min(LEAST_STEP, upStep(LEAST_DOWN_STEP))) };
+}
 
 const nameOf = (c: CardNo) => `${RANK_NAME[cardOf(c).rank]} of ${SUIT_NAME[cardOf(c).suit]}`;
 const same = (a: From | null, b: From) => JSON.stringify(a) === JSON.stringify(b);
@@ -30,7 +30,7 @@ const same = (a: From | null, b: From) => JSON.stringify(a) === JSON.stringify(b
 /** How far left each drawn card sits from the one on top of it, in % of the two columns they share. */
 const FAN_STEP = 25;
 const cardBox = "h-[72px] w-full rounded-md";
-/** CASINO-19: around the cards a hint moves and the place they go. */
+/** SOLI-15: around the cards a hint moves and the place they go. */
 const HINTED = "ring-3 ring-sky-400";
 
 function Face({ card, picked, hinted = false }: { card: CardNo; picked: boolean; hinted?: boolean }) {
@@ -38,7 +38,7 @@ function Face({ card, picked, hinted = false }: { card: CardNo; picked: boolean;
   return (
     <span
       aria-hidden="true"
-      className={`relative block ${cardBox} bg-white shadow-sm ${picked ? "ring-3 ring-amber-400" : hinted ? HINTED : "ring-1 ring-bark/25"} ${suitOf(card) % 2 ? "text-red-700" : "text-bark"}`}
+      className={`relative block ${cardBox} bg-card shadow-sm ${picked ? "ring-3 ring-amber-400" : hinted ? HINTED : "ring-1 ring-bark/60"} ${suitOf(card) % 2 ? "text-red-700" : "text-bark"}`}
     >
       <span className="absolute left-1 top-1 flex items-center gap-0.5 text-lg font-bold leading-none tracking-tighter">
         {rank}
@@ -52,7 +52,7 @@ function Face({ card, picked, hinted = false }: { card: CardNo; picked: boolean;
 const Back = () => <img src={GAME_PICTURES.cardBack} alt="" draggable={false} className={`${cardBox} block object-fill shadow-sm ring-1 ring-card/60`} />;
 
 const Space = ({ children }: { children?: ReactNode }) => (
-  <span aria-hidden="true" className={`flex ${cardBox} items-center justify-center border-2 border-dashed border-card/50 text-2xl text-card/70`}>
+  <span aria-hidden="true" className={`flex ${cardBox} items-center justify-center border-2 border-dashed border-card/50 bg-[#0b4118] text-2xl text-card/70`}>
     {children}
   </span>
 );
@@ -62,11 +62,11 @@ const DRAG_FROM = 8;
 /** How long a wrong drop takes to slide back. */
 export const SLIDE_BACK_MS = 180;
 
-/** CASINO-18: between two cards going up by themselves. */
+/** SOLI-14: between two cards going up by themselves. */
 export const FINISH_STEP_MS = 70;
 const prefersCalm = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** A deal longer than this shows the hen (CASINO-17), who then stays long enough to be seen. */
+/** A deal longer than this shows the hen (SOLI-13), who then stays long enough to be seen. */
 export const SLOW_DEAL_MS = 400;
 export const HEN_STAYS_MS = 700;
 
@@ -74,7 +74,7 @@ type Box = Pick<DOMRect, "left" | "right" | "top" | "bottom">;
 /** How much two boxes overlap. */
 export const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
-/** CASINO-19: a hint in words. */
+/** SOLI-15: a hint in words. */
 export function hintWords(t: Table, move: Move): string {
   if (move === "draw") return t.stock.length ? "Turn a card from the deck." : "Turn the deck over.";
   const card = nameOf(taken(t, move.from)![0]!);
@@ -83,31 +83,35 @@ export function hintWords(t: Table, move: Move): string {
   return on === undefined ? `Move the ${card} to the empty column.` : `Move the ${card} onto the ${nameOf(on)}.`;
 }
 
-export interface SolitaireProps {
-  /** Whose game it is: each farmer's waits apart. */
-  farmer: string;
-  stats: PlayerStats | undefined;
-  onItems: (items: InventoryItem[]) => void;
-  onStats: (stats: PlayerStats) => void;
-  onToast?: (toast: Toast) => void;
-  onOffline: () => void;
+/** SOLI-5: a picture over a word, like the dice (MISC-2). */
+function PictureButton({ picture, children, disabled, onClick }: { picture: string; children: string; disabled: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className="group flex h-16 min-w-11 flex-col items-center justify-center rounded-2xl bg-card font-bold leading-tight text-bark shadow-sm ring-1 ring-inset ring-peach-100 active:bg-peach-100 disabled:text-stone-600"
+    >
+      <img src={picture} alt="" width={32} height={32} className="group-disabled:opacity-40 group-disabled:grayscale" />
+      {children}
+    </button>
+  );
 }
 
-export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToast, onOffline }: SolitaireProps) {
+/** `farmer`: whose game it is. Each farmer's waits apart (SOLI-10). */
+export default function SolitaireScreen({ farmer }: { farmer: string }) {
   const [game, setGame] = useState<Game | null>(() => savedGame(farmer));
   const [picked, setPicked] = useState<From | null>(null);
   const [line, setLine] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [paid, setPaid] = useState(false);
   const [asking, setAsking] = useState(false);
   const [slow, setSlow] = useState(false);
-  // CASINO-19: a hint is for the game as it was when asked; any move makes it old.
+  // SOLI-15: a hint is for the game as it was when asked; any move makes it old.
   const [hint, setHint] = useState<{ game: Game; move: Move } | null>(null);
   const [looking, setLooking] = useState(false);
   /** The way to win the last hint came from: following it, or undoing, needs no new search. */
   const way = useRef<{ id: string; moves: Move[] } | null>(null);
   const alive = useRef(true);
-  const claiming = useRef<string | null>(null);
 
   useEffect(() => {
     alive.current = true;
@@ -116,7 +120,7 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
     };
   }, []);
 
-  // CASINO-11: the cards under the finger. They follow it through two CSS variables on the felt, so a
+  // SOLI-9: the cards under the finger. They follow it through two CSS variables on the felt, so a
   // drag doesn't redraw the table.
   const felt = useRef<HTMLDivElement>(null);
   const press = useRef<{ from: From; x: number; y: number; pointer: number; dragging: boolean } | null>(null);
@@ -127,10 +131,24 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
 
   const table = useMemo(() => game && tableOf(game), [game]);
   const won = !!table && isWon(table);
-  /** CASINO-18: the rest goes up by itself. */
+  /** SOLI-14: the rest goes up by itself. */
   const finishing = !!table && isAllUp(table);
   const over = won || finishing;
-  const tired = !!stats && stats.energy.current < C.solitaireEnergy;
+
+  // SOLI-3: the room the columns have. Before it's known (and where nothing is laid out) they take all they like.
+  const columns = useRef<HTMLUListElement>(null);
+  const [room, setRoom] = useState(Infinity);
+  const shown = !!game;
+  useLayoutEffect(() => {
+    const list = columns.current;
+    if (!list) return;
+    const measure = () => setRoom(list.clientHeight || Infinity);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(measure);
+    watch.observe(list);
+    return () => watch.disconnect();
+  }, [shown]);
 
   const keep = (next: Game) => {
     setGame(next);
@@ -180,34 +198,6 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
     setLine(hintWords(table, next));
   };
 
-  // CASINO-13: a win is claimed at once. The game is only forgotten once the server has answered, so
-  // a claim that didn't get through is made again when the page next opens.
-  const claim = useCallback(
-    async (id: string) => {
-      if (claiming.current === id) return;
-      claiming.current = id;
-      try {
-        const answer = await winSolitaire({ gameId: id });
-        saveGame(farmer, null);
-        // Already over: the first claim was paid and its answer got lost, or another phone started a new game.
-        const items = answer.kind === "ok" ? answer.result.items : await getInventory();
-        onItems(items);
-        if (answer.kind === "ok") onToast?.({ icon: itemIcon("gold"), text: `+${peachies(answer.result.goldWon)}` });
-        if (!alive.current) return;
-        setLine(answer.kind === "ok" ? `You won ${peachies(answer.result.goldWon)}.` : "This game was already finished.");
-        setPaid(true);
-      } catch {
-        claiming.current = null;
-        if (alive.current) onOffline();
-      }
-    },
-    [farmer, onItems, onToast, onOffline],
-  );
-  const wonId = won && game ? game.id : null;
-  useEffect(() => {
-    if (wonId && !paid) void claim(wonId);
-  }, [wonId, paid, claim]);
-
   const start = async () => {
     if (busy) return;
     setBusy(true);
@@ -222,57 +212,43 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
       await new Promise((r) => window.setTimeout(r, Math.max(0, shownAt! + HEN_STAYS_MS - performance.now())));
       if (alive.current) setSlow(false);
     };
-    try {
-      // CASINO-16: the cards first, so leaving while they're looked for costs nothing.
-      const deck = await findDeck(randomBelow, () => !alive.current);
-      if (!deck) return window.clearTimeout(timer);
-      const answer = await startSolitaire();
-      if (answer.kind === "ok") {
-        const next: Game = { id: answer.result.gameId, deck, moves: [] };
-        saveGame(farmer, next); // it's paid for, even if the page has closed
-        onStats(answer.result.stats);
-        await henLeaves();
-        if (!alive.current) return;
-        setGame(next);
-        setPicked(null);
-        setPaid(false);
-        setLine(null);
-      } else {
-        await henLeaves();
-        if (alive.current) setLine(LOLA.tired);
-      }
-      if (alive.current) setBusy(false);
-    } catch {
-      window.clearTimeout(timer);
-      if (alive.current) onOffline();
-    }
+    // SOLI-12: only a game that can be won is dealt.
+    const deck = await findDeck(randomBelow, () => !alive.current);
+    if (deck) await henLeaves();
+    else window.clearTimeout(timer);
+    if (!deck || !alive.current) return;
+    keep({ id: crypto.randomUUID(), deck, moves: [] });
+    setPicked(null);
+    setLine(null);
+    setBusy(false);
   };
 
   const startButton = (label: string) => (
-    <button
-      type="button"
-      disabled={busy}
-      onClick={withEnergy(stats?.energy.current, C.solitaireEnergy, start)}
-      className="flex h-16 min-h-11 w-full flex-col items-center justify-center rounded-2xl bg-peach-600 px-6 font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
-    >
-      <span className="text-xl">{busy ? "Dealing…" : label}</span>
-      <span className="text-sm font-normal opacity-90">Free · {C.solitaireEnergy} energy</span>
+    <button type="button" disabled={busy} onClick={start} className="h-16 min-h-11 w-full shrink-0 rounded-2xl bg-peach-600 px-6 text-xl font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600">
+      {busy ? "Dealing…" : label}
     </button>
   );
   const says = (text: string | null) => (
-    <p role="status" data-testid="solitaire-says" className="min-h-6 text-center font-semibold text-bark/80">
+    <p role="status" data-testid="solitaire-says" className="min-h-6 shrink-0 text-center font-semibold text-bark/80">
       {text ?? ""}
     </p>
   );
 
+  /** SOLI-3, SOLI-4: the wood frame stretches to the room there is; the lantern and the cat are painted on the felt. */
+  const cardTable = (inside: ReactNode) => (
+    <div ref={felt} data-testid="felt" className="card-table relative -mx-2.5 flex min-h-0 flex-1 flex-col">
+      <img src={SOLITAIRE_PICTURES.lantern} alt="" draggable={false} className="pointer-events-none absolute bottom-5 left-5 w-[27%]" />
+      <img src={SOLITAIRE_PICTURES.cat} alt="" draggable={false} className="pointer-events-none absolute bottom-5 right-5 w-[33%]" />
+      <div className="relative flex min-h-0 flex-1 flex-col gap-3 px-6 pb-6 pt-8">{inside}</div>
+    </div>
+  );
+
   if (!game || !table)
     return (
-      <div className="flex flex-col gap-3">
-        <p className="rounded-2xl bg-card p-4 text-center font-semibold shadow-sm">
-          Build all four suits up from ace to king and win {peachies(C.solitaireWinGold)}.
-        </p>
+      <div className="flex min-h-0 flex-1 flex-col gap-2">
+        {cardTable(<p className="m-auto max-w-64 pb-20 text-center text-xl font-bold text-card">Build all four suits up, from ace to king.</p>)}
+        {says(null)}
         {startButton("Deal")}
-        {says(tired && !busy ? LOLA.tired : line)}
         {slow && <DealingPopup />}
       </div>
     );
@@ -285,7 +261,7 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
     return true;
   };
 
-  /** CASINO-11: a tap on cards, or on a place that takes them. `from` is what the tap would pick up. */
+  /** SOLI-9: a tap on cards, or on a place that takes them. `from` is what the tap would pick up. */
   const tap = (from: From | null, to: To | null) => {
     if (over) return;
     if (picked) {
@@ -383,9 +359,10 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
   const tapped = (on: boolean) => ({ "aria-pressed": on });
 
   return (
-    <div className="flex flex-col gap-3">
-      <div ref={felt} data-testid="felt" className="flex flex-col gap-3 rounded-2xl bg-[#3f6b46] p-2 shadow-sm">
-        {/* CASINO-15: the piles on the left, the drawn cards, the deck in the right corner. The row
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      {cardTable(
+        <>
+        {/* SOLI-11: the piles on the left, the drawn cards, the deck in the right corner. The row
             being dragged from is drawn over the other. */}
         <div className={`grid grid-cols-7 gap-1 ${drag && drag.from.at !== "column" ? "relative z-10" : ""}`}>
           <div data-drop="piles" role="group" aria-label="Piles" className={`col-span-4 grid grid-cols-4 gap-1 rounded-md ${hintTo?.at === "piles" ? HINTED : ""}`}>
@@ -446,13 +423,14 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
             {table.stock.length ? <Back /> : <Space>{table.waste.length ? "↻" : ""}</Space>}
           </button>
         </div>
-        <ul aria-label="Columns" className="grid min-h-72 grid-cols-7 gap-1">
+        <ul ref={columns} aria-label="Columns" className="grid min-h-0 flex-1 grid-cols-7 gap-1">
           {table.columns.map((c, column) => {
-            const top = c.down.length * DOWN_STEP;
+            const step = stepsFor(c.down.length, c.up.length, room);
+            const top = c.down.length * step.down;
             return (
-              <li key={column} aria-label={`Column ${column + 1}${c.down.length ? `, ${c.down.length} face down` : ""}`} data-drop={column} className={`relative ${drag?.from.at === "column" && drag.from.column === column ? "z-10" : ""}`} style={{ minHeight: top + Math.max(0, c.up.length - 1) * UP_STEP + CARD_HEIGHT }}>
+              <li key={column} aria-label={`Column ${column + 1}${c.down.length ? `, ${c.down.length} face down` : ""}`} data-drop={column} className={`relative ${drag?.from.at === "column" && drag.from.column === column ? "z-10" : ""}`}>
                 {c.down.map((_, i) => (
-                  <span key={`down-${i}`} data-testid="face-down" className="absolute inset-x-0" style={{ top: i * DOWN_STEP }}>
+                  <span key={`down-${i}`} data-testid="face-down" className="absolute inset-x-0" style={{ top: i * step.down }}>
                     <Back />
                   </span>
                 ))}
@@ -478,7 +456,7 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
                       {...draggable({ at: "column", column, count })}
                       onClick={unlessDragged(() => tap({ at: "column", column, count }, { at: "column", column }))}
                       className="absolute inset-x-0 touch-none"
-                      style={{ top: top + i * UP_STEP, ...following(!!dragsColumn(column, count)) }}
+                      style={{ top: top + i * step.up, ...following(!!dragsColumn(column, count)) }}
                     >
                       <Face
                         card={card}
@@ -492,14 +470,15 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
             );
           })}
         </ul>
-      </div>
-      {says(finishing ? "Every card is face up. You've won!" : line)}
+        </>,
+      )}
+      {says(won ? "You won!" : finishing ? "Every card is face up. You've won!" : line)}
       {won ? (
-        paid && startButton("Play again")
+        startButton("Play again")
       ) : (
-        <div className="grid grid-cols-3 gap-2">
-          <button
-            type="button"
+        <div className="grid shrink-0 grid-cols-3 gap-2">
+          <PictureButton
+            picture={SOLITAIRE_PICTURES.undo}
             disabled={busy || finishing || !game.moves.length}
             onClick={() => {
               if (drag) return;
@@ -507,33 +486,23 @@ export default function SolitaireScreen({ farmer, stats, onItems, onStats, onToa
               setPicked(null);
               setLine(null);
             }}
-            className="h-14 rounded-2xl bg-peach-600 text-lg font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
           >
             Undo
-          </button>
-          <button
-            type="button"
-            disabled={busy || finishing || looking}
-            onClick={() => !drag && void showHint()}
-            className="h-14 rounded-2xl border-2 border-peach-600 bg-white text-lg font-semibold text-peach-600 disabled:border-stone-300 disabled:text-stone-600"
-          >
+          </PictureButton>
+          <PictureButton picture={SOLITAIRE_PICTURES.hint} disabled={busy || finishing || looking} onClick={() => !drag && void showHint()}>
             {looking ? "Looking…" : "Hint"}
-          </button>
-          <button
-            type="button"
-            disabled={busy || finishing}
-            onClick={withEnergy(stats?.energy.current, C.solitaireEnergy, () => setAsking(true))}
-            className="h-14 rounded-2xl border-2 border-peach-600 bg-white text-lg font-semibold text-peach-600 disabled:border-stone-300 disabled:text-stone-600"
-          >
+          </PictureButton>
+          {/* SOLI-5: a game nobody has touched is no loss. */}
+          <PictureButton picture={SOLITAIRE_PICTURES.newGame} disabled={busy || finishing} onClick={() => !drag && (game.moves.length ? setAsking(true) : void start())}>
             {busy ? "Dealing…" : "New game"}
-          </button>
+          </PictureButton>
         </div>
       )}
       {slow && <DealingPopup />}
       {asking && (
         <ConfirmDialog
           title="Start a new game?"
-          text={`This one ends, and a new game costs ${C.solitaireEnergy} energy.`}
+          text="This one ends."
           confirmLabel="New game"
           cancelLabel="Keep playing"
           onConfirm={() => {

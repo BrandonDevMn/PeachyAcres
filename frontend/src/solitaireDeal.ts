@@ -1,6 +1,6 @@
 import { type CardNo, type Move, type Table, deal, isWon, play, rankOf, shuffled, suitOf } from "./solitaire";
 
-// Finding a shuffle that can be won, docs/design/casino.md CASINO-16: a search for one way to win. It
+// Finding a shuffle that can be won, docs/design/casino.md SOLI-12: a search for one way to win. It
 // doesn't need every way, or to be sure a shuffle can't be won: one it gives up on is thrown away.
 //
 // The deck turns one card at a time without limit, so any card left in it can be reached whenever it's
@@ -172,13 +172,13 @@ async function gently<T>(looking: Generator<void, T>, stopped: () => boolean): P
   return null;
 }
 
-/** CASINO-16: a winnable shuffle; null once `stopped`. */
+/** SOLI-12: a winnable shuffle; null once `stopped`. */
 export const findDeck = (below: (n: number) => number, stopped: () => boolean) => gently(winnableDeck(below), stopped);
 
 /** A hint looks at more positions than a deal: there's no other table to try instead. */
 export const HINT_LIMIT = 20_000;
 
-/** CASINO-19: moves that win from here, or null when none are found (or once `stopped`). */
+/** SOLI-15: moves that win from here, or null when none are found (or once `stopped`). */
 export async function findWay(t: Table, stopped: () => boolean): Promise<Move[] | null> {
   const answer = await gently(searchFrom(t, HINT_LIMIT), stopped);
   return answer && movesFrom(t, answer);

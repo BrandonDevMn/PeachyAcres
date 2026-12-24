@@ -54,7 +54,7 @@ worker, talking to the server, build stamps, and the test gotchas. How screens l
   *Why:* if iOS still leaves a strip under the web view (FE-21, issue 001), it matches the top.
 - **FE-10** Safe areas come from `env(safe-area-inset-*)`, never hard-coded: the strip or the
   scrim behind the clock is the top inset's height (SHELL-16), and the footer bar sits above the bottom one (SHELL-4).
-- **FE-11** Every control is at least 44 × 44 points (solitaire's overlapped cards aside, CASINO-14); no hover-only interactions; text inputs use
+- **FE-11** Every control is at least 44 × 44 points (solitaire's overlapped cards aside, SOLI-3); no hover-only interactions; text inputs use
   at least 16 px text (so iOS doesn't zoom on focus); no text selection on game UI.
 
 ## Service worker (`src/sw/`, served unhashed at `/sw.js`)
@@ -67,7 +67,7 @@ worker, talking to the server, build stamps, and the test gotchas. How screens l
   *Why:* mid-release the server can answer a new file's name with the game page and a 200
   (single-page fallback); kept as the stylesheet, it leaves the game unstyled on every open.
 - **FE-13** Game state is never cached or played offline. With no connection the app shows
-  "Can't reach the farm" with a Try again button.
+  "Can't reach the farm" with a Try again button, and the places that need no server ([offline.md](../ux/offline.md)).
 - **FE-14** The game never offers an update by itself. A new version is loaded when the game is closed and opened again
   (pages are network first, FE-12), or by the Updater (MISC-7), which downloads the new worker, tells it to take over and
   reloads once it has. The very first install never reloads.

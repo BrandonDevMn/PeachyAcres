@@ -75,7 +75,7 @@ describe("CASINO-1, CASINO-2, CASINO-3: slots", () => {
   });
 });
 
-describe("CASINO-9, CASINO-12, CASINO-13: solitaire", () => {
+describe("BE-7: solitaire, for pages from before it left the casino", () => {
   const START = "/api/v1/me/casino/solitaire";
   const WIN = "/api/v1/me/casino/solitaire/wins";
   const app = createApp(() => NOW);

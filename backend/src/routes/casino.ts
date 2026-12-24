@@ -215,7 +215,7 @@ export function casinoRoutes(now: () => number, randomInt: RandomInt) {
     return c.json(body);
   });
 
-  // CASINO-9, CASINO-12: a new solitaire game takes the energy and replaces any unfinished one.
+  // For older pages only (BE-7; docs/tech/backend.md, Gotchas): a new solitaire game takes the energy and replaces any unfinished one.
   routes.post("/solitaire", async (c) => {
     const farmId = c.get("farmId");
     const mark = randomToken();
@@ -236,7 +236,7 @@ export function casinoRoutes(now: () => number, randomInt: RandomInt) {
     return c.json(body, 201);
   });
 
-  // CASINO-13: the phone says it's won. The server believes it (the user's choice: the moves would
+  // For older pages only: the phone says it's won. The server believes it (the user's choice: the moves would
   // use up the rate limit), but the game is there to be paid only once.
   routes.post("/solitaire/wins", async (c) => {
     const input = await c.req.json<{ gameId?: unknown } | null>().catch(() => null);

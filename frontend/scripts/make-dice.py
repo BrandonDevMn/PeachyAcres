@@ -8,9 +8,9 @@ Run from the repo root:  python3 frontend/scripts/make-dice.py
 
 from pathlib import Path
 
-import numpy as np
 from PIL import Image
-from scipy import ndimage
+
+from cutout import cut_out, shrink
 
 ROOT = Path(__file__).resolve().parent.parent
 ART = ROOT / "art" / "dice"
@@ -20,24 +20,6 @@ MAX_BYTES = 200_000
 SIDES = (2, 4, 6, 8, 10, 12, 20, 100)  # the sheet's order, four to a row
 DIE = 320
 PARCHMENT = 1320
-
-
-def cut_out(path: Path) -> Image.Image:
-    """The magenta reachable from the edges goes; purple inside a die stays. The pinkish rim takes the outline's colour."""
-    rgb = np.array(Image.open(path).convert("RGB")).astype(int)
-    pink = np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1]
-    areas, _ = ndimage.label(pink > 60)
-    edge = np.unique(np.concatenate([areas[0], areas[-1], areas[:, 0], areas[:, -1]]))
-    away = np.isin(areas, edge[edge > 0])
-    inside = ~ndimage.binary_dilation(away, iterations=3)
-    nearest = ndimage.distance_transform_edt(~inside, return_distances=False, return_indices=True)
-    clean = rgb[nearest[0], nearest[1]]
-    alpha = np.where(ndimage.binary_dilation(away), 0, 255)
-    return Image.fromarray(np.dstack([clean, alpha]).astype(np.uint8))
-
-
-def shrink(image: Image.Image, size: tuple[int, int]) -> Image.Image:
-    return image.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
 
 
 sheet = cut_out(ART / "sheet.png")

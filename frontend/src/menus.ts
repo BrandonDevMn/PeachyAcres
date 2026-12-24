@@ -61,6 +61,7 @@ export const PAGES: Record<Page, PageConfig> = {
   settings: { name: "Settings", iconSrc: menuIcon("settings") },
   dice: { name: "Dice", iconSrc: menuIcon("dice") }, // docs/ux/misc.md
   "life-counter": { name: "Life Counter", iconSrc: menuIcon("life-counter") }, // docs/ux/misc.md
+  solitaire: { name: "Solitaire", iconSrc: menuIcon("solitaire") }, // docs/ux/solitaire.md
   updater: { name: "Updater", iconSrc: menuIcon("updater") }, // docs/ux/misc.md
   admin: { name: "Admin", iconSrc: menuIcon("admin") }, // docs/design/admin.md: its own icon
   // docs/design/combat.md: no Back and no launcher; a battle ends by winning, running or losing.
@@ -75,7 +76,6 @@ export const PAGES: Record<Page, PageConfig> = {
   "library-topic": { name: "Shelf Help", iconSrc: personIcon("paige"), parent: "library" }, // named after the topic
   slots: { name: "Slots", iconSrc: menuIcon("slots"), parent: "lola" },
   blackjack: { name: "Blackjack", iconSrc: menuIcon("blackjack"), parent: "lola" },
-  solitaire: { name: "Solitaire", iconSrc: menuIcon("solitaire"), parent: "lola" },
   "hay-there": { name: "Hay There", iconSrc: menuIcon("hay-there"), parent: "lola" }, // docs/design/hay-there.md
   "admin-player": { name: "Player", iconSrc: menuIcon("settings"), parent: "admin" },
   "admin-log": { name: "Recent changes", iconSrc: menuIcon("settings"), parent: "admin" },

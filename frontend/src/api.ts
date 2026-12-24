@@ -26,12 +26,13 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
-  AquariumChangeResponse, AquariumFishRequest, AquariumResponse, BonfireBuildResponse, BonfireResponse, SaleResponse, ForageRequest, ForageResponse, DelvingResponse, DelveFightRequest, DelveFightResponse, BossFightRequest, BossFightResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, HayStartResponse, HayLandingRequest, HayLandingResponse, SolitaireStartResponse, SolitaireWinRequest, SolitaireWinResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageAt, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView, WorkbenchResponse, WorkbenchBuildResponse, CraftRequest, CraftResponse, MealResponse, DiscardResponse, SmeltersResponse, SmelterBuildResponse, SmelterLoadRequest, SmelterTakeRequest, SmelterWorkResponse, CreameriesResponse, CreameryBuildResponse, CreameryLoadRequest, CreameryTakeRequest, CreameryWorkResponse } from "@shared/types";
+  AquariumChangeResponse, AquariumFishRequest, AquariumResponse, BonfireBuildResponse, BonfireResponse, SaleResponse, ForageRequest, ForageResponse, DelvingResponse, DelveFightRequest, DelveFightResponse, BossFightRequest, BossFightResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SpinResponse, HayStartResponse, HayLandingRequest, HayLandingResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageAt, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView, WorkbenchResponse, WorkbenchBuildResponse, CraftRequest, CraftResponse, MealResponse, DiscardResponse, SmeltersResponse, SmelterBuildResponse, SmelterLoadRequest, SmelterTakeRequest, SmelterWorkResponse, CreameriesResponse, CreameryBuildResponse, CreameryLoadRequest, CreameryTakeRequest, CreameryWorkResponse } from "@shared/types";
 import type { BossId } from "@shared/bosses";
 import { BUILD_HEADER } from "@shared/types";
 import { outOfEnergy } from "./energy";
 import type { Merchant } from "./merchants";
 import { setMyTools } from "./myTools";
+import { isOn } from "./switches";
 import type { InventoryItem } from "@shared/items";
 import { BUILD_INFO, type BuildInfo } from "@shared/build-info";
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
@@ -54,6 +55,14 @@ export class ClientOutdatedError extends Error {
 /** Fired on window when the server answers 429: too many requests (docs/tech/frontend.md FE-17). */
 export const RATE_LIMITED_EVENT = "peachy:rate-limited";
 
+/** OFF-4: thrown in place of every call while the player has Offline mode on. */
+export class OfflineModeError extends Error {
+  constructor() {
+    super("Offline mode is on");
+    this.name = "OfflineModeError";
+  }
+}
+
 export class RateLimitedError extends Error {
   constructor() {
     super("Too many requests");
@@ -73,6 +82,7 @@ export const STAGE_EVENT = "peachy:stage";
 export const TOOL_BROKE_EVENT = "peachy:tool-broke";
 
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  if (isOn("offline")) throw new OfflineModeError();
   const headers = new Headers(init.headers);
   headers.set(BUILD_HEADER, BUILD_INFO.commit);
   const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
@@ -131,10 +141,6 @@ export async function getBlackjack(): Promise<BlackjackHand | null> {
 }
 export const dealBlackjack = async () => casinoAnswer<BlackjackPlayResponse>(await post("/me/casino/blackjack"), "Deal");
 export const moveBlackjack = async (move: BlackjackMoveRequest) => casinoAnswer<BlackjackPlayResponse>(await post("/me/casino/blackjack/moves", move), "Move");
-
-// Solitaire: one call to start, one when it's won (CASINO-13).
-export const startSolitaire = async () => casinoAnswer<SolitaireStartResponse>(await post("/me/casino/solitaire"), "Solitaire");
-export const winSolitaire = async (win: SolitaireWinRequest) => casinoAnswer<SolitaireWinResponse>(await post("/me/casino/solitaire/wins", win), "Solitaire win");
 
 // Hay There, docs/design/hay-there.md: one call to start, one more if it won Peachies (HAY-7).
 export const startHayThere = async () => casinoAnswer<HayStartResponse>(await post("/me/casino/hay-there"), "Hay There");

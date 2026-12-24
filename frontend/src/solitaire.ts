@@ -1,8 +1,8 @@
 import type { Card, CardRank, CardSuit } from "@shared/types";
 import { readPhone, writePhone } from "./phoneStore";
 
-// Klondike solitaire's rules, docs/design/casino.md (CASINO-10, CASINO-11): pure functions. They live here
-// and not on the server because the whole game is played on the phone (CASINO-13). A game is its
+// Klondike solitaire's rules, docs/design/casino.md (SOLI-8, SOLI-9): pure functions. They live here
+// and not on the server because the whole game is played on the phone (SOLI-1). A game is its
 // shuffled deck and the moves so far; the table is worked out from them, so undo drops a move.
 
 /** A card as 0 to 51: 13 to a suit, ace first. Odd suits are red. */
@@ -109,12 +109,12 @@ export function play(t: Table, move: Move): Table | null {
 export const isWon = (t: Table) => t.piles.every((n) => n === 13);
 
 /**
- * CASINO-18: every card on the table is face up, so the game can't be lost: the lowest card not on a pile is
+ * SOLI-14: every card on the table is face up, so the game can't be lost: the lowest card not on a pile is
  * either in the deck or at the end of its column (what's on top of a card is always lower).
  */
 export const isAllUp = (t: Table) => !isWon(t) && t.columns.every((c) => !c.down.length);
 
-/** CASINO-18: the moves that put the next card on its pile, turning the deck to reach it when no column has one. */
+/** SOLI-14: the moves that put the next card on its pile, turning the deck to reach it when no column has one. */
 export function nextUp(table: Table): Move[] {
   const to = { at: "piles" } as const;
   for (let column = 0; column < 7; column++) {
@@ -140,7 +140,7 @@ export function tableOf(game: Pick<Game, "deck" | "moves">): Table | null {
   return t;
 }
 
-// CASINO-12: an unfinished game waits on this phone, each farmer's apart.
+// SOLI-10: an unfinished game waits on this phone, each farmer's apart.
 
 const saveKey = (farmer: string) => `peachy-solitaire:${farmer.toLowerCase()}`;
 

@@ -60,7 +60,9 @@ import { TUNNEL } from "@shared/tunnels";
 import { startAwake } from "./awake";
 import { shows } from "./beta";
 import { startSound } from "./sound";
-import { useSwitch } from "./switches";
+import { isOn, setOn, useSwitch } from "./switches";
+import { type OfflinePlace, isOfflinePlace, lastFarmer, rememberFarmer } from "./offline";
+import { keepForOffline } from "./pwa/offlineFiles";
 import { SHOPKEEPERS, type ShopId, firstName } from "./shopkeepers";
 import Toasts, { type Toast } from "./components/Toasts";
 import { Morning, Night } from "./components/SleepNight";
@@ -104,7 +106,7 @@ const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "picking" | 
 /** The tile that opens a page, where its id isn't the page's own (SHELL-18). */
 const TILE_OF: Partial<Record<Page, string>> = { "empty-launcher": "todos", inventory: "bag", mailbox: "mail", pond: "fishing", tunnel: "mining", woodland: "foraging" };
 
-const banners: Partial<Record<Page, string>> = { ...FARM_BANNERS, ...TOWN_BANNERS, solitaire: TOWN_BANNERS.lola, "hay-there": TOWN_BANNERS.lola };
+const banners: Partial<Record<Page, string>> = { ...FARM_BANNERS, ...TOWN_BANNERS, "hay-there": TOWN_BANNERS.lola };
 
 export default function App() {
   const isPhone = useMediaQuery(PHONE_QUERY);
@@ -128,7 +130,7 @@ export default function App() {
 
 // The game only mounts once the gate is out of the way, so a gated phone asks the server nothing.
 function Game() {
-  const [status, setStatus] = useState<Status>("checking");
+  const [status, setStatus] = useState<Status>(() => (isOn("offline") ? "offline" : "checking")); // OFF-4
   const [attempt, setAttempt] = useState(0);
   const [player, setPlayer] = useState<Character | null>(null);
   const [farm, setFarm] = useState<FarmProfile | null>(null);
@@ -284,10 +286,28 @@ function Game() {
       })
       .catch(() => {});
   }, [status]);
+  const pageNow = useRef(page);
+  pageNow.current = page;
   const goOffline = useCallback(
-    () => setStatus((now) => (now === "outdated" || now === "slowDown" ? now : "offline")),
+    // OFF-5: a place that needs no connection stays open; the next one that does will find out.
+    () => setStatus((now) => (now === "outdated" || now === "slowDown" || (now === "online" && isOfflinePlace(pageNow.current)) ? now : "offline")),
     [],
   );
+  // OFF-3: the switch in Settings works at once.
+  const offlineMode = useSwitch("offline");
+  useEffect(() => {
+    if (offlineMode) setStatus((now) => (now === "outdated" ? now : "offline"));
+  }, [offlineMode]);
+  // OFF-1: the place that's open with no connection, over whatever page was.
+  const [offlinePlace, setOfflinePlace] = useState<OfflinePlace | null>(null);
+  useEffect(() => {
+    if (player) rememberFarmer(player); // OFF-6
+  }, [player]);
+  useEffect(() => {
+    if (status === "signedOut" || status === "deleted") rememberFarmer(null);
+    if (status !== "offline") setOfflinePlace(null);
+    if (status === "online" && import.meta.env.PROD) void keepForOffline(); // OFF-7
+  }, [status]);
 
   // docs/ux/design-system.md: fetch every icon in the background once; the loading screen waits for
   // them (at most 1.5 seconds) so the first screen appears complete.
@@ -301,6 +321,7 @@ function Game() {
   }, []);
 
   useEffect(() => {
+    if (isOn("offline")) return; // OFF-4
     let cancelled = false;
     // Signed in (docs/design/account.md), then a character (docs/design/player.md), then the farm set up (docs/design/player.md), then
     // the farm's health.
@@ -323,7 +344,7 @@ function Game() {
         const h = await getHealth();
         return h.db ? ("online" as const) : ("closed" as const);
       })
-      .then((next) => !cancelled && setStatus(next))
+      .then((next) => !cancelled && !isOn("offline") && setStatus(next))
       .catch(() => !cancelled && goOffline());
     return () => {
       cancelled = true;
@@ -547,9 +568,10 @@ function Game() {
   // After "Delete this farmer" (ACCOUNT-14): forget them, then ask who's playing, or start from the top later.
   const onDeleted = (left: number) => {
     if (player) {
-      saveGame(player.userName, null); // CASINO-12
+      saveGame(player.userName, null); // SOLI-10
       forgetPlaces(player.userName); // SHELL-18
     }
+    rememberFarmer(null); // OFF-6
     setLevelPick(undefined);
     setPlayer(null);
     setFarm(null);
@@ -624,6 +646,7 @@ function Game() {
       tiles: [
         { id: "dice", label: "Dice", iconSrc: menuIcon("dice"), onClick: () => jump("dice") }, // docs/ux/misc.md
         { id: "life-counter", label: "Life Counter", iconSrc: menuIcon("life-counter"), onClick: () => jump("life-counter") }, // docs/ux/misc.md
+        { id: "solitaire", label: "Solitaire", iconSrc: menuIcon("solitaire"), onClick: () => jump("solitaire") }, // docs/ux/solitaire.md
         { id: "settings", label: "Settings", iconSrc: menuIcon("settings"), onClick: () => jump("settings") },
         { id: "updater", label: "Updater", iconSrc: menuIcon("updater"), onClick: () => jump("updater") }, // docs/ux/misc.md
         { id: "share", label: "Share", iconSrc: menuIcon("share"), onClick: () => void shareGame(showToast) }, // ACCOUNT-15
@@ -676,11 +699,11 @@ function Game() {
   const menu: MenuBar | undefined = inMenu
     ? {
         name: config.name,
-        bannerSrc: banner ?? (config.iconSrc || APP_ICON),
+        bannerSrc: page === "solitaire" ? undefined : (banner ?? (config.iconSrc || APP_ICON)), // SOLI-2
         bannerFit: banner ? "cover" : "contain",
         curved: page === "aquarium" || page === "bonfire", // SHELL-21
         solidBar: page === "solitaire" || page === "hay-there",
-        still: page === "aquarium" || page === "bonfire", // SHELL-22
+        still: page === "aquarium" || page === "bonfire" || page === "solitaire", // SHELL-22
         bannerAlt: banner ? "" : config.name,
         player,
         gold,
@@ -692,10 +715,48 @@ function Game() {
       }
     : undefined;
 
+  // OFF-1: a place that works with no connection: its own page, with Back to the offline one, and no bar.
+  const visitor = player ?? (status === "offline" ? lastFarmer() : null);
+  const alone = status === "offline" && visitor ? offlinePlace : null;
+  const place = alone && (alone === "library-topic" ? { name: book!.title, banner: banners[alone] ?? TOWN_BANNERS.library } : { name: PAGES[alone].name, banner: banners[alone] });
+  const frame: MenuBar | undefined =
+    menu ??
+    (alone && place
+      ? {
+          name: place.name,
+          bannerSrc: place.banner,
+          bannerFit: "cover",
+          bannerAlt: "",
+          still: alone === "solitaire",
+          noBar: true,
+          player: {},
+          back: alone === "library-topic" ? { ariaLabel: BACK_TO.library!, onClick: () => setOfflinePlace("library") } : { ariaLabel: "Back to the offline page", onClick: () => setOfflinePlace(null) },
+          scrollKey: `offline-${alone}`,
+        }
+      : undefined);
+  /** The places that ask the server nothing (OFF-1), online or not. */
+  const phonePlace = (at: OfflinePlace, open: (next: "library-topic") => void) =>
+    at === "dice" ? (
+      <DiceScreen />
+    ) : at === "life-counter" ? (
+      <LifeCounterScreen />
+    ) : at === "solitaire" ? (
+      <SolitaireScreen farmer={visitor!.userName} />
+    ) : at === "library" ? (
+      <LibraryScreen
+        onOpen={(b) => {
+          setBook(b);
+          open("library-topic");
+        }}
+      />
+    ) : (
+      book && <BookScreen key={book.id} id={book.id} />
+    );
+
   // Each screen gets its entrance (DS-7): menu to menu slides by direction, anything
   // else (setup steps, first arrival at the empty launcher) rises in gently. Decided once per screen,
   // so later re-renders never restart the animation.
-  const screenKey = inMenu ? `menu-${page}` : status;
+  const screenKey = inMenu ? `menu-${page}` : alone ? `offline-${alone}` : status;
   const motionRef = useRef({ key: screenKey, cls: "screen-step" });
   if (motionRef.current.key !== screenKey) {
     const fromMenu = motionRef.current.key.startsWith("menu-");
@@ -709,8 +770,8 @@ function Game() {
   }
 
   return (
-    <VisitorContext.Provider value={player}>
-    <AppShell menu={menu} bare={status === "signedOut"} overlay={inMenu ? <Toasts toast={toasts[0] ?? null} onDone={hideToast} /> : undefined}>
+    <VisitorContext.Provider value={visitor}>
+    <AppShell menu={frame} bare={status === "signedOut"} overlay={inMenu ? <Toasts toast={toasts[0] ?? null} onDone={hideToast} /> : undefined}>
       {needEnergy && inMenu && (
         <OutOfEnergy
           need={needEnergy.need}
@@ -735,7 +796,7 @@ function Game() {
           </button>
         </section>
       )}
-      <div key={screenKey} data-testid="screen" className={`${motionRef.current.cls}${menu?.still ? " flex min-h-0 flex-1 flex-col" : ""}`}>
+      <div key={screenKey} data-testid="screen" className={`${motionRef.current.cls}${frame?.still ? " flex min-h-0 flex-1 flex-col" : ""}`}>
       {status === "outdated" ? (
         <section className="flex flex-col items-center gap-4 pt-8 text-center">
           <h2 className="text-2xl font-bold">A new version of Peachy Acres is ready.</h2>
@@ -748,7 +809,22 @@ function Game() {
           </button>
         </section>
       ) : status === "offline" ? (
-        <OfflineScreen onRetry={retry} />
+        alone ? (
+          <section className={`flex flex-col gap-3${frame?.still ? " min-h-0 flex-1" : ""}`}>{phonePlace(alone, setOfflinePlace)}</section>
+        ) : offlineMode ? (
+          <OfflineScreen
+            title="Offline mode is on"
+            message="Your farm waits for you."
+            button="Go online"
+            onRetry={() => {
+              setOn("offline", false);
+              retry();
+            }}
+            onOpen={visitor ? setOfflinePlace : undefined}
+          />
+        ) : (
+          <OfflineScreen onRetry={retry} onOpen={visitor ? setOfflinePlace : undefined} />
+        )
       ) : status === "slowDown" ? (
         <OfflineScreen
           title="Slow down a little."
@@ -840,7 +916,7 @@ function Game() {
               <CharacterCard
                 player={player!}
                 onSaved={(saved) => {
-                  renameSavedGame(player!.userName, saved.userName); // CASINO-12
+                  renameSavedGame(player!.userName, saved.userName); // SOLI-10
                   renamePlaces(player!.userName, saved.userName); // SHELL-18
                   setPlayer(saved);
                 }}
@@ -1021,15 +1097,8 @@ function Game() {
             <AdminPlayerScreen key={adminPick.id} id={adminPick.id} />
           ) : page === "admin-log" ? (
             <AdminLogScreen />
-          ) : page === "library" ? (
-            <LibraryScreen
-              onOpen={(b) => {
-                setBook(b);
-                go("library-topic");
-              }}
-            />
-          ) : page === "library-topic" && book ? (
-            <BookScreen key={book.id} id={book.id} />
+          ) : isOfflinePlace(page) ? (
+            phonePlace(page, go)
           ) : page === "guilds" ? (
             <GuildsScreen
               gold={gold}
@@ -1071,7 +1140,7 @@ function Game() {
             />
           ) : page === "lola" ? (
             <LolaScreen onGo={go} />
-          ) : page === "slots" || page === "blackjack" || page === "solitaire" || page === "hay-there" ? (
+          ) : page === "slots" || page === "blackjack" || page === "hay-there" ? (
             (() => {
               const props = {
                 gold,
@@ -1081,12 +1150,8 @@ function Game() {
                 onToast: showToast,
                 onOffline: goOffline,
               };
-              return page === "slots" ? <SlotsScreen {...props} /> : page === "solitaire" ? <SolitaireScreen {...props} farmer={player!.userName} /> : page === "hay-there" ? <HayThereScreen {...props} farmer={player!.userName} /> : <BlackjackScreen {...props} />;
+              return page === "slots" ? <SlotsScreen {...props} /> : page === "hay-there" ? <HayThereScreen {...props} farmer={player!.userName} /> : <BlackjackScreen {...props} />;
             })()
-          ) : page === "dice" ? (
-            <DiceScreen />
-          ) : page === "life-counter" ? (
-            <LifeCounterScreen />
           ) : page === "walter" ? (
             <CarpenterScreen onSell={() => openSell("walter")} onItems={showItems} onOffline={goOffline} onToast={showToast} />
           ) : page === "aquarium" ? (

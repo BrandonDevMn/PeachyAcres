@@ -134,6 +134,13 @@ export const BOOKS: readonly Book[] = [
         ],
       },
       {
+        title: "Without the internet",
+        lines: [
+          "Your farm needs the internet. Solitaire, Dice, the Life Counter and these books don't: with no connection the game offers you those.",
+          "Offline mode, in Settings, keeps you to them on purpose, until you tap Go online.",
+        ],
+      },
+      {
         title: "Energy and health",
         lines: [
           `You start with ${B.player.startEnergy} energy and ${B.player.startHealth} health. Most things you do cost energy.`,
@@ -533,29 +540,36 @@ export const BOOKS: readonly Book[] = [
   {
     id: "casino",
     title: "The casino",
-    about: "Slots, Blackjack, Solitaire and Hay There at The Lucky Peach",
+    about: "Slots, Blackjack and Hay There at The Lucky Peach",
     icon: menuIcon("casino"),
     sections: [
       { lines: [`A spin or a hand costs ${peachies(B.casino.playGold)} and ${B.casino.playEnergy} energy. A win pays back ${peachies(B.casino.winGold)}.`] },
       { title: "Slots", lines: [`You win ${atLeast(B.casino.slotsWinFrom, 100)} of the time.`] },
       { title: "Blackjack", lines: [`Get closer to 21 than the dealer without going over. The dealer draws until ${B.casino.dealerStandsOn} or more.`] },
       {
-        title: "Solitaire",
-        lines: [
-          `A game is free but takes ${B.casino.solitaireEnergy} energy. Finish it and you win ${peachies(B.casino.solitaireWinGold)}.`,
-          "Build columns down in turns of red and black, and each suit up from ace to king. Only a king can fill an empty column.",
-          "The deck turns one card at a time, as often as you like, and you can undo as far back as you like.",
-          "Drag a card where it goes, or tap it and then tap the place. Tap it twice to send it to its suit's pile.",
-          "Every game dealt can be won, if you find the way. Hint shows you the next move of one that works, and it's free.",
-          "Once every card on the table is face up you've won, and the rest goes up by itself.",
-          "An unfinished game waits for you on this phone.",
-        ],
-      },
-      {
         title: "Hay There",
         lines: [
           `Tap to flap the hen between the hay bales. A run is free but takes ${B.hayThere.energy} energy.`,
           `Every ${B.hayThere.balesPerGold} bales wins you a Peachy, however far you fly. Every ${B.hayThere.harderEvery} bales it gets a little faster and the gaps a little tighter.`,
+        ],
+      },
+    ],
+  },
+  {
+    id: "solitaire",
+    title: "Solitaire",
+    about: "A card game on your phone, free and just for fun",
+    icon: menuIcon("solitaire"),
+    sections: [
+      {
+        lines: [
+          "It's in The Crossroads, under Miscellaneous. A game costs nothing and a win pays nothing.",
+          "Build columns down in turns of red and black, and each suit up from ace to king. Only a king can fill an empty column.",
+          "The deck turns one card at a time, as often as you like, and you can undo as far back as you like.",
+          "Drag a card where it goes, or tap it and then tap the place. Tap it twice to send it to its suit's pile.",
+          "Every game dealt can be won, if you find the way. Hint shows you the next move of one that works.",
+          "Once every card on the table is face up you've won, and the rest goes up by itself.",
+          "An unfinished game waits for you on this phone.",
         ],
       },
     ],

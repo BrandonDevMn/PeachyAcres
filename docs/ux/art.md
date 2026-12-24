@@ -18,6 +18,7 @@ request, the user gets the art made and sends a zip, and Claude imports it.
 | `frontend/art/aquarium/<id>.png` | The aquarium's tank, its full-screen one and the bubble; `make-aquarium.py` writes `public/aquarium/`, listed in `AQUARIUM_PICTURES` |
 | `frontend/art/bonfire/<id>.png` | The bonfire's clearing, its full-screen one and four flames on black in one picture; `make-bonfire.py` writes `public/bonfire/`, listed in `BONFIRE_PICTURES` |
 | `frontend/art/dice/<id>.png` | The Dice page's eight dice on one sheet, and the parchment, both on magenta; `make-dice.py` writes `public/dice/`, listed as `diePicture` and `PARCHMENT_PICTURE` |
+| `frontend/art/solitaire/<id>.png` | Solitaire's table, and one sheet with the lantern, the cat and three buttons, on magenta; `make-solitaire.py` writes `public/solitaire/`, listed in `SOLITAIRE_PICTURES` |
 | `docs/art/brief.md` | The brief for an artist: sheet sizes, style, colours (send it with requests) |
 | `docs/art/sheets/` | Template and current sheets for each art batch |
 | `docs/art/reference/` | Reference pictures from earlier requests (style, comparisons) |

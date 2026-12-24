@@ -58,6 +58,7 @@ describe("ACCOUNT-9: the Settings menu", () => {
       expect.stringContaining("Keep the screen awake"),
       expect.stringContaining("Sounds"),
       expect.stringContaining("Music"),
+      expect.stringContaining("Offline mode"),
       expect.stringContaining("Beta features"),
       expect.stringContaining("Source code"),
       expect.stringContaining("Switch farmer"),

@@ -322,9 +322,8 @@ export const balance = {
     slotsWinFrom: 51,
     /** Blackjack: the dealer draws until this or more. */
     dealerStandsOn: 17,
-    /** Solitaire: free, but each new game costs this energy. The user's (2026-12-22). */
+    /** Only for the old solitaire endpoints (docs/tech/backend.md, Gotchas): what a game cost, and paid. They go together. */
     solitaireEnergy: 5,
-    /** Solitaire: what a win pays. The user's (2026-12-22). */
     solitaireWinGold: 10,
   },
   /** docs/design/hay-there.md. The energy and the Peachies are the user's (2026-12-22); the rest is Claude's

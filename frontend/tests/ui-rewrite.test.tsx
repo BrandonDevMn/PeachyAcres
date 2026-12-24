@@ -224,7 +224,7 @@ describe("SHELL-14: the launcher", () => {
     expect(tiles("Your farm")).toEqual(["Farm", "Plots", "Barns", "Coops", "Kennels", "Workbench", "Kitchen", "Smelters", "Creamery", "Aquarium", "Bonfire", "Sleep", "Mail", "Calendar"]);
     expect(tiles("Town")).toEqual(["Off the Hook, Fishmonger", "Rock Bottom, Rocks & jewels", "Seed You Later, Seeds & crops", "Bone to Pick, Monster hunter", "All Together Now, Community center", "Nailed It, Carpenter", "The Moo-tique, Farm animals", "The Lucky Peach, Casino", "Join the Club, Guild hall", "Shelf Help, Library", "News Board, Jobs & updates"]);
     expect(tiles("You")).toEqual(["Todos", "Bag", "Profile", "Relationships"]);
-    expect(tiles("Miscellaneous")).toEqual(["Dice", "Life Counter", "Settings", "Updater", "Share"]);
+    expect(tiles("Miscellaneous")).toEqual(["Dice", "Life Counter", "Solitaire", "Settings", "Updater", "Share"]);
     expect(within(l).getAllByRole("list")[0]!.className).toContain("grid-cols-4");
   });
 

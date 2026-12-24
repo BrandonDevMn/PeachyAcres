@@ -64,7 +64,7 @@ describe("TOWN-1, CASINO-8: Lola in Town", () => {
     expect(screen.getByRole("img", { name: "Lola Stakes" })).toHaveAttribute("src", "/icons/person-lola.png");
     expect(screen.getByTestId("lola-greeting")).toHaveTextContent("Warm seat, fresh deck?");
     const games = within(screen.getByRole("list", { name: "Games" })).getAllByRole("button");
-    expect(games.map((g) => g.textContent)).toEqual(["Slots2 Peachies · 5 energy a spin›", "Blackjack2 Peachies · 5 energy a hand›", "SolitaireFree · 5 energy a game›", "Hay ThereFree · 1 energy a run›"]);
+    expect(games.map((g) => g.textContent)).toEqual(["Slots2 Peachies · 5 energy a spin›", "Blackjack2 Peachies · 5 energy a hand›", "Hay ThereFree · 1 energy a run›"]);
     await userEvent.click(games[1]!);
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Blackjack" })).toBeInTheDocument();
     await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to The Lucky Peach" }));

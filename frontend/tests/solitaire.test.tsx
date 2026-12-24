@@ -1,19 +1,21 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
-import { LOLA } from "../src/casino";
-import SolitaireScreen, { HEN_STAYS_MS, SLOW_DEAL_MS, hintWords, overlap } from "../src/components/SolitaireScreen";
-import { GAME_PICTURES, TOWN_BANNERS } from "../src/icons";
+import SolitaireScreen, { HEN_STAYS_MS, LEAST_STEP, SLOW_DEAL_MS, hintWords, overlap, stepsFor } from "../src/components/SolitaireScreen";
+import { GAME_PICTURES, PRELOAD_IMAGES, SOLITAIRE_PICTURES } from "../src/icons";
 import { randomBelow } from "../src/random";
 import { type Game, type Move, type Table, deal, isAllUp, isWon, nextUp, play, rankOf, renameSavedGame, saveGame, savedGame, shuffled, suitOf, tableOf, taken } from "../src/solitaire";
+import * as deals from "../src/solitaireDeal";
 import { asMoves, findDeck, findWay, search, winnableDeck } from "../src/solitaireDeal";
 import { openPlace } from "./helpers/nav";
-import { asksForEnergy } from "./helpers/energy";
 
-// Covers docs/design/casino.md, "Solitaire" (the app; the server's side is in backend casino.test.ts).
+// Covers docs/ux/solitaire.md.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
+vi.mock("../src/solitaireDeal", { spy: true });
 vi.setConfig({ testTimeout: 30_000 }); // a deal looks for a way to win, slowly under coverage
 beforeEach(() => window.localStorage.clear());
 
@@ -32,7 +34,7 @@ function easyGame(): Game {
   return { id: "g1", deck: [...columns.flat(), ...order.slice(0, 24).reverse()], moves };
 }
 
-describe("CASINO-10: the rules", () => {
+describe("SOLI-8: the rules", () => {
   it("deals 1 to 7 cards with the last face up, and 24 in the deck", () => {
     const deck = shuffled(randomBelow);
     expect([...deck].sort((a, b) => a - b)).toEqual(Array.from({ length: 52 }, (_, i) => i));
@@ -141,7 +143,7 @@ describe("CASINO-10: the rules", () => {
   });
 });
 
-describe("CASINO-12: the saved game", () => {
+describe("SOLI-10: the saved game", () => {
   it("each farmer's apart; a new name keeps it; a damaged one is ignored", () => {
     const game = easyGame();
     saveGame("Wren", game);
@@ -159,18 +161,19 @@ describe("CASINO-12: the saved game", () => {
   });
 });
 
-const STATS = { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } };
-const props = (energy = 90) => ({ farmer: "Wren", stats: { ...STATS, energy: { current: energy, max: 100 } }, onItems: vi.fn(), onStats: vi.fn(), onToast: vi.fn(), onOffline: vi.fn() });
+const STATS = { energy: { current: 0, max: 100 }, health: { current: 10, max: 10 } };
 const says = () => screen.getByTestId("solitaire-says");
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
+const page = () => render(<SolitaireScreen farmer="Wren" />);
 
+/** Answers these and nothing else. */
 function server(answers: Record<string, () => Response>) {
   const calls: string[] = [];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init?: RequestInit) => {
       const key = `${init?.method ?? "GET"} ${url}`;
-      calls.push(init?.body ? `${key} ${String(init.body)}` : key);
+      calls.push(key);
       const answer = answers[key];
       if (!answer) throw new Error(`unexpected ${key}`);
       return answer();
@@ -178,29 +181,21 @@ function server(answers: Record<string, () => Response>) {
   );
   return calls;
 }
-const START = "POST /api/v1/me/casino/solitaire";
-const WIN = "POST /api/v1/me/casino/solitaire/wins";
-let games = 0;
-const started = () => Response.json({ gameId: `new-${++games}`, stats: STATS }, { status: 201 });
 
-describe("CASINO-9, CASINO-13: a whole game on screen", () => {
-  it("deal, play all 52 cards by tapping, win 10 Peachies: two calls in all", async () => {
-    const calls = server({ [START]: started, [WIN]: () => Response.json({ goldWon: 10, items: [{ itemId: "gold", quantity: 12 }] }) });
-    const p = props();
-    const r = render(<SolitaireScreen {...p} />);
-    expect(screen.getByText(/win 10 Peachies/)).toBeInTheDocument();
-    await userEvent.click(button(/^Deal/));
+describe("SOLI-1, SOLI-6: a whole game on screen", () => {
+  it("deal, play all 52 cards by tapping, win: the server never hears of it", async () => {
+    const calls = server({});
+    const r = page();
+    await userEvent.click(button("Deal"));
     await screen.findByRole("list", { name: "Columns" }, { timeout: 10_000 });
-    expect(p.onStats).toHaveBeenCalledWith(STATS);
     expect(screen.getAllByTestId("face-down")).toHaveLength(21);
     expect(button("Deck, 24 left")).toBeInTheDocument();
-    const { id } = savedGame("Wren")!;
     r.unmount();
 
-    // The same game with a deck that can be won.
+    // The same game with a deck that plays itself out.
     const { deck, moves } = easyGame();
-    saveGame("Wren", { id, deck, moves: [] });
-    render(<SolitaireScreen {...p} />);
+    saveGame("Wren", { id: "easy", deck, moves: [] });
+    const again = page();
     for (const m of moves) {
       if (m === "draw") fireEvent.click(button(/^Deck, /));
       else {
@@ -211,51 +206,59 @@ describe("CASINO-9, CASINO-13: a whole game on screen", () => {
         fireEvent.click(target);
       }
     }
-    await waitFor(() => expect(says()).toHaveTextContent("You won 10 Peachies."));
-    expect(calls).toEqual([START, `${WIN} {"gameId":"${id}"}`]);
-    expect(p.onItems).toHaveBeenCalledWith([{ itemId: "gold", quantity: 12 }]);
-    expect(p.onToast).toHaveBeenCalledTimes(1);
-    expect(savedGame("Wren")).toBeNull();
+    await waitFor(() => expect(says()).toHaveTextContent(/^You won!$/));
     expect(screen.queryByRole("button", { name: "Undo" })).not.toBeInTheDocument();
-    await userEvent.click(button(/^Play again/));
+    // SOLI-7: one already won, here or before solitaire left the casino, still says so.
+    again.unmount();
+    page();
+    expect(says()).toHaveTextContent(/^You won!$/);
+    await userEvent.click(button("Play again"));
     expect(await screen.findByRole("button", { name: "Undo" }, { timeout: 10_000 })).toBeDisabled();
+    expect(calls).toEqual([]);
   });
 
-  it("a claim that didn't get through is made again; one already paid just shows the Bag", async () => {
-    saveGame("Wren", easyGame());
-    server({ [WIN]: () => new Response("", { status: 500 }) });
-    const p = props();
-    const r = render(<SolitaireScreen {...p} />);
-    await waitFor(() => expect(p.onOffline).toHaveBeenCalled());
-    expect(savedGame("Wren")).not.toBeNull();
-    r.unmount();
-    server({ [WIN]: () => Response.json({ error: { code: "game_over", message: "x" } }, { status: 409 }), "GET /api/v1/me/inventory": () => Response.json({ items: [{ itemId: "gold", quantity: 10 }] }) });
-    render(<SolitaireScreen {...p} />);
-    await waitFor(() => expect(says()).toHaveTextContent("This game was already finished."));
-    expect(p.onItems).toHaveBeenCalledWith([{ itemId: "gold", quantity: 10 }]);
-    expect(p.onToast).not.toHaveBeenCalled();
-    expect(savedGame("Wren")).toBeNull();
-  });
-
-  it("too tired: Lola's line, and the pop-up (DS-20); a refusal says it too; a failure goes offline", async () => {
-    const r = render(<SolitaireScreen {...props(4)} />);
-    await asksForEnergy(button(/^Deal/), 5);
-    expect(says()).toHaveTextContent(LOLA.tired);
-    r.unmount();
-    server({ [START]: () => Response.json({ error: { code: "too_tired", message: "x" } }, { status: 409 }) });
-    const r2 = render(<SolitaireScreen {...props()} />);
-    await userEvent.click(button(/^Deal/));
-    await waitFor(() => expect(says()).toHaveTextContent(LOLA.tired), { timeout: 10_000 });
-    r2.unmount();
-    server({ [START]: () => new Response("", { status: 500 }) });
-    const p = props();
-    render(<SolitaireScreen {...p} />);
-    await userEvent.click(button(/^Deal/));
-    await waitFor(() => expect(p.onOffline).toHaveBeenCalled(), { timeout: 10_000 });
+  it("SOLI-7: an unfinished game from the casino goes on", () => {
+    const game = easyGame();
+    window.localStorage.setItem("peachy-solitaire:wren", JSON.stringify({ id: "from-the-server", deck: game.deck, moves: game.moves.slice(0, 2) }));
+    page();
+    expect(button("Ace of spades, on its pile")).toBeInTheDocument();
   });
 });
 
-describe("CASINO-11, CASINO-14: tapping, undo and New game", () => {
+describe("SOLI-2 to SOLI-4: the table", () => {
+  it("SOLI-3: strips are 28 points with room, then narrower, and never under 18 while the face-down cards can give way", () => {
+    expect(stepsFor(0, 1, 500)).toEqual({ down: 10, up: 28 });
+    expect(stepsFor(6, 13, 500)).toEqual({ down: 10, up: 28 });
+    const tight = stepsFor(6, 13, 400);
+    expect(tight.down).toBe(10);
+    expect(tight.up).toBeGreaterThan(LEAST_STEP);
+    expect(tight.up).toBeLessThan(28);
+    expect(stepsFor(6, 13, 335)).toEqual({ down: 4, up: 18 });
+    expect(stepsFor(3, 5, Infinity)).toEqual({ down: 10, up: 28 });
+    for (let room = 240; room < 600; room += 7) {
+      const { down, up } = stepsFor(6, 13, room);
+      expect(6 * down + 12 * up + 72).toBeLessThanOrEqual(room); // always fits
+    }
+  });
+
+  it("SOLI-4: the lantern and the cat are behind the cards, and no tap meets them", () => {
+    saveGame("Wren", { ...easyGame(), moves: [] });
+    page();
+    const painted = [...screen.getByTestId("felt").querySelectorAll(":scope > img")];
+    expect(painted.map((i) => i.getAttribute("src"))).toEqual([SOLITAIRE_PICTURES.lantern, SOLITAIRE_PICTURES.cat]);
+    for (const i of painted) {
+      expect(i).toHaveClass("pointer-events-none");
+      expect(i.compareDocumentPosition(screen.getByRole("list", { name: "Columns" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  });
+
+  it("every picture is there, and loads with the rest", () => {
+    for (const file of Object.values(SOLITAIRE_PICTURES)) expect(existsSync(join(__dirname, "../public", file))).toBe(true);
+    expect(PRELOAD_IMAGES).toEqual(expect.arrayContaining(Object.values(SOLITAIRE_PICTURES)));
+  });
+});
+
+describe("SOLI-5, SOLI-9: tapping, undo and New game", () => {
   /** Column 1: the queen of hearts. Column 2: the king of spades, over the ace of clubs. Column 3: the jack of spades. */
   function handGame(): Game {
     const first = [HEARTS + 11, CLUBS, SPADES + 12, 1, 2, SPADES + 10];
@@ -265,7 +268,7 @@ describe("CASINO-11, CASINO-14: tapping, undo and New game", () => {
   it("pick up, move, turn over, undo as far as it goes", async () => {
     const calls = server({});
     saveGame("Wren", handGame());
-    const r = render(<SolitaireScreen {...props()} />);
+    const r = render(<SolitaireScreen farmer="Wren" />);
     await userEvent.click(button("Queen of hearts"));
     expect(button("Queen of hearts")).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(button("Jack of spades")); // a queen can't go on a jack: nothing moves, the jack is picked up
@@ -284,7 +287,7 @@ describe("CASINO-11, CASINO-14: tapping, undo and New game", () => {
     expect(button("Ace of clubs, on its pile")).toBeInTheDocument();
     // It's all still there after leaving the page.
     r.unmount();
-    render(<SolitaireScreen {...props()} />);
+    render(<SolitaireScreen farmer="Wren" />);
     expect(button("Ace of clubs, on its pile")).toBeInTheDocument();
     for (let i = 0; i < 4; i++) await userEvent.click(button("Undo"));
     expect(button("Undo")).toBeDisabled();
@@ -294,7 +297,7 @@ describe("CASINO-11, CASINO-14: tapping, undo and New game", () => {
 
   it("a place that won't take it says so; the same card twice is put down; piles and the drawn card can be picked", async () => {
     saveGame("Wren", handGame());
-    render(<SolitaireScreen {...props()} />);
+    render(<SolitaireScreen farmer="Wren" />);
     await userEvent.click(button("Queen of hearts"));
     await userEvent.click(button("Empty pile 2"));
     expect(says()).toHaveTextContent("Those cards can't go there.");
@@ -309,10 +312,10 @@ describe("CASINO-11, CASINO-14: tapping, undo and New game", () => {
     expect(button("Deck, 24 left")).toBeInTheDocument();
   });
 
-  it("CASINO-15: piles, the last three drawn cards, then the deck; only the top drawn card plays", async () => {
+  it("SOLI-11: piles, the last three drawn cards, then the deck; only the top drawn card plays", async () => {
     saveGame("Wren", handGame());
-    const { container } = render(<SolitaireScreen {...props()} />);
-    const row = container.querySelector('[data-testid="felt"] > div')!;
+    const { container } = render(<SolitaireScreen farmer="Wren" />);
+    const row = container.querySelector('[data-testid="felt"] > div > div')!;
     expect([...row.children].map((c) => c.getAttribute("aria-label"))).toEqual(["Piles", "Drawn cards", "Deck, 24 left"]);
     expect(within(screen.getByRole("group", { name: "Piles" })).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Empty pile 1", "Empty pile 2", "Empty pile 3", "Empty pile 4"]);
     const drawn = within(screen.getByRole("group", { name: "Drawn cards" }));
@@ -325,23 +328,26 @@ describe("CASINO-11, CASINO-14: tapping, undo and New game", () => {
     expect(screen.getAllByTestId("face-down")[0]!.querySelector("img")).toHaveAttribute("src", GAME_PICTURES.cardBack);
   });
 
-  it("New game asks first, then costs energy and deals again", async () => {
-    server({ [START]: started });
-    saveGame("Wren", handGame());
-    const p = props();
-    render(<SolitaireScreen {...p} />);
+  it("SOLI-5: New game asks first, but not when nothing has been moved", async () => {
+    saveGame("Wren", { ...handGame(), moves: ["draw"] });
+    page();
+    expect(["Undo", "Hint", "New game"].map((b) => button(b).querySelector("img")!.getAttribute("src"))).toEqual([SOLITAIRE_PICTURES.undo, SOLITAIRE_PICTURES.hint, SOLITAIRE_PICTURES.newGame]);
     await userEvent.click(button("New game"));
-    expect(screen.getByRole("dialog")).toHaveTextContent("a new game costs 5 energy");
+    expect(screen.getByRole("dialog")).toHaveTextContent("Start a new game?This one ends.");
     await userEvent.click(button("Keep playing"));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(savedGame("Wren")!.id).toBe("hand");
     await userEvent.click(button("New game"));
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "New game" }));
-    await waitFor(() => expect(savedGame("Wren")!.id).toMatch(/^new-/), { timeout: 10_000 });
-    expect(p.onStats).toHaveBeenCalledWith(STATS);
+    await waitFor(() => expect(savedGame("Wren")!.id).not.toBe("hand"), { timeout: 10_000 });
+    const { id } = savedGame("Wren")!;
+    await waitFor(() => expect(button("New game")).toBeEnabled());
+    await userEvent.click(button("New game"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() => expect(savedGame("Wren")!.id).not.toBe(id), { timeout: 10_000 });
   });
 
-  it("opens from Lola's page, with her banner and Back", async () => {
+  it("SOLI-1, SOLI-2: its own tile, with no Back, no picture, and no energy needed; the page stays still", async () => {
     server({
       "GET /api/v1/me": () => Response.json({ signedIn: true }),
       "GET /api/v1/me/character": () => Response.json({ character: { userName: "Wren", iconId: "fox", stats: STATS } }),
@@ -350,17 +356,18 @@ describe("CASINO-11, CASINO-14: tapping, undo and New game", () => {
     });
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
-    await openPlace("The Lucky Peach, Casino");
-    await userEvent.click(button(/Solitaire/));
+    await openPlace("Solitaire");
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Solitaire" })).toBeInTheDocument();
-    expect(screen.getByTestId("location-banner").querySelector("img")?.getAttribute("src")).toBe(TOWN_BANNERS.lola);
-    await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to The Lucky Peach" }));
-    expect(screen.getByRole("list", { name: "Games" })).toBeInTheDocument();
-    await act(() => Promise.resolve());
+    expect(within(screen.getByRole("banner")).queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("location-banner")).not.toBeInTheDocument();
+    expect(screen.getByTestId("launcher-picture")).toHaveAttribute("src", "/icons/menu-solitaire.png");
+    expect(screen.getByRole("main").className).toContain("overflow-hidden");
+    await userEvent.click(button("Deal"));
+    expect(await screen.findByRole("list", { name: "Columns" }, { timeout: 10_000 })).toBeInTheDocument();
   });
 });
 
-describe("CASINO-11: dragging", () => {
+describe("SOLI-9: dragging", () => {
   // jsdom lays nothing out, so the places get boxes here: seven columns 50 wide under a 72-tall top row.
   const box = (left: number, top: number, width: number, height: number) => ({ left, top, right: left + width, bottom: top + height, width, height, x: left, y: top, toJSON() {} }) as DOMRect;
   function layOut() {
@@ -392,7 +399,7 @@ describe("CASINO-11: dragging", () => {
     const first = [HEARTS + 11, CLUBS, SPADES + 12, 1, 2, SPADES + 10];
     saveGame("Wren", { id: "drag", deck: [...first, ...Array.from({ length: 52 }, (_, i) => i).filter((c) => !first.includes(c))], moves: [] });
     layOut();
-    render(<SolitaireScreen {...props()} />);
+    render(<SolitaireScreen farmer="Wren" />);
   }
 
   it("a card, then a run with it, goes where it's dropped; the end of a drag isn't a tap", () => {
@@ -449,7 +456,7 @@ describe("CASINO-11: dragging", () => {
   });
 });
 
-describe("CASINO-16: every game dealt can be won", () => {
+describe("SOLI-12: every game dealt can be won", () => {
   const seed = (n: number) => (below: number) => Math.floor(((n = (n * 1103515245 + 12345) % 2147483648) / 2147483648) * below);
   const run = <T,>(g: Generator<void, T>): T => {
     for (;;) {
@@ -481,42 +488,41 @@ describe("CASINO-16: every game dealt can be won", () => {
     expect(asMoves(never, [])).toBeNull(); // not won yet
   });
 
-  it("leaving while it looks stops it, and nothing was paid", async () => {
+  it("leaving while it looks stops it", async () => {
     expect(await findDeck(randomBelow, () => true)).toBeNull();
-    const calls = server({ [START]: started });
-    const r = render(<SolitaireScreen {...props()} />);
+    const r = render(<SolitaireScreen farmer="Wren" />);
     fireEvent.click(button(/^Deal/));
     r.unmount();
     await act(() => new Promise((done) => setTimeout(done, 60)));
-    expect(calls.length).toBeLessThanOrEqual(1); // only if it was found before the page closed
-    expect(calls.length === 1).toBe(savedGame("Wren") !== null); // and then the game is kept
+    expect(savedGame("Wren")).toBeNull();
   });
 });
 
-describe("CASINO-17: the hen", () => {
+describe("SOLI-13: the hen", () => {
   it("shows while a deal is slow, stays long enough to be seen, then goes", async () => {
-    let answer = (_: Response) => {};
-    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((r) => (answer = r))));
-    render(<SolitaireScreen {...props()} />);
-    fireEvent.click(button(/^Deal/));
+    // A phone so slow that looking takes a while: every pause of the search waits.
+    const slowly = vi.spyOn(deals, "findDeck").mockImplementation(async () => {
+      await new Promise((r) => setTimeout(r, SLOW_DEAL_MS + 100));
+      return easyGame().deck;
+    });
+    page();
+    fireEvent.click(button("Deal"));
     expect(screen.queryByTestId("dealing")).not.toBeInTheDocument();
     const hen = await screen.findByTestId("dealing", undefined, { timeout: SLOW_DEAL_MS + 2000 });
     const shown = performance.now();
     expect(within(hen).getByRole("status")).toHaveTextContent("Finding you a game that can be won…");
     expect([...hen.querySelectorAll("img")].map((i) => i.getAttribute("src"))).toEqual(["/icons/anim-hen-2.png", "/icons/anim-hen-1.png"]);
-    await waitFor(() => expect(fetch).toHaveBeenCalled(), { timeout: 10_000 });
-    answer(started());
     await screen.findByRole("list", { name: "Columns" }, { timeout: 3000 });
     expect(performance.now() - shown).toBeGreaterThan(HEN_STAYS_MS - 100);
     expect(screen.queryByTestId("dealing")).not.toBeInTheDocument();
+    slowly.mockRestore();
   });
 
   it("a quick deal doesn't show her", async () => {
-    server({ [START]: started });
-    render(<SolitaireScreen {...props()} />);
+    page();
     const before = performance.now();
     let seen = false;
-    fireEvent.click(button(/^Deal/));
+    fireEvent.click(button("Deal"));
     while (!screen.queryByRole("list", { name: "Columns" })) {
       seen ||= !!screen.queryByTestId("dealing");
       await act(() => new Promise((r) => setTimeout(r, 5)));
@@ -526,7 +532,7 @@ describe("CASINO-17: the hen", () => {
   });
 });
 
-describe("CASINO-18: every card face up is a win", () => {
+describe("SOLI-14: every card face up is a win", () => {
   /** Plays a won game on until the table is all face up. */
   const untilAllUp = (game: Game): Game => {
     for (let n = 1; ; n++) {
@@ -565,20 +571,17 @@ describe("CASINO-18: every card face up is a win", () => {
     expect(nextUp(withColumns({ up: [SPADES + 4] }))).toEqual([]); // nothing to put up: no endless loop
   });
 
-  it.each([false, true])("on screen it finishes by itself and pays, with no taps (Reduce Motion %s)", async (calm) => {
+  it.each([false, true])("on screen it finishes by itself, with no taps (Reduce Motion %s)", async (calm) => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: calm && q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
-    const calls = server({ [WIN]: () => Response.json({ goldWon: 10, items: [] }) });
     saveGame("Wren", untilAllUp(easyGame()));
-    render(<SolitaireScreen {...props()} />);
+    render(<SolitaireScreen farmer="Wren" />);
     expect(says()).toHaveTextContent("Every card is face up. You've won!");
     for (const name of ["Undo", "Hint", "New game"]) expect(button(name)).toBeDisabled();
-    await waitFor(() => expect(says()).toHaveTextContent("You won 10 Peachies."), { timeout: 10_000 });
-    expect(calls).toHaveLength(1);
-    expect(savedGame("Wren")).toBeNull();
+    await waitFor(() => expect(says()).toHaveTextContent(/^You won!$/), { timeout: 10_000 });
   });
 });
 
-describe("CASINO-19: hints", () => {
+describe("SOLI-15: hints", () => {
   it("following every hint wins, from the start and after wandering off", async () => {
     const deck = (await findDeck(randomBelow, () => false))!;
     const way = (await findWay(deal(deck), () => false))!;
@@ -590,7 +593,7 @@ describe("CASINO-19: hints", () => {
     const calls = server({});
     const game = easyGame();
     saveGame("Wren", { ...game, moves: [] });
-    const { container } = render(<SolitaireScreen {...props()} />);
+    const { container } = render(<SolitaireScreen farmer="Wren" />);
     const blue = () => container.querySelectorAll(".ring-sky-400").length;
     expect(blue()).toBe(0);
     await userEvent.click(button("Hint"));
@@ -619,7 +622,7 @@ describe("CASINO-19: hints", () => {
     };
     const deck = await lost();
     saveGame("Wren", { id: "stuck", deck, moves: [] });
-    render(<SolitaireScreen {...props()} />);
+    render(<SolitaireScreen farmer="Wren" />);
     await userEvent.click(button("Hint"));
     await waitFor(() => expect(says()).toHaveTextContent("I can't find a way to win from here."), { timeout: 20_000 });
     expect(button("Hint")).toBeEnabled();

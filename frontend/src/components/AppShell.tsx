@@ -43,6 +43,8 @@ export interface MenuBar {
   curved?: boolean;
   /** SHELL-4: the page stops above the bar, for games played low on the screen. */
   solidBar?: boolean;
+  /** OFF-1: no bar with stats and the launcher: with no connection there is no farm to show. */
+  noBar?: boolean;
   /** SHELL-22: the page fills the screen and never scrolls; what's in it takes the room there is. */
   still?: boolean;
   player: {
@@ -257,7 +259,7 @@ export default function AppShell({
           <main
             ref={mainRef}
             onScroll={onScroll}
-            className={`relative min-h-0 flex-1 ${scrolling} overscroll-contain p-3 ${hero ? "pt-0" : ""} ${!menu ? "pb-[calc(env(safe-area-inset-bottom)+1rem)]" : solidBar ? "pb-6" : clearOfBar}`}
+            className={`relative min-h-0 flex-1 ${scrolling} overscroll-contain p-3 ${hero ? "pt-0" : ""} ${!menu || menu.noBar ? "pb-[calc(env(safe-area-inset-bottom)+1rem)]" : solidBar ? "pb-6" : clearOfBar}`}
           >
             {pageHeader}
             {children}
@@ -282,7 +284,7 @@ export default function AppShell({
         {launcher && <FarmMenu open={isOpen} sections={launcher} recent={menu.recent ?? []} onClose={() => setLauncherOpen(false)} />}
       </div>
 
-      {menu && (
+      {menu && !menu.noBar && (
         // SHELL-4: Lv, energy and health, the launcher button, Peachies and the date.
         <footer data-testid="footer" className={`z-40 px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1 ${solidBar ? "relative bg-cream" : "pointer-events-none absolute inset-x-0 bottom-0"}`}>
           <div
