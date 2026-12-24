@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-24 (after change 149). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-24 (after change 150). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -168,12 +168,15 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Change 149 shipped: a tap on an item opens one card with tabs (About, Yours, Compare, Used in; INV-14) in place of the panel, selling is
   in the Bag at the shop's price (BAG-10), the Bag has a Sell filter by shopkeeper (INV-15), and a shop's Sell is a button to the Bag
   with only what it buys (BAG-11). No migration. The user said: same price, one item at a time, the catchphrase in the toast, no asking first.
+- Change 150 shipped: the screen stays awake while the game is on it (MISC-9), with a switch in Settings (MISC-10). Phone only, no server change.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
+- **From change 150**, on the phone only (MISC-11): with the game open and left alone past the Auto-Lock time, the screen stays lit; the same after
+  going to the Home Screen and back; with the switch off it locks as usual.
 - **From changes 148 and 149**: screenshots of an item's card (a tool on Compare, and one on Used in), the Bag with Sell on, a shop with its
   Sell button, and the message after a sale. On the phone only: the search box and the number box stay in view with the keyboard up, on a
   page and in a pop-up (INV-13).

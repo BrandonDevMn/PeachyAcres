@@ -1,13 +1,13 @@
 # Miscellaneous
 
 Rule prefix: `MISC` · Numbers: `balance.misc` · Code: `frontend/src/components/MiscScreens.tsx`,
-`UpdaterScreen.tsx`, `src/random.ts`,
+`UpdaterScreen.tsx`, `src/random.ts`, `src/awake.ts`,
 `src/phoneStore.ts`, `src/pwa/updater.ts` · Tiles: [app-shell.md](app-shell.md) (SHELL-14)
 
 The launcher's Miscellaneous section also has Settings, Share and Admin (SHELL-14); this page is about the rest.
 
 Two table-top helpers that have nothing to do with the farm: dice, and a life counter for card games. And the Updater, for
-getting the newest version of the game.
+getting the newest version of the game, and keeping the screen awake.
 
 - **MISC-1** Dice and Life Counter are tiles in the launcher's Miscellaneous section, each its own
   page. Neither calls the server or saves anything there.
@@ -32,6 +32,19 @@ getting the newest version of the game.
 - **MISC-8** The button says "Checking…" and "Updating…" and can't be tapped meanwhile; with an update found, a line says
   "Found one! The game will start again in a moment." If the server can't be reached: "Couldn't check. Try again in a
   moment."
+
+## The screen stays awake
+
+Code: `frontend/src/awake.ts`
+
+- **MISC-9** While the game is on the screen, the phone doesn't dim or lock by itself, on every page. It asks when the game opens, when
+  it comes back to the screen, and at the next tap if the phone said no or let go. Leaving the game or locking the phone by hand
+  works as always. A phone that refuses (Low Power Mode, or iOS before 18.4) sleeps as usual, and nothing is said.
+  *Why every page, with no time limit:* the user's choice (2026-12-24).
+- **MISC-10** Settings has a switch, "Keep the screen awake": "While the game is open. Uses more battery." It's on until switched off, works
+  at once, and is kept on the phone for every farmer on it. On a phone that doesn't know how it's off, with "This phone can't do this."
+- **MISC-11** (device) An iPhone left alone with the game open stays lit past its Auto-Lock time, also after going to the Home Screen
+  and back, and locks as usual with the switch off.
 
 ## Ideas / not now
 

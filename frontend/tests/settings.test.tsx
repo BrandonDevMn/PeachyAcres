@@ -49,12 +49,13 @@ async function inSettings(opts: Parameters<typeof fakeServer>[0] = {}) {
 }
 
 describe("ACCOUNT-9: the Settings menu", () => {
-  it("Source code, Switch farmer, Log out, Delete this farmer", async () => {
+  it("Keep the screen awake, Source code, Switch farmer, Log out, Delete this farmer", async () => {
     await inSettings();
     expect(within(bar()).getByRole("heading", { name: "Settings" })).toBeInTheDocument();
     expect(within(bar()).queryByRole("button")).not.toBeInTheDocument(); // SHELL-6: a launcher page
     const controls = [...main().querySelectorAll("button, a")].map((el) => el.getAttribute("aria-label") ?? el.textContent);
     expect(controls).toEqual([
+      expect.stringContaining("Keep the screen awake"),
       expect.stringContaining("Source code"),
       expect.stringContaining("Switch farmer"),
       "Log out",

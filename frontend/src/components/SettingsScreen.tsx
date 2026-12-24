@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { deleteFarmer, logOut } from "../api";
+import { canStayAwake, setAwake, wantsAwake } from "../awake";
 import { menuIcon } from "../icons";
 import { SOURCE_CODE_URL } from "../menus";
 import { restart } from "../pwa/restart";
@@ -22,6 +23,9 @@ export default function SettingsScreen({
 }) {
   const [confirming, setConfirming] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const able = canStayAwake();
+  const [awake, setAwakeShown] = useState(wantsAwake);
+  const on = able && awake;
 
   const leave = async () => {
     setLeaving(false);
@@ -48,8 +52,35 @@ export default function SettingsScreen({
 
   return (
     <>
-      {/* docs/ux/town-screens.md: About, then Account. */}
-      <h2 className="font-rounded text-lg font-bold">About</h2>
+      {/* ACCOUNT-9: This phone, About, then Account. */}
+      <h2 className="font-rounded text-lg font-bold">This phone</h2>
+      {/* MISC-10 */}
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-labelledby="awake-name"
+        aria-describedby="awake-line"
+        disabled={!able}
+        onClick={() => {
+          setAwake(!awake);
+          setAwakeShown(!awake);
+        }}
+        className="flex min-h-11 min-w-11 w-full items-center gap-3 rounded-2xl bg-white p-3 text-left shadow-sm ring-1 ring-peach-100 active:bg-peach-100"
+      >
+        <span className="min-w-0 flex-1">
+          <span id="awake-name" className="block font-bold">
+            Keep the screen awake
+          </span>
+          <span id="awake-line" className="block text-sm text-stone-600">
+            {able ? "While the game is open. Uses more battery." : "This phone can't do this."}
+          </span>
+        </span>
+        <span aria-hidden="true" className={`flex h-8 w-14 shrink-0 items-center rounded-full p-1 transition-colors ${on ? "justify-end bg-orchard" : "justify-start bg-stone-300"}`}>
+          <span className="h-6 w-6 rounded-full bg-white shadow" />
+        </span>
+      </button>
+      <h2 className="mt-4 font-rounded text-lg font-bold">About</h2>
       <a
         href={SOURCE_CODE_URL}
         target="_blank"

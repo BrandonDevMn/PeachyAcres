@@ -57,6 +57,7 @@ import { fishingAt, foragingAt, miningAt } from "./activities";
 import { GILL_NETTER, MARNIE_TRINKETT, PETUNIA_POTTS, ROCKY_RHODES, DAISY_GRAZER } from "./merchants";
 import { WOODLAND } from "@shared/woodlands";
 import { TUNNEL } from "@shared/tunnels";
+import { startAwake } from "./awake";
 import { SHOPKEEPERS, type ShopId, firstName } from "./shopkeepers";
 import Toasts, { type Toast } from "./components/Toasts";
 import { Morning, Night } from "./components/SleepNight";
@@ -155,6 +156,7 @@ function Game() {
   // docs/ux/app-shell.md: one page at a time, starting at the empty launcher (SHELL-15); Back goes
   // to a deep page's parent.
   const [page, setPage] = useState<Page>("empty-launcher");
+  useEffect(startAwake, []); // MISC-9
   // Which way the last menu change went: iOS-style slides (DS-7), a crossfade for jumps from the
   // launcher (SHELL-9).
   const [direction, setDirection] = useState<"push" | "pop" | "fade">("push");

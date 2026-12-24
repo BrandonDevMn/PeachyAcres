@@ -293,9 +293,9 @@ describe("BAG-6, BAG-7: you", () => {
     expect(card).toContainElement(screen.getByRole("button", { name: "Change your name" }));
   });
 
-  it("ACCOUNT-9: Settings: About, then Account with the delete line", () => {
+  it("ACCOUNT-9: Settings: This phone, About, then Account with the delete line", () => {
     render(<SettingsScreen names={{ farmer: "Wren", farm: "farmton" }} onFarmers={() => {}} onDeleted={() => {}} onOffline={() => {}} />);
-    expect(screen.getAllByRole("heading").map((h) => h.textContent)).toEqual(["About", "Account"]);
+    expect(screen.getAllByRole("heading").map((h) => h.textContent)).toEqual(["This phone", "About", "Account"]);
     expect(screen.getByRole("button", { name: "Delete this farmer" })).toHaveAccessibleDescription("Erases this farmer, their farm and backpack. Your other farmers stay.");
   });
 });

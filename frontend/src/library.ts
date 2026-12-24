@@ -148,6 +148,10 @@ export const BOOKS: readonly Book[] = [
         ],
       },
       {
+        title: "Your screen",
+        lines: ["Your phone's screen stays awake while the game is open. To save battery, switch that off in Settings."],
+      },
+      {
         title: "More farmers",
         lines: [`Your passkey can have up to ${B.account.maxFarmers} farmers, each with their own farm, bag and Peachies. Switch or start a new one in Settings. They can join the same guild and share its chest.`],
       },
