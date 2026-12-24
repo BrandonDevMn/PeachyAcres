@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-24 (after changes 154 and 155). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-24 (after change 156). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -179,12 +179,17 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Changes 154 and 155 shipped together: Solitaire left the casino for its own tile (SOLI): no energy, no Peachies, no server, no banner, and the
   user's painted table, buttons and icon; and offline mode (OFF): Solitaire, Dice, the Life Counter and Shelf Help with no connection, and a
   switch in Settings. No migration. Next, after a while: remove solitaire's old endpoints and table (`docs/tech/backend.md`, Gotchas).
+- Change 156 shipped: the Life Counter has −20, −10, +10 and +20, and full-screen tables for two or four players (MISC-3, MISC-23 to MISC-28), from the user's
+  screenshots. The user chose asking the starting life (20 for two, 40 for four already chosen) and Exit with Reset in the middle; 25 and 30 as choices, and
+  the panel colors, are Claude's picks. Phone only, no server change.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
+- **From change 156**: screenshots of the Life Counter, and of both tables. On the phone only (MISC-28): two players tapping at once both count, a quick
+  double tap doesn't zoom, and nothing sits under the clock.
 - **From changes 154 and 155**: screenshots of a Solitaire game some moves in, and of the offline page. On the phone only: dragging cards still
   feels as good (SOLI-16); and with Airplane Mode on, the game closed and opened again, all four places open with their pictures (OFF-7).
 - **From change 153**: screenshots of Dice after a d6 and after a d100. On the phone only: the tumble is smooth, and with Sounds on the

@@ -358,6 +358,12 @@ export const balance = {
     rollsShown: 5,
     /** Where the Life Counter starts and resets to. */
     lifeStart: 20,
+    /** The buttons for big changes. The user's (2026-12-24). */
+    lifeSteps: [-20, -10, 10, 20],
+    /** What a table asks first, by how many play. The user's (2026-12-24). */
+    tableLifeStart: { 2: 20, 4: 40 },
+    /** What a table can start at. Claude's pick; 20 and 40 are the user's. */
+    tableLifeChoices: [20, 25, 30, 40],
   },
   /** docs/design/community.md */
   community: {

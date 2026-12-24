@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
+import { tableKey } from "../src/components/LifeTable";
 import { DiceScreen, LIFE_KEY, LifeCounterScreen, ROLL_MS } from "../src/components/MiscScreens";
 import { FARM_BANNERS, PARCHMENT_PICTURE, PRELOAD_IMAGES, diePicture } from "../src/icons";
 import { readPhone, writePhone } from "../src/phoneStore";
@@ -212,5 +213,117 @@ describe("MISC-3, MISC-4: the Life Counter", () => {
     expect(life()).toBe("19");
     writePhone(LIFE_KEY, null);
     expect(readPhone(LIFE_KEY)).toBeNull();
+  });
+});
+
+describe("the Life Counter's steps and tables", () => {
+  const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+  const table = () => screen.queryByRole("dialog", { name: /Life Counter/ });
+  const totals = () => within(table()!).getAllByRole("status").map((p) => p.textContent);
+  const start = async (players: 2 | 4) => {
+    press(`${players} players`);
+    press("Start");
+    await waitFor(() => expect(table()).toBeInTheDocument());
+  };
+  const chosen = () => within(screen.getByRole("group", { name: "Starting life" })).getAllByRole("button", { pressed: true }).map((b) => b.textContent);
+
+  it("MISC-3: a button for each big step, below 0 too", () => {
+    render(<LifeCounterScreen />);
+    press("Gain 20 life");
+    press("Gain 10 life");
+    expect(life()).toBe("50");
+    press("Lose 20 life");
+    press("Lose 20 life");
+    press("Lose 20 life");
+    press("Lose 10 life");
+    expect(life()).toBe("−20");
+    expect(["Lose 20 life", "Lose 10 life", "Gain 10 life", "Gain 20 life"].map((name) => screen.getByRole("button", { name }).textContent)).toEqual(["−20", "−10", "+10", "+20"]);
+  });
+
+  it.each([[2, "20"], [4, "40"]] as const)("MISC-23, MISC-24: %i players start at %s unless they pick another; Cancel opens nothing", async (players, usual) => {
+    render(<LifeCounterScreen />);
+    expect(table()).not.toBeInTheDocument();
+    press(`${players} players`);
+    expect(chosen()).toEqual([usual]);
+    press("30");
+    press("Cancel");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await start(players);
+    expect(totals()).toEqual(Array(players).fill(usual));
+    press("Exit");
+    // Nobody's total changed, so it asks again.
+    press(`${players} players`);
+    press("25");
+    press("Start");
+    await waitFor(() => expect(table()).toBeInTheDocument());
+    expect(totals()).toEqual(Array(players).fill("25"));
+  });
+
+  it("MISC-25: each panel faces its player", async () => {
+    render(<LifeCounterScreen />);
+    const turns = () => screen.getAllByTestId("facing").map((p) => /rotate\((-?\d+)deg\)/.exec(p.style.transform)![1]);
+    await start(2);
+    expect(turns()).toEqual(["180", "0"]);
+    press("Exit");
+    await start(4);
+    expect(turns()).toEqual(["90", "-90", "90", "-90"]);
+  });
+
+  it("MISC-26: a tap counts once, as the finger lands, for that player only; two at once both count", async () => {
+    render(<LifeCounterScreen />);
+    await start(2);
+    const lose = screen.getByRole("button", { name: "Player 1: lose 1 life" });
+    const gain = screen.getByRole("button", { name: "Player 2: gain 1 life" });
+    act(() => {
+      fireEvent.pointerDown(lose, { button: 0 });
+      fireEvent.pointerDown(gain, { button: 0 });
+    });
+    expect(totals()).toEqual(["19", "21"]);
+    await userEvent.click(lose);
+    expect(totals()).toEqual(["18", "21"]);
+    fireEvent.click(gain); // a keyboard or VoiceOver
+    expect(totals()).toEqual(["18", "22"]);
+    fireEvent.pointerDown(gain, { button: 2 });
+    expect(totals()).toEqual(["18", "22"]);
+  });
+
+  it("MISC-4, MISC-24, MISC-27: Exit keeps each table's totals, apart from the others", async () => {
+    const page = render(<LifeCounterScreen />);
+    await start(2);
+    press("Player 1: lose 1 life");
+    press("Exit");
+    expect(table()).not.toBeInTheDocument();
+    expect(life()).toBe("20");
+    await start(4);
+    expect(totals()).toEqual(["40", "40", "40", "40"]);
+    page.unmount();
+    render(<LifeCounterScreen />);
+    expect(table()).not.toBeInTheDocument();
+    press("2 players");
+    expect(totals()).toEqual(["19", "20"]);
+  });
+
+  it("MISC-27: Reset asks, with this game's start chosen; Escape closes the question first, then the table", async () => {
+    writePhone(tableKey(2), { start: 30, lives: [3, 12] });
+    render(<LifeCounterScreen />);
+    press("2 players");
+    press("Reset the table");
+    expect(chosen()).toEqual(["30"]);
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("group", { name: "Starting life" })).not.toBeInTheDocument());
+    expect(totals()).toEqual(["3", "12"]);
+    press("Reset the table");
+    press("Reset everyone");
+    await waitFor(() => expect(totals()).toEqual(["30", "30"]));
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(table()).not.toBeInTheDocument();
+  });
+
+  it("MISC-24: a broken table starts over", () => {
+    writePhone(tableKey(4), { start: 40, lives: [1, 2] });
+    render(<LifeCounterScreen />);
+    press("4 players");
+    expect(table()).not.toBeInTheDocument();
+    expect(chosen()).toEqual(["40"]);
   });
 });

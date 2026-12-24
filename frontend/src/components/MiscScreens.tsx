@@ -5,6 +5,7 @@ import { readPhone, writePhone } from "../phoneStore";
 import { randomBelow } from "../random";
 import { playSound } from "../sound";
 import ConfirmDialog from "./ConfirmDialog";
+import LifeTable, { type Players, StartLifeSheet, lifeText, newTable, readTable, tableKey, underWay } from "./LifeTable";
 
 // Dice and the Life Counter, docs/ux/misc.md. Both run on the phone: no server calls (MISC-1).
 
@@ -89,13 +90,16 @@ export function DiceScreen() {
   );
 }
 
-/** MISC-3, MISC-4: one life total, kept on the phone until Reset. */
+/** MISC-3, MISC-4: one life total, kept on the phone until Reset. MISC-23, MISC-24: and the way to a table. */
 export function LifeCounterScreen() {
   const [life, setLife] = useState(() => {
     const kept = readPhone<unknown>(LIFE_KEY);
     return Number.isInteger(kept) ? (kept as number) : M.lifeStart;
   });
   const [asking, setAsking] = useState(false);
+  const [starting, setStarting] = useState<Players | null>(null);
+  const [table, setTable] = useState<Players | null>(null);
+  const open = (players: Players) => (underWay(readTable(players)) ? setTable(players) : setStarting(players));
   const change = (next: number) => {
     setLife(next);
     writePhone(LIFE_KEY, next);
@@ -106,7 +110,7 @@ export function LifeCounterScreen() {
       <div role="status" className="flex min-h-52 flex-col items-center justify-center rounded-2xl bg-card p-4 text-center shadow-sm">
         <p className="font-semibold text-bark/80">Life</p>
         <p data-testid="life" className="font-rounded text-9xl font-bold leading-tight text-peach-600 tabular-nums">
-          {life < 0 ? `−${-life}` : life}
+          {lifeText(life)}
         </p>
       </div>
       <div className="flex gap-3">
@@ -116,6 +120,31 @@ export function LifeCounterScreen() {
         <button type="button" aria-label="Gain 1 life" onClick={() => change(life + 1)} className={round}>
           +
         </button>
+      </div>
+      <div className="grid grid-cols-4 gap-3">
+        {M.lifeSteps.map((by) => (
+          <button
+            key={by}
+            type="button"
+            aria-label={`${by < 0 ? "Lose" : "Gain"} ${Math.abs(by)} life`}
+            onClick={() => change(life + by)}
+            className="min-h-14 rounded-2xl bg-peach-100 text-xl font-bold tabular-nums text-bark shadow-sm active:bg-peach-600 active:text-white"
+          >
+            {by < 0 ? lifeText(by) : `+${by}`}
+          </button>
+        ))}
+      </div>
+      <div className="flex gap-3">
+        {([2, 4] as const).map((players) => (
+          <button
+            key={players}
+            type="button"
+            onClick={() => open(players)}
+            className="min-h-14 flex-1 rounded-2xl bg-peach-600 text-lg font-semibold text-white shadow-sm active:bg-peach-500"
+          >
+            {players} players
+          </button>
+        ))}
       </div>
       <button
         type="button"
@@ -138,6 +167,21 @@ export function LifeCounterScreen() {
           onCancel={() => setAsking(false)}
         />
       )}
+      {starting && (
+        <StartLifeSheet
+          title={`${starting} players`}
+          text="How much life does everyone start with?"
+          first={M.tableLifeStart[starting]}
+          go="Start"
+          onPick={(start) => {
+            writePhone(tableKey(starting), newTable(starting, start));
+            setTable(starting);
+            setStarting(null);
+          }}
+          onCancel={() => setStarting(null)}
+        />
+      )}
+      {table && <LifeTable players={table} onExit={() => setTable(null)} />}
     </div>
   );
 }

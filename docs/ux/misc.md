@@ -1,7 +1,7 @@
 # Miscellaneous
 
 Rule prefix: `MISC` · Numbers: `balance.misc` · Code: `frontend/src/components/MiscScreens.tsx`,
-`UpdaterScreen.tsx`, `src/random.ts`, `public/dice/` (made by `scripts/make-dice.py`), `src/awake.ts`,
+`LifeTable.tsx`, `UpdaterScreen.tsx`, `src/random.ts`, `public/dice/` (made by `scripts/make-dice.py`), `src/awake.ts`,
 `src/phoneStore.ts`, `src/pwa/updater.ts` · Tiles: [app-shell.md](app-shell.md) (SHELL-14)
 
 The launcher's Miscellaneous section also has Settings, Share and Admin (SHELL-14); this page is about the rest.
@@ -24,10 +24,26 @@ getting the newest version of the game, and keeping the screen awake.
 - **MISC-21** The dice pictures have no numbers or dots on them, and the d2 is a coin.
   *Why:* a die drawn showing a 5 over a rolled 3 looks wrong.
 - **MISC-22** (device) The tumble is smooth, and the sound comes with the tap.
-- **MISC-3** The Life Counter shows one total, starting at `balance.misc.lifeStart`, with − and +, one at
-  a time. It has no lowest or highest number: some cards allow less than 0.
+- **MISC-3** The Life Counter opens on one player's total, starting at `balance.misc.lifeStart`, with − and +, one at a time, and
+  under them a button for each of `balance.misc.lifeSteps`. It has no lowest or highest number: some cards allow less than 0.
 - **MISC-4** The total stays on the phone, whoever is playing, until Reset, which asks first and puts
-  it back to `lifeStart`. If the phone refuses storage, it lasts until the app closes.
+  it back to `lifeStart`. If the phone refuses storage, it lasts until the app closes. One player's total and each
+  table's (MISC-23) are kept apart.
+
+### Two or four players
+
+Code: `frontend/src/components/LifeTable.tsx`
+
+- **MISC-23** Under the steps are "2 players" and "4 players". Each opens a table that fills the whole screen, with one colored panel per
+  player. The page itself always opens on one player.
+- **MISC-24** A new table first asks what everyone starts at: one of `balance.misc.tableLifeChoices`, with
+  `balance.misc.tableLifeStart` already chosen. A game under way (someone's total has changed) opens as it was left, with no question.
+- **MISC-25** Each panel faces its player. With two, the top one is upside down. With four, two sit along each long side of the phone.
+- **MISC-26** Tapping the half of a panel with − or + changes that total by 1, as the finger lands. There are no bigger steps at a table.
+  *Why as it lands:* iOS sends no click for two fingers at once, so one of two players tapping together would be missed.
+- **MISC-27** In the middle of the table are Exit and Reset. Exit (or Escape) goes back to the one-player page and keeps the totals. Reset asks
+  what everyone starts at, with this game's start already chosen, then puts every panel there; Cancel changes nothing.
+- **MISC-28** (device) Two players tapping at once both count, a quick double tap doesn't zoom, and nothing sits under the clock.
 
 ## The Updater
 
@@ -85,4 +101,5 @@ Code: `frontend/src/beta.ts`, `src/switches.ts`
 
 ## Ideas / not now
 
-- Rolling several dice at once, and a counter for more than one player: not chosen (the user, 2026-12-22).
+- Rolling several dice at once: not chosen (the user, 2026-12-22).
+- Bigger steps at a table: not chosen (the user, 2026-12-24).
