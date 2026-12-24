@@ -37,9 +37,10 @@ Fishing, mining and foraging each have stages: one climb with no end and nothing
   world 3, stage 3. `stages.season` is still written, and nothing reads it.
   *Why:* installed pages from before the single count read and send it (BE-7).
 
-- **STAGE-10** In the mine, a stage with a boss (BOSS-1) stays at all its catches, "10/10 finds", until the boss is beaten, and only
-  then leads to the next. Finds past those bring their things but aren't catches, however many goes come at once. The API says
-  `bossWaiting` on that stage.
+- **STAGE-10** In the mine, a boss's stage (BOSS-1) has no catches of its own: the win stands for all of them and leads to the
+  next stage. No catch counts past the stage before it until then, however many goes come at once. The API says
+  `bossWaiting` on that stage, with all its catches made.
+  *Why the catches say 10 of 10:* pages from when these stages could be mined show the fight then (BE-7).
 
 ## Ideas / not now
 

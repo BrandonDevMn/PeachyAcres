@@ -1,6 +1,7 @@
 import { balance } from "../shared/balance";
 import { bossOf } from "../shared/bosses";
-import { stageGain, stageView } from "../game/stages";
+import { stageView } from "../game/stages";
+import { stageNumber } from "../shared/stages";
 import { stageNow } from "./stages";
 import type { Context } from "hono";
 import { Hono } from "hono";
@@ -153,13 +154,16 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
     const boss = result.status === "won" ? bossOf(row.enemy) : null;
     const bossStage = boss && balance.bosses[boss.id].stage;
     const mineAt = bossStage === null ? null : await stageNow(c, farmId, "mining");
-    const inTheWay = mineAt !== null && stageView("mining", mineAt.catches, mineAt.cleared).bossWaiting === true && mineAt.catches === bossStage! * balance.stages.catchesPerStage;
+    const mineView = mineAt && stageView("mining", mineAt.catches, mineAt.cleared);
+    const inTheWay = mineView?.bossWaiting === true && stageNumber(mineView) === bossStage;
+    /** STAGE-10: a boss's stage has no finds, so its win stands for all of them. */
+    const past = (bossStage ?? 0) * balance.stages.catchesPerStage;
     const answer = {
       battle,
       events: result.events,
       ...(won && row.level! > cleared ? { opened: row.level! + 1 } : {}),
       // movedUp is for a catch, whose toast says so; here the end card does (BATTLEUI-5).
-      ...(inTheWay ? { opened: bossStage! + 1, stage: { ...stageGain("mining", mineAt.catches, bossStage!), movedUp: false } } : {}),
+      ...(inTheWay ? { opened: bossStage! + 1, stage: { ...stageView("mining", past, bossStage!), movedUp: false } } : {}),
     };
     const drop = result.events.find((e): e is Extract<BattleEvent, { type: "won" }> => e.type === "won")?.drop;
 
@@ -194,6 +198,7 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
       statements.push(
         c.env.DB.prepare(`insert into mine_bosses (farm_id, cleared) select ?, ? where ${mine} on conflict (farm_id) do update set cleared = max(cleared, excluded.cleared)`).bind(farmId, bossStage, row.id, requestId),
       );
+      if (inTheWay) statements.push(c.env.DB.prepare(`update stages set catches = max(catches, ?) where farm_id = ? and skill = 'mining' and ${mine}`).bind(past, farmId, row.id, requestId));
     }
     const thisTurn = "exists (select 1 from battles where id = ?2 and last_request_id = ?3)";
     if (hurt) statements.push(wear(c, farmId, hurt, 1, thisTurn, row.id, requestId), ...breakIfSpent(c, farmId, hurt));

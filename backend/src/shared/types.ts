@@ -471,7 +471,6 @@ export type ErrorCode =
   | "too_tired"
   | "out_of_season"
   | "stage_locked"
-  | "boss_not_ready" // docs/design/mine-bosses.md
   | "not_for_sale"
   | "not_enough"
   | "forbidden_origin"
@@ -879,7 +878,7 @@ export interface StageView extends StageAt {
   /** Catches so far in this stage, and how many clear it. */
   catches: number;
   needed: number;
-  /** STAGE-10: all its catches are made, and its boss blocks the way to the next. */
+  /** STAGE-10: a boss's stage: only the fight, which opens the next. */
   bossWaiting?: true;
 }
 

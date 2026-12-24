@@ -68,16 +68,14 @@ const card = () => screen.findByRole("region", { name: "Boss" });
 const button = () => screen.findByRole("button", { name: /^Fight/ });
 
 describe("ACT-16: the boss on the tunnel's page", () => {
-  it("before its finds are made it says when it shows up, with no button", async () => {
-    page({ stage: view(10, 4) });
-    expect(await card()).toHaveTextContent("Hissy Fitz guards stage 11Shows up after 10 finds here.");
-    expect(within(await card()).queryByRole("button")).not.toBeInTheDocument();
-  });
-
   it("in the way: who it is, how strong, what it drops, and Fight", async () => {
     const p = page();
     expect(await card()).toHaveTextContent("Hissy FitzBlocks the way to stage 1115 health · Initiative 2Offense 5 · Defense 0Drops: Shed Snakeskin");
-    expect(screen.getByTestId("stage-line")).toHaveTextContent("10/10 finds");
+    expect(await card()).toHaveTextContent("Not ready? Go back a stage and keep mining.");
+    expect(screen.getByTestId("stage-line")).toHaveTextContent("Stage 10Boss");
+    // BOSS-2: nothing to mine with here, until a stage back.
+    for (const name of [/Swing your pickaxe/, "Auto"]) expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+    for (const id of ["chance-card", "skill-line", "latest-find"]) expect(screen.queryByTestId(id)).not.toBeInTheDocument();
     await waitFor(async () => expect(await button()).toBeEnabled());
     expect(await button()).toHaveTextContent("1 energy, then 10 an attack");
     await userEvent.click(await button());
@@ -92,6 +90,10 @@ describe("ACT-16: the boss on the tunnel's page", () => {
     expect(screen.queryByRole("region", { name: "Boss" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Back a stage" }));
     expect(await card()).toHaveTextContent("Rusty HingesReady for a rematch");
+    expect(await card()).not.toHaveTextContent("Not ready?");
+    expect(screen.queryByRole("button", { name: /Swing your pickaxe/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Back a stage" }));
+    expect(screen.getByRole("button", { name: /Swing your pickaxe/ })).toBeInTheDocument();
   });
 
   it("a refusal is said, no connection goes offline", async () => {
@@ -126,15 +128,18 @@ describe("ACT-16: the boss on the tunnel's page", () => {
     expect(screen.getByRole("dialog", { name: "Your tools" })).toBeInTheDocument();
   });
 
-  it("ACT-15: the find that brings it out stops Auto", async () => {
-    const p = page({ stage: view(10, 9) });
+  it("ACT-15: the find that leads there stops Auto, and stays to be read", async () => {
+    const p = page({ stage: view(9, 9) });
     const auto = await screen.findByRole("button", { name: "Auto" });
     await waitFor(() => expect(auto).toBeEnabled());
     await userEvent.click(auto);
-    await waitFor(() => expect(p.swings).toHaveBeenCalled());
-    expect(auto).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() => expect(p.swings).toHaveBeenCalledTimes(1));
     p.setStage(view(10, 10, true));
-    await waitFor(() => expect(auto).toHaveAttribute("aria-pressed", "false"));
+    expect(await card()).toHaveTextContent("Hissy Fitz");
+    expect(screen.getByTestId("latest-find")).toHaveTextContent("You found Stone!");
+    await userEvent.click(screen.getByRole("button", { name: "Back a stage" }));
+    expect(screen.getByRole("button", { name: "Auto" })).toHaveAttribute("aria-pressed", "false");
+    expect(p.swings).toHaveBeenCalledTimes(1);
   });
 });
 

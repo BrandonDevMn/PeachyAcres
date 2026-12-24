@@ -22,10 +22,8 @@ const outlined = "min-h-11 min-w-11 rounded-xl border-2 border-peach-600 px-5 fo
 export default function BossCard({
   boss,
   state,
-  needed,
   stats,
   items,
-  waiting,
   onBattle,
   onStats,
   onRefresh,
@@ -33,14 +31,10 @@ export default function BossCard({
   onOffline,
 }: {
   boss: Boss;
-  /** Not here yet, in the way, or fought again on a cleared stage. */
-  state: "soon" | "waiting" | "again";
-  /** The finds that bring it. */
-  needed: number;
+  /** In the way, or fought again on a cleared stage. */
+  state: "waiting" | "again";
   stats: PlayerStats | undefined;
   items: InventoryItem[] | null;
-  /** A go or Auto is under way. */
-  waiting: boolean;
   onBattle: (battle: Battle, events: BattleEvent[]) => void;
   onStats: (stats: PlayerStats) => void;
   onRefresh: () => void;
@@ -53,18 +47,6 @@ export default function BossCard({
   const tools = useMyTools(items);
   const { stage } = balance.bosses[boss.id];
   const next = stageName(stage + 1);
-
-  if (state === "soon") {
-    return (
-      <section aria-label="Boss" className="flex items-center gap-3 rounded-xl bg-card p-3 shadow-sm ring-1 ring-bark/10">
-        <img src={enemyIcon(`${boss.id}-1`)} alt="" width={48} height={48} className="h-14 w-14 shrink-0 rounded-xl bg-peach-100 p-1" />
-        <p className="text-sm text-bark/80">
-          <span className="block font-semibold text-bark">{boss.name} guards stage {next}</span>
-          Shows up after {needed} finds here.
-        </p>
-      </section>
-    );
-  }
 
   const m = monsterStats(boss.id, stage);
   const sword = inUse("sword", tools);
@@ -106,7 +88,7 @@ export default function BossCard({
       </div>
       <button
         type="button"
-        disabled={busy || waiting || hasSword === null || !stats || blocked !== null}
+        disabled={busy || hasSword === null || !stats || blocked !== null}
         aria-describedby={blocked ? "boss-blocked" : undefined}
         onClick={withEnergy(stats?.energy.current, START_ENERGY + cost, fight)}
         className="flex min-h-16 w-full flex-col items-center justify-center rounded-2xl bg-peach-600 px-4 font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
@@ -114,6 +96,7 @@ export default function BossCard({
         <span className="text-lg">Fight</span>
         <span className="text-sm font-normal opacity-90">{cost ? `${START_ENERGY} energy, then ${cost} an attack` : `Fight ${boss.name}`}</span>
       </button>
+      {state === "waiting" && <p className="text-center text-sm text-bark/80">Not ready? Go back a stage and keep mining.</p>}
       {(refusal ?? blocked) && (
         <div className="flex flex-col items-center gap-2 text-center">
           <p id="boss-blocked" role={refusal ? "status" : undefined} className="text-sm text-bark/80">

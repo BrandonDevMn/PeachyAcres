@@ -194,7 +194,7 @@ export const BOOKS: readonly Book[] = [
       {
         title: "The mine's bosses",
         lines: [
-          `In the mine, a boss waits on every tenth stage from ${FIRST_BOSS} to ${LAST_BOSS}. After your ${B.stages.catchesPerStage} finds there it blocks the way: beat it and the next stage opens. You can keep mining in the meantime, but it won't move you up.`,
+          `In the mine, every tenth stage from ${FIRST_BOSS} to ${LAST_BOSS} is a boss and nothing else. Beat it and the next stage opens. There's nothing to mine there, so if you're not ready, go back a stage. You keep what you find, but it won't move you up.`,
           "You choose when to fight, with the Fight button. It works like a fight in the dungeon: bring a Sword and armor, and food if you have it. Lose or run, and you can try again as often as you like.",
           ...BOSSES.map((b) => `Stage ${B.bosses[b.id].stage}: ${b.name}, ${B.bosses[b.id].health} health. ${[...MONSTER_MOVES[b.id]].reverse().map((id) => moveText(id, B.bosses[b.id].damageBonus)).join(", ")}. Drops ${itemName(b.drop)}, which Marnie buys for ${peachies(B.shops.buys.marnie[b.drop])}.`),
           "Go back to a boss's stage and you can fight it again. It drops its item every time.",

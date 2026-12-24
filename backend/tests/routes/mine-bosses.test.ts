@@ -57,36 +57,50 @@ describe("BOSS-1, BOSS-7: the eight", () => {
   });
 });
 
-describe("BOSS-2, STAGE-10: ten finds, then the boss", () => {
-  it("the tenth find on a boss's stage doesn't move up; later ones bring things but don't count", async () => {
-    const p = await miner(mine(0), 99);
-    const tenth = await p.swing();
-    expect(tenth.stage).toEqual({ ...waiting(10), movedUp: false });
+describe("BOSS-2, STAGE-10: a boss's stage is only its fight", () => {
+  it("the last find before it leads there, and the boss is already waiting", async () => {
+    const p = await miner(mine(0), 89);
+    expect((await p.swing()).stage).toEqual({ ...waiting(10), movedUp: true });
     expect(await p.stage()).toEqual(waiting(10));
-    const more = await p.swing();
-    expect(more.finds).toContainEqual({ itemId: "stone", quantity: 1 });
-    expect(more.stage).toBeUndefined();
+  });
+
+  it("can't be mined, waiting or beaten: nothing is spent; the stages before it can, and don't count", async () => {
+    const p = await miner(mine(0), 90);
+    const only = { error: { code: "stage_locked", message: "Only Hissy Fitz is here. Mine on another stage." } };
+    expect(await p.swing()).toEqual(only); // a page that names no stage means the furthest
+    expect(await p.swing(10)).toEqual(only);
+    expect(await p.stats()).toEqual({ energy: 100, health: 10 });
+    const back = await p.swing(9);
+    expect(back.finds).toContainEqual({ itemId: "stone", quantity: 1 });
+    expect(back.stage).toBeUndefined();
     expect(await p.stage()).toEqual(waiting(10));
-    expect(await p.swing(11)).toMatchObject({ error: { code: "stage_locked" } });
+    expect(await p.swing(11)).toMatchObject({ error: { code: "stage_locked", message: "You haven't reached that stage yet." } });
+    const beaten = await miner(mine(0), 130, { cleared: 10 });
+    expect(await beaten.swing(10)).toEqual(only);
   });
 
   it("finds sent at the same moment can't slip past", async () => {
-    const p = await miner(mine(0), 99);
+    const p = await miner(mine(0), 89);
     await Promise.all([p.swing(), p.swing(), p.swing()]);
     expect(await p.stage()).toEqual(waiting(10));
+    expect(await env.DB.prepare("select catches from stages where farm_id = ?").bind(p.farmId).first()).toEqual({ catches: 90 });
+  });
+
+  it("whoever was partway through a boss's stage is at the boss", () => {
+    for (const catches of [90, 94, 100]) expect(stageView("mining", catches)).toEqual(waiting(10));
   });
 
   it("the other stages, the other activities, and 90 and on have none", () => {
-    expect(stageView("mining", 90)).toMatchObject({ world: 1, stage: 10, catches: 0 });
-    expect(stageView("fishing", 100)).toEqual({ skill: "fishing", world: 2, stage: 1, catches: 0, needed: 10 });
-    expect(stageGain("mining", 900, 80)).toMatchObject({ world: 10, stage: 1, catches: 0, movedUp: true });
+    expect(stageView("mining", 89)).toMatchObject({ world: 1, stage: 9, catches: 9 });
+    expect(stageView("fishing", 90)).toEqual({ skill: "fishing", world: 1, stage: 10, catches: 0, needed: 10 });
+    expect(stageGain("mining", 890, 80)).toMatchObject({ world: 9, stage: 10, catches: 0, movedUp: true });
     expect(stageView("mining", 1000, 80)).toMatchObject({ world: 11, stage: 1 });
   });
 });
 
 describe("BOSS-3, BOSS-6: beating one", () => {
   it("opens the next stage, gives the item, and says so again to a repeated request", async () => {
-    const p = await miner(mine(5, 0, 0, 3), 100);
+    const p = await miner(mine(5, 0, 0, 3), 90);
     const res = await p.fight("hissy-fitz");
     expect(res.status).toBe(201);
     const { battle, events } = (await res.json()) as BossFightResponse;
@@ -154,10 +168,9 @@ describe("BOSS-3: players already past a boss", () => {
 });
 
 describe("BOSS-4: starting a fight", () => {
-  it("not before its ten finds, not before its stage, and only a real boss", async () => {
-    const p = await miner(mine(0), 95);
-    expect(await (await p.fight("hissy-fitz")).json()).toEqual({ error: { code: "boss_not_ready", message: "Hissy Fitz shows up after 10 finds here." } });
-    expect(await (await p.fight("rusty-hinges")).json()).toMatchObject({ error: { code: "stage_locked" } });
+  it("not before its stage, and only a real boss", async () => {
+    const p = await miner(mine(0), 89);
+    for (const boss of ["hissy-fitz", "rusty-hinges"]) expect(await (await p.fight(boss)).json()).toMatchObject({ error: { code: "stage_locked" } });
     for (const odd of ["rattlebones", "toString", 10, undefined]) expect((await p.fight(odd)).status).toBe(404);
     expect((await call(mine(0), "POST", FIGHTS, p.cookie, "{")).status).toBe(400);
   });

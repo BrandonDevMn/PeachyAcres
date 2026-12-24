@@ -4,6 +4,8 @@ import type { AuthEnv } from "../auth/session";
 import { STAGE_SKILLS, compareStages, mostCatches, stageAtOf, stageGain, stageView } from "../game/stages";
 import { apiError } from "../http/errors";
 import { balance } from "../shared/balance";
+import { bossAt } from "../shared/bosses";
+import { stageNumber } from "../shared/stages";
 import { harderBy } from "../shared/chance";
 import type { StageAt, StageGain, StageSkill, StagesResponse } from "../shared/types";
 
@@ -44,6 +46,9 @@ export async function stagePlayed(c: Context<AuthEnv>, farmId: string, skill: St
   const ahead = at ? compareStages(at, furthest) : 0;
   if (ahead > 0) return apiError(c, 409, "stage_locked", "You haven't reached that stage yet.");
   const { world, stage } = at ?? furthest;
+  // BOSS-2: a boss's stage is only the fight. The code is one that installed pages know (BE-7).
+  const boss = skill === "mining" ? bossAt(stageNumber({ world, stage })) : null;
+  if (boss) return apiError(c, 409, "stage_locked", `Only ${boss.name} is here. Mine on another stage.`);
   return { at: { world, stage }, harder: harderBy({ world, stage }), counts: ahead === 0 && !furthest.bossWaiting && { most: mostCatches(skill, catches, cleared) }, cleared };
 }
 

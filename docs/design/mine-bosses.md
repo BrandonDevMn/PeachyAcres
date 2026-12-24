@@ -23,16 +23,16 @@ further.
   | 70 | Tara Rasque | The Tarasque of French legend | Spiked Shell | Adamantine Ore |
   | 80 | Lichard | Lich | Cursed Crown | Necronium Ore |
 
-- **BOSS-2** A boss shows up once its stage has all its finds (STAGE-10), and blocks the way to the next stage until it's beaten.
-  The player chooses when to fight. Meanwhile the mine works as always, on that stage and the ones before it, but finds there
-  no longer count.
+- **BOSS-2** A boss's stage is only the fight. Nothing can be mined there, before or after it's beaten: a go is 409 `stage_locked`,
+  "Only Hissy Fitz is here. Mine on another stage.", and costs nothing. The boss is there from the moment the stage before is
+  cleared, and the player chooses when to fight. Meanwhile the stages before it can be mined as always (STAGE-8).
+  *Why `stage_locked`:* installed pages show its message (BE-7).
 - **BOSS-3** A win gives the boss's item, every time. The first also opens the next stage, saved in the same write as the win. A
   boss on a stage already cleared can be fought again by going back to that stage, and opens nothing. Players who were past a
   boss's stage before there were bosses keep their stage, and can go back and fight the ones they passed.
   *Why every time:* players can sell one now and still earn another if the items get a use in crafting.
 - **BOSS-4** Starting a fight takes and needs what a delve does (DELVE-6): 409 `too_tired`, `no_sword`, `no_tool_picked` or
-  `in_battle`. On its stage before the finds are made it's 409 `boss_not_ready`, "Hissy Fitz shows up after 10 finds here."; on a
-  stage not reached yet, 409 `stage_locked`; no such boss, 404.
+  `in_battle`. On a stage not reached yet it's 409 `stage_locked`; no such boss, 404.
 - **BOSS-5** A boss's health, offense, defense, initiative and damage are its own numbers (`balance.bosses`) and never grow. Each
   has two moves, as in COMBAT-18: Hissy Fitz has Snake Snap and Stony Stare, Rusty Hinges Creaky Clobber and Door Slam,
   Scorchibald Belly Bump and Hot Breath, Seymour Lots Club Bonk and Evil Eye, Sir Mortimer Gloom Gloomy Slash and Knight Night,

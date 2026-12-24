@@ -116,6 +116,7 @@ describe("STAGE-6, GATHER-4: every 3 stages take 2 points off", () => {
   it("a Diamond pickaxe's bonus still counts, another activity's stage doesn't", async () => {
     const { cookie, farmId } = await gatherer();
     await reach(farmId, "mining", 100); // 55 + 25 - 6
+    await env.DB.prepare("insert into mine_bosses (farm_id, cleared) values (?, 10)").bind(farmId).run(); // docs/design/mine-bosses.md
     expect((await go(rolls(27), cookie, "mining")).find).not.toBeNull();
     expect((await go(rolls(26), cookie, "mining")).find).toBeNull();
     expect((await go(rolls(46), cookie, "foraging")).find).not.toBeNull();

@@ -65,7 +65,7 @@ export function miningRoutes(randomInt: RandomInt, now: () => number, battleInt:
     return c.json(body);
   });
 
-  // docs/design/mine-bosses.md, BOSS-4: a fight with the boss of a stage whose finds are all made.
+  // docs/design/mine-bosses.md, BOSS-4: a fight with the boss of a stage already reached.
   routes.post("/bosses/fights", async (c) => {
     const input = (await c.req.json().catch(() => null)) as { boss?: unknown } | null;
     if (!input || typeof input !== "object") return apiError(c, 400, "bad_request", "Bad request");
@@ -76,9 +76,7 @@ export function miningRoutes(randomInt: RandomInt, now: () => number, battleInt:
     if (ready instanceof Response) return ready;
     const { stage, health } = balance.bosses[boss.id];
     const { catches, cleared } = await stageNow(c, farmId, "mining");
-    const furthest = stageView("mining", catches, cleared);
-    if (stage > stageNumber(furthest)) return apiError(c, 409, "stage_locked", "You haven't reached that stage yet.");
-    if (stage === stageNumber(furthest) && !furthest.bossWaiting) return apiError(c, 409, "boss_not_ready", `${boss.name} shows up after ${furthest.needed} finds here.`);
+    if (stage > stageNumber(stageView("mining", catches, cleared))) return apiError(c, 409, "stage_locked", "You haven't reached that stage yet.");
     return startFight(c, now, battleInt, ready, { enemy: () => boss.id, placeId: TUNNEL.id, level: null, health, verb: "fight" });
   });
 

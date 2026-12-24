@@ -134,8 +134,8 @@ export default function ActivityScreen({
   // STAGE-7: the stage being played, which may be one already cleared.
   const stage = furthest && playedStage(furthest, pick);
   const cleared = !!stage && stage !== furthest;
-  // BOSS-1, ACT-16: only the mine has them.
-  const boss = stage && activity.skill === "mining" ? bossAt(stageNumber(stage)) : null;
+  // BOSS-2, ACT-16: a boss's stage of the mine is only the fight. The swing that leads there finishes first.
+  const boss = stage && !moving && activity.skill === "mining" ? bossAt(stageNumber(stage)) : null;
   const turn = (by: 1 | -1) => {
     if (!furthest || !stage) return;
     const next = stageNumber(stage) + by;
@@ -221,7 +221,7 @@ export default function ActivityScreen({
     return () => window.clearTimeout(timer);
   }, [auto, moving, hasTool, blocked, tired]);
 
-  // ACT-15: the find that brings a boss out stops Auto, once. It can be turned on again to keep mining here.
+  // ACT-15: the find that leads to a boss stops Auto.
   const bossWaiting = !!furthest?.bossWaiting;
   useEffect(() => {
     if (bossWaiting) setAuto(false);
@@ -239,22 +239,24 @@ export default function ActivityScreen({
             <div className="mb-1 flex items-center justify-between gap-2 text-sm font-semibold">
               <span>
                 Stage {stageName(stageNumber(stage))}
-                {harder > 0 && <span className="font-normal text-bark/70"> · {harder}% harder</span>}
+                {harder > 0 && !boss && <span className="font-normal text-bark/70"> · {harder}% harder</span>}
               </span>
               <span className="tabular-nums text-bark/70">
-                {cleared ? "Cleared" : `${stage.catches}/${stage.needed} ${activity.skill === "fishing" ? "catches" : "finds"}`}
+                {cleared ? "Cleared" : boss ? "Boss" : `${stage.catches}/${stage.needed} ${activity.skill === "fishing" ? "catches" : "finds"}`}
               </span>
             </div>
-            <div
-              role="progressbar"
-              aria-label="Way to the next stage"
-              aria-valuemin={0}
-              aria-valuemax={stage.needed}
-              aria-valuenow={stage.catches}
-              className="h-2 overflow-hidden rounded-full bg-peach-100"
-            >
-              <div className="h-full rounded-full bg-peach-600 transition-[width]" style={{ width: `${(stage.catches / stage.needed) * 100}%` }} />
-            </div>
+            {!boss && (
+              <div
+                role="progressbar"
+                aria-label="Way to the next stage"
+                aria-valuemin={0}
+                aria-valuemax={stage.needed}
+                aria-valuenow={stage.catches}
+                className="h-2 overflow-hidden rounded-full bg-peach-100"
+              >
+                <div className="h-full rounded-full bg-peach-600 transition-[width]" style={{ width: `${(stage.catches / stage.needed) * 100}%` }} />
+              </div>
+            )}
           </div>
           <button type="button" aria-label="Forward a stage" disabled={working || !cleared} onClick={() => turn(1)} className={arrow}>
             <span aria-hidden="true">›</span>
@@ -262,6 +264,23 @@ export default function ActivityScreen({
         </section>
       )}
 
+      {boss && (
+        <BossCard
+          key={boss.id}
+          boss={boss}
+          state={cleared ? "again" : "waiting"}
+          stats={stats}
+          items={items}
+          onBattle={(battle, events) => onBattle?.(battle, events)}
+          onStats={onStats}
+          onRefresh={onRefresh}
+          onGo={onGo}
+          onOffline={onOffline}
+        />
+      )}
+
+      {!boss && (
+        <>
       <section
         data-testid="skill-line"
         aria-label={`${SKILL_NAME[activity.skill]} progress`}
@@ -317,9 +336,11 @@ export default function ActivityScreen({
           <span>Auto</span>
         </button>
       </div>
+        </>
+      )}
 
-      {/* ACT-4: one message a go, in a box of one height, so nothing under it moves. */}
-      <div role="status" aria-live="polite" data-testid="latest-find" data-found={said ? said.finds.length > 0 : undefined} className={`flex h-24 flex-col items-center justify-center gap-1.5 rounded-xl px-2 text-center ${said?.finds.length ? "bg-orchard/15 ring-1 ring-orchard" : "bg-card ring-1 ring-bark/10"} ${moving ? "opacity-60" : ""}`}>
+      {/* ACT-4: one message a go, in a box of one height, so nothing under it moves. On a boss's stage, only the find that led there. */}
+      {(!boss || (said && !cleared)) && <div role="status" aria-live="polite" data-testid="latest-find" data-found={said ? said.finds.length > 0 : undefined} className={`flex h-24 flex-col items-center justify-center gap-1.5 rounded-xl px-2 text-center ${said?.finds.length ? "bg-orchard/15 ring-1 ring-orchard" : "bg-card ring-1 ring-bark/10"} ${moving ? "opacity-60" : ""}`}>
         {refused ? (
           <p className="text-sm font-semibold text-bark/80">{refused}</p>
         ) : said ? (
@@ -345,26 +366,9 @@ export default function ActivityScreen({
         ) : (
           <p className="text-sm text-bark/60">What you find shows up here.</p>
         )}
-      </div>
+      </div>}
 
-      {boss && stage && (
-        <BossCard
-          key={boss.id}
-          boss={boss}
-          state={cleared ? "again" : stage.bossWaiting ? "waiting" : "soon"}
-          needed={stage.needed}
-          stats={stats}
-          items={items}
-          waiting={working}
-          onBattle={(battle, events) => onBattle?.(battle, events)}
-          onStats={onStats}
-          onRefresh={onRefresh}
-          onGo={onGo}
-          onOffline={onOffline}
-        />
-      )}
-
-      {skill && stage && (
+      {skill && stage && !boss && (
         <ChanceCard
           gather={activity.skill}
           level={skill.level}
@@ -375,14 +379,14 @@ export default function ActivityScreen({
         />
       )}
 
-      <ToolCard kind={activity.tool} items={items} noTool={activity.noTool} open={toolPickerOpen} onOpen={setToolPickerOpen} onOffline={onOffline} />
+      {!boss && <ToolCard kind={activity.tool} items={items} noTool={activity.noTool} open={toolPickerOpen} onOpen={setToolPickerOpen} onOffline={onOffline} />}
 
       <div data-testid="carry" className="sr-only">
         <p>Tool: {used ? NAMES[used.itemId] : hasTool === false || blocked === "pick" ? "none" : "…"}</p>
         <p>In your bag: {inBag} {activity.bagWord}</p>
       </div>
 
-      {blocked && !working && !refused && (
+      {blocked && !boss && !working && !refused && (
         <div className="flex flex-col items-center gap-2 text-center">
           <p id="act-blocked" className="text-sm text-bark/80">
             {blocked === "tool" ? activity.noTool : pickOne(activity.tool)}

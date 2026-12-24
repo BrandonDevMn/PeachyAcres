@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-23 (after change 137). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-23 (after change 138). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -138,14 +138,16 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Changes 136 and 137 shipped together: each find's die has two more sides than the one before, in the mine and the woods (GATHER-5); eight
   bosses in the mine, on stages 10 to 80, that have to be beaten to go on (BOSS, STAGE-10, ACT-16; migration 0033, a new table that
   counts bosses already passed as cleared). The user's 40 pictures are in. Their stats are Claude's picks for the user's 6 wins in 10;
-  Auto stopping when a boss shows up, and fights costing what a delve does, are Claude's picks too.
+  fights costing what a delve does is Claude's pick too.
+- Change 138 shipped: a boss's stage in the mine is only the fight, with nothing to mine, and the boss is there as soon as the stage before is
+  cleared (BOSS-2, STAGE-10, ACT-16). The climb is 80 finds shorter for it. No migration.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
-- **From changes 136 and 137**: screenshots of the tunnel on stage 10 before and after its 10 finds (go back to 10 if you're past it), a boss
+- **From changes 136 to 138**: screenshots of the tunnel on stage 10 (go back to 10 if you're past it), a boss
   fight with the four buttons, and Sir Mortimer Gloom's or Count Snackula's name if you get that far. Ask how Hissy Fitz feels with Stone
   gear, and how the climb to Copper feels now that Coal and Copper are rarer.
 - **From changes 133 to 135**: a screenshot of the closed button on a few pages, a town shop included.
