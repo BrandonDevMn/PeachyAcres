@@ -51,7 +51,7 @@ describe("STAGE-5, ACT-9: the stage on an activity's page", () => {
     expect(within(line).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "4");
     expect(line.compareDocumentPosition(screen.getByTestId("skill-line"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     await openPlace("Mining");
-    expect(await screen.findByTestId("stage-line")).toHaveTextContent("Stage 11 · 5% harder0/10 finds");
+    expect(await screen.findByTestId("stage-line")).toHaveTextContent("Stage 11 · 6% harder0/10 finds");
   });
 
   it("the catch that clears a stage shows the new one and a toast", async () => {
@@ -61,7 +61,7 @@ describe("STAGE-5, ACT-9: the stage on an activity's page", () => {
     await waitFor(() => expect(button).toBeEnabled());
     await userEvent.click(button);
     expect(await screen.findByText("Fishing stage 04!")).toBeInTheDocument();
-    expect(screen.getByTestId("stage-line")).toHaveTextContent("Stage 04 · 1% harder0/10 catches");
+    expect(screen.getByTestId("stage-line")).toHaveTextContent("Stage 04 · 2% harder0/10 catches");
   });
 
   it("STAGE-6, ACT-2: the chance in the button has it taken off; 01 and 02 say nothing", () => {
@@ -108,13 +108,13 @@ describe("ACT-11, ACT-12: back and forward through the stages", () => {
     await screen.findByTestId("stage-line");
     expect(forward()).toBeDisabled();
     await userEvent.click(back());
-    expect(line()).toHaveTextContent("Stage 10 · 4% harderCleared");
+    expect(line()).toHaveTextContent("Stage 10 · 6% harderCleared");
     expect(within(line()).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "10");
     for (let i = 0; i < 9; i++) await userEvent.click(back());
     expect(line()).toHaveTextContent("Stage 01Cleared");
     expect(back()).toBeDisabled();
     for (let i = 0; i < 10; i++) await userEvent.click(forward());
-    expect(line()).toHaveTextContent("Stage 11 · 5% harder4/10 catches");
+    expect(line()).toHaveTextContent("Stage 11 · 6% harder4/10 catches");
     expect(forward()).toBeDisabled();
   });
 
@@ -148,7 +148,7 @@ describe("ACT-11, ACT-12: back and forward through the stages", () => {
     await userEvent.click(back());
     await userEvent.click(forward());
     await cast();
-    expect(line()).toHaveTextContent("Stage 04 · 1% harder0/10 catches");
+    expect(line()).toHaveTextContent("Stage 04 · 2% harder0/10 catches");
   });
 
   it("both are off during a go", async () => {

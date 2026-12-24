@@ -147,13 +147,26 @@ describe("SHELL-4: the footer", () => {
     expect(within(left as HTMLElement).getByRole("meter", { name: "Energy" })).toHaveTextContent("86/100");
     expect(within(left as HTMLElement).getByRole("meter", { name: "Health" })).toHaveTextContent("10/10");
     expect(button).toHaveAccessibleName("Open The Crossroads");
-    expect(button!.querySelector("img")?.getAttribute("src")).toBe("/farm/farm-menu.webp");
+    expect(button!.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-todos.png"); // where they are
     expect(await within(right as HTMLElement).findByTestId("hud-gold")).toHaveTextContent("564");
     expect(within(right as HTMLElement).getByTestId("game-date")).toHaveTextContent("Spring 11");
     expect(within(f).getByTestId("game-date")).toHaveAccessibleName("Spring 11, Year 1");
     expect(within(f).queryByRole("button", { name: "Home" })).not.toBeInTheDocument();
     expect(within(f).queryByRole("button", { name: "Bag" })).not.toBeInTheDocument();
     expect(shortDate({ dayCount: 119, year: 1, month: "winturr", day: 30 })).toBe("Winter 30");
+  });
+
+  it("the closed button shows the place they're in; a page with no tile has its parent's", async () => {
+    await atStart();
+    const picture = () => screen.getByTestId("launcher-picture").getAttribute("src");
+    await openPlace("Mining");
+    expect(picture()).toBe("/icons/menu-mining.png");
+    await openPlace("The Lucky Peach, Casino");
+    const lola = picture();
+    expect(lola).toBe("/icons/shop-lola.png");
+    await userEvent.click(await screen.findByRole("button", { name: /^Slots/ }));
+    expect(within(bar()).getByRole("heading", { name: "Slots" })).toBeInTheDocument();
+    expect(picture()).toBe(lola);
   });
 
   it("COMBAT-6: a battle has the launcher button too, and no Back", async () => {
@@ -317,9 +330,10 @@ describe("SHELL-14: the launcher", () => {
 
   it("a tap on the dimmed page closes it, and the arrow on the button shows only while it's open", async () => {
     await atStart();
-    expect(screen.queryByTestId("menu-arrow")).not.toBeInTheDocument();
+    expect(screen.getByTestId("menu-arrow")).toHaveAttribute("data-way", "up");
     await userEvent.click(openButton());
-    expect(screen.getByTestId("menu-arrow")).toBeInTheDocument();
+    expect(screen.getByTestId("menu-arrow")).toHaveAttribute("data-way", "down");
+    expect(screen.getByTestId("launcher-picture")).toHaveAttribute("src", "/farm/farm-menu.webp");
     await userEvent.click(screen.getByTestId("menu-backdrop"));
     expect(screen.queryByRole("dialog", { name: "The Crossroads" })).not.toBeInTheDocument();
   });

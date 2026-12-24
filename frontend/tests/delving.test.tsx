@@ -55,23 +55,23 @@ const delve = () => screen.findByRole("button", { name: /^Delve/ });
 describe("DELVEUI-2, DELVEUI-5: the level and what waits there", () => {
   it("opens on the deepest; a fifth level is stronger; back and forward go through the cleared ones", async () => {
     page();
-    const line = await screen.findByTestId("level-line");
-    expect(line).toHaveTextContent("Level 05Your deepest");
+    const line = await screen.findByTestId("stage-line");
+    expect(line).toHaveTextContent("Stage 05Your deepest");
     const waits = screen.getByRole("region", { name: "What waits here" });
-    expect(waits).toHaveTextContent("A stronger monster waits hereLvl 5 · 20 healthOffense 2 · Defense 2 · Initiative 2RattlebonesPond SerpentSasquatch");
-    expect(screen.getByRole("button", { name: "Forward a level" })).toBeDisabled();
-    await userEvent.click(screen.getByRole("button", { name: "Back a level" }));
-    expect(line).toHaveTextContent("Level 04Cleared");
-    expect(waits).toHaveTextContent("One of these waits hereLvl 4 · 9 health");
-    await userEvent.click(screen.getByRole("button", { name: "Forward a level" }));
-    expect(line).toHaveTextContent("Level 05Your deepest");
+    expect(waits).toHaveTextContent("A stronger monster waits here20 healthOffense 2 · Defense 2 · Initiative 2RattlebonesPond SerpentSasquatch");
+    expect(screen.getByRole("button", { name: "Forward a stage" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Back a stage" }));
+    expect(line).toHaveTextContent("Stage 04Cleared");
+    expect(waits).toHaveTextContent("One of these waits here9 health");
+    await userEvent.click(screen.getByRole("button", { name: "Forward a stage" }));
+    expect(line).toHaveTextContent("Stage 05Your deepest");
     expect(screen.getByRole("region", { name: "Combat progress" })).toHaveTextContent("Combat Lv 25/20 XP");
   });
 
   it("a new delver is at 01, with nowhere back", async () => {
     page({ deepest: 1 });
-    expect(await screen.findByTestId("level-line")).toHaveTextContent("Level 01");
-    expect(screen.getByRole("button", { name: "Back a level" })).toBeDisabled();
+    expect(await screen.findByTestId("stage-line")).toHaveTextContent("Stage 01");
+    expect(screen.getByRole("button", { name: "Back a stage" })).toBeDisabled();
   });
 });
 
@@ -89,7 +89,7 @@ describe("DELVEUI-3: Delve", () => {
   it("at a cleared one it names it; a refusal is said", async () => {
     const p = page({ refuse: true });
     await waitFor(async () => expect(await delve()).toBeEnabled());
-    await userEvent.click(screen.getByRole("button", { name: "Back a level" }));
+    await userEvent.click(screen.getByRole("button", { name: "Back a stage" }));
     await userEvent.click(await delve());
     expect(await screen.findByText("You're in a battle! Finish it first.")).toBeInTheDocument();
     expect(p.posts).toEqual([{ level: 4 }]);
@@ -126,7 +126,7 @@ describe("DELVEUI-4: when it can't", () => {
 });
 
 describe("BATTLEUI-1, BATTLEUI-3, BATTLEUI-5: the fight", () => {
-  it("shows the monster's level, and the level a win opened", async () => {
+  it("shows the monster, and the stage a win opened", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) =>
@@ -136,9 +136,9 @@ describe("BATTLEUI-1, BATTLEUI-3, BATTLEUI-5: the fight", () => {
       ),
     );
     render(<BattleScreen battle={fight(5, 20)} player={{ userName: "Wren", iconId: "fox", stats: stats() }} onStats={() => {}} onDone={() => {}} onOffline={() => {}} />);
-    expect(screen.getByTestId("battle-fighters")).toHaveTextContent("Rattlebones Lvl 5");
+    expect(screen.getByTestId("battle-fighters")).toHaveTextContent("Rattlebones");
     await userEvent.click(await screen.findByRole("button", { name: "Attack 10 energy" }));
-    expect(await screen.findByTestId("battle-end")).toHaveTextContent("Level 06 is open!");
+    expect(await screen.findByTestId("battle-end")).toHaveTextContent("Stage 06 is open!");
     expect(known("delving")).toEqual({ deepest: 6 });
   });
 
@@ -184,6 +184,7 @@ describe("DELVEUI-1, SKILL-15: in the game", () => {
     await screen.findByTestId("battle-fighters");
     expect(bar().getByRole("heading", { name: "Mosslantern Depths" })).toBeInTheDocument();
     expect(picture()).toHaveAttribute("src", "/farm/delving-banner.webp");
+    expect(screen.getByTestId("launcher-picture")).toHaveAttribute("src", "/icons/menu-delving.png"); // SHELL-4
     expect(screen.getByTestId("battle-history")).toHaveTextContent("You rolled 14, Rattlebones rolled 9. You go first!");
     await userEvent.click(await screen.findByRole("button", { name: "Run" }));
     await userEvent.click(await screen.findByRole("button", { name: "Continue" }));

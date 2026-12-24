@@ -88,10 +88,9 @@ export const balance = {
     catchesPerStage: 10,
     /** Only in the API, for old pages (STAGE-9): it says stage 23 as world 3, stage 3. */
     stagesPerWorld: 10,
-    /** Every this many stages it gets harder: stages 1 and 2 take nothing off. The user's (2026-12-23). */
-    harderEvery: 2,
-    /** Points each time takes off that activity's chance of a find. The user's (2026-12-23). */
-    harderBy: 1,
+    /** Every this many stages take `harderBy` points off that activity's chance, spread a point at a time. The user's (2026-12-23). */
+    harderEvery: 3,
+    harderBy: 2,
     /** The chance never goes below this. The user's (2026-12-22). */
     lowestChance: 5,
   },

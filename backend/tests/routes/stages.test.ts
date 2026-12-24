@@ -91,10 +91,10 @@ describe("STAGE-3: a stage changes the chance and the dice, nothing else", () =>
   });
 });
 
-describe("STAGE-6, GATHER-4: every 2 stages take 1 point off", () => {
-  it("nothing at 01 and 02, then 1 more every second stage", () => {
+describe("STAGE-6, GATHER-4: every 3 stages take 2 points off", () => {
+  it("nothing at 01 and 02, then a point at a time on two of every three", () => {
     const off = (world: number, stage: number) => harderBy({ world, stage });
-    expect([off(1, 1), off(1, 2), off(1, 3), off(1, 4), off(1, 5), off(2, 1), off(3, 1), off(4, 7)]).toEqual([0, 0, 1, 1, 2, 5, 10, 18]);
+    expect([off(1, 1), off(1, 2), off(1, 3), off(1, 4), off(1, 5), off(1, 6), off(2, 1), off(3, 1), off(4, 7)]).toEqual([0, 0, 1, 2, 2, 3, 6, 13, 24]);
   });
 
   it("comes off the whole sum before the maximum, and never goes below 5%", () => {
@@ -106,7 +106,7 @@ describe("STAGE-6, GATHER-4: every 2 stages take 1 point off", () => {
   // Level 1 with a Wooden pole finds on 46 or more; the d100 is the first die.
   const rolls = (d100: number) => createApp(() => NOW, picks(d100 - 1, 0, 0));
   it.each([
-    [0, 46, true], [0, 45, false], [10, 46, true], [10, 45, false], [20, 47, true], [20, 46, false], [105, 51, true], [105, 50, false], [5000, 96, true], [5000, 95, false],
+    [0, 46, true], [0, 45, false], [10, 46, true], [10, 45, false], [20, 47, true], [20, 46, false], [105, 52, true], [105, 51, false], [5000, 96, true], [5000, 95, false],
   ])("with %s catches a roll of %s finds something: %s", async (catches, roll, found) => {
     const { cookie, farmId } = await gatherer();
     if (catches) await reach(farmId, "fishing", catches);
@@ -115,9 +115,9 @@ describe("STAGE-6, GATHER-4: every 2 stages take 1 point off", () => {
 
   it("a Diamond pickaxe's bonus still counts, another activity's stage doesn't", async () => {
     const { cookie, farmId } = await gatherer();
-    await reach(farmId, "mining", 100); // 55 + 25 - 5
-    expect((await go(rolls(26), cookie, "mining")).find).not.toBeNull();
-    expect((await go(rolls(25), cookie, "mining")).find).toBeNull();
+    await reach(farmId, "mining", 100); // 55 + 25 - 6
+    expect((await go(rolls(27), cookie, "mining")).find).not.toBeNull();
+    expect((await go(rolls(26), cookie, "mining")).find).toBeNull();
     expect((await go(rolls(46), cookie, "foraging")).find).not.toBeNull();
     expect((await go(rolls(46), cookie, "fishing")).catch).not.toBeNull();
   });

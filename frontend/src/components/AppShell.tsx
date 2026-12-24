@@ -53,6 +53,8 @@ export interface MenuBar {
   back?: { ariaLabel: string; onClick: () => void };
   /** SHELL-4, SHELL-14: the launcher and its button. */
   launcher?: LauncherSection[];
+  /** SHELL-4: the tile picture of the page they're on, for the closed launcher's button. */
+  hereSrc?: string;
   /** SHELL-18: the ids of the last places opened, newest first. */
   recent?: readonly string[];
   /** SHELL-9: each page keeps its own scroll position. */
@@ -293,12 +295,11 @@ export default function AppShell({
                   onClick={() => setLauncherOpen((o) => !o)}
                   className="relative z-10 -mb-1 -mt-4 flex h-16 min-h-11 w-16 min-w-11 shrink-0 flex-col items-center justify-center rounded-2xl bg-peach-600 shadow-md ring-2 ring-card active:bg-peach-500"
                 >
-                  <img src={FARM_MENU_PICTURE} alt="" width={46} height={46} className={isOpen ? "h-10 w-10" : "h-11.5 w-11.5"} />
-                  {isOpen && (
-                    <svg data-testid="menu-arrow" aria-hidden="true" viewBox="0 0 16 8" width={16} height={8} fill="none" stroke="white" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="mt-1">
-                      <path d="M3 2l5 4 5-4" />
-                    </svg>
-                  )}
+                  {/* SHELL-4: open, the four tiles and an arrow down; closed, where you are and an arrow up. */}
+                  <img key={isOpen ? "menu" : "here"} data-testid="launcher-picture" src={isOpen ? FARM_MENU_PICTURE : (menu.hereSrc ?? FARM_MENU_PICTURE)} alt="" width={40} height={40} decoding="sync" className="h-10 w-10 rounded-lg" />
+                  <svg data-testid="menu-arrow" data-way={isOpen ? "down" : "up"} aria-hidden="true" viewBox="0 0 16 8" width={16} height={8} fill="none" stroke="white" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="mt-1">
+                    <path d={isOpen ? "M3 2l5 4 5-4" : "M3 6l5-4 5 4"} />
+                  </svg>
                 </button>
                 <div className={`${statClass} justify-start`}>
                   {goldStat}

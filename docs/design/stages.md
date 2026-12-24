@@ -19,11 +19,12 @@ Fishing, mining and foraging each have stages: one climb with no end and nothing
 - **STAGE-5** Each activity's page shows its stage and the way to the next: "Stage 03" and "4/10
   catches" ("finds" for mining and foraging), with a bar. Clearing a stage shows a toast, "Fishing
   stage 04!".
-- **STAGE-6** Every `balance.stages.harderEvery` stages, `balance.stages.harderBy` more comes off that
-  activity's chance: 01 and 02 none, 03 and 04 once, 11 five times. It comes off the whole sum (skill, tool and
+- **STAGE-6** Every `balance.stages.harderEvery` stages take `balance.stages.harderBy` points off that
+  activity's chance, spread out so it's never more than one more a stage: none at 01 and 02, 1 at 03, 2 at 04 and 05, 6 at 11. It comes off the whole sum (skill, tool and
   blessing) before the `balance.skills.maxChance` limit, and the result is never below
   `balance.stages.lowestChance`.
   *Why before the limit:* points above 100 still help a skilled player at late stages.
+  *Why this fast:* the user's choice (2026-12-23): a new tool (SKILL-10) wins back most of what ten stages take, and skill has to do the rest.
   *Why fishing and foraging too:* the user's choice (2026-12-23), knowing their later stages have nothing new yet.
 - **STAGE-7** A player can gather at any stage they've reached, never past the furthest.
   02 opens only when 01 is cleared, and so on. A go at a stage not reached yet is 409

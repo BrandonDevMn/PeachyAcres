@@ -44,7 +44,8 @@ Easy to play one-handed: open the launcher, tap a place, act.
 - **SHELL-4** One row in a floating rounded bar, cream with a thin terracotta edge, above the home indicator, on every
   game page. The launcher button is in the middle, taller than the bar and standing up out of it; on its left "Lv N", energy
   ("86/100") and health ("10/10"); on its right Peachies (once known) and the short date ("Spring 11", read aloud as the
-  full date). A battle has the launcher button too (COMBAT-6). Stats are numbers, not bars. To fit: from 10,000, Peachies are short and never rounded up ("12.3k", read aloud in full), and phones
+  full date). Closed, the button shows the tile picture of the page the player is on
+  (its parent's when it has no tile, Delving's in a battle) and a small arrow up. A battle has the button too (COMBAT-6). Stats are numbers, not bars. To fit: from 10,000, Peachies are short and never rounded up ("12.3k", read aloud in full), and phones
   narrower than 440 points show energy and health without their maximums.
   *Why "Spring 11":* a three-letter month read oddly ("Fal").
   *Why the middle:* it's where the thumb rests, one-handed.
@@ -55,9 +56,9 @@ Easy to play one-handed: open the launcher, tap a place, act.
 
 ## The launcher
 
-- **SHELL-14** The footer's middle button, with the user's four-tile picture (`FARM_MENU_PICTURE`), opens the
+- **SHELL-14** The footer's middle button, (closed: SHELL-4), opens the
   launcher: **The Crossroads** (`FarmMenu.tsx`), a sheet that slides up over the page, which is dimmed behind it. The
-  button reads "Open The Crossroads" / "Close The Crossroads" and shows a small arrow down while it's open. It closes on a tap of the
+  button reads "Open The Crossroads" / "Close The Crossroads" and shows the user's four-tile picture (`FARM_MENU_PICTURE`) and a small arrow down while it's open. It closes on a tap of the
   button or the dimmed page, a drag down on its top, or Escape. The page behind keeps its state. Tapping a tile goes there
   and closes the menu. Tiles are 4 per row: the picture over the name, with no card behind them. Town tiles show what the
   place is (“Carpenter”, TOWN-1), on up to two lines, and are read as "Nailed It, Carpenter". Each heading has a line after it. After Recent

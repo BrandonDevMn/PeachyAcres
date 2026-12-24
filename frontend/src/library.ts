@@ -182,7 +182,7 @@ export const BOOKS: readonly Book[] = [
         lines: [
           `Fishing, mining and foraging each start at stage ${stageName(1)}. Find something on ${B.stages.catchesPerStage} goes and you move up one. There's no last stage.`,
           "A go counts once, however much it brings back. Misses don't count, but never set you back.",
-          `It gets harder every ${B.stages.harderEvery} stages: ${B.stages.harderBy}% off your chance of a find each time, never below ${B.stages.lowestChance}%. The mine's later stages have more to find.`,
+          `It gets harder as you go: every ${B.stages.harderEvery} stages take ${B.stages.harderBy}% off your chance of a find, never below ${B.stages.lowestChance}%. The mine's later stages have more to find.`,
           "You can go back to any stage you've cleared, where finds are easier but fewer kinds turn up. You keep what you find and the XP, but only your furthest stage moves you up.",
           "You never lose a stage, whatever the season.",
         ],
@@ -286,15 +286,15 @@ export const BOOKS: readonly Book[] = [
       {
         title: "The dungeon",
         lines: [
-          `${DUNGEON.name} goes down level by level, with no end. Win a fight on your deepest level and the next one opens. You never lose a level, and you can go back to any you've cleared.`,
+          `${DUNGEON.name} goes down stage by stage, with no end. Win a fight on your deepest stage and the next one opens. You never lose a stage, and you can go back to any you've cleared.`,
           "Each fight is with Rattlebones, the Pond Serpent or Sasquatch, whoever turns up. Nothing turns up while you fish, mine or forage.",
-          `A monster has ${monsterHealth(1)} health on level ${stageName(1)} and ${B.delving.healthPerLevel} more each level. Every ${B.delving.strongEvery}th level holds a stronger one, with ${B.delving.strongTimes} times the health: ${monsterHealth(B.delving.strongEvery)} on level ${stageName(B.delving.strongEvery)}, ${monsterHealth(2 * B.delving.strongEvery)} on ${stageName(2 * B.delving.strongEvery)}.`,
+          `A monster has ${monsterHealth(1)} health on stage ${stageName(1)} and ${B.delving.healthPerLevel} more each stage. Every ${B.delving.strongEvery}th stage holds a stronger one, with ${B.delving.strongTimes} times the health: ${monsterHealth(B.delving.strongEvery)} on stage ${stageName(B.delving.strongEvery)}, ${monsterHealth(2 * B.delving.strongEvery)} on ${stageName(2 * B.delving.strongEvery)}.`,
         ],
       },
       {
         title: "The monsters",
         lines: [
-          `They get stronger as you go down: one more offense, defense and initiative every ${B.combat.monsters.rattlebones.offenseEvery} levels, and one more damage every ${B.combat.monsters.rattlebones.damageEvery}.`,
+          `They get stronger as you go down: one more offense, defense and initiative every ${B.combat.monsters.rattlebones.offenseEvery} stages, and one more damage every ${B.combat.monsters.rattlebones.damageEvery}.`,
           ...Object.entries(MONSTER_MOVES).map(([id, moves]) => `${ENEMY_NAMES[id as EnemyId]}: ${[...moves].reverse().map(moveText).join(", ")}.`),
           "A strong move is ready when the monster rolls a one on its recharge die, and then it always uses it.",
         ],

@@ -27,7 +27,7 @@ async function delver(app: ReturnType<typeof createApp>, { sword = "sword" as st
 }
 
 describe("DELVE-2 to DELVE-4: down the dungeon", () => {
-  it("starts at 01; a fight there takes 1 energy, with a Lvl 1 monster; a win opens 02", async () => {
+  it("starts at 01; a fight there takes 1 energy, with a level 1 monster; a win opens 02", async () => {
     const p = await delver(cave(1, 5, 0, 0, 3));
     expect(await p.deepest()).toBe(1);
     const res = await p.delve();
@@ -98,7 +98,7 @@ describe("DELVE-5: going back", () => {
     const p = await delver(cave(0), { cleared: 2 });
     const locked = await p.delve(4);
     expect(locked.status).toBe(409);
-    expect(await locked.json()).toEqual({ error: { code: "stage_locked", message: "You haven't reached that level yet." } });
+    expect(await locked.json()).toEqual({ error: { code: "stage_locked", message: "You haven't reached that stage yet." } });
     for (const odd of [0, -2, 1.5, "2"]) expect((await p.delve(odd)).status).toBe(400);
     expect((await call(cave(0), "POST", "/api/v1/me/delving/fights", p.cookie, "{")).status).toBe(400);
     expect((await p.delve(3)).status).toBe(201);

@@ -44,7 +44,7 @@ export function delvingRoutes(now: () => number, battleInt: RandomInt) {
     if (sword instanceof Response) return sword;
     const level = levelAsked(input.level, await deepestNow(c, farmId));
     if (level === "bad") return apiError(c, 400, "bad_request", "Bad request");
-    if (level === "locked") return apiError(c, 409, "stage_locked", "You haven't reached that level yet.");
+    if (level === "locked") return apiError(c, 409, "stage_locked", "You haven't reached that stage yet.");
     // DELVE-6: the start, and enough left for one Attack.
     const start = balance.delving.startEnergy;
     const need = start + sword.energyPerGo;

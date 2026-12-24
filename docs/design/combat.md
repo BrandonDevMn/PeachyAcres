@@ -38,17 +38,17 @@ Both sides work the same way, with a weapon or a move, so a player could one day
   `balance.combat.leastDamage`. A miss does nothing.
 - **COMBAT-11** A Sword of any tier rolls a d`swordDie`. Each tier has its own `balance.combat.attackBonus` and `damageBonus`,
   which change apart.
-  *Why the attack bonus grows like a tool's (SKILL-10):* a tier wins back what ten levels of defense take (the user, 2026-12-23).
+  *Why the attack bonus grows like a tool's (SKILL-10):* a tier wins back what ten stages of defense take (the user, 2026-12-23).
   A turn uses the Sword in use (SKILL-13); switching is free and
   uses no turn.
 - **COMBAT-16** Armor takes `balance.combat.armor` off each hit, by its tier. It's worn and picked like a tool (SKILL-10, SKILL-13), and
   wears 1 use for each hit taken, none for a miss. No shop has it: every tier is made at the workbench (CRAFT-3).
-- **COMBAT-17** A monster's offense, defense, initiative and extra damage each go up by 1 every so many levels, and its armor is
+- **COMBAT-17** A monster's offense, defense, initiative and extra damage each go up by 1 every so many stages, and its armor is
   a plain number (`balance.combat.monsters`), all by monster. The three are the same for now.
 - **COMBAT-18** Every monster has two moves for now, a weak one that's always ready and a strong one with a recharge die
   (`balance.combat.moves`): Rattlebones has Bone Bonk and Rib Rattler, the Pond Serpent Tail Slap and Tidal Chomp, Sasquatch
   Big Swat and Mega Hug. On its turn it rolls the recharge die, and on a 1 it uses the strong one at once, else the weak one.
-  Its level's extra damage is added to any move.
+  Its stage's extra damage is added to any move.
 
 ## Turns
 

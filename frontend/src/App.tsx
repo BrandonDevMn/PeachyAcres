@@ -64,7 +64,7 @@ import InventoryGrid from "./components/InventoryGrid";
 import { CharacterCard, FarmCard } from "./components/ProfileCards";
 import TodosScreen from "./components/TodosScreen";
 import SettingsScreen from "./components/SettingsScreen";
-import AppShell, { type LauncherSection, type MenuBar } from "./components/AppShell";
+import AppShell, { type LauncherSection, type LauncherTile, type MenuBar } from "./components/AppShell";
 import InstallGate from "./components/InstallGate";
 import OfflineScreen from "./components/OfflineScreen";
 import RotatePrompt from "./components/RotatePrompt";
@@ -606,6 +606,13 @@ function Game() {
     },
   ];
 
+  const sections = launcherSections();
+  /** SHELL-4: the tile of the page they're on; a page without one has its parent's, and a battle Delving's. */
+  const tileFor = (at: Page): LauncherTile | undefined => {
+    const up = at === "battle" ? "delving" : PAGES[at].parent;
+    return sections.flatMap((x) => x.tiles).find((t) => t.id === (TILE_OF[at] ?? at)) ?? (up && tileFor(up));
+  };
+
   // Menu screens get the menu top bar (docs/ux/app-shell.md). Each page's icon, pop-up text and back row come
   // from PAGES in menus.ts (specs 006 to 008).
   const inMenu = (status === "online" || status === "closed") && player;
@@ -646,7 +653,8 @@ function Game() {
         player,
         gold,
         back: config.parent && back ? { ariaLabel: back, onClick: () => go(config.parent!) } : undefined,
-        launcher: launcherSections(),
+        launcher: sections,
+        hereSrc: tileFor(page)?.iconSrc,
         recent: recentPlaces(player.userName),
         scrollKey: page,
       }
@@ -688,7 +696,7 @@ function Game() {
         // docs/design/combat.md: while a battle is on, every page shows the way back to it first.
         <section data-testid="battle-banner" className="mb-3 flex flex-col items-center gap-3 rounded-2xl bg-card p-4 text-center shadow-sm">
           <img src={enemyIcon(`${battle.enemy}-1`)} alt="" width={48} height={48} className="h-20 w-20" />
-          <h2 className="font-rounded text-xl font-bold">You're in a battle with {ENEMY_NAMES[battle.enemy]}{battle.level === undefined ? "" : ` Lvl ${battle.level}`}!</h2>
+          <h2 className="font-rounded text-xl font-bold">You're in a battle with {ENEMY_NAMES[battle.enemy]}!</h2>
           <p className="text-bark/80">Finish it before gathering, delving or sleeping.</p>
           <button type="button" onClick={() => go("battle")} className="min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-6 font-semibold text-white active:bg-peach-500">
             Back to the battle

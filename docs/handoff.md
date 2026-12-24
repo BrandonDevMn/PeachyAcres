@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-23 (after change 132). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-23 (after change 135). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -133,11 +133,15 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   armor (CRAFT-3); leaving a battle is running away (COMBAT-6); 1 energy to plant, start a delve and deliver a job, for now; Delve and a free Sword on
   Todos. A Sword's attack bonus is 5 a tier since change 132. The user also lowered every tool's bonus by 5 and the starting chance to 55%, and took the percentages off Profile. No migration. By simulation (40,000 fights each)
   a Wooden Sword and armor win 93% at level 01, 38% at 05 and 3% at 10; Copper 82% at 10; Gold 49% at 30; Necronium 99% at 60 and 69% at 75.
+- Changes 133 to 135 shipped together: Delving says stages, and monsters show no level (DELVE-2); the closed launcher button shows where you are, with an arrow
+  up (SHELL-4); stages take 2 points off every 3 (STAGE-6). Fishing's and foraging's later stages still bring nothing new: Claude suggested new finds.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
+
+- **From changes 133 to 135**: a screenshot of the closed button on a few pages, a town shop included.
 
 - **From changes 128 to 131**: screenshots of Fishing after a find and after a miss, Mining with several finds, Delving, a battle some turns in (do the four
   buttons fit, with the chance on Attack?), and the workbench's armor. Ask how the energy for a fight feels (one hard fight can take most of a day), and
@@ -164,7 +168,6 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - **From change 104** (2026-12-22): a new farmer's launcher (five tiles under Your farm), and again after building something.
 - **From change 109** (2026-12-23): the user's recording shows the clock, the scrolling, the small title and the menu working.
   Still to see: a pull down at a page's top (terracotta now, it was cream), and a toast on a page with a picture.
-- **A simpler four-tile picture** for the launcher button: the user finds it busy at its size. An art request was offered.
 - **From change 108** (2026-12-23): screenshots of the Farm menu, top and bottom, and of the bar. On the phone only:
   dragging the menu down closes it smoothly; search with the keyboard up; the bar in a battle.
 - **From change 107** (2026-12-23): screenshots of Todos in the morning, below 10 energy, and for a new farmer; the

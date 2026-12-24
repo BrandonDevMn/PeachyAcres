@@ -207,7 +207,6 @@ export default function BattleScreen({
           <img data-testid="enemy" data-frame={frame} src={enemyIcon(`${battle.enemy}-${frame}`)} alt={enemyName} width={96} height={96} className={portrait} />
           <p className="w-full whitespace-nowrap font-rounded font-bold">
             {enemyName}
-            {battle.level !== undefined && <span className="text-peach-600"> Lvl {battle.level}</span>}
           </p>
           <HealthBar label={`${enemyName}'s health`} current={battle.enemyHp} max={battle.enemyHpMax} />
         </div>
@@ -236,7 +235,7 @@ export default function BattleScreen({
             <img src={itemIcon(battle.enemy === "rattlebones" ? "bone" : battle.enemy === "pond-serpent" ? "serpent-scale" : "tuft-of-fur")} alt="" width={48} height={48} className="h-16 w-16 rounded-xl bg-peach-100" />
           )}
           <p className="font-rounded text-xl font-bold">{battle.status === "won" ? "You won!" : battle.status === "fled" ? "You got away!" : "Home to rest"}</p>
-          {opened && <p className="font-semibold text-orchard">Level {stageName(opened)} is open!</p>}
+          {opened && <p className="font-semibold text-orchard">Stage {stageName(opened)} is open!</p>}
           <button type="button" autoFocus onClick={() => onDone(battle)} className="min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-6 font-semibold text-white active:bg-peach-500">
             Continue
           </button>

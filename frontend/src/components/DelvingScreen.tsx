@@ -112,15 +112,15 @@ export default function DelvingScreen({
 
   return (
     <div className="flex flex-col gap-3">
-      <section data-testid="level-line" aria-label="Level" className="flex items-center gap-2 rounded-xl bg-card p-2 shadow-sm ring-1 ring-bark/10">
-        <button type="button" aria-label="Back a level" disabled={busy || level === 1} onClick={() => turn(-1)} className={arrow}>
+      <section data-testid="stage-line" aria-label="Stage" className="flex items-center gap-2 rounded-xl bg-card p-2 shadow-sm ring-1 ring-bark/10">
+        <button type="button" aria-label="Back a stage" disabled={busy || level === 1} onClick={() => turn(-1)} className={arrow}>
           <span aria-hidden="true">‹</span>
         </button>
         <div className="flex min-w-0 flex-1 items-center justify-between gap-2 font-semibold">
-          <span>Level {stageName(level)}</span>
+          <span>Stage {stageName(level)}</span>
           <span className="text-sm text-bark/70">{cleared ? "Cleared" : "Your deepest"}</span>
         </div>
-        <button type="button" aria-label="Forward a level" disabled={busy || !cleared} onClick={() => turn(1)} className={arrow}>
+        <button type="button" aria-label="Forward a stage" disabled={busy || !cleared} onClick={() => turn(1)} className={arrow}>
           <span aria-hidden="true">›</span>
         </button>
       </section>
@@ -171,7 +171,7 @@ export default function DelvingScreen({
       <section aria-label="What waits here" className="rounded-xl bg-card p-3 shadow-sm ring-1 ring-bark/10">
         <h2 className="text-sm font-semibold">{strong ? "A stronger monster waits here" : "One of these waits here"}</h2>
         <p className="text-sm text-bark/70">
-          Lvl {level} · {monsterHealth(level)} health
+          {monsterHealth(level)} health
         </p>
         <p className="text-sm text-bark/70">{statLines(level)}</p>
         <ul className="mt-2 grid grid-cols-3 gap-2 text-center text-sm">

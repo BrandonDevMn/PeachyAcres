@@ -65,7 +65,7 @@ describe("BATTLEUI-1, BATTLEUI-2: the layout", () => {
     expect(you).toHaveAttribute("src", "/icons/character-fox.png");
     expect(you).toHaveClass("-scale-x-100");
     expect(enemy).toHaveAttribute("src", "/icons/enemy-sasquatch-1.png");
-    expect(fighters).toHaveTextContent("SunnyPeach4210/10Sasquatch Lvl 36/6");
+    expect(fighters).toHaveTextContent("SunnyPeach4210/10Sasquatch6/6");
     expect(within(fighters).getByRole("meter", { name: "Sasquatch's health" })).toHaveTextContent("6/6");
     expect(within(fighters).getByRole("meter", { name: "Your health" })).toHaveTextContent("10/10");
     const history = screen.getByRole("region", { name: "What happened" });

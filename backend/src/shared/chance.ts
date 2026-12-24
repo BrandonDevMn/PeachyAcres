@@ -10,8 +10,8 @@ import type { RealMonth, StageAt, StageSkill } from "./types";
 export const chanceOf = (level: number, points = 0): number =>
   Math.max(balance.stages.lowestChance, Math.min(balance.skills.maxChance, balance.skills.baseChance + level + points));
 
-/** STAGE-6: points a stage takes off: 01 and 02 none, 03 and 04 once, and so on. */
-export const harderBy = (at: StageAt): number => Math.floor((stageNumber(at) - 1) / balance.stages.harderEvery) * balance.stages.harderBy;
+/** STAGE-6: points a stage takes off, a whole one at a time: none at 01 and 02, 1 at 03, 2 at 04 and 05, 3 at 06. */
+export const harderBy = (at: StageAt): number => Math.floor(((stageNumber(at) - 1) * balance.stages.harderBy) / balance.stages.harderEvery);
 
 const FIND_MONTH: Record<StageSkill, RealMonth> = { fishing: 3, foraging: 4, mining: 5 };
 /** TIME-8: the points a month's blessing adds to a gather's chance. */
