@@ -165,7 +165,7 @@ describe("FISHUI-1, FISHUI-6: the chance card", () => {
     pond([null]);
     await pass(50);
     const list = within(screen.getByRole("list", { name: "Rarities" })).getAllByRole("listitem").map((li) => li.textContent);
-    expect(list).toEqual(["Common71.26%", "Uncommon20%", "Rare7%", "Epic1.5%", "Legendary0.2%", "Mythic0.04%"]);
+    expect(list).toEqual(["Common50.26%", "Uncommon35%", "Rare13%", "Epic1.5%", "Legendary0.2%", "Mythic0.04%"]);
     expect(list).toEqual(RARITIES.map((r) => `${RARITY_NAME[r]}${balance.fishing.rarityOdds[r]}%`));
     expect(screen.queryByRole("list", { name: "Finds" })).not.toBeInTheDocument();
     expect(screen.queryByTestId("stage-line")).not.toBeInTheDocument();

@@ -84,10 +84,10 @@ export const balance = {
   /** docs/design/fishing.md */
   fishing: {
     /**
-     * FISH-3: out of 100 catches (not casts), how many are of each rarity; two decimals at most, 100 in all. The user's (2026-12-24),
-     * who made the top three rarer after seeing the waits: a new farmer averages a Mythic about every 455 days.
+     * FISH-3: out of 100 catches (not casts), how many are of each rarity; two decimals at most, 100 in all. The user's (2026-12-24):
+     * Common about half, and the top three kept rare.
      */
-    rarityOdds: { common: 71.26, uncommon: 20, rare: 7, epic: 1.5, legendary: 0.2, mythic: 0.04 },
+    rarityOdds: { common: 50.26, uncommon: 35, rare: 13, epic: 1.5, legendary: 0.2, mythic: 0.04 },
   },
   /** docs/design/stages.md. The user's (2026-12-22). */
   stages: {

@@ -9,7 +9,7 @@ export const RARITY_COLOR: Record<Rarity, string> = { common: "#8a8f98", uncommo
 /** "a Trout", "an Aurora Ray". */
 export const withA = (name: string) => `${/^[AEIOU]/.test(name) ? "an" : "a"} ${name}`;
 
-/** FISH-3: "71.26%", "0.04%". */
+/** FISH-3: "50.26%", "0.04%". */
 export const oddsText = (rarity: Rarity) => `${balance.fishing.rarityOdds[rarity]}%`;
 
 /** FISHUI-4: with Auto on, these stay up longer before the next cast. */
