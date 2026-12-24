@@ -38,15 +38,15 @@ describe("TOWN-2, TOWN-5: what Petunia sells", () => {
     [30, [{ itemId: "watering-can", price: 0 }, ...better("watering-can"), { itemId: "peach-seeds", price: 10 }, { itemId: "coffee-seeds", price: 10 }, { itemId: "thistle-seeds", price: 10 }]],
     [60, [{ itemId: "watering-can", price: 0 }, ...better("watering-can"), { itemId: "pumpkin-seeds", price: 10 }, { itemId: "coffee-seeds", price: 10 }, { itemId: "thistle-seeds", price: 10 }]],
     [90, [{ itemId: "watering-can", price: 0 }, ...better("watering-can")]],
-  ])("on day %s; she buys crops for 40", async (day, stock) => {
+  ])("on day %s; she buys crops for 80", async (day, stock) => {
     const { cookie } = await buyer({}, day);
     expect(await (await call(app, "GET", "/api/v1/me/petunia", cookie)).json()).toEqual({
       prices: [
-        { itemId: "strawberry", price: 40 },
-        { itemId: "peach", price: 40 },
-        { itemId: "pumpkin", price: 40 },
-        { itemId: "coffee-beans", price: 40 },
-        { itemId: "thistle", price: 40 },
+        { itemId: "strawberry", price: 80 },
+        { itemId: "peach", price: 80 },
+        { itemId: "pumpkin", price: 80 },
+        { itemId: "coffee-beans", price: 80 },
+        { itemId: "thistle", price: 80 },
       ],
       stock,
     });
@@ -103,11 +103,11 @@ describe("TOWN-5: paying for seeds", () => {
 });
 
 describe("TOWN-3: selling crops", () => {
-  it("40 Peachies each", async () => {
+  it("80 Peachies each", async () => {
     const { cookie, farmId } = await buyer({ strawberry: 3 });
     const res = await call(app, "POST", "/api/v1/me/petunia/sales", cookie, { itemId: "strawberry", quantity: 3 });
-    expect(((await res.json()) as { goldEarned: number }).goldEarned).toBe(120);
-    expect(await backpack(farmId)).toEqual({ gold: 120 });
+    expect(((await res.json()) as { goldEarned: number }).goldEarned).toBe(240);
+    expect(await backpack(farmId)).toEqual({ gold: 240 });
     const seeds = await call(app, "POST", "/api/v1/me/petunia/sales", cookie, { itemId: "strawberry-seeds", quantity: 1 });
     expect(await seeds.json()).toEqual({ error: { code: "not_for_sale", message: "Petunia doesn't buy that." } });
   });

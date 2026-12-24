@@ -9,8 +9,6 @@ import { balance } from "../shared/balance";
 
 /** Rule 2: a Cavalier at Daisy's. */
 export const DOG_PRICE = balance.animals.cavalierPrice;
-/** Rule 4: what one adventure costs. */
-export const ADVENTURE_ENERGY = balance.animals.adventureEnergy;
 export const COATS: readonly DogCoat[] = ["blenheim", "black-tan"];
 /** Rule 4: what a dog can bring back, picked by a d3. */
 export const DOG_FINDS = ["oak-wood", "stone", "trout"] as const;

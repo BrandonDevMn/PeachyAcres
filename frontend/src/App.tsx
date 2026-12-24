@@ -1210,6 +1210,7 @@ function Game() {
             <BuildingScreen
               key={`coop-${coop}`}
               energy={player!.stats?.energy.current}
+              items={bag}
               kind={COOPS}
               n={coop}
               chance={ranching}

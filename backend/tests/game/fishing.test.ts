@@ -31,8 +31,8 @@ describe("GATHER-1, GATHER-7: one pond, all year", () => {
 describe("GATHER-2: what stops a cast, in order", () => {
   it.each([
     [{ pole: null, energy: 0 }, "no_fishing_pole"],
-    [{ pole: WOODEN, energy: 9 }, "too_tired"],
-    [{ pole: WOODEN, energy: 10 }, null],
+    [{ pole: WOODEN, energy: 5 }, "too_tired"],
+    [{ pole: WOODEN, energy: 6 }, null],
   ] as const)("%o → %s", (state, refusal) => {
     expect(castRefusal(state)).toBe(refusal);
   });

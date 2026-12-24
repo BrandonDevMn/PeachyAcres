@@ -80,7 +80,7 @@ describe("SKILL-2, SKILL-3: XP per try, and levels", () => {
 
   it("two swings at once each count once", async () => {
     const app = createApp(() => NOW, picks(0));
-    const { cookie, farmId } = await player({ items: { pickaxe: 1 }, energy: 15 });
+    const { cookie, farmId } = await player({ items: { pickaxe: 1 }, energy: 11 });
     const results = await Promise.all([call(app, "POST", SWING[0], cookie, SWING[1]), call(app, "POST", SWING[0], cookie, SWING[1])]);
     expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
     expect(await xpOf(farmId, "mining")).toBe(1);

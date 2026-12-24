@@ -20,13 +20,12 @@ once a day each dog can go on an adventure and, if it was fed, may bring somethi
   "Not now".
 - **DOG-3** A new dog gets a random name from the user's 30; rename any time (PLAYER-4's rules);
   names can repeat.
-- **DOG-4** Each dog can go on one adventure per game day, for `adventureEnergy` energy, with the
+- **DOG-4** Each dog can go on one adventure per game day, for the Milk pail's energy (SKILL-16), with the
   result at once: a d100 at the Ranching chance (SKILL-4) finds something, then a d3 picks 1 Oak
   Wood, 1 Stone or 1 Trout (December adds to the chance, TIME-8). Each dog sent earns Ranching XP. Too little energy or a dog that already
   went is refused and nothing is taken.
   *Why it costs energy:* free finds would undercut gathering (agreed 2026-12-19).
-  *Note:* the user's tired line ("You need 5 energy…") repeats `adventureEnergy`; change both
-  together.
+  The user's tired line names the energy: "You need {energy} energy to set off on a dog adventure."
 - **DOG-5** "Send all" sends as many dogs that haven't gone today as energy and the Milk pail cover,
   kennel 1 first (SKILL-14).
 - **DOG-8** An adventure needs a Milk pail, any tier: without one, 409 `no_milk_pail`, "You need a

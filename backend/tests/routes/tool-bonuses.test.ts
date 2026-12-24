@@ -44,7 +44,7 @@ const slot = (farmId: string, n: number, days: number, last: number | null) =>
   env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, ?, 'strawberry', 0, ?, ?)").bind(farmId, n, days, last).run();
 
 describe("FARM-6, FARM-11: the Watering can", () => {
-  it.each([["watering-can", 5], ["stone-watering-can", 4], ["copper-watering-can", 4], ["iron-watering-can", 3], ["gold-watering-can", 2], ["diamond-watering-can", 1], ["darksteel-watering-can", 1], ["necronium-watering-can", 1]])("%s: %s energy a crop, one, a plot or every plot", async (can, each) => {
+  it.each([["watering-can", 6], ["stone-watering-can", 6], ["copper-watering-can", 6], ["iron-watering-can", 5], ["gold-watering-can", 5], ["diamond-watering-can", 4], ["darksteel-watering-can", 4], ["mythreal-watering-can", 3], ["adamantine-watering-can", 3], ["necronium-watering-can", 2]])("%s: %s energy a crop, one, a plot or every plot", async (can, each) => {
     const app = createApp(() => NOW, picks(0));
     const { cookie, farmId } = await player(app, { [can]: 1 });
     for (const n of [1, 2, 3, 4]) await slot(farmId, n, 1, null);
@@ -58,9 +58,9 @@ describe("FARM-6, FARM-11: the Watering can", () => {
     expect(await energyOf(farmId)).toBe(100 - each * 7);
   });
 
-  it("4 energy isn't enough for the Wooden can", async () => {
+  it("5 energy isn't enough for the Wooden can", async () => {
     const app = createApp(() => NOW, picks(0));
-    const { cookie, farmId } = await player(app, { "watering-can": 1 }, 4);
+    const { cookie, farmId } = await player(app, { "watering-can": 1 }, 5);
     await slot(farmId, 1, 1, null);
     for (const body of [{ slot: 1 }, {}]) expect((await json(await call(app, "POST", "/api/v1/me/field/waterings", cookie, body))).error.code).toBe("too_tired");
   });

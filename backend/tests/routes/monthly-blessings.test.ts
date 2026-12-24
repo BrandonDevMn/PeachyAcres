@@ -100,11 +100,11 @@ describe("TIME-8, TIME-9: January and February: the maximum grows, and is cut wh
     expect((await json(await call(app(1), "POST", "/api/v1/me/sleep", cookie))).stats.energy).toEqual({ current: 11, max: 11 });
   });
 
-  it("spending in January starts from the bonus: 110 - 10 = 100", async () => {
+  it("spending in January starts from the bonus: 110 - 6 = 104", async () => {
     const { cookie } = await player(1);
     await call(app(1), "POST", "/api/v1/me/sleep", cookie);
     const cast = await json(await call(app(1, [99, 0, 0]), "POST", "/api/v1/me/fishing/casts", cookie, { spotId: "puddlewick-pond" }));
-    expect(cast.stats.energy).toEqual({ current: 100, max: 110 });
+    expect(cast.stats.energy).toEqual({ current: 104, max: 110 });
   });
 });
 

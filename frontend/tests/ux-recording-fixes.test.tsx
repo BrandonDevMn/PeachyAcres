@@ -38,7 +38,7 @@ function gameServer({ energy = 100, slots = [thirsty, ...[2, 3, 4, 5, 6, 7, 8, 9
       if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
       if (url === "/api/v1/me/inventory") return Response.json({ items: [{ itemId: "fishing-pole", quantity: 1 }] });
       if (url === "/api/v1/me/field") return Response.json({ slots });
-      if (url === "/api/v1/me/fishing/casts") return Response.json({ catch: { itemId: "trout", quantity: 1 }, stats: stats(energy - 10) });
+      if (url === "/api/v1/me/fishing/casts") return Response.json({ catch: { itemId: "trout", quantity: 1 }, stats: stats(energy - 6) });
       throw new Error(`unexpected ${url}`);
     }),
   );
@@ -63,15 +63,15 @@ describe("DS-20, FARMUI-5: watering with no energy", () => {
     gameServer({ energy: 0 });
     render(<FieldScreen date={dateFromDayCount(0)} energy={0} onStats={() => {}} onOffline={() => {}} />);
     await screen.findByRole("list", { name: "Field" });
-    await asksForEnergy(screen.getByRole("button", { name: /Water all/ }), 5);
+    await asksForEnergy(screen.getByRole("button", { name: /Water all/ }), 6);
     await userEvent.click(within(screen.getByRole("list", { name: "Field" })).getAllByRole("button")[0]!);
     const sheet = screen.getByRole("dialog");
-    await asksForEnergy(within(sheet).getByRole("button", { name: "Water (5 energy)" }), 5);
+    await asksForEnergy(within(sheet).getByRole("button", { name: "Water (6 energy)" }), 6);
   });
 
   it("with energy, nothing changes", async () => {
     gameServer();
-    render(<FieldScreen date={dateFromDayCount(0)} energy={5} onStats={() => {}} onOffline={() => {}} />);
+    render(<FieldScreen date={dateFromDayCount(0)} energy={6} onStats={() => {}} onOffline={() => {}} />);
     await screen.findByRole("list", { name: "Field" });
     expect(screen.getByRole("button", { name: /Water all/ })).toBeEnabled();
   });

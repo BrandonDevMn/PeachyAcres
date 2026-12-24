@@ -80,7 +80,7 @@ describe("DELVEUI-3: Delve", () => {
   it("says what it takes, starts at the deepest, or at the level picked", async () => {
     const p = page();
     await waitFor(async () => expect(await delve()).toBeEnabled());
-    expect(await delve()).toHaveTextContent("1 energy, then 10 an attack");
+    expect(await delve()).toHaveTextContent("1 energy, then 6 an attack");
     await userEvent.click(await delve());
     await waitFor(() => expect(p.onBattle).toHaveBeenCalledWith(fight(5, 20), ROLL)); // COMBAT-15
     expect(p.onStats).toHaveBeenCalledWith(stats(99));
@@ -106,8 +106,8 @@ describe("DELVEUI-3: Delve", () => {
 
 describe("DELVEUI-4: when it can't", () => {
   it("too little energy to start and attack once opens the pop-up and sends nothing", async () => {
-    const p = page({ energy: 10 });
-    await asksForEnergy(await delve(), 11);
+    const p = page({ energy: 6 });
+    await asksForEnergy(await delve(), 7);
     expect(p.posts).toEqual([]);
   });
 
@@ -138,16 +138,16 @@ describe("BATTLEUI-1, BATTLEUI-3, BATTLEUI-5: the fight", () => {
     );
     render(<BattleScreen battle={fight(5, 20)} player={{ userName: "Wren", iconId: "fox", stats: stats() }} onStats={() => {}} onDone={() => {}} onOffline={() => {}} />);
     expect(screen.getByTestId("battle-fighters")).toHaveTextContent("Rattlebones");
-    await userEvent.click(await screen.findByRole("button", { name: "Attack 10 energy" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Attack 6 energy" }));
     expect(await screen.findByTestId("battle-end")).toHaveTextContent("Stage 06 is open!");
     expect(known("delving")).toEqual({ deepest: 6 });
   });
 
   it("COMBAT-12: too tired to attack, says so, and Run and Item still work", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [{ itemId: "sword", quantity: 1 }] })));
-    render(<BattleScreen battle={fight(1, 6)} player={{ userName: "Wren", iconId: "fox", stats: stats(9) }} onStats={() => {}} onDone={() => {}} onOffline={() => {}} />);
+    render(<BattleScreen battle={fight(1, 6)} player={{ userName: "Wren", iconId: "fox", stats: stats(5) }} onStats={() => {}} onDone={() => {}} onOffline={() => {}} />);
     await waitFor(() => expect(screen.getByRole("button", { name: /^Attack/ })).toBeDisabled());
-    expect(screen.getByRole("button", { name: /^Attack/ })).toHaveAccessibleDescription("Too tired to attack. You need 10 energy. Eat something, or run.");
+    expect(screen.getByRole("button", { name: /^Attack/ })).toHaveAccessibleDescription("Too tired to attack. You need 6 energy. Eat something, or run.");
     for (const name of ["Item", "Run"]) expect(screen.getByRole("button", { name })).toBeEnabled();
   });
 });

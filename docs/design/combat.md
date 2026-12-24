@@ -67,7 +67,7 @@ Both sides work the same way, with a weapon or a move, so a player could one day
   Sword, wears none and earns no XP. Something that isn't food or that you have none of (409
   `no_usable_item`), or that would add nothing (COOK-5, 409 `not_hungry`), uses no turn.
 - **COMBAT-8** Health is the character's own; a battle never takes it below 0.
-- **COMBAT-12** An Attack takes energy, by the Sword's tier (`balance.combat.attackEnergy`). With less than that it's 409
+- **COMBAT-12** An Attack takes energy, by the Sword's tier (SKILL-16). With less than that it's 409
   `too_tired_to_attack`, "Too tired to attack. You need {energy} energy.", and no turn is used. Item and Run still work.
 
 ## Ending

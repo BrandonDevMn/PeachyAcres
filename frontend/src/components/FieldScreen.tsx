@@ -10,7 +10,7 @@ import { withEnergy } from "../energy";
 import { type FieldIcon, farmIcon, fieldIcon, itemIcon } from "../icons";
 import { forgetKnown, known, remember } from "../known";
 import type { Page } from "../menus";
-import { inUse, useMyTools } from "../myTools";
+import { energyFor, inUse, useMyTools } from "../myTools";
 import SeedChoice from "./SeedChoice";
 import Sheet, { sheetBody } from "./Sheet";
 import type { Toast } from "./Toasts";
@@ -79,10 +79,7 @@ export const knownField = (plot: number) => known<FieldSlot[]>(fieldKey(plot));
 export const forgetField = forgetKnown;
 
 /** FARM-11: energy to water one crop with the Watering can in use; the Wooden one's with none. */
-export const waterCost = (tools: readonly OwnedTool[] | null): number => {
-  const can = inUse("watering-can", tools);
-  return (can ? toolInfo(can.itemId)! : toolsOf("watering-can")[0]!).energyPerGo;
-};
+export const waterCost = (tools: readonly OwnedTool[] | null): number => energyFor("watering-can", tools);
 /** FARM-8. */
 export const HARVEST_ENERGY = balance.farming.harvestEnergy;
 /** FARM-5. */

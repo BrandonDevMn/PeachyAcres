@@ -80,7 +80,7 @@ describe("ACT-5, ACT-10: Currently using, and Your tools", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(posts).toEqual([{ path: "/tools/picks", body: { itemId: "fishing-pole", toolId: null } }]);
     expect(await card(/^Wooden Fishing pole/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("10 energy");
+    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("6 energy");
   });
 
   it("the one in use just closes; a refusal shows the server's words; a lost connection goes offline", async () => {
@@ -127,7 +127,7 @@ describe("SKILL-14, FARMUI-4: the labels count what the tool covers", () => {
 
   it("Plots: Water all and Harvest all, and the can's card", async () => {
     await show([tool("diamond-watering-can", 3, { inUse: true })]);
-    expect(await card(/^Water all · 3 of 4 crops · 3 energy/)).toBeEnabled();
+    expect(await card(/^Water all · 3 of 4 crops · 12 energy/)).toBeEnabled();
     expect(await card(/^Harvest all · 3 of 6 crops · 3 energy/)).toBeEnabled();
     expect(await card(/^Diamond Watering can3 of 350/)).toBeInTheDocument();
   });
@@ -152,9 +152,9 @@ describe("SKILL-14, FARMUI-4: the labels count what the tool covers", () => {
 
   const dog = (id: string, fed = true) => ({ id, name: `Dog ${id}`, coat: "blenheim" as const, wentToday: false, fed, trough: 1 as const });
   it.each([
-    [[tool("milk-pail", 2, { inUse: true })], 100, "Send all · 2 of 3 dogs · 10 energy"],
-    [[tool("milk-pail", 90, { inUse: true })], 7, "Send all · 1 of 3 dogs · 5 energy"],
-    [[tool("milk-pail", 90, { inUse: true })], 3, "Send all · Need 2 more energy"],
+    [[tool("milk-pail", 2, { inUse: true })], 100, "Send all · 2 of 3 dogs · 12 energy"],
+    [[tool("milk-pail", 90, { inUse: true })], 7, "Send all · 1 of 3 dogs · 6 energy"],
+    [[tool("milk-pail", 90, { inUse: true })], 3, "Send all · Need 3 more energy"],
     [[tool("milk-pail", 90)], 100, "Send all · Pick a milk pail"],
   ] as const)("DOGUI-2, DOGUI-3: Kennels with %o and %s energy", async (tools, energy, label) => {
     server([...tools], { "/dogs": () => fakeKennels([dog("1"), dog("2", false), dog("3", false)]) });
@@ -164,7 +164,7 @@ describe("SKILL-14, FARMUI-4: the labels count what the tool covers", () => {
     const button = await screen.findByRole("button", { name: label });
     if (label.includes(" of ")) {
       await waitFor(() => expect(button).toBeEnabled());
-    } else if (label.includes("energy")) await asksForEnergy(button, 5);
+    } else if (label.includes("energy")) await asksForEnergy(button, 6);
     else expect(button).toBeDisabled();
   });
 });

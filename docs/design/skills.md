@@ -34,6 +34,10 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
   Fishing pole, Pickaxe and Axe for finds; Watering can for abundant harvests; Milk pail for milk,
   eggs and dog finds. A Sword has none: it hits more often and harder (COMBAT-11) and takes less energy (COMBAT-12). Armor comes in the same
   ten tiers and is a tool in every rule here; it has none either, and blocks damage (COMBAT-16).
+- **SKILL-16** One use of a tool costs `balance.skills.toolEnergy` for its tier, the same for all six: a go with a Fishing pole, Pickaxe or
+  Axe (GATHER-8), an Attack (COMBAT-12), a crop watered (FARM-11), an animal milked or gathered from (ANIMAL-8) and a dog
+  sent (DOG-4). Armor costs none.
+  *Why one table:* the user wants every tool alike (2026-12-24), with neighboring tiers sharing a cost.
 - **SKILL-11** Each tool has its own durability, starting at `balance.skills.toolDurability` for its
   tier. Every try the server accepts takes 1 from the tool in use, whether or not it works: a cast,
   swing or forage, each crop watered or harvested, each animal milked
@@ -50,7 +54,7 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
   *How it's stored:* the Bag's stack is the count; `tools` has a row for each one that has been used,
   and one with no row is new. `tool_picks` says which is in use (`routes/tools.ts`).
 
-Skills don't change what a find is, Attack damage, energy costs or prices. (SKILL-6 is retired.)
+Skill levels don't change what a find is, Attack damage, energy costs or prices. (SKILL-6 is retired.)
 
 ## Where it shows
 

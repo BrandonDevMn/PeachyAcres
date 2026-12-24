@@ -174,7 +174,7 @@ describe("DOG-6, SHELL-14: Kennels", () => {
         Response.json({ ...kennel([dog({ wentToday: true })]), stats: { ...STATS, energy: { current: 85, max: 100 } }, items: [{ itemId: "stone", quantity: 1 }], adventures: [{ dogId: "d1", found: { itemId: "stone", quantity: 1 } }] }),
     });
     await userEvent.click(await screen.findByRole("button", { name: /^Biscuit/ }));
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Go on an adventure (5 energy)" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Go on an adventure (6 energy)" }));
     await waitFor(() => expect(screen.getByTestId("adventure-lines")).toHaveTextContent("Biscuit trots home proudly with Stone!"));
     expect(props.onToast).toHaveBeenCalledWith({ icon: "/icons/item-stone.png", text: "+1 Stone" });
     expect(props.onStats).toHaveBeenCalledWith({ ...STATS, energy: { current: 85, max: 100 } });
@@ -209,8 +209,8 @@ describe("DOG-6, SHELL-14: Kennels", () => {
   });
 
   it("DS-20: tired: Send all says what's missing and opens the pop-up", async () => {
-    page([dog()], {}, 4);
-    await asksForEnergy(await screen.findByRole("button", { name: /Send all · Need 1 more energy/ }), 5);
+    page([dog()], {}, 5);
+    await asksForEnergy(await screen.findByRole("button", { name: /Send all · Need 1 more energy/ }), 6);
   });
 
   it("a dog that already went says so; refused sends show the message and re-read", async () => {
@@ -315,7 +315,7 @@ describe("DOG-6, SHELL-14: Kennels", () => {
 
   it("DOGUI-3, DOGUI-9: a dog that wasn't fed is counted in Send all, and its card says so", async () => {
     page([dog(), dog({ id: "d2", name: "Pip", fed: false })], {}, 90, BAG);
-    expect(await screen.findByRole("button", { name: "Send all · 2 dogs · 10 energy" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Send all · 2 dogs · 12 energy" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Pip, not fed last night" })).toBeInTheDocument();
   });
 

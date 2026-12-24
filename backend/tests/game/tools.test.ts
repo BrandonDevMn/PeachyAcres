@@ -7,10 +7,10 @@ import { GATHER_TOOLS, TOOL_KINDS, bestTool, toolInfo, toolsOf } from "../../src
 const TIERS = ["wooden", "stone", "copper", "iron", "gold", "diamond", "darksteel", "mythreal", "adamantine", "necronium"];
 
 describe("SKILL-10, GATHER-8: ten tiers", () => {
-  it.each(GATHER_TOOLS)("%s: energy 10 down to 1", (kind) => {
+  it.each([...GATHER_TOOLS, "watering-can", "sword", "milk-pail"] as const)("SKILL-16: a %s costs 6 energy a use, down to 2, as every tool does", (kind) => {
     expect(toolsOf(kind).map((t) => t.tier)).toEqual(TIERS);
     expect(toolsOf(kind).map((t) => t.itemId)).toEqual(TIERS.map((t) => (t === "wooden" ? kind : `${t}-${kind}`)));
-    expect(toolsOf(kind).map((t) => t.energyPerGo)).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
+    expect(toolsOf(kind).map((t) => t.energyPerGo)).toEqual([6, 6, 6, 5, 5, 4, 4, 3, 3, 2]);
   });
 
   it.each(TOOL_KINDS)("SKILL-11, TOWN-7: %s lasts 100 to 550 uses; only Wooden and Iron have a price, and no shop has armor", (kind) => {
@@ -27,7 +27,7 @@ describe("SKILL-10, GATHER-8: ten tiers", () => {
 
   it("knows a tool from another item", () => {
     expect(toolInfo("gold-pickaxe")).toMatchObject({ kind: "pickaxe", tier: "gold" });
-    expect(toolInfo("sword")).toMatchObject({ kind: "sword", tier: "wooden", attackBonus: 0, energyPerGo: 10 });
+    expect(toolInfo("sword")).toMatchObject({ kind: "sword", tier: "wooden", attackBonus: 0, energyPerGo: 6 });
     expect(toolInfo("feed")).toBeNull();
   });
 });

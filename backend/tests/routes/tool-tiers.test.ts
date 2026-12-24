@@ -26,18 +26,18 @@ async function backpack(farmId: string) {
 const energyOf = async (farmId: string) => (await env.DB.prepare("select energy from characters where farm_id = ?").bind(farmId).first<{ energy: number }>())!.energy;
 
 const GATHERS = [
-  ["fishing-pole", "/api/v1/me/fishing/casts", { spotId: "puddlewick-pond" }, "trout", "Too tired to fish. You need 1 energy."],
-  ["pickaxe", "/api/v1/me/mining/swings", { tunnelId: "sproutstone-tunnel" }, "stone", "Too tired to mine. You need 1 energy."],
-  ["axe", "/api/v1/me/foraging/forages", { woodlandId: "blossomwood-grove" }, "oak-wood", "Too tired to forage. You need 1 energy."],
+  ["fishing-pole", "/api/v1/me/fishing/casts", { spotId: "puddlewick-pond" }, "trout", "Too tired to fish. You need 2 energy."],
+  ["pickaxe", "/api/v1/me/mining/swings", { tunnelId: "sproutstone-tunnel" }, "stone", "Too tired to mine. You need 2 energy."],
+  ["axe", "/api/v1/me/foraging/forages", { woodlandId: "blossomwood-grove" }, "oak-wood", "Too tired to forage. You need 2 energy."],
 ] as const;
 
 describe("GATHER-3, GATHER-8, GATHER-9: a go with better tools", () => {
-  it.each(GATHERS)("a Necronium %s: 1 energy and 1 find, in use before any pick, even with the others in the Bag", async (kind, path, body, item) => {
+  it.each(GATHERS)("a Necronium %s: 2 energy and 1 find, in use before any pick, even with the others in the Bag", async (kind, path, body, item) => {
     const app = createApp(() => NOW, (sides) => (sides === 100 ? 99 : 0));
     const { cookie, farmId } = await player(app, { [kind]: 1, [`stone-${kind}`]: 1, [`necronium-${kind}`]: 1 });
     const answer = (await (await call(app, "POST", path, cookie, body)).json()) as Record<string, unknown>;
     expect(answer.find ?? answer.catch).toEqual({ itemId: item, quantity: 1 });
-    expect(await energyOf(farmId)).toBe(99);
+    expect(await energyOf(farmId)).toBe(98);
     expect((await backpack(farmId))[item]).toBe(1);
   });
 
@@ -45,16 +45,16 @@ describe("GATHER-3, GATHER-8, GATHER-9: a go with better tools", () => {
     const app = createApp(() => NOW, picks(0));
     const { cookie, farmId } = await player(app, { [`iron-${kind}`]: 1 });
     expect((await call(app, "POST", path, cookie, body)).status).toBe(200);
-    expect(await energyOf(farmId)).toBe(93);
+    expect(await energyOf(farmId)).toBe(95);
   });
 
-  it.each(GATHERS)("GATHER-2: with a Necronium %s, 1 energy is enough and 0 is too tired", async (kind, path, body, _item, message) => {
+  it.each(GATHERS)("GATHER-2: with a Necronium %s, 2 energy is enough and 1 is too tired", async (kind, path, body, _item, message) => {
     const app = createApp(() => NOW, picks(0));
-    const { cookie, farmId } = await player(app, { [`necronium-${kind}`]: 1 }, 0);
+    const { cookie, farmId } = await player(app, { [`necronium-${kind}`]: 1 }, 1);
     const res = await call(app, "POST", path, cookie, body);
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({ error: { code: "too_tired", message } });
-    await env.DB.prepare("update characters set energy = 1 where farm_id = ?").bind(farmId).run();
+    await env.DB.prepare("update characters set energy = 2 where farm_id = ?").bind(farmId).run();
     expect((await call(app, "POST", path, cookie, body)).status).toBe(200);
     expect(await energyOf(farmId)).toBe(0);
   });

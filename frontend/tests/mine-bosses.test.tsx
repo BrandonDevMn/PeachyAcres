@@ -77,7 +77,7 @@ describe("ACT-16: the boss on the tunnel's page", () => {
     for (const name of [/Swing your pickaxe/, "Auto"]) expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
     for (const id of ["chance-card", "skill-line", "latest-find"]) expect(screen.queryByTestId(id)).not.toBeInTheDocument();
     await waitFor(async () => expect(await button()).toBeEnabled());
-    expect(await button()).toHaveTextContent("1 energy, then 10 an attack");
+    expect(await button()).toHaveTextContent("1 energy, then 6 an attack");
     await userEvent.click(await button());
     await waitFor(() => expect(p.onBattle).toHaveBeenCalledWith(fight(), ROLL));
     expect(p.onStats).toHaveBeenCalledWith(stats(99));
@@ -111,8 +111,8 @@ describe("ACT-16: the boss on the tunnel's page", () => {
   });
 
   it("too little energy opens the pop-up; no Sword leads to Marnie; none in use to your swords", async () => {
-    const p = page({ energy: 10 });
-    await asksForEnergy(await button(), 11);
+    const p = page({ energy: 6 });
+    await asksForEnergy(await button(), 7);
     expect(p.posts).toEqual([]);
   });
   it("no Sword", async () => {

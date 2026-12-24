@@ -169,7 +169,7 @@ describe("FISHUI-1, FISHUI-6: the chance card", () => {
     expect(list).toEqual(RARITIES.map((r) => `${RARITY_NAME[r]}${balance.fishing.rarityOdds[r]}%`));
     expect(screen.queryByRole("list", { name: "Finds" })).not.toBeInTheDocument();
     expect(screen.queryByTestId("stage-line")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("10 energy · 55% chance");
+    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("6 energy · 55% chance");
   });
 
   it("LIB-3: the book has them too, and says fishing has no stages", () => {

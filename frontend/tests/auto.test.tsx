@@ -42,7 +42,7 @@ afterEach(() => {
 
 describe("ACT-15: Auto", () => {
   it("goes again and again until the energy is gone, then turns off and says so", async () => {
-    const { cast } = pond(30);
+    const { cast } = pond(25);
     const asked = vi.fn();
     window.addEventListener(OUT_OF_ENERGY_EVENT, asked, { once: true });
     expect(auto()).toHaveAttribute("aria-pressed", "false");

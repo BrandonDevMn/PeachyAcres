@@ -19,7 +19,7 @@ actions when the page has them, the page's complete content, and an add or buy c
   not sticky. Two or more use a two-column wrapping grid. One action may use the full width.
   Every control is at least 44 × 44 points.
 - **FARMUI-4** Bulk-action labels show both the number of targets and the total cost, when they have
-  either: “Water all · 14 crops · 14 energy”. A bulk action always remains visible. When there is
+  either: “Water all · 14 crops · 56 energy”. A bulk action always remains visible. When there is
   nothing to do it is disabled, and its label states why:
   “Harvest all · Nothing ready”, “Harvest all · Pick a watering can” . Without the energy for even one it says “Water all · Need 2 more energy” and a tap opens DS-20. On Plots, the labels count an
   individual slot's change at once.
@@ -27,7 +27,7 @@ actions when the page has them, the page's complete content, and an add or buy c
   (FARMUI-4). Only Plant all (FARMUI-14) and Load all (SMELTUI-4, CREAMUI-4) ask something first, because they
   need a choice; the choice starts them. Plant all, Water all, Harvest all, Milk all, Gather all, Fill all troughs and
   Send all do as many as energy, seeds, Feed and the tool in use (SKILL-14) cover, first plot or building
-  first, and their labels say so: “Water all · 28 of 30 crops · 140 energy”. Individual actions remain available.
+  first, and their labels say so: “Water all · 28 of 30 crops · 168 energy”. Individual actions remain available.
   *Why no confirmation:* the user's choice (2026-12-23).
 - **FARMUI-6** Add and buy controls are not bulk actions. They appear after all existing page
   content. Existing purchase and construction confirmations remain in force.

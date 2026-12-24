@@ -127,7 +127,7 @@ describe("COOK-4, COOK-7: what the farm's dairy gives", () => {
 });
 
 describe("TOWN-2: Daisy buys Mayonnaise and Cheese", () => {
-  it.each([["mayonnaise", 45], ["cheese", 75]])("%s for %i", async (itemId, price) => {
+  it.each([["mayonnaise", 45], ["cheese", 115]])("%s for %i", async (itemId, price) => {
     const { cookie, farmId } = await farmer({ [itemId]: 1 });
     expect((await call(app, "POST", "/api/v1/me/daisy/sales", cookie, { itemId, quantity: 1 })).status).toBeLessThan(300);
     expect(await bag(farmId)).toEqual({ gold: price });

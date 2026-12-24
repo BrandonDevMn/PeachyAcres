@@ -49,14 +49,17 @@ export const balance = {
     /** Points it adds on top of that, for each tier above Wooden. */
     toolBonusPerTier: 5,
     /**
+     * SKILL-16: energy for one use of any tool, by tier: a gathering go, an Attack, a crop watered, an animal milked or gathered
+     * from, a dog sent. The user's (2026-12-24).
+     */
+    toolEnergy: { wooden: 6, stone: 6, copper: 6, iron: 5, gold: 5, diamond: 4, darksteel: 4, mythreal: 3, adamantine: 3, necronium: 2 },
+    /**
      * Uses in a new tool, by tier: 50 more each. The user's, from Claude's suggestion (2026-12-23).
      */
     toolDurability: { wooden: 100, stone: 150, copper: 200, iron: 250, gold: 300, diamond: 350, darksteel: 400, mythreal: 450, adamantine: 500, necronium: 550 },
   },
   /** docs/design/gathering.md */
   gathering: {
-    /** Energy a go costs, found or not, by the tier of Fishing pole, Pickaxe or Axe. The user's (2026-12-23). */
-    energyPerGo: { wooden: 10, stone: 9, copper: 8, iron: 7, gold: 6, diamond: 5, darksteel: 4, mythreal: 3, adamantine: 2, necronium: 1 },
     /**
      * GATHER-5, GATHER-10: the dice a hit rolls, the stage each opens at, and its sides: the highest number
      * finds the item. Each find's die has two more sides than the one before it. The user's (2026-12-23).
@@ -115,8 +118,8 @@ export const balance = {
       // Raw things only: nobody buys cut jewels for now (the user, 2026-12-22), or Sand. The ores and Diamonds are the
       // user's, from Claude's suggestions (2026-12-23).
       rocky: { stone: 2, coal: 5, "copper-ore": 8, "iron-ore": 10, "gold-ore": 25, "uncut-diamond": 50, "darksteel-ore": 75, "mythreal-ore": 100, "adamantine-ore": 150, "necronium-ore": 200, "uncut-bloomstone": 50, "uncut-sunburst-ruby": 50, "uncut-amberleaf": 50, "uncut-frost-sapphire": 50 },
-      // Coffee Beans at 40 match the other crops: Claude's pick (2026-12-22).
-      petunia: { strawberry: 40, peach: 40, pumpkin: 40, "coffee-beans": 40, thistle: 40 },
+      // 80 each, to make up for watering's energy: the user's, from Claude's suggestion (2026-12-24).
+      petunia: { strawberry: 80, peach: 80, pumpkin: 80, "coffee-beans": 80, thistle: 80 },
       walter: { "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 },
       marnie: {
         bone: 15, "serpent-scale": 15, "tuft-of-fur": 15,
@@ -124,7 +127,7 @@ export const balance = {
         "shed-snakeskin": 100, "iron-heart": 200, "ember-scale": 300, "diamond-monocle": 400, "cracked-helm": 500, "velvet-cape": 600, "spiked-shell": 700, "cursed-crown": 800,
       },
       // Mayonnaise and Cheese pay 15 more than what goes in them: the user's, from Claude's suggestions (2026-12-22).
-      daisy: { milk: 20, egg: 10, mayonnaise: 45, cheese: 75 },
+      daisy: { milk: 20, egg: 10, mayonnaise: 45, cheese: 115 },
     },
     /**
      * The tools a shop has: the free Wooden starter and an Iron one, the shortcut past Stone and Copper. Every other
@@ -155,10 +158,6 @@ export const balance = {
     /** Filling a trough: feed used and energy spent. */
     troughFeed: 1,
     fillEnergy: 1,
-    /** Milking a cow or gathering from a chicken. */
-    collectEnergy: 1,
-    /** One dog adventure. */
-    adventureEnergy: 5,
   },
   /** docs/design/crafting.md. The user's, from Claude's suggestions (2026-12-22). */
   crafting: {
@@ -352,8 +351,8 @@ export const balance = {
   },
   /** docs/ux/todos.md. The user's (2026-12-23). */
   todos: {
-    /** With less energy than this, the only thing to do is sleep. */
-    sleepBelow: 10,
+    /** With less energy than this, the only thing to do is sleep: a Wooden tool's use (SKILL-16). The user's (2026-12-24). */
+    sleepBelow: 6,
   },
   /** docs/ux/misc.md. All the user's (2026-12-22). */
   misc: {
@@ -409,8 +408,6 @@ export const balance = {
   farming: {
     /** Watered days a crop needs before it's ripe. */
     daysToRipen: 10,
-    /** Energy to water one slot, by the Watering can's tier. The new tiers from Claude's suggestion (2026-12-23). */
-    waterEnergy: { wooden: 5, stone: 4, copper: 4, iron: 3, gold: 2, diamond: 1, darksteel: 1, mythreal: 1, adamantine: 1, necronium: 1 },
     /** Energy to plant one seed. The user's, for now (2026-12-23). */
     plantEnergy: 1,
     /** Energy to harvest one slot, with any Watering can. The user's (2026-12-22). */
@@ -474,8 +471,6 @@ export const balance = {
       "staff-whack": { damageDie: 4, damageBonus: 0, attackBonus: 0, rechargeDie: 0 },
       "grave-mistake": { damageDie: 8, damageBonus: 0, attackBonus: 0, rechargeDie: 6 },
     },
-    /** Energy an Attack takes, by the Sword's tier: the same as a gathering go. The user's (2026-12-23). */
-    attackEnergy: { wooden: 10, stone: 9, copper: 8, iron: 7, gold: 6, diamond: 5, darksteel: 4, mythreal: 3, adamantine: 2, necronium: 1 },
     /** After losing: your health and energy. */
     lostHealth: 1,
     lostEnergy: 0,

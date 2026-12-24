@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ADVENTURE_ENERGY, COATS, DOG_FINDS, DOG_NAMES, DOG_PRICE, KENNEL_SPOTS, adventureRoll, dogName, firstOpenSpot, isCoat, kennelCost, kennelOf } from "../../src/game/dogs";
+import { COATS, DOG_FINDS, DOG_NAMES, DOG_PRICE, KENNEL_SPOTS, adventureRoll, dogName, firstOpenSpot, isCoat, kennelCost, kennelOf } from "../../src/game/dogs";
 
 // Covers docs/design/dogs.md (the pure rules).
 
@@ -37,8 +37,7 @@ describe("DOG-2, DOG-3: Cavaliers", () => {
 });
 
 describe("DOG-4: adventures", () => {
-  it("5 energy; 46+ finds at Ranching 1, then a d3: wood, stone, trout", () => {
-    expect(ADVENTURE_ENERGY).toBe(5);
+  it("46+ finds at Ranching 1, then a d3: wood, stone, trout", () => {
     expect(DOG_FINDS).toEqual(["oak-wood", "stone", "trout"]);
     expect(adventureRoll(dice(45, 0))).toEqual({ d100: 46, found: "oak-wood" });
     expect(adventureRoll(dice(45, 1)).found).toBe("stone");

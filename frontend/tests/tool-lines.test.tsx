@@ -19,24 +19,24 @@ describe("TOWNUI-4: what each tool does, in its shop", () => {
   it("Wooden and Diamond of each kind, and Necronium", () => {
     const lines = (["pickaxe", "watering-can", "sword", "milk-pail", "armor"] as const).map((k) => [toolLine(toolsOf(k)[0]!), toolLine(toolsOf(k)[5]!), toolLine(toolsOf(k)[9]!)]);
     expect(lines).toEqual([
-      ["10 energy a try, lasts 100 uses", "5 energy a try, +25% chance, lasts 350 uses", "1 energy a try, +45% chance, lasts 550 uses"],
-      ["5 energy a crop, lasts 100 uses", "1 energy a crop, +25% abundant harvests, lasts 350 uses", "1 energy a crop, +45% abundant harvests, lasts 550 uses"],
-      ["Hits for 1 to 6, 10 energy an attack, lasts 100 uses", "Hits for 6 to 11, +25% to hit, 5 energy an attack, lasts 350 uses", "Hits for 10 to 15, +45% to hit, 1 energy an attack, lasts 550 uses"],
-      ["lasts 100 uses", "+25% milk, eggs and dog finds, lasts 350 uses", "+45% milk, eggs and dog finds, lasts 550 uses"],
+      ["6 energy a try, lasts 100 uses", "4 energy a try, +25% chance, lasts 350 uses", "2 energy a try, +45% chance, lasts 550 uses"],
+      ["6 energy a crop, lasts 100 uses", "4 energy a crop, +25% abundant harvests, lasts 350 uses", "2 energy a crop, +45% abundant harvests, lasts 550 uses"],
+      ["Hits for 1 to 6, 6 energy an attack, lasts 100 uses", "Hits for 6 to 11, +25% to hit, 4 energy an attack, lasts 350 uses", "Hits for 10 to 15, +45% to hit, 2 energy an attack, lasts 550 uses"],
+      ["6 energy an animal or dog, lasts 100 uses", "4 energy an animal or dog, +25% milk, eggs and dog finds, lasts 350 uses", "2 energy an animal or dog, +45% milk, eggs and dog finds, lasts 550 uses"],
       ["Blocks 1 damage a hit, lasts 100 uses", "Blocks 6 damage a hit, lasts 350 uses", "Blocks 10 damage a hit, lasts 550 uses"],
     ]);
   });
 });
 
 describe("FARM-11: the cost on the field is the can's in use", () => {
-  it("5 with a Wooden one or an unknown Bag, 2 with a Gold one", () => {
-    expect([waterCost(null), waterCost(ownedTools(items("watering-can"))), waterCost(ownedTools(items("watering-can", "gold-watering-can")))]).toEqual([5, 5, 2]);
+  it("6 with a Wooden one or an unknown Bag, 5 with a Gold one", () => {
+    expect([waterCost(null), waterCost(ownedTools(items("watering-can"))), waterCost(ownedTools(items("watering-can", "gold-watering-can")))]).toEqual([6, 6, 5]);
     expect(bestTool("watering-can", [])).toBeNull();
   });
 });
 
 describe("ACT-2, SKILL-10: the chance on an action screen counts the tool", () => {
-  it.each([[["pickaxe"], "10 energy · 55% chance"], [["pickaxe", "diamond-pickaxe"], "5 energy · 80% chance"]])("%s: %s", (owned, shown) => {
+  it.each([[["pickaxe"], "6 energy · 55% chance"], [["pickaxe", "diamond-pickaxe"], "4 energy · 80% chance"]])("%s: %s", (owned, shown) => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: items(...owned) })));
     render(<ActivityScreen activity={miningAt(TUNNEL)} stats={STATS} items={items(...owned)} skill={{ skill: "mining", level: 1, xp: 0, xpToNext: 10, chance: 50 }} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
     expect(screen.getByRole("button", { name: /Swing your pickaxe/ })).toHaveTextContent(shown);

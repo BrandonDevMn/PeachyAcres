@@ -36,7 +36,7 @@ const answerOf = (fields: Record<number, FieldSlot[]>, over: object) =>
 
 function page(items = [{ itemId: "strawberry-seeds", quantity: 3 }, { itemId: "coffee-seeds", quantity: 25 }, { itemId: "diamond-watering-can", quantity: 1 }] as InventoryItem[]) {
   const spies = { onItems: vi.fn(), onStats: vi.fn(), onToast: vi.fn(), onOffline: vi.fn() };
-  render(<PlotsScreen gold={0} items={items} date={DATE} energy={50} {...spies} />);
+  render(<PlotsScreen gold={0} items={items} date={DATE} energy={80} {...spies} />);
   return spies;
 }
 const button = (name: RegExp | string) => screen.getByRole("button", { name });
@@ -127,13 +127,13 @@ describe("FARMUI-15: Water all with less energy than crops", () => {
   };
 
   it("says how many it can water", async () => {
-    show(52, "watering-can");
-    await waitFor(() => expect(button("Water all · 10 of 20 crops · 50 energy")).toBeEnabled());
+    show(61, "watering-can");
+    await waitFor(() => expect(button("Water all · 10 of 20 crops · 60 energy")).toBeEnabled());
   });
 
   it("not even one: what's missing", async () => {
     show(3, "watering-can");
-    await asksForEnergy(await screen.findByRole("button", { name: "Water all · Need 2 more energy" }), 5);
+    await asksForEnergy(await screen.findByRole("button", { name: "Water all · Need 3 more energy" }), 6);
   });
 });
 

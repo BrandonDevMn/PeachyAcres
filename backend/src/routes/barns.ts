@@ -7,7 +7,7 @@ import { type AuthEnv, randomToken } from "../auth/session";
 import { type BarnCost, STALLS, barnCost, coopCost, shortfall } from "../game/barns";
 import type { RandomInt } from "../game/character";
 import { inventoryView } from "../game/inventory";
-import { CHICKEN_PRICE, COW_PRICE, FILL_ENERGY, FILL_FEED, MILK_ENERGY, chickenName, cowName, firstOpenStall, milkRoll } from "../game/livestock";
+import { CHICKEN_PRICE, COW_PRICE, FILL_ENERGY, FILL_FEED, chickenName, cowName, firstOpenStall, milkRoll } from "../game/livestock";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import type { ErrorCode } from "../shared/types";
@@ -361,7 +361,7 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
   });
 
   // Collect from one animal, or from every one in a building not done today, as far as energy goes.
-  // Each: 1 energy, once a day, needs the Milk pail; a fed one gives its product on a d100 at the Ranching chance.
+  // Each: the pail's energy (SKILL-16), once a day, needs the Milk pail; a fed one gives its product on a d100 at the Ranching chance.
   routes.post(`/${collectPath}`, async (c) => {
     const input = await body<Record<string, unknown>>(c);
     const one = input?.[k.idField];
@@ -382,8 +382,8 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
     }
     const pail = await needTool(c, farmId, "milk-pail", "no_milk_pail", k.noPail);
     if (pail instanceof Response) return pail;
-    if (targets.length && farm.character.energy! < MILK_ENERGY) return apiError(c, 409, "too_tired", k.tired);
-    targets = targets.slice(0, Math.min(pail.usesLeft, Math.floor(farm.character.energy! / MILK_ENERGY))); // SKILL-14
+    if (targets.length && farm.character.energy! < pail.energyPerGo) return apiError(c, 409, "too_tired", k.tired);
+    targets = targets.slice(0, Math.min(pail.usesLeft, Math.floor(farm.character.energy! / pail.energyPerGo))); // SKILL-14
 
     const mark = randomToken();
     // docs/design/skills.md: Ranching raises the chance; 1 XP per animal this request collects from.
@@ -397,9 +397,9 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
         c.env.DB.prepare(
           `update ${k.animals} set ${k.doneCol} = ?4, ${k.doneMark} = ?3 where id = ?2 and farm_id = ?1 and (${k.doneCol} is null or ${k.doneCol} < ?4)
              and (select energy from characters where farm_id = ?1) >= ?5 and ${hasUses(pail)}`,
-        ).bind(farmId, row.id, mark, farm.today, MILK_ENERGY),
+        ).bind(farmId, row.id, mark, farm.today, pail.energyPerGo),
         wear(c, farmId, pail, 1, mine, row.id, mark),
-        c.env.DB.prepare(`update characters set energy = energy - ?4 where farm_id = ?1 and ${mine}`).bind(farmId, row.id, mark, MILK_ENERGY),
+        c.env.DB.prepare(`update characters set energy = energy - ?4 where farm_id = ?1 and ${mine}`).bind(farmId, row.id, mark, pail.energyPerGo),
         xpStatement(c, farmId, "ranching", `exists (select 1 from ${k.animals} where id = ?3 and farm_id = ?1 and ${k.doneMark} = ?4)`, row.id, mark),
         ...(milk
           ? [

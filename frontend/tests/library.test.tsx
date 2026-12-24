@@ -63,10 +63,10 @@ describe("LIB-3: the real numbers", () => {
   it("the ones worked out from dice", () => {
     expect(text("gathering")).toContain("find something 55% of the time");
     for (const line of ["Coal: 33% of the time, from stage 05.", "Copper Ore: 20% of the time, from stage 11.", "Necronium Ore: 5% of the time, from stage 81.", "Honey: 33% of the time, from stage 11."]) expect(text("gathering")).toContain(line);
-    expect(text("gathering")).toContain("10 energy with a Wooden tool, down to 1 with a Necronium one");
+    expect(text("gathering")).toContain("6 energy with a Wooden tool, down to 2 with a Necronium one");
     expect(text("creamery")).toContain("Honey turns up when you forage, from stage 11.");
     expect(text("monsters")).toContain("6 health on stage 01 and 1 more each stage. Every 5th stage holds a stronger one, with 2 times the health: 20 on stage 05, 30 on 10.");
-    expect(text("monsters")).toContain("Starting a fight takes 1 energy, and you need a Sword. Each attack takes more: 10 with a Wooden one, down to 1 with a Necronium one");
+    expect(text("monsters")).toContain("Starting a fight takes 1 energy, and you need a Sword. Each attack takes more: 6 with a Wooden one, down to 2 with a Necronium one");
     expect(text("monsters")).toContain("Your chance to hit is 50%, plus your Combat level and your Sword's bonus, minus the monster's defense.");
     expect(text("monsters")).toContain("A Sword does 1 to 6 damage, plus its bonus: 1 for a Stone one, up to 9 for a Necronium one.");
     expect(text("monsters")).toContain("Armor takes damage off every hit: 1 for Wooden, up to 10 for Necronium.");
@@ -78,11 +78,11 @@ describe("LIB-3: the real numbers", () => {
     expect(text("aquarium")).toContain("It holds 10 fish"); // AQUA-2
     expect(text("smelters")).toContain("Glass: 1 Sand and 1 Coal");
     expect(text("casino")).toContain("You win 50% of the time");
-    expect(text("farming")).toContain("5 energy a crop with a Wooden can, down to 1");
-    expect(text("tools")).toContain("Iron (1,000 Peachies): 7 energy a try, +15% chance");
-    expect(text("tools")).toContain("Iron (500 Peachies): +15% milk, eggs and dog finds");
-    expect(text("tools")).toContain("Copper (made at your workbench): 8 energy a try");
-    expect(text("tools")).toContain("Diamond (made at your workbench): 5 energy a try");
+    expect(text("farming")).toContain("6 energy a crop with a Wooden can, down to 2");
+    expect(text("tools")).toContain("Iron (1,000 Peachies): 5 energy a try, +15% chance");
+    expect(text("tools")).toContain("Iron (500 Peachies): 5 energy an animal or dog, +15% milk, eggs and dog finds");
+    expect(text("tools")).toContain("Copper (made at your workbench): 6 energy a try");
+    expect(text("tools")).toContain("Diamond (made at your workbench): 4 energy a try");
     expect(text("blessings").match(/No blessing this month/g)).toHaveLength(5);
   });
 
@@ -111,9 +111,9 @@ describe("LIB-4: every item", () => {
     expect(ITEM_ENTRIES.map((e) => e.id)).toEqual(ITEMS.map((i) => i.id));
     const lines = (id: string) => ITEM_ENTRIES.find((e) => e.id === id)!.lines;
     expect(lines("trout")).toEqual(["Fish. Common. Caught at Lazy Lure Pond.", `Gill at Off the Hook pays ${balance.shops.buys.gill.trout} Peachies.`]);
-    expect(lines("iron-axe")).toEqual(["Tools. From Walter Wall, or made at your workbench.", "7 energy a try, +15% chance, lasts 250 uses.", "Costs 1,000 Peachies."]);
+    expect(lines("iron-axe")).toEqual(["Tools. From Walter Wall, or made at your workbench.", "5 energy a try, +15% chance, lasts 250 uses.", "Costs 1,000 Peachies."]);
     expect(lines("sword")).toContain("Free when you have none.");
-    expect(lines("gold-axe")).toEqual(["Tools. Made at your workbench.", "6 energy a try, +20% chance, lasts 300 uses."]); // TOWN-7
+    expect(lines("gold-axe")).toEqual(["Tools. Made at your workbench.", "5 energy a try, +20% chance, lasts 300 uses."]); // TOWN-7
     expect(lines("sand")).toEqual(["Stone and jewels. Found in Pebblepick Tunnel, from stage 15. Smelt it into Glass."]);
     expect(lines("bloom-bass")[0]).toBe("Fish. Can't be caught for now. Gill Netter still buys them."); // GATHER-12
     expect(sellsFor("feed")).toBeNull();

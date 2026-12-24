@@ -181,8 +181,8 @@ describe("BOSS-4: starting a fight", () => {
     const none = await miner(mine(0), 100, { sword: null });
     expect(await (await none.fight("hissy-fitz")).json()).toMatchObject({ error: { code: "no_sword" } });
     const p = await miner(mine(0), 100);
-    await env.DB.prepare("update characters set energy = 10 where farm_id = ?").bind(p.farmId).run();
-    expect(await (await p.fight("hissy-fitz")).json()).toEqual({ error: { code: "too_tired", message: "Too tired to fight. You need 11 energy." } });
+    await env.DB.prepare("update characters set energy = 6 where farm_id = ?").bind(p.farmId).run();
+    expect(await (await p.fight("hissy-fitz")).json()).toEqual({ error: { code: "too_tired", message: "Too tired to fight. You need 7 energy." } });
   });
 
   it("one battle at a time, and mining waits for it", async () => {
@@ -220,7 +220,8 @@ describe("BOSS-5: about 6 wins in 10", () => {
   ] as const)("%s, in %s at level %i", (enemy, tier, level, skill) => {
     let seed = 20261223;
     const dice = (n: number) => Math.floor(((seed = (seed * 48271) % 2147483647) / 2147483647) * n);
-    const { attackBonus, damageBonus, armor, attackEnergy } = balance.combat;
+    const { attackBonus, damageBonus, armor } = balance.combat;
+    const attackEnergy = balance.skills.toolEnergy;
     const you = { skill, sword: { attackBonus: attackBonus[tier], damageBonus: damageBonus[tier] }, armor: armor[tier] };
     const full = { energy: balance.player.startEnergy + (level - 1) * balance.player.energyPerLevel, health: balance.player.startHealth + (level - 1) * balance.player.healthPerLevel };
     let wins = 0;

@@ -1,5 +1,5 @@
 import type { InventoryItem } from "@shared/items";
-import { type OwnedTool, type ToolKind, ofKind, ownedTools } from "@shared/tools";
+import { type OwnedTool, type ToolKind, ofKind, ownedTools, toolInfo, toolsOf } from "@shared/tools";
 import { useSyncExternalStore } from "react";
 
 // The player's tools as the server last sent them, docs/design/skills.md (SKILL-11 to SKILL-13). Every
@@ -30,3 +30,8 @@ export function useMyTools(items: readonly InventoryItem[] | null | undefined): 
 export const inUse = (kind: ToolKind, tools: readonly OwnedTool[] | null): OwnedTool | null => ofKind(kind, tools ?? []).find((t) => t.inUse) ?? null;
 /** Whether they own any of a kind; null while unknown. */
 export const ownsAny = (kind: ToolKind, tools: readonly OwnedTool[] | null): boolean | null => (tools ? ofKind(kind, tools).length > 0 : null);
+/** SKILL-16: energy for one use of the tool in use; the Wooden one's with none. */
+export const energyFor = (kind: ToolKind, tools: readonly OwnedTool[] | null): number => {
+  const tool = inUse(kind, tools);
+  return (tool ? toolInfo(tool.itemId)! : toolsOf(kind)[0]!).energyPerGo;
+};

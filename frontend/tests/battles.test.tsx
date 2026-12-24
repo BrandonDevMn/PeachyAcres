@@ -130,7 +130,7 @@ describe("COMBAT-13, COMBAT-15, COMBAT-16: what the page shows", () => {
     screenFor({ ...SASQUATCH, level: 10 }, { combat: 5, opening: [{ type: "initiative", you: 7, enemy: 19, first: "enemy" }, { type: "enemy_hit", amount: 2, move: "mega-hug" }] });
     expect(screen.getByTestId("battle-message")).toHaveTextContent("Sasquatch blocks your way! You rolled 7, Sasquatch rolled 19. Sasquatch goes first! Sasquatch used Mega Hug! It hit, dealing 2 damage.");
     // 50 + Combat level 5 + the Sword's 5 - its defense of 5.
-    expect(await screen.findByRole("button", { name: "Attack 9 energy 55% to hit" })).toBeEnabled();
+    expect(await screen.findByRole("button", { name: "Attack 6 energy 55% to hit" })).toBeEnabled();
     expect(screen.getByRole("button", { name: /Stone Armor/ })).toHaveTextContent("Blocks 2 · 150 of 150 uses left");
   });
 

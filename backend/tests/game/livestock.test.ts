@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COW_NAMES, COW_PRICE, FILL_ENERGY, FILL_FEED, MILK_ENERGY, MILK_FROM, cowName, firstOpenStall, milkRoll } from "../../src/game/livestock";
+import { COW_NAMES, COW_PRICE, FILL_ENERGY, FILL_FEED, MILK_FROM, cowName, firstOpenStall, milkRoll } from "../../src/game/livestock";
 import { FEED_PRICE, MERCHANTS, STARTERS, stockFor } from "../../src/game/merchants";
 import { type ToolKind, toolsOf } from "../../src/shared/tools";
 
@@ -10,8 +10,8 @@ const better = (kind: ToolKind) => toolsOf(kind).filter((t) => t.price).map(({ i
 
 describe("ANIMAL-4, ANIMAL-6, ANIMAL-8: the numbers", () => {
   it("are the user's", () => {
-    expect([COW_PRICE, FILL_FEED, FILL_ENERGY, MILK_ENERGY, MILK_FROM, FEED_PRICE]).toEqual([250, 1, 1, 1, 46, 1]);
-    expect(MERCHANTS.daisy).toEqual({ milk: 20, egg: 10, mayonnaise: 45, cheese: 75 }); // egg: docs/design/animals.md
+    expect([COW_PRICE, FILL_FEED, FILL_ENERGY, MILK_FROM, FEED_PRICE]).toEqual([250, 1, 1, 46, 1]);
+    expect(MERCHANTS.daisy).toEqual({ milk: 20, egg: 10, mayonnaise: 45, cheese: 115 }); // egg: docs/design/animals.md
     expect(STARTERS.daisy).toBe("milk-pail");
     expect(stockFor("daisy", "winturr")).toEqual([
       { itemId: "milk-pail", price: 0 },

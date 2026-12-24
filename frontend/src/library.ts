@@ -196,7 +196,7 @@ export const BOOKS: readonly Book[] = [
       {
         lines: [
           `At skill level 1 with a Wooden tool you find something ${START}% of the time. Each level adds 1%, and better tools add more.`,
-          `A go costs ${B.gathering.energyPerGo.wooden} energy with a Wooden tool, down to ${B.gathering.energyPerGo.necronium} with a Necronium one, whether or not you find anything.`,
+          `A go costs ${B.skills.toolEnergy.wooden} energy with a Wooden tool, down to ${B.skills.toolEnergy.necronium} with a Necronium one, whether or not you find anything.`,
           `Fish at ${POND.name}, mine in ${TUNNEL.name} and forage in ${WOODLAND.name}. They're open all year.`,
         ],
       },
@@ -387,7 +387,7 @@ export const BOOKS: readonly Book[] = [
       {
         title: "Fighting",
         lines: [
-          `Starting a fight takes ${B.delving.startEnergy} energy, and you need a Sword. Each attack takes more: ${B.combat.attackEnergy.wooden} with a Wooden one, down to ${B.combat.attackEnergy.necronium} with a Necronium one, hit or miss.`,
+          `Starting a fight takes ${B.delving.startEnergy} energy, and you need a Sword. Each attack takes more: ${B.skills.toolEnergy.wooden} with a Wooden one, down to ${B.skills.toolEnergy.necronium} with a Necronium one, hit or miss.`,
           `First, you and the monster each roll a d${B.combat.initiativeDie}. You add your Combat level, it adds its initiative, and the higher goes first. On a tie, you do.`,
           `Your chance to hit is ${B.combat.baseHit}%, plus your Combat level and your Sword's bonus, minus the monster's defense. Its chance is ${B.combat.baseHit}%, plus its offense, minus your Combat level. It's never under ${B.combat.lowestHit}% or over ${B.combat.highestHit}%.`,
           `A Sword does 1 to ${B.combat.swordDie} damage, plus its bonus: ${B.combat.damageBonus.stone} for a Stone one, up to ${B.combat.damageBonus.necronium} for a Necronium one.`,
@@ -409,7 +409,7 @@ export const BOOKS: readonly Book[] = [
         lines: [
           `Petunia sells this season's seeds for ${peachies(B.shops.seedPrice)}, and buys crops for ${peachies(B.shops.buys.petunia.strawberry)}.`,
           `Water a crop on ${B.farming.daysToRipen} different days and it's ripe the next morning. Missing a day doesn't hurt it.`,
-          `Watering costs ${B.farming.waterEnergy.wooden} energy a crop with a Wooden can, down to ${B.farming.waterEnergy.diamond} with a Diamond one or better. Planting costs ${B.farming.plantEnergy} a seed. Harvesting needs a can too and costs ${B.farming.harvestEnergy} energy a crop.`,
+          `Watering costs ${B.skills.toolEnergy.wooden} energy a crop with a Wooden can, down to ${B.skills.toolEnergy.necronium} with a Necronium one. Planting costs ${B.farming.plantEnergy} a seed. Harvesting needs a can too and costs ${B.farming.harvestEnergy} energy a crop.`,
           "The season only decides what you can plant. What's in the ground keeps growing until you harvest it, even in Winter.",
         ],
       },
@@ -439,13 +439,13 @@ export const BOOKS: readonly Book[] = [
         title: "Milk and eggs",
         lines: [
           `Fill the trough with ${B.animals.troughFeed} Feed and ${B.animals.fillEnergy} energy, then sleep. Everyone in that barn, coop or kennel is fed for the new day.`,
-          `Milking or gathering costs ${B.animals.collectEnergy} energy for each animal, once a day. A fed one gives ${START}% of the time at Ranching level 1 with a Wooden Milk pail, plus 1% a level and more with a better pail. An unfed one never does.`,
+          `Milking or gathering costs ${B.skills.toolEnergy.wooden} energy for each animal with a Wooden Milk pail, down to ${B.skills.toolEnergy.necronium} with a Necronium one, once a day. A fed one gives ${START}% of the time at Ranching level 1 with a Wooden Milk pail, plus 1% a level and more with a better pail. An unfed one never does.`,
           `Milk sells for ${peachies(B.shops.buys.daisy.milk)} and an egg for ${peachies(B.shops.buys.daisy.egg)}.`,
         ],
       },
       {
         title: "Dog adventures",
-        lines: [`Once a day each dog can go on an adventure for ${B.animals.adventureEnergy} energy. You need a Milk pail. A fed dog brings back Oak Wood, Stone or Trout with the same chance as milk. An unfed one never does.`, `Each kennel has one trough. Fill it with ${B.animals.troughFeed} Feed and ${B.animals.fillEnergy} energy, then sleep, and every dog in that kennel is fed for the new day.`],
+        lines: [`Once a day each dog can go on an adventure for the same energy as milking. You need a Milk pail. A fed dog brings back Oak Wood, Stone or Trout with the same chance as milk. An unfed one never does.`, `Each kennel has one trough. Fill it with ${B.animals.troughFeed} Feed and ${B.animals.fillEnergy} energy, then sleep, and every dog in that kennel is fed for the new day.`],
       },
     ],
   },

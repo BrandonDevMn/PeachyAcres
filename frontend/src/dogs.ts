@@ -6,7 +6,6 @@ import { animalIcon, dogBedIcon } from "./icons";
 // {item} are filled in.
 
 export const DOG_PRICE = balance.animals.cavalierPrice;
-export const ADVENTURE_ENERGY = balance.animals.adventureEnergy;
 
 export const DOGS_SAY = {
   daisyShop: "Cavaliers are cuddly little shadows with ears like silk!",
@@ -16,7 +15,7 @@ export const DOGS_SAY = {
   walterBuilt: "There we are! I call this one the Snuggle-Nest—mind the fresh sawdust.",
   found: ["{name} trots home proudly with {item}!", "A muddy nose, a wagging tail, and {item}—well found, {name}!", "{name} drops {item} at your feet and beams."],
   empty: ["{name} found no treasure, but brought back plenty of tail wags.", "No luck today—{name} still had a lovely sniff around.", "{name} returns empty-pawed and ready for a cuddle."],
-  tired: "You need 5 energy to set off on a dog adventure.",
+  tired: "You need {energy} energy to set off on a dog adventure.",
   alreadyWent: "{name} has already had today’s adventure.",
 } as const;
 

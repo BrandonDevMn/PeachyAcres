@@ -56,7 +56,7 @@ export function toolLine(tool: Tool): string {
     "watering-can": [`${tool.energyPerGo} energy a crop`, ...plus("abundant harvests")],
     sword: [`Hits for ${1 + tool.damageBonus} to ${balance.combat.swordDie + tool.damageBonus}`, ...(tool.attackBonus ? [`+${tool.attackBonus}% to hit`] : []), `${tool.energyPerGo} energy an attack`],
     armor: [`Blocks ${tool.armor} damage a hit`],
-    "milk-pail": plus("milk, eggs and dog finds"),
+    "milk-pail": [`${tool.energyPerGo} energy an animal or dog`, ...plus("milk, eggs and dog finds")],
   };
   return [...lines[tool.kind], `lasts ${tool.durability} uses`].join(", ");
 }

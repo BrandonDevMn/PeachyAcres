@@ -50,10 +50,10 @@ describe("PLAYER-13: a level-up raises only the maximums, at once", () => {
     const swing = await json(await call(app, "POST", SWING[0], cookie, SWING[1]));
     expect(swing.skill).toMatchObject({ skill: "mining", level: 5, leveledUp: true });
     expect(swing.characterLevel).toEqual({ level: 2, leveledUp: true });
-    expect(swing.stats).toEqual({ energy: { current: 90, max: 110 }, health: { current: 7, max: 12 } }); // the answer shows the new maximums
-    expect(await row(farmId)).toEqual({ level: 2, energy: 90, energyMax: 110, health: 7, healthMax: 12 });
+    expect(swing.stats).toEqual({ energy: { current: 94, max: 110 }, health: { current: 7, max: 12 } }); // the answer shows the new maximums
+    expect(await row(farmId)).toEqual({ level: 2, energy: 94, energyMax: 110, health: 7, healthMax: 12 });
     const { character } = await json(await call(app, "GET", "/api/v1/me/character", cookie));
-    expect(character).toMatchObject({ level: 2, levelProgress: { sum: 10, next: 20 }, stats: { energy: { current: 90, max: 110 }, health: { current: 7, max: 12 } } });
+    expect(character).toMatchObject({ level: 2, levelProgress: { sum: 10, next: 20 }, stats: { energy: { current: 94, max: 110 }, health: { current: 7, max: 12 } } });
     // The next swing doesn't level up again.
     expect((await json(await call(app, "POST", SWING[0], cookie, SWING[1]))).characterLevel).toEqual({ level: 2, leveledUp: false });
   });

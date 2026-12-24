@@ -165,7 +165,7 @@ describe("ANIMAL-9: a coop with chickens", () => {
     });
     render(<BuildingScreen kind={COOPS} n={1} onOffline={() => {}} />);
     await userEvent.click(within(await screen.findByRole("list", { name: "Nests" })).getByRole("button", { name: /Nugget/ }));
-    await userEvent.click(within(screen.getByRole("dialog", { name: "Nugget" })).getByRole("button", { name: "Gather (1 energy)" }));
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Nugget" })).getByRole("button", { name: "Gather (6 energy)" }));
     expect(await screen.findByText("An egg!")).toBeInTheDocument();
     expect(posts.at(-1)).toEqual({ url: "/api/v1/me/chickens/gatherings", body: { chickenId: "h1" } });
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());

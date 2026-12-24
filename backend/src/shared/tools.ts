@@ -21,7 +21,7 @@ export interface Tool {
   price: number | null;
   /** SKILL-10: points added to the chance of the skill this tool serves; 0 for a Sword and armor, which have none. */
   bonus: number;
-  /** Energy for one go (gathering tools) or one crop (Watering can) or one Attack (Sword); 0 for a Milk pail and armor. */
+  /** SKILL-16: energy for one use: a go, a crop watered, an Attack, an animal or a dog; 0 for armor. */
   energyPerGo: number;
   /** SKILL-11: uses in a new one. */
   durability: number;
@@ -32,15 +32,13 @@ export interface Tool {
   armor: number;
 }
 
-const isGather = (kind: ToolKind): kind is GatherTool => (GATHER_TOOLS as readonly string[]).includes(kind);
-
 const toolOf = (kind: ToolKind, tier: ToolTier): Tool => ({
   itemId: tier === "wooden" ? kind : `${tier}-${kind}`,
   kind,
   tier,
   price: kind === "armor" ? null : ((kind === "sword" || kind === "milk-pail" ? balance.shops.smallToolPrices : balance.shops.toolPrices) as Partial<Record<ToolTier, number>>)[tier] ?? null,
   bonus: kind === "sword" || kind === "armor" ? 0 : balance.skills.toolBonus + TOOL_TIERS.indexOf(tier) * balance.skills.toolBonusPerTier,
-  energyPerGo: isGather(kind) ? balance.gathering.energyPerGo[tier] : kind === "watering-can" ? balance.farming.waterEnergy[tier] : kind === "sword" ? balance.combat.attackEnergy[tier] : 0,
+  energyPerGo: kind === "armor" ? 0 : balance.skills.toolEnergy[tier],
   durability: balance.skills.toolDurability[tier],
   attackBonus: kind === "sword" ? balance.combat.attackBonus[tier] : 0,
   damageBonus: kind === "sword" ? balance.combat.damageBonus[tier] : 0,

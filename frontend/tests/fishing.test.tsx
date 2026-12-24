@@ -59,7 +59,7 @@ function fakeServer(start: Partial<Server> = {}): Server {
         const { spotId } = JSON.parse(String(init.body)) as { spotId: string };
         expect(spotId).toBe(POND.id);
         const roll = s.rolls[(s.casts - 1) % s.rolls.length]!;
-        s.energy -= 10;
+        s.energy -= 6;
         const d6 = roll >= 51 ? s.d6s.shift() ?? 1 : null;
         const itemId = d6 === null ? null : d6 >= 5 ? "bloom-bass" : "trout";
         if (itemId) {
@@ -109,7 +109,7 @@ describe("SHELL-14, GATHER-1: the Go fishing tile", () => {
 });
 
 describe("ACT-1, ACT-2: the pond screen", () => {
-  it("the pond on top, the Fish button with 10 energy", async () => {
+  it("the pond on top, the Fish button with 6 energy", async () => {
     fakeServer();
     await atPond();
     const main = screen.getByRole("main");
@@ -119,7 +119,7 @@ describe("ACT-1, ACT-2: the pond screen", () => {
     expect(banner.compareDocumentPosition(screen.getByRole("heading", { name: "Lazy Lure Pond" }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(within(fishButton()).getByTestId("swing")).toHaveAttribute("src", "/icons/anim-cast-1.png");
     expect(screen.getByTestId("latest-find")).toHaveTextContent("What you find shows up here.");
-    expect(fishButton()).toHaveTextContent("10 energy");
+    expect(fishButton()).toHaveTextContent("6 energy");
     expect(fishButton().className).toContain("min-h-16");
     expect(main).toContainElement(fishButton());
   });
@@ -127,7 +127,7 @@ describe("ACT-1, ACT-2: the pond screen", () => {
 
 describe("ACT-4, GATHER-5: a cast", () => {
   // Changed 2026-12-18: no dice on screen. One rod cast (about a second), then only the result.
-  it("casts the rod once, about a second, then shows the catch without numbers; energy drops by 10", async () => {
+  it("casts the rod once, about a second, then shows the catch without numbers; energy drops by 6", async () => {
     reduceMotion(false);
     fakeServer({ rolls: [74], d6s: [3] });
     await atPond();
@@ -143,7 +143,7 @@ describe("ACT-4, GATHER-5: a cast", () => {
     expect(screen.getByRole("main").textContent).not.toMatch(/74|rolled|then 3/);
     expect(document.querySelector("img[src*='game-d']")).toBeNull();
     expect(screen.getByTestId("latest-find").querySelector("img")?.getAttribute("src")).toBe("/icons/item-trout.png");
-    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("90/100");
+    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("94/100");
   });
 
   it("a miss says so kindly", async () => {
@@ -154,7 +154,7 @@ describe("ACT-4, GATHER-5: a cast", () => {
     await userEvent.click(fishButton());
     expect(await screen.findByText(/^(Just a nibble\. It got away\.|The pond keeps its secrets for now\.|Only ripples this time\.)$/)).toBeInTheDocument();
     expect(screen.getByRole("main").textContent).not.toContain("50");
-    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("90/100");
+    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("94/100");
   });
 
   it("a second press while busy does nothing", async () => {
@@ -185,13 +185,13 @@ describe("ACT-4, GATHER-5: a cast", () => {
 });
 
 describe("ACT-6: too tired", () => {
-  it("DS-20: under 10 energy the button opens the pop-up", async () => {
-    fakeServer({ energy: 9 });
+  it("DS-20: under 6 energy the button opens the pop-up", async () => {
+    fakeServer({ energy: 5 });
     await atCrossroads();
     await openPlace("Fishing");
     await waitFor(() => expect(fishButton()).toBeEnabled());
     await userEvent.click(fishButton());
-    expect(screen.getByRole("dialog", { name: "Out of energy" })).toHaveTextContent("That takes 10 energy, and you have 9.");
+    expect(screen.getByRole("dialog", { name: "Out of energy" })).toHaveTextContent("That takes 6 energy, and you have 5.");
   });
 
   it("a 409 from the server shows the message and re-reads the character", async () => {

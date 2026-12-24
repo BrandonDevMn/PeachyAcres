@@ -65,12 +65,12 @@ describe("SKILL-11, SKILL-12: gathering wears the tool, and the last use breaks 
     expect(last.tools).toEqual([{ itemId: kind, id: null, usesLeft: 100, count: 1, inUse: false }]);
     expect(await bag(farmId)).toMatchObject({ [kind]: 1 });
     expect((await bag(farmId))[`iron-${kind}`]).toBeUndefined();
-    expect(await energyOf(farmId)).toBe(86);
+    expect(await energyOf(farmId)).toBe(90);
     // SKILL-13: others in the Bag, none picked.
     const res = await go(cookie, kind);
     expect(res.status).toBe(409);
     expect((await json(res)).error.code).toBe("no_tool_picked");
-    expect(await energyOf(farmId)).toBe(86);
+    expect(await energyOf(farmId)).toBe(90);
   });
 
   it("a refused go doesn't wear it", async () => {
@@ -86,7 +86,7 @@ describe("SKILL-11, SKILL-12: gathering wears the tool, and the last use breaks 
     await used(farmId, "pickaxe", 1);
     const answers = await Promise.all(Array.from({ length: 5 }, () => go(cookie, "pickaxe")));
     expect(answers.filter((r) => r.status === 200)).toHaveLength(1);
-    expect(await energyOf(farmId)).toBe(90);
+    expect(await energyOf(farmId)).toBe(94);
     expect([await bag(farmId), await rowsLeft(farmId)]).toEqual([{ pickaxe: 1 }, []]);
   });
 
@@ -105,7 +105,7 @@ describe("SKILL-13: picking which one is in use", () => {
     const body = await json(await pick(cookie, "axe"));
     expect(body.tools.find((t: OwnedTool) => t.inUse).itemId).toBe("axe");
     await go(cookie, "axe");
-    expect(await energyOf(farmId)).toBe(90); // the Wooden one's 10, not the Diamond's 5
+    expect(await energyOf(farmId)).toBe(94); // the Wooden one's 6, not the Diamond's 4
     expect((await toolsOf(cookie)).filter((t) => t.inUse)).toMatchObject([{ itemId: "axe", usesLeft: 99 }]);
   });
 
@@ -149,7 +149,7 @@ describe("SKILL-14: farm-wide work takes 1 each and stops when the tool breaks",
     await used(farmId, "diamond-watering-can", 4, "watering-can");
     await dry(farmId, [1, 2, 3, 4, 5, 6, 7, 8, 11, 12]);
     const body = await json(await call(miss, "POST", "/api/v1/me/field/all", cookie, { action: "water" }));
-    expect(body).toMatchObject({ slots: 4, broke: "diamond-watering-can", tools: [], stats: { energy: { current: 96 } } });
+    expect(body).toMatchObject({ slots: 4, broke: "diamond-watering-can", tools: [], stats: { energy: { current: 84 } } });
     expect(body.plots.map((p: { thirsty: number }) => p.thirsty)).toEqual([4, 2]);
   });
 
@@ -190,7 +190,7 @@ describe("SKILL-14: farm-wide work takes 1 each and stops when the tool breaks",
     const id = (await env.DB.prepare("select id from cows where farm_id = ? and stall = 4").bind(farmId).first<{ id: string }>())!.id;
     expect((await json(await call(miss, "POST", "/api/v1/me/cows/milkings", cookie, { cowId: id }))).tools[0].usesLeft).toBe(2);
     const body = await json(await call(miss, "POST", "/api/v1/me/cows/milkings", cookie, { barn: 1 }));
-    expect([body.milked.length, body.broke, await energyOf(farmId)]).toEqual([2, "milk-pail", 97]);
+    expect([body.milked.length, body.broke, await energyOf(farmId)]).toEqual([2, "milk-pail", 82]);
   });
 
   it("DOG-5, DOG-8: Send all stops when the pail breaks", async () => {
@@ -199,7 +199,7 @@ describe("SKILL-14: farm-wide work takes 1 each and stops when the tool breaks",
     await env.DB.prepare("update characters set dog_beds = 2 where farm_id = ?").bind(farmId).run();
     for (const bed of [1, 2]) await env.DB.prepare("insert into dogs (id, farm_id, bed, name, coat, created_at) values (?, ?, ?, 'Maple', 'ruby', 0)").bind(crypto.randomUUID(), farmId, bed).run();
     const body = await json(await call(miss, "POST", "/api/v1/me/dogs/adventures", cookie, { all: true }));
-    expect([body.adventures.length, body.broke, await energyOf(farmId)]).toEqual([1, "milk-pail", 95]);
+    expect([body.adventures.length, body.broke, await energyOf(farmId)]).toEqual([1, "milk-pail", 94]);
   });
 });
 
@@ -217,12 +217,12 @@ describe("SKILL-11, COMBAT-6: Swords in a battle", () => {
     const f = await fight({ sword: 1, "stone-sword": 1 }, 0, 0, 3, 0);
     await used(f.farmId, "sword", 1);
     const last = await json(await f.turn("attack")); // 2, and it's the last use
-    expect([last.broke, last.battle.status, last.stats.energy.current]).toEqual(["sword", "active", 90]);
+    expect([last.broke, last.battle.status, last.stats.energy.current]).toEqual(["sword", "active", 94]);
     const refused = await call(f.app, "POST", "/api/v1/me/battle/turns", f.cookie, { battleId: f.battle.id, turn: 1, requestId: "x", action: "attack" });
     expect((await json(refused)).error).toEqual({ code: "no_tool_picked", message: "Pick a sword to use." });
     await call(f.app, "POST", "/api/v1/me/tools/picks", f.cookie, { itemId: "stone-sword", toolId: null });
     const hit = await json(await f.turn("attack")); // d4 of 4 + 2 beats what's left
-    expect([hit.battle.turn, hit.battle.status, hit.stats.energy.current]).toEqual([2, "won", 81]);
+    expect([hit.battle.turn, hit.battle.status, hit.stats.energy.current]).toEqual([2, "won", 88]);
     expect(hit.tools.filter((t: OwnedTool) => t.itemId !== "pickaxe")).toMatchObject([{ itemId: "stone-sword", usesLeft: 149, inUse: true }]);
   });
 

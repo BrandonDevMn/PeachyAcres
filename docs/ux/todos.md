@@ -15,7 +15,7 @@ without leaving the page, or with one tap on "Handle all".
   creameries, finish a job, then fish, mine, forage and delve, which always show (delve only with Beta features on, MISC-18).
   *Why troughs first:* tomorrow's milk and eggs are safe before energy runs low (the user's choice).
 - **TODO-4** A button does its job there, on one tap, as the page's own bulk button would (FARMUI-5): as many as energy,
-  Feed and the tool in use cover, with the count and cost in the row (“3 of 5 cows · 3 energy”) and what came of it in
+  Feed and the tool in use cover, with the count and cost in the row (“3 of 5 cows · 18 energy”) and what came of it in
   toasts. A done row goes. Animals and dogs that weren't fed are counted (“2 not fed”): they give nothing. What needs a
   choice (plant, load) or a place (jobs, fish, mine, forage, delve) opens its page. Buttons that do something wait until the
   farm has been read again (FARMUI-20), which happens each time the page opens.

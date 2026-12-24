@@ -48,7 +48,7 @@ describe("TOWN-2: Daisy Grazer's shop", () => {
         { itemId: "milk", price: 20 },
         { itemId: "egg", price: 10 },
         { itemId: "mayonnaise", price: 45 },
-        { itemId: "cheese", price: 75 },
+        { itemId: "cheese", price: 115 },
       ],
       stock: [
         { itemId: "milk-pail", price: 0 },
@@ -149,14 +149,14 @@ describe("ANIMAL-6, ANIMAL-7: the trough and sleeping", () => {
 });
 
 describe("ANIMAL-8: milking", () => {
-  it("a fed cow gives milk on 46 or more, 1 energy, once a day", async () => {
+  it("a fed cow gives milk on 46 or more, 6 energy, once a day", async () => {
     const { cookie, farmId } = await rancher({ items: { "milk-pail": 1 } });
     const cow = await cowIn(farmId, 1, 1, "Bessie", 3);
     const res = await call(appWith(45), "POST", "/api/v1/me/cows/milkings", cookie, { cowId: cow });
     expect(res.status).toBe(200);
     const body = await json(res);
     expect(body.milked).toEqual([{ cowId: cow, milk: true }]);
-    expect(body.stats.energy.current).toBe(99);
+    expect(body.stats.energy.current).toBe(94);
     expect(body.items).toEqual([
       { itemId: "milk-pail", quantity: 1 },
       { itemId: "milk", quantity: 1 },
@@ -168,7 +168,7 @@ describe("ANIMAL-8: milking", () => {
     });
   });
 
-  it("35 or less with a Wooden pail gives none (outside December), still 1 energy; an unfed cow never gives milk", async () => {
+  it("35 or less with a Wooden pail gives none (outside December), still 6 energy; an unfed cow never gives milk", async () => {
     const { cookie, farmId } = await rancher({ items: { "milk-pail": 1 } });
     const fed = await cowIn(farmId, 1, 1, "Bessie", 3);
     const unfed = await cowIn(farmId, 1, 2, "Mabel", 2);
@@ -178,11 +178,11 @@ describe("ANIMAL-8: milking", () => {
     const never = await json(await call(appWith(99), "POST", "/api/v1/me/cows/milkings", cookie, { cowId: unfed }));
     expect(never.milked).toEqual([{ cowId: unfed, milk: false }]);
     expect(await qty(farmId, "milk")).toBe(0);
-    expect(await energyOf(farmId)).toBe(98);
+    expect(await energyOf(farmId)).toBe(88);
   });
 
   it("Milk all: every cow in the barn not milked today, as far as energy goes", async () => {
-    const { cookie, farmId } = await rancher({ items: { "milk-pail": 1 }, energy: 2 });
+    const { cookie, farmId } = await rancher({ items: { "milk-pail": 1 }, energy: 13 });
     const a = await cowIn(farmId, 1, 1, "Bessie", 3);
     const b = await cowIn(farmId, 1, 2, "Mabel", 3);
     await cowIn(farmId, 1, 3, "Dottie", 3);
@@ -191,7 +191,7 @@ describe("ANIMAL-8: milking", () => {
       { cowId: a, milk: true },
       { cowId: b, milk: false },
     ]);
-    expect(body.stats.energy.current).toBe(0);
+    expect(body.stats.energy.current).toBe(1);
     expect((await json(await call(appWith(99), "POST", "/api/v1/me/cows/milkings", cookie, { barn: 1 }))).error.code).toBe("too_tired");
   });
 
@@ -219,7 +219,7 @@ describe("ANIMAL-8: milking", () => {
     const answers = await Promise.all([1, 2, 3].map(() => call(appWith(99), "POST", "/api/v1/me/cows/milkings", cookie, { cowId: cow })));
     expect(answers.map((r) => r.status).sort()).toEqual([200, 409, 409]);
     expect(await qty(farmId, "milk")).toBe(1);
-    expect(await energyOf(farmId)).toBe(99);
+    expect(await energyOf(farmId)).toBe(94);
   });
 });
 

@@ -5,7 +5,7 @@ import type { Context } from "hono";
 import { Hono } from "hono";
 import { type AuthEnv, randomToken } from "../auth/session";
 import type { RandomInt } from "../game/character";
-import { ADVENTURE_ENERGY, DOG_PRICE, KENNEL_SPOTS, adventureRoll, dogName, firstOpenSpot, isCoat, kennelCost, kennelOf } from "../game/dogs";
+import { DOG_PRICE, KENNEL_SPOTS, adventureRoll, dogName, firstOpenSpot, isCoat, kennelCost, kennelOf } from "../game/dogs";
 import { shortfall } from "../game/barns";
 import { inventoryView } from "../game/inventory";
 import { FILL_ENERGY, FILL_FEED } from "../game/livestock";
@@ -25,7 +25,7 @@ import { progressAfter, totalXp, xpStatement } from "./skills";
 
 /** The user's words for refusals (DOGS.md). */
 export const NO_BED = "Every kennel is full, sugar—ask Walter to make another!";
-export const TOO_TIRED = "You need 5 energy to set off on a dog adventure.";
+export const tooTired = (energy: number) => `You need ${energy} energy to set off on a dog adventure.`;
 export const NO_PAIL = "You need a milk pail. Daisy has one for you in Peachyville.";
 export const alreadyWent = (name: string) => `${name} has already had today’s adventure.`;
 
@@ -270,9 +270,9 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
     // DOG-8: dogs only set off with a Milk pail, any tier; a better one finds more often.
     const pail = await needTool(c, farmId, "milk-pail", "no_milk_pail", NO_PAIL);
     if (pail instanceof Response) return pail;
-    if (targets.length && farm.character.energy! < ADVENTURE_ENERGY) return apiError(c, 409, "too_tired", TOO_TIRED);
+    if (targets.length && farm.character.energy! < pail.energyPerGo) return apiError(c, 409, "too_tired", tooTired(pail.energyPerGo));
     // DOG-5: as many as energy and the pail cover, kennel 1 first.
-    targets = targets.slice(0, Math.min(pail.usesLeft, Math.floor(farm.character.energy! / ADVENTURE_ENERGY)));
+    targets = targets.slice(0, Math.min(pail.usesLeft, Math.floor(farm.character.energy! / pail.energyPerGo)));
 
     const before = await totalXp(c, farmId, "ranching");
     const mark = randomToken();
@@ -283,9 +283,9 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
         c.env.DB.prepare(
           `update dogs set adventure_day = ?4, adventure_mark = ?3 where id = ?2 and farm_id = ?1 and (adventure_day is null or adventure_day < ?4)
              and (select energy from characters where farm_id = ?1) >= ?5 and ${hasUses(pail)}`,
-        ).bind(farmId, row.id, mark, farm.today, ADVENTURE_ENERGY),
+        ).bind(farmId, row.id, mark, farm.today, pail.energyPerGo),
         wear(c, farmId, pail, 1, mine, row.id, mark),
-        c.env.DB.prepare(`update characters set energy = energy - ?4 where farm_id = ?1 and ${mine}`).bind(farmId, row.id, mark, ADVENTURE_ENERGY),
+        c.env.DB.prepare(`update characters set energy = energy - ?4 where farm_id = ?1 and ${mine}`).bind(farmId, row.id, mark, pail.energyPerGo),
         xpStatement(c, farmId, "ranching", "exists (select 1 from dogs where id = ?3 and farm_id = ?1 and adventure_mark = ?4)", row.id, mark),
         ...(found
           ? [

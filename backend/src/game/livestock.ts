@@ -7,10 +7,9 @@ import { balance } from "../shared/balance";
 
 /** A cow costs 250 Peachies at Daisy Grazer's. */
 export const COW_PRICE = balance.animals.cowPrice;
-/** Filling a trough takes 1 feed and 1 energy; milking a cow takes 1 energy. */
+/** Filling a trough takes 1 feed and 1 energy. */
 export const FILL_FEED = balance.animals.troughFeed;
 export const FILL_ENERGY = balance.animals.fillEnergy;
-export const MILK_ENERGY = balance.animals.collectEnergy;
 /** The lowest d100 roll that gives milk from a fed cow at Ranching level 1 (SKILL-4). */
 export const MILK_FROM = successFrom(1);
 

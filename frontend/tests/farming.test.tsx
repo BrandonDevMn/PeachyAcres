@@ -139,7 +139,7 @@ describe("FARMUI-4, FARMUI-6: the actions, from the slot's sheet", () => {
     const { server, onStats, onToast } = field(SLOTS);
     await inSheet(1, "Strawberries, 1 energy · You have 3");
     expect(onToast).toHaveBeenLastCalledWith({ icon: "/icons/item-strawberry-seeds.png", text: "−1 Strawberry seeds" });
-    await inSheet(2, "Water (5 energy)");
+    await inSheet(2, "Water (6 energy)");
     expect(onStats).toHaveBeenCalledWith(stats(99));
     expect(onToast).toHaveBeenLastCalledWith({ text: "Watered 1 plant" });
     await inSheet(4, "Harvest (1 energy)");
@@ -154,7 +154,7 @@ describe("FARMUI-4, FARMUI-6: the actions, from the slot's sheet", () => {
   it("Water all says how many, then greys out when none need water", async () => {
     const { server, onToast } = field(SLOTS);
     await screen.findByRole("list", { name: "Field" });
-    await userEvent.click(screen.getByRole("button", { name: "Water all, 1 needs water, 5 energy each" }));
+    await userEvent.click(screen.getByRole("button", { name: "Water all, 1 needs water, 6 energy each" }));
     await waitFor(() => expect(onToast).toHaveBeenLastCalledWith({ text: "Watered 1 plant" }));
     expect(screen.getByRole("button", { name: "Nothing needs water" })).toBeDisabled();
     expect(server.posts.map((p) => p.body)).toEqual([{}]);

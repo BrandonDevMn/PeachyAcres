@@ -146,26 +146,26 @@ describe("DOG-2, DOG-3: Daisy sells Cavaliers", () => {
 });
 
 describe("DOG-4, DOG-5: adventures", () => {
-  it("one dog: 5 energy, a find on 46+ (here Stone), 1 Ranching XP; once a day", async () => {
+  it("one dog: 6 energy, a find on 46+ (here Stone), 1 Ranching XP; once a day", async () => {
     const app = createApp(() => NOW, picks(45, 1));
     const { cookie, farmId } = await owner({ kennels: 1 });
     const id = await dogIn(farmId, 1, "Waffles");
     const body = await json(await call(app, "POST", "/api/v1/me/dogs/adventures", cookie, { dogId: id }));
     expect(body.adventures).toEqual([{ dogId: id, found: { itemId: "stone", quantity: 1 } }]);
     expect(body.beds[0].dog.wentToday).toBe(true);
-    expect(body.stats.energy.current).toBe(95);
+    expect(body.stats.energy.current).toBe(94);
     expect(body.skill).toMatchObject({ skill: "ranching", xp: 1 });
     expect(body.characterLevel).toEqual({ level: 1, leveledUp: false });
     expect(await qty(farmId, "stone")).toBe(1);
     expect(await json(await call(app, "POST", "/api/v1/me/dogs/adventures", cookie, { dogId: id }))).toEqual({
       error: { code: "already_went", message: "Waffles has already had today’s adventure." },
     });
-    expect(await energyOf(farmId)).toBe(95);
+    expect(await energyOf(farmId)).toBe(94);
   });
 
   it("Send all: as many ready dogs as energy covers, kennel 1 first", async () => {
     const app = createApp(() => NOW, picks(0));
-    const { cookie, farmId } = await owner({ kennels: 4, energy: 12 });
+    const { cookie, farmId } = await owner({ kennels: 4, energy: 14 });
     await dogIn(farmId, 1, "Biscuit", 4); // already went today
     const a = await dogIn(farmId, 2, "Maple");
     const b = await dogIn(farmId, 3, "Clover");
@@ -178,10 +178,10 @@ describe("DOG-4, DOG-5: adventures", () => {
 
   it("refusals: tired, no dog, bad input; yesterday's adventure doesn't count", async () => {
     const app = createApp(() => NOW, picks(0));
-    const { cookie, farmId } = await owner({ kennels: 1, energy: 4 });
+    const { cookie, farmId } = await owner({ kennels: 1, energy: 5 });
     const id = await dogIn(farmId, 1, "Biscuit", 3);
     expect(await json(await call(app, "POST", "/api/v1/me/dogs/adventures", cookie, { dogId: id }))).toEqual({
-      error: { code: "too_tired", message: "You need 5 energy to set off on a dog adventure." },
+      error: { code: "too_tired", message: "You need 6 energy to set off on a dog adventure." },
     });
     expect((await call(app, "POST", "/api/v1/me/dogs/adventures", cookie, { dogId: "nope" })).status).toBe(404);
     for (const bad of [{}, { dogId: id, all: true }, { all: "yes" }]) expect((await call(app, "POST", "/api/v1/me/dogs/adventures", cookie, bad)).status).toBe(400);
@@ -195,7 +195,7 @@ describe("DOG-4, DOG-5: adventures", () => {
     const id = await dogIn(farmId, 1);
     const results = await Promise.all([1, 2].map(() => call(app, "POST", "/api/v1/me/dogs/adventures", cookie, { dogId: id })));
     expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
-    expect(await energyOf(farmId)).toBe(95);
+    expect(await energyOf(farmId)).toBe(94);
     expect((await env.DB.prepare("select xp from skills where farm_id = ? and skill = 'ranching'").bind(farmId).first<{ xp: number }>())!.xp).toBe(1);
   });
 
@@ -296,7 +296,7 @@ describe("DOG-10: fed by sleeping", () => {
     const id = await dogIn(farmId, 1);
     const body = await json(await call(app, "POST", "/api/v1/me/dogs/adventures", cookie, { dogId: id }));
     expect(body.adventures).toEqual([{ dogId: id, found: null }]);
-    expect(body.stats.energy.current).toBe(95);
+    expect(body.stats.energy.current).toBe(94);
     expect(body.skill).toMatchObject({ skill: "ranching", xp: 1 });
   });
 });

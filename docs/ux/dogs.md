@@ -8,7 +8,7 @@ Rule prefix: `DOGUI` · Code: `frontend/src/components/DogScreens.tsx` · Game r
 - **DOGUI-1** The page is titled Kennels under an artwork-only detailed pixel-art banner showing a
   farmer playing with the dogs. The farmer may differ from farmers in other banners.
 - **DOGUI-2** The first farm-wide action is “Send all dogs on adventures”. Its label shows the number
-  of ready dogs it can send and total energy (“Send all · 3 of 5 dogs · 15 energy”). It remains visible and is disabled with the reason inside its
+  of ready dogs it can send and total energy (“Send all · 3 of 5 dogs · 18 energy”). It remains visible and is disabled with the reason inside its
   label when there are no ready dogs, no Milk pail (DOG-8), or none in use. Without the energy for one dog the label says so and a tap opens DS-20.
   With no pail the page also says so, with "Visit Daisy".
 - **DOGUI-3** It sends as many as energy and the pail cover (DOG-5), on one tap (FARMUI-5). A dog that

@@ -12,7 +12,7 @@ import { SMELTER } from "./components/SmeltersScreen";
 import { totalOf } from "./home";
 import { animalIcon, fieldIcon, itemIcon, menuIcon } from "./icons";
 import type { Page } from "./menus";
-import { inUse, ownsAny } from "./myTools";
+import { energyFor, inUse, ownsAny } from "./myTools";
 
 // What's worth doing now, docs/ux/todos.md: worked out from what the server last said. The server still
 // decides everything when a button is tapped.
@@ -117,9 +117,9 @@ function rowsFor(farm: Farm): Todo[] {
   }
 
   /** TODO-5: a row that needs the Milk pail: none, none picked, or how many it covers. */
-  const withPail = (base: { id: string; icon: string; title: string }, page: Page, ready: (uses: number) => Todo) => {
+  const withPail = (base: { id: string; icon: string; title: string }, page: Page, ready: (uses: number, each: number) => Todo) => {
     const pail = inUse("milk-pail", tools);
-    if (pail) rows.push(ready(pail.usesLeft));
+    if (pail) rows.push(ready(pail.usesLeft, energyFor("milk-pail", tools)));
     else if (ownsAny("milk-pail", tools) === false) rows.push({ ...base, detail: "You need a Milk pail", button: "Visit Daisy", go: "daisy" });
     else if (tools) rows.push({ ...base, detail: "Pick a Milk pail to use", button: "Go", go: page });
   };
@@ -132,9 +132,9 @@ function rowsFor(farm: Farm): Todo[] {
     const waiting = (list ?? []).flatMap((b) => b.slots).filter((a) => a !== null && !a.done);
     if (waiting.length === 0) continue;
     const base = { id: `collect-${where}`, icon, title };
-    withPail(base, where, (uses) => {
-      const count = Math.min(waiting.length, uses, Math.floor(energy / A.collectEnergy));
-      return { ...base, detail: `${some(count, waiting.length, one)} · ${count * A.collectEnergy} energy${unfedNote(waiting.filter((a) => !a!.fed).length)}`, button, covers: count, job: { kind: "collect", where, count } };
+    withPail(base, where, (uses, each) => {
+      const count = Math.min(waiting.length, uses, Math.floor(energy / each));
+      return { ...base, detail: `${some(count, waiting.length, one)} · ${count * each} energy${unfedNote(waiting.filter((a) => !a!.fed).length)}`, button, covers: count, job: { kind: "collect", where, count } };
     });
   }
 
@@ -158,9 +158,9 @@ function rowsFor(farm: Farm): Todo[] {
   const dogs = kennels.flatMap((k) => k.dogs).filter((d) => d !== null && !d.wentToday);
   if (dogs.length > 0) {
     const base = { id: "send", icon: menuIcon("dogs"), title: "Send the dogs on adventures" };
-    withPail(base, "dogs", (uses) => {
-      const count = Math.min(dogs.length, uses, Math.floor(energy / A.adventureEnergy));
-      return { ...base, detail: `${some(count, dogs.length, "dog")} · ${count * A.adventureEnergy} energy${unfedNote(dogs.filter((d) => !d!.fed).length)}`, button: "Send all", covers: count, job: { kind: "send" } };
+    withPail(base, "dogs", (uses, each) => {
+      const count = Math.min(dogs.length, uses, Math.floor(energy / each));
+      return { ...base, detail: `${some(count, dogs.length, "dog")} · ${count * each} energy${unfedNote(dogs.filter((d) => !d!.fed).length)}`, button: "Send all", covers: count, job: { kind: "send" } };
     });
   }
 

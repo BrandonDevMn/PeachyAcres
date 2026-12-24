@@ -30,8 +30,8 @@ function game(energy: number, bag: Bag, answers: Record<string, () => Response> 
       if (path === "/me/inventory/meals") {
         const { itemId } = JSON.parse(String(init!.body)) as { itemId: string };
         bag[itemId]! -= 1;
-        now += 6;
-        return Response.json({ energy: 6, health: 0, stats: statsOf(now), items: items() });
+        now += 3; // half of what Milk gives, so it takes two
+        return Response.json({ energy: 3, health: 0, stats: statsOf(now), items: items() });
       }
       return new Response("", { status: 500 });
     }),
@@ -53,16 +53,16 @@ describe('DS-20: "Out of energy"', () => {
     const posts = game(1, { milk: 3, trout: 4 });
     await open();
     const sheet = await popup();
-    expect(sheet).toHaveTextContent("That takes 10 energy, and you have 1. Eat something, or sleep to fill it up.");
+    expect(sheet).toHaveTextContent("That takes 6 energy, and you have 1. Eat something, or sleep to fill it up.");
     expect(within(sheet).getAllByRole("listitem").map((r) => r.textContent)).toEqual(["Milk ×3+1 health, +6 energyDrink"]);
     expect(posts).toEqual([]);
     await userEvent.click(within(sheet).getByRole("button", { name: "Drink Milk" }));
-    await waitFor(() => expect(sheet).toHaveTextContent("you have 7"));
+    await waitFor(() => expect(sheet).toHaveTextContent("you have 4"));
     expect(sheet).toHaveTextContent("Milk ×2");
     await userEvent.click(within(sheet).getByRole("button", { name: "Drink Milk" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(posts).toEqual(["/me/inventory/meals", "/me/inventory/meals"]);
-    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("13/100");
+    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("7/100");
   });
 
   it("with no food it only offers sleep, which opens the Sleep page", async () => {

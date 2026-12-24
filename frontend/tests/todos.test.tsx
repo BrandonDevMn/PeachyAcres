@@ -44,10 +44,10 @@ const row = (id: string, over: Partial<Farm>, from = QUIET) => todosFor({ ...fro
 const GATHERS = ["pond", "tunnel", "woodland", "delving"];
 
 describe("TODO-2: low energy", () => {
-  it("below 10 the only row is Sleep, whatever else there is; at 10 the list is back", () => {
-    expect(todosFor({ ...BUSY, energy: 9 })).toEqual([expect.objectContaining({ id: "sleep", go: "sleep" })]);
+  it("below 6 the only row is Sleep, whatever else there is; at 6 the list is back", () => {
+    expect(todosFor({ ...BUSY, energy: 5 })).toEqual([expect.objectContaining({ id: "sleep", go: "sleep" })]);
     expect(ids({ energy: 0 }, BUSY)).toEqual(["sleep"]);
-    expect(ids({ energy: 10 }, BUSY).length).toBeGreaterThan(10);
+    expect(ids({ energy: 6 }, BUSY).length).toBeGreaterThan(10);
   });
 });
 
@@ -61,8 +61,8 @@ describe("TODO-3, TODO-7: the rows and their order", () => {
 
   it("nothing to do leaves fishing, mining, foraging and delving", () => {
     expect(ids({})).toEqual(GATHERS);
-    expect(row("delving", {})).toMatchObject({ title: "Delve in Mosslantern Depths", detail: "10 energy an attack", go: "delving" });
-    expect(row("pond", {})).toMatchObject({ title: "Fish at Lazy Lure Pond", detail: "10 energy a go", go: "pond" });
+    expect(row("delving", {})).toMatchObject({ title: "Delve in Mosslantern Depths", detail: "6 energy an attack", go: "delving" });
+    expect(row("pond", {})).toMatchObject({ title: "Fish at Lazy Lure Pond", detail: "6 energy a go", go: "pond" });
   });
 
   it("nothing known yet makes nothing up", () => {
@@ -83,11 +83,11 @@ describe("TODO-3, TODO-7: the rows and their order", () => {
 
 describe("TODO-4: counts and costs in the row", () => {
   it("as many as energy, Feed and the tool cover, and who wasn't fed", () => {
-    expect(row("collect-barns", {}, BUSY)).toMatchObject({ detail: "2 cows · 2 energy · 1 not fed", button: "Milk all", job: { kind: "collect", where: "barns", count: 2 } });
-    expect(row("collect-barns", { tools: [...TOOLS.slice(0, 4), tool("milk-pail", 1)] }, BUSY)!.detail).toBe("1 of 2 cows · 1 energy · 1 not fed");
-    expect(row("water", { energy: 10 }, BUSY)!.detail).toBe("2 of 3 crops · 10 energy");
+    expect(row("collect-barns", {}, BUSY)).toMatchObject({ detail: "2 cows · 12 energy · 1 not fed", button: "Milk all", job: { kind: "collect", where: "barns", count: 2 } });
+    expect(row("collect-barns", { tools: [...TOOLS.slice(0, 4), tool("milk-pail", 1)] }, BUSY)!.detail).toBe("1 of 2 cows · 6 energy · 1 not fed");
+    expect(row("water", { energy: 13 }, BUSY)!.detail).toBe("2 of 3 crops · 12 energy");
     expect(row("fill-barns", { items: bag({ feed: 1 }), barns: [building(1, 0), building(2, 0)] })!.detail).toBe("1 of 2 troughs · 1 Feed · 1 energy");
-    expect(row("send", {}, BUSY)).toMatchObject({ detail: "1 dog · 5 energy", button: "Send all" });
+    expect(row("send", {}, BUSY)).toMatchObject({ detail: "1 dog · 6 energy", button: "Send all" });
     expect(row("take-smelters", {}, BUSY)).toMatchObject({ detail: "1 ready · 1 energy", button: "Take all" });
   });
 });
@@ -125,10 +125,10 @@ describe("TODO-8: what Handle all does", () => {
     expect(jobsFor(QUIET)).toEqual([]);
   });
 
-  it("skips what can't be paid for or has no tool; under way, it goes on below 10 energy", () => {
+  it("skips what can't be paid for or has no tool; under way, it goes on below 6 energy", () => {
     expect(jobsFor({ ...BUSY, items: bag({}) }).map((t) => t.id)).not.toContain("fill-barns");
     expect(jobsFor({ ...BUSY, tools: TOOLS.slice(0, 4) }).map((t) => t.id)).toEqual(["fill-barns", "fill-coops", "fill-dogs", "harvest", "take-smelters", "take-creameries", "water"]);
-    expect(jobsFor({ ...BUSY, energy: 1 }).map((t) => t.id)).toEqual(["fill-barns", "fill-coops", "fill-dogs", "collect-barns", "collect-coops", "harvest", "take-smelters", "take-creameries"]);
+    expect(jobsFor({ ...BUSY, energy: 1 }).map((t) => t.id)).toEqual(["fill-barns", "fill-coops", "fill-dogs", "harvest", "take-smelters", "take-creameries"]);
     expect(jobsFor({ ...BUSY, energy: 0 })).toEqual([]);
   });
 

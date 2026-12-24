@@ -61,8 +61,8 @@ and the mine has bosses ([mine-bosses.md](mine-bosses.md)). What a cast brings i
 
 ## Tools
 
-- **GATHER-8** The Fishing pole, Pickaxe and Axe each come in the ten tiers (SKILL-10), each with its own energy per go,
-  `balance.gathering.energyPerGo`. A go uses the one the player has in use for that activity
+- **GATHER-8** The Fishing pole, Pickaxe and Axe each come in the ten tiers (SKILL-10), and a go costs the tier's energy
+  (SKILL-16). A go uses the one the player has in use for that activity
   (SKILL-13); the page never sends it.
 - **GATHER-9** Every find is 1 of its item, whatever the tool. Better tiers cost less energy and find something more
   often (SKILL-10).

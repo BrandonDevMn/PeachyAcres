@@ -93,8 +93,14 @@ describe("TOWN-2, TOWN-5: what they sell", () => {
 });
 
 describe("TOWN-2: Petunia's prices", () => {
-  it("she buys the five crops for 40 each, nothing else", () => {
-    expect(MERCHANTS.petunia).toEqual({ strawberry: 40, peach: 40, pumpkin: 40, "coffee-beans": 40, thistle: 40 });
+  it("CREAM-3: Mayonnaise and Cheese pay 15 more than what goes in them", () => {
+    const { milk, egg, mayonnaise, cheese } = MERCHANTS.daisy as Record<string, number>;
+    expect(mayonnaise! - milk! - egg!).toBe(15);
+    expect(cheese! - milk! - MERCHANTS.petunia!.thistle!).toBe(15);
+  });
+
+  it("she buys the five crops for 80 each, nothing else", () => {
+    expect(MERCHANTS.petunia).toEqual({ strawberry: 80, peach: 80, pumpkin: 80, "coffee-beans": 80, thistle: 80 });
     expect(priceAt("petunia", "strawberry-seeds")).toBeNull();
     expect(priceAt("petunia", "trout")).toBeNull();
   });

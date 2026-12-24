@@ -185,13 +185,13 @@ describe("INV-6, INV-7, INV-14: the card", () => {
   });
 
   it("compares a tool with the one in use, in words, and not with one just like it", async () => {
-    const inUse: OwnedTool = { itemId: "gold-pickaxe", id: "p", usesLeft: 9, count: 1, inUse: true };
+    const inUse: OwnedTool = { itemId: "diamond-pickaxe", id: "p", usesLeft: 9, count: 1, inUse: true };
     const { unmount } = render(<ItemCard item={{ itemId: "iron-pickaxe", quantity: 1 }} inUse={inUse} onClosed={() => {}} />);
     await userEvent.click(screen.getByRole("tab", { name: "Compare" }));
-    const rows = within(screen.getByRole("list", { name: "Next to your Gold Pickaxe" })).getAllByRole("listitem");
-    expect(rows.map((r) => r.textContent)).toEqual(["Energy6 → 7 worse", "Chance+20% → +15% worse", "Uses when new300 → 250 worse"]);
+    const rows = within(screen.getByRole("list", { name: "Next to your Diamond Pickaxe" })).getAllByRole("listitem");
+    expect(rows.map((r) => r.textContent)).toEqual(["Energy4 → 5 worse", "Chance+25% → +15% worse", "Uses when new350 → 250 worse"]);
     unmount();
-    render(<ItemCard item={{ itemId: "gold-pickaxe", quantity: 1 }} inUse={inUse} onClosed={() => {}} />);
+    render(<ItemCard item={{ itemId: "diamond-pickaxe", quantity: 1 }} inUse={inUse} onClosed={() => {}} />);
     expect(screen.queryByRole("tab", { name: "Compare" })).not.toBeInTheDocument();
   });
 });

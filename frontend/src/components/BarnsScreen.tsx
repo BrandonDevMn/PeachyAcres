@@ -13,7 +13,7 @@ import { withEnergy } from "../energy";
 import { animalIcon, barnIcon, coopIcon, itemIcon, menuIcon } from "../icons";
 import { known, remember } from "../known";
 import MenuItemRow from "./MenuItemRow";
-import { inUse, ownsAny, useMyTools } from "../myTools";
+import { energyFor, inUse, ownsAny, useMyTools } from "../myTools";
 import ToolCard from "./ToolCard";
 import NameField, { typedNameError } from "./NameField";
 import Sheet from "./Sheet";
@@ -107,7 +107,7 @@ export const BARNS: BuildingKind = {
   doneWord: "Milked today",
   readyWord: "Fed · ready to milk",
   collectAll: "Milk all",
-  collectOne: `Milk (${A.collectEnergy} energy)`,
+  collectOne: "Milk",
   productIcon: itemIcon("milk"),
   productName: "Milk",
   gotOne: "Fresh milk!",
@@ -142,7 +142,7 @@ export const COOPS: BuildingKind = {
   doneWord: "Gathered today",
   readyWord: "Fed · ready to gather",
   collectAll: "Gather all",
-  collectOne: `Gather (${A.collectEnergy} energy)`,
+  collectOne: "Gather",
   productIcon: itemIcon("egg"),
   productName: "Egg",
   gotOne: "An egg!",
@@ -208,6 +208,7 @@ export function BuildingScreen({
   onOffline,
   onToast,
   energy,
+  items,
   chance,
   reload = 0,
 }: {
@@ -219,6 +220,8 @@ export function BuildingScreen({
   onToast?: (toast: Toast) => void;
   /** Energy now (DS-20). */
   energy?: number;
+  /** The Bag, for the Milk pail in use until the server has sent the tools. */
+  items?: InventoryItem[] | null;
   /** The Ranching chance in percent, when the page knows it (ANIMAL-13). */
   chance?: number;
   /** Changes when a farm-wide action changed the building: read it again in place. */
@@ -237,6 +240,7 @@ export function BuildingScreen({
     kind.read().then((l) => { setList(l); setFresh(true); }).catch(onOffline);
   }, [kind, onOffline, reload]);
   const locked = busy || !fresh;
+  const collectCost = energyFor("milk-pail", useMyTools(items)); // SKILL-16
 
   const view = list?.find((b) => b.n === n);
   if (!list || !view) {
@@ -365,7 +369,7 @@ export function BuildingScreen({
               <button
                 type="button"
                 disabled={locked || open.done}
-                onClick={withEnergy(energy, A.collectEnergy, () =>
+                onClick={withEnergy(energy, collectCost, () =>
                   run(
                     () => kind.collect(open.id),
                     (a) => {
@@ -376,7 +380,7 @@ export function BuildingScreen({
                 )}
                 className={primary}
               >
-                {open.done ? kind.doneWord : kind.collectOne}
+                {open.done ? kind.doneWord : `${kind.collectOne} (${collectCost} energy)`}
               </button>
               <NameField
                 id="animal-name"
@@ -489,15 +493,16 @@ export function ConsolidatedBuildingsScreen({ kind, stats, items, chance, onStat
   const energy = stats?.energy.current ?? 0;
   const feed = items?.find((i) => i.itemId === "feed")?.quantity ?? 0;
   const pail = inUse("milk-pail", tools);
+  const collectCost = energyFor("milk-pail", tools); // SKILL-16
   // ANIMALUI-2: each does as many as the player can pay for, and says so before the tap.
-  const canCollect = Math.min(toCollect, pail?.usesLeft ?? 0, Math.floor(energy / A.collectEnergy));
+  const canCollect = Math.min(toCollect, pail?.usesLeft ?? 0, Math.floor(energy / collectCost));
   const canFill = Math.min(emptyTroughs, Math.floor(feed / A.troughFeed), Math.floor(energy / A.fillEnergy));
   const of = (n: number, all: number) => (n < all ? `${n} of ${all}` : `${n}`);
   const collectLabel =
     toCollect === 0 ? `${kind.collectAll} · Nothing ready`
     : !pail ? `${kind.collectAll} · ${ownsAny("milk-pail", tools) ? "Pick a milk pail" : "Need milk pail"}`
-    : canCollect === 0 ? `${kind.collectAll} · Need ${A.collectEnergy - energy} more energy`
-    : `${kind.collectAll} · ${of(canCollect, toCollect)} ${kind.animalPlural} · ${canCollect * A.collectEnergy} energy`;
+    : canCollect === 0 ? `${kind.collectAll} · Need ${collectCost - energy} more energy`
+    : `${kind.collectAll} · ${of(canCollect, toCollect)} ${kind.animalPlural} · ${canCollect * collectCost} energy`;
   const fillLabel =
     emptyTroughs === 0 ? "Fill all troughs · Already full"
     : feed < A.troughFeed ? `Fill all troughs · Need ${A.troughFeed - feed} more Feed`
@@ -516,12 +521,12 @@ export function ConsolidatedBuildingsScreen({ kind, stats, items, chance, onStat
 
   return <div className="flex flex-col gap-4">
     <div aria-label={`Farm-wide ${kind.plural} actions`} className="grid grid-cols-2 gap-2">
-      <button type="button" disabled={busy || !fresh || toCollect === 0 || !pail} onClick={withEnergy(energy, A.collectEnergy, () => run("collect"))} className={`${actionPrimary} min-h-14 py-2`}>{collectLabel}</button>
+      <button type="button" disabled={busy || !fresh || toCollect === 0 || !pail} onClick={withEnergy(energy, collectCost, () => run("collect"))} className={`${actionPrimary} min-h-14 py-2`}>{collectLabel}</button>
       <button type="button" disabled={busy || !fresh || emptyTroughs === 0 || feed < A.troughFeed} onClick={withEnergy(energy, A.fillEnergy, () => run("fill"))} className={`${actionPrimary} min-h-14 py-2`}>{fillLabel}</button>
     </div>
     {message && <p role="status" className="text-center font-semibold text-peach-600">{message}</p>}
     <ToolCard kind="milk-pail" items={items} noTool="You need a milk pail. Daisy gives your first one free." onOffline={onOffline} />
-    {list.length === 0 ? <p className="text-center text-stone-600">{kind.none}</p> : list.map((b) => <section key={b.n} aria-labelledby={`${kind.Single}-${b.n}`} className="rounded-2xl bg-peach-100/40 p-3"><h2 id={`${kind.Single}-${b.n}`} className="mb-3 font-rounded text-lg font-bold">{kind.Single} {b.n}</h2><BuildingScreen reload={revision} kind={kind} n={b.n} energy={stats?.energy.current} chance={chance} onStats={onStats} onItems={onItems} onOffline={onOffline} onToast={onToast} /></section>)}
+    {list.length === 0 ? <p className="text-center text-stone-600">{kind.none}</p> : list.map((b) => <section key={b.n} aria-labelledby={`${kind.Single}-${b.n}`} className="rounded-2xl bg-peach-100/40 p-3"><h2 id={`${kind.Single}-${b.n}`} className="mb-3 font-rounded text-lg font-bold">{kind.Single} {b.n}</h2><BuildingScreen reload={revision} kind={kind} n={b.n} items={items} energy={stats?.energy.current} chance={chance} onStats={onStats} onItems={onItems} onOffline={onOffline} onToast={onToast} /></section>)}
     <button type="button" onClick={onWalter} className={actionSecondary}>Add {kind.Single}</button>
   </div>;
 }

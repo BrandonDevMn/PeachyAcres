@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-24 (after change 160). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-24 (after change 163). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -191,12 +191,19 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   dogs for hearts, hens for diamonds, pigs for clubs and cows for spades. Solitaire's felt has no frame (SOLI-3), a tap counts while a wrong drop slides back
   (SOLI-20), and a fishing catch has the cards' peach back (FISHUI-2). The user's 21 pictures are in. No API or migration change. The dogs' clothes are navy
   and the cows' red, from before the user swapped them; new art for those six was offered, and for the New game, Solitaire and Blackjack icons.
+- Changes 161 to 163 shipped together, from the user's list: a fish card turns itself over, any rarity, Auto or not (FISHUI-3, FISHUI-4); fish are Common
+  50.26%, Uncommon 35% and Rare 13%, the top three as before (FISH-3); one energy table for all six tools, 6 down to 2, dogs included (SKILL-16), and Todos
+  says Sleep below 6. Crops sell for 80 (Claude's suggestion, the user's yes), so Cheese is 115: Claude kept the rule that it pays 15 more than what goes in,
+  and told the user after. Bosses didn't change: 57 to 61 wins in 100 by simulation. Auto's arrows point the way they turn. No API or migration change.
+  Talked about and dropped: a Necronium pole as the only one at 100%.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
+- **From changes 161 to 163**: screenshots of a catch turned over, and of Todos. On the phone only: Auto's arrows turn the way they point, and cards turning
+  over by themselves feels right (0.7 seconds face down, 3 seconds for Epic and up with Auto). Ask how watering at 6 to 2 a crop feels, and eggs, which sell for 10.
 - **From change 160**, on the iPhone 16e: screenshots of Solitaire some moves in and of a catch face down. On the phone only: dragging the wider cards feels good
   (SOLI-16), a deck tap right after a quick flick of a card counts, and the catch turns over smoothly (FISHUI-8).
 - **From change 158**: a screenshot of a Solitaire win with a connection, and one in Offline mode.
@@ -251,7 +258,7 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   a go with Wooden tools and the climb to each new ore feel.
 - **Later, the user's** (2026-12-23): minions and bosses for delving; the mine bosses' items as crafting materials; more to find in the woods, whose later stages only get harder for now; the collection page for fish; the 12 seasonal finds.
 - **From changes 116 and 117** (2026-12-23): a screenshot of a solitaire Hint. On the phone only: the cards going up by themselves
-  look smooth. Todos says Sleep below 10 energy (`balance.todos.sleepBelow`), a Wooden go's cost, though better tools cost less: ask if it should drop.
+  look smooth.
 - **From changes 110 to 115** (2026-12-23): screenshots of the Town section (do two-line labels fit?), a pond with Auto
   on, the Sleep page after a night, and the Updater. On the phone only: Auto's pace feels right; the Updater finds the
   next release and starts the game again on it.

@@ -5,11 +5,11 @@ import { balance } from "@shared/balance";
 import type { AdventureResponse, Dog, DogCoat, DogsResponse, KennelView, PlayerStats } from "@shared/types";
 import { useEffect, useState } from "react";
 import { buyDog, fillKennelTrough, getDogs, getInventory, nameDog, sendAllDogs, sendDog } from "../api";
-import { ADVENTURE_ENERGY, COAT_NAME, DOGS_SAY, DOG_PRICE, dogPicture, fill, sleepingPicture } from "../dogs";
+import { COAT_NAME, DOGS_SAY, DOG_PRICE, dogPicture, fill, sleepingPicture } from "../dogs";
 import { withEnergy } from "../energy";
 import { dogBedIcon, dogIcon, itemIcon } from "../icons";
 import { known, remember } from "../known";
-import { inUse, ownsAny, useMyTools } from "../myTools";
+import { energyFor, inUse, ownsAny, useMyTools } from "../myTools";
 import ToolCard from "./ToolCard";
 import NameField, { typedNameError } from "./NameField";
 import ConfirmDialog from "./ConfirmDialog";
@@ -182,9 +182,10 @@ export function DogsScreen({
   const noPail = ownsAny("milk-pail", tools) === false;
   const pail = inUse("milk-pail", tools);
   const unpicked = tools !== null && !noPail && !pail;
+  const sendCost = energyFor("milk-pail", tools);
   // DOG-5: as many as energy and the pail in use cover, kennel 1 first.
-  const going = waiting.slice(0, Math.min(pail?.usesLeft ?? (tools ? 0 : waiting.length), Math.floor(energy / ADVENTURE_ENERGY)));
-  const allCost = going.length * ADVENTURE_ENERGY;
+  const going = waiting.slice(0, Math.min(pail?.usesLeft ?? (tools ? 0 : waiting.length), Math.floor(energy / sendCost)));
+  const allCost = going.length * sendCost;
   const open = all.find((d) => d.id === openId) ?? null;
   // DOGUI-10: as many troughs as the Feed and energy cover, like barns (ANIMALUI-4), but only where
   // a dog lives (DOG-9).
@@ -260,8 +261,8 @@ export function DogsScreen({
 
   return (
     <div className="flex flex-col gap-3">
-      <button type="button" disabled={locked || waiting.length === 0 || noPail || unpicked} onClick={withEnergy(energy, ADVENTURE_ENERGY, () => send(sendAllDogs))} className={primary}>
-        {waiting.length === 0 && all.length > 0 ? "Send all · Everyone's been out today" : noPail ? "Send all · Need milk pail" : unpicked ? "Send all · Pick a milk pail" : waiting.length > 0 && going.length === 0 ? `Send all · Need ${ADVENTURE_ENERGY - energy} more energy` : `Send all · ${going.length < waiting.length ? `${going.length} of ` : ""}${waiting.length} dogs · ${allCost} energy`}
+      <button type="button" disabled={locked || waiting.length === 0 || noPail || unpicked} onClick={withEnergy(energy, sendCost, () => send(sendAllDogs))} className={primary}>
+        {waiting.length === 0 && all.length > 0 ? "Send all · Everyone's been out today" : noPail ? "Send all · Need milk pail" : unpicked ? "Send all · Pick a milk pail" : waiting.length > 0 && going.length === 0 ? `Send all · Need ${sendCost - energy} more energy` : `Send all · ${going.length < waiting.length ? `${going.length} of ` : ""}${waiting.length} dogs · ${allCost} energy`}
       </button>
       <button type="button" disabled={locked || empty.length === 0 || feed < FILL_FEED} onClick={withEnergy(energy, FILL_ENERGY, () => fillTroughs(empty.slice(0, canFill)))} className={primary}>{fillLabel}</button>
       {lines.length > 0 && (
@@ -355,13 +356,13 @@ export function DogsScreen({
               <button
                 type="button"
                 disabled={locked || open.wentToday || noPail || unpicked}
-                onClick={withEnergy(energy, ADVENTURE_ENERGY, () => {
+                onClick={withEnergy(energy, sendCost, () => {
                   close();
                   void send(() => sendDog(open.id));
                 })}
                 className={primary}
               >
-                {open.wentToday ? fill(DOGS_SAY.alreadyWent, open.name) : `Go on an adventure (${ADVENTURE_ENERGY} energy)`}
+                {open.wentToday ? fill(DOGS_SAY.alreadyWent, open.name) : `Go on an adventure (${sendCost} energy)`}
               </button>
               <NameField
                 id="dog-name"

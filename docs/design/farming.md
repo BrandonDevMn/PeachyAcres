@@ -56,8 +56,7 @@ it once it has had enough watered days. In Winter nothing new can be planted.
   slot by hand. A field that changed since it was read refuses with `field_changed`.
   *Why:* one request per slot took about 6 seconds for 10 crops on the phone, and a lost
   connection left the job half done.
-- **FARM-11** Watering one crop costs `balance.farming.waterEnergy` for the tier of the Watering can
-  in use.
+- **FARM-11** Watering one crop costs the energy of the Watering can in use (SKILL-16).
 
 ## Ideas / not now
 

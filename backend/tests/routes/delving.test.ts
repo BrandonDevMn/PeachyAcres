@@ -108,11 +108,11 @@ describe("DELVE-5: going back", () => {
 describe("DELVE-6, COMBAT-3: starting", () => {
   it("needs the energy to start and for one Attack", async () => {
     const p = await delver(cave(0));
-    await env.DB.prepare("update characters set energy = 10 where farm_id = ?").bind(p.farmId).run();
+    await env.DB.prepare("update characters set energy = 6 where farm_id = ?").bind(p.farmId).run();
     const res = await p.delve();
     expect(res.status).toBe(409);
-    expect(await res.json()).toEqual({ error: { code: "too_tired", message: "Too tired to delve. You need 11 energy." } });
-    expect(await p.stats()).toEqual({ energy: 10, health: 10 });
+    expect(await res.json()).toEqual({ error: { code: "too_tired", message: "Too tired to delve. You need 7 energy." } });
+    expect(await p.stats()).toEqual({ energy: 6, health: 10 });
   });
 
   it("needs a Sword in use and a character", async () => {

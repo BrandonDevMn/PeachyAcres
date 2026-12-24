@@ -175,7 +175,7 @@ describe("ANIMAL-9: a barn with cows", () => {
       },
     });
     await userEvent.click(within(await screen.findByRole("list", { name: "Stalls" })).getByRole("button", { name: /Bessie/ }));
-    await userEvent.click(within(screen.getByRole("dialog", { name: "Bessie" })).getByRole("button", { name: "Milk (1 energy)" }));
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Bessie" })).getByRole("button", { name: "Milk (6 energy)" }));
     expect(await screen.findByText("No milk this time.")).toBeInTheDocument();
     expect(p.posts.at(-1)).toEqual({ url: "/api/v1/me/cows/milkings", body: { cowId: "c1" } });
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -233,7 +233,7 @@ describe("ANIMAL-9: a barn with cows", () => {
     await userEvent.type(box, " Two");
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save name" }));
     expect(await within(screen.getByRole("dialog")).findByRole("alert")).toHaveTextContent("Please pick a different name");
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Milk (1 energy)" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Milk (6 energy)" }));
     await waitFor(() => expect(p.onOffline).toHaveBeenCalled());
   });
 
@@ -285,7 +285,7 @@ describe("ANIMALUI-2, ANIMALUI-3, ANIMALUI-4, ANIMALUI-13: the farm-wide buttons
   const cows = (n: number, from = 0) => Array.from({ length: n }, (_, i) => cow(`c${from + i}`, `Cow ${from + i}`, { fed: true }));
   const energy = (current: number) => ({ ...STATS, energy: { current, max: 100 } });
 
-  /** Two barns of cows behind a server that milks as far as energy goes, like the real one. */
+  /** Two barns of cows behind a server that milks as far as energy goes, 5 a cow with an Iron pail, like the real one. */
   function farm({ have = 100, feed = 5, pail = true } = {}) {
     let left = have;
     let feeds = feed;
@@ -301,8 +301,8 @@ describe("ANIMALUI-2, ANIMALUI-3, ANIMALUI-4, ANIMALUI-13: the farm-wide buttons
         b.trough = 1; feeds -= 1; left -= 1;
         return Response.json({ barns, nextCost: COST, stats: energy(left), items: items() });
       }
-      const milked = b.stalls.filter((s) => s && !s.milkedToday).slice(0, left).map((s) => { s!.milkedToday = true; return { cowId: s!.id, milk: true }; });
-      left -= milked.length;
+      const milked = b.stalls.filter((s) => s && !s.milkedToday).slice(0, Math.floor(left / 5)).map((s) => { s!.milkedToday = true; return { cowId: s!.id, milk: true }; });
+      left -= milked.length * 5;
       return Response.json({ barns, nextCost: COST, stats: energy(left), items: items(), milked });
     }));
     const props = { onStats: vi.fn(), onItems: vi.fn(), onOffline: vi.fn(), onToast: vi.fn(), onWalter: vi.fn() };
@@ -318,26 +318,26 @@ describe("ANIMALUI-2, ANIMALUI-3, ANIMALUI-4, ANIMALUI-13: the farm-wide buttons
 
   it("enough for everyone: every barn", async () => {
     const f = farm();
-    await press("Milk all · 8 cows · 8 energy");
+    await press("Milk all · 8 cows · 40 energy");
     expect(await screen.findByText("8 milks collected.")).toBeInTheDocument();
     expect(f.posts.map((p) => p.body.barn)).toEqual([1, 2]);
   });
 
-  it("6 energy for 8 cows: 6 of them, Barn 1 first", async () => {
-    const f = farm({ have: 6 });
-    await press("Milk all · 6 of 8 cows · 6 energy");
+  it("31 energy for 8 cows, 5 each: 6 of them, Barn 1 first", async () => {
+    const f = farm({ have: 31 });
+    await press("Milk all · 6 of 8 cows · 30 energy");
     expect(await screen.findByText("6 milks collected.")).toBeInTheDocument();
-    expect(f.onStats).toHaveBeenLastCalledWith(energy(0));
+    expect(f.onStats).toHaveBeenLastCalledWith(energy(1));
   });
 
-  it("3 energy stops after Barn 1; no energy or no pail says why", async () => {
-    const f = farm({ have: 3 });
-    await press("Milk all · 3 of 8 cows · 3 energy");
+  it("17 energy stops after Barn 1; no energy or no pail says why", async () => {
+    const f = farm({ have: 17 });
+    await press("Milk all · 3 of 8 cows · 15 energy");
     await screen.findByText("3 milks collected.");
     expect(f.posts).toHaveLength(1);
     cleanup();
     farm({ have: 0 });
-    await asksForEnergy(await screen.findByRole("button", { name: "Milk all · Need 1 more energy" }), 1);
+    await asksForEnergy(await screen.findByRole("button", { name: "Milk all · Need 5 more energy" }), 5);
     await asksForEnergy(screen.getByRole("button", { name: "Fill all troughs · Need 1 more energy" }), 1);
     await asksForEnergy(screen.getAllByRole("button", { name: "Fill" })[0]!, 1); // one barn's own
     cleanup();

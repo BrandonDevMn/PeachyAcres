@@ -97,7 +97,7 @@ describe("ANIMAL-6, ANIMAL-7, ANIMAL-8: feeding and eggs", () => {
   });
 
   it("an unfed chicken never lays; Gather all as far as energy goes; needs the pail; Daisy buys eggs", async () => {
-    const { cookie, farmId } = await farmer({ items: { "milk-pail": 1 }, energy: 2 });
+    const { cookie, farmId } = await farmer({ items: { "milk-pail": 1 }, energy: 13 });
     const a = await hen(farmId, 1, 1, "Peep");
     const b = await hen(farmId, 1, 2, "Pip", 3);
     await hen(farmId, 1, 3, "Pippa");
