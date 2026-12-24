@@ -56,7 +56,7 @@ actions when the page has them, the page's complete content, and an add or buy c
   check when watered; gold star and soft gold ring when ripe. In Winter, empty slots show frosted
   soil and a snowflake. Growing slots show “{watered}/{days}”.
 - **FARMUI-13** Tapping an individual slot keeps the existing action sheet:
-  - empty: “What do you want to plant?”, with every crop of the season, its seeds, the energy and how many you have; a
+  - empty: “What do you want to plant?” (INV-9), with every crop of the season, its seeds, the energy and how many you have; a
     tap plants it, one with no seeds is off, and a link to Petunia shows; in Winter it says “Nothing new
     can be planted until Spring.” and links to fishing and mining;
   - growing: crop progress and Water, or “Watered today. Come back tomorrow.”;

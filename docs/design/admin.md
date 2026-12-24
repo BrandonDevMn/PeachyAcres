@@ -26,7 +26,8 @@ part of the game.
   - Summary: names and pictures, level and the way to the next, day, energy, health, joined, last
     played; right now: a battle (enemy, its health and theirs), an open Blackjack hand (both
     totals), unread letters;
-  - Bag: add or remove any item, or a medal by colour and tier, 1 to `MAX_ADMIN_CHANGE` at a time;
+  - Bag: the player's inventory ([ux/inventory.md](../ux/inventory.md)): an item's panel has how many, Add and Remove, and "Add an item"
+    opens every item in the game. Any item, or a medal by colour and tier, 1 to `MAX_ADMIN_CHANGE` at a time;
     removing more than they have removes what's there, never below 0. A tool added is new; the most worn go first. Removals ask first ("Remove 5
     Trout from SunnyPeach42?"); adds don't;
   - Skills: each skill's level, XP into the level and chance;

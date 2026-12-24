@@ -5,13 +5,15 @@ import { useState } from "react";
 import { eatItem } from "../api";
 import { itemIcon, menuIcon } from "../icons";
 import { gainText } from "../itemInfo";
-import Sheet, { sheetBody, sheetList } from "./Sheet";
+import Inventory from "./Inventory";
+import Sheet, { sheetBody } from "./Sheet";
 import type { Toast } from "./Toasts";
 
 // "Out of energy", docs/ux/design-system.md DS-20: one pop-up for every button that costs more energy than there is.
 // App shows it when OUT_OF_ENERGY_EVENT (api.ts) says so.
 
-const primary = "min-h-11 min-w-11 rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
+/** COOK-7. */
+const verb = (i: InventoryItem) => (isDrink(i.itemId) ? "Drink" : "Eat");
 
 export default function OutOfEnergy({
   need,
@@ -68,22 +70,14 @@ export default function OutOfEnergy({
             {need === undefined ? "You don't have enough energy for that." : `That takes ${need} energy, and you have ${stats?.energy.current ?? 0}.`} {meals.length > 0 ? "Eat something, or sleep to fill it up." : "Sleep to fill it up."}
           </p>
           {meals.length > 0 && (
-            <ul aria-label="Food in your Bag" className={`${sheetList} text-left`}>
-              {meals.map((i) => (
-                <li key={i.itemId} className="flex shrink-0 items-center gap-3 rounded-2xl bg-peach-100/60 p-2">
-                  <img src={itemIcon(i.itemId)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl bg-peach-100" />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold leading-tight">
-                      {itemName(i.itemId)} ×{i.quantity}
-                    </p>
-                    <p className="text-sm text-bark/70">{gainText(foodInfo(i.itemId)!)}</p>
-                  </div>
-                  <button type="button" disabled={busy} aria-label={`${isDrink(i.itemId) ? "Drink" : "Eat"} ${itemName(i.itemId)}`} onClick={() => void eat(i.itemId as ItemId, close)} className={primary}>
-                    {isDrink(i.itemId) ? "Drink" : "Eat"}
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <Inventory
+              label="Food in your Bag"
+              view="list"
+              busy={busy}
+              items={meals}
+              onPick={(i) => void eat(i.itemId as ItemId, close)}
+              words={(i) => ({ verb: verb(i), label: `${verb(i)} ${itemName(i.itemId)}` })}
+            />
           )}
           {refusal && (
             <p role="status" className="text-sm font-semibold">

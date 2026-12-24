@@ -12,10 +12,10 @@ Rule prefix: `AQUAUI` · Code: `frontend/src/components/AquariumScreen.tsx`, `sr
   *Why buttons and not the fish:* nobody has to catch a moving fish with a finger (the user's choice, 2026-12-23).
 - **AQUAUI-3** Each fish in the tank swims on its own, with its item picture: across at its own speed and depth, with a
   gentle bob, turning to face the way it goes, and never leaving the water: above the sand, inside the glass. Where they swim is only on the phone.
-- **AQUAUI-4** "Add fish" opens a pop-up of the fish in the Bag, with how many of each. A tap adds one, and it swims in
+- **AQUAUI-4** "Add fish" opens a pop-up of the fish in the Bag (INV-9), with how many of each. A tap adds one, and it swims in
   from the side. It's off when the tank is full or the Bag has none, and the count says why ("10 of 10 fish · The tank is
   full", "0 of 10 fish · No fish in your Bag"), so the tank never moves to make room for it.
-- **AQUAUI-5** "Remove fish" opens a pop-up of the fish in the tank, with how many of each. A tap puts one back in the
+- **AQUAUI-5** "Remove fish" opens the same of the fish in the tank. A tap puts one back in the
   Bag. It's off when the tank is empty, which the tank says.
 - **AQUAUI-6** With Reduce Motion on, the fish stay still, spread around the tank (DS-12).
 - **AQUAUI-7** (device) Ten fish swim smoothly, with the bubbles, on the page and full screen.

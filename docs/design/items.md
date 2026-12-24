@@ -2,7 +2,7 @@
 
 Rule prefix: `ITEM` · Code: `backend/src/shared/items.ts` (the list), `game/inventory.ts`,
 `routes/inventory.ts`, `frontend/src/itemInfo.ts` (categories, where things come from, who buys
-them) · Screens: [ux/bag-and-you.md](../ux/bag-and-you.md)
+them) · Screens: [ux/inventory.md](../ux/inventory.md), [ux/bag-and-you.md](../ux/bag-and-you.md)
 
 Everything a player carries is a stack of one item in their backpack, Peachies included. The server
 owns every amount; the page only shows them. Each system's doc says how its items are found, made,
@@ -28,6 +28,10 @@ bought and sold.
 - **ITEM-6** Money is called Peachies, "1 Peachy" for one (`shared/money.ts`). "Gold" is only a metal: Gold Ore,
   Gold Ingots, Gold tools and Gold medals. Its id is `gold`, and error codes such as `not_enough_gold` keep that word.
   *Why the id differs:* every player's money is saved under it, and installed pages read it (BE-7).
+- **ITEM-7** Throwing away: anything no shop buys, except Peachies and medals (`shared/discards.ts`), any number up to what there is (409
+  `not_enough`). A tool goes one at a time, by its own id (SKILL-11), and if it was in use, nothing is. Nothing is given back. Not in a
+  battle (409 `in_battle`). `POST /api/v1/me/inventory/discards`.
+  *Why only what nobody buys:* everything else can be sold. *Why tools too:* nobody buys them (the user's choice, 2026-12-24).
 
 ## Ideas / not now
 

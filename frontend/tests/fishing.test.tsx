@@ -256,7 +256,7 @@ describe("ITEM-1: the trout in the inventory", () => {
     await openPlace("Todos");
     await openPlace("Bag");
     const tiles = await screen.findAllByRole("listitem");
-    expect(tiles.map((t) => t.textContent)).toEqual([
+    expect(tiles.map((t) => t.querySelector("button")!.getAttribute("aria-label"))).toEqual([
       expect.stringContaining("Fishing pole"),
       expect.stringContaining("Trout"),
       expect.stringContaining("Bloom Bass"),

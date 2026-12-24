@@ -12,7 +12,7 @@ import ActivityScreen from "../src/components/ActivityScreen";
 import { BARNS, ConsolidatedBuildingsScreen } from "../src/components/BarnsScreen";
 import BattleScreen from "../src/components/BattleScreen";
 import { DogsScreen } from "../src/components/DogScreens";
-import InventoryGrid from "../src/components/InventoryGrid";
+import BagScreen from "../src/components/BagScreen";
 import PlotsScreen from "../src/components/PlotsScreen";
 import { fakeKennels } from "./helpers/fakeKennels";
 import { asksForEnergy } from "./helpers/energy";
@@ -187,9 +187,10 @@ describe("BATTLEUI-3, ACT-10: Swords in a battle", () => {
 describe("BAG-4: a tool in the Bag", () => {
   it("one tile with the count, and each one's uses in its sheet", async () => {
     server([tool("diamond-pickaxe", 8), tool("diamond-pickaxe", 120, { inUse: true }), tool("diamond-pickaxe", 350, { id: null })]);
-    render(<InventoryGrid onOffline={() => {}} />);
+    render(<BagScreen onOffline={() => {}} />);
     await userEvent.click(await card(/^Diamond Pickaxe, 3/));
-    expect(within(screen.getByRole("list", { name: "Each one" })).getAllByRole("listitem").map((r) => r.textContent)).toEqual(["8 of 350 uses left", "120 of 350 uses leftIn use", "350 of 350 uses left"]);
+    await userEvent.click(screen.getByRole("button", { name: "See each one" }));
+    expect(within(screen.getByRole("list", { name: "Each one" })).getAllByRole("listitem").map((r) => r.firstChild!.textContent)).toEqual(["8 of 350 uses left", "120 of 350 uses leftIn use", "350 of 350 uses left"]);
   });
 });
 

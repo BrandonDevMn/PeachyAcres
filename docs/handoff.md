@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-24 (after change 147). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-24 (after change 148). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -161,12 +161,18 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   page). No stages, one fish a catch, six rarities with fixed odds, and a glowing card to turn over; Auto waits on Epic and up. The user chose
   every number; the fish names and rarity colors are Claude's. The user's 11 pictures are in. No more Trout jobs or Trout weeks (NEWS-2, COMM-1), and
   Cooked Fish takes any Common fish (COOK-2). Fishing stages already climbed just went.
+- Change 148 shipped: one inventory for the Bag, the guild chest, a member's Bag, Admin and every pop-up that picks an item (INV), from the
+  user's pack and mockup: 5 across, chips with pictures, search, sort, a list, a panel above the bar and a card with everything about an
+  item. Using a tool from the Bag (BAG-4) and throwing away what nobody buys (ITEM-7, BAG-9). No migration. The user said no to a size limit, stars, a
+  new-item dot, total worth and changing the shops' Sell tabs. The sort and view kept for all places at once is Claude's pick.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
+- **From change 148**: screenshots of the Bag with an item tapped, a tool's ••• card, and the guild chest. On the phone only: the search box
+  and the number box stay in view with the keyboard up, on a page and in a pop-up (INV-13), and the sort's own iPhone menu looks right.
 - **From change 147**: screenshots of a catch before and after the tap, and of Cooked Fish with two kinds of Common fish. On the phone only: the card pops up,
   glows and turns over smoothly (FISHUI-8). Ask how the odds feel: a new farmer averages an Epic every 12 days, a Legendary every 91 and a
   Mythic every 455.

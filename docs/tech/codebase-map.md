@@ -44,6 +44,8 @@ docs/art/                the artist brief, sheets and reference pictures
   `frontend/src/api.ts`, a page in `menus.ts` (with a parent if it's a deep page) + `App.tsx`
   (and a tile in `launcherSections()` if the launcher opens it), and tests on both sides
   named after the system (`design/fishing.md` → `fishing.test.ts(x)`) that cite rule IDs.
+- **Showing or picking items** is always `Inventory.tsx` ([inventory.md](../ux/inventory.md)): give it the items, and `onPick` in a pop-up
+  or `panel` and `card` on a page. A new fact about items goes in `src/inventory.ts` and `ItemCard.tsx`.
 - **Money and items move in one D1 batch** with a condition on every statement, and later
   statements check a **mark** (a random token the first statement wrote) so two taps at once can
   never charge twice. Examples: `routes/field.ts` (plots), `routes/barns.ts` (buildings, animals),

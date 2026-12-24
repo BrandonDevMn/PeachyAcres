@@ -31,7 +31,7 @@ One screen for every gathering place: its banner, the stage and skill bars, the 
   message stays, dimmed, during the next go. The chance card marks what was found in orchard green, "got {n}", until the next
   go. VoiceOver hears every find by name.
 - **ACT-5** "Currently using": the picture and name of the tool in use, "142 of 200 uses left" and a bar
-  (terracotta for the last fifth). Tapping it opens "Your tools" (DS-10): every tool of that kind you
+  (terracotta for the last fifth). Tapping it opens "Your tools" (DS-10, `ToolRows.tsx`): every tool of that kind you
   own, best tier first, each with its uses left, new ones of a tier together ("×2"), and the one in use
   marked. Tapping one puts it in use (SKILL-13) and closes the popup. What you carry is read aloud:
   "In your bag: {n} fish" / "{n} stone, ores and jewels" / "{n} wood and finds".

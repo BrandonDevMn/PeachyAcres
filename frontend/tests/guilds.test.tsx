@@ -177,9 +177,11 @@ describe("GUILDUI-3 GUILDUI-4 GUILDUI-5: a guild's page", () => {
     const p = show(MEMBER, { "POST /me/guilds/chest": () => Response.json({ guild: { ...MEMBER, chest: [] }, items: [{ itemId: "gold", quantity: 1540 }] }) });
     await screen.findByRole("button", { name: "Iron Axe, 2" });
     await userEvent.click(screen.getByRole("button", { name: "Peachies, 1500" }));
-    const sheet = screen.getByRole("dialog", { name: "Peachies ×1,500" });
+    const sheet = screen.getByTestId("item-panel");
+    expect(within(sheet).getByRole("heading", { name: "Peachies ×1,500" })).toBeInTheDocument();
     await userEvent.clear(within(sheet).getByLabelText("How many"));
-    expect(within(sheet).getByRole("button", { name: "1 to 1,500" })).toBeDisabled();
+    expect(within(sheet).getByRole("button", { name: "Take" })).toBeDisabled();
+    expect(within(sheet).getByText("1 to 1,500")).toBeInTheDocument();
     await userEvent.click(within(sheet).getByRole("button", { name: "All" }));
     await userEvent.click(within(sheet).getByRole("button", { name: "Take 1,500" }));
     expect(await screen.findByText("The chest is empty.")).toBeInTheDocument();
@@ -195,7 +197,8 @@ describe("GUILDUI-3 GUILDUI-4 GUILDUI-5: a guild's page", () => {
     ];
     const p = show({ ...MEMBER, chestTools } as typeof MEMBER, { "POST /me/guilds/chest": () => Response.json({ guild: { ...MEMBER, chestTools }, items: [] }) }, [{ itemId: "axe", quantity: 1 }, { itemId: "stone-axe", quantity: 2 }] as InventoryItem[]);
     await userEvent.click(await screen.findByRole("button", { name: "Iron Axe, 2" }));
-    const which = screen.getByRole("dialog", { name: "Take out which Iron Axe?" });
+    await userEvent.click(screen.getByRole("button", { name: "Take which one?" }));
+    const which = screen.getByRole("list", { name: "Which one" });
     expect(within(which).getAllByRole("listitem").map((r) => r.textContent)).toEqual(["40 of 250 uses left", "250 of 250 uses left"]);
     await userEvent.click(within(which).getByRole("button", { name: "40 of 250 uses left" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -203,12 +206,20 @@ describe("GUILDUI-3 GUILDUI-4 GUILDUI-5: a guild's page", () => {
     const bag = screen.getByRole("dialog", { name: "From your Bag" });
     expect(within(bag).queryByRole("button", { name: "Wooden Axe, 1" })).not.toBeInTheDocument();
     await userEvent.click(within(bag).getByRole("button", { name: "Stone Axe, 2" }));
-    await userEvent.click(within(await screen.findByRole("dialog", { name: "Put in which Stone Axe?" })).getByRole("button", { name: /^150 of 150 uses leftIn use|In use/ }));
+    await userEvent.click(within(await screen.findByRole("dialog", { name: "Stone Axe ×2" })).getByRole("button", { name: /^150 of 150 uses leftIn use|In use/ }));
     await waitFor(() => expect(p.posts).toHaveLength(2));
     expect(p.posts.map((x) => x.body)).toEqual([
       { guildId: "g1", move: "take", itemId: "iron-axe", quantity: 1, toolId: "old" },
       { guildId: "g1", move: "put", itemId: "stone-axe", quantity: 1, toolId: null },
     ]);
+  });
+
+  it("GUILDUI-7: with one of a tool, there's nothing to choose", async () => {
+    const chestTools = [{ itemId: "iron-axe", id: "old", usesLeft: 40, count: 1, inUse: false }];
+    const p = show({ ...MEMBER, chest: [{ itemId: "iron-axe", quantity: 1 }], chestTools } as typeof MEMBER, { "POST /me/guilds/chest": () => Response.json({ guild: { ...MEMBER, chest: [] }, items: [] }) });
+    await userEvent.click(await screen.findByRole("button", { name: "Iron Axe, 1" }));
+    await userEvent.click(screen.getByRole("button", { name: "Take · 40 of 250 uses left" }));
+    await waitFor(() => expect(p.posts.map((x) => x.body)).toEqual([{ guildId: "g1", move: "take", itemId: "iron-axe", quantity: 1, toolId: "old" }]));
   });
 
   it("putting in from the Bag; someone else got there first shows the server's words", async () => {
@@ -265,14 +276,17 @@ describe("GUILDUI-6: a member's profile", () => {
     return props;
   };
 
-  it("card, farm, skills and Bag, with nothing to tap", async () => {
+  it("card, farm, skills and Bag, only to look at (INV-8)", async () => {
     show(() => Response.json(THEM));
     expect(await screen.findByText("Goose")).toBeInTheDocument();
     expect(screen.getByText("Level 2")).toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "Goose Farm" })).getAllByRole("listitem").map((l) => l.textContent)).toEqual(["Day 10 on the farm", "1 plot", "1 barn · 4 cows", "0 coops · 0 chickens", "1 dog"]);
     expect(screen.getByRole("region", { name: "Skills" })).toHaveTextContent("Fishing · 3");
-    expect(within(screen.getByRole("list", { name: "Their Bag" })).getByText("Peachies")).toBeInTheDocument();
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole("list", { name: "Their Bag" })).getByRole("button", { name: "Peachies, 12" }));
+    const buttons = () => within(screen.getByTestId("item-panel")).getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent);
+    expect(buttons()).toEqual(["Close", "More about Peachies"]);
+    await userEvent.click(screen.getByRole("button", { name: "More about Peachies" }));
+    expect(within(screen.getByRole("dialog")).getAllByRole("button").map((b) => b.textContent)).toEqual(["Close"]);
   });
 
   it("no farm yet, an empty Bag, and someone who left", async () => {

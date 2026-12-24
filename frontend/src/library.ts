@@ -139,6 +139,14 @@ export const BOOKS: readonly Book[] = [
         ],
       },
       {
+        title: "Your Bag",
+        lines: [
+          "It holds as much as you like. Tap an item to see what it is and what you can do with it, and ••• for everything about it: what it's used in, and how a tool compares with the one you're using.",
+          "With more than a few things in it, you can search, sort, and switch between pictures and a list.",
+          "What no shop buys can be thrown away, tools included, but not Peachies or medals. You get nothing back.",
+        ],
+      },
+      {
         title: "More farmers",
         lines: [`Your passkey can have up to ${B.account.maxFarmers} farmers, each with their own farm, bag and Peachies. Switch or start a new one in Settings. They can join the same guild and share its chest.`],
       },

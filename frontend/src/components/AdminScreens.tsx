@@ -1,4 +1,4 @@
-import { ITEMS, MEDAL_COLORS, type MedalColor, itemName, nameFor, medalId } from "@shared/items";
+import { type BagItemId, ITEMS, type InventoryItem, MEDAL_COLORS, itemName, nameFor, medalId, medalOf } from "@shared/items";
 import type { AdminLogResponse, AdminPlayer, AdminPlayerDetails, AdminPlayerResponse, AdminPlayersResponse, Card } from "@shared/types";
 import { type ReactNode, useEffect, useState } from "react";
 import { adminChange, adminLog, adminPlayer, adminPlayers } from "../api";
@@ -7,10 +7,14 @@ import { SKILL_NAME, skillIcon } from "../skills";
 import { COAT_NAME, sleepingPicture } from "../dogs";
 import { ENEMY_NAMES } from "./BattleScreen";
 import ConfirmDialog from "./ConfirmDialog";
+import HowMany from "./HowMany";
+import Inventory from "./Inventory";
+import ItemCard from "./ItemCard";
 import MenuItemRow from "./MenuItemRow";
+import Sheet, { sheetBody } from "./Sheet";
 
 // The admin panel, docs/design/admin.md: every player (search), one player's Bag with add
-// and remove (removals ask first), and the log of changes. The server checks every call. docs/design/admin.md:
+// and remove (removals ask first; docs/ux/inventory.md), and the log of changes. The server checks every call. docs/design/admin.md:
 // a player's page has tabs (Summary, Bag, Skills, Farm, Animals), read-only but for the Bag, and
 // times show the date and time in the phone's own time zone.
 
@@ -81,16 +85,55 @@ export function AdminScreen({ onOpen, onLog }: { onOpen: (player: AdminPlayer) =
   );
 }
 
-/** Every item an admin can give: the game's items, then medals by colour (the tier is typed). */
-const CHOICES = [...ITEMS.map((i) => i.id), ...MEDAL_COLORS.map((c) => `${c}-medal`)];
+/** Every item an admin can give: the game's items, then a medal of each colour (the tier is typed). */
+const EVERY_ITEM: InventoryItem[] = [...ITEMS.map((i) => i.id), ...MEDAL_COLORS.map((c) => medalId(c, 1))].map((itemId) => ({ itemId, quantity: 1 }));
+/** ADMIN-4: the most in one change, as the server says. */
+const MOST = 9_999;
+const add = "min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
+const remove = "min-h-11 min-w-11 w-full rounded-xl border-2 border-red-700 bg-white px-3 font-semibold text-red-700 disabled:opacity-50";
+
+/** ADMIN-4: how many of a new item to add; a medal's tier too. */
+function AddCard({ item, busy, onAdd, onClosed }: { item: InventoryItem; busy: boolean; onAdd: (itemId: BagItemId, n: number) => Promise<void>; onClosed: () => void }) {
+  const [tier, setTier] = useState("1");
+  const medal = medalOf(item.itemId);
+  const itemId = medal ? medalId(medal.color, Math.max(1, Number(tier))) : item.itemId;
+  return (
+    <ItemCard item={{ itemId, quantity: 1 }} count={false} onClosed={onClosed}>
+      {(close) => (
+        <>
+          {medal && (
+            <label className="flex items-center gap-2 text-sm font-semibold">
+              Tier
+              <input type="text" inputMode="numeric" value={tier} onChange={(e) => setTier(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))} className="min-h-11 min-w-0 flex-1 rounded-xl border-2 border-peach-100 bg-white px-3 text-base" />
+            </label>
+          )}
+          <HowMany max={MOST} name={itemName(itemId)} all={false}>
+            {(n) => (
+              <button
+                type="button"
+                disabled={busy || n === null}
+                onClick={async () => {
+                  await onAdd(itemId, n!);
+                  close();
+                }}
+                className={add}
+              >
+                Add{n === null ? "" : ` ${n.toLocaleString("en-US")}`}
+              </button>
+            )}
+          </HowMany>
+        </>
+      )}
+    </ItemCard>
+  );
+}
 
 export function AdminPlayerScreen({ id }: { id: string }) {
   const [answer, setAnswer] = useState<AdminPlayerResponse | null>(null);
   const [error, setError] = useState(false);
-  const [choice, setChoice] = useState<string>("gold");
-  const [tier, setTier] = useState(1);
-  const [amount, setAmount] = useState(1);
-  const [asking, setAsking] = useState(false);
+  const [choosing, setChoosing] = useState(false);
+  const [adding, setAdding] = useState<InventoryItem | null>(null);
+  const [asking, setAsking] = useState<{ itemId: BagItemId; n: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
 
@@ -116,15 +159,13 @@ export function AdminPlayerScreen({ id }: { id: string }) {
   }
 
   const { player, items, details } = answer;
-  const itemId = choice.endsWith("-medal") ? medalId(choice.replace("-medal", "") as MedalColor, Math.max(1, tier)) : choice;
-  const okAmount = Number.isInteger(amount) && amount >= 1 && amount <= 9999;
   const who = player.userName ?? "this player";
 
-  const apply = async (change: number) => {
+  const apply = async (itemId: BagItemId, change: number) => {
     setBusy(true);
     try {
       setAnswer(await adminChange(player.id, itemId, change));
-      setSaid(`${change > 0 ? "Added" : "Removed"} ${Math.abs(change)} ${nameFor(itemId as never, Math.abs(change))}.`);
+      setSaid(`${change > 0 ? "Added" : "Removed"} ${Math.abs(change)} ${nameFor(itemId, Math.abs(change))}.`);
     } catch {
       setSaid("That didn't work. Try again.");
     }
@@ -150,95 +191,85 @@ export function AdminPlayerScreen({ id }: { id: string }) {
   );
 
   const bagSections = (
-    <>
-      <section aria-labelledby="admin-bag" className="flex flex-col gap-2 rounded-2xl bg-card p-3 shadow-sm">
+    <section aria-labelledby="admin-bag" className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
         <h2 id="admin-bag" className="font-rounded text-lg font-bold">
           Their Bag
         </h2>
-        {items.length === 0 ? (
-          <p className="text-bark/70">Empty.</p>
-        ) : (
-          <ul aria-label="Their items" className="flex flex-col gap-1">
-            {items.map((i) => (
-              <li key={i.itemId} className="flex items-center gap-2">
-                <img src={itemIcon(i.itemId)} alt="" width={32} height={32} className="h-8 w-8 rounded-lg bg-peach-100" />
-                <span className="flex-1">{itemName(i.itemId)}</span>
-                <span className="font-semibold tabular-nums">×{i.quantity}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section aria-labelledby="admin-change" className="flex flex-col gap-2 rounded-2xl bg-card p-3 shadow-sm">
-        <h2 id="admin-change" className="font-rounded text-lg font-bold">
-          Add or remove
-        </h2>
-        <label htmlFor="admin-item" className="text-sm font-semibold">
-          Item
-        </label>
-        <select id="admin-item" value={choice} onChange={(e) => setChoice(e.target.value)} className="min-h-11 rounded-xl border-2 border-peach-100 bg-white px-2">
-          {CHOICES.map((id) => (
-            <option key={id} value={id}>
-              {id.endsWith("-medal") ? `${id.charAt(0).toUpperCase()}${id.slice(1, -6)} Community Medal` : itemName(id as never)}
-            </option>
-          ))}
-        </select>
-        {choice.endsWith("-medal") && (
-          <>
-            <label htmlFor="admin-tier" className="text-sm font-semibold">
-              Tier
-            </label>
-            <input id="admin-tier" type="number" min={1} value={tier} onChange={(e) => setTier(Number(e.target.value))} className="min-h-11 rounded-xl border-2 border-peach-100 bg-white px-3" />
-          </>
-        )}
-        <label htmlFor="admin-amount" className="text-sm font-semibold">
-          Amount (1 to 9,999)
-        </label>
-        <input id="admin-amount" type="number" min={1} max={9999} value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="min-h-11 rounded-xl border-2 border-peach-100 bg-white px-3" />
-        <div className="flex gap-2">
-          <button
-            type="button"
-            disabled={busy || !okAmount}
-            onClick={() => void apply(amount)}
-            className="min-h-11 min-w-11 flex-1 rounded-xl bg-peach-600 px-3 font-semibold text-white disabled:opacity-50"
-          >
-            Add
-          </button>
-          <button
-            type="button"
-            disabled={busy || !okAmount}
-            onClick={() => setAsking(true)}
-            className="min-h-11 min-w-11 flex-1 rounded-xl border-2 border-red-700 bg-white px-3 font-semibold text-red-700 disabled:opacity-50"
-          >
-            Remove
-          </button>
-        </div>
-        {said && (
-          <p role="status" className="font-semibold text-peach-600">
-            {said}
-          </p>
-        )}
-      </section>
-
-    </>
+        <button type="button" disabled={busy} onClick={() => setChoosing(true)} className="min-h-11 min-w-11 rounded-xl bg-peach-600 px-4 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600">
+          Add an item
+        </button>
+      </div>
+      {said && (
+        <p role="status" className="font-semibold text-peach-600">
+          {said}
+        </p>
+      )}
+      {items.length === 0 ? (
+        <p className="text-bark/70">Empty.</p>
+      ) : (
+        <Inventory
+          label="Their items"
+          items={items}
+          panel={(item) => (
+            <HowMany max={MOST} name={itemName(item.itemId)} all={false}>
+              {(n) => (
+                <>
+                  <button type="button" disabled={busy || n === null} onClick={() => setAsking({ itemId: item.itemId, n: n! })} className={remove}>
+                    Remove
+                  </button>
+                  <button type="button" disabled={busy || n === null} onClick={() => void apply(item.itemId, n!)} className={add}>
+                    Add
+                  </button>
+                </>
+              )}
+            </HowMany>
+          )}
+          card={(item, closed) => <ItemCard item={item} onClosed={closed} />}
+        />
+      )}
+    </section>
   );
 
   return (
     <div className="flex flex-col gap-4">
       {header}
       {details ? <PlayerTabs details={details} bag={bagSections} /> : bagSections}
+      {choosing && (
+        <Sheet labelledBy="every-item-title" onClosed={() => setChoosing(false)}>
+          {(close) => (
+            <div className={sheetBody}>
+              <h2 id="every-item-title" className="font-rounded text-xl font-bold">
+                Add which item?
+              </h2>
+              <Inventory
+                label="Every item"
+                items={EVERY_ITEM}
+                counts={false}
+                onPick={(item) => {
+                  setAdding(item);
+                  setChoosing(false);
+                }}
+              />
+              <button type="button" onClick={close} className="min-h-11 min-w-11 w-full shrink-0 rounded-xl px-6 font-semibold text-bark/70">
+                Close
+              </button>
+            </div>
+          )}
+        </Sheet>
+      )}
+      {adding && <AddCard item={adding} busy={busy} onAdd={(itemId, n) => apply(itemId, n)} onClosed={() => setAdding(null)} />}
       {asking && (
         <ConfirmDialog
           title="Remove items?"
-          text={`Remove ${amount} ${itemName(itemId as never)} from ${who}?`}
+          text={`Remove ${asking.n.toLocaleString("en-US")} ${itemName(asking.itemId)} from ${who}?`}
           confirmLabel="Remove"
           cancelLabel="Cancel"
           onConfirm={() => {
-            setAsking(false);
-            void apply(-amount);
+            setAsking(null);
+            void apply(asking.itemId, -asking.n);
           }}
-          onCancel={() => setAsking(false)}
+          onCancel={() => setAsking(null)}
         />
       )}
     </div>

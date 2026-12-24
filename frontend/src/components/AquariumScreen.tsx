@@ -8,7 +8,8 @@ import { AQUARIUM_PICTURES, itemIcon } from "../icons";
 import { known, remember } from "../known";
 import { FISH_SIZE, type Swimmer, drawn, resting, startSwimming, swim, waterIn } from "../swim";
 import FullScreen, { FullScreenButton } from "./FullScreen";
-import Sheet, { sheetBody, sheetList } from "./Sheet";
+import Inventory from "./Inventory";
+import Sheet, { sheetBody } from "./Sheet";
 import type { Toast } from "./Toasts";
 
 // The aquarium, docs/ux/aquarium.md (AQUAUI): two buttons, and the tank with the player's fish swimming in it.
@@ -165,28 +166,18 @@ function FishSheet({ title, kinds, where, onPick, onClosed }: { title: string; k
           <h2 id="fish-title" className="font-rounded text-xl font-bold">
             {title}
           </h2>
-          <ul aria-label="Fish" className={sheetList}>
-            {shown.map(({ itemId, quantity }) => (
-              <li key={itemId}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (picked.current) return; // one tap, one fish
-                    picked.current = true;
-                    close();
-                    onPick(itemId);
-                  }}
-                  className="flex min-h-14 w-full items-center gap-3 rounded-xl bg-peach-100 px-3 py-2 text-left"
-                >
-                  <img src={itemIcon(itemId)} alt="" width={48} height={48} className="h-12 w-12" />
-                  <span className="flex-1 font-semibold">{itemName(itemId)}</span>
-                  <span className="text-sm tabular-nums text-bark/80">
-                    {quantity} {where}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <Inventory
+            label="Fish"
+            view="list"
+            items={shown}
+            onPick={(item) => {
+              if (picked.current) return; // one tap, one fish
+              picked.current = true;
+              close();
+              onPick(item.itemId as FishId);
+            }}
+            words={(item) => ({ name: itemName(item.itemId), line: `${item.quantity} ${where}`, label: `${itemName(item.itemId)}, ${item.quantity} ${where}` })}
+          />
           <button type="button" onClick={close} className={secondary}>
             Not now
           </button>

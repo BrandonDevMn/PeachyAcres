@@ -21,12 +21,12 @@ Join the Club (Buddy Upp) → a guild → a member. Each is its own page with Ba
   happens: who takes over, or that the guild closes and the chest is lost.
 - **GUILDUI-4** The Guild tab shows the code in large letters that select as one, with Copy
   ("Code copied") and New code, which asks first.
-- **GUILDUI-5** The Chest tab is a grid of what's in it, 4 across. Tapping an item asks how many (a
-  number, or All) and takes it; "Put something in" picks from the Bag the same way. If you're no
+- **GUILDUI-5** The Chest tab is the inventory ([inventory.md](inventory.md)) of what's in it, Peachies included; an item's panel has how
+  many and Take. Above it, "Put something in" picks from the Bag, then asks how many on the item's card. If you're no
   longer in the guild, the page goes back to Join the Club.
-- **GUILDUI-6** A member's page shows their card, farm, skills and Bag, with nothing to change.
-- **GUILDUI-7** A tool, going in or out, asks which one: each of that tier with its uses left. Wooden tools
-  aren't offered to put in (GUILD-9).
+- **GUILDUI-6** A member's page shows their card, farm, skills and Bag (the inventory, only to look at: INV-8).
+- **GUILDUI-7** A tool, going in or out, asks which one: each of that tier with its uses left; with one in the chest, Take says its uses
+  left. Wooden tools aren't offered to put in (GUILD-9).
 
 ## Ideas / not now
 

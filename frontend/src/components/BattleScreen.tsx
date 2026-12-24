@@ -11,7 +11,8 @@ import type { Battle, BattleEvent, PlayerStats } from "@shared/types";
 import { getInventory, takeTurn } from "../api";
 import { type Enemy, characterIcon, enemyIcon, itemIcon } from "../icons";
 import { gainText } from "../itemInfo";
-import Sheet, { sheetBody, sheetList } from "./Sheet";
+import Inventory from "./Inventory";
+import Sheet, { sheetBody } from "./Sheet";
 import AutoArrows from "./AutoArrows";
 import ToolCard, { NO_ARMOR } from "./ToolCard";
 import { inUse, ownsAny, useMyTools } from "../myTools";
@@ -310,32 +311,21 @@ export default function BattleScreen({
               ) : (
                 <>
                   <p className="text-sm text-bark/80">Eating uses your turn.</p>
-                  <ul aria-label="Food" className={`${sheetList} self-stretch`}>
-                    {foods.map((f) => (
-                      <li key={f.itemId} className="flex shrink-0 items-center gap-3 rounded-xl bg-card p-2 text-left shadow-sm ring-1 ring-bark/10">
-                        <img src={itemIcon(f.itemId)} alt="" width={48} height={48} className="h-12 w-12 rounded-lg bg-peach-100" />
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-semibold">
-                            {itemName(f.itemId)} ×{f.quantity}
-                          </span>
-                          <span className="block text-sm text-bark/80">{gainText(foodInfo(f.itemId)!)}</span>
-                          {useless(f.itemId) && <span className="block text-sm text-bark/80">{useless(f.itemId)}</span>}
-                        </span>
-                        <button
-                          type="button"
-                          aria-label={`${isDrink(f.itemId) ? "Drink" : "Eat"} ${itemName(f.itemId)}`}
-                          disabled={useless(f.itemId) !== null}
-                          onClick={() => {
-                            close();
-                            void act("item", f.itemId as ItemId);
-                          }}
-                          className="min-h-11 min-w-11 rounded-xl bg-peach-600 px-4 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
-                        >
-                          {isDrink(f.itemId) ? "Drink" : "Eat"}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="flex min-h-0 self-stretch *:flex-1">
+                    <Inventory
+                      label="Food"
+                      view="list"
+                      items={foods}
+                      onPick={(f) => {
+                        close();
+                        void act("item", f.itemId as ItemId);
+                      }}
+                      words={(f) => {
+                        const verb = isDrink(f.itemId) ? "Drink" : "Eat";
+                        return { verb, why: useless(f.itemId), label: `${verb} ${itemName(f.itemId)}` };
+                      }}
+                    />
+                  </div>
                 </>
               )}
               <button type="button" autoFocus onClick={close} className="min-h-11 min-w-11 w-full rounded-xl border-2 border-peach-600 bg-white px-6 font-semibold text-peach-600">

@@ -155,6 +155,7 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/kitchen", a: "full" },
   { method: "POST", path: "/api/v1/me/kitchen/crafts", a: "full", body: () => ({ itemId: "scrambled-eggs" }) },
   { method: "POST", path: "/api/v1/me/inventory/meals", a: "full", body: () => ({ itemId: "scrambled-eggs" }) },
+  { method: "POST", path: "/api/v1/me/inventory/discards", a: "full", body: () => ({ itemId: "strawberry-seeds", quantity: 1 }) },
   { method: "GET", path: "/api/v1/me/smelters", a: "full" },
   { method: "POST", path: "/api/v1/me/smelters", a: "full", body: () => ({ smelter: 3 }) },
   { method: "POST", path: "/api/v1/me/smelters/loads", a: "full", body: () => ({ ore: "iron-ore", all: true }) },

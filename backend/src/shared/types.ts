@@ -1200,6 +1200,20 @@ export interface MealResponse {
   items: import("./items").InventoryItem[];
 }
 
+// Throwing away, docs/design/items.md.
+
+/** POST /api/v1/me/inventory/discards. A tool goes one at a time, by its own id (null for a new one). */
+export interface DiscardRequest {
+  itemId: import("./items").BagItemId;
+  quantity: number;
+  toolId?: string | null;
+}
+export interface DiscardResponse extends ToolsAfter {
+  itemId: import("./items").BagItemId;
+  quantity: number;
+  items: import("./items").InventoryItem[];
+}
+
 // Smelters, docs/design/smelters.md.
 
 export interface SmelterView {

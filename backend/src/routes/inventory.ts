@@ -5,6 +5,7 @@ import { getDb } from "../db/client";
 import { inventory } from "../db/schema";
 import { inventoryView } from "../game/inventory";
 import { toolsNow } from "./tools";
+import { throwAway } from "./discards";
 import { eat } from "./meals";
 import type { InventoryResponse } from "../shared/types";
 
@@ -23,6 +24,7 @@ export function inventoryRoutes() {
   });
 
   routes.post("/meals", eat); // docs/design/kitchen.md
+  routes.post("/discards", throwAway); // ITEM-7
 
   return routes;
 }

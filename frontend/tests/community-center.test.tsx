@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { plotsOf } from "./helpers/fakePlots";
 import App from "../src/App";
 import CommunityScreen from "../src/components/CommunityScreen";
-import InventoryGrid from "../src/components/InventoryGrid";
+import BagScreen from "../src/components/BagScreen";
 import MailboxScreen from "../src/components/MailboxScreen";
 import { BONNIE, LETTERS, endsText } from "../src/community";
 import { ALL_ICONS, itemIcon } from "../src/icons";
@@ -239,12 +239,12 @@ describe("COMM-8 MAILUI-1 MAILUI-2 MAILUI-3 MAILUI-4 MAILUI-5 MAILUI-6: the Mail
 describe("COMM-7: medals in the Bag", () => {
   it("their own Medals group, names with the tier, colour pictures, no price", async () => {
     server({ items: [{ itemId: "trout", quantity: 1 }, { itemId: "gold-medal-1", quantity: 2 }, { itemId: "bronze-medal-3", quantity: 1 }] });
-    render(<InventoryGrid onOffline={() => {}} />);
+    render(<BagScreen onOffline={() => {}} />);
     const tile = await screen.findByRole("button", { name: "Gold Community Medal · Tier 1, 2" });
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/item-gold-medal.png");
     expect(screen.getByRole("button", { name: "Medals" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Bronze Community Medal · Tier 3, 1" }));
-    expect(screen.getByTestId("item-origin")).toHaveTextContent("From Bonnie Fyde, for a top-3 week. Can't be sold.");
-    expect(screen.queryByTestId("item-price")).not.toBeInTheDocument();
+    expect(screen.getByTestId("item-panel")).toHaveTextContent("From Bonnie Fyde, for a top-3 week. Can't be sold.");
+    expect(screen.getByTestId("item-panel")).not.toHaveTextContent("pays");
   });
 });

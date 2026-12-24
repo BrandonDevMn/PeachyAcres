@@ -74,7 +74,7 @@ pieces below; screen docs name them instead of restyling them.
   and what to do ("You need a pickaxe. Rocky Rhodes gives your first one free."), often with a button
   that goes there. Too little energy is DS-20 instead. The server still decides; a refusal shows its message.
 - **DS-20** **Out of energy** (`OutOfEnergy.tsx`): a button that costs more energy than the player has still works. Tapping
-  it sends nothing and opens a pop-up: what it takes and what the player has, each food in the Bag that gives energy with
+  it sends nothing and opens a pop-up: what it takes and what the player has, each food in the Bag that gives energy (INV-9) with
   what it gives and Eat (or Drink, COOK-7), "Go to sleep", which opens the Sleep page, and "Not now". With no such food it
   offers only sleep. It stays up after a bite until there's enough. A server's `too_tired` opens it too. Anything else in
   the way (nothing to do, no tool, missing materials) comes first and greys the button out as in DS-14.

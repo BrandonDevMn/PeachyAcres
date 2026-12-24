@@ -5,23 +5,13 @@ import { pickTool } from "../api";
 import { itemIcon } from "../icons";
 import { inUse, useMyTools } from "../myTools";
 import Sheet from "./Sheet";
+import ToolRows, { UsesBar, usesText } from "./ToolRows";
 
 // "Currently using" and "Your tools", docs/ux/action-screens.md (ACT-5, ACT-10): the tool in use with its
 // durability, and every one of its kind to pick from. On every page that uses a tool.
 
-/** "142 of 200 uses left". */
 /** COMBAT-16: what the popup says with none. */
 export const NO_ARMOR = "You have no armor. Make some at your workbench.";
-export const usesText = (t: OwnedTool): string => `${t.usesLeft} of ${toolInfo(t.itemId)!.durability} uses left`;
-
-export function UsesBar({ tool }: { tool: OwnedTool }) {
-  const max = toolInfo(tool.itemId)!.durability;
-  return (
-    <span className="mt-1 block h-2 overflow-hidden rounded-full bg-peach-100" aria-hidden="true">
-      <span className={`block h-full rounded-full ${tool.usesLeft * 5 <= max ? "bg-peach-600" : "bg-orchard"}`} style={{ width: `${(tool.usesLeft / max) * 100}%` }} />
-    </span>
-  );
-}
 
 const kindName = (kind: ToolKind) => kind.replace("-", " ");
 
@@ -93,27 +83,9 @@ export default function ToolCard({
               </div>
               {message && <p role="status" className="text-sm font-semibold text-peach-600">{message}</p>}
               {mine.length > 0 ? (
-                <ul aria-label={kind === "armor" ? "Your armor" : "Your tools"} className="flex max-h-[55vh] flex-col gap-2 overflow-y-auto p-1">
-                  {mine.map((t) => (
-                    <li key={`${t.itemId}-${t.id}-${t.inUse}`}>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        aria-pressed={t.inUse}
-                        onClick={() => void pick(t, close)}
-                        className={`flex min-h-16 w-full items-center gap-3 rounded-2xl bg-card p-3 text-left shadow-sm active:bg-peach-100 ${t.inUse ? "ring-2 ring-peach-600" : "ring-1 ring-bark/10"}`}
-                      >
-                        <img src={itemIcon(t.itemId)} alt="" width={48} height={48} className="h-12 w-12 rounded-xl bg-peach-100 p-1" />
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-semibold">{itemName(t.itemId)}{t.count > 1 ? ` ×${t.count}` : ""}</span>
-                          <span className="block text-sm text-bark/65">{usesText(t)}</span>
-                          <UsesBar tool={t} />
-                        </span>
-                        {t.inUse && <span className="shrink-0 font-semibold text-orchard">In use</span>}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                <div className="max-h-[55vh] overflow-y-auto p-1">
+                  <ToolRows named label={kind === "armor" ? "Your armor" : "Your tools"} tools={mine} busy={busy} onPick={(t) => void pick(t, close)} />
+                </div>
               ) : (
                 <p>{noTool}</p>
               )}

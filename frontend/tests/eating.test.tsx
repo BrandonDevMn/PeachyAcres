@@ -1,7 +1,7 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import InventoryGrid from "../src/components/InventoryGrid";
+import BagScreen from "../src/components/BagScreen";
 
 // Covers docs/ux/bag-and-you.md BAG-8, and docs/design/kitchen.md as the Bag shows it.
 
@@ -9,7 +9,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 const at = (health: number, energy: number) => ({ health: { current: health, max: 14 }, energy: { current: energy, max: 140 } });
 
-async function openEggs(extra: Partial<Parameters<typeof InventoryGrid>[0]> = {}, answer?: () => Response) {
+async function openEggs(extra: Partial<Parameters<typeof BagScreen>[0]> = {}, answer?: () => Response) {
   let left = 2;
   const meals: unknown[] = [];
   vi.stubGlobal(
@@ -24,7 +24,7 @@ async function openEggs(extra: Partial<Parameters<typeof InventoryGrid>[0]> = {}
     }),
   );
   const spies = { onStats: vi.fn(), onToast: vi.fn(), onOffline: vi.fn() };
-  render(<InventoryGrid stats={at(10, 4)} {...spies} {...extra} />);
+  render(<BagScreen stats={at(10, 4)} {...spies} {...extra} />);
   await userEvent.click(await screen.findByRole("button", { name: "Scrambled Eggs, 2" }));
   return { meals, ...spies };
 }
@@ -33,13 +33,13 @@ const eat = () => screen.getByRole("button", { name: "Eat" });
 describe("BAG-8, COOK-4: eating from the Bag", () => {
   it("says what it gives, eats one at a time, and closes with the last", async () => {
     const { meals, onStats, onToast } = await openEggs();
-    expect(screen.getByTestId("food-gain")).toHaveTextContent("+3 health, +10 energy");
+    expect(screen.getByTestId("item-panel")).toHaveTextContent("+3 health, +10 energy");
     await userEvent.click(eat());
     expect(await screen.findByRole("heading", { name: "Scrambled Eggs ×1" })).toBeInTheDocument();
     expect(onStats).toHaveBeenCalledWith(at(13, 9));
     expect(onToast).toHaveBeenCalledWith({ icon: "/icons/item-scrambled-eggs.png", text: "+3 health, +10 energy" });
     await userEvent.click(eat());
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByTestId("item-panel")).not.toBeInTheDocument());
     expect(meals).toEqual([{ itemId: "scrambled-eggs" }, { itemId: "scrambled-eggs" }]);
   });
 
@@ -50,17 +50,17 @@ describe("BAG-8, COOK-4: eating from the Bag", () => {
   });
   it("COOK-5, COOK-7: Coffee is drunk, and off when energy is full, even when hurt", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [{ itemId: "coffee", quantity: 1 }] })));
-    render(<InventoryGrid stats={at(5, 140)} onOffline={() => {}} />);
+    render(<BagScreen stats={at(5, 140)} onOffline={() => {}} />);
     await userEvent.click(await screen.findByRole("button", { name: "Coffee, 1" }));
-    expect(screen.getByTestId("food-gain")).toHaveTextContent(/^\+50 energy$/);
+    expect(within(screen.getByTestId("item-panel")).getByText("+50 energy")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Drink" })).toBeDisabled();
     expect(screen.getByRole("status")).toHaveTextContent("Your energy is full.");
   });
   it("COOK-7: Milk is drunk too", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [{ itemId: "milk", quantity: 1 }] })));
-    render(<InventoryGrid stats={at(5, 90)} onOffline={() => {}} />);
+    render(<BagScreen stats={at(5, 90)} onOffline={() => {}} />);
     await userEvent.click(await screen.findByRole("button", { name: "Milk, 1" }));
-    expect(screen.getByTestId("food-gain")).toHaveTextContent("+1 health, +6 energy");
+    expect(screen.getByTestId("item-panel")).toHaveTextContent("+1 health, +6 energy");
     expect(screen.getByRole("button", { name: "Drink" })).toBeInTheDocument();
   });
   it("COOK-6: in a battle", async () => {

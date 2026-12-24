@@ -62,10 +62,10 @@ describe("BAG-2: the grid", () => {
     const fetchMock = await inInventory();
     const grid = await screen.findByRole("list", { name: "Your items" });
     const tiles = within(grid).getAllByRole("listitem");
-    // BAG-2: Peachies shows in the footer, not as a tile; tiles open a sheet.
-    expect(tiles.map((t) => t.textContent)).toEqual(["1Wooden Fishing pole"]);
+    // BAG-2: Peachies shows in the footer, not as a tile. INV-2: the picture and the count; the name is read aloud.
+    expect(tiles.map((t) => t.textContent)).toEqual(["1"]);
     expect(tiles.map((t) => t.querySelector("img")?.getAttribute("src"))).toEqual(["/icons/item-fishing-pole.png"]);
-    expect(grid.className).toContain("grid-cols-3");
+    expect(grid.className).toContain("grid-cols-5");
     expect(within(grid).getByRole("button", { name: "Wooden Fishing pole, 1" })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/me/inventory", expect.anything());
   });

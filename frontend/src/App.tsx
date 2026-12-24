@@ -63,7 +63,7 @@ import { dateFromDayCount, hudDate } from "./calendar";
 import CharacterScreen from "./components/CharacterScreen";
 import FarmScreen from "./components/FarmScreen";
 import UpdaterScreen from "./components/UpdaterScreen";
-import InventoryGrid from "./components/InventoryGrid";
+import BagScreen from "./components/BagScreen";
 import { CharacterCard, FarmCard } from "./components/ProfileCards";
 import TodosScreen from "./components/TodosScreen";
 import SettingsScreen from "./components/SettingsScreen";
@@ -934,7 +934,7 @@ function Game() {
               </p>
             )
           ) : page === "inventory" ? (
-            <InventoryGrid
+            <BagScreen
               initialItems={bag}
               onOffline={goOffline}
               onItems={showItems}

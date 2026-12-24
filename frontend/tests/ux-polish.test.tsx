@@ -184,7 +184,7 @@ describe("BAG-1: the backpack opens filled", () => {
     await openPlace("Bag");
     const loading = screen.getByRole("list", { name: "Loading your items" });
     expect(loading).toHaveAttribute("aria-busy", "true");
-    expect(within(loading).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(loading).getAllByRole("listitem")).toHaveLength(15);
     act(() => release());
     expect(await screen.findByRole("list", { name: "Your items" })).toBeInTheDocument();
   });

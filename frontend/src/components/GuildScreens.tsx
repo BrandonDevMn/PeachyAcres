@@ -8,14 +8,16 @@ import { type ReactNode, useEffect, useState } from "react";
 import { type GuildAnswer, createGuild, getGuild, getGuildProfile, getGuilds, joinGuild, leaveGuild, moveChest, newGuildCode, removeMember } from "../api";
 import { BUDDY } from "../guilds";
 import { characterIcon, farmIcon, itemIcon, personIcon } from "../icons";
-import type { OwnedTool } from "@shared/tools";
 import { useMyTools } from "../myTools";
 import { SKILL_NAME, skillIcon } from "../skills";
-import { UsesBar, usesText } from "./ToolCard";
+import HowMany from "./HowMany";
+import Inventory from "./Inventory";
+import ItemCard from "./ItemCard";
+import ToolRows, { usesText } from "./ToolRows";
 import ConfirmDialog from "./ConfirmDialog";
 import MenuItemRow from "./MenuItemRow";
 import NameField, { typedNameError } from "./NameField";
-import Sheet from "./Sheet";
+import Sheet, { sheetBody } from "./Sheet";
 import type { Toast } from "./Toasts";
 import TownPage from "./TownPage";
 
@@ -162,118 +164,6 @@ export function GuildsScreen({ gold: have, onOpen, onItems, onOffline, random = 
   return <TownPage person="buddy" name={BUDDY.name} line={BUDDY.menuLine} says={said ?? (answer.guilds.length === 0 ? BUDDY.none : greeting)} testId="buddy-says" lines={BUDDY.greetings} onTalk={setSaid} random={random} tabs={[{ name: "Guilds", content: guilds }]} />;
 }
 
-/** A grid of items to pick from. */
-function ItemGrid({ label, items, onPick }: { label: string; items: InventoryItem[]; onPick?: (item: InventoryItem) => void }) {
-  return (
-    <ul aria-label={label} className="grid grid-cols-4 gap-2">
-      {items.map((item) => {
-        const inside = (
-          <>
-            <img src={itemIcon(item.itemId)} alt="" width={48} height={48} className="h-12 w-12 rounded-xl bg-peach-100" />
-            <span className="line-clamp-2 text-[11px] font-semibold leading-tight">{itemName(item.itemId)}</span>
-            <span className="text-[11px] tabular-nums text-bark/70">×{item.quantity.toLocaleString("en-US")}</span>
-          </>
-        );
-        const look = "flex min-h-11 min-w-11 w-full flex-col items-center gap-0.5 rounded-xl p-1 text-center";
-        return (
-          <li key={item.itemId} className="flex">
-            {onPick ? (
-              <button type="button" aria-label={`${itemName(item.itemId)}, ${item.quantity}`} onClick={() => onPick(item)} className={`${look} active:bg-peach-100`}>
-                {inside}
-              </button>
-            ) : (
-              <div className={look}>{inside}</div>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-/** How many of one thing to move, typed or all of it. A tool taken out is always one (GUILD-9). */
-function MoveSheet({ item, move, busy, onMove, onClosed }: { item: InventoryItem; move: "put" | "take"; busy: boolean; onMove: (n: number) => Promise<void>; onClosed: () => void }) {
-  const max = move === "take" && toolInfo(item.itemId) ? 1 : Math.min(item.quantity, balance.guilds.maxMove);
-  const [typed, setTyped] = useState("1");
-  const n = Number(typed);
-  const ok = Number.isInteger(n) && n >= 1 && n <= max;
-  const word = move === "put" ? "Put in" : "Take";
-  return (
-    <Sheet labelledBy="move-title" onClosed={onClosed}>
-      {(close) => (
-        <div className="flex flex-col items-center gap-3">
-          <img src={itemIcon(item.itemId)} alt="" width={64} height={64} className="h-16 w-16 rounded-xl bg-peach-100" />
-          <h2 id="move-title" className="font-rounded text-xl font-bold">
-            {itemName(item.itemId)} ×{item.quantity.toLocaleString("en-US")}
-          </h2>
-          {max > 1 && (
-            <div className="flex w-full gap-2">
-              <input aria-label="How many" type="text" inputMode="numeric" value={typed} onChange={(e) => setTyped(e.target.value.replace(/[^0-9]/g, ""))} className={`${field} text-center`} />
-              <button type="button" onClick={() => setTyped(String(max))} className={secondary}>
-                All
-              </button>
-            </div>
-          )}
-          <button
-            type="button"
-            disabled={busy || !ok}
-            onClick={async () => {
-              await onMove(n);
-              close();
-            }}
-            className={`${primary} w-full`}
-          >
-            {ok ? `${word} ${n.toLocaleString("en-US")}` : `1 to ${max.toLocaleString("en-US")}`}
-          </button>
-          <button type="button" onClick={close} className="min-h-11 w-full rounded-xl px-6 font-semibold text-bark/70">
-            Close
-          </button>
-        </div>
-      )}
-    </Sheet>
-  );
-}
-
-/** GUILDUI-7: which of these tools to move; each keeps its uses left. */
-function MoveToolSheet({ item, move, tools, busy, onMove, onClosed }: { item: InventoryItem; move: "put" | "take"; tools: OwnedTool[]; busy: boolean; onMove: (toolId: string | null) => Promise<void>; onClosed: () => void }) {
-  return (
-    <Sheet labelledBy="move-tool-title" onClosed={onClosed}>
-      {(close) => (
-        <div className="flex flex-col gap-3 text-left">
-          <h2 id="move-tool-title" className="font-rounded text-xl font-bold">
-            {move === "put" ? "Put in" : "Take out"} which {itemName(item.itemId)}?
-          </h2>
-          <ul aria-label="Which one" className="flex max-h-[50vh] flex-col gap-2 overflow-y-auto p-1">
-            {tools.map((t) => (
-              <li key={`${t.id}-${t.inUse}`}>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={async () => {
-                    await onMove(t.id);
-                    close();
-                  }}
-                  className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-card p-3 text-left shadow-sm ring-1 ring-bark/10 active:bg-peach-100"
-                >
-                  <img src={itemIcon(t.itemId)} alt="" width={40} height={40} className="h-10 w-10 rounded-xl bg-peach-100" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold">{usesText(t)}{t.count > 1 ? ` ×${t.count}` : ""}</span>
-                    <UsesBar tool={t} />
-                  </span>
-                  {t.inUse && <span className="shrink-0 text-sm font-semibold text-orchard">In use</span>}
-                </button>
-              </li>
-            ))}
-          </ul>
-          <button type="button" onClick={close} className="min-h-11 w-full rounded-xl px-6 font-semibold text-bark/70">
-            Not now
-          </button>
-        </div>
-      )}
-    </Sheet>
-  );
-}
-
 /** GUILDUI-3 to GUILDUI-5: one guild: its members, the master's code, the chest, and leaving. */
 export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, onOffline, onToast }: Common & { guildId: string; bag: InventoryItem[] | null; openTab?: string; onMember: (member: { id: string; name: string }) => void; onLeft: () => void }) {
   const [guild, setGuild] = useState<GuildView | null>(null);
@@ -281,7 +171,7 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState<null | "leave" | "code" | { id: string; name: string }>(null);
   const [putting, setPutting] = useState(false);
-  const [moving, setMoving] = useState<{ item: InventoryItem; move: "put" | "take" } | null>(null);
+  const [giving, setGiving] = useState<InventoryItem | null>(null);
 
   // Out of the guild (removed, or it closed): back to Buddy.
   const load = async () => {
@@ -323,6 +213,40 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
         onToast?.({ icon: itemIcon(item.itemId), text: `${way === "put" ? "−" : "+"}${n.toLocaleString("en-US")} ${nameFor(item.itemId, n)}` });
       },
     );
+  /** How many to put in or take (GUILDUI-5). */
+  const moveButton = (item: InventoryItem, way: "put" | "take", done?: () => void) => (
+    <HowMany key={item.itemId} max={Math.min(item.quantity, balance.guilds.maxMove)} name={itemName(item.itemId)}>
+      {(n) => (
+        <button
+          type="button"
+          disabled={busy || n === null}
+          onClick={async () => {
+            await move(item, way, n!);
+            done?.();
+          }}
+          className={`${primary} w-full`}
+        >
+          {way === "put" ? "Put in" : "Take"}
+          {n !== null && ` ${n.toLocaleString("en-US")}`}
+        </button>
+      )}
+    </HowMany>
+  );
+  /** GUILDUI-7: which of these tools; each keeps its uses left. */
+  const whichTool = (item: InventoryItem, way: "put" | "take", done: () => void) => (
+    <>
+      <p className="font-semibold">{way === "put" ? "Put in" : "Take"} which one?</p>
+      <ToolRows
+        label="Which one"
+        tools={((way === "put" ? myTools : guild.chestTools) ?? []).filter((t) => t.itemId === item.itemId)}
+        busy={busy}
+        onPick={async (t) => {
+          await move(item, way, 1, t.id);
+          done();
+        }}
+      />
+    </>
+  );
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(guild.code!);
@@ -355,10 +279,33 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
                 <h2 id="guild-chest" className={heading}>
                   Guild chest
                 </h2>
-                {guild.chest.length === 0 ? <p className="text-bark/70">The chest is empty.</p> : <ItemGrid label="In the chest" items={guild.chest} onPick={(item) => setMoving({ item, move: "take" })} />}
                 <button type="button" disabled={busy || mine.length === 0} onClick={() => setPutting(true)} className={primary}>
                   Put something in
                 </button>
+                {guild.chest.length === 0 ? (
+                  <p className="text-bark/70">The chest is empty.</p>
+                ) : (
+                  <Inventory
+                    label="In the chest"
+                    items={guild.chest}
+                    panel={(item, more) => {
+                      const these = (guild.chestTools ?? []).filter((t) => t.itemId === item.itemId);
+                      if (!toolInfo(item.itemId)) return moveButton(item, "take");
+                      // GUILDUI-7: with one there's nothing to choose.
+                      const only = these.length === 1 ? these[0]! : null;
+                      return (
+                        <button type="button" disabled={busy} onClick={() => (only ? void move(item, "take", 1, only.id) : more())} className={`${primary} w-full`}>
+                          {only ? `Take · ${usesText(only)}` : "Take which one?"}
+                        </button>
+                      );
+                    }}
+                    card={(item, closed) => (
+                      <ItemCard item={item} onClosed={closed}>
+                        {toolInfo(item.itemId) ? (close) => whichTool(item, "take", close) : undefined}
+                      </ItemCard>
+                    )}
+                  />
+                )}
               </section>
             ),
           },
@@ -427,20 +374,18 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
       {putting && (
         <Sheet labelledBy="put-title" onClosed={() => setPutting(false)}>
           {(close) => (
-            <div className="flex flex-col gap-3">
+            <div className={sheetBody}>
               <h2 id="put-title" className="font-rounded text-xl font-bold">
                 From your Bag
               </h2>
-              <div className="max-h-[55vh] overflow-y-auto">
-                <ItemGrid
-                  label="Your Bag"
-                  items={mine}
-                  onPick={(item) => {
-                    setMoving({ item, move: "put" });
-                    setPutting(false);
-                  }}
-                />
-              </div>
+              <Inventory
+                label="Your Bag"
+                items={mine}
+                onPick={(item) => {
+                  setGiving(item);
+                  setPutting(false);
+                }}
+              />
               <button type="button" onClick={close} className="min-h-11 w-full rounded-xl px-6 font-semibold text-bark/70">
                 Close
               </button>
@@ -448,17 +393,11 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
           )}
         </Sheet>
       )}
-      {moving && toolInfo(moving.item.itemId) && (
-        <MoveToolSheet
-          item={moving.item}
-          move={moving.move}
-          tools={((moving.move === "put" ? myTools : guild.chestTools) ?? []).filter((t) => t.itemId === moving.item.itemId)}
-          busy={busy}
-          onMove={(toolId) => move(moving.item, moving.move, 1, toolId)}
-          onClosed={() => setMoving(null)}
-        />
+      {giving && (
+        <ItemCard item={giving} onClosed={() => setGiving(null)}>
+          {(close) => (toolInfo(giving.itemId) ? whichTool(giving, "put", close) : moveButton(giving, "put", close))}
+        </ItemCard>
       )}
-      {moving && !toolInfo(moving.item.itemId) && <MoveSheet item={moving.item} move={moving.move} busy={busy} onMove={(n) => move(moving.item, moving.move, n)} onClosed={() => setMoving(null)} />}
       {asking && (
         <ConfirmDialog
           title={asking === "leave" ? `Leave ${guild.name}?` : asking === "code" ? "Get a new code?" : `Remove ${asking.name}?`}
@@ -541,7 +480,7 @@ export function GuildMemberScreen({ guildId, memberId, onLeft, onOffline }: { gu
         <h2 id="their-bag" className={heading}>
           Bag
         </h2>
-        {them.items.length === 0 ? <p className="text-bark/70">Nothing in it.</p> : <ItemGrid label="Their Bag" items={them.items} />}
+        {them.items.length === 0 ? <p className="text-bark/70">Nothing in it.</p> : <Inventory label="Their Bag" items={them.items} card={(item, closed) => <ItemCard item={item} onClosed={closed} />} />}
       </section>
     </div>
   );

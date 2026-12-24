@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
-import InventoryGrid from "../src/components/InventoryGrid";
+import BagScreen from "../src/components/BagScreen";
 import MerchantScreen from "../src/components/MerchantScreen";
 import QuantityPicker from "../src/components/QuantityPicker";
 import SettingsScreen from "../src/components/SettingsScreen";
@@ -144,7 +144,7 @@ const BAG: Item[] = [
 describe("BAG-3: categories", () => {
   it("only the ones with something show; they filter; Peachies is not a tile", async () => {
     shopServer(BAG);
-    render(<InventoryGrid onOffline={() => {}} />);
+    render(<BagScreen onOffline={() => {}} />);
     const chips = within(await screen.findByRole("group", { name: "Categories" })).getAllByRole("button");
     expect(chips.map((c) => c.textContent)).toEqual(["All", "Tools", "Fish", "Crops"]);
     expect(chips[0]).toHaveAttribute("aria-pressed", "true");
@@ -157,7 +157,7 @@ describe("BAG-3: categories", () => {
 
   it("a backpack of only Peachies is empty", async () => {
     shopServer([{ itemId: "gold", quantity: 40 }]);
-    render(<InventoryGrid onOffline={() => {}} />);
+    render(<BagScreen onOffline={() => {}} />);
     expect(await screen.findByText("Your backpack is empty.")).toBeInTheDocument();
   });
 
@@ -259,40 +259,36 @@ describe("BAG-3: categories", () => {
   });
 });
 
-describe("BAG-4: an item's sheet", () => {
-  it("its facts, the buyer's price and a button to that shop", async () => {
-    shopServer(BAG, { prices: [{ itemId: "bloom-bass", price: 20 }] });
+describe("BAG-4: an item's panel", () => {
+  it("its facts, what the shop pays and a button to that shop, with no request of its own", async () => {
+    shopServer(BAG);
     const onGo = vi.fn();
-    render(<InventoryGrid onOffline={() => {}} onGo={onGo} />);
+    render(<BagScreen onOffline={() => {}} onGo={onGo} />);
     await userEvent.click(await screen.findByRole("button", { name: "Bloom Bass, 1" }));
-    const sheet = screen.getByRole("dialog", { name: "Bloom Bass ×1" });
-    expect(sheet).toHaveTextContent("Fish");
-    expect(within(sheet).getByTestId("item-origin")).toHaveTextContent("Can't be caught for now. Gill Netter still buys them");
-    await waitFor(() => expect(within(sheet).getByTestId("item-price")).toHaveTextContent("Gill pays 20 Peachies each"));
-    await userEvent.click(within(sheet).getByRole("button", { name: "Sell at Gill's" }));
+    const panel = screen.getByTestId("item-panel");
+    expect(within(panel).getByRole("heading", { name: "Bloom Bass ×1" })).toBeInTheDocument();
+    expect(within(panel).getByTestId("item-kind")).toHaveTextContent(/^Fish$/); // a seasonal fish has no rarity
+    expect(panel).toHaveTextContent("Can't be caught for now. Gill Netter still buys them");
+    expect(panel).toHaveTextContent("Gill pays 50 Peachies each");
+    await userEvent.click(within(panel).getByRole("button", { name: "Sell at Gill's" }));
     expect(onGo).toHaveBeenCalledWith("gill");
+    expect(vi.mocked(fetch).mock.calls.map(([u]) => u)).toEqual(["/api/v1/me/inventory"]);
   });
 
-  it("tools have no price; a failed price read leaves it out; Close closes", async () => {
-    shopServer(BAG, { failShop: true });
-    render(<InventoryGrid onOffline={() => {}} onGo={() => {}} />);
+  it("the card has the shop too; a tool has no price", async () => {
+    shopServer(BAG);
+    const onGo = vi.fn();
+    render(<BagScreen onOffline={() => {}} onGo={onGo} />);
     await userEvent.click(await screen.findByRole("button", { name: "Wooden Fishing pole, 1" }));
-    let sheet = screen.getByRole("dialog");
-    expect(sheet).toHaveTextContent("From Gill Netter");
-    expect(within(sheet).queryByTestId("item-price")).not.toBeInTheDocument();
-    await userEvent.click(within(sheet).getByRole("button", { name: "Close" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByTestId("item-panel")).toHaveTextContent("Tools · Wooden");
+    expect(screen.getByTestId("item-panel")).not.toHaveTextContent("pays");
+    expect(screen.getByTestId("item-panel")).toHaveTextContent("In use · 100 of 100 uses left");
     await userEvent.click(screen.getByRole("button", { name: "Trout, 2" }));
-    sheet = screen.getByRole("dialog");
-    await waitFor(() => expect(within(sheet).queryByTestId("item-price")).not.toBeInTheDocument());
-    expect(within(sheet).queryByRole("button", { name: /Sell at/ })).not.toBeInTheDocument();
-  });
-
-  it("a shop that doesn't list the item shows no price", async () => {
-    shopServer(BAG, { prices: [] });
-    render(<InventoryGrid onOffline={() => {}} />);
-    await userEvent.click(await screen.findByRole("button", { name: "Strawberry, 4" }));
-    await waitFor(() => expect(within(screen.getByRole("dialog")).queryByTestId("item-price")).not.toBeInTheDocument());
+    await userEvent.click(screen.getByRole("button", { name: "More about Trout" }));
+    const card = screen.getByRole("dialog", { name: "Trout ×2" });
+    expect(within(card).queryByRole("button", { name: "Throw away" })).not.toBeInTheDocument(); // Gill buys it (ITEM-7)
+    await userEvent.click(within(card).getByRole("button", { name: "Sell at Gill's" }));
+    expect(onGo).toHaveBeenCalledWith("gill");
   });
 });
 
@@ -339,7 +335,7 @@ describe("FE-11: tap targets", () => {
       expect(b.className).toContain("min-w-11");
     }
     unmount();
-    render(<InventoryGrid onOffline={() => {}} />);
+    render(<BagScreen onOffline={() => {}} />);
     await screen.findByRole("list", { name: "Your items" });
     for (const b of screen.getAllByRole("button")) expect(b.className).toContain("min-h-11");
   });

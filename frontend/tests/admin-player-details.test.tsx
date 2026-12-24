@@ -105,8 +105,8 @@ describe("ADMIN-4: a player's tabs", () => {
     expect(screen.getByRole("region", { name: "Kennel 1 · trough full" })).toHaveTextContent("Spot 2: empty");
     expect(screen.queryByRole("button", { name: /Add|Remove/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("tab", { name: "Bag" }));
-    expect(screen.getByRole("list", { name: "Their items" })).toHaveTextContent("Peachies×12");
-    expect(screen.getByRole("button", { name: "Add" })).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Their items" })).getByRole("button", { name: "Peachies, 12" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add an item" })).toBeInTheDocument();
   });
 
   it("quiet days: no battle, hand or letters; empty farm and animals; one letter", async () => {

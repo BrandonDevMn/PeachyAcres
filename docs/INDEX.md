@@ -33,7 +33,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/library.md](design/library.md) | LIB | Shelf Help: the books, where their numbers come from, the item guide |
 | [design/farming.md](design/farming.md) | FARM | Crops, plots and their prices, planting, watering, ripening, harvesting |
 | [design/combat.md](design/combat.md) | COMBAT | Battles: when they start, enemies and drops, turns, winning and losing |
-| [design/items.md](design/items.md) | ITEM | The item list, stacks, starting with nothing, item pictures and categories |
+| [design/items.md](design/items.md) | ITEM | The item list, stacks, starting with nothing, item pictures and categories, throwing away |
 | [design/account.md](design/account.md) | ACCOUNT | Signing in and out, several farmers on one passkey, profile, settings, deleting a farmer, sharing |
 | [design/admin.md](design/admin.md) | ADMIN | Who is an admin, the player list and a player's tabs, Bag changes and their log |
 
@@ -45,7 +45,8 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/app-shell.md](ux/app-shell.md) | SHELL | Pages and parents, top bar, footer, the launcher, moving between pages |
 | [ux/todos.md](ux/todos.md) | TODO | Todos, where the game opens: the rows, their order, what each button does |
 | [ux/onboarding.md](ux/onboarding.md) | ONBOARD | The welcome, the setup steps |
-| [ux/bag-and-you.md](ux/bag-and-you.md) | BAG | The Bag grid, categories and item sheet; Profile's card |
+| [ux/inventory.md](ux/inventory.md) | INV | The one inventory every place uses: chips, search, sort, the panel, an item's card, picking and how many |
+| [ux/bag-and-you.md](ux/bag-and-you.md) | BAG | The Bag: eating, using, selling and throwing away; Profile's card |
 | [ux/action-screens.md](ux/action-screens.md) | ACT | The pond, tunnel and woodland screen: banner, button, finds, can't-act help |
 | [ux/fishing.md](ux/fishing.md) | FISHUI | The Fishing page: a catch as a glowing card to turn over, the odds, Auto |
 | [ux/delving.md](ux/delving.md) | DELVEUI | The Delving page: the dungeon, choosing a level, Delve |

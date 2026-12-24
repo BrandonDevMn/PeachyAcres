@@ -134,6 +134,9 @@ img[src^="/icons/"] {
 .screen-fade { animation: peachy-fade-in 0.15s ease-out both; }
 .sheet-backdrop { animation: peachy-fade-in 0.25s ease-out both; }
 .sheet-backdrop.closing { animation: peachy-fade-out 0.25s ease-in both; }
+/* INV-12: an open item's panel comes up from the bar. */
+@keyframes item-panel-up { from { opacity: 0; transform: translateY(24px); } }
+.item-panel { animation: item-panel-up 0.2s cubic-bezier(0.32, 0.72, 0, 1); }
 .sheet-panel { animation: peachy-modal-in 0.25s cubic-bezier(0.32, 0.72, 0, 1) both; }
 .sheet-panel.closing { animation: peachy-modal-out 0.2s ease-in both; }
 .activity-idle-breathe {

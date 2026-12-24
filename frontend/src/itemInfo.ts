@@ -17,8 +17,8 @@ import { WOODLAND, WOODLANDS } from "@shared/woodlands";
 import { MONTH_NAMES } from "./calendar";
 
 // What the Bag says about an item, docs/ux/bag-and-you.md (BAG-4). Everything
-// here comes from the shared lists (ponds, tunnels, crops); nothing is made up. Prices are not
-// here: the item's sheet asks the shop that buys it.
+// here comes from the shared lists (ponds, tunnels, crops); nothing is made up. Prices are
+// in inventory.ts (priceOf).
 
 export const CATEGORIES = ["tools", "fish", "stone", "woods", "seeds", "crops", "animals", "food", "keepsakes", "medals"] as const;
 export type Category = (typeof CATEGORIES)[number];
