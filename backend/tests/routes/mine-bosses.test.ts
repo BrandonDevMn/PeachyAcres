@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
+import { openFight, resolveTurn } from "../../src/game/battle";
 import migration from "../../migrations/0033_mine_bosses.sql?raw";
 import { hashToken } from "../../src/auth/session";
 import { stageGain, stageView } from "../../src/game/stages";
@@ -104,7 +105,7 @@ describe("BOSS-3, BOSS-6: beating one", () => {
     const res = await p.fight("hissy-fitz");
     expect(res.status).toBe(201);
     const { battle, events } = (await res.json()) as BossFightResponse;
-    expect(battle).toEqual({ id: expect.any(String), enemy: "hissy-fitz", placeId: "pebblepick-tunnel", enemyHp: 15, enemyHpMax: 15, turn: 0, status: "active" });
+    expect(battle).toEqual({ id: expect.any(String), enemy: "hissy-fitz", placeId: "pebblepick-tunnel", enemyHp: 21, enemyHpMax: 21, turn: 0, status: "active" });
     expect(events[0]).toMatchObject({ type: "initiative", first: "you" });
     expect(await p.stats()).toEqual({ energy: 99, health: 10 });
     await p.weaken(battle);
@@ -139,7 +140,7 @@ describe("BOSS-3, BOSS-6: beating one", () => {
     await env.DB.prepare("update characters set health = 1 where farm_id = ?").bind(p.farmId).run();
     const always = createApp(() => NOW, () => 0, undefined, () => 0);
     const b = ((await (await call(always, "POST", FIGHTS, p.cookie, { boss: "hissy-fitz" })).json()) as BossFightResponse).battle;
-    expect(b.enemyHp).toBe(15);
+    expect(b.enemyHp).toBe(21);
     const lost = (await (await call(always, "POST", "/api/v1/me/battle/turns", p.cookie, { battleId: b.id, turn: b.turn, requestId: "lose", action: "attack" })).json()) as BattleTurnResponse;
     expect(lost.battle.status).toBe("lost");
     expect(await p.stats()).toEqual({ energy: 0, health: 1 });
@@ -201,7 +202,42 @@ describe("BOSS-5: how strong they are", () => {
       const [strong, weak] = MONSTER_MOVES[id].map((m) => balance.combat.moves[m]);
       expect([strong!.damageDie, strong!.rechargeDie, weak!.damageDie, weak!.rechargeDie]).toEqual([8, 6, 4, 0]);
     }
-    expect(BOSSES.map((b) => balance.bosses[b.id].health)).toEqual([15, 22, 30, 40, 45, 60, 70, 85]);
+    expect(BOSSES.map((b) => balance.bosses[b.id].health)).toEqual([21, 29, 40, 49, 68, 71, 82, 98]);
+  });
+});
+
+describe("BOSS-5: about 6 wins in 10", () => {
+  // The level and Combat level a player likely has at each, from the first one far into the mine (2026-12-23).
+  it.each([
+    ["hissy-fitz", "stone", 3, 3],
+    ["rusty-hinges", "copper", 4, 4],
+    ["scorchibald", "iron", 5, 5],
+    ["seymour-lots", "gold", 5, 6],
+    ["sir-mortimer-gloom", "diamond", 6, 7],
+    ["count-snackula", "darksteel", 7, 7],
+    ["tara-rasque", "mythreal", 7, 8],
+    ["lichard", "adamantine", 8, 8],
+  ] as const)("%s, in %s at level %i", (enemy, tier, level, skill) => {
+    let seed = 20261223;
+    const dice = (n: number) => Math.floor(((seed = (seed * 48271) % 2147483647) / 2147483647) * n);
+    const { attackBonus, damageBonus, armor, attackEnergy } = balance.combat;
+    const you = { skill, sword: { attackBonus: attackBonus[tier], damageBonus: damageBonus[tier] }, armor: armor[tier] };
+    const full = { energy: balance.player.startEnergy + (level - 1) * balance.player.energyPerLevel, health: balance.player.startHealth + (level - 1) * balance.player.healthPerLevel };
+    let wins = 0;
+    let tired = 0;
+    for (let i = 0; i < 4000; i++) {
+      let energy = full.energy - 1;
+      let s = openFight({ enemy, enemyHp: balance.bosses[enemy].health, health: full.health, level: 1 }, you, dice);
+      while (s.status === "active" && energy >= attackEnergy[tier]) {
+        energy -= attackEnergy[tier];
+        s = resolveTurn({ enemy, enemyHp: s.enemyHp, health: s.health, level: 1 }, "attack", dice, you);
+      }
+      if (s.status === "won") wins++;
+      if (s.status === "active") tired++;
+    }
+    expect(wins / 40).toBeGreaterThan(56);
+    expect(wins / 40).toBeLessThan(65);
+    expect(tired / 40).toBeLessThan(3); // hardly anyone runs out of energy
   });
 });
 

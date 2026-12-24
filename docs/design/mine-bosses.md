@@ -37,9 +37,10 @@ further.
   has two moves, as in COMBAT-18: Hissy Fitz has Snake Snap and Stony Stare, Rusty Hinges Creaky Clobber and Door Slam,
   Scorchibald Belly Bump and Hot Breath, Seymour Lots Club Bonk and Evil Eye, Sir Mortimer Gloom Gloomy Slash and Knight Night,
   Count Snackula Fork Poke and Midnight Snack, Tara Rasque Mane Event and Sting Operation, Lichard Staff Whack and Grave Mistake.
-  *Why these numbers:* a Sword and armor of the best metal to be had by then win about 6 fights in 10 at full health and energy
-  with no food (the user's choice, 2026-12-23), by simulation: Stone for the first, then Copper, Iron, Gold, Gold (there were no
-  Diamond tools then, so Sir Mortimer Gloom is easier with them, and stays so), Darksteel, Mythreal and Adamantine.
+  *Why these numbers:* about 6 fights in 10 are won at full health and energy with no food (the user's choice, 2026-12-23), by
+  simulation, at the level a player likely has by then (3 for the first, then 4, 5, 5, 6, 7, 7 and 8) in a Sword and armor of Stone,
+  Copper, Iron, Gold, Diamond, Darksteel, Mythreal and Adamantine. A level behind wins about 46%, a level ahead about 72%. A test
+  plays them: when health, tools or levels change, it says which boss to look at again.
 - **BOSS-6** Losing and running are as in any battle (COMBAT-6, COMBAT-10) and open nothing. There's no limit on tries, and each
   finds the boss at full health.
 - **BOSS-7** Stages 90, 100 and on have no boss.

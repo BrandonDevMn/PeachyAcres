@@ -97,7 +97,7 @@ describe("PLAYER-15: the level-up", () => {
     await waitFor(() => expect(button).toBeEnabled());
     await userEvent.click(button);
     await screen.findByTestId("toast");
-    await waitFor(() => expect(screen.getByTestId("toast")).toHaveTextContent("You reached level 3! +10 energy, +1 health"), { timeout: 7000 });
+    await waitFor(() => expect(screen.getByTestId("toast")).toHaveTextContent("You reached level 3! +10 energy, +2 health"), { timeout: 7000 });
     await waitFor(() => expect(screen.getByTestId("footer-level")).toHaveTextContent("Lv 3"));
     expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("/120");
   });

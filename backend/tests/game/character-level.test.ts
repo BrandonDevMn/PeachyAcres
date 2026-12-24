@@ -20,16 +20,16 @@ describe("PLAYER-12: the character level comes from the sum of skill levels", ()
     expect(levelSum({ mining: xpForLevel(3), fishing: xpForLevel(3) })).toBe(10);
   });
 
-  it("each level adds 10 energy and 1 health", () => {
-    expect([ENERGY_PER_LEVEL, HEALTH_PER_LEVEL]).toEqual([10, 1]);
+  it("each level adds 10 energy and 2 health", () => {
+    expect([ENERGY_PER_LEVEL, HEALTH_PER_LEVEL]).toEqual([10, 2]);
   });
 });
 
 describe("PLAYER-11, PLAYER-13: blessings add a tenth of the new maximum", () => {
-  it("January at level 3: 132 energy; February: 13 health", () => {
-    const level3 = { energy: 200, energyMax: 120, health: 50, healthMax: 12 };
+  it("January at level 3: 132 energy; February: 15 health", () => {
+    const level3 = { energy: 200, energyMax: 120, health: 50, healthMax: 14 };
     expect(toStats(level3, 1).energy.max).toBe(132);
-    expect(toStats(level3, 2).health.max).toBe(13);
-    expect(toStats(level3, 12)).toEqual({ energy: { current: 120, max: 120 }, health: { current: 12, max: 12 } });
+    expect(toStats(level3, 2).health.max).toBe(15);
+    expect(toStats(level3, 12)).toEqual({ energy: { current: 120, max: 120 }, health: { current: 14, max: 14 } });
   });
 });

@@ -19,8 +19,8 @@ export const balance = {
     skillLevelsPerCharacterLevel: 10,
     /** Max energy added by each character level above 1. */
     energyPerLevel: 10,
-    /** Max health added by each character level above 1. */
-    healthPerLevel: 1,
+    /** Max health added by each character level above 1. The user's (2026-12-23). */
+    healthPerLevel: 2,
   },
   /** docs/design/account.md */
   account: {
@@ -463,17 +463,18 @@ export const balance = {
   },
   /**
    * docs/design/mine-bosses.md: the stage of the mine each guards, and its stats, which never grow. The stages are the user's; the
-   * stats are Claude's picks (2026-12-23), for the user's 6 wins in 10 in a Sword and armor of the best metal to be had by then.
+   * stats are Claude's picks, approved by the user (2026-12-23), for 6 wins in 10 at the level a player likely has by then, in a Sword
+   * and armor of the best metal, or Diamond, to be had.
    */
   bosses: {
-    "hissy-fitz": { stage: 10, health: 15, offense: 5, defense: 0, initiative: 2, damageBonus: 2, armor: 0 },
-    "rusty-hinges": { stage: 20, health: 22, offense: 10, defense: 5, initiative: 5, damageBonus: 3, armor: 0 },
-    scorchibald: { stage: 30, health: 30, offense: 10, defense: 10, initiative: 5, damageBonus: 4, armor: 0 },
-    "seymour-lots": { stage: 40, health: 40, offense: 10, defense: 15, initiative: 5, damageBonus: 5, armor: 0 },
-    "sir-mortimer-gloom": { stage: 50, health: 45, offense: 10, defense: 15, initiative: 5, damageBonus: 5, armor: 0 },
-    "count-snackula": { stage: 60, health: 60, offense: 15, defense: 25, initiative: 7, damageBonus: 7, armor: 0 },
-    "tara-rasque": { stage: 70, health: 70, offense: 15, defense: 30, initiative: 7, damageBonus: 8, armor: 0 },
-    lichard: { stage: 80, health: 85, offense: 15, defense: 35, initiative: 7, damageBonus: 9, armor: 0 },
+    "hissy-fitz": { stage: 10, health: 21, offense: 5, defense: 0, initiative: 2, damageBonus: 2, armor: 0 },
+    "rusty-hinges": { stage: 20, health: 29, offense: 10, defense: 5, initiative: 5, damageBonus: 3, armor: 0 },
+    scorchibald: { stage: 30, health: 40, offense: 10, defense: 10, initiative: 5, damageBonus: 4, armor: 0 },
+    "seymour-lots": { stage: 40, health: 49, offense: 10, defense: 15, initiative: 5, damageBonus: 5, armor: 0 },
+    "sir-mortimer-gloom": { stage: 50, health: 68, offense: 10, defense: 15, initiative: 5, damageBonus: 6, armor: 0 },
+    "count-snackula": { stage: 60, health: 71, offense: 15, defense: 25, initiative: 7, damageBonus: 7, armor: 0 },
+    "tara-rasque": { stage: 70, health: 82, offense: 15, defense: 30, initiative: 7, damageBonus: 8, armor: 0 },
+    lichard: { stage: 80, health: 98, offense: 15, defense: 35, initiative: 7, damageBonus: 9, armor: 0 },
   },
   /** docs/design/time.md, "Monthly blessings". "10%" means +10 percentage points. */
   blessings: {

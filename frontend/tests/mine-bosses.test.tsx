@@ -31,7 +31,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 const stats = (energy = 100, health = 10) => ({ energy: { current: energy, max: 100 }, health: { current: health, max: 10 } });
 const view = (stage: number, catches: number, bossWaiting?: true): StageView => ({ skill: "mining", ...stageAt(stage), catches, needed: 10, ...(bossWaiting ? { bossWaiting } : {}) });
-const fight = (extra: Partial<Battle> = {}): Battle => ({ id: "b1", enemy: "hissy-fitz", placeId: "pebblepick-tunnel", enemyHp: 15, enemyHpMax: 15, turn: 0, status: "active", ...extra });
+const fight = (extra: Partial<Battle> = {}): Battle => ({ id: "b1", enemy: "hissy-fitz", placeId: "pebblepick-tunnel", enemyHp: 21, enemyHpMax: 21, turn: 0, status: "active", ...extra });
 const ROLL = [{ type: "initiative", you: 14, enemy: 9, first: "you" }];
 
 function page({ stage = view(10, 10, true), bag = ["pickaxe", "sword"], energy = 100, refuse = false, down = false, tools = undefined as unknown } = {}) {
@@ -70,7 +70,7 @@ const button = () => screen.findByRole("button", { name: /^Fight/ });
 describe("ACT-16: the boss on the tunnel's page", () => {
   it("in the way: who it is, how strong, what it drops, and Fight", async () => {
     const p = page();
-    expect(await card()).toHaveTextContent("Hissy FitzBlocks the way to stage 1115 health · Initiative 2Offense 5 · Defense 0Drops: Shed Snakeskin");
+    expect(await card()).toHaveTextContent("Hissy FitzBlocks the way to stage 1121 health · Initiative 2Offense 5 · Defense 0Drops: Shed Snakeskin");
     expect(await card()).toHaveTextContent("Not ready? Go back a stage and keep mining.");
     expect(screen.getByTestId("stage-line")).toHaveTextContent("Stage 10Boss");
     // BOSS-2: nothing to mine with here, until a stage back.
@@ -163,7 +163,7 @@ describe("BATTLEUI-1, BATTLEUI-5: fighting it, in the whole game", () => {
         }
         if (url === "/api/v1/me/battle/turns") {
           mine = view(11, 0);
-          return Response.json({ battle: fight({ enemyHp: 0, turn: 1, status: "won" }), opened: 11, stage: { ...mine, movedUp: false }, events: [{ type: "you_hit", amount: 15 }, { type: "won", drop: "shed-snakeskin" }], stats: stats(89), items: [{ itemId: "sword", quantity: 1 }, { itemId: "pickaxe", quantity: 1 }, { itemId: "shed-snakeskin", quantity: 1 }] });
+          return Response.json({ battle: fight({ enemyHp: 0, turn: 1, status: "won" }), opened: 11, stage: { ...mine, movedUp: false }, events: [{ type: "you_hit", amount: 21 }, { type: "won", drop: "shed-snakeskin" }], stats: stats(89), items: [{ itemId: "sword", quantity: 1 }, { itemId: "pickaxe", quantity: 1 }, { itemId: "shed-snakeskin", quantity: 1 }] });
         }
         throw new Error(`unexpected ${url}`);
       }),
@@ -198,7 +198,7 @@ describe("BATTLEUI-2: what a win says", () => {
 describe("LIB-3, BAG-4: what the game says about them", () => {
   it("the library lists all eight, and each item says where it's from", () => {
     const lines = BOOKS.flatMap((b) => b.sections).find((s) => s.title === "The mine's bosses")!.lines;
-    expect(lines).toContain("Stage 10: Hissy Fitz, 15 health. Snake Snap (3 to 6 damage), Stony Stare (3 to 10 damage, recharges on a d6). Drops Shed Snakeskin, which Marnie buys for 100 Peachies.");
+    expect(lines).toContain("Stage 10: Hissy Fitz, 21 health. Snake Snap (3 to 6 damage), Stony Stare (3 to 10 damage, recharges on a d6). Drops Shed Snakeskin, which Marnie buys for 100 Peachies.");
     for (const b of BOSSES) {
       expect(lines.some((l) => l.startsWith(`Stage ${balance.bosses[b.id].stage}: ${b.name}`))).toBe(true);
       expect([categoryOf(b.drop), originOf(b.drop)]).toEqual(["keepsakes", `From ${b.name}, on stage ${balance.bosses[b.id].stage} of Pebblepick Tunnel`]);
