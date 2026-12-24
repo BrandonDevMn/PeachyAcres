@@ -1,3 +1,4 @@
+import { balance } from "@shared/balance";
 import { BOSSES, type BossId } from "@shared/bosses";
 import { FARM_ICONS } from "@shared/farm-icons";
 import { ICON_IDS } from "@shared/icons";
@@ -282,11 +283,15 @@ export const BONFIRE_PICTURES = {
   flame4: "/bonfire/flame-4.webp",
 } as const;
 
+/** The Dice page's dice and the parchment they land on (docs/ux/misc.md), written by scripts/make-dice.py. */
+export const diePicture = (sides: number) => `/dice/d${sides}.webp`;
+export const PARCHMENT_PICTURE = "/dice/parchment.webp";
+
 /** The launcher button's four tiles (SHELL-14), written by scripts/make-banners.py: bigger than an icon, to stay sharp. */
 export const FARM_MENU_PICTURE = "/farm/farm-menu.webp";
 
 /** Every picture the game loads up front (DS-6): the icons and the location banners. */
-export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...new Set(Object.values(FARM_BANNERS)), ...Object.values(TOWN_BANNERS), ...Object.values(GAME_PICTURES), ...Object.values(AQUARIUM_PICTURES), ...Object.values(BONFIRE_PICTURES), FARM_MENU_PICTURE];
+export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...new Set(Object.values(FARM_BANNERS)), ...Object.values(TOWN_BANNERS), ...Object.values(GAME_PICTURES), ...Object.values(AQUARIUM_PICTURES), ...Object.values(BONFIRE_PICTURES), ...balance.misc.dice.map(diePicture), PARCHMENT_PICTURE, FARM_MENU_PICTURE];
 
 export function iconSrc(name: IconName): string {
   return `/icons/${name}.png`;

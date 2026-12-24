@@ -355,6 +355,8 @@ export const balance = {
   misc: {
     /** The dice, by their sides. */
     dice: [2, 4, 6, 8, 10, 12, 20, 100],
+    /** How many of the last rolls show. The user's (2026-12-24). */
+    rollsShown: 5,
     /** Where the Life Counter starts and resets to. */
     lifeStart: 20,
   },

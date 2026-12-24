@@ -4,8 +4,8 @@ import { type SwitchId, isOn, onSwitch } from "./switches";
 // Sounds and music, docs/ux/misc.md (MISC-12 to MISC-16). The files are made by scripts/make-sounds.py. Web Audio, not <audio>:
 // it can loop with no gap, plays at once, and shows no player on the lock screen. Whatever fails is skipped, quietly.
 
-export type SoundName = StageSkill | "sword";
-const NAMES: readonly SoundName[] = ["fishing", "mining", "foraging", "sword"];
+export type SoundName = StageSkill | "sword" | "dice";
+const NAMES: readonly SoundName[] = ["fishing", "mining", "foraging", "sword", "dice"];
 const fileOf = (name: string) => `/sounds/${name}.mp3`;
 /** The file has a little of the loop before and after it, so any one length of it from inside joins up (make-sounds.py). */
 export const MUSIC = { file: fileOf("peach-porch"), from: 0.25, length: (160 * 60) / 88 } as const;

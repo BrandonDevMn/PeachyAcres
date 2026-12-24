@@ -72,7 +72,7 @@ describe("MISC-12: the switches", () => {
     const sounds = screen.getByRole("switch", { name: "Sounds" });
     expect(music).not.toBeChecked();
     expect(sounds).not.toBeChecked();
-    expect(sounds).toHaveAccessibleDescription("When you fish, mine, forage or swing a sword.");
+    expect(sounds).toHaveAccessibleDescription("When you fish, mine, forage, swing a sword or roll dice.");
     await userEvent.click(music);
     await act(settled);
     expect([isOn("music"), isOn("sounds")]).toEqual([true, false]);
@@ -159,7 +159,7 @@ describe("MISC-16: only what's wanted, and never a fuss", () => {
     setOn("sounds", true);
     document.body.click();
     await settled();
-    expect(fetched.sort()).toEqual(["fishing", "foraging", "mining", "sword"].map((n) => `/sounds/${n}.mp3`));
+    expect(fetched.sort()).toEqual(["dice", "fishing", "foraging", "mining", "sword"].map((n) => `/sounds/${n}.mp3`));
     for (const file of [...fetched, MUSIC.file]) expect(existsSync(join(__dirname, "../public", file))).toBe(true);
   });
 

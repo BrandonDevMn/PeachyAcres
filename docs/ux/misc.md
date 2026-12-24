@@ -1,7 +1,7 @@
 # Miscellaneous
 
 Rule prefix: `MISC` · Numbers: `balance.misc` · Code: `frontend/src/components/MiscScreens.tsx`,
-`UpdaterScreen.tsx`, `src/random.ts`, `src/awake.ts`,
+`UpdaterScreen.tsx`, `src/random.ts`, `public/dice/` (made by `scripts/make-dice.py`), `src/awake.ts`,
 `src/phoneStore.ts`, `src/pwa/updater.ts` · Tiles: [app-shell.md](app-shell.md) (SHELL-14)
 
 The launcher's Miscellaneous section also has Settings, Share and Admin (SHELL-14); this page is about the rest.
@@ -12,9 +12,18 @@ getting the newest version of the game, and keeping the screen awake.
 - **MISC-1** Dice and Life Counter are tiles in the launcher's Miscellaneous section, each its own
   page. Neither calls the server or saves anything there.
   *Why:* the user's rule. It's also why their dice are the phone's, not `randomInt`.
-- **MISC-2** Dice shows a button for each of `balance.misc.dice`. A tap rolls that one die at once and
-  shows its number big, with which die it was. Every face is equally likely. Each roll steps in
-  anew, so the same number twice still looks rolled.
+- **MISC-2** Dice shows a button for each of `balance.misc.dice`, with that die's picture over its name; the last one rolled is
+  outlined. A tap rolls that one die: its picture tumbles on the parchment, then its number shows on the ribbon under it, with
+  "You rolled a d6!" above. Every face is equally likely, and the same number can come twice in a row; each roll tumbles anew, so
+  it still looks rolled.
+  *Why repeats stay:* without them, rolling a d6 twice could never give doubles (the user's choice, 2026-12-24).
+- **MISC-19** The number is decided at the tap; the tumble (`ROLL_MS`) only shows it. A tap on a die waits for the one that's tumbling
+  to land. With Reduce Motion on the number shows at once. VoiceOver reads the result once, when it lands.
+- **MISC-20** Under the parchment are the last `balance.misc.rollsShown` rolls, newest first ("d6: 3"), always on one line, so the dice never move. They go when the player
+  leaves the page.
+- **MISC-21** The dice pictures have no numbers or dots on them, and the d2 is a coin.
+  *Why:* a die drawn showing a 5 over a rolled 3 looks wrong.
+- **MISC-22** (device) The tumble is smooth, and the sound comes with the tap.
 - **MISC-3** The Life Counter shows one total, starting at `balance.misc.lifeStart`, with − and +, one at
   a time. It has no lowest or highest number: some cards allow less than 0.
 - **MISC-4** The total stays on the phone, whoever is playing, until Reset, which asks first and puts
@@ -51,9 +60,9 @@ Code: `frontend/src/awake.ts`
 Code: `frontend/src/sound.ts`, `src/switches.ts` · Files: `public/sounds/`, made by `scripts/make-sounds.py`
 
 - **MISC-12** Settings has two switches, off until switched on and kept on the phone for every farmer on it: "Sounds" ("When you
-  fish, mine, forage or swing a sword.") and "Music" ("A farm tune in the background."). Each works at once.
+  fish, mine, forage, swing a sword or roll dice.") and "Music" ("A farm tune in the background."). Each works at once.
 - **MISC-13** With Sounds on, a go plays its sound as its animation starts, whether or not it finds something: fishing, mining, foraging
-  and a Sword's attack (Delving and the mine's bosses), by tap or Auto. A go that can't start makes none, and nor does Todos.
+  and a Sword's attack (Delving and the mine's bosses), by tap or Auto. So does a die, as its tumble starts (MISC-19). A go that can't start makes none, and nor does Todos.
 - **MISC-14** With Music on, one tune ("Peach Porch", the user's pick) loops with no gap on every page. It stops when the game leaves the
   screen and goes on when it's back. The phone needs one tap after the game opens before it lets anything play. Music is quieter than
   the sounds.

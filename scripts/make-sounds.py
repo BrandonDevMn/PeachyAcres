@@ -48,7 +48,16 @@ def sword():
     out*=np.sin(np.pi*u)**1.6
     v=t(.25); shing=sum(a*np.sin(2*np.pi*f*v) for f,a in((3150,.1),(4720,.06)))*np.exp(-v*18)
     return fade(mix(.45,(0,out),(.13,shing)))
-for name,f in(('fishing',fish),('mining',mine),('foraging',forage),('sword',sword)): save(name,f(),.7)
+def dice():
+    # a rattle of five knocks, then the die lands at .47, as its tumble ends (MISC-19); its own numbers, so the others stay as they are
+    own=np.random.default_rng(153)
+    def clack(a,f,d=.07):
+        u=t(d); body=sum(g*np.sin(2*np.pi*f*r*u+p) for r,g,p in((1,.7,0),(1.63,.4,1),(2.41,.25,2)))*np.exp(-u*75)
+        return a*fade(body+band(own.uniform(-1,1,int(R*d)),1800,7000)*np.exp(-u*170)*.75,.0005,.01)
+    u=t(.12); thud=.9*np.sin(2*np.pi*185*u)*np.exp(-u*38)
+    hits=((0,.35,1500),(.06,.45,1250),(.115,.35,1650),(.18,.5,1350),(.25,.4,1550),(.47,1,980))
+    return fade(mix(.8,*[(at,clack(a,f)) for at,a,f in hits],(.47,thud),(.56,clack(.4,1120)),(.62,clack(.2,1200))),.0005)
+for name,f in(('fishing',fish),('mining',mine),('foraging',forage),('sword',sword),('dice',dice)): save(name,f(),.7)
 # --- music
 N={'C':0,'D':2,'E':4,'F':5,'G':7,'A':9,'B':11}
 def hz(n):

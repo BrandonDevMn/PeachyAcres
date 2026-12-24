@@ -1,7 +1,9 @@
 import { balance } from "@shared/balance";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { PARCHMENT_PICTURE, diePicture } from "../icons";
 import { readPhone, writePhone } from "../phoneStore";
 import { randomBelow } from "../random";
+import { playSound } from "../sound";
 import ConfirmDialog from "./ConfirmDialog";
 
 // Dice and the Life Counter, docs/ux/misc.md. Both run on the phone: no server calls (MISC-1).
@@ -9,22 +11,62 @@ import ConfirmDialog from "./ConfirmDialog";
 const M = balance.misc;
 export const LIFE_KEY = "peachy-life";
 
-/** MISC-2: tap a die and it rolls. */
+/** How long a die tumbles (MISC-19). Claude's pick; the sound lands with it (make-sounds.py). */
+export const ROLL_MS = 500;
+const calm = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+type Roll = { sides: number; value: number; n: number };
+
+/** MISC-2, MISC-19, MISC-20: tap a die, it tumbles on the parchment and lands on its number. */
 export function DiceScreen() {
-  const [roll, setRoll] = useState<{ sides: number; value: number; n: number } | null>(null);
+  const [roll, setRoll] = useState<Roll | null>(null);
+  const [landed, setLanded] = useState<Roll[]>([]); // the newest first
+  const rolling = roll !== null && landed[0]?.n !== roll.n;
+  const land = (r: Roll) => setLanded((before) => [r, ...before].slice(0, M.rollsShown));
+
+  useEffect(() => {
+    if (!roll || !rolling) return;
+    const timer = setTimeout(() => land(roll), ROLL_MS);
+    return () => clearTimeout(timer);
+  }, [roll, rolling]);
+
+  const tap = (sides: number) => {
+    if (rolling) return;
+    const next = { sides, value: randomBelow(sides) + 1, n: (roll?.n ?? 0) + 1 };
+    void playSound("dice");
+    setRoll(next);
+    if (calm()) land(next);
+  };
+
   return (
     <div className="flex flex-col gap-3">
-      <div role="status" className="flex min-h-44 flex-col items-center justify-center rounded-2xl bg-card p-4 text-center shadow-sm">
-        {roll ? (
-          // A new key each roll, so the same number twice still shows it rolled.
-          <div key={roll.n} data-testid="roll" className="screen-step">
-            <p className="font-semibold text-bark/80">You rolled a d{roll.sides}</p>
-            <p data-testid="roll-value" className="font-rounded text-8xl font-bold leading-tight text-peach-600 tabular-nums">
-              {roll.value}
-            </p>
-          </div>
-        ) : (
-          <p className="font-semibold text-bark/80">Tap a die to roll it.</p>
+      <div className="relative -mx-2 aspect-[1320/729]">
+        <img src={PARCHMENT_PICTURE} alt="" decoding="sync" className="absolute inset-0 h-full w-full" />
+        {/* A new key each roll, so the same die twice tumbles again. */}
+        {roll && <img key={roll.n} data-testid="die" src={diePicture(roll.sides)} alt="" className={`absolute left-[36.5%] top-[23%] w-[23%] ${rolling ? "die-tumble" : ""}`} />}
+        {/* Empty while it tumbles, so VoiceOver reads the result once. */}
+        <div role="status" className="absolute inset-0 text-center font-rounded font-bold text-bark">
+          {!roll && <p className="absolute inset-x-[20%] top-[34%] text-xl">Tap a die to roll it.</p>}
+          {roll && !rolling && (
+            <>
+              <p className="absolute inset-x-[15%] top-[8%] text-xl leading-tight">You rolled a d{roll.sides}!</p>{" "}
+              <p data-testid="roll-value" className="die-number absolute left-[31.5%] top-[70.5%] flex h-[17%] w-[33%] items-center justify-center text-4xl leading-none tabular-nums">
+                {roll.value}
+              </p>
+            </>
+          )}
+        </div>
+      </div>
+      {/* Its one row is there from the start, and five times "d100: 100" fits in it, so the dice never move under a thumb. */}
+      <div className="h-7">
+        {landed.length > 0 && (
+          <ol aria-label="Last rolls" className="flex justify-center gap-1 text-xs font-semibold tabular-nums text-bark">
+            {landed.map((r) => (
+              <li key={r.n} className="w-[19.4%] whitespace-nowrap rounded-full bg-peach-100 py-1.5 text-center">
+                d{r.sides}: {r.value}
+              </li>
+            ))}
+          </ol>
         )}
       </div>
       <ul aria-label="Dice" className="grid grid-cols-4 gap-2">
@@ -33,9 +75,11 @@ export function DiceScreen() {
             <button
               type="button"
               aria-label={`Roll a d${sides}`}
-              onClick={() => setRoll((last) => ({ sides, value: randomBelow(sides) + 1, n: (last?.n ?? 0) + 1 }))}
-              className="h-16 min-w-11 flex-1 rounded-2xl bg-peach-600 text-xl font-bold text-white shadow-sm active:bg-peach-500"
+              aria-disabled={rolling}
+              onClick={() => tap(sides)}
+              className={`flex min-w-11 flex-1 flex-col items-center gap-1 rounded-2xl bg-card px-2 py-2.5 text-lg font-bold leading-tight text-bark shadow-sm ring-inset ${roll?.sides === sides ? "ring-3 ring-peach-600" : "ring-1 ring-peach-100"}`}
             >
+              <img src={diePicture(sides)} alt="" width={52} height={52} />
               d{sides}
             </button>
           </li>

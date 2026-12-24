@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-24 (after change 151 and 152). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-24 (after change 153). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -173,12 +173,17 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   them all with `scripts/make-sounds.py`. The volumes are Claude's picks.
 - Change 152 shipped: a Beta features switch in Settings, off for everyone (MISC-17). It hides Delving for now (MISC-18, `src/beta.ts`); the user will say when
   it's finished. Phone only, no server change.
+- Change 153 shipped: Dice has the user's pictures and parchment, a tumble, a sound and the last five rolls (MISC-2, MISC-13, MISC-19 to MISC-22). The rolls are as
+  before: on the phone, fair, repeats and all. The user picked the sound. The tumble is Claude's pick. Phone only, no server change. The user
+  wants every page's banner and name to stay alike, so their mockup's wood page and hanging sign weren't built.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
+- **From change 153**: screenshots of Dice after a d6 and after a d100. On the phone only: the tumble is smooth, and with Sounds on the
+  rattle comes with the tap and is loud enough (MISC-22).
 - **From change 151**, on the phone only (MISC-15): on silent there's no sound; a podcast keeps playing with Sounds and Music on; the tune loops with no gap and
   comes back after leaving the game; and whether the music and sounds are too loud or too quiet.
 - **From change 150**, on the phone only (MISC-11): with the game open and left alone past the Auto-Lock time, the screen stays lit; the same after
