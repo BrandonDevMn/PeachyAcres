@@ -1,3 +1,4 @@
+import { FISH_BY_RARITY } from "../../src/shared/fish";
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { hashToken } from "../../src/auth/session";
@@ -41,7 +42,7 @@ describe("COOK-1, COOK-2, COOK-3: the kitchen", () => {
     expect(built.map((r) => r.status).sort()).toEqual([201, 409]);
     expect(await bag(farmId)).toEqual({ coal: 2, egg: 1 });
     expect((await json(await call(app, "GET", KITCHEN, cookie))).recipes).toEqual(
-      [["scrambled-eggs", { coal: 1, egg: 1 }], ["cooked-fish", { coal: 1, trout: 1 }], ["coffee", { coal: 1, "coffee-beans": 1 }]].map(([itemId, needs]) => ({ itemId, needs, energy: balance.kitchen.energy, ...(itemId === "cooked-fish" && { swap: { item: "trout", for: ["trout", "puddle-perch"] } }) })),
+      [["scrambled-eggs", { coal: 1, egg: 1 }], ["cooked-fish", { coal: 1, trout: 1 }], ["coffee", { coal: 1, "coffee-beans": 1 }]].map(([itemId, needs]) => ({ itemId, needs, energy: balance.kitchen.energy, ...(itemId === "cooked-fish" && { swap: { item: "trout", for: FISH_BY_RARITY.common } }) })),
     );
     const answers = await Promise.all([0, 1].map(() => call(app, "POST", `${KITCHEN}/crafts`, cookie, { itemId: "scrambled-eggs" })));
     expect(answers.map((r) => r.status).sort()).toEqual([200, 409]);

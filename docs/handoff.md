@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-24 (after change 163). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-24 (after change 164). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -196,12 +196,17 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   says Sleep below 6. Crops sell for 80 (Claude's suggestion, the user's yes), so Cheese is 115: Claude kept the rule that it pays 15 more than what goes in,
   and told the user after. Bosses didn't change: 57 to 61 wins in 100 by simulation. Auto's arrows point the way they turn. No API or migration change.
   Talked about and dropped: a Necronium pole as the only one at 100%.
+- Change 164 shipped: 105 fish in five sets of 21, Core all year and one for each season (FISH-6, FISH-9, FISHUI-9). The user's 89 new pictures are in
+  (`import-fish.py`); the names are Claude's. The four old seasonal fish are Rares at 40, Aurora Ray is Winter's Mythic. The rarity odds didn't change. No API
+  or migration change. **Next, the user's choice: the collection page**, a slot for each fish by set; catches are already counted (FISH-8).
+- The user asked about storage (2026-12-24): iOS 17 and later gives a Home Screen app about 60% of the disk; everything in `public/` is 15 MB.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
+- **From change 164**: screenshots of a new fish on its card, of the line under the rarities, and of the aquarium with a few new fish.
 - **From changes 161 to 163**: screenshots of a catch turned over, and of Todos. On the phone only: Auto's arrows turn the way they point, and cards turning
   over by themselves feels right (0.7 seconds face down, 3 seconds for Epic and up with Auto). Ask how watering at 6 to 2 a crop feels, and eggs, which sell for 10.
 - **From change 160**, on the iPhone 16e: screenshots of Solitaire some moves in and of a catch face down. On the phone only: dragging the wider cards feels good
@@ -256,7 +261,7 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - **From changes 118 to 120** (2026-12-23): screenshots of the pop-up with food and without, the tunnel's chance card (eleven
   finds), the Workbench's list (48 recipes: is it too long to scroll?) and the smelter pop-up (eight recipes). Ask how 10 energy
   a go with Wooden tools and the climb to each new ore feel.
-- **Later, the user's** (2026-12-23): minions and bosses for delving; the mine bosses' items as crafting materials; more to find in the woods, whose later stages only get harder for now; the collection page for fish; the 12 seasonal finds.
+- **Later, the user's** (2026-12-23): minions and bosses for delving; the mine bosses' items as crafting materials; more to find in the woods, whose later stages only get harder for now; the 8 seasonal finds that aren't fish.
 - **From changes 116 and 117** (2026-12-23): a screenshot of a solitaire Hint. On the phone only: the cards going up by themselves
   look smooth.
 - **From changes 110 to 115** (2026-12-23): screenshots of the Town section (do two-line labels fit?), a pond with Auto

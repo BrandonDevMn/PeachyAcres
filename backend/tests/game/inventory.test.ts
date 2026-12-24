@@ -1,11 +1,12 @@
+import { FISH, FISH_BY_RARITY, RARITIES } from "../../src/shared/fish";
 import { describe, expect, it } from "vitest";
 import { STARTING_ITEMS, inventoryView, isItemId } from "../../src/game/inventory";
-import { ITEMS } from "../../src/shared/items";
+import { ITEMS, itemName } from "../../src/shared/items";
 
 // Covers docs/design/items.md (pure logic), AC-1 and AC-3.
 
 describe("ITEM-1: items", () => {
-  it("lists Peachies then Fishing pole (then Trout, docs/design/gathering.md, then the seasonal fish, docs/design/gathering.md)", () => {
+  it("lists Peachies then Fishing pole (then the fish, commonest first)", () => {
     expect(ITEMS).toEqual([
       { id: "gold", name: "Peachies" },
       { id: "fishing-pole", name: "Wooden Fishing pole" },
@@ -18,22 +19,7 @@ describe("ITEM-1: items", () => {
       { id: "mythreal-fishing-pole", name: "Mythreal Fishing pole" },
       { id: "adamantine-fishing-pole", name: "Adamantine Fishing pole" },
       { id: "necronium-fishing-pole", name: "Necronium Fishing pole" },
-      { id: "trout", name: "Trout" },
-      { id: "puddle-perch", name: "Puddle Perch" },
-      { id: "clover-carp", name: "Clover Carp" },
-      { id: "buttermilk-catfish", name: "Buttermilk Catfish" },
-      { id: "honeycomb-bream", name: "Honeycomb Bream" },
-      { id: "bluebell-betta", name: "Bluebell Betta" },
-      { id: "thunder-pike", name: "Thunder Pike" },
-      { id: "lanternfin", name: "Lanternfin" },
-      { id: "golden-peach-koi", name: "Golden Peach Koi" },
-      { id: "moonlit-sturgeon", name: "Moonlit Sturgeon" },
-      { id: "starfall-dragonfish", name: "Starfall Dragonfish" },
-      { id: "aurora-ray", name: "Aurora Ray" },
-      { id: "bloom-bass", name: "Bloom Bass" },
-      { id: "sunburn-trout", name: "Sunburn Trout" },
-      { id: "pumpkin-perch", name: "Pumpkin Perch" },
-      { id: "frostbite-flounder", name: "Frostbite Flounder" },
+      ...RARITIES.flatMap((r) => FISH_BY_RARITY[r]).map((id) => ({ id, name: itemName(id) })), // docs/design/fishing.md, commonest first
       // docs/design/gathering.md.
       { id: "pickaxe", name: "Wooden Pickaxe" },
       { id: "stone-pickaxe", name: "Stone Pickaxe" },
@@ -198,4 +184,9 @@ describe("ITEM-1, ITEM-2: inventoryView", () => {
     expect(inventoryView([{ itemId: "gold", quantity: 1.5 }])).toEqual([]);
     expect(inventoryView([])).toEqual([]);
   });
+});
+
+it("ITEM-1, FISH-6: a fish's name is its id in words", () => {
+  for (const id of FISH) expect(itemName(id).toLowerCase().replaceAll(" ", "-")).toBe(id);
+  expect(itemName("stained-glass-angelfish")).toBe("Stained Glass Angelfish");
 });

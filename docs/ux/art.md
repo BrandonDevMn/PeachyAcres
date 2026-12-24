@@ -32,7 +32,8 @@ request, the user gets the art made and sends a zip, and Claude imports it.
 2. For an image generator, send a **style reference** made from the game's own art with the request, and ask for one large
    picture at a time, painted, not drawn with code. Say that each is a different picture, and ask for a zip with named files (2026-12-23). Asking for tiny sizes, few colours or a zip gets flat, simple shapes (seen
    2026-12-23).
-3. A new fish is a side view facing right, like the others: the aquarium flips it to swim left (AQUAUI-3).
+3. A new fish is a side view facing right, like the others: the aquarium flips it to swim left (AQUAUI-3). Purple and pink ones
+   go on bright green (#00FF00), or the magenta takes holes out of them. Say one picture each, never a sheet cut up: that cut off faces and tails.
 4. Fire, and anything else that glows, goes on pure black, not magenta: its brightness becomes how solid it is, with no pink rim.
 5. Until the art arrives, show what exists (item icons, plain tiles). Never fill the gap with
    drawn art.
@@ -55,6 +56,7 @@ One sheet with everything on it works for icons (cut out, 48 × 48), never for b
    `import-scene-panels.py` or `import-panel-art.py`.
    Painted poses or items on magenta, any size: `import-pose-sheets.py` cuts them, one scale for all of a monster's poses. Look
    for leftover pink in a glow or smoke: it can't tell those from the background.
+   Fish, one to a picture: `import-fish.py` does a whole folder, with dark outlines.
 6. If the user sent a CHARACTER.md, its lines go verbatim into the code file the design doc names.
 
 Scenes are 256 × 240 (one frame each, up to 64 colours); when an artist sends tall panels,

@@ -14,9 +14,8 @@ and the mine has bosses ([mine-bosses.md](mine-bosses.md)). What a cast brings i
 - **GATHER-1** One place of each kind, open all year: Lazy Lure Pond, Pebblepick Tunnel and Acornwhistle Woods (the
   user's names). They belong to no season. The twelve seasonal places are kept in the shared place files for their finds and for
   old pages (GATHER-7).
-- **GATHER-12** The seasonal finds can't be found for now: Bloom Bass, Sunburn Trout, Pumpkin Perch and Frostbite Flounder;
-  the uncut Bloomstone, Sunburst Ruby, Amberleaf and Frost Sapphire; Fairy Truffle, Golden Honeycomb, Royal Acorn and
-  Frostcap Mushroom. Players keep the ones they have, and the shops still buy them.
+- **GATHER-12** The seasonal finds can't be found for now: the uncut Bloomstone, Sunburst Ruby, Amberleaf and Frost Sapphire;
+  Fairy Truffle, Golden Honeycomb, Royal Acorn and Frostcap Mushroom. Players keep the ones they have, and the shops still buy them.
   *Why:* the user's choice (2026-12-23), until they have a use again.
 
 ## A go (a cast, a swing, a forage)

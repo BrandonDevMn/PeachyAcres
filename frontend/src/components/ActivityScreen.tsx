@@ -8,7 +8,7 @@ import AutoArrows from "./AutoArrows";
 import CatchCard, { type Catch } from "./CatchCard";
 import ChanceCard from "./ChanceCard";
 import ToolCard from "./ToolCard";
-import type { Battle, BattleEvent, PlayerStats, RealMonth, SkillView, StageView } from "@shared/types";
+import type { Battle, BattleEvent, PlayerStats, Month, RealMonth, SkillView, StageView } from "@shared/types";
 import { SKILL_NAME } from "../skills";
 import type { Activity } from "../activities";
 import { getInventory } from "../api";
@@ -66,6 +66,7 @@ export default function ActivityScreen({
   stage: furthest,
   pick,
   month,
+  season,
   onPick,
   onItems,
   onStats,
@@ -84,6 +85,8 @@ export default function ActivityScreen({
   pick?: number;
   /** ACT-13: the real month, once it has been read. */
   month?: RealMonth;
+  /** FISHUI-9: the player's season, for the pond. */
+  season?: Month;
   onPick?: (pick: number | undefined) => void;
   onItems?: (items: InventoryItem[]) => void;
   onStats: (stats: PlayerStats) => void;
@@ -413,6 +416,7 @@ export default function ActivityScreen({
           tool={used ? { name: NAMES[used.itemId]!, points: tool.bonus } : null}
           stage={stage}
           month={month}
+          season={season}
           finds={finds}
         />
       )}

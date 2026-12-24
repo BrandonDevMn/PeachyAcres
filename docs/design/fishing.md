@@ -9,31 +9,32 @@ a Mythic. What a cast needs and costs is [gathering.md](gathering.md)'s (GATHER-
 - **FISH-1** Fishing has no stages. Nothing makes it harder, and every cast is the same as any other. `GET /me/stages` still says how far
   a farm once climbed, and a stage sent with a cast is ignored.
   *Why:* installed pages from when fishing had stages read and send them (BE-7).
-- **FISH-2** A cast rolls up to three times, on the server: whether something bites (GATHER-4), then which rarity,
-  then which fish of that rarity, each as likely as the others.
+- **FISH-2** A cast rolls up to three times, on the server: whether something bites (GATHER-4), then which rarity, then which fish.
+  Every fish of that rarity in the pond is as likely as the others, Core's and the season's together.
 - **FISH-3** Six rarities: Common, Uncommon, Rare, Epic, Legendary, Mythic. Their odds are `balance.fishing.rarityOdds`,
   out of the catches, not the casts. The answer to a cast says the `rarity`.
 - **FISH-4** The odds are the same for everyone, always. Level, pole and blessing change only whether something
   bites, and nothing guarantees a rarity after bad luck.
   *Why:* rare fish will always be rare (the user's choice, 2026-12-24).
 - **FISH-5** A catch is always exactly one fish.
-- **FISH-6** Every rarity has at least two fish that can be caught:
+- **FISH-6** Five sets (`FISH_SETS`): Core, and one for each season. Each has 6 Common, 5 Uncommon, 4 Rare, 3 Epic, 2 Legendary and
+  1 Mythic. Gill pays the same for every fish of a rarity.
 
-  | Rarity | Fish (`FISH_BY_RARITY`) |
-  | ------ | ---- |
-  | Common | Trout, Puddle Perch |
-  | Uncommon | Clover Carp, Buttermilk Catfish |
-  | Rare | Honeycomb Bream, Bluebell Betta |
-  | Epic | Thunder Pike, Lanternfin |
-  | Legendary | Golden Peach Koi, Moonlit Sturgeon |
-  | Mythic | Starfall Dragonfish, Aurora Ray |
-
-  Gill pays the same for both fish of a rarity.
-- **FISH-7** The four seasonal fish can't be caught for now (GATHER-12), and have no rarity.
+  | Set | Common | Uncommon | Rare | Epic | Legendary | Mythic |
+  | --- | ------ | -------- | ---- | ---- | --------- | ------ |
+  | Core | Trout, Puddle Perch, Mudpie Minnow, Pebble Dace, Acorn Chub, Button Bluegill | Clover Carp, Buttermilk Catfish, Gingham Gourami, Teapot Puffer, Dandelion Darter | Honeycomb Bream, Bluebell Betta, Quilted Discus, Rosehip Arowana | Thunder Pike, Lanternfin, Stained Glass Angelfish | Golden Peach Koi, Moonlit Sturgeon | Starfall Dragonfish |
+  | Spring | Raindrop Minnow, Ladybug Chub, Mossback Loach, Robin Dace, Puddlejump Goby, Seedling Shiner | Tulip Tetra, Butterfly Barb, Umbrella Puffer, Bumblebee Loach, Eggshell Gourami | Bloom Bass, Cherry Blossom Fantail, Wisteria Guppy, Rainbow Needlefish | Peacock Killifish, Maypole Oarfish, Hummingbird Swordfish | Rosewing Swallowtail, Verdant Paddlefish | Blossomtide Leviathan |
+  | Summer | Sandcastle Goby, Lemonade Minnow, Seashell Dace, Watermelon Sunfish, Popsicle Tetra, Beachball Chub | Pineapple Puffer, Cabana Angelfish, Coconut Snapper, Firefly Tetra, Hibiscus Wrasse | Sunburn Trout, Mango Tang, Tiki Triggerfish, Lagoon Parrotfish | Tidal Marlin, Solar Flare Lionfish, Volcano Grouper | Treasure Chest Boxfish, Summer Storm Sailfish | Sunfire Phoenixfish |
+  | Fall | Maple Leaf Minnow, Harvest Haddock, Chestnut Carp, Scarecrow Shiner, Cranberry Chub, Cornhusk Pickerel | Candy Corn Tetra, Plaid Bass, Mushroom Puffer, Apple Cider Cichlid, Squirreltail Catfish | Pumpkin Perch, Turkeytail Gurnard, Raven Gar, Amber Arapaima | Bonfire Salmon, Haunted Anglerfish, Harvest Moonfish | Cornucopia Koi, Phantom Coelacanth | Everember Wyrmfish |
+  | Winter | Snowflake Minnow, Mitten Chub, Icicle Smelt, Pinecone Dace, Cocoa Cod, Evergreen Perch | Candy Cane Killifish, Gingerbread Bream, Sweater Bass, Penguin Puffer, Mistletoe Tetra | Frostbite Flounder, Silver Bell Angelfish, Nutcracker Triggerfish, Hollyberry Fantail | Glacier Narwhalfish, Chandelier Seadragon, Blizzard Barracuda | North Star Swordfish, Snow Queen Arowana | Aurora Ray |
+- **FISH-9** Core fish are in the pond all year. A season's set is there only in that season of the player's own calendar (TIME-2).
+  *Why no catching up in between:* seasons loop, so a set can be finished another year (the user's choice, 2026-12-24).
 - **FISH-8** Every catch is counted for the player, by fish (`fish_catches`), in the same write as the catch. Nothing shows the counts yet.
   *Why:* a collection page comes later, and nobody should lose the catches made before it (the user's choice, 2026-12-24).
 
+(FISH-7 is retired: seasonal fish that couldn't be caught.)
+
 ## Ideas / not now
 
-- The collection page: a slot for each fish by rarity, dark shapes until caught, and "New!" at the flip.
+- The collection page, next (the user, 2026-12-24): a slot for each fish by set and rarity, dark shapes until caught, and "New!" at the flip.
 - Always a fish, or a guaranteed rarity after enough catches (both offered and declined 2026-12-24).

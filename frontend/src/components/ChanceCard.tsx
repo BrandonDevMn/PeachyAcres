@@ -3,7 +3,8 @@ import { chanceOf, findBonus, findDice, harderBy } from "@shared/chance";
 import { RARITIES, rarityOf } from "@shared/fish";
 import { type InventoryItem, itemName } from "@shared/items";
 import { stageName, stageNumber } from "@shared/stages";
-import type { RealMonth, StageAt, StageSkill } from "@shared/types";
+import { MONTH_NAMES } from "@shared/months";
+import type { Month, RealMonth, StageAt, StageSkill } from "@shared/types";
 import { itemIcon } from "../icons";
 import { RARITY_COLOR, RARITY_NAME, oddsText } from "../rarity";
 import { SKILL_NAME } from "../skills";
@@ -18,6 +19,7 @@ export default function ChanceCard({
   tool,
   stage,
   month,
+  season,
   finds = [],
 }: {
   gather: StageSkill;
@@ -27,6 +29,8 @@ export default function ChanceCard({
   /** Fishing has none (FISH-1). */
   stage?: StageAt;
   month?: RealMonth;
+  /** FISHUI-9: the player's season, once it has been read. */
+  season?: Month;
   /** What the last go found, marked until the next. */
   finds?: InventoryItem[];
 }) {
@@ -68,6 +72,7 @@ export default function ChanceCard({
               </li>
             ))}
           </ul>
+          {season && <p className="mt-1.5 text-sm text-bark/80">Core and {MONTH_NAMES[season]} fish are biting.</p>}
         </>
       )}
       {gather !== "fishing" && stage && (

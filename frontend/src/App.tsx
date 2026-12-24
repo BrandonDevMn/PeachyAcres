@@ -983,6 +983,7 @@ function Game() {
               stage={page === "pond" ? undefined : stages?.find((s) => s.skill === (page === "tunnel" ? "mining" : "foraging"))} // FISH-1: none at the pond
               pick={page === "pond" ? undefined : stagePicks[page === "tunnel" ? "mining" : "foraging"]}
               month={realMonth}
+              season={player!.date?.month}
               onPick={(pick) => setStagePicks((now) => ({ ...now, [page === "tunnel" ? "mining" : "foraging"]: pick }))}
               onItems={showItems}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}

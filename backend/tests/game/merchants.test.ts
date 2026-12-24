@@ -9,8 +9,9 @@ import { type ToolKind, toolsOf } from "../../src/shared/tools";
 const better = (kind: ToolKind) => toolsOf(kind).filter((t) => t.price).map(({ itemId, price }) => ({ itemId, price }));
 
 describe("TOWN-2: Gill's prices", () => {
-  it("FISH-6: 5 to 2,500 by rarity, the seasonal fish 50", () => {
-    expect(MERCHANTS.gill).toEqual({ trout: 5, "puddle-perch": 5, "clover-carp": 15, "buttermilk-catfish": 15, "honeycomb-bream": 40, "bluebell-betta": 40, "thunder-pike": 100, "lanternfin": 100, "golden-peach-koi": 500, "moonlit-sturgeon": 500, "starfall-dragonfish": 2500, "aurora-ray": 2500, "bloom-bass": 50, "sunburn-trout": 50, "pumpkin-perch": 50, "frostbite-flounder": 50 });
+  it("FISH-6: 5 to 2,500 by rarity", () => {
+    expect(MERCHANTS.gill).toMatchObject({ trout: 5, "clover-carp": 15, "bloom-bass": 40, lanternfin: 100, "snow-queen-arowana": 500, "aurora-ray": 2500 });
+    expect(Object.keys(MERCHANTS.gill!)).toHaveLength(105);
     expect(priceAt("gill", "trout")).toBe(5);
   });
 

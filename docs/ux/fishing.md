@@ -19,6 +19,7 @@ The same screen as mining and foraging ([action-screens.md](action-screens.md)),
   always there too, never the color alone.
 - **FISHUI-6** In place of what a hit can bring (ACT-14), the chance card lists the six rarities, each with its exact odds in percent, and
   marks the last catch's once it's turned over.
+- **FISHUI-9** Under the rarities, the chance card says which sets are in the pond (FISH-9): "Core and Winter fish are biting."
 - **FISHUI-7** With Reduce Motion on, the glow is still and the card turns over at once (DS-12).
 - **FISHUI-8** (device) The card pops up, glows and turns over smoothly.
 

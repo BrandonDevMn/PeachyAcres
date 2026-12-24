@@ -1,8 +1,8 @@
 import { balance } from "../shared/balance";
-import { type CatchableFish, FISH_BY_RARITY, RARITIES, type Rarity } from "../shared/fish";
+import { type FishId, RARITIES, type Rarity, fishBiting } from "../shared/fish";
 import { POND, PONDS, type Pond, type PondId } from "../shared/ponds";
 import type { Tool } from "../shared/tools";
-import type { RealMonth } from "../shared/types";
+import type { Month, RealMonth } from "../shared/types";
 import { findFrom } from "./blessings";
 import type { RandomInt } from "./character";
 import { rollD100 } from "./gather";
@@ -49,11 +49,11 @@ export function rarityAt(roll: number): Rarity {
   return "common"; // past the end: only if the odds came to less than 100, which a test forbids
 }
 
-/** FISH-2, FISH-4, FISH-5: something bites or not, then the rarity, then which fish. Only the first depends on the player. */
-export function rollCast(randomInt: RandomInt, { month, level, pole }: { month: RealMonth; level: number; pole: Tool }): { d100: number; caught: { fish: CatchableFish; rarity: Rarity } | null } {
+/** FISH-2, FISH-4, FISH-5, FISH-9: something bites or not, then the rarity, then which fish of the season. Only the first depends on the player. */
+export function rollCast(randomInt: RandomInt, { month, season, level, pole }: { month: RealMonth; season: Month; level: number; pole: Tool }): { d100: number; caught: { fish: FishId; rarity: Rarity } | null } {
   const d100 = rollD100(randomInt);
   if (d100 < findFrom("fishing", month, level, pole.bonus)) return { d100, caught: null };
   const rarity = rarityAt(randomInt(RARITY_SIDES) + 1);
-  const fish = FISH_BY_RARITY[rarity];
+  const fish = fishBiting(rarity, season);
   return { d100, caught: { fish: fish[randomInt(fish.length)]!, rarity } };
 }

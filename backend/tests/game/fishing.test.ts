@@ -9,8 +9,9 @@ import {
   rollCast,
 } from "../../src/game/fishing";
 import { balance } from "../../src/shared/balance";
-import { FISH, FISH_BY_RARITY, RARITIES, rarityOf } from "../../src/shared/fish";
+import { FISH, FISH_BY_RARITY, FISH_SETS, FISH_SET_IDS, RARITIES, fishBiting, rarityOf, setOf } from "../../src/shared/fish";
 import { POND, PONDS } from "../../src/shared/ponds";
+import { ITEMS } from "../../src/shared/items";
 import { bestTool } from "../../src/shared/tools";
 
 // Covers docs/design/fishing.md and gathering.md (pure logic).
@@ -61,35 +62,52 @@ describe("FISH-2, FISH-4: a cast's rolls", () => {
 
   it("bites or not, then the rarity, then the fish; a miss rolls only once", () => {
     const hit = rolls(46, 8000, 2);
-    expect(rollCast(hit, { month: 12, level: 1, pole: WOODEN })).toEqual({ d100: 46, caught: { fish: "buttermilk-catfish", rarity: "uncommon" } });
-    expect(hit.sides).toEqual([100, RARITY_SIDES, 2]);
+    expect(rollCast(hit, { month: 12, season: "sprong", level: 1, pole: WOODEN })).toEqual({ d100: 46, caught: { fish: "buttermilk-catfish", rarity: "uncommon" } });
+    expect(hit.sides).toEqual([100, RARITY_SIDES, 10]); // 5 of Core's and 5 of Spring's
     const miss = rolls(45);
-    expect(rollCast(miss, { month: 12, level: 1, pole: WOODEN })).toEqual({ d100: 45, caught: null });
+    expect(rollCast(miss, { month: 12, season: "sprong", level: 1, pole: WOODEN })).toEqual({ d100: 45, caught: null });
     expect(miss.sides).toEqual([100]);
   });
 
   it("level, pole and blessing make a bite likelier, and never change the rarity", () => {
-    const best = { month: 3, level: 40, pole: bestTool("fishing-pole", ["necronium-fishing-pole"])! } as const;
+    const best = { month: 3, season: "sprong", level: 40, pole: bestTool("fishing-pole", ["necronium-fishing-pole"])! } as const;
     expect(rollCast(rolls(2, 1, 1), best).caught).not.toBeNull();
     for (const roll of [1, 5026, 5027, 8526, 8527, 9826, 9827, 9976, 9977, 9996, 9997, 10000])
-      expect(rollCast(rolls(100, roll, 1), best).caught!.rarity).toBe(rollCast(rolls(100, roll, 1), { month: 12, level: 1, pole: WOODEN }).caught!.rarity);
+      expect(rollCast(rolls(100, roll, 1), best).caught!.rarity).toBe(rollCast(rolls(100, roll, 1), { month: 12, season: "sprong", level: 1, pole: WOODEN }).caught!.rarity);
   });
 });
 
-describe("FISH-6, FISH-7: the fish", () => {
-  it("two or more of each rarity, all in the Fish list, and Gill pays the same for a rarity's", () => {
-    const pay = RARITIES.map((r) => {
-      const prices = new Set(FISH_BY_RARITY[r].map((id) => balance.shops.buys.gill[id]));
-      expect(FISH_BY_RARITY[r].length).toBeGreaterThanOrEqual(2);
-      expect(prices.size).toBe(1);
-      for (const id of FISH_BY_RARITY[r]) expect([FISH.includes(id), rarityOf(id)]).toEqual([true, r]);
-      return [...prices][0];
-    });
-    expect(pay).toEqual([5, 15, 40, 100, 500, 2500]);
+const SEASONS = ["sprong", "soomer", "fumble", "winturr"] as const;
+
+describe("FISH-6: the sets", () => {
+  it("five of 21: 6 Common, 5 Uncommon, 4 Rare, 3 Epic, 2 Legendary, 1 Mythic; 105 different fish, each an item", () => {
+    expect(FISH_SET_IDS).toEqual(["core", ...SEASONS]);
+    for (const set of FISH_SET_IDS) {
+      expect(RARITIES.map((r) => FISH_SETS[set][r].length)).toEqual([6, 5, 4, 3, 2, 1]);
+      for (const r of RARITIES) for (const id of FISH_SETS[set][r]) expect([rarityOf(id), setOf(id)]).toEqual([r, set]);
+    }
+    expect(new Set(FISH).size).toBe(105);
+    const items = new Set<string>(ITEMS.map((i) => i.id));
+    expect(FISH.filter((id) => !items.has(id))).toEqual([]);
+    expect([rarityOf("stone"), setOf("stone")]).toEqual([null, null]);
   });
 
-  it("the seasonal fish have no rarity", () => {
-    for (const { fish } of PONDS) expect(rarityOf(fish)).toBeNull();
-    expect(rarityOf("stone")).toBeNull();
+  it("Gill pays the same for every fish of a rarity", () => {
+    const pay = RARITIES.map((r) => [...new Set(FISH_BY_RARITY[r].map((id) => balance.shops.buys.gill[id]))]);
+    expect(pay).toEqual([[5], [15], [40], [100], [500], [2500]]);
+    expect(Object.keys(balance.shops.buys.gill).sort()).toEqual([...FISH].sort());
+  });
+
+  it("each season's own old fish and Aurora Ray are in their seasons", () => {
+    for (const { month, fish } of PONDS) expect([rarityOf(fish), setOf(fish)]).toEqual(["rare", month]);
+    expect([setOf("starfall-dragonfish"), setOf("aurora-ray")]).toEqual(["core", "winturr"]);
+  });
+});
+
+describe("FISH-2, FISH-9: what's in the pond", () => {
+  it.each(SEASONS)("in %s, Core's and that season's fish, each as likely, and no other season's", (season) => {
+    for (const r of RARITIES) expect(fishBiting(r, season)).toEqual([...FISH_SETS.core[r], ...FISH_SETS[season][r]]);
+    const mythic = [1, 2].map((n) => rollCast((sides) => (sides === 100 ? 99 : sides === RARITY_SIDES ? RARITY_SIDES - 1 : n - 1), { month: 12, season, level: 1, pole: WOODEN }).caught!.fish);
+    expect(mythic).toEqual(["starfall-dragonfish", FISH_SETS[season].mythic[0]]);
   });
 });

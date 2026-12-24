@@ -1,3 +1,4 @@
+import { FISH } from "@shared/fish";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -261,9 +262,9 @@ describe("ITEM-1: the trout in the inventory", () => {
       expect.stringContaining("Trout"),
       expect.stringContaining("Bloom Bass"),
     ]);
-    // 021 AC-8: the seasonal fish come after Trout.
+    // Commonest first (FISH-6).
     expect(ITEMS.map((i) => i.id)).toEqual([
-      "gold", "fishing-pole", "stone-fishing-pole", "copper-fishing-pole", "iron-fishing-pole", "gold-fishing-pole", "diamond-fishing-pole", "darksteel-fishing-pole", "mythreal-fishing-pole", "adamantine-fishing-pole", "necronium-fishing-pole", "trout", "puddle-perch", "clover-carp", "buttermilk-catfish", "honeycomb-bream", "bluebell-betta", "thunder-pike", "lanternfin", "golden-peach-koi", "moonlit-sturgeon", "starfall-dragonfish", "aurora-ray", "bloom-bass", "sunburn-trout", "pumpkin-perch", "frostbite-flounder",
+      "gold", "fishing-pole", "stone-fishing-pole", "copper-fishing-pole", "iron-fishing-pole", "gold-fishing-pole", "diamond-fishing-pole", "darksteel-fishing-pole", "mythreal-fishing-pole", "adamantine-fishing-pole", "necronium-fishing-pole", ...FISH,
       // docs/design/gathering.md.
       "pickaxe", "stone-pickaxe", "copper-pickaxe", "iron-pickaxe", "gold-pickaxe", "diamond-pickaxe", "darksteel-pickaxe", "mythreal-pickaxe", "adamantine-pickaxe", "necronium-pickaxe", "stone", "coal", "copper-ore", "sand", "iron-ore", "gold-ore", "darksteel-ore", "mythreal-ore", "adamantine-ore", "necronium-ore", "copper-ingot", "iron-ingot", "gold-ingot", "darksteel-ingot", "mythreal-ingot", "adamantine-ingot", "necronium-ingot", "glass", "uncut-diamond", "diamond", "uncut-bloomstone", "uncut-sunburst-ruby", "uncut-amberleaf", "uncut-frost-sapphire", "bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire",
       // docs/design/farming.md.

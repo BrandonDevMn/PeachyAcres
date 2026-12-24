@@ -1,6 +1,6 @@
 import { balance } from "@shared/balance";
 import { FISH_BY_RARITY, RARITIES, type Rarity } from "@shared/fish";
-import type { ItemId } from "@shared/items";
+import { type ItemId, itemName } from "@shared/items";
 import { POND } from "@shared/ponds";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
@@ -9,6 +9,7 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type ActResult, fishingAt } from "../src/activities";
 import ActivityScreen, { AUTO_BIG_CATCH_MS, AUTO_GAP_MS, FLIP_MS, MOTION_MS } from "../src/components/ActivityScreen";
+import ChanceCard from "../src/components/ChanceCard";
 import { CARD_BACK } from "../src/icons";
 import { BOOKS } from "../src/library";
 import { RARITY_COLOR, RARITY_NAME, oddsText } from "../src/rarity";
@@ -73,7 +74,7 @@ describe("FISHUI-2, FISHUI-3, FISHUI-5: a catch lies face down, then turns itsel
   });
 
   it.each(RARITIES)("a %s one needs no tap; the button waits for it, and each catch gets a new card", async (rarity) => {
-    const { cast } = pond([[FISH_BY_RARITY[rarity][0], rarity], ["trout", "common"], null]);
+    const { cast } = pond([[FISH_BY_RARITY[rarity][0]!, rarity], ["trout", "common"], null]);
     await castOnce();
     expect(card()).toHaveAttribute("data-flipped", "false");
     const button = screen.getByRole("button", { name: /Casting/ });
@@ -104,7 +105,7 @@ describe("FISHUI-2, FISHUI-3, FISHUI-5: a catch lies face down, then turns itsel
     expect(RARITIES.map((r) => RARITY_NAME[r])).toEqual(["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"]);
     const glow: number[] = [];
     for (const r of RARITIES) {
-      const { unmount } = pond([[FISH_BY_RARITY[r][0], r]]);
+      const { unmount } = pond([[FISH_BY_RARITY[r][0]!, r]]);
       await castOnce();
       glow.push(parseInt(card().style.getPropertyValue("--glow"), 10));
       unmount();
@@ -172,10 +173,19 @@ describe("FISHUI-1, FISHUI-6: the chance card", () => {
     expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("6 energy · 55% chance");
   });
 
+  it.each([["sprong", "Spring"], ["soomer", "Summer"], ["fumble", "Fall"], ["winturr", "Winter"]] as const)("FISHUI-9: which sets are biting in %s", (season, name) => {
+    const { rerender } = render(<ChanceCard gather="fishing" level={1} tool={null} season={season} />);
+    expect(screen.getByTestId("chance-card")).toHaveTextContent(`Core and ${name} fish are biting.`);
+    rerender(<ChanceCard gather="mining" level={1} tool={null} season={season} />);
+    expect(screen.getByTestId("chance-card")).not.toHaveTextContent("biting");
+  });
+
   it("LIB-3: the book has them too, and says fishing has no stages", () => {
     const words = BOOKS.find((b) => b.id === "gathering")!.sections.flatMap((s) => s.lines).join(" ");
     for (const r of RARITIES) expect(words).toContain(`${RARITY_NAME[r]} ${oddsText(r)}`);
-    expect(words).toContain("Mythic: Starfall Dragonfish and Aurora Ray. Gill pays 2,500 Peachies.");
+    expect(words).toContain("Mythic 2,500 Peachies.");
+    expect(words).toContain("Winter. Common: Snowflake Minnow, Mitten Chub");
+    for (const id of RARITIES.flatMap((r) => FISH_BY_RARITY[r])) expect(words).toContain(itemName(id)); // FISH-6
     expect(words).toContain("Fishing has no stages.");
   });
 });

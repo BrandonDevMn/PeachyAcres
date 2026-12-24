@@ -108,12 +108,35 @@ export const balance = {
   shops: {
     /** What each townsperson pays per item, in Peachies. Someone who isn't listed for an item doesn't buy it. */
     buys: {
-      // By rarity, 5 to 2,500: the user's, from Claude's suggestion (2026-12-24). The seasonal fish at 50 are Claude's pick
-      // (2026-12-22), to match the other seasonal finds.
+      // By rarity, the same in every set (FISH-6): the user's, from Claude's suggestion (2026-12-24).
       gill: {
-        trout: 5, "puddle-perch": 5, "clover-carp": 15, "buttermilk-catfish": 15, "honeycomb-bream": 40, "bluebell-betta": 40,
-        "thunder-pike": 100, lanternfin: 100, "golden-peach-koi": 500, "moonlit-sturgeon": 500, "starfall-dragonfish": 2500, "aurora-ray": 2500,
-        "bloom-bass": 50, "sunburn-trout": 50, "pumpkin-perch": 50, "frostbite-flounder": 50,
+        // Common
+        trout: 5, "puddle-perch": 5, "mudpie-minnow": 5, "pebble-dace": 5, "acorn-chub": 5,
+        "button-bluegill": 5, "raindrop-minnow": 5, "ladybug-chub": 5, "mossback-loach": 5, "robin-dace": 5,
+        "puddlejump-goby": 5, "seedling-shiner": 5, "sandcastle-goby": 5, "lemonade-minnow": 5, "seashell-dace": 5,
+        "watermelon-sunfish": 5, "popsicle-tetra": 5, "beachball-chub": 5, "maple-leaf-minnow": 5, "harvest-haddock": 5,
+        "chestnut-carp": 5, "scarecrow-shiner": 5, "cranberry-chub": 5, "cornhusk-pickerel": 5, "snowflake-minnow": 5,
+        "mitten-chub": 5, "icicle-smelt": 5, "pinecone-dace": 5, "cocoa-cod": 5, "evergreen-perch": 5,
+        // Uncommon
+        "clover-carp": 15, "buttermilk-catfish": 15, "gingham-gourami": 15, "teapot-puffer": 15, "dandelion-darter": 15,
+        "tulip-tetra": 15, "butterfly-barb": 15, "umbrella-puffer": 15, "bumblebee-loach": 15, "eggshell-gourami": 15,
+        "pineapple-puffer": 15, "cabana-angelfish": 15, "coconut-snapper": 15, "firefly-tetra": 15, "hibiscus-wrasse": 15,
+        "candy-corn-tetra": 15, "plaid-bass": 15, "mushroom-puffer": 15, "apple-cider-cichlid": 15, "squirreltail-catfish": 15,
+        "candy-cane-killifish": 15, "gingerbread-bream": 15, "sweater-bass": 15, "penguin-puffer": 15, "mistletoe-tetra": 15,
+        // Rare
+        "honeycomb-bream": 40, "bluebell-betta": 40, "quilted-discus": 40, "rosehip-arowana": 40, "bloom-bass": 40,
+        "cherry-blossom-fantail": 40, "wisteria-guppy": 40, "rainbow-needlefish": 40, "sunburn-trout": 40, "mango-tang": 40,
+        "tiki-triggerfish": 40, "lagoon-parrotfish": 40, "pumpkin-perch": 40, "turkeytail-gurnard": 40, "raven-gar": 40,
+        "amber-arapaima": 40, "frostbite-flounder": 40, "silver-bell-angelfish": 40, "nutcracker-triggerfish": 40, "hollyberry-fantail": 40,
+        // Epic
+        "thunder-pike": 100, lanternfin: 100, "stained-glass-angelfish": 100, "peacock-killifish": 100, "maypole-oarfish": 100,
+        "hummingbird-swordfish": 100, "tidal-marlin": 100, "solar-flare-lionfish": 100, "volcano-grouper": 100, "bonfire-salmon": 100,
+        "haunted-anglerfish": 100, "harvest-moonfish": 100, "glacier-narwhalfish": 100, "chandelier-seadragon": 100, "blizzard-barracuda": 100,
+        // Legendary
+        "golden-peach-koi": 500, "moonlit-sturgeon": 500, "rosewing-swallowtail": 500, "verdant-paddlefish": 500, "treasure-chest-boxfish": 500,
+        "summer-storm-sailfish": 500, "cornucopia-koi": 500, "phantom-coelacanth": 500, "north-star-swordfish": 500, "snow-queen-arowana": 500,
+        // Mythic
+        "starfall-dragonfish": 2500, "blossomtide-leviathan": 2500, "sunfire-phoenixfish": 2500, "everember-wyrmfish": 2500, "aurora-ray": 2500,
       },
       // Raw things only: nobody buys cut jewels for now (the user, 2026-12-22), or Sand. The ores and Diamonds are the
       // user's, from Claude's suggestions (2026-12-23).

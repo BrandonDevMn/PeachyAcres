@@ -1,3 +1,5 @@
+import { FISH_SETS, FISH_SET_IDS, RARITIES } from "@shared/fish";
+import { RARITY_NAME } from "../src/rarity";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -150,22 +152,7 @@ describe("INV-11, INV-15: categories", () => {
       ...made("fishing-pole"),
       ...Object.fromEntries(["armor", "stone-armor", "copper-armor", "iron-armor", "gold-armor", "diamond-armor", "darksteel-armor", "mythreal-armor", "adamantine-armor", "necronium-armor"].map((id) => [id, ["Tools", "Made at your workbench"]])),
       ...Object.fromEntries(["Copper", "Iron", "Gold", "Darksteel", "Mythreal", "Adamantine", "Necronium"].map((m) => [`${m.toLowerCase()}-ingot`, ["Stone and jewels", `Smelted from ${m} Ore. Makes tools at your workbench`]])), // docs/design/smelters.md
-      trout: ["Fish", "Common. Caught at Lazy Lure Pond"],
-      "puddle-perch": ["Fish", "Common. Caught at Lazy Lure Pond"],
-      "clover-carp": ["Fish", "Uncommon. Caught at Lazy Lure Pond"],
-      "buttermilk-catfish": ["Fish", "Uncommon. Caught at Lazy Lure Pond"],
-      "honeycomb-bream": ["Fish", "Rare. Caught at Lazy Lure Pond"],
-      "bluebell-betta": ["Fish", "Rare. Caught at Lazy Lure Pond"],
-      "thunder-pike": ["Fish", "Epic. Caught at Lazy Lure Pond"],
-      "lanternfin": ["Fish", "Epic. Caught at Lazy Lure Pond"],
-      "golden-peach-koi": ["Fish", "Legendary. Caught at Lazy Lure Pond"],
-      "moonlit-sturgeon": ["Fish", "Legendary. Caught at Lazy Lure Pond"],
-      "starfall-dragonfish": ["Fish", "Mythic. Caught at Lazy Lure Pond"],
-      "aurora-ray": ["Fish", "Mythic. Caught at Lazy Lure Pond"],
-      "bloom-bass": ["Fish", "Can't be caught for now. Gill Netter still buys them"],
-      "sunburn-trout": ["Fish", "Can't be caught for now. Gill Netter still buys them"],
-      "pumpkin-perch": ["Fish", "Can't be caught for now. Gill Netter still buys them"],
-      "frostbite-flounder": ["Fish", "Can't be caught for now. Gill Netter still buys them"],
+      ...Object.fromEntries(FISH_SET_IDS.flatMap((set) => RARITIES.flatMap((r) => FISH_SETS[set][r].map((id) => [id, ["Fish", `${RARITY_NAME[r]}. Caught at Lazy Lure Pond${{ core: "", sprong: " in Spring", soomer: " in Summer", fumble: " in Fall", winturr: " in Winter" }[set]}`]])))), // FISH-9
       pickaxe: ["Tools", "From Rocky Rhodes"],
       "iron-pickaxe": ["Tools", "From Rocky Rhodes, or made at your workbench"],
       ...made("pickaxe"),
@@ -245,12 +232,12 @@ describe("BAG-4, BAG-10: an item's card", () => {
     render(<BagScreen onOffline={() => {}} onToast={onToast} />);
     await userEvent.click(await screen.findByRole("button", { name: "Bloom Bass, 1" }));
     const card = within(screen.getByRole("dialog", { name: "Bloom Bass ×1" }));
-    expect(card.getByTestId("item-kind")).toHaveTextContent(/^Fish$/); // a seasonal fish has no rarity
-    expect(card.getByTestId("item-origin")).toHaveTextContent("Can't be caught for now. Gill Netter still buys them");
-    expect(card.getByTestId("item-price")).toHaveTextContent("Gill pays 50 Peachies each");
+    expect(card.getByTestId("item-kind")).toHaveTextContent("Rare");
+    expect(card.getByTestId("item-origin")).toHaveTextContent("Caught at Lazy Lure Pond in Spring");
+    expect(card.getByTestId("item-price")).toHaveTextContent("Gill pays 40 Peachies each");
     expect(vi.mocked(fetch).mock.calls.map(([u]) => u)).toEqual(["/api/v1/me/inventory"]);
     expect(card.queryByRole("button", { name: "Throw away" })).not.toBeInTheDocument(); // Gill buys it (ITEM-7)
-    await userEvent.click(card.getByRole("button", { name: "Sell 1 for 50 Peachies" }));
+    await userEvent.click(card.getByRole("button", { name: "Sell 1 for 40 Peachies" }));
     await waitFor(() => expect(sales).toEqual([{ itemId: "bloom-bass", quantity: 1 }]));
     expect(onToast).toHaveBeenCalledWith(expect.objectContaining({ icon: "/icons/person-gill.png", says: GILL_NETTER.catchphrase }));
   });

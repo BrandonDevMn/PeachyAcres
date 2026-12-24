@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Go, rollGo } from "../../src/game/gather";
 import { findDice } from "../../src/shared/chance";
-import { FISH_BY_RARITY } from "../../src/shared/fish";
-import { PONDS } from "../../src/shared/ponds";
 import { stageAt } from "../../src/shared/stages";
 import { bestTool } from "../../src/shared/tools";
 import { TUNNELS } from "../../src/shared/tunnels";
@@ -81,8 +79,8 @@ describe("GATHER-10: each die opens at its own stage", () => {
 
 describe("GATHER-12: the seasonal finds can't be found", () => {
   it("no die of any activity has one", () => {
-    const found = [...(["mining", "foraging"] as const).flatMap((g) => findDice(g, stageAt(500)).map((d) => d.itemId as string)), ...Object.values(FISH_BY_RARITY).flat()];
-    for (const id of [...PONDS.map((p) => p.fish), ...TUNNELS.flatMap((t) => [t.uncut, t.jewel]), ...WOODLANDS.map((w) => w.discovery)]) expect(found).not.toContain(id);
+    const found = [...(["mining", "foraging"] as const).flatMap((g) => findDice(g, stageAt(500)).map((d) => d.itemId as string))];
+    for (const id of [...TUNNELS.flatMap((t) => [t.uncut, t.jewel]), ...WOODLANDS.map((w) => w.discovery)]) expect(found).not.toContain(id);
   });
 });
 

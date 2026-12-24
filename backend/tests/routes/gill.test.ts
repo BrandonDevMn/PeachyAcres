@@ -1,3 +1,4 @@
+import { FISH_BY_RARITY, RARITIES } from "../../src/shared/fish";
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
@@ -37,22 +38,7 @@ describe("TOWN-2: Gill's prices", () => {
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(await res.json()).toEqual({
       prices: [
-        { itemId: "trout", price: 5 },
-        { itemId: "puddle-perch", price: 5 },
-        { itemId: "clover-carp", price: 15 },
-        { itemId: "buttermilk-catfish", price: 15 },
-        { itemId: "honeycomb-bream", price: 40 },
-        { itemId: "bluebell-betta", price: 40 },
-        { itemId: "thunder-pike", price: 100 },
-        { itemId: "lanternfin", price: 100 },
-        { itemId: "golden-peach-koi", price: 500 },
-        { itemId: "moonlit-sturgeon", price: 500 },
-        { itemId: "starfall-dragonfish", price: 2500 },
-        { itemId: "aurora-ray", price: 2500 },
-        { itemId: "bloom-bass", price: 50 },
-        { itemId: "sunburn-trout", price: 50 },
-        { itemId: "pumpkin-perch", price: 50 },
-        { itemId: "frostbite-flounder", price: 50 },
+        ...RARITIES.flatMap((r) => FISH_BY_RARITY[r].map((itemId) => ({ itemId, price: { common: 5, uncommon: 15, rare: 40, epic: 100, legendary: 500, mythic: 2500 }[r] }))),
       ],
       stock: [
       { itemId: "fishing-pole", price: 0 },
@@ -90,8 +76,8 @@ describe("TOWN-3: selling", () => {
   it("sell all: the row goes, and Peachies appears even if there was none", async () => {
     const { cookie, farmId } = await seller({ "bloom-bass": 2, "fishing-pole": 1 });
     const res = await call(app, "POST", SALES, cookie, { itemId: "bloom-bass", quantity: 2 });
-    expect(((await res.json()) as { goldEarned: number }).goldEarned).toBe(100);
-    expect(await backpack(farmId)).toEqual({ gold: 100, "fishing-pole": 1 });
+    expect(((await res.json()) as { goldEarned: number }).goldEarned).toBe(80);
+    expect(await backpack(farmId)).toEqual({ gold: 80, "fishing-pole": 1 });
   });
 });
 

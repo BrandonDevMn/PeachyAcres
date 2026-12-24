@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
 import { characters } from "../db/schema";
+import { dateOf } from "../game/calendar";
 import type { RandomInt } from "../game/character";
 import { castRefusal, pondOf, rollCast } from "../game/fishing";
 import { pickOne } from "../shared/tools";
@@ -48,7 +49,7 @@ export function fishingRoutes(randomInt: RandomInt) {
     if (refusal === "too_tired") return apiError(c, 409, "too_tired", tooTiredToFish(pole.energyPerGo));
 
     const before = await totalXp(c, farmId, "fishing"); // docs/design/skills.md
-    const { d100, caught } = rollCast(randomInt, { month: c.get("realMonth"), level: levelOf(before), pole });
+    const { d100, caught } = rollCast(randomInt, { month: c.get("realMonth"), season: dateOf(character.dayCount).month, level: levelOf(before), pole });
     const finds = caught ? [{ itemId: caught.fish, quantity: 1 }] : [];
     // GATHER-6, FISH-8: the catch, its count and the energy are saved together (see energy-action.ts).
     const updated = await spendEnergyAndAdd(c, farmId, pole, finds, "fishing", false, caught?.fish);

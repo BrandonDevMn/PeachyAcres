@@ -2,12 +2,12 @@ import { CROPS, type Crop } from "@shared/crops";
 import { dairyOf } from "@shared/creameries";
 import { foodInfo, isDrink } from "@shared/food";
 import { RARITY_NAME } from "./rarity";
-import { isFish, rarityOf } from "@shared/fish";
+import { isFish, rarityOf, setOf } from "@shared/fish";
 import { SMELTS } from "@shared/smelting";
 import { type BagItemId, type ItemId, itemName, medalOf } from "@shared/items";
 import { BOSSES } from "@shared/bosses";
 import { DUNGEON } from "@shared/delving";
-import { POND, PONDS } from "@shared/ponds";
+import { POND } from "@shared/ponds";
 import { balance } from "@shared/balance";
 import { type Tool, toolInfo } from "@shared/tools";
 import { stageName } from "@shared/stages";
@@ -119,10 +119,12 @@ export function originOf(bagId: BagItemId): string {
   const smelted = smeltedFrom(id);
   if (smelted) return `Smelted from ${itemName(smelted)}. Makes tools at your workbench`; // SMELT-3
   const rarity = rarityOf(id);
-  if (rarity) return `${RARITY_NAME[rarity]}. Caught at ${POND.name}`; // FISH-3
+  if (rarity) {
+    const set = setOf(id)!;
+    return `${RARITY_NAME[rarity]}. Caught at ${POND.name}${set === "core" ? "" : ` in ${MONTH_NAMES[set]}`}`; // FISH-3, FISH-9
+  }
   if (id === "feed") return "Daisy Grazer sells it. 1 fills a trough";
   if (id === "egg") return "From your chickens. Daisy Grazer buys it"; // docs/design/animals.md
-  if (PONDS.some((p) => p.fish === id)) return "Can't be caught for now. Gill Netter still buys them"; // GATHER-12
   if (id === "stone") return `Found in ${TUNNEL.name}`;
   const from = MINED[id];
   if (from) return `Found in ${TUNNEL.name}, from stage ${from}${id === "coal" ? ", or smelted from Oak Wood" : id === "sand" ? ". Smelt it into Glass" : id === "uncut-diamond" ? ". Cut it at your workbench" : ". Smelt it into an ingot"}`;

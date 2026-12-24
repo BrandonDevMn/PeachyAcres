@@ -15,7 +15,7 @@ import type { MonsterId } from "@shared/types";
 import { TOOL_KINDS, type Tool, tierWord, toolInfo, toolsOf } from "@shared/tools";
 import { TUNNEL } from "@shared/tunnels";
 import { stageName } from "@shared/stages";
-import { FISH_BY_RARITY, RARITIES } from "@shared/fish";
+import { FISH_BY_RARITY, FISH_SETS, FISH_SET_IDS, RARITIES } from "@shared/fish";
 import { RARITY_NAME, oddsText } from "./rarity";
 import type { DiceSkill, Month, RealMonth } from "@shared/types";
 import { WOODLAND } from "@shared/woodlands";
@@ -213,8 +213,18 @@ export const BOOKS: readonly Book[] = [
         lines: [
           `Every fish has a rarity: ${RARITIES.map((r) => `${RARITY_NAME[r]} ${oddsText(r)}`).join(", ")}. Those are the odds each time you catch something.`,
           "The odds never change. Fishing levels and better poles only make you catch something more often, for less energy.",
-          ...RARITIES.map((r) => `${RARITY_NAME[r]}: ${FISH_BY_RARITY[r].map((id) => itemName(id)).join(" and ")}. Gill pays ${peachies(B.shops.buys.gill[FISH_BY_RARITY[r][0]])}.`),
+          `Gill pays by rarity: ${RARITIES.map((r) => `${RARITY_NAME[r]} ${peachies(B.shops.buys.gill[FISH_BY_RARITY[r][0]!])}`).join(", ")}.`,
           "A catch comes up as a card, glowing in its rarity's color. It turns over by itself after a moment. With Auto on, an Epic, Legendary or Mythic fish stays up longer before the next cast.",
+        ],
+      },
+      {
+        title: "The fish sets",
+        lines: [
+          `There are ${FISH_SET_IDS.length} sets of fish. Core fish are in the pond all year, and each season brings its own set, which leaves with it and comes back the next year.`,
+          "Every fish of a rarity in the pond is as likely as the others.",
+          ...FISH_SET_IDS.flatMap((set) => [
+            `${set === "core" ? "Core" : MONTH_NAMES[set]}. ${RARITIES.map((r) => `${RARITY_NAME[r]}: ${FISH_SETS[set][r].map((id) => itemName(id)).join(", ")}`).join(". ")}.`,
+          ]),
         ],
       },
       { title: "In the mine", lines: [...findLines("mining"), "Sand smelts into Glass."] },

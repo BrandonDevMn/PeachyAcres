@@ -196,11 +196,20 @@ describe("FISH-2, FISH-3, FISH-5: what a catch is", () => {
   it.each([
     [1, 2, "puddle-perch", "common"],
     [7127, 1, "clover-carp", "uncommon"],
-    [10000, 2, "aurora-ray", "mythic"],
+    [10000, 2, "blossomtide-leviathan", "mythic"],
   ])("a rarity roll of %s and a fish roll of %s: 1 %s, %s", async (rarityRoll, fishRoll, fish, rarity) => {
     const app = rolling(100, rarityRoll, fishRoll);
     const { cookie } = await angler(app);
     expect(await (await call(app, "POST", CASTS, cookie, CAST)).json()).toMatchObject({ catch: { itemId: fish, quantity: 1 }, finds: [{ itemId: fish, quantity: 1 }], rarity });
+  });
+});
+
+describe("FISH-9: the season is the player's own", () => {
+  it.each([[29, "blossomtide-leviathan"], [30, "sunfire-phoenixfish"], [60, "everember-wyrmfish"], [119, "aurora-ray"], [120, "blossomtide-leviathan"]])("day %s: %s", async (day, fish) => {
+    const app = rolling(100, 10000, 2);
+    const { cookie, farmId } = await angler(app);
+    await env.DB.prepare("update characters set day_count = ? where farm_id = ?").bind(day, farmId).run();
+    expect(await (await call(app, "POST", CASTS, cookie, CAST)).json()).toMatchObject({ catch: { itemId: fish, quantity: 1 }, rarity: "mythic" });
   });
 });
 
