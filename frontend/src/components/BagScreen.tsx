@@ -1,23 +1,25 @@
 import { canThrowAway } from "@shared/discards";
 import { foodInfo, isDrink, noUse } from "@shared/food";
 import { type InventoryItem, type ItemId, itemName, nameFor } from "@shared/items";
+import { peachies } from "@shared/money";
 import { type OwnedTool, toolInfo } from "@shared/tools";
 import type { PlayerStats } from "@shared/types";
 import { useEffect, useState } from "react";
-import { eatItem, pickTool, takeInventory, throwAway } from "../api";
-import { itemIcon } from "../icons";
+import { eatItem, getInventory, pickTool, sellTo, takeInventory, throwAway } from "../api";
+import { itemIcon, personIcon } from "../icons";
 import { buyerOf, categoryOf, gainText } from "../itemInfo";
-import type { Page } from "../menus";
+import { priceOf } from "../inventory";
 import { inUse, useMyTools } from "../myTools";
+import { SHOPKEEPERS, type ShopId } from "../shopkeepers";
 import ConfirmDialog from "./ConfirmDialog";
 import HowMany from "./HowMany";
 import Inventory from "./Inventory";
-import ItemCard, { BUYER_NAME } from "./ItemCard";
+import ItemCard from "./ItemCard";
 import type { Toast } from "./Toasts";
 import ToolRows, { usesText } from "./ToolRows";
 
-// The Bag, docs/ux/bag-and-you.md (BAG-1 to BAG-9): the inventory (docs/ux/inventory.md) with what a player can do with their
-// own things: eat, put a tool in use, go and sell, throw away. The server decides all of it.
+// The Bag, docs/ux/bag-and-you.md (BAG-1 to BAG-11): the inventory (docs/ux/inventory.md) with what a player can do with their
+// own things: eat, put a tool in use, sell, throw away. A shop's Sell button opens it with only what that shop buys. The server decides all of it.
 
 const primary = "min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-4 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
 const secondary = "min-h-11 min-w-11 w-full rounded-xl px-4 font-semibold text-peach-600 ring-2 ring-peach-600 disabled:opacity-50";
@@ -27,7 +29,7 @@ export default function BagScreen({
   initialItems = null,
   onOffline,
   onItems,
-  onGo,
+  buyer,
   stats,
   inBattle = false,
   onStats,
@@ -37,8 +39,8 @@ export default function BagScreen({
   initialItems?: InventoryItem[] | null;
   onOffline: () => void;
   onItems?: (items: InventoryItem[]) => void;
-  /** BAG-4: "Sell at Gill's" goes there. */
-  onGo?: (page: Page) => void;
+  /** BAG-11: opened from this shop, so only what it buys. */
+  buyer?: ShopId;
   /** BAG-8: for eating. */
   stats?: PlayerStats;
   inBattle?: boolean;
@@ -79,8 +81,8 @@ export default function BagScreen({
     );
   }
   // BAG-2: Peachies show in the footer, not as a tile.
-  const things = items.filter((i) => categoryOf(i.itemId) !== null);
-  if (things.length === 0) return <p className="pt-5 text-center text-stone-600">Your backpack is empty.</p>;
+  const things = items.filter((i) => (buyer ? buyerOf(i.itemId) === buyer : categoryOf(i.itemId) !== null));
+  if (things.length === 0) return <p className="pt-5 text-center text-stone-600">{buyer ? SHOPKEEPERS[buyer].empty : "Your backpack is empty."}</p>;
 
   const run = async (itemId: string, action: () => Promise<string | null>) => {
     if (busy) return;
@@ -139,89 +141,103 @@ export default function BagScreen({
       </>
     );
   };
-  const sellButton = (item: InventoryItem, look: string, before?: () => void) => {
-    const buyer = buyerOf(item.itemId);
-    if (!buyer || !onGo) return null;
+  /** BAG-10: sold from here, at the shop's price. */
+  const sell = (item: InventoryItem, buyer: ShopId, n: number) =>
+    run(item.itemId, async () => {
+      const answer = await sellTo(buyer, { itemId: item.itemId as ItemId, quantity: n });
+      if (answer.kind !== "sold") {
+        setItems(await getInventory()); // it changed elsewhere: show what's really there
+        return "You don't have that many.";
+      }
+      setItems(answer.sale.items);
+      onToast?.({ icon: personIcon(SHOPKEEPERS[buyer].portrait), text: `+${peachies(answer.sale.goldEarned)}`, says: SHOPKEEPERS[buyer].catchphrase });
+      return null;
+    });
+  const sellButton = (item: InventoryItem) => {
+    const to = buyerOf(item.itemId);
+    if (!to) return null;
     return (
-      <button
-        type="button"
-        onClick={() => {
-          before?.();
-          onGo(buyer);
-        }}
-        className={look}
-      >
-        Sell at {BUYER_NAME[buyer]}&apos;s
-      </button>
+      // What's left starts at 1 again.
+      <HowMany key={item.quantity} max={item.quantity} name={itemName(item.itemId)}>
+        {(n) => (
+          <button type="button" disabled={busy || n === null} onClick={() => void sell(item, to, n!)} className={foodInfo(item.itemId) ? secondary : primary}>
+            Sell{n === null ? "" : ` ${n.toLocaleString("en-US")} for ${peachies(n * priceOf(item.itemId)!)}`}
+          </button>
+        )}
+      </HowMany>
     );
   };
   const said = (item: InventoryItem) => refusal?.itemId === item.itemId && <p role="status" className="text-center text-sm font-semibold">{refusal.text}</p>;
 
-  // BAG-4: one main button: food's, a tool's, or the shop's.
-  const panel = (item: InventoryItem, more: () => void) => {
-    const mine = toolsOf(item);
-    if (toolInfo(item.itemId)) {
-      const used = mine.find((t) => t.inUse);
-      const only = mine.length === 1 ? mine[0]! : null;
-      return (
-        <>
-          {used && <p className="text-center text-sm font-semibold text-orchard">In use · {usesText(used)}</p>}
-          {only && !only.inUse && !inBattle && (
-            <button type="button" disabled={busy} onClick={() => void use(only)} className={primary}>
-              Use
-            </button>
-          )}
-          {!only && mine.length > 0 && (
-            <button type="button" onClick={more} className={primary}>
-              See each one
-            </button>
-          )}
-          {said(item)}
-        </>
-      );
-    }
-    return (
-      <>
-        {foodInfo(item.itemId) ? eatButton(item) : sellButton(item, primary)}
-        {said(item)}
-      </>
+  const useButton = (t: OwnedTool, look: string) =>
+    !t.inUse &&
+    !inBattle && (
+      <button type="button" disabled={busy} onClick={() => void use(t)} className={look}>
+        Use
+      </button>
     );
-  };
+  const tossTool = (item: InventoryItem, t: OwnedTool) =>
+    canThrowAway(item.itemId) &&
+    !inBattle && (
+      <button type="button" disabled={busy} onClick={() => setAsking({ item, n: 1, tool: t })} className={danger}>
+        Throw away
+      </button>
+    );
 
+  // BAG-4: what can be done, at the bottom of the card. Of several of a tool, each has its own buttons in Yours.
   const card = (item: InventoryItem, closed: () => void) => {
     const mine = toolsOf(item);
     const tool = toolInfo(item.itemId);
-    const canToss = canThrowAway(item.itemId) && !inBattle;
+    const only = mine.length === 1 ? mine[0]! : null;
+    const several = mine.length > 1;
     return (
-      <ItemCard item={item} inUse={tool && inUse(tool.kind, myTools)} onClosed={() => { setTossing(null); closed(); }}>
-        {(close) => (
-          <div className="flex flex-col gap-2">
-            {tool ? (
-              <ToolRows
-                label="Each one"
-                tools={mine}
-                actions={(t) => (
+      <ItemCard
+        key={item.itemId}
+        item={item}
+        bag={items}
+        inUse={tool && inUse(tool.kind, myTools)}
+        yours={
+          tool && mine.length > 0 ? (
+            <ToolRows
+              label="Each one"
+              tools={mine}
+              actions={(t) =>
+                several && (
                   <>
-                    {!t.inUse && !inBattle && (
-                      <button type="button" disabled={busy} onClick={() => void use(t)} className={secondary}>
-                        Use
-                      </button>
-                    )}
-                    {canToss && (
-                      <button type="button" disabled={busy} onClick={() => setAsking({ item, n: 1, tool: t })} className={danger}>
-                        Throw away
-                      </button>
-                    )}
+                    {useButton(t, secondary)}
+                    {tossTool(item, t)}
                   </>
+                )
+              }
+            />
+          ) : undefined
+        }
+        onClosed={() => {
+          setTossing(null);
+          closed();
+        }}
+      >
+        {() => (
+          <>
+            {tool ? (
+              <>
+                {only?.inUse && <p className="text-sm font-semibold text-orchard">In use</p>}
+                {several && <p className="text-sm text-bark/80">Use or throw one away under Yours.</p>}
+                {only && (
+                  <div className="flex gap-2">
+                    {useButton(only, primary)}
+                    {tossTool(item, only)}
+                  </div>
                 )}
-              />
+              </>
             ) : (
               <>
                 {eatButton(item)}
-                {sellButton(item, secondary, close)}
-                {canToss &&
+                {sellButton(item)}
+                {canThrowAway(item.itemId) &&
+                  !inBattle &&
                   (tossing === item.itemId ? (
-                    <HowMany max={item.quantity} name={itemName(item.itemId)}>
+                    <HowMany key={item.quantity} max={item.quantity} name={itemName(item.itemId)}>
                       {(n) => (
                         <button type="button" disabled={busy || n === null} onClick={() => setAsking({ item, n: n! })} className={danger}>
                           Throw away{n === null ? "" : ` ${n.toLocaleString("en-US")}`}
@@ -236,7 +252,7 @@ export default function BagScreen({
               </>
             )}
             {said(item)}
-          </div>
+          </>
         )}
       </ItemCard>
     );
@@ -244,7 +260,7 @@ export default function BagScreen({
 
   return (
     <>
-      <Inventory label="Your items" items={things} panel={panel} card={card} />
+      <Inventory label={buyer ? SHOPKEEPERS[buyer].listLabel : "Your items"} items={things} selling={!buyer} buyer={buyer} card={card} />
       {/* BAG-9: asks again, in red. */}
       {asking && (
         <ConfirmDialog

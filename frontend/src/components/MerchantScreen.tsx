@@ -3,7 +3,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { ITEMS, type InventoryItem, type ItemId } from "@shared/items";
 import { toolInfo } from "@shared/tools";
 import type { MerchantResponse, Month } from "@shared/types";
-import { buyFrom, getInventory, getMerchant, sellTo } from "../api";
+import { buyFrom, getInventory, getMerchant } from "../api";
 import { itemIcon } from "../icons";
 import { toolLine } from "../itemInfo";
 import type { Merchant } from "../merchants";
@@ -12,10 +12,10 @@ import type { Toast } from "./Toasts";
 import TownPage from "./TownPage";
 
 // A town merchant: Gill Netter (docs/design/town.md), Rocky Rhodes (026) and Petunia
-// Potts (030). The server sets the prices and does each sale and purchase; this screen shows them.
+// Potts (030). The server sets the prices and does each purchase; selling is the Bag's (BAG-10).
 
 /** docs/ux/design-system.md: each shop's last rows this session. */
-const lastShops = new Map<string, { prices: MerchantResponse["prices"]; stock: NonNullable<MerchantResponse["stock"]>; items: InventoryItem[] }>();
+const lastShops = new Map<string, { stock: NonNullable<MerchantResponse["stock"]>; items: InventoryItem[] }>();
 /** "Delete everything" forgets them. */
 export function forgetShops(): void {
   lastShops.clear();
@@ -33,6 +33,7 @@ export interface ShopDesk {
 export default function MerchantScreen({
   merchant,
   month,
+  onSell,
   onItems,
   onOffline,
   onToast,
@@ -43,6 +44,8 @@ export default function MerchantScreen({
   merchant: Merchant;
   /** The player's month: Petunia has her own line in Winturr (docs/design/town.md). */
   month?: Month;
+  /** TOWNUI-3: opens the Bag with only what they buy (BAG-11). */
+  onSell?: () => void;
   /** docs/ux/design-system.md: the backpack after loading and after each trade, so the footer's Peachies keep up. */
   onItems?: (items: InventoryItem[]) => void;
   onOffline: () => void;
@@ -60,8 +63,7 @@ export default function MerchantScreen({
   const [said, setSaid] = useState<string>(opening ?? greeting);
   // docs/ux/design-system.md: the last rows seen show at once; the buttons wait for the fresh answer.
   const seen = lastShops.get(merchant.id);
-  const [prices, setPrices] = useState<MerchantResponse["prices"] | null>(seen?.prices ?? null);
-  const [stock, setStock] = useState<NonNullable<MerchantResponse["stock"]>>(seen?.stock ?? []);
+  const [stock, setStock] = useState<NonNullable<MerchantResponse["stock"]> | null>(seen?.stock ?? null);
   const [items, setItems] = useState<InventoryItem[] | null>(seen?.items ?? null);
   const [fresh, setFresh] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -73,7 +75,6 @@ export default function MerchantScreen({
   const load = () =>
     Promise.all([getMerchant(merchant.id), getInventory()])
       .then(([m, i]) => {
-        setPrices(m.prices);
         setStock(m.stock ?? []);
         setItems(i);
         setFresh(true);
@@ -85,27 +86,8 @@ export default function MerchantScreen({
   }, []);
   useEffect(() => {
     if (items) onItems?.(items);
-    if (items && prices) lastShops.set(merchant.id, { prices, stock, items });
-  }, [items, prices, stock, onItems]);
-
-  const sell = async (itemId: ItemId, quantity: number) => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      const answer = await sellTo(merchant.id, { itemId, quantity });
-      if (answer.kind === "sold") {
-        setItems(answer.sale.items);
-        setSaid(merchant.catchphrase);
-        setCount(itemId, 1);
-        onToast?.({ icon: itemIcon("gold"), text: `+${peachies(answer.sale.goldEarned)}` });
-      } else {
-        await load(); // the backpack changed elsewhere: show what's really there
-      }
-      setBusy(false);
-    } catch {
-      onOffline();
-    }
-  };
+    if (items && stock) lastShops.set(merchant.id, { stock, items });
+  }, [items, stock, onItems]);
 
   // docs/design/town.md: take a starter tool. docs/design/town.md: buy seeds for Peachies.
   const take = async (itemId: ItemId, quantity = 1, paid = false) => {
@@ -132,8 +114,6 @@ export default function MerchantScreen({
   };
 
   const gold = items?.find((i) => i.itemId === "gold")?.quantity ?? 0;
-  const priceOf = (id: string) => prices?.find((p) => p.itemId === id)?.price;
-  const wares = (items ?? []).filter((i) => priceOf(i.itemId) !== undefined);
 
   const locked = busy || !fresh;
   const primary = "min-h-11 min-w-11 rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
@@ -144,9 +124,7 @@ export default function MerchantScreen({
       ))}
     </ul>
   );
-  const ready = items !== null && prices !== null;
-  // TOWNUI-3: the two tabs of a shop.
-  const buyRows = !ready ? loading : (stock.length === 0 ? (
+  const buyRows = !items || !stock ? loading : (stock.length === 0 ? (
       <p className="text-bark/70">Nothing for sale this season.</p>
     ) : (
       <ul aria-label="For sale" className="flex flex-col gap-3">
@@ -198,45 +176,6 @@ export default function MerchantScreen({
         })}
       </ul>
     ));
-  const sellRows = !ready ? loading : (wares.length === 0 ? (
-      <p className="text-bark/70">{merchant.empty}</p>
-    ) : (
-      <ul aria-label={merchant.listLabel} className="flex flex-col gap-3">
-        {wares.map(({ itemId, quantity }) => {
-          const price = priceOf(itemId)!;
-          const n = countOf(itemId, quantity);
-          return (
-            <li key={itemId} className="flex flex-col gap-2 rounded-2xl bg-card p-3 shadow-sm">
-              <div className="flex items-center gap-3">
-                <img src={itemIcon(itemId)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl bg-peach-100" />
-                <div className="min-w-0 flex-1">
-                  <p className="font-bold">
-                    {NAMES[itemId]} <span className="font-normal text-bark/70">×{quantity}</span>
-                  </p>
-                  <p className="text-sm text-bark/70">{peachies(price)} each</p>
-                </div>
-                <button
-                  type="button"
-                  disabled={locked || n === quantity}
-                  onClick={() => setCount(itemId, quantity)}
-                  aria-label={`All ${NAMES[itemId]}`}
-                  className="min-h-11 min-w-11 rounded-xl px-3 font-semibold text-peach-600 ring-2 ring-peach-600 disabled:opacity-40"
-                >
-                  All
-                </button>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <QuantityPicker value={n} max={quantity} name={NAMES[itemId]!} disabled={locked} onChange={(v) => setCount(itemId, v)} />
-                <button type="button" disabled={locked} onClick={() => void sell(itemId as ItemId, n) /* wares are only items this shop prices */} className={`${primary} flex-1`}>
-                  Sell {n} for {peachies(price * n)}
-                </button>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    ));
-
   return (
     <TownPage
       person={merchant.portrait}
@@ -247,6 +186,12 @@ export default function MerchantScreen({
       lines={month === "winturr" && merchant.winturr ? [...merchant.greetings, merchant.winturr] : merchant.greetings}
       onTalk={setSaid}
       random={random}
+      action={
+        <button type="button" onClick={onSell} className="flex min-h-11 min-w-11 w-full py-3 items-center justify-center gap-2 rounded-2xl bg-card font-semibold text-peach-600 shadow-sm ring-2 ring-peach-600 active:bg-peach-100">
+          <img src={itemIcon("gold")} alt="" width={28} height={28} className="h-7 w-7" />
+          Sell to {merchant.name.split(" ")[0]}
+        </button>
+      }
       tabs={[
         {
           name: "Buy",
@@ -257,7 +202,6 @@ export default function MerchantScreen({
             </div>
           ),
         },
-        { name: "Sell", content: sellRows },
       ]}
     />
   );

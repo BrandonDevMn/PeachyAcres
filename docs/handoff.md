@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-24 (after change 148). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-24 (after change 149). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -165,14 +165,18 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   user's pack and mockup: 5 across, chips with pictures, search, sort, a list, a panel above the bar and a card with everything about an
   item. Using a tool from the Bag (BAG-4) and throwing away what nobody buys (ITEM-7, BAG-9). No migration. The user said no to a size limit, stars, a
   new-item dot, total worth and changing the shops' Sell tabs. The sort and view kept for all places at once is Claude's pick.
+- Change 149 shipped: a tap on an item opens one card with tabs (About, Yours, Compare, Used in; INV-14) in place of the panel, selling is
+  in the Bag at the shop's price (BAG-10), the Bag has a Sell filter by shopkeeper (INV-15), and a shop's Sell is a button to the Bag
+  with only what it buys (BAG-11). No migration. The user said: same price, one item at a time, the catchphrase in the toast, no asking first.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
-- **From change 148**: screenshots of the Bag with an item tapped, a tool's ••• card, and the guild chest. On the phone only: the search box
-  and the number box stay in view with the keyboard up, on a page and in a pop-up (INV-13), and the sort's own iPhone menu looks right.
+- **From changes 148 and 149**: screenshots of an item's card (a tool on Compare, and one on Used in), the Bag with Sell on, a shop with its
+  Sell button, and the message after a sale. On the phone only: the search box and the number box stay in view with the keyboard up, on a
+  page and in a pop-up (INV-13).
 - **From change 147**: screenshots of a catch before and after the tap, and of Cooked Fish with two kinds of Common fish. On the phone only: the card pops up,
   glows and turns over smoothly (FISHUI-8). Ask how the odds feel: a new farmer averages an Epic every 12 days, a Legendary every 91 and a
   Mythic every 455.

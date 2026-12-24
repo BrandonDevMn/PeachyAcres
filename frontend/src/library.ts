@@ -141,8 +141,9 @@ export const BOOKS: readonly Book[] = [
       {
         title: "Your Bag",
         lines: [
-          "It holds as much as you like. Tap an item to see what it is and what you can do with it, and ••• for everything about it: what it's used in, and how a tool compares with the one you're using.",
+          "It holds as much as you like. Tap an item for everything about it: what it does, what it's used in, how a tool compares with the one you're using, and what you can do with it.",
           "With more than a few things in it, you can search, sort, and switch between pictures and a list.",
+          "Sell anything a shop buys right from your Bag, at the shop's price. The Sell button there shows only what can be sold, and who buys it. A shop's own Sell button opens the same thing for that shop.",
           "What no shop buys can be thrown away, tools included, but not Peachies or medals. You get nothing back.",
         ],
       },

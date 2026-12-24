@@ -55,11 +55,14 @@ const n = (x: number) => x.toLocaleString("en-US");
 const and = (parts: string[]) => (parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`);
 
 export default function CarpenterScreen({
+  onSell,
   onItems,
   onOffline,
   onToast,
   random = Math.random,
 }: {
+  /** TOWNUI-3. */
+  onSell?: () => void;
   onItems?: (items: InventoryItem[]) => void;
   onOffline: () => void;
   onToast?: (toast: Toast) => void;
@@ -184,5 +187,5 @@ export default function CarpenterScreen({
     );
   };
 
-  return <MerchantScreen merchant={WALTER_WALL} opening={short ? WALTER_SAYS.short : undefined} onItems={onItems} onOffline={onOffline} onToast={onToast} random={random} more={builds} />;
+  return <MerchantScreen onSell={onSell} merchant={WALTER_WALL} opening={short ? WALTER_SAYS.short : undefined} onItems={onItems} onOffline={onOffline} onToast={onToast} random={random} more={builds} />;
 }

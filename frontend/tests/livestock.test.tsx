@@ -74,8 +74,8 @@ describe("ANIMAL-10, TOWN-6: Daisy Grazer", () => {
     expect(DAISY_GRAZER.greetings).toContain((await screen.findByTestId("merchant-says")).textContent);
     expect(await screen.findByRole("heading", { name: "Cows" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Buy a cow" })).toBeEnabled();
-    await openTab("Sell");
-    expect(screen.getByRole("list", { name: "Your milk" })).toHaveTextContent("Milk ×2");
+    await userEvent.click(screen.getByRole("button", { name: "Sell to Daisy" }));
+    expect(within(await screen.findByRole("list", { name: "Your milk" })).getByRole("button", { name: "Milk, 2" })).toBeInTheDocument();
     expect(ALL_ICONS).toEqual(expect.arrayContaining(["person-daisy", "animal-cow", "barn-trough-full", "item-milk-pail", "item-feed", "item-milk"]));
   });
 

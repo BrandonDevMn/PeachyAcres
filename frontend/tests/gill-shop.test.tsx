@@ -10,7 +10,7 @@ const CATCHPHRASE = GILL_NETTER.catchphrase;
 const NO_FISH = GILL_NETTER.empty;
 import { TOWN_BIOS } from "../src/menus";
 import { ALL_ICONS } from "../src/icons";
-import { openPlace, townTiles, openTab } from "./helpers/nav";
+import { openPlace, townTiles } from "./helpers/nav";
 
 // Covers docs/design/town.md (browser side). AC-3 to AC-6
 // are in backend/tests.
@@ -95,59 +95,65 @@ describe("TOWN-6: the greeting", () => {
     fakeServer([]);
     render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} random={() => r} />);
     expect(screen.getByTestId("merchant-says")).toHaveTextContent(GREETINGS[line]!);
-    await screen.findByText(NO_FISH);
+    await screen.findByText("Nothing for sale this season.");
   });
 });
 
-describe("TOWNUI-3: only the fish you carry", () => {
-  it("rows with price, count and both buttons; Peachies shown; other items not listed", async () => {
+const toSell = async () => {
+  await userEvent.click(await screen.findByRole("button", { name: "Sell to Gill" }));
+  await screen.findByRole("heading", { name: "Sell to Gill" });
+};
+const gold = () => within(screen.getByRole("contentinfo")).getByTestId("hud-gold");
+
+describe("TOWNUI-3, BAG-11: Sell opens the Bag with only what they buy", () => {
+  it("a page of its own: their fish, their chip locked on, and Back to the shop", async () => {
     fakeServer([
       { itemId: "gold", quantity: 10 },
       { itemId: "fishing-pole", quantity: 1 },
       { itemId: "trout", quantity: 3 },
       { itemId: "bloom-bass", quantity: 2 },
+      { itemId: "stone", quantity: 2 },
     ]);
     await atGill();
-    await openTab("Sell");
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Buy", "Talk"]);
+    await toSell();
     const list = await screen.findByRole("list", { name: "Your fish" });
-    const rows = within(list).getAllByRole("listitem");
-    expect(rows).toHaveLength(2);
-    expect(rows[0]).toHaveTextContent("Trout ×3");
-    expect(rows[0]).toHaveTextContent("5 Peachies each");
-    // docs/ux/town-screens.md: − / + with one total button, and an All shortcut.
-    expect(within(rows[0]!).getByRole("button", { name: "Sell 1 for 5 Peachies" })).toBeInTheDocument();
-    expect(within(rows[0]!).getByRole("button", { name: "All Trout" })).toBeInTheDocument();
-    expect(rows[1]).toHaveTextContent("Bloom Bass ×2");
-    expect(within(rows[1]!).getByRole("button", { name: "Sell 1 for 20 Peachies" })).toBeInTheDocument();
-    expect(within(screen.getByRole("contentinfo")).getByTestId("hud-gold")).toHaveAccessibleName("10 gold");
-    expect(screen.queryByText(/Fishing pole/)).not.toBeInTheDocument();
-    for (const b of within(list).getAllByRole("button")) expect(b.className).toContain("min-h-11");
+    expect(within(list).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Trout, 3", "Bloom Bass, 2"]);
+    const chips = within(screen.getByRole("group", { name: "Categories" }));
+    expect(chips.getByText("Gill buys")).toBeInTheDocument();
+    expect(chips.queryAllByRole("button")).toEqual([]);
+    expect(screen.queryByRole("group", { name: "Who buys it" })).not.toBeInTheDocument();
+    await userEvent.click(within(bar()).getByRole("button", { name: "Back to Off the Hook" }));
+    expect(await screen.findByRole("heading", { name: "Off the Hook" })).toBeInTheDocument();
   });
 
   it("no fish: Come back when you've hooked something!", async () => {
     fakeServer([{ itemId: "gold", quantity: 10 }]);
     await atGill();
+    await toSell();
     expect(await screen.findByText(NO_FISH)).toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Your fish" })).not.toBeInTheDocument();
   });
 });
 
-describe("TOWNUI-5, TOWN-6: after a sale", () => {
-  it("Sell 1 then Sell all: the catchphrase, Peachies and rows update, sold-out fish disappear", async () => {
+describe("BAG-10, TOWN-6: a sale", () => {
+  it("one, then all: his face and catchphrase in the toast, the footer's Peachies, and the card stays until the last", async () => {
     const server = fakeServer([
       { itemId: "gold", quantity: 10 },
       { itemId: "trout", quantity: 3 },
     ]);
     await atGill();
-    const gold = () => within(screen.getByRole("contentinfo")).getByTestId("hud-gold");
-    await openTab("Sell");
-    await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Peachies" }));
+    await toSell();
+    await userEvent.click(await screen.findByRole("button", { name: "Trout, 3" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sell 1 for 5 Peachies" }));
     await waitFor(() => expect(gold()).toHaveAccessibleName("15 gold"));
-    expect(screen.getByTestId("merchant-says")).toHaveTextContent(CATCHPHRASE);
-    expect(within(screen.getByRole("list", { name: "Your fish" })).getByRole("listitem")).toHaveTextContent("Trout ×2");
-    await userEvent.click(screen.getByRole("button", { name: "All Trout" }));
-    await userEvent.click(screen.getByRole("button", { name: "Sell 2 for 10 Peachies" }));
+    expect(screen.getByTestId("toast")).toHaveTextContent(`+5 Peachies${CATCHPHRASE}`);
+    expect(screen.getByTestId("toast").querySelector("img")).toHaveAttribute("src", "/icons/person-gill.png");
+    const card = within(screen.getByRole("dialog", { name: "Trout ×2" }));
+    await userEvent.click(card.getByRole("button", { name: "All" }));
+    await userEvent.click(card.getByRole("button", { name: "Sell 2 for 10 Peachies" }));
     expect(await screen.findByText(NO_FISH)).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(gold()).toHaveAccessibleName("25 gold");
     expect(server.sales).toEqual([
       { itemId: "trout", quantity: 1 },
@@ -155,21 +161,23 @@ describe("TOWNUI-5, TOWN-6: after a sale", () => {
     ]);
   });
 
-  it("not enough (sold elsewhere): the rows refresh from the server", async () => {
+  it("not enough (sold elsewhere): the Bag refreshes from the server", async () => {
     const server = fakeServer([{ itemId: "trout", quantity: 3 }]);
     await atGill();
     server.refuse = true;
-    await openTab("Sell");
-    await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Peachies" }));
+    await toSell();
+    await userEvent.click(await screen.findByRole("button", { name: "Trout, 3" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sell 1 for 5 Peachies" }));
     expect(await screen.findByText(NO_FISH)).toBeInTheDocument();
   });
 
-  it("a failed sale, or failing to load, shows the offline screen", async () => {
+  it("a failed sale, or a shop failing to load, shows the offline screen", async () => {
     const server = fakeServer([{ itemId: "trout", quantity: 3 }]);
     await atGill();
     server.failSale = true;
-    await openTab("Sell");
-    await userEvent.click(await screen.findByRole("button", { name: "Sell 1 for 5 Peachies" }));
+    await toSell();
+    await userEvent.click(await screen.findByRole("button", { name: "Trout, 3" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sell 1 for 5 Peachies" }));
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
     const offline = vi.fn();
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 500 })));

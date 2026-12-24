@@ -6,17 +6,17 @@ import { itemIcon } from "../icons";
 import { buyerOf } from "../itemInfo";
 import { compare, doesOf, gradeOf, kindName, placeOf, priceOf, usedIn } from "../inventory";
 import { RARITY_COLOR } from "../rarity";
+import { firstName } from "../shopkeepers";
 import Sheet from "./Sheet";
+import Tabs, { type Tab } from "./Tabs";
 
-// Everything the game knows about one item, docs/ux/inventory.md (INV-6, INV-7). The place it's opened from adds what
-// can be done with it. A line with nothing to say isn't there.
-
-export const BUYER_NAME = { gill: "Gill", rocky: "Rocky", petunia: "Petunia", walter: "Walter", marnie: "Marnie", daisy: "Daisy" } as const;
+// Everything the game knows about one item, docs/ux/inventory.md (INV-6, INV-7, INV-14): what it is on top, its tabs, and
+// at the bottom what can be done with it, which the place it's opened from gives. A line or tab with nothing to say isn't there.
 
 /** "Gill pays 15 Peachies each", or null when nobody buys it. */
 export function priceLine(id: BagItemId): string | null {
   const price = priceOf(id);
-  return price === null ? null : `${BUYER_NAME[buyerOf(id)!]} pays ${peachies(price)} each`;
+  return price === null ? null : `${firstName(buyerOf(id)!)} pays ${peachies(price)} each`;
 }
 
 /** "Fish · Uncommon" on a soft patch; a rarity has its own color too (DS-18: the word says it). */
@@ -31,49 +31,48 @@ export function KindLabel({ id }: { id: BagItemId }) {
   );
 }
 
-const heading = "font-rounded text-base font-bold";
-
-export default function ItemCard({ item, count = true, inUse, onClosed, children }: {
+export default function ItemCard({ item, count = true, inUse, yours, bag, onClosed, children }: {
   item: InventoryItem;
   /** The number after its name; not for something the player may not have. */
   count?: boolean;
   /** INV-7: the player's own tool of this kind in use, to compare with. */
   inUse?: OwnedTool | null;
+  /** INV-14: the Yours tab: the player's own tools of this kind and tier. */
+  yours?: ReactNode;
+  /** The player's own things, to say how many they have of what a recipe takes. */
+  bag?: readonly InventoryItem[];
   onClosed: () => void;
+  /** What can be done with it, at the bottom on every tab. */
   children?: (close: () => void) => ReactNode;
 }) {
   const id = item.itemId;
   const does = doesOf(id);
   const price = priceLine(id);
-  const makes = usedIn(id);
+  const recipes = usedIn(id);
   const tool = toolInfo(id);
   const now = inUse && tool && inUse.itemId !== id ? toolInfo(inUse.itemId) : null;
-  return (
-    <Sheet labelledBy="item-card-title" onClosed={onClosed}>
-      {(close) => (
-        <div className="flex min-h-0 flex-col gap-3">
-          <div className="-mx-1 flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain p-1">
-            <div className="flex items-center gap-3 text-left">
-              <img src={itemIcon(id)} alt="" width={80} height={80} className="h-20 w-20 shrink-0 rounded-2xl bg-peach-100 p-1" />
-              <div className="flex min-w-0 flex-col gap-1">
-                <h2 id="item-card-title" className="font-rounded text-xl font-bold leading-tight">
-                  {itemName(id)}
-                  {count && ` ×${item.quantity.toLocaleString("en-US")}`}
-                </h2>
-                <KindLabel id={id} />
-              </div>
-            </div>
-            <div className="flex flex-col gap-1 text-left text-sm">
-              {does && <p data-testid="item-does" className="font-semibold">{does}</p>}
-              {id !== "gold" && <p data-testid="item-origin">{placeOf(id)}</p>}
-              {price && <p data-testid="item-price">{price}</p>}
-            </div>
-            {now && (
-              <section aria-labelledby="item-compare" className="flex flex-col gap-1 rounded-2xl bg-card p-3 text-left text-sm ring-1 ring-bark/10">
-                <h3 id="item-compare" className={heading}>
+  const have = (ids: readonly string[]) => (bag ?? []).reduce((sum, i) => sum + (ids.includes(i.itemId) ? i.quantity : 0), 0);
+
+  const about = (
+    <div className="flex flex-col gap-1.5">
+      {does && <p data-testid="item-does" className="font-semibold">{does}</p>}
+      {id !== "gold" && <p data-testid="item-origin">{placeOf(id)}</p>}
+      {price && <p data-testid="item-price">{price}</p>}
+    </div>
+  );
+  const tabs: Tab[] = [
+    { name: "About", content: about },
+    ...(yours ? [{ name: "Yours", content: yours }] : []),
+    ...(now
+      ? [
+          {
+            name: "Compare",
+            content: (
+              <>
+                <h3 id="item-compare" className="pb-1 font-rounded text-base font-bold">
                   Next to your {itemName(now.itemId)}
                 </h3>
-                <ul>
+                <ul aria-labelledby="item-compare" className="flex flex-col gap-1">
                   {compare(now, tool!).map((row) => (
                     <li key={row.what} className="flex justify-between gap-2">
                       <span>{row.what}</span>
@@ -83,27 +82,68 @@ export default function ItemCard({ item, count = true, inUse, onClosed, children
                     </li>
                   ))}
                 </ul>
-              </section>
-            )}
-            {makes.length > 0 && (
-              <section aria-labelledby="item-used" className="flex flex-col gap-2 text-left">
-                <h3 id="item-used" className={heading}>
-                  Used in
-                </h3>
-                <ul aria-label="Used in" className="grid grid-cols-6 gap-1.5">
-                  {makes.map((m) => (
-                    <li key={m}>
-                      <img src={itemIcon(m)} alt={itemName(m)} title={itemName(m)} width={44} height={44} className="aspect-square w-full rounded-lg bg-peach-100" />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-            {children?.(close)}
+              </>
+            ),
+          },
+        ]
+      : []),
+    ...(recipes.length > 0
+      ? [
+          {
+            name: "Used in",
+            content: (
+              <ul aria-label="Used in" className="flex flex-col gap-2">
+                {recipes.map((r) => (
+                  <li key={r.makes} className="flex items-center gap-3 rounded-2xl bg-card p-2 ring-1 ring-bark/10">
+                    <img src={itemIcon(r.makes)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl bg-peach-100" />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold leading-tight">{itemName(r.makes)}</p>
+                      {r.needs.map((need) => {
+                        const mine = have(need.ids);
+                        return (
+                          <p key={need.icon} className="flex justify-between gap-2">
+                            <span>
+                              {need.n} {need.name}
+                            </span>
+                            {bag && <span className={`shrink-0 tabular-nums ${mine >= need.n ? "font-semibold text-orchard" : "text-bark/80"}`}>you have {mine.toLocaleString("en-US")}</span>}
+                          </p>
+                        );
+                      })}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ),
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <Sheet labelledBy="item-card-title" onClosed={onClosed}>
+      {(close) => (
+        <div data-testid="item-card" className="flex min-h-0 flex-col gap-3">
+          <div className="flex shrink-0 items-center gap-3 text-left">
+            <img src={itemIcon(id)} alt="" width={80} height={80} className="h-20 w-20 shrink-0 rounded-2xl bg-peach-100 p-1" />
+            <div className="flex min-w-0 flex-col gap-1">
+              <h2 id="item-card-title" className="font-rounded text-xl font-bold leading-tight">
+                {itemName(id)}
+                {count && ` ×${item.quantity.toLocaleString("en-US")}`}
+              </h2>
+              <KindLabel id={id} />
+            </div>
           </div>
-          <button type="button" onClick={close} className="min-h-11 min-w-11 w-full shrink-0 rounded-xl px-6 font-semibold text-bark/70">
-            Close
-          </button>
+          {tabs.length === 1 ? (
+            <div className="text-left text-sm">{about}</div>
+          ) : (
+            <Tabs label={itemName(id)} tabs={tabs} still />
+          )}
+          <div className="flex shrink-0 flex-col gap-2">
+            {children?.(close)}
+            <button type="button" onClick={close} className="min-h-11 min-w-11 w-full rounded-xl px-6 font-semibold text-bark/70">
+              Close
+            </button>
+          </div>
         </div>
       )}
     </Sheet>

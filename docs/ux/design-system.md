@@ -65,8 +65,8 @@ pieces below; screen docs name them instead of restyling them.
   what's in it scrolls. A long list (`sheetList` in `Sheet.tsx`) scrolls by itself, so the title and the way out stay in view.
 - **DS-11** **Toasts** (`Toasts`): one at a time, dropping in 12 points just under
   the status bar, an item icon and a short line ("+1 Strawberry", "Watered 3 plants"), or several pictures
-  with how many of each (ACT-4),
-  for `TOAST_MS`, then fading. VoiceOver reads each once (a polite live region).
+  with how many of each (ACT-4), or a shopkeeper's face and what they say (BAG-10, for `TOAST_SAYS_MS`),
+  for `TOAST_MS`, then fading. They show over a pop-up and its dimmed page. VoiceOver reads each once (a polite live region).
 - **DS-13** **Rows** (`MenuItemRow`): a 40-point picture, a name on one line (truncated), an
   optional subtitle and badge, and "›" when it goes deeper. Each row is a button at least 44
   points tall.

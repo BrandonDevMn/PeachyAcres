@@ -244,7 +244,7 @@ describe("COMM-7: medals in the Bag", () => {
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/item-gold-medal.png");
     expect(screen.getByRole("button", { name: "Medals" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Bronze Community Medal · Tier 3, 1" }));
-    expect(screen.getByTestId("item-panel")).toHaveTextContent("From Bonnie Fyde, for a top-3 week. Can't be sold.");
-    expect(screen.getByTestId("item-panel")).not.toHaveTextContent("pays");
+    expect(screen.getByTestId("item-card")).toHaveTextContent("From Bonnie Fyde, for a top-3 week. Can't be sold.");
+    expect(screen.getByTestId("item-card")).not.toHaveTextContent("pays");
   });
 });

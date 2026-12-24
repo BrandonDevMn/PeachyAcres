@@ -46,14 +46,13 @@ describe("TOWNUI-3: the Buy tab", () => {
     expect(row).toHaveTextContent(name);
     expect(row).toHaveTextContent("Starter");
     expect(row!.querySelector("img")?.getAttribute("src")).toBe(`/icons/item-${itemId}.png`);
-    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Buy", "Sell", "Talk"]);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Buy", "Talk"]);
   });
 
   it("with nothing in stock, Buy says so", async () => {
     fakeServer("gill", { items: [] });
     render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} />);
-    await screen.findByText(GILL_NETTER.empty);
-    expect(screen.getByText("Nothing for sale this season.")).toBeVisible();
+    expect(await screen.findByText("Nothing for sale this season.")).toBeVisible();
   });
 });
 

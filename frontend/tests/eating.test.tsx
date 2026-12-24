@@ -33,13 +33,13 @@ const eat = () => screen.getByRole("button", { name: "Eat" });
 describe("BAG-8, COOK-4: eating from the Bag", () => {
   it("says what it gives, eats one at a time, and closes with the last", async () => {
     const { meals, onStats, onToast } = await openEggs();
-    expect(screen.getByTestId("item-panel")).toHaveTextContent("+3 health, +10 energy");
+    expect(screen.getByTestId("item-card")).toHaveTextContent("+3 health, +10 energy");
     await userEvent.click(eat());
     expect(await screen.findByRole("heading", { name: "Scrambled Eggs ×1" })).toBeInTheDocument();
     expect(onStats).toHaveBeenCalledWith(at(13, 9));
     expect(onToast).toHaveBeenCalledWith({ icon: "/icons/item-scrambled-eggs.png", text: "+3 health, +10 energy" });
     await userEvent.click(eat());
-    await waitFor(() => expect(screen.queryByTestId("item-panel")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByTestId("item-card")).not.toBeInTheDocument());
     expect(meals).toEqual([{ itemId: "scrambled-eggs" }, { itemId: "scrambled-eggs" }]);
   });
 
@@ -52,7 +52,7 @@ describe("BAG-8, COOK-4: eating from the Bag", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [{ itemId: "coffee", quantity: 1 }] })));
     render(<BagScreen stats={at(5, 140)} onOffline={() => {}} />);
     await userEvent.click(await screen.findByRole("button", { name: "Coffee, 1" }));
-    expect(within(screen.getByTestId("item-panel")).getByText("+50 energy")).toBeInTheDocument();
+    expect(within(screen.getByTestId("item-card")).getByText("+50 energy")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Drink" })).toBeDisabled();
     expect(screen.getByRole("status")).toHaveTextContent("Your energy is full.");
   });
@@ -60,7 +60,7 @@ describe("BAG-8, COOK-4: eating from the Bag", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [{ itemId: "milk", quantity: 1 }] })));
     render(<BagScreen stats={at(5, 90)} onOffline={() => {}} />);
     await userEvent.click(await screen.findByRole("button", { name: "Milk, 1" }));
-    expect(screen.getByTestId("item-panel")).toHaveTextContent("+1 health, +6 energy");
+    expect(screen.getByTestId("item-card")).toHaveTextContent("+1 health, +6 energy");
     expect(screen.getByRole("button", { name: "Drink" })).toBeInTheDocument();
   });
   it("COOK-6: in a battle", async () => {

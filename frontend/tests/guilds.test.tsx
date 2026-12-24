@@ -177,7 +177,7 @@ describe("GUILDUI-3 GUILDUI-4 GUILDUI-5: a guild's page", () => {
     const p = show(MEMBER, { "POST /me/guilds/chest": () => Response.json({ guild: { ...MEMBER, chest: [] }, items: [{ itemId: "gold", quantity: 1540 }] }) });
     await screen.findByRole("button", { name: "Iron Axe, 2" });
     await userEvent.click(screen.getByRole("button", { name: "Peachies, 1500" }));
-    const sheet = screen.getByTestId("item-panel");
+    const sheet = screen.getByTestId("item-card");
     expect(within(sheet).getByRole("heading", { name: "Peachies ×1,500" })).toBeInTheDocument();
     await userEvent.clear(within(sheet).getByLabelText("How many"));
     expect(within(sheet).getByRole("button", { name: "Take" })).toBeDisabled();
@@ -197,7 +197,6 @@ describe("GUILDUI-3 GUILDUI-4 GUILDUI-5: a guild's page", () => {
     ];
     const p = show({ ...MEMBER, chestTools } as typeof MEMBER, { "POST /me/guilds/chest": () => Response.json({ guild: { ...MEMBER, chestTools }, items: [] }) }, [{ itemId: "axe", quantity: 1 }, { itemId: "stone-axe", quantity: 2 }] as InventoryItem[]);
     await userEvent.click(await screen.findByRole("button", { name: "Iron Axe, 2" }));
-    await userEvent.click(screen.getByRole("button", { name: "Take which one?" }));
     const which = screen.getByRole("list", { name: "Which one" });
     expect(within(which).getAllByRole("listitem").map((r) => r.textContent)).toEqual(["40 of 250 uses left", "250 of 250 uses left"]);
     await userEvent.click(within(which).getByRole("button", { name: "40 of 250 uses left" }));
@@ -283,10 +282,7 @@ describe("GUILDUI-6: a member's profile", () => {
     expect(within(screen.getByRole("region", { name: "Goose Farm" })).getAllByRole("listitem").map((l) => l.textContent)).toEqual(["Day 10 on the farm", "1 plot", "1 barn · 4 cows", "0 coops · 0 chickens", "1 dog"]);
     expect(screen.getByRole("region", { name: "Skills" })).toHaveTextContent("Fishing · 3");
     await userEvent.click(within(screen.getByRole("list", { name: "Their Bag" })).getByRole("button", { name: "Peachies, 12" }));
-    const buttons = () => within(screen.getByTestId("item-panel")).getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent);
-    expect(buttons()).toEqual(["Close", "More about Peachies"]);
-    await userEvent.click(screen.getByRole("button", { name: "More about Peachies" }));
-    expect(within(screen.getByRole("dialog")).getAllByRole("button").map((b) => b.textContent)).toEqual(["Close"]);
+    expect(within(screen.getByRole("dialog", { name: "Peachies ×12" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Close"]);
   });
 
   it("no farm yet, an empty Bag, and someone who left", async () => {

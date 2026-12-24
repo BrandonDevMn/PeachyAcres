@@ -93,18 +93,27 @@ export function sorted(items: readonly InventoryItem[], sort: Sort): InventoryIt
   return [...items].sort(by[sort]);
 }
 
-const RECIPES: readonly { makes: ItemId; needs: readonly string[] }[] = [
-  ...Object.entries({ ...balance.crafting.recipes, ...balance.kitchen.recipes }).map(([makes, needs]) => ({
+/** One thing a recipe takes; COOK-2's fish is any of the Common ones. */
+export interface Need {
+  name: string;
+  icon: ItemId;
+  n: number;
+  /** Any of these will do. */
+  ids: readonly string[];
+}
+const needsOf = (cost: Partial<Record<string, number>>): Need[] => Object.entries(cost).map(([id, n]) => ({ name: itemName(id as ItemId), icon: id as ItemId, n: n!, ids: [id] }));
+const RECIPES: readonly { makes: ItemId; needs: Need[] }[] = [
+  ...Object.entries({ ...balance.crafting.recipes, ...balance.kitchen.recipes }).map(([makes, cost]) => ({
     makes: makes as ItemId,
     // COOK-2: any Common fish goes in Cooked Fish.
-    needs: makes === "cooked-fish" ? [...Object.keys(needs), ...FISH_BY_RARITY.common] : Object.keys(needs),
+    needs: needsOf(cost).map((need) => (makes === "cooked-fish" && need.icon === "trout" ? { ...need, name: "Common fish", ids: FISH_BY_RARITY.common } : need)),
   })),
-  ...SMELTS.map((s) => ({ makes: s.ingot as ItemId, needs: Object.keys(smeltNeeds(s.ore)) })),
-  ...DAIRY.map((d) => ({ makes: d as ItemId, needs: Object.keys(dairyNeeds(d)) })),
+  ...SMELTS.map((s) => ({ makes: s.ingot as ItemId, needs: needsOf(smeltNeeds(s.ore)) })),
+  ...DAIRY.map((d) => ({ makes: d as ItemId, needs: needsOf(dairyNeeds(d)) })),
 ];
 
-/** INV-6: everything this goes into, in the recipes' order. */
-export const usedIn = (id: BagItemId): ItemId[] => [...new Set(RECIPES.filter((r) => r.needs.includes(id)).map((r) => r.makes))];
+/** INV-14: everything this goes into, in the recipes' order, with all each one takes. */
+export const usedIn = (id: BagItemId) => RECIPES.filter((r) => r.needs.some((need) => need.ids.includes(id)));
 
 /** INV-7: each number that differs between the tool in use and another of its kind. */
 export function compare(now: Tool, other: Tool): { what: string; from: string; to: string; better: boolean }[] {

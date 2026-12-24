@@ -45,12 +45,12 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/app-shell.md](ux/app-shell.md) | SHELL | Pages and parents, top bar, footer, the launcher, moving between pages |
 | [ux/todos.md](ux/todos.md) | TODO | Todos, where the game opens: the rows, their order, what each button does |
 | [ux/onboarding.md](ux/onboarding.md) | ONBOARD | The welcome, the setup steps |
-| [ux/inventory.md](ux/inventory.md) | INV | The one inventory every place uses: chips, search, sort, the panel, an item's card, picking and how many |
-| [ux/bag-and-you.md](ux/bag-and-you.md) | BAG | The Bag: eating, using, selling and throwing away; Profile's card |
+| [ux/inventory.md](ux/inventory.md) | INV | The one inventory every place uses: chips, search, sort, the Sell filter, an item's card and its tabs, picking and how many |
+| [ux/bag-and-you.md](ux/bag-and-you.md) | BAG | The Bag: eating, using, selling (and a shop's Sell page) and throwing away; Profile's card |
 | [ux/action-screens.md](ux/action-screens.md) | ACT | The pond, tunnel and woodland screen: banner, button, finds, can't-act help |
 | [ux/fishing.md](ux/fishing.md) | FISHUI | The Fishing page: a catch as a glowing card to turn over, the odds, Auto |
 | [ux/delving.md](ux/delving.md) | DELVEUI | The Delving page: the dungeon, choosing a level, Delve |
-| [ux/town-screens.md](ux/town-screens.md) | TOWNUI | A shop's card, Buy and Sell, choosing how many |
+| [ux/town-screens.md](ux/town-screens.md) | TOWNUI | A shop's card, Buy, its Sell button, choosing how many |
 | [ux/farm.md](ux/farm.md) | FARMUI | The farm page, Plots, the field grid and slot sheets |
 | [ux/animals.md](ux/animals.md) | ANIMALUI | Consolidated Barns and Coops pages, farm-wide and individual animal work |
 | [ux/dogs.md](ux/dogs.md) | DOGUI | The Dogs farm page, adventures and Daisy link |

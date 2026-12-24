@@ -65,9 +65,6 @@ export interface MenuBar {
   scrollKey?: string;
 }
 
-/** Where an open item's panel goes (docs/ux/inventory.md INV-12): over the page and under the launcher. */
-export const ITEM_PANEL_SLOT = "item-panel-slot";
-
 /** SHELL-4: Peachies in the footer: "259", and from 10,000 "12.3k", never rounded up. VoiceOver reads them all. */
 export function shortGold(gold: number): string {
   if (gold < 10_000) return `${gold}`;
@@ -281,8 +278,6 @@ export default function AppShell({
           {/* DS-11: toasts drop in under the status bar, whatever the page has there. */}
           {overlay && <div className={`pointer-events-none absolute inset-x-0 z-30 ${hero ? "top-[env(safe-area-inset-top)]" : "top-0"}`}>{overlay}</div>}
         </div>
-
-        {menu && <div id={ITEM_PANEL_SLOT} className="pointer-events-none absolute inset-x-0 bottom-0 z-20" />}
 
         {launcher && <FarmMenu open={isOpen} sections={launcher} recent={menu.recent ?? []} onClose={() => setLauncherOpen(false)} />}
       </div>

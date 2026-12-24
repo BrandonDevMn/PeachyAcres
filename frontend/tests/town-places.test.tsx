@@ -62,13 +62,13 @@ async function atStart() {
 const tabs = () => screen.getAllByRole("tab").map((t) => t.textContent);
 
 const PLACES: [string, string, string[], keyof typeof TOWN_BANNERS, string][] = [
-  ["Off the Hook", "gill", ["Buy", "Sell", "Talk"], "gill", "Gill Netter"],
-  ["Rock Bottom", "rocky", ["Buy", "Sell", "Talk"], "rocky", "Rocky Rhodes"],
-  ["Seed You Later", "petunia", ["Buy", "Sell", "Talk"], "petunia", "Petunia Potts"],
-  ["Bone to Pick", "marnie", ["Buy", "Sell", "Talk"], "marnie", "Marnie Trinkett"],
+  ["Off the Hook", "gill", ["Buy", "Talk"], "gill", "Gill Netter"],
+  ["Rock Bottom", "rocky", ["Buy", "Talk"], "rocky", "Rocky Rhodes"],
+  ["Seed You Later", "petunia", ["Buy", "Talk"], "petunia", "Petunia Potts"],
+  ["Bone to Pick", "marnie", ["Buy", "Talk"], "marnie", "Marnie Trinkett"],
   ["All Together Now", "bonnie", ["Goal", "Talk"], "community", "Bonnie Fyde"],
-  ["Nailed It", "walter", ["Buy", "Sell", "Talk"], "walter", "Walter Wall"],
-  ["The Moo-tique", "daisy", ["Buy", "Sell", "Talk"], "daisy", "Daisy Grazer"],
+  ["Nailed It", "walter", ["Buy", "Talk"], "walter", "Walter Wall"],
+  ["The Moo-tique", "daisy", ["Buy", "Talk"], "daisy", "Daisy Grazer"],
   ["The Lucky Peach", "lola", ["Games", "Talk"], "lola", "Lola Stakes"],
   ["Join the Club", "buddy", ["Guilds", "Talk"], "guilds", "Buddy Upp"],
   ["Shelf Help", "paige", ["Books", "Talk"], "library", "Paige Turner"],
@@ -124,16 +124,13 @@ describe("TOWNUI-2, TOWNUI-6, TOWNUI-7, SHELL-16: every place", () => {
     expect(screen.getByRole("tab", { name: "Buy" })).toHaveAttribute("aria-selected", "true");
   });
 
-  it("changing tab keeps the number chosen and what they last said", async () => {
+  it("changing tab keeps what they last said", async () => {
     await atStart();
     await openPlace(/^Off the Hook/);
-    await openTab("Sell");
-    await userEvent.click(await screen.findByRole("button", { name: "All Trout" }));
     await openTab("Talk");
     await userEvent.click(screen.getByRole("button", { name: "Talk" }));
     const said = screen.getByTestId("merchant-says").textContent;
-    await openTab("Sell");
-    expect(screen.getByRole("button", { name: "Sell 3 for 15 Peachies" })).toBeInTheDocument();
+    await openTab("Buy");
     expect(screen.getByTestId("merchant-says")).toHaveTextContent(said!);
   });
 });

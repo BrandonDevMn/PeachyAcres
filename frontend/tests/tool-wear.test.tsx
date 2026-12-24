@@ -189,7 +189,7 @@ describe("BAG-4: a tool in the Bag", () => {
     server([tool("diamond-pickaxe", 8), tool("diamond-pickaxe", 120, { inUse: true }), tool("diamond-pickaxe", 350, { id: null })]);
     render(<BagScreen onOffline={() => {}} />);
     await userEvent.click(await card(/^Diamond Pickaxe, 3/));
-    await userEvent.click(screen.getByRole("button", { name: "See each one" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Yours" }));
     expect(within(screen.getByRole("list", { name: "Each one" })).getAllByRole("listitem").map((r) => r.firstChild!.textContent)).toEqual(["8 of 350 uses left", "120 of 350 uses leftIn use", "350 of 350 uses left"]);
   });
 });

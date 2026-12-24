@@ -6,7 +6,7 @@ import { fishingAt } from "../src/activities";
 import ActivityScreen from "../src/components/ActivityScreen";
 import FieldScreen, { forgetField } from "../src/components/FieldScreen";
 import MerchantScreen, { forgetShops } from "../src/components/MerchantScreen";
-import { GILL_NETTER } from "../src/merchants";
+import { PETUNIA_POTTS } from "../src/merchants";
 import { dateFromDayCount } from "../src/calendar";
 import { POND } from "@shared/ponds";
 import type { FieldSlot } from "@shared/types";
@@ -45,15 +45,15 @@ function gameServer({ energy = 100, slots = [thirsty, ...[2, 3, 4, 5, 6, 7, 8, 9
 }
 
 describe("DS-11: toasts at the top", () => {
-  it("sit in the content's top, under the HUD", async () => {
+  it("sit under the status bar, over a pop-up and its dimmed page", async () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
     gameServer();
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
     const region = screen.getByTestId("toasts");
-    expect(region.className).toContain("top-2");
+    expect(region.className).toContain("top-[calc(env(safe-area-inset-top)+0.5rem)] z-50");
     expect(region.className).not.toMatch(/bottom-/);
-    // Under the header in the page order, not inside it.
+    expect(region.parentElement).toBe(document.body);
     expect(screen.getByRole("banner").compareDocumentPosition(region)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 });
@@ -101,25 +101,23 @@ describe("DS-15: no flash on return", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
-        if (url === "/api/v1/me/inventory") return Response.json({ items: [{ itemId: "trout", quantity: 2 }] });
-        if (url === "/api/v1/me/gill") return Response.json({ prices: [{ itemId: "trout", price: 5 }] });
+        if (url === "/api/v1/me/inventory") return Response.json({ items: [{ itemId: "gold", quantity: 20 }] });
+        if (url === "/api/v1/me/petunia") return Response.json({ prices: [], stock: [{ itemId: "strawberry-seeds", price: 10 }] });
         throw new Error(`unexpected ${url}`);
       }),
     );
-    const first = render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} />);
-    await openTab("Sell");
-    await screen.findByRole("list", { name: "Your fish" });
+    const first = render(<MerchantScreen merchant={PETUNIA_POTTS} onOffline={() => {}} />);
+    await screen.findByRole("list", { name: "For sale" });
     first.unmount();
-    const second = render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} />);
-    expect(screen.getByRole("list", { name: "Your fish", hidden: true })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Sell 1 for 5 Peachies", hidden: true })).toBeDisabled();
-    await waitFor(() => expect(screen.getByRole("button", { name: "Sell 1 for 5 Peachies", hidden: true })).toBeEnabled());
+    const second = render(<MerchantScreen merchant={PETUNIA_POTTS} onOffline={() => {}} />);
+    expect(screen.getByRole("list", { name: "For sale" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Buy 1 for 10 Peachies" })).toBeDisabled();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Buy 1 for 10 Peachies" })).toBeEnabled());
     second.unmount();
     forgetShops();
-    render(<MerchantScreen merchant={GILL_NETTER} onOffline={() => {}} />);
+    render(<MerchantScreen merchant={PETUNIA_POTTS} onOffline={() => {}} />);
     expect(screen.getByRole("list", { name: "Loading" })).toBeInTheDocument();
-    await openTab("Sell");
-    await screen.findByRole("list", { name: "Your fish" });
+    await screen.findByRole("list", { name: "For sale" });
   });
 });
 

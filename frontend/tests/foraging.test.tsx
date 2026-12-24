@@ -171,8 +171,7 @@ describe("TOWN-2: Walter sells the Axe and buys wood", () => {
       }),
     );
     render(<MerchantScreen merchant={WALTER_WALL} onOffline={() => {}} />);
-    expect(await screen.findByText(WALTER_WALL.empty)).toBeInTheDocument();
-    const take = within(screen.getByRole("list", { name: "For sale" })).getByRole("button", { name: "Take one (free)" });
+    const take = within(await screen.findByRole("list", { name: "For sale" })).getByRole("button", { name: "Take one (free)" });
     await waitFor(() => expect(take).toBeEnabled());
     await userEvent.click(take);
     await waitFor(() => expect(screen.getByTestId("merchant-says")).toHaveTextContent(WALTER_WALL.thanks));

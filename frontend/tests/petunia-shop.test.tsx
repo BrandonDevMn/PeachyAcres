@@ -41,7 +41,7 @@ describe("TOWN-1, TOWN-6: Petunia", () => {
     fakeServer([], [{ itemId: "watering-can", price: 0 }]);
     render(<MerchantScreen merchant={PETUNIA_POTTS} month="winturr" onOffline={() => {}} />);
     expect(screen.getByTestId("merchant-says")).toHaveTextContent("Winter. Ugh. Don't get me started. Come back in Spring!");
-    await screen.findByText(PETUNIA_POTTS.empty);
+    await screen.findByRole("list", { name: "For sale" });
   });
 });
 

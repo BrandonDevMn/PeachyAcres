@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { type ReactNode, createContext, useContext } from "react";
 import { type PersonIcon, characterIcon, personIcon } from "../icons";
 import { TOWN_BIOS } from "../menus";
 import Tabs, { type Tab } from "./Tabs";
@@ -26,6 +26,7 @@ export default function TownPage({
   lines,
   onTalk,
   tabs,
+  action,
   random = Math.random,
 }: {
   person: PersonIcon;
@@ -40,6 +41,8 @@ export default function TownPage({
   onTalk: (line: string) => void;
   /** Every tab but Talk, which is always last. */
   tabs: readonly Tab[];
+  /** A button between the card and the tabs: a shop's Sell (TOWNUI-3). */
+  action?: ReactNode;
   random?: () => number;
 }) {
   const visitor = useContext(VisitorContext);
@@ -82,6 +85,7 @@ export default function TownPage({
         </p>
       </div>
 
+      {action}
       <Tabs label={name} tabs={all} />
     </div>
   );

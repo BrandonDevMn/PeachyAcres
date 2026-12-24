@@ -13,12 +13,18 @@ skills, and your name and picture.
   known yet, soft placeholder tiles show, never text.
 - **BAG-2** The Bag is the inventory ([inventory.md](inventory.md)) without Peachies, which the footer shows. With nothing else:
   "Your backpack is empty."
-- **BAG-4** The panel's button is Eat or Drink for food (BAG-8), Use for a tool (SKILL-13), or else "Sell at Gill's", which goes to the shop
-  that buys it. One in use says so, with its uses left; with several of a tool it's "See each one". The card has them all: each tool is
-  listed with its uses left, and one not in use has a Use button, except in a battle.
+- **BAG-4** What can be done is at the bottom of the item's card (INV-6): Eat or Drink for food (BAG-8), Use for a tool (SKILL-13) or "In
+  use", Sell for what a shop buys (BAG-10), Throw away for what nobody buys (BAG-9). With several of a tool, each has its buttons under
+  Yours. No Use in a battle.
 - **BAG-8** Food says what it gives ("+3 health, +5 energy") and has an Eat button (COOK-4; Drink for Coffee and Milk, COOK-7). A toast says
-  what it added, and the panel stays open for another until the last one is gone. When it would add nothing (COOK-5) or in a
+  what it added, and the card stays open for another until the last one is gone. When it would add nothing (COOK-5) or in a
   battle the button is off and says why.
+- **BAG-10** Sell: how many (INV-10), then "Sell 3 for 15 Peachies", at the shop's own price (TOWN-3), from wherever the Bag is opened. It
+  sells at once, without asking. A toast shows the shopkeeper's face, "+15 Peachies" and their catchphrase (TOWN-6). The card stays open
+  for the rest until the last one is gone. A refusal says why and shows what's really there.
+  *Why the same price as at the shop, and no asking first:* the user's choices (2026-12-24).
+- **BAG-11** A shop's Sell button (TOWNUI-3) opens the Bag as a page of its own, "Sell to Gill", with the shop's banner and Back to the
+  shop. Only what that shop buys shows, with the shopkeeper's chip locked on in place of All and Sell. With nothing they buy, their empty line.
 - **BAG-9** What can be thrown away (ITEM-7) has "Throw away" on its card. It asks how many (each tool has its own button), then asks again
   in red: "Throw away 3 Sand?", "You can't get them back." Not in a battle.
 - **BAG-5** If the backpack can't be read, the offline screen shows; with the database down, the

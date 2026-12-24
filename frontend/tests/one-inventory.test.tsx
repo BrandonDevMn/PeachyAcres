@@ -91,66 +91,108 @@ describe("INV-5: search", () => {
   });
 });
 
-describe("INV-12: the panel", () => {
-  it("a tap opens it, another item takes its place, and the same one or × closes it", async () => {
-    render(<Inventory label="Things" items={MANY} card={(item, closed) => <ItemCard item={item} onClosed={closed} />} />);
-    expect(screen.queryByTestId("item-panel")).not.toBeInTheDocument();
-    const trout = screen.getByRole("button", { name: "Trout, 6" });
-    await userEvent.click(trout);
-    expect(trout).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByTestId("item-panel")).toHaveTextContent("Trout ×6Fish · CommonCaught at Lazy Lure PondGill pays 5 Peachies each");
-    await userEvent.click(screen.getByRole("button", { name: "Stone, 664" }));
-    expect(screen.getByTestId("item-panel")).toHaveTextContent("Stone ×664");
-    await userEvent.click(screen.getByRole("button", { name: "More about Stone" }));
-    expect(screen.getByRole("dialog", { name: "Stone ×664" })).toBeInTheDocument();
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Close" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    await userEvent.click(screen.getByRole("button", { name: "Stone, 664" }));
-    expect(screen.queryByTestId("item-panel")).not.toBeInTheDocument();
-    await userEvent.click(trout);
-    await userEvent.click(within(screen.getByTestId("item-panel")).getByRole("button", { name: "Close" }));
-    expect(screen.queryByTestId("item-panel")).not.toBeInTheDocument();
+describe("INV-15: what can be sold, and to whom", () => {
+  it("Sell shows only what a shop buys, then one shopkeeper's; it works with the categories, and All undoes both", async () => {
+    render(<Inventory label="Things" items={MANY} selling />);
+    const chips = within(screen.getByRole("group", { name: "Categories" }));
+    expect(chips.getAllByRole("button").slice(0, 3).map((b) => b.textContent)).toEqual(["All", "Sell", "Tools"]);
+    await userEvent.click(chips.getByRole("button", { name: "Sell" }));
+    expect(names()).toEqual(["Trout", "Aurora Ray", "Stone", "Oak Wood", "Pumpkin"]);
+    const who = () => within(screen.getByRole("group", { name: "Who buys it" }));
+    expect(who().getAllByRole("button").map((b) => b.textContent)).toEqual(["Anyone", "Gill buys", "Rocky buys", "Petunia buys", "Walter buys"]);
+    expect(who().getByRole("button", { name: "Gill buys" }).querySelector("img")).toHaveAttribute("src", "/icons/person-gill.png");
+    await userEvent.click(chips.getByRole("button", { name: "Fish" }));
+    expect(names()).toEqual(["Trout", "Aurora Ray"]);
+    await userEvent.click(chips.getByRole("button", { name: "Fish" })); // again lets go of it
+    expect(names()).toHaveLength(5);
+    await userEvent.click(who().getByRole("button", { name: "Rocky buys" }));
+    expect(names()).toEqual(["Stone"]);
+    await userEvent.click(screen.getByRole("button", { name: "Show as a list" }));
+    expect(screen.getByRole("button", { name: "Stone, 664" })).toHaveTextContent("2 Peachies each");
+    await userEvent.click(chips.getByRole("button", { name: "All" }));
+    expect(names()).toHaveLength(MANY.length);
+    expect(screen.queryByRole("group", { name: "Who buys it" })).not.toBeInTheDocument();
   });
 
-  it("goes when its item does", async () => {
-    const { rerender } = render(<Inventory label="Things" items={bag({ trout: 1, stone: 1 })} />);
-    await userEvent.click(screen.getByRole("button", { name: "Trout, 1" }));
-    rerender(<Inventory label="Things" items={bag({ stone: 1 })} />);
-    expect(screen.queryByTestId("item-panel")).not.toBeInTheDocument();
+  it("a shopkeeper with nothing left goes back to Anyone; no chip when nothing can be sold, or it isn't yours", async () => {
+    const { rerender } = render(<Inventory label="Things" items={bag({ trout: 1, stone: 2 })} selling />);
+    await userEvent.click(screen.getByRole("button", { name: "Sell" }));
+    await userEvent.click(screen.getByRole("button", { name: "Gill buys" }));
+    expect(names()).toEqual(["Trout"]);
+    rerender(<Inventory label="Things" items={bag({ stone: 2, sand: 1 })} selling />);
+    expect(names()).toEqual(["Stone"]);
+    rerender(<Inventory label="Things" items={bag({ sand: 1 })} selling />);
+    expect(names()).toEqual(["Sand"]);
+    expect(screen.queryByRole("button", { name: "Sell" })).not.toBeInTheDocument();
+    rerender(<Inventory label="Things" items={bag({ trout: 1, stone: 2 })} />);
+    expect(screen.queryByRole("button", { name: "Sell" })).not.toBeInTheDocument();
   });
 });
 
-describe("INV-6, INV-7: the card", () => {
+const recipes = (id: Parameters<typeof usedIn>[0]) => usedIn(id).map((r) => r.makes);
+
+describe("INV-6, INV-7, INV-14: the card", () => {
+  it("a tap opens it, and it goes when its item does", async () => {
+    const card = (item: InventoryItem, closed: () => void) => <ItemCard item={item} onClosed={closed} />;
+    const { rerender } = render(<Inventory label="Things" items={bag({ trout: 6, stone: 1 })} card={card} />);
+    await userEvent.click(screen.getByRole("button", { name: "Trout, 6" }));
+    const open = within(screen.getByRole("dialog", { name: "Trout ×6" }));
+    expect(open.getByTestId("item-kind")).toHaveTextContent("Fish · Common");
+    expect(open.getByTestId("item-origin")).toHaveTextContent("Caught at Lazy Lure Pond");
+    await userEvent.click(open.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await userEvent.click(screen.getByRole("button", { name: "Trout, 6" }));
+    rerender(<Inventory label="Things" items={bag({ stone: 1 })} card={card} />);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("what an item is used in, from every kind of recipe, and nothing for one that isn't", () => {
-    expect(usedIn("milk")).toEqual(["mayonnaise", "cheese", "yogurt"]);
-    expect(usedIn("puddle-perch")).toEqual(["cooked-fish"]); // COOK-2
-    expect(usedIn("sand")).toEqual(["glass"]);
-    expect(usedIn("uncut-diamond")).toEqual(["diamond"]);
-    expect(usedIn("oak-wood")).toEqual(expect.arrayContaining(["stone-axe", "coal"]));
-    expect(usedIn("gold-medal-1")).toEqual([]);
+    expect(recipes("milk")).toEqual(["mayonnaise", "cheese", "yogurt"]);
+    expect(recipes("puddle-perch")).toEqual(["cooked-fish"]); // COOK-2
+    expect(recipes("sand")).toEqual(["glass"]);
+    expect(recipes("uncut-diamond")).toEqual(["diamond"]);
+    expect(recipes("oak-wood")).toEqual(expect.arrayContaining(["stone-axe", "coal"]));
+    expect(recipes("gold-medal-1")).toEqual([]);
     expect([priceOf("aurora-ray"), priceOf("sand"), priceOf("gold"), kindName("gold"), gradeOf("stone"), gradeOf("iron-axe")!.text]).toEqual([2500, null, null, "Money", null, "Iron"]);
   });
 
-  it("says everything there is and leaves out the rest", () => {
-    const { unmount } = render(<ItemCard item={{ itemId: "milk", quantity: 3 }} onClosed={() => {}} />);
+  it("opens on About; Used in says all a recipe takes and, for your own, how many you have; no tabs with only About", async () => {
+    const { unmount } = render(<ItemCard item={{ itemId: "milk", quantity: 3 }} bag={bag({ milk: 3, egg: 1 })} onClosed={() => {}} />);
     const card = within(screen.getByRole("dialog", { name: "Milk ×3" }));
-    expect(card.getByTestId("item-does")).toHaveTextContent("+1 health, +6 energy");
+    expect(card.getAllByRole("tab").map((t) => t.textContent)).toEqual(["About", "Used in"]);
+    expect(card.getByTestId("item-does")).toBeVisible();
     expect(card.getByTestId("item-price")).toHaveTextContent("Daisy pays 20 Peachies each");
-    expect(within(card.getByRole("list", { name: "Used in" })).getAllByRole("img").map((i) => i.getAttribute("alt"))).toEqual(["Mayonnaise", "Cheese", "Yogurt"]);
+    expect(card.queryByRole("list", { name: "Used in" })).not.toBeInTheDocument();
+    await userEvent.click(card.getByRole("tab", { name: "Used in" }));
+    expect(card.getByTestId("item-does")).not.toBeVisible();
+    const rows = within(card.getByRole("list", { name: "Used in" })).getAllByRole("listitem").map((r) => r.textContent);
+    expect(rows.slice(0, 2)).toEqual(["Mayonnaise1 Milkyou have 31 Eggyou have 1", "Cheese1 Milkyou have 31 Thistleyou have 0"]);
+    expect(card.getByRole("button", { name: "Close" })).toBeVisible();
     unmount();
+    const fish = render(<ItemCard item={{ itemId: "puddle-perch", quantity: 2 }} bag={bag({ trout: 4, "puddle-perch": 2 })} onClosed={() => {}} />);
+    await userEvent.click(screen.getByRole("tab", { name: "Used in" }));
+    expect(screen.getByRole("list", { name: "Used in" })).toHaveTextContent("1 Common fishyou have 6"); // COOK-2: any of them
+    fish.unmount();
     render(<ItemCard item={{ itemId: "velvet-cape", quantity: 1 }} onClosed={() => {}} />);
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
     expect(screen.queryByTestId("item-does")).not.toBeInTheDocument();
-    expect(screen.queryByRole("list", { name: "Used in" })).not.toBeInTheDocument();
   });
 
-  it("compares a tool with the one in use, in words, and not with one just like it", () => {
+  it("someone else's never says what you have", async () => {
+    render(<ItemCard item={{ itemId: "sand", quantity: 1 }} onClosed={() => {}} />);
+    await userEvent.click(screen.getByRole("tab", { name: "Used in" }));
+    expect(screen.getByRole("list", { name: "Used in" })).not.toHaveTextContent("you have");
+  });
+
+  it("compares a tool with the one in use, in words, and not with one just like it", async () => {
     const inUse: OwnedTool = { itemId: "gold-pickaxe", id: "p", usesLeft: 9, count: 1, inUse: true };
     const { unmount } = render(<ItemCard item={{ itemId: "iron-pickaxe", quantity: 1 }} inUse={inUse} onClosed={() => {}} />);
-    const rows = within(screen.getByRole("region", { name: "Next to your Gold Pickaxe" })).getAllByRole("listitem");
+    await userEvent.click(screen.getByRole("tab", { name: "Compare" }));
+    const rows = within(screen.getByRole("list", { name: "Next to your Gold Pickaxe" })).getAllByRole("listitem");
     expect(rows.map((r) => r.textContent)).toEqual(["Energy6 → 7 worse", "Chance+20% → +15% worse", "Uses when new300 → 250 worse"]);
     unmount();
     render(<ItemCard item={{ itemId: "gold-pickaxe", quantity: 1 }} inUse={inUse} onClosed={() => {}} />);
-    expect(screen.queryByText(/^Next to your/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Compare" })).not.toBeInTheDocument();
   });
 });
 
@@ -162,7 +204,7 @@ describe("INV-9, INV-10: picking, and how many", () => {
     expect(screen.getByRole("button", { name: "Milk, 2" })).toHaveTextContent("You're full.");
     await userEvent.click(screen.getByRole("button", { name: "Coffee, 1" }));
     expect(onPick).toHaveBeenCalledExactlyOnceWith({ itemId: "coffee", quantity: 1 });
-    expect(screen.queryByTestId("item-panel")).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("− / typed / + and All, from 1 to the most", async () => {
@@ -198,20 +240,19 @@ function openBag(items: InventoryItem[], tools: OwnedTool[], answers: Record<str
       return answers[path]!(body);
     }),
   );
-  const spies = { onToast: vi.fn(), onOffline: vi.fn(), onItems: vi.fn(), onGo: vi.fn() };
+  const spies = { onToast: vi.fn(), onOffline: vi.fn(), onItems: vi.fn() };
   render(<BagScreen {...spies} {...extra} />);
   return { posts, ...spies };
 }
 const tool = (itemId: string, id: string | null, usesLeft: number, inUse = false) => ({ itemId, id, usesLeft, count: 1, inUse }) as OwnedTool;
-const more = async (tile: string, name: string) => {
+const more = async (tile: string) => {
   await userEvent.click(await screen.findByRole("button", { name: tile }));
-  await userEvent.click(screen.getByRole("button", { name: `More about ${name}` }));
 };
 
 describe("BAG-9: throwing away", () => {
   it("asks how many, then again in red; Keep keeps them", async () => {
     const p = openBag(bag({ sand: 5 }), [], { "/inventory/discards": () => Response.json({ itemId: "sand", quantity: 3, items: bag({ sand: 2 }) }) });
-    await more("Sand, 5", "Sand");
+    await more("Sand, 5");
     await userEvent.click(screen.getByRole("button", { name: "Throw away" }));
     await userEvent.clear(screen.getByLabelText("How many"));
     await userEvent.type(screen.getByLabelText("How many"), "3");
@@ -230,7 +271,7 @@ describe("BAG-9: throwing away", () => {
 
   it("one of something only asks once; a refusal shows the server's words", async () => {
     const p = openBag(bag({ glass: 1 }), [], { "/inventory/discards": () => Response.json({ error: { code: "not_enough", message: "You don't have that many." } }, { status: 409 }) });
-    await more("Glass, 1", "Glass");
+    await more("Glass, 1");
     await userEvent.click(screen.getByRole("button", { name: "Throw away" }));
     await userEvent.click(within(screen.getByRole("dialog", { name: "Throw away 1 Glass?" })).getByRole("button", { name: "Throw away" }));
     expect((await screen.findAllByText("You don't have that many.")).length).toBeGreaterThan(0);
@@ -239,7 +280,8 @@ describe("BAG-9: throwing away", () => {
 
   it("a tool: the very one, saying its uses left", async () => {
     const p = openBag(bag({ "iron-axe": 2 }), [tool("iron-axe", "w", 9), tool("iron-axe", null, 250, true)], { "/inventory/discards": () => Response.json({ itemId: "iron-axe", quantity: 1, items: bag({ "iron-axe": 1 }), tools: [tool("iron-axe", null, 250, true)] }) });
-    await more("Iron Axe, 2", "Iron Axe");
+    await more("Iron Axe, 2");
+    await userEvent.click(screen.getByRole("tab", { name: "Yours" }));
     await userEvent.click(within(screen.getByRole("list", { name: "Each one" })).getAllByRole("button", { name: "Throw away" })[0]!);
     const ask = screen.getByRole("dialog", { name: "Throw away 1 Iron Axe?" });
     expect(ask).toHaveTextContent("This one has 9 of 250 uses left. You can't get it back.");
@@ -249,18 +291,18 @@ describe("BAG-9: throwing away", () => {
 
   it("not in a battle, and a server that's down goes offline", async () => {
     openBag(bag({ sand: 5, axe: 1 }), [tool("axe", null, 100)], {}, { inBattle: true });
-    await more("Sand, 5", "Sand");
+    await more("Sand, 5");
     expect(screen.queryByRole("button", { name: "Throw away" })).not.toBeInTheDocument();
     await act(async () => {});
   });
 });
 
 describe("BAG-4: putting a tool in use from the Bag", () => {
-  it("one not in use has Use on its panel; the server puts it in use", async () => {
+  it("one not in use has Use on its card; the server puts it in use", async () => {
     const p = openBag(bag({ "iron-axe": 1, axe: 1 }), [tool("iron-axe", null, 250, true), tool("axe", "old", 7)], { "/tools/picks": () => Response.json({ tools: [tool("iron-axe", null, 250), tool("axe", "old", 7, true)] }) });
     await userEvent.click(await screen.findByRole("button", { name: "Wooden Axe, 1" }));
-    await userEvent.click(within(screen.getByTestId("item-panel")).getByRole("button", { name: "Use" }));
-    expect(await screen.findByText("In use · 7 of 100 uses left")).toBeInTheDocument();
+    await userEvent.click(within(screen.getByTestId("item-card")).getByRole("button", { name: "Use" }));
+    expect((await screen.findAllByText("In use")).length).toBeGreaterThan(0);
     expect(p.posts).toEqual([{ itemId: "axe", toolId: "old" }]);
     expect(p.onToast).toHaveBeenCalledWith({ icon: "/icons/item-axe.png", text: "Using your Wooden Axe" });
   });
@@ -269,7 +311,7 @@ describe("BAG-4: putting a tool in use from the Bag", () => {
     let status = 404;
     const p = openBag(bag({ axe: 2 }), [tool("axe", "a", 7, true), tool("axe", "b", 50)], { "/tools/picks": () => Response.json({ error: { code: "not_found", message: "You don't have that tool." } }, { status }) });
     await userEvent.click(await screen.findByRole("button", { name: "Wooden Axe, 2" }));
-    await userEvent.click(screen.getByRole("button", { name: "See each one" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Yours" }));
     const use = within(screen.getByRole("dialog")).getAllByRole("button", { name: "Use" });
     expect(use).toHaveLength(1);
     await userEvent.click(use[0]!);

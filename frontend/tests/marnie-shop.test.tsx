@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { townTiles, openTab } from "./helpers/nav";
+import BagScreen from "../src/components/BagScreen";
 import MerchantScreen, { forgetShops } from "../src/components/MerchantScreen";
 import { ALL_ICONS } from "../src/icons";
 import { MARNIE_TRINKETT } from "../src/merchants";
@@ -34,7 +35,7 @@ function shop(items: { itemId: string; quantity: number }[]) {
 }
 
 describe("TOWN-1, TOWN-2: Marnie in Town", () => {
-  it("fifth; her page, bio, greeting and Sell tab", async () => {
+  it("fifth; her page, bio, greeting and Sell page", async () => {
     shop([{ itemId: "bone", quantity: 2 }]);
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
@@ -45,15 +46,15 @@ describe("TOWN-1, TOWN-2: Marnie in Town", () => {
     const bar = screen.getByRole("banner");
     expect(within(bar).getByRole("heading", { name: "Bone to Pick" })).toBeInTheDocument();
     expect(MARNIE_TRINKETT.greetings).toContain(screen.getByTestId("merchant-says").textContent);
-    await openTab("Sell");
+    await userEvent.click(await screen.findByRole("button", { name: "Sell to Marnie" }));
     const list = await screen.findByRole("list", { name: "Your keepsakes" });
-    expect(list).toHaveTextContent("Bone ×2");
+    expect(within(list).getByRole("button", { name: "Bone, 2" })).toBeInTheDocument();
     expect(TOWN_BIOS.marnie).toContain("only has one sleeve");
   });
 
   it("her empty line and catchphrase are the user's", async () => {
     shop([]);
-    render(<MerchantScreen merchant={MARNIE_TRINKETT} onOffline={() => {}} />);
+    render(<BagScreen buyer="marnie" onOffline={() => {}} />);
     await waitFor(() => expect(screen.getByText(MARNIE_TRINKETT.empty)).toBeInTheDocument());
     expect(MARNIE_TRINKETT.empty).toBe("No keepsakes today? No bones about it \u2014 there\u2019s always another adventure!");
     expect(MARNIE_TRINKETT.catchphrase).toBe("I\u2019ve got a bone to pick \u2014 and I\u2019ll pay for it!");

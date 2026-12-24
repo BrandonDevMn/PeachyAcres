@@ -135,9 +135,10 @@ describe("ADMIN-4: one player's Bag", () => {
     await userEvent.click(screen.getByRole("button", { name: "Add 500" }));
     expect(await screen.findByText("Added 500 Peachies.")).toBeInTheDocument();
     expect(calls.at(-1)).toEqual({ url: "/api/v1/admin/players/farm-pal/items", body: { itemId: "gold", change: 500 } });
-    // More of what they have, from its panel.
+    // More of what they have, from its card.
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await userEvent.click(await screen.findByRole("button", { name: "Peachies, 500" }));
-    await userEvent.click(within(screen.getByTestId("item-panel")).getByRole("button", { name: "Add" }));
+    await userEvent.click(within(screen.getByTestId("item-card")).getByRole("button", { name: "Add" }));
     expect(await screen.findByText("Added 1 Peachy.")).toBeInTheDocument();
   });
 
@@ -146,15 +147,16 @@ describe("ADMIN-4: one player's Bag", () => {
     render(<AdminPlayerScreen id="farm-pal" />);
     await userEvent.click(await screen.findByRole("button", { name: "Trout, 3" }));
     await howMany("2");
-    const panel = within(screen.getByTestId("item-panel"));
-    await userEvent.click(panel.getByRole("button", { name: "Remove" }));
+    await userEvent.click(within(screen.getByTestId("item-card")).getByRole("button", { name: "Remove" }));
     const sheet = screen.getByRole("dialog", { name: "Remove items?" });
     expect(sheet).toHaveTextContent("Remove 2 Trout from Gumdrop7?");
     await userEvent.click(within(sheet).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(calls.filter((c) => c.body)).toEqual([]);
-    await userEvent.click(panel.getByRole("button", { name: "Remove" }));
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Remove" }));
+    await userEvent.click(screen.getByRole("button", { name: "Trout, 3" }));
+    await howMany("2");
+    await userEvent.click(within(screen.getByTestId("item-card")).getByRole("button", { name: "Remove" }));
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Remove items?" })).getByRole("button", { name: "Remove" }));
     expect(await screen.findByText("Removed 2 Trout.")).toBeInTheDocument();
     expect(calls.at(-1)?.body).toEqual({ itemId: "trout", change: -2 });
   });

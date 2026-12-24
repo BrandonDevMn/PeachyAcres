@@ -57,6 +57,7 @@ import { fishingAt, foragingAt, miningAt } from "./activities";
 import { GILL_NETTER, MARNIE_TRINKETT, PETUNIA_POTTS, ROCKY_RHODES, DAISY_GRAZER } from "./merchants";
 import { WOODLAND } from "@shared/woodlands";
 import { TUNNEL } from "@shared/tunnels";
+import { SHOPKEEPERS, type ShopId, firstName } from "./shopkeepers";
 import Toasts, { type Toast } from "./components/Toasts";
 import { Morning, Night } from "./components/SleepNight";
 import { dateFromDayCount, hudDate } from "./calendar";
@@ -160,6 +161,8 @@ function Game() {
   // docs/ux/design-system.md: Peachies for the HUD.
   const [gold, setGold] = useState<number | null>(null);
   // The Bag as last read (bug 2026-12-19: pages open with it at once, then refresh).
+  /** BAG-11: whose Sell page is open. */
+  const [shop, setShop] = useState<ShopId>("gill");
   const [bag, setBag] = useState<InventoryItem[] | null>(null);
   const tools = useMyTools(bag);
   const showItems = useCallback((items: InventoryItem[]) => {
@@ -363,7 +366,7 @@ function Game() {
   };
   const go = (next: Page, jump = false) => {
     setDirection(jump ? "fade" : depth(next) > depth(page) ? "push" : "pop");
-    if (next === "inventory") prefetchInventory(); // DS-16: the backpack opens filled
+    if (next === "inventory" || next === "sell") prefetchInventory(); // DS-16: the backpack opens filled
     const place = TILE_OF[next] ?? next;
     // SHELL-18: only what has a tile is a place; deep pages and battles aren't.
     if (player && launcherSections().some((s) => s.tiles.some((t) => t.id === place))) openedPlace(player.userName, place);
@@ -379,6 +382,11 @@ function Game() {
     setPage(next);
   };
   const jump = (next: Page) => go(next, true);
+  /** BAG-11: a shop's Sell button. */
+  const openSell = (to: ShopId) => {
+    setShop(to);
+    go("sell");
+  };
   const openSleep = () => {
     const plots = known<PlotsResponse>("plots")?.plots;
     setSleepField(plots ? totalOf(plots) : null);
@@ -620,7 +628,7 @@ function Game() {
   const sections = launcherSections();
   /** SHELL-4: the tile of the page they're on; a page without one has its parent's, and a battle Delving's, or the mine's for a boss. */
   const tileFor = (at: Page): LauncherTile | undefined => {
-    const up = at === "battle" ? (bossOf(battle?.enemy) ? "tunnel" : "delving") : PAGES[at].parent;
+    const up = at === "battle" ? (bossOf(battle?.enemy) ? "tunnel" : "delving") : at === "sell" ? shop : PAGES[at].parent;
     return sections.flatMap((x) => x.tiles).find((t) => t.id === (TILE_OF[at] ?? at)) ?? (up && tileFor(up));
   };
 
@@ -644,6 +652,8 @@ function Game() {
         ? { ...PAGES["guild-member"], name: memberPick.name }
       : page === "admin-player" && adminPick
         ? { ...PAGES["admin-player"], name: adminPick.userName ?? "Player" }
+      : page === "sell"
+        ? { ...PAGES.sell, name: `Sell to ${firstName(shop)}`, parent: shop }
       : page === "pond"
         ? pondMenu(POND)
         : page === "tunnel"
@@ -654,7 +664,7 @@ function Game() {
               ? { ...PAGES.battle, name: battlePlace(battle) }
               : PAGES[page];
   // BATTLEUI-1: a boss is fought in the mine.
-  const banner = banners[page === "battle" && bossOf(battle?.enemy) ? "tunnel" : page];
+  const banner = banners[page === "battle" && bossOf(battle?.enemy) ? "tunnel" : page === "sell" ? shop : page];
   const back = config.parent && BACK_TO[config.parent];
   const menu: MenuBar | undefined = inMenu
     ? {
@@ -933,12 +943,13 @@ function Game() {
                 No battle right now.
               </p>
             )
-          ) : page === "inventory" ? (
+          ) : page === "inventory" || page === "sell" ? (
             <BagScreen
+              key={page}
+              buyer={page === "sell" ? shop : undefined}
               initialItems={bag}
               onOffline={goOffline}
               onItems={showItems}
-              onGo={go}
               stats={player!.stats}
               inBattle={battle?.status === "active"}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
@@ -974,7 +985,8 @@ function Game() {
           ) : page === "gill" || page === "rocky" || page === "petunia" || page === "marnie" || page === "daisy" ? (
               <MerchantScreen
                 key={page}
-                merchant={{ gill: GILL_NETTER, rocky: ROCKY_RHODES, petunia: PETUNIA_POTTS, marnie: MARNIE_TRINKETT, daisy: DAISY_GRAZER }[page]}
+                merchant={SHOPKEEPERS[page]}
+                onSell={() => openSell(page)}
                 month={player!.date?.month}
                 onItems={showItems}
                 onOffline={goOffline}
@@ -1069,7 +1081,7 @@ function Game() {
           ) : page === "life-counter" ? (
             <LifeCounterScreen />
           ) : page === "walter" ? (
-            <CarpenterScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
+            <CarpenterScreen onSell={() => openSell("walter")} onItems={showItems} onOffline={goOffline} onToast={showToast} />
           ) : page === "aquarium" ? (
             <AquariumScreen items={bag} onItems={showItems} onOffline={goOffline} onToast={showToast} onWalter={() => go("walter")} />
           ) : page === "bonfire" ? (

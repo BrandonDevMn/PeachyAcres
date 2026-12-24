@@ -215,7 +215,7 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
     );
   /** How many to put in or take (GUILDUI-5). */
   const moveButton = (item: InventoryItem, way: "put" | "take", done?: () => void) => (
-    <HowMany key={item.itemId} max={Math.min(item.quantity, balance.guilds.maxMove)} name={itemName(item.itemId)}>
+    <HowMany key={`${item.itemId}-${item.quantity}`} max={Math.min(item.quantity, balance.guilds.maxMove)} name={itemName(item.itemId)}>
       {(n) => (
         <button
           type="button"
@@ -288,22 +288,26 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
                   <Inventory
                     label="In the chest"
                     items={guild.chest}
-                    panel={(item, more) => {
+                    card={(item, closed) => {
                       const these = (guild.chestTools ?? []).filter((t) => t.itemId === item.itemId);
-                      if (!toolInfo(item.itemId)) return moveButton(item, "take");
                       // GUILDUI-7: with one there's nothing to choose.
                       const only = these.length === 1 ? these[0]! : null;
                       return (
-                        <button type="button" disabled={busy} onClick={() => (only ? void move(item, "take", 1, only.id) : more())} className={`${primary} w-full`}>
-                          {only ? `Take · ${usesText(only)}` : "Take which one?"}
-                        </button>
+                        <ItemCard key={item.itemId} item={item} onClosed={closed}>
+                          {(close) =>
+                            !toolInfo(item.itemId) ? (
+                              moveButton(item, "take", close)
+                            ) : only ? (
+                              <button type="button" disabled={busy} onClick={async () => { await move(item, "take", 1, only.id); close(); }} className={`${primary} w-full`}>
+                                Take · {usesText(only)}
+                              </button>
+                            ) : (
+                              whichTool(item, "take", close)
+                            )
+                          }
+                        </ItemCard>
                       );
                     }}
-                    card={(item, closed) => (
-                      <ItemCard item={item} onClosed={closed}>
-                        {toolInfo(item.itemId) ? (close) => whichTool(item, "take", close) : undefined}
-                      </ItemCard>
-                    )}
                   />
                 )}
               </section>

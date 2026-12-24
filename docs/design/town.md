@@ -66,7 +66,7 @@ your first tools. Prices live only on the server.
 ## What they say (`frontend/src/merchants.ts`)
 
 - **TOWN-6** Each visit opens with one of the person's greetings, at random. After a sale they say
-  their catchphrase; after a starter or a better tool, their thanks line. With nothing they buy, their empty line.
+  their catchphrase, in the toast (BAG-10); after a starter or a better tool, their thanks line. With nothing they buy, their Sell page says their empty line.
   Petunia has her own Winter line. Talk (TOWNUI-8) goes through the greetings, and Petunia's Winter
   line with them in Winter. The bios are `TOWN_BIOS` (`menus.ts`). All words are the user's, verbatim,
   except four of Walter's that state plain facts until the user writes them (`WALTER_WALL`,

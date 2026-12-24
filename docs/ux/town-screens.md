@@ -22,10 +22,10 @@ Each place in town is a tile in the launcher's Town section (SHELL-14); each pag
 
   | Place | Tabs |
   | ----- | ---- |
-  | Off the Hook, Rock Bottom, Seed You Later, Bone to Pick | Buy, Sell, Talk |
-  | The Moo-tique | Buy (tools and feed, then cows, chickens and Cavaliers), Sell, Talk |
+  | Off the Hook, Rock Bottom, Seed You Later, Bone to Pick | Buy, Talk |
+  | The Moo-tique | Buy (tools and feed, then cows, chickens and Cavaliers), Talk |
   | All Together Now | Goal (the goal, giving, the leaderboard), Talk |
-  | Nailed It | Buy (Axes, then the workbench, barns, coops, kennels), Sell, Talk |
+  | Nailed It | Buy (Axes, then the workbench, barns, coops, kennels), Talk |
   | The Lucky Peach | Games, Talk |
   | Join the Club | Guilds (yours, join, start), Talk |
   | Shelf Help | Books, Talk |
@@ -36,19 +36,15 @@ Each place in town is a tile in the launcher's Town section (SHELL-14); each pag
 
 ## A shop
 
-- **TOWNUI-3** Two tabs: "Buy" (starter tools, then priced things) and "Sell" (what you carry
-  that they buy, in Bag order, with "{price} Peachies each"). Each says why when empty ("Nothing for
-  sale this season." or the person's empty line).
-- **TOWNUI-4** Choosing how many: each priced row has − / number / + and one button with the total
-  ("Sell 3 for 15 Peachies", "Buy 4 for 40 Peachies"). The number starts at 1. Selling goes up to what you
-  carry, with an "All" shortcut; buying goes up to the server's limit and never past what your Peachies
-  pays for. A starter is one button: "Take one (free)", or "You have one" with no button when they have any tier
+- **TOWNUI-3** Between the card and the tabs, "Sell to Gill" opens the Bag with only what they buy (BAG-11). The first tab is "Buy":
+  starter tools, then priced things, or "Nothing for sale this season."
+- **TOWNUI-4** Choosing how many to buy: each priced row has − / number / + and one button with the total ("Buy 4 for 40 Peachies"). The
+  number starts at 1 and goes up to the server's limit, never past what your Peachies pays for. A starter is one button: "Take one (free)", or "You have one" with no button when they have any tier
   of that tool.
   A better tool (TOWN-7) shows what it does ("8 energy, finds 1 to 3, +10% chance, lasts 200 uses") and is one button, "Buy for
   250 Peachies", off when you can't pay, with "You have 2" once owned. The Wooden one is listed first, then the Iron one.
-- **TOWNUI-5** After a trade: a toast ("+15 Peachies", "−40 Peachies", DS-11), the footer's Peachies changes,
-  the rows update (an item sold out disappears), and the person speaks. Buttons are busy until the
-  answer comes. A server refusal shows its message and refreshes the rows.
+- **TOWNUI-5** After buying: a toast ("−40 Peachies", DS-11), the footer's Peachies changes, the rows update, and the person speaks.
+  Buttons are busy until the answer comes. A server refusal refreshes the rows. After a sale: BAG-10.
 
 ## Ideas / not now
 

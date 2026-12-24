@@ -61,7 +61,7 @@ characters.
   (Full or Empty) with Fill. Tapping an animal opens a sheet with Milk / Gather, Rename and Move.
 - **ANIMAL-10** Walter's Buy tab, under his Axes and the workbench (CRAFT-1), has a card per kind, "Build Barn N" and "Build Coop N" (and kennels,
   DOG). Daisy's Buy tab: the Milk pails, Feed with − / + (TOWNUI-4), then the cow and the chicken,
-  each greyed with why (no building, full, Peachies). Her Sell tab buys milk and eggs (TOWN-3).
+  each greyed with why (no building, full, Peachies). She buys milk and eggs (TOWN-3).
 
 ## Ideas / not now
 

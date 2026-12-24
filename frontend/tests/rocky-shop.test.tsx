@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { townTiles, openTab } from "./helpers/nav";
+import BagScreen from "../src/components/BagScreen";
 import MerchantScreen from "../src/components/MerchantScreen";
 import { ALL_ICONS } from "../src/icons";
 import { TOWN_BIOS } from "../src/menus";
@@ -19,6 +20,7 @@ const PRICES = [
   { itemId: "sunburst-ruby", price: 50 },
   { itemId: "amberleaf", price: 50 },
   { itemId: "frost-sapphire", price: 50 },
+  { itemId: "uncut-frost-sapphire", price: 50 },
 ];
 
 function fakeServer(items: { itemId: string; quantity: number }[]) {
@@ -58,6 +60,7 @@ describe("TOWN-1: Rocky in Town", () => {
     expect(within(bar()).getByRole("heading", { name: "Rock Bottom" })).toBeInTheDocument();
     expect(TOWN_BIOS.rocky).toContain("a pet pebble named Gerald");
     expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "Sell to Rocky" }));
     expect(await screen.findByText("No rocks? Gerald is disappointed. Come back with something shiny!")).toBeInTheDocument();
   });
 });
@@ -67,24 +70,23 @@ describe("TOWN-6: what Rocky says", () => {
     fakeServer([]);
     render(<MerchantScreen merchant={ROCKY_RHODES} onOffline={() => {}} random={() => i / 4 + 0.01} />);
     expect(screen.getByTestId("merchant-says")).toHaveTextContent(ROCKY_RHODES.greetings[i]!);
-    await screen.findByText(ROCKY_RHODES.empty);
+    await screen.findByText("Nothing for sale this season.");
   });
 
-  it("sells stone and jewels, then says his catchphrase", async () => {
+  it("BAG-11: buys raw stone and jewels, then says his catchphrase", async () => {
     fakeServer([
       { itemId: "gold", quantity: 10 },
       { itemId: "trout", quantity: 2 },
       { itemId: "stone", quantity: 3 },
-      { itemId: "frost-sapphire", quantity: 1 },
+      { itemId: "uncut-frost-sapphire", quantity: 1 },
     ]);
     const onToast = vi.fn();
-    render(<MerchantScreen merchant={ROCKY_RHODES} onOffline={() => {}} onToast={onToast} />);
-    await openTab("Sell");
-    const rows = within(await screen.findByRole("list", { name: "Your rocks" })).getAllByRole("listitem");
-    expect(rows.map((r) => r.querySelector(".font-bold")?.textContent)).toEqual(["Stone ×3", "Frost Sapphire ×1"]);
-    await userEvent.click(within(rows[1]!).getByRole("button", { name: "Sell 1 for 50 Peachies" }));
-    await waitFor(() => expect(onToast).toHaveBeenCalledWith({ icon: "/icons/item-gold.png", text: "+50 Peachies" }));
-    expect(screen.getByTestId("merchant-says")).toHaveTextContent("Never take a good rock for granite!");
+    render(<BagScreen buyer="rocky" onOffline={() => {}} onToast={onToast} />);
+    const tiles = within(await screen.findByRole("list", { name: "Your rocks" })).getAllByRole("button");
+    expect(tiles.map((b) => b.getAttribute("aria-label"))).toEqual(["Stone, 3", "Uncut Frost Sapphire, 1"]);
+    await userEvent.click(tiles[1]!);
+    await userEvent.click(screen.getByRole("button", { name: "Sell 1 for 50 Peachies" }));
+    await waitFor(() => expect(onToast).toHaveBeenCalledWith({ icon: "/icons/person-rocky.png", text: "+50 Peachies", says: "Never take a good rock for granite!" }));
   });
 });
 

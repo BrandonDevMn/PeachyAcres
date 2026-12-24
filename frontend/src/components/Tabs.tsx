@@ -8,7 +8,7 @@ export interface Tab {
   content: ReactNode;
 }
 
-export default function Tabs({ label, tabs, start }: { label: string; tabs: readonly Tab[]; start?: string }) {
+export default function Tabs({ label, tabs, start, still }: { label: string; tabs: readonly Tab[]; start?: string; /** In a pop-up: every tab is as tall as the tallest (up to a limit, then it scrolls), so what's under them never moves. */ still?: boolean }) {
   const id = useId();
   const [open, setOpen] = useState(() => Math.max(0, tabs.findIndex((t) => t.name === start)));
   return (
@@ -30,11 +30,13 @@ export default function Tabs({ label, tabs, start }: { label: string; tabs: read
         ))}
       </div>
       {/* Every tab stays drawn, so what's typed or chosen in one is kept, and nothing pops in (SHELL-10). */}
-      {tabs.map((t, i) => (
-        <div key={t.name} role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} hidden={i !== open}>
-          {t.content}
-        </div>
-      ))}
+      <div className={still ? "grid min-h-24 shrink text-left text-sm *:[grid-area:1/1] *:max-h-52 *:overflow-y-auto *:overscroll-contain *:p-1" : "contents"}>
+        {tabs.map((t, i) => (
+          <div key={t.name} role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} hidden={!still && i !== open} style={still && i !== open ? { visibility: "hidden" } : undefined}>
+            {t.content}
+          </div>
+        ))}
+      </div>
     </>
   );
 }

@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { BarnScreen, BarnsScreen } from "../src/components/BarnsScreen";
+import BagScreen from "../src/components/BagScreen";
 import CarpenterScreen from "../src/components/CarpenterScreen";
 import { AQUARIUM_BUILT, BONFIRE_BUILT, CREAMERY_BUILT, KITCHEN_BUILT, SMELTER_BUILT, WALTER_SAYS, WALTER_WALL, WORKBENCH_BUILT } from "../src/carpenter";
 import { ALL_ICONS } from "../src/icons";
@@ -284,18 +285,18 @@ describe("CRAFT-1, TOWN-2, TOWNUI-7: Walter's workbench and lumber yard", () => 
     expect(screen.queryByRole("heading", { name: "Build Workbench" })).not.toBeInTheDocument();
   });
 
-  it("buys wood on his Sell tab, and the builds know at once", async () => {
+  it("BAG-11: his Sell button; the Bag sells him wood", async () => {
     server({ items: ENOUGH });
-    render(<CarpenterScreen onOffline={() => {}} />);
-    await userEvent.click(await screen.findByRole("tab", { name: "Sell" }));
-    const all = await screen.findByRole("button", { name: "All Oak Wood" });
-    await waitFor(() => expect(all).toBeEnabled());
-    await userEvent.click(all);
+    const onSell = vi.fn();
+    const shop = render(<CarpenterScreen onSell={onSell} onOffline={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Sell to Walter" }));
+    expect(onSell).toHaveBeenCalledOnce();
+    shop.unmount();
+    render(<BagScreen buyer="walter" onOffline={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Oak Wood, 150" }));
+    await userEvent.click(screen.getByRole("button", { name: "All" }));
     await userEvent.click(screen.getByRole("button", { name: "Sell 150 for 300 Peachies" }));
     expect(await screen.findByText(WALTER_WALL.empty)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("tab", { name: "Buy" }));
-    expect(screen.getByRole("button", { name: "Build Workbench" })).toBeDisabled();
-    expect(within(screen.getByRole("list", { name: "Workbench cost" })).getByText("You need 25 more")).toBeInTheDocument();
   });
 });
 

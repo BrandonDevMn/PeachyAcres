@@ -7,7 +7,7 @@ import type { Woodland } from "@shared/woodlands";
 // Every page, its name, picture and parent: docs/ux/app-shell.md (SHELL-1, SHELL-6). Pages the
 // launcher opens have no parent; deep pages go Back to theirs.
 
-export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "delving" | "marnie" | "news" | "relationships" | "community" | "mailbox" | "calendar" | "workbench" | "kitchen" | "smelters" | "creamery" | "aquarium" | "bonfire" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "solitaire" | "hay-there" | "dogs" | "guilds" | "guild" | "guild-member" | "library" | "library-topic" | "battle" | "inventory" | "profile" | "settings" | "farmers" | "updater" | "dice" | "life-counter";
+export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "delving" | "marnie" | "news" | "relationships" | "community" | "mailbox" | "calendar" | "workbench" | "kitchen" | "smelters" | "creamery" | "aquarium" | "bonfire" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "solitaire" | "hay-there" | "dogs" | "guilds" | "guild" | "guild-member" | "library" | "library-topic" | "battle" | "inventory" | "sell" | "profile" | "settings" | "farmers" | "updater" | "dice" | "life-counter";
 
 export interface PageConfig {
   /** The title in the top bar. */
@@ -66,6 +66,7 @@ export const PAGES: Record<Page, PageConfig> = {
   // docs/design/combat.md: no Back and no launcher; a battle ends by winning, running or losing.
   battle: { name: "Battle", iconSrc: menuIcon(DUNGEON.picture) },
   // Deep pages (SHELL-6).
+  sell: { name: "Sell", iconSrc: menuIcon("inventory"), parent: "gill" }, // named after the shopkeeper, and Back goes to their shop (BAG-11)
   plot: { name: "Plot", iconSrc: fieldIcon("soil"), parent: "plots" }, // see plotMenu()
   barn: { name: "Barn", iconSrc: menuIcon("barns"), parent: "barns" }, // see barnMenu()
   coop: { name: "Coop", iconSrc: menuIcon("coops"), parent: "coops" }, // see coopMenu()
@@ -101,6 +102,12 @@ export const BACK_TO: Partial<Record<Page, string>> = {
   plots: "Back to Plots",
   barns: "Back to Barns",
   coops: "Back to Coops",
+  gill: "Back to Off the Hook",
+  rocky: "Back to Rock Bottom",
+  petunia: "Back to Seed You Later",
+  marnie: "Back to Bone to Pick",
+  walter: "Back to Nailed It",
+  daisy: "Back to The Moo-tique",
   lola: "Back to The Lucky Peach",
   library: "Back to Shelf Help",
   guilds: "Back to Join the Club",

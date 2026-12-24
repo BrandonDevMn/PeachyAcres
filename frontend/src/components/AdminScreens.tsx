@@ -211,21 +211,30 @@ export function AdminPlayerScreen({ id }: { id: string }) {
         <Inventory
           label="Their items"
           items={items}
-          panel={(item) => (
-            <HowMany max={MOST} name={itemName(item.itemId)} all={false}>
-              {(n) => (
-                <>
-                  <button type="button" disabled={busy || n === null} onClick={() => setAsking({ itemId: item.itemId, n: n! })} className={remove}>
-                    Remove
-                  </button>
-                  <button type="button" disabled={busy || n === null} onClick={() => void apply(item.itemId, n!)} className={add}>
-                    Add
-                  </button>
-                </>
+          card={(item, closed) => (
+            <ItemCard item={item} onClosed={closed}>
+              {(close) => (
+                <HowMany max={MOST} name={itemName(item.itemId)} all={false}>
+                  {(n) => (
+                    <>
+                      <button type="button" disabled={busy || n === null} onClick={() => {
+                          setAsking({ itemId: item.itemId, n: n! });
+                          close();
+                        }} className={remove}>
+                        Remove
+                      </button>
+                      <button type="button" disabled={busy || n === null} onClick={async () => {
+                          await apply(item.itemId, n!);
+                          close();
+                        }} className={add}>
+                        Add
+                      </button>
+                    </>
+                  )}
+                </HowMany>
               )}
-            </HowMany>
+            </ItemCard>
           )}
-          card={(item, closed) => <ItemCard item={item} onClosed={closed} />}
         />
       )}
     </section>
