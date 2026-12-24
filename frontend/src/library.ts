@@ -36,6 +36,8 @@ export const PAIGE = {
 export interface BookSection {
   title?: string;
   lines: string[];
+  /** Only with Beta features on (MISC-18). */
+  beta?: true;
 }
 export interface Book {
   id: string;
@@ -44,6 +46,8 @@ export interface Book {
   about: string;
   icon: string;
   sections: BookSection[];
+  /** What it's called with Beta features off, when that differs (MISC-18). */
+  plain?: { title: string; about: string; icon: string };
 }
 
 const B = balance;
@@ -219,7 +223,7 @@ export const BOOKS: readonly Book[] = [
         title: "The mine's bosses",
         lines: [
           `In the mine, every tenth stage from ${FIRST_BOSS} to ${LAST_BOSS} is a boss and nothing else. Beat it and the next stage opens. There's nothing to mine there, so if you're not ready, go back a stage. You keep what you find, but it won't move you up.`,
-          "You choose when to fight, with the Fight button. It works like a fight in the dungeon: bring a Sword and armor, and food if you have it. Lose or run, and you can try again as often as you like.",
+          "You choose when to fight, with the Fight button. Bring a Sword and armor, and food if you have it. Lose or run, and you can try again as often as you like.",
           ...BOSSES.map((b) => `Stage ${B.bosses[b.id].stage}: ${b.name}, ${B.bosses[b.id].health} health. ${[...MONSTER_MOVES[b.id]].reverse().map((id) => moveText(id, B.bosses[b.id].damageBonus)).join(", ")}. Drops ${itemName(b.drop)}, which Marnie buys for ${peachies(B.shops.buys.marnie[b.drop])}.`),
           "Go back to a boss's stage and you can fight it again. It drops its item every time.",
         ],
@@ -349,8 +353,10 @@ export const BOOKS: readonly Book[] = [
     title: "Delving and monsters",
     about: "The dungeon, who's in it and how to win",
     icon: menuIcon(DUNGEON.picture),
+    plain: { title: "Swords and fighting", about: "How a fight works, for the mine's bosses", icon: itemIcon("iron-sword") },
     sections: [
       {
+        beta: true,
         title: "The dungeon",
         lines: [
           `${DUNGEON.name} goes down stage by stage, with no end. Win a fight on your deepest stage and the next one opens. You never lose a stage, and you can go back to any you've cleared.`,
@@ -359,11 +365,13 @@ export const BOOKS: readonly Book[] = [
         ],
       },
       {
+        beta: true,
         title: "The monsters",
         lines: [
           `They get stronger as you go down: one more offense, defense and initiative every ${B.combat.monsters.rattlebones.offenseEvery} stages, and one more damage every ${B.combat.monsters.rattlebones.damageEvery}.`,
           ...MONSTERS.map((id) => `${ENEMY_NAMES[id]}: ${[...MONSTER_MOVES[id]].reverse().map((m) => moveText(m)).join(", ")}.`),
           "A strong move is ready when the monster rolls a one on its recharge die, and then it always uses it.",
+          `Win and you get a keepsake that Marnie buys for ${peachies(B.shops.buys.marnie.bone)}.`,
         ],
       },
       {
@@ -375,8 +383,7 @@ export const BOOKS: readonly Book[] = [
           `A Sword does 1 to ${B.combat.swordDie} damage, plus its bonus: ${B.combat.damageBonus.stone} for a Stone one, up to ${B.combat.damageBonus.necronium} for a Necronium one.`,
           `Armor takes damage off every hit: ${B.combat.armor.wooden} for Wooden, up to ${B.combat.armor.necronium} for Necronium. A hit always does at least ${B.combat.leastDamage}. Make armor at your workbench.`,
           "Auto attacks for you until the fight ends, your energy runs out or your Sword breaks. It doesn't stop when your health is low, so it can lose.",
-          "Running away always works and costs nothing. Going to another page is running away too. The next monster starts fresh. If you close the game, the fight waits for you.",
-          `Win and you get a keepsake that Marnie buys for ${peachies(B.shops.buys.marnie.bone)}.`,
+          "Running away always works and costs nothing. Going to another page is running away too. The next fight starts fresh. If you close the game, the fight waits for you.",
           `Lose and you're sent home to sleep, with ${B.combat.lostHealth} health and ${B.combat.lostEnergy} energy. You never lose Peachies or items.`,
         ],
       },
@@ -567,3 +574,7 @@ export const BOOKS: readonly Book[] = [
     ],
   },
 ];
+
+/** The books on the shelf, with what isn't finished yet or without (MISC-18). */
+export const booksFor = (beta: boolean): readonly Book[] =>
+  beta ? BOOKS : BOOKS.map((b) => ({ ...b, ...b.plain, sections: b.sections.filter((s) => !s.beta) }));

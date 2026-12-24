@@ -12,7 +12,7 @@ without leaving the page, or with one tap on "Handle all".
   *Why:* the user's choice (2026-12-23), knowing that some things cost less and that food could help.
 - **TODO-3** Otherwise the rows with something to do show, in this order: fill troughs (barns, coops, kennels), milk the
   cows, gather eggs, harvest, take from smelters, take from creameries, send dogs, water, plant, load smelters, load
-  creameries, finish a job, then fish, mine, forage and delve, which always show.
+  creameries, finish a job, then fish, mine, forage and delve, which always show (delve only with Beta features on, MISC-18).
   *Why troughs first:* tomorrow's milk and eggs are safe before energy runs low (the user's choice).
 - **TODO-4** A button does its job there, on one tap, as the page's own bulk button would (FARMUI-5): as many as energy,
   Feed and the tool in use cover, with the count and cost in the row (“3 of 5 cows · 3 energy”) and what came of it in

@@ -9,6 +9,7 @@ afterEach(() => {
   forgetKnown();
   setMyTools(null);
   for (const key of Object.keys(globalThis.localStorage ?? {})) if (key.startsWith("recent-places-")) localStorage.removeItem(key); // SHELL-18
+  for (const key of Object.keys(globalThis.localStorage ?? {})) if (key.startsWith("switch-")) localStorage.removeItem(key); // MISC-17
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });

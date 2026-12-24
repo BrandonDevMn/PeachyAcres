@@ -60,7 +60,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/aquarium.md](ux/aquarium.md) | AQUAUI | The Aquarium page: Add fish, Remove fish, and the tank they swim in |
 | [ux/bonfire.md](ux/bonfire.md) | FIREUI | The Bonfire page: the fire, how it moves, full screen |
 | [ux/calendar.md](ux/calendar.md) | CAL | The Calendar page: this season's days, ripe crops, job deadlines, the season change |
-| [ux/misc.md](ux/misc.md) | MISC | Dice and the Life Counter (on the phone only), the Updater, and keeping the screen awake |
+| [ux/misc.md](ux/misc.md) | MISC | Dice and the Life Counter (on the phone only), the Updater, keeping the screen awake, and Beta features |
 | [ux/mail.md](ux/mail.md) | MAILUI | The illustrated Mailbox page and individual letters |
 | [ux/guilds.md](ux/guilds.md) | GUILDUI | Join the Club, a guild's page, a member's profile |
 | [ux/battle.md](ux/battle.md) | BATTLEUI | The battle screen: layout, messages, buttons, the end card |

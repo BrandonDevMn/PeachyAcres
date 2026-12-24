@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { itemIcon } from "../icons";
-import { BOOKS, ITEM_ENTRIES, PAIGE } from "../library";
+import { booksFor, ITEM_ENTRIES, PAIGE } from "../library";
+import { useSwitch } from "../switches";
 import MenuItemRow from "./MenuItemRow";
 import TownPage from "./TownPage";
 
@@ -12,13 +13,14 @@ export const ITEMS_BOOK = { id: "items", title: "Every item" } as const;
 
 /** LIB-1, LIB-2: Paige, then the shelf. */
 export function LibraryScreen({ onOpen, random = Math.random }: { onOpen: (book: { id: string; title: string }) => void; random?: () => number }) {
+  const shelf = booksFor(useSwitch("beta"));
   const [said, setSaid] = useState<string>(() => PAIGE.greetings[Math.floor(random() * PAIGE.greetings.length)]!);
   const books = (
     <ul aria-label="Books" className="flex flex-col gap-2">
       <li>
         <MenuItemRow iconSrc={itemIcon("trout")} name={ITEMS_BOOK.title} description="What it's for, where it's from, who buys it" onClick={() => onOpen(ITEMS_BOOK)} />
       </li>
-      {BOOKS.map((b) => (
+      {shelf.map((b) => (
         <li key={b.id}>
           <MenuItemRow iconSrc={b.icon} name={b.title} description={b.about} onClick={() => onOpen({ id: b.id, title: b.title })} />
         </li>
@@ -71,8 +73,9 @@ function ItemsBook() {
 
 /** LIB-2: one book, a card for each part. */
 export function BookScreen({ id }: { id: string }) {
+  const books = booksFor(useSwitch("beta"));
   if (id === ITEMS_BOOK.id) return <ItemsBook />;
-  const book = BOOKS.find((b) => b.id === id);
+  const book = books.find((b) => b.id === id);
   return (
     <div className="flex flex-col gap-3">
       {book?.sections.map((s, i) => (

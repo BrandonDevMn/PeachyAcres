@@ -58,6 +58,8 @@ import { GILL_NETTER, MARNIE_TRINKETT, PETUNIA_POTTS, ROCKY_RHODES, DAISY_GRAZER
 import { WOODLAND } from "@shared/woodlands";
 import { TUNNEL } from "@shared/tunnels";
 import { startAwake } from "./awake";
+import { shows } from "./beta";
+import { useSwitch } from "./switches";
 import { SHOPKEEPERS, type ShopId, firstName } from "./shopkeepers";
 import Toasts, { type Toast } from "./components/Toasts";
 import { Morning, Night } from "./components/SleepNight";
@@ -157,6 +159,7 @@ function Game() {
   // to a deep page's parent.
   const [page, setPage] = useState<Page>("empty-launcher");
   useEffect(startAwake, []); // MISC-9
+  const beta = useSwitch("beta"); // MISC-17
   // Which way the last menu change went: iOS-style slides (DS-7), a crossfade for jumps from the
   // launcher (SHELL-9).
   const [direction, setDirection] = useState<"push" | "pop" | "fade">("push");
@@ -535,7 +538,7 @@ function Game() {
   const afterBattle = (b: Battle) => {
     endBattle();
     if (b.status === "lost") openSleep();
-    else if (b.placeId === DUNGEON.id) go("delving");
+    else if (b.placeId === DUNGEON.id) go(shows("delving", beta) ? "delving" : "empty-launcher");
     else go(bossOf(b.enemy) || b.enemy === "rattlebones" ? "tunnel" : b.enemy === "pond-serpent" ? "pond" : "woodland");
   };
 
@@ -582,7 +585,7 @@ function Game() {
         { id: "fishing", label: "Fishing", iconSrc: menuIcon(POND.picture), onClick: () => jump("pond") },
         { id: "mining", label: "Mining", iconSrc: menuIcon(TUNNEL.picture), onClick: () => jump("tunnel") },
         { id: "foraging", label: "Foraging", iconSrc: menuIcon(WOODLAND.picture), onClick: () => jump("woodland") },
-        { id: "delving", label: "Delving", iconSrc: menuIcon(DUNGEON.picture), onClick: () => jump("delving") }, // docs/ux/delving.md
+        ...(shows("delving", beta) ? [{ id: "delving", label: "Delving", iconSrc: menuIcon(DUNGEON.picture), onClick: () => jump("delving") }] : []), // docs/ux/delving.md
       ],
     },
     {
@@ -681,7 +684,7 @@ function Game() {
         gold,
         back: config.parent && back ? { ariaLabel: back, onClick: () => go(config.parent!) } : undefined,
         launcher: sections,
-        hereSrc: tileFor(page)?.iconSrc,
+        hereSrc: tileFor(page)?.iconSrc ?? (config.iconSrc || APP_ICON),
         recent: recentPlaces(player.userName),
         scrollKey: page,
       }
@@ -787,12 +790,12 @@ function Game() {
             stats={player!.stats}
             month={player?.date?.month ?? "sprong"}
             items={bag}
-            places={[
+            places={([
               { page: "pond", id: POND.picture, name: POND.name },
               { page: "tunnel", id: TUNNEL.picture, name: TUNNEL.name },
               { page: "woodland", id: WOODLAND.picture, name: WOODLAND.name },
               { page: "delving", id: DUNGEON.picture, name: DUNGEON.name },
-            ]}
+            ] as const).filter((p) => shows(p.page, beta))}
             fresh={farmRead}
             onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
             onItems={showItems}

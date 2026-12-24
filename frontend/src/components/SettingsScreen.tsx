@@ -4,8 +4,37 @@ import { canStayAwake, setAwake, wantsAwake } from "../awake";
 import { menuIcon } from "../icons";
 import { SOURCE_CODE_URL } from "../menus";
 import { restart } from "../pwa/restart";
+import { setOn, useSwitch } from "../switches";
 import ConfirmDialog from "./ConfirmDialog";
 import MenuItemRow from "./MenuItemRow";
+
+/** A setting that's on or off, at once, on this phone (docs/ux/misc.md). */
+function SettingSwitch({ id, name, about, on, disabled = false, onChange }: { id: string; name: string; about: string; on: boolean; disabled?: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-labelledby={`${id}-name`}
+      aria-describedby={`${id}-line`}
+      disabled={disabled}
+      onClick={() => onChange(!on)}
+      className="flex min-h-11 min-w-11 w-full items-center gap-3 rounded-2xl bg-white p-3 text-left shadow-sm ring-1 ring-peach-100 active:bg-peach-100"
+    >
+      <span className="min-w-0 flex-1">
+        <span id={`${id}-name`} className="block font-bold">
+          {name}
+        </span>
+        <span id={`${id}-line`} className="block text-sm text-stone-600">
+          {about}
+        </span>
+      </span>
+      <span aria-hidden="true" className={`flex h-8 w-14 shrink-0 items-center rounded-full p-1 transition-colors ${on ? "justify-end bg-orchard" : "justify-start bg-stone-300"}`}>
+        <span className="h-6 w-6 rounded-full bg-white shadow" />
+      </span>
+    </button>
+  );
+}
 
 // The Settings content, docs/design/account.md.
 export default function SettingsScreen({
@@ -25,7 +54,7 @@ export default function SettingsScreen({
   const [leaving, setLeaving] = useState(false);
   const able = canStayAwake();
   const [awake, setAwakeShown] = useState(wantsAwake);
-  const on = able && awake;
+  const beta = useSwitch("beta"); // MISC-17
 
   const leave = async () => {
     setLeaving(false);
@@ -54,32 +83,8 @@ export default function SettingsScreen({
     <>
       {/* ACCOUNT-9: This phone, About, then Account. */}
       <h2 className="font-rounded text-lg font-bold">This phone</h2>
-      {/* MISC-10 */}
-      <button
-        type="button"
-        role="switch"
-        aria-checked={on}
-        aria-labelledby="awake-name"
-        aria-describedby="awake-line"
-        disabled={!able}
-        onClick={() => {
-          setAwake(!awake);
-          setAwakeShown(!awake);
-        }}
-        className="flex min-h-11 min-w-11 w-full items-center gap-3 rounded-2xl bg-white p-3 text-left shadow-sm ring-1 ring-peach-100 active:bg-peach-100"
-      >
-        <span className="min-w-0 flex-1">
-          <span id="awake-name" className="block font-bold">
-            Keep the screen awake
-          </span>
-          <span id="awake-line" className="block text-sm text-stone-600">
-            {able ? "While the game is open. Uses more battery." : "This phone can't do this."}
-          </span>
-        </span>
-        <span aria-hidden="true" className={`flex h-8 w-14 shrink-0 items-center rounded-full p-1 transition-colors ${on ? "justify-end bg-orchard" : "justify-start bg-stone-300"}`}>
-          <span className="h-6 w-6 rounded-full bg-white shadow" />
-        </span>
-      </button>
+      <SettingSwitch id="awake" name="Keep the screen awake" about={able ? "While the game is open. Uses more battery." : "This phone can't do this."} on={able && awake} disabled={!able} onChange={(on) => { setAwake(on); setAwakeShown(on); }} />
+      <SettingSwitch id="beta" name="Beta features" about="Show things that aren't finished yet." on={beta} onChange={(on) => setOn("beta", on)} />
       <h2 className="mt-4 font-rounded text-lg font-bold">About</h2>
       <a
         href={SOURCE_CODE_URL}

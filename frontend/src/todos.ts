@@ -76,6 +76,9 @@ const GATHER = {
   delving: { words: "Delve in", tool: "sword", each: "an attack" },
 } as const;
 
+/** MISC-18: without Delving a Sword is for the mine's bosses. */
+const SWORD_FOR_BOSSES = "You need one to fight";
+
 export function todosFor(farm: Farm): Todo[] {
   // TODO-2
   if (farm.energy < balance.todos.sleepBelow) {
@@ -93,7 +96,7 @@ function rowsFor(farm: Farm): Todo[] {
   const have = (id: ItemId) => items?.find((i) => i.itemId === id)?.quantity ?? 0;
 
   for (const { kind, from, ...row } of STARTERS) {
-    if (ownsAny(kind, tools) === false) rows.push({ id: `get-${kind}`, icon: itemIcon(kind), detail: from, ...row });
+    if (ownsAny(kind, tools) === false) rows.push({ id: `get-${kind}`, icon: itemIcon(kind), detail: kind === "sword" && !farm.places.some((p) => p.page === "delving") ? SWORD_FOR_BOSSES : from, ...row });
   }
 
   // Troughs first, so tomorrow's milk and eggs are safe (TODO-3). DOG-9: a kennel with no dogs isn't filled.

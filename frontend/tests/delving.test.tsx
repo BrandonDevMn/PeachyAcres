@@ -5,6 +5,7 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import BattleScreen from "../src/components/BattleScreen";
+import { setOn } from "../src/switches";
 import DelvingScreen from "../src/components/DelvingScreen";
 import { dateFromDayCount } from "../src/calendar";
 import { forgetKnown, known } from "../src/known";
@@ -171,6 +172,7 @@ describe("DELVEUI-1, SKILL-15: in the game", () => {
         throw new Error(`unexpected ${url}`);
       }),
     );
+    setOn("beta", true); // MISC-18
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Delving");

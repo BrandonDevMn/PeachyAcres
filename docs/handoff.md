@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-24 (after change 150). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-24 (after change 152). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -169,6 +169,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   in the Bag at the shop's price (BAG-10), the Bag has a Sell filter by shopkeeper (INV-15), and a shop's Sell is a button to the Bag
   with only what it buys (BAG-11). No migration. The user said: same price, one item at a time, the catchphrase in the toast, no asking first.
 - Change 150 shipped: the screen stays awake while the game is on it (MISC-9), with a switch in Settings (MISC-10). Phone only, no server change.
+- Change 152 shipped: a Beta features switch in Settings, off for everyone (MISC-17). It hides Delving for now (MISC-18, `src/beta.ts`); the user will say when
+  it's finished. Phone only, no server change.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).

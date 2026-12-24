@@ -35,7 +35,7 @@ picture, switch farmers, log out, delete a farmer, and share the game.
 
 ## Settings
 
-- **ACCOUNT-9** Settings has a "This phone" section (keeping the screen awake, MISC-10), an "About" section (Source code: "See how the
+- **ACCOUNT-9** Settings has a "This phone" section (keeping the screen awake, MISC-10; Beta features, MISC-17), an "About" section (Source code: "See how the
   game is made") and an "Account" section: Switch farmer ("Play another,
   or start a new one"), "Log out", and, with a gap above it, "Delete this farmer" with "Erases this
   farmer, their farm and backpack. Your other farmers stay." under it.

@@ -69,7 +69,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   place is (“Carpenter”, TOWN-1), on up to two lines, and are read as "Nailed It, Carpenter". Each heading has a line after it. After Recent
   (SHELL-18), five sections with headings, in this order:
   - **You:** Todos (TODO), Bag, Profile, Relationships (NEWS-7);
-  - **Activities:** Fishing, Mining, Foraging, Delving (each opens its place);
+  - **Activities:** Fishing, Mining, Foraging, Delving (each opens its place; Delving only with Beta features on, MISC-18);
   - **Your farm:** Farm, Plots, Barns, Coops, Kennels (the Dogs page), Workbench (CRAFTUI-1), Kitchen (CRAFTUI-6),
     Smelters (SMELTUI-1), Creamery (CREAMUI-1), Aquarium (AQUAUI-1), Bonfire (FIREUI-1), Sleep (its own page, SLEEPUI-1), Mail,
     Calendar (CAL-1). Barns to Bonfire each show only once built (SHELL-17);

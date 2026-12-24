@@ -7,7 +7,8 @@ import { finishJob, getBlessing, getInventory, getJobs } from "../api";
 import { withEnergy } from "../energy";
 import { gameIcon, itemIcon, personIcon } from "../icons";
 import { known, remember } from "../known";
-import { BOOKS } from "../library";
+import { booksFor } from "../library";
+import { useSwitch } from "../switches";
 import { personName } from "../townspeople";
 import { UPDATES, updateTitle } from "../updates";
 import { heartsText } from "./Hearts";
@@ -158,6 +159,7 @@ function Jobs({ bag, energy, onStats, onItems, onOffline, onToast }: { bag: Inve
 
 /** NEWS-8: what changed, newest version first. */
 function Updates({ onBook }: { onBook: (book: { id: string; title: string }) => void }) {
+  const books = booksFor(useSwitch("beta"));
   return (
     <ul aria-label="Updates" className="flex flex-col gap-3">
       {UPDATES.map((u) => (
@@ -165,7 +167,7 @@ function Updates({ onBook }: { onBook: (book: { id: string; title: string }) => 
           <h2 className="font-rounded text-lg font-bold">{updateTitle(u.date)}</h2>
           <ul className="flex list-disc flex-col gap-2 pl-5">
             {u.lines.map((line) => {
-              const book = BOOKS.find((b) => b.id === line.book);
+              const book = books.find((b) => b.id === line.book);
               return (
                 <li key={line.text}>
                   {line.text}

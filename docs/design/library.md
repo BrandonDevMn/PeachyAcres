@@ -12,7 +12,7 @@ real numbers. It's part of the page; the server isn't asked.
   shelf: "Every item" first, then a row for each book with its picture and one line.
 - **LIB-2** The books, in order: Getting started, The seasons, Fishing, mining and foraging, Tools,
   The workbench, The kitchen, Smelters, The creamery, The aquarium, The bonfire,
-  Delving and monsters, Growing crops, Cows, chickens and dogs, Skills and levels, Monthly blessings, Who's who
+  Delving and monsters (Swords and fighting without Beta features, MISC-18), Growing crops, Cows, chickens and dogs, Skills and levels, Monthly blessings, Who's who
   in Peachyville, The town goal and medals, Jobs and
   hearts, The casino, Guilds. A book is its own page, a card for
   each part, with Back to the shelf.
