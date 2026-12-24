@@ -71,7 +71,13 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
     ]);
   }
   if (level === "full") {
-    expect((await call(app, "POST", "/api/v1/me/farm", cookie, { name: farmName.name, iconId: "cottage" })).status).toBe(201);
+    // Suggested names are random, so now and then two players draw the same one: take the server's next suggestion.
+    let farm = await call(app, "POST", "/api/v1/me/farm", cookie, { name: farmName.name, iconId: "cottage" });
+    for (let tries = 0; farm.status === 409 && tries < 5; tries++) {
+      farmName.name = ((await farm.json()) as { error: { suggestion: string } }).error.suggestion;
+      farm = await call(app, "POST", "/api/v1/me/farm", cookie, { name: farmName.name, iconId: "cottage" });
+    }
+    expect(farm.status).toBe(201);
     // docs/design/skills.md: a used tool of their own, in use.
     await env.DB.batch([
       env.DB.prepare("insert into tools (id, farm_id, item_id, uses_left) values (?1 || '-pick', ?1, 'pickaxe', 40)").bind(farmId),
