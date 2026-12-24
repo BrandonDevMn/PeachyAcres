@@ -287,7 +287,19 @@ a:active {
 }
 .auto-turn { animation: auto-turn 3s linear infinite; }
 
+/* AQUAUI-8: a bubble rises from the plants to the surface, swaying, and is gone for a while before the next. */
+@keyframes bubble-rise {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  6% { opacity: 0.75; }
+  30% { transform: translate(var(--sway), -28cqh) scale(0.8); }
+  55% { opacity: 0.75; transform: translate(calc(var(--sway) * -0.6), -58cqh) scale(0.95); }
+  70%, 100% { opacity: 0; transform: translate(var(--sway), -76cqh) scale(1.05); }
+}
+.tank { container-type: size; }
+.bubble { opacity: 0; animation: bubble-rise linear infinite; }
+
 @media (prefers-reduced-motion: reduce) {
+  .bubble,
   .auto-turn,
   .craft-hop,
   .craft-knock,

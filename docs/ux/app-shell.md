@@ -36,6 +36,9 @@ Easy to play one-handed: open the launcher, tap a place, act.
   placed above a scroller's start (seen on the user's phone).
   *Why not the picture up to the edge:* the island covered the farmers' faces (the user's choice, 2026-12-23).
   *Why the fade is fixed:* the banners are bright at the top, each differently.
+- **SHELL-21** On the Aquarium page, the cream page curves up over the foot of its picture and rises in the middle into a round badge
+  with the page's tile picture; the name is under it.
+  *Why only there:* the user is trying it before it goes on every page with a picture (2026-12-23).
 - **SHELL-20** Once a page's name has scrolled away, a small one shows under the status bar, with Back on deep pages, and
   goes when the name is back.
 

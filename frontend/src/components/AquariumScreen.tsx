@@ -3,10 +3,11 @@ import { isFish } from "@shared/fish";
 import { type InventoryItem, itemName } from "@shared/items";
 import type { AquariumFish, AquariumResponse } from "@shared/types";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { addFish, getAquarium, getInventory, removeFish } from "../api";
-import { itemIcon } from "../icons";
+import { AQUARIUM_PICTURES, itemIcon } from "../icons";
 import { known, remember } from "../known";
-import { FISH_SIZE, type Swimmer, drawn, resting, startSwimming, swim } from "../swim";
+import { FISH_SIZE, type Swimmer, WATER, drawn, resting, startSwimming, swim } from "../swim";
 import Sheet, { sheetBody, sheetList } from "./Sheet";
 import type { Toast } from "./Toasts";
 
@@ -16,6 +17,27 @@ import type { Toast } from "./Toasts";
 const calm = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const primary = "min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
 const secondary = "min-h-11 min-w-11 w-full rounded-xl px-3 font-semibold text-peach-600 ring-2 ring-peach-600 disabled:text-stone-600 disabled:ring-stone-300";
+/** AQUAUI-2: the two buttons over the tank. */
+const pill = "flex min-h-12 items-center justify-center gap-2 !rounded-full shadow-sm";
+/** A round button on the water. */
+const round = "flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-bark shadow-md active:bg-peach-100";
+const Glyph = ({ d }: { d: string }) => (
+  <svg aria-hidden="true" viewBox="0 0 24 24" width={22} height={22} fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+    <path d={d} />
+  </svg>
+);
+
+/** AQUAUI-8: where each bubble starts across the tank, how big it is, how far it sways, how long it takes and when it first goes. */
+const BUBBLES = [
+  { left: 9, size: 20, sway: 10, seconds: 13, wait: 0 },
+  { left: 13, size: 12, sway: -7, seconds: 13, wait: 0.9 },
+  { left: 11, size: 9, sway: 8, seconds: 13, wait: 1.7 },
+  { left: 17, size: 15, sway: -9, seconds: 19, wait: 7 },
+  { left: 86, size: 18, sway: -10, seconds: 16, wait: 3.5 },
+  { left: 89, size: 11, sway: 7, seconds: 16, wait: 4.3 },
+  { left: 84, size: 9, sway: -6, seconds: 16, wait: 5.2 },
+  { left: 80, size: 13, sway: 9, seconds: 21, wait: 11 },
+] as const;
 
 type Kinds = { itemId: FishId; quantity: number }[];
 /** The tank's fish by kind, in the order they came. */
@@ -42,6 +64,8 @@ export default function AquariumScreen({
   /** DS-15: the buttons wait for the fresh answer. */
   const [ready, setReady] = useState(false);
   const [asking, setAsking] = useState<"add" | "remove" | null>(null);
+  /** AQUAUI-9. */
+  const [full, setFull] = useState(false);
 
   const refresh = async () => {
     const [a, i] = await Promise.all([getAquarium(), getInventory()]);
@@ -77,7 +101,6 @@ export default function AquariumScreen({
   const { fish, capacity } = aquarium;
   const inBag = kindsInBag(items);
   const cantAdd = fish.length >= capacity ? "The tank is full" : inBag.length === 0 ? "No fish in your Bag" : null;
-  const cantRemove = fish.length === 0 ? "No fish yet" : null;
 
   const move = async (what: "add" | "remove", itemId: FishId) => {
     setReady(false);
@@ -100,25 +123,29 @@ export default function AquariumScreen({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-center text-sm font-semibold tabular-nums text-bark/80">
-        {fish.length} of {capacity} fish
-      </p>
-      <div className="grid grid-cols-2 gap-3">
-        <div className="flex flex-col gap-1">
-          <button type="button" disabled={!ready || !!cantAdd} onClick={() => setAsking("add")} className={primary}>
-            Add fish
-          </button>
-          {/* Room for a reason even with none, so the tank never jumps. */}
-          <p className="min-h-5 text-center text-sm text-bark/80">{cantAdd}</p>
-        </div>
-        <div className="flex flex-col gap-1">
-          <button type="button" disabled={!ready || !!cantRemove} onClick={() => setAsking("remove")} className={secondary}>
-            Remove fish
-          </button>
-          <p className="min-h-5 text-center text-sm text-bark/80">{cantRemove}</p>
+      <div className="flex flex-col items-center gap-1.5">
+        <p id="tank-count" className="text-center font-semibold tabular-nums text-bark/80">
+          {fish.length} of {capacity} fish{cantAdd && ` · ${cantAdd}`}
+        </p>
+        <div role="progressbar" aria-labelledby="tank-count" aria-valuemin={0} aria-valuemax={capacity} aria-valuenow={fish.length} className="h-2.5 w-3/5 overflow-hidden rounded-full bg-peach-100">
+          <div className="h-full rounded-full bg-sky-600 transition-[width] duration-500" style={{ width: `${(fish.length / capacity) * 100}%` }} />
         </div>
       </div>
-      <Tank fish={fish} random={random} />
+      <div className="grid grid-cols-2 gap-3">
+        <button type="button" aria-label="Add fish" aria-describedby="tank-count" disabled={!ready || !!cantAdd} onClick={() => setAsking("add")} className={`${primary} ${pill}`}>
+          <span aria-hidden="true" className="text-xl leading-none">+</span> Add fish
+        </button>
+        <button type="button" aria-label="Remove fish" disabled={!ready || fish.length === 0} onClick={() => setAsking("remove")} className={`${secondary} ${pill}`}>
+          <span aria-hidden="true" className="text-xl leading-none">−</span> Remove fish
+        </button>
+      </div>
+      <div className="relative">
+        <Tank fish={fish} random={random} paused={full} />
+        <button type="button" aria-label="Full screen" onClick={() => setFull(true)} className={`${round} absolute bottom-3 right-3`}>
+          <Glyph d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" />
+        </button>
+      </div>
+      {full && <FullTank fish={fish} random={random} onClose={() => setFull(false)} />}
       {asking && (
         <FishSheet
           title={asking === "add" ? "Which fish do you want to add?" : "Which fish do you want to remove?"}
@@ -175,14 +202,14 @@ function FishSheet({ title, kinds, where, onPick, onClosed }: { title: string; k
 }
 
 /** AQUAUI-3: each fish keeps its own way of swimming for as long as the page is open. */
-function Tank({ fish, random }: { fish: readonly AquariumFish[]; random: () => number }) {
+function Tank({ fish, random, paused = false, full = false }: { fish: readonly AquariumFish[]; random: () => number; paused?: boolean; full?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const pictures = useRef(new Map<string, HTMLImageElement>());
   const swimmers = useRef<Map<string, Swimmer> | null>(null);
   const still = calm();
 
-  /** The box as it is now; a browser that hasn't laid it out yet gets a phone's. */
-  const size = () => ({ width: box.current?.clientWidth || 360, height: box.current?.clientHeight || 450 });
+  /** The water in the box as it is now; a browser that hasn't laid it out yet gets a phone's. */
+  const size = () => ({ width: box.current?.clientWidth || 360, height: (box.current?.clientHeight || 430) * WATER });
   const draw = () => {
     for (const [id, swimmer] of swimmers.current ?? []) {
       const picture = pictures.current.get(id);
@@ -199,7 +226,7 @@ function Tank({ fish, random }: { fish: readonly AquariumFish[]; random: () => n
   }, [fish, still]);
 
   useEffect(() => {
-    if (still) return;
+    if (still || paused) return;
     let last: number | null = null;
     let frame = requestAnimationFrame(function step(now) {
       // Coming back to the game after a while isn't one giant stroke.
@@ -212,7 +239,7 @@ function Tank({ fish, random }: { fish: readonly AquariumFish[]; random: () => n
     });
     return () => cancelAnimationFrame(frame);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one loop for as long as the page is open
-  }, [still]);
+  }, [still, paused]);
 
   const inIt = kindsIn(fish).map((k) => `${k.quantity} ${itemName(k.itemId)}`);
   return (
@@ -221,9 +248,15 @@ function Tank({ fish, random }: { fish: readonly AquariumFish[]; random: () => n
       role="img"
       aria-label={inIt.length ? `Your aquarium, with ${inIt.join(", ")}` : "Your aquarium, empty"}
       data-testid="tank"
-      className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-linear-to-b from-sky-400 to-blue-700 shadow-sm ring-4 ring-blue-900/20"
+      className={`tank relative w-full overflow-hidden bg-sky-500 ${full ? "h-full" : "aspect-[7/8] rounded-3xl shadow-md ring-2 ring-white/80"}`}
     >
-      {fish.length === 0 && <p className="absolute inset-0 flex items-center justify-center font-rounded text-lg font-bold text-white">No fish yet.</p>}
+      <img src={full ? AQUARIUM_PICTURES.tall : AQUARIUM_PICTURES.tank} alt="" decoding="sync" className="absolute inset-0 h-full w-full object-cover" />
+      {!still &&
+        !paused &&
+        BUBBLES.map(({ left, size: across, sway, seconds, wait }) => (
+          <img key={left} src={AQUARIUM_PICTURES.bubble} alt="" width={across} height={across} className="bubble absolute bottom-[14%]" style={{ left: `${left}%`, animationDuration: `${seconds}s`, animationDelay: `${wait}s`, "--sway": `${sway}px` } as React.CSSProperties} />
+        ))}
+      {fish.length === 0 && <p className="absolute inset-0 flex items-center justify-center font-rounded text-lg font-bold text-white drop-shadow">No fish yet.</p>}
       {fish.map(({ id, itemId }) => (
         <img
           key={id}
@@ -231,6 +264,7 @@ function Tank({ fish, random }: { fish: readonly AquariumFish[]; random: () => n
             if (el) pictures.current.set(id, el);
             else pictures.current.delete(id);
           }}
+          data-testid="fish"
           src={itemIcon(itemId)}
           alt=""
           width={FISH_SIZE}
@@ -240,5 +274,30 @@ function Tank({ fish, random }: { fish: readonly AquariumFish[]; random: () => n
         />
       ))}
     </div>
+  );
+}
+
+/** AQUAUI-9: nothing but the tank. Drawn at the end of the document, as pop-ups are (DS-10). */
+function FullTank({ fish, random, onClose }: { fish: readonly AquariumFish[]; random: () => number; onClose: () => void }) {
+  const closer = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    closer.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      before?.focus({ preventScroll: true });
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for as long as it's open
+  }, []);
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label="Your aquarium, full screen" className="fixed inset-0 z-50 mx-auto max-w-[440px]">
+      <Tank fish={fish} random={random} full />
+      <button ref={closer} type="button" aria-label="Close" onClick={onClose} className={`${round} absolute right-4 top-[calc(env(safe-area-inset-top)+0.75rem)]`}>
+        <Glyph d="M6 6l12 12M18 6L6 18" />
+      </button>
+    </div>,
+    document.body,
   );
 }

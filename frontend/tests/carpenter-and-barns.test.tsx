@@ -224,8 +224,9 @@ describe("AQUA-1, AQUAUI-1: Walter's aquarium", () => {
     expect(screen.queryByRole("heading", { name: "Build Aquarium" })).not.toBeInTheDocument();
     await waitFor(() => expect(tile()).toBeInTheDocument());
     await openPlace("Aquarium");
-    expect(await screen.findByText("0 of 10 fish")).toBeInTheDocument(); // AQUAUI-2
+    expect(await screen.findByText("0 of 10 fish · No fish in your Bag")).toBeInTheDocument(); // AQUAUI-2
     expect(screen.getByTestId("location-banner").querySelector("img")).toHaveAttribute("src", "/farm/aquarium-banner.webp");
+    expect(screen.getByTestId("page-curve").querySelector("img")).toHaveAttribute("src", "/icons/menu-aquarium.png"); // SHELL-21
   });
 });
 

@@ -34,6 +34,8 @@ const BOB = 3;
 export const MARGIN = (FISH_SIZE * 1.1) / 2 + BOB + 4;
 
 const between = (random: () => number, from: number, to: number) => from + random() * (to - from);
+/** The part of a tank's picture that's water: below it is sand (AQUAUI-3). */
+export const WATER = 0.92;
 /** Keeps it inside. One swimming in from outside may stay as far out as it was, never further. */
 const inside = (now: number, was: number, size: number) => Math.min(Math.max(now, Math.min(MARGIN, was)), Math.max(size - MARGIN, was));
 

@@ -39,6 +39,8 @@ export interface MenuBar {
   bannerAlt?: string;
   /** Scene art fills the banner; existing icon art is centred until that place has a scene. */
   bannerFit?: "cover" | "contain";
+  /** SHELL-21: the page curves up over its picture, into a badge with this one. */
+  badgeSrc?: string;
   /** SHELL-4: the page stops above the bar, for games played low on the screen. */
   solidBar?: boolean;
   player: {
@@ -201,7 +203,7 @@ export default function AppShell({
       {hero && (
         <>
           <div ref={heroRef} className="-mx-3">
-            <HeroBanner src={menu.bannerSrc!} alt={menu.bannerAlt ?? menu.name} />
+            <HeroBanner src={menu.bannerSrc!} alt={menu.bannerAlt ?? menu.name} badge={menu.badgeSrc} />
           </div>
         </>
       )}

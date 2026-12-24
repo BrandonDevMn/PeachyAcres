@@ -15,6 +15,7 @@ request, the user gets the art made and sends a zip, and Claude imports it.
 | `frontend/public/farm/`, `public/town/` | The banners the game serves, written by `make-banners.py` |
 | `frontend/art/farm-menu-source.png` | The launcher button's four tiles; `make-banners.py` writes `public/farm/farm-menu.webp`, larger than an icon so it stays sharp |
 | `frontend/art/games/<id>.png` | The casino games' own pictures (a card back, a backdrop), any size; copied as they are to `frontend/public/games/` and listed in `GAME_PICTURES` |
+| `frontend/art/aquarium/<id>.png` | The aquarium's tank, its full-screen one and the bubble; `make-aquarium.py` writes `public/aquarium/`, listed in `AQUARIUM_PICTURES` |
 | `docs/art/brief.md` | The brief for an artist: sheet sizes, style, colours (send it with requests) |
 | `docs/art/sheets/` | Template and current sheets for each art batch |
 | `docs/art/reference/` | Reference pictures from earlier requests (style, comparisons) |
@@ -25,7 +26,7 @@ request, the user gets the art made and sends a zip, and Claude imports it.
    items, 256 × 240 for scenes), what it shows, at most 32 colours, dark brown outline (#34241C),
    magenta (#FF00FF) background for objects, a full square for places and scenes.
 2. For an image generator, send a **style reference** made from the game's own art with the request, and ask for one large
-   picture at a time, painted, not drawn with code. Asking for tiny sizes, few colours or a zip gets flat, simple shapes (seen
+   picture at a time, painted, not drawn with code. Say that each is a different picture, and ask for a zip with named files (2026-12-23). Asking for tiny sizes, few colours or a zip gets flat, simple shapes (seen
    2026-12-23).
 3. A new fish is a side view facing right, like the others: the aquarium flips it to swim left (AQUAUI-3).
 4. Until the art arrives, show what exists (item icons, plain tiles). Never fill the gap with

@@ -9,7 +9,11 @@ import AquariumScreen from "../src/components/AquariumScreen";
 import { categoryOf } from "../src/itemInfo";
 import { forgetKnown } from "../src/known";
 import { PAGES } from "../src/menus";
-import { MARGIN, type Swimmer, drawn, resting, startSwimming, swim } from "../src/swim";
+import { FARM_BANNERS, AQUARIUM_PICTURES, PRELOAD_IMAGES } from "../src/icons";
+import { HeroBanner } from "../src/components/Hero";
+import { existsSync, statSync } from "node:fs";
+import path from "node:path";
+import { MARGIN, WATER, type Swimmer, drawn, resting, startSwimming, swim } from "../src/swim";
 
 // Covers docs/ux/aquarium.md, and docs/design/aquarium.md as the page shows it.
 
@@ -54,7 +58,7 @@ function setup({ built = true, fish = [] as AquariumFish[], bag = {} as Record<s
 }
 const add = () => screen.getByRole("button", { name: "Add fish" });
 const remove = () => screen.getByRole("button", { name: "Remove fish" });
-const pictures = () => [...screen.getByTestId("tank").querySelectorAll("img")];
+const pictures = () => [...screen.getByTestId("tank").querySelectorAll<HTMLImageElement>("[data-testid=fish]")];
 
 describe("AQUAUI-1: the page", () => {
   it("has its own name and tile picture; with none built leads to Walter", async () => {
@@ -82,6 +86,20 @@ describe("AQUAUI-2: the count, two buttons, and the tank", () => {
     expect(within(screen.getByTestId("tank")).queryByRole("button")).toBeNull();
   });
 
+  it("a progress bar, and the user's painting behind the fish", async () => {
+    setup({ fish: fishOf("trout", "trout"), bag: { trout: 1 } });
+    const bar = await screen.findByRole("progressbar", { name: "2 of 10 fish" });
+    expect([bar.getAttribute("aria-valuenow"), bar.getAttribute("aria-valuemax")]).toEqual(["2", "10"]);
+    expect((bar.firstElementChild as HTMLElement).style.width).toBe("20%");
+    expect(screen.getByTestId("tank").querySelector("img")).toHaveAttribute("src", AQUARIUM_PICTURES.tank);
+    for (const file of Object.values(AQUARIUM_PICTURES)) {
+      const on = path.join(import.meta.dirname, "../public", file);
+      expect(existsSync(on), file).toBe(true);
+      expect(statSync(on).size, file).toBeLessThan(200_000);
+      expect(PRELOAD_IMAGES).toContain(file);
+    }
+  });
+
   it("an empty one says so", async () => {
     setup({ bag: { trout: 1 } });
     expect(await screen.findByText("0 of 10 fish")).toBeInTheDocument();
@@ -106,13 +124,13 @@ describe("AQUAUI-4: Add fish", () => {
 
   it("is off when the tank is full, or the Bag has no fish", async () => {
     const { page } = setup({ fish: fishOf(...Array.from({ length: 10 }, () => "trout")), bag: { trout: 1 } });
-    expect(await screen.findByText("The tank is full")).toBeInTheDocument();
+    expect(await screen.findByText("10 of 10 fish · The tank is full")).toBeInTheDocument();
     expect(add()).toBeDisabled();
     await waitFor(() => expect(remove()).toBeEnabled());
     page.unmount();
     forgetKnown();
     setup({ bag: { "cooked-fish": 1 } });
-    expect(await screen.findByText("No fish in your Bag")).toBeInTheDocument();
+    expect(await screen.findByText("0 of 10 fish · No fish in your Bag")).toBeInTheDocument();
     expect(add()).toBeDisabled();
   });
 
@@ -148,7 +166,7 @@ describe("AQUAUI-5: Remove fish", () => {
 
   it("is off with none in the tank, and Not now changes nothing", async () => {
     const { page } = setup({ bag: { trout: 1 } });
-    expect(await screen.findByText("No fish yet")).toBeInTheDocument();
+    expect(await screen.findByText("No fish yet.")).toBeInTheDocument();
     expect(remove()).toBeDisabled();
     page.unmount();
     forgetKnown();
@@ -189,6 +207,12 @@ describe("AQUAUI-3: swimming", () => {
     }
   });
 
+  it("stays above the sand", async () => {
+    setup({ fish: fishOf("trout", "trout", "trout", "trout", "trout") });
+    await screen.findByText(/5 of 10 fish/);
+    for (const p of pictures()) expect(parseFloat(/, ([\d.]+)px/.exec(p.style.transform)![1]!) + 64).toBeLessThan(430 * WATER);
+  });
+
   it("each at its own speed and depth", () => {
     const random = dice(42);
     const all = Array.from({ length: 10 }, (_, n) => startSwimming(n, TANK, random));
@@ -212,7 +236,7 @@ describe("AQUAUI-3: swimming", () => {
     const cancel = vi.fn();
     vi.stubGlobal("cancelAnimationFrame", cancel);
     const { page } = setup({ fish: fishOf("trout") });
-    await screen.findByText("1 of 10 fish");
+    await screen.findByText(/1 of 10 fish/);
     const before = pictures()[0]!.style.transform;
     expect(before).toMatch(/^translate3d\(/);
     act(() => {
@@ -224,15 +248,59 @@ describe("AQUAUI-3: swimming", () => {
   });
 });
 
+describe("AQUAUI-8: bubbles", () => {
+  it("rise from the plants on both sides, behind the fish", async () => {
+    setup({ fish: fishOf("trout") });
+    await screen.findByText(/1 of 10 fish/);
+    const bubbles = [...screen.getByTestId("tank").querySelectorAll<HTMLImageElement>(".bubble")];
+    expect(bubbles).toHaveLength(8);
+    for (const b of bubbles) expect(b.getAttribute("src")).toBe(AQUARIUM_PICTURES.bubble);
+    const lefts = bubbles.map((b) => parseFloat(b.style.left));
+    expect(lefts.every((l) => l < 20 || l > 75)).toBe(true);
+    expect(lefts.some((l) => l < 20) && lefts.some((l) => l > 75)).toBe(true);
+    expect(bubbles.at(-1)!.compareDocumentPosition(pictures()[0]!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+});
+
+describe("AQUAUI-9: full screen", () => {
+  it("the tall tank with the same fish; the close button and Escape go back", async () => {
+    setup({ fish: fishOf("trout", "bloom-bass") });
+    await screen.findByText(/2 of 10 fish/);
+    const open = () => userEvent.click(screen.getByRole("button", { name: "Full screen" }));
+    await open();
+    const full = screen.getByRole("dialog", { name: "Your aquarium, full screen" });
+    expect(full.querySelector("img")).toHaveAttribute("src", AQUARIUM_PICTURES.tall);
+    expect(within(full).getAllByTestId("fish").map((f) => f.getAttribute("src"))).toEqual(["/icons/item-trout.png", "/icons/item-bloom-bass.png"]);
+    const close = within(full).getByRole("button", { name: "Close" });
+    expect(close).toHaveFocus();
+    await userEvent.click(close);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("button", { name: "Full screen" })).toHaveFocus();
+    await open();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("SHELL-21: the curved page top", () => {
+  it("only with a badge, which shows the page's tile picture", () => {
+    const { rerender } = render(<HeroBanner src={FARM_BANNERS.aquarium} alt="" badge="/icons/menu-aquarium.png" />);
+    expect(screen.getByTestId("page-curve").querySelector("img")).toHaveAttribute("src", "/icons/menu-aquarium.png");
+    rerender(<HeroBanner src={FARM_BANNERS.kitchen} alt="" />);
+    expect(screen.queryByTestId("page-curve")).toBeNull();
+  });
+});
+
 describe("AQUAUI-6: Reduce Motion", () => {
   it("the fish stay still, spread around the tank", async () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
     const loop = vi.fn();
     vi.stubGlobal("requestAnimationFrame", loop);
     setup({ fish: fishOf("trout", "bloom-bass", "trout", "trout") });
-    await screen.findByText("4 of 10 fish");
+    await screen.findByText(/4 of 10 fish/);
     expect(new Set(pictures().map((p) => p.style.transform)).size).toBe(4);
     expect(loop).not.toHaveBeenCalled();
+    expect(screen.getByTestId("tank").querySelector(".bubble")).toBeNull();
     const tank = { width: 360, height: 432 };
     const spots = Array.from({ length: 10 }, (_, n) => resting(n, 10, tank));
     expect(new Set(spots.map(drawn)).size).toBe(10);

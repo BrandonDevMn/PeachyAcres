@@ -656,6 +656,7 @@ function Game() {
         name: config.name,
         bannerSrc: banner ?? (config.iconSrc || APP_ICON),
         bannerFit: banner ? "cover" : "contain",
+        badgeSrc: page === "aquarium" ? config.iconSrc : undefined, // SHELL-21
         solidBar: page === "solitaire" || page === "hay-there",
         bannerAlt: banner ? "" : config.name,
         player,
