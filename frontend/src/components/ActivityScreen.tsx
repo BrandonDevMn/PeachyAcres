@@ -13,7 +13,7 @@ import { SKILL_NAME } from "../skills";
 import type { Activity } from "../activities";
 import { getInventory } from "../api";
 import { outOfEnergy } from "../energy";
-import { waitsForTap } from "../rarity";
+import { staysLonger } from "../rarity";
 import { animIcon, itemIcon } from "../icons";
 import { stageName, stageNumber } from "@shared/stages";
 import { playedStage } from "../stages";
@@ -32,8 +32,10 @@ export const CALM_MS = 300;
  */
 export const AUTO_GAP_MS = 950;
 export const CALM_AUTO_GAP_MS = 1200;
-/** FISHUI-4: how long Auto leaves a card face down, to see its color. */
-export const AUTO_FLIP_MS = 700;
+/** FISHUI-3: how long a card lies face down, to see its color, before it turns itself over. */
+export const FLIP_MS = 700;
+/** FISHUI-4: how long Auto leaves an Epic, Legendary or Mythic fish up. The user's (2026-12-24). */
+export const AUTO_BIG_CATCH_MS = 3000;
 const NAMES: Record<string, string> = Object.fromEntries(ITEMS.map((i) => [i.id, i.name]));
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
@@ -157,7 +159,7 @@ export default function ActivityScreen({
     .filter((i) => (activity.bag as readonly string[]).includes(i.itemId))
     .reduce((n, i) => n + i.quantity, 0);
   const blocked = hasTool === false ? "tool" : hasTool && !used ? "pick" : null;
-  /** FISHUI-3: a catch is face down, and the button turns it over. */
+  /** FISHUI-3: a catch is face down, about to turn itself over. */
   const waiting = !!caught && !caught.flipped && !moving;
   const flip = () => {
     if (!caught || caught.flipped) return;
@@ -165,13 +167,11 @@ export default function ActivityScreen({
     setCaught({ ...caught, flipped: true });
     setFinds([{ itemId: caught.fish, quantity: 1 }]);
   };
-  const disabled = moving || hasTool === null || !stats || blocked !== null;
+  const disabled = moving || waiting || hasTool === null || !stats || blocked !== null;
   /** DS-20: the button still works, and says so in a pop-up. */
   const tired = !!stats && hasTool === true && blocked === null && stats.energy.current < tool.energyPerGo;
   /** ACT-15: Auto shows as working between goes too, so nothing flickers. */
-  /** FISHUI-3, FISHUI-4: the button turns the card over, unless Auto is about to. */
-  const asks = waiting && !(auto && !waitsForTap(caught.rarity));
-  const working = (moving || auto) && !asks;
+  const working = moving || auto || waiting;
 
   const go = async () => {
     if (disabled) return;
@@ -232,22 +232,28 @@ export default function ActivityScreen({
   next.current = go;
   const flipNow = useRef(flip);
   flipNow.current = flip;
+  // FISHUI-3: nobody has to tap a card, with Auto or without.
   useEffect(() => {
-    if (!auto || moving || hasTool === null) return;
-    if (caught && waiting) {
-      if (waitsForTap(caught.rarity)) return;
-      const timer = window.setTimeout(() => flipNow.current(), AUTO_FLIP_MS);
-      return () => window.clearTimeout(timer);
-    }
+    if (!waiting) return;
+    const timer = window.setTimeout(() => flipNow.current(), FLIP_MS);
+    return () => window.clearTimeout(timer);
+  }, [waiting]);
+  useEffect(() => {
+    if (!auto || moving || waiting || hasTool === null) return;
+    const gap = caught && staysLonger(caught.rarity) ? AUTO_BIG_CATCH_MS : calm() ? CALM_AUTO_GAP_MS : AUTO_GAP_MS;
     if (blocked || tired) {
-      setAuto(false);
-      if (tired) outOfEnergy(tool.energyPerGo);
-      return;
+      const stop = () => {
+        setAuto(false);
+        if (tired) outOfEnergy(tool.energyPerGo);
+      };
+      if (!caught || autoFirst.current) return stop();
+      const timer = window.setTimeout(stop, gap); // the pop-up doesn't cover a fish just turned over
+      return () => window.clearTimeout(timer);
     }
     const timer = window.setTimeout(() => {
       autoFirst.current = false;
       void next.current();
-    }, autoFirst.current ? 0 : calm() ? CALM_AUTO_GAP_MS : AUTO_GAP_MS);
+    }, autoFirst.current ? 0 : gap);
     return () => window.clearTimeout(timer);
   }, [auto, moving, hasTool, blocked, tired, waiting]);
 
@@ -339,16 +345,16 @@ export default function ActivityScreen({
       <div className="flex gap-2" aria-label="Activity actions">
         <button
           type="button"
-          onClick={() => (asks ? flip() : void go())}
-          disabled={!asks && (disabled || auto)}
+          onClick={() => void go()}
+          disabled={disabled || auto}
           aria-describedby={blocked && !moving ? "act-blocked" : undefined}
           className={`flex min-h-16 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-peach-600 px-2 font-semibold text-white shadow-sm active:bg-peach-500 ${working ? "" : "disabled:bg-stone-300 disabled:text-stone-600"}`}
         >
           {/* ACT-1: the tool alone, at rest, and swinging while a go is under way. */}
           <img data-testid="swing" data-frame={frame + 1} src={animIcon(activity.frames[frame]!)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 [image-rendering:pixelated]" />
           <span className="flex min-w-0 flex-col">
-            <span className="text-lg leading-tight">{asks ? "See your catch" : working ? activity.busy : activity.button}</span>
-            <span className="text-sm font-normal opacity-90">{asks ? "Tap to turn it over" : `${tool.energyPerGo} energy${chance !== null ? ` · ${chance}% chance` : ""}`}</span>
+            <span className="text-lg leading-tight">{working ? activity.busy : activity.button}</span>
+            <span className="text-sm font-normal opacity-90">{`${tool.energyPerGo} energy${chance !== null ? ` · ${chance}% chance` : ""}`}</span>
           </span>
         </button>
         {/* ACT-15: a go after another until it's tapped again or can't. */}
@@ -374,7 +380,7 @@ export default function ActivityScreen({
         {refused ? (
           <p className="text-sm font-semibold text-bark/80">{refused}</p>
         ) : caught ? (
-          <CatchCard key={caught.id} caught={caught} onFlip={flip} />
+          <CatchCard key={caught.id} caught={caught} />
         ) : said ? (
           <>
             <p className={`line-clamp-2 font-semibold leading-snug ${said.finds.length ? "text-bark" : "text-bark/70"}`}>

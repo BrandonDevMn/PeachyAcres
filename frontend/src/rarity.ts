@@ -12,5 +12,5 @@ export const withA = (name: string) => `${/^[AEIOU]/.test(name) ? "an" : "a"} ${
 /** FISH-3: "71.26%", "0.04%". */
 export const oddsText = (rarity: Rarity) => `${balance.fishing.rarityOdds[rarity]}%`;
 
-/** FISHUI-4: with Auto on, these still wait for the tap. */
-export const waitsForTap = (rarity: Rarity) => rarity === "epic" || rarity === "legendary" || rarity === "mythic";
+/** FISHUI-4: with Auto on, these stay up longer before the next cast. */
+export const staysLonger = (rarity: Rarity) => rarity === "epic" || rarity === "legendary" || rarity === "mythic";

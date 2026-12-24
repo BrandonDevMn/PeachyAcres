@@ -7,14 +7,14 @@ The same screen as mining and foraging ([action-screens.md](action-screens.md)),
 
 - **FISHUI-1** There's no stage bar: the skill bar comes first. The chance card has no stage line either.
 - **FISHUI-2** A catch comes up in the message box (ACT-4), taller here and always the same height, as a card lying face down, with the playing
-  cards' peach back ([CARDS-3](cards.md)), edged and glowing in its rarity's color, the glow wider the rarer it is. Beside it: the rarity's name and "Something's on the line! Tap to see it." Nothing
+  cards' peach back ([CARDS-3](cards.md)), edged and glowing in its rarity's color, the glow wider the rarer it is. Beside it: the rarity's name and "Something's on the line!" Nothing
   names or shows the fish yet, to VoiceOver either.
-- **FISHUI-3** A tap on the card, or on the action button, which says "See your catch" meanwhile, turns it over: the fish, its rarity, and the
-  message ("Got one! You caught a Trout!"). The next cast can't start before that. The fish is already in the Bag, so leaving first
-  loses nothing (ACT-8).
-  *Why the button too:* the thumb never has to move between casts.
-- **FISHUI-4** With Auto on (ACT-15), Common, Uncommon and Rare cards turn over by themselves after a moment (`AUTO_FLIP_MS`). An Epic,
-  Legendary or Mythic one waits for the tap; then Auto goes on.
+- **FISHUI-3** After a moment (`FLIP_MS`) the card turns itself over, whatever its rarity, with Auto on or off: the fish, its rarity, and
+  the message ("Got one! You caught a Trout!"). Nothing has to be tapped. The action button says "Casting…" until then, and the
+  next cast can't start before that. The fish is already in the Bag, so leaving first loses nothing (ACT-8).
+  *Why the button waits:* every fish is seen before the next cast (the user's choice, 2026-12-24).
+- **FISHUI-4** Auto (ACT-15) never stops for a rarity. It leaves an Epic, Legendary or Mythic fish up for `AUTO_BIG_CATCH_MS` before the
+  next cast, longer than the others. When a catch used the last of the energy, DS-20's pop-up waits as long, so it doesn't cover the fish.
 - **FISHUI-5** Rarity colors (`RARITY_COLOR`): Common grey, Uncommon green, Rare blue, Epic purple, Legendary gold, Mythic red. The rarity's name is
   always there too, never the color alone.
 - **FISHUI-6** In place of what a hit can bring (ACT-14), the chance card lists the six rarities, each with its exact odds in percent, and
@@ -24,4 +24,4 @@ The same screen as mining and foraging ([action-screens.md](action-screens.md)),
 
 ## Ideas / not now
 
-- None yet.
+- Tapping the card to turn it over: taken out (the user, 2026-12-24).

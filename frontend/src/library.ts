@@ -214,7 +214,7 @@ export const BOOKS: readonly Book[] = [
           `Every fish has a rarity: ${RARITIES.map((r) => `${RARITY_NAME[r]} ${oddsText(r)}`).join(", ")}. Those are the odds each time you catch something.`,
           "The odds never change. Fishing levels and better poles only make you catch something more often, for less energy.",
           ...RARITIES.map((r) => `${RARITY_NAME[r]}: ${FISH_BY_RARITY[r].map((id) => itemName(id)).join(" and ")}. Gill pays ${peachies(B.shops.buys.gill[FISH_BY_RARITY[r][0]])}.`),
-          "A catch comes up as a card, glowing in its rarity's color. Tap to turn it over. With Auto on, only Epic, Legendary and Mythic ones wait for you.",
+          "A catch comes up as a card, glowing in its rarity's color. It turns over by itself after a moment. With Auto on, an Epic, Legendary or Mythic fish stays up longer before the next cast.",
         ],
       },
       { title: "In the mine", lines: [...findLines("mining"), "Sand smelts into Glass."] },

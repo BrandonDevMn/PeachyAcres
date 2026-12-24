@@ -8,12 +8,12 @@ import path from "node:path";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type ActResult, fishingAt } from "../src/activities";
-import ActivityScreen, { AUTO_FLIP_MS, AUTO_GAP_MS, MOTION_MS } from "../src/components/ActivityScreen";
+import ActivityScreen, { AUTO_BIG_CATCH_MS, AUTO_GAP_MS, FLIP_MS, MOTION_MS } from "../src/components/ActivityScreen";
 import { CARD_BACK } from "../src/icons";
 import { BOOKS } from "../src/library";
 import { RARITY_COLOR, RARITY_NAME, oddsText } from "../src/rarity";
 
-// Covers docs/ux/fishing.md (FISHUI): a catch as a card to turn over.
+// Covers docs/ux/fishing.md (FISHUI): a catch as a card that turns itself over.
 
 const stats = (energy: number) => ({ energy: { current: energy, max: 100 }, health: { current: 10, max: 10 } });
 type Bite = [ItemId, Rarity] | null;
@@ -54,44 +54,48 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("FISHUI-2, FISHUI-3, FISHUI-5: a catch lies face down until it's tapped", () => {
+describe("FISHUI-2, FISHUI-3, FISHUI-5: a catch lies face down, then turns itself over", () => {
   it("glows in its color and says its rarity, but nothing gives the fish away", async () => {
     pond([["aurora-ray", "mythic"]]);
     await castOnce();
     expect(card()).toHaveAttribute("data-flipped", "false");
     expect(card().querySelector("img")).toHaveAttribute("src", CARD_BACK); // CARDS-3
-    expect(card()).toHaveTextContent("MythicSomething's on the line! Tap to see it.");
+    expect(card()).toHaveTextContent("MythicSomething's on the line!");
     expect(card().style.getPropertyValue("--rarity")).toBe(RARITY_COLOR.mythic);
     expect(document.body.innerHTML).not.toMatch(/aurora/i);
     expect(got()).toEqual([]);
-    fireEvent.click(screen.getByRole("button", { name: "Flip over a Mythic catch" }));
+    expect(screen.getByRole("img", { name: "Mythic catch, face down" })).toBe(card().firstElementChild);
+    await pass(FLIP_MS);
     expect(card()).toHaveAttribute("data-flipped", "true");
     expect(card()).toHaveTextContent(/^Mythic(Got one!|Reel it in!|What a catch!) You caught an Aurora Ray!$/);
     expect(card().querySelector('img[src="/icons/item-aurora-ray.png"]')).not.toBeNull();
     expect(got()).toEqual(["Mythic0.04%"]); // FISHUI-6
   });
 
-  it("the action button turns it over too, and only then casts again; each catch gets a new card", async () => {
-    const { cast } = pond([["trout", "common"], ["lanternfin", "epic"], null]);
-    await castOnce();
-    const button = () => screen.getByRole("button", { name: /See your catch|Cast your line|Casting/ });
-    expect(button()).toHaveTextContent("See your catch");
-    fireEvent.click(button());
-    expect(cast).toHaveBeenCalledTimes(1);
-    expect(card()).toHaveTextContent("You caught a Trout!");
+  it.each(RARITIES)("a %s one needs no tap; the button waits for it, and each catch gets a new card", async (rarity) => {
+    const { cast } = pond([[FISH_BY_RARITY[rarity][0], rarity], ["trout", "common"], null]);
     await castOnce();
     expect(card()).toHaveAttribute("data-flipped", "false");
-    expect(card()).toHaveTextContent("Epic");
-    fireEvent.click(button());
+    const button = screen.getByRole("button", { name: /Casting/ });
+    expect(button).toBeDisabled();
+    fireEvent.click(button);
+    expect(cast).toHaveBeenCalledTimes(1);
+    await pass(FLIP_MS);
+    expect(card()).toHaveAttribute("data-flipped", "true");
+    await pass(10_000);
+    expect(cast).toHaveBeenCalledTimes(1); // Auto is off
+    await castOnce();
+    expect(card()).toHaveAttribute("data-flipped", "false");
+    await pass(FLIP_MS);
     await castOnce();
     expect(screen.queryByTestId("catch-card")).not.toBeInTheDocument(); // a miss
     expect(screen.getByTestId("latest-find").className).toContain("h-36");
   });
 
-  it("with no energy left the last catch can still be turned over", async () => {
+  it("with no energy left the last catch still turns over", async () => {
     pond([["trout", "common"]], 10);
     await castOnce();
-    fireEvent.click(screen.getByRole("button", { name: /See your catch/ }));
+    await pass(FLIP_MS);
     expect(card()).toHaveTextContent("You caught a Trout!");
   });
 
@@ -117,32 +121,40 @@ describe("FISHUI-4: Auto", () => {
     await pass(MOTION_MS + 200);
     expect(card()).toHaveAttribute("data-flipped", "false");
     expect(screen.getByRole("button", { name: /Casting/ })).toBeDisabled(); // nothing flickers (ACT-15)
-    await pass(AUTO_FLIP_MS + 100);
+    await pass(FLIP_MS + 100);
     expect(card()).toHaveAttribute("data-flipped", "true");
     expect(cast).toHaveBeenCalledTimes(1);
     await pass(AUTO_GAP_MS + 100);
     expect(cast).toHaveBeenCalledTimes(2);
   });
 
-  it.each([["thunder-pike", "epic"], ["moonlit-sturgeon", "legendary"], ["starfall-dragonfish", "mythic"]] as const)("waits for a tap on a %s (%s), then goes on", async (fish, rarity) => {
+  it.each([["thunder-pike", "epic"], ["moonlit-sturgeon", "legendary"], ["starfall-dragonfish", "mythic"]] as const)("turns a %s (%s) over too, and leaves it up longer", async (fish, rarity) => {
     const { cast } = pond([[fish, rarity], ["trout", "common"]]);
     fireEvent.click(auto());
-    await pass(30_000);
-    expect(cast).toHaveBeenCalledTimes(1);
-    expect(card()).toHaveAttribute("data-flipped", "false");
-    expect(auto()).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(screen.getByRole("button", { name: /See your catch/ }));
-    await pass(AUTO_GAP_MS - 200);
+    await pass(MOTION_MS + FLIP_MS + 200);
+    expect(card()).toHaveAttribute("data-flipped", "true");
+    await pass(AUTO_BIG_CATCH_MS - 300);
     expect(cast).toHaveBeenCalledTimes(1); // time to look at it
     await pass(400);
     expect(cast).toHaveBeenCalledTimes(2);
+  });
+
+  it("the last of the energy: the fish is seen before Auto stops", async () => {
+    pond([["aurora-ray", "mythic"]], 10);
+    fireEvent.click(auto());
+    await pass(MOTION_MS + FLIP_MS + 200);
+    expect(card()).toHaveAttribute("data-flipped", "true");
+    await pass(AUTO_BIG_CATCH_MS - 300);
+    expect(auto()).toHaveAttribute("aria-pressed", "true");
+    await pass(400);
+    expect(auto()).toHaveAttribute("aria-pressed", "false");
   });
 
   it("turning it on with a card face down starts there, not with a new cast", async () => {
     const { cast } = pond([["trout", "common"]]);
     await castOnce();
     fireEvent.click(auto());
-    await pass(AUTO_FLIP_MS + 100);
+    await pass(FLIP_MS + 100);
     expect(card()).toHaveAttribute("data-flipped", "true");
     expect(cast).toHaveBeenCalledTimes(1);
   });
