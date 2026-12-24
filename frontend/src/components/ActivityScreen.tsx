@@ -4,7 +4,6 @@ import { ITEMS, type InventoryItem } from "@shared/items";
 import { pickOne, toolInfo, toolsOf } from "@shared/tools";
 import { inUse, ownsAny, useMyTools } from "../myTools";
 import AutoArrows from "./AutoArrows";
-import { Hero } from "./Hero";
 import ChanceCard from "./ChanceCard";
 import ToolCard from "./ToolCard";
 import type { Battle, PlayerStats, RealMonth, SkillView, StageView } from "@shared/types";
@@ -12,20 +11,21 @@ import { SKILL_NAME } from "../skills";
 import type { Activity } from "../activities";
 import { getInventory } from "../api";
 import { outOfEnergy } from "../energy";
-import { animIcon, itemIcon, sceneSrc } from "../icons";
+import { animIcon, itemIcon } from "../icons";
 import { stageName, stageNumber } from "@shared/stages";
 import { playedStage } from "../stages";
 import type { Page } from "../menus";
-import type { Toast } from "./Toasts";
 
 export const FRAME_MS = 250;
 export const MOTION_MS = 4 * FRAME_MS;
 export const CALM_MS = 300;
 
-const REACTION_MS = 700;
-/** ACT-15: the pause before Auto's next go; longer with Reduce Motion, whose goes are short, to stay under the request limit (BE-15). */
-export const AUTO_GAP_MS = 250;
-export const CALM_AUTO_GAP_MS = 900;
+/**
+ * ACT-15: the pause before Auto's next go: time to read what the last one found. Longer with Reduce Motion, whose goes are
+ * short, to stay under the request limit (BE-15).
+ */
+export const AUTO_GAP_MS = 950;
+export const CALM_AUTO_GAP_MS = 1200;
 const NAMES: Record<string, string> = Object.fromEntries(ITEMS.map((i) => [i.id, i.name]));
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 const prefersCalm = () =>
@@ -33,15 +33,22 @@ const prefersCalm = () =>
 
 const arrow = "flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl bg-peach-100 text-2xl font-bold text-peach-600 active:opacity-70 disabled:opacity-40";
 
-/** "3 Stone, 1 Coal and 1 Iron Ore". */
+/** "Stone, Coal and Iron Ore": a go finds 1 of each (GATHER-9). */
 const listed = (finds: InventoryItem[]) => {
-  const parts = finds.map((f) => `${f.quantity} ${NAMES[f.itemId]}`);
+  const parts = finds.map((f) => (f.quantity > 1 ? `${f.quantity} ${NAMES[f.itemId]}` : NAMES[f.itemId]!));
   return `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
 };
 
-type Phase = "idle" | "action" | "success" | "failure";
-type Shown = { finds: InventoryItem[] } | { refused: string } | null;
-const PHASE_ROW: Record<Phase, number> = { idle: 0, action: 1, success: 2, failure: 3 };
+/** ACT-4: more kinds than this are shown as pictures alone, to keep the message short. */
+const NAMED_AT_MOST = 3;
+
+/** ACT-4: what the last go came to: one message for everything it found. */
+type Said = { line: string; finds: InventoryItem[] };
+/** ACT-4: one of these, never the last one again. */
+const pickLine = (lines: readonly string[], last: string | null) => {
+  const fresh = lines.filter((l) => l !== last);
+  return fresh[Math.floor(Math.random() * fresh.length)]!;
+};
 
 export default function ActivityScreen({
   activity,
@@ -57,7 +64,6 @@ export default function ActivityScreen({
   onRefresh,
   onOffline,
   onGo,
-  onToast,
   onBattle,
 }: {
   activity: Activity;
@@ -76,15 +82,19 @@ export default function ActivityScreen({
   onRefresh: () => void;
   onOffline: () => void;
   onGo?: (page: Page) => void;
-  onToast?: (toast: Toast) => void;
   onBattle?: (battle: Battle) => void;
 }) {
   const [items, setItems] = useState<InventoryItem[] | null>(known);
   const [moving, setMoving] = useState(false);
   const [auto, setAuto] = useState(false);
-  const [phase, setPhase] = useState<Phase>("idle");
+  /** Auto's first go doesn't wait: there's nothing to read yet. */
+  const autoFirst = useRef(false);
   const [frame, setFrame] = useState(0);
-  const [shown, setShown] = useState<Shown>(null);
+  const [said, setSaid] = useState<Said | null>(null);
+  const lastLine = useRef<string | null>(null);
+  /** The chance card marks these until the next go (ACT-14). */
+  const [finds, setFinds] = useState<InventoryItem[] | undefined>();
+  const [refused, setRefused] = useState<string | null>(null);
   const [toolPickerOpen, setToolPickerOpen] = useState(false);
   const alive = useRef(true);
 
@@ -106,13 +116,13 @@ export default function ActivityScreen({
   }, [items]);
 
   useEffect(() => {
-    if (prefersCalm() || phase === "idle") {
+    if (prefersCalm() || !moving) {
       setFrame(0);
       return;
     }
     const timer = window.setInterval(() => setFrame((now) => (now + 1) % 4), FRAME_MS);
     return () => window.clearInterval(timer);
-  }, [phase]);
+  }, [moving]);
 
   // GATHER-8, SKILL-13: the one the player picked. The Wooden one stands in for none.
   const tools = useMyTools(items);
@@ -142,30 +152,24 @@ export default function ActivityScreen({
   /** ACT-15: Auto shows as working between goes too, so nothing flickers. */
   const working = moving || auto;
 
-  const react = async (next: "success" | "failure") => {
-    setPhase(next);
-    setFrame(0);
-    await wait(prefersCalm() ? CALM_MS : REACTION_MS);
-    if (alive.current) {
-      setPhase("idle");
-      setFrame(0);
-    }
-  };
-
   const go = async () => {
     if (disabled) return;
     if (tired) return outOfEnergy(tool.energyPerGo);
     setMoving(true);
-    setShown(null);
-    setPhase("action");
-    setFrame(0);
+    setFinds(undefined);
+    setRefused(null);
     try {
       const [answer] = await Promise.all([activity.act(cleared ? { world: stage.world, stage: stage.stage } : undefined), wait(prefersCalm() ? CALM_MS : MOTION_MS)]);
       if (!alive.current) return;
       if (answer.kind === "done") {
         onStats(answer.stats);
         const { finds } = answer;
-        setShown({ finds });
+        setFinds(finds);
+        // ACT-4: one message, whatever the go found.
+        const opening = pickLine(finds.length > 0 ? activity.cheers : activity.misses, lastLine.current);
+        lastLine.current = opening;
+        const what = finds.length === 0 ? "" : finds.length === 1 ? activity.found(NAMES[finds[0]!.itemId]!, finds[0]!.quantity) : `You ${activity.skill === "fishing" ? "caught" : "found"} ${listed(finds)}!`;
+        setSaid({ line: `${opening} ${what}`.trim(), finds });
         if (finds.length > 0) {
           setItems((now) =>
             finds.reduce(
@@ -176,30 +180,19 @@ export default function ActivityScreen({
               now ?? [],
             ),
           );
-          // ACT-4: one toast for everything the go found.
-          onToast?.(
-            finds.length === 1
-              ? { icon: itemIcon(finds[0]!.itemId), text: NAMES[finds[0]!.itemId]!, detail: `×${finds[0]!.quantity}` }
-              : { text: listed(finds), finds: finds.map((f) => ({ icon: itemIcon(f.itemId), count: `×${f.quantity}` })) },
-          );
-          await react("success");
-        } else {
-          await react("failure");
         }
       } else if (answer.kind === "battle") {
         onStats(answer.stats);
         setAuto(false);
         setMoving(false);
-        setPhase("idle");
         onBattle?.(answer.battle);
         return;
       } else {
         setAuto(false);
-        setShown({ refused: answer.message });
-        setPhase("failure");
+        setRefused(answer.message);
+        setSaid(null);
         onRefresh();
         void readBag();
-        await react("failure");
       }
       setMoving(false);
     } catch {
@@ -217,39 +210,15 @@ export default function ActivityScreen({
       if (tired) outOfEnergy(tool.energyPerGo);
       return;
     }
-    const timer = window.setTimeout(() => void next.current(), prefersCalm() ? CALM_AUTO_GAP_MS : AUTO_GAP_MS);
+    const timer = window.setTimeout(() => {
+      autoFirst.current = false;
+      void next.current();
+    }, autoFirst.current ? 0 : prefersCalm() ? CALM_AUTO_GAP_MS : AUTO_GAP_MS);
     return () => window.clearTimeout(timer);
   }, [auto, moving, hasTool, blocked, tired]);
 
-  const finds = shown && "finds" in shown ? shown.finds : undefined;
-  const spriteStyle = {
-    backgroundImage: `url(/activity/${activity.skill}-sprites.png)`,
-    backgroundPosition: `${(frame / 3) * 100}% ${(PHASE_ROW[phase] / 3) * 100}%`,
-    backgroundSize: "400% 400%",
-  };
-
   return (
     <div className="flex flex-col gap-3">
-      <Hero>
-      <div
-        data-testid="activity-stage"
-        className="relative flex h-[calc(env(safe-area-inset-top)+10.5rem)] shrink-0 items-end justify-center overflow-hidden rounded-b-[1.75rem] bg-peach-100 shadow-sm"
-      >
-        {/* ACT-1: the place's own scene, behind the character; its bottom shows, where the ground is. */}
-        <img src={sceneSrc(activity.scene)} alt={activity.place.name} width={256} height={240} decoding="sync" className="absolute inset-0 h-full w-full object-cover object-bottom [image-rendering:pixelated]" />
-        <div
-          data-testid="activity-sprite"
-          data-phase={phase}
-          data-frame={frame + 1}
-          role="img"
-          aria-label={`${SKILL_NAME[activity.skill]} character ${phase}`}
-          className={`relative h-40 w-40 bg-no-repeat [image-rendering:pixelated] ${phase === "idle" ? "activity-idle-breathe" : ""}`}
-          style={spriteStyle}
-        />
-        {moving && !prefersCalm() && <img data-testid="motion" src={animIcon(activity.frames[frame]!)} alt="" className="sr-only" />}
-      </div>
-      </Hero>
-
       {stage && (
         // STAGE-5, ACT-11: the stage and the way to the next one, between back and forward.
         <section data-testid="stage-line" aria-label="Stage" className="flex items-center gap-2 rounded-xl bg-card p-2 shadow-sm ring-1 ring-bark/10">
@@ -314,22 +283,58 @@ export default function ActivityScreen({
           onClick={() => void go()}
           disabled={disabled || auto}
           aria-describedby={blocked && !moving ? "act-blocked" : undefined}
-          className="flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center rounded-2xl bg-peach-600 px-4 font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
+          className={`flex min-h-16 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-peach-600 px-2 font-semibold text-white shadow-sm active:bg-peach-500 ${working ? "" : "disabled:bg-stone-300 disabled:text-stone-600"}`}
         >
-          <span className="text-lg">{working ? activity.busy : activity.button}</span>
-          <span className="text-sm font-normal opacity-90">{tool.energyPerGo} energy{chance !== null && ` · ${chance}% chance`}</span>
+          {/* ACT-1: the tool alone, at rest, and swinging while a go is under way. */}
+          <img data-testid="swing" data-frame={frame + 1} src={animIcon(activity.frames[frame]!)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 [image-rendering:pixelated]" />
+          <span className="flex min-w-0 flex-col">
+            <span className="text-lg leading-tight">{working ? activity.busy : activity.button}</span>
+            <span className="text-sm font-normal opacity-90">{tool.energyPerGo} energy{chance !== null && ` · ${chance}% chance`}</span>
+          </span>
         </button>
         {/* ACT-15: a go after another until it's tapped again or can't. */}
         <button
           type="button"
           aria-pressed={auto}
-          onClick={() => setAuto((on) => !on)}
+          onClick={() => {
+            autoFirst.current = true;
+            setAuto((on) => !on);
+          }}
           disabled={!auto && (hasTool === null || !stats || blocked !== null)}
           className={`flex min-h-16 w-20 shrink-0 flex-col items-center justify-center rounded-2xl border-2 font-semibold shadow-sm disabled:border-stone-300 disabled:bg-stone-300 disabled:text-stone-600 ${auto ? "border-orchard bg-orchard text-white" : "border-peach-600 bg-card text-peach-600"}`}
         >
           <AutoArrows turning={auto} />
           <span>Auto</span>
         </button>
+      </div>
+
+      {/* ACT-4: one message a go, in a box of one height, so nothing under it moves. */}
+      <div role="status" aria-live="polite" data-testid="latest-find" data-found={said ? said.finds.length > 0 : undefined} className={`flex h-24 flex-col items-center justify-center gap-1.5 rounded-xl px-2 text-center ${said?.finds.length ? "bg-orchard/15 ring-1 ring-orchard" : "bg-card ring-1 ring-bark/10"} ${moving ? "opacity-60" : ""}`}>
+        {refused ? (
+          <p className="text-sm font-semibold text-bark/80">{refused}</p>
+        ) : said ? (
+          <>
+            <p className={`line-clamp-2 font-semibold leading-snug ${said.finds.length ? "text-bark" : "text-bark/70"}`}>
+              {said.finds.length > NAMED_AT_MOST ? (
+                <>
+                  <span className="sr-only">{said.line}</span>
+                  <span aria-hidden="true">{said.line.slice(0, said.line.indexOf("You "))}Look at all this!</span>
+                </>
+              ) : (
+                said.line
+              )}
+            </p>
+            {said.finds.length > 0 && (
+              <span className="flex justify-center gap-0.5">
+                {said.finds.map((f) => (
+                  <img key={f.itemId} src={itemIcon(f.itemId)} alt="" width={32} height={32} className={said.finds.length > 8 ? "h-6 w-6" : "h-8 w-8"} />
+                ))}
+              </span>
+            )}
+          </>
+        ) : (
+          <p className="text-sm text-bark/60">What you find shows up here.</p>
+        )}
       </div>
 
       {skill && stage && (
@@ -350,18 +355,7 @@ export default function ActivityScreen({
         <p>In your bag: {inBag} {activity.bagWord}</p>
       </div>
 
-      <div aria-live="polite" className="sr-only">
-        {finds !== undefined && (
-          <div data-testid="latest-find" role="status">
-            {finds.map((f) => <img key={f.itemId} src={itemIcon(f.itemId)} alt="" />)}
-            {finds.length === 0 ? activity.miss : finds.length === 1 ? activity.found(NAMES[finds[0]!.itemId]!, finds[0]!.quantity) : `${activity.skill === "fishing" ? "You caught" : "You found"} ${listed(finds)}!`}
-          </div>
-        )}
-      </div>
-
-      {shown && "refused" in shown && <p role="status" className="text-center text-sm font-semibold text-bark/80">{shown.refused}</p>}
-
-      {blocked && !working && !(shown && "refused" in shown) && (
+      {blocked && !working && !refused && (
         <div className="flex flex-col items-center gap-2 text-center">
           <p id="act-blocked" className="text-sm text-bark/80">
             {blocked === "tool" ? activity.noTool : pickOne(activity.tool)}

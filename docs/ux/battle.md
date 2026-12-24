@@ -11,14 +11,14 @@ the buttons, playable one-handed.
 
 - **BATTLEUI-1** At the top, the place's banner (SHELL-16) and its name: "Mosslantern Depths". Then one card with your portrait on
   the left, mirrored to face the enemy, and the enemy on the right (its idle frame), each with its name and a health bar with
-  numbers under it. The enemy's level is next to its name: "Rattlebones Lvl 5" (DELVE-4). The page has no Back; the footer shows
-  only the stats, with no launcher button (SHELL-4).
+  numbers under it. The enemy's level is next to its name: "Rattlebones Lvl 5" (DELVE-4). The page has no Back. The launcher button is there: going
+  anywhere is running away (COMBAT-6), and a toast says "You got away!". The banner is Delving's (DELVEUI-1).
 - **BATTLEUI-2** Under the card, a box of one height with the whole fight in it, the newest line on top and the last turn in bold;
-  it scrolls by itself. It starts with "Sasquatch blocks your way!", and starts again when the game is reopened. The lines are the
-  user's: "You swung your Iron Sword at Sasquatch! It hit, dealing 4 damage.", "Rattlebones swung its sword at you! It hit,
-  dealing 2 damage.", "Pond Serpent lashed its tail at you! …", "Sasquatch swung a big fist at you! …", "You got away!", "You won!
-  You found a Bone.", "You're worn out... You head home to rest." VoiceOver hears each turn once, in the order it happened.
-  Then Attack, with its energy under the word, Auto, Item and Run, each at least 44 points.
+  it scrolls by itself. It starts with "Sasquatch blocks your way!", and starts again when the game is reopened. Then who goes
+  first ("You rolled 14, Rattlebones rolled 9. You go first!") and the monster's attack if it did (COMBAT-15). The lines: "You swung your Iron
+  Sword at Sasquatch! It hit, dealing 4 damage." or "It missed.", "Rattlebones used Bone Bonk! It hit, dealing 2 damage.", "You got away!",
+  "You won! You found a Bone.", "You're worn out... You head home to rest." VoiceOver hears each turn once, in the order it happened.
+  Then Attack, with its energy and its chance to hit (COMBAT-13) under the word, Auto, Item and Run, each at least 44 points.
 - **BATTLEUI-7** Auto looks like an action screen's (ACT-15). Tapped, it turns green and attacks with the Sword in use again and
   again, the first time at once, then every `BATTLE_AUTO_GAP_MS`; the other three buttons wait. It stops when it's tapped again (the
   attack under way finishes), when the fight ends, when there's too little energy, when the Sword breaks, on any refusal and when

@@ -53,7 +53,7 @@ export interface Farm {
   creameries: CreameriesResponse | null;
   jobs: JobsResponse | null;
   /** The open places. */
-  places: { page: "pond" | "tunnel" | "woodland"; id: Parameters<typeof menuIcon>[0]; name: string }[];
+  places: { page: "pond" | "tunnel" | "woodland" | "delving"; id: Parameters<typeof menuIcon>[0]; name: string }[];
 }
 
 const A = balance.animals;
@@ -61,17 +61,19 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 /** FARMUI-4: "4 cows", or "3 of 5 cows" when that's all they can pay for. */
 const some = (can: number, all: number, one: string, many?: string) => (can < all ? `${can} of ${plural(all, one, many)}` : plural(all, one, many));
 
-/** TODO-6: the four tools with a free one, and who gives it. */
+/** TODO-6: the five tools with a free one, and who gives it. */
 const STARTERS: { kind: ToolKind; title: string; button: string; go: Page; from: string }[] = [
   { kind: "fishing-pole", title: "Get your free Fishing pole", button: "Visit Gill", go: "gill", from: "You need one to fish" },
   { kind: "pickaxe", title: "Get your free Pickaxe", button: "Visit Rocky", go: "rocky", from: "You need one to mine" },
   { kind: "axe", title: "Get your free Axe", button: "Visit Walter", go: "walter", from: "You need one to forage" },
   { kind: "watering-can", title: "Get your free Watering can", button: "Visit Petunia", go: "petunia", from: "You need one for crops" },
+  { kind: "sword", title: "Get your free Sword", button: "Visit Marnie", go: "marnie", from: "You need one to delve" },
 ];
 const GATHER = {
-  pond: { words: "Fish at", tool: "fishing-pole" },
-  tunnel: { words: "Mine in", tool: "pickaxe" },
-  woodland: { words: "Forage in", tool: "axe" },
+  pond: { words: "Fish at", tool: "fishing-pole", each: "a go" },
+  tunnel: { words: "Mine in", tool: "pickaxe", each: "a go" },
+  woodland: { words: "Forage in", tool: "axe", each: "a go" },
+  delving: { words: "Delve in", tool: "sword", each: "an attack" },
 } as const;
 
 export function todosFor(farm: Farm): Todo[] {
@@ -171,9 +173,9 @@ function rowsFor(farm: Farm): Todo[] {
   if (done > 0) rows.push({ id: "jobs", icon: menuIcon("news-board"), title: done === 1 ? "Finish a job" : "Finish your jobs", detail: `You have everything for ${done}`, button: "Go", go: "news" });
 
   for (const { page, id, name } of farm.places) {
-    const { words, tool } = GATHER[page];
+    const { words, tool, each } = GATHER[page];
     const using = inUse(tool, tools);
-    rows.push({ id: page, icon: menuIcon(id), title: `${words} ${name}`, detail: using ? `${toolInfo(using.itemId)!.energyPerGo} energy a go` : "You need the tool first", button: "Go", go: page });
+    rows.push({ id: page, icon: menuIcon(id), title: `${words} ${name}`, detail: using ? `${toolInfo(using.itemId)!.energyPerGo} energy ${each}` : "You need the tool first", button: "Go", go: page });
   }
   return rows;
 }

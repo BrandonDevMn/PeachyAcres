@@ -5,8 +5,8 @@ import { inUse, setMyTools, useMyTools } from "./myTools";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { balance } from "@shared/balance";
 import type { Character, FarmProfile, GameDate, PlotsResponse } from "@shared/types";
-import { TOOL_BROKE_EVENT, CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getWorkbench, getKitchen, getSmelters, getCreameries, getBattle, getDelving, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
-import type { AdminPlayer, Battle, SkillGain, SkillView, StageGain, StageSkill, StageView } from "@shared/types";
+import { TOOL_BROKE_EVENT, CHARACTER_LEVEL_EVENT, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getWorkbench, getKitchen, getSmelters, getCreameries, getBattle, leaveBattle, getDelving, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import type { AdminPlayer, Battle, BattleEvent, SkillGain, SkillView, StageGain, StageSkill, StageView } from "@shared/types";
 import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
 import { type FarmCounts, goldOf, totalOf } from "./home";
@@ -17,7 +17,7 @@ import { preloadIcons } from "./pwa/preload";
 import LoadingScreen from "./components/LoadingScreen";
 import { APP_ICON, BACK_TO, PAGES, barnMenu, coopMenu, farmMenu, plotMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
 import { POND } from "@shared/ponds";
-import { itemIcon, FARM_BANNERS, TOWN_BANNERS, characterIcon, enemyIcon, farmIcon, fieldIcon, menuIcon, sceneSrc } from "./icons";
+import { itemIcon, FARM_BANNERS, TOWN_BANNERS, characterIcon, enemyIcon, farmIcon, fieldIcon, menuIcon } from "./icons";
 import { forgetKnown, known, remember } from "./known";
 import { cantTell, useBuilt } from "./built";
 import { shareGame } from "./share";
@@ -254,10 +254,21 @@ function Game() {
   const hideToast = useCallback(() => setToasts((now) => now.slice(1)), []);
   // docs/design/combat.md: the battle going on, if any. Read when the game opens, so a reload resumes it.
   const [battle, setBattle] = useState<Battle | null>(null);
+  /** COMBAT-15: how it began, for the box of what happened. */
+  const [opening, setOpening] = useState<BattleEvent[]>([]);
+  const startBattle = (b: Battle, events: BattleEvent[] = []) => {
+    setOpening(events);
+    setBattle(b);
+    go("battle");
+  };
   useEffect(() => {
     if (status !== "online") return;
     getBattle()
-      .then((b) => setBattle(b))
+      .then((b) => {
+        setBattle(b);
+        // COMBAT-6: closing the app isn't leaving, so the game opens on the fight.
+        if (b?.status === "active") setPage("battle");
+      })
       .catch(() => {});
   }, [status]);
   const goOffline = useCallback(
@@ -340,12 +351,27 @@ function Game() {
 
   // Going to another menu page slides the way iOS does: deeper from the right, back from the left.
   // The launcher jumps there with a crossfade (SHELL-9).
+  const battleNow = useRef<Battle | null>(null);
+  battleNow.current = battle;
+  const endBattle = () => {
+    battleNow.current = null;
+    setBattle(null);
+    setOpening([]);
+  };
   const go = (next: Page, jump = false) => {
     setDirection(jump ? "fade" : depth(next) > depth(page) ? "push" : "pop");
     if (next === "inventory") prefetchInventory(); // DS-16: the backpack opens filled
     const place = TILE_OF[next] ?? next;
     // SHELL-18: only what has a tile is a place; deep pages and battles aren't.
     if (player && launcherSections().some((s) => s.tiles.some((t) => t.id === place))) openedPlace(player.userName, place);
+    // COMBAT-6: leaving the page is running away. Continue has already cleared a fight that's over.
+    if (page === "battle" && next !== "battle" && battleNow.current) {
+      const { enemy } = battleNow.current;
+      endBattle();
+      leaveBattle()
+        .then((ran) => ran && showToast({ icon: enemyIcon(`${enemy}-1`), text: "You got away!" }))
+        .catch(goOffline);
+    }
     setMorning(null); // SLEEPUI-6: said once
     setPage(next);
   };
@@ -488,7 +514,7 @@ function Game() {
   /** BATTLEUI-1: where the fight is. Older battles were in the gathering places. */
   const battlePlace = (b: Battle) => (b.placeId === DUNGEON.id ? DUNGEON : b.enemy === "rattlebones" ? TUNNEL : b.enemy === "pond-serpent" ? POND : WOODLAND).name;
   const afterBattle = (b: Battle) => {
-    setBattle(null);
+    endBattle();
     if (b.status === "lost") openSleep();
     else if (b.placeId === DUNGEON.id) go("delving");
     else go(b.enemy === "rattlebones" ? "tunnel" : b.enemy === "pond-serpent" ? "pond" : "woodland");
@@ -613,17 +639,14 @@ function Game() {
   const menu: MenuBar | undefined = inMenu
     ? {
         name: config.name,
-        // ACT-1, DELVEUI-1: a pond, tunnel, woodland or dungeon has its scene instead.
-        bannerSrc: page === "delving" || page === "pond" || page === "tunnel" || page === "woodland" ? undefined : (banners[page] ?? (config.iconSrc || APP_ICON)),
+        bannerSrc: banners[page] ?? (config.iconSrc || APP_ICON),
         bannerFit: banners[page] ? "cover" : "contain",
-        ownHero: page === "delving" || page === "pond" || page === "tunnel" || page === "woodland",
         solidBar: page === "solitaire" || page === "hay-there",
         bannerAlt: banners[page] ? "" : config.name,
         player,
         gold,
         back: config.parent && back ? { ariaLabel: back, onClick: () => go(config.parent!) } : undefined,
-        // SHELL-4: the launcher, except in a battle.
-        launcher: page === "battle" ? undefined : launcherSections(),
+        launcher: launcherSections(),
         recent: recentPlaces(player.userName),
         scrollKey: page,
       }
@@ -733,6 +756,7 @@ function Game() {
               { page: "pond", id: POND.picture, name: POND.name },
               { page: "tunnel", id: TUNNEL.picture, name: TUNNEL.name },
               { page: "woodland", id: WOODLAND.picture, name: WOODLAND.name },
+              { page: "delving", id: DUNGEON.picture, name: DUNGEON.name },
             ]}
             fresh={farmRead}
             onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
@@ -795,7 +819,7 @@ function Game() {
                 )}
               </CharacterCard>
               {skills && (
-                // docs/design/skills.md: each skill's level, XP and chance.
+                // docs/design/skills.md: each skill's level and XP.
                 <section aria-labelledby="skills-title" className="rounded-2xl bg-card p-3 shadow-sm">
                   <h2 id="skills-title" className="font-rounded text-lg font-bold">
                     Skills
@@ -809,8 +833,6 @@ function Game() {
                             <span className="font-semibold">
                               {SKILL_NAME[s.skill]} · Level {s.level}
                             </span>
-                            {/* SKILL-7: Combat has no chance. */}
-                            {s.skill !== "combat" && <span className="tabular-nums text-bark/70">{s.chance}%</span>}
                           </p>
                           <div
                             role="progressbar"
@@ -855,11 +877,7 @@ function Game() {
               }}
               onOffline={goOffline}
               onGo={(next) => (next === "sleep" ? openSleep() : go(next))}
-              onToast={showToast}
-              onBattle={(b) => {
-                setBattle(b);
-                go("battle");
-              }}
+              onBattle={(b) => startBattle(b)}
             />
           ) : page === "delving" ? (
             <DelvingScreen
@@ -869,10 +887,8 @@ function Game() {
               pick={levelPick}
               onPick={setLevelPick}
               onItems={showItems}
-              onBattle={(b) => {
-                setBattle(b);
-                go("battle");
-              }}
+              onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
+              onBattle={startBattle}
               onGo={go}
               onOffline={goOffline}
             />
@@ -881,6 +897,8 @@ function Game() {
               <BattleScreen
                 key={battle.id}
                 battle={battle}
+                opening={opening}
+                combat={skills?.find((s) => s.skill === "combat")?.level}
                 player={player!}
                 onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
                 onItems={showItems}
@@ -918,6 +936,8 @@ function Game() {
           ) : page === "news" ? (
             <NewsBoardScreen
               bag={bag}
+              energy={player!.stats?.energy.current}
+              onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onItems={showItems}
               onOffline={goOffline}
               onToast={showToast}

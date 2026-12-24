@@ -45,8 +45,8 @@ describe("GATHER-5: a hit rolls every open die", () => {
   });
 
   it("at 01 every hit finds Stone, and nothing else is rolled", () => {
-    const dice = rolls(41);
-    expect(rollGo(dice, mine(1))).toEqual({ d100: 41, finds: [{ itemId: "stone", quantity: 1 }] });
+    const dice = rolls(46);
+    expect(rollGo(dice, mine(1))).toEqual({ d100: 46, finds: [{ itemId: "stone", quantity: 1 }] });
     expect(dice.sides).toEqual([100]);
   });
 
@@ -97,9 +97,9 @@ describe("GATHER-9: one of everything, whatever the tool", () => {
 });
 
 describe("GATHER-4, STAGE-6: the d100 has the stage's points taken off", () => {
-  it("40 points off needs a 76 at level 1 with a Wooden tool", () => {
+  it("40 points off needs an 86 at level 1 with a Wooden tool", () => {
     const go = { ...mine(1), harder: 40 };
-    expect(ids(go, 75)).toEqual([]);
-    expect(ids(go, 76)).toEqual(["stone"]);
+    expect(ids(go, 85)).toEqual([]);
+    expect(ids(go, 86)).toEqual(["stone"]);
   });
 });

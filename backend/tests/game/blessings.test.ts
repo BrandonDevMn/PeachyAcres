@@ -39,12 +39,12 @@ describe("TIME-7: the month and its name", () => {
   });
 });
 
-describe("TIME-8, TIME-9: finds: 31 or more in the gather's own month, else 41", () => {
+describe("TIME-8, TIME-9: finds: 36 or more in the gather's own month, else 46", () => {
   it("each gather has one month", () => {
-    expect(ALL.filter((m) => findFrom("fishing", m) === 31)).toEqual([3]);
-    expect(ALL.filter((m) => findFrom("foraging", m) === 31)).toEqual([4]);
-    expect(ALL.filter((m) => findFrom("mining", m) === 31)).toEqual([5]);
-    expect(FIND_FROM).toBe(41);
+    expect(ALL.filter((m) => findFrom("fishing", m) === 36)).toEqual([3]);
+    expect(ALL.filter((m) => findFrom("foraging", m) === 36)).toEqual([4]);
+    expect(ALL.filter((m) => findFrom("mining", m) === 36)).toEqual([5]);
+    expect(FIND_FROM).toBe(46);
   });
 });
 
@@ -52,7 +52,7 @@ describe("TIME-8: June to October have no blessing", () => {
   it("nothing to say, and nothing changes", () => {
     expect(ALL.filter((m) => BLESSING_TEXT[m] === undefined)).toEqual([6, 7, 8, 9, 10]);
     for (const m of [6, 7, 8, 9, 10] as const) {
-      expect((["fishing", "mining", "foraging"] as const).map((g) => findFrom(g, m))).toEqual([41, 41, 41]);
+      expect((["fishing", "mining", "foraging"] as const).map((g) => findFrom(g, m))).toEqual([46, 46, 46]);
       expect([energyMaxFor(100, m), healthMaxFor(10, m), plantedWateredDays(m), ranchingBonus(m)]).toEqual([100, 10, 0, 0]);
     }
   });
@@ -92,14 +92,14 @@ describe("TIME-8: December: milk, eggs and dog finds come 10 points more often",
     expect(ALL.filter((m) => ranchingBonus(m) > 0)).toEqual([12]);
     expect(ranchingBonus(12)).toBe(10);
   });
-  it("a fed animal gives on 31+ with the bonus, 41+ without; an unfed one never", () => {
-    expect(milkRoll(picks(30), true, 1, 10)).toEqual({ d100: 31, milk: true });
-    expect(milkRoll(picks(29), true, 1, 10)).toEqual({ d100: 30, milk: false });
-    expect(milkRoll(picks(30), true, 1, 0)).toEqual({ d100: 31, milk: false });
+  it("a fed animal gives on 36+ with the bonus, 46+ without; an unfed one never", () => {
+    expect(milkRoll(picks(35), true, 1, 10)).toEqual({ d100: 36, milk: true });
+    expect(milkRoll(picks(34), true, 1, 10)).toEqual({ d100: 35, milk: false });
+    expect(milkRoll(picks(35), true, 1, 0)).toEqual({ d100: 36, milk: false });
     expect(milkRoll(picks(99), false, 1, 10)).toEqual({ d100: 100, milk: false });
   });
-  it("a dog finds on 41+ with the bonus", () => {
-    expect(adventureRoll(picks(30, 2), 1, 10)).toEqual({ d100: 31, found: "trout" });
-    expect(adventureRoll(picks(30), 1, 0)).toEqual({ d100: 31, found: null });
+  it("a dog finds on 46+ with the bonus", () => {
+    expect(adventureRoll(picks(35, 2), 1, 10)).toEqual({ d100: 36, found: "trout" });
+    expect(adventureRoll(picks(35), 1, 0)).toEqual({ d100: 36, found: null });
   });
 });

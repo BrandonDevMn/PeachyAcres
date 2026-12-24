@@ -74,7 +74,7 @@ describe("NEWS-2, NEWS-3, NEWS-4: the board", () => {
 });
 
 describe("NEWS-5: finishing a job", () => {
-  it("takes the items, pays, adds a quarter heart, and costs no energy or time", async () => {
+  it("takes the items, pays, adds a quarter heart, and costs 1 energy and no time", async () => {
     const p = await player({ bag: { trout: 13, gold: 5 } });
     const stats = () => env.DB.prepare("select energy, day_count from characters where farm_id = ?").bind(p.farmId).first();
     const before = await stats();
@@ -86,7 +86,17 @@ describe("NEWS-5: finishing a job", () => {
     expect(body.items).toEqual([{ itemId: "gold", quantity: 60 }, { itemId: "trout", quantity: 3 }]);
     expect(body.jobs.map((j) => j.id)).not.toContain(job.id);
     expect(body.hearts[0]).toEqual({ person: "gill", hearts: 0.25 });
-    expect(await stats()).toEqual(before);
+    expect(await stats()).toEqual({ ...before, energy: (before!.energy as number) - 1 });
+    expect(body.stats.energy.current).toBe((before!.energy as number) - 1);
+  });
+
+  it("with no energy: too_tired, and nothing changes", async () => {
+    const p = await player({ bag: { trout: 10 } });
+    await env.DB.prepare("update characters set energy = 0 where farm_id = ?").bind(p.farmId).run();
+    const res = await p.give((await p.board()).jobs[1]!.id);
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: { code: "too_tired", message: "Too tired to deliver." } });
+    expect(await p.bagNow()).toEqual({ trout: 10 });
   });
 
   it("the last ones leave no empty stack; the first Peachies makes one", async () => {

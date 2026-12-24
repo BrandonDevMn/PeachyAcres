@@ -22,16 +22,18 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
   above `balance.skills.maxChance`. It is the d100 for: a find (fishing, mining, foraging); milk or
   an egg from a fed animal (an unfed one never gives); an abundant
   harvest (Farming, FARM).
-- **SKILL-15** Combat has no chance: its levels only count toward the character level for now (the user, 2026-12-23).
+- **SKILL-15** Combat has no chance of its own to show: each level is a point on your chance to hit, on your defense and on
+  your roll for who goes first (COMBAT-13, COMBAT-15), and it counts toward the character level.
 - **SKILL-5** A blessed month adds its points on top of the skill's chance (TIME-8): March fishing
   at level 3 is base + 3 + the bonus.
 - **SKILL-10** Every tool comes in ten tiers: Wooden, Stone, Copper, Iron, Gold, Diamond, Darksteel, Mythreal, Adamantine,
   Necronium (`shared/tools.ts`; the user's order and spelling).
-  Any tool adds `balance.skills.toolBonus` points to its skill's chance, a Wooden one too, and each tier above
+  Any tool adds `balance.skills.toolBonus` points to its skill's chance (none for now), and each tier above
   Wooden adds `balance.skills.toolBonusPerTier` more, on top
   of the level and any blessing, up to the same maximum. The one in use counts (SKILL-13):
   Fishing pole, Pickaxe and Axe for finds; Watering can for abundant harvests; Milk pail for milk,
-  eggs and dog finds. A Sword has no chance to help: it hits harder (COMBAT-11) and takes less energy (COMBAT-12).
+  eggs and dog finds. A Sword has none: it hits more often and harder (COMBAT-11) and takes less energy (COMBAT-12). Armor comes in the same
+  ten tiers and is a tool in every rule here; it has none either, and blocks damage (COMBAT-16).
 - **SKILL-11** Each tool has its own durability, starting at `balance.skills.toolDurability` for its
   tier. Every try the server accepts takes 1 from the tool in use, whether or not it works: a cast,
   swing or forage, each crop watered or harvested, each animal milked
@@ -53,11 +55,11 @@ Skills don't change what a find is, Attack damage, energy costs or prices. (SKIL
 ## Where it shows
 
 - **SKILL-7** Profile has a Skills section: a row per skill with its icon, "Mining · Level 3",
-  an XP bar ("12/30 XP") and the chance ("61%"), which Combat hasn't (SKILL-15).
+  and an XP bar ("12/30 XP"). No percentages: the chance is on each action screen (ACT-2, ACT-13).
 - **SKILL-8** Action screens show a small line above the button: "Mining Lv 3", with "12/30 XP" at its other
-  end and a bar of the way to the next level. The chance is in the button (ACT-2). Profile shows the chance without tools.
+  end and a bar of the way to the next level. The chance is in the button (ACT-2).
 - **SKILL-9** Any action answer carrying a skill updates the page's skills; a level-up shows a toast,
-  "Mining level 2!", kept up over the find's toast (a character level-up's toast wins, PLAYER-15).
+  "Mining level 2!", (a character level-up's toast wins, PLAYER-15).
 
 ## Ideas / not now
 

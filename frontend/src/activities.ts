@@ -5,7 +5,7 @@ import type { GatherTool } from "@shared/tools";
 import { TUNNELS, type Tunnel } from "@shared/tunnels";
 import type { Woodland } from "@shared/woodlands";
 import { castLine, forage, swingPick } from "./api";
-import type { AnimIcon, Scene } from "./icons";
+import type { AnimIcon } from "./icons";
 import type { Page } from "./menus";
 
 // The two energy activities, fishing (specs 020, 021) and mining (docs/design/gathering.md), described the same way
@@ -23,9 +23,7 @@ const findsOf = (finds: InventoryItem[] | undefined, only: InventoryItem | null)
 export interface Activity {
   /** The skill it trains (docs/design/skills.md). */
   skill: StageSkill;
-  /** The place's name and its scene, behind the character (ACT-1). */
   place: { id: string; name: string };
-  scene: Scene;
   /** The tool the player must carry, any tier (GATHER-8), and what it is called in general. */
   tool: GatherTool;
   toolName: string;
@@ -39,7 +37,9 @@ export interface Activity {
   button: string;
   busy: string;
   noTool: string;
-  miss: string;
+  /** ACT-4: how a go that found something begins, and what one that found nothing says. The user's (2026-12-23). */
+  cheers: readonly string[];
+  misses: readonly string[];
   found: (name: string, quantity: number) => string;
   /** One go, at a stage already reached; without one, the furthest (STAGE-7). */
   act: (stage?: StageAt) => Promise<ActResult>;
@@ -49,7 +49,6 @@ export function fishingAt(pond: Pond): Activity {
   return {
     skill: "fishing",
     place: pond,
-    scene: `${pond.id}-1`,
     tool: "fishing-pole",
     toolName: "Fishing pole",
     bag: ["trout", "bloom-bass", "sunburn-trout", "pumpkin-perch", "frostbite-flounder"],
@@ -59,7 +58,8 @@ export function fishingAt(pond: Pond): Activity {
     button: "Cast your line",
     busy: "Casting…",
     noTool: "You need a fishing pole. Gill Netter gives your first one free.",
-    miss: "Nothing bit. Try again.",
+    cheers: ["Got one!", "Reel it in!", "What a catch!"],
+    misses: ["Just a nibble. It got away.", "The pond keeps its secrets for now.", "Only ripples this time."],
     found: (name, n) => (n > 1 ? `You caught ${n} ${name}!` : `You caught a ${name}!`),
     act: async (stage) => {
       const answer = await castLine(pond.id, stage);
@@ -76,7 +76,6 @@ export function miningAt(tunnel: Tunnel): Activity {
   return {
     skill: "mining",
     place: tunnel,
-    scene: `${tunnel.id}-1`,
     tool: "pickaxe",
     toolName: "Pickaxe",
     bag: ["stone", "coal", "copper-ore", "sand", "iron-ore", "gold-ore", "uncut-diamond", "darksteel-ore", "mythreal-ore", "adamantine-ore", "necronium-ore", ...TUNNELS.flatMap((t) => [t.uncut, t.jewel])],
@@ -86,7 +85,8 @@ export function miningAt(tunnel: Tunnel): Activity {
     button: "Swing your pickaxe",
     busy: "Swinging…",
     noTool: "You need a pickaxe. Rocky Rhodes gives your first one free.",
-    miss: "Just dust. Try again.",
+    cheers: ["Clink!", "Something glints!", "Nice swing!"],
+    misses: ["Just dust and echoes.", "The rock won't budge today.", "Nothing but pebbles this time."],
     // "You found Stone!" but "You found an Uncut Diamond!" (docs/design/gathering.md).
     found: (name, n) => (n > 1 ? `You found ${n} ${name}!` : name === "Uncut Diamond" ? "You found an Uncut Diamond!" : `You found ${name}!`),
     act: async (stage) => {
@@ -105,7 +105,6 @@ export function foragingAt(woodland: Woodland): Activity {
   return {
     skill: "foraging",
     place: woodland,
-    scene: `${woodland.id}-1`,
     tool: "axe",
     toolName: "Axe",
     bag: ["oak-wood", "honey", "fairy-truffle", "golden-honeycomb", "royal-acorn", "frostcap-mushroom"],
@@ -115,7 +114,8 @@ export function foragingAt(woodland: Woodland): Activity {
     button: "Forage",
     busy: "Foraging…",
     noTool: "You need an axe. Walter Wall gives your first one free.",
-    miss: "Just leaves. Try again.",
+    cheers: ["Lucky you!", "The woods are kind!", "Look at that!"],
+    misses: ["Only rustling leaves.", "A squirrel got here first.", "The woods are quiet today."],
     found: (name, n) => (n > 1 ? `You found ${n} ${name}!` : name === "Oak Wood" || name === "Honey" ? `You found ${name}!` : `You found a ${name}!`),
     act: async (stage) => {
       const answer = await forage(woodland.id, stage);

@@ -68,13 +68,13 @@ describe("STAGE-5, ACT-9: the stage on an activity's page", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [{ itemId: "diamond-fishing-pole", quantity: 1 }] })));
     const page = (stage: StageView) => <ActivityScreen activity={fishingAt(POND)} stats={STATS} items={[{ itemId: "diamond-fishing-pole", quantity: 1 }]} skill={{ skill: "fishing", level: 7, xp: 0, xpToNext: 70, chance: 66 }} stage={stage} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />;
     const { rerender } = render(page(at("fishing", 1, 1, 0)));
-    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("5 energy · 96% chance");
+    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("5 energy · 86% chance");
     expect(screen.getByTestId("stage-line")).not.toHaveTextContent("harder");
     rerender(page(at("fishing", 1, 2, 3)));
-    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("5 energy · 96% chance");
+    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("5 energy · 86% chance");
     expect(screen.getByTestId("stage-line")).not.toHaveTextContent("harder");
     rerender(page(at("fishing", 1, 3, 3)));
-    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("5 energy · 95% chance");
+    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("5 energy · 85% chance");
     rerender(page(at("fishing", 20, 9, 0)));
     expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("5 energy · 5% chance");
   });

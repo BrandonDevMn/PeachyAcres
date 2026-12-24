@@ -214,7 +214,7 @@ describe("GUILD-8: a fellow member's profile", () => {
     expect(JSON.parse(text)).toEqual({
       userName: p.name, iconId: "fox", level: 1, dayCount: 0, plots: 1, barns: 0, cows: 0, coops: 0, chickens: 0, dogs: 0,
       farm: { name: "Goose Farm", iconId: "cottage" },
-      skills: expect.arrayContaining([{ skill: "fishing", level: 1, xp: 0, xpToNext: 10, chance: 60 }]),
+      skills: expect.arrayContaining([{ skill: "fishing", level: 1, xp: 0, xpToNext: 10, chance: 55 }]),
       items: [{ itemId: "gold", quantity: 12 }, { itemId: "diamond-axe", quantity: 1 }],
     });
     expect((await get(master, `/profile?guild=${id}&member=nobody`)).status).toBe(404);

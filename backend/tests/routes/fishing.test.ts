@@ -53,7 +53,7 @@ describe("GATHER-3, GATHER-6: a cast takes its energy and adds a trout on a catc
       catch: { itemId: "trout", quantity: 1 },
       finds: [{ itemId: "trout", quantity: 1 }],
       stats: { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } },
-      skill: { skill: "fishing", level: 1, xp: 1, xpToNext: 10, chance: 60, leveledUp: false }, // docs/design/skills.md
+      skill: { skill: "fishing", level: 1, xp: 1, xpToNext: 10, chance: 55, leveledUp: false }, // docs/design/skills.md
       characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md
       stage: { skill: "fishing", world: 1, stage: 1, catches: 1, needed: 10, movedUp: false }, // docs/design/stages.md
       tools: [{ itemId: "fishing-pole", id: expect.any(String), usesLeft: 99, count: 1, inUse: true }], // docs/design/skills.md
@@ -70,7 +70,7 @@ describe("GATHER-3, GATHER-6: a cast takes its energy and adds a trout on a catc
       catch: null,
       finds: [],
       stats: { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } },
-      skill: { skill: "fishing", level: 1, xp: 1, xpToNext: 10, chance: 60, leveledUp: false }, // docs/design/skills.md
+      skill: { skill: "fishing", level: 1, xp: 1, xpToNext: 10, chance: 55, leveledUp: false }, // docs/design/skills.md
       characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md
       tools: [{ itemId: "fishing-pole", id: expect.any(String), usesLeft: 99, count: 1, inUse: true }], // a miss wears it too
     });
@@ -78,7 +78,7 @@ describe("GATHER-3, GATHER-6: a cast takes its energy and adds a trout on a catc
   });
 
   it("trout add up", async () => {
-    const app = rolling(41, 100, 3);
+    const app = rolling(46, 100, 3);
     const { cookie, farmId } = await angler(app);
     for (let i = 0; i < 3; i++) await call(app, "POST", CASTS, cookie, CAST);
     expect(await state(farmId)).toEqual({ energy: 70, trout: 2, dayCount: 0 });

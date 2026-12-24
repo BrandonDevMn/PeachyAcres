@@ -98,12 +98,12 @@ describe("ACT-4, ACT-7: a swing", () => {
     fakeServer({ finds: ["stone"] });
     await atTunnel();
     await waitFor(() => expect(mineButton()).toBeEnabled());
-    expect(screen.getByTestId("activity-stage").querySelector("img")?.getAttribute("src")).toBe("/scenes/pebblepick-tunnel-1.png");
+    expect(screen.getByTestId("location-banner").querySelector("img")?.getAttribute("src")).toBe("/farm/mining-banner.webp");
     const started = Date.now();
     await userEvent.click(mineButton());
-    expect(screen.getByTestId("motion")).toHaveAttribute("src", "/icons/anim-swing-1.png"); // docs/ux/design-system.md
+    await waitFor(() => expect(screen.getByTestId("swing")).toHaveAttribute("src", "/icons/anim-swing-2.png")); // docs/ux/design-system.md
     expect(mineButton()).toHaveTextContent("Swinging…");
-    expect(await screen.findByText("You found Stone!", {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(await screen.findByText(/^(Clink!|Something glints!|Nice swing!) You found Stone!$/, {}, { timeout: 3000 })).toBeInTheDocument();
     expect(Date.now() - started).toBeGreaterThanOrEqual(MOTION_MS - 50);
     expect(screen.getByRole("main").textContent).not.toMatch(/80|rolled/);
     expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("90/100");
@@ -115,12 +115,11 @@ describe("ACT-4, ACT-7: a swing", () => {
     await atTunnel();
     await waitFor(() => expect(mineButton()).toBeEnabled());
     await userEvent.click(mineButton());
-    expect(await screen.findByText("You found an Uncut Diamond!")).toBeInTheDocument();
-    expect(screen.getByRole("status").querySelector("img")?.getAttribute("src")).toBe("/icons/item-uncut-diamond.png");
+    expect(await screen.findByText(/You found an Uncut Diamond!$/)).toBeInTheDocument();
+    expect(screen.getByTestId("latest-find").querySelector("img")?.getAttribute("src")).toBe("/icons/item-uncut-diamond.png");
     await waitFor(() => expect(mineButton()).toBeEnabled());
     await userEvent.click(mineButton());
-    await waitFor(() => expect(screen.getByTestId("activity-sprite")).toHaveAttribute("data-phase", "failure"));
-    expect(screen.queryByTestId("toast")).not.toHaveTextContent("Just dust");
+    expect(await screen.findByText(/^(Just dust and echoes\.|The rock won't budge today\.|Nothing but pebbles this time\.)$/)).toBeInTheDocument();
   });
 
   it("greyed out: no pickaxe, or too tired; a refusal shows its message", async () => {

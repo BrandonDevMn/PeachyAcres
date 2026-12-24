@@ -62,7 +62,7 @@ describe("TIME-7, TIME-10: GET /api/v1/blessing: this month's blessing, by name"
     });
     expect(await json(await call(app(3), "GET", "/api/v1/blessing"))).toEqual({
       month: 3,
-      blessing: { month: 3, name: "Blessing of March", text: "Fishing finds something more often this month: 75% instead of 65%." },
+      blessing: { month: 3, name: "Blessing of March", text: "Fishing finds something more often this month: 65% instead of 55%." },
     });
   });
 
@@ -108,20 +108,20 @@ describe("TIME-8, TIME-9: January and February: the maximum grows, and is cut wh
   });
 });
 
-describe("TIME-8: March, April, May: each gather finds on a d100 of 26 or more with a Wooden tool", () => {
+describe("TIME-8: March, April, May: each gather finds on a d100 of 36 or more with a Wooden tool", () => {
   const CASES = [
     [3, "/api/v1/me/fishing/casts", { spotId: "puddlewick-pond" }, "catch"],
     [4, "/api/v1/me/foraging/forages", { woodlandId: "blossomwood-grove" }, "find"],
     [5, "/api/v1/me/mining/swings", { tunnelId: "sproutstone-tunnel" }, "find"],
   ] as const;
 
-  it.each(CASES)("month %s, %s: 26 finds, 25 misses; in another month 26 misses", async (month, path, body, key) => {
+  it.each(CASES)("month %s, %s: 36 finds, 35 misses; in another month 36 misses", async (month, path, body, key) => {
     const { cookie } = await player(month);
-    expect((await json(await call(app(month, [25, 0]), "POST", path, cookie, body)))[key]).not.toBeNull();
-    expect((await json(await call(app(month, [24, 0]), "POST", path, cookie, body)))[key]).toBeNull();
+    expect((await json(await call(app(month, [35, 0]), "POST", path, cookie, body)))[key]).not.toBeNull();
+    expect((await json(await call(app(month, [34, 0]), "POST", path, cookie, body)))[key]).toBeNull();
     // Only its own month: the other gathers' months don't help.
     const other = CASES.find((c) => c[0] !== month)![0];
-    expect((await json(await call(app(other, [25, 0]), "POST", path, cookie, body)))[key]).toBeNull();
+    expect((await json(await call(app(other, [35, 0]), "POST", path, cookie, body)))[key]).toBeNull();
   });
 });
 

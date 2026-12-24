@@ -34,31 +34,31 @@ const skillsOf = async (app: ReturnType<typeof createApp>, cookie: string) => (a
 const SWING = ["/api/v1/me/mining/swings", { tunnelId: "sproutstone-tunnel" }] as const;
 
 describe("SKILL-1: every player starts at level 1", () => {
-  it("six skills, 0 XP, 60%", async () => {
+  it("six skills, 0 XP, 55%", async () => {
     const app = createApp(() => NOW, picks(0));
     const { cookie } = await player();
     const res = await call(app, "GET", "/api/v1/me/skills", cookie);
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect((await json(res)).skills).toEqual(
-      ["fishing", "mining", "foraging", "farming", "ranching", "combat"].map((skill) => ({ skill, level: 1, xp: 0, xpToNext: 10, chance: 60 })),
+      ["fishing", "mining", "foraging", "farming", "ranching", "combat"].map((skill) => ({ skill, level: 1, xp: 0, xpToNext: 10, chance: 55 })),
     );
     expect((await call(app, "GET", "/api/v1/me/skills")).status).toBe(401);
   });
 });
 
 describe("SKILL-2, SKILL-3: XP per try, and levels", () => {
-  it("a miss still gives 1 XP; the 10th levels up; level 2 finds on a d100 of 35", async () => {
-    const app = createApp(() => NOW, picks(34, 34, 0)); // a 35, a 35, then the d10
+  it("a miss still gives 1 XP; the 10th levels up; level 2 finds on a d100 of 45", async () => {
+    const app = createApp(() => NOW, picks(44, 44, 0)); // a 45, a 45, then the d10
     const { cookie, farmId } = await player({ items: { pickaxe: 1 } });
     await setXp(farmId, "mining", 9);
     const first = await json(await call(app, "POST", SWING[0], cookie, SWING[1]));
-    expect(first.find).toBeNull(); // 35 misses with a Wooden pickaxe at level 1
-    expect(first.skill).toEqual({ skill: "mining", level: 2, xp: 0, xpToNext: 20, chance: 61, leveledUp: true });
+    expect(first.find).toBeNull(); // 45 misses with a Wooden pickaxe at level 1
+    expect(first.skill).toEqual({ skill: "mining", level: 2, xp: 0, xpToNext: 20, chance: 56, leveledUp: true });
     const second = await json(await call(app, "POST", SWING[0], cookie, SWING[1]));
-    expect(second.find).toEqual({ itemId: "stone", quantity: 1 }); // 35 finds at level 2
+    expect(second.find).toEqual({ itemId: "stone", quantity: 1 }); // 45 finds at level 2
     expect(second.skill).toMatchObject({ level: 2, xp: 1, leveledUp: false });
-    expect((await skillsOf(app, cookie)).find((s) => s.skill === "mining")).toEqual({ skill: "mining", level: 2, xp: 1, xpToNext: 20, chance: 61 });
+    expect((await skillsOf(app, cookie)).find((s) => s.skill === "mining")).toEqual({ skill: "mining", level: 2, xp: 1, xpToNext: 20, chance: 56 });
   });
 
   it("a refused try gives nothing", async () => {
@@ -101,13 +101,13 @@ describe("SKILL-2, SKILL-4: Farming XP from watering; the abundant harvest", () 
     const { cookie, farmId } = await farmer(app);
     const body = await json(await call(app, "POST", "/api/v1/me/field/waterings", cookie, {}));
     expect(body.watered).toBe(3);
-    expect(body.skill).toEqual({ skill: "farming", level: 1, xp: 3, xpToNext: 10, chance: 60, leveledUp: false });
+    expect(body.skill).toEqual({ skill: "farming", level: 1, xp: 3, xpToNext: 10, chance: 55, leveledUp: false });
     expect(await xpOf(farmId, "farming")).toBe(3);
   });
 
   it.each([
-    [[40, 2], 2, true],
-    [[40, 0], 1, true],
+    [[45, 2], 2, true],
+    [[45, 0], 1, true],
     [[34], 1, false],
   ])("dice %o: %s crops, abundant %s; no XP for harvesting", async (raw, crops, abundant) => {
     const app = createApp(() => NOW, picks(...raw));
@@ -121,8 +121,8 @@ describe("SKILL-2, SKILL-4: Farming XP from watering; the abundant harvest", () 
     expect(await xpOf(farmId, "farming")).toBe(0);
   });
 
-  it("Farming level 2 makes 40 abundant", async () => {
-    const app = createApp(() => NOW, picks(39, 2));
+  it("Farming level 2 makes 45 abundant", async () => {
+    const app = createApp(() => NOW, picks(44, 2));
     const { cookie, farmId } = await player({ items: { "watering-can": 1 }, day: 10 });
     await setXp(farmId, "farming", 10);
     await env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 1, 'strawberry', 0, 10, 9)").bind(farmId).run();

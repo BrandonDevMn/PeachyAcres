@@ -1,9 +1,10 @@
 import { peachies } from "@shared/money";
 import { balance } from "@shared/balance";
 import { type InventoryItem, itemName } from "@shared/items";
-import type { BlessingResponse, JobsResponse, TownJob } from "@shared/types";
+import type { BlessingResponse, JobsResponse, PlayerStats, TownJob } from "@shared/types";
 import { useEffect, useState } from "react";
 import { finishJob, getBlessing, getInventory, getJobs } from "../api";
+import { withEnergy } from "../energy";
 import { gameIcon, itemIcon, personIcon } from "../icons";
 import { known, remember } from "../known";
 import { BOOKS } from "../library";
@@ -60,7 +61,7 @@ function Blessing({ onOffline }: { onOffline: () => void }) {
 const heartsWith = (board: JobsResponse, job: TownJob) => board.hearts.find((h) => h.person === job.person)?.hearts ?? 0;
 
 /** NEWS-2 to NEWS-6: the jobs, each with what it pays and a button to hand the items over. */
-function Jobs({ bag, onItems, onOffline, onToast }: { bag: InventoryItem[] | null; onItems?: (items: InventoryItem[]) => void; onOffline: () => void; onToast?: (toast: Toast) => void }) {
+function Jobs({ bag, energy, onStats, onItems, onOffline, onToast }: { bag: InventoryItem[] | null; energy?: number; onStats?: (stats: PlayerStats) => void; onItems?: (items: InventoryItem[]) => void; onOffline: () => void; onToast?: (toast: Toast) => void }) {
   const [board, setBoard] = useState<JobsResponse | null>(known<JobsResponse>("jobs"));
   const [items, setItems] = useState<InventoryItem[] | null>(bag);
   const [fresh, setFresh] = useState(false); // DS-15: the buttons wait for the fresh answer
@@ -88,6 +89,7 @@ function Jobs({ bag, onItems, onOffline, onToast }: { bag: InventoryItem[] | nul
       const result = await finishJob(job.id);
       if (result.kind === "done") {
         show(result.answer, result.answer.items);
+        onStats?.(result.answer.stats);
         onToast?.({ icon: itemIcon("gold"), text: `+${peachies(result.answer.goldEarned)}` });
         const gained = heartsWith(result.answer, job) - before;
         if (gained > 0) onToast?.({ icon: gameIcon("heart-full"), text: `+${heartsText(gained)} heart with ${personName(job.person)}` });
@@ -141,11 +143,11 @@ function Jobs({ bag, onItems, onOffline, onToast }: { bag: InventoryItem[] | nul
             <button
               type="button"
               disabled={busy || !fresh || have < job.quantity}
-              onClick={() => void finish(job)}
+              onClick={withEnergy(energy, balance.jobs.energy, () => finish(job))}
               aria-label={have < job.quantity ? undefined : `Give ${personName(job.person)} ${job.quantity} ${name}`}
               className="min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
             >
-              {have < job.quantity ? `You have ${have} of ${job.quantity} ${name}` : `Give ${job.quantity} ${name}`}
+              {have < job.quantity ? `You have ${have} of ${job.quantity} ${name}` : `Give ${job.quantity} ${name} · ${balance.jobs.energy} energy`}
             </button>
           </li>
         );
@@ -184,12 +186,17 @@ function Updates({ onBook }: { onBook: (book: { id: string; title: string }) => 
 
 export function NewsBoardScreen({
   bag = null,
+  energy,
+  onStats,
   onItems,
   onOffline,
   onToast,
   onBook = () => {},
 }: {
   bag?: InventoryItem[] | null;
+  /** NEWS-5: delivering costs energy. */
+  energy?: number;
+  onStats?: (stats: PlayerStats) => void;
   onItems?: (items: InventoryItem[]) => void;
   onOffline: () => void;
   onToast?: (toast: Toast) => void;
@@ -202,7 +209,7 @@ export function NewsBoardScreen({
       <Tabs
         label="News Board"
         tabs={[
-          { name: "Jobs", content: <Jobs bag={bag} onItems={onItems} onOffline={onOffline} onToast={onToast} /> },
+          { name: "Jobs", content: <Jobs bag={bag} energy={energy} onStats={onStats} onItems={onItems} onOffline={onOffline} onToast={onToast} /> },
           { name: "Updates", content: <Updates onBook={onBook} /> },
         ]}
       />

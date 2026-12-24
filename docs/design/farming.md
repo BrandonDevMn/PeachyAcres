@@ -29,9 +29,9 @@ it once it has had enough watered days. In Winter nothing new can be planted.
 ## Planting, watering, harvesting
 
 - **FARM-5** Planting puts the crop the player chose (`crop`; the season's own when the request names none, for
-  older pages) in an empty slot and takes one of its seeds from the Bag. It costs no energy. Something that
+  older pages) in an empty slot and takes one of its seeds from the Bag, for `balance.farming.plantEnergy` energy. Something that
   isn't a crop is 400. Refusals, in order: it can't be planted this season (`out_of_season`), slot taken
-  (`slot_taken`), no seed (`no_seed`).
+  (`slot_taken`), no seed (`no_seed`), too little energy (`too_tired`).
 - **FARM-6** Watering needs a Watering can, any tier (`no_watering_can`), and its energy per slot
   (FARM-11; `too_tired`), once per slot per day, growing crops only (`already_watered`).
   Watering one whole plot takes every growing slot not yet watered today, in slot order, as far
@@ -50,7 +50,7 @@ it once it has had enough watered days. In Winter nothing new can be planted.
   *Why:* the user's choice (2026-12-23), knowing plots filled on Fall 30 are a whole Winter harvest.
 - **FARM-10** Plant all, Water all and Harvest all are one request each for every owned plot
   (`POST /me/field/all`), saved together: everything it set out to do happens, or nothing does. Planting is one
-  chosen crop (FARM-5) and stops at the seeds the player has. Watering waters as many thirsty crops as
+  chosen crop (FARM-5) and stops at the seeds and energy the player has. Watering waters as many thirsty crops as
   energy and the can cover (SKILL-14), Plot 1 first, and refuses with `too_tired` only when it can't
   water one. Harvesting does the same. Each harvested slot makes its own abundant roll (FARM-8), and XP is the same as doing each
   slot by hand. A field that changed since it was read refuses with `field_changed`.

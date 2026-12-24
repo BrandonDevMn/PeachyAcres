@@ -13,9 +13,9 @@ describe("SKILL-10, GATHER-8: ten tiers", () => {
     expect(toolsOf(kind).map((t) => t.energyPerGo)).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
   });
 
-  it.each(TOOL_KINDS)("SKILL-11, TOWN-7: %s lasts 100 to 550 uses; only Wooden and Iron have a price", (kind) => {
+  it.each(TOOL_KINDS)("SKILL-11, TOWN-7: %s lasts 100 to 550 uses; only Wooden and Iron have a price, and no shop has armor", (kind) => {
     expect(toolsOf(kind).map((t) => t.durability)).toEqual([100, 150, 200, 250, 300, 350, 400, 450, 500, 550]);
-    expect(toolsOf(kind).filter((t) => t.price !== null).map((t) => [t.tier, t.price])).toEqual([["wooden", 0], ["iron", kind === "sword" || kind === "milk-pail" ? 500 : 1000]]);
+    expect(toolsOf(kind).filter((t) => t.price !== null).map((t) => [t.tier, t.price])).toEqual(kind === "armor" ? [] : [["wooden", 0], ["iron", kind === "sword" || kind === "milk-pail" ? 500 : 1000]]);
   });
 
   it("the best owned, in any order; another activity's tool doesn't count", () => {
@@ -27,16 +27,17 @@ describe("SKILL-10, GATHER-8: ten tiers", () => {
 
   it("knows a tool from another item", () => {
     expect(toolInfo("gold-pickaxe")).toMatchObject({ kind: "pickaxe", tier: "gold" });
-    expect(toolInfo("sword")).toMatchObject({ kind: "sword", tier: "wooden", attackBonus: 1, energyPerGo: 10 });
+    expect(toolInfo("sword")).toMatchObject({ kind: "sword", tier: "wooden", attackBonus: 0, energyPerGo: 10 });
     expect(toolInfo("feed")).toBeNull();
   });
 });
 
 describe("SKILL-10: what each tier adds", () => {
-  it("a Sword has none", () => {
+  it("a Sword and armor have none", () => {
+    expect(new Set(toolsOf("armor").map((t) => t.bonus))).toEqual(new Set([0]));
     expect(new Set(toolsOf("sword").map((t) => t.bonus))).toEqual(new Set([0]));
   });
-  it.each(TOOL_KINDS.filter((k) => k !== "sword"))("%s: 5 with a Wooden one, then 5 more each, up to 50", (kind) => {
-    expect(toolsOf(kind).map((t) => t.bonus)).toEqual([5, 10, 15, 20, 25, 30, 35, 40, 45, 50]);
+  it.each(TOOL_KINDS.filter((k) => k !== "sword" && k !== "armor"))("%s: none with a Wooden one, then 5 more each, up to 45", (kind) => {
+    expect(toolsOf(kind).map((t) => t.bonus)).toEqual([0, 5, 10, 15, 20, 25, 30, 35, 40, 45]);
   });
 });

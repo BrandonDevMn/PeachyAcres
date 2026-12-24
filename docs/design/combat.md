@@ -19,9 +19,34 @@ Friendly, turn-based fights. Cozy and playful, never gory. Delving starts them
   | Sasquatch | Tuft of Fur |
 
 - **COMBAT-3** One battle at a time. While one is on, gathers, another delve and sleeping answer 409 `in_battle`
-  and change nothing; everything else still works. Every page shows "You're in a battle with
-  {enemy}!" with a button back to it. Reloading, restarting or a second device shows the same
-  battle, never a new roll. Two battles can't start at once.
+  and change nothing; everything else still works. Restarting the game opens it on the battle, never with a new roll. One
+  begun on another device shows "You're in a battle with {enemy}!" on every page, with a button to it. Two battles can't
+  start at once.
+- **COMBAT-15** As it starts, you and the monster each roll a d`initiativeDie`: you add your Combat level, it adds its
+  initiative (COMBAT-17). The higher goes first, you on a tie. When the monster does, it attacks at once, in the same write as the start,
+  and can win the fight with it (COMBAT-10). After that a turn is always yours, then the monster's.
+  *Why no warning at low health:* the user's choice (2026-12-23).
+
+## Attacks
+
+Both sides work the same way, with a weapon or a move, so a player could one day fight another.
+
+- **COMBAT-13** To hit: `balance.combat.baseHit` + the attacker's skill + the weapon's or move's attack bonus − the target's defense, in
+  percent, from `lowestHit` to `highestHit`. That number or lower on a d100 hits. A player's skill and defense are both their
+  Combat level; a monster's are its offense and defense.
+- **COMBAT-14** A hit does the weapon's or move's damage die + its damage bonus − the target's armor, and never less than
+  `balance.combat.leastDamage`. A miss does nothing.
+- **COMBAT-11** A Sword of any tier rolls a d`swordDie`. Each tier has its own `balance.combat.attackBonus` and `damageBonus`: two
+  numbers that match for now and can change apart (the user). A turn uses the Sword in use (SKILL-13); switching is free and
+  uses no turn.
+- **COMBAT-16** Armor takes `balance.combat.armor` off each hit, by its tier. It's worn and picked like a tool (SKILL-10, SKILL-13), and
+  wears 1 use for each hit taken, none for a miss. No shop has it: every tier is made at the workbench (CRAFT-3).
+- **COMBAT-17** A monster's offense, defense, initiative and extra damage each go up by 1 every so many levels, and its armor is
+  a plain number (`balance.combat.monsters`), all by monster. The three are the same for now.
+- **COMBAT-18** Every monster has two moves for now, a weak one that's always ready and a strong one with a recharge die
+  (`balance.combat.moves`): Rattlebones has Bone Bonk and Rib Rattler, the Pond Serpent Tail Slap and Tidal Chomp, Sasquatch
+  Big Swat and Mega Hug. On its turn it rolls the recharge die, and on a 1 it uses the strong one at once, else the weak one.
+  Its level's extra damage is added to any move.
 
 ## Turns
 
@@ -30,18 +55,16 @@ Friendly, turn-based fights. Cozy and playful, never gory. Delving starts them
   battle's turn and status): the same request twice gets the first answer again; an old turn
   number gets 409 `stale_turn` with the battle as it is; of two turns at once, one wins.
 - **COMBAT-5** Attack needs a Sword, any tier (else 409 `no_sword`, "You need a sword. Marnie Trinkett
-  gives your first one free.", no turn used; with none in use, SKILL-13). It deals a d`attackDie` + the
-  Sword's `attackBonus` (COMBAT-11). If the enemy
-  still has health, it hits back for a d`enemyHitDie`.
+  gives your first one free.", no turn used; with none in use, SKILL-13). You attack, then the enemy attacks
+  back if it still has health (COMBAT-13).
 - **COMBAT-6** Run always works: the battle ends with no drop and no hit back. It costs no energy, earns no XP, wears no
-  Sword and needs none. The next battle is a new one, at full health.
-  *Why no XP:* starting a fight is free too, so starting and running over and over would be free levels.
+  Sword and needs none. Leaving the battle's page for any other is running away too; opening The Crossroads alone isn't, nor is closing the
+  game or locking the phone: the battle waits. The next battle is a new one, at full health.
+  *Why no XP:* starting and running over and over would be nearly free levels.
 - **COMBAT-7** Item eats one food from the Bag (COOK-4): it heals first, then the enemy hits back. It needs no
   Sword, wears none and earns no XP. Something that isn't food or that you have none of (409
   `no_usable_item`), or that would add nothing (COOK-5, 409 `not_hungry`), uses no turn.
 - **COMBAT-8** Health is the character's own; a battle never takes it below 0.
-- **COMBAT-11** A turn uses the Sword in use (SKILL-13); switching is free and uses no turn. Each tier has its own
-  `balance.combat.attackBonus`; an Attack's damage doesn't depend on the Combat skill.
 - **COMBAT-12** An Attack takes energy, by the Sword's tier (`balance.combat.attackEnergy`). With less than that it's 409
   `too_tired_to_attack`, "Too tired to attack. You need {energy} energy.", and no turn is used. Item and Run still work.
 
@@ -54,4 +77,6 @@ Friendly, turn-based fights. Cozy and playful, never gory. Delving starts them
 
 ## Ideas / not now
 
-- None yet.
+- Players fighting each other (the user asked, 2026-12-23): the sums already work for it. To settle: live or against a copy, matching by level, what's
+  at stake. Claude's suggestion: friendly duels against a copy of a guildmate, with nothing to lose.
+- Monsters with different stats and moves, and armor.

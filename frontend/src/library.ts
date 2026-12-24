@@ -9,6 +9,8 @@ import { DUNGEON, monsterHealth } from "@shared/delving";
 import { POND } from "@shared/ponds";
 import { DAIRY, dairyNeeds } from "@shared/creameries";
 import { SMELTS, smeltNeeds } from "@shared/smelting";
+import { MONSTER_MOVES, MOVE_NAMES, type MoveId } from "@shared/combat";
+import type { EnemyId } from "@shared/types";
 import { TOOL_KINDS, type Tool, tierWord, toolInfo, toolsOf } from "@shared/tools";
 import { TUNNEL } from "@shared/tunnels";
 import { stageName } from "@shared/stages";
@@ -93,8 +95,15 @@ export const ITEM_ENTRIES: readonly ItemEntry[] = ITEMS.map(({ id, name }) => {
   };
 });
 
-const TOOL_NAME: Record<(typeof TOOL_KINDS)[number], string> = { "fishing-pole": "Fishing pole", pickaxe: "Pickaxe", axe: "Axe", "watering-can": "Watering can", sword: "Sword", "milk-pail": "Milk pail" };
-const TOOL_SHOP: Record<(typeof TOOL_KINDS)[number], Buyer> = { "fishing-pole": "gill", pickaxe: "rocky", axe: "walter", "watering-can": "petunia", sword: "marnie", "milk-pail": "daisy" };
+const TOOL_NAME: Record<(typeof TOOL_KINDS)[number], string> = { "fishing-pole": "Fishing pole", pickaxe: "Pickaxe", axe: "Axe", "watering-can": "Watering can", sword: "Sword", "milk-pail": "Milk pail", armor: "Armor" };
+const TOOL_SHOP: Partial<Record<(typeof TOOL_KINDS)[number], Buyer>> = { "fishing-pole": "gill", pickaxe: "rocky", axe: "walter", "watering-can": "petunia", sword: "marnie", "milk-pail": "daisy" };
+
+/** "Rib Rattler (1 to 8 damage, recharges on a d6)". */
+const moveText = (id: MoveId) => {
+  const m = B.combat.moves[id];
+  return `${MOVE_NAMES[id]} (${1 + m.damageBonus} to ${m.damageDie + m.damageBonus} damage${m.rechargeDie ? `, recharges on a d${m.rechargeDie}` : ""})`;
+};
+const ENEMY_NAMES: Record<EnemyId, string> = { rattlebones: "Rattlebones", "pond-serpent": "Pond Serpent", sasquatch: "Sasquatch" };
 
 /** Where a tier comes from: "free", "1,000 Peachies", "made at your workbench". */
 const priceOf = (t: Tool) => (t.price === 0 ? "free" : t.price !== null ? peachies(t.price) : t.itemId in B.crafting.recipes ? "made at your workbench" : "can't be made yet");
@@ -183,30 +192,30 @@ export const BOOKS: readonly Book[] = [
   {
     id: "tools",
     title: "Tools",
-    about: "All ten tiers of all six tools",
+    about: "All ten tiers of all six tools, and armor",
     icon: itemIcon("diamond-pickaxe"),
     sections: [
-      { lines: [`A Wooden tool adds ${B.skills.toolBonus}% to your chances, and each tier above it ${B.skills.toolBonusPerTier}% more. A Sword never misses: a better one hits harder. Shops give the Wooden ones and sell Iron ones. The rest you make at your workbench. Own as many as you like, and pick which one to use.`,
+      { lines: [`Each tier above Wooden adds ${B.skills.toolBonusPerTier}% to your chances. A better Sword hits harder and more often. Shops give the Wooden ones and sell Iron ones. The rest you make at your workbench. Own as many as you like, and pick which one to use.`,
         `Tools wear out. A new Wooden one lasts ${B.skills.toolDurability.wooden} uses, up to ${B.skills.toolDurability.necronium} for a Necronium one. Every try takes one use, whether or not it works. After the last one it breaks and is gone.`,
         "Watering, harvesting, milking and sending dogs take one use for each crop, animal or dog.",
         "A Wooden one is free whenever you have none of that tool."] },
       ...TOOL_KINDS.map((kind) => ({
         title: TOOL_NAME[kind],
-        lines: [`From ${SHOP[TOOL_SHOP[kind]]}.`, ...toolsOf(kind).map((t) => `${tierWord(t.tier)} (${priceOf(t)}): ${toolLine(t)}`)],
+        lines: [TOOL_SHOP[kind] ? `From ${SHOP[TOOL_SHOP[kind]!]}.` : "Only made at your workbench. Wearing some takes damage off every hit. Each hit you take uses it once; a miss doesn't.", ...toolsOf(kind).map((t) => `${tierWord(t.tier)} (${priceOf(t)}): ${toolLine(t)}`)],
       })),
     ],
   },
   {
     id: "crafting",
     title: "The workbench",
-    about: "Making your own tools",
+    about: "Making your own tools and armor",
     icon: menuIcon("workbench"),
     sections: [
       {
         lines: [
           `Walter builds you a workbench for ${costText(B.crafting.workbenchCost)}. You only need one, and it never wears out. Find it under Your farm.`,
           `Pick a recipe there to turn wood, and stone or ingots, into a tool. Each craft also takes ${B.crafting.energy} energy, and it always works.`,
-          "A tool you make is just as good as one from a shop.",
+          "A tool you make is just as good as one from a shop. Armor is only made here, each kind from one material.",
         ],
       },
       { title: "Recipes", lines: Object.entries(B.crafting.recipes).map(([id, needs]) => `${itemName(id as ItemId)}: ${costText(needs)}`) },
@@ -283,12 +292,23 @@ export const BOOKS: readonly Book[] = [
         ],
       },
       {
+        title: "The monsters",
+        lines: [
+          `They get stronger as you go down: one more offense, defense and initiative every ${B.combat.monsters.rattlebones.offenseEvery} levels, and one more damage every ${B.combat.monsters.rattlebones.damageEvery}.`,
+          ...Object.entries(MONSTER_MOVES).map(([id, moves]) => `${ENEMY_NAMES[id as EnemyId]}: ${[...moves].reverse().map(moveText).join(", ")}.`),
+          "A strong move is ready when the monster rolls a one on its recharge die, and then it always uses it.",
+        ],
+      },
+      {
         title: "Fighting",
         lines: [
-          `Starting a fight is free, but you need a Sword. Each attack takes energy: ${B.combat.attackEnergy.wooden} with a Wooden one, down to ${B.combat.attackEnergy.necronium} with a Necronium one.`,
-          `A Wooden Sword hits for ${1 + B.combat.attackBonus.wooden} to ${B.combat.attackDie + B.combat.attackBonus.wooden}, a Necronium one for ${1 + B.combat.attackBonus.necronium} to ${B.combat.attackDie + B.combat.attackBonus.necronium}. A monster still standing hits back for 1 to ${B.combat.enemyHitDie}.`,
+          `Starting a fight takes ${B.delving.startEnergy} energy, and you need a Sword. Each attack takes more: ${B.combat.attackEnergy.wooden} with a Wooden one, down to ${B.combat.attackEnergy.necronium} with a Necronium one, hit or miss.`,
+          `First, you and the monster each roll a d${B.combat.initiativeDie}. You add your Combat level, it adds its initiative, and the higher goes first. On a tie, you do.`,
+          `Your chance to hit is ${B.combat.baseHit}%, plus your Combat level and your Sword's bonus, minus the monster's defense. Its chance is ${B.combat.baseHit}%, plus its offense, minus your Combat level. It's never under ${B.combat.lowestHit}% or over ${B.combat.highestHit}%.`,
+          `A Sword does 1 to ${B.combat.swordDie} damage, plus its bonus: ${B.combat.damageBonus.stone} for a Stone one, up to ${B.combat.damageBonus.necronium} for a Necronium one.`,
+          `Armor takes damage off every hit: ${B.combat.armor.wooden} for Wooden, up to ${B.combat.armor.necronium} for Necronium. A hit always does at least ${B.combat.leastDamage}. Make armor at your workbench.`,
           "Auto attacks for you until the fight ends, your energy runs out or your Sword breaks. It doesn't stop when your health is low, so it can lose.",
-          "Running away always works and costs nothing. The next monster starts fresh.",
+          "Running away always works and costs nothing. Going to another page is running away too. The next monster starts fresh. If you close the game, the fight waits for you.",
           `Win and you get a keepsake that Marnie buys for ${peachies(B.shops.buys.marnie.bone)}.`,
           `Lose and you're sent home to sleep, with ${B.combat.lostHealth} health and ${B.combat.lostEnergy} energy. You never lose Peachies or items.`,
         ],
@@ -305,7 +325,7 @@ export const BOOKS: readonly Book[] = [
         lines: [
           `Petunia sells this season's seeds for ${peachies(B.shops.seedPrice)}, and buys crops for ${peachies(B.shops.buys.petunia.strawberry)}.`,
           `Water a crop on ${B.farming.daysToRipen} different days and it's ripe the next morning. Missing a day doesn't hurt it.`,
-          `Watering costs ${B.farming.waterEnergy.wooden} energy a crop with a Wooden can, down to ${B.farming.waterEnergy.diamond} with a Diamond one or better. Planting is free. Harvesting needs a can too and costs ${B.farming.harvestEnergy} energy a crop.`,
+          `Watering costs ${B.farming.waterEnergy.wooden} energy a crop with a Wooden can, down to ${B.farming.waterEnergy.diamond} with a Diamond one or better. Planting costs ${B.farming.plantEnergy} a seed. Harvesting needs a can too and costs ${B.farming.harvestEnergy} energy a crop.`,
           "The season only decides what you can plant. What's in the ground keeps growing until you harvest it, even in Winter.",
         ],
       },
@@ -419,6 +439,7 @@ export const BOOKS: readonly Book[] = [
         lines: [
           `Each morning the News Board fills up to ${B.jobs.onBoard} jobs. Each is someone in town asking for ${B.jobs.quantity} Oak Wood, Trout or Stone.`,
           `A job pays ${B.jobs.bonusPercent}% more than a shop does: ${peachies(jobPrice(B.shops.buys.walter["oak-wood"]))} for wood, ${peachies(jobPrice(B.shops.buys.gill.trout))} for Trout and ${peachies(jobPrice(B.shops.buys.rocky.stone))} for Stone.`,
+          `Handing one over takes ${B.jobs.energy} energy.`,
           `A job stays up for ${B.jobs.lastsDays} days. Letting one go costs you nothing.`,
         ],
       },

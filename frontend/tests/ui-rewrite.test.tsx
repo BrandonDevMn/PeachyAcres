@@ -156,13 +156,13 @@ describe("SHELL-4: the footer", () => {
     expect(shortDate({ dayCount: 119, year: 1, month: "winturr", day: 30 })).toBe("Winter 30");
   });
 
-  it("in a battle only the stats show: no launcher button", async () => {
-    await atStart({ battle: BATTLE });
-    await userEvent.click(await screen.findByRole("button", { name: "Back to the battle" }));
+  it("COMBAT-6: a battle has the launcher button too, and no Back", async () => {
+    server({ battle: BATTLE });
+    render(<App />);
+    await screen.findByTestId("battle-fighters");
     expect(within(bar()).getByRole("heading", { name: "Acornwhistle Woods" })).toBeInTheDocument();
-    expect(within(footer()).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(footer()).getByRole("button", { name: "Open The Crossroads" })).toBeInTheDocument();
     expect(within(footer()).getByRole("meter", { name: "Energy" })).toBeInTheDocument();
-    expect(screen.queryByTestId("launcher")).not.toBeInTheDocument();
     expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
   });
 
@@ -173,7 +173,7 @@ describe("SHELL-4: the footer", () => {
     expect(classes).not.toContain("bg-cream");
     expect(within(footer()).getByTestId("stats-row").className).toContain("pointer-events-auto");
     expect(screen.getByRole("main").className).toContain("pb-[calc(max(0.5rem,env(safe-area-inset-bottom))+5.25rem)]");
-    // Solitaire, Hay There and battles stop above it.
+    // Solitaire and Hay There stop above it.
     for (const menu of [{ launcher: [], solidBar: true }, {}]) {
       rerender(<AppShell menu={{ name: "Somewhere", player: {}, ...menu }}>x</AppShell>);
       expect(footer().className).toContain("bg-cream");
@@ -458,13 +458,12 @@ describe("DS-13: dense rows", () => {
 });
 
 describe("ACT-1, ACT-2: action screens", () => {
-  it("the activity stage in the banner's place, then progress and actions", async () => {
+  it("the banner like every page's, then progress and actions", async () => {
     await atStart();
     await openPlace("Mining");
-    expect(screen.queryByTestId("location-banner")).not.toBeInTheDocument(); // SHELL-16
-    const stage = screen.getByTestId("activity-stage");
+    const stage = screen.getByTestId("location-banner");
     const button = screen.getByRole("button", { name: /Swing your pickaxe/ });
-    expect(within(stage).getByRole("img", { name: /Tunnel$/ })).toHaveAttribute("src", expect.stringMatching(/^\/scenes\/.*-tunnel-1\.png$/));
+    expect(stage.querySelector("img")).toHaveAttribute("src", "/farm/mining-banner.webp");
     const progress = screen.getByRole("progressbar", { name: "Mining skill progress" });
     const actions = screen.getByLabelText("Activity actions");
     // At the very top, above the page's name (SHELL-16).

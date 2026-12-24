@@ -48,7 +48,7 @@ async function toYou() {
 }
 
 describe("SKILL-7: the You page lists the skills", () => {
-  it("each with its picture, level, chance and XP", async () => {
+  it("each with its picture, level and XP, and no percentage", async () => {
     const skills = IDS.map(level1);
     skills[1] = { skill: "mining", level: 3, xp: 12, xpToNext: 30, chance: 52 };
     await atCrossroads({ skills });
@@ -63,7 +63,7 @@ describe("SKILL-7: the You page lists the skills", () => {
       "Combat · Level 1",
     ]);
     const mining = screen.getByTestId("skill-mining");
-    expect(mining).toHaveTextContent("52%");
+    expect(list).not.toHaveTextContent("%");
     expect(within(mining).getByRole("progressbar", { name: "Mining XP" })).toHaveAttribute("aria-valuetext", "12 of 30 XP");
     expect(mining).toHaveTextContent("12/30 XP");
     expect(mining.querySelector("img")?.getAttribute("src")).toBe("/icons/skill-mining.png");
@@ -97,13 +97,14 @@ describe("SKILL-8, SKILL-9: action screens and the level-up toast", () => {
     expect(screen.getByTestId("toast")).toHaveTextContent("Mining level 2!");
   });
 
-  it("without a level-up the find's toast shows as usual", async () => {
+  it("without a level-up there's no toast, only the message", async () => {
     await atCrossroads({ swing: { skill: "mining", level: 1, xp: 1, xpToNext: 10, chance: 60, leveledUp: false } });
     await openPlace("Mining");
     const button = screen.getByRole("button", { name: /Swing your pickaxe/ });
     await waitFor(() => expect(button).toBeEnabled());
     await userEvent.click(button);
-    expect(await screen.findByTestId("toast")).toHaveTextContent("Stone×1");
+    await waitFor(() => expect(screen.getByTestId("latest-find")).toHaveTextContent("You found Stone!"), { timeout: 3000 });
+    expect(screen.queryByTestId("toast")).not.toBeInTheDocument();
   });
 });
 

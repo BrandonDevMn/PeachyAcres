@@ -212,11 +212,15 @@ export const ALL_ICONS: readonly string[] = [
 /** Bigger pixel-art scenes (not 48 x 48), in /scenes/: the open places', then two frames for each closed seasonal one. */
 export const SCENES = [...[POND, TUNNEL, WOODLAND, DUNGEON].map((p) => `${p.id}-1` as const), ...[...PONDS, ...TUNNELS, ...WOODLANDS].flatMap((p) => [`${p.id}-1`, `${p.id}-2`] as const)];
 export type Scene = (typeof SCENES)[number];
-export const sceneSrc = (id: Scene) => `/scenes/${id}.png`;
 
 /** The You, Your farm and Miscellaneous pages' location banners (SHELL-16), written by scripts/make-banners.py. */
 export const FARM_BANNERS = {
-  battle: "/farm/mosslantern-depths-banner.webp", // docs/ux/battle.md
+  // The four activities, each with a farmer at it (ACT-1, DELVEUI-1); a battle has Delving's (BATTLEUI-1).
+  pond: "/farm/fishing-banner.webp",
+  tunnel: "/farm/mining-banner.webp",
+  woodland: "/farm/foraging-banner.webp",
+  delving: "/farm/delving-banner.webp",
+  battle: "/farm/delving-banner.webp",
   farm: "/farm/farm-profile-banner.webp",
   plots: "/farm/plots-banner.webp",
   barns: "/farm/barns-banner.webp",
@@ -260,8 +264,8 @@ export const GAME_PICTURES = { cardBack: "/games/card-back.png", hayThere: "/gam
 /** The launcher button's four tiles (SHELL-14), written by scripts/make-banners.py: bigger than an icon, to stay sharp. */
 export const FARM_MENU_PICTURE = "/farm/farm-menu.webp";
 
-/** Every picture the game loads up front (DS-6): the icons, the scenes and the location banners. */
-export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...SCENES.map(sceneSrc), ...Object.values(FARM_BANNERS), ...Object.values(TOWN_BANNERS), ...Object.values(GAME_PICTURES), FARM_MENU_PICTURE];
+/** Every picture the game loads up front (DS-6): the icons and the location banners. */
+export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...new Set(Object.values(FARM_BANNERS)), ...Object.values(TOWN_BANNERS), ...Object.values(GAME_PICTURES), FARM_MENU_PICTURE];
 
 export function iconSrc(name: IconName): string {
   return `/icons/${name}.png`;

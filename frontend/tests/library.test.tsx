@@ -61,17 +61,21 @@ describe("LIB-1, LIB-2: Shelf Help", () => {
 
 describe("LIB-3: the real numbers", () => {
   it("the ones worked out from dice", () => {
-    expect(text("gathering")).toContain("find something 65% of the time");
+    expect(text("gathering")).toContain("find something 55% of the time");
     for (const line of ["Coal: 50% of the time, from stage 05.", "Copper Ore: 33% of the time, from stage 11.", "Necronium Ore: 9% of the time, from stage 81.", "Honey: 50% of the time, from stage 11."]) expect(text("gathering")).toContain(line);
     expect(text("gathering")).toContain("10 energy with a Wooden tool, down to 1 with a Necronium one");
     expect(text("creamery")).toContain("Honey turns up when you forage, from stage 11.");
     expect(text("monsters")).toContain("6 health on level 01 and 1 more each level. Every 5th level holds a stronger one, with 2 times the health: 20 on level 05, 30 on 10.");
-    expect(text("monsters")).toContain("Each attack takes energy: 10 with a Wooden one, down to 1 with a Necronium one");
-    expect(text("monsters")).toContain("Wooden Sword hits for 2 to 5, a Necronium one for 11 to 14");
+    expect(text("monsters")).toContain("Starting a fight takes 1 energy, and you need a Sword. Each attack takes more: 10 with a Wooden one, down to 1 with a Necronium one");
+    expect(text("monsters")).toContain("Your chance to hit is 50%, plus your Combat level and your Sword's bonus, minus the monster's defense.");
+    expect(text("monsters")).toContain("A Sword does 1 to 6 damage, plus its bonus: 1 for a Stone one, up to 9 for a Necronium one.");
+    expect(text("monsters")).toContain("Armor takes damage off every hit: 1 for Wooden, up to 10 for Necronium.");
+    expect(text("monsters")).toContain("Sasquatch: Big Swat (1 to 4 damage), Mega Hug (1 to 8 damage, recharges on a d6).");
+    expect(text("tools")).toContain("Gold (made at your workbench): Blocks 5 damage a hit, lasts 300 uses");
     expect(text("casino")).toContain("You win 50% of the time");
     expect(text("farming")).toContain("5 energy a crop with a Wooden can, down to 1");
-    expect(text("tools")).toContain("Iron (1,000 Peachies): 7 energy a try, +20% chance");
-    expect(text("tools")).toContain("Iron (500 Peachies): +20% milk, eggs and dog finds");
+    expect(text("tools")).toContain("Iron (1,000 Peachies): 7 energy a try, +15% chance");
+    expect(text("tools")).toContain("Iron (500 Peachies): +15% milk, eggs and dog finds");
     expect(text("tools")).toContain("Copper (made at your workbench): 8 energy a try");
     expect(text("tools")).toContain("Diamond (can't be made yet): 5 energy a try");
     expect(text("blessings").match(/No blessing this month/g)).toHaveLength(5);
@@ -97,9 +101,9 @@ describe("LIB-4: every item", () => {
     expect(ITEM_ENTRIES.map((e) => e.id)).toEqual(ITEMS.map((i) => i.id));
     const lines = (id: string) => ITEM_ENTRIES.find((e) => e.id === id)!.lines;
     expect(lines("trout")).toEqual(["Fish. Caught at Lazy Lure Pond.", `Gill at Off the Hook pays ${balance.shops.buys.gill.trout} Peachies.`]);
-    expect(lines("iron-axe")).toEqual(["Tools. From Walter Wall, or made at your workbench.", "7 energy a try, +20% chance, lasts 250 uses.", "Costs 1,000 Peachies."]);
+    expect(lines("iron-axe")).toEqual(["Tools. From Walter Wall, or made at your workbench.", "7 energy a try, +15% chance, lasts 250 uses.", "Costs 1,000 Peachies."]);
     expect(lines("sword")).toContain("Free when you have none.");
-    expect(lines("gold-axe")).toEqual(["Tools. Made at your workbench.", "6 energy a try, +25% chance, lasts 300 uses."]); // TOWN-7
+    expect(lines("gold-axe")).toEqual(["Tools. Made at your workbench.", "6 energy a try, +20% chance, lasts 300 uses."]); // TOWN-7
     expect(lines("sand")).toEqual(["Stone and jewels. Found in Pebblepick Tunnel, from stage 15. No use for it yet."]);
     expect(lines("bloom-bass")[0]).toBe("Fish. Can't be caught for now. Gill Netter still buys them."); // GATHER-12
     expect(sellsFor("feed")).toBeNull();

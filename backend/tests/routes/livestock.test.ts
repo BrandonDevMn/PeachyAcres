@@ -11,7 +11,7 @@ import { type ToolKind, toolsOf } from "../../src/shared/tools";
 const better = (kind: ToolKind) => toolsOf(kind).filter((t) => t.price).map(({ itemId, price }) => ({ itemId, price }));
 
 let ranchers = 0;
-/** A month without the animal blessing (TIME-8), for the usual 41+ roll. */
+/** A month without the animal blessing (TIME-8), for the usual 46+ roll. */
 const NOVEMBER = Date.UTC(2026, 10, 20, 12);
 const appWith = (...dice: number[]) => createApp(() => NOW, picks(...(dice.length ? dice : [0])));
 
@@ -149,10 +149,10 @@ describe("ANIMAL-6, ANIMAL-7: the trough and sleeping", () => {
 });
 
 describe("ANIMAL-8: milking", () => {
-  it("a fed cow gives milk on 41 or more, 1 energy, once a day", async () => {
+  it("a fed cow gives milk on 46 or more, 1 energy, once a day", async () => {
     const { cookie, farmId } = await rancher({ items: { "milk-pail": 1 } });
     const cow = await cowIn(farmId, 1, 1, "Bessie", 3);
-    const res = await call(appWith(40), "POST", "/api/v1/me/cows/milkings", cookie, { cowId: cow });
+    const res = await call(appWith(45), "POST", "/api/v1/me/cows/milkings", cookie, { cowId: cow });
     expect(res.status).toBe(200);
     const body = await json(res);
     expect(body.milked).toEqual([{ cowId: cow, milk: true }]);
@@ -162,7 +162,7 @@ describe("ANIMAL-8: milking", () => {
       { itemId: "milk", quantity: 1 },
     ]);
     expect(body.barns[0].stalls[0]).toMatchObject({ milkedToday: true, fed: true });
-    expect((await json(await call(appWith(40), "POST", "/api/v1/me/cows/milkings", cookie, { cowId: cow }))).error).toEqual({
+    expect((await json(await call(appWith(45), "POST", "/api/v1/me/cows/milkings", cookie, { cowId: cow }))).error).toEqual({
       code: "already_milked",
       message: "Bessie was already milked today.",
     });
@@ -266,11 +266,11 @@ describe("ANIMAL-5: naming and moving", () => {
   });
 });
 
-describe("TIME-8: December: milk on 31 or more", () => {
-  it("the test clock is in December, so a d100 of 31 milks a fed cow", async () => {
+describe("TIME-8: December: milk on 36 or more", () => {
+  it("the test clock is in December, so a d100 of 36 milks a fed cow", async () => {
     const { cookie, farmId } = await rancher({ items: { "milk-pail": 1 } });
     const cow = await cowIn(farmId, 1, 1, "Bessie", 3);
-    const body = await json(await call(appWith(30), "POST", "/api/v1/me/cows/milkings", cookie, { cowId: cow }));
+    const body = await json(await call(appWith(35), "POST", "/api/v1/me/cows/milkings", cookie, { cowId: cow }));
     expect(body.milked).toEqual([{ cowId: cow, milk: true }]);
   });
 });

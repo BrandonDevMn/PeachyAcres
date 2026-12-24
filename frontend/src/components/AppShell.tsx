@@ -3,7 +3,7 @@ import { FARM_MENU_PICTURE, itemIcon, monthIcon, statIcon } from "../icons";
 import { MONTH_NAMES, spokenDate } from "../calendar";
 import type { GameDate, PlayerStats, Stat } from "@shared/types";
 import FarmMenu from "./FarmMenu";
-import { HeroBanner, HeroSlot } from "./Hero";
+import { HeroBanner } from "./Hero";
 
 // The game's frame, docs/ux/app-shell.md: a one-row top bar (Back on deep pages, the name), the
 // content, and a footer (Lv, energy, health, the launcher button, Peachies, the date). The launcher
@@ -33,14 +33,12 @@ export interface LauncherSection {
 export interface MenuBar {
   /** Where you are. */
   name: string;
-  /** SHELL-16: the picture that establishes this page as a place; none where the page has its own (ACT-1). */
+  /** SHELL-16: the picture that establishes this page as a place. */
   bannerSrc?: string;
   /** Empty for decorative artwork whose page title already supplies the meaning. */
   bannerAlt?: string;
   /** Scene art fills the banner; existing icon art is centred until that place has a scene. */
   bannerFit?: "cover" | "contain";
-  /** ACT-1: the page puts its own picture at the top (Hero.tsx). */
-  ownHero?: boolean;
   /** SHELL-4: the page stops above the bar, for games played low on the screen. */
   solidBar?: boolean;
   player: {
@@ -53,7 +51,7 @@ export interface MenuBar {
   gold?: number | null;
   /** SHELL-6: Back to the parent page, on deep pages only. */
   back?: { ariaLabel: string; onClick: () => void };
-  /** SHELL-4, SHELL-14: the launcher and its button (none in a battle). */
+  /** SHELL-4, SHELL-14: the launcher and its button. */
   launcher?: LauncherSection[];
   /** SHELL-18: the ids of the last places opened, newest first. */
   recent?: readonly string[];
@@ -115,11 +113,10 @@ export default function AppShell({
   const stripRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
   const behindRef = useRef<HTMLDivElement>(null);
-  const [heroSlot, setHeroSlot] = useState<HTMLElement | null>(null);
   // SHELL-20: the title has scrolled away, so the small one shows.
   const [titleGone, setTitleGone] = useState(false);
   /** SHELL-16: a picture fills the top of the page, behind the clock. */
-  const hero = !!menu && (!!menu.ownHero || (!!menu.bannerSrc && menu.bannerFit === "cover"));
+  const hero = !!menu?.bannerSrc && menu.bannerFit === "cover";
 
   /** SHELL-16, SHELL-20: how much of the solid strip shows, and which title, for how far down the page is. */
   const settle = () => {
@@ -202,7 +199,7 @@ export default function AppShell({
       {hero && (
         <>
           <div ref={heroRef} className="-mx-3">
-            {menu.ownHero ? <div ref={setHeroSlot} /> : <HeroBanner src={menu.bannerSrc!} alt={menu.bannerAlt ?? menu.name} />}
+            <HeroBanner src={menu.bannerSrc!} alt={menu.bannerAlt ?? menu.name} />
           </div>
         </>
       )}
@@ -253,7 +250,7 @@ export default function AppShell({
             className={`relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-3 ${hero ? "pt-0" : ""} ${!menu ? "pb-[calc(env(safe-area-inset-bottom)+1rem)]" : solidBar ? "pb-6" : clearOfBar}`}
           >
             {pageHeader}
-            <HeroSlot.Provider value={menu?.ownHero ? heroSlot : undefined}>{children}</HeroSlot.Provider>
+            {children}
           </main>
           {menu && (
             // SHELL-20: where you are, once the page's own title has scrolled away.

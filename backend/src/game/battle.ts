@@ -3,6 +3,7 @@ import type { Food } from "../shared/food";
 import type { ItemId } from "../shared/items";
 import type { BattleEvent, BattleStatus, EnemyId } from "../shared/types";
 import { balance } from "../shared/balance";
+import { MONSTER_MOVES, type MoveId, hitChance, monsterStats } from "../shared/combat";
 
 const C = balance.combat;
 
@@ -15,10 +16,49 @@ export const ENEMIES = {
   sasquatch: { name: "Sasquatch", drop: "tuft-of-fur" },
 } as const satisfies Record<EnemyId, { name: string; drop: ItemId }>;
 
-/** Your attack: a d4 plus the Sword's bonus (COMBAT-11): 2 to 5 with a Wooden one. */
-export const attackDamage = (r: RandomInt, bonus: number = C.attackBonus.wooden): number => r(C.attackDie) + 1 + bonus;
-/** The enemy's hit back: a d2, 1 or 2. */
-export const enemyHit = (r: RandomInt): number => r(C.enemyHitDie) + 1;
+/** A weapon or a move (COMBAT-13, COMBAT-14). */
+export interface Weapon {
+  damageDie: number;
+  damageBonus: number;
+  attackBonus: number;
+}
+
+/** COMBAT-13, COMBAT-14: one attack, by anyone on anyone: the damage it does, or null for a miss (then no damage is rolled). */
+export function strike(r: RandomInt, attacker: { skill: number; weapon: Weapon }, target: { defense: number; armor: number }): number | null {
+  const { weapon } = attacker;
+  if (r(100) + 1 > hitChance(attacker.skill, weapon.attackBonus, target.defense)) return null;
+  return Math.max(C.leastDamage, r(weapon.damageDie) + 1 + weapon.damageBonus - target.armor);
+}
+
+/** The player in a fight: their Combat level, and what the Sword and armor in use give. */
+export interface Fighter {
+  skill: number;
+  /** None in use: no Attack is asked for. */
+  sword: { attackBonus: number; damageBonus: number } | null;
+  armor: number;
+}
+
+/** COMBAT-18: the first move that's ready, rolling the recharge die of each on the way. */
+export function pickMove(r: RandomInt, enemy: EnemyId): MoveId {
+  const moves = MONSTER_MOVES[enemy];
+  return moves.find((id) => C.moves[id].rechargeDie === 0 || r(C.moves[id].rechargeDie) === 0) ?? moves.at(-1)!;
+}
+
+/** The monster's turn: its attack on you. */
+export function monsterTurn(r: RandomInt, enemy: EnemyId, level: number, you: Fighter): Extract<BattleEvent, { type: "enemy_hit" | "enemy_miss" }> {
+  const stats = monsterStats(enemy, level);
+  const move = pickMove(r, enemy);
+  const m = C.moves[move];
+  const amount = strike(r, { skill: stats.offense, weapon: { ...m, damageBonus: m.damageBonus + stats.damageBonus } }, { defense: you.skill, armor: you.armor });
+  return amount === null ? { type: "enemy_miss", move } : { type: "enemy_hit", amount, move };
+}
+
+/** COMBAT-15: who goes first; you on a tie. */
+export function rollInitiative(r: RandomInt, skill: number, enemy: EnemyId, level: number): Extract<BattleEvent, { type: "initiative" }> {
+  const you = r(C.initiativeDie) + 1 + skill;
+  const theirs = r(C.initiativeDie) + 1 + monsterStats(enemy, level).initiative;
+  return { type: "initiative", you, enemy: theirs, first: you >= theirs ? "you" : "enemy" };
+}
 
 export interface TurnResult {
   enemyHp: number;
@@ -28,39 +68,45 @@ export interface TurnResult {
   events: BattleEvent[];
 }
 
+/** What the monster's attack leaves of you, after what already happened this turn. */
+function hitBack(r: RandomInt, enemy: EnemyId, level: number, you: Fighter, enemyHp: number, health: number, events: BattleEvent[]): TurnResult {
+  const back = monsterTurn(r, enemy, level, you);
+  const left = Math.max(0, health - (back.type === "enemy_hit" ? back.amount : 0));
+  if (left > 0) return { enemyHp, health: left, status: "active", events: [...events, back] };
+  return { enemyHp, health: C.lostHealth, status: "lost", events: [...events, back, { type: "lost" }] };
+}
+
+/** COMBAT-15: how a fight opens: the roll, and the monster's attack when it won it. */
+export function openFight(state: { enemy: EnemyId; enemyHp: number; health: number; level: number }, you: Fighter, r: RandomInt): TurnResult {
+  const roll = rollInitiative(r, you.skill, state.enemy, state.level);
+  if (roll.first === "you") return { enemyHp: state.enemyHp, health: state.health, status: "active", events: [roll] };
+  return hitBack(r, state.enemy, state.level, you, state.enemyHp, state.health, [roll]);
+}
+
 /** One turn: attack, run, or eat (COMBAT-7; `gain` is what the food really adds). */
 export function resolveTurn(
-  state: { enemy: EnemyId; enemyHp: number; health: number },
+  state: { enemy: EnemyId; enemyHp: number; health: number; level: number },
   action: "attack" | "run" | { ate: ItemId; gain: Food },
   r: RandomInt,
-  /** What the Sword in use adds to an Attack. */
-  attackBonus?: number,
+  you: Fighter,
 ): TurnResult {
   const events: BattleEvent[] = [];
-  let enemyHp = state.enemyHp;
-  let healed = state.health;
-  if (typeof action === "object") {
-    healed += action.gain.health;
-    events.push({ type: "ate", itemId: action.ate, ...action.gain });
-  } else if (action === "attack") {
-    const damage = attackDamage(r, attackBonus);
-    enemyHp = Math.max(0, enemyHp - damage);
-    events.push({ type: "you_hit", amount: damage });
-    if (enemyHp === 0) {
-      events.push({ type: "won", drop: ENEMIES[state.enemy].drop });
-      return { enemyHp, health: state.health, status: "won", events };
-    }
-  } else {
+  let { enemyHp, health } = state;
+  if (action === "run") {
     // COMBAT-6: always, with no hit back.
-    events.push({ type: "escaped" });
-    return { enemyHp, health: state.health, status: "fled", events };
+    return { enemyHp, health, status: "fled", events: [{ type: "escaped" }] };
   }
-  const hit = enemyHit(r);
-  const health = Math.max(0, healed - hit);
-  events.push({ type: "enemy_hit", amount: hit });
-  if (health === 0) {
-    events.push({ type: "lost" });
-    return { enemyHp, health: C.lostHealth, status: "lost", events };
+  if (typeof action === "object") {
+    health += action.gain.health;
+    events.push({ type: "ate", itemId: action.ate, ...action.gain });
+  } else {
+    const damage = strike(r, { skill: you.skill, weapon: { damageDie: C.swordDie, damageBonus: you.sword?.damageBonus ?? 0, attackBonus: you.sword?.attackBonus ?? 0 } }, monsterStats(state.enemy, state.level));
+    if (damage === null) events.push({ type: "you_miss" });
+    else {
+      enemyHp = Math.max(0, enemyHp - damage);
+      events.push({ type: "you_hit", amount: damage });
+      if (enemyHp === 0) return { enemyHp, health, status: "won", events: [...events, { type: "won", drop: ENEMIES[state.enemy].drop }] };
+    }
   }
-  return { enemyHp, health, status: "active", events };
+  return hitBack(r, state.enemy, state.level, you, enemyHp, health, events);
 }

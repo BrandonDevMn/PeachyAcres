@@ -36,16 +36,16 @@ export const balance = {
   },
   /** docs/design/skills.md */
   skills: {
-    /** Success chance in percent before levels; each level adds 1 (level 1 is this + 1). The user's; 59 since 2026-12-22. */
-    baseChance: 59,
+    /** Success chance in percent before levels; each level adds 1 (level 1 is this + 1). The user's (2026-12-23). */
+    baseChance: 54,
     /** The chance never goes above this. */
     maxChance: 100,
     /** XP for every try the server accepts, success or not. */
     xpPerTry: 1,
     /** Going from level L to L + 1 takes L × this XP. */
     xpPerLevel: 10,
-    /** Points any tool but a Sword adds to its skill's chance, a Wooden one too. The user's (2026-12-23). */
-    toolBonus: 5,
+    /** Points a Wooden tool adds to its skill's chance (never a Sword or armor). The user's (2026-12-23). */
+    toolBonus: 0,
     /** Points it adds on top of that, for each tier above Wooden. */
     toolBonusPerTier: 5,
     /**
@@ -202,6 +202,16 @@ export const balance = {
       "necronium-watering-can": { "oak-wood": 1, "necronium-ingot": 4 },
       "necronium-sword": { "oak-wood": 1, "necronium-ingot": 2 },
       "necronium-milk-pail": { "oak-wood": 2, "necronium-ingot": 1 },
+      // Armor takes only its material (the user, 2026-12-23).
+      armor: { "oak-wood": 6 },
+      "stone-armor": { stone: 6 },
+      "copper-armor": { "copper-ingot": 6 },
+      "iron-armor": { "iron-ingot": 6 },
+      "gold-armor": { "gold-ingot": 6 },
+      "darksteel-armor": { "darksteel-ingot": 6 },
+      "mythreal-armor": { "mythreal-ingot": 6 },
+      "adamantine-armor": { "adamantine-ingot": 6 },
+      "necronium-armor": { "necronium-ingot": 6 },
     },
   },
   /** docs/design/kitchen.md. The user's (2026-12-22). */
@@ -330,6 +340,8 @@ export const balance = {
     lastsDays: 7,
     /** The most hearts with each townsperson. */
     maxHearts: 10,
+    /** Energy to deliver one. The user's, for now (2026-12-23). */
+    energy: 1,
     /** What each job adds. The user's (2026-12-23). */
     heartsPerJob: 0.25,
   },
@@ -348,6 +360,8 @@ export const balance = {
     daysToRipen: 10,
     /** Energy to water one slot, by the Watering can's tier. The new tiers from Claude's suggestion (2026-12-23). */
     waterEnergy: { wooden: 5, stone: 4, copper: 4, iron: 3, gold: 2, diamond: 1, darksteel: 1, mythreal: 1, adamantine: 1, necronium: 1 },
+    /** Energy to plant one seed. The user's, for now (2026-12-23). */
+    plantEnergy: 1,
     /** Energy to harvest one slot, with any Watering can. The user's (2026-12-22). */
     harvestEnergy: 1,
     /** Peachies for Plot 2; each plot after costs double the one before. Plot 1 is free. */
@@ -358,11 +372,39 @@ export const balance = {
   },
   /** docs/design/combat.md */
   combat: {
-    /** Your attack: a d(this) + the Sword tier's attackBonus, 1 more each tier (Claude's suggestion, approved 2026-12-23). */
-    attackDie: 4,
-    attackBonus: { wooden: 1, stone: 2, copper: 3, iron: 4, gold: 5, diamond: 6, darksteel: 7, mythreal: 8, adamantine: 9, necronium: 10 },
-    /** The enemy's hit back: a d(this). */
-    enemyHitDie: 2,
+    /** COMBAT-13: the chance to hit before skill, attack bonus and defense, and its limits. The user's (2026-12-23). */
+    baseHit: 50,
+    lowestHit: 1,
+    highestHit: 99,
+    /** COMBAT-14: the least a hit does, whatever the armor. */
+    leastDamage: 1,
+    /** COMBAT-15: each side rolls a d(this) for who goes first. */
+    initiativeDie: 20,
+    /** A Sword's damage die, any tier. */
+    swordDie: 6,
+    /** Added to the Sword's chance to hit, in points, and to its damage: separate numbers that match for now. */
+    attackBonus: { wooden: 0, stone: 1, copper: 2, iron: 3, gold: 4, diamond: 5, darksteel: 6, mythreal: 7, adamantine: 8, necronium: 9 },
+    damageBonus: { wooden: 0, stone: 1, copper: 2, iron: 3, gold: 4, diamond: 5, darksteel: 6, mythreal: 7, adamantine: 8, necronium: 9 },
+    /** COMBAT-16: what armor takes off every hit. */
+    armor: { wooden: 1, stone: 2, copper: 3, iron: 4, gold: 5, diamond: 6, darksteel: 7, mythreal: 8, adamantine: 9, necronium: 10 },
+    /**
+     * COMBAT-17: the monsters. Each stat is 1 for every this many levels; armor is a plain number.
+     * The user's, from Claude's suggestions (2026-12-23); all three the same for now.
+     */
+    monsters: {
+      rattlebones: { offenseEvery: 2, defenseEvery: 2, initiativeEvery: 2, damageEvery: 10, armor: 0 },
+      "pond-serpent": { offenseEvery: 2, defenseEvery: 2, initiativeEvery: 2, damageEvery: 10, armor: 0 },
+      sasquatch: { offenseEvery: 2, defenseEvery: 2, initiativeEvery: 2, damageEvery: 10, armor: 0 },
+    },
+    /** COMBAT-18: their moves work like weapons. A recharge die of 0 means it's always ready; else a 1 on it. */
+    moves: {
+      "bone-bonk": { damageDie: 4, damageBonus: 0, attackBonus: 0, rechargeDie: 0 },
+      "rib-rattler": { damageDie: 8, damageBonus: 0, attackBonus: 0, rechargeDie: 6 },
+      "tail-slap": { damageDie: 4, damageBonus: 0, attackBonus: 0, rechargeDie: 0 },
+      "tidal-chomp": { damageDie: 8, damageBonus: 0, attackBonus: 0, rechargeDie: 6 },
+      "big-swat": { damageDie: 4, damageBonus: 0, attackBonus: 0, rechargeDie: 0 },
+      "mega-hug": { damageDie: 8, damageBonus: 0, attackBonus: 0, rechargeDie: 6 },
+    },
     /** Energy an Attack takes, by the Sword's tier: the same as a gathering go. The user's (2026-12-23). */
     attackEnergy: { wooden: 10, stone: 9, copper: 8, iron: 7, gold: 6, diamond: 5, darksteel: 4, mythreal: 3, adamantine: 2, necronium: 1 },
     /** After losing: your health and energy. */
@@ -374,6 +416,8 @@ export const balance = {
     /** A monster's health: this, and healthPerLevel for each level: 6 at 01. */
     healthBase: 5,
     healthPerLevel: 1,
+    /** Energy to start a fight, on top of each Attack's. The user's, for now (2026-12-23). */
+    startEnergy: 1,
     /** Every one of these levels holds a stronger monster, with strongTimes the health. */
     strongEvery: 5,
     strongTimes: 2,

@@ -12,7 +12,7 @@ import { fakeKennels } from "./helpers/fakeKennels";
 // Covers docs/ux/todos.md (TODO).
 
 const tool = (itemId: string, usesLeft = 90, inUse = true) => ({ id: itemId, itemId, usesLeft, inUse }) as unknown as OwnedTool;
-const TOOLS = ["fishing-pole", "pickaxe", "axe", "watering-can", "milk-pail"].map((t) => tool(t));
+const TOOLS = ["fishing-pole", "pickaxe", "axe", "watering-can", "milk-pail", "sword"].map((t) => tool(t));
 const bag = (items: Record<string, number>) => Object.entries(items).map(([itemId, quantity]) => ({ itemId, quantity })) as InventoryItem[];
 const animal = (id: string, over = {}) => ({ id, name: id, fed: true, done: false, ...over });
 const building = (n: number, trough: number, ...slots: ReturnType<typeof animal>[]) => ({ n, trough, slots });
@@ -22,6 +22,7 @@ const PLACES: Farm["places"] = [
   { page: "pond", id: "fishing", name: "Lazy Lure Pond" },
   { page: "tunnel", id: "mining", name: "Pebblepick Tunnel" },
   { page: "woodland", id: "foraging", name: "Acornwhistle Woods" },
+  { page: "delving", id: "delving", name: "Mosslantern Depths" },
 ];
 const QUIET: Farm = {
   energy: 100, month: "sprong", items: [], tools: TOOLS, plots: plots(), barns: [], coops: [], dogs: fakeKennels([]),
@@ -40,7 +41,7 @@ const BUSY: Farm = {
 };
 const ids = (over: Partial<Farm>, from = QUIET) => todosFor({ ...from, ...over }).map((t) => t.id);
 const row = (id: string, over: Partial<Farm>, from = QUIET) => todosFor({ ...from, ...over }).find((t) => t.id === id);
-const GATHERS = ["pond", "tunnel", "woodland"];
+const GATHERS = ["pond", "tunnel", "woodland", "delving"];
 
 describe("TODO-2: low energy", () => {
   it("below 10 the only row is Sleep, whatever else there is; at 10 the list is back", () => {
@@ -58,8 +59,9 @@ describe("TODO-3, TODO-7: the rows and their order", () => {
     ]);
   });
 
-  it("nothing to do leaves fishing, mining and foraging", () => {
+  it("nothing to do leaves fishing, mining, foraging and delving", () => {
     expect(ids({})).toEqual(GATHERS);
+    expect(row("delving", {})).toMatchObject({ title: "Delve in Mosslantern Depths", detail: "10 energy an attack", go: "delving" });
     expect(row("pond", {})).toMatchObject({ title: "Fish at Lazy Lure Pond", detail: "10 energy a go", go: "pond" });
   });
 
@@ -104,9 +106,9 @@ describe("TODO-5: something's missing", () => {
 
 describe("TODO-6: a new farmer", () => {
   it("sees each free tool first; each goes once they have it", () => {
-    expect(ids({ tools: [] })).toEqual(["get-fishing-pole", "get-pickaxe", "get-axe", "get-watering-can", ...GATHERS]);
-    expect(todosFor({ ...QUIET, tools: [] }).slice(0, 4).map((t) => t.go)).toEqual(["gill", "rocky", "walter", "petunia"]);
-    expect(ids({ tools: [tool("stone-pickaxe"), tool("axe")] })).toEqual(["get-fishing-pole", "get-watering-can", ...GATHERS]);
+    expect(ids({ tools: [] })).toEqual(["get-fishing-pole", "get-pickaxe", "get-axe", "get-watering-can", "get-sword", ...GATHERS]);
+    expect(todosFor({ ...QUIET, tools: [] }).slice(0, 5).map((t) => t.go)).toEqual(["gill", "rocky", "walter", "petunia", "marnie"]);
+    expect(ids({ tools: [tool("stone-pickaxe"), tool("axe")] })).toEqual(["get-fishing-pole", "get-watering-can", "get-sword", ...GATHERS]);
   });
 
   it("with no Watering can its row stands in for Harvest and Water", () => {
@@ -177,7 +179,7 @@ describe("TODO-1, TODO-4: the page", () => {
   it("a row is a picture, words and one button; Go opens its page", async () => {
     const p = page(QUIET, {});
     const rows = within(screen.getByRole("list", { name: "Todos" })).getAllByRole("listitem");
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(4);
     expect(rows[1]!.querySelector("img")).toHaveAttribute("src", "/icons/menu-mining.png");
     expect(within(rows[1]!).getAllByRole("button")).toHaveLength(1);
     await press("Go: Mine in Pebblepick Tunnel");

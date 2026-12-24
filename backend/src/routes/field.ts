@@ -25,6 +25,7 @@ import type { RandomInt } from "../game/character";
 // same batch check a "mark": a random id this request wrote into the rows it changed.
 
 const HARVEST_ENERGY = balance.farming.harvestEnergy;
+const PLANT_ENERGY = balance.farming.plantEnergy;
 
 const MESSAGES = {
   out_of_season: "Nothing new can be planted in Winter.",
@@ -32,6 +33,7 @@ const MESSAGES = {
   no_watering_can: "You need a watering can. Petunia has one for you in Peachyville.",
   already_watered: "Already watered today.",
   too_tired: "Too tired to water.",
+  too_tired_to_plant: "Too tired to plant.",
   too_tired_to_harvest: "Too tired to harvest.",
   not_ripe: "Not ripe yet.",
   field_changed: "Your field just changed. Try again.",
@@ -135,18 +137,20 @@ export function fieldRoutes(randomInt: RandomInt) {
     if (refusal === "no_seed") return apiError(c, 409, refusal, noSeedMessage(crop!.seed));
     if (refusal === "out_of_season") return apiError(c, 409, refusal, outOfSeason(field.month));
     if (refusal) return apiError(c, 409, refusal, MESSAGES[refusal]);
+    if (field.character.energy < PLANT_ENERGY) return apiError(c, 409, "too_tired", MESSAGES.too_tired_to_plant);
 
     const mark = randomToken();
     const T = tableOf(field.plot);
     const planted = `select 1 from ${T} where farm_id = ?1 and slot = ?2 and plant_mark = ?3`;
     await c.env.DB.batch([
-      // Plant only if the slot is empty and there is a seed (both read before anything changes).
+      // Plant only if the slot is empty and there is a seed and the energy (all read before anything changes).
       c.env.DB.prepare(
         `insert into ${T} (farm_id, slot, crop, planted_day, watered_days, last_watered_day, plant_mark)
            select ?1, ?2, ?4, ?5, ?7, null, ?3
-           where exists (select 1 from inventory where farm_id = ?1 and item_id = ?6 and quantity >= 1)
+           where exists (select 1 from inventory where farm_id = ?1 and item_id = ?6 and quantity >= 1) and (select energy from characters where farm_id = ?1) >= ?8
          on conflict (farm_id, slot) do nothing`,
-      ).bind(farmId, slot, mark, crop!.id, field.today, crop!.seed, plantedWateredDays(c.get("realMonth"))),
+      ).bind(farmId, slot, mark, crop!.id, field.today, crop!.seed, plantedWateredDays(c.get("realMonth")), PLANT_ENERGY),
+      c.env.DB.prepare(`update characters set energy = energy - ?4 where farm_id = ?1 and exists (${planted})`).bind(farmId, slot, mark, PLANT_ENERGY),
       // Then use the seed, only if this request planted (the last seed's row is deleted).
       c.env.DB.prepare(`delete from inventory where farm_id = ?1 and item_id = ?4 and quantity = 1 and exists (${planted})`).bind(
         farmId,
@@ -161,11 +165,12 @@ export function fieldRoutes(randomInt: RandomInt) {
     const after = (await loadField(c, farmId, field.plot))!;
     if (after.rows.find((r) => r.slot === slot)?.plantMark !== mark) {
       // Something changed between the check and now: say what is true now.
+      if (after.character.energy < PLANT_ENERGY) return apiError(c, 409, "too_tired", MESSAGES.too_tired_to_plant);
       return (await hasItem(c, farmId, crop!.seed))
         ? apiError(c, 409, "slot_taken", MESSAGES.slot_taken)
         : apiError(c, 409, "no_seed", noSeedMessage(crop!.seed));
     }
-    const body: PlantingResponse = { slots: after.view, plot: field.plot, items: await backpack(c, farmId) };
+    const body: PlantingResponse = { slots: after.view, plot: field.plot, stats: toStats(after.character, c.get("realMonth")), items: await backpack(c, farmId) };
     return c.json(body);
   });
 
@@ -318,14 +323,17 @@ export function fieldRoutes(randomInt: RandomInt) {
       if (empty.length === 0) return apiError(c, 409, "slot_taken", MESSAGES.slot_taken);
       const seeds = (await backpack(c, farmId)).find((i) => i.itemId === crop.seed)?.quantity ?? 0;
       if (seeds === 0) return apiError(c, 409, "no_seed", noSeedMessage(crop.seed));
-      const chosen = empty.slice(0, seeds).map((t) => t.slot);
+      // FARM-10: as many as the seeds and energy cover.
+      const able = Math.floor(field.character.energy / PLANT_ENERGY);
+      if (able === 0) return apiError(c, 409, "too_tired", MESSAGES.too_tired_to_plant);
+      const chosen = empty.slice(0, Math.min(seeds, able)).map((t) => t.slot);
       count = chosen.length;
       const slots = JSON.stringify(chosen);
       statements = [
         DB.prepare(
-          `update characters set plots_mark = ?2 where farm_id = ?1 and day_count = ?4 and ${rows("1")} = 0
+          `update characters set plots_mark = ?2, energy = energy - ?7 where farm_id = ?1 and day_count = ?4 and energy >= ?7 and ${rows("1")} = 0
              and exists (select 1 from inventory where farm_id = ?1 and item_id = ?5 and quantity >= ?6)`,
-        ).bind(farmId, mark, slots, today, crop.seed, count),
+        ).bind(farmId, mark, slots, today, crop.seed, count, count * PLANT_ENERGY),
         ...both(
           (T) => `insert into ${T} (farm_id, slot, crop, planted_day, watered_days, last_watered_day, plant_mark)
                     select ?1, value, ?4, ?5, ?6, null, ?2 from json_each(?3) where ${T === "field_slots" ? "value <= 10" : "value > 10"} and ${claimed}`,

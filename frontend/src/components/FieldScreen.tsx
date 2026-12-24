@@ -85,6 +85,8 @@ export const waterCost = (tools: readonly OwnedTool[] | null): number => {
 };
 /** FARM-8. */
 export const HARVEST_ENERGY = balance.farming.harvestEnergy;
+/** FARM-5. */
+export const PLANT_ENERGY = balance.farming.plantEnergy;
 
 
 type Answer = { kind: "done"; slots: FieldSlot[]; items?: InventoryItem[]; toast?: Toast; say?: string } | { kind: "refused"; message: string };
@@ -235,6 +237,7 @@ export default function FieldScreen({
     run(async () => {
       const answer = await plantSlot(slot.slot, plot, crop.id);
       if (answer.kind === "refused") return answer;
+      onStats(answer.result.stats);
       const { seed } = crop;
       return { kind: "done", slots: answer.result.slots, items: answer.result.items, toast: { icon: itemIcon(seed), text: `−1 ${NAMES[seed]}` } };
     });
@@ -374,8 +377,8 @@ export default function FieldScreen({
                       month={month}
                       items={items}
                       busy={busy}
-                      line={(n) => `You have ${n}`}
-                      onPick={(crop) => void act(() => plant(openSlot, crop))()}
+                      line={(n) => `${PLANT_ENERGY} energy · You have ${n}`}
+                      onPick={(crop) => withEnergy(energy, PLANT_ENERGY, act(() => plant(openSlot, crop)))()}
                       onBuy={goTo("petunia")}
                     />
                   </>

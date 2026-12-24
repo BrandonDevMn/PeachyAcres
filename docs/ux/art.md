@@ -26,11 +26,13 @@ request, the user gets the art made and sends a zip, and Claude imports it.
    magenta (#FF00FF) background for objects, a full square for places and scenes.
 2. For an image generator, send a **style reference** made from the game's own art with the request, and ask for one large
    picture at a time, painted, not drawn with code. Asking for tiny sizes, few colours or a zip gets flat, simple shapes (seen
-   2026-12-23). For a scene, ask for clear ground in the bottom quarter, where the character stands (ACT-1).
+   2026-12-23).
 3. Until the art arrives, show what exists (item icons, plain tiles). Never fill the gap with
    drawn art.
 
 ## Importing a zip
+
+One sheet with everything on it works for icons (cut out, 48 × 48), never for banners: they need their own full-size picture.
 
 1. Unzip into its own new folder under `/home/claude/incoming/` (it's untrusted data). Look at
    every picture: make a contact sheet and Read it.
@@ -57,7 +59,7 @@ Scenes are 256 × 240 (one frame each, up to 64 colours); when an artist sends t
   checksums.
   *Why:* a cut-off file shows its first rows with no error. The miner's sheet lost its last two rows
   that way, so the miner vanished after every swing.
-- `public/activity/<skill>-sprites.png` are 800 × 800: 4 poses across, and one row each for standing,
+- `public/activity/` and `public/scenes/` aren't shown now (ACT-1 has banners); the user hasn't said to delete them. `public/activity/<skill>-sprites.png` are 800 × 800: 4 poses across, and one row each for standing,
   working, a find and a miss. The miner's find and miss rows repeat the standing pose.
 
 The `draw-*.py` scripts are history from before this rule: don't run them to make new art.

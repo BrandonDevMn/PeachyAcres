@@ -187,7 +187,13 @@ export interface Battle {
 
 export type BattleEvent =
   | { type: "you_hit"; amount: number }
-  | { type: "enemy_hit"; amount: number }
+  /** `move` is left out only in answers saved before there were moves. */
+  | { type: "enemy_hit"; amount: number; move?: import("./combat").MoveId }
+  /** COMBAT-13. */
+  | { type: "you_miss" }
+  | { type: "enemy_miss"; move: import("./combat").MoveId }
+  /** COMBAT-15: both totals; only a fight's first events have it. */
+  | { type: "initiative"; you: number; enemy: number; first: "you" | "enemy" }
   /** docs/design/combat.md COMBAT-7: what eating really added. */
   | { type: "ate"; itemId: import("./items").ItemId; health: number; energy: number }
   | { type: "escaped" }
@@ -204,8 +210,11 @@ export interface DelvingResponse {
 export interface DelveFightRequest {
   level?: number;
 }
-export interface DelveFightResponse {
+export interface DelveFightResponse extends ToolsAfter {
   battle: Battle;
+  /** COMBAT-15: the roll for who goes first, and the monster's attack when it won. */
+  events: BattleEvent[];
+  stats: PlayerStats;
 }
 
 export interface BattleResponse {
@@ -316,6 +325,8 @@ export interface PlotPurchaseResponse extends PlotsResponse {
 }
 
 export interface PlantingResponse extends FieldResponse {
+  /** FARM-5: planting costs energy. */
+  stats: PlayerStats;
   items: import("./items").InventoryItem[];
 }
 
@@ -420,6 +431,8 @@ export interface ToolsAfter {
   tools?: import("./tools").OwnedTool[];
   /** SKILL-12: the tool this broke, if it did. */
   broke?: import("./items").ItemId;
+  /** COMBAT-16: a second one, when a turn broke both the Sword and the armor. */
+  brokeToo?: import("./items").ItemId;
 }
 
 /** POST /api/v1/me/tools/picks: put this tool in use. A new one has no id of its own. */
@@ -1112,6 +1125,8 @@ export interface JobDeliveryRequest {
 }
 export interface JobDoneResponse extends JobsResponse {
   goldEarned: number;
+  /** NEWS-5: delivering costs energy. */
+  stats: PlayerStats;
   items: import("./items").InventoryItem[];
 }
 

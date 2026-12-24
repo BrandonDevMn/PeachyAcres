@@ -26,7 +26,7 @@ Peachies and hearts, and what changed in the game.
 - **NEWS-5** Finishing a job takes the items and pays what a shop pays for them
   (`balance.shops.buys`) plus `balance.jobs.bonusPercent`, to the nearest Peachy, and adds
   `balance.jobs.heartsPerJob` of a heart with that person, all in one write: two taps never
-  pay twice. It costs no energy and no time. Refusals: too few items, 409 `not_enough`; a job that's
+  pay twice. It costs `balance.jobs.energy` energy and no time. Refusals: too few items, 409 `not_enough`; too little energy, 409 `too_tired`; a job that's
   done or expired, 404. The button says how many you have when that's too few.
 
 ## Hearts

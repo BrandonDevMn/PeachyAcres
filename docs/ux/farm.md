@@ -56,7 +56,7 @@ actions when the page has them, the page's complete content, and an add or buy c
   check when watered; gold star and soft gold ring when ripe. In Winter, empty slots show frosted
   soil and a snowflake. Growing slots show “{watered}/{days}”.
 - **FARMUI-13** Tapping an individual slot keeps the existing action sheet:
-  - empty: “What do you want to plant?”, with every crop of the season, its seeds and how many you have; a
+  - empty: “What do you want to plant?”, with every crop of the season, its seeds, the energy and how many you have; a
     tap plants it, one with no seeds is off, and a link to Petunia shows; in Winter it says “Nothing new
     can be planted until Spring.” and links to fishing and mining;
   - growing: crop progress and Water, or “Watered today. Come back tomorrow.”;
@@ -64,7 +64,7 @@ actions when the page has them, the page's complete content, and an add or buy c
   The sheet closes after a successful action and the slot changes.
 - **FARMUI-14** “Plant all” targets empty, plantable slots across all owned plots. It asks
   “What do you want to plant?” as for one slot, each crop saying what it would do (“Plants 6 of 10 slots ·
-  You have 6”). A tap plants that one, as many slots as its seeds allow. It fills Plot 1 before Plot 2, and slots in
+  6 energy · You have 6”). A tap plants that one, as many slots as its seeds and energy allow. It fills Plot 1 before Plot 2, and slots in
   numeric order within each plot. It is disabled in Winter or when there are no seeds of the season or
   no empty slots. Its label counts the empty slots (“Plant all · 6 empty slots”). The choice starts it (FARMUI-5).
 - **FARMUI-15** “Water all” targets every crop that needs water across all owned plots. With

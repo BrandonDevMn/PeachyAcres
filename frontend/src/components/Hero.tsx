@@ -1,17 +1,4 @@
-import { type ReactNode, createContext, useContext } from "react";
-import { createPortal } from "react-dom";
-
 // SHELL-16: the picture that fills the top of a page, up behind the clock.
-
-/** Where a page's own picture goes (an activity stage, ACT-1): undefined outside the game's frame, null until it's drawn. */
-export const HeroSlot = createContext<HTMLElement | null | undefined>(undefined);
-
-/** Puts a page's own picture at the very top, above its title. On its own (tests) it stays where it is. */
-export function Hero({ children }: { children: ReactNode }) {
-  const slot = useContext(HeroSlot);
-  if (slot === undefined) return <>{children}</>;
-  return slot && createPortal(children, slot);
-}
 
 /**
  * A location banner: the whole picture, always below the status bar and the Dynamic Island, with its own colours carried

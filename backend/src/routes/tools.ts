@@ -3,14 +3,14 @@ import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
 import { apiError } from "../http/errors";
 import type { ItemId } from "../shared/items";
-import { type OwnedTool, type Tool, type ToolKind, type ToolPick, type WornTool, ofKind, ownedTools, pickOne, toolInfo, toolsOf } from "../shared/tools";
+import { TOOL_KINDS, type OwnedTool, type Tool, type ToolKind, type ToolPick, type WornTool, ofKind, ownedTools, pickOne, toolInfo, toolsOf } from "../shared/tools";
 import type { ErrorCode, ToolsAfter } from "../shared/types";
 
 // Tools in use and their wear, docs/design/skills.md (SKILL-11 to SKILL-14). The inventory holds how
 // many of each tier there are; `tools` holds the ones that have been used, and `tool_picks` which one
 // is in use. A tool gets its own row the first time it is used.
 
-const TOOL_IDS = JSON.stringify([...toolsOf("fishing-pole"), ...toolsOf("pickaxe"), ...toolsOf("axe"), ...toolsOf("watering-can"), ...toolsOf("sword"), ...toolsOf("milk-pail")].map((t) => t.itemId));
+const TOOL_IDS = JSON.stringify(TOOL_KINDS.flatMap((kind) => toolsOf(kind).map((t) => t.itemId)));
 
 /** Every tool a farm owns. */
 export async function toolsNow(c: Context<AuthEnv>, farmId: string): Promise<OwnedTool[]> {
@@ -91,9 +91,10 @@ export function breakIfSpent(c: Context<AuthEnv>, farmId: string, held: HeldTool
 }
 
 /** What an action's answer says about the tools after it, and the one it broke. */
-export async function toolsAfter(c: Context<AuthEnv>, farmId: string, held?: HeldTool | null): Promise<ToolsAfter> {
+export async function toolsAfter(c: Context<AuthEnv>, farmId: string, ...held: (HeldTool | null | undefined)[]): Promise<ToolsAfter> {
   const tools = await toolsNow(c, farmId);
-  return { tools, ...(held && !tools.some((t) => t.id === held.id) ? { broke: held.itemId } : {}) };
+  const [broke, brokeToo] = held.filter((h) => h && !tools.some((t) => t.id === h.id)).map((h) => h!.itemId);
+  return { tools, ...(broke ? { broke } : {}), ...(brokeToo ? { brokeToo } : {}) };
 }
 
 /** SKILL-13: a tool just added is put in use when it's the only kind they have (`n` of it came). */

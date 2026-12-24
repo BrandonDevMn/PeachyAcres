@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-23 (after change 127). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-23 (after change 131). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -128,19 +128,29 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   and Auto (BATTLEUI-1, BATTLEUI-2, BATTLEUI-7); Handle all on Todos (TODO-8). No API or migration change. The leftover magenta
   under Rattlebones' and Sasquatch's feet is gone. The user chose both changes to the chance, knowing a Gold Pickaxe now
   finds something 56% of the time at stage 81 with Mining level 12.
+- Changes 128 to 131 shipped together: banners with a farmer for the four activities, the tool swinging in the button and one message a go in
+  place of the toast (ACT-1, ACT-4); combat like D&D 5e (COMBAT-13 to COMBAT-18: initiative, a roll to hit, damage less armor, monster moves) and
+  armor (CRAFT-3); leaving a battle is running away (COMBAT-6); 1 energy to plant, start a delve and deliver a job, for now; Delve and a free Sword on
+  Todos. The user also lowered every tool's bonus by 5 and the starting chance to 55%, and took the percentages off Profile. No migration. By simulation (40,000 fights each)
+  a Wooden Sword and armor win 93% at level 01, 38% at 05 and 3% at 10; Copper 74% at 10; Necronium 92% at 50.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
 
+- **From changes 128 to 131**: screenshots of Fishing after a find and after a miss, Mining with several finds, Delving, a battle some turns in (do the four
+  buttons fit, with the chance on Attack?), and the workbench's armor. Ask how the energy for a fight feels (one hard fight can take most of a day), and
+  finding things 10 points less often for a new farmer.
+- **Can Claude delete the pictures nothing shows now?** `public/scenes/`, `public/activity/`.
+
 - **From changes 125 to 127** (2026-12-23): screenshots of a battle some turns in (do the four buttons and "Rattlebones Lvl 10" fit?)
   and of Todos with Handle all. On the phone only: Auto's pace in a battle, and the turning arrows while Handle all works.
 - **From changes 121 to 124** (2026-12-23): screenshots of the smelter pop-up scrolled to its end, a quarter heart, the pond, and a
   delving fight at level 05. Ask how the attacks' energy and the climb feel: by simulation a Wooden Sword is stopped at about 10
   and a Necronium one at about 50.
-- **Ideas offered** (2026-12-23): a Todos row for delving; an entry
-  on the News Board's Updates for changes 105 to 124 (NEWS-9); deleting the seasonal places' unused pictures.
+- **Ideas offered** (2026-12-23): an entry
+  on the News Board's Updates for changes 105 to 131 (NEWS-9); deleting the seasonal places' unused pictures.
 - **From changes 118 to 120** (2026-12-23): screenshots of the pop-up with food and without, the tunnel's chance card (eleven
   finds), the Workbench's list (48 recipes: is it too long to scroll?) and the smelter pop-up (eight recipes). Ask how 10 energy
   a go with Wooden tools and the climb to each new ore feel.

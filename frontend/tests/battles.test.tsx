@@ -75,7 +75,7 @@ describe("BATTLEUI-1, BATTLEUI-2: the layout", () => {
     expect(buttons.map((b) => b.textContent!.trim())).toEqual(["Attack", "Auto", "Item", "Run"]);
     for (const b of buttons) {
       expect(b.className).toContain("min-h-11");
-      expect(b.className).toContain("h-16");
+      expect(b.className).toContain("h-[4.5rem]");
       expect(history.compareDocumentPosition(b)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     }
   });
@@ -84,7 +84,11 @@ describe("BATTLEUI-1, BATTLEUI-2: the layout", () => {
     expect(
       [
         { type: "you_hit", amount: 4 },
-        { type: "enemy_hit", amount: 2 },
+        { type: "enemy_hit", amount: 2, move: "bone-bonk" },
+        { type: "you_miss" },
+        { type: "enemy_miss", move: "rib-rattler" },
+        { type: "initiative", you: 14, enemy: 9, first: "you" },
+        { type: "initiative", you: 4, enemy: 9, first: "enemy" },
         { type: "escaped" },
         { type: "no_escape" },
         { type: "won", drop: "bone" },
@@ -92,16 +96,18 @@ describe("BATTLEUI-1, BATTLEUI-2: the layout", () => {
       ].map((e) => eventText(e as Parameters<typeof eventText>[0], "rattlebones", "Iron Sword")),
     ).toEqual([
       "You swung your Iron Sword at Rattlebones! It hit, dealing 4 damage.",
-      "Rattlebones swung its sword at you! It hit, dealing 2 damage.",
+      "Rattlebones used Bone Bonk! It hit, dealing 2 damage.",
+      "You swung your Iron Sword at Rattlebones! It missed.",
+      "Rattlebones used Rib Rattler! It missed.",
+      "You rolled 14, Rattlebones rolled 9. You go first!",
+      "You rolled 4, Rattlebones rolled 9. Rattlebones goes first!",
       "You got away!",
       "You couldn't get away!",
       "You won! You found a Bone.",
       "You're worn out... You head home to rest.",
     ]);
-    expect([eventText({ type: "enemy_hit", amount: 1 }, "pond-serpent"), eventText({ type: "enemy_hit", amount: 1 }, "sasquatch")]).toEqual([
-      "Pond Serpent lashed its tail at you! It hit, dealing 1 damage.",
-      "Sasquatch swung a big fist at you! It hit, dealing 1 damage.",
-    ]);
+    // An answer saved before there were moves.
+    expect(eventText({ type: "enemy_hit", amount: 1 }, "sasquatch")).toBe("Sasquatch attacked! It hit, dealing 1 damage.");
   });
 
   it("the whole fight stays in the box, the newest on top; VoiceOver hears only the last turn, in order", async () => {
@@ -110,11 +116,29 @@ describe("BATTLEUI-1, BATTLEUI-2: the layout", () => {
     screenFor();
     for (const amount of [3, 2]) {
       await userEvent.click(screen.getByRole("button", { name: /^Attack/ }));
-      await waitFor(() => expect(screen.getByTestId("battle-message")).toHaveTextContent(`You swung your Sword at Sasquatch! It hit, dealing ${amount} damage. Sasquatch swung a big fist at you! It hit, dealing 1 damage.`));
+      await waitFor(() => expect(screen.getByTestId("battle-message")).toHaveTextContent(`You swung your Sword at Sasquatch! It hit, dealing ${amount} damage. Sasquatch attacked! It hit, dealing 1 damage.`));
     }
     const lines = [...screen.getByTestId("battle-history").querySelectorAll("p")].map((p) => p.textContent);
-    const fist = "Sasquatch swung a big fist at you! It hit, dealing 1 damage.";
+    const fist = "Sasquatch attacked! It hit, dealing 1 damage.";
     expect(lines).toEqual([fist, "You swung your Sword at Sasquatch! It hit, dealing 2 damage.", fist, "You swung your Sword at Sasquatch! It hit, dealing 3 damage.", "Sasquatch blocks your way!"]);
+  });
+});
+
+describe("COMBAT-13, COMBAT-15, COMBAT-16: what the page shows", () => {
+  it("how the fight began, the chance on Attack, and the armor worn", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [{ itemId: "stone-sword", quantity: 1 }, { itemId: "stone-armor", quantity: 1 }] })));
+    screenFor({ ...SASQUATCH, level: 10 }, { combat: 5, opening: [{ type: "initiative", you: 7, enemy: 19, first: "enemy" }, { type: "enemy_hit", amount: 2, move: "mega-hug" }] });
+    expect(screen.getByTestId("battle-message")).toHaveTextContent("Sasquatch blocks your way! You rolled 7, Sasquatch rolled 19. Sasquatch goes first! Sasquatch used Mega Hug! It hit, dealing 2 damage.");
+    // 50 + Combat level 5 + the Sword's 1 - its defense of 5.
+    expect(await screen.findByRole("button", { name: "Attack 9 energy 51% to hit" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /Stone Armor/ })).toHaveTextContent("Blocks 2 · 150 of 150 uses left");
+  });
+
+  it("no armor says where to get some", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [{ itemId: "sword", quantity: 1 }] })));
+    screenFor();
+    await userEvent.click(await screen.findByRole("button", { name: /No armor/ }));
+    expect(screen.getByRole("dialog", { name: "Your armor" })).toHaveTextContent("You have no armor. Make some at your workbench.");
   });
 });
 
@@ -126,7 +150,7 @@ describe("BATTLEUI-4, COMBAT-4, COMBAT-7: turns", () => {
     ]);
     const props = screenFor();
     await userEvent.click(screen.getByRole("button", { name: /^Attack/ }));
-    await waitFor(() => expect(screen.getByTestId("battle-message")).toHaveTextContent("It hit, dealing 4 damage. Sasquatch swung a big fist at you! It hit, dealing 2 damage."));
+    await waitFor(() => expect(screen.getByTestId("battle-message")).toHaveTextContent("It hit, dealing 4 damage. Sasquatch attacked! It hit, dealing 2 damage."));
     expect(sent[0]).toMatchObject({ battleId: "b1", turn: 0, action: "attack" });
     expect(props.onStats).toHaveBeenCalledWith(stats(8));
     expect(screen.getByRole("meter", { name: "Sasquatch's health" })).toHaveTextContent("2/6");
@@ -166,7 +190,7 @@ describe("BATTLEUI-4, COMBAT-4, COMBAT-7: turns", () => {
     for (const name of [/^Attack/, "Item", "Run"]) expect(screen.getByRole("button", { name })).toBeDisabled();
     await act(async () => release());
     await waitFor(() => expect(screen.getByRole("button", { name: /^Attack/ })).toBeEnabled());
-    expect(screen.getByTestId("battle-message")).toHaveTextContent("You couldn't get away! Sasquatch swung a big fist at you! It hit, dealing 1 damage.");
+    expect(screen.getByTestId("battle-message")).toHaveTextContent("You couldn't get away! Sasquatch attacked! It hit, dealing 1 damage.");
   });
 
   it("the item sheet: no food says so, Cancel costs no turn", async () => {
@@ -203,7 +227,7 @@ describe("BATTLEUI-4, COMBAT-4, COMBAT-7: turns", () => {
     };
     await waitFor(() => expect(fetch).toHaveBeenCalled());
     await eat(2);
-    expect(screen.getByTestId("battle-message")).toHaveTextContent("You ate Scrambled Eggs: +3 health! Sasquatch swung a big fist at you! It hit, dealing 2 damage.");
+    expect(screen.getByTestId("battle-message")).toHaveTextContent("You ate Scrambled Eggs: +3 health! Sasquatch attacked! It hit, dealing 2 damage.");
     await eat(1);
     await waitFor(() => expect(screen.getByTestId("battle-message")).toHaveTextContent("You're full."));
     await userEvent.click(screen.getByRole("button", { name: "Run" }));
@@ -316,7 +340,7 @@ describe("COMBAT-3, COMBAT-10: in the game", () => {
         throw new Error(`unexpected ${url}`);
       }),
     );
-    return { turns: () => turns };
+    return { turns: () => turns, begin: () => void (active = SASQUATCH) };
   }
 
   it("a forage that starts a battle opens it without tabs; Continue goes back to the woodland", async () => {
@@ -337,22 +361,43 @@ describe("COMBAT-3, COMBAT-10: in the game", () => {
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Acornwhistle Woods" })).toBeInTheDocument();
   });
 
-  it("a reload resumes the battle: every page leads back to it, the Bag still works", async () => {
+  it("COMBAT-6: a reload opens on the battle; Continue after it goes back to the place", async () => {
     reduceMotion(true);
     game({ battle: { ...SASQUATCH, enemy: "rattlebones", placeId: "pebblepick-tunnel" } });
     render(<App />);
-    await screen.findByRole("heading", { name: "Todos" });
-    const banner = await screen.findByTestId("battle-banner");
-    expect(banner).toHaveTextContent("You're in a battle with Rattlebones!");
-    await openPlace("Bag");
-    expect(screen.getByTestId("battle-banner")).toBeInTheDocument();
-    expect(await screen.findByRole("list", { name: "Your items" })).toBeInTheDocument();
-    await userEvent.click(within(screen.getByTestId("battle-banner")).getByRole("button", { name: "Back to the battle" }));
-    expect(screen.getByRole("img", { name: "Rattlebones" })).toBeInTheDocument();
+    expect(await screen.findByTestId("battle-fighters")).toBeInTheDocument();
+    expect(screen.queryByTestId("battle-banner")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Run" }));
     await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Pebblepick Tunnel" })).toBeInTheDocument();
+  });
+
+  it("COMBAT-6, SHELL-4: going to another page runs away; opening The Crossroads alone doesn't", async () => {
+    reduceMotion(true);
+    const server = game({ battle: SASQUATCH });
+    render(<App />);
+    await screen.findByTestId("battle-fighters");
+    await userEvent.click(screen.getByRole("button", { name: "Open The Crossroads" }));
+    await userEvent.keyboard("{Escape}");
+    expect(screen.getByTestId("battle-fighters")).toBeInTheDocument();
+    expect(server.turns()).toBe(0);
+    await openPlace("Bag");
+    expect(await screen.findByText("You got away!")).toBeInTheDocument();
+    expect(server.turns()).toBe(1);
+    expect(screen.queryByTestId("battle-fighters")).not.toBeInTheDocument();
     expect(screen.queryByTestId("battle-banner")).not.toBeInTheDocument();
+  });
+
+  it("COMBAT-6: leaving once the fight is over runs from nothing", async () => {
+    reduceMotion(true);
+    const server = game({ battle: SASQUATCH });
+    render(<App />);
+    await userEvent.click(await screen.findByRole("button", { name: "Run" }));
+    await screen.findByRole("button", { name: "Continue" });
+    await openPlace("Bag");
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    expect(server.turns()).toBe(1);
+    expect(screen.queryByTestId("toast")).not.toBeInTheDocument();
   });
 
   it("COMBAT-10: losing sends you to the Sleep page", async () => {
@@ -372,34 +417,25 @@ describe("COMBAT-3, COMBAT-10: in the game", () => {
       throw new Error(`unexpected ${u}`);
     });
     render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: "Back to the battle" }));
-    await userEvent.click(screen.getByRole("button", { name: /^Attack/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Attack/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Sleep" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Ready for tomorrow?" })).toBeInTheDocument();
     expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("0/100");
   });
 
-  it("sleeping during a battle is refused and leads back to it, not offline", async () => {
+  it("COMBAT-3: one begun on another device: sleeping is refused and leads to it, not offline", async () => {
     reduceMotion(true);
-    game({ battle: SASQUATCH });
+    const elsewhere = game();
     render(<App />);
-    await screen.findByTestId("battle-banner");
+    await screen.findByRole("heading", { name: "Todos" });
+    elsewhere.begin();
     await openPlace("Sleep");
     await userEvent.click(screen.getByRole("button", { name: "Sleep" }));
-    await waitFor(() => expect(screen.queryByTestId("night")).not.toBeInTheDocument());
+    expect(await screen.findByTestId("battle-banner", {}, { timeout: 4000 })).toHaveTextContent("You're in a battle with Sasquatch!");
     expect(screen.queryByText("Can't reach the farm")).not.toBeInTheDocument();
-    expect(screen.getByTestId("battle-banner")).toBeInTheDocument();
-  });
-
-  it("No battle right now, if the battle page has none", async () => {
-    reduceMotion(true);
-    game({ battle: SASQUATCH });
-    render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: "Back to the battle" }));
-    await userEvent.click(screen.getByRole("button", { name: "Run" }));
-    await screen.findByRole("button", { name: "Continue" });
-    expect(screen.queryByText("No battle right now.")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Back to the battle" }));
+    expect(screen.getByTestId("battle-fighters")).toBeInTheDocument();
   });
 });
 

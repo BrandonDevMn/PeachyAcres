@@ -61,7 +61,7 @@ describe("CRAFT-3, CRAFT-4, CRAFT-5: the recipes", () => {
     const res = await call(app, "POST", CRAFTS, cookie, { itemId });
     expect(res.status).toBe(200);
     const body = await json(res);
-    expect(await bag(farmId)).toEqual({ "oak-wood": 10 - needs["oak-wood"], [itemId]: 1 });
+    expect(await bag(farmId)).toEqual({ "oak-wood": 10 - ((needs as Record<string, number>)["oak-wood"] ?? 0), [itemId]: 1 });
     expect(body.stats.energy.current).toBe(100 - balance.crafting.energy);
     // New, at full durability, and in use as the only one of its kind.
     expect(body.tools).toEqual([{ itemId, id: null, usesLeft: toolInfo(itemId)!.durability, count: 1, inUse: true }]);
@@ -69,12 +69,15 @@ describe("CRAFT-3, CRAFT-4, CRAFT-5: the recipes", () => {
 
   it("are the six tools in every tier but Wooden and, until Diamonds can be cut, Diamond, and a tool already in use stays in use", async () => {
     const { cookie, farmId } = await crafter({ "oak-wood": 4, stone: 6, pickaxe: 1 });
-    const { recipes } = await json(await call(app, "GET", BENCH, cookie));
+    const every = (await json(await call(app, "GET", BENCH, cookie))).recipes as { itemId: string; needs: Record<string, number> }[];
+    const recipes = every.filter((r) => toolInfo(r.itemId)!.kind !== "armor");
+    // Armor takes 6 of its material and nothing else, a Wooden one too.
+    expect(every.filter((r) => !recipes.includes(r)).map((r) => [toolInfo(r.itemId)!.tier, r.needs])).toEqual(["wooden", ...MADE].map((t) => [t, { [t === "wooden" ? "oak-wood" : t === "stone" ? t : `${t}-ingot`]: 6 }]));
     expect(recipes.map((r: { itemId: string }) => toolInfo(r.itemId)!.kind)).toEqual(MADE.flatMap(() => ["fishing-pole", "pickaxe", "axe", "watering-can", "sword", "milk-pail"]));
     expect(recipes.map((r: { itemId: string }) => toolInfo(r.itemId)!.tier)).toEqual(MADE.flatMap((t) => Array(6).fill(t)));
     for (const tier of MADE.slice(1)) for (const r of recipes.filter((x: { itemId: string }) => x.itemId.startsWith(`${tier}-`))) {
       const same = recipes.find((x: { itemId: string }) => x.itemId === r.itemId.replace(tier, "stone"));
-      expect(r.needs).toEqual({ "oak-wood": same.needs["oak-wood"], [`${tier}-ingot`]: same.needs.stone }); // as the Stone one, with ingots
+      expect(r.needs).toEqual({ "oak-wood": same!.needs["oak-wood"], [`${tier}-ingot`]: same!.needs.stone }); // as the Stone one, with ingots
     }
     await call(app, "POST", "/api/v1/me/tools/picks", cookie, { itemId: "pickaxe", toolId: null });
     await call(app, "POST", CRAFTS, cookie, { itemId: "stone-pickaxe" });

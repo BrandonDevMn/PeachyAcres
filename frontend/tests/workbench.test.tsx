@@ -50,7 +50,7 @@ function setup(bag: Bag, { built = true, energy = 100, craft = "ok" as "ok" | "4
   render(<Page />);
   return { fetch, ...spies };
 }
-const card = (name: RegExp) => within(screen.getByRole("list", { name: "Stone tools" })).getByRole("button", { name });
+const card = (name: RegExp) => within(screen.getByRole("list", { name: "Stone tools and armor" })).getByRole("button", { name });
 const craftButton = async () => {
   const button = screen.getByRole("button", { name: "Craft · 10 energy" });
   await waitFor(() => expect(button).toBeEnabled());
@@ -74,7 +74,7 @@ describe("CRAFTUI-1: the Workbench page", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Workbench");
-    expect(await screen.findByRole("list", { name: "Stone tools" })).toBeInTheDocument();
+    expect(await screen.findByRole("list", { name: "Stone tools and armor" })).toBeInTheDocument();
     expect(screen.getByTestId("location-banner").querySelector("img")).toHaveAttribute("src", FARM_BANNERS.workbench);
     await userEvent.click(screen.getByRole("button", { name: "Open The Crossroads" }));
     expect(within(screen.getByRole("region", { name: "Your farm" })).getAllByRole("button")).toHaveLength(12);
@@ -99,7 +99,7 @@ describe("CRAFTUI-1: the Workbench page", () => {
 describe("CRAFTUI-2, CRAFTUI-3: the recipes", () => {
   it("every recipe is an equation under its tier, saying in words whether it can be made", async () => {
     setup({ "oak-wood": 2, stone: 2 });
-    const list = await screen.findByRole("list", { name: "Stone tools" });
+    const list = await screen.findByRole("list", { name: "Stone tools and armor" });
     expect(within(list).getAllByRole("button").map((b) => b.textContent)).toEqual([
       "Stone Fishing pole4+1+10=Needs 2 more Oak Wood",
       "Stone Pickaxe2+3+10=Needs 1 more Stone",
@@ -107,18 +107,27 @@ describe("CRAFTUI-2, CRAFTUI-3: the recipes", () => {
       "Stone Watering can1+4+10=Needs 2 more Stone",
       "Stone Sword1+2+10=Ready to craft",
       "Stone Milk pail2+1+10=Ready to craft",
+      "Stone Armor6+10=Needs 4 more Stone",
     ]);
     expect(within(list).getByRole("img", { name: "2 Oak Wood + 3 Stone + 10 energy = Stone Axe" })).toBeInTheDocument();
     // What there isn't enough of is red.
     expect(within(card(/Stone Axe/)).getByText("3").className).toContain("text-red-700");
     expect(within(card(/Stone Axe/)).getByText("2").className).not.toContain("text-red-700");
-    expect(within(screen.getByRole("list", { name: "Iron tools" })).getByRole("img", { name: "2 Oak Wood + 3 Iron Ingot + 10 energy = Iron Pickaxe" })).toBeInTheDocument();
-    expect(within(screen.getByRole("list", { name: "Gold tools" })).getAllByRole("button")).toHaveLength(6);
+    expect(within(screen.getByRole("list", { name: "Iron tools and armor" })).getByRole("img", { name: "2 Oak Wood + 3 Iron Ingot + 10 energy = Iron Pickaxe" })).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Gold tools and armor" })).getAllByRole("button")).toHaveLength(7);
+  });
+
+  it("CRAFT-3: armor takes 6 of its material and nothing else, and Wooden armor has its own heading", async () => {
+    setup({ "oak-wood": 6 });
+    const wooden = await screen.findByRole("list", { name: "Wooden armor" });
+    expect(within(wooden).getByRole("img", { name: "6 Oak Wood + 10 energy = Wooden Armor" })).toBeInTheDocument();
+    await userEvent.click(within(wooden).getByRole("button"));
+    expect(screen.getByRole("dialog", { name: "Make Wooden Armor?" })).toHaveTextContent("Blocks 1 damage a hit, lasts 100 uses");
   });
 
   it("a tap asks first, with the equation and what the tool does", async () => {
     setup({ stone: 2 });
-    await screen.findByRole("list", { name: "Stone tools" });
+    await screen.findByRole("list", { name: "Stone tools and armor" });
     await userEvent.click(card(/Stone Pickaxe/));
     const sheet = screen.getByRole("dialog", { name: "Make a Stone Pickaxe?" });
     expect(within(sheet).getByRole("img", { name: "2 Oak Wood + 3 Stone + 10 energy = Stone Pickaxe" })).toBeInTheDocument();
@@ -131,7 +140,7 @@ describe("CRAFTUI-2, CRAFTUI-3: the recipes", () => {
 
   it("too tired says how much energy", async () => {
     setup({ "oak-wood": 9, stone: 9 }, { energy: 4 });
-    await screen.findByRole("list", { name: "Stone tools" });
+    await screen.findByRole("list", { name: "Stone tools and armor" });
     expect(card(/Stone Axe/)).toHaveTextContent("Needs 10 energy");
     await userEvent.click(card(/Stone Axe/));
     await asksForEnergy(within(screen.getByRole("dialog")).getByRole("button", { name: /^Craft/ }), 10); // DS-20
@@ -142,7 +151,7 @@ describe("CRAFTUI-4, CRAFTUI-5: making one", () => {
   it("plays the scene, a tap skips it, then the tool, and another until something runs out", async () => {
     calm(false);
     setup({ "oak-wood": 4, stone: 6 });
-    await screen.findByRole("list", { name: "Stone tools" });
+    await screen.findByRole("list", { name: "Stone tools and armor" });
     await userEvent.click(card(/Stone Pickaxe/));
     await userEvent.click(await craftButton());
     expect(screen.getByRole("dialog", { name: "Making a Stone Pickaxe…" })).toBeInTheDocument();
@@ -160,7 +169,7 @@ describe("CRAFTUI-4, CRAFTUI-5: making one", () => {
   it("Reduce Motion: the tool shows at once", async () => {
     calm(true);
     setup({ "oak-wood": 2, stone: 3 });
-    await screen.findByRole("list", { name: "Stone tools" });
+    await screen.findByRole("list", { name: "Stone tools and armor" });
     await userEvent.click(card(/Stone Axe/));
     await userEvent.click(await craftButton());
     expect(await screen.findByText("You made a Stone Axe!", {}, { timeout: 500 })).toBeInTheDocument();
@@ -169,7 +178,7 @@ describe("CRAFTUI-4, CRAFTUI-5: making one", () => {
   it("closed before it's done, a toast says it", async () => {
     calm(false);
     const { onToast } = setup({ "oak-wood": 2, stone: 3 });
-    await screen.findByRole("list", { name: "Stone tools" });
+    await screen.findByRole("list", { name: "Stone tools and armor" });
     await userEvent.click(card(/Stone Axe/));
     await userEvent.click(await craftButton());
     await userEvent.keyboard("{Escape}");
@@ -179,7 +188,7 @@ describe("CRAFTUI-4, CRAFTUI-5: making one", () => {
   it("a refusal shows the server's words and the Bag as it is; a failure goes offline", async () => {
     calm(true);
     setup({ "oak-wood": 2, stone: 3 }, { craft: "409" });
-    await screen.findByRole("list", { name: "Stone tools" });
+    await screen.findByRole("list", { name: "Stone tools and armor" });
     await userEvent.click(card(/Stone Axe/));
     await userEvent.click(await craftButton());
     expect(await screen.findByText("You need 3 more Stone.")).toBeInTheDocument();
@@ -189,7 +198,7 @@ describe("CRAFTUI-4, CRAFTUI-5: making one", () => {
   it("a failed craft goes offline", async () => {
     calm(true);
     const { onOffline } = setup({ "oak-wood": 2, stone: 3 }, { craft: "fail" });
-    await screen.findByRole("list", { name: "Stone tools" });
+    await screen.findByRole("list", { name: "Stone tools and armor" });
     await userEvent.click(card(/Stone Axe/));
     await userEvent.click(await craftButton());
     await waitFor(() => expect(onOffline).toHaveBeenCalled());

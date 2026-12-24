@@ -169,6 +169,8 @@ describe("BAG-3: categories", () => {
       "fishing-pole": ["Tools", "From Gill Netter"],
       "iron-fishing-pole": ["Tools", "From Gill Netter, or made at your workbench"],
       ...made("fishing-pole"),
+      ...Object.fromEntries(["armor", "stone-armor", "copper-armor", "iron-armor", "gold-armor", "darksteel-armor", "mythreal-armor", "adamantine-armor", "necronium-armor"].map((id) => [id, ["Tools", "Made at your workbench"]])),
+      "diamond-armor": ["Tools", "Can't be made until Diamonds can be cut"],
       ...Object.fromEntries(["Copper", "Iron", "Gold", "Darksteel", "Mythreal", "Adamantine", "Necronium"].map((m) => [`${m.toLowerCase()}-ingot`, ["Stone and jewels", `Smelted from ${m} Ore. Makes tools at your workbench`]])), // docs/design/smelters.md
       trout: ["Fish", "Caught at Lazy Lure Pond"],
       "bloom-bass": ["Fish", "Can't be caught for now. Gill Netter still buys them"],

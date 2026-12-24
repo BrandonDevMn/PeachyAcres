@@ -162,18 +162,20 @@ describe("ONBOARD-2: one title on the welcome", () => {
   });
 });
 
-describe("ACT-4: result toasts queue independently from the stage", () => {
-  it("keeps the action stage free of a persistent result card", async () => {
+describe("ACT-4: the message stays put", () => {
+  it("the last one stays, dimmed, while the next go is under way, so nothing under it moves", async () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
     gameServer();
     render(<ActivityScreen activity={fishingAt(POND)} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
     const cast = () => screen.getByRole("button", { name: /Cast your line|Casting/ });
     await waitFor(() => expect(cast()).toBeEnabled());
     await userEvent.click(cast());
-    await screen.findByTestId("latest-find");
+    const box = screen.getByTestId("latest-find");
+    await waitFor(() => expect(box).toHaveAttribute("data-found"));
     await waitFor(() => expect(cast()).toBeEnabled());
     await userEvent.click(cast());
-    expect(screen.queryByTestId("latest-find")).not.toBeInTheDocument();
-    expect(screen.getByTestId("activity-sprite")).toHaveAttribute("data-phase", "action");
+    expect(box).toHaveAttribute("data-found");
+    expect(box.className).toContain("opacity-60");
+    expect(box.className).toContain("h-24");
   });
 });

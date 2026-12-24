@@ -31,7 +31,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   terracotta strip fades in over it, solid by the time the picture has gone.
   A page with no scene of its own (Settings, Admin) keeps the solid strip, then its name, then its pixel picture on a
   120-point card. The picture has no controls or animation, and is never another page's: until its own is ready, it's the plain
-  peach surface. Ponds, tunnels and woodlands put their activity stage there (ACT-1), and Delving the dungeon (DELVEUI-1).
+  peach surface.
   Pulled down at its top, a page shows terracotta above the picture. *How:* it's behind the page, because iOS draws nothing
   placed above a scroller's start (seen on the user's phone).
   *Why not the picture up to the edge:* the island covered the farmers' faces (the user's choice, 2026-12-23).
@@ -44,7 +44,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
 - **SHELL-4** One row in a floating rounded bar, cream with a thin terracotta edge, above the home indicator, on every
   game page. The launcher button is in the middle, taller than the bar and standing up out of it; on its left "Lv N", energy
   ("86/100") and health ("10/10"); on its right Peachies (once known) and the short date ("Spring 11", read aloud as the
-  full date). In a battle only the stats show, with no launcher button. Stats are numbers, not bars. To fit: from 10,000, Peachies are short and never rounded up ("12.3k", read aloud in full), and phones
+  full date). A battle has the launcher button too (COMBAT-6). Stats are numbers, not bars. To fit: from 10,000, Peachies are short and never rounded up ("12.3k", read aloud in full), and phones
   narrower than 440 points show energy and health without their maximums.
   *Why "Spring 11":* a three-letter month read oddly ("Fal").
   *Why the middle:* it's where the thumb rests, one-handed.

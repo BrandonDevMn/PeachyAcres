@@ -9,7 +9,7 @@ import { SKILL_IDS, skillView } from "../game/skills";
 import { apiError } from "../http/errors";
 import { balance } from "../shared/balance";
 import { NAME_PROBLEM_TEXT, cleanName, nameProblem } from "../shared/names";
-import { type OwnedTool, type WornTool, ownedTools, toolInfo } from "../shared/tools";
+import { TOOL_KINDS, type OwnedTool, type WornTool, ownedTools, toolInfo } from "../shared/tools";
 import { pickIfFirst, toolsAfter, toolsNow } from "./tools";
 import type { GuildAndBagResponse, GuildProfile, GuildView, GuildsResponse } from "../shared/types";
 import { skillXps } from "./skills";
@@ -69,7 +69,7 @@ async function chestTools(c: Context<AuthEnv>, guildId: string): Promise<OwnedTo
     c.env.DB.prepare("select item_id as itemId, quantity from guild_chest where guild_id = ?").bind(guildId),
     c.env.DB.prepare("select id, item_id as itemId, uses_left as usesLeft from guild_chest_tools where guild_id = ? order by uses_left, id").bind(guildId),
   ]);
-  const none = ["fishing-pole", "pickaxe", "axe", "watering-can", "sword", "milk-pail"].map((kind) => ({ kind, itemId: null, toolId: null }));
+  const none = TOOL_KINDS.map((kind) => ({ kind, itemId: null, toolId: null }));
   return ownedTools(items!.results as { itemId: string; quantity: number }[], worn!.results as WornTool[], none);
 }
 

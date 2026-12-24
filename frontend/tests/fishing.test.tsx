@@ -113,11 +113,12 @@ describe("ACT-1, ACT-2: the pond screen", () => {
     fakeServer();
     await atPond();
     const main = screen.getByRole("main");
-    const pond = screen.getByTestId("activity-stage");
-    expect(screen.queryByTestId("location-banner")).not.toBeInTheDocument(); // ACT-1: the stage is in its place
-    expect(within(pond).getByRole("img", { name: "Lazy Lure Pond" })).toHaveAttribute("src", "/scenes/lazy-lure-pond-1.png");
-    expect(screen.queryByTestId("scene-frame-2")).not.toBeInTheDocument();
-    expect(pond.compareDocumentPosition(fishButton())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    // ACT-1, SHELL-16: a banner like every page's, then the name; the tool waits in the button.
+    const banner = screen.getByTestId("location-banner");
+    expect(banner.querySelector("img")).toHaveAttribute("src", "/farm/fishing-banner.webp");
+    expect(banner.compareDocumentPosition(screen.getByRole("heading", { name: "Lazy Lure Pond" }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(within(fishButton()).getByTestId("swing")).toHaveAttribute("src", "/icons/anim-cast-1.png");
+    expect(screen.getByTestId("latest-find")).toHaveTextContent("What you find shows up here.");
     expect(fishButton()).toHaveTextContent("10 energy");
     expect(fishButton().className).toContain("min-h-16");
     expect(main).toContainElement(fishButton());
@@ -133,26 +134,25 @@ describe("ACT-4, GATHER-5: a cast", () => {
     const started = Date.now();
     await userEvent.click(fishButton());
     // docs/ux/design-system.md: the cast's own frames, not the item icon.
-    expect(screen.getByTestId("motion")).toHaveAttribute("src", "/icons/anim-cast-1.png");
+    await waitFor(() => expect(screen.getByTestId("swing")).toHaveAttribute("src", "/icons/anim-cast-2.png"));
     expect(fishButton()).toBeDisabled();
     expect(fishButton()).toHaveTextContent("Casting…");
-    expect(await screen.findByText("You caught a Trout!", {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(await screen.findByText(/You caught a Trout!$/, {}, { timeout: 3000 })).toBeInTheDocument();
     expect(Date.now() - started).toBeGreaterThanOrEqual(MOTION_MS - 50);
-    await waitFor(() => expect(screen.queryByTestId("motion")).not.toBeInTheDocument());
     // No dice and no numbers anywhere.
     expect(screen.getByRole("main").textContent).not.toMatch(/74|rolled|then 3/);
     expect(document.querySelector("img[src*='game-d']")).toBeNull();
-    expect(screen.getByRole("status").querySelector("img")?.getAttribute("src")).toBe("/icons/item-trout.png");
+    expect(screen.getByTestId("latest-find").querySelector("img")?.getAttribute("src")).toBe("/icons/item-trout.png");
     expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("90/100");
   });
 
-  it("a miss says Nothing bit. Try again.", async () => {
+  it("a miss says so kindly", async () => {
     reduceMotion(true);
     fakeServer({ rolls: [50] });
     await atPond();
     await waitFor(() => expect(fishButton()).toBeEnabled());
     await userEvent.click(fishButton());
-    expect(await screen.findByText("Nothing bit. Try again.")).toBeInTheDocument();
+    expect(await screen.findByText(/^(Just a nibble\. It got away\.|The pond keeps its secrets for now\.|Only ripples this time\.)$/)).toBeInTheDocument();
     expect(screen.getByRole("main").textContent).not.toContain("50");
     expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("90/100");
   });
@@ -164,7 +164,7 @@ describe("ACT-4, GATHER-5: a cast", () => {
     const button = fishButton();
     await userEvent.click(button);
     await userEvent.click(button);
-    await screen.findByText("You caught a Trout!");
+    await screen.findByText(/You caught a Trout!$/);
     expect(server.casts).toBe(1);
   });
 
@@ -175,7 +175,7 @@ describe("ACT-4, GATHER-5: a cast", () => {
     await userEvent.click(fishButton());
     await openPlace("Todos");
     await act(() => new Promise((r) => setTimeout(r, 2 * CALM_MS + 50)));
-    expect(screen.queryByText("You caught a Trout!")).not.toBeInTheDocument();
+    expect(screen.queryByText(/You caught a Trout!$/)).not.toBeInTheDocument();
     server.castAnswer = () => new Response("", { status: 500 });
     await openPlace("Fishing");
     await waitFor(() => expect(fishButton()).toBeEnabled());
@@ -205,7 +205,6 @@ describe("ACT-6: too tired", () => {
     await userEvent.click(fishButton());
     expect(await screen.findByText("Too tired to fish. You need 8 energy.")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("0/100"));
-    expect(fishButton()).toBeDisabled();
   });
 });
 
@@ -250,10 +249,10 @@ describe("ITEM-1: the trout in the inventory", () => {
     fakeServer({ rolls: [88, 90], d6s: [1, 6] });
     await atPond();
     await userEvent.click(fishButton());
-    await screen.findByText("You caught a Trout!");
+    await screen.findByText(/You caught a Trout!$/);
     await waitFor(() => expect(fishButton()).toBeEnabled());
     await userEvent.click(fishButton());
-    await screen.findByText("You caught a Bloom Bass!");
+    await screen.findByText(/You caught a Bloom Bass!$/);
     await openPlace("Todos");
     await openPlace("Bag");
     const tiles = await screen.findAllByRole("listitem");
@@ -273,6 +272,7 @@ describe("ITEM-1: the trout in the inventory", () => {
       "axe", "stone-axe", "copper-axe", "iron-axe", "gold-axe", "diamond-axe", "darksteel-axe", "mythreal-axe", "adamantine-axe", "necronium-axe", "oak-wood", "fairy-truffle", "golden-honeycomb", "royal-acorn", "frostcap-mushroom",
       // docs/design/town.md.
       "sword", "stone-sword", "copper-sword", "iron-sword", "gold-sword", "diamond-sword", "darksteel-sword", "mythreal-sword", "adamantine-sword", "necronium-sword",
+      "armor", "stone-armor", "copper-armor", "iron-armor", "gold-armor", "diamond-armor", "darksteel-armor", "mythreal-armor", "adamantine-armor", "necronium-armor", // docs/design/combat.md
       // docs/design/town.md.
       "bone", "serpent-scale", "tuft-of-fur",
       // docs/design/animals.md.
@@ -296,8 +296,7 @@ describe("DS-12: Reduce Motion", () => {
     await atPond();
     const started = Date.now();
     await userEvent.click(fishButton());
-    expect(screen.queryByTestId("motion")).not.toBeInTheDocument(); // docs/ux/design-system.md: no frames play
-    await screen.findByText("You caught a Trout!");
+    await screen.findByText(/You caught a Trout!$/);
     expect(Date.now() - started).toBeLessThan(MOTION_MS);
   });
 });

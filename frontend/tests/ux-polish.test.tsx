@@ -64,10 +64,10 @@ describe("DS-6: pictures are ready before they are needed", () => {
       made.push(img);
       return img as unknown as HTMLImageElement;
     });
-    // Every icon, plus the scenes (docs/design/gathering.md).
+    // Every icon, plus the banners.
     expect(made.map((i) => i.src)).toEqual(PRELOAD_IMAGES);
     expect(PRELOAD_IMAGES).toEqual(expect.arrayContaining(ALL_ICONS.map((id) => `/icons/${id}.png`)));
-    expect(PRELOAD_IMAGES).toEqual(expect.arrayContaining(["/scenes/lazy-lure-pond-1.png", "/scenes/shiverdeep-pond-2.png"]));
+    expect(PRELOAD_IMAGES).toEqual(expect.arrayContaining(["/farm/fishing-banner.webp", "/farm/delving-banner.webp"]));
     expect(made.every((i) => i.decoding === "async")).toBe(true);
   });
 

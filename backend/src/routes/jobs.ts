@@ -4,6 +4,8 @@ import type { AuthEnv } from "../auth/session";
 import type { RandomInt } from "../game/character";
 import { inventoryView } from "../game/inventory";
 import { daysLeft, lastExpiredDay, newJobs } from "../game/jobs";
+import { toStats } from "../game/stats";
+import { statColumns } from "./energy-action";
 import { apiError } from "../http/errors";
 import { balance } from "../shared/balance";
 import { TOWNSPEOPLE, type Townsperson } from "../shared/townspeople";
@@ -103,8 +105,10 @@ export function jobRoutes(randomInt: RandomInt) {
     const [done] = await c.env.DB.batch([
       c.env.DB.prepare(
         `update jobs set done_mark = ?3 where id = ?2 and farm_id = ?1 and done_mark is null
-           and exists (select 1 from inventory where farm_id = ?1 and item_id = ?4 and quantity >= ?5)`,
-      ).bind(farmId, job.id, mark, job.itemId, job.quantity),
+           and exists (select 1 from inventory where farm_id = ?1 and item_id = ?4 and quantity >= ?5)
+           and (select energy from characters where farm_id = ?1) >= ?6`,
+      ).bind(farmId, job.id, mark, job.itemId, job.quantity, balance.jobs.energy),
+      c.env.DB.prepare(`update characters set energy = energy - ?4 where farm_id = ?1 and ${mine}`).bind(farmId, job.id, mark, balance.jobs.energy),
       c.env.DB.prepare(
         `insert into inventory (farm_id, item_id, quantity) select ?1, 'gold', ?4 where ${mine}
          on conflict (farm_id, item_id) do update set quantity = quantity + excluded.quantity`,
@@ -128,12 +132,15 @@ export function jobRoutes(randomInt: RandomInt) {
     if (!done!.meta.changes) {
       // Another tap may have finished it between the read and the write.
       const still = await c.env.DB.prepare("select 1 from jobs where id = ?").bind(job.id).first();
-      return still ? apiError(c, 409, "not_enough", "You don't have enough yet.") : apiError(c, 404, "not_found", "That job is gone.");
+      if (!still) return apiError(c, 404, "not_found", "That job is gone.");
+      const has = await c.env.DB.prepare("select 1 from inventory where farm_id = ? and item_id = ? and quantity >= ?").bind(farmId, job.itemId, job.quantity).first();
+      return has ? apiError(c, 409, "too_tired", "Too tired to deliver.") : apiError(c, 409, "not_enough", "You don't have enough yet.");
     }
     const { results } = await c.env.DB.prepare("select item_id as itemId, quantity from inventory where farm_id = ?")
       .bind(farmId)
       .all<{ itemId: string; quantity: number }>();
-    const body: JobDoneResponse = { ...(await boardView(c, farmId, today)), goldEarned: job.pay, items: inventoryView(results) };
+    const character = await c.env.DB.prepare("select * from characters where farm_id = ?").bind(farmId).first<Record<string, number>>();
+    const body: JobDoneResponse = { ...(await boardView(c, farmId, today)), goldEarned: job.pay, stats: toStats(statColumns(character!), c.get("realMonth")), items: inventoryView(results) };
     return c.json(body);
   });
 

@@ -98,7 +98,7 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
       .json()
       .then((body: { skill?: SkillGain; stage?: StageGain; characterLevel?: CharacterLevelGain } & ToolsAfter) => {
         if (body?.tools) setMyTools(body.tools);
-        if (body?.broke) window.dispatchEvent(new CustomEvent(TOOL_BROKE_EVENT, { detail: body.broke }));
+        for (const broke of [body?.broke, body?.brokeToo]) if (broke) window.dispatchEvent(new CustomEvent(TOOL_BROKE_EVENT, { detail: broke }));
         if (body?.skill) window.dispatchEvent(new CustomEvent(SKILL_EVENT, { detail: body.skill }));
         if (body?.stage) window.dispatchEvent(new CustomEvent(STAGE_EVENT, { detail: body.stage }));
         if (body?.characterLevel?.leveledUp) window.dispatchEvent(new CustomEvent(CHARACTER_LEVEL_EVENT, { detail: body.characterLevel.level }));
@@ -565,6 +565,20 @@ export async function takeTurn(request: BattleTurnRequest): Promise<TurnResult> 
   }
   if (!res.ok) throw new Error(`Turn failed: ${res.status}`);
   return { kind: "turn", result: (await res.json()) as BattleTurnResponse };
+}
+
+/**
+ * COMBAT-6: leaving a battle's page is running away. An attack may still be on its way, so it runs from the turn the server
+ * is at, and again if that moved on. True if it ran; false if the fight was already over.
+ */
+export async function leaveBattle(): Promise<boolean> {
+  let battle = await getBattle();
+  for (let tries = 0; battle?.status === "active" && tries < 3; tries += 1) {
+    const answer = await takeTurn({ battleId: battle.id, turn: battle.turn, requestId: crypto.randomUUID(), action: "run" });
+    if (answer.kind === "turn") return true;
+    battle = answer.kind === "moved" ? answer.battle : null;
+  }
+  return false;
 }
 
 export async function getFarm(): Promise<FarmProfile | null> {

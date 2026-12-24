@@ -17,7 +17,7 @@ import { buyerOf } from "../src/itemInfo";
 const STATS = { energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } };
 const at = (world: number, stage: number): StageView => ({ skill: "mining", world, stage, catches: 5, needed: 10 });
 
-function mine({ level = 5, stage = at(1, 3), month = 12 as RealMonth, tool = "diamond-pickaxe", finds = [{ itemId: "stone", quantity: 1 }] as { itemId: string; quantity: number }[], onToast = vi.fn() } = {}) {
+function mine({ level = 5, stage = at(1, 3), month = 12 as RealMonth, tool = "diamond-pickaxe", finds = [{ itemId: "stone", quantity: 1 }] as { itemId: string; quantity: number }[] } = {}) {
   vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal(
     "fetch",
@@ -34,13 +34,11 @@ function mine({ level = 5, stage = at(1, 3), month = 12 as RealMonth, tool = "di
       skill={{ skill: "mining", level, xp: 1, xpToNext: 50, chance: 59 + level }}
       stage={stage}
       month={month}
-      onToast={onToast}
       onStats={() => {}}
       onRefresh={() => {}}
       onOffline={() => {}}
     />,
   );
-  return onToast;
 }
 const swing = () => screen.getByRole("button", { name: /Swing your pickaxe/ });
 const why = () => within(screen.getByRole("list", { name: "Why" })).getAllByRole("listitem").map((li) => li.textContent);
@@ -49,15 +47,15 @@ const card = () => within(screen.getByRole("list", { name: "Finds" })).getAllByR
 describe("ACT-13: why the chance is what it is", () => {
   it("the base, the level, the tool and the stage add up to the button's chance", async () => {
     mine();
-    await waitFor(() => expect(why()).toEqual(["Everyone starts with59%", "Mining Lv 5+5%", "Diamond Pickaxe+30%", "Stage 03−1%"]));
-    expect(swing()).toHaveTextContent("93% chance");
+    await waitFor(() => expect(why()).toEqual(["Everyone starts with54%", "Mining Lv 5+5%", "Diamond Pickaxe+25%", "Stage 03−1%"]));
+    expect(swing()).toHaveTextContent("83% chance");
   });
 
-  it("this month's blessing, in the button too; a Wooden tool adds its line, stage 01 none", async () => {
+  it("this month's blessing, in the button too; a Wooden tool and stage 01 add no line", async () => {
     mine({ month: 5, tool: "pickaxe", stage: at(1, 1), level: 1 });
     await waitFor(() => expect(swing()).toBeEnabled());
-    expect(why()).toEqual(["Everyone starts with59%", "Mining Lv 1+1%", "Wooden Pickaxe+5%", "Blessing of May+10%"]);
-    expect(swing()).toHaveTextContent("75% chance");
+    expect(why()).toEqual(["Everyone starts with54%", "Mining Lv 1+1%", "Blessing of May+10%"]);
+    expect(swing()).toHaveTextContent("65% chance");
   });
 
   it("says when a limit holds it", async () => {
@@ -76,18 +74,33 @@ describe("ACT-14: what a hit can bring", () => {
 });
 
 describe("ACT-4: a hit that brings several things", () => {
-  it("one toast for them all, marked in the card, read aloud, and all in the bag", async () => {
-    const onToast = mine({ stage: at(3, 1), finds: [{ itemId: "stone", quantity: 3 }, { itemId: "coal", quantity: 1 }, { itemId: "iron-ore", quantity: 1 }] });
+  it("one message for them all, not one each, marked in the card, read aloud, and all in the bag", async () => {
+    mine({ stage: at(3, 1), finds: [{ itemId: "stone", quantity: 3 }, { itemId: "coal", quantity: 1 }, { itemId: "iron-ore", quantity: 1 }] });
     await waitFor(() => expect(swing()).toBeEnabled());
     await userEvent.click(swing());
-    expect(await screen.findByTestId("latest-find")).toHaveTextContent("You found 3 Stone, 1 Coal and 1 Iron Ore!");
-    expect(onToast).toHaveBeenCalledTimes(1);
-    expect(onToast).toHaveBeenCalledWith({
-      text: "3 Stone, 1 Coal and 1 Iron Ore",
-      finds: [{ icon: "/icons/item-stone.png", count: "×3" }, { icon: "/icons/item-coal.png", count: "×1" }, { icon: "/icons/item-iron-ore.png", count: "×1" }],
-    });
+    await waitFor(() => expect(screen.getByTestId("latest-find")).toHaveTextContent(/^(Clink!|Something glints!|Nice swing!) You found 3 Stone, Coal and Iron Ore!$/));
+    expect(screen.getByTestId("latest-find").querySelectorAll("img")).toHaveLength(3);
+    expect(screen.queryByTestId("toast")).not.toBeInTheDocument();
     expect(card().filter((l) => l!.includes("got"))).toEqual(["StoneEvery time · got 3", "Coal50% · got 1", "Iron Ore20% · got 1"]);
     expect(screen.getByTestId("carry")).toHaveTextContent("In your bag: 5 stone, ores and jewels");
+  });
+
+  it("more than three are pictures on screen, and every name for VoiceOver; the same words never twice running", async () => {
+    const five = ["stone", "coal", "copper-ore", "sand", "iron-ore"].map((itemId) => ({ itemId, quantity: 1 }));
+    mine({ stage: at(3, 1), finds: five });
+    await waitFor(() => expect(swing()).toBeEnabled());
+    const box = screen.getByTestId("latest-find");
+    let last = "";
+    for (let go = 0; go < 4; go += 1) {
+      await userEvent.click(swing());
+      await waitFor(() => expect(swing()).toBeEnabled());
+      const said = box.querySelector(".sr-only")!.textContent!;
+      expect(said).toContain("You found Stone, Coal, Copper Ore, Sand and Iron Ore!");
+      expect(said).not.toBe(last);
+      last = said;
+    }
+    expect(box.querySelector("[aria-hidden]")).toHaveTextContent(/! Look at all this!$/);
+    expect(box.querySelectorAll("img")).toHaveLength(5);
   });
 
   it("the toast shows each picture with how many", () => {
@@ -115,7 +128,7 @@ describe("ITEM-6: money is Peachies", () => {
     const files = ["frontend/src", "backend/src"].flatMap((dir) =>
       readdirSync(path.join(root, dir), { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f)).map((f) => path.join(root, dir, f)),
     );
-    const metal = /Gold (?:Ore|Ingot|tools|Fishing pole|Pickaxe|Axe|Sword|Watering can|Milk pail|Community Medal|are the user's)|gold: "Gold"|a Gold, Silver or Bronze medal/g;
+    const metal = /Gold (?:Ore|Ingot|Armor|tools|Fishing pole|Pickaxe|Axe|Sword|Watering can|Milk pail|Community Medal|are the user's)|gold: "Gold"|a Gold, Silver or Bronze medal/g;
     const left = files.flatMap((f) => readFileSync(f, "utf8").split("\n").filter((l) => /\bGold\b/.test(l.replace(metal, ""))));
     expect(left).toEqual([]);
   });

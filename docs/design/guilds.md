@@ -35,7 +35,7 @@ it says otherwise.
   is 409 `not_enough`. Tools move one at a time:
   the player chooses which, and it keeps its durability (SKILL-11). Wooden tools can't be put in (409
   `no_wooden_tools`, "Wooden tools can't go in the chest."); any already there can be taken out. Each move is one write: two at once never make or lose items.
-  *Why no Wooden tools:* a free starter could be stored and claimed again without end (TOWN-4).
+  *Why no Wooden tools:* a free starter could be stored and claimed again without end (TOWN-4). Wooden Armor isn't free but follows the same rule.
   *Why no log and no limits:* the user's choice; the guild master can remove a thief.
 
 ## Ideas / not now

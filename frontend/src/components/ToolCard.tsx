@@ -10,6 +10,8 @@ import Sheet from "./Sheet";
 // durability, and every one of its kind to pick from. On every page that uses a tool.
 
 /** "142 of 200 uses left". */
+/** COMBAT-16: what the popup says with none. */
+export const NO_ARMOR = "You have no armor. Make some at your workbench.";
 export const usesText = (t: OwnedTool): string => `${t.usesLeft} of ${toolInfo(t.itemId)!.durability} uses left`;
 
 export function UsesBar({ tool }: { tool: OwnedTool }) {
@@ -66,7 +68,7 @@ export default function ToolCard({
 
   return (
     <section aria-labelledby={`using-${kind}`}>
-      <h2 id={`using-${kind}`} className="mb-1 px-1 text-xs font-bold uppercase tracking-wide text-bark/60">Currently using</h2>
+      <h2 id={`using-${kind}`} className="mb-1 px-1 text-xs font-bold uppercase tracking-wide text-bark/60">{kind === "armor" ? "Wearing" : "Currently using"}</h2>
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -74,8 +76,8 @@ export default function ToolCard({
       >
         <img src={itemIcon(used?.itemId ?? kind)} alt="" width={48} height={48} className={`h-12 w-12 rounded-xl bg-peach-100 p-1 ${used ? "" : "opacity-40"}`} />
         <span className="min-w-0 flex-1">
-          <span className="block font-rounded text-lg font-bold">{used ? itemName(used.itemId) : tools === null ? "…" : mine.length > 0 ? `No ${kindName(kind)} in use` : `No ${kindName(kind)}`}</span>
-          <span className="block text-sm text-bark/65">{used ? usesText(used) : mine.length > 0 ? "Tap to pick one" : "Tap to see your tools"}</span>
+          <span className="block font-rounded text-lg font-bold">{used ? itemName(used.itemId) : tools === null ? "…" : mine.length > 0 ? (kind === "armor" ? "No armor on" : `No ${kindName(kind)} in use`) : `No ${kindName(kind)}`}</span>
+          <span className="block text-sm text-bark/65">{used ? `${kind === "armor" ? `Blocks ${toolInfo(used.itemId)!.armor} · ` : ""}${usesText(used)}` : mine.length > 0 ? "Tap to pick one" : (kind === "armor" ? "Tap to see how to get some" : "Tap to see your tools")}</span>
           {used && <UsesBar tool={used} />}
         </span>
         <span aria-hidden="true" className="text-2xl text-peach-600">›</span>
@@ -86,12 +88,12 @@ export default function ToolCard({
           {(close) => (
             <div className="flex flex-col gap-3 text-left">
               <div className="flex items-center justify-between">
-                <h2 id="tool-picker-title" className="font-rounded text-xl font-bold">Your tools</h2>
+                <h2 id="tool-picker-title" className="font-rounded text-xl font-bold">{kind === "armor" ? "Your armor" : "Your tools"}</h2>
                 <button type="button" aria-label="Close tool picker" onClick={close} className="min-h-11 min-w-11 rounded-full text-2xl text-peach-600 active:bg-peach-100">×</button>
               </div>
               {message && <p role="status" className="text-sm font-semibold text-peach-600">{message}</p>}
               {mine.length > 0 ? (
-                <ul aria-label="Your tools" className="flex max-h-[55vh] flex-col gap-2 overflow-y-auto p-1">
+                <ul aria-label={kind === "armor" ? "Your armor" : "Your tools"} className="flex max-h-[55vh] flex-col gap-2 overflow-y-auto p-1">
                   {mine.map((t) => (
                     <li key={`${t.itemId}-${t.id}-${t.inUse}`}>
                       <button

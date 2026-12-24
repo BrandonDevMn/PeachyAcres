@@ -3,7 +3,7 @@ import type { Context } from "hono";
 import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
 import type { RandomInt } from "../game/character";
-import { ENEMIES, resolveTurn } from "../game/battle";
+import { ENEMIES, type Fighter, resolveTurn } from "../game/battle";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import type { Battle, BattleEvent, BattleResponse, BattleTurnResponse, EnemyId, BattleStatus } from "../shared/types";
@@ -12,7 +12,7 @@ import { gainOf } from "../game/food";
 import type { InventoryItem, ItemId } from "../shared/items";
 import { take } from "./barns";
 import { statColumns } from "./energy-action";
-import { progressAfter, totalXp, xpStatement } from "./skills";
+import { levelNow, progressAfter, totalXp, xpStatement } from "./skills";
 import { itemName } from "../shared/items";
 import { pickOne } from "../shared/tools";
 import { type HeldTool, breakIfSpent, hasUses, toolInUse, toolsAfter, wear } from "./tools";
@@ -61,6 +61,13 @@ export async function battleView(c: Context<AuthEnv>, farmId: string): Promise<B
 /** Rule 2: a gather or sleep during a battle is refused; returns the refusal, or null. */
 export async function battleCheck(c: Context<AuthEnv>, farmId: string) {
   return (await activeBattle(c, farmId)) ? apiError(c, 409, "in_battle", IN_BATTLE) : null;
+}
+
+/** COMBAT-13, COMBAT-16: the player as they fight now, and the armor to wear down when hit. */
+export async function fighterOf(c: Context<AuthEnv>, farmId: string, sword: HeldTool | null): Promise<{ you: Fighter; armor: HeldTool | null }> {
+  const [skill, worn] = [await levelNow(c, farmId, "combat"), await toolInUse(c, farmId, "armor")];
+  const armor = worn === "none_picked" ? null : worn;
+  return { you: { skill, sword, armor: armor?.armor ?? 0 }, armor };
 }
 
 const ACTIONS = ["attack", "item", "run"] as const;
@@ -132,7 +139,9 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
     }
     const gain = food && gainOf(food, stats);
     const before = await totalXp(c, farmId, "combat"); // docs/design/skills.md
-    const result = resolveTurn({ enemy: row.enemy, enemyHp: row.enemy_hp, health: food ? stats.health.current : character.health! }, gain ? { ate: itemId, gain } : (action as "attack" | "run"), battleInt, sword?.attackBonus);
+    const { you, armor } = await fighterOf(c, farmId, sword);
+    const result = resolveTurn({ enemy: row.enemy, enemyHp: row.enemy_hp, health: food ? stats.health.current : character.health!, level: row.level ?? 1 }, gain ? { ate: itemId, gain } : (action as "attack" | "run"), battleInt, you);
+    const hurt = armor && result.events.some((e) => e.type === "enemy_hit") ? armor : null; // COMBAT-16
     const battle: Battle = { ...toBattle(row), enemyHp: result.enemyHp, turn: row.turn + 1, status: result.status };
     // DELVE-2: a win at the deepest level opens the next. Reached levels only grow, so the read can't be ahead of the write.
     const won = result.status === "won" && row.level !== null;
@@ -167,13 +176,15 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
         c.env.DB.prepare(`insert into delves (farm_id, cleared) select ?, ? where ${mine} on conflict (farm_id) do update set cleared = max(cleared, excluded.cleared)`).bind(farmId, row.level, row.id, requestId),
       );
     }
-    if (sword) statements.push(wear(c, farmId, sword, 1, "exists (select 1 from battles where id = ?2 and last_request_id = ?3)", row.id, requestId), ...breakIfSpent(c, farmId, sword));
+    const thisTurn = "exists (select 1 from battles where id = ?2 and last_request_id = ?3)";
+    if (hurt) statements.push(wear(c, farmId, hurt, 1, thisTurn, row.id, requestId), ...breakIfSpent(c, farmId, hurt));
+    if (sword) statements.push(wear(c, farmId, sword, 1, thisTurn, row.id, requestId), ...breakIfSpent(c, farmId, sword));
     const results = await c.env.DB.batch(statements);
     if (results[0]!.results.length === 0) {
       const now2 = await c.env.DB.prepare("select * from battles where id = ?").bind(row.id).first<BattleRow>();
       return c.json({ error: { code: "stale_turn", message: "The battle moved on." }, battle: toBattle(now2!) }, 409);
     }
-    const body: BattleTurnResponse = { ...answer, ...(await statsAndItems(c, farmId, !!drop || !!food)), ...(await progressAfter(c, farmId, "combat", before)), ...(await toolsAfter(c, farmId, sword)) };
+    const body: BattleTurnResponse = { ...answer, ...(await statsAndItems(c, farmId, !!drop || !!food)), ...(await progressAfter(c, farmId, "combat", before)), ...(await toolsAfter(c, farmId, sword, hurt)) };
     return c.json(body);
   });
 

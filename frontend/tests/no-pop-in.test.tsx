@@ -113,7 +113,7 @@ describe("DS-6, FE-12: location banners are ready before they're needed", () => 
     ["town", TOWN_BANNERS],
   ])("ART-1: every %s banner is a WebP under 200 KB", (name, banners) => {
     const folder = path.resolve(import.meta.dirname, "../public", name);
-    expect(readdirSync(folder).map((f) => `/${name}/${f}`).sort()).toEqual(Object.values(banners).sort());
+    expect(readdirSync(folder).map((f) => `/${name}/${f}`).sort()).toEqual([...new Set<string>(Object.values(banners))].sort()); // a battle has Delving's
     for (const f of readdirSync(folder)) {
       expect(readFileSync(path.join(folder, f)).subarray(8, 12).toString()).toBe("WEBP");
       expect(statSync(path.join(folder, f)).size, f).toBeLessThan(200_000);

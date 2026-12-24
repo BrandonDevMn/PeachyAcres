@@ -99,14 +99,14 @@ describe("COMBAT-3: one battle at a time", () => {
 
 describe("COMBAT-5, COMBAT-6, COMBAT-8, COMBAT-9, COMBAT-10: fighting to the end", () => {
   it("attack, the hit back, then the win: the drop once, health kept", async () => {
-    // Battle dice: attack 4 (raw 2), hit back 2 (raw 1), attack 5 (raw 3).
-    const app = arena(2, 1, 3);
+    // Battle dice: it hits (raw 0) for 4 (raw 3); no recharge (raw 1), a hit (raw 0) back for 2 (raw 1); a hit for 5 (raw 4).
+    const app = arena(0, 3, 1, 0, 1, 0, 4);
     const { cookie, farmId } = await fighter(app);
     let b: Battle = await putInBattle(farmId);
     const first = (await (await turn(app, cookie, b, "attack")).json()) as Turn;
     expect(first.events).toEqual([
       { type: "you_hit", amount: 4 },
-      { type: "enemy_hit", amount: 2 },
+      { type: "enemy_hit", amount: 2, move: "big-swat" },
     ]);
     expect(first.battle).toMatchObject({ enemyHp: 2, turn: 1, status: "active" });
     expect(first.stats.health.current).toBe(8);
@@ -123,8 +123,8 @@ describe("COMBAT-5, COMBAT-6, COMBAT-8, COMBAT-9, COMBAT-10: fighting to the end
   });
 
   it("losing: 1 health and 0 energy; Peachies and items kept", async () => {
-    // Attack 2 (raw 0), hit back 2 (raw 1) on 2 health.
-    const app = arena(0, 1);
+    // A miss (raw 99), then a hit back for 2 (raw 1) on 2 health.
+    const app = arena(99, 1, 0, 1);
     const { cookie, farmId } = await fighter(app, { health: 2 });
     await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'stone', 3)").bind(farmId).run();
     const b = await putInBattle(farmId);
@@ -191,7 +191,7 @@ describe("COMBAT-7: items", () => {
   const give = (farmId: string, n: number) => env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'scrambled-eggs', ?)").bind(farmId, n).run();
 
   it("food heals first, then the monster hits back; it takes one, uses the turn, and a repeat does nothing twice", async () => {
-    const app = arena(1); // its hit: 2
+    const app = arena(1); // no recharge, and its hit: 2
     const { cookie, farmId } = await fighter(app, { health: 1 });
     await give(farmId, 2);
     const b = await putInBattle(farmId);
@@ -199,7 +199,7 @@ describe("COMBAT-7: items", () => {
     const id = crypto.randomUUID();
     const before = await state(farmId);
     const first = (await (await turn(app, cookie, b, "item", id, "scrambled-eggs")).json()) as Turn;
-    expect(first.events).toEqual([{ type: "ate", itemId: "scrambled-eggs", ...EGGS }, { type: "enemy_hit", amount: 2 }]);
+    expect(first.events).toEqual([{ type: "ate", itemId: "scrambled-eggs", ...EGGS }, { type: "enemy_hit", amount: 2, move: "big-swat" }]);
     expect(first.battle).toMatchObject({ turn: 1, status: "active", enemyHp: b.enemyHp });
     expect(first.items).toContainEqual({ itemId: "scrambled-eggs", quantity: 1 });
     const after = await state(farmId);
@@ -251,6 +251,36 @@ describe("COMBAT-7: items", () => {
     expect(res.status).toBe(409);
     expect(((await res.json()) as { error: { code: string } }).error.code).toBe("no_usable_item");
     expect(((await (await call(app, "GET", "/api/v1/me/battle", cookie)).json()) as { battle: Battle }).battle.turn).toBe(0);
+  });
+});
+
+describe("COMBAT-16: armor", () => {
+  const usesOf = async (farmId: string) => (await env.DB.prepare("select uses_left as n from tools where farm_id = ? and item_id like '%armor'").bind(farmId).first<{ n: number }>())?.n;
+  const wearing = async (farmId: string, itemId: string) => void (await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, ?, 1)").bind(farmId, itemId).run());
+
+  it("takes damage off a hit and wears 1 use; a miss wears none, and Run neither", async () => {
+    // Miss, then a weak hit for 4 less 2; then two misses.
+    const app = arena(99, 1, 0, 3, 99, 1, 99);
+    const { cookie, farmId } = await fighter(app);
+    await wearing(farmId, "stone-armor");
+    const b = await putInBattle(farmId);
+    const first = (await (await turn(app, cookie, b, "attack")).json()) as Turn;
+    expect(first.events[1]).toEqual({ type: "enemy_hit", amount: 2, move: "big-swat" });
+    expect(await usesOf(farmId)).toBe(149);
+    await turn(app, cookie, first.battle, "attack");
+    expect(await usesOf(farmId)).toBe(149);
+  });
+
+  it("breaks on its last use, together with a Sword on its last", async () => {
+    const app = arena(99, 1, 0, 3);
+    const { cookie, farmId } = await fighter(app);
+    await wearing(farmId, "armor");
+    const b = await putInBattle(farmId);
+    await turn(app, cookie, b, "attack"); // both have rows now
+    await env.DB.prepare("update tools set uses_left = 1 where farm_id = ?").bind(farmId).run();
+    const last = (await (await turn(app, cookie, { id: b.id, turn: 1 }, "attack")).json()) as Turn & { broke?: string; brokeToo?: string };
+    expect([last.broke, last.brokeToo]).toEqual(["sword", "armor"]);
+    expect(await env.DB.prepare("select 1 from inventory where farm_id = ? and item_id in ('sword', 'armor')").bind(farmId).first()).toBeNull();
   });
 });
 

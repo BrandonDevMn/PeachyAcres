@@ -64,6 +64,15 @@ describe("FARM-5: planting", () => {
     expect(await qty(farmId, "strawberry-seeds")).toBe(0);
   });
 
+  it("costs 1 energy, once for two taps at once; with none, too_tired and nothing planted", async () => {
+    const { cookie, farmId } = await farmer({ "strawberry-seeds": 3 }, 1);
+    const both = await Promise.all([plant(cookie, 1), plant(cookie, 1)]);
+    expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(await energyOf(farmId)).toBe(0);
+    expect(await (await plant(cookie, 2)).json()).toEqual({ error: { code: "too_tired", message: "Too tired to plant." } });
+    expect(await qty(farmId, "strawberry-seeds")).toBe(2);
+  });
+
   it("refuses: taken slot, no seed, Winter, bad slot", async () => {
     const { cookie, farmId } = await farmer({ "strawberry-seeds": 1 });
     await plant(cookie, 1);
@@ -123,7 +132,7 @@ describe("FARM-5: planting", () => {
 });
 
 describe("FARM-6: watering", () => {
-  it("1 energy per slot, once a day; shape pinned", async () => {
+  it("a Diamond can's 1 energy per slot, once a day; shape pinned", async () => {
     const { cookie, farmId } = await farmer();
     await plant(cookie, 1);
     const res = await water(cookie, 1);
@@ -131,14 +140,14 @@ describe("FARM-6: watering", () => {
     const body = (await res.json()) as { slots: unknown[]; stats: unknown; watered: number };
     expect(body.watered).toBe(1);
     expect(body.slots[0]).toEqual({ slot: 1, crop: "strawberry", wateredDays: 1, wateredToday: true, ripe: false });
-    expect(body.stats).toEqual({ energy: { current: 99, max: 100 }, health: { current: 10, max: 10 } });
+    expect(body.stats).toEqual({ energy: { current: 98, max: 100 }, health: { current: 10, max: 10 } });
     expect(await (await water(cookie, 1)).json()).toEqual({ error: { code: "already_watered", message: "Already watered today." } });
     expect((await water(cookie, 2)).status).toBe(409); // empty slot
-    expect(await energyOf(farmId)).toBe(99);
+    expect(await energyOf(farmId)).toBe(98); // 1 of it planted
   });
 
   it("Water all waters what needs it, as far as energy goes", async () => {
-    const { cookie, farmId } = await farmer({ "strawberry-seeds": 5, "diamond-watering-can": 1 }, 3);
+    const { cookie, farmId } = await farmer({ "strawberry-seeds": 5, "diamond-watering-can": 1 }, 8);
     for (const s of [1, 2, 3, 4, 5]) await plant(cookie, s);
     const body = (await (await water(cookie)).json()) as { watered: number };
     expect(body.watered).toBe(3);
@@ -162,7 +171,7 @@ describe("FARM-6: watering", () => {
     const results = await Promise.all(Array.from({ length: 5 }, () => water(cookie)));
     expect(results.every((r) => r.status === 200)).toBe(true);
     expect((await field(cookie))[0]!.wateredDays).toBe(1);
-    expect(await energyOf(farmId)).toBe(99);
+    expect(await energyOf(farmId)).toBe(98);
   });
 
   it("bad slot is 400; Water all with nothing to water is fine", async () => {

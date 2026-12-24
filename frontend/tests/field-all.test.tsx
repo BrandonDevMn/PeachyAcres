@@ -150,7 +150,7 @@ describe("FARMUI-14: Plant all asks which seed", () => {
 
   it("says how many each would plant; one you have none of is off, with the way to Petunia", async () => {
     const { posts, onGo, sheet } = await open(3);
-    expect(within(sheet).getByRole("button", { name: "Strawberries, Plants 3 of 10 slots · You have 3" })).toBeEnabled();
+    expect(within(sheet).getByRole("button", { name: "Strawberries, Plants 3 of 10 slots · 3 energy · You have 3" })).toBeEnabled();
     expect(within(sheet).getByRole("button", { name: /^Coffee Beans/ })).toBeDisabled();
     await userEvent.click(within(sheet).getByRole("button", { name: "Buy seeds from Petunia" }));
     expect(onGo).toHaveBeenCalledWith("petunia");
@@ -159,7 +159,7 @@ describe("FARMUI-14: Plant all asks which seed", () => {
 
   it("Not now plants nothing", async () => {
     const { posts, sheet } = await open(12);
-    expect(sheet).toHaveTextContent("Plants 10 slots · You have 12");
+    expect(sheet).toHaveTextContent("Plants 10 slots · 10 energy · You have 12");
     await userEvent.click(within(sheet).getByRole("button", { name: "Not now" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(posts).toEqual([]);

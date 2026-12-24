@@ -45,14 +45,15 @@ const TOOLS: Partial<Record<ItemId, string>> = {
 
 /** What a tool does, in a short line for its shop (TOWNUI-4). */
 export function toolLine(tool: Tool): string {
-  const plus = (what: string) => `+${tool.bonus}% ${what}`;
+  const plus = (what: string) => (tool.bonus ? [`+${tool.bonus}% ${what}`] : []);
   const lines: Record<Tool["kind"], string[]> = {
-    "fishing-pole": [`${tool.energyPerGo} energy a try`, plus("chance")],
-    pickaxe: [`${tool.energyPerGo} energy a try`, plus("chance")],
-    axe: [`${tool.energyPerGo} energy a try`, plus("chance")],
-    "watering-can": [`${tool.energyPerGo} energy a crop`, plus("abundant harvests")],
-    sword: [`Hits for ${1 + tool.attackBonus} to ${balance.combat.attackDie + tool.attackBonus}`, `${tool.energyPerGo} energy an attack`],
-    "milk-pail": [plus("milk, eggs and dog finds")],
+    "fishing-pole": [`${tool.energyPerGo} energy a try`, ...plus("chance")],
+    pickaxe: [`${tool.energyPerGo} energy a try`, ...plus("chance")],
+    axe: [`${tool.energyPerGo} energy a try`, ...plus("chance")],
+    "watering-can": [`${tool.energyPerGo} energy a crop`, ...plus("abundant harvests")],
+    sword: [`Hits for ${1 + tool.damageBonus} to ${balance.combat.swordDie + tool.damageBonus}`, ...(tool.attackBonus ? [`+${tool.attackBonus}% to hit`] : []), `${tool.energyPerGo} energy an attack`],
+    armor: [`Blocks ${tool.armor} damage a hit`],
+    "milk-pail": plus("milk, eggs and dog finds"),
   };
   return [...lines[tool.kind], `lasts ${tool.durability} uses`].join(", ");
 }

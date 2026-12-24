@@ -44,48 +44,24 @@ function activityServer(items: Item[], find: Item | null = { itemId: "trout", qu
 const POLE = { itemId: "fishing-pole", quantity: 1 };
 const castButton = () => screen.getByRole("button", { name: /Cast your line|Casting/ });
 
-function pond(energy = 100, extra: { onGo?: (p: string) => void; onToast?: (t: unknown) => void } = {}) {
+function pond(energy = 100, extra: { onGo?: (p: string) => void } = {}) {
   render(<ActivityScreen activity={fishingAt(POND)} stats={stats(energy)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} {...extra} />);
 }
 
-describe("ACT-1: the cast plays in front of the place's scene", () => {
-  it("in the activity stage", async () => {
+describe("ACT-1, DS-9: the tool swings in the button", () => {
+  it("while a go is under way, and rests after", async () => {
     reduceMotion(false);
     activityServer([POLE]);
     pond();
     await waitFor(() => expect(castButton()).toBeEnabled());
     await userEvent.click(castButton());
-    const stage = screen.getByTestId("activity-stage");
-    expect(within(stage).getByTestId("motion")).toBeInTheDocument();
-    expect(screen.queryByTestId("scene")).not.toBeInTheDocument();
-    await screen.findByTestId("latest-find");
+    await waitFor(() => expect(within(castButton()).getByTestId("swing")).toHaveAttribute("data-frame", "3"));
+    await waitFor(() => expect(screen.getByTestId("latest-find")).toHaveAttribute("data-found", "true"), { timeout: 3000 });
+    expect(within(castButton()).getByTestId("swing")).toHaveAttribute("data-frame", "1");
   });
 });
 
-describe("ACT-4: result toasts", () => {
-  it("shows the icon, name and quantity", async () => {
-    reduceMotion(true);
-    activityServer([POLE]);
-    const onToast = vi.fn();
-    pond(100, { onToast });
-    await waitFor(() => expect(castButton()).toBeEnabled());
-    await userEvent.click(castButton());
-    await screen.findByTestId("latest-find");
-    expect(onToast).toHaveBeenCalledWith({ icon: "/icons/item-trout.png", text: "Trout", detail: "×1" });
-  });
-
-  it("uses the same toast for a seasonal jewel", async () => {
-    reduceMotion(true);
-    activityServer([{ itemId: "pickaxe", quantity: 1 }], { itemId: "bloomstone", quantity: 1 });
-    const onToast = vi.fn();
-    render(<ActivityScreen activity={miningAt(TUNNEL)} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} onToast={onToast} />);
-    const swing = () => screen.getByRole("button", { name: /Swing your pickaxe|Swinging/ });
-    await waitFor(() => expect(swing()).toBeEnabled());
-    await userEvent.click(swing());
-    await screen.findByTestId("latest-find");
-    expect(onToast).toHaveBeenCalledWith(expect.objectContaining({ text: "Bloomstone", detail: "×1" }));
-  });
-
+describe("ACT-4: what a go found", () => {
   it("the glow is off with Reduce Motion", () => {
     const css = readFileSync(path.resolve(import.meta.dirname, "../src/index.css"), "utf8");
     const calm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
@@ -138,7 +114,7 @@ describe("GATHER-8, ACT-2, ACT-4, ACT-5, ACT-6: with a better tool", () => {
     expect(rows.map((r) => r.textContent)).toEqual(["Iron Fishing pole250 of 250 uses leftIn use", "Wooden Fishing pole100 of 100 uses left"]);
     await userEvent.click(screen.getByRole("button", { name: "Close tool picker" }));
     await userEvent.click(castButton());
-    expect(await screen.findByText("You caught 3 Trout!")).toBeInTheDocument();
+    expect(await screen.findByText(/You caught 3 Trout!$/)).toBeInTheDocument();
     expect(carry).toHaveTextContent("In your bag: 3 fish");
   });
 
@@ -298,7 +274,7 @@ describe("FARMUI-4: the slot's sheet", () => {
     farm(tenWith());
     await userEvent.click(await slotButton(1));
     const sheet = screen.getByRole("dialog", { name: "What do you want to plant?" });
-    expect(within(sheet).getByRole("button", { name: "Strawberries, You have 2" })).toBeEnabled();
+    expect(within(sheet).getByRole("button", { name: "Strawberries, 1 energy · You have 2" })).toBeEnabled();
     expect(within(sheet).getByRole("button", { name: "Coffee Beans, You need Coffee seeds." })).toBeDisabled();
   });
 
@@ -377,7 +353,7 @@ describe("DS-11, DS-12: toasts", () => {
     expect(calm).toMatch(/\.toast-in \{\s*animation: toast-fade 2s/);
   });
 
-  it("a catch in the game shows +1 and then goes", async () => {
+  it("ACT-4: a catch in the game is said in the page, with no toast", async () => {
     reduceMotion(true);
     vi.stubGlobal(
       "fetch",
@@ -397,7 +373,7 @@ describe("DS-11, DS-12: toasts", () => {
     await openPlace("Fishing");
     await waitFor(() => expect(castButton()).toBeEnabled());
     await userEvent.click(castButton());
-    expect(await screen.findByTestId("toast")).toHaveTextContent("Trout×1");
-    await waitFor(() => expect(screen.queryByTestId("toast")).not.toBeInTheDocument(), { timeout: TOAST_MS + 1000 });
+    expect(await screen.findByText(/You caught a Trout!$/)).toBeInTheDocument();
+    expect(screen.queryByTestId("toast")).not.toBeInTheDocument();
   });
 });

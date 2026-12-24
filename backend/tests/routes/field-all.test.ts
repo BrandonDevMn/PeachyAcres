@@ -97,6 +97,17 @@ describe("FARM-10: Harvest all", () => {
   });
 });
 
+describe("FARM-5, FARM-10: Plant all's energy", () => {
+  it("1 a seed, as many as energy covers, Plot 1 first; none is too tired", async () => {
+    const { cookie, farmId } = await farmer({ items: { "strawberry-seeds": 20 }, energy: 12 });
+    const b = await body(await all(cookie, "plant"));
+    expect(b).toMatchObject({ slots: 12, stats: { energy: { current: 0 } } });
+    expect(b.plots.map((p) => p.empty)).toEqual([0, 8]);
+    expect(await qty(farmId, "strawberry-seeds")).toBe(8);
+    expect((await body(await all(cookie, "plant"))).error?.code).toBe("too_tired");
+  });
+});
+
 describe("FARM-10: Water all", () => {
   it("waters every thirsty crop, 1 energy and 1 Farming XP each", async () => {
     const { cookie, farmId } = await farmer({ items: { "diamond-watering-can": 1 }, energy: 12 });

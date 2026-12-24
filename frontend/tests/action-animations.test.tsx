@@ -43,13 +43,13 @@ describe("DS-9: the frames play in order, 250 ms each, then the result", () => {
     await userEvent.click(screen.getByRole("button", { name: button }));
     const seen: string[] = [];
     for (let i = 0; i < 4; i++) {
-      seen.push(screen.getByTestId("motion").getAttribute("src")!);
+      seen.push(screen.getByTestId("swing").getAttribute("src")!);
       await act(async () => vi.advanceTimersByTime(FRAME_MS));
     }
     expect(seen).toEqual([1, 2, 3, 4].map((n) => `/icons/anim-${kind}-${n}.png`));
     expect(FRAME_MS * 4).toBe(MOTION_MS);
-    await waitFor(() => expect(screen.queryByTestId("motion")).not.toBeInTheDocument());
-    expect(screen.getByRole("status")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId("swing")).toHaveAttribute("src", `/icons/anim-${kind}-1.png`)); // at rest again
+    expect(screen.getByTestId("latest-find")).toHaveAttribute("data-found", "true");
     // The item icons are no longer the animation.
     expect(seen.some((src) => src.includes("item-"))).toBe(false);
   });
@@ -62,8 +62,9 @@ describe("DS-9, DS-12: Reduce Motion", () => {
     render(<ActivityScreen activity={miningAt(TUNNEL)} stats={stats} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
     await waitFor(() => expect(screen.getByRole("button", { name: /Swing your pickaxe/ })).toBeEnabled());
     await userEvent.click(screen.getByRole("button", { name: /Swing your pickaxe/ }));
-    expect(screen.queryByTestId("motion")).not.toBeInTheDocument();
-    await waitFor(() => expect(screen.getByTestId("activity-sprite")).toHaveAttribute("data-phase", "failure"));
+    await new Promise((r) => setTimeout(r, FRAME_MS + 20));
+    expect(screen.getByTestId("swing")).toHaveAttribute("data-frame", "1");
+    await waitFor(() => expect(screen.getByTestId("latest-find")).toHaveAttribute("data-found", "false"));
     expect(screen.queryByTestId("toast")).not.toBeInTheDocument();
   });
 });

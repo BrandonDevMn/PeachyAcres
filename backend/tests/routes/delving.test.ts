@@ -2,13 +2,13 @@ import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
-import type { Battle, BattleTurnResponse } from "../../src/shared/types";
+import type { Battle, BattleTurnResponse, DelveFightResponse } from "../../src/shared/types";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
 // Covers docs/design/delving.md (server side): levels, starting a fight, and what a win opens.
 
 let made = 0;
-/** The first battle die picks the monster (0 Rattlebones, 1 Pond Serpent, 2 Sasquatch); an Attack is a d4, then a d2 back. */
+/** The first battle die picks the monster (0 Rattlebones, 1 Pond Serpent, 2 Sasquatch), then a d20 each for who goes first. */
 const cave = (...dice: number[]) => createApp(() => NOW, picks(0), undefined, picks(...dice));
 
 async function delver(app: ReturnType<typeof createApp>, { sword = "sword" as string | null, cleared = 0 } = {}) {
@@ -27,14 +27,14 @@ async function delver(app: ReturnType<typeof createApp>, { sword = "sword" as st
 }
 
 describe("DELVE-2 to DELVE-4: down the dungeon", () => {
-  it("starts at 01; a fight there is free, with a Lvl 1 monster; a win opens 02", async () => {
-    const p = await delver(cave(1, 3));
+  it("starts at 01; a fight there takes 1 energy, with a Lvl 1 monster; a win opens 02", async () => {
+    const p = await delver(cave(1, 5, 0, 0, 3));
     expect(await p.deepest()).toBe(1);
     const res = await p.delve();
     expect(res.status).toBe(201);
     const { battle } = (await res.json()) as { battle: Battle };
     expect(battle).toEqual({ id: expect.any(String), enemy: "pond-serpent", placeId: "mosslantern-depths", level: 1, enemyHp: 6, enemyHpMax: 6, turn: 0, status: "active" });
-    expect(await p.stats()).toEqual({ energy: 100, health: 10 });
+    expect(await p.stats()).toEqual({ energy: 99, health: 10 });
     expect(await (await call(cave(0), "GET", "/api/v1/me/battle", p.cookie)).json()).toEqual({ battle });
     await env.DB.prepare("update battles set enemy_hp = 1 where id = ?").bind(battle.id).run();
     const id = crypto.randomUUID();
@@ -57,6 +57,28 @@ describe("DELVE-2 to DELVE-4: down the dungeon", () => {
     expect(lost.battle.status).toBe("lost");
     expect(lost.opened).toBeUndefined();
     expect(await p.deepest()).toBe(5);
+  });
+});
+
+describe("COMBAT-15: who goes first", () => {
+  it("the monster attacks at once when it wins the roll: health, armor and the answer say so", async () => {
+    const p = await delver(cave(2, 0, 19, 1, 0, 3)); // a weak hit for 4
+    await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'armor', 1)").bind(p.farmId).run();
+    const body = (await (await p.delve()).json()) as DelveFightResponse;
+    expect(body.events).toEqual([{ type: "initiative", you: 2, enemy: 20, first: "enemy" }, { type: "enemy_hit", amount: 3, move: "big-swat" }]);
+    expect(body.battle).toMatchObject({ turn: 0, status: "active" });
+    expect(body.stats).toMatchObject({ energy: { current: 99 }, health: { current: 7 } });
+    expect(body.tools!.find((t) => t.itemId === "armor")).toMatchObject({ usesLeft: 99 });
+    expect(await p.stats()).toEqual({ energy: 99, health: 7 });
+  });
+
+  it("COMBAT-10: it can be over at once", async () => {
+    const p = await delver(cave(2, 0, 19, 1, 0, 3));
+    await env.DB.prepare("update characters set health = 2 where farm_id = ?").bind(p.farmId).run();
+    const body = (await (await p.delve()).json()) as DelveFightResponse;
+    expect(body.battle.status).toBe("lost");
+    expect(await p.stats()).toEqual({ energy: 0, health: 1 });
+    expect(await (await call(cave(0), "GET", "/api/v1/me/battle", p.cookie)).json()).toEqual({ battle: null });
   });
 });
 
@@ -84,6 +106,15 @@ describe("DELVE-5: going back", () => {
 });
 
 describe("DELVE-6, COMBAT-3: starting", () => {
+  it("needs the energy to start and for one Attack", async () => {
+    const p = await delver(cave(0));
+    await env.DB.prepare("update characters set energy = 10 where farm_id = ?").bind(p.farmId).run();
+    const res = await p.delve();
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: { code: "too_tired", message: "Too tired to delve. You need 11 energy." } });
+    expect(await p.stats()).toEqual({ energy: 10, health: 10 });
+  });
+
   it("needs a Sword in use and a character", async () => {
     const none = await delver(cave(0), { sword: null });
     expect(await (await none.delve()).json()).toMatchObject({ error: { code: "no_sword" } });

@@ -6,7 +6,7 @@ import type { ItemId } from "./items";
 
 export const GATHER_TOOLS = ["fishing-pole", "pickaxe", "axe"] as const;
 export type GatherTool = (typeof GATHER_TOOLS)[number];
-export const TOOL_KINDS = [...GATHER_TOOLS, "watering-can", "sword", "milk-pail"] as const;
+export const TOOL_KINDS = [...GATHER_TOOLS, "watering-can", "sword", "milk-pail", "armor"] as const;
 export type ToolKind = (typeof TOOL_KINDS)[number];
 export const TOOL_TIERS = ["wooden", "stone", "copper", "iron", "gold", "diamond", "darksteel", "mythreal", "adamantine", "necronium"] as const;
 export type ToolTier = (typeof TOOL_TIERS)[number];
@@ -19,14 +19,17 @@ export interface Tool {
   tier: ToolTier;
   /** TOWN-7: what a shop asks; null for a tier no shop has. */
   price: number | null;
-  /** SKILL-10: points added to the chance of the skill this tool serves; 0 for a Sword, which has none. */
+  /** SKILL-10: points added to the chance of the skill this tool serves; 0 for a Sword and armor, which have none. */
   bonus: number;
-  /** Energy for one go (gathering tools) or one crop (Watering can) or one Attack (Sword); 0 for a Milk pail. */
+  /** Energy for one go (gathering tools) or one crop (Watering can) or one Attack (Sword); 0 for a Milk pail and armor. */
   energyPerGo: number;
   /** SKILL-11: uses in a new one. */
   durability: number;
-  /** Sword: added to the attack die. */
+  /** Sword: points added to the chance to hit, and what's added to its damage die (COMBAT-13, COMBAT-14). */
   attackBonus: number;
+  damageBonus: number;
+  /** Armor: what it takes off every hit (COMBAT-16). */
+  armor: number;
 }
 
 const isGather = (kind: ToolKind): kind is GatherTool => (GATHER_TOOLS as readonly string[]).includes(kind);
@@ -35,11 +38,13 @@ const toolOf = (kind: ToolKind, tier: ToolTier): Tool => ({
   itemId: tier === "wooden" ? kind : `${tier}-${kind}`,
   kind,
   tier,
-  price: ((kind === "sword" || kind === "milk-pail" ? balance.shops.smallToolPrices : balance.shops.toolPrices) as Partial<Record<ToolTier, number>>)[tier] ?? null,
-  bonus: kind === "sword" ? 0 : balance.skills.toolBonus + TOOL_TIERS.indexOf(tier) * balance.skills.toolBonusPerTier,
+  price: kind === "armor" ? null : ((kind === "sword" || kind === "milk-pail" ? balance.shops.smallToolPrices : balance.shops.toolPrices) as Partial<Record<ToolTier, number>>)[tier] ?? null,
+  bonus: kind === "sword" || kind === "armor" ? 0 : balance.skills.toolBonus + TOOL_TIERS.indexOf(tier) * balance.skills.toolBonusPerTier,
   energyPerGo: isGather(kind) ? balance.gathering.energyPerGo[tier] : kind === "watering-can" ? balance.farming.waterEnergy[tier] : kind === "sword" ? balance.combat.attackEnergy[tier] : 0,
   durability: balance.skills.toolDurability[tier],
   attackBonus: kind === "sword" ? balance.combat.attackBonus[tier] : 0,
+  damageBonus: kind === "sword" ? balance.combat.damageBonus[tier] : 0,
+  armor: kind === "armor" ? balance.combat.armor[tier] : 0,
 });
 
 const TOOLS: readonly Tool[] = TOOL_KINDS.flatMap((kind) => TOOL_TIERS.map((tier) => toolOf(kind, tier)));
@@ -62,6 +67,7 @@ export const TOOL_WORD: Record<ToolKind, string> = {
   "watering-can": "a watering can",
   sword: "a sword",
   "milk-pail": "a milk pail",
+  armor: "armor",
 };
 export const pickOne = (kind: ToolKind): string => `Pick ${TOOL_WORD[kind]} to use.`;
 

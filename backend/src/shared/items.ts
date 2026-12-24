@@ -108,6 +108,17 @@ export const ITEMS = [
   { id: "mythreal-sword", name: "Mythreal Sword" },
   { id: "adamantine-sword", name: "Adamantine Sword" },
   { id: "necronium-sword", name: "Necronium Sword" },
+  // Armor, docs/design/combat.md (COMBAT-16): only made at the workbench.
+  { id: "armor", name: "Wooden Armor" },
+  { id: "stone-armor", name: "Stone Armor" },
+  { id: "copper-armor", name: "Copper Armor" },
+  { id: "iron-armor", name: "Iron Armor" },
+  { id: "gold-armor", name: "Gold Armor" },
+  { id: "diamond-armor", name: "Diamond Armor" },
+  { id: "darksteel-armor", name: "Darksteel Armor" },
+  { id: "mythreal-armor", name: "Mythreal Armor" },
+  { id: "adamantine-armor", name: "Adamantine Armor" },
+  { id: "necronium-armor", name: "Necronium Armor" },
   // Battle keepsakes, docs/design/combat.md and 040-marnie-mckeepsake.md.
   { id: "bone", name: "Bone" },
   { id: "serpent-scale", name: "Serpent Scale" },

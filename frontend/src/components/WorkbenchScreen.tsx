@@ -38,11 +38,14 @@ const needsOf = (r: RecipeView) => Object.entries(r.needs) as [ItemId, number][]
 const have = (items: readonly InventoryItem[], id: string) => items.find((i) => i.itemId === id)?.quantity ?? 0;
 
 /** "a Stone Axe", "an Iron Axe", "Scrambled Eggs". */
-const oneOf = (id: ItemId) => (foodInfo(id) ? itemName(id) : `${/^[AEIOU]/.test(itemName(id)) ? "an" : "a"} ${itemName(id)}`);
+const oneOf = (id: ItemId) => (foodInfo(id) || toolInfo(id)?.kind === "armor" ? itemName(id) : `${/^[AEIOU]/.test(itemName(id)) ? "an" : "a"} ${itemName(id)}`);
 
 /** CRAFTUI-2: the recipes under their tier's heading; food has none. */
 const groupsOf = (recipes: readonly RecipeView[]) => {
-  const groups = TOOL_TIERS.map((tier) => ({ title: `${tierWord(tier)} tools`, recipes: recipes.filter((r) => toolInfo(r.itemId)?.tier === tier) }));
+  const groups = TOOL_TIERS.map((tier) => {
+    const own = recipes.filter((r) => toolInfo(r.itemId)?.tier === tier);
+    return { title: `${tierWord(tier)} ${own.every((r) => toolInfo(r.itemId)!.kind === "armor") ? "armor" : "tools and armor"}`, recipes: own };
+  });
   return [...groups, { title: "Recipes", recipes: recipes.filter((r) => !toolInfo(r.itemId)) }].filter((g) => g.recipes.length > 0);
 };
 

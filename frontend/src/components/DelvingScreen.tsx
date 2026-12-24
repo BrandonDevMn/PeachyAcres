@@ -2,22 +2,32 @@ import { DUNGEON, isStrong, monsterHealth } from "@shared/delving";
 import type { InventoryItem } from "@shared/items";
 import { stageName } from "@shared/stages";
 import { pickOne, toolInfo } from "@shared/tools";
-import type { Battle, DelvingResponse, PlayerStats, SkillView } from "@shared/types";
+import type { Battle, BattleEvent, DelvingResponse, PlayerStats, SkillView } from "@shared/types";
 import { useEffect, useState } from "react";
 import { getDelving, getInventory, startDelve } from "../api";
 import { withEnergy } from "../energy";
-import { ENEMIES, enemyIcon, sceneSrc } from "../icons";
+import { ENEMIES, enemyIcon } from "../icons";
 import { known, remember } from "../known";
 import type { Page } from "../menus";
 import { inUse, ownsAny, useMyTools } from "../myTools";
 import { ENEMY_NAMES } from "./BattleScreen";
-import { Hero } from "./Hero";
-import ToolCard from "./ToolCard";
+import { balance } from "@shared/balance";
+import { monsterStats } from "@shared/combat";
+import ToolCard, { NO_ARMOR } from "./ToolCard";
 
 // Delving, docs/ux/delving.md (DELVEUI): the dungeon, the level, what waits there and the way into a fight.
 // The server picks the monster and keeps the levels (docs/design/delving.md).
 
 const NO_SWORD = "You need a sword. Marnie Trinkett gives your first one free.";
+const START_ENERGY = balance.delving.startEnergy;
+/** COMBAT-17: the same for every monster that has the same stats; each on its own line once they differ. */
+export const statLines = (level: number) => {
+  const all = ENEMIES.map((id) => {
+    const m = monsterStats(id, level);
+    return `Offense ${m.offense} · Defense ${m.defense} · Initiative ${m.initiative}${m.armor ? ` · Armor ${m.armor}` : ""}`;
+  });
+  return new Set(all).size === 1 ? all[0]! : ENEMIES.map((id, i) => `${ENEMY_NAMES[id]}: ${all[i]}`).join(". ");
+};
 const arrow = "flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl bg-peach-100 text-2xl font-bold text-peach-600 active:opacity-70 disabled:opacity-40";
 const outlined = "min-h-11 min-w-11 rounded-xl border-2 border-peach-600 px-5 font-semibold text-peach-600";
 
@@ -29,6 +39,7 @@ export default function DelvingScreen({
   onPick,
   onItems,
   onBattle,
+  onStats,
   onGo,
   onOffline,
 }: {
@@ -39,7 +50,9 @@ export default function DelvingScreen({
   pick?: number;
   onPick: (pick: number | undefined) => void;
   onItems?: (items: InventoryItem[]) => void;
-  onBattle: (battle: Battle) => void;
+  /** COMBAT-15: with who went first, and what the monster did if it did. */
+  onBattle: (battle: Battle, events: BattleEvent[]) => void;
+  onStats: (stats: PlayerStats) => void;
   onGo?: (page: Page) => void;
   onOffline: () => void;
 }) {
@@ -63,21 +76,11 @@ export default function DelvingScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- loads once on open
   }, []);
 
-  const hero = (
-    <Hero>
-      <div data-testid="dungeon" className="relative h-[calc(env(safe-area-inset-top)+10.5rem)] shrink-0 overflow-hidden rounded-b-[1.75rem] bg-peach-100 shadow-sm">
-        <img src={sceneSrc(`${DUNGEON.id}-1`)} alt={DUNGEON.name} width={256} height={240} decoding="sync" className="absolute inset-0 h-full w-full object-cover [image-rendering:pixelated]" />
-      </div>
-    </Hero>
-  );
   if (deepest === null) {
     return (
-      <div className="flex flex-col gap-3">
-        {hero}
-        <p role="status" className="pt-5 text-center text-stone-600">
-          Lighting a lantern…
-        </p>
-      </div>
+      <p role="status" className="pt-5 text-center text-stone-600">
+        Lighting a lantern…
+      </p>
     );
   }
 
@@ -95,7 +98,10 @@ export default function DelvingScreen({
     setRefusal(null);
     try {
       const answer = await startDelve(cleared ? level : undefined);
-      if (answer.kind === "done") return onBattle(answer.answer.battle);
+      if (answer.kind === "done") {
+        onStats(answer.answer.stats);
+        return onBattle(answer.answer.battle, answer.answer.events);
+      }
       setRefusal(answer.message);
       await read(); // something changed elsewhere: show what's really there
       setBusy(false);
@@ -106,7 +112,6 @@ export default function DelvingScreen({
 
   return (
     <div className="flex flex-col gap-3">
-      {hero}
       <section data-testid="level-line" aria-label="Level" className="flex items-center gap-2 rounded-xl bg-card p-2 shadow-sm ring-1 ring-bark/10">
         <button type="button" aria-label="Back a level" disabled={busy || level === 1} onClick={() => turn(-1)} className={arrow}>
           <span aria-hidden="true">‹</span>
@@ -138,12 +143,12 @@ export default function DelvingScreen({
         type="button"
         disabled={busy || !fresh || hasSword === null || !stats || blocked !== null}
         aria-describedby={blocked ? "delve-blocked" : undefined}
-        // DELVEUI-4: free to start, but the first Attack isn't.
-        onClick={withEnergy(stats?.energy.current, cost, delve)}
+        // DELVEUI-4: the start, and one Attack.
+        onClick={withEnergy(stats?.energy.current, START_ENERGY + cost, delve)}
         className="flex min-h-16 w-full flex-col items-center justify-center rounded-2xl bg-peach-600 px-4 font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
       >
         <span className="text-lg">Delve</span>
-        <span className="text-sm font-normal opacity-90">{cost ? `Each attack takes ${cost} energy` : "Fight what waits below"}</span>
+        <span className="text-sm font-normal opacity-90">{cost ? `${START_ENERGY} energy, then ${cost} an attack` : "Fight what waits below"}</span>
       </button>
       {(refusal ?? blocked) && (
         <div className="flex flex-col items-center gap-2 text-center">
@@ -168,6 +173,7 @@ export default function DelvingScreen({
         <p className="text-sm text-bark/70">
           Lvl {level} · {monsterHealth(level)} health
         </p>
+        <p className="text-sm text-bark/70">{statLines(level)}</p>
         <ul className="mt-2 grid grid-cols-3 gap-2 text-center text-sm">
           {ENEMIES.map((id) => (
             <li key={id} className="flex flex-col items-center gap-1">
@@ -179,6 +185,7 @@ export default function DelvingScreen({
       </section>
 
       <ToolCard kind="sword" items={items} noTool={NO_SWORD} open={pickingTool} onOpen={setPickingTool} onOffline={onOffline} />
+      <ToolCard kind="armor" items={items} noTool={NO_ARMOR} onOffline={onOffline} />
     </div>
   );
 }

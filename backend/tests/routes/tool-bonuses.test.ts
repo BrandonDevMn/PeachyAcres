@@ -30,8 +30,8 @@ const GATHERS = [
 ] as const;
 
 describe("SKILL-10, GATHER-9: a better tool finds more often", () => {
-  it.each(GATHERS)("Diamond %s: a d100 of 11 finds at level 1, 10 doesn't", async (kind, path, body) => {
-    for (const [roll, finds] of [[11, true], [10, false]] as const) {
+  it.each(GATHERS)("Diamond %s: a d100 of 21 finds at level 1, 20 doesn't", async (kind, path, body) => {
+    for (const [roll, finds] of [[21, true], [20, false]] as const) {
       const app = createApp(() => NOW, picks(roll - 1, 0, 0));
       const { cookie } = await player(app, { [`diamond-${kind}`]: 1 });
       const answer = await json(await call(app, "POST", path, cookie, body));
@@ -66,7 +66,7 @@ describe("FARM-6, FARM-11: the Watering can", () => {
   });
 
   it("SKILL-10: a better can makes abundant harvests likelier, one at a time and all at once", async () => {
-    for (const [roll, abundant] of [[11, true], [10, false]] as const) {
+    for (const [roll, abundant] of [[21, true], [20, false]] as const) {
       const app = createApp(() => NOW, picks(roll - 1, 2));
       const { cookie, farmId } = await player(app, { "diamond-watering-can": 1 });
       await env.DB.prepare("update characters set day_count = 12 where farm_id = ?").bind(farmId).run();
@@ -87,8 +87,14 @@ describe("COMBAT-5, COMBAT-6, COMBAT-11: the Sword", () => {
     return json(await call(app, "POST", "/api/v1/me/battle/turns", cookie, { battleId: battle.id, turn: 0, requestId: "a", action }));
   };
 
-  it.each([["sword", 2], ["stone-sword", 3], ["copper-sword", 4], ["iron-sword", 5], ["gold-sword", 6], ["diamond-sword", 7], ["darksteel-sword", 8], ["mythreal-sword", 9], ["adamantine-sword", 10], ["necronium-sword", 11]])("%s: the lowest hit is %s", async (sword, amount) => {
-    expect((await fight({ [sword]: 1 }, "attack", 0, 0)).events[0]).toEqual({ type: "you_hit", amount });
+  it.each([["sword", 1], ["stone-sword", 2], ["copper-sword", 3], ["iron-sword", 4], ["gold-sword", 5], ["diamond-sword", 6], ["darksteel-sword", 7], ["mythreal-sword", 8], ["adamantine-sword", 9], ["necronium-sword", 10]])("%s: the lowest hit is %s", async (sword, amount) => {
+    expect((await fight({ [sword]: 1 }, "attack", 0)).events[0]).toEqual({ type: "you_hit", amount });
+  });
+
+  it("COMBAT-13: a Sword's bonus and the Combat level help it hit", async () => {
+    // Combat level 1 against a level 1 monster: 51 with a Wooden Sword, 60 with a Necronium one.
+    const at = async (sword: string, roll: number) => (await fight({ [sword]: 1 }, "attack", roll - 1, 0, 1, 99)).events[0].type;
+    expect([await at("sword", 51), await at("sword", 52), await at("necronium-sword", 60), await at("necronium-sword", 61)]).toEqual(["you_hit", "you_miss", "you_hit", "you_miss"]);
   });
 
   it("COMBAT-6, SKILL-10: Run always works, with any Sword or none", async () => {
@@ -112,7 +118,7 @@ describe("ANIMAL-8, DOG-4, DOG-8: the Milk pail", () => {
     // NOW's month may be blessed; the bonus is read from the same roll with a Wooden pail.
     const lowest = async (pail: string, path: string, body: (r: Awaited<ReturnType<typeof ranch>>) => object, got: (a: Record<string, any>) => boolean) => { // eslint-disable-line @typescript-eslint/no-explicit-any -- as above
       for (let roll = 1; roll <= 100; roll += 1) {
-        if (![1, 11, 26, 36].includes(roll)) continue;
+        if (![1, 11, 36, 46].includes(roll)) continue;
         const app = createApp(() => NOW, picks(roll - 1, 0));
         const r = await ranch(app, { [pail]: 1 });
         if (got(await json(await call(app, "POST", path, r.cookie, body(r))))) return roll;

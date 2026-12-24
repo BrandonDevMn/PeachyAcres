@@ -1,5 +1,6 @@
 import type { InventoryItem as BagItem } from "@shared/items";
 import { pickOne, toolInfo } from "@shared/tools";
+import { MOVE_NAMES, hitChance, monsterStats } from "@shared/combat";
 import { stageName } from "@shared/stages";
 import { remember } from "../known";
 import { useEffect, useRef, useState } from "react";
@@ -11,7 +12,7 @@ import { type Enemy, characterIcon, enemyIcon, itemIcon } from "../icons";
 import { gainText } from "../itemInfo";
 import Sheet, { sheetBody, sheetList } from "./Sheet";
 import AutoArrows from "./AutoArrows";
-import ToolCard from "./ToolCard";
+import ToolCard, { NO_ARMOR } from "./ToolCard";
 import { inUse, ownsAny, useMyTools } from "../myTools";
 
 // A battle, docs/design/combat.md: you and the enemy face to face, what has happened so far, and
@@ -26,21 +27,20 @@ export const POSE_MS = 600;
 /** BATTLEUI-7: the pause before Auto's next attack: time to read the last turn, and under the request limit (BE-15). */
 export const BATTLE_AUTO_GAP_MS = 1000;
 
-/** BATTLEUI-2: how each enemy attacks. The user's (2026-12-23). */
-const ENEMY_MOVES: Record<Enemy, string> = {
-  rattlebones: "swung its sword at you",
-  "pond-serpent": "lashed its tail at you",
-  sasquatch: "swung a big fist at you",
-};
-
 /** BATTLEUI-2: what each event says. `sword` is the one that attacked. */
 export function eventText(event: BattleEvent, id: Enemy, sword = "Sword"): string {
   const enemy = ENEMY_NAMES[id];
   switch (event.type) {
     case "you_hit":
       return `You swung your ${sword} at ${enemy}! It hit, dealing ${event.amount} damage.`;
+    case "you_miss":
+      return `You swung your ${sword} at ${enemy}! It missed.`;
     case "enemy_hit":
-      return `${enemy} ${ENEMY_MOVES[id]}! It hit, dealing ${event.amount} damage.`;
+      return `${enemy} ${event.move ? `used ${MOVE_NAMES[event.move]}` : "attacked"}! It hit, dealing ${event.amount} damage.`;
+    case "enemy_miss":
+      return `${enemy} used ${MOVE_NAMES[event.move]}! It missed.`;
+    case "initiative":
+      return `You rolled ${event.you}, ${enemy} rolled ${event.enemy}. ${event.first === "you" ? "You go" : `${enemy} goes`} first!`;
     case "ate":
       return `You ${isDrink(event.itemId) ? "drank" : "ate"} ${itemName(event.itemId)}: ${gainText(event)}!`;
     case "escaped":
@@ -72,6 +72,8 @@ function HealthBar({ label, current, max }: { label: string; current: number; ma
 
 export default function BattleScreen({
   battle: start,
+  opening = [],
+  combat,
   player,
   onStats,
   onItems,
@@ -79,6 +81,10 @@ export default function BattleScreen({
   onOffline,
 }: {
   battle: Battle;
+  /** COMBAT-15: what already happened as it began. */
+  opening?: readonly BattleEvent[];
+  /** The Combat level, for the chance on Attack; left out until it has been read. */
+  combat?: number;
   player: { userName: string; iconId: string; stats?: PlayerStats };
   onStats: (stats: PlayerStats) => void;
   onItems?: (items: InventoryItem[]) => void;
@@ -89,7 +95,7 @@ export default function BattleScreen({
   const [battle, setBattle] = useState(start);
   const enemyName = ENEMY_NAMES[battle.enemy];
   /** BATTLEUI-2: everything said so far, a turn at a time, the newest first. */
-  const [turns, setTurns] = useState<string[][]>([[`${enemyName} blocks your way!`]]);
+  const [turns, setTurns] = useState<string[][]>([[`${enemyName} blocks your way!`, ...opening.map((e) => eventText(e, start.enemy))]]);
   const historyRef = useRef<HTMLDivElement>(null);
   const say = (lines: string[]) => setTurns((before) => [lines, ...before]);
   useEffect(() => {
@@ -119,6 +125,8 @@ export default function BattleScreen({
   const hasSword = ownsAny("sword", tools);
   const sword = inUse("sword", tools);
   const cost = (sword && toolInfo(sword.itemId)?.energyPerGo) || 0;
+  // COMBAT-13: what Attack's chance is now, as the server will work it out.
+  const chance = sword && combat !== undefined ? hitChance(combat, toolInfo(sword.itemId)!.attackBonus, monsterStats(battle.enemy, battle.level ?? 1).defense) : null;
   // COMBAT-12: a plain reason here, not DS-20's pop-up: its food and its bed don't work in a battle.
   const tired = !!sword && !!player.stats && player.stats.energy.current < cost;
   const cantAttack = hasSword === false || (hasSword === true && !sword) || tired;
@@ -183,7 +191,7 @@ export default function BattleScreen({
 
   const frame = battle.status === "won" ? 4 : pose;
   const portrait = "h-24 w-24 rounded-2xl bg-peach-100";
-  const button = "flex min-h-11 min-w-11 h-16 flex-1 flex-col items-center justify-center rounded-2xl font-rounded text-lg font-bold shadow-sm disabled:opacity-50";
+  const button = "flex min-h-11 min-w-11 h-[4.5rem] flex-1 flex-col items-center justify-center rounded-2xl font-rounded text-lg leading-tight font-bold shadow-sm disabled:opacity-50";
 
   return (
     <div className="flex flex-col gap-3">
@@ -253,7 +261,8 @@ export default function BattleScreen({
               className={`${button} bg-peach-600 text-white`}
             >
               Attack{" "}
-              {cost > 0 && <span className="text-xs font-normal opacity-90">{cost} energy</span>}
+              {cost > 0 && <span className="text-xs font-normal leading-tight opacity-90">{cost} energy</span>}{" "}
+              {chance !== null && <span className="text-xs font-normal leading-tight opacity-90">{chance}% to hit</span>}
             </button>
             <button
               type="button"
@@ -284,6 +293,7 @@ export default function BattleScreen({
         </p>
       )}
       {!over && <ToolCard kind="sword" items={bag} noTool="You need a sword. Marnie Trinkett gives your first one free." onOffline={onOffline} />}
+      {!over && <ToolCard kind="armor" items={bag} noTool={NO_ARMOR} onOffline={onOffline} />}
 
       {itemsOpen && (
         // COMBAT-7: food uses the turn; closing costs nothing.

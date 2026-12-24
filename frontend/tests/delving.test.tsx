@@ -25,6 +25,8 @@ afterEach(() => vi.unstubAllGlobals());
 const stats = (energy = 100, health = 10) => ({ energy: { current: energy, max: 100 }, health: { current: health, max: 10 } });
 const fight = (level: number, enemyHp: number): Battle => ({ id: "d1", enemy: "rattlebones", placeId: "mosslantern-depths", level, enemyHp, enemyHpMax: enemyHp, turn: 0, status: "active" });
 
+const ROLL = [{ type: "initiative", you: 14, enemy: 9, first: "you" }];
+
 function page({ deepest = 5, bag = ["sword"], energy = 100, refuse = false, down = false, tools = undefined as unknown } = {}) {
   const posts: unknown[] = [];
   vi.stubGlobal(
@@ -35,12 +37,12 @@ function page({ deepest = 5, bag = ["sword"], energy = 100, refuse = false, down
       if (url === "/api/v1/me/delving") return Response.json({ deepest });
       if (url === "/api/v1/me/delving/fights") {
         posts.push(JSON.parse(String(init!.body)));
-        return refuse ? Response.json({ error: { code: "in_battle", message: "You're in a battle! Finish it first." } }, { status: 409 }) : Response.json({ battle: fight(5, 20) }, { status: 201 });
+        return refuse ? Response.json({ error: { code: "in_battle", message: "You're in a battle! Finish it first." } }, { status: 409 }) : Response.json({ battle: fight(5, 20), events: ROLL, stats: stats(99) }, { status: 201 });
       }
       throw new Error(`unexpected ${url}`);
     }),
   );
-  const spies = { onBattle: vi.fn(), onGo: vi.fn(), onOffline: vi.fn() };
+  const spies = { onStats: vi.fn(), onBattle: vi.fn(), onGo: vi.fn(), onOffline: vi.fn() };
   function Page() {
     const [pick, setPick] = useState<number | undefined>();
     return <DelvingScreen stats={stats(energy)} skill={{ skill: "combat", level: 2, xp: 5, xpToNext: 20, chance: 61 }} pick={pick} onPick={setPick} {...spies} />;
@@ -56,7 +58,7 @@ describe("DELVEUI-2, DELVEUI-5: the level and what waits there", () => {
     const line = await screen.findByTestId("level-line");
     expect(line).toHaveTextContent("Level 05Your deepest");
     const waits = screen.getByRole("region", { name: "What waits here" });
-    expect(waits).toHaveTextContent("A stronger monster waits hereLvl 5 · 20 healthRattlebonesPond SerpentSasquatch");
+    expect(waits).toHaveTextContent("A stronger monster waits hereLvl 5 · 20 healthOffense 2 · Defense 2 · Initiative 2RattlebonesPond SerpentSasquatch");
     expect(screen.getByRole("button", { name: "Forward a level" })).toBeDisabled();
     await userEvent.click(screen.getByRole("button", { name: "Back a level" }));
     expect(line).toHaveTextContent("Level 04Cleared");
@@ -74,12 +76,13 @@ describe("DELVEUI-2, DELVEUI-5: the level and what waits there", () => {
 });
 
 describe("DELVEUI-3: Delve", () => {
-  it("says what an attack takes, starts at the deepest, or at the level picked", async () => {
+  it("says what it takes, starts at the deepest, or at the level picked", async () => {
     const p = page();
     await waitFor(async () => expect(await delve()).toBeEnabled());
-    expect(await delve()).toHaveTextContent("Each attack takes 10 energy");
+    expect(await delve()).toHaveTextContent("1 energy, then 10 an attack");
     await userEvent.click(await delve());
-    await waitFor(() => expect(p.onBattle).toHaveBeenCalledWith(fight(5, 20)));
+    await waitFor(() => expect(p.onBattle).toHaveBeenCalledWith(fight(5, 20), ROLL)); // COMBAT-15
+    expect(p.onStats).toHaveBeenCalledWith(stats(99));
     expect(p.posts).toEqual([{}]);
   });
 
@@ -101,9 +104,9 @@ describe("DELVEUI-3: Delve", () => {
 });
 
 describe("DELVEUI-4: when it can't", () => {
-  it("too little energy for one attack opens the pop-up and sends nothing", async () => {
-    const p = page({ energy: 9 });
-    await asksForEnergy(await delve(), 10);
+  it("too little energy to start and attack once opens the pop-up and sends nothing", async () => {
+    const p = page({ energy: 10 });
+    await asksForEnergy(await delve(), 11);
     expect(p.posts).toEqual([]);
   });
 
@@ -149,7 +152,7 @@ describe("BATTLEUI-1, BATTLEUI-3, BATTLEUI-5: the fight", () => {
 });
 
 describe("DELVEUI-1, SKILL-15: in the game", () => {
-  it("is after Foraging, opens the dungeon, and Continue comes back to it; Profile shows no chance for Combat", async () => {
+  it("is after Foraging, opens the dungeon, and Continue comes back to it; Profile shows no chances", async () => {
     let battle: Battle | null = null;
     vi.stubGlobal(
       "fetch",
@@ -163,7 +166,7 @@ describe("DELVEUI-1, SKILL-15: in the game", () => {
         if (at === "/me/skills") return Response.json({ skills: ["mining", "combat"].map((skill) => ({ skill, level: 1, xp: 0, xpToNext: 10, chance: 60 })) });
         if (at === "/me/delving") return Response.json({ deepest: 1 });
         if (at === "/me/battle") return Response.json({ battle });
-        if (at === "/me/delving/fights") return Response.json({ battle: (battle = fight(1, 6)) }, { status: 201 });
+        if (at === "/me/delving/fights") return Response.json({ battle: (battle = fight(1, 6)), events: ROLL, stats: stats(99) }, { status: 201 });
         if (at === "/me/battle/turns") return Response.json({ battle: { ...battle!, turn: 1, status: "fled" }, events: [{ type: "escaped" }], stats: stats() });
         throw new Error(`unexpected ${url}`);
       }),
@@ -173,18 +176,20 @@ describe("DELVEUI-1, SKILL-15: in the game", () => {
     await openPlace("Delving");
     const bar = () => within(screen.getByRole("banner"));
     expect(bar().getByRole("heading", { name: "Mosslantern Depths" })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Mosslantern Depths" })).toHaveAttribute("src", "/scenes/mosslantern-depths-1.png");
+    const picture = () => screen.getByTestId("location-banner").querySelector("img");
+    expect(picture()).toHaveAttribute("src", "/farm/delving-banner.webp");
     await waitFor(async () => expect(await delve()).toBeEnabled());
     await userEvent.click(await delve());
-    // BATTLEUI-1: the dungeon's own banner and name.
+    // BATTLEUI-1: the same banner and name.
     await screen.findByTestId("battle-fighters");
     expect(bar().getByRole("heading", { name: "Mosslantern Depths" })).toBeInTheDocument();
-    expect(screen.getByTestId("location-banner").querySelector("img")).toHaveAttribute("src", "/farm/mosslantern-depths-banner.webp");
+    expect(picture()).toHaveAttribute("src", "/farm/delving-banner.webp");
+    expect(screen.getByTestId("battle-history")).toHaveTextContent("You rolled 14, Rattlebones rolled 9. You go first!");
     await userEvent.click(await screen.findByRole("button", { name: "Run" }));
     await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
     expect(bar().getByRole("heading", { name: "Mosslantern Depths" })).toBeInTheDocument();
     await openPlace("Profile");
-    expect(screen.getByTestId("skill-mining")).toHaveTextContent("60%");
+    expect(screen.getByTestId("skill-mining")).not.toHaveTextContent("%");
     expect(screen.getByTestId("skill-combat")).not.toHaveTextContent("%");
   });
 });
