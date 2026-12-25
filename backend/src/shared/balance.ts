@@ -542,8 +542,6 @@ export const balance = {
     },
     /** Out of 100 fights at full health and energy with no food: like that, and with both levels one lower or higher. */
     bossWins: { ready: 60, behind: 46, ahead: 72 },
-    /** Blackjack: out of 100 hands, how many you win by hitting until this total or more. */
-    blackjack: { standOn: 14, wins: 42 },
   },
   /** docs/design/time.md, "Monthly blessings". "10%" means +10 percentage points. */
   blessings: {

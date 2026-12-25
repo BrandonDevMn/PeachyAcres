@@ -66,10 +66,9 @@ const SKILLED = 20;
 const SKILLED_HARVEST = chanceOf(SKILLED, plusOf("diamond-watering-can"));
 /** The chance of a bite in the skilled example: Fishing level 12 and a pole of the fifth tier. */
 const SKILLED_CAST = chanceOf(12, plusOf("gold-fishing-pole"));
-/** A day's goes with this much energy. */
-const day = (energy: number, tier: "wooden" | "gold") => Math.floor(energy / energyOf(tier));
 
 const FIRST_DAYS = "Your first days";
+const AROUND = "Getting around";
 const FISHING = "Fishing";
 const GATHERING = "Mining and foraging";
 const FARMING = "Farming";
@@ -79,7 +78,7 @@ const FIGHTING = "Fighting";
 const TOWN = "Town";
 const GAMES = "Games";
 /** LIB-9: in this order. */
-export const GUIDE_GROUPS = [FIRST_DAYS, FISHING, GATHERING, FARMING, ANIMALS, MAKING, FIGHTING, TOWN, GAMES] as const;
+export const GUIDE_GROUPS = [FIRST_DAYS, AROUND, FISHING, GATHERING, FARMING, ANIMALS, MAKING, FIGHTING, TOWN, GAMES] as const;
 
 const costOf = (id: (typeof BUILDINGS)[number]["id"]) => costText(BUILDINGS.find((b) => b.id === id)!.cost);
 const recipesAt = (at: (typeof RECIPES)[number]["at"], only: (id: ItemId) => boolean = () => true): Part => ({
@@ -93,17 +92,15 @@ const TIERS = toolsOf("pickaxe");
 const xpTo = (level: number) => (B.skills.xpPerLevel * level * (level - 1)) / 2;
 const LEVELS_SHOWN = [2, 3, 5, 10, 20, 30, 50];
 const STAGES_SHOWN = [1, 3, 6, 11, 21, 31, 41, 51, 61, 71, 81];
+const BIG_STEPS = B.misc.lifeSteps.filter((x) => x > 0).join(" or ");
 const COMBAT_SHOWN = [1, 5, 10, 20];
 const DEPTHS_SHOWN = [1, 5, 10, 20, 30, 50, 75, 100];
 const YOU_SHOWN = [1, 2, 3, 5, 10];
 
-/** What an average catch sells for. */
-const averageCatch = RARITIES.reduce((sum, r) => sum + (B.fishing.rarityOdds[r] / SIDES) * B.shops.buys.gill[FISH_BY_RARITY[r][0]!], 0);
 /** The goal in each of the first rounds (COMM-1). */
 const goals = Array.from({ length: 5 }).reduce<number[]>((g) => [...g, g.length ? Math.ceil(g.at(-1)! * B.community.loopGrowth) : B.community.firstGoal], []);
 const plots = Array.from({ length: 5 }, (_, i) => [`Plot ${i + 2}`, peachies(B.farming.secondPlotPrice * 2 ** i)]);
 const slotsWin = (SIDES - B.casino.slotsWinFrom + 1) / SIDES;
-const slotsAverage = B.casino.playGold - slotsWin * B.casino.winGold;
 const hardest = B.hayThere.hardestAfter * B.hayThere.harderEvery;
 
 export const GUIDES: readonly WikiPage[] = [
@@ -116,14 +113,7 @@ export const GUIDES: readonly WikiPage[] = [
       ],
     },
     { title: "Your free tools", rows: (Object.keys(TOOL_SHOP) as ToolKind[]).map((kind) => ({ id: `item:${kind}`, note: `from ${TOOL_SHOP[kind]!.charAt(0).toUpperCase()}${TOOL_SHOP[kind]!.slice(1)}` })) },
-    {
-      title: "What a first day is worth",
-      lines: [
-        `You have ${B.player.startEnergy} energy, and a go with a Wooden tool costs ${energyOf("wooden")}. That's ${day(B.player.startEnergy, "wooden")} goes, and ${START}% of them find something: about ${Math.round((day(B.player.startEnergy, "wooden") * START) / SIDES)} finds.`,
-        `A fish sells for ${upTo(averageCatch, 1)} Peachies on average, while [[item:oak-wood]] and [[item:stone]] sell for ${peachies(B.shops.buys.walter["oak-wood"])}. So fishing earns the most at first, but wood and stone build your farm.`,
-      ],
-    },
-    { title: "What to save for", lines: [`[[item:strawberry-seeds|Seeds]] cost ${peachies(B.shops.seedPrice)} and a crop sells for ${peachies(B.shops.buys.petunia.strawberry)}: see [[how:farming]]. A [[place:workbench]] makes better tools. [[place:walter]] shows everything Walter can build.`] },
+    { title: "What to look at next", lines: [`[[item:strawberry-seeds|Seeds]] cost ${peachies(B.shops.seedPrice)} and a crop sells for ${peachies(B.shops.buys.petunia.strawberry)}: see [[how:farming]]. A [[place:workbench]] makes better tools. [[place:walter]] shows everything Walter can build.`] },
     { title: "Todos", lines: ["[[place:todos]] is where the game opens. It lists what there is to do, and most of it takes one tap. Handle all does every one-tap job your energy, Feed and tools can cover."] },
   ]),
   guide("energy", FIRST_DAYS, "Energy and health", "What uses them and what fills them", "/icons/stat-energy.png", [
@@ -247,7 +237,7 @@ export const GUIDES: readonly WikiPage[] = [
     {
       lines: [
         "There are six tools, and Armor, each in ten tiers from Wooden to Necronium. A better one costs less energy, works more often and lasts longer.",
-        "You can own as many as you like, and pick which one to use. Your Bag and the page where you use it both let you switch, free.",
+        "The first one you get of each kind is put in use for you. You can own as many as you like, and pick which one to use. Your Bag and the page where you use it both let you switch, free.",
       ],
     },
     {
@@ -260,7 +250,6 @@ export const GUIDES: readonly WikiPage[] = [
       lines: [
         "Every try takes one use, whether or not it works. Watering, harvesting, milking and sending dogs take one for each crop, animal or dog. Armor loses one for each hit you take, none for a miss.",
         "After its last use, which still counts in full, a tool breaks and is gone. Nothing takes its place by itself: pick another.",
-        `A Wooden one makes ${num(B.skills.toolDurability.wooden)} tries for ${num(B.skills.toolDurability.wooden * energyOf("wooden"))} energy in all. A Necronium one makes ${num(B.skills.toolDurability.necronium)} for ${num(B.skills.toolDurability.necronium * energyOf("necronium"))}.`,
       ],
     },
     {
@@ -273,7 +262,7 @@ export const GUIDES: readonly WikiPage[] = [
       rows: (Object.keys(TOOL_SHOP) as ToolKind[]).map((kind) => ({ id: `item:${kind}`, note: `from ${TOOL_SHOP[kind]!.charAt(0).toUpperCase()}${TOOL_SHOP[kind]!.slice(1)}` })),
     },
   ]),
-  guide("auto", FIRST_DAYS, "Auto", "Going again and again by itself", menuIcon("updater"), [
+  guide("auto", AROUND, "Auto", "Going again and again by itself", menuIcon("updater"), [
     {
       lines: [
         "Fishing, mining, foraging and fights have an Auto button. Tap it and one go starts after another, just as if you kept tapping. The odds, the energy, the wear on your tool and the XP are all the same: it only saves your thumb.",
@@ -292,19 +281,92 @@ export const GUIDES: readonly WikiPage[] = [
       ],
     },
   ]),
-  guide("bag", FIRST_DAYS, "Your Bag", "Carrying, using and throwing away", menuIcon("inventory"), [
+  guide("crossroads", AROUND, "The Crossroads", "The menu that goes everywhere", menuIcon("crossroads"), [
     {
       lines: [
-        "It holds as much as you like. Tap an item for everything about it: what it does, what it's used in, how a tool compares with the one you're using, and what you can do with it.",
-        "With more than a few things in it you can search, sort, and switch between pictures and a list.",
-        "You can sell from your Bag wherever you are, at the shop's price: see [[how:selling]]. You can eat from it too: see [[how:cooking]].",
-        "What no shop buys can be thrown away, tools included, but not Peachies or [[item:medals|medals]]. You get nothing back.",
+        "The button in the middle of the bar at the bottom opens it, from any page. Tap a picture and you're there. Tap the button again, or the page behind, to close it.",
+        "The bar itself always shows your level, energy, health, Peachies and the date.",
+      ],
+    },
+    {
+      title: "What's in it",
+      lines: [
+        "- Recent: the last four places you opened",
+        "- You: [[place:todos]], your [[how:bag|Bag]], [[place:profile]] and [[place:relationships]]",
+        "- Activities: [[place:pond|Fishing]], [[place:tunnel|Mining]] and [[place:woodland|Foraging]]",
+        "- Your farm: your farm, [[place:plots]], Sleep, [[place:mailbox|Mail]] and [[place:calendar]], and each building once Walter has built it",
+        "- Town: every shop, and [[place:news|the News Board]]",
+        "- Miscellaneous: [[how:dice-and-life|Dice and the Life Counter]], [[how:solitaire]], [[how:settings|Settings, Updater and Share]]",
+      ],
+    },
+    { title: "Finding a place", lines: ["The search button at the top finds a place by its name, or by what it is: fish finds both Fishing and [[place:gill]]."] },
+  ]),
+  guide("bag", AROUND, "Your Bag", "Carrying, sorting, using and throwing away", menuIcon("inventory"), [
+    { lines: ["It holds as much as you like. Your Peachies aren't in it: they're in the bar at the bottom."] },
+    {
+      title: "Finding things",
+      lines: [
+        "- The chips on top show one kind at a time. All shows everything again.",
+        "- Sell shows only what someone buys. Then pick a shopkeeper to see what's for them.",
+        "- With more than a few things in it you can search by name, kind, tier or rarity.",
+        "- Sort by kind, name, how many, or price.",
+        "- Switch between pictures and a list.",
+      ],
+    },
+    {
+      title: "An item's card",
+      lines: [
+        "Tap an item for its card. A tab is only there when it has something to say:",
+        "- About: what it does, where it's from and who buys it",
+        "- Yours: each of your tools of that kind and tier, with its uses left",
+        "- Compare: a tool beside the one you're using, better and worse",
+        "- Used in: what it makes, and how much of everything you have",
+      ],
+    },
+    {
+      title: "What you can do",
+      lines: [
+        "- Sell, at the shop's price, wherever you are. It sells at once, without asking. See [[how:selling]].",
+        "- Eat or drink. See [[how:cooking]].",
+        "- Use a tool, which puts it in use in place of the one before.",
+        "- Throw away what no shop buys, tools included, but not [[item:medals|medals]]. It asks first, and you get nothing back.",
+        "In a battle you can't eat from your Bag, switch tools there or throw things away. The battle has its own buttons.",
+      ],
+    },
+  ]),
+  guide("all-buttons", AROUND, "The \"all\" buttons", "Doing the whole farm in one tap", fieldIcon("sprout"), [
+    {
+      lines: [
+        "Farm pages have buttons that do everything at once. They cost exactly what doing each by hand would, roll the same dice and earn the same XP. The button says how many it will do and what it takes.",
+        "When you can't cover them all, it does as many as it can, starting with your first plot or building.",
+      ],
+    },
+    {
+      title: "What each one needs",
+      table: {
+        head: ["Button", "Stops when you run out of"],
+        rows: [
+          ["Plant all", "Seeds of the crop you pick, energy, or empty slots"],
+          ["Water all, Harvest all", "Energy, or your Watering can's uses"],
+          ["Milk all, Gather all", "Energy, or your Milk pail's uses"],
+          ["Send all", "Energy, or your Milk pail's uses"],
+          ["Fill all troughs", "Feed, or energy"],
+          ["Load all", "What the recipe you pick takes, or energy"],
+          ["Take all", "Energy"],
+        ],
+      },
+    },
+    {
+      lines: [
+        "Plant all and Load all ask what you want first. The rest start on one tap.",
+        "Milk all, Gather all and Send all include animals that weren't fed. They cost the same and give nothing, so look at the troughs first.",
+        "Handle all, on [[place:todos]], does all the one-tap ones for you.",
       ],
     },
   ]),
   guide("blessings", FIRST_DAYS, "Monthly blessings", "What each real-life month changes", gameIcon("blessing"), [
     {
-      lines: ["These follow the real calendar, not your farm's, and are the same for everyone. [[place:news|The News Board]] shows this month's. The points add to your chance before the roll.", "A month starts at midnight UTC on its first day. Across the Americas that's still the afternoon or evening of the day before."],
+      lines: ["These follow the real calendar, not your farm's, and are the same for everyone. [[place:news|The News Board]] shows this month's. The points add to your chance before the roll.", "A month starts at midnight UTC on its first day. Across the Americas that's still the afternoon or evening of the day before.", "When January or February ends, any energy or health above your usual maximum goes with it."],
       table: {
         head: ["Month", "Blessing"],
         rows: [
@@ -320,11 +382,27 @@ export const GUIDES: readonly WikiPage[] = [
       },
     },
   ]),
-  guide("settings", FIRST_DAYS, "Settings and offline", "Sound, your screen, and no internet", menuIcon("settings"), [
-    { title: "Without the internet", lines: ["Your farm needs the internet. [[how:solitaire]], [[how:dice-and-life|Dice and the Life Counter]] and this library don't: with no connection the game offers you those.", "Offline mode, in Settings, keeps you to them on purpose, until you tap Go online."] },
-    { title: "Your screen and sound", lines: ["Your phone's screen stays awake while the game is open. To save battery, switch that off in Settings.", "Sounds and music are off until you switch them on in Settings. With your phone on silent, the game is silent too."] },
+  guide("settings", AROUND, "Settings and offline", "Every switch, updates, and no internet", menuIcon("settings"), [
+    {
+      title: "The switches",
+      lines: ["They're for the phone you're on, whichever farmer is playing."],
+      table: {
+        head: ["Switch", "What it does", "To start"],
+        rows: [
+          ["Keep the screen awake", "Your phone doesn't dim or lock while the game is open. It uses more battery.", "On"],
+          ["Reduce motion", "Short fades instead of slides, and quicker goes and nights. If your phone's own Reduce Motion is on, this is too.", "Off"],
+          ["Sounds", "When you fish, mine, forage, swing a Sword or roll dice.", "Off"],
+          ["Music", "A farm tune in the background.", "Off"],
+          ["Beta features", "Shows things that aren't finished yet.", "Off"],
+          ["Offline mode", "Only what works without the internet.", "Off"],
+        ],
+      },
+    },
+    { lines: ["With your phone on silent, the game is silent too.", "Switch farmer, Log out and Delete this farmer are at the end: see [[how:farmers]]."] },
+    { title: "Without the internet", lines: ["Your farm needs the internet. [[how:solitaire]], [[how:dice-and-life|Dice and the Life Counter]] and this library don't: with no connection the game offers you those.", "Offline mode keeps you to them on purpose, until you tap Go online. Nothing happens on your farm meanwhile."] },
+    { title: "Updater and Share", lines: ["Both are in [[how:crossroads]], under Miscellaneous. Updater says when your game was last updated, and gets the newest version if there is one.", "Share sends a friend the link to the game. It says nothing about you or your farm."] },
   ]),
-  guide("farmers", FIRST_DAYS, "Your farmers", "Names, pictures, switching and deleting", menuIcon("switch-farmer"), [
+  guide("farmers", AROUND, "Your farmers", "Names, pictures, switching and deleting", menuIcon("switch-farmer"), [
     {
       title: "Names and pictures",
       lines: [
@@ -367,8 +445,6 @@ export const GUIDES: readonly WikiPage[] = [
         title: "What a cast costs",
         lines: [
           `${energyOf("wooden")} energy with a Wooden pole, down to ${energyOf("necronium")} with a Necronium one, and one use of the pole. You pay whether or not something bites, and earn ${B.skills.xpPerTry} Fishing XP either way.`,
-          `So a better pole earns twice: more bites, and more casts a day. With ${B.player.startEnergy} energy, a Wooden pole casts ${day(B.player.startEnergy, "wooden")} times and [[item:gold-fishing-pole|a Gold Fishing pole]] ${day(B.player.startEnergy, "gold")}.`,
-          `An average catch sells for ${upTo(averageCatch, 1)} Peachies.`,
         ],
       },
       {
@@ -471,7 +547,7 @@ export const GUIDES: readonly WikiPage[] = [
     },
     {
       title: "It gets harder",
-      lines: [`Every ${B.stages.harderEvery} stages take ${B.stages.harderBy}% off your chance, a point at a time. One tier of tool wins back ${B.skills.toolBonusPerTier}%, about ${upTo((B.skills.toolBonusPerTier * B.stages.harderEvery) / B.stages.harderBy, 1)} stages' worth.`],
+      lines: [`Every ${B.stages.harderEvery} stages take ${B.stages.harderBy}% off your chance, a point at a time.`],
       table: { head: ["Stage", "Takes off"], rows: STAGES_SHOWN.map((s) => [stageName(s), off(s) ? `${off(s)}%` : "Nothing"]) },
     },
     {
@@ -516,13 +592,6 @@ export const GUIDES: readonly WikiPage[] = [
           "Water each crop once a day. A day you miss doesn't count, but doesn't hurt it either. Nothing dies and nothing withers, even in Winter.",
           `Each one costs ${energyOf("wooden")} energy with a Wooden Watering can, down to ${energyOf("necronium")} with a Necronium one, takes one use of the can, and earns ${B.skills.xpPerTry} Farming XP.`,
           `In November a new seed starts with ${B.blessings.novemberWateredDays} watered day.`,
-        ],
-      },
-      {
-        title: "What a crop costs and earns",
-        lines: [
-          `With a Wooden can: ${B.farming.plantEnergy} energy to plant, ${B.farming.daysToRipen} × ${energyOf("wooden")} to water and ${B.farming.harvestEnergy} to harvest: ${B.farming.plantEnergy + B.farming.daysToRipen * energyOf("wooden") + B.farming.harvestEnergy} in all. With a Necronium one it's ${B.farming.plantEnergy + B.farming.daysToRipen * energyOf("necronium") + B.farming.harvestEnergy}.`,
-          `A crop sells for ${peachies(B.shops.buys.petunia.strawberry)}, so after the seed you're ${peachies(B.shops.buys.petunia.strawberry - B.shops.seedPrice)} up.`,
         ],
       },
       { title: "All at once", lines: ["Plant all, Water all and Harvest all do every plot you own, as far as your seeds, energy and can go."] },
@@ -579,11 +648,10 @@ export const GUIDES: readonly WikiPage[] = [
       ],
     },
     {
-      title: "What it's worth",
+      title: "How long it takes, and what it sells for",
       lines: [
-        `Milk sells for ${peachies(B.shops.buys.daisy.milk)}. At ${START}% a cow earns about ${upTo((B.shops.buys.daisy.milk * START) / SIDES, 1)} Peachies a day, so she pays for herself in about ${Math.ceil(B.animals.cowPrice / ((B.shops.buys.daisy.milk * START) / SIDES))} days.`,
-        `An egg sells for ${peachies(B.shops.buys.daisy.egg)}, which makes a chicken's about ${upTo((B.shops.buys.daisy.egg * START) / SIDES, 1)} a day and ${Math.ceil(B.animals.chickenPrice / ((B.shops.buys.daisy.egg * START) / SIDES))} days.`,
-        "The [[how:creamery|creamery]] turns both into something worth more.",
+        "Fill the trough today, sleep, and tomorrow she can give Milk, or lay an Egg. The same again the day after, for as long as you keep the trough filled.",
+        `[[item:milk]] sells for ${peachies(B.shops.buys.daisy.milk)} and an [[item:egg]] for ${peachies(B.shops.buys.daisy.egg)}. Both go into [[how:creamery|the creamery]] too.`,
       ],
     },
   ]),
@@ -640,13 +708,7 @@ export const GUIDES: readonly WikiPage[] = [
       lines: ["Tap food in your Bag to eat it, or drink it. It never takes you past your maximum, and you can't eat what would give you nothing.", "In a battle, eat with the Item button. It uses your turn, so the monster gets its attack."],
       table: { head: ["Food", "Gives"], rows: Object.entries(B.food).map(([id, food]) => [`[[item:${id}]]`, gainText(food)]) },
     },
-    {
-      title: "Is it worth it?",
-      lines: [
-        `[[item:coffee]] gives the most energy, ${B.food.coffee.energy}: ${Math.floor(B.food.coffee.energy / energyOf("wooden"))} more goes with a Wooden tool, or ${Math.floor(B.food.coffee.energy / energyOf("necronium"))} with a Necronium one. The beans alone would sell for ${peachies(B.shops.buys.petunia["coffee-beans"])}.`,
-        "[[item:cheese]] and [[item:yogurt]] come from the [[how:creamery|creamery]], and [[item:milk]] straight from the cow.",
-      ],
-    },
+    { lines: ["Nobody buys what you cook. [[item:cheese]] and [[item:yogurt]] come from the [[how:creamery|creamery]], and [[item:milk]] straight from the cow."] },
   ]),
   guide("smelting", MAKING, "Smelting", "Ingots, Glass and Coal overnight", menuIcon("smelters"), [
     {
@@ -674,11 +736,10 @@ export const GUIDES: readonly WikiPage[] = [
     },
     recipesAt("creamery"),
     {
-      title: "Is it worth it?",
+      title: "What they're for",
       lines: [
-        `Mayonnaise sells for ${peachies(B.shops.buys.daisy.mayonnaise)}. The Milk and Egg in it would sell for ${peachies(B.shops.buys.daisy.milk + B.shops.buys.daisy.egg)}, so it adds ${peachies(B.shops.buys.daisy.mayonnaise - B.shops.buys.daisy.milk - B.shops.buys.daisy.egg)}.`,
-        `Cheese sells for ${peachies(B.shops.buys.daisy.cheese)}. The Milk and Thistle in it would sell for ${peachies(B.shops.buys.daisy.milk + B.shops.buys.petunia.thistle)}, so it adds ${peachies(B.shops.buys.daisy.cheese - B.shops.buys.daisy.milk - B.shops.buys.petunia.thistle)}. You can eat it too.`,
-        "Nobody buys Yogurt for now, but it's good [[how:cooking|food]]. Mayonnaise can't be eaten on its own.",
+        `Mayonnaise sells for ${peachies(B.shops.buys.daisy.mayonnaise)} and can't be eaten on its own. Cheese sells for ${peachies(B.shops.buys.daisy.cheese)}, or you can eat it.`,
+        "Nobody buys Yogurt for now, but you can eat it. See [[how:cooking]].",
       ],
     },
   ]),
@@ -827,7 +888,7 @@ export const GUIDES: readonly WikiPage[] = [
     {
       title: "Hearts",
       lines: [
-        `Each job gives you ${heartsText(B.jobs.heartsPerJob)} of a heart with whoever asked, up to ${B.jobs.maxHearts} hearts each. That's ${B.jobs.maxHearts / B.jobs.heartsPerJob} jobs to fill one person's. You never lose them.`,
+        `Each job gives you ${heartsText(B.jobs.heartsPerJob)} of a heart with whoever asked, up to ${B.jobs.maxHearts} hearts each. You never lose them.`,
         "Someone with full hearts still asks and still pays. Hearts don't do anything else yet.",
         "See everyone's in [[place:relationships]].",
       ],
@@ -855,8 +916,22 @@ export const GUIDES: readonly WikiPage[] = [
         "Members can see each other's profile, farm and Bag, Peachies included.",
       ],
     },
-    { title: "The chest", lines: ["Anyone in the guild can put things in, and anyone can take them out. A tool keeps the uses it had. Wooden tools can't go in.", "When the last member leaves, the guild closes and what's in its chest is gone."] },
-    { title: "The guild master", lines: ["Whoever starts it. They see the code on the Guild tab, can change it, and can remove people, which changes the code too. If they leave, the longest member takes over."] },
+    {
+      title: "Getting in",
+      lines: [
+        "A code is eight letters and numbers, like ABCD-EFGH. Capitals and the dash don't matter. Only the guild master can see it, so ask them. Two guilds can have the same name, but never the same code.",
+        "Leaving is free, and you can come back with the code.",
+      ],
+    },
+    {
+      title: "The chest",
+      lines: [
+        "Anyone in the guild can put things in, Peachies too, and anyone can take them out. Nobody can see who took what.",
+        "Tools go one at a time and keep the uses they had. Wooden tools can't go in.",
+        "When the last member leaves, the guild closes and what's in its chest is gone.",
+      ],
+    },
+    { title: "The guild master", lines: ["Whoever starts it. They can copy the code or make a new one, and remove people, which changes the code too. If they leave, the longest member takes over."] },
   ]),
 
   // ---- Games
@@ -871,7 +946,6 @@ export const GUIDES: readonly WikiPage[] = [
         lines: [
           `A spin costs ${peachies(B.casino.playGold)} and ${B.casino.playEnergy} energy. A win pays back ${peachies(B.casino.winGold)}.`,
           `It rolls a ${D100}, and ${B.casino.slotsWinFrom} or more wins: ${upTo(slotsWin * SIDES, 1)}% of spins. A win shows three of a kind. Which kind it is makes no difference.`,
-          `On average that's ${upTo(slotsWin, 2)} × ${B.casino.winGold} = ${upTo(slotsWin * B.casino.winGold, 2)} Peachies back for ${B.casino.playGold} spent, so a spin costs you ${upTo(slotsAverage, 2)} Peachies in the long run. Play for fun.`,
         ],
       },
     ],
@@ -891,7 +965,6 @@ export const GUIDES: readonly WikiPage[] = [
           "Number cards count their number, a jack, queen or king counts 10, and an ace 11 or 1, whichever is better.",
           "You get two cards. Hit for another, or Stand to stop. Over 21 loses at once, and at exactly 21 you stand.",
           `The dealer then draws until ${B.casino.dealerStandsOn} or more. If they go over 21, you win. A tie loses.`,
-          `You need to win ${upTo((B.casino.playGold / B.casino.winGold) * SIDES, 1)}% of your hands to break even. Hit until you have ${B.workedOut.blackjack.standOn} or more and you win about ${B.workedOut.blackjack.wins}%, so a hand costs you about ${upTo(B.casino.playGold - (B.workedOut.blackjack.wins / SIDES) * B.casino.winGold, 2)} Peachies in the long run. Play for fun.`,
         ],
       },
     ],
@@ -934,6 +1007,13 @@ export const GUIDES: readonly WikiPage[] = [
   ]),
   guide("dice-and-life", GAMES, "Dice and Life Counter", "For your own tabletop games", menuIcon("life-counter"), [
     { title: "Dice", lines: [`Dice with ${B.misc.dice.map(num).join(", ").replace(/, ([^,]*)$/, " and $1")} sides. Every side is as likely, and a d2 says Heads or Tails. The last ${B.misc.rollsShown} rolls stay up. Nothing in your farm depends on them.`] },
-    { title: "The Life Counter", lines: [`Starts at ${B.misc.lifeStart}, with a full-screen table for two or four players.`] },
+    { title: "The Life Counter", lines: [`For one player it starts at ${B.misc.lifeStart} and goes up or down by one, or by ${BIG_STEPS}. It can go below zero.`, "Your total stays until you tap Reset, even if you close the game."] },
+    {
+      title: "For two or four players",
+      lines: [
+        `Each table fills the screen, with a panel facing each player. It first asks what everyone starts at: ${B.misc.tableLifeChoices.join(", ").replace(/, ([^,]*)$/, " or $1")}. ${B.misc.tableLifeStart[2]} is chosen for two players and ${B.misc.tableLifeStart[4]} for four.`,
+        "Tap the plus or minus half of your panel to change your total by one. Exit keeps the totals for later, and Reset starts everyone again.",
+      ],
+    },
   ]),
 ];

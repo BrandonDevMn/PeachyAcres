@@ -133,7 +133,9 @@ function parts(id: ItemId): Part[] {
   const uses = usedIn(id);
   const built = BUILDINGS.filter((b) => b.cost[id]);
   const crop = CROPS.find((c) => c.seed === id);
+  const grown = CROPS.find((c) => c.id === id);
   const what: Line[] = [
+    ...(grown ? [grown.about] : []),
     ...(tool ? [TOOL_FOR[tool.kind]] : []),
     ...(foodInfo(id) ? ["It never takes you past your maximum. In a battle it uses your turn. See [[how:cooking]]."] : []),
     ...(isFish(id) ? ["It can live in your [[place:aquarium]]."] : []),

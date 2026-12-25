@@ -254,6 +254,17 @@ const movesTable = (id: MonsterId | (typeof BOSSES)[number]["id"], bonus: number
   },
 });
 
+/** BOSS-1: what each one is. The user's. */
+const KIND: Record<(typeof BOSSES)[number]["id"], string> = {
+  "hissy-fitz": "Medusa",
+  "rusty-hinges": "Iron golem",
+  scorchibald: "Red dragon",
+  "seymour-lots": "Cyclops",
+  "sir-mortimer-gloom": "Death knight",
+  "count-snackula": "Vampire",
+  "tara-rasque": "The Tarasque of French legend",
+  lichard: "Lich",
+};
 const ENEMY_NAMES: Record<MonsterId, string> = { rattlebones: "Rattlebones", "pond-serpent": "Pond Serpent", sasquatch: "Sasquatch" };
 const DROPS: Record<MonsterId, ItemId> = { rattlebones: "bone", "pond-serpent": "serpent-scale", sasquatch: "tuft-of-fur" };
 /** The dungeon stages a monster's table shows. */
@@ -274,6 +285,7 @@ const bossPage = (b: (typeof BOSSES)[number]): WikiPage => {
     about: `Stage ${s.stage} of the mine, ${s.health} health`,
     icon: enemyIcon(`${b.id}-1`),
     facts: [
+      { label: "What it is", value: KIND[b.id] },
       { label: "Where", value: `Stage ${s.stage} of [[place:tunnel]]` },
       { label: "Health", value: num(s.health) },
       { label: "Offense", value: num(s.offense) },

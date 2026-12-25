@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-24 (after change 168). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-24 (after change 169). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -208,8 +208,11 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   groups are Claude's. No API or migration change. **Next: the Fishe-dex**, a draft in `docs/changes/167-fishe-dex.md` with questions open. After that, library
   icons in more places, a few at a time.
 - Change 168 shipped, before 167, at the user's request: what the library lacked. The chance per cast, tables for the chance to hit, who each boss is a fair
-  fight for (the user said yes to telling players), Blackjack's odds, Auto, when weeks and months turn, your farmers, and pages for the animals and for Todos,
+  fight for (the user said yes to telling players), Auto, when weeks and months turn, your farmers, and pages for the animals and for Todos,
   Profile, Relationships, Mailbox and Calendar. Only words and `balance.workedOut`, which changes nothing in the game. No API or migration change.
+- Change 169 shipped: no profit math in the library (LIB-14: players do that on their own), and a Getting around group: The Crossroads, the Bag, the "all"
+  buttons and Settings, with more on guilds, the Life Counter, what each boss is, and the crops' own lines. No API or migration change. **Next: one line about
+  each item, fish and monster**, drafted by Claude for the user to review before they go in.
 - The user asked about storage (2026-12-24): iOS 17 and later gives a Home Screen app about 60% of the disk; everything in `public/` is 15 MB.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.

@@ -24,10 +24,13 @@ townsperson. It's part of the game's files; the server isn't asked.
 - **LIB-8** A person's page: who they are (their bio), their place, what they sell, buy and build, with prices. A place's page: who or what is
   there, and what it's for. A monster's page: where it is, its health, bonuses, every move with its damage and recharge, and its drop.
   A boss's also says who it's a fair fight for (LIB-13).
-- **LIB-9** How to play is written pages, one subject each, in groups: Your first days, Fishing, Mining and foraging, Farming, Animals,
+- **LIB-9** How to play is written pages, one subject each, in groups: Your first days, Getting around, Fishing, Mining and foraging, Farming, Animals,
   Making things, Fighting, Town, Games. Each explains how the thing works in full: every roll in order, the die, every bonus and limit,
   and a worked example.
   *Why:* math first, as much as there is. Players who are bored stop reading (the user's choice, 2026-12-24).
+- **LIB-14** Pages give the facts of earning, never the sums: what a thing costs, how long it takes and what it sells for, but not what it earns,
+  when it pays for itself or whether it's worth it.
+  *Why:* players do that math on their own (the user, 2026-12-24). The math in LIB-9 is how a roll works.
 - **LIB-10** Pages use game terms only, never how the app is built, and are the same for everyone, never the player's own numbers. So all of
   it works offline (OFF-1).
 - **LIB-11** Every page has an id that never changes ("how:fishing", "item:trout", "person:gill", "place:pond", "monster:lichard"). Every link
@@ -36,10 +39,12 @@ townsperson. It's part of the game's files; the server isn't asked.
 - **LIB-12** Without Beta features, Delving's pages, links and search results aren't there (MISC-18). Its items keep their pages, which say they
   can't be found for now.
 - **LIB-13** Odds that nothing in the game holds, only playing it shows, are `balance.workedOut`: the levels and gear each boss is made for
-  and how often they win (BOSS-5), and Blackjack's. Tests play them again and fail when one stops being true.
+  and how often they win (BOSS-5). Tests play them again and fail when one stops being true.
 
 (LIB-1, LIB-2 and LIB-4 are retired: the shelf of books and its item list.)
 
 ## Ideas / not now
 
+- One line about each item, fish and monster: Claude drafts them, the user reviews the list before any go in (2026-12-24).
+- Tables of earnings, payback times and catches to finish a set, and Blackjack's odds (declined 2026-12-24, LIB-14).
 - The player's own chances beside the rules (offered and declined 2026-12-24).

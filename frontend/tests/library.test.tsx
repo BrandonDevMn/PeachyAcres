@@ -140,6 +140,8 @@ describe("LIB-8: people, places and monsters", () => {
     }
     expect(words("monster:hissy-fitz")).toContain("Stony Stare 3 to 10 On a 1 on a d6, 16.7% of turns");
     expect(words("monster:hissy-fitz")).toContain("Snake Snap 3 to 6 Always");
+    expect(words("monster:hissy-fitz")).toContain("What it is: Medusa"); // BOSS-1
+    expect(words("item:peach")).toContain("The signature crop of Peachy Acres.");
     expect(words("monster:hissy-fitz")).toContain("Guards: Copper Ore, from stage 11");
   });
 
@@ -172,8 +174,7 @@ describe("LIB-13: worked out by playing it", () => {
     expect(words("monster:rusty-hinges")).toContain("With both levels one lower it's about 46, and one higher about 72.");
     expect(words("monster:lichard")).toContain("50 + 8 + 40 − 35 = 63%");
   });
-  it("Blackjack, and the odds for each cast", () => {
-    expect(words("how:blackjack")).toContain("Hit until you have 14 or more and you win about 42%, so a hand costs you about 0.74 Peachies");
+  it("the odds for each cast", () => {
     expect(words("how:fishing")).toContain("Epic 0.82%, 1 in 121 1.29%, 1 in 78"); // 55% and 86% of 1.5%
   });
   it("the hit tables, the dungeon's only with Beta features", () => {
@@ -189,9 +190,21 @@ describe("LIB-13: worked out by playing it", () => {
 });
 
 describe("LIB-9: How to play", () => {
-  it("nine groups, in order, each with something in it", () => {
+  it("ten groups, in order, each with something in it", () => {
     expect(groupsOf("how", true).map((g) => g.name)).toEqual([...GUIDE_GROUPS]);
-    expect(GUIDE_GROUPS).toHaveLength(9);
+    expect(GUIDE_GROUPS).toHaveLength(10);
+  });
+
+  it("LIB-14: facts, not profit: what's worth it is for the player to work out", () => {
+    for (const p of ALL_PAGES) expect(wordsOf(p), p.id).not.toMatch(/worth it|long run|on average|pays? for (her|it|him)self|break even|earns? the most/i);
+  });
+
+  it("Getting around: the menu, the Bag, the all buttons and Settings", () => {
+    expect(groupsOf("how", true).find((g) => g.name === "Getting around")!.entries.map((e) => e.title)).toEqual(["Auto", "The Crossroads", "Your Bag", 'The "all" buttons', "Settings and offline", "Your farmers"]);
+    expect(words("how:all-buttons")).toContain("Fill all troughs Feed, or energy"); // ANIMALUI-4
+    expect(words("how:dice-and-life")).toContain("10, 20, 30 or 40. 20 is chosen for two players and 40 for four."); // MISC-24
+    expect(words("how:tools")).toContain("The first one you get of each kind is put in use for you."); // SKILL-13
+    expect(words("how:guilds")).toContain("Capitals and the dash don't matter."); // GUILD-4
   });
 
   it("the worked examples are what the game works out", () => {
@@ -211,14 +224,13 @@ describe("LIB-9: How to play", () => {
     expect(words("how:fish-rarity")).toContain("Common 50.26% 12 4.188%, 1 in 24");
     expect(words("how:tools")).toContain("Iron 5 +15% 250");
     expect(words("how:harvest")).toContain("55% × 1 in 3 = 18.3% of harvests give 2.");
-    expect(words("how:farming")).toContain("1 energy to plant, 10 × 6 to water and 1 to harvest: 62 in all.");
     expect(words("how:stages")).toContain("11 6%"); // STAGE-6
     expect(words("how:skills")).toContain("5 40 100"); // SKILL-3: 10 + 20 + 30 + 40
     expect(words("how:skills")).toContain("2 10 110 12"); // PLAYER-12, PLAYER-13
-    expect(words("how:slots")).toContain("0.5 × 3 = 1.5 Peachies back for 2 spent, so a spin costs you 0.5");
+    expect(words("how:slots")).toContain("51 or more wins: 50% of spins"); // CASINO-3
     expect(words("how:town-goal")).toContain("4 68"); // COMM-1
     expect(words("how:jobs")).toContain("10 × 2 + 10% = 22 Peachies");
-    expect(words("how:creamery")).toContain("so it adds 15 Peachies. You can eat it too.");
+    expect(words("how:animals")).toContain("Milk sells for 20 Peachies and an Egg for 10 Peachies.");
     expect(words("how:plots")).toContain("Plot 3 500 Peachies");
   });
 
