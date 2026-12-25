@@ -15,11 +15,11 @@ let ranchers = 0;
 const NOVEMBER = Date.UTC(2026, 10, 20, 12);
 const appWith = (...dice: number[]) => createApp(() => NOW, picks(...(dice.length ? dice : [0])));
 
-async function rancher({ barns = 1, items = {} as Record<string, number>, energy = 100, day = 3 } = {}) {
+async function rancher({ barns = 1, items = {} as Record<string, number>, energy = 1000, day = 3 } = {}) {
   const cookie = await signedInFarm();
   const farmId = (await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(await hashToken(cookie.split("=")[1]!)).first<{ farm_id: string }>())!.farm_id;
   await env.DB.prepare(
-    "insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, day_count, barns) values (?, ?, ?, 'fox', ?, ?, 100, ?, ?)",
+    "insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, day_count, barns, energy_x10) values (?, ?, ?, 'fox', ?, ?, 1000, ?, ?, 1)",
   )
     .bind(farmId, `Rancher ${++ranchers}`, `rancher ${ranchers}`, NOW, energy, day, barns)
     .run();
@@ -110,7 +110,7 @@ describe("ANIMAL-6, ANIMAL-7: the trough and sleeping", () => {
     expect(res.status).toBe(200);
     const body = await json(res);
     expect(body.barns[0].trough).toBe(1);
-    expect(body.stats.energy.current).toBe(99);
+    expect(body.stats.energy.current).toBe(990);
     expect(body.items).toEqual([{ itemId: "feed", quantity: 1 }]);
     expect((await json(await call(app, "POST", "/api/v1/me/barns/troughs", cookie, { barn: 1 }))).error.code).toBe("already_full");
     expect(await qty(farmId, "feed")).toBe(1);
@@ -156,7 +156,7 @@ describe("ANIMAL-8: milking", () => {
     expect(res.status).toBe(200);
     const body = await json(res);
     expect(body.milked).toEqual([{ cowId: cow, milk: true }]);
-    expect(body.stats.energy.current).toBe(94);
+    expect(body.stats.energy.current).toBe(940);
     expect(body.items).toEqual([
       { itemId: "milk-pail", quantity: 1 },
       { itemId: "milk", quantity: 1 },
@@ -178,11 +178,11 @@ describe("ANIMAL-8: milking", () => {
     const never = await json(await call(appWith(99), "POST", "/api/v1/me/cows/milkings", cookie, { cowId: unfed }));
     expect(never.milked).toEqual([{ cowId: unfed, milk: false }]);
     expect(await qty(farmId, "milk")).toBe(0);
-    expect(await energyOf(farmId)).toBe(88);
+    expect(await energyOf(farmId)).toBe(880);
   });
 
   it("Milk all: every cow in the barn not milked today, as far as energy goes", async () => {
-    const { cookie, farmId } = await rancher({ items: { "milk-pail": 1 }, energy: 13 });
+    const { cookie, farmId } = await rancher({ items: { "milk-pail": 1 }, energy: 130 });
     const a = await cowIn(farmId, 1, 1, "Bessie", 3);
     const b = await cowIn(farmId, 1, 2, "Mabel", 3);
     await cowIn(farmId, 1, 3, "Dottie", 3);
@@ -191,7 +191,7 @@ describe("ANIMAL-8: milking", () => {
       { cowId: a, milk: true },
       { cowId: b, milk: false },
     ]);
-    expect(body.stats.energy.current).toBe(1);
+    expect(body.stats.energy.current).toBe(10);
     expect((await json(await call(appWith(99), "POST", "/api/v1/me/cows/milkings", cookie, { barn: 1 }))).error.code).toBe("too_tired");
   });
 
@@ -219,7 +219,7 @@ describe("ANIMAL-8: milking", () => {
     const answers = await Promise.all([1, 2, 3].map(() => call(appWith(99), "POST", "/api/v1/me/cows/milkings", cookie, { cowId: cow })));
     expect(answers.map((r) => r.status).sort()).toEqual([200, 409, 409]);
     expect(await qty(farmId, "milk")).toBe(1);
-    expect(await energyOf(farmId)).toBe(94);
+    expect(await energyOf(farmId)).toBe(940);
   });
 });
 

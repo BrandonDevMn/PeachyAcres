@@ -17,7 +17,7 @@ const empty = (creamery: number): CreameryView => ({ creamery, making: null, rea
 const working = (creamery: number): CreameryView => ({ creamery, making: "cheese", ready: false });
 const done = (creamery: number): CreameryView => ({ creamery, making: "mayonnaise", ready: true });
 
-function setup(creameries: CreameryView[], bag: Record<string, number>, energy = 50) {
+function setup(creameries: CreameryView[], bag: Record<string, number>, energy = 500) {
   const posts: [string, unknown][] = [];
   const items = Object.entries(bag).map(([itemId, quantity]) => ({ itemId, quantity }));
   vi.stubGlobal(
@@ -28,7 +28,7 @@ function setup(creameries: CreameryView[], bag: Record<string, number>, energy =
       if (path === "/creameries") return Response.json({ creameries, nextCost: {} });
       posts.push([path, JSON.parse(String(init!.body))]);
       const taking = path === "/creameries/products";
-      return Response.json({ creameries: creameries.map((c) => (taking ? empty(c.creamery) : working(c.creamery))), nextCost: {}, count: 1, got: taking ? [{ itemId: "mayonnaise", quantity: 2 }] : [], stats: { energy: { current: 48, max: 100 }, health: { current: 10, max: 10 } }, items });
+      return Response.json({ creameries: creameries.map((c) => (taking ? empty(c.creamery) : working(c.creamery))), nextCost: {}, count: 1, got: taking ? [{ itemId: "mayonnaise", quantity: 2 }] : [], stats: { energy: { current: 480, max: 1000 }, health: { current: 10, max: 10 } }, items });
     }),
   );
   const spies = { onOffline: vi.fn(), onToast: vi.fn(), onWalter: vi.fn(), onStats: vi.fn() };
@@ -68,7 +68,7 @@ describe("CREAMUI-3: Take all", () => {
     const { posts, onToast } = setup([done(1), done(2)], {});
     await cards();
     await waitFor(() => expect(button(/^Take all/)).toBeEnabled());
-    expect(button(/^Take all/)).toHaveTextContent("2 of 2 · 2 energy");
+    expect(button(/^Take all/)).toHaveTextContent("2 of 2 · 20 energy");
     await userEvent.click(button(/^Take all/));
     expect(posts).toEqual([["/creameries/products", { all: true }]]);
     await waitFor(() => expect(onToast).toHaveBeenCalledWith({ icon: "/icons/item-mayonnaise.png", text: "+2 Mayonnaise" }));
@@ -82,7 +82,7 @@ describe("CREAMUI-4, CREAM-7: loading asks which recipe", () => {
     await waitFor(() => expect(button(/Load Creamery 1/)).toBeEnabled());
     await userEvent.click(button(/Load Creamery 1/));
     const sheet = screen.getByRole("dialog", { name: "What do you want to load?" });
-    expect(within(sheet).getAllByRole("img", { name: /=/ }).map((i) => i.getAttribute("aria-label"))).toEqual(["1 Milk + 1 Egg + 1 energy = Mayonnaise", "1 Milk + 1 Thistle + 1 energy = Cheese", "1 Milk + 1 Honey + 1 energy = Yogurt"]);
+    expect(within(sheet).getAllByRole("img", { name: /=/ }).map((i) => i.getAttribute("aria-label"))).toEqual(["1 Milk + 1 Egg + 10 energy = Mayonnaise", "1 Milk + 1 Thistle + 10 energy = Cheese", "1 Milk + 1 Honey + 10 energy = Yogurt"]);
     expect(within(sheet).getByRole("button", { name: /Yogurt/ })).toBeDisabled();
     expect(sheet).toHaveTextContent("You need Honey.");
     expect(sheet).toHaveTextContent("You have 2 Milk and 1 Thistle");
@@ -96,7 +96,7 @@ describe("CREAMUI-4, CREAM-7: loading asks which recipe", () => {
     await cards();
     await waitFor(() => expect(button(/^Load all/)).toBeEnabled());
     await userEvent.click(button(/^Load all/));
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Loads 2 of 3 · 2 energy/ }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Loads 2 of 3 · 20 energy/ }));
     await waitFor(() => expect(posts).toEqual([["/creameries/loads", { makes: "mayonnaise", all: true }]]));
   });
 });

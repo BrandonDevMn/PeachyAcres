@@ -23,7 +23,7 @@ function server({ level = 2 as number | null, progress = { sum: 17, next: 20 } a
           character: {
             userName: "WrenPeach4",
             iconId: "fox",
-            stats: { energy: { current: 90, max: after ? 120 : 110 }, health: { current: 10, max: after ? 12 : 11 } },
+            stats: { energy: { current: 900, max: after ? 120 : 110 }, health: { current: 10, max: after ? 12 : 11 } },
             date: { dayCount: 0, year: 1, month: "sprong", day: 1 },
             ...(level === null ? {} : { level: after ? level + 1 : level, ...(progress ? { levelProgress: progress } : {}) }),
           },
@@ -39,7 +39,7 @@ function server({ level = 2 as number | null, progress = { sum: 17, next: 20 } a
           d10: 1,
           d6: null,
           find: { itemId: "stone", quantity: 1 },
-          stats: { energy: { current: 80, max: levelUp ? 120 : 110 }, health: { current: 10, max: levelUp ? 12 : 11 } },
+          stats: { energy: { current: 800, max: levelUp ? 120 : 110 }, health: { current: 10, max: levelUp ? 12 : 11 } },
           skill: { skill: "mining", level: 5, xp: 0, xpToNext: 50, chance: 54, leveledUp: levelUp },
           characterLevel: { level: levelUp ? 3 : 2, leveledUp: levelUp },
         });
@@ -98,7 +98,7 @@ describe("PLAYER-15: the level-up", () => {
     await waitFor(() => expect(button).toBeEnabled());
     await userEvent.click(button);
     await screen.findByTestId("toast");
-    await waitFor(() => expect(screen.getByTestId("toast")).toHaveTextContent("You reached level 3! +10 energy, +2 health"), { timeout: 7000 });
+    await waitFor(() => expect(screen.getByTestId("toast")).toHaveTextContent("You reached level 3! +100 energy, +2 health"), { timeout: 7000 });
     await waitFor(() => expect(screen.getByTestId("footer-level")).toHaveTextContent("Lv 3"));
     expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("/120");
   });
@@ -106,7 +106,7 @@ describe("PLAYER-15: the level-up", () => {
 
 describe("PLAYER-15: the Admin list", () => {
   it("shows each player's level", async () => {
-    const pal = { id: "p", userName: "Pal", iconId: "fox", farmName: "Pal Farm", farmIconId: "cottage", joinedAt: 0, lastPlayedAt: null, stats: { dayCount: 0, energy: 100, health: 10, plots: 1, barns: 0, coops: 0 }, level: 3 };
+    const pal = { id: "p", userName: "Pal", iconId: "fox", farmName: "Pal Farm", farmIconId: "cottage", joinedAt: 0, lastPlayedAt: null, stats: { dayCount: 0, energy: 1000, health: 10, plots: 1, barns: 0, coops: 0 }, level: 3 };
     const bare = { ...pal, id: "b", userName: null, stats: null, level: null };
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ players: [pal, bare] })));
     render(<AdminScreen onOpen={() => {}} onLog={() => {}} />);

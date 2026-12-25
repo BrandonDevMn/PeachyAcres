@@ -13,16 +13,16 @@ import { fakeKennels } from "./helpers/fakeKennels";
 // Covers the tool tiers on screen: docs/ux/town-screens.md, dogs.md, farm.md and design/skills.md.
 
 const items = (...ids: string[]) => ids.map((itemId) => ({ itemId, quantity: 1 })) as InventoryItem[];
-const STATS = { energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } };
+const STATS = { energy: { current: 1000, max: 1000 }, health: { current: 10, max: 10 } };
 
 describe("TOWNUI-4: what each tool does, in its shop", () => {
   it("Wooden and Diamond of each kind, and Necronium", () => {
     const lines = (["pickaxe", "watering-can", "sword", "milk-pail", "armor"] as const).map((k) => [toolLine(toolsOf(k)[0]!), toolLine(toolsOf(k)[5]!), toolLine(toolsOf(k)[9]!)]);
     expect(lines).toEqual([
-      ["6 energy a try, lasts 100 uses", "4 energy a try, +25% chance, lasts 350 uses", "2 energy a try, +45% chance, lasts 550 uses"],
-      ["6 energy a crop, lasts 100 uses", "4 energy a crop, +25% abundant harvests, lasts 350 uses", "2 energy a crop, +45% abundant harvests, lasts 550 uses"],
-      ["Hits for 1 to 6, 6 energy an attack, lasts 100 uses", "Hits for 6 to 11, +25% to hit, 4 energy an attack, lasts 350 uses", "Hits for 10 to 15, +45% to hit, 2 energy an attack, lasts 550 uses"],
-      ["6 energy an animal or dog, lasts 100 uses", "4 energy an animal or dog, +25% milk, eggs and dog finds, lasts 350 uses", "2 energy an animal or dog, +45% milk, eggs and dog finds, lasts 550 uses"],
+      ["60 energy a try, lasts 100 uses", "40 energy a try, +25% chance, lasts 350 uses", "20 energy a try, +45% chance, lasts 550 uses"],
+      ["6 energy a crop, lasts 1,000 uses", "4 energy a crop, +25% abundant harvests, lasts 3,500 uses", "2 energy a crop, +45% abundant harvests, lasts 5,500 uses"],
+      ["Hits for 1 to 6, 60 energy an attack, lasts 100 uses", "Hits for 6 to 11, +25% to hit, 40 energy an attack, lasts 350 uses", "Hits for 10 to 15, +45% to hit, 20 energy an attack, lasts 550 uses"],
+      ["60 energy an animal or dog, lasts 100 uses", "40 energy an animal or dog, +25% milk, eggs and dog finds, lasts 350 uses", "20 energy an animal or dog, +45% milk, eggs and dog finds, lasts 550 uses"],
       ["Blocks 1 damage a hit, lasts 100 uses", "Blocks 6 damage a hit, lasts 350 uses", "Blocks 10 damage a hit, lasts 550 uses"],
     ]);
   });
@@ -36,7 +36,7 @@ describe("FARM-11: the cost on the field is the can's in use", () => {
 });
 
 describe("ACT-2, SKILL-10: the chance on an action screen counts the tool", () => {
-  it.each([[["pickaxe"], "6 energy · 55% chance"], [["pickaxe", "diamond-pickaxe"], "4 energy · 80% chance"]])("%s: %s", (owned, shown) => {
+  it.each([[["pickaxe"], "60 energy · 55% chance"], [["pickaxe", "diamond-pickaxe"], "40 energy · 80% chance"]])("%s: %s", (owned, shown) => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: items(...owned) })));
     render(<ActivityScreen activity={miningAt(TUNNEL)} stats={STATS} items={items(...owned)} skill={{ skill: "mining", level: 1, xp: 0, xpToNext: 10, chance: 50 }} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
     expect(screen.getByRole("button", { name: /Swing your pickaxe/ })).toHaveTextContent(shown);
@@ -59,6 +59,6 @@ describe("DOG-8, DOGUI-2: no Milk pail", () => {
 
   it("any tier will do", async () => {
     show(items("iron-milk-pail"));
-    expect(await screen.findByRole("button", { name: "Send all · 1 dogs · 5 energy" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Send all · 1 dogs · 50 energy" })).toBeInTheDocument();
   });
 });

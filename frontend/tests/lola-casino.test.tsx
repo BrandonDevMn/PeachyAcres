@@ -15,7 +15,7 @@ import { setOn } from "../src/switches";
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
-const STATS = { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } };
+const STATS = { energy: { current: 900, max: 1000 }, health: { current: 10, max: 10 } };
 const hand = (over: Partial<BlackjackHand> = {}): BlackjackHand => ({
   id: "h1",
   turn: 0,
@@ -65,7 +65,7 @@ describe("TOWN-1, CASINO-8: Lola in Town", () => {
     expect(screen.getByRole("img", { name: "Lola Stakes" })).toHaveAttribute("src", "/icons/person-lola.png");
     expect(screen.getByTestId("lola-greeting")).toHaveTextContent("Warm seat, fresh deck?");
     const games = within(screen.getByRole("list", { name: "Games" })).getAllByRole("button");
-    expect(games.map((g) => g.textContent)).toEqual(["Slots2 Peachies · 5 energy a spin›", "Blackjack2 Peachies · 5 energy a hand›", "Hay ThereFree · 1 energy a run›"]);
+    expect(games.map((g) => g.textContent)).toEqual(["Slots2 Peachies · 50 energy a spin›", "Blackjack2 Peachies · 50 energy a hand›", "Hay ThereFree · 10 energy a run›"]);
     await userEvent.click(games[1]!);
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Blackjack" })).toBeInTheDocument();
     await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to The Lucky Peach" }));
@@ -85,8 +85,8 @@ describe("TOWN-1, CASINO-8: Lola in Town", () => {
   });
 });
 
-function screenProps(gold: number | null = 10, energy = 90) {
-  return { gold, stats: { ...STATS, energy: { current: energy, max: 100 } }, onItems: vi.fn(), onStats: vi.fn(), onToast: vi.fn(), onOffline: vi.fn() };
+function screenProps(gold: number | null = 10, energy = 900) {
+  return { gold, stats: { ...STATS, energy: { current: energy, max: 1000 } }, onItems: vi.fn(), onStats: vi.fn(), onToast: vi.fn(), onOffline: vi.fn() };
 }
 
 describe("CASINO-3, CASINO-8: Slots", () => {
@@ -123,8 +123,8 @@ describe("CASINO-3, CASINO-8: Slots", () => {
     expect(screen.getByTestId("lola-says")).toHaveTextContent("You'll need 2 Peachies, sugar.");
     broke.unmount();
     const tired = render(<SlotsScreen {...screenProps(10, 4)} />);
-    expect(screen.getByTestId("lola-says")).toHaveTextContent("Rest up—games need 5 energy.");
-    await asksForEnergy(screen.getByRole("button", { name: /Spin/ }), 5);
+    expect(screen.getByTestId("lola-says")).toHaveTextContent("Rest up—games need 50 energy.");
+    await asksForEnergy(screen.getByRole("button", { name: /Spin/ }), 50);
     tired.unmount();
     for (const [code, said] of [["no_gold", LOLA.broke], ["too_tired", LOLA.tired]] as const) {
       vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: { code, message: "x" } }, { status: 409 })));

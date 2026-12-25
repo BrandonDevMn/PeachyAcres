@@ -244,7 +244,7 @@ export function buildingRoutes(k: Kind) {
     return c.json({ ...view(k, (await farmOf(c, farmId, k))!), items: await backpack(c, farmId) }, 201);
   });
 
-  // Fill a trough with 1 feed, for 1 energy (docs/design/animals.md). One full trough feeds every animal in the
+  // Fill a trough with feed, for energy (docs/design/animals.md). One full trough feeds every animal in the
   // building for the night; sleeping empties it.
   routes.post("/troughs", async (c) => {
     const input = await body<Record<string, unknown>>(c);

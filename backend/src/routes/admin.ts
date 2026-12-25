@@ -40,7 +40,7 @@ export function adminOnly(): MiddlewareHandler<AuthEnv> {
 const PLAYERS = `
   select f.id, f.created_at as joinedAt, ch.user_name as userName, ch.icon_id as iconId,
          fp.name as farmName, fp.icon_id as farmIconId,
-         ch.day_count as dayCount, ch.energy, ch.health, ch.plots, ch.barns, ch.coops, ch.level,
+         ch.day_count as dayCount, ch.energy * (case ch.energy_x10 when 1 then 1 else 10 end) as energy, ch.health, ch.plots, ch.barns, ch.coops, ch.level,
          nullif(max(coalesce((select max(s.expires_at) - ${SESSION_TTL_MS} from sessions s where s.farm_id = f.id), 0), coalesce(f.last_played_at, 0)), 0) as lastPlayedAt
     from farms f
     left join characters ch on ch.farm_id = f.id

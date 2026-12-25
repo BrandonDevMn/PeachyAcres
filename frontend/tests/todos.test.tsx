@@ -25,7 +25,7 @@ const PLACES: Farm["places"] = [
   { page: "delving", id: "delving", name: "Mosslantern Depths" },
 ];
 const QUIET: Farm = {
-  energy: 100, month: "sprong", items: [], tools: TOOLS, plots: plots(), barns: [], coops: [], dogs: fakeKennels([]),
+  energy: 1000, month: "sprong", items: [], tools: TOOLS, plots: plots(), barns: [], coops: [], dogs: fakeKennels([]),
   smelters: { smelters: [], nextCost: {} as never }, creameries: { creameries: [], nextCost: {} as never }, jobs: { jobs: [], hearts: [] }, places: PLACES,
 };
 const BUSY: Farm = {
@@ -44,10 +44,10 @@ const row = (id: string, over: Partial<Farm>, from = QUIET) => todosFor({ ...fro
 const GATHERS = ["pond", "tunnel", "woodland", "delving"];
 
 describe("TODO-2: low energy", () => {
-  it("below 6 the only row is Sleep, whatever else there is; at 6 the list is back", () => {
-    expect(todosFor({ ...BUSY, energy: 5 })).toEqual([expect.objectContaining({ id: "sleep", go: "sleep" })]);
+  it("below 60 the only row is Sleep, whatever else there is; at 60 the list is back", () => {
+    expect(todosFor({ ...BUSY, energy: 50 })).toEqual([expect.objectContaining({ id: "sleep", go: "sleep" })]);
     expect(ids({ energy: 0 }, BUSY)).toEqual(["sleep"]);
-    expect(ids({ energy: 6 }, BUSY).length).toBeGreaterThan(10);
+    expect(ids({ energy: 60 }, BUSY).length).toBeGreaterThan(10);
   });
 });
 
@@ -61,8 +61,8 @@ describe("TODO-3, TODO-7: the rows and their order", () => {
 
   it("nothing to do leaves fishing, mining, foraging and delving", () => {
     expect(ids({})).toEqual(GATHERS);
-    expect(row("delving", {})).toMatchObject({ title: "Delve in Mosslantern Depths", detail: "6 energy an attack", go: "delving" });
-    expect(row("pond", {})).toMatchObject({ title: "Fish at Lazy Lure Pond", detail: "6 energy a go", go: "pond" });
+    expect(row("delving", {})).toMatchObject({ title: "Delve in Mosslantern Depths", detail: "60 energy an attack", go: "delving" });
+    expect(row("pond", {})).toMatchObject({ title: "Fish at Lazy Lure Pond", detail: "60 energy a go", go: "pond" });
   });
 
   it("nothing known yet makes nothing up", () => {
@@ -83,12 +83,12 @@ describe("TODO-3, TODO-7: the rows and their order", () => {
 
 describe("TODO-4: counts and costs in the row", () => {
   it("as many as energy, Feed and the tool cover, and who wasn't fed", () => {
-    expect(row("collect-barns", {}, BUSY)).toMatchObject({ detail: "2 cows · 12 energy · 1 not fed", button: "Milk all", job: { kind: "collect", where: "barns", count: 2 } });
-    expect(row("collect-barns", { tools: [...TOOLS.slice(0, 4), tool("milk-pail", 1)] }, BUSY)!.detail).toBe("1 of 2 cows · 6 energy · 1 not fed");
-    expect(row("water", { energy: 13 }, BUSY)!.detail).toBe("2 of 3 crops · 12 energy");
-    expect(row("fill-barns", { items: bag({ feed: 1 }), barns: [building(1, 0), building(2, 0)] })!.detail).toBe("1 of 2 troughs · 1 Feed · 1 energy");
-    expect(row("send", {}, BUSY)).toMatchObject({ detail: "1 dog · 6 energy", button: "Send all" });
-    expect(row("take-smelters", {}, BUSY)).toMatchObject({ detail: "1 ready · 1 energy", button: "Take all" });
+    expect(row("collect-barns", {}, BUSY)).toMatchObject({ detail: "2 cows · 120 energy · 1 not fed", button: "Milk all", job: { kind: "collect", where: "barns", count: 2 } });
+    expect(row("collect-barns", { tools: [...TOOLS.slice(0, 4), tool("milk-pail", 1)] }, BUSY)!.detail).toBe("1 of 2 cows · 60 energy · 1 not fed");
+    expect(row("water", { tools: TOOLS.map((x) => (x.itemId === "watering-can" ? { ...x, usesLeft: 2 } : x)) }, BUSY)!.detail).toBe("2 of 3 crops · 12 energy");
+    expect(row("fill-barns", { items: bag({ feed: 1 }), barns: [building(1, 0), building(2, 0)] })!.detail).toBe("1 of 2 troughs · 1 Feed · 10 energy");
+    expect(row("send", {}, BUSY)).toMatchObject({ detail: "1 dog · 60 energy", button: "Send all" });
+    expect(row("take-smelters", {}, BUSY)).toMatchObject({ detail: "1 ready · 10 energy", button: "Take all" });
   });
 });
 
@@ -125,10 +125,10 @@ describe("TODO-8: what Handle all does", () => {
     expect(jobsFor(QUIET)).toEqual([]);
   });
 
-  it("skips what can't be paid for or has no tool; under way, it goes on below 6 energy", () => {
+  it("skips what can't be paid for or has no tool; under way, it goes on below 60 energy", () => {
     expect(jobsFor({ ...BUSY, items: bag({}) }).map((t) => t.id)).not.toContain("fill-barns");
     expect(jobsFor({ ...BUSY, tools: TOOLS.slice(0, 4) }).map((t) => t.id)).toEqual(["fill-barns", "fill-coops", "fill-dogs", "harvest", "take-smelters", "take-creameries", "water"]);
-    expect(jobsFor({ ...BUSY, energy: 1 }).map((t) => t.id)).toEqual(["fill-barns", "fill-coops", "fill-dogs", "harvest", "take-smelters", "take-creameries"]);
+    expect(jobsFor({ ...BUSY, energy: 10 }).map((t) => t.id)).toEqual(["fill-barns", "fill-coops", "fill-dogs", "harvest", "take-smelters", "take-creameries", "water"]);
     expect(jobsFor({ ...BUSY, energy: 0 })).toEqual([]);
   });
 
@@ -148,8 +148,8 @@ describe("TODO-8: what Handle all does", () => {
 });
 
 describe("TODO-1, TODO-4: the page", () => {
-  const STATS = { energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } };
-  const AFTER = { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } };
+  const STATS = { energy: { current: 1000, max: 1000 }, health: { current: 10, max: 10 } };
+  const AFTER = { energy: { current: 900, max: 1000 }, health: { current: 10, max: 10 } };
   beforeEach(() => forgetKnown());
   afterEach(() => { vi.unstubAllGlobals(); setMyTools(null); });
 

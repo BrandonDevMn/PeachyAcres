@@ -7,7 +7,7 @@ import { NOW, call, signedInFarm } from "../helpers/session";
 
 const app = createApp(() => NOW, () => 0);
 const PATH = "/api/v1/me/character";
-const FULL = { energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } };
+const FULL = { energy: { current: 1000, max: 1000 }, health: { current: 10, max: 10 } };
 /** Spring 01, Year 01, docs/design/time.md. */
 const START = { dayCount: 0, year: 1, month: "sprong", day: 1 };
 
@@ -28,12 +28,12 @@ describe("PLAYER-9: a new character starts full, stored on the server", () => {
     const row = await env.DB.prepare("select energy, energy_max, health, health_max from characters where farm_id = ?")
       .bind(await farmIdOf(cookie))
       .first();
-    expect(row).toEqual({ energy: 100, energy_max: 100, health: 10, health_max: 10 });
+    expect(row).toEqual({ energy: 1000, energy_max: 1000, health: 10, health_max: 10 });
   });
 });
 
-describe("PLAYER-9: characters made before the change keep 10 of 10", () => {
-  it("a row saved by older code (column defaults) is not raised to 100", async () => {
+describe("PLAYER-9: characters made before the change keep 10 of 10 (100 of 100 now, PLAYER-17)", () => {
+  it("a row saved by older code (column defaults) is not raised to what new ones get", async () => {
     const cookie = await signedInFarm();
     await env.DB.prepare("insert into characters (farm_id, user_name, user_name_key, icon_id, created_at) values (?, ?, ?, ?, ?)")
       .bind(await farmIdOf(cookie), "OldTimer1", "oldtimer1", "fox", NOW)
@@ -42,7 +42,7 @@ describe("PLAYER-9: characters made before the change keep 10 of 10", () => {
       character: {
         userName: "OldTimer1",
         iconId: "fox",
-        stats: { energy: { current: 10, max: 10 }, health: { current: 10, max: 10 } },
+        stats: { energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } },
         date: START,
         level: 1, levelProgress: { sum: 6, next: 10 }, // docs/design/player.md
       },
@@ -54,14 +54,14 @@ describe("PLAYER-10: the response shape", () => {
   it("GET answers the stored values, current over max", async () => {
     const cookie = await signedInFarm();
     await call(app, "POST", PATH, cookie, { userName: "MossyBadger11", iconId: "fox" });
-    await env.DB.prepare("update characters set energy = 3, energy_max = 12, health = 7 where farm_id = ?")
+    await env.DB.prepare("update characters set energy = 30, energy_max = 120, health = 7 where farm_id = ?")
       .bind(await farmIdOf(cookie))
       .run();
     expect(await (await call(app, "GET", PATH, cookie)).json()).toEqual({
       character: {
         userName: "MossyBadger11",
         iconId: "fox",
-        stats: { energy: { current: 3, max: 12 }, health: { current: 7, max: 10 } },
+        stats: { energy: { current: 30, max: 120 }, health: { current: 7, max: 10 } },
         date: START,
         level: 1, levelProgress: { sum: 6, next: 10 }, // docs/design/player.md
       },

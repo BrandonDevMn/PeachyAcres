@@ -14,7 +14,7 @@ async function farmer({ items = {} as Record<string, number>, energy = 100, day 
   const farmId = (await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(await hashToken(cookie.split("=")[1]!)).first<{ farm_id: string }>())!.farm_id;
   farmers++;
   await env.DB.prepare(
-    "insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, day_count, plots) values (?, ?, ?, 'fox', ?, ?, 100, ?, ?)",
+    "insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, day_count, plots, energy_x10) values (?, ?, ?, 'fox', ?, ?, 100, ?, ?, 1)",
   )
     .bind(farmId, `BusyBadger${100 + farmers}`, `busybadger${100 + farmers}`, NOW, energy, day, plots)
     .run();
@@ -50,7 +50,7 @@ describe("FARM-10: Harvest all", () => {
     const res = await all(cookie, "harvest");
     expect(res.status).toBe(200);
     const b = await body(res);
-    expect(b).toMatchObject({ slots: 4, crops: 4, items: [{ itemId: "watering-can" }, { itemId: "strawberry", quantity: 7 }], tools: [{ usesLeft: 96 }] });
+    expect(b).toMatchObject({ slots: 4, crops: 4, items: [{ itemId: "watering-can" }, { itemId: "strawberry", quantity: 7 }], tools: [{ usesLeft: 996 }] });
     expect(b.plots.map(({ slots, ...counts }) => ({ ...counts, n: slots.length }))).toEqual([
       { plot: 1, ripe: 0, thirsty: 1, growing: 1, empty: 9, n: 10 },
       { plot: 2, ripe: 0, thirsty: 0, growing: 0, empty: 10, n: 10 },

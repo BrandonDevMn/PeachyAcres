@@ -53,6 +53,8 @@ export const characters = sqliteTable(
     // Energy and health, docs/design/player.md and migrations/0006_player_stats.sql.
     energy: integer("energy").notNull().default(10),
     energyMax: integer("energy_max").notNull().default(10),
+    /** PLAYER-17: 1 once energy is in the numbers of change 173; new characters start with it. */
+    energyX10: integer("energy_x10").notNull().default(0),
     health: integer("health").notNull().default(10),
     healthMax: integer("health_max").notNull().default(10),
     // Days since the player started, docs/design/time.md and migrations/0007_calendar.sql.

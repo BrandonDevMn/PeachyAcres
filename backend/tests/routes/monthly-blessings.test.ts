@@ -76,35 +76,35 @@ describe("TIME-8, TIME-9: January and February: the maximum grows, and is cut wh
   it("January: sleep fills energy to 110 of 110; February cuts it to 100", async () => {
     const { cookie, farmId } = await player(1);
     const slept = await json(await call(app(1), "POST", "/api/v1/me/sleep", cookie));
-    expect(slept.stats).toEqual({ energy: { current: 110, max: 110 }, health: { current: 10, max: 10 } });
-    expect((await json(await call(app(1), "GET", "/api/v1/me/character", cookie))).character.stats.energy).toEqual({ current: 110, max: 110 });
-    expect((await stats(farmId)).energy).toBe(110);
+    expect(slept.stats).toEqual({ energy: { current: 1100, max: 1100 }, health: { current: 10, max: 10 } });
+    expect((await json(await call(app(1), "GET", "/api/v1/me/character", cookie))).character.stats.energy).toEqual({ current: 1100, max: 1100 });
+    expect((await stats(farmId)).energy).toBe(1100);
 
     const feb = await json(await call(app(2), "GET", "/api/v1/me/character", cookie));
-    expect(feb.character.stats.energy).toEqual({ current: 100, max: 100 });
-    expect((await stats(farmId)).energy).toBe(100);
+    expect(feb.character.stats.energy).toEqual({ current: 1000, max: 1000 });
+    expect((await stats(farmId)).energy).toBe(1000);
   });
 
   it("February: sleep fills health to 11 of 11; March cuts it to 10", async () => {
     const { cookie, farmId } = await player(2);
     const slept = await json(await call(app(2), "POST", "/api/v1/me/sleep", cookie));
-    expect(slept.stats).toEqual({ energy: { current: 100, max: 100 }, health: { current: 11, max: 11 } });
+    expect(slept.stats).toEqual({ energy: { current: 1000, max: 1000 }, health: { current: 11, max: 11 } });
     expect((await stats(farmId)).health).toBe(11);
     await call(app(3), "GET", "/api/v1/me/inventory", cookie);
-    expect(await stats(farmId)).toEqual({ energy: 100, health: 10 });
+    expect(await stats(farmId)).toEqual({ energy: 1000, health: 10 });
   });
 
   it("an old 10-energy character gets 11 in January", async () => {
     const { cookie, farmId } = await player(1);
-    await env.DB.prepare("update characters set energy_max = 10, energy = 10 where farm_id = ?").bind(farmId).run();
-    expect((await json(await call(app(1), "POST", "/api/v1/me/sleep", cookie))).stats.energy).toEqual({ current: 11, max: 11 });
+    await env.DB.prepare("update characters set energy_max = 100, energy = 100 where farm_id = ?").bind(farmId).run();
+    expect((await json(await call(app(1), "POST", "/api/v1/me/sleep", cookie))).stats.energy).toEqual({ current: 110, max: 110 });
   });
 
   it("spending in January starts from the bonus: 110 - 6 = 104", async () => {
     const { cookie } = await player(1);
     await call(app(1), "POST", "/api/v1/me/sleep", cookie);
     const cast = await json(await call(app(1, [99, 0, 0]), "POST", "/api/v1/me/fishing/casts", cookie, { spotId: "puddlewick-pond" }));
-    expect(cast.stats.energy).toEqual({ current: 104, max: 110 });
+    expect(cast.stats.energy).toEqual({ current: 1040, max: 1100 });
   });
 });
 

@@ -13,8 +13,8 @@ const c = (rank: CardRank, suit: Card["suit"] = "spades"): Card => ({ rank, suit
 const deck = (...ranks: CardRank[]) => [...ranks.map((r) => c(r)), ...Array.from({ length: 20 }, () => c("2", "hearts"))];
 
 describe("CASINO-2, CASINO-3: the cost and the slots", () => {
-  it("2 Peachies and 5 energy a play; a win pays 3", () => {
-    expect([PLAY_GOLD, PLAY_ENERGY, WIN_GOLD]).toEqual([2, 5, 3]);
+  it("2 Peachies and 50 energy a play; a win pays 3", () => {
+    expect([PLAY_GOLD, PLAY_ENERGY, WIN_GOLD]).toEqual([2, 50, 3]);
     expect(SLOT_SYMBOLS).toEqual(["strawberry", "peach", "pumpkin", "trout", "egg"]);
   });
 

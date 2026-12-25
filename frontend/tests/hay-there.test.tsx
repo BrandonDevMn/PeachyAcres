@@ -131,8 +131,8 @@ describe("HAY-4, HAY-7: it gets harder, but stays fair", () => {
   });
 });
 
-const STATS = { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } };
-const props = (energy = 90) => ({ farmer: "Wren", stats: { ...STATS, energy: { current: energy, max: 100 } }, onItems: vi.fn(), onStats: vi.fn(), onToast: vi.fn(), onOffline: vi.fn() });
+const STATS = { energy: { current: 900, max: 1000 }, health: { current: 10, max: 10 } };
+const props = (energy = 900) => ({ farmer: "Wren", stats: { ...STATS, energy: { current: energy, max: 1000 } }, onItems: vi.fn(), onStats: vi.fn(), onToast: vi.fn(), onOffline: vi.fn() });
 const START = "POST /api/v1/me/casino/hay-there";
 const LAND = "POST /api/v1/me/casino/hay-there/landings";
 const says = () => screen.getByTestId("hay-says");
@@ -272,12 +272,12 @@ describe("HAY-1, HAY-5, HAY-6: the screen", () => {
 
   it("too tired says what to do; a refusal says it too; a failure goes offline", async () => {
     const r = render(<HayThereScreen {...props(0)} />);
-    await asksForEnergy(fly(), 1);
+    await asksForEnergy(fly(), 10);
     r.unmount();
     server({ [START]: () => Response.json({ error: { code: "too_tired", message: "x" } }, { status: 409 }) });
     const r2 = render(<HayThereScreen {...props()} />);
     await userEvent.click(fly());
-    await waitFor(() => expect(says()).toHaveTextContent("You need 1 energy to fly."));
+    await waitFor(() => expect(says()).toHaveTextContent("You need 10 energy to fly."));
     r2.unmount();
     server({ [START]: () => new Response("", { status: 500 }) });
     const p = props();

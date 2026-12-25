@@ -9,7 +9,7 @@ const MORE = `${START + balance.blessings.findBonus}% instead of ${START}%`;
 
 /** What each month's blessing does, in plain words (TIME-8, TIME-10). June to October have none. */
 export const BLESSING_TEXT: Partial<Record<RealMonth, string>> = {
-  1: "Your energy goes up to 110 this month (normally 100).",
+  1: "Your energy goes up to 1,100 this month (normally 1,000).",
   2: "Your health goes up to 11 this month (normally 10).",
   3: `Fishing finds something more often this month: ${MORE}.`,
   4: `Foraging finds something more often this month: ${MORE}.`,

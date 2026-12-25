@@ -21,7 +21,7 @@ const dog = { id: "d1", name: "Biscuit", coat: "blenheim" as const, wentToday: f
 
 const ANSWERS: Record<string, unknown> = {
   "/me": { signedIn: true },
-  "/me/character": { character: { userName: "SunnyPeach42", iconId: "fox", date: { dayCount: 3, year: 1, month: "sprong", day: 4 }, stats: { energy: { current: 50, max: 100 }, health: { current: 10, max: 10 } } } },
+  "/me/character": { character: { userName: "SunnyPeach42", iconId: "fox", date: { dayCount: 3, year: 1, month: "sprong", day: 4 }, stats: { energy: { current: 500, max: 1000 }, health: { current: 10, max: 10 } } } },
   "/me/farm": { farm: { name: "Bramble Farm", iconId: "cottage" } },
   "/health": { ok: true, db: true },
   "/me/inventory": { items: [{ itemId: "milk-pail", quantity: 1 }, { itemId: "watering-can", quantity: 1 }] },

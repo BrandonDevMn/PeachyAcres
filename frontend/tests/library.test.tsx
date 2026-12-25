@@ -164,7 +164,7 @@ describe("LIB-6: the animals and the player's own pages", () => {
     expect(groupsOf("items", false).find((g) => g.name === "Animals")!.entries.map((e) => e.title)).toEqual(["Feed", "Milk", "Egg", "Cow", "Chicken", "Cavalier"]);
   });
   it("a page of the game says where it is and what it's for", () => {
-    expect(words("place:todos")).toContain("With less than 6 energy the only row is Sleep.");
+    expect(words("place:todos")).toContain("With less than 60 energy the only row is Sleep.");
     expect(words("place:calendar")).toContain("Find it in: The Crossroads, under Your farm");
     expect(words("how:farmers")).toContain("up to 4 farmers");
   });
@@ -253,11 +253,11 @@ describe("LIB-9: How to play", () => {
     expect(words("how:foraging")).toContain("Honey 11 d3 33.3%");
     expect(words("how:fishing")).toContain("Legendary 0.2% 500 Peachies");
     expect(words("how:fish-rarity")).toContain("Common 50.26% 12 4.188%, 1 in 24");
-    expect(words("how:tools")).toContain("Iron 5 +15% 250");
+    expect(words("how:tools")).toContain("Iron 50 +15% 250");
     expect(words("how:harvest")).toContain("55% × 1 in 3 = 18.3% of harvests give 2.");
     expect(words("how:stages")).toContain("11 6%"); // STAGE-6
     expect(words("how:skills")).toContain("5 40 100"); // SKILL-3: 10 + 20 + 30 + 40
-    expect(words("how:skills")).toContain("2 10 110 12"); // PLAYER-12, PLAYER-13
+    expect(words("how:skills")).toContain("2 10 1,100 12"); // PLAYER-12, PLAYER-13
     expect(words("how:slots")).toContain("51 or more wins: 50% of spins"); // CASINO-3
     expect(words("how:town-goal")).toContain("4 68"); // COMM-1
     expect(words("how:jobs")).toContain("10 × 2 + 10% = 22 Peachies");
@@ -430,7 +430,7 @@ describe("LIBUI-6: the library icon", () => {
   });
 });
 
-const STATS = { energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } };
+const STATS = { energy: { current: 1000, max: 1000 }, health: { current: 10, max: 10 } };
 function server(battle: unknown = null) {
   const left = vi.fn();
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {

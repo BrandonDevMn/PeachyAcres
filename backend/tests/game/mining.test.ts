@@ -29,8 +29,8 @@ describe("GATHER-11: the mine gives raw things only", () => {
 describe("GATHER-2: what stops a swing, in order", () => {
   it.each([
     [{ pickaxe: null, energy: 0 }, "no_pickaxe"],
-    [{ pickaxe: WOODEN, energy: 5 }, "too_tired"],
-    [{ pickaxe: WOODEN, energy: 6 }, null],
+    [{ pickaxe: WOODEN, energy: 50 }, "too_tired"],
+    [{ pickaxe: WOODEN, energy: 60 }, null],
   ] as const)("%o → %s", (state, refusal) => {
     expect(swingRefusal(state)).toBe(refusal);
   });

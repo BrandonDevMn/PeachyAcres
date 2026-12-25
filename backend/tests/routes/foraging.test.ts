@@ -51,13 +51,13 @@ describe("GATHER-6: a forage takes its energy and adds the find together", () =>
       d10: null, // GATHER-7
       find: { itemId: "oak-wood", quantity: 1 },
       finds: [{ itemId: "oak-wood", quantity: 1 }],
-      stats: { energy: { current: 94, max: 100 }, health: { current: 10, max: 10 } },
+      stats: { energy: { current: 940, max: 1000 }, health: { current: 10, max: 10 } },
       skill: { skill: "foraging", level: 1, xp: 1, xpToNext: 10, chance: 55, leveledUp: false }, // docs/design/skills.md
       characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md
       stage: { skill: "foraging", world: 1, stage: 1, catches: 1, needed: 10, movedUp: false }, // docs/design/stages.md
       tools: [{ itemId: "axe", id: expect.any(String), usesLeft: 99, count: 1, inUse: true }], // docs/design/skills.md
     });
-    expect(await state(farmId)).toEqual({ energy: 94, "oak-wood": 1 });
+    expect(await state(farmId)).toEqual({ energy: 940, "oak-wood": 1 });
   });
 
   it("at 21 a 3 adds Honey; a miss finds nothing but costs energy", async () => {
@@ -66,7 +66,7 @@ describe("GATHER-6: a forage takes its energy and adds the find together", () =>
     await env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, 'foraging', 0, 200)").bind(farmId).run();
     expect(((await (await call(app, "POST", FORAGES, cookie, BLOSSOM)).json()) as { finds: unknown }).finds).toEqual([{ itemId: "oak-wood", quantity: 1 }, { itemId: "honey", quantity: 1 }]);
     expect(await (await call(app, "POST", FORAGES, cookie, BLOSSOM)).json()).toMatchObject({ roll: 40, d10: null, find: null });
-    expect(await state(farmId)).toEqual({ energy: 88, "oak-wood": 1, honey: 1 });
+    expect(await state(farmId)).toEqual({ energy: 880, "oak-wood": 1, honey: 1 });
   });
 
   it("GATHER-1, GATHER-7: works in Winter, and any woodland an old page asks for is the open one", async () => {
@@ -74,7 +74,7 @@ describe("GATHER-6: a forage takes its energy and adds the find together", () =>
     const { cookie, farmId } = await forager(app, { dayCount: 95 });
     const res = await call(app, "POST", FORAGES, cookie, { woodlandId: "shiverpine-forest" });
     expect(res.status).toBe(200);
-    expect(await state(farmId)).toEqual({ energy: 94, "oak-wood": 1 });
+    expect(await state(farmId)).toEqual({ energy: 940, "oak-wood": 1 });
   });
 });
 
@@ -85,17 +85,17 @@ describe("GATHER-2: what stops a forage, nothing changes", () => {
     const res = await call(app, "POST", FORAGES, cookie, BLOSSOM);
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({ error: { code: "no_axe", message: "You need an axe." } });
-    expect(await state(farmId)).toEqual({ energy: 100 });
+    expect(await state(farmId)).toEqual({ energy: 1000 });
   });
 
   it("too tired: 409 too_tired", async () => {
     const app = rolling(99, 10);
     const { cookie, farmId } = await forager(app);
-    await env.DB.prepare("update characters set energy = 5 where farm_id = ?").bind(farmId).run();
+    await env.DB.prepare("update characters set energy = 50 where farm_id = ?").bind(farmId).run();
     const res = await call(app, "POST", FORAGES, cookie, BLOSSOM);
     expect(res.status).toBe(409);
-    expect(await res.json()).toEqual({ error: { code: "too_tired", message: "Too tired to forage. You need 6 energy." } });
-    expect(await state(farmId)).toEqual({ energy: 5 });
+    expect(await res.json()).toEqual({ error: { code: "too_tired", message: "Too tired to forage. You need 60 energy." } });
+    expect(await state(farmId)).toEqual({ energy: 50 });
   });
 
   it("unknown woodland 404, bad input 400, no character 404, signed out 401", async () => {
@@ -103,7 +103,7 @@ describe("GATHER-2: what stops a forage, nothing changes", () => {
     const { cookie, farmId } = await forager(app);
     expect((await call(app, "POST", FORAGES, cookie, { woodlandId: "mine-shaft" })).status).toBe(404);
     expect((await call(app, "POST", FORAGES, cookie, "{")).status).toBe(400);
-    expect(await state(farmId)).toEqual({ energy: 100 });
+    expect(await state(farmId)).toEqual({ energy: 1000 });
     expect((await call(app, "POST", FORAGES, await signedInFarm(), BLOSSOM)).status).toBe(404);
     expect((await call(app, "POST", FORAGES, undefined, BLOSSOM)).status).toBe(401);
   });
@@ -111,7 +111,7 @@ describe("GATHER-2: what stops a forage, nothing changes", () => {
   it("the last 6 energy can't be spent twice at once", async () => {
     const app = rolling(99, 99);
     const { cookie, farmId } = await forager(app);
-    await env.DB.prepare("update characters set energy = 6 where farm_id = ?").bind(farmId).run();
+    await env.DB.prepare("update characters set energy = 60 where farm_id = ?").bind(farmId).run();
     const both = await Promise.all([call(app, "POST", FORAGES, cookie, BLOSSOM), call(app, "POST", FORAGES, cookie, BLOSSOM)]);
     expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
     expect(await state(farmId)).toEqual({ energy: 0, "oak-wood": 1 });

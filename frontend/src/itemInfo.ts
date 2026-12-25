@@ -58,7 +58,7 @@ export function toolLine(tool: Tool): string {
     armor: [`Blocks ${tool.armor} damage a hit`],
     "milk-pail": [`${tool.energyPerGo} energy an animal or dog`, ...plus("milk, eggs and dog finds")],
   };
-  return [...lines[tool.kind], `lasts ${tool.durability} uses`].join(", ");
+  return [...lines[tool.kind], `lasts ${tool.durability.toLocaleString("en-US")} uses`].join(", ");
 }
 /** COOK-4: "+3 health, +5 energy". What it adds nothing to is left out. */
 export const gainText = (g: { health: number; energy: number }) => [g.health && `+${g.health} health`, g.energy && `+${g.energy} energy`].filter(Boolean).join(", ");

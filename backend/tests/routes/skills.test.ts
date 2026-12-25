@@ -11,11 +11,11 @@ type Skill = { skill: string; level: number; xp: number; xpToNext: number; chanc
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- answers are checked field by field
 const json = async (res: Response) => (await res.json()) as Record<string, any>;
 
-async function player({ items = {} as Record<string, number>, energy = 100, day = 3, barns = 0 } = {}) {
+async function player({ items = {} as Record<string, number>, energy = 1000, day = 3, barns = 0 } = {}) {
   const cookie = await signedInFarm();
   const farmId = (await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(await hashToken(cookie.split("=")[1]!)).first<{ farm_id: string }>())!.farm_id;
   await env.DB.prepare(
-    "insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, day_count, barns) values (?, ?, ?, 'fox', ?, ?, 100, ?, ?)",
+    "insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, day_count, barns, energy_x10) values (?, ?, ?, 'fox', ?, ?, 1000, ?, ?, 1)",
   )
     .bind(farmId, `Skilled ${++players}`, `skilled ${players}`, NOW, energy, day, barns)
     .run();
@@ -63,7 +63,7 @@ describe("SKILL-2, SKILL-3: XP per try, and levels", () => {
 
   it("a refused try gives nothing", async () => {
     const app = createApp(() => NOW, picks(0));
-    const { cookie, farmId } = await player({ items: { pickaxe: 1 }, energy: 5 });
+    const { cookie, farmId } = await player({ items: { pickaxe: 1 }, energy: 50 });
     expect((await call(app, "POST", SWING[0], cookie, SWING[1])).status).toBe(409);
     const { cookie: noPole } = await player();
     expect((await call(app, "POST", "/api/v1/me/fishing/casts", noPole, { spotId: "puddlewick-pond" })).status).toBe(409);
@@ -80,7 +80,7 @@ describe("SKILL-2, SKILL-3: XP per try, and levels", () => {
 
   it("two swings at once each count once", async () => {
     const app = createApp(() => NOW, picks(0));
-    const { cookie, farmId } = await player({ items: { pickaxe: 1 }, energy: 11 });
+    const { cookie, farmId } = await player({ items: { pickaxe: 1 }, energy: 110 });
     const results = await Promise.all([call(app, "POST", SWING[0], cookie, SWING[1]), call(app, "POST", SWING[0], cookie, SWING[1])]);
     expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
     expect(await xpOf(farmId, "mining")).toBe(1);

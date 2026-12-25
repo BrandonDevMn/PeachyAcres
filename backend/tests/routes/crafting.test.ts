@@ -16,10 +16,10 @@ let players = 0;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- answers are checked field by field
 const json = async (res: Response) => (await res.json()) as Record<string, any>;
 
-async function crafter(items: Record<string, number>, { energy = 100, bench = true } = {}) {
+async function crafter(items: Record<string, number>, { energy = 1000, bench = true } = {}) {
   const cookie = await signedInFarm();
   const farmId = (await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(await hashToken(cookie.split("=")[1]!)).first<{ farm_id: string }>())!.farm_id;
-  await env.DB.prepare("insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, day_count) values (?, ?, ?, 'fox', ?, ?, 100, 0)")
+  await env.DB.prepare("insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, day_count, energy_x10) values (?, ?, ?, 'fox', ?, ?, 1000, 0, 1)")
     .bind(farmId, `Crafter ${++players}`, `crafter ${players}`, NOW, energy)
     .run();
   for (const [id, n] of Object.entries(items)) await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, ?, ?)").bind(farmId, id, n).run();
@@ -64,7 +64,7 @@ describe("CRAFT-3, CRAFT-4, CRAFT-5: the recipes", () => {
     expect(res.status).toBe(200);
     const body = await json(res);
     expect(await bag(farmId)).toEqual({ "oak-wood": 10 - ((needs as Record<string, number>)["oak-wood"] ?? 0), [itemId]: 1 });
-    expect(body.stats.energy.current).toBe(100 - balance.crafting.energy);
+    expect(body.stats.energy.current).toBe(1000 - balance.crafting.energy);
     // New, at full durability, and in use as the only one of its kind.
     expect(body.tools).toEqual(!toolInfo(itemId) ? [] : [{ itemId, id: null, usesLeft: toolInfo(itemId)!.durability, count: 1, inUse: true }]);
   });
@@ -94,7 +94,7 @@ describe("CRAFT-3, CRAFT-4, CRAFT-5: the recipes", () => {
     const answers = await Promise.all([0, 1].map(() => call(app, "POST", CRAFTS, cookie, { itemId: "stone-axe" })));
     expect(answers.map((r) => r.status).sort()).toEqual([200, 409]);
     expect(await bag(farmId)).toEqual({ "stone-axe": 1 });
-    expect(await energyOf(farmId)).toBe(90);
+    expect(await energyOf(farmId)).toBe(900);
   });
 });
 
@@ -102,7 +102,7 @@ describe("CRAFT-7: cutting a Diamond", () => {
   it("1 Uncut Diamond and the workbench's energy, every time; not without both, and Rocky doesn't buy it", async () => {
     const { cookie, farmId } = await crafter({ "uncut-diamond": 1 });
     const body = await json(await call(app, "POST", CRAFTS, cookie, { itemId: "diamond" }));
-    expect(body.stats.energy.current).toBe(90);
+    expect(body.stats.energy.current).toBe(900);
     expect(await bag(farmId)).toEqual({ diamond: 1 });
     expect((await json(await call(app, "POST", CRAFTS, cookie, { itemId: "diamond" }))).error).toEqual({ code: "not_enough", message: "You need 1 more Uncut Diamond." });
     expect((await call(app, "POST", "/api/v1/me/rocky/sales", cookie, { itemId: "diamond", quantity: 1 })).status).toBe(400);
@@ -114,7 +114,7 @@ describe("CRAFT-6: refusals change nothing", () => {
   it.each([
     ["no workbench", { "oak-wood": 9, stone: 9 }, { bench: false }, "stone-axe", 409, "no_workbench"],
     ["too few materials", { "oak-wood": 9, stone: 2 }, {}, "stone-axe", 409, "not_enough"],
-    ["too tired", { "oak-wood": 9, stone: 9 }, { energy: 9 }, "stone-axe", 409, "too_tired"],
+    ["too tired", { "oak-wood": 9, stone: 9 }, { energy: 90 }, "stone-axe", 409, "too_tired"],
     ["not a recipe", { "oak-wood": 9, stone: 9 }, {}, "wooden-axe", 400, "bad_request"],
   ] as const)("%s", async (_name, items, options, itemId, status, code) => {
     const { cookie, farmId } = await crafter(items, options);

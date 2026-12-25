@@ -25,7 +25,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const stats = (energy: number) => ({ energy: { current: energy, max: 100 }, health: { current: 10, max: 10 } });
+const stats = (energy: number) => ({ energy: { current: energy, max: 1000 }, health: { current: 10, max: 10 } });
 type Item = { itemId: string; quantity: number };
 
 function reduceMotion(on: boolean) {
@@ -45,7 +45,7 @@ function activityServer(items: Item[], find: Item | null = { itemId: "trout", qu
 const POLE = { itemId: "fishing-pole", quantity: 1 };
 const castButton = () => screen.getByRole("button", { name: /Cast your line|Casting/ });
 
-function pond(energy = 100, extra: { onGo?: (p: string) => void } = {}) {
+function pond(energy = 1000, extra: { onGo?: (p: string) => void } = {}) {
   render(<ActivityScreen activity={fishingAt(POND)} stats={stats(energy)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} {...extra} />);
 }
 
@@ -105,11 +105,11 @@ describe("GATHER-8, ACT-2, ACT-4, ACT-5, ACT-6: with a better tool", () => {
   it("shows the best one and its cost, and counts a bigger find", async () => {
     reduceMotion(true);
     activityServer([POLE, { itemId: "iron-fishing-pole", quantity: 1 }], { itemId: "trout", quantity: 3 });
-    pond(5);
+    pond(50);
     const carry = screen.getByTestId("carry");
     await waitFor(() => expect(carry).toHaveTextContent("Tool: Iron Fishing pole"));
-    expect(castButton()).toHaveTextContent("5 energy");
-    await waitFor(() => expect(castButton()).toBeEnabled()); // 5 energy is enough
+    expect(castButton()).toHaveTextContent("50 energy");
+    await waitFor(() => expect(castButton()).toBeEnabled()); // 50 energy is enough
     await userEvent.click(screen.getByRole("button", { name: /Iron Fishing pole/ }));
     const rows = within(screen.getByRole("dialog", { name: "Your tools" })).getAllByRole("listitem");
     expect(rows.map((r) => r.textContent)).toEqual(["Iron Fishing pole250 of 250 uses leftIn use", "Wooden Fishing pole100 of 100 uses left"]);
@@ -123,7 +123,7 @@ describe("GATHER-8, ACT-2, ACT-4, ACT-5, ACT-6: with a better tool", () => {
     activityServer([{ itemId: "diamond-fishing-pole", quantity: 1 }]);
     pond(3);
     await waitFor(() => expect(screen.getByTestId("carry")).toHaveTextContent("Tool: Diamond Fishing pole"));
-    await asksForEnergy(castButton(), 4);
+    await asksForEnergy(castButton(), 40);
   });
 });
 
@@ -133,7 +133,7 @@ describe("ACT-2: repeatable activity actions", () => {
     activityServer([POLE]);
     pond(64);
     expect(castButton().className).toContain("min-h-16");
-    expect(castButton()).toHaveTextContent("6 energy");
+    expect(castButton()).toHaveTextContent("60 energy");
     expect(screen.queryByText(/casts left today/)).not.toBeInTheDocument();
     await waitFor(() => expect(castButton()).toBeEnabled());
     await userEvent.click(castButton());
@@ -146,16 +146,16 @@ describe("ACT-2: repeatable activity actions", () => {
     activityServer([]);
     render(<ActivityScreen activity={miningAt(TUNNEL)} stats={stats(25)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
     expect(screen.queryByText(/swings left today/)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Swing your pickaxe/ })).toHaveTextContent("6 energy");
+    expect(screen.getByRole("button", { name: /Swing your pickaxe/ })).toHaveTextContent("60 energy");
   });
 });
 
 describe("DS-14: what to do when you can't", () => {
   it("ACT-6, DS-20: out of energy: Cast and Auto open the pop-up", async () => {
     activityServer([POLE]);
-    pond(5);
-    await asksForEnergy(castButton(), 6);
-    await asksForEnergy(screen.getByRole("button", { name: "Auto" }), 6);
+    pond(50);
+    await asksForEnergy(castButton(), 60);
+    await asksForEnergy(screen.getByRole("button", { name: "Auto" }), 60);
   });
 
   it("no tool: Visit Gill (and Visit Rocky for a pickaxe)", async () => {

@@ -19,7 +19,7 @@ const empty = (smelter: number): SmelterView => ({ smelter, ore: null, ready: fa
 const lit = (smelter: number): SmelterView => ({ smelter, ore: "iron-ore", ready: false });
 const done = (smelter: number): SmelterView => ({ smelter, ore: "gold-ore", ready: true });
 
-function setup(smelters: SmelterView[], bag: Record<string, number>, { energy = 50, answer }: { energy?: number; answer?: () => Response } = {}) {
+function setup(smelters: SmelterView[], bag: Record<string, number>, { energy = 500, answer }: { energy?: number; answer?: () => Response } = {}) {
   const posts: [string, unknown][] = [];
   const items = Object.entries(bag).map(([itemId, quantity]) => ({ itemId, quantity }));
   vi.stubGlobal(
@@ -31,7 +31,7 @@ function setup(smelters: SmelterView[], bag: Record<string, number>, { energy = 
       posts.push([path, JSON.parse(String(init!.body))]);
       if (answer) return answer();
       const taking = path === "/smelters/ingots";
-      return Response.json({ smelters: smelters.map((s) => (taking ? empty(s.smelter) : lit(s.smelter))), nextCost: {}, count: 2, got: taking ? [{ itemId: "gold-ingot", quantity: 2 }] : [], stats: { energy: { current: 48, max: 100 }, health: { current: 10, max: 10 } }, items });
+      return Response.json({ smelters: smelters.map((s) => (taking ? empty(s.smelter) : lit(s.smelter))), nextCost: {}, count: 2, got: taking ? [{ itemId: "gold-ingot", quantity: 2 }] : [], stats: { energy: { current: 480, max: 1000 }, health: { current: 10, max: 10 } }, items });
     }),
   );
   const spies = { onOffline: vi.fn(), onToast: vi.fn(), onWalter: vi.fn(), onStats: vi.fn() };
@@ -83,8 +83,8 @@ describe("SMELTUI-3, SMELTUI-4: loading asks which ore", () => {
     await waitFor(() => expect(all(/Load Smelter 1/)).toBeEnabled());
     await userEvent.click(all(/Load Smelter 1/));
     const sheet = screen.getByRole("dialog", { name: "What do you want to load?" });
-    expect(within(sheet).getByRole("img", { name: "1 Gold Ore + 1 Coal + 1 energy = Gold Ingot" })).toBeInTheDocument();
-    expect(within(sheet).getAllByRole("img", { name: /=/ }).map((i) => i.getAttribute("aria-label"))).toEqual(["1 Copper Ore + 1 Coal + 1 energy = Copper Ingot", "1 Iron Ore + 1 Coal + 1 energy = Iron Ingot", "1 Gold Ore + 1 Coal + 1 energy = Gold Ingot", "1 Darksteel Ore + 1 Coal + 1 energy = Darksteel Ingot", "1 Mythreal Ore + 1 Coal + 1 energy = Mythreal Ingot", "1 Adamantine Ore + 1 Coal + 1 energy = Adamantine Ingot", "1 Necronium Ore + 1 Coal + 1 energy = Necronium Ingot", "1 Sand + 1 Coal + 1 energy = Glass", "2 Oak Wood + 1 energy = Coal"]);
+    expect(within(sheet).getByRole("img", { name: "1 Gold Ore + 1 Coal + 10 energy = Gold Ingot" })).toBeInTheDocument();
+    expect(within(sheet).getAllByRole("img", { name: /=/ }).map((i) => i.getAttribute("aria-label"))).toEqual(["1 Copper Ore + 1 Coal + 10 energy = Copper Ingot", "1 Iron Ore + 1 Coal + 10 energy = Iron Ingot", "1 Gold Ore + 1 Coal + 10 energy = Gold Ingot", "1 Darksteel Ore + 1 Coal + 10 energy = Darksteel Ingot", "1 Mythreal Ore + 1 Coal + 10 energy = Mythreal Ingot", "1 Adamantine Ore + 1 Coal + 10 energy = Adamantine Ingot", "1 Necronium Ore + 1 Coal + 10 energy = Necronium Ingot", "1 Sand + 1 Coal + 10 energy = Glass", "2 Oak Wood + 10 energy = Coal"]);
     expect(within(sheet).getByRole("button", { name: /Iron Ingot/ })).toBeDisabled();
     expect(sheet).toHaveTextContent("You need 2 more Oak Wood.");
     expect(sheet).toHaveTextContent("You need Iron Ore.");
@@ -99,7 +99,7 @@ describe("SMELTUI-3, SMELTUI-4: loading asks which ore", () => {
     await waitFor(() => expect(all(/^Load all/)).toBeEnabled());
     expect(all(/^Load all/)).toHaveTextContent("3 empty");
     await userEvent.click(all(/^Load all/));
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Loads 2 of 3 · 2 energy/ }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Loads 2 of 3 · 20 energy/ }));
     await waitFor(() => expect(posts).toEqual([["/smelters/loads", { ore: "iron-ore", all: true }]]));
   });
 
@@ -108,7 +108,7 @@ describe("SMELTUI-3, SMELTUI-4: loading asks which ore", () => {
     await cards();
     await waitFor(() => expect(all(/^Load all/)).toBeEnabled());
     await userEvent.click(all(/^Load all/));
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Loads 2 of 2 · 2 energy/ }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Loads 2 of 2 · 20 energy/ }));
     await waitFor(() => expect(posts).toEqual([["/smelters/loads", { ore: "oak-wood", all: true }]]));
   });
 
@@ -124,7 +124,7 @@ describe("SMELTUI-3: Take all, and why a button is off", () => {
     const { posts, onToast, onStats } = setup([done(1), done(2)], {});
     await cards();
     await waitFor(() => expect(all(/^Take all/)).toBeEnabled());
-    expect(all(/^Take all/)).toHaveTextContent("2 of 2 · 2 energy");
+    expect(all(/^Take all/)).toHaveTextContent("2 of 2 · 20 energy");
     expect(all(/^Load all/)).toHaveTextContent("None empty");
     await userEvent.click(all(/^Take all/));
     expect(posts).toEqual([["/smelters/ingots", { all: true }]]);
@@ -142,7 +142,7 @@ describe("SMELTUI-3: Take all, and why a button is off", () => {
     expect(all(/^Load all/)).toHaveTextContent(why);
     if (energy > 0) return void expect(all(/^Load all/)).toBeDisabled();
     expect(all(/^Take all/)).toHaveTextContent("Too tired");
-    for (const name of [/^Load all/, /^Take all/, /^Take the/]) await asksForEnergy(all(name), 1); // DS-20
+    for (const name of [/^Load all/, /^Take all/, /^Take the/]) await asksForEnergy(all(name), 10); // DS-20
   });
 
   it("a refusal shows the server's words; a failure goes offline", async () => {

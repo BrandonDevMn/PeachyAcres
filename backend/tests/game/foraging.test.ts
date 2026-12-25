@@ -46,9 +46,9 @@ describe("GATHER-1, GATHER-7: one woodland, all year", () => {
 
 describe("GATHER-2: what stops a forage, in order", () => {
   it.each([
-    [{ axe: null, energy: 100 }, "no_axe"],
-    [{ axe: WOODEN, energy: 5 }, "too_tired"],
-    [{ axe: WOODEN, energy: 6 }, null],
+    [{ axe: null, energy: 1000 }, "no_axe"],
+    [{ axe: WOODEN, energy: 50 }, "too_tired"],
+    [{ axe: WOODEN, energy: 60 }, null],
   ] as const)("%o: %s", (state, refusal) => {
     expect(forageRefusal(state)).toBe(refusal);
   });

@@ -10,7 +10,7 @@ import { NOW, call, picks, putInBattle, signedInFarm } from "../helpers/session"
 let players = 0;
 type App = ReturnType<typeof createApp>;
 
-async function player(app: App, items: Record<string, number>, energy = 100) {
+async function player(app: App, items: Record<string, number>, energy = 1000) {
   const cookie = await signedInFarm();
   expect((await call(app, "POST", "/api/v1/me/character", cookie, { userName: `MerryMole${100 + ++players}`, iconId: "fox" })).status).toBe(201);
   const farmId = (await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(await hashToken(cookie.split("=")[1]!)).first<{ farm_id: string }>())!.farm_id;
@@ -49,13 +49,13 @@ describe("FARM-6, FARM-11: the Watering can", () => {
     const { cookie, farmId } = await player(app, { [can]: 1 });
     for (const n of [1, 2, 3, 4]) await slot(farmId, n, 1, null);
     expect((await call(app, "POST", "/api/v1/me/field/waterings", cookie, { slot: 1 })).status).toBe(200);
-    expect(await energyOf(farmId)).toBe(100 - each);
+    expect(await energyOf(farmId)).toBe(1000 - each);
     await env.DB.prepare("update field_slots set last_watered_day = 0 where farm_id = ? and slot = 2").bind(farmId).run();
     expect(await json(await call(app, "POST", "/api/v1/me/field/waterings", cookie, {}))).toMatchObject({ watered: 2 });
-    expect(await energyOf(farmId)).toBe(100 - each * 3);
+    expect(await energyOf(farmId)).toBe(1000 - each * 3);
     await env.DB.prepare("update field_slots set last_watered_day = null where farm_id = ?").bind(farmId).run();
     expect((await call(app, "POST", "/api/v1/me/field/all", cookie, { action: "water" })).status).toBe(200);
-    expect(await energyOf(farmId)).toBe(100 - each * 7);
+    expect(await energyOf(farmId)).toBe(1000 - each * 7);
   });
 
   it("5 energy isn't enough for the Wooden can", async () => {
@@ -139,7 +139,7 @@ describe("ANIMAL-8, DOG-4, DOG-8: the Milk pail", () => {
       expect(res.status).toBe(409);
       expect(await res.json()).toEqual({ error: { code: "no_milk_pail", message: "You need a milk pail. Daisy has one for you in Peachyville." } });
     }
-    expect(await energyOf(r.farmId)).toBe(100);
+    expect(await energyOf(r.farmId)).toBe(1000);
   });
 
   it("ANIMAL-8: any tier counts as a pail", async () => {

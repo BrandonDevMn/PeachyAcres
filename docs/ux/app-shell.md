@@ -49,9 +49,9 @@ Easy to play one-handed: open the launcher, tap a place, act.
 
 - **SHELL-4** One row in a floating rounded bar, cream with a thin terracotta edge, above the home indicator, on every
   game page. The launcher button is in the middle, taller than the bar and standing up out of it; on its left "Lv N", energy
-  ("86/100") and health ("10/10"); on its right Peachies (once known) and the short date ("Spring 11", read aloud as the
+  ("1.1k/1.8k") and health ("10/10"); on its right Peachies (once known) and the short date ("Spring 11", read aloud as the
   full date). Closed, the button shows the tile picture of the page the player is on
-  (its parent's when it has no tile, Delving's in a battle, Mining's with a boss) and a small arrow up. A battle has the button too (COMBAT-6). Stats are numbers, not bars. To fit: from 10,000, Peachies are short and never rounded up ("12.3k", read aloud in full), and phones
+  (its parent's when it has no tile, Delving's in a battle, Mining's with a boss) and a small arrow up. A battle has the button too (COMBAT-6). Stats are numbers, not bars. To fit: from 10,000, Peachies are short and never rounded up ("12.3k", read aloud in full), energy and its maximum are short from 1,000 ("1.1k", and exact below, "940"), and phones
   narrower than 440 points show energy and health without their maximums.
   *Why "Spring 11":* a three-letter month read oddly ("Fal").
   *Why the middle:* it's where the thumb rests, one-handed.

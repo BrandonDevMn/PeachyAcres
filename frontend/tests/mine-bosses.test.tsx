@@ -30,12 +30,12 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const stats = (energy = 100, health = 10) => ({ energy: { current: energy, max: 100 }, health: { current: health, max: 10 } });
+const stats = (energy = 1000, health = 10) => ({ energy: { current: energy, max: 1000 }, health: { current: health, max: 10 } });
 const view = (stage: number, catches: number, bossWaiting?: true): StageView => ({ skill: "mining", ...stageAt(stage), catches, needed: 10, ...(bossWaiting ? { bossWaiting } : {}) });
 const fight = (extra: Partial<Battle> = {}): Battle => ({ id: "b1", enemy: "hissy-fitz", placeId: "pebblepick-tunnel", enemyHp: 21, enemyHpMax: 21, turn: 0, status: "active", ...extra });
 const ROLL = [{ type: "initiative", you: 14, enemy: 9, first: "you" }];
 
-function page({ stage = view(10, 10, true), bag = ["pickaxe", "sword"], energy = 100, refuse = false, down = false, tools = undefined as unknown } = {}) {
+function page({ stage = view(10, 10, true), bag = ["pickaxe", "sword"], energy = 1000, refuse = false, down = false, tools = undefined as unknown } = {}) {
   const posts: unknown[] = [];
   const swings = vi.fn();
   vi.stubGlobal(
@@ -78,7 +78,7 @@ describe("ACT-16: the boss on the tunnel's page", () => {
     for (const name of [/Swing your pickaxe/, "Auto"]) expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
     for (const id of ["chance-card", "skill-line", "latest-find"]) expect(screen.queryByTestId(id)).not.toBeInTheDocument();
     await waitFor(async () => expect(await button()).toBeEnabled());
-    expect(await button()).toHaveTextContent("1 energy, then 6 an attack");
+    expect(await button()).toHaveTextContent("10 energy, then 60 an attack");
     await userEvent.click(await button());
     await waitFor(() => expect(p.onBattle).toHaveBeenCalledWith(fight(), ROLL));
     expect(p.onStats).toHaveBeenCalledWith(stats(99));
@@ -112,8 +112,8 @@ describe("ACT-16: the boss on the tunnel's page", () => {
   });
 
   it("too little energy opens the pop-up; no Sword leads to Marnie; none in use to your swords", async () => {
-    const p = page({ energy: 6 });
-    await asksForEnergy(await button(), 7);
+    const p = page({ energy: 60 });
+    await asksForEnergy(await button(), 70);
     expect(p.posts).toEqual([]);
   });
   it("no Sword", async () => {

@@ -117,13 +117,14 @@ export const GUIDES: readonly WikiPage[] = [
     { title: "Todos", lines: ["[[place:todos]] is where the game opens. It lists what there is to do, and most of it takes one tap. Handle all does every one-tap job your energy, Feed and tools can cover."] },
   ]),
   guide("energy", FIRST_DAYS, "Energy and health", "What uses them and what fills them", "/icons/stat-energy.png", [
-    { lines: [`You start with ${B.player.startEnergy} energy and ${B.player.startHealth} health. Each level of your own adds ${B.player.energyPerLevel} energy and ${B.player.healthPerLevel} health: see [[how:skills]].`, "Sleeping fills both. [[how:cooking|Food]] gives some back during the day."] },
+    { lines: [`You start with ${num(B.player.startEnergy)} energy and ${B.player.startHealth} health. Each level of your own adds ${B.player.energyPerLevel} energy and ${B.player.healthPerLevel} health: see [[how:skills]].`, "Sleeping fills both. [[how:cooking|Food]] gives some back during the day."] },
     {
       title: "What costs energy",
       table: {
         head: ["What", "Energy"],
         rows: [
           ["One use of a tool", `${energyOf("wooden")} to ${energyOf("necronium")}, by its [[how:tools|tier]]`],
+          ["[[how:farming|Watering a crop]]", `${B.skills.waterEnergy.wooden} to ${B.skills.waterEnergy.necronium}, by the can's tier`],
           ["[[how:farming|Planting]] a seed", num(B.farming.plantEnergy)],
           ["[[how:harvest|Harvesting]] a crop", num(B.farming.harvestEnergy)],
           ["Filling a [[how:animals|trough]]", num(B.animals.fillEnergy)],
@@ -242,7 +243,7 @@ export const GUIDES: readonly WikiPage[] = [
     },
     {
       title: "The tiers",
-      lines: ["The same for every tool. The bonus goes to the chance that tool helps with. A Sword's bonus is to hit, and Armor has neither energy nor a bonus."],
+      lines: [`The same for every tool but the Watering can, which takes ${B.skills.waterEnergy.wooden} to ${B.skills.waterEnergy.necronium} energy a crop and lasts ${B.skills.wateringCanLasts} times as many uses. The bonus goes to the chance that tool helps with. A Sword's bonus is to hit, and Armor has neither energy nor a bonus.`],
       table: { head: ["Tier", "Energy", "Bonus", "Uses"], rows: TIERS.map((t) => [tierWord(t.tier), num(t.energyPerGo), `+${t.bonus}%`, num(t.durability)]) },
     },
     {
@@ -371,7 +372,7 @@ export const GUIDES: readonly WikiPage[] = [
       table: {
         head: ["Month", "Blessing"],
         rows: [
-          ["January", `Your most energy is a tenth higher: ${B.player.startEnergy + B.player.startEnergy / B.blessings.maxDivisor} instead of ${B.player.startEnergy} at level 1.`],
+          ["January", `Your most energy is a tenth higher: ${num(B.player.startEnergy + B.player.startEnergy / B.blessings.maxDivisor)} instead of ${num(B.player.startEnergy)} at level 1.`],
           ["February", `Your most health is a tenth higher: ${B.player.startHealth + B.player.startHealth / B.blessings.maxDivisor} instead of ${B.player.startHealth} at level 1.`],
           ["March", `+${B.blessings.findBonus}% chance when you [[how:fishing|fish]].`],
           ["April", `+${B.blessings.findBonus}% chance when you [[how:foraging|forage]].`],
@@ -599,7 +600,7 @@ export const GUIDES: readonly WikiPage[] = [
         lines: [
           `A crop needs water on ${B.farming.daysToRipen} different days. It's ripe the morning after the last one.`,
           "Water each crop once a day. A day you miss doesn't count, but doesn't hurt it either. Nothing dies and nothing withers, even in Winter.",
-          `Each one costs ${energyOf("wooden")} energy with a Wooden Watering can, down to ${energyOf("necronium")} with a Necronium one, takes one use of the can, and earns ${B.skills.xpPerTry} Farming XP.`,
+          `Each one costs ${B.skills.waterEnergy.wooden} energy with a Wooden Watering can, down to ${B.skills.waterEnergy.necronium} with a Necronium one, takes one use of the can, and earns ${B.skills.xpPerTry} Farming XP.`,
           `In November a new seed starts with ${B.blessings.novemberWateredDays} watered day.`,
         ],
       },

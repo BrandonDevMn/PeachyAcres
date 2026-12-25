@@ -82,7 +82,7 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
       // docs/design/town.md there are no starting items, and an insert of no rows isn't allowed.
       const character = db
         .insert(characters)
-        .values({ farmId, userName, userNameKey: nameKey(userName), iconId, createdAt: now(), ...STARTING_STATS });
+        .values({ farmId, userName, userNameKey: nameKey(userName), iconId, createdAt: now(), ...STARTING_STATS, energyX10: 1 });
       if (STARTING_ITEMS.length === 0) await character;
       else await db.batch([character, db.insert(inventory).values(STARTING_ITEMS.map((item) => ({ farmId, ...item })))]);
     } catch {

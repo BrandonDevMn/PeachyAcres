@@ -24,7 +24,7 @@ afterEach(() => {
   forgetShops();
 });
 
-const stats = (health: number, energy = 90) => ({ energy: { current: energy, max: 100 }, health: { current: health, max: 10 } });
+const stats = (health: number, energy = 900) => ({ energy: { current: energy, max: 1000 }, health: { current: health, max: 10 } });
 const SASQUATCH: Battle = { id: "b1", enemy: "sasquatch", placeId: "acornwhistle-woods", enemyHp: 6, enemyHpMax: 6, turn: 0, status: "active" };
 const PLAYER = { userName: "SunnyPeach42", iconId: "fox", stats: stats(10) };
 
@@ -131,7 +131,7 @@ describe("COMBAT-13, COMBAT-15, COMBAT-16: what the page shows", () => {
     screenFor({ ...SASQUATCH, level: 10 }, { combat: 5, opening: [{ type: "initiative", you: 7, enemy: 19, first: "enemy" }, { type: "enemy_hit", amount: 2, move: "mega-hug" }] });
     expect(screen.getByTestId("battle-message")).toHaveTextContent("Sasquatch blocks your way! You rolled 7, Sasquatch rolled 19. Sasquatch goes first! Sasquatch used Mega Hug! It hit, dealing 2 damage.");
     // 50 + Combat level 5 + the Sword's 5 - its defense of 5.
-    expect(await screen.findByRole("button", { name: "Attack 6 energy 55% to hit" })).toBeEnabled();
+    expect(await screen.findByRole("button", { name: "Attack 60 energy 55% to hit" })).toBeEnabled();
     expect(screen.getByRole("button", { name: /Stone Armor/ })).toHaveTextContent("Blocks 2 · 150 of 150 uses left");
   });
 
@@ -222,7 +222,7 @@ describe("BATTLEUI-4, COMBAT-4, COMBAT-7: turns", () => {
     screenFor(SASQUATCH, { player: { ...PLAYER, stats: stats(6) } });
     const eat = async (left: number) => {
       await userEvent.click(screen.getByRole("button", { name: "Item" }));
-      expect(within(await screen.findByRole("list", { name: "Food" })).getAllByRole("listitem").map((l) => l.textContent)).toEqual([`Scrambled Eggs ×${left}+3 health, +10 energyEat`]);
+      expect(within(await screen.findByRole("list", { name: "Food" })).getAllByRole("listitem").map((l) => l.textContent)).toEqual([`Scrambled Eggs ×${left}+3 health, +100 energyEat`]);
       await userEvent.click(screen.getByRole("button", { name: "Eat Scrambled Eggs" }));
       await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     };
@@ -241,14 +241,14 @@ describe("BATTLEUI-4, COMBAT-4, COMBAT-7: turns", () => {
       "fetch",
       vi.fn(async (url: string) => {
         if (url === "/api/v1/me/inventory") return Response.json({ items: [{ itemId: "coffee", quantity: 1 }] });
-        return Response.json({ battle: { ...SASQUATCH, turn: 1 }, events: [{ type: "ate", itemId: "coffee", health: 0, energy: 25 }], stats: { health: { current: 6, max: 10 }, energy: { current: 100, max: 100 } }, items: [{ itemId: "coffee", quantity: 1 }] });
+        return Response.json({ battle: { ...SASQUATCH, turn: 1 }, events: [{ type: "ate", itemId: "coffee", health: 0, energy: 250 }], stats: { health: { current: 6, max: 10 }, energy: { current: 1000, max: 1000 } }, items: [{ itemId: "coffee", quantity: 1 }] });
       }),
     );
     const energy = (current: number) => ({ health: { current: 6, max: 10 }, energy: { current, max: 100 } });
     screenFor(SASQUATCH, { player: { ...PLAYER, stats: energy(50) } });
     await userEvent.click(screen.getByRole("button", { name: "Item" }));
     await userEvent.click(await screen.findByRole("button", { name: "Drink Coffee" }));
-    await waitFor(() => expect(screen.getByTestId("battle-message")).toHaveTextContent("You drank Coffee: +25 energy!"));
+    await waitFor(() => expect(screen.getByTestId("battle-message")).toHaveTextContent("You drank Coffee: +250 energy!"));
     cleanup();
     screenFor(SASQUATCH, { player: { ...PLAYER, stats: energy(100) } });
     await userEvent.click(screen.getByRole("button", { name: "Item" }));
@@ -422,7 +422,7 @@ describe("COMBAT-3, COMBAT-10: in the game", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Sleep" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Ready for tomorrow?" })).toBeInTheDocument();
-    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("0/100");
+    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("0/1k");
   });
 
   it("COMBAT-3: one begun on another device: sleeping is refused and leads to it, not offline", async () => {
@@ -489,8 +489,8 @@ describe("BATTLEUI-7: Auto", () => {
   const pass = async (ms: number) => {
     for (let t = 0; t < ms; t += 100) await act(() => vi.advanceTimersByTimeAsync(100));
   };
-  /** A fight whose attacks take 10 energy and do 1 damage each; the enemy hits for `hurt`. */
-  function fight({ energy = 100, health = 10, enemyHp = 5, hurt = 1, broken = Infinity, refuse = false } = {}) {
+  /** A fight whose attacks take 100 energy and do 1 damage each; the enemy hits for `hurt`. */
+  function fight({ energy = 1000, health = 10, enemyHp = 5, hurt = 1, broken = Infinity, refuse = false } = {}) {
     vi.useFakeTimers();
     reduceMotion(true);
     const sent: TurnBody[] = [];
@@ -502,7 +502,7 @@ describe("BATTLEUI-7: Auto", () => {
         const body = JSON.parse(String(init!.body)) as TurnBody;
         sent.push(body);
         enemyHp -= 1;
-        energy -= 10;
+        energy -= 100;
         if (enemyHp > 0) health = Math.max(0, health - hurt);
         const status = enemyHp === 0 ? "won" : health === 0 ? "lost" : "active";
         const events = [{ type: "you_hit", amount: 1 }, enemyHp === 0 ? { type: "won", drop: "tuft-of-fur" } : { type: "enemy_hit", amount: hurt }];
@@ -543,7 +543,7 @@ describe("BATTLEUI-7: Auto", () => {
   });
 
   it("stops when the energy is gone, and says so", async () => {
-    const { sent } = fight({ energy: 25 });
+    const { sent } = fight({ energy: 250 });
     await pass(200);
     fireEvent.click(auto());
     await pass(10_000);

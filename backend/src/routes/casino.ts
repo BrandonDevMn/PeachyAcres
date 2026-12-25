@@ -13,7 +13,7 @@ import { statColumns } from "./energy-action";
 
 // Lola Stakes's casino, docs/design/casino.md. Mounted at /api/v1/me/casino.
 //
-// A play's cost (2 Peachies, 5 energy) and its Peachies back are one D1 batch. The first statement takes
+// A play's cost (its Peachies and energy) and its Peachies back are one D1 batch. The first statement takes
 // the energy and writes this request's mark on the character, only if the energy and the Peachies are
 // there; every later statement acts only if the mark is this request's. Two taps at once can never
 // charge twice or pay twice.
@@ -23,7 +23,7 @@ const HAY = balance.hayThere;
 export const HAY_TIRED = `You need ${HAY.energy} energy to fly.`;
 const SOLITAIRE = balance.casino;
 export const SOLITAIRE_TIRED = `You need ${SOLITAIRE.solitaireEnergy} energy to play.`;
-export const TOO_TIRED = "You need 5 energy to play.";
+export const TOO_TIRED = `You need ${balance.casino.playEnergy} energy to play.`;
 
 interface HandRow {
   id: string;
@@ -56,7 +56,7 @@ async function refusal(c: Context<AuthEnv>, farmId: string) {
 
 const MINE = "exists (select 1 from characters where farm_id = ?1 and casino_mark = ?2)";
 
-/** The cost: the energy and the mark, only with 5 energy and 2 Peachies there. */
+/** The cost: the energy and the mark, only with both there. */
 function charge(c: Context<AuthEnv>, farmId: string, mark: string) {
   return c.env.DB.prepare(
     `update characters set energy = energy - ${PLAY_ENERGY}, casino_mark = ?2

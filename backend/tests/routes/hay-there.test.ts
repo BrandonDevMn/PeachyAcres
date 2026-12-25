@@ -16,11 +16,11 @@ const app = createApp(() => clock);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- answers are checked field by field
 const json = async (res: Response) => (await res.json()) as Record<string, any>;
 
-async function pilot(energy = 100) {
+async function pilot(energy = 1000) {
   clock = NOW;
   const cookie = await signedInFarm();
   const farmId = (await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(await hashToken(cookie.split("=")[1]!)).first<{ farm_id: string }>())!.farm_id;
-  await env.DB.prepare("insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, day_count) values (?, ?, ?, 'fox', ?, ?, 100, 0)")
+  await env.DB.prepare("insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, day_count, energy_x10) values (?, ?, ?, 'fox', ?, ?, 1000, 0, 1)")
     .bind(farmId, `Pilot ${++players}`, `pilot ${players}`, NOW, energy)
     .run();
   return { cookie, farmId };
@@ -41,14 +41,14 @@ describe("HAY-1, HAY-5: a run", () => {
       expect(await json(landed)).toEqual({ goldWon: pays, items: [{ itemId: "gold", quantity: before + pays }] });
       expect(await gold(farmId)).toBe(before + pays);
     }
-    expect((await json(await call(app, "POST", START, cookie))).stats.energy.current).toBe(96);
+    expect((await json(await call(app, "POST", START, cookie))).stats.energy.current).toBe(960);
   });
 
   it("too tired is refused; no character 404", async () => {
     const { cookie } = await pilot(0);
     const res = await call(app, "POST", START, cookie);
     expect(res.status).toBe(409);
-    expect((await json(res)).error).toEqual({ code: "too_tired", message: "You need 1 energy to fly." });
+    expect((await json(res)).error).toEqual({ code: "too_tired", message: "You need 10 energy to fly." });
     expect((await call(app, "POST", START, await signedInFarm())).status).toBe(404);
   });
 });

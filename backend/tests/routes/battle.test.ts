@@ -59,7 +59,7 @@ describe("GATHER-4, COMBAT-1: gathering starts no battle", () => {
     const answer = (await (await call(app, "POST", path, cookie, body)).json()) as Record<string, unknown>;
     expect(answer).toMatchObject({ roll: 1, finds: [] });
     expect(answer.battle).toBeUndefined();
-    expect(await state(farmId)).toEqual({ energy: 94, health: 10 });
+    expect(await state(farmId)).toEqual({ energy: 940, health: 10 });
     expect(await (await call(app, "GET", "/api/v1/me/battle", cookie)).json()).toEqual({ battle: null });
   });
 
@@ -85,7 +85,7 @@ describe("COMBAT-3: one battle at a time", () => {
     const sleep = await call(app, "POST", "/api/v1/me/sleep", cookie);
     expect(sleep.status).toBe(409);
     expect(((await sleep.json()) as { error: { code: string } }).error.code).toBe("in_battle");
-    expect(await state(farmId)).toEqual({ energy: 100, health: 10 });
+    expect(await state(farmId)).toEqual({ energy: 1000, health: 10 });
     expect((await call(app, "GET", "/api/v1/me/inventory", cookie)).status).toBe(200);
   });
 
@@ -119,7 +119,7 @@ describe("COMBAT-5, COMBAT-6, COMBAT-8, COMBAT-9, COMBAT-10: fighting to the end
     ]);
     expect(second.battle).toMatchObject({ enemyHp: 0, turn: 2, status: "won" });
     expect(second.items).toEqual(expect.arrayContaining([{ itemId: "tuft-of-fur", quantity: 1 }]));
-    expect(await state(farmId)).toEqual({ energy: 88, health: 8, "tuft-of-fur": 1 }); // COMBAT-12: 6 an Attack
+    expect(await state(farmId)).toEqual({ energy: 880, health: 8, "tuft-of-fur": 1 }); // COMBAT-12: 6 an Attack
     expect(await (await call(app, "GET", "/api/v1/me/battle", cookie)).json()).toEqual({ battle: null });
   });
 
@@ -143,7 +143,7 @@ describe("COMBAT-5, COMBAT-6, COMBAT-8, COMBAT-9, COMBAT-10: fighting to the end
     const away = (await (await turn(app, cookie, b, "run")).json()) as Turn;
     expect(away.events).toEqual([{ type: "escaped" }]);
     expect(away.battle).toMatchObject({ status: "fled", enemyHp: 6 });
-    expect(await state(farmId)).toEqual({ energy: 100, health: 10 });
+    expect(await state(farmId)).toEqual({ energy: 1000, health: 10 });
     expect(await xp()).toBeNull();
     expect(await env.DB.prepare("select 1 from tools where farm_id = ? and uses_left < 100").bind(farmId).first()).toBeNull();
   });
@@ -152,13 +152,13 @@ describe("COMBAT-5, COMBAT-6, COMBAT-8, COMBAT-9, COMBAT-10: fighting to the end
     const app = arena(0);
     const { cookie, farmId } = await fighter(app);
     const b = await putInBattle(farmId, "sasquatch", 50);
-    await env.DB.prepare("update characters set energy = 11 where farm_id = ?").bind(farmId).run();
+    await env.DB.prepare("update characters set energy = 110 where farm_id = ?").bind(farmId).run();
     expect((await turn(app, cookie, b, "attack")).status).toBe(200);
-    expect(await state(farmId)).toEqual({ energy: 5, health: 9 });
+    expect(await state(farmId)).toEqual({ energy: 50, health: 9 });
     const res = await turn(app, cookie, { id: b.id, turn: 1 }, "attack");
     expect(res.status).toBe(409);
-    expect(await res.json()).toEqual({ error: { code: "too_tired_to_attack", message: "Too tired to attack. You need 6 energy." } });
-    expect(await state(farmId)).toEqual({ energy: 5, health: 9 });
+    expect(await res.json()).toEqual({ error: { code: "too_tired_to_attack", message: "Too tired to attack. You need 60 energy." } });
+    expect(await state(farmId)).toEqual({ energy: 50, health: 9 });
     expect(toolInfo("sword")!.energyPerGo).toBe(balance.skills.toolEnergy.wooden); // SKILL-16
   });
 
@@ -196,7 +196,7 @@ describe("COMBAT-7: items", () => {
     const { cookie, farmId } = await fighter(app, { health: 1 });
     await give(farmId, 2);
     const b = await putInBattle(farmId);
-    await env.DB.prepare("update characters set energy = 50 where farm_id = ?").bind(farmId).run(); // room for all it gives
+    await env.DB.prepare("update characters set energy = 500 where farm_id = ?").bind(farmId).run(); // room for all it gives
     const id = crypto.randomUUID();
     const before = await state(farmId);
     const first = (await (await turn(app, cookie, b, "item", id, "scrambled-eggs")).json()) as Turn;
@@ -296,7 +296,7 @@ describe("COMBAT-4: safe turns", () => {
     expect(again.status).toBe(200);
     const repeat = (await again.json()) as Turn;
     expect({ battle: repeat.battle, events: repeat.events }).toEqual({ battle: first.battle, events: first.events });
-    expect(await state(farmId)).toEqual({ energy: 94, health: 8 });
+    expect(await state(farmId)).toEqual({ energy: 940, health: 8 });
   });
 
   it("an old turn number gets stale_turn with the battle as it is", async () => {

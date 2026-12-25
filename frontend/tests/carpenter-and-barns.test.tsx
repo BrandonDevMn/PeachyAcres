@@ -333,7 +333,7 @@ describe("ANIMAL-3 ANIMAL-9 ANIMALUI-4 ANIMALUI-5 ANIMALUI-6 ANIMALUI-7 ANIMALUI
     expect(stalls.flatMap((list) => within(list).getAllByRole("listitem"))).toHaveLength(8);
     expect(screen.getAllByRole("heading", { name: "Feeding trough" })).toHaveLength(2);
     // ANIMAL-13: what filling takes; the chance is in the library.
-    expect(screen.getAllByText(/^Fill takes 1 feed and 1 energy\.$/)).toHaveLength(2);
+    expect(screen.getAllByText(/^Fill takes 1 feed and 10 energy\.$/)).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Add Barn" })).toBeInTheDocument();
   });
 

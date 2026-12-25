@@ -59,10 +59,14 @@ character has energy and health, and a level that grows with their skills.
   health `balance.player.startHealth` of the same, stored on the server. Characters made before
   energy rose keep what they have (the column defaults are 10, so old code and rows keep working).
 - **PLAYER-10** Energy and health are whole numbers from 0 to their maximum. The footer shows them
-  as numbers ("86/100"), read aloud as "Energy, 86 of 100" and "Health, 10 of 10", on game pages
+  as numbers ("940/1k", SHELL-4), read aloud as "Energy, 940 of 1000" and "Health, 10 of 10", on game pages
   only (SHELL-4). What spends and refills them is in each system's doc; sleep fills both (TIME).
 - **PLAYER-11** This month's blessing can raise the maximums shown (TIME); the stored maximums
   don't change.
+- **PLAYER-17** Farmers from before energy grew ten times are converted once, before the first thing they do after it: energy, its
+  maximum and the uses left in their Watering cans, times ten, a can never past what a new one has. `characters.energy_x10` says it's
+  done; new characters start with it. The Admin list shows everyone in the new numbers.
+  *Why on a visit, not in the migration:* the old code runs on the migrated database until the deploy finishes (DEPLOY-6).
 
 ## Character level
 

@@ -5,7 +5,7 @@ import { STARTING_STATS, clampStat, toStats } from "../../src/game/stats";
 
 describe("PLAYER-9: starting values", () => {
   it("new characters start at energy 100 of 100, health 10 of 10", () => {
-    expect(toStats(STARTING_STATS, 12)).toEqual({ energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } });
+    expect(toStats(STARTING_STATS, 12)).toEqual({ energy: { current: 1000, max: 1000 }, health: { current: 10, max: 10 } });
   });
 });
 
@@ -21,8 +21,8 @@ describe("PLAYER-10: whole numbers from 0 to the maximum", () => {
   });
 
   it("applies to both stats", () => {
-    expect(toStats({ energy: 3, energyMax: 12, health: 15, healthMax: 10 }, 12)).toEqual({
-      energy: { current: 3, max: 12 },
+    expect(toStats({ energy: 30, energyMax: 120, health: 15, healthMax: 10 }, 12)).toEqual({
+      energy: { current: 30, max: 120 },
       health: { current: 10, max: 10 },
     });
   });

@@ -34,12 +34,12 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
   Fishing pole, Pickaxe and Axe for finds; Watering can for abundant harvests; Milk pail for milk,
   eggs and dog finds. A Sword has none: it hits more often and harder (COMBAT-11) and takes less energy (COMBAT-12). Armor comes in the same
   ten tiers and is a tool in every rule here; it has none either, and blocks damage (COMBAT-16).
-- **SKILL-16** One use of a tool costs `balance.skills.toolEnergy` for its tier, the same for all six: a go with a Fishing pole, Pickaxe or
-  Axe (GATHER-8), an Attack (COMBAT-12), a crop watered (FARM-11), an animal milked or gathered from (ANIMAL-8) and a dog
-  sent (DOG-4). Armor costs none.
-  *Why one table:* the user wants every tool alike (2026-12-24), with neighboring tiers sharing a cost.
+- **SKILL-16** One use of a tool costs `balance.skills.toolEnergy` for its tier, the same for five of them: a go with a Fishing pole,
+  Pickaxe or Axe (GATHER-8), an Attack (COMBAT-12), an animal milked or gathered from (ANIMAL-8) and a dog sent (DOG-4). A Watering
+  can has its own, `balance.skills.waterEnergy`, a tenth of the others (FARM-11). Armor costs none.
+  *Why:* the user wants every tool alike, with neighboring tiers sharing a cost, but watering every crop took a whole day's energy (2026-12-24).
 - **SKILL-11** Each tool has its own durability, starting at `balance.skills.toolDurability` for its
-  tier. Every try the server accepts takes 1 from the tool in use, whether or not it works: a cast,
+  tier, times `balance.skills.wateringCanLasts` for a Watering can. Every try the server accepts takes 1 from the tool in use, whether or not it works: a cast,
   swing or forage, each crop watered or harvested, each animal milked
   or gathered from, each dog sent, and each Attack. A refused try takes nothing. It is saved
   in the same write as the action, so two at once never take a tool below 0.

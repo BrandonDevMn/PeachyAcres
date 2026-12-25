@@ -14,7 +14,7 @@ let players = 0;
 async function farmer(gold = 0) {
   const cookie = await signedInFarm();
   const farmId = (await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(await hashToken(cookie.split("=")[1]!)).first<{ farm_id: string }>())!.farm_id;
-  await env.DB.prepare("insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, day_count) values (?, ?, ?, 'fox', ?, 0, 100, 0)")
+  await env.DB.prepare("insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, day_count, energy_x10) values (?, ?, ?, 'fox', ?, 0, 100, 0, 1)")
     .bind(farmId, `Dealer ${++players}`, `dealer ${players}`, NOW)
     .run();
   if (gold) await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'gold', ?)").bind(farmId, gold).run();

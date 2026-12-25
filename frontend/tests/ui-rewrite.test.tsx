@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Battle, FieldSlot } from "@shared/types";
 import { plotsOf } from "./helpers/fakePlots";
 import App, { farmStatLines } from "../src/App";
-import AppShell, { shortDate, shortGold } from "../src/components/AppShell";
+import AppShell, { shortDate, shortGold, shortStat } from "../src/components/AppShell";
 import MenuItemRow from "../src/components/MenuItemRow";
 import { forgetKnown } from "../src/known";
 import { PAGES } from "../src/menus";
@@ -198,6 +198,7 @@ describe("SHELL-4: the footer", () => {
   });
 
   it("many Peachies are short, never rounded up, and read aloud in full", () => {
+    expect([0, 940, 999, 1_000, 1_150, 1_199, 1_800, 1_980].map(shortStat)).toEqual(["0", "940", "999", "1k", "1.1k", "1.1k", "1.8k", "1.9k"]); // energy, from 1,000
     expect([0, 259, 9_999, 10_000, 12_399, 999_999, 1_250_000].map(shortGold)).toEqual(["0", "259", "9999", "10k", "12.3k", "999.9k", "1.2m"]);
     render(<AppShell menu={{ name: "Somewhere", player: {}, gold: 12_399, launcher: [] }}>x</AppShell>);
     expect(screen.getByTestId("hud-gold")).toHaveAccessibleName("12399 gold");

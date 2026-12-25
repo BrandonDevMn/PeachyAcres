@@ -40,7 +40,7 @@ Each place in town is a tile in the launcher's Town section (SHELL-14); each pag
 - **TOWNUI-4** Choosing how many to buy: each priced row has − / number / + and one button with the total ("Buy 4 for 40 Peachies"). The
   number starts at 1 and goes up to the server's limit, never past what your Peachies pays for. A starter is one button: "Take one (free)", or "You have one" with no button when they have any tier
   of that tool.
-  A better tool (TOWN-7) shows what it does ("8 energy, finds 1 to 3, +10% chance, lasts 200 uses") and is one button, "Buy for
+  A better tool (TOWN-7) shows what it does ("60 energy a try, +10% chance, lasts 200 uses") and is one button, "Buy for
   250 Peachies", off when you can't pay, with "You have 2" once owned. The Wooden one is listed first, then the Iron one.
 - **TOWNUI-5** After buying: a toast ("−40 Peachies", DS-11), the footer's Peachies changes, the rows update, and the person speaks.
   Buttons are busy until the answer comes. A server refusal refreshes the rows. After a sale: BAG-10.

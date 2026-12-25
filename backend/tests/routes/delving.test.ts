@@ -34,7 +34,7 @@ describe("DELVE-2 to DELVE-4: down the dungeon", () => {
     expect(res.status).toBe(201);
     const { battle } = (await res.json()) as { battle: Battle };
     expect(battle).toEqual({ id: expect.any(String), enemy: "pond-serpent", placeId: "mosslantern-depths", level: 1, enemyHp: 6, enemyHpMax: 6, turn: 0, status: "active" });
-    expect(await p.stats()).toEqual({ energy: 99, health: 10 });
+    expect(await p.stats()).toEqual({ energy: 990, health: 10 });
     expect(await (await call(cave(0), "GET", "/api/v1/me/battle", p.cookie)).json()).toEqual({ battle });
     await env.DB.prepare("update battles set enemy_hp = 1 where id = ?").bind(battle.id).run();
     const id = crypto.randomUUID();
@@ -67,9 +67,9 @@ describe("COMBAT-15: who goes first", () => {
     const body = (await (await p.delve()).json()) as DelveFightResponse;
     expect(body.events).toEqual([{ type: "initiative", you: 2, enemy: 20, first: "enemy" }, { type: "enemy_hit", amount: 3, move: "big-swat" }]);
     expect(body.battle).toMatchObject({ turn: 0, status: "active" });
-    expect(body.stats).toMatchObject({ energy: { current: 99 }, health: { current: 7 } });
+    expect(body.stats).toMatchObject({ energy: { current: 990 }, health: { current: 7 } });
     expect(body.tools!.find((t) => t.itemId === "armor")).toMatchObject({ usesLeft: 99 });
-    expect(await p.stats()).toEqual({ energy: 99, health: 7 });
+    expect(await p.stats()).toEqual({ energy: 990, health: 7 });
   });
 
   it("COMBAT-10: it can be over at once", async () => {
@@ -108,11 +108,11 @@ describe("DELVE-5: going back", () => {
 describe("DELVE-6, COMBAT-3: starting", () => {
   it("needs the energy to start and for one Attack", async () => {
     const p = await delver(cave(0));
-    await env.DB.prepare("update characters set energy = 6 where farm_id = ?").bind(p.farmId).run();
+    await env.DB.prepare("update characters set energy = 60 where farm_id = ?").bind(p.farmId).run();
     const res = await p.delve();
     expect(res.status).toBe(409);
-    expect(await res.json()).toEqual({ error: { code: "too_tired", message: "Too tired to delve. You need 7 energy." } });
-    expect(await p.stats()).toEqual({ energy: 6, health: 10 });
+    expect(await res.json()).toEqual({ error: { code: "too_tired", message: "Too tired to delve. You need 70 energy." } });
+    expect(await p.stats()).toEqual({ energy: 60, health: 10 });
   });
 
   it("needs a Sword in use and a character", async () => {

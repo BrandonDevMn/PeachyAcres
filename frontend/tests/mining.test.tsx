@@ -21,7 +21,7 @@ type Server = { energy: number; month: string; items: { itemId: string; quantity
 
 function fakeServer(start: Partial<Server> = {}): Server {
   const s: Server = {
-    energy: 100,
+    energy: 1000,
     month: "sprong",
     items: [
       { itemId: "gold", quantity: 10 },
@@ -31,7 +31,7 @@ function fakeServer(start: Partial<Server> = {}): Server {
     swings: 0,
     ...start,
   };
-  const stats = () => ({ energy: { current: s.energy, max: 100 }, health: { current: 10, max: 10 } });
+  const stats = () => ({ energy: { current: s.energy, max: 1000 }, health: { current: 10, max: 10 } });
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init?: RequestInit) => {
@@ -46,7 +46,7 @@ function fakeServer(start: Partial<Server> = {}): Server {
         if (s.answer) return s.answer();
         const { tunnelId } = JSON.parse(String(init.body)) as { tunnelId: string };
         expect(tunnelId).toBe(TUNNEL.id);
-        s.energy -= 6;
+        s.energy -= 60;
         const itemId = s.finds.shift() ?? null;
         return Response.json({ roll: itemId ? 80 : 20, d6: itemId ? 3 : null, find: itemId ? { itemId, quantity: 1 } : null, stats: stats() });
       }
@@ -94,7 +94,7 @@ describe("SHELL-14, GATHER-1: the Go mining tile", () => {
 });
 
 describe("ACT-4, ACT-7: a swing", () => {
-  it("one pickaxe swing (about a second), then the find without numbers; energy drops by 6", async () => {
+  it("one pickaxe swing (about a second), then the find without numbers; energy drops by 60", async () => {
     reduceMotion(false);
     fakeServer({ finds: ["stone"] });
     await atTunnel();
@@ -107,7 +107,7 @@ describe("ACT-4, ACT-7: a swing", () => {
     expect(await screen.findByText(/^(Clink!|Something glints!|Nice swing!) You found Stone!$/, {}, { timeout: 3000 })).toBeInTheDocument();
     expect(Date.now() - started).toBeGreaterThanOrEqual(MOTION_MS - 50);
     expect(screen.getByRole("main").textContent).not.toMatch(/80|rolled/);
-    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("94/100");
+    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("940/1k");
   });
 
   it("an Uncut Diamond, and a miss", async () => {
@@ -131,9 +131,9 @@ describe("ACT-4, ACT-7: a swing", () => {
   });
 
   it("too tired", async () => {
-    fakeServer({ energy: 5 });
+    fakeServer({ energy: 50 });
     await atTunnel();
-    await asksForEnergy(mineButton(), 6);
+    await asksForEnergy(mineButton(), 60);
   });
 
   it("an out-of-season answer shows its message", async () => {

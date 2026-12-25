@@ -16,7 +16,7 @@ import { setOn } from "../src/switches";
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
-const STATS = { energy: { current: 90, max: 100 }, health: { current: 10, max: 10 } };
+const STATS = { energy: { current: 900, max: 1000 }, health: { current: 10, max: 10 } };
 const dog = (over: Partial<Dog> = {}): Dog => ({ id: "d1", name: "Biscuit", coat: "blenheim", wentToday: false, fed: true, trough: 0, ...over });
 const kennel = fakeKennels;
 
@@ -150,9 +150,9 @@ describe("DOG-6, SHELL-14: Kennels", () => {
     expect(await screen.findByRole("list", { name: "Dogs in Kennel 1" })).toBeInTheDocument();
   });
 
-  function page(beds: (Dog | null)[], answers: Answers = {}, energy = 90, items: InventoryItem[] | null = null) {
+  function page(beds: (Dog | null)[], answers: Answers = {}, energy = 900, items: InventoryItem[] | null = null) {
     server({ "GET /api/v1/me/dogs": () => Response.json(kennel(beds)), ...answers });
-    const props = { stats: { ...STATS, energy: { current: energy, max: 100 } }, onStats: vi.fn(), onItems: vi.fn(), onOffline: vi.fn(), onToast: vi.fn(), random: () => 0, items };
+    const props = { stats: { ...STATS, energy: { current: energy, max: 1000 } }, onStats: vi.fn(), onItems: vi.fn(), onOffline: vi.fn(), onToast: vi.fn(), random: () => 0, items };
     render(<DogsScreen {...props} />);
     return props;
   }
@@ -172,13 +172,13 @@ describe("DOG-6, SHELL-14: Kennels", () => {
   it("send one: the user's found line with the name and the item, a toast, the stats", async () => {
     const props = page([dog()], {
       "POST /api/v1/me/dogs/adventures": () =>
-        Response.json({ ...kennel([dog({ wentToday: true })]), stats: { ...STATS, energy: { current: 85, max: 100 } }, items: [{ itemId: "stone", quantity: 1 }], adventures: [{ dogId: "d1", found: { itemId: "stone", quantity: 1 } }] }),
+        Response.json({ ...kennel([dog({ wentToday: true })]), stats: { ...STATS, energy: { current: 850, max: 1000 } }, items: [{ itemId: "stone", quantity: 1 }], adventures: [{ dogId: "d1", found: { itemId: "stone", quantity: 1 } }] }),
     });
     await userEvent.click(await screen.findByRole("button", { name: /^Biscuit/ }));
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Go on an adventure (6 energy)" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Go on an adventure (60 energy)" }));
     await waitFor(() => expect(screen.getByTestId("adventure-lines")).toHaveTextContent("Biscuit trots home proudly with Stone!"));
     expect(props.onToast).toHaveBeenCalledWith({ icon: "/icons/item-stone.png", text: "+1 Stone" });
-    expect(props.onStats).toHaveBeenCalledWith({ ...STATS, energy: { current: 85, max: 100 } });
+    expect(props.onStats).toHaveBeenCalledWith({ ...STATS, energy: { current: 850, max: 1000 } });
     expect(props.onItems).toHaveBeenCalledWith([{ itemId: "stone", quantity: 1 }]);
     expect(fetch).toHaveBeenCalledWith("/api/v1/me/dogs/adventures", expect.objectContaining({ body: JSON.stringify({ dogId: "d1" }) }));
   });
@@ -210,8 +210,8 @@ describe("DOG-6, SHELL-14: Kennels", () => {
   });
 
   it("DS-20: tired: Send all says what's missing and opens the pop-up", async () => {
-    page([dog()], {}, 5);
-    await asksForEnergy(await screen.findByRole("button", { name: /Send all · Need 1 more energy/ }), 6);
+    page([dog()], {}, 50);
+    await asksForEnergy(await screen.findByRole("button", { name: /Send all · Need 10 more energy/ }), 60);
   });
 
   it("a dog that already went says so; refused sends show the message and re-read", async () => {
@@ -247,7 +247,7 @@ describe("DOG-6, SHELL-14: Kennels", () => {
   });
 
   const BAG: InventoryItem[] = [{ itemId: "milk-pail", quantity: 1 }, { itemId: "feed", quantity: 2 }];
-  const filledAnswer = (beds: (Dog | null)[]) => Response.json({ ...kennel(beds), stats: { ...STATS, energy: { current: 89, max: 100 } }, items: BAG });
+  const filledAnswer = (beds: (Dog | null)[]) => Response.json({ ...kennel(beds), stats: { ...STATS, energy: { current: 890, max: 1000 } }, items: BAG });
 
   const five = (over: Partial<Dog> = {}) => ["Biscuit", "Pip", "Mabel", "Teddy", "Poppy"].map((name, i) => dog({ id: `d${i + 1}`, name, ...over }));
 
@@ -271,7 +271,7 @@ describe("DOG-6, SHELL-14: Kennels", () => {
 
   it("DOGUI-9, DOGUI-10, DOG-9: a kennel with no dogs can't be filled, and Fill all leaves it out", async () => {
     page([dog(), null, null, null, null], {}, 90, BAG);
-    const all = await screen.findByRole("button", { name: "Fill all troughs · 1 trough · 1 Feed · 1 energy" });
+    const all = await screen.findByRole("button", { name: "Fill all troughs · 1 trough · 1 Feed · 10 energy" });
     await waitFor(() => expect(all).toBeEnabled());
     expect(screen.getByRole("button", { name: "Fill Kennel 2's trough" })).toBeDisabled();
     expect(within(screen.getByRole("region", { name: "Kennel 2" })).getByText("No dogs live here yet")).toBeInTheDocument();
@@ -286,7 +286,7 @@ describe("DOG-6, SHELL-14: Kennels", () => {
         return filledAnswer(nine.map((d, i) => ({ ...d, trough: sent.includes(Math.floor(i / 4) + 1) ? 1 : 0 })));
       },
     }, 90, BAG);
-    const all = await screen.findByRole("button", { name: "Fill all troughs · 2 of 3 troughs · 2 Feed · 2 energy" });
+    const all = await screen.findByRole("button", { name: "Fill all troughs · 2 of 3 troughs · 2 Feed · 20 energy" });
     await waitFor(() => expect(all).toBeEnabled());
     await userEvent.click(all);
     await waitFor(() => expect(screen.getByTestId("adventure-lines")).toHaveTextContent("2 troughs filled."));
@@ -301,8 +301,8 @@ describe("DOG-6, SHELL-14: Kennels", () => {
     expect(await screen.findByRole("button", { name: "Fill all troughs · Need 1 more Feed" })).toBeDisabled();
     cleanup();
     page([dog()], {}, 0, BAG);
-    await asksForEnergy(await screen.findByRole("button", { name: "Fill all troughs · Need 1 more energy" }), 1);
-    await asksForEnergy(screen.getByRole("button", { name: "Fill Kennel 1's trough" }), 1);
+    await asksForEnergy(await screen.findByRole("button", { name: "Fill all troughs · Need 10 more energy" }), 10);
+    await asksForEnergy(screen.getByRole("button", { name: "Fill Kennel 1's trough" }), 10);
     cleanup();
     page([], {}, 90, BAG);
     expect(await screen.findByRole("button", { name: "Fill all troughs · No dogs yet" })).toBeDisabled();
@@ -315,8 +315,8 @@ describe("DOG-6, SHELL-14: Kennels", () => {
   });
 
   it("DOGUI-3, DOGUI-9: a dog that wasn't fed is counted in Send all, and its card says so", async () => {
-    page([dog(), dog({ id: "d2", name: "Pip", fed: false })], {}, 90, BAG);
-    expect(await screen.findByRole("button", { name: "Send all · 2 dogs · 12 energy" })).toBeInTheDocument();
+    page([dog(), dog({ id: "d2", name: "Pip", fed: false })], {}, 900, BAG);
+    expect(await screen.findByRole("button", { name: "Send all · 2 dogs · 120 energy" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Pip, not fed last night" })).toBeInTheDocument();
   });
 

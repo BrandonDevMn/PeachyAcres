@@ -43,7 +43,7 @@ describe("INV-2, INV-3, INV-4, INV-11: looking through items", () => {
     const rows = within(screen.getByRole("list", { name: "Others" }));
     expect(rows.getByRole("button", { name: "Aurora Ray, 1" })).toHaveTextContent("Aurora Ray ×1Mythic");
     expect(rows.getByRole("button", { name: "Iron Axe, 1" })).toHaveTextContent("energy a try");
-    expect(rows.getByRole("button", { name: "Coffee, 3" })).toHaveTextContent("+50 energy");
+    expect(rows.getByRole("button", { name: "Coffee, 3" })).toHaveTextContent("+500 energy");
     expect(rows.getByRole("button", { name: "Stone, 664" })).toHaveTextContent("Stone and jewels");
     await userEvent.click(screen.getByRole("button", { name: "Show as a grid" }));
     expect(savedLook().view).toBe("grid");
@@ -189,7 +189,7 @@ describe("INV-6, INV-7, INV-14: the card", () => {
     const { unmount } = render(<ItemCard item={{ itemId: "iron-pickaxe", quantity: 1 }} inUse={inUse} onClosed={() => {}} />);
     await userEvent.click(screen.getByRole("tab", { name: "Compare" }));
     const rows = within(screen.getByRole("list", { name: "Next to your Diamond Pickaxe" })).getAllByRole("listitem");
-    expect(rows.map((r) => r.textContent)).toEqual(["Energy4 → 5 worse", "Chance+25% → +15% worse", "Uses when new350 → 250 worse"]);
+    expect(rows.map((r) => r.textContent)).toEqual(["Energy40 → 50 worse", "Chance+25% → +15% worse", "Uses when new350 → 250 worse"]);
     unmount();
     render(<ItemCard item={{ itemId: "diamond-pickaxe", quantity: 1 }} inUse={inUse} onClosed={() => {}} />);
     expect(screen.queryByRole("tab", { name: "Compare" })).not.toBeInTheDocument();

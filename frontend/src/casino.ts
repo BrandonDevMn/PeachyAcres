@@ -1,3 +1,5 @@
+import { balance } from "@shared/balance";
+
 // Lola Stakes's words, docs/design/casino.md: the user's CHARACTER.md, verbatim.
 
 export const LOLA = {
@@ -15,12 +17,12 @@ export const LOLA = {
     bust: ["Over twenty-one—whoops-a-daisy!", "Bust! That hand got ambitious."],
   },
   broke: "You'll need 2 Peachies, sugar.",
-  tired: "Rest up—games need 5 energy.",
+  tired: `Rest up—games need ${balance.casino.playEnergy} energy.`,
 } as const;
 
 /** Rule 1: what a play costs (the server decides; this only greys the button out early). */
 export const PLAY_GOLD = 2;
-export const PLAY_ENERGY = 5;
+export const PLAY_ENERGY = balance.casino.playEnergy;
 
 /** One of Lola's lines, picked at random. */
 export const pick = <T,>(lines: readonly T[], random: () => number = Math.random): T => lines[Math.floor(random() * lines.length)]!;

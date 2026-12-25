@@ -10,10 +10,10 @@ import { NOW, call, picks, signedInFarm } from "../helpers/session";
 // Covers docs/design/stages.md (server side).
 
 let made = 0;
-async function gatherer(day = 0, energy = 1000) {
+async function gatherer(day = 0, energy = 10000) {
   const cookie = await signedInFarm();
   const farmId = (await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(await hashToken(cookie.split("=")[1]!)).first<{ farm_id: string }>())!.farm_id;
-  await env.DB.prepare("insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, day_count) values (?, ?, ?, 'fox', ?, ?, 1000, ?)")
+  await env.DB.prepare("insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, day_count, energy_x10) values (?, ?, ?, 'fox', ?, ?, 10000, ?, 1)")
     .bind(farmId, `Stage Goer ${++made}`, `stage goer ${made}`, NOW, energy, day)
     .run();
   await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?1, 'fishing-pole', 1), (?1, 'diamond-pickaxe', 1), (?1, 'axe', 1)").bind(farmId).run();
@@ -66,13 +66,13 @@ describe("STAGE-2: ten catches", () => {
     const { cookie, farmId } = await gatherer();
     await go(lucky, cookie, "foraging");
     expect((await go(unlucky, cookie, "foraging")).stage).toBeUndefined();
-    await env.DB.prepare("update characters set energy = 3 where farm_id = ?").bind(farmId).run();
+    await env.DB.prepare("update characters set energy = 50 where farm_id = ?").bind(farmId).run();
     expect((await go(lucky, cookie, "foraging")).error.code).toBe("too_tired");
     expect((await stagesOf(cookie))[2]).toBe("foraging 1-1 1");
   });
 
   it("two goes at once with energy for one count one catch", async () => {
-    const { cookie } = await gatherer(0, 10);
+    const { cookie } = await gatherer(0, 100);
     await Promise.all([go(lucky, cookie, "foraging"), go(lucky, cookie, "foraging")]);
     expect((await stagesOf(cookie))[2]).toBe("foraging 1-1 1");
   });
@@ -160,7 +160,7 @@ describe("STAGE-7, STAGE-8: gathering at a stage already reached", () => {
     expect(old.body.skill.xp).toBe(1);
     expect(old.body.stage).toBeUndefined();
     const spent = await row(farmId);
-    expect(spent!.energy).toBeLessThan(1000);
+    expect(spent!.energy).toBeLessThan(10000);
     expect(await stagesOf(cookie)).toContain(`${what} 1-2 4`);
     expect((await at(lucky, cookie, what, { world: 1, stage: 2 })).body.stage).toMatchObject({ world: 1, stage: 2, catches: 5 });
   });
@@ -177,7 +177,7 @@ describe("STAGE-7, STAGE-8: gathering at a stage already reached", () => {
     await reach(farmId, what, 9);
     const no = await at(lucky, cookie, what, { world: 1, stage: 2 });
     expect([no.status, no.body.error]).toEqual([409, { code: "stage_locked", message: "You haven't reached that stage yet." }]);
-    expect((await row(farmId))!.energy).toBe(1000);
+    expect((await row(farmId))!.energy).toBe(10000);
     expect(await stagesOf(cookie)).toContain(`${what} 1-1 9`);
   });
 

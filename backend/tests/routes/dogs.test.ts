@@ -10,11 +10,11 @@ let owners = 0;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- answers are checked field by field
 const json = async (res: Response) => (await res.json()) as Record<string, any>;
 
-async function owner({ items = {} as Record<string, number>, energy = 100, kennels = 0, day = 4 } = {}) {
+async function owner({ items = {} as Record<string, number>, energy = 1000, kennels = 0, day = 4 } = {}) {
   const cookie = await signedInFarm();
   const farmId = (await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(await hashToken(cookie.split("=")[1]!)).first<{ farm_id: string }>())!.farm_id;
   await env.DB.prepare(
-    "insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, day_count, dog_beds) values (?, ?, ?, 'fox', ?, ?, 100, ?, ?)",
+    "insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, day_count, dog_beds, energy_x10) values (?, ?, ?, 'fox', ?, ?, 1000, ?, ?, 1)",
   )
     .bind(farmId, `Dog Owner ${++owners}`, `dog owner ${owners}`, NOW, energy, day, kennels)
     .run();
@@ -153,39 +153,39 @@ describe("DOG-4, DOG-5: adventures", () => {
     const body = await json(await call(app, "POST", "/api/v1/me/dogs/adventures", cookie, { dogId: id }));
     expect(body.adventures).toEqual([{ dogId: id, found: { itemId: "stone", quantity: 1 } }]);
     expect(body.beds[0].dog.wentToday).toBe(true);
-    expect(body.stats.energy.current).toBe(94);
+    expect(body.stats.energy.current).toBe(940);
     expect(body.skill).toMatchObject({ skill: "ranching", xp: 1 });
     expect(body.characterLevel).toEqual({ level: 1, leveledUp: false });
     expect(await qty(farmId, "stone")).toBe(1);
     expect(await json(await call(app, "POST", "/api/v1/me/dogs/adventures", cookie, { dogId: id }))).toEqual({
       error: { code: "already_went", message: "Waffles has already had today’s adventure." },
     });
-    expect(await energyOf(farmId)).toBe(94);
+    expect(await energyOf(farmId)).toBe(940);
   });
 
   it("Send all: as many ready dogs as energy covers, kennel 1 first", async () => {
     const app = createApp(() => NOW, picks(0));
-    const { cookie, farmId } = await owner({ kennels: 4, energy: 14 });
+    const { cookie, farmId } = await owner({ kennels: 4, energy: 140 });
     await dogIn(farmId, 1, "Biscuit", 4); // already went today
     const a = await dogIn(farmId, 2, "Maple");
     const b = await dogIn(farmId, 3, "Clover");
     await dogIn(farmId, 4, "Teddy");
     const body = await json(await call(app, "POST", "/api/v1/me/dogs/adventures", cookie, { all: true }));
     expect(body.adventures).toEqual([{ dogId: a, found: null }, { dogId: b, found: null }]);
-    expect(await energyOf(farmId)).toBe(2);
+    expect(await energyOf(farmId)).toBe(20);
     expect((await json(await call(app, "POST", "/api/v1/me/dogs/adventures", cookie, { all: true }))).error.code).toBe("too_tired");
   });
 
   it("refusals: tired, no dog, bad input; yesterday's adventure doesn't count", async () => {
     const app = createApp(() => NOW, picks(0));
-    const { cookie, farmId } = await owner({ kennels: 1, energy: 5 });
+    const { cookie, farmId } = await owner({ kennels: 1, energy: 50 });
     const id = await dogIn(farmId, 1, "Biscuit", 3);
     expect(await json(await call(app, "POST", "/api/v1/me/dogs/adventures", cookie, { dogId: id }))).toEqual({
-      error: { code: "too_tired", message: "You need 6 energy to set off on a dog adventure." },
+      error: { code: "too_tired", message: "You need 60 energy to set off on a dog adventure." },
     });
     expect((await call(app, "POST", "/api/v1/me/dogs/adventures", cookie, { dogId: "nope" })).status).toBe(404);
     for (const bad of [{}, { dogId: id, all: true }, { all: "yes" }]) expect((await call(app, "POST", "/api/v1/me/dogs/adventures", cookie, bad)).status).toBe(400);
-    await env.DB.prepare("update characters set energy = 50 where farm_id = ?").bind(farmId).run();
+    await env.DB.prepare("update characters set energy = 500 where farm_id = ?").bind(farmId).run();
     expect((await call(app, "POST", "/api/v1/me/dogs/adventures", cookie, { dogId: id })).status).toBe(200);
   });
 
@@ -195,7 +195,7 @@ describe("DOG-4, DOG-5: adventures", () => {
     const id = await dogIn(farmId, 1);
     const results = await Promise.all([1, 2].map(() => call(app, "POST", "/api/v1/me/dogs/adventures", cookie, { dogId: id })));
     expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
-    expect(await energyOf(farmId)).toBe(94);
+    expect(await energyOf(farmId)).toBe(940);
     expect((await env.DB.prepare("select xp from skills where farm_id = ? and skill = 'ranching'").bind(farmId).first<{ xp: number }>())!.xp).toBe(1);
   });
 
@@ -213,7 +213,7 @@ describe("DOG-4, DOG-5: adventures", () => {
 });
 
 describe("DOG-9: one trough for each kennel", () => {
-  it("1 Feed and 1 energy fill it for every dog inside, and only that kennel's; a full one is refused", async () => {
+  it("1 Feed and 10 energy fill it for every dog inside, and only that kennel's; a full one is refused", async () => {
     const app = createApp(() => NOW, picks(0));
     const { cookie, farmId } = await owner({ kennels: 2, items: { feed: 3 } });
     for (const spot of [1, 2, 3, 4]) await dogIn(farmId, spot);
@@ -223,11 +223,11 @@ describe("DOG-9: one trough for each kennel", () => {
     const body = await json(res);
     expect(body.kennels.map((k: { trough: number }) => k.trough)).toEqual([1, 0]);
     expect(body.kennels[0].dogs.map((d: { trough: number }) => d.trough)).toEqual([1, 1, 1, 1]);
-    expect(body.stats.energy.current).toBe(99);
+    expect(body.stats.energy.current).toBe(990);
     expect(await qty(farmId, "feed")).toBe(2);
     const full = { error: { code: "already_full", message: "The trough is already full." } };
     expect(await json(await call(app, "POST", "/api/v1/me/dogs/troughs", cookie, { kennel: 1 }))).toEqual(full);
-    expect([await qty(farmId, "feed"), await energyOf(farmId)]).toEqual([2, 99]);
+    expect([await qty(farmId, "feed"), await energyOf(farmId)]).toEqual([2, 990]);
     // BE-7: a page from before kennels names a dog; its kennel's trough is filled.
     expect((await json(await call(app, "POST", "/api/v1/me/dogs/troughs", cookie, { dogId: fifth }))).kennels[1].trough).toBe(1);
     expect(await json(await call(app, "POST", "/api/v1/me/dogs/troughs", cookie, { dogId: fifth }))).toEqual(full);
@@ -239,7 +239,7 @@ describe("DOG-9: one trough for each kennel", () => {
     expect(await json(await call(app, "POST", "/api/v1/me/dogs/troughs", cookie, { kennel: 1 }))).toEqual({ error: { code: "no_dogs", message: "No dogs live there yet." } });
     expect((await call(app, "POST", "/api/v1/me/dogs/troughs", cookie, { kennel: 2 })).status).toBe(404);
     expect((await call(app, "POST", "/api/v1/me/dogs/troughs", cookie, { kennel: "1" })).status).toBe(404);
-    expect([await qty(farmId, "feed"), await energyOf(farmId)]).toEqual([3, 100]);
+    expect([await qty(farmId, "feed"), await energyOf(farmId)]).toEqual([3, 1000]);
   });
 
   it("no Feed, no energy, someone else's dog and bad input change nothing", async () => {
@@ -261,7 +261,7 @@ describe("DOG-9: one trough for each kennel", () => {
     const id = await dogIn(farmId, 1);
     const results = await Promise.all([1, 2].map(() => call(app, "POST", "/api/v1/me/dogs/troughs", cookie, { dogId: id })));
     expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
-    expect([await qty(farmId, "feed"), await energyOf(farmId)]).toEqual([4, 99]);
+    expect([await qty(farmId, "feed"), await energyOf(farmId)]).toEqual([4, 990]);
   });
 });
 
@@ -296,7 +296,7 @@ describe("DOG-10: fed by sleeping", () => {
     const id = await dogIn(farmId, 1);
     const body = await json(await call(app, "POST", "/api/v1/me/dogs/adventures", cookie, { dogId: id }));
     expect(body.adventures).toEqual([{ dogId: id, found: null }]);
-    expect(body.stats.energy.current).toBe(94);
+    expect(body.stats.energy.current).toBe(940);
     expect(body.skill).toMatchObject({ skill: "ranching", xp: 1 });
   });
 });

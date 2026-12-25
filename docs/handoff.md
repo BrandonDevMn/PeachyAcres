@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-24 (after change 167, the Fishe-dex, built after 172). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-24 (after changes 173 to 175). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -224,6 +224,10 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   the phone's setting sees everything move until they switch ours on. No API or migration change.
 - Change 175 shipped: tools and armor with the same uses left go in and out of the guild chest many at a time, the one in use last (GUILD-9, GUILDUI-7).
   `POST /me/guilds/chest` takes `usesLeft`; `toolId` stays for older pages (BE-7). No migration.
+- Change 173 shipped: every energy number is ten times what it was, except watering, harvesting and planting, and Watering cans last ten times as long
+  (SKILL-16, SKILL-11, FARM-11, SHELL-4). Farmers are converted on their first visit (PLAYER-17, `routes/convert.ts`; migration 0040 adds a column and does the
+  cans in guild chests). The user chose it over charging per plot, knowing a Coffee costs about 52 energy to grow and brew and gives 500. Below 60 energy Todos
+  still shows only Sleep, though 60 now waters 10 crops or more: Claude told the user. Later: remove `convert.ts` once everyone is converted (`docs/tech/backend.md`, Gotchas).
 - The user asked about storage (2026-12-24): iOS 17 and later gives a Home Screen app about 60% of the disk; everything in `public/` is 15 MB.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
@@ -243,6 +247,7 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - **From change 160**, on the iPhone 16e: screenshots of Solitaire some moves in and of a catch face down. On the phone only: dragging the wider cards feels good
   (SOLI-16), a deck tap right after a quick flick of a card counts, and the catch turns over smoothly (FISHUI-8).
 - **From change 158**: a screenshot of a Solitaire win with a connection, and one in Offline mode.
+- **From change 173**: screenshots of the footer ("1.1k/1.8k"), Plots with Water all, and a used Watering can's card. Ask how farming and Coffee feel now.
 - **From change 175**: a screenshot of a tool's card in the guild chest, with how many, and one with two different uses left.
 - **From change 174**: with the iPhone's Reduce Motion on, the switch in Settings can be tapped, and pages slide while it's off.
 - **From change 156**: screenshots of the Life Counter, and of both tables. On the phone only (MISC-28): two players tapping at once both count, a quick

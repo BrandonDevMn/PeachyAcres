@@ -713,7 +713,7 @@ export interface MilkingResponse extends BarnsResponse {
   characterLevel?: CharacterLevelGain;
 }
 
-/** POST /api/v1/me/barns/troughs: fill a barn's trough (1 feed, 1 energy). */
+/** POST /api/v1/me/barns/troughs: fill a barn's trough (feed and energy). */
 export interface TroughFillRequest {
   barn: number;
 }

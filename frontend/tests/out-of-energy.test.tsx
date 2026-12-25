@@ -9,7 +9,7 @@ import { setOn } from "../src/switches";
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
-const statsOf = (energy: number) => ({ energy: { current: energy, max: 100 }, health: { current: 10, max: 10 } });
+const statsOf = (energy: number) => ({ energy: { current: energy, max: 1000 }, health: { current: 10, max: 10 } });
 type Bag = Record<string, number>;
 
 function game(energy: number, bag: Bag, answers: Record<string, () => Response> = {}) {
@@ -31,8 +31,8 @@ function game(energy: number, bag: Bag, answers: Record<string, () => Response> 
       if (path === "/me/inventory/meals") {
         const { itemId } = JSON.parse(String(init!.body)) as { itemId: string };
         bag[itemId]! -= 1;
-        now += 3; // half of what Milk gives, so it takes two
-        return Response.json({ energy: 3, health: 0, stats: statsOf(now), items: items() });
+        now += 30; // half of what Milk gives, so it takes two
+        return Response.json({ energy: 30, health: 0, stats: statsOf(now), items: items() });
       }
       return new Response("", { status: 500 });
     }),
@@ -51,23 +51,23 @@ const popup = () => screen.findByRole("dialog", { name: "Out of energy" });
 
 describe('DS-20: "Out of energy"', () => {
   it("says what it takes, lists only food that gives energy, and eating goes on until there's enough", async () => {
-    const posts = game(1, { milk: 3, trout: 4 });
+    const posts = game(10, { milk: 3, trout: 4 });
     await open();
     const sheet = await popup();
-    expect(sheet).toHaveTextContent("That takes 6 energy, and you have 1. Eat something, or sleep to fill it up.");
-    expect(within(sheet).getAllByRole("listitem").map((r) => r.textContent)).toEqual(["Milk ×3+1 health, +6 energyDrink"]);
+    expect(sheet).toHaveTextContent("That takes 60 energy, and you have 10. Eat something, or sleep to fill it up.");
+    expect(within(sheet).getAllByRole("listitem").map((r) => r.textContent)).toEqual(["Milk ×3+1 health, +60 energyDrink"]);
     expect(posts).toEqual([]);
     await userEvent.click(within(sheet).getByRole("button", { name: "Drink Milk" }));
-    await waitFor(() => expect(sheet).toHaveTextContent("you have 4"));
+    await waitFor(() => expect(sheet).toHaveTextContent("you have 40"));
     expect(sheet).toHaveTextContent("Milk ×2");
     await userEvent.click(within(sheet).getByRole("button", { name: "Drink Milk" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(posts).toEqual(["/me/inventory/meals", "/me/inventory/meals"]);
-    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("7/100");
+    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("70/1k");
   });
 
   it("with no food it only offers sleep, which opens the Sleep page", async () => {
-    game(1, {});
+    game(10, {});
     await open();
     const sheet = await popup();
     expect(sheet).toHaveTextContent("Sleep to fill it up.");
@@ -78,7 +78,7 @@ describe('DS-20: "Out of energy"', () => {
   });
 
   it("Not now closes it, and the next tap opens it again", async () => {
-    game(1, {});
+    game(10, {});
     await open();
     await userEvent.click(within(await popup()).getByRole("button", { name: "Not now" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -88,7 +88,7 @@ describe('DS-20: "Out of energy"', () => {
 
   it("a refusal from the server opens it too; a meal refused shows the server's words", async () => {
     const no = (code: string, message: string) => () => Response.json({ error: { code, message } }, { status: 409 });
-    game(50, { milk: 1 }, { "/me/fishing/casts": no("too_tired", "Too tired to fish."), "/me/inventory/meals": no("in_battle", "You're in a battle!") });
+    game(500, { milk: 1 }, { "/me/fishing/casts": no("too_tired", "Too tired to fish."), "/me/inventory/meals": no("in_battle", "You're in a battle!") });
     await open();
     const sheet = await popup();
     expect(sheet).toHaveTextContent("You don't have enough energy for that.");
@@ -97,7 +97,7 @@ describe('DS-20: "Out of energy"', () => {
   });
 
   it("a lost connection while eating goes offline", async () => {
-    game(1, { milk: 1 }, { "/me/inventory/meals": () => new Response("", { status: 500 }) });
+    game(10, { milk: 1 }, { "/me/inventory/meals": () => new Response("", { status: 500 }) });
     await open();
     await userEvent.click(within(await popup()).getByRole("button", { name: "Drink Milk" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());

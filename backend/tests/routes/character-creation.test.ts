@@ -6,7 +6,7 @@ import { NAME_TRIES, cryptoRandomInt } from "../../src/routes/character";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
 /** A fresh character's energy and health, docs/design/player.md. */
-const FULL = { energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } };
+const FULL = { energy: { current: 1000, max: 1000 }, health: { current: 10, max: 10 } };
 /** Spring 01, Year 01, docs/design/time.md. */
 const START = { dayCount: 0, year: 1, month: "sprong", day: 1 };
 
@@ -168,6 +168,7 @@ describe("BE-22: no personal data", () => {
       "dog_beds", // docs/design/dogs.md
       "dog_beds_mark", // docs/design/dogs.md
       "meal_mark", // docs/design/kitchen.md
+      "energy_x10", // docs/design/player.md
     ]);
   });
 });

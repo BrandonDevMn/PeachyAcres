@@ -7,7 +7,7 @@ import { itemIcon } from "../icons";
 // use (docs/ux/inventory.md INV-6, docs/ux/action-screens.md ACT-5).
 
 /** "142 of 200 uses left". */
-export const usesText = (t: OwnedTool): string => `${t.usesLeft} of ${toolInfo(t.itemId)!.durability} uses left`;
+export const usesText = (t: OwnedTool): string => `${t.usesLeft.toLocaleString("en-US")} of ${toolInfo(t.itemId)!.durability.toLocaleString("en-US")} uses left`;
 
 export function UsesBar({ tool }: { tool: OwnedTool }) {
   const max = toolInfo(tool.itemId)!.durability;

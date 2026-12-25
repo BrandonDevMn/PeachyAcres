@@ -12,10 +12,10 @@ let players = 0;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- answers are checked field by field
 const json = async (res: Response) => (await res.json()) as Record<string, any>;
 
-async function farmer(items: Record<string, number>, { energy = 50, health = 5 } = {}) {
+async function farmer(items: Record<string, number>, { energy = 500, health = 5 } = {}) {
   const cookie = await signedInFarm();
   const farmId = (await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(await hashToken(cookie.split("=")[1]!)).first<{ farm_id: string }>())!.farm_id;
-  await env.DB.prepare("insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, health, health_max, day_count) values (?, ?, ?, 'fox', ?, ?, 100, ?, 10, 0)")
+  await env.DB.prepare("insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, health, health_max, day_count, energy_x10) values (?, ?, ?, 'fox', ?, ?, 1000, ?, 10, 0, 1)")
     .bind(farmId, `Smith ${++players}`, `smith ${players}`, NOW, energy, health)
     .run();
   for (const [id, n] of Object.entries(items)) await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, ?, ?)").bind(farmId, id, n).run();
@@ -67,7 +67,7 @@ describe("SMELT-3, SMELT-4: an ore and a Coal become an ingot the next day", () 
     await own(farmId, 1);
     const loaded = await json(await load(cookie, { ore, smelter: 1 }));
     expect(loaded).toMatchObject({ count: 1, got: [], items: [], smelters: [{ smelter: 1, ore, ready: false }] });
-    expect(loaded.stats.energy.current).toBe(50 - S.loadEnergy);
+    expect(loaded.stats.energy.current).toBe(500 - S.loadEnergy);
     expect((await json(await take(cookie, { smelter: 1 }))).error.code).toBe("not_ready");
     expect((await json(await load(cookie, { ore, smelter: 1 }))).error.code).toBe("already_full");
     await call(app, "POST", "/api/v1/me/sleep", cookie);
@@ -77,7 +77,7 @@ describe("SMELT-3, SMELT-4: an ore and a Coal become an ingot the next day", () 
     const answers = await Promise.all([0, 1].map(() => take(cookie, { smelter: 1 })));
     expect(answers.map((r) => r.status).sort()).toEqual([200, 409]);
     expect(await bag(farmId)).toEqual({ [ingot]: 1 });
-    expect((await statsOf(farmId))!.energy).toBe(100 - S.takeEnergy);
+    expect((await statsOf(farmId))!.energy).toBe(1000 - S.takeEnergy);
   });
 });
 
@@ -103,7 +103,7 @@ describe("SMELT-5: all of them at once", () => {
     expect(loaded.smelters.map((s: { ore: string | null }) => s.ore)).toEqual(["iron-ore", "gold-ore", "iron-ore", null]);
     expect(await bag(farmId)).toEqual({ "iron-ore": 3 });
     await call(app, "POST", "/api/v1/me/sleep", cookie);
-    await env.DB.prepare("update characters set energy = 2 where farm_id = ?").bind(farmId).run();
+    await env.DB.prepare("update characters set energy = 20 where farm_id = ?").bind(farmId).run();
     const got = await json(await take(cookie, { all: true }));
     expect(got).toMatchObject({ count: 2, got: [{ itemId: "iron-ingot", quantity: 1 }, { itemId: "gold-ingot", quantity: 1 }] });
     expect(got.stats.energy.current).toBe(0);
@@ -115,7 +115,7 @@ describe("SMELT-5: all of them at once", () => {
     await own(farmId, 4);
     await Promise.all([0, 1].map(() => load(cookie, { ore: "iron-ore", all: true })));
     expect(await bag(farmId)).toEqual({});
-    expect((await statsOf(farmId))!.energy).toBe(48);
+    expect((await statsOf(farmId))!.energy).toBe(480);
   });
 });
 

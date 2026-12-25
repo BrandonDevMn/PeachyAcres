@@ -10,7 +10,7 @@ const better = (kind: ToolKind) => toolsOf(kind).filter((t) => t.price).map(({ i
 
 describe("ANIMAL-4, ANIMAL-6, ANIMAL-8: the numbers", () => {
   it("are the user's", () => {
-    expect([COW_PRICE, FILL_FEED, FILL_ENERGY, MILK_FROM, FEED_PRICE]).toEqual([250, 1, 1, 46, 1]);
+    expect([COW_PRICE, FILL_FEED, FILL_ENERGY, MILK_FROM, FEED_PRICE]).toEqual([250, 1, 10, 46, 1]);
     expect(MERCHANTS.daisy).toEqual({ milk: 20, egg: 10, mayonnaise: 45, cheese: 115 }); // egg: docs/design/animals.md
     expect(STARTERS.daisy).toBe("milk-pail");
     expect(stockFor("daisy", "winturr")).toEqual([

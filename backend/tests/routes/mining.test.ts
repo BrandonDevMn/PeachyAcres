@@ -56,13 +56,13 @@ describe("GATHER-6: a swing takes its energy and adds the find", () => {
       d6: null,
       find: { itemId: "stone", quantity: 1 },
       finds: [{ itemId: "stone", quantity: 1 }],
-      stats: { energy: { current: 94, max: 100 }, health: { current: 10, max: 10 } },
+      stats: { energy: { current: 940, max: 1000 }, health: { current: 10, max: 10 } },
       skill: { skill: "mining", level: 1, xp: 1, xpToNext: 10, chance: 55, leveledUp: false }, // docs/design/skills.md
       characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md
       stage: { skill: "mining", world: 1, stage: 1, catches: 1, needed: 10, movedUp: false }, // docs/design/stages.md
       tools: [{ itemId: "pickaxe", id: expect.any(String), usesLeft: 99, count: 1, inUse: true }], // docs/design/skills.md
     });
-    expect(await state(farmId)).toEqual({ energy: 94, stone: 1 });
+    expect(await state(farmId)).toEqual({ energy: 940, stone: 1 });
   });
 
   it("GATHER-10: at 81 one hit can find everything, saved together as one catch; back at 01 only Stone", async () => {
@@ -80,7 +80,7 @@ describe("GATHER-6: a swing takes its energy and adds the find", () => {
     expect(await (await call(app, "POST", SWINGS, cookie, { ...SWING, stage: { world: 1, stage: 1 } })).json()).toMatchObject({ roll: 20, d10: null, d6: null, find: null, finds: [] });
     const rows = await env.DB.prepare("select item_id, quantity from inventory where farm_id = ? order by item_id").bind(farmId).all<{ item_id: string; quantity: number }>();
     expect(Object.fromEntries(rows.results.filter((r) => r.item_id !== "pickaxe").map((r) => [r.item_id, r.quantity]))).toEqual({ ...Object.fromEntries(every.map((id) => [id, 1])), stone: 2 });
-    expect((await state(farmId)).energy).toBe(82);
+    expect((await state(farmId)).energy).toBe(820);
   });
 });
 
@@ -91,7 +91,7 @@ describe("GATHER-2: what stops a swing, nothing changes", () => {
     expect((await call(app, "POST", SWINGS, cookie, { tunnelId: "shiverrock-tunnel" })).status).toBe(200);
     await env.DB.prepare("update characters set day_count = 95 where farm_id = ?").bind(farmId).run();
     expect((await call(app, "POST", SWINGS, cookie, SWING)).status).toBe(200);
-    expect(await state(farmId)).toEqual({ energy: 88, stone: 2 });
+    expect(await state(farmId)).toEqual({ energy: 880, stone: 2 });
   });
 
   it("no pickaxe: 409 no_pickaxe (checked before energy)", async () => {
@@ -104,13 +104,13 @@ describe("GATHER-2: what stops a swing, nothing changes", () => {
     expect(await state(farmId)).toEqual({ energy: 0 });
   });
 
-  it("under 6 energy: 409 too_tired", async () => {
+  it("under 6 energy: 4090 too_tired", async () => {
     const app = rolling(99, 6);
     const { cookie, farmId } = await miner(app);
-    await env.DB.prepare("update characters set energy = 5 where farm_id = ?").bind(farmId).run();
+    await env.DB.prepare("update characters set energy = 50 where farm_id = ?").bind(farmId).run();
     const res = await call(app, "POST", SWINGS, cookie, SWING);
-    expect(await res.json()).toEqual({ error: { code: "too_tired", message: "Too tired to mine. You need 6 energy." } });
-    expect(await state(farmId)).toEqual({ energy: 5 });
+    expect(await res.json()).toEqual({ error: { code: "too_tired", message: "Too tired to mine. You need 60 energy." } });
+    expect(await state(farmId)).toEqual({ energy: 50 });
   });
 
   it("bad requests", async () => {
@@ -126,7 +126,7 @@ describe("GATHER-6: parallel swings never go below 0 energy", () => {
   it("five at once with energy for two", async () => {
     const app = rolling(80);
     const { cookie, farmId } = await miner(app);
-    await env.DB.prepare("update characters set energy = 12 where farm_id = ?").bind(farmId).run();
+    await env.DB.prepare("update characters set energy = 120 where farm_id = ?").bind(farmId).run();
     const results = await Promise.all(Array.from({ length: 5 }, () => call(app, "POST", SWINGS, cookie, SWING)));
     expect(results.map((r) => r.status).sort()).toEqual([200, 200, 409, 409, 409]);
     expect(await state(farmId)).toEqual({ energy: 0, stone: 2 });

@@ -16,7 +16,7 @@ import { WOODLAND } from "@shared/woodlands";
 vi.mock("../src/sound", () => ({ playSound: vi.fn(async () => {}) }));
 beforeEach(() => vi.mocked(playSound).mockClear());
 
-const stats = (energy: number) => ({ energy: { current: energy, max: 100 }, health: { current: 10, max: 10 } });
+const stats = (energy: number) => ({ energy: { current: energy, max: 1000 }, health: { current: 10, max: 10 } });
 const TOOLS = ["fishing-pole", "pickaxe", "axe", "sword"].map((itemId) => ({ itemId, quantity: 1 }));
 
 describe("MISC-13: a go", () => {
@@ -32,7 +32,7 @@ describe("MISC-13: a go", () => {
     ["mining", miningAt(TUNNEL), /Swing your pickaxe/],
     ["foraging", foragingAt(WOODLAND), /^Forage/],
   ] as const)("%s has its own, once, found something or not", async (skill, activity, button) => {
-    const act = show(activity, 50);
+    const act = show(activity, 500);
     await waitFor(() => expect(screen.getByRole("button", { name: button })).toBeEnabled());
     await userEvent.click(screen.getByRole("button", { name: button }));
     expect(act).toHaveBeenCalledOnce();
@@ -53,9 +53,9 @@ describe("MISC-13: a battle", () => {
     const battle = { id: "b1", enemy: "sasquatch", enemyHp: 6, enemyHpMax: 6, turn: 0, status: "active", placeId: "mosslantern-depths" } as Battle;
     vi.stubGlobal(
       "fetch",
-      vi.fn(async (url: string) => (url.endsWith("/turns") ? Response.json({ battle: { ...battle, turn: 1 }, events: [], stats: stats(50) }) : Response.json({ items: TOOLS }))),
+      vi.fn(async (url: string) => (url.endsWith("/turns") ? Response.json({ battle: { ...battle, turn: 1 }, events: [], stats: stats(500) }) : Response.json({ items: TOOLS }))),
     );
-    render(<BattleScreen battle={battle} player={{ userName: "Wren", iconId: "fox", stats: stats(50) }} onStats={() => {}} onDone={() => {}} onOffline={() => {}} />);
+    render(<BattleScreen battle={battle} player={{ userName: "Wren", iconId: "fox", stats: stats(500) }} onStats={() => {}} onDone={() => {}} onOffline={() => {}} />);
     await waitFor(() => expect(screen.getByRole("button", { name: /^Attack/ })).toBeEnabled());
     await userEvent.click(screen.getByRole("button", { name: /^Attack/ }));
     expect(vi.mocked(playSound).mock.calls).toEqual([["sword"]]);

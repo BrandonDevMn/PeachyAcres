@@ -8,17 +8,18 @@
 // Shared by the server (which decides everything) and the page (which may show a number, never
 // decide with it). Plain data only: no functions, no imports.
 
+// Every energy number but the field's grew ten times with change 173 (the user's, 2026-12-24).
 export const balance = {
   /** docs/design/player.md */
   player: {
     /** A new character's energy, and its maximum. */
-    startEnergy: 100,
+    startEnergy: 1000,
     /** A new character's health, and its maximum. */
     startHealth: 10,
     /** Character level = ⌊sum of skill levels ÷ this⌋ + 1. */
     skillLevelsPerCharacterLevel: 10,
     /** Max energy added by each character level above 1. */
-    energyPerLevel: 10,
+    energyPerLevel: 100,
     /** Max health added by each character level above 1. The user's (2026-12-23). */
     healthPerLevel: 2,
   },
@@ -49,14 +50,18 @@ export const balance = {
     /** Points it adds on top of that, for each tier above Wooden. */
     toolBonusPerTier: 5,
     /**
-     * SKILL-16: energy for one use of any tool, by tier: a gathering go, an Attack, a crop watered, an animal milked or gathered
-     * from, a dog sent. The user's (2026-12-24).
+     * SKILL-16: energy for one use of any tool, by tier: a gathering go, an Attack, an animal milked or gathered from, a
+     * dog sent. A Watering can has its own, below. The user's (2026-12-24).
      */
-    toolEnergy: { wooden: 6, stone: 6, copper: 6, iron: 5, gold: 5, diamond: 4, darksteel: 4, mythreal: 3, adamantine: 3, necronium: 2 },
+    toolEnergy: { wooden: 60, stone: 60, copper: 60, iron: 50, gold: 50, diamond: 40, darksteel: 40, mythreal: 30, adamantine: 30, necronium: 20 },
+    /** FARM-11: energy to water one crop, by the Watering can's tier: a tenth of the other tools'. The user's (2026-12-24). */
+    waterEnergy: { wooden: 6, stone: 6, copper: 6, iron: 5, gold: 5, diamond: 4, darksteel: 4, mythreal: 3, adamantine: 3, necronium: 2 },
     /**
      * Uses in a new tool, by tier: 50 more each. The user's, from Claude's suggestion (2026-12-23).
      */
     toolDurability: { wooden: 100, stone: 150, copper: 200, iron: 250, gold: 300, diamond: 350, darksteel: 400, mythreal: 450, adamantine: 500, necronium: 550 },
+    /** SKILL-11: a Watering can lasts this many times as long as the others. The user's (2026-12-24). */
+    wateringCanLasts: 10,
   },
   /** docs/design/gathering.md */
   gathering: {
@@ -180,14 +185,14 @@ export const balance = {
     cavalierPrice: 200,
     /** Filling a trough: feed used and energy spent. */
     troughFeed: 1,
-    fillEnergy: 1,
+    fillEnergy: 10,
   },
   /** docs/design/crafting.md. The user's, from Claude's suggestions (2026-12-22). */
   crafting: {
     /** What Walter asks for a workbench. */
     workbenchCost: { "oak-wood": 25, stone: 25, gold: 25 },
     /** Energy for every craft. */
-    energy: 10,
+    energy: 100,
     /** What each recipe takes, by what it makes, in the workbench's order. */
     recipes: {
       "stone-fishing-pole": { "oak-wood": 4, stone: 1 },
@@ -265,7 +270,7 @@ export const balance = {
     /** What Walter asks for a kitchen. */
     cost: { "oak-wood": 50, stone: 50, gold: 50 },
     /** Energy for every dish. */
-    energy: 1,
+    energy: 10,
     /** What each dish takes, by what it makes. */
     recipes: {
       "scrambled-eggs": { coal: 1, egg: 1 },
@@ -276,15 +281,15 @@ export const balance = {
   },
   /** docs/design/kitchen.md: what eating one gives, never past the maximum. The user's (health 2026-12-22, energy doubled 2026-12-23). */
   food: {
-    "scrambled-eggs": { health: 3, energy: 10 },
+    "scrambled-eggs": { health: 3, energy: 100 },
     // The same as Scrambled Eggs for now.
-    "cooked-fish": { health: 3, energy: 10 },
+    "cooked-fish": { health: 3, energy: 100 },
     // The most energy of any food (the user, 2026-12-23): Cheese stays below it.
-    coffee: { health: 0, energy: 50 },
-    milk: { health: 1, energy: 6 },
-    yogurt: { health: 5, energy: 40 },
+    coffee: { health: 0, energy: 500 },
+    milk: { health: 1, energy: 60 },
+    yogurt: { health: 5, energy: 400 },
     // Claude's suggestion, approved by the user (2026-12-23).
-    cheese: { health: 8, energy: 45 },
+    cheese: { health: 8, energy: 450 },
   },
   /** docs/design/smelters.md. The user's (2026-12-22). */
   smelting: {
@@ -304,8 +309,8 @@ export const balance = {
       coal: { "oak-wood": 2 },
     },
     /** Energy to load one, and to take out what it made. */
-    loadEnergy: 1,
-    takeEnergy: 1,
+    loadEnergy: 10,
+    takeEnergy: 10,
   },
   /** docs/design/creameries.md. The recipes are the user's, the rest too from Claude's suggestions (2026-12-22). */
   creamery: {
@@ -318,8 +323,8 @@ export const balance = {
       yogurt: { milk: 1, honey: 1 },
     },
     /** Energy to load one, and to take out what it made: the same as a smelter. */
-    loadEnergy: 1,
-    takeEnergy: 1,
+    loadEnergy: 10,
+    takeEnergy: 10,
   },
   /** docs/design/aquarium.md. The user's (2026-12-23). */
   aquarium: {
@@ -337,7 +342,7 @@ export const balance = {
   casino: {
     /** Each Slots or Blackjack play (a spin or a Blackjack hand) costs these Peachies and energy, taken when it starts. */
     playGold: 2,
-    playEnergy: 5,
+    playEnergy: 50,
     /** A win pays back this many Peachies. */
     winGold: 3,
     /** Slots: a d100 of this or more wins. */
@@ -345,7 +350,7 @@ export const balance = {
     /** Blackjack: the dealer draws until this or more. */
     dealerStandsOn: 17,
     /** Only for the old solitaire endpoints (docs/tech/backend.md, Gotchas): what a game cost, and paid. They go together. */
-    solitaireEnergy: 5,
+    solitaireEnergy: 50,
     solitaireWinGold: 10,
   },
   /** docs/ux/solitaire.md. */
@@ -357,7 +362,7 @@ export const balance = {
    *  pick, made harder twice at the user's request the same day. */
   hayThere: {
     /** What a run costs, taken when it starts. */
-    energy: 1,
+    energy: 10,
     /** Every this many bales pays 1 Peachy, with no cap. */
     balesPerGold: 10,
     /** Every this many bales it gets harder, this many times at most. */
@@ -375,7 +380,7 @@ export const balance = {
   /** docs/ux/todos.md. The user's (2026-12-23). */
   todos: {
     /** With less energy than this, the only thing to do is sleep: a Wooden tool's use (SKILL-16). The user's (2026-12-24). */
-    sleepBelow: 6,
+    sleepBelow: 60,
   },
   /** docs/ux/misc.md. All the user's (2026-12-22). */
   misc: {
@@ -414,7 +419,7 @@ export const balance = {
     /** The most hearts with each townsperson. */
     maxHearts: 10,
     /** Energy to deliver one. The user's, for now (2026-12-23). */
-    energy: 1,
+    energy: 10,
     /** What each job adds. The user's (2026-12-23). */
     heartsPerJob: 0.25,
   },
@@ -504,7 +509,7 @@ export const balance = {
     healthBase: 5,
     healthPerLevel: 1,
     /** Energy to start a fight, on top of each Attack's. The user's, for now (2026-12-23). */
-    startEnergy: 1,
+    startEnergy: 10,
     /** Every one of these levels holds a stronger monster, with strongTimes the health. */
     strongEvery: 5,
     strongTimes: 2,

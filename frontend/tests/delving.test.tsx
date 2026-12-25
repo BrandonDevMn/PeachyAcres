@@ -23,12 +23,12 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const stats = (energy = 100, health = 10) => ({ energy: { current: energy, max: 100 }, health: { current: health, max: 10 } });
+const stats = (energy = 1000, health = 10) => ({ energy: { current: energy, max: 1000 }, health: { current: health, max: 10 } });
 const fight = (level: number, enemyHp: number): Battle => ({ id: "d1", enemy: "rattlebones", placeId: "mosslantern-depths", level, enemyHp, enemyHpMax: enemyHp, turn: 0, status: "active" });
 
 const ROLL = [{ type: "initiative", you: 14, enemy: 9, first: "you" }];
 
-function page({ deepest = 5, bag = ["sword"], energy = 100, refuse = false, down = false, tools = undefined as unknown } = {}) {
+function page({ deepest = 5, bag = ["sword"], energy = 1000, refuse = false, down = false, tools = undefined as unknown } = {}) {
   const posts: unknown[] = [];
   vi.stubGlobal(
     "fetch",
@@ -80,7 +80,7 @@ describe("DELVEUI-3: Delve", () => {
   it("says what it takes, starts at the deepest, or at the level picked", async () => {
     const p = page();
     await waitFor(async () => expect(await delve()).toBeEnabled());
-    expect(await delve()).toHaveTextContent("1 energy, then 6 an attack");
+    expect(await delve()).toHaveTextContent("10 energy, then 60 an attack");
     await userEvent.click(await delve());
     await waitFor(() => expect(p.onBattle).toHaveBeenCalledWith(fight(5, 20), ROLL)); // COMBAT-15
     expect(p.onStats).toHaveBeenCalledWith(stats(99));
@@ -106,8 +106,8 @@ describe("DELVEUI-3: Delve", () => {
 
 describe("DELVEUI-4: when it can't", () => {
   it("too little energy to start and attack once opens the pop-up and sends nothing", async () => {
-    const p = page({ energy: 6 });
-    await asksForEnergy(await delve(), 7);
+    const p = page({ energy: 60 });
+    await asksForEnergy(await delve(), 70);
     expect(p.posts).toEqual([]);
   });
 
@@ -138,7 +138,7 @@ describe("BATTLEUI-1, BATTLEUI-3, BATTLEUI-5: the fight", () => {
     );
     render(<BattleScreen battle={fight(5, 20)} player={{ userName: "Wren", iconId: "fox", stats: stats() }} onStats={() => {}} onDone={() => {}} onOffline={() => {}} />);
     expect(screen.getByTestId("battle-fighters")).toHaveTextContent("Rattlebones");
-    await userEvent.click(await screen.findByRole("button", { name: "Attack 6 energy" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Attack 60 energy" }));
     expect(await screen.findByTestId("battle-end")).toHaveTextContent("Stage 06 is open!");
     expect(known("delving")).toEqual({ deepest: 6 });
   });
@@ -147,7 +147,7 @@ describe("BATTLEUI-1, BATTLEUI-3, BATTLEUI-5: the fight", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [{ itemId: "sword", quantity: 1 }] })));
     render(<BattleScreen battle={fight(1, 6)} player={{ userName: "Wren", iconId: "fox", stats: stats(5) }} onStats={() => {}} onDone={() => {}} onOffline={() => {}} />);
     await waitFor(() => expect(screen.getByRole("button", { name: /^Attack/ })).toBeDisabled());
-    expect(screen.getByRole("button", { name: /^Attack/ })).toHaveAccessibleDescription("Too tired to attack. You need 6 energy. Eat something, or run.");
+    expect(screen.getByRole("button", { name: /^Attack/ })).toHaveAccessibleDescription("Too tired to attack. You need 60 energy. Eat something, or run.");
     for (const name of ["Item", "Run"]) expect(screen.getByRole("button", { name })).toBeEnabled();
   });
 });

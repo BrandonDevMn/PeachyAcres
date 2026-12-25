@@ -75,7 +75,7 @@ describe("ADMIN-3: the player list", () => {
       farmIconId: "cottage",
       joinedAt: NOW,
       lastPlayedAt: expect.any(Number),
-      stats: { dayCount: 0, energy: 100, health: 10, plots: 1, barns: 0, coops: 0 },
+      stats: { dayCount: 0, energy: 1000, health: 10, plots: 1, barns: 0, coops: 0 },
       level: 1, // docs/design/player.md
     });
     const found = (await json(await call(app, "GET", `/api/v1/admin/players?q=${encodeURIComponent("gumdrop")}`, boss.cookie))).players;

@@ -83,7 +83,7 @@ describe("NEWS-2, NEWS-3, NEWS-4: the board", () => {
 });
 
 describe("NEWS-5: finishing a job", () => {
-  it("takes the items, pays, adds a quarter heart, and costs 1 energy and no time", async () => {
+  it("takes the items, pays, adds a quarter heart, and costs 10 energy and no time", async () => {
     const p = await player({ bag: { stone: 13, gold: 5 } });
     const stats = () => env.DB.prepare("select energy, day_count from characters where farm_id = ?").bind(p.farmId).first();
     const before = await stats();
@@ -95,8 +95,8 @@ describe("NEWS-5: finishing a job", () => {
     expect(body.items).toEqual([{ itemId: "gold", quantity: 27 }, { itemId: "stone", quantity: 3 }]);
     expect(body.jobs.map((j) => j.id)).not.toContain(job.id);
     expect(body.hearts[0]).toEqual({ person: "gill", hearts: 0.25 });
-    expect(await stats()).toEqual({ ...before, energy: (before!.energy as number) - 1 });
-    expect(body.stats.energy.current).toBe((before!.energy as number) - 1);
+    expect(await stats()).toEqual({ ...before, energy: (before!.energy as number) - 10 });
+    expect(body.stats.energy.current).toBe((before!.energy as number) - 10);
   });
 
   it("with no energy: too_tired, and nothing changes", async () => {

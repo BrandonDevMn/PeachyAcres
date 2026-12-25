@@ -28,10 +28,10 @@ the buttons, playable one-handed.
 - **BATTLEUI-6** Item opens a sheet of the food you carry (INV-9), each with what it gives and Eat (Drink for
   Coffee and Milk), off and saying why when it would add nothing (COOK-5), and "Eating uses your
   turn."; with none, "You have no food. Cook some in your kitchen." Cancel costs no turn. The box says "You
-  ate Scrambled Eggs: +3 health, +5 energy!", then the enemy's hit.
+  ate Scrambled Eggs: +3 health, +100 energy!", then the enemy's hit.
 - **BATTLEUI-3** Without a Sword, or with none in use ("Pick a sword to use."), Attack and Auto are greyed out with
   that line under the buttons (DS-14); Item and Run still work. With too little energy (COMBAT-12) it's the same: "Too tired to attack.
-  You need 10 energy. Eat something, or run."
+  You need 60 energy. Eat something, or run."
   *Why not DS-20's pop-up:* its food would skip the enemy's turn, and there's no sleeping in a battle. If the Bag can't be read, Attack stays on and the server's
   answer explains.
 - **BATTLEUI-4** Animations (a short lunge, a flash on a hit, the enemy's frames) play only after

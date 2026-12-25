@@ -13,7 +13,7 @@ visible on one page; farm-wide shortcuts sit above the individual controls.
   a farmer filling a feeding trough.
 - **ANIMALUI-2** The farm-wide actions are “Milk all cows” and “Fill all troughs”. Their labels show
   eligible targets and total energy, Feed or both. Both remain visible, start on one tap (FARMUI-5), do as
-  many as the player can pay for (“Milk all · 10 of 12 cows · 60 energy”), and are disabled with the
+  many as the player can pay for (“Milk all · 10 of 12 cows · 600 energy”), and are disabled with the
   reason in the label when there is nothing to do, no Feed or no Milk pail. Without the energy for one, a tap opens DS-20.
 - **ANIMALUI-3** “Milk all cows” targets every cow not yet milked today across every barn. It
   needs a Milk pail, and goes barn by barn as far as energy and the pail go. Normal fed-state, Ranching chance, XP and product rolls still

@@ -9,11 +9,11 @@ import { NOW, call, picks, signedInFarm } from "../helpers/session";
 let farmers = 0;
 const appWith = (...dice: number[]) => createApp(() => NOW, picks(...(dice.length ? dice : [0])));
 
-async function farmer({ coops = 1, barns = 0, items = {} as Record<string, number>, energy = 100, day = 3 } = {}) {
+async function farmer({ coops = 1, barns = 0, items = {} as Record<string, number>, energy = 1000, day = 3 } = {}) {
   const cookie = await signedInFarm();
   const farmId = (await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(await hashToken(cookie.split("=")[1]!)).first<{ farm_id: string }>())!.farm_id;
   await env.DB.prepare(
-    "insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, day_count, barns, coops) values (?, ?, ?, 'fox', ?, ?, 100, ?, ?, ?)",
+    "insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, day_count, barns, coops, energy_x10) values (?, ?, ?, 'fox', ?, ?, 1000, ?, ?, ?, 1)",
   )
     .bind(farmId, `Henkeeper ${++farmers}`, `henkeeper ${farmers}`, NOW, energy, day, barns, coops)
     .run();
@@ -81,7 +81,7 @@ describe("ANIMAL-6, ANIMAL-7, ANIMAL-8: feeding and eggs", () => {
     await env.DB.prepare("insert into cows (id, farm_id, barn, stall, name, created_at) values (?, ?, 1, 1, 'Bessie', 0)").bind(cowId, farmId).run();
     const filled = await json(await call(app, "POST", "/api/v1/me/coops/troughs", cookie, { coop: 1 }));
     expect(filled.coops[0].trough).toBe(1);
-    expect(filled.stats.energy.current).toBe(99);
+    expect(filled.stats.energy.current).toBe(990);
     await call(app, "POST", "/api/v1/me/sleep", cookie);
     expect((await json(await call(app, "GET", "/api/v1/me/coops", cookie))).coops[0]).toMatchObject({ trough: 0, nests: [{ id: chick, fed: true }, null, null, null] });
     expect((await json(await call(app, "GET", "/api/v1/me/barns", cookie))).barns[0].stalls[0].fed).toBe(false);
@@ -97,7 +97,7 @@ describe("ANIMAL-6, ANIMAL-7, ANIMAL-8: feeding and eggs", () => {
   });
 
   it("an unfed chicken never lays; Gather all as far as energy goes; needs the pail; Daisy buys eggs", async () => {
-    const { cookie, farmId } = await farmer({ items: { "milk-pail": 1 }, energy: 13 });
+    const { cookie, farmId } = await farmer({ items: { "milk-pail": 1 }, energy: 130 });
     const a = await hen(farmId, 1, 1, "Peep");
     const b = await hen(farmId, 1, 2, "Pip", 3);
     await hen(farmId, 1, 3, "Pippa");

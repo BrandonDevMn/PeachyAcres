@@ -14,16 +14,16 @@ import { RARITY_COLOR, RARITY_NAME, oddsText } from "../src/rarity";
 
 // Covers docs/ux/fishing.md (FISHUI): a catch as a card that turns itself over.
 
-const stats = (energy: number) => ({ energy: { current: energy, max: 100 }, health: { current: 10, max: 10 } });
+const stats = (energy: number) => ({ energy: { current: energy, max: 1000 }, health: { current: 10, max: 10 } });
 type Bite = [ItemId, Rarity] | null;
 
 /** A pond where each cast brings the next of these; the last one again after that. */
-function pond(bites: Bite[], energy = 100) {
+function pond(bites: Bite[], energy = 1000) {
   let left = energy;
   let n = 0;
   const cast = vi.fn(async (): Promise<ActResult> => {
     const bite = bites[Math.min(n++, bites.length - 1)]!;
-    left -= 10;
+    left -= 60;
     return { kind: "done", finds: bite ? [{ itemId: bite[0], quantity: 1 }] : [], stats: stats(left), rarity: bite?.[1] };
   });
   function Pond() {
@@ -89,7 +89,7 @@ describe("FISHUI-2, FISHUI-3, FISHUI-5: a catch lies face down, then turns itsel
   });
 
   it("with no energy left the last catch still turns over", async () => {
-    pond([["trout", "common"]], 10);
+    pond([["trout", "common"]], 60);
     await castOnce();
     await pass(FLIP_MS);
     expect(card()).toHaveTextContent("You caught a Trout!");
@@ -136,7 +136,7 @@ describe("FISHUI-4: Auto", () => {
   });
 
   it("the last of the energy: the fish is seen before Auto stops", async () => {
-    pond([["aurora-ray", "mythic"]], 10);
+    pond([["aurora-ray", "mythic"]], 60);
     fireEvent.click(auto());
     await pass(MOTION_MS + FLIP_MS + 200);
     expect(card()).toHaveAttribute("data-flipped", "true");
@@ -162,7 +162,7 @@ describe("FISHUI-1: the pond", () => {
     await pass(50);
     expect(screen.queryByTestId("stage-line")).not.toBeInTheDocument();
     expect(screen.queryByText("Legendary")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("6 energy · 55% chance");
+    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("60 energy · 55% chance");
   });
 });
 

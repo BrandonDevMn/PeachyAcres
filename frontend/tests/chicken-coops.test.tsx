@@ -19,7 +19,7 @@ import { fakeKennels } from "./helpers/fakeKennels";
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 afterEach(() => vi.unstubAllGlobals());
 
-const STATS = { energy: { current: 50, max: 100 }, health: { current: 10, max: 10 } };
+const STATS = { energy: { current: 500, max: 1000 }, health: { current: 10, max: 10 } };
 const COST = (n: number) => ({ "oak-wood": 100 * 2 ** (n - 1), stone: 100 * 2 ** (n - 1), gold: 100 * 2 ** (n - 1) });
 const hen = (id: string, name: string, more: Partial<Chicken> = {}): Chicken => ({ id, name, fed: false, gatheredToday: false, ...more });
 const coop = (n: number, nests: (Chicken | null)[], trough = 0): CoopView => ({ coop: n, nests: [...nests, null, null, null, null].slice(0, 4), trough });
@@ -150,7 +150,7 @@ describe("ANIMAL-9: a coop with chickens", () => {
     await userEvent.click(screen.getByRole("button", { name: "Fill" }));
     expect(await screen.findByText("Full: the chickens eat tonight")).toBeInTheDocument();
     expect(posts[0]).toEqual({ url: "/api/v1/me/coops/troughs", body: { coop: 1 } });
-    expect(screen.getByText("Fill takes 1 feed and 1 energy.")).toBeInTheDocument();
+    expect(screen.getByText("Fill takes 1 feed and 10 energy.")).toBeInTheDocument();
   });
 
   it("one chicken: Gather, Rename, Move", async () => {
@@ -165,7 +165,7 @@ describe("ANIMAL-9: a coop with chickens", () => {
     });
     render(<BuildingScreen kind={COOPS} n={1} onOffline={() => {}} />);
     await userEvent.click(within(await screen.findByRole("list", { name: "Nests" })).getByRole("button", { name: /Nugget/ }));
-    await userEvent.click(within(screen.getByRole("dialog", { name: "Nugget" })).getByRole("button", { name: "Gather (6 energy)" }));
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Nugget" })).getByRole("button", { name: "Gather (60 energy)" }));
     expect(await screen.findByText("An egg!")).toBeInTheDocument();
     expect(posts.at(-1)).toEqual({ url: "/api/v1/me/chickens/gatherings", body: { chickenId: "h1" } });
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());

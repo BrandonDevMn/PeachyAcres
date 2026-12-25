@@ -12,10 +12,10 @@ let players = 0;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- answers are checked field by field
 const json = async (res: Response) => (await res.json()) as Record<string, any>;
 
-async function farmer(items: Record<string, number>, { energy = 50, health = 5 } = {}) {
+async function farmer(items: Record<string, number>, { energy = 500, health = 5 } = {}) {
   const cookie = await signedInFarm();
   const farmId = (await env.DB.prepare("select farm_id from sessions where token_hash = ?").bind(await hashToken(cookie.split("=")[1]!)).first<{ farm_id: string }>())!.farm_id;
-  await env.DB.prepare("insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, health, health_max, day_count) values (?, ?, ?, 'fox', ?, ?, 100, ?, 10, 0)")
+  await env.DB.prepare("insert into characters (farm_id, user_name, user_name_key, icon_id, created_at, energy, energy_max, health, health_max, day_count, energy_x10) values (?, ?, ?, 'fox', ?, ?, 1000, ?, 10, 0, 1)")
     .bind(farmId, `Dairy ${++players}`, `dairy ${players}`, NOW, energy, health)
     .run();
   for (const [id, n] of Object.entries(items)) await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, ?, ?)").bind(farmId, id, n).run();
@@ -60,7 +60,7 @@ describe("CREAM-3, CREAM-4: Milk and one more thing, ready the next day", () => 
     await own(farmId, 1);
     const loaded = await json(await load(cookie, { makes, creamery: 1 }));
     expect(loaded).toMatchObject({ count: 1, got: [], items: [], creameries: [{ creamery: 1, making: makes, ready: false }] });
-    expect(loaded.stats.energy.current).toBe(50 - C.loadEnergy);
+    expect(loaded.stats.energy.current).toBe(500 - C.loadEnergy);
     expect((await json(await take(cookie, { creamery: 1 }))).error.code).toBe("not_ready");
     expect((await json(await load(cookie, { makes, creamery: 1 }))).error).toEqual({ code: "already_full", message: "That creamery is already full." });
     await sleep(cookie);
@@ -69,7 +69,7 @@ describe("CREAM-3, CREAM-4: Milk and one more thing, ready the next day", () => 
     const answers = await Promise.all([0, 1].map(() => take(cookie, { creamery: 1 })));
     expect(answers.map((r) => r.status).sort()).toEqual([200, 409]);
     expect(await bag(farmId)).toEqual({ [makes]: 1 });
-    expect((await statsOf(farmId))!.energy).toBe(100 - C.takeEnergy);
+    expect((await statsOf(farmId))!.energy).toBe(1000 - C.takeEnergy);
   });
 });
 
@@ -83,7 +83,7 @@ describe("CREAM-5: all of them at once", () => {
     expect(loaded.creameries.map((c: { making: string | null }) => c.making)).toEqual(["mayonnaise", "cheese", "mayonnaise", null]);
     expect(await bag(farmId)).toEqual({ egg: 3 });
     await sleep(cookie);
-    await env.DB.prepare("update characters set energy = 2 where farm_id = ?").bind(farmId).run();
+    await env.DB.prepare("update characters set energy = 20 where farm_id = ?").bind(farmId).run();
     expect(await json(await take(cookie, { all: true }))).toMatchObject({ count: 2, got: [{ itemId: "mayonnaise", quantity: 1 }, { itemId: "cheese", quantity: 1 }] });
     expect((await json(await take(cookie, { all: true }))).error).toEqual({ code: "too_tired", message: "Too tired to empty a creamery." });
   });
@@ -93,7 +93,7 @@ describe("CREAM-5: all of them at once", () => {
     await own(farmId, 4);
     await Promise.all([0, 1].map(() => load(cookie, { makes: "mayonnaise", all: true })));
     expect(await bag(farmId)).toEqual({});
-    expect((await statsOf(farmId))!.energy).toBe(48);
+    expect((await statsOf(farmId))!.energy).toBe(480);
   });
 });
 
@@ -114,10 +114,10 @@ describe("CREAM-6, CREAM-7: refusals change nothing", () => {
 });
 
 describe("COOK-4, COOK-7: what the farm's dairy gives", () => {
-  it.each([["milk", 1, 6], ["yogurt", 5, 40], ["cheese", 8, 45]])("%s: +%i health, +%i energy", async (itemId, health, energy) => {
+  it.each([["milk", 1, 60], ["yogurt", 5, 400], ["cheese", 8, 450]])("%s: +%i health, +%i energy", async (itemId, health, energy) => {
     const { cookie, farmId } = await farmer({ [itemId]: 1 }, { health: 1 });
     expect(await json(await call(app, "POST", "/api/v1/me/inventory/meals", cookie, { itemId }))).toMatchObject({ itemId, health, energy, items: [] });
-    expect(await statsOf(farmId)).toEqual({ health: 1 + health, energy: 50 + energy });
+    expect(await statsOf(farmId)).toEqual({ health: 1 + health, energy: 500 + energy });
   });
   it.each(["egg", "mayonnaise", "honey", "thistle"])("%s can't be eaten", async (itemId) => {
     const { cookie, farmId } = await farmer({ [itemId]: 1 });

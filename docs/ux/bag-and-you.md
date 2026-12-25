@@ -16,7 +16,7 @@ skills, and your name and picture.
 - **BAG-4** What can be done is at the bottom of the item's card (INV-6): Eat or Drink for food (BAG-8), Use for a tool (SKILL-13) or "In
   use", Sell for what a shop buys (BAG-10), Throw away for what nobody buys (BAG-9). With several of a tool, each has its buttons under
   Yours. No Use in a battle.
-- **BAG-8** Food says what it gives ("+3 health, +5 energy") and has an Eat button (COOK-4; Drink for Coffee and Milk, COOK-7). A toast says
+- **BAG-8** Food says what it gives ("+3 health, +100 energy") and has an Eat button (COOK-4; Drink for Coffee and Milk, COOK-7). A toast says
   what it added, and the card stays open for another until the last one is gone. When it would add nothing (COOK-5) or in a
   battle the button is off and says why.
 - **BAG-10** Sell: how many (INV-10), then "Sell 3 for 15 Peachies", at the shop's own price (TOWN-3), from wherever the Bag is opened. It

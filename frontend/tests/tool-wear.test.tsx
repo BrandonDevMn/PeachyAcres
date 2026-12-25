@@ -22,7 +22,7 @@ import { asksForEnergy } from "./helpers/energy";
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
-const STATS = { energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } };
+const STATS = { energy: { current: 1000, max: 1000 }, health: { current: 10, max: 10 } };
 const tool = (itemId: OwnedTool["itemId"], usesLeft: number, more: Partial<OwnedTool> = {}): OwnedTool => ({ itemId, id: `${itemId}-${usesLeft}`, usesLeft, count: 1, inUse: false, ...more });
 const stacks = (tools: OwnedTool[]) =>
   Object.entries(tools.reduce<Record<string, number>>((n, t) => ({ ...n, [t.itemId]: (n[t.itemId] ?? 0) + t.count }), {})).map(([itemId, quantity]) => ({ itemId, quantity })) as InventoryItem[];
@@ -80,7 +80,7 @@ describe("ACT-5, ACT-10: Currently using, and Your tools", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(posts).toEqual([{ path: "/tools/picks", body: { itemId: "fishing-pole", toolId: null } }]);
     expect(await card(/^Wooden Fishing pole/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("6 energy");
+    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("60 energy");
   });
 
   it("the one in use just closes; a refusal shows the server's words; a lost connection goes offline", async () => {
@@ -119,7 +119,7 @@ describe("ACT-5, ACT-10: Currently using, and Your tools", () => {
 describe("SKILL-14, FARMUI-4: the labels count what the tool covers", () => {
   const plots = { plots: [{ plot: 1, ripe: 6, thirsty: 4, growing: 4, empty: 0 }], nextPrice: 250 };
   const slots = Array.from({ length: 10 }, (_, i) => ({ slot: i + 1, crop: "strawberry", wateredDays: i < 6 ? 10 : 2, wateredToday: false, ripe: i < 6 }));
-  const show = async (tools: OwnedTool[], energy = 100) => {
+  const show = async (tools: OwnedTool[], energy = 1000) => {
     server(tools, { "/plots": () => plots, "/field": () => ({ slots, plot: 1 }) });
     render(<PlotsScreen gold={0} items={stacks(tools)} date={{ dayCount: 5, year: 1, month: "sprong", day: 6 }} energy={energy} onOffline={() => {}} />);
     await screen.findByRole("list", { name: "Field" });
@@ -129,7 +129,7 @@ describe("SKILL-14, FARMUI-4: the labels count what the tool covers", () => {
     await show([tool("diamond-watering-can", 3, { inUse: true })]);
     expect(await card(/^Water all · 3 of 4 crops · 12 energy/)).toBeEnabled();
     expect(await card(/^Harvest all · 3 of 6 crops · 3 energy/)).toBeEnabled();
-    expect(await card(/^Diamond Watering can3 of 350/)).toBeInTheDocument();
+    expect(await card(/^Diamond Watering can3 of 3,500/)).toBeInTheDocument();
   });
 
   it("Plots: no energy, no can, or none picked", async () => {
@@ -152,19 +152,19 @@ describe("SKILL-14, FARMUI-4: the labels count what the tool covers", () => {
 
   const dog = (id: string, fed = true) => ({ id, name: `Dog ${id}`, coat: "blenheim" as const, wentToday: false, fed, trough: 1 as const });
   it.each([
-    [[tool("milk-pail", 2, { inUse: true })], 100, "Send all · 2 of 3 dogs · 12 energy"],
-    [[tool("milk-pail", 90, { inUse: true })], 7, "Send all · 1 of 3 dogs · 6 energy"],
-    [[tool("milk-pail", 90, { inUse: true })], 3, "Send all · Need 3 more energy"],
-    [[tool("milk-pail", 90)], 100, "Send all · Pick a milk pail"],
+    [[tool("milk-pail", 2, { inUse: true })], 1000, "Send all · 2 of 3 dogs · 120 energy"],
+    [[tool("milk-pail", 90, { inUse: true })], 70, "Send all · 1 of 3 dogs · 60 energy"],
+    [[tool("milk-pail", 90, { inUse: true })], 30, "Send all · Need 30 more energy"],
+    [[tool("milk-pail", 90)], 1000, "Send all · Pick a milk pail"],
   ] as const)("DOGUI-2, DOGUI-3: Kennels with %o and %s energy", async (tools, energy, label) => {
     server([...tools], { "/dogs": () => fakeKennels([dog("1"), dog("2", false), dog("3", false)]) });
     const { getInventory } = await import("../src/api");
     await getInventory();
-    render(<DogsScreen stats={{ ...STATS, energy: { current: energy, max: 100 } }} items={stacks([...tools])} onStats={() => {}} onOffline={() => {}} />);
+    render(<DogsScreen stats={{ ...STATS, energy: { current: energy, max: 1000 } }} items={stacks([...tools])} onStats={() => {}} onOffline={() => {}} />);
     const button = await screen.findByRole("button", { name: label });
     if (label.includes(" of ")) {
       await waitFor(() => expect(button).toBeEnabled());
-    } else if (label.includes("energy")) await asksForEnergy(button, 6);
+    } else if (label.includes("energy")) await asksForEnergy(button, 60);
     else expect(button).toBeDisabled();
   });
 });

@@ -82,6 +82,9 @@ export function shortDate({ month, day }: GameDate): string {
   return `${MONTH_NAMES[month]} ${day}`;
 }
 
+/** SHELL-4: energy in the footer: "940", and from 1,000 "1.1k", never rounded up. */
+export const shortStat = (n: number): string => (n < 1000 ? String(n) : `${Math.floor(n / 100) / 10}k`);
+
 function FooterStat({ kind, label, stat }: { kind: "energy" | "health"; label: string; stat: Stat }) {
   return (
     <span
@@ -95,9 +98,9 @@ function FooterStat({ kind, label, stat }: { kind: "energy" | "health"; label: s
     >
       <img src={statIcon(kind)} alt="" width={14} height={14} className="h-3.5 w-3.5 shrink-0" />
       <span className="tabular-nums">
-        {stat.current}
+        {shortStat(stat.current)}
         {/* A narrower phone has no room for both (SHELL-4). */}
-        <span className="max-[439px]:hidden">/{stat.max}</span>
+        <span className="max-[439px]:hidden">/{shortStat(stat.max)}</span>
       </span>
     </span>
   );

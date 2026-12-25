@@ -17,12 +17,12 @@ vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () =>
 beforeEach(() => forgetKnown());
 afterEach(() => vi.unstubAllGlobals());
 
-const recipes = Object.entries(balance.crafting.recipes).map(([itemId, needs]) => ({ itemId, needs, energy: 10 }));
+const recipes = Object.entries(balance.crafting.recipes).map(([itemId, needs]) => ({ itemId, needs, energy: 100 }));
 type Bag = Record<string, number>;
 const listOf = (bag: Bag) => Object.entries(bag).filter(([, n]) => n > 0).map(([itemId, quantity]) => ({ itemId, quantity })) as never[];
 const calm = (yes: boolean) => setOn("calm", yes);
 
-function setup(bag: Bag, { built = true, energy = 100, craft = "ok" as "ok" | "409" | "fail" } = {}) {
+function setup(bag: Bag, { built = true, energy = 1000, craft = "ok" as "ok" | "409" | "fail" } = {}) {
   let left = energy;
   const fetch = vi.fn(async (url: string, init?: RequestInit) => {
     if (url === "/api/v1/me/workbench") return Response.json({ built, cost: balance.crafting.workbenchCost, recipes });
@@ -37,7 +37,7 @@ function setup(bag: Bag, { built = true, energy = 100, craft = "ok" as "ok" | "4
       for (const [id, n] of Object.entries(balance.crafting.recipes[itemId])) bag[id]! -= n;
       bag[itemId] = (bag[itemId] ?? 0) + 1;
       left -= 10;
-      return Response.json({ itemId, items: listOf(bag), stats: { energy: { current: left, max: 100 }, health: { current: 10, max: 10 } }, tools: [] });
+      return Response.json({ itemId, items: listOf(bag), stats: { energy: { current: left, max: 1000 }, health: { current: 10, max: 10 } }, tools: [] });
     }
     throw new Error(`unexpected ${url}`);
   });
@@ -53,7 +53,7 @@ function setup(bag: Bag, { built = true, energy = 100, craft = "ok" as "ok" | "4
 }
 const card = (name: RegExp) => within(screen.getByRole("list", { name: "Stone tools and armor" })).getByRole("button", { name });
 const craftButton = async () => {
-  const button = screen.getByRole("button", { name: "Craft · 10 energy" });
+  const button = screen.getByRole("button", { name: "Craft · 100 energy" });
   await waitFor(() => expect(button).toBeEnabled());
   return button;
 };
@@ -92,7 +92,7 @@ describe("CRAFTUI-1: the Workbench page", () => {
   it("a failed read goes offline", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 500 })));
     const onOffline = vi.fn();
-    render(<WorkbenchScreen items={[]} energy={100} onItems={() => {}} onStats={() => {}} onOffline={onOffline} onWalter={() => {}} />);
+    render(<WorkbenchScreen items={[]} energy={1000} onItems={() => {}} onStats={() => {}} onOffline={onOffline} onWalter={() => {}} />);
     await waitFor(() => expect(onOffline).toHaveBeenCalled());
   });
 });
@@ -102,19 +102,19 @@ describe("CRAFTUI-2, CRAFTUI-3: the recipes", () => {
     setup({ "oak-wood": 2, stone: 2 });
     const list = await screen.findByRole("list", { name: "Stone tools and armor" });
     expect(within(list).getAllByRole("button").map((b) => b.textContent)).toEqual([
-      "Stone Fishing pole4+1+10=Needs 2 more Oak Wood",
-      "Stone Pickaxe2+3+10=Needs 1 more Stone",
-      "Stone Axe2+3+10=Needs 1 more Stone",
-      "Stone Watering can1+4+10=Needs 2 more Stone",
-      "Stone Sword1+2+10=Ready to craft",
-      "Stone Milk pail2+1+10=Ready to craft",
-      "Stone Armor6+10=Needs 4 more Stone",
+      "Stone Fishing pole4+1+100=Needs 2 more Oak Wood",
+      "Stone Pickaxe2+3+100=Needs 1 more Stone",
+      "Stone Axe2+3+100=Needs 1 more Stone",
+      "Stone Watering can1+4+100=Needs 2 more Stone",
+      "Stone Sword1+2+100=Ready to craft",
+      "Stone Milk pail2+1+100=Ready to craft",
+      "Stone Armor6+100=Needs 4 more Stone",
     ]);
-    expect(within(list).getByRole("img", { name: "2 Oak Wood + 3 Stone + 10 energy = Stone Axe" })).toBeInTheDocument();
+    expect(within(list).getByRole("img", { name: "2 Oak Wood + 3 Stone + 100 energy = Stone Axe" })).toBeInTheDocument();
     // What there isn't enough of is red.
     expect(within(card(/Stone Axe/)).getByText("3").className).toContain("text-red-700");
     expect(within(card(/Stone Axe/)).getByText("2").className).not.toContain("text-red-700");
-    expect(within(screen.getByRole("list", { name: "Iron tools and armor" })).getByRole("img", { name: "2 Oak Wood + 3 Iron Ingot + 10 energy = Iron Pickaxe" })).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Iron tools and armor" })).getByRole("img", { name: "2 Oak Wood + 3 Iron Ingot + 100 energy = Iron Pickaxe" })).toBeInTheDocument();
     expect(within(screen.getByRole("list", { name: "Gold tools and armor" })).getAllByRole("button")).toHaveLength(7);
   });
 
@@ -123,9 +123,9 @@ describe("CRAFTUI-2, CRAFTUI-3: the recipes", () => {
     const list = await screen.findByRole("list", { name: "Diamond tools and armor" });
     const rows = within(list).getAllByRole("button");
     expect(rows).toHaveLength(8);
-    expect(within(rows[0]!).getByRole("img", { name: "1 Uncut Diamond + 10 energy = Diamond" })).toBeInTheDocument();
+    expect(within(rows[0]!).getByRole("img", { name: "1 Uncut Diamond + 100 energy = Diamond" })).toBeInTheDocument();
     expect(rows[0]).toHaveTextContent("Ready to craft");
-    expect(within(list).getByRole("img", { name: "2 Oak Wood + 3 Diamond + 10 energy = Diamond Pickaxe" })).toBeInTheDocument();
+    expect(within(list).getByRole("img", { name: "2 Oak Wood + 3 Diamond + 100 energy = Diamond Pickaxe" })).toBeInTheDocument();
     await userEvent.click(rows[0]!);
     expect(screen.getByRole("dialog", { name: "Make a Diamond?" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Recipes" })).toBeNull();
@@ -134,7 +134,7 @@ describe("CRAFTUI-2, CRAFTUI-3: the recipes", () => {
   it("CRAFT-3: armor takes 6 of its material and nothing else, and Wooden armor has its own heading", async () => {
     setup({ "oak-wood": 6 });
     const wooden = await screen.findByRole("list", { name: "Wooden armor" });
-    expect(within(wooden).getByRole("img", { name: "6 Oak Wood + 10 energy = Wooden Armor" })).toBeInTheDocument();
+    expect(within(wooden).getByRole("img", { name: "6 Oak Wood + 100 energy = Wooden Armor" })).toBeInTheDocument();
     await userEvent.click(within(wooden).getByRole("button"));
     expect(screen.getByRole("dialog", { name: "Make Wooden Armor?" })).toHaveTextContent("Blocks 1 damage a hit, lasts 100 uses");
   });
@@ -144,20 +144,20 @@ describe("CRAFTUI-2, CRAFTUI-3: the recipes", () => {
     await screen.findByRole("list", { name: "Stone tools and armor" });
     await userEvent.click(card(/Stone Pickaxe/));
     const sheet = screen.getByRole("dialog", { name: "Make a Stone Pickaxe?" });
-    expect(within(sheet).getByRole("img", { name: "2 Oak Wood + 3 Stone + 10 energy = Stone Pickaxe" })).toBeInTheDocument();
+    expect(within(sheet).getByRole("img", { name: "2 Oak Wood + 3 Stone + 100 energy = Stone Pickaxe" })).toBeInTheDocument();
     expect(sheet).toHaveTextContent("lasts 150 uses");
-    expect(within(sheet).getByRole("button", { name: "Craft · 10 energy" })).toBeDisabled();
+    expect(within(sheet).getByRole("button", { name: "Craft · 100 energy" })).toBeDisabled();
     expect(sheet).toHaveTextContent("You need 2 more Oak Wood and 1 more Stone.");
     await userEvent.click(within(sheet).getByRole("button", { name: "Not now" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
   it("too tired says how much energy", async () => {
-    setup({ "oak-wood": 9, stone: 9 }, { energy: 4 });
+    setup({ "oak-wood": 9, stone: 9 }, { energy: 40 });
     await screen.findByRole("list", { name: "Stone tools and armor" });
-    expect(card(/Stone Axe/)).toHaveTextContent("Needs 10 energy");
+    expect(card(/Stone Axe/)).toHaveTextContent("Needs 100 energy");
     await userEvent.click(card(/Stone Axe/));
-    await asksForEnergy(within(screen.getByRole("dialog")).getByRole("button", { name: /^Craft/ }), 10); // DS-20
+    await asksForEnergy(within(screen.getByRole("dialog")).getByRole("button", { name: /^Craft/ }), 100); // DS-20
   });
 });
 
@@ -228,13 +228,13 @@ describe("CRAFTUI-6: the Kitchen", () => {
       vi.fn(async (url: string) => {
         if (url === "/api/v1/me/kitchen") return Response.json({ built, cost: balance.kitchen.cost, recipes: dishes });
         if (url === "/api/v1/me/inventory") return Response.json({ items: listOf(bag) });
-        if (url === "/api/v1/me/kitchen/crafts") return Response.json({ itemId: "scrambled-eggs", items: [{ itemId: "scrambled-eggs", quantity: 1 }], stats: { energy: { current: 9, max: 100 }, health: { current: 10, max: 10 } } });
+        if (url === "/api/v1/me/kitchen/crafts") return Response.json({ itemId: "scrambled-eggs", items: [{ itemId: "scrambled-eggs", quantity: 1 }], stats: { energy: { current: 90, max: 1000 }, health: { current: 10, max: 10 } } });
         throw new Error(`unexpected ${url}`);
       }),
     );
     function Page() {
       const [items, setItems] = useState<never[] | null>(null);
-      return <KitchenScreen items={items} energy={10} onItems={(i) => setItems(i as never[])} onStats={() => {}} onOffline={() => {}} onWalter={() => {}} />;
+      return <KitchenScreen items={items} energy={100} onItems={(i) => setItems(i as never[])} onStats={() => {}} onOffline={() => {}} onWalter={() => {}} />;
     }
     render(<Page />);
   }
@@ -244,16 +244,16 @@ describe("CRAFTUI-6: the Kitchen", () => {
     kitchen(true);
     expect(screen.getByRole("status")).toHaveTextContent("Warming up the stove…");
     const list = await screen.findByRole("list", { name: "Recipes" });
-    expect(within(list).getByRole("img", { name: "1 Coal + 1 Egg + 1 energy = Scrambled Eggs" })).toBeInTheDocument();
+    expect(within(list).getByRole("img", { name: "1 Coal + 1 Egg + 10 energy = Scrambled Eggs" })).toBeInTheDocument();
     expect(list).toHaveTextContent("Ready to cook");
-    expect(within(list).getByRole("img", { name: "1 Coal + 1 Trout + 1 energy = Cooked Fish" })).toBeInTheDocument();
+    expect(within(list).getByRole("img", { name: "1 Coal + 1 Trout + 10 energy = Cooked Fish" })).toBeInTheDocument();
     await userEvent.click(within(list).getByRole("button", { name: /= Coffee/ }));
-    expect(screen.getByRole("dialog", { name: "Make Coffee?" })).toHaveTextContent("Drinking it gives +50 energy");
+    expect(screen.getByRole("dialog", { name: "Make Coffee?" })).toHaveTextContent("Drinking it gives +500 energy");
     await userEvent.click(screen.getByRole("button", { name: "Not now" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await userEvent.click(within(list).getByRole("button", { name: /= Scrambled Eggs/ }));
-    expect(screen.getByRole("dialog", { name: "Make Scrambled Eggs?" })).toHaveTextContent("Eating it gives +3 health, +10 energy");
-    await userEvent.click(screen.getByRole("button", { name: "Cook · 1 energy" }));
+    expect(screen.getByRole("dialog", { name: "Make Scrambled Eggs?" })).toHaveTextContent("Eating it gives +3 health, +100 energy");
+    await userEvent.click(screen.getByRole("button", { name: "Cook · 10 energy" }));
     expect(await screen.findByText("You made Scrambled Eggs!")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cook another" })).toBeDisabled();
   });
@@ -265,7 +265,7 @@ describe("CRAFTUI-6: the Kitchen", () => {
 });
 
 describe("CRAFTUI-7, COOK-2: which fish goes in Cooked Fish", () => {
-  const recipe = { itemId: "cooked-fish", needs: { coal: 1, trout: 1 }, energy: 1, swap: { item: "trout", for: ["trout", "puddle-perch"] } };
+  const recipe = { itemId: "cooked-fish", needs: { coal: 1, trout: 1 }, energy: 10, swap: { item: "trout", for: ["trout", "puddle-perch"] } };
   async function open(bag: Bag) {
     calm(true);
     const sent: unknown[] = [];
@@ -276,13 +276,13 @@ describe("CRAFTUI-7, COOK-2: which fish goes in Cooked Fish", () => {
         sent.push(body);
         bag.coal! -= 1;
         bag[body.with]! -= 1;
-        return Response.json({ itemId: "cooked-fish", items: listOf(bag), stats: { energy: { current: 9, max: 100 }, health: { current: 10, max: 10 } } });
+        return Response.json({ itemId: "cooked-fish", items: listOf(bag), stats: { energy: { current: 90, max: 1000 }, health: { current: 10, max: 10 } } });
       }
       return Response.json({ items: listOf(bag) });
     }));
     function Page() {
       const [items, setItems] = useState<never[] | null>(null);
-      return <KitchenScreen items={items} energy={10} onItems={(i) => setItems(i as never[])} onStats={() => {}} onOffline={() => {}} onWalter={() => {}} />;
+      return <KitchenScreen items={items} energy={100} onItems={(i) => setItems(i as never[])} onStats={() => {}} onOffline={() => {}} onWalter={() => {}} />;
     }
     render(<Page />);
     const list = await screen.findByRole("list", { name: "Recipes" });
@@ -291,13 +291,13 @@ describe("CRAFTUI-7, COOK-2: which fish goes in Cooked Fish", () => {
 
   it("shows the one you have most of, and a tap picks the other", async () => {
     const { sent, list, tap } = await open({ coal: 3, trout: 1, "puddle-perch": 4, "clover-carp": 9 });
-    expect(within(list).getByRole("img", { name: "1 Coal + 1 Puddle Perch + 1 energy = Cooked Fish" })).toBeInTheDocument();
+    expect(within(list).getByRole("img", { name: "1 Coal + 1 Puddle Perch + 10 energy = Cooked Fish" })).toBeInTheDocument();
     await tap();
     const choices = () => within(screen.getByRole("radiogroup", { name: "Which fish?" })).getAllByRole("radio").map((r) => `${r.textContent} ${r.getAttribute("aria-checked")}`);
     expect(choices()).toEqual(["Puddle Perch ×4 true", "Trout ×1 false"]);
     await userEvent.click(screen.getByRole("radio", { name: /Trout/ }));
     expect(choices()).toEqual(["Puddle Perch ×4 false", "Trout ×1 true"]);
-    await userEvent.click(screen.getByRole("button", { name: "Cook · 1 energy" }));
+    await userEvent.click(screen.getByRole("button", { name: "Cook · 10 energy" }));
     expect(await screen.findByText("You made Cooked Fish!")).toBeInTheDocument();
     // The Trout ran out: another takes a Perch.
     await userEvent.click(screen.getByRole("button", { name: "Cook another" }));

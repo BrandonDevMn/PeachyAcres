@@ -34,13 +34,13 @@ describe("TIME-5: sleeping adds a day and fills energy and health", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(await res.json()).toEqual({
-      stats: { energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } },
+      stats: { energy: { current: 1000, max: 1000 }, health: { current: 10, max: 10 } },
       date: { dayCount: 1, year: 1, month: "sprong", day: 2 },
     });
     const row = await env.DB.prepare("select day_count, energy, health from characters where farm_id = ?").bind(farmId).first();
-    expect(row).toEqual({ day_count: 1, energy: 100, health: 10 });
+    expect(row).toEqual({ day_count: 1, energy: 1000, health: 10 });
     // The SQL does what the pure rule says.
-    expect(afterSleep({ dayCount: 0, energy: 0, energyMax: 100, health: 3, healthMax: 10 })).toMatchObject({ dayCount: 1, energy: 100, health: 10 });
+    expect(afterSleep({ dayCount: 0, energy: 0, energyMax: 1000, health: 3, healthMax: 10 })).toMatchObject({ dayCount: 1, energy: 1000, health: 10 });
   });
 
   it("works any time, even when full; nothing else changes", async () => {
@@ -55,9 +55,9 @@ describe("TIME-5: sleeping adds a day and fills energy and health", () => {
 
   it("an older character fills to its own maximum (10)", async () => {
     const { cookie, farmId } = await sleeper();
-    await env.DB.prepare("update characters set energy = 2, energy_max = 10 where farm_id = ?").bind(farmId).run();
+    await env.DB.prepare("update characters set energy = 20, energy_max = 100 where farm_id = ?").bind(farmId).run();
     const body = (await (await call(app, "POST", SLEEP, cookie)).json()) as { stats: unknown };
-    expect(body.stats).toEqual({ energy: { current: 10, max: 10 }, health: { current: 10, max: 10 } });
+    expect(body.stats).toEqual({ energy: { current: 100, max: 100 }, health: { current: 10, max: 10 } });
   });
 
   it("no character is 404; signed out is 401", async () => {

@@ -12,13 +12,13 @@ import { setOn } from "../src/switches";
 
 // Covers docs/ux/action-screens.md ACT-15: Auto.
 
-const stats = (energy: number) => ({ energy: { current: energy, max: 100 }, health: { current: 10, max: 10 } });
+const stats = (energy: number) => ({ energy: { current: energy, max: 1000 }, health: { current: 10, max: 10 } });
 
-/** A pond whose go takes 8 energy; `answer` can change what a go comes to. */
+/** A pond whose go takes 80 energy; `answer` can change what a go comes to. */
 function pond(energy: number, answer: (go: number, left: number) => ActResult = (_, left) => ({ kind: "done", finds: [], stats: stats(left) })) {
   let left = energy;
   let goes = 0;
-  const cast = vi.fn(async () => answer(++goes, (left -= 8)));
+  const cast = vi.fn(async () => answer(++goes, (left -= 80)));
   const onBattle = vi.fn();
   function Pond() {
     const [now, setNow] = useState(stats(energy));
@@ -43,7 +43,7 @@ afterEach(() => {
 
 describe("ACT-15: Auto", () => {
   it("goes again and again until the energy is gone, then turns off and says so", async () => {
-    const { cast } = pond(25);
+    const { cast } = pond(250);
     const asked = vi.fn();
     window.addEventListener(OUT_OF_ENERGY_EVENT, asked, { once: true });
     expect(auto()).toHaveAttribute("aria-pressed", "false");
@@ -59,7 +59,7 @@ describe("ACT-15: Auto", () => {
   });
 
   it("one more tap stops it: the go under way finishes and no other starts", async () => {
-    const { cast } = pond(100);
+    const { cast } = pond(1000);
     fireEvent.click(auto());
     await pass(500);
     expect(cast).toHaveBeenCalledTimes(1);
@@ -71,7 +71,7 @@ describe("ACT-15: Auto", () => {
 
   it("a monster turns it off, even back at the pond", async () => {
     const battle = { id: "b" } as never;
-    const { cast, onBattle } = pond(100, (go, left) => (go === 2 ? { kind: "battle", battle, stats: stats(left) } : { kind: "done", finds: [], stats: stats(left) }));
+    const { cast, onBattle } = pond(1000, (go, left) => (go === 2 ? { kind: "battle", battle, stats: stats(left) } : { kind: "done", finds: [], stats: stats(left) }));
     fireEvent.click(auto());
     await pass(20_000);
     expect(cast).toHaveBeenCalledTimes(2);
@@ -80,7 +80,7 @@ describe("ACT-15: Auto", () => {
   });
 
   it("a refusal turns it off and shows why", async () => {
-    const { cast } = pond(100, () => ({ kind: "refused", message: "This pond is closed until Summer." }));
+    const { cast } = pond(1000, () => ({ kind: "refused", message: "This pond is closed until Summer." }));
     fireEvent.click(auto());
     await pass(20_000);
     expect(cast).toHaveBeenCalledTimes(1);
@@ -88,7 +88,7 @@ describe("ACT-15: Auto", () => {
   });
 
   it("leaving the page stops it", async () => {
-    const { cast, unmount } = pond(100);
+    const { cast, unmount } = pond(1000);
     fireEvent.click(auto());
     await pass(500);
     unmount();

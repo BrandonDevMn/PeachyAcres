@@ -70,7 +70,7 @@ describe("BOSS-2, STAGE-10: a boss's stage is only its fight", () => {
     const only = { error: { code: "stage_locked", message: "Only Hissy Fitz is here. Mine on another stage." } };
     expect(await p.swing()).toEqual(only); // a page that names no stage means the furthest
     expect(await p.swing(10)).toEqual(only);
-    expect(await p.stats()).toEqual({ energy: 100, health: 10 });
+    expect(await p.stats()).toEqual({ energy: 1000, health: 10 });
     const back = await p.swing(9);
     expect(back.finds).toContainEqual({ itemId: "stone", quantity: 1 });
     expect(back.stage).toBeUndefined();
@@ -107,7 +107,7 @@ describe("BOSS-3, BOSS-6: beating one", () => {
     const { battle, events } = (await res.json()) as BossFightResponse;
     expect(battle).toEqual({ id: expect.any(String), enemy: "hissy-fitz", placeId: "pebblepick-tunnel", enemyHp: 21, enemyHpMax: 21, turn: 0, status: "active" });
     expect(events[0]).toMatchObject({ type: "initiative", first: "you" });
-    expect(await p.stats()).toEqual({ energy: 99, health: 10 });
+    expect(await p.stats()).toEqual({ energy: 990, health: 10 });
     await p.weaken(battle);
     const id = crypto.randomUUID();
     const won = await p.attack(battle, id);
@@ -181,8 +181,8 @@ describe("BOSS-4: starting a fight", () => {
     const none = await miner(mine(0), 100, { sword: null });
     expect(await (await none.fight("hissy-fitz")).json()).toMatchObject({ error: { code: "no_sword" } });
     const p = await miner(mine(0), 100);
-    await env.DB.prepare("update characters set energy = 6 where farm_id = ?").bind(p.farmId).run();
-    expect(await (await p.fight("hissy-fitz")).json()).toEqual({ error: { code: "too_tired", message: "Too tired to fight. You need 7 energy." } });
+    await env.DB.prepare("update characters set energy = 60 where farm_id = ?").bind(p.farmId).run();
+    expect(await (await p.fight("hissy-fitz")).json()).toEqual({ error: { code: "too_tired", message: "Too tired to fight. You need 70 energy." } });
   });
 
   it("one battle at a time, and mining waits for it", async () => {

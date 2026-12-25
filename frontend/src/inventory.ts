@@ -117,7 +117,7 @@ export const usedIn = (id: BagItemId) => RECIPES.filter((r) => r.needs.some((nee
 
 /** INV-7: each number that differs between the tool in use and another of its kind. */
 export function compare(now: Tool, other: Tool): { what: string; from: string; to: string; better: boolean }[] {
-  const plain = (n: number) => String(n);
+  const plain = (n: number) => n.toLocaleString("en-US");
   const percent = (n: number) => `+${n}%`;
   const rows: [string, number, number, (n: number) => string, boolean?][] = [
     ["Energy", now.energyPerGo, other.energyPerGo, plain, true],
