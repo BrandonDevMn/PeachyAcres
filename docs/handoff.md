@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-24 (after changes 173 to 175). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-24 (after changes 176 to 180). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -228,6 +228,11 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   (SKILL-16, SKILL-11, FARM-11, SHELL-4). Farmers are converted on their first visit (PLAYER-17, `routes/convert.ts`; migration 0040 adds a column and does the
   cans in guild chests). The user chose it over charging per plot, knowing a Coffee costs about 52 energy to grow and brew and gives 500. Below 60 energy Todos
   still shows only Sleep, though 60 now waters 10 crops or more: Claude told the user. Later: remove `convert.ts` once everyone is converted (`docs/tech/backend.md`, Gotchas).
+- Changes 176 to 180 shipped together, from the user's list. 176: the bottom bar has four equal spots, thin bars in place of the maximums, Peachies over "Lv N"
+  and the date over the year (SHELL-4). 177: the Fishe-dex's banner is in, and its numbers go set by set, Common to Mythic (FISH-11). 178: a Fishing pole adds 3 points
+  a tier, not 5 (SKILL-10), and Gill pays double, Claude's suggestion after pushing back on weaker poles. 179: planting and harvesting need the Watering can, cost
+  what watering does and wear it (FARM-5, FARM-8, FARM-11). 180: finds roll a d100 each, with new chances (GATHER-5), and Rocky pays half from Uncut Diamond on, so a hit at stage 81
+  earns about 50 Peachies (41 before). An Uncut Diamond now pays the same as Gold Ore (25): Claude told the user. The user said no to new finds in the woods for now. No migration.
 - The user asked about storage (2026-12-24): iOS 17 and later gives a Home Screen app about 60% of the disk; everything in `public/` is 15 MB.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
@@ -235,7 +240,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 
 ## Waiting on the user
 
-- **The Fishe-dex's banner** (3:1): asked for with change 167. It goes in `frontend/art/banners/fishe-dex.png` (ART-1); until then the tile's picture stands in.
+- **From changes 176 to 180**: screenshots of the bottom bar, best on a two-digit Summer or Winter day, and of the Fishe-dex's top. Ask how farming feels at 18 energy a crop with a Wooden can
+  (plant, one watering, harvest), how fishing pays, and whether ore comes fast enough.
 - **Screenshots from change 167**: the Fishe-dex, an entry had and not had, and the first-of-a-fish pop-up filling with color (DEX-8).
 
 - **From change 166**: screenshots of Shelf Help's front page, of an item's page and of Mining with its library icon. On the phone only (LIBUI-8): links in
@@ -247,7 +253,7 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - **From change 160**, on the iPhone 16e: screenshots of Solitaire some moves in and of a catch face down. On the phone only: dragging the wider cards feels good
   (SOLI-16), a deck tap right after a quick flick of a card counts, and the catch turns over smoothly (FISHUI-8).
 - **From change 158**: a screenshot of a Solitaire win with a connection, and one in Offline mode.
-- **From change 173**: screenshots of the footer ("1.1k/1.8k"), Plots with Water all, and a used Watering can's card. Ask how farming and Coffee feel now.
+- **From change 173**: screenshots of Plots with Water all, and a used Watering can's card. Ask how farming and Coffee feel now.
 - **From change 175**: a screenshot of a tool's card in the guild chest, with how many, and one with two different uses left.
 - **From change 174**: with the iPhone's Reduce Motion on, the switch in Settings can be tapped, and pages slide while it's off.
 - **From change 156**: screenshots of the Life Counter, and of both tables. On the phone only (MISC-28): two players tapping at once both count, a quick

@@ -147,7 +147,7 @@ const OUTSIDE: readonly WikiPage[] = [
     facts: [{ label: "Bring", value: "[[item:pickaxe|A Pickaxe]]" }, { label: "Trains", value: "[[how:skills|Mining]]" }],
     parts: [
       { lines: ["[[how:mining]] explains a swing, and [[how:stages]] the way down."] },
-      { title: "What's in it", rows: B.gathering.dice.mining.map((d) => ({ id: `item:${d.find}`, note: `from stage ${stageName(d.from)}` })) },
+      { title: "What's in it", rows: B.gathering.finds.mining.map((d) => ({ id: `item:${d.find}`, note: `from stage ${stageName(d.from)}` })) },
       { title: "Who's in it", rows: BOSSES.map((b) => ({ id: `monster:${b.id}`, note: `stage ${B.bosses[b.id].stage}` })) },
     ],
   },
@@ -161,7 +161,7 @@ const OUTSIDE: readonly WikiPage[] = [
     facts: [{ label: "Bring", value: "[[item:axe|An Axe]]" }, { label: "Trains", value: "[[how:skills|Foraging]]" }],
     parts: [
       { lines: ["[[how:foraging]] explains a go, and [[how:stages]] the way in."] },
-      { title: "What's in it", rows: B.gathering.dice.foraging.map((d) => ({ id: `item:${d.find}`, note: `from stage ${stageName(d.from)}` })) },
+      { title: "What's in it", rows: B.gathering.finds.foraging.map((d) => ({ id: `item:${d.find}`, note: `from stage ${stageName(d.from)}` })) },
     ],
   },
   {
@@ -272,7 +272,7 @@ const DEPTHS = [1, 5, 10, 20, 30, 50, 75, 100];
 
 const bossPage = (b: (typeof BOSSES)[number]): WikiPage => {
   const s = B.bosses[b.id];
-  const guards = B.gathering.dice.mining.find((d) => d.from === s.stage + 1)!;
+  const guards = B.gathering.finds.mining.find((d) => d.from === s.stage + 1)!;
   const { level: yours, combat: level, tier } = B.workedOut.bossReady[b.id];
   const sword = toolsOf("sword").find((t) => t.tier === tier)!;
   const armor = toolsOf("armor").find((t) => t.tier === tier)!;

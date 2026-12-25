@@ -45,14 +45,14 @@ const chanceSum = (skill: string, tool: string, perTier: number = B.skills.toolB
 /** STAGE-6: what a stage takes off. */
 const off = (stage: number) => harderBy(stageAt(stage));
 
-/** GATHER-5: the dice of the mine or the woods. */
-const diceTable = (skill: DiceSkill): Part => ({
+/** GATHER-5: the finds of the mine or the woods. */
+const findsTable = (skill: DiceSkill): Part => ({
   title: "What a find brings",
   lines: [
-    "Each thing below that's open at your stage gets a die of its own, all rolled at once. The highest number on the die brings 1. So one find can bring several things, or only the first.",
+    `Each thing below that's open at your stage gets a ${D100} of its own, against its own chance. So one find can bring several things, or only the first. Your tool and level don't change these chances: they only make finds more frequent.`,
     "Whatever your tool, each comes 1 at a time.",
   ],
-  table: { head: ["Item", "From stage", "Die", "Chance"], rows: B.gathering.dice[skill].map((d) => [`[[item:${d.find}]]`, stageName(d.from), d.die === 1 ? "None" : `d${d.die}`, d.die === 1 ? "Every find" : `${upTo(SIDES / d.die, 1)}%`]) },
+  table: { head: ["Item", "From stage", "Chance"], rows: B.gathering.finds[skill].map((d) => [`[[item:${d.find}]]`, stageName(d.from), d.percent === SIDES ? "Every find" : `${d.percent}%`]) },
 });
 
 /** A gather's worked example: these levels, tools and stages are only examples. */
@@ -494,7 +494,7 @@ export const GUIDES: readonly WikiPage[] = [
     "Every roll in a swing",
     menuIcon("mining"),
     [
-      { lines: ["A swing rolls once to see if you find anything. If you do, every kind of ore open at your stage rolls its own die."] },
+      { lines: ["A swing rolls once to see if you find anything. If you do, every kind of ore open at your stage rolls for itself."] },
       {
         title: "Do you find something?",
         lines: [
@@ -506,7 +506,7 @@ export const GUIDES: readonly WikiPage[] = [
         ],
       },
       { title: "For example", lines: [example(1, "pickaxe", 1, "Mining"), example(12, "gold-pickaxe", 31, "Mining")] },
-      diceTable("mining"),
+      findsTable("mining"),
       {
         title: "What a swing costs",
         lines: [`${energyOf("wooden")} energy with a Wooden Pickaxe, down to ${energyOf("necronium")} with a Necronium one, and one use of the Pickaxe. You pay whether or not you find anything, and earn ${B.skills.xpPerTry} Mining XP either way.`],
@@ -522,7 +522,7 @@ export const GUIDES: readonly WikiPage[] = [
     "Every roll in a go",
     menuIcon("foraging"),
     [
-      { lines: ["A go rolls once to see if you find anything. If you do, everything open at your stage rolls its own die."] },
+      { lines: ["A go rolls once to see if you find anything. If you do, everything open at your stage rolls for itself."] },
       {
         title: "Do you find something?",
         lines: [
@@ -534,12 +534,12 @@ export const GUIDES: readonly WikiPage[] = [
         ],
       },
       { title: "For example", lines: [example(1, "axe", 1, "Foraging"), example(8, "iron-axe", 11, "Foraging")] },
-      diceTable("foraging"),
+      findsTable("foraging"),
       {
         title: "What a go costs",
         lines: [
           `${energyOf("wooden")} energy with a Wooden Axe, down to ${energyOf("necronium")} with a Necronium one, and one use of the Axe. You pay whether or not you find anything, and earn ${B.skills.xpPerTry} Foraging XP either way.`,
-          `Past stage ${stageName(B.gathering.dice.foraging.at(-1)!.from)} there's nothing new to find for now, only harder goes. You can go back whenever you like.`,
+          `Past stage ${stageName(B.gathering.finds.foraging.at(-1)!.from)} there's nothing new to find for now, only harder goes. You can go back whenever you like.`,
           "[[how:auto|Auto]] goes for you.",
         ],
       },
@@ -576,7 +576,7 @@ export const GUIDES: readonly WikiPage[] = [
     },
     {
       title: "All eight",
-      table: { head: ["Stage", "Boss", "Health", "Guards"], rows: BOSSES.map((b) => [num(B.bosses[b.id].stage), `[[monster:${b.id}]]`, num(B.bosses[b.id].health), `[[item:${B.gathering.dice.mining.find((d) => d.from === B.bosses[b.id].stage + 1)!.find}]]`]) },
+      table: { head: ["Stage", "Boss", "Health", "Guards"], rows: BOSSES.map((b) => [num(B.bosses[b.id].stage), `[[monster:${b.id}]]`, num(B.bosses[b.id].health), `[[item:${B.gathering.finds.mining.find((d) => d.from === B.bosses[b.id].stage + 1)!.find}]]`]) },
     },
     { lines: ["Each boss's page says who it's a fair fight for, and has its moves and your odds against it. [[how:fighting]] has every roll."] },
   ]),
@@ -735,7 +735,7 @@ export const GUIDES: readonly WikiPage[] = [
     {
       title: "Coal",
       lines: [
-        `Nearly everything here needs [[item:coal]]. You can mine it from stage ${stageName(B.gathering.dice.mining.find((d) => d.find === "coal")!.from)}, or smelt it from ${B.smelting.recipes.coal["oak-wood"]} Oak Wood.`,
+        `Nearly everything here needs [[item:coal]]. You can mine it from stage ${stageName(B.gathering.finds.mining.find((d) => d.find === "coal")!.from)}, or smelt it from ${B.smelting.recipes.coal["oak-wood"]} Oak Wood.`,
         "Nobody buys ingots or Glass. Ingots make [[how:crafting|tools and armor]], and Glass goes into an [[place:aquarium|aquarium]].",
       ],
     },

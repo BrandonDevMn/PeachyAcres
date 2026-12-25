@@ -78,7 +78,7 @@ describe("LIB-7: an item's page", () => {
     expect(words("item:diamond-pickaxe")).toContain("Diamond ×3");
     expect(words("item:diamond-pickaxe")).not.toContain("Uncut");
     expect(rows("item:diamond", "How it's made")).toEqual(["item:uncut-diamond"]);
-    expect(words("item:uncut-diamond")).toContain("Mining in Pebblepick Tunnel, from stage 41: each find rolls a d13 for it, and a 13 brings 1. That's 1 find in 13, or 7.7%.");
+    expect(words("item:uncut-diamond")).toContain("Mining in Pebblepick Tunnel, from stage 41: 18% of finds bring 1, on a roll of its own.");
     expect(linksOf("item:uncut-diamond")).toContain("place:tunnel");
   });
 
@@ -248,9 +248,9 @@ describe("LIB-9: How to play", () => {
   });
 
   it("the real numbers, worked out from the dice", () => {
-    expect(words("how:mining")).toContain("Coal 05 d3 33.3%");
-    expect(words("how:mining")).toContain("Necronium Ore 81 d21 4.8%");
-    expect(words("how:foraging")).toContain("Honey 11 d3 33.3%");
+    expect(words("how:mining")).toContain("Coal 05 40%");
+    expect(words("how:mining")).toContain("Necronium Ore 81 10%");
+    expect(words("how:foraging")).toContain("Honey 11 35%");
     expect(words("how:fishing")).toContain("Legendary 0.2% 1,000 Peachies");
     expect(words("how:fish-rarity")).toContain("Common 50.26% 12 4.188%, 1 in 24");
     expect(words("how:tools")).toContain("Iron 50 +15% 250");

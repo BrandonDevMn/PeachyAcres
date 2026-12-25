@@ -29,15 +29,15 @@ and the mine has bosses ([mine-bosses.md](mine-bosses.md)). What a cast brings i
   a free starter from its shop (TOWN): Fishing pole from Gill, Pickaxe from Rocky, Axe from Walter.
 - **GATHER-4** A d100 at or above the skill's success roll (SKILL-4, with this month's
   blessing, less STAGE-6) finds something. Below it nothing is found, and nothing else happens.
-- **GATHER-5** In the mine and the woods, on a hit, every resource die open at the stage being played (GATHER-10) is rolled once. A die's
-  highest number finds its item, so one hit can bring several. Each find's die has two more
-  sides than the one before it, starting from 1, so the first is found every time.
+- **GATHER-5** In the mine and the woods, on a hit, everything open at the stage being played (GATHER-10) rolls a d100 of its own against its own
+  chance, high rolls working, so one hit can bring several. The first is found every time. Neither the tool nor the level changes these chances.
 
-  | Activity | Dice, in order (`balance.gathering.dice`: the stage each opens at and its sides) |
+  | Activity | Finds, in order (`balance.gathering.finds`: the stage each opens at and its chance) |
   | -------- | ----------------------------------------- |
   | Mining | Stone, Coal, Copper Ore, Sand, Iron Ore, Gold Ore, Uncut Diamond, Darksteel Ore, Mythreal Ore, Adamantine Ore, Necronium Ore |
   | Foraging | Oak Wood, Honey |
 
+  *Why these chances:* the climb from one ore to the next is about 90 hits, and a metal's tools and armor take 20 ores (the user's choice, 2026-12-24).
   Sand smelts into Glass (SMELT-3), and nobody buys it.
 - **GATHER-6** The energy, everything found and the XP are saved together in one write, or not at all; two
   goes at once never take energy below 0. The answer carries the d100, the finds (none on a miss), the new
@@ -50,9 +50,9 @@ and the mine has bosses ([mine-bosses.md](mine-bosses.md)). What a cast brings i
   and `catch` / `find` carry only the main item (`finds` has them all).
   *Why:* installed apps run old pages until they reload (BE-7). Removing any needs a decision.
 
-## Resource dice
+## What opens when
 
-- **GATHER-10** In the mine and the woods, each die opens at its own stage and stays open at every later one. The dice follow the stage being
+- **GATHER-10** In the mine and the woods, each find opens at its own stage and stays open at every later one. They follow the stage being
   played, not the furthest reached: going back to 01 finds only the main item.
   *Why:* otherwise the easy 01 would be the best place for rare finds (the user's choice, 2026-12-22).
 - **GATHER-11** The mine gives raw things only: ores, Sand, and Diamonds uncut. Bloomstone, Sunburst Ruby,

@@ -17,7 +17,7 @@ async function farmIdOf(cookie: string): Promise<string> {
   return row!.farm_id;
 }
 
-/** Dice as the player would see them: the d100, then on a find each open die. */
+/** Dice as the player would see them: the d100, then on a find a d100 for each open find but the first. */
 const rolling = (...dice: number[]) => createApp(() => NOW, picks(...dice.map((r) => r - 1)));
 
 async function forager(app: ReturnType<typeof createApp>, { axe = true, dayCount = 0 } = {}) {
@@ -60,8 +60,8 @@ describe("GATHER-6: a forage takes its energy and adds the find together", () =>
     expect(await state(farmId)).toEqual({ energy: 940, "oak-wood": 1 });
   });
 
-  it("at 21 a 3 adds Honey; a miss finds nothing but costs energy", async () => {
-    const app = rolling(91, 3, 40);
+  it("at 21 a second d100 of 66 adds Honey; a miss finds nothing but costs energy", async () => {
+    const app = rolling(91, 66, 40);
     const { cookie, farmId } = await forager(app);
     await env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, 'foraging', 0, 200)").bind(farmId).run();
     expect(((await (await call(app, "POST", FORAGES, cookie, BLOSSOM)).json()) as { finds: unknown }).finds).toEqual([{ itemId: "oak-wood", quantity: 1 }, { itemId: "honey", quantity: 1 }]);

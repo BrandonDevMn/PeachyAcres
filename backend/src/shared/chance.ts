@@ -17,19 +17,17 @@ const FIND_MONTH: Record<StageSkill, RealMonth> = { fishing: 3, foraging: 4, min
 /** TIME-8: the points a month's blessing adds to a gather's chance. */
 export const findBonus = (gather: StageSkill, m: RealMonth): number => (FIND_MONTH[gather] === m ? balance.blessings.findBonus : 0);
 
-/** One resource die at the stage being played. */
-export interface FindDie {
+/** One thing a hit can bring, at the stage being played. */
+export interface Find {
   itemId: ItemId;
   /** The number of the stage it opens at. */
   from: number;
   /** GATHER-10: whether it's rolled at the stage being played. */
   open: boolean;
-  /** Its highest number finds the item. */
-  sides: number;
-  /** The same as a whole percent. */
+  /** Its chance on a hit, out of 100. */
   percent: number;
 }
 
-/** GATHER-5, GATHER-10: an activity's dice in order, the main item first, at a stage. */
-export const findDice = (gather: DiceSkill, at: StageAt): FindDie[] =>
-  balance.gathering.dice[gather].map(({ find, from, die }) => ({ itemId: find, from, open: stageNumber(at) >= from, sides: die, percent: Math.round(100 / die) }));
+/** GATHER-5, GATHER-10: an activity's finds in order, the main item first, at a stage. */
+export const findsAt = (gather: DiceSkill, at: StageAt): Find[] =>
+  balance.gathering.finds[gather].map(({ find, from, percent }) => ({ itemId: find, from, open: stageNumber(at) >= from, percent }));

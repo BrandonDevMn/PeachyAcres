@@ -51,13 +51,13 @@ export const oneFish = (rarity: Rarity): number => B.fishing.rarityOdds[rarity] 
 export const oneIn = (percent: number): string => `1 in ${num(Math.round(100 / percent))}`;
 
 const mined = (skill: DiceSkill, id: ItemId): Line[] =>
-  B.gathering.dice[skill]
+  B.gathering.finds[skill]
     .filter((d) => d.find === id)
     .map((d) => {
       const where = skill === "mining" ? "[[how:mining|Mining]] in [[place:tunnel]]" : "[[how:foraging|Foraging]] in [[place:woodland]]";
-      return d.die === 1
+      return d.percent === 100
         ? `${where}: every find brings 1.`
-        : `${where}, from stage ${stageName(d.from)}: each find rolls a d${d.die} for it, and a ${d.die} brings 1. That's 1 find in ${d.die}, or ${upTo(100 / d.die, 1)}%.`;
+        : `${where}, from stage ${stageName(d.from)}: ${d.percent}% of finds bring 1, on a roll of its own.`;
     });
 
 /** Can't be found for now (GATHER-11, GATHER-12). */

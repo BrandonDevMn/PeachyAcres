@@ -17,7 +17,7 @@ async function farmIdOf(cookie: string): Promise<string> {
   return row!.farm_id;
 }
 
-/** Dice as the player would see them: the d100, then on a find each open die. */
+/** Dice as the player would see them: the d100, then on a find a d100 for each open find but the first. */
 const rolling = (...dice: number[]) => createApp(() => NOW, picks(...dice.map((r) => r - 1)));
 
 async function miner(app: ReturnType<typeof createApp>) {
@@ -66,7 +66,7 @@ describe("GATHER-6: a swing takes its energy and adds the find", () => {
   });
 
   it("GATHER-10: at 81 one hit can find everything, saved together as one catch; back at 01 only Stone", async () => {
-    const app = rolling(100, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 100, 20);
+    const app = rolling(100, 61, 76, 81, 79, 81, 83, 85, 87, 89, 91, 100, 20);
     const { cookie, farmId } = await miner(app);
     const every = ["stone", "coal", "copper-ore", "sand", "iron-ore", "gold-ore", "uncut-diamond", "darksteel-ore", "mythreal-ore", "adamantine-ore", "necronium-ore"];
     await env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, 'mining', 0, 800)").bind(farmId).run();

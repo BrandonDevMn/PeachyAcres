@@ -72,9 +72,9 @@ const KEEPSAKES: Partial<Record<ItemId, string>> = {
 };
 
 /** GATHER-10: the stage each of the mine's finds after Stone opens at, as "05". */
-const MINED: Partial<Record<string, string>> = Object.fromEntries(balance.gathering.dice.mining.filter((d) => d.from > 1).map((d) => [d.find, stageName(d.from)]));
+const MINED: Partial<Record<string, string>> = Object.fromEntries(balance.gathering.finds.mining.filter((d) => d.from > 1).map((d) => [d.find, stageName(d.from)]));
 /** The stage Honey opens at (GATHER-5). */
-export const HONEY_FROM = stageName(balance.gathering.dice.foraging.find((d) => d.find === "honey")!.from);
+export const HONEY_FROM = stageName(balance.gathering.finds.foraging.find((d) => d.find === "honey")!.from);
 /** docs/design/smelters.md (SMELT-3): the ore an ingot comes from. */
 const smeltedFrom = (id: BagItemId) => (id === "coal" ? null : (SMELTS.find((s) => s.ingot === id)?.ore ?? null)); // Coal is mined too
 /** GATHER-11: the cut jewels, which players only have from before. */

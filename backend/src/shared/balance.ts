@@ -68,26 +68,26 @@ export const balance = {
   /** docs/design/gathering.md */
   gathering: {
     /**
-     * GATHER-5, GATHER-10: the dice a hit rolls, the stage each opens at, and its sides: the highest number
-     * finds the item. Each find's die has two more sides than the one before it. The user's (2026-12-23).
+     * GATHER-5, GATHER-10: what a hit can bring, the stage each opens at, and its chance out of 100, rolled apart from
+     * the others. The user's, from Claude's suggestion (2026-12-24).
      */
-    dice: {
+    finds: {
       mining: [
-        { find: "stone", from: 1, die: 1 },
-        { find: "coal", from: 5, die: 3 },
-        { find: "copper-ore", from: 11, die: 5 },
-        { find: "sand", from: 15, die: 7 },
-        { find: "iron-ore", from: 21, die: 9 },
-        { find: "gold-ore", from: 31, die: 11 },
-        { find: "uncut-diamond", from: 41, die: 13 },
-        { find: "darksteel-ore", from: 51, die: 15 },
-        { find: "mythreal-ore", from: 61, die: 17 },
-        { find: "adamantine-ore", from: 71, die: 19 },
-        { find: "necronium-ore", from: 81, die: 21 },
+        { find: "stone", from: 1, percent: 100 },
+        { find: "coal", from: 5, percent: 40 },
+        { find: "copper-ore", from: 11, percent: 25 },
+        { find: "sand", from: 15, percent: 20 },
+        { find: "iron-ore", from: 21, percent: 22 },
+        { find: "gold-ore", from: 31, percent: 20 },
+        { find: "uncut-diamond", from: 41, percent: 18 },
+        { find: "darksteel-ore", from: 51, percent: 16 },
+        { find: "mythreal-ore", from: 61, percent: 14 },
+        { find: "adamantine-ore", from: 71, percent: 12 },
+        { find: "necronium-ore", from: 81, percent: 10 },
       ],
       foraging: [
-        { find: "oak-wood", from: 1, die: 1 },
-        { find: "honey", from: 11, die: 3 },
+        { find: "oak-wood", from: 1, percent: 100 },
+        { find: "honey", from: 11, percent: 35 },
       ],
     },
   },
@@ -146,8 +146,8 @@ export const balance = {
         "starfall-dragonfish": 5000, "blossomtide-leviathan": 5000, "sunfire-phoenixfish": 5000, "everember-wyrmfish": 5000, "aurora-ray": 5000,
       },
       // Raw things only: nobody buys cut jewels for now (the user, 2026-12-22), or Sand. The ores and Diamonds are the
-      // user's, from Claude's suggestions (2026-12-23).
-      rocky: { stone: 2, coal: 5, "copper-ore": 8, "iron-ore": 10, "gold-ore": 25, "uncut-diamond": 50, "darksteel-ore": 75, "mythreal-ore": 100, "adamantine-ore": 150, "necronium-ore": 200, "uncut-bloomstone": 50, "uncut-sunburst-ruby": 50, "uncut-amberleaf": 50, "uncut-frost-sapphire": 50 },
+      // user's, from Claude's suggestions (2026-12-23); halved from Diamond on when they got commoner (2026-12-24).
+      rocky: { stone: 2, coal: 5, "copper-ore": 8, "iron-ore": 10, "gold-ore": 25, "uncut-diamond": 25, "darksteel-ore": 38, "mythreal-ore": 50, "adamantine-ore": 75, "necronium-ore": 100, "uncut-bloomstone": 50, "uncut-sunburst-ruby": 50, "uncut-amberleaf": 50, "uncut-frost-sapphire": 50 },
       // 80 each, to make up for watering's energy: the user's, from Claude's suggestion (2026-12-24).
       petunia: { strawberry: 80, peach: 80, pumpkin: 80, "coffee-beans": 80, thistle: 80 },
       walter: { "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { swingRefusal, tunnelOf } from "../../src/game/mining";
-import { findDice } from "../../src/shared/chance";
+import { findsAt } from "../../src/shared/chance";
 import { ITEMS } from "../../src/shared/items";
 import { TUNNEL, TUNNELS } from "../../src/shared/tunnels";
 import { bestTool } from "../../src/shared/tools";
@@ -22,7 +22,7 @@ describe("GATHER-11: the mine gives raw things only", () => {
   it("ores and Uncut Diamonds; each uncut jewel is named after its cut one", () => {
     expect(TUNNELS.map((t) => t.uncut)).toEqual(["uncut-bloomstone", "uncut-sunburst-ruby", "uncut-amberleaf", "uncut-frost-sapphire"]);
     for (const t of TUNNELS) expect(ITEMS.find((i) => i.id === t.uncut)!.name).toBe(`Uncut ${ITEMS.find((i) => i.id === t.jewel)!.name}`);
-    for (const { itemId } of findDice("mining", { world: 9, stage: 9 })) expect(itemId).toMatch(/^(stone|coal|sand|.*-ore|uncut-diamond)$/);
+    for (const { itemId } of findsAt("mining", { world: 9, stage: 9 })) expect(itemId).toMatch(/^(stone|coal|sand|.*-ore|uncut-diamond)$/);
   });
 });
 

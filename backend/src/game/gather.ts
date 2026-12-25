@@ -1,4 +1,4 @@
-import { findDice } from "../shared/chance";
+import { findsAt } from "../shared/chance";
 import type { InventoryItem } from "../shared/items";
 import type { Tool } from "../shared/tools";
 import type { DiceSkill, RealMonth, StageAt } from "../shared/types";
@@ -25,13 +25,13 @@ export interface Go {
 
 /**
  * The d100, and everything it finds: nothing on a miss; on a hit 1 of the main item, and 1
- * of each other open die that rolls high enough (GATHER-9). A die of 1 always hits, so it isn't rolled.
+ * of each other open find whose own d100 rolls high enough (GATHER-9). One at 100% always comes, so it isn't rolled.
  */
 export function rollGo(randomInt: RandomInt, { gather, at, harder, month, level, tool }: Go): { d100: number; finds: InventoryItem[] } {
   const d100 = rollD100(randomInt);
   if (d100 < findFrom(gather, month, level, tool.bonus - harder)) return { d100, finds: [] };
-  const finds = findDice(gather, at)
-    .filter((d) => d.open && (d.sides === 1 || randomInt(d.sides) + 1 === d.sides))
+  const finds = findsAt(gather, at)
+    .filter((d) => d.open && (d.percent === 100 || rollD100(randomInt) > 100 - d.percent))
     .map((d) => ({ itemId: d.itemId, quantity: 1 }));
   return { d100, finds };
 }
