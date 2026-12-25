@@ -330,6 +330,15 @@ describe("GUILD-9: the chest", () => {
     expect(await chest(id)).toEqual({});
   });
 
+  it("SKILL-18: a used Unbreaking tool moves by the uses it shows, and keeps the part of one it has", async () => {
+    const p = await player({ "iron-axe": 1 });
+    const { id } = await guildOf(p);
+    await env.DB.prepare("insert into tools (id, farm_id, item_id, uses_left, rune) values ('tough', ?, 'iron-axe', 6.25, 'unbreaking-1')").bind(p.farmId).run();
+    const put = await json(await post(p, "/chest", { guildId: id, move: "put", itemId: "iron-axe", quantity: 1, usesLeft: 9, rune: "unbreaking-1" }));
+    expect(put.guild.chestTools).toMatchObject([{ id: "tough", usesLeft: 9, rune: "unbreaking-1" }]);
+    expect(await env.DB.prepare("select uses_left from guild_chest_tools where id = 'tough'").first()).toEqual({ uses_left: 6.25 });
+  });
+
   it("more than have those uses left, or nonsense: refused, nothing moves", async () => {
     const p = await player({ "stone-axe": 3 });
     const { id } = await guildOf(p);

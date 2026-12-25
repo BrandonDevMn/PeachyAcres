@@ -38,7 +38,10 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
   Pickaxe or Axe (GATHER-8), an Attack (COMBAT-12), an animal milked or gathered from (ANIMAL-8) and a dog sent (DOG-4). A Watering
   can has its own, `balance.skills.waterEnergy`, a tenth of the others (FARM-11). Armor costs none.
   *Why:* the user wants every tool alike, with neighboring tiers sharing a cost, but watering every crop took a whole day's energy (2026-12-24).
-- **SKILL-17** An enchanted tool (MAGIC-3) takes less energy than its tier says (MAGIC-4), in every rule that uses it.
+- **SKILL-17** An enchanted tool (MAGIC-3) has its rune's numbers in every rule that uses them: energy, chance, chance to hit, and wear (MAGIC-4).
+- **SKILL-18** With Unbreaking a use takes less than 1 from the tool (MAGIC-4). Players only ever see whole uses left, counted at what a use takes on
+  that tool and rounded up. The last use may take less than the others.
+  *How it's stored:* `uses_left` is in a plain tool's uses and can be 249.25: quarters are exact in SQLite.
 - **SKILL-11** Each tool has its own durability, starting at `balance.skills.toolDurability` for its
   tier, times `balance.skills.wateringCanLasts` for a Watering can. Every try the server accepts takes 1 from the tool in use, whether or not it works: a cast,
   swing or forage, each crop planted, watered or harvested, each animal milked

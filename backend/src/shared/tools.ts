@@ -26,6 +26,8 @@ export interface Tool {
   energyPerGo: number;
   /** SKILL-11: uses in a new one. */
   durability: number;
+  /** SKILL-18: how much one use takes from it: 1, or less with Unbreaking. */
+  wear: number;
   /** Sword: points added to the chance to hit, and what's added to its damage die (COMBAT-13, COMBAT-14). */
   attackBonus: number;
   damageBonus: number;
@@ -44,6 +46,7 @@ const toolOf = (kind: ToolKind, tier: ToolTier): Tool => ({
   bonus: kind === "sword" || kind === "armor" ? 0 : balance.skills.toolBonus + TOOL_TIERS.indexOf(tier) * bonusPerTier(kind),
   energyPerGo: kind === "armor" ? 0 : (kind === "watering-can" ? balance.skills.waterEnergy : balance.skills.toolEnergy)[tier],
   durability: balance.skills.toolDurability[tier] * (kind === "watering-can" ? balance.skills.wateringCanLasts : 1),
+  wear: 1,
   attackBonus: kind === "sword" ? balance.combat.attackBonus[tier] : 0,
   damageBonus: kind === "sword" ? balance.combat.damageBonus[tier] : 0,
   armor: kind === "armor" ? balance.combat.armor[tier] : 0,
@@ -73,7 +76,10 @@ export const TOOL_WORD: Record<ToolKind, string> = {
 };
 export const pickOne = (kind: ToolKind): string => `Pick ${TOOL_WORD[kind]} to use.`;
 
-/** A worn tool as it is stored: its own id and uses left. New ones have no row of their own. */
+/** SKILL-18: what one use takes. A quarter, a half and three quarters are exact in SQLite and here, so nothing is lost by rounding. */
+export const wearOf = (rune?: RuneId | null): number => (rune ? (100 - balance.magic.runes[rune].wearOff) / 100 : 1);
+
+/** A worn tool as it is stored: its own id and uses left, in a plain tool's uses (SKILL-18). New ones have no row of their own. */
 export interface WornTool {
   id: string;
   itemId: string;
@@ -82,7 +88,7 @@ export interface WornTool {
   rune?: RuneId | null;
 }
 
-/** A tool the player owns, or `count` new ones of the same tier (then id is null). */
+/** A tool the player owns, its uses left counted with its enchantment (SKILL-18), or `count` new ones of the same tier (then id is null). */
 export interface OwnedTool {
   itemId: ItemId;
   id: string | null;
@@ -111,7 +117,7 @@ export function ownedTools(items: readonly { itemId: string; quantity: number }[
           .filter((w) => w.itemId === tool.itemId)
           .sort((a, b) => a.usesLeft - b.usesLeft)
           .slice(0, quantity)
-          .map((w) => ({ itemId: tool.itemId, id: w.id as string | null, usesLeft: w.usesLeft, count: 1, inUse: false, ...(w.rune ? { rune: w.rune } : {}) }));
+          .map((w) => ({ itemId: tool.itemId, id: w.id as string | null, usesLeft: Math.ceil(w.usesLeft / wearOf(w.rune)), count: 1, inUse: false, ...(w.rune ? { rune: w.rune } : {}) }));
         const fresh = quantity - own.length;
         return fresh > 0 ? [...own, { itemId: tool.itemId, id: null, usesLeft: tool.durability, count: fresh, inUse: false }] : own;
       });

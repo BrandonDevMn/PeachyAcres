@@ -1,5 +1,5 @@
 import { type InventoryItem, itemName } from "@shared/items";
-import type { RuneId } from "@shared/magic";
+import { type RuneId, runeKind } from "@shared/magic";
 import type { OwnedTool } from "@shared/tools";
 import { runeName } from "./itemInfo";
 
@@ -11,6 +11,9 @@ export type Thing = InventoryItem & { rune?: RuneId | null };
 
 /** "Iron Axe, Efficiency 1"; a plain one is just "Iron Axe". */
 export const nameOf = ({ itemId, rune }: { itemId: string; rune?: RuneId | null }): string => (rune ? `${itemName(itemId as InventoryItem["itemId"])}, ${runeName(rune)}` : itemName(itemId as InventoryItem["itemId"]));
+
+/** MAGICUI-5: the class that makes a tool's picture glow in its rune's color (index.css). */
+export const glowOf = (rune?: RuneId | null): string => (rune ? `enchanted glow-${runeKind(rune)}` : "");
 
 /** One for each thing shown. */
 export const thingKey = (t: Thing): string => `${t.itemId}${t.rune ? `+${t.rune}` : ""}`;

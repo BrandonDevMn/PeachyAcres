@@ -5,7 +5,7 @@ import { type ReactNode, useState } from "react";
 import { itemIcon, personIcon } from "../icons";
 import { type Category, CATEGORY_NAME, buyerOf, categoryOf } from "../itemInfo";
 import { type Look, SORTS, SORT_NAME, type Sort, TOOLS_FROM, type View, categoriesIn, lineOf, matches, priceOf, saveLook, savedLook, sorted } from "../inventory";
-import { type Thing, nameOf, takenApart, thingKey } from "../enchanted";
+import { type Thing, glowOf, nameOf, takenApart, thingKey } from "../enchanted";
 import { SHOPKEEPERS, SHOP_IDS, type ShopId, firstName } from "../shopkeepers";
 import ItemPicture from "./ItemPicture";
 
@@ -191,7 +191,7 @@ export default function Inventory({ label, items: stacks, counts = true, view: o
           {shown.map((item) => (
             <li key={thingKey(item)}>
               <button {...attrs(item, words?.(item) ?? {})} className={`relative block min-h-11 min-w-11 w-full rounded-xl bg-peach-100 disabled:opacity-50 ${ring(item)}`}>
-                <img src={itemIcon(item.itemId)} alt="" width={64} height={64} className={`block aspect-square w-full p-0.5 ${item.rune ? "enchanted" : ""}`} />
+                <img src={itemIcon(item.itemId)} alt="" width={64} height={64} className={`block aspect-square w-full p-0.5 ${glowOf(item.rune)}`} />
                 {counts && (
                   <span className="absolute bottom-0.5 right-0.5 min-w-5 rounded-md bg-peach-600 px-1 text-center text-xs font-bold leading-5 tabular-nums text-white">{item.quantity.toLocaleString("en-US")}</span>
                 )}
@@ -206,7 +206,7 @@ export default function Inventory({ label, items: stacks, counts = true, view: o
             return (
               <li key={thingKey(item)} className="shrink-0">
                 <button {...attrs(item, w)} className={`flex min-h-14 min-w-11 w-full items-center gap-3 rounded-2xl bg-card p-2 text-left shadow-sm active:bg-peach-100 ${ring(item) || "ring-1 ring-bark/10"}`}>
-                  <ItemPicture id={item.itemId} size={48} glows={!!item.rune} className={`h-12 w-12 shrink-0 rounded-xl bg-peach-100 ${w.why ? "opacity-50" : ""}`} />
+                  <ItemPicture id={item.itemId} size={48} glows={item.rune} className={`h-12 w-12 shrink-0 rounded-xl bg-peach-100 ${w.why ? "opacity-50" : ""}`} />
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold leading-tight">
                       {w.name ?? nameOf(item)}

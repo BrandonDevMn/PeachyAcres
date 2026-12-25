@@ -7,7 +7,7 @@ import { useState } from "react";
 import { enchantTool, getInventory } from "../api";
 import { withEnergy } from "../energy";
 import { itemIcon } from "../icons";
-import { runeLine, runeName } from "../itemInfo";
+import { runeLine, runeName, runeOn } from "../itemInfo";
 import { useMyTools } from "../myTools";
 import Equation from "./Equation";
 import Sheet, { sheetBody, sheetList } from "./Sheet";
@@ -38,8 +38,8 @@ export default function MagicTableScreen(props: Props) {
 
 /** The tools a rune can go on: the right kind, and with no enchantment yet (MAGIC-3). */
 const canTake = (rune: RuneId, tools: readonly OwnedTool[] | null) => (tools ?? []).filter((t) => runeFits(rune, t.itemId) && !t.rune);
-/** "an Iron Axe" */
-const kindsFor = (rune: RuneId) => balance.magic.runes[rune].tools.map((id) => `${/^[AEIOU]/.test(itemName(id as ItemId)) ? "an" : "a"} ${itemName(id as ItemId)}`).join(" or ");
+/** "an Efficiency 1 Rune", "a Luck 1 Rune". */
+const withA = (name: string) => `${/^[AEIOU]/.test(name) ? "an" : "a"} ${name}`;
 
 function Enchanting({ at: { items, energy, fresh }, ...props }: Props & { at: AtTable }) {
   const tools = useMyTools(items);
@@ -53,10 +53,12 @@ function Enchanting({ at: { items, energy, fresh }, ...props }: Props & { at: At
       </h2>
       <ul aria-label="Enchanting" className="flex flex-col gap-2">
         {RUNES.map((rune) => {
-          const count = canTake(rune, tools).reduce((sum, t) => sum + t.count, 0);
+          const could = canTake(rune, tools);
+          const count = could.reduce((sum, t) => sum + t.count, 0);
           // MAGIC-6: shown with no rune too, saying it needs one.
-          const why = !have(rune) ? `an ${itemName(rune)}` : !count ? `${kindsFor(rune)} with no enchantment` : energy < ENERGY ? `${ENERGY} energy` : null;
-          const on = balance.magic.runes[rune].tools[0] as ItemId;
+          const why = !have(rune) ? withA(itemName(rune)) : !count ? "a tool with no enchantment" : energy < ENERGY ? `${ENERGY} energy` : null;
+          // One in use stands for them all in the equation; an axe when there's nothing to put it on.
+          const on: ItemId = (could.find((t) => t.inUse) ?? could[0])?.itemId ?? "axe";
           return (
             <li key={rune}>
               <button type="button" disabled={!fresh || !have(rune) || !count} onClick={withEnergy(energy, ENERGY, () => setOpen(rune))} className={`flex w-full flex-col gap-1 rounded-lg border-4 bg-card px-2 py-2 text-left shadow-sm ${why ? "border-peach-100" : "border-orchard"}`}>
@@ -114,7 +116,7 @@ function EnchantSheet({ rune, tools, energy, onStats, onItems, onOffline, onToas
           {picked && (
             <>
               <p className="shrink-0 text-sm text-bark/80">
-                {runeLine(rune)}. The rune stays on it: when it breaks, the rune is gone too.
+                {runeOn(rune, picked.itemId)}. The rune stays on it: when it breaks, the rune is gone too.
               </p>
               <button type="button" disabled={busy} onClick={withEnergy(energy, ENERGY, () => enchant(picked, close))} className={`${primary} shrink-0`}>
                 Enchant · {ENERGY} energy

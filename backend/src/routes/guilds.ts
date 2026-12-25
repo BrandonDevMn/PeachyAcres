@@ -1,5 +1,5 @@
 import { hadStatement } from "./fish";
-import { runeOf } from "../shared/magic";
+import { RUNES, runeOf } from "../shared/magic";
 import { isFish } from "../shared/fish";
 import { peachies } from "../shared/money";
 import type { Context } from "hono";
@@ -12,7 +12,7 @@ import { SKILL_IDS, skillView } from "../game/skills";
 import { apiError } from "../http/errors";
 import { balance } from "../shared/balance";
 import { NAME_PROBLEM_TEXT, cleanName, nameProblem } from "../shared/names";
-import { TOOL_KINDS, type OwnedTool, type WornTool, ownedTools, toolInfo } from "../shared/tools";
+import { TOOL_KINDS, type OwnedTool, type WornTool, ownedTools, toolInfo, wearOf } from "../shared/tools";
 import { pickIfFirst, toolsAfter, toolsNow } from "./tools";
 import type { GuildAndBagResponse, GuildProfile, GuildView, GuildsResponse } from "../shared/types";
 import { skillXps } from "./skills";
@@ -120,6 +120,9 @@ export function leaveStatements(DB: D1Database, farmId: string, guildId: string 
 
 const notEnough = (put: boolean) => (put ? "You don't have that many." : "The chest doesn't have that many.");
 
+/** SKILL-18, in SQL: a stored tool's uses left with its enchantment, before rounding up. */
+const USES = `uses_left / case rune ${RUNES.map((r) => `when '${r}' then ${wearOf(r)}`).join(" ")} else 1.0 end`;
+
 /** Tools on the move: these used ones, by id, and so many new ones, which have no row of their own. */
 interface Which {
   ids: string[];
@@ -172,7 +175,7 @@ async function moveTools(c: Context<AuthEnv>, guildId: string, itemId: string, n
     step(
       `update characters set plots_mark = ?6 where farm_id = ?1
           and exists (select 1 from guild_members where guild_id = ?2 and farm_id = ?1)
-          and (select count(*) from ${from.rows} where ${theirs} and uses_left = ${usesLeft} and ${listed}) = ${ids.length}
+          and (select count(*) from ${from.rows} where ${theirs} and ${USES} > ${usesLeft - 1} and ${USES} <= ${usesLeft} and ${listed}) = ${ids.length}
           and coalesce((select quantity from ${from.stack} where ${theirs}), 0) - (select count(*) from ${from.rows} where ${theirs}) >= ${fresh}
           and exists (select 1 from ${from.stack} where ${theirs} and quantity >= ?4)`,
     ),

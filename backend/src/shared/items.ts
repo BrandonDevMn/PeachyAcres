@@ -264,6 +264,14 @@ export const ITEMS = [
   { id: "health-potion", name: "Health Potion" },
   { id: "firebolt-scroll", name: "Firebolt Scroll" },
   { id: "efficiency-1", name: "Efficiency 1 Rune" },
+  { id: "efficiency-2", name: "Efficiency 2 Rune" },
+  { id: "efficiency-3", name: "Efficiency 3 Rune" },
+  { id: "luck-1", name: "Luck 1 Rune" },
+  { id: "luck-2", name: "Luck 2 Rune" },
+  { id: "luck-3", name: "Luck 3 Rune" },
+  { id: "unbreaking-1", name: "Unbreaking 1 Rune" },
+  { id: "unbreaking-2", name: "Unbreaking 2 Rune" },
+  { id: "unbreaking-3", name: "Unbreaking 3 Rune" },
 ] as const;
 
 export type ItemId = (typeof ITEMS)[number]["id"];

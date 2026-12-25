@@ -18,7 +18,7 @@ import { WOODLAND } from "@shared/woodlands";
 import { BOSSES } from "@shared/bosses";
 import { heartsText } from "../components/Hearts";
 import { fieldIcon, gameIcon, itemIcon, menuIcon, personIcon, skillPicture } from "../icons";
-import { gainText, months, runeLine } from "../itemInfo";
+import { gainText, months, runeLine, runeName } from "../itemInfo";
 import { RARITY_NAME, oddsText, withA } from "../rarity";
 import { TOOL_SHOP, fishOf, oneFish, oneIn } from "./items";
 import { BUILDINGS, RECIPES } from "./recipes";
@@ -36,8 +36,6 @@ const MONTHS: readonly Month[] = ["sprong", "soomer", "fumble", "winturr"];
 const energyOf = (tier: keyof typeof B.skills.toolEnergy) => B.skills.toolEnergy[tier];
 const plusOf = (itemId: ItemId) => toolInfo(itemId)!.bonus;
 const FIREBOLT = spellInfo("firebolt-scroll")!;
-/** The only rune there is (MAGIC-4). */
-const RUNE = RUNES[0]!;
 /** SKILL-4, SKILL-10: level 1 with a Wooden tool. */
 const START = chanceOf(1, B.skills.toolBonus);
 
@@ -791,12 +789,14 @@ export const GUIDES: readonly WikiPage[] = [
     {
       title: "Enchanting",
       lines: [
-        "A rune goes on one tool you own, new or used, and stays on it. The tool keeps the uses it had. Each tool holds one enchantment, and an enchanted tool glows blue and has the rune in its name.",
-        `[[item:${RUNE}]] makes a tool take ${B.magic.runes[RUNE].energyOff}% less energy, rounded down. For now it only goes on an [[item:iron-axe]]. ${runeLine(RUNE)}.`,
+        "A rune goes on one tool you own, new or used, and stays on it. The tool keeps the uses it had. Each tool holds one enchantment, and an enchanted tool glows in its rune's color and has the rune in its name.",
+        "Any rune goes on any tool, of any tier, except that armor only takes Unbreaking: it costs no energy and has no chance to raise.",
+        `Efficiency rounds the energy down, but a use always costs at least ${B.magic.leastEnergy}. Luck counts toward the same most as any other bonus. Unbreaking makes the uses a tool has left go further, even on a used one.`,
         "When the tool breaks, the rune is gone with it.",
         "Runes can't be found for now.",
         "An enchanted tool can go in a [[how:guilds|guild's chest]], and keeps its enchantment.",
       ],
+      table: { head: ["Rune", "What it does"], rows: RUNES.map((r) => [`[[item:${r}|${runeName(r)}]]`, runeLine(r)]) },
     },
   ]),
 

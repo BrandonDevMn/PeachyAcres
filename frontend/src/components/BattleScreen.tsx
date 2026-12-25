@@ -135,7 +135,7 @@ export default function BattleScreen({
   const sword = inUse("sword", tools);
   const cost = (sword && ownInfo(sword).energyPerGo) || 0;
   // COMBAT-13: what Attack's chance is now, as the server will work it out.
-  const chance = sword && combat !== undefined ? hitChance(combat, toolInfo(sword.itemId)!.attackBonus, monsterStats(battle.enemy, battle.level ?? 1).defense) : null;
+  const chance = sword && combat !== undefined ? hitChance(combat, ownInfo(sword).attackBonus, monsterStats(battle.enemy, battle.level ?? 1).defense) : null;
   // COMBAT-12: a plain reason here, not DS-20's pop-up: its food and its bed don't work in a battle.
   const tired = !!sword && !!player.stats && player.stats.energy.current < cost;
   const cantAttack = hasSword === false || (hasSword === true && !sword) || tired;

@@ -66,16 +66,18 @@ export async function needTool(c: Context<AuthEnv>, farmId: string, kind: ToolKi
   return held === "none_picked" ? apiError(c, 409, "no_tool_picked", pickOne(kind)) : held;
 }
 
+/** SKILL-18: `n` uses are there while more is left than all but the last take: the last may take what remains. */
+const enough = (held: HeldTool, n: number): string => `> ${(n - 1) * held.wear}`;
 /** SQL: this tool still has this many uses. Put it in the condition the whole action hangs on. */
-export const hasUses = (held: HeldTool, n = 1): string => `(select uses_left from tools where id = '${held.id}') >= ${n}`;
+export const hasUses = (held: HeldTool, n = 1): string => `(select uses_left from tools where id = '${held.id}') ${enough(held, n)}`;
 
 /** SKILL-11: takes `n` uses, only if `when` holds (?1 is the farm, ?2 onwards are `binds`). `mark` can be checked by later statements. */
 export const wear = (c: Context<AuthEnv>, farmId: string, held: HeldTool, n: number, when: string, ...binds: unknown[]) =>
-  c.env.DB.prepare(`update tools set uses_left = uses_left - ${n} where id = '${held.id}' and farm_id = ?1 and uses_left >= ${n} and ${when}`).bind(farmId, ...binds);
+  c.env.DB.prepare(`update tools set uses_left = max(0, uses_left - ${n * held.wear}) where id = '${held.id}' and farm_id = ?1 and uses_left ${enough(held, n)} and ${when}`).bind(farmId, ...binds);
 
 /** The same, first in a batch: it leaves this request's mark, which the rest of the batch checks (`worn`). */
 export const wearFirst = (c: Context<AuthEnv>, farmId: string, held: HeldTool, mark: string, when: string, ...binds: unknown[]) =>
-  c.env.DB.prepare(`update tools set uses_left = uses_left - 1, wear_mark = ?2 where id = '${held.id}' and farm_id = ?1 and uses_left >= 1 and ${when}`).bind(farmId, mark, ...binds);
+  c.env.DB.prepare(`update tools set uses_left = max(0, uses_left - ${held.wear}), wear_mark = ?2 where id = '${held.id}' and farm_id = ?1 and uses_left > 0 and ${when}`).bind(farmId, mark, ...binds);
 export const worn = (held: HeldTool, markParam: string): string => `exists (select 1 from tools where id = '${held.id}' and wear_mark = ${markParam})`;
 
 /** SKILL-12: last in the batch. With no uses left the tool leaves the Bag, and nothing is in use. */

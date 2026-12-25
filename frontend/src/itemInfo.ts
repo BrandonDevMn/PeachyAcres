@@ -9,7 +9,7 @@ import { BOSSES } from "@shared/bosses";
 import { DUNGEON } from "@shared/delving";
 import { POND } from "@shared/ponds";
 import { balance } from "@shared/balance";
-import { type RuneId, type Spell, enchanted, runeOf, spellInfo } from "@shared/magic";
+import { type RuneId, type Spell, enchanted, runeKind, runeOf, spellInfo } from "@shared/magic";
 import { potionOf } from "@shared/alchemy";
 import { type Tool, toolInfo } from "@shared/tools";
 import { stageName } from "@shared/stages";
@@ -71,9 +71,24 @@ export const spellLine = (s: Spell): string => `${1 + s.damageBonus} to ${s.dama
 
 /** "Efficiency 1". */
 export const runeName = (rune: RuneId): string => itemName(rune).replace(/ Rune$/, "");
-/** MAGIC-4: "Iron Axe: 37 energy a use instead of 50". */
-export const runeLine = (rune: RuneId): string =>
-  balance.magic.runes[rune].tools.map((id) => `${itemName(id as ItemId)}: ${enchanted(id, rune)!.energyPerGo} energy a use instead of ${toolInfo(id)!.energyPerGo}`).join(", ");
+/** MAGIC-4: what a rune does on any tool: "25% less energy a use". */
+export const runeLine = (rune: RuneId): string => {
+  const { energyOff, luck, wearOff } = balance.magic.runes[rune];
+  const kind = runeKind(rune);
+  if (kind === "efficiency") return `${energyOff}% less energy a use`;
+  if (kind === "luck") return `+${luck}% chance, or to hit with a Sword`;
+  return `Lasts ${(100 / (100 - wearOff)).toLocaleString("en-US", { maximumFractionDigits: 1 })} times as long`;
+};
+/** What it does on this very tool: "37 energy a use instead of 50". */
+export function runeOn(rune: RuneId, itemId: string): string {
+  const plain = toolInfo(itemId)!;
+  const tool = enchanted(itemId, rune)!;
+  const n = (x: number) => x.toLocaleString("en-US");
+  const kind = runeKind(rune);
+  if (kind === "efficiency") return `${n(tool.energyPerGo)} energy a use instead of ${n(plain.energyPerGo)}`;
+  if (kind === "luck") return plain.kind === "sword" ? `+${tool.attackBonus}% to hit instead of +${plain.attackBonus}%` : `+${tool.bonus}% chance instead of +${plain.bonus}%`;
+  return `${n(tool.durability)} uses when new instead of ${n(plain.durability)}`;
+}
 
 /** What alchemy and magic use and make. */
 const isMagic = (id: BagItemId) => id === "glass-bottle" || id === "paper" || potionOf(id) !== null || spellInfo(id) !== null || runeOf(id) !== null;

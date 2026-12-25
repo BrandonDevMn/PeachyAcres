@@ -355,10 +355,23 @@ export const balance = {
     recipes: {
       "firebolt-scroll": { paper: 1, coal: 1 },
     },
-    /** MAGIC-4: each rune, how much less energy its tool costs in percent, and the tools it goes on. Nothing gives one yet (MAGIC-6). */
+    /**
+     * MAGIC-4: what each rune does. `energyOff`: percent less energy a use; `luck`: points on the tool's chance, or a Sword's to hit;
+     * `wearOff`: percent less wear a use. The user's (2026-12-25), who chose the energy and luck from Claude's suggestions.
+     */
     runes: {
-      "efficiency-1": { energyOff: 25, tools: ["iron-axe"] },
+      "efficiency-1": { energyOff: 25, luck: 0, wearOff: 0 },
+      "efficiency-2": { energyOff: 35, luck: 0, wearOff: 0 },
+      "efficiency-3": { energyOff: 50, luck: 0, wearOff: 0 },
+      "luck-1": { energyOff: 0, luck: 5, wearOff: 0 },
+      "luck-2": { energyOff: 0, luck: 10, wearOff: 0 },
+      "luck-3": { energyOff: 0, luck: 15, wearOff: 0 },
+      "unbreaking-1": { energyOff: 0, luck: 0, wearOff: 25 },
+      "unbreaking-2": { energyOff: 0, luck: 0, wearOff: 50 },
+      "unbreaking-3": { energyOff: 0, luck: 0, wearOff: 75 },
     },
+    /** MAGIC-4: the least a use of an enchanted tool costs. Claude's pick, approved by the user. */
+    leastEnergy: 1,
   },
   /** docs/design/aquarium.md. The user's (2026-12-23). */
   aquarium: {

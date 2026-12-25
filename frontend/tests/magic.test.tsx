@@ -1,4 +1,5 @@
 import { balance } from "@shared/balance";
+import { RUNES, runeFits } from "@shared/magic";
 import type { OwnedTool } from "@shared/tools";
 import type { StandView } from "@shared/types";
 import { render, screen, waitFor, within } from "@testing-library/react";
@@ -202,7 +203,7 @@ describe("MAGICUI-1, MAGICUI-2, MAGICUI-3: the Magic Table page", () => {
     render(<Page />);
     return { posts, ...spies };
   };
-  const enchanting = async () => within(await screen.findByRole("list", { name: "Enchanting" })).getByRole("button");
+  const enchanting = async (rune = "Efficiency 1") => within(await screen.findByRole("list", { name: "Enchanting" })).getByRole("button", { name: new RegExp(`^${rune}`) });
 
   it("with none, leads to Brewce", async () => {
     expect(FARM_BANNERS["magic-table"]).toBe("/farm/magic-table-banner.webp");
@@ -230,14 +231,18 @@ describe("MAGICUI-1, MAGICUI-2, MAGICUI-3: the Magic Table page", () => {
     const row = await enchanting();
     expect(row).toBeDisabled();
     expect(row).toHaveTextContent("Efficiency 1");
-    expect(row).toHaveTextContent("Iron Axe: 37 energy a use instead of 50");
+    expect(row).toHaveTextContent("25% less energy a use");
+    expect(within(screen.getByRole("list", { name: "Enchanting" })).getAllByRole("button")).toHaveLength(9);
+    expect(await enchanting("Luck 2")).toHaveTextContent("+10% chance, or to hit with a Sword");
+    expect(await enchanting("Luck 2")).toHaveTextContent("Needs a Luck 2 Rune");
+    expect(await enchanting("Unbreaking 3")).toHaveTextContent("Lasts 4 times as long");
     expect(row).toHaveTextContent("Needs an Efficiency 1 Rune");
   });
 
   it("a rune with no axe to put it on; an enchanted one doesn't count", async () => {
     page({ "efficiency-1": 1, "iron-axe": 1 }, { tools: [axe({ id: "done", rune: "efficiency-1" })] });
     const row = await enchanting();
-    expect(row).toHaveTextContent("Needs an Iron Axe with no enchantment");
+    expect(row).toHaveTextContent("Needs a tool with no enchantment");
     expect(row).toBeDisabled();
   });
 
@@ -249,7 +254,7 @@ describe("MAGICUI-1, MAGICUI-2, MAGICUI-3: the Magic Table page", () => {
     await userEvent.click(row);
     expect(screen.getByRole("dialog", { name: "Put Efficiency 1 on which?" })).toBeInTheDocument();
     await userEvent.click(within(screen.getByRole("list", { name: "Which one" })).getAllByRole("button")[0]!);
-    expect(screen.getByRole("dialog", { name: "Put Efficiency 1 on your Iron Axe?" })).toHaveTextContent("when it breaks, the rune is gone too");
+    expect(screen.getByRole("dialog", { name: "Put Efficiency 1 on your Iron Axe?" })).toHaveTextContent("37 energy a use instead of 50. The rune stays on it: when it breaks, the rune is gone too");
     await userEvent.click(screen.getByRole("button", { name: "Enchant · 100 energy" }));
     await waitFor(() => expect(posts).toEqual([["/magic-table/enchantments", { rune: "efficiency-1", itemId: "iron-axe", toolId: "old" }]]));
     await waitFor(() => expect(onToast).toHaveBeenCalledWith({ icon: "/icons/item-efficiency-1.png", text: "Your Iron Axe has Efficiency 1!" }));
@@ -330,5 +335,23 @@ describe("MAGICUI-5: an enchanted tool glows, and has its own name and numbers",
     await userEvent.click(within(screen.getByTestId("item-card")).getByRole("button", { name: "Use" }));
     await waitFor(() => expect(onToast).toHaveBeenCalledWith({ icon: "/icons/item-iron-axe.png", text: "Using your Iron Axe, Efficiency 1" }));
     expect(posts).toEqual([expect.objectContaining({ itemId: "iron-axe", toolId: "b" })]);
+  });
+
+  it("MAGIC-3: only Unbreaking can go on armor", async () => {
+    expect(RUNES.filter((r) => runeFits(r, "iron-armor"))).toEqual(["unbreaking-1", "unbreaking-2", "unbreaking-3"]);
+  });
+
+  it("each kind of rune glows in its own color and says what it does on that tool", () => {
+    const one = (itemId: OwnedTool["itemId"], rune: OwnedTool["rune"], usesLeft = 100): OwnedTool => ({ itemId, id: `${itemId}-${rune}`, usesLeft, count: 1, inUse: false, rune });
+    const tools = [one("iron-axe", "efficiency-3"), one("iron-axe", "luck-1"), one("iron-sword", "luck-2"), one("iron-armor", "unbreaking-3", 900)];
+    const { container } = render(<ToolRows named label="Which one" tools={tools} />);
+    const rows = within(container).getAllByRole("listitem");
+    expect(rows.map((r) => r.querySelector("img.enchanted")!.className.match(/glow-\w+/)![0])).toEqual(["glow-efficiency", "glow-luck", "glow-luck", "glow-unbreaking"]);
+    expect(rows.map((r) => r.textContent)).toEqual([
+      "Iron Axe, Efficiency 3100 of 250 uses left25 energy a use instead of 50",
+      "Iron Axe, Luck 1100 of 250 uses left+20% chance instead of +15%",
+      "Iron Sword, Luck 2100 of 250 uses left+25% to hit instead of +15%",
+      "Iron Armor, Unbreaking 3900 of 1,000 uses left1,000 uses when new instead of 250",
+    ]);
   });
 });

@@ -1,6 +1,6 @@
 import { balance } from "./balance";
 import type { ItemId } from "./items";
-import { type Tool, toolInfo } from "./tools";
+import { type Tool, toolInfo, wearOf } from "./tools";
 import type { EnemyId } from "./types";
 
 // Runes and spell scrolls, docs/design/magic.md. The numbers are balance.magic.
@@ -11,13 +11,30 @@ export type RuneId = keyof typeof balance.magic.runes;
 /** This, if it's a rune, or null. */
 export const runeOf = (id: unknown): RuneId | null => RUNES.find((r) => r === id) ?? null;
 
-/** MAGIC-4: whether this rune goes on this tool. */
-export const runeFits = (rune: RuneId, itemId: unknown): boolean => (balance.magic.runes[rune].tools as readonly unknown[]).includes(itemId);
+export type RuneKind = "efficiency" | "luck" | "unbreaking";
+/** "luck-2" is Luck. */
+export const runeKind = (rune: RuneId): RuneKind => rune.split("-")[0] as RuneKind;
 
-/** A tool with the enchantment on it, if any: Efficiency takes its share off the energy, rounded down (MAGIC-4). */
+/** MAGIC-3: a rune goes on any tool it does something for: armor takes no energy and has no chance, so only Unbreaking. */
+export const runeFits = (rune: RuneId, itemId: unknown): boolean => {
+  const tool = typeof itemId === "string" ? toolInfo(itemId) : null;
+  return !!tool && (tool.kind !== "armor" || runeKind(rune) === "unbreaking");
+};
+
+/** MAGIC-4: a tool with the enchantment on it, if any: less energy (rounded down, but never free), a better chance, or less wear. */
 export function enchanted(itemId: string, rune?: RuneId | null): Tool | null {
   const tool = toolInfo(itemId);
-  return tool && rune ? { ...tool, energyPerGo: Math.floor((tool.energyPerGo * (100 - balance.magic.runes[rune].energyOff)) / 100) } : tool;
+  if (!tool || !rune) return tool;
+  const { energyOff, luck } = balance.magic.runes[rune];
+  const wear = wearOf(rune);
+  return {
+    ...tool,
+    energyPerGo: tool.energyPerGo && Math.max(balance.magic.leastEnergy, Math.floor((tool.energyPerGo * (100 - energyOff)) / 100)),
+    bonus: tool.kind === "sword" || tool.kind === "armor" ? tool.bonus : tool.bonus + luck,
+    attackBonus: tool.kind === "sword" ? tool.attackBonus + luck : tool.attackBonus,
+    wear,
+    durability: Math.ceil(tool.durability / wear),
+  };
 }
 
 export type DamageType = "fire";

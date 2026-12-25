@@ -244,8 +244,11 @@ a:active {
 }
 .find-glow { animation: find-glow 0.6s ease-out 1; }
 
-/* MAGICUI-5: an enchanted tool: a soft, steady glow in the rune's blue, around its own shape. */
-.enchanted { filter: drop-shadow(0 0 2px #38bdf8) drop-shadow(0 0 5px #38bdf8); }
+/* MAGICUI-5: an enchanted tool: a soft, steady glow in its rune's color, around its own shape. */
+.enchanted { filter: drop-shadow(0 0 2px var(--rune)) drop-shadow(0 0 5px var(--rune)); }
+.glow-efficiency { --rune: #38bdf8; }
+.glow-luck { --rune: #4ade1a; }
+.glow-unbreaking { --rune: #ffb800; }
 
 /* FISHUI-2, FISHUI-3: a catch's card: it pops up, glows in its rarity's color (--rarity, --glow), and turns over. */
 @keyframes catch-pop {

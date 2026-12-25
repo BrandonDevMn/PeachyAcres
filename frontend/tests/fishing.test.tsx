@@ -284,7 +284,7 @@ describe("ITEM-1: the trout in the inventory", () => {
       "egg",
       "scrambled-eggs", "cooked-fish", "coffee",
       "honey", "mayonnaise", "cheese", "yogurt", // docs/design/creameries.md
-      "health-potion", "firebolt-scroll", "efficiency-1", // docs/design/alchemy.md and magic.md
+      "health-potion", "firebolt-scroll", "efficiency-1", "efficiency-2", "efficiency-3", "luck-1", "luck-2", "luck-3", "unbreaking-1", "unbreaking-2", "unbreaking-3", // docs/design/alchemy.md and magic.md
     ]);
   });
 });

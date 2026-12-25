@@ -1,7 +1,8 @@
-import { type OwnedTool, toolInfo } from "@shared/tools";
+import type { OwnedTool } from "@shared/tools";
 import type { ReactNode } from "react";
 import { itemIcon } from "../icons";
 import { nameOf } from "../enchanted";
+import { runeOn } from "../itemInfo";
 import { ownInfo } from "../myTools";
 import ItemPicture from "./ItemPicture";
 
@@ -9,10 +10,10 @@ import ItemPicture from "./ItemPicture";
 // use (docs/ux/inventory.md INV-6, docs/ux/action-screens.md ACT-5).
 
 /** "142 of 200 uses left". */
-export const usesText = (t: OwnedTool): string => `${t.usesLeft.toLocaleString("en-US")} of ${toolInfo(t.itemId)!.durability.toLocaleString("en-US")} uses left`;
+export const usesText = (t: OwnedTool): string => `${t.usesLeft.toLocaleString("en-US")} of ${ownInfo(t).durability.toLocaleString("en-US")} uses left`;
 
 export function UsesBar({ tool }: { tool: OwnedTool }) {
-  const max = toolInfo(tool.itemId)!.durability;
+  const max = ownInfo(tool).durability;
   return (
     <span className="mt-1 block h-2 overflow-hidden rounded-full bg-peach-100" aria-hidden="true">
       <span className={`block h-full rounded-full ${tool.usesLeft * 5 <= max ? "bg-peach-600" : "bg-orchard"}`} style={{ width: `${(tool.usesLeft / max) * 100}%` }} />
@@ -26,7 +27,7 @@ export function RuneTag({ tool }: { tool: OwnedTool }) {
   return (
     <span className="mt-1 flex items-center gap-1 text-sm font-semibold text-bark/80">
       <img src={itemIcon(tool.rune)} alt="" width={20} height={20} className="h-5 w-5" />
-      {ownInfo(tool).energyPerGo} energy a use instead of {toolInfo(tool.itemId)!.energyPerGo}
+      {runeOn(tool.rune, tool.itemId)}
     </span>
   );
 }
@@ -48,7 +49,7 @@ export default function ToolRows({ label, tools, named = false, busy = false, on
         const times = t.count > 1 ? ` ×${t.count}` : "";
         const inside = (
           <>
-            {named && <ItemPicture id={t.itemId} size={48} glows={!!t.rune} className="h-12 w-12 shrink-0 rounded-xl bg-peach-100 p-1" />}
+            {named && <ItemPicture id={t.itemId} size={48} glows={t.rune} className="h-12 w-12 shrink-0 rounded-xl bg-peach-100 p-1" />}
             <span className="min-w-0 flex-1">
               {named && <span className="block font-semibold">{nameOf(t)}{times}</span>}
               <span className={`block text-sm ${named ? "text-bark/65" : "font-semibold"}`}>{usesText(t)}{named ? "" : times}</span>

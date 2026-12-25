@@ -129,7 +129,7 @@ export default function ItemCard({ item, count = true, inUse, yours, bag, onClos
       {(close) => (
         <div data-testid="item-card" className="flex min-h-0 flex-col gap-3">
           <div className="flex shrink-0 items-center gap-3 text-left">
-            <ItemPicture id={id} size={80} glows={!!item.rune} className="h-20 w-20 shrink-0 rounded-2xl bg-peach-100 p-1" />
+            <ItemPicture id={id} size={80} glows={item.rune} className="h-20 w-20 shrink-0 rounded-2xl bg-peach-100 p-1" />
             <div className="flex min-w-0 flex-col gap-1">
               <h2 id="item-card-title" className="font-rounded text-xl font-bold leading-tight">
                 {nameOf(item)}

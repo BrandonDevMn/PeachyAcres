@@ -153,6 +153,14 @@ describe("SKILL-14: farm-wide work takes 1 each and stops when the tool breaks",
     expect(body.plots.map((p: { thirsty: number }) => p.thirsty)).toEqual([4, 2]);
   });
 
+  it("SKILL-18: with Unbreaking 3 a can with 1 use's worth waters 4", async () => {
+    const { cookie, farmId } = await player({ "diamond-watering-can": 1 });
+    await used(farmId, "diamond-watering-can", 1, "watering-can");
+    await env.DB.prepare("update tools set rune = 'unbreaking-3' where farm_id = ?").bind(farmId).run();
+    await dry(farmId, [1, 2, 3, 4, 5, 6]);
+    expect(await json(await call(miss, "POST", "/api/v1/me/field/all", cookie, { action: "water" }))).toMatchObject({ slots: 4, broke: "diamond-watering-can", tools: [] });
+  });
+
   it("one plot's watering, and one slot's", async () => {
     const { cookie, farmId } = await player({ "diamond-watering-can": 1 });
     await used(farmId, "diamond-watering-can", 4, "watering-can");

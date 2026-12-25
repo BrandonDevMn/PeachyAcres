@@ -245,6 +245,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 
 ## Waiting on the user
 
+- **From change 183**: runes in three kinds and tiers. Screenshots of the Magic Table with its nine rows, and of a tool with Luck (green) and one with
+  Unbreaking (gold). Next: where runes come from ("nowhere yet"). Also the 8 new library lines (LIB-15).
 - **From change 182**: a screenshot of the Bag with an enchanted Iron Axe and a plain one: two squares, the enchanted one glowing blue, its card "Iron Axe, Efficiency 1" with 37 energy (MAGICUI-5).
   Two squares was Claude's call: the user asked for the new name and numbers.
 - **From change 181**: screenshots of Brewitched, of Alchemy with a stand empty, working and ready, of the Magic Table, of an enchanted Iron Axe on the foraging page, and of a Firebolt in a
