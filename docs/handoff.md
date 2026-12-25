@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-25 (after change 184). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-25 (after change 186). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -245,6 +245,10 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 
 ## Waiting on the user
 
+- **From change 186**: plants sprout after 3 waterings, may give a fruit each day they're watered, and die with their season; crops sell for 15,
+  Cheese for 55, Coffee gives 100 energy. Screenshots of Plots with sprouts, plants and one with its fruit, the planting pop-up with the days left, and
+  the first morning of a season. Ask how farming earns now. Optional art: the Coffee and Thistle field pictures don't match the others.
+- **From change 185**: a screenshot of a 4 player Life Counter table with a 6 and a 9 (MISC-32).
 - **From change 184**: 27 runes (Wisdom, Fortune and four elements are new), Combat XP for a hit taken in armor, and XP ten times bigger with watering
   at a tenth. Screenshots of the Bag with the new glows (is Earth's sandy tan strong enough?), of a skill's XP bar, and of a fight with an element
   Sword. Next: monsters' elements and weaknesses, what the seasons do with them, and where runes come from. Also 18 new library lines (LIB-15).

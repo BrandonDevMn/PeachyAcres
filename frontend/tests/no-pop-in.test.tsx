@@ -14,7 +14,7 @@ import { fakeKennels } from "./helpers/fakeKennels";
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
-const slots = Array.from({ length: 10 }, (_, i) => ({ slot: i + 1, crop: "strawberry", wateredDays: 10, wateredToday: false, ripe: true }));
+const slots = Array.from({ length: 10 }, (_, i) => ({ slot: i + 1, crop: "strawberry", wateredDays: 3, wateredToday: false, ripe: false, sprouted: true }));
 const cow = { id: "c1", name: "Stick", fed: true, milkedToday: false };
 const hen = { id: "h1", name: "Peep", fed: true, gatheredToday: false };
 const dog = { id: "d1", name: "Biscuit", coat: "blenheim" as const, wentToday: false, fed: false, trough: 0 as const };
@@ -26,7 +26,7 @@ const ANSWERS: Record<string, unknown> = {
   "/health": { ok: true, db: true },
   "/me/inventory": { items: [{ itemId: "milk-pail", quantity: 1 }, { itemId: "watering-can", quantity: 1 }] },
   "/me/battle": { battle: null },
-  "/me/plots": { plots: [{ plot: 1, ripe: 10, thirsty: 0, growing: 0, empty: 0 }], nextPrice: 250 },
+  "/me/plots": { plots: [{ plot: 1, ripe: 0, thirsty: 10, growing: 10, empty: 0 }], nextPrice: 250 },
   "/me/barns": { barns: [{ barn: 1, trough: 0, stalls: [cow, null, null, null] }] },
   "/me/coops": { coops: [{ coop: 1, trough: 0, nests: [hen, null, null, null] }] },
   "/me/dogs": fakeKennels([dog]),
@@ -61,7 +61,7 @@ async function started() {
 
 describe("SHELL-10, DS-15: farm pages open complete, before the server answers again", () => {
   it.each([
-    ["Plots", "Walking out to the fields…", /^Harvest all · 10 crops/],
+    ["Plots", "Walking out to the fields…", /^Water all · 10 crops/],
     ["Barns", "Opening the barn doors…", /^Milk all · 1 cows/],
     ["Coops", "Opening the coop door…", /^Gather all · 1 chickens/],
     ["Kennels", "Counting tails…", /^Send all · 1 dogs/],

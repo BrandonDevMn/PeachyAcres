@@ -26,7 +26,7 @@ describe("FARM-3: slots are stored numbered across plots", () => {
     expect(one[0]).toMatchObject({ slot: 1, crop: "strawberry", wateredDays: 3 });
     expect(one[1]).toMatchObject({ slot: 2, crop: null });
     expect(two[0]).toMatchObject({ slot: 1, crop: null });
-    expect(two[1]).toMatchObject({ slot: 2, crop: "strawberry", ripe: true });
+    expect(two[1]).toMatchObject({ slot: 2, crop: "strawberry", sprouted: true, mayBear: true });
     expect(two.map((s) => s.slot)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   });
 });
@@ -36,13 +36,13 @@ describe("FARM-4: owned plots and counts", () => {
     expect([isPlot(1, 1), isPlot(2, 3), isPlot(3, 2), isPlot(0, 2), isPlot(1.5, 2), isPlot("1", 2)]).toEqual([true, true, false, false, false, false]);
   });
 
-  it("ripe, thirsty, growing and empty", () => {
+  it("thirsty, growing and empty; ripe is always 0, for older pages (BE-7)", () => {
     const rows = [
-      { slot: 1, crop: "strawberry", plantedDay: 0, wateredDays: 10, lastWateredDay: 4 }, // ripe
+      { slot: 1, crop: "strawberry", plantedDay: 0, wateredDays: 10, lastWateredDay: 4 }, // sprouted, needs water
       { slot: 2, crop: "strawberry", plantedDay: 0, wateredDays: 3, lastWateredDay: 4 }, // growing, needs water
       { slot: 3, crop: "strawberry", plantedDay: 0, wateredDays: 3, lastWateredDay: 5 }, // growing, watered today
     ];
-    expect(plotCounts(fieldView(rows, 5))).toEqual({ ripe: 1, thirsty: 1, growing: 2, empty: 7 });
+    expect(plotCounts(fieldView(rows, 5))).toEqual({ ripe: 0, thirsty: 2, growing: 3, empty: 7 });
     expect(plotCounts(fieldView([], 5))).toEqual({ ripe: 0, thirsty: 0, growing: 0, empty: 10 });
   });
 });

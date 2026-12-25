@@ -39,12 +39,12 @@ const TOOL_FOR: Record<ToolKind, string> = {
   "fishing-pole": "Every cast at the pond uses it. [[how:fishing]] has the roll.",
   pickaxe: "Every swing in the mine uses it. [[how:mining]] has the roll.",
   axe: "Every go in the woods uses it. [[how:foraging]] has the roll.",
-  "watering-can": "You plant, water and harvest with it. See [[how:farming]] and [[how:harvest]].",
+  "watering-can": "You plant and water with it. See [[how:farming]] and [[how:harvest]].",
   sword: "You can't attack without one. [[how:fighting]] has every roll.",
   "milk-pail": "You need one to milk cows, gather eggs and send dogs out. See [[how:animals]] and [[how:dogs]].",
   armor: "It takes damage off every hit you take. [[how:fighting]] has the sums.",
 };
-export const bonusFor = (t: Tool): string => ({ "fishing-pole": "chance of a bite", pickaxe: "chance of a find", axe: "chance of a find", "watering-can": "chance of an abundant harvest", "milk-pail": "chance of milk, eggs and dog finds", sword: "chance to hit", armor: "" })[t.kind];
+export const bonusFor = (t: Tool): string => ({ "fishing-pole": "chance of a bite", pickaxe: "chance of a find", axe: "chance of a find", "watering-can": "chance of a fruit", "milk-pail": "chance of milk, eggs and dog finds", sword: "chance to hit", armor: "" })[t.kind];
 
 /** FISH-2, FISH-3: how often a catch is this one fish, in percent. */
 export const oneFish = (rarity: Rarity): number => B.fishing.rarityOdds[rarity] / fishBiting(rarity, "sprong").length;
@@ -88,7 +88,7 @@ function sources(id: ItemId): Line[] {
   if (boss) lines.push(`Dropped by [[monster:${boss.id}]] every time you win, on stage ${B.bosses[boss.id].stage} of the mine.`);
   if (DELVED[id]) lines.push({ beta: true, text: `Dropped by [[monster:${DELVED[id]}]] every time you win, in [[place:delving]].` }, { beta: false, text: "Can't be found for now." });
   const crop = CROPS.find((c) => c.id === id);
-  if (crop) lines.push(`Grown from [[item:${crop.seed}]], planted in ${months(crop)}. A harvest gives 1, or ${B.farming.abundantCrops} now and then: see [[how:harvest]].`);
+  if (crop) lines.push(`Grown from [[item:${crop.seed}]], planted in ${months(crop)}. A plant can give 1 a day: see [[how:harvest]].`);
   const seed = CROPS.find((c) => c.seed === id);
   if (seed) lines.push(`[[person:petunia]] sells them for ${peachies(B.shops.seedPrice)} each in ${months(seed)}.`);
   if (id === "feed") lines.push(`[[person:daisy]] sells it for ${peachies(B.shops.feedPrice)} each.`);

@@ -13,8 +13,8 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
   Combat. Everyone starts each at level 1 with 0 XP.
 - **SKILL-2** Every try the server accepts earns `balance.skills.xpPerTry` XP, whether or not it
   works: each cast, swing and forage; each animal milked or collected from; each dog sent; each Attack; and each hit taken in armor, for
-  Combat, though not a miss. Each crop watered earns `balance.skills.xpPerWatering` (Water all counts each crop; planting and
-  harvesting earn none). A Wisdom rune multiplies all of it (MAGIC-4). A refused
+  Combat, though not a miss. Each crop watered earns `balance.skills.xpPerWatering` (Water all counts each crop; planting
+  earns none). A Wisdom rune multiplies all of it (MAGIC-4). A refused
   try earns nothing. The XP is added in the same write as the action, so two taps at once count once each.
   *Why watering earns less:* it takes a tenth of the energy (SKILL-16), and Farming went up ten times as fast (the user, 2026-12-25).
 - **SKILL-19** XP from before XP grew counts ten times, Farming's too, so everyone keeps every level (the user's choice, 2026-12-25).
@@ -23,8 +23,8 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
   level.
 - **SKILL-4** A skill's success chance is `balance.skills.baseChance` + its level, in percent, never
   above `balance.skills.maxChance`. It is the d100 for: a find (fishing, mining, foraging); milk or
-  an egg from a fed animal (an unfed one never gives); an abundant
-  harvest (Farming, FARM).
+  an egg from a fed animal (an unfed one never gives); a plant's
+  fruit (Farming, FARM-8).
 - **SKILL-15** Combat has no chance of its own to show: each level is a point on your chance to hit, on your defense and on
   your roll for who goes first (COMBAT-13, COMBAT-15), and it counts toward the character level.
 - **SKILL-5** A blessed month adds its points on top of the skill's chance (TIME-8): March fishing
@@ -34,7 +34,7 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
   Any tool adds `balance.skills.toolBonus` points to its skill's chance (none for now), and each tier above
   Wooden adds `balance.skills.toolBonusPerTier` more (a Fishing pole `balance.skills.poleBonusPerTier`), on top
   of the level and any blessing, up to the same maximum. The one in use counts (SKILL-13):
-  Fishing pole, Pickaxe and Axe for finds; Watering can for abundant harvests; Milk pail for milk,
+  Fishing pole, Pickaxe and Axe for finds; Watering can for a plant's fruit; Milk pail for milk,
   eggs and dog finds. A Sword has none: it hits more often and harder (COMBAT-11) and takes less energy (COMBAT-12). Armor comes in the same
   ten tiers and is a tool in every rule here; it has none either, and blocks damage (COMBAT-16).
 - **SKILL-16** One use of a tool costs `balance.skills.toolEnergy` for its tier, the same for five of them: a go with a Fishing pole,
@@ -47,7 +47,7 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
   *How it's stored:* `uses_left` is in a plain tool's uses and can be 249.25: quarters are exact in SQLite.
 - **SKILL-11** Each tool has its own durability, starting at `balance.skills.toolDurability` for its
   tier, times `balance.skills.wateringCanLasts` for a Watering can. Every try the server accepts takes 1 from the tool in use, whether or not it works: a cast,
-  swing or forage, each crop planted, watered or harvested, each animal milked
+  swing or forage, each crop planted or watered, each animal milked
   or gathered from, each dog sent, and each Attack. A refused try takes nothing. It is saved
   in the same write as the action, so two at once never take a tool below 0.
 - **SKILL-12** At 0 the tool breaks and is gone, after its last use counts in full. A toast says "Your

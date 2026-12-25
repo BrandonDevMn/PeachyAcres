@@ -117,28 +117,27 @@ describe("ACT-5, ACT-10: Currently using, and Your tools", () => {
 });
 
 describe("SKILL-14, FARMUI-4: the labels count what the tool covers", () => {
-  const plots = { plots: [{ plot: 1, ripe: 6, thirsty: 4, growing: 4, empty: 0 }], nextPrice: 250 };
-  const slots = Array.from({ length: 10 }, (_, i) => ({ slot: i + 1, crop: "strawberry", wateredDays: i < 6 ? 10 : 2, wateredToday: false, ripe: i < 6 }));
+  const plots = { plots: [{ plot: 1, ripe: 0, thirsty: 10, growing: 10, empty: 0 }], nextPrice: 250 };
+  const slots = Array.from({ length: 10 }, (_, i) => ({ slot: i + 1, crop: "strawberry", wateredDays: 2, wateredToday: false, ripe: false }));
   const show = async (tools: OwnedTool[], energy = 1000) => {
     server(tools, { "/plots": () => plots, "/field": () => ({ slots, plot: 1 }) });
     render(<PlotsScreen gold={0} items={stacks(tools)} date={{ dayCount: 5, year: 1, month: "sprong", day: 6 }} energy={energy} onOffline={() => {}} />);
     await screen.findByRole("list", { name: "Field" });
   };
 
-  it("Plots: Water all and Harvest all, and the can's card", async () => {
+  it("Plots: Water all, and the can's card", async () => {
     await show([tool("diamond-watering-can", 3, { inUse: true })]);
-    expect(await card(/^Water all · 3 of 4 crops · 12 energy/)).toBeEnabled();
-    expect(await card(/^Harvest all · 3 of 6 crops · 12 energy/)).toBeEnabled();
+    expect(await card(/^Water all · 3 of 10 crops · 12 energy/)).toBeEnabled();
     expect(await card(/^Diamond Watering can3 of 3,500/)).toBeInTheDocument();
   });
 
   it("Plots: no energy, no can, or none picked", async () => {
     await show([tool("watering-can", 50, { inUse: true })], 0);
-    await asksForEnergy(await card(/^Harvest all · Need 6 more energy/), 6);
+    await asksForEnergy(await card(/^Water all · Need 6 more energy/), 6);
   });
   it.each([[[], "Need watering can"], [[tool("watering-can", 50)], "Pick a watering can"]] as const)("Plots with %o: %s", async (tools, why) => {
     await show([...tools]);
-    for (const name of ["Water all", "Harvest all"]) expect(await screen.findByRole("button", { name: `${name} · ${why}` })).toBeDisabled();
+    for (const name of ["Water all"]) expect(await screen.findByRole("button", { name: `${name} · ${why}` })).toBeDisabled();
   });
 
   const cow = (id: string) => ({ id, name: id, fed: true, milkedToday: false });

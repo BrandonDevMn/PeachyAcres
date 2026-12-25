@@ -107,6 +107,8 @@ export const fieldSlots = sqliteTable(
     lastWateredDay: integer("last_watered_day"),
     plantMark: text("plant_mark"),
     waterMark: text("water_mark"),
+    /** FARM-8: the day it last gave a fruit. */
+    fruitDay: integer("fruit_day"),
   },
   (t) => [primaryKey({ columns: [t.farmId, t.slot] })],
 );
@@ -126,6 +128,8 @@ export const plotSlots = sqliteTable(
     lastWateredDay: integer("last_watered_day"),
     plantMark: text("plant_mark"),
     waterMark: text("water_mark"),
+    /** FARM-8: the day it last gave a fruit. */
+    fruitDay: integer("fruit_day"),
   },
   (t) => [primaryKey({ columns: [t.farmId, t.slot] })],
 );

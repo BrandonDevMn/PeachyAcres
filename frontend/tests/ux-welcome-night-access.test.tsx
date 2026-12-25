@@ -86,11 +86,11 @@ describe("SLEEPUI-1: before you sleep", () => {
   it("the water line, and nothing about the season (FARM-9)", () => {
     expect(sleepNotes(null)).toEqual([]);
     expect(sleepNotes(countsOf([growing(1, { wateredToday: true })]))).toEqual([]);
-    expect(sleepNotes(countsOf([growing(1), growing(2), growing(3, { ripe: true })]))).toEqual(["2 crops still need water today."]);
+    expect(sleepNotes(countsOf([growing(1), growing(2), growing(3, { wateredToday: true })]))).toEqual(["2 crops still need water today."]);
     expect(sleepNotes(countsOf([growing(1)]))).toEqual([
       "1 crop still needs water today.",
     ]);
-    expect(sleepNotes(countsOf([growing(1, { ripe: true })]))).toEqual([]);
+    expect(sleepNotes(countsOf([growing(1, { wateredToday: true })]))).toEqual([]);
   });
 
   it("show on the sleep page", async () => {
@@ -168,20 +168,26 @@ describe("SLEEPUI-3: the morning", () => {
     const news = screen.getByTestId("new-season");
     expect(news).toHaveTextContent("A new season: Summer!");
     expect(news).not.toHaveTextContent("Open now"); // GATHER-1
-    expect(news).toHaveTextContent("You can plant Peaches, Coffee Beans and Thistles this season.");
+    expect(news).toHaveTextContent("You can plant Peaches this season.");
     expect(news).not.toHaveTextContent("A new year");
+    expect(news).not.toHaveTextContent("done for the year");
     expect(news.querySelector("img")?.getAttribute("src")).toBe("/icons/month-soomer.png");
+  });
+
+  it("FARM-9: says the old season's plants are done, when there were any", () => {
+    render(<Morning date={dateFromDayCount(30)} plantsDone="sprong" onStart={() => {}} />);
+    expect(screen.getByTestId("new-season")).toHaveTextContent("Your Spring plants are done for the year.");
   });
 
   it("Winter has no planting; Spring of a new year says so too", () => {
     const { unmount } = render(<Morning date={dateFromDayCount(90)} onStart={() => {}} />);
-    expect(screen.getByTestId("new-season")).toHaveTextContent("Nothing new can be planted this season. What's already growing keeps growing.");
+    expect(screen.getByTestId("new-season")).toHaveTextContent("Nothing grows this season. Your plots rest until Spring.");
     unmount();
     render(<Morning date={dateFromDayCount(120)} onStart={() => {}} />);
     const news = screen.getByTestId("new-season");
     expect(news).toHaveTextContent("A new year: Year 2!");
     expect(news).toHaveTextContent("A new season: Spring!");
-    expect(news).toHaveTextContent("You can plant Strawberries, Coffee Beans and Thistles this season.");
+    expect(news).toHaveTextContent("You can plant Strawberries and Thistles this season.");
   });
 });
 

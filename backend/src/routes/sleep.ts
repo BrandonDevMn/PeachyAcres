@@ -2,8 +2,8 @@ import { and, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
-import { characters, chickens, coopTroughs, cows, dogs, troughs } from "../db/schema";
-import { dateOf } from "../game/calendar";
+import { characters, chickens, coopTroughs, cows, dogs, fieldSlots, plotSlots, troughs } from "../db/schema";
+import { DAYS_PER_MONTH, dateOf } from "../game/calendar";
 import { KENNEL_SPOTS } from "../game/dogs";
 import { SLEEP_DAYS } from "../game/sleep";
 import { toStats } from "../game/stats";
@@ -25,7 +25,9 @@ export function sleepRoutes() {
     const farmId = c.get("farmId");
     // docs/design/animals.md: in the same batch, every cow in a barn with a full trough is fed for the new day,
     // and those troughs empty.
-    const [rows] = await db.batch([
+    // FARM-9: on a season's first morning every plant is gone; the day has already moved on by then.
+    const seasonTurned = sql`(select ${characters.dayCount} from ${characters} where ${characters.farmId} = ${farmId}) % ${sql.raw(String(DAYS_PER_MONTH))} = 0`;
+    const [rows, , , , , , , inPlot1, inOthers] = await db.batch([
       db
         .update(characters)
         .set({
@@ -53,10 +55,12 @@ export function sleepRoutes() {
         .set({ fedDay: sql`(select ${characters.dayCount} from ${characters} where ${characters.farmId} = ${farmId})` })
         .where(and(eq(dogs.farmId, farmId), sql`(${dogs.bed} - 1) / ${sql.raw(String(KENNEL_SPOTS))} in (select (d.bed - 1) / ${sql.raw(String(KENNEL_SPOTS))} from dogs d where d.farm_id = ${farmId} and d.trough_full = 1)`)),
       db.update(dogs).set({ troughFull: 0 }).where(eq(dogs.farmId, farmId)),
+      db.delete(fieldSlots).where(and(eq(fieldSlots.farmId, farmId), seasonTurned)).returning({ slot: fieldSlots.slot }),
+      db.delete(plotSlots).where(and(eq(plotSlots.farmId, farmId), seasonTurned)).returning({ slot: plotSlots.slot }),
     ]);
     const row = rows[0];
     if (!row) return apiError(c, 404, "not_found", "No character yet");
-    const body: SleepResponse = { stats: toStats(row, c.get("realMonth")), date: dateOf(row.dayCount) };
+    const body: SleepResponse = { stats: toStats(row, c.get("realMonth")), date: dateOf(row.dayCount), ...(inPlot1.length + inOthers.length > 0 ? { plantsDone: dateOf(row.dayCount - SLEEP_DAYS).month } : {}) };
     return c.json(body);
   });
 

@@ -48,7 +48,7 @@ time never matters for the farm, with one exception: the real month's blessing.
   | February | Max health grows by a tenth |
   | March, April, May | Fishing, foraging, mining find `findBonus` points more often |
   | June to October | None (the user's choice, 2026-12-23: theirs were about seasonal finds and monsters) |
-  | November | A seed planted now starts with `novemberWateredDays` watered day, kept if it ripens in December |
+  | November | A seed planted now starts with `novemberWateredDays` watered day, so it sprouts a day sooner |
   | December | Milk, eggs and dog adventures `decemberRanchingBonus` points more often (Ranching chance) |
 
 - **TIME-9** Skill chances and blessings add up (SKILL). The January and February maximums apply on

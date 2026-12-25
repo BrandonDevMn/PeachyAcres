@@ -6,7 +6,7 @@ import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
 // Covers docs/design/farming.md (server side).
 
-const app = createApp(() => NOW, picks(0)); // docs/design/skills.md: every harvest roll misses (1 crop)
+const app = createApp(() => NOW, picks(0)); // docs/design/skills.md: every fruit roll misses
 let farmers = 0;
 
 async function farmer(items: Record<string, number> = {}, day = 0) {
@@ -44,10 +44,10 @@ describe("FARM-4: the Plots list", () => {
       env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 2, 'strawberry', 0, 10, 4)").bind(farmId),
       env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 3, 'strawberry', 0, 2, 3)").bind(farmId),
     ]);
-    expect((await json(await call(app, "GET", "/api/v1/me/plots", cookie))).plots).toEqual([{ plot: 1, ripe: 1, thirsty: 1, growing: 1, empty: 8 }]);
+    expect((await json(await call(app, "GET", "/api/v1/me/plots", cookie))).plots).toEqual([{ plot: 1, ripe: 0, thirsty: 2, growing: 2, empty: 8 }]);
     const field = await json(await call(app, "GET", "/api/v1/me/field", cookie));
     expect(field.plot).toBe(1);
-    expect(field.slots[1]).toMatchObject({ slot: 2, crop: "strawberry", ripe: true });
+    expect(field.slots[1]).toMatchObject({ slot: 2, crop: "strawberry", mayBear: true });
   });
 
   it("needs a character", async () => {
@@ -113,7 +113,7 @@ describe("FARM-2: buying a plot", () => {
 });
 
 describe("FARM-3, FARM-4: farming in a bought plot", () => {
-  it("plant, water and harvest in Plot 2 leave Plot 1 alone; stored as slots 11 to 20", async () => {
+  it("plant, water and fruit in Plot 2 leave Plot 1 alone; stored as slots 11 to 20", async () => {
     const { cookie, farmId } = await farmer({ gold: 250, "strawberry-seeds": 2, "watering-can": 1 });
     await buy(cookie, 2);
     const planted = await json(await call(app, "POST", "/api/v1/me/field/plantings", cookie, { slot: 3, plot: 2 }));
@@ -131,9 +131,9 @@ describe("FARM-3, FARM-4: farming in a bought plot", () => {
     expect(one).toEqual({ error: { code: "already_watered", message: "Already watered today." } });
 
     await env.DB.prepare("update plot_slots set watered_days = 10, last_watered_day = -1 where farm_id = ?").bind(farmId).run();
-    const harvested = await json(await call(app, "POST", "/api/v1/me/field/harvests", cookie, { slot: 3, plot: 2 }));
-    expect(harvested).toMatchObject({ plot: 2, harvested: { itemId: "strawberry", quantity: 1 } });
-    expect(harvested.slots[2].crop).toBeNull();
+    const bore = await json(await call(createApp(() => NOW, picks(99)), "POST", "/api/v1/me/field/waterings", cookie, { slot: 3, plot: 2 }));
+    expect(bore).toMatchObject({ plot: 2, fruit: [{ itemId: "strawberry", quantity: 1 }] });
+    expect(bore.slots[2]).toMatchObject({ crop: "strawberry", fruited: true });
   });
 
   it("a plot you don't own is 404; a bad plot is 400", async () => {
@@ -144,7 +144,7 @@ describe("FARM-3, FARM-4: farming in a bought plot", () => {
     expect((await call(app, "POST", "/api/v1/me/field/plantings", cookie, { slot: 1, plot: 2 })).status).toBe(404);
     expect((await call(app, "POST", "/api/v1/me/field/plantings", cookie, { slot: 1, plot: "1" })).status).toBe(400);
     expect((await call(app, "POST", "/api/v1/me/field/waterings", cookie, { plot: 2 })).status).toBe(404);
-    expect((await call(app, "POST", "/api/v1/me/field/harvests", cookie, { slot: 1, plot: 1.5 })).status).toBe(400);
+    expect((await call(app, "POST", "/api/v1/me/field/waterings", cookie, { slot: 1, plot: 1.5 })).status).toBe(400);
   });
 
   it("FARM-9: crops of another season keep growing in every plot", async () => {

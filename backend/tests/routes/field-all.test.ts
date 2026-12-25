@@ -6,7 +6,7 @@ import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
 // Covers FARM-10 in docs/design/farming.md: one request for every plot, all of it or none of it.
 
-const app = createApp(() => NOW, picks(0)); // every harvest roll misses (1 crop)
+const app = createApp(() => NOW, picks(0)); // every fruit roll misses
 let farmers = 0;
 
 async function farmer({ items = {} as Record<string, number>, energy = 100, day = 5, plots = 2 } = {}) {
@@ -33,7 +33,7 @@ async function grow(farmId: string, slots: number[], wateredDays: number, lastWa
   }
 }
 
-type Answer = { error?: { code: string }; plots: { plot: number; ripe: number; thirsty: number; growing: number; empty: number; slots: { crop: string | null }[] }[]; items: { itemId: string; quantity: number }[]; stats: { energy: { current: number } }; slots: number; crops: number; skill?: { xp: number } };
+type Answer = { error?: { code: string }; plots: { plot: number; ripe: number; thirsty: number; growing: number; empty: number; slots: { crop: string | null }[] }[]; items: { itemId: string; quantity: number }[]; stats: { energy: { current: number } }; slots: number; crops: number; fruit: { itemId: string; quantity: number }[]; skill?: { xp: number } };
 const all = (cookie: string, action: unknown, on = app) => call(on, "POST", "/api/v1/me/field/all", cookie, { action });
 const body = async (res: Response) => (await res.json()) as Answer;
 const qty = async (farmId: string, itemId: string) =>
@@ -42,58 +42,27 @@ const energyOf = async (farmId: string) => (await env.DB.prepare("select energy 
 const xpOf = async (farmId: string) => (await env.DB.prepare("select gained as xp from skills where farm_id = ? and skill = 'farming'").bind(farmId).first<{ xp: number }>())?.xp ?? 0;
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
-describe("FARM-10: Harvest all", () => {
-  it("harvests every ripe slot in every plot and leaves the rest", async () => {
+describe("FARM-8, FARM-10: Water all brings the fruit", () => {
+  it("each plant that may bear makes its own roll; crops are kept apart, in every plot", async () => {
     const { cookie, farmId } = await farmer({ items: { strawberry: 3, "watering-can": 1 } });
-    await grow(farmId, [1, 2, 11, 12], 10, 4);
-    await grow(farmId, [3], 2, 4);
-    const res = await all(cookie, "harvest");
-    expect(res.status).toBe(200);
-    const b = await body(res);
-    expect(b).toMatchObject({ slots: 4, crops: 4, items: [{ itemId: "watering-can" }, { itemId: "strawberry", quantity: 7 }], tools: [{ usesLeft: 996 }] });
-    expect(b.plots.map(({ slots, ...counts }) => ({ ...counts, n: slots.length }))).toEqual([
-      { plot: 1, ripe: 0, thirsty: 1, growing: 1, empty: 9, n: 10 },
-      { plot: 2, ripe: 0, thirsty: 0, growing: 0, empty: 10, n: 10 },
-    ]);
-    expect(await energyOf(farmId)).toBe(76); // FARM-11: 6 each
-    expect(await xpOf(farmId)).toBe(0); // the same as harvesting one by one
+    await grow(farmId, [1, 2, 3], 10, 4);
+    await grow(farmId, [11, 12], 4, 4, "thistle");
+    await grow(farmId, [4], 3, 4); // sprouted today: no roll
+    await grow(farmId, [5], 9, 3); // missed yesterday: no roll
+    // Slot by slot: a fruit, a miss, a fruit; a fruit, a miss.
+    const b = await body(await all(cookie, "water", createApp(() => NOW, picks(99, 0, 99, 45, 44))));
+    expect(b).toMatchObject({ slots: 7, crops: 3, fruit: [{ itemId: "strawberry", quantity: 2 }, { itemId: "thistle", quantity: 1 }] });
+    expect([await qty(farmId, "strawberry"), await qty(farmId, "thistle")]).toEqual([5, 1]);
+    expect(b.plots.flatMap((p) => p.slots).filter((s) => (s as { fruited?: boolean }).fruited)).toHaveLength(3);
+    expect(b.plots.map((p) => p.empty)).toEqual([5, 8]); // the plants stay
   });
 
-  it("each slot makes its own abundant roll; different crops are kept apart", async () => {
-    const { cookie, farmId } = await farmer({ day: 35, items: { "watering-can": 1 } });
-    await grow(farmId, [1], 10, 4);
-    await grow(farmId, [2, 11], 10, 34, "pumpkin");
-    // Slot by slot: abundant with a d3 of 3 (2 crops), a miss, a miss.
-    const lucky = createApp(() => NOW, picks(99, 2, 0, 0));
-    expect(await body(await all(cookie, "harvest", lucky))).toMatchObject({ slots: 3, crops: 4 });
-    expect([await qty(farmId, "strawberry"), await qty(farmId, "pumpkin")]).toEqual([2, 2]);
-  });
-
-  it("three taps at once harvest once", async () => {
+  it("three taps at once bear once", async () => {
     const { cookie, farmId } = await farmer({ items: { "necronium-watering-can": 1 } });
     await grow(farmId, range(1, 20), 10, 4);
-    const answers = await Promise.all([1, 2, 3].map(() => all(cookie, "harvest")));
+    const answers = await Promise.all([1, 2, 3].map(() => all(cookie, "water", createApp(() => NOW, picks(99)))));
     expect(answers.map((r) => r.status).sort()).toEqual([200, 409, 409]);
     expect(await qty(farmId, "strawberry")).toBe(20);
-  });
-
-  it("SKILL-14: as many as energy and the can cover, Plot 1 first; none is too tired", async () => {
-    const { cookie, farmId } = await farmer({ items: { "watering-can": 1 }, energy: 18 });
-    await grow(farmId, [1, 2, 11, 12], 10, 4);
-    expect(await body(await all(cookie, "harvest"))).toMatchObject({ slots: 3, stats: { energy: { current: 0 } } });
-    expect((await body(await all(cookie, "harvest"))).error?.code).toBe("too_tired");
-    expect((await body(await all((await farmer()).cookie, "harvest"))).error?.code).toBe("not_ripe");
-  });
-
-  it("FARM-8: no Watering can, no harvest", async () => {
-    const { cookie, farmId } = await farmer();
-    await grow(farmId, [1], 10, 4);
-    expect((await body(await all(cookie, "harvest"))).error?.code).toBe("no_watering_can");
-  });
-
-  it("nothing ripe is refused", async () => {
-    const { cookie } = await farmer();
-    expect((await body(await all(cookie, "harvest"))).error?.code).toBe("not_ripe");
   });
 });
 
@@ -206,14 +175,14 @@ describe("FARM-10: bad requests", () => {
 describe("FARM-10: Plant all with the crop asked for", () => {
   const plantAll = (cookie: string, crop?: unknown) => call(app, "POST", "/api/v1/me/field/all", cookie, { action: "plant", crop });
 
-  it("plants only that one, and harvests coffee as Coffee Beans", async () => {
-    const { cookie, farmId } = await farmer({ items: { "coffee-seeds": 12, "strawberry-seeds": 5, "necronium-watering-can": 1 } });
+  it("plants only that one, and coffee gives Coffee Beans", async () => {
+    const { cookie, farmId } = await farmer({ day: 65, items: { "coffee-seeds": 12, "pumpkin-seeds": 5, "necronium-watering-can": 1 } });
     const b = await body(await plantAll(cookie, "coffee-beans"));
     expect(b.slots).toBe(12);
     expect(b.plots.flatMap((p) => p.slots).filter((s) => s.crop === "coffee-beans")).toHaveLength(12);
-    expect([await qty(farmId, "coffee-seeds"), await qty(farmId, "strawberry-seeds")]).toEqual([0, 5]);
-    await env.DB.prepare("update field_slots set watered_days = 10, last_watered_day = 4 where farm_id = ?").bind(farmId).run();
-    expect(await body(await all(cookie, "harvest"))).toMatchObject({ crops: 10 });
+    expect([await qty(farmId, "coffee-seeds"), await qty(farmId, "pumpkin-seeds")]).toEqual([0, 5]);
+    await env.DB.prepare("update field_slots set watered_days = 10, last_watered_day = 64 where farm_id = ?").bind(farmId).run();
+    expect(await body(await all(cookie, "water", createApp(() => NOW, picks(99))))).toMatchObject({ slots: 12, crops: 10 });
     expect(await qty(farmId, "coffee-beans")).toBe(10);
   });
 

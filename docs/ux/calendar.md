@@ -14,9 +14,9 @@ It only shows things; time moves by sleeping.
 - **CAL-2** A grid of the season's `balance.time.daysPerMonth` days, 6 to a row, headed "Fall · Year 1".
   Today is filled in and past days are faded. Only the current season shows. Days with something on
   them have its picture, and are read aloud with what it is.
-- **CAL-3** Growing crops from every plot are marked on the day they'll be ripe if they're watered every
-  day, today included (FARM-7), grouped by crop and day: "Pumpkin ×8 ripe". Ripe ones show today as
-  "ready to harvest". A line says the days count on daily watering.
+- **CAL-3** Seeds that haven't sprouted, from every plot, are marked on the day they may give their first fruit if they're watered every day, today
+  included (FARM-7, FARM-8), grouped by crop and day: "Pumpkin ×8 may give their first fruit". One whose season ends first isn't marked. A line
+  says the days count on daily watering. The season's last day adds "Your plants die tonight." when there are any (FARM-9).
 - **CAL-5** Each job on the News Board is marked on its last day (NEWS-4), and the season's last day says
   which season is next.
 - **CAL-6** "Coming up" lists all of them under the grid, soonest first, with "Today", "Tomorrow" or the

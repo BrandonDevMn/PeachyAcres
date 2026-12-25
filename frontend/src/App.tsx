@@ -3,7 +3,7 @@ import { type ItemId, itemName } from "@shared/items";
 import { setMyTools } from "./myTools";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { balance } from "@shared/balance";
-import type { Character, FarmProfile, GameDate, PlotsResponse } from "@shared/types";
+import type { Character, FarmProfile, GameDate, Month, PlotsResponse } from "@shared/types";
 import { TOOL_BROKE_EVENT, CHARACTER_LEVEL_EVENT, getAquarium, getAlchemy, getBonfire, getDogs, getMagicTable, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getWorkbench, getKitchen, getSmelters, getCreameries, getBattle, leaveBattle, getDelving, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getFish, getInventory, getSession, prefetchInventory } from "./api";
 import type { AdminPlayer, Battle, BattleEvent, SkillGain, SkillView, StageGain, StageSkill, StageView } from "@shared/types";
 import { SKILL_NAME, skillIcon } from "./skills";
@@ -150,6 +150,8 @@ function Game() {
   // docs/design/time.md: the night's cover, then the Sleep page says good morning with the new date (SLEEPUI-6).
   const [asleep, setAsleep] = useState(false);
   const [morning, setMorning] = useState<GameDate | null>(null);
+  /** FARM-9: said with it, on a season's first morning. */
+  const [plantsDone, setPlantsDone] = useState<Month>();
   // docs/ux/sleep.md: the farm as the sleep page opens, for its warnings (every plot, docs/design/farming.md).
   const [sleepField, setSleepField] = useState<FarmCounts | null>(null);
   // docs/design/farming.md: the plot page that's open.
@@ -602,6 +604,7 @@ function Game() {
       const [woke] = await Promise.all([sleep(), night]);
       setPlayer((p) => (p ? { ...p, stats: woke.stats, date: woke.date } : p));
       setAsleep(false);
+      setPlantsDone(woke.plantsDone);
       setMorning(woke.date);
     } catch (e) {
       setAsleep(false);
@@ -949,6 +952,7 @@ function Game() {
           <TodosScreen
             stats={player!.stats}
             month={player?.date?.month ?? "sprong"}
+            day={player?.date?.day}
             items={bag}
             places={([
               { page: "pond", id: POND.picture, name: POND.name },
@@ -971,7 +975,7 @@ function Game() {
       ) : (
         <section className={`flex flex-col gap-3${menu?.still ? " min-h-0 flex-1" : ""}`}>
           {page === "sleep" && morning ? (
-            <Morning date={morning} onStart={() => jump("empty-launcher")} />
+            <Morning date={morning} plantsDone={plantsDone} onStart={() => jump("empty-launcher")} />
           ) : page === "sleep" ? (
             <section aria-labelledby="sleep-page-title" className="flex flex-col items-center gap-4 rounded-2xl bg-card p-5 text-center shadow-sm">
               <div>

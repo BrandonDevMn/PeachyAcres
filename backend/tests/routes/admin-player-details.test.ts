@@ -51,7 +51,7 @@ describe("ADMIN-4: everything about a player, read-only", () => {
     expect(details.skills.find((s: { skill: string }) => s.skill === "mining")).toEqual({ skill: "mining", level: 3, xp: 0, xpToNext: 300, chance: 57 });
     expect(details.skills).toHaveLength(6);
     expect(details.plots.map((x: { plot: number }) => x.plot)).toEqual([1, 2]);
-    expect(details.plots[0].slots[0]).toMatchObject({ slot: 1, crop: "strawberry", ripe: true });
+    expect(details.plots[0].slots[0]).toMatchObject({ slot: 1, crop: "strawberry", sprouted: true });
     expect(details.plots[0].slots[4].crop).toBe("pumpkin");
     expect(details.plots[1].slots[1]).toMatchObject({ slot: 2, crop: "strawberry", wateredToday: true, ripe: false });
     expect(details.barns).toEqual([{ barn: 1, stalls: [{ id: "cow-d", name: "Bessie", fed: true, milkedToday: false }, null, null, null], trough: 0 }]);

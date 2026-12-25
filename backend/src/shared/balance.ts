@@ -58,7 +58,7 @@ export const balance = {
      * dog sent. A Watering can has its own, below. The user's (2026-12-24).
      */
     toolEnergy: { wooden: 60, stone: 60, copper: 60, iron: 50, gold: 50, diamond: 40, darksteel: 40, mythreal: 30, adamantine: 30, necronium: 20 },
-    /** FARM-11: energy to plant, water or harvest one crop, by the Watering can's tier: a tenth of the other tools'. The user's (2026-12-24). */
+    /** FARM-11: energy to plant or water one crop, by the Watering can's tier: a tenth of the other tools'. The user's (2026-12-24). */
     waterEnergy: { wooden: 6, stone: 6, copper: 6, iron: 5, gold: 5, diamond: 4, darksteel: 4, mythreal: 3, adamantine: 3, necronium: 2 },
     /**
      * Uses in a new tool, by tier: 50 more each. The user's, from Claude's suggestion (2026-12-23).
@@ -151,15 +151,15 @@ export const balance = {
       // user's, from Claude's suggestions (2026-12-23); halved from Diamond on when they got commoner (2026-12-24).
       rocky: { stone: 2, coal: 5, "copper-ore": 8, "iron-ore": 10, "gold-ore": 25, "uncut-diamond": 25, "darksteel-ore": 38, "mythreal-ore": 50, "adamantine-ore": 75, "necronium-ore": 100, "uncut-bloomstone": 50, "uncut-sunburst-ruby": 50, "uncut-amberleaf": 50, "uncut-frost-sapphire": 50 },
       // 80 each, to make up for watering's energy: the user's, from Claude's suggestion (2026-12-24).
-      petunia: { strawberry: 80, peach: 80, pumpkin: 80, "coffee-beans": 80, thistle: 80 },
+      petunia: { strawberry: 15, peach: 15, pumpkin: 15, "coffee-beans": 15, thistle: 15 },
       walter: { "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 },
       marnie: {
         bone: 15, "serpent-scale": 15, "tuft-of-fur": 15,
         // The mine bosses' items: the user's, from Claude's suggestions (2026-12-23).
         "shed-snakeskin": 100, "iron-heart": 200, "ember-scale": 300, "diamond-monocle": 400, "cracked-helm": 500, "velvet-cape": 600, "spiked-shell": 700, "cursed-crown": 800,
       },
-      // Mayonnaise and Cheese pay 15 more than what goes in them: the user's, from Claude's suggestions (2026-12-22).
-      daisy: { milk: 20, egg: 10, mayonnaise: 45, cheese: 115 },
+      // Mayonnaise and Cheese pay about 1.5 times what goes in them: the user's, from Claude's suggestions (Cheese 2026-12-25).
+      daisy: { milk: 20, egg: 10, mayonnaise: 45, cheese: 55 },
     },
     /**
      * The tools a shop has: the free Wooden starter and an Iron one, the shortcut past Stone and Copper. Every other
@@ -291,8 +291,8 @@ export const balance = {
     "scrambled-eggs": { health: 3, energy: 100 },
     // The same as Scrambled Eggs for now.
     "cooked-fish": { health: 3, energy: 100 },
-    // The most energy of any food (the user, 2026-12-23): Cheese stays below it.
-    coffee: { health: 0, energy: 500 },
+    // Was 500 until plants bore more than one crop (the user, 2026-12-25).
+    coffee: { health: 0, energy: 100 },
     milk: { health: 1, energy: 60 },
     yogurt: { health: 5, energy: 400 },
     // Claude's suggestion, approved by the user (2026-12-23).
@@ -505,13 +505,12 @@ export const balance = {
   },
   /** docs/design/farming.md */
   farming: {
-    /** Watered days a crop needs before it's ripe. */
-    daysToRipen: 10,
+    /** FARM-7: watered days before a seed has sprouted. The user's (2026-12-25). */
+    daysToSprout: 3,
+    /** FARM-12: the last day of a season a seed can go in: later ones could never bear. The user's (2026-12-25). */
+    lastPlantingDay: 26,
     /** Peachies for Plot 2; each plot after costs double the one before. Plot 1 is free. */
     secondPlotPrice: 250,
-    /** An abundant harvest rolls a d3; on this roll it gives abundantCrops instead of 1. */
-    abundantOnD3: 3,
-    abundantCrops: 2,
   },
   /** docs/design/combat.md */
   combat: {

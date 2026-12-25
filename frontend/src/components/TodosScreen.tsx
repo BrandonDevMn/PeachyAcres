@@ -69,17 +69,16 @@ async function perform(job: TodoJob): Promise<Done> {
       return building(job.where, "fill", job.count);
     case "collect":
       return building(job.where, "collect", job.count);
-    case "harvest":
     case "water": {
-      const answer = await fieldAll(job.kind);
+      const answer = await fieldAll("water");
       if (answer.kind !== "done") {
         remember("plots", await getPlots());
         return refusal(answer.message);
       }
-      const { plots, items, stats, slots, crops } = answer.result;
+      const { plots, items, stats, slots, fruit = [] } = answer.result;
       plots.forEach((p) => rememberField(p.plot, p.slots));
       remember("plots", { plots: plots.map(({ slots: _, ...counts }) => counts), nextPrice: known<PlotsResponse>("plots")?.nextPrice ?? 0 });
-      return { stats, items, did: job.kind === "harvest" ? { verb: "Harvested", count: crops, one: "crop" } : { verb: "Watered", count: slots, one: "plant" } };
+      return { stats, items, did: { verb: "Watered", count: slots, one: "plant" }, ...(fruit.length ? { got: fruit.map((f) => ({ icon: itemIcon(f.itemId), name: itemName(f.itemId), quantity: f.quantity })) } : {}) };
     }
     case "take":
       return job.from === "smelters" ? takeAll(SMELTER) : job.from === "creameries" ? takeAll(CREAMERY) : takeAll(ALCHEMY);
@@ -142,6 +141,7 @@ async function takeAll<State extends object>(kind: MachineKind<State>): Promise<
 export default function TodosScreen({
   stats,
   month,
+  day,
   items,
   places,
   fresh,
@@ -153,6 +153,8 @@ export default function TodosScreen({
 }: {
   stats: PlayerStats | undefined;
   month: Month;
+  /** Of the season (FARM-12). */
+  day?: number;
   items: InventoryItem[] | null;
   places: Farm["places"];
   /** FARMUI-20: buttons that do something wait until the farm has been read again. */
@@ -181,6 +183,7 @@ export default function TodosScreen({
   const farmWith = (energy: number, bag: InventoryItem[] | null, using: Farm["tools"]): Farm => ({
     energy,
     month,
+    day,
     items: bag,
     tools: using,
     plots: known<PlotsResponse>("plots"),

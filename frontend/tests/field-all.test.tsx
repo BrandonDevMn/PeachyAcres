@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import type { FieldSlot } from "@shared/types";
 import { describe, expect, it, vi } from "vitest";
 import PlotsScreen from "../src/components/PlotsScreen";
+import { seasonLeft } from "../src/components/FieldScreen";
 import { countsOf } from "../src/home";
 import { asksForEnergy } from "./helpers/energy";
 
@@ -13,7 +14,7 @@ const DATE = { dayCount: 5, year: 1, month: "sprong" as const, day: 6 };
 const STATS = { energy: { current: 40, max: 100 }, health: { current: 10, max: 10 } };
 const slot = (n: number, over: Partial<FieldSlot> = {}): FieldSlot => ({ slot: n, crop: null, wateredDays: 0, wateredToday: false, ripe: false, ...over });
 const ten = (over: Partial<FieldSlot>) => Array.from({ length: 10 }, (_, i) => slot(i + 1, over));
-const RIPE = { crop: "strawberry" as const, wateredDays: 10, ripe: true };
+const BEARING = { crop: "strawberry" as const, wateredDays: 3, sprouted: true, mayBear: true };
 const THIRSTY = { crop: "strawberry" as const, wateredDays: 2 };
 
 function server(fields: Record<number, FieldSlot[]>, answer: () => Response | Promise<Response>) {
@@ -23,7 +24,7 @@ function server(fields: Record<number, FieldSlot[]>, answer: () => Response | Pr
       posts.push({ url, body: JSON.parse(String(init.body)) });
       return answer();
     }
-    if (url === "/api/v1/me/plots") return Response.json({ plots: Object.entries(fields).map(([n, f]) => ({ plot: Number(n), ...countsOf(f) })), nextPrice: 500 });
+    if (url === "/api/v1/me/plots") return Response.json({ plots: Object.entries(fields).map(([n, f]) => ({ plot: Number(n), ripe: 0, ...countsOf(f) })), nextPrice: 500 });
     if (url.startsWith("/api/v1/me/field")) return Response.json({ slots: fields[Number(url.split("plot=")[1] ?? 1)] });
     if (url === "/api/v1/me/inventory") return Response.json({ items: [] });
     throw new Error(`unexpected ${url}`);
@@ -32,9 +33,9 @@ function server(fields: Record<number, FieldSlot[]>, answer: () => Response | Pr
 }
 
 const answerOf = (fields: Record<number, FieldSlot[]>, over: object) =>
-  Response.json({ plots: Object.entries(fields).map(([n, slots]) => ({ plot: Number(n), ...countsOf(slots), slots })), items: [], stats: STATS, slots: 20, crops: 0, ...over });
+  Response.json({ plots: Object.entries(fields).map(([n, slots]) => ({ plot: Number(n), ripe: 0, ...countsOf(slots), slots })), items: [], stats: STATS, slots: 20, crops: 0, fruit: [], ...over });
 
-function page(items = [{ itemId: "strawberry-seeds", quantity: 3 }, { itemId: "coffee-seeds", quantity: 25 }, { itemId: "diamond-watering-can", quantity: 1 }] as InventoryItem[]) {
+function page(items = [{ itemId: "strawberry-seeds", quantity: 3 }, { itemId: "thistle-seeds", quantity: 25 }, { itemId: "diamond-watering-can", quantity: 1 }] as InventoryItem[]) {
   const spies = { onItems: vi.fn(), onStats: vi.fn(), onToast: vi.fn(), onOffline: vi.fn() };
   render(<PlotsScreen gold={0} items={items} date={DATE} energy={80} {...spies} />);
   return spies;
@@ -49,29 +50,23 @@ async function press(label: RegExp, seed?: RegExp) {
 }
 
 describe("FARM-10, FARMUI-5, FARMUI-17: farm-wide actions", () => {
-  it("Harvest all: one request, says Harvesting… while it works, then every plot changes in place", async () => {
-    let release!: () => void;
-    const gate = new Promise<void>((r) => (release = r));
-    const posts = server({ 1: ten(RIPE), 2: ten(RIPE) }, async () => {
-      await gate;
-      return answerOf({ 1: ten({}), 2: ten({}) }, { crops: 23, items: [{ itemId: "strawberry", quantity: 23 }] });
-    });
+  it("FARM-8: Water all: one request, then every plant changes in place and the fruit is in the Bag", async () => {
+    const posts = server({ 1: ten(BEARING), 2: ten(BEARING) }, () =>
+      answerOf({ 1: ten({ ...BEARING, wateredToday: true, mayBear: false, fruited: true }), 2: ten({ ...BEARING, wateredToday: true, mayBear: false }) }, { crops: 10, fruit: [{ itemId: "strawberry", quantity: 10 }], items: [{ itemId: "strawberry", quantity: 23 }] }));
     const spies = page();
-    await press(/^Harvest all · 20 crops/);
-    expect(await screen.findByRole("button", { name: "Harvesting…" })).toBeDisabled();
-    await act(async () => release());
-    expect(await screen.findByRole("button", { name: "Harvest all · Nothing ready" })).toBeDisabled();
-    expect(posts).toEqual([{ url: "/api/v1/me/field/all", body: { action: "harvest" } }]);
-    for (const list of screen.getAllByRole("list", { name: "Field" })) expect(within(list).getAllByRole("button", { name: /empty/ })).toHaveLength(10);
-    expect(spies.onToast).toHaveBeenCalledTimes(1);
-    expect(spies.onToast).toHaveBeenCalledWith({ text: "Harvested 23 crops" });
+    await press(/^Water all · 20 crops/);
+    expect(await screen.findByRole("button", { name: "Water all · Nothing thirsty" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /^Harvest/ })).not.toBeInTheDocument();
+    expect(posts).toEqual([{ url: "/api/v1/me/field/all", body: { action: "water" } }]);
+    expect(screen.getAllByRole("button", { name: /gave a fruit today/ })).toHaveLength(10);
+    expect(spies.onToast).toHaveBeenCalledExactlyOnceWith({ icon: "/icons/item-strawberry.png", text: "Watered 20 plants. +10 Strawberry" });
     expect(spies.onItems).toHaveBeenCalledWith([{ itemId: "strawberry", quantity: 23 }]);
     expect(spies.onStats).toHaveBeenCalledWith(STATS);
   });
 
   it.each([
     [undefined, { action: "water" }, THIRSTY, /^Water all · 20 crops/, "Watering…", "Watered 20 plants"],
-    [/^Coffee Beans/, { action: "plant", crop: "coffee-beans" }, {}, /^Plant all · 20 empty slots/, "Planting…", "Planted 20 crops"],
+    [/^Thistles/, { action: "plant", crop: "thistle" }, {}, /^Plant all · 20 empty slots/, "Planting…", "Planted 20 crops"],
   ])("one request too: %s %j", async (seed, sent, start, label, doing, toast) => {
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));
@@ -89,34 +84,55 @@ describe("FARM-10, FARMUI-5, FARMUI-17: farm-wide actions", () => {
   });
 
   it("a refusal shows the server's words", async () => {
-    server({ 1: ten(RIPE) }, () => Response.json({ error: { code: "field_changed", message: "Your field just changed. Try again." } }, { status: 409 }));
+    server({ 1: ten(BEARING) }, () => Response.json({ error: { code: "field_changed", message: "Your field just changed. Try again." } }, { status: 409 }));
     page();
-    await press(/^Harvest all · 10/);
+    await press(/^Water all · 10/);
     expect(await screen.findByText("Your field just changed. Try again.")).toBeInTheDocument();
-    await waitFor(() => expect(button(/^Harvest all · 10/)).toBeEnabled());
+    await waitFor(() => expect(button(/^Water all · 10/)).toBeEnabled());
   });
 
   it("a lost connection goes offline", async () => {
-    server({ 1: ten(RIPE) }, () => Promise.reject(new Error("down")));
+    server({ 1: ten(BEARING) }, () => Promise.reject(new Error("down")));
     const spies = page();
-    await press(/^Harvest all · 10/);
+    await press(/^Water all · 10/);
     await waitFor(() => expect(spies.onOffline).toHaveBeenCalled());
   });
 });
 
 describe("FARMUI-4: the farm-wide labels count a single slot's change at once", () => {
-  it("harvesting one slot takes it off Harvest all, and the Bag hears of it", async () => {
-    const left = ten(RIPE).map((s) => (s.slot === 1 ? slot(1) : s));
-    server({ 1: ten(RIPE) }, () => Response.json({ slots: left, plot: 1, items: [{ itemId: "strawberry", quantity: 1 }], harvested: { itemId: "strawberry", quantity: 1 } }));
+  it("watering one slot takes it off Water all, and the Bag hears of its fruit", async () => {
+    const left = ten(BEARING).map((s) => (s.slot === 1 ? { ...s, wateredToday: true, mayBear: false, fruited: true } : s));
+    server({ 1: ten(BEARING) }, () => Response.json({ slots: left, plot: 1, stats: STATS, watered: 1, items: [{ itemId: "strawberry", quantity: 1 }], fruit: [{ itemId: "strawberry", quantity: 1 }] }));
     const spies = page();
-    await screen.findByRole("button", { name: /^Harvest all · 10 crops/ });
+    await screen.findByRole("button", { name: /^Water all · 10 crops/ });
     const first = within(await screen.findByRole("list", { name: "Field" })).getAllByRole("button")[0]!;
     await waitFor(() => expect(first).toBeEnabled());
     await userEvent.click(first);
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Harvest (4 energy)" }));
-    expect(await screen.findByRole("button", { name: /^Harvest all · 9 crops/ })).toBeInTheDocument();
-    expect(button("Plant all · 1 empty slot")).toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Water (4 energy)" }));
+    expect(await screen.findByRole("button", { name: /^Water all · 9 crops/ })).toBeInTheDocument();
     expect(spies.onItems).toHaveBeenCalledWith([{ itemId: "strawberry", quantity: 1 }]);
+  });
+});
+
+describe("FARM-12: late in the season", () => {
+  it("the planting pop-up says how long is left; after day 26 there's no planting", async () => {
+    server({ 1: ten({}) }, async () => Response.json({}));
+    const show = (day: number) => <PlotsScreen gold={0} items={[{ itemId: "strawberry-seeds", quantity: 3 }, { itemId: "watering-can", quantity: 1 }] as InventoryItem[]} date={{ ...DATE, dayCount: day - 1, day }} energy={80} onOffline={() => {}} />;
+    const { rerender } = render(show(26));
+    await waitFor(() => expect(button(/^Plant all/)).toBeEnabled());
+    await userEvent.click(button(/^Plant all/));
+    expect(screen.getByRole("dialog")).toHaveTextContent("4 days left of Spring. Plants die when it ends.");
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Not now" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    rerender(show(27));
+    expect(button("Plant all · Too late this season")).toBeDisabled();
+    await userEvent.click(within(screen.getByRole("list", { name: "Field" })).getAllByRole("button")[0]!);
+    expect(screen.getByRole("dialog", { name: "Slot 1 is empty" })).toHaveTextContent("Too late to plant this season.");
+  });
+  it("the last days, and no season", () => {
+    expect([seasonLeft({ ...DATE, day: 29 }), seasonLeft({ ...DATE, day: 30 }), seasonLeft({ ...DATE, month: "winturr" }), seasonLeft(undefined)]).toEqual([
+      "1 day left of Spring. Plants die when it ends.", "It's the last day of Spring. Plants die when it ends.", null, null,
+    ]);
   });
 });
 
@@ -151,7 +167,7 @@ describe("FARMUI-14: Plant all asks which seed", () => {
   it("says how many each would plant; one you have none of is off, with the way to Petunia", async () => {
     const { posts, onGo, sheet } = await open(3);
     expect(within(sheet).getByRole("button", { name: "Strawberries, Plants 3 of 10 slots · 18 energy · You have 3" })).toBeEnabled();
-    expect(within(sheet).getByRole("button", { name: /^Coffee Beans/ })).toBeDisabled();
+    expect(within(sheet).getByRole("button", { name: /^Thistles/ })).toBeDisabled();
     await userEvent.click(within(sheet).getByRole("button", { name: "Buy seeds from Petunia" }));
     expect(onGo).toHaveBeenCalledWith("petunia");
     expect(posts).toEqual([]);

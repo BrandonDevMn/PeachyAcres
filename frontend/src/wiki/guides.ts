@@ -65,7 +65,9 @@ const example = (level: number, tool: ItemId, stage: number | null, skill: strin
 };
 /** A skilled farmer, for an example. */
 const SKILLED = 20;
-const SKILLED_HARVEST = chanceOf(SKILLED, plusOf("diamond-watering-can"));
+const SKILLED_FRUIT = chanceOf(SKILLED, plusOf("diamond-watering-can"));
+/** FARM-8: rolls in a season: every day but the ones it sprouts in and the first after. */
+const FRUIT_DAYS = B.time.daysPerMonth - B.farming.daysToSprout - 1;
 /** The chance of a bite in the skilled example: Fishing level 12 and a pole of the fifth tier. */
 const SKILLED_CAST = chanceOf(12, plusOf("gold-fishing-pole"));
 
@@ -127,7 +129,7 @@ export const GUIDES: readonly WikiPage[] = [
         head: ["What", "Energy"],
         rows: [
           ["One use of a tool", `${energyOf("wooden")} to ${energyOf("necronium")}, by its [[how:tools|tier]]`],
-          ["[[how:farming|Planting, watering]] or [[how:harvest|harvesting]] a crop", `${B.skills.waterEnergy.wooden} to ${B.skills.waterEnergy.necronium}, by the can's tier`],
+          ["[[how:farming|Planting or watering]] a crop", `${B.skills.waterEnergy.wooden} to ${B.skills.waterEnergy.necronium}, by the can's tier`],
           ["Filling a [[how:animals|trough]]", num(B.animals.fillEnergy)],
           ["[[how:crafting|Crafting]]", num(B.crafting.energy)],
           ["[[how:cooking|Cooking]]", num(B.kitchen.energy)],
@@ -156,7 +158,7 @@ export const GUIDES: readonly WikiPage[] = [
       lines: [
         "Your energy and health fill all the way up.",
         `It's ${B.time.daysPerSleep} day later. Each season has ${B.time.daysPerMonth} days, and after Winter comes Spring of the next year.`,
-        "Crops you watered count the day. See [[how:farming]].",
+        "Plants you watered may give a fruit when you water them again. See [[how:harvest]].",
         "Animals and dogs in a home with a full trough are fed for the new day, and the trough is empty again. See [[how:animals]].",
         "Smelters, creameries and alchemy stands you loaded are ready.",
         "The News Board fills up with new jobs.",
@@ -168,13 +170,13 @@ export const GUIDES: readonly WikiPage[] = [
       lines: [
         `Each season lasts ${B.time.daysPerMonth} days, and a year is four seasons: Spring, Summer, Fall and Winter. They're your farm's own and only move when you sleep.`,
         "The season decides two things: what you can plant, and which fish are in the pond besides the Core ones. Mining, foraging and everything else are the same all year.",
-        "Nothing withers. A crop planted on the last day of Fall grows all through Winter.",
+        "Every plant dies when its season ends, and nothing grows in Winter. Seeds and crops in your Bag keep.",
       ],
     },
     ...MONTHS.map((m) => ({
       title: MONTH_NAMES[m],
       lines: [
-        cropsFor(m).length ? `Plant: ${cropsFor(m).map((c) => `[[item:${c.id}|${c.name}]]`).join(", ")}.` : `Plant: nothing new. ${WINTURR_ABOUT}`,
+        cropsFor(m).length ? `Plant: ${cropsFor(m).map((c) => `[[item:${c.id}|${c.name}]]`).join(", ")}.` : `Plant: nothing. ${WINTURR_ABOUT}`,
         `In the pond: the ${MONTH_NAMES[m]} set, with the Mythic ${fishOf(m, "mythic")}. See [[how:fish-rarity]].`,
       ],
     })),
@@ -183,7 +185,7 @@ export const GUIDES: readonly WikiPage[] = [
     {
       lines: [
         "There are six skills: Fishing, Mining, Foraging, Farming, Ranching and Combat. Everyone starts each at level 1.",
-        `Every try earns ${B.skills.xpPerTry} XP, whether or not it works: each cast, swing and forage, each animal you milk or gather from, each dog you send, and each attack. A hit you take in Armor earns ${B.skills.xpPerTry} Combat XP too. Watering takes a tenth of the energy, so each crop earns ${B.skills.xpPerWatering}. A Wisdom rune multiplies it: see [[how:magic]]. Planting, harvesting, crafting and cooking earn none.`,
+        `Every try earns ${B.skills.xpPerTry} XP, whether or not it works: each cast, swing and forage, each animal you milk or gather from, each dog you send, and each attack. A hit you take in Armor earns ${B.skills.xpPerTry} Combat XP too. Watering takes a tenth of the energy, so each crop earns ${B.skills.xpPerWatering}. A Wisdom rune multiplies it: see [[how:magic]]. Planting, crafting and cooking earn none.`,
       ],
     },
     {
@@ -195,7 +197,7 @@ export const GUIDES: readonly WikiPage[] = [
       title: "What a level does",
       lines: [
         "Fishing, Mining and Foraging: +1% chance of finding something, each level.",
-        "Farming: +1% chance of an [[how:harvest|abundant harvest]].",
+        "Farming: +1% chance of a [[how:harvest|fruit]] from each plant.",
         "Ranching: +1% chance of [[how:animals|milk and eggs]] and [[how:dogs|dog finds]].",
         "Combat: +1% to hit, 1% less chance of being hit, and +1 on your roll for who goes first. See [[how:fighting]].",
         `No chance goes above ${B.skills.maxChance}%.`,
@@ -232,7 +234,7 @@ export const GUIDES: readonly WikiPage[] = [
     {
       title: "Every roll in the game",
       lines: [
-        "[[how:fishing|A bite, and which fish]], [[how:mining|a find in the mine]], [[how:foraging|a find in the woods]], [[how:harvest|an abundant harvest]], [[how:animals|milk and eggs]], [[how:dogs|what a dog brings]], [[how:fighting|every hit in a fight]] and [[how:slots|the slots]].",
+        "[[how:fishing|A bite, and which fish]], [[how:mining|a find in the mine]], [[how:foraging|a find in the woods]], [[how:harvest|a plant's fruit]], [[how:animals|milk and eggs]], [[how:dogs|what a dog brings]], [[how:fighting|every hit in a fight]] and [[how:slots|the slots]].",
         "Crafting, cooking, smelting, brewing, enchanting and everything you buy or build always work.",
       ],
     },
@@ -252,7 +254,7 @@ export const GUIDES: readonly WikiPage[] = [
     {
       title: "Wearing out",
       lines: [
-        "Every try takes one use, whether or not it works. Planting, watering, harvesting, milking and sending dogs take one for each crop, animal or dog. Armor loses one for each hit you take, none for a miss.",
+        "Every try takes one use, whether or not it works. Planting, watering, milking and sending dogs take one for each crop, animal or dog. Armor loses one for each hit you take, none for a miss.",
         "After its last use, which still counts in full, a tool breaks and is gone. Nothing takes its place by itself: pick another.",
       ],
     },
@@ -352,7 +354,7 @@ export const GUIDES: readonly WikiPage[] = [
         head: ["Button", "Stops when you run out of"],
         rows: [
           ["Plant all", "Seeds of the crop you pick, energy, your Watering can's uses, or empty slots"],
-          ["Water all, Harvest all", "Energy, or your Watering can's uses"],
+          ["Water all", "Energy, or your Watering can's uses"],
           ["Milk all, Gather all", "Energy, or your Milk pail's uses"],
           ["Send all", "Energy, or your Milk pail's uses"],
           ["Fill all troughs", "Feed, or energy"],
@@ -596,46 +598,41 @@ export const GUIDES: readonly WikiPage[] = [
     "farming",
     FARMING,
     "Growing crops",
-    "From a seed to a ripe crop",
+    "From a seed to its last fruit",
     fieldIcon("sprout"),
     [
       {
         title: "Planting",
-        lines: [`[[person:petunia]] sells the season's seeds for ${peachies(B.shops.seedPrice)}. Planting one takes an empty slot in a [[how:plots|plot]] and one use of your Watering can. The season only decides what you can plant.`],
+        lines: [`[[person:petunia]] sells the season's seeds for ${peachies(B.shops.seedPrice)}. Planting one takes an empty slot in a [[how:plots|plot]] and one use of your Watering can. Each crop grows in one season, and dies when that season ends.`, `Day ${B.farming.lastPlantingDay} is the last you can plant on. A later seed would never give you anything.`],
         table: { head: ["Crop", "Plant in", "Sells for"], rows: CROPS.map((c) => [`[[item:${c.id}|${c.name}]]`, months(c), peachies(B.shops.buys.petunia[c.id])]) },
       },
       {
         title: "Watering",
         lines: [
-          `A crop needs water on ${B.farming.daysToRipen} different days. It's ripe the morning after the last one.`,
-          "Water each crop once a day. A day you miss doesn't count, but doesn't hurt it either. Nothing dies and nothing withers, even in Winter.",
+          `A seed needs water on ${B.farming.daysToSprout} different days to sprout.`,
+          "After that, water it two days in a row and the second watering may give you a fruit, straight into your Bag. Keep watering and it can give one every day until its season ends. [[how:harvest]] has the roll.",
+          "Water each plant once a day. A day you miss does it no harm, but the next watering won't give a fruit.",
           `Each one takes one use of the can and earns ${B.skills.xpPerWatering} Farming XP.`,
           `In November a new seed starts with ${B.blessings.novemberWateredDays} watered day.`,
         ],
       },
       {
         title: "What it costs",
-        lines: [`Planting, watering and harvesting cost the same: ${B.skills.waterEnergy.wooden} energy a crop with a Wooden Watering can, down to ${B.skills.waterEnergy.necronium} with a Necronium one, and one use of the can each.`],
+        lines: [`Planting and watering cost the same: ${B.skills.waterEnergy.wooden} energy a crop with a Wooden Watering can, down to ${B.skills.waterEnergy.necronium} with a Necronium one, and one use of the can each.`],
       },
-      { title: "All at once", lines: ["Plant all, Water all and Harvest all do every plot you own, as far as your seeds, energy and can go."] },
+      { title: "All at once", lines: ["Plant all and Water all do every plot you own, as far as your seeds, energy and can go."] },
     ],
-    { facts: [{ label: "Where", value: "[[place:plots]]" }, { label: "Needs", value: "[[item:watering-can|A Watering can]]" }, { label: "Ripe after", value: `${B.farming.daysToRipen} watered days` }] },
+    { facts: [{ label: "Where", value: "[[place:plots]]" }, { label: "Needs", value: "[[item:watering-can|A Watering can]]" }, { label: "Sprouts after", value: `${B.farming.daysToSprout} watered days` }] },
   ),
-  guide("harvest", FARMING, "Harvesting", "The roll for an abundant harvest", fieldIcon("pumpkin-ripe"), [
-    { lines: [`Harvesting a ripe crop takes ${B.skills.waterEnergy.wooden} energy with a Wooden Watering can, down to ${B.skills.waterEnergy.necronium} with a Necronium one, and one use of it. You always get at least 1.`] },
-    {
-      title: "The rolls",
-      lines: [
-        `First a ${D100} against your Farming chance, the sum of:`,
-        ...chanceSum("Farming", "Watering can"),
-        `If that works, a d${B.farming.abundantOnD3}. On a ${B.farming.abundantOnD3} the harvest is abundant and gives ${B.farming.abundantCrops} crops.`,
-      ],
-    },
+  guide("harvest", FARMING, "Fruit", "The roll for each plant, each day", fieldIcon("pumpkin-ripe"), [
+    { lines: ["There's no harvesting. Watering a plant that has sprouted, and that you watered yesterday too, rolls for its fruit. If it works it gives 1 fruit, straight into your Bag, and the plant stays."] },
+    { title: "The roll", lines: [`A ${D100} against your Farming chance, the sum of:`, ...chanceSum("Farming", "Watering can"), "- what a [[how:magic|Luck rune]] on the can adds", `It never goes above ${B.skills.maxChance}%.`] },
     {
       title: "For example",
       lines: [
-        `Farming level 1 with a Wooden can: ${START}% × 1 in ${B.farming.abundantOnD3} = ${upTo(START / B.farming.abundantOnD3, 1)}% of harvests give ${B.farming.abundantCrops}.`,
-        `Farming level ${SKILLED} with [[item:diamond-watering-can|a Diamond Watering can]]: ${SKILLED_HARVEST}% × 1 in ${B.farming.abundantOnD3} = ${upTo(SKILLED_HARVEST / B.farming.abundantOnD3, 1)}%.`,
+        `Farming level 1 with a Wooden can: ${START}% a plant, each day.`,
+        `Farming level ${SKILLED} with [[item:diamond-watering-can|a Diamond Watering can]]: ${SKILLED_FRUIT}%.`,
+        `A seed planted on a season's first day and never missed can roll ${FRUIT_DAYS} times. At ${START}% that's about ${upTo((FRUIT_DAYS * START) / SIDES, 0)} fruits.`,
       ],
     },
   ]),

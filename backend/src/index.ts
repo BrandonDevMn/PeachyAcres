@@ -116,7 +116,7 @@ export function createApp(
   me.route("/fishing", fishingRoutes(randomInt));
   me.route("/fish", fishRoutes()); // docs/ux/fishe-dex.md
   me.route("/sleep", sleepRoutes());
-  me.route("/field", fieldRoutes(randomInt)); // docs/design/skills.md: the harvest's Farming roll
+  me.route("/field", fieldRoutes(randomInt)); // docs/design/skills.md: the Farming roll for fruit
   me.route("/gill", merchantRoutes("gill"));
   me.route("/rocky", merchantRoutes("rocky"));
   me.route("/petunia", merchantRoutes("petunia"));

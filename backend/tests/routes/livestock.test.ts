@@ -48,7 +48,7 @@ describe("TOWN-2: Daisy Grazer's shop", () => {
         { itemId: "milk", price: 20 },
         { itemId: "egg", price: 10 },
         { itemId: "mayonnaise", price: 45 },
-        { itemId: "cheese", price: 115 },
+        { itemId: "cheese", price: 55 },
       ],
       stock: [
         { itemId: "milk-pail", price: 0 },

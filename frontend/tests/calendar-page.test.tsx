@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { FieldSlot, GameDate, TownJob } from "@shared/types";
 import App from "../src/App";
 import CalendarScreen from "../src/components/CalendarScreen";
-import { comingUp, daysToRipe } from "../src/comingUp";
+import { comingUp, daysToFruit } from "../src/comingUp";
 import { forgetKnown } from "../src/known";
 import { fakePlayerServer } from "./helpers/fakePlayer";
 import { openPlace } from "./helpers/nav";
@@ -22,7 +22,7 @@ function server(slots: FieldSlot[], jobs: TownJob[]) {
     vi.fn(async (url: string) => {
       if (url === "/api/v1/me/plots") return Response.json({ plots: [{ plot: 1 }, { plot: 2 }] });
       if (url === "/api/v1/me/field") return Response.json({ slots });
-      if (url === "/api/v1/me/field?plot=2") return Response.json({ slots: [slot({ wateredDays: 8 })], plot: 2 });
+      if (url === "/api/v1/me/field?plot=2") return Response.json({ slots: [slot({ wateredDays: 2 })], plot: 2 });
       if (url === "/api/v1/me/jobs") return Response.json({ jobs, hearts: [] });
       throw new Error(`unexpected ${url}`);
     }),
@@ -31,26 +31,24 @@ function server(slots: FieldSlot[], jobs: TownJob[]) {
 
 beforeEach(() => forgetKnown());
 
-describe("CAL-3, FARM-7: when a crop will be ripe", () => {
-  it("counts the waterings left, and one more night once today's is done", () => {
-    expect(daysToRipe(slot())).toBe(10);
-    expect(daysToRipe(slot({ wateredDays: 1, wateredToday: true }))).toBe(10); // watered on its first day: the same morning
-    expect(daysToRipe(slot({ wateredDays: 10, wateredToday: true }))).toBe(1);
-    expect(daysToRipe(slot({ wateredDays: 10, ripe: true }))).toBe(0);
+describe("CAL-3, FARM-7, FARM-8: when a seed may give its first fruit", () => {
+  it("3 waterings to sprout and one more, then the next day", () => {
+    expect(daysToFruit(slot())).toBe(4);
+    expect(daysToFruit(slot({ wateredDays: 1, wateredToday: true }))).toBe(4); // watered on its first day: the same morning
+    expect(daysToFruit(slot({ wateredDays: 2 }))).toBe(2);
   });
 
-  it("groups by crop and day, across empty slots", () => {
-    const events = comingUp(fall(9), [slot({ crop: null }), slot({ wateredDays: 7 }), slot({ wateredDays: 7 }), slot({ wateredDays: 10, ripe: true })], []);
-    expect(events.filter((e) => e.kind === "ripe").map((e) => [e.dayCount, e.text])).toEqual([
-      [68, "Pumpkin ×1 ready to harvest"],
-      [71, "Pumpkin ×2 ripe"],
+  it("groups by crop and day, across empty slots; one that has sprouted isn't marked", () => {
+    const events = comingUp(fall(9), [slot({ crop: null }), slot({ wateredDays: 1 }), slot({ wateredDays: 1 }), slot({ wateredDays: 2 }), slot({ wateredDays: 3, sprouted: true })], []);
+    expect(events.filter((e) => e.kind === "fruit").map((e) => [e.dayCount, e.text])).toEqual([
+      [70, "Pumpkin ×1 may give its first fruit"],
+      [71, "Pumpkin ×2 may give their first fruit"],
     ]);
   });
-});
 
-describe("CAL-3, FARM-9: a crop that ripens after the season ends", () => {
-  it("is listed with its date, like any other", () => {
-    expect(comingUp(fall(29), [slot(), slot()], []).filter((e) => e.kind === "ripe").map((e) => [e.dayCount, e.text])).toEqual([[98, "Pumpkin ×2 ripe"]]); // Winter 9
+  it("FARM-9: not when the season ends first; the last day says the plants go", () => {
+    const events = comingUp(fall(27), [slot()], []);
+    expect(events.map((e) => e.text)).toEqual(["Last day of Fall. Tomorrow is Winter. Your plants die tonight."]);
   });
 });
 
@@ -66,28 +64,28 @@ describe("CAL-5, CAL-7: jobs and the season", () => {
 
 describe("CAL-1, CAL-2, CAL-6: the page", () => {
   it("30 days with today marked, pictures on the days, and Coming up from every plot", async () => {
-    server([slot({ wateredDays: 7 }), slot({ crop: null })], [job()]);
+    server([slot({ wateredDays: 1 }), slot({ crop: null })], [job()]);
     render(<CalendarScreen date={fall(9)} onOffline={() => {}} />);
     expect(screen.getByRole("heading", { name: "Fall · Year 1" })).toBeInTheDocument();
     expect(screen.getAllByTestId(/^day-/)).toHaveLength(30);
     expect(screen.getByTestId("day-9")).toHaveAttribute("aria-current", "date");
-    await waitFor(() => expect(screen.getByTestId("day-12")).toHaveAccessibleName("Fall 12, Pumpkin ×1 ripe"));
-    expect(screen.getByTestId("day-11")).toHaveAccessibleName("Fall 11, Pumpkin ×1 ripe, Last day for Gill Netter's job: 10 Trout"); // Plot 2's crop
+    await waitFor(() => expect(screen.getByTestId("day-12")).toHaveAccessibleName("Fall 12, Pumpkin ×1 may give its first fruit"));
+    expect(screen.getByTestId("day-11")).toHaveAccessibleName("Fall 11, Pumpkin ×1 may give its first fruit, Last day for Gill Netter's job: 10 Trout"); // Plot 2's crop
     expect([...screen.getByTestId("day-11").querySelectorAll("img")].map((i) => i.getAttribute("src"))).toEqual(["/icons/field-pumpkin-ripe.png", "/icons/menu-news-board.png"]);
     expect(screen.getByTestId("day-30").querySelector("img")).toHaveAttribute("src", "/icons/month-winturr.png");
     const next = within(screen.getByRole("region", { name: "Coming up" })).getAllByRole("listitem");
     expect(next.map((l) => l.querySelector("p")!.textContent)).toEqual(["Fall 11", "Fall 11", "Fall 12", "Fall 30"]);
-    expect(screen.getByText("Ripe days count on watering every day, today too.")).toBeInTheDocument();
+    expect(screen.getByText("First fruits count on watering every day, today too.")).toBeInTheDocument();
   });
 
-  it("opens with what it last knew, with crops that ripen next season", async () => {
-    server([slot({ wateredDays: 1 })], []);
-    const first = render(<CalendarScreen date={fall(29)} onOffline={() => {}} />);
-    await screen.findByText(/^Winter 8/);
-    expect(within(screen.getByRole("region", { name: "Coming up" })).getAllByRole("listitem")[0]).toHaveTextContent("Tomorrow");
+  it("opens with what it last knew, before any answer", async () => {
+    server([slot({ wateredDays: 2 })], []);
+    const first = render(<CalendarScreen date={fall(12)} onOffline={() => {}} />);
+    await screen.findByText(/may give their first fruit/);
+    expect(within(screen.getByRole("region", { name: "Coming up" })).getAllByRole("listitem")[0]).toHaveTextContent("Fall 14");
     first.unmount();
-    render(<CalendarScreen date={fall(29)} onOffline={() => {}} />);
-    expect(screen.getByText(/^Winter 8/)).toBeInTheDocument(); // at once, before any answer
+    render(<CalendarScreen date={fall(12)} onOffline={() => {}} />);
+    expect(screen.getByText(/may give their first fruit/)).toBeInTheDocument(); // at once, before any answer
   });
 
   it("a failed read goes offline", async () => {

@@ -56,7 +56,7 @@ export const OWN_PAGES: readonly WikiPage[] = [
     {
       lines: [
         "The game opens here. Each row is something worth doing, with what it costs and a button. Only what you can do shows up.",
-        "Filling troughs, milking, gathering eggs, harvesting, emptying smelters, creameries and alchemy stands, sending dogs and watering are done right there, for as many as your energy, Feed and tool can cover. Planting, loading, jobs, fishing, mining and foraging open their page.",
+        "Filling troughs, milking, gathering eggs, emptying smelters, creameries and alchemy stands, sending dogs and watering are done right there, for as many as your energy, Feed and tool can cover. Planting, loading, jobs, fishing, mining and foraging open their page.",
       ],
     },
     { title: "Handle all", lines: ["Does every one-tap row, once each, in the order they're listed: troughs first, so tomorrow's milk and eggs are safe before your energy runs low. It skips what it can't do."] },
@@ -77,8 +77,8 @@ export const OWN_PAGES: readonly WikiPage[] = [
   own("calendar", "Your farm", "This season's days, and what's coming", [
     {
       lines: [
-        `The season's ${num(B.time.daysPerMonth)} days, with today filled in. It marks the day each crop will be ripe, the last day of each [[how:jobs|job]], and which season is next. Under it, Coming up lists them all, soonest first.`,
-        "A crop's day counts on you watering it every day, today included. Each day you miss moves it back a day. See [[how:farming]].",
+        `The season's ${num(B.time.daysPerMonth)} days, with today filled in. It marks the day each seed may give its first fruit, the last day of each [[how:jobs|job]], and which season is next. Under it, Coming up lists them all, soonest first.`,
+        "A seed's day counts on you watering it every day, today included. Each day you miss moves it back a day. See [[how:farming]].",
         "The [[how:blessings|monthly blessings]] aren't on it: they follow the real calendar.",
       ],
     },

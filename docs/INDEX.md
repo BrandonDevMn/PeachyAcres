@@ -33,7 +33,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/news-board.md](design/news-board.md) | NEWS | The News Board: daily jobs, what they pay, hearts and Relationships, the Updates tab |
 | [design/guilds.md](design/guilds.md) | GUILD | Starting, joining and leaving guilds, codes, the guild master, profiles, the shared chest |
 | [design/library.md](design/library.md) | LIB | Shelf Help, the game's wiki: what every page says, where its numbers come from, page ids |
-| [design/farming.md](design/farming.md) | FARM | Crops, plots and their prices, planting, watering, ripening, harvesting |
+| [design/farming.md](design/farming.md) | FARM | Crops, plots and their prices, planting, watering, fruit, the season's end |
 | [design/combat.md](design/combat.md) | COMBAT | Battles: when they start, enemies and drops, turns, winning and losing |
 | [design/items.md](design/items.md) | ITEM | The item list, stacks, starting with nothing, item pictures and categories, throwing away |
 | [design/account.md](design/account.md) | ACCOUNT | Signing in and out, several farmers on one passkey, profile, settings, deleting a farmer, sharing |
@@ -65,7 +65,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/aquarium.md](ux/aquarium.md) | AQUAUI | The Aquarium page: Add fish, Remove fish, and the tank they swim in |
 | [ux/bonfire.md](ux/bonfire.md) | FIREUI | The Bonfire page: the fire, how it moves, full screen |
 | [ux/library.md](ux/library.md) | LIBUI | Shelf Help's front page, search, lists and pages, and the library icon used all over the game |
-| [ux/calendar.md](ux/calendar.md) | CAL | The Calendar page: this season's days, ripe crops, job deadlines, the season change |
+| [ux/calendar.md](ux/calendar.md) | CAL | The Calendar page: this season's days, first fruits, job deadlines, the season change |
 | [ux/solitaire.md](ux/solitaire.md) | SOLI | Solitaire: the card game on the phone, its table, deals that can be won, hints |
 | [ux/cards.md](ux/cards.md) | CARDS | The playing cards of Solitaire and Blackjack: suits and their animals, their shape, the paintings |
 | [ux/offline.md](ux/offline.md) | OFF | What works with no connection, and the Offline mode switch |

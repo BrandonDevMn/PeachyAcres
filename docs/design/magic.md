@@ -38,7 +38,7 @@ Nobody buys Paper, scrolls or runes (TOWN-2).
 - Several runes on one tool, or replacing one: the user chose one, for good (2026-12-25).
 - More spells, and monsters weak to fire (COMBAT-20).
 - What each season does with its element, and monsters' elements and weaknesses (COMBAT-20, COMBAT-21; the user: "soon").
-- Fortune on the other tools (skipped for now by the user, 2026-12-25). Claude's suggestions: a Watering can makes abundant harvests likelier
-  (the d3's 1 in 3 becomes 50%, 67%, 100%); a Milk pail has a 25%, 50%, 100% chance of 2 milk or eggs; a Sword the same for a monster's drop,
+- Fortune on the other tools (skipped for now by the user, 2026-12-25). Claude's suggestions: a chance of 2 fruits for a Watering can;
+  a Milk pail has a 25%, 50%, 100% chance of 2 milk or eggs; a Sword the same for a monster's drop,
   not a boss's item, counting the Sword in use when the fight starts.
 - Protection for armor, blocking 1, 2 or 3 more of any hit ("no protection for now", the user, 2026-12-25).

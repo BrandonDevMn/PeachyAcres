@@ -65,16 +65,15 @@ describe("FARM-6, FARM-11: the Watering can", () => {
     for (const body of [{ slot: 1 }, {}]) expect((await json(await call(app, "POST", "/api/v1/me/field/waterings", cookie, body))).error.code).toBe("too_tired");
   });
 
-  it("SKILL-10: a better can makes abundant harvests likelier, one at a time and all at once", async () => {
-    for (const [roll, abundant] of [[21, true], [20, false]] as const) {
-      const app = createApp(() => NOW, picks(roll - 1, 2));
+  it("SKILL-10: a better can makes a fruit likelier, one plant at a time and all at once", async () => {
+    for (const [roll, fruit] of [[21, 1], [20, 0]] as const) {
+      const app = createApp(() => NOW, picks(roll - 1));
       const { cookie, farmId } = await player(app, { "diamond-watering-can": 1 });
       await env.DB.prepare("update characters set day_count = 12 where farm_id = ?").bind(farmId).run();
       await slot(farmId, 1, 10, 11);
-      expect(await json(await call(app, "POST", "/api/v1/me/field/harvests", cookie, { slot: 1 }))).toMatchObject({ abundant });
-      await slot(farmId, 1, 10, 11);
-      const again = createApp(() => NOW, picks(roll - 1, 2));
-      expect((await json(await call(again, "POST", "/api/v1/me/field/all", cookie, { action: "harvest" }))).crops).toBe(abundant ? 2 : 1);
+      expect((await json(await call(app, "POST", "/api/v1/me/field/waterings", cookie, { slot: 1 }))).fruit).toHaveLength(fruit);
+      await slot(farmId, 2, 10, 11);
+      expect((await json(await call(app, "POST", "/api/v1/me/field/all", cookie, { action: "water" }))).crops).toBe(fruit);
     }
   });
 });

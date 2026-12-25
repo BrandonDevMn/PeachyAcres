@@ -74,12 +74,10 @@ describe("TOWN-2, TOWN-5: what they sell", () => {
       { itemId: "watering-can", price: 0 },
       ...better("watering-can"),
       { itemId: "strawberry-seeds", price: 10 },
-      { itemId: "coffee-seeds", price: 10 },
       { itemId: "thistle-seeds", price: 10 },
     ]);
     expect(stockPrice("petunia", "peach-seeds", "soomer")).toBe(10);
     expect(stockPrice("petunia", "peach-seeds", "sprong")).toBeNull();
-    expect(stockFor("petunia", "fumble").map((s) => s.itemId)).toEqual(["watering-can", ...better("watering-can").map((s) => s.itemId), "pumpkin-seeds", "coffee-seeds", "thistle-seeds"]);
     expect(stockFor("petunia", "winturr")).toEqual([{ itemId: "watering-can", price: 0 }, ...better("watering-can")]);
   });
 
@@ -94,14 +92,14 @@ describe("TOWN-2, TOWN-5: what they sell", () => {
 });
 
 describe("TOWN-2: Petunia's prices", () => {
-  it("CREAM-3: Mayonnaise and Cheese pay 15 more than what goes in them", () => {
+  it("CREAM-3: Mayonnaise and Cheese pay 1.5 times what goes in them, or a little more", () => {
     const { milk, egg, mayonnaise, cheese } = MERCHANTS.daisy as Record<string, number>;
-    expect(mayonnaise! - milk! - egg!).toBe(15);
-    expect(cheese! - milk! - MERCHANTS.petunia!.thistle!).toBe(15);
+    expect(mayonnaise! / (milk! + egg!)).toBeCloseTo(1.5, 5);
+    expect(cheese! / (milk! + MERCHANTS.petunia!.thistle!)).toBeCloseTo(1.57, 2);
   });
 
-  it("she buys the five crops for 80 each, nothing else", () => {
-    expect(MERCHANTS.petunia).toEqual({ strawberry: 80, peach: 80, pumpkin: 80, "coffee-beans": 80, thistle: 80 });
+  it("she buys the five crops for 15 each, nothing else", () => {
+    expect(MERCHANTS.petunia).toEqual({ strawberry: 15, peach: 15, pumpkin: 15, "coffee-beans": 15, thistle: 15 });
     expect(priceAt("petunia", "strawberry-seeds")).toBeNull();
     expect(priceAt("petunia", "trout")).toBeNull();
   });

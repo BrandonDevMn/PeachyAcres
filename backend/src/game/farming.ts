@@ -8,8 +8,8 @@ import type { RandomInt } from "./character";
 
 /** Slots in each plot. */
 export const FIELD_SLOTS = 10;
-/** Watered days a crop needs before it is ripe. */
-export const DAYS_TO_RIPEN = balance.farming.daysToRipen;
+/** FARM-7: watered days before a seed has sprouted. */
+export const DAYS_TO_SPROUT = balance.farming.daysToSprout;
 
 export interface SlotRow {
   slot: number;
@@ -17,19 +17,24 @@ export interface SlotRow {
   plantedDay: number;
   wateredDays: number;
   lastWateredDay: number | null;
+  /** The day it last gave a fruit. */
+  fruitDay?: number | null;
 }
 
 export function isSlot(slot: unknown): slot is number {
   return typeof slot === "number" && Number.isInteger(slot) && slot >= 1 && slot <= FIELD_SLOTS;
 }
 
-/** Rule 4: ripe the morning after its 10th watered day, once the day has moved on. */
-export function isRipe(row: SlotRow, today: number): boolean {
-  return row.wateredDays >= DAYS_TO_RIPEN && row.lastWateredDay !== null && today > row.lastWateredDay;
+/**
+ * FARM-8: whether watering this plant today rolls for its fruit: yesterday it had sprouted already, and was watered. Crops from when they
+ * ripened once count the same (FARM-13).
+ */
+export function mayBear(row: SlotRow, today: number): boolean {
+  return row.wateredDays > DAYS_TO_SPROUT && row.lastWateredDay === today - 1;
 }
 
 /**
- * One plot as the player sees it: 10 slots numbered 1 to 10. A crop stays whatever the season (FARM-9). docs/design/farming.md:
+ * One plot as the player sees it: 10 slots numbered 1 to 10. docs/design/farming.md:
  * slots are stored numbered across plots (plot 2 holds 11 to 20), so plot 1 is today's field.
  */
 export function fieldView(rows: readonly SlotRow[], today: number, plot = 1): FieldSlot[] {
@@ -41,16 +46,19 @@ export function fieldView(rows: readonly SlotRow[], today: number, plot = 1): Fi
     return {
       slot: i + 1,
       crop: row.crop as Crop["id"],
-      wateredDays: Math.min(row.wateredDays, DAYS_TO_RIPEN),
+      wateredDays: Math.min(row.wateredDays, DAYS_TO_SPROUT),
       wateredToday: row.lastWateredDay === today,
-      ripe: isRipe(row, today),
+      ripe: false,
+      sprouted: row.wateredDays >= DAYS_TO_SPROUT,
+      mayBear: mayBear(row, today),
+      fruited: row.fruitDay === today,
     };
   });
 }
 
-/** Can this slot be watered today: growing, not ripe, not watered yet. */
+/** FARM-6: can this slot be watered today: planted, and not watered yet. */
 export function needsWater(slot: FieldSlot): boolean {
-  return slot.crop !== null && !slot.ripe && !slot.wateredToday && slot.wateredDays < DAYS_TO_RIPEN;
+  return slot.crop !== null && !slot.wateredToday;
 }
 
 /** Rule 3: "Water all" waters the slots that need it, in slot order, as far as energy goes. */
@@ -59,21 +67,28 @@ export function waterAllPlan(field: readonly FieldSlot[], energy: number, each: 
   return field.filter(needsWater).slice(0, affordable).map((s) => s.slot);
 }
 
-export type PlantRefusal = "out_of_season" | "slot_taken" | "no_seed";
+export type PlantRefusal = "out_of_season" | "too_late" | "slot_taken" | "no_seed";
 
-/** FARM-5, in order: a crop that grows this month, an empty slot, a seed. */
+/** FARM-12: whether it's too late in the season to plant. */
+export const tooLate = (day: number): boolean => day > balance.farming.lastPlantingDay;
+
+/** FARM-5, in order: a crop that grows this month, in time, an empty slot, a seed. */
 export function plantRefusal({
   crop,
   month,
+  day,
   slotTaken,
   hasSeed,
 }: {
   crop: Crop | null;
   month: Month;
+  /** Of the season, 1 to 30. */
+  day: number;
   slotTaken: boolean;
   hasSeed: boolean;
 }): PlantRefusal | null {
   if (!crop || !growsIn(crop, month)) return "out_of_season";
+  if (tooLate(day)) return "too_late";
   if (slotTaken) return "slot_taken";
   if (!hasSeed) return "no_seed";
   return null;
@@ -97,7 +112,7 @@ export function isPlot(plot: unknown, owned: number): plot is number {
   return typeof plot === "number" && Number.isInteger(plot) && plot >= 1 && plot <= owned;
 }
 
-/** A plot's counts: ripe, needing water today, growing (planted, not ripe), empty. */
+/** A plot's counts: needing water today, growing (planted), empty; `ripe` is always 0, for older pages. */
 export function plotCounts(view: readonly FieldSlot[]): { ripe: number; thirsty: number; growing: number; empty: number } {
   return {
     ripe: view.filter((s) => s.ripe).length,
@@ -107,13 +122,5 @@ export function plotCounts(view: readonly FieldSlot[]): { ripe: number; thirsty:
   };
 }
 
-/**
- * docs/design/skills.md: a harvest's Farming roll. A d100 at the Farming chance (plus the Watering can's bonus) makes it abundant; then a
- * d3 decides the crops: 1 or 2 gives 1 (as usual), 3 gives 2. A miss gives 1.
- */
-export function harvestRoll(randomInt: RandomInt, level = 1, bonus = 0): { d100: number; d3: number | null; crops: number } {
-  const d100 = randomInt(100) + 1;
-  if (d100 < successFrom(level, bonus)) return { d100, d3: null, crops: 1 };
-  const d3 = randomInt(3) + 1;
-  return { d100, d3, crops: d3 === balance.farming.abundantOnD3 ? balance.farming.abundantCrops : 1 };
-}
+/** FARM-8: a plant's roll for its fruit: a d100 at the Farming chance (SKILL-4), plus the Watering can's bonus. */
+export const bearsFruit = (randomInt: RandomInt, level: number, bonus: number): boolean => randomInt(100) + 1 >= successFrom(level, bonus);

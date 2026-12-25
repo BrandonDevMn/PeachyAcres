@@ -257,7 +257,7 @@ describe("LIB-9: How to play", () => {
     expect(words("how:fishing")).toContain("Legendary 0.2% 1,000 Peachies");
     expect(words("how:fish-rarity")).toContain("Common 50.26% 12 4.188%, 1 in 24");
     expect(words("how:tools")).toContain("Iron 50 +15% 250");
-    expect(words("how:harvest")).toContain("55% × 1 in 3 = 18.3% of harvests give 2.");
+    expect(words("how:harvest")).toContain("Farming level 1 with a Wooden can: 55% a plant, each day.");
     expect(words("how:stages")).toContain("11 6%"); // STAGE-6
     expect(words("how:skills")).toContain("5 400 1,000"); // SKILL-3: 10 + 20 + 30 + 40
     expect(words("how:skills")).toContain("2 10 1,100 12"); // PLAYER-12, PLAYER-13
@@ -347,8 +347,8 @@ describe("LIBUI-1, LIBUI-2: the front page", () => {
     expect(results()[0]).toHaveTextContent("Diamond PickaxeItems · Tools");
     expect(screen.queryByRole("list", { name: "Sections" })).not.toBeInTheDocument();
     await userEvent.clear(box);
-    await userEvent.type(box, "abundant");
-    expect(results().map((r) => r.textContent)).toEqual(expect.arrayContaining([expect.stringContaining("HarvestingHow to play")]));
+    await userEvent.type(box, "no harvesting");
+    expect(results().map((r) => r.textContent)).toEqual(expect.arrayContaining([expect.stringContaining("FruitHow to play")]));
     await userEvent.clear(box);
     await userEvent.type(box, "zzz");
     expect(screen.getByRole("status")).toHaveTextContent("Nothing about that.");

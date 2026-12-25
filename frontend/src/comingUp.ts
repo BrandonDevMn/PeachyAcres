@@ -11,39 +11,39 @@ import { personName } from "./townspeople";
 export const DAYS = balance.time.daysPerMonth;
 
 export interface CalendarEvent {
-  kind: "ripe" | "job" | "season";
+  kind: "fruit" | "job" | "season";
   /** The player's day count it falls on. */
   dayCount: number;
   icon: string;
   text: string;
 }
 
-/** FARM-7: days until a growing crop is ripe when it's watered every day from today; 0 when it's ripe. */
-export function daysToRipe(slot: FieldSlot): number {
-  if (slot.ripe) return 0;
-  return balance.farming.daysToRipen - slot.wateredDays + (slot.wateredToday ? 1 : 0);
+/** FARM-7, FARM-8: days until a seed that hasn't sprouted may give its first fruit, watered every day from today. */
+export function daysToFruit(slot: FieldSlot): number {
+  return balance.farming.daysToSprout + 1 - slot.wateredDays + (slot.wateredToday ? 1 : 0);
 }
 
 /** CAL-3, CAL-5: everything coming up, soonest first. */
 export function comingUp(date: GameDate, slots: readonly FieldSlot[], jobs: readonly TownJob[]): CalendarEvent[] {
   const lastDay = date.dayCount + DAYS - date.day;
-  const ripe = new Map<string, { crop: string; dayCount: number; n: number }>();
+  const first = new Map<string, { crop: string; dayCount: number; n: number }>();
   for (const slot of slots) {
-    if (!slot.crop) continue;
-    const dayCount = date.dayCount + daysToRipe(slot);
+    if (!slot.crop || slot.sprouted) continue;
+    const dayCount = date.dayCount + daysToFruit(slot);
+    if (dayCount > lastDay) continue; // FARM-9: it dies first
     const key = `${slot.crop}-${dayCount}`;
-    const group = ripe.get(key) ?? { crop: slot.crop, dayCount, n: 0 };
+    const group = first.get(key) ?? { crop: slot.crop, dayCount, n: 0 };
     group.n += 1;
-    ripe.set(key, group);
+    first.set(key, group);
   }
   const nextMonth = dateFromDayCount(lastDay + 1).month;
   const nameOf = (crop: string) => itemName(crop as ItemId); // a crop's item has its id
   const events: CalendarEvent[] = [
-    ...[...ripe.values()].map(({ crop, dayCount, n }) => ({
-      kind: "ripe" as const,
+    ...[...first.values()].map(({ crop, dayCount, n }) => ({
+      kind: "fruit" as const,
       dayCount,
       icon: fieldIcon(`${crop}-ripe` as FieldIcon),
-      text: `${nameOf(crop)} ×${n} ${dayCount === date.dayCount ? "ready to harvest" : "ripe"}`,
+      text: `${nameOf(crop)} ×${n} may give ${n === 1 ? "its" : "their"} first fruit`,
     })),
     ...jobs.map((job) => ({
       kind: "job" as const,
@@ -55,7 +55,7 @@ export function comingUp(date: GameDate, slots: readonly FieldSlot[], jobs: read
       kind: "season" as const,
       dayCount: lastDay,
       icon: monthIcon(nextMonth),
-      text: `Last day of ${MONTH_NAMES[date.month]}. Tomorrow is ${MONTH_NAMES[nextMonth]}.`,
+      text: `Last day of ${MONTH_NAMES[date.month]}. Tomorrow is ${MONTH_NAMES[nextMonth]}.${slots.some((s) => s.crop) ? " Your plants die tonight." : ""}`,
     },
   ];
   return events.sort((a, b) => a.dayCount - b.dayCount);

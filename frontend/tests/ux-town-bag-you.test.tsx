@@ -214,15 +214,15 @@ describe("INV-11, INV-15: categories", () => {
       mayonnaise: ["Food", "Made in your creamery. Can't be eaten on its own"],
       cheese: ["Food", "Made in your creamery"],
       yogurt: ["Food", "Made in your creamery"],
-      "thistle-seeds": ["Seeds", "Petunia sells these in Spring, Summer and Fall"],
-      thistle: ["Crops", "Plant in Spring, Summer and Fall"],
+      "thistle-seeds": ["Seeds", "Petunia sells these in Spring"],
+      thistle: ["Crops", "Plant in Spring"],
       "peach-seeds": ["Seeds", "Petunia sells these in Summer"],
       "pumpkin-seeds": ["Seeds", "Petunia sells these in Fall"],
-      "coffee-seeds": ["Seeds", "Petunia sells these in Spring, Summer and Fall"],
+      "coffee-seeds": ["Seeds", "Petunia sells these in Fall"],
       strawberry: ["Crops", "Plant in Spring"],
       peach: ["Crops", "Plant in Summer"],
       pumpkin: ["Crops", "Plant in Fall"],
-      "coffee-beans": ["Crops", "Plant in Spring, Summer and Fall"],
+      "coffee-beans": ["Crops", "Plant in Fall"],
     });
     expect([buyerOf("trout"), buyerOf("stone"), buyerOf("peach"), buyerOf("pickaxe"), buyerOf("peach-seeds")]).toEqual(["gill", "rocky", "petunia", null, null]);
     expect([buyerOf("oak-wood"), buyerOf("royal-acorn"), buyerOf("axe")]).toEqual(["walter", "walter", null]);

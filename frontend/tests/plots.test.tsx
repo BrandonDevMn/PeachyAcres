@@ -58,16 +58,15 @@ function server(fake: Fake = {}) {
 
 describe("FARMUI-2: words", () => {
   it("a plot's status", () => {
-    expect(plotStatus(counts({ plot: 1, ripe: 3, thirsty: 5, growing: 5 }))).toBe("3 ripe, 5 need water");
+    expect(plotStatus(counts({ plot: 1, thirsty: 5, growing: 5 }))).toBe("5 need water");
     expect(plotStatus(counts({ plot: 1, thirsty: 1, growing: 1 }))).toBe("1 needs water");
-    expect(plotStatus(counts({ plot: 1, ripe: 2 }))).toBe("2 ripe");
     expect(plotStatus(counts({ plot: 1, growing: 4 }))).toBe("Growing");
     expect(plotStatus(counts({ plot: 1 }))).toBe("Empty");
   });
 
   it("every plot adds up (for the sleep sheet)", () => {
     const farm = totalOf([counts({ plot: 1, ripe: 3, growing: 2, empty: 5 }), counts({ plot: 2, ripe: 4, thirsty: 1, growing: 1, empty: 5 })]);
-    expect(farm).toEqual({ ripe: 7, thirsty: 1, growing: 3, empty: 10 });
+    expect(farm).toEqual({ thirsty: 1, growing: 3, empty: 10 });
   });
 
   it("pages", () => {

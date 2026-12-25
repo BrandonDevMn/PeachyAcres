@@ -257,7 +257,7 @@ describe("CRAFTUI-6: the Kitchen", () => {
     expect(list).toHaveTextContent("Ready to cook");
     expect(within(list).getByRole("img", { name: "1 Coal + 1 Trout + 10 energy = Cooked Fish" })).toBeInTheDocument();
     await userEvent.click(within(list).getByRole("button", { name: /= Coffee/ }));
-    expect(screen.getByRole("dialog", { name: "Make Coffee?" })).toHaveTextContent("Drinking it gives +500 energy");
+    expect(screen.getByRole("dialog", { name: "Make Coffee?" })).toHaveTextContent("Drinking it gives +100 energy");
     await userEvent.click(screen.getByRole("button", { name: "Not now" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await userEvent.click(within(list).getByRole("button", { name: /= Scrambled Eggs/ }));

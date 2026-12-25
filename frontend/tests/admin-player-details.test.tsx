@@ -18,7 +18,7 @@ const DETAILS: AdminPlayerDetails = {
     {
       plot: 1,
       slots: [
-        { slot: 1, crop: "strawberry", wateredDays: 10, wateredToday: false, ripe: true },
+        { slot: 1, crop: "strawberry", wateredDays: 3, wateredToday: true, ripe: false, fruited: true },
         { slot: 2, crop: "strawberry", wateredDays: 3, wateredToday: true, ripe: false },
         { slot: 3, crop: "strawberry", wateredDays: 3, wateredToday: false, ripe: false },
         { slot: 4, crop: null, wateredDays: 0, wateredToday: false, ripe: false },
@@ -90,7 +90,7 @@ describe("ADMIN-4: a player's tabs", () => {
     ]);
     await userEvent.click(screen.getByRole("tab", { name: "Farm" }));
     expect(within(screen.getByRole("region", { name: "Plot 1" })).getAllByRole("listitem").map((l) => l.textContent)).toEqual([
-      "1: Strawberry, ripe",
+      "1: Strawberry, gave a fruit today",
       "2: Strawberry, watered today",
       "3: Strawberry, thirsty",
       "4: empty",

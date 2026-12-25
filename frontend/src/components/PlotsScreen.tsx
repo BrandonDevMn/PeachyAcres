@@ -13,14 +13,14 @@ import { inUse, ownsAny, useMyTools } from "../myTools";
 import ConfirmDialog from "./ConfirmDialog";
 import SeedChoice, { seedsOf } from "./SeedChoice";
 import Sheet, { sheetBody } from "./Sheet";
-import FieldScreen, { canCost } from "./FieldScreen";
+import FieldScreen, { canCost, isTooLate, seasonLeft, wateredText } from "./FieldScreen";
 import ToolCard from "./ToolCard";
 import MenuItemRow from "./MenuItemRow";
 import type { Toast } from "./Toasts";
 
-type Bulk = FieldAllAction;
+type Bulk = Exclude<FieldAllAction, "harvest">;
 /** FARMUI-17: the button while its action runs. */
-const RUNNING: Record<Bulk, string> = { plant: "Planting…", water: "Watering…", harvest: "Harvesting…" };
+const RUNNING: Record<Bulk, string> = { plant: "Planting…", water: "Watering…" };
 
 export default function PlotsScreen({ gold: have, items = null, date, energy = 0, farm, onStats = () => {}, onItems, onOffline, onGo, onToast }: {
   gold: number | null; items?: InventoryItem[] | null; date?: GameDate; energy?: number;
@@ -50,15 +50,14 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
   const seeds = items ? crops.reduce((n, crop) => n + seedsOf(crop, items), 0) : 0;
   const empty = list.plots.reduce((n, p) => n + p.empty, 0);
   const thirsty = list.plots.reduce((n, p) => n + p.thirsty, 0);
-  const ripe = list.plots.reduce((n, p) => n + p.ripe, 0);
   const each = canCost(tools); // FARM-11
   // FARMUI-4: as many as energy and the Watering can in use cover.
   const can = inUse("watering-can", tools);
   const uses = can?.usesLeft ?? 0;
-  const canPlant = empty > 0 && seeds > 0 && !!can;
+  const late = isTooLate(date); // FARM-12
+  const canPlant = !late && empty > 0 && seeds > 0 && !!can;
   const ableToPlant = Math.min(uses, Math.floor(energy / each)); // FARM-10
   const canWater = Math.min(thirsty, uses, Math.floor(energy / each));
-  const canHarvest = Math.min(ripe, uses, Math.floor(energy / each));
   const noCan = ownsAny("watering-can", tools) ? "Pick a watering can" : "Need watering can";
   const of = (n: number, all: number) => (n < all ? `${n} of ${all}` : `${n}`);
 
@@ -82,31 +81,29 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
     try {
       const answer = await fieldAll(kind, crop?.id);
       if (answer.kind === "done") {
-        const { plots, items: after, stats, slots, crops } = answer.result;
+        const { plots, items: after, stats, slots, fruit = [] } = answer.result;
         setGiven(Object.fromEntries(plots.map((p) => [p.plot, p.slots])));
         setList(remember("plots", { plots: plots.map(({ slots: _, ...counts }) => counts), nextPrice: list.nextPrice }));
         onItems?.(after); onStats(stats);
-        const n = kind === "harvest" ? crops : slots;
         onToast?.(kind === "plant"
-          ? { icon: crop ? itemIcon(crop.seed) : undefined, text: `Planted ${n} crop${n === 1 ? "" : "s"}` }
-          : kind === "water" ? { text: `Watered ${n} plant${n === 1 ? "" : "s"}` } : { text: `Harvested ${n} crop${n === 1 ? "" : "s"}` });
+          ? { icon: crop ? itemIcon(crop.seed) : undefined, text: `Planted ${slots} crop${slots === 1 ? "" : "s"}` }
+          : { ...(fruit[0] ? { icon: itemIcon(fruit[0].itemId) } : {}), text: wateredText(slots, fruit) });
       } else { setMessage(answer.message); await refresh(); }
       setRunning(null); setBusy(false);
     } catch { onOffline(); }
   };
   /** FARMUI-4: one slot changed, so the farm-wide labels count it at once. */
   const counted = (plot: number, slots: FieldSlot[]) =>
-    setList((now) => now && remember("plots", { ...now, plots: now.plots.map((p) => (p.plot === plot ? { plot, ...countsOf(slots) } : p)) }));
+    setList((now) => now && remember("plots", { ...now, plots: now.plots.map((p) => (p.plot === plot ? { plot, ripe: 0, ...countsOf(slots) } : p)) }));
 
   const actions: Array<{ kind: Bulk; label: string; disabled: boolean; cost: number }> = [
-    { kind: "plant", label: crops.length === 0 ? "Plant all · Not in Winter" : empty === 0 ? "Plant all · No empty slots" : seeds === 0 ? "Plant all · No seeds" : !can ? `Plant all · ${noCan}` : `Plant all · ${empty} empty slot${empty === 1 ? "" : "s"}`, disabled: locked || !canPlant, cost: each },
+    { kind: "plant", label: crops.length === 0 ? "Plant all · Not in Winter" : late ? "Plant all · Too late this season" : empty === 0 ? "Plant all · No empty slots" : seeds === 0 ? "Plant all · No seeds" : !can ? `Plant all · ${noCan}` : `Plant all · ${empty} empty slot${empty === 1 ? "" : "s"}`, disabled: locked || !canPlant, cost: each },
     { kind: "water", label: thirsty === 0 ? "Water all · Nothing thirsty" : !can ? `Water all · ${noCan}` : canWater === 0 ? `Water all · Need ${each - energy} more energy` : `Water all · ${of(canWater, thirsty)} crops · ${canWater * each} energy`, disabled: locked || thirsty === 0 || !can, cost: each },
-    { kind: "harvest", label: ripe === 0 ? "Harvest all · Nothing ready" : !can ? `Harvest all · ${noCan}` : canHarvest === 0 ? `Harvest all · Need ${each - energy} more energy` : `Harvest all · ${of(canHarvest, ripe)} crops · ${canHarvest * each} energy`, disabled: locked || ripe === 0 || !can, cost: each },
   ];
 
   return <>
     <div aria-label="Farm-wide plot actions" className="grid grid-cols-2 gap-2">
-      {actions.map((a) => <button key={a.kind} type="button" disabled={a.disabled} onClick={withEnergy(energy, a.cost, () => (a.kind === "plant" ? setAskingPlant(true) : runBulk(a.kind)))} className="min-h-14 rounded-xl bg-peach-600 px-3 py-2 font-semibold text-white disabled:bg-stone-300 disabled:text-stone-600 last:col-span-2">{running === a.kind ? RUNNING[a.kind] : a.label}</button>)}
+      {actions.map((a) => <button key={a.kind} type="button" disabled={a.disabled} onClick={withEnergy(energy, a.cost, () => (a.kind === "plant" ? setAskingPlant(true) : runBulk(a.kind)))} className="min-h-14 rounded-xl bg-peach-600 px-3 py-2 font-semibold text-white disabled:bg-stone-300 disabled:text-stone-600">{running === a.kind ? RUNNING[a.kind] : a.label}</button>)}
     </div>
     {message && <p role="status" className="text-center font-semibold text-peach-600">{message}</p>}
     <ToolCard kind="watering-can" items={items} noTool="You need a watering can. Petunia gives your first one free." onOffline={onOffline} />
@@ -120,6 +117,7 @@ export default function PlotsScreen({ gold: have, items = null, date, energy = 0
     {askingPlant && <Sheet labelledBy="seed-title" onClosed={() => setAskingPlant(false)}>
       {(close) => <div className={`${sheetBody} items-center`}>
         <h2 id="seed-title" className="font-rounded text-xl font-bold">What do you want to plant?</h2>
+        {seasonLeft(date) && <p className="text-sm text-bark/80">{seasonLeft(date)}</p>}
         <SeedChoice month={month} items={items} busy={busy} line={(n) => `Plants ${of(Math.min(n, empty, ableToPlant), empty)} slot${empty === 1 ? "" : "s"} · ${Math.min(n, empty, ableToPlant) * each} energy · You have ${n}`} onPick={(crop) => { close(); void runBulk("plant", crop); }} onBuy={() => { close(); onGo?.("petunia"); }} />
         <button type="button" onClick={close} className="min-h-11 min-w-11 w-full rounded-xl px-6 font-semibold text-bark/70">Not now</button>
       </div>}

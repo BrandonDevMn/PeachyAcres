@@ -306,10 +306,17 @@ export interface FieldSlot {
   slot: number;
   /** What grows there, or null for empty soil. */
   crop: import("./crops").CropId | null;
-  /** Watered days so far, 0 to 10. */
+  /** Watered days so far, up to balance.farming.daysToSprout: older pages count to 10 and stop offering water there (BE-7). */
   wateredDays: number;
   wateredToday: boolean;
+  /** Always false: only older pages have something to harvest (FARM-8, BE-7). */
   ripe: boolean;
+  /** FARM-7: these are left out on empty soil. */
+  sprouted?: boolean;
+  /** FARM-8: watering it today rolls for its fruit. */
+  mayBear?: boolean;
+  /** It gave a fruit today. */
+  fruited?: boolean;
 }
 
 export interface FieldResponse {
@@ -328,9 +335,9 @@ export interface FieldActionRequest {
 export interface PlotSummary {
   plot: number;
   ripe: number;
-  /** Growing, not ripe, not watered today. */
+  /** Planted, not watered today. */
   thirsty: number;
-  /** Planted and not ripe yet. */
+  /** Planted. */
   growing: number;
   empty: number;
 }
@@ -360,23 +367,16 @@ export interface WateringResponse extends FieldResponse, ToolsAfter {
   stats: PlayerStats;
   /** How many slots this watering watered. */
   watered: number;
+  /** FARM-8: what they bore, by crop, already in the Bag. */
+  fruit: import("./items").InventoryItem[];
+  items: import("./items").InventoryItem[];
   /** docs/design/skills.md: the skill this earned XP in, after it. */
   skill?: SkillGain;
   /** docs/design/player.md: the character level after this. */
   characterLevel?: CharacterLevelGain;
 }
 
-export interface HarvestResponse extends FieldResponse, ToolsAfter {
-  /** Energy after the harvest (FARM-8). */
-  stats?: PlayerStats;
-  items: import("./items").InventoryItem[];
-  /** The crops harvested: 1, or 2 on an abundant harvest's d3 of 3 (docs/design/skills.md). */
-  harvested: import("./items").InventoryItem;
-  /** docs/design/skills.md: whether the Farming roll made it an abundant harvest. */
-  abundant?: boolean;
-}
-
-/** docs/design/farming.md FARM-10: one action on every plot. */
+/** docs/design/farming.md FARM-10: one action on every plot. "harvest" is only from older pages, and is always refused (FARM-8). */
 export type FieldAllAction = "plant" | "water" | "harvest";
 export interface FieldAllRequest {
   action: FieldAllAction;
@@ -388,10 +388,11 @@ export interface FieldAllResponse extends ToolsAfter {
   plots: (PlotSummary & { slots: FieldSlot[] })[];
   items: import("./items").InventoryItem[];
   stats: PlayerStats;
-  /** How many slots it planted, watered or harvested. */
+  /** How many slots it planted or watered. */
   slots: number;
-  /** The crops harvested, abundant harvests included (0 for the others). */
+  /** FARM-8: how many fruits the watered plants bore, and which. */
   crops: number;
+  fruit: import("./items").InventoryItem[];
   /** docs/design/skills.md: the skill this earned XP in, after it (watering). */
   skill?: SkillGain;
   /** docs/design/player.md: the character level after this (watering). */
@@ -405,6 +406,8 @@ export interface SleepResponse {
   stats: PlayerStats;
   /** The new date, one day later. */
   date: GameDate;
+  /** FARM-9: the season whose plants just died, when the player had any. */
+  plantsDone?: Month;
 }
 
 // Calendar, docs/design/time.md.
@@ -505,6 +508,7 @@ export type ErrorCode =
   | "no_watering_can"
   | "already_watered"
   | "not_ripe"
+  | "too_late"
   | "field_changed"
   | "not_enough_gold"
   // docs/design/animals.md.

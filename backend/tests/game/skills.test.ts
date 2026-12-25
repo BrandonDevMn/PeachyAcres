@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolveTurn } from "../../src/game/battle";
 import { findFrom } from "../../src/game/blessings";
-import { harvestRoll } from "../../src/game/farming";
 import { rollCast } from "../../src/game/fishing";
 import { rollGo } from "../../src/game/gather";
 import { milkRoll } from "../../src/game/livestock";
@@ -67,16 +66,6 @@ describe("SKILL-4: the gathers, Ranching and Run use the skill", () => {
 
   it("SKILL-15: Combat has no chance: Run rolls nothing", () => {
     expect(resolveTurn({ enemy: "sasquatch", enemyHp: 6, health: 5, level: 1 }, "run", dice(), { skill: 1, sword: null, armor: 0 }).status).toBe("fled");
-  });
-});
-
-describe("SKILL-4: the abundant harvest", () => {
-  it("a miss gives 1 crop; a success rolls a d3: 1 or 2 gives 1, 3 gives 2", () => {
-    expect(harvestRoll(dice(44))).toEqual({ d100: 45, d3: null, crops: 1 });
-    expect(harvestRoll(dice(45, 0))).toEqual({ d100: 46, d3: 1, crops: 1 });
-    expect(harvestRoll(dice(45, 1))).toEqual({ d100: 46, d3: 2, crops: 1 });
-    expect(harvestRoll(dice(45, 2))).toEqual({ d100: 46, d3: 3, crops: 2 });
-    expect(harvestRoll(dice(44, 2), 2)).toEqual({ d100: 45, d3: 3, crops: 2 });
   });
 });
 

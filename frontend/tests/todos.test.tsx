@@ -31,7 +31,7 @@ const QUIET: Farm = {
 const BUSY: Farm = {
   ...QUIET,
   items: bag({ feed: 10, "strawberry-seeds": 3, coal: 2, "iron-ore": 2, milk: 1, egg: 1, stone: 10 }),
-  plots: plots({ ripe: 2, thirsty: 3, empty: 5 }),
+  plots: plots({ thirsty: 3, empty: 5 }),
   barns: [building(1, 0, animal("a"), animal("b", { fed: false }))],
   coops: [building(1, 0, animal("c"))],
   dogs: fakeKennels([dog("d", { trough: 0 })]),
@@ -64,7 +64,7 @@ describe("TODO-2: low energy", () => {
 describe("TODO-3, TODO-7: the rows and their order", () => {
   it("everything at once, troughs first, gathering last", () => {
     expect(ids({}, BUSY)).toEqual([
-      "fill-barns", "fill-coops", "fill-dogs", "collect-barns", "collect-coops", "harvest", "take-smelters", "take-creameries",
+      "fill-barns", "fill-coops", "fill-dogs", "collect-barns", "collect-coops", "take-smelters", "take-creameries",
       "send", "water", "plant", "load-smelters", "load-creameries", "jobs", ...GATHERS,
     ]);
   });
@@ -84,6 +84,7 @@ describe("TODO-3, TODO-7: the rows and their order", () => {
     const some = ids({ items: bag({ coal: 2, "peach-seeds": 4, stone: 9 }) }, BUSY);
     for (const id of ["load-smelters", "load-creameries", "plant", "jobs"]) expect(some).not.toContain(id);
     expect(ids({ month: "winturr" }, BUSY)).not.toContain("plant");
+    expect([26, 27].map((day) => ids({ day }, BUSY).includes("plant"))).toEqual([true, false]); // FARM-12
   });
 
   it("DOG-9: a kennel with no dogs isn't filled", () => {
@@ -110,7 +111,7 @@ describe("TODO-5: something's missing", () => {
 
   it("one owned but none in use leads to where it's picked", () => {
     const tools = TOOLS.map((t) => ({ ...t, inUse: false }));
-    expect(["collect-barns", "collect-coops", "send", "harvest", "water"].map((id) => row(id, { tools }, BUSY)!.go)).toEqual(["barns", "coops", "dogs", "plots", "plots"]);
+    expect(["collect-barns", "collect-coops", "send", "water"].map((id) => row(id, { tools }, BUSY)!.go)).toEqual(["barns", "coops", "dogs", "plots"]);
   });
 });
 
@@ -121,24 +122,23 @@ describe("TODO-6: a new farmer", () => {
     expect(ids({ tools: [tool("stone-pickaxe"), tool("axe")] })).toEqual(["get-fishing-pole", "get-watering-can", "get-sword", ...GATHERS]);
   });
 
-  it("with no Watering can its row stands in for Harvest and Water", () => {
+  it("with no Watering can its row stands in for Water", () => {
     const some = ids({ tools: TOOLS.filter((t) => t.itemId !== "watering-can") }, BUSY);
     expect(some[0]).toBe("get-watering-can");
-    expect(some).not.toContain("harvest");
     expect(some).not.toContain("water");
   });
 });
 
 describe("TODO-8: what Handle all does", () => {
   it("every one-tap row in the rows' order, and nothing that opens a page", () => {
-    expect(jobsFor(BUSY).map((t) => t.id)).toEqual(["fill-barns", "fill-coops", "fill-dogs", "collect-barns", "collect-coops", "harvest", "take-smelters", "take-creameries", "send", "water"]);
+    expect(jobsFor(BUSY).map((t) => t.id)).toEqual(["fill-barns", "fill-coops", "fill-dogs", "collect-barns", "collect-coops", "take-smelters", "take-creameries", "send", "water"]);
     expect(jobsFor(QUIET)).toEqual([]);
   });
 
   it("skips what can't be paid for or has no tool; under way, it goes on below 60 energy", () => {
     expect(jobsFor({ ...BUSY, items: bag({}) }).map((t) => t.id)).not.toContain("fill-barns");
-    expect(jobsFor({ ...BUSY, tools: TOOLS.slice(0, 4) }).map((t) => t.id)).toEqual(["fill-barns", "fill-coops", "fill-dogs", "harvest", "take-smelters", "take-creameries", "water"]);
-    expect(jobsFor({ ...BUSY, energy: 10 }).map((t) => t.id)).toEqual(["fill-barns", "fill-coops", "fill-dogs", "harvest", "take-smelters", "take-creameries", "water"]);
+    expect(jobsFor({ ...BUSY, tools: TOOLS.slice(0, 4) }).map((t) => t.id)).toEqual(["fill-barns", "fill-coops", "fill-dogs", "take-smelters", "take-creameries", "water"]);
+    expect(jobsFor({ ...BUSY, energy: 10 }).map((t) => t.id)).toEqual(["fill-barns", "fill-coops", "fill-dogs", "take-smelters", "take-creameries", "water"]);
     expect(jobsFor({ ...BUSY, energy: 0 })).toEqual([]);
   });
 
@@ -198,7 +198,7 @@ describe("TODO-1, TODO-4: the page", () => {
 
   it("FARMUI-20: buttons that do something wait for a fresh farm; Go doesn't", () => {
     page(BUSY, {}, { fresh: false });
-    expect(screen.getByRole("button", { name: "Harvest all: Harvest your crops" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Water all: Water your crops" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Go: Plant some seeds" })).toBeEnabled();
   });
 
@@ -229,20 +229,15 @@ describe("TODO-1, TODO-4: the page", () => {
     expect(p.onToast.mock.calls).toEqual([[{ text: "Filled 1 trough" }], [{ text: "Filled 1 trough" }]]);
   });
 
-  it("Harvest all and Water all are one request each", async () => {
-    let left = { ripe: 2, thirsty: 3 };
-    const p = page({ ...QUIET, plots: plots(left) }, {
-      "POST /field/all": ({ action }) => {
-        left = action === "harvest" ? { ...left, ripe: 0 } : { ...left, thirsty: 0 };
-        return { plots: [{ ...plots(left).plots[0], slots: [] }], items: [], stats: AFTER, slots: 3, crops: 2 };
-      },
+  it("FARM-8: Water all is one request, and says what the plants gave", async () => {
+    const p = page({ ...QUIET, plots: plots({ thirsty: 3 }) }, {
+      "POST /field/all": () => ({ plots: [{ ...plots().plots[0], slots: [] }], items: bag({ strawberry: 2 }), stats: AFTER, slots: 3, crops: 2, fruit: bag({ strawberry: 2 }) }),
     });
-    await press("Harvest all: Harvest your crops");
-    await gone("Harvest all: Harvest your crops");
     await press("Water all: Water your crops");
     await gone("Water all: Water your crops");
-    expect(p.posts.map((x) => x.body)).toEqual([{ action: "harvest" }, { action: "water" }]);
-    expect(p.onToast.mock.calls).toEqual([[{ text: "Harvested 2 crops" }], [{ text: "Watered 3 plants" }]]);
+    expect(p.posts.map((x) => x.body)).toEqual([{ action: "water" }]);
+    expect(p.onToast.mock.calls.flat().map((t) => t.text)).toEqual(["+2 Strawberry", "Watered 3 plants"]);
+    expect(p.onItems).toHaveBeenCalledWith(bag({ strawberry: 2 }));
     expect(known<Farm["plots"]>("plots")!.nextPrice).toBe(250);
   });
 
@@ -268,14 +263,14 @@ describe("TODO-1, TODO-4: the page", () => {
   });
 
   it("a refusal says the server's words and reads the truth again", async () => {
-    const farm = { ...QUIET, items: bag({ feed: 5 }), plots: plots({ ripe: 1 }), barns: [building(1, 1, animal("a"))], dogs: fakeKennels([dog("d", { trough: 0 })]), smelters: { ...BUSY.smelters!, smelters: [BUSY.smelters!.smelters[0]!] } };
+    const farm = { ...QUIET, items: bag({ feed: 5 }), plots: plots({ thirsty: 1 }), barns: [building(1, 1, animal("a"))], dogs: fakeKennels([dog("d", { trough: 0 })]), smelters: { ...BUSY.smelters!, smelters: [BUSY.smelters!.smelters[0]!] } };
     const p = page(farm, {
       "POST /field/all": refused, "/plots": () => plots(),
       "POST /cows/milkings": refused, "/barns": () => barnsAnswer(1, true),
       "POST /dogs/troughs": refused, "POST /dogs/adventures": refused, "/dogs": () => fakeKennels([dog("d", { trough: p.posts.length > 3 ? 1 : 0, wentToday: p.posts.length > 4 })]),
       "POST /smelters/ingots": refused, "/smelters": () => ({ smelters: [], nextCost: {} }),
     });
-    for (const name of ["Harvest all: Harvest your crops", "Milk all: Milk the cows", "Take all: Empty the smelters", "Fill all: Fill the kennel troughs", "Send all: Send the dogs on adventures"]) {
+    for (const name of ["Water all: Water your crops", "Milk all: Milk the cows", "Take all: Empty the smelters", "Fill all: Fill the kennel troughs", "Send all: Send the dogs on adventures"]) {
       await press(name);
       await gone(name);
     }
@@ -289,7 +284,7 @@ describe("TODO-1, TODO-4: the page", () => {
 
     it("sits above the rows with how many jobs there are, waits for a fresh farm, and isn't there with nothing to do", () => {
       page(BUSY, {}, { fresh: false });
-      expect(handleAll()).toHaveTextContent("Handle all10 jobs");
+      expect(handleAll()).toHaveTextContent("Handle all9 jobs");
       expect(handleAll()).toBeDisabled();
       expect(handleAll().compareDocumentPosition(screen.getByRole("list", { name: "Todos" }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
       cleanup();
@@ -297,38 +292,46 @@ describe("TODO-1, TODO-4: the page", () => {
       expect(screen.queryByRole("button", { name: /^Handle all/ })).not.toBeInTheDocument();
     });
 
-    it("spins and names the job it's on, does each in order, then says it all at once; a refusal doesn't stop it", async () => {
+    it("spins and names the job it's on, does each in order, then says it all at once, fruit too", async () => {
       let milk!: () => void;
       const milked = new Promise<void>((done) => (milk = done));
-      const farm = { ...QUIET, items: bag({ feed: 5 }), plots: plots({ ripe: 2, thirsty: 3 }), barns: [building(1, 0, animal("a"))] };
-      let left = { ripe: 2, thirsty: 3 };
+      const farm = { ...QUIET, items: bag({ feed: 5 }), plots: plots({ thirsty: 3 }), barns: [building(1, 0, animal("a"))] };
+      let left = { thirsty: 3 };
       const p = page(farm, {
         "POST /barns/troughs": () => ({ ...barnsAnswer(1, false), stats: TIRED(99), items: bag({ feed: 4 }) }),
         "POST /cows/milkings": () => milked.then(() => ({ ...barnsAnswer(1, true), stats: TIRED(98), items: bag({ feed: 4, milk: 1 }), milked: [{ cowId: "a", milk: true }] })) as never,
         "/barns": () => barnsAnswer(1, p.posts.length > 1),
         "/plots": () => plots(left),
-        "POST /field/all": ({ action }) => {
-          if (action === "harvest") return refused();
+        "POST /field/all": () => {
           left = { ...left, thirsty: 0 };
-          return { plots: [{ ...plots(left).plots[0], slots: [] }], items: [], stats: AFTER, slots: 3, crops: 0 };
+          return { plots: [{ ...plots(left).plots[0], slots: [] }], items: [], stats: AFTER, slots: 3, crops: 2, fruit: bag({ strawberry: 2 }) };
         },
       });
       await userEvent.click(handleAll());
       const working = await screen.findByRole("button", { name: /^Working…\s*Milk the cows/ });
       expect(working).toHaveAttribute("aria-busy", "true");
       expect(within(working).getByTestId("auto-arrows")).toHaveClass("auto-turn");
-      expect(screen.getByRole("button", { name: "Harvest all: Harvest your crops" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Water all: Water your crops" })).toBeDisabled();
       await userEvent.click(working); // a second tap starts nothing
       milk();
       await waitFor(() => expect(p.onToast).toHaveBeenCalled());
-      expect(p.posts.map((x) => [x.url, x.body.action])).toEqual([["/barns/troughs", undefined], ["/cows/milkings", undefined], ["/field/all", "harvest"], ["/field/all", "water"]]);
-      expect(p.onToast.mock.calls.map(([t]) => t.text)).toEqual(["+1 Milk", "Filled 1 trough, watered 3 plants", "The server's words."]);
+      expect(p.posts.map((x) => [x.url, x.body.action])).toEqual([["/barns/troughs", undefined], ["/cows/milkings", undefined], ["/field/all", "water"]]);
+      expect(p.onToast.mock.calls.map(([t]) => t.text)).toEqual(["+1 Milk, +2 Strawberry", "Filled 1 trough, watered 3 plants"]);
       expect(p.onStats).toHaveBeenLastCalledWith(AFTER);
       expect(screen.queryByTestId("auto-arrows")).not.toBeInTheDocument();
     });
 
+    it("a refusal doesn't stop it", async () => {
+      const p = page({ ...QUIET, items: bag({ feed: 5 }), plots: plots({ thirsty: 2 }), barns: [building(1, 0, animal("a", { done: true }))] }, {
+        "POST /barns/troughs": refused, "/barns": () => barnsAnswer(1, true),
+        "POST /field/all": () => ({ plots: [{ ...plots().plots[0], slots: [] }], items: [], stats: AFTER, slots: 2, crops: 0, fruit: [] }),
+      });
+      await userEvent.click(handleAll());
+      await waitFor(() => expect(p.onToast.mock.calls.flat().map((t) => t.text)).toEqual(["Watered 2 plants", "The server's words."]));
+    });
+
     it("stops when the energy from the last answer runs out", async () => {
-      const p = page({ ...QUIET, items: bag({ feed: 5 }), plots: plots({ ripe: 2 }), barns: [building(1, 0, animal("a", { done: true }))] }, {
+      const p = page({ ...QUIET, items: bag({ feed: 5 }), plots: plots({ thirsty: 2 }), barns: [building(1, 0, animal("a", { done: true }))] }, {
         "POST /barns/troughs": () => ({ ...barnsAnswer(1, true), stats: TIRED(0), items: [] }),
         "/barns": () => barnsAnswer(1, true),
       });
@@ -338,15 +341,15 @@ describe("TODO-1, TODO-4: the page", () => {
     });
 
     it("a lost connection goes offline", async () => {
-      const p = page({ ...QUIET, plots: plots({ ripe: 1 }) }, {});
+      const p = page({ ...QUIET, plots: plots({ thirsty: 1 }) }, {});
       await userEvent.click(handleAll());
       await waitFor(() => expect(p.onOffline).toHaveBeenCalled());
     });
   });
 
   it("a lost connection goes offline", async () => {
-    const p = page({ ...QUIET, plots: plots({ ripe: 1 }) }, {});
-    await press("Harvest all: Harvest your crops");
+    const p = page({ ...QUIET, plots: plots({ thirsty: 1 }) }, {});
+    await press("Water all: Water your crops");
     await waitFor(() => expect(p.onOffline).toHaveBeenCalled());
   });
 });

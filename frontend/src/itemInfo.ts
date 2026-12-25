@@ -56,7 +56,7 @@ export function toolLine(tool: Tool): string {
     "fishing-pole": [`${tool.energyPerGo} energy a try`, ...plus("chance")],
     pickaxe: [`${tool.energyPerGo} energy a try`, ...plus("chance")],
     axe: [`${tool.energyPerGo} energy a try`, ...plus("chance")],
-    "watering-can": [`${tool.energyPerGo} energy a crop`, ...plus("abundant harvests")],
+    "watering-can": [`${tool.energyPerGo} energy a crop`, ...plus("chance of a fruit")],
     sword: [`Hits for ${1 + tool.damageBonus} to ${balance.combat.swordDie + tool.damageBonus}`, ...(tool.attackBonus ? [`+${tool.attackBonus}% to hit`] : []), `${tool.energyPerGo} energy an attack`],
     armor: [`Blocks ${tool.armor} damage a hit`],
     "milk-pail": [`${tool.energyPerGo} energy an animal or dog`, ...plus("milk, eggs and dog finds")],

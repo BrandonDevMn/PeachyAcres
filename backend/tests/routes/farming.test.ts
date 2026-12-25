@@ -6,7 +6,8 @@ import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
 // Covers docs/design/farming.md (server side).
 
-const app = createApp(() => NOW, picks(0)); // docs/design/skills.md: every harvest roll misses (1 crop)
+const lucky = createApp(() => NOW, picks(99)); // and every one works
+const app = createApp(() => NOW, picks(0)); // docs/design/skills.md: every fruit roll misses
 let farmers = 0;
 
 async function farmer(items: Record<string, number> = { "strawberry-seeds": 5, "diamond-watering-can": 1 }, energy = 100, day = 0) {
@@ -25,7 +26,7 @@ async function farmer(items: Record<string, number> = { "strawberry-seeds": 5, "
 
 const field = async (cookie: string) => ((await (await call(app, "GET", "/api/v1/me/field", cookie)).json()) as { slots: { crop: string | null; wateredDays: number; wateredToday: boolean; ripe: boolean }[] }).slots;
 const plant = (cookie: string, slot: number, crop?: unknown) => call(app, "POST", "/api/v1/me/field/plantings", cookie, { slot, crop });
-const water = (cookie: string, slot?: number) => call(app, "POST", "/api/v1/me/field/waterings", cookie, slot === undefined ? {} : { slot });
+const water = (cookie: string, slot?: number, on = app) => call(on, "POST", "/api/v1/me/field/waterings", cookie, slot === undefined ? {} : { slot });
 const harvest = (cookie: string, slot: number) => call(app, "POST", "/api/v1/me/field/harvests", cookie, { slot });
 const qty = async (farmId: string, itemId: string) =>
   (await env.DB.prepare("select quantity from inventory where farm_id = ? and item_id = ?").bind(farmId, itemId).first<{ quantity: number }>())?.quantity ?? 0;
@@ -46,7 +47,7 @@ describe("FARM-4: the field", () => {
 
   it("no character: 404 everywhere", async () => {
     const bare = await signedInFarm();
-    for (const res of [await call(app, "GET", "/api/v1/me/field", bare), await plant(bare, 1), await water(bare), await harvest(bare, 1)]) {
+    for (const res of [await call(app, "GET", "/api/v1/me/field", bare), await plant(bare, 1), await water(bare)]) {
       expect(res.status).toBe(404);
     }
   });
@@ -58,7 +59,7 @@ describe("FARM-5: planting", () => {
     const res = await plant(cookie, 3);
     expect(res.status).toBe(200);
     const body = (await res.json()) as { slots: unknown[]; items: unknown };
-    expect(body.slots[2]).toEqual({ slot: 3, crop: "strawberry", wateredDays: 0, wateredToday: false, ripe: false });
+    expect(body.slots[2]).toEqual({ slot: 3, crop: "strawberry", wateredDays: 0, wateredToday: false, ripe: false, sprouted: false, mayBear: false, fruited: false });
     expect(body.items).toEqual([{ itemId: "watering-can", quantity: 1 }, { itemId: "strawberry-seeds", quantity: 1 }]);
     expect(body).toMatchObject({ tools: [{ itemId: "watering-can", usesLeft: 999 }] }); // SKILL-11
     expect((await plant(cookie, 4)).status).toBe(200);
@@ -83,39 +84,34 @@ describe("FARM-5: planting", () => {
     const noSeed = await plant(cookie, 2);
     expect(await noSeed.json()).toEqual({ error: { code: "no_seed", message: "You need Strawberry seeds. Petunia sells them in Peachyville." } });
     await setDay(farmId, 95);
-    expect(await (await plant(cookie, 5)).json()).toEqual({ error: { code: "out_of_season", message: "Nothing new can be planted in Winter." } });
+    expect(await (await plant(cookie, 5)).json()).toEqual({ error: { code: "out_of_season", message: "Nothing can be planted in Winter." } });
     expect((await plant(cookie, 11)).status).toBe(400);
     expect((await call(app, "POST", "/api/v1/me/field/plantings", cookie, "{nope")).status).toBe(400);
   });
 
-  it("FARM-1: plants the crop asked for; coffee in any season but Winter", async () => {
-    const { cookie, farmId } = await farmer({ "coffee-seeds": 3, "strawberry-seeds": 1, "peach-seeds": 1, "watering-can": 1 });
+  it("FARM-1: plants the crop asked for; coffee only in Fall", async () => {
+    const { cookie, farmId } = await farmer({ "coffee-seeds": 3, "pumpkin-seeds": 1, "peach-seeds": 1, "watering-can": 1 });
     const error = async (res: Response) => ((await res.json()) as { error: { code: string; message: string } }).error;
+    expect(await error(await plant(cookie, 1, "coffee-beans"))).toEqual({ code: "out_of_season", message: "That can't be planted this season." });
+    await setDay(farmId, 60);
     expect((await plant(cookie, 1, "coffee-beans")).status).toBe(200);
     expect((await field(cookie))[0]!.crop).toBe("coffee-beans");
-    expect([await qty(farmId, "coffee-seeds"), await qty(farmId, "strawberry-seeds")]).toEqual([2, 1]);
+    expect([await qty(farmId, "coffee-seeds"), await qty(farmId, "pumpkin-seeds")]).toEqual([2, 1]);
     expect(await error(await plant(cookie, 2, "peach"))).toEqual({ code: "out_of_season", message: "That can't be planted this season." });
     for (const bad of ["turnip", 3, null]) expect((await plant(cookie, 2, bad)).status).toBe(400);
-    await setDay(farmId, 60);
-    expect((await field(cookie))[0]!.crop).toBe("coffee-beans"); // FARM-9: Spring's coffee is still there
-    expect((await plant(cookie, 2, "coffee-beans")).status).toBe(200);
     await setDay(farmId, 90);
-    expect((await error(await plant(cookie, 1, "coffee-beans"))).message).toBe("Nothing new can be planted in Winter.");
-    expect(await qty(farmId, "coffee-seeds")).toBe(1);
+    expect((await error(await plant(cookie, 1, "coffee-beans"))).message).toBe("Nothing can be planted in Winter.");
+    expect(await qty(farmId, "coffee-seeds")).toBe(2);
   });
 
-  it("FARM-9: a Fall crop is watered, ripens and is harvested in Winter; its slot can't be planted again", async () => {
-    const { cookie, farmId } = await farmer({ "pumpkin-seeds": 2, "watering-can": 1 });
-    await setDay(farmId, 89); // Fall 30
-    expect((await plant(cookie, 1, "pumpkin")).status).toBe(200);
-    for (let day = 90; day < 100; day++) {
-      await setDay(farmId, day);
-      expect((await call(app, "POST", "/api/v1/me/field/waterings", cookie, { slot: 1 })).status).toBe(200);
-    }
-    await setDay(farmId, 100);
-    expect((await field(cookie))[0]).toMatchObject({ crop: "pumpkin", ripe: true });
-    expect((await call(app, "POST", "/api/v1/me/field/harvests", cookie, { slot: 1 })).status).toBe(200);
-    expect((await plant(cookie, 1, "pumpkin")).status).toBe(409);
+  it("FARM-12: not after day 26, one slot or all of them", async () => {
+    const { cookie, farmId } = await farmer({ "strawberry-seeds": 2, "watering-can": 1 }, 100, 25);
+    expect((await plant(cookie, 1)).status).toBe(200); // day 26
+    await setDay(farmId, 26);
+    const late = { error: { code: "too_late", message: "Too late to plant this season." } };
+    expect(await (await plant(cookie, 2)).json()).toEqual(late);
+    expect(await (await call(app, "POST", "/api/v1/me/field/all", cookie, { action: "plant" })).json()).toEqual(late);
+    expect(await qty(farmId, "strawberry-seeds")).toBe(1);
   });
 
   it("only this season's seed works (Peach seeds in Spring don't)", async () => {
@@ -140,7 +136,7 @@ describe("FARM-6: watering", () => {
     expect(res.status).toBe(200);
     const body = (await res.json()) as { slots: unknown[]; stats: unknown; watered: number };
     expect(body.watered).toBe(1);
-    expect(body.slots[0]).toEqual({ slot: 1, crop: "strawberry", wateredDays: 1, wateredToday: true, ripe: false });
+    expect(body.slots[0]).toEqual({ slot: 1, crop: "strawberry", wateredDays: 1, wateredToday: true, ripe: false, sprouted: false, mayBear: false, fruited: false });
     expect(body.stats).toEqual({ energy: { current: 92, max: 100 }, health: { current: 10, max: 10 } });
     expect(await (await water(cookie, 1)).json()).toEqual({ error: { code: "already_watered", message: "Already watered today." } });
     expect((await water(cookie, 2)).status).toBe(409); // empty slot
@@ -182,50 +178,72 @@ describe("FARM-6: watering", () => {
   });
 });
 
-describe("FARM-7, FARM-8: ripening and harvesting", () => {
-  it("10 watered days, then the next morning it can be harvested", async () => {
-    const { cookie, farmId } = await farmer({ "strawberry-seeds": 1, "diamond-watering-can": 1, strawberry: 2 });
+describe("FARM-7, FARM-8: a plant's life", () => {
+  it("sprouts after 3 waterings, then from day 5 every watering may give a fruit; the plant stays", async () => {
+    const { cookie, farmId } = await farmer({ "strawberry-seeds": 1, "necronium-watering-can": 1, strawberry: 2 });
     await plant(cookie, 1);
-    for (let day = 0; day < 10; day++) {
+    for (let day = 0; day < 8; day++) {
       await setDay(farmId, day);
-      expect((await water(cookie, 1)).status).toBe(200);
-      if (day < 9) expect(await (await harvest(cookie, 1)).json()).toEqual({ error: { code: "not_ripe", message: "Not ripe yet." } });
+      const before = (await field(cookie))[0] as { sprouted?: boolean; mayBear?: boolean };
+      expect([before.sprouted, before.mayBear]).toEqual([day >= 3, day >= 4]);
+      const body = (await (await water(cookie, 1, lucky)).json()) as { fruit: unknown; items: { itemId: string; quantity: number }[]; slots: { fruited: boolean; crop: string }[] };
+      expect(body.fruit).toEqual(day >= 4 ? [{ itemId: "strawberry", quantity: 1 }] : []);
+      expect(body.items.find((i) => i.itemId === "strawberry")!.quantity).toBe(2 + Math.max(0, day - 3));
+      expect(body.slots[0]).toMatchObject({ crop: "strawberry", fruited: day >= 4 });
     }
-    expect((await field(cookie))[0]!.ripe).toBe(false); // the 10th day isn't over yet
-    await setDay(farmId, 10);
-    expect((await field(cookie))[0]!.ripe).toBe(true);
-    const res = await harvest(cookie, 1);
-    expect(res.status).toBe(200);
-    const body = (await res.json()) as { slots: { crop: string | null }[]; harvested: unknown };
-    expect(body.harvested).toEqual({ itemId: "strawberry", quantity: 1 });
-    expect(body.slots[0]!.crop).toBeNull();
-    expect(await qty(farmId, "strawberry")).toBe(3);
-    expect((await harvest(cookie, 1)).status).toBe(409);
-    expect((await harvest(cookie, 12)).status).toBe(400);
   });
 
-  it("two harvests at once give one crop", async () => {
-    const { cookie, farmId } = await farmer({ "watering-can": 1 });
+  it("a miss gives nothing; a missed day means no roll at the next watering", async () => {
+    const { cookie, farmId } = await farmer({ "watering-can": 1 }, 100, 10);
+    const put = (slot: number, last: number) => env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, ?, 'strawberry', 0, 6, ?)").bind(farmId, slot, last).run();
+    await put(1, 9);
+    await put(2, 8);
+    expect(await (await water(cookie, 1)).json()).toMatchObject({ watered: 1, fruit: [], slots: [{ fruited: false }, {}, {}, {}, {}, {}, {}, {}, {}, {}] });
+    expect(await (await water(cookie, 2, lucky)).json()).toMatchObject({ watered: 1, fruit: [] });
+    expect(await qty(farmId, "strawberry")).toBe(0);
+    await setDay(farmId, 11);
+    expect(await (await water(cookie, undefined, lucky)).json()).toMatchObject({ watered: 2, fruit: [{ itemId: "strawberry", quantity: 2 }] });
+  });
+
+  it("four waterings at once give one fruit", async () => {
+    const { cookie, farmId } = await farmer({ "watering-can": 1 }, 100, 10);
     await env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 2, 'strawberry', 0, 10, 9)").bind(farmId).run();
-    await setDay(farmId, 10);
-    const results = await Promise.all(Array.from({ length: 4 }, () => harvest(cookie, 2)));
+    const results = await Promise.all(Array.from({ length: 4 }, () => water(cookie, 2, lucky)));
     expect(results.map((r) => r.status).sort()).toEqual([200, 409, 409, 409]);
     expect(await qty(farmId, "strawberry")).toBe(1);
   });
+
+  it("BE-7: an older page's harvest is refused, kindly, and changes nothing", async () => {
+    const { cookie, farmId } = await farmer({ "watering-can": 1 }, 100, 10);
+    await env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 1, 'strawberry', 0, 10, 9)").bind(farmId).run();
+    const refusal = { error: { code: "not_ripe", message: "Plants give their fruit when you water them now." } };
+    expect(await (await harvest(cookie, 1)).json()).toEqual(refusal);
+    expect(await (await call(app, "POST", "/api/v1/me/field/all", cookie, { action: "harvest" })).json()).toEqual(refusal);
+    expect(await energyOf(farmId)).toBe(100);
+  });
 });
 
-describe("FARM-9: seasons", () => {
-  it("on the first day of Summer the unripe strawberries keep growing; ripe ones stay", async () => {
-    const { cookie, farmId } = await farmer({});
+describe("FARM-9: plants die with their season", () => {
+  it("the night of day 30 clears every plot, whatever was planted when, and says whose plants they were", async () => {
+    const { cookie, farmId } = await farmer({ "strawberry-seeds": 2 }, 100, 28);
     await env.DB.batch([
       env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 1, 'strawberry', 20, 5, 28)").bind(farmId),
-      env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 2, 'strawberry', 0, 10, 29)").bind(farmId),
+      env.DB.prepare("insert into plot_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 12, 'pumpkin', 0, 10, 28)").bind(farmId),
     ]);
-    await setDay(farmId, 30);
-    const slots = await field(cookie);
-    expect(slots[0]).toMatchObject({ crop: "strawberry", wateredDays: 5, ripe: false });
-    expect(slots[1]).toMatchObject({ crop: "strawberry", ripe: true });
-    expect((await env.DB.prepare("select count(*) as n from field_slots where farm_id = ?").bind(farmId).first<{ n: number }>())!.n).toBe(2);
+    const other = await farmer({}, 100, 29);
+    await env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days) values (?, 1, 'strawberry', 20, 5)").bind(other.farmId).run();
+    const left = async (id: string) => (await env.DB.prepare("select (select count(*) from field_slots where farm_id = ?1) + (select count(*) from plot_slots where farm_id = ?1) as n").bind(id).first<{ n: number }>())!.n;
+    const night = async () => (await (await call(app, "POST", "/api/v1/me/sleep", cookie)).json()) as { date: { day: number; month: string }; plantsDone?: string };
+    expect((await night()).plantsDone).toBeUndefined(); // wakes on day 30
+    expect(await left(farmId)).toBe(2);
+    expect(await night()).toMatchObject({ date: { day: 1, month: "soomer" }, plantsDone: "sprong" });
+    expect([await left(farmId), await left(other.farmId)]).toEqual([0, 1]);
+    expect(await qty(farmId, "strawberry-seeds")).toBe(2);
+  });
+
+  it("with nothing planted there's nothing to say", async () => {
+    const { cookie } = await farmer({}, 100, 59);
+    expect(await (await call(app, "POST", "/api/v1/me/sleep", cookie)).json()).not.toHaveProperty("plantsDone");
   });
 });
 

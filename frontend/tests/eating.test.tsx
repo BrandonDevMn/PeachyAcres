@@ -52,7 +52,7 @@ describe("BAG-8, COOK-4: eating from the Bag", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [{ itemId: "coffee", quantity: 1 }] })));
     render(<BagScreen stats={at(5, 1400)} onOffline={() => {}} />);
     await userEvent.click(await screen.findByRole("button", { name: "Coffee, 1" }));
-    expect(within(screen.getByTestId("item-card")).getByText("+500 energy")).toBeInTheDocument();
+    expect(within(screen.getByTestId("item-card")).getByText("+100 energy")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Drink" })).toBeDisabled();
     expect(screen.getByRole("status")).toHaveTextContent("Your energy is full.");
   });

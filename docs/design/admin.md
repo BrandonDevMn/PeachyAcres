@@ -31,7 +31,7 @@ part of the game.
     removing more than they have removes what's there, never below 0. A tool added is new; the most worn go first. Removals ask first ("Remove 5
     Trout from SunnyPeach42?"); adds don't. A fish added goes in their Fishe-dex (FISH-10);
   - Skills: each skill's level, XP into the level and chance;
-  - Farm: every plot's slots (empty, or the crop: ripe, watered today or thirsty);
+  - Farm: every plot's slots (empty, or the crop: gave a fruit today, watered today or thirsty);
   - Animals: each barn's cows and trough, each coop's chickens and trough, each kennel's Cavaliers and trough.
 
 ## The log

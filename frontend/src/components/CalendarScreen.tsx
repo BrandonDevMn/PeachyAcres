@@ -89,8 +89,8 @@ export default function CalendarScreen({ date, onOffline }: { date: GameDate; on
             );
           })}
         </ul>
-        {events.some((e) => e.kind === "ripe" && e.dayCount > date.dayCount) && (
-          <p className="mt-2 text-center text-sm text-bark/70">Ripe days count on watering every day, today too.</p>
+        {events.some((e) => e.kind === "fruit") && (
+          <p className="mt-2 text-center text-sm text-bark/70">First fruits count on watering every day, today too.</p>
         )}
       </section>
     </div>

@@ -43,7 +43,7 @@ describe("INV-2, INV-3, INV-4, INV-11: looking through items", () => {
     const rows = within(screen.getByRole("list", { name: "Others" }));
     expect(rows.getByRole("button", { name: "Aurora Ray, 1" })).toHaveTextContent("Aurora Ray ×1Mythic");
     expect(rows.getByRole("button", { name: "Iron Axe, 1" })).toHaveTextContent("energy a try");
-    expect(rows.getByRole("button", { name: "Coffee, 3" })).toHaveTextContent("+500 energy");
+    expect(rows.getByRole("button", { name: "Coffee, 3" })).toHaveTextContent("+100 energy");
     expect(rows.getByRole("button", { name: "Stone, 664" })).toHaveTextContent("Stone and jewels");
     await userEvent.click(screen.getByRole("button", { name: "Show as a grid" }));
     expect(savedLook().view).toBe("grid");

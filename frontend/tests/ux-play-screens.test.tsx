@@ -225,7 +225,7 @@ describe("FARMUI-1: the farm banner", () => {
     const banner = screen.getByTestId("farm-banner");
     expect(banner.className).toContain(tint);
     expect(banner.querySelector("img")?.getAttribute("src")).toBe(`/icons/farm-${iconId}.png`);
-    expect(within(banner).getByRole("heading", { name: "Plant Strawberries, Coffee Beans and Thistles in Spring" })).toBeInTheDocument();
+    expect(within(banner).getByRole("heading", { name: "Plant Strawberries and Thistles in Spring" })).toBeInTheDocument();
     await screen.findByRole("list", { name: "Field" });
   });
 
@@ -239,14 +239,14 @@ describe("FARMUI-1: the farm banner", () => {
     fieldServer(tenWith());
     render(<FieldScreen date={undefined} onStats={() => {}} onOffline={() => {}} />);
     expect(screen.getByTestId("farm-banner").querySelector("img")).toBeNull();
-    expect(screen.getByRole("heading", { name: "Plant Strawberries, Coffee Beans and Thistles in Spring" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Plant Strawberries and Thistles in Spring" })).toBeInTheDocument();
     await screen.findByRole("list", { name: "Field" });
   });
 });
 
 describe("FARMUI-3: each slot's state", () => {
-  it("DS-18: has a badge and a label; ripe ones have a gold ring", async () => {
-    farm(tenWith(growing(2), growing(3, { wateredToday: true }), growing(4, { ripe: true, wateredDays: 10 })));
+  it("DS-18: has a badge and a label; one that gave a fruit today has a gold ring", async () => {
+    farm(tenWith(growing(2), growing(3, { wateredToday: true }), growing(4, { wateredToday: true, sprouted: true, fruited: true })));
     const states = within(await screen.findByRole("list", { name: "Field" }))
       .getAllByRole("button")
       .slice(0, 4)
@@ -255,7 +255,7 @@ describe("FARMUI-3: each slot's state", () => {
       ["empty", null],
       ["thirsty", "💧"],
       ["watered", "✓"],
-      ["ripe", "★"],
+      ["fruited", "★"],
     ]);
     expect((await slotButton(4)).className).toContain("ring-[#e0b23a]");
   });
@@ -277,7 +277,7 @@ describe("FARMUI-4: the slot's sheet", () => {
     await userEvent.click(await slotButton(1));
     const sheet = screen.getByRole("dialog", { name: "What do you want to plant?" });
     expect(within(sheet).getByRole("button", { name: "Strawberries, 6 energy · You have 2" })).toBeEnabled();
-    expect(within(sheet).getByRole("button", { name: "Coffee Beans, You need Coffee seeds." })).toBeDisabled();
+    expect(within(sheet).getByRole("button", { name: "Thistles, You need Thistle seeds." })).toBeDisabled();
   });
 
   it("no seeds: Buy seeds from Petunia goes there", async () => {
@@ -295,15 +295,15 @@ describe("FARMUI-4: the slot's sheet", () => {
     const sheet = screen.getByRole("dialog");
     expect(sheet).not.toHaveTextContent("You have");
     expect(within(sheet).getByRole("button", { name: "Strawberries" })).toBeEnabled();
-    expect(within(sheet).getByRole("button", { name: "Coffee Beans" })).toBeEnabled();
+    expect(within(sheet).getByRole("button", { name: "Thistles" })).toBeEnabled();
   });
 
-  it("growing: the days so far and Water; watered: come back tomorrow", async () => {
-    farm(tenWith(growing(1), growing(2, { wateredToday: true, wateredDays: 7 })));
+  it("a sprout: the days so far and Water; a watered plant: come back tomorrow", async () => {
+    farm(tenWith(growing(1, { wateredDays: 1 }), growing(2, { wateredToday: true, wateredDays: 3, sprouted: true })));
     await userEvent.click(await slotButton(1));
     let sheet = screen.getByRole("dialog", { name: "Strawberry" });
-    expect(within(sheet).getByRole("progressbar", { name: "Days watered" })).toHaveAttribute("aria-valuenow", "4");
-    expect(sheet).toHaveTextContent("4 of 10 days");
+    expect(within(sheet).getByRole("progressbar", { name: "Days watered" })).toHaveAttribute("aria-valuenow", "1");
+    expect(sheet).toHaveTextContent("Sprouting: 1 of 3 days watered");
     expect(within(sheet).getByRole("button", { name: "Water (6 energy)" })).toBeInTheDocument();
     await userEvent.click(within(sheet).getByRole("button", { name: "Close" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -313,17 +313,23 @@ describe("FARMUI-4: the slot's sheet", () => {
     expect(within(sheet).queryByRole("button", { name: /Water/ })).not.toBeInTheDocument();
   });
 
-  it("ripe: Harvest", async () => {
-    farm(tenWith(growing(1, { ripe: true, wateredDays: 10 })));
-    await userEvent.click(await slotButton(1));
-    expect(within(screen.getByRole("dialog", { name: "Strawberry is ready!" })).getByRole("button", { name: "Harvest (6 energy)" })).toBeInTheDocument();
+  it("FARM-8: a grown plant says whether today's watering may bring a fruit", async () => {
+    farm(tenWith(growing(1, { sprouted: true, mayBear: true }), growing(2, { sprouted: true }), growing(3, { sprouted: true, wateredToday: true, fruited: true })));
+    for (const [n, says] of [[1, "It may have a fruit for you today."], [2, "Water it today and tomorrow, and it may have a fruit for you."], [3, "It gave you a fruit today. Come back tomorrow."]] as const) {
+      await userEvent.click(await slotButton(n));
+      const sheet = screen.getByRole("dialog", { name: "Strawberry" });
+      expect(sheet).toHaveTextContent(says);
+      expect(within(sheet).queryByRole("progressbar")).not.toBeInTheDocument();
+      await userEvent.click(within(sheet).getByRole("button", { name: "Close" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    }
   });
 
   it("Winter: no planting until Spring, with fishing and mining", async () => {
     const { onGo } = farm(tenWith(), { date: WINTURR });
     await userEvent.click(await slotButton(3));
     let sheet = screen.getByRole("dialog", { name: "Slot 3 is empty" });
-    expect(sheet).toHaveTextContent("Nothing new can be planted until Spring.");
+    expect(sheet).toHaveTextContent("Nothing can be planted until Spring.");
     await userEvent.click(within(sheet).getByRole("button", { name: "Go fishing" }));
     expect(onGo).toHaveBeenLastCalledWith("pond"); // docs/ux/app-shell.md: straight to the pond
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());

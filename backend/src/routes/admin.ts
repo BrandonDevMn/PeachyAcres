@@ -90,7 +90,7 @@ async function detailsOf(c: Context<AuthEnv>, id: string): Promise<AdminPlayerDe
   const month = dateOf(ch.day_count).month;
   const [field, extra] = await Promise.all(
     ["field_slots", "plot_slots"].map((t) =>
-      c.env.DB.prepare(`select slot, crop, planted_day as plantedDay, watered_days as wateredDays, last_watered_day as lastWateredDay from ${t} where farm_id = ?`)
+      c.env.DB.prepare(`select slot, crop, planted_day as plantedDay, watered_days as wateredDays, last_watered_day as lastWateredDay, fruit_day as fruitDay from ${t} where farm_id = ?`)
         .bind(id)
         .all<SlotRow>(),
     ),

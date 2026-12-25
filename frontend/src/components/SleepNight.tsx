@@ -1,4 +1,4 @@
-import type { GameDate } from "@shared/types";
+import type { GameDate, Month } from "@shared/types";
 import { WINTURR_ABOUT, cropNames } from "@shared/crops";
 import { MONTH_NAMES, hudDate } from "../calendar";
 import { gameIcon, monthIcon } from "../icons";
@@ -41,20 +41,22 @@ export function Night({ onTap }: { onTap?: () => void }) {
 }
 
 /** docs/ux/sleep.md: what a new month brings. */
-function NewSeason({ date }: { date: GameDate }) {
+function NewSeason({ date, plantsDone }: { date: GameDate; plantsDone?: Month }) {
   const crops = cropNames(date.month);
   return (
     <div data-testid="new-season" className="result-in flex flex-col items-center gap-2 rounded-2xl bg-peach-100/60 p-4">
       <img src={monthIcon(date.month)} alt="" width={64} height={64} className="h-16 w-16" />
       {date.month === "sprong" && <p className="font-rounded text-xl font-bold">A new year: Year {date.year}!</p>}
       <p className="font-rounded text-xl font-bold">A new season: {MONTH_NAMES[date.month]}!</p>
-      <p>{crops ? `You can plant ${crops} this season.` : `Nothing new can be planted this season. ${WINTURR_ABOUT}`}</p>
+      {/* FARM-9 */}
+      {plantsDone && <p>Your {MONTH_NAMES[plantsDone]} plants are done for the year.</p>}
+      <p>{crops ? `You can plant ${crops} this season.` : `Nothing grows this season. ${WINTURR_ABOUT}`}</p>
     </div>
   );
 }
 
 /** SLEEPUI-6: the Sleep page after a night, instead of "Ready for tomorrow?". */
-export function Morning({ date, onStart }: { date: GameDate; onStart: () => void }) {
+export function Morning({ date, plantsDone, onStart }: { date: GameDate; plantsDone?: Month; onStart: () => void }) {
   return (
     <section data-testid="morning" aria-labelledby="morning-title" className="night-in flex flex-col items-center gap-4 rounded-2xl bg-card p-5 text-center shadow-sm">
       <h2 id="morning-title" className="font-rounded text-3xl font-bold">Good morning!</h2>
@@ -63,7 +65,7 @@ export function Morning({ date, onStart }: { date: GameDate; onStart: () => void
         {hudDate(date)}
       </p>
       <p className="text-bark/80">You're rested, with full energy and health.</p>
-      {date.day === 1 && date.dayCount > 0 && <NewSeason date={date} />}
+      {date.day === 1 && date.dayCount > 0 && <NewSeason date={date} plantsDone={plantsDone} />}
       <button
         type="button"
         onClick={onStart}

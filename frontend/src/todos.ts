@@ -22,7 +22,6 @@ import { energyFor, inUse, ownsAny, ownInfo } from "./myTools";
 export type TodoJob =
   | { kind: "fill"; where: "barns" | "coops" | "dogs"; count: number }
   | { kind: "collect"; where: "barns" | "coops"; count: number }
-  | { kind: "harvest" }
   | { kind: "water" }
   | { kind: "take"; from: "smelters" | "creameries" | "alchemy" }
   | { kind: "send" };
@@ -44,6 +43,8 @@ export interface Todo {
 export interface Farm {
   energy: number;
   month: Month;
+  /** Of the season, for the last day seeds go in (FARM-12); left out when it isn't known. */
+  day?: number;
   items: readonly InventoryItem[] | null;
   tools: readonly OwnedTool[] | null;
   plots: PlotsResponse | null;
@@ -149,7 +150,6 @@ function rowsFor(farm: Farm): Todo[] {
     if (count > 0) rows.push({ ...base, detail: `${some(count, waiting, "crop")} · ${count * each} energy`, covers: count, ...row });
     else if (ownsAny("watering-can", tools)) rows.push({ ...base, detail: "Pick a Watering can to use", button: "Go", go: "plots" });
   };
-  withCan({ id: "harvest", icon: fieldIcon(`${cropsFor(farm.month)[0]?.id ?? "pumpkin"}-ripe`), title: "Harvest your crops" }, field?.ripe ?? 0, canCost(tools), { button: "Harvest all", job: { kind: "harvest" } });
 
   const machines = [
     machineRows(SMELTER, farm.smelters, farm, { key: "smelters", page: "smelters", take: "Empty the smelters", load: "Load the smelters", icon: menuIcon("smelters") }),
@@ -171,7 +171,7 @@ function rowsFor(farm: Farm): Todo[] {
 
   // TODO-7
   const seeds = items ? cropsFor(farm.month).reduce((n, crop) => n + seedsOf(crop, items), 0) : 0;
-  if (field && field.empty > 0 && seeds > 0) {
+  if (field && field.empty > 0 && seeds > 0 && (farm.day ?? 1) <= balance.farming.lastPlantingDay) {
     rows.push({ id: "plant", icon: fieldIcon("soil"), title: "Plant some seeds", detail: `${plural(field.empty, "empty slot")} · ${plural(seeds, "seed")}`, button: "Go", go: "plots" });
   }
   rows.push(...machines.flatMap((m) => m.load));

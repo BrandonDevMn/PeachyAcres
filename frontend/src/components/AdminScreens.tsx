@@ -364,7 +364,7 @@ function PlayerTabs({ details, bag }: { details: AdminPlayerDetails; bag: ReactN
                 <ul className="grid grid-cols-2 gap-1 text-sm">
                   {p.slots.map((s) => (
                     <li key={s.slot}>
-                      {s.slot}: {s.crop ? `${itemName(s.crop as never)}, ${s.ripe ? "ripe" : s.wateredToday ? "watered today" : "thirsty"}` : "empty"}
+                      {s.slot}: {s.crop ? `${itemName(s.crop as never)}, ${s.fruited ? "gave a fruit today" : s.wateredToday ? "watered today" : "thirsty"}` : "empty"}
                     </li>
                   ))}
                 </ul>

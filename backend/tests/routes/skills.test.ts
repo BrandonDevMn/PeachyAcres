@@ -87,7 +87,7 @@ describe("SKILL-2, SKILL-3: XP per try, and levels", () => {
   });
 });
 
-describe("SKILL-2, SKILL-4: Farming XP from watering; the abundant harvest", () => {
+describe("SKILL-2, SKILL-4: Farming XP from watering; a plant's fruit", () => {
   async function farmer(app: ReturnType<typeof createApp>) {
     const p = await player({ items: { "watering-can": 1 }, day: 10 });
     for (const slot of [1, 2, 3])
@@ -106,27 +106,17 @@ describe("SKILL-2, SKILL-4: Farming XP from watering; the abundant harvest", () 
   });
 
   it.each([
-    [[45, 2], 2, true],
-    [[45, 0], 1, true],
-    [[34], 1, false],
-  ])("dice %o: %s crops, abundant %s; no XP for harvesting", async (raw, crops, abundant) => {
-    const app = createApp(() => NOW, picks(...raw));
+    [1, 45, 1],
+    [1, 44, 0],
+    [2, 44, 1],
+  ])("Farming level %i, a die of %i: %i fruit, and the watering's XP either way", async (level, raw, fruit) => {
+    const app = createApp(() => NOW, picks(raw));
     const { cookie, farmId } = await player({ items: { "watering-can": 1 }, day: 10 });
+    if (level === 2) await setXp(farmId, "farming", 100);
     await env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 4, 'strawberry', 0, 10, 9)").bind(farmId).run();
-    const body = await json(await call(app, "POST", "/api/v1/me/field/harvests", cookie, { slot: 4 }));
-    expect(body.harvested).toEqual({ itemId: "strawberry", quantity: crops });
-    expect(body.abundant).toBe(abundant);
-    const stock = await env.DB.prepare("select quantity from inventory where farm_id = ? and item_id = 'strawberry'").bind(farmId).first<{ quantity: number }>();
-    expect(stock!.quantity).toBe(crops);
-    expect(await xpOf(farmId, "farming")).toBe(0);
-  });
-
-  it("Farming level 2 makes 45 abundant", async () => {
-    const app = createApp(() => NOW, picks(44, 2));
-    const { cookie, farmId } = await player({ items: { "watering-can": 1 }, day: 10 });
-    await setXp(farmId, "farming", 100);
-    await env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 1, 'strawberry', 0, 10, 9)").bind(farmId).run();
-    expect((await json(await call(app, "POST", "/api/v1/me/field/harvests", cookie, { slot: 1 }))).harvested.quantity).toBe(2);
+    const body = await json(await call(app, "POST", "/api/v1/me/field/waterings", cookie, { slot: 4 }));
+    expect(body.fruit).toEqual(fruit ? [{ itemId: "strawberry", quantity: 1 }] : []);
+    expect(body.skill.xp).toBe(1);
   });
 });
 

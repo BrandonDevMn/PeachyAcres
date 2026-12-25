@@ -36,7 +36,7 @@ const bag = async (farmId: string) =>
   Object.fromEntries((await env.DB.prepare("select item_id as i, quantity as q from inventory where farm_id = ?").bind(farmId).all<{ i: string; q: number }>()).results.map((r) => [r.i, r.q]));
 const energyOf = async (farmId: string) => (await env.DB.prepare("select energy from characters where farm_id = ?").bind(farmId).first<{ energy: number }>())!.energy;
 const rowsLeft = async (farmId: string) => (await env.DB.prepare("select uses_left as n from tools where farm_id = ? order by 1").bind(farmId).all<{ n: number }>()).results.map((r) => r.n);
-async function ripe(farmId: string, slots: number[]) {
+async function bearing(farmId: string, slots: number[]) {
   for (const slot of slots)
     await env.DB.prepare(`insert into ${slot > 10 ? "plot_slots" : "field_slots"} (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, ?, 'strawberry', 0, 10, 4)`).bind(farmId, slot).run();
 }
@@ -169,12 +169,14 @@ describe("SKILL-14: farm-wide work takes 1 each and stops when the tool breaks",
     expect(await json(await call(miss, "POST", "/api/v1/me/field/waterings", cookie, {}))).toMatchObject({ watered: 3, broke: "diamond-watering-can" });
   });
 
-  it("FARM-8: one harvest takes 6 energy and 1 use; Harvest all stops at the last", async () => {
+  it("FARM-8: a fruit costs nothing beyond its watering: 6 energy and 1 use a plant", async () => {
     const { cookie, farmId } = await player({ "watering-can": 1 });
     await used(farmId, "watering-can", 3);
-    await ripe(farmId, [1, 2, 3, 11]);
-    expect(await json(await call(miss, "POST", "/api/v1/me/field/harvests", cookie, { slot: 3 }))).toMatchObject({ stats: { energy: { current: 994 } }, tools: [{ usesLeft: 2 }] });
-    expect(await json(await call(miss, "POST", "/api/v1/me/field/all", cookie, { action: "harvest" }))).toMatchObject({ slots: 2, crops: 2, broke: "watering-can", stats: { energy: { current: 982 } } });
+    await bearing(farmId, [1, 2, 3, 11]);
+    await env.DB.prepare("update characters set day_count = 5 where farm_id = ?").bind(farmId).run();
+    const hit = createApp(() => NOW, () => 99);
+    expect(await json(await call(hit, "POST", "/api/v1/me/field/waterings", cookie, { slot: 3 }))).toMatchObject({ stats: { energy: { current: 994 } }, tools: [{ usesLeft: 2 }], fruit: [{ quantity: 1 }] });
+    expect(await json(await call(hit, "POST", "/api/v1/me/field/all", cookie, { action: "water" }))).toMatchObject({ slots: 2, crops: 2, broke: "watering-can", stats: { energy: { current: 982 } } });
     expect(await bag(farmId)).toEqual({ strawberry: 3 });
   });
 
@@ -192,17 +194,17 @@ describe("SKILL-14: farm-wide work takes 1 each and stops when the tool breaks",
     expect(await bag(last.farmId)).toEqual({ "strawberry-seeds": 8 });
   });
 
-  it("FARM-8: harvesting is refused without a can, without energy, or with none picked", async () => {
-    const harvest = async (cookie: string) => (await json(await call(miss, "POST", "/api/v1/me/field/harvests", cookie, { slot: 1 }))).error;
+  it("FARM-6: watering is refused without a can, without energy, or with none picked", async () => {
+    const water = async (cookie: string) => (await json(await call(miss, "POST", "/api/v1/me/field/waterings", cookie, { slot: 1 }))).error;
     const none = await player({});
     const tired = await player({ "watering-can": 1 }, { energy: 0 });
     const unpicked = await player({ "watering-can": 1 });
     await env.DB.prepare("insert into tool_picks (farm_id, kind) values (?, 'watering-can')").bind(unpicked.farmId).run();
-    for (const p of [none, tired, unpicked]) await ripe(p.farmId, [1]);
-    expect((await harvest(none.cookie)).code).toBe("no_watering_can");
-    expect(await harvest(tired.cookie)).toEqual({ code: "too_tired", message: "Too tired to harvest." });
-    expect(await harvest(unpicked.cookie)).toEqual({ code: "no_tool_picked", message: "Pick a watering can to use." });
-    for (const action of ["harvest"]) expect((await json(await call(miss, "POST", "/api/v1/me/field/all", unpicked.cookie, { action }))).error.code).toBe("no_tool_picked");
+    for (const p of [none, tired, unpicked]) await bearing(p.farmId, [1]);
+    expect((await water(none.cookie)).code).toBe("no_watering_can");
+    expect(await water(tired.cookie)).toEqual({ code: "too_tired", message: "Too tired to water." });
+    expect(await water(unpicked.cookie)).toEqual({ code: "no_tool_picked", message: "Pick a watering can to use." });
+    for (const action of ["water"]) expect((await json(await call(miss, "POST", "/api/v1/me/field/all", unpicked.cookie, { action }))).error.code).toBe("no_tool_picked");
   });
 
   it("ANIMAL-8: Milk all, and one cow", async () => {

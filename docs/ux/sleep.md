@@ -28,8 +28,8 @@ morning that announces a new season and leads to Todos.
 - **SLEEPUI-6** Then you wake on the Sleep page, which says “Good morning!”, the new long date and “You're rested, with
   full energy and health.” in place of “Ready for tomorrow?”, with one button, “Go to Todos”. On the first day of a month
   it also shows the month's icon large and “A new season: {Month}!” (“A new year: Year {n}!” above it when Spring begins a
-  new year), and “You can plant {crops} this season.” (“Strawberries, Coffee
-  Beans and Thistles”) or “Nothing new can be planted this season. What's already growing keeps growing.” It's said once:
+  new year), “Your Spring plants are done for the year.” if any died (FARM-9), and “You can plant {crops} this season.” (“Strawberries and
+  Thistles”) or “Nothing grows this season. Your plots rest until Spring.” It's said once:
   leaving the page, or opening Sleep again, brings back the ordinary one.
 - **SLEEPUI-7** If sleeping fails, the offline screen shows; after Try again the bars show whatever
   the server has.

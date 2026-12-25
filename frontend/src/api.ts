@@ -28,7 +28,6 @@ import type {
   FieldResponse,
   PlantingResponse,
   WateringResponse,
-  HarvestResponse,
   AlchemyResponse, EnchantRequest, EnchantResponse, StandBuildResponse, StandLoadRequest, StandTakeRequest, StandWorkResponse,
   AquariumChangeResponse, AquariumFishRequest, AquariumResponse, BonfireBuildResponse, BonfireResponse, SaleResponse, ForageRequest, ForageResponse, DelvingResponse, DelveFightRequest, DelveFightResponse, BossFightRequest, BossFightResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SolitaireWinResponse, SpinResponse, HayStartResponse, HayLandingRequest, HayLandingResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageAt, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView, WorkbenchResponse, WorkbenchBuildResponse, CraftRequest, CraftResponse, MealResponse, DiscardResponse, SmeltersResponse, SmelterBuildResponse, SmelterLoadRequest, SmelterTakeRequest, SmelterWorkResponse, CreameriesResponse, CreameryBuildResponse, CreameryLoadRequest, CreameryTakeRequest, CreameryWorkResponse } from "@shared/types";
 import type { BossId } from "@shared/bosses";
@@ -411,7 +410,6 @@ async function fieldAction<T>(path: string, body: unknown): Promise<FieldResult<
 const onPlot = (plot: number) => (plot === 1 ? {} : { plot });
 export const plantSlot = (slot: number, plot: number, crop: CropId) => fieldAction<PlantingResponse>("plantings", { slot, crop, ...onPlot(plot) });
 export const waterSlots = (slot?: number, plot = 1) => fieldAction<WateringResponse>("waterings", { ...(slot === undefined ? {} : { slot }), ...onPlot(plot) });
-export const harvestSlot = (slot: number, plot = 1) => fieldAction<HarvestResponse>("harvests", { slot, ...onPlot(plot) });
 /** FARM-10: one action on every plot, all of it or none of it. */
 export const fieldAll = (action: FieldAllAction, crop?: CropId) => fieldAction<FieldAllResponse>("all", { action, ...(crop ? { crop } : {}) });
 
