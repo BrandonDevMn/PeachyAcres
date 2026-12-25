@@ -38,6 +38,9 @@ townsperson. It's part of the game's files; the server isn't asked.
   *Why:* over time, places all over the game link here instead of explaining percentages and rules themselves (the user, 2026-12-24).
 - **LIB-12** Without Beta features, Delving's pages, links and search results aren't there (MISC-18). Its items keep their pages, which say they
   can't be found for now.
+- **LIB-15** Every item, animal and monster's page starts with one line about it, for fun (`src/wiki/lines.ts`; Claude's words, approved by the
+  user). A tool's is its kind's line and its material's together. The crops keep the lines in `shared/crops.ts`. A test fails if one is missing.
+  None states a rule or a number, or speaks for a townsperson.
 - **LIB-13** Odds that nothing in the game holds, only playing it shows, are `balance.workedOut`: the levels and gear each boss is made for
   and how often they win (BOSS-5). Tests play them again and fail when one stops being true.
 
@@ -45,6 +48,6 @@ townsperson. It's part of the game's files; the server isn't asked.
 
 ## Ideas / not now
 
-- One line about each item, fish and monster: Claude drafts them, the user reviews the list before any go in (2026-12-24).
+- The twelve closed seasonal places, the lists of pictures and names, and the slots' reels (declined 2026-12-24).
 - Tables of earnings, payback times and catches to finish a set, and Blackjack's odds (declined 2026-12-24, LIB-14).
 - The player's own chances beside the rules (offered and declined 2026-12-24).

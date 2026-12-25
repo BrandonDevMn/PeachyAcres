@@ -38,6 +38,8 @@ export interface WikiPage extends Maybe {
   /** One line under the title in lists. */
   about: string;
   icon: string;
+  /** LIB-15: a line about it, for fun. */
+  line?: string;
   facts: readonly Fact[];
   parts: readonly Part[];
 }

@@ -172,6 +172,7 @@ export function WikiScreen({ id, group, onGroup, onOpen }: { id: string; group?:
           {SECTION[page.section].title} · {page.group}
         </p>
       </div>
+      {page.line && <p className="px-3 text-center font-semibold italic leading-relaxed text-bark/80">{page.line}</p>}
       {page.facts.length > 0 && (
         <dl aria-label="At a glance" className="rounded-2xl bg-card px-3 py-1 shadow-sm">
           {page.facts.map((f) => (

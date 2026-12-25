@@ -4,6 +4,7 @@ import { CATEGORIES, CATEGORY_NAME } from "./itemInfo";
 import { ANIMAL_PAGES, OWN_PAGES } from "./wiki/farm";
 import { GUIDES, GUIDE_GROUPS } from "./wiki/guides";
 import { ITEM_PAGES } from "./wiki/items";
+import { BETA_LINES, lineFor } from "./wiki/lines";
 import { RECIPES } from "./wiki/recipes";
 import { type Fact, type Line, type Part, SECTIONS, type SectionId, type WikiPage, lineText, pieces } from "./wiki/text";
 import { MONSTER_PAGES, PEOPLE_PAGES, PLACE_PAGES } from "./wiki/town";
@@ -14,7 +15,7 @@ import { MONSTER_PAGES, PEOPLE_PAGES, PLACE_PAGES } from "./wiki/town";
 export { PAIGE } from "./paige";
 export { SECTIONS, type SectionId, type WikiPage };
 
-export const ALL_PAGES: readonly WikiPage[] = [...GUIDES, ...ITEM_PAGES, ...ANIMAL_PAGES, ...PEOPLE_PAGES, ...PLACE_PAGES, ...OWN_PAGES, ...MONSTER_PAGES];
+export const ALL_PAGES: readonly WikiPage[] = [...GUIDES, ...ITEM_PAGES, ...ANIMAL_PAGES, ...PEOPLE_PAGES, ...PLACE_PAGES, ...OWN_PAGES, ...MONSTER_PAGES].map((p) => ({ ...p, line: lineFor(p.id) }));
 const BY_ID = new Map(ALL_PAGES.map((p) => [p.id, p]));
 export const titleOf = (id: string): string => BY_ID.get(id)?.title ?? id;
 
@@ -23,10 +24,11 @@ export function pageFor(id: string, beta: boolean): WikiPage | null {
   const page = BY_ID.get(id);
   if (!page || (page.beta && !beta)) return null;
   const here = (x: { beta?: boolean }) => x.beta === undefined || x.beta === beta;
-  const line = (l: Line) => typeof l === "string" || here(l);
+  const shown = (l: Line) => typeof l === "string" || here(l);
   const facts: Fact[] = page.facts.filter(here);
-  const parts: Part[] = page.parts.filter(here).map((p) => ({ ...p, lines: p.lines?.filter(line), rows: p.rows?.filter((r) => isOpen(r.id, beta)) }));
-  return { ...page, facts, parts };
+  const parts: Part[] = page.parts.filter(here).map((p) => ({ ...p, lines: p.lines?.filter(shown), rows: p.rows?.filter((r) => isOpen(r.id, beta)) }));
+  const line = beta || !BETA_LINES.includes(id) ? page.line : undefined;
+  return { ...page, line, facts, parts };
 }
 /** Whether a link to a page works. */
 export const isOpen = (id: string, beta: boolean): boolean => {
@@ -78,6 +80,7 @@ export function groupsOf(section: SectionId, beta: boolean): Group[] {
 export function wordsOf(page: WikiPage): string {
   const say = (s: string) => pieces(s, titleOf).map((p) => p.text).join("");
   return [
+    page.line ?? "",
     ...page.facts.map((f) => `${f.label}: ${say(f.value)}`),
     ...page.parts.flatMap((p) => [
       p.title ?? "",

@@ -9,7 +9,7 @@ says: [design/library.md](../design/library.md)
   something in it, the results take the tiles' place. It shows the first `RESULTS_SHOWN` and says how many there are.
 - **LIBUI-3** A section lists its pages with their pictures: Items by the Bag's categories, four to a row; Recipes by where they're made, each
   opening its item's page; How to play by its groups. With four groups or more, chips on one row choose one.
-- **LIBUI-4** A page has its picture, title and section on top, then facts in a table, then its parts. The name of anything with a page is a
+- **LIBUI-4** A page has its picture, title and section on top, then its line (LIB-15), then facts in a table, then its parts. The name of anything with a page is a
   link, in sentences and tables; ingredients, prices and what a thing makes are rows with pictures.
 - **LIBUI-5** Back goes to the page before, links included, and the search, a list's chip and the scroll are as they were. Opening Shelf Help
   from The Crossroads starts with an empty search.

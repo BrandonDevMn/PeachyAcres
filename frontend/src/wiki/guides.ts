@@ -626,7 +626,7 @@ export const GUIDES: readonly WikiPage[] = [
       title: "Homes",
       lines: [
         `[[animal:cow|Cows]] live in [[place:barns]] and [[animal:chicken|chickens]] in [[place:coops]], ${B.animals.perBuilding} to each. [[person:walter]] builds them: the first barn costs ${costOf("barns")}, the first coop ${costOf("coops")}. The next one of the same kind costs double.`,
-        `[[person:daisy]] sells cows for ${peachies(B.animals.cowPrice)} and chickens for ${peachies(B.animals.chickenPrice)}.`,
+        `[[person:daisy]] sells cows for ${peachies(B.animals.cowPrice)} and chickens for ${peachies(B.animals.chickenPrice)}. A new one moves into the first open spot, starting with your first barn or coop.`,
       ],
     },
     {
@@ -656,7 +656,7 @@ export const GUIDES: readonly WikiPage[] = [
     },
   ]),
   guide("dogs", ANIMALS, "Dog adventures", "Kennels, Cavaliers and what they find", menuIcon("dogs"), [
-    { lines: [`[[place:dogs]] hold ${B.animals.perBuilding} [[animal:cavalier|Cavaliers]] each. The first costs ${costOf("dogs")}, and each one after costs double. [[person:daisy]] sells Cavaliers for ${peachies(B.animals.cavalierPrice)}, in two coats.`, `Each kennel has one trough: ${B.animals.troughFeed} [[item:feed]] and ${B.animals.fillEnergy} energy before you sleep feeds every dog in it for the next day.`] },
+    { lines: [`[[place:dogs]] hold ${B.animals.perBuilding} [[animal:cavalier|Cavaliers]] each. The first costs ${costOf("dogs")}, and each one after costs double. [[person:daisy]] sells Cavaliers for ${peachies(B.animals.cavalierPrice)}, in two coats. A new one moves into the first open spot, starting with your first kennel.`, `Each kennel has one trough: ${B.animals.troughFeed} [[item:feed]] and ${B.animals.fillEnergy} energy before you sleep feeds every dog in it for the next day.`] },
     {
       title: "The rolls",
       lines: [
@@ -806,6 +806,7 @@ export const GUIDES: readonly WikiPage[] = [
           "Item eats one [[how:cooking|food]]. It costs no energy but uses your turn.",
           "Switching Swords or Armor is free and uses no turn.",
           "Run always works and costs nothing. Going to another page is running away too, and the next fight starts fresh. Close the game, and the fight waits for you.",
+          "Until it ends you can't fish, mine, forage, start another fight or sleep.",
           "Auto attacks for you until the fight ends, your energy runs out or your Sword breaks. It doesn't stop when your health is low, so it can lose.",
         ],
       },
@@ -905,7 +906,7 @@ export const GUIDES: readonly WikiPage[] = [
     },
     {
       title: "Giving",
-      lines: ["Give as much as you like to [[person:bonnie]], even after the goal is reached. Everything counts toward your place, and you get nothing back for it. It takes no energy."],
+      lines: ["Give as much as you like to [[person:bonnie]], even after the goal is reached. Everything counts toward your place, and you get nothing back for it. It takes no energy.", `The most in one go is ${num(B.community.maxGift)}.`, "[[place:bonnie]] shows the three biggest givers this week, and your own place."],
     },
     { title: "Medals", lines: ["If the goal is met, the three who gave the most get a [[item:medals|medal]]: gold, silver or bronze. On a tie, whoever got to that amount first is ahead. It comes in the mail: take it from your [[place:mailbox]]."] },
   ]),
@@ -927,6 +928,7 @@ export const GUIDES: readonly WikiPage[] = [
       title: "The chest",
       lines: [
         "Anyone in the guild can put things in, Peachies too, and anyone can take them out. Nobody can see who took what.",
+        `Up to ${num(B.guilds.maxMove)} of one thing goes in or out at a time.`,
         "Tools go one at a time and keep the uses they had. Wooden tools can't go in.",
         "When the last member leaves, the guild closes and what's in its chest is gone.",
       ],
@@ -946,6 +948,7 @@ export const GUIDES: readonly WikiPage[] = [
         lines: [
           `A spin costs ${peachies(B.casino.playGold)} and ${B.casino.playEnergy} energy. A win pays back ${peachies(B.casino.winGold)}.`,
           `It rolls a ${D100}, and ${B.casino.slotsWinFrom} or more wins: ${upTo(slotsWin * SIDES, 1)}% of spins. A win shows three of a kind. Which kind it is makes no difference.`,
+          "It earns no XP.",
         ],
       },
     ],
@@ -963,8 +966,9 @@ export const GUIDES: readonly WikiPage[] = [
           `A hand costs ${peachies(B.casino.playGold)} and ${B.casino.playEnergy} energy. A win pays back ${peachies(B.casino.winGold)}.`,
           "One deck of 52 cards, shuffled for every hand. Get closer to 21 than the dealer without going over.",
           "Number cards count their number, a jack, queen or king counts 10, and an ace 11 or 1, whichever is better.",
-          "You get two cards. Hit for another, or Stand to stop. Over 21 loses at once, and at exactly 21 you stand.",
+          "You get two cards, and so does the dealer, with one face down until you stand. Hit for another, or Stand to stop. Over 21 loses at once, and at exactly 21 you stand.",
           `The dealer then draws until ${B.casino.dealerStandsOn} or more. If they go over 21, you win. A tie loses.`,
+          "Leave in the middle of a hand and it waits for you. It earns no XP.",
         ],
       },
     ],
@@ -998,7 +1002,7 @@ export const GUIDES: readonly WikiPage[] = [
       title: "The rules",
       lines: [
         "Each suit has its animal: dogs for hearts, hens for diamonds, pigs for clubs and cows for spades.",
-        "Build columns down in turns of red and black, and each suit up from ace to king. Only a king can fill an empty column.",
+        "The cards are dealt in seven columns. Build columns down in turns of red and black, and each suit up from ace to king. Only a king can fill an empty column.",
         "The deck turns one card at a time, as often as you like, and you can undo as far back as you like.",
         "Drag a card where it goes, or tap it and then tap the place. Tap it twice to send it to its suit's pile.",
         "Once every card on the table is face up you've won, and the rest goes up by itself. An unfinished game waits for you.",

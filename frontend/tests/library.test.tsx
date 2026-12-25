@@ -168,6 +168,35 @@ describe("LIB-6: the animals and the player's own pages", () => {
   });
 });
 
+describe("LIB-15: a line about everything", () => {
+  it("every item, animal and monster has one, all different but a tool's", () => {
+    const things = ALL_PAGES.filter((p) => p.section === "items" || p.section === "monsters");
+    for (const p of things) expect(p.line, p.id).toMatch(/[.!?]$/);
+    const lines = things.map((p) => p.line);
+    expect(new Set(lines).size).toBe(lines.length);
+    for (const p of ALL_PAGES) if (p.section === "how" || p.section === "people" || p.section === "places") expect(p.line, p.id).toBeUndefined();
+  });
+  it("a tool's kind and its material, a crop's own, and none that names a hidden monster", () => {
+    expect(pageFor("item:iron-pickaxe", false)!.line).toBe("Asks the rock politely, then stops asking. Iron: sensible, sturdy and slightly smug.");
+    expect(pageFor("item:peach", false)!.line).toBe("Golden, sun-ripened peaches. The signature crop of Peachy Acres.");
+    expect(pageFor("item:bone", true)!.line).toContain("Rattlebones");
+    expect(pageFor("item:bone", false)!.line).toBeUndefined(); // LIB-12
+  });
+  it("no townsperson is spoken for, and no numbers", () => {
+    for (const p of ALL_PAGES) if (p.line) expect(p.line, p.id).not.toMatch(/\d|Gill|Rocky|Petunia|Walter|Marnie|Bonnie|Daisy|Lola|Buddy|Paige/);
+  });
+  it("shows it above the facts", () => {
+    render(<Library start="item:coal" />);
+    expect(screen.getByText("A diamond with no ambition.").compareDocumentPosition(screen.getByText("Sells for"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  it("the last small rules", () => {
+    expect(words("how:fighting")).toContain("Until it ends you can't fish, mine, forage, start another fight or sleep."); // COMBAT-3
+    expect(words("how:town-goal")).toContain("The most in one go is 9,999."); // COMM-3
+    expect(words("how:guilds")).toContain("Up to 9,999 of one thing"); // GUILD-9
+    expect(words("how:blackjack")).toContain("it waits for you"); // CASINO-7
+  });
+});
+
 describe("LIB-13: worked out by playing it", () => {
   it("each boss's page says who it's a fair fight for", () => {
     expect(words("monster:hissy-fitz")).toContain("Hissy Fitz is a fair fight at level 3, with Combat level 3, a Stone Sword and Stone Armor. With full health and energy and no food, that wins about 60 fights in 100.");
