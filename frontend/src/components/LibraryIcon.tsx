@@ -13,8 +13,11 @@ export default function LibraryIcon({ page, about }: { page: string; /** What it
   const [asking, setAsking] = useState(false);
   return (
     <>
-      <button type="button" data-library={page} aria-label={`Library: ${about}`} onClick={() => setAsking(true)} className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl active:bg-peach-100">
-        <img src={menuIcon("library")} alt="" width={32} height={32} className="h-8 w-8" />
+      <button type="button" data-library={page} aria-label={`Library: ${about}`} onClick={() => setAsking(true)} className="flex min-h-12 min-w-14 shrink-0 flex-col items-center justify-center rounded-xl border-2 border-peach-600 bg-card px-1 text-peach-600 shadow-sm active:bg-peach-100">
+        <img src={menuIcon("library")} alt="" width={26} height={26} className="h-[26px] w-[26px]" />
+        <span aria-hidden="true" className="text-[11px] font-semibold leading-tight">
+          Library
+        </span>
       </button>
       {asking && (
         <ConfirmDialog

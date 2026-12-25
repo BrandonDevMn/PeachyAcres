@@ -14,6 +14,8 @@ says: [design/library.md](../design/library.md)
 - **LIBUI-5** Back goes to the page before, links included, and the search, a list's chip and the scroll are as they were. Opening Shelf Help
   from The Crossroads starts with an empty search.
   *Why history here, when SHELL-6 has a fixed parent:* a wiki is read by following links.
+- **LIBUI-9** A library icon looks like a button: outlined in terracotta like Auto (ACT-15), the book over the word "Library".
+  *Why:* the book alone looked like a picture, not something to tap (the user, 2026-12-24).
 - **LIBUI-6** A library icon (`LibraryIcon`, `menu-library`) opens a pop-up that only asks "Open in library?", with Yes and No. Yes opens its page,
   and Back from there returns to where the player was. In a battle it's the same, and Yes is running away (COMBAT-6); Back is then the
   place the fight was in.

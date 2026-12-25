@@ -383,6 +383,9 @@ describe("LIBUI-6: the library icon", () => {
     );
     const icon = screen.getByRole("button", { name: "Library: how mining works" });
     expect(icon.querySelector("img")).toHaveAttribute("src", "/icons/menu-library.png");
+    // LIBUI-9: it looks like a button.
+    expect(icon).toHaveTextContent("Library");
+    expect(icon.className).toContain("border-2 border-peach-600");
     await userEvent.click(icon);
     expect(screen.getByRole("dialog").textContent).toBe("Open in library?YesNo");
     await userEvent.click(screen.getByRole("button", { name: "No" }));

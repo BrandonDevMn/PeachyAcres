@@ -315,7 +315,7 @@ export default function ActivityScreen({
       <section
         data-testid="skill-line"
         aria-label={`${SKILL_NAME[activity.skill]} progress`}
-        className="flex items-center gap-1 rounded-xl bg-card py-1 pl-3 pr-1 shadow-sm ring-1 ring-bark/10"
+        className="flex items-center gap-3 rounded-xl bg-card p-2 pl-3 shadow-sm ring-1 ring-bark/10"
       >
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex items-center justify-between text-sm font-semibold">

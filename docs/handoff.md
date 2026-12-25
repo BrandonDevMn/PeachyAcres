@@ -212,7 +212,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   Profile, Relationships, Mailbox and Calendar. Only words and `balance.workedOut`, which changes nothing in the game. No API or migration change.
 - Change 169 shipped: no profit math in the library (LIB-14: players do that on their own), and a Getting around group: The Crossroads, the Bag, the "all"
   buttons and Settings, with more on guilds, the Life Counter, what each boss is, and the crops' own lines. No API or migration change. **Next: one line about
-  each item, fish and monster**, drafted by Claude for the user to review before they go in.
+  each item, fish and monster**, drafted in `docs/changes/170-descriptions.md`, waiting for the user's review.
+- Shipped with 169: the library icon looks like a button, with a frame and the word "Library" (LIBUI-9), after the user said it didn't look tappable.
 - The user asked about storage (2026-12-24): iOS 17 and later gives a Home Screen app about 60% of the disk; everything in `public/` is 15 MB.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
