@@ -58,7 +58,8 @@ describe("ACT-1, DS-9: the tool swings in the button", () => {
     await userEvent.click(castButton());
     await waitFor(() => expect(within(castButton()).getByTestId("swing")).toHaveAttribute("data-frame", "3"));
     await waitFor(() => expect(screen.getByTestId("latest-find")).toHaveAttribute("data-found", "true"), { timeout: 3000 });
-    expect(within(castButton()).getByTestId("swing")).toHaveAttribute("data-frame", "1");
+    // The rest comes a render after the find: on a busy machine the two can be seen apart.
+    await waitFor(() => expect(within(castButton()).getByTestId("swing")).toHaveAttribute("data-frame", "1"));
   });
 });
 
