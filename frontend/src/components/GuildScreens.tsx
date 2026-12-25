@@ -13,7 +13,7 @@ import { SKILL_NAME, skillIcon } from "../skills";
 import HowMany from "./HowMany";
 import Inventory from "./Inventory";
 import ItemCard from "./ItemCard";
-import ToolRows, { usesText } from "./ToolRows";
+import ToolMove from "./ToolMove";
 import ConfirmDialog from "./ConfirmDialog";
 import MenuItemRow from "./MenuItemRow";
 import NameField, { typedNameError } from "./NameField";
@@ -204,9 +204,9 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
       onOffline();
     }
   };
-  const move = (item: InventoryItem, way: "put" | "take", n: number, toolId?: string | null) =>
+  const move = (item: InventoryItem, way: "put" | "take", n: number, usesLeft?: number) =>
     run(
-      () => moveChest(guild.id, way, item.itemId, n, toolId),
+      () => moveChest(guild.id, way, item.itemId, n, usesLeft),
       ({ guild: now, items }) => {
         setGuild(now);
         onItems?.(items);
@@ -232,20 +232,18 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
       )}
     </HowMany>
   );
-  /** GUILDUI-7: which of these tools; each keeps its uses left. */
-  const whichTool = (item: InventoryItem, way: "put" | "take", done: () => void) => (
-    <>
-      <p className="font-semibold">{way === "put" ? "Put in" : "Take"} which one?</p>
-      <ToolRows
-        label="Which one"
-        tools={((way === "put" ? myTools : guild.chestTools) ?? []).filter((t) => t.itemId === item.itemId)}
-        busy={busy}
-        onPick={async (t) => {
-          await move(item, way, 1, t.id);
-          done();
-        }}
-      />
-    </>
+  /** GUILDUI-7: how many of these tools, and which ones if they don't all have the same uses left. */
+  const moveTools = (item: InventoryItem, way: "put" | "take", done: () => void) => (
+    <ToolMove
+      item={item}
+      word={way === "put" ? "Put in" : "Take"}
+      tools={((way === "put" ? myTools : guild.chestTools) ?? []).filter((t) => t.itemId === item.itemId)}
+      busy={busy}
+      onMove={async (n, usesLeft) => {
+        await move(item, way, n, usesLeft);
+        done();
+      }}
+    />
   );
   const copy = async () => {
     try {
@@ -288,26 +286,11 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
                   <Inventory
                     label="In the chest"
                     items={guild.chest}
-                    card={(item, closed) => {
-                      const these = (guild.chestTools ?? []).filter((t) => t.itemId === item.itemId);
-                      // GUILDUI-7: with one there's nothing to choose.
-                      const only = these.length === 1 ? these[0]! : null;
-                      return (
-                        <ItemCard key={item.itemId} item={item} onClosed={closed}>
-                          {(close) =>
-                            !toolInfo(item.itemId) ? (
-                              moveButton(item, "take", close)
-                            ) : only ? (
-                              <button type="button" disabled={busy} onClick={async () => { await move(item, "take", 1, only.id); close(); }} className={`${primary} w-full`}>
-                                Take · {usesText(only)}
-                              </button>
-                            ) : (
-                              whichTool(item, "take", close)
-                            )
-                          }
-                        </ItemCard>
-                      );
-                    }}
+                    card={(item, closed) => (
+                      <ItemCard key={item.itemId} item={item} onClosed={closed}>
+                        {(close) => (toolInfo(item.itemId) ? moveTools(item, "take", close) : moveButton(item, "take", close))}
+                      </ItemCard>
+                    )}
                   />
                 )}
               </section>
@@ -399,7 +382,7 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
       )}
       {giving && (
         <ItemCard item={giving} onClosed={() => setGiving(null)}>
-          {(close) => (toolInfo(giving.itemId) ? whichTool(giving, "put", close) : moveButton(giving, "put", close))}
+          {(close) => (toolInfo(giving.itemId) ? moveTools(giving, "put", close) : moveButton(giving, "put", close))}
         </ItemCard>
       )}
       {asking && (

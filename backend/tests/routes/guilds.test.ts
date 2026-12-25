@@ -1,3 +1,4 @@
+import { toolInfo } from "../../src/shared/tools";
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { hashToken } from "../../src/auth/session";
@@ -271,7 +272,7 @@ describe("GUILD-9: the chest", () => {
     expect((await json(await move(p, id, "take", "iron-axe", 1))).tools).toMatchObject([{ id: "mine", inUse: true }]);
   });
 
-  it("Wooden tools don't go in, one there already can come out, and tools move one at a time", async () => {
+  it("Wooden tools don't go in, one there already can come out, and an old page moves one at a time", async () => {
     const p = await player({ axe: 1, "iron-axe": 3 });
     const { id } = await guildOf(p);
     await env.DB.prepare("insert into guild_chest values (?, 'axe', 3)").bind(id).run();
@@ -280,6 +281,55 @@ describe("GUILD-9: the chest", () => {
     expect((await json(await post(p, "/chest", { guildId: id, move: "take", itemId: "axe", quantity: 1, toolId: 5 }))).error.code).toBe("bad_request");
     expect((await move(p, id, "take", "axe", 1)).status).toBe(200);
     expect([await bag(p), await chest(id)]).toEqual([{ axe: 2, "iron-axe": 3 }, { axe: 2 }]);
+  });
+
+  const many = (p: Player, guildId: string, way: string, itemId: string, quantity: number, usesLeft: unknown) => post(p, "/chest", { guildId, move: way, itemId, quantity, usesLeft });
+
+  it("many with the same uses left move together, both ways", async () => {
+    const p = await player({ "stone-watering-can": 10 });
+    const { id } = await guildOf(p);
+    const full = toolInfo("stone-watering-can")!.durability;
+    // One in use, already with a row of its own, and two half used.
+    await env.DB.batch([
+      ...[["full", full], ["half-1", 75], ["half-2", 75]].map(([tool, uses]) => env.DB.prepare("insert into tools (id, farm_id, item_id, uses_left) values (?, ?, 'stone-watering-can', ?)").bind(tool, p.farmId, uses)),
+      env.DB.prepare("insert into tool_picks (farm_id, kind, item_id, tool_id) values (?, 'watering-can', 'stone-watering-can', 'full')").bind(p.farmId),
+    ]);
+    // Eight have all their uses: seven go, and the one in use stays.
+    const put = await json(await many(p, id, "put", "stone-watering-can", 7, full));
+    expect(put.guild.chestTools).toEqual([{ itemId: "stone-watering-can", id: null, usesLeft: full, count: 7, inUse: false }]);
+    expect(put.tools.map((t: { id: string; inUse: boolean }) => [t.id, t.inUse])).toEqual([["half-1", false], ["half-2", false], ["full", true]]);
+    // Both half used ones keep their uses, there and back.
+    expect((await json(await many(p, id, "put", "stone-watering-can", 2, 75))).guild.chestTools.map((t: { id: string; usesLeft: number }) => [t.id, t.usesLeft])).toEqual([["half-1", 75], ["half-2", 75], [null, full]]);
+    expect((await many(p, id, "put", "stone-watering-can", 1, full)).status).toBe(200);
+    expect([await bag(p), await chest(id)]).toEqual([{}, { "stone-watering-can": 10 }]);
+    // Eight out again, the one with a row among them: SKILL-13 puts one in use.
+    const back = await json(await many(p, id, "take", "stone-watering-can", 8, full));
+    expect(back.tools.reduce((n: number, t: { count: number }) => n + t.count, 0)).toBe(8);
+    expect(back.tools.filter((t: { inUse: boolean }) => t.inUse)).toHaveLength(1);
+    expect(back.guild.chestTools.map((t: { usesLeft: number }) => t.usesLeft)).toEqual([75, 75]);
+  });
+
+  it("more than have those uses left, or nonsense: refused, nothing moves", async () => {
+    const p = await player({ "stone-axe": 3 });
+    const { id } = await guildOf(p);
+    await env.DB.prepare("insert into tools (id, farm_id, item_id, uses_left) values ('worn', ?, 'stone-axe', 9)").bind(p.farmId).run();
+    for (const [n, uses, code] of [[3, 150, "not_enough"], [2, 9, "not_enough"], [1, 10, "not_enough"], [1, "9", "bad_request"], [1, 0, "bad_request"], [1, 1.5, "bad_request"]] as const) {
+      expect((await json(await many(p, id, "put", "stone-axe", n, uses))).error.code).toBe(code);
+    }
+    expect([await bag(p), await chest(id)]).toEqual([{ "stone-axe": 3 }, {}]);
+  });
+
+  it("two members grabbing many at once never make tools", async () => {
+    const two = [await player(), await player()];
+    const { id } = await guildOf(...two);
+    await env.DB.batch([
+      env.DB.prepare("insert into guild_chest values (?, 'gold-axe', 6)").bind(id),
+      ...[1, 2].map((i) => env.DB.prepare("insert into guild_chest_tools (id, guild_id, item_id, uses_left) values (?, ?, 'gold-axe', 300)").bind(`g${i}`, id)),
+    ]);
+    const got = await Promise.all(two.map((p) => many(p, id, "take", "gold-axe", 5, 300)));
+    expect(got.map((r) => r.status).sort()).toEqual([200, 409]);
+    const bags = await Promise.all(two.map(bag));
+    expect([bags.reduce((n, b) => n + (b["gold-axe"] ?? 0), 0), await chest(id)]).toEqual([5, { "gold-axe": 1 }]);
   });
 
   it("two members grabbing the same used tool: one gets it", async () => {

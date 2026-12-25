@@ -939,7 +939,7 @@ export const GUIDES: readonly WikiPage[] = [
       lines: [
         "Anyone in the guild can put things in, Peachies too, and anyone can take them out. Nobody can see who took what.",
         `Up to ${num(B.guilds.maxMove)} of one thing goes in or out at a time.`,
-        "Tools go one at a time and keep the uses they had. Wooden tools can't go in.",
+        "Tools keep the uses they had. The ones with the same uses left go in or out together, and the one you're using goes last. Wooden tools can't go in.",
         "When the last member leaves, the guild closes and what's in its chest is gone.",
       ],
     },

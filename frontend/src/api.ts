@@ -825,5 +825,5 @@ export const joinGuild = async (code: string) => guildAnswer<GuildView>(await po
 export const leaveGuild = async (guildId: string) => guildAnswer<GuildsResponse>(await post("/me/guilds/leaves", { guildId }), "Leave");
 export const removeMember = async (guildId: string, memberId: string) => guildAnswer<GuildView>(await post("/me/guilds/removals", { guildId, memberId }), "Remove");
 export const newGuildCode = async (guildId: string) => guildAnswer<GuildView>(await post("/me/guilds/codes", { guildId }), "Code");
-export const moveChest = async (guildId: string, move: "put" | "take", itemId: string, quantity: number, toolId?: string | null) =>
-  guildAnswer<GuildAndBagResponse>(await post("/me/guilds/chest", { guildId, move, itemId, quantity, ...(toolId === undefined ? {} : { toolId }) }), "Chest");
+export const moveChest = async (guildId: string, move: "put" | "take", itemId: string, quantity: number, usesLeft?: number) =>
+  guildAnswer<GuildAndBagResponse>(await post("/me/guilds/chest", { guildId, move, itemId, quantity, ...(usesLeft === undefined ? {} : { usesLeft }) }), "Chest");
