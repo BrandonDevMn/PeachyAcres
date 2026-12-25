@@ -1,14 +1,15 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
-import { AVATAR_COLORS, AVATAR_PARTS, DEFAULT_AVATAR, isAvatar } from "../../src/shared/avatar";
+import { AVATAR_COLORS, AVATAR_PARTS, DEFAULT_AVATAR, HEADWEAR, isAvatar } from "../../src/shared/avatar";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
 // Covers docs/ux/avatar.md (server side).
 
 const app = createApp(() => NOW);
 const PATH = "/api/v1/me/character/avatar";
-const LOOK = { skin: "deep", hair: "platinum", eyes: "violet" };
+const COLORS = { skin: "deep", hair: "platinum", eyes: "violet" };
+const LOOK = { ...COLORS, headwear: "straw-hat", showArmor: false };
 
 async function farmer(userName: string) {
   const cookie = await signedInFarm();
@@ -32,7 +33,7 @@ describe("AVATAR-4: the colors", () => {
 describe("AVATAR-6: before the first save", () => {
   it("the server sends none, and the default is on the list", async () => {
     expect(await avatarOf(await farmer("AvatarNone1"))).toBeUndefined();
-    expect(DEFAULT_AVATAR).toEqual({ skin: "tan", hair: "brown", eyes: "brown" });
+    expect(DEFAULT_AVATAR).toEqual({ skin: "tan", hair: "brown", eyes: "brown", headwear: "none", showArmor: true });
     expect(isAvatar(DEFAULT_AVATAR)).toBe(true);
   });
 });
@@ -42,7 +43,7 @@ describe("AVATAR-7: saving", () => {
     expect((await call(app, "PUT", PATH, undefined, LOOK)).status).toBe(401);
   });
 
-  it("keeps the three colors, as often as you like, and only for you", async () => {
+  it("keeps the whole outfit, as often as you like, and only for you", async () => {
     const mine = await farmer("AvatarMine1");
     const other = await farmer("AvatarOther1");
     await call(app, "PUT", PATH, mine, DEFAULT_AVATAR);
@@ -66,6 +67,8 @@ describe("AVATAR-7: saving", () => {
     ["a color that isn't there", { ...LOOK, hair: "rainbow" }],
     ["another part's color", { ...LOOK, eyes: "platinum" }],
     ["one missing", { skin: "deep", hair: "black" }],
+    ["headwear that isn't there", { ...LOOK, headwear: "crown" }],
+    ["armor that isn't yes or no", { ...LOOK, showArmor: "yes" }],
     ["not text", { ...LOOK, skin: 3 }],
     ["nothing", "null"],
   ])("refuses %s, and changes nothing", async (_, body) => {
@@ -80,10 +83,28 @@ describe("AVATAR-7: saving", () => {
     expect((await call(app, "PUT", PATH, await signedInFarm(), LOOK)).status).toBe(404);
   });
 
-  it("a saved color no longer on the list falls back to the default", async () => {
-    const cookie = await farmer("AvatarOld1");
+  it("a page from before headwear sends only colors: what's worn stays (BE-7)", async () => {
+    const cookie = await farmer("AvatarOlder1");
+    expect(await (await call(app, "PUT", PATH, cookie, COLORS)).json()).toEqual({ avatar: { ...COLORS, headwear: "none", showArmor: true } });
     await call(app, "PUT", PATH, cookie, LOOK);
-    await env.DB.prepare("update characters set avatar_hair = 'gone' where user_name = 'AvatarOld1'").run();
-    expect(await avatarOf(cookie)).toBeUndefined();
+    expect(await (await call(app, "PUT", PATH, cookie, { ...COLORS, hair: "pink" })).json()).toEqual({ avatar: { ...LOOK, hair: "pink" } });
+  });
+
+  it("colors saved before the outfit was one thing are still there", async () => {
+    const cookie = await farmer("AvatarOld1");
+    await env.DB.prepare("update characters set avatar_skin = 'deep', avatar_hair = 'platinum', avatar_eyes = 'violet' where user_name = 'AvatarOld1'").run();
+    expect(await avatarOf(cookie)).toEqual({ ...COLORS, headwear: "none", showArmor: true });
+  });
+
+  it("anything saved that's no longer on a list is the default's, and the rest stays", async () => {
+    const cookie = await farmer("AvatarGone1");
+    await env.DB.prepare("update characters set avatar_look = ? where user_name = 'AvatarGone1'").bind(JSON.stringify({ ...LOOK, hair: "gone", headwear: "gone" })).run();
+    expect(await avatarOf(cookie)).toEqual({ ...LOOK, hair: "brown", headwear: "none" });
+  });
+});
+
+describe("AVATAR-19: headwear", () => {
+  it("None, a hat and a mask, free for everyone", () => {
+    expect(HEADWEAR.map((h) => [h.name, h.kind])).toEqual([["None", "none"], ["Straw hat", "hat"], ["Jack-o'-lantern", "mask"]]);
   });
 });

@@ -63,7 +63,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/alchemy.md](ux/alchemy.md) | ALCHUI | The Alchemy page: the Smelters page with its own words, and picking the fish |
 | [ux/magic.md](ux/magic.md) | MAGICUI | The Magic Table page: scrolls, enchanting, and how an enchanted tool shows |
 | [ux/aquarium.md](ux/aquarium.md) | AQUAUI | The Aquarium page: Add fish, Remove fish, and the tank they swim in |
-| [ux/avatar.md](ux/avatar.md) | AVATAR | The Avatar tab on Profile: the farmer, its skin, hair and eye colors, how it's colored, and the farmer on the bar (beta) |
+| [ux/avatar.md](ux/avatar.md) | AVATAR | The Avatar tab on Profile: the farmer, its colors, hats and masks, showing armor, how it's drawn, and the farmer on the bar (beta) |
 | [ux/bonfire.md](ux/bonfire.md) | FIREUI | The Bonfire page: the fire, how it moves, full screen |
 | [ux/math.md](ux/math.md) | MATH | The Math button: the player's own numbers on each page that rolls, line by line |
 | [ux/library.md](ux/library.md) | LIBUI | Shelf Help's front page, search, lists and pages, and the library icon used all over the game |

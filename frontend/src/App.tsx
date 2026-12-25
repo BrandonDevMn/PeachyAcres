@@ -806,7 +806,7 @@ function Game() {
         back: page === "library-topic" ? { ariaLabel: wikiBack, onClick: closeWiki } : config.parent && back ? { ariaLabel: back, onClick: () => go(config.parent!) } : undefined,
         library: libraryFor(page, bossHere),
         math: mathHere,
-        onBar: beta && <BarAvatar avatar={player.avatar ?? DEFAULT_AVATAR} />, // AVATAR-13
+        onBar: beta && <BarAvatar avatar={player.avatar ?? DEFAULT_AVATAR} items={bag} />, // AVATAR-13
         launcher: sections,
         hereSrc: tileFor(page)?.iconSrc ?? (config.iconSrc || APP_ICON),
         recent: recentPlaces(player.userName),
@@ -1101,7 +1101,7 @@ function Game() {
                     </div>
                   ),
                 },
-                { name: "Avatar", content: <AvatarTab avatar={player!.avatar} onSaved={(avatar) => setPlayer((now) => now && { ...now, avatar })} onOffline={goOffline} /> },
+                { name: "Avatar", content: <AvatarTab avatar={player!.avatar} items={bag} onSaved={(avatar) => setPlayer((now) => now && { ...now, avatar })} onOffline={goOffline} /> },
               ]}
             />
           ) : page === "pond" || page === "tunnel" || page === "woodland" ? (

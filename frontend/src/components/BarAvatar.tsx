@@ -1,33 +1,32 @@
 import type { Avatar } from "@shared/avatar";
+import type { InventoryItem } from "@shared/items";
 import { toolsOf } from "@shared/tools";
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { colorFarmer } from "../avatar";
-import { ELBOW, GRIP, HAND, HOP, MOVE_MS, PIECE, REACT_MS, SHOULDER, SLUMP, tracks } from "../avatarMoves";
-import { AVATAR_PICTURES, itemIcon } from "../icons";
+import { draw, useDressed, useWornArmor } from "../avatarArt";
+import { FRAME } from "../avatarLook";
+import { ELBOW, GRIP, HAND, HOP, HOP_MS, MOVE_MS, SHOULDER, SLUMP, SLUMP_MS, tracks } from "../avatarMoves";
+import { itemIcon } from "../icons";
 import { calm } from "../motion";
 import { inUse, myTools } from "../myTools";
 import { TOOL_DONE_EVENT, TOOL_USE_EVENT, type UsedTool } from "../toolUse";
-import { pixelsOf } from "./AvatarPicture";
 
 // The farmer on the bottom bar, in beta: docs/ux/avatar.md (AVATAR-13 to AVATAR-17).
 
-const PIECES = 5;
-const SHEET = { width: PIECE.width * PIECES, height: PIECE.height };
-/** The pieces' places on the sheet (scripts/make-avatar.py). */
-const [BODY, SLEEVE, FOREARM, EYES, REST] = [0, 1, 2, 3, 4];
+type Layer = "still" | "moving" | "eyes" | "lids" | "sleeve" | "forearm" | "shoulder";
+/** Half the frame: about two pixels for each of the sharpest phone's. */
+const SIZE = { width: FRAME.width / 2, height: FRAME.height / 2 };
 
-let kept: { farmer: ImageData; parts: ImageData } | null = null;
-
-const from = ([x, y]: readonly [number, number]): CSSProperties => ({ transformOrigin: `${(x / PIECE.width) * 100}% ${(y / PIECE.height) * 100}%` });
+const percent = (n: number, of: number) => `${(n / of) * 100}%`;
+const from = ([x, y]: readonly [number, number]): CSSProperties => ({ transformOrigin: `${percent(x, FRAME.width)} ${percent(y, FRAME.height)}` });
 
 /** The tool's picture with its grip in the hand. */
 function held(kind: UsedTool): CSSProperties {
   const { x, y, width } = GRIP[kind];
   return {
-    width: `${(width / PIECE.width) * 100}%`,
-    left: `${((HAND[0] - (x / 48) * width) / PIECE.width) * 100}%`,
-    top: `${((HAND[1] - (y / 48) * width) / PIECE.height) * 100}%`,
-    transformOrigin: `${(x / 48) * 100}% ${(y / 48) * 100}%`,
+    width: percent(width, FRAME.width),
+    left: percent(HAND[0] - (x / 48) * width, FRAME.width),
+    top: percent(HAND[1] - (y / 48) * width, FRAME.height),
+    transformOrigin: `${percent(x, 48)} ${percent(y, 48)}`,
   };
 }
 
@@ -37,34 +36,19 @@ interface Move {
   itemId: string;
 }
 
-export default function BarAvatar({ avatar }: { avatar: Avatar }) {
-  const canvases = useRef<(HTMLCanvasElement | null)[]>([]);
-  const [pixels, setPixels] = useState(kept);
+export default function BarAvatar({ avatar, items }: { avatar: Avatar; items: readonly InventoryItem[] | null }) {
+  const canvases = useRef<Partial<Record<Layer, HTMLCanvasElement | null>>>({});
+  const dressed = useDressed(avatar, useWornArmor(items));
   const [move, setMove] = useState<Move | null>(null);
-  const [figure, sleeve, forearm, tool] = [useRef<HTMLButtonElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLImageElement>(null)];
+  const reaction = useRef<Animation | undefined>(undefined);
+  const [figure, sleeve, forearm, tool] = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLImageElement>(null)];
 
-  useEffect(() => {
-    if (pixels) return;
-    let here = true;
-    Promise.all([pixelsOf(AVATAR_PICTURES.moving, SHEET), pixelsOf(AVATAR_PICTURES.movingParts, SHEET)]).then(
-      ([farmer, parts]) => {
-        kept = { farmer, parts };
-        if (here) setPixels(kept);
-      },
-      () => {}, // No connection: nobody on the bar until the next time the game opens.
-    );
-    return () => {
-      here = false;
-    };
-  }, [pixels]);
   useLayoutEffect(() => {
-    if (!pixels) return;
-    const sheet = new ImageData(colorFarmer(pixels.farmer.data, pixels.parts.data, avatar), SHEET.width, SHEET.height);
-    canvases.current.forEach((canvas, n) => canvas?.getContext("2d")!.putImageData(sheet, -n * PIECE.width, 0));
-  }, [pixels, avatar]);
+    if (dressed) for (const [layer, canvas] of Object.entries(canvases.current)) draw(canvas, [dressed[layer as Layer]]);
+  }, [dressed]);
 
-  function react(how: Keyframe[]) {
-    if (!calm()) figure.current?.animate?.(how, { duration: REACT_MS, easing: "ease-out" });
+  function react(how: Keyframe[], duration: number) {
+    if (!calm()) reaction.current = figure.current?.animate?.(how, { duration, easing: "ease-out" });
   }
 
   // AVATAR-14, AVATAR-15: the move as the action is sent; what it found once both are done.
@@ -74,7 +58,8 @@ export default function BarAvatar({ avatar }: { avatar: Avatar }) {
     let answer: boolean | null = null;
     const settle = () => {
       if (timer || answer === null) return;
-      react(answer ? HOP : SLUMP);
+      if (answer) react(HOP, HOP_MS);
+      else react(SLUMP, SLUMP_MS);
       answer = null;
     };
     const used = (e: Event) => {
@@ -82,6 +67,7 @@ export default function BarAvatar({ avatar }: { avatar: Avatar }) {
       const itemId = inUse(kind, myTools())?.itemId ?? toolsOf(kind)[0]!.itemId;
       answer = null;
       window.clearTimeout(timer);
+      reaction.current?.cancel();
       n += 1;
       setMove({ n, kind, itemId });
       timer = window.setTimeout(() => {
@@ -113,32 +99,38 @@ export default function BarAvatar({ avatar }: { avatar: Avatar }) {
     return () => running.forEach((r) => r?.cancel());
   }, [move]);
 
-  const piece = (n: number, className = "") => (
+  const layer = (name: Layer, className = "") => (
     <canvas
       ref={(c) => {
-        canvases.current[n] = c;
+        canvases.current[name] = c;
       }}
-      {...PIECE}
+      {...SIZE}
+      data-layer={name}
       className={`absolute inset-0 h-full w-full ${className}`}
     />
   );
+  const moving = move ? "" : "invisible";
   return (
     // AVATAR-13: flipped, so it faces left. Its feet are what it moves from.
-    <div className="pointer-events-none absolute right-7 bottom-[calc(100%-0.5rem)] h-23 w-13 -scale-x-100">
-      <button ref={figure} type="button" aria-label="Your farmer" onClick={() => react(HOP)} className="pointer-events-auto relative block h-full min-h-11 w-full min-w-11 origin-bottom touch-manipulation">
+    <div className="pointer-events-none absolute right-[1.15rem] bottom-[calc(100%-0.5rem)] h-[6.65rem] w-[4.475rem] -scale-x-100">
+      <div ref={figure} className="relative h-full w-full origin-bottom">
         <div className="avatar-breathe absolute inset-0 origin-bottom">
-          {piece(BODY!)}
-          <div className="avatar-blink absolute inset-0 origin-[50%_28%]">{piece(EYES!)}</div>
-          {piece(REST!, move ? "invisible" : "")}
-          <div ref={sleeve} data-testid="avatar-arm" className={`pointer-events-none absolute inset-0 ${move ? "" : "invisible"}`} style={from(SHOULDER)}>
+          {layer("still", move ? "invisible" : "")}
+          {layer("moving", moving)}
+          {layer("eyes", move ? "" : "avatar-eyes")}
+          {layer("lids", move ? "invisible" : "avatar-lids")}
+          <div ref={sleeve} data-testid="avatar-arm" className={`absolute inset-0 ${moving}`} style={from(SHOULDER)}>
             <div ref={forearm} className="absolute inset-0" style={from(ELBOW)}>
               {move && <img ref={tool} data-testid="avatar-tool" src={itemIcon(move.itemId as Parameters<typeof itemIcon>[0])} alt="" className="absolute max-w-none [image-rendering:pixelated]" style={held(move.kind)} />}
-              {piece(FOREARM!)}
+              {layer("forearm")}
             </div>
-            {piece(SLEEVE!)}
+            {layer("sleeve")}
           </div>
+          {layer("shoulder", moving)}
         </div>
-      </button>
+        {/* Only the farmer itself takes the tap, not the room round it for a hat. */}
+        <button type="button" aria-label="Your farmer" onClick={() => react(HOP, HOP_MS)} className="pointer-events-auto absolute inset-x-[13.6%] bottom-0 h-[86.4%] min-h-11 min-w-11 touch-manipulation" />
+      </div>
     </div>
   );
 }

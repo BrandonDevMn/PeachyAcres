@@ -7,9 +7,10 @@ frontend/art/avatar/farmer.png -> frontend/public/avatar/
   farmer.webp  the farmer cut out, with plain outline where a player's color goes
   parts.webp   what to color. Red: 0 nothing, 80 skin, 160 hair, 240 eyes. Green: how light, 0 shadow to 255 light.
                Blue: how much of the pixel is color, the rest being outline (soft edges).
-  moving.webp, moving-parts.webp  the same two, half the size, as five squares side by side for the farmer on the bar
-               (AVATAR-13): the body with no near arm and shut eyes' skin, the sleeve, the forearm, the eyes, and what to lay
-               over the body to have the whole farmer again. Behind the arm is a patch made of the shirt and overalls beside it.
+  pieces.webp, pieces-parts.webp  the same two for the pieces that move, side by side: the farmer's side and face without the arm and the
+               eyes, the sleeve, the forearm, the eyes, and the lids of shut ones. Behind the arm is a patch made of the shirt and
+               overalls beside it.
+frontend/src/avatarPieces.ts  where each piece is on that sheet, and where it goes on the farmer.
 Run from the repo root:  python3 frontend/scripts/make-avatar.py
 """
 
@@ -145,15 +146,44 @@ seen, seen_codes = whole.copy(), codes.copy()
 seen[~lids], seen_codes[~lids] = 0, 0
 bare[lids, :3], bare_codes[lids] = OUTLINE, (80, 0.6 * 255, 255)
 
-# Over the body at rest: whatever the pieces changed, just as it was painted.
-rest = body & ~lids & (np.any(bare != whole, axis=2) | np.any(bare_codes != codes, axis=2))
-arm, arm_codes = whole.copy(), codes.copy()
-arm[~rest], arm_codes[~rest] = 0, 0
+# Shut eyes: their upper lashes, twice so they're thick enough to see on the bar, where the middle of the eye was.
+shut, shut_codes = np.zeros_like(whole), np.zeros_like(codes)
+for left, right, down in ((625, 690, 34), (722, 755, 30)):
+    lash = lids & (part == 0) & (rgb.max(axis=2) < 110) & (x >= left) & (x < right) & (y < 420)
+    for step in (down, down - 7):
+        moved = np.roll(lash, step, axis=0)
+        shut[moved] = (*OUTLINE, 255)
 
-half = (slice(box[0].start, box[0].stop, 2), slice(box[1].start, box[1].stop, 2))
-columns = [(bare, bare_codes), piece(sleeve), piece(forearm), (seen, seen_codes), (arm, arm_codes)]
-for n, name in ((0, "moving"), (1, "moving-parts")):
-    sheet = np.hstack([c[n][half] for c in columns]).round().astype(np.uint8)
+arm_box = grow(sleeve | forearm, 9)
+ys_, xs_ = np.where(arm_box)
+side_box = np.zeros_like(arm_box)
+side_box[ys_.min() : ys_.max() + 1, xs_.min() : xs_.max() + 40] = True
+pieces = {
+    # Laid over the farmer as they are, holes too.
+    "side": (bare, bare_codes, side_box),
+    "face": (bare, bare_codes, grow(lids, 5)),
+    # Only what's painted.
+    "sleeve": (*piece(sleeve), sleeve),
+    "forearm": (*piece(forearm), forearm),
+    "eyes": (seen, seen_codes, lids),
+    "lids": (shut, shut_codes, shut[..., 3] > 0),
+}
+places, strips, at = {}, [], 0
+tallest = max(int(np.ptp(np.where(m)[0])) + 1 for _, _, m in pieces.values())
+for name, (a, c, m) in pieces.items():
+    ys_, xs_ = np.where(m)
+    cut = (slice(ys_.min(), ys_.max() + 1), slice(xs_.min(), xs_.max() + 1))
+    high, wide = a[cut].shape[:2]
+    pad = lambda z: np.pad(z[cut], ((0, tallest - high), (0, 0), (0, 0)))
+    strips.append((pad(a), pad(c)))
+    places[name] = {"sheet": at, "x": int(xs_.min() - box[1].start), "y": int(ys_.min() - box[0].start), "width": wide, "height": high}
+    at += wide
+for n, name in ((0, "pieces"), (1, "pieces-parts")):
+    sheet = np.hstack([s[n] for s in strips]).round().astype(np.uint8)
     Image.fromarray(sheet).save(OUT / f"{name}.webp", "WEBP", lossless=True, quality=100, method=6)
     print(name, sheet.shape, (OUT / f"{name}.webp").stat().st_size)
-print("corner of the pictures in the source:", box[1].start, box[0].start)
+lines = [f"  {name}: {{ {', '.join(f'{k}: {v}' for k, v in p.items())} }}," for name, p in places.items()]
+(ROOT / "src" / "avatarPieces.ts").write_text(
+    "// Written by scripts/make-avatar.py: where each moving piece is on its sheet, and where it goes on the farmer's picture.\n\n"
+    f"export const PIECE_SHEET = {{ width: {at}, height: {tallest} }};\nexport const PIECES = {{\n" + "\n".join(lines) + "\n} as const;\n"
+)

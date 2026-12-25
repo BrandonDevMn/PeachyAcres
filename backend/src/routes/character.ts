@@ -9,7 +9,7 @@ import { STARTING_ITEMS } from "../game/inventory";
 import { dateOf } from "../game/calendar";
 import { STARTING_STATS, toStats } from "../game/stats";
 import { apiError } from "../http/errors";
-import { type Avatar, isAvatar } from "../shared/avatar";
+import { type Avatar, isAvatar, wholeAvatar } from "../shared/avatar";
 import type { AvatarResponse, CharacterResponse, NameSuggestionResponse } from "../shared/types";
 import { levelProgress, levelSum } from "../game/skills";
 import { skillXps } from "./skills";
@@ -27,8 +27,8 @@ export function cryptoRandomInt(max: number): number {
 
 /** AVATAR-6: nothing until the player has saved one; the page then shows the default. */
 function avatarOf(row: typeof characters.$inferSelect): { avatar?: Avatar } {
-  const avatar = { skin: row.avatarSkin, hair: row.avatarHair, eyes: row.avatarEyes };
-  return isAvatar(avatar) ? { avatar } : {};
+  if (row.avatarLook) return { avatar: wholeAvatar(JSON.parse(row.avatarLook)) };
+  return row.avatarSkin ? { avatar: wholeAvatar({ skin: row.avatarSkin, hair: row.avatarHair, eyes: row.avatarEyes }) } : {};
 }
 
 export function characterRoutes(now: () => number, randomInt: RandomInt) {
@@ -147,7 +147,7 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
     return c.json(body);
   });
 
-  // The avatar's colors, docs/ux/avatar.md (AVATAR-7).
+  // The avatar's outfit, docs/ux/avatar.md (AVATAR-7).
   routes.put("/avatar", async (c) => {
     let input: unknown;
     try {
@@ -155,15 +155,16 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
     } catch {
       return apiError(c, 400, "bad_request", "Bad request");
     }
-    if (!isAvatar(input)) return apiError(c, 400, "invalid_avatar", "Pick a skin, hair and eye color from the list.");
-    const { skin, hair, eyes } = input;
-    const saved = await getDb(c.env.DB)
+    if (!isAvatar(input)) return apiError(c, 400, "invalid_avatar", "Pick something from the lists.");
+    const db = getDb(c.env.DB);
+    const current = await characterOf(db, c.get("farmId"));
+    if (!current) return apiError(c, 404, "not_found", "No character yet");
+    const avatar = wholeAvatar(input, avatarOf(current).avatar);
+    await db
       .update(characters)
-      .set({ avatarSkin: skin, avatarHair: hair, avatarEyes: eyes })
-      .where(eq(characters.farmId, c.get("farmId")))
-      .returning({ farmId: characters.farmId });
-    if (saved.length === 0) return apiError(c, 404, "not_found", "No character yet");
-    const body: AvatarResponse = { avatar: { skin, hair, eyes } };
+      .set({ avatarLook: JSON.stringify(avatar), avatarSkin: avatar.skin, avatarHair: avatar.hair, avatarEyes: avatar.eyes })
+      .where(eq(characters.farmId, c.get("farmId")));
+    const body: AvatarResponse = { avatar };
     return c.json(body);
   });
 

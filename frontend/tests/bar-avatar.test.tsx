@@ -24,7 +24,7 @@ const played: { on: Element; how: Keyframe[]; timing: KeyframeAnimationOptions }
 beforeEach(() => {
   played.length = 0;
   const blank = (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) });
-  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ drawImage: vi.fn(), getImageData: blank, putImageData: vi.fn() } as unknown as never);
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ clearRect: vi.fn(), drawImage: vi.fn(), getImageData: blank, putImageData: vi.fn() } as unknown as never);
   vi.stubGlobal("ImageData", class { constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {} });
   HTMLImageElement.prototype.decode = async () => {};
   Element.prototype.animate = function (this: Element, how: Keyframe[], timing: KeyframeAnimationOptions) {
@@ -73,8 +73,8 @@ describe("AVATAR-13, MISC-18: on the bar, in beta", () => {
   });
 
   it("faces left, at least 44 points wide, and its pictures are there", () => {
-    render(<BarAvatar avatar={DEFAULT_AVATAR} />);
-    expect(farmer().parentElement!.className).toContain("-scale-x-100");
+    render(<BarAvatar avatar={DEFAULT_AVATAR} items={null} />);
+    expect(farmer().parentElement!.parentElement!.className).toContain("-scale-x-100");
     expect(farmer().className).toContain("min-w-11");
     for (const file of Object.values(AVATAR_PICTURES)) expect(existsSync(join(__dirname, "../public", file))).toBe(true);
   });
@@ -84,7 +84,10 @@ describe("AVATAR-14: a move for every tool", () => {
   it.each(KINDS)("%s: starts and ends in the same pose, shorter than Auto's pauses", (kind) => {
     const poses = MOVES[kind];
     expect([poses[0]!.at, poses.at(-1)!.at]).toEqual([0, 1]);
-    expect({ ...poses.at(-1)!, at: 0, ease: "" }).toEqual({ ...poses[0]!, ease: "" });
+    // A swing goes all the way round, so it may end whole turns on.
+    const [first, end] = [poses[0]!, poses.at(-1)!];
+    expect([end.sleeve - first.sleeve, end.forearm - first.forearm, end.tool - first.tool].map((turn) => turn % 360)).toEqual([0, 0, 0]);
+    expect(end.lean).toBe(first.lean);
     expect(poses.map((p) => p.at)).toEqual([...poses.map((p) => p.at)].sort((a, b) => a - b));
     for (const track of Object.values(tracks(kind))) expect(track).toHaveLength(poses.length);
     expect(MOVE_MS).toBeLessThan(Math.min(AUTO_GAP_MS, CALM_AUTO_GAP_MS, BATTLE_AUTO_GAP_MS));
@@ -92,7 +95,7 @@ describe("AVATAR-14: a move for every tool", () => {
 
   it("holds the tool in use, or the Wooden one while it isn't known, and puts it away after", () => {
     vi.useFakeTimers();
-    render(<BarAvatar avatar={DEFAULT_AVATAR} />);
+    render(<BarAvatar avatar={DEFAULT_AVATAR} items={null} />);
     expect(screen.queryByTestId("avatar-tool")).not.toBeInTheDocument();
     use("pickaxe");
     expect(screen.getByTestId("avatar-tool")).toHaveAttribute("src", "/icons/item-pickaxe.png");
@@ -114,10 +117,34 @@ describe("AVATAR-14: a move for every tool", () => {
   });
 });
 
+describe("AVATAR-14: the arm goes up behind, never past the face", () => {
+  it.each(["pickaxe", "axe", "fishing-pole", "sword"] as const)("%s", (kind) => {
+    const [ready, up] = MOVES[kind];
+    // From hanging down (90) through straight back (180).
+    expect(ready!.sleeve).toBeLessThan(180);
+    expect(up!.sleeve).toBeGreaterThan(180);
+  });
+});
+
+describe("AVATAR-13: blinking", () => {
+  it("stops during a move", () => {
+    vi.useFakeTimers();
+    render(<BarAvatar avatar={DEFAULT_AVATAR} items={null} />);
+    const layer = (name: string) => document.querySelector(`[data-layer="${name}"]`)!.className;
+    expect([layer("eyes"), layer("lids")].map((c) => /avatar-(eyes|lids)/.test(c))).toEqual([true, true]);
+    use("axe");
+    expect(layer("eyes")).not.toContain("avatar-eyes");
+    expect(layer("lids")).toContain("invisible");
+    expect(layer("still")).toContain("invisible");
+    pass(MOVE_MS);
+    expect(layer("eyes")).toContain("avatar-eyes");
+  });
+});
+
 describe("AVATAR-15: a hop for a find, a slump for nothing", () => {
   it("comes after the move, whichever of the two is done first", () => {
     vi.useFakeTimers();
-    render(<BarAvatar avatar={DEFAULT_AVATAR} />);
+    render(<BarAvatar avatar={DEFAULT_AVATAR} items={null} />);
     use("axe");
     done(true);
     expect(reactions()).toEqual([]);
@@ -135,7 +162,7 @@ describe("AVATAR-15: a hop for a find, a slump for nothing", () => {
 
   it("another go while it moves starts again, with only its own answer", () => {
     vi.useFakeTimers();
-    render(<BarAvatar avatar={DEFAULT_AVATAR} />);
+    render(<BarAvatar avatar={DEFAULT_AVATAR} items={null} />);
     use("axe");
     done(false);
     pass(MOVE_MS / 2);
@@ -179,7 +206,7 @@ describe("AVATAR-15: a hop for a find, a slump for nothing", () => {
 
 describe("AVATAR-16: tapping it", () => {
   it("is a hop", async () => {
-    render(<BarAvatar avatar={DEFAULT_AVATAR} />);
+    render(<BarAvatar avatar={DEFAULT_AVATAR} items={null} />);
     await userEvent.click(farmer());
     expect(reactions()).toEqual(["hop"]);
   });
@@ -189,7 +216,7 @@ describe("AVATAR-17, DS-12: Reduce motion", () => {
   it("no hops or slumps, and it only holds the tool", () => {
     vi.useFakeTimers();
     setOn("calm", true);
-    render(<BarAvatar avatar={DEFAULT_AVATAR} />);
+    render(<BarAvatar avatar={DEFAULT_AVATAR} items={null} />);
     fireEvent.click(farmer());
     use("sword");
     expect(screen.getByTestId("avatar-tool")).toBeInTheDocument();

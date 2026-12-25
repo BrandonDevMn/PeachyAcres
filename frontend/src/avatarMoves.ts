@@ -2,26 +2,26 @@ import type { UsedTool } from "./toolUse";
 
 // How the farmer on the bar moves, docs/ux/avatar.md (AVATAR-14). The farmer is drawn facing right and flipped by the page.
 // Angles are in degrees on the screen, clockwise, 0 pointing right: where the sleeve and the forearm point, and how far the
-// tool's picture is turned. All of it is Claude's pick.
+// tool's picture is turned. All of it is Claude's pick. A swing goes up behind the farmer, never past its face, and comes down in front, so
+// it ends a whole turn on from where it began.
 
-/** Joints and grips on a piece of the farmer (255 by 450), scripts/make-avatar.py. */
-export const PIECE = { width: 255, height: 450 };
-export const SHOULDER = [73.5, 212] as const;
-export const ELBOW = [44.5, 265.5] as const;
-export const HAND = [39, 313] as const;
+/** Joints on the frame (avatarLook.ts FRAME). */
+export const SHOULDER = [243, 565] as const;
+export const ELBOW = [185, 672] as const;
+export const HAND = [174, 767] as const;
 
 /** Where the sleeve and the forearm point in the picture. */
 const SLEEVE_AT = 118;
 const FOREARM_AT = 96;
 
-/** Where a hand holds each tool's 48 by 48 picture, and how wide it's shown on a piece. */
+/** Where a hand holds each tool's 48 by 48 picture, and how wide it's shown on the frame. */
 export const GRIP: Record<UsedTool, { x: number; y: number; width: number }> = {
-  pickaxe: { x: 12, y: 34, width: 192 },
-  axe: { x: 13, y: 33, width: 192 },
-  "fishing-pole": { x: 10, y: 36, width: 230 },
-  "watering-can": { x: 23, y: 11, width: 150 },
-  "milk-pail": { x: 24, y: 6, width: 140 },
-  sword: { x: 9, y: 36, width: 200 },
+  pickaxe: { x: 12, y: 34, width: 384 },
+  axe: { x: 13, y: 33, width: 384 },
+  "fishing-pole": { x: 10, y: 36, width: 460 },
+  "watering-can": { x: 23, y: 11, width: 300 },
+  "milk-pail": { x: 24, y: 6, width: 280 },
+  sword: { x: 9, y: 36, width: 400 },
 };
 
 interface Pose {
@@ -37,20 +37,21 @@ interface Pose {
 }
 const pose = (at: number, sleeve: number, forearm: number, tool: number, lean = 0, ease = "ease-in-out"): Pose => ({ at, sleeve, forearm, tool, lean, ease });
 
-const SWING = [pose(0, 92, 45, 14), pose(0.4, -92, -118, -111, -4), pose(0.52, -98, -125, -119, -5, "ease-in"), pose(0.66, 30, 12, 65, 6), pose(0.78, 33, 15, 68, 6), pose(1, 92, 45, 14)];
+const SWING = [pose(0, 105, 80, 75), pose(0.4, 268, 242, 249, -4), pose(0.52, 262, 235, 241, -5, "ease-in"), pose(0.66, 390, 372, 425, 6), pose(0.78, 393, 375, 428, 6), pose(1, 465, 440, 435)];
 export const MOVES: Record<UsedTool, readonly Pose[]> = {
   pickaxe: SWING,
   axe: SWING,
-  "fishing-pole": [pose(0, 88, 30, 0), pose(0.35, -70, -105, -112, -4, "ease-in"), pose(0.55, 50, 5, 38, 5), pose(0.85, 52, 8, 32, 4), pose(1, 88, 30, 0)],
+  "fishing-pole": [pose(0, 100, 70, 50), pose(0.35, 285, 255, 248, -4, "ease-in"), pose(0.55, 410, 365, 398, 5), pose(0.85, 412, 368, 392, 4), pose(1, 460, 430, 410)],
   "watering-can": [pose(0, 80, 30, 0), pose(0.25, 35, -10, 0, 2), pose(0.45, 25, 2, 38, 6), pose(0.62, 27, 5, 30, 6), pose(0.8, 25, 2, 40, 6), pose(1, 80, 30, 0)],
   "milk-pail": [pose(0, 88, 50, 0), pose(0.35, 80, 70, 0, 9), pose(0.5, 80, 70, 8, 9), pose(0.8, 55, 5, 0, -2), pose(1, 88, 50, 0)],
-  sword: [pose(0, 90, 30, 0), pose(0.35, -70, -110, -75, -5, "ease-in"), pose(0.55, 25, 10, 75, 8), pose(0.72, 35, 20, 85, 8), pose(1, 90, 30, 0)],
+  sword: [pose(0, 100, 75, 60), pose(0.35, 285, 250, 285, -5, "ease-in"), pose(0.55, 385, 370, 435, 8), pose(0.72, 395, 380, 445, 8), pose(1, 460, 435, 420)],
 };
 
 /** How long one move takes: less than Auto's pause between goes (ACT-15, BATTLEUI-7), so it never falls behind. */
 export const MOVE_MS = 700;
-/** The hop and the slump after it. */
-export const REACT_MS = 450;
+/** The hop after it, and the slump, which stays down a while. */
+export const HOP_MS = 450;
+export const SLUMP_MS = 1100;
 
 export interface Tracks {
   sleeve: Keyframe[];
@@ -78,7 +79,8 @@ export const HOP: Keyframe[] = [
 ];
 export const SLUMP: Keyframe[] = [
   { transform: "scale(1, 1)" },
-  { offset: 0.35, transform: "rotate(5deg) scale(1.03, 0.92)" },
-  { offset: 0.75, transform: "rotate(5deg) scale(1.03, 0.92)" },
+  { offset: 0.2, transform: "rotate(9deg) scale(1.08, 0.78)" },
+  { offset: 0.35, transform: "rotate(8deg) scale(1.06, 0.82)" },
+  { offset: 0.8, transform: "rotate(8deg) scale(1.06, 0.82)" },
   { transform: "scale(1, 1)" },
 ];

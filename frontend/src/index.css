@@ -436,30 +436,40 @@ a:active {
 .avatar-breathe {
   animation: avatar-breathe 2.6s ease-in-out infinite;
 }
-.avatar-blink {
-  animation: avatar-blink 4.3s linear infinite;
+.avatar-eyes {
+  animation: avatar-eyes 4.3s step-end infinite;
+}
+.avatar-lids {
+  animation: avatar-lids 4.3s step-end infinite;
+  opacity: 0;
 }
 @keyframes avatar-breathe {
   50% {
     transform: scale(0.99, 1.02);
   }
 }
-@keyframes avatar-blink {
-  0%,
-  95.5%,
-  100% {
-    transform: none;
+@keyframes avatar-eyes {
+  96% {
+    opacity: 0;
   }
-  97%,
-  98.5% {
-    transform: scaleY(0.12);
+  99.5% {
+    opacity: 1;
+  }
+}
+@keyframes avatar-lids {
+  96% {
+    opacity: 1;
+  }
+  99.5% {
+    opacity: 0;
   }
 }
 
 /* DS-12: src/motion.ts puts the class on, for the game's own switch (MISC-29). */
 html.calm {
   .avatar-breathe,
-  .avatar-blink,
+  .avatar-eyes,
+  .avatar-lids,
   .dex-fill,
   .dex-after,
   .die-tumble,

@@ -54,7 +54,7 @@ export interface Character {
   level?: number;
   /** docs/design/player.md: the sum of the skill levels, and the sum the next character level needs. */
   levelProgress?: { sum: number; next: number };
-  /** docs/ux/avatar.md: the avatar's colors, once the player has saved some. */
+  /** docs/ux/avatar.md: the avatar's outfit, once the player has saved one. */
   avatar?: Avatar;
 }
 

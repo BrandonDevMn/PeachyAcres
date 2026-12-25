@@ -1,5 +1,5 @@
-// The avatar's colors, docs/ux/avatar.md. Looks only: they change nothing in the game (AVATAR-8), so they aren't in balance.ts.
-// All of them, their names and the default are Claude's picks, approved by the user (2026-12-25).
+// The avatar's colors and what it wears, docs/ux/avatar.md. Looks only: they change nothing in the game (AVATAR-8), so they aren't in
+// balance.ts. The colors, their names and the default are Claude's picks, approved by the user (2026-12-25).
 
 /** Its shadow, its main color (the swatch) and its light. */
 export type Shades = readonly [shadow: string, main: string, light: string];
@@ -11,8 +11,12 @@ export interface AvatarColor {
 
 export const AVATAR_PARTS = ["skin", "hair", "eyes"] as const;
 export type AvatarPart = (typeof AVATAR_PARTS)[number];
-/** The three colors chosen, by id. */
-export type Avatar = Record<AvatarPart, string>;
+/** The whole outfit, saved as one thing (AVATAR-7): the colors and what's worn, by id. A new slot is a new field with a default. */
+export type Avatar = Record<AvatarPart, string> & {
+  headwear: string;
+  /** AVATAR-20: show the armor in use over the clothes. */
+  showArmor: boolean;
+};
 
 /** AVATAR-4: every color there is. An id is saved with a player, so never remove or rename one. */
 export const AVATAR_COLORS: Record<AvatarPart, readonly AvatarColor[]> = {
@@ -52,11 +56,44 @@ export const AVATAR_COLORS: Record<AvatarPart, readonly AvatarColor[]> = {
   ],
 };
 
-/** AVATAR-6: a farmer who has never saved one. */
-export const DEFAULT_AVATAR: Avatar = { skin: "tan", hair: "brown", eyes: "brown" };
+/** AVATAR-19: a hat sits on the hair; a mask replaces the whole head. */
+export interface Headwear {
+  id: string;
+  name: string;
+  kind: "none" | "hat" | "mask";
+}
 
-/** AVATAR-7: all three, each on its list. Anything else in `value` is ignored. */
-export function isAvatar(value: unknown): value is Avatar {
+/** Free for everyone, and nothing to unlock. An id is saved with a player, so never rename one. */
+export const HEADWEAR: readonly Headwear[] = [
+  { id: "none", name: "None", kind: "none" },
+  { id: "straw-hat", name: "Straw hat", kind: "hat" },
+  { id: "jack-o-lantern", name: "Jack-o'-lantern", kind: "mask" },
+];
+export const headwearOf = (id: string): Headwear => HEADWEAR.find((h) => h.id === id) ?? HEADWEAR[0]!;
+
+/** AVATAR-6: a farmer who has never saved one. */
+export const DEFAULT_AVATAR: Avatar = { skin: "tan", hair: "brown", eyes: "brown", headwear: "none", showArmor: true };
+
+const isColor = (part: AvatarPart, id: unknown): boolean => AVATAR_COLORS[part].some((c) => c.id === id);
+type Loose = { [K in keyof Avatar]?: unknown };
+
+/** What's saved, whatever its age: anything missing or no longer on its list is the default's. */
+export function wholeAvatar(saved: Loose, otherwise: Avatar = DEFAULT_AVATAR): Avatar {
+  const colors = Object.fromEntries(AVATAR_PARTS.map((part) => [part, isColor(part, saved[part]) ? saved[part] : otherwise[part]])) as Record<AvatarPart, string>;
+  return {
+    ...colors,
+    headwear: HEADWEAR.some((h) => h.id === saved.headwear) ? (saved.headwear as string) : otherwise.headwear,
+    showArmor: typeof saved.showArmor === "boolean" ? saved.showArmor : otherwise.showArmor,
+  };
+}
+
+/** AVATAR-7: what may be saved: all three colors, and headwear and armor when they're sent (pages from before them don't). */
+export function isAvatar(value: unknown): value is Record<AvatarPart, string> & Partial<Avatar> {
   if (typeof value !== "object" || value === null) return false;
-  return AVATAR_PARTS.every((part) => AVATAR_COLORS[part].some((c) => c.id === (value as Partial<Avatar>)[part]));
+  const { headwear, showArmor, ...colors } = value as Loose;
+  return (
+    AVATAR_PARTS.every((part) => isColor(part, colors[part])) &&
+    (headwear === undefined || HEADWEAR.some((h) => h.id === headwear)) &&
+    (showArmor === undefined || typeof showArmor === "boolean")
+  );
 }

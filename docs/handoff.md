@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-25 (after change 189). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-25 (after change 190). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -243,6 +243,9 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   are Claude's picks, approved.
 - Change 189 shipped, in beta: the farmer on the bar (AVATAR-13 to AVATAR-17), using every tool, with a hop for a find and a slump for nothing. No new art, API or
   migration. The user chose that it always stays and covers what's there, and that a tap makes it hop, knowing it blocks what's behind it. The moves are Claude's picks.
+- Change 190 shipped: the avatar's outfit (AVATAR-19, AVATAR-20), rebuilt so new things are easy to add: the Straw hat and the Jack-o'-lantern mask, and Show armor. For
+  everyone, on the Avatar tab, free; the farmer on the bar stays in beta, with a lower, longer slump, a clearer blink and the arm going up behind. Migration 0046 adds one
+  empty column; 0045's three stay and are still written. The user's pictures are in. Next, agreed: change 191, clothes (`docs/ux/avatar.md`, Ideas).
 - The user asked about storage (2026-12-24): iOS 17 and later gives a Home Screen app about 60% of the disk; everything in `public/` is 15 MB.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
@@ -250,6 +253,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 
 ## Waiting on the user
 
+- **From change 190**: screenshots of the Avatar tab with the hat and armor, and with the pumpkin; and on the bar, a recording of a miss (the slump) and of a few swings
+  (the arm behind). Colors saved before are still there.
 - **From change 189**, with Beta features on: a screen recording of Mining with Auto, and of the farmer standing on Todos (AVATAR-18). Ask about its size, its speed, and
   whether it's in the way. Before it leaves beta: what it does on busy pages, and art in parts.
 - **From change 188**: screenshots of both Profile tabs, and of the avatar with Deep skin and with Platinum hair (AVATAR-10). Saved colors are still there after closing

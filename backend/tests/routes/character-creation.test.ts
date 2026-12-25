@@ -172,6 +172,7 @@ describe("BE-22: no personal data", () => {
       "avatar_skin", // docs/ux/avatar.md
       "avatar_hair",
       "avatar_eyes",
+      "avatar_look",
     ]);
   });
 });
