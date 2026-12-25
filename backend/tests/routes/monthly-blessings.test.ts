@@ -131,7 +131,7 @@ describe("TIME-8: November: a seed planted now starts with 1 watered day", () =>
     [12, 0],
   ])("month %s: %s watered day", async (month, days) => {
     const { cookie, farmId } = await player(month);
-    await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'strawberry-seeds', 2)").bind(farmId).run();
+    await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?1, 'strawberry-seeds', 2), (?1, 'watering-can', 1)").bind(farmId).run();
     const planted = await json(await call(app(month), "POST", "/api/v1/me/field/plantings", cookie, { slot: 1 }));
     expect(planted.slots[0]).toMatchObject({ crop: "strawberry", wateredDays: days, wateredToday: false, ripe: false });
     // The head start stays after November ends.

@@ -56,7 +56,7 @@ export const balance = {
      * dog sent. A Watering can has its own, below. The user's (2026-12-24).
      */
     toolEnergy: { wooden: 60, stone: 60, copper: 60, iron: 50, gold: 50, diamond: 40, darksteel: 40, mythreal: 30, adamantine: 30, necronium: 20 },
-    /** FARM-11: energy to water one crop, by the Watering can's tier: a tenth of the other tools'. The user's (2026-12-24). */
+    /** FARM-11: energy to plant, water or harvest one crop, by the Watering can's tier: a tenth of the other tools'. The user's (2026-12-24). */
     waterEnergy: { wooden: 6, stone: 6, copper: 6, iron: 5, gold: 5, diamond: 4, darksteel: 4, mythreal: 3, adamantine: 3, necronium: 2 },
     /**
      * Uses in a new tool, by tier: 50 more each. The user's, from Claude's suggestion (2026-12-23).
@@ -438,10 +438,6 @@ export const balance = {
   farming: {
     /** Watered days a crop needs before it's ripe. */
     daysToRipen: 10,
-    /** Energy to plant one seed. The user's, for now (2026-12-23). */
-    plantEnergy: 1,
-    /** Energy to harvest one slot, with any Watering can. The user's (2026-12-22). */
-    harvestEnergy: 1,
     /** Peachies for Plot 2; each plot after costs double the one before. Plot 1 is free. */
     secondPlotPrice: 250,
     /** An abundant harvest rolls a d3; on this roll it gives abundantCrops instead of 1. */

@@ -161,13 +161,27 @@ describe("SKILL-14: farm-wide work takes 1 each and stops when the tool breaks",
     expect(await json(await call(miss, "POST", "/api/v1/me/field/waterings", cookie, {}))).toMatchObject({ watered: 3, broke: "diamond-watering-can" });
   });
 
-  it("FARM-8: one harvest takes 1 energy and 1 use; Harvest all stops at the last", async () => {
+  it("FARM-8: one harvest takes 6 energy and 1 use; Harvest all stops at the last", async () => {
     const { cookie, farmId } = await player({ "watering-can": 1 });
     await used(farmId, "watering-can", 3);
     await ripe(farmId, [1, 2, 3, 11]);
-    expect(await json(await call(miss, "POST", "/api/v1/me/field/harvests", cookie, { slot: 3 }))).toMatchObject({ stats: { energy: { current: 999 } }, tools: [{ usesLeft: 2 }] });
-    expect(await json(await call(miss, "POST", "/api/v1/me/field/all", cookie, { action: "harvest" }))).toMatchObject({ slots: 2, crops: 2, broke: "watering-can", stats: { energy: { current: 997 } } });
+    expect(await json(await call(miss, "POST", "/api/v1/me/field/harvests", cookie, { slot: 3 }))).toMatchObject({ stats: { energy: { current: 994 } }, tools: [{ usesLeft: 2 }] });
+    expect(await json(await call(miss, "POST", "/api/v1/me/field/all", cookie, { action: "harvest" }))).toMatchObject({ slots: 2, crops: 2, broke: "watering-can", stats: { energy: { current: 982 } } });
     expect(await bag(farmId)).toEqual({ strawberry: 3 });
+  });
+
+  it("FARM-5, SKILL-14: planting wears the can too; Plant all stops at its last use, and it breaks", async () => {
+    const { cookie, farmId } = await player({ "watering-can": 1, "strawberry-seeds": 9 });
+    await used(farmId, "watering-can", 4);
+    expect(await json(await call(miss, "POST", "/api/v1/me/field/plantings", cookie, { slot: 3 }))).toMatchObject({ stats: { energy: { current: 994 } }, tools: [{ usesLeft: 3 }] });
+    expect(await json(await call(miss, "POST", "/api/v1/me/field/all", cookie, { action: "plant" }))).toMatchObject({ slots: 3, broke: "watering-can", stats: { energy: { current: 976 } } });
+    expect(await bag(farmId)).toEqual({ "strawberry-seeds": 5 });
+    // The last use, twice at once: one crop, and the can is gone.
+    const last = await player({ "watering-can": 1, "strawberry-seeds": 9 });
+    await used(last.farmId, "watering-can", 1);
+    const both = await Promise.all([1, 2].map((slot) => call(miss, "POST", "/api/v1/me/field/plantings", last.cookie, { slot })));
+    expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(await bag(last.farmId)).toEqual({ "strawberry-seeds": 8 });
   });
 
   it("FARM-8: harvesting is refused without a can, without energy, or with none picked", async () => {

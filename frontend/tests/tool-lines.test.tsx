@@ -3,7 +3,7 @@ import type { InventoryItem } from "@shared/items";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { DogsScreen } from "../src/components/DogScreens";
-import { waterCost } from "../src/components/FieldScreen";
+import { canCost } from "../src/components/FieldScreen";
 import ActivityScreen from "../src/components/ActivityScreen";
 import { miningAt } from "../src/activities";
 import { toolLine } from "../src/itemInfo";
@@ -30,7 +30,7 @@ describe("TOWNUI-4: what each tool does, in its shop", () => {
 
 describe("FARM-11: the cost on the field is the can's in use", () => {
   it("6 with a Wooden one or an unknown Bag, 5 with a Gold one", () => {
-    expect([waterCost(null), waterCost(ownedTools(items("watering-can"))), waterCost(ownedTools(items("watering-can", "gold-watering-can")))]).toEqual([6, 6, 5]);
+    expect([canCost(null), canCost(ownedTools(items("watering-can"))), canCost(ownedTools(items("watering-can", "gold-watering-can")))]).toEqual([6, 6, 5]);
     expect(bestTool("watering-can", [])).toBeNull();
   });
 });

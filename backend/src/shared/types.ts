@@ -346,7 +346,7 @@ export interface PlotPurchaseResponse extends PlotsResponse {
   items: import("./items").InventoryItem[];
 }
 
-export interface PlantingResponse extends FieldResponse {
+export interface PlantingResponse extends FieldResponse, ToolsAfter {
   /** FARM-5: planting costs energy. */
   stats: PlayerStats;
   items: import("./items").InventoryItem[];

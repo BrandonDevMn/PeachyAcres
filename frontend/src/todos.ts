@@ -6,7 +6,7 @@ import type { CreameriesResponse, DogsResponse, JobsResponse, Month, PlotsRespon
 import type { BuildingView } from "./components/BarnsScreen";
 import { canLoad, type MachineKind } from "./components/MachinesScreen";
 import { CREAMERY } from "./components/CreameryScreen";
-import { HARVEST_ENERGY, waterCost } from "./components/FieldScreen";
+import { canCost } from "./components/FieldScreen";
 import { seedsOf } from "./components/SeedChoice";
 import { SMELTER } from "./components/SmeltersScreen";
 import { totalOf } from "./home";
@@ -147,7 +147,7 @@ function rowsFor(farm: Farm): Todo[] {
     if (count > 0) rows.push({ ...base, detail: `${some(count, waiting, "crop")} · ${count * each} energy`, covers: count, ...row });
     else if (ownsAny("watering-can", tools)) rows.push({ ...base, detail: "Pick a Watering can to use", button: "Go", go: "plots" });
   };
-  withCan({ id: "harvest", icon: fieldIcon(`${cropsFor(farm.month)[0]?.id ?? "pumpkin"}-ripe`), title: "Harvest your crops" }, field?.ripe ?? 0, HARVEST_ENERGY, { button: "Harvest all", job: { kind: "harvest" } });
+  withCan({ id: "harvest", icon: fieldIcon(`${cropsFor(farm.month)[0]?.id ?? "pumpkin"}-ripe`), title: "Harvest your crops" }, field?.ripe ?? 0, canCost(tools), { button: "Harvest all", job: { kind: "harvest" } });
 
   const machines = [
     machineRows(SMELTER, farm.smelters, farm, { key: "smelters", page: "smelters", take: "Empty the smelters", load: "Load the smelters", icon: menuIcon("smelters") }),
@@ -164,7 +164,7 @@ function rowsFor(farm: Farm): Todo[] {
     });
   }
 
-  withCan({ id: "water", icon: itemIcon("watering-can"), title: "Water your crops" }, field?.thirsty ?? 0, waterCost(tools), { button: "Water all", job: { kind: "water" } });
+  withCan({ id: "water", icon: itemIcon("watering-can"), title: "Water your crops" }, field?.thirsty ?? 0, canCost(tools), { button: "Water all", job: { kind: "water" } });
 
   // TODO-7
   const seeds = items ? cropsFor(farm.month).reduce((n, crop) => n + seedsOf(crop, items), 0) : 0;

@@ -55,7 +55,7 @@ describe("FARM-10: Harvest all", () => {
       { plot: 1, ripe: 0, thirsty: 1, growing: 1, empty: 9, n: 10 },
       { plot: 2, ripe: 0, thirsty: 0, growing: 0, empty: 10, n: 10 },
     ]);
-    expect(await energyOf(farmId)).toBe(96); // FARM-8: 1 each
+    expect(await energyOf(farmId)).toBe(76); // FARM-11: 6 each
     expect(await xpOf(farmId)).toBe(0); // the same as harvesting one by one
   });
 
@@ -70,7 +70,7 @@ describe("FARM-10: Harvest all", () => {
   });
 
   it("three taps at once harvest once", async () => {
-    const { cookie, farmId } = await farmer({ items: { "watering-can": 1 } });
+    const { cookie, farmId } = await farmer({ items: { "necronium-watering-can": 1 } });
     await grow(farmId, range(1, 20), 10, 4);
     const answers = await Promise.all([1, 2, 3].map(() => all(cookie, "harvest")));
     expect(answers.map((r) => r.status).sort()).toEqual([200, 409, 409]);
@@ -78,7 +78,7 @@ describe("FARM-10: Harvest all", () => {
   });
 
   it("SKILL-14: as many as energy and the can cover, Plot 1 first; none is too tired", async () => {
-    const { cookie, farmId } = await farmer({ items: { "watering-can": 1 }, energy: 3 });
+    const { cookie, farmId } = await farmer({ items: { "watering-can": 1 }, energy: 18 });
     await grow(farmId, [1, 2, 11, 12], 10, 4);
     expect(await body(await all(cookie, "harvest"))).toMatchObject({ slots: 3, stats: { energy: { current: 0 } } });
     expect((await body(await all(cookie, "harvest"))).error?.code).toBe("too_tired");
@@ -98,8 +98,8 @@ describe("FARM-10: Harvest all", () => {
 });
 
 describe("FARM-5, FARM-10: Plant all's energy", () => {
-  it("1 a seed, as many as energy covers, Plot 1 first; none is too tired", async () => {
-    const { cookie, farmId } = await farmer({ items: { "strawberry-seeds": 20 }, energy: 12 });
+  it("6 a seed with a Wooden can, as many as energy covers, Plot 1 first; none is too tired", async () => {
+    const { cookie, farmId } = await farmer({ items: { "strawberry-seeds": 20, "watering-can": 1 }, energy: 72 });
     const b = await body(await all(cookie, "plant"));
     expect(b).toMatchObject({ slots: 12, stats: { energy: { current: 0 } } });
     expect(b.plots.map((p) => p.empty)).toEqual([0, 8]);
@@ -159,29 +159,29 @@ describe("FARM-10: Water all", () => {
 
 describe("FARM-10: Plant all", () => {
   it("fills Plot 1, then Plot 2, and stops at the seeds", async () => {
-    const { cookie, farmId } = await farmer({ items: { "strawberry-seeds": 11 } });
+    const { cookie, farmId } = await farmer({ items: { "strawberry-seeds": 11, "necronium-watering-can": 1 } });
     await grow(farmId, [2], 2, 5);
     const b = await body(await all(cookie, "plant"));
     expect(b.slots).toBe(11);
-    expect(b.items).toEqual([]);
+    expect(b.items.map((i) => i.itemId)).toEqual(["necronium-watering-can"]);
     expect(b.plots[0]!.empty).toBe(0);
     expect(b.plots[1]!.slots.map((s) => s.crop)).toEqual(["strawberry", "strawberry", ...Array(8).fill(null)]);
   });
 
   it("keeps the seeds it doesn't need", async () => {
-    const { cookie, farmId } = await farmer({ items: { "strawberry-seeds": 15 }, plots: 1 });
+    const { cookie, farmId } = await farmer({ items: { "strawberry-seeds": 15, "necronium-watering-can": 1 }, plots: 1 });
     expect((await body(await all(cookie, "plant"))).slots).toBe(10);
     expect(await qty(farmId, "strawberry-seeds")).toBe(5);
   });
 
   it("taps at once use each seed once", async () => {
-    const { cookie, farmId } = await farmer({ items: { "strawberry-seeds": 20 }, plots: 1 });
+    const { cookie, farmId } = await farmer({ items: { "strawberry-seeds": 20, "necronium-watering-can": 1 }, plots: 1 });
     const answers = await Promise.all([1, 2, 3].map(() => all(cookie, "plant")));
     expect(answers.map((r) => r.status).sort()).toEqual([200, 409, 409]);
     expect(await qty(farmId, "strawberry-seeds")).toBe(10);
   });
 
-  it("refuses in Winter, with no empty slot, and with no seeds", async () => {
+  it("refuses in Winter, with no empty slot, with no seeds, and with no can", async () => {
     const winter = await farmer({ items: { "strawberry-seeds": 1 }, day: 95 });
     expect((await body(await all(winter.cookie, "plant"))).error?.code).toBe("out_of_season");
     const full = await farmer({ items: { "strawberry-seeds": 1 }, plots: 1 });
@@ -189,6 +189,8 @@ describe("FARM-10: Plant all", () => {
     expect((await body(await all(full.cookie, "plant"))).error?.code).toBe("slot_taken");
     const bare = await farmer();
     expect((await body(await all(bare.cookie, "plant"))).error?.code).toBe("no_seed");
+    const canless = await farmer({ items: { "strawberry-seeds": 1 } });
+    expect((await body(await all(canless.cookie, "plant"))).error?.code).toBe("no_watering_can");
   });
 });
 
@@ -205,7 +207,7 @@ describe("FARM-10: Plant all with the crop asked for", () => {
   const plantAll = (cookie: string, crop?: unknown) => call(app, "POST", "/api/v1/me/field/all", cookie, { action: "plant", crop });
 
   it("plants only that one, and harvests coffee as Coffee Beans", async () => {
-    const { cookie, farmId } = await farmer({ items: { "coffee-seeds": 12, "strawberry-seeds": 5, "watering-can": 1 } });
+    const { cookie, farmId } = await farmer({ items: { "coffee-seeds": 12, "strawberry-seeds": 5, "necronium-watering-can": 1 } });
     const b = await body(await plantAll(cookie, "coffee-beans"));
     expect(b.slots).toBe(12);
     expect(b.plots.flatMap((p) => p.slots).filter((s) => s.crop === "coffee-beans")).toHaveLength(12);
@@ -216,7 +218,7 @@ describe("FARM-10: Plant all with the crop asked for", () => {
   });
 
   it("older pages name none: the season's own. Refusals: not a crop, not this season", async () => {
-    const { cookie } = await farmer({ items: { "coffee-seeds": 1, "strawberry-seeds": 1 } });
+    const { cookie } = await farmer({ items: { "coffee-seeds": 1, "strawberry-seeds": 1, "watering-can": 1 } });
     expect((await plantAll(cookie, "turnip")).status).toBe(400);
     expect((await body(await plantAll(cookie, "pumpkin"))).error?.code).toBe("out_of_season");
     expect((await body(await plantAll(cookie))).plots[0]!.slots[0]!.crop).toBe("strawberry");

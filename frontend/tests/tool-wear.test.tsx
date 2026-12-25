@@ -128,13 +128,13 @@ describe("SKILL-14, FARMUI-4: the labels count what the tool covers", () => {
   it("Plots: Water all and Harvest all, and the can's card", async () => {
     await show([tool("diamond-watering-can", 3, { inUse: true })]);
     expect(await card(/^Water all · 3 of 4 crops · 12 energy/)).toBeEnabled();
-    expect(await card(/^Harvest all · 3 of 6 crops · 3 energy/)).toBeEnabled();
+    expect(await card(/^Harvest all · 3 of 6 crops · 12 energy/)).toBeEnabled();
     expect(await card(/^Diamond Watering can3 of 3,500/)).toBeInTheDocument();
   });
 
   it("Plots: no energy, no can, or none picked", async () => {
     await show([tool("watering-can", 50, { inUse: true })], 0);
-    await asksForEnergy(await card(/^Harvest all · Need 1 more energy/), 1);
+    await asksForEnergy(await card(/^Harvest all · Need 6 more energy/), 6);
   });
   it.each([[[], "Need watering can"], [[tool("watering-can", 50)], "Pick a watering can"]] as const)("Plots with %o: %s", async (tools, why) => {
     await show([...tools]);

@@ -29,9 +29,9 @@ it once it has had enough watered days. In Winter nothing new can be planted.
 ## Planting, watering, harvesting
 
 - **FARM-5** Planting puts the crop the player chose (`crop`; the season's own when the request names none, for
-  older pages) in an empty slot and takes one of its seeds from the Bag, for `balance.farming.plantEnergy` energy. Something that
+  older pages) in an empty slot and takes one of its seeds from the Bag. It needs a Watering can, its energy (FARM-11) and one of its uses (SKILL-11). Something that
   isn't a crop is 400. Refusals, in order: it can't be planted this season (`out_of_season`), slot taken
-  (`slot_taken`), no seed (`no_seed`), too little energy (`too_tired`).
+  (`slot_taken`), no seed (`no_seed`), no Watering can (`no_watering_can`), too little energy (`too_tired`).
 - **FARM-6** Watering needs a Watering can, any tier (`no_watering_can`), and its energy per slot
   (FARM-11; `too_tired`), once per slot per day, growing crops only (`already_watered`).
   Watering one whole plot takes every growing slot not yet watered today, in slot order, as far
@@ -41,7 +41,7 @@ it once it has had enough watered days. In Winter nothing new can be planted.
   doesn't count, and nothing dies of thirst. Each field action is one write; statements that
   follow an earlier one check the random mark it wrote (`plant_mark`, `water_mark`).
 - **FARM-8** Harvesting a ripe slot needs a Watering can (`no_watering_can`) and
-  `balance.farming.harvestEnergy` energy (`too_tired`), and wears the can (SKILL-11). It empties the
+  its energy (FARM-11; `too_tired`), and wears the can (SKILL-11). It empties the
   slot and gives 1 crop, or on an abundant harvest more: a d100 at the Farming chance (SKILL-4, plus
   the Watering can's bonus, SKILL-10), then a d3 of `abundantOnD3` gives `abundantCrops` crops. Unripe
   slots refuse (`not_ripe`).
@@ -50,14 +50,14 @@ it once it has had enough watered days. In Winter nothing new can be planted.
   *Why:* the user's choice (2026-12-23), knowing plots filled on Fall 30 are a whole Winter harvest.
 - **FARM-10** Plant all, Water all and Harvest all are one request each for every owned plot
   (`POST /me/field/all`), saved together: everything it set out to do happens, or nothing does. Planting is one
-  chosen crop (FARM-5) and stops at the seeds and energy the player has. Watering waters as many thirsty crops as
+  chosen crop (FARM-5) and stops at the seeds, energy and uses of the can the player has. Watering waters as many thirsty crops as
   energy and the can cover (SKILL-14), Plot 1 first, and refuses with `too_tired` only when it can't
   water one. Harvesting does the same. Each harvested slot makes its own abundant roll (FARM-8), and XP is the same as doing each
   slot by hand. A field that changed since it was read refuses with `field_changed`.
   *Why:* one request per slot took about 6 seconds for 10 crops on the phone, and a lost
   connection left the job half done.
-- **FARM-11** Watering one crop costs `balance.skills.waterEnergy` for the Watering can in use (SKILL-16). Planting and harvesting are
-  as cheap (FARM-5, FARM-8): field work costs a tenth of what its like does elsewhere.
+- **FARM-11** Planting, watering and harvesting one crop each cost `balance.skills.waterEnergy` for the Watering can in use (SKILL-16), and
+  one of its uses: field work costs a tenth of what its like does elsewhere, and a better can makes all of it cheaper (the user's choice, 2026-12-24).
   *Why:* the user's choice (2026-12-24), so a big farm can be watered and there's energy left for the rest of the day.
 
 ## Ideas / not now

@@ -14,7 +14,6 @@ import { apiError } from "../http/errors";
 import { type Crop, cropById, cropFor, growsIn } from "../shared/crops";
 import { ITEMS } from "../shared/items";
 import type { Month, FieldAllAction, FieldAllResponse, FieldResponse, FieldSlot, HarvestResponse, PlantingResponse, PlotPurchaseResponse, PlotsResponse, WateringResponse } from "../shared/types";
-import { balance } from "../shared/balance";
 import { type HeldTool, breakIfSpent, hasUses, needTool, toolsAfter, wear, wearFirst, worn } from "./tools";
 import { progressAfter, levelNow, totalXp, xpForTries, xpStatement } from "./skills";
 import { harvestRoll } from "../game/farming";
@@ -23,9 +22,6 @@ import type { RandomInt } from "../game/character";
 // The field, docs/design/farming.md. Mounted under /api/v1/me/field, behind the session check.
 // Every change is one D1 batch (one transaction). Statements that depend on an earlier one in the
 // same batch check a "mark": a random id this request wrote into the rows it changed.
-
-const HARVEST_ENERGY = balance.farming.harvestEnergy;
-const PLANT_ENERGY = balance.farming.plantEnergy;
 
 const MESSAGES = {
   out_of_season: "Nothing new can be planted in Winter.",
@@ -137,20 +133,23 @@ export function fieldRoutes(randomInt: RandomInt) {
     if (refusal === "no_seed") return apiError(c, 409, refusal, noSeedMessage(crop!.seed));
     if (refusal === "out_of_season") return apiError(c, 409, refusal, outOfSeason(field.month));
     if (refusal) return apiError(c, 409, refusal, MESSAGES[refusal]);
-    if (field.character.energy < PLANT_ENERGY) return apiError(c, 409, "too_tired", MESSAGES.too_tired_to_plant);
+    const can = await needTool(c, farmId, "watering-can", "no_watering_can", MESSAGES.no_watering_can);
+    if (can instanceof Response) return can;
+    if (field.character.energy < can.energyPerGo) return apiError(c, 409, "too_tired", MESSAGES.too_tired_to_plant);
 
     const mark = randomToken();
     const T = tableOf(field.plot);
     const planted = `select 1 from ${T} where farm_id = ?1 and slot = ?2 and plant_mark = ?3`;
     await c.env.DB.batch([
-      // Plant only if the slot is empty and there is a seed and the energy (all read before anything changes).
+      // Plant only if the slot is empty and there is a seed, the energy and a use of the can (all read before anything changes).
       c.env.DB.prepare(
         `insert into ${T} (farm_id, slot, crop, planted_day, watered_days, last_watered_day, plant_mark)
            select ?1, ?2, ?4, ?5, ?7, null, ?3
-           where exists (select 1 from inventory where farm_id = ?1 and item_id = ?6 and quantity >= 1) and (select energy from characters where farm_id = ?1) >= ?8
+           where exists (select 1 from inventory where farm_id = ?1 and item_id = ?6 and quantity >= 1) and (select energy from characters where farm_id = ?1) >= ?8 and ${hasUses(can)}
          on conflict (farm_id, slot) do nothing`,
-      ).bind(farmId, slot, mark, crop!.id, field.today, crop!.seed, plantedWateredDays(c.get("realMonth")), PLANT_ENERGY),
-      c.env.DB.prepare(`update characters set energy = energy - ?4 where farm_id = ?1 and exists (${planted})`).bind(farmId, slot, mark, PLANT_ENERGY),
+      ).bind(farmId, slot, mark, crop!.id, field.today, crop!.seed, plantedWateredDays(c.get("realMonth")), can.energyPerGo),
+      c.env.DB.prepare(`update characters set energy = energy - ?4 where farm_id = ?1 and exists (${planted})`).bind(farmId, slot, mark, can.energyPerGo),
+      wear(c, farmId, can, 1, `exists (${planted})`, slot, mark), // SKILL-11
       // Then use the seed, only if this request planted (the last seed's row is deleted).
       c.env.DB.prepare(`delete from inventory where farm_id = ?1 and item_id = ?4 and quantity = 1 and exists (${planted})`).bind(
         farmId,
@@ -161,16 +160,19 @@ export function fieldRoutes(randomInt: RandomInt) {
       c.env.DB.prepare(
         `update inventory set quantity = quantity - 1 where farm_id = ?1 and item_id = ?4 and quantity > 1 and exists (${planted})`,
       ).bind(farmId, slot, mark, crop!.seed),
+      ...breakIfSpent(c, farmId, can),
     ]);
     const after = (await loadField(c, farmId, field.plot))!;
     if (after.rows.find((r) => r.slot === slot)?.plantMark !== mark) {
       // Something changed between the check and now: say what is true now.
-      if (after.character.energy < PLANT_ENERGY) return apiError(c, 409, "too_tired", MESSAGES.too_tired_to_plant);
+      if (after.character.energy < can.energyPerGo) return apiError(c, 409, "too_tired", MESSAGES.too_tired_to_plant);
       return (await hasItem(c, farmId, crop!.seed))
-        ? apiError(c, 409, "slot_taken", MESSAGES.slot_taken)
+        ? after.view[local - 1]!.crop === null
+          ? apiError(c, 409, "field_changed", MESSAGES.field_changed) // the can's last use went somewhere else
+          : apiError(c, 409, "slot_taken", MESSAGES.slot_taken)
         : apiError(c, 409, "no_seed", noSeedMessage(crop!.seed));
     }
-    const body: PlantingResponse = { slots: after.view, plot: field.plot, stats: toStats(after.character, c.get("realMonth")), items: await backpack(c, farmId) };
+    const body: PlantingResponse = { slots: after.view, plot: field.plot, stats: toStats(after.character, c.get("realMonth")), items: await backpack(c, farmId), ...(await toolsAfter(c, farmId, can)) };
     return c.json(body);
   });
 
@@ -248,7 +250,7 @@ export function fieldRoutes(randomInt: RandomInt) {
     // FARM-8: a Watering can and its energy, like watering.
     const can = await needTool(c, farmId, "watering-can", "no_watering_can", MESSAGES.no_watering_can);
     if (can instanceof Response) return can;
-    if (field.character.energy < HARVEST_ENERGY) return apiError(c, 409, "too_tired", MESSAGES.too_tired_to_harvest);
+    if (field.character.energy < can.energyPerGo) return apiError(c, 409, "too_tired", MESSAGES.too_tired_to_harvest);
 
     // docs/design/skills.md: the Farming roll can make it an abundant harvest (2 crops on its d3 of 3).
     const { d3, crops } = harvestRoll(randomInt, await levelNow(c, farmId, "farming"), can.bonus);
@@ -257,14 +259,14 @@ export function fieldRoutes(randomInt: RandomInt) {
     const ripe = `farm_id = ?1 and slot = ?3 and watered_days >= 10 and last_watered_day < ?4`;
     const T = tableOf(field.plot);
     const [taken] = await c.env.DB.batch([
-      wearFirst(c, farmId, can, mark, `exists (select 1 from ${T} where ${ripe}) and (select energy from characters where farm_id = ?1) >= ?5`, slot, field.today, HARVEST_ENERGY),
+      wearFirst(c, farmId, can, mark, `exists (select 1 from ${T} where ${ripe}) and (select energy from characters where farm_id = ?1) >= ?5`, slot, field.today, can.energyPerGo),
       c.env.DB.prepare(
         `insert into inventory (farm_id, item_id, quantity)
            select farm_id, crop, ?5 from ${T} where ${ripe} and ${worn(can, "?2")}
          on conflict (farm_id, item_id) do update set quantity = quantity + excluded.quantity`,
       ).bind(farmId, mark, slot, field.today, crops),
       c.env.DB.prepare(`delete from ${T} where ${ripe} and ${worn(can, "?2")}`).bind(farmId, mark, slot, field.today),
-      c.env.DB.prepare(`update characters set energy = energy - ?3 where farm_id = ?1 and ${worn(can, "?2")}`).bind(farmId, mark, HARVEST_ENERGY),
+      c.env.DB.prepare(`update characters set energy = energy - ?3 where farm_id = ?1 and ${worn(can, "?2")}`).bind(farmId, mark, can.energyPerGo),
       ...breakIfSpent(c, farmId, can),
     ]);
     if (!taken!.meta.changes) return apiError(c, 409, "not_ripe", MESSAGES.not_ripe);
@@ -323,8 +325,11 @@ export function fieldRoutes(randomInt: RandomInt) {
       if (empty.length === 0) return apiError(c, 409, "slot_taken", MESSAGES.slot_taken);
       const seeds = (await backpack(c, farmId)).find((i) => i.itemId === crop.seed)?.quantity ?? 0;
       if (seeds === 0) return apiError(c, 409, "no_seed", noSeedMessage(crop.seed));
-      // FARM-10: as many as the seeds and energy cover.
-      const able = Math.floor(field.character.energy / PLANT_ENERGY);
+      const held = await needTool(c, farmId, "watering-can", "no_watering_can", MESSAGES.no_watering_can); // FARM-5
+      if (held instanceof Response) return held;
+      can = held;
+      // FARM-10: as many as the seeds, energy and the can cover.
+      const able = Math.min(can.usesLeft, Math.floor(field.character.energy / can.energyPerGo));
       if (able === 0) return apiError(c, 409, "too_tired", MESSAGES.too_tired_to_plant);
       const chosen = empty.slice(0, Math.min(seeds, able)).map((t) => t.slot);
       count = chosen.length;
@@ -332,8 +337,8 @@ export function fieldRoutes(randomInt: RandomInt) {
       statements = [
         DB.prepare(
           `update characters set plots_mark = ?2, energy = energy - ?7 where farm_id = ?1 and day_count = ?4 and energy >= ?7 and ${rows("1")} = 0
-             and exists (select 1 from inventory where farm_id = ?1 and item_id = ?5 and quantity >= ?6)`,
-        ).bind(farmId, mark, slots, today, crop.seed, count, count * PLANT_ENERGY),
+             and exists (select 1 from inventory where farm_id = ?1 and item_id = ?5 and quantity >= ?6) and ${hasUses(can, count)}`,
+        ).bind(farmId, mark, slots, today, crop.seed, count, count * can.energyPerGo),
         ...both(
           (T) => `insert into ${T} (farm_id, slot, crop, planted_day, watered_days, last_watered_day, plant_mark)
                     select ?1, value, ?4, ?5, ?6, null, ?2 from json_each(?3) where ${T === "field_slots" ? "value <= 10" : "value > 10"} and ${claimed}`,
@@ -367,7 +372,7 @@ export function fieldRoutes(randomInt: RandomInt) {
       const held = await needTool(c, farmId, "watering-can", "no_watering_can", MESSAGES.no_watering_can); // FARM-8
       if (held instanceof Response) return held;
       can = held;
-      const ripe = ready.slice(0, Math.min(can.usesLeft, Math.floor(field.character.energy / HARVEST_ENERGY)));
+      const ripe = ready.slice(0, Math.min(can.usesLeft, Math.floor(field.character.energy / can.energyPerGo)));
       count = ripe.length;
       if (count === 0) return apiError(c, 409, "too_tired", MESSAGES.too_tired_to_harvest);
       // docs/design/skills.md: each slot makes its own roll.
@@ -380,7 +385,7 @@ export function fieldRoutes(randomInt: RandomInt) {
       }
       const slots = JSON.stringify(ripe.map((t) => t.slot));
       statements = [
-        claim(count, slots, `${rows(`watered_days >= ${DAYS_TO_RIPEN} and last_watered_day < ?4`)} = ?5 and ${hasUses(can, count)}`, count * HARVEST_ENERGY),
+        claim(count, slots, `${rows(`watered_days >= ${DAYS_TO_RIPEN} and last_watered_day < ?4`)} = ?5 and ${hasUses(can, count)}`, count * can.energyPerGo),
         DB.prepare(
           `insert into inventory (farm_id, item_id, quantity) select ?1, key, value from json_each(?3) where ${claimed}
            on conflict (farm_id, item_id) do update set quantity = quantity + excluded.quantity`,

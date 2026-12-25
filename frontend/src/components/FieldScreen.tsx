@@ -78,12 +78,8 @@ export const rememberField = (plot: number, slots: FieldSlot[]) => remember(fiel
 export const knownField = (plot: number) => known<FieldSlot[]>(fieldKey(plot));
 export const forgetField = forgetKnown;
 
-/** FARM-11: energy to water one crop with the Watering can in use; the Wooden one's with none. */
-export const waterCost = (tools: readonly OwnedTool[] | null): number => energyFor("watering-can", tools);
-/** FARM-8. */
-export const HARVEST_ENERGY = balance.farming.harvestEnergy;
-/** FARM-5. */
-export const PLANT_ENERGY = balance.farming.plantEnergy;
+/** FARM-11: energy to plant, water or harvest one crop with the Watering can in use; the Wooden one's with none. */
+export const canCost = (tools: readonly OwnedTool[] | null): number => energyFor("watering-can", tools);
 
 
 type Answer = { kind: "done"; slots: FieldSlot[]; items?: InventoryItem[]; toast?: Toast; say?: string } | { kind: "refused"; message: string };
@@ -177,8 +173,8 @@ export default function FieldScreen({
   const [fresh, setFresh] = useState(false);
   const [ownItems, setItems] = useState<InventoryItem[] | null>(null);
   const items = bag ?? ownItems;
-  // FARM-11: what watering one crop costs with the can in use (the server decides).
-  const each = waterCost(useMyTools(items));
+  // FARM-11: what planting, watering or harvesting one crop costs with the can in use (the server decides).
+  const each = canCost(useMyTools(items));
   const [busy, setBusy] = useState(false);
   const [message, setOwnMessage] = useState<string | null>(null);
   const setMessage = onSay ?? setOwnMessage;
@@ -374,8 +370,8 @@ export default function FieldScreen({
                       month={month}
                       items={items}
                       busy={busy}
-                      line={(n) => `${PLANT_ENERGY} energy · You have ${n}`}
-                      onPick={(crop) => withEnergy(energy, PLANT_ENERGY, act(() => plant(openSlot, crop)))()}
+                      line={(n) => `${each} energy · You have ${n}`}
+                      onPick={(crop) => withEnergy(energy, each, act(() => plant(openSlot, crop)))()}
                       onBuy={goTo("petunia")}
                     />
                   </>
@@ -385,8 +381,8 @@ export default function FieldScreen({
                       {NAMES[openSlot.crop!]} is ready!
                     </h2>
                     <img src={fieldIcon(slotPicture(openSlot))} alt="" width={64} height={64} className="h-16 w-16 rounded-xl" />
-                    <button type="button" disabled={busy} onClick={withEnergy(energy, HARVEST_ENERGY, act(() => harvest(openSlot)))} className={primary}>
-                      Harvest ({HARVEST_ENERGY} energy)
+                    <button type="button" disabled={busy} onClick={withEnergy(energy, each, act(() => harvest(openSlot)))} className={primary}>
+                      Harvest ({each} energy)
                     </button>
                   </>
                 ) : (

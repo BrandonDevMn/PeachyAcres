@@ -137,12 +137,12 @@ describe("FARMUI-1, FARMUI-3: the field", () => {
 describe("FARMUI-4, FARMUI-6: the actions, from the slot's sheet", () => {
   it("an empty slot plants; a dry one waters (energy updates); a ripe one harvests", async () => {
     const { server, onStats, onToast } = field(SLOTS);
-    await inSheet(1, "Strawberries, 1 energy · You have 3");
+    await inSheet(1, "Strawberries, 6 energy · You have 3");
     expect(onToast).toHaveBeenLastCalledWith({ icon: "/icons/item-strawberry-seeds.png", text: "−1 Strawberry seeds" });
     await inSheet(2, "Water (6 energy)");
     expect(onStats).toHaveBeenCalledWith(stats(99));
     expect(onToast).toHaveBeenLastCalledWith({ text: "Watered 1 plant" });
-    await inSheet(4, "Harvest (1 energy)");
+    await inSheet(4, "Harvest (6 energy)");
     expect(onToast).toHaveBeenLastCalledWith({ icon: "/icons/item-strawberry.png", text: "+1 Strawberry" });
     expect(server.posts).toEqual([
       { path: "plantings", body: { slot: 1, crop: "strawberry" } },

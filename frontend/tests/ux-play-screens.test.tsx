@@ -275,7 +275,7 @@ describe("FARMUI-4: the slot's sheet", () => {
     farm(tenWith());
     await userEvent.click(await slotButton(1));
     const sheet = screen.getByRole("dialog", { name: "What do you want to plant?" });
-    expect(within(sheet).getByRole("button", { name: "Strawberries, 1 energy · You have 2" })).toBeEnabled();
+    expect(within(sheet).getByRole("button", { name: "Strawberries, 6 energy · You have 2" })).toBeEnabled();
     expect(within(sheet).getByRole("button", { name: "Coffee Beans, You need Coffee seeds." })).toBeDisabled();
   });
 
@@ -315,7 +315,7 @@ describe("FARMUI-4: the slot's sheet", () => {
   it("ripe: Harvest", async () => {
     farm(tenWith(growing(1, { ripe: true, wateredDays: 10 })));
     await userEvent.click(await slotButton(1));
-    expect(within(screen.getByRole("dialog", { name: "Strawberry is ready!" })).getByRole("button", { name: "Harvest (1 energy)" })).toBeInTheDocument();
+    expect(within(screen.getByRole("dialog", { name: "Strawberry is ready!" })).getByRole("button", { name: "Harvest (6 energy)" })).toBeInTheDocument();
   });
 
   it("Winter: no planting until Spring, with fishing and mining", async () => {

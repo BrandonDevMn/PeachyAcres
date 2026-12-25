@@ -38,7 +38,7 @@ const TOOL_FOR: Record<ToolKind, string> = {
   "fishing-pole": "Every cast at the pond uses it. [[how:fishing]] has the roll.",
   pickaxe: "Every swing in the mine uses it. [[how:mining]] has the roll.",
   axe: "Every go in the woods uses it. [[how:foraging]] has the roll.",
-  "watering-can": "You water and harvest with it. See [[how:farming]] and [[how:harvest]].",
+  "watering-can": "You plant, water and harvest with it. See [[how:farming]] and [[how:harvest]].",
   sword: "You can't attack without one. [[how:fighting]] has every roll.",
   "milk-pail": "You need one to milk cows, gather eggs and send dogs out. See [[how:animals]] and [[how:dogs]].",
   armor: "It takes damage off every hit you take. [[how:fighting]] has the sums.",
@@ -139,7 +139,7 @@ function parts(id: ItemId): Part[] {
     ...(isFish(id) ? ["It can live in your [[place:aquarium]]."] : []),
     ...(id === "feed" ? [`${B.animals.troughFeed} fills a trough, which feeds everyone in that barn, coop or kennel for a day.`] : []),
     ...(id === "gold" ? ["Money. You spend it at the shops, on Walter's buildings, on plots and animals, and at the casino."] : []),
-    ...(crop ? [`Plant one in a plot for ${B.farming.plantEnergy} energy, and it grows [[item:${crop.id}|${crop.name}]]. See [[how:farming]].`] : []),
+    ...(crop ? [`Plant one in a plot with your [[item:watering-can|Watering can]], and it grows [[item:${crop.id}|${crop.name}]]. See [[how:farming]].`] : []),
     ...(id === "oak-wood" || id === "stone" ? ["Townspeople ask for it in [[how:jobs|jobs]], and it's what [[how:town-goal|the town goal]] collects."] : []),
   ];
   return [

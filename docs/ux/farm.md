@@ -60,13 +60,13 @@ actions when the page has them, the page's complete content, and an add or buy c
     tap plants it, one with no seeds is off, and a link to Petunia shows; in Winter it says “Nothing new
     can be planted until Spring.” and links to fishing and mining;
   - growing: crop progress and Water, or “Watered today. Come back tomorrow.”;
-  - ripe: “{crop} is ready!” and “Harvest (1 energy)”.
+  - ripe: “{crop} is ready!” and “Harvest (6 energy)”, the can's own (FARM-11).
   The sheet closes after a successful action and the slot changes.
 - **FARMUI-14** “Plant all” targets empty, plantable slots across all owned plots. It asks
   “What do you want to plant?” as for one slot, each crop saying what it would do (“Plants 6 of 10 slots ·
-  6 energy · You have 6”). A tap plants that one, as many slots as its seeds and energy allow. It fills Plot 1 before Plot 2, and slots in
-  numeric order within each plot. It is disabled in Winter or when there are no seeds of the season or
-  no empty slots. Its label counts the empty slots (“Plant all · 6 empty slots”). The choice starts it (FARMUI-5).
+  36 energy · You have 6”). A tap plants that one, as many slots as its seeds, energy and the can's uses allow. It fills Plot 1 before Plot 2, and slots in
+  numeric order within each plot. It is disabled in Winter or when there are no seeds of the season,
+  no empty slots or no Watering can in use (FARMUI-4). Its label counts the empty slots (“Plant all · 6 empty slots”). The choice starts it (FARMUI-5).
 - **FARMUI-15** “Water all” targets every crop that needs water across all owned plots. With
   less energy or fewer uses left than that it waters as many as it can.
 - **FARMUI-16** “Harvest all” targets every ripe crop across all owned plots. With

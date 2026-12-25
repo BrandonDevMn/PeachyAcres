@@ -54,27 +54,28 @@ describe("FARM-4: the field", () => {
 
 describe("FARM-5: planting", () => {
   it("takes one seed and plants this season's crop; shape pinned", async () => {
-    const { cookie, farmId } = await farmer({ "strawberry-seeds": 2 });
+    const { cookie, farmId } = await farmer({ "strawberry-seeds": 2, "watering-can": 1 });
     const res = await plant(cookie, 3);
     expect(res.status).toBe(200);
     const body = (await res.json()) as { slots: unknown[]; items: unknown };
     expect(body.slots[2]).toEqual({ slot: 3, crop: "strawberry", wateredDays: 0, wateredToday: false, ripe: false });
-    expect(body.items).toEqual([{ itemId: "strawberry-seeds", quantity: 1 }]);
+    expect(body.items).toEqual([{ itemId: "watering-can", quantity: 1 }, { itemId: "strawberry-seeds", quantity: 1 }]);
+    expect(body).toMatchObject({ tools: [{ itemId: "watering-can", usesLeft: 999 }] }); // SKILL-11
     expect((await plant(cookie, 4)).status).toBe(200);
     expect(await qty(farmId, "strawberry-seeds")).toBe(0);
   });
 
-  it("costs 1 energy, once for two taps at once; with none, too_tired and nothing planted", async () => {
-    const { cookie, farmId } = await farmer({ "strawberry-seeds": 3 }, 1);
+  it("costs the can's energy, once for two taps at once; with too little, too_tired and nothing planted", async () => {
+    const { cookie, farmId } = await farmer({ "strawberry-seeds": 3, "diamond-watering-can": 1 }, 7);
     const both = await Promise.all([plant(cookie, 1), plant(cookie, 1)]);
     expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
-    expect(await energyOf(farmId)).toBe(0);
+    expect(await energyOf(farmId)).toBe(3);
     expect(await (await plant(cookie, 2)).json()).toEqual({ error: { code: "too_tired", message: "Too tired to plant." } });
     expect(await qty(farmId, "strawberry-seeds")).toBe(2);
   });
 
   it("refuses: taken slot, no seed, Winter, bad slot", async () => {
-    const { cookie, farmId } = await farmer({ "strawberry-seeds": 1 });
+    const { cookie, farmId } = await farmer({ "strawberry-seeds": 1, "watering-can": 1 });
     await plant(cookie, 1);
     const taken = await plant(cookie, 1);
     expect(taken.status).toBe(409);
@@ -88,7 +89,7 @@ describe("FARM-5: planting", () => {
   });
 
   it("FARM-1: plants the crop asked for; coffee in any season but Winter", async () => {
-    const { cookie, farmId } = await farmer({ "coffee-seeds": 3, "strawberry-seeds": 1, "peach-seeds": 1 });
+    const { cookie, farmId } = await farmer({ "coffee-seeds": 3, "strawberry-seeds": 1, "peach-seeds": 1, "watering-can": 1 });
     const error = async (res: Response) => ((await res.json()) as { error: { code: string; message: string } }).error;
     expect((await plant(cookie, 1, "coffee-beans")).status).toBe(200);
     expect((await field(cookie))[0]!.crop).toBe("coffee-beans");
@@ -123,7 +124,7 @@ describe("FARM-5: planting", () => {
   });
 
   it("two plantings at once with one seed plant once", async () => {
-    const { cookie, farmId } = await farmer({ "strawberry-seeds": 1 });
+    const { cookie, farmId } = await farmer({ "strawberry-seeds": 1, "watering-can": 1 });
     const results = await Promise.all([1, 2, 3, 4].map((s) => plant(cookie, s)));
     expect(results.map((r) => r.status).sort()).toEqual([200, 409, 409, 409]);
     expect((await field(cookie)).filter((s) => s.crop).length).toBe(1);
@@ -140,14 +141,14 @@ describe("FARM-6: watering", () => {
     const body = (await res.json()) as { slots: unknown[]; stats: unknown; watered: number };
     expect(body.watered).toBe(1);
     expect(body.slots[0]).toEqual({ slot: 1, crop: "strawberry", wateredDays: 1, wateredToday: true, ripe: false });
-    expect(body.stats).toEqual({ energy: { current: 95, max: 100 }, health: { current: 10, max: 10 } });
+    expect(body.stats).toEqual({ energy: { current: 92, max: 100 }, health: { current: 10, max: 10 } });
     expect(await (await water(cookie, 1)).json()).toEqual({ error: { code: "already_watered", message: "Already watered today." } });
     expect((await water(cookie, 2)).status).toBe(409); // empty slot
-    expect(await energyOf(farmId)).toBe(95); // 1 of it planted
+    expect(await energyOf(farmId)).toBe(92); // 4 of it planted
   });
 
   it("Water all waters what needs it, as far as energy goes", async () => {
-    const { cookie, farmId } = await farmer({ "strawberry-seeds": 5, "diamond-watering-can": 1 }, 18);
+    const { cookie, farmId } = await farmer({ "strawberry-seeds": 5, "diamond-watering-can": 1 }, 33);
     for (const s of [1, 2, 3, 4, 5]) await plant(cookie, s);
     const body = (await (await water(cookie)).json()) as { watered: number };
     expect(body.watered).toBe(3);
@@ -157,12 +158,11 @@ describe("FARM-6: watering", () => {
     expect(await (await water(cookie, 4)).json()).toEqual({ error: { code: "too_tired", message: "Too tired to water." } });
   });
 
-  it("needs a watering can", async () => {
+  it("FARM-5, FARM-6: planting and watering need a watering can", async () => {
     const { cookie } = await farmer({ "strawberry-seeds": 1 });
-    await plant(cookie, 1);
-    expect(await (await water(cookie, 1)).json()).toEqual({
-      error: { code: "no_watering_can", message: "You need a watering can. Petunia has one for you in Peachyville." },
-    });
+    for (const res of [await plant(cookie, 1), await water(cookie, 1)]) {
+      expect(await res.json()).toEqual({ error: { code: "no_watering_can", message: "You need a watering can. Petunia has one for you in Peachyville." } });
+    }
   });
 
   it("AC-7: five waterings at once count once and take 4 energy", async () => {
@@ -171,7 +171,7 @@ describe("FARM-6: watering", () => {
     const results = await Promise.all(Array.from({ length: 5 }, () => water(cookie)));
     expect(results.every((r) => r.status === 200)).toBe(true);
     expect((await field(cookie))[0]!.wateredDays).toBe(1);
-    expect(await energyOf(farmId)).toBe(95);
+    expect(await energyOf(farmId)).toBe(92);
   });
 
   it("bad slot is 400; Water all with nothing to water is fine", async () => {

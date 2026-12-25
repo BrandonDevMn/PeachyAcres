@@ -124,9 +124,7 @@ export const GUIDES: readonly WikiPage[] = [
         head: ["What", "Energy"],
         rows: [
           ["One use of a tool", `${energyOf("wooden")} to ${energyOf("necronium")}, by its [[how:tools|tier]]`],
-          ["[[how:farming|Watering a crop]]", `${B.skills.waterEnergy.wooden} to ${B.skills.waterEnergy.necronium}, by the can's tier`],
-          ["[[how:farming|Planting]] a seed", num(B.farming.plantEnergy)],
-          ["[[how:harvest|Harvesting]] a crop", num(B.farming.harvestEnergy)],
+          ["[[how:farming|Planting, watering]] or [[how:harvest|harvesting]] a crop", `${B.skills.waterEnergy.wooden} to ${B.skills.waterEnergy.necronium}, by the can's tier`],
           ["Filling a [[how:animals|trough]]", num(B.animals.fillEnergy)],
           ["[[how:crafting|Crafting]]", num(B.crafting.energy)],
           ["[[how:cooking|Cooking]]", num(B.kitchen.energy)],
@@ -249,7 +247,7 @@ export const GUIDES: readonly WikiPage[] = [
     {
       title: "Wearing out",
       lines: [
-        "Every try takes one use, whether or not it works. Watering, harvesting, milking and sending dogs take one for each crop, animal or dog. Armor loses one for each hit you take, none for a miss.",
+        "Every try takes one use, whether or not it works. Planting, watering, harvesting, milking and sending dogs take one for each crop, animal or dog. Armor loses one for each hit you take, none for a miss.",
         "After its last use, which still counts in full, a tool breaks and is gone. Nothing takes its place by itself: pick another.",
       ],
     },
@@ -348,7 +346,7 @@ export const GUIDES: readonly WikiPage[] = [
       table: {
         head: ["Button", "Stops when you run out of"],
         rows: [
-          ["Plant all", "Seeds of the crop you pick, energy, or empty slots"],
+          ["Plant all", "Seeds of the crop you pick, energy, your Watering can's uses, or empty slots"],
           ["Water all, Harvest all", "Energy, or your Watering can's uses"],
           ["Milk all, Gather all", "Energy, or your Milk pail's uses"],
           ["Send all", "Energy, or your Milk pail's uses"],
@@ -593,7 +591,7 @@ export const GUIDES: readonly WikiPage[] = [
     [
       {
         title: "Planting",
-        lines: [`[[person:petunia]] sells the season's seeds for ${peachies(B.shops.seedPrice)}. Planting one takes ${B.farming.plantEnergy} energy and an empty slot in a [[how:plots|plot]]. The season only decides what you can plant.`],
+        lines: [`[[person:petunia]] sells the season's seeds for ${peachies(B.shops.seedPrice)}. Planting one takes an empty slot in a [[how:plots|plot]] and one use of your Watering can. The season only decides what you can plant.`],
         table: { head: ["Crop", "Plant in", "Sells for"], rows: CROPS.map((c) => [`[[item:${c.id}|${c.name}]]`, months(c), peachies(B.shops.buys.petunia[c.id])]) },
       },
       {
@@ -601,16 +599,20 @@ export const GUIDES: readonly WikiPage[] = [
         lines: [
           `A crop needs water on ${B.farming.daysToRipen} different days. It's ripe the morning after the last one.`,
           "Water each crop once a day. A day you miss doesn't count, but doesn't hurt it either. Nothing dies and nothing withers, even in Winter.",
-          `Each one costs ${B.skills.waterEnergy.wooden} energy with a Wooden Watering can, down to ${B.skills.waterEnergy.necronium} with a Necronium one, takes one use of the can, and earns ${B.skills.xpPerTry} Farming XP.`,
+          `Each one takes one use of the can and earns ${B.skills.xpPerTry} Farming XP.`,
           `In November a new seed starts with ${B.blessings.novemberWateredDays} watered day.`,
         ],
+      },
+      {
+        title: "What it costs",
+        lines: [`Planting, watering and harvesting cost the same: ${B.skills.waterEnergy.wooden} energy a crop with a Wooden Watering can, down to ${B.skills.waterEnergy.necronium} with a Necronium one, and one use of the can each.`],
       },
       { title: "All at once", lines: ["Plant all, Water all and Harvest all do every plot you own, as far as your seeds, energy and can go."] },
     ],
     { facts: [{ label: "Where", value: "[[place:plots]]" }, { label: "Needs", value: "[[item:watering-can|A Watering can]]" }, { label: "Ripe after", value: `${B.farming.daysToRipen} watered days` }] },
   ),
   guide("harvest", FARMING, "Harvesting", "The roll for an abundant harvest", fieldIcon("pumpkin-ripe"), [
-    { lines: [`Harvesting a ripe crop takes ${B.farming.harvestEnergy} energy with any Watering can, and one use of it. You always get at least 1.`] },
+    { lines: [`Harvesting a ripe crop takes ${B.skills.waterEnergy.wooden} energy with a Wooden Watering can, down to ${B.skills.waterEnergy.necronium} with a Necronium one, and one use of it. You always get at least 1.`] },
     {
       title: "The rolls",
       lines: [
