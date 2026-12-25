@@ -40,7 +40,6 @@ None yet.
 
 ## Open questions
 
-- The name: "Fishe-dex" is the user's. Claude pointed out it leans on Pokédex, in a public repo.
 - Do finished sets give anything?
 - Offline: show what the player had when the phone last asked?
 - What a fish's page says, the filters, and where the Fishe-dex sits on the library's page.

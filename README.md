@@ -1,6 +1,6 @@
 # Peachy Acres
 
-A menu-based farming RPG for the browser, in the spirit of Farm RPG and Stardew Valley.
+A menu-based farming RPG for the browser.
 Runs entirely on Cloudflare: one Worker serves the game (frontend) and the API (backend),
 with D1 as the database.
 
@@ -42,4 +42,4 @@ See [CLAUDE.md](CLAUDE.md). In short: agree a change file first, tests first, hi
 ## License
 
 [MIT](LICENSE), for the code, the pictures and the words. Use them for anything, as long as you keep the
-notice. Peachy Acres is its own game, not connected with Farm RPG or Stardew Valley.
+notice.

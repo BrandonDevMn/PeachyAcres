@@ -1,6 +1,6 @@
 # Peachy Acres: working agreement
 
-A menu-based farming RPG (Farm RPG / Stardew style), played as an installed PWA on the user's
+A menu-based farming RPG, played as an installed PWA on the user's
 iPhone. One Cloudflare Worker serves a Hono API (D1 via Drizzle) and a React + Vite + Tailwind
 frontend. These rules are not optional.
 

@@ -4,7 +4,7 @@ Rule prefix: `DS` · Code: `frontend/src/index.css` (tokens, motion), `src/compo
 ConfirmDialog, Toasts, MenuItemRow, QuantityPicker, NameField, LoadingScreen,
 Wordmark), `src/icons.ts`, `src/pwa/preload.ts` · Art: [art.md](art.md)
 
-A cozy native-iPhone feel: Stardew Valley and Animal Crossing warmth with Apple-like clarity.
+A cozy native-iPhone feel: storybook-farm warmth with Apple-like clarity.
 Light theme only, the system font, pixel-art pictures, iOS motion. Every screen builds from the
 pieces below; screen docs name them instead of restyling them.
 

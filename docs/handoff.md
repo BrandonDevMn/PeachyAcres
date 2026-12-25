@@ -129,7 +129,7 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   under Rattlebones' and Sasquatch's feet is gone. The user chose both changes to the chance, knowing a Gold Pickaxe now
   finds something 56% of the time at stage 81 with Mining level 12.
 - Changes 128 to 131 shipped together: banners with a farmer for the four activities, the tool swinging in the button and one message a go in
-  place of the toast (ACT-1, ACT-4); combat like D&D 5e (COMBAT-13 to COMBAT-18: initiative, a roll to hit, damage less armor, monster moves) and
+  place of the toast (ACT-1, ACT-4); combat with dice (COMBAT-13 to COMBAT-18: initiative, a roll to hit, damage less armor, monster moves) and
   armor (CRAFT-3); leaving a battle is running away (COMBAT-6); 1 energy to plant, start a delve and deliver a job, for now; Delve and a free Sword on
   Todos. A Sword's attack bonus is 5 a tier since change 132. The user also lowered every tool's bonus by 5 and the starting chance to 55%, and took the percentages off Profile. No migration. By simulation (40,000 fights each)
   a Wooden Sword and armor win 93% at level 01, 38% at 05 and 3% at 10; Copper 82% at 10; Gold 49% at 30; Necronium 99% at 60 and 69% at 75.

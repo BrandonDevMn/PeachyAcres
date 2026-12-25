@@ -3,7 +3,7 @@
 Rule prefix: `CRAFTUI` · Code: `frontend/src/components/WorkbenchScreen.tsx`, `Equation.tsx`, `craft-*` in
 `index.css` · Game rules: [design/crafting.md](../design/crafting.md), [design/kitchen.md](../design/kitchen.md)
 
-Animal Crossing meets Minecraft: a cosy bench, blocky ingredients, a few knocks of the hammer, and a
+A cosy bench, blocky ingredients, a few knocks of the hammer, and a
 proud moment with what you made.
 
 - **CRAFTUI-1** Workbench is a tile in the launcher's Your farm section (SHELL-14). With none built, its
