@@ -49,7 +49,7 @@ describe("MISC-1: the tiles open their pages and nothing calls the server", () =
     for (const [tile, icon, banner] of [["Dice", "dice", FARM_BANNERS.dice], ["Life Counter", "life-counter", FARM_BANNERS["life-counter"]]] as const) {
       await openPlace(tile);
       expect(within(screen.getByRole("banner")).getByRole("heading", { name: tile })).toBeInTheDocument();
-      expect(within(screen.getByRole("banner")).queryByRole("button")).not.toBeInTheDocument();
+      expect(within(screen.getByRole("banner")).queryByRole("button", { name: /^Back/ })).not.toBeInTheDocument();
       expect(screen.getByTestId("location-banner").querySelector("img")?.getAttribute("src")).toBe(banner);
       expect(within(screen.getByTestId("launcher")).getAllByRole("button", { name: tile, hidden: true }).at(-1)!.querySelector("img")?.getAttribute("src")).toBe(`/icons/menu-${icon}.png`);
     }

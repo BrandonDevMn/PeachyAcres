@@ -22,7 +22,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
 
 - **SHELL-2** Every game page's name is one row at least 44 points tall in its scrollable content, under its picture (SHELL-16):
   "‹ Back" on the left (read as "Back to {parent}") on deep pages only; the name centred, in the rounded font, on one line
-  cut off with "…". Nothing is on the right. There is no per-page help.
+  cut off with "…". On the right, the Library button (LIBUI-7).
 - **SHELL-16** Every game page is presented as a place, with a picture at the very top of the page, across its full width. The
   whole banner shows, in its own 3:1 shape, starting right below the status bar and the Dynamic Island
   (`env(safe-area-inset-top)`), so they never cover a face at any phone's width; behind them is a soft mirrored copy of the

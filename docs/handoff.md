@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-24 (after change 170). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-24 (after change 171). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -215,6 +215,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Shipped with 169: the library icon looks like a button, with a frame and the word "Library" (LIBUI-9), after the user said it didn't look tappable.
 - Change 170 shipped: a line about every item, animal and monster (LIB-15), and the last small rules the library lacked. No API or migration change.
   **Next: the Fishe-dex** (`docs/changes/167-fishe-dex.md`).
+- Change 171 shipped: every page has a Library button on the right of its name (LIBUI-7), Fishing, Mining and Foraging too. Barns, Coops and Kennels no
+  longer say the player's Ranching chance (the user's choice, knowing it then shows nowhere). No API or migration change.
 - The user asked about storage (2026-12-24): iOS 17 and later gives a Home Screen app about 60% of the disk; everything in `public/` is 15 MB.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.

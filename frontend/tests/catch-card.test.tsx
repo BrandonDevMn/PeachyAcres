@@ -163,7 +163,6 @@ describe("FISHUI-1: the pond", () => {
     expect(screen.queryByTestId("stage-line")).not.toBeInTheDocument();
     expect(screen.queryByText("Legendary")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("6 energy · 55% chance");
-    expect(screen.getByRole("button", { name: "Library: how fishing works" })).toHaveAttribute("data-library", "how:fishing"); // LIBUI-7
   });
 });
 

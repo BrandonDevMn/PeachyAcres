@@ -59,7 +59,7 @@ describe("TOWN-1: Rocky in Town", () => {
     await userEvent.click(rows[1]!);
     expect(within(bar()).getByRole("heading", { name: "Rock Bottom" })).toBeInTheDocument();
     expect(TOWN_BIOS.rocky).toContain("a pet pebble named Gerald");
-    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(bar()).queryByRole("button", { name: /^Back/ })).not.toBeInTheDocument();
     await userEvent.click(await screen.findByRole("button", { name: "Sell to Rocky" }));
     expect(await screen.findByText("No rocks? Gerald is disappointed. Come back with something shiny!")).toBeInTheDocument();
   });

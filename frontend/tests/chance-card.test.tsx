@@ -60,9 +60,9 @@ describe("ACT-2: the chance in the button", () => {
     expect(swing()).toHaveTextContent("5% chance");
   });
 
-  it("LIBUI-7: how it adds up is in the library: its icon is on the skill line, and there's no list of chances", async () => {
+  it("how it adds up is in the library, and there's no list of chances here", async () => {
     mine({ stage: at(3, 1) });
-    expect(within(screen.getByTestId("skill-line")).getByRole("button", { name: "Library: how mining works" })).toHaveAttribute("data-library", "how:mining");
+    expect(await screen.findByTestId("skill-line")).toHaveTextContent("Mining Lv 5");
     expect(screen.queryByTestId("chance-card")).not.toBeInTheDocument();
     expect(screen.queryByText("Coal")).not.toBeInTheDocument();
   });

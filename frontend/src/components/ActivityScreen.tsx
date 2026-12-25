@@ -6,7 +6,6 @@ import { calm } from "../motion";
 import { inUse, ownsAny, useMyTools } from "../myTools";
 import AutoArrows from "./AutoArrows";
 import CatchCard, { type Catch } from "./CatchCard";
-import LibraryIcon from "./LibraryIcon";
 import ToolCard from "./ToolCard";
 import type { Battle, BattleEvent, PlayerStats, RealMonth, SkillView, StageView } from "@shared/types";
 import { SKILL_NAME } from "../skills";
@@ -315,7 +314,7 @@ export default function ActivityScreen({
       <section
         data-testid="skill-line"
         aria-label={`${SKILL_NAME[activity.skill]} progress`}
-        className="flex items-center gap-3 rounded-xl bg-card p-2 pl-3 shadow-sm ring-1 ring-bark/10"
+        className="rounded-xl bg-card px-3 py-2 shadow-sm ring-1 ring-bark/10"
       >
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex items-center justify-between text-sm font-semibold">
@@ -337,8 +336,6 @@ export default function ActivityScreen({
             <div className="h-full rounded-full bg-orchard transition-[width]" style={{ width: `${skill ? (skill.xp / skill.xpToNext) * 100 : 0}%` }} />
           </div>
         </div>
-        {/* LIBUI-7: how the chance in the button adds up, and what a find can be. */}
-        <LibraryIcon page={`how:${activity.skill}`} about={`how ${activity.skill} works`} />
       </section>
 
       <div className="flex gap-2" aria-label="Activity actions">

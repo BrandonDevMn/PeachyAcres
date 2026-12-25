@@ -71,7 +71,7 @@ describe("TOWN-1, CASINO-8: Lola in Town", () => {
     await userEvent.click(screen.getByRole("button", { name: /Slots/ }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Slots" })).toBeInTheDocument();
     await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to The Lucky Peach" }));
-    expect(within(screen.getByRole("banner")).queryByRole("button")).not.toBeInTheDocument(); // SHELL-6
+    expect(within(screen.getByRole("banner")).queryByRole("button", { name: /^Back/ })).not.toBeInTheDocument(); // SHELL-6
   });
 
   it("her words and pages are the user's", () => {

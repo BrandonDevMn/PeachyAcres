@@ -1,7 +1,6 @@
 import type { RealMonth } from "@shared/types";
-import { toolInfo } from "@shared/tools";
 import { type ItemId, itemName } from "@shared/items";
-import { inUse, setMyTools, useMyTools } from "./myTools";
+import { setMyTools } from "./myTools";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { balance } from "@shared/balance";
 import type { Character, FarmProfile, GameDate, PlotsResponse } from "@shared/types";
@@ -52,6 +51,7 @@ import { forgetPlaces, openedPlace, recentPlaces, renamePlaces } from "./recentP
 import { renameSavedGame, saveGame } from "./solitaire";
 import { GuildMemberScreen, GuildScreen, GuildsScreen } from "./components/GuildScreens";
 import { LibraryContext } from "./components/LibraryIcon";
+import { LIBRARY_PAGE } from "./libraryPages";
 import { LibraryScreen, WikiScreen, headOf } from "./components/LibraryScreens";
 import { DogShop, DogsScreen } from "./components/DogScreens";
 import FarmerPicker from "./components/FarmerPicker";
@@ -184,7 +184,6 @@ function Game() {
   /** BAG-11: whose Sell page is open. */
   const [shop, setShop] = useState<ShopId>("gill");
   const [bag, setBag] = useState<InventoryItem[] | null>(null);
-  const tools = useMyTools(bag);
   const showItems = useCallback((items: InventoryItem[]) => {
     setGold(goldOf(items));
     setBag(items);
@@ -623,11 +622,6 @@ function Game() {
   };
 
 
-  // SKILL-10: the Ranching chance with the Milk pail in use.
-  const pail = inUse("milk-pail", tools);
-  const ranchingChance = skills?.find((s) => s.skill === "ranching")?.chance;
-  const ranching = ranchingChance && Math.min(balance.skills.maxChance, ranchingChance + ((pail && toolInfo(pail.itemId)?.bonus) ?? 0));
-
   // SHELL-14: the launcher's sections and tiles.
   const launcherSections = (): LauncherSection[] => [
     {
@@ -746,6 +740,7 @@ function Game() {
         player,
         gold,
         back: page === "library-topic" ? { ariaLabel: wikiBack, onClick: closeWiki } : config.parent && back ? { ariaLabel: back, onClick: () => go(config.parent!) } : undefined,
+        library: LIBRARY_PAGE[page],
         launcher: sections,
         hereSrc: tileFor(page)?.iconSrc ?? (config.iconSrc || APP_ICON),
         recent: recentPlaces(player.userName),
@@ -767,10 +762,11 @@ function Game() {
           bannerAlt: "",
           still: alone === "solitaire",
           noBar: true,
+          library: LIBRARY_PAGE[alone],
           player: {},
           back:
             alone === "library-topic"
-              ? { ariaLabel: wikiBack, onClick: () => (before ? setTrail((now) => now.slice(0, -1)) : setOfflinePlace("library")) }
+              ? { ariaLabel: wikiBack, onClick: () => (before ? setTrail((now) => now.slice(0, -1)) : setOfflinePlace(cameFrom && isOfflinePlace(cameFrom) ? cameFrom : "library")) }
               : { ariaLabel: "Back to the offline page", onClick: () => setOfflinePlace(null) },
           scrollKey: `offline-${alone}${alone === "library-topic" ? `-${reading?.n}` : ""}`,
         }
@@ -799,7 +795,7 @@ function Game() {
   /** OFF-1: the same with no connection. */
   const openWikiAlone = (id: string) => {
     const entry = { id, n: ++opened.current };
-    setCameFrom(null);
+    if (alone !== "library-topic") setCameFrom(alone === "library" ? null : alone);
     setTrail((now) => (alone === "library-topic" ? [...now, entry] : [entry]));
     setOfflinePlace("library-topic");
   };
@@ -822,7 +818,7 @@ function Game() {
   }
 
   return (
-    <LibraryContext.Provider value={openWiki}>
+    <LibraryContext.Provider value={alone ? openWikiAlone : openWiki}>
     <VisitorContext.Provider value={visitor}>
     <AppShell menu={frame} bare={status === "signedOut"} overlay={inMenu ? <Toasts toast={toasts[0] ?? null} onDone={hideToast} /> : undefined}>
       {needEnergy && inMenu && (
@@ -1181,7 +1177,6 @@ function Game() {
             <DogsScreen
               items={bag}
               stats={player!.stats}
-              chance={ranching}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onItems={showItems}
               onOffline={goOffline}
@@ -1226,7 +1221,6 @@ function Game() {
               kind={BARNS}
               stats={player!.stats}
               items={bag}
-              chance={ranching}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onItems={showItems}
               onOffline={goOffline}
@@ -1238,7 +1232,6 @@ function Game() {
               key={barn}
               barn={barn}
               energy={player!.stats?.energy.current}
-              chance={ranching}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onItems={showItems}
               onOffline={goOffline}
@@ -1249,7 +1242,6 @@ function Game() {
               kind={COOPS}
               stats={player!.stats}
               items={bag}
-              chance={ranching}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onItems={showItems}
               onOffline={goOffline}
@@ -1263,7 +1255,6 @@ function Game() {
               items={bag}
               kind={COOPS}
               n={coop}
-              chance={ranching}
               onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
               onItems={showItems}
               onOffline={goOffline}

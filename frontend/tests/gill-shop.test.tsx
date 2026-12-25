@@ -81,7 +81,7 @@ describe("TOWN-1: Gill in Town", () => {
     await userEvent.click(row);
     expect(within(bar()).getByRole("heading", { name: "Off the Hook" })).toBeInTheDocument();
     expect(TOWN_BIOS.gill).toContain("bigger than the town hall");
-    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument(); // SHELL-6
+    expect(within(bar()).queryByRole("button", { name: /^Back/ })).not.toBeInTheDocument(); // SHELL-6
   });
 });
 

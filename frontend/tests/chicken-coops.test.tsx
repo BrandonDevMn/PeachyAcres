@@ -142,7 +142,7 @@ describe("ANIMAL-9: a coop with chickens", () => {
         "POST /api/v1/me/coops/troughs": () => Response.json({ coops: [coop(1, COOP[0]!.nests, 1), coop(2, [])], nextCost: COST(3), stats: STATS, items: [] }),
       },
     });
-    render(<BuildingScreen kind={COOPS} n={1} chance={53} {...props} />);
+    render(<BuildingScreen kind={COOPS} n={1} {...props} />);
     const nests = await screen.findByRole("list", { name: "Nests" });
     expect(within(nests).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["NuggetFed · ready to gather", "PeepNot fed last night", "PipGathered today", "Nest 4Empty nest"]);
     expect(nests.querySelector("img")?.getAttribute("src")).toBe("/icons/animal-chicken.png");
@@ -150,7 +150,7 @@ describe("ANIMAL-9: a coop with chickens", () => {
     await userEvent.click(screen.getByRole("button", { name: "Fill" }));
     expect(await screen.findByText("Full: the chickens eat tonight")).toBeInTheDocument();
     expect(posts[0]).toEqual({ url: "/api/v1/me/coops/troughs", body: { coop: 1 } });
-    expect(screen.getByText("Fill takes 1 feed and 1 energy. A fed chicken lays an egg 53% of the time (your Ranching chance).")).toBeInTheDocument();
+    expect(screen.getByText("Fill takes 1 feed and 1 energy.")).toBeInTheDocument();
   });
 
   it("one chicken: Gather, Rename, Move", async () => {

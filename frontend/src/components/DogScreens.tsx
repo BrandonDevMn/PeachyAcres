@@ -129,7 +129,6 @@ const dogState = (dog: Dog) => (dog.wentToday ? "Back from today's adventure" : 
 export function DogsScreen({
   stats,
   items = null,
-  chance,
   onStats,
   onItems,
   onOffline,
@@ -140,8 +139,6 @@ export function DogsScreen({
   stats: PlayerStats | undefined;
   /** The Bag, for DOG-8's Milk pail; unknown leaves it to the server. */
   items?: InventoryItem[] | null;
-  /** The Ranching chance with the Milk pail in use, if known (ANIMAL-13). */
-  chance?: number;
   onStats: (stats: PlayerStats) => void;
   onItems?: (items: InventoryItem[]) => void;
   onOffline: () => void;
@@ -333,7 +330,7 @@ export function DogsScreen({
       ))}
       {all.length > 0 && (
         <p className="text-center text-sm text-bark/70">
-          Fill takes {FILL_FEED} feed and {FILL_ENERGY} energy, and feeds every dog in that kennel. A fed dog finds something {chance ? `${chance}% of the time (your Ranching chance)` : "at your Ranching chance"}. An unfed one never does.
+          Fill takes {FILL_FEED} feed and {FILL_ENERGY} energy, and feeds every dog in that kennel.
         </p>
       )}
 

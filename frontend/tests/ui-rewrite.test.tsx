@@ -85,7 +85,7 @@ describe("SHELL-15: Todos is where the game opens", () => {
     await atStart();
     expect(within(bar()).getByRole("heading", { name: "Todos" })).toBeInTheDocument();
     expect(within(screen.getByRole("list", { name: "Todos" })).getByRole("button", { name: "Go: Mine in Pebblepick Tunnel" })).toBeInTheDocument();
-    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(bar()).queryByRole("button", { name: /^Back/ })).not.toBeInTheDocument();
   });
 
   it("the You section's Todos tile comes back to it", async () => {
@@ -103,10 +103,10 @@ describe("SHELL-15: Todos is where the game opens", () => {
 });
 
 describe("SHELL-2: the top bar is one row", () => {
-  it("the centred name, and no ☰, ⓘ, date, Peachies or stats", async () => {
+  it("the centred name with the Library button, and no ☰, ⓘ, date, Peachies or stats", async () => {
     await atStart();
     const top = within(bar()).getByTestId("top-bar");
-    expect(within(top).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(top).queryByRole("button", { name: /^Back/ })).not.toBeInTheDocument();
     expect(within(top).getByRole("heading", { name: "Todos" }).className).toContain("text-center");
     expect(within(bar()).queryByTestId("game-date")).not.toBeInTheDocument();
     expect(within(bar()).queryByTestId("hud-gold")).not.toBeInTheDocument();
@@ -116,9 +116,9 @@ describe("SHELL-2: the top bar is one row", () => {
   it("consolidated Barns has no deep-page Back button", async () => {
     await atStart({ barns: 1 });
     await openPlace("Barns");
-    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(bar()).queryByRole("button", { name: /^Back/ })).not.toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Barn 1" })).toBeInTheDocument();
-    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(bar()).queryByRole("button", { name: /^Back/ })).not.toBeInTheDocument();
   });
 });
 
@@ -136,7 +136,7 @@ describe("SHELL-16: every game page is a place", () => {
     expect(banner.className).toContain("h-[120px]");
     expect(within(banner).getByRole("img", { name: "Pond" })).toHaveAttribute("src", "/scenes/lazy-lure-pond-1.png");
     expect(header.compareDocumentPosition(screen.getByTestId("page-content"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(within(banner).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(banner).queryByRole("button", { name: /^Back/ })).not.toBeInTheDocument();
   });
 });
 
@@ -178,7 +178,7 @@ describe("SHELL-4: the footer", () => {
     expect(within(bar()).getByRole("heading", { name: "Acornwhistle Woods" })).toBeInTheDocument();
     expect(within(footer()).getByRole("button", { name: "Open The Crossroads" })).toBeInTheDocument();
     expect(within(footer()).getByRole("meter", { name: "Energy" })).toBeInTheDocument();
-    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(bar()).queryByRole("button", { name: /^Back/ })).not.toBeInTheDocument();
   });
 
   it("SHELL-13: the page runs on behind the bar, and its end scrolls clear of it", () => {

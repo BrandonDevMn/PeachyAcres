@@ -19,10 +19,12 @@ says: [design/library.md](../design/library.md)
 - **LIBUI-6** A library icon (`LibraryIcon`, `menu-library`) opens a pop-up that only asks "Open in library?", with Yes and No. Yes opens its page,
   and Back from there returns to where the player was. In a battle it's the same, and Yes is running away (COMBAT-6); Back is then the
   place the fight was in.
-- **LIBUI-7** Fishing, Mining and Foraging have one at the end of the skill line, each opening its How to play page. A boss's stage has no skill
-  line, so none.
+- **LIBUI-7** Every game page has one on the right of its name, across from Back, and beside the small name too (SHELL-20). `libraryPages.ts` says
+  which library page each opens: a guide, or a shopkeeper's page at a shop. Solitaire, Dice and the Life Counter have theirs with no connection
+  too. The library itself and an admin's pages have none, nor do signing in and setting up.
+  *Why one place:* players always know where to look (the user, 2026-12-24).
 - **LIBUI-8** (device) Pages scroll smoothly, a link in a sentence is easy to tap, and the library icon is clear at its size.
 
 ## Ideas / not now
 
-- Library icons in more places, in place of what they explain now (the user, 2026-12-24).
+- None yet.

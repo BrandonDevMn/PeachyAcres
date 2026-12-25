@@ -63,7 +63,7 @@ describe("NEWS-1: the board", () => {
     await openTab("Updates");
     expect(blessing).toBeVisible();
     // An update's page opens in the library, and Back is here again.
-    await userEvent.click(screen.getByRole("button", { name: /Jobs and hearts/ }));
+    await userEvent.click(screen.getByRole("button", { name: /In the library: Jobs and hearts/ }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Jobs and hearts" })).toBeInTheDocument();
     expect(within(screen.getByRole("banner")).getByRole("button", { name: "Back to where you were" })).toBeInTheDocument();
   });

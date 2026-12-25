@@ -26,8 +26,7 @@ Rule prefix: `DOGUI` · Code: `frontend/src/components/DogScreens.tsx` · Game r
 - **DOGUI-9** Each dog's card says “Fed · ready for an adventure”, “Not fed last night” or “Back from today's
   adventure”. Under a kennel's dogs is its one trough, with its picture: “Fill”, or “Full” and not
   tappable. Fill is also greyed out without enough Feed, or with no dogs in the kennel (“No
-  dogs live here yet”). A line under the kennels gives the cost, says it feeds every dog in the kennel,
-  and gives the real chance, as ANIMAL-13 does.
+  dogs live here yet”). A line under the kennels gives the cost and says it feeds every dog in the kennel.
 - **DOGUI-10** The second farm-wide action is “Fill all troughs”. One tap fills as many empty
   troughs as Feed and energy cover (only kennels with a dog, DOG-9), and says why when it can't, like ANIMALUI-4.
 - **DOGUI-8** The banner is decorative. Dog names, readiness, costs, disabled reasons and adventure

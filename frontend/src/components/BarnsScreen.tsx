@@ -4,8 +4,6 @@ import type { InventoryItem } from "@shared/items";
 const A = balance.animals;
 const actionPrimary = "min-h-11 min-w-11 rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
 const actionSecondary = "min-h-11 min-w-11 rounded-xl border-2 border-peach-600 bg-white px-3 font-semibold text-peach-600 disabled:opacity-50";
-/** ANIMAL-13: "63% of the time (your Ranching chance)", or just "at your Ranching chance" when it isn't known. */
-const odds = (chance: number | undefined) => (chance === undefined ? "at your Ranching chance" : `${chance}% of the time (your Ranching chance)`);
 import type { BarnsResponse, CoopsResponse, PlayerStats } from "@shared/types";
 import { useEffect, useState } from "react";
 import { fillCoopTrough, fillTrough, gatherAll, gatherChicken, getBarns, getCoops, milkAll, milkCow, moveChicken, moveCow, nameChicken, nameCow } from "../api";
@@ -67,8 +65,8 @@ export interface BuildingKind {
   gotNone: string;
   allDone: string;
   troughFull: string;
-  /** ANIMAL-13: how feeding works, with the Ranching chance when it's known. */
-  howTo: (chance: number | undefined) => string;
+  /** ANIMAL-13: what filling its trough takes. */
+  howTo: string;
   /** The server's answers, turned into buildings and remembered under `plural` (DS-15). */
   read: () => Promise<BuildingView[]>;
   normalize: (answer: unknown) => BuildingView[];
@@ -115,7 +113,7 @@ export const BARNS: BuildingKind = {
   gotNone: "No milk this time.",
   allDone: "Everyone's been milked today.",
   troughFull: "Full: the cows eat tonight",
-  howTo: (chance) => `Fill takes ${A.troughFeed} feed and ${A.fillEnergy} energy. A fed cow gives milk ${odds(chance)}.`,
+  howTo: `Fill takes ${A.troughFeed} feed and ${A.fillEnergy} energy.`,
   read: async () => BARNS.normalize(await getBarns()),
   normalize: (a) => remember("barns", fromBarns(a)),
   collect: (id) => mapped(milkCow(id), (a) => ({ ...a, got: a.milked.map((m) => ({ id: m.cowId, yes: m.milk })) })) as Refusable<Collected>,
@@ -150,7 +148,7 @@ export const COOPS: BuildingKind = {
   gotNone: "No egg this time.",
   allDone: "Every egg's been gathered today.",
   troughFull: "Full: the chickens eat tonight",
-  howTo: (chance) => `Fill takes ${A.troughFeed} feed and ${A.fillEnergy} energy. A fed chicken lays an egg ${odds(chance)}.`,
+  howTo: `Fill takes ${A.troughFeed} feed and ${A.fillEnergy} energy.`,
   read: async () => COOPS.normalize(await getCoops()),
   normalize: (a) => remember("coops", fromCoops(a)),
   collect: (id) => mapped(gatherChicken(id), (a) => ({ ...a, got: a.gathered.map((g) => ({ id: g.chickenId, yes: g.egg })) })) as Refusable<Collected>,
@@ -209,7 +207,6 @@ export function BuildingScreen({
   onToast,
   energy,
   items,
-  chance,
   reload = 0,
 }: {
   kind: BuildingKind;
@@ -222,8 +219,6 @@ export function BuildingScreen({
   energy?: number;
   /** The Bag, for the Milk pail in use until the server has sent the tools. */
   items?: InventoryItem[] | null;
-  /** The Ranching chance in percent, when the page knows it (ANIMAL-13). */
-  chance?: number;
   /** Changes when a farm-wide action changed the building: read it again in place. */
   reload?: number;
 }) {
@@ -351,7 +346,7 @@ export function BuildingScreen({
           Fill
         </button>
       </section>
-      <p className="text-center text-sm text-bark/70">{kind.howTo(chance)}</p>
+      <p className="text-center text-sm text-bark/70">{kind.howTo}</p>
 
       {open && (
         <Sheet labelledBy="animal-title" onClosed={() => setOpenId(null)}>
@@ -467,11 +462,10 @@ export async function workEvery(kind: BuildingKind, list: readonly BuildingView[
 }
 
 /** ANIMALUI: every building, farm-wide shortcuts, then Walter. */
-export function ConsolidatedBuildingsScreen({ kind, stats, items, chance, onStats, onItems, onOffline, onToast, onWalter }: {
+export function ConsolidatedBuildingsScreen({ kind, stats, items, onStats, onItems, onOffline, onToast, onWalter }: {
   kind: BuildingKind;
   stats: PlayerStats | undefined;
   items: InventoryItem[] | null;
-  chance?: number;
   onStats?: (stats: PlayerStats) => void;
   onItems?: (items: InventoryItem[]) => void;
   onOffline: () => void;
@@ -526,7 +520,7 @@ export function ConsolidatedBuildingsScreen({ kind, stats, items, chance, onStat
     </div>
     {message && <p role="status" className="text-center font-semibold text-peach-600">{message}</p>}
     <ToolCard kind="milk-pail" items={items} noTool="You need a milk pail. Daisy gives your first one free." onOffline={onOffline} />
-    {list.length === 0 ? <p className="text-center text-stone-600">{kind.none}</p> : list.map((b) => <section key={b.n} aria-labelledby={`${kind.Single}-${b.n}`} className="rounded-2xl bg-peach-100/40 p-3"><h2 id={`${kind.Single}-${b.n}`} className="mb-3 font-rounded text-lg font-bold">{kind.Single} {b.n}</h2><BuildingScreen reload={revision} kind={kind} n={b.n} items={items} energy={stats?.energy.current} chance={chance} onStats={onStats} onItems={onItems} onOffline={onOffline} onToast={onToast} /></section>)}
+    {list.length === 0 ? <p className="text-center text-stone-600">{kind.none}</p> : list.map((b) => <section key={b.n} aria-labelledby={`${kind.Single}-${b.n}`} className="rounded-2xl bg-peach-100/40 p-3"><h2 id={`${kind.Single}-${b.n}`} className="mb-3 font-rounded text-lg font-bold">{kind.Single} {b.n}</h2><BuildingScreen reload={revision} kind={kind} n={b.n} items={items} energy={stats?.energy.current} onStats={onStats} onItems={onItems} onOffline={onOffline} onToast={onToast} /></section>)}
     <button type="button" onClick={onWalter} className={actionSecondary}>Add {kind.Single}</button>
   </div>;
 }

@@ -9,7 +9,7 @@ import { TOWNSPEOPLE } from "@shared/townspeople";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
@@ -17,7 +17,9 @@ import LibraryIcon, { LibraryContext } from "../src/components/LibraryIcon";
 import { LibraryScreen, WikiScreen } from "../src/components/LibraryScreens";
 import { ENEMIES } from "../src/icons";
 import { ALL_PAGES, PAIGE, RESULTS_SHOWN, SECTION, SECTIONS, groupsOf, isOpen, pageFor, search, titleOf, wordsOf } from "../src/library";
-import { TOWN_BIOS } from "../src/menus";
+import { LIBRARY_PAGE } from "../src/libraryPages";
+import { PAGES, TOWN_BIOS } from "../src/menus";
+import { rememberFarmer } from "../src/offline";
 import { setOn } from "../src/switches";
 import { UPDATES } from "../src/updates";
 import { GUIDE_GROUPS } from "../src/wiki/guides";
@@ -290,10 +292,7 @@ describe("LIB-3, LIB-10: how pages are written", () => {
     const ids = new Set(ALL_PAGES.map((p) => p.id));
     for (const p of ALL_PAGES) for (const to of linksOf(p.id)) expect(ids, `${p.id} → ${to}`).toContain(to);
     for (const { page } of UPDATES.flatMap((u) => u.lines)) if (page) expect(ids).toContain(page);
-    const files = readdirSync(path.join(src, "components")).filter((f) => f.endsWith(".tsx"));
-    const icons = files.flatMap((f) => [...readFileSync(path.join(src, "components", f), "utf8").matchAll(/<LibraryIcon page=(?:"([^"]+)"|\{`how:\$\{activity\.skill\}`\})/g)].flatMap((m) => (m[1] ? [m[1]] : ["how:fishing", "how:mining", "how:foraging"])));
-    expect(icons.length).toBeGreaterThan(0);
-    for (const id of icons) expect(ids).toContain(id);
+    for (const [page, to] of Object.entries(LIBRARY_PAGE)) if (to) expect(ids, page).toContain(to);
   });
 
   it("LIB-12: without Beta features, nothing says Delving's there", () => {
@@ -407,10 +406,10 @@ describe("LIBUI-6: the library icon", () => {
     const open = vi.fn();
     render(
       <LibraryContext.Provider value={open}>
-        <LibraryIcon page="how:mining" about="how mining works" />
+        <LibraryIcon page="how:mining" />
       </LibraryContext.Provider>,
     );
-    const icon = screen.getByRole("button", { name: "Library: how mining works" });
+    const icon = screen.getByRole("button", { name: "Library: How mining works" });
     expect(icon.querySelector("img")).toHaveAttribute("src", "/icons/menu-library.png");
     // LIBUI-9: it looks like a button.
     expect(icon).toHaveTextContent("Library");
@@ -457,7 +456,7 @@ describe("LIBUI-5, LIBUI-7: getting around", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Fishing");
-    await userEvent.click(await screen.findByRole("button", { name: "Library: how fishing works" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Library: How fishing works" }));
     await userEvent.click(screen.getByRole("button", { name: "Yes" }));
     expect(await screen.findByRole("article", { name: "How fishing works" })).toBeInTheDocument();
     expect(bar().getByRole("heading", { name: "How fishing works" })).toBeInTheDocument();
@@ -493,6 +492,42 @@ describe("LIBUI-5, LIBUI-7: getting around", () => {
     await userEvent.type(screen.getByRole("searchbox"), "egg");
     await openPlace("Shelf Help, Library");
     expect(screen.getByRole("searchbox")).toHaveValue("");
+  });
+});
+
+describe("LIBUI-7: a Library button on every page", () => {
+  it("only the library's own pages and an admin's have none", () => {
+    expect(Object.entries(LIBRARY_PAGE).filter(([, to]) => !to).map(([page]) => page).sort()).toEqual(["admin", "admin-log", "admin-player", "library", "library-topic"]);
+    expect(Object.keys(LIBRARY_PAGE).sort()).toEqual(Object.keys(PAGES).sort());
+  });
+
+  it("on the right of the name, and Back returns to that page", async () => {
+    server();
+    render(<App />);
+    await screen.findByRole("heading", { name: "Todos" });
+    for (const [tile, name, button, article] of [["Bag", "Bag", "Library: Your Bag", "Your Bag"], ["Settings", "Settings", "Library: Settings and offline", "Settings and offline"], ["Dice", "Dice", "Library: Dice and Life Counter", "Dice and Life Counter"]] as const) {
+      await openPlace(tile);
+      const row = within(bar().getByTestId("top-bar"));
+      expect(row.getByRole("heading", { name }).compareDocumentPosition(row.getByRole("button", { name: button }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      await userEvent.click(row.getByRole("button", { name: button }));
+      await userEvent.click(screen.getByRole("button", { name: "Yes" }));
+      expect(await screen.findByRole("article", { name: article })).toBeInTheDocument();
+      expect(bar().queryByRole("button", { name: /^Library/ })).not.toBeInTheDocument();
+      await userEvent.click(bar().getByRole("button", { name: "Back to where you were" }));
+      expect(bar().getByRole("heading", { name })).toBeInTheDocument();
+    }
+  });
+
+  it("with no connection too, and Back is the game it was opened from", async () => {
+    rememberFarmer({ userName: "Wren", iconId: "fox" });
+    vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("offline"))));
+    render(<App />);
+    await userEvent.click(await screen.findByRole("button", { name: "Dice" }));
+    await userEvent.click(bar().getByRole("button", { name: "Library: Dice and Life Counter" }));
+    await userEvent.click(screen.getByRole("button", { name: "Yes" }));
+    expect(await screen.findByRole("article", { name: "Dice and Life Counter" })).toBeInTheDocument();
+    await userEvent.click(bar().getByRole("button", { name: "Back to where you were" }));
+    expect(bar().getByRole("heading", { name: "Dice" })).toBeInTheDocument();
   });
 });
 

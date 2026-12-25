@@ -4,6 +4,7 @@ import { MONTH_NAMES, spokenDate } from "../calendar";
 import type { GameDate, PlayerStats, Stat } from "@shared/types";
 import FarmMenu from "./FarmMenu";
 import { HeroBanner } from "./Hero";
+import LibraryIcon from "./LibraryIcon";
 
 // The game's frame, docs/ux/app-shell.md: a one-row top bar (Back on deep pages, the name), the
 // content, and a footer (Lv, energy, health, the launcher button, Peachies, the date). The launcher
@@ -57,6 +58,8 @@ export interface MenuBar {
   gold?: number | null;
   /** SHELL-6: Back to the parent page, on deep pages only. */
   back?: { ariaLabel: string; onClick: () => void };
+  /** LIBUI-7: the library page that explains this one, for the button on the right of the name. */
+  library?: string | null;
   /** SHELL-4, SHELL-14: the launcher and its button. */
   launcher?: LauncherSection[];
   /** SHELL-4: the tile picture of the page they're on, for the closed launcher's button. */
@@ -202,6 +205,8 @@ export default function AppShell({
     </button>
   );
 
+  const libraryButton = <div className="flex w-20 shrink-0 items-center justify-end">{menu?.library && <LibraryIcon page={menu.library} />}</div>;
+
   const pageHeader = menu && (
     <header data-testid="page-header" className={`relative flex shrink-0 flex-col pb-3 ${hero ? "gap-1" : "gap-3"}`}>
       {hero && (
@@ -211,11 +216,11 @@ export default function AppShell({
           </div>
         </>
       )}
-      {/* SHELL-2: Back on deep pages, the name in the middle; the row scrolls with the page. */}
+      {/* SHELL-2: Back on deep pages, the name in the middle, the Library button; the row scrolls with the page. */}
       <div ref={titleRef} data-testid="top-bar" className="flex min-h-11 items-center gap-1">
         <div className="flex w-20 shrink-0 items-center">{backButton}</div>
         <h1 className="min-w-0 flex-1 truncate text-center font-rounded text-lg font-bold">{menu.name}</h1>
-        <div className="w-20 shrink-0" />
+        {libraryButton}
       </div>
       {/* SHELL-16: a page with no scene of its own yet shows its picture on a card. */}
       {!hero && menu.bannerSrc && (
@@ -270,11 +275,11 @@ export default function AppShell({
               data-testid="small-title"
               aria-hidden={!titleGone}
               inert={!titleGone}
-              className={`small-title absolute inset-x-0 z-10 flex min-h-11 items-center gap-1 border-b border-bark/10 bg-cream px-3 ${hero ? "top-[env(safe-area-inset-top)]" : "top-0"} ${titleGone ? "opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
+              className={`small-title absolute inset-x-0 z-10 flex min-h-11 items-center gap-1 border-b border-bark/10 bg-cream px-3 py-0.5 ${hero ? "top-[env(safe-area-inset-top)]" : "top-0"} ${titleGone ? "opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
             >
               <div className="flex w-20 shrink-0 items-center">{backButton}</div>
               <p className="min-w-0 flex-1 truncate text-center font-rounded font-bold">{menu.name}</p>
-              <div className="w-20 shrink-0" />
+              {libraryButton}
             </div>
           )}
           {/* DS-11: toasts drop in under the status bar, whatever the page has there. */}

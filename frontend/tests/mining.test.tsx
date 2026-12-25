@@ -80,7 +80,7 @@ describe("SHELL-14, GATHER-1: the Go mining tile", () => {
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-mining.png");
     await userEvent.click(tile);
     expect(within(bar()).getByRole("heading", { name: "Pebblepick Tunnel" })).toBeInTheDocument();
-    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(bar()).queryByRole("button", { name: /^Back/ })).not.toBeInTheDocument();
   });
 
   it.each(["sprong", "soomer", "fumble", "winturr"] as const)("GATHER-1: in %s it opens Pebblepick Tunnel", async (month) => {

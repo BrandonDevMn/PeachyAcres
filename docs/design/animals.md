@@ -50,9 +50,8 @@ characters.
   pail's bonus, SKILL-10); an unfed one never does. Energy is spent
   either way. No monster roll. "Milk all" / "Gather all" per building does every animal not done
   today, as far as energy and the pail go (SKILL-14). Each one wears the pail (SKILL-11). December adds to the chance (TIME-8).
-- **ANIMAL-13** The barn and coop pages say how feeding works with the real chance: "A fed cow gives
-  milk 63% of the time (your Ranching chance)." ("A fed chicken lays an egg …"), or "at your Ranching
-  chance" when the page doesn't know it yet.
+- **ANIMAL-13** The barn and coop pages say what filling a trough takes: "Fill takes 1 feed and 1 energy." The chance is in the library
+  (LIBUI-7).
 
 ## Screens
 

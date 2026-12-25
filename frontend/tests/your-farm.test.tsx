@@ -23,7 +23,7 @@ describe("FARMUI-1 FARMUI-7 FARMUI-8 FARMUI-9 FARMUI-19, SHELL-6: the farm page"
     await openPlace("Farm");
     expect(within(bar()).getByRole("heading", { name: "Bramble Farm" })).toBeInTheDocument();
     expect(within(screen.getByRole("contentinfo")).getByText("Spring 1")).toBeInTheDocument(); // docs/design/time.md
-    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(bar()).queryByRole("button", { name: /^Back/ })).not.toBeInTheDocument();
     expect(farmMenu({ name: "X", iconSrc: "/x.png" })).toEqual({ name: "X", iconSrc: "/x.png" });
   });
 

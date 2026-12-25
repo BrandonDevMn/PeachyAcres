@@ -50,7 +50,7 @@ describe("BAG-1: the Bag page", () => {
   it("is the You section's Bag tile, titled Bag, with no Back", async () => {
     await inInventory();
     expect(within(bar()).getByRole("heading", { name: "Bag" })).toBeInTheDocument();
-    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(bar()).queryByRole("button", { name: /^Back/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Open The Crossroads" }));
     const tile = within(screen.getByRole("region", { name: "You" })).getByRole("button", { name: "Bag" });
     expect(tile.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-inventory.png");

@@ -265,7 +265,7 @@ describe("DOG-6, SHELL-14: Kennels", () => {
     expect(fetch).toHaveBeenCalledWith("/api/v1/me/dogs/troughs", expect.objectContaining({ body: JSON.stringify({ kennel: 1 }) }));
     expect(props.onStats).toHaveBeenCalled();
     expect(props.onItems).toHaveBeenCalledWith(BAG);
-    expect(screen.getByText(/feeds every dog in that kennel. A fed dog finds something at your Ranching chance. An unfed one never does./)).toBeInTheDocument();
+    expect(screen.getByText(/feeds every dog in that kennel\.$/)).toBeInTheDocument();
   });
 
   it("DOGUI-9, DOGUI-10, DOG-9: a kennel with no dogs can't be filled, and Fill all leaves it out", async () => {

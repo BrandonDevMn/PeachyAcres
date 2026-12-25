@@ -412,7 +412,7 @@ describe("SOLI-5, SOLI-9: tapping, undo and New game", () => {
     await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Solitaire");
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Solitaire" })).toBeInTheDocument();
-    expect(within(screen.getByRole("banner")).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).queryByRole("button", { name: /^Back/ })).not.toBeInTheDocument();
     expect(screen.queryByTestId("location-banner")).not.toBeInTheDocument();
     expect(screen.getByTestId("launcher-picture")).toHaveAttribute("src", "/icons/menu-solitaire.png");
     expect(screen.getByRole("main").className).toContain("overflow-hidden");

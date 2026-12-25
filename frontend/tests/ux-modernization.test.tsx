@@ -147,7 +147,7 @@ describe("SHELL-6: back buttons in the top bar", () => {
   it("say where they go and go there, one level at a time; a shop has none", async () => {
     await atCrossroads();
     await openPlace(/Off the Hook/);
-    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(bar()).queryByRole("button", { name: /^Back/ })).not.toBeInTheDocument();
     await openPlace(/Shelf Help/);
     await userEvent.click(await screen.findByRole("button", { name: /^Places/ }));
     const back = within(bar()).getByRole("button", { name: "Back to Shelf Help" });

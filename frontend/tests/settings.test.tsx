@@ -52,9 +52,9 @@ describe("ACCOUNT-9: the Settings menu", () => {
   it("Keep the screen awake, Source code, Switch farmer, Log out, Delete this farmer", async () => {
     await inSettings();
     expect(within(bar()).getByRole("heading", { name: "Settings" })).toBeInTheDocument();
-    expect(within(bar()).queryByRole("button")).not.toBeInTheDocument(); // SHELL-6: a launcher page
+    expect(within(bar()).queryByRole("button", { name: /^Back/ })).not.toBeInTheDocument(); // SHELL-6: a launcher page
     const controls = [...main().querySelectorAll("button, a")].map((el) => el.getAttribute("aria-label") ?? el.textContent);
-    expect(controls).toEqual([
+    expect(controls).toEqual([expect.stringContaining("Library"), 
       expect.stringContaining("Keep the screen awake"),
       expect.stringContaining("Reduce motion"),
       expect.stringContaining("Sounds"),
