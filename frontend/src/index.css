@@ -244,6 +244,9 @@ a:active {
 }
 .find-glow { animation: find-glow 0.6s ease-out 1; }
 
+/* MAGICUI-5: an enchanted tool: a soft, steady glow in the rune's blue, around its own shape. */
+.enchanted { filter: drop-shadow(0 0 2px #38bdf8) drop-shadow(0 0 5px #38bdf8); }
+
 /* FISHUI-2, FISHUI-3: a catch's card: it pops up, glows in its rarity's color (--rarity, --glow), and turns over. */
 @keyframes catch-pop {
   0% { transform: translateY(24px) scale(0.6); opacity: 0; }

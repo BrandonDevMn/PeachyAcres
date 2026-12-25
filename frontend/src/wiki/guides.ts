@@ -791,7 +791,7 @@ export const GUIDES: readonly WikiPage[] = [
     {
       title: "Enchanting",
       lines: [
-        "A rune goes on one tool you own, new or used, and stays on it. The tool keeps the uses it had. Each tool holds one enchantment.",
+        "A rune goes on one tool you own, new or used, and stays on it. The tool keeps the uses it had. Each tool holds one enchantment, and an enchanted tool glows blue and has the rune in its name.",
         `[[item:${RUNE}]] makes a tool take ${B.magic.runes[RUNE].energyOff}% less energy, rounded down. For now it only goes on an [[item:iron-axe]]. ${runeLine(RUNE)}.`,
         "When the tool breaks, the rune is gone with it.",
         "Runes can't be found for now.",

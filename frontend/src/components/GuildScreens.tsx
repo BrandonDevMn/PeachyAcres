@@ -8,6 +8,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { type GuildAnswer, createGuild, getGuild, getGuildProfile, getGuilds, joinGuild, leaveGuild, moveChest, newGuildCode, removeMember } from "../api";
 import { BUDDY } from "../guilds";
 import { characterIcon, farmIcon, itemIcon, personIcon } from "../icons";
+import { type Thing, isOneOf, nameOf, thingKey } from "../enchanted";
 import { useMyTools } from "../myTools";
 import { SKILL_NAME, skillIcon } from "../skills";
 import HowMany from "./HowMany";
@@ -171,7 +172,7 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState<null | "leave" | "code" | { id: string; name: string }>(null);
   const [putting, setPutting] = useState(false);
-  const [giving, setGiving] = useState<InventoryItem | null>(null);
+  const [giving, setGiving] = useState<Thing | null>(null);
 
   // Out of the guild (removed, or it closed): back to Buddy.
   const load = async () => {
@@ -210,7 +211,7 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
       ({ guild: now, items }) => {
         setGuild(now);
         onItems?.(items);
-        onToast?.({ icon: itemIcon(item.itemId), text: `${way === "put" ? "−" : "+"}${n.toLocaleString("en-US")} ${nameFor(item.itemId, n)}` });
+        onToast?.({ icon: itemIcon(item.itemId), text: `${way === "put" ? "−" : "+"}${n.toLocaleString("en-US")} ${which ? nameOf(which) : nameFor(item.itemId, n)}` });
       },
     );
   /** How many to put in or take (GUILDUI-5). */
@@ -233,11 +234,11 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
     </HowMany>
   );
   /** GUILDUI-7: how many of these tools, and which ones if they don't all have the same uses left. */
-  const moveTools = (item: InventoryItem, way: "put" | "take", done: () => void) => (
+  const moveTools = (item: Thing, way: "put" | "take", done: () => void) => (
     <ToolMove
       item={item}
       word={way === "put" ? "Put in" : "Take"}
-      tools={((way === "put" ? myTools : guild.chestTools) ?? []).filter((t) => t.itemId === item.itemId)}
+      tools={((way === "put" ? myTools : guild.chestTools) ?? []).filter((t) => isOneOf(t, item))}
       busy={busy}
       onMove={async (n, which) => {
         await move(item, way, n, which);
@@ -286,8 +287,9 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
                   <Inventory
                     label="In the chest"
                     items={guild.chest}
+                    tools={guild.chestTools}
                     card={(item, closed) => (
-                      <ItemCard key={item.itemId} item={item} onClosed={closed}>
+                      <ItemCard key={thingKey(item)} item={item} onClosed={closed}>
                         {(close) => (toolInfo(item.itemId) ? moveTools(item, "take", close) : moveButton(item, "take", close))}
                       </ItemCard>
                     )}
@@ -368,6 +370,7 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
               <Inventory
                 label="Your Bag"
                 items={mine}
+                tools={myTools}
                 onPick={(item) => {
                   setGiving(item);
                   setPutting(false);

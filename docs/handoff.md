@@ -245,6 +245,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 
 ## Waiting on the user
 
+- **From change 182**: a screenshot of the Bag with an enchanted Iron Axe and a plain one: two squares, the enchanted one glowing blue, its card "Iron Axe, Efficiency 1" with 37 energy (MAGICUI-5).
+  Two squares was Claude's call: the user asked for the new name and numbers.
 - **From change 181**: screenshots of Brewitched, of Alchemy with a stand empty, working and ready, of the Magic Table, of an enchanted Iron Axe on the foraging page, and of a Firebolt in a
   boss fight. Next for magic: where runes come from, and who is weak to fire.
 - **From changes 176 to 180**: screenshots of the bottom bar, best on a two-digit Summer or Winter day, and of the Fishe-dex's top. Ask how farming feels at 18 energy a crop with a Wooden can

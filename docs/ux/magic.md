@@ -10,8 +10,11 @@ rules: [design/magic.md](../design/magic.md)
   50") and "Ready to enchant" or what it needs. It's off without the rune, or a tool to put it on.
 - **MAGICUI-3** A tap asks which tool, each with its uses left, then says that the rune goes when the tool breaks, over "Enchant · 100 energy". With
   one tool there's no choosing. A toast says it's done.
-- **MAGICUI-4** An enchanted tool shows its rune's picture, name and energy under its uses left, wherever that very tool is listed: "Currently
-  using", the picker, the Bag's Yours tab and the guild chest. Every page counts its own energy.
+- **MAGICUI-4** Under an enchanted tool's uses left are its rune's picture and what it does ("37 energy a use instead of 50"), wherever that very
+  tool is listed: "Currently using", the picker, the Bag's Yours tab and the guild chest. Every page counts its own energy.
+- **MAGICUI-5** An enchanted tool is a thing of its own on the pages. Its name has its rune's after it ("Iron Axe, Efficiency 1"), its numbers count
+  the rune, and its picture has a soft, steady blue glow around its shape. In the player's own Bag and the guild chest it has its own square and
+  card, before the plain ones, and Compare works between the two (INV-7). A member's Bag and an admin's view don't tell them apart.
 
 ## Ideas / not now
 

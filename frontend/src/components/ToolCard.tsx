@@ -1,10 +1,11 @@
-import { type InventoryItem, itemName } from "@shared/items";
+import type { InventoryItem } from "@shared/items";
 import { type OwnedTool, type ToolKind, ofKind, toolInfo } from "@shared/tools";
 import { useState } from "react";
 import { pickTool } from "../api";
-import { itemIcon } from "../icons";
+import { nameOf } from "../enchanted";
 import { inUse, useMyTools } from "../myTools";
 import Sheet from "./Sheet";
+import ItemPicture from "./ItemPicture";
 import ToolRows, { RuneTag, UsesBar, usesText } from "./ToolRows";
 
 // "Currently using" and "Your tools", docs/ux/action-screens.md (ACT-5, ACT-10): the tool in use with its
@@ -64,9 +65,9 @@ export default function ToolCard({
         onClick={() => setOpen(true)}
         className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-card p-3 text-left shadow-sm ring-1 ring-bark/10 active:bg-peach-100"
       >
-        <img src={itemIcon(used?.itemId ?? kind)} alt="" width={48} height={48} className={`h-12 w-12 rounded-xl bg-peach-100 p-1 ${used ? "" : "opacity-40"}`} />
+        <ItemPicture id={used?.itemId ?? kind} size={48} glows={!!used?.rune} className={`h-12 w-12 rounded-xl bg-peach-100 p-1 ${used ? "" : "opacity-40"}`} />
         <span className="min-w-0 flex-1">
-          <span className="block font-rounded text-lg font-bold">{used ? itemName(used.itemId) : tools === null ? "…" : mine.length > 0 ? (kind === "armor" ? "No armor on" : `No ${kindName(kind)} in use`) : `No ${kindName(kind)}`}</span>
+          <span className="block font-rounded text-lg font-bold">{used ? nameOf(used) : tools === null ? "…" : mine.length > 0 ? (kind === "armor" ? "No armor on" : `No ${kindName(kind)} in use`) : `No ${kindName(kind)}`}</span>
           <span className="block text-sm text-bark/65">{used ? `${kind === "armor" ? `Blocks ${toolInfo(used.itemId)!.armor} · ` : ""}${usesText(used)}` : mine.length > 0 ? "Tap to pick one" : (kind === "armor" ? "Tap to see how to get some" : "Tap to see your tools")}</span>
           {used && <UsesBar tool={used} />}
           {used && <RuneTag tool={used} />}

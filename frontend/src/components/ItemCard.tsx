@@ -1,13 +1,16 @@
 import { peachies } from "@shared/money";
 import { type BagItemId, type InventoryItem, itemName } from "@shared/items";
-import { type OwnedTool, toolInfo } from "@shared/tools";
+import { enchanted } from "@shared/magic";
+import type { OwnedTool } from "@shared/tools";
 import type { ReactNode } from "react";
 import { itemIcon } from "../icons";
 import { buyerOf } from "../itemInfo";
 import { compare, doesOf, gradeOf, kindName, placeOf, priceOf, usedIn } from "../inventory";
+import { type Thing, isOneOf, nameOf } from "../enchanted";
 import { ownInfo } from "../myTools";
 import { RARITY_COLOR } from "../rarity";
 import { firstName } from "../shopkeepers";
+import ItemPicture from "./ItemPicture";
 import Sheet from "./Sheet";
 import Tabs, { type Tab } from "./Tabs";
 
@@ -33,7 +36,8 @@ export function KindLabel({ id }: { id: BagItemId }) {
 }
 
 export default function ItemCard({ item, count = true, inUse, yours, bag, onClosed, children }: {
-  item: InventoryItem;
+  /** With its rune when it's an enchanted tool (MAGICUI-5). */
+  item: Thing;
   /** The number after its name; not for something the player may not have. */
   count?: boolean;
   /** INV-7: the player's own tool of this kind in use, to compare with. */
@@ -47,11 +51,11 @@ export default function ItemCard({ item, count = true, inUse, yours, bag, onClos
   children?: (close: () => void) => ReactNode;
 }) {
   const id = item.itemId;
-  const does = doesOf(id);
+  const does = doesOf(id, item.rune);
   const price = priceLine(id);
   const recipes = usedIn(id);
-  const tool = toolInfo(id);
-  const now = inUse && tool && inUse.itemId !== id ? ownInfo(inUse) : null;
+  const tool = enchanted(id, item.rune);
+  const now = inUse && tool && !isOneOf(inUse, item) ? ownInfo(inUse) : null;
   const have = (ids: readonly string[]) => (bag ?? []).reduce((sum, i) => sum + (ids.includes(i.itemId) ? i.quantity : 0), 0);
 
   const about = (
@@ -71,7 +75,7 @@ export default function ItemCard({ item, count = true, inUse, yours, bag, onClos
             content: (
               <>
                 <h3 id="item-compare" className="pb-1 font-rounded text-base font-bold">
-                  Next to your {itemName(now.itemId)}
+                  Next to your {nameOf(inUse!)}
                 </h3>
                 <ul aria-labelledby="item-compare" className="flex flex-col gap-1">
                   {compare(now, tool!).map((row) => (
@@ -125,10 +129,10 @@ export default function ItemCard({ item, count = true, inUse, yours, bag, onClos
       {(close) => (
         <div data-testid="item-card" className="flex min-h-0 flex-col gap-3">
           <div className="flex shrink-0 items-center gap-3 text-left">
-            <img src={itemIcon(id)} alt="" width={80} height={80} className="h-20 w-20 shrink-0 rounded-2xl bg-peach-100 p-1" />
+            <ItemPicture id={id} size={80} glows={!!item.rune} className="h-20 w-20 shrink-0 rounded-2xl bg-peach-100 p-1" />
             <div className="flex min-w-0 flex-col gap-1">
               <h2 id="item-card-title" className="font-rounded text-xl font-bold leading-tight">
-                {itemName(id)}
+                {nameOf(item)}
                 {count && ` ×${item.quantity.toLocaleString("en-US")}`}
               </h2>
               <KindLabel id={id} />
@@ -137,7 +141,7 @@ export default function ItemCard({ item, count = true, inUse, yours, bag, onClos
           {tabs.length === 1 ? (
             <div className="text-left text-sm">{about}</div>
           ) : (
-            <Tabs label={itemName(id)} tabs={tabs} still />
+            <Tabs label={nameOf(item)} tabs={tabs} still />
           )}
           <div className="flex shrink-0 flex-col gap-2">
             {children?.(close)}

@@ -4,10 +4,11 @@ import { FISH_BY_RARITY, type Rarity, rarityOf } from "@shared/fish";
 import { foodInfo } from "@shared/food";
 import { type BagItemId, type InventoryItem, type ItemId, itemName } from "@shared/items";
 import { BREW_SWAP, POTIONS, potionNeeds } from "@shared/alchemy";
-import { runeOf, spellInfo } from "@shared/magic";
+import { type RuneId, enchanted, runeOf, spellInfo } from "@shared/magic";
 import { SMELTS, smeltNeeds } from "@shared/smelting";
 import { type Tool, tierWord, toolInfo } from "@shared/tools";
 import { CATEGORIES, CATEGORY_NAME, type Category, buyerOf, categoryOf, gainText, originOf, runeLine, spellLine, toolLine } from "./itemInfo";
+import { type Thing, nameOf } from "./enchanted";
 import { readPhone, writePhone } from "./phoneStore";
 import { RARITY_NAME } from "./rarity";
 
@@ -60,9 +61,9 @@ export function placeOf(id: BagItemId): string {
   return rarity ? line.replace(`${RARITY_NAME[rarity]}. `, "") : line;
 }
 
-/** INV-6: what a tool does or food gives, or null. */
-export function doesOf(id: BagItemId): string | null {
-  const tool = toolInfo(id);
+/** INV-6: what a tool does, with its enchantment (MAGICUI-5), or food gives, or null. */
+export function doesOf(id: BagItemId, on?: RuneId | null): string | null {
+  const tool = enchanted(id, on);
   if (tool) return toolLine(tool);
   const spell = spellInfo(id);
   if (spell) return spellLine(spell);
@@ -73,11 +74,11 @@ export function doesOf(id: BagItemId): string | null {
 }
 
 /** INV-2: a list row's one line. */
-export const lineOf = (id: BagItemId): string => doesOf(id) ?? gradeOf(id)?.text ?? kindName(id);
+export const lineOf = (id: BagItemId, on?: RuneId | null): string => doesOf(id, on) ?? gradeOf(id)?.text ?? kindName(id);
 
 /** INV-5: every word typed starts a word of its name, category, tier or rarity ("ing" is an Ingot, not Fishing). */
-export function matches(id: BagItemId, typed: string): boolean {
-  const words = `${itemName(id)} ${kindName(id)} ${gradeOf(id)?.text ?? ""}`.toLowerCase().split(/\s+/);
+export function matches(id: BagItemId, typed: string, name = itemName(id)): boolean {
+  const words = `${name} ${kindName(id)} ${gradeOf(id)?.text ?? ""}`.toLowerCase().split(/\s+/);
   return typed.trim().toLowerCase().split(/\s+/).every((part) => words.some((word) => word.startsWith(part)));
 }
 
@@ -85,14 +86,14 @@ export function matches(id: BagItemId, typed: string): boolean {
 export const categoriesIn = (items: readonly InventoryItem[]): Category[] => CATEGORIES.filter((c) => items.some((i) => categoryOf(i.itemId) === c));
 
 /** INV-4: sorted for showing. Ties keep the order they came in, the Bag's. */
-export function sorted(items: readonly InventoryItem[], sort: Sort): InventoryItem[] {
+export function sorted<T extends Thing>(items: readonly T[], sort: Sort): T[] {
   const kind = (i: InventoryItem) => {
     const category = categoryOf(i.itemId);
     return category ? CATEGORIES.indexOf(category) : -1;
   };
   const by: Record<Sort, (a: InventoryItem, b: InventoryItem) => number> = {
     kind: (a, b) => kind(a) - kind(b),
-    name: (a, b) => itemName(a.itemId).localeCompare(itemName(b.itemId), "en"),
+    name: (a, b) => nameOf(a).localeCompare(nameOf(b), "en"),
     most: (a, b) => b.quantity - a.quantity,
     price: (a, b) => (priceOf(b.itemId) ?? -1) - (priceOf(a.itemId) ?? -1),
   };

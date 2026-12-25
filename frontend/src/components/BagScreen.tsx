@@ -9,6 +9,7 @@ import { eatItem, getInventory, pickTool, sellTo, takeInventory, throwAway } fro
 import { itemIcon, personIcon } from "../icons";
 import { buyerOf, categoryOf, gainText } from "../itemInfo";
 import { priceOf } from "../inventory";
+import { type Thing, isOneOf, nameOf, thingKey } from "../enchanted";
 import { inUse, useMyTools } from "../myTools";
 import { SHOPKEEPERS, type ShopId } from "../shopkeepers";
 import ConfirmDialog from "./ConfirmDialog";
@@ -109,7 +110,7 @@ export default function BagScreen({
     run(tool.itemId, async () => {
       const answer = await pickTool(tool.itemId, tool.id);
       if (answer.kind === "refused") return answer.message;
-      onToast?.({ icon: itemIcon(tool.itemId), text: `Using your ${itemName(tool.itemId)}` });
+      onToast?.({ icon: itemIcon(tool.itemId), text: `Using your ${nameOf(tool)}` });
       return null;
     });
   const toss = ({ item, n, tool }: NonNullable<typeof asking>) =>
@@ -121,11 +122,11 @@ export default function BagScreen({
         return answer.message;
       }
       setItems(answer.answer.items);
-      onToast?.({ icon: itemIcon(item.itemId), text: `−${n.toLocaleString("en-US")} ${nameFor(item.itemId, n)}` });
+      onToast?.({ icon: itemIcon(item.itemId), text: `−${n.toLocaleString("en-US")} ${tool ? nameOf(tool) : nameFor(item.itemId, n)}` });
       return null;
     });
 
-  const toolsOf = (item: InventoryItem) => (myTools ?? []).filter((t) => t.itemId === item.itemId);
+  const toolsOf = (item: Thing) => (myTools ?? []).filter((t) => isOneOf(t, item));
 
   const eatButton = (item: InventoryItem) => {
     const food = foodInfo(item.itemId);
@@ -185,14 +186,14 @@ export default function BagScreen({
     );
 
   // BAG-4: what can be done, at the bottom of the card. Of several of a tool, each has its own buttons in Yours.
-  const card = (item: InventoryItem, closed: () => void) => {
+  const card = (item: Thing, closed: () => void) => {
     const mine = toolsOf(item);
     const tool = toolInfo(item.itemId);
     const only = mine.length === 1 ? mine[0]! : null;
     const several = mine.length > 1;
     return (
       <ItemCard
-        key={item.itemId}
+        key={thingKey(item)}
         item={item}
         bag={items}
         inUse={tool && inUse(tool.kind, myTools)}
@@ -260,11 +261,11 @@ export default function BagScreen({
 
   return (
     <>
-      <Inventory label={buyer ? SHOPKEEPERS[buyer].listLabel : "Your items"} items={things} selling={!buyer} buyer={buyer} card={card} />
+      <Inventory label={buyer ? SHOPKEEPERS[buyer].listLabel : "Your items"} items={things} selling={!buyer} buyer={buyer} tools={myTools} card={card} />
       {/* BAG-9: asks again, in red. */}
       {asking && (
         <ConfirmDialog
-          title={`Throw away ${asking.n.toLocaleString("en-US")} ${itemName(asking.item.itemId as ItemId)}?`}
+          title={`Throw away ${asking.n.toLocaleString("en-US")} ${asking.tool ? nameOf(asking.tool) : itemName(asking.item.itemId as ItemId)}?`}
           text={`${asking.tool ? `This one has ${usesText(asking.tool)}. ` : ""}You can't get ${asking.n === 1 ? "it" : "them"} back.`}
           confirmLabel="Throw away"
           cancelLabel="Keep"

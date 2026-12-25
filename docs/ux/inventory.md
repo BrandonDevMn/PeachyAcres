@@ -37,7 +37,7 @@ the guild ([guilds.md](guilds.md)), Admin ([design/admin.md](../design/admin.md)
   **Compare** (INV-7) and **Used in** (each recipe: what it makes, everything it takes and, for the player's own things, how many they have;
   "Common fish" counts them all, COOK-2). It opens on About. With only About there's no row of tabs. The tabs are as tall as the tallest,
   up to a limit and then they scroll, so the buttons never move.
-- **INV-7** In the player's own Bag, a tool's Compare tab puts it next to the one in use, when that's another tier: each number that differs, as
+- **INV-7** In the player's own Bag, a tool's Compare tab puts it next to the one in use, when that's another tier or enchantment (MAGICUI-5): each number that differs, as
   "7 → 6", with "better" or "worse" in words and color.
 - **INV-8** Where nothing can be done with an item (a member's Bag), the card only has Close.
 

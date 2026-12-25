@@ -1,10 +1,13 @@
-import { type InventoryItem, itemName } from "@shared/items";
+import type { InventoryItem } from "@shared/items";
+import type { OwnedTool } from "@shared/tools";
 import { peachies } from "@shared/money";
 import { type ReactNode, useState } from "react";
 import { itemIcon, personIcon } from "../icons";
 import { type Category, CATEGORY_NAME, buyerOf, categoryOf } from "../itemInfo";
 import { type Look, SORTS, SORT_NAME, type Sort, TOOLS_FROM, type View, categoriesIn, lineOf, matches, priceOf, saveLook, savedLook, sorted } from "../inventory";
+import { type Thing, nameOf, takenApart, thingKey } from "../enchanted";
 import { SHOPKEEPERS, SHOP_IDS, type ShopId, firstName } from "../shopkeepers";
+import ItemPicture from "./ItemPicture";
 
 // The one inventory, docs/ux/inventory.md (INV): every place that shows or picks items uses this. A place says which
 // items there are and either what a tap picks (`onPick`, in pop-ups) or the card a tap opens (`card`).
@@ -32,7 +35,7 @@ const chip = "flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.
 const chipOn = "bg-peach-600 text-white ring-peach-600";
 const chipOff = "bg-card text-bark ring-peach-600/25";
 
-export default function Inventory({ label, items, counts = true, view: only, onPick, words, busy = false, selling = false, buyer, card }: {
+export default function Inventory({ label, items: stacks, counts = true, view: only, onPick, words, busy = false, selling = false, buyer, tools, card }: {
   label: string;
   items: readonly InventoryItem[];
   /** The numbers; not for the list of every item there is. */
@@ -40,16 +43,19 @@ export default function Inventory({ label, items, counts = true, view: only, onP
   /** Always this view, with no button for the other. */
   view?: View;
   /** INV-9: a tap picks it. Without this a tap opens the card (INV-6). */
-  onPick?: (item: InventoryItem) => void;
+  onPick?: (item: Thing) => void;
   words?: (item: InventoryItem) => RowWords;
   busy?: boolean;
   /** INV-15: a "Sell" chip, for the player's own things. */
   selling?: boolean;
   /** BAG-11: only what this shop buys, with its chip locked on. The items given are already only those. */
   buyer?: ShopId;
+  /** MAGICUI-5: the tools among these, one by one, so enchanted ones stand on their own. */
+  tools?: readonly OwnedTool[] | null;
   /** The open item's card (INV-6). */
-  card?: (item: InventoryItem, closed: () => void) => ReactNode;
+  card?: (item: Thing, closed: () => void) => ReactNode;
 }) {
+  const items = takenApart(stacks, tools);
   const [look, setLook] = useState<Look>(savedLook);
   const [typed, setTyped] = useState("");
   const [filter, setFilter] = useState<Category | "all">("all");
@@ -74,22 +80,22 @@ export default function Inventory({ label, items, counts = true, view: only, onP
   const chosen = filter !== "all" && present.includes(filter) ? filter : "all";
   const search = many ? typed.trim() : "";
   const shown = sorted(
-    offered.filter((i) => (chosen === "all" || categoryOf(i.itemId) === chosen) && matches(i.itemId, search)),
+    offered.filter((i) => (chosen === "all" || categoryOf(i.itemId) === chosen) && matches(i.itemId, search, nameOf(i))),
     many ? look.sort : "kind",
   );
-  const open = onPick ? null : (items.find((i) => i.itemId === openId) ?? null);
-  const tap = (item: InventoryItem) => {
+  const open = onPick ? null : (items.find((i) => thingKey(i) === openId) ?? null);
+  const tap = (item: Thing) => {
     if (onPick) onPick(item);
-    else setOpenId(item.itemId);
+    else setOpenId(thingKey(item));
   };
 
-  const attrs = (item: InventoryItem, w: RowWords) => ({
+  const attrs = (item: Thing, w: RowWords) => ({
     type: "button" as const,
-    "aria-label": w.label ?? (counts ? `${itemName(item.itemId)}, ${item.quantity}` : itemName(item.itemId)),
+    "aria-label": w.label ?? (counts ? `${nameOf(item)}, ${item.quantity}` : nameOf(item)),
     disabled: busy || !!w.why,
     onClick: () => tap(item),
   });
-  const ring = (item: InventoryItem) => (item.itemId === openId ? "ring-3 ring-peach-600" : "");
+  const ring = (item: Thing) => (thingKey(item) === openId ? "ring-3 ring-peach-600" : "");
 
   return (
     <div className={`flex flex-col gap-3 ${onPick ? "min-h-0 text-left" : ""}`}>
@@ -183,9 +189,9 @@ export default function Inventory({ label, items, counts = true, view: only, onP
       ) : view === "grid" ? (
         <ul aria-label={label} className={`grid grid-cols-5 gap-2 ${onPick ? "-mx-1 min-h-0 overflow-y-auto overscroll-contain p-1" : ""}`}>
           {shown.map((item) => (
-            <li key={item.itemId}>
+            <li key={thingKey(item)}>
               <button {...attrs(item, words?.(item) ?? {})} className={`relative block min-h-11 min-w-11 w-full rounded-xl bg-peach-100 disabled:opacity-50 ${ring(item)}`}>
-                <img src={itemIcon(item.itemId)} alt="" width={64} height={64} className="block aspect-square w-full p-0.5" />
+                <img src={itemIcon(item.itemId)} alt="" width={64} height={64} className={`block aspect-square w-full p-0.5 ${item.rune ? "enchanted" : ""}`} />
                 {counts && (
                   <span className="absolute bottom-0.5 right-0.5 min-w-5 rounded-md bg-peach-600 px-1 text-center text-xs font-bold leading-5 tabular-nums text-white">{item.quantity.toLocaleString("en-US")}</span>
                 )}
@@ -198,15 +204,15 @@ export default function Inventory({ label, items, counts = true, view: only, onP
           {shown.map((item) => {
             const w = words?.(item) ?? {};
             return (
-              <li key={item.itemId} className="shrink-0">
+              <li key={thingKey(item)} className="shrink-0">
                 <button {...attrs(item, w)} className={`flex min-h-14 min-w-11 w-full items-center gap-3 rounded-2xl bg-card p-2 text-left shadow-sm active:bg-peach-100 ${ring(item) || "ring-1 ring-bark/10"}`}>
-                  <img src={itemIcon(item.itemId)} alt="" width={48} height={48} className={`h-12 w-12 shrink-0 rounded-xl bg-peach-100 ${w.why ? "opacity-50" : ""}`} />
+                  <ItemPicture id={item.itemId} size={48} glows={!!item.rune} className={`h-12 w-12 shrink-0 rounded-xl bg-peach-100 ${w.why ? "opacity-50" : ""}`} />
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold leading-tight">
-                      {w.name ?? itemName(item.itemId)}
+                      {w.name ?? nameOf(item)}
                       {counts && w.name === undefined && ` ×${item.quantity.toLocaleString("en-US")}`}
                     </span>
-                    <span className="block text-sm text-bark/80">{w.why ?? w.line ?? (pricing ? `${peachies(priceOf(item.itemId)!)} each` : lineOf(item.itemId))}</span>
+                    <span className="block text-sm text-bark/80">{w.why ?? w.line ?? (pricing ? `${peachies(priceOf(item.itemId)!)} each` : lineOf(item.itemId, item.rune))}</span>
                   </span>
                   {w.verb && <span className={`flex min-h-11 shrink-0 items-center rounded-xl px-4 font-semibold ${busy || w.why ? "bg-stone-300 text-stone-600" : "bg-peach-600 text-white"}`}>{w.verb}</span>}
                 </button>

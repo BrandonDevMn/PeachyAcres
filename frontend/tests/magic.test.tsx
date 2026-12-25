@@ -7,10 +7,15 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BREWCE } from "../src/brewce";
 import AlchemyScreen from "../src/components/AlchemyScreen";
+import BagScreen from "../src/components/BagScreen";
 import BrewceScreen from "../src/components/BrewceScreen";
+import Inventory from "../src/components/Inventory";
+import ItemCard from "../src/components/ItemCard";
 import MagicTableScreen from "../src/components/MagicTableScreen";
 import ToolCard from "../src/components/ToolCard";
+import ToolRows from "../src/components/ToolRows";
 import { FARM_BANNERS, TOWN_BANNERS } from "../src/icons";
+import { matches } from "../src/inventory";
 import { forgetKnown } from "../src/known";
 import { PAGES } from "../src/menus";
 import { energyFor, setMyTools } from "../src/myTools";
@@ -264,6 +269,66 @@ describe("MAGICUI-1, MAGICUI-2, MAGICUI-3: the Magic Table page", () => {
     setMyTools(tools);
     expect(energyFor("axe", tools)).toBe(37);
     render(<ToolCard kind="axe" items={[]} noTool="" onOffline={() => {}} />);
-    expect(screen.getByRole("button", { name: /Iron Axe/ })).toHaveTextContent("Efficiency 1 · 37 energy a use");
+    expect(screen.getByRole("button", { name: /Iron Axe/ })).toHaveTextContent("37 energy a use instead of 50");
+  });
+});
+
+describe("MAGICUI-5: an enchanted tool glows, and has its own name and numbers", () => {
+  const axe = (id: string, rune?: "efficiency-1"): OwnedTool => ({ itemId: "iron-axe", id, usesLeft: 200, count: 1, inUse: id === "a", ...(rune ? { rune } : {}) });
+  const glowing = (el: Element) => el.querySelectorAll("img.enchanted").length;
+
+  it("in Currently using and the picker, only the one with the rune", async () => {
+    const tools = [axe("a", "efficiency-1"), axe("b")];
+    setMyTools(tools);
+    const { container } = render(<ToolRows named label="Which one" tools={tools} />);
+    expect(within(container).getAllByRole("listitem").map(glowing)).toEqual([1, 0]);
+    render(<ToolCard kind="axe" items={[]} noTool="" onOffline={() => {}} />);
+    expect(glowing(screen.getByRole("button", { name: /Iron Axe/ }))).toBe(1);
+  });
+
+  it.each(["grid", "list"] as const)("in the Bag as a %s it stands on its own, before the plain ones", (view) => {
+    const items = [{ itemId: "iron-axe" as const, quantity: 3 }, { itemId: "gold-axe" as const, quantity: 1 }];
+    const { container, rerender } = render(<Inventory label="Bag" view={view} items={items} tools={[axe("a"), axe("b", "efficiency-1"), axe("c")]} />);
+    expect(within(container).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Iron Axe, Efficiency 1, 1", "Iron Axe, 2", "Gold Axe, 1"]);
+    expect(within(container).getAllByRole("listitem").map(glowing)).toEqual([1, 0, 0]);
+    rerender(<Inventory label="Bag" view={view} items={[{ itemId: "iron-axe", quantity: 1 }]} tools={[axe("b", "efficiency-1")]} />);
+    expect(within(container).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Iron Axe, Efficiency 1, 1"]);
+    rerender(<Inventory label="Bag" view={view} items={items} />);
+    expect(glowing(container)).toBe(0);
+  });
+
+  it("its card has its name and its own energy, and compares with a plain one in use", async () => {
+    render(<ItemCard item={{ itemId: "iron-axe", quantity: 1, rune: "efficiency-1" }} inUse={axe("a")} onClosed={() => {}} />);
+    const card = screen.getByTestId("item-card");
+    expect(glowing(card)).toBe(1);
+    expect(within(card).getByRole("heading", { level: 2 })).toHaveTextContent("Iron Axe, Efficiency 1 ×1");
+    expect(screen.getByTestId("item-does")).toHaveTextContent("37 energy a try, +15% chance, lasts 250 uses");
+    await userEvent.click(within(card).getByRole("tab", { name: "Compare" }));
+    expect(card).toHaveTextContent("Next to your Iron Axe");
+    expect(card).toHaveTextContent("Energy50 → 37 better");
+  });
+
+  it("a plain one's card is as it was, and search finds the rune's name", () => {
+    render(<ItemCard item={{ itemId: "iron-axe", quantity: 2 }} onClosed={() => {}} />);
+    expect(glowing(screen.getByTestId("item-card"))).toBe(0);
+    expect(screen.getByTestId("item-does")).toHaveTextContent("50 energy a try");
+    expect([matches("iron-axe", "effic", "Iron Axe, Efficiency 1"), matches("iron-axe", "effic")]).toEqual([true, false]);
+  });
+
+  it("in the Bag, each one's card acts on its own tool", async () => {
+    const tools = [axe("a"), axe("b", "efficiency-1")];
+    setMyTools(tools);
+    const items = [{ itemId: "iron-axe" as const, quantity: 2 }];
+    const posts: unknown[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.body) posts.push(JSON.parse(String(init.body)));
+      return Response.json({ items, tools });
+    }));
+    const onToast = vi.fn();
+    render(<BagScreen onOffline={() => {}} onToast={onToast} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Iron Axe, Efficiency 1, 1" }));
+    await userEvent.click(within(screen.getByTestId("item-card")).getByRole("button", { name: "Use" }));
+    await waitFor(() => expect(onToast).toHaveBeenCalledWith({ icon: "/icons/item-iron-axe.png", text: "Using your Iron Axe, Efficiency 1" }));
+    expect(posts).toEqual([expect.objectContaining({ itemId: "iron-axe", toolId: "b" })]);
   });
 });

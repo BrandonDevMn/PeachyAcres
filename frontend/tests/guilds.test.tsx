@@ -232,17 +232,18 @@ describe("GUILDUI-3 GUILDUI-4 GUILDUI-5: a guild's page", () => {
     ]);
   });
 
-  it("MAGIC-7: an enchanted one has a row of its own, and goes with its enchantment", async () => {
+  it("MAGIC-7: an enchanted one has a square of its own, and goes with its enchantment", async () => {
     const chestTools = [
       { itemId: "iron-axe", id: "magic", usesLeft: 250, count: 1, inUse: false, rune: "efficiency-1" },
       { itemId: "iron-axe", id: null, usesLeft: 250, count: 2, inUse: false },
     ];
     const three = { ...MEMBER, chest: [{ itemId: "iron-axe", quantity: 3 }], chestTools } as typeof MEMBER;
     const p = show(three, { "POST /me/guilds/chest": () => Response.json({ guild: three, items: [] }) });
-    await userEvent.click(await screen.findByRole("button", { name: "Iron Axe, 3" }));
-    const rows = within(screen.getByRole("list", { name: "Which one" })).getAllByRole("button");
-    expect(rows.map((r) => r.textContent)).toEqual(["250 of 250 uses leftEfficiency 1 · 37 energy a use", "250 of 250 uses left ×2"]);
-    await userEvent.click(rows[0]!);
+    expect(await screen.findByRole("button", { name: "Iron Axe, 2" })).toBeInTheDocument();
+    const magic = screen.getByRole("button", { name: "Iron Axe, Efficiency 1, 1" });
+    expect(magic.querySelector("img")).toHaveClass("enchanted"); // MAGICUI-5
+    await userEvent.click(magic);
+    await userEvent.click(screen.getByRole("button", { name: "Take · 250 of 250 uses left" }));
     await waitFor(() => expect(p.posts.map((x) => x.body)).toEqual([{ guildId: "g1", move: "take", itemId: "iron-axe", quantity: 1, usesLeft: 250, rune: "efficiency-1" }]));
   });
 
