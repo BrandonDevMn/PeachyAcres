@@ -5,7 +5,7 @@ import { useState } from "react";
 import HowMany from "./HowMany";
 import ToolRows, { RuneTag, usesText } from "./ToolRows";
 
-// GUILDUI-7: tools in or out of the guild chest. Those with the same uses left go together, as many as the player says.
+// GUILDUI-7, GUILDUI-9: tools in or out of the guild chest, or on their way to a guildmate. Those with the same uses left go together, as many as the player says.
 
 /** Tools that are the same: their uses left, and their enchantment (MAGIC-7). */
 const keyOf = (t: OwnedTool) => `${t.usesLeft}-${t.rune ?? ""}`;
@@ -22,7 +22,7 @@ function sameUses(tools: readonly OwnedTool[]): OwnedTool[] {
 
 export default function ToolMove({ item, word, tools, busy, onMove }: {
   item: InventoryItem;
-  word: "Put in" | "Take";
+  word: "Put in" | "Take" | "Send";
   tools: readonly OwnedTool[];
   busy: boolean;
   onMove: (n: number, which: OwnedTool) => void;

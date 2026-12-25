@@ -66,7 +66,7 @@ describe("FARM-6, FARM-11: the Watering can", () => {
   });
 
   it("SKILL-10: a better can makes a fruit likelier, one plant at a time and all at once", async () => {
-    for (const [roll, fruit] of [[21, 1], [20, 0]] as const) {
+    for (const [roll, fruit] of [[31, 1], [30, 0]] as const) {
       const app = createApp(() => NOW, picks(roll - 1));
       const { cookie, farmId } = await player(app, { "diamond-watering-can": 1 });
       await env.DB.prepare("update characters set day_count = 12 where farm_id = ?").bind(farmId).run();
@@ -117,7 +117,7 @@ describe("ANIMAL-8, DOG-4, DOG-8: the Milk pail", () => {
     // NOW's month may be blessed; the bonus is read from the same roll with a Wooden pail.
     const lowest = async (pail: string, path: string, body: (r: Awaited<ReturnType<typeof ranch>>) => object, got: (a: Record<string, any>) => boolean) => { // eslint-disable-line @typescript-eslint/no-explicit-any -- as above
       for (let roll = 1; roll <= 100; roll += 1) {
-        if (![1, 11, 36, 46].includes(roll)) continue;
+        if (![1, 21, 31, 36, 46].includes(roll)) continue;
         const app = createApp(() => NOW, picks(roll - 1, 0));
         const r = await ranch(app, { [pail]: 1 });
         if (got(await json(await call(app, "POST", path, r.cookie, body(r))))) return roll;
@@ -126,8 +126,8 @@ describe("ANIMAL-8, DOG-4, DOG-8: the Milk pail", () => {
     };
     const milk = (pail: string) => lowest(pail, "/api/v1/me/cows/milkings", (r) => ({ cowId: r.id }), (a) => a.milked[0].milk);
     const find = (pail: string) => lowest(pail, "/api/v1/me/dogs/adventures", (r) => ({ dogId: r.dog }), (a) => a.adventures[0].found !== null);
-    expect((await milk("milk-pail"))! - (await milk("diamond-milk-pail"))!).toBe(25);
-    expect((await find("milk-pail"))! - (await find("diamond-milk-pail"))!).toBe(25);
+    expect((await milk("milk-pail"))! - (await milk("diamond-milk-pail"))!).toBe(15);
+    expect((await find("milk-pail"))! - (await find("diamond-milk-pail"))!).toBe(15);
   });
 
   it("DOG-8: no pail, no adventure, one dog or all; nothing is taken", async () => {

@@ -43,8 +43,10 @@ export interface Tool {
   elementBlock: number;
 }
 
+/** SKILL-10: with these a better tier adds less, so levels and Luck still count: no stage takes their chance back down. */
+const GENTLER: readonly ToolKind[] = ["fishing-pole", "watering-can", "milk-pail"];
 /** SKILL-10: points each tier above Wooden adds. */
-export const bonusPerTier = (kind: ToolKind): number => (kind === "fishing-pole" ? balance.skills.poleBonusPerTier : balance.skills.toolBonusPerTier);
+export const bonusPerTier = (kind: ToolKind): number => (GENTLER.includes(kind) ? balance.skills.gentlerBonusPerTier : balance.skills.toolBonusPerTier);
 
 const toolOf = (kind: ToolKind, tier: ToolTier): Tool => ({
   itemId: tier === "wooden" ? kind : `${tier}-${kind}`,

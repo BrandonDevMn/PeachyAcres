@@ -73,7 +73,7 @@ export const OWN_PAGES: readonly WikiPage[] = [
   ]),
   own("profile", "You", "Your name, picture and skills", [{ lines: ["Your own level and how many skill levels the next one takes, then each skill's level and XP. [[how:skills]] explains them.", "The pencils change your name and picture: see [[how:farmers]]."] }]),
   own("relationships", "You", "Your hearts with everyone", [{ lines: [`The ten townspeople who post jobs, each with your hearts out of ${B.jobs.maxHearts}. You earn them with [[how:jobs|jobs]].`] }]),
-  own("mailbox", "Your farm", "Letters and medals", [{ lines: ["[[person:bonnie]] writes when you win a [[item:medals|medal]]. Open the letter and tap Take to put the medal in your Bag. The letter goes once you do, and waits until then.", "Nothing tells you a letter has come, so look on a Monday."] }]),
+  own("mailbox", "Your farm", "Letters, medals and gifts", [{ lines: ["Gifts from your [[how:guilds|guildmates]] come here. Open one and tap Take to put it in your Bag. It waits until you do.", "[[person:bonnie]] writes when you win a [[item:medals|medal]]. Open the letter and tap Take to put the medal in your Bag. The letter goes once you do, and waits until then.", "Nothing tells you a letter has come, so look on a Monday, and when a friend says they sent something."] }]),
   own("calendar", "Your farm", "This season's days, and what's coming", [
     {
       lines: [

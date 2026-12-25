@@ -33,7 +33,7 @@ every player gives items toward one shared target, and the top three givers get 
   (ITEM-1). Nobody buys them.
 - **COMM-8** A medal arrives as a letter from Bonnie in the Mailbox (the launcher's Mail tile).
   Opening a letter shows its text and the medal; Take moves the medal to the Bag and the letter
-  disappears. New letters show only in the Mailbox for now: no counts elsewhere.
+  disappears. Gifts from guildmates come here too (GUILD-10). New letters show only in the Mailbox for now: no counts elsewhere.
 
 ## Bonnie's page
 

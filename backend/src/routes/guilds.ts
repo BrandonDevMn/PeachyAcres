@@ -14,7 +14,8 @@ import { balance } from "../shared/balance";
 import { NAME_PROBLEM_TEXT, cleanName, nameProblem } from "../shared/names";
 import { TOOL_KINDS, type OwnedTool, type WornTool, ownedTools, toolInfo, wearOf } from "../shared/tools";
 import { pickIfFirst, toolsAfter, toolsNow } from "./tools";
-import type { GuildAndBagResponse, GuildProfile, GuildView, GuildsResponse } from "../shared/types";
+import { sendGift } from "./gifts";
+import type { GiftSendResponse, GuildAndBagResponse, GuildProfile, GuildView, GuildsResponse } from "../shared/types";
 import { skillXps } from "./skills";
 
 // Guilds, docs/design/guilds.md, at /api/v1/me/guilds. The one place players see and touch each
@@ -121,10 +122,10 @@ export function leaveStatements(DB: D1Database, farmId: string, guildId: string 
 const notEnough = (put: boolean) => (put ? "You don't have that many." : "The chest doesn't have that many.");
 
 /** SKILL-18, in SQL: a stored tool's uses left with its enchantment, before rounding up. */
-const USES = `uses_left / case rune ${RUNES.map((r) => `when '${r}' then ${wearOf(r)}`).join(" ")} else 1.0 end`;
+export const USES = `uses_left / case rune ${RUNES.map((r) => `when '${r}' then ${wearOf(r)}`).join(" ")} else 1.0 end`;
 
 /** Tools on the move: these used ones, by id, and so many new ones, which have no row of their own. */
-interface Which {
+export interface Which {
   ids: string[];
   fresh: number;
   usesLeft: number;
@@ -335,6 +336,27 @@ export function guildRoutes(now: () => number, randomInt: RandomInt) {
     return c.json(answer);
   });
 
+  // GUILD-10: something from the Bag to another member, by mail.
+  routes.post("/gifts", async (c) => {
+    const input = await body(c);
+    const { itemId, quantity: n } = input ?? {};
+    if (!isBagItemId(itemId)) return apiError(c, 400, "bad_request", "No such item");
+    if (typeof n !== "number" || !Number.isInteger(n) || n < 1 || n > maxMove) return apiError(c, 400, "bad_request", "Bad quantity");
+    const guild = await myGuild(c, input!.guildId);
+    if (!guild) return noGuild(c);
+    const farmId = c.get("farmId");
+    const to = await c.env.DB.prepare("select farm_id from guild_members where id = ? and guild_id = ?").bind(String(input!.memberId), guild.id).first<{ farm_id: string }>();
+    if (!to) return apiError(c, 404, "not_found", "No such member");
+    if (to.farm_id === farmId) return apiError(c, 400, "bad_request", "That's you.");
+    const tool = toolInfo(itemId);
+    if (tool?.tier === "wooden") return apiError(c, 409, "no_wooden_tools", "Wooden tools can't be sent.");
+    const which = tool ? whichTools((await toolsNow(c, farmId)).filter((t) => t.itemId === itemId), n, input!) : { ids: [], fresh: n, usesLeft: 1 };
+    if (which === "bad") return apiError(c, 400, "bad_request", "Which tools?");
+    if (!which || !(await sendGift(c, { guildId: guild.id, to: to.farm_id, itemId, n, now: now(), which }))) return apiError(c, 409, "not_enough", notEnough(true));
+    const answer: GiftSendResponse = { items: await backpack(c, farmId), ...(await toolsAfter(c, farmId)) };
+    return c.json(answer, 201);
+  });
+
   // GUILD-8: another member's profile, farm and Bag (the user's choice), read-only.
   routes.get("/profile", async (c) => {
     const guild = await myGuild(c, c.req.query("guild"));
@@ -349,11 +371,12 @@ export function guildRoutes(now: () => number, randomInt: RandomInt) {
         where m.guild_id = ? and m.id = ?`,
     )
       .bind(guild.id, c.req.query("member") ?? "")
-      .first<Omit<GuildProfile, "skills" | "farm" | "items"> & { farmId: string; farmName: string | null; farmIconId: string | null }>();
+      .first<Omit<GuildProfile, "you" | "skills" | "farm" | "items"> & { farmId: string; farmName: string | null; farmIconId: string | null }>();
     if (!row) return apiError(c, 404, "not_found", "No such member");
     const { farmId, farmName, farmIconId, ...rest } = row;
     const xp = await skillXps(c, farmId);
     const answer: GuildProfile = {
+      you: farmId === c.get("farmId"),
       ...rest,
       farm: farmName === null ? null : { name: farmName, iconId: farmIconId! },
       skills: SKILL_IDS.map((s) => skillView(s, xp[s] ?? 0)),

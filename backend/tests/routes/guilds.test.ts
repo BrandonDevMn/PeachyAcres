@@ -1,3 +1,4 @@
+import type { Gift } from "../../src/shared/types";
 import { toolInfo } from "../../src/shared/tools";
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
@@ -213,6 +214,7 @@ describe("GUILD-8: a fellow member's profile", () => {
     const text = await res.text();
     expect(text).not.toContain(p.farmId);
     expect(JSON.parse(text)).toEqual({
+      you: false,
       userName: p.name, iconId: "fox", level: 1, dayCount: 0, plots: 1, barns: 0, cows: 0, coops: 0, chickens: 0, dogs: 0,
       farm: { name: "Goose Farm", iconId: "cottage" },
       skills: expect.arrayContaining([{ skill: "fishing", level: 1, xp: 0, xpToNext: 100, chance: 55 }]),
@@ -400,5 +402,81 @@ describe("GUILD-9: the chest", () => {
     const puts = await Promise.all([1, 2].map(() => move(q!, id, "put", "stone", 2)));
     expect(puts.map((r) => r.status).sort()).toEqual([200, 409]);
     expect([(await bag(q!)).stone, (await chest(id)).stone]).toEqual([1, 2]);
+  });
+});
+
+describe("GUILD-10: gifts by mail", () => {
+  const idOf = async (p: Player, guildId: string, name: string) => (await hall(p, guildId)).members.find((m) => m.userName === name)!.id;
+  const giftsOf = async (p: Player) => (await json(await call(app, "GET", "/api/v1/me/mail", p.cookie))).gifts as Gift[];
+  const take = (p: Player, giftId: unknown) => call(app, "POST", "/api/v1/me/mail/gifts", p.cookie, { giftId });
+  async function pals(items: Record<string, number>) {
+    const from = await player(items);
+    const to = await player();
+    const { id, master } = await guildOf(from, to);
+    const memberId = await idOf(from, id, to.name);
+    return { from, to, id, master, memberId, send: (itemId: string, quantity: number, more = {}) => post(from, "/gifts", { guildId: id, memberId, itemId, quantity, ...more }) };
+  }
+
+  it("leaves the sender's Bag, waits in the other's Mailbox, and Take puts it in their Bag, once", async () => {
+    const { from, to, send } = await pals({ "iron-ingot": 7, trout: 1 });
+    const sent = await send("iron-ingot", 5);
+    expect(sent.status).toBe(201);
+    expect((await json(sent)).items).toEqual(expect.arrayContaining([{ itemId: "iron-ingot", quantity: 2 }]));
+    expect((await send("trout", 1)).status).toBe(201);
+    const waiting = await giftsOf(to);
+    expect(waiting).toEqual([{ id: expect.any(String), from: from.name, itemId: "trout", quantity: 1 }, { id: expect.any(String), from: from.name, itemId: "iron-ingot", quantity: 5 }]);
+    expect(await bag(to)).toEqual({});
+    expect(await giftsOf(from)).toEqual([]);
+    const both = await Promise.all([0, 1].map(() => take(to, waiting[1]!.id)));
+    expect(both.map((r) => r.status).sort()).toEqual([200, 404]);
+    // FISH-10: a gift can be their first of a fish.
+    const fish = await json(await take(to, waiting[0]!.id));
+    expect(fish).toMatchObject({ letters: [], gifts: [], newFish: ["trout"] });
+    expect(await bag(to)).toEqual({ "iron-ingot": 5, trout: 1 });
+    expect(await bag(from)).toEqual({ "iron-ingot": 2 });
+  });
+
+  it("a used, enchanted tool keeps its uses and its rune, out of use on one side and picked on the other", async () => {
+    const { from, to, send } = await pals({ "gold-axe": 2 });
+    await env.DB.prepare("insert into tools (id, farm_id, item_id, uses_left, rune) values ('gift-axe', ?, 'gold-axe', 6.25, 'unbreaking-1')").bind(from.farmId).run();
+    await env.DB.prepare("insert into tool_picks (farm_id, kind, item_id, tool_id) values (?, 'axe', 'gold-axe', 'gift-axe')").bind(from.farmId).run();
+    const sent = await json(await send("gold-axe", 1, { usesLeft: 9, rune: "unbreaking-1" }));
+    expect(sent.tools).toEqual([{ itemId: "gold-axe", id: null, usesLeft: 300, count: 1, inUse: false }]);
+    const [gift] = await giftsOf(to);
+    expect(gift).toEqual({ id: expect.any(String), from: from.name, itemId: "gold-axe", quantity: 1, usesLeft: 9, rune: "unbreaking-1" });
+    expect((await json(await take(to, gift!.id))).tools).toEqual([{ itemId: "gold-axe", id: "gift-axe", usesLeft: 9, count: 1, inUse: true, rune: "unbreaking-1" }]);
+    expect(await env.DB.prepare("select uses_left from tools where id = 'gift-axe'").first()).toEqual({ uses_left: 6.25 });
+    // A new one has no row, and says a new one's uses.
+    expect((await send("gold-axe", 1, { usesLeft: 300, rune: null })).status).toBe(201);
+    expect(await giftsOf(to)).toMatchObject([{ itemId: "gold-axe", usesLeft: 300 }]);
+    expect(await bag(from)).toEqual({});
+  });
+
+  it("two at once never make items; more than there is, Wooden tools, yourself and strangers are refused", async () => {
+    const { from, to, id, send } = await pals({ stone: 5, pickaxe: 1 });
+    const both = await Promise.all([0, 1].map(() => send("stone", 4)));
+    expect(both.map((r) => r.status).sort()).toEqual([201, 409]);
+    const error = async (res: Response | Promise<Response>) => (await json(await res)).error;
+    expect(await error(send("stone", 2))).toEqual({ code: "not_enough", message: "You don't have that many." });
+    expect(await error(send("pickaxe", 1, { usesLeft: 100, rune: null }))).toEqual({ code: "no_wooden_tools", message: "Wooden tools can't be sent." });
+    for (const [item, n] of [["nope", 1], ["stone", 0], ["stone", 1.5]] as const) expect((await error(send(item, n))).code).toBe("bad_request");
+    expect((await error(post(from, "/gifts", { guildId: id, memberId: await idOf(from, id, from.name), itemId: "stone", quantity: 1 }))).code).toBe("bad_request");
+    expect((await error(post(from, "/gifts", { guildId: id, memberId: "nobody", itemId: "stone", quantity: 1 }))).code).toBe("not_found");
+    const stranger = await player({ stone: 1 });
+    expect((await error(post(stranger, "/gifts", { guildId: id, memberId: await idOf(from, id, to.name), itemId: "stone", quantity: 1 }))).code).toBe("not_found");
+    const [gift] = await giftsOf(to);
+    expect((await take(stranger, gift!.id)).status).toBe(404);
+    expect((await take(to, 5)).status).toBe(400);
+    expect([await bag(from), await bag(stranger)]).toEqual([{ stone: 1, pickaxe: 1 }, { stone: 1 }]);
+  });
+
+  it("one already sent still arrives after the sender leaves; deleting an account clears its Mailbox", async () => {
+    const { from, to, id, send } = await pals({ stone: 2 });
+    await send("stone", 1);
+    expect((await post(from, "/leaves", { guildId: id })).status).toBe(200);
+    expect(await giftsOf(to)).toHaveLength(1);
+    expect((await send("stone", 1)).status).toBe(404);
+    expect((await call(app, "DELETE", "/api/v1/me", to.cookie)).status).toBe(204);
+    expect(await env.DB.prepare("select count(*) as n from gifts where farm_id = ?").bind(to.farmId).first()).toEqual({ n: 0 });
   });
 });

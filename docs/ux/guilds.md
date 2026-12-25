@@ -28,6 +28,8 @@ Join the Club (Buddy Upp) → a guild → a member. Each is its own page with Ba
 - **GUILDUI-7** A tool, going in or out, shows a row for each number of uses left, with how many ("350 of 350 uses left ×3"). Enchanted ones are a square of their own (MAGICUI-5). Tapping one
   on its own moves it; tapping several asks how many, as for anything else (INV-10: "Take 3"), with "Different ones" to go back. When
   all have the same uses left it asks how many at once, and with a single one the button says its uses left. Wooden tools aren't offered to put in (GUILD-9).
+- **GUILDUI-9** Another member's page has "Send a gift" under their card: it opens the Bag, without Wooden tools, then asks how many or which one as the
+  chest does (GUILDUI-7), "Send 5". A toast says "Sent Goose 5 Peachies". A refusal is shown in the server's words. Your own page has none.
 
 ## Ideas / not now
 

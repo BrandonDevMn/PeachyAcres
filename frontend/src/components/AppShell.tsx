@@ -4,7 +4,9 @@ import { MONTH_NAMES, spokenDate } from "../calendar";
 import type { GameDate, PlayerStats, Stat } from "@shared/types";
 import FarmMenu from "./FarmMenu";
 import { HeroBanner } from "./Hero";
+import type { Sum } from "../math";
 import LibraryIcon from "./LibraryIcon";
+import MathButton from "./MathButton";
 
 // The game's frame, docs/ux/app-shell.md: a one-row top bar (Back on deep pages, the name), the
 // content, and a footer (energy, health, the launcher button, Peachies and the level, the date). The launcher
@@ -60,6 +62,8 @@ export interface MenuBar {
   back?: { ariaLabel: string; onClick: () => void };
   /** LIBUI-7: the library page that explains this one, for the button on the right of the name. */
   library?: string | null;
+  /** MATH-1: the player's own sums on this page, for the button beside Library. */
+  math?: () => Sum[];
   /** SHELL-4, SHELL-14: the launcher and its button. */
   launcher?: LauncherSection[];
   /** SHELL-4: the tile picture of the page they're on, for the closed launcher's button. */
@@ -228,7 +232,14 @@ export default function AppShell({
     </button>
   );
 
-  const libraryButton = <div className="flex w-20 shrink-0 items-center justify-end">{menu?.library && <LibraryIcon page={menu.library} />}</div>;
+  const helpButtons = (
+    <div className={`flex shrink-0 items-center justify-end gap-1 ${menu?.math ? "" : "w-20"}`}>
+      {menu?.math && <MathButton sums={menu.math} />}
+      {menu?.library && <LibraryIcon page={menu.library} />}
+    </div>
+  );
+  // MATH-1: with two buttons on the right and no Back, the name takes the room on the left, so a long one still fits.
+  const backSpot = (menu?.back || !menu?.math) && <div className="flex w-20 shrink-0 items-center">{backButton}</div>;
 
   const pageHeader = menu && (
     <header data-testid="page-header" className={`relative flex shrink-0 flex-col pb-3 ${hero ? "gap-1" : "gap-3"}`}>
@@ -241,9 +252,9 @@ export default function AppShell({
       )}
       {/* SHELL-2: Back on deep pages, the name in the middle, the Library button; the row scrolls with the page. */}
       <div ref={titleRef} data-testid="top-bar" className="flex min-h-11 items-center gap-1">
-        <div className="flex w-20 shrink-0 items-center">{backButton}</div>
+        {backSpot}
         <h1 className="min-w-0 flex-1 truncate text-center font-rounded text-lg font-bold">{menu.name}</h1>
-        {libraryButton}
+        {helpButtons}
       </div>
       {/* SHELL-16: a page with no scene of its own yet shows its picture on a card. */}
       {!hero && menu.bannerSrc && (
@@ -300,9 +311,9 @@ export default function AppShell({
               inert={!titleGone}
               className={`small-title absolute inset-x-0 z-10 flex min-h-11 items-center gap-1 border-b border-bark/10 bg-cream px-3 py-0.5 ${hero ? "top-[env(safe-area-inset-top)]" : "top-0"} ${titleGone ? "opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
             >
-              <div className="flex w-20 shrink-0 items-center">{backButton}</div>
+              {backSpot}
               <p className="min-w-0 flex-1 truncate text-center font-rounded font-bold">{menu.name}</p>
-              {libraryButton}
+              {helpButtons}
             </div>
           )}
           {/* DS-11: toasts drop in under the status bar, whatever the page has there. */}

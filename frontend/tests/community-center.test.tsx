@@ -1,3 +1,4 @@
+import type { Gift } from "@shared/types";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +9,7 @@ import BagScreen from "../src/components/BagScreen";
 import MailboxScreen from "../src/components/MailboxScreen";
 import { BONNIE, LETTERS, endsText } from "../src/community";
 import { ALL_ICONS, itemIcon } from "../src/icons";
+import { forgetKnown } from "../src/known";
 import { TOWN_BIOS } from "../src/menus";
 import { openPlace, townTiles } from "./helpers/nav";
 
@@ -15,7 +17,10 @@ import { openPlace, townTiles } from "./helpers/nav";
 // ranks and the medals; these fakes answer as it would.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  forgetKnown();
+});
 
 const NOW = Date.UTC(2027, 1, 3, 12); // Wednesday
 const WEEK = { startsAt: Date.UTC(2027, 1, 1), endsAt: Date.UTC(2027, 1, 8), itemId: "oak-wood", goal: 20, total: 11, reached: false, tier: 1, afterMiss: false };
@@ -28,12 +33,14 @@ type Fake = {
   items?: { itemId: string; quantity: number }[];
   letters?: (typeof LETTER)[];
   gift?: "ok" | "409" | "fail";
+  gifts?: Gift[];
   take?: "ok" | "404";
   community?: "fail";
 };
 
 function server(fake: Fake = {}) {
   let letters = fake.letters ?? [];
+  let gifts = fake.gifts;
   const standing = () => ({ week: { ...WEEK, ...fake.week }, leaders: fake.leaders ?? [], you: fake.you ?? { place: null, given: 0 } });
   const fetch = vi.fn(async (url: string, init?: RequestInit) => {
     if (url === "/api/v1/me") return Response.json({ signedIn: true });
@@ -56,7 +63,12 @@ function server(fake: Fake = {}) {
         items: [{ itemId: "oak-wood", quantity: 12 - quantity }],
       });
     }
-    if (url === "/api/v1/me/mail") return Response.json({ letters });
+    if (url === "/api/v1/me/mail") return Response.json({ letters, gifts });
+    if (url === "/api/v1/me/mail/gifts") {
+      gifts = fake.take === "404" ? [] : gifts!.filter((g) => g.id !== JSON.parse(String(init!.body)).giftId);
+      if (fake.take === "404") return new Response(JSON.stringify({ error: { code: "not_found", message: "x" } }), { status: 404 });
+      return Response.json({ letters, gifts, items: [{ itemId: "iron-ingot", quantity: 5 }] });
+    }
     if (url === "/api/v1/me/mail/takes") {
       if (fake.take === "404") {
         letters = [];
@@ -233,6 +245,37 @@ describe("COMM-8 MAILUI-1 MAILUI-2 MAILUI-3 MAILUI-4 MAILUI-5 MAILUI-6: the Mail
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new Error("down"))));
     render(<MailboxScreen onOffline={offline} />);
     await waitFor(() => expect(offline).toHaveBeenCalled());
+  });
+});
+
+describe("MAILUI-7: a guildmate's gift", () => {
+  const GIFTS: Gift[] = [
+    { id: "g1", from: "Goose", itemId: "iron-ingot", quantity: 5 },
+    { id: "g2", from: "Wren", itemId: "gold-axe", quantity: 1, usesLeft: 142, rune: "efficiency-1" },
+  ];
+
+  it("above the letters: who it's from and what's inside; Take puts it in the Bag", async () => {
+    const [toast, items] = [vi.fn(), vi.fn()];
+    server({ letters: [LETTER], gifts: GIFTS });
+    render(<MailboxScreen onOffline={() => {}} onToast={toast} onItems={items} />);
+    const list = await screen.findByRole("list", { name: "Letters" });
+    expect(within(list).getAllByRole("button").map((b) => b.textContent)).toEqual(["From Goose5 Iron Ingot", "From WrenGold Axe, Efficiency 1 · 142 uses left", "From Bonnie FydeGold Community Medal · Tier 2"]);
+    expect(list.querySelectorAll("img.enchanted")).toHaveLength(1);
+    await userEvent.click(within(list).getAllByRole("button")[0]!);
+    const sheet = screen.getByRole("dialog", { name: "From Goose" });
+    expect(within(sheet).getByTestId("letter-text")).toHaveTextContent("A gift for you!");
+    await userEvent.click(within(sheet).getByRole("button", { name: "Take" }));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith({ icon: "/icons/item-iron-ingot.png", text: "+5 Iron Ingot" }));
+    expect(items).toHaveBeenCalledWith([{ itemId: "iron-ingot", quantity: 5 }]);
+    expect(within(screen.getByRole("list", { name: "Letters" })).getAllByRole("button")).toHaveLength(2);
+  });
+
+  it("one already taken elsewhere re-reads the mail", async () => {
+    server({ gifts: [GIFTS[0]!], take: "404" });
+    render(<MailboxScreen onOffline={() => {}} />);
+    await userEvent.click(within(await screen.findByRole("list", { name: "Letters" })).getByRole("button"));
+    await userEvent.click(screen.getByRole("button", { name: "Take" }));
+    expect(await screen.findByText("No letters right now.")).toBeInTheDocument();
   });
 });
 

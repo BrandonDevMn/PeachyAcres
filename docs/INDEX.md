@@ -64,6 +64,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/magic.md](ux/magic.md) | MAGICUI | The Magic Table page: scrolls, enchanting, and how an enchanted tool shows |
 | [ux/aquarium.md](ux/aquarium.md) | AQUAUI | The Aquarium page: Add fish, Remove fish, and the tank they swim in |
 | [ux/bonfire.md](ux/bonfire.md) | FIREUI | The Bonfire page: the fire, how it moves, full screen |
+| [ux/math.md](ux/math.md) | MATH | The Math button: the player's own numbers on each page that rolls, line by line |
 | [ux/library.md](ux/library.md) | LIBUI | Shelf Help's front page, search, lists and pages, and the library icon used all over the game |
 | [ux/calendar.md](ux/calendar.md) | CAL | The Calendar page: this season's days, first fruits, job deadlines, the season change |
 | [ux/solitaire.md](ux/solitaire.md) | SOLI | Solitaire: the card game on the phone, its table, deals that can be won, hints |

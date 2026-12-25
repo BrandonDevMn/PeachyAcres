@@ -2,6 +2,7 @@ import { eq, inArray } from "drizzle-orm";
 import { Hono } from "hono";
 import { deleteCookie, getCookie } from "hono/cookie";
 import { SESSION_COOKIE } from "../auth/rules";
+import { forgetGifts } from "./gifts";
 import { leaveStatements } from "./guilds";
 import { type AuthEnv, hashToken } from "../auth/session";
 import type { FarmerDeletedResponse } from "../shared/types";
@@ -64,7 +65,7 @@ export function accountRoutes(now: () => number) {
     const farmId = c.get("farmId");
     const others = (await farmersOf(c, farmId)).filter((f) => f.id !== farmId);
     // docs/design/guilds.md: out of every guild first, which hands on or closes the ones they led (GUILD-7).
-    await c.env.DB.batch(leaveStatements(c.env.DB, farmId));
+    await c.env.DB.batch([...leaveStatements(c.env.DB, farmId), ...forgetGifts(c.env.DB, farmId)]);
     const next = others[0];
     if (next) {
       // This session and the passkey go to the account's oldest farmer left; the page then asks who's playing.

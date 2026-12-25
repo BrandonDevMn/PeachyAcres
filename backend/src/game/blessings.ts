@@ -1,5 +1,5 @@
 import type { RealMonth, StageSkill } from "../shared/types";
-import { findBonus } from "../shared/chance";
+import { findBonus, ranchingBonus } from "../shared/chance";
 import { successFrom } from "./skills";
 import { balance } from "../shared/balance";
 import { BLESSING_TEXT } from "../shared/blessing-text";
@@ -52,5 +52,4 @@ export const healthMaxFor = (base: number, m: RealMonth): number => (m === 2 ? b
 /** Watered days a seed starts with: 1 if planted in November, else 0. */
 export const plantedWateredDays = (m: RealMonth): number => (m === 11 ? B.novemberWateredDays : 0);
 
-/** TIME-8: December adds its points to the Ranching chance (milk, eggs, dog adventures). */
-export const ranchingBonus = (m: RealMonth): number => (m === 12 ? B.decemberRanchingBonus : 0);
+export { ranchingBonus };

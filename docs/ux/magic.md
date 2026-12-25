@@ -5,11 +5,12 @@ rules: [design/magic.md](../design/magic.md)
 
 - **MAGICUI-1** Magic Table is a tile in the launcher's Your farm section, after Alchemy (SHELL-14), with its own banner. With none, its page says
   "No magic table yet." and leads to Brewce. Spell scrolls come first, as recipes on the Workbench do (CRAFTUI-2 to CRAFTUI-5; "Make · 100 energy"),
-  and the pop-up says what the spell does ("1 to 6 fire damage, 60 energy to cast"). Enchanting is under them.
-- **MAGICUI-2** Each rune is a row, all 27 in one list (the user's choice): its name, the equation (rune + tool + energy = tool, shown with a tool of theirs that can take it), what it
-  does ("25% less energy a use") and "Ready to enchant" or what it needs. It's off without the rune, or a tool to put it on.
-- **MAGICUI-3** A tap asks which tool, each with its uses left, then says that the rune goes when the tool breaks, over "Enchant · 100 energy". With
-  one tool there's no choosing. A toast says it's done.
+  and the pop-up says what the spell does ("1 to 6 fire damage, 60 energy to cast"). The Enchanting card is under them.
+- **MAGICUI-2** Enchanting is one card (the user's idea): a Rune square + an Item square = the result, over "Enchant · 100 energy". Tapping a square opens a picker.
+  Runes are the ones in the Bag, with what each does; with none it says so. "See all 27 in the library" is always there. Items are the tools and armor with no
+  rune, each with its uses left. Either can be picked first, and the other picker then has only what goes with it (MAGIC-3). Tapping a filled square picks again.
+- **MAGICUI-3** With both picked, the result glows (MAGICUI-5) and the card says its name, what changes ("37 energy a use instead of 50") and that the rune goes when
+  it breaks. The button does it in one tap. A toast says it's done and both squares are empty again; a refusal is shown in the server's words and keeps them.
 - **MAGICUI-4** Under an enchanted tool's uses left are its rune's picture and what it does to that tool ("37 energy a use instead of 50", "+20%
   chance instead of +15%", "1,000 uses when new instead of 250"), wherever that very
   tool is listed: "Currently using", the picker, the Bag's Yours tab and the guild chest. Every page counts its own energy.
@@ -20,4 +21,4 @@ rules: [design/magic.md](../design/magic.md)
 
 ## Ideas / not now
 
-- None yet.
+- All 27 runes as a list of rows, with or without them: before the card, and a long way to scroll (the user, 2026-12-25).

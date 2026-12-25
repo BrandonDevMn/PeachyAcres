@@ -46,6 +46,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
       env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'milk-pail', 1)").bind(farmId),
       // docs/design/animals.md: a coop with a chicken.
       env.DB.prepare("update characters set coops = 1 where farm_id = ?").bind(farmId),
+      env.DB.prepare("insert into gifts (id, farm_id, from_name, item_id, quantity, created_at) values (?, ?, 'Pal', 'trout', 3, 0)").bind(`gift-${farmId}`, farmId),
       // docs/design/guilds.md: their own guild. Only its members may see it (GUILD-3).
       env.DB.prepare("insert into guilds (id, name, code, master_farm_id, created_at) values (?, ?, ?, ?, 0)").bind(`guild-${farmId}`, `Guild of ${userName}`, `CODE-${farmId}`, farmId),
       env.DB.prepare("insert into guild_members (id, guild_id, farm_id, joined_at) values (?, ?, ?, 0)").bind(`member-${farmId}`, `guild-${farmId}`, farmId),
@@ -91,7 +92,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   return { cookie, farmId, userName, farmName: farmName.name };
 }
 
-const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "solitaire_games", "solitaire_wins", "hay_runs", "workbenches", "kitchens", "smelters", "creameries", "alchemy_stands", "magic_tables", "aquariums", "aquarium_fish", "bonfires", "fish_catches", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts", "stages", "delves", "mine_bosses", "tools", "tool_picks"] as const;
+const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "gifts", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "solitaire_games", "solitaire_wins", "hay_runs", "workbenches", "kitchens", "smelters", "creameries", "alchemy_stands", "magic_tables", "aquariums", "aquarium_fish", "bonfires", "fish_catches", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts", "stages", "delves", "mine_bosses", "tools", "tool_picks"] as const;
 
 /** Every row of a player's, in every table that has one. */
 async function rowsOf(farmId: string) {
@@ -276,6 +277,8 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/guilds/leaves", a: "full", body: (_a, b) => ({ guildId: `guild-${b.farmId}` }) },
   { method: "POST", path: "/api/v1/me/guilds/removals", a: "full", body: (_a, b) => ({ guildId: `guild-${b.farmId}`, memberId: `member-${b.farmId}` }) },
   { method: "POST", path: "/api/v1/me/guilds/codes", a: "full", body: (_a, b) => ({ guildId: `guild-${b.farmId}` }) },
+  { method: "POST", path: "/api/v1/me/guilds/gifts", a: "full", body: (_a, b) => ({ guildId: `guild-${b.farmId}`, memberId: `member-${b.farmId}`, itemId: "trout", quantity: 1 }) },
+  { method: "POST", path: "/api/v1/me/mail/gifts", a: "full", body: (_a, b) => ({ giftId: `gift-${b.farmId}` }) },
   { method: "POST", path: "/api/v1/me/guilds/chest", a: "full", body: (_a, b) => ({ guildId: `guild-${b.farmId}`, move: "put", itemId: "trout", quantity: 1 }) },
   { method: "POST", path: "/api/v1/me/battle/turns", a: "full", body: () => ({ battleId: "b-battle", turn: 0, requestId: "r1", action: "attack" }) },
 ];

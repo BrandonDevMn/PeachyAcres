@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-25 (after change 186). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-25 (after change 187). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -245,6 +245,9 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 
 ## Waiting on the user
 
+- **From change 187** (migration 0044, a new table): the Math button (MATH), gifts by mail (GUILD-10), the Magic Table's one card (MAGICUI-2), +3% a tier for the Watering
+  can and Milk pail (SKILL-10). Screenshots: Fishing's name with both buttons, Delving's Math pop-up scrolled to its end, the Magic Table card with both squares filled, and
+  a gift in a guildmate's Mailbox. Nothing tells a player a gift came (COMM-8): offer something if they miss them.
 - **From change 186**: plants sprout after 3 waterings, may give a fruit each day they're watered, and die with their season; crops sell for 15,
   Cheese for 55, Coffee gives 100 energy. Screenshots of Plots with sprouts, plants and one with its fruit, the planting pop-up with the days left, and
   the first morning of a season. Ask how farming earns now. Optional art: the Coffee and Thistle field pictures don't match the others.

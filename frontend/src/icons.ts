@@ -98,6 +98,8 @@ export const MENU_ICONS = [
   "lib-monsters",
   "lib-fishe-dex",
   "library",
+  // docs/ux/math.md.
+  "math",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 

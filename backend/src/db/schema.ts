@@ -411,6 +411,24 @@ export const guildChest = sqliteTable(
   (t) => [primaryKey({ columns: [t.guildId, t.itemId] })],
 );
 
+// Gifts between guildmates, docs/design/guilds.md (GUILD-10) and migrations/0044_gifts.sql: waiting in a Mailbox until taken. Used tools
+// have a row each in gift_tools, as in a chest.
+export const gifts = sqliteTable(
+  "gifts",
+  {
+    id: text("id").primaryKey(),
+    /** Whose Mailbox it's in. */
+    farmId: text("farm_id")
+      .notNull()
+      .references(() => farms.id),
+    fromName: text("from_name").notNull(),
+    itemId: text("item_id").notNull(),
+    quantity: integer("quantity").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [index("gifts_farm").on(t.farmId)],
+);
+
 // News Board jobs and hearts, docs/design/news-board.md and migrations/0022_jobs.sql.
 export const jobBoards = sqliteTable("job_boards", {
   farmId: text("farm_id")

@@ -18,6 +18,8 @@ Rule prefix: `MAILUI` · Code: `frontend/src/components/MailboxScreen.tsx` · Ga
 - **MAILUI-5** With no letters, the title and banner remain, followed by “No letters right now.”
 - **MAILUI-6** The banner is decorative. Sender, letter contents, reward and Take action remain
   fully available to assistive technology.
+- **MAILUI-7** Gifts from guildmates (GUILD-10) are in the same list, above Bonnie's letters, newest first: who it's from, its picture and what's inside, a tool's
+  rune and uses left too. Opening one shows "A gift for you!" and Take, which works as in MAILUI-4.
 
 ## Ideas / not now
 

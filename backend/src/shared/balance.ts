@@ -51,8 +51,8 @@ export const balance = {
     toolBonus: 0,
     /** Points it adds on top of that, for each tier above Wooden. */
     toolBonusPerTier: 5,
-    /** The same for a Fishing pole. The user's (2026-12-24). */
-    poleBonusPerTier: 3,
+    /** The same for a Fishing pole (2026-12-24), a Watering can and a Milk pail (2026-12-25). The user's. */
+    gentlerBonusPerTier: 3,
     /**
      * SKILL-16: energy for one use of any tool, by tier: a gathering go, an Attack, an animal milked or gathered from, a
      * dog sent. A Watering can has its own, below. The user's (2026-12-24).

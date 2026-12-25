@@ -17,6 +17,9 @@ const FIND_MONTH: Record<StageSkill, RealMonth> = { fishing: 3, foraging: 4, min
 /** TIME-8: the points a month's blessing adds to a gather's chance. */
 export const findBonus = (gather: StageSkill, m: RealMonth): number => (FIND_MONTH[gather] === m ? balance.blessings.findBonus : 0);
 
+/** TIME-8: December adds its points to the Ranching chance (milk, eggs, dog adventures). */
+export const ranchingBonus = (m: RealMonth): number => (m === 12 ? balance.blessings.decemberRanchingBonus : 0);
+
 /** One thing a hit can bring, at the stage being played. */
 export interface Find {
   itemId: ItemId;

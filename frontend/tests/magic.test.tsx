@@ -17,6 +17,7 @@ import BagScreen from "../src/components/BagScreen";
 import BrewceScreen from "../src/components/BrewceScreen";
 import Inventory from "../src/components/Inventory";
 import ItemCard from "../src/components/ItemCard";
+import { LibraryContext } from "../src/components/LibraryIcon";
 import MagicTableScreen from "../src/components/MagicTableScreen";
 import ToolCard from "../src/components/ToolCard";
 import ToolRows from "../src/components/ToolRows";
@@ -192,7 +193,7 @@ describe("ALCHUI-1, ALCHUI-2: the Alchemy page", () => {
 
 describe("MAGICUI-1, MAGICUI-2, MAGICUI-3: the Magic Table page", () => {
   const axe = (over: Partial<OwnedTool> = {}): OwnedTool => ({ itemId: "iron-axe", id: null, usesLeft: 250, count: 1, inUse: false, ...over });
-  const page = (bag: Bag, { tools = [] as OwnedTool[], energy = 500, enchant = null as unknown, built = true } = {}) => {
+  const page = (bag: Bag, { tools = [] as OwnedTool[], energy = 500, enchant = null as unknown, built = true, openLibrary = (() => {}) as (page: string) => void } = {}) => {
     setMyTools(tools);
     const posts = server({
       "GET /inventory": { items: listOf(bag), tools },
@@ -203,12 +204,34 @@ describe("MAGICUI-1, MAGICUI-2, MAGICUI-3: the Magic Table page", () => {
     const spies = { onOffline: vi.fn(), onToast: vi.fn(), onWalter: vi.fn(), onStats: vi.fn() };
     function Page() {
       const [now, setNow] = useState<never[] | null>(null);
-      return <MagicTableScreen items={now} energy={energy} onItems={(i) => setNow(i as never[])} {...spies} />;
+      return (
+        <LibraryContext.Provider value={openLibrary}>
+          <MagicTableScreen items={now} energy={energy} onItems={(i) => setNow(i as never[])} {...spies} />
+        </LibraryContext.Provider>
+      );
     }
     render(<Page />);
     return { posts, ...spies };
   };
-  const enchanting = async (rune = "Efficiency 1") => within(await screen.findByRole("list", { name: "Enchanting" })).getByRole("button", { name: new RegExp(`^${rune}`) });
+  const enchantButton = () => screen.getByRole("button", { name: "Enchant · 100 energy" });
+  /** Taps the Rune square, checks what it offers, and picks one. */
+  const pickRune = async (which: RegExp, offered: string[]) => {
+    const spot = await screen.findByRole("button", { name: "Pick a rune" });
+    await waitFor(() => expect(spot).toBeEnabled());
+    await userEvent.click(spot);
+    const rows = within(within(screen.getByRole("dialog", { name: "Which rune?" })).getByRole("list", { name: "Your runes" })).getAllByRole("button");
+    expect(rows).toHaveLength(offered.length);
+    offered.forEach((name) => expect(rows.some((r) => r.textContent!.includes(name))).toBe(true));
+    await userEvent.click(rows.find((r) => which.test(r.textContent!))!);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  };
+  const pickItem = async (which: RegExp, title: string | RegExp) => {
+    const spot = await screen.findByRole("button", { name: "Pick an item" });
+    await waitFor(() => expect(spot).toBeEnabled());
+    await userEvent.click(spot);
+    await userEvent.click(within(screen.getByRole("dialog", { name: title })).getAllByRole("button", { name: which })[0]!);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  };
 
   it("with none, leads to Brewce", async () => {
     expect(FARM_BANNERS["magic-table"]).toBe("/farm/magic-table-banner.webp");
@@ -231,50 +254,67 @@ describe("MAGICUI-1, MAGICUI-2, MAGICUI-3: the Magic Table page", () => {
     expect(posts).toEqual([["/magic-table/crafts", { itemId: "firebolt-scroll" }]]);
   });
 
-  it("MAGIC-6: enchanting shows with no rune, off, saying what it needs", async () => {
-    page({ "iron-axe": 1 }, { tools: [axe()] });
-    const row = await enchanting();
-    expect(row).toBeDisabled();
-    expect(row).toHaveTextContent("Efficiency 1");
-    expect(row).toHaveTextContent("25% less energy a use");
-    expect(within(screen.getByRole("list", { name: "Enchanting" })).getAllByRole("button")).toHaveLength(27);
-    expect(await enchanting("Fire 2")).toHaveTextContent("Sword: +2 damage, all of it fire. Armor: blocks 4 more fire damage");
-    expect(await enchanting("Fire 2")).toHaveTextContent("Needs a Fire 2 Rune");
-    expect(await enchanting("Wisdom 3")).toHaveTextContent("4 times the XP");
-    expect(await enchanting("Fortune 1")).toHaveTextContent("+5% on each find's own chance, or rare fish 1.25 times as likely");
-    expect(await enchanting("Luck 2")).toHaveTextContent("+10% chance, or to hit with a Sword");
-    expect(await enchanting("Luck 2")).toHaveTextContent("Needs a Luck 2 Rune");
-    expect(await enchanting("Unbreaking 3")).toHaveTextContent("Lasts 4 times as long");
-    expect(row).toHaveTextContent("Needs an Efficiency 1 Rune");
+  it("MAGICUI-2: with no rune, says so and leads to the library's list; nothing to press yet", async () => {
+    const openLibrary = vi.fn();
+    page({ "iron-axe": 1 }, { tools: [axe()], openLibrary });
+    const rune = await screen.findByRole("button", { name: "Pick a rune" });
+    await waitFor(() => expect(rune).toBeEnabled());
+    expect(enchantButton()).toBeDisabled();
+    expect(screen.getByTestId("result")).toHaveTextContent("?");
+    await userEvent.click(rune);
+    const pick = within(screen.getByRole("dialog", { name: "Which rune?" }));
+    expect(pick.getByText("You have no runes. They can't be found for now.")).toBeInTheDocument();
+    await userEvent.click(pick.getByRole("button", { name: "See all 27 in the library" }));
+    expect(openLibrary).toHaveBeenCalledWith("how:magic");
   });
 
-  it("a rune with no axe to put it on; an enchanted one doesn't count", async () => {
-    page({ "efficiency-1": 1, "iron-axe": 1 }, { tools: [axe({ id: "done", rune: "efficiency-1" })] });
-    const row = await enchanting();
-    expect(row).toHaveTextContent("Needs a tool with no enchantment");
-    expect(row).toBeDisabled();
+  it("MAGICUI-2, MAGIC-3: only the runes they have; then only what one goes on, with no rune yet", async () => {
+    page({ "efficiency-1": 2, "fire-2": 1, "iron-axe": 2, "iron-sword": 1 }, { tools: [axe(), axe({ id: "done", rune: "luck-1" }), axe({ itemId: "iron-sword" })] });
+    await pickRune(/Fire 2/, ["Efficiency 1", "Fire 2"]);
+    expect(screen.getByText(/Now pick an item/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Pick an item" }));
+    const rows = within(screen.getByRole("dialog", { name: "Put Fire 2 on which?" })).getAllByRole("listitem");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toHaveTextContent("Iron Sword");
   });
 
-  it("MAGIC-3, MAGIC-5: which axe, a warning that the rune goes with it, then it's done", async () => {
+  it("MAGICUI-2: the item first; the other square then only has runes that go on it", async () => {
+    page({ "efficiency-1": 1, "fire-2": 1, "iron-axe": 1 }, { tools: [axe()] });
+    await pickItem(/Iron Axe/, "Which item?");
+    expect(screen.getByText("Now pick a rune.")).toBeInTheDocument();
+    await pickRune(/Efficiency 1/, ["Efficiency 1"]);
+    await waitFor(() => expect(enchantButton()).toBeEnabled());
+  });
+
+  it("MAGICUI-2: a rune for nothing they have, and an item with no rune for it", async () => {
+    page({ "fire-2": 1, "iron-axe": 1 }, { tools: [axe()] });
+    await pickRune(/Fire 2/, ["Fire 2"]);
+    await userEvent.click(screen.getByRole("button", { name: "Pick an item" }));
+    expect(screen.getByText("You have nothing Fire 2 can go on. An item holds one rune, for good.")).toBeInTheDocument();
+  });
+
+  it("MAGICUI-3, MAGIC-5, MAGIC-6: what it makes, a warning that the rune goes with it, then it's done and both are empty", async () => {
     const { posts, onToast } = page({ "efficiency-1": 1, "iron-axe": 3 }, { tools: [axe({ id: "old", usesLeft: 40, inUse: true }), axe({ count: 2 })] });
-    const row = await enchanting();
-    await waitFor(() => expect(row).toBeEnabled());
-    expect(row).toHaveTextContent("Ready to enchant");
-    await userEvent.click(row);
-    expect(screen.getByRole("dialog", { name: "Put Efficiency 1 on which?" })).toBeInTheDocument();
-    await userEvent.click(within(screen.getByRole("list", { name: "Which one" })).getAllByRole("button")[0]!);
-    expect(screen.getByRole("dialog", { name: "Put Efficiency 1 on your Iron Axe?" })).toHaveTextContent("37 energy a use instead of 50. The rune stays on it: when it breaks, the rune is gone too");
-    await userEvent.click(screen.getByRole("button", { name: "Enchant · 100 energy" }));
+    await pickRune(/Efficiency 1/, ["Efficiency 1"]);
+    await pickItem(/Iron Axe/, "Put Efficiency 1 on which?");
+    expect(screen.getByTestId("result").querySelector("img.enchanted")).toBeInTheDocument();
+    const card = screen.getByRole("region", { name: "Enchanting" });
+    expect(card).toHaveTextContent("Iron Axe, Efficiency 1");
+    expect(card).toHaveTextContent("37 energy a use instead of 50");
+    expect(card).toHaveTextContent("when it breaks, the rune is gone too");
+    expect(screen.getByRole("button", { name: /^Rune: Efficiency 1.*Pick another$/ })).toBeEnabled();
+    await userEvent.click(enchantButton());
     await waitFor(() => expect(posts).toEqual([["/magic-table/enchantments", { rune: "efficiency-1", itemId: "iron-axe", toolId: "old" }]]));
     await waitFor(() => expect(onToast).toHaveBeenCalledWith({ icon: "/icons/item-efficiency-1.png", text: "Your Iron Axe has Efficiency 1!" }));
+    expect(screen.getByRole("button", { name: "Pick a rune" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pick an item" })).toBeInTheDocument();
   });
 
-  it("with one axe there's nothing to choose; a refusal shows the server's words", async () => {
+  it("MAGICUI-3: a refusal shows the server's words", async () => {
     page({ "efficiency-1": 1, "iron-axe": 1 }, { tools: [axe()], enchant: refuse("You need 1 more Efficiency 1 Rune.") });
-    const row = await enchanting();
-    await waitFor(() => expect(row).toBeEnabled());
-    await userEvent.click(row);
-    await userEvent.click(screen.getByRole("button", { name: "Enchant · 100 energy" }));
+    await pickRune(/Efficiency 1/, ["Efficiency 1"]);
+    await pickItem(/Iron Axe/, /on which/);
+    await userEvent.click(enchantButton());
     expect(await screen.findByText("You need 1 more Efficiency 1 Rune.")).toBeInTheDocument();
   });
 

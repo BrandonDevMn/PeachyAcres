@@ -139,7 +139,7 @@ describe("COMM-2, COMM-4, COMM-5: the week ends: medals by mail, then the next g
     await give(week(0, 4), d.cookie, 6);
 
     const mailA = await json(await call(at(week(1, 0)), "GET", "/api/v1/me/mail", a.cookie));
-    expect(mailA).toEqual({ letters: [{ id: expect.any(String), place: 1, tier: 1, itemId: "gold-medal-1", quantity: 1, weekStart: MONDAY }] });
+    expect(mailA).toMatchObject({ gifts: [], letters: [{ id: expect.any(String), place: 1, tier: 1, itemId: "gold-medal-1", quantity: 1, weekStart: MONDAY }] });
     expect((await json(await call(at(week(1)), "GET", "/api/v1/me/mail", b.cookie))).letters[0]).toMatchObject({ place: 2, itemId: "silver-medal-1" });
     expect((await json(await call(at(week(1)), "GET", "/api/v1/me/mail", c.cookie))).letters[0]).toMatchObject({ place: 3, itemId: "bronze-medal-1" });
     expect((await json(await call(at(week(1)), "GET", "/api/v1/me/mail", d.cookie))).letters).toEqual([]);

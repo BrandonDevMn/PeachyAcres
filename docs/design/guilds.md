@@ -37,6 +37,12 @@ it says otherwise.
   `no_wooden_tools`, "Wooden tools can't go in the chest."); any already there can be taken out. A fish taken out goes in the Fishe-dex (FISH-10). Each move is one write: two at once never make or lose items.
   *Why no Wooden tools:* a free starter could be stored and claimed again without end (TOWN-4). Wooden Armor isn't free but follows the same rule.
   *Why no log and no limits:* the user's choice; the guild master can remove a thief.
+- **GUILD-10** A member can send another member of a guild they share one kind of thing from their Bag, 1 to `balance.guilds.maxMove` at a time, as a letter in
+  their Mailbox (COMM-8). It's free, with no limit, and waits until it's taken, however long that is. It says who it's from and "A gift for you!", the same
+  every time. What can go is as for the chest (GUILD-9): no Wooden tools (409 `no_wooden_tools`), a tool keeps its uses and rune, a fish goes in the
+  Fishe-dex when it's taken. It leaves the Bag in the same write that makes the letter, and Take is one write too. A gift already sent still arrives if either
+  one leaves the guild; deleting an account deletes the gifts waiting for it.
+  *Why one fixed text:* no typed messages means nothing to moderate (the user's choice, 2026-12-25).
 
 ## Ideas / not now
 

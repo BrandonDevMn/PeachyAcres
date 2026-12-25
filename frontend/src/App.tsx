@@ -1,11 +1,14 @@
 import type { RealMonth } from "@shared/types";
 import { type ItemId, itemName } from "@shared/items";
-import { setMyTools } from "./myTools";
+import { ownedTools } from "@shared/tools";
+import { myTools, setMyTools } from "./myTools";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { balance } from "@shared/balance";
 import type { Character, FarmProfile, GameDate, Month, PlotsResponse } from "@shared/types";
+import type { DelvingResponse, EnemyId, SkillId } from "@shared/types";
 import { TOOL_BROKE_EVENT, CHARACTER_LEVEL_EVENT, getAquarium, getAlchemy, getBonfire, getDogs, getMagicTable, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getWorkbench, getKitchen, getSmelters, getCreameries, getBattle, leaveBattle, getDelving, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getFish, getInventory, getSession, prefetchInventory } from "./api";
 import type { AdminPlayer, Battle, BattleEvent, SkillGain, SkillView, StageGain, StageSkill, StageView } from "@shared/types";
+import { type Sum, fightMath, gatherMath, plotsMath, ranchMath } from "./math";
 import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
 import { type FarmCounts, goldOf, totalOf } from "./home";
@@ -532,7 +535,10 @@ function Game() {
         .then((d) => typeof d?.deepest === "number" && remember("delving", d))
         .catch(() => {});
       getMail()
-        .then((m) => Array.isArray(m?.letters) && remember("mail", m.letters))
+        .then((m) => {
+          if (Array.isArray(m?.letters)) remember("mail", m.letters);
+          if (Array.isArray(m?.gifts)) remember("gifts", m.gifts);
+        })
         .catch(() => {});
       getWorkbench()
         .then((w) => (Array.isArray(w?.recipes) ? remember("workbench", w) : cantTell("workbench")))
@@ -761,6 +767,27 @@ function Game() {
   // The boss of the stage being played, or of the fight.
   const mine = stages?.find((s) => s.skill === "mining");
   const bossHere = page === "battle" ? bossOf(battle?.enemy) : mine ? bossAt(stageNumber(playedStage(mine, stagePicks.mining))) : null;
+  // MATH-1: the sums of this page, worked out when the button is tapped. Not before the levels are known.
+  const levelOf = (skill: SkillId) => skills?.find((s) => s.skill === skill)?.level ?? 1;
+  const using = { month: realMonth, tools: myTools() ?? (bag ? ownedTools(bag) : null) };
+  const stageOf = (skill: "mining" | "foraging") => {
+    const furthest = stages?.find((s) => s.skill === skill);
+    return furthest && playedStage(furthest, stagePicks[skill]);
+  };
+  const fight = (enemy: EnemyId | null, name: string | undefined, stage: number) => () => fightMath({ enemy, name, stage, level: levelOf("combat"), tools: using.tools });
+  const deepest = known<DelvingResponse>("delving")?.deepest ?? 1;
+  const SUMS: Partial<Record<Page, () => Sum[]>> = {
+    pond: () => gatherMath({ skill: "fishing", level: levelOf("fishing"), ...using }),
+    tunnel: bossHere ? fight(bossHere.id, bossHere.name, 1) : () => gatherMath({ skill: "mining", level: levelOf("mining"), at: stageOf("mining"), ...using }),
+    woodland: () => gatherMath({ skill: "foraging", level: levelOf("foraging"), at: stageOf("foraging"), ...using }),
+    plots: () => plotsMath({ level: levelOf("farming"), ...using }),
+    barns: () => ranchMath("barns", { level: levelOf("ranching"), ...using }),
+    coops: () => ranchMath("coops", { level: levelOf("ranching"), ...using }),
+    dogs: () => ranchMath("dogs", { level: levelOf("ranching"), ...using }),
+    delving: fight(null, undefined, Math.min(levelPick ?? deepest, deepest)),
+    ...(battle ? { battle: fight(battle.enemy, ENEMY_NAMES[battle.enemy], battle.level ?? 1) } : {}),
+  };
+  const mathHere = skills ? SUMS[page] : undefined;
   const menu: MenuBar | undefined = inMenu
     ? {
         name: config.name,
@@ -774,6 +801,7 @@ function Game() {
         gold,
         back: page === "library-topic" ? { ariaLabel: wikiBack, onClick: closeWiki } : config.parent && back ? { ariaLabel: back, onClick: () => go(config.parent!) } : undefined,
         library: libraryFor(page, bossHere),
+        math: mathHere,
         launcher: sections,
         hereSrc: tileFor(page)?.iconSrc ?? (config.iconSrc || APP_ICON),
         recent: recentPlaces(player.userName),
@@ -1211,7 +1239,7 @@ function Game() {
               onToast={showToast}
             />
           ) : page === "guild-member" && guildPick && memberPick ? (
-            <GuildMemberScreen key={memberPick.id} guildId={guildPick.id} memberId={memberPick.id} onLeft={() => go("guilds")} onOffline={goOffline} />
+            <GuildMemberScreen key={memberPick.id} guildId={guildPick.id} memberId={memberPick.id} bag={bag} onItems={showItems} onToast={showToast} onLeft={() => go("guilds")} onOffline={goOffline} />
           ) : page === "dogs" ? (
             <DogsScreen
               items={bag}

@@ -1,3 +1,5 @@
+import { giftsOf, takeGift } from "./gifts";
+import { toolsAfter } from "./tools";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
@@ -5,7 +7,7 @@ import { FIRST_PLAN, WEEK_MS, awards, goalOf, isGiftQuantity, nextPlan, ranking,
 import { inventoryView } from "../game/inventory";
 import { apiError } from "../http/errors";
 import { medalOf } from "../shared/items";
-import type { CommunityGiftResponse, CommunityResponse, Letter, MailResponse, MailTakeResponse } from "../shared/types";
+import type { CommunityGiftResponse, CommunityResponse, Letter, GiftTakeResponse, MailResponse, MailTakeResponse } from "../shared/types";
 
 // The Community Center and Mailbox, docs/design/community.md. Mounted at
 // /api/v1/me/community and /api/v1/me/mail, behind the session check.
@@ -178,13 +180,16 @@ async function lettersOf(c: Context<AuthEnv>, farmId: string): Promise<Letter[]>
   return results.map((l) => ({ ...l, tier: medalOf(l.itemId)!.tier }));
 }
 
+/** The whole Mailbox: Bonnie's letters, and guildmates' gifts (GUILD-10). */
+const mailOf = async (c: Context<AuthEnv>, farmId: string): Promise<MailResponse> => ({ letters: await lettersOf(c, farmId), gifts: await giftsOf(c, farmId) });
+
 export function mailRoutes(now: () => number) {
   const routes = new Hono<AuthEnv>();
 
   // Reading the mail also settles a finished week, so medals arrive without a visit to Bonnie.
   routes.get("/", async (c) => {
     await thisWeek(c, now());
-    const body: MailResponse = { letters: await lettersOf(c, c.get("farmId")) };
+    const body: MailResponse = await mailOf(c, c.get("farmId"));
     return c.json(body);
   });
 
@@ -209,6 +214,16 @@ export function mailRoutes(now: () => number) {
     ]);
     if (!taken!.meta.changes) return apiError(c, 404, "not_found", "No such letter");
     const body: MailTakeResponse = { letters: await lettersOf(c, farmId), items: await backpack(c, farmId) };
+    return c.json(body);
+  });
+
+  // GUILD-10
+  routes.post("/gifts", async (c) => {
+    const input = (await c.req.json().catch(() => null)) as { giftId?: unknown } | null;
+    const took = await takeGift(c, input?.giftId);
+    if (took instanceof Response) return took;
+    const farmId = c.get("farmId");
+    const body: GiftTakeResponse = { ...(await mailOf(c, farmId)), items: await backpack(c, farmId), ...(await toolsAfter(c, farmId)), ...took };
     return c.json(body);
   });
 

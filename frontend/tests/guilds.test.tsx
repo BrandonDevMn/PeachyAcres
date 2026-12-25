@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { GuildMemberScreen, GuildScreen, GuildsScreen } from "../src/components/GuildScreens";
 import { BUDDY } from "../src/guilds";
+import { setMyTools } from "../src/myTools";
 import { TOWN_BIOS } from "../src/menus";
 import { openPlace } from "./helpers/nav";
 
@@ -297,17 +298,50 @@ describe("GUILDUI-3 GUILDUI-4 GUILDUI-5: a guild's page", () => {
 
 describe("GUILDUI-6: a member's profile", () => {
   const THEM: GuildProfile = {
-    userName: "Goose", iconId: "frog", level: 2, dayCount: 9, plots: 1, barns: 1, cows: 4, coops: 0, chickens: 0, dogs: 1,
+    you: false, userName: "Goose", iconId: "frog", level: 2, dayCount: 9, plots: 1, barns: 1, cows: 4, coops: 0, chickens: 0, dogs: 1,
     farm: { name: "Goose Farm", iconId: "cottage" },
     skills: [{ skill: "fishing", level: 3, xp: 1, xpToNext: 30, chance: 52 }],
     items: [{ itemId: "gold", quantity: 12 }],
   };
-  const show = (answer: () => Response) => {
-    const props = { onLeft: vi.fn(), onOffline: vi.fn() };
-    server({ "GET /me/guilds/profile": answer });
+  const show = (answer: () => Response, bag: InventoryItem[] = [], gift: () => Response = refuse(500, "x", "x")) => {
+    const props = { bag, onLeft: vi.fn(), onItems: vi.fn(), onToast: vi.fn(), onOffline: vi.fn() };
+    const calls = server({ "GET /me/guilds/profile": answer, "POST /me/guilds/gifts": gift });
     render(<GuildMemberScreen guildId="g1" memberId="m2" {...props} />);
-    return props;
+    return { ...props, calls };
   };
+
+  it("GUILDUI-9, GUILD-10: Send a gift, something from the Bag and how many; no Wooden tools", async () => {
+    const after = [{ itemId: "gold", quantity: 7 }];
+    const p = show(() => Response.json(THEM), [{ itemId: "gold", quantity: 12 }, { itemId: "axe", quantity: 1 }], () => Response.json({ items: after }, { status: 201 }));
+    await userEvent.click(await screen.findByRole("button", { name: "Send a gift" }));
+    const pick = within(screen.getByRole("dialog", { name: "A gift for Goose" }));
+    expect(pick.queryByRole("button", { name: /^Wooden Axe/ })).not.toBeInTheDocument();
+    await userEvent.click(pick.getByRole("button", { name: "Peachies, 12" }));
+    const box = screen.getByRole("textbox");
+    await userEvent.clear(box);
+    await userEvent.type(box, "5");
+    await userEvent.click(screen.getByRole("button", { name: "Send 5" }));
+    await waitFor(() => expect(p.onToast).toHaveBeenCalledWith({ icon: "/icons/item-gold.png", text: "Sent Goose 5 Peachies" }));
+    expect(p.onItems).toHaveBeenCalledWith(after);
+    expect(p.calls.at(-1)!.body).toEqual({ guildId: "g1", memberId: "m2", itemId: "gold", quantity: 5 });
+  });
+
+  it("GUILDUI-9: a tool says which one, a refusal shows the server's words, and there's none for yourself", async () => {
+    setMyTools([{ itemId: "iron-axe", id: "a", usesLeft: 40, count: 1, inUse: false, rune: "luck-1" }]);
+    const p = show(() => Response.json(THEM), [{ itemId: "iron-axe", quantity: 1 }], refuse(409, "not_enough", "You don't have that many."));
+    await userEvent.click(await screen.findByRole("button", { name: "Send a gift" }));
+    await userEvent.click(within(screen.getByRole("dialog", { name: "A gift for Goose" })).getByRole("button", { name: /Iron Axe, Luck 1/ }));
+    await userEvent.click(within(screen.getByTestId("item-card")).getByRole("button", { name: /^Send/ }));
+    expect(await screen.findByText("You don't have that many.")).toBeInTheDocument();
+    expect(p.calls.at(-1)!.body).toMatchObject({ itemId: "iron-axe", quantity: 1, usesLeft: 40, rune: "luck-1" });
+    setMyTools(null);
+  });
+
+  it("GUILDUI-9: nothing to send yourself", async () => {
+    show(() => Response.json({ ...THEM, you: true }), [{ itemId: "gold", quantity: 12 }]);
+    expect(await screen.findByText("Goose")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Send a gift" })).not.toBeInTheDocument();
+  });
 
   it("card, farm, skills and Bag, only to look at (INV-8)", async () => {
     show(() => Response.json(THEM));

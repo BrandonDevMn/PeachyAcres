@@ -11,6 +11,7 @@ import { characterIcon, farmIcon, itemIcon, personIcon } from "../icons";
 import { type Thing, isOneOf, nameOf, thingKey } from "../enchanted";
 import { useMyTools } from "../myTools";
 import { SKILL_NAME, skillIcon } from "../skills";
+import GiftSheet from "./GiftSheet";
 import HowMany from "./HowMany";
 import Inventory from "./Inventory";
 import ItemCard from "./ItemCard";
@@ -418,8 +419,8 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
   );
 }
 
-/** GUILDUI-6: a member's profile: card, skills, farm and Bag, read-only. */
-export function GuildMemberScreen({ guildId, memberId, onLeft, onOffline }: { guildId: string; memberId: string; onLeft: () => void; onOffline: () => void }) {
+/** GUILDUI-6: a member's profile: card, skills, farm and Bag, to look at; and a gift for them (GUILDUI-9). */
+export function GuildMemberScreen({ guildId, memberId, bag, onLeft, onItems, onToast, onOffline }: Common & { guildId: string; memberId: string; bag: InventoryItem[] | null; onLeft: () => void }) {
   const [them, setThem] = useState<GuildProfile | null>(null);
   useEffect(() => {
     getGuildProfile(guildId, memberId)
@@ -438,6 +439,7 @@ export function GuildMemberScreen({ guildId, memberId, onLeft, onOffline }: { gu
           <p className="text-bark/80">Level {them.level}</p>
         </div>
       </div>
+      {!them.you && <GiftSheet guildId={guildId} memberId={memberId} name={them.userName} bag={bag} onItems={onItems} onToast={onToast} onOffline={onOffline} />}
       <section aria-labelledby="their-farm" className={card}>
         <h2 id="their-farm" className={`${heading} flex items-center gap-2`}>
           {them.farm && <img src={farmIcon(them.farm.iconId)} alt="" width={40} height={40} className="h-10 w-10 rounded-xl bg-peach-100" />}

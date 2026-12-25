@@ -24,6 +24,8 @@ import type {
   SwingRequest,
   SwingResponse,
   FieldAllAction,
+  GiftSendResponse,
+  GiftTakeResponse,
   FieldAllResponse,
   FieldResponse,
   PlantingResponse,
@@ -725,6 +727,14 @@ export async function getMail(): Promise<MailResponse> {
   return (await res.json()) as MailResponse;
 }
 
+/** GUILD-10: take a gift: the Mailbox and the Bag after, or "gone" if it was already taken. */
+export async function takeGift(giftId: string): Promise<{ kind: "taken"; answer: GiftTakeResponse } | { kind: "gone" }> {
+  const res = await post("/me/mail/gifts", { giftId });
+  if (res.status === 404) return { kind: "gone" };
+  if (!res.ok) throw new Error(`Take failed: ${res.status}`);
+  return { kind: "taken", answer: (await res.json()) as GiftTakeResponse };
+}
+
 /** Take a letter's medal: the letters left and the Bag, or "gone" if it was already taken. */
 export async function takeLetter(letterId: string): Promise<{ kind: "taken"; answer: MailTakeResponse } | { kind: "gone" }> {
   const res = await post("/me/mail/takes", { letterId });
@@ -844,5 +854,8 @@ export const joinGuild = async (code: string) => guildAnswer<GuildView>(await po
 export const leaveGuild = async (guildId: string) => guildAnswer<GuildsResponse>(await post("/me/guilds/leaves", { guildId }), "Leave");
 export const removeMember = async (guildId: string, memberId: string) => guildAnswer<GuildView>(await post("/me/guilds/removals", { guildId, memberId }), "Remove");
 export const newGuildCode = async (guildId: string) => guildAnswer<GuildView>(await post("/me/guilds/codes", { guildId }), "Code");
+/** GUILD-10: by mail to a fellow member; `tool` says which ones, as for the chest. */
+export const sendGift = async (guildId: string, memberId: string, itemId: string, quantity: number, tool?: Pick<import("@shared/tools").OwnedTool, "usesLeft" | "rune">) =>
+  guildAnswer<GiftSendResponse>(await post("/me/guilds/gifts", { guildId, memberId, itemId, quantity, ...(tool ? { usesLeft: tool.usesLeft, rune: tool.rune ?? null } : {}) }), "Gift");
 export const moveChest = async (guildId: string, move: "put" | "take", itemId: string, quantity: number, tool?: Pick<import("@shared/tools").OwnedTool, "usesLeft" | "rune">) =>
   guildAnswer<GuildAndBagResponse>(await post("/me/guilds/chest", { guildId, move, itemId, quantity, ...(tool ? { usesLeft: tool.usesLeft, rune: tool.rune ?? null } : {}) }), "Chest");

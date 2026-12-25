@@ -636,9 +636,44 @@ export interface Letter {
   weekStart: number;
 }
 
+/** GUILD-10: a gift from a guildmate, waiting in the Mailbox. */
+export interface Gift {
+  id: string;
+  /** The sender's name when they sent it. */
+  from: string;
+  itemId: import("./items").BagItemId;
+  quantity: number;
+  /** Tools and armor: what each has left, and its enchantment. */
+  usesLeft?: number;
+  rune?: import("./magic").RuneId;
+}
+
 /** GET /api/v1/me/mail. */
 export interface MailResponse {
   letters: Letter[];
+  /** Apart from the letters: older pages take every letter for a medal (BE-7). */
+  gifts: Gift[];
+}
+
+/** POST /api/v1/me/mail/gifts: take what's in one (it then goes). */
+export interface GiftTakeRequest {
+  giftId: string;
+}
+export interface GiftTakeResponse extends MailResponse, ToolsAfter, NewFish {
+  items: import("./items").InventoryItem[];
+}
+
+/** POST /api/v1/me/guilds/gifts, GUILD-10; tools are named as they are for the chest. */
+export interface GiftSendRequest {
+  guildId: string;
+  memberId: string;
+  itemId: string;
+  quantity: number;
+  usesLeft?: number;
+  rune?: string | null;
+}
+export interface GiftSendResponse extends ToolsAfter {
+  items: import("./items").InventoryItem[];
 }
 
 /** POST /api/v1/me/mail/takes: take a letter's medal (the letter then goes). */
@@ -1121,6 +1156,8 @@ export interface GuildAndBagResponse extends ToolsAfter, NewFish {
 
 /** GET /me/guilds/profile: another member, everything the user chose to share (GUILD-8). */
 export interface GuildProfile {
+  /** Your own: nobody to send a gift to. */
+  you: boolean;
   userName: string;
   iconId: string;
   level: number;

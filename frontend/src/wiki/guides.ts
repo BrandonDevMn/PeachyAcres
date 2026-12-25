@@ -231,6 +231,7 @@ export const GUIDES: readonly WikiPage[] = [
         `Something that happens 1 time in ${SIDES} isn't sure to happen in ${SIDES} tries: you'd see it at least once about ${upTo((1 - (1 - 1 / SIDES) ** SIDES) * SIDES, 0)}% of the time.`,
       ],
     },
+    { title: "Your own numbers", lines: ["The Math button beside Library, wherever you roll, shows your chance right now: your level, your tool and its rune, the month's blessing and the stage, each on a line of its own."] },
     {
       title: "Every roll in the game",
       lines: [
@@ -248,7 +249,7 @@ export const GUIDES: readonly WikiPage[] = [
     },
     {
       title: "The tiers",
-      lines: [`The same for every tool but the Fishing pole, whose bonus is smaller, and the Watering can, which takes ${B.skills.waterEnergy.wooden} to ${B.skills.waterEnergy.necronium} energy a crop and lasts ${B.skills.wateringCanLasts} times as many uses. The bonus goes to the chance that tool helps with. A Fishing pole's is ${B.skills.poleBonusPerTier}% a tier. A Sword's bonus is to hit, and Armor has neither energy nor a bonus.`],
+      lines: [`The same for every tool, but a Fishing pole's, a Watering can's and a Milk pail's bonus is smaller, and a Watering can takes ${B.skills.waterEnergy.wooden} to ${B.skills.waterEnergy.necronium} energy a crop and lasts ${B.skills.wateringCanLasts} times as many uses. The bonus goes to the chance that tool helps with. Those three get ${B.skills.gentlerBonusPerTier}% a tier. A Sword's bonus is to hit, and Armor has neither energy nor a bonus.`],
       table: { head: ["Tier", "Energy", "Bonus", "Uses"], rows: TIERS.map((t) => [tierWord(t.tier), num(t.energyPerGo), `+${t.bonus}%`, num(t.durability)]) },
     },
     {
@@ -436,7 +437,7 @@ export const GUIDES: readonly WikiPage[] = [
         title: "First: does something bite?",
         lines: [
           `A ${D100} against your chance. It's the sum of:`,
-          ...chanceSum("Fishing", "Fishing pole", B.skills.poleBonusPerTier),
+          ...chanceSum("Fishing", "Fishing pole", B.skills.gentlerBonusPerTier),
           `- +${B.blessings.findBonus}% in March, from the [[how:blessings|blessing]]`,
           `It never goes above ${B.skills.maxChance}%. Fishing has no stages, so nothing ever makes it harder.`,
         ],
@@ -474,7 +475,7 @@ export const GUIDES: readonly WikiPage[] = [
         lines: [
           `Your [[place:fishe-dex]] has a place for all ${FISH.length} fish. The first time you have one, it's filled in for good: selling, cooking or giving the fish away changes nothing.`,
           "Each has a number: Core first, then Spring, Summer, Fall and Winter, and from Common to Mythic in each.",
-          "A fish counts however you got it: caught, taken from your [[how:guilds|guild's]] chest, or brought home by a [[how:dogs|dog]].",
+          "A fish counts however you got it: caught, taken from your [[how:guilds|guild's]] chest, sent by a guildmate, or brought home by a [[how:dogs|dog]].",
         ],
       },
     ],
@@ -626,7 +627,7 @@ export const GUIDES: readonly WikiPage[] = [
   ),
   guide("harvest", FARMING, "Fruit", "The roll for each plant, each day", fieldIcon("pumpkin-ripe"), [
     { lines: ["There's no harvesting. Watering a plant that has sprouted, and that you watered yesterday too, rolls for its fruit. If it works it gives 1 fruit, straight into your Bag, and the plant stays."] },
-    { title: "The roll", lines: [`A ${D100} against your Farming chance, the sum of:`, ...chanceSum("Farming", "Watering can"), "- what a [[how:magic|Luck rune]] on the can adds", `It never goes above ${B.skills.maxChance}%.`] },
+    { title: "The roll", lines: [`A ${D100} against your Farming chance, the sum of:`, ...chanceSum("Farming", "Watering can", B.skills.gentlerBonusPerTier), "- what a [[how:magic|Luck rune]] on the can adds", `It never goes above ${B.skills.maxChance}%.`] },
     {
       title: "For example",
       lines: [
@@ -660,7 +661,7 @@ export const GUIDES: readonly WikiPage[] = [
       title: "The roll for milk and eggs",
       lines: [
         `Once a day for each animal, a ${D100} against your Ranching chance, the sum of:`,
-        ...chanceSum("Ranching", "Milk pail"),
+        ...chanceSum("Ranching", "Milk pail", B.skills.gentlerBonusPerTier),
         `- +${B.blessings.decemberRanchingBonus}% in December, from the [[how:blessings|blessing]]`,
         "It gives 1 [[item:milk]] or 1 [[item:egg]]. An animal that wasn't fed never gives anything, but still costs you the energy.",
         `At level 1 with a Wooden pail that's ${START}%.`,
@@ -681,7 +682,7 @@ export const GUIDES: readonly WikiPage[] = [
       title: "The rolls",
       lines: [
         `Once a day each dog can go on an adventure. First a ${D100} against your Ranching chance, the sum of:`,
-        ...chanceSum("Ranching", "Milk pail"),
+        ...chanceSum("Ranching", "Milk pail", B.skills.gentlerBonusPerTier),
         `- +${B.blessings.decemberRanchingBonus}% in December, from the [[how:blessings|blessing]]`,
         "If that works, a d3 picks 1 [[item:oak-wood]], 1 [[item:stone]] or 1 [[item:trout]].",
         "A dog that wasn't fed can still go, but never finds anything.",
@@ -800,7 +801,7 @@ export const GUIDES: readonly WikiPage[] = [
         `Each element belongs to a season: ${ELEMENTS.map((e) => `${e[0]!.toUpperCase()}${e.slice(1)} to ${MONTH_NAMES[B.magic.elements[e]]}`).join(", ")}.`,
         "When the tool breaks, the rune is gone with it.",
         "Runes can't be found for now.",
-        "An enchanted tool can go in a [[how:guilds|guild's chest]], and keeps its enchantment.",
+        "An enchanted tool can go in a [[how:guilds|guild's chest]] or to a guildmate as a gift, and keeps its enchantment.",
       ],
       table: { head: ["Rune", "What it does"], rows: RUNES.map((r) => [`[[item:${r}|${runeName(r)}]]`, runeLine(r)]) },
     },
@@ -1000,6 +1001,7 @@ export const GUIDES: readonly WikiPage[] = [
         "When the last member leaves, the guild closes and what's in its chest is gone.",
       ],
     },
+    { title: "Gifts", lines: ["Tap Send a gift on a guildmate's page to send something from your Bag. It's free, and waits in their [[place:mailbox|Mailbox]] until they take it, however long that is. Anything can be sent but Wooden tools and armor, and tools keep their uses and their rune."] },
     { title: "The guild master", lines: ["Whoever starts it. They can copy the code or make a new one, and remove people, which changes the code too. If they leave, the longest member takes over."] },
   ]),
 
