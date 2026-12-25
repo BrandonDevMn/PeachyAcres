@@ -3,7 +3,6 @@ import { deleteFarmer, logOut } from "../api";
 import { canStayAwake, setAwake, wantsAwake } from "../awake";
 import { menuIcon } from "../icons";
 import { SOURCE_CODE_URL } from "../menus";
-import { useReduceMotion } from "../motion";
 import { rememberFarmer } from "../offline";
 import { restart } from "../pwa/restart";
 import { setOn, useSwitch } from "../switches";
@@ -56,7 +55,7 @@ export default function SettingsScreen({
   const [leaving, setLeaving] = useState(false);
   const able = canStayAwake();
   const [awake, setAwakeShown] = useState(wantsAwake);
-  const motion = useReduceMotion(); // MISC-29, MISC-30
+  const still = useSwitch("calm"); // MISC-29
   const beta = useSwitch("beta"); // MISC-17
   const sounds = useSwitch("sounds"); // MISC-12
   const music = useSwitch("music");
@@ -91,7 +90,7 @@ export default function SettingsScreen({
       {/* ACCOUNT-9: This phone, About, then Account. */}
       <h2 className="font-rounded text-lg font-bold">This phone</h2>
       <SettingSwitch id="awake" name="Keep the screen awake" about={able ? "While the game is open. Uses more battery." : "This phone can't do this."} on={able && awake} disabled={!able} onChange={(on) => { setAwake(on); setAwakeShown(on); }} />
-      <SettingSwitch id="calm" name="Reduce motion" about={motion.phone ? "Your phone has this on." : "Less movement: short fades instead of slides."} on={motion.phone || motion.chosen} disabled={motion.phone} onChange={(on) => setOn("calm", on)} />
+      <SettingSwitch id="calm" name="Reduce motion" about="Less movement: short fades instead of slides." on={still} onChange={(on) => setOn("calm", on)} />
       <SettingSwitch id="sounds" name="Sounds" about="When you fish, mine, forage, swing a sword or roll dice." on={sounds} onChange={(on) => setOn("sounds", on)} />
       <SettingSwitch id="music" name="Music" about="A farm tune in the background." on={music} onChange={(on) => setOn("music", on)} />
       <SettingSwitch id="offline" name="Offline mode" about="Only what works without the internet. Your farm waits." on={offline} onChange={(on) => setOn("offline", on)} />

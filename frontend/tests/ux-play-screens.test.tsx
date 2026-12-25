@@ -13,6 +13,7 @@ import { TUNNEL } from "@shared/tunnels";
 import type { FieldSlot, GameDate } from "@shared/types";
 import { openPlace } from "./helpers/nav";
 import { asksForEnergy } from "./helpers/energy";
+import { setOn } from "../src/switches";
 
 // Covers docs/ux/action-screens.md and docs/ux/farm.md. docs/design/farming.md's own farming rules are in
 // farming.test.tsx; the cast and swing frames in action-animations.test.tsx.
@@ -28,7 +29,7 @@ const stats = (energy: number) => ({ energy: { current: energy, max: 100 }, heal
 type Item = { itemId: string; quantity: number };
 
 function reduceMotion(on: boolean) {
-  vi.stubGlobal("matchMedia", (q: string) => ({ matches: on && q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+  setOn("calm", on);
 }
 
 function activityServer(items: Item[], find: Item | null = { itemId: "trout", quantity: 1 }) {

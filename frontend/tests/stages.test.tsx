@@ -8,6 +8,7 @@ import { foragingAt } from "../src/activities";
 import ActivityScreen from "../src/components/ActivityScreen";
 import { playedStage } from "../src/stages";
 import { openPlace } from "./helpers/nav";
+import { setOn } from "../src/switches";
 
 // Covers docs/design/stages.md STAGE-5 (the app); the counting is the server's.
 
@@ -17,7 +18,7 @@ const STATS = { energy: { current: 100, max: 100 }, health: { current: 10, max: 
 const at = (skill: StageView["skill"], world: number, stage: number, catches: number): StageView => ({ skill, world, stage, catches, needed: 10 });
 
 function server(stages: StageView[] | null, cast?: unknown) {
-  vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+  setOn("calm", true);
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string) => {

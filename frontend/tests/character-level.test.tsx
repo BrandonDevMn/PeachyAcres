@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { AdminScreen } from "../src/components/AdminScreens";
 import { openPlace } from "./helpers/nav";
+import { setOn } from "../src/switches";
 
 // Covers docs/design/player.md (the app): footer, You page card, toast, Admin.
 
@@ -11,7 +12,7 @@ vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () =>
 
 function server({ level = 2 as number | null, progress = { sum: 17, next: 20 } as { sum: number; next: number } | null, levelUp = false } = {}) {
   let swung = false;
-  vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+  setOn("calm", true);
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init?: RequestInit) => {

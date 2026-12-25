@@ -8,6 +8,7 @@ import { POND } from "@shared/ponds";
 import type { ActResult } from "../src/activities";
 import { fishingAt } from "../src/activities";
 import ActivityScreen from "../src/components/ActivityScreen";
+import { setOn } from "../src/switches";
 
 // Covers docs/ux/action-screens.md ACT-15: Auto.
 
@@ -96,7 +97,7 @@ describe("ACT-15: Auto", () => {
   });
 
   it("with Reduce Motion the arrows stay still, and a minute of goes stays under the request limit", async () => {
-    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+    setOn("calm", true);
     const { cast } = pond(5000);
     fireEvent.click(auto());
     await pass(60_000);

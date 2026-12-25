@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { openPlace } from "./helpers/nav";
+import { setOn } from "../src/switches";
 
 // Covers docs/ux/design-system.md DS-20 in the whole game; each page's own buttons are in its own tests.
 
@@ -15,7 +16,7 @@ function game(energy: number, bag: Bag, answers: Record<string, () => Response> 
   let now = energy;
   const posts: string[] = [];
   const items = () => Object.entries({ "fishing-pole": 1, ...bag }).filter(([, n]) => n > 0).map(([itemId, quantity]) => ({ itemId, quantity }));
-  vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+  setOn("calm", true);
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init?: RequestInit) => {

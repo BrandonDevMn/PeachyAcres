@@ -8,6 +8,7 @@ import { BlackjackScreen, SlotsScreen } from "../src/components/CasinoScreens";
 import { LOLA, pick } from "../src/casino";
 import { PAGES, TOWN_BIOS } from "../src/menus";
 import { asksForEnergy } from "./helpers/energy";
+import { setOn } from "../src/switches";
 
 // Covers docs/design/casino.md (the app): Lola in town, her page, Slots
 // and Blackjack in her words.
@@ -28,7 +29,7 @@ const hand = (over: Partial<BlackjackHand> = {}): BlackjackHand => ({
 });
 
 function calm() {
-  vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+  setOn("calm", true);
 }
 
 afterEach(() => {

@@ -6,6 +6,7 @@ import ActivityScreen, { FRAME_MS, MOTION_MS } from "../src/components/ActivityS
 import { ALL_ICONS, PRELOAD_IMAGES } from "../src/icons";
 import { POND } from "@shared/ponds";
 import { TUNNEL } from "@shared/tunnels";
+import { setOn } from "../src/switches";
 
 // Covers docs/ux/design-system.md. AC-4 (the importer) was checked by a
 // round trip of today's art on 2026-12-18 (the user's call).
@@ -27,7 +28,7 @@ function server(path: string, find: unknown) {
 }
 
 function reduceMotion(on: boolean) {
-  vi.stubGlobal("matchMedia", (q: string) => ({ matches: on && q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+  setOn("calm", on);
 }
 
 describe("DS-9: the frames play in order, 250 ms each, then the result", () => {

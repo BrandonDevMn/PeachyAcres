@@ -1,31 +1,20 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { act, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SettingsScreen from "../src/components/SettingsScreen";
 import { calm, startMotion } from "../src/motion";
 import { isOn, setOn } from "../src/switches";
 
-// Covers docs/ux/misc.md MISC-29 and MISC-30, and DS-12.
+// Covers docs/ux/misc.md MISC-29, and DS-12.
 
+// A phone that says yes to reduced motion when `phone` is on.
 let phone = false;
-let listeners = new Set<(e: { matches: boolean }) => void>();
-const phoneSays = (on: boolean) => {
-  phone = on;
-  act(() => listeners.forEach((tell) => tell({ matches: on })));
-};
 beforeEach(() => {
   window.localStorage.clear();
   phone = false;
-  listeners = new Set();
-  vi.stubGlobal("matchMedia", (q: string) => ({
-    get matches() {
-      return phone && q.includes("reduce");
-    },
-    addEventListener: (_: string, tell: (e: { matches: boolean }) => void) => listeners.add(tell),
-    removeEventListener: (_: string, tell: (e: { matches: boolean }) => void) => listeners.delete(tell),
-  }));
+  vi.stubGlobal("matchMedia", (q: string) => ({ matches: phone && q.includes("reduce"), addEventListener: () => {}, removeEventListener: () => {} }));
 });
 let stop = () => {};
 afterEach(() => stop());
@@ -60,27 +49,18 @@ describe("MISC-29: the switch", () => {
   });
 });
 
-describe("MISC-30: the phone's own setting", () => {
-  it.each([false, true])("on: the switch is on and can't be tapped; off again: back to what was chosen (%s)", async (chosen) => {
+describe("MISC-29: the phone's own setting is ignored", () => {
+  it.each([false, true])("the switch alone counts, and can always be tapped (%s)", async (chosen) => {
+    phone = true;
     setOn("calm", chosen);
     stop = startMotion();
     settings();
-    phoneSays(true);
-    expect(toggle()).toBeChecked();
-    expect(toggle()).toBeDisabled();
-    expect(toggle()).toHaveAccessibleDescription("Your phone has this on.");
-    await userEvent.click(toggle());
-    expect([calm(), still(), isOn("calm")]).toEqual([true, true, chosen]);
-    phoneSays(false);
     expect(toggle()).toBeEnabled();
     expect(toggle().getAttribute("aria-checked")).toBe(String(chosen));
+    expect(toggle()).toHaveAccessibleDescription("Less movement: short fades instead of slides.");
     expect([calm(), still()]).toEqual([chosen, chosen]);
-  });
-
-  it("works where the browser has no media queries", () => {
-    vi.stubGlobal("matchMedia", undefined);
-    stop = startMotion();
-    expect(calm()).toBe(false);
+    await userEvent.click(toggle());
+    expect([calm(), still(), isOn("calm")]).toEqual([!chosen, !chosen, !chosen]);
   });
 });
 
@@ -90,7 +70,7 @@ describe("DS-12: one answer for the whole game", () => {
     expect(css).toContain("html.calm {");
     expect(css).not.toContain("prefers-reduced-motion");
     for (const [path, code] of Object.entries(import.meta.glob("../src/**/*.{ts,tsx}", { query: "?raw", import: "default", eager: true }))) {
-      if (!path.endsWith("/motion.ts")) expect(code, path).not.toContain("prefers-reduced-motion");
+      expect(code, path).not.toContain("prefers-reduced-motion");
     }
     expect(readFileSync(join(__dirname, "../src/main.tsx"), "utf8")).toMatch(/startMotion\(\);[\s\S]*createRoot\(/);
   });

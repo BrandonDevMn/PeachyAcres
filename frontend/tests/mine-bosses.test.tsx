@@ -17,6 +17,7 @@ import { pageFor, wordsOf } from "../src/library";
 import { setMyTools } from "../src/myTools";
 import { asksForEnergy } from "./helpers/energy";
 import { openPlace } from "./helpers/nav";
+import { setOn } from "../src/switches";
 
 // Covers docs/design/mine-bosses.md in the browser: ACT-16, and the battle screen's part.
 
@@ -25,7 +26,7 @@ vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () =>
 beforeEach(() => {
   forgetKnown();
   setMyTools(null);
-  vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+  setOn("calm", true);
 });
 afterEach(() => vi.unstubAllGlobals());
 

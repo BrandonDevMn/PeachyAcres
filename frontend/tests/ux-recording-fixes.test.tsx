@@ -12,6 +12,7 @@ import { POND } from "@shared/ponds";
 import type { FieldSlot } from "@shared/types";
 import { openPlace, openTab } from "./helpers/nav";
 import { asksForEnergy } from "./helpers/energy";
+import { setOn } from "../src/switches";
 
 // Covers docs/ux/design-system.md.
 
@@ -46,7 +47,7 @@ function gameServer({ energy = 100, slots = [thirsty, ...[2, 3, 4, 5, 6, 7, 8, 9
 
 describe("DS-11: toasts at the top", () => {
   it("sit under the status bar, over a pop-up and its dimmed page", async () => {
-    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+    setOn("calm", true);
     gameServer();
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
@@ -162,7 +163,7 @@ describe("ONBOARD-2: one title on the welcome", () => {
 
 describe("ACT-4: the message stays put", () => {
   it("the last one stays, dimmed, while the next go is under way, so nothing under it moves", async () => {
-    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+    setOn("calm", true);
     gameServer();
     render(<ActivityScreen activity={fishingAt(POND)} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
     const cast = () => screen.getByRole("button", { name: /Cast your line|Casting/ });

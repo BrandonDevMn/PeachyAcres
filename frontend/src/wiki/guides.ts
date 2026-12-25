@@ -391,7 +391,7 @@ export const GUIDES: readonly WikiPage[] = [
         head: ["Switch", "What it does", "To start"],
         rows: [
           ["Keep the screen awake", "Your phone doesn't dim or lock while the game is open. It uses more battery.", "On"],
-          ["Reduce motion", "Short fades instead of slides, and quicker goes and nights. If your phone's own Reduce Motion is on, this is too.", "Off"],
+          ["Reduce motion", "Short fades instead of slides, and quicker goes and nights.", "Off"],
           ["Sounds", "When you fish, mine, forage, swing a Sword or roll dice.", "Off"],
           ["Music", "A farm tune in the background.", "Off"],
           ["Beta features", "Shows things that aren't finished yet.", "Off"],

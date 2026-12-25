@@ -10,6 +10,7 @@ import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { openPlace } from "./helpers/nav";
 import { asksForEnergy } from "./helpers/energy";
+import { setOn } from "../src/switches";
 
 // Covers docs/design/gathering.md (browser side). AC-2 to AC-6 are in
 // backend/tests.
@@ -56,7 +57,7 @@ function fakeServer(start: Partial<Server> = {}): Server {
 }
 
 function reduceMotion(on: boolean) {
-  vi.stubGlobal("matchMedia", (q: string) => ({ matches: on && q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+  setOn("calm", on);
 }
 
 const bar = () => screen.getByRole("banner");

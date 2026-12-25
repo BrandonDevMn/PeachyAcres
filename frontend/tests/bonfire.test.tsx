@@ -8,6 +8,7 @@ import BonfireScreen from "../src/components/BonfireScreen";
 import { BONFIRE_PICTURES, FARM_BANNERS, PRELOAD_IMAGES } from "../src/icons";
 import { forgetKnown } from "../src/known";
 import { PAGES } from "../src/menus";
+import { setOn } from "../src/switches";
 
 // Covers docs/ux/bonfire.md, and docs/design/bonfire.md as the page shows it.
 
@@ -86,7 +87,7 @@ describe("FIREUI-4: full screen", () => {
 
 describe("FIREUI-5: Reduce Motion", () => {
   it("one flame, standing still, and no sparks", async () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
+    setOn("calm", true);
     setup();
     const box = await fire();
     await act(async () => {});

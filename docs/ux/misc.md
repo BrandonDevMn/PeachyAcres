@@ -78,10 +78,11 @@ Code: `frontend/src/awake.ts`
 Code: `frontend/src/motion.ts`, `src/switches.ts`, `html.calm` in `index.css`
 
 - **MISC-29** Settings has a switch, "Reduce motion": "Less movement: short fades instead of slides." It's off until switched on, works at
-  once, and is kept on the phone for every farmer on it.
+  once, is kept on the phone for every farmer on it, and is the only thing that counts: the phone's own setting is ignored.
+  *Why:* the user's choice (2026-12-24).
   *Note:* it also shortens goes and the night (DS-12), so anyone can use it to go faster: the user's choice (2026-12-24).
-- **MISC-30** While the phone's own Reduce Motion is on, the switch is on, grayed out and can't be tapped, with "Your phone has this on." It
-  follows the phone at once. When the phone's is off again, the switch goes back to what the player chose.
+
+(MISC-30 is retired: the switch followed the phone's own setting.)
 
 ## Sounds and music
 

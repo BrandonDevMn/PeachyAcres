@@ -220,6 +220,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Change 167 shipped, after 172: the Fishe-dex (FISH-10, FISH-11, DEX), under You. Any fish ever had fills it, and the first of one opens a pop-up and stops Auto. Migration 0039
   only adds rows: the fish already in Bags and aquariums. Claude's picks, for the user to check: the chips (DEX-4), the arrows in an entry (DEX-5), and no pop-up for an
   admin's gift (DEX-7).
+- Change 174 shipped: Reduce motion is only the game's switch; the phone's own setting is ignored (MISC-29; MISC-30 retired), the user's choice. A player who relied on
+  the phone's setting sees everything move until they switch ours on. No API or migration change.
 - The user asked about storage (2026-12-24): iOS 17 and later gives a Home Screen app about 60% of the disk; everything in `public/` is 15 MB.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
@@ -239,7 +241,7 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - **From change 160**, on the iPhone 16e: screenshots of Solitaire some moves in and of a catch face down. On the phone only: dragging the wider cards feels good
   (SOLI-16), a deck tap right after a quick flick of a card counts, and the catch turns over smoothly (FISHUI-8).
 - **From change 158**: a screenshot of a Solitaire win with a connection, and one in Offline mode.
-- **From change 157**: screenshots of Settings with the iPhone's Reduce Motion on and off (iOS Settings, Accessibility, Motion).
+- **From change 174**: with the iPhone's Reduce Motion on, the switch in Settings can be tapped, and pages slide while it's off.
 - **From change 156**: screenshots of the Life Counter, and of both tables. On the phone only (MISC-28): two players tapping at once both count, a quick
   double tap doesn't zoom, and nothing sits under the clock.
 - **From changes 154 and 155**: screenshots of a Solitaire game some moves in, and of the offline page. On the phone only: dragging cards still

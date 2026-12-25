@@ -14,6 +14,7 @@ import { HeroBanner } from "../src/components/Hero";
 import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { MARGIN, type Swimmer, drawn, resting, startSwimming, swim, waterIn } from "../src/swim";
+import { setOn } from "../src/switches";
 
 // Covers docs/ux/aquarium.md, and docs/design/aquarium.md as the page shows it.
 
@@ -296,7 +297,7 @@ describe("SHELL-21: the page curves up over its picture", () => {
 
 describe("AQUAUI-6: Reduce Motion", () => {
   it("the fish stay still, spread around the tank", async () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
+    setOn("calm", true);
     const loop = vi.fn();
     vi.stubGlobal("requestAnimationFrame", loop);
     setup({ fish: fishOf("trout", "bloom-bass", "trout", "trout") });

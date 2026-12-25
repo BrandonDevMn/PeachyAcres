@@ -90,8 +90,8 @@ pieces below; screen docs name them instead of restyling them.
 
 ## Accessibility
 
-- **DS-12** With Reduce Motion on, the phone's or the game's switch (MISC-29), slides, drops, pulses and frames become short fades or
-  nothing; nothing depends on motion. Code asks `calm()` (`src/motion.ts`), never the phone directly.
+- **DS-12** With the game's Reduce motion switch on (MISC-29), slides, drops, pulses and frames become short fades or
+  nothing; nothing depends on motion. Code asks `calm()` (`src/motion.ts`), never the phone.
 - **DS-17** Every button, link and field shows a 3-point terracotta outline when reached by
   keyboard or switch control (`:focus-visible`), not when tapped.
 - **DS-18** States are never told by colour alone: badges, icons or words carry them too.

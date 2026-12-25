@@ -9,6 +9,7 @@ import { FARM_BANNERS } from "../src/icons";
 import { forgetKnown } from "../src/known";
 import { asksForEnergy } from "./helpers/energy";
 import { openPlace } from "./helpers/nav";
+import { setOn } from "../src/switches";
 
 // Covers docs/ux/workbench.md, and docs/design/crafting.md as the page shows it.
 
@@ -19,7 +20,7 @@ afterEach(() => vi.unstubAllGlobals());
 const recipes = Object.entries(balance.crafting.recipes).map(([itemId, needs]) => ({ itemId, needs, energy: 10 }));
 type Bag = Record<string, number>;
 const listOf = (bag: Bag) => Object.entries(bag).filter(([, n]) => n > 0).map(([itemId, quantity]) => ({ itemId, quantity })) as never[];
-const calm = (yes: boolean) => vi.stubGlobal("matchMedia", (q: string) => ({ matches: yes && q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+const calm = (yes: boolean) => setOn("calm", yes);
 
 function setup(bag: Bag, { built = true, energy = 100, craft = "ok" as "ok" | "409" | "fail" } = {}) {
   let left = energy;

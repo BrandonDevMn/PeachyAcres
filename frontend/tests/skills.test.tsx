@@ -6,6 +6,7 @@ import App from "../src/App";
 import { SKILL_EVENT, apiFetch, getSkills } from "../src/api";
 import { SKILL_NAME, skillIcon } from "../src/skills";
 import { openPlace } from "./helpers/nav";
+import { setOn } from "../src/switches";
 
 // Covers docs/design/skills.md (the app): the You page, the action screens, the toast.
 
@@ -15,7 +16,7 @@ const IDS = ["fishing", "mining", "foraging", "farming", "ranching", "combat"] a
 const level1 = (skill: (typeof IDS)[number]): SkillView => ({ skill, level: 1, xp: 0, xpToNext: 10, chance: 60 });
 
 function server({ skills = IDS.map(level1) as SkillView[] | null, swing = null as SkillGain | null } = {}) {
-  vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+  setOn("calm", true);
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init?: RequestInit) => {

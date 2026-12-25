@@ -12,6 +12,7 @@ import { WALTER_WALL } from "../src/carpenter";
 import { TOWN_BIOS, woodlandMenu } from "../src/menus";
 import { WOODLANDS, WOODLAND } from "@shared/woodlands";
 import { openPlace, townTiles } from "./helpers/nav";
+import { setOn } from "../src/switches";
 
 // Covers docs/design/gathering.md and docs/design/town.md (Walter), and
 // AC-6 (browser side). The rules and routes are tested on the server.
@@ -72,7 +73,7 @@ describe("SHELL-14, GATHER-1: the launcher and the woods", () => {
 
 describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
   it("foraging in the game: the scene and the find", async () => {
-    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+    setOn("calm", true);
     const forages = game();
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
@@ -103,7 +104,7 @@ describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
   });
 
   it("a refusal from the server shows its message", async () => {
-    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+    setOn("calm", true);
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
@@ -120,7 +121,7 @@ describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
   });
 
   it("a failed forage goes offline", async () => {
-    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+    setOn("calm", true);
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {

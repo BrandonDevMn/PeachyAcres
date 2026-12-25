@@ -640,7 +640,7 @@ describe("SOLI-14: every card face up is a win", () => {
   });
 
   it.each([false, true])("on screen it finishes by itself, with no taps (Reduce Motion %s)", async (calm) => {
-    vi.stubGlobal("matchMedia", (q: string) => ({ matches: calm && q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+    setOn("calm", calm);
     server({ [WIN]: pays });
     saveGame("Wren", untilAllUp(easyGame()));
     render(<SolitaireScreen farmer="Wren" onItems={onItems} />);

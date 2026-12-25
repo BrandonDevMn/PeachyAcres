@@ -10,6 +10,7 @@ import { dateFromDayCount } from "../src/calendar";
 import { setMyTools } from "../src/myTools";
 import type { Battle } from "@shared/types";
 import { openPlace } from "./helpers/nav";
+import { setOn } from "../src/switches";
 
 // Covers docs/design/combat.md (browser side), and the app's part of AC-6 (resume and
 // blocked sleep). The rules, dice and safety are tested on the server.
@@ -28,7 +29,7 @@ const SASQUATCH: Battle = { id: "b1", enemy: "sasquatch", placeId: "acornwhistle
 const PLAYER = { userName: "SunnyPeach42", iconId: "fox", stats: stats(10) };
 
 function reduceMotion(on: boolean) {
-  vi.stubGlobal("matchMedia", (q: string) => ({ matches: on && q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+  setOn("calm", on);
 }
 
 type TurnBody = { battleId: string; turn: number; requestId: string; action: string };

@@ -8,6 +8,7 @@ import { ALL_ICONS } from "../src/icons";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { openPlace } from "./helpers/nav";
+import { setOn } from "../src/switches";
 
 // Covers docs/design/time.md (browser side). AC-3 and AC-4 are in
 // backend/tests/routes/sleep.test.ts.
@@ -45,7 +46,7 @@ function fakeServer(start: Partial<Server> = {}): Server {
 }
 
 function reduceMotion(on: boolean) {
-  vi.stubGlobal("matchMedia", (q: string) => ({ matches: on && q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+  setOn("calm", on);
 }
 
 const bar = () => screen.getByRole("banner");

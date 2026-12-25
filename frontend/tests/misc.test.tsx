@@ -14,6 +14,7 @@ import { playSound } from "../src/sound";
 import { handleRequest } from "../src/sw/logic";
 import { makeCaches } from "./helpers/fakeCaches";
 import { openPlace } from "./helpers/nav";
+import { setOn } from "../src/switches";
 
 // Covers docs/ux/misc.md: Dice and the Life Counter.
 
@@ -133,7 +134,7 @@ describe("MISC-2: Dice", () => {
   });
 
   it("MISC-19: with Reduce Motion the number shows at once", () => {
-    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") }));
+    setOn("calm", true);
     randoms(4);
     render(<DiceScreen />);
     fireEvent.click(die(6));

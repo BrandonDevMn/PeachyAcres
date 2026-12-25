@@ -11,6 +11,7 @@ import { ITEMS } from "@shared/items";
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { openPlace } from "./helpers/nav";
+import { setOn } from "../src/switches";
 
 // Covers docs/design/gathering.md and
 // 021-seasonal-ponds.md AC-1 and AC-7 to AC-9 (browser side). The rest is in backend/tests.
@@ -92,7 +93,7 @@ async function atPond() {
 }
 
 function reduceMotion(on: boolean) {
-  vi.stubGlobal("matchMedia", (q: string) => ({ matches: on && q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+  setOn("calm", on);
 }
 
 describe("SHELL-14, GATHER-1: the Go fishing tile", () => {

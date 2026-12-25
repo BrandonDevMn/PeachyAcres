@@ -15,6 +15,7 @@ import { forgetKnown, known, remember } from "../src/known";
 import { lineFor } from "../src/wiki/lines";
 import { fakePlayerServer } from "./helpers/fakePlayer";
 import { openPlace } from "./helpers/nav";
+import { setOn } from "../src/switches";
 
 // Covers docs/ux/fishe-dex.md (DEX) and docs/ux/fishing.md FISHUI-4: the Fishe-dex.
 
@@ -257,7 +258,7 @@ describe("DEX-6, FISHUI-4: at the pond", () => {
   });
 
   it("with Reduce Motion it comes sooner", async () => {
-    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+    setOn("calm", true);
     pond(true);
     await pass(50);
     fireEvent.click(screen.getByRole("button", { name: /Cast your line/ }));

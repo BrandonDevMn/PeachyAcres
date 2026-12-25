@@ -11,6 +11,7 @@ import { miningAt } from "../src/activities";
 import ActivityScreen from "../src/components/ActivityScreen";
 import Toasts from "../src/components/Toasts";
 import { buyerOf } from "../src/itemInfo";
+import { setOn } from "../src/switches";
 
 // Covers docs/ux/action-screens.md ACT-2 and ACT-4, and docs/design/items.md ITEM-6.
 
@@ -18,7 +19,7 @@ const STATS = { energy: { current: 100, max: 100 }, health: { current: 10, max: 
 const at = (world: number, stage: number): StageView => ({ skill: "mining", world, stage, catches: 5, needed: 10 });
 
 function mine({ level = 5, stage = at(1, 3), month = 12 as RealMonth, tool = "diamond-pickaxe", finds = [{ itemId: "stone", quantity: 1 }] as { itemId: string; quantity: number }[] } = {}) {
-  vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+  setOn("calm", true);
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string) => {

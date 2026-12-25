@@ -10,6 +10,7 @@ import { DOGS_SAY, fill } from "../src/dogs";
 import { fakeKennels } from "./helpers/fakeKennels";
 import { openPlace } from "./helpers/nav";
 import { asksForEnergy } from "./helpers/energy";
+import { setOn } from "../src/switches";
 
 // Covers docs/design/dogs.md (the app); AC-3's rules are the server's.
 
@@ -130,7 +131,7 @@ describe("DOG-2: Daisy sells Cavaliers", () => {
 
 describe("DOG-6, SHELL-14: Kennels", () => {
   it("the Kennels tile has the kennel picture and opens the page", async () => {
-    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+    setOn("calm", true);
     server({
       "GET /api/v1/me": () => Response.json({ signedIn: true }),
       "GET /api/v1/me/character": () => Response.json({ character: { userName: "Wren", iconId: "fox", stats: STATS, date: { dayCount: 0, year: 1, month: "sprong", day: 1 } } }),
