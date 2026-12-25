@@ -1,3 +1,4 @@
+import { hadStatement } from "./fish";
 import { nameFor } from "../shared/items";
 import { peachies } from "../shared/money";
 import { ranchingBonus, realMonthOf } from "../game/blessings";
@@ -297,7 +298,10 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
           : []),
       ];
     });
-    if (statements.length) await c.env.DB.batch([...statements, ...breakIfSpent(c, farmId, pail)]);
+    // FISH-10: a dog's Trout can be their first.
+    const had = rolls.some((r) => r.found === "trout") ? [hadStatement(c.env.DB, farmId, "trout")] : [];
+    const saved = statements.length ? await c.env.DB.batch([...statements, ...breakIfSpent(c, farmId, pail), ...had]) : [];
+    const newFish = had.length && saved.at(-1)?.meta.changes ? { newFish: ["trout" as const] } : {};
     const marked = new Set(
       (await c.env.DB.prepare("select id from dogs where farm_id = ? and adventure_mark = ?").bind(farmId, mark).all<{ id: string }>()).results.map((r) => r.id),
     );
@@ -310,6 +314,7 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
       stats: toStats(statColumns(after.character), c.get("realMonth")),
       items: await backpack(c, farmId),
       adventures,
+      ...newFish,
       ...progress,
       ...(await toolsAfter(c, farmId, pail)),
     });

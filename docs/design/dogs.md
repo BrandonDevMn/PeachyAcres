@@ -39,6 +39,7 @@ once a day each dog can go on an adventure and, if it was fed, may bring somethi
   those troughs (like ANIMAL-7). Only a fed dog can find something. An unfed one can still go: it costs the
   energy, earns the XP and never finds anything, the same as an unfed cow (the user's choice). A dog
   bought today can find something tomorrow if its kennel's trough is full tonight.
+- **DOG-11** A Trout a dog brings back goes in the Fishe-dex (FISH-10).
 - **DOG-6** The Kennels page has a card for each kennel: its dogs and open spots, each dog's name, whether
   it's fed and whether it has been out today, and the kennel's one trough; Send all and Fill all at the
   top; tap a dog to send or rename it. The result shows one of the user's found or empty lines.

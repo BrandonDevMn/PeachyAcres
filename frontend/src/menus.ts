@@ -7,7 +7,7 @@ import type { Woodland } from "@shared/woodlands";
 // Every page, its name, picture and parent: docs/ux/app-shell.md (SHELL-1, SHELL-6). Pages the
 // launcher opens have no parent; deep pages go Back to theirs.
 
-export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "delving" | "marnie" | "news" | "relationships" | "community" | "mailbox" | "calendar" | "workbench" | "kitchen" | "smelters" | "creamery" | "aquarium" | "bonfire" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "solitaire" | "hay-there" | "dogs" | "guilds" | "guild" | "guild-member" | "library" | "library-topic" | "battle" | "inventory" | "sell" | "profile" | "settings" | "farmers" | "updater" | "dice" | "life-counter";
+export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "delving" | "marnie" | "news" | "relationships" | "community" | "mailbox" | "calendar" | "workbench" | "kitchen" | "smelters" | "creamery" | "aquarium" | "bonfire" | "plots" | "plot" | "walter" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "solitaire" | "hay-there" | "dogs" | "guilds" | "guild" | "guild-member" | "library" | "library-topic" | "battle" | "inventory" | "fishe-dex" | "sell" | "profile" | "settings" | "farmers" | "updater" | "dice" | "life-counter";
 
 export interface PageConfig {
   /** The title in the top bar. */
@@ -56,6 +56,7 @@ export const PAGES: Record<Page, PageConfig> = {
   aquarium: { name: "Aquarium", iconSrc: menuIcon("aquarium") }, // docs/ux/aquarium.md
   bonfire: { name: "Bonfire", iconSrc: menuIcon("bonfire") }, // docs/ux/bonfire.md
   inventory: { name: "Bag", iconSrc: menuIcon("inventory") },
+  "fishe-dex": { name: "Fishe-dex", iconSrc: menuIcon("lib-fishe-dex") }, // docs/ux/fishe-dex.md
   profile: { name: "Profile", iconSrc: menuIcon("profile") },
   relationships: { name: "Relationships", iconSrc: menuIcon("relationships") }, // docs/design/news-board.md
   settings: { name: "Settings", iconSrc: menuIcon("settings") },

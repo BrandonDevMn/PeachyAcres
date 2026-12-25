@@ -62,6 +62,7 @@ export function fishingRoutes(randomInt: RandomInt) {
       catch: finds[0] ?? null,
       finds,
       ...(caught && { rarity: caught.rarity }), // FISH-3
+      ...(updated.first_fish && { first: true }), // FISH-10
       stats: toStats(statColumns(updated), c.get("realMonth")),
       ...(await progressAfter(c, farmId, "fishing", before)), ...(await toolsAfter(c, farmId, pole)), // docs/design/skills.md
     };

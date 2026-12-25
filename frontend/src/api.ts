@@ -1,3 +1,6 @@
+import type { FishId } from "@shared/fish";
+import type { FishResponse, NewFish } from "@shared/types";
+import { nowHad, showFirst } from "./fisheDex";
 import type { CropId } from "@shared/crops";
 import type {
   Character,
@@ -107,8 +110,14 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
     void res
       .clone()
       .json()
-      .then((body: { skill?: SkillGain; stage?: StageGain; characterLevel?: CharacterLevelGain } & ToolsAfter) => {
+      .then((body: { skill?: SkillGain; stage?: StageGain; characterLevel?: CharacterLevelGain; first?: true; catch?: InventoryItem | null } & ToolsAfter & NewFish) => {
         if (body?.tools) setMyTools(body.tools);
+        // DEX-6: a cast's own shows once its card has turned over; any other is shown now.
+        if (body?.first && body.catch) nowHad([body.catch.itemId as FishId]);
+        if (body?.newFish) {
+          nowHad(body.newFish);
+          body.newFish.forEach(showFirst);
+        }
         for (const broke of [body?.broke, body?.brokeToo]) if (broke) window.dispatchEvent(new CustomEvent(TOOL_BROKE_EVENT, { detail: broke }));
         if (body?.skill) window.dispatchEvent(new CustomEvent(SKILL_EVENT, { detail: body.skill }));
         if (body?.stage) window.dispatchEvent(new CustomEvent(STAGE_EVENT, { detail: body.stage }));
@@ -313,6 +322,13 @@ export async function saveCharacter(userName: string, iconId: string): Promise<{
 // Farm setup, docs/design/player.md.
 
 /** The farm's name and icon, or null when it is not set up yet. */
+/** Every fish they've ever had, for the Fishe-dex (docs/design/fishing.md FISH-10). */
+export async function getFish(): Promise<FishResponse> {
+  const res = await apiFetch("/me/fish");
+  if (!res.ok) throw new Error(`Fish failed: ${res.status}`);
+  return (await res.json()) as FishResponse;
+}
+
 /** A cast at a fishing spot (docs/design/gathering.md): the result, or why the server said no. */
 export type CastResult =
   | { kind: "cast"; result: CastResponse }

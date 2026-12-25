@@ -4,7 +4,7 @@ import { setMyTools } from "./myTools";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { balance } from "@shared/balance";
 import type { Character, FarmProfile, GameDate, PlotsResponse } from "@shared/types";
-import { TOOL_BROKE_EVENT, CHARACTER_LEVEL_EVENT, getAquarium, getBonfire, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getWorkbench, getKitchen, getSmelters, getCreameries, getBattle, leaveBattle, getDelving, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getInventory, getSession, prefetchInventory } from "./api";
+import { TOOL_BROKE_EVENT, CHARACTER_LEVEL_EVENT, getAquarium, getBonfire, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getWorkbench, getKitchen, getSmelters, getCreameries, getBattle, leaveBattle, getDelving, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getFish, getInventory, getSession, prefetchInventory } from "./api";
 import type { AdminPlayer, Battle, BattleEvent, SkillGain, SkillView, StageGain, StageSkill, StageView } from "@shared/types";
 import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
@@ -21,6 +21,9 @@ import { itemIcon, FARM_BANNERS, TOWN_BANNERS, characterIcon, enemyIcon, farmIco
 import { forgetKnown, known, remember } from "./known";
 import { cantTell, useBuilt } from "./built";
 import { shareGame } from "./share";
+import { FIRST_FISH_EVENT } from "./fisheDex";
+import FisheDexScreen, { FirstFish } from "./components/FisheDexScreen";
+import type { FishId } from "@shared/fish";
 import ActivityScreen from "./components/ActivityScreen";
 import BattleScreen, { ENEMY_NAMES } from "./components/BattleScreen";
 import DelvingScreen from "./components/DelvingScreen";
@@ -270,6 +273,13 @@ function Game() {
     window.addEventListener(OUT_OF_ENERGY_EVENT, onShort);
     return () => window.removeEventListener(OUT_OF_ENERGY_EVENT, onShort);
   }, []);
+  // DEX-6: the firsts to show, one after the other.
+  const [firsts, setFirsts] = useState<FishId[]>([]);
+  useEffect(() => {
+    const onFirst = (e: Event) => setFirsts((now) => [...now, (e as CustomEvent<FishId>).detail]);
+    window.addEventListener(FIRST_FISH_EVENT, onFirst);
+    return () => window.removeEventListener(FIRST_FISH_EVENT, onFirst);
+  }, []);
   // SKILL-12: a tool that broke says so, on every page, and the Bag is read again without it.
   useEffect(() => {
     const onBroke = (e: Event) => {
@@ -510,6 +520,9 @@ function Game() {
     const newDay = readOn.current !== today;
     readOn.current = today;
     if (newDay) {
+      getFish()
+        .then((f) => Array.isArray(f?.had) && remember("fish", f.had))
+        .catch(() => {});
       getDelving()
         .then((d) => typeof d?.deepest === "number" && remember("delving", d))
         .catch(() => {});
@@ -631,6 +644,7 @@ function Game() {
       tiles: [
         { id: "todos", label: "Todos", iconSrc: menuIcon("todos"), onClick: () => jump("empty-launcher") }, // docs/ux/todos.md
         { id: "bag", label: "Bag", iconSrc: menuIcon("inventory"), onClick: () => jump("inventory") },
+        { id: "fishe-dex", label: "Fishe-dex", iconSrc: menuIcon("lib-fishe-dex"), onClick: () => jump("fishe-dex") }, // docs/ux/fishe-dex.md
         { id: "profile", label: "Profile", iconSrc: menuIcon("profile"), onClick: () => jump("profile") },
         { id: "relationships", label: "Relationships", iconSrc: menuIcon("relationships"), onClick: () => jump("relationships") }, // docs/design/news-board.md
       ],
@@ -828,6 +842,7 @@ function Game() {
     <LibraryContext.Provider value={alone ? openWikiAlone : openWiki}>
     <VisitorContext.Provider value={visitor}>
     <AppShell menu={frame} bare={status === "signedOut"} overlay={inMenu ? <Toasts toast={toasts[0] ?? null} onDone={hideToast} /> : undefined}>
+      {firsts[0] && inMenu && <FirstFish key={firsts[0]} fish={firsts[0]} onClosed={() => setFirsts((now) => now.slice(1))} />}
       {needEnergy && inMenu && (
         <OutOfEnergy
           need={needEnergy.need}
@@ -1116,6 +1131,8 @@ function Game() {
               onToast={showToast}
               onLibrary={openWiki}
             />
+          ) : page === "fishe-dex" ? (
+            <FisheDexScreen month={month} onOffline={goOffline} />
           ) : page === "relationships" ? (
             <RelationshipsScreen onOffline={goOffline} />
           ) : page === "gill" || page === "rocky" || page === "petunia" || page === "marnie" || page === "daisy" ? (

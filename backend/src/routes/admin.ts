@@ -1,3 +1,5 @@
+import { hadStatement } from "./fish";
+import { isFish } from "../shared/fish";
 import type { Context, MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import { type AuthEnv } from "../auth/session";
@@ -172,6 +174,7 @@ export function adminRoutes(now: () => number) {
         c.env.DB.prepare(
           "insert into inventory (farm_id, item_id, quantity) values (?1, ?2, ?3) on conflict (farm_id, item_id) do update set quantity = quantity + excluded.quantity",
         ).bind(playerId, itemId, change),
+        ...(isFish(itemId) ? [hadStatement(c.env.DB, playerId, itemId)] : []), // FISH-10
       );
     } else {
       // ADMIN-4: the most used tools go first.

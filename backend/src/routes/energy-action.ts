@@ -11,7 +11,7 @@ import { type HeldTool, breakIfSpent, wearFirst, worn } from "./tools";
 // (docs/design/gathering.md). The tool's wear goes first in the D1 batch (one transaction), only with
 // the energy and a use there, and leaves a mark every other statement checks: so it all happens or none
 // of it does, and two actions at once never take energy or uses below 0. Returns the character's row
-// after (with stage_catches on a catch, docs/design/stages.md), or null if there wasn't enough.
+// after (with stage_catches on a catch, docs/design/stages.md, and first_fish on the first of a fish, FISH-10), or null if there wasn't enough.
 export async function spendEnergyAndAdd(
   c: Context<AuthEnv>,
   farmId: string,
@@ -40,8 +40,11 @@ export async function spendEnergyAndAdd(
       ).bind(farmId, mark, item.itemId, item.quantity),
     );
   }
+  const hadAt = fish ? statements.length : null;
   if (fish) {
     statements.push(
+      // FISH-10: whether they've had one before, read just before it's written.
+      c.env.DB.prepare("select 1 as had from fish_catches where farm_id = ? and item_id = ?").bind(farmId, fish),
       c.env.DB.prepare(
         `insert into fish_catches (farm_id, item_id, caught) select ?1, ?3, 1 where ${worn(held, "?2")}
          on conflict (farm_id, item_id) do update set caught = caught + 1`,
@@ -57,7 +60,8 @@ export async function spendEnergyAndAdd(
   const row = results[energyAt]!.results[0];
   if (!row) return null;
   const caught = catchAt === null ? undefined : results[catchAt]!.results[0]; // none when another go just made the last one
-  return caught ? { ...row, stage_catches: caught.catches! } : row;
+  const first = hadAt !== null && results[hadAt]!.results.length === 0;
+  return { ...row, ...(caught && { stage_catches: caught.catches! }), ...(first && { first_fish: 1 }) };
 }
 
 /** The stats columns of a returned row, for toStats(). */

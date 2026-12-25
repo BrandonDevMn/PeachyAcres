@@ -223,7 +223,7 @@ describe("SHELL-14: the launcher", () => {
     expect(tiles("Activities")).toEqual(["Fishing", "Mining", "Foraging"]);
     expect(tiles("Your farm")).toEqual(["Farm", "Plots", "Barns", "Coops", "Kennels", "Workbench", "Kitchen", "Smelters", "Creamery", "Aquarium", "Bonfire", "Sleep", "Mail", "Calendar"]);
     expect(tiles("Town")).toEqual(["Off the Hook, Fishmonger", "Rock Bottom, Rocks & jewels", "Seed You Later, Seeds & crops", "Bone to Pick, Monster hunter", "All Together Now, Community center", "Nailed It, Carpenter", "The Moo-tique, Farm animals", "The Lucky Peach, Casino", "Join the Club, Guild hall", "Shelf Help, Library", "News Board, Jobs & updates"]);
-    expect(tiles("You")).toEqual(["Todos", "Bag", "Profile", "Relationships"]);
+    expect(tiles("You")).toEqual(["Todos", "Bag", "Fishe-dex", "Profile", "Relationships"]);
     expect(tiles("Miscellaneous")).toEqual(["Dice", "Life Counter", "Solitaire", "Settings", "Updater", "Share"]);
     expect(within(l).getAllByRole("list")[0]!.className).toContain("grid-cols-4");
   });
@@ -630,7 +630,7 @@ describe("SHELL-19: searching The Crossroads", () => {
     await userEvent.click(within(launcher()).getByRole("button", { name: "Search" }));
     expect(within(launcher()).getByRole("region", { name: "Town" })).toBeInTheDocument(); // nothing typed yet
     await look("FISH");
-    expect(found()).toEqual(["Fishing", "Off the Hook, Fishmonger"]);
+    expect(found()).toEqual(["Fishe-dex", "Fishing", "Off the Hook, Fishmonger"]);
     await look("activities");
     expect(found()).toEqual(["Fishing", "Mining", "Foraging"]);
     await look("zebra");

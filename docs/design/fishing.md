@@ -29,12 +29,17 @@ a Mythic. What a cast needs and costs is [gathering.md](gathering.md)'s (GATHER-
   | Winter | Snowflake Minnow, Mitten Chub, Icicle Smelt, Pinecone Dace, Cocoa Cod, Evergreen Perch | Candy Cane Killifish, Gingerbread Bream, Sweater Bass, Penguin Puffer, Mistletoe Tetra | Frostbite Flounder, Silver Bell Angelfish, Nutcracker Triggerfish, Hollyberry Fantail | Glacier Narwhalfish, Chandelier Seadragon, Blizzard Barracuda | North Star Swordfish, Snow Queen Arowana | Aurora Ray |
 - **FISH-9** Core fish are in the pond all year. A season's set is there only in that season of the player's own calendar (TIME-2).
   *Why no catching up in between:* seasons loop, so a set can be finished another year (the user's choice, 2026-12-24).
-- **FISH-8** Every catch is counted for the player, by fish (`fish_catches`), in the same write as the catch. Nothing shows the counts yet.
-  *Why:* a collection page comes later, and nobody should lose the catches made before it (the user's choice, 2026-12-24).
+- **FISH-8** Every catch is counted for the player, by fish (`fish_catches`), in the same write as the catch. The counts aren't shown.
+  *Why:* a fish caught and one given look the same in the Fishe-dex (the user's choice, 2026-12-24).
+- **FISH-10** A fish is in the Fishe-dex ([ux/fishe-dex.md](../ux/fishe-dex.md)) once the player has ever had one: caught, taken from a guild chest (GUILD-9),
+  brought back by a dog (DOG-5), or given by an admin (ADMIN-4). It stays for good, whatever happens to the fish after. That's a row in `fish_catches`, with a count
+  of 0 for one they never caught themselves. `GET /me/fish` answers the fish had; a cast says `first`, and a guild take or a dog's find `newFish`, when it's their first.
+  *Why gifts count:* the user's choice, knowing guild friends could finish it for each other (2026-12-24).
+- **FISH-11** Every fish has a number that never changes, 001 to 105, in `FISHE_DEX`. They're mixed up, with no pattern, so a number gives nothing away (the user's
+  choice, 2026-12-24). New fish go on the end.
 
 (FISH-7 is retired: seasonal fish that couldn't be caught.)
 
 ## Ideas / not now
 
-- The Fishe-dex, in Shelf Help, next (the user, 2026-12-24): `docs/changes/167-fishe-dex.md`. And "New!" at the flip.
 - Always a fish, or a guaranteed rarity after enough catches (both offered and declined 2026-12-24).

@@ -48,6 +48,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/inventory.md](ux/inventory.md) | INV | The one inventory every place uses: chips, search, sort, the Sell filter, an item's card and its tabs, picking and how many |
 | [ux/bag-and-you.md](ux/bag-and-you.md) | BAG | The Bag: eating, using, selling (and a shop's Sell page) and throwing away; Profile's card |
 | [ux/action-screens.md](ux/action-screens.md) | ACT | The pond, tunnel and woodland screen: banner, button, finds, can't-act help |
+| [ux/fishe-dex.md](ux/fishe-dex.md) | DEX | The Fishe-dex: every fish by number, dark shapes, entries, the first-of-a-fish pop-up |
 | [ux/fishing.md](ux/fishing.md) | FISHUI | The Fishing page: a catch as a glowing card to turn over, the odds, Auto |
 | [ux/delving.md](ux/delving.md) | DELVEUI | The Delving page: the dungeon, choosing a level, Delve |
 | [ux/town-screens.md](ux/town-screens.md) | TOWNUI | A shop's card, Buy, its Sell button, choosing how many |

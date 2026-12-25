@@ -75,6 +75,16 @@ export interface CastRequest {
   stage?: StageAt;
 }
 
+/** GET /api/v1/me/fish: every fish they've ever had (FISH-10). */
+export interface FishResponse {
+  had: import("./fish").FishId[];
+}
+
+/** FISH-10: in an answer that put a fish in the Bag some other way than a cast: the ones that are their first. */
+export interface NewFish {
+  newFish?: import("./fish").FishId[];
+}
+
 export interface CastResponse extends ToolsAfter {
   /** The d100 roll, 1 to 100. */
   roll: number;
@@ -86,6 +96,8 @@ export interface CastResponse extends ToolsAfter {
   finds?: import("./items").InventoryItem[];
   /** FISH-3: how rare the catch is; left out on a miss. */
   rarity?: import("./fish").Rarity;
+  /** FISH-10: the first of this fish they've ever had. Left out otherwise, and by older servers. */
+  first?: true;
   /** Energy and health after the cast. */
   stats: PlayerStats;
   /** docs/design/combat.md: a battle that started instead of a find. Nothing starts one until there are bosses (COMBAT-1). */
@@ -1043,7 +1055,7 @@ export interface DogPurchaseResponse extends DogsResponse {
 }
 
 /** POST /api/v1/me/dogs/adventures (`{ dogId }` or `{ all: true }`). */
-export interface AdventureResponse extends DogsResponse {
+export interface AdventureResponse extends DogsResponse, NewFish {
   stats: PlayerStats;
   items: import("./items").InventoryItem[];
   adventures: { dogId: string; found: import("./items").InventoryItem | null }[];
@@ -1093,7 +1105,7 @@ export interface GuildView {
 }
 
 /** POST /me/guilds, /me/guilds/chest: the guild and the player's Bag after. */
-export interface GuildAndBagResponse extends ToolsAfter {
+export interface GuildAndBagResponse extends ToolsAfter, NewFish {
   guild: GuildView;
   items: import("./items").InventoryItem[];
 }

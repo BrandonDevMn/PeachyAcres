@@ -1,3 +1,5 @@
+import { hadStatement } from "./fish";
+import { isFish } from "../shared/fish";
 import { peachies } from "../shared/money";
 import type { Context } from "hono";
 import { Hono } from "hono";
@@ -256,7 +258,8 @@ export function guildRoutes(now: () => number, randomInt: RandomInt) {
             step("delete from guild_chest_tools where id = ?5 and guild_id = ?2 and exists (select 1 from tools where id = ?5 and farm_id = ?1)"),
           ];
     // The emptied stack is deleted before subtracting, and each condition is read before its own side changes.
-    const [moved] = await DB.batch(
+    const fish = !put && isFish(itemId) ? itemId : null;
+    const results = await DB.batch(
       put
         ? [
             step(`insert into guild_chest (guild_id, item_id, quantity) select ?2, ?3, ?4 where ${member} and ${inBag} and ${one}
@@ -271,12 +274,13 @@ export function guildRoutes(now: () => number, randomInt: RandomInt) {
             step(`delete from guild_chest where guild_id = ?2 and item_id = ?3 and quantity = ?4 and ${member} and ${one}`),
             step(`update guild_chest set quantity = quantity - ?4 where guild_id = ?2 and item_id = ?3 and quantity > ?4 and ${member} and ${one}`),
             ...moveRow,
+            ...(fish ? [hadStatement(DB, farmId, fish)] : []), // FISH-10
           ],
     );
-    const changes = moved!.meta.changes;
+    const changes = results[0]!.meta.changes;
     if (tool && !put && changes) await pickIfFirst(c, farmId, itemId); // SKILL-13
     if (!changes) return apiError(c, 409, "not_enough", input.move === "put" ? "You don't have that many." : "The chest doesn't have that many.");
-    const answer: GuildAndBagResponse = { guild: await viewOf(c, guild.id), items: await backpack(c, farmId), ...(tool ? await toolsAfter(c, farmId) : {}) };
+    const answer: GuildAndBagResponse = { guild: await viewOf(c, guild.id), items: await backpack(c, farmId), ...(tool ? await toolsAfter(c, farmId) : {}), ...(fish && results.at(-1)!.meta.changes ? { newFish: [fish] } : {}) };
     return c.json(answer);
   });
 

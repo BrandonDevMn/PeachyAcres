@@ -275,6 +275,7 @@ export const GUIDES: readonly WikiPage[] = [
         "- You don't have the energy for another go",
         "- Your tool breaks",
         "- You find what takes you to one of [[how:bosses|the mine's bosses]]",
+        "- You catch a fish you've never had: it goes in your [[place:fishe-dex]]",
         "- You go to another page",
         "In a [[how:fighting|fight]] it stops when the fight ends, your energy runs out or your Sword breaks. It doesn't watch your health, so it can lose.",
         "It doesn't stop for a rare fish, but leaves an Epic, Legendary or Mythic one up longer. It's always off when a page opens.",
@@ -292,7 +293,7 @@ export const GUIDES: readonly WikiPage[] = [
       title: "What's in it",
       lines: [
         "- Recent: the last four places you opened",
-        "- You: [[place:todos]], your [[how:bag|Bag]], [[place:profile]] and [[place:relationships]]",
+        "- You: [[place:todos]], your [[how:bag|Bag]], [[place:fishe-dex]], [[place:profile]] and [[place:relationships]]",
         "- Activities: [[place:pond|Fishing]], [[place:tunnel|Mining]] and [[place:woodland|Foraging]]",
         "- Your farm: your farm, [[place:plots]], Sleep, [[place:mailbox|Mail]] and [[place:calendar]], and each building once Walter has built it",
         "- Town: every shop, and [[place:news|the News Board]]",
@@ -456,6 +457,14 @@ export const GUIDES: readonly WikiPage[] = [
         },
       },
       { title: "The card", lines: ["[[how:auto|Auto]] casts for you. A catch comes up face down, glowing in its rarity's color, and turns itself over. With Auto on, an Epic, Legendary or Mythic fish stays up longer before the next cast."] },
+      {
+        id: "fishe-dex",
+        title: "The Fishe-dex",
+        lines: [
+          `Your [[place:fishe-dex]] has a place for all ${FISH.length} fish. The first time you have one, it's filled in for good: selling, cooking or giving the fish away changes nothing.`,
+          "A fish counts however you got it: caught, taken from your [[how:guilds|guild's]] chest, or brought home by a [[how:dogs|dog]].",
+        ],
+      },
     ],
     { facts: [{ label: "Where", value: "[[place:pond]]" }, { label: "Needs", value: "[[item:fishing-pole|A Fishing pole]]" }, { label: "At level 1", value: `${START}% of casts` }] },
   ),

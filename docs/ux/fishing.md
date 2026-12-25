@@ -13,7 +13,7 @@ The same screen as mining and foraging ([action-screens.md](action-screens.md)),
   the message ("Got one! You caught a Trout!"). Nothing has to be tapped. The action button says "Casting…" until then, and the
   next cast can't start before that. The fish is already in the Bag, so leaving first loses nothing (ACT-8).
   *Why the button waits:* every fish is seen before the next cast (the user's choice, 2026-12-24).
-- **FISHUI-4** Auto (ACT-15) never stops for a rarity. It leaves an Epic, Legendary or Mythic fish up for `AUTO_BIG_CATCH_MS` before the
+- **FISHUI-4** Auto (ACT-15) never stops for a rarity, but always for the first of a fish (DEX-6), and stays off until it's tapped again. It leaves an Epic, Legendary or Mythic fish up for `AUTO_BIG_CATCH_MS` before the
   next cast, longer than the others. When a catch used the last of the energy, DS-20's pop-up waits as long, so it doesn't cover the fish.
 - **FISHUI-5** Rarity colors (`RARITY_COLOR`): Common grey, Uncommon green, Rare blue, Epic purple, Legendary gold, Mythic red. The rarity's name is
   always there too, never the color alone.

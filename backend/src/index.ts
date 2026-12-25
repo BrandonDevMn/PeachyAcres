@@ -15,6 +15,7 @@ import { accountRoutes } from "./routes/account";
 import { characterRoutes, cryptoRandomInt } from "./routes/character";
 import { farmRoutes } from "./routes/farm";
 import { farmerRoutes, sessionRoutes } from "./routes/farmers";
+import { fishRoutes } from "./routes/fish";
 import { fishingRoutes } from "./routes/fishing";
 import { inventoryRoutes } from "./routes/inventory";
 import { sleepRoutes } from "./routes/sleep";
@@ -112,6 +113,7 @@ export function createApp(
   me.route("/farm", farmRoutes(now, randomInt));
   me.route("/inventory", inventoryRoutes());
   me.route("/fishing", fishingRoutes(randomInt));
+  me.route("/fish", fishRoutes()); // docs/ux/fishe-dex.md
   me.route("/sleep", sleepRoutes());
   me.route("/field", fieldRoutes(randomInt)); // docs/design/skills.md: the harvest's Farming roll
   me.route("/gill", merchantRoutes("gill"));

@@ -17,10 +17,13 @@ export const sheetList = "-mx-1 flex min-h-0 flex-col gap-2 overflow-y-auto over
 export default function Sheet({
   labelledBy,
   onClosed,
+  stay = false,
   children,
 }: {
   labelledBy: string;
   onClosed: () => void;
+  /** DEX-6: a tap outside does nothing, for a pop-up that comes by itself while they're tapping. */
+  stay?: boolean;
   /** Gets `close`, which plays the closing animation and then calls onClosed. */
   children: (close: () => void) => ReactNode;
 }) {
@@ -45,7 +48,7 @@ export default function Sheet({
   return createPortal(
     <div
       data-testid="dialog-backdrop"
-      onClick={(e) => e.target === e.currentTarget && close()}
+      onClick={(e) => !stay && e.target === e.currentTarget && close()}
       className={`sheet-backdrop fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-[calc(env(safe-area-inset-bottom)+0.75rem)] ${closing ? "closing" : ""}`}
     >
       <div

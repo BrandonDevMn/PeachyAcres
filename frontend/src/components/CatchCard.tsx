@@ -11,6 +11,8 @@ export interface Catch {
   fish: ItemId;
   rarity: Rarity;
   flipped: boolean;
+  /** DEX-6: the first of this fish: a pop-up is on its way. */
+  first?: boolean;
   /** What to say once it's over: "Got one! You caught a Trout!" */
   line: string;
 }

@@ -266,6 +266,18 @@ a:active {
 .catch-face { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .catch-front { transform: rotateY(180deg); }
 
+/* DEX-3, DEX-6: a fish not had yet is its dark shape; a first fills with color from the bottom up, then says what it is. */
+.dex-shape { filter: brightness(0); opacity: 0.5; }
+@keyframes dex-fill {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes dex-after {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.dex-fill { animation: dex-fill 1.3s 0.4s ease-in-out both; }
+.dex-after { animation: dex-after 0.4s 1.6s ease-out both; }
+
 /* CARDS-2: a playing card fills the width it's given and keeps its shape; all on it is a share of that width. */
 .playing-card {
   position: relative;
@@ -410,6 +422,8 @@ a:active {
 
 /* DS-12: src/motion.ts puts the class on, for the phone's setting or the game's own switch (MISC-29). */
 html.calm {
+  .dex-fill,
+  .dex-after,
   .die-tumble,
   .die-number,
   .bubble,

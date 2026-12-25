@@ -6,6 +6,7 @@ import type { Page } from "./menus";
 export const LIBRARY_PAGE: Record<Page, string | null> = {
   "empty-launcher": "place:todos",
   inventory: "how:bag",
+  "fishe-dex": "how:fishing#fishe-dex",
   profile: "how:skills",
   relationships: "how:jobs#hearts",
   // Out and about

@@ -19,6 +19,8 @@ import { playedStage } from "../stages";
 import { bossAt } from "@shared/bosses";
 import BossCard from "./BossCard";
 import { playSound } from "../sound";
+import { showFirst } from "../fisheDex";
+import type { FishId } from "@shared/fish";
 import type { Page } from "../menus";
 
 export const FRAME_MS = 250;
@@ -35,6 +37,9 @@ export const CALM_AUTO_GAP_MS = 1200;
 export const FLIP_MS = 700;
 /** FISHUI-4: how long Auto leaves an Epic, Legendary or Mythic fish up. The user's (2026-12-24). */
 export const AUTO_BIG_CATCH_MS = 3000;
+/** DEX-6: how long after a card starts turning over the pop-up for a first comes: once it has turned, and been seen. */
+export const FIRST_FISH_MS = 1000;
+export const CALM_FIRST_FISH_MS = 500;
 const NAMES: Record<string, string> = Object.fromEntries(ITEMS.map((i) => [i.id, i.name]));
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
@@ -102,6 +107,12 @@ export default function ActivityScreen({
   /** FISHUI-2: the last catch, on its card. */
   const [caught, setCaught] = useState<Catch | null>(null);
   const casts = useRef(0);
+  /** DEX-6: a first whose pop-up hasn't come yet. */
+  const firstDue = useRef<FishId | null>(null);
+  const tellFirst = () => {
+    if (firstDue.current) showFirst(firstDue.current);
+    firstDue.current = null;
+  };
   const [refused, setRefused] = useState<string | null>(null);
   const [toolPickerOpen, setToolPickerOpen] = useState(false);
   const alive = useRef(true);
@@ -116,6 +127,7 @@ export default function ActivityScreen({
     void readBag();
     return () => {
       alive.current = false;
+      tellFirst(); // leaving before the card has turned over
     };
   }, []);
 
@@ -161,13 +173,16 @@ export default function ActivityScreen({
   const flip = () => {
     if (!caught || caught.flipped) return;
     autoFirst.current = false; // the fish gets its time before Auto goes on
+    if (caught.first) setAuto(false); // FISHUI-4
     setCaught({ ...caught, flipped: true });
   };
-  const disabled = moving || waiting || hasTool === null || !stats || blocked !== null;
+  /** DEX-6: the pop-up for a first is about to come. */
+  const pausing = !!caught?.first && caught.flipped && !moving;
+  const disabled = moving || waiting || pausing || hasTool === null || !stats || blocked !== null;
   /** DS-20: the button still works, and says so in a pop-up. */
   const tired = !!stats && hasTool === true && blocked === null && stats.energy.current < tool.energyPerGo;
   /** ACT-15: Auto shows as working between goes too, so nothing flickers. */
-  const working = moving || auto || waiting;
+  const working = moving || auto || waiting || pausing;
 
   const go = async () => {
     if (disabled) return;
@@ -178,7 +193,8 @@ export default function ActivityScreen({
     setCaught((now) => now && { ...now, flipped: true });
     try {
       const [answer] = await Promise.all([activity.act(cleared ? { world: stage.world, stage: stage.stage } : undefined), wait(calm() ? CALM_MS : MOTION_MS)]);
-      if (!alive.current) return;
+      firstDue.current = answer.kind === "done" && answer.first && answer.finds[0] ? (answer.finds[0].itemId as FishId) : null;
+      if (!alive.current) return tellFirst();
       if (answer.kind === "done") {
         onStats(answer.stats);
         const { finds, rarity } = answer;
@@ -188,7 +204,7 @@ export default function ActivityScreen({
         lastLine.current = opening;
         const what = finds.length === 0 ? "" : finds.length === 1 ? activity.found(NAMES[finds[0]!.itemId]!, finds[0]!.quantity) : `You ${activity.skill === "fishing" ? "caught" : "found"} ${listed(finds)}!`;
         const line = `${opening} ${what}`.trim();
-        setCaught(card ? { id: ++casts.current, fish: card.itemId as ItemId, rarity, flipped: false, line } : null);
+        setCaught(card ? { id: ++casts.current, fish: card.itemId as ItemId, rarity, flipped: false, first: answer.first, line } : null);
         setSaid({ line, finds });
         if (finds.length > 0) {
           setItems((now) =>
@@ -232,6 +248,14 @@ export default function ActivityScreen({
     const timer = window.setTimeout(() => flipNow.current(), FLIP_MS);
     return () => window.clearTimeout(timer);
   }, [waiting]);
+  useEffect(() => {
+    if (!pausing) return;
+    const timer = window.setTimeout(() => {
+      setCaught((now) => now && { ...now, first: false });
+      tellFirst();
+    }, calm() ? CALM_FIRST_FISH_MS : FIRST_FISH_MS);
+    return () => window.clearTimeout(timer);
+  }, [pausing]);
   useEffect(() => {
     if (!auto || moving || waiting || hasTool === null) return;
     const gap = caught && staysLonger(caught.rarity) ? AUTO_BIG_CATCH_MS : calm() ? CALM_AUTO_GAP_MS : AUTO_GAP_MS;

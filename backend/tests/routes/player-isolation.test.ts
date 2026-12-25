@@ -123,6 +123,7 @@ const CASES: Case[] = [
   // Farm names aren't unique (docs/design/player.md), so A uses its own; B's farm must stay as it was.
   { method: "POST", path: "/api/v1/me/farm", a: "character", body: (a) => ({ name: a.farmName, iconId: "cottage" }) },
   { method: "GET", path: "/api/v1/me/inventory", a: "full" },
+  { method: "GET", path: "/api/v1/me/fish", a: "full" }, // docs/design/fishing.md FISH-10
   { method: "POST", path: "/api/v1/me/fishing/casts", a: "full", body: () => ({ spotId: "puddlewick-pond" }) },
   { method: "POST", path: "/api/v1/me/sleep", a: "full" },
   { method: "GET", path: "/api/v1/me/gill", a: "full" },

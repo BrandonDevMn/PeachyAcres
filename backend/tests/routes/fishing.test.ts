@@ -53,6 +53,7 @@ describe("GATHER-3, GATHER-6: a cast takes its energy and adds a trout on a catc
       catch: { itemId: "trout", quantity: 1 },
       finds: [{ itemId: "trout", quantity: 1 }],
       rarity: "common", // FISH-3
+      first: true, // FISH-10
       stats: { energy: { current: 94, max: 100 }, health: { current: 10, max: 10 } },
       skill: { skill: "fishing", level: 1, xp: 1, xpToNext: 10, chance: 55, leveledUp: false }, // docs/design/skills.md
       characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md

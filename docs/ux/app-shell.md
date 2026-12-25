@@ -69,7 +69,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   and closes the menu. Tiles are 4 per row: the picture over the name, with no card behind them. Town tiles show what the
   place is (“Carpenter”, TOWN-1), on up to two lines, and are read as "Nailed It, Carpenter". Each heading has a line after it. After Recent
   (SHELL-18), five sections with headings, in this order:
-  - **You:** Todos (TODO), Bag, Profile, Relationships (NEWS-7);
+  - **You:** Todos (TODO), Bag, Fishe-dex (DEX-1), Profile, Relationships (NEWS-7);
   - **Activities:** Fishing, Mining, Foraging, Delving (each opens its place; Delving only with Beta features on, MISC-18);
   - **Your farm:** Farm, Plots, Barns, Coops, Kennels (the Dogs page), Workbench (CRAFTUI-1), Kitchen (CRAFTUI-6),
     Smelters (SMELTUI-1), Creamery (CREAMUI-1), Aquarium (AQUAUI-1), Bonfire (FIREUI-1), Sleep (its own page, SLEEPUI-1), Mail,
@@ -102,7 +102,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
 - **SHELL-9** Deeper pages slide in, Back slides out (DS-7); jumps from the launcher crossfade. The
   page's name changes at once. Each page keeps its scroll position.
 - **SHELL-10** No pop-in: the game reads the backpack, the plots and their fields, the barns, the
-  coops, the dogs, the mailbox, the News Board and the dungeon when it starts (the farm's again each new day), so pages open
+  coops, the dogs, the mailbox, the Fishe-dex, the News Board and the dungeon when it starts (the farm's again each new day), so pages open
   complete and refresh in place (DS-15).
   *Why:* pages that read their own data on opening grew rows and filled in after a moment. When a
   new page needs data, read it at game start.

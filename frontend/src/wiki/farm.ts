@@ -1,3 +1,4 @@
+import { FISH } from "@shared/fish";
 import { balance } from "@shared/balance";
 import { peachies } from "@shared/money";
 import { NAME_MAX, NAME_MIN } from "@shared/names";
@@ -60,6 +61,15 @@ export const OWN_PAGES: readonly WikiPage[] = [
     },
     { title: "Handle all", lines: ["Does every one-tap row, once each, in the order they're listed: troughs first, so tomorrow's milk and eggs are safe before your energy runs low. It skips what it can't do."] },
     { title: "Time to sleep", lines: [`With less than ${B.todos.sleepBelow} energy the only row is Sleep. Some things cost less than that, and [[how:cooking|food]] can keep you going, so you don't have to.`] },
+  ]),
+  own("fishe-dex", "You", "Every fish, filled in as you find them", [
+    {
+      lines: [
+        `All ${FISH.length} fish, each with its own number. One you've had shows its picture and name. One you haven't is a dark shape, with its rarity and when it's in the pond as hints.`,
+        "All, Missing and In the pond now choose which ones you see. Tap a fish to open it, and use the arrows to go to the next.",
+        "[[how:fishing]] says what fills it in.",
+      ],
+    },
   ]),
   own("profile", "You", "Your name, picture and skills", [{ lines: ["Your own level and how many skill levels the next one takes, then each skill's level and XP. [[how:skills]] explains them.", "The pencils change your name and picture: see [[how:farmers]]."] }]),
   own("relationships", "You", "Your hearts with everyone", [{ lines: [`All ten townspeople, each with your hearts out of ${B.jobs.maxHearts}. You earn them with [[how:jobs|jobs]].`] }]),

@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-24 (after change 172). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-24 (after change 167, the Fishe-dex, built after 172). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -204,9 +204,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   Claude's picks. Phones neither show nor download it. No API or migration change.
 - Change 166 shipped: Shelf Help is a wiki (LIB, LIBUI) in place of its books: a page for every item, person, place and monster, 36 How to play pages, a
   search, and links. The first library icons are on Fishing, Mining and Foraging, in place of the chance card (ACT-13, ACT-14, the user's choice, knowing
-  the player's own sum then shows nowhere). The user's 8 pictures are in, the Fishe-dex's tile among them, unused until change 167. The guides' words and
-  groups are Claude's. No API or migration change. **Next: the Fishe-dex**, a draft in `docs/changes/167-fishe-dex.md` with questions open. After that, library
-  icons in more places, a few at a time.
+  the player's own sum then shows nowhere). The user's 8 pictures are in. The guides' words and
+  groups are Claude's. No API or migration change.
 - Change 168 shipped, before 167, at the user's request: what the library lacked. The chance per cast, tables for the chance to hit, who each boss is a fair
   fight for (the user said yes to telling players), Auto, when weeks and months turn, your farmers, and pages for the animals and for Todos,
   Profile, Relationships, Mailbox and Calendar. Only words and `balance.workedOut`, which changes nothing in the game. No API or migration change.
@@ -214,17 +213,22 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   buttons and Settings, with more on guilds, the Life Counter, what each boss is, and the crops' own lines. No API or migration change.
 - Shipped with 169: the library icon looks like a button, with a frame and the word "Library" (LIBUI-9), after the user said it didn't look tappable.
 - Change 170 shipped: a line about every item, animal and monster (LIB-15), and the last small rules the library lacked. No API or migration change.
-  **Next: the Fishe-dex** (`docs/changes/167-fishe-dex.md`).
 - Change 171 shipped: every page has a Library button on the right of its name (LIBUI-7), Fishing, Mining and Foraging too. Barns, Coops and Kennels no
   longer say the player's Ranching chance (the user's choice, knowing it then shows nowhere). No API or migration change.
 - Change 172 shipped: the Library button opens the boss's own page on its stage and in its fight, the News Board's on the News Board, and Relationships and the
   Updater open their part of a page. The user said item cards and the pages without a button don't need one. No API or migration change.
+- Change 167 shipped, after 172: the Fishe-dex (FISH-10, FISH-11, DEX), under You. Any fish ever had fills it, and the first of one opens a pop-up and stops Auto. Migration 0039
+  only adds rows: the fish already in Bags and aquariums. Claude's picks, for the user to check: the chips (DEX-4), the arrows in an entry (DEX-5), and no pop-up for an
+  admin's gift (DEX-7).
 - The user asked about storage (2026-12-24): iOS 17 and later gives a Home Screen app about 60% of the disk; everything in `public/` is 15 MB.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
+
+- **The Fishe-dex's banner** (3:1): asked for with change 167. It goes in `frontend/art/banners/fishe-dex.png` (ART-1); until then the tile's picture stands in.
+- **Screenshots from change 167**: the Fishe-dex, an entry had and not had, and the first-of-a-fish pop-up filling with color (DEX-8).
 
 - **From change 166**: screenshots of Shelf Help's front page, of an item's page and of Mining with its library icon. On the phone only (LIBUI-8): links in
   sentences are easy to tap, long pages scroll smoothly, and the search box stays in view with the keyboard up.

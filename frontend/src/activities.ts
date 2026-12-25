@@ -15,7 +15,7 @@ import type { Page } from "./menus";
 
 /** What one go at an activity came to. */
 export type ActResult =
-  | { kind: "done"; finds: InventoryItem[]; stats: PlayerStats; /** FISH-3: a catch's, to turn over. */ rarity?: Rarity }
+  | { kind: "done"; finds: InventoryItem[]; stats: PlayerStats; /** FISH-3: a catch's, to turn over. */ rarity?: Rarity; /** FISH-10: the first of this fish. */ first?: boolean }
   | { kind: "battle"; battle: Battle; stats: PlayerStats } // docs/design/combat.md: none until there are bosses
   | { kind: "refused"; message: string };
 
@@ -68,7 +68,7 @@ export function fishingAt(pond: Pond): Activity {
       return answer.kind === "cast"
         ? answer.result.battle
           ? { kind: "battle", battle: answer.result.battle, stats: answer.result.stats }
-          : { kind: "done", finds: findsOf(answer.result.finds, answer.result.catch), stats: answer.result.stats, rarity: answer.result.rarity }
+          : { kind: "done", finds: findsOf(answer.result.finds, answer.result.catch), stats: answer.result.stats, rarity: answer.result.rarity, first: answer.result.first }
         : { kind: "refused", message: answer.message };
     },
   };
