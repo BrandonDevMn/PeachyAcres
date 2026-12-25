@@ -72,31 +72,35 @@ export const rarityOf = (id: unknown): Rarity | null => RARITIES.find((r) => (FI
 export const setOf = (id: unknown): FishSet | null => FISH_SET_IDS.find((set) => RARITIES.some((r) => (FISH_SETS[set][r] as readonly unknown[]).includes(id))) ?? null;
 
 /**
- * FISH-11: every fish's place in the Fishe-dex, 001 and on. Mixed up on purpose, so a number gives nothing away (the user's choice,
- * 2026-12-24). Players know them by these: never move one, and put a new fish on the end.
+ * FISH-11: every fish's place in the Fishe-dex, 001 and on: set by set, each from Common to Mythic (the user's choice, 2026-12-24).
+ * Players know them by these: never move one again, and put a new fish on the end, whatever its set.
  */
 export const FISHE_DEX = [
-  "clover-carp", "bonfire-salmon", "treasure-chest-boxfish", "ladybug-chub", "bloom-bass",
-  "popsicle-tetra", "beachball-chub", "north-star-swordfish", "everember-wyrmfish", "apple-cider-cichlid",
-  "puddle-perch", "mitten-chub", "golden-peach-koi", "volcano-grouper", "snowflake-minnow",
-  "lemonade-minnow", "sunfire-phoenixfish", "chestnut-carp", "butterfly-barb", "wisteria-guppy",
-  "watermelon-sunfish", "robin-dace", "snow-queen-arowana", "thunder-pike", "frostbite-flounder",
-  "harvest-moonfish", "gingham-gourami", "squirreltail-catfish", "moonlit-sturgeon", "hollyberry-fantail",
-  "puddlejump-goby", "evergreen-perch", "teapot-puffer", "mossback-loach", "phantom-coelacanth",
-  "summer-storm-sailfish", "candy-cane-killifish", "aurora-ray", "candy-corn-tetra", "firefly-tetra",
-  "tidal-marlin", "blizzard-barracuda", "lagoon-parrotfish", "peacock-killifish", "bumblebee-loach",
-  "sweater-bass", "mango-tang", "maypole-oarfish", "sandcastle-goby", "cornhusk-pickerel",
-  "cherry-blossom-fantail", "honeycomb-bream", "pineapple-puffer", "sunburn-trout", "seashell-dace",
-  "mudpie-minnow", "tulip-tetra", "cranberry-chub", "bluebell-betta", "hibiscus-wrasse",
-  "buttermilk-catfish", "quilted-discus", "haunted-anglerfish", "cabana-angelfish", "turkeytail-gurnard",
-  "starfall-dragonfish", "eggshell-gourami", "button-bluegill", "silver-bell-angelfish", "chandelier-seadragon",
-  "acorn-chub", "penguin-puffer", "solar-flare-lionfish", "pumpkin-perch", "lanternfin",
-  "blossomtide-leviathan", "tiki-triggerfish", "stained-glass-angelfish", "icicle-smelt", "plaid-bass",
-  "raven-gar", "cornucopia-koi", "cocoa-cod", "harvest-haddock", "hummingbird-swordfish",
-  "rosewing-swallowtail", "umbrella-puffer", "dandelion-darter", "seedling-shiner", "gingerbread-bream",
-  "mushroom-puffer", "trout", "raindrop-minnow", "glacier-narwhalfish", "mistletoe-tetra",
-  "pinecone-dace", "verdant-paddlefish", "pebble-dace", "rainbow-needlefish", "scarecrow-shiner",
-  "amber-arapaima", "maple-leaf-minnow", "nutcracker-triggerfish", "coconut-snapper", "rosehip-arowana",
+  // Core, 001 to 021
+  "trout", "puddle-perch", "mudpie-minnow", "pebble-dace", "acorn-chub", "button-bluegill",
+  "clover-carp", "buttermilk-catfish", "gingham-gourami", "teapot-puffer", "dandelion-darter", "honeycomb-bream",
+  "bluebell-betta", "quilted-discus", "rosehip-arowana", "thunder-pike", "lanternfin", "stained-glass-angelfish",
+  "golden-peach-koi", "moonlit-sturgeon", "starfall-dragonfish",
+  // Spring, 022 to 042
+  "raindrop-minnow", "ladybug-chub", "mossback-loach", "robin-dace", "puddlejump-goby", "seedling-shiner",
+  "tulip-tetra", "butterfly-barb", "umbrella-puffer", "bumblebee-loach", "eggshell-gourami", "bloom-bass",
+  "cherry-blossom-fantail", "wisteria-guppy", "rainbow-needlefish", "peacock-killifish", "maypole-oarfish", "hummingbird-swordfish",
+  "rosewing-swallowtail", "verdant-paddlefish", "blossomtide-leviathan",
+  // Summer, 043 to 063
+  "sandcastle-goby", "lemonade-minnow", "seashell-dace", "watermelon-sunfish", "popsicle-tetra", "beachball-chub",
+  "pineapple-puffer", "cabana-angelfish", "coconut-snapper", "firefly-tetra", "hibiscus-wrasse", "sunburn-trout",
+  "mango-tang", "tiki-triggerfish", "lagoon-parrotfish", "tidal-marlin", "solar-flare-lionfish", "volcano-grouper",
+  "treasure-chest-boxfish", "summer-storm-sailfish", "sunfire-phoenixfish",
+  // Fall, 064 to 084
+  "maple-leaf-minnow", "harvest-haddock", "chestnut-carp", "scarecrow-shiner", "cranberry-chub", "cornhusk-pickerel",
+  "candy-corn-tetra", "plaid-bass", "mushroom-puffer", "apple-cider-cichlid", "squirreltail-catfish", "pumpkin-perch",
+  "turkeytail-gurnard", "raven-gar", "amber-arapaima", "bonfire-salmon", "haunted-anglerfish", "harvest-moonfish",
+  "cornucopia-koi", "phantom-coelacanth", "everember-wyrmfish",
+  // Winter, 085 to 105
+  "snowflake-minnow", "mitten-chub", "icicle-smelt", "pinecone-dace", "cocoa-cod", "evergreen-perch",
+  "candy-cane-killifish", "gingerbread-bream", "sweater-bass", "penguin-puffer", "mistletoe-tetra", "frostbite-flounder",
+  "silver-bell-angelfish", "nutcracker-triggerfish", "hollyberry-fantail", "glacier-narwhalfish", "chandelier-seadragon", "blizzard-barracuda",
+  "north-star-swordfish", "snow-queen-arowana", "aurora-ray",
 ] as const satisfies readonly FishId[];
 /** 1 to however many there are. */
 export const fishNumber = (id: FishId): number => (FISHE_DEX as readonly FishId[]).indexOf(id) + 1;

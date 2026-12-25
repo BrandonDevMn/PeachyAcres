@@ -463,6 +463,7 @@ export const GUIDES: readonly WikiPage[] = [
         title: "The Fishe-dex",
         lines: [
           `Your [[place:fishe-dex]] has a place for all ${FISH.length} fish. The first time you have one, it's filled in for good: selling, cooking or giving the fish away changes nothing.`,
+          "Each has a number: Core first, then Spring, Summer, Fall and Winter, and from Common to Mythic in each.",
           "A fish counts however you got it: caught, taken from your [[how:guilds|guild's]] chest, or brought home by a [[how:dogs|dog]].",
         ],
       },

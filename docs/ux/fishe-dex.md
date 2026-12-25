@@ -21,8 +21,6 @@ A numbered book of every fish, filled in one by one, that makes players want the
 - **DEX-7** A fish from an admin, or one had before the Fishe-dex, is just there, with no pop-up.
 - **DEX-8** (device) The color fills in smoothly, and the page scrolls smoothly with every shape on it.
 
-The page has no banner of its own yet: the tile's picture stands in.
-
 ## Ideas / not now
 
 - Sizes, how many were caught, and something for a finished set (all offered and declined 2026-12-24).

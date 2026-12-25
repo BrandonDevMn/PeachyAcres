@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
-import { FISH, FISHE_DEX, RARITIES, fishNumber, numberText, rarityOf } from "../../src/shared/fish";
+import { FISH, FISHE_DEX, FISH_SET_IDS, RARITIES, fishNumber, numberText, rarityOf, setOf } from "../../src/shared/fish";
 import { NOW, call, picks, signedInFarm } from "../helpers/session";
 
 // Covers docs/design/fishing.md FISH-10 and FISH-11 (server side): what's in the Fishe-dex.
@@ -27,13 +27,17 @@ describe("FISH-11: the numbers", () => {
     expect([...FISHE_DEX].sort()).toEqual([...FISH].sort());
     expect(FISHE_DEX).toHaveLength(105);
     expect([numberText(FISHE_DEX[0]), numberText(FISHE_DEX[41]), fishNumber(FISHE_DEX[104])]).toEqual(["001", "042", 105]);
-    // The first few and the last, as they were given out. Put new fish on the end.
-    expect([FISHE_DEX.slice(0, 5), FISHE_DEX[104]]).toEqual([["clover-carp", "bonfire-salmon", "treasure-chest-boxfish", "ladybug-chub", "bloom-bass"], "rosehip-arowana"]);
+    // One from each set, as they were given out. Put new fish on the end.
+    const numbers = (["trout", "raindrop-minnow", "sandcastle-goby", "maple-leaf-minnow", "snowflake-minnow", "aurora-ray"] as const).map(numberText);
+    expect(numbers).toEqual(["001", "022", "043", "064", "085", "105"]);
   });
-  it("mixed up: a number says nothing about a fish's rarity", () => {
-    const ranks = FISHE_DEX.map((id) => RARITIES.indexOf(rarityOf(id)!));
-    const steps = ranks.slice(1).filter((r, i) => r < ranks[i]!).length;
-    expect(steps).toBeGreaterThan(20);
+  it("set by set, 21 each, from Common to Mythic", () => {
+    FISH_SET_IDS.forEach((set, i) => {
+      const fish = FISHE_DEX.slice(i * 21, i * 21 + 21);
+      expect(fish.every((id) => setOf(id) === set)).toBe(true);
+      const ranks = fish.map((id) => RARITIES.indexOf(rarityOf(id)!));
+      expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+    });
   });
 });
 

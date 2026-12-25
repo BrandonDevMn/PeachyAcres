@@ -35,8 +35,8 @@ a Mythic. What a cast needs and costs is [gathering.md](gathering.md)'s (GATHER-
   brought back by a dog (DOG-5), or given by an admin (ADMIN-4). It stays for good, whatever happens to the fish after. That's a row in `fish_catches`, with a count
   of 0 for one they never caught themselves. `GET /me/fish` answers the fish had; a cast says `first`, and a guild take or a dog's find `newFish`, when it's their first.
   *Why gifts count:* the user's choice, knowing guild friends could finish it for each other (2026-12-24).
-- **FISH-11** Every fish has a number that never changes, 001 to 105, in `FISHE_DEX`. They're mixed up, with no pattern, so a number gives nothing away (the user's
-  choice, 2026-12-24). New fish go on the end.
+- **FISH-11** Every fish has a number, in `FISHE_DEX`, set by set and from Common to Mythic in each: Core 001 to 021, Spring 022 to 042, Summer 043
+  to 063, Fall 064 to 084, Winter 085 to 105. New fish go on the end, from 106, whatever their set, so no number moves (the user's choice, 2026-12-24).
 
 (FISH-7 is retired: seasonal fish that couldn't be caught.)
 

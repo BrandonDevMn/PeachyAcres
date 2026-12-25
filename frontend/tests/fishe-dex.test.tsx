@@ -43,6 +43,7 @@ describe("DEX-1: the page", () => {
     render(<App />);
     await openPlace("Fishe-dex");
     expect(await screen.findByRole("heading", { level: 1, name: "Fishe-dex" })).toBeInTheDocument();
+    expect(document.querySelector('img[src="/farm/fishe-dex-banner.webp"]')).toBeInTheDocument(); // SHELL-16
     expect(await screen.findByText("1 of 105")).toBeInTheDocument();
     expect(screen.getByRole("progressbar", { name: "Fish found" })).toHaveAttribute("aria-valuenow", "1");
   });
