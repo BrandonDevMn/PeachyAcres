@@ -49,6 +49,8 @@ describe("ITEM-1: items", () => {
       { id: "adamantine-ingot", name: "Adamantine Ingot" },
       { id: "necronium-ingot", name: "Necronium Ingot" },
       { id: "glass", name: "Glass" },
+      { id: "glass-bottle", name: "Glass Bottle" },
+      { id: "paper", name: "Paper" },
       { id: "uncut-diamond", name: "Uncut Diamond" },
       { id: "diamond", name: "Diamond" },
       { id: "uncut-bloomstone", name: "Uncut Bloomstone" },
@@ -153,6 +155,10 @@ describe("ITEM-1: items", () => {
       { id: "mayonnaise", name: "Mayonnaise" },
       { id: "cheese", name: "Cheese" },
       { id: "yogurt", name: "Yogurt" },
+      // docs/design/alchemy.md and magic.md.
+      { id: "health-potion", name: "Health Potion" },
+      { id: "firebolt-scroll", name: "Firebolt Scroll" },
+      { id: "efficiency-1", name: "Efficiency 1 Rune" },
     ]);
   });
 

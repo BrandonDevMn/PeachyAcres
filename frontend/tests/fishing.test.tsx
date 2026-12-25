@@ -267,7 +267,7 @@ describe("ITEM-1: the trout in the inventory", () => {
     expect(ITEMS.map((i) => i.id)).toEqual([
       "gold", "fishing-pole", "stone-fishing-pole", "copper-fishing-pole", "iron-fishing-pole", "gold-fishing-pole", "diamond-fishing-pole", "darksteel-fishing-pole", "mythreal-fishing-pole", "adamantine-fishing-pole", "necronium-fishing-pole", ...FISH,
       // docs/design/gathering.md.
-      "pickaxe", "stone-pickaxe", "copper-pickaxe", "iron-pickaxe", "gold-pickaxe", "diamond-pickaxe", "darksteel-pickaxe", "mythreal-pickaxe", "adamantine-pickaxe", "necronium-pickaxe", "stone", "coal", "copper-ore", "sand", "iron-ore", "gold-ore", "darksteel-ore", "mythreal-ore", "adamantine-ore", "necronium-ore", "copper-ingot", "iron-ingot", "gold-ingot", "darksteel-ingot", "mythreal-ingot", "adamantine-ingot", "necronium-ingot", "glass", "uncut-diamond", "diamond", "uncut-bloomstone", "uncut-sunburst-ruby", "uncut-amberleaf", "uncut-frost-sapphire", "bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire",
+      "pickaxe", "stone-pickaxe", "copper-pickaxe", "iron-pickaxe", "gold-pickaxe", "diamond-pickaxe", "darksteel-pickaxe", "mythreal-pickaxe", "adamantine-pickaxe", "necronium-pickaxe", "stone", "coal", "copper-ore", "sand", "iron-ore", "gold-ore", "darksteel-ore", "mythreal-ore", "adamantine-ore", "necronium-ore", "copper-ingot", "iron-ingot", "gold-ingot", "darksteel-ingot", "mythreal-ingot", "adamantine-ingot", "necronium-ingot", "glass", "glass-bottle", "paper", "uncut-diamond", "diamond", "uncut-bloomstone", "uncut-sunburst-ruby", "uncut-amberleaf", "uncut-frost-sapphire", "bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire",
       // docs/design/farming.md.
       "watering-can", "stone-watering-can", "copper-watering-can", "iron-watering-can", "gold-watering-can", "diamond-watering-can", "darksteel-watering-can", "mythreal-watering-can", "adamantine-watering-can", "necronium-watering-can", "strawberry-seeds", "peach-seeds", "pumpkin-seeds", "coffee-seeds", "thistle-seeds", "strawberry", "peach", "pumpkin", "coffee-beans", "thistle",
       // docs/design/gathering.md.
@@ -284,6 +284,7 @@ describe("ITEM-1: the trout in the inventory", () => {
       "egg",
       "scrambled-eggs", "cooked-fish", "coffee",
       "honey", "mayonnaise", "cheese", "yogurt", // docs/design/creameries.md
+      "health-potion", "firebolt-scroll", "efficiency-1", // docs/design/alchemy.md and magic.md
     ]);
   });
 });

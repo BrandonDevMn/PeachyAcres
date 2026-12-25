@@ -200,11 +200,12 @@ export interface Battle {
 }
 
 export type BattleEvent =
-  | { type: "you_hit"; amount: number }
+  /** COMBAT-19, COMBAT-20: `spell` is the scroll it came from, when not a Sword; `weak` when the enemy is weak to it. */
+  | { type: "you_hit"; amount: number; spell?: import("./items").ItemId; weak?: true }
   /** `move` is left out only in answers saved before there were moves. */
   | { type: "enemy_hit"; amount: number; move?: import("./combat").MoveId }
   /** COMBAT-13. */
-  | { type: "you_miss" }
+  | { type: "you_miss"; spell?: import("./items").ItemId }
   | { type: "enemy_miss"; move: import("./combat").MoveId }
   /** COMBAT-15: both totals; only a fight's first events have it. */
   | { type: "initiative"; you: number; enemy: number; first: "you" | "enemy" }
@@ -514,6 +515,7 @@ export type ErrorCode =
   | "too_many_bales" // docs/design/hay-there.md
   | "no_workbench" // docs/design/crafting.md
   | "no_kitchen" // docs/design/kitchen.md
+  | "no_magic_table" // docs/design/magic.md
   | "no_aquarium" // docs/design/aquarium.md
   | "not_hungry" // docs/design/kitchen.md
   | "not_ready" // docs/design/smelters.md
@@ -1321,6 +1323,51 @@ export interface CreameryWorkResponse extends CreameriesResponse {
   count: number;
   /** What came out, by item; empty after loading. */
   got: import("./items").InventoryItem[];
+  stats: PlayerStats;
+  items: import("./items").InventoryItem[];
+}
+
+// Alchemy stands, docs/design/alchemy.md: the same as smelters.
+
+export interface StandView {
+  stand: number;
+  /** What it's brewing, or null when it's empty. */
+  making: import("./alchemy").PotionId | null;
+  ready: boolean;
+}
+/** GET /api/v1/me/alchemy. */
+export interface AlchemyResponse {
+  stands: StandView[];
+  nextCost: CraftCost;
+}
+/** POST /api/v1/me/alchemy { stand }: the wizard sells the next one. */
+export interface StandBuildResponse extends AlchemyResponse {
+  items: import("./items").InventoryItem[];
+}
+/** POST /api/v1/me/alchemy/loads: one stand, or as many empty ones as can be. `with` is the fish (ALCH-3); a Trout when left out. */
+export type StandLoadRequest = { makes: import("./alchemy").PotionId; with?: import("./items").ItemId } & ({ stand: number } | { all: true });
+/** POST /api/v1/me/alchemy/potions. */
+export type StandTakeRequest = { stand: number } | { all: true };
+export interface StandWorkResponse extends AlchemyResponse {
+  /** How many stands this loaded or emptied. */
+  count: number;
+  /** What came out, by item; empty after loading. */
+  got: import("./items").InventoryItem[];
+  stats: PlayerStats;
+  items: import("./items").InventoryItem[];
+}
+
+// The magic table, docs/design/magic.md: GET, POST and /crafts at /api/v1/me/magic-table answer as the workbench's do.
+
+/** POST /api/v1/me/magic-table/enchantments: this rune on this tool; `toolId` is null for a new one (OwnedTool.id). */
+export interface EnchantRequest {
+  rune: import("./magic").RuneId;
+  itemId: import("./items").ItemId;
+  toolId: string | null;
+}
+export interface EnchantResponse extends ToolsAfter {
+  itemId: import("./items").ItemId;
+  rune: import("./magic").RuneId;
   stats: PlayerStats;
   items: import("./items").InventoryItem[];
 }

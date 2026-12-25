@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { itemIcon } from "../icons";
 import { buyerOf } from "../itemInfo";
 import { compare, doesOf, gradeOf, kindName, placeOf, priceOf, usedIn } from "../inventory";
+import { ownInfo } from "../myTools";
 import { RARITY_COLOR } from "../rarity";
 import { firstName } from "../shopkeepers";
 import Sheet from "./Sheet";
@@ -50,7 +51,7 @@ export default function ItemCard({ item, count = true, inUse, yours, bag, onClos
   const price = priceLine(id);
   const recipes = usedIn(id);
   const tool = toolInfo(id);
-  const now = inUse && tool && inUse.itemId !== id ? toolInfo(inUse.itemId) : null;
+  const now = inUse && tool && inUse.itemId !== id ? ownInfo(inUse) : null;
   const have = (ids: readonly string[]) => (bag ?? []).reduce((sum, i) => sum + (ids.includes(i.itemId) ? i.quantity : 0), 0);
 
   const about = (

@@ -63,12 +63,16 @@ Both sides work the same way, with a weapon or a move, so a player could one day
   Sword and needs none. Leaving the battle's page for any other is running away too; opening The Crossroads alone isn't, nor is closing the
   game or locking the phone: the battle waits. The next battle is a new one, at full health.
   *Why no XP:* starting and running over and over would be nearly free levels.
-- **COMBAT-7** Item eats one food from the Bag (COOK-4): it heals first, then the enemy hits back. It needs no
-  Sword, wears none and earns no XP. Something that isn't food or that you have none of (409
+- **COMBAT-7** Item eats one food from the Bag (COOK-4), or casts a scroll (COMBAT-19). Food: it heals first, then the enemy hits back. It needs no
+  Sword, wears none and earns no XP. Something that's neither, or that you have none of (409
   `no_usable_item`), or that would add nothing (COOK-5, 409 `not_hungry`), uses no turn.
 - **COMBAT-8** Health is the character's own; a battle never takes it below 0.
 - **COMBAT-12** An Attack takes energy, by the Sword's tier (SKILL-16). With less than that it's 409
   `too_tired_to_attack`, "Too tired to attack. You need {energy} energy.", and no turn is used. Item and Run still work.
+- **COMBAT-19** A spell scroll (MAGIC-2) is cast with Item and takes the turn. A Firebolt hits and hurts exactly as a Wooden Sword does (COMBAT-13,
+  COMBAT-14, `shared/magic.ts`), and its damage is fire. It takes that Sword's energy (COMBAT-12) and earns an Attack's XP, but needs no Sword and
+  wears none. The scroll is used up, hit or miss.
+- **COMBAT-20** A monster weak to a type of damage (`balance.combat.weakTo`) takes `weakTimes` as much of it. None is, for now.
 
 ## Ending
 

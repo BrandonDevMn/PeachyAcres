@@ -57,6 +57,40 @@ function screenFor(battle: Battle = SASQUATCH, extra: Partial<Parameters<typeof 
   return props;
 }
 
+describe("COMBAT-19, COMBAT-20: spell scrolls in a battle", () => {
+  it("say what they did", () => {
+    expect(eventText({ type: "you_hit", amount: 4, spell: "firebolt-scroll" }, "sasquatch")).toBe("You cast Firebolt at Sasquatch! It hit, dealing 4 fire damage.");
+    expect(eventText({ type: "you_hit", amount: 8, spell: "firebolt-scroll", weak: true }, "sasquatch")).toBe("You cast Firebolt at Sasquatch! It hit, dealing 8 fire damage. Sasquatch is weak to fire!");
+    expect(eventText({ type: "you_miss", spell: "firebolt-scroll" }, "sasquatch")).toBe("You cast Firebolt at Sasquatch! It missed.");
+  });
+
+  const open = async (energy: number) => {
+    const sent: { action: string; itemId?: string }[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === "/api/v1/me/inventory") return Response.json({ items: [{ itemId: "firebolt-scroll", quantity: 1 }, { itemId: "health-potion", quantity: 1 }, { itemId: "stone", quantity: 1 }] });
+      sent.push(JSON.parse(String(init!.body)));
+      return Response.json({ battle: { ...SASQUATCH, enemyHp: 2, turn: 1 }, events: [{ type: "you_hit", amount: 4, spell: "firebolt-scroll" }, { type: "enemy_miss", move: "big-swat" }], stats: stats(5, energy - 60), items: [], tools: [] });
+    }));
+    screenFor(SASQUATCH, { player: { ...PLAYER, stats: stats(5, energy) } });
+    await userEvent.click(screen.getByRole("button", { name: "Item" }));
+    return sent;
+  };
+
+  it("are under Item with the food; one tap casts", async () => {
+    const sent = await open(900);
+    expect(await screen.findByText("Using one takes your turn.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Drink Health Potion/ })).toBeEnabled();
+    await userEvent.click(screen.getByRole("button", { name: /^Cast Firebolt Scroll/ }));
+    await waitFor(() => expect(sent).toMatchObject([{ action: "item", itemId: "firebolt-scroll" }]));
+    expect(await screen.findByTestId("battle-message")).toHaveTextContent("You cast Firebolt at Sasquatch!");
+  });
+
+  it("too tired says how much it takes", async () => {
+    await open(59);
+    expect(await screen.findByText(/You need 60 energy\./)).toBeInTheDocument();
+  });
+});
+
 describe("BATTLEUI-1, BATTLEUI-2: the layout", () => {
   it("you on the left and the enemy on the right, face to face, each with their health; then what happened, then four buttons", () => {
     turnServer([]);

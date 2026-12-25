@@ -31,6 +31,8 @@ export const LIBRARY_PAGE: Record<Page, string | null> = {
   kitchen: "how:cooking",
   smelters: "how:smelting",
   creamery: "how:creamery",
+  alchemy: "how:alchemy",
+  "magic-table": "how:magic",
   aquarium: "place:aquarium",
   bonfire: "place:bonfire",
   // The town: a shopkeeper's page has all their prices
@@ -39,6 +41,7 @@ export const LIBRARY_PAGE: Record<Page, string | null> = {
   petunia: "person:petunia",
   marnie: "person:marnie",
   walter: "person:walter",
+  brewce: "person:brewce",
   daisy: "person:daisy",
   lola: "person:lola",
   community: "how:town-goal",

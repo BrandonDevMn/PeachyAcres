@@ -9,7 +9,7 @@ import { withEnergy } from "../energy";
 import { ENEMIES, enemyIcon } from "../icons";
 import { known, remember } from "../known";
 import type { Page } from "../menus";
-import { inUse, ownsAny, useMyTools } from "../myTools";
+import { inUse, ownsAny, useMyTools, ownInfo } from "../myTools";
 import { ENEMY_NAMES } from "./BattleScreen";
 import { balance } from "@shared/balance";
 import { monsterStats } from "@shared/combat";
@@ -89,7 +89,7 @@ export default function DelvingScreen({
   const strong = isStrong(level);
   const sword = inUse("sword", tools);
   const hasSword = ownsAny("sword", tools);
-  const cost = (sword && toolInfo(sword.itemId)?.energyPerGo) || 0;
+  const cost = (sword && ownInfo(sword).energyPerGo) || 0;
   const blocked = hasSword === false ? NO_SWORD : hasSword && !sword ? pickOne("sword") : null;
   const turn = (by: 1 | -1) => onPick(level + by < deepest ? level + by : undefined);
 

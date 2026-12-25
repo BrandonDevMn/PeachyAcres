@@ -11,6 +11,7 @@ import { ENEMIES, type Fighter, resolveTurn } from "../game/battle";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import type { Battle, BattleEvent, BattleResponse, BattleTurnResponse, EnemyId, BattleStatus } from "../shared/types";
+import { spellInfo } from "../shared/magic";
 import { foodInfo, noUse } from "../shared/food";
 import { gainOf } from "../game/food";
 import type { InventoryItem, ItemId } from "../shared/items";
@@ -110,7 +111,7 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
 
     // Rule 3: the same request again gets its first answer (with the stats as they are now).
     if (row.last_request_id === requestId && row.last_answer) {
-      return c.json({ ...(JSON.parse(row.last_answer) as object), ...(await statsAndItems(c, farmId, row.status === "won" || row.last_answer.includes('"ate"'))), ...(await toolsAfter(c, farmId)) });
+      return c.json({ ...(JSON.parse(row.last_answer) as object), ...(await statsAndItems(c, farmId, row.status === "won" || /"(ate|spell)"/.test(row.last_answer))), ...(await toolsAfter(c, farmId)) });
     }
     if (row.status !== "active") {
       return c.json({ error: { code: "not_in_battle", message: "This battle is over." }, battle: toBattle(row) }, 409);
@@ -118,9 +119,10 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
     if (turn !== row.turn) {
       return c.json({ error: { code: "stale_turn", message: "The battle moved on." }, battle: toBattle(row) }, 409);
     }
-    const eating = action === "item";
-    const food = eating ? foodInfo(input.itemId) : null;
-    if (eating && !food) return apiError(c, 409, "no_usable_item", "You can't use that in a battle.");
+    const using = action === "item";
+    const food = using ? foodInfo(input.itemId) : null;
+    const spell = using ? spellInfo(input.itemId) : null; // COMBAT-19
+    if (using && !food && !spell) return apiError(c, 409, "no_usable_item", "You can't use that in a battle.");
     // COMBAT-5: no sword, no attack (nothing rolled, no turn used).
     const held = await toolInUse(c, farmId, "sword");
     if (action === "attack" && !held) return apiError(c, 409, "no_sword", NO_SWORD);
@@ -133,18 +135,18 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
     const stats = toStats(statColumns(character), c.get("realMonth"));
     const itemId = input.itemId as ItemId;
     // COMBAT-12: no turn used.
-    const cost = sword?.energyPerGo ?? 0;
-    if (stats.energy.current < cost) return apiError(c, 409, "too_tired_to_attack", `Too tired to attack. You need ${cost} energy.`);
-    if (food) {
+    const cost = spell?.energy ?? sword?.energyPerGo ?? 0;
+    if (stats.energy.current < cost) return apiError(c, 409, "too_tired_to_attack", `Too tired to ${spell ? `cast ${spell.name}` : "attack"}. You need ${cost} energy.`);
+    if (using) {
       const has = await c.env.DB.prepare("select 1 from inventory where farm_id = ? and item_id = ?").bind(farmId, itemId).first();
       if (!has) return apiError(c, 409, "no_usable_item", `You have no ${itemName(itemId)}.`);
-      const useless = noUse(food, stats);
+      const useless = food && noUse(food, stats);
       if (useless) return apiError(c, 409, "not_hungry", useless); // COOK-5: no turn used
     }
     const gain = food && gainOf(food, stats);
     const before = await totalXp(c, farmId, "combat"); // docs/design/skills.md
     const { you, armor } = await fighterOf(c, farmId, sword);
-    const result = resolveTurn({ enemy: row.enemy, enemyHp: row.enemy_hp, health: food ? stats.health.current : character.health!, level: row.level ?? 1 }, gain ? { ate: itemId, gain } : (action as "attack" | "run"), battleInt, you);
+    const result = resolveTurn({ enemy: row.enemy, enemyHp: row.enemy_hp, health: food ? stats.health.current : character.health!, level: row.level ?? 1 }, gain ? { ate: itemId, gain } : spell ? { cast: spell } : (action as "attack" | "run"), battleInt, you);
     const hurt = armor && result.events.some((e) => e.type === "enemy_hit") ? armor : null; // COMBAT-16
     const battle: Battle = { ...toBattle(row), enemyHp: result.enemyHp, turn: row.turn + 1, status: result.status };
     // DELVE-2: a win at the deepest level opens the next. Reached levels only grow, so the read can't be ahead of the write.
@@ -173,13 +175,14 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
     const statements = [
       c.env.DB.prepare(
         `update battles set enemy_hp = ?, turn = turn + 1, status = ?, last_request_id = ?, last_answer = ?, updated_at = ?
-           where id = ? and turn = ? and status = 'active'${sword ? ` and ${hasUses(sword)} and exists (select 1 from characters where farm_id = battles.farm_id and energy >= ${cost})` : ""}${food ? ` and exists (select 1 from inventory where farm_id = battles.farm_id and item_id = '${itemId}')` : ""} returning id`,
+           where id = ? and turn = ? and status = 'active'${sword ? ` and ${hasUses(sword)}` : ""}${cost ? ` and exists (select 1 from characters where farm_id = battles.farm_id and energy >= ${cost})` : ""}${using ? ` and exists (select 1 from inventory where farm_id = battles.farm_id and item_id = '${itemId}')` : ""} returning id`,
       ).bind(result.enemyHp, result.status, requestId, JSON.stringify(answer), now(), row.id, row.turn),
       c.env.DB.prepare(
         `update characters set health = ?, energy = case when ? then ${balance.combat.lostEnergy} else max(0, energy + ?) end where farm_id = ? and ${mine}`,
       ).bind(result.health, result.status === "lost" ? 1 : 0, (gain?.energy ?? 0) - cost, farmId, row.id, requestId),
-      // docs/design/skills.md: 1 Combat XP for each Attack, only for the turn this request made.
-      ...(food ? take(c, farmId, requestId, itemId, 1, "exists (select 1 from battles where farm_id = ?1 and last_request_id = ?2)") : sword ? [xpStatement(c, farmId, "combat", "exists (select 1 from battles where id = ?3 and last_request_id = ?4)", row.id, requestId)] : []),
+      ...(using ? take(c, farmId, requestId, itemId, 1, "exists (select 1 from battles where farm_id = ?1 and last_request_id = ?2)") : []),
+      // docs/design/skills.md: 1 Combat XP for each Attack or spell, only for the turn this request made.
+      ...(sword || spell ? [xpStatement(c, farmId, "combat", "exists (select 1 from battles where id = ?3 and last_request_id = ?4)", row.id, requestId)] : []),
     ];
     if (drop) {
       statements.push(
@@ -208,7 +211,7 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
       const now2 = await c.env.DB.prepare("select * from battles where id = ?").bind(row.id).first<BattleRow>();
       return c.json({ error: { code: "stale_turn", message: "The battle moved on." }, battle: toBattle(now2!) }, 409);
     }
-    const body: BattleTurnResponse = { ...answer, ...(await statsAndItems(c, farmId, !!drop || !!food)), ...(await progressAfter(c, farmId, "combat", before)), ...(await toolsAfter(c, farmId, sword, hurt)) };
+    const body: BattleTurnResponse = { ...answer, ...(await statsAndItems(c, farmId, !!drop || using)), ...(await progressAfter(c, farmId, "combat", before)), ...(await toolsAfter(c, farmId, sword, hurt)) };
     return c.json(body);
   });
 

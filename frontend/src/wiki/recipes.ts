@@ -4,7 +4,7 @@ import type { ItemId } from "@shared/items";
 
 // Everything the game can make, in one list, docs/design/library.md (LIB-7). The numbers are balance.ts's.
 
-export type MadeAt = "workbench" | "kitchen" | "smelters" | "creamery";
+export type MadeAt = "workbench" | "kitchen" | "smelters" | "creamery" | "alchemy" | "magic-table";
 export interface Recipe {
   makes: ItemId;
   at: MadeAt;
@@ -17,17 +17,22 @@ export const RECIPES: readonly Recipe[] = [
   ...from("kitchen", balance.kitchen.recipes),
   ...from("smelters", balance.smelting.recipes),
   ...from("creamery", balance.creamery.recipes),
+  ...from("alchemy", balance.alchemy.recipes),
+  ...from("magic-table", balance.magic.recipes),
 ];
 
-/** COOK-2: any Common fish stands in for the Trout. */
-const standsIn = (id: ItemId, r: Recipe) => r.makes === "cooked-fish" && rarityOf(id) === RARITIES[0];
+/** COOK-2, ALCH-3: any Common fish stands in for the Trout. */
+export const takesAnyFish = (r: Recipe): boolean => r.needs.trout !== undefined;
+const standsIn = (id: ItemId, r: Recipe) => takesAnyFish(r) && rarityOf(id) === RARITIES[0];
 
 export const recipeFor = (id: ItemId): Recipe | null => RECIPES.find((r) => r.makes === id) ?? null;
 export const usedIn = (id: ItemId): Recipe[] => RECIPES.filter((r) => r.needs[id] || standsIn(id, r));
 
-/** What Walter builds: each one's page is its place's. `doubles`: the next one costs twice as much. */
+/** What Walter builds and Brewce sells: each one's page is its place's. `doubles`: the next one costs twice as much. */
 export interface Building {
-  id: "barns" | "coops" | "dogs" | "workbench" | "kitchen" | "smelters" | "creamery" | "aquarium" | "bonfire";
+  id: "barns" | "coops" | "dogs" | "workbench" | "kitchen" | "smelters" | "creamery" | "alchemy" | "magic-table" | "aquarium" | "bonfire";
+  /** Who has it: Walter, when left out. */
+  seller?: "brewce";
   cost: Partial<Record<ItemId, number>>;
   doubles: boolean;
 }
@@ -40,6 +45,8 @@ export const BUILDINGS: readonly Building[] = [
   { id: "kitchen", cost: balance.kitchen.cost, doubles: false },
   { id: "smelters", cost: { stone: balance.smelting.firstCost, gold: balance.smelting.firstCost }, doubles: true },
   { id: "creamery", cost: each(balance.creamery.firstCost), doubles: true },
+  { id: "alchemy", cost: balance.alchemy.firstCost, doubles: true, seller: "brewce" },
+  { id: "magic-table", cost: balance.magic.cost, doubles: false, seller: "brewce" },
   { id: "aquarium", cost: balance.aquarium.cost, doubles: false },
   { id: "bonfire", cost: balance.bonfire.cost, doubles: false },
 ];

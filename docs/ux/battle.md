@@ -25,7 +25,7 @@ the buttons, playable one-handed.
   attack under way finishes), when the fight ends, when there's too little energy, when the Sword breaks, on any refusal and when
   the connection fails. It's never on when a battle opens.
   *Why it doesn't stop for low health:* the user's choice (2026-12-23), knowing it can lose the fight.
-- **BATTLEUI-6** Item opens a sheet of the food you carry (INV-9), each with what it gives and Eat (Drink for
+- **BATTLEUI-6** Item opens a sheet of the food and spell scrolls you carry (INV-9), each with what it gives and Eat (Drink for
   Coffee and Milk), off and saying why when it would add nothing (COOK-5), and "Eating uses your
   turn."; with none, "You have no food. Cook some in your kitchen." Cancel costs no turn. The box says "You
   ate Scrambled Eggs: +3 health, +100 energy!", then the enemy's hit.

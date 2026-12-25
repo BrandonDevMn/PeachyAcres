@@ -26,7 +26,7 @@ const PLACES: Farm["places"] = [
 ];
 const QUIET: Farm = {
   energy: 1000, month: "sprong", items: [], tools: TOOLS, plots: plots(), barns: [], coops: [], dogs: fakeKennels([]),
-  smelters: { smelters: [], nextCost: {} as never }, creameries: { creameries: [], nextCost: {} as never }, jobs: { jobs: [], hearts: [] }, places: PLACES,
+  smelters: { smelters: [], nextCost: {} as never }, creameries: { creameries: [], nextCost: {} as never }, alchemy: { stands: [], nextCost: {} as never }, jobs: { jobs: [], hearts: [] }, places: PLACES,
 };
 const BUSY: Farm = {
   ...QUIET,
@@ -42,6 +42,16 @@ const BUSY: Farm = {
 const ids = (over: Partial<Farm>, from = QUIET) => todosFor({ ...from, ...over }).map((t) => t.id);
 const row = (id: string, over: Partial<Farm>, from = QUIET) => todosFor({ ...from, ...over }).find((t) => t.id === id);
 const GATHERS = ["pond", "tunnel", "woodland", "delving"];
+
+describe("ALCHUI-3: alchemy stands on Todos", () => {
+  const stands = (...states: ("empty" | "working" | "ready")[]) => ({ stands: states.map((m, i) => ({ stand: i + 1, making: m === "empty" ? null : ("health-potion" as const), ready: m === "ready" })), nextCost: {} as never });
+  it("take what's ready, and brew when a Coal, a Glass Bottle and any Common fish are there", () => {
+    expect(row("take-alchemy", { alchemy: stands("ready", "ready", "working") })).toMatchObject({ title: "Take your potions", covers: 2, job: { kind: "take", from: "alchemy" } });
+    const some = { alchemy: stands("empty") };
+    expect(row("load-alchemy", { ...some, items: bag({ coal: 1, "glass-bottle": 1, "mudpie-minnow": 1 }) })).toMatchObject({ title: "Brew some potions", go: "alchemy" });
+    expect(row("load-alchemy", { ...some, items: bag({ coal: 1, "glass-bottle": 1, "clover-carp": 1 }) })).toBeUndefined();
+  });
+});
 
 describe("TODO-2: low energy", () => {
   it("below 60 the only row is Sleep, whatever else there is; at 60 the list is back", () => {
@@ -66,7 +76,7 @@ describe("TODO-3, TODO-7: the rows and their order", () => {
   });
 
   it("nothing known yet makes nothing up", () => {
-    expect(ids({ items: null, tools: null, plots: null, barns: null, coops: null, dogs: null, smelters: null, creameries: null, jobs: null })).toEqual(GATHERS);
+    expect(ids({ items: null, tools: null, plots: null, barns: null, coops: null, dogs: null, smelters: null, creameries: null, alchemy: null, jobs: null })).toEqual(GATHERS);
   });
 
   it("no Load without enough for a recipe, no Plant without seeds that grow now, no job without all its items", () => {

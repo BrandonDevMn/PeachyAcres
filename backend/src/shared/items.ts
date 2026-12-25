@@ -151,6 +151,9 @@ export const ITEMS = [
   { id: "adamantine-ingot", name: "Adamantine Ingot" },
   { id: "necronium-ingot", name: "Necronium Ingot" },
   { id: "glass", name: "Glass" },
+  // For alchemy and magic, docs/design/crafting.md (CRAFT-8).
+  { id: "glass-bottle", name: "Glass Bottle" },
+  { id: "paper", name: "Paper" },
   { id: "uncut-diamond", name: "Uncut Diamond" },
   { id: "diamond", name: "Diamond" }, // cut at the workbench (CRAFT-7)
   { id: "uncut-bloomstone", name: "Uncut Bloomstone" },
@@ -257,6 +260,10 @@ export const ITEMS = [
   { id: "mayonnaise", name: "Mayonnaise" },
   { id: "cheese", name: "Cheese" },
   { id: "yogurt", name: "Yogurt" },
+  // Alchemy and magic, docs/design/alchemy.md and magic.md.
+  { id: "health-potion", name: "Health Potion" },
+  { id: "firebolt-scroll", name: "Firebolt Scroll" },
+  { id: "efficiency-1", name: "Efficiency 1 Rune" },
 ] as const;
 
 export type ItemId = (typeof ITEMS)[number]["id"];

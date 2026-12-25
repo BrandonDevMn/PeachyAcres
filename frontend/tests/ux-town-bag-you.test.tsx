@@ -160,7 +160,12 @@ describe("INV-11, INV-15: categories", () => {
       coal: ["Stone and jewels", "Found in Pebblepick Tunnel, from stage 05, or smelted from Oak Wood"],
       ...Object.fromEntries([["copper", 11], ["iron", 21], ["gold", 31], ["darksteel", 51], ["mythreal", 61], ["adamantine", 71], ["necronium", 81]].map(([m, from]) => [`${m}-ore`, ["Stone and jewels", `Found in Pebblepick Tunnel, from stage ${from}. Smelt it into an ingot`]])),
       sand: ["Stone and jewels", "Found in Pebblepick Tunnel, from stage 15. Smelt it into Glass"],
-      glass: ["Stone and jewels", "Smelted from Sand. Walter Wall builds an aquarium with it"], // SMELT-3
+      glass: ["Stone and jewels", "Smelted from Sand. For an aquarium, an alchemy stand or a Glass Bottle"], // SMELT-3
+      "glass-bottle": ["Magic", "Made from Glass at your workbench. Potions go in it"], // CRAFT-8
+      paper: ["Magic", "Made from Oak Wood at your workbench. Spell scrolls are written on it"],
+      "health-potion": ["Magic", "Brewed on your alchemy stand"], // ALCH-3
+      "firebolt-scroll": ["Magic", "Made at your magic table. Cast it in a battle, with the Item button"], // MAGIC-2
+      "efficiency-1": ["Magic", "Goes on a tool at your magic table. Can't be found for now"], // MAGIC-6
       "uncut-diamond": ["Stone and jewels", "Found in Pebblepick Tunnel, from stage 41. Cut it at your workbench"],
       diamond: ["Stone and jewels", "Cut from an Uncut Diamond at your workbench. Makes Diamond tools and armor there"], // CRAFT-7
       "uncut-bloomstone": ["Stone and jewels", "Can't be found for now. Rocky Rhodes still buys them"],

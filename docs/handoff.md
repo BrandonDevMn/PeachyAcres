@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-24 (after changes 176 to 180). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-24 (after change 181). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -233,6 +233,11 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   a tier, not 5 (SKILL-10), and Gill pays double, Claude's suggestion after pushing back on weaker poles. 179: planting and harvesting need the Watering can, cost
   what watering does and wear it (FARM-5, FARM-8, FARM-11). 180: finds roll a d100 each, with new chances (GATHER-5), and Rocky pays half from Uncut Diamond on, so a hit at stage 81
   earns about 50 Peachies (41 before). An Uncut Diamond now pays the same as Gold Ore (25): Claude told the user. The user said no to new finds in the woods for now. No migration.
+- Change 181 shipped: the wizard, Brewce Charmwell at Brewitched (TOWN-1), alchemy stands and Health Potions (ALCH), the magic table with Firebolt Scrolls and
+  enchanting (MAGIC), and Glass Bottles and Paper at the workbench (CRAFT-8). Migration 0041: two new tables and an empty column on `tools` and `guild_chest_tools`. The user's 15
+  pictures and Brewce's words are in. The user knows a Firebolt is no better than the free Wooden Sword until something is weak to fire, and that no rune can be
+  found yet: an admin adds one to test. Claude's picks, approved: the energies, 37 for the enchanted axe, one enchantment a tool. For the user to check: his place in
+  the town's order (after Nailed It), a Magic chip in the Bag, and the five library lines (LIB-15).
 - The user asked about storage (2026-12-24): iOS 17 and later gives a Home Screen app about 60% of the disk; everything in `public/` is 15 MB.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
@@ -240,6 +245,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 
 ## Waiting on the user
 
+- **From change 181**: screenshots of Brewitched, of Alchemy with a stand empty, working and ready, of the Magic Table, of an enchanted Iron Axe on the foraging page, and of a Firebolt in a
+  boss fight. Next for magic: where runes come from, and who is weak to fire.
 - **From changes 176 to 180**: screenshots of the bottom bar, best on a two-digit Summer or Winter day, and of the Fishe-dex's top. Ask how farming feels at 18 energy a crop with a Wooden can
   (plant, one watering, harvest), how fishing pays, and whether ore comes fast enough.
 - **Screenshots from change 167**: the Fishe-dex, an entry had and not had, and the first-of-a-fish pop-up filling with color (DEX-8).

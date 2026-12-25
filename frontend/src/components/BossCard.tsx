@@ -10,7 +10,7 @@ import { startBossFight } from "../api";
 import { withEnergy } from "../energy";
 import { enemyIcon } from "../icons";
 import type { Page } from "../menus";
-import { inUse, ownsAny, useMyTools } from "../myTools";
+import { inUse, ownsAny, useMyTools, ownInfo } from "../myTools";
 import ToolCard, { NO_ARMOR } from "./ToolCard";
 
 // ACT-16: the boss of a stage of the mine (docs/design/mine-bosses.md), and the way into the fight. The server decides.
@@ -51,7 +51,7 @@ export default function BossCard({
   const m = monsterStats(boss.id, stage);
   const sword = inUse("sword", tools);
   const hasSword = ownsAny("sword", tools);
-  const cost = (sword && toolInfo(sword.itemId)?.energyPerGo) || 0;
+  const cost = (sword && ownInfo(sword).energyPerGo) || 0;
   const blocked = hasSword === false ? NO_SWORD : hasSword && !sword ? pickOne("sword") : null;
   const fight = async () => {
     setBusy(true);

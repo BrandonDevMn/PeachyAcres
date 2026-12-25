@@ -33,7 +33,8 @@ import { casinoRoutes } from "./routes/casino";
 import { dogRoutes } from "./routes/dogs";
 import { guildRoutes } from "./routes/guilds";
 import { jobRoutes } from "./routes/jobs";
-import { creameryRoutes, smelterRoutes } from "./routes/overnight";
+import { magicRoutes } from "./routes/magic";
+import { alchemyRoutes, creameryRoutes, smelterRoutes } from "./routes/overnight";
 import { aquariumRoutes } from "./routes/aquarium";
 import { bonfireRoutes } from "./routes/bonfire";
 import { KITCHEN, WORKBENCH, craftingRoutes } from "./routes/workbench";
@@ -128,6 +129,8 @@ export function createApp(
   me.route("/kitchen", craftingRoutes(KITCHEN, now)); // docs/design/kitchen.md
   me.route("/smelters", smelterRoutes()); // docs/design/smelters.md
   me.route("/creameries", creameryRoutes()); // docs/design/creameries.md
+  me.route("/alchemy", alchemyRoutes()); // docs/design/alchemy.md
+  me.route("/magic-table", magicRoutes(now)); // docs/design/magic.md
   me.route("/aquarium", aquariumRoutes(now)); // docs/design/aquarium.md
   me.route("/bonfire", bonfireRoutes(now)); // docs/design/bonfire.md
   me.route("/marnie", merchantRoutes("marnie")); // docs/design/town.md

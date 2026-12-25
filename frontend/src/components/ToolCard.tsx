@@ -5,7 +5,7 @@ import { pickTool } from "../api";
 import { itemIcon } from "../icons";
 import { inUse, useMyTools } from "../myTools";
 import Sheet from "./Sheet";
-import ToolRows, { UsesBar, usesText } from "./ToolRows";
+import ToolRows, { RuneTag, UsesBar, usesText } from "./ToolRows";
 
 // "Currently using" and "Your tools", docs/ux/action-screens.md (ACT-5, ACT-10): the tool in use with its
 // durability, and every one of its kind to pick from. On every page that uses a tool.
@@ -69,6 +69,7 @@ export default function ToolCard({
           <span className="block font-rounded text-lg font-bold">{used ? itemName(used.itemId) : tools === null ? "…" : mine.length > 0 ? (kind === "armor" ? "No armor on" : `No ${kindName(kind)} in use`) : `No ${kindName(kind)}`}</span>
           <span className="block text-sm text-bark/65">{used ? `${kind === "armor" ? `Blocks ${toolInfo(used.itemId)!.armor} · ` : ""}${usesText(used)}` : mine.length > 0 ? "Tap to pick one" : (kind === "armor" ? "Tap to see how to get some" : "Tap to see your tools")}</span>
           {used && <UsesBar tool={used} />}
+          {used && <RuneTag tool={used} />}
         </span>
         <span aria-hidden="true" className="text-2xl text-peach-600">›</span>
       </button>

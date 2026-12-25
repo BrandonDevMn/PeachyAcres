@@ -1,11 +1,11 @@
-import type { AquariumResponse, BonfireResponse, CreameriesResponse, DogsResponse, SmeltersResponse, WorkbenchResponse } from "@shared/types";
+import type { AlchemyResponse, AquariumResponse, BonfireResponse, CreameriesResponse, DogsResponse, SmeltersResponse, WorkbenchResponse } from "@shared/types";
 import { useSyncExternalStore } from "react";
 import { known, onKnown, remember } from "./known";
 
-// What Walter has built, docs/ux/app-shell.md (SHELL-17): the launcher shows a building's tile only once the
+// What Walter has built and Brewce has sold, docs/ux/app-shell.md (SHELL-17): the launcher shows a building's tile only once the
 // player has one. It reads what the server last said (known.ts), so a new building shows at once.
 
-export const BUILDINGS = ["barns", "coops", "dogs", "workbench", "kitchen", "smelters", "creameries", "aquarium", "bonfire"] as const;
+export const BUILDINGS = ["barns", "coops", "dogs", "workbench", "kitchen", "smelters", "creameries", "alchemy", "magic-table", "aquarium", "bonfire"] as const;
 export type Building = (typeof BUILDINGS)[number];
 
 /** How many of each the server's remembered answer has. */
@@ -17,10 +17,12 @@ const COUNT: Record<Building, () => number | undefined> = {
   kitchen: () => builtOnce("kitchen"),
   smelters: () => known<SmeltersResponse>("smelters")?.smelters.length,
   creameries: () => known<CreameriesResponse>("creameries")?.creameries.length,
+  alchemy: () => known<AlchemyResponse>("alchemy")?.stands.length,
+  "magic-table": () => builtOnce("magic-table"),
   aquarium: () => builtOnce("aquarium"),
   bonfire: () => builtOnce("bonfire"),
 };
-function builtOnce(key: "workbench" | "kitchen" | "aquarium" | "bonfire") {
+function builtOnce(key: "workbench" | "kitchen" | "magic-table" | "aquarium" | "bonfire") {
   const answer = known<WorkbenchResponse | AquariumResponse | BonfireResponse>(key);
   return answer ? Number(answer.built) : undefined;
 }

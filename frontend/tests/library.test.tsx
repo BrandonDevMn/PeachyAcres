@@ -5,7 +5,7 @@ import { hitChance } from "@shared/combat";
 import { FISH, FISH_SETS, FISH_SET_IDS, RARITIES } from "@shared/fish";
 import { ITEMS, type ItemId, itemName } from "@shared/items";
 import { stageAt } from "@shared/stages";
-import { TOWNSPEOPLE } from "@shared/townspeople";
+import { RESIDENTS } from "@shared/townspeople";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
@@ -50,7 +50,7 @@ describe("LIB-5, LIB-6: a page for everything", () => {
     expect(new Set(ids).size).toBe(ids.length);
     const wanted = [
       ...ITEMS.map((i) => `item:${i.id}`),
-      ...TOWNSPEOPLE.flatMap((t) => [`person:${t}`, `place:${t}`]),
+      ...RESIDENTS.flatMap((t) => [`person:${t}`, `place:${t}`]),
       ...BUILDINGS.map((b) => `place:${b.id}`),
       ...["pond", "tunnel", "woodland", "delving", "news", "plots"].map((p) => `place:${p}`),
       ...["cow", "chicken", "cavalier"].map((a) => `animal:${a}`),
@@ -88,8 +88,8 @@ describe("LIB-7: an item's page", () => {
       expect(made.rows!.map((x) => [x.id, x.note]), r.makes).toEqual(Object.entries(r.needs).map(([id, n]) => [`item:${id}`, `×${n}`]));
       for (const id of Object.keys(r.needs)) expect(rows(`item:${id}`, "Makes"), id).toContain(`item:${r.makes}`);
     }
-    for (const id of FISH_SETS.winturr.common) expect(rows(`item:${id}`, "Makes")).toEqual(["item:cooked-fish"]); // COOK-2
-    expect(rows("item:glass", "Builds")).toEqual(["place:aquarium"]);
+    for (const id of FISH_SETS.winturr.common) expect(rows(`item:${id}`, "Makes")).toEqual(["item:cooked-fish", "item:health-potion"]); // COOK-2, ALCH-3
+    expect(rows("item:glass", "Builds")).toEqual(["place:alchemy", "place:aquarium"]);
   });
 
   it("who buys it, for every price there is", () => {
@@ -121,8 +121,11 @@ describe("LIB-8: people, places and monsters", () => {
     for (const who of ["rocky", "petunia", "marnie", "walter", "daisy"] as const) expect(rows(`person:${who}`, "Buys")).toEqual(Object.keys(balance.shops.buys[who]).map((id) => `item:${id}`));
     expect(words("person:gill")).toContain("Mythic 5,000 Peachies");
     expect(rows("person:petunia", "Sells")).toEqual(["item:watering-can", "item:iron-watering-can", "item:strawberry-seeds", "item:peach-seeds", "item:pumpkin-seeds", "item:coffee-seeds", "item:thistle-seeds"]);
-    expect(rows("person:walter", "Builds")).toEqual(BUILDINGS.map((b) => `place:${b.id}`));
-    for (const id of TOWNSPEOPLE) expect(words(`person:${id}`)).toContain(TOWN_BIOS[id]);
+    expect(rows("person:walter", "Builds")).toEqual(BUILDINGS.map((b) => `place:${b.id}`).filter((id) => id !== "place:alchemy" && id !== "place:magic-table"));
+    expect(rows("person:brewce", "Sells")).toEqual(["place:alchemy", "place:magic-table"]);
+    expect(words("person:brewce")).not.toContain("Hearts");
+    expect(words("place:magic-table")).toContain("Sold by: Brewce Charmwell");
+    for (const id of RESIDENTS) expect(words(`person:${id}`)).toContain(TOWN_BIOS[id]);
   });
 
   it("a building's page has its cost, and what the next ones cost", () => {
@@ -368,7 +371,7 @@ describe("LIBUI-3, LIBUI-4: lists and pages", () => {
     render(<Library />);
     await userEvent.click(screen.getByRole("button", { name: /^Items/ }));
     const names = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(names).toEqual(["Money", "Tools", "Fish", "Stone and jewels", "Wood and finds", "Seeds", "Crops", "Animals", "Food", "Keepsakes", "Medals"]);
+    expect(names).toEqual(["Money", "Tools", "Fish", "Stone and jewels", "Wood and finds", "Seeds", "Crops", "Animals", "Food", "Magic", "Keepsakes", "Medals"]);
     await userEvent.click(screen.getByRole("button", { name: "Fish" }));
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Fish"]);
     expect(within(screen.getByRole("region", { name: "Fish" })).getAllByRole("button")).toHaveLength(FISH.length);
@@ -378,7 +381,7 @@ describe("LIBUI-3, LIBUI-4: lists and pages", () => {
 
   it("Recipes by where they're made, each opening its item", async () => {
     render(<Library start="section:recipes" />);
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["At the workbench", "In the kitchen", "In a smelter", "In a creamery"]);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["At the workbench", "In the kitchen", "In a smelter", "In a creamery", "On an alchemy stand", "At the magic table"]);
     await userEvent.click(screen.getByRole("button", { name: /^Cheese/ }));
     expect(screen.getByRole("article", { name: "Cheese" })).toBeInTheDocument();
   });

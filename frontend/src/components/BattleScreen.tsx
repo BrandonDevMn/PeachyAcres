@@ -6,6 +6,7 @@ import { stageName } from "@shared/stages";
 import { remember } from "../known";
 import { useEffect, useRef, useState } from "react";
 import { foodInfo, isDrink, noUse } from "@shared/food";
+import { spellInfo } from "@shared/magic";
 import { ITEMS, type InventoryItem, type ItemId, itemName } from "@shared/items";
 import type { Battle, BattleEvent, PlayerStats } from "@shared/types";
 import { getInventory, takeTurn } from "../api";
@@ -17,7 +18,7 @@ import AutoArrows from "./AutoArrows";
 import ToolCard, { NO_ARMOR } from "./ToolCard";
 import { calm } from "../motion";
 import { playSound } from "../sound";
-import { inUse, ownsAny, useMyTools } from "../myTools";
+import { inUse, ownsAny, useMyTools, ownInfo } from "../myTools";
 
 // A battle, docs/design/combat.md: you and the enemy face to face, what has happened so far, and
 // Attack, Auto, Item and Run. The place's banner and name are the page's own. The server rolls and decides
@@ -38,9 +39,13 @@ export function eventText(event: BattleEvent, id: Enemy, sword = "Sword"): strin
   const enemy = ENEMY_NAMES[id];
   switch (event.type) {
     case "you_hit":
+      if (event.spell) {
+        const spell = spellInfo(event.spell)!;
+        return `You cast ${spell.name} at ${enemy}! It hit, dealing ${event.amount} ${spell.type} damage.${event.weak ? ` ${enemy} is weak to ${spell.type}!` : ""}`;
+      }
       return `You swung your ${sword} at ${enemy}! It hit, dealing ${event.amount} damage.`;
     case "you_miss":
-      return `You swung your ${sword} at ${enemy}! It missed.`;
+      return `${event.spell ? `You cast ${spellInfo(event.spell)!.name}` : `You swung your ${sword}`} at ${enemy}! It missed.`;
     case "enemy_hit":
       return `${enemy} ${event.move ? `used ${MOVE_NAMES[event.move]}` : "attacked"}! It hit, dealing ${event.amount} damage.`;
     case "enemy_miss":
@@ -128,16 +133,23 @@ export default function BattleScreen({
   const tools = useMyTools(bag);
   const hasSword = ownsAny("sword", tools);
   const sword = inUse("sword", tools);
-  const cost = (sword && toolInfo(sword.itemId)?.energyPerGo) || 0;
+  const cost = (sword && ownInfo(sword).energyPerGo) || 0;
   // COMBAT-13: what Attack's chance is now, as the server will work it out.
   const chance = sword && combat !== undefined ? hitChance(combat, toolInfo(sword.itemId)!.attackBonus, monsterStats(battle.enemy, battle.level ?? 1).defense) : null;
   // COMBAT-12: a plain reason here, not DS-20's pop-up: its food and its bed don't work in a battle.
   const tired = !!sword && !!player.stats && player.stats.energy.current < cost;
   const cantAttack = hasSword === false || (hasSword === true && !sword) || tired;
   const over = battle.status !== "active";
-  const foods = (bag ?? []).filter((i) => foodInfo(i.itemId));
+  /** COMBAT-7, COMBAT-19: food, and spell scrolls. */
+  const usable = (bag ?? []).filter((i) => foodInfo(i.itemId) || spellInfo(i.itemId));
+  const scrolls = usable.some((i) => spellInfo(i.itemId));
   // COOK-5: why this food would add nothing now; unknown stats leave it to the server.
-  const useless = (id: unknown) => (player.stats ? noUse(foodInfo(id)!, player.stats) : null);
+  const useless = (id: unknown) => {
+    const spell = spellInfo(id);
+    if (!player.stats) return null;
+    if (spell) return player.stats.energy.current < spell.energy ? `You need ${spell.energy} energy.` : null;
+    return noUse(foodInfo(id)!, player.stats);
+  };
 
   const act = async (action: "attack" | "run" | "item", itemId?: ItemId) => {
     if (busy) return;
@@ -300,29 +312,29 @@ export default function BattleScreen({
       {!over && <ToolCard kind="armor" items={bag} noTool={NO_ARMOR} onOffline={onOffline} />}
 
       {itemsOpen && (
-        // COMBAT-7: food uses the turn; closing costs nothing.
+        // COMBAT-7, COMBAT-19: food or a scroll uses the turn; closing costs nothing.
         <Sheet labelledBy="battle-items-title" onClosed={() => setItemsOpen(false)}>
           {(close) => (
             <div className={`${sheetBody} items-center`}>
               <h2 id="battle-items-title" className="font-rounded text-xl font-bold">
                 Items
               </h2>
-              {foods.length === 0 ? (
+              {usable.length === 0 ? (
                 <p>You have no food. Cook some in your kitchen.</p>
               ) : (
                 <>
-                  <p className="text-sm text-bark/80">Eating uses your turn.</p>
+                  <p className="text-sm text-bark/80">{scrolls ? "Using one takes your turn." : "Eating uses your turn."}</p>
                   <div className="flex min-h-0 self-stretch *:flex-1">
                     <Inventory
-                      label="Food"
+                      label={scrolls ? "Things to use" : "Food"}
                       view="list"
-                      items={foods}
+                      items={usable}
                       onPick={(f) => {
                         close();
                         void act("item", f.itemId as ItemId);
                       }}
                       words={(f) => {
-                        const verb = isDrink(f.itemId) ? "Drink" : "Eat";
+                        const verb = spellInfo(f.itemId) ? "Cast" : isDrink(f.itemId) ? "Drink" : "Eat";
                         return { verb, why: useless(f.itemId), label: `${verb} ${itemName(f.itemId)}` };
                       }}
                     />

@@ -1,6 +1,6 @@
 import type { InventoryItem } from "@shared/items";
 import { itemName } from "@shared/items";
-import type { CreameriesResponse, DogsResponse, JobsResponse, Month, PlayerStats, PlotsResponse, SmeltersResponse } from "@shared/types";
+import type { AlchemyResponse, CreameriesResponse, DogsResponse, JobsResponse, Month, PlayerStats, PlotsResponse, SmeltersResponse } from "@shared/types";
 import { useEffect, useRef, useState } from "react";
 import { type Answer, fieldAll, fillKennelTrough, getDogs, getPlots, sendAllDogs } from "../api";
 import { itemIcon } from "../icons";
@@ -10,6 +10,7 @@ import { myTools, useMyTools } from "../myTools";
 import { type Farm, type Todo, type TodoJob, jobsFor, todosFor } from "../todos";
 import AutoArrows from "./AutoArrows";
 import { BARNS, type BuildingView, COOPS, workEvery } from "./BarnsScreen";
+import { ALCHEMY } from "./AlchemyScreen";
 import { CREAMERY } from "./CreameryScreen";
 import { rememberField } from "./FieldScreen";
 import type { MachineKind } from "./MachinesScreen";
@@ -81,7 +82,7 @@ async function perform(job: TodoJob): Promise<Done> {
       return { stats, items, did: job.kind === "harvest" ? { verb: "Harvested", count: crops, one: "crop" } : { verb: "Watered", count: slots, one: "plant" } };
     }
     case "take":
-      return job.from === "smelters" ? takeAll(SMELTER) : takeAll(CREAMERY);
+      return job.from === "smelters" ? takeAll(SMELTER) : job.from === "creameries" ? takeAll(CREAMERY) : takeAll(ALCHEMY);
     case "send": {
       const answer = await sendAllDogs();
       if (answer.kind !== "done") {
@@ -188,6 +189,7 @@ export default function TodosScreen({
     dogs: known<DogsResponse>("dogs"),
     smelters: known<SmeltersResponse>("smelters"),
     creameries: known<CreameriesResponse>("creameries"),
+    alchemy: known<AlchemyResponse>("alchemy"),
     jobs: known<JobsResponse>("jobs"),
     places,
   });

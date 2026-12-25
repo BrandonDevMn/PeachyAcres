@@ -1,33 +1,41 @@
 import { foodInfo, isDrink } from "@shared/food";
 import { type ItemId, type InventoryItem, itemName } from "@shared/items";
+import { spellInfo } from "@shared/magic";
 import { TOOL_TIERS, tierWord, toolInfo } from "@shared/tools";
 import type { PlayerStats, RecipeView, WorkbenchResponse } from "@shared/types";
-import { useEffect, useRef, useState } from "react";
-import { cookItem, craftItem, getInventory, getKitchen, getWorkbench } from "../api";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { cookItem, craftItem, getInventory, getKitchen, getMagicTable, getWorkbench, makeScroll } from "../api";
 import { withEnergy } from "../energy";
 import { itemIcon, menuIcon } from "../icons";
-import { gainText, toolLine } from "../itemInfo";
+import { gainText, spellLine, toolLine } from "../itemInfo";
 import { known, remember } from "../known";
 import { calm } from "../motion";
+import { choicesOf, pickOf, using } from "../swap";
 import Equation from "./Equation";
+import FishChoice from "./FishChoice";
 import Sheet from "./Sheet";
 import type { Toast } from "./Toasts";
 
-// The Workbench and the Kitchen, docs/ux/workbench.md (CRAFTUI): recipes as equations, and a pop-up that
+// The Workbench and the Kitchen, docs/ux/workbench.md (CRAFTUI), and the magic table's scrolls (docs/ux/magic.md): recipes as equations, and a pop-up that
 // makes one. The server decides what a craft takes and gives (docs/design/crafting.md, kitchen.md).
 
 interface Place {
-  id: "workbench" | "kitchen";
+  id: "workbench" | "kitchen" | "magic-table";
   loading: string;
   none: string;
   /** Its button and its pop-up's words. */
-  verb: "Craft" | "Cook";
+  verb: "Craft" | "Cook" | "Make";
+  /** Who has them. */
+  seller: string;
+  /** The heading over recipes with no tier. */
+  heading: string;
   read: () => Promise<WorkbenchResponse>;
   /** COOK-2: `pick` is the fish that goes in, for a recipe with a choice. */
   make: (itemId: ItemId, pick?: ItemId) => ReturnType<typeof craftItem>;
 }
-const WORKBENCH: Place = { id: "workbench", loading: "Dusting off the workbench…", none: "No workbench yet.", verb: "Craft", read: getWorkbench, make: (itemId) => craftItem(itemId) };
-const KITCHEN: Place = { id: "kitchen", loading: "Warming up the stove…", none: "No kitchen yet.", verb: "Cook", read: getKitchen, make: cookItem };
+const WORKBENCH: Place = { id: "workbench", loading: "Dusting off the workbench…", none: "No workbench yet.", verb: "Craft", seller: "Walter Wall can build you one.", heading: "Alchemy and magic", read: getWorkbench, make: (itemId) => craftItem(itemId) };
+const KITCHEN: Place = { id: "kitchen", loading: "Warming up the stove…", none: "No kitchen yet.", verb: "Cook", seller: "Walter Wall can build you one.", heading: "Recipes", read: getKitchen, make: cookItem };
+const MAGIC: Place = { id: "magic-table", loading: "Polishing the crystal…", none: "No magic table yet.", verb: "Make", seller: "Brewce Charmwell sells them.", heading: "Spell scrolls", read: getMagicTable, make: (itemId) => makeScroll(itemId) };
 
 /** CRAFTUI-4: the hop, the knocks and the pop (index.css, craft-*). */
 export const CRAFT_MS = 1500;
@@ -39,28 +47,19 @@ const needsOf = (r: RecipeView) => Object.entries(r.needs) as [ItemId, number][]
 const have = (items: readonly InventoryItem[], id: string) => items.find((i) => i.itemId === id)?.quantity ?? 0;
 
 /** "a Stone Axe", "an Iron Axe", "Scrambled Eggs". */
-const oneOf = (id: ItemId) => (foodInfo(id) || toolInfo(id)?.kind === "armor" ? itemName(id) : `${/^[AEIOU]/.test(itemName(id)) ? "an" : "a"} ${itemName(id)}`);
+const oneOf = (id: ItemId) => ((foodInfo(id) && id !== "health-potion") || id === "paper" || toolInfo(id)?.kind === "armor" ? itemName(id) : `${/^[AEIOU]/.test(itemName(id)) ? "an" : "a"} ${itemName(id)}`);
 
 /** The tier a recipe stands under: cutting a Diamond stands with what Diamonds make. */
 const tierOf = (id: ItemId) => (id === "diamond" ? "diamond" : toolInfo(id)?.tier);
 
 /** CRAFTUI-2: the recipes under their tier's heading; food has none. */
-const groupsOf = (recipes: readonly RecipeView[]) => {
+const groupsOf = (recipes: readonly RecipeView[], heading: string) => {
   const groups = TOOL_TIERS.map((tier) => {
     const own = recipes.filter((r) => tierOf(r.itemId) === tier);
     return { title: `${tierWord(tier)} ${own.every((r) => toolInfo(r.itemId)?.kind === "armor") ? "armor" : "tools and armor"}`, recipes: own };
   });
-  return [...groups, { title: "Recipes", recipes: recipes.filter((r) => !tierOf(r.itemId)) }].filter((g) => g.recipes.length > 0);
+  return [{ title: heading, recipes: recipes.filter((r) => !tierOf(r.itemId)) }, ...groups].filter((g) => g.recipes.length > 0);
 };
-
-/** COOK-2: the choices in the Bag, most first; and the recipe with one of them in it: the player's, or the one they have most of. */
-const choicesOf = (r: RecipeView, items: readonly InventoryItem[]) => (r.swap?.for ?? []).filter((id) => have(items, id) > 0).sort((a, b) => have(items, b) - have(items, a));
-const pickOf = (r: RecipeView, items: readonly InventoryItem[], picked?: ItemId | null) => {
-  const choices = choicesOf(r, items);
-  return picked && choices.includes(picked) ? picked : (choices[0] ?? r.swap?.item);
-};
-const using = (r: RecipeView, pick: ItemId | undefined): RecipeView =>
-  r.swap && pick ? { ...r, needs: Object.fromEntries(needsOf(r).map(([id, n]) => [id === r.swap!.item ? pick : id, n])) } : r;
 
 /** What's in the way of a craft: "1 more Stone", "10 energy", or null when nothing is. */
 export function missing(r: RecipeView, items: readonly InventoryItem[], energy: number): string | null {
@@ -79,6 +78,12 @@ interface Props {
   onToast?: (toast: Toast) => void;
   onWalter: () => void;
 }
+/** The player as the page has them: the Bag, and the energy. */
+export interface AtTable {
+  items: InventoryItem[];
+  energy: number;
+  fresh: boolean;
+}
 
 export default function WorkbenchScreen(props: Props) {
   return <CraftingScreen {...props} place={WORKBENCH} />;
@@ -87,7 +92,12 @@ export function KitchenScreen(props: Props) {
   return <CraftingScreen {...props} place={KITCHEN} />;
 }
 
-function CraftingScreen(props: Props & { place: Place }) {
+/** MAGICUI-1: `children` is the enchanting, under the scrolls. */
+export function ScrollsScreen(props: Props & { children: (at: AtTable) => ReactNode }) {
+  return <CraftingScreen {...props} place={MAGIC} />;
+}
+
+function CraftingScreen(props: Props & { place: Place; children?: (at: AtTable) => ReactNode }) {
   const { place, items, energy = 0, onItems, onOffline, onWalter } = props;
   const [bench, setBench] = useState(() => known<WorkbenchResponse>(place.id));
   const [fresh, setFresh] = useState(false);
@@ -115,9 +125,9 @@ function CraftingScreen(props: Props & { place: Place }) {
     return (
       <div className="flex flex-col gap-3 rounded-2xl bg-card p-4 text-center shadow-sm">
         <p className="font-semibold">{place.none}</p>
-        <p className="text-bark/80">Walter Wall can build you one.</p>
+        <p className="text-bark/80">{place.seller}</p>
         <button type="button" onClick={onWalter} className={primary}>
-          Visit Walter
+          Visit {place.seller.split(" ")[0]}
         </button>
       </div>
     );
@@ -125,7 +135,7 @@ function CraftingScreen(props: Props & { place: Place }) {
 
   return (
     <>
-      {groupsOf(bench.recipes).map((group) => (
+      {groupsOf(bench.recipes, place.heading).map((group) => (
         <section key={group.title} aria-labelledby={`recipes-${group.title}`} className="flex flex-col gap-2">
           <h2 id={`recipes-${group.title}`} className="font-rounded text-lg font-bold">
             {group.title}
@@ -147,6 +157,7 @@ function CraftingScreen(props: Props & { place: Place }) {
           </ul>
         </section>
       ))}
+      {props.children?.({ items, energy, fresh })}
       {open && <RecipeSheet {...props} items={items} energy={energy} recipe={open} fresh={fresh} onClosed={() => setOpen(null)} />}
     </>
   );
@@ -171,6 +182,7 @@ function RecipeSheet({ place, recipe: asked, items, energy, fresh, onStats, onIt
   const name = itemName(recipe.itemId);
   const tool = toolInfo(recipe.itemId);
   const food = foodInfo(recipe.itemId);
+  const spell = spellInfo(recipe.itemId);
   const why = missing(recipe, items, energy);
   const parts = needsOf(recipe);
   /** Materials only: too little energy opens DS-20's pop-up instead. */
@@ -237,18 +249,9 @@ function RecipeSheet({ place, recipe: asked, items, energy, fresh, onStats, onIt
                 Make {oneOf(recipe.itemId)}?
               </h2>
               <Equation needs={parts} energy={recipe.energy} makes={recipe.itemId} have={(id) => have(items, id)} energyNow={energy} />
-              {choices.length > 1 && (
-                // CRAFTUI-7: which fish goes in.
-                <div role="radiogroup" aria-label="Which fish?" className="flex w-full flex-wrap justify-center gap-2">
-                  {choices.map((id) => (
-                    <button key={id} type="button" role="radio" aria-checked={id === pick} onClick={() => setPicked(id)} className={`flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold ${id === pick ? "bg-orchard/15 ring-2 ring-orchard" : "bg-card ring-1 ring-bark/20"}`}>
-                      <img src={itemIcon(id)} alt="" width={32} height={32} className="h-8 w-8" />
-                      {itemName(id)} ×{have(items, id)}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <FishChoice choices={choices} pick={pick} items={items} onPick={setPicked} />
               {tool && <p className="text-sm text-bark/80">{toolLine(tool)}</p>}
+              {spell && <p className="text-sm text-bark/80">{spellLine(spell)}</p>}
               {food && <p className="text-sm text-bark/80">{isDrink(recipe.itemId) ? "Drinking" : "Eating"} it gives {gainText(food)}</p>}
               <button type="button" disabled={short || !fresh} onClick={withEnergy(energy, recipe.energy, craft)} className={primary}>
                 {place.verb} · {recipe.energy} energy

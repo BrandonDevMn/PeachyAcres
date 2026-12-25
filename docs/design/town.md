@@ -20,6 +20,7 @@ your first tools. Prices live only on the server.
   | Bone to Pick | Monster hunter | Marnie Trinkett |
   | All Together Now | Community center | Bonnie Fyde |
   | Nailed It | Carpenter | Walter Wall |
+  | Brewitched | Wizard's Workshop | Brewce Charmwell |
   | The Moo-tique | Farm animals | Daisy Grazer |
   | The Lucky Peach | Casino | Lola Stakes |
   | Join the Club | Guild hall | Buddy Upp |
@@ -38,7 +39,10 @@ your first tools. Prices live only on the server.
   | Marnie Trinkett | Buys battle keepsakes | `marnie`: monsters' and bosses' drops | Wooden Sword (starter); an Iron one |
   | Daisy Grazer | Animals (ANIMAL) | `daisy`: milk, eggs, Mayonnaise, Cheese | Wooden Milk pail (starter); an Iron one; feed at `feedPrice`; cows and chickens (ANIMAL) |
 
-  Nobody buys tools, seeds, feed, Sand, Glass, ingots, food or cut jewels, Diamonds included (GATHER-11).
+  Brewce Charmwell isn't a shop like these: he sells alchemy stands (ALCH) and the magic table (MAGIC), and buys nothing. So he posts no
+  jobs and has no hearts (NEWS), and isn't in Relationships.
+
+  Nobody buys tools, seeds, feed, Sand, Glass, ingots, food, anything for alchemy and magic, or cut jewels, Diamonds included (GATHER-11).
 
 ## Selling
 
@@ -70,7 +74,8 @@ your first tools. Prices live only on the server.
   Petunia has her own Winter line. Talk (TOWNUI-8) goes through the greetings, and Petunia's Winter
   line with them in Winter. The bios are `TOWN_BIOS` (`menus.ts`). All words are the user's, verbatim,
   except four of Walter's that state plain facts until the user writes them (`WALTER_WALL`,
-  `WORKBENCH_BUILT`) and two the user left to Claude (`KITCHEN_BUILT`, `SMELTER_BUILT`), and `CREAMERY_BUILT`, `AQUARIUM_BUILT` and `BONFIRE_BUILT`, the same plain fact. When nothing can be built, Walter opens with his "few planks short" line.
+  `WORKBENCH_BUILT`) and two the user left to Claude (`KITCHEN_BUILT`, `SMELTER_BUILT`), and `CREAMERY_BUILT`, `AQUARIUM_BUILT` and `BONFIRE_BUILT`, the same plain fact. When nothing can be built, Walter opens with his "few planks short" line. Brewce's words (`brewce.ts`) are the user's; he opens with his line about coin only when
+  it's Peachies that are short for everything he has left to sell.
 
 ## Ideas / not now
 

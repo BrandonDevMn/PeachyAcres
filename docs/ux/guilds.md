@@ -25,7 +25,7 @@ Join the Club (Buddy Upp) → a guild → a member. Each is its own page with Ba
   many and Take, and closes after. Above it, "Put something in" picks from the Bag, then asks how many on the item's card. If you're no
   longer in the guild, the page goes back to Join the Club.
 - **GUILDUI-6** A member's page shows their card, farm, skills and Bag (the inventory, only to look at: INV-8).
-- **GUILDUI-7** A tool, going in or out, shows a row for each number of uses left, with how many ("350 of 350 uses left ×3"). Tapping one
+- **GUILDUI-7** A tool, going in or out, shows a row for each number of uses left, with how many ("350 of 350 uses left ×3"); enchanted ones have their own (MAGICUI-4). Tapping one
   on its own moves it; tapping several asks how many, as for anything else (INV-10: "Take 3"), with "Different ones" to go back. When
   all have the same uses left it asks how many at once, and with a single one the button says its uses left. Wooden tools aren't offered to put in (GUILD-9).
 

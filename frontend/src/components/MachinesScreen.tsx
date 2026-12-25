@@ -1,16 +1,18 @@
 import { type InventoryItem, type ItemId, itemName } from "@shared/items";
 import type { PlayerStats } from "@shared/types";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { type Answer, getInventory } from "../api";
 import { withEnergy } from "../energy";
 import { itemIcon } from "../icons";
 import { known, remember } from "../known";
+import { choicesOf, pickOf, using } from "../swap";
 import Equation from "./Equation";
+import FishChoice from "./FishChoice";
 import Sheet, { sheetBody, sheetList } from "./Sheet";
 import type { Toast } from "./Toasts";
 
-// A machine that works overnight: smelters (docs/ux/smelters.md, SMELTUI) and creameries
-// (docs/ux/creameries.md, CREAMUI). "All" buttons, a card for each, and a pop-up that asks which recipe.
+// A machine that works overnight: smelters (docs/ux/smelters.md, SMELTUI), creameries
+// (docs/ux/creameries.md, CREAMUI) and alchemy stands (docs/ux/alchemy.md, ALCHUI). "All" buttons, a card for each, and a pop-up that asks which recipe.
 // The server decides everything (docs/design/smelters.md, docs/design/creameries.md).
 
 const primary = "min-h-11 min-w-11 rounded-xl bg-peach-600 px-3 font-semibold text-white active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600";
@@ -31,6 +33,8 @@ export interface Recipe {
   needs: Partial<Record<ItemId, number>>;
   /** What the pop-up says you have. */
   shows: readonly ItemId[];
+  /** ALCH-3: `item` in `needs` can be any of these; the pop-up asks which. */
+  swap?: { item: ItemId; for: readonly ItemId[] };
 }
 export type Target = { n: number } | { all: true };
 interface Worked<State> {
@@ -46,8 +50,10 @@ export interface MachineKind<State> {
   Name: string;
   Names: string;
   /** Where its last answer is kept (known.ts). */
-  key: "smelters" | "creameries";
+  key: "smelters" | "creameries" | "alchemy";
   loading: string;
+  /** Who has them. */
+  seller: string;
   energy: { loadEnergy: number; takeEnergy: number };
   recipes: readonly Recipe[];
   /** While it works: "Smelting Iron Ore. Ready tomorrow." */
@@ -55,11 +61,16 @@ export interface MachineKind<State> {
   icon: (state: "empty" | "working" | "ready") => string;
   read: () => Promise<State>;
   machinesOf: (state: State) => MachineView[];
-  load: (load: string, target: Target) => Promise<Answer<Worked<State>>>;
+  load: (load: string, target: Target, pick?: ItemId) => Promise<Answer<Worked<State>>>;
   take: (target: Target) => Promise<Answer<Worked<State>>>;
 }
 
 const partsOf = (recipe: Recipe) => Object.entries(recipe.needs) as [ItemId, number][];
+
+/** The recipe as it would go in now: with the player's pick, or what they have most of. */
+export const asPicked = (recipe: Recipe, items: readonly InventoryItem[], picked?: ItemId | null): Recipe => using(recipe, pickOf(recipe, items, picked));
+const nameIn = (recipe: Recipe, id: ItemId) => (recipe.swap?.for.includes(id) ? "Common fish" : itemName(id));
+const and = (parts: string[]) => (parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`);
 
 /** How many of `count` machines can be loaded with this. */
 export const canLoad = (recipe: Recipe, count: number, items: readonly InventoryItem[], energy: number, loadEnergy: number) =>
@@ -67,8 +78,8 @@ export const canLoad = (recipe: Recipe, count: number, items: readonly Inventory
 
 /** Why not even one can be: "You need Coal.", "You need 1 more Oak Wood." */
 function whyNot(recipe: Recipe, items: readonly InventoryItem[], energy: number, loadEnergy: number): string | null {
-  const short = partsOf(recipe).filter(([id, n]) => have(items, id) < n).map(([id, n]) => (n > 1 ? `${n - have(items, id)} more ${itemName(id)}` : itemName(id)));
-  return short.length ? `You need ${short.join(" and ")}.` : energy < loadEnergy ? "Too tired." : null;
+  const short = partsOf(recipe).filter(([id, n]) => have(items, id) < n).map(([id, n]) => (n > 1 ? `${n - have(items, id)} more ${nameIn(recipe, id)}` : nameIn(recipe, id)));
+  return short.length ? `You need ${and(short)}.` : energy < loadEnergy ? "Too tired." : null;
 }
 
 /** What every machine's page is given. */
@@ -95,6 +106,8 @@ export default function MachinesScreen<State extends object>({ kind, items, ener
   const [refusal, setRefusal] = useState<string | null>(null);
   // What a recipe is being asked for: one machine, or all the empty ones.
   const [asking, setAsking] = useState<number | "all" | null>(null);
+  /** ALCH-3: the fish the player picked. */
+  const [picked, setPicked] = useState<ItemId | null>(null);
 
   const read = async () => {
     const [s, i] = await Promise.all([kind.read(), getInventory()]);
@@ -119,9 +132,9 @@ export default function MachinesScreen<State extends object>({ kind, items, ener
     return (
       <div className="flex flex-col gap-3 rounded-2xl bg-card p-4 text-center shadow-sm">
         <p className="font-semibold">No {names} yet.</p>
-        <p className="text-bark/80">Walter Wall can build you one.</p>
+        <p className="text-bark/80">{kind.seller}</p>
         <button type="button" onClick={onWalter} className={`${primary} w-full`}>
-          Visit Walter
+          Visit {kind.seller.split(" ")[0]}
         </button>
       </div>
     );
@@ -149,15 +162,15 @@ export default function MachinesScreen<State extends object>({ kind, items, ener
   };
   const take = (target: Target) =>
     run(kind.take(target), (a) => a.got.map((g) => ({ icon: itemIcon(g.itemId), text: `+${g.quantity} ${itemName(g.itemId)}` })));
-  const load = (what: string, target: number | "all") =>
-    run(kind.load(what, target === "all" ? { all: true } : { n: target }), (a) => [{ icon: kind.icon("working"), text: a.count === 1 ? `Loaded a ${name}` : `Loaded ${a.count} ${names}` }]);
+  const load = (what: string, target: number | "all", pick?: ItemId) =>
+    run(kind.load(what, target === "all" ? { all: true } : { n: target }, pick), (a) => [{ icon: kind.icon("working"), text: a.count === 1 ? `Loaded ${/^[aeiou]/.test(name) ? "an" : "a"} ${name}` : `Loaded ${a.count} ${names}` }]);
 
   const off = busy || !fresh;
   const ready = machines.filter((s) => s.ready).length;
   const empty = machines.filter((s) => !s.load).length;
   const canTake = Math.min(ready, Math.floor(energy / S.takeEnergy));
   /** With energy to spare: DS-20 has its own answer when there isn't. */
-  const canFill = Math.max(...recipes.map((recipe) => canLoad(recipe, empty, items, Infinity, S.loadEnergy)));
+  const canFill = Math.max(...recipes.map((recipe) => canLoad(asPicked(recipe, items), empty, items, Infinity, S.loadEnergy)));
 
   return (
     <div className="flex flex-col gap-3">
@@ -211,24 +224,28 @@ export default function MachinesScreen<State extends object>({ kind, items, ener
                 What do you want to load?
               </h2>
               <div role="group" aria-label="Recipes" className={sheetList}>
-                {recipes.map((recipe) => {
+                {recipes.map((plain) => {
+                  const recipe = asPicked(plain, items, picked);
+                  const pick = pickOf(plain, items, picked);
                   const count = canLoad(recipe, asking === "all" ? empty : 1, items, energy, S.loadEnergy);
                   const why = whyNot(recipe, items, energy, S.loadEnergy);
                   return (
+                    <Fragment key={recipe.load}>
+                    <FishChoice choices={choicesOf(plain, items)} pick={pick} items={items} onPick={setPicked} />
                     <button
-                      key={recipe.load}
                       type="button"
                       disabled={canLoad(recipe, 1, items, Infinity, S.loadEnergy) === 0}
                       onClick={withEnergy(energy, S.loadEnergy, () => {
                         close();
-                        void load(recipe.load, asking);
+                        void load(recipe.load, asking, plain.swap && pick);
                       })}
                       className={`flex shrink-0 flex-col items-center gap-1 rounded-lg border-4 bg-card p-2 ${count === 0 ? "border-peach-100" : "border-orchard"}`}
                     >
                       <span className="font-rounded font-bold">{itemName(recipe.makes)}</span>
                       <Equation needs={partsOf(recipe)} energy={S.loadEnergy} makes={recipe.makes} have={(id) => have(items, id)} energyNow={energy} />
-                      <span className="text-sm text-bark/80">{why ?? (asking === "all" ? `Loads ${count} of ${empty} · ${count * S.loadEnergy} energy` : `You have ${recipe.shows.map((id) => `${have(items, id)} ${itemName(id)}`).join(" and ")}`)}</span>
+                      <span className="text-sm text-bark/80">{why ?? (asking === "all" ? `Loads ${count} of ${empty} · ${count * S.loadEnergy} energy` : `You have ${and((recipe.swap ? partsOf(recipe).map(([id]) => id) : recipe.shows).map((id) => `${have(items, id)} ${itemName(id)}`))}`)}</span>
                     </button>
+                    </Fragment>
                   );
                 })}
               </div>

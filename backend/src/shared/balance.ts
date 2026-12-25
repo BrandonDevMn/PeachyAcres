@@ -197,6 +197,9 @@ export const balance = {
     energy: 100,
     /** What each recipe takes, by what it makes, in the workbench's order. */
     recipes: {
+      // CRAFT-8: ingredients for alchemy and magic. The user's (2026-12-24).
+      "glass-bottle": { glass: 1 },
+      paper: { "oak-wood": 1 },
       "stone-fishing-pole": { "oak-wood": 4, stone: 1 },
       "stone-pickaxe": { "oak-wood": 2, stone: 3 },
       "stone-axe": { "oak-wood": 2, stone: 3 },
@@ -292,6 +295,8 @@ export const balance = {
     yogurt: { health: 5, energy: 400 },
     // Claude's suggestion, approved by the user (2026-12-23).
     cheese: { health: 8, energy: 450 },
+    // ALCH-4. The user's (2026-12-24).
+    "health-potion": { health: 10, energy: 0 },
   },
   /** docs/design/smelters.md. The user's (2026-12-22). */
   smelting: {
@@ -327,6 +332,33 @@ export const balance = {
     /** Energy to load one, and to take out what it made: the same as a smelter. */
     loadEnergy: 10,
     takeEnergy: 10,
+  },
+  /** docs/design/alchemy.md. The user's (2026-12-24), the energy from Claude's suggestion. */
+  alchemy: {
+    /** The first stand's cost; each one after doubles all three. */
+    firstCost: { glass: 5, stone: 25, gold: 250 },
+    /** What a brew takes, by what it makes. Any Common fish stands in for the Trout (ALCH-3). */
+    recipes: {
+      "health-potion": { coal: 1, "glass-bottle": 1, trout: 1 },
+    },
+    /** Energy to load one, and to take out what it made: the same as a smelter. */
+    loadEnergy: 10,
+    takeEnergy: 10,
+  },
+  /** docs/design/magic.md. The user's (2026-12-24). */
+  magic: {
+    /** What the wizard asks for a magic table. */
+    cost: { "oak-wood": 25, paper: 5, gold: 500 },
+    /** Energy for every scroll and every enchantment. */
+    energy: 100,
+    /** What each scroll takes, by what it makes. */
+    recipes: {
+      "firebolt-scroll": { paper: 1, coal: 1 },
+    },
+    /** MAGIC-4: each rune, how much less energy its tool costs in percent, and the tools it goes on. Nothing gives one yet (MAGIC-6). */
+    runes: {
+      "efficiency-1": { energyOff: 25, tools: ["iron-axe"] },
+    },
   },
   /** docs/design/aquarium.md. The user's (2026-12-23). */
   aquarium: {
@@ -497,6 +529,9 @@ export const balance = {
       "staff-whack": { damageDie: 4, damageBonus: 0, attackBonus: 0, rechargeDie: 0 },
       "grave-mistake": { damageDie: 8, damageBonus: 0, attackBonus: 0, rechargeDie: 6 },
     },
+    /** COMBAT-20: what a type of damage does to a monster weak to it, times; and who is weak to what: nobody yet. The user's (2026-12-24). */
+    weakTimes: 2,
+    weakTo: {} as Partial<Record<string, readonly string[]>>,
     /** After losing: your health and energy. */
     lostHealth: 1,
     lostEnergy: 0,

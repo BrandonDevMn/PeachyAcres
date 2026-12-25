@@ -4,7 +4,7 @@ import { setMyTools } from "./myTools";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { balance } from "@shared/balance";
 import type { Character, FarmProfile, GameDate, PlotsResponse } from "@shared/types";
-import { TOOL_BROKE_EVENT, CHARACTER_LEVEL_EVENT, getAquarium, getBonfire, getDogs, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getWorkbench, getKitchen, getSmelters, getCreameries, getBattle, leaveBattle, getDelving, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getFish, getInventory, getSession, prefetchInventory } from "./api";
+import { TOOL_BROKE_EVENT, CHARACTER_LEVEL_EVENT, getAquarium, getAlchemy, getBonfire, getDogs, getMagicTable, InBattleError, SKILL_EVENT, STAGE_EVENT, getFarmers, getStages, getSkills, sessionIsAdmin, getBarns, getCoops, getWorkbench, getKitchen, getSmelters, getCreameries, getBattle, leaveBattle, getDelving, getField, getMail, getJobs, getBlessing, getPlots, OUTDATED_EVENT, RATE_LIMITED_EVENT, sleep, getCharacter, getFarm, getHealth, getFish, getInventory, getSession, prefetchInventory } from "./api";
 import type { AdminPlayer, Battle, BattleEvent, SkillGain, SkillView, StageGain, StageSkill, StageView } from "@shared/types";
 import { SKILL_NAME, skillIcon } from "./skills";
 import type { InventoryItem } from "@shared/items";
@@ -42,7 +42,10 @@ import CowShop, { CHICKENS } from "./components/CowShop";
 import { AdminLogScreen, AdminPlayerScreen, AdminScreen } from "./components/AdminScreens";
 import WorkbenchScreen, { KitchenScreen } from "./components/WorkbenchScreen";
 import SmeltersScreen from "./components/SmeltersScreen";
+import AlchemyScreen from "./components/AlchemyScreen";
+import BrewceScreen from "./components/BrewceScreen";
 import CreameryScreen from "./components/CreameryScreen";
+import MagicTableScreen from "./components/MagicTableScreen";
 import AquariumScreen from "./components/AquariumScreen";
 import BonfireScreen from "./components/BonfireScreen";
 import CarpenterScreen from "./components/CarpenterScreen";
@@ -541,6 +544,12 @@ function Game() {
       getCreameries()
         .then((c) => (Array.isArray(c?.creameries) ? remember("creameries", c) : cantTell("creameries")))
         .catch(() => cantTell("creameries"));
+      getAlchemy()
+        .then((a) => (Array.isArray(a?.stands) ? remember("alchemy", a) : cantTell("alchemy")))
+        .catch(() => cantTell("alchemy"));
+      getMagicTable()
+        .then((m) => (Array.isArray(m?.recipes) ? remember("magic-table", m) : cantTell("magic-table")))
+        .catch(() => cantTell("magic-table"));
       getAquarium()
         .then((a) => (Array.isArray(a?.fish) ? remember("aquarium", a) : cantTell("aquarium")))
         .catch(() => cantTell("aquarium"));
@@ -663,7 +672,7 @@ function Game() {
       tiles: [
         { id: "farm", label: farm?.name ?? "Your farm", ariaLabel: "Farm", iconSrc: farmIcon(farm?.iconId ?? "cottage"), onClick: () => jump("farm") },
         { id: "plots", label: "Plots", iconSrc: fieldIcon("soil"), onClick: () => jump("plots") },
-        // SHELL-17: only what Walter has built.
+        // SHELL-17: only what the player has.
         ...(
           [
             { building: "barns", id: "barns", label: "Barns", iconSrc: menuIcon("barns"), onClick: () => jump("barns") },
@@ -673,6 +682,8 @@ function Game() {
             { building: "kitchen", id: "kitchen", label: "Kitchen", iconSrc: menuIcon("kitchen"), onClick: () => jump("kitchen") },
             { building: "smelters", id: "smelters", label: "Smelters", iconSrc: menuIcon("smelters"), onClick: () => jump("smelters") }, // docs/ux/smelters.md
             { building: "creameries", id: "creamery", label: "Creamery", iconSrc: menuIcon("creamery"), onClick: () => jump("creamery") }, // docs/ux/creameries.md
+            { building: "alchemy", id: "alchemy", label: "Alchemy", iconSrc: menuIcon("alchemy"), onClick: () => jump("alchemy") }, // docs/ux/alchemy.md
+            { building: "magic-table", id: "magic-table", label: "Magic Table", iconSrc: menuIcon("magic-table"), onClick: () => jump("magic-table") }, // docs/ux/magic.md
             { building: "aquarium", id: "aquarium", label: "Aquarium", iconSrc: menuIcon("aquarium"), onClick: () => jump("aquarium") }, // docs/ux/aquarium.md
             { building: "bonfire", id: "bonfire", label: "Bonfire", iconSrc: menuIcon("bonfire"), onClick: () => jump("bonfire") }, // docs/ux/bonfire.md
           ] as const
@@ -1223,11 +1234,13 @@ function Game() {
             })()
           ) : page === "walter" ? (
             <CarpenterScreen onSell={() => openSell("walter")} onItems={showItems} onOffline={goOffline} onToast={showToast} />
+          ) : page === "brewce" ? (
+            <BrewceScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
           ) : page === "aquarium" ? (
             <AquariumScreen items={bag} onItems={showItems} onOffline={goOffline} onToast={showToast} onWalter={() => go("walter")} />
           ) : page === "bonfire" ? (
             <BonfireScreen onOffline={goOffline} onWalter={() => go("walter")} />
-          ) : page === "workbench" || page === "kitchen" || page === "smelters" || page === "creamery" ? (
+          ) : page === "workbench" || page === "kitchen" || page === "smelters" || page === "creamery" || page === "alchemy" || page === "magic-table" ? (
             (() => {
               const props = {
                 items: bag,
@@ -1236,8 +1249,10 @@ function Game() {
                 onItems: showItems,
                 onOffline: goOffline,
                 onToast: showToast,
-                onWalter: () => go("walter"),
+                onWalter: () => go(page === "alchemy" || page === "magic-table" ? "brewce" : "walter"),
               };
+              if (page === "alchemy") return <AlchemyScreen {...props} />;
+              if (page === "magic-table") return <MagicTableScreen {...props} />;
               return page === "workbench" ? <WorkbenchScreen {...props} /> : page === "kitchen" ? <KitchenScreen {...props} /> : page === "creamery" ? <CreameryScreen {...props} /> : <SmeltersScreen {...props} />;
             })()
           ) : page === "barns" ? (
@@ -1367,7 +1382,7 @@ function depth(page: Page): number {
 }
 
 /** TOWN-1: the town's order in the launcher, then the News Board. */
-const TOWN = ["gill", "rocky", "petunia", "marnie", "community", "walter", "daisy", "lola", "guilds", "library", "news"] as const satisfies readonly Page[];
+const TOWN = ["gill", "rocky", "petunia", "marnie", "community", "walter", "brewce", "daisy", "lola", "guilds", "library", "news"] as const satisfies readonly Page[];
 
 /** FARMUI-1: what the farm page counts. A missing count wasn't read. */
 export interface FarmStats {

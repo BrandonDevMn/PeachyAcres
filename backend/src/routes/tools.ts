@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
 import { apiError } from "../http/errors";
 import type { ItemId } from "../shared/items";
+import { enchanted } from "../shared/magic";
 import { TOOL_KINDS, type OwnedTool, type Tool, type ToolKind, type ToolPick, type WornTool, ofKind, ownedTools, pickOne, toolInfo, toolsOf } from "../shared/tools";
 import type { ErrorCode, ToolsAfter } from "../shared/types";
 
@@ -16,7 +17,7 @@ const TOOL_IDS = JSON.stringify(TOOL_KINDS.flatMap((kind) => toolsOf(kind).map((
 export async function toolsNow(c: Context<AuthEnv>, farmId: string): Promise<OwnedTool[]> {
   const [items, worn, picks] = await c.env.DB.batch([
     c.env.DB.prepare("select item_id as itemId, quantity from inventory where farm_id = ?1 and item_id in (select value from json_each(?2))").bind(farmId, TOOL_IDS),
-    c.env.DB.prepare("select id, item_id as itemId, uses_left as usesLeft from tools where farm_id = ? order by uses_left, id").bind(farmId),
+    c.env.DB.prepare("select id, item_id as itemId, uses_left as usesLeft, rune from tools where farm_id = ? order by uses_left, id").bind(farmId),
     c.env.DB.prepare("select kind, item_id as itemId, tool_id as toolId from tool_picks where farm_id = ?").bind(farmId),
   ]);
   return ownedTools(items!.results as { itemId: string; quantity: number }[], worn!.results as WornTool[], picks!.results as ToolPick[]);
@@ -55,7 +56,7 @@ export async function toolInUse(c: Context<AuthEnv>, farmId: string, kind: ToolK
     used = await find();
   }
   if (!used || used === "none_picked") return used;
-  return { ...toolInfo(used.itemId)!, id: used.id!, usesLeft: used.usesLeft };
+  return { ...enchanted(used.itemId, used.rune)!, id: used.id!, usesLeft: used.usesLeft };
 }
 
 /** The tool in use, or the refusal: no tool of the kind, or some with none picked. */

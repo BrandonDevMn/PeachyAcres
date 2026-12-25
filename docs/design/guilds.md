@@ -33,7 +33,7 @@ it says otherwise.
 - **GUILD-9** Every member can put anything from their Bag into the guild chest and take anything
   out, tools, medals and Peachies included, 1 to `balance.guilds.maxMove` at a time. More than there is,
   is 409 `not_enough`. Tools and armor of one tier
-  with the same uses left move together, that many at a time, and each keeps its durability (SKILL-11). Going in, the one in use goes last. Wooden tools can't be put in (409
+  with the same uses left and the same enchantment (MAGIC-7) move together, that many at a time, and each keeps its durability (SKILL-11). Going in, the one in use goes last. Wooden tools can't be put in (409
   `no_wooden_tools`, "Wooden tools can't go in the chest."); any already there can be taken out. A fish taken out goes in the Fishe-dex (FISH-10). Each move is one write: two at once never make or lose items.
   *Why no Wooden tools:* a free starter could be stored and claimed again without end (TOWN-4). Wooden Armor isn't free but follows the same rule.
   *Why no log and no limits:* the user's choice; the guild master can remove a thief.

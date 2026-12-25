@@ -12,7 +12,7 @@ tools at the workbench (CRAFT-3). Oak Wood makes Coal the same way.
 - **SMELT-2** They are built in order, each named by its number, in one write with its cost: two taps at once
   build one and charge once (409 `already_have`).
 - **SMELT-3** The recipes are `balance.smelting.recipes`: Copper, Iron, Gold, Darksteel, Mythreal,
-  Adamantine or Necronium Ore and Coal make an ingot of it, Sand and Coal make Glass (AQUA-1), and Oak Wood alone makes a Coal. Loading an empty smelter takes one recipe's things and
+  Adamantine or Necronium Ore and Coal make an ingot of it, Sand and Coal make Glass (AQUA-1, ALCH-1, CRAFT-8), and Oak Wood alone makes a Coal. Loading an empty smelter takes one recipe's things and
   `loadEnergy` energy. They can't be taken back out.
   *Why the API says "ore":* a load is named by its ore, `sand` or `oak-wood`, in the field older pages know (BE-7).
 - **SMELT-4** What it makes is ready once the calendar has moved on by a day (TIME-5), and waits until it's

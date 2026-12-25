@@ -2,9 +2,10 @@ import { balance } from "@shared/balance";
 import { cropsFor } from "@shared/crops";
 import type { InventoryItem, ItemId } from "@shared/items";
 import { type OwnedTool, type ToolKind, toolInfo } from "@shared/tools";
-import type { CreameriesResponse, DogsResponse, JobsResponse, Month, PlotsResponse, SmeltersResponse } from "@shared/types";
+import type { AlchemyResponse, CreameriesResponse, DogsResponse, JobsResponse, Month, PlotsResponse, SmeltersResponse } from "@shared/types";
 import type { BuildingView } from "./components/BarnsScreen";
-import { canLoad, type MachineKind } from "./components/MachinesScreen";
+import { asPicked, canLoad, type MachineKind } from "./components/MachinesScreen";
+import { ALCHEMY } from "./components/AlchemyScreen";
 import { CREAMERY } from "./components/CreameryScreen";
 import { canCost } from "./components/FieldScreen";
 import { seedsOf } from "./components/SeedChoice";
@@ -12,7 +13,7 @@ import { SMELTER } from "./components/SmeltersScreen";
 import { totalOf } from "./home";
 import { animalIcon, fieldIcon, itemIcon, menuIcon } from "./icons";
 import type { Page } from "./menus";
-import { energyFor, inUse, ownsAny } from "./myTools";
+import { energyFor, inUse, ownsAny, ownInfo } from "./myTools";
 
 // What's worth doing now, docs/ux/todos.md: worked out from what the server last said. The server still
 // decides everything when a button is tapped.
@@ -23,7 +24,7 @@ export type TodoJob =
   | { kind: "collect"; where: "barns" | "coops"; count: number }
   | { kind: "harvest" }
   | { kind: "water" }
-  | { kind: "take"; from: "smelters" | "creameries" }
+  | { kind: "take"; from: "smelters" | "creameries" | "alchemy" }
   | { kind: "send" };
 
 export interface Todo {
@@ -51,6 +52,7 @@ export interface Farm {
   dogs: DogsResponse | null;
   smelters: SmeltersResponse | null;
   creameries: CreameriesResponse | null;
+  alchemy: AlchemyResponse | null;
   jobs: JobsResponse | null;
   /** The open places. */
   places: { page: "pond" | "tunnel" | "woodland" | "delving"; id: Parameters<typeof menuIcon>[0]; name: string }[];
@@ -152,6 +154,7 @@ function rowsFor(farm: Farm): Todo[] {
   const machines = [
     machineRows(SMELTER, farm.smelters, farm, { key: "smelters", page: "smelters", take: "Empty the smelters", load: "Load the smelters", icon: menuIcon("smelters") }),
     machineRows(CREAMERY, farm.creameries, farm, { key: "creameries", page: "creamery", take: "Empty the creameries", load: "Load the creameries", icon: menuIcon("creamery") }),
+    machineRows(ALCHEMY, farm.alchemy, farm, { key: "alchemy", page: "alchemy", take: "Take your potions", load: "Brew some potions", icon: menuIcon("alchemy") }),
   ];
   rows.push(...machines.flatMap((m) => m.take));
 
@@ -178,7 +181,7 @@ function rowsFor(farm: Farm): Todo[] {
   for (const { page, id, name } of farm.places) {
     const { words, tool, each } = GATHER[page];
     const using = inUse(tool, tools);
-    rows.push({ id: page, icon: menuIcon(id), title: `${words} ${name}`, detail: using ? `${toolInfo(using.itemId)!.energyPerGo} energy ${each}` : "You need the tool first", button: "Go", go: page });
+    rows.push({ id: page, icon: menuIcon(id), title: `${words} ${name}`, detail: using ? `${ownInfo(using).energyPerGo} energy ${each}` : "You need the tool first", button: "Go", go: page });
   }
   return rows;
 }
@@ -187,13 +190,13 @@ function machineRows<State extends object>(
   kind: MachineKind<State>,
   state: State | null,
   { energy, items }: Farm,
-  words: { key: "smelters" | "creameries"; page: Page; take: string; load: string; icon: string },
+  words: { key: "smelters" | "creameries" | "alchemy"; page: Page; take: string; load: string; icon: string },
 ): { take: Todo[]; load: Todo[] } {
   const all = state ? kind.machinesOf(state) : [];
   const ready = all.filter((m) => m.ready).length;
   const empty = all.filter((m) => !m.load).length;
   const count = Math.min(ready, Math.floor(energy / kind.energy.takeEnergy));
-  const loads = items && empty > 0 ? Math.max(...kind.recipes.map((r) => canLoad(r, empty, items, energy, kind.energy.loadEnergy))) : 0;
+  const loads = items && empty > 0 ? Math.max(...kind.recipes.map((r) => canLoad(asPicked(r, items), empty, items, energy, kind.energy.loadEnergy))) : 0;
   return {
     take: ready > 0 ? [{ id: `take-${words.key}`, icon: words.icon, title: words.take, detail: `${some(count, ready, "ready", "ready")} · ${count * kind.energy.takeEnergy} energy`, button: "Take all", covers: count, job: { kind: "take", from: words.key } }] : [],
     load: loads > 0 ? [{ id: `load-${words.key}`, icon: words.icon, title: words.load, detail: `${empty} empty`, button: "Go", go: words.page }] : [],

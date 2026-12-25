@@ -54,4 +54,4 @@ the guild ([guilds.md](guilds.md)), Admin ([design/admin.md](../design/admin.md)
 - Starring items, a dot on new ones, and the Bag's total worth: offered and declined (2026-12-24).
 - Selling several things at once, or Sell all: one at a time (the user, 2026-12-24).
 - A panel above the footer bar before the pop-up: tried, and one step too many (2026-12-24). INV-12 is retired.
-- Quality, enchantments, binding and sets of gear: the game has none. Each would be a line or section of the card.
+- Quality, binding and sets of gear: the game has none. Each would be a line or section of the card.

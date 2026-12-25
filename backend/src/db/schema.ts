@@ -463,6 +463,8 @@ export const tools = sqliteTable("tools", {
   itemId: text("item_id").notNull(),
   usesLeft: integer("uses_left").notNull(),
   wearMark: text("wear_mark"),
+  /** MAGIC-3: its enchantment. */
+  rune: text("rune"),
 });
 
 export const toolPicks = sqliteTable(
@@ -526,6 +528,29 @@ export const creameries = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.farmId, t.number] })],
 );
+
+// Alchemy stands and the magic table, docs/design/alchemy.md and magic.md (migrations/0041_wizard.sql).
+export const alchemyStands = sqliteTable(
+  "alchemy_stands",
+  {
+    farmId: text("farm_id")
+      .notNull()
+      .references(() => farms.id),
+    number: integer("number").notNull(),
+    making: text("making"),
+    loadedDay: integer("loaded_day"),
+    mark: text("mark"),
+  },
+  (t) => [primaryKey({ columns: [t.farmId, t.number] })],
+);
+export const magicTables = sqliteTable("magic_tables", {
+  farmId: text("farm_id")
+    .primaryKey()
+    .references(() => farms.id),
+  id: text("id").notNull(),
+  builtAt: integer("built_at").notNull(),
+  craftMark: text("craft_mark"),
+});
 
 // The aquarium, docs/design/aquarium.md (migrations/0034_aquariums.sql).
 export const aquariums = sqliteTable(

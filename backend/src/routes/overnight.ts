@@ -1,21 +1,23 @@
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { type AuthEnv, randomToken } from "../auth/session";
+import { standCost } from "../game/alchemy";
 import { creameryCost } from "../game/creameries";
 import { isReady, smelterCost } from "../game/smelting";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
+import { potionNeeds, potionOf } from "../shared/alchemy";
 import { balance } from "../shared/balance";
 import { dairyNeeds, dairyOf } from "../shared/creameries";
 import type { InventoryItem, ItemId } from "../shared/items";
 import { type OreId, ingotOf, smeltNeeds } from "../shared/smelting";
-import type { CraftCost, CreameriesResponse, CreameryView, SmelterView, SmeltersResponse } from "../shared/types";
+import type { AlchemyResponse, CraftCost, CreameriesResponse, CreameryView, SmelterView, SmeltersResponse, StandView } from "../shared/types";
 import { backpack } from "./barns";
 import { statColumns } from "./energy-action";
 import { hasAll, shortOf, takeAll } from "./workbench";
 
-// Machines Walter builds that work overnight: smelters (docs/design/smelters.md, at /api/v1/me/smelters) and
-// creameries (docs/design/creameries.md, at /api/v1/me/creameries). A recipe's things go in, and the next day
+// Machines that work overnight: smelters (docs/design/smelters.md, at /api/v1/me/smelters), creameries
+// (docs/design/creameries.md, at /api/v1/me/creameries) and alchemy stands (docs/design/alchemy.md, at /api/v1/me/alchemy). A recipe's things go in, and the next day
 // what it makes comes out. Each machine is worked by its own few statements, whose first one checks
 // everything and leaves a mark the rest look for, so two taps at once never pay or get twice.
 
@@ -28,19 +30,22 @@ interface Row {
 
 /** What differs between the machines. The table and column names go into the SQL, so they're only ever these. */
 interface Machine<View extends object> {
-  table: "smelters" | "creameries";
+  table: "smelters" | "creameries" | "alchemy_stands";
   /** The column that names the load. */
   column: "ore" | "making";
   /** The machine's number in a request, and its name in a sentence. */
-  one: "smelter" | "creamery";
+  one: "smelter" | "creamery" | "stand";
+  /** More than one, in a sentence. */
+  many: string;
   /** The load's name in a request. */
   loadField: "ore" | "makes";
   /** Where what it made is taken out. */
-  takePath: "/ingots" | "/products";
+  takePath: "/ingots" | "/products" | "/potions";
   costOf: (n: number) => CraftCost;
   /** What a load becomes, or null for anything that isn't one. */
   productOf: (load: unknown) => ItemId | null;
-  needsOf: (load: string) => CraftCost;
+  /** What a load takes, with the player's pick when there's one to make (ALCH-3); null for a pick that can't go in. */
+  needsOf: (load: string, pick?: unknown) => CraftCost | null;
   energy: { loadEnergy: number; takeEnergy: number };
   wrongLoad: string;
   view: (rows: (Row & { ready: boolean })[], nextCost: CraftCost) => View;
@@ -50,6 +55,7 @@ const SMELTERS: Machine<SmeltersResponse> = {
   table: "smelters",
   column: "ore",
   one: "smelter",
+  many: "smelters",
   loadField: "ore",
   takePath: "/ingots",
   costOf: smelterCost,
@@ -64,6 +70,7 @@ const CREAMERIES: Machine<CreameriesResponse> = {
   table: "creameries",
   column: "making",
   one: "creamery",
+  many: "creameries",
   loadField: "makes",
   takePath: "/products",
   costOf: creameryCost,
@@ -74,11 +81,27 @@ const CREAMERIES: Machine<CreameriesResponse> = {
   view: (rows, nextCost) => ({ creameries: rows.map((r) => ({ creamery: r.number, making: r.load as CreameryView["making"], ready: r.ready })), nextCost }),
 };
 
+const STANDS: Machine<AlchemyResponse> = {
+  table: "alchemy_stands",
+  column: "making",
+  one: "stand",
+  many: "alchemy stands",
+  loadField: "makes",
+  takePath: "/potions",
+  costOf: standCost,
+  productOf: potionOf,
+  needsOf: (load, fish) => potionNeeds(potionOf(load)!, fish),
+  energy: balance.alchemy,
+  wrongLoad: "An alchemy stand can't make that",
+  view: (rows, nextCost) => ({ stands: rows.map((r) => ({ stand: r.number, making: r.load as StandView["making"], ready: r.ready })), nextCost }),
+};
+
 export const smelterRoutes = () => overnightRoutes(SMELTERS);
 export const creameryRoutes = () => overnightRoutes(CREAMERIES);
+export const alchemyRoutes = () => overnightRoutes(STANDS);
 
 function overnightRoutes<View extends object>(m: Machine<View>) {
-  const { table, column, one } = m;
+  const { table, column, one, many } = m;
   const Name = one[0]!.toUpperCase() + one.slice(1);
   const S = m.energy;
   /** This request's first statement did its work. */
@@ -107,7 +130,7 @@ function overnightRoutes<View extends object>(m: Machine<View>) {
     const farmId = c.get("farmId");
     const s = await machinesOf(c, farmId);
     if (!s) return apiError(c, 404, "not_found", "No character yet");
-    if (n > s.rows.length + 1) return apiError(c, 400, "bad_request", `Build the ${table} in order.`);
+    if (n > s.rows.length + 1) return apiError(c, 400, "bad_request", `Build the ${many} in order.`);
     const cost = m.costOf(n);
     const mark = randomToken();
     const [built] = await c.env.DB.batch([
@@ -162,8 +185,9 @@ function overnightRoutes<View extends object>(m: Machine<View>) {
     const what = input![m.loadField] as string;
     const farmId = c.get("farmId");
     const empty = found.rows.filter((r) => !r.load);
-    if (empty.length === 0) return apiError(c, 409, "already_full", input!.all ? `You have no empty ${table}.` : `That ${one} is already full.`);
-    const cost = m.needsOf(what);
+    if (empty.length === 0) return apiError(c, 409, "already_full", input!.all ? `You have no empty ${many}.` : `That ${one} is already full.`);
+    const cost = m.needsOf(what, input!.with);
+    if (!cost) return apiError(c, 400, "bad_request", "That can't go in it");
     const short = await shortOf(c, farmId, cost);
     if (short) return apiError(c, 409, "not_enough", short);
     if (found.s.character.energy! < S.loadEnergy) return apiError(c, 409, "too_tired", `Too tired to load a ${one}.`);

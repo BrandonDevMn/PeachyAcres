@@ -29,6 +29,7 @@ import type {
   PlantingResponse,
   WateringResponse,
   HarvestResponse,
+  AlchemyResponse, EnchantRequest, EnchantResponse, StandBuildResponse, StandLoadRequest, StandTakeRequest, StandWorkResponse,
   AquariumChangeResponse, AquariumFishRequest, AquariumResponse, BonfireBuildResponse, BonfireResponse, SaleResponse, ForageRequest, ForageResponse, DelvingResponse, DelveFightRequest, DelveFightResponse, BossFightRequest, BossFightResponse, Battle, BattleResponse, BattleTurnRequest, BattleTurnResponse, BlessingResponse, CommunityResponse, CommunityGiftResponse, MailResponse, MailTakeResponse, PlotsResponse, PlotPurchaseResponse, BarnsResponse, BarnBuildResponse, CowPurchaseResponse, MilkingResponse, TroughFillResponse, SignedInResponse, AdminPlayersResponse, AdminPlayerResponse, AdminLogResponse, CoopsResponse, CoopBuildResponse, CoopTroughFillResponse, ChickenPurchaseResponse, GatheringResponse, SkillGain, SkillView, SkillsResponse, CharacterLevelGain, SolitaireWinResponse, SpinResponse, HayStartResponse, HayLandingRequest, HayLandingResponse, BlackjackHand, BlackjackResponse, BlackjackPlayResponse, BlackjackMoveRequest, DogsResponse, KennelBuildResponse, DogTroughFillResponse, DogPurchaseResponse, DogCoat, AdventureResponse, StageAt, StageGain, StagesResponse, ToolsAfter, ToolPickRequest, StageView, FarmerDeletedResponse, FarmersResponse, GuildAndBagResponse, GuildProfile, GuildsResponse, GuildView, WorkbenchResponse, WorkbenchBuildResponse, CraftRequest, CraftResponse, MealResponse, DiscardResponse, SmeltersResponse, SmelterBuildResponse, SmelterLoadRequest, SmelterTakeRequest, SmelterWorkResponse, CreameriesResponse, CreameryBuildResponse, CreameryLoadRequest, CreameryTakeRequest, CreameryWorkResponse } from "@shared/types";
 import type { BossId } from "@shared/bosses";
 import { BUILD_HEADER } from "@shared/types";
@@ -483,6 +484,26 @@ export const buildSmelter = (smelter: number) => livestock<SmelterBuildResponse>
 export const loadSmelters = (request: SmelterLoadRequest) => livestock<SmelterWorkResponse>("/me/smelters/loads", request, "Loading a smelter");
 export const takeIngots = (request: SmelterTakeRequest) => livestock<SmelterWorkResponse>("/me/smelters/ingots", request, "Emptying a smelter");
 
+/** docs/design/alchemy.md. */
+export async function getAlchemy(): Promise<AlchemyResponse> {
+  const res = await apiFetch("/me/alchemy");
+  if (!res.ok) throw new Error(`Alchemy failed: ${res.status}`);
+  return (await res.json()) as AlchemyResponse;
+}
+export const buyStand = (stand: number) => livestock<StandBuildResponse>("/me/alchemy", { stand }, "Buying an alchemy stand");
+export const loadStands = (request: StandLoadRequest) => livestock<StandWorkResponse>("/me/alchemy/loads", request, "Loading an alchemy stand");
+export const takePotions = (request: StandTakeRequest) => livestock<StandWorkResponse>("/me/alchemy/potions", request, "Emptying an alchemy stand");
+
+/** docs/design/magic.md: the workbench's calls for scrolls, and enchanting. */
+export async function getMagicTable(): Promise<WorkbenchResponse> {
+  const res = await apiFetch("/me/magic-table");
+  if (!res.ok) throw new Error(`Magic table failed: ${res.status}`);
+  return (await res.json()) as WorkbenchResponse;
+}
+export const buyMagicTable = () => livestock<WorkbenchBuildResponse>("/me/magic-table", {}, "Buying a magic table");
+export const makeScroll = (itemId: CraftRequest["itemId"]) => livestock<CraftResponse>("/me/magic-table/crafts", { itemId } satisfies CraftRequest, "Making a scroll");
+export const enchantTool = (request: EnchantRequest) => livestock<EnchantResponse>("/me/magic-table/enchantments", request, "Enchanting");
+
 /** docs/design/aquarium.md. */
 export async function getAquarium(): Promise<AquariumResponse> {
   const res = await apiFetch("/me/aquarium");
@@ -825,5 +846,5 @@ export const joinGuild = async (code: string) => guildAnswer<GuildView>(await po
 export const leaveGuild = async (guildId: string) => guildAnswer<GuildsResponse>(await post("/me/guilds/leaves", { guildId }), "Leave");
 export const removeMember = async (guildId: string, memberId: string) => guildAnswer<GuildView>(await post("/me/guilds/removals", { guildId, memberId }), "Remove");
 export const newGuildCode = async (guildId: string) => guildAnswer<GuildView>(await post("/me/guilds/codes", { guildId }), "Code");
-export const moveChest = async (guildId: string, move: "put" | "take", itemId: string, quantity: number, usesLeft?: number) =>
-  guildAnswer<GuildAndBagResponse>(await post("/me/guilds/chest", { guildId, move, itemId, quantity, ...(usesLeft === undefined ? {} : { usesLeft }) }), "Chest");
+export const moveChest = async (guildId: string, move: "put" | "take", itemId: string, quantity: number, tool?: Pick<import("@shared/tools").OwnedTool, "usesLeft" | "rune">) =>
+  guildAnswer<GuildAndBagResponse>(await post("/me/guilds/chest", { guildId, move, itemId, quantity, ...(tool ? { usesLeft: tool.usesLeft, rune: tool.rune ?? null } : {}) }), "Chest");

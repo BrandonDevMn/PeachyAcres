@@ -74,7 +74,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   - **You:** Todos (TODO), Bag, Fishe-dex (DEX-1), Profile, Relationships (NEWS-7);
   - **Activities:** Fishing, Mining, Foraging, Delving (each opens its place; Delving only with Beta features on, MISC-18);
   - **Your farm:** Farm, Plots, Barns, Coops, Kennels (the Dogs page), Workbench (CRAFTUI-1), Kitchen (CRAFTUI-6),
-    Smelters (SMELTUI-1), Creamery (CREAMUI-1), Aquarium (AQUAUI-1), Bonfire (FIREUI-1), Sleep (its own page, SLEEPUI-1), Mail,
+    Smelters (SMELTUI-1), Creamery (CREAMUI-1), Alchemy (ALCHUI-1), Magic Table (MAGICUI-1), Aquarium (AQUAUI-1), Bonfire (FIREUI-1), Sleep (its own page, SLEEPUI-1), Mail,
     Calendar (CAL-1). Barns to Bonfire each show only once built (SHELL-17);
   - **Town:** the places in the town's order (TOWN-1), then the News Board;
   - **Miscellaneous:** Dice, Life Counter (MISC-1), Solitaire (SOLI-1), Settings, Updater (MISC-5), Share (ACCOUNT-15; it opens no page), then Admin for
@@ -82,8 +82,8 @@ Easy to play one-handed: open the launcher, tap a place, act.
   Town tiles show each place's storefront (`shop-<person>`). The others reuse a picture: the place for the activities, the farm's own
   picture for Farm, the soil for Plots. It stays drawn while closed (hidden and out of reach) so its
   pictures are ready. Tiles show no badges or counts.
-- **SHELL-17** Barns, Coops, Kennels, Workbench, Kitchen, Smelters, Creamery, Aquarium and Bonfire each have a tile once the player has at least
-  one, empty or not, and as soon as Walter has built it, with no restart (`built.ts`). Before the game knows, there's
+- **SHELL-17** Barns, Coops, Kennels, Workbench, Kitchen, Smelters, Creamery, Alchemy, Magic Table, Aquarium and Bonfire each have a tile once the player has at least
+  one, empty or not, and as soon as Walter has built it or Brewce has sold it, with no restart (`built.ts`). Before the game knows, there's
   no tile; if it can't find out, the tile shows, so nobody loses the way to their own barn, and a page with
   nothing on it says so ("No barns yet.").
   *Why nothing in the launcher says what's missing:* players find out from Walter at Nailed It, who lists

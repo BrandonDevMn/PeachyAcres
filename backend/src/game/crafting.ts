@@ -8,12 +8,15 @@ import type { CraftCost, RecipeView } from "../shared/types";
 
 export const WORKBENCH_COST = balance.crafting.workbenchCost;
 export const KITCHEN_COST = balance.kitchen.cost;
+export const MAGIC_COST = balance.magic.cost;
 
 const recipesOf = (from: { energy: number; recipes: Record<string, CraftCost> }): readonly RecipeView[] =>
   Object.entries(from.recipes).map(([itemId, needs]) => ({ itemId: itemId as ItemId, needs, energy: from.energy }));
 
 /** CRAFT-3, COOK-2: every recipe, in the order its page shows them. */
 export const RECIPES = recipesOf(balance.crafting);
+/** MAGIC-2. */
+export const SCROLLS = recipesOf(balance.magic);
 /** COOK-2: Cooked Fish takes any Common fish. */
 export const DISHES = recipesOf(balance.kitchen).map((r): RecipeView => (r.itemId === "cooked-fish" ? { ...r, swap: { item: "trout", for: [...FISH_BY_RARITY.common] } } : r));
 

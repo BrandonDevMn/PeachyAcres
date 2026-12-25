@@ -3,9 +3,11 @@ import { DAIRY, dairyNeeds } from "@shared/creameries";
 import { FISH_BY_RARITY, type Rarity, rarityOf } from "@shared/fish";
 import { foodInfo } from "@shared/food";
 import { type BagItemId, type InventoryItem, type ItemId, itemName } from "@shared/items";
+import { BREW_SWAP, POTIONS, potionNeeds } from "@shared/alchemy";
+import { runeOf, spellInfo } from "@shared/magic";
 import { SMELTS, smeltNeeds } from "@shared/smelting";
 import { type Tool, tierWord, toolInfo } from "@shared/tools";
-import { CATEGORIES, CATEGORY_NAME, type Category, buyerOf, categoryOf, gainText, originOf, toolLine } from "./itemInfo";
+import { CATEGORIES, CATEGORY_NAME, type Category, buyerOf, categoryOf, gainText, originOf, runeLine, spellLine, toolLine } from "./itemInfo";
 import { readPhone, writePhone } from "./phoneStore";
 import { RARITY_NAME } from "./rarity";
 
@@ -62,6 +64,10 @@ export function placeOf(id: BagItemId): string {
 export function doesOf(id: BagItemId): string | null {
   const tool = toolInfo(id);
   if (tool) return toolLine(tool);
+  const spell = spellInfo(id);
+  if (spell) return spellLine(spell);
+  const rune = runeOf(id);
+  if (rune) return runeLine(rune);
   const food = foodInfo(id);
   return food ? gainText(food) : null;
 }
@@ -102,13 +108,15 @@ export interface Need {
   ids: readonly string[];
 }
 const needsOf = (cost: Partial<Record<string, number>>): Need[] => Object.entries(cost).map(([id, n]) => ({ name: itemName(id as ItemId), icon: id as ItemId, n: n!, ids: [id] }));
+/** COOK-2, ALCH-3: any Common fish goes where the recipe says Trout. */
+const anyFish = (needs: Need[]) => needs.map((need) => (need.icon === BREW_SWAP.item ? { ...need, name: "Common fish", ids: FISH_BY_RARITY.common } : need));
 const RECIPES: readonly { makes: ItemId; needs: Need[] }[] = [
-  ...Object.entries({ ...balance.crafting.recipes, ...balance.kitchen.recipes }).map(([makes, cost]) => ({
+  ...Object.entries({ ...balance.crafting.recipes, ...balance.kitchen.recipes, ...balance.magic.recipes }).map(([makes, cost]) => ({
     makes: makes as ItemId,
-    // COOK-2: any Common fish goes in Cooked Fish.
-    needs: needsOf(cost).map((need) => (makes === "cooked-fish" && need.icon === "trout" ? { ...need, name: "Common fish", ids: FISH_BY_RARITY.common } : need)),
+    needs: makes === "cooked-fish" ? anyFish(needsOf(cost)) : needsOf(cost),
   })),
   ...SMELTS.map((s) => ({ makes: s.ingot as ItemId, needs: needsOf(smeltNeeds(s.ore)) })),
+  ...POTIONS.map((p) => ({ makes: p as ItemId, needs: anyFish(needsOf(potionNeeds(p)!)) })),
   ...DAIRY.map((d) => ({ makes: d as ItemId, needs: needsOf(dairyNeeds(d)) })),
 ];
 

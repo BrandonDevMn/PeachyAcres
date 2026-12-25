@@ -309,6 +309,27 @@ describe("GUILD-9: the chest", () => {
     expect(back.guild.chestTools.map((t: { usesLeft: number }) => t.usesLeft)).toEqual([75, 75]);
   });
 
+  it("MAGIC-7: an enchanted tool goes in and comes out with its enchantment, and isn't taken for a plain one", async () => {
+    const p = await player({ "iron-axe": 3 });
+    const { id } = await guildOf(p);
+    const full = toolInfo("iron-axe")!.durability;
+    await env.DB.prepare("insert into tools (id, farm_id, item_id, uses_left, rune) values ('magic', ?, 'iron-axe', ?, 'efficiency-1')").bind(p.farmId, full).run();
+    const some = (way: string, quantity: number, rune?: unknown) => post(p, "/chest", { guildId: id, move: way, itemId: "iron-axe", quantity, usesLeft: full, rune });
+    // Two plain ones, not three; and only one with the rune.
+    expect((await json(await some("put", 3, null))).error.code).toBe("not_enough");
+    expect((await json(await some("put", 2, "efficiency-1"))).error.code).toBe("not_enough");
+    expect((await json(await some("put", 1, "luck-9"))).error.code).toBe("bad_request");
+    const put = await json(await some("put", 1, "efficiency-1"));
+    expect(put.guild.chestTools).toEqual([{ itemId: "iron-axe", id: "magic", usesLeft: full, count: 1, inUse: false, rune: "efficiency-1" }]);
+    expect(put.tools.some((t: { rune?: string }) => t.rune)).toBe(false);
+    // A page that doesn't know about runes takes plain ones first.
+    await some("put", 1);
+    expect((await json(await some("take", 1))).guild.chestTools).toMatchObject([{ id: "magic", rune: "efficiency-1" }]);
+    const back = await json(await some("take", 1, "efficiency-1"));
+    expect(back.tools.find((t: { id: string }) => t.id === "magic")).toMatchObject({ rune: "efficiency-1", usesLeft: full });
+    expect(await chest(id)).toEqual({});
+  });
+
   it("more than have those uses left, or nonsense: refused, nothing moves", async () => {
     const p = await player({ "stone-axe": 3 });
     const { id } = await guildOf(p);

@@ -64,8 +64,9 @@ docs/art/                the artist brief, sheets and reference pictures
   `routes/barns.ts` (tables, columns, words) drive `buildingRoutes` and `animalRoutes`; frontend
   `BARNS` / `COOPS` in `components/BarnsScreen.tsx` drive `BuildingsScreen` and `BuildingScreen`;
   `CowShop.tsx` has `COWS` / `CHICKENS`. A third kind is mostly a third entry plus a migration.
-- **Places to make things**: `WORKBENCH` / `KITCHEN` in `routes/workbench.ts` (table, recipes, words) and in
-  `components/WorkbenchScreen.tsx`. A third is a third entry on each side plus a table.
+- **Places to make things**: `WORKBENCH` / `KITCHEN` / `MAGIC_TABLE` in `routes/workbench.ts` (table, recipes, words) and in
+  `components/WorkbenchScreen.tsx`. Another is another entry on each side plus a table. Overnight machines are the same in
+  `routes/overnight.ts` and `components/MachinesScreen.tsx`, and what a townsperson builds or sells for the farm is `components/Builds.tsx`.
 - **Fights** start in `routes/fights.ts` (energy, who goes first, the battle, one write), for Delving and the mine's bosses; the
   turns are `routes/battle.ts`. An enemy's stats come from `monsterStats` in `shared/combat.ts`.
 - **Names** typed by players (characters, farms, animals) all go through

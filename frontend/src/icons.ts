@@ -5,7 +5,7 @@ import { ICON_IDS } from "@shared/icons";
 import { ITEMS, type BagItemId, itemPicture } from "@shared/items";
 import { DUNGEON } from "@shared/delving";
 import { POND, PONDS } from "@shared/ponds";
-import { TOWNSPEOPLE } from "@shared/townspeople";
+import { RESIDENTS, type Resident } from "@shared/townspeople";
 import { TUNNEL, TUNNELS } from "@shared/tunnels";
 import { WOODLAND, WOODLANDS } from "@shared/woodlands";
 import type { Month } from "@shared/types";
@@ -82,6 +82,9 @@ export const MENU_ICONS = [
   "smelters",
   // docs/ux/creameries.md.
   "creamery",
+  // docs/ux/alchemy.md and magic.md.
+  "alchemy",
+  "magic-table",
   // docs/ux/aquarium.md.
   "aquarium",
   // docs/ux/bonfire.md.
@@ -107,8 +110,8 @@ export const GAME_ICONS = ["moon", "blessing", "heart-full", "heart-empty", "hay
 export type GameIcon = (typeof GAME_ICONS)[number];
 
 /** People of Peachyville: Gill Netter, docs/design/town.md. */
-export const PEOPLE_ICONS = TOWNSPEOPLE;
-export type PersonIcon = (typeof PEOPLE_ICONS)[number];
+export const PEOPLE_ICONS = RESIDENTS;
+export type PersonIcon = Resident;
 
 /** Their storefronts, docs/ux/app-shell.md SHELL-14: the launcher's Town tiles. */
 export const SHOP_ICONS = PEOPLE_ICONS;
@@ -170,6 +173,9 @@ export type SmelterIcon = (typeof SMELTER_ICONS)[number];
 export const CREAMERY_ICONS = ["empty", "working", "ready"] as const;
 export type CreameryIcon = (typeof CREAMERY_ICONS)[number];
 
+/** An alchemy stand, docs/ux/alchemy.md: empty, at work, and with a potion ready. */
+export const ALCHEMY_ICONS = CREAMERY_ICONS;
+
 /** The months, docs/design/time.md. */
 export const MONTH_ICONS = ["sprong", "soomer", "fumble", "winturr"] as const;
 export type MonthIcon = (typeof MONTH_ICONS)[number];
@@ -196,6 +202,7 @@ export type IconName =
   | `coop-${CoopIcon}`
   | `smelter-${SmelterIcon}`
   | `creamery-${CreameryIcon}`
+  | `alchemy-${CreameryIcon}`
   | `item-${(typeof ITEMS)[number]["id"]}`
   | `item-${(typeof EXTRA_ITEM_ICONS)[number]}`
   | `farm-${(typeof FARM_ICONS)[number]["id"]}`
@@ -217,6 +224,7 @@ export const ALL_ICONS: readonly string[] = [
   ...COOP_ICONS.map((id) => `coop-${id}`),
   ...SMELTER_ICONS.map((id) => `smelter-${id}`),
   ...CREAMERY_ICONS.map((id) => `creamery-${id}`),
+  ...ALCHEMY_ICONS.map((id) => `alchemy-${id}`),
   ...ITEMS.map(({ id }) => `item-${id}`),
   ...EXTRA_ITEM_ICONS.map((id) => `item-${id}`),
   ...FARM_ICONS.map(({ id }) => `farm-${id}`),
@@ -250,6 +258,8 @@ export const FARM_BANNERS = {
   kitchen: "/farm/kitchen-banner.webp",
   smelters: "/farm/smelters-banner.webp", // docs/ux/smelters.md
   creamery: "/farm/creamery-banner.webp", // docs/ux/creameries.md
+  alchemy: "/farm/alchemy-banner.webp", // docs/ux/alchemy.md
+  "magic-table": "/farm/magic-table-banner.webp", // docs/ux/magic.md
   aquarium: "/farm/aquarium-banner.webp", // docs/ux/aquarium.md
   bonfire: "/farm/bonfire-banner.webp", // docs/ux/bonfire.md
   // The You section (SHELL-14): Todos, the Bag, the Fishe-dex, Profile and Relationships.
@@ -271,6 +281,7 @@ export const TOWN_BANNERS = {
   marnie: "/town/town-marnie.webp",
   community: "/town/town-bonnie.webp",
   walter: "/town/town-walter.webp",
+  brewce: "/town/town-brewce.webp",
   daisy: "/town/town-daisy.webp",
   lola: "/town/town-lola.webp",
   guilds: "/town/town-buddy.webp",
@@ -365,6 +376,7 @@ export const animalIcon = (id: AnimalIcon) => iconSrc(`animal-${id}`);
 export const coopIcon = (id: CoopIcon) => iconSrc(`coop-${id}`);
 export const smelterIcon = (id: SmelterIcon) => iconSrc(`smelter-${id}`);
 export const creameryIcon = (id: CreameryIcon) => iconSrc(`creamery-${id}`);
+export const alchemyIcon = (id: CreameryIcon) => iconSrc(`alchemy-${id}`);
 /** An item's picture; every tier of a medal shares its colour's picture (docs/design/community.md). */
 export const itemIcon = (id: string) => `/icons/item-${itemPicture(id as BagItemId)}.png`;
 export const farmIcon = (id: string) => `/icons/farm-${id}.png`;

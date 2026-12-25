@@ -1,7 +1,7 @@
 import { peachies } from "@shared/money";
 import { balance } from "@shared/balance";
 import { type InventoryItem, itemName, nameFor } from "@shared/items";
-import { toolInfo } from "@shared/tools";
+import { type OwnedTool, toolInfo } from "@shared/tools";
 import Tabs from "./Tabs";
 import type { GuildProfile, GuildView, GuildsResponse } from "@shared/types";
 import { type ReactNode, useEffect, useState } from "react";
@@ -204,9 +204,9 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
       onOffline();
     }
   };
-  const move = (item: InventoryItem, way: "put" | "take", n: number, usesLeft?: number) =>
+  const move = (item: InventoryItem, way: "put" | "take", n: number, which?: OwnedTool) =>
     run(
-      () => moveChest(guild.id, way, item.itemId, n, usesLeft),
+      () => moveChest(guild.id, way, item.itemId, n, which),
       ({ guild: now, items }) => {
         setGuild(now);
         onItems?.(items);
@@ -239,8 +239,8 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
       word={way === "put" ? "Put in" : "Take"}
       tools={((way === "put" ? myTools : guild.chestTools) ?? []).filter((t) => t.itemId === item.itemId)}
       busy={busy}
-      onMove={async (n, usesLeft) => {
-        await move(item, way, n, usesLeft);
+      onMove={async (n, which) => {
+        await move(item, way, n, which);
         done();
       }}
     />

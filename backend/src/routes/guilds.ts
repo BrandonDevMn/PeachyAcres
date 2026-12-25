@@ -1,4 +1,5 @@
 import { hadStatement } from "./fish";
+import { runeOf } from "../shared/magic";
 import { isFish } from "../shared/fish";
 import { peachies } from "../shared/money";
 import type { Context } from "hono";
@@ -69,7 +70,7 @@ async function listOf(c: Context<AuthEnv>): Promise<GuildsResponse> {
 async function chestTools(c: Context<AuthEnv>, guildId: string): Promise<OwnedTool[]> {
   const [items, worn] = await c.env.DB.batch([
     c.env.DB.prepare("select item_id as itemId, quantity from guild_chest where guild_id = ?").bind(guildId),
-    c.env.DB.prepare("select id, item_id as itemId, uses_left as usesLeft from guild_chest_tools where guild_id = ? order by uses_left, id").bind(guildId),
+    c.env.DB.prepare("select id, item_id as itemId, uses_left as usesLeft, rune from guild_chest_tools where guild_id = ? order by uses_left, id").bind(guildId),
   ]);
   const none = TOOL_KINDS.map((kind) => ({ kind, itemId: null, toolId: null }));
   return ownedTools(items!.results as { itemId: string; quantity: number }[], worn!.results as WornTool[], none);
@@ -128,7 +129,8 @@ interface Which {
 
 /**
  * GUILD-9: which tools to move: `n` with `usesLeft` left, the one in use last. Null when there aren't that many. Pages from before
- * change 175 name one by its `toolId`, or send neither: then a new one, else the least used.
+ * change 175 name one by its `toolId`, or send neither: then a new one, else the least used. `rune` is the enchantment they have, null
+ * for none (MAGIC-7); a page from before change 181 doesn't say, and gets the plain ones first.
  */
 export function whichTools(there: readonly OwnedTool[], n: number, input: Record<string, unknown>): Which | null | "bad" {
   if (input.usesLeft === undefined) {
@@ -139,9 +141,11 @@ export function whichTools(there: readonly OwnedTool[], n: number, input: Record
   }
   const { usesLeft } = input;
   if (typeof usesLeft !== "number" || !Number.isInteger(usesLeft) || usesLeft < 1) return "bad";
+  const { rune } = input;
+  if (rune !== undefined && rune !== null && !runeOf(rune)) return "bad";
   const which: Which = { ids: [], fresh: 0, usesLeft };
   let left = n;
-  for (const t of there.filter((t) => t.usesLeft === usesLeft).sort((a, b) => Number(a.inUse) - Number(b.inUse))) {
+  for (const t of there.filter((t) => t.usesLeft === usesLeft && (rune === undefined || (t.rune ?? null) === rune)).sort((a, b) => Number(!!a.rune) - Number(!!b.rune) || Number(a.inUse) - Number(b.inUse))) {
     const some = Math.min(left, t.count);
     if (some === 0) break;
     if (t.id) which.ids.push(t.id);
@@ -177,7 +181,7 @@ async function moveTools(c: Context<AuthEnv>, guildId: string, itemId: string, n
     // The emptied stack is deleted before subtracting.
     step(`delete from ${from.stack} where ${theirs} and quantity = ?4 and ${claimed}`),
     step(`update ${from.stack} set quantity = quantity - ?4 where ${theirs} and quantity > ?4 and ${claimed}`),
-    step(`insert into ${to.rows} (id, ${to.owner}, item_id, uses_left) select id, ${to.id}, item_id, uses_left from ${from.rows} where ${theirs} and ${listed} and ${claimed}`),
+    step(`insert into ${to.rows} (id, ${to.owner}, item_id, uses_left, rune) select id, ${to.id}, item_id, uses_left, rune from ${from.rows} where ${theirs} and ${listed} and ${claimed}`),
     step(`update tool_picks set item_id = null, tool_id = null where farm_id = ?1 and ${put ? "1" : "0"} and tool_id in (select value from json_each(?5)) and ${claimed}`),
     step(`delete from ${from.rows} where ${theirs} and ${listed} and ${claimed}`),
   ]);

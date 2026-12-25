@@ -8,7 +8,8 @@ import { type ItemId, itemName } from "@shared/items";
 import { peachies } from "@shared/money";
 import { POND } from "@shared/ponds";
 import { stageName } from "@shared/stages";
-import { TOWNSPEOPLE, type Townsperson } from "@shared/townspeople";
+import { RESIDENTS, type Resident, TOWNSPEOPLE } from "@shared/townspeople";
+import { BREWCE } from "../brewce";
 import { toolsOf } from "@shared/tools";
 import { TUNNEL } from "@shared/tunnels";
 import type { MonsterId } from "@shared/types";
@@ -32,8 +33,9 @@ import { type Line, type Part, type Row, type WikiPage, costText, num, upTo } fr
 const B = balance;
 
 /** The page of the game each townsperson is on. */
-const AT: Record<Townsperson, Page> = { gill: "gill", rocky: "rocky", petunia: "petunia", marnie: "marnie", bonnie: "community", walter: "walter", daisy: "daisy", lola: "lola", buddy: "guilds", paige: "library" };
-const DOES: Record<Townsperson, string> = {
+const AT: Record<Resident, Page> = { brewce: "brewce", gill: "gill", rocky: "rocky", petunia: "petunia", marnie: "marnie", bonnie: "community", walter: "walter", daisy: "daisy", lola: "lola", buddy: "guilds", paige: "library" };
+const DOES: Record<Resident, string> = {
+  brewce: BREWCE.menuLine,
   gill: SHOPKEEPERS.gill.tagline,
   rocky: SHOPKEEPERS.rocky.tagline,
   petunia: SHOPKEEPERS.petunia.tagline,
@@ -45,10 +47,12 @@ const DOES: Record<Townsperson, string> = {
   buddy: BUDDY.menuLine,
   paige: PAIGE.menuLine,
 };
-const isShop = (id: Townsperson): id is ShopId => id in SHOPKEEPERS;
+const nameOf = (id: Resident): string => (id === "brewce" ? BREWCE.name : personName(id));
+const isShop = (id: Resident): id is ShopId => id in SHOPKEEPERS;
 
 /** What someone who isn't a shop does, in full. */
-const JOB: Partial<Record<Townsperson, Line[]>> = {
+const JOB: Partial<Record<Resident, Line[]>> = {
+  brewce: ["Sells alchemy stands, for [[how:alchemy|brewing potions]], and the magic table, for [[how:magic|scrolls and enchanting]]. He buys nothing and posts no jobs."],
   bonnie: ["Runs [[how:town-goal|the weekly town goal]] and mails the medals."],
   lola: ["Runs the casino, with [[how:slots]], [[how:blackjack]] and [[how:hay-there]]."],
   buddy: ["Looks after the [[how:guilds|guilds]]."],
@@ -74,21 +78,22 @@ const buys = (id: ShopId): Part =>
       }
     : { title: "Buys", rows: Object.entries(B.shops.buys[id]).map(([item, price]) => ({ id: `item:${item}`, note: peachies(price) })) };
 
-export const PEOPLE_PAGES: readonly WikiPage[] = TOWNSPEOPLE.map((id) => ({
+export const PEOPLE_PAGES: readonly WikiPage[] = RESIDENTS.map((id) => ({
   id: `person:${id}`,
   section: "people",
   group: "Townspeople",
-  title: personName(id),
+  title: nameOf(id),
   about: DOES[id],
   icon: personIcon(id),
   facts: [
     { label: "Find them at", value: `[[place:${id}]]` },
-    { label: "Hearts", value: `Up to ${B.jobs.maxHearts}, from [[how:jobs|jobs]]` },
+    ...((TOWNSPEOPLE as readonly Resident[]).includes(id) ? [{ label: "Hearts", value: `Up to ${B.jobs.maxHearts}, from [[how:jobs|jobs]]` }] : []),
   ],
   parts: [
     { title: "Who they are", lines: [TOWN_BIOS[id]!] },
     ...(JOB[id] ? [{ title: "What they do", lines: JOB[id] }] : []),
-    ...(id === "walter" ? [{ title: "Builds", rows: BUILDINGS.map((b) => ({ id: `place:${b.id}` })) }] : []),
+    ...(id === "walter" ? [{ title: "Builds", rows: BUILDINGS.filter((b) => !b.seller).map((b) => ({ id: `place:${b.id}` })) }] : []),
+    ...(id === "brewce" ? [{ title: "Sells", rows: BUILDINGS.filter((b) => b.seller).map((b) => ({ id: `place:${b.id}` })) }] : []),
     ...(id === "daisy"
       ? [
           {
@@ -104,7 +109,7 @@ export const PEOPLE_PAGES: readonly WikiPage[] = TOWNSPEOPLE.map((id) => ({
 // ---- Places
 
 const TOWN_PLACES: readonly WikiPage[] = [
-  ...TOWNSPEOPLE.map((id): WikiPage => ({
+  ...RESIDENTS.map((id): WikiPage => ({
     id: `place:${id}`,
     section: "places",
     group: "Peachyville",
@@ -112,7 +117,7 @@ const TOWN_PLACES: readonly WikiPage[] = [
     about: PAGES[AT[id]].tagline!,
     icon: shopIcon(id),
     facts: [{ label: "Who's there", value: `[[person:${id}]]` }],
-    parts: [{ lines: JOB[id] ?? [`A shop. [[person:${id}|${personName(id)}'s page]] lists everything it sells and buys, with every price.`] }],
+    parts: [{ lines: JOB[id] ?? [`A shop. [[person:${id}|${nameOf(id)}'s page]] lists everything it sells and buys, with every price.`] }],
   })),
   {
     id: "place:news",
@@ -186,6 +191,8 @@ const BUILDING: Record<Building["id"], { about: string; icon: string; lines: str
   kitchen: { about: "Makes food and coffee", icon: menuIcon("kitchen"), lines: ["[[how:cooking]] explains it, and what eating does."] },
   smelters: { about: "Makes ingots, Glass and Coal", icon: menuIcon("smelters"), lines: ["Each one makes one thing a night. [[how:smelting]] explains it."] },
   creamery: { about: "Makes Mayonnaise, Cheese and Yogurt", icon: menuIcon("creamery"), lines: ["Each one makes one thing a night. [[how:creamery]] explains it."] },
+  alchemy: { about: "Brews potions", icon: menuIcon("alchemy"), lines: ["Each stand brews one potion a night. [[how:alchemy]] explains it."] },
+  "magic-table": { about: "Makes scrolls and enchants tools", icon: menuIcon("magic-table"), lines: ["[[how:magic]] explains both."] },
   aquarium: {
     about: "A tank for your favorite fish",
     icon: menuIcon("aquarium"),
@@ -217,7 +224,7 @@ const FARM: readonly WikiPage[] = [
       title: PAGES[b.id].name,
       about,
       icon,
-      facts: [{ label: "Built by", value: "[[person:walter]]" }, { label: b.doubles ? "The first costs" : "Costs", value: costText(b.cost) }, { label: "You can have", value: b.doubles ? "As many as you like" : "One" }],
+      facts: [b.seller ? { label: "Sold by", value: `[[person:${b.seller}]]` } : { label: "Built by", value: "[[person:walter]]" }, { label: b.doubles ? "The first costs" : "Costs", value: costText(b.cost) }, { label: "You can have", value: b.doubles ? "As many as you like" : "One" }],
       parts: [
         { lines },
         ...(b.doubles

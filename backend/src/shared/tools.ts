@@ -1,5 +1,6 @@
 import { balance } from "./balance";
 import type { ItemId } from "./items";
+import type { RuneId } from "./magic";
 
 // Every tool's tiers, docs/design/skills.md (SKILL-10) and gathering.md (GATHER-8). The Wooden
 // tools keep the ids they had before there were tiers. The player picks which one is in use (SKILL-13).
@@ -77,6 +78,8 @@ export interface WornTool {
   id: string;
   itemId: string;
   usesLeft: number;
+  /** MAGIC-3: its enchantment. */
+  rune?: RuneId | null;
 }
 
 /** A tool the player owns, or `count` new ones of the same tier (then id is null). */
@@ -86,6 +89,8 @@ export interface OwnedTool {
   usesLeft: number;
   count: number;
   inUse: boolean;
+  /** MAGIC-3: its enchantment; left out without one. */
+  rune?: RuneId;
 }
 
 /** Which tool of a kind is picked: a worn one by id, a new one by item, or none (itemId null) after a break. */
@@ -106,7 +111,7 @@ export function ownedTools(items: readonly { itemId: string; quantity: number }[
           .filter((w) => w.itemId === tool.itemId)
           .sort((a, b) => a.usesLeft - b.usesLeft)
           .slice(0, quantity)
-          .map((w) => ({ itemId: tool.itemId, id: w.id as string | null, usesLeft: w.usesLeft, count: 1, inUse: false }));
+          .map((w) => ({ itemId: tool.itemId, id: w.id as string | null, usesLeft: w.usesLeft, count: 1, inUse: false, ...(w.rune ? { rune: w.rune } : {}) }));
         const fresh = quantity - own.length;
         return fresh > 0 ? [...own, { itemId: tool.itemId, id: null, usesLeft: tool.durability, count: fresh, inUse: false }] : own;
       });

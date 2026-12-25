@@ -59,7 +59,7 @@ const craftButton = async () => {
 };
 
 describe("CRAFTUI-1: the Workbench page", () => {
-  it("is a tile in Your farm, making fourteen, with its own banner", async () => {
+  it("is a tile in Your farm, making sixteen, with its own banner", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
@@ -78,7 +78,7 @@ describe("CRAFTUI-1: the Workbench page", () => {
     expect(await screen.findByRole("list", { name: "Stone tools and armor" })).toBeInTheDocument();
     expect(screen.getByTestId("location-banner").querySelector("img")).toHaveAttribute("src", FARM_BANNERS.workbench);
     await userEvent.click(screen.getByRole("button", { name: "Open The Crossroads" }));
-    expect(within(screen.getByRole("region", { name: "Your farm" })).getAllByRole("button")).toHaveLength(14);
+    expect(within(screen.getByRole("region", { name: "Your farm" })).getAllByRole("button")).toHaveLength(16);
   });
 
   it("with none built says so and leads to Walter", async () => {
@@ -98,6 +98,15 @@ describe("CRAFTUI-1: the Workbench page", () => {
 });
 
 describe("CRAFTUI-2, CRAFTUI-3: the recipes", () => {
+  it("CRAFT-8: Glass Bottle and Paper stand first, for alchemy and magic", async () => {
+    setup({ glass: 1 });
+    const list = await screen.findByRole("list", { name: "Alchemy and magic" });
+    expect(within(list).getAllByRole("button").map((b) => b.textContent)).toEqual(["Glass Bottle1+100=Ready to craft", "Paper1+100=Needs 1 more Oak Wood"]);
+    expect(screen.getAllByRole("heading", { level: 2 })[0]).toHaveTextContent("Alchemy and magic");
+    await userEvent.click(within(list).getByRole("button", { name: /^Paper/ }));
+    expect(screen.getByRole("dialog", { name: "Make Paper?" })).toBeInTheDocument();
+  });
+
   it("every recipe is an equation under its tier, saying in words whether it can be made", async () => {
     setup({ "oak-wood": 2, stone: 2 });
     const list = await screen.findByRole("list", { name: "Stone tools and armor" });

@@ -54,7 +54,7 @@ describe("TOWN-1: Rocky in Town", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
     const rows = await townTiles();
-    expect(rows.map((r) => r.getAttribute("aria-label"))).toEqual(["Off the Hook, Fishmonger", "Rock Bottom, Rocks & jewels", "Seed You Later, Seeds & crops", "Bone to Pick, Monster hunter", "All Together Now, Community center", "Nailed It, Carpenter", "The Moo-tique, Farm animals", "The Lucky Peach, Casino", "Join the Club, Guild hall", "Shelf Help, Library", "News Board, Jobs & updates"]); // Lola: docs/design/casino.md; Petunia: docs/design/town.md; Timber: docs/design/town.md; Marnie: docs/design/town.md; Bonnie: docs/design/community.md; Walter: docs/design/animals.md; Daisy: docs/design/animals.md; News Board: docs/design/time.md
+    expect(rows.map((r) => r.getAttribute("aria-label"))).toEqual(["Off the Hook, Fishmonger", "Rock Bottom, Rocks & jewels", "Seed You Later, Seeds & crops", "Bone to Pick, Monster hunter", "All Together Now, Community center", "Nailed It, Carpenter", "Brewitched, Wizard's Workshop", "The Moo-tique, Farm animals", "The Lucky Peach, Casino", "Join the Club, Guild hall", "Shelf Help, Library", "News Board, Jobs & updates"]); // Lola: docs/design/casino.md; Petunia: docs/design/town.md; Timber: docs/design/town.md; Marnie: docs/design/town.md; Bonnie: docs/design/community.md; Walter: docs/design/animals.md; Daisy: docs/design/animals.md; News Board: docs/design/time.md
     expect(rows[1]!.querySelector("img")?.getAttribute("src")).toBe("/icons/shop-rocky.png");
     await userEvent.click(rows[1]!);
     expect(within(bar()).getByRole("heading", { name: "Rock Bottom" })).toBeInTheDocument();

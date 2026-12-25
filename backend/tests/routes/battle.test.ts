@@ -1,6 +1,8 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { balance } from "../../src/shared/balance";
+import { resolveTurn } from "../../src/game/battle";
+import { isWeakTo, spellInfo } from "../../src/shared/magic";
 import { toolInfo } from "../../src/shared/tools";
 import { createApp } from "../../src/index";
 import { NOW, call, picks, putInBattle, signedInFarm } from "../helpers/session";
@@ -184,6 +186,77 @@ describe("COMBAT-5: no sword, no attack", () => {
     expect(((await (await call(app, "GET", "/api/v1/me/battle", cookie)).json()) as { battle: Battle }).battle.turn).toBe(0);
     const away = (await (await turn(app, cookie, b, "run")).json()) as Turn;
     expect(away.battle.status).toBe("fled");
+  });
+});
+
+describe("COMBAT-19, COMBAT-20: spell scrolls", () => {
+  const give = (farmId: string, n: number) => env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'firebolt-scroll', ?)").bind(farmId, n).run();
+  const xp = async (farmId: string) => (await env.DB.prepare("select xp from skills where farm_id = ? and skill = 'combat'").bind(farmId).first<{ xp: number }>())?.xp ?? 0;
+
+  it("a Firebolt has a Wooden Sword's numbers, and is fire", () => {
+    const sword = toolInfo("sword")!;
+    expect(spellInfo("firebolt-scroll")).toEqual({ itemId: "firebolt-scroll", name: "Firebolt", type: "fire", energy: sword.energyPerGo, damageDie: balance.combat.swordDie, attackBonus: sword.attackBonus, damageBonus: sword.damageBonus });
+    expect([spellInfo("paper"), spellInfo(undefined)]).toEqual([null, null]);
+  });
+
+  it("casts with no Sword: a hit, one scroll, 60 energy, 1 XP, then the monster's turn; a repeat does nothing twice", async () => {
+    const app = arena(0, 3, 1, 99); // hits, for 4; no recharge, and it misses
+    const { cookie, farmId } = await fighter(app);
+    await env.DB.prepare("delete from inventory where farm_id = ? and item_id = 'sword'").bind(farmId).run();
+    await give(farmId, 2);
+    const b = await putInBattle(farmId, "sasquatch", 50);
+    const id = crypto.randomUUID();
+    const first = (await (await turn(app, cookie, b, "item", id, "firebolt-scroll")).json()) as Turn;
+    expect(first.events).toEqual([{ type: "you_hit", amount: 4, spell: "firebolt-scroll" }, { type: "enemy_miss", move: "big-swat" }]);
+    expect(first.battle).toMatchObject({ enemyHp: 46, turn: 1 });
+    expect(first.items).toContainEqual({ itemId: "firebolt-scroll", quantity: 1 });
+    expect(await state(farmId)).toEqual({ energy: 940, health: 10, "firebolt-scroll": 1 });
+    expect(await xp(farmId)).toBe(1);
+    const again = (await (await turn(app, cookie, b, "item", id, "firebolt-scroll")).json()) as Turn;
+    expect([again.events, again.items]).toEqual([first.events, first.items]);
+    expect(await state(farmId)).toEqual({ energy: 940, health: 10, "firebolt-scroll": 1 });
+  });
+
+  it("a miss uses it up too, and wears no Sword; a hit can win", async () => {
+    const miss = arena(99, 1, 99);
+    const a = await fighter(miss);
+    await give(a.farmId, 1);
+    const lost = (await (await turn(miss, a.cookie, await putInBattle(a.farmId), "item", undefined, "firebolt-scroll")).json()) as Turn;
+    expect(lost.events[0]).toEqual({ type: "you_miss", spell: "firebolt-scroll" });
+    expect(await state(a.farmId)).toEqual({ energy: 940, health: 10 });
+    expect(await env.DB.prepare("select 1 from tools where farm_id = ? and item_id = 'sword' and uses_left < 100").bind(a.farmId).first()).toBeNull();
+    const win = arena(0, 5);
+    const w = await fighter(win);
+    await give(w.farmId, 1);
+    const won = (await (await turn(win, w.cookie, await putInBattle(w.farmId), "item", undefined, "firebolt-scroll")).json()) as Turn;
+    expect(won.events).toEqual([{ type: "you_hit", amount: 6, spell: "firebolt-scroll" }, { type: "won", drop: "tuft-of-fur" }]);
+  });
+
+  it("with none, or too tired, no turn is used", async () => {
+    const app = arena(0);
+    const { cookie, farmId } = await fighter(app);
+    const b = await putInBattle(farmId);
+    const error = async () => ((await (await turn(app, cookie, b, "item", undefined, "firebolt-scroll")).json()) as { error: unknown }).error;
+    expect(await error()).toEqual({ code: "no_usable_item", message: "You have no Firebolt Scroll." });
+    await give(farmId, 1);
+    await env.DB.prepare("update characters set energy = 59 where farm_id = ?").bind(farmId).run();
+    expect(await error()).toEqual({ code: "too_tired_to_attack", message: "Too tired to cast Firebolt. You need 60 energy." });
+    expect(await state(farmId)).toEqual({ energy: 59, health: 10, "firebolt-scroll": 1 });
+  });
+
+  it("COMBAT-20: fire does double to a monster weak to it, and nobody is for now", () => {
+    expect([balance.combat.weakTimes, balance.combat.weakTo]).toEqual([2, {}]);
+    expect(isWeakTo("sasquatch", "fire")).toBe(false);
+    expect(isWeakTo("sasquatch", "fire", { sasquatch: ["fire"] })).toBe(true);
+    const weakTo = balance.combat.weakTo as Record<string, string[]>;
+    const cast = () => resolveTurn({ enemy: "sasquatch", enemyHp: 50, health: 10, level: 1 }, { cast: spellInfo("firebolt-scroll")! }, picks(0, 3, 1, 99), { skill: 1, sword: null, armor: 0 });
+    weakTo.sasquatch = ["fire"];
+    try {
+      expect(cast()).toMatchObject({ enemyHp: 42, events: [{ type: "you_hit", amount: 8, weak: true }, {}] });
+    } finally {
+      delete weakTo.sasquatch;
+    }
+    expect(cast()).toMatchObject({ enemyHp: 46 });
   });
 });
 

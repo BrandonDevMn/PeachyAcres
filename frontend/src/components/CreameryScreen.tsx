@@ -15,6 +15,7 @@ export const CREAMERY: MachineKind<CreameriesResponse> = {
   Names: "Creameries",
   key: "creameries",
   loading: "Rinsing the vats…",
+  seller: "Walter Wall can build you one.",
   energy: balance.creamery,
   recipes: DAIRY.map((id) => ({ load: id, makes: id, needs: dairyNeeds(id), shows: Object.keys(dairyNeeds(id)) as ItemId[] })),
   working: ({ makes }) => `Making ${itemName(makes)}. Ready tomorrow.`,

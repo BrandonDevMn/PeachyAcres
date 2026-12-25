@@ -61,7 +61,7 @@ export interface Group {
   name: string;
   entries: Entry[];
 }
-const MADE_AT = { workbench: "At the workbench", kitchen: "In the kitchen", smelters: "In a smelter", creamery: "In a creamery" } as const;
+const MADE_AT = { workbench: "At the workbench", kitchen: "In the kitchen", smelters: "In a smelter", creamery: "In a creamery", alchemy: "On an alchemy stand", "magic-table": "At the magic table" } as const;
 const ITEM_GROUPS = ["Money", ...CATEGORIES.map((c) => CATEGORY_NAME[c])];
 
 /** LIBUI-3: a section's pages in their groups; empty groups are left out. */

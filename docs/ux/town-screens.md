@@ -26,6 +26,7 @@ Each place in town is a tile in the launcher's Town section (SHELL-14); each pag
   | The Moo-tique | Buy (tools and feed, then cows, chickens and Cavaliers), Talk |
   | All Together Now | Goal (the goal, giving, the leaderboard), Talk |
   | Nailed It | Buy (Axes, then the workbench, barns, coops, kennels), Talk |
+  | Brewitched | Buy (alchemy stands, then the magic table; no Sell button), Talk |
   | The Lucky Peach | Games, Talk |
   | Join the Club | Guilds (yours, join, start), Talk |
 

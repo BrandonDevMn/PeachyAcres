@@ -4,6 +4,7 @@ import type { ItemId } from "../shared/items";
 import type { BattleEvent, BattleStatus, EnemyId } from "../shared/types";
 import { balance } from "../shared/balance";
 import { BOSSES, type BossId } from "../shared/bosses";
+import { type Spell, isWeakTo } from "../shared/magic";
 import { MONSTER_MOVES, type MoveId, hitChance, monsterStats } from "../shared/combat";
 
 const C = balance.combat;
@@ -85,10 +86,10 @@ export function openFight(state: { enemy: EnemyId; enemyHp: number; health: numb
   return hitBack(r, state.enemy, state.level, you, state.enemyHp, state.health, [roll]);
 }
 
-/** One turn: attack, run, or eat (COMBAT-7; `gain` is what the food really adds). */
+/** One turn: attack, run, eat (COMBAT-7; `gain` is what the food really adds), or cast (COMBAT-19). */
 export function resolveTurn(
   state: { enemy: EnemyId; enemyHp: number; health: number; level: number },
-  action: "attack" | "run" | { ate: ItemId; gain: Food },
+  action: "attack" | "run" | { ate: ItemId; gain: Food } | { cast: Spell },
   r: RandomInt,
   you: Fighter,
 ): TurnResult {
@@ -98,15 +99,20 @@ export function resolveTurn(
     // COMBAT-6: always, with no hit back.
     return { enemyHp, health, status: "fled", events: [{ type: "escaped" }] };
   }
-  if (typeof action === "object") {
+  if (typeof action === "object" && "ate" in action) {
     health += action.gain.health;
     events.push({ type: "ate", itemId: action.ate, ...action.gain });
   } else {
-    const damage = strike(r, { skill: you.skill, weapon: { damageDie: C.swordDie, damageBonus: you.sword?.damageBonus ?? 0, attackBonus: you.sword?.attackBonus ?? 0 } }, monsterStats(state.enemy, state.level));
-    if (damage === null) events.push({ type: "you_miss" });
+    const spell = typeof action === "object" ? action.cast : null;
+    const weapon = spell ?? { damageDie: C.swordDie, damageBonus: you.sword?.damageBonus ?? 0, attackBonus: you.sword?.attackBonus ?? 0 };
+    const hit = strike(r, { skill: you.skill, weapon }, monsterStats(state.enemy, state.level));
+    const cast = spell ? { spell: spell.itemId } : {};
+    if (hit === null) events.push({ type: "you_miss", ...cast });
     else {
+      const weak = spell !== null && isWeakTo(state.enemy, spell.type); // COMBAT-20
+      const damage = weak ? hit * C.weakTimes : hit;
       enemyHp = Math.max(0, enemyHp - damage);
-      events.push({ type: "you_hit", amount: damage });
+      events.push({ type: "you_hit", amount: damage, ...cast, ...(weak ? { weak } : {}) });
       if (enemyHp === 0) return { enemyHp, health, status: "won", events: [...events, { type: "won", drop: ENEMIES[state.enemy].drop }] };
     }
   }

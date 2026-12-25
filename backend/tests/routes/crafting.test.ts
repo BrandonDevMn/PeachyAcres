@@ -57,6 +57,17 @@ describe("CRAFT-1, CRAFT-2: Walter builds a workbench", () => {
 const metal = (tier: string) => (tier === "diamond" ? tier : `${tier}-ingot`);
 const MADE = ["stone", "copper", "iron", "gold", "diamond", "darksteel", "mythreal", "adamantine", "necronium"];
 
+describe("CRAFT-8: ingredients for alchemy and magic", () => {
+  it("a Glass makes a Glass Bottle and an Oak Wood makes Paper, for a craft's energy", async () => {
+    expect(balance.crafting.recipes["glass-bottle"]).toEqual({ glass: 1 });
+    expect(balance.crafting.recipes.paper).toEqual({ "oak-wood": 1 });
+    const { cookie, farmId } = await crafter({ glass: 1, "oak-wood": 1 });
+    for (const itemId of ["glass-bottle", "paper"]) expect((await call(app, "POST", CRAFTS, cookie, { itemId })).status).toBe(200);
+    expect(await bag(farmId)).toEqual({ "glass-bottle": 1, paper: 1 });
+    expect((await json(await call(app, "POST", CRAFTS, cookie, { itemId: "paper" }))).error).toEqual({ code: "not_enough", message: "You need 1 more Oak Wood." });
+  });
+});
+
 describe("CRAFT-3, CRAFT-4, CRAFT-5: the recipes", () => {
   it.each(Object.entries(balance.crafting.recipes))("%s", async (itemId, needs) => {
     const { cookie, farmId } = await crafter({ ...needs, "oak-wood": 10 });
@@ -72,7 +83,7 @@ describe("CRAFT-3, CRAFT-4, CRAFT-5: the recipes", () => {
   it("are the six tools in every tier but Wooden, and a tool already in use stays in use", async () => {
     const { cookie, farmId } = await crafter({ "oak-wood": 4, stone: 6, pickaxe: 1 });
     const all = (await json(await call(app, "GET", BENCH, cookie))).recipes as { itemId: string; needs: Record<string, number> }[];
-    const every = all.filter((r) => r.itemId !== "diamond"); // CRAFT-7
+    const every = all.filter((r) => !["diamond", "glass-bottle", "paper"].includes(r.itemId)); // CRAFT-7, CRAFT-8
     const recipes = every.filter((r) => toolInfo(r.itemId)!.kind !== "armor");
     // Armor takes 6 of its material and nothing else, a Wooden one too.
     expect(every.filter((r) => !recipes.includes(r)).map((r) => [toolInfo(r.itemId)!.tier, r.needs])).toEqual(["wooden", ...MADE].map((t) => [t, { [t === "wooden" ? "oak-wood" : t === "stone" ? t : metal(t)]: 6 }]));

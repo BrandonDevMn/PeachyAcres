@@ -1,5 +1,6 @@
 import { balance } from "@shared/balance";
 import { chanceOf, harderBy } from "@shared/chance";
+import { RUNES, spellInfo } from "@shared/magic";
 import { hitChance, monsterStats } from "@shared/combat";
 import { CROPS, WINTURR_ABOUT, cropsFor } from "@shared/crops";
 import { DUNGEON, monsterHealth } from "@shared/delving";
@@ -17,7 +18,7 @@ import { WOODLAND } from "@shared/woodlands";
 import { BOSSES } from "@shared/bosses";
 import { heartsText } from "../components/Hearts";
 import { fieldIcon, gameIcon, itemIcon, menuIcon, personIcon, skillPicture } from "../icons";
-import { gainText, months } from "../itemInfo";
+import { gainText, months, runeLine } from "../itemInfo";
 import { RARITY_NAME, oddsText, withA } from "../rarity";
 import { TOOL_SHOP, fishOf, oneFish, oneIn } from "./items";
 import { BUILDINGS, RECIPES } from "./recipes";
@@ -34,6 +35,9 @@ const D100 = `d${SIDES}`;
 const MONTHS: readonly Month[] = ["sprong", "soomer", "fumble", "winturr"];
 const energyOf = (tier: keyof typeof B.skills.toolEnergy) => B.skills.toolEnergy[tier];
 const plusOf = (itemId: ItemId) => toolInfo(itemId)!.bonus;
+const FIREBOLT = spellInfo("firebolt-scroll")!;
+/** The only rune there is (MAGIC-4). */
+const RUNE = RUNES[0]!;
 /** SKILL-4, SKILL-10: level 1 with a Wooden tool. */
 const START = chanceOf(1, B.skills.toolBonus);
 
@@ -128,7 +132,9 @@ export const GUIDES: readonly WikiPage[] = [
           ["Filling a [[how:animals|trough]]", num(B.animals.fillEnergy)],
           ["[[how:crafting|Crafting]]", num(B.crafting.energy)],
           ["[[how:cooking|Cooking]]", num(B.kitchen.energy)],
-          ["Loading a [[how:smelting|smelter]] or [[how:creamery|creamery]], or emptying one", num(B.smelting.loadEnergy)],
+          ["Loading a [[how:smelting|smelter]], [[how:creamery|creamery]] or [[how:alchemy|alchemy stand]], or emptying one", num(B.smelting.loadEnergy)],
+          ["[[how:magic|Making a scroll or enchanting]]", num(B.magic.energy)],
+          ["Casting [[item:firebolt-scroll|Firebolt]]", num(FIREBOLT.energy)],
           ["Starting a [[how:fighting|fight]]", num(B.delving.startEnergy)],
           ["Finishing a [[how:jobs|job]]", num(B.jobs.energy)],
           ["A game of [[how:slots]] or [[how:blackjack]]", num(B.casino.playEnergy)],
@@ -153,7 +159,7 @@ export const GUIDES: readonly WikiPage[] = [
         `It's ${B.time.daysPerSleep} day later. Each season has ${B.time.daysPerMonth} days, and after Winter comes Spring of the next year.`,
         "Crops you watered count the day. See [[how:farming]].",
         "Animals and dogs in a home with a full trough are fed for the new day, and the trough is empty again. See [[how:animals]].",
-        "Smelters and creameries you loaded are ready.",
+        "Smelters, creameries and alchemy stands you loaded are ready.",
         "The News Board fills up with new jobs.",
       ],
     },
@@ -228,7 +234,7 @@ export const GUIDES: readonly WikiPage[] = [
       title: "Every roll in the game",
       lines: [
         "[[how:fishing|A bite, and which fish]], [[how:mining|a find in the mine]], [[how:foraging|a find in the woods]], [[how:harvest|an abundant harvest]], [[how:animals|milk and eggs]], [[how:dogs|what a dog brings]], [[how:fighting|every hit in a fight]] and [[how:slots|the slots]].",
-        "Crafting, cooking, smelting and everything you buy or build always work.",
+        "Crafting, cooking, smelting, brewing, enchanting and everything you buy or build always work.",
       ],
     },
   ]),
@@ -698,6 +704,7 @@ export const GUIDES: readonly WikiPage[] = [
         "Stone tools take [[item:oak-wood]] and [[item:stone]]. Above that, the same recipes take ingots, or Diamonds, in place of the stone.",
         "Ore becomes an ingot in a [[how:smelting|smelter]]. An [[item:uncut-diamond]] is cut into a [[item:diamond]] right here at the workbench.",
         "Armor takes only its own material.",
+        "A [[item:glass-bottle]] and [[item:paper]] are made here too, for [[how:alchemy|alchemy]] and [[how:magic|magic]].",
       ],
     },
     {
@@ -736,7 +743,7 @@ export const GUIDES: readonly WikiPage[] = [
       title: "Coal",
       lines: [
         `Nearly everything here needs [[item:coal]]. You can mine it from stage ${stageName(B.gathering.finds.mining.find((d) => d.find === "coal")!.from)}, or smelt it from ${B.smelting.recipes.coal["oak-wood"]} Oak Wood.`,
-        "Nobody buys ingots or Glass. Ingots make [[how:crafting|tools and armor]], and Glass goes into an [[place:aquarium|aquarium]].",
+        "Nobody buys ingots or Glass. Ingots make [[how:crafting|tools and armor]], and Glass goes into an [[place:aquarium|aquarium]], an [[place:alchemy|alchemy stand]] or a [[item:glass-bottle]].",
       ],
     },
   ]),
@@ -753,6 +760,42 @@ export const GUIDES: readonly WikiPage[] = [
       lines: [
         `Mayonnaise sells for ${peachies(B.shops.buys.daisy.mayonnaise)} and can't be eaten on its own. Cheese sells for ${peachies(B.shops.buys.daisy.cheese)}, or you can eat it.`,
         "Nobody buys Yogurt for now, but you can eat it. See [[how:cooking]].",
+      ],
+    },
+  ]),
+
+  guide("alchemy", MAKING, "Alchemy", "Brewing potions overnight", menuIcon("alchemy"), [
+    {
+      lines: [
+        `[[person:brewce]] sells [[place:alchemy|alchemy stands]]. The first costs ${costOf("alchemy")}, and each one after costs double.`,
+        `Loading one takes ${B.alchemy.loadEnergy} energy, and it's done after a night's sleep. Taking the potion takes ${B.alchemy.takeEnergy}, and it waits until you do. It always works, and what's inside can't be taken back.`,
+      ],
+    },
+    { ...recipesAt("alchemy"), lines: ["Any Common fish works in place of the Trout: you pick which. See [[how:fish-rarity]].", "A [[item:glass-bottle]] is made at your [[place:workbench]] from a [[item:glass]]."] },
+    {
+      title: "Drinking it",
+      lines: [`A Health Potion gives ${B.food["health-potion"].health} health, more than any food, and no energy. Drink it from your Bag, or in a battle with the Item button, where it uses your turn. It never takes you past your maximum, and you can't drink one at full health.`],
+    },
+  ]),
+  guide("magic", MAKING, "The magic table", "Spell scrolls, runes and enchanting", menuIcon("magic-table"), [
+    { lines: [`[[person:brewce]] sells the [[place:magic-table]] for ${costOf("magic-table")}. You only need one. Every scroll and enchantment takes ${B.magic.energy} energy and always works.`] },
+    { ...recipesAt("magic-table"), title: "Spell scrolls", lines: ["[[item:paper]] is made at your [[place:workbench]] from [[item:oak-wood]]."] },
+    {
+      title: "Casting Firebolt",
+      lines: [
+        `Use it in a battle with the Item button. It rolls to hit just as a [[item:sword|Wooden Sword]] does, with your Combat level, and does ${1 + FIREBOLT.damageBonus} to ${FIREBOLT.damageDie + FIREBOLT.damageBonus} damage. [[how:fighting]] has the sums.`,
+        `It takes ${FIREBOLT.energy} energy and your turn, and earns ${B.skills.xpPerTry} Combat XP. The scroll is used up, hit or miss. It wears no Sword and works without one in your hand, though starting a fight still takes one.`,
+        `Its damage is fire. A monster that's weak to fire takes ${B.combat.weakTimes} times as much. None are for now.`,
+      ],
+    },
+    {
+      title: "Enchanting",
+      lines: [
+        "A rune goes on one tool you own, new or used, and stays on it. The tool keeps the uses it had. Each tool holds one enchantment.",
+        `[[item:${RUNE}]] makes a tool take ${B.magic.runes[RUNE].energyOff}% less energy, rounded down. For now it only goes on an [[item:iron-axe]]. ${runeLine(RUNE)}.`,
+        "When the tool breaks, the rune is gone with it.",
+        "Runes can't be found for now.",
+        "An enchanted tool can go in a [[how:guilds|guild's chest]], and keeps its enchantment.",
       ],
     },
   ]),
@@ -816,7 +859,7 @@ export const GUIDES: readonly WikiPage[] = [
         title: "Your turn",
         lines: [
           `Attack takes ${energyOf("wooden")} energy with a Wooden Sword, down to ${energyOf("necronium")} with a Necronium one, hit or miss, and one use of the Sword. It earns ${B.skills.xpPerTry} Combat XP.`,
-          "Item eats one [[how:cooking|food]]. It costs no energy but uses your turn.",
+          "Item eats one [[how:cooking|food]] or drinks a potion, which costs no energy, or casts a [[how:magic|spell scroll]]. Any of them uses your turn.",
           "Switching Swords or Armor is free and uses no turn.",
           "Run always works and costs nothing. Going to another page is running away too, and the next fight starts fresh. Close the game, and the fight waits for you.",
           "Until it ends you can't fish, mine, forage, start another fight or sleep.",
@@ -884,7 +927,7 @@ export const GUIDES: readonly WikiPage[] = [
     {
       lines: [
         "Each shop buys its own kind of thing, always at the same price. Sell from your Bag wherever you are, or with the Sell button at a shop. It takes no energy and no time.",
-        "Nobody buys tools, seeds, Feed, Sand, Glass, ingots, cut jewels or most food.",
+        "Nobody buys tools, seeds, Feed, Sand, Glass, ingots, cut jewels, most food, or anything for alchemy and magic.",
       ],
     },
     { title: "Who buys what", rows: [{ id: "person:gill", note: "fish" }, { id: "person:rocky", note: "stone, ores and uncut jewels" }, { id: "person:petunia", note: "crops" }, { id: "person:marnie", note: "keepsakes" }, { id: "person:walter", note: "wood and finds" }, { id: "person:daisy", note: "milk, eggs, Mayonnaise and Cheese" }] },
@@ -894,7 +937,7 @@ export const GUIDES: readonly WikiPage[] = [
     {
       title: "Jobs",
       lines: [
-        `Each morning [[place:news|the News Board]] fills up to ${B.jobs.onBoard} jobs. Each is one of the ten townspeople, at random, asking for ${B.jobs.quantity} [[item:oak-wood]] or [[item:stone]].`,
+        `Each morning [[place:news|the News Board]] fills up to ${B.jobs.onBoard} jobs. Each is from one of ten townspeople, at random (everyone but [[person:brewce]]), asking for ${B.jobs.quantity} [[item:oak-wood]] or [[item:stone]].`,
         `A job pays ${B.jobs.bonusPercent}% more than a shop does, to the nearest Peachy: ${B.jobs.quantity} × ${B.shops.buys.walter["oak-wood"]} + ${B.jobs.bonusPercent}% = ${peachies(jobPrice(B.shops.buys.walter["oak-wood"]))}.`,
         `Handing one over takes ${B.jobs.energy} energy. It stays up for ${B.jobs.lastsDays} days, counting the day it appears, and letting one go costs you nothing. A job you finish is replaced the next morning.`,
       ],

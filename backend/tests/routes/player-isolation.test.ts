@@ -61,6 +61,9 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
       env.DB.prepare("insert into kitchens (farm_id, id, built_at) values (?, ?, 0)").bind(farmId, `kitchen-${farmId}`),
       env.DB.prepare("insert into smelters (farm_id, number, ore, loaded_day) values (?1, 1, null, null), (?1, 2, 'iron-ore', 0)").bind(farmId),
       env.DB.prepare("insert into creameries (farm_id, number, making, loaded_day) values (?1, 1, null, null), (?1, 2, 'cheese', 0)").bind(farmId),
+      env.DB.prepare("insert into alchemy_stands (farm_id, number, making, loaded_day) values (?1, 1, null, null), (?1, 2, 'health-potion', 0)").bind(farmId),
+      env.DB.prepare("insert into magic_tables (farm_id, id, built_at) values (?1, ?1 || '-table', 0)").bind(farmId),
+      env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?1, 'glass-bottle', 3), (?1, 'paper', 3), (?1, 'efficiency-1', 1), (?1, 'iron-axe', 1)").bind(farmId),
       env.DB.prepare("insert into aquariums (farm_id, number, id, built_at) values (?, 1, ?, 0)").bind(farmId, `tank-${farmId}`),
       env.DB.prepare("insert into fish_catches (farm_id, item_id, caught) values (?, 'trout', 4)").bind(farmId),
       env.DB.prepare("insert into solitaire_wins (farm_id, game_id) values (?1, ?1 || '-won')").bind(farmId),
@@ -88,7 +91,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   return { cookie, farmId, userName, farmName: farmName.name };
 }
 
-const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "solitaire_games", "solitaire_wins", "hay_runs", "workbenches", "kitchens", "smelters", "creameries", "aquariums", "aquarium_fish", "bonfires", "fish_catches", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts", "stages", "delves", "mine_bosses", "tools", "tool_picks"] as const;
+const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "solitaire_games", "solitaire_wins", "hay_runs", "workbenches", "kitchens", "smelters", "creameries", "alchemy_stands", "magic_tables", "aquariums", "aquarium_fish", "bonfires", "fish_catches", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts", "stages", "delves", "mine_bosses", "tools", "tool_picks"] as const;
 
 /** Every row of a player's, in every table that has one. */
 async function rowsOf(farmId: string) {
@@ -172,6 +175,15 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/creameries", a: "full", body: () => ({ creamery: 3 }) },
   { method: "POST", path: "/api/v1/me/creameries/loads", a: "full", body: () => ({ makes: "mayonnaise", all: true }) },
   { method: "POST", path: "/api/v1/me/creameries/products", a: "full", body: () => ({ all: true }) },
+  // docs/design/alchemy.md and magic.md: only A's own stands, table and tools.
+  { method: "GET", path: "/api/v1/me/alchemy", a: "full" },
+  { method: "POST", path: "/api/v1/me/alchemy", a: "full", body: () => ({ stand: 3 }) },
+  { method: "POST", path: "/api/v1/me/alchemy/loads", a: "full", body: () => ({ makes: "health-potion", all: true }) },
+  { method: "POST", path: "/api/v1/me/alchemy/potions", a: "full", body: () => ({ all: true }) },
+  { method: "GET", path: "/api/v1/me/magic-table", a: "full" },
+  { method: "POST", path: "/api/v1/me/magic-table", a: "full" },
+  { method: "POST", path: "/api/v1/me/magic-table/crafts", a: "full", body: () => ({ itemId: "firebolt-scroll" }) },
+  { method: "POST", path: "/api/v1/me/magic-table/enchantments", a: "full", body: (_a, b) => ({ rune: "efficiency-1", itemId: "iron-axe", toolId: `${b.farmId}-pick` }) },
   // docs/ux/solitaire.md.
   { method: "POST", path: "/api/v1/me/solitaire/wins", a: "full", body: () => ({ gameId: "a-win" }) },
   // docs/design/bonfire.md.

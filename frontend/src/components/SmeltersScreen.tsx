@@ -15,6 +15,7 @@ export const SMELTER: MachineKind<SmeltersResponse> = {
   Names: "Smelters",
   key: "smelters",
   loading: "Stoking the fires…",
+  seller: "Walter Wall can build you one.",
   energy: balance.smelting,
   recipes: SMELTS.map(({ ore, ingot }) => ({ load: ore, makes: ingot, needs: smeltNeeds(ore), shows: [ore] })),
   working: ({ load }) => `Smelting ${itemName(load as OreId)}. Ready tomorrow.`,

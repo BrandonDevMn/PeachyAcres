@@ -23,6 +23,8 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/kitchen.md](design/kitchen.md) | COOK | The kitchen Walter builds, its recipes, eating and what food gives |
 | [design/smelters.md](design/smelters.md) | SMELT | Smelters: their cost, the recipes (ingots, Glass from Sand, and Coal from wood), ready the next day |
 | [design/creameries.md](design/creameries.md) | CREAM | Creameries: their cost, the recipes (Mayonnaise, Cheese, Yogurt), ready the next day |
+| [design/alchemy.md](design/alchemy.md) | ALCH | Alchemy stands: their cost, the Health Potion, ready the next day |
+| [design/magic.md](design/magic.md) | MAGIC | The magic table: spell scrolls, runes and enchanting a tool |
 | [design/aquarium.md](design/aquarium.md) | AQUA | The aquarium Walter builds: its cost, what goes in it, adding and taking out |
 | [design/bonfire.md](design/bonfire.md) | FIRE | The bonfire Walter builds, only to look at: its cost |
 | [design/casino.md](design/casino.md) | CASINO | Lola's casino: cost and payout, Slots, Blackjack |
@@ -58,6 +60,8 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/workbench.md](ux/workbench.md) | CRAFTUI | The Workbench and Kitchen pages: recipes as equations, the pop-up, the crafting scene |
 | [ux/smelters.md](ux/smelters.md) | SMELTUI | The Smelters page: a card for each, Take all, Load all and its pop-up |
 | [ux/creameries.md](ux/creameries.md) | CREAMUI | The Creamery page: the Smelters page with its own words and pictures |
+| [ux/alchemy.md](ux/alchemy.md) | ALCHUI | The Alchemy page: the Smelters page with its own words, and picking the fish |
+| [ux/magic.md](ux/magic.md) | MAGICUI | The Magic Table page: scrolls, enchanting, and how an enchanted tool shows |
 | [ux/aquarium.md](ux/aquarium.md) | AQUAUI | The Aquarium page: Add fish, Remove fish, and the tank they swim in |
 | [ux/bonfire.md](ux/bonfire.md) | FIREUI | The Bonfire page: the fire, how it moves, full screen |
 | [ux/library.md](ux/library.md) | LIBUI | Shelf Help's front page, search, lists and pages, and the library icon used all over the game |

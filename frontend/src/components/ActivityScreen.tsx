@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ITEMS, type InventoryItem, type ItemId } from "@shared/items";
 import { pickOne, toolInfo, toolsOf } from "@shared/tools";
 import { calm } from "../motion";
-import { inUse, ownsAny, useMyTools } from "../myTools";
+import { inUse, ownsAny, useMyTools, ownInfo } from "../myTools";
 import AutoArrows from "./AutoArrows";
 import CatchCard, { type Catch } from "./CatchCard";
 import ToolCard from "./ToolCard";
@@ -148,7 +148,7 @@ export default function ActivityScreen({
   const tools = useMyTools(items);
   const used = inUse(activity.tool, tools);
   const hasTool = ownsAny(activity.tool, tools);
-  const tool = (used && toolInfo(used.itemId)) ?? toolsOf(activity.tool)[0]!;
+  const tool = (used && ownInfo(used)) ?? toolsOf(activity.tool)[0]!;
   // STAGE-7: the stage being played, which may be one already cleared.
   const stage = furthest && playedStage(furthest, pick);
   const cleared = !!stage && stage !== furthest;

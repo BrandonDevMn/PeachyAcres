@@ -9,6 +9,8 @@ import { BOSSES } from "@shared/bosses";
 import { DUNGEON } from "@shared/delving";
 import { POND } from "@shared/ponds";
 import { balance } from "@shared/balance";
+import { type RuneId, type Spell, enchanted, runeOf, spellInfo } from "@shared/magic";
+import { potionOf } from "@shared/alchemy";
 import { type Tool, toolInfo } from "@shared/tools";
 import { stageName } from "@shared/stages";
 import type { Month } from "@shared/types";
@@ -20,7 +22,7 @@ import { MONTH_NAMES } from "./calendar";
 // here comes from the shared lists (ponds, tunnels, crops); nothing is made up. Prices are
 // in inventory.ts (priceOf).
 
-export const CATEGORIES = ["tools", "fish", "stone", "woods", "seeds", "crops", "animals", "food", "keepsakes", "medals"] as const;
+export const CATEGORIES = ["tools", "fish", "stone", "woods", "seeds", "crops", "animals", "food", "magic", "keepsakes", "medals"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const CATEGORY_NAME: Record<Category | "all", string> = {
@@ -35,6 +37,7 @@ export const CATEGORY_NAME: Record<Category | "all", string> = {
   medals: "Medals", // docs/design/community.md
   animals: "Animals", // docs/design/animals.md
   food: "Food", // docs/design/kitchen.md
+  magic: "Magic", // docs/design/alchemy.md and magic.md
 };
 
 const TOOLS: Partial<Record<ItemId, string>> = {
@@ -62,6 +65,18 @@ export function toolLine(tool: Tool): string {
 }
 /** COOK-4: "+3 health, +5 energy". What it adds nothing to is left out. */
 export const gainText = (g: { health: number; energy: number }) => [g.health && `+${g.health} health`, g.energy && `+${g.energy} energy`].filter(Boolean).join(", ");
+
+/** COMBAT-19: "1 to 6 fire damage, 60 energy to cast". */
+export const spellLine = (s: Spell): string => `${1 + s.damageBonus} to ${s.damageDie + s.damageBonus} ${s.type} damage, ${s.energy} energy to cast`;
+
+/** "Efficiency 1". */
+export const runeName = (rune: RuneId): string => itemName(rune).replace(/ Rune$/, "");
+/** MAGIC-4: "Iron Axe: 37 energy a use instead of 50". */
+export const runeLine = (rune: RuneId): string =>
+  balance.magic.runes[rune].tools.map((id) => `${itemName(id as ItemId)}: ${enchanted(id, rune)!.energyPerGo} energy a use instead of ${toolInfo(id)!.energyPerGo}`).join(", ");
+
+/** What alchemy and magic use and make. */
+const isMagic = (id: BagItemId) => id === "glass-bottle" || id === "paper" || potionOf(id) !== null || spellInfo(id) !== null || runeOf(id) !== null;
 
 /** Battle drops, docs/design/combat.md and 040-marnie-mckeepsake.md. */
 const KEEPSAKES: Partial<Record<ItemId, string>> = {
@@ -91,6 +106,7 @@ export function categoryOf(id: BagItemId): Category | null {
   if (id in TOOLS || toolInfo(id)) return "tools";
   if (isFish(id)) return "fish"; // AQUA-3
   if (id === "milk" || id === "feed" || id === "egg") return "animals"; // specs 048 and 050; Milk is food too (COOK-4)
+  if (isMagic(id)) return "magic";
   if (foodInfo(id) || dairyOf(id) || id === "honey") return "food";
   if (id === "stone" || id === "diamond" || smeltedFrom(id) || id in MINED || TUNNELS.some((t) => t.uncut === id || t.jewel === id)) return "stone";
   if (id in KEEPSAKES) return "keepsakes";
@@ -113,9 +129,14 @@ export function originOf(bagId: BagItemId): string {
   if (id === "milk") return "From your cows. Drink it, or use it in your creamery. Daisy Grazer buys it"; // docs/design/animals.md
   if (dairyOf(id)) return `Made in your creamery${foodInfo(id) ? "" : ". Can't be eaten on its own"}`; // CREAM-3
   if (id === "honey") return `Found foraging, from stage ${HONEY_FROM}. Makes Yogurt in your creamery`; // GATHER-5
+  if (id === "glass-bottle") return "Made from Glass at your workbench. Potions go in it"; // CRAFT-8
+  if (id === "paper") return "Made from Oak Wood at your workbench. Spell scrolls are written on it";
+  if (potionOf(id)) return "Brewed on your alchemy stand"; // ALCH-3
+  if (spellInfo(id)) return "Made at your magic table. Cast it in a battle, with the Item button"; // MAGIC-2, COMBAT-19
+  if (runeOf(id)) return "Goes on a tool at your magic table. Can't be found for now"; // MAGIC-6
   if (foodInfo(id)) return `${isDrink(id) ? "Brewed" : "Cooked"} in your kitchen`; // COOK-2
   if (id === "diamond") return "Cut from an Uncut Diamond at your workbench. Makes Diamond tools and armor there"; // CRAFT-7
-  if (id === "glass") return "Smelted from Sand. Walter Wall builds an aquarium with it"; // SMELT-3, AQUA-1
+  if (id === "glass") return "Smelted from Sand. For an aquarium, an alchemy stand or a Glass Bottle"; // SMELT-3, AQUA-1
   const smelted = smeltedFrom(id);
   if (smelted) return `Smelted from ${itemName(smelted)}. Makes tools at your workbench`; // SMELT-3
   const rarity = rarityOf(id);

@@ -10,12 +10,13 @@ import { MONTH_NAMES } from "@shared/months";
 import { TUNNELS } from "@shared/tunnels";
 import { type Tool, type ToolKind, tierWord, toolInfo } from "@shared/tools";
 import type { DiceSkill, Month } from "@shared/types";
+import { runeOf, spellInfo } from "@shared/magic";
 import { WOODLANDS } from "@shared/woodlands";
 import { itemIcon } from "../icons";
-import { CATEGORY_NAME, categoryOf, gainText, months } from "../itemInfo";
+import { CATEGORY_NAME, categoryOf, gainText, months, runeLine } from "../itemInfo";
 import { RARITY_NAME, oddsText } from "../rarity";
 import { SHOP_IDS, type ShopId } from "../shopkeepers";
-import { BUILDINGS, recipeFor, usedIn } from "./recipes";
+import { BUILDINGS, recipeFor, takesAnyFish, usedIn } from "./recipes";
 import { type Fact, type Line, type Part, type WikiPage, num, upTo } from "./text";
 
 // A page for every item, docs/design/library.md (LIB-6, LIB-7), made from the shared lists.
@@ -94,6 +95,7 @@ function sources(id: ItemId): Line[] {
   if (id === "milk") lines.push("From a fed cow, once a day. See [[how:animals]].");
   if (id === "egg") lines.push("From a fed chicken, once a day. See [[how:animals]].");
   if (id === "gold") lines.push("Sell things to [[how:selling|the shops]], finish [[how:jobs|jobs]], or win at [[place:lola]] and [[how:solitaire]].");
+  if (runeOf(id)) lines.push("Can't be found for now.");
   if (gone(id)) lines.push("Can't be found for now. Keep any you have.");
   return lines;
 }
@@ -101,6 +103,7 @@ function sources(id: ItemId): Line[] {
 function facts(id: ItemId): Fact[] {
   const tool = toolInfo(id);
   const food = foodInfo(id);
+  const spell = spellInfo(id);
   const rarity = rarityOf(id);
   const sold = buyer(id);
   const plus = tool && (tool.kind === "sword" ? tool.attackBonus : tool.bonus);
@@ -112,18 +115,21 @@ function facts(id: ItemId): Fact[] {
     ...(tool?.kind === "sword" ? [{ label: "Damage", value: `${1 + tool.damageBonus} to ${B.combat.swordDie + tool.damageBonus}` }] : []),
     ...(tool?.kind === "armor" ? [{ label: "Blocks", value: `${tool.armor} damage a hit` }] : []),
     ...(tool ? [{ label: "Lasts", value: `${num(tool.durability)} uses` }] : []),
+    ...(spell ? [{ label: "Damage", value: `${1 + spell.damageBonus} to ${spell.damageDie + spell.damageBonus}, ${spell.type}` }, { label: "Casting it", value: `${num(spell.energy)} energy` }] : []),
     ...(food ? [{ label: isDrink(id) ? "Drinking one" : "Eating one", value: gainText(food) }] : []),
     ...(id === "gold" ? [] : [{ label: "Sells for", value: sold ? `${peachies(sold.price)}, to [[person:${sold.who}]]` : "Nobody buys it" }]),
   ];
 }
 
-const AT = { workbench: "at your [[place:workbench]]", kitchen: "in your [[place:kitchen]]", smelters: "in one of your [[place:smelters]]", creamery: "in your [[place:creamery]]" } as const;
+const AT = { workbench: "at your [[place:workbench]]", kitchen: "in your [[place:kitchen]]", smelters: "in one of your [[place:smelters]]", creamery: "in your [[place:creamery]]", alchemy: "on one of your [[place:alchemy|alchemy stands]]", "magic-table": "at your [[place:magic-table]]" } as const;
 /** How making it goes, by where. */
 const HOW = {
   workbench: `Takes ${B.crafting.energy} energy. It always works, and it's ready at once. See [[how:crafting]].`,
   kitchen: `Takes ${B.kitchen.energy} energy. It always works, and it's ready at once. See [[how:cooking]].`,
   smelters: `Takes ${B.smelting.loadEnergy} energy to load and ${B.smelting.takeEnergy} to take out. It always works, and it's ready after a night's sleep. See [[how:smelting]].`,
   creamery: `Takes ${B.creamery.loadEnergy} energy to load and ${B.creamery.takeEnergy} to take out. It always works, and it's ready after a night's sleep. See [[how:creamery]].`,
+  alchemy: `Takes ${B.alchemy.loadEnergy} energy to load and ${B.alchemy.takeEnergy} to take out. It always works, and it's ready after a night's sleep. See [[how:alchemy]].`,
+  "magic-table": `Takes ${B.magic.energy} energy. It always works, and it's ready at once. See [[how:magic]].`,
 } as const;
 
 function parts(id: ItemId): Part[] {
@@ -136,9 +142,11 @@ function parts(id: ItemId): Part[] {
   const what: Line[] = [
     ...(tool ? [TOOL_FOR[tool.kind]] : []),
     ...(foodInfo(id) ? ["It never takes you past your maximum. In a battle it uses your turn. See [[how:cooking]]."] : []),
+    ...(spellInfo(id) ? ["Cast it in a battle, with the Item button. It's used up, hit or miss. See [[how:magic]]."] : []),
+    ...(runeOf(id) ? [`Goes on a tool at your [[place:magic-table]]. ${runeLine(runeOf(id)!)}. See [[how:magic]].`] : []),
     ...(isFish(id) ? ["It can live in your [[place:aquarium]]."] : []),
     ...(id === "feed" ? [`${B.animals.troughFeed} fills a trough, which feeds everyone in that barn, coop or kennel for a day.`] : []),
-    ...(id === "gold" ? ["Money. You spend it at the shops, on Walter's buildings, on plots and animals, and at the casino."] : []),
+    ...(id === "gold" ? ["Money. You spend it at the shops, on Walter's buildings and Brewce's magic, on plots and animals, and at the casino."] : []),
     ...(crop ? [`Plant one in a plot with your [[item:watering-can|Watering can]], and it grows [[item:${crop.id}|${crop.name}]]. See [[how:farming]].`] : []),
     ...(id === "oak-wood" || id === "stone" ? ["Townspeople ask for it in [[how:jobs|jobs]], and it's what [[how:town-goal|the town goal]] collects."] : []),
   ];
@@ -152,7 +160,7 @@ function parts(id: ItemId): Part[] {
             lines: [`Made ${AT[recipe.at]}, from:`],
             rows: Object.entries(recipe.needs).map(([need, n]) => ({ id: `item:${need}`, note: `×${n}` })),
           },
-          { lines: [HOW[recipe.at], ...(id === "cooked-fish" ? ["Any Common fish works in place of the Trout."] : [])] },
+          { lines: [HOW[recipe.at], ...(takesAnyFish(recipe) ? ["Any Common fish works in place of the Trout."] : [])] },
         ]
       : []),
     ...(uses.length ? [{ title: "Makes", rows: uses.map((r) => ({ id: `item:${r.makes}`, note: r.needs[id] ? `takes ${r.needs[id]}` : "takes 1" })) }] : []),

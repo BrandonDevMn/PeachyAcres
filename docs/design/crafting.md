@@ -24,6 +24,7 @@ Oak Wood, Stone or ingots, and energy become tools. The kitchen ([kitchen.md](ki
 - **CRAFT-7** Diamonds are cut here too, from 1 Uncut Diamond each. It's a craft like any other (CRAFT-4): the same energy, and it
   always works.
   *Why no risk of breaking one:* they're rare, and a tool takes several (2026-12-23).
+- **CRAFT-8** Two things for alchemy and magic are made here as well: a Glass Bottle from a Glass (ALCH-3), and Paper from an Oak Wood (MAGIC-2).
 - **CRAFT-4** Crafting takes the materials and energy and adds the item in one write, so two taps at once
   never spend what isn't there. It always works: no roll. It doesn't move time and earns no XP.
 - **CRAFT-5** A crafted tool is the same as a bought one: full durability (SKILL-11), any number owned, and
