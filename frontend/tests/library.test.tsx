@@ -16,8 +16,8 @@ import App from "../src/App";
 import LibraryIcon, { LibraryContext } from "../src/components/LibraryIcon";
 import { LibraryScreen, WikiScreen } from "../src/components/LibraryScreens";
 import { ENEMIES } from "../src/icons";
-import { ALL_PAGES, PAIGE, RESULTS_SHOWN, SECTION, SECTIONS, groupsOf, isOpen, pageFor, search, titleOf, wordsOf } from "../src/library";
-import { LIBRARY_PAGE } from "../src/libraryPages";
+import { ALL_PAGES, PAIGE, RESULTS_SHOWN, SECTION, SECTIONS, groupsOf, isOpen, pageFor, search, splitPart, titleOf, wordsOf } from "../src/library";
+import { LIBRARY_PAGE, libraryFor } from "../src/libraryPages";
 import { PAGES, TOWN_BIOS } from "../src/menus";
 import { rememberFarmer } from "../src/offline";
 import { setOn } from "../src/switches";
@@ -292,7 +292,12 @@ describe("LIB-3, LIB-10: how pages are written", () => {
     const ids = new Set(ALL_PAGES.map((p) => p.id));
     for (const p of ALL_PAGES) for (const to of linksOf(p.id)) expect(ids, `${p.id} → ${to}`).toContain(to);
     for (const { page } of UPDATES.flatMap((u) => u.lines)) if (page) expect(ids).toContain(page);
-    for (const [page, to] of Object.entries(LIBRARY_PAGE)) if (to) expect(ids, page).toContain(to);
+    for (const [page, to] of Object.entries(LIBRARY_PAGE)) {
+      if (!to) continue;
+      const { id, part } = splitPart(to);
+      expect(ids, page).toContain(id);
+      if (part) expect(pageFor(id, true)!.parts.map((p) => p.id), to).toContain(part); // LIB-16
+    }
   });
 
   it("LIB-12: without Beta features, nothing says Delving's there", () => {
@@ -499,6 +504,35 @@ describe("LIBUI-7: a Library button on every page", () => {
   it("only the library's own pages and an admin's have none", () => {
     expect(Object.entries(LIBRARY_PAGE).filter(([, to]) => !to).map(([page]) => page).sort()).toEqual(["admin", "admin-log", "admin-player", "library", "library-topic"]);
     expect(Object.keys(LIBRARY_PAGE).sort()).toEqual(Object.keys(PAGES).sort());
+  });
+
+  it("a boss's stage and its fight open the boss's own page, and nothing else does", () => {
+    for (const b of BOSSES) {
+      expect(isOpen(libraryFor("tunnel", b)!, false)).toBe(true);
+      expect([libraryFor("tunnel", b), libraryFor("battle", b), libraryFor("woodland", b)]).toEqual([`monster:${b.id}`, `monster:${b.id}`, "how:foraging"]);
+    }
+    expect([libraryFor("tunnel", null), libraryFor("battle", null), libraryFor("news", null)]).toEqual(["how:mining", "how:fighting", "place:news"]);
+  });
+
+  it("LIBUI-10, LIB-16: the Updater opens at its part, once: Back finds the page as it was left", async () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      return { top: this.dataset.part === "updater" ? 700 : 0, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({}) };
+    });
+    server();
+    render(<App />);
+    await screen.findByRole("heading", { name: "Todos" });
+    await openPlace("Updater");
+    await userEvent.click(within(bar().getByTestId("top-bar")).getByRole("button", { name: "Library: Settings and offline" }));
+    await userEvent.click(screen.getByRole("button", { name: "Yes" }));
+    await screen.findByRole("article", { name: "Settings and offline" });
+    const main = screen.getByRole("main");
+    await waitFor(() => expect(main.scrollTop).toBe(700));
+    main.scrollTop = 120;
+    main.dispatchEvent(new Event("scroll"));
+    await userEvent.click(within(screen.getByRole("article")).getByRole("button", { name: "The Crossroads" }));
+    await userEvent.click(within(bar().getByTestId("top-bar")).getByRole("button", { name: "Back to Settings and offline" }));
+    expect(main.scrollTop).toBe(120);
+    vi.restoreAllMocks();
   });
 
   it("on the right of the name, and Back returns to that page", async () => {

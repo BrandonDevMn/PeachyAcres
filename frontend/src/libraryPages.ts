@@ -1,3 +1,4 @@
+import type { Boss } from "@shared/bosses";
 import type { Page } from "./menus";
 
 // The library page each page's Library button opens, docs/ux/library.md (LIBUI-7). A test checks that they all exist (LIB-11).
@@ -6,7 +7,7 @@ export const LIBRARY_PAGE: Record<Page, string | null> = {
   "empty-launcher": "place:todos",
   inventory: "how:bag",
   profile: "how:skills",
-  relationships: "how:jobs",
+  relationships: "how:jobs#hearts",
   // Out and about
   pond: "how:fishing",
   tunnel: "how:mining",
@@ -43,7 +44,7 @@ export const LIBRARY_PAGE: Record<Page, string | null> = {
   guilds: "how:guilds",
   guild: "how:guilds",
   "guild-member": "how:guilds",
-  news: "how:jobs",
+  news: "place:news",
   sell: "how:selling",
   // Games and the rest
   slots: "how:slots",
@@ -53,7 +54,7 @@ export const LIBRARY_PAGE: Record<Page, string | null> = {
   dice: "how:dice-and-life",
   "life-counter": "how:dice-and-life",
   settings: "how:settings",
-  updater: "how:settings",
+  updater: "how:settings#updater",
   farmers: "how:farmers",
   // None: the library itself, and what only an admin sees
   library: null,
@@ -62,3 +63,6 @@ export const LIBRARY_PAGE: Record<Page, string | null> = {
   "admin-player": null,
   "admin-log": null,
 };
+
+/** The same, but where one of the mine's bosses is, its own page: on its stage, and in the fight. */
+export const libraryFor = (page: Page, boss: Boss | null): string | null => (boss && (page === "tunnel" || page === "battle") ? `monster:${boss.id}` : LIBRARY_PAGE[page]);

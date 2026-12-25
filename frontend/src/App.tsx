@@ -24,7 +24,7 @@ import { shareGame } from "./share";
 import ActivityScreen from "./components/ActivityScreen";
 import BattleScreen, { ENEMY_NAMES } from "./components/BattleScreen";
 import DelvingScreen from "./components/DelvingScreen";
-import { bossOf } from "@shared/bosses";
+import { bossAt, bossOf } from "@shared/bosses";
 import { DUNGEON } from "@shared/delving";
 import MerchantScreen, { forgetShops } from "./components/MerchantScreen";
 import { NewsBoardScreen } from "./components/NewsBoardScreen";
@@ -51,7 +51,9 @@ import { forgetPlaces, openedPlace, recentPlaces, renamePlaces } from "./recentP
 import { renameSavedGame, saveGame } from "./solitaire";
 import { GuildMemberScreen, GuildScreen, GuildsScreen } from "./components/GuildScreens";
 import { LibraryContext } from "./components/LibraryIcon";
-import { LIBRARY_PAGE } from "./libraryPages";
+import { LIBRARY_PAGE, libraryFor } from "./libraryPages";
+import { splitPart } from "./library";
+import { playedStage } from "./stages";
 import { LibraryScreen, WikiScreen, headOf } from "./components/LibraryScreens";
 import { DogShop, DogsScreen } from "./components/DogScreens";
 import FarmerPicker from "./components/FarmerPicker";
@@ -157,7 +159,7 @@ function Game() {
   const [adminPick, setAdminPick] = useState<AdminPlayer | null>(null);
   // docs/ux/library.md LIBUI-5: the library pages opened, the last one showing. Each has its own number, so one opened
   // again starts at its top, while Back finds the one before as it was.
-  const [trail, setTrail] = useState<{ id: string; n: number; group?: string }[]>([]);
+  const [trail, setTrail] = useState<{ id: string; n: number; group?: string; part?: string }[]>([]);
   const opened = useRef(0);
   /** Where a library icon was tapped; null from Shelf Help itself. */
   const [cameFrom, setCameFrom] = useState<Page | null>(null);
@@ -428,8 +430,8 @@ function Game() {
     go(next, true);
   };
   /** LIBUI-5, LIBUI-6: opens a library page, from the library or from anywhere in the game. */
-  const openWiki = (id: string) => {
-    const entry = { id, n: ++opened.current };
+  const openWiki = (to: string) => {
+    const entry = { ...splitPart(to), n: ++opened.current };
     if (page === "library-topic") {
       setDirection("push");
       return setTrail((now) => [...now, entry]);
@@ -728,6 +730,9 @@ function Game() {
   const back = config.parent && BACK_TO[config.parent];
   const before = trail.at(-2);
   const wikiBack = before ? `Back to ${headOf(before.id).name}` : cameFrom ? "Back to where you were" : BACK_TO.library!;
+  // The boss of the stage being played, or of the fight.
+  const mine = stages?.find((s) => s.skill === "mining");
+  const bossHere = page === "battle" ? bossOf(battle?.enemy) : mine ? bossAt(stageNumber(playedStage(mine, stagePicks.mining))) : null;
   const menu: MenuBar | undefined = inMenu
     ? {
         name: config.name,
@@ -740,7 +745,7 @@ function Game() {
         player,
         gold,
         back: page === "library-topic" ? { ariaLabel: wikiBack, onClick: closeWiki } : config.parent && back ? { ariaLabel: back, onClick: () => go(config.parent!) } : undefined,
-        library: LIBRARY_PAGE[page],
+        library: libraryFor(page, bossHere),
         launcher: sections,
         hereSrc: tileFor(page)?.iconSrc ?? (config.iconSrc || APP_ICON),
         recent: recentPlaces(player.userName),
@@ -787,14 +792,16 @@ function Game() {
           key={reading.n}
           id={reading.id}
           group={reading.group}
+          part={reading.part}
+          onPart={() => setTrail((now) => [...now.slice(0, -1), { ...now.at(-1)!, part: undefined }])}
           onGroup={(group) => setTrail((now) => [...now.slice(0, -1), { ...now.at(-1)!, group }])}
           onOpen={onWiki}
         />
       )
     );
   /** OFF-1: the same with no connection. */
-  const openWikiAlone = (id: string) => {
-    const entry = { id, n: ++opened.current };
+  const openWikiAlone = (to: string) => {
+    const entry = { ...splitPart(to), n: ++opened.current };
     if (alone !== "library-topic") setCameFrom(alone === "library" ? null : alone);
     setTrail((now) => (alone === "library-topic" ? [...now, entry] : [entry]));
     setOfflinePlace("library-topic");

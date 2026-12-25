@@ -23,6 +23,8 @@ export interface Row {
   note?: string;
 }
 export interface Part extends Maybe {
+  /** LIB-16: for opening a page at this part, as "how:jobs#hearts". Like a page's id, it never changes. */
+  id?: string;
   title?: string;
   lines?: readonly Line[];
   rows?: readonly Row[];

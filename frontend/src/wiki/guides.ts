@@ -400,7 +400,7 @@ export const GUIDES: readonly WikiPage[] = [
     },
     { lines: ["With your phone on silent, the game is silent too.", "Switch farmer, Log out and Delete this farmer are at the end: see [[how:farmers]]."] },
     { title: "Without the internet", lines: ["Your farm needs the internet. [[how:solitaire]], [[how:dice-and-life|Dice and the Life Counter]] and this library don't: with no connection the game offers you those.", "Offline mode keeps you to them on purpose, until you tap Go online. Nothing happens on your farm meanwhile."] },
-    { title: "Updater and Share", lines: ["Both are in [[how:crossroads]], under Miscellaneous. Updater says when your game was last updated, and gets the newest version if there is one.", "Share sends a friend the link to the game. It says nothing about you or your farm."] },
+    { id: "updater", title: "Updater and Share", lines: ["Both are in [[how:crossroads]], under Miscellaneous. Updater says when your game was last updated, and gets the newest version if there is one.", "Share sends a friend the link to the game. It says nothing about you or your farm."] },
   ]),
   guide("farmers", AROUND, "Your farmers", "Names, pictures, switching and deleting", menuIcon("switch-farmer"), [
     {
@@ -887,6 +887,7 @@ export const GUIDES: readonly WikiPage[] = [
       ],
     },
     {
+      id: "hearts",
       title: "Hearts",
       lines: [
         `Each job gives you ${heartsText(B.jobs.heartsPerJob)} of a heart with whoever asked, up to ${B.jobs.maxHearts} hearts each. You never lose them.`,

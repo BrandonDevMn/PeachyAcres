@@ -20,9 +20,11 @@ says: [design/library.md](../design/library.md)
   and Back from there returns to where the player was. In a battle it's the same, and Yes is running away (COMBAT-6); Back is then the
   place the fight was in.
 - **LIBUI-7** Every game page has one on the right of its name, across from Back, and beside the small name too (SHELL-20). `libraryPages.ts` says
-  which library page each opens: a guide, or a shopkeeper's page at a shop. Solitaire, Dice and the Life Counter have theirs with no connection
+  which library page each opens: a guide, or a shopkeeper's page at a shop. On a boss's stage of the mine and in its fight, it's the boss's own page. Solitaire, Dice and the Life Counter have theirs with no connection
   too. The library itself and an admin's pages have none, nor do signing in and setting up.
   *Why one place:* players always know where to look (the user, 2026-12-24).
+- **LIBUI-10** A page opened at a part (LIB-16) starts scrolled to it, under the small title: Relationships at Hearts, the Updater at Updater and Share.
+  Coming back to it with Back, it's where it was left.
 - **LIBUI-8** (device) Pages scroll smoothly, a link in a sentence is easy to tap, and the library icon is clear at its size.
 
 ## Ideas / not now

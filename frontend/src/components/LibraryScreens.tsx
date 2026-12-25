@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type Entry, type Group, PAIGE, RESULTS_SHOWN, SECTION, SECTIONS, type SectionId, groupsOf, isOpen, pageFor, search, titleOf } from "../library";
 import { useSwitch } from "../switches";
 import { lineText, pieces } from "../wiki/text";
@@ -152,8 +152,17 @@ function Say({ text, onOpen }: { text: string; onOpen: Open }): ReactNode {
 const LONG_TITLE = 18;
 
 /** One page, or a section's list. `group` is the chip chosen in a list. */
-export function WikiScreen({ id, group, onGroup, onOpen }: { id: string; group?: string; onGroup: (group: string | undefined) => void; onOpen: Open }) {
+export function WikiScreen({ id, group, part, onPart, onGroup, onOpen }: { id: string; group?: string; /** LIB-16: the part to open at, and once it has. */ part?: string; onPart?: () => void; onGroup: (group: string | undefined) => void; onOpen: Open }) {
   const beta = useSwitch("beta");
+  const article = useRef<HTMLElement>(null);
+  // LIBUI-10: once only, so Back finds the page as it was left. Down only: the page is still sliding in from the side.
+  useEffect(() => {
+    if (!part) return;
+    const at = article.current?.querySelector<HTMLElement>(`[data-part="${part}"]`);
+    const main = at?.closest("main");
+    if (at && main) main.scrollTop += at.getBoundingClientRect().top - main.getBoundingClientRect().top - (parseFloat(getComputedStyle(at).scrollMarginTop) || 0);
+    onPart?.();
+  }, [part]);
   const section = sectionOf(id);
   if (section) return <SectionList section={section} group={group} onGroup={onGroup} onOpen={onOpen} />;
   const page = pageFor(id, beta);
@@ -164,7 +173,7 @@ export function WikiScreen({ id, group, onGroup, onOpen }: { id: string; group?:
       </p>
     );
   return (
-    <article aria-label={page.title} className="flex flex-col gap-3">
+    <article ref={article} aria-label={page.title} className="flex flex-col gap-3">
       <div className="text-center">
         {/* The bar at the top cuts a long name short. */}
         {page.title.length > LONG_TITLE && <p className="font-rounded text-lg font-bold">{page.title}</p>}
@@ -186,7 +195,7 @@ export function WikiScreen({ id, group, onGroup, onOpen }: { id: string; group?:
         </dl>
       )}
       {page.parts.map((p, i) => (
-        <section key={p.title ?? i} aria-label={p.title} className="flex flex-col gap-2 rounded-2xl bg-card p-3 shadow-sm">
+        <section key={p.title ?? i} data-part={p.id} aria-label={p.title} className="scroll-mt-[calc(env(safe-area-inset-top)+4.25rem)] flex flex-col gap-2 rounded-2xl bg-card p-3 shadow-sm">
           {p.title && <h2 className="font-rounded text-lg font-bold">{p.title}</h2>}
           {p.lines?.map(lineText).map((line) =>
             line.startsWith("- ") ? (

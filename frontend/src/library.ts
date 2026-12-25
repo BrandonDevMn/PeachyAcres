@@ -17,7 +17,12 @@ export { SECTIONS, type SectionId, type WikiPage };
 
 export const ALL_PAGES: readonly WikiPage[] = [...GUIDES, ...ITEM_PAGES, ...ANIMAL_PAGES, ...PEOPLE_PAGES, ...PLACE_PAGES, ...OWN_PAGES, ...MONSTER_PAGES].map((p) => ({ ...p, line: lineFor(p.id) }));
 const BY_ID = new Map(ALL_PAGES.map((p) => [p.id, p]));
-export const titleOf = (id: string): string => BY_ID.get(id)?.title ?? id;
+/** LIB-16: "how:jobs#hearts" is a page and one of its parts. */
+export const splitPart = (to: string): { id: string; part?: string } => {
+  const [id, part] = to.split("#");
+  return { id: id!, part };
+};
+export const titleOf = (to: string): string => BY_ID.get(splitPart(to).id)?.title ?? to;
 
 /** LIB-12: a page without what Beta features hide, or null when it's hidden itself. */
 export function pageFor(id: string, beta: boolean): WikiPage | null {
