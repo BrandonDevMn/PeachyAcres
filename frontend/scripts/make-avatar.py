@@ -7,6 +7,9 @@ frontend/art/avatar/farmer.png -> frontend/public/avatar/
   farmer.webp  the farmer cut out, with plain outline where a player's color goes
   parts.webp   what to color. Red: 0 nothing, 80 skin, 160 hair, 240 eyes. Green: how light, 0 shadow to 255 light.
                Blue: how much of the pixel is color, the rest being outline (soft edges).
+  moving.webp, moving-parts.webp  the same two, half the size, as five squares side by side for the farmer on the bar
+               (AVATAR-13): the body with no near arm and shut eyes' skin, the sleeve, the forearm, the eyes, and what to lay
+               over the body to have the whole farmer again. Behind the arm is a patch made of the shirt and overalls beside it.
 Run from the repo root:  python3 frontend/scripts/make-avatar.py
 """
 
@@ -88,3 +91,69 @@ parts[~body] = 0
 for name, picture in (("farmer", farmer), ("parts", parts)):
     Image.fromarray(picture[box]).save(OUT / f"{name}.webp", "WEBP", lossless=True, quality=100, method=6)
     print(name, Image.open(OUT / f"{name}.webp").size, (OUT / f"{name}.webp").stat().st_size)
+
+# --- The farmer in pieces ---
+h_, w_ = art.shape[:2]
+
+
+def shape(points):
+    """A mask from points on a 2.25 times enlargement of the arm, which starts at (360, 520) in the source."""
+    m = np.zeros((h_, w_), np.uint8)
+    cv2.fillPoly(m, [np.round(np.array(points) / 2.25 + (360, 520)).astype(np.int32)], 255)
+    return m > 0
+
+
+sleeve = shape([(325, 112), (365, 103), (410, 118), (436, 170), (450, 260), (440, 350), (415, 395), (410, 500), (385, 545), (345, 560), (305, 500), (250, 458), (140, 458), (100, 495), (62, 470), (62, 380), (90, 300), (150, 290), (190, 190), (250, 130)])
+forearm = shape([(130, 425), (250, 425), (305, 470), (330, 570), (372, 680), (372, 760), (290, 790), (260, 840), (120, 840), (35, 770), (35, 650), (80, 600), (100, 480)])
+whole = np.dstack([base, body * 255.0])
+codes = np.dstack([part, tone * 255, cover * 255]).astype(float)
+
+
+def piece(mask):
+    a, c = whole.copy(), codes.copy()
+    keep = mask & body
+    a[~keep], c[~keep] = 0, 0
+    # A line of outline where it was cut through color.
+    cut = keep & ~(cv2.erode(keep.astype(np.uint8), np.ones((13, 13), np.uint8)) > 0) & grow(body & ~keep, 13)
+    a[cut, :3], c[cut] = OUTLINE, 0
+    return a, c
+
+
+# The body without the arm: its side is a line of outline, with the shirt and the overalls carried on up to it.
+bare, bare_codes = whole.copy(), codes.copy()
+gone = grow(sleeve | forearm, 5)
+bare[gone], bare_codes[gone] = 0, 0
+side = np.round(np.array([(372, 95), (335, 190), (318, 330), (322, 480), (292, 640), (262, 840), (262, 880)]) / 2.25 + (360, 520)).astype(np.int32)
+room = np.zeros((h_, w_), np.uint8)
+cv2.fillPoly(room, [np.vstack([side, [[569, 911], [569, 562]]]).astype(np.int32)], 255)
+hole = (room > 0) & (bare[..., 3] == 0) & (y > 560)
+tile = lambda patch: np.tile(patch, (h_ // patch.shape[0] + 1, w_ // patch.shape[1] + 1, 1))[:h_, :w_]
+for where, patch in ((hole & (y < 735), whole[600:648, 470:530]), (hole & (y >= 735), whole[800:850, 560:610])):
+    bare[where] = tile(patch)[where]
+for top in (735, 776):  # the waistband's two seams
+    bare[hole & (y >= top) & (y < top + 8)] = (47, 48, 70, 255)
+line = np.zeros((h_, w_), np.uint8)
+cv2.polylines(line, [side], False, 255, 13)
+bare[line > 0], bare_codes[line > 0] = (*OUTLINE, 255), 0
+_, label, stats, _ = cv2.connectedComponentsWithStats((bare[..., 3] > 0).astype(np.uint8))
+loose = label != 1 + stats[1:, 4].argmax()
+bare[loose], bare_codes[loose] = 0, 0
+
+# The eyes: everything in their boxes that isn't face. Shut, the face goes on under them.
+lids = grow(eye_box & body & (part != 80), 3) & eye_box & (x < 755)
+seen, seen_codes = whole.copy(), codes.copy()
+seen[~lids], seen_codes[~lids] = 0, 0
+bare[lids, :3], bare_codes[lids] = OUTLINE, (80, 0.6 * 255, 255)
+
+# Over the body at rest: whatever the pieces changed, just as it was painted.
+rest = body & ~lids & (np.any(bare != whole, axis=2) | np.any(bare_codes != codes, axis=2))
+arm, arm_codes = whole.copy(), codes.copy()
+arm[~rest], arm_codes[~rest] = 0, 0
+
+half = (slice(box[0].start, box[0].stop, 2), slice(box[1].start, box[1].stop, 2))
+columns = [(bare, bare_codes), piece(sleeve), piece(forearm), (seen, seen_codes), (arm, arm_codes)]
+for n, name in ((0, "moving"), (1, "moving-parts")):
+    sheet = np.hstack([c[n][half] for c in columns]).round().astype(np.uint8)
+    Image.fromarray(sheet).save(OUT / f"{name}.webp", "WEBP", lossless=True, quality=100, method=6)
+    print(name, sheet.shape, (OUT / f"{name}.webp").stat().st_size)
+print("corner of the pictures in the source:", box[1].start, box[0].start)

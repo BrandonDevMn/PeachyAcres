@@ -307,8 +307,8 @@ export const BONFIRE_PICTURES = {
   flame4: "/bonfire/flame-4.webp",
 } as const;
 
-/** The avatar: the farmer, and which parts of it to color (docs/ux/avatar.md), written by scripts/make-avatar.py. */
-export const AVATAR_PICTURES = { farmer: "/avatar/farmer.webp", parts: "/avatar/parts.webp" } as const;
+/** The avatar: the farmer, and which parts of it to color, whole and in pieces for the bar (docs/ux/avatar.md), written by scripts/make-avatar.py. */
+export const AVATAR_PICTURES = { farmer: "/avatar/farmer.webp", parts: "/avatar/parts.webp", moving: "/avatar/moving.webp", movingParts: "/avatar/moving-parts.webp" } as const;
 
 /** Solitaire's table, what's painted on it and its buttons (docs/ux/solitaire.md), written by scripts/make-solitaire.py. */
 export const SOLITAIRE_PICTURES = {

@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-25 (after change 188). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-25 (after change 189). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -241,6 +241,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Change 188 shipped: the avatar (AVATAR), a second tab on Profile: a farmer whose skin, hair and eyes the player colors. Migration 0045 adds three empty columns. The user
   wants it to grow: tools, hats, armor, walking, battles (`docs/ux/avatar.md`, Ideas). They chose the angle (partway, facing right) and to keep it sharp; the colors
   are Claude's picks, approved.
+- Change 189 shipped, in beta: the farmer on the bar (AVATAR-13 to AVATAR-17), using every tool, with a hop for a find and a slump for nothing. No new art, API or
+  migration. The user chose that it always stays and covers what's there, and that a tap makes it hop, knowing it blocks what's behind it. The moves are Claude's picks.
 - The user asked about storage (2026-12-24): iOS 17 and later gives a Home Screen app about 60% of the disk; everything in `public/` is 15 MB.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
@@ -248,6 +250,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 
 ## Waiting on the user
 
+- **From change 189**, with Beta features on: a screen recording of Mining with Auto, and of the farmer standing on Todos (AVATAR-18). Ask about its size, its speed, and
+  whether it's in the way. Before it leaves beta: what it does on busy pages, and art in parts.
 - **From change 188**: screenshots of both Profile tabs, and of the avatar with Deep skin and with Platinum hair (AVATAR-10). Saved colors are still there after closing
   the game. Next: art of the farmer in parts, for a pickaxe swing (`docs/ux/avatar.md`).
 - **From change 187** (migration 0044, a new table): the Math button (MATH), gifts by mail (GUILD-10), the Magic Table's one card (MAGICUI-2), +3% a tier for the Watering

@@ -1,3 +1,4 @@
+import { DEFAULT_AVATAR } from "@shared/avatar";
 import type { RealMonth } from "@shared/types";
 import { type ItemId, itemName } from "@shared/items";
 import { ownedTools } from "@shared/tools";
@@ -85,6 +86,7 @@ import CharacterScreen from "./components/CharacterScreen";
 import FarmScreen from "./components/FarmScreen";
 import UpdaterScreen from "./components/UpdaterScreen";
 import AvatarTab from "./components/AvatarTab";
+import BarAvatar from "./components/BarAvatar";
 import Tabs from "./components/Tabs";
 import BagScreen from "./components/BagScreen";
 import { CharacterCard, FarmCard } from "./components/ProfileCards";
@@ -804,6 +806,7 @@ function Game() {
         back: page === "library-topic" ? { ariaLabel: wikiBack, onClick: closeWiki } : config.parent && back ? { ariaLabel: back, onClick: () => go(config.parent!) } : undefined,
         library: libraryFor(page, bossHere),
         math: mathHere,
+        onBar: beta && <BarAvatar avatar={player.avatar ?? DEFAULT_AVATAR} />, // AVATAR-13
         launcher: sections,
         hereSrc: tileFor(page)?.iconSrc ?? (config.iconSrc || APP_ICON),
         recent: recentPlaces(player.userName),

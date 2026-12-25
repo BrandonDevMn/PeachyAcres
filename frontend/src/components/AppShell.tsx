@@ -70,6 +70,8 @@ export interface MenuBar {
   hereSrc?: string;
   /** SHELL-18: the ids of the last places opened, newest first. */
   recent?: readonly string[];
+  /** AVATAR-13: who stands on the bar. */
+  onBar?: ReactNode;
   /** SHELL-9: each page keeps its own scroll position. */
   scrollKey?: string;
 }
@@ -364,6 +366,7 @@ export default function AppShell({
               </>
             )}
           </div>
+          {menu.onBar}
         </footer>
       )}
     </div>

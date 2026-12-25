@@ -15,15 +15,16 @@ interface Pixels {
 /** Read once and kept, so a new color shows at once (AVATAR-10). */
 let kept: Pixels | null = null;
 
-async function pixelsOf(src: string): Promise<ImageData> {
+/** A picture's pixels, just as they are in the file. */
+export async function pixelsOf(src: string, size: { width: number; height: number }): Promise<ImageData> {
   const image = new Image();
   image.src = src;
   await image.decode();
   const canvas = document.createElement("canvas");
-  Object.assign(canvas, AVATAR_SIZE);
+  Object.assign(canvas, size);
   const pen = canvas.getContext("2d")!;
   pen.drawImage(image, 0, 0);
-  return pen.getImageData(0, 0, AVATAR_SIZE.width, AVATAR_SIZE.height);
+  return pen.getImageData(0, 0, size.width, size.height);
 }
 
 export default function AvatarPicture({ avatar, label, className = "" }: { avatar: Avatar; label: string; className?: string }) {
@@ -32,7 +33,7 @@ export default function AvatarPicture({ avatar, label, className = "" }: { avata
   useEffect(() => {
     if (pixels) return;
     let here = true;
-    Promise.all([pixelsOf(AVATAR_PICTURES.farmer), pixelsOf(AVATAR_PICTURES.parts)]).then(
+    Promise.all([pixelsOf(AVATAR_PICTURES.farmer, AVATAR_SIZE), pixelsOf(AVATAR_PICTURES.parts, AVATAR_SIZE)]).then(
       ([farmer, parts]) => {
         kept = { farmer, parts };
         if (here) setPixels(kept);

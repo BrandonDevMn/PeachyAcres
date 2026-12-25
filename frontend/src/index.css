@@ -432,8 +432,34 @@ a:active {
 .die-tumble { animation: die-tumble 0.5s ease-out both; }
 .die-number { animation: die-number 0.2s ease-out both; }
 
+/* The farmer on the bar (docs/ux/avatar.md AVATAR-13): breathing, from the feet, and a blink now and then. */
+.avatar-breathe {
+  animation: avatar-breathe 2.6s ease-in-out infinite;
+}
+.avatar-blink {
+  animation: avatar-blink 4.3s linear infinite;
+}
+@keyframes avatar-breathe {
+  50% {
+    transform: scale(0.99, 1.02);
+  }
+}
+@keyframes avatar-blink {
+  0%,
+  95.5%,
+  100% {
+    transform: none;
+  }
+  97%,
+  98.5% {
+    transform: scaleY(0.12);
+  }
+}
+
 /* DS-12: src/motion.ts puts the class on, for the game's own switch (MISC-29). */
 html.calm {
+  .avatar-breathe,
+  .avatar-blink,
   .dex-fill,
   .dex-after,
   .die-tumble,
