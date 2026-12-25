@@ -283,6 +283,18 @@ describe("the Life Counter's steps and tables", () => {
     expect(turns()).toEqual(["90", "-90", "90", "-90"]);
   });
 
+  it("MISC-32: every total has a line under it, turned with its panel, and VoiceOver reads only the number", async () => {
+    render(<LifeCounterScreen />);
+    await start(4);
+    for (const panel of screen.getAllByTestId("facing")) {
+      const line = within(panel).getByTestId("underline");
+      expect(line).toHaveAttribute("aria-hidden", "true");
+      expect(line).toHaveClass("top-full");
+      expect(within(panel).getByRole("status")).toContainElement(line);
+    }
+    expect(screen.getAllByTestId("underline")).toHaveLength(4);
+  });
+
   it("MISC-26: a tap counts once, as the finger lands, for that player only; two at once both count", async () => {
     render(<LifeCounterScreen />);
     await start(2);

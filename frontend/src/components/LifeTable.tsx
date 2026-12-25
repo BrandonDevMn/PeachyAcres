@@ -148,7 +148,7 @@ export default function LifeTable({ players, onExit }: { players: Players; onExi
   );
 }
 
-/** MISC-25, MISC-26: one player's total. What's in it is as wide as the panel is for its player, then turned. */
+/** MISC-25, MISC-26, MISC-32: one player's total. What's in it is as wide as the panel is for its player, then turned. */
 function Panel({ name, life, turn, color, onChange }: { name: string; life: number; turn: number; color: string; onChange: (by: number) => void }) {
   const sideways = turn === 90 || turn === -90;
   const facing: CSSProperties = {
@@ -162,7 +162,11 @@ function Panel({ name, life, turn, color, onChange }: { name: string; life: numb
         <Half label={`${name}: lose 1 life`} sign="−" onTap={() => onChange(-1)} className="justify-start" />
         <Half label={`${name}: gain 1 life`} sign="+" onTap={() => onChange(1)} className="justify-end" />
         <p role="status" className="pointer-events-none absolute inset-0 flex items-center justify-center font-rounded font-bold leading-none tabular-nums text-[length:min(60cqh,30cqw)]">
-          {lifeText(life)}
+          {/* MISC-32: placed apart from the number, so that stays in the middle of its panel. */}
+          <span className="relative">
+            {lifeText(life)}
+            <span aria-hidden data-testid="underline" className="absolute inset-x-[0.04em] top-full h-[0.07em] rounded-full bg-white" />
+          </span>
         </p>
       </div>
     </div>

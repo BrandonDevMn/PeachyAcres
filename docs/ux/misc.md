@@ -41,6 +41,8 @@ Code: `frontend/src/components/LifeTable.tsx`
 - **MISC-24** A new table first asks what everyone starts at: one of `balance.misc.tableLifeChoices`, with
   `balance.misc.tableLifeStart` already chosen. A game under way (someone's total has changed) opens as it was left, with no question.
 - **MISC-25** Each panel faces its player. With two, the top one is upside down. With four, two sit along each long side of the phone.
+- **MISC-32** Every total at a table has a line under it, on the side nearest its player.
+  *Why:* seen from another side, a 6 and a 9 look the same (the user, 2026-12-25). Every number has one, so nothing comes and goes.
 - **MISC-26** Tapping the half of a panel with − or + changes that total by 1, as the finger lands. There are no bigger steps at a table.
   *Why as it lands:* iOS sends no click for two fingers at once, so one of two players tapping together would be missed.
 - **MISC-27** In the middle of the table are Exit and Reset. Exit (or Escape) goes back to the one-player page and keeps the totals. Reset asks

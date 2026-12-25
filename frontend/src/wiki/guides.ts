@@ -1085,7 +1085,7 @@ export const GUIDES: readonly WikiPage[] = [
     {
       title: "For two or four players",
       lines: [
-        `Each table fills the screen, with a panel facing each player. It first asks what everyone starts at: ${B.misc.tableLifeChoices.join(", ").replace(/, ([^,]*)$/, " or $1")}. ${B.misc.tableLifeStart[2]} is chosen for two players and ${B.misc.tableLifeStart[4]} for four.`,
+        `Each table fills the screen, with a panel facing each player. A line under each number shows which way up it is. It first asks what everyone starts at: ${B.misc.tableLifeChoices.join(", ").replace(/, ([^,]*)$/, " or $1")}. ${B.misc.tableLifeStart[2]} is chosen for two players and ${B.misc.tableLifeStart[4]} for four.`,
         "Tap the plus or minus half of your panel to change your total by one. Exit keeps the totals for later, and Reset starts everyone again.",
       ],
     },
