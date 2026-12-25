@@ -114,8 +114,8 @@ describe("SHELL-4: the stats and Peachies", () => {
     // docs/ux/app-shell.md: the date, stats and Peachies moved to the footer.
     const footer = screen.getByRole("contentinfo");
     expect(within(footer).getByTestId("game-date")).toHaveTextContent("Spring 1");
-    expect(within(footer).getByRole("meter", { name: "Energy" })).toHaveTextContent("80/100");
-    expect(within(footer).getByRole("meter", { name: "Health" })).toHaveTextContent("10/10");
+    expect(within(footer).getByRole("meter", { name: "Energy" })).toHaveTextContent(/^80$/);
+    expect(within(footer).getByRole("meter", { name: "Health" })).toHaveTextContent(/^10$/);
     expect(await within(footer).findByTestId("hud-gold")).toHaveAccessibleName("46 gold");
     expect(within(screen.getByRole("contentinfo")).getByTestId("hud-gold").querySelector("img")?.getAttribute("src")).toBe("/icons/item-gold.png");
   });

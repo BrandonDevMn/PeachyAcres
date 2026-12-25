@@ -422,7 +422,7 @@ describe("COMBAT-3, COMBAT-10: in the game", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
     expect(within(screen.getByRole("banner")).getByRole("heading", { name: "Sleep" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Ready for tomorrow?" })).toBeInTheDocument();
-    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("0/1k");
+    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent(/^0$/);
   });
 
   it("COMBAT-3: one begun on another device: sleeping is refused and leads to it, not offline", async () => {

@@ -145,7 +145,7 @@ describe("ACT-4, GATHER-5: a cast", () => {
     expect(screen.getByRole("main").textContent).not.toMatch(/74|rolled|then 3/);
     expect(document.querySelector("img[src*='game-d']")).toBeNull();
     expect(screen.getByTestId("latest-find").querySelector("img")?.getAttribute("src")).toBe("/icons/item-trout.png");
-    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("940/1k");
+    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent(/^940$/);
   });
 
   it("a miss says so kindly", async () => {
@@ -156,7 +156,7 @@ describe("ACT-4, GATHER-5: a cast", () => {
     await userEvent.click(fishButton());
     expect(await screen.findByText(/^(Just a nibble\. It got away\.|The pond keeps its secrets for now\.|Only ripples this time\.)$/)).toBeInTheDocument();
     expect(screen.getByRole("main").textContent).not.toContain("50");
-    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("940/1k");
+    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent(/^940$/);
   });
 
   it("a second press while busy does nothing", async () => {
@@ -206,7 +206,7 @@ describe("ACT-6: too tired", () => {
     };
     await userEvent.click(fishButton());
     expect(await screen.findByText("Too tired to fish. You need 8 energy.")).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("0/1k"));
+    await waitFor(() => expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent(/^0$/));
   });
 });
 

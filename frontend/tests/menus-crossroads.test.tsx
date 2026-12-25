@@ -66,7 +66,7 @@ describe("SHELL-2: the menu top bar", () => {
     );
     const heading = within(screen.getByRole("banner")).getByRole("heading");
     expect(heading.className).toContain("truncate");
-    expect(screen.getByTestId("hud-gold").className).toContain("shrink-0");
+    expect(screen.getByTestId("hud-gold").parentElement!.className).toContain("min-w-fit");
     expect(screen.getByTestId("hud-gold")).toHaveAccessibleName("12345 gold");
   });
 });

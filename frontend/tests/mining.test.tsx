@@ -107,7 +107,7 @@ describe("ACT-4, ACT-7: a swing", () => {
     expect(await screen.findByText(/^(Clink!|Something glints!|Nice swing!) You found Stone!$/, {}, { timeout: 3000 })).toBeInTheDocument();
     expect(Date.now() - started).toBeGreaterThanOrEqual(MOTION_MS - 50);
     expect(screen.getByRole("main").textContent).not.toMatch(/80|rolled/);
-    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("940/1k");
+    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent(/^940$/);
   });
 
   it("an Uncut Diamond, and a miss", async () => {

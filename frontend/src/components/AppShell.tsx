@@ -7,7 +7,7 @@ import { HeroBanner } from "./Hero";
 import LibraryIcon from "./LibraryIcon";
 
 // The game's frame, docs/ux/app-shell.md: a one-row top bar (Back on deep pages, the name), the
-// content, and a footer (Lv, energy, health, the launcher button, Peachies, the date). The launcher
+// content, and a footer (energy, health, the launcher button, Peachies and the level, the date). The launcher
 // (FarmMenu) slides up over the page, behind the footer. The top pads itself with the safe area (a terracotta strip,
 // so the iPhone's white status bar stays readable) and the footer with the home indicator's. On
 // wide screens the game stays a phone-width column.
@@ -70,9 +70,9 @@ export interface MenuBar {
   scrollKey?: string;
 }
 
-/** SHELL-4: Peachies in the footer: "259", and from 10,000 "12.3k", never rounded up. VoiceOver reads them all. */
+/** SHELL-4: Peachies in the footer: "259", "5,298", and from 10,000 "12.3k", never rounded up. VoiceOver reads them all. */
 export function shortGold(gold: number): string {
-  if (gold < 10_000) return `${gold}`;
+  if (gold < 10_000) return gold.toLocaleString("en-US");
   const [size, unit] = gold < 1_000_000 ? [1_000, "k"] : [1_000_000, "m"];
   return `${Math.floor((gold / size) * 10) / 10}${unit}`;
 }
@@ -85,6 +85,11 @@ export function shortDate({ month, day }: GameDate): string {
 /** SHELL-4: energy in the footer: "940", and from 1,000 "1.1k", never rounded up. */
 export const shortStat = (n: number): string => (n < 1000 ? String(n) : `${Math.floor(n / 100) / 10}k`);
 
+/** SHELL-4: one of the bar's four spots: a picture and a number over a small line. Equal, unless a long date needs more. */
+const spot = "flex min-w-fit flex-1 basis-0 flex-col items-center justify-center whitespace-nowrap";
+const spotTop = "flex items-center gap-0.5 text-xs font-bold leading-4 tabular-nums min-[400px]:text-[13px] min-[430px]:gap-1 min-[430px]:text-sm";
+const spotUnder = "text-[11px] font-medium leading-3.5 tabular-nums text-bark/70";
+
 function FooterStat({ kind, label, stat }: { kind: "energy" | "health"; label: string; stat: Stat }) {
   return (
     <span
@@ -94,13 +99,17 @@ function FooterStat({ kind, label, stat }: { kind: "energy" | "health"; label: s
       aria-valuemax={stat.max}
       aria-valuenow={stat.current}
       aria-valuetext={`${stat.current} of ${stat.max}`}
-      className="flex items-center gap-0.5"
+      className={spot}
     >
-      <img src={statIcon(kind)} alt="" width={14} height={14} className="h-3.5 w-3.5 shrink-0" />
-      <span className="tabular-nums">
-        {shortStat(stat.current)}
-        {/* A narrower phone has no room for both (SHELL-4). */}
-        <span className="max-[439px]:hidden">/{shortStat(stat.max)}</span>
+      <span className={spotTop}>
+        <img src={statIcon(kind)} alt="" width={14} height={14} className="h-3.5 w-3.5 shrink-0" />
+        <span>{shortStat(stat.current)}</span>
+      </span>
+      {/* How full, in place of the maximum: as tall as the words under the other two, so all four line up. */}
+      <span className="flex h-3.5 w-full items-center justify-center">
+        <span data-testid={`${kind}-bar`} className="h-1 w-11 overflow-hidden rounded-full bg-bark/15">
+          <span className={`block h-full rounded-full ${kind === "energy" ? "bg-energy" : "bg-orchard"}`} style={{ width: `${stat.max > 0 ? Math.min(100, (stat.current / stat.max) * 100) : 0}%` }} />
+        </span>
       </span>
     </span>
   );
@@ -180,24 +189,35 @@ export default function AppShell({
   const date = menu?.player.date;
   const gold = menu?.gold;
 
-  const level = menu?.player.level !== undefined && (
-    <span data-testid="footer-level" aria-label={`Level ${menu.player.level}`} className="tabular-nums text-peach-600">
-      Lv {menu.player.level}
-    </span>
-  );
-  const goldStat = gold !== undefined && gold !== null && (
-    <span data-testid="hud-gold" aria-label={`${gold} gold`} className="flex shrink-0 items-center gap-0.5 tabular-nums">
-      <img src={itemIcon("gold")} alt="" width={14} height={14} className="h-3.5 w-3.5" />
-      <span>{shortGold(gold)}</span>
+  const energyStat = stats && <FooterStat kind="energy" label="Energy" stat={stats.energy} />;
+  const healthStat = stats && <FooterStat kind="health" label="Health" stat={stats.health} />;
+  // The level stays while the Peachies load.
+  const goldStat = ((gold !== undefined && gold !== null) || menu?.player.level !== undefined) && (
+    <span className={spot}>
+      {gold !== undefined && gold !== null && (
+        <span data-testid="hud-gold" aria-label={`${gold} gold`} className={spotTop}>
+          <img src={itemIcon("gold")} alt="" width={14} height={14} className="h-3.5 w-3.5 shrink-0" />
+          <span>{shortGold(gold)}</span>
+        </span>
+      )}
+      {menu?.player.level !== undefined && (
+        <span data-testid="footer-level" aria-label={`Level ${menu.player.level}`} className={spotUnder}>
+          Lv {menu.player.level}
+        </span>
+      )}
     </span>
   );
   const dateStat = date && (
-    <span data-testid="game-date" aria-label={spokenDate(date)} className="flex items-center gap-0.5 tabular-nums">
-      <img src={monthIcon(date.month)} alt="" width={14} height={14} className="h-3.5 w-3.5" />
-      <span>{shortDate(date)}</span>
+    <span data-testid="game-date" aria-label={spokenDate(date)} className={spot}>
+      <span className={spotTop}>
+        <img src={monthIcon(date.month)} alt="" width={14} height={14} className="h-3.5 w-3.5 shrink-0" />
+        <span>{shortDate(date)}</span>
+      </span>
+      <span className={spotUnder}>Year {date.year}</span>
     </span>
   );
-  const statClass = "flex min-w-0 items-center gap-1.5 whitespace-nowrap text-xs font-semibold";
+  /** Two equal spots on each side of the button. */
+  const side = "flex min-w-0 items-center gap-1";
 
   const backButton = menu?.back && (
     <button type="button" aria-label={menu.back.ariaLabel} onClick={menu.back.onClick} className={`${iconButton} gap-0.5 px-2 font-semibold`}>
@@ -293,18 +313,17 @@ export default function AppShell({
       </div>
 
       {menu && !menu.noBar && (
-        // SHELL-4: Lv, energy and health, the launcher button, Peachies and the date.
+        // SHELL-4: energy and health, the launcher button, Peachies over the level, and the date.
         <footer data-testid="footer" className={`z-40 px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1 ${solidBar ? "relative bg-cream" : "pointer-events-none absolute inset-x-0 bottom-0"}`}>
           <div
             data-testid="stats-row"
-            className={`pointer-events-auto min-h-13 items-center rounded-full bg-card px-3 shadow-md ring-1 ring-peach-600/50 ${launcher ? "grid grid-cols-[1fr_auto_1fr] gap-1" : `${statClass} justify-center gap-2.5`}`}
+            className={`pointer-events-auto min-h-13 items-center rounded-full bg-card px-3 shadow-[0_4px_18px_rgb(52_36_28/0.2)] max-[429px]:px-1.5 ${launcher ? "grid grid-cols-[1fr_auto_1fr]" : "flex"}`}
           >
             {launcher ? (
               <>
-                <div className={`${statClass} justify-end`}>
-                  {level}
-                  {stats && <FooterStat kind="energy" label="Energy" stat={stats.energy} />}
-                  {stats && <FooterStat kind="health" label="Health" stat={stats.health} />}
+                <div className={side}>
+                  {energyStat}
+                  {healthStat}
                 </div>
                 <button
                   type="button"
@@ -319,7 +338,7 @@ export default function AppShell({
                     <path d={isOpen ? "M3 2l5 4 5-4" : "M3 6l5-4 5 4"} />
                   </svg>
                 </button>
-                <div className={`${statClass} justify-start`}>
+                <div className={side}>
                   {goldStat}
                   {dateStat}
                 </div>
@@ -327,9 +346,8 @@ export default function AppShell({
             ) : (
               // In a battle only the stats show.
               <>
-                {level}
-                {stats && <FooterStat kind="energy" label="Energy" stat={stats.energy} />}
-                {stats && <FooterStat kind="health" label="Health" stat={stats.health} />}
+                {energyStat}
+                {healthStat}
                 {goldStat}
                 {dateStat}
               </>

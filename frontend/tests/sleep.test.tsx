@@ -108,7 +108,7 @@ describe("SLEEPUI-2, SLEEPUI-3: the night, then the morning", () => {
     expect(screen.queryByTestId("morning")).not.toBeInTheDocument();
     expect(within(bar()).getByRole("heading", { name: "Todos" })).toBeInTheDocument();
     expect(within(screen.getByRole("contentinfo")).getByTestId("game-date")).toHaveTextContent("Spring 2"); // docs/ux/app-shell.md: the footer
-    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("100/100");
+    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent(/^100$/);
   });
 
   it("SLEEPUI-6: opening Sleep again is an ordinary Sleep page, for another night", async () => {

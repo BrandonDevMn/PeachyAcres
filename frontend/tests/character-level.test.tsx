@@ -100,7 +100,7 @@ describe("PLAYER-15: the level-up", () => {
     await screen.findByTestId("toast");
     await waitFor(() => expect(screen.getByTestId("toast")).toHaveTextContent("You reached level 3! +100 energy, +2 health"), { timeout: 7000 });
     await waitFor(() => expect(screen.getByTestId("footer-level")).toHaveTextContent("Lv 3"));
-    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("/120");
+    expect(screen.getByRole("meter", { name: "Energy" })).toHaveAttribute("aria-valuemax", "120");
   });
 });
 

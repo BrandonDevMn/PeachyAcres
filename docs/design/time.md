@@ -19,7 +19,7 @@ time never matters for the farm, with one exception: the real month's blessing.
   (`shared/months.ts`). Their ids stay `sprong`, `soomer`, `fumble`, `winturr`.
   *Why:* the ids are API values, database calendar values and icon file names; changing a value
   breaks installed apps (BE-7). Only the shown names changed. Never "fix" the ids.
-- **TIME-3** The date reads "Spring 11" in the footer (read aloud as "Spring 11, Year 1"), and
+- **TIME-3** The date reads "Spring 11" over "Year 1" in the footer (SHELL-4; read aloud as "Spring 11, Year 1"), and
   "Spring · Day 11 · Year 1" everywhere else it's written out. Each month has its own icon
   (`month-<id>`).
 

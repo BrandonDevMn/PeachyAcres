@@ -47,12 +47,14 @@ Easy to play one-handed: open the launcher, tap a place, act.
 
 ## Footer
 
-- **SHELL-4** One row in a floating rounded bar, cream with a thin terracotta edge, above the home indicator, on every
-  game page. The launcher button is in the middle, taller than the bar and standing up out of it; on its left "Lv N", energy
-  ("1.1k/1.8k") and health ("10/10"); on its right Peachies (once known) and the short date ("Spring 11", read aloud as the
-  full date). Closed, the button shows the tile picture of the page the player is on
-  (its parent's when it has no tile, Delving's in a battle, Mining's with a boss) and a small arrow up. A battle has the button too (COMBAT-6). Stats are numbers, not bars. To fit: from 10,000, Peachies are short and never rounded up ("12.3k", read aloud in full), energy and its maximum are short from 1,000 ("1.1k", and exact below, "940"), and phones
-  narrower than 440 points show energy and health without their maximums.
+- **SHELL-4** A floating rounded bar, cream with a soft shadow and no edge, above the home indicator, on every
+  game page. The launcher button is in the middle, taller than the bar and standing up out of it, with two equal spots on each side,
+  each centered: a small picture and a bold number over a small line. On its left energy ("1.1k") and health ("26"), each over a thin bar
+  that shows how full it is; VoiceOver reads the maximum too. On its right Peachies (once known) over "Lv N", and the short date
+  ("Spring 11") over "Year 1", read aloud as the full date. Closed, the button shows the tile picture of the page the player is on
+  (its parent's when it has no tile, Delving's in a battle, Mining's with a boss) and a small arrow up. A battle has the button too (COMBAT-6). To fit: energy is short
+  from 1,000 ("1.1k", and exact below, "940"); Peachies have a comma ("5,298") and from 10,000 are short, never rounded up ("12.3k", read aloud in full).
+  *Why bars, not percentages:* the number says how many goes are left (the user's choice, 2026-12-24).
   *Why "Spring 11":* a three-letter month read oddly ("Fal").
   *Why the middle:* it's where the thumb rests, one-handed.
 - **SHELL-13** The page, and the launcher, run on behind the bar, down to the bottom of the screen (FE-21). The end of each

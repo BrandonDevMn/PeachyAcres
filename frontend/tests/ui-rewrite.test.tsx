@@ -141,17 +141,19 @@ describe("SHELL-16: every game page is a place", () => {
 });
 
 describe("SHELL-4: the footer", () => {
-  it("Lv, energy and health on the left, the launcher button, Peachies and the date on the right", async () => {
+  it("energy and health on the left, the launcher button, Peachies over the level and the date over the year on the right", async () => {
     await atStart();
     const f = footer();
     expect(within(f).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Open The Crossroads"]);
     const [left, button, right] = Array.from(within(f).getByTestId("stats-row").children);
-    expect(within(left as HTMLElement).getByRole("meter", { name: "Energy" })).toHaveTextContent("86/100");
-    expect(within(left as HTMLElement).getByRole("meter", { name: "Health" })).toHaveTextContent("10/10");
+    expect(within(left as HTMLElement).getByRole("meter", { name: "Energy" })).toHaveTextContent(/^86$/);
+    expect(within(left as HTMLElement).getByRole("meter", { name: "Health" })).toHaveTextContent(/^10$/);
     expect(button).toHaveAccessibleName("Open The Crossroads");
     expect(button!.querySelector("img")?.getAttribute("src")).toBe("/icons/menu-todos.png"); // where they are
     expect(await within(right as HTMLElement).findByTestId("hud-gold")).toHaveTextContent("564");
-    expect(within(right as HTMLElement).getByTestId("game-date")).toHaveTextContent("Spring 11");
+    expect(within(right as HTMLElement).getByTestId("game-date")).toHaveTextContent(/^Spring 11\s*Year 1$/);
+    // Two equal spots on each side.
+    for (const side of [left, right]) expect([...side!.children].map((c) => c.className.includes("flex-1 basis-0"))).toEqual([true, true]);
     expect(within(f).getByTestId("game-date")).toHaveAccessibleName("Spring 11, Year 1");
     expect(within(f).queryByRole("button", { name: "Home" })).not.toBeInTheDocument();
     expect(within(f).queryByRole("button", { name: "Bag" })).not.toBeInTheDocument();
@@ -199,10 +201,19 @@ describe("SHELL-4: the footer", () => {
 
   it("many Peachies are short, never rounded up, and read aloud in full", () => {
     expect([0, 940, 999, 1_000, 1_150, 1_199, 1_800, 1_980].map(shortStat)).toEqual(["0", "940", "999", "1k", "1.1k", "1.1k", "1.8k", "1.9k"]); // energy, from 1,000
-    expect([0, 259, 9_999, 10_000, 12_399, 999_999, 1_250_000].map(shortGold)).toEqual(["0", "259", "9999", "10k", "12.3k", "999.9k", "1.2m"]);
+    expect([0, 259, 9_999, 10_000, 12_399, 999_999, 1_250_000].map(shortGold)).toEqual(["0", "259", "9,999", "10k", "12.3k", "999.9k", "1.2m"]);
     render(<AppShell menu={{ name: "Somewhere", player: {}, gold: 12_399, launcher: [] }}>x</AppShell>);
     expect(screen.getByTestId("hud-gold")).toHaveAccessibleName("12399 gold");
     expect(screen.getByTestId("hud-gold")).toHaveTextContent("12.3k");
+  });
+
+  it("a thin bar under energy and health shows how full each is; VoiceOver reads the maximum", () => {
+    const stats = { energy: { current: 450, max: 1800 }, health: { current: 26, max: 26 } };
+    render(<AppShell menu={{ name: "Somewhere", player: { stats, level: 9 }, gold: 5298, launcher: [] }}>x</AppShell>);
+    expect(screen.getByTestId("energy-bar").firstElementChild).toHaveStyle({ width: "25%" });
+    expect(screen.getByTestId("health-bar").firstElementChild).toHaveStyle({ width: "100%" });
+    expect(screen.getByRole("meter", { name: "Energy" })).toHaveAttribute("aria-valuetext", "450 of 1800");
+    expect(screen.getByTestId("hud-gold").parentElement).toHaveTextContent(/^5,298\s*Lv 9$/);
   });
 
   it("the shell without stats, Peachies or a date still has the launcher button", () => {

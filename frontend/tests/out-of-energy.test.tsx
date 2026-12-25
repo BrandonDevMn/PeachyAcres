@@ -63,7 +63,7 @@ describe('DS-20: "Out of energy"', () => {
     await userEvent.click(within(sheet).getByRole("button", { name: "Drink Milk" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(posts).toEqual(["/me/inventory/meals", "/me/inventory/meals"]);
-    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent("70/1k");
+    expect(screen.getByRole("meter", { name: "Energy" })).toHaveTextContent(/^70$/);
   });
 
   it("with no food it only offers sleep, which opens the Sleep page", async () => {

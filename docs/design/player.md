@@ -59,7 +59,7 @@ character has energy and health, and a level that grows with their skills.
   health `balance.player.startHealth` of the same, stored on the server. Characters made before
   energy rose keep what they have (the column defaults are 10, so old code and rows keep working).
 - **PLAYER-10** Energy and health are whole numbers from 0 to their maximum. The footer shows them
-  as numbers ("940/1k", SHELL-4), read aloud as "Energy, 940 of 1000" and "Health, 10 of 10", on game pages
+  as a number over a thin bar ("940", SHELL-4), read aloud as "Energy, 940 of 1000" and "Health, 10 of 10", on game pages
   only (SHELL-4). What spends and refills them is in each system's doc; sleep fills both (TIME).
 - **PLAYER-11** This month's blessing can raise the maximums shown (TIME); the stored maximums
   don't change.
