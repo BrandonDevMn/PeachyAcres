@@ -2,12 +2,14 @@ import type { Context } from "hono";
 import type { AuthEnv } from "../auth/session";
 import { openFight } from "../game/battle";
 import type { RandomInt } from "../game/character";
+import { xpOf } from "../game/skills";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import { balance } from "../shared/balance";
 import type { Battle, DelveFightResponse, EnemyId } from "../shared/types";
 import { IN_BATTLE, NO_SWORD, battleCheck, fighterOf } from "./battle";
 import { statColumns } from "./energy-action";
+import { progressAfter, totalXp, xpStatement } from "./skills";
 import { type HeldTool, breakIfSpent, needTool, toolsAfter, wear } from "./tools";
 
 // Starting a fight, the same for the dungeon (docs/design/delving.md) and the mine's bosses (docs/design/mine-bosses.md).
@@ -50,6 +52,7 @@ export async function startFight(
   const open = openFight({ enemy, enemyHp: max, health: character.health!, level: level ?? 1 }, you, battleInt);
   const battle: Battle = { id: crypto.randomUUID(), enemy, placeId, ...(level === null ? {} : { level }), enemyHp: max, enemyHpMax: max, turn: 0, status: open.status };
   const hurt = armor && open.events.some((e) => e.type === "enemy_hit") ? armor : null;
+  const before = hurt && (await totalXp(c, farmId, "combat"));
   const mine = "exists (select 1 from battles where id = ?2)";
   // Two taps at once: the index of one active battle a farm lets one in, and only that one changes anything else. A fight
   // lost at once goes in as active too, then ends, so the index still guards it.
@@ -60,10 +63,10 @@ export async function startFight(
     ).bind(battle.id, farmId, enemy, battle.placeId, level, max, now(), need, character.health),
     c.env.DB.prepare(`update characters set health = ?3, energy = ${open.status === "lost" ? balance.combat.lostEnergy : `energy - ${start}`} where farm_id = ?1 and ${mine}`).bind(farmId, battle.id, open.health),
     ...(open.status === "lost" ? [c.env.DB.prepare("update battles set status = 'lost' where id = ?").bind(battle.id)] : []),
-    ...(hurt ? [wear(c, farmId, hurt, 1, mine, battle.id), ...breakIfSpent(c, farmId, hurt)] : []),
+    ...(hurt ? [wear(c, farmId, hurt, 1, mine, battle.id), ...breakIfSpent(c, farmId, hurt), xpStatement(c, farmId, "combat", xpOf(hurt), "exists (select 1 from battles where id = ?3)", battle.id)] : []), // SKILL-2
   ]);
   if (!made!.meta.changes) return apiError(c, 409, "in_battle", IN_BATTLE);
   const stats = toStats(statColumns((await readCharacter(c, farmId))!), c.get("realMonth"));
-  const body: DelveFightResponse = { battle, events: open.events, stats, ...(await toolsAfter(c, farmId, hurt)) };
+  const body: DelveFightResponse = { battle, events: open.events, stats, ...(before === null ? {} : await progressAfter(c, farmId, "combat", before)), ...(await toolsAfter(c, farmId, hurt)) };
   return c.json(body, 201);
 }

@@ -4,7 +4,7 @@ import type { ItemId } from "../shared/items";
 import type { BattleEvent, BattleStatus, EnemyId } from "../shared/types";
 import { balance } from "../shared/balance";
 import { BOSSES, type BossId } from "../shared/bosses";
-import { type Spell, isWeakTo } from "../shared/magic";
+import { type Element, type Spell, isWeakTo } from "../shared/magic";
 import { MONSTER_MOVES, type MoveId, hitChance, monsterStats } from "../shared/combat";
 
 const C = balance.combat;
@@ -37,8 +37,10 @@ export function strike(r: RandomInt, attacker: { skill: number; weapon: Weapon }
 export interface Fighter {
   skill: number;
   /** None in use: no Attack is asked for. */
-  sword: { attackBonus: number; damageBonus: number } | null;
+  sword: { attackBonus: number; damageBonus: number; element?: Element | null } | null;
   armor: number;
+  /** MAGIC-10: an element the armor blocks more of. */
+  guard?: { element: Element; block: number } | null;
 }
 
 /** COMBAT-18: the first move that's ready, rolling the recharge die of each on the way. */
@@ -47,12 +49,15 @@ export function pickMove(r: RandomInt, enemy: EnemyId): MoveId {
   return moves.find((id) => C.moves[id].rechargeDie === 0 || r(C.moves[id].rechargeDie) === 0) ?? moves.at(-1)!;
 }
 
-/** The monster's turn: its attack on you. */
-export function monsterTurn(r: RandomInt, enemy: EnemyId, level: number, you: Fighter): Extract<BattleEvent, { type: "enemy_hit" | "enemy_miss" }> {
+/** COMBAT-16, MAGIC-10: what the armor takes off a hit of this element, or of none. */
+export const blocked = (you: Fighter, element: Element | null): number => you.armor + (element && you.guard?.element === element ? you.guard.block : 0);
+
+/** The monster's turn: its attack on you, of its own element if it has one (COMBAT-21). */
+export function monsterTurn(r: RandomInt, enemy: EnemyId, level: number, you: Fighter, element: Element | null = C.attacksWith[enemy] ?? null): Extract<BattleEvent, { type: "enemy_hit" | "enemy_miss" }> {
   const stats = monsterStats(enemy, level);
   const move = pickMove(r, enemy);
   const m = C.moves[move];
-  const amount = strike(r, { skill: stats.offense, weapon: { ...m, damageBonus: m.damageBonus + stats.damageBonus } }, { defense: you.skill, armor: you.armor });
+  const amount = strike(r, { skill: stats.offense, weapon: { ...m, damageBonus: m.damageBonus + stats.damageBonus } }, { defense: you.skill, armor: blocked(you, element) });
   return amount === null ? { type: "enemy_miss", move } : { type: "enemy_hit", amount, move };
 }
 
@@ -107,12 +112,13 @@ export function resolveTurn(
     const weapon = spell ?? { damageDie: C.swordDie, damageBonus: you.sword?.damageBonus ?? 0, attackBonus: you.sword?.attackBonus ?? 0 };
     const hit = strike(r, { skill: you.skill, weapon }, monsterStats(state.enemy, state.level));
     const cast = spell ? { spell: spell.itemId } : {};
+    const element = spell ? spell.type : (you.sword?.element ?? null); // COMBAT-19, MAGIC-10
     if (hit === null) events.push({ type: "you_miss", ...cast });
     else {
-      const weak = spell !== null && isWeakTo(state.enemy, spell.type); // COMBAT-20
+      const weak = element !== null && isWeakTo(state.enemy, element); // COMBAT-20
       const damage = weak ? hit * C.weakTimes : hit;
       enemyHp = Math.max(0, enemyHp - damage);
-      events.push({ type: "you_hit", amount: damage, ...cast, ...(weak ? { weak } : {}) });
+      events.push({ type: "you_hit", amount: damage, ...cast, ...(element && !spell ? { element } : {}), ...(weak ? { weak } : {}) });
       if (enemyHp === 0) return { enemyHp, health, status: "won", events: [...events, { type: "won", drop: ENEMIES[state.enemy].drop }] };
     }
   }

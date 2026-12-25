@@ -25,12 +25,12 @@ and the mine has bosses ([mine-bosses.md](mine-bosses.md)). What a cast brings i
   `no_pickaxe` / `no_axe`: "You need a …"; with none in use, SKILL-13), and at least that tool's energy per go (409
   `too_tired`: "Too tired to fish. You need {energy} energy." and so on), then, in the mine and the woods, the stage (STAGE-7). A refusal changes nothing.
 - **GATHER-3** A go costs its tool's energy (GATHER-8) whether or not it finds anything,
-  wears the tool (SKILL-11) and earns 1 XP in its skill (SKILL). The Wooden one is
+  wears the tool (SKILL-11) and earns XP in its skill (SKILL). The Wooden one is
   a free starter from its shop (TOWN): Fishing pole from Gill, Pickaxe from Rocky, Axe from Walter.
 - **GATHER-4** A d100 at or above the skill's success roll (SKILL-4, with this month's
   blessing, less STAGE-6) finds something. Below it nothing is found, and nothing else happens.
 - **GATHER-5** In the mine and the woods, on a hit, everything open at the stage being played (GATHER-10) rolls a d100 of its own against its own
-  chance, high rolls working, so one hit can bring several. The first is found every time. Neither the tool nor the level changes these chances.
+  chance, high rolls working, so one hit can bring several. The first is found every time. Neither the tool nor the level changes these chances, only a Fortune rune (MAGIC-4).
 
   | Activity | Finds, in order (`balance.gathering.finds`: the stage each opens at and its chance) |
   | -------- | ----------------------------------------- |

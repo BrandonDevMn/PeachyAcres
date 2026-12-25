@@ -1,7 +1,7 @@
 import { balance } from "@shared/balance";
 import { type InventoryItem, type ItemId, itemName } from "@shared/items";
-import { RUNES, type RuneId, runeFits } from "@shared/magic";
-import type { OwnedTool } from "@shared/tools";
+import { RUNES, type RuneId, runeFits, runeKind } from "@shared/magic";
+import { type OwnedTool, runeNumbers } from "@shared/tools";
 import type { PlayerStats } from "@shared/types";
 import { useState } from "react";
 import { enchantTool, getInventory } from "../api";
@@ -41,6 +41,9 @@ const canTake = (rune: RuneId, tools: readonly OwnedTool[] | null) => (tools ?? 
 /** "an Efficiency 1 Rune", "a Luck 1 Rune". */
 const withA = (name: string) => `${/^[AEIOU]/.test(name) ? "an" : "a"} ${name}`;
 
+/** What a rune needs when they own nothing it could go on. */
+const goesOn = (rune: RuneId): string => (runeNumbers(rune).element ? "a Sword or Armor" : runeKind(rune) === "fortune" ? "a Pickaxe, Axe or Fishing pole" : "a tool");
+
 function Enchanting({ at: { items, energy, fresh }, ...props }: Props & { at: AtTable }) {
   const tools = useMyTools(items);
   const [open, setOpen] = useState<RuneId | null>(null);
@@ -56,9 +59,9 @@ function Enchanting({ at: { items, energy, fresh }, ...props }: Props & { at: At
           const could = canTake(rune, tools);
           const count = could.reduce((sum, t) => sum + t.count, 0);
           // MAGIC-6: shown with no rune too, saying it needs one.
-          const why = !have(rune) ? withA(itemName(rune)) : !count ? "a tool with no enchantment" : energy < ENERGY ? `${ENERGY} energy` : null;
-          // One in use stands for them all in the equation; an axe when there's nothing to put it on.
-          const on: ItemId = (could.find((t) => t.inUse) ?? could[0])?.itemId ?? "axe";
+          const why = !have(rune) ? withA(itemName(rune)) : !count ? `${goesOn(rune)} with no enchantment` : energy < ENERGY ? `${ENERGY} energy` : null;
+          // One in use stands for them all in the equation; an axe, or a sword for an element, when there's nothing to put it on.
+          const on: ItemId = (could.find((t) => t.inUse) ?? could[0])?.itemId ?? (runeNumbers(rune).element ? "sword" : "axe");
           return (
             <li key={rune}>
               <button type="button" disabled={!fresh || !have(rune) || !count} onClick={withEnergy(energy, ENERGY, () => setOpen(rune))} className={`flex w-full flex-col gap-1 rounded-lg border-4 bg-card px-2 py-2 text-left shadow-sm ${why ? "border-peach-100" : "border-orchard"}`}>

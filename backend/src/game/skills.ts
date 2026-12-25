@@ -2,6 +2,7 @@ import type { SkillGain, SkillId, SkillView } from "../shared/types";
 import { SKILL_IDS } from "../shared/types";
 import { balance } from "../shared/balance";
 import { chanceOf } from "../shared/chance";
+import type { Tool } from "../shared/tools";
 
 // Skills, docs/design/skills.md. Pure: no I/O. The numbers are balance.skills.
 
@@ -9,8 +10,11 @@ export { SKILL_IDS };
 
 /** SKILL-4: the chance before levels, so level 1 is this + 1. */
 export const BASE_CHANCE = balance.skills.baseChance;
-/** SKILL-2: XP per try. */
-export const XP_PER_TRY = balance.skills.xpPerTry;
+/** SKILL-2: XP for one use of a tool (none: a spell), and for one crop watered, times its Wisdom (MAGIC-4). */
+export const xpOf = (tool?: Pick<Tool, "xpTimes"> | null): number => balance.skills.xpPerTry * (tool?.xpTimes ?? 1);
+export const wateringXp = (can: Pick<Tool, "xpTimes">): number => balance.skills.xpPerWatering * can.xpTimes;
+/** SKILL-19: XP from before it grew counts for this many times as much. */
+export const OLD_XP_TIMES = 10;
 const STEP = balance.skills.xpPerLevel;
 
 /** SKILL-3: total XP at which a level starts. Level L to L + 1 takes L × STEP, so level L starts at STEP/2 × L(L - 1). */
@@ -18,8 +22,8 @@ export const xpForLevel = (level: number): number => (STEP / 2) * level * (level
 
 /** SKILL-3: the level for a total XP (no top level). */
 export function levelOf(xp: number): number {
-  // Solving STEP/2 × L(L - 1) <= xp for L. With STEP 10: at a level's first XP, 25 + 20 × xp is
-  // exactly (10L - 5)², so the square root is exact and floor() lands on the level.
+  // Solving STEP/2 × L(L - 1) <= xp for L. At a level's first XP, half² + 2 × STEP × xp
+  // is exactly (STEP × L - half)², so the square root is exact and floor() lands on the level.
   const half = STEP / 2;
   return Math.max(1, Math.floor((half + Math.sqrt(half * half + 2 * STEP * Math.max(0, xp))) / STEP));
 }

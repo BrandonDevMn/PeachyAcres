@@ -27,7 +27,7 @@ describe("ADMIN-4: everything about a player, read-only", () => {
     const pal = await player();
     const id = pal.farmId;
     await env.DB.prepare("update characters set level = 2, plots = 2, barns = 1, coops = 1, dog_beds = 2, day_count = 12 where farm_id = ?").bind(id).run();
-    await env.DB.prepare("insert into skills (farm_id, skill, xp) values (?, 'mining', 30)").bind(id).run();
+    await env.DB.prepare("insert into skills (farm_id, skill, gained) values (?, 'mining', 300)").bind(id).run();
     await env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 1, 'strawberry', 0, 10, 11)").bind(id).run();
     await env.DB.prepare("insert into plot_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 12, 'strawberry', 0, 3, 12)").bind(id).run();
     await env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 5, 'pumpkin', 0, 2, 5)").bind(id).run();
@@ -48,7 +48,7 @@ describe("ADMIN-4: everything about a player, read-only", () => {
     expect(p.level).toBe(2);
     expect(details.level).toBe(2);
     expect(details.levelProgress).toEqual({ sum: 8, next: 10 }); // Mining 3, the rest 1
-    expect(details.skills.find((s: { skill: string }) => s.skill === "mining")).toEqual({ skill: "mining", level: 3, xp: 0, xpToNext: 30, chance: 57 });
+    expect(details.skills.find((s: { skill: string }) => s.skill === "mining")).toEqual({ skill: "mining", level: 3, xp: 0, xpToNext: 300, chance: 57 });
     expect(details.skills).toHaveLength(6);
     expect(details.plots.map((x: { plot: number }) => x.plot)).toEqual([1, 2]);
     expect(details.plots[0].slots[0]).toMatchObject({ slot: 1, crop: "strawberry", ripe: true });

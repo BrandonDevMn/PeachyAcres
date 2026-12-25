@@ -10,7 +10,7 @@ import { DOG_PRICE, KENNEL_SPOTS, adventureRoll, dogName, firstOpenSpot, isCoat,
 import { shortfall } from "../game/barns";
 import { inventoryView } from "../game/inventory";
 import { FILL_ENERGY, FILL_FEED } from "../game/livestock";
-import { levelOf } from "../game/skills";
+import { levelOf, xpOf } from "../game/skills";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import { NAME_PROBLEM_TEXT, cleanName, nameProblem } from "../shared/names";
@@ -287,7 +287,7 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
         ).bind(farmId, row.id, mark, farm.today, pail.energyPerGo),
         wear(c, farmId, pail, 1, mine, row.id, mark),
         c.env.DB.prepare(`update characters set energy = energy - ?4 where farm_id = ?1 and ${mine}`).bind(farmId, row.id, mark, pail.energyPerGo),
-        xpStatement(c, farmId, "ranching", "exists (select 1 from dogs where id = ?3 and farm_id = ?1 and adventure_mark = ?4)", row.id, mark),
+        xpStatement(c, farmId, "ranching", xpOf(pail), "exists (select 1 from dogs where id = ?3 and farm_id = ?1 and adventure_mark = ?4)", row.id, mark),
         ...(found
           ? [
               c.env.DB.prepare(

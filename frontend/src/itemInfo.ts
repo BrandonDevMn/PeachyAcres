@@ -11,7 +11,7 @@ import { POND } from "@shared/ponds";
 import { balance } from "@shared/balance";
 import { type RuneId, type Spell, enchanted, runeKind, runeOf, spellInfo } from "@shared/magic";
 import { potionOf } from "@shared/alchemy";
-import { type Tool, toolInfo } from "@shared/tools";
+import { type Tool, runeNumbers, toolInfo } from "@shared/tools";
 import { stageName } from "@shared/stages";
 import type { Month } from "@shared/types";
 import { TUNNEL, TUNNELS } from "@shared/tunnels";
@@ -73,10 +73,13 @@ export const spellLine = (s: Spell): string => `${1 + s.damageBonus} to ${s.dama
 export const runeName = (rune: RuneId): string => itemName(rune).replace(/ Rune$/, "");
 /** MAGIC-4: what a rune does on any tool: "25% less energy a use". */
 export const runeLine = (rune: RuneId): string => {
-  const { energyOff, luck, wearOff } = balance.magic.runes[rune];
+  const { energyOff, luck, wearOff, xpTimes, fortune, rareTimes, element, damage, block } = runeNumbers(rune);
   const kind = runeKind(rune);
   if (kind === "efficiency") return `${energyOff}% less energy a use`;
   if (kind === "luck") return `+${luck}% chance, or to hit with a Sword`;
+  if (kind === "wisdom") return `${xpTimes} times the XP`;
+  if (kind === "fortune") return `+${fortune}% on each find's own chance, or rare fish ${rareTimes} times as likely`;
+  if (element) return `Sword: +${damage} damage, all of it ${element}. Armor: blocks ${block} more ${element} damage`;
   return `Lasts ${(100 / (100 - wearOff)).toLocaleString("en-US", { maximumFractionDigits: 1 })} times as long`;
 };
 /** What it does on this very tool: "37 energy a use instead of 50". */
@@ -87,6 +90,12 @@ export function runeOn(rune: RuneId, itemId: string): string {
   const kind = runeKind(rune);
   if (kind === "efficiency") return `${n(tool.energyPerGo)} energy a use instead of ${n(plain.energyPerGo)}`;
   if (kind === "luck") return plain.kind === "sword" ? `+${tool.attackBonus}% to hit instead of +${plain.attackBonus}%` : `+${tool.bonus}% chance instead of +${plain.bonus}%`;
+  if (kind === "wisdom") {
+    const xp = plain.kind === "watering-can" ? balance.skills.xpPerWatering : balance.skills.xpPerTry;
+    return `${xp * tool.xpTimes} XP a ${plain.kind === "watering-can" ? "crop watered" : plain.kind === "armor" ? "hit taken" : "use"} instead of ${xp}`;
+  }
+  if (kind === "fortune") return plain.kind === "fishing-pole" ? `Rare fish and better ${tool.rareTimes} times as likely` : `+${tool.fortune}% on each find's own chance`;
+  if (tool.element) return plain.kind === "armor" ? `Blocks ${plain.armor + tool.elementBlock} ${tool.element} damage a hit instead of ${plain.armor}` : `Hits for ${1 + tool.damageBonus} to ${balance.combat.swordDie + tool.damageBonus} ${tool.element} damage instead of ${1 + plain.damageBonus} to ${balance.combat.swordDie + plain.damageBonus}`;
   return `${n(tool.durability)} uses when new instead of ${n(plain.durability)}`;
 }
 

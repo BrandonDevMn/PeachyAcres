@@ -200,8 +200,8 @@ export interface Battle {
 }
 
 export type BattleEvent =
-  /** COMBAT-19, COMBAT-20: `spell` is the scroll it came from, when not a Sword; `weak` when the enemy is weak to it. */
-  | { type: "you_hit"; amount: number; spell?: import("./items").ItemId; weak?: true }
+  /** COMBAT-19, COMBAT-20: `spell` is the scroll it came from, when not a Sword; `element` is the Sword's (MAGIC-10); `weak` when the enemy is weak to it. */
+  | { type: "you_hit"; amount: number; spell?: import("./items").ItemId; element?: import("./magic").Element; weak?: true }
   /** `move` is left out only in answers saved before there were moves. */
   | { type: "enemy_hit"; amount: number; move?: import("./combat").MoveId }
   /** COMBAT-13. */
@@ -230,6 +230,9 @@ export interface DelveFightResponse extends ToolsAfter {
   /** COMBAT-15: the roll for who goes first, and the monster's attack when it won. */
   events: BattleEvent[];
   stats: PlayerStats;
+  /** SKILL-2: when the monster went first and hit you in armor. */
+  skill?: SkillGain;
+  characterLevel?: CharacterLevelGain;
 }
 
 /** POST /api/v1/me/mining/bosses/fights, docs/design/mine-bosses.md. */

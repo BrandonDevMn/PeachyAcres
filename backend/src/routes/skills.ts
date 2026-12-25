@@ -1,7 +1,7 @@
 import type { Context } from "hono";
 import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
-import { ENERGY_PER_LEVEL, HEALTH_PER_LEVEL, SKILL_IDS, XP_PER_TRY, characterLevelOf, levelOf, levelSum, skillGain, skillView } from "../game/skills";
+import { ENERGY_PER_LEVEL, HEALTH_PER_LEVEL, SKILL_IDS, OLD_XP_TIMES, characterLevelOf, levelOf, levelSum, skillGain, skillView } from "../game/skills";
 import type { CharacterLevelGain, SkillGain, SkillId, SkillsResponse } from "../shared/types";
 import { toStats } from "../game/stats";
 import { statColumns } from "./energy-action";
@@ -9,9 +9,12 @@ import { statColumns } from "./energy-action";
 // Skills, docs/design/skills.md. GET /api/v1/me/skills, and the helpers every action uses to
 // read a skill and add its XP inside the action's own D1 batch (so a try counts once, rule 3).
 
+/** SKILL-19: a row's total XP: `xp` from before it grew, and `gained` since. */
+const TOTAL = `xp * ${OLD_XP_TIMES} + gained as xp`;
+
 /** A skill's total XP (0 when it has no row yet). */
 export async function totalXp(c: Context<AuthEnv>, farmId: string, skill: SkillId): Promise<number> {
-  const row = await c.env.DB.prepare("select xp from skills where farm_id = ? and skill = ?").bind(farmId, skill).first<{ xp: number }>();
+  const row = await c.env.DB.prepare(`select ${TOTAL} from skills where farm_id = ? and skill = ?`).bind(farmId, skill).first<{ xp: number }>();
   return row?.xp ?? 0;
 }
 
@@ -19,23 +22,18 @@ export async function totalXp(c: Context<AuthEnv>, farmId: string, skill: SkillI
 export const levelNow = async (c: Context<AuthEnv>, farmId: string, skill: SkillId): Promise<number> => levelOf(await totalXp(c, farmId, skill));
 
 /**
- * 1 XP for one try, only if `when` holds (a SQL condition: ?1 is the farm, ?2 the skill, and
+ * `xp` for what an action did (game/skills.ts xpOf), only if `when` holds (a SQL condition: ?1 is the farm, ?2 the skill, and
  * ?3 onwards are `binds`). Put it in the action's batch next to the statement it depends on.
  */
-export const xpStatement = (c: Context<AuthEnv>, farmId: string, skill: SkillId, when: string, ...binds: unknown[]) => xpForTries(c, farmId, skill, 1, when, ...binds);
-
-/** The same for an action that counts as several tries at once (a whole number). */
-export function xpForTries(c: Context<AuthEnv>, farmId: string, skill: SkillId, tries: number, when: string, ...binds: unknown[]) {
-  const xp = XP_PER_TRY * tries;
-  return c.env.DB.prepare(
-    `insert into skills (farm_id, skill, xp) select ?1, ?2, ${xp} where ${when}
-     on conflict (farm_id, skill) do update set xp = xp + ${xp}`,
+export const xpStatement = (c: Context<AuthEnv>, farmId: string, skill: SkillId, xp: number, when: string, ...binds: unknown[]) =>
+  c.env.DB.prepare(
+    `insert into skills (farm_id, skill, gained) select ?1, ?2, ${xp} where ${when}
+     on conflict (farm_id, skill) do update set gained = gained + ${xp}`,
   ).bind(farmId, skill, ...binds);
-}
 
 /** Every skill's total XP (missing skills are left out: level 1). */
 export async function skillXps(c: Context<AuthEnv>, farmId: string): Promise<Partial<Record<SkillId, number>>> {
-  const rows = await c.env.DB.prepare("select skill, xp from skills where farm_id = ?").bind(farmId).all<{ skill: SkillId; xp: number }>();
+  const rows = await c.env.DB.prepare(`select skill, ${TOTAL} from skills where farm_id = ?`).bind(farmId).all<{ skill: SkillId; xp: number }>();
   return Object.fromEntries(rows.results.map((r) => [r.skill, r.xp]));
 }
 
@@ -78,7 +76,7 @@ export function skillRoutes() {
   const routes = new Hono<AuthEnv>();
 
   routes.get("/", async (c) => {
-    const rows = await c.env.DB.prepare("select skill, xp from skills where farm_id = ?").bind(c.get("farmId")).all<{ skill: SkillId; xp: number }>();
+    const rows = await c.env.DB.prepare(`select skill, ${TOTAL} from skills where farm_id = ?`).bind(c.get("farmId")).all<{ skill: SkillId; xp: number }>();
     const xp = new Map(rows.results.map((r) => [r.skill, r.xp]));
     const body: SkillsResponse = { skills: SKILL_IDS.map((s) => skillView(s, xp.get(s) ?? 0)), month: c.get("realMonth") };
     return c.json(body);

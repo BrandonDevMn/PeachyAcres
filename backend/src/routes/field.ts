@@ -15,7 +15,8 @@ import { type Crop, cropById, cropFor, growsIn } from "../shared/crops";
 import { ITEMS } from "../shared/items";
 import type { Month, FieldAllAction, FieldAllResponse, FieldResponse, FieldSlot, HarvestResponse, PlantingResponse, PlotPurchaseResponse, PlotsResponse, WateringResponse } from "../shared/types";
 import { type HeldTool, breakIfSpent, hasUses, needTool, toolsAfter, wear, wearFirst, worn } from "./tools";
-import { progressAfter, levelNow, totalXp, xpForTries, xpStatement } from "./skills";
+import { wateringXp } from "../game/skills";
+import { progressAfter, levelNow, totalXp, xpStatement } from "./skills";
 import { harvestRoll } from "../game/farming";
 import type { RandomInt } from "../game/character";
 
@@ -212,8 +213,8 @@ export function fieldRoutes(randomInt: RandomInt) {
         `update characters set energy = energy - ?4 where farm_id = ?1
            and exists (select 1 from ${T} where farm_id = ?1 and slot = ?2 and water_mark = ?3)`,
       ).bind(farmId, slot, `${mark}`, can.energyPerGo),
-      // docs/design/skills.md: 1 Farming XP per slot this request watered.
-      xpStatement(c, farmId, "farming", `exists (select 1 from ${T} where farm_id = ?1 and slot = ?3 and water_mark = ?4)`, slot, mark),
+      // docs/design/skills.md: Farming XP for each slot this request watered.
+      xpStatement(c, farmId, "farming", wateringXp(can), `exists (select 1 from ${T} where farm_id = ?1 and slot = ?3 and water_mark = ?4)`, slot, mark),
       wear(c, farmId, can, 1, `exists (select 1 from ${T} where farm_id = ?1 and slot = ?2 and water_mark = ?3)`, slot, mark), // SKILL-14
     ]);
     // Marks are per request, so later slots' energy checks see the earlier slots' energy taken.
@@ -363,8 +364,8 @@ export function fieldRoutes(randomInt: RandomInt) {
       statements = [
         claim(count, slots, `${rows(`(last_watered_day is null or last_watered_day < ?4) and watered_days < ${DAYS_TO_RIPEN}`)} = ?5 and ${hasUses(can, count)}`, cost),
         ...both((T) => `update ${T} set watered_days = watered_days + 1, last_watered_day = ?4, water_mark = ?2 where farm_id = ?1 and ${listed} and ${claimed}`, slots, today),
-        // docs/design/skills.md: 1 Farming XP per slot watered.
-        xpForTries(c, farmId, "farming", count, "exists (select 1 from characters where farm_id = ?1 and plots_mark = ?3)", mark),
+        // docs/design/skills.md: Farming XP for each slot watered.
+        xpStatement(c, farmId, "farming", count * wateringXp(can), "exists (select 1 from characters where farm_id = ?1 and plots_mark = ?3)", mark),
       ];
     } else {
       const ready = targets((s) => s.ripe);

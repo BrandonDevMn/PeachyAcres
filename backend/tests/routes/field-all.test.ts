@@ -39,7 +39,7 @@ const body = async (res: Response) => (await res.json()) as Answer;
 const qty = async (farmId: string, itemId: string) =>
   (await env.DB.prepare("select quantity from inventory where farm_id = ? and item_id = ?").bind(farmId, itemId).first<{ quantity: number }>())?.quantity ?? 0;
 const energyOf = async (farmId: string) => (await env.DB.prepare("select energy from characters where farm_id = ?").bind(farmId).first<{ energy: number }>())!.energy;
-const xpOf = async (farmId: string) => (await env.DB.prepare("select xp from skills where farm_id = ? and skill = 'farming'").bind(farmId).first<{ xp: number }>())?.xp ?? 0;
+const xpOf = async (farmId: string) => (await env.DB.prepare("select gained as xp from skills where farm_id = ? and skill = 'farming'").bind(farmId).first<{ xp: number }>())?.xp ?? 0;
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
 describe("FARM-10: Harvest all", () => {

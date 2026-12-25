@@ -1,6 +1,11 @@
 import { balance } from "@shared/balance";
-import { RUNES, runeFits } from "@shared/magic";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { RUNES } from "@shared/magic";
 import type { OwnedTool } from "@shared/tools";
+import { eventText } from "../src/components/BattleScreen";
+import { glowOf } from "../src/enchanted";
+import { runeOn } from "../src/itemInfo";
 import type { StandView } from "@shared/types";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -232,7 +237,11 @@ describe("MAGICUI-1, MAGICUI-2, MAGICUI-3: the Magic Table page", () => {
     expect(row).toBeDisabled();
     expect(row).toHaveTextContent("Efficiency 1");
     expect(row).toHaveTextContent("25% less energy a use");
-    expect(within(screen.getByRole("list", { name: "Enchanting" })).getAllByRole("button")).toHaveLength(9);
+    expect(within(screen.getByRole("list", { name: "Enchanting" })).getAllByRole("button")).toHaveLength(27);
+    expect(await enchanting("Fire 2")).toHaveTextContent("Sword: +2 damage, all of it fire. Armor: blocks 4 more fire damage");
+    expect(await enchanting("Fire 2")).toHaveTextContent("Needs a Fire 2 Rune");
+    expect(await enchanting("Wisdom 3")).toHaveTextContent("4 times the XP");
+    expect(await enchanting("Fortune 1")).toHaveTextContent("+5% on each find's own chance, or rare fish 1.25 times as likely");
     expect(await enchanting("Luck 2")).toHaveTextContent("+10% chance, or to hit with a Sword");
     expect(await enchanting("Luck 2")).toHaveTextContent("Needs a Luck 2 Rune");
     expect(await enchanting("Unbreaking 3")).toHaveTextContent("Lasts 4 times as long");
@@ -337,8 +346,23 @@ describe("MAGICUI-5: an enchanted tool glows, and has its own name and numbers",
     expect(posts).toEqual([expect.objectContaining({ itemId: "iron-axe", toolId: "b" })]);
   });
 
-  it("MAGIC-3: only Unbreaking can go on armor", async () => {
-    expect(RUNES.filter((r) => runeFits(r, "iron-armor"))).toEqual(["unbreaking-1", "unbreaking-2", "unbreaking-3"]);
+  it("says what each new kind does on that very tool, with a glow of its own", () => {
+    expect([
+      runeOn("wisdom-2", "iron-axe"), runeOn("wisdom-3", "iron-watering-can"), runeOn("wisdom-1", "iron-armor"),
+      runeOn("fortune-2", "iron-pickaxe"), runeOn("fortune-2", "fishing-pole"), runeOn("fire-1", "iron-sword"), runeOn("water-3", "iron-armor"),
+    ]).toEqual([
+      "30 XP a use instead of 10", "4 XP a crop watered instead of 1", "20 XP a hit taken instead of 10",
+      "+10% on each find's own chance", "Rare fish and better 1.5 times as likely", "Hits for 5 to 10 fire damage instead of 4 to 9", "Blocks 10 water damage a hit instead of 4",
+    ]);
+    const css = readFileSync(path.resolve(import.meta.dirname, "../src/index.css"), "utf8");
+    const kinds = [...new Set(RUNES.map((r) => glowOf(r)))];
+    expect(kinds).toHaveLength(9);
+    for (const glow of kinds) expect(css).toContain(`.${glow.split(" ")[1]} { --rune:`);
+  });
+
+  it("COMBAT-20, BATTLEUI-2: a Sword's element is said in a fight", () => {
+    expect(eventText({ type: "you_hit", amount: 7, element: "fire" }, "sasquatch", "Iron Sword")).toBe("You swung your Iron Sword at Sasquatch! It hit, dealing 7 fire damage.");
+    expect(eventText({ type: "you_hit", amount: 7, element: "fire", weak: true }, "sasquatch")).toContain("dealing 7 fire damage. Sasquatch is weak to fire!");
   });
 
   it("each kind of rune glows in its own color and says what it does on that tool", () => {

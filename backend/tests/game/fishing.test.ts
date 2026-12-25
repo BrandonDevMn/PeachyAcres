@@ -9,7 +9,8 @@ import {
   rollCast,
 } from "../../src/game/fishing";
 import { balance } from "../../src/shared/balance";
-import { FISH, FISH_BY_RARITY, FISH_SETS, FISH_SET_IDS, RARITIES, fishBiting, rarityOf, setOf } from "../../src/shared/fish";
+import { FISH, FISH_BY_RARITY, FISH_SETS, FISH_SET_IDS, RARITIES, fishBiting, rarityOf, setOf, rarityOdds } from "../../src/shared/fish";
+import { enchanted } from "../../src/shared/magic";
 import { POND, PONDS } from "../../src/shared/ponds";
 import { ITEMS } from "../../src/shared/items";
 import { bestTool } from "../../src/shared/tools";
@@ -43,14 +44,14 @@ describe("FISH-3: the rarities and their odds", () => {
   it("are the user's, and come to exactly 100", () => {
     const odds = balance.fishing.rarityOdds;
     expect(odds).toEqual({ common: 50.26, uncommon: 35, rare: 13, epic: 1.5, legendary: 0.2, mythic: 0.04 });
-    expect(RARITIES.reduce((n, r) => n + Math.round(odds[r] * 100), 0)).toBe(RARITY_SIDES);
+    expect(RARITIES.reduce((n, r) => n + Math.round(odds[r] * 1000), 0)).toBe(RARITY_SIDES);
   });
 
   it("every roll counted: each rarity gets exactly its share", () => {
     const seen = Object.fromEntries(RARITIES.map((r) => [r, 0])) as Record<string, number>;
     for (let roll = 1; roll <= RARITY_SIDES; roll++) seen[rarityAt(roll)]!++;
-    expect(seen).toEqual({ common: 5026, uncommon: 3500, rare: 1300, epic: 150, legendary: 20, mythic: 4 });
-    expect([rarityAt(5026), rarityAt(5027), rarityAt(9996), rarityAt(9997)]).toEqual(["common", "uncommon", "legendary", "mythic"]);
+    expect(seen).toEqual({ common: 50260, uncommon: 35000, rare: 13000, epic: 1500, legendary: 200, mythic: 40 });
+    expect([rarityAt(50260), rarityAt(50261), rarityAt(99960), rarityAt(99961)]).toEqual(["common", "uncommon", "legendary", "mythic"]);
   });
 });
 
@@ -61,7 +62,7 @@ describe("FISH-2, FISH-4: a cast's rolls", () => {
   };
 
   it("bites or not, then the rarity, then the fish; a miss rolls only once", () => {
-    const hit = rolls(46, 8000, 2);
+    const hit = rolls(46, 80000, 2);
     expect(rollCast(hit, { month: 12, season: "sprong", level: 1, pole: WOODEN })).toEqual({ d100: 46, caught: { fish: "buttermilk-catfish", rarity: "uncommon" } });
     expect(hit.sides).toEqual([100, RARITY_SIDES, 10]); // 5 of Core's and 5 of Spring's
     const miss = rolls(45);
@@ -69,10 +70,23 @@ describe("FISH-2, FISH-4: a cast's rolls", () => {
     expect(miss.sides).toEqual([100]);
   });
 
-  it("level, pole and blessing make a bite likelier, and never change the rarity", () => {
+  it("a Fortune rune makes Rare and better likelier, out of Common; it adds up to 100", () => {
+    expect([1.25, 1.5, 2].map((t) => rarityOdds(t))).toEqual([
+      { common: 46.575, uncommon: 35, rare: 16.25, epic: 1.875, legendary: 0.25, mythic: 0.05 },
+      { common: 42.89, uncommon: 35, rare: 19.5, epic: 2.25, legendary: 0.3, mythic: 0.06 },
+      { common: 35.52, uncommon: 35, rare: 26, epic: 3, legendary: 0.4, mythic: 0.08 },
+    ]);
+    const seen = Object.fromEntries(RARITIES.map((r) => [r, 0])) as Record<string, number>;
+    for (let roll = 1; roll <= RARITY_SIDES; roll++) seen[rarityAt(roll, 1.25)]!++;
+    expect(seen).toEqual({ common: 46575, uncommon: 35000, rare: 16250, epic: 1875, legendary: 250, mythic: 50 });
+    const cast = (rune: "fortune-3" | null) => rollCast(rolls(100, 99930, 1), { month: 12, season: "sprong", level: 1, pole: enchanted("fishing-pole", rune)! }).caught!.rarity;
+    expect([cast(null), cast("fortune-3")]).toEqual(["legendary", "mythic"]);
+  });
+
+  it("level, tier and blessing make a bite likelier, and never change the rarity", () => {
     const best = { month: 3, season: "sprong", level: 40, pole: bestTool("fishing-pole", ["necronium-fishing-pole"])! } as const;
     expect(rollCast(rolls(2, 1, 1), best).caught).not.toBeNull();
-    for (const roll of [1, 5026, 5027, 8526, 8527, 9826, 9827, 9976, 9977, 9996, 9997, 10000])
+    for (const roll of [1, 50260, 50261, 85260, 85261, 98260, 98261, 99760, 99761, 99960, 99961, 100000])
       expect(rollCast(rolls(100, roll, 1), best).caught!.rarity).toBe(rollCast(rolls(100, roll, 1), { month: 12, season: "sprong", level: 1, pole: WOODEN }).caught!.rarity);
   });
 });

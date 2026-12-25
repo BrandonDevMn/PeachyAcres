@@ -26,9 +26,9 @@ async function player({ items = {} as Record<string, number>, energy = 1000, day
 }
 
 const setXp = (farmId: string, skill: string, xp: number) =>
-  env.DB.prepare("insert into skills (farm_id, skill, xp) values (?, ?, ?) on conflict (farm_id, skill) do update set xp = excluded.xp").bind(farmId, skill, xp).run();
+  env.DB.prepare("insert into skills (farm_id, skill, gained) values (?, ?, ?) on conflict (farm_id, skill) do update set gained = excluded.gained").bind(farmId, skill, xp).run();
 const xpOf = async (farmId: string, skill: string) =>
-  (await env.DB.prepare("select xp from skills where farm_id = ? and skill = ?").bind(farmId, skill).first<{ xp: number }>())?.xp ?? 0;
+  (await env.DB.prepare("select gained as xp from skills where farm_id = ? and skill = ?").bind(farmId, skill).first<{ xp: number }>())?.xp ?? 0;
 const skillsOf = async (app: ReturnType<typeof createApp>, cookie: string) => (await json(await call(app, "GET", "/api/v1/me/skills", cookie))).skills as Skill[];
 
 const SWING = ["/api/v1/me/mining/swings", { tunnelId: "sproutstone-tunnel" }] as const;
@@ -41,24 +41,24 @@ describe("SKILL-1: every player starts at level 1", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect((await json(res)).skills).toEqual(
-      ["fishing", "mining", "foraging", "farming", "ranching", "combat"].map((skill) => ({ skill, level: 1, xp: 0, xpToNext: 10, chance: 55 })),
+      ["fishing", "mining", "foraging", "farming", "ranching", "combat"].map((skill) => ({ skill, level: 1, xp: 0, xpToNext: 100, chance: 55 })),
     );
     expect((await call(app, "GET", "/api/v1/me/skills")).status).toBe(401);
   });
 });
 
 describe("SKILL-2, SKILL-3: XP per try, and levels", () => {
-  it("a miss still gives 1 XP; the 10th levels up; level 2 finds on a d100 of 45", async () => {
+  it("a miss still gives 10 XP; the 10th levels up; level 2 finds on a d100 of 45", async () => {
     const app = createApp(() => NOW, picks(44, 44, 0)); // a 45, a 45, then the d10
     const { cookie, farmId } = await player({ items: { pickaxe: 1 } });
-    await setXp(farmId, "mining", 9);
+    await setXp(farmId, "mining", 90);
     const first = await json(await call(app, "POST", SWING[0], cookie, SWING[1]));
     expect(first.find).toBeNull(); // 45 misses with a Wooden pickaxe at level 1
-    expect(first.skill).toEqual({ skill: "mining", level: 2, xp: 0, xpToNext: 20, chance: 56, leveledUp: true });
+    expect(first.skill).toEqual({ skill: "mining", level: 2, xp: 0, xpToNext: 200, chance: 56, leveledUp: true });
     const second = await json(await call(app, "POST", SWING[0], cookie, SWING[1]));
     expect(second.find).toEqual({ itemId: "stone", quantity: 1 }); // 45 finds at level 2
-    expect(second.skill).toMatchObject({ level: 2, xp: 1, leveledUp: false });
-    expect((await skillsOf(app, cookie)).find((s) => s.skill === "mining")).toEqual({ skill: "mining", level: 2, xp: 1, xpToNext: 20, chance: 56 });
+    expect(second.skill).toMatchObject({ level: 2, xp: 10, leveledUp: false });
+    expect((await skillsOf(app, cookie)).find((s) => s.skill === "mining")).toEqual({ skill: "mining", level: 2, xp: 10, xpToNext: 200, chance: 56 });
   });
 
   it("a refused try gives nothing", async () => {
@@ -73,9 +73,9 @@ describe("SKILL-2, SKILL-3: XP per try, and levels", () => {
   it("fishing and foraging count too", async () => {
     const app = createApp(() => NOW, picks(0));
     const { cookie, farmId } = await player({ items: { "fishing-pole": 1, axe: 1 } });
-    expect((await json(await call(app, "POST", "/api/v1/me/fishing/casts", cookie, { spotId: "puddlewick-pond" }))).skill).toMatchObject({ skill: "fishing", xp: 1 });
-    expect((await json(await call(app, "POST", "/api/v1/me/foraging/forages", cookie, { woodlandId: "blossomwood-grove" }))).skill).toMatchObject({ skill: "foraging", xp: 1 });
-    expect([await xpOf(farmId, "fishing"), await xpOf(farmId, "foraging")]).toEqual([1, 1]);
+    expect((await json(await call(app, "POST", "/api/v1/me/fishing/casts", cookie, { spotId: "puddlewick-pond" }))).skill).toMatchObject({ skill: "fishing", xp: 10 });
+    expect((await json(await call(app, "POST", "/api/v1/me/foraging/forages", cookie, { woodlandId: "blossomwood-grove" }))).skill).toMatchObject({ skill: "foraging", xp: 10 });
+    expect([await xpOf(farmId, "fishing"), await xpOf(farmId, "foraging")]).toEqual([10, 10]);
   });
 
   it("two swings at once each count once", async () => {
@@ -83,7 +83,7 @@ describe("SKILL-2, SKILL-3: XP per try, and levels", () => {
     const { cookie, farmId } = await player({ items: { pickaxe: 1 }, energy: 110 });
     const results = await Promise.all([call(app, "POST", SWING[0], cookie, SWING[1]), call(app, "POST", SWING[0], cookie, SWING[1])]);
     expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
-    expect(await xpOf(farmId, "mining")).toBe(1);
+    expect(await xpOf(farmId, "mining")).toBe(10);
   });
 });
 
@@ -101,7 +101,7 @@ describe("SKILL-2, SKILL-4: Farming XP from watering; the abundant harvest", () 
     const { cookie, farmId } = await farmer(app);
     const body = await json(await call(app, "POST", "/api/v1/me/field/waterings", cookie, {}));
     expect(body.watered).toBe(3);
-    expect(body.skill).toEqual({ skill: "farming", level: 1, xp: 3, xpToNext: 10, chance: 55, leveledUp: false });
+    expect(body.skill).toEqual({ skill: "farming", level: 1, xp: 3, xpToNext: 100, chance: 55, leveledUp: false });
     expect(await xpOf(farmId, "farming")).toBe(3);
   });
 
@@ -124,7 +124,7 @@ describe("SKILL-2, SKILL-4: Farming XP from watering; the abundant harvest", () 
   it("Farming level 2 makes 45 abundant", async () => {
     const app = createApp(() => NOW, picks(44, 2));
     const { cookie, farmId } = await player({ items: { "watering-can": 1 }, day: 10 });
-    await setXp(farmId, "farming", 10);
+    await setXp(farmId, "farming", 100);
     await env.DB.prepare("insert into field_slots (farm_id, slot, crop, planted_day, watered_days, last_watered_day) values (?, 1, 'strawberry', 0, 10, 9)").bind(farmId).run();
     expect((await json(await call(app, "POST", "/api/v1/me/field/harvests", cookie, { slot: 1 }))).harvested.quantity).toBe(2);
   });
@@ -135,16 +135,16 @@ describe("SKILL-2: Ranching XP per animal", () => {
     await env.DB.prepare("insert into cows (id, farm_id, barn, stall, name, fed_day, created_at) values (?, ?, 1, ?, 'Bessie', 3, 0)").bind(crypto.randomUUID(), farmId, stall).run();
   }
 
-  it("Milk all on two cows gives 2 XP; Ranching level 2 milks on 40", async () => {
+  it("Milk all on two cows gives 20 XP; Ranching level 2 milks on 40", async () => {
     const app = createApp(() => NOW, picks(39));
     const { cookie, farmId } = await player({ items: { "milk-pail": 1 }, barns: 1 });
     await cow(farmId, 1);
     await cow(farmId, 2);
-    await setXp(farmId, "ranching", 10);
+    await setXp(farmId, "ranching", 100);
     const body = await json(await call(app, "POST", "/api/v1/me/cows/milkings", cookie, { barn: 1 }));
     expect(body.milked.map((m: { milk: boolean }) => m.milk)).toEqual([true, true]);
-    expect(body.skill).toMatchObject({ skill: "ranching", level: 2, xp: 2 });
-    expect(await xpOf(farmId, "ranching")).toBe(12);
+    expect(body.skill).toMatchObject({ skill: "ranching", level: 2, xp: 20 });
+    expect(await xpOf(farmId, "ranching")).toBe(120);
   });
 
   it("chickens count for Ranching too", async () => {
@@ -154,20 +154,20 @@ describe("SKILL-2: Ranching XP per animal", () => {
     await env.DB.prepare("insert into chickens (id, farm_id, coop, nest, name, fed_day, created_at) values (?, ?, 1, 1, 'Peep', 3, 0)").bind(crypto.randomUUID(), farmId).run();
     const body = await json(await call(app, "POST", "/api/v1/me/chickens/gatherings", cookie, { coop: 1 }));
     expect(body.gathered).toHaveLength(1);
-    expect(body.skill).toMatchObject({ skill: "ranching", xp: 1 });
+    expect(body.skill).toMatchObject({ skill: "ranching", xp: 10 });
   });
 });
 
 describe("SKILL-2: Combat XP per Attack and Run", () => {
-  it("each Attack gives 1 Combat XP, once however often it's sent; Run gives none", async () => {
+  it("each Attack gives 10 Combat XP, once however often it's sent; Run gives none", async () => {
     const app = createApp(() => NOW, picks(0), undefined, picks(0));
     const { cookie, farmId } = await player({ items: { pickaxe: 1, sword: 1 } });
     const battle = await putInBattle(farmId);
     const turn = async (n: number, requestId: string, action: string) => json(await call(app, "POST", "/api/v1/me/battle/turns", cookie, { battleId: battle.id, turn: n, requestId, action }));
-    expect((await turn(0, "a", "attack")).skill).toMatchObject({ skill: "combat", xp: 1 });
+    expect((await turn(0, "a", "attack")).skill).toMatchObject({ skill: "combat", xp: 10 });
     await turn(0, "a", "attack");
     expect((await turn(1, "b", "run")).battle.status).toBe("fled");
-    expect(await xpOf(farmId, "combat")).toBe(1);
+    expect(await xpOf(farmId, "combat")).toBe(10);
   });
 });
 

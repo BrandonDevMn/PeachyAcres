@@ -12,10 +12,13 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
 - **SKILL-1** Six skills: Fishing, Mining, Foraging, Farming, Ranching (cows and chickens) and
   Combat. Everyone starts each at level 1 with 0 XP.
 - **SKILL-2** Every try the server accepts earns `balance.skills.xpPerTry` XP, whether or not it
-  works: each cast, swing and forage; each crop watered (Water all counts each crop; planting and
-  harvesting earn none); each animal milked or collected from; and each Attack. A refused
-  try earns nothing. The XP is added in the same
-  write as the action, so two taps at once count once each.
+  works: each cast, swing and forage; each animal milked or collected from; each dog sent; each Attack; and each hit taken in armor, for
+  Combat, though not a miss. Each crop watered earns `balance.skills.xpPerWatering` (Water all counts each crop; planting and
+  harvesting earn none). A Wisdom rune multiplies all of it (MAGIC-4). A refused
+  try earns nothing. The XP is added in the same write as the action, so two taps at once count once each.
+  *Why watering earns less:* it takes a tenth of the energy (SKILL-16), and Farming went up ten times as fast (the user, 2026-12-25).
+- **SKILL-19** XP from before XP grew counts ten times, Farming's too, so everyone keeps every level (the user's choice, 2026-12-25).
+  *How it's stored:* `skills.xp` is what they had, `gained` everything since, and the total is `xp` × 10 + `gained`.
 - **SKILL-3** Going from level L to L + 1 takes L × `balance.skills.xpPerLevel` XP. There is no top
   level.
 - **SKILL-4** A skill's success chance is `balance.skills.baseChance` + its level, in percent, never
@@ -38,7 +41,7 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
   Pickaxe or Axe (GATHER-8), an Attack (COMBAT-12), an animal milked or gathered from (ANIMAL-8) and a dog sent (DOG-4). A Watering
   can has its own, `balance.skills.waterEnergy`, a tenth of the others (FARM-11). Armor costs none.
   *Why:* the user wants every tool alike, with neighboring tiers sharing a cost, but watering every crop took a whole day's energy (2026-12-24).
-- **SKILL-17** An enchanted tool (MAGIC-3) has its rune's numbers in every rule that uses them: energy, chance, chance to hit, and wear (MAGIC-4).
+- **SKILL-17** An enchanted tool (MAGIC-3) has its rune's numbers in every rule that uses them: energy, chance, chance to hit, wear, XP and damage (MAGIC-4, MAGIC-10).
 - **SKILL-18** With Unbreaking a use takes less than 1 from the tool (MAGIC-4). Players only ever see whole uses left, counted at what a use takes on
   that tool and rounded up. The last use may take less than the others.
   *How it's stored:* `uses_left` is in a plain tool's uses and can be 249.25: quarters are exact in SQLite.
@@ -63,8 +66,8 @@ Skill levels don't change what a find is, Attack damage, energy costs or prices.
 ## Where it shows
 
 - **SKILL-7** Profile has a Skills section: a row per skill with its icon, "Mining · Level 3",
-  and an XP bar ("12/30 XP"). No percentages: the chance is on each action screen (ACT-2).
-- **SKILL-8** Action screens show a small line above the button: "Mining Lv 3", with "12/30 XP" at its other
+  and an XP bar ("120/300 XP"). No percentages: the chance is on each action screen (ACT-2).
+- **SKILL-8** Action screens show a small line above the button: "Mining Lv 3", with "120/300 XP" at its other
   end and a bar of the way to the next level. The chance is in the button (ACT-2).
 - **SKILL-9** Any action answer carrying a skill updates the page's skills; a level-up shows a toast,
   "Mining level 2!", (a character level-up's toast wins, PLAYER-15).

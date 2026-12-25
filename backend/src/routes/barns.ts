@@ -15,7 +15,7 @@ import { NAME_PROBLEM_TEXT, cleanName, nameProblem } from "../shared/names";
 import { statColumns } from "./energy-action";
 import { breakIfSpent, hasUses, needTool, toolsAfter, wear } from "./tools";
 import { progressAfter, totalXp, xpStatement } from "./skills";
-import { levelOf } from "../game/skills";
+import { levelOf, xpOf } from "../game/skills";
 
 // Farm buildings and their animals: barns and cows (specs 045 and 048), coops and chickens (spec
 // 050), one pattern described twice by KINDS below. Walter builds the buildings, Daisy sells the
@@ -386,7 +386,7 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
     targets = targets.slice(0, Math.min(pail.usesLeft, Math.floor(farm.character.energy! / pail.energyPerGo))); // SKILL-14
 
     const mark = randomToken();
-    // docs/design/skills.md: Ranching raises the chance; 1 XP per animal this request collects from.
+    // docs/design/skills.md: Ranching raises the chance; XP for each animal this request collects from.
     const before = await totalXp(c, farmId, "ranching");
     const rolls = targets.map((row) => ({ row, ...milkRoll(randomInt, row.fed_day === farm.today, levelOf(before), ranchingBonus(realMonthOf(now())) + pail.bonus) }));
     // Per animal: mark it done if it wasn't and the energy is there; then the energy and any
@@ -400,7 +400,7 @@ export function animalRoutes(k: Kind, collectPath: "milkings" | "gatherings", no
         ).bind(farmId, row.id, mark, farm.today, pail.energyPerGo),
         wear(c, farmId, pail, 1, mine, row.id, mark),
         c.env.DB.prepare(`update characters set energy = energy - ?4 where farm_id = ?1 and ${mine}`).bind(farmId, row.id, mark, pail.energyPerGo),
-        xpStatement(c, farmId, "ranching", `exists (select 1 from ${k.animals} where id = ?3 and farm_id = ?1 and ${k.doneMark} = ?4)`, row.id, mark),
+        xpStatement(c, farmId, "ranching", xpOf(pail), `exists (select 1 from ${k.animals} where id = ?3 and farm_id = ?1 and ${k.doneMark} = ?4)`, row.id, mark),
         ...(milk
           ? [
               c.env.DB.prepare(

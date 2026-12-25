@@ -43,7 +43,7 @@ export function eventText(event: BattleEvent, id: Enemy, sword = "Sword"): strin
         const spell = spellInfo(event.spell)!;
         return `You cast ${spell.name} at ${enemy}! It hit, dealing ${event.amount} ${spell.type} damage.${event.weak ? ` ${enemy} is weak to ${spell.type}!` : ""}`;
       }
-      return `You swung your ${sword} at ${enemy}! It hit, dealing ${event.amount} damage.`;
+      return `You swung your ${sword} at ${enemy}! It hit, dealing ${event.amount} ${event.element ? `${event.element} ` : ""}damage.${event.element && event.weak ? ` ${enemy} is weak to ${event.element}!` : ""}`;
     case "you_miss":
       return `${event.spell ? `You cast ${spellInfo(event.spell)!.name}` : `You swung your ${sword}`} at ${enemy}! It missed.`;
     case "enemy_hit":

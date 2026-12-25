@@ -55,7 +55,7 @@ describe("GATHER-3, GATHER-6: a cast takes its energy and adds a trout on a catc
       rarity: "common", // FISH-3
       first: true, // FISH-10
       stats: { energy: { current: 940, max: 1000 }, health: { current: 10, max: 10 } },
-      skill: { skill: "fishing", level: 1, xp: 1, xpToNext: 10, chance: 55, leveledUp: false }, // docs/design/skills.md
+      skill: { skill: "fishing", level: 1, xp: 10, xpToNext: 100, chance: 55, leveledUp: false }, // docs/design/skills.md
       characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md
       tools: [{ itemId: "fishing-pole", id: expect.any(String), usesLeft: 99, count: 1, inUse: true }], // docs/design/skills.md
     });
@@ -71,7 +71,7 @@ describe("GATHER-3, GATHER-6: a cast takes its energy and adds a trout on a catc
       catch: null,
       finds: [],
       stats: { energy: { current: 940, max: 1000 }, health: { current: 10, max: 10 } },
-      skill: { skill: "fishing", level: 1, xp: 1, xpToNext: 10, chance: 55, leveledUp: false }, // docs/design/skills.md
+      skill: { skill: "fishing", level: 1, xp: 10, xpToNext: 100, chance: 55, leveledUp: false }, // docs/design/skills.md
       characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md
       tools: [{ itemId: "fishing-pole", id: expect.any(String), usesLeft: 99, count: 1, inUse: true }], // a miss wears it too
     });
@@ -196,8 +196,8 @@ describe("FISH-1: no stages", () => {
 describe("FISH-2, FISH-3, FISH-5: what a catch is", () => {
   it.each([
     [1, 2, "puddle-perch", "common"],
-    [7127, 1, "clover-carp", "uncommon"],
-    [10000, 2, "blossomtide-leviathan", "mythic"],
+    [71270, 1, "clover-carp", "uncommon"],
+    [100000, 2, "blossomtide-leviathan", "mythic"],
   ])("a rarity roll of %s and a fish roll of %s: 1 %s, %s", async (rarityRoll, fishRoll, fish, rarity) => {
     const app = rolling(100, rarityRoll, fishRoll);
     const { cookie } = await angler(app);
@@ -207,7 +207,7 @@ describe("FISH-2, FISH-3, FISH-5: what a catch is", () => {
 
 describe("FISH-9: the season is the player's own", () => {
   it.each([[29, "blossomtide-leviathan"], [30, "sunfire-phoenixfish"], [60, "everember-wyrmfish"], [119, "aurora-ray"], [120, "blossomtide-leviathan"]])("day %s: %s", async (day, fish) => {
-    const app = rolling(100, 10000, 2);
+    const app = rolling(100, 100000, 2);
     const { cookie, farmId } = await angler(app);
     await env.DB.prepare("update characters set day_count = ? where farm_id = ?").bind(day, farmId).run();
     expect(await (await call(app, "POST", CASTS, cookie, CAST)).json()).toMatchObject({ catch: { itemId: fish, quantity: 1 }, rarity: "mythic" });
@@ -218,7 +218,7 @@ describe("FISH-8: catches are counted", () => {
   const counts = async (farmId: string) => (await env.DB.prepare("select item_id, caught from fish_catches where farm_id = ? order by item_id").bind(farmId).all<{ item_id: string; caught: number }>()).results;
 
   it("by fish, not on a miss, and selling them changes nothing", async () => {
-    const app = rolling(100, 1, 1, 100, 1, 1, 100, 10000, 1, 1);
+    const app = rolling(100, 1, 1, 100, 1, 1, 100, 100000, 1, 1);
     const { cookie, farmId } = await angler(app);
     for (let i = 0; i < 4; i++) await call(app, "POST", CASTS, cookie, CAST);
     const all = [{ item_id: "starfall-dragonfish", caught: 1 }, { item_id: "trout", caught: 2 }];

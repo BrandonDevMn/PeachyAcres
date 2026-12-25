@@ -4,6 +4,7 @@ import type { FishId } from "../shared/fish";
 import type { InventoryItem } from "../shared/items";
 import type { StageSkill } from "../shared/types";
 import { catchStatement } from "./stages";
+import { xpOf } from "../game/skills";
 import { xpStatement } from "./skills";
 import { type HeldTool, breakIfSpent, wearFirst, worn } from "./tools";
 
@@ -17,7 +18,7 @@ export async function spendEnergyAndAdd(
   farmId: string,
   held: HeldTool,
   items: InventoryItem[],
-  /** docs/design/skills.md: the skill this try earns 1 XP in, with the same condition. */
+  /** docs/design/skills.md: the skill this try earns XP in, with the same condition. */
   skill: StageSkill,
   /** STAGE-8, STAGE-10: false on a stage already cleared or behind a boss, and for fishing (FISH-1): the find is no catch. Else the most catches there can be. */
   counts: false | { most: number | null },
@@ -28,7 +29,7 @@ export async function spendEnergyAndAdd(
   const mark = randomToken();
   const statements = [
     wearFirst(c, farmId, held, mark, "exists (select 1 from characters where farm_id = ?1 and energy >= ?3)", cost),
-    xpStatement(c, farmId, skill, worn(held, "?3"), mark),
+    xpStatement(c, farmId, skill, xpOf(held), worn(held, "?3"), mark),
   ];
   const catchAt = items.length > 0 && counts ? statements.length : null;
   if (counts && catchAt !== null) statements.push(catchStatement(c, farmId, skill, counts.most, worn(held, "?3"), mark)); // STAGE-2: read back below

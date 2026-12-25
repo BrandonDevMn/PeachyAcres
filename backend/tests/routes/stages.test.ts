@@ -157,7 +157,7 @@ describe("STAGE-7, STAGE-8: gathering at a stage already reached", () => {
     const old = await at(lucky, cookie, what, { world: 1, stage: 1 });
     expect(old.status).toBe(200);
     expect(old.body.find).not.toBeNull();
-    expect(old.body.skill.xp).toBe(1);
+    expect(old.body.skill.xp).toBe(10);
     expect(old.body.stage).toBeUndefined();
     const spent = await row(farmId);
     expect(spent!.energy).toBeLessThan(10000);

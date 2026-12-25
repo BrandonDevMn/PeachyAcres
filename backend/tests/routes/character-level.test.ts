@@ -27,7 +27,7 @@ async function player(energy = 1000) {
 }
 
 const setXp = (farmId: string, skill: string, xp: number) =>
-  env.DB.prepare("insert into skills (farm_id, skill, xp) values (?, ?, ?) on conflict (farm_id, skill) do update set xp = excluded.xp").bind(farmId, skill, xp).run();
+  env.DB.prepare("insert into skills (farm_id, skill, gained) values (?, ?, ?) on conflict (farm_id, skill) do update set gained = excluded.gained").bind(farmId, skill, xp).run();
 const row = (farmId: string) =>
   env.DB.prepare("select level, energy, energy_max as energyMax, health, health_max as healthMax from characters where farm_id = ?").bind(farmId).first();
 

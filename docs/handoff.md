@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-24 (after change 181). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-25 (after change 184). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -245,6 +245,9 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 
 ## Waiting on the user
 
+- **From change 184**: 27 runes (Wisdom, Fortune and four elements are new), Combat XP for a hit taken in armor, and XP ten times bigger with watering
+  at a tenth. Screenshots of the Bag with the new glows (is Earth's sandy tan strong enough?), of a skill's XP bar, and of a fight with an element
+  Sword. Next: monsters' elements and weaknesses, what the seasons do with them, and where runes come from. Also 18 new library lines (LIB-15).
 - **From change 183**: runes in three kinds and tiers. Screenshots of the Magic Table with its nine rows, and of a tool with Luck (green) and one with
   Unbreaking (gold). Next: where runes come from ("nowhere yet"). Also the 8 new library lines (LIB-15).
 - **From change 182**: a screenshot of the Bag with an enchanted Iron Axe and a plain one: two squares, the enchanted one glowing blue, its card "Iron Axe, Efficiency 1" with 37 energy (MAGICUI-5).

@@ -72,7 +72,10 @@ Both sides work the same way, with a weapon or a move, so a player could one day
 - **COMBAT-19** A spell scroll (MAGIC-2) is cast with Item and takes the turn. A Firebolt hits and hurts exactly as a Wooden Sword does (COMBAT-13,
   COMBAT-14, `shared/magic.ts`), and its damage is fire. It takes that Sword's energy (COMBAT-12) and earns an Attack's XP, but needs no Sword and
   wears none. The scroll is used up, hit or miss.
-- **COMBAT-20** A monster weak to a type of damage (`balance.combat.weakTo`) takes `weakTimes` as much of it. None is, for now.
+- **COMBAT-20** A monster weak to an element, a spell's or a Sword's (MAGIC-10), takes `weakTimes` as much of that damage
+  (`balance.combat.weakTo`). None is, for now.
+- **COMBAT-21** A monster's attacks can have an element (`balance.combat.attacksWith`), which armor with that element blocks more of
+  (MAGIC-10). None has one, for now.
 
 ## Ending
 

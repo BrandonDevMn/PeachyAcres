@@ -167,6 +167,7 @@ describe("ITEM-1: items", () => {
       { id: "unbreaking-1", name: "Unbreaking 1 Rune" },
       { id: "unbreaking-2", name: "Unbreaking 2 Rune" },
       { id: "unbreaking-3", name: "Unbreaking 3 Rune" },
+      ...["Wisdom", "Fortune", "Earth", "Fire", "Wind", "Water"].flatMap((kind) => [1, 2, 3].map((t) => ({ id: `${kind.toLowerCase()}-${t}`, name: `${kind} ${t} Rune` }))),
     ]);
   });
 

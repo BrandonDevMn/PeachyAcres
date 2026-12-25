@@ -19,7 +19,7 @@ const dice = (...values: number[]) => {
 describe("SKILL-1, SKILL-4: six skills, level 1, 0 XP, 55%", () => {
   it("lists them and starts them at level 1", () => {
     expect(SKILL_IDS).toEqual(["fishing", "mining", "foraging", "farming", "ranching", "combat"]);
-    expect(skillView("mining", 0)).toEqual({ skill: "mining", level: 1, xp: 0, xpToNext: 10, chance: 55 });
+    expect(skillView("mining", 0)).toEqual({ skill: "mining", level: 1, xp: 0, xpToNext: 100, chance: 55 });
     expect(BASE_CHANCE).toBe(54);
     expect(isSkillId("ranching")).toBe(true);
     expect(isSkillId("cooking")).toBe(false);
@@ -27,9 +27,9 @@ describe("SKILL-1, SKILL-4: six skills, level 1, 0 XP, 55%", () => {
 });
 
 describe("SKILL-3, SKILL-4: levels and chance", () => {
-  it("level L to L + 1 takes L × 10 XP", () => {
-    expect([1, 2, 3, 10].map(xpForLevel)).toEqual([0, 10, 30, 450]);
-    expect([0, 9, 10, 29, 30, 449, 450].map(levelOf)).toEqual([1, 1, 2, 2, 3, 9, 10]);
+  it("level L to L + 1 takes L × 100 XP", () => {
+    expect([1, 2, 3, 10].map(xpForLevel)).toEqual([0, 100, 300, 4500]);
+    expect([0, 99, 100, 299, 300, 4499, 4500].map(levelOf)).toEqual([1, 1, 2, 2, 3, 9, 10]);
     expect(levelOf(-5)).toBe(1);
   });
 
@@ -46,9 +46,9 @@ describe("SKILL-3, SKILL-4: levels and chance", () => {
   });
 
   it("shows XP into the level, and says when an action levels up", () => {
-    expect(skillView("fishing", 12)).toEqual({ skill: "fishing", level: 2, xp: 2, xpToNext: 20, chance: 56 });
-    expect(skillGain("fishing", 9, 10)).toEqual({ skill: "fishing", level: 2, xp: 0, xpToNext: 20, chance: 56, leveledUp: true });
-    expect(skillGain("fishing", 10, 11).leveledUp).toBe(false);
+    expect(skillView("fishing", 120)).toEqual({ skill: "fishing", level: 2, xp: 20, xpToNext: 200, chance: 56 });
+    expect(skillGain("fishing", 90, 100)).toEqual({ skill: "fishing", level: 2, xp: 0, xpToNext: 200, chance: 56, leveledUp: true });
+    expect(skillGain("fishing", 100, 110).leveledUp).toBe(false);
   });
 });
 

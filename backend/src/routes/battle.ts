@@ -8,6 +8,7 @@ import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
 import type { RandomInt } from "../game/character";
 import { ENEMIES, type Fighter, resolveTurn } from "../game/battle";
+import { xpOf } from "../game/skills";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import type { Battle, BattleEvent, BattleResponse, BattleTurnResponse, EnemyId, BattleStatus } from "../shared/types";
@@ -72,7 +73,7 @@ export async function battleCheck(c: Context<AuthEnv>, farmId: string) {
 export async function fighterOf(c: Context<AuthEnv>, farmId: string, sword: HeldTool | null): Promise<{ you: Fighter; armor: HeldTool | null }> {
   const [skill, worn] = [await levelNow(c, farmId, "combat"), await toolInUse(c, farmId, "armor")];
   const armor = worn === "none_picked" ? null : worn;
-  return { you: { skill, sword, armor: armor?.armor ?? 0 }, armor };
+  return { you: { skill, sword, armor: armor?.armor ?? 0, guard: armor?.element ? { element: armor.element, block: armor.elementBlock } : null }, armor };
 }
 
 const ACTIONS = ["attack", "item", "run"] as const;
@@ -148,6 +149,7 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
     const { you, armor } = await fighterOf(c, farmId, sword);
     const result = resolveTurn({ enemy: row.enemy, enemyHp: row.enemy_hp, health: food ? stats.health.current : character.health!, level: row.level ?? 1 }, gain ? { ate: itemId, gain } : spell ? { cast: spell } : (action as "attack" | "run"), battleInt, you);
     const hurt = armor && result.events.some((e) => e.type === "enemy_hit") ? armor : null; // COMBAT-16
+    const xp = (sword || spell ? xpOf(sword) : 0) + (hurt ? xpOf(hurt) : 0);
     const battle: Battle = { ...toBattle(row), enemyHp: result.enemyHp, turn: row.turn + 1, status: result.status };
     // DELVE-2: a win at the deepest level opens the next. Reached levels only grow, so the read can't be ahead of the write.
     const won = result.status === "won" && row.level !== null;
@@ -181,8 +183,8 @@ export function battleRoutes(now: () => number, battleInt: RandomInt) {
         `update characters set health = ?, energy = case when ? then ${balance.combat.lostEnergy} else max(0, energy + ?) end where farm_id = ? and ${mine}`,
       ).bind(result.health, result.status === "lost" ? 1 : 0, (gain?.energy ?? 0) - cost, farmId, row.id, requestId),
       ...(using ? take(c, farmId, requestId, itemId, 1, "exists (select 1 from battles where farm_id = ?1 and last_request_id = ?2)") : []),
-      // docs/design/skills.md: 1 Combat XP for each Attack or spell, only for the turn this request made.
-      ...(sword || spell ? [xpStatement(c, farmId, "combat", "exists (select 1 from battles where id = ?3 and last_request_id = ?4)", row.id, requestId)] : []),
+      // SKILL-2: Combat XP for the Attack or spell, and for a hit taken in armor, only for the turn this request made.
+      ...(xp ? [xpStatement(c, farmId, "combat", xp, "exists (select 1 from battles where id = ?3 and last_request_id = ?4)", row.id, requestId)] : []),
     ];
     if (drop) {
       statements.push(

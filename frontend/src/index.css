@@ -249,6 +249,12 @@ a:active {
 .glow-efficiency { --rune: #38bdf8; }
 .glow-luck { --rune: #4ade1a; }
 .glow-unbreaking { --rune: #ffb800; }
+.glow-wisdom { --rune: #a855f7; }
+.glow-fortune { --rune: #ff2e9a; }
+.glow-earth { --rune: #b98a4a; }
+.glow-fire { --rune: #ff5a00; }
+.glow-wind { --rune: #ffffff; }
+.glow-water { --rune: #1d4ed8; }
 
 /* FISHUI-2, FISHUI-3: a catch's card: it pops up, glows in its rarity's color (--rarity, --glow), and turns over. */
 @keyframes catch-pop {

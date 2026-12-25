@@ -13,9 +13,10 @@ a Mythic. What a cast needs and costs is [gathering.md](gathering.md)'s (GATHER-
   Every fish of that rarity in the pond is as likely as the others, Core's and the season's together.
 - **FISH-3** Six rarities: Common, Uncommon, Rare, Epic, Legendary, Mythic. Their odds are `balance.fishing.rarityOdds`,
   out of the catches, not the casts. The answer to a cast says the `rarity`.
-- **FISH-4** The odds are the same for everyone, always. Level, pole and blessing change only whether something
+- **FISH-4** The odds are the same for everyone, always, but for a Fortune rune on the pole (MAGIC-4): Rare, Epic, Legendary and Mythic are
+  each `rareTimes` as likely, and Common makes up the difference (`rarityOdds`). Level, tier and blessing change only whether something
   bites, and nothing guarantees a rarity after bad luck.
-  *Why:* rare fish will always be rare (the user's choice, 2026-12-24).
+  *Why:* rare fish will always be rare (the user's choice, 2026-12-24); Fortune is the one exception (2026-12-25).
 - **FISH-5** A catch is always exactly one fish.
 - **FISH-6** Five sets (`FISH_SETS`): Core, and one for each season. Each has 6 Common, 5 Uncommon, 4 Rare, 3 Epic, 2 Legendary and
   1 Mythic. Gill pays the same for every fish of a rarity.

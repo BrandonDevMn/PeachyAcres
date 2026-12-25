@@ -308,7 +308,10 @@ export const skills = sqliteTable(
       .notNull()
       .references(() => farms.id),
     skill: text("skill").notNull(),
+    /** SKILL-19: from before XP grew: counts ten times. */
     xp: integer("xp").notNull().default(0),
+    /** Everything since. */
+    gained: integer("gained").notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.farmId, t.skill] })],
 );

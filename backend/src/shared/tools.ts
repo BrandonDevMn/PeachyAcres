@@ -1,6 +1,6 @@
 import { balance } from "./balance";
 import type { ItemId } from "./items";
-import type { RuneId } from "./magic";
+import type { Element, RuneId } from "./magic";
 
 // Every tool's tiers, docs/design/skills.md (SKILL-10) and gathering.md (GATHER-8). The Wooden
 // tools keep the ids they had before there were tiers. The player picks which one is in use (SKILL-13).
@@ -33,6 +33,14 @@ export interface Tool {
   damageBonus: number;
   /** Armor: what it takes off every hit (COMBAT-16). */
   armor: number;
+  /** MAGIC-4: times the XP of a use, more than 1 with Wisdom. */
+  xpTimes: number;
+  /** MAGIC-4, with Fortune: points on each find's own chance, and how many times as likely the rare fish are. */
+  fortune: number;
+  rareTimes: number;
+  /** MAGIC-10: its element, if any: what a Sword's damage is, or what armor blocks `elementBlock` more of. */
+  element: Element | null;
+  elementBlock: number;
 }
 
 /** SKILL-10: points each tier above Wooden adds. */
@@ -50,6 +58,11 @@ const toolOf = (kind: ToolKind, tier: ToolTier): Tool => ({
   attackBonus: kind === "sword" ? balance.combat.attackBonus[tier] : 0,
   damageBonus: kind === "sword" ? balance.combat.damageBonus[tier] : 0,
   armor: kind === "armor" ? balance.combat.armor[tier] : 0,
+  xpTimes: 1,
+  fortune: 0,
+  rareTimes: 1,
+  element: null,
+  elementBlock: 0,
 });
 
 const TOOLS: readonly Tool[] = TOOL_KINDS.flatMap((kind) => TOOL_TIERS.map((tier) => toolOf(kind, tier)));
@@ -76,8 +89,25 @@ export const TOOL_WORD: Record<ToolKind, string> = {
 };
 export const pickOne = (kind: ToolKind): string => `Pick ${TOOL_WORD[kind]} to use.`;
 
+/** MAGIC-4: everything a rune changes, with what it leaves alone filled in. */
+export interface RuneNumbers {
+  energyOff: number;
+  luck: number;
+  wearOff: number;
+  xpTimes: number;
+  fortune: number;
+  rareTimes: number;
+  element: Element | null;
+  damage: number;
+  block: number;
+}
+export const runeNumbers = (rune: RuneId): RuneNumbers => ({
+  energyOff: 0, luck: 0, wearOff: 0, xpTimes: 1, fortune: 0, rareTimes: 1, element: null, damage: 0, block: 0,
+  ...(balance.magic.runes[rune] as Partial<RuneNumbers>),
+});
+
 /** SKILL-18: what one use takes. A quarter, a half and three quarters are exact in SQLite and here, so nothing is lost by rounding. */
-export const wearOf = (rune?: RuneId | null): number => (rune ? (100 - balance.magic.runes[rune].wearOff) / 100 : 1);
+export const wearOf = (rune?: RuneId | null): number => (rune ? (100 - runeNumbers(rune).wearOff) / 100 : 1);
 
 /** A worn tool as it is stored: its own id and uses left, in a plain tool's uses (SKILL-18). New ones have no row of their own. */
 export interface WornTool {

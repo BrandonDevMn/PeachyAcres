@@ -259,7 +259,7 @@ describe("LIB-9: How to play", () => {
     expect(words("how:tools")).toContain("Iron 50 +15% 250");
     expect(words("how:harvest")).toContain("55% × 1 in 3 = 18.3% of harvests give 2.");
     expect(words("how:stages")).toContain("11 6%"); // STAGE-6
-    expect(words("how:skills")).toContain("5 40 100"); // SKILL-3: 10 + 20 + 30 + 40
+    expect(words("how:skills")).toContain("5 400 1,000"); // SKILL-3: 10 + 20 + 30 + 40
     expect(words("how:skills")).toContain("2 10 1,100 12"); // PLAYER-12, PLAYER-13
     expect(words("how:slots")).toContain("51 or more wins: 50% of spins"); // CASINO-3
     expect(words("how:town-goal")).toContain("4 68"); // COMM-1

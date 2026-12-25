@@ -41,10 +41,12 @@ export const balance = {
     baseChance: 54,
     /** The chance never goes above this. */
     maxChance: 100,
-    /** XP for every try the server accepts, success or not. */
-    xpPerTry: 1,
+    /** SKILL-2: XP for every try the server accepts, success or not, and for each hit taken in armor. The user's (2026-12-25). */
+    xpPerTry: 10,
+    /** SKILL-2: XP for each crop watered: a tenth, as its energy is. The user's (2026-12-25). */
+    xpPerWatering: 1,
     /** Going from level L to L + 1 takes L × this XP. */
-    xpPerLevel: 10,
+    xpPerLevel: 100,
     /** Points a Wooden tool adds to its skill's chance (never a Sword or armor). The user's (2026-12-23). */
     toolBonus: 0,
     /** Points it adds on top of that, for each tier above Wooden. */
@@ -356,20 +358,42 @@ export const balance = {
       "firebolt-scroll": { paper: 1, coal: 1 },
     },
     /**
-     * MAGIC-4: what each rune does. `energyOff`: percent less energy a use; `luck`: points on the tool's chance, or a Sword's to hit;
-     * `wearOff`: percent less wear a use. The user's (2026-12-25), who chose the energy and luck from Claude's suggestions.
+     * MAGIC-4, MAGIC-10: what each rune does; what one leaves out it doesn't change. `energyOff`: percent less energy a use; `luck`: points
+     * on the tool's chance, or a Sword's to hit; `wearOff`: percent less wear a use; `xpTimes`: times the XP; `fortune`: points on each find's
+     * own chance; `rareTimes`: times as likely, for each rarity from Rare up; `damage`: added to a Sword's, all of it then that element;
+     * `block`: more of that element that armor blocks. The user's (2026-12-25), mostly chosen from Claude's suggestions.
      */
     runes: {
-      "efficiency-1": { energyOff: 25, luck: 0, wearOff: 0 },
-      "efficiency-2": { energyOff: 35, luck: 0, wearOff: 0 },
-      "efficiency-3": { energyOff: 50, luck: 0, wearOff: 0 },
-      "luck-1": { energyOff: 0, luck: 5, wearOff: 0 },
-      "luck-2": { energyOff: 0, luck: 10, wearOff: 0 },
-      "luck-3": { energyOff: 0, luck: 15, wearOff: 0 },
-      "unbreaking-1": { energyOff: 0, luck: 0, wearOff: 25 },
-      "unbreaking-2": { energyOff: 0, luck: 0, wearOff: 50 },
-      "unbreaking-3": { energyOff: 0, luck: 0, wearOff: 75 },
+      "efficiency-1": { energyOff: 25 },
+      "efficiency-2": { energyOff: 35 },
+      "efficiency-3": { energyOff: 50 },
+      "luck-1": { luck: 5 },
+      "luck-2": { luck: 10 },
+      "luck-3": { luck: 15 },
+      "unbreaking-1": { wearOff: 25 },
+      "unbreaking-2": { wearOff: 50 },
+      "unbreaking-3": { wearOff: 75 },
+      "wisdom-1": { xpTimes: 2 },
+      "wisdom-2": { xpTimes: 3 },
+      "wisdom-3": { xpTimes: 4 },
+      "fortune-1": { fortune: 5, rareTimes: 1.25 },
+      "fortune-2": { fortune: 10, rareTimes: 1.5 },
+      "fortune-3": { fortune: 15, rareTimes: 2 },
+      "earth-1": { element: "earth", damage: 1, block: 2 },
+      "earth-2": { element: "earth", damage: 2, block: 4 },
+      "earth-3": { element: "earth", damage: 3, block: 6 },
+      "fire-1": { element: "fire", damage: 1, block: 2 },
+      "fire-2": { element: "fire", damage: 2, block: 4 },
+      "fire-3": { element: "fire", damage: 3, block: 6 },
+      "wind-1": { element: "wind", damage: 1, block: 2 },
+      "wind-2": { element: "wind", damage: 2, block: 4 },
+      "wind-3": { element: "wind", damage: 3, block: 6 },
+      "water-1": { element: "water", damage: 1, block: 2 },
+      "water-2": { element: "water", damage: 2, block: 4 },
+      "water-3": { element: "water", damage: 3, block: 6 },
     },
+    /** MAGIC-9: each season's element. The user's (2026-12-25). */
+    elements: { earth: "sprong", fire: "soomer", wind: "fumble", water: "winturr" },
     /** MAGIC-4: the least a use of an enchanted tool costs. Claude's pick, approved by the user. */
     leastEnergy: 1,
   },
@@ -545,6 +569,8 @@ export const balance = {
     /** COMBAT-20: what a type of damage does to a monster weak to it, times; and who is weak to what: nobody yet. The user's (2026-12-24). */
     weakTimes: 2,
     weakTo: {} as Partial<Record<string, readonly string[]>>,
+    /** COMBAT-21: the element of each monster's attacks: none has one yet. */
+    attacksWith: {} as Partial<Record<string, "earth" | "fire" | "wind" | "water">>,
     /** After losing: your health and energy. */
     lostHealth: 1,
     lostEnergy: 0,

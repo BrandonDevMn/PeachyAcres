@@ -191,7 +191,7 @@ describe("COMBAT-5: no sword, no attack", () => {
 
 describe("COMBAT-19, COMBAT-20: spell scrolls", () => {
   const give = (farmId: string, n: number) => env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'firebolt-scroll', ?)").bind(farmId, n).run();
-  const xp = async (farmId: string) => (await env.DB.prepare("select xp from skills where farm_id = ? and skill = 'combat'").bind(farmId).first<{ xp: number }>())?.xp ?? 0;
+  const xp = async (farmId: string) => (await env.DB.prepare("select gained as xp from skills where farm_id = ? and skill = 'combat'").bind(farmId).first<{ xp: number }>())?.xp ?? 0;
 
   it("a Firebolt has a Wooden Sword's numbers, and is fire", () => {
     const sword = toolInfo("sword")!;
@@ -199,7 +199,7 @@ describe("COMBAT-19, COMBAT-20: spell scrolls", () => {
     expect([spellInfo("paper"), spellInfo(undefined)]).toEqual([null, null]);
   });
 
-  it("casts with no Sword: a hit, one scroll, 60 energy, 1 XP, then the monster's turn; a repeat does nothing twice", async () => {
+  it("casts with no Sword: a hit, one scroll, 60 energy, 10 XP, then the monster's turn; a repeat does nothing twice", async () => {
     const app = arena(0, 3, 1, 99); // hits, for 4; no recharge, and it misses
     const { cookie, farmId } = await fighter(app);
     await env.DB.prepare("delete from inventory where farm_id = ? and item_id = 'sword'").bind(farmId).run();
@@ -211,7 +211,7 @@ describe("COMBAT-19, COMBAT-20: spell scrolls", () => {
     expect(first.battle).toMatchObject({ enemyHp: 46, turn: 1 });
     expect(first.items).toContainEqual({ itemId: "firebolt-scroll", quantity: 1 });
     expect(await state(farmId)).toEqual({ energy: 940, health: 10, "firebolt-scroll": 1 });
-    expect(await xp(farmId)).toBe(1);
+    expect(await xp(farmId)).toBe(10);
     const again = (await (await turn(app, cookie, b, "item", id, "firebolt-scroll")).json()) as Turn;
     expect([again.events, again.items]).toEqual([first.events, first.items]);
     expect(await state(farmId)).toEqual({ energy: 940, health: 10, "firebolt-scroll": 1 });

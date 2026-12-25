@@ -136,3 +136,18 @@ describe("COMBAT-8, COMBAT-10: losing", () => {
     });
   });
 });
+
+describe("COMBAT-21, MAGIC-10: elements in a fight", () => {
+  const worn = you({ armor: 1, guard: { element: "fire", block: 2 } });
+  it("armor blocks more of its own element only, and still lets 1 through", () => {
+    // The strong move's die, no; then a hit for 4.
+    const hurt = (element: "fire" | "water" | null, by = worn) => (monsterTurn(dice(1, 0, 3), "rattlebones", 1, by, element) as { amount: number }).amount;
+    expect([hurt(null), hurt("water"), hurt("fire")]).toEqual([3, 3, 1]);
+    expect(hurt("fire", { ...worn, guard: { element: "fire", block: 6 } })).toBe(1);
+  });
+  it("no monster attacks with one yet", () => expect(balance.combat.attacksWith).toEqual({}));
+  it("a Sword's hit says its element", () => {
+    const sword = { attackBonus: 0, damageBonus: 1, element: "fire" as const };
+    expect(resolveTurn(foe, "attack", dice(0, 2, 1, MISS), you({ sword })).events[0]).toEqual({ type: "you_hit", amount: 4, element: "fire" });
+  });
+});

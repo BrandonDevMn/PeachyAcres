@@ -1,17 +1,17 @@
 import { balance } from "@shared/balance";
 import { chanceOf, harderBy } from "@shared/chance";
-import { RUNES, spellInfo } from "@shared/magic";
+import { ELEMENTS, RUNES, runeFits, runeKind, spellInfo } from "@shared/magic";
 import { hitChance, monsterStats } from "@shared/combat";
 import { CROPS, WINTURR_ABOUT, cropsFor } from "@shared/crops";
 import { DUNGEON, monsterHealth } from "@shared/delving";
-import { FISH, FISH_BY_RARITY, FISH_SET_IDS, RARITIES, fishBiting } from "@shared/fish";
+import { FISH, FISH_BY_RARITY, FISH_SET_IDS, RARITIES, fishBiting, rarityOdds } from "@shared/fish";
 import { type ItemId, itemName } from "@shared/items";
 import { jobPrice, peachies } from "@shared/money";
 import { MONTH_NAMES } from "@shared/months";
 import { NAME_MAX, NAME_MIN } from "@shared/names";
 import { POND } from "@shared/ponds";
 import { stageAt, stageName } from "@shared/stages";
-import { TOOL_KINDS, type ToolKind, tierWord, toolInfo, toolsOf } from "@shared/tools";
+import { TOOL_KINDS, type ToolKind, runeNumbers, tierWord, toolInfo, toolsOf } from "@shared/tools";
 import { TUNNEL } from "@shared/tunnels";
 import type { DiceSkill, Month } from "@shared/types";
 import { WOODLAND } from "@shared/woodlands";
@@ -51,7 +51,7 @@ const off = (stage: number) => harderBy(stageAt(stage));
 const findsTable = (skill: DiceSkill): Part => ({
   title: "What a find brings",
   lines: [
-    `Each thing below that's open at your stage gets a ${D100} of its own, against its own chance. So one find can bring several things, or only the first. Your tool and level don't change these chances: they only make finds more frequent.`,
+    `Each thing below that's open at your stage gets a ${D100} of its own, against its own chance. So one find can bring several things, or only the first. Your tool and level don't change these chances: they only make finds more frequent. Only a [[how:magic|Fortune rune]] raises them.`,
     "Whatever your tool, each comes 1 at a time.",
   ],
   table: { head: ["Item", "From stage", "Chance"], rows: B.gathering.finds[skill].map((d) => [`[[item:${d.find}]]`, stageName(d.from), d.percent === SIDES ? "Every find" : `${d.percent}%`]) },
@@ -94,6 +94,7 @@ const TIERS = toolsOf("pickaxe");
 const xpTo = (level: number) => (B.skills.xpPerLevel * level * (level - 1)) / 2;
 const LEVELS_SHOWN = [2, 3, 5, 10, 20, 30, 50];
 const STAGES_SHOWN = [1, 3, 6, 11, 21, 31, 41, 51, 61, 71, 81];
+const FORTUNES = RUNES.filter((r) => runeKind(r) === "fortune");
 const BIG_STEPS = B.misc.lifeSteps.filter((x) => x > 0).join(" or ");
 const COMBAT_SHOWN = [1, 5, 10, 20];
 const DEPTHS_SHOWN = [1, 5, 10, 20, 30, 50, 75, 100];
@@ -182,7 +183,7 @@ export const GUIDES: readonly WikiPage[] = [
     {
       lines: [
         "There are six skills: Fishing, Mining, Foraging, Farming, Ranching and Combat. Everyone starts each at level 1.",
-        `Every try earns ${B.skills.xpPerTry} XP, whether or not it works: each cast, swing and forage, each crop you water, each animal you milk or gather from, each dog you send, and each attack. Planting, harvesting, crafting and cooking earn none.`,
+        `Every try earns ${B.skills.xpPerTry} XP, whether or not it works: each cast, swing and forage, each animal you milk or gather from, each dog you send, and each attack. A hit you take in Armor earns ${B.skills.xpPerTry} Combat XP too. Watering takes a tenth of the energy, so each crop earns ${B.skills.xpPerWatering}. A Wisdom rune multiplies it: see [[how:magic]]. Planting, harvesting, crafting and cooking earn none.`,
       ],
     },
     {
@@ -441,8 +442,13 @@ export const GUIDES: readonly WikiPage[] = [
       { title: "For example", lines: [example(1, "fishing-pole", null, "Fishing"), example(12, "gold-fishing-pole", null, "Fishing")] },
       {
         title: "Second: which rarity?",
-        lines: ["These odds are the same for everyone, always. No level, pole or blessing changes them, and bad luck doesn't build up to anything."],
+        lines: ["These odds are the same for everyone, always, but for a [[how:magic|Fortune rune]] on your pole. No level, tier or blessing changes them, and bad luck doesn't build up to anything."],
         table: { head: ["Rarity", "Of catches", "Sells for"], rows: RARITIES.map((r) => [RARITY_NAME[r], oddsText(r), peachies(B.shops.buys.gill[FISH_BY_RARITY[r][0]!])]) },
+      },
+      {
+        title: "With a Fortune rune",
+        lines: ["Rare fish and better are likelier, and Common ones make up the difference."],
+        table: { head: ["Rarity", ...FORTUNES.map(runeName)], rows: RARITIES.map((r) => [RARITY_NAME[r], ...FORTUNES.map((f) => `${upTo(rarityOdds(runeNumbers(f).rareTimes)[r], 2)}%`)]) },
       },
       { title: "Third: which fish?", lines: [`Every fish of that rarity in the pond is as likely as the others: the Core ones and this season's. [[how:fish-rarity]] lists them all.`, "A catch is always exactly 1 fish."] },
       {
@@ -603,7 +609,7 @@ export const GUIDES: readonly WikiPage[] = [
         lines: [
           `A crop needs water on ${B.farming.daysToRipen} different days. It's ripe the morning after the last one.`,
           "Water each crop once a day. A day you miss doesn't count, but doesn't hurt it either. Nothing dies and nothing withers, even in Winter.",
-          `Each one takes one use of the can and earns ${B.skills.xpPerTry} Farming XP.`,
+          `Each one takes one use of the can and earns ${B.skills.xpPerWatering} Farming XP.`,
           `In November a new seed starts with ${B.blessings.novemberWateredDays} watered day.`,
         ],
       },
@@ -790,13 +796,20 @@ export const GUIDES: readonly WikiPage[] = [
       title: "Enchanting",
       lines: [
         "A rune goes on one tool you own, new or used, and stays on it. The tool keeps the uses it had. Each tool holds one enchantment, and an enchanted tool glows in its rune's color and has the rune in its name.",
-        "Any rune goes on any tool, of any tier, except that armor only takes Unbreaking: it costs no energy and has no chance to raise.",
+        "The tier never matters, but not every rune does something for every tool. The table below says what each goes on.",
         `Efficiency rounds the energy down, but a use always costs at least ${B.magic.leastEnergy}. Luck counts toward the same most as any other bonus. Unbreaking makes the uses a tool has left go further, even on a used one.`,
+        `Wisdom counts every use, every crop you water and every hit you take in Armor.`,
+        "An element on a Sword makes all its damage that element. On Armor it blocks more of that element, and nothing more of anything else. No monster attacks with one, or is weak to one, for now.",
+        `Each element belongs to a season: ${ELEMENTS.map((e) => `${e[0]!.toUpperCase()}${e.slice(1)} to ${MONTH_NAMES[B.magic.elements[e]]}`).join(", ")}.`,
         "When the tool breaks, the rune is gone with it.",
         "Runes can't be found for now.",
         "An enchanted tool can go in a [[how:guilds|guild's chest]], and keeps its enchantment.",
       ],
       table: { head: ["Rune", "What it does"], rows: RUNES.map((r) => [`[[item:${r}|${runeName(r)}]]`, runeLine(r)]) },
+    },
+    {
+      title: "What goes on what",
+      table: { head: ["Tool", "Runes"], rows: TOOL_KINDS.map((k) => [TOOL_NAMES[k], [...new Set(RUNES.filter((r) => runeFits(r, toolsOf(k)[0]!.itemId)).map((r) => runeName(r).slice(0, -2)))].join(", ")]) },
     },
   ]),
 
@@ -858,7 +871,7 @@ export const GUIDES: readonly WikiPage[] = [
       {
         title: "Your turn",
         lines: [
-          `Attack takes ${energyOf("wooden")} energy with a Wooden Sword, down to ${energyOf("necronium")} with a Necronium one, hit or miss, and one use of the Sword. It earns ${B.skills.xpPerTry} Combat XP.`,
+          `Attack takes ${energyOf("wooden")} energy with a Wooden Sword, down to ${energyOf("necronium")} with a Necronium one, hit or miss, and one use of the Sword. It earns ${B.skills.xpPerTry} Combat XP, and so does each hit you take in Armor.`,
           "Item eats one [[how:cooking|food]] or drinks a potion, which costs no energy, or casts a [[how:magic|spell scroll]]. Any of them uses your turn.",
           "Switching Swords or Armor is free and uses no turn.",
           "Run always works and costs nothing. Going to another page is running away too, and the next fight starts fresh. Close the game, and the fight waits for you.",
