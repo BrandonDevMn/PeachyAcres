@@ -1,50 +1,59 @@
 # 167 Fishe-dex
 
 **Status:** Draft
-**Touches:** `docs/design/library.md`, `docs/design/fishing.md`, `docs/design/guilds.md`, `docs/design/admin.md`, `docs/ux/library.md` ,
-a migration that only adds rows
+**Touches:** `docs/design/fishing.md`, `docs/design/dogs.md`, `docs/design/guilds.md`, `docs/design/admin.md`, `docs/ux/fishing.md`, `docs/ux/app-shell.md`,
+a new `docs/ux/fishe-dex.md`, the library's fishing pages, a migration that only adds rows
 
 ## Goal
 
-The user (2026-12-24): Shelf Help becomes the game's own wikipedia, teaching players everything, percentages, dice rolls, crafting steps and
-townspeople included, with a more powerful UI. It gets a new section, the Fishe-dex, showing every fish in the game, what a player has and what's left.
-
-It's built after the wiki (change 166), and slots into it (the user's choice, 2026-12-24).
+A numbered book of every fish, filled in one by one, that makes players want the next one. (The user, 2026-12-24.)
 
 ## Decided by the user
 
-- A fish the player hasn't got shows its picture and everything about it, and it's quick to see that they haven't got one yet. (LIB-3 stays: nothing is hidden.)
-- Any fish a player has ever had counts, given ones too, not only their own catches. (Claude pointed out that one Mythic can go
-  round a guild chest and count for everyone.)
-- A caught fish and a given one look the same there: had or not had. No catch counts on the page.
+- A fish not had yet is a dark shape with hints. The library stays open, so anyone who wants to look can (LIB-3).
+- Any fish ever had fills its slot, gifts too, knowing guild friends could finish it for each other.
+- The first of a fish is a full pop-up, and Auto stops: players need a moment to take it in.
+- No sizes for now, no counts, no difference between caught and given, and nothing extra for a finished set.
+- It opens from The Crossroads, under You.
 
 ## Rules
 
-- **FISH-10** (new) A fish counts in the Fishe-dex once the player has ever had one: caught, taken from the guild chest, or given by an admin. It counts for
-  good, whatever happens to the fish after.
-- **FISH-8** (changed) Loses "Nothing shows the counts yet"; the rest stays.
+`docs/design/fishing.md`:
 
-The page's own rules (library and UX) follow the open questions.
+- **FISH-10** (new) A fish is in the Fishe-dex once the player has ever had one: caught, taken from a guild chest, brought back by a dog, or given by an
+  admin. It stays for good, whatever happens to the fish after.
+- **FISH-11** (new) Every fish has a number that never changes, 001 to 105: Core, Spring, Summer, Fall, Winter, each from Common to Mythic. New fish go on the end.
+- **FISH-8** (changed) Every catch is counted for the player, by fish (`fish_catches`), in the same write as the catch. The counts aren't shown.
+
+`docs/ux/fishe-dex.md`, new, prefix `DEX`:
+
+- **DEX-1** Fishe-dex is a tile in The Crossroads, under You, after Bag. Its page has the total on top, "42 of 105", with a bar.
+- **DEX-2** Under it, the five sets in order, each with its own count ("6 of 21") and its fish by number, four to a row: the picture, number and name.
+- **DEX-3** A fish not had yet is its dark shape and number, with "???" for its name. VoiceOver says "Number 042, not found yet".
+- **DEX-4** Chips on one row: All, Missing, and In the pond now (Core and this season's, FISH-9).
+- **DEX-5** Tapping one opens its entry, a pop-up with arrows to the one before and after. Had: a big picture, number, name, its line (LIB-15), rarity, set and
+  what Gill pays. Not had: the shape, number, rarity and when it's in the pond ("All year", "Only in Winter").
+- **DEX-6** The first of a fish opens a pop-up over the page: the dark shape fills with color, then its number, its name, "Added to your Fishe-dex!", its rarity and its
+  line, with Close. After a cast it comes once the card has turned over (FISHUI-3). It closes only with a tap. With Reduce Motion there's no filling in.
+- **DEX-7** A fish from an admin, or one had before this was built, is just there, with no pop-up.
+- **FISHUI-4** (changed) Auto never stops for a rarity, but always for a first (DEX-6), and stays off until it's tapped again.
 
 ## Numbers
 
-None yet.
+None.
 
 ## Tech notes
 
-- Fish reach a Bag from someone else in two places only: the guild chest (`routes/guilds.ts`) and Admin (`routes/admin.ts`). Each also writes a
-  `fish_catches` row with `caught` 0 if there is none. So a row means "had one", and `caught` stays the player's own catches. No new table.
-- Migration: the same 0 rows for fish already in Bags and aquariums, so nobody starts with a gap. Fish had and gone before this, and not caught since
-  change 147, can't be known.
-- Shelf Help works offline (OFF-1) and the server has the counts, so the phone would keep the last answer it saw.
+- A `fish_catches` row means "had one": `caught` 0 for a gift. No new table. The guild chest, dogs and Admin each write a 0 row if there is none.
+- Migration: 0 rows for the fish already in Bags and aquariums. Fish had and gone before change 147 can't be known.
+- `GET /me/fish` answers the ids had. A cast, a guild take and a dog's find say `first` when it is. All additions (BE-7).
+- It needs the internet, like the Bag.
+- The tile's picture is in already (`menu-lib-fishe-dex`). The page needs a banner from the user; until then the tile's picture stands in.
 
-## Open questions
+## Claude's picks, for the user to check
 
-- Do finished sets give anything?
-- Offline: show what the player had when the phone last asked?
-- What a fish's page says, the filters, and where the Fishe-dex sits on the library's page.
-- "New!" on the fishing card at a first catch (an idea in `docs/design/fishing.md`): now or later?
+The order of the numbers, the layout and chips (DEX-2, DEX-4), the arrows in an entry, no pop-up for an admin's gift.
 
 ## Acceptance
 
-Screenshots of the Fishe-dex and of one fish's page, had and not had.
+Screenshots of the page, an entry had and not had, and the pop-up. On the phone: the color fills in smoothly.
