@@ -84,6 +84,8 @@ import { dateFromDayCount, hudDate } from "./calendar";
 import CharacterScreen from "./components/CharacterScreen";
 import FarmScreen from "./components/FarmScreen";
 import UpdaterScreen from "./components/UpdaterScreen";
+import AvatarTab from "./components/AvatarTab";
+import Tabs from "./components/Tabs";
 import BagScreen from "./components/BagScreen";
 import { CharacterCard, FarmCard } from "./components/ProfileCards";
 import TodosScreen from "./components/TodosScreen";
@@ -1025,68 +1027,80 @@ function Game() {
               </button>
             </section>
           ) : page === "profile" ? (
-            <>
-              {/* BAG-6, ACCOUNT-6: the character card, with its pencils. */}
-              <CharacterCard
-                player={player!}
-                onSaved={(saved) => {
-                  renameSavedGame(player!.userName, saved.userName); // SOLI-10
-                  renamePlaces(player!.userName, saved.userName); // SHELL-18
-                  setPlayer(saved);
-                }}
-                onOffline={goOffline}>
-                {player!.level !== undefined && (
-                  // docs/design/player.md: the character level and the way to the next.
-                  <p data-testid="character-level" className="text-sm">
-                    <span className="font-semibold">Level {player!.level}</span>
-                    {player!.levelProgress && (
-                      <span className="text-bark/70">
-                        {" · "}
-                        {plural(player!.levelProgress.next - player!.levelProgress.sum, "more skill level", "more skill levels")} to level {player!.level + 1}
-                      </span>
-                    )}
-                  </p>
-                )}
-              </CharacterCard>
-              {skills && (
-                // docs/design/skills.md: each skill's level and XP.
-                <section aria-labelledby="skills-title" className="rounded-2xl bg-card p-3 shadow-sm">
-                  <h2 id="skills-title" className="font-rounded text-lg font-bold">
-                    Skills
-                  </h2>
-                  <ul aria-label="Skills" className="flex flex-col gap-2 pt-1">
-                    {skills.map((s) => (
-                      <li key={s.skill} data-testid={`skill-${s.skill}`} className="flex items-center gap-3">
-                        <img src={skillIcon(s.skill)} alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded-lg bg-peach-100" />
-                        <div className="min-w-0 flex-1">
-                          <p className="flex justify-between text-sm">
-                            <span className="font-semibold">
-                              {SKILL_NAME[s.skill]} · Level {s.level}
-                            </span>
+            // AVATAR-1: two tabs, each its own column.
+            <Tabs
+              label="Profile"
+              tabs={[
+                {
+                  name: "Profile",
+                  content: (
+                    <div className="flex flex-col gap-4">
+                      {/* BAG-6, ACCOUNT-6: the character card, with its pencils. */}
+                      <CharacterCard
+                        player={player!}
+                        onSaved={(saved) => {
+                          renameSavedGame(player!.userName, saved.userName); // SOLI-10
+                          renamePlaces(player!.userName, saved.userName); // SHELL-18
+                          setPlayer(saved);
+                        }}
+                        onOffline={goOffline}>
+                        {player!.level !== undefined && (
+                          // docs/design/player.md: the character level and the way to the next.
+                          <p data-testid="character-level" className="text-sm">
+                            <span className="font-semibold">Level {player!.level}</span>
+                            {player!.levelProgress && (
+                              <span className="text-bark/70">
+                                {" · "}
+                                {plural(player!.levelProgress.next - player!.levelProgress.sum, "more skill level", "more skill levels")} to level {player!.level + 1}
+                              </span>
+                            )}
                           </p>
-                          <div
-                            role="progressbar"
-                            aria-label={`${SKILL_NAME[s.skill]} XP`}
-                            aria-valuemin={0}
-                            aria-valuemax={s.xpToNext}
-                            aria-valuenow={s.xp}
-                            aria-valuetext={`${s.xp} of ${s.xpToNext} XP`}
-                            className="mt-0.5 flex items-center gap-2"
-                          >
-                            <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-bark/10">
-                              <div className="h-full rounded-full bg-orchard" style={{ width: `${Math.round((s.xp / s.xpToNext) * 100)}%` }} />
-                            </div>
-                            <span className="shrink-0 text-xs tabular-nums text-bark/70">
-                              {s.xp}/{s.xpToNext} XP
-                            </span>
-                          </div>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-            </>
+                        )}
+                      </CharacterCard>
+                      {skills && (
+                        // docs/design/skills.md: each skill's level and XP.
+                        <section aria-labelledby="skills-title" className="rounded-2xl bg-card p-3 shadow-sm">
+                          <h2 id="skills-title" className="font-rounded text-lg font-bold">
+                            Skills
+                          </h2>
+                          <ul aria-label="Skills" className="flex flex-col gap-2 pt-1">
+                            {skills.map((s) => (
+                              <li key={s.skill} data-testid={`skill-${s.skill}`} className="flex items-center gap-3">
+                                <img src={skillIcon(s.skill)} alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded-lg bg-peach-100" />
+                                <div className="min-w-0 flex-1">
+                                  <p className="flex justify-between text-sm">
+                                    <span className="font-semibold">
+                                      {SKILL_NAME[s.skill]} · Level {s.level}
+                                    </span>
+                                  </p>
+                                  <div
+                                    role="progressbar"
+                                    aria-label={`${SKILL_NAME[s.skill]} XP`}
+                                    aria-valuemin={0}
+                                    aria-valuemax={s.xpToNext}
+                                    aria-valuenow={s.xp}
+                                    aria-valuetext={`${s.xp} of ${s.xpToNext} XP`}
+                                    className="mt-0.5 flex items-center gap-2"
+                                  >
+                                    <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-bark/10">
+                                      <div className="h-full rounded-full bg-orchard" style={{ width: `${Math.round((s.xp / s.xpToNext) * 100)}%` }} />
+                                    </div>
+                                    <span className="shrink-0 text-xs tabular-nums text-bark/70">
+                                      {s.xp}/{s.xpToNext} XP
+                                    </span>
+                                  </div>
+                                </div>
+                              </li>
+                            ))}
+                          </ul>
+                        </section>
+                      )}
+                    </div>
+                  ),
+                },
+                { name: "Avatar", content: <AvatarTab avatar={player!.avatar} onSaved={(avatar) => setPlayer((now) => now && { ...now, avatar })} onOffline={goOffline} /> },
+              ]}
+            />
           ) : page === "pond" || page === "tunnel" || page === "woodland" ? (
             <ActivityScreen
               key={page === "pond" ? POND.id : page === "tunnel" ? TUNNEL.id : WOODLAND.id}

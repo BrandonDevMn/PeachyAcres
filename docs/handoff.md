@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-25 (after change 187). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-25 (after change 188). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -238,6 +238,9 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   pictures and Brewce's words are in. The user knows a Firebolt is no better than the free Wooden Sword until something is weak to fire, and that no rune can be
   found yet: an admin adds one to test. Claude's picks, approved: the energies, 37 for the enchanted axe, one enchantment a tool. For the user to check: his place in
   the town's order (after Nailed It), a Magic chip in the Bag, and the five library lines (LIB-15).
+- Change 188 shipped: the avatar (AVATAR), a second tab on Profile: a farmer whose skin, hair and eyes the player colors. Migration 0045 adds three empty columns. The user
+  wants it to grow: tools, hats, armor, walking, battles (`docs/ux/avatar.md`, Ideas). They chose the angle (partway, facing right) and to keep it sharp; the colors
+  are Claude's picks, approved.
 - The user asked about storage (2026-12-24): iOS 17 and later gives a Home Screen app about 60% of the disk; everything in `public/` is 15 MB.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
@@ -245,6 +248,8 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 
 ## Waiting on the user
 
+- **From change 188**: screenshots of both Profile tabs, and of the avatar with Deep skin and with Platinum hair (AVATAR-10). Saved colors are still there after closing
+  the game. Next: art of the farmer in parts, for a pickaxe swing (`docs/ux/avatar.md`).
 - **From change 187** (migration 0044, a new table): the Math button (MATH), gifts by mail (GUILD-10), the Magic Table's one card (MAGICUI-2), +3% a tier for the Watering
   can and Milk pail (SKILL-10). Screenshots: Fishing's name with both buttons, Delving's Math pop-up scrolled to its end, the Magic Table card with both squares filled, and
   a gift in a guildmate's Mailbox. Nothing tells a player a gift came (COMM-8): offer something if they miss them.

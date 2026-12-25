@@ -307,6 +307,9 @@ export const BONFIRE_PICTURES = {
   flame4: "/bonfire/flame-4.webp",
 } as const;
 
+/** The avatar: the farmer, and which parts of it to color (docs/ux/avatar.md), written by scripts/make-avatar.py. */
+export const AVATAR_PICTURES = { farmer: "/avatar/farmer.webp", parts: "/avatar/parts.webp" } as const;
+
 /** Solitaire's table, what's painted on it and its buttons (docs/ux/solitaire.md), written by scripts/make-solitaire.py. */
 export const SOLITAIRE_PICTURES = {
   felt: "/solitaire/felt.webp",
@@ -342,7 +345,7 @@ export const BACKDROPS: Record<Month, string> = {
 };
 
 /** Every picture the game loads up front (DS-6): the icons and the location banners. */
-export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...new Set(Object.values(FARM_BANNERS)), ...Object.values(TOWN_BANNERS), ...Object.values(GAME_PICTURES), ...Object.values(AQUARIUM_PICTURES), ...Object.values(BONFIRE_PICTURES), ...balance.misc.dice.map(diePicture), PARCHMENT_PICTURE, ...Object.values(SOLITAIRE_PICTURES), ...CARD_PICTURES, FARM_MENU_PICTURE];
+export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...new Set(Object.values(FARM_BANNERS)), ...Object.values(TOWN_BANNERS), ...Object.values(GAME_PICTURES), ...Object.values(AQUARIUM_PICTURES), ...Object.values(BONFIRE_PICTURES), ...Object.values(AVATAR_PICTURES), ...balance.misc.dice.map(diePicture), PARCHMENT_PICTURE, ...Object.values(SOLITAIRE_PICTURES), ...CARD_PICTURES, FARM_MENU_PICTURE];
 
 /** What the places that work with no connection show (docs/ux/offline.md OFF-7): Shelf Help has every item's icon. */
 export const OFFLINE_PICTURES: readonly string[] = [

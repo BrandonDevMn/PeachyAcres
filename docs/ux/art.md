@@ -16,6 +16,7 @@ request, the user gets the art made and sends a zip, and Claude imports it.
 | `frontend/art/farm-menu-source.png` | The launcher button's four tiles; `make-banners.py` writes `public/farm/farm-menu.webp`, larger than an icon so it stays sharp |
 | `frontend/art/games/<id>.png` | The casino games' own pictures (a backdrop), any size; copied as they are to `frontend/public/games/` and listed in `GAME_PICTURES` |
 | `frontend/art/aquarium/<id>.png` | The aquarium's tank, its full-screen one and the bubble; `make-aquarium.py` writes `public/aquarium/`, listed in `AQUARIUM_PICTURES` |
+| `frontend/art/avatar/farmer.png` | The avatar on magenta, with green skin, yellow hair and purple eyes so code can find them; `make-avatar.py` writes `public/avatar/`, listed in `AVATAR_PICTURES` |
 | `frontend/art/bonfire/<id>.png` | The bonfire's clearing, its full-screen one and four flames on black in one picture; `make-bonfire.py` writes `public/bonfire/`, listed in `BONFIRE_PICTURES` |
 | `frontend/art/dice/<id>.png` | The Dice page's eight dice on one sheet, and the parchment, both on magenta; `make-dice.py` writes `public/dice/`, listed as `diePicture` and `PARCHMENT_PICTURE` |
 | `frontend/art/solitaire/<id>.png` | Solitaire's table (only its felt is shown), and one sheet with the lantern, the cat and three buttons, on magenta; `make-solitaire.py` writes `public/solitaire/`, listed in `SOLITAIRE_PICTURES` |

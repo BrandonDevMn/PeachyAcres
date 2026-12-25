@@ -77,6 +77,10 @@ export const characters = sqliteTable(
     // docs/design/dogs.md: kennels built, and the build batch's mark.
     dogBeds: integer("dog_beds").notNull().default(0),
     dogBedsMark: text("dog_beds_mark"),
+    // docs/ux/avatar.md: the avatar's colors, by id; empty until the player saves one.
+    avatarSkin: text("avatar_skin"),
+    avatarHair: text("avatar_hair"),
+    avatarEyes: text("avatar_eyes"),
   },
   (t) => [uniqueIndex("characters_user_name_key").on(t.userNameKey)],
 );

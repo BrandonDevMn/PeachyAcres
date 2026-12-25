@@ -1,8 +1,10 @@
+import type { Avatar } from "@shared/avatar";
 import type { FishId } from "@shared/fish";
 import type { FishResponse, NewFish } from "@shared/types";
 import { nowHad, showFirst } from "./fisheDex";
 import type { CropId } from "@shared/crops";
 import type {
+  AvatarResponse,
   Character,
   CharacterResponse,
   FarmNameResponse,
@@ -826,6 +828,13 @@ export async function updateCharacter(userName: string, iconId: string): Promise
   if (refused) return { refused };
   if (!res.ok) throw new Error(`Saving your profile failed: ${res.status}`);
   return { saved: ((await res.json()) as CharacterResponse).character! };
+}
+
+/** Saves the avatar's colors, docs/ux/avatar.md (AVATAR-7). */
+export async function saveAvatar(avatar: Avatar): Promise<Avatar> {
+  const res = await apiFetch("/me/character/avatar", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(avatar) });
+  if (!res.ok) throw new Error(`Saving the avatar failed: ${res.status}`);
+  return ((await res.json()) as AvatarResponse).avatar;
 }
 
 // Guilds, docs/design/guilds.md. A refusal comes back with the server's code and words.

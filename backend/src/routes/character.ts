@@ -9,7 +9,8 @@ import { STARTING_ITEMS } from "../game/inventory";
 import { dateOf } from "../game/calendar";
 import { STARTING_STATS, toStats } from "../game/stats";
 import { apiError } from "../http/errors";
-import type { CharacterResponse, NameSuggestionResponse } from "../shared/types";
+import { type Avatar, isAvatar } from "../shared/avatar";
+import type { AvatarResponse, CharacterResponse, NameSuggestionResponse } from "../shared/types";
 import { levelProgress, levelSum } from "../game/skills";
 import { skillXps } from "./skills";
 
@@ -22,6 +23,12 @@ export const NAME_TRIES = 20;
 /** A random whole number below max, from the Workers crypto source. */
 export function cryptoRandomInt(max: number): number {
   return crypto.getRandomValues(new Uint32Array(1))[0]! % max;
+}
+
+/** AVATAR-6: nothing until the player has saved one; the page then shows the default. */
+function avatarOf(row: typeof characters.$inferSelect): { avatar?: Avatar } {
+  const avatar = { skin: row.avatarSkin, hair: row.avatarHair, eyes: row.avatarEyes };
+  return isAvatar(avatar) ? { avatar } : {};
 }
 
 export function characterRoutes(now: () => number, randomInt: RandomInt) {
@@ -46,7 +53,7 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
     const progress = row ? levelProgress(levelSum(await skillXps(c, c.get("farmId")))) : null;
     const body: CharacterResponse = {
       character: row
-        ? { userName: row.userName, iconId: row.iconId, stats: toStats(row, c.get("realMonth")), date: dateOf(row.dayCount), level: row.level, levelProgress: progress! }
+        ? { userName: row.userName, iconId: row.iconId, stats: toStats(row, c.get("realMonth")), date: dateOf(row.dayCount), level: row.level, levelProgress: progress!, ...avatarOf(row) }
         : null,
     };
     return c.json(body);
@@ -134,8 +141,29 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
         date: dateOf(current.dayCount),
         level: current.level,
         levelProgress: levelProgress(levelSum(await skillXps(c, farmId))),
+        ...avatarOf(current),
       },
     };
+    return c.json(body);
+  });
+
+  // The avatar's colors, docs/ux/avatar.md (AVATAR-7).
+  routes.put("/avatar", async (c) => {
+    let input: unknown;
+    try {
+      input = await c.req.json();
+    } catch {
+      return apiError(c, 400, "bad_request", "Bad request");
+    }
+    if (!isAvatar(input)) return apiError(c, 400, "invalid_avatar", "Pick a skin, hair and eye color from the list.");
+    const { skin, hair, eyes } = input;
+    const saved = await getDb(c.env.DB)
+      .update(characters)
+      .set({ avatarSkin: skin, avatarHair: hair, avatarEyes: eyes })
+      .where(eq(characters.farmId, c.get("farmId")))
+      .returning({ farmId: characters.farmId });
+    if (saved.length === 0) return apiError(c, 404, "not_found", "No character yet");
+    const body: AvatarResponse = { avatar: { skin, hair, eyes } };
     return c.json(body);
   });
 

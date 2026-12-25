@@ -122,6 +122,7 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/character", a: "bare", body: () => ({ userName: `BrightBee${300 + ++made}`, iconId: "frog" }) },
   // Renaming to B's own name: refused (409), and B keeps it.
   { method: "PATCH", path: "/api/v1/me/character", a: "full", body: (_a, b) => ({ userName: b.userName, iconId: "ghost" }) },
+  { method: "PUT", path: "/api/v1/me/character/avatar", a: "full", body: () => ({ skin: "deep", hair: "pink", eyes: "blue" }) }, // AVATAR-7
   { method: "GET", path: "/api/v1/me/farm", a: "full" },
   { method: "GET", path: "/api/v1/me/farm/name-suggestion", a: "full" },
   // Farm names aren't unique (docs/design/player.md), so A uses its own; B's farm must stay as it was.

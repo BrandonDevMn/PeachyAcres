@@ -169,6 +169,9 @@ describe("BE-22: no personal data", () => {
       "dog_beds_mark", // docs/design/dogs.md
       "meal_mark", // docs/design/kitchen.md
       "energy_x10", // docs/design/player.md
+      "avatar_skin", // docs/ux/avatar.md
+      "avatar_hair",
+      "avatar_eyes",
     ]);
   });
 });

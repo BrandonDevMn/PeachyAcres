@@ -1,0 +1,35 @@
+import { AVATAR_COLORS, AVATAR_PARTS, type Avatar, type Shades } from "@shared/avatar";
+
+// Coloring the avatar, docs/ux/avatar.md (AVATAR-9): the farmer's picture, and a second one that says what each pixel is.
+// parts (scripts/make-avatar.py): red is the part (80 skin, 160 hair, 240 eyes, 0 none), green how light it is, blue how
+// much of the pixel is that color, the rest being the outline already in the farmer's picture.
+
+const STEP = 80;
+/** Where a color's main shade sits between its shadow (0) and its light (1). */
+const MAIN_AT = 0.6;
+
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+/** 256 colors from the shadow, through the main one, to the light. */
+function ramp(shades: Shades): number[][] {
+  const [shadow, main, light] = shades.map(rgb) as [number[], number[], number[]];
+  return Array.from({ length: 256 }, (_, i) => {
+    const t = i / 255;
+    const [from, to, way] = t < MAIN_AT ? [shadow, main, t / MAIN_AT] : [main, light, (t - MAIN_AT) / (1 - MAIN_AT)];
+    return from.map((v, n) => v + (to[n]! - v) * way);
+  });
+}
+
+/** The farmer's pixels in a player's colors. Both pictures are RGBA and the same size; neither is changed. */
+export function colorFarmer(farmer: Uint8ClampedArray, parts: Uint8ClampedArray, avatar: Avatar): Uint8ClampedArray<ArrayBuffer> {
+  const ramps = AVATAR_PARTS.map((part) => ramp((AVATAR_COLORS[part].find((c) => c.id === avatar[part]) ?? AVATAR_COLORS[part][0]!).shades));
+  const out = new Uint8ClampedArray(farmer);
+  for (let i = 0; i < out.length; i += 4) {
+    const colors = ramps[Math.round(parts[i]! / STEP) - 1];
+    if (!colors) continue;
+    const color = colors[parts[i + 1]!]!;
+    const share = parts[i + 2]! / 255;
+    for (let n = 0; n < 3; n++) out[i + n] = out[i + n]! * (1 - share) + color[n]! * share;
+  }
+  return out;
+}

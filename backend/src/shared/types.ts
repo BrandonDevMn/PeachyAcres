@@ -1,3 +1,5 @@
+import type { Avatar } from "./avatar";
+
 // Request/response types shared with the frontend.
 
 export interface HealthResponse {
@@ -52,6 +54,13 @@ export interface Character {
   level?: number;
   /** docs/design/player.md: the sum of the skill levels, and the sum the next character level needs. */
   levelProgress?: { sum: number; next: number };
+  /** docs/ux/avatar.md: the avatar's colors, once the player has saved some. */
+  avatar?: Avatar;
+}
+
+/** The answer to PUT /me/character/avatar. */
+export interface AvatarResponse {
+  avatar: Avatar;
 }
 
 // Energy and health, docs/design/player.md.
@@ -479,6 +488,7 @@ export type ErrorCode =
   | "not_signed_in"
   | "invalid_name"
   | "invalid_icon"
+  | "invalid_avatar"
   | "name_taken"
   | "already_exists"
   | "passkey_rejected"
