@@ -38,7 +38,7 @@ describe("TOWN-2: Gill's prices", () => {
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(await res.json()).toEqual({
       prices: [
-        ...RARITIES.flatMap((r) => FISH_BY_RARITY[r].map((itemId) => ({ itemId, price: { common: 5, uncommon: 15, rare: 40, epic: 100, legendary: 500, mythic: 2500 }[r] }))),
+        ...RARITIES.flatMap((r) => FISH_BY_RARITY[r].map((itemId) => ({ itemId, price: { common: 10, uncommon: 30, rare: 80, epic: 200, legendary: 1000, mythic: 5000 }[r] }))),
       ],
       stock: [
       { itemId: "fishing-pole", price: 0 },
@@ -57,27 +57,27 @@ describe("TOWN-3: selling", () => {
     expect(await res.json()).toEqual({
       itemId: "trout",
       quantity: 1,
-      goldEarned: 5,
+      goldEarned: 10,
       items: [
-        { itemId: "gold", quantity: 15 },
+        { itemId: "gold", quantity: 20 },
         { itemId: "trout", quantity: 2 },
       ],
     });
-    expect(await backpack(farmId)).toEqual({ gold: 15, trout: 2 });
+    expect(await backpack(farmId)).toEqual({ gold: 20, trout: 2 });
   });
 
   it("sell exactly half: the other half stays (bug 2026-12-19)", async () => {
     const { cookie, farmId } = await seller({ trout: 4 });
     const res = await call(app, "POST", SALES, cookie, { itemId: "trout", quantity: 2 });
     expect(res.status).toBe(200);
-    expect(await backpack(farmId)).toEqual({ gold: 10, trout: 2 });
+    expect(await backpack(farmId)).toEqual({ gold: 20, trout: 2 });
   });
 
   it("sell all: the row goes, and Peachies appears even if there was none", async () => {
     const { cookie, farmId } = await seller({ "bloom-bass": 2, "fishing-pole": 1 });
     const res = await call(app, "POST", SALES, cookie, { itemId: "bloom-bass", quantity: 2 });
-    expect(((await res.json()) as { goldEarned: number }).goldEarned).toBe(80);
-    expect(await backpack(farmId)).toEqual({ gold: 80, "fishing-pole": 1 });
+    expect(((await res.json()) as { goldEarned: number }).goldEarned).toBe(160);
+    expect(await backpack(farmId)).toEqual({ gold: 160, "fishing-pole": 1 });
   });
 });
 
@@ -108,6 +108,6 @@ describe("TOWN-3: two sales at once never oversell", () => {
     const { cookie, farmId } = await seller({ trout: 5 });
     const results = await Promise.all(Array.from({ length: 5 }, () => call(app, "POST", SALES, cookie, { itemId: "trout", quantity: 2 })));
     expect(results.map((r) => r.status).sort()).toEqual([200, 200, 409, 409, 409]);
-    expect(await backpack(farmId)).toEqual({ gold: 20, trout: 1 });
+    expect(await backpack(farmId)).toEqual({ gold: 40, trout: 1 });
   });
 });

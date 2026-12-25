@@ -119,7 +119,7 @@ describe("LIB-7: an item's page", () => {
 describe("LIB-8: people, places and monsters", () => {
   it("a shop's page has everything it buys and sells", () => {
     for (const who of ["rocky", "petunia", "marnie", "walter", "daisy"] as const) expect(rows(`person:${who}`, "Buys")).toEqual(Object.keys(balance.shops.buys[who]).map((id) => `item:${id}`));
-    expect(words("person:gill")).toContain("Mythic 2,500 Peachies");
+    expect(words("person:gill")).toContain("Mythic 5,000 Peachies");
     expect(rows("person:petunia", "Sells")).toEqual(["item:watering-can", "item:iron-watering-can", "item:strawberry-seeds", "item:peach-seeds", "item:pumpkin-seeds", "item:coffee-seeds", "item:thistle-seeds"]);
     expect(rows("person:walter", "Builds")).toEqual(BUILDINGS.map((b) => `place:${b.id}`));
     for (const id of TOWNSPEOPLE) expect(words(`person:${id}`)).toContain(TOWN_BIOS[id]);
@@ -206,7 +206,7 @@ describe("LIB-13: worked out by playing it", () => {
     expect(words("monster:lichard")).toContain("50 + 8 + 40 − 35 = 63%");
   });
   it("the odds for each cast", () => {
-    expect(words("how:fishing")).toContain("Epic 0.82%, 1 in 121 1.29%, 1 in 78"); // 55% and 86% of 1.5%
+    expect(words("how:fishing")).toContain("Epic 0.82%, 1 in 121 1.17%, 1 in 85"); // 55% and 78% of 1.5%
   });
   it("the hit tables, the dungeon's only with Beta features", () => {
     expect(words("how:hit-chance")).toContain("Iron 66% 70% 75% 85%");
@@ -241,7 +241,7 @@ describe("LIB-9: How to play", () => {
   it("the worked examples are what the game works out", () => {
     const gold = chanceOf(12, 20 - harderBy(stageAt(31)));
     expect(words("how:mining")).toContain(`Mining level 12 with a Gold Pickaxe on stage 31: 54 + 12 + 20 − 20 = ${gold}%.`);
-    expect(words("how:fishing")).toContain(`Fishing level 12 with a Gold Fishing pole: 54 + 12 + 20 = ${chanceOf(12, 20)}%.`);
+    expect(words("how:fishing")).toContain(`Fishing level 12 with a Gold Fishing pole: 54 + 12 + 12 = ${chanceOf(12, 12)}%.`);
     const s = balance.bosses.scorchibald;
     expect(words("how:fighting")).toContain(`You hit 50 + 5 + 15 − 10 = ${hitChance(5, 15, s.defense)}% of the time, for 4 to 9.`);
     expect(words("how:fighting")).toContain(`It hits 50 + 10 − 5 = ${hitChance(s.offense, 0, 5)}% of the time. Its Belly Bump does 5 to 8, less the 4 your Armor blocks.`);
@@ -251,7 +251,7 @@ describe("LIB-9: How to play", () => {
     expect(words("how:mining")).toContain("Coal 05 d3 33.3%");
     expect(words("how:mining")).toContain("Necronium Ore 81 d21 4.8%");
     expect(words("how:foraging")).toContain("Honey 11 d3 33.3%");
-    expect(words("how:fishing")).toContain("Legendary 0.2% 500 Peachies");
+    expect(words("how:fishing")).toContain("Legendary 0.2% 1,000 Peachies");
     expect(words("how:fish-rarity")).toContain("Common 50.26% 12 4.188%, 1 in 24");
     expect(words("how:tools")).toContain("Iron 50 +15% 250");
     expect(words("how:harvest")).toContain("55% × 1 in 3 = 18.3% of harvests give 2.");
@@ -387,7 +387,7 @@ describe("LIBUI-3, LIBUI-4: lists and pages", () => {
     render(<Library start="how:fishing" />);
     const article = screen.getByRole("article");
     expect(article.querySelector("dl")!.compareDocumentPosition(screen.getByRole("region", { name: "First: does something bite?" }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(screen.getAllByRole("table")[0]).toHaveTextContent("Mythic0.04%2,500 Peachies");
+    expect(screen.getAllByRole("table")[0]).toHaveTextContent("Mythic0.04%5,000 Peachies");
     await userEvent.click(screen.getByRole("button", { name: "Lazy Lure Pond" }));
     expect(screen.getByRole("article", { name: "Lazy Lure Pond" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Rarities and fish sets" }));

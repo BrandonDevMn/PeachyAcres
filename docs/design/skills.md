@@ -29,7 +29,7 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
 - **SKILL-10** Every tool comes in ten tiers: Wooden, Stone, Copper, Iron, Gold, Diamond, Darksteel, Mythreal, Adamantine,
   Necronium (`shared/tools.ts`; the user's order and spelling).
   Any tool adds `balance.skills.toolBonus` points to its skill's chance (none for now), and each tier above
-  Wooden adds `balance.skills.toolBonusPerTier` more, on top
+  Wooden adds `balance.skills.toolBonusPerTier` more (a Fishing pole `balance.skills.poleBonusPerTier`), on top
   of the level and any blessing, up to the same maximum. The one in use counts (SKILL-13):
   Fishing pole, Pickaxe and Axe for finds; Watering can for abundant harvests; Milk pail for milk,
   eggs and dog finds. A Sword has none: it hits more often and harder (COMBAT-11) and takes less energy (COMBAT-12). Armor comes in the same

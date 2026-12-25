@@ -24,14 +24,14 @@ const energyOf = async (farmId: string) => (await env.DB.prepare("select energy 
 const json = async (res: Response) => (await res.json()) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- answers are checked field by field
 
 const GATHERS = [
-  ["fishing-pole", "/api/v1/me/fishing/casts", { spotId: "puddlewick-pond" }],
-  ["pickaxe", "/api/v1/me/mining/swings", { tunnelId: "sproutstone-tunnel" }],
-  ["axe", "/api/v1/me/foraging/forages", { woodlandId: "blossomwood-grove" }],
+  ["fishing-pole", "/api/v1/me/fishing/casts", { spotId: "puddlewick-pond" }, 31],
+  ["pickaxe", "/api/v1/me/mining/swings", { tunnelId: "sproutstone-tunnel" }, 21],
+  ["axe", "/api/v1/me/foraging/forages", { woodlandId: "blossomwood-grove" }, 21],
 ] as const;
 
 describe("SKILL-10, GATHER-9: a better tool finds more often", () => {
-  it.each(GATHERS)("Diamond %s: a d100 of 21 finds at level 1, 20 doesn't", async (kind, path, body) => {
-    for (const [roll, finds] of [[21, true], [20, false]] as const) {
+  it.each(GATHERS)("Diamond %s at level 1: the lowest d100 that finds, and one below", async (kind, path, body, from) => {
+    for (const [roll, finds] of [[from, true], [from - 1, false]] as const) {
       const app = createApp(() => NOW, picks(roll - 1, 0, 0));
       const { cookie } = await player(app, { [`diamond-${kind}`]: 1 });
       const answer = await json(await call(app, "POST", path, cookie, body));

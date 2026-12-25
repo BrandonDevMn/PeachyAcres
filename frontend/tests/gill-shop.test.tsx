@@ -18,7 +18,7 @@ import { openPlace, townTiles } from "./helpers/nav";
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
 const PRICES = [
-  { itemId: "trout", price: 5 },
+  { itemId: "trout", price: 10 },
   { itemId: "bloom-bass", price: 20 },
   { itemId: "sunburn-trout", price: 20 },
   { itemId: "pumpkin-perch", price: 20 },
@@ -145,16 +145,16 @@ describe("BAG-10, TOWN-6: a sale", () => {
     await atGill();
     await toSell();
     await userEvent.click(await screen.findByRole("button", { name: "Trout, 3" }));
-    await userEvent.click(screen.getByRole("button", { name: "Sell 1 for 5 Peachies" }));
-    await waitFor(() => expect(gold()).toHaveAccessibleName("15 gold"));
-    expect(screen.getByTestId("toast")).toHaveTextContent(`+5 Peachies${CATCHPHRASE}`);
+    await userEvent.click(screen.getByRole("button", { name: "Sell 1 for 10 Peachies" }));
+    await waitFor(() => expect(gold()).toHaveAccessibleName("20 gold"));
+    expect(screen.getByTestId("toast")).toHaveTextContent(`+10 Peachies${CATCHPHRASE}`);
     expect(screen.getByTestId("toast").querySelector("img")).toHaveAttribute("src", "/icons/person-gill.png");
     const card = within(screen.getByRole("dialog", { name: "Trout ×2" }));
     await userEvent.click(card.getByRole("button", { name: "All" }));
-    await userEvent.click(card.getByRole("button", { name: "Sell 2 for 10 Peachies" }));
+    await userEvent.click(card.getByRole("button", { name: "Sell 2 for 20 Peachies" }));
     expect(await screen.findByText(NO_FISH)).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(gold()).toHaveAccessibleName("25 gold");
+    expect(gold()).toHaveAccessibleName("40 gold");
     expect(server.sales).toEqual([
       { itemId: "trout", quantity: 1 },
       { itemId: "trout", quantity: 2 },
@@ -167,7 +167,7 @@ describe("BAG-10, TOWN-6: a sale", () => {
     server.refuse = true;
     await toSell();
     await userEvent.click(await screen.findByRole("button", { name: "Trout, 3" }));
-    await userEvent.click(screen.getByRole("button", { name: "Sell 1 for 5 Peachies" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sell 1 for 10 Peachies" }));
     expect(await screen.findByText(NO_FISH)).toBeInTheDocument();
   });
 
@@ -177,7 +177,7 @@ describe("BAG-10, TOWN-6: a sale", () => {
     server.failSale = true;
     await toSell();
     await userEvent.click(await screen.findByRole("button", { name: "Trout, 3" }));
-    await userEvent.click(screen.getByRole("button", { name: "Sell 1 for 5 Peachies" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sell 1 for 10 Peachies" }));
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
     const offline = vi.fn();
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 500 })));

@@ -153,7 +153,7 @@ describe("INV-6, INV-7, INV-14: the card", () => {
     expect(recipes("uncut-diamond")).toEqual(["diamond"]);
     expect(recipes("oak-wood")).toEqual(expect.arrayContaining(["stone-axe", "coal"]));
     expect(recipes("gold-medal-1")).toEqual([]);
-    expect([priceOf("aurora-ray"), priceOf("sand"), priceOf("gold"), kindName("gold"), gradeOf("stone"), gradeOf("iron-axe")!.text]).toEqual([2500, null, null, "Money", null, "Iron"]);
+    expect([priceOf("aurora-ray"), priceOf("sand"), priceOf("gold"), kindName("gold"), gradeOf("stone"), gradeOf("iron-axe")!.text]).toEqual([5000, null, null, "Money", null, "Iron"]);
   });
 
   it("opens on About; Used in says all a recipe takes and, for your own, how many you have; no tabs with only About", async () => {

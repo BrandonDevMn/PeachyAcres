@@ -32,12 +32,15 @@ export interface Tool {
   armor: number;
 }
 
+/** SKILL-10: points each tier above Wooden adds. */
+export const bonusPerTier = (kind: ToolKind): number => (kind === "fishing-pole" ? balance.skills.poleBonusPerTier : balance.skills.toolBonusPerTier);
+
 const toolOf = (kind: ToolKind, tier: ToolTier): Tool => ({
   itemId: tier === "wooden" ? kind : `${tier}-${kind}`,
   kind,
   tier,
   price: kind === "armor" ? null : ((kind === "sword" || kind === "milk-pail" ? balance.shops.smallToolPrices : balance.shops.toolPrices) as Partial<Record<ToolTier, number>>)[tier] ?? null,
-  bonus: kind === "sword" || kind === "armor" ? 0 : balance.skills.toolBonus + TOOL_TIERS.indexOf(tier) * balance.skills.toolBonusPerTier,
+  bonus: kind === "sword" || kind === "armor" ? 0 : balance.skills.toolBonus + TOOL_TIERS.indexOf(tier) * bonusPerTier(kind),
   energyPerGo: kind === "armor" ? 0 : (kind === "watering-can" ? balance.skills.waterEnergy : balance.skills.toolEnergy)[tier],
   durability: balance.skills.toolDurability[tier] * (kind === "watering-can" ? balance.skills.wateringCanLasts : 1),
   attackBonus: kind === "sword" ? balance.combat.attackBonus[tier] : 0,

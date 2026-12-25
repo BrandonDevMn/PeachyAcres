@@ -33,11 +33,14 @@ describe("SKILL-10, GATHER-8: ten tiers", () => {
 });
 
 describe("SKILL-10: what each tier adds", () => {
+  it("a Fishing pole: 3 more each, up to 27", () => {
+    expect(toolsOf("fishing-pole").map((t) => t.bonus)).toEqual([0, 3, 6, 9, 12, 15, 18, 21, 24, 27]);
+  });
   it("a Sword and armor have none", () => {
     expect(new Set(toolsOf("armor").map((t) => t.bonus))).toEqual(new Set([0]));
     expect(new Set(toolsOf("sword").map((t) => t.bonus))).toEqual(new Set([0]));
   });
-  it.each(TOOL_KINDS.filter((k) => k !== "sword" && k !== "armor"))("%s: none with a Wooden one, then 5 more each, up to 45", (kind) => {
+  it.each(TOOL_KINDS.filter((k) => k !== "sword" && k !== "armor" && k !== "fishing-pole"))("%s: none with a Wooden one, then 5 more each, up to 45", (kind) => {
     expect(toolsOf(kind).map((t) => t.bonus)).toEqual([0, 5, 10, 15, 20, 25, 30, 35, 40, 45]);
   });
 });

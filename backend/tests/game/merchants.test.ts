@@ -9,10 +9,10 @@ import { type ToolKind, toolsOf } from "../../src/shared/tools";
 const better = (kind: ToolKind) => toolsOf(kind).filter((t) => t.price).map(({ itemId, price }) => ({ itemId, price }));
 
 describe("TOWN-2: Gill's prices", () => {
-  it("FISH-6: 5 to 2,500 by rarity", () => {
-    expect(MERCHANTS.gill).toMatchObject({ trout: 5, "clover-carp": 15, "bloom-bass": 40, lanternfin: 100, "snow-queen-arowana": 500, "aurora-ray": 2500 });
+  it("FISH-6: 10 to 5,000 by rarity", () => {
+    expect(MERCHANTS.gill).toMatchObject({ trout: 10, "clover-carp": 30, "bloom-bass": 80, lanternfin: 200, "snow-queen-arowana": 1000, "aurora-ray": 5000 });
     expect(Object.keys(MERCHANTS.gill!)).toHaveLength(105);
-    expect(priceAt("gill", "trout")).toBe(5);
+    expect(priceAt("gill", "trout")).toBe(10);
   });
 
   it("he buys nothing else", () => {

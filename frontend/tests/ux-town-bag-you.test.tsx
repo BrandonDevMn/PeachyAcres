@@ -21,7 +21,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 type Item = { itemId: string; quantity: number };
 
-function shopServer(items: Item[], { prices = [{ itemId: "trout", price: 5 }], stock = [] as { itemId: string; price: number }[], failShop = false } = {}) {
+function shopServer(items: Item[], { prices = [{ itemId: "trout", price: 10 }], stock = [] as { itemId: string; price: number }[], failShop = false } = {}) {
   const sales: unknown[] = [];
   let backpack = items;
   vi.stubGlobal(
@@ -93,10 +93,10 @@ describe("TOWNUI-5: after a trade", () => {
         if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
         if (url === "/api/v1/me/inventory") return Response.json({ items: backpack });
         if (url === "/api/v1/me/field") return Response.json({ slots: [] });
-        if (url === "/api/v1/me/gill") return Response.json({ prices: [{ itemId: "trout", price: 5 }] });
+        if (url === "/api/v1/me/gill") return Response.json({ prices: [{ itemId: "trout", price: 10 }] });
         if (url === "/api/v1/me/gill/sales") {
-          backpack = [{ itemId: "gold", quantity: 15 }];
-          return Response.json({ itemId: "trout", quantity: 1, goldEarned: 5, items: backpack }, { status: 201 });
+          backpack = [{ itemId: "gold", quantity: 20 }];
+          return Response.json({ itemId: "trout", quantity: 1, goldEarned: 10, items: backpack }, { status: 201 });
         }
         throw new Error(`unexpected ${url}`);
       }),
@@ -106,9 +106,9 @@ describe("TOWNUI-5: after a trade", () => {
     await openPlace(/Off the Hook/);
     await userEvent.click(await screen.findByRole("button", { name: "Sell to Gill" }));
     await userEvent.click(await screen.findByRole("button", { name: "Trout, 1" }));
-    await userEvent.click(screen.getByRole("button", { name: "Sell 1 for 5 Peachies" }));
-    expect(await screen.findByTestId("toast")).toHaveTextContent("+5 Peachies");
-    expect(within(screen.getByRole("contentinfo")).getByTestId("hud-gold")).toHaveAccessibleName("15 gold");
+    await userEvent.click(screen.getByRole("button", { name: "Sell 1 for 10 Peachies" }));
+    expect(await screen.findByTestId("toast")).toHaveTextContent("+10 Peachies");
+    expect(within(screen.getByRole("contentinfo")).getByTestId("hud-gold")).toHaveAccessibleName("20 gold");
     expect(screen.getByTestId("toast")).toHaveTextContent(GILL_NETTER.catchphrase);
     expect(screen.queryByText(/You have \d+ Peachies/)).not.toBeInTheDocument();
   });
@@ -234,10 +234,10 @@ describe("BAG-4, BAG-10: an item's card", () => {
     const card = within(screen.getByRole("dialog", { name: "Bloom Bass ×1" }));
     expect(card.getByTestId("item-kind")).toHaveTextContent("Rare");
     expect(card.getByTestId("item-origin")).toHaveTextContent("Caught at Lazy Lure Pond in Spring");
-    expect(card.getByTestId("item-price")).toHaveTextContent("Gill pays 40 Peachies each");
+    expect(card.getByTestId("item-price")).toHaveTextContent("Gill pays 80 Peachies each");
     expect(vi.mocked(fetch).mock.calls.map(([u]) => u)).toEqual(["/api/v1/me/inventory"]);
     expect(card.queryByRole("button", { name: "Throw away" })).not.toBeInTheDocument(); // Gill buys it (ITEM-7)
-    await userEvent.click(card.getByRole("button", { name: "Sell 1 for 40 Peachies" }));
+    await userEvent.click(card.getByRole("button", { name: "Sell 1 for 80 Peachies" }));
     await waitFor(() => expect(sales).toEqual([{ itemId: "bloom-bass", quantity: 1 }]));
     expect(onToast).toHaveBeenCalledWith(expect.objectContaining({ icon: "/icons/person-gill.png", says: GILL_NETTER.catchphrase }));
   });
@@ -289,7 +289,7 @@ describe("BAG-6, BAG-7: you", () => {
 
 describe("FE-11: tap targets", () => {
   it("every shop and Bag button is at least 44 x 44", async () => {
-    shopServer(BAG, { prices: [{ itemId: "trout", price: 5 }], stock: [{ itemId: "strawberry-seeds", price: 10 }] });
+    shopServer(BAG, { prices: [{ itemId: "trout", price: 10 }], stock: [{ itemId: "strawberry-seeds", price: 10 }] });
     const { unmount } = render(<MerchantScreen merchant={PETUNIA_POTTS} onOffline={() => {}} />);
     await screen.findByRole("list", { name: "For sale" });
     for (const b of [...screen.getAllByRole("button", { hidden: true }), ...screen.getAllByRole("tab")]) {

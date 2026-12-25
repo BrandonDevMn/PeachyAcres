@@ -94,7 +94,7 @@ describe("FISH-6: the sets", () => {
 
   it("Gill pays the same for every fish of a rarity", () => {
     const pay = RARITIES.map((r) => [...new Set(FISH_BY_RARITY[r].map((id) => balance.shops.buys.gill[id]))]);
-    expect(pay).toEqual([[5], [15], [40], [100], [500], [2500]]);
+    expect(pay).toEqual([[10], [30], [80], [200], [1000], [5000]]);
     expect(Object.keys(balance.shops.buys.gill).sort()).toEqual([...FISH].sort());
   });
 

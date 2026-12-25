@@ -40,7 +40,7 @@ const START = chanceOf(1, B.skills.toolBonus);
 const guide = (id: string, group: string, title: string, about: string, icon: string, parts: Part[], more: Partial<Pick<WikiPage, "facts" | "beta">> = {}): WikiPage => ({ id: `how:${id}`, section: "how", group, title, about, icon, facts: [], parts, ...more });
 
 /** The sum every chance starts with, for a skill and its tool. A line with "- " in front is a bullet. */
-const chanceSum = (skill: string, tool: string): string[] => [`- ${B.skills.baseChance}% to start with`, `- +1% for each ${skill} level`, `- +${B.skills.toolBonusPerTier}% for each tier your ${tool} is above Wooden`];
+const chanceSum = (skill: string, tool: string, perTier: number = B.skills.toolBonusPerTier): string[] => [`- ${B.skills.baseChance}% to start with`, `- +1% for each ${skill} level`, `- +${perTier}% for each tier your ${tool} is above Wooden`];
 
 /** STAGE-6: what a stage takes off. */
 const off = (stage: number) => harderBy(stageAt(stage));
@@ -243,7 +243,7 @@ export const GUIDES: readonly WikiPage[] = [
     },
     {
       title: "The tiers",
-      lines: [`The same for every tool but the Watering can, which takes ${B.skills.waterEnergy.wooden} to ${B.skills.waterEnergy.necronium} energy a crop and lasts ${B.skills.wateringCanLasts} times as many uses. The bonus goes to the chance that tool helps with. A Sword's bonus is to hit, and Armor has neither energy nor a bonus.`],
+      lines: [`The same for every tool but the Fishing pole, whose bonus is smaller, and the Watering can, which takes ${B.skills.waterEnergy.wooden} to ${B.skills.waterEnergy.necronium} energy a crop and lasts ${B.skills.wateringCanLasts} times as many uses. The bonus goes to the chance that tool helps with. A Fishing pole's is ${B.skills.poleBonusPerTier}% a tier. A Sword's bonus is to hit, and Armor has neither energy nor a bonus.`],
       table: { head: ["Tier", "Energy", "Bonus", "Uses"], rows: TIERS.map((t) => [tierWord(t.tier), num(t.energyPerGo), `+${t.bonus}%`, num(t.durability)]) },
     },
     {
@@ -431,7 +431,7 @@ export const GUIDES: readonly WikiPage[] = [
         title: "First: does something bite?",
         lines: [
           `A ${D100} against your chance. It's the sum of:`,
-          ...chanceSum("Fishing", "Fishing pole"),
+          ...chanceSum("Fishing", "Fishing pole", B.skills.poleBonusPerTier),
           `- +${B.blessings.findBonus}% in March, from the [[how:blessings|blessing]]`,
           `It never goes above ${B.skills.maxChance}%. Fishing has no stages, so nothing ever makes it harder.`,
         ],

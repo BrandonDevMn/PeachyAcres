@@ -49,6 +49,8 @@ export const balance = {
     toolBonus: 0,
     /** Points it adds on top of that, for each tier above Wooden. */
     toolBonusPerTier: 5,
+    /** The same for a Fishing pole. The user's (2026-12-24). */
+    poleBonusPerTier: 3,
     /**
      * SKILL-16: energy for one use of any tool, by tier: a gathering go, an Attack, an animal milked or gathered from, a
      * dog sent. A Watering can has its own, below. The user's (2026-12-24).
@@ -113,35 +115,35 @@ export const balance = {
   shops: {
     /** What each townsperson pays per item, in Peachies. Someone who isn't listed for an item doesn't buy it. */
     buys: {
-      // By rarity, the same in every set (FISH-6): the user's, from Claude's suggestion (2026-12-24).
+      // By rarity, the same in every set (FISH-6): the user's, doubled to go with smaller pole bonuses (2026-12-24).
       gill: {
         // Common
-        trout: 5, "puddle-perch": 5, "mudpie-minnow": 5, "pebble-dace": 5, "acorn-chub": 5,
-        "button-bluegill": 5, "raindrop-minnow": 5, "ladybug-chub": 5, "mossback-loach": 5, "robin-dace": 5,
-        "puddlejump-goby": 5, "seedling-shiner": 5, "sandcastle-goby": 5, "lemonade-minnow": 5, "seashell-dace": 5,
-        "watermelon-sunfish": 5, "popsicle-tetra": 5, "beachball-chub": 5, "maple-leaf-minnow": 5, "harvest-haddock": 5,
-        "chestnut-carp": 5, "scarecrow-shiner": 5, "cranberry-chub": 5, "cornhusk-pickerel": 5, "snowflake-minnow": 5,
-        "mitten-chub": 5, "icicle-smelt": 5, "pinecone-dace": 5, "cocoa-cod": 5, "evergreen-perch": 5,
+        trout: 10, "puddle-perch": 10, "mudpie-minnow": 10, "pebble-dace": 10, "acorn-chub": 10,
+        "button-bluegill": 10, "raindrop-minnow": 10, "ladybug-chub": 10, "mossback-loach": 10, "robin-dace": 10,
+        "puddlejump-goby": 10, "seedling-shiner": 10, "sandcastle-goby": 10, "lemonade-minnow": 10, "seashell-dace": 10,
+        "watermelon-sunfish": 10, "popsicle-tetra": 10, "beachball-chub": 10, "maple-leaf-minnow": 10, "harvest-haddock": 10,
+        "chestnut-carp": 10, "scarecrow-shiner": 10, "cranberry-chub": 10, "cornhusk-pickerel": 10, "snowflake-minnow": 10,
+        "mitten-chub": 10, "icicle-smelt": 10, "pinecone-dace": 10, "cocoa-cod": 10, "evergreen-perch": 10,
         // Uncommon
-        "clover-carp": 15, "buttermilk-catfish": 15, "gingham-gourami": 15, "teapot-puffer": 15, "dandelion-darter": 15,
-        "tulip-tetra": 15, "butterfly-barb": 15, "umbrella-puffer": 15, "bumblebee-loach": 15, "eggshell-gourami": 15,
-        "pineapple-puffer": 15, "cabana-angelfish": 15, "coconut-snapper": 15, "firefly-tetra": 15, "hibiscus-wrasse": 15,
-        "candy-corn-tetra": 15, "plaid-bass": 15, "mushroom-puffer": 15, "apple-cider-cichlid": 15, "squirreltail-catfish": 15,
-        "candy-cane-killifish": 15, "gingerbread-bream": 15, "sweater-bass": 15, "penguin-puffer": 15, "mistletoe-tetra": 15,
+        "clover-carp": 30, "buttermilk-catfish": 30, "gingham-gourami": 30, "teapot-puffer": 30, "dandelion-darter": 30,
+        "tulip-tetra": 30, "butterfly-barb": 30, "umbrella-puffer": 30, "bumblebee-loach": 30, "eggshell-gourami": 30,
+        "pineapple-puffer": 30, "cabana-angelfish": 30, "coconut-snapper": 30, "firefly-tetra": 30, "hibiscus-wrasse": 30,
+        "candy-corn-tetra": 30, "plaid-bass": 30, "mushroom-puffer": 30, "apple-cider-cichlid": 30, "squirreltail-catfish": 30,
+        "candy-cane-killifish": 30, "gingerbread-bream": 30, "sweater-bass": 30, "penguin-puffer": 30, "mistletoe-tetra": 30,
         // Rare
-        "honeycomb-bream": 40, "bluebell-betta": 40, "quilted-discus": 40, "rosehip-arowana": 40, "bloom-bass": 40,
-        "cherry-blossom-fantail": 40, "wisteria-guppy": 40, "rainbow-needlefish": 40, "sunburn-trout": 40, "mango-tang": 40,
-        "tiki-triggerfish": 40, "lagoon-parrotfish": 40, "pumpkin-perch": 40, "turkeytail-gurnard": 40, "raven-gar": 40,
-        "amber-arapaima": 40, "frostbite-flounder": 40, "silver-bell-angelfish": 40, "nutcracker-triggerfish": 40, "hollyberry-fantail": 40,
+        "honeycomb-bream": 80, "bluebell-betta": 80, "quilted-discus": 80, "rosehip-arowana": 80, "bloom-bass": 80,
+        "cherry-blossom-fantail": 80, "wisteria-guppy": 80, "rainbow-needlefish": 80, "sunburn-trout": 80, "mango-tang": 80,
+        "tiki-triggerfish": 80, "lagoon-parrotfish": 80, "pumpkin-perch": 80, "turkeytail-gurnard": 80, "raven-gar": 80,
+        "amber-arapaima": 80, "frostbite-flounder": 80, "silver-bell-angelfish": 80, "nutcracker-triggerfish": 80, "hollyberry-fantail": 80,
         // Epic
-        "thunder-pike": 100, lanternfin: 100, "stained-glass-angelfish": 100, "peacock-killifish": 100, "maypole-oarfish": 100,
-        "hummingbird-swordfish": 100, "tidal-marlin": 100, "solar-flare-lionfish": 100, "volcano-grouper": 100, "bonfire-salmon": 100,
-        "haunted-anglerfish": 100, "harvest-moonfish": 100, "glacier-narwhalfish": 100, "chandelier-seadragon": 100, "blizzard-barracuda": 100,
+        "thunder-pike": 200, lanternfin: 200, "stained-glass-angelfish": 200, "peacock-killifish": 200, "maypole-oarfish": 200,
+        "hummingbird-swordfish": 200, "tidal-marlin": 200, "solar-flare-lionfish": 200, "volcano-grouper": 200, "bonfire-salmon": 200,
+        "haunted-anglerfish": 200, "harvest-moonfish": 200, "glacier-narwhalfish": 200, "chandelier-seadragon": 200, "blizzard-barracuda": 200,
         // Legendary
-        "golden-peach-koi": 500, "moonlit-sturgeon": 500, "rosewing-swallowtail": 500, "verdant-paddlefish": 500, "treasure-chest-boxfish": 500,
-        "summer-storm-sailfish": 500, "cornucopia-koi": 500, "phantom-coelacanth": 500, "north-star-swordfish": 500, "snow-queen-arowana": 500,
+        "golden-peach-koi": 1000, "moonlit-sturgeon": 1000, "rosewing-swallowtail": 1000, "verdant-paddlefish": 1000, "treasure-chest-boxfish": 1000,
+        "summer-storm-sailfish": 1000, "cornucopia-koi": 1000, "phantom-coelacanth": 1000, "north-star-swordfish": 1000, "snow-queen-arowana": 1000,
         // Mythic
-        "starfall-dragonfish": 2500, "blossomtide-leviathan": 2500, "sunfire-phoenixfish": 2500, "everember-wyrmfish": 2500, "aurora-ray": 2500,
+        "starfall-dragonfish": 5000, "blossomtide-leviathan": 5000, "sunfire-phoenixfish": 5000, "everember-wyrmfish": 5000, "aurora-ray": 5000,
       },
       // Raw things only: nobody buys cut jewels for now (the user, 2026-12-22), or Sand. The ores and Diamonds are the
       // user's, from Claude's suggestions (2026-12-23).
