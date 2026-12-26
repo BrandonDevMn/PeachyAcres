@@ -153,7 +153,8 @@ export function originOf(bagId: BagItemId): string {
     return id in balance.crafting.recipes ? `${TOOLS[tool.kind]}, or made at your workbench` : TOOLS[tool.kind]!; // TOWN-7
   }
   if (id in KEEPSAKES) return KEEPSAKES[id]!;
-  if (clothesOf(id)) return (STARTER_CLOTHES as readonly string[]).includes(id) ? "Every farmer starts with one. Put it on in Profile, under Wardrobe" : "Can't be found for now. Put it on in Profile, under Wardrobe"; // AVATAR-27
+  // AVATAR-27, TOWN-9
+  if (clothesOf(id)) return `${(STARTER_CLOTHES as readonly string[]).includes(id) ? "Every farmer starts with one, and Taylor Hemmings sells more" : clothesOf(id)!.set ? "Taylor Hemmings sells it" : "Can't be found for now"}. Put it on in Profile, under Wardrobe`;
   if (id === "milk") return "From your cows. Drink it, or use it in your creamery. Daisy Grazer buys it"; // docs/design/animals.md
   if (dairyOf(id)) return `Made in your creamery${foodInfo(id) ? "" : ". Can't be eaten on its own"}`; // CREAM-3
   if (id === "honey") return `Found foraging, from stage ${HONEY_FROM}. Makes Yogurt in your creamery`; // GATHER-5

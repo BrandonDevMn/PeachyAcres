@@ -168,6 +168,8 @@ export const balance = {
     toolPrices: { wooden: 0, iron: 1000 },
     /** The same for a Sword or Milk pail. */
     smallToolPrices: { wooden: 0, iron: 500 },
+    /** Any piece of clothing at Taylor's: the user's, from Claude's suggestion (2026-12-26). */
+    clothesPrice: 250,
     /** A seed at Petunia's. */
     seedPrice: 10,
     /** Feed at Daisy's. */

@@ -235,7 +235,7 @@ describe("SHELL-14: the launcher", () => {
     const tiles = (name: string) => within(within(l).getByRole("region", { name })).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
     expect(tiles("Activities")).toEqual(["Fishing", "Mining", "Foraging"]);
     expect(tiles("Your farm")).toEqual(["Farm", "Plots", "Barns", "Coops", "Kennels", "Workbench", "Kitchen", "Smelters", "Creamery", "Alchemy", "Magic Table", "Aquarium", "Bonfire", "Sleep", "Mail", "Calendar"]);
-    expect(tiles("Town")).toEqual(["Off the Hook, Fishmonger", "Rock Bottom, Rocks & jewels", "Seed You Later, Seeds & crops", "Bone to Pick, Monster hunter", "All Together Now, Community center", "Nailed It, Carpenter", "Brewitched, Wizard's Workshop", "The Moo-tique, Farm animals", "The Lucky Peach, Casino", "Join the Club, Guild hall", "Shelf Help, Library", "News Board, Jobs & updates"]);
+    expect(tiles("Town")).toEqual(["Off the Hook, Fishmonger", "Rock Bottom, Rocks & jewels", "Seed You Later, Seeds & crops", "Bone to Pick, Monster hunter", "All Together Now, Community center", "Nailed It, Carpenter", "Brewitched, Wizard's Workshop", "The Moo-tique, Farm animals", "Seams Right, Clothier", "The Lucky Peach, Casino", "Join the Club, Guild hall", "Shelf Help, Library", "News Board, Jobs & updates"]);
     expect(tiles("You")).toEqual(["Todos", "Bag", "Fishe-dex", "Profile", "Relationships"]);
     expect(tiles("Miscellaneous")).toEqual(["Dice", "Life Counter", "Solitaire", "Settings", "Updater", "Share"]);
     expect(within(l).getAllByRole("list")[0]!.className).toContain("grid-cols-4");
@@ -246,7 +246,7 @@ describe("SHELL-14: the launcher", () => {
     await userEvent.click(openButton());
     const tile = within(launcher()).getByRole("button", { name: "Nailed It, Carpenter" });
     expect(tile).toHaveTextContent(/^Carpenter$/);
-    expect([...within(launcher()).getByRole("region", { name: "Town" }).querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Fishmonger", "Rocks & jewels", "Seeds & crops", "Monster hunter", "Community center", "Carpenter", "Wizard's Workshop", "Farm animals", "Casino", "Guild hall", "Library", "News Board"]);
+    expect([...within(launcher()).getByRole("region", { name: "Town" }).querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Fishmonger", "Rocks & jewels", "Seeds & crops", "Monster hunter", "Community center", "Carpenter", "Wizard's Workshop", "Farm animals", "Clothier", "Casino", "Guild hall", "Library", "News Board"]);
   });
 
   it("tiles' pictures: the places, the farm, the storefronts, Todos", async () => {

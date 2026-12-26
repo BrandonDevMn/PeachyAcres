@@ -37,7 +37,7 @@ pieces below; screen docs name them instead of restyling them.
 - **DS-4** Every in-game picture is pixel art on a 48 × 48 grid (scenes 256 × 240), at most 32
   colours, shown with `image-rendering: pixelated` so each art pixel is a sharp block. Screens ask
   for an icon by id from `src/icons.ts`; files are `public/icons/<id>.png`. Ids are kinds:
-  `menu-`, `item-`, `farm-`, `character-`, `anim-`, and so on. Scenes may use up to 64 colours.
+  `menu-`, `item-`, `farm-`, `anim-`, and so on. Scenes may use up to 64 colours.
   *Why PNG, not SVG:* smaller and easier to edit for pixel art.
 - **DS-5** Every picture keeps a fixed size and a soft peach placeholder while it loads, so
   nothing jumps (small glyphs in bars, menus and the wordmark have no placeholder, nor does the farm on wide screens, SHELL-24).

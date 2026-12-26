@@ -20,8 +20,11 @@ function ramp(shades: Shades): number[][] {
   });
 }
 
-/** A sheet's pixels in a player's colors. Both pictures are RGBA and the same size; neither is changed. */
-export function tint(picture: Uint8ClampedArray, parts: Uint8ClampedArray, shades: Partial<Record<keyof typeof CODE, Shades>>): Uint8ClampedArray<ArrayBuffer> {
+/** What's beside every color: scripts/make-avatar.py OUTLINE. */
+const OUTLINE = [66, 28, 4];
+
+/** A sheet's pixels in a player's colors. Both pictures are RGBA and the same size; neither is changed. `painted`: the picture has its own colors under it. */
+export function tint(picture: Uint8ClampedArray, parts: Uint8ClampedArray, shades: Partial<Record<keyof typeof CODE, Shades>>, painted = false): Uint8ClampedArray<ArrayBuffer> {
   const ramps = new Map(Object.entries(shades).map(([part, s]) => [CODE[part as keyof typeof CODE] / 40, ramp(s)]));
   const out = new Uint8ClampedArray(picture);
   for (let i = 0; i < out.length; i += 4) {
@@ -29,7 +32,7 @@ export function tint(picture: Uint8ClampedArray, parts: Uint8ClampedArray, shade
     if (!colors) continue;
     const color = colors[parts[i + 1]!]!;
     const share = parts[i + 2]! / 255;
-    for (let n = 0; n < 3; n++) out[i + n] = out[i + n]! * (1 - share) + color[n]! * share;
+    for (let n = 0; n < 3; n++) out[i + n] = (painted ? OUTLINE[n]! : out[i + n]!) * (1 - share) + color[n]! * share;
   }
   return out;
 }

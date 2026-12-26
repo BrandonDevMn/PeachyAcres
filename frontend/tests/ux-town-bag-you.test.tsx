@@ -149,7 +149,7 @@ describe("INV-11, INV-15: categories", () => {
     const lines = Object.fromEntries(ITEMS.filter((i) => i.id !== "gold").map((i) => [i.id, [CATEGORY_NAME[categoryOf(i.id)!], originOf(i.id)]]));
     const made = (kind: string) => Object.fromEntries([...["stone", "copper", "gold", "diamond", "darksteel", "mythreal", "adamantine", "necronium"].map((t) => [`${t}-${kind}`, ["Tools", "Made at your workbench"]])]);
     expect(lines).toEqual({
-      ...Object.fromEntries(CLOTHES.map(({ id }) => [id, ["Clothes", `${["plaid-shirt", "overalls", "boots"].includes(id) ? "Every farmer starts with one" : "Can't be found for now"}. Put it on in Profile, under Wardrobe`]])), // AVATAR-27
+      ...Object.fromEntries(CLOTHES.map(({ id }) => [id, ["Clothes", `${["plaid-shirt", "overalls", "boots"].includes(id) ? "Every farmer starts with one, and Taylor Hemmings sells more" : id === "jack-o-lantern" ? "Can't be found for now" : "Taylor Hemmings sells it"}. Put it on in Profile, under Wardrobe`]])), // AVATAR-27
       "fishing-pole": ["Tools", "From Gill Netter"],
       "iron-fishing-pole": ["Tools", "From Gill Netter, or made at your workbench"],
       ...made("fishing-pole"),

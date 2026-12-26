@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-25 (after change 192). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-26 (after change 193). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -254,9 +254,12 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   (AVATAR-26 to AVATAR-28); the body is free to change, and made at setup (PLAYER-2). Everyone starts with one outfit, the user's choice, knowing farmers look
   alike until there's a way to get clothes: **suggest that next**. The Flower and Sun hats are gone; Petunia and Daisy wear the Straw Hat. Migration 0047 adds a
   column; the starter clothes come the first time a farmer plays. The overalls have their buttons back. Claude's picks: the Plain Shirt white, Jeans denim and
-  Sneakers red, two scarves, the last worn piece stays, and 49 library lines. **In the next release** delete `frontend/public/icons/character-*.png` and
-  `public/farm/{fishing,mining,foraging}-banner.webp` (the user said yes; they wait for pages still open), and their exceptions in `pixel-icons` and
-  `no-pop-in` tests.
+  Sneakers red, two scarves, the last worn piece stays, and 49 library lines.
+- Change 193 shipped: Taylor Hemmings sells clothes at Seams Right (TOWN-8, TOWN-9), 42 pieces in the Core set at 250 each, and any piece can be any color
+  (AVATAR-30). Ten look-alikes are gone and the townspeople who wore them wear the twin. No migration; a new route, `/me/taylor`. Claude's picks: each piece
+  remembers its color, a piece given away is back in its own, Taylor buys nothing, 3 library lines, and Taylor's colors. The old profile pictures and three action
+  banners are deleted. The Jack-o'-lantern waits for a Fall set, **a natural next step**; the user hasn't asked for it yet.
+  **On the phone:** Seams Right, the Wardrobe with a recolored hat and shirt, and Rocky's and Paige's shops.
 - The user asked about storage (2026-12-24): iOS 17 and later gives a Home Screen app about 60% of the disk; everything in `public/` is about 20 MB, the avatars' 5 of them read only when worn.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.

@@ -14,7 +14,7 @@ export default function AvatarTab({ clothes = false, avatar, items, onSaved, onO
   const [said, setSaid] = useState<{ text: string; refused?: true } | null>(null);
   const armor = useWornArmor(items);
   const look = wholeAvatar({ ...avatar, ...changes });
-  const changed = (Object.keys(look) as (keyof Avatar)[]).some((key) => look[key] !== avatar[key]);
+  const changed = (Object.keys(look) as (keyof Avatar)[]).some((key) => JSON.stringify(look[key]) !== JSON.stringify(avatar[key]));
 
   async function save() {
     setSaving(true);

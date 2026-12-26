@@ -100,7 +100,7 @@ describe("AVATAR-23: action stages", () => {
 });
 
 describe("AVATAR-24: the shops", () => {
-  const SHOPS = [[/^Off the Hook/, "gill"], [/^Rock Bottom/, "rocky"], [/^Seed You Later/, "petunia"], [/^Bone to Pick/, "marnie"], [/^All Together Now/, "bonnie"], [/^Nailed It/, "walter"], [/^Brewitched/, "brewce"], [/^The Moo-tique/, "daisy"], [/^The Lucky Peach/, "lola"], [/^Join the Club/, "buddy"], [/^Shelf Help/, "paige"]] as const;
+  const SHOPS = [[/^Off the Hook/, "gill"], [/^Rock Bottom/, "rocky"], [/^Seed You Later/, "petunia"], [/^Bone to Pick/, "marnie"], [/^All Together Now/, "bonnie"], [/^Nailed It/, "walter"], [/^Brewitched/, "brewce"], [/^The Moo-tique/, "daisy"], [/^Seams Right/, "taylor"], [/^The Lucky Peach/, "lola"], [/^Join the Club/, "buddy"], [/^Shelf Help/, "paige"]] as const;
 
   it.each(SHOPS)("%s: you and the shopkeeper stand in the shop's own picture", async (place) => {
     await visit(place);

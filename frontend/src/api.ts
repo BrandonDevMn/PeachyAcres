@@ -498,6 +498,13 @@ export async function getAlchemy(): Promise<AlchemyResponse> {
   if (!res.ok) throw new Error(`Alchemy failed: ${res.status}`);
   return (await res.json()) as AlchemyResponse;
 }
+/** Taylor's clothes, docs/design/town.md (TOWN-8). */
+export async function getClothier(): Promise<MerchantResponse> {
+  const res = await apiFetch("/me/taylor");
+  if (!res.ok) throw new Error(`Clothier failed: ${res.status}`);
+  return (await res.json()) as MerchantResponse;
+}
+export const buyClothes = (itemId: string) => livestock<PurchaseResponse>("/me/taylor/purchases", { itemId }, "Buying clothes");
 export const buyStand = (stand: number) => livestock<StandBuildResponse>("/me/alchemy", { stand }, "Buying an alchemy stand");
 export const loadStands = (request: StandLoadRequest) => livestock<StandWorkResponse>("/me/alchemy/loads", request, "Loading an alchemy stand");
 export const takePotions = (request: StandTakeRequest) => livestock<StandWorkResponse>("/me/alchemy/potions", request, "Emptying an alchemy stand");

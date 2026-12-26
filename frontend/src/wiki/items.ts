@@ -100,7 +100,7 @@ function sources(id: ItemId): Line[] {
   if (id === "gold") lines.push("Sell things to [[how:selling|the shops]], finish [[how:jobs|jobs]], or win at [[place:lola]] and [[how:solitaire]].");
   if (runeOf(id)) lines.push("Can't be found for now.");
   const wearer = clothesOf(id) && RESIDENTS.find((r) => (clothesIn(TOWN_LOOKS[r]) as string[]).includes(id));
-  if (clothesOf(id)) lines.push(...((STARTER_CLOTHES as readonly string[]).includes(id) ? ["Every farmer starts with one."] : [...(wearer ? [`[[person:${wearer}]] wears one.`] : []), "Can't be found for now, but a guildmate can give you one: see [[how:guilds]]."])); // AVATAR-27
+  if (clothesOf(id)) lines.push(...((STARTER_CLOTHES as readonly string[]).includes(id) ? ["Every farmer starts with one."] : wearer ? [`[[person:${wearer}]] wears one.`] : []), clothesOf(id)!.set ? `[[person:taylor]] sells it all year for ${peachies(B.shops.clothesPrice)}.` : "Can't be found for now."); // AVATAR-27, TOWN-9
   if (gone(id)) lines.push("Can't be found for now. Keep any you have.");
   return lines;
 }
@@ -149,7 +149,7 @@ function parts(id: ItemId): Part[] {
     ...(foodInfo(id) ? ["It never takes you past your maximum. In a battle it uses your turn. See [[how:cooking]]."] : []),
     ...(spellInfo(id) ? ["Cast it in a battle, with the Item button. It's used up, hit or miss. See [[how:magic]]."] : []),
     ...(runeOf(id) ? [`Goes on a tool at your [[place:magic-table]]. ${runeLine(runeOf(id)!)}. See [[how:magic]].`] : []),
-    ...(clothesOf(id) ? ["Put it on in your [[place:profile]], under Wardrobe. It's only for looks. The last one of something you're wearing stays in your Bag."] : []),
+    ...(clothesOf(id) ? ["Put it on in your [[place:profile]], under Wardrobe, in any color: see [[how:clothes]]. It's only for looks. The last one of something you're wearing stays in your Bag."] : []),
     ...(isFish(id) ? ["It can live in your [[place:aquarium]]."] : []),
     ...(id === "feed" ? [`${B.animals.troughFeed} fills a trough, which feeds everyone in that barn, coop or kennel for a day.`] : []),
     ...(id === "gold" ? ["Money. You spend it at the shops, on Walter's buildings and Brewce's magic, on plots and animals, and at the casino."] : []),

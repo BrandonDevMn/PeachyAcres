@@ -7,7 +7,7 @@ import type { Woodland } from "@shared/woodlands";
 // Every page, its name, picture and parent: docs/ux/app-shell.md (SHELL-1, SHELL-6). Pages the
 // launcher opens have no parent; deep pages go Back to theirs.
 
-export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "delving" | "marnie" | "news" | "relationships" | "community" | "mailbox" | "calendar" | "workbench" | "kitchen" | "smelters" | "creamery" | "alchemy" | "magic-table" | "aquarium" | "bonfire" | "plots" | "plot" | "walter" | "brewce" | "barns" | "barn" | "daisy" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "solitaire" | "hay-there" | "dogs" | "guilds" | "guild" | "guild-member" | "library" | "library-topic" | "battle" | "inventory" | "fishe-dex" | "sell" | "profile" | "settings" | "farmers" | "updater" | "dice" | "life-counter";
+export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "delving" | "marnie" | "news" | "relationships" | "community" | "mailbox" | "calendar" | "workbench" | "kitchen" | "smelters" | "creamery" | "alchemy" | "magic-table" | "aquarium" | "bonfire" | "plots" | "plot" | "walter" | "brewce" | "barns" | "barn" | "daisy" | "taylor" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "solitaire" | "hay-there" | "dogs" | "guilds" | "guild" | "guild-member" | "library" | "library-topic" | "battle" | "inventory" | "fishe-dex" | "sell" | "profile" | "settings" | "farmers" | "updater" | "dice" | "life-counter";
 
 export interface PageConfig {
   /** The title in the top bar. */
@@ -40,6 +40,7 @@ export const PAGES: Record<Page, PageConfig> = {
   walter: { name: "Nailed It", tagline: "Carpenter", iconSrc: shopIcon("walter") }, // docs/design/animals.md
   brewce: { name: "Brewitched", tagline: "Wizard's Workshop", iconSrc: shopIcon("brewce") }, // docs/design/town.md
   daisy: { name: "The Moo-tique", tagline: "Farm animals", iconSrc: shopIcon("daisy") }, // docs/design/animals.md
+  taylor: { name: "Seams Right", tagline: "Clothier", iconSrc: shopIcon("taylor") }, // docs/design/town.md
   lola: { name: "The Lucky Peach", tagline: "Casino", iconSrc: shopIcon("lola") }, // docs/design/casino.md
   guilds: { name: "Join the Club", tagline: "Guild hall", iconSrc: shopIcon("buddy") }, // docs/design/guilds.md
   library: { name: "Shelf Help", tagline: "Library", iconSrc: shopIcon("paige") }, // docs/design/library.md
@@ -129,6 +130,7 @@ export const TOWN_BIOS: Record<string, string> = {
   walter: "Walter is a good-natured carpenter who believes anything can be fixed with a hammer, a few nails and a cup of tea. He insists on giving every barn he builds a name and quietly wishes it good luck before leaving. His own garden shed has been under construction for eleven years.",
   brewce: "Brewce came to Peachy Acres to perfect his potion recipes, but mostly perfected his apple crumble. He insists that every spell needs a pinch of magic and every wizard needs a good nap. His hat is enchanted to remember where he left his glasses, which would be helpful if he could remember where he left his hat. He runs Brewitched with a kettle on the boil and a very strict no-frog-in-the-teacup policy.",
   daisy: "Daisy is a cheerful livestock dealer who knows every cow in Peachyville by name, birthday and favorite snack. She insists that happy cows produce happier milk and reads them bedtime stories whenever business is slow. Her favorite cow, Pudding, has been employee of the month for six consecutive years.",
+  taylor: "Taylor Hemmings believes the best outfit is whatever makes you feel like yourself. They love helping neighbors find their favorite colors, and they're known for giving their shop mirror a little pep talk. Taylor never passes up a stray button because, as they insist, buttons are jacket seeds.",
   lola: "Lola Stakes runs Peachyville's pocket-sized casino, where the lamps are warm, the cards are clean, and nobody is allowed to glare at the dice. She remembers every neighbor's favorite snack but routinely forgets where she put the key to the till. Lola claims luck is just good manners with sparkles on it. Secretly, she turns every chair one inch clockwise before opening because she is convinced the building prefers it that way.",
   buddy: "Buddy has never met a stranger. He carries the spare keys to every clubhouse in Peachyville, knows forty-one secret handshakes, and cries at every new guild's first meeting. He once started a club for people who don't like clubs. It has the best attendance in town.",
   paige: "Paige has read every book in Peachyville twice, including the ones about soil. She whispers even when she's outdoors, uses a pressed leaf as a bookmark, and always has a pencil lost somewhere in her hair. She never charges late fees, but she does look very disappointed.",

@@ -1,4 +1,4 @@
-import { type Avatar, CLOTHES, DEFAULT_AVATAR, clothesOf, wholeAvatar } from "../shared/avatar";
+import { type Avatar, CLOTHES, DEFAULT_AVATAR, clothesOf, shownOnly, wholeAvatar } from "../shared/avatar";
 import { itemName, type BagItemId } from "../shared/items";
 import { toolsOf } from "../shared/tools";
 import type { Looks } from "../shared/types";
@@ -26,7 +26,7 @@ export const LOOKS = `ch.avatar_look as avatarLook, ch.avatar_skin as avatarSkin
 export type LooksRow = SavedLook & { armorInUse: string | null };
 
 export function looksOf({ armorInUse, ...row }: LooksRow): Looks {
-  const avatar = savedAvatar(row) ?? DEFAULT_AVATAR;
+  const avatar = shownOnly(savedAvatar(row) ?? DEFAULT_AVATAR);
   return { avatar, armor: avatar.showArmor ? (armorInUse as BagItemId | null) : null };
 }
 

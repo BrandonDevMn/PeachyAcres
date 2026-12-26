@@ -218,12 +218,12 @@ def write(slot, name, pieces):
 base = Look("farmer.png", own_top="bib", own_shoes="brown")
 plaid = Look("clothes/plaid-jeans.png", own_top="plaid", own_shoes="brown")
 bob = Look("clothes/bob-shirt-jeans-sneakers.png", own_shoes="canvas")
-people = {n: Look(f"people/{n}.png") for n in ("gill", "rocky", "petunia", "walter", "marnie", "brewce", "daisy", "lola", "bonnie", "paige", "buddy")}
+people = {n: Look(f"people/{n}.png") for n in ("gill", "rocky", "petunia", "walter", "marnie", "brewce", "daisy", "lola", "bonnie", "paige", "buddy", "taylor")}
 
 
 # --- Heads: hair and face, with no eyes. Behind a beard, the farmer's own chin. ---
 smooth_a, smooth_c = base.take(base.parts["head"])
-HEADS = {"tousled": base, "bob": bob, "short": people["gill"], "wild": people["rocky"], "braids": people["petunia"], "ponytail": people["marnie"], "shaggy": people["brewce"], "wavy": people["daisy"], "curls": people["lola"], "updo": people["bonnie"], "bun": people["paige"], "short-curls": people["buddy"]}
+HEADS = {"tousled": base, "bob": bob, "short": people["gill"], "wild": people["rocky"], "braids": people["petunia"], "ponytail": people["marnie"], "shaggy": people["brewce"], "wavy": people["daisy"], "curls": people["lola"], "updo": people["bonnie"], "bun": people["paige"], "short-curls": people["buddy"], "swept-back": people["taylor"]}
 for name, look in HEADS.items():
     a, c = look.take(look.parts["head"])
     if look.cores["beard"].any():
@@ -276,7 +276,7 @@ for name, look in {"fisherman": people["gill"], "full": people["walter"], "scruf
     write("beard", name, {"beard": (a, c)})
 
 # --- Tops: the body without the near arm, the arm at rest as painted, and its two pieces. ---
-TOPS = {"plaid-shirt": plaid, "plain-shirt": bob, "raincoat": people["gill"], "tweed-waistcoat": people["rocky"], "garden-apron": people["petunia"], "work-vest": people["walter"], "explorers-vest": people["marnie"], "wizards-coat": people["brewce"], "farm-vest": people["daisy"], "dealers-waistcoat": people["lola"], "embroidered-vest": people["bonnie"], "cardigan": people["paige"], "captains-waistcoat": people["buddy"]}
+TOPS = {"plaid-shirt": plaid, "plain-shirt": bob, "raincoat": people["gill"], "tweed-waistcoat": people["rocky"], "garden-apron": people["petunia"], "work-vest": people["walter"], "explorers-vest": people["marnie"], "wizards-coat": people["brewce"], "farm-vest": people["daisy"], "dealers-waistcoat": people["lola"], "embroidered-vest": people["bonnie"], "cardigan": people["paige"], "captains-waistcoat": people["buddy"], "button-up-bloom-jacket": people["taylor"]}
 GREEN_ICON = ("#8a7a68", "#cdbfae", "#efe6da")
 shown = {}
 for name, look in TOPS.items():
@@ -296,7 +296,7 @@ for name, look in TOPS.items():
     shown[f"top/{name}"] = look.shades["top"]
 
 # --- Bottoms: carried on up under any top, and behind the arm. ---
-BOTTOMS = {"overalls": base, "jeans": plaid, "trousers": people["gill"], "tweed-trousers": people["rocky"], "garden-skirt": people["petunia"], "patched-trousers": people["walter"], "cargo-trousers": people["marnie"], "wizards-trousers": people["brewce"], "riding-trousers": people["daisy"], "slim-trousers": people["lola"], "long-skirt": people["bonnie"], "pleated-skirt": people["paige"], "smart-trousers": people["buddy"]}
+BOTTOMS = {"overalls": base, "jeans": plaid, "patched-trousers": people["walter"], "cargo-trousers": people["marnie"], "riding-trousers": people["daisy"], "slim-trousers": people["lola"], "long-skirt": people["bonnie"], "pleated-skirt": people["paige"], "smart-trousers": people["buddy"]}
 for name, look in BOTTOMS.items():
     a, c = look.take(look.parts["bottoms"])
     if name != "overalls":
@@ -334,7 +334,7 @@ for name, look in BOTTOMS.items():
     shown[f"bottoms/{name}"] = look.shades["bottoms"]
 
 # --- Shoes ---
-SHOES = {"boots": base, "sneakers": bob, "rubber-boots": people["gill"], "lace-ups": people["rocky"], "clogs": people["petunia"], "work-boots": people["walter"], "buckled-boots": people["marnie"], "curly-shoes": people["brewce"], "riding-boots": people["daisy"], "heels": people["lola"], "buckled-shoes": people["bonnie"], "ankle-boots": people["paige"], "polished-shoes": people["buddy"]}
+SHOES = {"boots": base, "sneakers": bob, "rubber-boots": people["gill"], "lace-ups": people["rocky"], "clogs": people["petunia"], "buckled-boots": people["marnie"], "curly-shoes": people["brewce"], "riding-boots": people["daisy"], "buckled-shoes": people["bonnie"], "berry-step-loafers": people["taylor"]}
 for name, look in SHOES.items():
     # Not the specks of cuff above them.
     _, piece, sizes, _ = cv2.connectedComponentsWithStats(look.cores["shoes"].astype(np.uint8))

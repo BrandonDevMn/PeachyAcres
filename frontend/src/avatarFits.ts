@@ -11,5 +11,6 @@ export const FITS: Record<string, { width: number; height: number; pieces: Recor
   "headwear/goggles": { width: 375, height: 173, pieces: { front: [0, 158, 317, 375, 173] } },
   "headwear/jack-o-lantern": { width: 478, height: 476, pieces: { front: [0, 111, 212, 478, 476] } },
   "glasses/round-glasses": { width: 245, height: 110, pieces: { front: [0, 269, 474, 245, 110] } },
+  "glasses/honeycomb-frames": { width: 239, height: 89, pieces: { front: [0, 280, 483, 239, 89] } },
   "scarf/scarf": { width: 287, height: 233, pieces: { front: [0, 220, 602, 287, 233] } },
 };

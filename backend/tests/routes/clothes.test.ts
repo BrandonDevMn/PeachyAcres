@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { hashToken } from "../../src/auth/session";
 import { createApp } from "../../src/index";
 import { AVATAR_COLORS, CLOTHES, DEFAULT_AVATAR, STARTER_CLOTHES, clothesIn, wholeAvatar } from "../../src/shared/avatar";
+import { looksOf } from "../../src/routes/avatars";
 import { ITEMS } from "../../src/shared/items";
 import { NOW, call, signedInFarm, wearClothes } from "../helpers/session";
 
@@ -32,17 +33,36 @@ const avatarOf = async (cookie: string) => ((await (await call(app, "GET", "/api
 const code = async (res: Response) => [res.status, ((await res.json()) as { error?: { code: string } }).error?.code];
 
 describe("AVATAR-26: clothes are items", () => {
-  it("49 of them, each in the item list under its own id, in one color", () => {
-    expect(["headwear", "top", "bottoms", "shoes", "glasses", "scarf"].map((slot) => CLOTHES.filter((w) => w.slot === slot).length)).toEqual([7, 13, 13, 13, 1, 2]);
-    for (const { id, name, slot, color } of CLOTHES) {
+  it("43 of them, 42 in Core, each in the item list under its own id, with a color it comes in", () => {
+    const by = (from: typeof CLOTHES) => ["headwear", "top", "bottoms", "shoes", "glasses", "scarf"].map((slot) => from.filter((w) => w.slot === slot).length);
+    expect(by(CLOTHES.filter((w) => w.set === "core"))).toEqual([6, 14, 9, 10, 2, 1]);
+    expect(CLOTHES.filter((w) => !w.set).map((w) => w.id)).toEqual(["jack-o-lantern"]);
+    for (const { id, name, color } of CLOTHES) {
       expect(ITEMS.filter((i) => i.id === id)).toEqual([{ id, name }]);
-      expect(AVATAR_COLORS.topColor.some((c) => c.id === color), id).toBe(slot !== "headwear" && slot !== "glasses");
+      expect(AVATAR_COLORS.topColor.some((c) => c.id === color), id).toBe(true);
     }
   });
+});
 
-  it("whatever color a page sends, it's the item's own", () => {
-    expect(wholeAvatar({ ...DEFAULT_AVATAR, top: "raincoat", topColor: "pink", scarf: "rose-scarf" })).toMatchObject({ topColor: "yellow", scarfColor: "rose", bottomsColor: "denim" });
-    expect(clothesIn(wholeAvatar({ ...LOOK, scarf: "rose-scarf" }))).toEqual(["straw-hat", "raincoat", "overalls", "boots", "rose-scarf"]);
+describe("AVATAR-30: any color for anything worn", () => {
+  it("what's worn has the color picked for that piece, or its own; a slot's color from an older page is ignored", () => {
+    const look = wholeAvatar({ ...DEFAULT_AVATAR, top: "raincoat", topColor: "pink", headwear: "wizard-hat", dyes: { "wizard-hat": "purple", jeans: "tan" } });
+    expect(look).toMatchObject({ topColor: "yellow", headwearColor: "purple", bottomsColor: "denim" });
+    expect(wholeAvatar({ ...look, bottoms: "jeans" }).bottomsColor).toBe("tan");
+    expect(wholeAvatar({ dyes: { gone: "pink", boots: "tartan", overalls: "red" } } as never)).toMatchObject({ dyes: { overalls: "red" }, bottomsColor: "red" });
+    expect(clothesIn(look)).toEqual(["wizard-hat", "raincoat", "overalls", "boots"]);
+  });
+
+  it("is saved by piece, kept through an older page's save, and others get only the ones that show", async () => {
+    const cookie = await farmer("ClothesDye1");
+    const look = { ...DEFAULT_AVATAR, dyes: { boots: "pink", jeans: "tan" }, shoesColor: "pink" };
+    expect((await call(app, "PUT", PATH, cookie, look)).status).toBe(200);
+    expect(await avatarOf(cookie)).toEqual(look);
+    const { dyes: _, ...older } = DEFAULT_AVATAR;
+    expect((await call(app, "PUT", PATH, cookie, older)).status).toBe(200);
+    expect(await avatarOf(cookie)).toEqual(look);
+    const row = { avatarLook: JSON.stringify(look), avatarSkin: null, avatarHair: null, avatarEyes: null, armorInUse: null };
+    expect(looksOf(row).avatar).toEqual({ ...look, dyes: { boots: "pink" } });
   });
 });
 
@@ -111,10 +131,10 @@ describe("AVATAR-28: what's worn stays", () => {
     const put = (itemId: string) => post(from, "/chest", { guildId: guild.id, move: "put", itemId, quantity: 1 });
     const send = (itemId: string) => post(from, "/gifts", { guildId: guild.id, memberId, itemId, quantity: 1 });
     expect([await code(await put("overalls")), await code(await send("overalls"))]).toEqual([[409, "being_worn"], [409, "being_worn"]]);
-    await own(from, "heels");
-    expect((await put("heels")).status).toBe(200);
-    await own(from, "heels");
-    expect((await send("heels")).status).toBe(201);
+    await own(from, "clogs");
+    expect((await put("clogs")).status).toBe(200);
+    await own(from, "clogs");
+    expect((await send("clogs")).status).toBe(201);
     expect(await bagOf(from)).toEqual(STARTERS);
   });
 

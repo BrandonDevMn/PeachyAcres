@@ -65,24 +65,24 @@ describe("AVATAR-28: giving clothes", () => {
   it("what's worn isn't offered, and a spare is, one fewer than there are", async () => {
     render(
       <OutfitContext.Provider value={DEFAULT_AVATAR}>
-        <GiftSheet guildId="g" memberId="m" name="Goose" bag={clothes(["overalls", 1], ["boots", 3], ["heels", 1])} onOffline={() => {}} />
+        <GiftSheet guildId="g" memberId="m" name="Goose" bag={clothes(["overalls", 1], ["boots", 3], ["clogs", 1])} onOffline={() => {}} />
       </OutfitContext.Provider>,
     );
     await userEvent.click(screen.getByRole("button", { name: "Send a gift" }));
     const pick = within(screen.getByRole("dialog", { name: "A gift for Goose" }));
     expect(pick.queryByRole("button", { name: /^Overalls/ })).not.toBeInTheDocument();
     expect(pick.getByRole("button", { name: "Boots, 2" })).toBeInTheDocument();
-    expect(pick.getByRole("button", { name: "Heels, 1" })).toBeInTheDocument();
+    expect(pick.getByRole("button", { name: "Clogs, 1" })).toBeInTheDocument();
   });
 
   it("goes by the outfit saved, not the starter clothes", () => {
     const seen: InventoryItem[][] = [];
     const Spare = () => {
-      seen.push(useSpare(clothes(["boots", 1], ["heels", 1])));
+      seen.push(useSpare(clothes(["boots", 1], ["clogs", 1])));
       return null;
     };
     render(
-      <OutfitContext.Provider value={{ ...DEFAULT_AVATAR, shoes: "heels" }}>
+      <OutfitContext.Provider value={{ ...DEFAULT_AVATAR, shoes: "clogs" }}>
         <Spare />
       </OutfitContext.Provider>,
     );

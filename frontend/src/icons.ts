@@ -285,6 +285,7 @@ export const TOWN_BANNERS = {
   community: "/town/town-bonnie.webp",
   walter: "/town/town-walter.webp",
   brewce: "/town/town-brewce.webp",
+  taylor: "/town/town-taylor.webp",
   daisy: "/town/town-daisy.webp",
   lola: "/town/town-lola.webp",
   guilds: "/town/town-buddy.webp",

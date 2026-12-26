@@ -140,7 +140,7 @@ describe("AVATAR-2, AVATAR-3, AVATAR-4, AVATAR-6: the Avatar tab", () => {
 });
 
 describe("AVATAR-21: the Wardrobe tab", () => {
-  it("has only what you own, each with its picture, no colors, and None where it can come off", async () => {
+  it("has only what you own, each with its picture, and None where it can come off", async () => {
     await openWardrobe("wizard-hat", "raincoat");
     const shown = async (name: string, title: string) => {
       await section(name);
@@ -149,7 +149,6 @@ describe("AVATAR-21: the Wardrobe tab", () => {
     expect(within(row("Wardrobe")).getAllByRole("button").map((b) => b.textContent)).toEqual(["Headwear", "Shirts", "Pants", "Shoes", "Extras"]);
     expect(await shown("Headwear", "Headwear")).toEqual(["None", "/avatar/headwear/wizard-hat-icon.webp"]);
     expect(await shown("Shirts", "Shirt")).toEqual(["/avatar/top/plaid-shirt-icon.webp", "/avatar/top/raincoat-icon.webp"]);
-    expect(screen.queryByRole("group", { name: /color/ })).not.toBeInTheDocument();
     expect(await shown("Pants", "Pants")).toEqual(["/avatar/bottoms/overalls-icon.webp"]);
     expect(await shown("Shoes", "Shoes")).toEqual(["/avatar/shoes/boots-icon.webp"]);
     expect(await shown("Extras", "Scarf")).toEqual(["None"]);
@@ -164,6 +163,27 @@ describe("AVATAR-21: the Wardrobe tab", () => {
     expect(farmer()).toHaveAccessibleName(/Raincoat/);
     await userEvent.click(save());
     expect(saved).toEqual({ ...DEFAULT_AVATAR, top: "raincoat", topColor: "yellow" });
+  });
+
+  it("AVATAR-30: any color under a piece, kept for that piece; its own color again keeps nothing", async () => {
+    await openWardrobe("raincoat");
+    await section("Shirts");
+    expect(within(row("Shirt color")).getAllByRole("button")).toHaveLength(24);
+    expect(swatch("Shirt color", "Peach")).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(swatch("Shirt color", "Teal"));
+    expect(farmer()).toHaveAccessibleName("Your farmer: Tousled hair, Plaid Shirt in Teal, Overalls, Boots");
+    await userEvent.click(swatch("Shirt", "Raincoat"));
+    expect(row("Shirt color")).toHaveTextContent("Shirt color · Yellow");
+    await userEvent.click(swatch("Shirt color", "Pink"));
+    await userEvent.click(save());
+    expect(saved).toEqual({ ...DEFAULT_AVATAR, top: "raincoat", topColor: "pink", dyes: { "plaid-shirt": "teal", raincoat: "pink" } });
+    await userEvent.click(swatch("Shirt", "Plaid Shirt"));
+    expect(swatch("Shirt color", "Teal")).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(swatch("Shirt color", "Peach"));
+    await userEvent.click(save());
+    await waitFor(() => expect(saved).toEqual({ ...DEFAULT_AVATAR, dyes: { raincoat: "pink" } }));
+    await section("Extras");
+    expect(screen.queryByRole("group", { name: /color/ })).not.toBeInTheDocument();
   });
 
   it("saving one tab leaves the other's changes alone", async () => {
@@ -275,10 +295,19 @@ describe("AVATAR-9: one picture, colored on the phone", () => {
     [10, 20, 30].forEach((v, n) => expect(Math.abs(half[n]! - (v + hex(shades[1])[n]!) / 2)).toBeLessThanOrEqual(1));
   });
 
+  it("AVATAR-30: a painted picture's own colors never show through another", () => {
+    const painted = (share: number) => [...tint(new Uint8ClampedArray([250, 200, 40, 255]), new Uint8ClampedArray([CODE.own, 153, share, 255]), { own: shades }, true)];
+    expect(painted(255)).toEqual([...hex(shades[1]), 255]);
+    [66, 28, 4].forEach((v, n) => expect(Math.abs(painted(128)[n]! - (v + hex(shades[1])[n]!) / 2)).toBeLessThanOrEqual(1));
+    const sheets = (color: string) => [...sheetsOf({ ...DEFAULT_AVATAR, headwear: "straw-hat", headwearColor: color }).keys()].filter((k) => k.startsWith("headwear"));
+    expect(sheets("mustard")).toEqual(["headwear/straw-hat", `headwear/straw-hat${FIT}`]);
+    expect(sheets("teal")).toContain(`headwear/straw-hat${PARTS}`);
+  });
+
   it("every outfit's pictures are there, and only read when they're worn", () => {
     for (const [slot, things] of Object.entries(WARDROBE)) {
       for (const { id } of things) {
-        for (const sheet of sheetsOf({ ...DEFAULT_AVATAR, [slot]: id }).keys()) expect(existsSync(join(__dirname, "../public", avatarSheet(sheet))), sheet).toBe(true);
+        for (const color of ["pink", "mustard"]) for (const sheet of sheetsOf({ ...DEFAULT_AVATAR, headwearColor: color, glassesColor: color, [slot]: id }).keys()) expect(existsSync(join(__dirname, "../public", avatarSheet(sheet))), sheet).toBe(true);
       }
     }
     expect(PRELOAD_IMAGES.filter((src) => src.startsWith("/avatar") && !src.startsWith("/avatar/stages/"))).toEqual([]);
@@ -352,11 +381,11 @@ describe("AVATAR-9, AVATAR-19, AVATAR-21: dressing the farmer once", () => {
     expect(at(wear({ bottoms: "jeans", shoes: "rubber-boots" }).still, x, y)).toEqual(PAINT.shoes);
     expect(at(wear({ bottoms: "long-skirt", shoes: "rubber-boots" }).still, x, y)).toEqual(PAINT.bottoms);
     const trousers = PIECES["bottoms/slim-trousers"]!.pieces.bottoms!;
-    expect(at(wear({ bottoms: "slim-trousers", shoes: "ankle-boots" }).still, trousers[1] + 40, trousers[2] + trousers[4] - 2)).toEqual(PAINT.bottoms);
+    expect(at(wear({ bottoms: "slim-trousers", shoes: "clogs" }).still, trousers[1] + 40, trousers[2] + trousers[4] - 2)).toEqual(PAINT.bottoms);
   });
 
   it("a scarf, a beard and glasses go on in that order, and a hat over them all", () => {
-    const { still } = wear({ scarf: "purple-scarf", beard: "full", glasses: "round-glasses" });
+    const { still } = wear({ scarf: "scarf", beard: "full", glasses: "round-glasses" });
     expect(at(still, ...middle("glasses/round-glasses", "front"))).toEqual(PAINT.glasses);
     expect(at(still, ...middle("beard/full", "beard"))).toEqual(PAINT.beard);
     const scarf = FITS["scarf/scarf"]!.pieces.front!;

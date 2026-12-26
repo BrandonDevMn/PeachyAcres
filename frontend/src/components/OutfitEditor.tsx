@@ -1,11 +1,11 @@
-import { AVATAR_COLORS, type Avatar, type ColorOf, type Slot, WARDROBE, type Wearable, clothesOf, colorOf, worn } from "@shared/avatar";
+import { AVATAR_COLORS, type Avatar, type ClothesId, type ColorOf, type Slot, WARDROBE, type Wearable, clothesOf, colorOf, worn } from "@shared/avatar";
 import { type InventoryItem, itemName } from "@shared/items";
 import { useState } from "react";
 import { wearIcon } from "../icons";
 import AvatarPicture from "./AvatarPicture";
 import SettingSwitch from "./SettingSwitch";
 
-// The farmer with everything about them in sections, docs/ux/avatar.md (AVATAR-2 to AVATAR-5, AVATAR-12, AVATAR-21): their body, on the Avatar
+// The farmer with everything about them in sections, docs/ux/avatar.md (AVATAR-2 to AVATAR-5, AVATAR-12, AVATAR-21, AVATAR-30): their body, on the Avatar
 // tab and in setup, and their clothes, on the Wardrobe tab. Whoever shows it keeps the look and saves it.
 
 /** A row of things to wear, or of colors; a color can wait for something to be worn. */
@@ -22,11 +22,11 @@ export const BODY: readonly Section[] = [
   { name: "Beard", rows: [{ slot: "beard", title: "Beard" }, { color: "beardColor", title: "Beard color", of: "beard" }] },
 ];
 export const CLOTHING: readonly Section[] = [
-  { name: "Headwear", rows: [{ slot: "headwear", title: "Headwear" }] },
-  { name: "Shirts", rows: [{ slot: "top", title: "Shirt" }], armor: true },
-  { name: "Pants", rows: [{ slot: "bottoms", title: "Pants" }] },
-  { name: "Shoes", rows: [{ slot: "shoes", title: "Shoes" }] },
-  { name: "Extras", rows: [{ slot: "glasses", title: "Glasses" }, { slot: "scarf", title: "Scarf" }] },
+  { name: "Headwear", rows: [{ slot: "headwear", title: "Headwear" }, { color: "headwearColor", title: "Headwear color", of: "headwear" }] },
+  { name: "Shirts", rows: [{ slot: "top", title: "Shirt" }, { color: "topColor", title: "Shirt color", of: "top" }], armor: true },
+  { name: "Pants", rows: [{ slot: "bottoms", title: "Pants" }, { color: "bottomsColor", title: "Pants color", of: "bottoms" }] },
+  { name: "Shoes", rows: [{ slot: "shoes", title: "Shoes" }, { color: "shoesColor", title: "Shoes color", of: "shoes" }] },
+  { name: "Extras", rows: [{ slot: "glasses", title: "Glasses" }, { color: "glassesColor", title: "Glasses color", of: "glasses" }, { slot: "scarf", title: "Scarf" }, { color: "scarfColor", title: "Scarf color", of: "scarf" }] },
 ];
 
 const Tick = () => (
@@ -38,7 +38,7 @@ const Tick = () => (
 /** What the farmer looks like, in words. */
 function described(look: Avatar, armor: InventoryItem["itemId"] | null): string {
   const slots: Slot[] = ["haircut", "beard", "headwear", "glasses", "scarf", "top", "bottoms", "shoes"];
-  const things = slots.filter((slot) => look[slot] !== "none").map((slot) => worn(slot, look[slot]).name + (slot === "haircut" ? " hair" : slot === "beard" ? " beard" : ""));
+  const things = slots.filter((slot) => look[slot] !== "none").map((slot) => worn(slot, look[slot]).name + (look.dyes[look[slot] as ClothesId] ? ` in ${colorOf("topColor", look.dyes[look[slot] as ClothesId]!).name}` : "") + (slot === "haircut" ? " hair" : slot === "beard" ? " beard" : ""));
   return `Your farmer: ${[...things, ...(look.showArmor && armor ? [itemName(armor)] : [])].join(", ")}`;
 }
 
@@ -86,6 +86,13 @@ export default function OutfitEditor({
           if ("color" in row) {
             const { color, title, of } = row;
             if (of && look[of] === "none") return null;
+            const piece = of && clothesOf(look[of]);
+            /** AVATAR-30: a piece keeps the color picked for it; its own needs no keeping. */
+            const pick = (id: string) => {
+              if (!piece) return onChange({ [color]: id });
+              const { [piece.id as ClothesId]: _, ...others } = look.dyes;
+              onChange({ dyes: id === piece.color ? others : { ...others, [piece.id]: id } });
+            };
             return (
               <div key={color} role="group" aria-label={title}>
                 <p className="pb-1 text-sm">
@@ -100,7 +107,7 @@ export default function OutfitEditor({
                       aria-label={name}
                       aria-pressed={look[color] === id}
                       disabled={disabled}
-                      onClick={() => onChange({ [color]: id })}
+                      onClick={() => pick(id)}
                       className={`flex h-11 min-h-11 w-11 min-w-11 items-center justify-center rounded-full border-2 border-bark/30 ${look[color] === id ? "outline-3 outline-offset-2 outline-peach-600" : ""}`}
                       style={{ backgroundColor: shades[1] }}
                     >

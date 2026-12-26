@@ -10,9 +10,6 @@ SCENE_CELL = (384, 360)   # a scene's square on the sheet: 1.5x
 LABEL = 32         # label band under each cell, in sheet pixels
 GUTTER = 16        # space between cells and around the edge
 
-CHARACTERS = ["robot", "farmer", "knight", "witch", "wizard", "vampire", "ghost", "fairy", "archer", "pirate",
-              "viking", "soldier", "plague-doctor", "mushroom", "fox", "dryad", "frog", "beekeeper", "cactus",
-              "rogue", "lilac"]
 PONDS = ["puddlewick-pond", "sizzlewater-pond", "tumbleleaf-pond", "shiverdeep-pond"]
 TUNNELS = ["sproutstone-tunnel", "sizzlepeak-tunnel", "crumblebrook-tunnel", "shiverrock-tunnel"]
 
@@ -26,7 +23,6 @@ SHEETS = [
                 *[f"menu-{p}" for p in PONDS], *[f"menu-{t}" for t in TUNNELS],
                 "farm-cottage", "farm-tech-dome", "farm-swamp-hut", "farm-desert-oasis"],
     },
-    {"name": "2-characters", "kind": "icon", "columns": 6, "ids": [f"character-{c}" for c in CHARACTERS]},
     {
         "name": "3-items-and-ui",
         "kind": "icon",

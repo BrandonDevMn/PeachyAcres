@@ -124,6 +124,10 @@ describe("LIB-8: people, places and monsters", () => {
     expect(rows("person:walter", "Builds")).toEqual(BUILDINGS.map((b) => `place:${b.id}`).filter((id) => id !== "place:alchemy" && id !== "place:magic-table"));
     expect(rows("person:brewce", "Sells")).toEqual(["place:alchemy", "place:magic-table"]);
     expect(words("person:brewce")).not.toContain("Hearts");
+    expect(rows("person:taylor", "Sells")).toHaveLength(42); // TOWN-8
+    expect(words("person:taylor")).not.toContain("Hearts");
+    expect(words("item:rain-hat")).toContain("Taylor Hemmings sells it all year for 250 Peachies.");
+    expect(words("item:jack-o-lantern")).toContain("Can't be found for now.");
     expect(words("place:magic-table")).toContain("Sold by: Brewce Charmwell");
     for (const id of RESIDENTS) expect(words(`person:${id}`)).toContain(TOWN_BIOS[id]);
   });
@@ -234,7 +238,7 @@ describe("LIB-9: How to play", () => {
   });
 
   it("Getting around: the menu, the Bag, the all buttons and Settings", () => {
-    expect(groupsOf("how", true).find((g) => g.name === "Getting around")!.entries.map((e) => e.title)).toEqual(["Auto", "The Crossroads", "Your Bag", 'The "all" buttons', "Settings and offline", "Your farmers"]);
+    expect(groupsOf("how", true).find((g) => g.name === "Getting around")!.entries.map((e) => e.title)).toEqual(["Auto", "The Crossroads", "Your Bag", 'The "all" buttons', "Settings and offline", "Clothes and colors", "Your farmers"]);
     expect(words("how:all-buttons")).toContain("Fill all troughs Feed, or energy"); // ANIMALUI-4
     expect(words("how:dice-and-life")).toContain("10, 20, 30 or 40. 20 is chosen for two players and 40 for four."); // MISC-24
     expect(words("how:tools")).toContain("The first one you get of each kind is put in use for you."); // SKILL-13

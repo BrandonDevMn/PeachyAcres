@@ -13,8 +13,8 @@ fights and shops in their place, and the townspeople are made from the same piec
   three sections: Body (skin and eyes), Hair (the cut and its color) and Beard, whose color shows while there is one. Then Save. It's free, and as often as
   the player likes. Setup has the same sections (PLAYER-2).
 - **AVATAR-3** Every farmer has the same body and face, and stands the same way, so everything fits everyone. The eyebrows are the hair's color.
-- **AVATAR-4** There are 8 skin and 8 eye colors, and 18 for hair and beards (`AVATAR_COLORS`), 12 haircuts and 4 beards. Each has a name, which a screen
-  reader says, and the chosen one is named beside its title, outlined and ticked, never shown by color alone. Clothes have no color to choose (AVATAR-26).
+- **AVATAR-4** There are 8 skin and 8 eye colors, and 18 for hair and beards (`AVATAR_COLORS`), 13 haircuts and 4 beards. Each has a name, which a screen
+  reader says, and the chosen one is named beside its title, outlined and ticked, never shown by color alone. Clothes share 24 more (AVATAR-30).
 - **AVATAR-5** A tap on a color, a thing to wear or the switch changes the farmer at once. Nothing is kept until Save, which each tab has for its own changes, and
   which is off while nothing has changed. Switching tabs keeps what's been tapped; leaving Profile drops it.
 - **AVATAR-6** A farmer who has never saved one has Tan skin, Brown eyes, Tousled brown hair, no beard, the starter clothes (AVATAR-27), and Show armor on. A
@@ -37,12 +37,15 @@ fights and shops in their place, and the townspeople are made from the same piec
 
 ## What it wears
 
-- **AVATAR-26** Clothes are items: 7 for the head, 13 shirts, 13 pants and skirts, 13 pairs of shoes, glasses and 2 scarves (`CLOTHES`). They're the townspeople's,
-  and a plain shirt, jeans and sneakers. Each has one color, its townsperson's, and any goes with any. The scarves are purple (Marnie's) and rose (Daisy's).
-  *Why one color:* the user's choice over choosing colors, each color its own item, or dyes.
-- **AVATAR-27** Every farmer starts with the Plaid Shirt, Overalls and Boots. There's no way to get more yet, only from an admin or another player. Farmers from
+- **AVATAR-26** Clothes are items: 6 for the head, 14 shirts, 9 pants and skirts, 10 pairs of shoes, 2 pairs of glasses and a scarf in the Core set (TOWN-9), and the
+  Jack-o'-lantern (`CLOTHES`). They're the townspeople's, and a plain shirt, jeans and sneakers. Any goes with any, and each has its own shape, whatever its color.
+  *Why:* a piece that only differed by color would be one the player already has (the user's choice, 2026-12-26). Compare new ones in one color before adding them.
+- **AVATAR-30** A thing they wear can be any of 24 colors, free: the Wardrobe has them under it. It comes in one of its own, which is picked until another is. Trims
+  never change: ribbons, buckles, buttons, a goggles' glass. The color is kept for each piece (`dyes`, by item, in the look), so changing clothes doesn't lose it, and it's the
+  player's, not the item's: a piece given away is in the color it comes in, and two of the same can't be two colors. Everyone else is sent only the ones that show.
+- **AVATAR-27** Every farmer starts with the Plaid Shirt, Overalls and Boots. Taylor Hemmings sells the rest (TOWN-8). Farmers from
   before get them the first time they play (`routes/convert.ts`), and an outfit from when clothes were free goes back to them.
-- **AVATAR-21** The Wardrobe tab has five sections, one open at a time: Headwear, Shirts, Pants, Shoes and Extras (glasses and scarves). Each is a grid of what
+- **AVATAR-21** The Wardrobe tab has five sections, one open at a time: Headwear, Shirts, Pants, Shoes and Extras (glasses and the scarf). Each is a grid of what
   the player owns, a picture of a farmer wearing it and its name; one is enough to wear it. Shirts, pants and shoes are always worn, the rest can be None. The
   server refuses what they don't own (409 `not_owned`), and the tab says so.
 - **AVATAR-28** Clothes are in the Bag too, under a Clothes chip. They can be mailed, put in a guild chest or thrown away (ITEM-7), but not the last one of
@@ -78,24 +81,25 @@ beside it. They turn at the shoulder and the elbow, under the armor's shoulder. 
 - **AVATAR-23** On Fishing, Mining and Foraging, the banner is an action stage: the same place with nobody in it, the farmer in it, and what they work on. The
   pickaxe hits a rock (Stone's picture) and the axe a pile of wood (Oak Wood's), which shake and chip as the swing lands; a cast's line lands in the
   pond with a ripple. Hops and slumps happen there.
-- **AVATAR-24** In each of the 11 townspeople's places, the player's avatar stands on the left and the shopkeeper on the right, facing each other, inside the
+- **AVATAR-24** In each of the 12 townspeople's places, the player's avatar stands on the left and the shopkeeper on the right, facing each other, inside the
   place's own banner. The card under it (TOWNUI-2) has the names, the work and the speech bubble. The townspeople are made from
-  the players' pieces (`TOWN_LOOKS`), so a player with their clothes can look exactly like any of them; Petunia and Daisy both wear the Straw Hat. The casino's games and a guild's own hall have none.
+  the players' pieces (`TOWN_LOOKS`), so a player with their clothes can look exactly like any of them; some wear the same piece in different colors. The casino's games and a guild's own hall have none.
   *Why:* the user's idea. Their colors are matched to the portraits, which stay in the library and everywhere else.
 
 ## Adding something to wear
 
 Ask for it as art over the farmer's own picture, same pose, on magenta ([art.md](art.md)), so it lines up by itself: green skin, yellow hair, cyan beard, red top,
-blue pants, gray shoes. Hats, glasses and scarves come alone on magenta, at the farmer's angle. Never draw or fix one by hand. No migration.
+blue pants, gray shoes. Hats, glasses and scarves come alone on magenta, at the farmer's angle; `CLOTH` in `make-headwear.py` says which of its hues take a color. Never draw or fix one by hand. No migration.
 
 1. Save it in `frontend/art/avatar/people/` (or `clothes/`, `headwear/`, `extras/`), and name it in `make-avatar.py`, or its fit in `make-headwear.py`.
 2. Run both, then `make-wear-icons.ts` for the buttons and the Bag (its first lines say how).
-3. Add a line to `WARDROBE`, with its color, or a color to `AVATAR_COLORS`. That makes it an item; give it a line in `src/wiki/lines.ts` (LIB-15). An id is saved with players: never rename or remove one.
+3. Add a line to `WARDROBE`, with the color it comes in and its set (Core when not said), or a color to `AVATAR_COLORS`. That makes it an item; give it a line in `src/wiki/lines.ts` (LIB-15). An id is saved with players: never rename or remove one.
 
 ## How the coloring works
 
 `make-avatar.py` finds the source's plain colors and writes two pictures for each thing: the pieces, and one that says what each pixel is, how light it is, and how
-much of it is outline. The phone colors by the second picture, never by hue, so buttons, trims and belts can't change.
+much of it is outline. The phone colors by the second picture, never by hue, so buttons, trims and belts can't change. Headwear and glasses keep
+their own paint in the first picture, shown as it is in the color they come in; for another, the second covers all of it (`tint`'s `painted`).
 
 ## Ideas / not now
 
@@ -104,6 +108,6 @@ much of it is outline. The phone colors by the second picture, never by hue, so 
 - Better art for moving: a closed fist for holding tools, and separate legs.
 - A stage's rock and wood that change with the mine's stage. Townspeople who wave, talk or react to a sale. A stage for watering, milking and eggs.
 - Armor drawn at the farmer's angle: the item pictures face forward, so up close it looks a little flat.
-- Ways to get clothes: the user is thinking about it. Suggested: each shopkeeper sells their own, a clothes shop, the workbench, rare finds or rewards. Dyes.
+- More ways to get clothes: the workbench, rare finds or rewards. Trying a piece on in the shop.
 - Walking. A rune's glow on the tool in its hand. Facing left on the tab.
 - The bosses are 48 × 48, so the avatar is sharper than they are, side by side: sharper boss art.

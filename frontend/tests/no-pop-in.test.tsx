@@ -113,9 +113,7 @@ describe("DS-6, FE-12: location banners are ready before they're needed", () => 
     ["town", TOWN_BANNERS],
   ])("ART-1: every %s banner is a WebP under 200 KB", (name, banners) => {
     const folder = path.resolve(import.meta.dirname, "../public", name);
-    // The old banners of the action screens wait one release, for pages still open (docs/handoff.md); theirs are stages now (AVATAR-23).
-    const old = ["fishing", "mining", "foraging"].map((a) => `/farm/${a}-banner.webp`);
-    expect(readdirSync(folder).map((f) => `/${name}/${f}`).filter((f) => !old.includes(f)).sort()).toEqual([...new Set<string>(Object.values(banners))].filter((f) => f.startsWith(`/${name}/`)).sort()); // a battle has Delving's
+    expect(readdirSync(folder).map((f) => `/${name}/${f}`).sort()).toEqual([...new Set<string>(Object.values(banners))].filter((f) => f.startsWith(`/${name}/`)).sort()); // a battle has Delving's
     for (const f of readdirSync(folder)) {
       expect(readFileSync(path.join(folder, f)).subarray(8, 12).toString()).toBe("WEBP");
       expect(statSync(path.join(folder, f)).size, f).toBeLessThan(200_000);

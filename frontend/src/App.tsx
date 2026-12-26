@@ -48,6 +48,7 @@ import WorkbenchScreen, { KitchenScreen } from "./components/WorkbenchScreen";
 import SmeltersScreen from "./components/SmeltersScreen";
 import AlchemyScreen from "./components/AlchemyScreen";
 import BrewceScreen from "./components/BrewceScreen";
+import TaylorScreen from "./components/TaylorScreen";
 import CreameryScreen from "./components/CreameryScreen";
 import MagicTableScreen from "./components/MagicTableScreen";
 import AquariumScreen from "./components/AquariumScreen";
@@ -130,7 +131,7 @@ const banners: Partial<Record<Page, string>> = { ...FARM_BANNERS, ...TOWN_BANNER
 
 /** The pages with an action stage (AVATAR-23), and whose shop each place is (AVATAR-24). */
 const STAGE_OF: { [P in Page]?: "fishing" | "mining" | "foraging" } = { pond: "fishing", tunnel: "mining", woodland: "foraging" };
-const KEEPER_OF: { [P in Page]?: PersonIcon } = { gill: "gill", rocky: "rocky", petunia: "petunia", marnie: "marnie", community: "bonnie", walter: "walter", brewce: "brewce", daisy: "daisy", lola: "lola", guilds: "buddy", library: "paige" };
+const KEEPER_OF: { [P in Page]?: PersonIcon } = { gill: "gill", rocky: "rocky", petunia: "petunia", marnie: "marnie", community: "bonnie", walter: "walter", brewce: "brewce", daisy: "daisy", taylor: "taylor", lola: "lola", guilds: "buddy", library: "paige" };
 
 export default function App() {
   const isPhone = useMediaQuery(PHONE_QUERY);
@@ -1305,6 +1306,8 @@ function Game() {
             <CarpenterScreen onSell={() => openSell("walter")} onItems={showItems} onOffline={goOffline} onToast={showToast} />
           ) : page === "brewce" ? (
             <BrewceScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
+          ) : page === "taylor" ? (
+            <TaylorScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
           ) : page === "aquarium" ? (
             <AquariumScreen items={bag} onItems={showItems} onOffline={goOffline} onToast={showToast} onWalter={() => go("walter")} />
           ) : page === "bonfire" ? (
@@ -1452,7 +1455,7 @@ function depth(page: Page): number {
 }
 
 /** TOWN-1: the town's order in the launcher, then the News Board. */
-const TOWN = ["gill", "rocky", "petunia", "marnie", "community", "walter", "brewce", "daisy", "lola", "guilds", "library", "news"] as const satisfies readonly Page[];
+const TOWN = ["gill", "rocky", "petunia", "marnie", "community", "walter", "brewce", "daisy", "taylor", "lola", "guilds", "library", "news"] as const satisfies readonly Page[];
 
 /** FARMUI-1: what the farm page counts. A missing count wasn't read. */
 export interface FarmStats {

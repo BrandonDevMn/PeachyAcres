@@ -3,6 +3,7 @@
 picture on magenta, drawn at the farmer's angle, and a line in FITS.
 
 frontend/art/avatar/{headwear,extras}/<id>.png -> frontend/public/avatar/<slot>/
+  <id>-parts.webp what takes a color, as make-avatar.py writes it. The picture keeps its own paint, for a piece in its own color.
   <id>.webp       in front of the head, then a hat's far brim, which goes behind it
   <id>-fit.webp   red: what it hides of the farmer. Green: where its shadow falls. On the whole frame.
 frontend/src/avatarFits.ts  where each goes on the frame.
@@ -31,7 +32,22 @@ FITS = {
     "headwear/goggles": {"scale": 0.38, "turn": -2, "at": (610, 306), "over": True},
     "headwear/jack-o-lantern": {"scale": 0.93, "turn": 0, "at": (615, 354), "collar": 548},
     "glasses/round-glasses": {"scale": 0.25, "turn": 6, "at": (655, 435), "hold": (617, 643), "over": True},
+    "glasses/honeycomb-frames": {"scale": 0.212, "turn": -5, "at": (664, 429), "over": True},
     "scarf/scarf": {"scale": 0.40, "turn": 0, "at": (628, 622), "over": True},
+}
+
+# What takes a color, by its hue in degrees, how strong it is and how bright. What `lens` rings in (goggles' glass) stays, and a `ribbon`.
+CLOTH = {
+    "headwear/straw-hat": {"hue": (24, 70), "full": 0.25, "bright": 0.32, "ribbon": 30},
+    "headwear/rain-hat": {"hue": (24, 72), "full": 0.3, "bright": 0.32},
+    "headwear/wizard-hat": {"hue": (46, 100), "full": 0.2, "bright": 0.16},
+    "headwear/aviator-cap": {"hue": (0, 27), "full": 0.4, "bright": 0.28, "lens": (28, 60)},
+    "headwear/captains-cap": {"hue": (205, 275), "full": 0.15, "bright": 0.14},
+    "headwear/goggles": {"hue": (27, 70), "full": 0.4, "bright": 0.34},
+    "headwear/jack-o-lantern": {"hue": (12, 45), "full": 0.5, "bright": 0.35},
+    "glasses/round-glasses": {"hue": (14, 70), "full": 0.3, "bright": 0.36},
+    "glasses/honeycomb-frames": {"hue": (14, 70), "full": 0.3, "bright": 0.45},
+    "scarf/scarf": {"hue": (255, 310), "full": 0.27, "bright": 0},
 }
 
 
@@ -82,14 +98,37 @@ for key, fit in FITS.items():
     tall = max(p.shape[0] for p in pieces)
     sheet = np.hstack([np.pad(p, ((0, tall - p.shape[0]), (0, 0), (0, 0))) for p in pieces]).round().astype(np.uint8)
     codes = np.zeros((tall, at, 3), np.uint8)
-    if slot == "scarf":  # its cloth takes a color, as the clothes do (make-avatar.py)
-        h2 = cv2.cvtColor(sheet[..., :3], cv2.COLOR_RGB2HSV_FULL).astype(float)
-        cloth = (sheet[..., 3] > 0) & (h2[..., 0] * 360 / 256 > 255) & (h2[..., 0] * 360 / 256 < 310) & (h2[..., 1] > 70)
-        light = sheet[..., :3] @ np.array([0.3, 0.59, 0.11])
-        low, mid, high = np.percentile(light[cloth], [3, 50, 99])
-        codes[cloth] = np.stack([np.full(cloth.sum(), 200), np.interp(light[cloth], [low, mid, high], [0, 153, 255]), np.full(cloth.sum(), 255)], -1)
+    rule = CLOTH[key]
+    h2 = cv2.cvtColor(sheet[..., :3], cv2.COLOR_RGB2HSV_FULL).astype(float)
+    hue2, full2, bright2, there = h2[..., 0] * 360 / 256, h2[..., 1] / 255, h2[..., 2] / 255, sheet[..., 3] > 0
+    cloth = there & (hue2 >= rule["hue"][0]) & (hue2 < rule["hue"][1]) & (full2 > rule["full"]) & (bright2 > rule["bright"])
+    if "lens" in rule:
+        gold = there & (hue2 >= rule["lens"][0]) & (hue2 < rule["lens"][1]) & (bright2 > 0.5)
+        gold = cv2.morphologyEx(gold.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+        contours, tree = cv2.findContours(gold, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+        for contour, nest in zip(contours, tree[0]):
+            if nest[3] >= 0 and 300 < cv2.contourArea(contour) < 12000:
+                inside = np.zeros(gold.shape, np.uint8)
+                cv2.fillPoly(inside, [contour], 1)
+                cloth &= inside == 0
+    if "ribbon" in rule:  # a band close to the cloth's own color: its middle, then out to its edges
+        band = cv2.morphologyEx((there & (hue2 > 8) & (hue2 < rule["ribbon"]) & (bright2 > 0.75)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
+        _, piece, sizes, _ = cv2.connectedComponentsWithStats(cv2.dilate(band, np.ones((5, 5), np.uint8)))
+        band = band * (piece == 1 + sizes[1:, 4].argmax()).astype(np.uint8)
+        band = cv2.morphologyEx(band, cv2.MORPH_CLOSE, np.ones((41, 41), np.uint8))
+        cloth &= cv2.dilate(band, np.ones((5, 5), np.uint8)) == 0
+    light = sheet[..., :3] @ np.array([0.3, 0.59, 0.11])
+    low, mid, high = np.percentile(light[cloth], [3, 50, 99])
+    codes[cloth] = np.stack([np.full(cloth.sum(), 200), np.interp(light[cloth], [low, mid, high], [0, 153, 255]), np.full(cloth.sum(), 255)], -1)
+    # The soft edge between the color and the outline.
+    way = np.median(sheet[cloth][:, :3], axis=0) - OUTLINE
+    share = np.clip(((sheet[..., :3] - OUTLINE) @ way) / (way @ way), 0, 1)
+    off = np.linalg.norm(sheet[..., :3] - (OUTLINE + share[..., None] * way), axis=2)
+    edge = there & ~cloth & (cv2.dilate(cloth.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & (off < 45) & (share < 0.95)
+    codes[edge] = np.stack([np.full(edge.sum(), 200), np.full(edge.sum(), 90), share[edge] * 255], -1)
+    Image.fromarray(codes).save(folder / f"{name}-parts.webp", "WEBP", lossless=True, quality=100, method=6)
+    if slot == "scarf":  # purple, like the clothes' sheets: no paint of its own
         sheet[cloth, :3] = OUTLINE
-        Image.fromarray(codes).save(folder / f"{name}-parts.webp", "WEBP", lossless=True, quality=100, method=6)
     Image.fromarray(sheet).save(folder / f"{name}.webp", "WEBP", lossless=True, quality=100, method=6)
 
     if not fit.get("over"):

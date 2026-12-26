@@ -18,14 +18,14 @@ import type { MerchantResponse, PurchaseResponse, SaleResponse } from "../shared
 // /api/v1/me/rocky and Petunia Potts (docs/design/town.md) at /api/v1/me/petunia, behind the session check.
 
 /** The player's month, for what is in stock (Sprong before a character exists). */
-async function monthOf(c: Context<AuthEnv>) {
+export async function monthOf(c: Context<AuthEnv>) {
   const character = await getDb(c.env.DB).query.characters.findFirst({ where: eq(characters.farmId, c.get("farmId")) });
   return dateOf(character?.dayCount ?? 0).month;
 }
 const NAMES: Record<MerchantId, string> = { gill: "Gill", rocky: "Rocky", petunia: "Petunia", walter: "Walter", marnie: "Marnie", daisy: "Daisy" };
 
 /** Takes the Peachies if they have it; the last Peachies' row is deleted (the inventory never holds a 0). */
-const payGold = (c: Context<AuthEnv>, farmId: string, cost: number) => [
+export const payGold = (c: Context<AuthEnv>, farmId: string, cost: number) => [
   c.env.DB.prepare("delete from inventory where farm_id = ?1 and item_id = 'gold' and quantity = ?2").bind(farmId, cost),
   c.env.DB.prepare("update inventory set quantity = quantity - ?2 where farm_id = ?1 and item_id = 'gold' and quantity > ?2").bind(farmId, cost),
 ];

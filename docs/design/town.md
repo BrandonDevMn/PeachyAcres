@@ -1,8 +1,8 @@
 # Town: Peachyville and its shops
 
 Rule prefix: `TOWN` · Numbers: `balance.shops` · Code: `backend/src/game/merchants.ts`,
-`routes/merchant.ts`, `frontend/src/merchants.ts` (each townsperson's words, verbatim), `carpenter.ts` (Walter's),
-`frontend/src/components/MerchantScreen.tsx`, `TownPage.tsx` · Screens:
+`routes/merchant.ts`, `routes/clothier.ts` (Taylor's), `frontend/src/merchants.ts` (each townsperson's words, verbatim), `carpenter.ts` (Walter's), `taylor.ts`,
+`frontend/src/components/MerchantScreen.tsx`, `TaylorScreen.tsx`, `TownPage.tsx` · Screens:
 [ux/town-screens.md](../ux/town-screens.md)
 
 Peachyville is the town down the road: the people who buy what you gather and grow, and give you
@@ -22,6 +22,7 @@ your first tools. Prices live only on the server.
   | Nailed It | Carpenter | Walter Wall |
   | Brewitched | Wizard's Workshop | Brewce Charmwell |
   | The Moo-tique | Farm animals | Daisy Grazer |
+  | Seams Right | Clothier | Taylor Hemmings |
   | The Lucky Peach | Casino | Lola Stakes |
   | Join the Club | Guild hall | Buddy Upp |
   | Shelf Help | Library | Paige Turner |
@@ -42,7 +43,9 @@ your first tools. Prices live only on the server.
   Brewce Charmwell isn't a shop like these: he sells alchemy stands (ALCH) and the magic table (MAGIC), and buys nothing. So he posts no
   jobs and has no hearts (NEWS), and isn't in Relationships.
 
-  Nobody buys tools, seeds, feed, Sand, Glass, ingots, food, anything for alchemy and magic, or cut jewels, Diamonds included (GATHER-11).
+  Nor is Taylor Hemmings: Taylor sells clothes (TOWN-8), buys nothing, posts no jobs and has no hearts.
+
+  Nobody buys clothes, tools, seeds, feed, Sand, Glass, ingots, food, anything for alchemy and magic, or cut jewels, Diamonds included (GATHER-11).
 
 ## Selling
 
@@ -67,6 +70,13 @@ your first tools. Prices live only on the server.
   never charge twice. Older tools stay in the Bag.
   *Why Iron, and dear:* a shortcut past Stone and Copper worth saving for (the user's choice, 2026-12-23).
 
+- **TOWN-8** Taylor sells every piece of clothing in the Core set (AVATAR-26), all year, for `balance.shops.clothesPrice` each, one at a time, in the
+  Wardrobe's five sections. A piece the player has says how many, and can be bought again, to give away. The Peachies and the piece move in one
+  write (409 `not_enough_gold` if short; 400 `not_for_sale` for anything else).
+  *Why one price:* the user's choice over prices by piece and over rarities (2026-12-26).
+- **TOWN-9** Clothes come in sets, like fish (FISH-9), in `CLOTHES_SETS`. Core is for sale all year; a season's set only in that season of the player's own
+  calendar (TIME-2), every year. There is only Core now. The Jack-o'-lantern is in no set, so it can't be found.
+
 ## What they say (`frontend/src/merchants.ts`)
 
 - **TOWN-6** Each visit opens with one of the person's greetings, at random. After a sale they say
@@ -75,8 +85,11 @@ your first tools. Prices live only on the server.
   line with them in Winter. The bios are `TOWN_BIOS` (`menus.ts`). All words are the user's, verbatim,
   except four of Walter's that state plain facts until the user writes them (`WALTER_WALL`,
   `WORKBENCH_BUILT`) and two the user left to Claude (`KITCHEN_BUILT`, `SMELTER_BUILT`), and `CREAMERY_BUILT`, `AQUARIUM_BUILT` and `BONFIRE_BUILT`, the same plain fact. When nothing can be built, Walter opens with his "few planks short" line. Brewce's words (`brewce.ts`) are the user's; he opens with his line about coin only when
-  it's Peachies that are short for everything he has left to sell.
+  it's Peachies that are short for everything he has left to sell. Taylor's (`taylor.ts`) are the user's too: one after a sale, one after buying a piece they already had, one when
+  Buy is tapped with too few Peachies, and two that open the visit in place of a greeting: owning the whole Core set (also said on buying the last piece),
+  or else wearing something from the shop, starter clothes not counted.
+  *Why not counted:* everyone would hear it on their first visit.
 
 ## Ideas / not now
 
-- None yet.
+- A Fall set with the Jack-o'-lantern in it, and sets for the other seasons.

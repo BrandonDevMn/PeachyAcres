@@ -9,7 +9,9 @@ import { peachies } from "@shared/money";
 import { POND } from "@shared/ponds";
 import { stageName } from "@shared/stages";
 import { RESIDENTS, type Resident, TOWNSPEOPLE } from "@shared/townspeople";
+import { CLOTHES } from "@shared/avatar";
 import { BREWCE } from "../brewce";
+import { TAYLOR } from "../taylor";
 import { toolsOf } from "@shared/tools";
 import { TUNNEL } from "@shared/tunnels";
 import type { MonsterId } from "@shared/types";
@@ -33,9 +35,10 @@ import { type Line, type Part, type Row, type WikiPage, costText, num, upTo } fr
 const B = balance;
 
 /** The page of the game each townsperson is on. */
-const AT: Record<Resident, Page> = { brewce: "brewce", gill: "gill", rocky: "rocky", petunia: "petunia", marnie: "marnie", bonnie: "community", walter: "walter", daisy: "daisy", lola: "lola", buddy: "guilds", paige: "library" };
+const AT: Record<Resident, Page> = { brewce: "brewce", taylor: "taylor", gill: "gill", rocky: "rocky", petunia: "petunia", marnie: "marnie", bonnie: "community", walter: "walter", daisy: "daisy", lola: "lola", buddy: "guilds", paige: "library" };
 const DOES: Record<Resident, string> = {
   brewce: BREWCE.menuLine,
+  taylor: TAYLOR.menuLine,
   gill: SHOPKEEPERS.gill.tagline,
   rocky: SHOPKEEPERS.rocky.tagline,
   petunia: SHOPKEEPERS.petunia.tagline,
@@ -47,12 +50,13 @@ const DOES: Record<Resident, string> = {
   buddy: BUDDY.menuLine,
   paige: PAIGE.menuLine,
 };
-const nameOf = (id: Resident): string => (id === "brewce" ? BREWCE.name : personName(id));
+const nameOf = (id: Resident): string => (id === "brewce" ? BREWCE.name : id === "taylor" ? TAYLOR.name : personName(id));
 const isShop = (id: Resident): id is ShopId => id in SHOPKEEPERS;
 
 /** What someone who isn't a shop does, in full. */
 const JOB: Partial<Record<Resident, Line[]>> = {
   brewce: ["Sells alchemy stands, for [[how:alchemy|brewing potions]], and the magic table, for [[how:magic|scrolls and enchanting]]. He buys nothing and posts no jobs."],
+  taylor: [`Sells [[how:clothes|clothes]], every piece for ${peachies(B.shops.clothesPrice)}. Taylor buys nothing and posts no jobs.`],
   bonnie: ["Runs [[how:town-goal|the weekly town goal]] and mails the medals."],
   lola: ["Runs the casino, with [[how:slots]], [[how:blackjack]] and [[how:hay-there]]."],
   buddy: ["Looks after the [[how:guilds|guilds]]."],
@@ -94,6 +98,7 @@ export const PEOPLE_PAGES: readonly WikiPage[] = RESIDENTS.map((id) => ({
     ...(JOB[id] ? [{ title: "What they do", lines: JOB[id] }] : []),
     ...(id === "walter" ? [{ title: "Builds", rows: BUILDINGS.filter((b) => !b.seller).map((b) => ({ id: `place:${b.id}` })) }] : []),
     ...(id === "brewce" ? [{ title: "Sells", rows: BUILDINGS.filter((b) => b.seller).map((b) => ({ id: `place:${b.id}` })) }] : []),
+    ...(id === "taylor" ? [{ title: "Sells", rows: CLOTHES.filter((w) => w.set).map((w) => ({ id: `item:${w.id}`, note: peachies(B.shops.clothesPrice) })) }] : []),
     ...(id === "daisy"
       ? [
           {

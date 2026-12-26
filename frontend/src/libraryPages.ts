@@ -43,6 +43,7 @@ export const LIBRARY_PAGE: Record<Page, string | null> = {
   walter: "person:walter",
   brewce: "person:brewce",
   daisy: "person:daisy",
+  taylor: "person:taylor",
   lola: "person:lola",
   community: "how:town-goal",
   guilds: "how:guilds",

@@ -27,7 +27,7 @@ const avatarOf = async (cookie: string) => ((await (await call(app, "GET", "/api
 describe("AVATAR-4: the colors", () => {
   it("8 for skin, 18 for hair, 8 for eyes and 24 for clothes, each with its own id, name and three shades", () => {
     const parts = Object.keys(AVATAR_COLORS) as ColorOf[];
-    expect(parts.map((p) => [p, AVATAR_COLORS[p].length])).toEqual([["skin", 8], ["hair", 18], ["eyes", 8], ["beardColor", 18], ["scarfColor", 24], ["topColor", 24], ["bottomsColor", 24], ["shoesColor", 24]]);
+    expect(parts.map((p) => [p, AVATAR_COLORS[p].length])).toEqual([["skin", 8], ["hair", 18], ["eyes", 8], ["beardColor", 18], ["headwearColor", 24], ["glassesColor", 24], ["scarfColor", 24], ["topColor", 24], ["bottomsColor", 24], ["shoesColor", 24]]);
     for (const part of parts) {
       const colors = AVATAR_COLORS[part];
       expect(new Set(colors.map((c) => c.id)).size).toBe(colors.length);
@@ -78,6 +78,9 @@ describe("AVATAR-7: saving", () => {
     ["headwear that isn't there", { ...LOOK, headwear: "crown" }],
     ["shoes as a shirt", { ...LOOK, top: "sneakers" }],
     ["a scarf's color that isn't there", { ...LOOK, scarfColor: "tartan" }],
+    ["AVATAR-30: a piece in a color that isn't there", { ...LOOK, dyes: { raincoat: "tartan" } }],
+    ["AVATAR-30: a color for what isn't clothes", { ...LOOK, dyes: { sword: "pink" } }],
+    ["AVATAR-30: colors that aren't a list by piece", { ...LOOK, dyes: ["pink"] }],
     ["armor that isn't yes or no", { ...LOOK, showArmor: "yes" }],
     ["not text", { ...LOOK, skin: 3 }],
     ["nothing", "null"],
@@ -120,7 +123,7 @@ describe("AVATAR-7: saving", () => {
 describe("AVATAR-19, AVATAR-21: the wardrobe", () => {
   it("every slot has its things, each with its own id and name; only what can be left off starts with None", () => {
     const slots = Object.entries(WARDROBE).map(([slot, things]) => [slot, things.length, things[0].id === "none"]);
-    expect(slots).toEqual([["haircut", 12, false], ["beard", 5, true], ["headwear", 8, true], ["glasses", 2, true], ["scarf", 3, true], ["top", 13, false], ["bottoms", 13, false], ["shoes", 13, false]]);
+    expect(slots).toEqual([["haircut", 13, false], ["beard", 5, true], ["headwear", 8, true], ["glasses", 3, true], ["scarf", 2, true], ["top", 14, false], ["bottoms", 9, false], ["shoes", 10, false]]);
     for (const things of Object.values(WARDROBE)) {
       expect(new Set(things.map((w) => w.id)).size).toBe(things.length);
       expect(new Set(things.map((w) => w.name)).size).toBe(things.length);

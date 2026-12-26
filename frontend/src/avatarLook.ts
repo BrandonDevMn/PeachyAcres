@@ -107,6 +107,8 @@ export function fitArmor(armor: Picture): { all: Placed; shoulder: Placed } {
 const COLORED: Partial<Record<Slot, [keyof typeof CODE, ColorOf][]>> = {
   haircut: [["skin", "skin"], ["hair", "hair"]],
   beard: [["skin", "skin"], ["beard", "beardColor"]],
+  headwear: [["own", "headwearColor"]],
+  glasses: [["own", "glassesColor"]],
   scarf: [["own", "scarfColor"]],
   top: [["skin", "skin"], ["own", "topColor"]],
   bottoms: [["own", "bottomsColor"]],
@@ -116,8 +118,10 @@ const BODY = "body/farmer";
 export const FIT = "-fit";
 export const PARTS = "-parts";
 
-/** Whose sheets a thing uses: its own, or the ones it shares. */
-const artOf = (slot: Slot, avatar: Avatar): string => `${slot}/${worn(slot, avatar[slot]).art ?? avatar[slot]}`;
+const artOf = (slot: Slot, avatar: Avatar): string => `${slot}/${avatar[slot]}`;
+/** Drawn alone, so its picture has its own paint: only another color needs the second sheet (AVATAR-30). */
+const PAINTED: readonly Slot[] = ["headwear", "glasses"];
+const asPainted = (slot: Slot, avatar: Avatar): boolean => (slot === "headwear" || slot === "glasses") && avatar[`${slot}Color`] === worn(slot, avatar[slot]).color;
 
 /** The sheets an outfit is made of, by name (`top/raincoat`, and with PARTS or FIT after it), and their sizes. */
 export function sheetsOf(avatar: Avatar): Map<string, { width: number; height: number }> {
@@ -131,7 +135,7 @@ export function sheetsOf(avatar: Avatar): Map<string, { width: number; height: n
   add(BODY, true);
   for (const slot of ["haircut", "beard", "headwear", "glasses", "scarf", "top", "bottoms", "shoes"] as const) {
     if (avatar[slot] === "none" || (mask && ["haircut", "beard", "glasses"].includes(slot))) continue;
-    add(artOf(slot, avatar), slot in COLORED);
+    add(artOf(slot, avatar), slot in COLORED && !asPainted(slot, avatar));
   }
   const { kind } = worn("headwear", avatar.headwear);
   if (kind === "hat" || kind === "mask") all.set(`headwear/${avatar.headwear}${FIT}`, FRAME);
@@ -140,16 +144,16 @@ export function sheetsOf(avatar: Avatar): Map<string, { width: number; height: n
 
 /** `get` gives a sheet by the name sheetsOf has for it; `armor` is the armor's own 48 by 48 picture. */
 export function dress(avatar: Avatar, get: (sheet: string) => Picture, armor: Picture | null): Dressed {
-  const colored = (key: string, colors: [keyof typeof CODE, ColorOf][]): Picture => {
+  const colored = (key: string, colors: [keyof typeof CODE, ColorOf][], painted = false): Picture => {
     const sheet = get(key);
     const shades = Object.fromEntries(colors.map(([code, field]) => [code, colorOf(field, avatar[field]).shades])) as Partial<Record<keyof typeof CODE, Shades>>;
-    return { ...sheet, data: tint(sheet.data, get(key + PARTS).data, shades) };
+    return { ...sheet, data: tint(sheet.data, get(key + PARTS).data, shades, painted) };
   };
   /** The pieces of what's worn in a slot, or null with nothing. */
   const pieces = (slot: Slot): Record<string, Placed> | null => {
     if (avatar[slot] === "none") return null;
     const key = artOf(slot, avatar);
-    const sheet = COLORED[slot] ? colored(key, COLORED[slot]) : get(key);
+    const sheet = asPainted(slot, avatar) ? get(key) : colored(key, COLORED[slot]!, PAINTED.includes(slot));
     return Object.fromEntries(Object.entries((PIECES[key] ?? FITS[key])!.pieces).map(([name, piece]) => [name, cut(sheet, piece)]));
   };
   const body = colored(BODY, [["skin", "skin"], ["eyes", "eyes"]]);
