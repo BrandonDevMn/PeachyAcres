@@ -364,6 +364,19 @@ export const hayRuns = sqliteTable("hay_runs", {
   startedAt: integer("started_at").notNull(),
 });
 
+// Mini games, docs/design/mini-games.md and migrations/0048_mini_rounds.sql: the farm's round that hasn't been
+// finished. `finds` is JSON (game/mini-games.ts).
+export const miniRounds = sqliteTable("mini_rounds", {
+  farmId: text("farm_id")
+    .primaryKey()
+    .references(() => farms.id),
+  id: text("id").notNull(),
+  skill: text("skill").notNull(),
+  stage: integer("stage").notNull(),
+  finds: text("finds").notNull(),
+  startedAt: integer("started_at").notNull(),
+});
+
 // Cavaliers, docs/design/dogs.md and migrations/0020_dogs.sql. `bed` is the dog's spot, four to a
 // kennel (kennelOf in game/dogs.ts), one dog each (a unique index in the migration).
 export const dogs = sqliteTable("dogs", {

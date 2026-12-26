@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-26 (after change 193). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-26 (after change 194). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -260,12 +260,19 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   remembers its color, a piece given away is back in its own, Taylor buys nothing, 3 library lines, and Taylor's colors. The old profile pictures and three action
   banners are deleted. The Jack-o'-lantern waits for a Fall set, **a natural next step**; the user hasn't asked for it yet.
   **On the phone:** Seams Right, the Wardrobe with a recolored hat and shirt, and Rocky's and Paige's shops.
+- Change 194 shipped, in beta: mini games (MINI) on Fishing, Mining and Foraging, in place of the button and Auto: Tug of War, Dig Site and Chop Chop. Migration
+  0048, a new table only. The user chose: 5 goes a round, the button's odds, keep only what's earned, a failed go or leaving costs what a miss does, easygoing for
+  everyone, full screen, and never naming a fish that got away. They left the three games to Claude. Claude's picks: every number but the 5. The user's 12 pictures are in.
 - The user asked about storage (2026-12-24): iOS 17 and later gives a Home Screen app about 60% of the disk; everything in `public/` is about 20 MB, the avatars' 5 of them read only when worn.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
 
 ## Waiting on the user
+
+- **From change 194**, with Beta features on: a recording of a round of each game. On the phone only (MINI-14): holding to reel never selects or zooms, quick chops
+  all count, and nothing stutters. Ask how hard each feels, and whether a pond round (about half a minute with five bites) is too long. With the switch off, a
+  screenshot of Fishing with its button and Auto.
 
 - **From change 192**: screenshots of Profile's three tabs, the Bag's Clothes chip, "Who's playing?" and a guild's Members; a new farmer's setup. Does the starter
   outfit look right? Read the 49 lines (`src/wiki/lines.ts`, Clothes).

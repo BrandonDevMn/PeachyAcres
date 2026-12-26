@@ -450,6 +450,42 @@ export const balance = {
     /** Points from one tower to the next. */
     apart: 172,
   },
+  /** docs/design/mini-games.md. */
+  miniGames: {
+    /** Goes in a round. The user's (2026-12-26). */
+    goesPerRound: 5,
+    /** The rest are Claude's picks (2026-12-26), for "easygoing": most players keep about 9 finds in 10. */
+    dig: { side: 6, swings: 15 },
+    chop: {
+      /** Chops a go takes, and seconds for the whole round. */
+      chopsPerGo: 4,
+      seconds: 20,
+      /** Out of 100, how many pieces of the tree have a branch. */
+      branches: 45,
+      /** Seconds a beehive takes to fall. */
+      hiveSeconds: 2.6,
+    },
+    tug: {
+      /** Of the way in: where a fight starts, what reeling brings a second, and what the fish takes back a second. */
+      start: 0.2,
+      reel: 0.27,
+      slip: 0.07,
+      /** The line's strain a second: reeling, reeling against a pull, and let go. Full is 1. */
+      strain: 0.1,
+      strainPulled: 0.8,
+      ease: 1.2,
+      /** The red starts here, and the line holds this many seconds in it. */
+      red: 0.75,
+      redSeconds: 1.4,
+      /** Seconds a pull lasts, and between two, at least and at most. */
+      pull: [0.7, 1.3],
+      calm: [1, 1.9],
+      /** A fish not landed by now gets away. */
+      seconds: 20,
+    },
+    /** With Reduce motion, Tug of War and Chop Chop run at this speed (MINI-13). */
+    calmSpeed: 0.7,
+  },
   /** docs/ux/todos.md. The user's (2026-12-23). */
   todos: {
     /** With less energy than this, the only thing to do is sleep: a Wooden tool's use (SKILL-16). The user's (2026-12-24). */

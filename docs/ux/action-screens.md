@@ -15,6 +15,7 @@ One screen for every gathering place: its banner, the stage and skill bars, the 
   "Forage", with "{energy} energy · {chance}% chance" under the label (the cost with the tool in use, GATHER-8; the chance with the skill, that
   tool, this month's blessing and the stage being played, SKILL-10, TIME-8, STAGE-6), and "Casting…" / "Swinging…" while it
   works. Only one go at a time.
+  With Beta features on, a mini game's Play button takes its and Auto's place ([mini-games.md](../design/mini-games.md), MINI-1).
 (ACT-3 is retired: how many goes are left.)
 - **ACT-9** Above the skill line, but not at the pond (FISHUI-1), the activity's stage and its bar (STAGE-5). From 03 on
   it also says what the stage takes off: "1% harder". The chance in the button has it taken off

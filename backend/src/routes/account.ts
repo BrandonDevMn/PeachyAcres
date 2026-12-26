@@ -8,7 +8,7 @@ import { type AuthEnv, hashToken } from "../auth/session";
 import type { FarmerDeletedResponse } from "../shared/types";
 import { farmersOf, unfinishedOf } from "./farmers";
 import { getDb } from "../db/client";
-import { characters, farmProfiles, farms, fieldSlots, inventory, passkeys, sessions, admins, battles, chickens, communityGifts, coopTroughs, cows, mail, plotSlots, skills, troughs, blackjackHands, solitaireGames, solitaireWins, hayRuns, workbenches, kitchens, smelters, alchemyStands, creameries, magicTables, aquariums, aquariumFish, bonfires, fishCatches, dogs, jobBoards, jobs, delves, mineBosses, stages, toolPicks, tools, townHearts } from "../db/schema";
+import { characters, farmProfiles, farms, fieldSlots, inventory, passkeys, sessions, admins, battles, chickens, communityGifts, coopTroughs, cows, mail, plotSlots, skills, troughs, blackjackHands, solitaireGames, solitaireWins, hayRuns, miniRounds, workbenches, kitchens, smelters, alchemyStands, creameries, magicTables, aquariums, aquariumFish, bonfires, fishCatches, dogs, jobBoards, jobs, delves, mineBosses, stages, toolPicks, tools, townHearts } from "../db/schema";
 
 // Delete this farmer, docs/design/account.md: DELETE /api/v1/me (ACCOUNT-13). Erases this farm only,
 // in one write, and leaves the account's other farmers alone. Mounted behind the session check.
@@ -30,6 +30,7 @@ function eraseStatements(db: ReturnType<typeof getDb>, farmId: string) {
     db.delete(solitaireGames).where(eq(solitaireGames.farmId, farmId)), // docs/design/casino.md
     db.delete(solitaireWins).where(eq(solitaireWins.farmId, farmId)), // docs/ux/solitaire.md
     db.delete(hayRuns).where(eq(hayRuns.farmId, farmId)), // docs/design/hay-there.md
+    db.delete(miniRounds).where(eq(miniRounds.farmId, farmId)), // docs/design/mini-games.md
     db.delete(workbenches).where(eq(workbenches.farmId, farmId)), // docs/design/crafting.md
     db.delete(kitchens).where(eq(kitchens.farmId, farmId)), // docs/design/kitchen.md
     db.delete(smelters).where(eq(smelters.farmId, farmId)), // docs/design/smelters.md

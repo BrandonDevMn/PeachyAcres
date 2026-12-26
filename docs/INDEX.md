@@ -27,6 +27,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/magic.md](design/magic.md) | MAGIC | The magic table: spell scrolls, runes and enchanting a tool |
 | [design/aquarium.md](design/aquarium.md) | AQUA | The aquarium Walter builds: its cost, what goes in it, adding and taking out |
 | [design/bonfire.md](design/bonfire.md) | FIRE | The bonfire Walter builds, only to look at: its cost |
+| [design/mini-games.md](design/mini-games.md) | MINI | Mini games for fishing, mining and foraging, in beta: a round, what's kept, the three games |
 | [design/casino.md](design/casino.md) | CASINO | Lola's casino: cost and payout, Slots, Blackjack |
 | [design/hay-there.md](design/hay-there.md) | HAY | Hay There at the casino: the flapping hen, how it gets harder, what a run costs and pays |
 | [design/community.md](design/community.md) | COMM | Bonnie's weekly goal, giving, ranks and medals, the Mailbox |

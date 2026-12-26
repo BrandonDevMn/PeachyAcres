@@ -596,6 +596,27 @@ export const GUIDES: readonly WikiPage[] = [
     },
     { title: "Bosses", lines: ["Some of the mine's stages are a fight. See [[how:bosses]]."] },
   ]),
+  guide(
+    "mini-games",
+    GATHERING,
+    "Mini games",
+    "Play for your finds, five goes at a time",
+    itemIcon("honey"),
+    [
+      {
+        lines: [
+          `With Beta features on in Settings, [[how:fishing|fishing]], [[how:mining|mining]] and [[how:foraging|foraging]] have a Play button in place of the usual one and Auto.`,
+          `A round is ${B.miniGames.goesPerRound} goes at once, or fewer when your energy or your tool won't stretch to it. They cost the same energy, wear and XP as ever, and find things just as often.`,
+          "You keep only what you earn in the game. What you miss is lost, and the energy with it. Playing well doesn't change the odds, and your level, tool and stage don't change the game.",
+          "Leave early and you keep what you've earned so far.",
+        ],
+      },
+      { title: "Tug of War", lines: [`At the pond, each bite is a fight of its own. Hold to reel, and let go when the fish pulls. Hold on for ${B.miniGames.tug.redSeconds} seconds in the red and the line snaps. Every fish fights the same, however rare.`] },
+      { title: "Dig Site", lines: [`In the mine you get ${B.miniGames.dig.swings} swings at ${B.miniGames.dig.side} by ${B.miniGames.dig.side} tiles of rock. A swing cracks a tile twice and those beside it once, and the third crack opens it. Rock that glints has something under it: all that one go found.`] },
+      { title: "Chop Chop", lines: [`In the woods, chop from the side with no branch. Every ${B.miniGames.chop.chopsPerGo} chops bring what a go found, and Honey comes in a falling beehive: tap it. A branch on the head ends the round, and so does the clock, after ${B.miniGames.chop.seconds} seconds.`] },
+    ],
+    { beta: true },
+  ),
   guide("bosses", GATHERING, "The mine's bosses", "Who blocks the way, and where", "/icons/enemy-scorchibald-1.png", [
     {
       lines: [

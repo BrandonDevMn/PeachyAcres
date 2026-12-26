@@ -1069,6 +1069,52 @@ export interface HayLandingResponse {
   items: import("./items").InventoryItem[];
 }
 
+// Mini games, docs/design/mini-games.md.
+
+/** POST /api/v1/me/mini-games: a round, paid for and rolled (MINI-3). */
+export interface MiniStartRequest {
+  skill: StageSkill;
+  /** As a go's (STAGE-7). Fishing has none. */
+  stage?: StageAt;
+}
+
+/** One thing a round can bring, by which of its goes found it. A fish is only a bite until it's landed (MINI-8). */
+export interface MiniFind {
+  go: number;
+  itemId?: import("./items").InventoryItem["itemId"];
+}
+
+export interface MiniStartResponse extends ToolsAfter {
+  roundId: string;
+  /** How many goes it is (MINI-2). */
+  goes: number;
+  finds: MiniFind[];
+  stats: PlayerStats;
+  skill?: SkillGain;
+  characterLevel?: CharacterLevelGain;
+}
+
+/** POST /api/v1/me/mini-games/finishes: which of the round's finds were earned, by their places in `finds` (MINI-5). */
+export interface MiniFinishRequest {
+  roundId: string;
+  kept: number[];
+}
+
+export interface MiniCatch {
+  itemId: import("./fish").FishId;
+  rarity: import("./fish").Rarity;
+  /** FISH-10: the first of this fish they've ever had. */
+  first?: true;
+}
+
+export interface MiniFinishResponse {
+  finds: import("./items").InventoryItem[];
+  /** The fish landed, in order. Only for fishing. */
+  caught?: MiniCatch[];
+  /** docs/design/stages.md: after a find on the furthest stage. */
+  stage?: StageGain;
+}
+
 // Cavaliers, docs/design/dogs.md.
 
 export type DogCoat = "blenheim" | "black-tan";

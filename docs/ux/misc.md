@@ -93,7 +93,7 @@ Code: `frontend/src/sound.ts`, `src/switches.ts` · Files: `public/sounds/`, mad
 - **MISC-12** Settings has two switches, off until switched on and kept on the phone for every farmer on it: "Sounds" ("When you
   fish, mine, forage, swing a sword or roll dice.") and "Music" ("A farm tune in the background."). Each works at once.
 - **MISC-13** With Sounds on, a go plays its sound as its animation starts, whether or not it finds something: fishing, mining, foraging
-  and a Sword's attack (Delving and the mine's bosses), by tap or Auto. So does a die, as its tumble starts (MISC-19). A go that can't start makes none, and nor does Todos.
+  and a Sword's attack (Delving and the mine's bosses), by tap or Auto. So does a die, as its tumble starts (MISC-19). A go that can't start makes none, and nor does Todos. In a mini game (MINI) each cast, swing and chop plays it.
 - **MISC-14** With Music on, one tune ("Peach Porch", the user's pick) loops with no gap on every page. It stops when the game leaves the
   screen and goes on when it's back. The phone needs one tap after the game opens before it lets anything play. Music is quieter than
   the sounds.
@@ -109,7 +109,7 @@ Code: `frontend/src/beta.ts`, `src/switches.ts`
 - **MISC-17** Settings has a "Beta features" switch: "Show things that aren't finished yet." It's off until switched on, for everyone, works at
   once, and is kept on the phone for every farmer on it. It only hides: the server knows nothing of it, and nothing is lost.
 - **MISC-18** While it's off, what's in beta has no tile, no search result, no Recent place, no row in Todos and nothing in the library
-  (LIB-12). The list is `BETA`; for now, Delving. A battle under way still shows its way back, whatever the switch says, and one that was in
+  (LIB-12). The pages are `BETA`; for now, Delving. The mini games are in beta too: with the switch off, Fishing, Mining and Foraging have their button and Auto (MINI-1), and the library no Mini games page. A battle under way still shows its way back, whatever the switch says, and one that was in
   Delving then goes on to Todos. With Delving hidden, Todos' free Sword says "You need one to fight". Items from it keep saying where they're from, and Marnie still buys them.
   *Why the Sword, armor and Marnie stay:* the mine's bosses need them (BOSS-4).
 

@@ -509,12 +509,50 @@ a:active {
   to { transform: scale(1.2); opacity: 0; }
 }
 
+/* The mini games (docs/design/mini-games.md): a fish that pulls, rock that chips, a tree that drops a piece. */
+@keyframes mini-pull {
+  25% { transform: translateX(-5%) rotate(-7deg); }
+  75% { transform: translateX(5%) rotate(7deg); }
+}
+.mini-pull { animation: mini-pull 0.16s linear infinite; }
+@keyframes mini-knock {
+  30% { transform: scale(0.92) rotate(-2deg); }
+  65% { transform: scale(1.03) rotate(1.5deg); }
+}
+.mini-knock { animation: mini-knock 0.2s ease-out; }
+@keyframes mini-glint {
+  0%, 100% { opacity: 0.35; transform: scale(0.75) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.1) rotate(20deg); }
+}
+.mini-glint { animation: mini-glint 1s ease-in-out infinite; }
+@keyframes mini-drop {
+  from { transform: translateY(-29.5cqw); }
+}
+.mini-drop { animation: mini-drop 0.1s ease-in; }
+@keyframes mini-fly {
+  to { transform: translate(var(--away), -20cqw) rotate(var(--spin)); opacity: 0; }
+}
+.mini-fly { animation: mini-fly 0.45s ease-out both; }
+@keyframes mini-rise {
+  0% { opacity: 0; transform: translateY(12px) scale(0.6); }
+  25% { opacity: 1; transform: none; }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-36px); }
+}
+.mini-rise { animation: mini-rise 1.1s ease-out both; }
+
 /* DS-12: src/motion.ts puts the class on, for the game's own switch (MISC-29). */
 html.calm {
   .avatar-breathe,
   .avatar-eyes,
   .avatar-lids,
   .stage-hit,
+  .mini-pull,
+  .mini-knock,
+  .mini-glint,
+  .mini-drop,
+  .mini-fly,
+  .mini-rise,
   .dex-fill,
   .dex-after,
   .die-tumble,
@@ -532,6 +570,10 @@ html.calm {
   }
   .hen-wing-down {
     animation: none;
+    opacity: 0;
+  }
+  .mini-fly,
+  .mini-rise {
     opacity: 0;
   }
   .toast-in {

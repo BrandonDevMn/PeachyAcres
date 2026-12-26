@@ -1146,6 +1146,7 @@ function Game() {
               onOffline={goOffline}
               onGo={(next) => (next === "sleep" ? openSleep() : go(next))}
               onBattle={startBattle}
+              farmer={player!.userName}
             />
           ) : page === "delving" ? (
             <DelvingScreen

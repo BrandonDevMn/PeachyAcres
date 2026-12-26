@@ -30,6 +30,7 @@ import { stageRoutes } from "./routes/stages";
 import { skillRoutes } from "./routes/skills";
 import { solitaireRoutes } from "./routes/solitaire";
 import { toolRoutes } from "./routes/tools";
+import { miniGameRoutes } from "./routes/mini-games";
 import { casinoRoutes } from "./routes/casino";
 import { dogRoutes } from "./routes/dogs";
 import { guildRoutes } from "./routes/guilds";
@@ -142,6 +143,7 @@ export function createApp(
   me.route("/skills", skillRoutes()); // docs/design/skills.md
   me.route("/tools", toolRoutes()); // docs/design/skills.md
   me.route("/stages", stageRoutes()); // docs/design/stages.md
+  me.route("/mini-games", miniGameRoutes(now, randomInt)); // docs/design/mini-games.md
   me.route("/casino", casinoRoutes(now, randomInt)); // docs/design/casino.md
   me.route("/solitaire", solitaireRoutes()); // docs/ux/solitaire.md
   me.route("/guilds", guildRoutes(now, randomInt)); // docs/design/guilds.md

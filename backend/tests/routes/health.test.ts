@@ -60,6 +60,7 @@ describe("BE-13: test database", () => {
       "magic_tables", // docs/design/magic.md
       "mail", // docs/design/community.md
       "mine_bosses", // docs/design/mine-bosses.md
+      "mini_rounds", // docs/design/mini-games.md
       "passkeys",
       "plot_slots", // docs/design/farming.md
       "sessions",

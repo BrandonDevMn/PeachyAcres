@@ -37,7 +37,7 @@ townsperson. It's part of the game's files; the server isn't asked.
   and library icon points at a page that exists (a test fails otherwise).
   *Why:* over time, places all over the game link here instead of explaining percentages and rules themselves (the user, 2026-12-24).
 - **LIB-16** A page can be opened at one of its parts ("how:jobs#hearts"). A part's id never changes either.
-- **LIB-12** Without Beta features, Delving's pages, links and search results aren't there (MISC-18). Its items keep their pages, which say they
+- **LIB-12** Without Beta features, Delving's pages and the Mini games one, their links and search results aren't there (MISC-18). Its items keep their pages, which say they
   can't be found for now.
 - **LIB-15** Every item, animal and monster's page starts with one line about it, for fun (`src/wiki/lines.ts`; Claude's words, approved by the
   user). A tool's is its kind's line and its material's together. The crops keep the lines in `shared/crops.ts`. A test fails if one is missing.

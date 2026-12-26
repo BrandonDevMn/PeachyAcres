@@ -296,6 +296,21 @@ export const TOWN_BANNERS = {
 /** The casino games' own pictures, docs/ux/art.md: neither icons nor scenes. */
 export const GAME_PICTURES = { hayThere: "/games/hay-there-background.png" } as const;
 
+/** The mini games' pictures (docs/design/mini-games.md), written by scripts/make-mini-games.py. In beta, so never loaded up front: a game reads its own. */
+const mini = (id: string) => `/games/mini/${id}.webp`;
+export const MINI_PICTURES = {
+  water: mini("tug-water"),
+  shadow: mini("tug-shadow"),
+  bobber: mini("tug-bobber"),
+  wall: mini("dig-wall"),
+  rock: [mini("dig-rock-1"), mini("dig-rock-2"), mini("dig-rock-3")],
+  forest: mini("chop-forest"),
+  trunk: mini("chop-trunk"),
+  branch: mini("chop-branch"),
+  stump: mini("chop-stump"),
+  hive: mini("chop-hive"),
+} as const;
+
 /** The aquarium's tank, its full-screen one and a bubble (docs/ux/aquarium.md), written by scripts/make-aquarium.py. */
 export const AQUARIUM_PICTURES = { tank: "/aquarium/tank.webp", tall: "/aquarium/tank-tall.webp", bubble: "/aquarium/bubble.webp" } as const;
 

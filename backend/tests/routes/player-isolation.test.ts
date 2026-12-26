@@ -72,6 +72,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
       env.DB.prepare("insert into aquarium_fish (id, farm_id, tank, item_id, added_at) values (?1 || '-fish', ?1, 1, 'trout', 0)").bind(farmId),
       env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?1, 'coal', 3), (?1, 'egg', 3), (?1, 'milk', 3), (?1, 'iron-ore', 3), (?1, 'scrambled-eggs', 3)").bind(farmId),
       env.DB.prepare("insert into hay_runs (farm_id, id, started_at) values (?, ?, 0)").bind(farmId, `hay-${farmId}`),
+      env.DB.prepare("insert into mini_rounds (farm_id, id, skill, stage, finds, started_at) values (?1, ?1 || '-round', 'mining', 1, '[{\"go\":0,\"itemId\":\"stone\"}]', 0)").bind(farmId),
       env.DB.prepare("insert into chickens (id, farm_id, coop, nest, name, created_at) values (?, ?, 1, 1, 'Nugget', 0)").bind(`hen-${farmId}`, farmId),
     ]);
   }
@@ -92,7 +93,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   return { cookie, farmId, userName, farmName: farmName.name };
 }
 
-const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "gifts", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "solitaire_games", "solitaire_wins", "hay_runs", "workbenches", "kitchens", "smelters", "creameries", "alchemy_stands", "magic_tables", "aquariums", "aquarium_fish", "bonfires", "fish_catches", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts", "stages", "delves", "mine_bosses", "tools", "tool_picks"] as const;
+const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "gifts", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "solitaire_games", "solitaire_wins", "hay_runs", "mini_rounds", "workbenches", "kitchens", "smelters", "creameries", "alchemy_stands", "magic_tables", "aquariums", "aquarium_fish", "bonfires", "fish_catches", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts", "stages", "delves", "mine_bosses", "tools", "tool_picks"] as const;
 
 /** Every row of a player's, in every table that has one. */
 async function rowsOf(farmId: string) {
@@ -249,6 +250,9 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/casino/blackjack/moves", a: "full", body: () => ({ handId: "x", turn: 0, action: "stand" }) },
   { method: "POST", path: "/api/v1/me/casino/solitaire", a: "full" },
   { method: "POST", path: "/api/v1/me/casino/solitaire/wins", a: "full", body: (_a, b) => ({ gameId: `solitaire-${b.farmId}` }) },
+  // docs/design/mini-games.md: only A's own round pays.
+  { method: "POST", path: "/api/v1/me/mini-games", a: "full", body: () => ({ skill: "mining" }) },
+  { method: "POST", path: "/api/v1/me/mini-games/finishes", a: "full", body: (_a, b) => ({ roundId: `${b.farmId}-round`, kept: [0] }) },
   // docs/design/hay-there.md: only A's own run pays.
   { method: "POST", path: "/api/v1/me/casino/hay-there", a: "full" },
   { method: "POST", path: "/api/v1/me/casino/hay-there/landings", a: "full", body: (_a, b) => ({ runId: `hay-${b.farmId}`, bales: 30 }) },

@@ -22,6 +22,13 @@ import { playSound } from "../sound";
 import { showFirst } from "../fisheDex";
 import type { FishId } from "@shared/fish";
 import type { Page } from "../menus";
+import { goesFor } from "@shared/mini-games";
+import type { MiniFinishResponse, MiniStartResponse } from "@shared/types";
+import { finishRound, startRound } from "../api";
+import { type Kept, keptKey } from "../miniGames/kept";
+import { readPhone, writePhone } from "../phoneStore";
+import { useSwitch } from "../switches";
+import MiniGame, { GAME, warmPictures } from "./miniGames/MiniGame";
 
 export const FRAME_MS = 250;
 export const MOTION_MS = 4 * FRAME_MS;
@@ -77,6 +84,7 @@ export default function ActivityScreen({
   onOffline,
   onGo,
   onBattle,
+  farmer = "",
 }: {
   activity: Activity;
   stats: PlayerStats | undefined;
@@ -95,6 +103,8 @@ export default function ActivityScreen({
   onOffline: () => void;
   onGo?: (page: Page) => void;
   onBattle?: (battle: Battle, events?: BattleEvent[]) => void;
+  /** Whose round is kept on the phone (docs/design/mini-games.md MINI-5). */
+  farmer?: string;
 }) {
   const [items, setItems] = useState<InventoryItem[] | null>(known);
   const [moving, setMoving] = useState(false);
@@ -184,6 +194,24 @@ export default function ActivityScreen({
   /** ACT-15: Auto shows as working between goes too, so nothing flickers. */
   const working = moving || auto || waiting || pausing;
 
+  const addToBag = (finds: InventoryItem[]) =>
+    setItems((now) =>
+      finds.reduce(
+        (list, found) =>
+          list.some((i) => i.itemId === found.itemId)
+            ? list.map((i) => (i.itemId === found.itemId ? { ...i, quantity: i.quantity + found.quantity } : i))
+            : [...list, found],
+        now ?? [],
+      ),
+    );
+  /** ACT-4: one message, whatever was found. */
+  const lineFor = (finds: InventoryItem[]) => {
+    const opening = pickLine(finds.length > 0 ? activity.cheers : activity.misses, lastLine.current);
+    lastLine.current = opening;
+    const what = finds.length === 0 ? "" : finds.length === 1 ? activity.found(NAMES[finds[0]!.itemId]!, finds[0]!.quantity) : `You ${activity.skill === "fishing" ? "caught" : "found"} ${listed(finds)}!`;
+    return `${opening} ${what}`.trim();
+  };
+
   const go = async () => {
     if (disabled) return;
     if (tired) return outOfEnergy(tool.energyPerGo);
@@ -199,24 +227,10 @@ export default function ActivityScreen({
         onStats(answer.stats);
         const { finds, rarity } = answer;
         const card = rarity && finds[0]; // FISHUI-2: the fish stays a surprise until it's turned over
-        // ACT-4: one message, whatever the go found.
-        const opening = pickLine(finds.length > 0 ? activity.cheers : activity.misses, lastLine.current);
-        lastLine.current = opening;
-        const what = finds.length === 0 ? "" : finds.length === 1 ? activity.found(NAMES[finds[0]!.itemId]!, finds[0]!.quantity) : `You ${activity.skill === "fishing" ? "caught" : "found"} ${listed(finds)}!`;
-        const line = `${opening} ${what}`.trim();
+        const line = lineFor(finds);
         setCaught(card ? { id: ++casts.current, fish: card.itemId as ItemId, rarity, flipped: false, first: answer.first, line } : null);
         setSaid({ line, finds });
-        if (finds.length > 0) {
-          setItems((now) =>
-            finds.reduce(
-              (list, found) =>
-                list.some((i) => i.itemId === found.itemId)
-                  ? list.map((i) => (i.itemId === found.itemId ? { ...i, quantity: i.quantity + found.quantity } : i))
-                  : [...list, found],
-              now ?? [],
-            ),
-          );
-        }
+        if (finds.length > 0) addToBag(finds);
       } else if (answer.kind === "battle") {
         onStats(answer.stats);
         setAuto(false);
@@ -281,8 +295,63 @@ export default function ActivityScreen({
     if (bossWaiting) setAuto(false);
   }, [bossWaiting]);
 
+  // MINI-1: with Beta features on, a mini game takes the button's and Auto's place.
+  const beta = useSwitch("beta");
+  const [round, setRound] = useState<MiniStartResponse | null>(null);
+  /** Starting a round, or being given the last one. */
+  const [readying, setReadying] = useState(false);
+  const goes = stats ? goesFor(stats.energy.current, tool.energyPerGo, used?.usesLeft ?? Infinity) : 0;
+  const brought = (result: MiniFinishResponse | null) => {
+    setRound(null);
+    if (!result) return void readBag();
+    addToBag(result.finds);
+    setSaid({ line: lineFor(result.finds), finds: result.finds });
+    for (const fish of result.caught ?? []) if (fish.first) showFirst(fish.itemId); // DEX-6
+  };
+  useEffect(() => {
+    if (!beta) return;
+    warmPictures(activity.skill);
+    // MINI-5: a round the phone closed on: what it had earned.
+    const left = readPhone<Kept>(keptKey(farmer));
+    if (!left) return;
+    setReadying(true);
+    finishRound(left)
+      .then((result) => {
+        writePhone(keptKey(farmer), null);
+        if (!alive.current) return;
+        setReadying(false);
+        if (result) brought(result);
+      })
+      .catch(() => alive.current && onOffline());
+  }, [beta]);
+  const play = async () => {
+    if (disabled || readying) return;
+    if (tired) return outOfEnergy(tool.energyPerGo);
+    setReadying(true);
+    setRefused(null);
+    try {
+      const answer = await startRound({ skill: activity.skill, ...(cleared && { stage: { world: stage.world, stage: stage.stage } }) });
+      if (!alive.current) return;
+      setReadying(false);
+      if (answer.kind === "refused") {
+        setRefused(answer.message);
+        setSaid(null);
+        onRefresh();
+        return void readBag();
+      }
+      onStats(answer.result.stats);
+      setCaught(null);
+      // Nothing to dig up or chop down: it says so, as a go does. At the pond the casts still have to be made.
+      if (answer.result.finds.length === 0 && activity.skill !== "fishing") return setSaid({ line: lineFor([]), finds: [] });
+      setRound(answer.result);
+    } catch {
+      if (alive.current) onOffline();
+    }
+  };
+
   return (
     <div className="flex flex-col gap-3">
+      {round && <MiniGame key={round.roundId} skill={activity.skill} round={round} farmer={farmer} items={items} onDone={brought} onOffline={onOffline} />}
       {stage && (
         // STAGE-5, ACT-11: the stage and the way to the next one, between back and forward.
         <section data-testid="stage-line" aria-label="Stage" className="flex items-center gap-2 rounded-xl bg-card p-2 shadow-sm ring-1 ring-bark/10">
@@ -362,6 +431,21 @@ export default function ActivityScreen({
         </div>
       </section>
 
+      {beta ? (
+        <button
+          type="button"
+          onClick={() => void play()}
+          disabled={disabled || readying}
+          aria-describedby={blocked ? "act-blocked" : undefined}
+          className="flex min-h-16 items-center justify-center gap-3 rounded-2xl bg-peach-600 px-3 font-semibold text-white shadow-sm active:bg-peach-500 disabled:bg-stone-300 disabled:text-stone-600"
+        >
+          <img src={animIcon(activity.frames[0]!)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 [image-rendering:pixelated]" />
+          <span className="flex min-w-0 flex-col">
+            <span className="text-lg leading-tight">Play {GAME[activity.skill].name}</span>
+            <span className="text-sm font-normal opacity-90">{`${goes || 1} ${goes > 1 ? "goes" : "go"} · ${(goes || 1) * tool.energyPerGo} energy${chance !== null ? ` · ${chance}% chance each` : ""}`}</span>
+          </span>
+        </button>
+      ) : (
       <div className="flex gap-2" aria-label="Activity actions">
         <button
           type="button"
@@ -392,6 +476,7 @@ export default function ActivityScreen({
           <span>Auto</span>
         </button>
       </div>
+      )}
         </>
       )}
 

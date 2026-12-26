@@ -76,8 +76,9 @@ export const wear = (c: Context<AuthEnv>, farmId: string, held: HeldTool, n: num
   c.env.DB.prepare(`update tools set uses_left = max(0, uses_left - ${n * held.wear}) where id = '${held.id}' and farm_id = ?1 and uses_left ${enough(held, n)} and ${when}`).bind(farmId, ...binds);
 
 /** The same, first in a batch: it leaves this request's mark, which the rest of the batch checks (`worn`). */
-export const wearFirst = (c: Context<AuthEnv>, farmId: string, held: HeldTool, mark: string, when: string, ...binds: unknown[]) =>
-  c.env.DB.prepare(`update tools set uses_left = max(0, uses_left - ${held.wear}), wear_mark = ?2 where id = '${held.id}' and farm_id = ?1 and uses_left > 0 and ${when}`).bind(farmId, mark, ...binds);
+export const wearFirstBy = (c: Context<AuthEnv>, farmId: string, held: HeldTool, n: number, mark: string, when: string, ...binds: unknown[]) =>
+  c.env.DB.prepare(`update tools set uses_left = max(0, uses_left - ${n * held.wear}), wear_mark = ?2 where id = '${held.id}' and farm_id = ?1 and uses_left ${enough(held, n)} and ${when}`).bind(farmId, mark, ...binds);
+export const wearFirst = (c: Context<AuthEnv>, farmId: string, held: HeldTool, mark: string, when: string, ...binds: unknown[]) => wearFirstBy(c, farmId, held, 1, mark, when, ...binds);
 export const worn = (held: HeldTool, markParam: string): string => `exists (select 1 from tools where id = '${held.id}' and wear_mark = ${markParam})`;
 
 /** SKILL-12: last in the batch. With no uses left the tool leaves the Bag, and nothing is in use. */

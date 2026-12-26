@@ -255,6 +255,9 @@ describe("LIB-9: How to play", () => {
   });
 
   it("the real numbers, worked out from the dice", () => {
+    expect(words("how:mini-games")).toContain("A round is 5 goes at once"); // MINI-2
+    expect(words("how:mini-games")).toContain("you get 15 swings at 6 by 6 tiles"); // MINI-9
+    expect(pageFor("how:mini-games", false)).toBeNull(); // LIB-12
     expect(words("how:mining")).toContain("Coal 05 40%");
     expect(words("how:mining")).toContain("Necronium Ore 81 10%");
     expect(words("how:foraging")).toContain("Honey 11 35%");
@@ -307,13 +310,14 @@ describe("LIB-3, LIB-10: how pages are written", () => {
     }
   });
 
-  it("LIB-12: without Beta features, nothing says Delving's there", () => {
+  it("LIB-12: without Beta features, nothing says Delving or the mini games are there", () => {
     const shown = ALL_PAGES.map((p) => pageFor(p.id, false)).filter((p) => p !== null);
-    expect(shown).toHaveLength(ALL_PAGES.length - 5);
+    expect(shown).toHaveLength(ALL_PAGES.length - 6);
     // Marnie's own bio talks of Sasquatch fluff, and always has.
     for (const p of shown) if (p.id !== "person:marnie") expect(`${p.title} ${p.about} ${wordsOf(p)}`, p.id).not.toMatch(/Mosslantern|Delving|dungeon|Sasquatch|Rattlebones|Pond Serpent/);
     expect(isOpen("how:delving", false)).toBe(false);
     expect(search("delving", false)).toEqual([]);
+    expect(search("tug of war", false)).toEqual([]);
     expect(search("delving", true)[0]!.id).toBe("how:delving");
     expect(groupsOf("monsters", false).map((g) => g.name)).toEqual(["The mine's bosses"]);
     expect(words("item:bone", false)).toContain("Can't be found for now.");

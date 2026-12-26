@@ -1,6 +1,10 @@
 import type { Avatar } from "@shared/avatar";
 import type { FishId } from "@shared/fish";
-import type { FishResponse, NewFish } from "@shared/types";
+import type {
+  MiniFinishRequest,
+  MiniFinishResponse,
+  MiniStartRequest,
+  MiniStartResponse, FishResponse, NewFish } from "@shared/types";
 import { nowHad, showFirst } from "./fisheDex";
 import type { CropId } from "@shared/crops";
 import type {
@@ -617,6 +621,24 @@ export async function forage(woodlandId: ForageRequest["woodlandId"], stage?: St
   }
   if (!res.ok) throw new Error(`Forage failed: ${res.status}`);
   return { kind: "forage", result: (await res.json()) as ForageResponse };
+}
+
+// Mini games, docs/design/mini-games.md: a call to start a round, and one to finish it.
+
+export async function startRound(round: MiniStartRequest): Promise<{ kind: "ok"; result: MiniStartResponse } | { kind: "refused"; message: string }> {
+  const res = await post("/me/mini-games", round);
+  if (res.status === 409) return { kind: "refused", message: ((await res.json()) as ApiErrorBody).error.message };
+  if (!res.ok) throw new Error(`Mini game failed: ${res.status}`);
+  return { kind: "ok", result: (await res.json()) as MiniStartResponse };
+}
+/** What was earned, or null when the round was already over. */
+export async function finishRound(round: MiniFinishRequest): Promise<MiniFinishResponse | null> {
+  const res = await post("/me/mini-games/finishes", round);
+  if (res.status === 409) return null;
+  if (!res.ok) throw new Error(`Finishing a mini game failed: ${res.status}`);
+  const done = (await res.json()) as MiniFinishResponse;
+  nowHad((done.caught ?? []).map((f) => f.itemId));
+  return done;
 }
 
 // Delving, docs/design/delving.md.
