@@ -25,9 +25,9 @@ picture, switch farmers, log out, delete a farmer, and share the game.
 
 ## Profile
 
-- **ACCOUNT-6** Profile (the launcher's Profile tile) has the character card with its two pencils
-  (PLAYER-16): your name (PLAYER rules, with a dice for a suggestion) and the character pictures.
-- **ACCOUNT-7** A popup's Save changes only that one thing, says "Saved." and updates the card. The old
+- **ACCOUNT-6** Profile (the launcher's Profile tile) has the character card (PLAYER-16): your portrait, and your
+  name with a pencil (PLAYER rules, with a dice for a suggestion). Looks are changed on the tabs beside it (AVATAR-1).
+- **ACCOUNT-7** The popup's Save changes only the name, says "Saved." and updates the card. The old
   name is free for others at once.
 - **ACCOUNT-8** A name someone else has is refused (409 `name_taken` with a fresh suggestion); the popup
   stays open and says so, keeps what you typed, and Save waits until it changes. Nothing changes on the
@@ -52,7 +52,7 @@ picture, switch farmers, log out, delete a farmer, and share the game.
 - **ACCOUNT-19** The game opens on the farmer last played on that phone. After "Sign in", a passkey with
   more than one farmer asks "Who's playing?" first; with one, it goes straight in.
 - **ACCOUNT-20** Switch farmer opens "Who's playing?": a tile for each farmer, two to a row, oldest
-  first, with their picture, name, farm and level; the current one is outlined and says "Playing now".
+  first, with their portrait, name, farm and level; the current one is outlined and says "Playing now".
   Tapping another opens the game again as them; tapping the current one goes back to Settings. A
   farmer of another passkey is 404.
 - **ACCOUNT-21** "New farmer", the last tile, goes to character setup (PLAYER). Its first step has "Back to your

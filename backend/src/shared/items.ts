@@ -1,6 +1,7 @@
 // Items, docs/design/items.md. Shared with the frontend, which shows /items/<id>.png and the
 // name. The tools come in tiers (shared/tools.ts). List order is the order the inventory shows them in.
 
+import { CLOTHES } from "./avatar";
 import { peachyWord } from "./money";
 
 export const ITEMS = [
@@ -290,6 +291,8 @@ export const ITEMS = [
   { id: "water-1", name: "Water 1 Rune" },
   { id: "water-2", name: "Water 2 Rune" },
   { id: "water-3", name: "Water 3 Rune" },
+  // Clothes, docs/ux/avatar.md (AVATAR-26).
+  ...CLOTHES.map(({ id, name }) => ({ id, name })),
 ] as const;
 
 export type ItemId = (typeof ITEMS)[number]["id"];

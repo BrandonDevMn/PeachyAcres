@@ -178,7 +178,7 @@ describe("BATTLEUI-1, BATTLEUI-5: fighting it, in the whole game", () => {
     expect(await screen.findByRole("heading", { name: "Pebblepick Tunnel" })).toBeInTheDocument();
     expect(await screen.findByTestId("battle-fighters")).toHaveTextContent("Hissy Fitz");
     expect(screen.getByTestId("enemy")).toHaveAttribute("src", "/icons/enemy-hissy-fitz-1.png");
-    expect(screen.getByTestId("location-banner").querySelector("img")).toHaveAttribute("src", "/farm/mining-banner.webp");
+    expect(screen.getByTestId("location-banner").querySelector("img")).toHaveAttribute("src", "/avatar/stages/mining.webp");
     await userEvent.click(await screen.findByRole("button", { name: /^Attack/ }));
     const end = await screen.findByTestId("battle-end");
     expect(end).toHaveTextContent("Stage 11 is open!");

@@ -48,20 +48,13 @@ describe("AC-2: setup", () => {
     );
   }
 
-  it("ONBOARD-3, ONBOARD-4, ONBOARD-5: character: Step 1 of 2, the chosen picture big, a check on its tile, the button stays on screen", async () => {
+  it("ONBOARD-3, ONBOARD-4, ONBOARD-5: character: Step 1 of 2, the avatar big over its sections, the button stays on screen", async () => {
     server("CozyOtter7");
     render(<CharacterScreen onDone={() => {}} onOffline={() => {}} />);
     expect(screen.getByText("Step 1 of 2")).toBeInTheDocument();
-    const popup = await openPicture();
-    const fox = within(popup).getByRole("button", { name: "Fox" });
-    await userEvent.click(fox);
-    expect(within(fox).getByTestId("chosen-check")).toBeInTheDocument();
-    expect(screen.getAllByTestId("chosen-check")).toHaveLength(1);
-    expect(fox).toHaveAttribute("aria-pressed", "true");
-    await userEvent.click(within(popup).getByRole("button", { name: "Save" }));
-    const chosen = screen.getByTestId("setup-card").querySelector("img")!;
-    expect(chosen).toHaveAttribute("src", "/icons/character-fox.png");
-    expect(chosen).toHaveAttribute("width", "128");
+    // The avatar being made, and its sections under the name.
+    expect(screen.getByRole("img", { name: /^Your farmer: Tousled hair/ })).toBeInTheDocument();
+    expect(within(screen.getByRole("group", { name: "Avatar" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Body", "Hair", "Beard"]);
     const action = screen.getByTestId("setup-action");
     expect(action.className).toContain("sticky");
     expect(action.className).toContain("bottom-[calc(-1*(env(safe-area-inset-bottom)+1rem))]"); // flush with the screen's bottom

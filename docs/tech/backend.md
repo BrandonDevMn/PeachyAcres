@@ -116,9 +116,11 @@ apart, rate limits, sign-in, and the gotchas that cost time.
 - **A tool's wear is part of the action** (`routes/tools.ts`): `needTool` finds the one in use, the
   action's first condition includes `hasUses`, `wear` takes the uses and `breakIfSpent` goes last. For an
   action with no mark of its own, `wearFirst` runs first and leaves one (`worn`).
-- **`routes/convert.ts` runs on every `/me` call** and does nothing for a farmer already converted (PLAYER-17). Once every farmer in
-  `characters` has `energy_x10` = 1 it can go, in a later release. Rolling the code back past change 173 leaves converted farmers with ten
+- **`routes/convert.ts` runs on every `/me` call** and does nothing for a farmer already converted (PLAYER-17, AVATAR-27). Once every farmer in
+  `characters` has `energy_x10` = 1 and `clothed` = 1 it can go, in a later release. Rolling the code back past change 173 leaves converted farmers with ten
   times the energy at the old costs: fix forward, or divide them back by hand.
+- **Tests' Bags have no starter clothes**: a trigger in `tests/apply-migrations.ts` takes them out, so a test about something else can compare a whole Bag.
+  A test about clothes calls `wearClothes()` first.
 - **SQLite can't change a CHECK constraint** without rebuilding the table, which breaks BE-9.
   Check constraints before designing a migration; add a table instead (`plot_slots` exists
   because `field_slots` has `CHECK (slot BETWEEN 1 AND 10)`).

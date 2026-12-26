@@ -1,7 +1,7 @@
 import type { FarmersResponse } from "@shared/types";
+import AvatarHead from "./AvatarHead";
 import { useEffect, useState } from "react";
 import { getFarmers, newFarmer, switchFarmer } from "../api";
-import { characterIcon } from "../icons";
 import { restart } from "../pwa/restart";
 
 // Who's playing, docs/design/account.md (ACCOUNT-19 to ACCOUNT-22): this passkey's farmers, two to a
@@ -66,7 +66,7 @@ export default function FarmerPicker({
                 onClick={() => (f.current && onStay ? onStay() : void run(() => switchFarmer(f.id)))}
                 className={`${tile} ${f.current && onStay ? "ring-4 ring-peach-600" : "ring-1 ring-peach-100"}`}
               >
-                <img src={characterIcon(f.iconId)} alt="" width={96} height={96} className="h-24 w-24 rounded-2xl bg-peach-100" />
+                <AvatarHead avatar={f.avatar} armor={f.armor} className="h-24 w-24 rounded-2xl" />
                 <span className="font-rounded font-bold leading-tight [overflow-wrap:anywhere]">{f.userName}</span>
                 <span className="text-sm leading-tight text-bark/70 [overflow-wrap:anywhere]">{f.farmName ?? "Farm not set up yet"}</span>
                 <span className="text-sm text-bark/70">{f.current && onStay ? "Playing now" : `Level ${f.level}`}</span>

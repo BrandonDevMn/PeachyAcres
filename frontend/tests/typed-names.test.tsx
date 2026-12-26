@@ -55,7 +55,6 @@ describe("PLAYER-4, PLAYER-7: typing a name", () => {
     server({ "POST /api/v1/me/character": () => refuse("invalid_name", "Please pick a different name", 400) });
     render(<CharacterScreen onDone={() => {}} onOffline={() => {}} />);
     await typeName("CozyOtter7");
-    await pickPicture("Fox");
     await userEvent.click(screen.getByRole("button", { name: "Start farming" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Please pick a different name");
   });

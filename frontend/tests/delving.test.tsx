@@ -136,7 +136,7 @@ describe("BATTLEUI-1, BATTLEUI-3, BATTLEUI-5: the fight", () => {
           : Response.json({ battle: { ...fight(5, 20), enemyHp: 0, turn: 1, status: "won" }, opened: 6, events: [{ type: "you_hit", amount: 5 }, { type: "won", drop: "bone" }], stats: stats(90) }),
       ),
     );
-    render(<BattleScreen battle={fight(5, 20)} player={{ userName: "Wren", iconId: "fox", stats: stats() }} onStats={() => {}} onDone={() => {}} onOffline={() => {}} />);
+    render(<BattleScreen battle={fight(5, 20)} player={{ userName: "Wren", stats: stats() }} onStats={() => {}} onDone={() => {}} onOffline={() => {}} />);
     expect(screen.getByTestId("battle-fighters")).toHaveTextContent("Rattlebones");
     await userEvent.click(await screen.findByRole("button", { name: "Attack 60 energy" }));
     expect(await screen.findByTestId("battle-end")).toHaveTextContent("Stage 06 is open!");
@@ -145,7 +145,7 @@ describe("BATTLEUI-1, BATTLEUI-3, BATTLEUI-5: the fight", () => {
 
   it("COMBAT-12: too tired to attack, says so, and Run and Item still work", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [{ itemId: "sword", quantity: 1 }] })));
-    render(<BattleScreen battle={fight(1, 6)} player={{ userName: "Wren", iconId: "fox", stats: stats(5) }} onStats={() => {}} onDone={() => {}} onOffline={() => {}} />);
+    render(<BattleScreen battle={fight(1, 6)} player={{ userName: "Wren", stats: stats(5) }} onStats={() => {}} onDone={() => {}} onOffline={() => {}} />);
     await waitFor(() => expect(screen.getByRole("button", { name: /^Attack/ })).toBeDisabled());
     expect(screen.getByRole("button", { name: /^Attack/ })).toHaveAccessibleDescription("Too tired to attack. You need 60 energy. Eat something, or run.");
     for (const name of ["Item", "Run"]) expect(screen.getByRole("button", { name })).toBeEnabled();

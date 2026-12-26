@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from "react";
 import EditCard, { type Picture } from "./EditCard";
 
-// One setup step, docs/ux/onboarding.md (ONBOARD-3 to ONBOARD-5): an empty card to fill in with its two
+// One setup step, docs/ux/onboarding.md (ONBOARD-3 to ONBOARD-5): an empty card to fill in with its
 // pencils, and the button that saves it. Nothing reaches the server before that button.
 
 export default function SetupScreen({
@@ -9,6 +9,7 @@ export default function SetupScreen({
   title,
   whose,
   pictures,
+  below,
   captions = false,
   suggest,
   diceLabel,
@@ -21,7 +22,9 @@ export default function SetupScreen({
   step: string;
   title: string;
   whose: string;
-  pictures: readonly Picture[];
+  /** None for a character: its avatar is made in `below` (PLAYER-2). */
+  pictures?: readonly Picture[];
+  below?: ReactNode;
   /** Show the chosen picture's name under it (the farm's look). */
   captions?: boolean;
   suggest: () => Promise<string>;
@@ -41,10 +44,10 @@ export default function SetupScreen({
   const [showing, setShowing] = useState(false);
 
   const finish = async () => {
-    if (!name || !icon) return;
+    if (!name || (pictures && !icon)) return;
     setBusy(true);
     try {
-      const result = await save(name, icon);
+      const result = await save(name, icon ?? "");
       if ("saved" in result) return onDone(); // the button stays busy until the next screen (DS-16)
       setRefusal(result.refused);
       setShowing(true);
@@ -66,7 +69,7 @@ export default function SetupScreen({
         name={name}
         iconId={icon}
         pictures={pictures}
-        caption={captions ? pictures.find((p) => p.id === icon)?.label : undefined}
+        caption={captions ? pictures?.find((p) => p.id === icon)?.label : undefined}
         suggest={suggest}
         diceLabel={diceLabel}
         nameRefusal={refusal}
@@ -83,12 +86,13 @@ export default function SetupScreen({
         }}
         onOffline={onOffline}
       />
+      {below}
       {refusal && !showing && <p role="alert" className="text-sm font-semibold text-red-700">{refusal}</p>}
       {/* ONBOARD-5: always reachable. */}
       <div data-testid="setup-action" className="sticky bottom-[calc(-1*(env(safe-area-inset-bottom)+1rem))] -mx-4 w-[calc(100%+2rem)] bg-cream px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-2">
         <button
           type="button"
-          disabled={busy || !name || !icon || refusal !== null}
+          disabled={busy || !name || (pictures && !icon) || refusal !== null}
           onClick={() => void finish()}
           className="min-h-11 min-w-11 w-full rounded-xl bg-peach-600 px-6 text-base font-semibold text-white active:bg-peach-500 disabled:opacity-50"
         >

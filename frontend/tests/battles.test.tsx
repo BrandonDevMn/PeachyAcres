@@ -97,8 +97,7 @@ describe("BATTLEUI-1, BATTLEUI-2: the layout", () => {
     screenFor({ ...SASQUATCH, level: 3 });
     const fighters = screen.getByTestId("battle-fighters");
     const [you, enemy] = within(fighters).getAllByRole("img");
-    expect(you).toHaveAttribute("src", "/icons/character-fox.png");
-    expect(you).toHaveClass("-scale-x-100");
+    expect(you).toHaveAccessibleName("SunnyPeach42"); // the avatar, AVATAR-22
     expect(enemy).toHaveAttribute("src", "/icons/enemy-sasquatch-1.png");
     expect(fighters).toHaveTextContent("SunnyPeach4210/10Sasquatch6/6");
     expect(within(fighters).getByRole("meter", { name: "Sasquatch's health" })).toHaveTextContent("6/6");

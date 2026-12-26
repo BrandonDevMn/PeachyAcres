@@ -6,6 +6,7 @@ import type { BagItemId } from "../shared/items";
 import type { RuneId } from "../shared/magic";
 import { toolInfo, wearOf } from "../shared/tools";
 import type { Gift } from "../shared/types";
+import { wearing } from "./avatars";
 import { hadStatement } from "./fish";
 import { USES } from "./guilds";
 import type { Which } from "./guilds";
@@ -44,7 +45,7 @@ export async function sendGift(c: Context<AuthEnv>, { guildId, to, itemId, n, no
       `update characters set plots_mark = ?8 where farm_id = ?1
           and (select count(*) from guild_members where guild_id = ?6 and farm_id in (?1, ?5)) = 2
           and (select count(*) from tools where ${listed} and ${USES} > ${which.usesLeft - 1} and ${USES} <= ${which.usesLeft}) = ${which.ids.length}
-          and coalesce((select quantity from inventory where farm_id = ?1 and item_id = ?2), 0) - (select count(*) from tools where farm_id = ?1 and item_id = ?2) >= ${which.fresh}`,
+          and coalesce((select quantity from inventory where farm_id = ?1 and item_id = ?2), 0) - (select count(*) from tools where farm_id = ?1 and item_id = ?2) >= ${which.fresh} + ${wearing(itemId)}`,
     ),
     step(`insert into gifts (id, farm_id, from_name, item_id, quantity, created_at) select ?8, ?5, user_name, ?2, ?3, ?7 from characters where farm_id = ?1 and plots_mark = ?8`),
     step(`insert into gift_tools (id, gift_id, item_id, uses_left, rune) select id, ?8, item_id, uses_left, rune from tools where ${listed} and ${claimed}`),

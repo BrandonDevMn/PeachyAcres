@@ -12,6 +12,7 @@ import { priceOf } from "../inventory";
 import { type Thing, isOneOf, nameOf, thingKey } from "../enchanted";
 import { inUse, useMyTools } from "../myTools";
 import { SHOPKEEPERS, type ShopId } from "../shopkeepers";
+import { useSpare } from "./AvatarScenes";
 import ConfirmDialog from "./ConfirmDialog";
 import HowMany from "./HowMany";
 import Inventory from "./Inventory";
@@ -55,6 +56,7 @@ export default function BagScreen({
   const [tossing, setTossing] = useState<string | null>(null);
   const [asking, setAsking] = useState<{ item: InventoryItem; n: number; tool?: OwnedTool } | null>(null);
   const myTools = useMyTools(items);
+  const spare = useSpare(items ?? []);
 
   // docs/ux/design-system.md: the footer's Peachies follow the backpack.
   useEffect(() => {
@@ -191,6 +193,8 @@ export default function BagScreen({
     const tool = toolInfo(item.itemId);
     const only = mine.length === 1 ? mine[0]! : null;
     const several = mine.length > 1;
+    // AVATAR-28: the one being worn stays.
+    const loose = spare.find((i) => i.itemId === item.itemId)?.quantity ?? 0;
     return (
       <ItemCard
         key={thingKey(item)}
@@ -233,12 +237,14 @@ export default function BagScreen({
               </>
             ) : (
               <>
+                {loose < item.quantity && <p className="text-sm font-semibold text-orchard">You're wearing it</p>}
                 {eatButton(item)}
                 {sellButton(item)}
                 {canThrowAway(item.itemId) &&
+                  loose > 0 &&
                   !inBattle &&
                   (tossing === item.itemId ? (
-                    <HowMany key={item.quantity} max={item.quantity} name={itemName(item.itemId)}>
+                    <HowMany key={loose} max={loose} name={itemName(item.itemId)}>
                       {(n) => (
                         <button type="button" disabled={busy || n === null} onClick={() => setAsking({ item, n: n! })} className={danger}>
                           Throw away{n === null ? "" : ` ${n.toLocaleString("en-US")}`}
@@ -246,7 +252,7 @@ export default function BagScreen({
                       )}
                     </HowMany>
                   ) : (
-                    <button type="button" disabled={busy} onClick={() => (item.quantity === 1 ? setAsking({ item, n: 1 }) : setTossing(item.itemId))} className={danger}>
+                    <button type="button" disabled={busy} onClick={() => (loose === 1 ? setAsking({ item, n: 1 }) : setTossing(item.itemId))} className={danger}>
                       Throw away
                     </button>
                   ))}

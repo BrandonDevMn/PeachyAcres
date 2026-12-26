@@ -9,8 +9,9 @@ import { STARTING_ITEMS } from "../game/inventory";
 import { dateOf } from "../game/calendar";
 import { STARTING_STATS, toStats } from "../game/stats";
 import { apiError } from "../http/errors";
-import { type Avatar, isAvatar, wholeAvatar } from "../shared/avatar";
+import { BODY_FIELDS, clothesIn, isAvatar, wholeAvatar } from "../shared/avatar";
 import type { AvatarResponse, CharacterResponse, NameSuggestionResponse } from "../shared/types";
+import { savedAvatar } from "./avatars";
 import { levelProgress, levelSum } from "../game/skills";
 import { skillXps } from "./skills";
 
@@ -25,11 +26,13 @@ export function cryptoRandomInt(max: number): number {
   return crypto.getRandomValues(new Uint32Array(1))[0]! % max;
 }
 
-/** AVATAR-6: nothing until the player has saved one; the page then shows the default. */
-function avatarOf(row: typeof characters.$inferSelect): { avatar?: Avatar } {
-  if (row.avatarLook) return { avatar: wholeAvatar(JSON.parse(row.avatarLook)) };
-  return row.avatarSkin ? { avatar: wholeAvatar({ skin: row.avatarSkin, hair: row.avatarHair, eyes: row.avatarEyes }) } : {};
-}
+/** What `icon_id` holds for a farmer made since profile pictures went (AVATAR-29): pages from before still show one. */
+const NO_PICTURE = "farmer";
+
+const avatarOf = (row: typeof characters.$inferSelect) => {
+  const avatar = savedAvatar(row);
+  return avatar ? { avatar } : {};
+};
 
 export function characterRoutes(now: () => number, randomInt: RandomInt) {
   const routes = new Hono<AuthEnv>();
@@ -69,7 +72,7 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
   routes.post("/", async (c) => {
     const db = getDb(c.env.DB);
     const farmId = c.get("farmId");
-    let input: { userName?: unknown; iconId?: unknown };
+    let input: { userName?: unknown; iconId?: unknown; avatar?: unknown };
     try {
       input = await c.req.json();
     } catch {
@@ -80,25 +83,27 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
     const userName = cleanName(input.userName);
     const problem = nameProblem(userName);
     if (problem) return apiError(c, 400, "invalid_name", NAME_PROBLEM_TEXT[problem]);
-    const { iconId } = input;
+    const { iconId = NO_PICTURE } = input;
     if (!isIconId(iconId)) return apiError(c, 400, "invalid_icon", "Bad icon");
+    // PLAYER-2: the body they made, in the clothes everyone starts with. A page from before sends none.
+    if (input.avatar !== undefined && !isAvatar(input.avatar)) return apiError(c, 400, "invalid_avatar", "Pick something from the lists.");
+    const sent = input.avatar as Record<string, unknown> | undefined;
+    const avatar = sent && wholeAvatar(Object.fromEntries(BODY_FIELDS.map((f) => [f, sent[f]])));
     if (await characterOf(db, farmId)) return apiError(c, 409, "already_exists", "Character already exists");
 
     try {
-      // The character and its starting items are saved together, or not at all (docs/design/items.md). Since
-      // docs/design/town.md there are no starting items, and an insert of no rows isn't allowed.
+      // The character and its starting items are saved together, or not at all (docs/design/items.md).
       const character = db
         .insert(characters)
-        .values({ farmId, userName, userNameKey: nameKey(userName), iconId, createdAt: now(), ...STARTING_STATS, energyX10: 1 });
-      if (STARTING_ITEMS.length === 0) await character;
-      else await db.batch([character, db.insert(inventory).values(STARTING_ITEMS.map((item) => ({ farmId, ...item })))]);
+        .values({ farmId, userName, userNameKey: nameKey(userName), iconId, createdAt: now(), ...STARTING_STATS, energyX10: 1, clothed: 1, ...(avatar ? { avatarLook: JSON.stringify(avatar) } : {}) });
+      await db.batch([character, db.insert(inventory).values(STARTING_ITEMS.map((item) => ({ farmId, ...item })))]);
     } catch {
       // The unique name index (or a second save racing this one) said no.
       if (await characterOf(db, farmId)) return apiError(c, 409, "already_exists", "Character already exists");
       return apiError(c, 409, "name_taken", TAKEN_TEXT, { suggestion: await unusedName(db) });
     }
     const body: CharacterResponse = {
-      character: { userName, iconId, stats: toStats(STARTING_STATS, c.get("realMonth")), date: dateOf(0), level: 1, levelProgress: levelProgress(6) },
+      character: { userName, iconId, stats: toStats(STARTING_STATS, c.get("realMonth")), date: dateOf(0), level: 1, levelProgress: levelProgress(6), ...(avatar ? { avatar } : {}) },
     };
     return c.json(body, 201);
   });
@@ -119,10 +124,10 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
     const userName = cleanName(input.userName);
     const problem = nameProblem(userName);
     if (problem) return apiError(c, 400, "invalid_name", NAME_PROBLEM_TEXT[problem]);
-    const { iconId } = input;
-    if (!isIconId(iconId)) return apiError(c, 400, "invalid_icon", "Bad icon");
+    if (input.iconId !== undefined && !isIconId(input.iconId)) return apiError(c, 400, "invalid_icon", "Bad icon");
     const current = await characterOf(db, farmId);
     if (!current) return apiError(c, 404, "not_found", "No character yet");
+    const iconId = (input.iconId as string | undefined) ?? current.iconId;
 
     try {
       await db
@@ -160,10 +165,14 @@ export function characterRoutes(now: () => number, randomInt: RandomInt) {
     const current = await characterOf(db, c.get("farmId"));
     if (!current) return apiError(c, 404, "not_found", "No character yet");
     const avatar = wholeAvatar(input, avatarOf(current).avatar);
-    await db
-      .update(characters)
-      .set({ avatarLook: JSON.stringify(avatar), avatarSkin: avatar.skin, avatarHair: avatar.hair, avatarEyes: avatar.eyes })
-      .where(eq(characters.farmId, c.get("farmId")));
+    // AVATAR-21: only what they own, checked in the same statement, so nothing can be given away in between.
+    const { meta } = await c.env.DB.prepare(
+      `update characters set avatar_look = ?2, avatar_skin = ?3, avatar_hair = ?4, avatar_eyes = ?5 where farm_id = ?1
+          and not exists (select 1 from json_each(?6) where value not in (select item_id from inventory where farm_id = ?1))`,
+    )
+      .bind(c.get("farmId"), JSON.stringify(avatar), avatar.skin, avatar.hair, avatar.eyes, JSON.stringify(clothesIn(avatar)))
+      .run();
+    if (!meta.changes) return apiError(c, 409, "not_owned", "You don't have that to wear.");
     const body: AvatarResponse = { avatar };
     return c.json(body);
   });

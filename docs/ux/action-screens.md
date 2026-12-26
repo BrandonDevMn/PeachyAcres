@@ -8,7 +8,7 @@ One screen for every gathering place: its banner, the stage and skill bars, the 
 
 ## Layout (top to bottom)
 
-- **ACT-1** At the top, a banner like every page's (SHELL-16), with a farmer at the activity (in beta, the player's own avatar at work: AVATAR-23), then the place's name. The tool alone is in the
+- **ACT-1** At the top, a banner like every page's (SHELL-16), with the player's own avatar at work in it (AVATAR-23), then the place's name. The tool alone is in the
   action button, on the left: at rest, and swinging through its 4 frames while a go is under way (DS-9), the same for every
   tier, find or miss.
 - **ACT-2** Under the bars, the button, one size in every state: "Cast your line" / "Swing your pickaxe" /

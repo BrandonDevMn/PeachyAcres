@@ -29,7 +29,7 @@ Easy to play one-handed: open the launcher, tap a place, act.
   picture's top edge, which the picture melts into (`Hero.tsx`). Over that, a fixed dark fade (`.status-scrim`), the same for every
   banner and only as tall as the status bar, keeps the white clock at least 4.5 to 1 over any picture. As the page scrolls, the solid
   terracotta strip fades in over it, solid by the time the picture has gone.
-  In beta, avatars stand in some of them (AVATAR-23, AVATAR-24). Solitaire alone has no picture (SOLI-2).
+  Avatars stand in some of them (AVATAR-23, AVATAR-24). Solitaire alone has no picture (SOLI-2).
   A page with no scene of its own (Settings, Admin) keeps the solid strip, then its name, then its pixel picture on a
   120-point card. The picture has no controls or animation, and is never another page's: until its own is ready, it's the plain
   peach surface.

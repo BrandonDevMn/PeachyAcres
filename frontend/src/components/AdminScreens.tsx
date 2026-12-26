@@ -1,8 +1,9 @@
 import { type BagItemId, ITEMS, type InventoryItem, MEDAL_COLORS, itemName, nameFor, medalId, medalOf } from "@shared/items";
+import AvatarHead from "./AvatarHead";
 import type { AdminLogResponse, AdminPlayer, AdminPlayerDetails, AdminPlayerResponse, AdminPlayersResponse, Card } from "@shared/types";
 import { type ReactNode, useEffect, useState } from "react";
 import { adminChange, adminLog, adminPlayer, adminPlayers } from "../api";
-import { animalIcon, characterIcon, itemIcon, menuIcon } from "../icons";
+import { animalIcon, itemIcon, menuIcon } from "../icons";
 import { SKILL_NAME, skillIcon } from "../skills";
 import { COAT_NAME, sleepingPicture } from "../dogs";
 import { ENEMY_NAMES } from "./BattleScreen";
@@ -72,7 +73,7 @@ export function AdminScreen({ onOpen, onLog }: { onOpen: (player: AdminPlayer) =
           {list.players.map((p) => (
             <li key={p.id}>
               <MenuItemRow
-                iconSrc={characterIcon(p.iconId ?? "fox")}
+                icon={<AvatarHead avatar={p.avatar} armor={p.armor} className="h-10 w-10 rounded-lg" />}
                 name={p.userName ?? "(no character yet)"}
                 description={`${p.farmName ?? "No farm"} · ${p.level ? `Lv ${p.level} · ` : ""}${p.stats ? `Day ${p.stats.dayCount + 1} · ` : ""}last played ${date(p.lastPlayedAt)}`}
                 onClick={() => onOpen(p)}
@@ -174,7 +175,7 @@ export function AdminPlayerScreen({ id }: { id: string }) {
 
   const header = (
       <section className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-sm">
-        <img src={characterIcon(player.iconId ?? "fox")} alt="" width={64} height={64} className="h-16 w-16 rounded-xl bg-peach-100" />
+        <AvatarHead avatar={player.avatar} armor={player.armor} className="h-16 w-16 rounded-xl" />
         <div>
           <h2 className="font-rounded text-lg font-bold">{player.userName ?? "(no character yet)"}</h2>
           <p className="text-sm text-bark/70">{player.farmName ?? "No farm yet"}</p>

@@ -99,7 +99,7 @@ describe("ACT-4, ACT-7: a swing", () => {
     fakeServer({ finds: ["stone"] });
     await atTunnel();
     await waitFor(() => expect(mineButton()).toBeEnabled());
-    expect(screen.getByTestId("location-banner").querySelector("img")?.getAttribute("src")).toBe("/farm/mining-banner.webp");
+    expect(screen.getByTestId("location-banner").querySelector("img")?.getAttribute("src")).toBe("/avatar/stages/mining.webp");
     const started = Date.now();
     await userEvent.click(mineButton());
     await waitFor(() => expect(screen.getByTestId("swing")).toHaveAttribute("src", "/icons/anim-swing-2.png")); // docs/ux/design-system.md

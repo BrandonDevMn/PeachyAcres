@@ -172,7 +172,7 @@ describe("BATTLEUI-3, ACT-10: Swords in a battle", () => {
   it("none in use: Attack waits, Run works, and picking one turns Attack on with no turn sent", async () => {
     const battle: Battle = { id: "b1", enemy: "sasquatch", placeId: "acornwhistle-woods", enemyHp: 6, enemyHpMax: 6, turn: 0, status: "active" };
     const posts = server([tool("stone-sword", 12)]);
-    render(<BattleScreen battle={battle} player={{ userName: "Wren", iconId: "fox", stats: STATS }} onStats={() => {}} onDone={() => {}} onOffline={() => {}} />);
+    render(<BattleScreen battle={battle} player={{ userName: "Wren", stats: STATS }} onStats={() => {}} onDone={() => {}} onOffline={() => {}} />);
     expect(await screen.findByText("Pick a sword to use. You can still run.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Attack/ })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Run" })).toBeEnabled();

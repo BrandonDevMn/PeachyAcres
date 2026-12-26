@@ -8,6 +8,7 @@ import { type BagItemId, type ItemId, itemName, medalOf } from "@shared/items";
 import { BOSSES } from "@shared/bosses";
 import { DUNGEON } from "@shared/delving";
 import { POND } from "@shared/ponds";
+import { STARTER_CLOTHES, clothesOf } from "@shared/avatar";
 import { balance } from "@shared/balance";
 import { type RuneId, type Spell, enchanted, runeKind, runeOf, spellInfo } from "@shared/magic";
 import { potionOf } from "@shared/alchemy";
@@ -22,7 +23,7 @@ import { MONTH_NAMES } from "./calendar";
 // here comes from the shared lists (ponds, tunnels, crops); nothing is made up. Prices are
 // in inventory.ts (priceOf).
 
-export const CATEGORIES = ["tools", "fish", "stone", "woods", "seeds", "crops", "animals", "food", "magic", "keepsakes", "medals"] as const;
+export const CATEGORIES = ["tools", "fish", "stone", "woods", "seeds", "crops", "animals", "food", "magic", "clothes", "keepsakes", "medals"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const CATEGORY_NAME: Record<Category | "all", string> = {
@@ -37,6 +38,7 @@ export const CATEGORY_NAME: Record<Category | "all", string> = {
   medals: "Medals", // docs/design/community.md
   animals: "Animals", // docs/design/animals.md
   food: "Food", // docs/design/kitchen.md
+  clothes: "Clothes", // docs/ux/avatar.md (AVATAR-28)
   magic: "Magic", // docs/design/alchemy.md and magic.md
 };
 
@@ -131,6 +133,7 @@ export function categoryOf(id: BagItemId): Category | null {
   if (isFish(id)) return "fish"; // AQUA-3
   if (id === "milk" || id === "feed" || id === "egg") return "animals"; // specs 048 and 050; Milk is food too (COOK-4)
   if (isMagic(id)) return "magic";
+  if (clothesOf(id)) return "clothes";
   if (foodInfo(id) || dairyOf(id) || id === "honey") return "food";
   if (id === "stone" || id === "diamond" || smeltedFrom(id) || id in MINED || TUNNELS.some((t) => t.uncut === id || t.jewel === id)) return "stone";
   if (id in KEEPSAKES) return "keepsakes";
@@ -150,6 +153,7 @@ export function originOf(bagId: BagItemId): string {
     return id in balance.crafting.recipes ? `${TOOLS[tool.kind]}, or made at your workbench` : TOOLS[tool.kind]!; // TOWN-7
   }
   if (id in KEEPSAKES) return KEEPSAKES[id]!;
+  if (clothesOf(id)) return (STARTER_CLOTHES as readonly string[]).includes(id) ? "Every farmer starts with one. Put it on in Profile, under Wardrobe" : "Can't be found for now. Put it on in Profile, under Wardrobe"; // AVATAR-27
   if (id === "milk") return "From your cows. Drink it, or use it in your creamery. Daisy Grazer buys it"; // docs/design/animals.md
   if (dairyOf(id)) return `Made in your creamery${foodInfo(id) ? "" : ". Can't be eaten on its own"}`; // CREAM-3
   if (id === "honey") return `Found foraging, from stage ${HONEY_FROM}. Makes Yogurt in your creamery`; // GATHER-5

@@ -6,7 +6,7 @@ Rule prefix: `PLAYER` · Numbers: `balance.player` · Code: `backend/src/shared/
 `frontend/src/components/NameField.tsx`, `CharacterScreen.tsx`, `FarmScreen.tsx`,
 `EditCard.tsx`, `ProfileCards.tsx` · Screens: [ux/onboarding.md](../ux/onboarding.md)
 
-Each farm has one character (a name and a picture) and one farm (a name and a picture). The
+Each farm has one character (a name and an avatar) and one farm (a name and a picture). The
 character has energy and health, and a level that grows with their skills.
 
 ## Setting up
@@ -14,11 +14,9 @@ character has energy and health, and a level that grows with their skills.
 - **PLAYER-1** A signed-in farm without a character sees "Create your character" (Step 1 of 2)
   every time until it saves one; then, without a farm set up, "Choose your farm" (Step 2 of 2);
   then the game. Closing the app halfway comes back to the step it left.
-- **PLAYER-2** Each setup screen starts with an empty card (PLAYER-16): "Choose a picture" and "Choose a
-  name". The character has 21 pictures (`shared/icons.ts`; three portraits too close to famous
-  characters were left out on purpose) and the farm 4 (`shared/farm-icons.ts`: Cottage, Tech dome, Swamp
-  hut, Desert oasis, each with its name). "Start farming" and "Move in" wait for both. Nothing is saved
-  to the server before that, so both can be changed again.
+- **PLAYER-2** Setup starts with "Choose a name". The character screen has the avatar under it, to make its body (AVATAR-2) in the starter clothes; the farm screen has
+  "Choose a picture" too (PLAYER-16), one of 4 (`shared/farm-icons.ts`: Cottage, Tech dome, Swamp hut, Desert oasis, each with its name).
+  "Start farming" waits for a name, "Move in" for both. Nothing is saved to the server before that, so everything can be changed again.
   *Why:* the farm picture is looks only; it never changes the game.
 - **PLAYER-3** One character and one farm per account: saving either a second time answers 409.
   Changing them later is ACCOUNT-6 (character) and PLAYER-8 (farm).
@@ -44,8 +42,7 @@ character has energy and health, and a level that grows with their skills.
 
 ## Editing names and pictures
 
-- **PLAYER-16** A name-and-picture card (`EditCard.tsx`) has the picture and the name, each with a
-  pencil. The whole picture and the whole name are tappable, not only the pencils. The picture opens a
+- **PLAYER-16** A name card (`EditCard.tsx`) has the name with a pencil and, for a farm, its picture with another; a character's shows their portrait (AVATAR-29). The whole picture and the whole name are tappable, not only the pencils. The picture opens a
   popup with every picture, the chosen one outlined; the name opens one with the name box, the dice and
   "Don't use your real name." Each popup has its own Save, off until something differs. Closing it any
   other way changes nothing.

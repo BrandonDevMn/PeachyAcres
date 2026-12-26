@@ -492,7 +492,7 @@ describe("ACT-1, ACT-2: action screens", () => {
     await openPlace("Mining");
     const stage = screen.getByTestId("location-banner");
     const button = screen.getByRole("button", { name: /Swing your pickaxe/ });
-    expect(stage.querySelector("img")).toHaveAttribute("src", "/farm/mining-banner.webp");
+    expect(stage.querySelector("img")).toHaveAttribute("src", "/avatar/stages/mining.webp");
     const progress = screen.getByRole("progressbar", { name: "Mining skill progress" });
     const actions = screen.getByLabelText("Activity actions");
     // At the very top, above the page's name (SHELL-16).

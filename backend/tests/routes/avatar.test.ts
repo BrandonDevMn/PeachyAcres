@@ -1,12 +1,14 @@
 import { env } from "cloudflare:workers";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
 import { AVATAR_COLORS, type ColorOf, DEFAULT_AVATAR, WARDROBE, colorOf, isAvatar, worn } from "../../src/shared/avatar";
-import { NOW, call, signedInFarm } from "../helpers/session";
+import { hashToken } from "../../src/auth/session";
+import { NOW, call, signedInFarm, wearClothes } from "../helpers/session";
 
 // Covers docs/ux/avatar.md (server side).
 
 const app = createApp(() => NOW);
+beforeAll(async () => void (await wearClothes()));
 const PATH = "/api/v1/me/character/avatar";
 const COLORS = { skin: "deep", hair: "platinum", eyes: "violet" };
 const LOOK = { ...DEFAULT_AVATAR, ...COLORS, headwear: "straw-hat", top: "raincoat", topColor: "yellow", beard: "full", showArmor: false };
@@ -16,6 +18,8 @@ const OLDER = { ...COLORS, headwear: "straw-hat", showArmor: false };
 async function farmer(userName: string) {
   const cookie = await signedInFarm();
   await call(app, "POST", "/api/v1/me/character", cookie, { userName, iconId: "fox" });
+  // Something to wear besides the starter clothes (AVATAR-21).
+  await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) select farm_id, value, 1 from sessions join json_each('[\"straw-hat\",\"raincoat\"]') where token_hash = ?").bind(await hashToken(cookie.split("=")[1]!)).run();
   return cookie;
 }
 const avatarOf = async (cookie: string) => ((await (await call(app, "GET", "/api/v1/me/character", cookie)).json()) as { character: { avatar?: unknown } }).character.avatar;
@@ -47,7 +51,7 @@ describe("AVATAR-7: saving", () => {
     expect((await call(app, "PUT", PATH, undefined, LOOK)).status).toBe(401);
   });
 
-  it("keeps the whole outfit, as often as you like, and only for you", async () => {
+  it("keeps the whole outfit, as often as you like, and only yours", async () => {
     const mine = await farmer("AvatarMine1");
     const other = await farmer("AvatarOther1");
     await call(app, "PUT", PATH, mine, DEFAULT_AVATAR);
@@ -57,14 +61,14 @@ describe("AVATAR-7: saving", () => {
     expect(await avatarOf(other)).toBeUndefined();
   });
 
-  it("a new name or profile picture keeps it (AVATAR-8), and it costs no energy", async () => {
+  it("a new name keeps it, and it costs no energy", async () => {
     const cookie = await farmer("AvatarName1");
     const read = async () => ((await (await call(app, "GET", "/api/v1/me/character", cookie)).json()) as { character: { stats: unknown } }).character.stats;
     const before = await read();
     await call(app, "PUT", PATH, cookie, LOOK);
     expect(await read()).toEqual(before);
-    const patched = (await (await call(app, "PATCH", "/api/v1/me/character", cookie, { userName: "AvatarName2", iconId: "frog" })).json()) as { character: { avatar?: unknown; iconId: string } };
-    expect(patched.character).toMatchObject({ iconId: "frog", avatar: LOOK });
+    const patched = (await (await call(app, "PATCH", "/api/v1/me/character", cookie, { userName: "AvatarName2" })).json()) as { character: { avatar?: unknown; iconId: string } };
+    expect(patched.character).toMatchObject({ iconId: "fox", avatar: LOOK });
   });
 
   it.each([
@@ -116,7 +120,7 @@ describe("AVATAR-7: saving", () => {
 describe("AVATAR-19, AVATAR-21: the wardrobe", () => {
   it("every slot has its things, each with its own id and name; only what can be left off starts with None", () => {
     const slots = Object.entries(WARDROBE).map(([slot, things]) => [slot, things.length, things[0].id === "none"]);
-    expect(slots).toEqual([["haircut", 12, false], ["beard", 5, true], ["headwear", 10, true], ["glasses", 2, true], ["scarf", 2, true], ["top", 13, false], ["bottoms", 13, false], ["shoes", 13, false]]);
+    expect(slots).toEqual([["haircut", 12, false], ["beard", 5, true], ["headwear", 8, true], ["glasses", 2, true], ["scarf", 3, true], ["top", 13, false], ["bottoms", 13, false], ["shoes", 13, false]]);
     for (const things of Object.values(WARDROBE)) {
       expect(new Set(things.map((w) => w.id)).size).toBe(things.length);
       expect(new Set(things.map((w) => w.name)).size).toBe(things.length);

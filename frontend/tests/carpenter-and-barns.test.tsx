@@ -112,7 +112,7 @@ describe("ANIMAL-1, ANIMAL-10: Walter Wall", () => {
     await userEvent.click(tile);
     const bar = screen.getByRole("banner");
     expect(within(bar).getByRole("heading", { name: "Nailed It" })).toBeInTheDocument();
-    expect(await screen.findByRole("img", { name: "Walter Wall" })).toBeInTheDocument(); // TOWNUI-2: the person on the card
+    expect(await screen.findByTestId("person-card")).toHaveTextContent("Walter Wall"); // TOWNUI-2
     expect(WALTER_SAYS.greetings).toContain((await screen.findByTestId("merchant-says")).textContent);
     expect(TOWN_BIOS.walter).toContain("eleven years");
     expect(ALL_ICONS).toEqual(expect.arrayContaining(["person-walter", "menu-barns", "barn-stall", "barn-trough"]));

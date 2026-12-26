@@ -23,7 +23,7 @@ every player gives items toward one shared target, and the top three givers get 
   than three givers, only the places that exist.
 - **COMM-5** No timer: the first call after Monday 00:00 UTC settles the past week once (letters,
   then the next goal or the reset), safely even if two calls arrive together.
-- **COMM-6** The leaderboard shows the top 3 and your own place: character name, picture and amount
+- **COMM-6** The leaderboard shows the top 3 and your own place: character name, portrait (AVATAR-29) and amount
   only (BE-11).
 
 ## Medals and mail

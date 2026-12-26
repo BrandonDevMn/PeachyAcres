@@ -5,9 +5,9 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { MOVE_MS } from "../src/avatarMoves";
-import { ActionStage, AvatarsContext, ShopScene } from "../src/components/AvatarScenes";
+import { ActionStage, ShopScene } from "../src/components/AvatarScenes";
 import BattleScreen from "../src/components/BattleScreen";
-import { type PersonIcon, STAGE_PICTURES, TOWN_BANNERS, characterIcon, personIcon } from "../src/icons";
+import { STAGE_PICTURES, TOWN_BANNERS } from "../src/icons";
 import { TOOL_USE_EVENT, type UsedTool } from "../src/toolUse";
 import { TOWN_LOOKS } from "../src/townLooks";
 import { setOn } from "../src/switches";
@@ -41,12 +41,10 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
-  setOn("beta", false);
   setOn("calm", false);
 });
 
-async function visit(place: string | RegExp, beta: boolean) {
-  setOn("beta", beta);
+async function visit(place: string | RegExp) {
   render(<App />);
   await screen.findByRole("heading", { name: "Todos" });
   await openPlace(place);
@@ -58,18 +56,11 @@ const use = (kind: UsedTool) => act(() => void window.dispatchEvent(new CustomEv
 describe("AVATAR-23: action stages", () => {
   const PLACES = [["Fishing", "fishing"], ["Mining", "mining"], ["Foraging", "foraging"]] as const;
 
-  it.each(PLACES)("%s: in beta the farmer stands in the empty place", async (place, skill) => {
-    await visit(place, true);
+  it.each(PLACES)("%s: the farmer stands in the empty place", async (place, skill) => {
+    await visit(place);
     expect(picture()).toBe(STAGE_PICTURES[skill]);
     expect(within(hero()).getByRole("img", { name: "Your farmer" })).toBeInTheDocument();
     expect(existsSync(join(__dirname, "../public", STAGE_PICTURES[skill]))).toBe(true);
-  });
-
-  it.each(PLACES)("MISC-18: %s keeps its banner with Beta features off", async (place, skill) => {
-    await visit(place, false);
-    expect(picture()).not.toBe(STAGE_PICTURES[skill]);
-    expect(screen.queryByTestId("action-stage")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("avatar-figure")).not.toBeInTheDocument();
   });
 
   it.each([["mining", "pickaxe", "/icons/item-stone.png"], ["foraging", "axe", "/icons/item-oak-wood.png"]] as const)("%s: what it hits shakes and chips as the swing lands, not before", (skill, tool, target) => {
@@ -111,12 +102,11 @@ describe("AVATAR-23: action stages", () => {
 describe("AVATAR-24: the shops", () => {
   const SHOPS = [[/^Off the Hook/, "gill"], [/^Rock Bottom/, "rocky"], [/^Seed You Later/, "petunia"], [/^Bone to Pick/, "marnie"], [/^All Together Now/, "bonnie"], [/^Nailed It/, "walter"], [/^Brewitched/, "brewce"], [/^The Moo-tique/, "daisy"], [/^The Lucky Peach/, "lola"], [/^Join the Club/, "buddy"], [/^Shelf Help/, "paige"]] as const;
 
-  it.each(SHOPS)("%s: in beta you and the shopkeeper stand in the shop's own picture", async (place, person) => {
-    await visit(place, true);
+  it.each(SHOPS)("%s: you and the shopkeeper stand in the shop's own picture", async (place) => {
+    await visit(place);
     expect(Object.values(TOWN_BANNERS)).toContain(picture());
     expect(within(hero()).getByTestId("shop-scene")).toBeInTheDocument();
     expect(within(hero()).getAllByTestId("avatar-figure")).toHaveLength(2);
-    expect(document.querySelector(`[src="${personIcon(person)}"][width="96"]`)).toBeNull();
   });
 
   it("the player is on the left facing right, the shopkeeper on the right facing them", () => {
@@ -126,33 +116,21 @@ describe("AVATAR-24: the shops", () => {
     expect(keeper!.closest(".-scale-x-100")!.parentElement!.className).toContain("left-[68%]");
   });
 
-  it("MISC-18: with Beta features off, the portraits are there and nobody's in the picture", async () => {
-    await visit(/^Off the Hook/, false);
-    const card = await screen.findByTestId("person-card");
-    expect([...card.querySelectorAll("img")].map((i) => i.getAttribute("src"))).toEqual([characterIcon("fox"), personIcon("gill")]);
-    expect(screen.queryByTestId("shop-scene")).not.toBeInTheDocument();
-  });
-
   it("every shopkeeper is made of what players can wear, and no two are dressed alike", () => {
     expect(Object.keys(TOWN_LOOKS)).toHaveLength(SHOPS.length);
     for (const [person, look] of Object.entries(TOWN_LOOKS)) expect(isAvatar(look), person).toBe(true);
     expect(new Set(Object.values(TOWN_LOOKS).map((l) => JSON.stringify(l))).size).toBe(SHOPS.length);
-    const hats = (["gill", "petunia", "daisy", "walter", "brewce", "buddy", "marnie"] satisfies PersonIcon[]).map((p) => TOWN_LOOKS[p].headwear);
-    expect(new Set(hats).size).toBe(hats.length);
+    // AVATAR-19, AVATAR-24: the straw hat is Petunia's and Daisy's.
+    expect(Object.entries(TOWN_LOOKS).filter(([, l]) => l.headwear === "straw-hat").map(([p]) => p)).toEqual(["petunia", "daisy"]);
   });
 });
 
 describe("AVATAR-22: fights", () => {
   const player = { userName: "SunnyPeach42", iconId: "fox", stats: { energy: { current: 900, max: 1000 }, health: { current: 10, max: 10 } } };
-  const fight = (beta: boolean) =>
-    render(
-      <AvatarsContext.Provider value={beta}>
-        <BattleScreen battle={SASQUATCH as never} player={player as never} onStats={vi.fn()} onDone={vi.fn()} onOffline={vi.fn()} />
-      </AvatarsContext.Provider>,
-    );
+  const fight = () => render(<BattleScreen battle={SASQUATCH as never} player={player as never} onStats={vi.fn()} onDone={vi.fn()} onOffline={vi.fn()} />);
 
-  it("in beta the avatar faces the monster and uses the Sword as it attacks", () => {
-    fight(true);
+  it("the avatar faces the monster and uses the Sword as it attacks", () => {
+    fight();
     const fighters = screen.getByTestId("battle-fighters");
     const you = within(fighters).getByRole("img", { name: "SunnyPeach42" });
     expect(you).toHaveAttribute("data-testid", "avatar-figure");
@@ -163,15 +141,8 @@ describe("AVATAR-22: fights", () => {
     expect(within(fighters).getByTestId("avatar-tool")).toHaveAttribute("src", "/icons/item-sword.png");
   });
 
-  it("MISC-18: with Beta features off it's the profile picture", () => {
-    fight(false);
-    expect(within(screen.getByTestId("battle-fighters")).getByRole("img", { name: "SunnyPeach42" })).toHaveAttribute("src", characterIcon("fox"));
-    expect(screen.queryByTestId("avatar-figure")).not.toBeInTheDocument();
-  });
-
   it("in the game too", async () => {
     battle = SASQUATCH;
-    setOn("beta", true);
     render(<App />);
     await waitFor(() => expect(screen.getByTestId("battle-avatar")).toBeInTheDocument());
   });
@@ -179,7 +150,6 @@ describe("AVATAR-22: fights", () => {
 
 describe("AVATAR-8: only where it does something", () => {
   it("nobody stands on the bottom bar, or on any other page", async () => {
-    setOn("beta", true);
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
     for (const place of ["Settings", "Profile"]) {

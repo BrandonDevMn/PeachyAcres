@@ -1,9 +1,10 @@
 import { type InventoryItem, itemName } from "@shared/items";
+import AvatarHead from "./AvatarHead";
 import type { CommunityResponse } from "@shared/types";
 import { useEffect, useState } from "react";
 import { getCommunity, getInventory, giveToCommunity } from "../api";
 import { BONNIE, endsText } from "../community";
-import { characterIcon, itemIcon } from "../icons";
+import { itemIcon } from "../icons";
 import QuantityPicker from "./QuantityPicker";
 import TownPage from "./TownPage";
 
@@ -154,7 +155,7 @@ export default function CommunityScreen({
             {leaders.map((l) => (
               <li key={l.place} className="flex items-center gap-3">
                 <span className="w-9 font-bold">{PLACE[l.place - 1]}</span>
-                <img src={characterIcon(l.iconId)} alt="" width={32} height={32} className="h-8 w-8 rounded-lg bg-peach-100" />
+                <AvatarHead avatar={l.avatar} armor={l.armor} className="h-8 w-8 rounded-lg" />
                 <span className="flex-1 font-semibold">{l.userName}</span>
                 <span className="tabular-nums">{l.given}</span>
               </li>

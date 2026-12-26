@@ -1,13 +1,10 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { readdirSync } from "node:fs";
-import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ICON_IDS } from "@shared/icons";
+import { DEFAULT_AVATAR } from "@shared/avatar";
 import { getCharacter, saveCharacter, suggestName } from "../src/api";
 import App from "../src/App";
-import { iconLabel } from "../src/components/CharacterScreen";
-import { openName, openPicture, pickPicture, typeName } from "./helpers/editCard";
+import { openName, typeName } from "./helpers/editCard";
 
 // Covers docs/design/player.md (browser side).
 // Name rules and the server checks are in backend/tests/game and backend/tests/routes.
@@ -81,78 +78,51 @@ describe("PLAYER-6: the dice suggests a name into the text box", () => {
   });
 });
 
-describe("PLAYER-2: icons", () => {
-  it("PLAYER-16: an empty card at first; Start farming waits for both a picture and a name", async () => {
+describe("PLAYER-2, AVATAR-2: making your avatar", () => {
+  it("PLAYER-16: a card for the name, the avatar under it; Start farming waits only for a name", async () => {
     fakeServer({ character: null, names: [] });
     render(<App />);
     const card = await screen.findByTestId("setup-card");
-    expect(card).toHaveTextContent(/Choose a picture.*Choose a name/);
-    expect(within(card).getAllByTestId("edit-pencil")).toHaveLength(2);
-    expect(startButton()).toBeDisabled();
-    const popup = await openPicture();
-    const icons = within(within(popup).getByRole("list", { name: "Pictures" })).getAllByRole("button");
-    expect(icons).toHaveLength(21);
-    for (const b of icons) expect(b).toHaveAttribute("aria-pressed", "false");
-    const save = within(popup).getByRole("button", { name: "Save" });
-    expect(save).toBeDisabled();
-    const doctor = within(popup).getByRole("button", { name: "Plague doctor" });
-    await userEvent.click(doctor);
-    expect(doctor).toHaveAttribute("aria-pressed", "true");
-    expect(doctor.className).toContain("ring-4");
-    await userEvent.click(save);
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(card.querySelector("img")).toHaveAttribute("src", "/icons/character-plague-doctor.png");
+    expect(card).toHaveTextContent("Choose a name");
+    expect(within(card).getAllByTestId("edit-pencil")).toHaveLength(1);
+    expect(screen.getByRole("img", { name: "Your farmer: Tousled hair, Plaid Shirt, Overalls, Boots" })).toBeInTheDocument();
     expect(startButton()).toBeDisabled();
     await typeName("CozyOtter7");
     expect(card).toHaveTextContent("CozyOtter7");
     expect(startButton()).toBeEnabled();
   });
 
-  it("PLAYER-16: Cancel changes nothing, and both can be changed again before the end", async () => {
+  it("only the body, never clothes", async () => {
     fakeServer({ character: null, names: [] });
     render(<App />);
-    await pickPicture("Fox");
-    const popup = await openPicture("Change your picture");
-    await userEvent.click(within(popup).getByRole("button", { name: "Ghost" }));
-    await userEvent.click(within(popup).getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(screen.getByTestId("setup-card").querySelector("img")).toHaveAttribute("src", "/icons/character-fox.png");
-    await pickPicture("Frog", "Change your picture");
-    expect(screen.getByTestId("setup-card").querySelector("img")).toHaveAttribute("src", "/icons/character-frog.png");
-  });
-
-  it("has a pixel icon in public/icons for every character icon id, and no others (docs/ux/design-system.md)", () => {
-    const dir = path.resolve(import.meta.dirname, "../public/icons"); // docs/ux/design-system.md
-    expect(readdirSync(dir).filter((f) => f.startsWith("character-")).sort()).toEqual(ICON_IDS.map((id) => `character-${id}.png`).sort());
-  });
-
-  it("labels icons in plain words", () => {
-    expect(iconLabel("plague-doctor")).toBe("Plague doctor");
-    expect(iconLabel("fox")).toBe("Fox");
+    const sections = within(await screen.findByRole("group", { name: "Avatar" })).getAllByRole("button");
+    expect(sections.map((b) => b.textContent)).toEqual(["Body", "Hair", "Beard"]);
+    await userEvent.click(sections[1]!);
+    await userEvent.click(screen.getByRole("button", { name: "Bob" }));
+    expect(screen.getByRole("img", { name: /^Your farmer: Bob hair/ })).toBeInTheDocument();
   });
 });
 
 describe("PLAYER-2: Start farming", () => {
-  it("saves the name and icon, then opens the game", async () => {
+  it("saves the name and the avatar, then opens the game", async () => {
     const fetchMock = fakeServer({ character: null, names: ["CozyOtter7"] });
     render(<App />);
     await typeName("CozyOtter7");
-    await pickPicture("Frog");
+    await userEvent.click(screen.getByRole("button", { name: "Deep" }));
     await userEvent.click(startButton());
     expect(await screen.findByRole("list", { name: "Todos" })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/v1/me/character",
-      expect.objectContaining({ method: "POST", body: JSON.stringify({ userName: "CozyOtter7", iconId: "frog" }) }),
+      expect.objectContaining({ method: "POST", body: JSON.stringify({ userName: "CozyOtter7", avatar: { ...DEFAULT_AVATAR, skin: "deep" } }) }),
     );
   });
 });
 
 describe("PLAYER-5: a name someone else has", () => {
-  it("says so, keeps the name and icon, and saves once the name changes", async () => {
+  it("says so, keeps the name, and saves once the name changes", async () => {
     fakeServer({ character: null, names: ["CozyOtter7"], saveStatus: 409, takenSuggestion: "JollyRobin12" });
     render(<App />);
     await typeName("CozyOtter7");
-    await pickPicture("Frog");
     await userEvent.click(startButton());
     expect(await screen.findByRole("alert")).toHaveTextContent("That name is taken");
     const popup = screen.getByRole("dialog", { name: "Change your name" });
@@ -165,7 +135,6 @@ describe("PLAYER-5: a name someone else has", () => {
     expect(startButton()).toBeDisabled();
     await typeName("CozyOtter78", "Change your name");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    expect(screen.getByTestId("setup-card").querySelector("img")).toHaveAttribute("src", "/icons/character-frog.png");
     await userEvent.click(startButton());
     expect(await screen.findByRole("list", { name: "Todos" })).toBeInTheDocument();
   });
@@ -183,7 +152,6 @@ describe("failures go to the offline screen", () => {
     fakeServer({ character: null, names: ["CozyOtter7"], saveStatus: 500 });
     render(<App />);
     await typeName("CozyOtter7");
-    await pickPicture("Frog");
     await userEvent.click(startButton());
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
   });
@@ -193,7 +161,7 @@ describe("FE-11: tap targets", () => {
   it("every button on the screen is at least 44 x 44 points", async () => {
     fakeServer({ character: null, names: ["CozyOtter7"] });
     render(<App />);
-    await openPicture();
+    await screen.findByTestId("setup-card");
     for (const b of screen.getAllByRole("button")) {
       expect(b.className, b.getAttribute("aria-label") ?? b.textContent ?? "").toContain("min-h-11");
       expect(b.className).toContain("min-w-11");
@@ -210,15 +178,15 @@ describe("api: character calls", () => {
 
   it("saveCharacter treats a 409 that is not name_taken as an error", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: { code: "already_exists", message: "Character already exists" } }, { status: 409 })));
-    await expect(saveCharacter("CozyOtter7", "frog")).rejects.toThrow("Saving the character failed: 409");
+    await expect(saveCharacter("CozyOtter7", DEFAULT_AVATAR)).rejects.toThrow("Saving the character failed: 409");
   });
 
   it("saveCharacter gives the server's words for a refused name (docs/design/player.md)", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: { code: "name_taken", message: "That name is taken" } }, { status: 409 })));
-    await expect(saveCharacter("CozyOtter7", "frog")).resolves.toEqual({ refused: "That name is taken" });
+    await expect(saveCharacter("CozyOtter7", DEFAULT_AVATAR)).resolves.toEqual({ refused: "That name is taken" });
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: { code: "invalid_name", message: "3 to 20 characters" } }, { status: 400 })));
-    await expect(saveCharacter("Jo", "frog")).resolves.toEqual({ refused: "3 to 20 characters" });
+    await expect(saveCharacter("Jo", DEFAULT_AVATAR)).resolves.toEqual({ refused: "3 to 20 characters" });
     vi.stubGlobal("fetch", vi.fn(async () => new Response("nope", { status: 400 })));
-    await expect(saveCharacter("Jo", "frog")).rejects.toThrow("Saving the character failed: 400");
+    await expect(saveCharacter("Jo", DEFAULT_AVATAR)).rejects.toThrow("Saving the character failed: 400");
   });
 });

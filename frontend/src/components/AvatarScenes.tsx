@@ -1,6 +1,6 @@
-import type { Avatar } from "@shared/avatar";
+import { type Avatar, DEFAULT_AVATAR, clothesIn } from "@shared/avatar";
 import type { InventoryItem } from "@shared/items";
-import { createContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { useWornArmor } from "../avatarArt";
 import { MOVE_MS } from "../avatarMoves";
 import { type PersonIcon, itemIcon } from "../icons";
@@ -9,10 +9,15 @@ import { TOWN_LOOKS } from "../townLooks";
 import { TOOL_USE_EVENT, type UsedTool } from "../toolUse";
 import AvatarFigure from "./AvatarFigure";
 
-// Where avatars stand inside a page's picture, in beta: the action stages (docs/ux/avatar.md AVATAR-23) and the shops (AVATAR-24).
+// Where avatars stand inside a page's picture: the action stages (docs/ux/avatar.md AVATAR-23) and the shops (AVATAR-24).
 
-/** Whether avatars stand in for the portraits (AVATAR-24). The app says so; without it, the portraits. */
-export const AvatarsContext = createContext(false);
+/** The player's own outfit, for whatever has to know what's worn. The app gives it. */
+export const OutfitContext = createContext<Avatar>(DEFAULT_AVATAR);
+/** AVATAR-28: what can leave the Bag: all but the last one of something worn. */
+export function useSpare<I extends InventoryItem>(items: readonly I[]): I[] {
+  const worn: readonly string[] = clothesIn(useContext(OutfitContext));
+  return items.map((i) => (worn.includes(i.itemId) ? { ...i, quantity: i.quantity - 1 } : i)).filter((i) => i.quantity > 0);
+}
 
 const shadow = "absolute bottom-[3%] h-[5%] w-[13%] -translate-x-1/2 rounded-[50%] bg-black/25";
 

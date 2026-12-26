@@ -28,12 +28,12 @@ it says otherwise.
 - **GUILD-7** Anyone can leave. When the guild master does, the longest member takes over. When the
   last member does, the guild closes and what's in its chest is lost. Deleting your account
   (ACCOUNT-13) leaves every guild the same way.
-- **GUILD-8** Members can look at each other's profile: name, picture, level, skills, farm, day,
+- **GUILD-8** Members can look at each other's profile: name, portrait (AVATAR-29), level, skills, farm, day,
   what they own, and their whole Bag with its Peachies. Nothing about signing in, and never a farm id.
 - **GUILD-9** Every member can put anything from their Bag into the guild chest and take anything
   out, tools, medals and Peachies included, 1 to `balance.guilds.maxMove` at a time. More than there is,
   is 409 `not_enough`. Tools and armor of one tier
-  with the same uses left and the same enchantment (MAGIC-7) move together, that many at a time, and each keeps its durability (SKILL-11). Going in, the one in use goes last. Wooden tools can't be put in (409
+  with the same uses left and the same enchantment (MAGIC-7) move together, that many at a time, and each keeps its durability (SKILL-11). Going in, the one in use goes last. Clothes being worn stay (AVATAR-28). Wooden tools can't be put in (409
   `no_wooden_tools`, "Wooden tools can't go in the chest."); any already there can be taken out. A fish taken out goes in the Fishe-dex (FISH-10). Each move is one write: two at once never make or lose items.
   *Why no Wooden tools:* a free starter could be stored and claimed again without end (TOWN-4). Wooden Armor isn't free but follows the same rule.
   *Why no log and no limits:* the user's choice; the guild master can remove a thief.

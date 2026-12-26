@@ -18,7 +18,7 @@ request, the user gets the art made and sends a zip, and Claude imports it.
 | `frontend/art/aquarium/<id>.png` | The aquarium's tank, its full-screen one and the bubble; `make-aquarium.py` writes `public/aquarium/`, listed in `AQUARIUM_PICTURES` |
 | `frontend/art/avatar/farmer.png`, `clothes/`, `people/` | The avatar and everyone in town in its pose, on magenta, in plain colors so code can take them apart; `make-avatar.py` writes `public/avatar/<slot>/` ([avatar.md](avatar.md)) |
 | `frontend/art/avatar/headwear/`, `extras/` | Hats, masks, glasses and the scarf, on magenta; `make-headwear.py` fits them. Then `make-wear-icons.ts` writes every wardrobe button's picture |
-| `frontend/art/avatar/stages/<skill>.png` | The empty pond, mine and woods; `make-stages.py` writes `public/avatar/stages/`, listed in `STAGE_PICTURES` |
+| `frontend/art/avatar/stages/<skill>.png` | The empty pond, mine and woods; `make-stages.py` writes `public/avatar/stages/`, listed in `STAGE_PICTURES`; they're those pages' banners |
 | `frontend/art/bonfire/<id>.png` | The bonfire's clearing, its full-screen one and four flames on black in one picture; `make-bonfire.py` writes `public/bonfire/`, listed in `BONFIRE_PICTURES` |
 | `frontend/art/dice/<id>.png` | The Dice page's eight dice on one sheet, and the parchment, both on magenta; `make-dice.py` writes `public/dice/`, listed as `diePicture` and `PARCHMENT_PICTURE` |
 | `frontend/art/solitaire/<id>.png` | Solitaire's table (only its felt is shown), and one sheet with the lantern, the cat and three buttons, on magenta; `make-solitaire.py` writes `public/solitaire/`, listed in `SOLITAIRE_PICTURES` |
@@ -76,7 +76,7 @@ Scenes are 256 × 240 (one frame each, up to 64 colours); when an artist sends t
   checksums.
   *Why:* a cut-off file shows its first rows with no error. The miner's sheet lost its last two rows
   that way, so the miner vanished after every swing.
-- `public/activity/` and `public/scenes/` aren't shown now (ACT-1 has banners); the user hasn't said to delete them. `public/activity/<skill>-sprites.png` are 800 × 800: 4 poses across, and one row each for standing,
+- `public/activity/` and `public/scenes/` aren't shown now (ACT-1 has stages); the user hasn't said to delete them. `public/activity/<skill>-sprites.png` are 800 × 800: 4 poses across, and one row each for standing,
   working, a find and a miss. The miner's find and miss rows repeat the standing pose.
 
 The `draw-*.py` scripts are history from before this rule: don't run them to make new art.

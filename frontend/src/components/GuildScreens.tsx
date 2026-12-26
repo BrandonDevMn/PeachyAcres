@@ -7,15 +7,17 @@ import type { GuildProfile, GuildView, GuildsResponse } from "@shared/types";
 import { type ReactNode, useEffect, useState } from "react";
 import { type GuildAnswer, createGuild, getGuild, getGuildProfile, getGuilds, joinGuild, leaveGuild, moveChest, newGuildCode, removeMember } from "../api";
 import { BUDDY } from "../guilds";
-import { characterIcon, farmIcon, itemIcon, personIcon } from "../icons";
+import { farmIcon, itemIcon, personIcon } from "../icons";
 import { type Thing, isOneOf, nameOf, thingKey } from "../enchanted";
 import { useMyTools } from "../myTools";
 import { SKILL_NAME, skillIcon } from "../skills";
 import GiftSheet from "./GiftSheet";
+import { useSpare } from "./AvatarScenes";
 import HowMany from "./HowMany";
 import Inventory from "./Inventory";
 import ItemCard from "./ItemCard";
 import ToolMove from "./ToolMove";
+import AvatarHead from "./AvatarHead";
 import ConfirmDialog from "./ConfirmDialog";
 import MenuItemRow from "./MenuItemRow";
 import NameField, { typedNameError } from "./NameField";
@@ -187,6 +189,8 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
   }, [guildId]);
 
   const myTools = useMyTools(bag);
+  // GUILD-9: Wooden tools can't go in, nor what's being worn (AVATAR-28).
+  const mine = useSpare(bag ?? []).filter((i) => toolInfo(i.itemId)?.tier !== "wooden");
   if (!guild) return <Waiting>Knocking on the clubhouse door…</Waiting>;
 
   /** Runs one action; a refusal shows the server's words and reads the guild again. */
@@ -256,8 +260,6 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
     }
   };
   const alone = guild.members.length === 1;
-  // GUILD-9: Wooden tools can't go in.
-  const mine = (bag ?? []).filter((i) => i.quantity > 0 && toolInfo(i.itemId)?.tier !== "wooden");
 
   return (
     <div className="flex flex-col gap-4">
@@ -311,7 +313,7 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
                     {guild.members.map((m) => (
                       <li key={m.id} className="flex items-center gap-2">
                         <button type="button" aria-label={`${m.userName}, level ${m.level}${m.master ? ", guild master" : ""}${m.you ? ", you" : ""}`} onClick={() => onMember({ id: m.id, name: m.userName })} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl p-1 text-left active:bg-peach-100">
-                          <img src={characterIcon(m.iconId)} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-xl bg-peach-100" />
+                          <AvatarHead avatar={m.avatar} armor={m.armor} className="h-10 w-10 rounded-xl" />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate font-semibold">{m.userName}</span>
                             <span className="block text-sm text-bark/70">{[`Lv ${m.level}`, m.master && "Guild master", m.you && "You"].filter(Boolean).join(" · ")}</span>
@@ -433,7 +435,7 @@ export function GuildMemberScreen({ guildId, memberId, bag, onLeft, onItems, onT
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-sm">
-        <img src={characterIcon(them.iconId)} alt="" width={96} height={96} className="h-24 w-24 shrink-0 rounded-2xl bg-peach-100" />
+        <AvatarHead avatar={them.avatar} armor={them.armor} className="h-24 w-24 rounded-2xl" />
         <div className="min-w-0">
           <p className="font-rounded text-xl font-bold">{them.userName}</p>
           <p className="text-bark/80">Level {them.level}</p>

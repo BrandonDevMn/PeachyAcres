@@ -1,6 +1,7 @@
 import { FISH, FISH_BY_RARITY, RARITIES } from "../../src/shared/fish";
 import { describe, expect, it } from "vitest";
 import { STARTING_ITEMS, inventoryView, isItemId } from "../../src/game/inventory";
+import { CLOTHES } from "../../src/shared/avatar";
 import { ITEMS, itemName } from "../../src/shared/items";
 
 // Covers docs/design/items.md (pure logic), AC-1 and AC-3.
@@ -168,11 +169,12 @@ describe("ITEM-1: items", () => {
       { id: "unbreaking-2", name: "Unbreaking 2 Rune" },
       { id: "unbreaking-3", name: "Unbreaking 3 Rune" },
       ...["Wisdom", "Fortune", "Earth", "Fire", "Wind", "Water"].flatMap((kind) => [1, 2, 3].map((t) => ({ id: `${kind.toLowerCase()}-${t}`, name: `${kind} ${t} Rune` }))),
+      ...CLOTHES.map(({ id, name }) => ({ id, name })), // docs/ux/avatar.md
     ]);
   });
 
-  it("ITEM-3: starts a new character with nothing", () => {
-    expect(STARTING_ITEMS).toEqual([]);
+  it("ITEM-3: a new character starts with only clothes", () => {
+    expect(STARTING_ITEMS).toEqual(["plaid-shirt", "overalls", "boots"].map((itemId) => ({ itemId, quantity: 1 })));
   });
 
   it("knows its item ids", () => {

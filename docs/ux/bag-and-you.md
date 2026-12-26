@@ -5,7 +5,7 @@ Rule prefix: `BAG` · Code: `frontend/src/components/BagScreen.tsx`, `src/itemIn
 [design/player.md](../design/player.md), [design/account.md](../design/account.md)
 
 The Bag (a launcher tile) shows what you carry; Profile (another) is your character card, your
-skills, your name and picture, and your [avatar](avatar.md).
+skills, your name, and your [avatar](avatar.md) and its clothes.
 
 ## The Bag
 
@@ -34,7 +34,7 @@ skills, your name and picture, and your [avatar](avatar.md).
 
 ## Profile
 
-- **BAG-6** Profile, or its first tab in beta (AVATAR-1), starts with a character card: your portrait (96 points) and your name, each with a
+- **BAG-6** Profile's first tab (AVATAR-1) starts with a character card: your portrait (96 points, AVATAR-29) and your name with a
   pencil (ACCOUNT-6), "Level N"
   and the skill levels to the next (PLAYER-15). The farm's name and day count are on the farm page
   (FARMUI-1).

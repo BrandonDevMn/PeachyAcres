@@ -1,3 +1,4 @@
+import { CLOTHES } from "@shared/avatar";
 import { FISH } from "@shared/fish";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -117,7 +118,7 @@ describe("ACT-1, ACT-2: the pond screen", () => {
     const main = screen.getByRole("main");
     // ACT-1, SHELL-16: a banner like every page's, then the name; the tool waits in the button.
     const banner = screen.getByTestId("location-banner");
-    expect(banner.querySelector("img")).toHaveAttribute("src", "/farm/fishing-banner.webp");
+    expect(banner.querySelector("img")).toHaveAttribute("src", "/avatar/stages/fishing.webp");
     expect(banner.compareDocumentPosition(screen.getByRole("heading", { name: "Lazy Lure Pond" }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(within(fishButton()).getByTestId("swing")).toHaveAttribute("src", "/icons/anim-cast-1.png");
     expect(screen.getByTestId("latest-find")).toHaveTextContent("What you find shows up here.");
@@ -286,6 +287,7 @@ describe("ITEM-1: the trout in the inventory", () => {
       "honey", "mayonnaise", "cheese", "yogurt", // docs/design/creameries.md
       "health-potion", "firebolt-scroll", "efficiency-1", "efficiency-2", "efficiency-3", "luck-1", "luck-2", "luck-3", "unbreaking-1", "unbreaking-2", "unbreaking-3",
       ...["wisdom", "fortune", "earth", "fire", "wind", "water"].flatMap((kind) => [1, 2, 3].map((t) => `${kind}-${t}`)), // docs/design/alchemy.md and magic.md
+      ...CLOTHES.map(({ id }) => id), // docs/ux/avatar.md
     ]);
   });
 });

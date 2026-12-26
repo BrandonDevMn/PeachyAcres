@@ -410,11 +410,11 @@ export const GUIDES: readonly WikiPage[] = [
     { title: "Without the internet", lines: ["Your farm needs the internet. [[how:solitaire]], [[how:dice-and-life|Dice and the Life Counter]] and this library don't: with no connection the game offers you those.", "Offline mode keeps you to them on purpose, until you tap Go online. Nothing happens on your farm meanwhile."] },
     { id: "updater", title: "Updater and Share", lines: ["Both are in [[how:crossroads]], under Miscellaneous. Updater says when your game was last updated, and gets the newest version if there is one.", "Share sends a friend the link to the game. It says nothing about you or your farm."] },
   ]),
-  guide("farmers", AROUND, "Your farmers", "Names, pictures, switching and deleting", menuIcon("switch-farmer"), [
+  guide("farmers", AROUND, "Your farmers", "Names, looks, switching and deleting", menuIcon("switch-farmer"), [
     {
-      title: "Names and pictures",
+      title: "Names and looks",
       lines: [
-        "Tap the pencil by your name or picture in [[place:profile]], or by your farm's on the Farm page. It's free, and you can change them as often as you like.",
+        "Tap the pencil by your name in [[place:profile]], or by your farm's name or picture on the Farm page. How you look is under Avatar and Wardrobe there. It's all free, and you can change it as often as you like.",
         `A name is ${NAME_MIN} to ${NAME_MAX} characters: letters, numbers, spaces, - and '. No two farmers can share one, and no two farms. Don't use your real name.`,
         "Your farm's picture is only for looks.",
       ],

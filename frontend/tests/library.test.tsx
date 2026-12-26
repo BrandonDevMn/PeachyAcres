@@ -371,7 +371,7 @@ describe("LIBUI-3, LIBUI-4: lists and pages", () => {
     render(<Library />);
     await userEvent.click(screen.getByRole("button", { name: /^Items/ }));
     const names = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(names).toEqual(["Money", "Tools", "Fish", "Stone and jewels", "Wood and finds", "Seeds", "Crops", "Animals", "Food", "Magic", "Keepsakes", "Medals"]);
+    expect(names).toEqual(["Money", "Tools", "Fish", "Stone and jewels", "Wood and finds", "Seeds", "Crops", "Animals", "Food", "Magic", "Clothes", "Keepsakes", "Medals"]);
     await userEvent.click(screen.getByRole("button", { name: "Fish" }));
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Fish"]);
     expect(within(screen.getByRole("region", { name: "Fish" })).getAllByRole("button")).toHaveLength(FISH.length);
@@ -556,7 +556,7 @@ describe("LIBUI-7: a Library button on every page", () => {
   });
 
   it("with no connection too, and Back is the game it was opened from", async () => {
-    rememberFarmer({ userName: "Wren", iconId: "fox" });
+    rememberFarmer({ userName: "Wren" });
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("offline"))));
     render(<App />);
     await userEvent.click(await screen.findByRole("button", { name: "Dice" }));

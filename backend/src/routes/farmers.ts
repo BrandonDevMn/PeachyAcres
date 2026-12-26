@@ -5,7 +5,8 @@ import { SESSION_COOKIE } from "../auth/rules";
 import { type AuthEnv, hashToken, randomToken } from "../auth/session";
 import { apiError } from "../http/errors";
 import { balance } from "../shared/balance";
-import type { Farmer, FarmersResponse } from "../shared/types";
+import { LOOKS, type LooksRow, withLooks } from "./avatars";
+import type { Farmer, FarmersResponse, Looks } from "../shared/types";
 
 // The farmers of one passkey, docs/design/account.md (ACCOUNT-18 to ACCOUNT-23). A farmer is a farm;
 // farms of one account share account_id (a farm with none is its own account). The session stays on
@@ -23,14 +24,14 @@ const currentToken = async (c: Context<AuthEnv>) => hashToken(getCookie(c, SESSI
 /** The account's farmers who have a character, oldest first. */
 export async function farmersOf(c: Context<AuthEnv>, farmId: string): Promise<Farmer[]> {
   const { results } = await c.env.DB.prepare(
-    `select f.id, ch.user_name as userName, ch.icon_id as iconId, ch.level, fp.name as farmName
+    `select f.id, ch.user_name as userName, ch.icon_id as iconId, ch.level, fp.name as farmName, ${LOOKS}
        from farms f join characters ch on ch.farm_id = f.id left join farm_profiles fp on fp.farm_id = f.id
       where coalesce(f.account_id, f.id) = (select ${ACCOUNT} from farms where id = ?1)
       order by f.created_at, f.rowid`,
   )
     .bind(farmId)
-    .all<Omit<Farmer, "current">>();
-  return results.map((f) => ({ ...f, current: f.id === farmId }));
+    .all<Omit<Farmer, "current" | keyof Looks> & LooksRow>();
+  return results.map((f) => ({ ...withLooks(f), current: f.id === farmId }));
 }
 
 /** The account's farms where nobody made a character: a farmer started and left. */

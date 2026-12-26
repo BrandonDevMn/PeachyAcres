@@ -87,6 +87,10 @@ class Look:
             if sizes[n, 4] < 900 and to_blue[m].min() < to_red[m].min() and (own_top == "bib" or sizes[n, 1] > 780):
                 rest &= ~m
                 blue |= m
+        if own_top == "bib":  # the straps' silver buttons
+            snaps = lit & (S < 0.45) & (y > 638) & (y < 692) & (((x > 594) & (x < 642)) | ((x > 702) & (x < 750)))
+            rest &= ~grow(snaps, 5)
+            blue |= grow(snaps, 5) & lit
         self.cores = {"head": hair | face | (EYE_BOX & lit), "beard": beard, "top": rest | (skin & ~face & ~legs), "bottoms": blue, "shoes": shoes, "legs": legs}
         far = {k: away(m) for k, m in self.cores.items()}
         near = np.minimum.reduce(list(far.values()))
@@ -321,6 +325,11 @@ for name, look in BOTTOMS.items():
             a[700 : starts[k], k], c[700 : starts[k], k] = pixel, code
             a[:700, k], c[:700, k] = 0, 0
     bare = behind_arm(a, c, look.cores["bottoms"] | (a[..., 3] > 0))
+    if name == "overalls":  # the shirt shows through the armhole
+        hole = look.cores["top"] & (x > 520) & (x < 590) & (y > 600) & (y < 745)
+        edge = np.where(hole.any(axis=1), SIZE - 1 - np.argmax(hole[:, ::-1], axis=1), 0)
+        gone = x <= edge[:, None]
+        bare[0][gone], bare[1][gone] = 0, 0
     write("bottoms", name, {"bottoms": tidy(*bare)})
     shown[f"bottoms/{name}"] = look.shades["bottoms"]
 

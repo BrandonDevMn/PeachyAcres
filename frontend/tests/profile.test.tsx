@@ -61,37 +61,23 @@ const inProfile = onYourPage;
 const ME = () => ({ character: { userName: "SunnyPeach42", iconId: "fox" }, names: ["MossyBadger817", "TidyTulip5"] });
 
 describe("BAG-6, BAG-7, ACCOUNT-6: Profile", () => {
-  it("the card has the picture and the name, each with a pencil; the long grid and Save changes are gone", async () => {
+  it("the card has the avatar, and the name with a pencil; the long grid and Save changes are gone", async () => {
     await onYourPage(ME());
     expect(within(bar()).getByRole("heading", { name: "Profile" })).toBeInTheDocument();
     expect(card()).toHaveTextContent("SunnyPeach42");
-    expect(card().querySelector("img")).toHaveAttribute("src", "/icons/character-fox.png");
-    expect(within(card()).getAllByTestId("edit-pencil")).toHaveLength(2);
+    expect(within(card()).getByTestId("avatar-head")).toBeInTheDocument(); // AVATAR-29
+    expect(within(card()).getAllByTestId("edit-pencil")).toHaveLength(1);
     expect(screen.queryByLabelText("Your name")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Ghost" })).not.toBeInTheDocument();
   });
 
-  it("PLAYER-16: the picture's popup starts on yours, and Save waits for another", async () => {
-    await inProfile(ME());
-    const popup = await openPicture("Change your picture");
-    expect(within(popup).getByRole("button", { name: "Fox" })).toHaveAttribute("aria-pressed", "true");
-    const save = within(popup).getByRole("button", { name: "Save" });
-    expect(save).toBeDisabled();
-    await userEvent.click(within(popup).getByRole("button", { name: "Ghost" }));
-    expect(save).toBeEnabled();
-    await userEvent.click(within(popup).getByRole("button", { name: "Fox" }));
-    expect(save).toBeDisabled();
-  });
 });
 
 describe("ACCOUNT-7: saving", () => {
-  it("each popup saves only its own change, says Saved., and the card follows", async () => {
+  it("the name's popup saves only the name, says Saved., and the card follows", async () => {
     const fetchMock = await inProfile(ME());
     const sent = () => fetchMock.mock.calls.filter(([, init]) => init?.method === "PATCH").map(([, init]) => JSON.parse(String(init!.body)));
-    await pickPicture("Frog", "Change your picture");
-    expect(await screen.findByRole("status")).toHaveTextContent("Saved.");
-    expect(card().querySelector("img")).toHaveAttribute("src", "/icons/character-frog.png");
     const popup = await openName("Change your name");
     expect(within(popup).getByLabelText("Your name")).toHaveValue("SunnyPeach42");
     expect(within(popup).getByRole("button", { name: "Save" })).toBeDisabled();
@@ -99,7 +85,8 @@ describe("ACCOUNT-7: saving", () => {
     await screen.findByDisplayValue("MossyBadger817");
     await userEvent.click(within(popup).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(card()).toHaveTextContent("MossyBadger817"));
-    expect(sent()).toEqual([{ userName: "SunnyPeach42", iconId: "frog" }, { userName: "MossyBadger817", iconId: "frog" }]);
+    expect(await screen.findByRole("status")).toHaveTextContent("Saved.");
+    expect(sent()).toEqual([{ userName: "MossyBadger817" }]);
   });
 
   it("Cancel, Escape and a tap outside save nothing", async () => {
@@ -138,8 +125,8 @@ describe("ACCOUNT-8, PLAYER-5: a name someone else has", () => {
 
   it("other failures go to the offline screen", async () => {
     await inProfile({ ...ME(), patchStatus: 500 });
-    const popup = await openPicture("Change your picture");
-    await userEvent.click(within(popup).getByRole("button", { name: "Ghost" }));
+    const popup = await openName("Change your name");
+    await userEvent.type(within(popup).getByLabelText("Your name"), "9");
     await userEvent.click(within(popup).getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
   });
@@ -156,6 +143,6 @@ describe("FE-11: tap targets", () => {
 
   it("updateCharacter treats a 409 that is not name_taken as an error", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: { code: "x", message: "x" } }, { status: 409 })));
-    await expect(updateCharacter("SunnyPeach42", "fox")).rejects.toThrow("Saving your profile failed: 409");
+    await expect(updateCharacter("SunnyPeach42")).rejects.toThrow("Saving your profile failed: 409");
   });
 });

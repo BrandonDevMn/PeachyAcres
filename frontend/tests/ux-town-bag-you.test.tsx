@@ -11,6 +11,7 @@ import QuantityPicker from "../src/components/QuantityPicker";
 import SettingsScreen from "../src/components/SettingsScreen";
 import { CATEGORY_NAME, buyerOf, categoryOf, originOf } from "../src/itemInfo";
 import { GILL_NETTER, PETUNIA_POTTS, ROCKY_RHODES } from "../src/merchants";
+import { CLOTHES } from "@shared/avatar";
 import { ITEMS } from "@shared/items";
 import { openPlace, openTab } from "./helpers/nav";
 
@@ -43,11 +44,11 @@ function shopServer(items: Item[], { prices = [{ itemId: "trout", price: 10 }], 
 }
 
 describe("TOWNUI-2: the shops lead with their person", () => {
-  it.each([GILL_NETTER, ROCKY_RHODES, PETUNIA_POTTS])("$name: portrait, name, what they do, the bubble, and Sell under them", async (merchant) => {
+  it.each([GILL_NETTER, ROCKY_RHODES, PETUNIA_POTTS])("$name: name, what they do, the bubble, and Sell under them", async (merchant) => {
     shopServer([], { prices: [], stock: [] });
     render(<MerchantScreen merchant={merchant} onOffline={() => {}} random={() => 0} />);
     const card = screen.getByTestId("person-card");
-    expect(within(card).getByRole("img", { name: merchant.name })).toHaveAttribute("src", `/icons/person-${merchant.portrait}.png`);
+    expect(card).toHaveTextContent(merchant.name);
     expect(card).toHaveTextContent(merchant.tagline);
     expect(within(card).getByTestId("merchant-says")).toHaveTextContent(merchant.greetings[0]!);
     expect(await screen.findByRole("button", { name: `Sell to ${merchant.name.split(" ")[0]}` })).toBeVisible();
@@ -148,6 +149,7 @@ describe("INV-11, INV-15: categories", () => {
     const lines = Object.fromEntries(ITEMS.filter((i) => i.id !== "gold").map((i) => [i.id, [CATEGORY_NAME[categoryOf(i.id)!], originOf(i.id)]]));
     const made = (kind: string) => Object.fromEntries([...["stone", "copper", "gold", "diamond", "darksteel", "mythreal", "adamantine", "necronium"].map((t) => [`${t}-${kind}`, ["Tools", "Made at your workbench"]])]);
     expect(lines).toEqual({
+      ...Object.fromEntries(CLOTHES.map(({ id }) => [id, ["Clothes", `${["plaid-shirt", "overalls", "boots"].includes(id) ? "Every farmer starts with one" : "Can't be found for now"}. Put it on in Profile, under Wardrobe`]])), // AVATAR-27
       "fishing-pole": ["Tools", "From Gill Netter"],
       "iron-fishing-pole": ["Tools", "From Gill Netter, or made at your workbench"],
       ...made("fishing-pole"),
@@ -282,7 +284,7 @@ describe("BAG-6, BAG-7: you", () => {
     expect(card).toHaveTextContent("SunnyPeach42");
     // BAG-6: the farm's name and day count are on the farm page now (FARMUI-1).
     expect(card).not.toHaveTextContent("Bramble Farm");
-    expect([...card.querySelectorAll("img")].map((i) => i.getAttribute("src"))).toEqual(["/icons/character-fox.png"]);
+    expect(within(card).getByTestId("avatar-head")).toBeInTheDocument(); // AVATAR-29
     expect(card).toContainElement(screen.getByRole("button", { name: "Change your name" }));
   });
 

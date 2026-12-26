@@ -10,13 +10,10 @@ Each place in town is a tile in the launcher's Town section (SHELL-14); each pag
 ## Every place
 
 - **TOWNUI-2** The page's title is the place's name (TOWN-1) and its banner is the inside of the
-  place (SHELL-16). Under it, a card: the player's picture on the left facing right, the
-  townsperson's on the right facing left, the same size (96 points), each with their name under it,
-  and what the townsperson does under theirs. Below both, one full-width speech bubble pointing up
-  at the townsperson (TOWN-6). It stays on every tab. In beta the two of them stand in the banner instead, as avatars, and the card has only the words (AVATAR-24).
-- **TOWNUI-6** Both pictures are mirrored on this card, and only here.
-  *Why:* the player pictures are drawn looking left and the townspeople looking right. Gill, Rocky
-  and Lola look mostly straight ahead; the user is happy with them mirrored as they are.
+  place (SHELL-16), with the player and the townsperson in it, face to face (AVATAR-24). Under it, a card: the player's name on the left and the
+  townsperson's on the right, with what they do under theirs. Below both, one full-width speech bubble pointing up
+  at the townsperson (TOWN-6). It stays on every tab.
+(TOWNUI-6 is retired: mirrored portraits on the card.)
 - **TOWNUI-7** Under the card, one row of equal tabs, each at least 44 points tall. Every visit opens
   on the first. Changing tab keeps the numbers chosen and what the person last said.
 

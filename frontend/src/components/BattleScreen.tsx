@@ -5,13 +5,13 @@ import { BOSSES, type BossId, bossOf } from "@shared/bosses";
 import { MOVE_NAMES, hitChance, monsterStats } from "@shared/combat";
 import { stageName } from "@shared/stages";
 import { remember } from "../known";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { foodInfo, isDrink, noUse } from "@shared/food";
 import { spellInfo } from "@shared/magic";
 import { ITEMS, type InventoryItem, type ItemId, itemName } from "@shared/items";
 import type { Battle, BattleEvent, PlayerStats } from "@shared/types";
 import { getInventory, takeTurn } from "../api";
-import { type Enemy, characterIcon, enemyIcon, itemIcon } from "../icons";
+import { type Enemy, enemyIcon, itemIcon } from "../icons";
 import { gainText } from "../itemInfo";
 import Inventory from "./Inventory";
 import Sheet, { sheetBody } from "./Sheet";
@@ -22,7 +22,6 @@ import { playSound } from "../sound";
 import { useWornArmor } from "../avatarArt";
 import { inUse, ownsAny, useMyTools, ownInfo } from "../myTools";
 import AvatarFigure from "./AvatarFigure";
-import { AvatarsContext } from "./AvatarScenes";
 
 // A battle, docs/design/combat.md: you and the enemy face to face, what has happened so far, and
 // Attack, Auto, Item and Run. The place's banner and name are the page's own. The server rolls and decides
@@ -98,7 +97,7 @@ export default function BattleScreen({
   opening?: readonly BattleEvent[];
   /** The Combat level, for the chance on Attack; left out until it has been read. */
   combat?: number;
-  player: { userName: string; iconId: string; stats?: PlayerStats; avatar?: Avatar };
+  player: { userName: string; stats?: PlayerStats; avatar?: Avatar };
   onStats: (stats: PlayerStats) => void;
   onItems?: (items: InventoryItem[]) => void;
   /** Rule 6: Continue after the end. */
@@ -135,7 +134,6 @@ export default function BattleScreen({
       .catch(() => {});
   }, []);
   const tools = useMyTools(bag);
-  const avatars = useContext(AvatarsContext);
   const armor = useWornArmor(bag);
   const hasSword = ownsAny("sword", tools);
   const sword = inUse("sword", tools);
@@ -218,17 +216,13 @@ export default function BattleScreen({
 
   return (
     <div className="flex flex-col gap-3">
-      {/* BATTLEUI-1: you and the enemy, face to face like in a shop (TOWNUI-6), each with their health. */}
+      {/* BATTLEUI-1: you and the enemy, face to face like in a shop, each with their health. */}
       <div data-testid="battle-fighters" className="grid grid-cols-2 gap-4 rounded-2xl bg-card p-3 text-center shadow-sm">
         <div className="flex min-w-0 flex-col items-center gap-1">
-          {avatars ? (
-            // AVATAR-22: the player's avatar, a little over the card's edge for a tall hat.
-            <div data-testid="battle-avatar" className="flex h-24 w-24 items-end justify-center rounded-2xl bg-peach-100">
-              <AvatarFigure avatar={player.avatar ?? DEFAULT_AVATAR} armor={armor} acts label={player.userName} className="h-30 shrink-0" />
-            </div>
-          ) : (
-            <img src={characterIcon(player.iconId)} alt={player.userName} width={96} height={96} className={`${portrait} -scale-x-100`} />
-          )}
+          {/* AVATAR-22: a little over the card's edge for a tall hat. */}
+          <div data-testid="battle-avatar" className="flex h-24 w-24 items-end justify-center rounded-2xl bg-peach-100">
+            <AvatarFigure avatar={player.avatar ?? DEFAULT_AVATAR} armor={armor} acts label={player.userName} className="h-30 shrink-0" />
+          </div>
           <p className="w-full truncate font-rounded font-bold">{player.userName}</p>
           <HealthBar label="Your health" current={health.current} max={health.max} />
         </div>

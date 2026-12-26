@@ -3,7 +3,7 @@ import NameField, { typedNameError } from "./NameField";
 import Sheet from "./Sheet";
 
 // A name and a picture, each with a pencil that opens its own popup (docs/design/player.md PLAYER-16):
-// for a character or a farm, in setup and later. Nothing changes until a popup's Save.
+// for a farm; a character has only the name. In setup and later. Nothing changes until a popup's Save.
 
 export interface Picture {
   id: string;
@@ -125,8 +125,9 @@ function NamePopup({ title, label, diceLabel, current, refused, suggest, onSave,
 export default function EditCard({
   whose,
   name,
-  iconId,
+  iconId = null,
   pictures,
+  portrait,
   suggest,
   diceLabel,
   onName,
@@ -143,12 +144,14 @@ export default function EditCard({
   /** "your" for a character, "your farm's" for a farm. */
   whose: string;
   name: string | null;
-  iconId: string | null;
-  pictures: readonly Picture[];
+  /** None for a character: `portrait` shows them, and their looks have their own tabs (AVATAR-29). */
+  iconId?: string | null;
+  pictures?: readonly Picture[];
+  portrait?: ReactNode;
   suggest: () => Promise<string>;
   diceLabel: string;
   onName: Save;
-  onPicture: Save;
+  onPicture?: Save;
   onOffline: () => void;
   /** The server's words about the name, until it changes; setup opens the popup with them (`showName`). */
   nameRefusal?: string | null;
@@ -163,21 +166,24 @@ export default function EditCard({
   children?: ReactNode;
 }) {
   const [open, setOpen] = useState<"name" | "picture" | null>(null);
-  const picture = pictures.find((p) => p.id === iconId);
+  const picture = pictures?.find((p) => p.id === iconId);
   const label = `${whose.charAt(0).toUpperCase()}${whose.slice(1)} name`;
   const size = big ? "h-32 w-32 rounded-3xl" : "h-24 w-24 rounded-2xl";
   const pictureTitle = picture ? `Change ${whose} picture` : "Choose a picture";
   const nameTitle = name ? `Change ${whose} name` : "Choose a name";
   return (
     <div data-testid={testId} className={`flex items-center rounded-2xl bg-card p-4 shadow-sm ${big ? "w-full flex-col gap-2" : "gap-4"}`}>
-      <button type="button" aria-label={pictureTitle} onClick={() => setOpen("picture")} className={`relative min-h-11 min-w-11 shrink-0 ${size}`}>
-        {picture ? (
-          <img src={picture.src} alt="" width={big ? 128 : 96} height={big ? 128 : 96} className={`${size} bg-peach-100 ${big ? "shadow-md" : ""}`} />
-        ) : (
-          <span className={`flex items-center justify-center border-2 border-dashed border-peach-600 bg-peach-100 px-2 text-center text-sm font-semibold text-peach-600 ${size}`}>Choose a picture</span>
-        )}
-        <Pencil className="absolute -bottom-1.5 -right-1.5" />
-      </button>
+      {portrait}
+      {pictures && (
+        <button type="button" aria-label={pictureTitle} onClick={() => setOpen("picture")} className={`relative min-h-11 min-w-11 shrink-0 ${size}`}>
+          {picture ? (
+            <img src={picture.src} alt="" width={big ? 128 : 96} height={big ? 128 : 96} className={`${size} bg-peach-100 ${big ? "shadow-md" : ""}`} />
+          ) : (
+            <span className={`flex items-center justify-center border-2 border-dashed border-peach-600 bg-peach-100 px-2 text-center text-sm font-semibold text-peach-600 ${size}`}>Choose a picture</span>
+          )}
+          <Pencil className="absolute -bottom-1.5 -right-1.5" />
+        </button>
+      )}
       {caption && <span className="text-sm font-semibold">{caption}</span>}
       <div className={`flex min-w-0 flex-col ${big ? "max-w-full items-center" : "flex-1 items-start gap-1"}`}>
         <button type="button" aria-label={nameTitle} onClick={() => setOpen("name")} className="flex min-h-11 min-w-11 max-w-full items-center gap-2 text-left">
@@ -187,7 +193,7 @@ export default function EditCard({
         {children}
       </div>
 
-      {open === "picture" && <PicturePopup title={pictureTitle} pictures={pictures} current={iconId} onSave={onPicture} onClosed={() => setOpen(null)} />}
+      {open === "picture" && pictures && onPicture && <PicturePopup title={pictureTitle} pictures={pictures} current={iconId} onSave={onPicture} onClosed={() => setOpen(null)} />}
       {(open === "name" || showName) && (
         <NamePopup
           title={nameTitle}

@@ -1,3 +1,4 @@
+import { DEFAULT_AVATAR } from "../../src/shared/avatar";
 import type { Gift } from "../../src/shared/types";
 import { toolInfo } from "../../src/shared/tools";
 import { env } from "cloudflare:workers";
@@ -54,7 +55,7 @@ describe("GUILD-1, GUILD-2: creating", () => {
       id: expect.any(String),
       name: "Peach Pals",
       master: true,
-      members: [{ id: expect.any(String), userName: p.name, iconId: "fox", level: 1, master: true, you: true }],
+      members: [{ id: expect.any(String), userName: p.name, iconId: "fox", avatar: DEFAULT_AVATAR, armor: null, level: 1, master: true, you: true }],
       chest: [],
       chestTools: [],
       code: expect.stringMatching(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/),
@@ -215,7 +216,7 @@ describe("GUILD-8: a fellow member's profile", () => {
     expect(text).not.toContain(p.farmId);
     expect(JSON.parse(text)).toEqual({
       you: false,
-      userName: p.name, iconId: "fox", level: 1, dayCount: 0, plots: 1, barns: 0, cows: 0, coops: 0, chickens: 0, dogs: 0,
+      userName: p.name, iconId: "fox", avatar: DEFAULT_AVATAR, armor: null, level: 1, dayCount: 0, plots: 1, barns: 0, cows: 0, coops: 0, chickens: 0, dogs: 0,
       farm: { name: "Goose Farm", iconId: "cottage" },
       skills: expect.arrayContaining([{ skill: "fishing", level: 1, xp: 0, xpToNext: 100, chance: 55 }]),
       items: [{ itemId: "gold", quantity: 12 }, { itemId: "diamond-axe", quantity: 1 }],

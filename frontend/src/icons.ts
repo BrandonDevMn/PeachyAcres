@@ -1,7 +1,7 @@
 import { balance } from "@shared/balance";
 import { BOSSES, type BossId } from "@shared/bosses";
 import { FARM_ICONS } from "@shared/farm-icons";
-import { ICON_IDS } from "@shared/icons";
+import { CLOTHES, clothesOf } from "@shared/avatar";
 import { ITEMS, type BagItemId, itemPicture } from "@shared/items";
 import { DUNGEON } from "@shared/delving";
 import { POND, PONDS } from "@shared/ponds";
@@ -207,8 +207,7 @@ export type IconName =
   | `alchemy-${CreameryIcon}`
   | `item-${(typeof ITEMS)[number]["id"]}`
   | `item-${(typeof EXTRA_ITEM_ICONS)[number]}`
-  | `farm-${(typeof FARM_ICONS)[number]["id"]}`
-  | `character-${(typeof ICON_IDS)[number]}`;
+  | `farm-${(typeof FARM_ICONS)[number]["id"]}`;
 
 /** Every icon the game uses. A test checks each has its file, and that there are no extras. */
 export const ALL_ICONS: readonly string[] = [
@@ -227,10 +226,9 @@ export const ALL_ICONS: readonly string[] = [
   ...SMELTER_ICONS.map((id) => `smelter-${id}`),
   ...CREAMERY_ICONS.map((id) => `creamery-${id}`),
   ...ALCHEMY_ICONS.map((id) => `alchemy-${id}`),
-  ...ITEMS.map(({ id }) => `item-${id}`),
+  ...ITEMS.filter(({ id }) => !clothesOf(id)).map(({ id }) => `item-${id}`), // clothes have the wardrobe's pictures
   ...EXTRA_ITEM_ICONS.map((id) => `item-${id}`),
   ...FARM_ICONS.map(({ id }) => `farm-${id}`),
-  ...ICON_IDS.map((id) => `character-${id}`),
   ...SKILL_ICONS.map((id) => `skill-${id}`),
   ...DOGBED_ICONS.map((id) => `dogbed-${id}`),
   ...DOG_ICONS.map((id) => `dog-${id}`),
@@ -240,12 +238,15 @@ export const ALL_ICONS: readonly string[] = [
 export const SCENES = [...[POND, TUNNEL, WOODLAND, DUNGEON].map((p) => `${p.id}-1` as const), ...[...PONDS, ...TUNNELS, ...WOODLANDS].flatMap((p) => [`${p.id}-1`, `${p.id}-2`] as const)];
 export type Scene = (typeof SCENES)[number];
 
+/** The action stages (docs/ux/avatar.md AVATAR-23), written by scripts/make-stages.py. */
+export const STAGE_PICTURES = { fishing: "/avatar/stages/fishing.webp", mining: "/avatar/stages/mining.webp", foraging: "/avatar/stages/foraging.webp" } as const;
+
 /** The You, Your farm and Miscellaneous pages' location banners (SHELL-16), written by scripts/make-banners.py. */
 export const FARM_BANNERS = {
-  // The four activities, each with a farmer at it (ACT-1, DELVEUI-1); a battle has Delving's (BATTLEUI-1).
-  pond: "/farm/fishing-banner.webp",
-  tunnel: "/farm/mining-banner.webp",
-  woodland: "/farm/foraging-banner.webp",
+  // The three activities' stages (ACT-1), and Delving with a farmer at it (DELVEUI-1); a battle has Delving's (BATTLEUI-1).
+  pond: STAGE_PICTURES.fishing,
+  tunnel: STAGE_PICTURES.mining,
+  woodland: STAGE_PICTURES.foraging,
   delving: "/farm/delving-banner.webp",
   battle: "/farm/delving-banner.webp",
   farm: "/farm/farm-profile-banner.webp",
@@ -307,12 +308,10 @@ export const BONFIRE_PICTURES = {
   flame4: "/bonfire/flame-4.webp",
 } as const;
 
-/** The avatar's sheets by name (src/avatarLook.ts sheetsOf), written by scripts/make-avatar.py and make-headwear.py. In beta, so never loaded up front. */
+/** The avatar's sheets by name (src/avatarLook.ts sheetsOf), written by scripts/make-avatar.py and make-headwear.py. Never loaded up front: an outfit's are read when it's worn (AVATAR-9). */
 export const avatarSheet = (name: string) => `/avatar/${name}.webp`;
-/** Something to wear, for its button. */
+/** The farmer wearing something, for its button and in the Bag, written by scripts/make-wear-icons.ts. */
 export const wearIcon = (slot: string, id: string) => `/avatar/${slot}/${id}-icon.webp`;
-/** The action stages (docs/ux/avatar.md AVATAR-23), written by scripts/make-stages.py. */
-export const STAGE_PICTURES = { fishing: "/avatar/stages/fishing.webp", mining: "/avatar/stages/mining.webp", foraging: "/avatar/stages/foraging.webp" } as const;
 
 /** Solitaire's table, what's painted on it and its buttons (docs/ux/solitaire.md), written by scripts/make-solitaire.py. */
 export const SOLITAIRE_PICTURES = {
@@ -354,6 +353,7 @@ export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/ico
 /** What the places that work with no connection show (docs/ux/offline.md OFF-7): Shelf Help has every item's icon. */
 export const OFFLINE_PICTURES: readonly string[] = [
   ...ALL_ICONS.map((id) => `/icons/${id}.png`),
+  ...CLOTHES.map(({ slot, id }) => wearIcon(slot, id)),
   FARM_BANNERS.dice,
   FARM_BANNERS["life-counter"],
   TOWN_BANNERS.library,
@@ -386,7 +386,9 @@ export const coopIcon = (id: CoopIcon) => iconSrc(`coop-${id}`);
 export const smelterIcon = (id: SmelterIcon) => iconSrc(`smelter-${id}`);
 export const creameryIcon = (id: CreameryIcon) => iconSrc(`creamery-${id}`);
 export const alchemyIcon = (id: CreameryIcon) => iconSrc(`alchemy-${id}`);
-/** An item's picture; every tier of a medal shares its colour's picture (docs/design/community.md). */
-export const itemIcon = (id: string) => `/icons/item-${itemPicture(id as BagItemId)}.png`;
+/** An item's picture: a piece of clothing's is its wardrobe button's, and every tier of a medal shares its colour's picture (docs/design/community.md). */
+export function itemIcon(id: string): string {
+  const clothes = clothesOf(id);
+  return clothes ? wearIcon(clothes.slot, id) : `/icons/item-${itemPicture(id as BagItemId)}.png`;
+}
 export const farmIcon = (id: string) => `/icons/farm-${id}.png`;
-export const characterIcon = (id: string) => `/icons/character-${id}.png`;

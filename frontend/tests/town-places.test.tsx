@@ -10,7 +10,7 @@ import { TOWN_BIOS } from "../src/menus";
 import { openPlace, openTab, townTiles } from "./helpers/nav";
 import { fakeKennels } from "./helpers/fakeKennels";
 
-// Covers docs/ux/town-screens.md TOWNUI-2, TOWNUI-6 to TOWNUI-8, docs/design/town.md TOWN-6 and the
+// Covers docs/ux/town-screens.md TOWNUI-2, TOWNUI-7, TOWNUI-8, docs/design/town.md TOWN-6 and the
 // town's part of SHELL-14 and SHELL-16.
 
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
@@ -85,18 +85,15 @@ describe("SHELL-14: the Town tiles are storefronts", () => {
   });
 });
 
-describe("TOWNUI-2, TOWNUI-6, TOWNUI-7, SHELL-16: every place", () => {
+describe("TOWNUI-2, TOWNUI-7, SHELL-16: every place", () => {
   it.each(PLACES)("%s: its banner, you and the person face to face, its tabs, and their bio in Talk", async (place, person, names, banner, fullName) => {
     await atStart();
     await openPlace(new RegExp(`^${place}`));
     const card = await screen.findByTestId("person-card");
     expect(screen.getByTestId("location-banner").querySelector("img")!.getAttribute("src")).toBe(TOWN_BANNERS[banner]);
-    // You on the left, them on the right, the same size, both mirrored to face each other.
-    const [you, them] = Array.from(card.querySelectorAll("img"));
-    expect(you!.getAttribute("src")).toBe("/icons/character-fox.png");
-    expect(them!.getAttribute("src")).toBe(`/icons/person-${person}.png`);
-    for (const img of [you!, them!]) expect(img.className).toContain("-scale-x-100");
-    expect(you!.getAttribute("width")).toBe(them!.getAttribute("width"));
+    // AVATAR-24: the two of them are in the picture; the card has the words.
+    expect(within(screen.getByTestId("location-banner")).getAllByTestId("avatar-figure")).toHaveLength(2);
+    expect(card.querySelector("img")).toBeNull();
     expect(card).toHaveTextContent("SunnyPeach42");
     expect(card).toHaveTextContent(fullName);
 
@@ -188,12 +185,12 @@ describe("TOWNUI-8, TOWN-6: Talk", () => {
     await act(async () => {});
   });
 
-  it("without a player yet, only the townsperson shows", () => {
+  it("without a player yet, only the townsperson is named", () => {
     render(
       <VisitorContext.Provider value={null}>
         <TownPage person="gill" name="Gill Netter" line="Buys anything with fins" says="Ahoy!" testId="says" lines={["Ahoy!"]} onTalk={() => {}} tabs={[{ name: "Buy", content: "things" }]} />
       </VisitorContext.Provider>,
     );
-    expect(within(screen.getByTestId("person-card")).getAllByRole("img")).toHaveLength(1);
+    expect(screen.getByTestId("person-card")).toHaveTextContent(/^Gill NetterBuys anything with finsAhoy!$/);
   });
 });

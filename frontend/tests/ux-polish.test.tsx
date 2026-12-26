@@ -67,7 +67,7 @@ describe("DS-6: pictures are ready before they are needed", () => {
     // Every icon, plus the banners.
     expect(made.map((i) => i.src)).toEqual(PRELOAD_IMAGES);
     expect(PRELOAD_IMAGES).toEqual(expect.arrayContaining(ALL_ICONS.map((id) => `/icons/${id}.png`)));
-    expect(PRELOAD_IMAGES).toEqual(expect.arrayContaining(["/farm/fishing-banner.webp", "/farm/delving-banner.webp"]));
+    expect(PRELOAD_IMAGES).toEqual(expect.arrayContaining(["/avatar/stages/fishing.webp", "/farm/delving-banner.webp"]));
     expect(made.every((i) => i.decoding === "async")).toBe(true);
   });
 
@@ -146,7 +146,6 @@ describe("DS-16: no loading screen between steps", () => {
     fakeServer(server);
     render(<App />);
     await typeName("CozyOtter7");
-    await pickPicture("Fox");
     server.hold = { after: 0, release: new Promise((r) => (release = r)) };
     // Saving goes through after release too; hold only what comes after the click.
     const start = screen.getByRole("button", { name: "Start farming" });

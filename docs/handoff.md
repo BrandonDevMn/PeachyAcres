@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-25 (after change 191). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-25 (after change 192). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -250,6 +250,13 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   flinch (AVATAR-22); action stages on Fishing, Mining and Foraging (AVATAR-23); and all 11 townspeople as avatars in their shops' banners (AVATAR-24). The farmer on the bottom bar (change 189) is gone, the user's choice. The user's art is
   in. No API route or migration: the outfit's JSON has more in it. Claude's picks: names, colors, where they stand, the line and the chips, and Daisy's hat, which is
   Petunia's hat's art with a rose ribbon. The user said they have one more request after this one. Not deleted, and no longer used in beta: `public/activity/*-stage.png`.
+- Change 192 shipped: avatars are out of beta and are everyone's picture (AVATAR-29); clothes are 49 items, one color each, in the Bag and on a Wardrobe tab
+  (AVATAR-26 to AVATAR-28); the body is free to change, and made at setup (PLAYER-2). Everyone starts with one outfit, the user's choice, knowing farmers look
+  alike until there's a way to get clothes: **suggest that next**. The Flower and Sun hats are gone; Petunia and Daisy wear the Straw Hat. Migration 0047 adds a
+  column; the starter clothes come the first time a farmer plays. The overalls have their buttons back. Claude's picks: the Plain Shirt white, Jeans denim and
+  Sneakers red, two scarves, the last worn piece stays, and 49 library lines. **In the next release** delete `frontend/public/icons/character-*.png` and
+  `public/farm/{fishing,mining,foraging}-banner.webp` (the user said yes; they wait for pages still open), and their exceptions in `pixel-icons` and
+  `no-pop-in` tests.
 - The user asked about storage (2026-12-24): iOS 17 and later gives a Home Screen app about 60% of the disk; everything in `public/` is about 20 MB, the avatars' 5 of them read only when worn.
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
@@ -257,10 +264,10 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 
 ## Waiting on the user
 
-- **From change 191**, with Beta features on: nobody on the bottom bar; screenshots of the wardrobe (a grid, scrolled), a fight, and two or three shops; a recording of Mining and of Fishing with
-  Auto. Ask whether anyone in town looks unlike their portrait, and whether a tall hat in a fight is in the way. With it off, everything as it was before avatars.
-- **From change 188**: screenshots of both Profile tabs, and of the avatar with Deep skin and with Platinum hair (AVATAR-10). Saved colors are still there after closing
-  the game. Next: art of the farmer in parts, for a pickaxe swing (`docs/ux/avatar.md`).
+- **From change 192**: screenshots of Profile's three tabs, the Bag's Clothes chip, "Who's playing?" and a guild's Members; a new farmer's setup. Does the starter
+  outfit look right? Read the 49 lines (`src/wiki/lines.ts`, Clothes).
+- **From change 191**: a fight, two or three shops, and a recording of Mining and of Fishing with Auto. Ask whether anyone in town looks unlike their portrait, and
+  whether a tall hat in a fight is in the way.
 - **From change 187** (migration 0044, a new table): the Math button (MATH), gifts by mail (GUILD-10), the Magic Table's one card (MAGICUI-2), +3% a tier for the Watering
   can and Milk pail (SKILL-10). Screenshots: Fishing's name with both buttons, Delving's Math pop-up scrolled to its end, the Magic Table card with both squares filled, and
   a gift in a guildmate's Mailbox. Nothing tells a player a gift came (COMM-8): offer something if they miss them.

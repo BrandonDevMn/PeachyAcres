@@ -1,3 +1,4 @@
+import { DEFAULT_AVATAR } from "../../src/shared/avatar";
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { hashToken } from "../../src/auth/session";
@@ -71,6 +72,7 @@ describe("ADMIN-3: the player list", () => {
       id: pal.farmId,
       userName: pal.name,
       iconId: "fox",
+      avatar: DEFAULT_AVATAR, armor: null,
       farmName: `${pal.name} Farm`,
       farmIconId: "cottage",
       joinedAt: NOW,

@@ -94,7 +94,7 @@ describe("PLAYER-4: the server rejects bad input", () => {
       { userName: "A twenty-one long name", iconId: "fox" },
       { userName: "Peach 🍑", iconId: "fox" },
       { userName: "SunnyPeach4", iconId: "mermaid" },
-      { userName: "SunnyPeach4" },
+      { userName: "SunnyPeach4", avatar: { skin: "tan" } },
       { iconId: "fox" },
       { userName: 42, iconId: "fox" },
       "not json",
@@ -173,6 +173,7 @@ describe("BE-22: no personal data", () => {
       "avatar_hair",
       "avatar_eyes",
       "avatar_look",
+      "clothed",
     ]);
   });
 });

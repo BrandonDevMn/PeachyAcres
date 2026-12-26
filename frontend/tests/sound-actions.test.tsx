@@ -55,7 +55,7 @@ describe("MISC-13: a battle", () => {
       "fetch",
       vi.fn(async (url: string) => (url.endsWith("/turns") ? Response.json({ battle: { ...battle, turn: 1 }, events: [], stats: stats(500) }) : Response.json({ items: TOOLS }))),
     );
-    render(<BattleScreen battle={battle} player={{ userName: "Wren", iconId: "fox", stats: stats(500) }} onStats={() => {}} onDone={() => {}} onOffline={() => {}} />);
+    render(<BattleScreen battle={battle} player={{ userName: "Wren", stats: stats(500) }} onStats={() => {}} onDone={() => {}} onOffline={() => {}} />);
     await waitFor(() => expect(screen.getByRole("button", { name: /^Attack/ })).toBeEnabled());
     await userEvent.click(screen.getByRole("button", { name: /^Attack/ }));
     expect(vi.mocked(playSound).mock.calls).toEqual([["sword"]]);

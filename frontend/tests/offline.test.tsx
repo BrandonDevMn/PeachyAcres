@@ -166,7 +166,7 @@ describe("OFF-6: whose it is", () => {
   it("the farmer who played last, with their unfinished game", async () => {
     const first = render(<App />);
     await online();
-    await waitFor(() => expect(lastFarmer()).toEqual(WREN));
+    await waitFor(() => expect(lastFarmer()).toEqual({ userName: "Wren" }));
     const game: Game = { id: "g", deck: Array.from({ length: 52 }, (_, i) => i), moves: ["draw"] };
     saveGame("Wren", game);
     first.unmount();

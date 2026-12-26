@@ -79,7 +79,7 @@ describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
     await screen.findByRole("heading", { name: "Todos" });
     await openPlace("Foraging");
     expect(within(bar()).getByRole("heading", { name: "Acornwhistle Woods" })).toBeInTheDocument();
-    expect(screen.getByTestId("location-banner").querySelector("img")).toHaveAttribute("src", "/farm/foraging-banner.webp");
+    expect(screen.getByTestId("location-banner").querySelector("img")).toHaveAttribute("src", "/avatar/stages/foraging.webp");
     const button = screen.getByRole("button", { name: /Forage|Foraging/ });
     await waitFor(() => expect(button).toBeEnabled());
     expect(screen.getByRole("progressbar", { name: "Foraging skill progress" })).toBeInTheDocument();
@@ -152,7 +152,7 @@ describe("DS-4: the pictures", () => {
         "item-frostcap-mushroom",
       ]),
     );
-    expect(PRELOAD_IMAGES).toEqual(expect.arrayContaining(["/icons/anim-chop-1.png", "/farm/foraging-banner.webp"]));
+    expect(PRELOAD_IMAGES).toEqual(expect.arrayContaining(["/icons/anim-chop-1.png", "/avatar/stages/foraging.webp"]));
   });
 });
 

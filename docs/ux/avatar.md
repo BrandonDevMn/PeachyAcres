@@ -1,48 +1,54 @@
 # The avatar
 
-Rule prefix: `AVATAR` · Code: `backend/src/shared/avatar.ts` (the colors and the wardrobe), `routes/character.ts` (`PUT /me/character/avatar`),
-`frontend/src/components/AvatarTab.tsx`, `AvatarPicture.tsx` (standing still), `AvatarFigure.tsx` (moving), `AvatarScenes.tsx`
+Rule prefix: `AVATAR` · Code: `backend/src/shared/avatar.ts` (the colors, the body and the clothes), `routes/character.ts` (`PUT /me/character/avatar`),
+`routes/avatars.ts` (everyone's looks, and what's worn), `frontend/src/components/AvatarTab.tsx`, `OutfitEditor.tsx`, `AvatarHead.tsx` (portraits), `AvatarPicture.tsx` (standing still), `AvatarFigure.tsx` (moving), `AvatarScenes.tsx`
 (the stages and shops), `src/avatar.ts` (the coloring), `src/avatarLook.ts` (dressing), `src/avatarArt.ts`, `src/avatarMoves.ts`, `src/toolUse.ts`,
 `src/townLooks.ts`, `scripts/make-avatar.py`, `make-headwear.py`, `make-wear-icons.ts`, `make-stages.py`
 
-Every player has an avatar: a full-body farmer they dress and color themselves, on Profile's second tab. It works, fights and shops in their place, and the
-townspeople are made from the same pieces. All of it is in beta.
+Every player has an avatar: a full-body farmer. Their body is the player's to change; what they wear is things they own. It's how everyone sees them, it works,
+fights and shops in their place, and the townspeople are made from the same pieces.
 
-- **AVATAR-1** Everything here needs Beta features on (MISC-17). Then Profile has two tabs, Profile and Avatar, and opens on Profile. With it off there are no
-  tabs, only what Profile has (BAG-6); fights show the profile picture, the action screens their banners and the shops their portraits;
-  and the library doesn't mention the avatar. What was saved is kept.
-  *Why:* the user's choice (2026-12-25), while the avatar grows.
-- **AVATAR-2** The Avatar tab shows the player's farmer, whole, standing still, turned partway and facing right, in their outfit. Under it is the wardrobe
-  (AVATAR-21), then Save.
+- **AVATAR-1** Profile has three tabs, Profile, Avatar and Wardrobe, and opens on Profile.
+- **AVATAR-2** The Avatar tab shows the player's farmer, whole, standing still, turned partway and facing right, in what they wear. Under it is their body, in
+  three sections: Body (skin and eyes), Hair (the cut and its color) and Beard, whose color shows while there is one. Then Save. It's free, and as often as
+  the player likes. Setup has the same sections (PLAYER-2).
 - **AVATAR-3** Every farmer has the same body and face, and stands the same way, so everything fits everyone. The eyebrows are the hair's color.
-- **AVATAR-4** There are 8 skin and 8 eye colors, 18 for hair and beards, and 24 for clothes and scarves (`AVATAR_COLORS`). Each has a name, which a screen
-  reader says, and the chosen one is named beside its title, outlined and ticked, never shown by color alone.
-- **AVATAR-5** A tap on a color, a thing to wear or the switch changes the farmer at once. Nothing is kept until Save, which is one button for the whole
-  outfit and is off while nothing has changed. Switching tabs keeps what's been tapped; leaving Profile drops it.
-- **AVATAR-6** A farmer who has never saved one has Tan skin, Brown eyes, Tousled brown hair, a peach Plaid shirt, denim Overalls, saddle-brown Boots, nothing
-  else on, and Show armor on. Setup doesn't ask.
-- **AVATAR-7** Saving is free and as often as the player likes, and everything in it is free: nothing to unlock. The outfit is one thing
-  (`characters.avatar_look`, JSON). The server takes only what's on the lists (400 `invalid_avatar`). An older page that sends less keeps the rest as it was,
-  and something saved that's no longer on a list is the default's.
-- **AVATAR-8** The avatar changes nothing in the game and shows only to its own player, and only on its tab and where it does something (AVATAR-22 to AVATAR-24). The 21 profile pictures (PLAYER-2) stay where they are, apart from in
-  fights and shops (AVATAR-22, AVATAR-24).
+- **AVATAR-4** There are 8 skin and 8 eye colors, and 18 for hair and beards (`AVATAR_COLORS`), 12 haircuts and 4 beards. Each has a name, which a screen
+  reader says, and the chosen one is named beside its title, outlined and ticked, never shown by color alone. Clothes have no color to choose (AVATAR-26).
+- **AVATAR-5** A tap on a color, a thing to wear or the switch changes the farmer at once. Nothing is kept until Save, which each tab has for its own changes, and
+  which is off while nothing has changed. Switching tabs keeps what's been tapped; leaving Profile drops it.
+- **AVATAR-6** A farmer who has never saved one has Tan skin, Brown eyes, Tousled brown hair, no beard, the starter clothes (AVATAR-27), and Show armor on. A
+  farmer from before avatars stays like that until they change it; nobody is asked.
+- **AVATAR-7** The look is one thing (`characters.avatar_look`, JSON). The server takes only what's on the lists (400 `invalid_avatar`) and only clothes the
+  player owns (AVATAR-21). An older page that sends less keeps the rest as it was, and something saved that's no longer on a list is the default's.
+- **AVATAR-8** Everyone sees everyone's avatar, in what they wear, wherever there's a picture of a farmer (AVATAR-29). It changes nothing in the game.
 - **AVATAR-9** Pieces are colored on the phone, never one picture for each mix, and every layer is laid down once, when the outfit changes
   (`dress`). Every place that shows an avatar shares it. A piece's pictures are read only when somebody wears it, and the phone keeps the latest.
   *Why:* there are more mixes than could ever be drawn, moving a finished picture costs the same whatever it wears, and all the pieces at once would fill
   a phone's memory.
+- **AVATAR-29** Wherever there's a picture of a farmer, it's their avatar from the shoulders up, hair or hat included: Profile's card, "Who's playing?", a guild's
+  members and their pages, the week's top givers, the Admin list, and the toast of a new level. Armor shows if theirs is on show.
+  *Why:* the user's choice over the whole body, which can't be made out in a list.
 - **AVATAR-10** (device) The farmer is sharp, with no green, yellow or pink left at the edges, and changes color with no wait.
 - **AVATAR-11** With no connection for its pictures, the farmer's card is empty, and the next visit tries again. A save that fails shows the
   offline screen.
-- **AVATAR-12** The farmer and the section buttons stay in view, under the small title (SHELL-20), while the wardrobe scrolls.
+- **AVATAR-12** The farmer and the section buttons stay in view, under the small title (SHELL-20), while the rest scrolls.
   *Why:* without it the farmer is off the screen for most of what's chosen.
 
 ## What it wears
 
-- **AVATAR-21** The wardrobe has seven sections, one open at a time: Body (skin and eyes), Hair, Headwear, Shirts, Pants, Shoes and Extras (beards, glasses and
-  scarves). Each is a grid of buttons with a picture of the farmer wearing the thing and its name, and its colors under it. A beard's and a scarf's colors
-  show while one is worn. There are 12 haircuts, 9 things for the head, 13 shirts, 13 pants and skirts, 13 pairs of shoes, 4 beards, glasses and a scarf
-  (`WARDROBE`): the townspeople's, and a bob, a plain shirt, jeans and sneakers. Any goes with any.
-- **AVATAR-19** Headwear is one thing at a time. A hat sits on the hair: its near brim in front, its far brim behind the head, a shadow under it, and no hair
+- **AVATAR-26** Clothes are items: 7 for the head, 13 shirts, 13 pants and skirts, 13 pairs of shoes, glasses and 2 scarves (`CLOTHES`). They're the townspeople's,
+  and a plain shirt, jeans and sneakers. Each has one color, its townsperson's, and any goes with any. The scarves are purple (Marnie's) and rose (Daisy's).
+  *Why one color:* the user's choice over choosing colors, each color its own item, or dyes.
+- **AVATAR-27** Every farmer starts with the Plaid Shirt, Overalls and Boots. There's no way to get more yet, only from an admin or another player. Farmers from
+  before get them the first time they play (`routes/convert.ts`), and an outfit from when clothes were free goes back to them.
+- **AVATAR-21** The Wardrobe tab has five sections, one open at a time: Headwear, Shirts, Pants, Shoes and Extras (glasses and scarves). Each is a grid of what
+  the player owns, a picture of a farmer wearing it and its name; one is enough to wear it. Shirts, pants and shoes are always worn, the rest can be None. The
+  server refuses what they don't own (409 `not_owned`), and the tab says so.
+- **AVATAR-28** Clothes are in the Bag too, under a Clothes chip. They can be mailed, put in a guild chest or thrown away (ITEM-7), but not the last one of
+  something being worn (409 `being_worn`): it isn't offered, and its card says "You're wearing it". An admin can't take it off either. Nobody buys them.
+  *Why:* giving away the pants they have on would leave a farmer with none.
+- **AVATAR-19** Headwear is one thing at a time: the Straw, Rain and Wizard Hats, the Aviator and Captain's Caps, Goggles or the Jack-o'-lantern. A hat sits on the hair: its near brim in front, its far brim behind the head, a shadow under it, and no hair
   above it. Goggles lie on the hair and hide nothing. A mask, the Jack-o'-lantern, replaces the head: no hair, face, beard, glasses, eyes or blink.
 - **AVATAR-20** With Show armor on (under Shirts), the farmer wears the armor in use (SKILL-13) over the clothes, in any tier, from the armor's own picture, and
   under a scarf. With none in use, or the switch off, it's the clothes. It only shows: hiding it doesn't take the armor off. No glow for a rune yet.
@@ -67,14 +73,14 @@ beside it. They turn at the shoulder and the elbow, under the armor's shoulder. 
 
 ## Where it stands in for you
 
-- **AVATAR-22** In a fight, the avatar is where the profile picture was (BATTLEUI-1), facing the monster. It slashes with the Sword in use as each attack is sent,
+- **AVATAR-22** In a fight, the avatar stands on the left (BATTLEUI-1), facing the monster. It slashes with the Sword in use as each attack is sent,
   flinches when the monster's hit lands, whatever the turn was, hops when it's won and slumps when it's lost.
 - **AVATAR-23** On Fishing, Mining and Foraging, the banner is an action stage: the same place with nobody in it, the farmer in it, and what they work on. The
   pickaxe hits a rock (Stone's picture) and the axe a pile of wood (Oak Wood's), which shake and chip as the swing lands; a cast's line lands in the
   pond with a ripple. Hops and slumps happen there.
 - **AVATAR-24** In each of the 11 townspeople's places, the player's avatar stands on the left and the shopkeeper on the right, facing each other, inside the
-  place's own banner. The card under it (TOWNUI-2) keeps the names, the work and the speech bubble, without the portraits. The townspeople are made from
-  the wardrobe (`TOWN_LOOKS`), so a player can dress exactly like any of them. The casino's games and a guild's own hall have none.
+  place's own banner. The card under it (TOWNUI-2) has the names, the work and the speech bubble. The townspeople are made from
+  the players' pieces (`TOWN_LOOKS`), so a player with their clothes can look exactly like any of them; Petunia and Daisy both wear the Straw Hat. The casino's games and a guild's own hall have none.
   *Why:* the user's idea. Their colors are matched to the portraits, which stay in the library and everywhere else.
 
 ## Adding something to wear
@@ -83,8 +89,8 @@ Ask for it as art over the farmer's own picture, same pose, on magenta ([art.md]
 blue pants, gray shoes. Hats, glasses and scarves come alone on magenta, at the farmer's angle. Never draw or fix one by hand. No migration.
 
 1. Save it in `frontend/art/avatar/people/` (or `clothes/`, `headwear/`, `extras/`), and name it in `make-avatar.py`, or its fit in `make-headwear.py`.
-2. Run both, then `make-wear-icons.ts` for the buttons (its first lines say how).
-3. Add a line to `WARDROBE`, or a color to `AVATAR_COLORS`. An id is saved with players: never rename or remove one.
+2. Run both, then `make-wear-icons.ts` for the buttons and the Bag (its first lines say how).
+3. Add a line to `WARDROBE`, with its color, or a color to `AVATAR_COLORS`. That makes it an item; give it a line in `src/wiki/lines.ts` (LIB-15). An id is saved with players: never rename or remove one.
 
 ## How the coloring works
 
@@ -95,9 +101,9 @@ much of it is outline. The phone colors by the second picture, never by hue, so 
 
 - A farmer on the bottom bar, on every page: built, then taken off by the user (2026-12-25). The Watering can's and Milk pail's moves were seen only there; they're kept
   for a stage on Plots, Barns, Coops and Kennels.
-- Proper art before it leaves beta: a closed fist for holding tools, and separate legs.
+- Better art for moving: a closed fist for holding tools, and separate legs.
 - A stage's rock and wood that change with the mine's stage. Townspeople who wave, talk or react to a sale. A stage for watering, milking and eggs.
 - Armor drawn at the farmer's angle: the item pictures face forward, so up close it looks a little flat.
-- Earning or buying what it wears.
-- Walking. A rune's glow on the tool in its hand. Facing left on the tab. Other players' avatars in guilds and Farmers.
+- Ways to get clothes: the user is thinking about it. Suggested: each shopkeeper sells their own, a clothes shop, the workbench, rare finds or rewards. Dyes.
+- Walking. A rune's glow on the tool in its hand. Facing left on the tab.
 - The bosses are 48 × 48, so the avatar is sharper than they are, side by side: sharper boss art.

@@ -7,6 +7,7 @@ import { Hono } from "hono";
 import type { AuthEnv } from "../auth/session";
 import type { RandomInt } from "../game/character";
 import { guildCode, readCode, shownCode } from "../game/guilds";
+import { LOOKS, type LooksRow, onlyWorn, wearing, withLooks } from "./avatars";
 import { inventoryView, isBagItemId } from "../game/inventory";
 import { SKILL_IDS, skillView } from "../game/skills";
 import { apiError } from "../http/errors";
@@ -15,7 +16,7 @@ import { NAME_PROBLEM_TEXT, cleanName, nameProblem } from "../shared/names";
 import { TOOL_KINDS, type OwnedTool, type WornTool, ownedTools, toolInfo, wearOf } from "../shared/tools";
 import { pickIfFirst, toolsAfter, toolsNow } from "./tools";
 import { sendGift } from "./gifts";
-import type { GiftSendResponse, GuildAndBagResponse, GuildProfile, GuildView, GuildsResponse } from "../shared/types";
+import type { GiftSendResponse, GuildAndBagResponse, GuildProfile, GuildView, GuildsResponse, Looks } from "../shared/types";
 import { skillXps } from "./skills";
 
 // Guilds, docs/design/guilds.md, at /api/v1/me/guilds. The one place players see and touch each
@@ -82,11 +83,11 @@ async function viewOf(c: Context<AuthEnv>, guildId: string): Promise<GuildView> 
   const guild = (await c.env.DB.prepare("select * from guilds where id = ?").bind(guildId).first<GuildRow>())!;
   const [members, chest] = await Promise.all([
     c.env.DB.prepare(
-      `select m.id, m.farm_id as farmId, ch.user_name as userName, ch.icon_id as iconId, ch.level
+      `select m.id, m.farm_id as farmId, ch.user_name as userName, ch.icon_id as iconId, ch.level, ${LOOKS}
          from guild_members m join characters ch on ch.farm_id = m.farm_id where m.guild_id = ? order by m.joined_at, m.id`,
     )
       .bind(guildId)
-      .all<{ id: string; farmId: string; userName: string; iconId: string; level: number }>(),
+      .all<{ id: string; farmId: string; userName: string; iconId: string; level: number } & LooksRow>(),
     c.env.DB.prepare("select item_id as itemId, quantity from guild_chest where guild_id = ?").bind(guildId).all<{ itemId: string; quantity: number }>(),
   ]);
   const master = guild.master_farm_id === farmId;
@@ -94,7 +95,7 @@ async function viewOf(c: Context<AuthEnv>, guildId: string): Promise<GuildView> 
     id: guild.id,
     name: guild.name,
     master,
-    members: members.results.map(({ farmId: of, ...m }) => ({ ...m, master: of === guild.master_farm_id, you: of === farmId })),
+    members: members.results.map(({ farmId: of, ...m }) => ({ ...withLooks(m), master: of === guild.master_farm_id, you: of === farmId })),
     chest: inventoryView(chest.results),
     chestTools: await chestTools(c, guildId),
     ...(master ? { code: shownCode(guild.code) } : {}),
@@ -298,7 +299,9 @@ export function guildRoutes(now: () => number, randomInt: RandomInt) {
     const farmId = c.get("farmId");
     const DB = c.env.DB;
     const member = "exists (select 1 from guild_members where guild_id = ?2 and farm_id = ?1)";
-    const inBag = "exists (select 1 from inventory where farm_id = ?1 and item_id = ?3 and quantity >= ?4)";
+    // AVATAR-28: not the last one of something worn.
+    const isWorn = wearing(itemId);
+    const inBag = `exists (select 1 from inventory where farm_id = ?1 and item_id = ?3 and quantity >= ?4 + ${isWorn})`;
     const inChest = "exists (select 1 from guild_chest where guild_id = ?2 and item_id = ?3 and quantity >= ?4)";
     const bind = (sql: string) => DB.prepare(sql).bind(farmId, guild.id, itemId, n);
     const put = input.move === "put";
@@ -320,7 +323,7 @@ export function guildRoutes(now: () => number, randomInt: RandomInt) {
         ? [
             bind(`insert into guild_chest (guild_id, item_id, quantity) select ?2, ?3, ?4 where ${member} and ${inBag}
                   on conflict (guild_id, item_id) do update set quantity = quantity + excluded.quantity`),
-            bind(`delete from inventory where farm_id = ?1 and item_id = ?3 and quantity = ?4 and ${member}`),
+            bind(`delete from inventory where farm_id = ?1 and item_id = ?3 and quantity = ?4 and ${isWorn} = 0 and ${member}`),
             bind(`update inventory set quantity = quantity - ?4 where farm_id = ?1 and item_id = ?3 and quantity > ?4 and ${member}`),
           ]
         : [
@@ -331,7 +334,10 @@ export function guildRoutes(now: () => number, randomInt: RandomInt) {
             ...(fish ? [hadStatement(DB, farmId, fish)] : []), // FISH-10
           ],
     );
-    if (!results[0]!.meta.changes) return apiError(c, 409, "not_enough", notEnough(put));
+    if (!results[0]!.meta.changes) {
+      const dressed = put && (await onlyWorn(DB, farmId, itemId, n));
+      return dressed ? apiError(c, 409, "being_worn", dressed) : apiError(c, 409, "not_enough", notEnough(put));
+    }
     const answer: GuildAndBagResponse = { guild: await viewOf(c, guild.id), items: await backpack(c, farmId), ...(fish && results.at(-1)!.meta.changes ? { newFish: [fish] } : {}) };
     return c.json(answer);
   });
@@ -352,7 +358,10 @@ export function guildRoutes(now: () => number, randomInt: RandomInt) {
     if (tool?.tier === "wooden") return apiError(c, 409, "no_wooden_tools", "Wooden tools can't be sent.");
     const which = tool ? whichTools((await toolsNow(c, farmId)).filter((t) => t.itemId === itemId), n, input!) : { ids: [], fresh: n, usesLeft: 1 };
     if (which === "bad") return apiError(c, 400, "bad_request", "Which tools?");
-    if (!which || !(await sendGift(c, { guildId: guild.id, to: to.farm_id, itemId, n, now: now(), which }))) return apiError(c, 409, "not_enough", notEnough(true));
+    if (!which || !(await sendGift(c, { guildId: guild.id, to: to.farm_id, itemId, n, now: now(), which }))) {
+      const dressed = await onlyWorn(c.env.DB, farmId, itemId, n);
+      return dressed ? apiError(c, 409, "being_worn", dressed) : apiError(c, 409, "not_enough", notEnough(true));
+    }
     const answer: GiftSendResponse = { items: await backpack(c, farmId), ...(await toolsAfter(c, farmId)) };
     return c.json(answer, 201);
   });
@@ -362,7 +371,7 @@ export function guildRoutes(now: () => number, randomInt: RandomInt) {
     const guild = await myGuild(c, c.req.query("guild"));
     if (!guild) return noGuild(c);
     const row = await c.env.DB.prepare(
-      `select ch.farm_id as farmId, ch.user_name as userName, ch.icon_id as iconId, ch.level, ch.day_count as dayCount, ch.plots, ch.barns, ch.coops,
+      `select ch.farm_id as farmId, ch.user_name as userName, ch.icon_id as iconId, ch.level, ${LOOKS}, ch.day_count as dayCount, ch.plots, ch.barns, ch.coops,
               fp.name as farmName, fp.icon_id as farmIconId,
               (select count(*) from cows where farm_id = ch.farm_id) as cows,
               (select count(*) from chickens where farm_id = ch.farm_id) as chickens,
@@ -371,13 +380,13 @@ export function guildRoutes(now: () => number, randomInt: RandomInt) {
         where m.guild_id = ? and m.id = ?`,
     )
       .bind(guild.id, c.req.query("member") ?? "")
-      .first<Omit<GuildProfile, "you" | "skills" | "farm" | "items"> & { farmId: string; farmName: string | null; farmIconId: string | null }>();
+      .first<Omit<GuildProfile, "you" | "skills" | "farm" | "items" | keyof Looks> & LooksRow & { farmId: string; farmName: string | null; farmIconId: string | null }>();
     if (!row) return apiError(c, 404, "not_found", "No such member");
     const { farmId, farmName, farmIconId, ...rest } = row;
     const xp = await skillXps(c, farmId);
     const answer: GuildProfile = {
       you: farmId === c.get("farmId"),
-      ...rest,
+      ...withLooks(rest),
       farm: farmName === null ? null : { name: farmName, iconId: farmIconId! },
       skills: SKILL_IDS.map((s) => skillView(s, xp[s] ?? 0)),
       items: await backpack(c, farmId),

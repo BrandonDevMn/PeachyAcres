@@ -9,8 +9,8 @@ the buttons, playable one-handed.
 
 ## Rules
 
-- **BATTLEUI-1** At the top, the place's banner (SHELL-16) and its name: "Mosslantern Depths". Then one card with your portrait (in beta, your avatar: AVATAR-22) on
-  the left, mirrored to face the enemy, and the enemy on the right (its idle frame), each with its name and a health bar with
+- **BATTLEUI-1** At the top, the place's banner (SHELL-16) and its name: "Mosslantern Depths". Then one card with your avatar (AVATAR-22) on
+  the left, facing the enemy, and the enemy on the right (its idle frame), each with its name and a health bar with
   numbers under it. The page has no Back. The launcher button is there: going
   anywhere is running away (COMBAT-6), and a toast says "You got away!". The banner is Delving's (DELVEUI-1). A mine boss is fought
   in "Pebblepick Tunnel", with the mine's banner. A long name wraps.

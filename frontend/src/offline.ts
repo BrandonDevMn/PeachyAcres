@@ -12,11 +12,10 @@ export const isOfflinePlace = (page: Page): page is OfflinePlace => page === "li
 /** OFF-6: the farmer who played last on this phone. */
 export interface LastFarmer {
   userName: string;
-  iconId: string;
 }
 const KEY = "last-farmer";
 export const lastFarmer = (): LastFarmer | null => {
   const last = readPhone<LastFarmer>(KEY);
-  return typeof last?.userName === "string" && typeof last.iconId === "string" ? last : null;
+  return typeof last?.userName === "string" ? { userName: last.userName } : null;
 };
-export const rememberFarmer = (farmer: LastFarmer | null) => writePhone(KEY, farmer && { userName: farmer.userName, iconId: farmer.iconId });
+export const rememberFarmer = (farmer: LastFarmer | null) => writePhone(KEY, farmer && { userName: farmer.userName });

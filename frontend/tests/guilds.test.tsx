@@ -1,3 +1,4 @@
+import { DEFAULT_AVATAR } from "@shared/avatar";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { GuildProfile, GuildView } from "@shared/types";
@@ -31,8 +32,8 @@ const refuse = (status: number, code: string, message: string) => () => Response
 const GUILD: GuildView = {
   id: "g1", name: "Peach Pals", master: true, code: "ABCD-EFGH",
   members: [
-    { id: "m1", userName: "Wren", iconId: "fox", level: 5, master: true, you: true },
-    { id: "m2", userName: "Goose", iconId: "frog", level: 2, master: false, you: false },
+    { id: "m1", userName: "Wren", avatar: DEFAULT_AVATAR, armor: null, iconId: "fox", level: 5, master: true, you: true },
+    { id: "m2", userName: "Goose", avatar: DEFAULT_AVATAR, armor: null, iconId: "frog", level: 2, master: false, you: false },
   ],
   chest: [{ itemId: "gold", quantity: 1500 }, { itemId: "iron-axe", quantity: 2 }],
 };
@@ -51,7 +52,7 @@ describe("GUILDUI-1: Buddy's page", () => {
   it("Buddy, then your guilds, each opening its own page", async () => {
     const p = show({ "GET /me/guilds": () => Response.json(LIST) });
     expect(await screen.findByTestId("buddy-says")).toHaveTextContent(BUDDY.greetings[0]);
-    expect(screen.getByRole("img", { name: "Buddy Upp" })).toHaveAttribute("src", "/icons/person-buddy.png");
+    expect(screen.getByTestId("person-card")).toHaveTextContent("Buddy Upp");
     expect(screen.getByRole("button", { name: /Trout Club/ })).toHaveTextContent("1 member");
     await userEvent.click(screen.getByRole("button", { name: /Peach Pals/ }));
     expect(screen.getByRole("button", { name: /Peach Pals/ })).toHaveTextContent("2 members · You're the guild master");
@@ -298,7 +299,7 @@ describe("GUILDUI-3 GUILDUI-4 GUILDUI-5: a guild's page", () => {
 
 describe("GUILDUI-6: a member's profile", () => {
   const THEM: GuildProfile = {
-    you: false, userName: "Goose", iconId: "frog", level: 2, dayCount: 9, plots: 1, barns: 1, cows: 4, coops: 0, chickens: 0, dogs: 1,
+    you: false, userName: "Goose", avatar: DEFAULT_AVATAR, armor: null, iconId: "frog", level: 2, dayCount: 9, plots: 1, barns: 1, cows: 4, coops: 0, chickens: 0, dogs: 1,
     farm: { name: "Goose Farm", iconId: "cottage" },
     skills: [{ skill: "fishing", level: 3, xp: 1, xpToNext: 30, chance: 52 }],
     items: [{ itemId: "gold", quantity: 12 }],
@@ -372,7 +373,7 @@ describe("TOWN-1, GUILDUI-1: from the launcher and back", () => {
       "GET /health": () => Response.json({ ok: true, db: true }),
       "GET /me/guilds": () => Response.json(LIST),
       "GET /me/guilds/hall": () => Response.json(GUILD),
-      "GET /me/guilds/profile": () => Response.json({ userName: "Goose", iconId: "frog", level: 2, dayCount: 0, plots: 1, barns: 0, cows: 0, coops: 0, chickens: 0, dogs: 0, farm: null, skills: [], items: [] }),
+      "GET /me/guilds/profile": () => Response.json({ userName: "Goose", avatar: DEFAULT_AVATAR, armor: null, iconId: "frog", level: 2, dayCount: 0, plots: 1, barns: 0, cows: 0, coops: 0, chickens: 0, dogs: 0, farm: null, skills: [], items: [] }),
     });
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });

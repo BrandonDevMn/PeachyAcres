@@ -7,12 +7,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { CODE, tint } from "../src/avatar";
 import { FIT, FRAME, PARTS, type Picture, cut, dress, fitArmor, lay, sheetsOf } from "../src/avatarLook";
+import { headView, portrait, portraitNow } from "../src/avatarArt";
 import { FITS } from "../src/avatarFits";
 import { PIECES } from "../src/avatarPieces";
 import { PRELOAD_IMAGES, avatarSheet, wearIcon } from "../src/icons";
 import { setMyTools } from "../src/myTools";
 import { pageFor, search } from "../src/library";
-import { setOn } from "../src/switches";
 import { openPlace } from "./helpers/nav";
 
 // Covers docs/ux/avatar.md (browser side). The server's checks are in backend/tests/routes/avatar.test.ts.
@@ -22,12 +22,15 @@ vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () =>
 const put = vi.fn();
 let saved: Record<string, unknown> | undefined;
 let saveStatus = 200;
+/** What's in the Bag. */
+let bag: string[] = [];
+const STARTERS = ["plaid-shirt", "overalls", "boots"];
 
 beforeEach(() => {
   saved = undefined;
   saveStatus = 200;
+  bag = STARTERS;
   put.mockClear();
-  setOn("beta", true);
   // jsdom can't draw: the pictures are blank, and what's drawn is counted.
   const blank = (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) });
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ clearRect: put, drawImage: vi.fn(), getImageData: blank, putImageData: vi.fn() } as unknown as never);
@@ -38,12 +41,14 @@ beforeEach(() => {
     vi.fn(async (url: string, init?: RequestInit) => {
       if (url === "/api/v1/me") return Response.json({ signedIn: true });
       if (url === "/api/v1/me/character/avatar") {
+        if (saveStatus === 409) return Response.json({ error: { code: "not_owned", message: "You don't have that to wear." } }, { status: 409 });
         if (saveStatus !== 200) return new Response("", { status: saveStatus });
         saved = JSON.parse(String(init!.body));
         return Response.json({ avatar: saved });
       }
       if (url === "/api/v1/me/character") return Response.json({ character: { userName: "SunnyPeach42", iconId: "fox", ...(saved && { avatar: saved }) } });
       if (url === "/api/v1/me/farm") return Response.json({ farm: { name: "Bramble Farm", iconId: "cottage" } });
+      if (url === "/api/v1/me/inventory") return Response.json({ items: bag.map((itemId) => ({ itemId, quantity: 1 })) });
       if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
       throw new Error(`unexpected ${url}`);
     }),
@@ -53,7 +58,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   setMyTools(null);
-  setOn("beta", false);
 });
 
 async function openProfile() {
@@ -65,44 +69,36 @@ async function openAvatar() {
   await openProfile();
   await userEvent.click(screen.getByRole("tab", { name: "Avatar" }));
 }
+async function openWardrobe(...more: string[]) {
+  bag = [...STARTERS, ...more];
+  await openProfile();
+  await userEvent.click(screen.getByRole("tab", { name: "Wardrobe" }));
+}
 const farmer = () => screen.getByRole("img", { name: /^Your farmer/ });
 const row = (name: string) => screen.getByRole("group", { name });
 const swatch = (part: string, name: string) => within(row(part)).getByRole("button", { name });
-const section = (name: string) => userEvent.click(within(row("Wardrobe")).getByRole("button", { name }));
+const section = (name: string) => userEvent.click(within(screen.getByRole("group", { name: /^(Avatar|Wardrobe)$/ })).getByRole("button", { name }));
 const save = () => screen.getByRole("button", { name: "Save" });
 
-describe("AVATAR-1, AVATAR-8: the tabs", () => {
-  it("Profile opens on Profile, as it was, with Avatar beside it", async () => {
+describe("AVATAR-1, AVATAR-29: the tabs", () => {
+  it("Profile opens on Profile, with your portrait, and Avatar and Wardrobe beside it, whatever Beta features says", async () => {
     await openProfile();
     const tabs = within(screen.getByRole("tablist", { name: "Profile" })).getAllByRole("tab");
-    expect(tabs.map((t) => [t.textContent, t.getAttribute("aria-selected")])).toEqual([["Profile", "true"], ["Avatar", "false"]]);
-    expect(screen.getByTestId("character-card")).toBeVisible();
-    expect(screen.getByTestId("character-card").querySelector("img")).toHaveAttribute("src", "/icons/character-fox.png");
+    expect(tabs.map((t) => [t.textContent, t.getAttribute("aria-selected")])).toEqual([["Profile", "true"], ["Avatar", "false"], ["Wardrobe", "false"]]);
+    expect(within(screen.getByTestId("character-card")).getByTestId("avatar-head")).toBeVisible();
     expect(screen.queryByRole("img", { name: /^Your farmer/ })).not.toBeInTheDocument();
+    expect(JSON.stringify(pageFor("place:profile", false))).toMatch(/Avatar.*Wardrobe/);
+    expect(search("avatar", false).map((p) => p.id)).toContain("place:profile");
   });
 });
 
-describe("AVATAR-1, MISC-18, LIB-12: in beta", () => {
-  it("with Beta features off, Profile has no tabs and nothing mentions the avatar", async () => {
-    setOn("beta", false);
-    await openProfile();
-    expect(screen.getByTestId("character-card")).toBeVisible();
-    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
-    expect(screen.queryByRole("switch", { name: "Show armor" })).not.toBeInTheDocument();
-    const words = (beta: boolean) => JSON.stringify(pageFor("place:profile", beta));
-    expect(words(false)).not.toMatch(/avatar|your own farmer/i);
-    expect(words(true)).toMatch(/Your own farmer/);
-    expect(search("avatar", false).map((p) => p.id)).not.toContain("place:profile");
-  });
-});
-
-describe("AVATAR-2, AVATAR-3, AVATAR-4, AVATAR-6, AVATAR-21: the Avatar tab", () => {
-  it("shows the farmer in the default outfit, a wardrobe in sections, and Save", async () => {
+describe("AVATAR-2, AVATAR-3, AVATAR-4, AVATAR-6: the Avatar tab", () => {
+  it("shows the farmer as everyone starts, their body in sections, and Save", async () => {
     await openAvatar();
-    expect(farmer()).toHaveAccessibleName("Your farmer: Tousled hair, Plaid shirt, Overalls, Boots");
+    expect(farmer()).toHaveAccessibleName("Your farmer: Tousled hair, Plaid Shirt, Overalls, Boots");
     await waitFor(() => expect(put).toHaveBeenCalled());
-    const sections = within(row("Wardrobe")).getAllByRole("button");
-    expect(sections.map((b) => [b.textContent, b.getAttribute("aria-pressed")])).toEqual([["Body", "true"], ["Hair", "false"], ["Headwear", "false"], ["Shirts", "false"], ["Pants", "false"], ["Shoes", "false"], ["Extras", "false"]]);
+    const sections = within(row("Avatar")).getAllByRole("button");
+    expect(sections.map((b) => [b.textContent, b.getAttribute("aria-pressed")])).toEqual([["Body", "true"], ["Hair", "false"], ["Beard", "false"]]);
     for (const b of sections) expect(b.className).toContain("min-h-11 min-w-11");
     expect(save()).toBeDisabled();
   });
@@ -110,15 +106,11 @@ describe("AVATAR-2, AVATAR-3, AVATAR-4, AVATAR-6, AVATAR-21: the Avatar tab", ()
   it.each([
     ["Body", [["Skin", "skin"], ["Eyes", "eyes"]]],
     ["Hair", [["Haircut", "haircut"], ["Hair color", "hair"]]],
-    ["Headwear", [["Headwear", "headwear"]]],
-    ["Shirts", [["Shirt", "top"], ["Shirt color", "topColor"]]],
-    ["Pants", [["Pants", "bottoms"], ["Pants color", "bottomsColor"]]],
-    ["Shoes", [["Shoes", "shoes"], ["Shoe color", "shoesColor"]]],
-    ["Extras", [["Beard", "beard"], ["Glasses", "glasses"], ["Scarf", "scarf"]]],
+    ["Beard", [["Beard", "beard"]]],
   ] as const)("%s has what it should, each named, with one chosen and ticked", async (name, rows) => {
     await openAvatar();
     await section(name);
-    expect(screen.getAllByRole("group").map((g) => g.getAttribute("aria-label"))).toEqual(["Wardrobe", ...rows.map(([title]) => title)]);
+    expect(screen.getAllByRole("group").map((g) => g.getAttribute("aria-label"))).toEqual(["Avatar", ...rows.map(([title]) => title)]);
     for (const [title, field] of rows) {
       const things = field in WARDROBE ? WARDROBE[field as Slot] : AVATAR_COLORS[field as keyof typeof AVATAR_COLORS];
       const buttons = within(row(title)).getAllByRole("button");
@@ -130,31 +122,89 @@ describe("AVATAR-2, AVATAR-3, AVATAR-4, AVATAR-6, AVATAR-21: the Avatar tab", ()
     }
   });
 
-  it("every thing to wear has a picture of it on its button, and None says None", async () => {
+  it("a beard's color comes with it", async () => {
     await openAvatar();
-    await section("Headwear");
-    const pictures = within(row("Headwear")).getAllByRole("button").map((b) => b.querySelector("img")?.getAttribute("src") ?? b.textContent);
-    expect(pictures.slice(0, 2)).toEqual(["None✓", "/avatar/headwear/straw-hat-icon.webp"]);
-    for (const [slot, things] of Object.entries(WARDROBE)) for (const { id } of things) if (id !== "none") expect(existsSync(join(__dirname, "../public", wearIcon(slot, id)))).toBe(true);
-  });
-
-  it("a beard's and a scarf's colors come with them", async () => {
-    await openAvatar();
-    await section("Extras");
+    await section("Beard");
     expect(screen.queryByRole("group", { name: "Beard color" })).not.toBeInTheDocument();
     await userEvent.click(swatch("Beard", "Full"));
     await userEvent.click(swatch("Beard color", "White"));
-    await userEvent.click(swatch("Scarf", "Scarf"));
-    await userEvent.click(swatch("Scarf color", "Teal"));
-    expect(farmer()).toHaveAccessibleName("Your farmer: Tousled hair, Full beard, Scarf, Plaid shirt, Overalls, Boots");
+    expect(farmer()).toHaveAccessibleName("Your farmer: Tousled hair, Full beard, Plaid Shirt, Overalls, Boots");
     await userEvent.click(save());
-    expect(saved).toEqual({ ...DEFAULT_AVATAR, beard: "full", beardColor: "white", scarf: "scarf", scarfColor: "teal" });
+    expect(saved).toEqual({ ...DEFAULT_AVATAR, beard: "full", beardColor: "white" });
   });
 
   it("AVATAR-12: the farmer stays in view while the swatches scroll", async () => {
     await openAvatar();
-    expect(screen.getByTestId("avatar-card")).toContainElement(farmer());
-    expect(screen.getByTestId("avatar-card").className).toContain("sticky");
+    expect(farmer().closest("[data-testid=avatar-card]")!.className).toContain("sticky");
+  });
+});
+
+describe("AVATAR-21: the Wardrobe tab", () => {
+  it("has only what you own, each with its picture, no colors, and None where it can come off", async () => {
+    await openWardrobe("wizard-hat", "raincoat");
+    const shown = async (name: string, title: string) => {
+      await section(name);
+      return within(row(title)).getAllByRole("button").map((b) => b.querySelector("img")?.getAttribute("src") ?? b.getAttribute("aria-label"));
+    };
+    expect(within(row("Wardrobe")).getAllByRole("button").map((b) => b.textContent)).toEqual(["Headwear", "Shirts", "Pants", "Shoes", "Extras"]);
+    expect(await shown("Headwear", "Headwear")).toEqual(["None", "/avatar/headwear/wizard-hat-icon.webp"]);
+    expect(await shown("Shirts", "Shirt")).toEqual(["/avatar/top/plaid-shirt-icon.webp", "/avatar/top/raincoat-icon.webp"]);
+    expect(screen.queryByRole("group", { name: /color/ })).not.toBeInTheDocument();
+    expect(await shown("Pants", "Pants")).toEqual(["/avatar/bottoms/overalls-icon.webp"]);
+    expect(await shown("Shoes", "Shoes")).toEqual(["/avatar/shoes/boots-icon.webp"]);
+    expect(await shown("Extras", "Scarf")).toEqual(["None"]);
+    expect(row("Scarf")).toHaveTextContent("You don't have any yet");
+    for (const [slot, things] of Object.entries(WARDROBE)) for (const { id } of things) if (id !== "none") expect(existsSync(join(__dirname, "../public", wearIcon(slot, id)))).toBe(true);
+  });
+
+  it("a tap tries it on, in its own color, and Save keeps it", async () => {
+    await openWardrobe("raincoat");
+    await section("Shirts");
+    await userEvent.click(swatch("Shirt", "Raincoat"));
+    expect(farmer()).toHaveAccessibleName(/Raincoat/);
+    await userEvent.click(save());
+    expect(saved).toEqual({ ...DEFAULT_AVATAR, top: "raincoat", topColor: "yellow" });
+  });
+
+  it("saving one tab leaves the other's changes alone", async () => {
+    await openWardrobe("raincoat");
+    await section("Shirts");
+    await userEvent.click(swatch("Shirt", "Raincoat"));
+    await userEvent.click(screen.getByRole("tab", { name: "Avatar" }));
+    await userEvent.click(swatch("Skin", "Deep"));
+    await userEvent.click(save());
+    expect(saved).toEqual({ ...DEFAULT_AVATAR, skin: "deep" });
+    await userEvent.click(screen.getByRole("tab", { name: "Wardrobe" }));
+    await userEvent.click(save());
+    await waitFor(() => expect(saved).toEqual({ ...DEFAULT_AVATAR, skin: "deep", top: "raincoat", topColor: "yellow" }));
+  });
+
+  it("something that's gone since shows the server's words, and comes off again", async () => {
+    await openWardrobe("raincoat");
+    saveStatus = 409;
+    await section("Shirts");
+    await userEvent.click(swatch("Shirt", "Raincoat"));
+    await userEvent.click(save());
+    expect(await screen.findByRole("alert")).toHaveTextContent("You don't have that to wear.");
+    expect(farmer()).toHaveAccessibleName(/Plaid Shirt/);
+  });
+});
+
+describe("AVATAR-29: portraits", () => {
+  it("are cut from just over the hair or hat to the shoulders", () => {
+    const from = (top: number) => headView({ still: filled(FRAME, [1, 1, 1, 255], [0, top, FRAME.width, FRAME.height]) });
+    const [bare, hat, tall] = [from(280), from(180), from(20)];
+    expect(bare).toEqual({ x: expect.any(Number), y: 256, width: 509 });
+    expect([hat.width > bare.width, hat.y + hat.width, bare.y + bare.width]).toEqual([true, 765, 765]);
+    expect([tall.width <= FRAME.width, tall.x >= 0, tall.x + tall.width <= FRAME.width]).toEqual([true, true, true]);
+  });
+
+  it("are drawn once for each look, one after another", async () => {
+    const look = { ...DEFAULT_AVATAR, hair: "lilac" };
+    const [one, two] = await Promise.all([portrait(look, null), portrait(look, null)]);
+    expect(one).toBe(two);
+    expect(portraitNow(look, null)).toBe(one);
+    expect(portraitNow({ ...look, hair: "blue" }, null)).toBeNull();
   });
 });
 
@@ -189,15 +239,15 @@ describe("AVATAR-5, AVATAR-7, AVATAR-11: choosing and saving", () => {
 
   it("the other tab keeps what's tapped; leaving Profile drops it", async () => {
     await openAvatar();
-    await section("Shirts");
-    await userEvent.click(swatch("Shirt", "Raincoat"));
+    await section("Hair");
+    await userEvent.click(swatch("Haircut", "Bob"));
     await userEvent.click(screen.getByRole("tab", { name: "Profile" }));
     await userEvent.click(screen.getByRole("tab", { name: "Avatar" }));
-    expect(farmer()).toHaveAccessibleName(/Raincoat/);
+    expect(farmer()).toHaveAccessibleName(/Bob hair/);
     await openPlace("Todos");
     await openPlace("Profile");
     await userEvent.click(screen.getByRole("tab", { name: "Avatar" }));
-    expect(farmer()).toHaveAccessibleName(/Plaid shirt/);
+    expect(farmer()).toHaveAccessibleName(/Tousled hair/);
   });
 
   it("a save that fails shows the offline screen", async () => {
@@ -231,7 +281,7 @@ describe("AVATAR-9: one picture, colored on the phone", () => {
         for (const sheet of sheetsOf({ ...DEFAULT_AVATAR, [slot]: id }).keys()) expect(existsSync(join(__dirname, "../public", avatarSheet(sheet))), sheet).toBe(true);
       }
     }
-    expect(PRELOAD_IMAGES.filter((src) => src.startsWith("/avatar"))).toEqual([]);
+    expect(PRELOAD_IMAGES.filter((src) => src.startsWith("/avatar") && !src.startsWith("/avatar/stages/"))).toEqual([]);
   });
 });
 
@@ -306,7 +356,7 @@ describe("AVATAR-9, AVATAR-19, AVATAR-21: dressing the farmer once", () => {
   });
 
   it("a scarf, a beard and glasses go on in that order, and a hat over them all", () => {
-    const { still } = wear({ scarf: "scarf", beard: "full", glasses: "round-glasses" });
+    const { still } = wear({ scarf: "purple-scarf", beard: "full", glasses: "round-glasses" });
     expect(at(still, ...middle("glasses/round-glasses", "front"))).toEqual(PAINT.glasses);
     expect(at(still, ...middle("beard/full", "beard"))).toEqual(PAINT.beard);
     const scarf = FITS["scarf/scarf"]!.pieces.front!;
@@ -348,8 +398,7 @@ describe("AVATAR-20: armor", () => {
   });
 
   it("is the one in use, and Show armor only hides it", async () => {
-    setMyTools([{ id: null, itemId: "gold-armor", inUse: true, usesLeft: 5, uses: 5 }] as never);
-    await openAvatar();
+    await openWardrobe("gold-armor");
     await section("Shirts");
     const show = screen.getByRole("switch", { name: "Show armor" });
     expect(show).toHaveAttribute("aria-checked", "true");
@@ -362,9 +411,9 @@ describe("AVATAR-20: armor", () => {
   });
 
   it("with none in use it says so, and the farmer wears their clothes", async () => {
-    await openAvatar();
+    await openWardrobe();
     await section("Shirts");
     expect(screen.getByRole("switch", { name: "Show armor" })).toHaveAccessibleDescription("You're not using any armor.");
-    expect(farmer()).toHaveAccessibleName("Your farmer: Tousled hair, Plaid shirt, Overalls, Boots");
+    expect(farmer()).toHaveAccessibleName("Your farmer: Tousled hair, Plaid Shirt, Overalls, Boots");
   });
 });

@@ -1,11 +1,15 @@
 import { useEffect } from "react";
+import type { Looks } from "@shared/types";
 import { createPortal } from "react-dom";
+import AvatarHead from "./AvatarHead";
 
 // All app toasts share this presentation and queue through App. One shows at a time for two seconds;
 // VoiceOver reads each toast once without moving page content.
 export interface Toast {
   /** A picture for the toast (an item icon), if any. */
   icon?: string;
+  /** Or somebody's: a level gained. */
+  who?: Looks;
   text: string;
   /** Optional quantity, quality, or other short supporting detail. */
   detail?: string;
@@ -40,6 +44,7 @@ export default function Toasts({ toast, onDone }: { toast: (Toast & { id: number
           data-testid="toast"
           className="toast-in flex min-w-56 items-center gap-3 rounded-2xl bg-card px-4 py-3 text-bark shadow-xl ring-1 ring-bark/10"
         >
+          {toast.who && <AvatarHead {...toast.who} className="h-8 w-8 rounded-lg" />}
           {toast.icon && <img src={toast.icon} alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded-lg bg-peach-100" />}
           <span className={toast.finds ? "sr-only" : "min-w-0 flex-1 font-semibold"}>
             {toast.text}

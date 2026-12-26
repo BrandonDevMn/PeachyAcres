@@ -81,10 +81,14 @@ const CLOTH: readonly AvatarColor[] = [
 export const AVATAR_COLORS = { skin: SKIN, hair: HAIR, eyes: EYES, beardColor: HAIR, scarfColor: CLOTH, topColor: CLOTH, bottomsColor: CLOTH, shoesColor: CLOTH } as const;
 export type ColorOf = keyof typeof AVATAR_COLORS;
 
-/** Something to wear. Its pictures are `<slot>/<id>` (scripts/make-avatar.py, scripts/make-headwear.py). */
+/** Something to wear, or a haircut or beard. Its pictures are `<slot>/<id>` (scripts/make-avatar.py, scripts/make-headwear.py). */
 export interface Wearable {
   id: string;
   name: string;
+  /** AVATAR-26: its one color, from CLOTH; none for what isn't recolored (headwear, glasses) or has its own (hair, beards). */
+  color?: string;
+  /** Whose pictures it uses, when not its own: the scarves are one drawing. */
+  art?: string;
   /** AVATAR-19: a hat sits on the hair, `over` lies on it and hides nothing, and a mask replaces the whole head. */
   kind?: "hat" | "over" | "mask";
   /** Overalls: over the shirt. */
@@ -96,7 +100,10 @@ export interface Wearable {
   tall?: true;
 }
 
-/** AVATAR-21: everything there is to wear, free for everyone. An id is saved with a player, so never remove or rename one. */
+/**
+ * AVATAR-21, AVATAR-26: haircuts and beards, free for everyone, and every piece of clothing, each an item with the same id (shared/items.ts).
+ * An id is saved with a player, so never remove or rename one.
+ */
 export const WARDROBE = {
   haircut: [
     { id: "tousled", name: "Tousled" },
@@ -121,71 +128,81 @@ export const WARDROBE = {
   ],
   headwear: [
     { id: "none", name: "None" },
-    { id: "straw-hat", name: "Straw hat", kind: "hat" },
-    { id: "rain-hat", name: "Rain hat", kind: "hat" },
-    { id: "flower-hat", name: "Flower hat", kind: "hat" },
-    { id: "sun-hat", name: "Sun hat", kind: "hat" },
-    { id: "wizard-hat", name: "Wizard hat", kind: "hat" },
-    { id: "aviator-cap", name: "Aviator cap", kind: "hat" },
-    { id: "captains-cap", name: "Captain's cap", kind: "hat" },
+    { id: "straw-hat", name: "Straw Hat", kind: "hat" },
+    { id: "rain-hat", name: "Rain Hat", kind: "hat" },
+    { id: "wizard-hat", name: "Wizard Hat", kind: "hat" },
+    { id: "aviator-cap", name: "Aviator Cap", kind: "hat" },
+    { id: "captains-cap", name: "Captain's Cap", kind: "hat" },
     { id: "goggles", name: "Goggles", kind: "over" },
     { id: "jack-o-lantern", name: "Jack-o'-lantern", kind: "mask" },
   ],
   glasses: [
     { id: "none", name: "None" },
-    { id: "round-glasses", name: "Round" },
+    { id: "round-glasses", name: "Round Glasses" },
   ],
   scarf: [
     { id: "none", name: "None" },
-    { id: "scarf", name: "Scarf" },
+    { id: "purple-scarf", name: "Purple Scarf", color: "purple", art: "scarf" },
+    { id: "rose-scarf", name: "Rose Scarf", color: "rose", art: "scarf" },
   ],
   top: [
-    { id: "plaid-shirt", name: "Plaid shirt" },
-    { id: "plain-shirt", name: "Plain shirt" },
-    { id: "raincoat", name: "Raincoat" },
-    { id: "tweed-waistcoat", name: "Tweed waistcoat" },
-    { id: "garden-apron", name: "Garden apron" },
-    { id: "work-vest", name: "Work vest" },
-    { id: "explorers-vest", name: "Explorer's vest" },
-    { id: "wizards-coat", name: "Wizard's coat" },
-    { id: "farm-vest", name: "Farm vest" },
-    { id: "dealers-waistcoat", name: "Dealer's waistcoat" },
-    { id: "embroidered-vest", name: "Embroidered vest" },
-    { id: "cardigan", name: "Cardigan" },
-    { id: "captains-waistcoat", name: "Captain's waistcoat" },
+    { id: "plaid-shirt", name: "Plaid Shirt", color: "peach" },
+    { id: "plain-shirt", name: "Plain Shirt", color: "white" },
+    { id: "raincoat", name: "Raincoat", color: "yellow" },
+    { id: "tweed-waistcoat", name: "Tweed Waistcoat", color: "chestnut" },
+    { id: "garden-apron", name: "Garden Apron", color: "green" },
+    { id: "work-vest", name: "Work Vest", color: "leather" },
+    { id: "explorers-vest", name: "Explorer's Vest", color: "leather" },
+    { id: "wizards-coat", name: "Wizard's Coat", color: "teal" },
+    { id: "farm-vest", name: "Farm Vest", color: "leather" },
+    { id: "dealers-waistcoat", name: "Dealer's Waistcoat", color: "pine" },
+    { id: "embroidered-vest", name: "Embroidered Vest", color: "olive" },
+    { id: "cardigan", name: "Cardigan", color: "teal" },
+    { id: "captains-waistcoat", name: "Captain's Waistcoat", color: "navy" },
   ],
   bottoms: [
-    { id: "overalls", name: "Overalls", bib: true },
-    { id: "jeans", name: "Jeans" },
-    { id: "trousers", name: "Trousers" },
-    { id: "tweed-trousers", name: "Tweed trousers" },
-    { id: "patched-trousers", name: "Patched trousers" },
-    { id: "cargo-trousers", name: "Cargo trousers" },
-    { id: "wizards-trousers", name: "Wizard's trousers" },
-    { id: "riding-trousers", name: "Riding trousers" },
-    { id: "slim-trousers", name: "Slim trousers", long: true },
-    { id: "smart-trousers", name: "Smart trousers", long: true },
-    { id: "garden-skirt", name: "Garden skirt", skirt: true },
-    { id: "pleated-skirt", name: "Pleated skirt", skirt: true },
-    { id: "long-skirt", name: "Long skirt", long: true, skirt: true },
+    { id: "overalls", name: "Overalls", color: "denim", bib: true },
+    { id: "jeans", name: "Jeans", color: "denim" },
+    { id: "trousers", name: "Trousers", color: "navy" },
+    { id: "tweed-trousers", name: "Tweed Trousers", color: "tan" },
+    { id: "patched-trousers", name: "Patched Trousers", color: "gray" },
+    { id: "cargo-trousers", name: "Cargo Trousers", color: "olive" },
+    { id: "wizards-trousers", name: "Wizard's Trousers", color: "chestnut" },
+    { id: "riding-trousers", name: "Riding Trousers", color: "cream" },
+    { id: "slim-trousers", name: "Slim Trousers", color: "black", long: true },
+    { id: "smart-trousers", name: "Smart Trousers", color: "cream", long: true },
+    { id: "garden-skirt", name: "Garden Skirt", color: "tan", skirt: true },
+    { id: "pleated-skirt", name: "Pleated Skirt", color: "burgundy", skirt: true },
+    { id: "long-skirt", name: "Long Skirt", color: "mustard", long: true, skirt: true },
   ],
   shoes: [
-    { id: "boots", name: "Boots" },
-    { id: "sneakers", name: "Sneakers" },
-    { id: "rubber-boots", name: "Rubber boots", tall: true },
-    { id: "lace-ups", name: "Lace-ups" },
-    { id: "clogs", name: "Clogs" },
-    { id: "work-boots", name: "Work boots" },
-    { id: "buckled-boots", name: "Buckled boots" },
-    { id: "curly-shoes", name: "Curly shoes" },
-    { id: "riding-boots", name: "Riding boots", tall: true },
-    { id: "heels", name: "Heels" },
-    { id: "buckled-shoes", name: "Buckled shoes" },
-    { id: "ankle-boots", name: "Ankle boots" },
-    { id: "polished-shoes", name: "Polished shoes" },
+    { id: "boots", name: "Boots", color: "saddle" },
+    { id: "sneakers", name: "Sneakers", color: "red" },
+    { id: "rubber-boots", name: "Rubber Boots", color: "pine", tall: true },
+    { id: "lace-ups", name: "Lace-ups", color: "dark-brown" },
+    { id: "clogs", name: "Clogs", color: "leather" },
+    { id: "work-boots", name: "Work Boots", color: "dark-brown" },
+    { id: "buckled-boots", name: "Buckled Boots", color: "dark-brown" },
+    { id: "curly-shoes", name: "Curly Shoes", color: "leather" },
+    { id: "riding-boots", name: "Riding Boots", color: "dark-brown", tall: true },
+    { id: "heels", name: "Heels", color: "black" },
+    { id: "buckled-shoes", name: "Buckled Shoes", color: "leather" },
+    { id: "ankle-boots", name: "Ankle Boots", color: "dark-brown" },
+    { id: "polished-shoes", name: "Polished Shoes", color: "black" },
   ],
 } as const satisfies Record<string, readonly Wearable[]>;
 export type Slot = keyof typeof WARDROBE;
+
+/** The slots that hold items (AVATAR-26). The others are the body's. */
+export const CLOTHES_SLOTS = ["headwear", "top", "bottoms", "shoes", "glasses", "scarf"] as const satisfies readonly Slot[];
+export type ClothesSlot = (typeof CLOTHES_SLOTS)[number];
+export type ClothesId = Exclude<(typeof WARDROBE)[ClothesSlot][number]["id"], "none">;
+export interface Clothes extends Wearable {
+  id: ClothesId;
+  slot: ClothesSlot;
+}
+export const CLOTHES: readonly Clothes[] = CLOTHES_SLOTS.flatMap((slot) => (WARDROBE[slot] as readonly Wearable[]).filter((w) => w.id !== "none").map((w) => ({ ...w, slot }) as Clothes));
+export const clothesOf = (id: string): Clothes | null => CLOTHES.find((w) => w.id === id) ?? null;
 
 /** The whole outfit, saved as one thing (AVATAR-7): an id for every color and every slot. A new one is a new field with a default. */
 export type Avatar = Record<ColorOf, string> &
@@ -194,7 +211,7 @@ export type Avatar = Record<ColorOf, string> &
     showArmor: boolean;
   };
 
-/** AVATAR-6: a farmer who has never saved one. */
+/** AVATAR-6, AVATAR-27: a farmer who has never saved one, in the clothes everyone starts with. */
 export const DEFAULT_AVATAR: Avatar = {
   skin: "tan",
   hair: "brown",
@@ -215,10 +232,16 @@ export const DEFAULT_AVATAR: Avatar = {
   showArmor: true,
 };
 
+/** AVATAR-27. */
+export const STARTER_CLOTHES = ["plaid-shirt", "overalls", "boots"] as const satisfies readonly ClothesId[];
+
 const listOf = (field: string): readonly { id: string }[] | null =>
   field in AVATAR_COLORS ? AVATAR_COLORS[field as ColorOf] : field in WARDROBE ? WARDROBE[field as Slot] : null;
 const fits = (field: string, value: unknown): boolean => (field === "showArmor" ? typeof value === "boolean" : !!listOf(field)?.some((x) => x.id === value));
 const FIELDS = Object.keys(DEFAULT_AVATAR) as (keyof Avatar)[];
+
+/** AVATAR-2: what the Avatar tab changes, and setup starts with. */
+export const BODY_FIELDS = ["skin", "eyes", "haircut", "hair", "beard", "beardColor"] as const satisfies readonly (keyof Avatar)[];
 
 /** What's worn in a slot. */
 export const worn = (slot: Slot, id: string): Wearable => (WARDROBE[slot] as readonly Wearable[]).find((w) => w.id === id) ?? WARDROBE[slot][0];
@@ -226,8 +249,14 @@ export const colorOf = (field: ColorOf, id: string): AvatarColor => AVATAR_COLOR
 
 /** What's saved, whatever its age: anything missing or no longer on its list is the default's. */
 export function wholeAvatar(saved: { [K in keyof Avatar]?: unknown }, otherwise: Avatar = DEFAULT_AVATAR): Avatar {
-  return Object.fromEntries(FIELDS.map((field) => [field, fits(field, saved[field]) ? saved[field] : otherwise[field]])) as Avatar;
+  const look = Object.fromEntries(FIELDS.map((field) => [field, fits(field, saved[field]) ? saved[field] : otherwise[field]])) as Avatar;
+  // AVATAR-26: clothes come in their own color. The fields stay for pages from when it could be chosen.
+  for (const slot of ["top", "bottoms", "shoes", "scarf"] as const) look[`${slot}Color`] = worn(slot, look[slot]).color ?? DEFAULT_AVATAR[`${slot}Color`];
+  return look;
 }
+
+/** AVATAR-26: the items an outfit wears. */
+export const clothesIn = (avatar: Avatar): ClothesId[] => CLOTHES_SLOTS.map((slot) => avatar[slot]).filter((id): id is ClothesId => id !== "none");
 
 /** AVATAR-7: what may be saved: skin, hair and eyes, and the rest when it's sent (older pages don't know all of it). */
 export function isAvatar(value: unknown): value is Partial<Avatar> {

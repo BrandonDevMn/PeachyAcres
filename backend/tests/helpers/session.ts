@@ -48,3 +48,6 @@ export async function putInBattle(farmId: string, enemy: "rattlebones" | "pond-s
   ).bind(id, farmId, enemy, enemyHp, enemyHp, NOW, NOW).run();
   return { id, enemy, placeId: "blossomwood-grove", enemyHp, enemyHpMax: enemyHp, turn: 0, status: "active" };
 }
+
+/** The game as it is, with the starter clothes in every Bag (tests/apply-migrations.ts takes them out). */
+export const wearClothes = () => env.DB.exec("drop trigger if exists no_starter_clothes");

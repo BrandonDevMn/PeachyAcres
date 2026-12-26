@@ -1,12 +1,12 @@
+import { STARTER_CLOTHES } from "../shared/avatar";
 import { ITEMS, MEDAL_COLORS, type BagItemId, type InventoryItem, type ItemId, medalOf } from "../shared/items";
 
 // Inventory rules, docs/design/items.md. Pure functions, no I/O.
 
 /**
- * What a new character's farm starts with (rule 1): nothing (ITEM-3). Every tool is a free
- * starter from its shop. (It was 10 Peachies, a Fishing pole and, from docs/design/gathering.md, a Pickaxe.)
+ * ITEM-3: what a new character's farm starts with: only clothes (AVATAR-27). Every tool is a free starter from its shop.
  */
-export const STARTING_ITEMS: readonly InventoryItem[] = [];
+export const STARTING_ITEMS: readonly InventoryItem[] = STARTER_CLOTHES.map((itemId) => ({ itemId, quantity: 1 }));
 
 const ORDER: readonly string[] = ITEMS.map((item) => item.id);
 

@@ -11,6 +11,9 @@ import type { AdminLogResponse, AdminPlayer, AdminPlayerDetails, AdminPlayerResp
 import { dateOf } from "../game/calendar";
 import { fieldView, type SlotRow } from "../game/farming";
 import { SKILL_IDS, levelProgress, levelSum, skillView } from "../game/skills";
+import { clothesIn } from "../shared/avatar";
+import { itemName } from "../shared/items";
+import { LOOKS, type LooksRow, looksOf } from "./avatars";
 import { BARN, COOP, buildingsView } from "./barns";
 import { battleView } from "./battle";
 import { handView } from "./casino";
@@ -40,13 +43,13 @@ export function adminOnly(): MiddlewareHandler<AuthEnv> {
 const PLAYERS = `
   select f.id, f.created_at as joinedAt, ch.user_name as userName, ch.icon_id as iconId,
          fp.name as farmName, fp.icon_id as farmIconId,
-         ch.day_count as dayCount, ch.energy * (case ch.energy_x10 when 1 then 1 else 10 end) as energy, ch.health, ch.plots, ch.barns, ch.coops, ch.level,
+         ch.day_count as dayCount, ch.energy * (case ch.energy_x10 when 1 then 1 else 10 end) as energy, ch.health, ch.plots, ch.barns, ch.coops, ch.level, ${LOOKS},
          nullif(max(coalesce((select max(s.expires_at) - ${SESSION_TTL_MS} from sessions s where s.farm_id = f.id), 0), coalesce(f.last_played_at, 0)), 0) as lastPlayedAt
     from farms f
     left join characters ch on ch.farm_id = f.id
     left join farm_profiles fp on fp.farm_id = f.id`;
 
-interface PlayerRow {
+interface PlayerRow extends LooksRow {
   id: string;
   joinedAt: number;
   userName: string | null;
@@ -67,6 +70,7 @@ const toPlayer = (r: PlayerRow): AdminPlayer => ({
   id: r.id,
   userName: r.userName,
   iconId: r.iconId,
+  ...looksOf(r),
   farmName: r.farmName,
   farmIconId: r.farmIconId,
   joinedAt: r.joinedAt,
@@ -165,7 +169,10 @@ export function adminRoutes(now: () => number) {
     const before = await playerAnswer(c, playerId);
     if (!before) return apiError(c, 404, "not_found", "No such player");
     const had = before.items.find((i) => i.itemId === itemId)?.quantity ?? 0;
-    const actual = change > 0 ? change : -Math.min(had, -change);
+    // AVATAR-28: what they're wearing stays.
+    const worn = (clothesIn(before.player.avatar) as string[]).includes(itemId) ? 1 : 0;
+    const actual = change > 0 ? change : -Math.min(Math.max(0, had - worn), -change);
+    if (change < 0 && worn && actual === 0) return apiError(c, 409, "being_worn", `They're wearing their ${itemName(itemId)}.`);
     const adminId = c.get("farmId");
     const admin = await c.env.DB.prepare("select user_name from characters where farm_id = ?").bind(adminId).first<{ user_name: string }>();
     const statements = [];
@@ -179,9 +186,9 @@ export function adminRoutes(now: () => number) {
     } else {
       // ADMIN-4: the most used tools go first.
       statements.push(
-        c.env.DB.prepare("delete from tools where id in (select id from tools where farm_id = ?1 and item_id = ?2 order by uses_left limit ?3)").bind(playerId, itemId, -change),
-        c.env.DB.prepare("delete from inventory where farm_id = ?1 and item_id = ?2 and quantity <= ?3").bind(playerId, itemId, -change),
-        c.env.DB.prepare("update inventory set quantity = quantity - ?3 where farm_id = ?1 and item_id = ?2 and quantity > ?3").bind(playerId, itemId, -change),
+        c.env.DB.prepare("delete from tools where id in (select id from tools where farm_id = ?1 and item_id = ?2 order by uses_left limit ?3)").bind(playerId, itemId, -actual),
+        c.env.DB.prepare("delete from inventory where farm_id = ?1 and item_id = ?2 and quantity <= ?3").bind(playerId, itemId, -actual),
+        c.env.DB.prepare("update inventory set quantity = quantity - ?3 where farm_id = ?1 and item_id = ?2 and quantity > ?3").bind(playerId, itemId, -actual),
       );
     }
     if (actual !== 0) {

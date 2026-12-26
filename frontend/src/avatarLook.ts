@@ -116,6 +116,9 @@ const BODY = "body/farmer";
 export const FIT = "-fit";
 export const PARTS = "-parts";
 
+/** Whose sheets a thing uses: its own, or the ones it shares. */
+const artOf = (slot: Slot, avatar: Avatar): string => `${slot}/${worn(slot, avatar[slot]).art ?? avatar[slot]}`;
+
 /** The sheets an outfit is made of, by name (`top/raincoat`, and with PARTS or FIT after it), and their sizes. */
 export function sheetsOf(avatar: Avatar): Map<string, { width: number; height: number }> {
   const all = new Map<string, { width: number; height: number }>();
@@ -128,7 +131,7 @@ export function sheetsOf(avatar: Avatar): Map<string, { width: number; height: n
   add(BODY, true);
   for (const slot of ["haircut", "beard", "headwear", "glasses", "scarf", "top", "bottoms", "shoes"] as const) {
     if (avatar[slot] === "none" || (mask && ["haircut", "beard", "glasses"].includes(slot))) continue;
-    add(`${slot}/${avatar[slot]}`, slot in COLORED);
+    add(artOf(slot, avatar), slot in COLORED);
   }
   const { kind } = worn("headwear", avatar.headwear);
   if (kind === "hat" || kind === "mask") all.set(`headwear/${avatar.headwear}${FIT}`, FRAME);
@@ -145,7 +148,7 @@ export function dress(avatar: Avatar, get: (sheet: string) => Picture, armor: Pi
   /** The pieces of what's worn in a slot, or null with nothing. */
   const pieces = (slot: Slot): Record<string, Placed> | null => {
     if (avatar[slot] === "none") return null;
-    const key = `${slot}/${avatar[slot]}`;
+    const key = artOf(slot, avatar);
     const sheet = COLORED[slot] ? colored(key, COLORED[slot]) : get(key);
     return Object.fromEntries(Object.entries((PIECES[key] ?? FITS[key])!.pieces).map(([name, piece]) => [name, cut(sheet, piece)]));
   };

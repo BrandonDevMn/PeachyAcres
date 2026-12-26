@@ -1,3 +1,4 @@
+import { DEFAULT_AVATAR } from "@shared/avatar";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -16,8 +17,8 @@ vi.mock("@simplewebauthn/browser", () => ({
   startRegistration: vi.fn(async () => ({ id: "x" })),
 }));
 
-const WREN: Farmer = { id: "f1", userName: "Wren", iconId: "fox", level: 5, farmName: "farmton", current: true };
-const MOSS: Farmer = { id: "f2", userName: "Moss", iconId: "frog", level: 2, farmName: null, current: false };
+const WREN: Farmer = { id: "f1", userName: "Wren", avatar: DEFAULT_AVATAR, armor: null, iconId: "fox", level: 5, farmName: "farmton", current: true };
+const MOSS: Farmer = { id: "f2", userName: "Moss", avatar: DEFAULT_AVATAR, armor: null, iconId: "frog", level: 2, farmName: null, current: false };
 
 function server({ farmers = [WREN, MOSS], signedIn = true, character = true, answers = {} as Record<string, () => Response> } = {}) {
   let session = signedIn;
@@ -93,7 +94,7 @@ describe("ACCOUNT-20: Switch farmer", () => {
     const [wren, moss, fresh] = await tiles();
     expect(wren).toHaveTextContent("WrenfarmtonPlaying now");
     expect(wren).toHaveAttribute("aria-current", "true");
-    expect(wren!.querySelector("img")).toHaveAttribute("src", "/icons/character-fox.png");
+    expect(within(wren!).getByTestId("avatar-head")).toBeInTheDocument(); // AVATAR-29
     expect(moss).toHaveTextContent("MossFarm not set up yetLevel 2");
     expect(fresh).toHaveTextContent("New farmer");
     await userEvent.click(moss!);

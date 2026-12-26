@@ -1,4 +1,5 @@
 import { giftsOf, takeGift } from "./gifts";
+import { LOOKS, type LooksRow, withLooks } from "./avatars";
 import { toolsAfter } from "./tools";
 import type { Context } from "hono";
 import { Hono } from "hono";
@@ -23,7 +24,7 @@ interface WeekRow {
   settled: number;
 }
 
-interface GiverRow {
+interface GiverRow extends LooksRow {
   farmId: string;
   given: number;
   reachedAt: number;
@@ -35,8 +36,8 @@ interface GiverRow {
 async function giversOf(c: Context<AuthEnv>, weekStart: number): Promise<GiverRow[]> {
   const { results } = await c.env.DB.prepare(
     `select g.farm_id as farmId, sum(g.quantity) as given, max(g.created_at) as reachedAt,
-            c.user_name as userName, c.icon_id as iconId
-       from community_gifts g join characters c on c.farm_id = g.farm_id
+            ch.user_name as userName, ch.icon_id as iconId, ${LOOKS}
+       from community_gifts g join characters ch on ch.farm_id = g.farm_id
       where g.week_start = ? group by g.farm_id`,
   )
     .bind(weekStart)
@@ -106,8 +107,8 @@ async function communityView(c: Context<AuthEnv>, week: WeekRow): Promise<Commun
       tier: week.loop,
       afterMiss: week.after_miss === 1,
     },
-    // Rule 6: only character names, pictures and amounts.
-    leaders: ranked.slice(0, 3).map((g, i) => ({ place: i + 1, userName: g.userName, iconId: g.iconId, given: g.given })),
+    // Rule 6: only character names, avatars and amounts.
+    leaders: ranked.slice(0, 3).map(withLooks).map((g, i) => ({ place: i + 1, userName: g.userName, iconId: g.iconId, avatar: g.avatar, armor: g.armor, given: g.given })),
     you: { place: mine === -1 ? null : mine + 1, given: mine === -1 ? 0 : ranked[mine]!.given },
   };
 }

@@ -1,14 +1,13 @@
 import { type ReactNode, createContext, useContext } from "react";
-import { type PersonIcon, characterIcon, personIcon } from "../icons";
+import type { PersonIcon } from "../icons";
 import { TOWN_BIOS } from "../menus";
-import { AvatarsContext } from "./AvatarScenes";
 import Tabs, { type Tab } from "./Tabs";
 
-// A place in town, docs/ux/town-screens.md TOWNUI-2 and TOWNUI-6 to TOWNUI-8: you and its person
-// face to face, what they say, then the tabs, ending with Talk. Every townsperson's page uses it.
+// A place in town, docs/ux/town-screens.md TOWNUI-2, TOWNUI-7 and TOWNUI-8: you and its person
+// face to face in its picture (AVATAR-24), what they say, then the tabs, ending with Talk. Every townsperson's page uses it.
 
-/** The player, for the face-to-face card. The app provides it; null until it's known. */
-export const VisitorContext = createContext<{ userName: string; iconId: string } | null>(null);
+/** The player, for the card. The app provides it; null until it's known. */
+export const VisitorContext = createContext<{ userName: string } | null>(null);
 
 /** One of the lines at random, never the one showing (unless it's the only one). */
 export function nextLine(lines: readonly string[], showing: string, random: () => number): string {
@@ -16,26 +15,16 @@ export function nextLine(lines: readonly string[], showing: string, random: () =
   return others[Math.floor(random() * others.length)] ?? showing;
 }
 
-const face = "h-24 w-24 rounded-2xl bg-peach-100 -scale-x-100"; // TOWNUI-6: mirrored, to face each other
-
-/** TOWNUI-2: you and the townsperson face to face, and what they say. */
+/** TOWNUI-2: your names, under the two of you in the picture, and what they say. */
 export function PersonCard({ person, name, line, says, testId }: { person: PersonIcon; name: string; line: string; says: string; testId: string }) {
   const visitor = useContext(VisitorContext);
-  // AVATAR-24: in beta the two of them are in the shop's picture, right above, so here are only their names.
-  const standing = useContext(AvatarsContext) && visitor !== null;
   return (
     <div data-testid="person-card" className="flex flex-col gap-3 rounded-2xl bg-card p-3 shadow-sm">
       <div className="grid grid-cols-2 gap-2 text-center">
         <div className="flex min-w-0 flex-col items-center gap-1">
-          {visitor && (
-            <>
-              {!standing && <img src={characterIcon(visitor.iconId)} alt="" width={96} height={96} className={face} />}
-              <p className="w-full truncate font-rounded font-bold">{visitor.userName}</p>
-            </>
-          )}
+          {visitor && <p className="w-full truncate font-rounded font-bold">{visitor.userName}</p>}
         </div>
         <div className="flex min-w-0 flex-col items-center gap-1">
-          {!standing && <img src={personIcon(person)} alt={name} width={96} height={96} className={face} />}
           <p className="font-rounded font-bold">{name}</p>
           <p className="text-sm leading-tight text-bark/80">{line}</p>
         </div>

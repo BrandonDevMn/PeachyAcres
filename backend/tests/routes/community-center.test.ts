@@ -1,3 +1,4 @@
+import { DEFAULT_AVATAR } from "../../src/shared/avatar";
 import { env } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
 import { hashToken } from "../../src/auth/session";
@@ -90,9 +91,9 @@ describe("COMM-3, COMM-4: giving", () => {
     const last = await json(await give(week(0, 140), b.cookie, 12));
     expect(last.week).toMatchObject({ total: 28, goal: 20, reached: true });
     expect(last.leaders).toEqual([
-      { place: 1, userName: b.userName, iconId: "frog", given: 12 },
-      { place: 2, userName: a.userName, iconId: "frog", given: 11 },
-      { place: 3, userName: c.userName, iconId: "frog", given: 5 },
+      { place: 1, userName: b.userName, iconId: "frog", avatar: DEFAULT_AVATAR, armor: null, given: 12 },
+      { place: 2, userName: a.userName, iconId: "frog", avatar: DEFAULT_AVATAR, armor: null, given: 11 },
+      { place: 3, userName: c.userName, iconId: "frog", avatar: DEFAULT_AVATAR, armor: null, given: 5 },
     ]);
     expect(last.you).toEqual({ place: 1, given: 12 });
   });

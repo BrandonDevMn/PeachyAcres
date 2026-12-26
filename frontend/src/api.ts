@@ -320,9 +320,9 @@ async function nameRefusal(res: Response): Promise<string | null> {
   return body.error?.code === "invalid_name" || body.error?.code === "name_taken" ? body.error.message : null;
 }
 
-/** Saves the character, or the server's words if it refuses the name. */
-export async function saveCharacter(userName: string, iconId: string): Promise<{ saved: true } | { refused: string }> {
-  const res = await post("/me/character", { userName, iconId });
+/** Saves the character and its avatar, or the server's words if it refuses the name. */
+export async function saveCharacter(userName: string, avatar: Avatar): Promise<{ saved: true } | { refused: string }> {
+  const res = await post("/me/character", { userName, avatar });
   const refused = await nameRefusal(res);
   if (refused) return { refused };
   if (!res.ok) throw new Error(`Saving the character failed: ${res.status}`);
@@ -823,12 +823,12 @@ export const newFarmer = async () => moveTo(await post("/me/farmers"));
 
 // Profile, docs/design/account.md.
 
-/** Changes your name and/or icon, or the server's words if it refuses the name (docs/design/player.md). */
-export async function updateCharacter(userName: string, iconId: string): Promise<{ saved: Character } | { refused: string }> {
+/** Changes your name, or the server's words if it refuses the name (docs/design/player.md). */
+export async function updateCharacter(userName: string): Promise<{ saved: Character } | { refused: string }> {
   const res = await apiFetch("/me/character", {
     method: "PATCH",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ userName, iconId }),
+    body: JSON.stringify({ userName }),
   });
   const refused = await nameRefusal(res);
   if (refused) return { refused };
@@ -836,11 +836,12 @@ export async function updateCharacter(userName: string, iconId: string): Promise
   return { saved: ((await res.json()) as CharacterResponse).character! };
 }
 
-/** Saves the avatar's colors, docs/ux/avatar.md (AVATAR-7). */
-export async function saveAvatar(avatar: Avatar): Promise<Avatar> {
+/** Saves the avatar, docs/ux/avatar.md (AVATAR-7), or the server's words about clothes that aren't there any more (AVATAR-21). */
+export async function saveAvatar(avatar: Avatar): Promise<{ saved: Avatar } | { refused: string }> {
   const res = await apiFetch("/me/character/avatar", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(avatar) });
+  if (res.status === 409) return { refused: ((await res.json()) as ApiErrorBody).error.message };
   if (!res.ok) throw new Error(`Saving the avatar failed: ${res.status}`);
-  return ((await res.json()) as AvatarResponse).avatar;
+  return { saved: ((await res.json()) as AvatarResponse).avatar };
 }
 
 // Guilds, docs/design/guilds.md. A refusal comes back with the server's code and words.

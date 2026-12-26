@@ -83,6 +83,8 @@ export const characters = sqliteTable(
     avatarSkin: text("avatar_skin"),
     avatarHair: text("avatar_hair"),
     avatarEyes: text("avatar_eyes"),
+    /** AVATAR-27: 1 once they have their starter clothes; new characters start with it. */
+    clothed: integer("clothed").notNull().default(0),
   },
   (t) => [uniqueIndex("characters_user_name_key").on(t.userNameKey)],
 );

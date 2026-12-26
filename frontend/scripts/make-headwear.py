@@ -25,8 +25,6 @@ OUTLINE = np.array([66, 28, 4], float)
 FITS = {
     "headwear/straw-hat": {"scale": 0.66, "turn": -7, "at": (602, 288), "under": [(585, 800), (625, 775), (655, 740), (690, 708), (745, 680), (790, 655), (825, 645), (850, 622), (900, 606), (980, 606), (1000, 618), (1030, 622), (1062, 650), (1100, 650), (1100, 740), (960, 800), (700, 840), (585, 830)]},
     "headwear/rain-hat": {"scale": 0.60, "turn": 2, "at": (588, 300), "under": [(880, 640), (960, 618), (1040, 622), (1100, 650), (1100, 720), (880, 715)]},
-    "headwear/flower-hat": {"scale": 0.60, "turn": 3, "at": (604, 262), "under": [(800, 790), (880, 735), (950, 675), (1030, 640), (1110, 645), (1170, 690), (1170, 820), (960, 830), (800, 815)]},
-    "headwear/sun-hat": {**{"scale": 0.60, "turn": 3, "at": (604, 262), "under": [(800, 790), (880, 735), (950, 675), (1030, 640), (1110, 645), (1170, 690), (1170, 820), (960, 830), (800, 815)]}, "source": "flower-hat", "ribbon": (185, 86, 106)},
     "headwear/wizard-hat": {"scale": 0.70, "turn": -4, "at": (589, 178), "under": [(890, 870), (930, 805), (1000, 755), (1060, 765), (1080, 835), (980, 880), (890, 890)]},
     "headwear/aviator-cap": {"scale": 0.67, "turn": 0, "at": (600, 318), "under": [(800, 655), (880, 640), (990, 640), (990, 910), (850, 910), (800, 800)]},
     "headwear/captains-cap": {"scale": 0.55, "turn": 2, "at": (598, 246)},
@@ -55,13 +53,9 @@ for key, fit in FITS.items():
     folder.mkdir(parents=True, exist_ok=True)
     for old in folder.glob(f"{name}*"):
         old.unlink()
-    rgb = np.array(Image.open(ROOT / "art" / "avatar" / ("headwear" if slot == "headwear" else "extras") / f"{fit.get('source', name)}.png").convert("RGB"))
+    rgb = np.array(Image.open(ROOT / "art" / "avatar" / ("headwear" if slot == "headwear" else "extras") / f"{name}.png").convert("RGB"))
     hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV_FULL).astype(float)
     hue, full, bright = hsv[..., 0] * 360 / 256, hsv[..., 1] / 255, hsv[..., 2] / 255
-    if "ribbon" in fit:  # the same hat with another ribbon
-        band = (hue > 5) & (hue < 38) & (full > 0.2) & (full < 0.6) & (bright > 0.45) & (np.arange(rgb.shape[0])[:, None] > 500) & (np.arange(rgb.shape[0])[:, None] < 720)
-        light = (rgb[band] @ np.array([0.3, 0.59, 0.11])) / np.median(rgb[band] @ np.array([0.3, 0.59, 0.11]))
-        rgb[band] = (np.array(fit["ribbon"])[None] * light[:, None]).clip(0, 255)
     # The scarf is purple, close to the magenta, so for it only the very color of the background goes.
     back = (hue > 294) & (hue < 306) & (full > 0.85) & (bright > 0.85) if slot == "scarf" else (hue > 280) & (hue < 322) & (full > 0.5) & (bright > 0.3)
     thing = cv2.dilate(back.astype(np.uint8), np.ones((3, 3), np.uint8)) == 0

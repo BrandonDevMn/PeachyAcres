@@ -1,8 +1,10 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { CLOTHES, clothesOf } from "@shared/avatar";
+import { itemIcon } from "../src/icons";
 import { ITEMS, itemPicture } from "@shared/items";
 import { getInventory } from "../src/api";
 import App from "../src/App";
@@ -74,7 +76,9 @@ describe("BAG-2: the grid", () => {
     const dir = path.resolve(import.meta.dirname, "../public/icons"); // docs/ux/design-system.md
     // docs/design/community.md: plus one picture per medal colour (every tier shares it) and the letter.
     const extra = ["gold-medal", "silver-medal", "bronze-medal", "letter"].map((id) => `item-${id}.png`);
-    expect(readdirSync(dir).filter((f) => f.startsWith("item-")).sort()).toEqual([...new Set(ITEMS.map(({ id }) => `item-${itemPicture(id)}.png`)), ...extra].sort());
+    // Clothes have their own (AVATAR-28).
+    for (const { id } of CLOTHES) expect(existsSync(path.join(import.meta.dirname, "../public", itemIcon(id))), id).toBe(true);
+    expect(readdirSync(dir).filter((f) => f.startsWith("item-")).sort()).toEqual([...new Set(ITEMS.filter(({ id }) => !clothesOf(id)).map(({ id }) => `item-${itemPicture(id)}.png`)), ...extra].sort());
   });
 });
 

@@ -1,5 +1,5 @@
-import { wholeAvatar } from "@shared/avatar";
-import type { RealMonth } from "@shared/types";
+import { DEFAULT_AVATAR, wholeAvatar } from "@shared/avatar";
+import type { Looks, RealMonth } from "@shared/types";
 import { type ItemId, itemName } from "@shared/items";
 import { ownedTools } from "@shared/tools";
 import { myTools, setMyTools } from "./myTools";
@@ -21,7 +21,7 @@ import LoadingScreen from "./components/LoadingScreen";
 import { APP_ICON, BACK_TO, PAGES, barnMenu, coopMenu, farmMenu, plotMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
 import { calm } from "./motion";
 import { POND } from "@shared/ponds";
-import { type PersonIcon, STAGE_PICTURES, itemIcon, FARM_BANNERS, TOWN_BANNERS, characterIcon, enemyIcon, farmIcon, fieldIcon, menuIcon } from "./icons";
+import { type PersonIcon, itemIcon, FARM_BANNERS, TOWN_BANNERS, enemyIcon, farmIcon, fieldIcon, menuIcon } from "./icons";
 import { forgetKnown, known, remember } from "./known";
 import { cantTell, useBuilt } from "./built";
 import { shareGame } from "./share";
@@ -85,8 +85,9 @@ import { dateFromDayCount, hudDate } from "./calendar";
 import CharacterScreen from "./components/CharacterScreen";
 import FarmScreen from "./components/FarmScreen";
 import UpdaterScreen from "./components/UpdaterScreen";
+import { useWornArmor } from "./avatarArt";
 import AvatarTab from "./components/AvatarTab";
-import { ActionStage, AvatarsContext, ShopScene } from "./components/AvatarScenes";
+import { ActionStage, OutfitContext, ShopScene } from "./components/AvatarScenes";
 import Tabs from "./components/Tabs";
 import BagScreen from "./components/BagScreen";
 import { CharacterCard, FarmCard } from "./components/ProfileCards";
@@ -128,7 +129,7 @@ const TILE_OF: Partial<Record<Page, string>> = { "empty-launcher": "todos", inve
 const banners: Partial<Record<Page, string>> = { ...FARM_BANNERS, ...TOWN_BANNERS, "hay-there": TOWN_BANNERS.lola };
 
 /** The pages with an action stage (AVATAR-23), and whose shop each place is (AVATAR-24). */
-const STAGE_OF: { [P in Page]?: keyof typeof STAGE_PICTURES } = { pond: "fishing", tunnel: "mining", woodland: "foraging" };
+const STAGE_OF: { [P in Page]?: "fishing" | "mining" | "foraging" } = { pond: "fishing", tunnel: "mining", woodland: "foraging" };
 const KEEPER_OF: { [P in Page]?: PersonIcon } = { gill: "gill", rocky: "rocky", petunia: "petunia", marnie: "marnie", community: "bonnie", walter: "walter", brewce: "brewce", daisy: "daisy", lola: "lola", guilds: "buddy", library: "paige" };
 
 export default function App() {
@@ -215,9 +216,9 @@ function Game() {
   const showToast = useCallback((t: Toast) => {
     setToasts((now) => [...now, { ...t, id: ++nextToastId.current }]);
   }, []);
+  /** How the player looks, for the toast of a new level. */
+  const looks = useRef<Looks>({ avatar: DEFAULT_AVATAR, armor: null });
   // docs/design/player.md: re-read the character (level, maximums, progress); a failed read changes nothing.
-  const playerIcon = useRef("farmer");
-  playerIcon.current = player?.iconId ?? "farmer";
   const refreshCharacter = () => {
     void getCharacter()
       .then((c) => c && setPlayer(c))
@@ -241,7 +242,7 @@ function Game() {
     // docs/design/player.md: a character level-up wins over the skill's toast, and the new maximums show.
     const onLevel = (e: Event) => {
       const level = (e as CustomEvent<number>).detail;
-      showToast({ icon: characterIcon(playerIcon.current), text: `You reached level ${level}! +${balance.player.energyPerLevel} energy, +${balance.player.healthPerLevel} health` });
+      showToast({ who: looks.current, text: `You reached level ${level}! +${balance.player.energyPerLevel} energy, +${balance.player.healthPerLevel} health` });
       refreshCharacter();
     };
     window.addEventListener(SKILL_EVENT, onSkill);
@@ -769,10 +770,12 @@ function Game() {
               : PAGES[page];
   // BATTLEUI-1: a boss is fought in the mine.
   const banner = banners[page === "battle" && bossOf(battle?.enemy) ? "tunnel" : page === "sell" ? shop : page];
-  // AVATAR-23, AVATAR-24: in beta, the avatars at work and in the shops, inside the page's picture.
+  // AVATAR-23, AVATAR-24: the avatars at work and in the shops, inside the page's picture.
   const stage = STAGE_OF[page];
   const keeper = KEEPER_OF[page];
   const ownAvatar = wholeAvatar(player?.avatar ?? {});
+  const armor = useWornArmor(bag);
+  looks.current = { avatar: ownAvatar, armor };
   const scene = stage ? <ActionStage skill={stage} avatar={ownAvatar} items={bag} /> : keeper ? <ShopScene person={keeper} avatar={ownAvatar} items={bag} /> : undefined;
   const back = config.parent && BACK_TO[config.parent];
   const before = trail.at(-2);
@@ -804,7 +807,7 @@ function Game() {
   const menu: MenuBar | undefined = inMenu
     ? {
         name: config.name,
-        bannerSrc: page === "solitaire" ? undefined : beta && stage ? STAGE_PICTURES[stage] : (banner ?? (config.iconSrc || APP_ICON)), // SOLI-2, AVATAR-23
+        bannerSrc: page === "solitaire" ? undefined : (banner ?? (config.iconSrc || APP_ICON)), // SOLI-2
         bannerFit: banner ? "cover" : "contain",
         curved: page === "aquarium" || page === "bonfire", // SHELL-21
         solidBar: page === "solitaire" || page === "hay-there",
@@ -815,7 +818,7 @@ function Game() {
         back: page === "library-topic" ? { ariaLabel: wikiBack, onClick: closeWiki } : config.parent && back ? { ariaLabel: back, onClick: () => go(config.parent!) } : undefined,
         library: libraryFor(page, bossHere),
         math: mathHere,
-        inBanner: beta ? scene : undefined,
+        inBanner: scene,
         launcher: sections,
         hereSrc: tileFor(page)?.iconSrc ?? (config.iconSrc || APP_ICON),
         recent: recentPlaces(player.userName),
@@ -894,13 +897,14 @@ function Game() {
     return <LoadingScreen />;
   }
 
-  /** BAG-6 to BAG-7, and with Beta features on the Avatar tab beside it (AVATAR-1). */
+  /** BAG-6 to BAG-7, and the Avatar and Wardrobe tabs beside it (AVATAR-1). */
   function profilePage() {
     const mine = (
       <div className="flex flex-col gap-4">
-        {/* BAG-6, ACCOUNT-6: the character card, with its pencils. */}
+        {/* BAG-6, ACCOUNT-6: the character card, with its pencil. */}
         <CharacterCard
           player={player!}
+          looks={{ avatar: ownAvatar, armor }}
           onSaved={(saved) => {
             renameSavedGame(player!.userName, saved.userName); // SOLI-10
             renamePlaces(player!.userName, saved.userName); // SHELL-18
@@ -960,13 +964,14 @@ function Game() {
         )}
       </div>
     );
-    if (!beta) return mine;
+    const looksTab = (clothes: boolean) => <AvatarTab clothes={clothes} avatar={ownAvatar} items={bag} onSaved={(avatar) => setPlayer((now) => now && { ...now, avatar })} onOffline={goOffline} />;
     return (
       <Tabs
         label="Profile"
         tabs={[
           { name: "Profile", content: mine },
-          { name: "Avatar", content: <AvatarTab avatar={ownAvatar} items={bag} onSaved={(avatar) => setPlayer((now) => now && { ...now, avatar })} onOffline={goOffline} /> },
+          { name: "Avatar", content: looksTab(false) },
+          { name: "Wardrobe", content: looksTab(true) },
         ]}
       />
     );
@@ -975,7 +980,7 @@ function Game() {
   return (
     <LibraryContext.Provider value={alone ? openWikiAlone : openWiki}>
     <VisitorContext.Provider value={visitor}>
-    <AvatarsContext.Provider value={beta && !alone}>
+    <OutfitContext.Provider value={ownAvatar}>
     <AppShell menu={frame} bare={status === "signedOut"} overlay={inMenu ? <Toasts toast={toasts[0] ?? null} onDone={hideToast} /> : undefined}>
       {firsts[0] && inMenu && <FirstFish key={firsts[0]} fish={firsts[0]} onClosed={() => setFirsts((now) => now.slice(1))} />}
       {needEnergy && inMenu && (
@@ -1411,7 +1416,7 @@ function Game() {
       </div>
       {asleep && <Night onTap={() => wake.current?.()} />}
     </AppShell>
-    </AvatarsContext.Provider>
+    </OutfitContext.Provider>
     </VisitorContext.Provider>
     </LibraryContext.Provider>
   );

@@ -1,4 +1,5 @@
 import type { Avatar } from "./avatar";
+import type { BagItemId } from "./items";
 
 // Request/response types shared with the frontend.
 
@@ -18,7 +19,14 @@ export interface SignedInResponse {
 
 // Several farmers for one passkey, docs/design/account.md.
 
-export interface Farmer {
+/** How a farmer looks to everyone, docs/ux/avatar.md (AVATAR-8, AVATAR-29). Always sent by the server. */
+export interface Looks {
+  avatar: Avatar;
+  /** The armor in use, when Show armor is on. */
+  armor: BagItemId | null;
+}
+
+export interface Farmer extends Looks {
   /** Names it in a switch; only ever one of the player's own. */
   id: string;
   userName: string;
@@ -489,6 +497,8 @@ export type ErrorCode =
   | "invalid_name"
   | "invalid_icon"
   | "invalid_avatar"
+  | "not_owned"
+  | "being_worn"
   | "name_taken"
   | "already_exists"
   | "passkey_rejected"
@@ -610,7 +620,7 @@ export interface CommunityWeek {
   afterMiss: boolean;
 }
 
-export interface CommunityGiver {
+export interface CommunityGiver extends Looks {
   place: number;
   userName: string;
   iconId: string;
@@ -778,7 +788,7 @@ export interface TroughFillResponse extends BarnsResponse {
 
 // The admin panel, docs/design/admin.md. Game data only: no sign-in details.
 
-export interface AdminPlayer {
+export interface AdminPlayer extends Looks {
   /** The player's farm id, which the admin calls use to name a player. */
   id: string;
   userName: string | null;
@@ -1134,7 +1144,7 @@ export interface GuildsResponse {
   createPrice: number;
 }
 
-export interface GuildMember {
+export interface GuildMember extends Looks {
   /** The membership's id: names this member to other members, and is not their farm. */
   id: string;
   userName: string;
@@ -1165,7 +1175,7 @@ export interface GuildAndBagResponse extends ToolsAfter, NewFish {
 }
 
 /** GET /me/guilds/profile: another member, everything the user chose to share (GUILD-8). */
-export interface GuildProfile {
+export interface GuildProfile extends Looks {
   /** Your own: nobody to send a gift to. */
   you: boolean;
   userName: string;

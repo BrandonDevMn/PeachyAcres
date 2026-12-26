@@ -77,7 +77,6 @@ describe("PLAYER-1: who sees the farm screen", () => {
     fakeServer({ character: null, farm: null, names: ["Bramble Farm"] });
     render(<App />);
     await typeName("CozyOtter7");
-    await pickPicture("Fox");
     await userEvent.click(screen.getByRole("button", { name: "Start farming" }));
     expect(await screen.findByRole("heading", { name: "Choose your farm" })).toBeInTheDocument();
   });

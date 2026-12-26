@@ -6,6 +6,7 @@ import { sendGift } from "../api";
 import { type Thing, isOneOf, nameOf } from "../enchanted";
 import { itemIcon } from "../icons";
 import { useMyTools } from "../myTools";
+import { useSpare } from "./AvatarScenes";
 import HowMany from "./HowMany";
 import Inventory from "./Inventory";
 import ItemCard from "./ItemCard";
@@ -29,7 +30,7 @@ export default function GiftSheet({ guildId, memberId, name, bag, onItems, onToa
   const [refusal, setRefusal] = useState<string | null>(null);
   const tools = useMyTools(bag);
   // GUILD-10: Wooden tools can't be sent.
-  const mine = (bag ?? []).filter((i) => i.quantity > 0 && toolInfo(i.itemId)?.tier !== "wooden");
+  const mine = useSpare(bag ?? []).filter((i) => toolInfo(i.itemId)?.tier !== "wooden");
 
   const send = async (item: Thing, n: number, which: OwnedTool | undefined, close: () => void) => {
     if (busy) return;

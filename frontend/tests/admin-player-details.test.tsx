@@ -1,3 +1,4 @@
+import { DEFAULT_AVATAR } from "@shared/avatar";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -38,7 +39,7 @@ const ANSWER: AdminPlayerResponse = {
   player: {
     id: "farm-pal",
     userName: "Gumdrop7",
-    iconId: "fox",
+    iconId: "fox", avatar: DEFAULT_AVATAR, armor: null,
     farmName: "Gum Farm",
     farmIconId: "cottage",
     joinedAt: Date.UTC(2026, 11, 1, 9, 5),
