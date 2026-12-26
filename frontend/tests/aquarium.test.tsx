@@ -243,6 +243,7 @@ describe("AQUAUI-3: swimming", () => {
     await screen.findByText(/1 of 10 fish/);
     const before = pictures()[0]!.style.transform;
     expect(before).toMatch(/^translate3d\(/);
+    await waitFor(() => expect(frames).not.toHaveLength(0)); // the page asks for its first frame after it's drawn
     act(() => {
       for (let ms = 0; ms < 2000; ms += 40) frames.pop()!(ms);
     });
