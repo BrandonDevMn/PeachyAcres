@@ -35,6 +35,7 @@ import { casinoRoutes } from "./routes/casino";
 import { dogRoutes } from "./routes/dogs";
 import { guildRoutes } from "./routes/guilds";
 import { jobRoutes } from "./routes/jobs";
+import { roomRoutes } from "./routes/rooms";
 import { magicRoutes } from "./routes/magic";
 import { alchemyRoutes, creameryRoutes, smelterRoutes } from "./routes/overnight";
 import { aquariumRoutes } from "./routes/aquarium";
@@ -109,6 +110,7 @@ export function createApp(
   });
   // GUILD-4: guessing codes is held back by the smaller limit too.
   me.use("/guilds/joins", rateLimit<AuthEnv>(limiters, "names", accountKey));
+  me.use("/room/joins", rateLimit<AuthEnv>(limiters, "names", accountKey)); // ROOM-13
   me.route("/", accountRoutes(now));
   me.route("/session", sessionRoutes(now)); // docs/design/account.md
   me.route("/farmers", farmerRoutes(now)); // docs/design/account.md
@@ -147,6 +149,7 @@ export function createApp(
   me.route("/casino", casinoRoutes(now, randomInt)); // docs/design/casino.md
   me.route("/solitaire", solitaireRoutes()); // docs/ux/solitaire.md
   me.route("/guilds", guildRoutes(now, randomInt)); // docs/design/guilds.md
+  me.route("/room", roomRoutes(now, randomInt)); // docs/design/rooms.md
   me.route("/jobs", jobRoutes(randomInt)); // docs/design/news-board.md
   me.route("/dogs", dogRoutes(now, randomInt)); // docs/design/dogs.md
   me.route("/barns", barnRoutes()); // docs/design/animals.md

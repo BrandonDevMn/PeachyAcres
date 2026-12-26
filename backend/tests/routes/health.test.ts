@@ -63,6 +63,7 @@ describe("BE-13: test database", () => {
       "mini_rounds", // docs/design/mini-games.md
       "passkeys",
       "plot_slots", // docs/design/farming.md
+      "room_seats", // docs/design/rooms.md
       "sessions",
       "skills", // docs/design/skills.md
       "smelters", // docs/design/smelters.md

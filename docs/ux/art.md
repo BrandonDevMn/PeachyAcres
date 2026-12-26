@@ -16,6 +16,7 @@ request, the user gets the art made and sends a zip, and Claude imports it.
 | `frontend/art/farm-menu-source.png` | The launcher button's four tiles; `make-banners.py` writes `public/farm/farm-menu.webp`, larger than an icon so it stays sharp |
 | `frontend/art/games/<id>.png` | The casino games' own pictures (a backdrop), any size; copied as they are to `frontend/public/games/` and listed in `GAME_PICTURES` |
 | `frontend/art/mini-games/<id>.png` | The mini games' backgrounds, rock and, on magenta, everything else; `make-mini-games.py` writes `public/games/mini/`, listed in `MINI_PICTURES` |
+| `frontend/art/golf/<id>.png` | Golf's four grounds, balls and course pieces on magenta (green for blue and purple ones); `make-golf.py` writes `public/games/golf/`, listed in `GOLF_PICTURES`, and traces the hazards' edges into `src/golf/shapes.ts` (GOLF-12) |
 | `frontend/art/aquarium/<id>.png` | The aquarium's tank, its full-screen one and the bubble; `make-aquarium.py` writes `public/aquarium/`, listed in `AQUARIUM_PICTURES` |
 | `frontend/art/avatar/farmer.png`, `clothes/`, `people/` | The avatar and everyone in town in its pose, on magenta, in plain colors so code can take them apart; `make-avatar.py` writes `public/avatar/<slot>/` ([avatar.md](avatar.md)) |
 | `frontend/art/avatar/headwear/`, `extras/` | Hats, masks, glasses and the scarf, on magenta; `make-headwear.py` fits them. Then `make-wear-icons.ts` writes every wardrobe button's picture |

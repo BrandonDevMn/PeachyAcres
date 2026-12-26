@@ -55,6 +55,7 @@ export const LIBRARY_PAGE: Record<Page, string | null> = {
   slots: "how:slots",
   blackjack: "how:blackjack",
   "hay-there": "how:hay-there",
+  room: "how:rooms",
   solitaire: "how:solitaire",
   dice: "how:dice-and-life",
   "life-counter": "how:dice-and-life",

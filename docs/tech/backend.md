@@ -54,6 +54,8 @@ apart, rate limits, sign-in, and the gotchas that cost time.
   by id, and the server only accepts a farm of the session's own account. Farms of one account share
   `farms.account_id`; null means the farm is an account of one. The session is still on one farm, so
   every other call knows only that one.
+- **BE-26** Rooms are another (ROOM-14): a host gets the name, look and connection details of whoever joins their room, and a friend the host's. Every call
+  under `/me/room` works only on the room the session's farm is in, and names others by their seat's id, never their farm.
 - **BE-12** Every `/api/v1/me` endpoint has a case in `tests/routes/player-isolation.test.ts`:
   two players with everything set up; A's call leaves all of B's rows unchanged and A's answer
   holds nothing of B's (each case also slips B's id into the query and body). A watchdog test
@@ -73,7 +75,7 @@ apart, rate limits, sign-in, and the gotchas that cost time.
   valid session counts against its IP address, `RATE_LIMITS.signedOut`: sign-in, health, version,
   the blessing, unknown addresses and every 401 share it. A signed-in one counts against the
   passkey's account, `RATE_LIMITS.player`, which all its farmers share. The two name suggestions
-  and joining a guild by code also count against `RATE_LIMITS.names`, per account. Sign-in
+  and joining a guild or a room by code also count against `RATE_LIMITS.names`, per account. Sign-in
   (`/api/v1/auth/*`) always counts against the address. Requests refused by BE-14 aren't counted.
   *Why per account:* four farmers on one passkey would otherwise be four limits. Opening the game
   and signing in uses about 4 requests, so several people can share an address.
@@ -81,7 +83,11 @@ apart, rate limits, sign-in, and the gotchas that cost time.
 - **BE-17** A failing or missing limiter lets requests through, so the game stays playable.
   The limiters are an argument of `createApp`, so tests count exactly instead of on wall-clock
   minutes; `wrangler.jsonc` must carry the same numbers (a test checks).
-- **BE-18** The IP address is only a limiter key. It is never written to the database or logs.
+- **BE-18** The IP address is only a limiter key, and is never written to the logs. The one exception, the user's (2026-12-26): the details two phones leave
+  for each other to connect in a room (`room_seats.offer`, `answer`) hold theirs. They're erased as soon as the phones connect or give up, are never
+  given out after `balance.rooms.detailsMinutes`, and any that a phone left behind go with the next call about any room. Only the host's phone and that
+  friend's phone get them.
+  *Why not a cleanup job:* the user accepts a rare leftover rather than more load on the server.
 
 ## Sign-in and sessions (`src/auth/`)
 

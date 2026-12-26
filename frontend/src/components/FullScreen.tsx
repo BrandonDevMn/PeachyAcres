@@ -21,7 +21,7 @@ export function FullScreenButton({ onClick }: { onClick: () => void }) {
 }
 
 /** The close button, or Escape, goes back. */
-export default function FullScreen({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
+export default function FullScreen({ label, onClose, closer: corner = true, children }: { label: string; onClose: () => void; /** False when what fills it has its own way out (GOLF-17). */ closer?: boolean; children: ReactNode }) {
   const closer = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
@@ -37,9 +37,11 @@ export default function FullScreen({ label, onClose, children }: { label: string
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={label} className="fixed inset-0 z-50 mx-auto max-w-[440px]">
       {children}
-      <button ref={closer} type="button" aria-label="Close" onClick={onClose} className={`${round} right-4 top-[calc(env(safe-area-inset-top)+0.75rem)]`}>
-        <Glyph d="M6 6l12 12M18 6L6 18" />
-      </button>
+      {corner && (
+        <button ref={closer} type="button" aria-label="Close" onClick={onClose} className={`${round} right-4 top-[calc(env(safe-area-inset-top)+0.75rem)]`}>
+          <Glyph d="M6 6l12 12M18 6L6 18" />
+        </button>
+      )}
     </div>,
     document.body,
   );

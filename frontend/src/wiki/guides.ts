@@ -1099,6 +1099,55 @@ export const GUIDES: readonly WikiPage[] = [
     ],
     { facts: [{ label: "Where", value: "[[place:lola]]" }] },
   ),
+  guide(
+    "rooms",
+    GAMES,
+    "Rooms",
+    "Play with friends and people from town",
+    menuIcon("rooms"),
+    [
+      {
+        lines: [
+          "Rooms are in [[place:lola]], on the Rooms tab. They're free and just for fun: nothing is spent, and nothing is won.",
+          `Create a room and you're its host. Add people from town, ask friends in, or both: a game takes ${B.rooms.minPlayers} to ${B.rooms.maxPlayers} players. The host picks the game, and can kick anyone.`,
+          "You can be in one room at a time. When the host leaves, it closes for everyone.",
+        ],
+      },
+      {
+        title: "With friends",
+        lines: [
+          `The host taps Show code, and friends type it on their Rooms tab. It lets people in for ${B.rooms.inviteMinutes} minutes, or until the game starts. Everyone needs the same version of Peachy Acres.`,
+          "Your phones talk straight to each other. Some networks don't allow that: the same Wi-Fi works best.",
+          `If your game closes, open the Rooms tab and tap Go back. Until then your turns pass quickly. A room lasts up to ${B.rooms.roomHours} hours.`,
+        ],
+      },
+    ],
+    { facts: [{ label: "Where", value: "[[place:lola]]" }] },
+  ),
+  guide(
+    "golf",
+    GAMES,
+    "Golf",
+    "Four holes, one for each season",
+    menuIcon("golf"),
+    [
+      {
+        lines: [
+          "Golf is played in a [[how:rooms|room]]. Drag back anywhere and let go: the ball goes the other way, harder the longer you drag.",
+          `Everyone takes one shot in turn, with ${B.golf.turnSeconds} seconds each. You have ${B.golf.maxShots} shots a hole, and a ball that isn't in by then scores ${B.golf.maxShots + 1}. The lowest total wins.`,
+          "A ball going too fast rolls over the hole. Balls bump each other, so you can knock someone away, or in.",
+        ],
+      },
+      {
+        title: "The holes",
+        lines: [
+          "Fences, hay bales, rocks, cows and chickens bounce your ball. Pots, crates, pumpkins and snowmen smash.",
+          "Spring has a pond: a ball in the water goes back to where it was, and the shot counts. Summer's soil and Fall's leaves slow a ball down, and on Winter's ice it hardly slows at all.",
+        ],
+      },
+    ],
+    { facts: [{ label: "Where", value: "[[place:lola]]" }] },
+  ),
   guide("solitaire", GAMES, "Solitaire", "A free card game that pays a little", menuIcon("solitaire"), [
     {
       lines: [

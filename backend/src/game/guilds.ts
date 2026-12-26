@@ -3,7 +3,7 @@ import type { RandomInt } from "./character";
 // Guild codes, docs/design/guilds.md (GUILD-4). Pure: no I/O.
 
 /** Capitals and digits without the look-alikes 0, O, 1, I and L. */
-const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const LENGTH = 8;
 
 /** A fresh code, as stored: 8 characters, about 850 billion of them. */

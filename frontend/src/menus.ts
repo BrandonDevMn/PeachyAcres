@@ -7,7 +7,7 @@ import type { Woodland } from "@shared/woodlands";
 // Every page, its name, picture and parent: docs/ux/app-shell.md (SHELL-1, SHELL-6). Pages the
 // launcher opens have no parent; deep pages go Back to theirs.
 
-export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "delving" | "marnie" | "news" | "relationships" | "community" | "mailbox" | "calendar" | "workbench" | "kitchen" | "smelters" | "creamery" | "alchemy" | "magic-table" | "aquarium" | "bonfire" | "plots" | "plot" | "walter" | "brewce" | "barns" | "barn" | "daisy" | "taylor" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "solitaire" | "hay-there" | "dogs" | "guilds" | "guild" | "guild-member" | "library" | "library-topic" | "battle" | "inventory" | "fishe-dex" | "sell" | "profile" | "settings" | "farmers" | "updater" | "dice" | "life-counter";
+export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "delving" | "marnie" | "news" | "relationships" | "community" | "mailbox" | "calendar" | "workbench" | "kitchen" | "smelters" | "creamery" | "alchemy" | "magic-table" | "aquarium" | "bonfire" | "plots" | "plot" | "walter" | "brewce" | "barns" | "barn" | "daisy" | "taylor" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "solitaire" | "hay-there" | "room" | "dogs" | "guilds" | "guild" | "guild-member" | "library" | "library-topic" | "battle" | "inventory" | "fishe-dex" | "sell" | "profile" | "settings" | "farmers" | "updater" | "dice" | "life-counter";
 
 export interface PageConfig {
   /** The title in the top bar. */
@@ -82,6 +82,7 @@ export const PAGES: Record<Page, PageConfig> = {
   slots: { name: "Slots", iconSrc: menuIcon("slots"), parent: "lola" },
   blackjack: { name: "Blackjack", iconSrc: menuIcon("blackjack"), parent: "lola" },
   "hay-there": { name: "Hay There", iconSrc: menuIcon("hay-there"), parent: "lola" }, // docs/design/hay-there.md
+  room: { name: "Your room", iconSrc: menuIcon("rooms"), parent: "lola" }, // docs/design/rooms.md
   "admin-player": { name: "Player", iconSrc: menuIcon("settings"), parent: "admin" },
   "admin-log": { name: "Recent changes", iconSrc: menuIcon("settings"), parent: "admin" },
   farmers: { name: "Who's playing?", iconSrc: menuIcon("switch-farmer"), parent: "settings" }, // docs/design/account.md

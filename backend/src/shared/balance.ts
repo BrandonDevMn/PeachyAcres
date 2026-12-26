@@ -668,4 +668,58 @@ export const balance = {
     /** December: points added to the Ranching chance for milk, eggs and dog adventures. */
     decemberRanchingBonus: 10,
   },
+  /** docs/design/rooms.md: live games between players' phones. */
+  rooms: {
+    /** Seats a room has, villagers included, and how many must be taken to start. The user's (2026-12-26). */
+    minPlayers: 2,
+    maxPlayers: 8,
+    /** Letters and digits in a room's code. Claude's pick. */
+    codeLength: 6,
+    /** How often a phone that is waiting asks the server. Claude's pick. */
+    pollSeconds: 3,
+    /** How long one tap on Invite friends lets people in. Claude's pick. */
+    inviteMinutes: 5,
+    /** How long the details phones leave for each other can be used (BE-18). The user's yes (2026-12-26). */
+    detailsMinutes: 5,
+    /** How long two phones try to connect. Claude's pick. */
+    connectSeconds: 25,
+    /** Silence before a phone shows as "Reconnecting". Claude's pick. */
+    lostSeconds: 8,
+    /** How long a room with a code lasts. Claude's pick. */
+    roomHours: 4,
+    /** How long a villager aims, and how long the turn of someone who's gone waits. Claude's picks, so nobody's time is wasted. */
+    villagerSeconds: 1,
+    awaySeconds: 4,
+  },
+  /** docs/design/golf.md. Distances are in the course's own units: 300 wide, 400 tall. */
+  golf: {
+    /** Shots each player has a hole. The user's (2026-12-26). */
+    maxShots: 8,
+    /** Claude's pick. */
+    turnSeconds: 20,
+    /** Claude's picks. */
+    ballRadius: 7,
+    holeRadius: 11,
+    /** A shot at full power, a second; and the fastest a ball can go and still drop in. Claude's picks. */
+    fullSpeed: 560,
+    sinkSpeed: 230,
+    /** What a second takes from a ball's speed: a fixed part, and a share of it. Claude's picks. */
+    grass: { slow: 70, drag: 0.75 },
+    soil: { slow: 330, drag: 2.5 },
+    leaves: { slow: 260, drag: 2 },
+    ice: { slow: 14, drag: 0.08 },
+    /** The share of its speed a ball keeps off each thing, and through something it smashes. Claude's picks. */
+    bounce: { fence: 0.78, hay: 0.55, rock: 0.85, cow: 0.8, chicken: 0.8, ball: 0.92, smash: 0.62 },
+    /** No shot rolls longer than this. Claude's pick. */
+    rollSeconds: 8,
+    /**
+     * GOLF-14: shots a villager thinks of, and the most their aim (degrees) and power (a share) can be off. Not very good, the user's
+     * wish (2026-12-26); the numbers, and who is which, are Claude's picks.
+     */
+    villagers: {
+      best: { tries: 30, aim: 7, power: 0.15 },
+      fair: { tries: 16, aim: 12, power: 0.25 },
+      easy: { tries: 9, aim: 17, power: 0.35 },
+    },
+  },
 } as const;

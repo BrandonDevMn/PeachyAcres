@@ -1,0 +1,69 @@
+# Rooms
+
+Rule prefix: `ROOM` · Numbers: `balance.rooms` · Code: `frontend/src/rooms/` (`room.ts` the room, `game.ts` what a game must be, `games.ts` the list,
+`link.ts` WebRTC, `live.ts` the one this phone is in), `components/rooms/`; `backend/src/routes/rooms.ts`, `game/rooms.ts` · Table: `room_seats`
+
+Players meet in a room at Lola's casino and play a live game together, with townspeople in any seat they like. The phones talk to each other; the
+server only helps them find each other, and as little as it can. Everything here is the user's choice (2026-12-26) unless it says otherwise. The first
+game is [Golf](golf.md).
+
+## The Rooms tab
+
+- **ROOM-1** Lola's page has a Rooms tab between Games and Talk, for everyone. It says "Free, just for fun", and opens first while in a room, or just out of one.
+- **ROOM-2** Rooms and their games cost nothing and give nothing: no Peachies, energy, XP, items, stats, records or leaderboard. They work with no
+  energy and no Peachies, and nothing on the farm changes.
+  *Why:* it's also what lets a game live on the phones, where anyone could cheat (CLAUDE.md, "Architecture rules").
+- **ROOM-3** A farmer is in one room at most, created or joined, never both. In none, the tab has Create a room and a box for a code. In one, it has
+  "You're in a room", everyone in it, Go back and Leave, and no way to create or join. The server refuses a second with 409 `already_in_room`, "You're
+  already in a room. Leave it first.", and the page offers to leave that one: it's how you learn of a room joined on another phone.
+- **ROOM-4** Everyone in a room is shown by name and portrait (AVATAR-29), villagers too, wherever the room or its game names them.
+
+## In a room
+
+- **ROOM-5** Whoever creates a room is its host, who picks the game, adds villagers, kicks anyone and starts. Everyone else sees "Waiting for host".
+- **ROOM-6** A room has `balance.rooms.maxPlayers` seats, villagers included. Start is off until `minPlayers` are taken.
+- **ROOM-7** Add villager lists the 12 townspeople. Each can be in a room once.
+- **ROOM-8** Once the host picks a game, everyone picks theirs (in Golf, a ball), and nobody can take one that's taken: when two tap at once the host's
+  phone decides. The host picks for villagers. Picks can change until Start, which gives anyone without one a random one that's left, and doesn't
+  wait for them. Friends can join until Start, not during a game.
+- **ROOM-9** After a game everyone is back in the room, and the host can start another.
+- **ROOM-10** Leave is in the tab, in the room and in the game, and asks first. When the host leaves, the game ends and the room closes for everyone.
+  Someone kicked can't come back to that room.
+- **ROOM-23** With the player elsewhere in the game, a toast says when their room picks a game and when it starts.
+
+## Friends
+
+- **ROOM-11** A room is only on its host's phone until they tap Show code. That gives it a code of `codeLength` letters and digits without look-alikes.
+  A room without friends never calls the server, and neither does opening the tab.
+- **ROOM-12** The friend's whole version of the game must be the host's. If not, 409 `version_mismatch` says who is behind, by when each was built: "Your
+  Peachy Acres is out of date. Close it and open it again, then join." or "The host's Peachy Acres is out of date. Ask them to close it and open it
+  again, then join." Going back to a room checks too.
+- **ROOM-13** A wrong or closed code is 404 `no_room`, a full room 409 `room_full`, and one not letting anyone in 409 `room_shut`. Tries count against
+  the smaller rate limit (BE-15's names limit). Villagers are only known to the host's phone, which turns away a friend there's no seat for.
+- **ROOM-14** Each friend's phone connects straight to the host's phone (WebRTC), which passes everything on: names, portraits, picks, aiming, moves, kicks
+  and turns. While everyone is connected and a game is on, no phone calls the server about the room; Start itself is one call, that shuts the door.
+- **ROOM-15** The host's phone asks who's waiting every `pollSeconds`, for `inviteMinutes` after Show code or until Start. Then Show code lets people in again.
+- **ROOM-16** When two phones can't connect within `connectSeconds`, the friend is told "Couldn't connect. Try the same Wi-Fi." and gives up the seat.
+  *Why no relay:* the user wants no new services in the first version. Some networks, mostly cellular and offices, block direct connections.
+
+## Losing each other
+
+- **ROOM-17** A phone not heard from for `lostSeconds` shows as "Reconnecting" to the others. The room is kept on every phone, so after the game is closed
+  the tab still says "You're in a room", and Go back connects again through the server and goes on from there.
+- **ROOM-18** While a friend is gone the game goes on, and each of their turns passes after `awaySeconds`. While the host is gone the game waits; once
+  they're back, friends get time to find them before a turn passes.
+- **ROOM-19** A room with a code closes `roomHours` after it got it. A closed room never stops anyone creating or joining another.
+- **ROOM-20** When the host comes back on another version of the game, the room stays but the game under way starts over.
+- **ROOM-21** (device) Two iPhones on one Wi-Fi connect, play a whole game, and get back in after one is closed.
+
+## Adding a game
+
+- **ROOM-22** A room knows nothing of a game's rules. A game is a `LiveGame` (`rooms/game.ts`) and a screen, in one entry of `GAMES` (`rooms/games.ts`):
+  what players pick, whose turn it is, what a move does, what villagers do. The room does the seats, the clock, the phones and coming back.
+  *Why:* the user expects more live games.
+
+## Ideas / not now
+
+- A relay for networks that block direct connections (it goes in `link.ts`).
+- Villagers' own lines in a game: the user hasn't written any.
+- Rooms from the offline page: villagers' games would work there.

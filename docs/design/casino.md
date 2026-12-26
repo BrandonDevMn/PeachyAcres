@@ -40,6 +40,8 @@ Blackjack and [Hay There](hay-there.md). Small stakes, quick plays.
   opens its own page, with Back to The Lucky Peach. After each spin or hand Lola says one of her
   lines for the result (win, lose, bust).
 
+- **CASINO-20** Her page has a Rooms tab too ([rooms.md](rooms.md)): live games with friends and townspeople, free, unlike her own.
+
 (CASINO-9 to CASINO-19 are retired: solitaire has its own place, [ux/solitaire.md](../ux/solitaire.md).)
 
 ## Ideas / not now

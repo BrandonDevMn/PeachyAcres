@@ -73,6 +73,8 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
       env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?1, 'coal', 3), (?1, 'egg', 3), (?1, 'milk', 3), (?1, 'iron-ore', 3), (?1, 'scrambled-eggs', 3)").bind(farmId),
       env.DB.prepare("insert into hay_runs (farm_id, id, started_at) values (?, ?, 0)").bind(farmId, `hay-${farmId}`),
       env.DB.prepare("insert into mini_rounds (farm_id, id, skill, stage, finds, started_at) values (?1, ?1 || '-round', 'mining', 1, '[{\"go\":0,\"itemId\":\"stone\"}]', 0)").bind(farmId),
+      // docs/design/rooms.md: a room of their own, letting friends in.
+      env.DB.prepare("insert into room_seats (farm_id, id, code, host, build, open_until, expires_at, offer, details_at) values (?1, ?1 || '-seat', ?1, 1, 'dev', ?2, ?2, 'secret-details', ?3)").bind(farmId, NOW + 9e6, NOW),
       env.DB.prepare("insert into chickens (id, farm_id, coop, nest, name, created_at) values (?, ?, 1, 1, 'Nugget', 0)").bind(`hen-${farmId}`, farmId),
     ]);
   }
@@ -93,7 +95,7 @@ async function player(level: "bare" | "character" | "full"): Promise<Player> {
   return { cookie, farmId, userName, farmName: farmName.name };
 }
 
-const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "gifts", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "solitaire_games", "solitaire_wins", "hay_runs", "mini_rounds", "workbenches", "kitchens", "smelters", "creameries", "alchemy_stands", "magic_tables", "aquariums", "aquarium_fish", "bonfires", "fish_catches", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts", "stages", "delves", "mine_bosses", "tools", "tool_picks"] as const;
+const TABLES = ["farms", "passkeys", "sessions", "auth_challenges", "characters", "farm_profiles", "inventory", "field_slots", "community_gifts", "mail", "gifts", "plot_slots", "cows", "troughs", "chickens", "coop_troughs", "skills", "blackjack_hands", "solitaire_games", "solitaire_wins", "hay_runs", "mini_rounds", "workbenches", "kitchens", "smelters", "creameries", "alchemy_stands", "magic_tables", "aquariums", "aquarium_fish", "bonfires", "fish_catches", "dogs", "guilds", "guild_members", "job_boards", "jobs", "town_hearts", "stages", "delves", "mine_bosses", "tools", "tool_picks", "room_seats"] as const;
 
 /** Every row of a player's, in every table that has one. */
 async function rowsOf(farmId: string) {
@@ -288,6 +290,17 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/guilds/gifts", a: "full", body: (_a, b) => ({ guildId: `guild-${b.farmId}`, memberId: `member-${b.farmId}`, itemId: "trout", quantity: 1 }) },
   { method: "POST", path: "/api/v1/me/mail/gifts", a: "full", body: (_a, b) => ({ giftId: `gift-${b.farmId}` }) },
   { method: "POST", path: "/api/v1/me/guilds/chest", a: "full", body: (_a, b) => ({ guildId: `guild-${b.farmId}`, move: "put", itemId: "trout", quantity: 1 }) },
+  // docs/design/rooms.md: B's room is out of A's reach (rooms.test.ts covers two in one room, BE-26).
+  { method: "POST", path: "/api/v1/me/room", a: "full", body: () => ({ build: { commit: "dev", time: null } }) },
+  { method: "PUT", path: "/api/v1/me/room", a: "full", body: () => ({ build: { commit: "dev", time: null }, open: true }) },
+  { method: "DELETE", path: "/api/v1/me/room", a: "full" },
+  { method: "POST", path: "/api/v1/me/room/joins", a: "full", body: () => ({ build: { commit: "dev", time: null }, code: "ABCDEF", offer: "x" }) },
+  { method: "PUT", path: "/api/v1/me/room/offer", a: "full", body: () => ({ build: { commit: "dev", time: null }, offer: "x" }) },
+  { method: "DELETE", path: "/api/v1/me/room/offer", a: "full" },
+  { method: "GET", path: "/api/v1/me/room/answer", a: "full" },
+  { method: "GET", path: "/api/v1/me/room/seats", a: "full" },
+  { method: "POST", path: "/api/v1/me/room/answers", a: "full", body: (_a, b) => ({ seat: `${b.farmId}-seat`, answer: "x" }) },
+  { method: "POST", path: "/api/v1/me/room/kicks", a: "full", body: (_a, b) => ({ seat: `${b.farmId}-seat` }) },
   { method: "POST", path: "/api/v1/me/battle/turns", a: "full", body: () => ({ battleId: "b-battle", turn: 0, requestId: "r1", action: "attack" }) },
 ];
 

@@ -566,6 +566,13 @@ export type ErrorCode =
   | "not_master"
   // docs/design/account.md.
   | "farmers_full"
+  // docs/design/rooms.md.
+  | "already_in_room"
+  | "no_room"
+  | "room_full"
+  | "room_shut"
+  | "version_mismatch"
+  | "not_host"
   // docs/design/skills.md and guilds.md.
   | "no_tool_picked"
   | "no_wooden_tools";
@@ -1480,4 +1487,42 @@ export interface EnchantResponse extends ToolsAfter {
   rune: import("./magic").RuneId;
   stats: PlayerStats;
   items: import("./items").InventoryItem[];
+}
+
+// Rooms, docs/design/rooms.md: only how players' phones find each other. The rest goes between the phones.
+
+/** Which version of the game a phone runs (BuildInfo). */
+export interface RoomBuild {
+  commit: string;
+  time: string | null;
+}
+/** Somebody in a room, named by their seat, never their farm (BE-26). */
+export interface RoomPerson extends Looks {
+  seat: string;
+  userName: string;
+}
+export interface RoomView {
+  code: string;
+  /** Your own seat. */
+  seat: string;
+  host: RoomPerson;
+}
+/** POST and PUT /api/v1/me/room, POST /joins, PUT /offer. */
+export interface RoomResponse {
+  room: RoomView;
+}
+/** POST /api/v1/me/room/joins. `offer`: how the friend's phone can be reached (WebRTC). */
+export interface RoomJoinRequest {
+  code: string;
+  offer: string;
+  build: RoomBuild;
+}
+/** GET /api/v1/me/room/seats: for the host. Every friend's seat, and those waiting for an answer. */
+export interface RoomSeatsResponse {
+  seats: string[];
+  waiting: (RoomPerson & { offer: string })[];
+}
+/** GET /api/v1/me/room/answer: null until the host's phone has answered. */
+export interface RoomAnswerResponse {
+  answer: string | null;
 }

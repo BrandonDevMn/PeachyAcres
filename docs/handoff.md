@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-26 (after change 194). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-26 (after change 195). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -267,6 +267,9 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - The repo is MIT licensed, code and art, under "BrandonDevMn" (the user's choice, 2026-12-22). Everything added must be
   the user's to share: no look-alikes of known characters, and no fonts, sounds or code with other terms.
 - The user chose to leave "Send all · 1 dogs" as it is (2026-12-22).
+- Change 195 shipped: rooms at The Lucky Peach and Golf, the first live game between players' phones (ROOM, GOLF; migration 0049, one new table). Free and
+  for nothing. Villagers fill seats, and a room without friends never calls the server. The user's 26 pictures are in. Claude's picks to revisit: the
+  course layouts, the speeds and friction, which villager plays how well, and the times in `balance.rooms`.
 
 ## Waiting on the user
 
@@ -413,6 +416,9 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   a battle, a tool opened in the Bag, Profile and its two popups, and a new farmer's empty card. On the phone
   only: any pop-up covers the whole screen, top bar included; the keyboard doesn't hide the name popup's Save;
   use a tool up and pick the next one.
+
+- **From change 195** (2026-12-26), on the phone only: a whole game of Golf against a villager (GOLF-20), with a screenshot of each hole; with a second phone on
+  the same Wi-Fi: join by code, play, close one app and go back (ROOM-21); once with one phone on cellular, to see whether it connects (ROOM-16).
 
 - **From changes 075 to 079** (2026-12-22): screenshots of Kennels, a pond with its stage, the Calendar and
   Settings. On the phone only: Share sends just the link; New farmer, then switching back; Log out,

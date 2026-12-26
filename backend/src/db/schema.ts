@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 // Timestamps are milliseconds since the Unix epoch.
@@ -656,3 +657,24 @@ export const solitaireWins = sqliteTable("solitaire_wins", {
     .references(() => farms.id),
   gameId: text("game_id").notNull(),
 });
+
+// Rooms, docs/design/rooms.md (migrations/0049_room_seats.sql).
+export const roomSeats = sqliteTable(
+  "room_seats",
+  {
+    farmId: text("farm_id")
+      .primaryKey()
+      .references(() => farms.id),
+    id: text("id").notNull(),
+    code: text("code").notNull(),
+    host: integer("host").notNull(),
+    build: text("build").notNull(),
+    builtAt: text("built_at"),
+    openUntil: integer("open_until"),
+    expiresAt: integer("expires_at").notNull(),
+    offer: text("offer"),
+    answer: text("answer"),
+    detailsAt: integer("details_at"),
+  },
+  (t) => [uniqueIndex("room_seats_host").on(t.code).where(sql`${t.host} = 1`), index("room_seats_code").on(t.code)],
+);

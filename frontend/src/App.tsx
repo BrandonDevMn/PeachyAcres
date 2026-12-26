@@ -100,6 +100,8 @@ import InstallGate from "./components/InstallGate";
 import OfflineScreen from "./components/OfflineScreen";
 import RotatePrompt from "./components/RotatePrompt";
 import SignInScreen from "./components/SignInScreen";
+import RoomScreen from "./components/rooms/RoomScreen";
+import { useRoomNews } from "./rooms/live";
 import { VisitorContext } from "./components/TownPage";
 import { useMediaQuery } from "./hooks/useMediaQuery";
 import { PHONE_QUERY, isStandalone, shouldShowInstallGate } from "./pwa/install";
@@ -127,7 +129,7 @@ const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "picking" | 
 /** The tile that opens a page, where its id isn't the page's own (SHELL-18). */
 const TILE_OF: Partial<Record<Page, string>> = { "empty-launcher": "todos", inventory: "bag", mailbox: "mail", pond: "fishing", tunnel: "mining", woodland: "foraging" };
 
-const banners: Partial<Record<Page, string>> = { ...FARM_BANNERS, ...TOWN_BANNERS, "hay-there": TOWN_BANNERS.lola };
+const banners: Partial<Record<Page, string>> = { ...FARM_BANNERS, ...TOWN_BANNERS, "hay-there": TOWN_BANNERS.lola, room: TOWN_BANNERS.lola };
 
 /** The pages with an action stage (AVATAR-23), and whose shop each place is (AVATAR-24). */
 const STAGE_OF: { [P in Page]?: "fishing" | "mining" | "foraging" } = { pond: "fishing", tunnel: "mining", woodland: "foraging" };
@@ -217,6 +219,7 @@ function Game() {
   const showToast = useCallback((t: Toast) => {
     setToasts((now) => [...now, { ...t, id: ++nextToastId.current }]);
   }, []);
+  useRoomNews(player?.userName ?? null, page === "room", showToast); // ROOM-23
   /** How the player looks, for the toast of a new level. */
   const looks = useRef<Looks>({ avatar: DEFAULT_AVATAR, armor: null });
   // docs/design/player.md: re-read the character (level, maximums, progress); a failed read changes nothing.
@@ -1290,7 +1293,9 @@ function Game() {
               onDaisy={() => go("daisy")}
             />
           ) : page === "lola" ? (
-            <LolaScreen onGo={go} />
+            <LolaScreen onGo={go} me={{ userName: player!.userName, avatar: ownAvatar, armor: ownAvatar.showArmor ? armor : null }} />
+          ) : page === "room" ? (
+            <RoomScreen farmer={player!.userName} onBack={() => go("lola")} />
           ) : page === "slots" || page === "blackjack" || page === "hay-there" ? (
             (() => {
               const props = {

@@ -74,7 +74,7 @@ const PLACES: [string, string, string[], keyof typeof TOWN_BANNERS, string][] = 
   ["Brewitched", "brewce", ["Buy", "Talk"], "brewce", "Brewce Charmwell"],
   ["The Moo-tique", "daisy", ["Buy", "Talk"], "daisy", "Daisy Grazer"],
   ["Seams Right", "taylor", ["Buy", "Talk"], "taylor", "Taylor Hemmings"],
-  ["The Lucky Peach", "lola", ["Games", "Talk"], "lola", "Lola Stakes"],
+  ["The Lucky Peach", "lola", ["Games", "Rooms", "Talk"], "lola", "Lola Stakes"],
   ["Join the Club", "buddy", ["Guilds", "Talk"], "guilds", "Buddy Upp"],
   ["Shelf Help", "paige", [], "library", "Paige Turner"],
 ];

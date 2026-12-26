@@ -10,7 +10,10 @@ import { itemIcon, menuIcon } from "../icons";
 import type { Page } from "../menus";
 import { calm } from "../motion";
 import { RANK_NAME, SUIT_NAME } from "./cards";
+import type { Person } from "../rooms/room";
+import { cameFromRoom, useRoomHere } from "../rooms/live";
 import MenuItemRow from "./MenuItemRow";
+import RoomsTab from "./rooms/RoomsTab";
 import { CardBack, CardFront } from "./PlayingCard";
 import type { Toast } from "./Toasts";
 import TownPage from "./TownPage";
@@ -44,7 +47,9 @@ function Says({ line, testId = "lola-says" }: { line: string | null; testId?: st
 }
 
 /** Lola's page: a greeting and the games. */
-export function LolaScreen({ onGo }: { onGo: (page: Page) => void }) {
+export function LolaScreen({ onGo, me }: { onGo: (page: Page) => void; /** The player, for a room (ROOM-4). */ me: Person }) {
+  const inRoom = useRoomHere(me.userName);
+  const [came] = useState(cameFromRoom);
   const [said, setSaid] = useState<string>(() => pick(LOLA.greetings));
   const games = (
     <ul aria-label="Games" className="flex flex-col gap-2">
@@ -59,7 +64,7 @@ export function LolaScreen({ onGo }: { onGo: (page: Page) => void }) {
       </li>
     </ul>
   );
-  return <TownPage person="lola" name={LOLA.name} line={LOLA.menuLine} says={said} testId="lola-greeting" lines={LOLA.greetings} onTalk={setSaid} tabs={[{ name: "Games", content: games }]} />;
+  return <TownPage person="lola" name={LOLA.name} line={LOLA.menuLine} says={said} testId="lola-greeting" lines={LOLA.greetings} onTalk={setSaid} tabs={[{ name: "Games", content: games }, { name: "Rooms", content: <RoomsTab me={me} onEnter={() => onGo("room")} /> }]} start={inRoom || came ? "Rooms" : undefined} />;
 }
 
 interface PlayProps {

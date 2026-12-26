@@ -46,6 +46,7 @@ export default function TownPage({
   lines,
   onTalk,
   tabs,
+  start,
   action,
   random = Math.random,
 }: {
@@ -61,6 +62,8 @@ export default function TownPage({
   onTalk: (line: string) => void;
   /** Every tab but Talk, which is always last. */
   tabs: readonly Tab[];
+  /** The tab it opens on, if not the first. */
+  start?: string;
   /** A button between the card and the tabs: a shop's Sell (TOWNUI-3). */
   action?: ReactNode;
   random?: () => number;
@@ -85,7 +88,7 @@ export default function TownPage({
       <PersonCard person={person} name={name} line={line} says={says} testId={testId} />
 
       {action}
-      <Tabs label={name} tabs={all} />
+      <Tabs label={name} tabs={all} start={start} />
     </div>
   );
 }

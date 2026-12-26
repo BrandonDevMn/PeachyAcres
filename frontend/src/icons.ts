@@ -57,6 +57,8 @@ export const MENU_ICONS = [
   "blackjack",
   "solitaire",
   "hay-there", // docs/design/hay-there.md
+  "golf", // docs/design/golf.md
+  "rooms", // docs/design/rooms.md
   // docs/design/dogs.md.
   "dogs",
   "dogs-black-tan",
@@ -309,6 +311,36 @@ export const MINI_PICTURES = {
   branch: mini("chop-branch"),
   stump: mini("chop-stump"),
   hive: mini("chop-hive"),
+} as const;
+
+/** Golf's pictures (docs/design/golf.md), written by scripts/make-golf.py. The game reads its own when it's picked. */
+const golf = (id: string) => `/games/golf/${id}.webp`;
+export const GOLF_PICTURES = {
+  ground: { spring: golf("ground-spring"), summer: golf("ground-summer"), fall: golf("ground-fall"), winter: golf("ground-winter") },
+  balls: {
+    peach: golf("ball-peach"),
+    blueberry: golf("ball-blueberry"),
+    lemon: golf("ball-lemon"),
+    plum: golf("ball-plum"),
+    cherry: golf("ball-cherry"),
+    watermelon: golf("ball-watermelon"),
+    coconut: golf("ball-coconut"),
+    blackberry: golf("ball-blackberry"),
+  },
+  things: {
+    rail: golf("rail"),
+    post: golf("post"),
+    hole: golf("hole"),
+    flag: golf("flag"),
+    hay: golf("hay"),
+    pond: golf("pond"),
+    soil: golf("soil"),
+    leaves: golf("leaves"),
+    ice: golf("ice"),
+    pot: golf("pot"),
+    crate: golf("crate"),
+    snowman: golf("snowman"),
+  },
 } as const;
 
 /** The aquarium's tank, its full-screen one and a bubble (docs/ux/aquarium.md), written by scripts/make-aquarium.py. */

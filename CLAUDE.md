@@ -66,7 +66,7 @@ code, or every test up front: open them when the task touches them.
   with the code already live. Don't apply migrations by hand except in an emergency (DEPLOY-7).
   One commit per change or bug.
 - **No personal data**: no PII, passwords or card numbers. Passkeys only. IPs are only
-  rate-limit keys, never stored.
+  rate-limit keys, never stored (one exception, the user's: phones connecting in a room, BE-18).
 - Don't use Claude's memory feature. Anything worth remembering goes in the docs above.
 
 ## Change workflow (features and rule changes)
@@ -95,7 +95,7 @@ If work stops halfway, the change file stays with a "Where it stopped" section.
 
 - All game rules live on the server. The browser displays state and sends actions. Never trust
   the client for prices, timers, drops or XP. (Three exceptions, the
-  user's: Hay There's bales, HAY-7, Solitaire's wins, SOLI-19, and what was earned in a mini game, MINI-5. Dice gives nothing, so it stays on the phone.)
+  user's: Hay There's bales, HAY-7, Solitaire's wins, SOLI-19, and what was earned in a mini game, MINI-5. Dice and the live games in rooms, ROOM-2, give nothing, so they stay on the phone.)
 - Pure game logic goes in `backend/src/game/` as functions with no I/O. Routes call into it.
 - No ticking. Store timestamps or day counts and compute state when asked. "Now" is always a
   parameter so tests control time.
