@@ -1,5 +1,6 @@
 import { balance } from "@shared/balance";
 import { type Course, FENCE, HEIGHT, type Hazard, type Spot, WIDTH } from "./courses";
+import { bounce, bump } from "../rooms/physics";
 import { HAZARD_SHAPES, TALL } from "./shapes";
 
 // How balls roll, docs/design/golf.md (GOLF-6, GOLF-10 to GOLF-13): pure functions, in steps this short whatever the screen's speed.
@@ -62,17 +63,6 @@ export function shoot(course: Course, lie: Lie, who: string, angle: number, powe
     mine.vy = Math.sin(angle) * speed;
   }
   return { course, balls, broken: [...lie.broken], steps: 0, moving: true, events: [] };
-}
-
-/** Pushes a ball out of something round or flat, `depth` along (nx, ny), and turns it around with `keep` of its speed into it. */
-function bounce(b: Rolling, nx: number, ny: number, depth: number, keep: number): boolean {
-  b.x += nx * depth;
-  b.y += ny * depth;
-  const into = b.vx * nx + b.vy * ny;
-  if (into >= 0) return false;
-  b.vx -= (1 + keep) * into * nx;
-  b.vy -= (1 + keep) * into * ny;
-  return into < -30;
 }
 
 function hitFence(b: Rolling, [x1, y1, x2, y2]: readonly [number, number, number, number]): boolean {
@@ -148,21 +138,8 @@ export function step(roll: Roll): void {
       const dy = b.y - a.y;
       const d = Math.sqrt(dx * dx + dy * dy);
       if (d >= 2 * R || d === 0) continue;
-      const nx = dx / d;
-      const ny = dy / d;
-      const apart = (2 * R - d) / 2;
-      a.x -= nx * apart;
-      a.y -= ny * apart;
-      b.x += nx * apart;
-      b.y += ny * apart;
-      const into = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
-      if (into <= 0) continue;
-      const push = ((1 + G.bounce.ball) / 2) * into;
-      a.vx -= push * nx;
-      a.vy -= push * ny;
-      b.vx += push * nx;
-      b.vy += push * ny;
-      say("bounce", { x: a.x + nx * R, y: a.y + ny * R });
+      if (!bump(a, b, 2 * R, G.bounce.ball)) continue;
+      say("bounce", { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
     }
   }
   roll.moving = roll.steps * STEP < G.rollSeconds && roll.balls.some((b) => !b.in && (b.vx !== 0 || b.vy !== 0));

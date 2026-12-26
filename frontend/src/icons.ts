@@ -58,6 +58,9 @@ export const MENU_ICONS = [
   "solitaire",
   "hay-there", // docs/design/hay-there.md
   "golf", // docs/design/golf.md
+  "chess", // docs/design/chess.md
+  "carrom", // docs/design/carrom.md
+  "poker", // docs/design/poker.md
   "rooms", // docs/design/rooms.md
   // docs/design/dogs.md.
   "dogs",
@@ -341,6 +344,26 @@ export const GOLF_PICTURES = {
     crate: golf("crate"),
     snowman: golf("snowman"),
   },
+} as const;
+
+/** Chess's, carrom's and poker's pictures, written by scripts/make-table-games.py. */
+const table = (id: string) => `/games/${id}.webp`;
+export const CHESS_PICTURES = {
+  light: { k: table("chess/light-king"), q: table("chess/light-queen"), r: table("chess/light-rook"), b: table("chess/light-bishop"), n: table("chess/light-knight"), p: table("chess/light-pawn") },
+  dark: { k: table("chess/dark-king"), q: table("chess/dark-queen"), r: table("chess/dark-rook"), b: table("chess/dark-bishop"), n: table("chess/dark-knight"), p: table("chess/dark-pawn") },
+  square: { light: table("chess/square-light"), dark: table("chess/square-dark") },
+  /** Behind chess and carrom. */
+  table: table("chess/table"),
+} as const;
+export const CARROM_PICTURES = {
+  board: table("carrom/board"),
+  pieces: { queen: table("carrom/queen"), white: table("carrom/white"), black: table("carrom/black") },
+  strikers: { "orange-peach": table("carrom/orange-peach"), "teal-leaf": table("carrom/teal-leaf"), "orange-sun": table("carrom/orange-sun"), "teal-star": table("carrom/teal-star") },
+} as const;
+export const POKER_PICTURES = {
+  table: table("poker/table"),
+  dealer: table("poker/dealer"),
+  chips: { red: table("poker/red"), orange: table("poker/orange"), yellow: table("poker/yellow"), green: table("poker/green"), teal: table("poker/teal"), blue: table("poker/blue"), purple: table("poker/purple"), black: table("poker/black") },
 } as const;
 
 /** The aquarium's tank, its full-screen one and a bubble (docs/ux/aquarium.md), written by scripts/make-aquarium.py. */

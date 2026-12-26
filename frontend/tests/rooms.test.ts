@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RoomRefusal } from "../src/rooms/api";
 import { COULDNT_CONNECT, Room, savedRoom } from "../src/rooms/room";
 import { VILLAGERS } from "../src/rooms/villagers";
-import { type CountPlay, Network, ROOMS, Server, depsFor, person, seconds } from "./helpers/pretendPhones";
+import { COUNT, type CountPlay, Network, ROOMS, Server, depsFor, person, seconds } from "./helpers/pretendPhones";
 
 // Covers docs/design/rooms.md: whole rooms, on pretend phones.
 
@@ -329,5 +329,112 @@ describe("ROOM-17 to ROOM-20: losing each other", () => {
     vi.setSystemTime(Date.now() + ROOMS.roomHours * 3_600_000 + 1);
     expect(savedRoom("Ana")).toBeNull();
     expect(Room.resume(depsFor("Ana", server, network), "Ana")).toBeNull();
+  });
+});
+
+describe("ROOM-6, ROOM-24, ROOM-25: more people than play", () => {
+  /** Count, but only for two, or for four. */
+  const pairs = { ...COUNT, id: "pairs", players: [2, 4], offers: (n: number) => COUNT.picks.options.slice(0, n) };
+  const long = { ...pairs, id: "long", awaySeconds: 30 };
+  const deps = (name: string) => ({ ...depsFor(name, server, network), games: { count: COUNT, pairs, long } });
+  const withThree = async () => {
+    const h = keep(Room.create(deps("Hana"), person("Hana")));
+    await h.showCode();
+    const joining = Room.join(deps("Ana"), person("Ana"), "abc234");
+    await seconds(8);
+    const a = keep(await joining);
+    h.addVillager("lola");
+    h.pickGame("pairs");
+    await seconds(1);
+    return [h, a] as const;
+  };
+  const playing = (r: Room) => r.get().state.playing;
+
+  it("the host and whoever came first are chosen, and the host can swap them", async () => {
+    const [h, a] = await withThree();
+    const me = h.get().me;
+    expect(playing(a)).toEqual([me, "Ana"]);
+    h.setPlaying("villager-lola", true); // no room
+    expect(playing(h)).toEqual([me, "Ana"]);
+    a.pick("a");
+    await seconds(1);
+    h.setPlaying("Ana", false);
+    expect([h.canStart(), h.get().state.picks]).toEqual([false, {}]);
+    h.setPlaying("villager-lola", true);
+    expect(h.canStart()).toBe(true);
+    a.setPlaying("Ana", true); // only the host can
+    a.pick("a"); // whoever watches picks nothing
+    await seconds(1);
+    expect(h.get().state).toMatchObject({ playing: [me, "villager-lola"], picks: {} });
+  });
+  it("with four, the host says two or four, and picks no longer on offer go", async () => {
+    const [h] = await withThree();
+    expect(h.get().state.size).toBe(2);
+    h.addVillager("gill");
+    expect(playing(h)).toHaveLength(2); // still two, until the host says four
+    h.setSize(4);
+    expect(playing(h)).toHaveLength(4);
+    h.pick("d", "villager-gill");
+    h.pick("a");
+    h.setSize(2);
+    expect(h.get().state.picks).toEqual({ [h.get().me]: "a" });
+    h.setSize(3);
+    expect(h.get().state.size).toBe(2);
+  });
+  it("whoever watches sees every move, can't make one, and may leave without ending it", async () => {
+    const [h, a] = await withThree();
+    h.setPlaying("Ana", false);
+    h.setPlaying("villager-lola", true);
+    h.start();
+    await seconds(1);
+    expect((play(h)).order).toEqual([h.get().me, "villager-lola"]);
+    expect(a.move({ n: 5 })).toBe(false);
+    h.move({ n: 1 });
+    await seconds(1);
+    expect(a.get().replay).toMatchObject({ move: { n: 1 } });
+    a.leave();
+    await seconds(1);
+    expect(h.get().state.stage).toBe("playing");
+    expect(names(h)).toEqual(["Hana", "Lola Stakes"]);
+  });
+  it("a game for any number takes everyone, whenever they come", async () => {
+    const h = host();
+    h.addVillager("lola");
+    h.pickGame("count");
+    h.addVillager("gill");
+    expect(playing(h)).toHaveLength(3);
+    h.kick("villager-lola");
+    expect(playing(h)).toEqual([h.get().me, "villager-gill"]);
+  });
+  it("someone leaving while players are chosen makes way for whoever watches", async () => {
+    const [h, a] = await withThree();
+    a.leave();
+    await seconds(1);
+    expect(playing(h)).toEqual([h.get().me, "villager-lola"]);
+  });
+  it("ROOM-18: a game may give someone who's gone longer", async () => {
+    const [h] = await withThree();
+    h.pickGame("long");
+    h.start();
+    h.move({ n: 1 });
+    network.dead.add("Ana");
+    await seconds(20);
+    expect(turn(h)).toBe("Ana");
+    await seconds(15);
+    expect(turn(h)).not.toBe("Ana");
+  });
+  it("a room kept from before games had watchers goes on with everyone playing", async () => {
+    const h = host();
+    h.addVillager("lola");
+    h.pickGame("count");
+    h.start();
+    h.pause();
+    const key = Object.keys(localStorage).find((k) => k.startsWith("peachy-room"))!;
+    const kept = JSON.parse(localStorage.getItem(key)!) as { state: Record<string, unknown> };
+    delete kept.state.playing;
+    delete kept.state.size;
+    localStorage.setItem(key, JSON.stringify(kept));
+    const again = keep(Room.resume(depsFor("Hana", server, network), "Hana")!);
+    expect(playing(again)).toEqual([again.get().me, "villager-lola"]);
   });
 });

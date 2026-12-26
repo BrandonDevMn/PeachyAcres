@@ -67,7 +67,8 @@ docs/art/                the artist brief, sheets and reference pictures
 - **Places to make things**: `WORKBENCH` / `KITCHEN` / `MAGIC_TABLE` in `routes/workbench.ts` (table, recipes, words) and in
   `components/WorkbenchScreen.tsx`. Another is another entry on each side plus a table. Overnight machines are the same in
   `routes/overnight.ts` and `components/MachinesScreen.tsx`, and what a townsperson builds or sells for the farm is `components/Builds.tsx`.
-- **A live game** between phones is one entry in `frontend/src/rooms/games.ts`: its rules as a `LiveGame` and its screen (ROOM-22). Copy `src/golf/game.ts`.
+- **A live game** between phones is one entry in `frontend/src/rooms/games.ts`: its rules as a `LiveGame` and its screen (ROOM-22). Copy `src/golf/game.ts`, or
+  `src/poker/game.ts` when something is hidden or dealt. Screens share `components/rooms/gameUi.tsx`.
   `tests/helpers/pretendPhones.ts` has a pretend network and server to play a whole room in a test.
 - **Fights** start in `routes/fights.ts` (energy, who goes first, the battle, one write), for Delving and the mine's bosses; the
   turns are `routes/battle.ts`. An enemy's stats come from `monsterStats` in `shared/combat.ts`.

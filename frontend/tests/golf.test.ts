@@ -5,6 +5,8 @@ import { GOLF, type GolfPlay, SKILL, isDone, lieFor, shotOf, totalOf, villagerAi
 import { type Lie, hazardAt, onHazard, rollOut, shoot, step } from "../src/golf/physics";
 import { VILLAGERS } from "../src/rooms/villagers";
 
+const start = (seats: readonly string[]) => GOLF.start(seats, {}, () => 0);
+
 // Covers docs/design/golf.md: its rules, its courses and its villagers.
 
 const G = balance.golf;
@@ -30,7 +32,7 @@ const go = (play: GolfPlay, move: (p: GolfPlay) => unknown) => GOLF.move(play, p
 
 describe("GOLF-1 to GOLF-4: a game", () => {
   it("GOLF-1, GOLF-2: turns go round, whoever is in sits out, and the first shooter moves along each hole", () => {
-    let p = GOLF.start(["a", "b", "c"]);
+    let p = start(["a", "b", "c"]);
     expect([p.hole, p.turn]).toEqual([0, "a"]);
     p = go(p, dud);
     p = go(p, sunk);
@@ -44,18 +46,18 @@ describe("GOLF-1 to GOLF-4: a game", () => {
   });
   it("GOLF-2, GOLF-3: 8 shots at most, and one that isn't in scores 9; the lowest total wins, ties share it", () => {
     expect(G.maxShots).toBe(8);
-    let p = GOLF.start(["a", "b"]);
+    let p = start(["a", "b"]);
     p = go(p, sunk);
     for (let i = 0; i < 8; i++) p = go(p, dud);
     expect(p.scores).toEqual({ a: [1], b: [9] });
     while (p.turn) p = go(p, sunk);
     expect([totalOf(p, "a"), totalOf(p, "b"), winnersOf(p)]).toEqual([4, 12, ["a"]]);
-    let tie = GOLF.start(["a", "b"]);
+    let tie = start(["a", "b"]);
     while (tie.turn) tie = go(tie, sunk);
     expect(winnersOf(tie)).toEqual(["a", "b"]);
   });
   it("GOLF-4: a ball comes onto the tee on its first turn, and stays where it stops", () => {
-    let p = GOLF.start(["a", "b"]);
+    let p = start(["a", "b"]);
     expect(p.balls).toEqual({});
     expect(lieFor(p, "a").balls.a).toEqual({ ...COURSES[0]!.tee, in: false });
     p = go(p, () => shotOf(p, "a", UP + 0.9, 0.3));
@@ -65,25 +67,25 @@ describe("GOLF-1 to GOLF-4: a game", () => {
     expect(lieFor(p, "a").balls.a).toEqual(stopped);
   });
   it("GOLF-7: a turn that ran out is a shot", () => {
-    const p = GOLF.pass(GOLF.start(["a", "b"]), "a");
+    const p = GOLF.pass(start(["a", "b"]), "a");
     expect([p.turn, p.shots]).toEqual(["b", { a: 1 }]);
     expect(GOLF.pass(p, "a")).toBe(p);
     expect(GOLF.turnSeconds).toBe(20);
   });
   it("GOLF-8: someone leaving takes their ball; the game goes on, whoever's turn it was", () => {
-    let p = GOLF.start(["a", "b", "c"]);
+    let p = start(["a", "b", "c"]);
     p = go(p, dud);
     const gone = GOLF.leave(p, "b");
     expect([gone.turn, gone.order]).toEqual(["c", ["a", "c"]]);
     const other = GOLF.leave(p, "a");
     expect([other.turn, Object.keys(other.balls)]).toEqual(["b", []]);
     expect(GOLF.leave(p, "nobody")).toBe(p);
-    let last = GOLF.start(["a", "b"]);
+    let last = start(["a", "b"]);
     last = go(last, sunk);
     expect(GOLF.leave(last, "b")).toMatchObject({ hole: 1, order: ["a"], turn: "a" });
   });
   it("a move that isn't theirs, or isn't one, is refused", () => {
-    const p = GOLF.start(["a", "b"]);
+    const p = start(["a", "b"]);
     const good = dud(p);
     for (const bad of [null, {}, { ...good, angle: NaN }, { ...good, balls: {} }, { ...good, balls: { a: { x: 1, y: "2", in: false } } }, { ...good, broken: null }]) expect(GOLF.move(p, "a", bad)).toBeNull();
     expect(GOLF.move(p, "b", good)).toBeNull();
@@ -145,7 +147,7 @@ describe("GOLF-6, GOLF-10, GOLF-11: how a ball rolls", () => {
     expect(onHazard("pond", at, { x: 145, y: 100 })).toBe(false); // its stones aren't water
   });
   it("GOLF-13: the same shot is the same everywhere, and the ending sent is the one that counts", () => {
-    const p = GOLF.start(["a", "b"]);
+    const p = start(["a", "b"]);
     const shot = shotOf(p, "a", UP + 0.3, 0.7);
     expect(shotOf(p, "a", UP + 0.3, 0.7)).toEqual(shot);
     const theirs = { ...shot, balls: { a: { x: 99, y: 98, in: false } } };
@@ -182,7 +184,7 @@ describe("GOLF-14 to GOLF-16: villagers", () => {
     const games = 12;
     for (let g = 1; g <= games; g++) {
       const random = dice(g);
-      let p = GOLF.start(["v"]);
+      let p = start(["v"]);
       while (p.turn) p = GOLF.move(p, "v", GOLF.villager(p, "v", who, random).move)!;
       sum += totalOf(p, "v");
     }
@@ -196,7 +198,7 @@ describe("GOLF-14 to GOLF-16: villagers", () => {
     expect(daisy).toBeLessThan(7);
   }, 60_000);
   it("GOLF-14: never off by more than their skill allows", () => {
-    const p = GOLF.start(["v"]);
+    const p = start(["v"]);
     for (let i = 1; i <= 20; i++) {
       const { meant, aim } = villagerAim(p, "v", "daisy", dice(i));
       expect(Math.abs(aim.angle - meant.angle)).toBeLessThanOrEqual((G.villagers.easy.aim * Math.PI) / 180 + 1e-9);
@@ -210,7 +212,7 @@ describe("GOLF-14 to GOLF-16: villagers", () => {
   });
   it("GOLF-16: with every person done, they finish the hole unseen; not before", () => {
     const who = new Map([["v", "gill"], ["w", "daisy"]] as const);
-    let p = GOLF.start(["me", "v", "w"]);
+    let p = start(["me", "v", "w"]);
     p = go(p, dud);
     expect(GOLF.skip(p, who, dice(1))).toBe(p);
     p = go(p, dud);

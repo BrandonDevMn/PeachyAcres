@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-26 (after change 195). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-26 (after change 198). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -270,9 +270,16 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Change 195 shipped: rooms at The Lucky Peach and Golf, the first live game between players' phones (ROOM, GOLF; migration 0049, one new table). Free and
   for nothing. Villagers fill seats, and a room without friends never calls the server. The user's 26 pictures are in. Claude's picks to revisit: the
   course layouts, the speeds and friction, which villager plays how well, and the times in `balance.rooms`.
+- Changes 196 to 198 shipped together: chess (CHESS), carrom (CARROM) and poker (POKER) in rooms, from the user's three recordings, with people who watch when a
+  game seats fewer (ROOM-24, ROOM-25) and cards each phone is only told its own of (ROOM-26). No API change or migration. The user's 36 pictures are in. The user
+  chose the rules one by one, all villagers easy, and approved the rest as drafted. Claude's picks to revisit: carrom's speed, friction and pockets, how
+  the villagers play, and poker's blinds, for about 15 minutes a game (POKER-4's why has the simulated times).
 
 ## Waiting on the user
 
+- **From changes 196 to 198**, on the phone only: a whole game of each against a villager (CHESS-13, CARROM-15, POKER-16), with a screenshot of each; poker
+  with 8 seated, and how long it took. Ask how carrom's shots feel (too fast, too easy to sink?). With a second phone: a game of poker, and one of
+  chess with somebody watching.
 - **From change 194**, with Beta features on: a recording of a round of each game. On the phone only (MINI-14): holding to reel never selects or zooms, quick chops
   all count, and nothing stutters. Ask how hard each feels, and whether a pond round (about half a minute with five bites) is too long. With the switch off, a
   screenshot of Fishing with its button and Auto.

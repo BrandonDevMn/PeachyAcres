@@ -2,7 +2,7 @@ import { balance } from "@shared/balance";
 import { useState } from "react";
 import { GAMES } from "../../rooms/games";
 import { closeRoom, leaveRoom, useRoom } from "../../rooms/live";
-import type { Room, RoomView, Seat } from "../../rooms/room";
+import { type Room, type RoomView, type Seat, forEveryone, offersOf } from "../../rooms/room";
 import { VILLAGERS, villagerLooks, villagerName } from "../../rooms/villagers";
 import AvatarHead from "../AvatarHead";
 import MenuItemRow from "../MenuItemRow";
@@ -110,23 +110,74 @@ function AddVillager({ room, view, onClosed }: { room: Room; view: RoomView; onC
   );
 }
 
+/** ROOM-24: who plays, when the room has more people than the game does; the host decides. */
+function WhoPlays({ room, view }: { room: Room; view: RoomView }) {
+  const { state, me, hosting } = view;
+  const game = room.game!;
+  const sizes = game.players.filter((n) => n <= state.seats.length);
+  const { size, playing } = state;
+  if (forEveryone(game) || (state.seats.length <= size && sizes.length < 2)) return null;
+  const free = size - playing.length;
+  return (
+    <Card title="Who plays">
+      {hosting && sizes.length > 1 && (
+        <div role="group" aria-label="How many play" className="flex gap-2">
+          {sizes.map((n) => (
+            <button key={n} type="button" aria-pressed={n === size} onClick={() => room.setSize(n)} className={`min-h-11 flex-1 rounded-xl font-semibold ${n === size ? "bg-peach-600 text-white" : "bg-peach-100"}`}>
+              {n / 2} v {n / 2}
+            </button>
+          ))}
+        </div>
+      )}
+      <ul aria-label="Who plays" className="flex flex-col gap-2">
+        {state.seats.map((s) => {
+          const plays = playing.includes(s.id);
+          return (
+            <li key={s.id} className="flex min-h-11 items-center gap-3">
+              <AvatarHead avatar={s.avatar} armor={s.armor} className={`h-9 w-9 rounded-lg ${plays ? "" : "opacity-50"}`} />
+              <span className="min-w-0 flex-1 truncate font-semibold">{s.id === me ? "You" : s.userName}</span>
+              {hosting ? (
+                <button
+                  type="button"
+                  aria-label={`${s.id === me ? "You" : s.userName}: ${plays ? "playing" : "watching"}`}
+                  aria-pressed={plays}
+                  disabled={!plays && free <= 0}
+                  onClick={() => room.setPlaying(s.id, !plays)}
+                  className={`min-h-11 min-w-24 rounded-xl px-3 text-sm font-semibold ${plays ? "bg-peach-600 text-white" : "bg-peach-100 disabled:opacity-60"}`}
+                >
+                  {plays ? "Playing" : "Watching"}
+                </button>
+              ) : (
+                <span className="text-sm text-bark/70">{plays ? "Playing" : "Watching"}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {hosting && state.seats.length > size && <p className="text-sm">{free > 0 ? `Pick ${free} more to play.` : "To swap, tap someone who's playing first."}</p>}
+    </Card>
+  );
+}
+
 /** ROOM-8: everyone picks theirs, and the host the villagers'. */
 function Picking({ room, view }: { room: Room; view: RoomView }) {
   const { state, me, hosting } = view;
   const game = room.game!;
-  const mine = [me, ...(hosting ? state.seats.filter((s) => s.villager).map((s) => s.id) : [])];
+  const plays = (id: string) => state.playing.includes(id);
+  const mine = [me, ...(hosting ? state.seats.filter((s) => s.villager).map((s) => s.id) : [])].filter(plays);
+  const options = offersOf(game, state.size);
   const [chosen, setChosen] = useState(me);
-  const who = mine.includes(chosen) ? chosen : me;
+  const who = mine.includes(chosen) ? chosen : mine[0];
   const pick = (id: string) => {
-    room.pick(id, who);
+    if (who) room.pick(id, who);
     // On to the next villager without one.
     const next = mine.find((s) => s !== who && !state.picks[s]);
     if (hosting && next) setChosen(next);
   };
   const takenBy = (id: string): Seat | undefined => state.seats.find((s) => state.picks[s.id] === id);
   return (
-    <Card title={game.picks.ask}>
-      {mine.length > 1 && (
+    <Card title={who ? game.picks.ask : "You're watching this one"}>
+      {(mine.length > 1 || (who && who !== me)) && (
         <div role="group" aria-label="Picking for" className="flex flex-wrap gap-2">
           {mine.map((id) => {
             const s = state.seats.find((x) => x.id === id)!;
@@ -140,7 +191,7 @@ function Picking({ room, view }: { room: Room; view: RoomView }) {
         </div>
       )}
       <ul aria-label={game.picks.ask} className="grid grid-cols-4 gap-2">
-        {game.picks.options.map((o) => {
+        {options.map((o) => {
           const by = takenBy(o.id);
           return (
             <li key={o.id}>
@@ -148,7 +199,7 @@ function Picking({ room, view }: { room: Room; view: RoomView }) {
                 type="button"
                 aria-label={by ? `${o.name}, ${by.id === me ? "yours" : by.userName}` : o.name}
                 aria-pressed={by?.id === who}
-                disabled={!!by && by.id !== who}
+                disabled={!who || (!!by && by.id !== who)}
                 onClick={() => pick(o.id)}
                 className={`relative flex w-full flex-col items-center gap-1 rounded-xl p-2 text-xs font-semibold ${by?.id === who ? "bg-peach-100 ring-2 ring-peach-600" : "bg-white ring-1 ring-peach-100"}`}
               >
@@ -162,7 +213,7 @@ function Picking({ room, view }: { room: Room; view: RoomView }) {
       </ul>
       {hosting ? (
         <>
-          {!room.canStart() && <p className="text-center font-semibold">Add a villager or show your code: it takes {balance.rooms.minPlayers} to play.</p>}
+          {state.seats.length < game.players[0]! && <p className="text-center font-semibold">Add a villager or show your code: it takes {game.players[0]} to play.</p>}
           <button type="button" disabled={!room.canStart()} onClick={() => room.start()} className={mainButton}>
             Start
           </button>
@@ -218,7 +269,10 @@ export default function RoomScreen({ farmer, onBack }: { farmer: string; onBack:
       )}
       <Seats room={room} view={view} onAdd={() => setAdding(true)} />
       {state.stage === "picking" ? (
-        <Picking room={room} view={view} />
+        <>
+          <WhoPlays room={room} view={view} />
+          <Picking room={room} view={view} />
+        </>
       ) : hosting ? (
         <Card title="Pick a game">
           {Object.values(GAMES).map(({ rules }) => (

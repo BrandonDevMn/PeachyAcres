@@ -552,7 +552,20 @@ a:active {
 .golf-bit-2 { --dx: -70%; --dy: 50%; --turn: 60deg; }
 .golf-bit-3 { --dx: 80%; --dy: 40%; --turn: -60deg; }
 
+/* Chess, docs/design/chess.md CHESS-12: a piece slides from where it stood. */
+@keyframes chess-slide {
+  from { transform: translate(var(--dx), var(--dy)); }
+}
+.chess-slide { animation: chess-slide 0.25s ease-out; }
+
+/* Poker, docs/design/poker.md POKER-15: a card or a bet arrives. */
+@keyframes poker-in {
+  from { opacity: 0; transform: translateY(-40%) scale(0.7); }
+}
+.poker-in { animation: poker-in 0.3s ease-out; }
+
 html.calm {
+  .poker-in { animation: none; }
   .avatar-breathe,
   .avatar-eyes,
   .avatar-lids,

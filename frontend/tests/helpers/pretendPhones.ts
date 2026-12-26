@@ -114,6 +114,7 @@ export const COUNT: LiveGame<CountPlay, { n: number }, string> = {
   name: "Count",
   about: "",
   icon: "",
+  players: [2, 3, 4, 5, 6, 7, 8],
   picks: { ask: "Pick a color", options: ["a", "b", "c", "d", "e", "f", "g", "h"].map((id) => ({ id, name: id, picture: "" })) },
   turnSeconds: 10,
   start: (seats) => ({ order: [...seats], at: 0, said: [] }),

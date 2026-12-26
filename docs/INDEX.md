@@ -30,8 +30,11 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/mini-games.md](design/mini-games.md) | MINI | Mini games for fishing, mining and foraging, in beta: a round, what's kept, the three games |
 | [design/casino.md](design/casino.md) | CASINO | Lola's casino: cost and payout, Slots, Blackjack, the Rooms tab |
 | [design/hay-there.md](design/hay-there.md) | HAY | Hay There at the casino: the flapping hen, how it gets harder, what a run costs and pays |
-| [design/rooms.md](design/rooms.md) | ROOM | Rooms at the casino: live games between phones, villagers, codes, the host, coming back, adding a game |
+| [design/rooms.md](design/rooms.md) | ROOM | Rooms at the casino: live games between phones, who plays and who watches, villagers, codes, the host, coming back, adding a game |
 | [design/golf.md](design/golf.md) | GOLF | Golf, a room's first game: shots, scores, the four courses, villagers' aim, its screen |
+| [design/chess.md](design/chess.md) | CHESS | Chess in a room: a minute a move, how it ends, villagers, its screen |
+| [design/carrom.md](design/carrom.md) | CARROM | Carrom in a room: teams, what pieces are worth, fouls, the shot, its screen |
+| [design/poker.md](design/poker.md) | POKER | Texas Hold'em in a room: blinds, betting, side pots, what's hidden, villagers, its screen |
 | [design/community.md](design/community.md) | COMM | Bonnie's weekly goal, giving, ranks and medals, the Mailbox |
 | [design/news-board.md](design/news-board.md) | NEWS | The News Board: daily jobs, what they pay, hearts and Relationships, the Updates tab |
 | [design/guilds.md](design/guilds.md) | GUILD | Starting, joining and leaving guilds, codes, the guild master, profiles, the shared chest |

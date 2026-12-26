@@ -139,6 +139,43 @@ describe("ROOM-3, ROOM-4, ROOM-8, ROOM-10: a room of one's own", () => {
   });
 });
 
+describe("ROOM-24: who plays", () => {
+  const rows = () => within(screen.getByRole("list", { name: "Who plays" })).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
+  it("isn't asked while the game takes everyone", async () => {
+    await create();
+    await add("Lola Stakes");
+    await click(/Chess/);
+    expect(screen.queryByText("Who plays")).toBeNull();
+    await click("White");
+    await click("Black");
+    expect(screen.getByRole("button", { name: "Black, Lola Stakes" })).toBeInTheDocument();
+  });
+  it("the host swaps players, and may only watch", async () => {
+    await create();
+    await add("Lola Stakes");
+    await add("Gill Netter");
+    await click(/Chess/);
+    expect(rows()).toEqual(["You: playing", "Lola Stakes: playing", "Gill Netter: watching"]);
+    expect(screen.getByRole("button", { name: "Gill Netter: watching" })).toBeDisabled();
+    await click("You: playing");
+    expect(screen.getByText("Pick 1 more to play.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start" })).toBeDisabled();
+    await click("Gill Netter: watching");
+    await click("Start");
+    expect(await screen.findByTestId("chess")).toHaveTextContent("Watching");
+  });
+  it("carrom with four asks 1 v 1 or 2 v 2", async () => {
+    await create();
+    for (const name of ["Lola Stakes", "Gill Netter", "Rocky Rhodes"]) await add(name);
+    await click(/Carrom/);
+    expect(screen.getByRole("button", { name: "2 v 2" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Star" })).toBeInTheDocument();
+    await click("1 v 1");
+    expect(screen.queryByRole("button", { name: "Star" })).toBeNull();
+    expect(rows().filter((r) => r!.endsWith("playing"))).toHaveLength(2);
+  });
+});
+
 describe("ROOM-11: Show code", () => {
   it("is the first call, and shows the code", async () => {
     await create();
@@ -181,7 +218,7 @@ describe("ROOM-12, ROOM-14: joining", () => {
     expect(await screen.findByText("Waiting for host", {}, { timeout: 5000 })).toBeInTheDocument();
     const say = (m: object) => act(async () => PretendConnection.said[0]!(JSON.stringify(m)));
     const seat = (id: string, name: string) => ({ ...person(name), id, villager: null, away: false });
-    const state = { host: "h", seats: [seat("h", "Hal"), seat("s1", "Ana")], game: null, stage: "room", picks: {}, play: null, last: null, moves: 0 };
+    const state = { host: "h", seats: [seat("h", "Hal"), seat("s1", "Ana")], game: null, stage: "room", picks: {}, playing: ["h", "s1"], size: 2, play: null, last: null, moves: 0 };
     await say({ t: "state", state, seconds: 0 });
     expect(players()).toEqual(["HalHost", "AnaYou"]);
     expect(screen.queryByRole("button", { name: /Kick|Add villager|Show code/ })).toBeNull();

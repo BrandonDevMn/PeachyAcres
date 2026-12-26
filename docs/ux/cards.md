@@ -3,7 +3,7 @@
 Rule prefix: `CARDS` · Code: `frontend/src/components/PlayingCard.tsx`, `cards.ts`, `.playing-card` in `index.css` · Pictures:
 `public/cards/` (made by `scripts/make-cards.py`)
 
-The one deck that [Solitaire](solitaire.md) and [Blackjack](../design/casino.md) use.
+The one deck that [Solitaire](solitaire.md), [Blackjack](../design/casino.md) and [Poker](../design/poker.md) use.
 
 - **CARDS-1** The suits are the classic four, all the same size: hearts and diamonds in red, clubs and spades dark. Hints and VoiceOver use those names ("7 of
   hearts").

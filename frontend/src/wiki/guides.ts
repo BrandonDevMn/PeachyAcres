@@ -1109,7 +1109,8 @@ export const GUIDES: readonly WikiPage[] = [
       {
         lines: [
           "Rooms are in [[place:lola]], on the Rooms tab. They're free and just for fun: nothing is spent, and nothing is won.",
-          `Create a room and you're its host. Add people from town, ask friends in, or both: a game takes ${B.rooms.minPlayers} to ${B.rooms.maxPlayers} players. The host picks the game, and can kick anyone.`,
+          `Create a room and you're its host. Add people from town, ask friends in, or both: a room holds ${B.rooms.maxPlayers}. The host picks the game, and can kick anyone.`,
+          "The games are [[how:golf]], [[how:chess]], [[how:carrom]] and [[how:poker]]. When a game takes fewer than are in the room, the host picks who plays, and the rest watch.",
           "You can be in one room at a time. When the host leaves, it closes for everyone.",
         ],
       },
@@ -1118,7 +1119,7 @@ export const GUIDES: readonly WikiPage[] = [
         lines: [
           `The host taps Show code, and friends type it on their Rooms tab. It lets people in for ${B.rooms.inviteMinutes} minutes, or until the game starts. Everyone needs the same version of Peachy Acres.`,
           "Your phones talk straight to each other. Some networks don't allow that: the same Wi-Fi works best.",
-          `If your game closes, open the Rooms tab and tap Go back. Until then your turns pass quickly. A room lasts up to ${B.rooms.roomHours} hours.`,
+          `If your game closes, open the Rooms tab and tap Go back. Until then your turns pass quickly, but in chess you get the whole time. A room lasts up to ${B.rooms.roomHours} hours.`,
         ],
       },
     ],
@@ -1143,6 +1144,82 @@ export const GUIDES: readonly WikiPage[] = [
         lines: [
           "Fences, hay bales, rocks, cows and chickens bounce your ball. Pots, crates, pumpkins and snowmen smash.",
           "Spring has a pond: a ball in the water goes back to where it was, and the shot counts. Summer's soil and Fall's leaves slow a ball down, and on Winter's ice it hardly slows at all.",
+        ],
+      },
+    ],
+    { facts: [{ label: "Where", value: "[[place:lola]]" }] },
+  ),
+  guide(
+    "chess",
+    GAMES,
+    "Chess",
+    "A game for two, with a minute a move",
+    menuIcon("chess"),
+    [
+      {
+        lines: [
+          `Chess is played in a [[how:rooms|room]], by two. All the usual rules are in. You have ${B.chess.turnSeconds} seconds for each move, and lose when they run out.`,
+          "Tap a piece to see where it can go, then tap a square, or drag it there. A pawn that reaches the other end becomes a queen, rook, bishop or knight: you choose.",
+          "People from town are easy to beat.",
+        ],
+      },
+      {
+        title: "How it ends",
+        lines: [
+          "Checkmate wins. So does the other player resigning, leaving or running out of time.",
+          "It's a draw when the player to move has no move and isn't in check, when neither side has enough pieces left to win, when the same position comes a third time, after fifty moves each with nothing taken and no pawn moved, or when time runs out against only a king.",
+        ],
+      },
+    ],
+    { facts: [{ label: "Where", value: "[[place:lola]]" }] },
+  ),
+  guide(
+    "carrom",
+    GAMES,
+    "Carrom",
+    "Flick the striker, sink the pieces",
+    menuIcon("carrom"),
+    [
+      {
+        lines: [
+          `Carrom is played in a [[how:rooms|room]], one against one or two against two. The first side to ${B.carrom.goal} points wins, and partners share a score. They sit across from each other, with strikers of the same color.`,
+          `Slide your striker along your line, then drag back and let go: it goes the other way, harder the longer you drag. You have ${B.carrom.turnSeconds} seconds a shot.`,
+          `Anyone can sink any piece: the red queen is worth ${B.carrom.points.queen}, white ${B.carrom.points.white} and black ${B.carrom.points.black}. Sink one and you shoot again.`,
+          `Sink your striker and you lose your turn and ${B.carrom.foul} points. Whatever else went in on that shot comes back.`,
+          "If the board is empty first, the higher score wins.",
+        ],
+      },
+    ],
+    { facts: [{ label: "Where", value: "[[place:lola]]" }] },
+  ),
+  guide(
+    "poker",
+    GAMES,
+    "Poker",
+    "Texas Hold'em, and which hand beats which",
+    menuIcon("poker"),
+    [
+      {
+        lines: [
+          `Poker is played in a [[how:rooms|room]], by ${B.rooms.minPlayers} to ${B.rooms.maxPlayers}. Everyone starts with ${B.poker.chips} chips, only for the game, and the last one with chips wins.`,
+          "You get two cards that only you see. Five more come on the table: three, then one, then one, with a round of bets before and after each. The best five of the seven win the pot.",
+          `Two players a hand must bet before the cards: the blinds. They start at ${B.poker.blinds[0][0]} and ${B.poker.blinds[0][1]}, and go up every ${B.poker.handsPerLevel} hands.`,
+          `You have ${B.poker.turnSeconds} seconds to fold, check, call or raise. When they run out, you check if you can, and fold if you can't.`,
+          "All in for less than the others? You can win only as much from each as you put in.",
+        ],
+      },
+      {
+        title: "Best to worst",
+        lines: [
+          "Straight flush: five in a row, all one suit.",
+          "Four of a kind.",
+          "Full house: three of a kind and a pair.",
+          "Flush: five of one suit.",
+          "Straight: five in a row. An ace is high or low.",
+          "Three of a kind.",
+          "Two pair.",
+          "Pair.",
+          "High card. Between two equal hands, the higher cards win, and if those are the same too, the pot is split.",
         ],
       },
     ],

@@ -722,4 +722,57 @@ export const balance = {
       easy: { tries: 9, aim: 17, power: 0.35 },
     },
   },
+  /** docs/design/chess.md. */
+  chess: {
+    /** For each move. The user's (2026-12-26). */
+    turnSeconds: 60,
+    /** CHESS-10: how often a villager moves at random. All easy is the user's wish; the number is Claude's pick. */
+    villagerRandom: 0.3,
+  },
+  /** docs/design/carrom.md. Distances are in the board's own units: 400 wide, frame and all. */
+  carrom: {
+    /** What a sunk piece is worth, what wins, and what sinking the striker costs. The user's (2026-12-26). */
+    points: { queen: 50, white: 20, black: 10 },
+    goal: 160,
+    foul: 10,
+    /** Claude's pick, as in golf. */
+    turnSeconds: 20,
+    /** Claude's picks, to the end of this section. */
+    pieceRadius: 9,
+    strikerRadius: 13,
+    /** How near a pocket's middle something falls in. */
+    pocketRadius: 15.5,
+    /** How many times a piece the striker weighs. */
+    strikerWeight: 2,
+    /** A shot at full power, a second; and what a second takes from a piece's speed: a fixed part, and a share of it. */
+    fullSpeed: 1000,
+    slow: 85,
+    drag: 0.75,
+    /** The share of its speed something keeps off the frame, and off another piece. */
+    bounce: { frame: 0.75, piece: 0.92 },
+    /** No shot goes on longer than this. */
+    rollSeconds: 6,
+    /** CARROM-13: shots a villager thinks of, and the most their aim (degrees) and power (a share) can be off. All easy is the user's wish. */
+    villager: { tries: 2, aim: 14, power: 0.3 },
+  },
+  /** docs/design/poker.md. Chips are only for the game. */
+  poker: {
+    /** What everyone starts with. The user's (2026-12-26). */
+    chips: 200,
+    /** Small and big, one pair a level; the last stays. It starts at the user's 1 and 2; the rest is Claude's pick, for the user's 15 minutes a game. */
+    blinds: [[1, 2], [2, 4], [4, 8], [8, 16], [15, 30], [30, 60], [60, 120], [100, 200]],
+    handsPerLevel: 3,
+    /** Claude's pick, as in golf. */
+    turnSeconds: 20,
+    /** How long a hand's end is up: won because everyone folded, or with cards shown, and for each round of cards dealt after the last bet. Claude's picks. */
+    foldedSeconds: 2.5,
+    shownSeconds: 5,
+    dealSeconds: 1,
+    /**
+     * POKER-13: how villagers play. `guesses`: hands they imagine to see how good theirs is. They call when their chance is above `calls`
+     * times what the pot asks, and `cheap` of the time anyway when it costs a big blind or less. They raise hands from `good` up `raises` of
+     * the time, and bluff `bluffs` of it. Claude's picks.
+     */
+    villager: { guesses: 40, calls: 1.1, cheap: 0.4, good: 0.65, raises: 0.35, bluffs: 0.04 },
+  },
 } as const;

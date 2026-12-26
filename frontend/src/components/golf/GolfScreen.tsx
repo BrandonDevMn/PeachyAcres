@@ -7,10 +7,10 @@ import { GOLF_PICTURES, iconSrc } from "../../icons";
 import { calm } from "../../motion";
 import type { GameScreenProps } from "../../rooms/games";
 import type { Seat } from "../../rooms/room";
-import AvatarHead from "../AvatarHead";
 import FullScreen from "../FullScreen";
 import { Shout, useFrames } from "../miniGames/shared";
-import { mainButton, sideButton } from "../rooms/ui";
+import { AskToLeave, Clock, Panel, Portrait } from "../rooms/gameUi";
+import { mainButton } from "../rooms/ui";
 
 // Golf on the screen, docs/design/golf.md (GOLF-5, GOLF-12, GOLF-17 to GOLF-20). The course is 300 by 400 of its own units, and the
 // screen only scales it: `u` turns units into a share of its width.
@@ -78,24 +78,6 @@ function Fence({ at: [x1, y1, x2, y2] }: { at: readonly [number, number, number,
   );
 }
 
-function Portrait({ seat, ball, className = "" }: { seat: Seat; ball?: string; className?: string }) {
-  return (
-    <span className={`relative inline-block ${className}`}>
-      <AvatarHead avatar={seat.avatar} armor={seat.armor} className={`h-full w-full rounded-xl ${seat.away ? "opacity-40" : ""}`} />
-      {ball && <img src={ball} alt="" className="absolute -bottom-1 -right-1 h-1/2 w-1/2 rounded-full ring-2 ring-white" />}
-    </span>
-  );
-}
-
-const Panel = ({ title, children }: { title: string; children: ReactNode }) => (
-  <div className="absolute inset-0 z-[600] flex items-center justify-center bg-black/35 px-5">
-    <section aria-label={title} className="max-h-[80%] w-full overflow-y-auto rounded-2xl bg-card p-5 text-center text-bark shadow-lg">
-      <h2 className="font-rounded text-2xl font-bold text-peach-600">{title}</h2>
-      {children}
-    </section>
-  </div>
-);
-
 /** GOLF-3: everyone's holes and total, lowest first. */
 function Scores({ play, seats, ballOf }: { play: GolfPlay; seats: readonly Seat[]; ballOf: (seat: string) => string | undefined }) {
   const order = [...play.order].sort((a, b) => totalOf(play, a) - totalOf(play, b));
@@ -119,7 +101,7 @@ function Scores({ play, seats, ballOf }: { play: GolfPlay; seats: readonly Seat[
             seat && (
               <tr key={id}>
                 <td className="flex min-w-0 items-center gap-2 py-1">
-                  <Portrait seat={seat} ball={ballOf(id)} className="h-9 w-9 shrink-0" />
+                  <Portrait seat={seat} badge={ballOf(id)} className="h-9 w-9 shrink-0" />
                   <span className="max-w-32 truncate">{seat.userName}</span>
                 </td>
                 {(play.scores[id] ?? []).map((n, i) => (
@@ -334,7 +316,7 @@ export default function GolfScreen({ room, view, onDone }: GameScreenProps) {
               return (
                 seat && (
                   <li key={id} aria-current={settled && id === latest.turn ? "true" : undefined} className={`flex w-12 min-w-0 flex-col items-center rounded-lg p-0.5 text-[11px] font-semibold leading-tight ${settled && id === latest.turn ? "bg-peach-600 text-white" : ""}`}>
-                    <Portrait seat={seat} ball={ballOf(id)} className="h-9 w-9" />
+                    <Portrait seat={seat} badge={ballOf(id)} className="h-9 w-9" />
                     <span className="mt-1 w-full truncate text-center">{id === me ? "You" : seat.villager ? seat.userName.split(" ")[0] : seat.userName}</span>
                     <span aria-label={`${totalOf(shown, id) + (shown.shots[id] ?? 0)} shots`}>{totalOf(shown, id) + (shown.shots[id] ?? 0)}</span>
                   </li>
@@ -410,19 +392,7 @@ export default function GolfScreen({ room, view, onDone }: GameScreenProps) {
             )}
           </Panel>
         )}
-        {asking && (
-          <Panel title="Leave the game?">
-            <p className="mt-2">{hosting ? "You're the host: the game ends and the room closes for everyone." : "You leave the room too. The others play on."}</p>
-            <div className="mt-5 flex flex-col gap-2">
-              <button type="button" onClick={() => setAsking(false)} className={mainButton}>
-                Keep playing
-              </button>
-              <button type="button" onClick={() => room.leave()} className={sideButton}>
-                Leave
-              </button>
-            </div>
-          </Panel>
-        )}
+        {asking && <AskToLeave room={room} hosting={hosting} onStay={() => setAsking(false)} />}
       </div>
     </FullScreen>
   );
@@ -439,22 +409,6 @@ function Arrow({ at, aim }: { at: Spot; aim: GolfAim }) {
       <span className="absolute rounded bg-bark/80 px-1 text-xs font-bold text-white" style={{ right: 0, bottom: "110%", transform: `rotate(${-aim.angle}rad)` }}>
         {Math.round(aim.power * 100)}%
       </span>
-    </span>
-  );
-}
-
-/** GOLF-7: what's left of the turn. */
-function Clock({ clock, seconds }: { clock: { from: number; until: number } | null; seconds: number }) {
-  const [, tick] = useState(0);
-  useEffect(() => {
-    if (!clock) return;
-    const timer = window.setInterval(() => tick((n) => n + 1), 250);
-    return () => window.clearInterval(timer);
-  }, [clock]);
-  const left = clock ? Math.min(seconds, Math.max(0, Math.ceil((clock.until - Date.now()) / 1000))) : seconds;
-  return (
-    <span role="timer" aria-label={`${left} seconds left`} className={`tabular-nums ${clock ? "" : "opacity-0"} ${left <= 5 ? "text-red-700" : ""}`}>
-      {left}s
     </span>
   );
 }

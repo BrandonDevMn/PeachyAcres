@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GATHER_MS, type Link, STUN, webRtc } from "../src/rooms/link";
 import { GAMES } from "../src/rooms/games";
+import { offersOf } from "../src/rooms/room";
 import { balance } from "@shared/balance";
 
 // Covers docs/design/rooms.md ROOM-14 (the WebRTC side) and ROOM-22.
@@ -84,11 +85,15 @@ describe("ROOM-14: a direct connection", () => {
 });
 
 describe("ROOM-22: games", () => {
-  it("each has a pick for everyone a room holds, all different", () => {
+  it("each has a pick for everyone who can play it, all different", () => {
     for (const { rules } of Object.values(GAMES)) {
-      const ids = rules.picks.options.map((o) => o.id);
-      expect(new Set(ids).size).toBe(ids.length);
-      expect(ids.length).toBeGreaterThanOrEqual(balance.rooms.maxPlayers);
+      expect(Math.max(...rules.players)).toBeLessThanOrEqual(balance.rooms.maxPlayers);
+      expect(rules.players[0]).toBeGreaterThanOrEqual(balance.rooms.minPlayers);
+      for (const n of rules.players) {
+        const ids = offersOf(rules, n).map((o) => o.id);
+        expect(new Set(ids).size).toBe(ids.length);
+        expect(ids.length).toBeGreaterThanOrEqual(n);
+      }
     }
   });
 });

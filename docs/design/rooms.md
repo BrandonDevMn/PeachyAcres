@@ -4,8 +4,8 @@ Rule prefix: `ROOM` · Numbers: `balance.rooms` · Code: `frontend/src/rooms/` (
 `link.ts` WebRTC, `live.ts` the one this phone is in), `components/rooms/`; `backend/src/routes/rooms.ts`, `game/rooms.ts` · Table: `room_seats`
 
 Players meet in a room at Lola's casino and play a live game together, with townspeople in any seat they like. The phones talk to each other; the
-server only helps them find each other, and as little as it can. Everything here is the user's choice (2026-12-26) unless it says otherwise. The first
-game is [Golf](golf.md).
+server only helps them find each other, and as little as it can. Everything here is the user's choice (2026-12-26) unless it says otherwise. The games are
+[Golf](golf.md), [chess](chess.md), [carrom](carrom.md) and [poker](poker.md).
 
 ## The Rooms tab
 
@@ -21,14 +21,20 @@ game is [Golf](golf.md).
 ## In a room
 
 - **ROOM-5** Whoever creates a room is its host, who picks the game, adds villagers, kicks anyone and starts. Everyone else sees "Waiting for host".
-- **ROOM-6** A room has `balance.rooms.maxPlayers` seats, villagers included. Start is off until `minPlayers` are taken.
+- **ROOM-6** A room has `balance.rooms.maxPlayers` seats, villagers included. Each game says how many can play it (chess: 2; carrom: 2 or 4).
+  Start is off until that many are playing.
 - **ROOM-7** Add villager lists the 12 townspeople. Each can be in a room once.
-- **ROOM-8** Once the host picks a game, everyone picks theirs (in Golf, a ball), and nobody can take one that's taken: when two tap at once the host's
-  phone decides. The host picks for villagers. Picks can change until Start, which gives anyone without one a random one that's left, and doesn't
-  wait for them. Friends can join until Start, not during a game.
+- **ROOM-8** Once the host picks a game, everyone picks theirs (in Golf, a ball; in chess, a side), and nobody can take one that's taken: when two
+  tap at once the host's phone decides. The host picks for villagers. Picks can change until Start, which gives players without one a random one that's
+  left, and doesn't wait for them. Friends can join until Start, not during a game.
 - **ROOM-9** After a game everyone is back in the room, and the host can start another.
 - **ROOM-10** Leave is in the tab, in the room and in the game, and asks first. When the host leaves, the game ends and the room closes for everyone.
   Someone kicked can't come back to that room.
+- **ROOM-24** When more people are in the room than a game seats, the host picks who plays, and can change it until Start: in carrom,
+  1 v 1 or 2 v 2 too. The host and whoever came first are chosen to begin with. The rest watch. A game for any number, like Golf and poker, takes
+  everyone.
+- **ROOM-25** Whoever watches sees the whole game live, with "Watching" where a player has their buttons, and can't make a move. When one leaves, the
+  game goes on.
 - **ROOM-23** With the player elsewhere in the game, a toast says when their room picks a game and when it starts.
 
 ## Friends
@@ -45,13 +51,16 @@ game is [Golf](golf.md).
 - **ROOM-15** The host's phone asks who's waiting every `pollSeconds`, for `inviteMinutes` after Show code or until Start. Then Show code lets people in again.
 - **ROOM-16** When two phones can't connect within `connectSeconds`, the friend is told "Couldn't connect. Try the same Wi-Fi." and gives up the seat.
   *Why no relay:* the user wants no new services in the first version. Some networks, mostly cellular and offices, block direct connections.
+- **ROOM-26** A game can keep things from players. The host's phone sends each phone only what its player may see, and whoever watches only what everyone
+  may see. The host's phone itself holds everything, but shows its player no more than theirs.
+  *Why:* somebody's phone has to deal, and the server never hears about a game (ROOM-14).
 
 ## Losing each other
 
 - **ROOM-17** A phone not heard from for `lostSeconds` shows as "Reconnecting" to the others. The room is kept on every phone, so after the game is closed
   the tab still says "You're in a room", and Go back connects again through the server and goes on from there.
-- **ROOM-18** While a friend is gone the game goes on, and each of their turns passes after `awaySeconds`. While the host is gone the game waits; once
-  they're back, friends get time to find them before a turn passes.
+- **ROOM-18** While a friend is gone the game goes on, and each of their turns passes after `awaySeconds`, or after a whole turn in a game that says
+  so (chess). While the host is gone the game waits; once they're back, friends get time to find them before a turn passes.
 - **ROOM-19** A room with a code closes `roomHours` after it got it. A closed room never stops anyone creating or joining another.
 - **ROOM-20** When the host comes back on another version of the game, the room stays but the game under way starts over.
 - **ROOM-21** (device) Two iPhones on one Wi-Fi connect, play a whole game, and get back in after one is closed.
@@ -59,7 +68,7 @@ game is [Golf](golf.md).
 ## Adding a game
 
 - **ROOM-22** A room knows nothing of a game's rules. A game is a `LiveGame` (`rooms/game.ts`) and a screen, in one entry of `GAMES` (`rooms/games.ts`):
-  what players pick, whose turn it is, what a move does, what villagers do. The room does the seats, the clock, the phones and coming back.
+  how many play, what they pick, whose turn it is, what a move does, what villagers do, and what's hidden from whom. The room does the seats, the clock, the phones and coming back.
   *Why:* the user expects more live games.
 
 ## Ideas / not now

@@ -2,7 +2,7 @@ import { balance } from "@shared/balance";
 import type { Looks, RoomSeatsResponse } from "@shared/types";
 import { readPhone, writePhone } from "../phoneStore";
 import { type RoomApi, RoomRefusal, thisBuild } from "./api";
-import type { LiveGame } from "./game";
+import type { LiveGame, PickOption } from "./game";
 import type { Connector, Link } from "./link";
 import { type VillagerId, villagerLooks, villagerName } from "./villagers";
 
@@ -34,6 +34,10 @@ export interface RoomState {
   game: string | null;
   stage: "room" | "picking" | "playing";
   picks: Record<string, string>;
+  /** ROOM-24: who plays, in the order they were chosen; the rest watch. */
+  playing: string[];
+  /** ROOM-24: how many are to play. 0 until a game is picked. */
+  size: number;
   play: unknown;
   /** The game that just ended, for its last screen. */
   last: unknown;
@@ -97,6 +101,29 @@ export const COULDNT_CONNECT = "Couldn't connect. Try the same Wi-Fi.";
 const NO_SERVER = "Couldn't reach Peachy Acres. Try again.";
 const inWords = (e: unknown) => (e instanceof RoomRefusal ? e.message : NO_SERVER);
 const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
+
+/** A game for any number: everyone in the room plays, and there's nothing to choose. */
+export const forEveryone = (game: LiveGame): boolean => game.players.length > 2;
+/** ROOM-24: how many can play this with so many in the room: as many as fit, or `wanted` when that does. */
+function sizeFor(game: LiveGame, seats: number, wanted: number): number {
+  const fits = game.players.filter((n) => n <= seats);
+  return fits.includes(wanted) && !forEveryone(game) ? wanted : (fits.at(-1) ?? game.players[0]!);
+}
+/** What this many players can pick from. */
+export const offersOf = (game: LiveGame, players: number): readonly PickOption[] => game.offers?.(players) ?? game.picks.options;
+/** Drops picks of anyone who doesn't play now, and of what isn't on offer. */
+function tidyPicks(game: LiveGame, state: RoomState): RoomState {
+  const offered = offersOf(game, state.size).map((o) => o.id);
+  return { ...state, picks: Object.fromEntries(Object.entries(state.picks).filter(([seat, o]) => state.playing.includes(seat) && offered.includes(o))) };
+}
+/** ROOM-24: the players when who's in the room, the game or its size changed: those chosen stay, and whoever came first fills up. */
+function choosePlayers(game: LiveGame | null, state: RoomState, wanted = state.size): RoomState {
+  if (!game) return { ...state, playing: [], size: 0 };
+  const size = sizeFor(game, state.seats.length, wanted);
+  const stay = state.playing.filter((id) => state.seats.some((s) => s.id === id)).slice(0, size);
+  const more = state.seats.map((s) => s.id).filter((id) => !stay.includes(id));
+  return tidyPicks(game, { ...state, size, playing: [...stay, ...more.slice(0, size - stay.length)] });
+}
 
 /** `promise`, or null after `ms`. */
 async function within<T>(promise: Promise<T>, ms: number): Promise<T | null> {
@@ -169,7 +196,7 @@ export class Room {
   /** ROOM-11: a new room, only on this phone. */
   static create(deps: RoomDeps, me: Person): Room {
     const id = crypto.randomUUID();
-    const state: RoomState = { host: id, seats: [{ ...me, id, villager: null, away: false }], game: null, stage: "room", picks: {}, play: null, last: null, moves: 0 };
+    const state: RoomState = { host: id, seats: [{ ...me, id, villager: null, away: false }], game: null, stage: "room", picks: {}, playing: [], size: 0, play: null, last: null, moves: 0 };
     const room = new Room(deps, me.userName, { state, me: id, hosting: true, code: null });
     room.save();
     return room;
@@ -189,7 +216,7 @@ export class Room {
       void deps.api.leave().catch(() => {});
       throw new Error(COULDNT_CONNECT);
     }
-    const blank: RoomState = { host: "", seats: [{ ...me, id: reached.seat, villager: null, away: false }], game: null, stage: "room", picks: {}, play: null, last: null, moves: 0 };
+    const blank: RoomState = { host: "", seats: [{ ...me, id: reached.seat, villager: null, away: false }], game: null, stage: "room", picks: {}, playing: [], size: 0, play: null, last: null, moves: 0 };
     const room = new Room(deps, me.userName, { state: blank, me: reached.seat, hosting: false, code: reached.code });
     room.until = Date.now() + B.roomHours * 3600 * SECOND;
     room.hearHost(reached.link);
@@ -201,7 +228,10 @@ export class Room {
   static resume(deps: RoomDeps, farmer: string): Room | null {
     const saved = savedRoom(farmer);
     if (!saved) return null;
-    const { state, me, hosting, code } = saved;
+    const { me, hosting, code } = saved;
+    // A room kept from before games had watchers: everyone in it played.
+    const all = saved.state.game ? saved.state.seats.map((s) => s.id) : [];
+    const state: RoomState = { ...saved.state, playing: saved.state.playing ?? all, size: saved.state.size ?? all.length };
     const room = new Room(deps, farmer, { state, me, hosting, code });
     room.until = saved.until;
     if (hosting) room.takeUp(saved.commit !== thisBuild().commit);
@@ -246,7 +276,7 @@ export class Room {
   addVillager(who: VillagerId): void {
     const { state, hosting } = this.view;
     if (!hosting || state.stage === "playing" || state.seats.length >= B.maxPlayers || state.seats.some((s) => s.villager === who)) return;
-    this.tell({ ...state, seats: [...state.seats, { id: `villager-${who}`, villager: who, userName: villagerName(who), ...villagerLooks(who), away: false }] });
+    this.tell(choosePlayers(state.stage === "picking" ? this.game : null, { ...state, seats: [...state.seats, { id: `villager-${who}`, villager: who, userName: villagerName(who), ...villagerLooks(who), away: false }] }));
   }
 
   /** ROOM-5: anyone but the host, villagers too. */
@@ -266,7 +296,21 @@ export class Room {
   pickGame(id: string | null): void {
     const { state, hosting } = this.view;
     if (!hosting || state.stage === "playing" || (id !== null && !this.deps.games[id])) return;
-    this.tell({ ...state, game: id, stage: id ? "picking" : "room", picks: {}, last: null });
+    this.tell(choosePlayers(id ? this.deps.games[id]! : null, { ...state, game: id, stage: id ? "picking" : "room", picks: {}, playing: [], size: 0, last: null }, 0));
+  }
+
+  /** ROOM-24: how many play, such as 1 v 1 or 2 v 2. */
+  setSize(size: number): void {
+    const { state, hosting } = this.view;
+    if (hosting && state.stage === "picking" && this.game?.players.includes(size)) this.tell(choosePlayers(this.game, state, size));
+  }
+
+  /** ROOM-24: the host takes a player out, or puts someone who watches in the free place. */
+  setPlaying(seat: string, plays: boolean): void {
+    const { state, hosting } = this.view;
+    if (!hosting || state.stage !== "picking" || !this.game || !state.seats.some((s) => s.id === seat)) return;
+    if (plays === state.playing.includes(seat) || (plays && state.playing.length >= state.size)) return;
+    this.tell(tidyPicks(this.game, { ...state, playing: plays ? [...state.playing, seat] : state.playing.filter((id) => id !== seat) }));
   }
 
   /** ROOM-8: your own, or a villager's when you host. */
@@ -279,7 +323,7 @@ export class Room {
     if (seat === me || state.seats.find((s) => s.id === seat)?.villager) this.picked(seat, option);
   }
 
-  canStart = (): boolean => this.view.hosting && this.view.state.stage === "picking" && this.view.state.seats.length >= B.minPlayers;
+  canStart = (): boolean => this.view.hosting && this.view.state.stage === "picking" && !!this.game?.players.includes(this.view.state.playing.length) && this.view.state.playing.length === this.view.state.size;
 
   /** ROOM-6, ROOM-8. */
   start(): void {
@@ -287,14 +331,20 @@ export class Room {
     const game = this.game;
     if (!this.canStart() || !game) return;
     const picks = { ...state.picks };
-    const left = game.picks.options.map((o) => o.id).filter((id) => !Object.values(picks).includes(id));
-    for (const s of state.seats) picks[s.id] ??= left.splice(Math.floor(this.deps.random() * left.length), 1)[0]!;
+    const left = offersOf(game, state.size).map((o) => o.id).filter((id) => !Object.values(picks).includes(id));
+    for (const id of state.playing) picks[id] ??= left.splice(Math.floor(this.deps.random() * left.length), 1)[0]!;
     this.openUntil = 0;
     if (code && this.view.open) void this.deps.api.letIn(false).catch(() => {});
     this.set({ open: false, showing: null, replay: null });
     this.look(); // nobody else is coming: it stops asking
-    this.tell({ ...state, picks, stage: "playing", last: null, play: game.start(state.seats.map((s) => s.id)), moves: state.moves + 1 });
+    this.tell({ ...state, picks, stage: "playing", last: null, play: this.begin(game, state.playing, picks), moves: state.moves + 1 });
     this.runTurn(0);
+  }
+
+  /** A new game, in the order people sit in the room. */
+  private begin(game: LiveGame, playing: readonly string[], picks: Record<string, string>): unknown {
+    const play = game.start(this.view.state.seats.map((s) => s.id).filter((id) => playing.includes(id)), picks, this.deps.random);
+    return game.deal?.(play, this.deps.random) ?? play;
   }
 
   /** What the player is doing with their turn, for the others to see. */
@@ -309,6 +359,8 @@ export class Room {
     const game = this.game;
     if (state.stage !== "playing" || !game || game.turn(state.play) !== me) return false;
     if (hosting) return this.moved(me, move);
+    // ROOM-26: this phone can't know what comes of it. The host's says.
+    if (game.seenBy) return this.ask({ t: "move", move }), true;
     const after = game.move(state.play, me, move);
     if (after === null) return false;
     this.ask({ t: "move", move });
@@ -340,7 +392,7 @@ export class Room {
   private picked(seat: string, option: string): void {
     const { state } = this.view;
     const game = this.game;
-    if (state.stage !== "picking" || !game?.picks.options.some((o) => o.id === option)) return;
+    if (state.stage !== "picking" || !game || !state.playing.includes(seat) || !offersOf(game, state.size).some((o) => o.id === option)) return;
     if (Object.entries(state.picks).some(([s, o]) => o === option && s !== seat)) return;
     this.tell({ ...state, picks: { ...state.picks, [seat]: option } });
   }
@@ -356,12 +408,12 @@ export class Room {
     if (state.stage !== "playing" || !game || game.turn(state.play) !== seat) return false;
     const next = move === null ? game.pass(state.play, seat) : game.move(state.play, seat, move);
     if (next === null) return false;
-    const after = game.skip(next, this.villagers(), this.deps.random);
+    const after = game.skip(game.deal?.(next, this.deps.random) ?? next, this.villagers(), this.deps.random);
     const seconds = game.seconds(state.play, move, after);
     const over = game.turn(after) === null;
     const now: RoomState = { ...state, moves: state.moves + 1, play: over ? null : after, last: over ? after : null, stage: over ? "room" : "playing" };
     this.set({ state: now, replay: { key: now.moves, seat, move, before: state.play }, showing: null });
-    this.all({ t: "move", seat, move, state: now, seconds });
+    this.each((to) => ({ t: "move", seat, move, state: this.seen(now, to), seconds }));
     this.save();
     this.runTurn(seconds);
     return true;
@@ -396,7 +448,7 @@ export class Room {
       return;
     }
     // ROOM-18: nobody waits long for someone who's gone.
-    const has = who?.away ? Math.max(B.awaySeconds * SECOND, this.graceUntil - Date.now()) : game.turnSeconds * SECOND + (seat === me ? 0 : LATE_MS);
+    const has = who?.away ? Math.max((game.awaySeconds ?? B.awaySeconds) * SECOND, this.graceUntil - Date.now()) : game.turnSeconds * SECOND + (seat === me ? 0 : LATE_MS);
     this.turnTimer = window.setTimeout(() => this.moved(seat, null), start + has);
   }
 
@@ -410,14 +462,18 @@ export class Room {
     if (!state.seats.some((s) => s.id === seat)) return;
     const { [seat]: _, ...picks } = state.picks;
     const next: RoomState = { ...state, seats: state.seats.filter((s) => s.id !== seat), picks };
-    if (state.stage !== "playing") return this.tell(next);
+    if (state.stage !== "playing") return this.tell(state.stage === "picking" ? choosePlayers(this.game, next) : next);
+    // ROOM-25: only someone watching.
+    if (!state.playing.includes(seat)) return this.tell(next);
+    next.playing = state.playing.filter((id) => id !== seat);
     const game = this.game!;
     const before = game.turn(state.play);
-    // GOLF-8, or any game's: not enough players left.
-    if (next.seats.length < B.minPlayers) this.tell({ ...next, stage: "room", play: null, moves: state.moves + 1 });
+    const left = game.leave(state.play, seat);
+    const play = game.deal?.(left, this.deps.random) ?? left;
+    const over = game.turn(play) === null;
+    // GOLF-8: one player left, in a game that doesn't say who won by that.
+    if (!over && next.playing.length < B.minPlayers) this.tell({ ...next, stage: "room", play: null, moves: state.moves + 1 });
     else {
-      const play = game.leave(state.play, seat);
-      const over = game.turn(play) === null;
       this.tell({ ...next, play: over ? null : play, last: over ? play : null, stage: over ? "room" : "playing", moves: state.moves + 1 });
       if (!over && before !== seat) return;
     }
@@ -440,13 +496,13 @@ export class Room {
       this.heard.set(seat, Date.now());
       this.away(seat, false);
       const m = JSON.parse(text) as ToHost;
-      if (m.t === "hi") this.say(seat, { t: "state", state: this.view.state, seconds: this.untilClock() });
+      if (m.t === "hi") this.say(seat, { t: "state", state: this.seen(this.view.state, seat), seconds: this.untilClock() });
       else if (m.t === "pick") this.picked(seat, m.pick);
       else if (m.t === "bye") this.gone(seat);
       else if (m.t === "show" && this.turnOf() === seat) {
         this.set({ showing: { seat, show: m.show } });
         this.all({ t: "show", seat, show: m.show }, seat);
-      } else if (m.t === "move" && !this.moved(seat, m.move)) this.say(seat, { t: "state", state: this.view.state, seconds: this.untilClock() });
+      } else if (m.t === "move" && !this.moved(seat, m.move)) this.say(seat, { t: "state", state: this.seen(this.view.state, seat), seconds: this.untilClock() });
     };
   }
 
@@ -503,7 +559,7 @@ export class Room {
       const open = await within(link, B.connectSeconds * SECOND);
       if (!open) return cancel();
       if (this.view.over || !welcome()) return open.close();
-      if (!known()) this.tell({ ...this.view.state, seats: [...this.view.state.seats, { userName: who.userName, avatar: who.avatar, armor: who.armor, id: seat, villager: null, away: false }] });
+      if (!known()) this.tell(choosePlayers(this.view.state.stage === "picking" ? this.game : null, { ...this.view.state, seats: [...this.view.state.seats, { userName: who.userName, avatar: who.avatar, armor: who.armor, id: seat, villager: null, away: false }] }));
       this.hearFriend(seat, open);
       this.away(seat, false);
     } catch {
@@ -518,7 +574,7 @@ export class Room {
     const { state, me, code } = this.view;
     const game = this.game;
     const seats = state.seats.map((s) => ({ ...s, away: !s.villager && s.id !== me }));
-    const again = changed && state.stage === "playing" && game ? { play: game.start(seats.map((s) => s.id)), moves: state.moves + 1 } : {};
+    const again = changed && state.stage === "playing" && game ? { play: this.begin(game, state.playing, state.picks), moves: state.moves + 1 } : {};
     this.set({ state: { ...state, seats, last: null, ...again } });
     this.save();
     if (code) {
@@ -632,12 +688,23 @@ export class Room {
     const text = JSON.stringify(m);
     for (const [seat, link] of this.links) if (seat !== but) link.send(text);
   }
+  /** To every phone, its own words. */
+  private each(m: (seat: string) => ToFriend): void {
+    for (const [seat, link] of this.links) link.send(JSON.stringify(m(seat)));
+  }
+  /** ROOM-26: the room as one phone may know it. Someone watching sees what everyone may. */
+  private seen(state: RoomState, seat: string): RoomState {
+    const game = state.game ? this.deps.games[state.game] : null;
+    if (!game?.seenBy) return state;
+    const as = (play: unknown) => (play ? game.seenBy!(play, state.playing.includes(seat) ? seat : null) : play);
+    return { ...state, play: as(state.play), last: as(state.last) };
+  }
   private ask = (m: ToHost): void => this.links.get("host")?.send(JSON.stringify(m));
 
   /** The host's: a new state, for every phone. */
   private tell(state: RoomState): void {
     this.set({ state });
-    this.all({ t: "state", state, seconds: this.untilClock() });
+    this.each((to) => ({ t: "state", state: this.seen(state, to), seconds: this.untilClock() }));
     this.save();
   }
   private set(more: Partial<RoomView>): void {

@@ -138,6 +138,7 @@ export const GOLF: LiveGame<GolfPlay, GolfMove, GolfAim> = {
   name: "Golf",
   about: "4 holes, one for each season",
   icon: menuIcon("golf"),
+  players: [2, 3, 4, 5, 6, 7, 8],
   picks: {
     ask: "Pick your ball",
     options: [
