@@ -48,6 +48,8 @@ export interface MenuBar {
   solidBar?: boolean;
   /** OFF-1: no bar with stats and the launcher: with no connection there is no farm to show. */
   noBar?: boolean;
+  /** AVATAR-23, AVATAR-24: who and what is in the picture. */
+  inBanner?: ReactNode;
   /** SHELL-22: the page fills the screen and never scrolls; what's in it takes the room there is. */
   still?: boolean;
   player: {
@@ -70,8 +72,6 @@ export interface MenuBar {
   hereSrc?: string;
   /** SHELL-18: the ids of the last places opened, newest first. */
   recent?: readonly string[];
-  /** AVATAR-13: who stands on the bar. */
-  onBar?: ReactNode;
   /** SHELL-9: each page keeps its own scroll position. */
   scrollKey?: string;
 }
@@ -248,7 +248,9 @@ export default function AppShell({
       {hero && (
         <>
           <div ref={heroRef} className="-mx-3">
-            <HeroBanner src={menu.bannerSrc!} alt={menu.bannerAlt ?? menu.name} curved={menu.curved} />
+            <HeroBanner src={menu.bannerSrc!} alt={menu.bannerAlt ?? menu.name} curved={menu.curved}>
+              {menu.inBanner}
+            </HeroBanner>
           </div>
         </>
       )}
@@ -366,7 +368,6 @@ export default function AppShell({
               </>
             )}
           </div>
-          {menu.onBar}
         </footer>
       )}
     </div>

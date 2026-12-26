@@ -307,10 +307,12 @@ export const BONFIRE_PICTURES = {
   flame4: "/bonfire/flame-4.webp",
 } as const;
 
-/** The avatar: the farmer, and which parts of it to color, whole and in pieces (docs/ux/avatar.md), written by scripts/make-avatar.py. */
-export const AVATAR_PICTURES = { farmer: "/avatar/farmer.webp", parts: "/avatar/parts.webp", pieces: "/avatar/pieces.webp", piecesParts: "/avatar/pieces-parts.webp" } as const;
-/** A hat's or a mask's, written by scripts/make-headwear.py. Loaded when it's worn, not up front. */
-export const headwearPictures = (id: string) => ({ front: `/avatar/headwear/${id}.webp`, back: `/avatar/headwear/${id}-back.webp`, fit: `/avatar/headwear/${id}-fit.webp`, icon: `/avatar/headwear/${id}-icon.png` });
+/** The avatar's sheets by name (src/avatarLook.ts sheetsOf), written by scripts/make-avatar.py and make-headwear.py. In beta, so never loaded up front. */
+export const avatarSheet = (name: string) => `/avatar/${name}.webp`;
+/** Something to wear, for its button. */
+export const wearIcon = (slot: string, id: string) => `/avatar/${slot}/${id}-icon.webp`;
+/** The action stages (docs/ux/avatar.md AVATAR-23), written by scripts/make-stages.py. */
+export const STAGE_PICTURES = { fishing: "/avatar/stages/fishing.webp", mining: "/avatar/stages/mining.webp", foraging: "/avatar/stages/foraging.webp" } as const;
 
 /** Solitaire's table, what's painted on it and its buttons (docs/ux/solitaire.md), written by scripts/make-solitaire.py. */
 export const SOLITAIRE_PICTURES = {
@@ -347,7 +349,7 @@ export const BACKDROPS: Record<Month, string> = {
 };
 
 /** Every picture the game loads up front (DS-6): the icons and the location banners. */
-export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...new Set(Object.values(FARM_BANNERS)), ...Object.values(TOWN_BANNERS), ...Object.values(GAME_PICTURES), ...Object.values(AQUARIUM_PICTURES), ...Object.values(BONFIRE_PICTURES), ...Object.values(AVATAR_PICTURES), ...balance.misc.dice.map(diePicture), PARCHMENT_PICTURE, ...Object.values(SOLITAIRE_PICTURES), ...CARD_PICTURES, FARM_MENU_PICTURE];
+export const PRELOAD_IMAGES: readonly string[] = [...ALL_ICONS.map((id) => `/icons/${id}.png`), ...new Set(Object.values(FARM_BANNERS)), ...Object.values(TOWN_BANNERS), ...Object.values(GAME_PICTURES), ...Object.values(AQUARIUM_PICTURES), ...Object.values(BONFIRE_PICTURES), ...balance.misc.dice.map(diePicture), PARCHMENT_PICTURE, ...Object.values(SOLITAIRE_PICTURES), ...CARD_PICTURES, FARM_MENU_PICTURE];
 
 /** What the places that work with no connection show (docs/ux/offline.md OFF-7): Shelf Help has every item's icon. */
 export const OFFLINE_PICTURES: readonly string[] = [

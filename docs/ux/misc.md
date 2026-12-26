@@ -109,7 +109,7 @@ Code: `frontend/src/beta.ts`, `src/switches.ts`
 - **MISC-17** Settings has a "Beta features" switch: "Show things that aren't finished yet." It's off until switched on, for everyone, works at
   once, and is kept on the phone for every farmer on it. It only hides: the server knows nothing of it, and nothing is lost.
 - **MISC-18** While it's off, what's in beta has no tile, no search result, no Recent place, no row in Todos and nothing in the library
-  (LIB-12). The list is `BETA`; for now, Delving. The farmer on the bar (AVATAR-13) is in beta too. A battle under way still shows its way back, whatever the switch says, and one that was in
+  (LIB-12). The list is `BETA`; for now, Delving. The avatar is in beta too, everywhere it shows (AVATAR-1). A battle under way still shows its way back, whatever the switch says, and one that was in
   Delving then goes on to Todos. With Delving hidden, Todos' free Sword says "You need one to fight". Items from it keep saying where they're from, and Marnie still buys them.
   *Why the Sword, armor and Marnie stay:* the mine's bosses need them (BOSS-4).
 

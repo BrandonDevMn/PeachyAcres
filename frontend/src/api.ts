@@ -40,7 +40,7 @@ import { outOfEnergy } from "./energy";
 import type { Merchant } from "./merchants";
 import { setMyTools } from "./myTools";
 import { isOn } from "./switches";
-import { TOOL_DONE_EVENT, TOOL_USE_EVENT, foundBy, toolFor } from "./toolUse";
+import { TOOL_DONE_EVENT, TOOL_USE_EVENT, reactionTo, toolFor } from "./toolUse";
 import type { InventoryItem } from "@shared/items";
 import { BUILD_INFO, type BuildInfo } from "@shared/build-info";
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
@@ -93,7 +93,7 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
   if (isOn("offline")) throw new OfflineModeError();
   const headers = new Headers(init.headers);
   headers.set(BUILD_HEADER, BUILD_INFO.commit);
-  // AVATAR-14: the farmer on the bar moves as the action is sent.
+  // AVATAR-14: the avatar moves as the action is sent.
   const used = init.method === "POST" ? toolFor(path, init.body) : null;
   if (used) window.dispatchEvent(new CustomEvent(TOOL_USE_EVENT, { detail: used }));
   const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
@@ -119,7 +119,8 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
       .clone()
       .json()
       .then((body: { skill?: SkillGain; stage?: StageGain; characterLevel?: CharacterLevelGain; first?: true; catch?: InventoryItem | null } & ToolsAfter & NewFish) => {
-        if (used && body) window.dispatchEvent(new CustomEvent(TOOL_DONE_EVENT, { detail: foundBy(used, body as Parameters<typeof foundBy>[1]) }));
+        const reaction = body && reactionTo(path, body as Parameters<typeof reactionTo>[1]);
+        if (reaction !== undefined) window.dispatchEvent(new CustomEvent(TOOL_DONE_EVENT, { detail: reaction }));
         if (body?.tools) setMyTools(body.tools);
         // DEX-6: a cast's own shows once its card has turned over; any other is shown now.
         if (body?.first && body.catch) nowHad([body.catch.itemId as FishId]);

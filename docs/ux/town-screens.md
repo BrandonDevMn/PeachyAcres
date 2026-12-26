@@ -13,7 +13,7 @@ Each place in town is a tile in the launcher's Town section (SHELL-14); each pag
   place (SHELL-16). Under it, a card: the player's picture on the left facing right, the
   townsperson's on the right facing left, the same size (96 points), each with their name under it,
   and what the townsperson does under theirs. Below both, one full-width speech bubble pointing up
-  at the townsperson (TOWN-6). It stays on every tab.
+  at the townsperson (TOWN-6). It stays on every tab. In beta the two of them stand in the banner instead, as avatars, and the card has only the words (AVATAR-24).
 - **TOWNUI-6** Both pictures are mirrored on this card, and only here.
   *Why:* the player pictures are drawn looking left and the townspeople looking right. Gill, Rocky
   and Lola look mostly straight ahead; the user is happy with them mirrored as they are.

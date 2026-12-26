@@ -1,10 +1,10 @@
-import { AVATAR_COLORS, AVATAR_PARTS, type Avatar, type Shades } from "@shared/avatar";
+import type { Shades } from "@shared/avatar";
 
-// Coloring the avatar, docs/ux/avatar.md (AVATAR-9): the farmer's picture, and a second one that says what each pixel is.
-// parts (scripts/make-avatar.py): red is the part (80 skin, 160 hair, 240 eyes, 0 none), green how light it is, blue how
-// much of the pixel is that color, the rest being the outline already in the farmer's picture.
+// Coloring the avatar's pieces, docs/ux/avatar.md (AVATAR-9): a sheet's picture, and a second one that says what each pixel is.
+// parts (scripts/make-avatar.py): red is what it is (CODE, 0 for nothing), green how light it is, blue how much of the pixel is that
+// color, the rest being the outline already in the picture.
 
-const STEP = 80;
+export const CODE = { skin: 40, hair: 80, beard: 120, eyes: 160, own: 200 } as const;
 /** Where a color's main shade sits between its shadow (0) and its light (1). */
 const MAIN_AT = 0.6;
 
@@ -20,12 +20,12 @@ function ramp(shades: Shades): number[][] {
   });
 }
 
-/** The farmer's pixels in a player's colors. Both pictures are RGBA and the same size; neither is changed. */
-export function colorFarmer(farmer: Uint8ClampedArray, parts: Uint8ClampedArray, avatar: Avatar): Uint8ClampedArray<ArrayBuffer> {
-  const ramps = AVATAR_PARTS.map((part) => ramp((AVATAR_COLORS[part].find((c) => c.id === avatar[part]) ?? AVATAR_COLORS[part][0]!).shades));
-  const out = new Uint8ClampedArray(farmer);
+/** A sheet's pixels in a player's colors. Both pictures are RGBA and the same size; neither is changed. */
+export function tint(picture: Uint8ClampedArray, parts: Uint8ClampedArray, shades: Partial<Record<keyof typeof CODE, Shades>>): Uint8ClampedArray<ArrayBuffer> {
+  const ramps = new Map(Object.entries(shades).map(([part, s]) => [CODE[part as keyof typeof CODE] / 40, ramp(s)]));
+  const out = new Uint8ClampedArray(picture);
   for (let i = 0; i < out.length; i += 4) {
-    const colors = ramps[Math.round(parts[i]! / STEP) - 1];
+    const colors = parts[i]! && ramps.get(Math.round(parts[i]! / 40));
     if (!colors) continue;
     const color = colors[parts[i + 1]!]!;
     const share = parts[i + 2]! / 255;

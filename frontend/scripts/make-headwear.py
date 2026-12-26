@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Fits hats and masks on the avatar (docs/ux/avatar.md AVATAR-19, docs/ux/art.md). A new one is a picture on magenta, drawn at the
-farmer's angle, and a line in FITS.
+"""Fits what's drawn alone on the avatar: hats, masks, glasses and scarves (docs/ux/avatar.md AVATAR-19, docs/ux/art.md). A new one is a
+picture on magenta, drawn at the farmer's angle, and a line in FITS.
 
-frontend/art/avatar/headwear/<id>.png -> frontend/public/avatar/headwear/
-  <id>.webp        in front of the head, on the avatar's frame (700 by 1040, the farmer at 96, 141)
-  <id>-back.webp   behind the head: the underside of a hat's far brim
-  <id>-fit.webp    red: what it hides of the farmer. Green: where its shadow falls.
-  <id>-icon.png    for its button
+frontend/art/avatar/{headwear,extras}/<id>.png -> frontend/public/avatar/<slot>/
+  <id>.webp       in front of the head, then a hat's far brim, which goes behind it
+  <id>-fit.webp   red: what it hides of the farmer. Green: where its shadow falls. On the whole frame.
+frontend/src/avatarFits.ts  where each goes on the frame.
 Run from the repo root:  python3 frontend/scripts/make-headwear.py
 """
 
@@ -17,63 +16,103 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-ART = ROOT / "art" / "avatar" / "headwear"
-OUT = ROOT / "public" / "avatar" / "headwear"
-OUT.mkdir(parents=True, exist_ok=True)
-FRAME = (700, 1040)
-FARMER = (96, 141)
+FRAME = (720, 1180)
+CORNER = np.array([-265, 96])
+OUTLINE = np.array([66, 28, 4], float)
 
-# scale, turn, and where its middle goes on the farmer's own picture. `under`: a hat's underside, on the source picture.
-# `collar`: a mask replaces the head: what of the farmer is above this goes.
+# scale, turn, and where its middle goes on the farmer's 1254 square source. `under`: a hat's underside, on its own source.
+# `collar`: a mask replaces the head: what of the farmer is above this row goes. `hold`: another point than its middle.
 FITS = {
-    "straw-hat": {"scale": 0.66, "turn": -7, "middle": (231, 103), "under": [(585, 800), (625, 775), (655, 740), (690, 708), (745, 680), (790, 655), (825, 645), (850, 622), (900, 606), (980, 606), (1000, 618), (1030, 622), (1062, 650), (1100, 650), (1100, 740), (960, 800), (700, 840), (585, 830)]},
-    "jack-o-lantern": {"scale": 0.93, "turn": 0, "middle": (244, 169), "collar": 363},
+    "headwear/straw-hat": {"scale": 0.66, "turn": -7, "at": (602, 288), "under": [(585, 800), (625, 775), (655, 740), (690, 708), (745, 680), (790, 655), (825, 645), (850, 622), (900, 606), (980, 606), (1000, 618), (1030, 622), (1062, 650), (1100, 650), (1100, 740), (960, 800), (700, 840), (585, 830)]},
+    "headwear/rain-hat": {"scale": 0.60, "turn": 2, "at": (588, 300), "under": [(880, 640), (960, 618), (1040, 622), (1100, 650), (1100, 720), (880, 715)]},
+    "headwear/flower-hat": {"scale": 0.60, "turn": 3, "at": (604, 262), "under": [(800, 790), (880, 735), (950, 675), (1030, 640), (1110, 645), (1170, 690), (1170, 820), (960, 830), (800, 815)]},
+    "headwear/sun-hat": {**{"scale": 0.60, "turn": 3, "at": (604, 262), "under": [(800, 790), (880, 735), (950, 675), (1030, 640), (1110, 645), (1170, 690), (1170, 820), (960, 830), (800, 815)]}, "source": "flower-hat", "ribbon": (185, 86, 106)},
+    "headwear/wizard-hat": {"scale": 0.70, "turn": -4, "at": (589, 178), "under": [(890, 870), (930, 805), (1000, 755), (1060, 765), (1080, 835), (980, 880), (890, 890)]},
+    "headwear/aviator-cap": {"scale": 0.67, "turn": 0, "at": (600, 318), "under": [(800, 655), (880, 640), (990, 640), (990, 910), (850, 910), (800, 800)]},
+    "headwear/captains-cap": {"scale": 0.55, "turn": 2, "at": (598, 246)},
+    "headwear/goggles": {"scale": 0.38, "turn": -2, "at": (610, 306), "over": True},
+    "headwear/jack-o-lantern": {"scale": 0.93, "turn": 0, "at": (615, 354), "collar": 548},
+    "glasses/round-glasses": {"scale": 0.25, "turn": 6, "at": (655, 435), "hold": (617, 643), "over": True},
+    "scarf/scarf": {"scale": 0.40, "turn": 0, "at": (628, 622), "over": True},
 }
 
 
-def place(rgb, mask, matrix):
+def place(rgb, mask, matrix, small):
     """The masked part of the picture on the frame, with solid pixels only."""
     p = np.dstack([rgb, np.full(rgb.shape[:2], 255)]).astype(np.float32)
     p[~mask] = 0
-    small = matrix[0, 0] ** 2 + matrix[0, 1] ** 2 < 0.25
     w = cv2.warpAffine(p, matrix, FRAME, flags=cv2.INTER_AREA if small else cv2.INTER_LINEAR)
     a = w[..., 3:] / 255
     out = np.dstack([w[..., :3] / np.maximum(a, 1e-3), np.full(a.shape, 255)]).clip(0, 255)
     out[a[..., 0] <= 0.5] = 0
-    return out.round().astype(np.uint8)
+    return out
 
 
-for name, fit in FITS.items():
-    rgb = np.array(Image.open(ART / f"{name}.png").convert("RGB"))
+lines = []
+for key, fit in FITS.items():
+    slot, name = key.split("/")
+    folder = ROOT / "public" / "avatar" / slot
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob(f"{name}*"):
+        old.unlink()
+    rgb = np.array(Image.open(ROOT / "art" / "avatar" / ("headwear" if slot == "headwear" else "extras") / f"{fit.get('source', name)}.png").convert("RGB"))
     hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV_FULL).astype(float)
-    hue = hsv[..., 0] * 360 / 256
-    back = (hue > 285) & (hue < 320) & (hsv[..., 1] > 130) & (hsv[..., 2] > 70)
+    hue, full, bright = hsv[..., 0] * 360 / 256, hsv[..., 1] / 255, hsv[..., 2] / 255
+    if "ribbon" in fit:  # the same hat with another ribbon
+        band = (hue > 5) & (hue < 38) & (full > 0.2) & (full < 0.6) & (bright > 0.45) & (np.arange(rgb.shape[0])[:, None] > 500) & (np.arange(rgb.shape[0])[:, None] < 720)
+        light = (rgb[band] @ np.array([0.3, 0.59, 0.11])) / np.median(rgb[band] @ np.array([0.3, 0.59, 0.11]))
+        rgb[band] = (np.array(fit["ribbon"])[None] * light[:, None]).clip(0, 255)
+    # The scarf is purple, close to the magenta, so for it only the very color of the background goes.
+    back = (hue > 294) & (hue < 306) & (full > 0.85) & (bright > 0.85) if slot == "scarf" else (hue > 280) & (hue < 322) & (full > 0.5) & (bright > 0.3)
     thing = cv2.dilate(back.astype(np.uint8), np.ones((3, 3), np.uint8)) == 0
     ys, xs = np.where(thing)
-    middle = ((xs.min() + xs.max() + 1) / 2, (ys.min() + ys.max() + 1) / 2)
+    middle = fit.get("hold", ((xs.min() + xs.max() + 1) / 2, (ys.min() + ys.max() + 1) / 2))
+    small = fit["scale"] < 0.5
     matrix = cv2.getRotationMatrix2D(middle, fit["turn"], fit["scale"])
-    matrix[:, 2] += np.array(fit["middle"]) + FARMER - middle
+    matrix[:, 2] += np.array(fit["at"]) + CORNER - middle
     under = np.zeros(thing.shape, np.uint8)
     if "under" in fit:
         cv2.fillPoly(under, [np.array(fit["under"], np.int32)], 255)
-    front = place(rgb, thing & (under == 0), matrix)
-    behind = place(rgb, thing & (under > 0), matrix)
+    front = place(rgb, thing & (under == 0), matrix, small)
+    behind = place(rgb, thing & (under > 0), matrix, small)
 
-    solid = (front[..., 3] > 0) | (behind[..., 3] > 0)
-    row = np.arange(FRAME[1])[:, None]
-    if "collar" in fit:
-        hides = np.broadcast_to(row < FARMER[1] + fit["collar"], solid.shape)
-    else:  # hair over a hat's top edge would poke through it
-        hides = (row < np.argmax(solid, axis=0)[None]) & solid.any(axis=0)[None]
-    top = front[..., 3] > 0
-    drop = 20 if "collar" in fit else 26
-    shade = np.roll(top, drop, axis=0) & ~top
-    shade[: FARMER[1]] = False
-    Image.fromarray(front).save(OUT / f"{name}.webp", "WEBP", lossless=True, quality=100, method=6)
-    Image.fromarray(behind).save(OUT / f"{name}-back.webp", "WEBP", lossless=True, quality=100, method=6)
-    Image.fromarray(np.dstack([hides * 255, shade * 255, solid * 0]).astype(np.uint8)).save(OUT / f"{name}-fit.webp", "WEBP", lossless=True, quality=100, method=6)
-    cut = np.dstack([rgb, thing * 255]).astype(np.uint8)[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
-    icon = Image.fromarray(cut)
-    icon.thumbnail((120, 120), Image.LANCZOS)
-    icon.save(OUT / f"{name}-icon.png")
-    print(name, "front", np.where(top)[1].min(), np.where(top)[1].max(), np.where(top)[0].min(), [f.stat().st_size for f in sorted(OUT.glob(f"{name}*"))])
+    pieces, at, places = [], 0, {}
+    for part, p in (("front", front), ("back", behind)):
+        if not p[..., 3].any():
+            continue
+        y, x = np.where(p[..., 3] > 0)
+        box = p[y.min() : y.max() + 1, x.min() : x.max() + 1]
+        pieces.append(box)
+        places[part] = (at, int(x.min()), int(y.min()), box.shape[1], box.shape[0])
+        at += box.shape[1]
+    tall = max(p.shape[0] for p in pieces)
+    sheet = np.hstack([np.pad(p, ((0, tall - p.shape[0]), (0, 0), (0, 0))) for p in pieces]).round().astype(np.uint8)
+    codes = np.zeros((tall, at, 3), np.uint8)
+    if slot == "scarf":  # its cloth takes a color, as the clothes do (make-avatar.py)
+        h2 = cv2.cvtColor(sheet[..., :3], cv2.COLOR_RGB2HSV_FULL).astype(float)
+        cloth = (sheet[..., 3] > 0) & (h2[..., 0] * 360 / 256 > 255) & (h2[..., 0] * 360 / 256 < 310) & (h2[..., 1] > 70)
+        light = sheet[..., :3] @ np.array([0.3, 0.59, 0.11])
+        low, mid, high = np.percentile(light[cloth], [3, 50, 99])
+        codes[cloth] = np.stack([np.full(cloth.sum(), 200), np.interp(light[cloth], [low, mid, high], [0, 153, 255]), np.full(cloth.sum(), 255)], -1)
+        sheet[cloth, :3] = OUTLINE
+        Image.fromarray(codes).save(folder / f"{name}-parts.webp", "WEBP", lossless=True, quality=100, method=6)
+    Image.fromarray(sheet).save(folder / f"{name}.webp", "WEBP", lossless=True, quality=100, method=6)
+
+    if not fit.get("over"):
+        solid = (front[..., 3] > 0) | (behind[..., 3] > 0)
+        row = np.arange(FRAME[1])[:, None]
+        if "collar" in fit:
+            hides = np.broadcast_to(row < fit["collar"] + CORNER[1], solid.shape)
+        else:  # hair over a hat's top edge would poke through it
+            hides = (row < np.argmax(solid, axis=0)[None]) & solid.any(axis=0)[None]
+        top = front[..., 3] > 0
+        drop = 20 if "collar" in fit else 26
+        shade = np.roll(top, drop, axis=0) & ~top & (row > 281) & (row < 660)
+        Image.fromarray(np.dstack([hides * 255, shade * 255, solid * 0]).astype(np.uint8)).save(folder / f"{name}-fit.webp", "WEBP", lossless=True, quality=100, method=6)
+    lines.append(f'  "{key}": {{ width: {at}, height: {tall}, pieces: {{ {", ".join(f"{p}: [{", ".join(map(str, v))}]" for p, v in places.items())} }} }},')
+
+(ROOT / "src" / "avatarFits.ts").write_text(
+    'import type { Piece } from "./avatarPieces";\n\n// Written by scripts/make-headwear.py, in the same way as avatarPieces.ts.\n\n'
+    "export const FITS: Record<string, { width: number; height: number; pieces: Record<string, Piece> }> = {\n" + "\n".join(lines) + "\n};\n"
+)
+print("\n".join(lines))

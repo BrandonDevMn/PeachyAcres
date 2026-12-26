@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/index";
-import { AVATAR_COLORS, AVATAR_PARTS, DEFAULT_AVATAR, HEADWEAR, isAvatar } from "../../src/shared/avatar";
+import { AVATAR_COLORS, type ColorOf, DEFAULT_AVATAR, WARDROBE, colorOf, isAvatar, worn } from "../../src/shared/avatar";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
 // Covers docs/ux/avatar.md (server side).
@@ -9,7 +9,9 @@ import { NOW, call, signedInFarm } from "../helpers/session";
 const app = createApp(() => NOW);
 const PATH = "/api/v1/me/character/avatar";
 const COLORS = { skin: "deep", hair: "platinum", eyes: "violet" };
-const LOOK = { ...COLORS, headwear: "straw-hat", showArmor: false };
+const LOOK = { ...DEFAULT_AVATAR, ...COLORS, headwear: "straw-hat", top: "raincoat", topColor: "yellow", beard: "full", showArmor: false };
+/** What a page from change 190 sends and saved. */
+const OLDER = { ...COLORS, headwear: "straw-hat", showArmor: false };
 
 async function farmer(userName: string) {
   const cookie = await signedInFarm();
@@ -19,21 +21,23 @@ async function farmer(userName: string) {
 const avatarOf = async (cookie: string) => ((await (await call(app, "GET", "/api/v1/me/character", cookie)).json()) as { character: { avatar?: unknown } }).character.avatar;
 
 describe("AVATAR-4: the colors", () => {
-  it("8 for skin, 12 for hair and 8 for eyes, each with its own id, name and three shades", () => {
-    expect(AVATAR_PARTS.map((p) => AVATAR_COLORS[p].length)).toEqual([8, 12, 8]);
-    for (const part of AVATAR_PARTS) {
+  it("8 for skin, 18 for hair, 8 for eyes and 24 for clothes, each with its own id, name and three shades", () => {
+    const parts = Object.keys(AVATAR_COLORS) as ColorOf[];
+    expect(parts.map((p) => [p, AVATAR_COLORS[p].length])).toEqual([["skin", 8], ["hair", 18], ["eyes", 8], ["beardColor", 18], ["scarfColor", 24], ["topColor", 24], ["bottomsColor", 24], ["shoesColor", 24]]);
+    for (const part of parts) {
       const colors = AVATAR_COLORS[part];
       expect(new Set(colors.map((c) => c.id)).size).toBe(colors.length);
       expect(new Set(colors.map((c) => c.name)).size).toBe(colors.length);
       for (const shade of colors.flatMap((c) => c.shades)) expect(shade).toMatch(/^#[0-9a-f]{6}$/);
     }
+    expect(colorOf("hair", "gone")).toBe(AVATAR_COLORS.hair[0]);
   });
 });
 
 describe("AVATAR-6: before the first save", () => {
   it("the server sends none, and the default is on the list", async () => {
     expect(await avatarOf(await farmer("AvatarNone1"))).toBeUndefined();
-    expect(DEFAULT_AVATAR).toEqual({ skin: "tan", hair: "brown", eyes: "brown", headwear: "none", showArmor: true });
+    expect(DEFAULT_AVATAR).toMatchObject({ skin: "tan", hair: "brown", eyes: "brown", haircut: "tousled", headwear: "none", beard: "none", glasses: "none", scarf: "none", top: "plaid-shirt", bottoms: "overalls", shoes: "boots", showArmor: true });
     expect(isAvatar(DEFAULT_AVATAR)).toBe(true);
   });
 });
@@ -68,6 +72,8 @@ describe("AVATAR-7: saving", () => {
     ["another part's color", { ...LOOK, eyes: "platinum" }],
     ["one missing", { skin: "deep", hair: "black" }],
     ["headwear that isn't there", { ...LOOK, headwear: "crown" }],
+    ["shoes as a shirt", { ...LOOK, top: "sneakers" }],
+    ["a scarf's color that isn't there", { ...LOOK, scarfColor: "tartan" }],
     ["armor that isn't yes or no", { ...LOOK, showArmor: "yes" }],
     ["not text", { ...LOOK, skin: 3 }],
     ["nothing", "null"],
@@ -83,17 +89,21 @@ describe("AVATAR-7: saving", () => {
     expect((await call(app, "PUT", PATH, await signedInFarm(), LOOK)).status).toBe(404);
   });
 
-  it("a page from before headwear sends only colors: what's worn stays (BE-7)", async () => {
+  it("a page from before the wardrobe sends less: what's worn stays (BE-7)", async () => {
     const cookie = await farmer("AvatarOlder1");
-    expect(await (await call(app, "PUT", PATH, cookie, COLORS)).json()).toEqual({ avatar: { ...COLORS, headwear: "none", showArmor: true } });
+    expect(await (await call(app, "PUT", PATH, cookie, COLORS)).json()).toEqual({ avatar: { ...DEFAULT_AVATAR, ...COLORS } });
     await call(app, "PUT", PATH, cookie, LOOK);
     expect(await (await call(app, "PUT", PATH, cookie, { ...COLORS, hair: "pink" })).json()).toEqual({ avatar: { ...LOOK, hair: "pink" } });
+    expect(await (await call(app, "PUT", PATH, cookie, { ...OLDER, headwear: "none" })).json()).toEqual({ avatar: { ...LOOK, headwear: "none" } });
   });
 
   it("colors saved before the outfit was one thing are still there", async () => {
     const cookie = await farmer("AvatarOld1");
     await env.DB.prepare("update characters set avatar_skin = 'deep', avatar_hair = 'platinum', avatar_eyes = 'violet' where user_name = 'AvatarOld1'").run();
-    expect(await avatarOf(cookie)).toEqual({ ...COLORS, headwear: "none", showArmor: true });
+    expect(await avatarOf(cookie)).toEqual({ ...DEFAULT_AVATAR, ...COLORS });
+    // And an outfit from before there were clothes to choose.
+    await env.DB.prepare("update characters set avatar_look = ? where user_name = 'AvatarOld1'").bind(JSON.stringify(OLDER)).run();
+    expect(await avatarOf(cookie)).toEqual({ ...DEFAULT_AVATAR, ...OLDER });
   });
 
   it("anything saved that's no longer on a list is the default's, and the rest stays", async () => {
@@ -103,8 +113,14 @@ describe("AVATAR-7: saving", () => {
   });
 });
 
-describe("AVATAR-19: headwear", () => {
-  it("None, a hat and a mask, free for everyone", () => {
-    expect(HEADWEAR.map((h) => [h.name, h.kind])).toEqual([["None", "none"], ["Straw hat", "hat"], ["Jack-o'-lantern", "mask"]]);
+describe("AVATAR-19, AVATAR-21: the wardrobe", () => {
+  it("every slot has its things, each with its own id and name; only what can be left off starts with None", () => {
+    const slots = Object.entries(WARDROBE).map(([slot, things]) => [slot, things.length, things[0].id === "none"]);
+    expect(slots).toEqual([["haircut", 12, false], ["beard", 5, true], ["headwear", 10, true], ["glasses", 2, true], ["scarf", 2, true], ["top", 13, false], ["bottoms", 13, false], ["shoes", 13, false]]);
+    for (const things of Object.values(WARDROBE)) {
+      expect(new Set(things.map((w) => w.id)).size).toBe(things.length);
+      expect(new Set(things.map((w) => w.name)).size).toBe(things.length);
+    }
+    expect([worn("headwear", "jack-o-lantern").kind, worn("headwear", "goggles").kind, worn("top", "gone").id]).toEqual(["mask", "over", "plaid-shirt"]);
   });
 });

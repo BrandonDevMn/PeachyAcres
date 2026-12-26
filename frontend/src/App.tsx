@@ -1,4 +1,4 @@
-import { DEFAULT_AVATAR } from "@shared/avatar";
+import { wholeAvatar } from "@shared/avatar";
 import type { RealMonth } from "@shared/types";
 import { type ItemId, itemName } from "@shared/items";
 import { ownedTools } from "@shared/tools";
@@ -21,7 +21,7 @@ import LoadingScreen from "./components/LoadingScreen";
 import { APP_ICON, BACK_TO, PAGES, barnMenu, coopMenu, farmMenu, plotMenu, pondMenu, tunnelMenu, woodlandMenu, type Page } from "./menus";
 import { calm } from "./motion";
 import { POND } from "@shared/ponds";
-import { itemIcon, FARM_BANNERS, TOWN_BANNERS, characterIcon, enemyIcon, farmIcon, fieldIcon, menuIcon } from "./icons";
+import { type PersonIcon, STAGE_PICTURES, itemIcon, FARM_BANNERS, TOWN_BANNERS, characterIcon, enemyIcon, farmIcon, fieldIcon, menuIcon } from "./icons";
 import { forgetKnown, known, remember } from "./known";
 import { cantTell, useBuilt } from "./built";
 import { shareGame } from "./share";
@@ -86,7 +86,7 @@ import CharacterScreen from "./components/CharacterScreen";
 import FarmScreen from "./components/FarmScreen";
 import UpdaterScreen from "./components/UpdaterScreen";
 import AvatarTab from "./components/AvatarTab";
-import BarAvatar from "./components/BarAvatar";
+import { ActionStage, AvatarsContext, ShopScene } from "./components/AvatarScenes";
 import Tabs from "./components/Tabs";
 import BagScreen from "./components/BagScreen";
 import { CharacterCard, FarmCard } from "./components/ProfileCards";
@@ -126,6 +126,10 @@ const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "picking" | 
 const TILE_OF: Partial<Record<Page, string>> = { "empty-launcher": "todos", inventory: "bag", mailbox: "mail", pond: "fishing", tunnel: "mining", woodland: "foraging" };
 
 const banners: Partial<Record<Page, string>> = { ...FARM_BANNERS, ...TOWN_BANNERS, "hay-there": TOWN_BANNERS.lola };
+
+/** The pages with an action stage (AVATAR-23), and whose shop each place is (AVATAR-24). */
+const STAGE_OF: { [P in Page]?: keyof typeof STAGE_PICTURES } = { pond: "fishing", tunnel: "mining", woodland: "foraging" };
+const KEEPER_OF: { [P in Page]?: PersonIcon } = { gill: "gill", rocky: "rocky", petunia: "petunia", marnie: "marnie", community: "bonnie", walter: "walter", brewce: "brewce", daisy: "daisy", lola: "lola", guilds: "buddy", library: "paige" };
 
 export default function App() {
   const isPhone = useMediaQuery(PHONE_QUERY);
@@ -765,6 +769,11 @@ function Game() {
               : PAGES[page];
   // BATTLEUI-1: a boss is fought in the mine.
   const banner = banners[page === "battle" && bossOf(battle?.enemy) ? "tunnel" : page === "sell" ? shop : page];
+  // AVATAR-23, AVATAR-24: in beta, the avatars at work and in the shops, inside the page's picture.
+  const stage = STAGE_OF[page];
+  const keeper = KEEPER_OF[page];
+  const ownAvatar = wholeAvatar(player?.avatar ?? {});
+  const scene = stage ? <ActionStage skill={stage} avatar={ownAvatar} items={bag} /> : keeper ? <ShopScene person={keeper} avatar={ownAvatar} items={bag} /> : undefined;
   const back = config.parent && BACK_TO[config.parent];
   const before = trail.at(-2);
   const wikiBack = before ? `Back to ${headOf(before.id).name}` : cameFrom ? "Back to where you were" : BACK_TO.library!;
@@ -795,7 +804,7 @@ function Game() {
   const menu: MenuBar | undefined = inMenu
     ? {
         name: config.name,
-        bannerSrc: page === "solitaire" ? undefined : (banner ?? (config.iconSrc || APP_ICON)), // SOLI-2
+        bannerSrc: page === "solitaire" ? undefined : beta && stage ? STAGE_PICTURES[stage] : (banner ?? (config.iconSrc || APP_ICON)), // SOLI-2, AVATAR-23
         bannerFit: banner ? "cover" : "contain",
         curved: page === "aquarium" || page === "bonfire", // SHELL-21
         solidBar: page === "solitaire" || page === "hay-there",
@@ -806,7 +815,7 @@ function Game() {
         back: page === "library-topic" ? { ariaLabel: wikiBack, onClick: closeWiki } : config.parent && back ? { ariaLabel: back, onClick: () => go(config.parent!) } : undefined,
         library: libraryFor(page, bossHere),
         math: mathHere,
-        onBar: beta && <BarAvatar avatar={player.avatar ?? DEFAULT_AVATAR} items={bag} />, // AVATAR-13
+        inBanner: beta ? scene : undefined,
         launcher: sections,
         hereSrc: tileFor(page)?.iconSrc ?? (config.iconSrc || APP_ICON),
         recent: recentPlaces(player.userName),
@@ -885,9 +894,88 @@ function Game() {
     return <LoadingScreen />;
   }
 
+  /** BAG-6 to BAG-7, and with Beta features on the Avatar tab beside it (AVATAR-1). */
+  function profilePage() {
+    const mine = (
+      <div className="flex flex-col gap-4">
+        {/* BAG-6, ACCOUNT-6: the character card, with its pencils. */}
+        <CharacterCard
+          player={player!}
+          onSaved={(saved) => {
+            renameSavedGame(player!.userName, saved.userName); // SOLI-10
+            renamePlaces(player!.userName, saved.userName); // SHELL-18
+            setPlayer(saved);
+          }}
+          onOffline={goOffline}>
+          {player!.level !== undefined && (
+            // docs/design/player.md: the character level and the way to the next.
+            <p data-testid="character-level" className="text-sm">
+              <span className="font-semibold">Level {player!.level}</span>
+              {player!.levelProgress && (
+                <span className="text-bark/70">
+                  {" · "}
+                  {plural(player!.levelProgress.next - player!.levelProgress.sum, "more skill level", "more skill levels")} to level {player!.level + 1}
+                </span>
+              )}
+            </p>
+          )}
+        </CharacterCard>
+        {skills && (
+          // docs/design/skills.md: each skill's level and XP.
+          <section aria-labelledby="skills-title" className="rounded-2xl bg-card p-3 shadow-sm">
+            <h2 id="skills-title" className="font-rounded text-lg font-bold">
+              Skills
+            </h2>
+            <ul aria-label="Skills" className="flex flex-col gap-2 pt-1">
+              {skills.map((s) => (
+                <li key={s.skill} data-testid={`skill-${s.skill}`} className="flex items-center gap-3">
+                  <img src={skillIcon(s.skill)} alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded-lg bg-peach-100" />
+                  <div className="min-w-0 flex-1">
+                    <p className="flex justify-between text-sm">
+                      <span className="font-semibold">
+                        {SKILL_NAME[s.skill]} · Level {s.level}
+                      </span>
+                    </p>
+                    <div
+                      role="progressbar"
+                      aria-label={`${SKILL_NAME[s.skill]} XP`}
+                      aria-valuemin={0}
+                      aria-valuemax={s.xpToNext}
+                      aria-valuenow={s.xp}
+                      aria-valuetext={`${s.xp} of ${s.xpToNext} XP`}
+                      className="mt-0.5 flex items-center gap-2"
+                    >
+                      <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-bark/10">
+                        <div className="h-full rounded-full bg-orchard" style={{ width: `${Math.round((s.xp / s.xpToNext) * 100)}%` }} />
+                      </div>
+                      <span className="shrink-0 text-xs tabular-nums text-bark/70">
+                        {s.xp}/{s.xpToNext} XP
+                      </span>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    );
+    if (!beta) return mine;
+    return (
+      <Tabs
+        label="Profile"
+        tabs={[
+          { name: "Profile", content: mine },
+          { name: "Avatar", content: <AvatarTab avatar={ownAvatar} items={bag} onSaved={(avatar) => setPlayer((now) => now && { ...now, avatar })} onOffline={goOffline} /> },
+        ]}
+      />
+    );
+  }
+
   return (
     <LibraryContext.Provider value={alone ? openWikiAlone : openWiki}>
     <VisitorContext.Provider value={visitor}>
+    <AvatarsContext.Provider value={beta && !alone}>
     <AppShell menu={frame} bare={status === "signedOut"} overlay={inMenu ? <Toasts toast={toasts[0] ?? null} onDone={hideToast} /> : undefined}>
       {firsts[0] && inMenu && <FirstFish key={firsts[0]} fish={firsts[0]} onClosed={() => setFirsts((now) => now.slice(1))} />}
       {needEnergy && inMenu && (
@@ -1030,80 +1118,7 @@ function Game() {
               </button>
             </section>
           ) : page === "profile" ? (
-            // AVATAR-1: two tabs, each its own column.
-            <Tabs
-              label="Profile"
-              tabs={[
-                {
-                  name: "Profile",
-                  content: (
-                    <div className="flex flex-col gap-4">
-                      {/* BAG-6, ACCOUNT-6: the character card, with its pencils. */}
-                      <CharacterCard
-                        player={player!}
-                        onSaved={(saved) => {
-                          renameSavedGame(player!.userName, saved.userName); // SOLI-10
-                          renamePlaces(player!.userName, saved.userName); // SHELL-18
-                          setPlayer(saved);
-                        }}
-                        onOffline={goOffline}>
-                        {player!.level !== undefined && (
-                          // docs/design/player.md: the character level and the way to the next.
-                          <p data-testid="character-level" className="text-sm">
-                            <span className="font-semibold">Level {player!.level}</span>
-                            {player!.levelProgress && (
-                              <span className="text-bark/70">
-                                {" · "}
-                                {plural(player!.levelProgress.next - player!.levelProgress.sum, "more skill level", "more skill levels")} to level {player!.level + 1}
-                              </span>
-                            )}
-                          </p>
-                        )}
-                      </CharacterCard>
-                      {skills && (
-                        // docs/design/skills.md: each skill's level and XP.
-                        <section aria-labelledby="skills-title" className="rounded-2xl bg-card p-3 shadow-sm">
-                          <h2 id="skills-title" className="font-rounded text-lg font-bold">
-                            Skills
-                          </h2>
-                          <ul aria-label="Skills" className="flex flex-col gap-2 pt-1">
-                            {skills.map((s) => (
-                              <li key={s.skill} data-testid={`skill-${s.skill}`} className="flex items-center gap-3">
-                                <img src={skillIcon(s.skill)} alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded-lg bg-peach-100" />
-                                <div className="min-w-0 flex-1">
-                                  <p className="flex justify-between text-sm">
-                                    <span className="font-semibold">
-                                      {SKILL_NAME[s.skill]} · Level {s.level}
-                                    </span>
-                                  </p>
-                                  <div
-                                    role="progressbar"
-                                    aria-label={`${SKILL_NAME[s.skill]} XP`}
-                                    aria-valuemin={0}
-                                    aria-valuemax={s.xpToNext}
-                                    aria-valuenow={s.xp}
-                                    aria-valuetext={`${s.xp} of ${s.xpToNext} XP`}
-                                    className="mt-0.5 flex items-center gap-2"
-                                  >
-                                    <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-bark/10">
-                                      <div className="h-full rounded-full bg-orchard" style={{ width: `${Math.round((s.xp / s.xpToNext) * 100)}%` }} />
-                                    </div>
-                                    <span className="shrink-0 text-xs tabular-nums text-bark/70">
-                                      {s.xp}/{s.xpToNext} XP
-                                    </span>
-                                  </div>
-                                </div>
-                              </li>
-                            ))}
-                          </ul>
-                        </section>
-                      )}
-                    </div>
-                  ),
-                },
-                { name: "Avatar", content: <AvatarTab avatar={player!.avatar} items={bag} onSaved={(avatar) => setPlayer((now) => now && { ...now, avatar })} onOffline={goOffline} /> },
-              ]}
-            />
+            profilePage()
           ) : page === "pond" || page === "tunnel" || page === "woodland" ? (
             <ActivityScreen
               key={page === "pond" ? POND.id : page === "tunnel" ? TUNNEL.id : WOODLAND.id}
@@ -1146,7 +1161,7 @@ function Game() {
                 battle={battle}
                 opening={opening}
                 combat={skills?.find((s) => s.skill === "combat")?.level}
-                player={player!}
+                player={{ ...player!, avatar: ownAvatar }}
                 onStats={(stats) => setPlayer((p) => (p ? { ...p, stats } : p))}
                 onItems={showItems}
                 onDone={afterBattle}
@@ -1396,6 +1411,7 @@ function Game() {
       </div>
       {asleep && <Night onTap={() => wake.current?.()} />}
     </AppShell>
+    </AvatarsContext.Provider>
     </VisitorContext.Provider>
     </LibraryContext.Provider>
   );

@@ -1,14 +1,14 @@
 import type { UsedTool } from "./toolUse";
 
-// How the farmer on the bar moves, docs/ux/avatar.md (AVATAR-14). The farmer is drawn facing right and flipped by the page.
+// How the avatar moves, docs/ux/avatar.md (AVATAR-14). The farmer is drawn facing right and flipped by the page.
 // Angles are in degrees on the screen, clockwise, 0 pointing right: where the sleeve and the forearm point, and how far the
 // tool's picture is turned. All of it is Claude's pick. A swing goes up behind the farmer, never past its face, and comes down in front, so
 // it ends a whole turn on from where it began.
 
 /** Joints on the frame (avatarLook.ts FRAME). */
-export const SHOULDER = [243, 565] as const;
-export const ELBOW = [185, 672] as const;
-export const HAND = [174, 767] as const;
+export const SHOULDER = [253, 705] as const;
+export const ELBOW = [195, 812] as const;
+export const HAND = [184, 907] as const;
 
 /** Where the sleeve and the forearm point in the picture. */
 const SLEEVE_AT = 118;
@@ -76,6 +76,15 @@ export const HOP: Keyframe[] = [
   { offset: 0.45, transform: "translateY(-16%) scale(0.98, 1.03)" },
   { offset: 0.8, transform: "scale(1.04, 0.95)" },
   { transform: "scale(1, 1)" },
+];
+/** AVATAR-22: hit in a fight. Knocked back, and up again. */
+export const FLINCH_MS = 380;
+export const FLINCH: Keyframe[] = [
+  { transform: "none" },
+  { offset: 0.2, transform: "translateX(-9%) rotate(-9deg) scale(0.98, 1.01)" },
+  { offset: 0.45, transform: "translateX(-7%) rotate(-6deg)" },
+  { offset: 0.65, transform: "translateX(-9%) rotate(-7deg)" },
+  { transform: "none" },
 ];
 export const SLUMP: Keyframe[] = [
   { transform: "scale(1, 1)" },

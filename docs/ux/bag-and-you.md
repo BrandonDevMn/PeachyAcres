@@ -34,11 +34,11 @@ skills, your name and picture, and your [avatar](avatar.md).
 
 ## Profile
 
-- **BAG-6** The Profile tab (AVATAR-1) starts with a character card: your portrait (96 points) and your name, each with a
+- **BAG-6** Profile, or its first tab in beta (AVATAR-1), starts with a character card: your portrait (96 points) and your name, each with a
   pencil (ACCOUNT-6), "Level N"
   and the skill levels to the next (PLAYER-15). The farm's name and day count are on the farm page
   (FARMUI-1).
-- **BAG-7** Under the card: your skills (SKILL), the last thing on the tab.
+- **BAG-7** Under the card: your skills (SKILL), the last thing there.
 
 ## Ideas / not now
 
