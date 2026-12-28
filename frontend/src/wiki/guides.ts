@@ -1091,7 +1091,7 @@ export const GUIDES: readonly WikiPage[] = [
         lines: [
           "Rooms are in [[place:lola]], on the Rooms tab. They're free and just for fun: nothing is spent, and nothing is won.",
           `Create a room and you're its host. Add people from town, ask friends in, or both: a room holds ${B.rooms.maxPlayers}. The host picks the game, and can kick anyone.`,
-          "The games are [[how:golf]], [[how:chess]], [[how:carrom]], [[how:poker]], [[how:peachy-cart]] and [[how:peachy-dash]]. When a game takes fewer than are in the room, the host picks who plays, and the rest watch.",
+          "The games are [[how:golf]], [[how:chess]], [[how:carrom]], [[how:poker]], [[how:mexican-train]], [[how:peachy-cart]] and [[how:peachy-dash]]. When a game takes fewer than are in the room, the host picks who plays, and the rest watch.",
           "You can be in one room at a time. When the host leaves, it closes for everyone.",
         ],
       },
@@ -1277,6 +1277,44 @@ export const GUIDES: readonly WikiPage[] = [
           "High card. Between two equal hands, the higher cards win, and if those are the same too, the pot is split.",
         ],
       },
+    ],
+    { facts: [{ label: "Where", value: "[[place:lola]]" }] },
+  ),
+  guide(
+    "mexican-train",
+    GAMES,
+    "Mexican Train",
+    "Dominoes on trains: be the first to play them all",
+    menuIcon("mexican-train"),
+    [
+      {
+        lines: [
+          `Mexican Train is played in a [[how:rooms|room]], by ${B.rooms.minPlayers} to ${B.rooms.maxPlayers}. Whoever plays their last domino first wins. A game is one round.`,
+          `A random double goes in the middle, and every train starts from its number. ${B.train.dealt.map((d, i) => `${i ? B.train.dealt[i - 1]!.players + 1 : B.rooms.minPlayers} to ${d.players} players get ${d.each} dominoes each`).join(", ")}. The rest are the boneyard.`,
+          "You can play on your own train, on the Mexican Train, and on anybody's train that's open. The number has to match the train's end.",
+        ],
+      },
+      {
+        title: "Your turn",
+        lines: [
+          "Tap a domino that's raised, then a train that's lit up. Tap a train at any other time to see all of it.",
+          "You play one domino a turn. If one fits, you have to play. If none does, draw one: if that fits, play it. If not, your train opens, and anyone can play on it until you do.",
+          `You have ${B.train.turnSeconds} seconds. When they run out, your train opens and the turn passes.`,
+        ],
+      },
+      {
+        title: "Doubles",
+        lines: [
+          "After a double you play again, and have to cover it with the same number. If you can't, draw one. If that doesn't cover it, your train opens.",
+          "Until it's covered, everyone in turn has to try, and nobody can play anywhere else.",
+          "A double that nobody could ever cover counts as covered.",
+        ],
+      },
+      {
+        title: "The end",
+        lines: ["Everyone else is placed by the dots they have left: the fewer the better. If the boneyard is empty and nobody can play, the fewest dots win.", "When someone leaves, their dominoes go back in the boneyard and their train is open to everyone."],
+      },
+      { title: "Villagers", lines: ["All of them are easy to beat. They play whatever has the most dots."] },
     ],
     { facts: [{ label: "Where", value: "[[place:lola]]" }] },
   ),

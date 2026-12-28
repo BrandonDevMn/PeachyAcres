@@ -839,4 +839,15 @@ export const balance = {
      */
     villager: { guesses: 40, calls: 1.1, cheap: 0.4, good: 0.65, raises: 0.35, bluffs: 0.04 },
   },
+  /** docs/design/mexican-train.md. */
+  train: {
+    /** The highest number on a domino. The user's (2026-12-28). */
+    most: 12,
+    /** How many dominoes each gets, by how many play: the first line that fits. The user's (2026-12-28). */
+    dealt: [{ players: 4, each: 15 }, { players: 6, each: 12 }, { players: 8, each: 10 }],
+    /** Claude's pick, approved by the user: more than golf's, because there's a whole hand to look through. */
+    turnSeconds: 30,
+    /** How long a domino takes to its train, or out of the boneyard, before the next turn starts. Claude's pick. */
+    showSeconds: 0.8,
+  },
 } as const;

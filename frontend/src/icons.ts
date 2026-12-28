@@ -64,6 +64,7 @@ export const MENU_ICONS = [
   "chess", // docs/design/chess.md
   "carrom", // docs/design/carrom.md
   "poker", // docs/design/poker.md
+  "mexican-train", // docs/design/mexican-train.md
   "peachy-dash", // docs/design/peachy-dash.md
   "peachy-cart", // docs/design/peachy-cart.md
   "rooms", // docs/design/rooms.md
@@ -377,6 +378,17 @@ const fruitPictures = (path: string) => {
   return { peach: at("peach"), blueberry: at("blueberry"), lemon: at("lemon"), plum: at("plum"), cherry: at("cherry"), watermelon: at("watermelon"), coconut: at("coconut"), blackberry: at("blackberry") };
 };
 export const CART_PICTURES = { carts: fruitPictures("cart/cart"), faces: fruitPictures("cart/face"), tree: table("cart/tree"), sky: table("cart/sky"), grass: table("cart/grass"), dirt: table("cart/dirt") };
+
+/** Mexican Train (docs/design/mexican-train.md), written by scripts/make-mexican-train.py: the engines, their cabs for the picker, a blank domino, and the rest. */
+export const TRAIN_PICTURES = {
+  engines: fruitPictures("train/engine"),
+  mexican: table("train/engine-mexican"),
+  faces: fruitPictures("train/face"),
+  domino: table("train/domino"),
+  back: table("train/back"),
+  station: table("train/station"),
+  signal: { open: table("train/signal-open"), closed: table("train/signal-closed") },
+};
 
 /** Peachy Dash (docs/design/peachy-dash.md), written by scripts/make-peachy-dash.py: six poses of each runner in a row, three of the beetle and the crow. */
 export const DASH_PICTURES = {

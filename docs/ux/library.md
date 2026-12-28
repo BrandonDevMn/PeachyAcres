@@ -24,7 +24,7 @@ says: [design/library.md](../design/library.md)
   too. The library itself and an admin's pages have none, nor do signing in and setting up.
   *Why one place:* players always know where to look (the user, 2026-12-24).
 - **LIBUI-11** Every game has a button, "Rules", that opens a pop-up with how to play: Slots, Blackjack, Hay There, Solitaire, Tug of War, Dig Site, Chop Chop, Golf, chess,
-  carrom, poker, Peachy Cart and Peachy Dash. The pop-up (`Rules.tsx`) scrolls inside itself (DS-21) and shows the words of the game's library page, so the two never disagree. Names in it aren't
+  carrom, poker, Mexican Train, Peachy Cart and Peachy Dash. The pop-up (`Rules.tsx`) scrolls inside itself (DS-21) and shows the words of the game's library page, so the two never disagree. Names in it aren't
   links. In Hay There it's only there between runs. Dice and the Life Counter are tools, not games, and keep the Library button.
 - **LIBUI-10** A page opened at a part (LIB-16) starts scrolled to it, under the small title: Relationships at Hearts, the Updater at Updater and Share.
   Coming back to it with Back, it's where it was left.

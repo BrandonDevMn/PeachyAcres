@@ -5,7 +5,7 @@ Rule prefix: `ROOM` · Numbers: `balance.rooms` · Code: `frontend/src/rooms/` (
 
 Players meet in a room at Lola's casino and play a live game together, with townspeople in any seat they like. The phones talk to each other; the
 server only helps them find each other, and as little as it can. Everything here is the user's choice (2026-12-26) unless it says otherwise. The games are
-[Golf](golf.md), [chess](chess.md), [carrom](carrom.md), [poker](poker.md), [Peachy Cart](peachy-cart.md) and [Peachy Dash](peachy-dash.md).
+[Golf](golf.md), [chess](chess.md), [carrom](carrom.md), [poker](poker.md), [Mexican Train](mexican-train.md), [Peachy Cart](peachy-cart.md) and [Peachy Dash](peachy-dash.md).
 
 ## The Rooms tab
 

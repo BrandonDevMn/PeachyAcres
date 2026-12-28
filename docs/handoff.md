@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-28 (after change 205). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-28 (after change 206). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -285,9 +285,13 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Change 205 shipped: Peachy Dash (DASH), a side-scrolling race for 2 to 8 in rooms, on the Peachy Boy, with one level. The user chose the checkpoints, the length, the
   fruits with legs, the pound, no pickups, the dangers, the setting and the 30 seconds, one by one. Their 21 pictures are in. No API change or migration. Claude's picks to
   revisit: the level's layout, all of `balance.dash` but `finishSeconds`, and that beetles and crows can be squashed by any landing.
+- Change 206 shipped: Mexican Train (TRAIN), dominoes for 2 to 8 in rooms, one round a game, from the user's rules file. Their 15 pictures are in. No API change or
+  migration. Claude's picks, approved by the user: 30 seconds a turn, having to play when one fits, a double nobody can cover, leaving, and the screen.
 
 ## Waiting on the user
 
+- **From change 206**, on the phone: a whole game of Mexican Train against 7 villagers (TRAIN-24: does everything fit, are the dots easy to tell apart, is a domino easy to
+  tap?), with a screenshot of your turn and of the results. Is 30 seconds enough, and are the villagers' turns slow enough to follow?
 - **From change 205**, on the phone: a race against 7 villagers (DASH-24: is it smooth, does the jump feel right?), with a screenshot. Are 30 seconds after the first finish
   enough when a mistake costs up to 15? With a second phone: do the ghosts glide?
 - **From change 204**, on the phone: a race against 7 villagers (CART-19: is it smooth?), with a screenshot of the race and of the results; does holding A while sliding on the
