@@ -452,18 +452,22 @@ export const balance = {
   },
   /** docs/design/mini-games.md. */
   miniGames: {
-    /** Goes in a round. The user's (2026-12-26). */
-    goesPerRound: 5,
-    /** The rest are Claude's picks (2026-12-26), for "easygoing": most players keep about 9 finds in 10. */
+    /** A round of each. The user's (2026-12-26). */
+    rounds: { fish: 5, finds: 5, logs: 5 },
+    /** What a round scores (MINI-16). Claude's picks (2026-12-28). */
+    score: { fish: 100, find: 100, hive: 50, swing: 20, chop: 10, second: 5 },
+    /** The rest are Claude's picks (2026-12-26), for "easygoing": most players get about 9 in 10. */
     dig: { side: 6, swings: 15 },
     chop: {
-      /** Chops a go takes, and seconds for the whole round. */
-      chopsPerGo: 4,
+      /** Chops a log takes, and seconds for the whole round. */
+      chopsPerLog: 4,
       seconds: 20,
       /** Out of 100, how many pieces of the tree have a branch. */
       branches: 45,
       /** Seconds a beehive takes to fall. */
       hiveSeconds: 2.6,
+      /** Beehives in a round, each over a log of its own. */
+      hives: 2,
     },
     tug: {
       /** Of the way in: where a fight starts, what reeling brings a second, and what the fish takes back a second. */

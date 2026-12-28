@@ -366,7 +366,7 @@ export const hayRuns = sqliteTable("hay_runs", {
 });
 
 // Mini games, docs/design/mini-games.md and migrations/0048_mini_rounds.sql: the farm's round that hasn't been
-// finished. `finds` is JSON (game/mini-games.ts).
+// finished. `finds` is JSON. Nothing uses it any more (docs/tech/backend.md, Gotchas): drop it in a later release.
 export const miniRounds = sqliteTable("mini_rounds", {
   farmId: text("farm_id")
     .primaryKey()

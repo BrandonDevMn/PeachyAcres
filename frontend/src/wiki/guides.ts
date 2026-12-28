@@ -106,6 +106,7 @@ const YOU_SHOWN = [1, 2, 3, 5, 10];
 /** The goal in each of the first rounds (COMM-1). */
 const goals = Array.from({ length: 5 }).reduce<number[]>((g) => [...g, g.length ? Math.ceil(g.at(-1)! * B.community.loopGrowth) : B.community.firstGoal], []);
 const plots = Array.from({ length: 5 }, (_, i) => [`Plot ${i + 2}`, peachies(B.farming.secondPlotPrice * 2 ** i)]);
+const AT_LOLAS = { facts: [{ label: "Where", value: "[[place:lola]]" }] };
 const slotsWin = (SIDES - B.casino.slotsWinFrom + 1) / SIDES;
 const hardest = B.hayThere.hardestAfter * B.hayThere.harderEvery;
 
@@ -597,27 +598,6 @@ export const GUIDES: readonly WikiPage[] = [
     },
     { title: "Bosses", lines: ["Some of the mine's stages are a fight. See [[how:bosses]]."] },
   ]),
-  guide(
-    "mini-games",
-    GATHERING,
-    "Mini games",
-    "Play for your finds, five goes at a time",
-    itemIcon("honey"),
-    [
-      {
-        lines: [
-          `With Beta features on in Settings, [[how:fishing|fishing]], [[how:mining|mining]] and [[how:foraging|foraging]] have a Play button in place of the usual one and Auto.`,
-          `A round is ${B.miniGames.goesPerRound} goes at once, or fewer when your energy or your tool won't stretch to it. They cost the same energy, wear and XP as ever, and find things just as often.`,
-          "You keep only what you earn in the game. What you miss is lost, and the energy with it. Playing well doesn't change the odds, and your level, tool and stage don't change the game.",
-          "Leave early and you keep what you've earned so far.",
-        ],
-      },
-      { title: "Tug of War", lines: [`At the pond, each bite is a fight of its own. Hold to reel, and let go when the fish pulls. Hold on for ${B.miniGames.tug.redSeconds} seconds in the red and the line snaps. Every fish fights the same, however rare.`] },
-      { title: "Dig Site", lines: [`In the mine you get ${B.miniGames.dig.swings} swings at ${B.miniGames.dig.side} by ${B.miniGames.dig.side} tiles of rock. A swing cracks a tile twice and those beside it once, and the third crack opens it. Rock that glints has something under it: all that one go found.`] },
-      { title: "Chop Chop", lines: [`In the woods, chop from the side with no branch. Every ${B.miniGames.chop.chopsPerGo} chops bring what a go found, and Honey comes in a falling beehive: tap it. A branch on the head ends the round, and so does the clock, after ${B.miniGames.chop.seconds} seconds.`] },
-    ],
-    { beta: true },
-  ),
   guide("bosses", GATHERING, "The mine's bosses", "Who blocks the way, and where", "/icons/enemy-scorchibald-1.png", [
     {
       lines: [
@@ -1125,6 +1105,61 @@ export const GUIDES: readonly WikiPage[] = [
       },
     ],
     { facts: [{ label: "Where", value: "[[place:lola]]" }] },
+  ),
+  guide(
+    "tug-of-war",
+    GAMES,
+    "Tug of War",
+    "Reel in fish before they snap the line",
+    menuIcon("tug-of-war"),
+    [
+      {
+        lines: [
+          `Free, for one player, and just for fun: it costs nothing and gives nothing. A round is ${B.miniGames.rounds.fish} fish, one after another.`,
+          `Hold anywhere to reel. Let go when the fish pulls: ${B.miniGames.tug.redSeconds} seconds in the red and the line snaps.`,
+          `A fish not landed in ${B.miniGames.tug.seconds} seconds gets away.`,
+        ],
+      },
+      { title: "Score", lines: [`${B.miniGames.score.fish} for each fish you land, and ${B.miniGames.score.second} for every second it had left. Your best is kept on this phone.`] },
+    ],
+    AT_LOLAS,
+  ),
+  guide(
+    "dig-site",
+    GAMES,
+    "Dig Site",
+    "Crack the rock and find what's under it",
+    menuIcon("dig-site"),
+    [
+      {
+        lines: [
+          `Free, for one player, and just for fun: it costs nothing and gives nothing. ${B.miniGames.rounds.finds} things are hidden in ${B.miniGames.dig.side} by ${B.miniGames.dig.side} tiles of rock, and you get ${B.miniGames.dig.swings} swings.`,
+          "A swing cracks a tile twice and those beside it once. The third crack opens a tile.",
+          "Rock that glints has something under it. Dig there.",
+        ],
+      },
+      { title: "Score", lines: [`${B.miniGames.score.find} for each thing you find, and ${B.miniGames.score.swing} for every swing left once you have them all. Your best is kept on this phone.`] },
+    ],
+    AT_LOLAS,
+  ),
+  guide(
+    "chop-chop",
+    GAMES,
+    "Chop Chop",
+    "Chop the tree, and mind the branches",
+    menuIcon("chop-chop"),
+    [
+      {
+        lines: [
+          "Free, for one player, and just for fun: it costs nothing and gives nothing.",
+          `Tap the left or right half of the screen to chop from that side. The tree is ${B.miniGames.rounds.logs} logs of ${B.miniGames.chop.chopsPerLog} chops, and you have ${B.miniGames.chop.seconds} seconds from the first one.`,
+          "A branch on your head ends the round. Chop from the side without one.",
+          `${B.miniGames.chop.hives} beehives fall in a round. Tap them.`,
+        ],
+      },
+      { title: "Score", lines: [`${B.miniGames.score.chop} for each chop, ${B.miniGames.score.hive} for each beehive, and ${B.miniGames.score.second} for every second left once the tree is down. Your best is kept on this phone.`] },
+    ],
+    AT_LOLAS,
   ),
   guide(
     "golf",

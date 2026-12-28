@@ -114,6 +114,7 @@ apart, rate limits, sign-in, and the gotchas that cost time.
 
 - **Solitaire's endpoints are only for older pages** (`POST /me/casino/solitaire` and `/wins`, the `solitaire_games` table): the game is on the
   phone, and its wins go to `POST /me/solitaire/wins` and `solitaire_wins` (SOLI-17). Remove them, the table and their two numbers in `balance.casino` together in a later release (BE-9).
+- **`mini_rounds` is unused** (mini games once paid out finds, in beta). Only deleting a farm still clears it. Drop the table and that line together in a later release (BE-9).
 - **Money and items move in one D1 batch**, with a condition on every statement; later
   statements check a *mark* (a random token the first wrote) so two taps at once never charge
   twice. Examples: `routes/field.ts`, `routes/barns.ts`, `routes/merchant.ts`.

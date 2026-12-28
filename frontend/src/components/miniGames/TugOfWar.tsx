@@ -1,6 +1,7 @@
 import { balance } from "@shared/balance";
 import { useEffect, useRef, useState } from "react";
 import { MINI_PICTURES } from "../../icons";
+import { fishScore } from "../../miniGames/score";
 import { type Fight, STEP, newFight, stepFight } from "../../miniGames/tug";
 import { calm } from "../../motion";
 import { playSound } from "../../sound";
@@ -9,15 +10,16 @@ import { Bar, Behind, type MiniGameProps, Shout, Top, useAfter, useFrames } from
 // Tug of War, docs/design/mini-games.md MINI-7: hold to reel, let go when the fish pulls.
 
 const T = balance.miniGames.tug;
-/** How long a cast takes to find out, and how long what came of it stays up. */
+const FISH = balance.miniGames.rounds.fish;
+/** How long a cast takes to get a bite, and how long what came of it stays up. */
 export const CAST_MS = 700;
 export const SAY_MS = 800;
 
-type Phase = "cast" | "fight" | "nothing" | "landed" | "away";
-const SAYS: Record<Exclude<Phase, "fight">, string> = { cast: "Casting…", nothing: "No bite", landed: "Got one!", away: "It got away." };
-const MARK: Record<string, [string, string]> = { nothing: ["–", "bg-stone-300 text-bark"], landed: ["✓", "bg-orchard text-white"], away: ["✕", "bg-peach-100 text-peach-600"] };
+type Phase = "cast" | "fight" | "landed" | "away";
+const SAYS: Record<Exclude<Phase, "fight">, string> = { cast: "Casting…", landed: "Got one!", away: "It got away." };
+const MARK: Record<string, [string, string]> = { landed: ["✓", "bg-orchard text-white"], away: ["✕", "bg-peach-100 text-peach-600"] };
 
-export default function TugOfWar({ round, paused, onEarn, onOver }: MiniGameProps) {
+export default function TugOfWar({ paused, score, onScore, onOver }: MiniGameProps) {
   const [go, setGo] = useState(0);
   const [phase, setPhase] = useState<Phase>("cast");
   const [past, setPast] = useState<Phase[]>([]);
@@ -25,7 +27,6 @@ export default function TugOfWar({ round, paused, onEarn, onOver }: MiniGameProp
   const [holding, setHolding] = useState(false);
   const now = useRef(fight);
   const owed = useRef(0);
-  const bite = round.finds.findIndex((f) => f.go === go);
 
   // A finger lifted while the game waits is never heard, so waiting lets go.
   useEffect(() => {
@@ -37,14 +38,13 @@ export default function TugOfWar({ round, paused, onEarn, onOver }: MiniGameProp
     setPast((p) => [...p, how]);
   };
   useAfter(phase === "cast" && !paused, CAST_MS, () => {
-    if (bite < 0) return settle("nothing");
     now.current = newFight(Math.random);
     owed.current = 0;
     setFight(now.current);
     setPhase("fight");
   });
   useAfter(phase !== "cast" && phase !== "fight" && !paused, SAY_MS, () => {
-    if (go + 1 >= round.goes) return onOver();
+    if (go + 1 >= FISH) return onOver();
     void playSound("fishing");
     setGo(go + 1);
     setPhase("cast");
@@ -58,7 +58,7 @@ export default function TugOfWar({ round, paused, onEarn, onOver }: MiniGameProp
     }
     setFight(now.current);
     if (now.current.state === "on") return;
-    if (now.current.state === "landed") onEarn([bite]);
+    if (now.current.state === "landed") onScore(score + fishScore(now.current.time));
     settle(now.current.state);
   });
 
@@ -97,9 +97,11 @@ export default function TugOfWar({ round, paused, onEarn, onOver }: MiniGameProp
       />
       <Top>
         <span className="flex items-center justify-between gap-2">
-          Cast {go + 1} of {round.goes}
+          <span>
+            Fish {go + 1} of {FISH} · {score}
+          </span>
           <span className="flex gap-1">
-            {Array.from({ length: round.goes }, (_, i) => {
+            {Array.from({ length: FISH }, (_, i) => {
               const [mark, color] = MARK[past[i] ?? ""] ?? ["", "bg-card ring-1 ring-bark/30"];
               return (
                 <span key={i} aria-hidden="true" className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold ${color}`}>

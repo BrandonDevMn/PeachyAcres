@@ -1,8 +1,9 @@
 import { balance } from "@shared/balance";
-import { useContext, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { useWornArmor } from "../../avatarArt";
 import { MINI_PICTURES, itemIcon } from "../../icons";
-import { type Side, chop, chopOver, hiveAt, newTree, woodAt } from "../../miniGames/chop";
+import { type Side, chop, chopOver, hiveAt, hivesIn, logAt, newTree } from "../../miniGames/chop";
+import { chopScore } from "../../miniGames/score";
 import { calm } from "../../motion";
 import { playSound } from "../../sound";
 import { TOOL_DONE_EVENT, TOOL_USE_EVENT } from "../../toolUse";
@@ -14,7 +15,9 @@ import { Bar, Behind, type MiniGameProps, Shout, Top, useAfter, useFrames } from
 // Everything is sized by the screen's width (cqw), so it's the same picture on every phone.
 
 const C = balance.miniGames.chop;
-/** How long the end stays up before the finds. */
+const S = balance.miniGames.score;
+const LOGS = balance.miniGames.rounds.logs;
+/** How long the end stays up before the score. */
 export const END_MS = 1100;
 /** Pieces of the tree drawn at once, enough for the tallest phone. */
 const SHOWN = 9;
@@ -24,20 +27,21 @@ const GROUND = 24;
 const STUMP = 20.5;
 
 interface Hive {
-  go: number;
-  find: number;
+  log: number;
   side: Side;
   /** 0 at the top, 1 on the ground. */
   fallen: number;
 }
 
-export default function ChopChop({ round, paused, items, onEarn, onOver }: MiniGameProps & { items: Parameters<typeof useWornArmor>[0] }) {
+export default function ChopChop({ paused, score, items, onScore, onOver }: MiniGameProps & { items: Parameters<typeof useWornArmor>[0] }) {
   const avatar = useContext(OutfitContext);
   const armor = useWornArmor(items);
-  const [tree, setTree] = useState(() => newTree(round.goes, Math.random));
+  const [tree, setTree] = useState(() => newTree(LOGS, Math.random));
   const [seconds, setSeconds] = useState<number>(C.seconds);
   const [hives, setHives] = useState<Hive[]>([]);
-  const [gained, setGained] = useState<{ n: number; itemId: "oak-wood" | "honey" } | null>(null);
+  const [hiveLogs] = useState(() => hivesIn(LOGS, Math.random));
+  const [caught, setCaught] = useState(0);
+  const [gained, setGained] = useState<{ n: number; points: number; itemId: "oak-wood" | "honey" } | null>(null);
   const begun = useRef(false);
   const [flying, setFlying] = useState<{ n: number; from: Side } | null>(null);
   const late = seconds <= 0;
@@ -46,10 +50,12 @@ export default function ChopChop({ round, paused, items, onEarn, onOver }: MiniG
   const over = tree.bumped || (stopped && hives.length === 0);
   useAfter(over && !paused, END_MS, onOver);
 
-  const earn = (find: number, itemId: "oak-wood" | "honey") => {
-    onEarn([find]);
-    setGained((g) => ({ n: (g?.n ?? 0) + 1, itemId }));
-  };
+  const down = tree.chopped >= tree.chops && !tree.bumped;
+  // The clock has stopped once the tree is down, so this settles.
+  const total = chopScore(tree.chopped, caught, down, seconds);
+  useEffect(() => onScore(total), [total]);
+
+  const gain = (points: number, itemId: "oak-wood" | "honey") => setGained((g) => ({ n: (g?.n ?? 0) + 1, points, itemId }));
   useFrames(!over && !paused, (dt) => {
     const step = dt * (calm() ? balance.miniGames.calmSpeed : 1);
     // The clock waits for the first chop.
@@ -66,18 +72,17 @@ export default function ChopChop({ round, paused, items, onEarn, onOver }: MiniG
     setTree(next);
     if (next.chopped > tree.chopped) {
       setFlying({ n: next.chopped, from: side });
-      for (const [find, f] of round.finds.entries()) {
-        if (f.itemId === "honey") {
-          if (hiveAt(f.go) === next.chopped) setHives((all) => [...all, { go: f.go, find, side: f.go % 2 ? "left" : "right", fallen: 0 }]);
-        } else if (woodAt(f.go) === next.chopped) earn(find, "oak-wood");
-      }
+      const log = Math.ceil(next.chopped / C.chopsPerLog) - 1;
+      if (logAt(log) === next.chopped) gain(S.chop * C.chopsPerLog, "oak-wood");
+      if (hiveLogs.includes(log) && hiveAt(log) === next.chopped) setHives((all) => [...all, { log, side: log % 2 ? "left" : "right", fallen: 0 }]);
     }
     if (next.bumped) window.dispatchEvent(new CustomEvent(TOOL_DONE_EVENT, { detail: "flinch" }));
   };
   const catchHive = (hive: Hive) => {
     if (paused || tree.bumped) return;
-    setHives((all) => all.filter((h) => h.go !== hive.go));
-    earn(hive.find, "honey");
+    setHives((all) => all.filter((h) => h.log !== hive.log));
+    setCaught((n) => n + 1);
+    gain(S.hive, "honey");
   };
 
   const left = tree.chops - tree.chopped;
@@ -131,18 +136,20 @@ export default function ChopChop({ round, paused, items, onEarn, onOver }: MiniG
         </button>
       ))}
       {hives.map((h) => (
-        <button key={`hive:${h.go}`} type="button" aria-label="Catch the beehive" onPointerDown={() => catchHive(h)} onKeyDown={(e) => (e.key === " " || e.key === "Enter") && catchHive(h)} className="absolute touch-none p-2 active:transform-none" style={{ width: "27cqw", left: h.side === "left" ? "4cqw" : "69cqw", top: `calc(${14 + h.fallen * 72}cqh - 13cqw)` }}>
+        <button key={`hive:${h.log}`} type="button" aria-label="Catch the beehive" onPointerDown={() => catchHive(h)} onKeyDown={(e) => (e.key === " " || e.key === "Enter") && catchHive(h)} className="absolute touch-none p-2 active:transform-none" style={{ width: "27cqw", left: h.side === "left" ? "4cqw" : "69cqw", top: `calc(${14 + h.fallen * 72}cqh - 13cqw)` }}>
           <img src={MINI_PICTURES.hive} alt="" draggable={false} className="pointer-events-none w-full" />
         </button>
       ))}
       {gained && (
-        <span key={`gained:${gained.n}`} aria-hidden="true" className="mini-rise pointer-events-none absolute left-1/2 top-[38%] -ml-10 flex w-20 items-center justify-center rounded-full bg-card/90 py-1 text-lg font-bold shadow-md">
-          +1 <img src={itemIcon(gained.itemId)} alt="" className="h-9 w-9 [image-rendering:pixelated]" />
+        <span key={`gained:${gained.n}`} aria-hidden="true" className="mini-rise pointer-events-none absolute left-1/2 top-[38%] -ml-14 flex w-28 items-center justify-center rounded-full bg-card/90 py-1 text-lg font-bold shadow-md">
+          +{gained.points} <img src={itemIcon(gained.itemId)} alt="" className="h-9 w-9 [image-rendering:pixelated]" />
         </span>
       )}
       <Top>
         <span className="mb-1 flex justify-between">
-          <span>{left} to chop</span>
+          <span>
+            {left} to chop · {score}
+          </span>
           <span className="tabular-nums">{Math.ceil(seconds)}s</span>
         </span>
         <Bar label="Time left" share={seconds / C.seconds} color={seconds < 5 ? "bg-red-600" : "bg-orchard"} />

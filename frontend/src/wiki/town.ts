@@ -58,7 +58,7 @@ const JOB: Partial<Record<Resident, Line[]>> = {
   brewce: ["Sells alchemy stands, for [[how:alchemy|brewing potions]], and the magic table, for [[how:magic|scrolls and enchanting]]. He buys nothing and posts no jobs."],
   taylor: [`Sells [[how:clothes|clothes]], every piece for ${peachies(B.shops.clothesPrice)}. Taylor buys nothing and posts no jobs.`],
   bonnie: ["Runs [[how:town-goal|the weekly town goal]] and mails the medals."],
-  lola: ["Runs the casino, with [[how:slots]], [[how:blackjack]] and [[how:hay-there]].", "Her Rooms tab is for playing [[how:golf]], [[how:chess]], [[how:carrom]] and [[how:poker]] with friends and people from town: see [[how:rooms]]."],
+  lola: ["Runs the casino, with [[how:slots]], [[how:blackjack]], [[how:hay-there]], and three free games for one: [[how:tug-of-war]], [[how:dig-site]] and [[how:chop-chop]].", "Her Rooms tab is for playing [[how:golf]], [[how:chess]], [[how:carrom]] and [[how:poker]] with friends and people from town: see [[how:rooms]]."],
   buddy: ["Looks after the [[how:guilds|guilds]]."],
   paige: ["Looks after this library."],
 };

@@ -1,6 +1,6 @@
 import { balance } from "@shared/balance";
 
-// Chop Chop's tree, docs/design/mini-games.md (MINI-10): pure functions. It runs on the phone (MINI-5).
+// Chop Chop's tree, docs/design/mini-games.md (MINI-10): pure functions. It runs on the phone (MINI-2).
 
 const C = balance.miniGames.chop;
 export type Side = "left" | "right";
@@ -18,8 +18,8 @@ export interface Tree {
   bumped: boolean;
 }
 
-export function newTree(goes: number, random: () => number): Tree {
-  const chops = goes * C.chopsPerGo;
+export function newTree(logs: number, random: () => number): Tree {
+  const chops = logs * C.chopsPerLog;
   const branches: (Side | null)[] = [null, null];
   while (branches.length < chops + SPARE) {
     const side = random() * 100 < C.branches ? (random() < 0.5 ? "left" : "right") : null;
@@ -39,6 +39,11 @@ export function chop(t: Tree, side: Side): Tree {
 }
 export const chopOver = (t: Tree): boolean => t.bumped || t.chopped >= t.chops;
 
-/** The chop that brings a go's wood, and the one that shakes its beehive loose. */
-export const woodAt = (go: number): number => (go + 1) * C.chopsPerGo;
-export const hiveAt = (go: number): number => woodAt(go) - 2;
+/** The chop that finishes a log, and the one that shakes its beehive loose. */
+export const logAt = (log: number): number => (log + 1) * C.chopsPerLog;
+export const hiveAt = (log: number): number => logAt(log) - 2;
+/** Which logs have a beehive over them. */
+export function hivesIn(logs: number, random: () => number): number[] {
+  const left = Array.from({ length: logs }, (_, i) => i);
+  return Array.from({ length: Math.min(logs, C.hives) }, () => left.splice(Math.floor(random() * left.length), 1)[0]!).sort((a, b) => a - b);
+}

@@ -57,6 +57,9 @@ export const MENU_ICONS = [
   "blackjack",
   "solitaire",
   "hay-there", // docs/design/hay-there.md
+  "tug-of-war", // docs/design/mini-games.md
+  "dig-site",
+  "chop-chop",
   "golf", // docs/design/golf.md
   "chess", // docs/design/chess.md
   "carrom", // docs/design/carrom.md
@@ -301,7 +304,7 @@ export const TOWN_BANNERS = {
 /** The casino games' own pictures, docs/ux/art.md: neither icons nor scenes. */
 export const GAME_PICTURES = { hayThere: "/games/hay-there-background.png" } as const;
 
-/** The mini games' pictures (docs/design/mini-games.md), written by scripts/make-mini-games.py. In beta, so never loaded up front: a game reads its own. */
+/** The mini games' pictures (docs/design/mini-games.md), written by scripts/make-mini-games.py. Never loaded up front: a game reads its own. */
 const mini = (id: string) => `/games/mini/${id}.webp`;
 export const MINI_PICTURES = {
   water: mini("tug-water"),

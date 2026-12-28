@@ -57,6 +57,7 @@ import CarpenterScreen from "./components/CarpenterScreen";
 import { BarnScreen, BuildingScreen, ConsolidatedBuildingsScreen, BARNS, COOPS } from "./components/BarnsScreen";
 import { BlackjackScreen, LolaScreen, SlotsScreen } from "./components/CasinoScreens";
 import HayThereScreen from "./components/HayThereScreen";
+import MiniGameScreen from "./components/miniGames/MiniGame";
 import SolitaireScreen from "./components/SolitaireScreen";
 import { forgetPlaces, openedPlace, recentPlaces, renamePlaces } from "./recentPlaces";
 import { renameSavedGame, saveGame } from "./solitaire";
@@ -129,7 +130,7 @@ const STATUS_TEXT: Record<Exclude<Status, "offline" | "signedOut" | "picking" | 
 /** The tile that opens a page, where its id isn't the page's own (SHELL-18). */
 const TILE_OF: Partial<Record<Page, string>> = { "empty-launcher": "todos", inventory: "bag", mailbox: "mail", pond: "fishing", tunnel: "mining", woodland: "foraging" };
 
-const banners: Partial<Record<Page, string>> = { ...FARM_BANNERS, ...TOWN_BANNERS, "hay-there": TOWN_BANNERS.lola, room: TOWN_BANNERS.lola };
+const banners: Partial<Record<Page, string>> = { ...FARM_BANNERS, ...TOWN_BANNERS, "hay-there": TOWN_BANNERS.lola, "tug-of-war": TOWN_BANNERS.lola, "dig-site": TOWN_BANNERS.lola, "chop-chop": TOWN_BANNERS.lola, room: TOWN_BANNERS.lola };
 
 /** The pages with an action stage (AVATAR-23), and whose shop each place is (AVATAR-24). */
 const STAGE_OF: { [P in Page]?: "fishing" | "mining" | "foraging" } = { pond: "fishing", tunnel: "mining", woodland: "foraging" };
@@ -1149,7 +1150,6 @@ function Game() {
               onOffline={goOffline}
               onGo={(next) => (next === "sleep" ? openSleep() : go(next))}
               onBattle={startBattle}
-              farmer={player!.userName}
             />
           ) : page === "delving" ? (
             <DelvingScreen
@@ -1296,6 +1296,8 @@ function Game() {
             <LolaScreen onGo={go} me={{ userName: player!.userName, avatar: ownAvatar, armor: ownAvatar.showArmor ? armor : null }} />
           ) : page === "room" ? (
             <RoomScreen farmer={player!.userName} onBack={() => go("lola")} />
+          ) : page === "tug-of-war" || page === "dig-site" || page === "chop-chop" ? (
+            <MiniGameScreen key={page} game={page} farmer={player!.userName} items={bag} />
           ) : page === "slots" || page === "blackjack" || page === "hay-there" ? (
             (() => {
               const props = {

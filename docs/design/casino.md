@@ -4,8 +4,8 @@ Rule prefix: `CASINO` · Numbers: `balance.casino` · Code: `backend/src/game/ca
 `routes/casino.ts`, `frontend/src/casino.ts` (Lola's words, verbatim),
 `components/CasinoScreens.tsx`
 
-Lola Stakes (the user's character) runs Peachyville's pocket-sized casino with three games: Slots,
-Blackjack and [Hay There](hay-there.md). Small stakes, quick plays.
+Lola Stakes (the user's character) runs Peachyville's pocket-sized casino: Slots, Blackjack,
+[Hay There](hay-there.md), and three free [mini games](mini-games.md). Small stakes, quick plays.
 
 ## Playing
 
@@ -36,7 +36,7 @@ Blackjack and [Hay There](hay-there.md). Small stakes, quick plays.
 ## Screens
 
 
-- **CASINO-8** Lola's page greets you; its Games tab lists Slots, Blackjack and Hay There with their cost; each
+- **CASINO-8** Lola's page greets you; its Games tab lists Slots, Blackjack, Hay There, Tug of War, Dig Site and Chop Chop with their cost; each
   opens its own page, with Back to The Lucky Peach. After each spin or hand Lola says one of her
   lines for the result (win, lose, bust).
 

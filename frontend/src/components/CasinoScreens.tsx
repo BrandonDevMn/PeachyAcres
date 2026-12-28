@@ -7,7 +7,7 @@ import { dealBlackjack, getBlackjack, moveBlackjack, spinSlots } from "../api";
 import { LOLA, PLAY_ENERGY, PLAY_GOLD, pick } from "../casino";
 import { withEnergy } from "../energy";
 import { itemIcon, menuIcon } from "../icons";
-import type { Page } from "../menus";
+import { PAGES, type Page } from "../menus";
 import { calm } from "../motion";
 import { RANK_NAME, SUIT_NAME } from "./cards";
 import type { Person } from "../rooms/room";
@@ -21,6 +21,8 @@ import TownPage from "./TownPage";
 // Lola Stakes's casino, docs/design/casino.md: her page, Slots and Blackjack. The server
 // rolls, deals and pays; these screens show it in Lola's words.
 
+/** CASINO-8: free, for one. */
+const MINI_GAMES = ["tug-of-war", "dig-site", "chop-chop"] as const;
 const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
 /** How long the reels spin before they stop (a short pause with Reduce Motion). */
 export const SPIN_MS = 700;
@@ -62,6 +64,11 @@ export function LolaScreen({ onGo, me }: { onGo: (page: Page) => void; /** The p
       <li>
         <MenuItemRow iconSrc={menuIcon("hay-there")} name="Hay There" description={`Free · ${balance.hayThere.energy} energy a run`} onClick={() => onGo("hay-there")} />
       </li>
+      {MINI_GAMES.map((id) => (
+        <li key={id}>
+          <MenuItemRow iconSrc={menuIcon(id)} name={PAGES[id].name} description="Free, for one player" onClick={() => onGo(id)} />
+        </li>
+      ))}
     </ul>
   );
   return <TownPage person="lola" name={LOLA.name} line={LOLA.menuLine} says={said} testId="lola-greeting" lines={LOLA.greetings} onTalk={setSaid} tabs={[{ name: "Games", content: games }, { name: "Rooms", content: <RoomsTab me={me} onEnter={() => onGo("room")} /> }]} start={inRoom || came ? "Rooms" : undefined} />;

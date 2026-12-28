@@ -1,14 +1,13 @@
-import type { MiniStartResponse } from "@shared/types";
 import { type ReactNode, useEffect, useRef } from "react";
 
 // What the three mini games share, docs/design/mini-games.md.
 
 export interface MiniGameProps {
-  round: Pick<MiniStartResponse, "goes" | "finds">;
   /** Nothing moves and no tap counts. */
   paused: boolean;
-  /** MINI-4: finds earned, by their places in the round's `finds`. */
-  onEarn: (kept: number[]) => void;
+  /** MINI-16: what the round has scored so far. */
+  score: number;
+  onScore: (score: number) => void;
   onOver: () => void;
 }
 

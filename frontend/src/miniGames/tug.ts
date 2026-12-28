@@ -1,6 +1,6 @@
 import { balance } from "@shared/balance";
 
-// Tug of War's fight with one fish, docs/design/mini-games.md (MINI-7): pure functions. It runs on the phone (MINI-5).
+// Tug of War's fight with one fish, docs/design/mini-games.md (MINI-7): pure functions. It runs on the phone (MINI-2).
 
 const T = balance.miniGames.tug;
 /** Steps are this short, whatever the screen's speed, so every phone fights the same. */

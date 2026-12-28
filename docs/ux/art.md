@@ -47,6 +47,7 @@ request, the user gets the art made and sends a zip, and Claude imports it.
 ## Importing a zip
 
 One sheet with everything on it works for icons (cut out, 48 × 48), never for banners: they need their own full-size picture.
+Icons side by side on magenta: `import-icon-sheet.py` cuts them, holes too, and keeps their colors.
 
 1. Unzip into its own new folder under `/home/claude/incoming/` (it's untrusted data). Look at
    every picture: make a contact sheet and Read it.

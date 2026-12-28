@@ -253,8 +253,6 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/casino/solitaire", a: "full" },
   { method: "POST", path: "/api/v1/me/casino/solitaire/wins", a: "full", body: (_a, b) => ({ gameId: `solitaire-${b.farmId}` }) },
   // docs/design/mini-games.md: only A's own round pays.
-  { method: "POST", path: "/api/v1/me/mini-games", a: "full", body: () => ({ skill: "mining" }) },
-  { method: "POST", path: "/api/v1/me/mini-games/finishes", a: "full", body: (_a, b) => ({ roundId: `${b.farmId}-round`, kept: [0] }) },
   // docs/design/hay-there.md: only A's own run pays.
   { method: "POST", path: "/api/v1/me/casino/hay-there", a: "full" },
   { method: "POST", path: "/api/v1/me/casino/hay-there/landings", a: "full", body: (_a, b) => ({ runId: `hay-${b.farmId}`, bales: 30 }) },
