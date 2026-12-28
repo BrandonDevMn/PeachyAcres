@@ -194,10 +194,10 @@ export class Painter {
     const from = s.x;
     if (!this.dirt && ready(art.dirt)) this.dirt = g.createPattern(art.dirt, "repeat");
     g.save();
-    // The same stones wherever a piece of ground begins.
-    g.translate(x - ((from * DOTS) % 192), 0);
+    // Laid from one place in the level, not on the screen: the same stones wherever a piece of ground begins, and they go up and down with it.
+    g.translate(x - ((from * DOTS) % 192), sy(0));
     g.fillStyle = this.dirt ?? "#8a4327";
-    g.fillRect((from * DOTS) % 192, y, w, bottom - y);
+    g.fillRect((from * DOTS) % 192, y - sy(0), w, bottom - y);
     g.restore();
     // An edge only where there's air beside it.
     g.fillStyle = INK;

@@ -129,8 +129,13 @@ describe("the screen", () => {
 describe("the drawing", () => {
   const drawn: { on: HTMLCanvasElement; src: string; args: number[]; alpha: number }[] = [];
   let loaded = true;
+  /** Where the dirt's pattern was laid from, each time some was drawn. */
+  const laid: number[] = [];
   beforeEach(() => {
     drawn.length = 0;
+    laid.length = 0;
+    let down = 0;
+    const stones = {};
     loaded = true;
     vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockImplementation(() => loaded);
     vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(384);
@@ -138,7 +143,10 @@ describe("the drawing", () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(function (this: HTMLCanvasElement) {
       const own: Record<string, unknown> = {
         globalAlpha: 1,
-        createPattern: () => ({}),
+        createPattern: () => stones,
+        save: () => (down = 0),
+        translate: (_x: number, y: number) => (down += y),
+        fillRect: () => own.fillStyle === stones && laid.push(down),
         drawImage: (img: HTMLImageElement, ...args: number[]) => void drawn.push({ on: this, src: img.src.split("/").pop()!.replace(".webp", ""), args, alpha: own.globalAlpha as number }),
       };
       return new Proxy(own, { get: (o, k: string) => o[k] ?? (() => {}), set: (o, k: string, v) => ((o[k] = v), true) }) as never;
@@ -168,6 +176,20 @@ describe("the drawing", () => {
     p.draw(scene({ ...r, y: 40, onGround: false }));
     expect(grass()).toBe(before);
     expect(mine()[5]).toBe(y - 80);
+  });
+  it("DASH-20: the dirt goes up and down with the grass on it", () => {
+    const p = Painter.on(canvas())!;
+    const r = { ...runnerAt(), x: 500 };
+    const apart = (more: Partial<Runner>) => {
+      drawn.length = laid.length = 0;
+      p.draw(scene({ ...r, ...more }));
+      return { grass: drawn.find((d) => d.src === "grass")!.args[5]!, dirt: laid[0]! };
+    };
+    const low = apart({});
+    let high = low;
+    for (let i = 0; i < 20; i++) high = apart({ y: 24 }); // up a step
+    expect(high.grass).toBeGreaterThan(low.grass + 20);
+    expect(high.dirt - low.dirt).toBe(high.grass - low.grass);
   });
   it("DASH-2: ghosts are see-through and drawn before you, and have a spot for their name; those far off haven't", () => {
     const ghost = (seat: string, x: number, look: 0 | 1 | 2 | 3 = 0) => ({ seat, fruit: "lemon" as const, x, y: 0, vx: 100, left: false, look });
