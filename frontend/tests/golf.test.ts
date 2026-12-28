@@ -1,10 +1,12 @@
 import { balance } from "@shared/balance";
 import { describe, expect, it } from "vitest";
-import { COURSES, type Course, HEIGHT, WIDTH, wayFrom } from "../src/golf/courses";
-import { GOLF, type GolfPlay, SKILL, isDone, lieFor, shotOf, totalOf, villagerAim, winnersOf } from "../src/golf/game";
+import { COURSES, type Course, HEIGHT, SEASONS, WIDTH, wayFrom } from "../src/golf/courses";
+import { GOLF, type GolfPlay, SKILL, courseOf, isDone, lieFor, shotOf, totalOf, villagerAim, winnersOf } from "../src/golf/game";
 import { type Lie, hazardAt, onHazard, rollOut, shoot, step } from "../src/golf/physics";
 import { VILLAGERS } from "../src/rooms/villagers";
 
+const ALL = SEASONS.flatMap((s) => COURSES[s]);
+const FIRST = COURSES.spring[0]!;
 const start = (seats: readonly string[]) => GOLF.start(seats, {}, () => 0);
 
 // Covers docs/design/golf.md: its rules, its courses and its villagers.
@@ -22,12 +24,12 @@ function dice(seed: number) {
   };
 }
 /** Bare grass, with only what a test adds. */
-const course = (more: Partial<Course> = {}): Course => ({ season: "spring", name: "", tee: { x: 150, y: 350 }, hole: { x: 150, y: 50 }, fences: [], blocks: [], smash: "pot", things: [], hazards: [], way: [], ...more });
+const course = (more: Partial<Course> = {}): Course => ({ season: "spring", tee: { x: 150, y: 350 }, hole: { x: 150, y: 50 }, fences: [], blocks: [], smash: "pot", things: [], hazards: [], way: [], ...more });
 const lie = (x: number, y: number, more: Record<string, [number, number]> = {}): Lie => ({ balls: Object.fromEntries(Object.entries({ a: [x, y] as const, ...more }).map(([k, [bx, by]]) => [k, { x: bx, y: by, in: false }])), broken: [] });
 const end = (c: Course, from: Lie, angle: number, power: number) => rollOut(c, from, "a", angle, power).end;
 /** A shot that goes nowhere, or straight in. */
 const dud = (play: GolfPlay) => ({ angle: 0, power: 0, seconds: 0, ...lieFor(play, play.turn!) });
-const sunk = (play: GolfPlay) => ({ ...dud(play), balls: { ...lieFor(play, play.turn!).balls, [play.turn!]: { ...COURSES[play.hole]!.hole, in: true } } });
+const sunk = (play: GolfPlay) => ({ ...dud(play), balls: { ...lieFor(play, play.turn!).balls, [play.turn!]: { ...courseOf(play).hole, in: true } } });
 const go = (play: GolfPlay, move: (p: GolfPlay) => unknown) => GOLF.move(play, play.turn!, move(play))!;
 
 describe("GOLF-1 to GOLF-4: a game", () => {
@@ -42,7 +44,22 @@ describe("GOLF-1 to GOLF-4: a game", () => {
     p = go(p, sunk);
     p = go(p, sunk);
     expect([p.hole, p.turn, p.balls, p.shots]).toEqual([1, "b", {}, {}]);
-    expect(COURSES.map((c) => c.season)).toEqual(["spring", "summer", "fall", "winter"]);
+    expect(SEASONS.map((_, hole) => courseOf({ ...p, hole }).season)).toEqual(["spring", "summer", "fall", "winter"]);
+  });
+  it("GOLF-1: each season's course is one of its 4, each as likely, and stays the same all game", () => {
+    for (const s of SEASONS) expect(COURSES[s]).toHaveLength(4);
+    const rolls = [0, 0.3, 0.6, 0.99];
+    const p = GOLF.start(["a", "b"], {}, () => rolls.shift()!);
+    expect(p.picked).toEqual([0, 1, 2, 3]);
+    let now = p;
+    while (now.turn) {
+      expect(courseOf(now)).toBe(COURSES[SEASONS[now.hole]!][now.hole]);
+      now = go(now, sunk);
+    }
+    const random = dice(4);
+    const seen = [0, 0, 0, 0];
+    for (let i = 0; i < 400; i++) seen[GOLF.start(["a"], {}, random).picked[2]!]!++;
+    for (const n of seen) expect(n).toBeGreaterThan(70);
   });
   it("GOLF-2, GOLF-3: 8 shots at most, and one that isn't in scores 9; the lowest total wins, ties share it", () => {
     expect(G.maxShots).toBe(8);
@@ -59,10 +76,10 @@ describe("GOLF-1 to GOLF-4: a game", () => {
   it("GOLF-4: a ball comes onto the tee on its first turn, and stays where it stops", () => {
     let p = start(["a", "b"]);
     expect(p.balls).toEqual({});
-    expect(lieFor(p, "a").balls.a).toEqual({ ...COURSES[0]!.tee, in: false });
+    expect(lieFor(p, "a").balls.a).toEqual({ ...FIRST.tee, in: false });
     p = go(p, () => shotOf(p, "a", UP + 0.9, 0.3));
     const stopped = p.balls.a!;
-    expect(stopped.y).toBeLessThan(COURSES[0]!.tee.y);
+    expect(stopped.y).toBeLessThan(FIRST.tee.y);
     p = go(p, dud);
     expect(lieFor(p, "a").balls.a).toEqual(stopped);
   });
@@ -159,7 +176,7 @@ describe("GOLF-6, GOLF-10, GOLF-11: how a ball rolls", () => {
 describe("GOLF-9: the courses", () => {
   it("everything is inside the fences, and no tee or hole is on a hazard", () => {
     expect(WIDTH / HEIGHT).toBe(3 / 4);
-    for (const c of COURSES) {
+    for (const c of ALL) {
       for (const s of [c.tee, c.hole, ...c.blocks, ...c.things, ...c.hazards]) {
         expect(s.x).toBeGreaterThan(10);
         expect(s.x).toBeLessThan(WIDTH - 10);
@@ -170,11 +187,35 @@ describe("GOLF-9: the courses", () => {
     }
   });
   it("the way through Summer goes by its two gaps", () => {
-    const summer = COURSES[1]!;
+    const summer = COURSES.summer[0]!;
     expect(wayFrom(summer, summer.tee).next).toEqual(summer.way[0]);
     expect(wayFrom(summer, { x: 200, y: 200 }).next).toEqual(summer.way[1]);
     expect(wayFrom(summer, { x: 60, y: 100 }).next).toEqual(summer.hole);
   });
+});
+
+describe("GOLF-21: no straight shot finishes a hole", () => {
+  /** Aimed this near the hole, coming back off something behind it is still a straight shot. */
+  const NEAR = 10;
+  it.each(ALL.map((c) => [`${c.season} ${COURSES[c.season].indexOf(c) + 1}`, c] as const))("%s", (_, c) => {
+    const line = Math.atan2(c.hole.y - c.tee.y, c.hole.x - c.tee.x);
+    const far = Math.hypot(c.hole.y - c.tee.y, c.hole.x - c.tee.x);
+    const straight: string[] = [];
+    // One that touches nothing goes in only when it's aimed at the hole, so the others needn't be tried.
+    for (let off = -NEAR; off <= NEAR; off += 0.25) {
+      for (let power = 0.1; power <= 1.001; power += 0.02) {
+        const roll = shoot(c, { balls: { a: { ...c.tee, in: false } }, broken: [] }, "a", line + (off * Math.PI) / 180, power);
+        let first: { x: number; y: number } | null = null;
+        while (roll.moving) {
+          step(roll);
+          first ??= roll.events.find((e) => e.what === "bounce") ?? null;
+        }
+        const behind = first && (first.x - c.tee.x) * Math.cos(line) + (first.y - c.tee.y) * Math.sin(line) > far;
+        if (roll.balls[0]!.in && (!first || behind)) straight.push(`${off} degrees, ${Math.round(power * 100)}%`);
+      }
+    }
+    expect(straight).toEqual([]);
+  }, 60_000);
 });
 
 describe("GOLF-14 to GOLF-16: villagers", () => {
@@ -197,6 +238,18 @@ describe("GOLF-14 to GOLF-16: villagers", () => {
     expect(gill).toBeLessThan(daisy);
     expect(daisy).toBeLessThan(7);
   }, 60_000);
+  it("GOLF-14: Lola finds her way on every course", () => {
+    for (const k of [0, 1, 2, 3]) {
+      const sum = [0, 0, 0, 0];
+      for (let g = 1; g <= 8; g++) {
+        const random = dice(g);
+        let p: GolfPlay = { ...start(["v"]), picked: [k, k, k, k] };
+        while (p.turn) p = GOLF.move(p, "v", GOLF.villager(p, "v", "lola", random).move)!;
+        p.scores.v!.forEach((n, i) => (sum[i]! += n / 8));
+      }
+      for (const n of sum) expect(n).toBeLessThan(6);
+    }
+  }, 120_000);
   it("GOLF-14: never off by more than their skill allows", () => {
     const p = start(["v"]);
     for (let i = 1; i <= 20; i++) {

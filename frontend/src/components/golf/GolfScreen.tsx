@@ -1,6 +1,6 @@
 import { balance } from "@shared/balance";
 import { type PointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { type Course, FENCE, type Spot } from "../../golf/courses";
+import { type Block, type Course, FENCE, type Hazard, type Smash, type Spot } from "../../golf/courses";
 import { type GolfAim, type GolfMove, type GolfPlay, SCORES_SECONDS, courseOf, lieFor, shotOf, totalOf, winnersOf } from "../../golf/game";
 import { type Ball, type Lie, type Roll, STEP, heightOf, shoot, step } from "../../golf/physics";
 import { GOLF_PICTURES, iconSrc } from "../../icons";
@@ -27,6 +27,7 @@ const BITS_MS = 500;
 const CALL_MS = 900;
 
 const u = (n: number) => `${n / 3}cqw`;
+const NAME: Record<Course["season"], string> = { spring: "Spring", summer: "Summer", fall: "Fall", winter: "Winter" };
 const GROUND: Record<Course["season"], string> = { spring: "bg-[#7fae24]", summer: "bg-[#1f6409]", fall: "bg-[#8d971c]", winter: "bg-[#dfe6fb]" };
 /** Pictures of the game's own, and golf's: how wide, and how tall for that width. */
 const STANDING: Record<string, { src: string; w: number; h: number; pixel?: true }> = {
@@ -40,12 +41,17 @@ const STANDING: Record<string, { src: string; w: number; h: number; pixel?: true
   snowman: { src: T.snowman, w: 27, h: heightOf("snowman") },
 };
 
+/** GOLF-22: what each thing does to a ball, as the color of its edge. */
+type Edge = "stops" | "slows" | "breaks" | "back";
+const EDGE: Record<Block | Smash | Exclude<Hazard, "ice">, Edge> = { hay: "stops", rock: "stops", cow: "stops", chicken: "stops", soil: "slows", leaves: "slows", pot: "breaks", crate: "breaks", pumpkin: "breaks", snowman: "breaks", pond: "back" };
+const edgeOf = (what: string): string => (what in EDGE ? `golf-edge golf-${EDGE[what as keyof typeof EDGE]}` : "");
+
 /** A picture standing on the ground with its base around (x, y): what's lower on the screen is in front. */
 function Standing({ what, x, y, r, children }: { what: string; r: number; children?: ReactNode } & Spot) {
   const { src, w, h, pixel } = STANDING[what]!;
   return (
     <span className="absolute" style={{ left: u(x - w / 2), top: u(y + r - w * h), width: u(w), height: u(w * h), zIndex: Math.round(y) }}>
-      {children ?? <img src={src} alt="" draggable={false} className={`h-full w-full ${pixel ? "[image-rendering:pixelated]" : ""}`} />}
+      {children ?? <img src={src} alt="" draggable={false} className={`h-full w-full ${pixel ? "[image-rendering:pixelated]" : ""} ${edgeOf(what)}`} />}
     </span>
   );
 }
@@ -61,11 +67,11 @@ function Bits({ what, ...at }: { what: string; r: number } & Spot) {
   );
 }
 
-function Fence({ at: [x1, y1, x2, y2] }: { at: readonly [number, number, number, number] }) {
+function Fence({ at: [x1, y1, x2, y2], edge = "" }: { at: readonly [number, number, number, number]; edge?: string }) {
   const long = Math.hypot(x2 - x1, y2 - y1);
   const pieces = Math.max(1, Math.round(long / 70));
   return (
-    <>
+    <span data-testid={edge ? "fence" : undefined} className={`absolute inset-0 ${edge}`}>
       <span className="absolute flex" style={{ left: u(x1), top: u(y1 - FENCE), width: u(long), height: u(FENCE * 2), transform: `rotate(${Math.atan2(y2 - y1, x2 - x1)}rad)`, transformOrigin: "0 50%", zIndex: 1 }}>
         {Array.from({ length: pieces }, (_, i) => (
           <img key={i} src={T.rail} alt="" draggable={false} className="h-full min-w-0 flex-1" />
@@ -74,7 +80,7 @@ function Fence({ at: [x1, y1, x2, y2] }: { at: readonly [number, number, number,
       {[[x1, y1], [x2, y2]].map(([x, y]) => (
         <img key={`${x}-${y}`} src={T.post} alt="" draggable={false} className="absolute" style={{ left: u(x! - 8), top: u(y! - 8), width: u(16), zIndex: 2 }} />
       ))}
-    </>
+    </span>
   );
 }
 
@@ -306,7 +312,7 @@ export default function GolfScreen({ room, view, onDone }: GameScreenProps) {
         <div className="flex flex-col gap-2 px-3">
           <div className="flex items-center justify-between rounded-xl bg-card/90 px-3 py-1 text-sm font-bold">
             <span>
-              Hole {shown.hole + 1} of 4 · {course.name}
+              Hole {shown.hole + 1} of 4 · {NAME[course.season]}
             </span>
             <Clock clock={settled ? clock : null} seconds={G.turnSeconds} />
           </div>
@@ -326,17 +332,17 @@ export default function GolfScreen({ room, view, onDone }: GameScreenProps) {
           </ul>
         </div>
         <div className="flex min-h-0 flex-1 items-center justify-center [container-type:size]">
-          <div role="img" aria-label={`${course.name} course`} className="relative aspect-[3/4] w-[min(100cqw,75cqh)] [container-type:inline-size]">
+          <div role="img" aria-label={`${NAME[course.season]} course`} className="relative aspect-[3/4] w-[min(100cqw,75cqh)] [container-type:inline-size]">
             <img src={GOLF_PICTURES.ground[course.season]} alt="" draggable={false} className="absolute inset-0 h-full w-full" />
             {course.hazards.map((h, i) => (
-              <img key={i} src={T[h.what]} alt="" draggable={false} className="absolute" style={{ left: u(h.x - h.w / 2), top: u(h.y - (h.w * heightOf(h.what)) / 2), width: u(h.w) }} />
+              <img key={i} src={T[h.what]} alt="" draggable={false} data-testid={h.what} className={`absolute ${edgeOf(h.what)}`} style={{ left: u(h.x - h.w / 2), top: u(h.y - (h.w * heightOf(h.what)) / 2), width: u(h.w) }} />
             ))}
             <Fence at={[FENCE, FENCE, 300 - FENCE, FENCE]} />
             <Fence at={[300 - FENCE, FENCE, 300 - FENCE, 400 - FENCE]} />
             <Fence at={[300 - FENCE, 400 - FENCE, FENCE, 400 - FENCE]} />
             <Fence at={[FENCE, 400 - FENCE, FENCE, FENCE]} />
             {course.fences.map((f) => (
-              <Fence key={f.join()} at={f} />
+              <Fence key={f.join()} at={f} edge="golf-edge golf-stops" />
             ))}
             <span className="absolute rounded-full border-2 border-dashed border-white/70" style={{ left: u(course.tee.x - 13), top: u(course.tee.y - 13), width: u(26), height: u(26) }} />
             <img src={T.hole} alt="" draggable={false} className="absolute" style={{ left: u(course.hole.x - G.holeRadius), top: u(course.hole.y - G.holeRadius), width: u(G.holeRadius * 2) }} />

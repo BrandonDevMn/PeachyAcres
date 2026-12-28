@@ -31,7 +31,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/casino.md](design/casino.md) | CASINO | Lola's casino: cost and payout, Slots, Blackjack, the Rooms tab |
 | [design/hay-there.md](design/hay-there.md) | HAY | Hay There at the casino: the flapping hen, how it gets harder, what a run costs and pays |
 | [design/rooms.md](design/rooms.md) | ROOM | Rooms at the casino: live games between phones, who plays and who watches, villagers, codes, the host, coming back, adding a game |
-| [design/golf.md](design/golf.md) | GOLF | Golf, a room's first game: shots, scores, the four courses, villagers' aim, its screen |
+| [design/golf.md](design/golf.md) | GOLF | Golf, a room's first game: shots, scores, four courses a season, what the colored edges mean, villagers' aim, its screen |
 | [design/chess.md](design/chess.md) | CHESS | Chess in a room: a minute a move, how it ends, villagers, its screen |
 | [design/carrom.md](design/carrom.md) | CARROM | Carrom in a room: teams and colors, covering the queen, fouls, how it's won, the shot, its screen |
 | [design/poker.md](design/poker.md) | POKER | Texas Hold'em in a room: blinds, betting, side pots, what's hidden, villagers, its screen |

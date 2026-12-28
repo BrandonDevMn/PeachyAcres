@@ -2,7 +2,7 @@ import { balance } from "@shared/balance";
 import { GOLF_PICTURES, menuIcon } from "../icons";
 import type { LiveGame } from "../rooms/game";
 import type { VillagerId } from "../rooms/villagers";
-import { COURSES, type Course, wayFrom } from "./courses";
+import { COURSES, type Course, SEASONS, wayFrom } from "./courses";
 import { type Lie, rollOut } from "./physics";
 
 // Golf's rules, docs/design/golf.md: pure functions over a plain object the phones send each other.
@@ -12,6 +12,8 @@ const G = balance.golf;
 export interface GolfPlay extends Lie {
   /** 0 to 3. */
   hole: number;
+  /** GOLF-1: which of its season's courses each hole is. */
+  picked: readonly number[];
   /** Everyone still playing, in the order they started. */
   order: readonly string[];
   turn: string | null;
@@ -33,7 +35,7 @@ export interface GolfAim {
   power: number;
 }
 
-export const courseOf = (play: Pick<GolfPlay, "hole">): Course => COURSES[play.hole]!;
+export const courseOf = (play: Pick<GolfPlay, "hole" | "picked">): Course => COURSES[SEASONS[play.hole]!][play.picked[play.hole]!]!;
 export const totalOf = (play: GolfPlay, seat: string): number => (play.scores[seat] ?? []).reduce((a, b) => a + b, 0);
 /** GOLF-2: in the hole, or out of shots. */
 export const isDone = (play: GolfPlay, seat: string): boolean => !!play.balls[seat]?.in || (play.shots[seat] ?? 0) >= G.maxShots;
@@ -60,9 +62,9 @@ function onward(play: GolfPlay, seat: string): GolfPlay {
   // GOLF-3: a ball that isn't in scores one more than the most.
   const scores = { ...play.scores };
   for (const s of play.order) scores[s] = [...(scores[s] ?? []), play.balls[s]?.in ? (play.shots[s] ?? 0) : G.maxShots + 1];
-  if (play.hole === COURSES.length - 1) return { ...play, scores, turn: null };
+  if (play.hole === SEASONS.length - 1) return { ...play, scores, turn: null };
   const hole = play.hole + 1;
-  return { hole, order: play.order, turn: firstOf(play.order, hole), balls: {}, broken: [], shots: {}, scores };
+  return { hole, picked: play.picked, order: play.order, turn: firstOf(play.order, hole), balls: {}, broken: [], shots: {}, scores };
 }
 
 const isNumber = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
@@ -153,7 +155,7 @@ export const GOLF: LiveGame<GolfPlay, GolfMove, GolfAim> = {
     ],
   },
   turnSeconds: G.turnSeconds,
-  start: (seats) => ({ hole: 0, order: seats, turn: firstOf(seats, 0), balls: {}, broken: [], shots: {}, scores: {} }),
+  start: (seats, _picks, random) => ({ hole: 0, picked: SEASONS.map((s) => Math.floor(random() * COURSES[s].length) % COURSES[s].length), order: seats, turn: firstOf(seats, 0), balls: {}, broken: [], shots: {}, scores: {} }),
   turn: (play) => play.turn,
   move(play, seat, move) {
     const m = play.turn === seat ? readMove(play, seat, move) : null;

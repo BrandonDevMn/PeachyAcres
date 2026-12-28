@@ -1,3 +1,4 @@
+import { COURSES } from "../golf/courses";
 import { balance } from "@shared/balance";
 import { chanceOf, harderBy } from "@shared/chance";
 import { ELEMENTS, RUNES, runeFits, runeKind, spellInfo } from "@shared/magic";
@@ -1129,7 +1130,7 @@ export const GUIDES: readonly WikiPage[] = [
     "golf",
     GAMES,
     "Golf",
-    "Four holes, one for each season",
+    "Four holes, one for each season, picked at random",
     menuIcon("golf"),
     [
       {
@@ -1142,8 +1143,12 @@ export const GUIDES: readonly WikiPage[] = [
       {
         title: "The holes",
         lines: [
-          "Fences, hay bales, rocks, cows and chickens bounce your ball. Pots, crates, pumpkins and snowmen smash.",
-          "Spring has a pond: a ball in the water goes back to where it was, and the shot counts. Summer's soil and Fall's leaves slow a ball down, and on Winter's ice it hardly slows at all.",
+          `Each season has ${COURSES.spring.length} holes, and every game picks one of each at random. None goes in with a straight shot: go around, or bounce off something.`,
+          "Red edges stop your ball: fences, hay bales, rocks, cows and chickens.",
+          "Yellow edges slow it down: Summer's soil and Fall's leaves.",
+          "Green edges slow it down and smash: pots, crates, pumpkins and snowmen.",
+          "Blue is Spring's pond: your ball goes back to where it was, and the shot counts.",
+          "On Winter's ice a ball hardly slows at all.",
         ],
       },
     ],

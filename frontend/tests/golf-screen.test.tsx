@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import GolfScreen from "../src/components/golf/GolfScreen";
-import { COURSES } from "../src/golf/courses";
-import { GOLF, type GolfPlay } from "../src/golf/game";
+import { SEASONS } from "../src/golf/courses";
+import { GOLF, type GolfPlay, courseOf } from "../src/golf/game";
 import { Room } from "../src/rooms/room";
 import { setOn } from "../src/switches";
 import { Network, Server, depsFor, person } from "./helpers/pretendPhones";
@@ -21,7 +21,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   localStorage.clear();
   done.mockClear();
-  room = Room.create({ ...depsFor("Hana", new Server(), new Network()), games: { golf: GOLF } }, person("Hana"));
+  room = Room.create({ ...depsFor("Hana", new Server(), new Network()), random: Math.random, games: { golf: { ...GOLF, start: (s, p) => GOLF.start(s, p, () => 0) } } }, person("Hana"));
   room.addVillager("lola");
   room.pickGame("golf");
   room.pick("watermelon");
@@ -100,7 +100,7 @@ describe("GOLF-3, GOLF-11, GOLF-19: what a shot does", () => {
   const smashed = async () => {
     const pots = () => document.querySelectorAll('img[src*="/pot."]').length;
     const before = pots();
-    const { tee, things } = COURSES[0]!;
+    const { tee, things } = courseOf(play());
     const t = things[2]!;
     const angle = Math.atan2(t.y - tee.y, t.x - tee.x);
     // Straight at the left pot.
@@ -120,7 +120,7 @@ describe("GOLF-3, GOLF-11, GOLF-19: what a shot does", () => {
   it("a hole's scores show and go by themselves; the game's wait for a tap", async () => {
     const sink = () => {
       const p = play();
-      const c = COURSES[p.hole]!;
+      const c = courseOf(p);
       return room.move({ angle: 0, power: 0, seconds: 0, broken: [], balls: { ...p.balls, [me()]: { ...c.hole, in: true } } });
     };
     for (let hole = 0; hole < 4; hole++) {
@@ -137,5 +137,20 @@ describe("GOLF-3, GOLF-11, GOLF-19: what a shot does", () => {
     expect(screen.getByRole("region", { name: "You win!" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Back to the room" }));
     expect(done).toHaveBeenCalled();
+  });
+});
+
+describe("GOLF-22: what each thing does, by its edge", () => {
+  const edges = () => [...document.querySelectorAll(".golf-edge")].map((el) => [el.getAttribute("data-testid") ?? /([a-z-]+)\.(png|webp)/.exec(el.getAttribute("src")!)![1], /golf-(stops|slows|breaks|back)/.exec(el.className)![1]]);
+  it("red stops, yellow slows, green breaks, blue sends back; ice and the fence around have none", () => {
+    const seen = new Map<string, string>();
+    for (const hole of SEASONS.keys()) {
+      room.get().state.play = { ...play(), hole };
+      act(() => redraw());
+      for (const [what, edge] of edges()) seen.set(what!, edge!);
+      expect(screen.getAllByTestId("fence")).toHaveLength(courseOf(play()).fences.length);
+      if (hole === 3) expect(screen.getByTestId("ice").className).not.toContain("golf-edge");
+    }
+    expect(Object.fromEntries(seen)).toMatchObject({ fence: "stops", hay: "stops", "item-stone": "stops", "animal-cow": "stops", "animal-chicken": "stops", soil: "slows", leaves: "slows", pot: "breaks", crate: "breaks", "item-pumpkin": "breaks", snowman: "breaks", pond: "back" });
   });
 });

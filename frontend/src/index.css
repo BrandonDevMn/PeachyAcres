@@ -542,6 +542,13 @@ a:active {
 .mini-rise { animation: mini-rise 1.1s ease-out both; }
 
 /* DS-12: src/motion.ts puts the class on, for the game's own switch (MISC-29). */
+/* Golf, docs/design/golf.md GOLF-22: an edge in the color of what a thing does to a ball. */
+.golf-edge { --w: 0.95cqw; filter: drop-shadow(var(--w) 0 0 var(--edge)) drop-shadow(calc(-1 * var(--w)) 0 0 var(--edge)) drop-shadow(0 var(--w) 0 var(--edge)) drop-shadow(0 calc(-1 * var(--w)) 0 var(--edge)); }
+.golf-stops { --edge: #ff1f1f; }
+.golf-slows { --edge: #ffd60a; }
+.golf-breaks { --edge: #22e04a; }
+.golf-back { --edge: #1e6bff; }
+
 /* Golf, docs/design/golf.md GOLF-11: something smashed flies apart in quarters. */
 @keyframes golf-bit {
   to { transform: translate(var(--dx), var(--dy)) rotate(var(--turn)); opacity: 0; }

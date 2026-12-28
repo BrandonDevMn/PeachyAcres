@@ -8,7 +8,8 @@ layouts are Claude's.
 
 ## A game
 
-- **GOLF-1** A game is 4 holes: Spring, Summer, Fall, Winter. Everyone finishes a hole before the next.
+- **GOLF-1** A game is 4 holes: Spring, Summer, Fall, Winter. Everyone finishes a hole before the next. Each season has 4 courses, and which one a game has is
+  random, each as likely. The host's phone picks all four at the start, so everyone plays the same.
 - **GOLF-2** Players take turns, one shot each, until everyone is in the hole or has had `balance.golf.maxShots`. Who shoots first moves along by one each hole.
 - **GOLF-3** A hole scores the shots it took, or `maxShots` + 1 when the ball isn't in. The lowest total wins, and ties share the win. Scores show after
   each hole and at the end.
@@ -32,6 +33,11 @@ layouts are Claude's.
   | Fall | Leaves: slow the ball | Pumpkins |
   | Winter | Ice: the ball hardly slows | Snowmen |
 
+- **GOLF-21** No straight shot from the tee finishes a hole: not one that touches nothing, not one through things that smash, and not one that only comes back
+  off what's behind the hole. A shot that bounces on its way may go in.
+  *How:* a test plays every shot aimed within 10 degrees of the hole, on all 16; any that touches nothing is one of those.
+- **GOLF-22** What's on a course has a colored edge: red stops the ball (fences inside the course, hay bales, rocks, cows, chickens), yellow slows it and stays (soil, leaves),
+  green slows it and breaks (pots, crates, pumpkins, snowmen), and blue sends it back (the pond). Ice has none, and nor does the fence around the course.
 - **GOLF-12** A hazard's edge is its picture's edge (the pond's, its water's). Tall things are only hit at their base, and the flag fades when a ball is behind it.
 - **GOLF-13** A shot is a pure function of the course, the balls, the angle and the power, in fixed steps (`STEP`). The phone that shoots sends the aim and how
   everything ended. The others play the same shot, then take that ending.
