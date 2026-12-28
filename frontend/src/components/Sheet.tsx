@@ -18,12 +18,15 @@ export default function Sheet({
   labelledBy,
   onClosed,
   stay = false,
+  over = false,
   children,
 }: {
   labelledBy: string;
   onClosed: () => void;
   /** DEX-6: a tap outside does nothing, for a pop-up that comes by itself while they're tapping. */
   stay?: boolean;
+  /** Over a game that fills the screen (LIBUI-11). Escape then closes only this. */
+  over?: boolean;
   /** Gets `close`, which plays the closing animation and then calls onClosed. */
   children: (close: () => void) => ReactNode;
 }) {
@@ -39,17 +42,19 @@ export default function Sheet({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
+      if (e.key !== "Escape") return;
+      if (over) e.stopImmediatePropagation();
+      close();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [close]);
+    window.addEventListener("keydown", onKey, over);
+    return () => window.removeEventListener("keydown", onKey, over);
+  }, [close, over]);
 
   return createPortal(
     <div
       data-testid="dialog-backdrop"
       onClick={(e) => !stay && e.target === e.currentTarget && close()}
-      className={`sheet-backdrop fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-[calc(env(safe-area-inset-bottom)+0.75rem)] ${closing ? "closing" : ""}`}
+      className={`sheet-backdrop fixed inset-0 ${over ? "z-[60]" : "z-40"} flex items-center justify-center bg-black/40 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-[calc(env(safe-area-inset-bottom)+0.75rem)] ${closing ? "closing" : ""}`}
     >
       <div
         role="dialog"

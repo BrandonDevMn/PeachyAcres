@@ -31,6 +31,7 @@ Three quick games for one player at The Lucky Peach: Tug of War, Dig Site and Ch
 
 - **MINI-12** A game fills the screen (`FullScreen.tsx`). It says how to play and the best score, and waits for Start. The way out, or another app over it, stops it and asks. The end
   shows the score, Play again and Done.
+- **MINI-15** Rules (LIBUI-11) is on the game's page and its screen. The game stops while it's open.
 - **MINI-13** With Reduce motion nothing shakes, and Tug of War and Chop Chop run at `calmSpeed`. Dig Site has no clock.
 - **MINI-14** (device) The games are smooth, holding doesn't select or zoom, and taps count at once.
 

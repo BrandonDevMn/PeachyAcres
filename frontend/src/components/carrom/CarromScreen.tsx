@@ -6,6 +6,7 @@ import { CARROM_PICTURES, CHESS_PICTURES } from "../../icons";
 import { calm } from "../../motion";
 import type { GameScreenProps } from "../../rooms/games";
 import FullScreen from "../FullScreen";
+import RulesButton from "../Rules";
 import { Shout, useFrames } from "../miniGames/shared";
 import { AskToLeave, Clock, LeaveButton, Panel, Portrait, shortName } from "../rooms/gameUi";
 import { mainButton } from "../rooms/ui";
@@ -271,6 +272,7 @@ export default function CarromScreen({ room, view, onDone }: GameScreenProps) {
         </div>
         <div className="flex h-14 items-center gap-3 px-3">
           <LeaveButton onClick={() => setAsking(true)} />
+          <RulesButton page="how:carrom" clock={myTurn && <Clock clock={clock} seconds={C.turnSeconds} />} />
           <p role="status" className="min-w-0 flex-1 rounded-xl bg-card/90 px-3 py-2 text-center text-sm font-semibold empty:invisible">
             {status}
           </p>

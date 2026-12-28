@@ -8,6 +8,7 @@ import { calm } from "../../motion";
 import type { GameScreenProps } from "../../rooms/games";
 import type { Seat } from "../../rooms/room";
 import FullScreen from "../FullScreen";
+import RulesButton from "../Rules";
 import { Shout, useFrames } from "../miniGames/shared";
 import { AskToLeave, Clock, Panel, Portrait } from "../rooms/gameUi";
 import { mainButton } from "../rooms/ui";
@@ -310,11 +311,14 @@ export default function GolfScreen({ room, view, onDone }: GameScreenProps) {
         className={`absolute inset-0 flex touch-none select-none flex-col gap-2 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-[calc(env(safe-area-inset-bottom)+0.75rem)] ${GROUND[course.season]}`}
       >
         <div className="flex flex-col gap-2 px-3">
-          <div className="flex items-center justify-between rounded-xl bg-card/90 px-3 py-1 text-sm font-bold">
+          <div className="flex gap-2">
+          <div className="flex min-w-0 flex-1 items-center justify-between rounded-xl bg-card/90 px-3 py-1 text-sm font-bold">
             <span>
               Hole {shown.hole + 1} of 4 · {NAME[course.season]}
             </span>
             <Clock clock={settled ? clock : null} seconds={G.turnSeconds} />
+          </div>
+            <RulesButton page="how:golf" clock={myTurn && <Clock clock={clock} seconds={G.turnSeconds} />} />
           </div>
           <ul aria-label="Players" className="flex justify-center gap-1.5 rounded-xl bg-card/90 p-1.5">
             {shown.order.map((id) => {

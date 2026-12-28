@@ -8,6 +8,7 @@ import type { GameScreenProps } from "../../rooms/games";
 import { CardBack, CardFront } from "../PlayingCard";
 import { RANK_NAME, SUIT_NAME } from "../cards";
 import FullScreen from "../FullScreen";
+import RulesButton from "../Rules";
 import { AskToLeave, Clock, LeaveButton, Panel, Portrait, shortName } from "../rooms/gameUi";
 import { mainButton } from "../rooms/ui";
 
@@ -144,6 +145,7 @@ export default function PokerScreen({ room, view, onDone }: GameScreenProps) {
       >
         <div className="flex items-center gap-2 px-3">
           <LeaveButton onClick={() => setAsking(true)} />
+          <RulesButton page="how:poker" clock={myTurn && <Clock clock={clock} seconds={P.turnSeconds} />} />
           <p className="flex min-h-11 flex-1 items-center justify-between rounded-xl bg-card/90 px-3 text-sm font-bold">
             <span>
               Hand {ending ? ending.hand : play.hand} · Blinds {small} / {big}

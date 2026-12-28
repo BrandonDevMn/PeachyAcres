@@ -6,6 +6,7 @@ import FarmMenu from "./FarmMenu";
 import { HeroBanner } from "./Hero";
 import type { Sum } from "../math";
 import LibraryIcon from "./LibraryIcon";
+import RulesButton from "./Rules";
 import MathButton from "./MathButton";
 
 // The game's frame, docs/ux/app-shell.md: a one-row top bar (Back on deep pages, the name), the
@@ -64,6 +65,8 @@ export interface MenuBar {
   back?: { ariaLabel: string; onClick: () => void };
   /** LIBUI-7: the library page that explains this one, for the button on the right of the name. */
   library?: string | null;
+  /** LIBUI-11: it's a game, so its rules open here instead. */
+  rules?: boolean;
   /** MATH-1: the player's own sums on this page, for the button beside Library. */
   math?: () => Sum[];
   /** SHELL-4, SHELL-14: the launcher and its button. */
@@ -237,7 +240,7 @@ export default function AppShell({
   const helpButtons = (
     <div className={`flex shrink-0 items-center justify-end gap-1 ${menu?.math ? "" : "w-20"}`}>
       {menu?.math && <MathButton sums={menu.math} />}
-      {menu?.library && <LibraryIcon page={menu.library} />}
+      {menu?.library && (menu.rules ? <RulesButton look="page" page={menu.library} /> : <LibraryIcon page={menu.library} />)}
     </div>
   );
   // MATH-1: with two buttons on the right and no Back, the name takes the room on the left, so a long one still fits.

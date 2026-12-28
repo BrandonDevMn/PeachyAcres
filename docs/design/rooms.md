@@ -33,6 +33,7 @@ server only helps them find each other, and as little as it can. Everything here
 - **ROOM-24** When more people are in the room than a game seats, the host picks who plays, and can change it until Start: in carrom,
   1 v 1 or 2 v 2 too. The host and whoever came first are chosen to begin with. The rest watch. A game for any number, like Golf and poker, takes
   everyone.
+- **ROOM-27** Rules (LIBUI-11) is on the game's screen and where everyone picks. The game doesn't wait: the turn's clock runs on, and shows in the pop-up when it's your turn.
 - **ROOM-25** Whoever watches sees the whole game live, with "Watching" where a player has their buttons, and can't make a move. When one leaves, the
   game goes on.
 - **ROOM-23** With the player elsewhere in the game, a toast says when their room picks a game and when it starts.

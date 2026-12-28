@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-26 (after change 198). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-28 (after change 203). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -274,16 +274,20 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   game seats fewer (ROOM-24, ROOM-25) and cards each phone is only told its own of (ROOM-26). No API change or migration. The user's 36 pictures are in. The user
   chose the rules one by one, all villagers easy, and approved the rest as drafted. Claude's picks to revisit: carrom's speed, friction and pockets, how
   the villagers play, and poker's blinds, for about 15 minutes a game (POKER-4's why has the simulated times).
+- Changes 199 to 203 shipped together, from the user's list (2026-12-28). 199: classic carrom from their rules file: a color each, the queen to cover, one board. What the file left open
+  is Claude's reading, approved (CARROM-2, CARROM-18, CARROM-20). By simulation a game against a villager takes about 5 minutes, at most 12. 200: 16 golf holes, one of four each season at random, none
+  finished with a straight shot (GOLF-21), and colored edges (GOLF-22). The 12 new layouts, Winter's fix and the shades are Claude's picks. 201: a Rules button on every game (LIBUI-11), in the Library
+  button's place on game pages. 202: the mini games left beta for Lola's Games tab: free, for one, a score and a best on the phone; their server code is deleted, the user's yes, and `mini_rounds` waits to be
+  dropped (`docs/tech/backend.md`, Gotchas). The scores are Claude's picks. The user's 3 icons are in. 203: poker names your hand (POKER-11). No migration.
 
 ## Waiting on the user
 
-- **From changes 196 to 198**, on the phone only: a whole game of each against a villager (CHESS-13, CARROM-15, POKER-16), with a screenshot of each; poker
-  with 8 seated, and how long it took. Ask how carrom's shots feel (too fast, too easy to sink?). With a second phone: a game of poker, and one of
-  chess with somebody watching.
-- **From change 194**, with Beta features on: a recording of a round of each game. On the phone only (MINI-14): holding to reel never selects or zooms, quick chops
-  all count, and nothing stutters. Ask how hard each feels, and whether a pond round (about half a minute with five bites) is too long. With the switch off, a
-  screenshot of Fishing with its button and Auto.
+- **From changes 199 to 203**, on the phone: a whole game of carrom, with a screenshot (is it clear which color is yours, and when to cover the queen?); a hole of golf in each season (do the colored edges read well, is
+  any hole too hard or dull?); a round of each mini game (MINI-14: holding to reel never selects or zooms, quick chops all count; are the scores fun to beat?); poker with 8 seated, to see your hand's name and Rules fit.
 
+- **From changes 196 to 198**, on the phone only: a whole game of chess and poker against a villager (CHESS-13, POKER-16), with a screenshot of each; poker
+  with 8 seated, and how long it took. With a second phone: a game of poker, and one of
+  chess with somebody watching.
 - **From change 192**: screenshots of Profile's three tabs, the Bag's Clothes chip, "Who's playing?" and a guild's Members; a new farmer's setup. Does the starter
   outfit look right? Read the 49 lines (`src/wiki/lines.ts`, Clothes).
 - **From change 191**: a fight, two or three shops, and a recording of Mining and of Fishing with Auto. Ask whether anyone in town looks unlike their portrait, and

@@ -6,6 +6,7 @@ import { calm } from "../../motion";
 import type { GameScreenProps } from "../../rooms/games";
 import type { Seat } from "../../rooms/room";
 import FullScreen from "../FullScreen";
+import RulesButton from "../Rules";
 import { AskToLeave, Clock, LeaveButton, Panel, Portrait, shortName } from "../rooms/gameUi";
 import { mainButton, sideButton } from "../rooms/ui";
 
@@ -196,7 +197,8 @@ export default function ChessScreen({ room, view, onDone }: GameScreenProps) {
         </div>
         <div className="flex h-14 items-center gap-3 px-3">
           <LeaveButton onClick={() => setAsking("leave")} />
-          <p role="status" className="min-w-0 flex-1 truncate rounded-xl bg-card/90 px-3 py-2 text-center text-sm font-semibold empty:invisible">
+          <RulesButton page="how:chess" clock={myTurn && <Clock clock={view.clock} seconds={CHESS.turnSeconds} />} />
+          <p role="status" className="line-clamp-2 min-w-0 flex-1 rounded-xl bg-card/90 px-2 py-1.5 text-center text-sm font-semibold leading-tight empty:invisible">
             {status}
           </p>
           {mySide ? (

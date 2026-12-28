@@ -1,3 +1,4 @@
+import RulesButton from "../Rules";
 import { balance } from "@shared/balance";
 import { useState } from "react";
 import { GAMES } from "../../rooms/games";
@@ -211,6 +212,7 @@ function Picking({ room, view }: { room: Room; view: RoomView }) {
           );
         })}
       </ul>
+      <RulesButton look="wide" page={`how:${game.id}`} />
       {hosting ? (
         <>
           {state.seats.length < game.players[0]! && <p className="text-center font-semibold">Add a villager or show your code: it takes {game.players[0]} to play.</p>}

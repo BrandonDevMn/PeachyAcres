@@ -63,7 +63,7 @@ import { forgetPlaces, openedPlace, recentPlaces, renamePlaces } from "./recentP
 import { renameSavedGame, saveGame } from "./solitaire";
 import { GuildMemberScreen, GuildScreen, GuildsScreen } from "./components/GuildScreens";
 import { LibraryContext } from "./components/LibraryIcon";
-import { LIBRARY_PAGE, libraryFor } from "./libraryPages";
+import { GAME_PAGES, LIBRARY_PAGE, libraryFor } from "./libraryPages";
 import { splitPart } from "./library";
 import { playedStage } from "./stages";
 import { LibraryScreen, WikiScreen, headOf } from "./components/LibraryScreens";
@@ -822,6 +822,7 @@ function Game() {
         gold,
         back: page === "library-topic" ? { ariaLabel: wikiBack, onClick: closeWiki } : config.parent && back ? { ariaLabel: back, onClick: () => go(config.parent!) } : undefined,
         library: libraryFor(page, bossHere),
+        rules: GAME_PAGES.includes(page),
         math: mathHere,
         inBanner: scene,
         launcher: sections,
@@ -846,6 +847,7 @@ function Game() {
           still: alone === "solitaire",
           noBar: true,
           library: LIBRARY_PAGE[alone],
+          rules: GAME_PAGES.includes(alone),
           player: {},
           back:
             alone === "library-topic"

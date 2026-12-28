@@ -4,6 +4,7 @@ import { goldFor } from "@shared/hay-there";
 import type { InventoryItem } from "@shared/items";
 import type { PlayerStats } from "@shared/types";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { hideRules } from "./Rules";
 import { landHayThere, startHayThere } from "../api";
 import { type Flight, BALE, GROUND, HEIGHT, HEN, STEP, WIDTH, flap, ready, step, tumble } from "../hayThere";
 import { withEnergy } from "../energy";
@@ -118,6 +119,7 @@ export default function HayThereScreen({ farmer, stats, onItems, onStats, onToas
   const alive = useRef(true);
   const go = (next: typeof mode) => {
     modeNow.current = next;
+    hideRules(next !== "waiting"); // LIBUI-11
     setMode(next);
   };
 
@@ -175,6 +177,7 @@ export default function HayThereScreen({ farmer, stats, onItems, onStats, onToas
     return () => {
       document.removeEventListener("visibilitychange", onHide);
       alive.current = false;
+      hideRules(false);
       land();
     };
   }, [farmer, land]);

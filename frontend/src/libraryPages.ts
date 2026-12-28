@@ -73,5 +73,8 @@ export const LIBRARY_PAGE: Record<Page, string | null> = {
   "admin-log": null,
 };
 
+/** LIBUI-11: the pages that are a game, whose button opens the rules there. The live games have theirs on their own screens (ROOM-27). */
+export const GAME_PAGES: readonly Page[] = ["slots", "blackjack", "hay-there", "solitaire", "tug-of-war", "dig-site", "chop-chop"];
+
 /** The same, but where one of the mine's bosses is, its own page: on its stage, and in the fight. */
 export const libraryFor = (page: Page, boss: Boss | null): string | null => (boss && (page === "tunnel" || page === "battle") ? `monster:${boss.id}` : LIBRARY_PAGE[page]);

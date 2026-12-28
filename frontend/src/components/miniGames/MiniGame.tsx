@@ -5,6 +5,7 @@ import { MINI_PICTURES, menuIcon } from "../../icons";
 import { type MiniGameId, bestOf, keepBest } from "../../miniGames/score";
 import { playSound } from "../../sound";
 import FullScreen from "../FullScreen";
+import RulesButton from "../Rules";
 import ChopChop from "./ChopChop";
 import DigSite from "./DigSite";
 import TugOfWar from "./TugOfWar";
@@ -62,6 +63,8 @@ export default function MiniGameScreen(props: Props) {
 function Round({ game, farmer, items, onDone }: Props & { onDone: () => void }) {
   const [mode, setMode] = useState<"ready" | "playing" | "done">("ready");
   const [asking, setAsking] = useState(false);
+  /** MINI-15: the rules are open, and the game waits. */
+  const [reading, setReading] = useState(false);
   const [score, setScore] = useState(0);
   const [newBest, setNewBest] = useState(false);
   /** Each round is a game of its own. */
@@ -97,11 +100,16 @@ function Round({ game, farmer, items, onDone }: Props & { onDone: () => void }) 
   }, []);
 
   const { name, how } = GAME[game];
-  const props = { paused: mode !== "playing" || asking, score, onScore, onOver: over };
+  const props = { paused: mode !== "playing" || asking || reading, score, onScore, onOver: over };
   return (
     <FullScreen label={name} onClose={() => (mode === "playing" ? setAsking(true) : onDone())}>
       <div className="absolute inset-0 select-none bg-bark">
         {game === "tug-of-war" ? <TugOfWar key={round} {...props} /> : game === "dig-site" ? <DigSite key={round} {...props} /> : <ChopChop key={round} {...props} items={items} />}
+        {mode === "playing" && !asking && (
+          <div className="absolute right-4 top-[calc(env(safe-area-inset-top)+4.25rem)]">
+            <RulesButton page={`how:${game}`} onOpen={setReading} />
+          </div>
+        )}
         {mode === "ready" && (
           <Card title={name}>
             <p className="mt-2">{how}</p>
