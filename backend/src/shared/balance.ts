@@ -726,6 +726,32 @@ export const balance = {
       easy: { tries: 9, aim: 17, power: 0.35 },
     },
   },
+  /** docs/design/peachy-cart.md. Distances are in the track's own units: 1024 each way, and a cart is about 11 wide. */
+  cart: {
+    /** The user's (2026-12-28). */
+    laps: 3,
+    /** Before Go. Claude's pick. */
+    countSeconds: 3,
+    /** How the carts drive: a second's distance at full speed, how fast they get there, and how fast they turn (radians a second). From the test the user drove and called perfect (2026-12-28); the numbers are Claude's. */
+    topSpeed: 122,
+    gas: 0.85,
+    brake: 150,
+    backSpeed: 28,
+    steer: 2.05,
+    /** Grass: a share of full speed. Claude's pick, from the same test. */
+    grass: 0.45,
+    /** How near two carts' middles, or a cart's and a tree's, can be; and what's left of the speed after a bump. Claude's picks, from the same test. */
+    reach: 10.5,
+    treeReach: 9,
+    bump: 0.97,
+    /** CART-14: villagers' full speed, a share of everyone's. Who is which is golf's. Claude's picks. */
+    villagers: { best: 0.98, fair: 0.93, easy: 0.88 },
+    /** CART-6: how long the others have once somebody has finished, and the longest a race lasts. Claude's picks. */
+    finishSeconds: 30,
+    raceSeconds: 240,
+    /** ROOM-28: how many times a second a phone says where its cart is. Claude's pick. */
+    sends: 15,
+  },
   /** docs/design/chess.md. */
   chess: {
     /** For each move. The user's (2026-12-26). */

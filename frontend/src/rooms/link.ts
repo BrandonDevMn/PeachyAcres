@@ -4,6 +4,8 @@
 
 export interface Link {
   send(text: string): void;
+  /** ROOM-28: for what is old a moment later. It may get lost, and never holds up the rest. */
+  quick(text: string): void;
   close(): void;
   /** Set once by whoever uses it. */
   onText: (text: string) => void;
@@ -42,11 +44,19 @@ async function described(pc: RTCPeerConnection): Promise<string> {
   return pc.localDescription!.sdp;
 }
 
+/** Both ends know this one by its number, so nobody has to announce it. */
+const QUICK_ID = 10;
+
 /** Resolves when the channel opens; whoever waits decides for how long. */
 function linkOver(pc: RTCPeerConnection, channel: RTCDataChannel): Promise<Link> {
+  const quick = pc.createDataChannel("quick", { negotiated: true, id: QUICK_ID, ordered: false, maxRetransmits: 0 });
   const link: Link = {
     send: (text) => {
       if (channel.readyState === "open") channel.send(text);
+    },
+    quick: (text) => {
+      // Behind already: the next one is newer.
+      if (quick.readyState === "open" && quick.bufferedAmount === 0) quick.send(text);
     },
     close: () => pc.close(),
     onText: () => {},
@@ -63,6 +73,7 @@ function linkOver(pc: RTCPeerConnection, channel: RTCDataChannel): Promise<Link>
     },
   });
   channel.onmessage = (e) => (listener ? listener(String(e.data)) : void early.push(String(e.data)));
+  quick.onmessage = (e) => listener?.(String(e.data));
   let closed = false;
   const over = () => {
     if (closed) return;

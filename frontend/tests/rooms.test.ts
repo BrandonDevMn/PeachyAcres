@@ -37,7 +37,7 @@ async function together(first: string, second?: string) {
 }
 const names = (r: Room) => r.get().state.seats.map((s) => s.userName);
 const play = (r: Room) => r.get().state.play as CountPlay;
-const turn = (r: Room) => r.game?.turn(play(r));
+const turn = (r: Room) => COUNT.turn(play(r));
 /** Everything about the game that phones must agree on. */
 const shared = (r: Room) => JSON.stringify(r.get().state);
 

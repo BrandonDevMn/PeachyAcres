@@ -33,6 +33,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/rooms.md](design/rooms.md) | ROOM | Rooms at the casino: live games between phones, who plays and who watches, villagers, codes, the host, coming back, adding a game |
 | [design/golf.md](design/golf.md) | GOLF | Golf, a room's first game: shots, scores, four courses a season, what the colored edges mean, villagers' aim, its screen |
 | [design/chess.md](design/chess.md) | CHESS | Chess in a room: a minute a move, how it ends, villagers, its screen |
+| [design/peachy-cart.md](design/peachy-cart.md) | CART | Peachy Cart in a room: the race, driving, villagers, how it ends, how it's drawn |
 | [design/carrom.md](design/carrom.md) | CARROM | Carrom in a room: teams and colors, covering the queen, fouls, how it's won, the shot, its screen |
 | [design/poker.md](design/poker.md) | POKER | Texas Hold'em in a room: blinds, betting, side pots, what's hidden, villagers, its screen |
 | [design/community.md](design/community.md) | COMM | Bonnie's weekly goal, giving, ranks and medals, the Mailbox |
@@ -82,6 +83,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/guilds.md](ux/guilds.md) | GUILDUI | Join the Club, a guild's page, a member's profile |
 | [ux/battle.md](ux/battle.md) | BATTLEUI | The battle screen: layout, messages, buttons, the end card |
 | [ux/sleep.md](ux/sleep.md) | SLEEPUI | The sleep page, the night, the morning |
+| [ux/peachy-boy.md](ux/peachy-boy.md) | PBOY | The Peachy Boy: a handheld on the screen for games played with buttons, its menu, and how to put a game on it |
 | [ux/art.md](ux/art.md) | ART | Art folders, asking the user for art, importing a zip |
 
 ## Tech: how it's built

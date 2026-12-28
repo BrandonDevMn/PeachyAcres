@@ -1091,7 +1091,7 @@ export const GUIDES: readonly WikiPage[] = [
         lines: [
           "Rooms are in [[place:lola]], on the Rooms tab. They're free and just for fun: nothing is spent, and nothing is won.",
           `Create a room and you're its host. Add people from town, ask friends in, or both: a room holds ${B.rooms.maxPlayers}. The host picks the game, and can kick anyone.`,
-          "The games are [[how:golf]], [[how:chess]], [[how:carrom]] and [[how:poker]]. When a game takes fewer than are in the room, the host picks who plays, and the rest watch.",
+          "The games are [[how:golf]], [[how:chess]], [[how:carrom]], [[how:poker]] and [[how:peachy-cart]]. When a game takes fewer than are in the room, the host picks who plays, and the rest watch.",
           "You can be in one room at a time. When the host leaves, it closes for everyone.",
         ],
       },
@@ -1100,7 +1100,7 @@ export const GUIDES: readonly WikiPage[] = [
         lines: [
           `The host taps Show code, and friends type it on their Rooms tab. It lets people in for ${B.rooms.inviteMinutes} minutes, or until the game starts. Everyone needs the same version of Peachy Acres.`,
           "Your phones talk straight to each other. Some networks don't allow that: the same Wi-Fi works best.",
-          `If your game closes, open the Rooms tab and tap Go back. Until then your turns pass quickly, but in chess you get the whole time. A room lasts up to ${B.rooms.roomHours} hours.`,
+          `If your game closes, open the Rooms tab and tap Go back. Until then your turns pass quickly, but in chess you get the whole time, and in Peachy Cart your cart stands still. A room lasts up to ${B.rooms.roomHours} hours.`,
         ],
       },
     ],
@@ -1277,6 +1277,34 @@ export const GUIDES: readonly WikiPage[] = [
           "High card. Between two equal hands, the higher cards win, and if those are the same too, the pot is split.",
         ],
       },
+    ],
+    { facts: [{ label: "Where", value: "[[place:lola]]" }] },
+  ),
+  guide(
+    "peachy-cart",
+    GAMES,
+    "Peachy Cart",
+    "Race fruit in crates around the orchard",
+    menuIcon("peachy-cart"),
+    [
+      {
+        lines: [
+          `Peachy Cart is raced in a [[how:rooms|room]], by ${B.rooms.minPlayers} to ${B.rooms.maxPlayers}, all at once. ${B.cart.laps} laps of the orchard, and the lowest time wins. There are no items.`,
+          "Everyone picks a fruit. They all drive the same, and where you start is random.",
+          `Once somebody has finished, the others have ${B.cart.finishSeconds} seconds. No race lasts longer than ${B.cart.raceSeconds / 60} minutes.`,
+        ],
+      },
+      {
+        title: "Driving",
+        lines: [
+          "Hold A for gas, and steer with left and right. B brakes, then backs up.",
+          `On grass you go at most ${Math.round(B.cart.grass * 100)}% as fast, and trees stop you. Carts that touch push each other apart and lose a little speed.`,
+          "A lap counts only when you drive all of it. After a shortcut, go back to where you left the road.",
+          "Select moves the camera. Start opens the menu, but the race goes on.",
+        ],
+      },
+      { title: "Villagers", lines: ["[[person:lola]] is the fastest of them. Nobody is quite as fast as you can be."] },
+      { title: "If your game closes", lines: ["Your cart stands still and the clock runs on. Open the Rooms tab and tap Go back to drive on from there."] },
     ],
     { facts: [{ label: "Where", value: "[[place:lola]]" }] },
   ),

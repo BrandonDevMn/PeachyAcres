@@ -10,6 +10,7 @@ import { GAME_PAGES, LIBRARY_PAGE } from "../src/libraryPages";
 import { PAGES } from "../src/menus";
 import { GAMES } from "../src/rooms/games";
 import { createRoom, leaveRoom } from "../src/rooms/live";
+import type { LiveGame } from "../src/rooms/game";
 import { Room } from "../src/rooms/room";
 import { Network, Server, depsFor, person } from "./helpers/pretendPhones";
 
@@ -89,7 +90,8 @@ describe("LIBUI-11: Rules on every game", () => {
 });
 
 describe("ROOM-27: in a room", () => {
-  it.each(Object.keys(GAMES))("%s has its rules on its screen, with the turn's clock, and the game goes on", async (id) => {
+  const turns = Object.keys(GAMES).filter((id) => !GAMES[id]!.rules.together);
+  it.each(turns)("%s has its rules on its screen, with the turn's clock, and the game goes on", async (id) => {
     const room = Room.create({ ...depsFor("Hana", new Server(), new Network()), random: () => 0, games: Object.fromEntries(Object.entries(GAMES).map(([k, g]) => [k, g.rules])) }, person("Hana"));
     room.addVillager("lola");
     room.pickGame(id);
@@ -98,7 +100,7 @@ describe("ROOM-27: in a room", () => {
     const Shown = () => <Screen room={room} view={room.get()} onDone={() => {}} />;
     const { rerender } = render(<Shown />);
     room.subscribe(() => act(() => rerender(<Shown />)));
-    for (let i = 0; i < 400 && (GAMES[id]!.rules.turn(room.get().state.play) !== room.get().me || !room.get().clock); i++) await pass(100);
+    for (let i = 0; i < 400 && ((GAMES[id]!.rules as LiveGame).turn(room.get().state.play) !== room.get().me || !room.get().clock); i++) await pass(100);
     await pass(300);
     fireEvent.click(rulesButton());
     const popup = screen.getByRole("dialog", { name: `How to play ${GAMES[id]!.rules.name}` });

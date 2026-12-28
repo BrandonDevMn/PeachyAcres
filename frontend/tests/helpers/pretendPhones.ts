@@ -15,11 +15,14 @@ export class Network {
   /** Every connection made, as [friend's end, host's end]. */
   readonly wires: [Link, Link][] = [];
   blocked = false;
+  /** ROOM-28: how many quick words get lost, in a hundred. */
+  lossy = 0;
+  quicks = 0;
   private offers = new Map<string, (link: Link) => void>();
   private n = 0;
 
   private wire(friend: string, host: string): [Link, Link] {
-    const end = (): Link => ({ send: () => {}, close: () => {}, onText: () => {}, onClosed: () => {} });
+    const end = (): Link => ({ send: () => {}, quick: () => {}, close: () => {}, onText: () => {}, onClosed: () => {} });
     const [a, b] = [end(), end()];
     let open = true;
     const close = () => {
@@ -30,8 +33,11 @@ export class Network {
     const carry = (to: Link) => (text: string) => {
       if (open && !this.dead.has(friend) && !this.dead.has(host)) void Promise.resolve().then(() => open && to.onText(text));
     };
-    Object.assign(a, { send: carry(b), close });
-    Object.assign(b, { send: carry(a), close });
+    const quick = (to: Link) => (text: string) => {
+      if (++this.quicks % 100 >= this.lossy) carry(to)(text);
+    };
+    Object.assign(a, { send: carry(b), quick: quick(b), close });
+    Object.assign(b, { send: carry(a), quick: quick(a), close });
     this.wires.push([a, b]);
     return [a, b];
   }

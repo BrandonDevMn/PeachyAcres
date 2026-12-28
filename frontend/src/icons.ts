@@ -64,6 +64,7 @@ export const MENU_ICONS = [
   "chess", // docs/design/chess.md
   "carrom", // docs/design/carrom.md
   "poker", // docs/design/poker.md
+  "peachy-cart", // docs/design/peachy-cart.md
   "rooms", // docs/design/rooms.md
   // docs/design/dogs.md.
   "dogs",
@@ -368,6 +369,13 @@ export const POKER_PICTURES = {
   dealer: table("poker/dealer"),
   chips: { red: table("poker/red"), orange: table("poker/orange"), yellow: table("poker/yellow"), green: table("poker/green"), teal: table("poker/teal"), blue: table("poker/blue"), purple: table("poker/purple"), black: table("poker/black") },
 } as const;
+
+/** Peachy Cart (docs/design/peachy-cart.md), written by scripts/make-peachy-cart.py: six angles of each cart in a row, its face for the picker, and the orchard. */
+const cartPicture = (kind: "cart" | "face") => {
+  const at = (fruit: string) => table(`cart/${kind}-${fruit}`);
+  return { peach: at("peach"), blueberry: at("blueberry"), lemon: at("lemon"), plum: at("plum"), cherry: at("cherry"), watermelon: at("watermelon"), coconut: at("coconut"), blackberry: at("blackberry") };
+};
+export const CART_PICTURES = { carts: cartPicture("cart"), faces: cartPicture("face"), tree: table("cart/tree"), sky: table("cart/sky"), grass: table("cart/grass"), dirt: table("cart/dirt") };
 
 /** The aquarium's tank, its full-screen one and a bubble (docs/ux/aquarium.md), written by scripts/make-aquarium.py. */
 export const AQUARIUM_PICTURES = { tank: "/aquarium/tank.webp", tall: "/aquarium/tank-tall.webp", bubble: "/aquarium/bubble.webp" } as const;

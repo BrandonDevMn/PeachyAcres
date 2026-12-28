@@ -1,6 +1,6 @@
 import RulesButton from "../Rules";
 import { balance } from "@shared/balance";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GAMES } from "../../rooms/games";
 import { closeRoom, leaveRoom, useRoom } from "../../rooms/live";
 import { type Room, type RoomView, type Seat, forEveryone, offersOf } from "../../rooms/room";
@@ -167,6 +167,10 @@ function Picking({ room, view }: { room: Room; view: RoomView }) {
   const plays = (id: string) => state.playing.includes(id);
   const mine = [me, ...(hosting ? state.seats.filter((s) => s.villager).map((s) => s.id) : [])].filter(plays);
   const options = offersOf(game, state.size);
+  // The large ones are there by Start.
+  useEffect(() => {
+    for (const src of game.pictures ?? []) new Image().src = src;
+  }, [game]);
   const [chosen, setChosen] = useState(me);
   const who = mine.includes(chosen) ? chosen : mine[0];
   const pick = (id: string) => {

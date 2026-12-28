@@ -17,7 +17,8 @@ class Pc extends EventTarget {
   setLocalDescription = async () => {};
   createOffer = async () => ({});
   createAnswer = async () => ({});
-  createDataChannel = () => this.channel;
+  quick = { readyState: "connecting", bufferedAmount: 0, send: vi.fn(), onmessage: null as null | ((e: { data: string }) => void) };
+  createDataChannel = vi.fn((label: string, _options?: unknown) => (label === "quick" ? this.quick : this.channel));
   close = vi.fn();
   constructor(readonly config: { iceServers: { urls: string }[] }) {
     super();
@@ -55,6 +56,16 @@ describe("ROOM-14: a direct connection", () => {
     made().channel.onmessage!({ data: "later" });
     expect(heard).toEqual(["early", "later"]);
     link.send("hello");
+    // ROOM-28: what is old a moment later goes beside the rest, never again and never in a queue.
+    expect(made().createDataChannel).toHaveBeenCalledWith("quick", { negotiated: true, id: 10, ordered: false, maxRetransmits: 0 });
+    link.quick("too soon");
+    made().quick.readyState = "open";
+    link.quick("here");
+    made().quick.bufferedAmount = 9;
+    link.quick("behind");
+    expect(made().quick.send.mock.calls).toEqual([["here"]]);
+    made().quick.onmessage!({ data: "there" });
+    expect(heard.pop()).toBe("there");
     expect(made().channel.send).toHaveBeenCalledWith("hello");
     const closed = vi.fn();
     link.onClosed = closed;
