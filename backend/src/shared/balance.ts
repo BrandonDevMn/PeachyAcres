@@ -731,10 +731,9 @@ export const balance = {
   },
   /** docs/design/carrom.md. Distances are in the board's own units: 400 wide, frame and all. */
   carrom: {
-    /** What a sunk piece is worth, what wins, and what sinking the striker costs. The user's (2026-12-26). */
-    points: { queen: 50, white: 20, black: 10 },
-    goal: 160,
-    foul: 10,
+    /** How many each side has, and how many sinking the striker gives back. The user's (2026-12-28). */
+    pieces: 9,
+    penalty: 1,
     /** Claude's pick, as in golf. */
     turnSeconds: 20,
     /** Claude's picks, to the end of this section. */

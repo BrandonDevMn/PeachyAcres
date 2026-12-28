@@ -43,11 +43,13 @@ const drag = (dx: number, dy: number, end: "pointerUp" | "pointerCancel" | null 
 const sink = (...sunk: number[]) => act(() => void room.move({ along: 0, angle: 0, power: 0, seconds: 0, sunk, pieces: play().pieces.filter((p) => !sunk.includes(p.id)) }));
 
 describe("CARROM-6, CARROM-9: a turn", () => {
-  it("has the scores, the clock, the points and whose turn it is", () => {
+  it("CARROM-16: has what each side has left, which color is yours, the clock and whose turn it is", () => {
     begin();
-    expect(screen.getByRole("region", { name: "Orange" })).toHaveTextContent("0 / 160");
+    expect(screen.getByRole("region", { name: "Orange" })).toHaveTextContent("9 left");
+    expect(within(screen.getByRole("region", { name: "Orange" })).getByAltText("white")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Teal" })).getByAltText("black")).toBeInTheDocument();
     expect(screen.getByRole("timer")).toHaveAccessibleName("20 seconds left");
-    expect(within(screen.getByRole("list", { name: "Points" })).getAllByRole("listitem").map((l) => l.textContent)).toEqual(["50", "20", "10"]);
+    expect(screen.getByText("Yours")).toContainElement(screen.getAllByAltText("white").at(-1)!);
     expect(screen.getByRole("status")).toHaveTextContent("Your turn: slide, then drag back");
     expect(screen.getAllByTestId(/^piece-/)).toHaveLength(19);
   });
@@ -112,18 +114,39 @@ describe("CARROM-3, CARROM-11: sides", () => {
 });
 
 describe("CARROM-7, CARROM-8, CARROM-14: what a shot does", () => {
-  const straight = async () => {
-    // A piece right in front of a pocket, and the striker behind it.
-    const p = play();
-    Object.assign(p, { pieces: [{ id: 0, x: 70, y: 330 }, { id: 10, x: 200, y: 200 }] });
-    act(() => void room.move({ along: -0.3, angle: 2.95, power: 0.6, seconds: 1, sunk: [0], pieces: [{ id: 10, x: 200, y: 200 }] }));
-    await pass(3000);
+  /** A piece right in front of a pocket, and the striker behind it. */
+  const straight = async (id: number, rest: { id: number; x: number; y: number }[]) => {
+    Object.assign(play(), { pieces: [{ id, x: 70, y: 330 }, ...rest] });
+    let said = "";
+    act(() => void room.move({ along: -0.3, angle: 2.95, power: 0.6, seconds: 1, sunk: [id], pieces: rest }));
+    for (let i = 0; i < 30; i++) {
+      await pass(100);
+      said += field().textContent;
+    }
+    return said;
   };
-  it("adds what the shooter's phone says was sunk, and gives another shot", async () => {
+  const more = [{ id: 2, x: 200, y: 200 }, { id: 11, x: 230, y: 200 }];
+  it("one of yours is another shot", async () => {
     begin();
-    await straight();
-    expect(screen.getByRole("region", { name: "Orange" })).toHaveTextContent("50 / 160");
+    await straight(1, more);
+    expect(screen.getByRole("region", { name: "Orange" })).toHaveTextContent("1 left");
     expect(screen.getByRole("status")).toHaveTextContent("Your turn");
+  });
+  it("CARROM-17: the queen has to be covered, and then her side has her", async () => {
+    begin();
+    await straight(0, more);
+    expect(screen.getByRole("status")).toHaveTextContent("Cover the queen: sink one of yours");
+    expect(screen.queryByAltText("has the queen")).toBeNull();
+    Object.assign(play(), { pieces: [...more, { id: 3, x: 100, y: 100 }] });
+    sink(2);
+    await pass(2000);
+    expect(within(screen.getByRole("region", { name: "Orange" })).getByAltText("has the queen")).toBeInTheDocument();
+  });
+  it("CARROM-8: a side that owes a piece sees it", async () => {
+    begin();
+    sink(STRIKER);
+    await pass(2000);
+    expect(screen.getByRole("region", { name: "Orange" })).toHaveTextContent("Owes 1");
   });
   it("says Foul when the striker is sunk", async () => {
     begin();
@@ -152,12 +175,24 @@ describe("CARROM-7, CARROM-8, CARROM-14: what a shot does", () => {
 });
 
 describe("CARROM-5, CARROM-10: the end", () => {
-  it("says who won and the score, and goes back to the room", async () => {
+  it("says who lost by sinking their last piece too early, or the other side's", async () => {
+    const pieces = [{ id: 0, x: 200, y: 200 }, { id: 1, x: 150, y: 150 }, { id: 10, x: 250, y: 250 }];
+    for (const [id, why] of [[1, "Your side's last piece went in before the queen was covered"], [10, "The other side sank the last black piece"]] as const) {
+      begin();
+      Object.assign(play(), { pieces });
+      sink(id);
+      await pass(2000);
+      expect(screen.getByRole("region", { name: "Lola Stakes wins!" })).toHaveTextContent(why);
+      room.pause();
+      cleanup();
+    }
+  });
+  it("says who won and how, and goes back to the room", async () => {
     begin();
-    Object.assign(play(), { scores: [150, 40] });
+    Object.assign(play(), { covered: 0, pieces: [{ id: 1, x: 150, y: 150 }, { id: 10, x: 250, y: 250 }] });
     sink(1);
     await pass(2000);
-    expect(screen.getByRole("region", { name: "You win!" })).toHaveTextContent("170 to 40");
+    expect(screen.getByRole("region", { name: "You win!" })).toHaveTextContent("Every white piece is in, and the queen is covered");
     fireEvent.click(screen.getByRole("button", { name: "Back to the room" }));
     expect(done).toHaveBeenCalled();
   });

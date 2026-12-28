@@ -1,6 +1,6 @@
 import { balance } from "@shared/balance";
 import { type KeyboardEvent, type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
-import { type CarromAim, type CarromMove, type CarromPlay, TEAM_NAMES, type Team, foul, shotOf, winnersOf } from "../../carrom/game";
+import { type CarromAim, type CarromMove, type CarromPlay, TEAM_NAMES, type Team, colorOf, foul, leftOf, shotOf, winnerOf } from "../../carrom/game";
 import { SIZE, STEP, STRIKER, type Slide, type Spot, freeAlong, kindOf, shoot, step, strikerAt, turned } from "../../carrom/physics";
 import { CARROM_PICTURES, CHESS_PICTURES } from "../../icons";
 import { calm } from "../../motion";
@@ -34,7 +34,7 @@ export default function CarromScreen({ room, view, onDone }: GameScreenProps) {
   const [along, setAlong] = useState(0);
   const [drag, setDrag] = useState<{ angle: number; power: number } | null>(null);
   const [asking, setAsking] = useState(false);
-  const roll = useRef<{ slide: Slide; move: CarromMove; owed: number } | null>(null);
+  const roll = useRef<{ slide: Slide; move: CarromMove; color: string; owed: number } | null>(null);
   const things = useRef(new Map<number, HTMLElement>());
   const now = useRef(latest);
   now.current = latest;
@@ -72,7 +72,7 @@ export default function CarromScreen({ room, view, onDone }: GameScreenProps) {
     if (!before || !move) return setShown(now.current);
     setShown(before);
     setStriker(replay.seat);
-    roll.current = { slide: shoot(before.pieces, strikerAt(before.sides[replay.seat]!, move.along), move.angle, move.power), move, owed: 0 };
+    roll.current = { slide: shoot(before.pieces, strikerAt(before.sides[replay.seat]!, move.along), move.angle, move.power), move, color: colorOf(before, before.teams[replay.seat]!), owed: 0 };
     setRolling(true);
   }, [replay]);
   // Anything else that changed: someone left, or this phone just came back.
@@ -89,7 +89,9 @@ export default function CarromScreen({ room, view, onDone }: GameScreenProps) {
       step(r.slide);
       for (const e of r.slide.events) {
         put(e.id, e, false);
-        setCall({ text: e.id === STRIKER ? "Foul!" : `+${C.points[kindOf(e.id)]}`, ...turned(e, back), key: r.slide.steps });
+        const kind = e.id === STRIKER ? null : kindOf(e.id);
+        const text = kind === null ? "Foul!" : kind === "queen" ? "Queen!" : kind === r.color ? "In!" : "Wrong color!";
+        setCall({ text, ...turned(e, back), key: r.slide.steps });
       }
     }
     for (const p of r.slide.pieces) put(p.id, p);
@@ -162,17 +164,25 @@ export default function CarromScreen({ room, view, onDone }: GameScreenProps) {
   };
 
   const turnSeat = seatOf(turn ?? undefined);
-  const status = lost ? "Reconnecting…" : !turnSeat ? "" : turnSeat.away ? `${turnSeat.userName} is reconnecting` : turn === me ? (drag ? "Let go to shoot" : "Your turn: slide, then drag back") : `${turnSeat.userName}'s turn`;
-  const winners = winnersOf(latest);
+  const status = lost ? "Reconnecting…" : !turnSeat ? "" : turnSeat.away ? `${turnSeat.userName} is reconnecting` : turn === me ? (drag ? "Let go to shoot" : latest.cover === me ? "Cover the queen: sink one of yours" : "Your turn: slide, then drag back") : `${turnSeat.userName}'s turn`;
+  const winner = winnerOf(latest);
   const teamOf = (t: Team) => [...new Set(shown.turns)].filter((id) => shown.teams[id] === t);
   const nameOf = (t: Team) => teamOf(t).flatMap((id) => seatOf(id)?.userName ?? []).join(" and ") || TEAM_NAMES[t];
   const title = () => {
-    if (winners.length > 1) return "It's a tie!";
-    const team = winners[0]!;
+    const team = winner!;
     const two = teamOf(team).length > 1;
     if (latest.teams[me] === team) return two ? "Your team wins!" : "You win!";
     return `${nameOf(team)} ${two ? "win" : "wins"}!`;
   };
+  /** How it was won: CARROM-5, CARROM-10, CARROM-19, CARROM-20. */
+  const how = (): string => {
+    const loser: Team = winner === 0 ? 1 : 0;
+    if (latest.gone !== null) return "Nobody is left on the other side";
+    if (latest.won?.why === "early") return `${latest.teams[me] === loser ? "Your side's" : `${nameOf(loser)}'s`} last piece went in before the queen was covered`;
+    if (latest.won?.why === "given") return `The other side sank the last ${colorOf(latest, winner!)} piece`;
+    return `Every ${colorOf(latest, winner!)} piece is in, and the queen is covered`;
+  };
+  const myTeam = latest.teams[me];
   const who = striker ?? turn;
 
   return (
@@ -189,13 +199,16 @@ export default function CarromScreen({ room, view, onDone }: GameScreenProps) {
         <div className="flex gap-2 px-3">
           {([0, 1] as const).map((t) => (
             <section key={t} aria-label={TEAM_NAMES[t]} className={`min-w-0 flex-1 rounded-xl border-t-4 bg-card/95 p-2 ${t ? "border-teal-600" : "border-orange-500"}`}>
-              <p className="flex items-baseline justify-between gap-1 px-1 font-bold">
-                <span className="text-xl tabular-nums" aria-label={`${shown.scores[t]} of ${C.goal} points`}>
-                  {shown.scores[t]}
-                  <span className="text-sm text-bark/70"> / {C.goal}</span>
+              <p className="flex items-center justify-between gap-1 px-1 font-bold">
+                <span className="flex items-center gap-1.5 text-xl tabular-nums">
+                  <img src={CARROM_PICTURES.pieces[colorOf(shown, t)]} alt={colorOf(shown, t)} className="h-6 w-6" />
+                  {leftOf(shown, t)}
+                  <span className="text-sm text-bark/70"> left</span>
+                  {shown.covered === t && <img src={CARROM_PICTURES.pieces.queen} alt="has the queen" className="h-5 w-5" />}
                 </span>
                 {turn && latest.teams[turn] === t && <Clock clock={clock} seconds={C.turnSeconds} />}
               </p>
+              {shown.owes[t] > 0 && <p className="px-1 text-xs font-semibold text-red-700">Owes {shown.owes[t]}</p>}
               <ul className="mt-1 flex gap-1">
                 {teamOf(t).map((id) => {
                   const seat = seatOf(id);
@@ -248,26 +261,24 @@ export default function CarromScreen({ room, view, onDone }: GameScreenProps) {
           </div>
         </div>
         <div className="flex h-16 items-center gap-3 px-3">
-          <ul aria-label="Points" className="flex shrink-0 flex-col rounded-xl bg-card/90 px-2 py-1 text-xs font-bold leading-tight">
-            {(["queen", "white", "black"] as const).map((k) => (
-              <li key={k} className="flex items-center gap-1.5">
-                <img src={CARROM_PICTURES.pieces[k]} alt={k} className="h-3.5 w-3.5" />
-                {C.points[k]}
-              </li>
-            ))}
-          </ul>
-          {latest.teams[me] !== undefined && <Slider along={myTurn ? stands : along} picture={strikerOf(me)} on={myTurn} onSlide={slideTo} />}
+          {myTeam !== undefined && (
+            <p className="flex shrink-0 flex-col items-center rounded-xl bg-card/90 px-2 py-1 text-xs font-bold leading-tight">
+              Yours
+              <img src={CARROM_PICTURES.pieces[colorOf(latest, myTeam)]} alt={colorOf(latest, myTeam)} className="h-7 w-7" />
+            </p>
+          )}
+          {myTeam !== undefined && <Slider along={myTurn ? stands : along} picture={strikerOf(me)} on={myTurn} onSlide={slideTo} />}
         </div>
         <div className="flex h-14 items-center gap-3 px-3">
           <LeaveButton onClick={() => setAsking(true)} />
           <p role="status" className="min-w-0 flex-1 rounded-xl bg-card/90 px-3 py-2 text-center text-sm font-semibold empty:invisible">
             {status}
           </p>
-          {latest.teams[me] === undefined && <p className="rounded-xl bg-card/90 px-3 py-2 text-sm font-semibold">Watching</p>}
+          {myTeam === undefined && <p className="rounded-xl bg-card/90 px-3 py-2 text-sm font-semibold">Watching</p>}
         </div>
         {over && settled && !asking && (
           <Panel title={title()}>
-            <p className="mt-2 text-lg font-semibold">{latest.gone !== null ? "Nobody is left on the other side" : `${latest.scores[winners[0]!]} to ${latest.scores[winners[0] === 0 ? 1 : 0]}`}</p>
+            <p className="mt-2 text-lg font-semibold">{how()}</p>
             <button type="button" onClick={onDone} className={`${mainButton} mt-5`}>
               Back to the room
             </button>

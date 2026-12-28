@@ -1182,11 +1182,25 @@ export const GUIDES: readonly WikiPage[] = [
     [
       {
         lines: [
-          `Carrom is played in a [[how:rooms|room]], one against one or two against two. The first side to ${B.carrom.goal} points wins, and partners share a score. They sit across from each other, with strikers of the same color.`,
-          `Slide your striker along your line, then drag back and let go: it goes the other way, harder the longer you drag. You have ${B.carrom.turnSeconds} seconds a shot.`,
-          `Anyone can sink any piece: the red queen is worth ${B.carrom.points.queen}, white ${B.carrom.points.white} and black ${B.carrom.points.black}. Sink one and you shoot again.`,
-          `Sink your striker and you lose your turn and ${B.carrom.foul} points. Whatever else went in on that shot comes back.`,
-          "If the board is empty first, the higher score wins.",
+          "Carrom is played in a [[how:rooms|room]], one against one or two against two. Partners share a color and sit across from each other, with strikers alike.",
+          `Who breaks is random, and has white. The other side has black. The first side with all ${B.carrom.pieces} of its pieces in wins, once the red queen is covered, whoever covered her.`,
+          `Slide your striker along your line, then drag back and let go: it goes the other way, harder the longer you drag. You have ${B.carrom.turnSeconds} seconds a shot, and turns go counterclockwise.`,
+          "Sink one of yours and you shoot again. Sink only theirs and your turn ends, and it counts for them.",
+        ],
+      },
+      {
+        title: "The queen",
+        lines: [
+          "You can sink her once you have a piece of your own in, or on the same shot as one. Then cover her: sink one of yours on that shot, or on the next one, which you get for her.",
+          "Miss, foul or run out of time and she goes back to the middle.",
+        ],
+      },
+      {
+        title: "Careful",
+        lines: [
+          "Sink your striker and your turn ends. Your pieces from that shot come back, and one more of yours that was in. With none in, you owe one: the next you sink comes back.",
+          "Sink your last piece before the queen is covered and you lose.",
+          "Sink the other side's last piece and they win.",
         ],
       },
     ],

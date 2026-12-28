@@ -54,6 +54,7 @@ export const RACK: readonly Piece[] = (() => {
 })();
 
 export const STRIKER = -1;
+export const QUEEN = 0;
 export type SlideEvent = { what: "sink"; id: number } & Spot;
 interface Sliding extends Piece, Moving {
   r: number;

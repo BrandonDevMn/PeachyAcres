@@ -1,22 +1,33 @@
 import { balance } from "@shared/balance";
 import { CARROM_PICTURES, menuIcon } from "../icons";
 import type { LiveGame } from "../rooms/game";
-import { MIDDLE, POCKETS, type Piece, RACK, STRIKER, type Spot, freeAlong, kindOf, putBack, slideOut, strikerAt } from "./physics";
+import { MIDDLE, POCKETS, type Piece, QUEEN, RACK, STRIKER, type Spot, freeAlong, kindOf, putBack, slideOut, strikerAt } from "./physics";
 
 // Carrom's rules, docs/design/carrom.md: pure functions over a plain object the phones send each other.
 
 const C = balance.carrom;
 export type Team = 0 | 1;
+/** CARROM-5, CARROM-19, CARROM-20: they cleared their color, the others sank their own last piece too early, or the others sank theirs for them. */
+export type WonBy = "cleared" | "early" | "given";
 export interface CarromPlay {
   /** Whose turn it is, going around the board. In 2 v 2 someone whose partner left is here twice (CARROM-10). */
   turns: readonly string[];
   /** Whose turn it is of those; -1 once it's over. */
   at: number;
-  /** Where everyone sits (CARROM-3): 0 the bottom, then clockwise. Two sit across from each other. */
+  /** Where everyone sits (CARROM-3): 0 the bottom, then clockwise. Two sit across from each other, and turns go counterclockwise. */
   sides: Readonly<Record<string, number>>;
   teams: Readonly<Record<string, Team>>;
-  scores: readonly [number, number];
+  /** CARROM-16: who broke, and so has the white pieces. */
+  white: Team;
+  /** What's on the board. Whatever isn't here is in, or, for the queen, waiting to be covered. */
   pieces: readonly Piece[];
+  /** CARROM-17: who has to cover the queen with this shot. */
+  cover: string | null;
+  /** Who covered the queen. */
+  covered: Team | null;
+  /** CARROM-8: pieces each side still has to give back. */
+  owes: readonly [number, number];
+  won: { team: Team; why: WonBy } | null;
   /** Nobody is left on this team. */
   gone: Team | null;
 }
@@ -48,13 +59,12 @@ const teamOf = (striker: string | undefined): Team => (striker?.startsWith("teal
 export const TEAM_NAMES = ["Orange", "Teal"] as const;
 
 export const foul = (move: Pick<CarromMove, "sunk">): boolean => move.sunk.includes(STRIKER);
-export const pointsOf = (sunk: readonly number[]): number => sunk.reduce((n, id) => n + (id === STRIKER ? 0 : C.points[kindOf(id)]), 0);
-/** CARROM-5: the higher score wins, and a tie is shared. */
-export function winnersOf(play: CarromPlay): Team[] {
-  if (play.gone !== null) return [play.gone === 0 ? 1 : 0];
-  const [a, b] = play.scores;
-  return a === b ? [0, 1] : [a > b ? 0 : 1];
-}
+const otherOf = (team: Team): Team => (team === 0 ? 1 : 0);
+export const colorOf = (play: Pick<CarromPlay, "white">, team: Team): "white" | "black" => (play.white === team ? "white" : "black");
+const idsOf = (play: Pick<CarromPlay, "white">, team: Team): number[] => RACK.map((p) => p.id).filter((id) => kindOf(id) === colorOf(play, team));
+/** How many of a side's pieces are still on the board. */
+export const leftOf = (play: Pick<CarromPlay, "white" | "pieces">, team: Team): number => play.pieces.filter((p) => kindOf(p.id) === colorOf(play, team)).length;
+export const winnerOf = (play: CarromPlay): Team | null => (play.gone !== null ? otherOf(play.gone) : (play.won?.team ?? null));
 
 const isNumber = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
 /** A move as it came from another phone, or null when it isn't one: every piece is either sunk or still there. */
@@ -74,17 +84,62 @@ export function shotOf(play: CarromPlay, seat: string, along: number, angle: num
 }
 
 const next = (play: CarromPlay): CarromPlay => ({ ...play, at: (play.at + 1) % play.turns.length });
+/** CARROM-18: the queen this seat didn't cover is back, and the turn passes. */
+const uncovered = (play: CarromPlay): CarromPlay => next(play.cover ? { ...play, cover: null, pieces: putBack(play.pieces, [QUEEN]) } : play);
+
+/** What a shot comes to: CARROM-5, CARROM-7, CARROM-8, CARROM-17 to CARROM-20. */
+function after(play: CarromPlay, seat: string, m: CarromMove): CarromPlay {
+  const team = play.teams[seat]!;
+  const mine = idsOf(play, team);
+  const own = m.sunk.filter((id) => mine.includes(id));
+  const wereIn = C.pieces - leftOf(play, team);
+  const owes: [number, number] = [...play.owes];
+  const back: number[] = [];
+  let { covered } = play;
+  let cover: string | null = null;
+  if (foul(m)) {
+    back.push(...own);
+    if (play.cover || m.sunk.includes(QUEEN)) back.push(QUEEN);
+    const here = new Set(play.pieces.map((p) => p.id));
+    const before = mine.filter((id) => !here.has(id)).slice(0, C.penalty);
+    back.push(...before);
+    owes[team] += C.penalty - before.length;
+  } else {
+    const paid = own.slice(0, owes[team]);
+    back.push(...paid);
+    owes[team] -= paid.length;
+    const queen = play.cover !== null || m.sunk.includes(QUEEN);
+    if (queen && own.length) covered = team;
+    else if (play.cover === null && queen && wereIn > 0) cover = seat;
+    else if (queen) back.push(QUEEN);
+  }
+  const now: CarromPlay = { ...play, pieces: putBack(m.pieces, back), cover, covered, owes };
+  const over = (winner: Team, why: WonBy): CarromPlay => ({ ...now, at: -1, won: { team: winner, why } });
+  if (leftOf(now, team) === 0) return covered === null ? over(otherOf(team), "early") : over(team, "cleared");
+  if (leftOf(now, otherOf(team)) === 0) return over(otherOf(team), "given");
+  return !foul(m) && (own.length > 0 || cover) ? now : next(now);
+}
 
 /** CARROM-13: the best of a few shots they thought of, not quite as they meant it. */
 export function villagerShot(play: CarromPlay, seat: string, random: () => number): { meant: CarromAim; aim: CarromAim } {
   const side = play.sides[seat]!;
+  const team = play.teams[seat]!;
+  const mine = colorOf(play, team);
+  const left = leftOf(play, team);
+  // Their last piece only once the queen is covered, or covers her.
+  const queenFirst = left === 1 && play.covered === null && play.cover === null;
+  const wants = play.pieces.filter((p) => (kindOf(p.id) === "queen" ? left < C.pieces : kindOf(p.id) === mine && !queenFirst));
+  const worth = (sunk: readonly number[]): number => {
+    if (sunk.includes(STRIKER)) return -2;
+    return sunk.reduce((n, id) => n + (wants.some((p) => p.id === id) ? 2 : id === QUEEN ? 0 : kindOf(id) === mine ? -9 : -1), 0);
+  };
   const { tries, aim: off, power: hard } = C.villager;
   let best = { along: 0, angle: 0, power: 0.7, score: -Infinity };
   for (let i = 0; i < tries; i++) {
     const along = freeAlong(play.pieces, side, random() * 2 - 1);
     const from = strikerAt(side, along);
     // At the spot behind a piece, seen from a pocket.
-    const piece: Spot = play.pieces[Math.floor(random() * play.pieces.length)] ?? { x: MIDDLE, y: MIDDLE };
+    const piece: Spot = wants[Math.floor(random() * wants.length)] ?? { x: MIDDLE, y: MIDDLE };
     const pocket = POCKETS[Math.floor(random() * POCKETS.length)]!;
     const long = Math.hypot(piece.x - pocket.x, piece.y - pocket.y) || 1;
     const reach = C.pieceRadius + C.strikerRadius;
@@ -92,7 +147,7 @@ export function villagerShot(play: CarromPlay, seat: string, random: () => numbe
     const angle = Math.atan2(to.y - from.y, to.x - from.x);
     const power = 0.45 + random() * 0.5;
     const { sunk } = slideOut(play.pieces, from, angle, power);
-    const score = sunk.includes(STRIKER) ? -C.foul : pointsOf(sunk);
+    const score = worth(sunk);
     if (score > best.score) best = { along, angle, power, score };
   }
   const miss = () => random() * 2 - 1;
@@ -103,7 +158,7 @@ export function villagerShot(play: CarromPlay, seat: string, random: () => numbe
 export const CARROM: LiveGame<CarromPlay, CarromMove, CarromAim> = {
   id: "carrom",
   name: "Carrom",
-  about: "1 v 1 or 2 v 2, first to 160",
+  about: "1 v 1 or 2 v 2, clear your color",
   icon: menuIcon("carrom"),
   players: [2, 4],
   picks: { ask: "Pick your striker", options: STRIKERS },
@@ -115,36 +170,35 @@ export const CARROM: LiveGame<CarromPlay, CarromMove, CarromAim> = {
     const team = (t: Team) => seats.filter((s) => teamOf(picks[s]) === t);
     const [a, b] = [team(0), team(1)];
     const around = a.flatMap((s, i) => [s, b[i]!]);
+    const at = Math.floor(random() * around.length) % around.length;
     return {
       turns: around,
-      at: Math.floor(random() * around.length) % around.length,
-      sides: Object.fromEntries(around.map((s, i) => [s, around.length === 2 ? i * 2 : i])),
+      at,
+      sides: Object.fromEntries(around.map((s, i) => [s, around.length === 2 ? i * 2 : (4 - i) % 4])),
       teams: Object.fromEntries(around.map((s) => [s, teamOf(picks[s])])),
-      scores: [0, 0],
+      white: teamOf(picks[around[at]!]),
       pieces: RACK,
+      cover: null,
+      covered: null,
+      owes: [0, 0],
+      won: null,
       gone: null,
     };
   },
   turn: (play) => play.turns[play.at] ?? null,
   move(play, seat, move) {
     const m = CARROM.turn(play) === seat ? readMove(play, move) : null;
-    if (!m) return null;
-    const team = play.teams[seat]!;
-    const fouled = foul(m);
-    const scores: [number, number] = [...play.scores];
-    scores[team] = Math.max(0, scores[team] + (fouled ? -C.foul : pointsOf(m.sunk)));
-    const after: CarromPlay = { ...play, scores, pieces: fouled ? putBack(m.pieces, m.sunk.filter((id) => id !== STRIKER)) : m.pieces };
-    if (scores[team] >= C.goal || after.pieces.length === 0) return { ...after, at: -1 };
-    // CARROM-7: something sunk is another shot.
-    return m.sunk.length > 0 && !fouled ? after : next(after);
+    return m && after(play, seat, m);
   },
   seconds: (_before, move) => (move ? move.seconds + 0.6 : 0),
-  pass: (play, seat) => (CARROM.turn(play) === seat ? next(play) : play),
+  pass: (play, seat) => (CARROM.turn(play) === seat ? uncovered(play) : play),
   leave(play, seat) {
     if (!play.turns.includes(seat)) return play;
     const team = play.teams[seat]!;
     const partner = play.turns.find((s) => s !== seat && play.teams[s] === team);
-    return partner ? { ...play, turns: play.turns.map((s) => (s === seat ? partner : s)) } : { ...play, at: -1, gone: team };
+    if (!partner) return { ...play, at: -1, gone: team };
+    const now = { ...play, turns: play.turns.map((s) => (s === seat ? partner : s)) };
+    return play.cover === seat ? uncovered(now) : now;
   },
   villager(play, seat, _who, random) {
     const { meant, aim } = villagerShot(play, seat, random);
