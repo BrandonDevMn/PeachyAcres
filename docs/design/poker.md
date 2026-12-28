@@ -38,10 +38,12 @@ Texas Hold'em in a [room](rooms.md) (free, for nothing: ROOM-2). Chips are only 
 
 ## The screen
 
-- **POKER-11** The game gives no help: no advice, no chances and no name for your hand before the showdown. Shelf Help's Poker page lists which hand beats which.
+- **POKER-11** Under your cards it says what they make with the table's, from the first two cards on and as each new one comes: "High card", "Pair", "Two pair" and so on, the
+  same names as at the showdown (POKER-7). There's no other help: no advice and no chances. Shelf Help's Poker page lists which hand beats which.
+- **POKER-17** Only you see your hand's name before the showdown. Someone who folded, is out or watches has none.
 - **POKER-15** The cards are the game's own (CARDS). With Reduce motion cards and chips don't fly.
 - **POKER-16** (device) With 8 players everything fits on an iPhone 16e, and nothing is under the clock.
 
 ## Ideas / not now
 
-- Showing your hand's name, or advice from Lola: offered, not chosen (the user, 2026-12-26).
+- Advice from Lola: offered, not chosen (the user, 2026-12-26).

@@ -86,12 +86,31 @@ describe("POKER-4, POKER-5: a turn", () => {
 });
 
 describe("POKER-11, POKER-12: what's shown", () => {
-  it("your own cards, the backs of the others', and no word about your hand", () => {
+  it("your own cards, the backs of the others', and no advice or chances", () => {
     begin(["lola", "gill"]);
     expect(screen.getByRole("img", { name: /^Your cards: \w+ of \w+, \w+ of \w+$/ })).toBeInTheDocument();
     expect(screen.getAllByTestId("hidden-cards")).toHaveLength(2);
     expect(screen.queryByRole("img", { name: /had/ })).toBeNull();
-    expect(screen.getByTestId("poker").textContent).not.toMatch(/pair|flush|straight|%/i);
+    expect(screen.getByTestId("poker").textContent).not.toMatch(/%|chance|should/i);
+  });
+  it("POKER-11: the name of what you have, from your first two cards on", () => {
+    begin(["lola", "gill"]);
+    const have = () => screen.getByTestId("your-hand").textContent;
+    const cards = { ...play().cards, [me()]: [{ rank: "K", suit: "hearts" }, { rank: "9", suit: "clubs" }] as const };
+    change({ cards });
+    expect(have()).toBe("You have: High card");
+    change({ cards, table: [{ rank: "K", suit: "clubs" }, { rank: "4", suit: "spades" }, { rank: "2", suit: "spades" }] });
+    expect(have()).toBe("You have: Pair");
+    change({ table: [...play().table, { rank: "9", suit: "spades" }] });
+    expect(have()).toBe("You have: Two pair");
+    change({ table: [...play().table, { rank: "9", suit: "diamonds" }] });
+    expect(have()).toBe("You have: Full house");
+  });
+  it("POKER-17: nobody else's, and none once you've folded", () => {
+    begin(["lola", "gill"]);
+    expect(screen.getAllByTestId("your-hand")).toHaveLength(1);
+    change({ folded: [me()] });
+    expect(screen.queryByTestId("your-hand")).toBeNull();
   });
 });
 

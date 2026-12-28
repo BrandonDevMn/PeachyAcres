@@ -3,7 +3,7 @@ import type { Card } from "@shared/types";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { CHESS_PICTURES, POKER_PICTURES } from "../../icons";
 import { type HandEnd, POKER, type PokerMove, type PokerPlay, blindsOf, choices, endSeconds, inHand, potOf, roundsOf, winnerOf } from "../../poker/game";
-import type { HANDS } from "../../poker/hands";
+import { type HANDS, nameOf as handName, scoreOf } from "../../poker/hands";
 import type { GameScreenProps } from "../../rooms/games";
 import { CardBack, CardFront } from "../PlayingCard";
 import { RANK_NAME, SUIT_NAME } from "../cards";
@@ -98,6 +98,8 @@ export default function PokerScreen({ room, view, onDone }: GameScreenProps) {
   const told = ending && up >= ending.table.length;
   const still = ending ? Object.keys(ending.shown) : inHand(play);
   const mine = ending ? ending.shown[me] : play.cards[me];
+  /** POKER-11: what they make with the table's cards that are up. */
+  const have = mine && !play.folded.includes(me) ? handName(scoreOf([...mine, ...table])) : null;
   const out = play.seats.includes(me) && play.chips[me] === 0 && !(me in play.cards) && !ending?.shown[me];
 
   const nameOf = (id: string) => (id === me ? "You" : (seatOf(id)?.userName ?? "Someone who left"));
@@ -225,7 +227,15 @@ export default function PokerScreen({ room, view, onDone }: GameScreenProps) {
           </div>
         </div>
         <div className="flex h-20 items-center gap-3 px-3">
-          <div className={`flex w-[7.25rem] shrink-0 justify-center ${mine && !play.folded.includes(me) ? "" : "opacity-50"}`}>{mine ? <Cards cards={mine} label="Your cards" width="3.55rem" /> : null}</div>
+          <div className={`relative flex w-[7.25rem] shrink-0 justify-center ${have ? "" : "opacity-50"}`}>
+            {mine ? <Cards cards={mine} label="Your cards" width="3.55rem" /> : null}
+            {have && (
+              <p data-testid="your-hand" className="absolute inset-x-0 -bottom-1 mx-auto w-max rounded-full bg-bark px-2.5 py-0.5 text-xs font-bold text-white shadow-[0_0_0_2px_#fff]">
+                <span className="sr-only">You have: </span>
+                {have}
+              </p>
+            )}
+          </div>
           <p role="status" className="flex min-h-14 min-w-0 flex-1 items-center justify-center rounded-xl bg-card/90 px-3 text-center font-semibold leading-tight empty:invisible">
             {says()}
           </p>

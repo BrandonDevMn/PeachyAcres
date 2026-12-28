@@ -1203,6 +1203,7 @@ export const GUIDES: readonly WikiPage[] = [
         lines: [
           `Poker is played in a [[how:rooms|room]], by ${B.rooms.minPlayers} to ${B.rooms.maxPlayers}. Everyone starts with ${B.poker.chips} chips, only for the game, and the last one with chips wins.`,
           "You get two cards that only you see. Five more come on the table: three, then one, then one, with a round of bets before and after each. The best five of the seven win the pot.",
+          "Under your cards it says what you have so far, like \"Two pair\". Only you see it.",
           `Two players a hand must bet before the cards: the blinds. They start at ${B.poker.blinds[0][0]} and ${B.poker.blinds[0][1]}, and go up every ${B.poker.handsPerLevel} hands.`,
           `You have ${B.poker.turnSeconds} seconds to fold, check, call or raise. When they run out, you check if you can, and fold if you can't.`,
           "All in for less than the others? You can win only as much from each as you put in.",
