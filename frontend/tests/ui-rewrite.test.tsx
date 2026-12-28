@@ -513,7 +513,7 @@ describe("SHELL-16: a picture fills the top of the page", () => {
   it("the whole picture starts below the status bar and the island, above the page's name", () => {
     show(SCENE);
     const banner = screen.getByTestId("location-banner");
-    expect(banner.className).toContain("pt-[env(safe-area-inset-top)]");
+    expect(banner.className).toContain("pt-[var(--safe-top,env(safe-area-inset-top))]");
     const art = banner.querySelector("img")!;
     expect(art).toHaveAttribute("src", "/farm/barns-banner.webp");
     expect(art.className).toContain("aspect-[3/1]"); // the banners' own shape, so nothing is cut off at any width

@@ -400,6 +400,7 @@ export const GUIDES: readonly WikiPage[] = [
         head: ["Switch", "What it does", "To start"],
         rows: [
           ["Keep the screen awake", "Your phone doesn't dim or lock while the game is open. It uses more battery.", "On"],
+          ["Layout", "Auto follows your screen: tall on a phone held upright, wide on a computer or a screen turned sideways. Vertical and Horizontal always stay that way. Full-screen games are always vertical.", "Auto"],
           ["Reduce motion", "Short fades instead of slides, and quicker goes and nights.", "Off"],
           ["Sounds", "When you fish, mine, forage, swing a Sword or roll dice.", "Off"],
           ["Music", "A farm tune in the background.", "Off"],

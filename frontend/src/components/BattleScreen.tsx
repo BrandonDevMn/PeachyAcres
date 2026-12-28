@@ -240,7 +240,7 @@ export default function BattleScreen({
       <p role="status" aria-live="polite" data-testid="battle-message" className="sr-only">
         {turns[0]!.join(" ")}
       </p>
-      <div ref={historyRef} role="region" aria-label="What happened" tabIndex={0} data-testid="battle-history" className="h-36 overflow-y-auto overscroll-contain rounded-2xl bg-card px-3 shadow-sm">
+      <div ref={historyRef} role="region" aria-label="What happened" tabIndex={0} data-testid="battle-history" className="h-[var(--log-high,9rem)] overflow-y-auto overscroll-contain rounded-2xl bg-card px-3 shadow-sm">
         <ol className="divide-y divide-bark/10">
           {turns.map((lines, i) => (
             <li key={turns.length - i} className={`flex flex-col gap-1 py-2 text-sm ${i === 0 ? "font-semibold" : "text-bark/70"}`}>

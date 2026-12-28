@@ -3,9 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AppShell from "../../src/components/AppShell";
 import OfflineScreen from "../../src/components/OfflineScreen";
-import RotatePrompt from "../../src/components/RotatePrompt";
 
-// docs/tech/frontend.md FE-4, FE-10, FE-13.
+// docs/tech/frontend.md FE-10, FE-13.
 
 const IPHONE_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
@@ -39,13 +38,13 @@ describe("FE-10: AppShell", () => {
   it("FE-10: keeps the top bar below the Dynamic Island (a terracotta strip the safe area's height)", () => {
     render(<AppShell>x</AppShell>);
     const strip = within(screen.getByRole("banner")).getByTestId("status-strip");
-    expect(strip.className).toContain("h-[env(safe-area-inset-top)]");
+    expect(strip.className).toContain("h-[var(--safe-top,env(safe-area-inset-top))]");
     expect(strip.className).toContain("bg-peach-600");
   });
 
   it("FE-10: pads the bottom of the content area above the home indicator", () => {
     render(<AppShell>x</AppShell>);
-    expect(screen.getByRole("main").className).toContain("pb-[calc(env(safe-area-inset-bottom)+1rem)]");
+    expect(screen.getByRole("main").className).toContain("pb-[calc(var(--safe-bottom,env(safe-area-inset-bottom))+1rem)]");
   });
 
   it("has no bottom menu and no controls of its own", () => {
@@ -72,54 +71,3 @@ describe("FE-13: OfflineScreen", () => {
   });
 });
 
-describe("FE-4: RotatePrompt", () => {
-  it("asks only on touch phones that are turned sideways", () => {
-    const { matchMedia } = stubMatchMedia(false);
-    render(<RotatePrompt />);
-    const query = String(matchMedia.mock.calls[0]?.[0] ?? "");
-    expect(query).toContain("orientation: landscape");
-    expect(query).toContain("pointer: coarse");
-    expect(query).toContain("max-height");
-  });
-
-  it("shows nothing when the phone is upright", () => {
-    stubMatchMedia(false);
-    render(<RotatePrompt />);
-    expect(screen.queryByText("Please rotate your phone")).not.toBeInTheDocument();
-  });
-
-  it("covers the app when the phone is sideways", () => {
-    stubMatchMedia(true);
-    render(<RotatePrompt />);
-    expect(screen.getByRole("alert")).toHaveTextContent("Please rotate your phone");
-    expect(screen.getByRole("alert").className).toContain("fixed");
-    expect(screen.getByRole("alert").className).toContain("inset-0");
-  });
-
-  it("appears and disappears as the phone is turned", () => {
-    const { emit } = stubMatchMedia(false);
-    render(<RotatePrompt />);
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-
-    fireEvent.focus(document.body);
-    emit(true);
-    return screen.findByRole("alert").then(() => {
-      emit(false);
-      return vi.waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
-    });
-  });
-
-  it("stops listening when removed", () => {
-    const { mql } = stubMatchMedia(false);
-    const { unmount } = render(<RotatePrompt />);
-    unmount();
-    expect(mql.removeEventListener).toHaveBeenCalledTimes(1);
-  });
-
-  it("shows nothing where the browser cannot report orientation", () => {
-    vi.stubGlobal("matchMedia", undefined);
-    render(<RotatePrompt />);
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    vi.unstubAllGlobals();
-  });
-});

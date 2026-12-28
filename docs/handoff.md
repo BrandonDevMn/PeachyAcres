@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-28 (after change 206). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-28 (after change 207). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -287,8 +287,15 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   revisit: the level's layout, all of `balance.dash` but `finishSeconds`, and that beetles and crows can be squashed by any landing.
 - Change 206 shipped: Mexican Train (TRAIN), dominoes for 2 to 8 in rooms, one round a game, from the user's rules file. Their 15 pictures are in. No API change or
   migration. Claude's picks, approved by the user: 30 seconds a turn, having to play when one fits, a double nobody can cover, leaving, and the screen.
+- Change 207 shipped: two layouts on any screen, vertical and horizontal, with Auto, Vertical and Horizontal in Settings (LAYOUT). The user's goals: vertical comes first,
+  horizontal is nice to have, and **neither should take our effort again**: design pages in the vertical one only. Upright iPhones look as before (compared pixel by
+  pixel on 34 pages). The rotate prompt is gone. The user chose a scene on the left over two others, growing over more room, and the season farms around it. Claude's picks: the two sizes, `BANNER_FOCUS`, the
+  setting's words, and full-screen games staying vertical. No API change or migration.
 
 ## Waiting on the user
+
+- **From change 207**, on the phone: turn the iPhone sideways in the installed app (LAYOUT-9): does the game turn too, with nothing under the island? With a screenshot. If it
+  doesn't turn, ask whether Horizontal in Settings works, and try removing the app and adding it again (the manifest asked for portrait only). On an iPad, if there is one: is the text sharp?
 
 - **From change 206**, on the phone: a whole game of Mexican Train against 7 villagers (TRAIN-24: does everything fit, are the dots easy to tell apart, is a domino easy to
   tap?), with a screenshot of your turn and of the results. Is 30 seconds enough, and are the villagers' turns slow enough to follow?

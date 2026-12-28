@@ -1,3 +1,4 @@
+import { scaleOf } from "../../frame";
 import { balance } from "@shared/balance";
 import { type PointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { type Block, type Course, FENCE, type Hazard, type Smash, type Spot } from "../../golf/courses";
@@ -270,7 +271,7 @@ export default function GolfScreen({ room, view, onDone }: GameScreenProps) {
   const aimOf = (e: PointerEvent): GolfAim | null => {
     const dx = from.current!.x - e.clientX;
     const dy = from.current!.y - e.clientY;
-    const long = Math.hypot(dx, dy);
+    const long = Math.hypot(dx, dy) / scaleOf(e.currentTarget as Element);
     return long < NO_DRAG ? null : { angle: Math.atan2(dy, dx), power: Math.min(1, long / FULL_DRAG) };
   };
   const down = (e: PointerEvent) => {
@@ -308,7 +309,7 @@ export default function GolfScreen({ room, view, onDone }: GameScreenProps) {
         onPointerMove={drags}
         onPointerUp={(e) => up(e, true)}
         onPointerCancel={(e) => up(e, false)}
-        className={`absolute inset-0 flex touch-none select-none flex-col gap-2 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-[calc(env(safe-area-inset-bottom)+0.75rem)] ${GROUND[course.season]}`}
+        className={`absolute inset-0 flex touch-none select-none flex-col gap-2 pt-[calc(var(--safe-top,env(safe-area-inset-top))+0.5rem)] pb-[calc(var(--safe-bottom,env(safe-area-inset-bottom))+0.75rem)] ${GROUND[course.season]}`}
       >
         <div className="flex flex-col gap-2 px-3">
           <div className="flex gap-2">

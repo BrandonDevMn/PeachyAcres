@@ -106,7 +106,7 @@ function Round({ game, farmer, items, onDone }: Props & { onDone: () => void }) 
       <div className="absolute inset-0 select-none bg-bark">
         {game === "tug-of-war" ? <TugOfWar key={round} {...props} /> : game === "dig-site" ? <DigSite key={round} {...props} /> : <ChopChop key={round} {...props} items={items} />}
         {mode === "playing" && !asking && (
-          <div className="absolute right-4 top-[calc(env(safe-area-inset-top)+4.25rem)]">
+          <div className="absolute right-4 top-[calc(var(--safe-top,env(safe-area-inset-top))+4.25rem)]">
             <RulesButton page={`how:${game}`} onOpen={setReading} />
           </div>
         )}

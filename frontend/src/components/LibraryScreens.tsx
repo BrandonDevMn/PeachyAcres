@@ -1,3 +1,4 @@
+import { scaleOf } from "../frame";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type Entry, type Group, PAIGE, RESULTS_SHOWN, SECTION, SECTIONS, type SectionId, groupsOf, isOpen, pageFor, search, titleOf } from "../library";
 import { useSwitch } from "../switches";
@@ -160,7 +161,7 @@ export function WikiScreen({ id, group, part, onPart, onGroup, onOpen }: { id: s
     if (!part) return;
     const at = article.current?.querySelector<HTMLElement>(`[data-part="${part}"]`);
     const main = at?.closest("main");
-    if (at && main) main.scrollTop += at.getBoundingClientRect().top - main.getBoundingClientRect().top - (parseFloat(getComputedStyle(at).scrollMarginTop) || 0);
+    if (at && main) main.scrollTop += (at.getBoundingClientRect().top - main.getBoundingClientRect().top) / scaleOf(main) - (parseFloat(getComputedStyle(at).scrollMarginTop) || 0);
     onPart?.();
   }, [part]);
   const section = sectionOf(id);
@@ -195,7 +196,7 @@ export function WikiScreen({ id, group, part, onPart, onGroup, onOpen }: { id: s
         </dl>
       )}
       {page.parts.map((p, i) => (
-        <section key={p.title ?? i} data-part={p.id} aria-label={p.title} className="scroll-mt-[calc(env(safe-area-inset-top)+4.25rem)] flex flex-col gap-2 rounded-2xl bg-card p-3 shadow-sm">
+        <section key={p.title ?? i} data-part={p.id} aria-label={p.title} className="scroll-mt-[calc(var(--safe-top,env(safe-area-inset-top))+4.25rem)] flex flex-col gap-2 rounded-2xl bg-card p-3 shadow-sm">
           {p.title && <h2 className="font-rounded text-lg font-bold">{p.title}</h2>}
           {p.lines?.map(lineText).map((line) =>
             line.startsWith("- ") ? (

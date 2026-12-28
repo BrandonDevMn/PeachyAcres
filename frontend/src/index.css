@@ -665,3 +665,15 @@ html.calm {
     transition-delay: 0s;
   }
 }
+
+/* LAYOUT-6: the layer for what fills the screen covers the page, farm and all, only while something is in it. */
+.tall-layer { position: fixed; inset: 0; z-index: 60; background: var(--color-cream); }
+.tall-layer:not(:has([data-tall-host] > *)) { display: none; }
+/* LAYOUT-5: the stats over the scene, in a narrower room than the footer's. */
+.scene-hud > span { min-width: 0; }
+.scene-hud > span > span:first-child { gap: 2px; font-size: 11px; }
+.scene-hud img { width: 12px; height: 12px; }
+.scene-hud [data-testid$="-bar"] { width: 32px; }
+.scene-hud > [data-testid="game-date"] { flex: 1.35 1 0; }
+/* LAYOUT-5: the two pages played without scrolling, made to fit beside the scene: a fight's buttons and all of Hay There's sky stay in view. */
+.beside { --log-high: 4.5rem; --sky-wide: 15rem; }

@@ -1,12 +1,9 @@
 import { useState } from "react";
-import { useMediaQuery } from "../hooks/useMediaQuery";
 import { BACKDROPS } from "../icons";
 import { useSeason } from "../season";
 
-// The farm behind the game on an iPad or a computer, docs/ux/app-shell.md SHELL-23 to SHELL-25.
-
-/** Never true on a phone, upright or sideways, so phones never ask for the picture. */
-export const ROOMY_QUERY = "(min-width: 700px) and (min-height: 601px)";
+// The farm around the game wherever its frame doesn't fill the screen, docs/ux/app-shell.md SHELL-23 to SHELL-25.
+// Frame.tsx draws it only then, so an upright phone never asks for the picture.
 
 function Picture({ src }: { src: string }) {
   const [loaded, setLoaded] = useState(false);
@@ -24,9 +21,7 @@ function Picture({ src }: { src: string }) {
 }
 
 export default function Backdrop() {
-  const roomy = useMediaQuery(ROOMY_QUERY);
   const src = BACKDROPS[useSeason()];
-  if (!roomy) return null;
   return (
     <div data-testid="backdrop" aria-hidden="true" className="pointer-events-none fixed inset-0">
       <Picture key={src} src={src} />

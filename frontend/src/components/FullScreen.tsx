@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { InTall, useHost } from "../frame";
 
 // One picture filling the whole screen, with a round button to open it and one to close it: the aquarium (AQUAUI-9)
 // and the bonfire (FIREUI-4). Drawn at the end of the document, as pop-ups are (DS-10).
@@ -23,6 +24,7 @@ export function FullScreenButton({ onClick }: { onClick: () => void }) {
 /** The close button, or Escape, goes back. */
 export default function FullScreen({ label, onClose, closer: corner = true, children }: { label: string; onClose: () => void; /** False when what fills it has its own way out (GOLF-17). */ closer?: boolean; children: ReactNode }) {
   const closer = useRef<HTMLButtonElement>(null);
+  const host = useHost(true); // LAYOUT-6
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     closer.current?.focus({ preventScroll: true });
@@ -35,14 +37,16 @@ export default function FullScreen({ label, onClose, closer: corner = true, chil
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for as long as it's open
   }, []);
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={label} className="fixed inset-0 z-50 mx-auto max-w-[440px]">
+    <InTall.Provider value>
+    <div role="dialog" aria-modal="true" aria-label={label} className="fixed inset-0 z-50 mx-auto max-w-[var(--strip,440px)]">
       {children}
       {corner && (
-        <button ref={closer} type="button" aria-label="Close" onClick={onClose} className={`${round} right-4 top-[calc(env(safe-area-inset-top)+0.75rem)]`}>
+        <button ref={closer} type="button" aria-label="Close" onClick={onClose} className={`${round} right-4 top-[calc(var(--safe-top,env(safe-area-inset-top))+0.75rem)]`}>
           <Glyph d="M6 6l12 12M18 6L6 18" />
         </button>
       )}
-    </div>,
-    document.body,
+    </div>
+    </InTall.Provider>,
+    host,
   );
 }

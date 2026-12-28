@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 
-// docs/tech/frontend.md: the platform rules (FE-3, FE-4, FE-11, FE-13, FE-14) as wired into the app.
+// docs/tech/frontend.md: the platform rules (FE-3, FE-11, FE-13, FE-14) as wired into the app.
 
 const registerMock = vi.hoisted(() => vi.fn(async () => undefined));
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: registerMock }));
@@ -131,28 +131,16 @@ describe("AC-6: offline", () => {
   });
 });
 
-describe("AC-8: landscape", () => {
-  it("covers the app with the rotate prompt when a phone is sideways", async () => {
-    stubMatchMedia(true);
-    mockFetch(async () => Response.json({ ok: true, db: true }));
-    render(<App />);
-    expect(screen.getByRole("alert")).toHaveTextContent("Please rotate your phone");
-    vi.unstubAllGlobals();
-  });
-});
-
 describe("PWA-only gate", () => {
   const LIVE_HOST = "peachyacres.2cgyzybd7r.workers.dev";
   const ANDROID_UA = "Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/130 Mobile Safari/537.36";
 
   // The media queries the app asks, answered one by one.
-  function stubPhone(opts: { phone: boolean; standalone?: boolean; sideways?: boolean }) {
+  function stubPhone(opts: { phone: boolean; standalone?: boolean }) {
     vi.stubGlobal("matchMedia", (query: string) => ({
       matches: query.includes("display-mode")
         ? Boolean(opts.standalone)
-        : query.includes("orientation")
-          ? Boolean(opts.sideways)
-          : opts.phone,
+        : opts.phone,
       addEventListener: () => {},
       removeEventListener: () => {},
     }));
@@ -192,16 +180,6 @@ describe("PWA-only gate", () => {
     render(<App />);
     expect(screen.queryByText(/Install Peachy Acres/)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Dismiss" })).not.toBeInTheDocument();
-  });
-
-  it("G-AC-5: the rotate screen still covers the install page on a sideways phone", () => {
-    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue(IPHONE_UA);
-    stubPhone({ phone: true, sideways: true });
-    onHost(LIVE_HOST);
-    mockFetch(() => new Promise(() => {}));
-    render(<App />);
-    expect(screen.getByRole("alert")).toHaveTextContent("Please rotate your phone");
-    expect(screen.getByRole("heading", { name: "Peachy Acres plays as an app" })).toBeInTheDocument();
   });
 
   it("G-AC-7: desktop browsers are not gated", async () => {

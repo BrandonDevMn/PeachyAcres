@@ -50,7 +50,7 @@ export default function OutfitEditor({
   owned = [],
   armor = null,
   disabled = false,
-  sticky = "top-[calc(env(safe-area-inset-top)+3.75rem)]",
+  sticky = "top-[calc(var(--safe-top,env(safe-area-inset-top))+3.75rem)]",
 }: {
   /** What the row of sections is called. */
   label: string;
@@ -71,7 +71,7 @@ export default function OutfitEditor({
       {/* AVATAR-12: it stays while the rest scrolls. */}
       <div data-testid="avatar-card" className={`sticky ${sticky} z-[5] flex w-full flex-col gap-2 rounded-2xl bg-card p-2 shadow-sm`}>
         <div className="flex justify-center rounded-xl bg-peach-100 py-1">
-          <AvatarPicture avatar={look} armor={armor} label={described(look, armor)} className="h-[min(14rem,28svh)] w-auto" />
+          <AvatarPicture avatar={look} armor={armor} label={described(look, armor)} className="h-[min(14rem,28*var(--vh,1svh))] w-auto" />
         </div>
         <div role="group" aria-label={label} className="-mx-2 flex gap-2 overflow-x-auto overscroll-x-contain px-2 [scrollbar-width:none]">
           {sections.map(({ name }) => (

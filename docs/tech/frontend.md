@@ -12,7 +12,7 @@ worker, talking to the server, build stamps, and the test gotchas. How screens l
 ## Installed app
 
 - **FE-1** The manifest (`public/manifest.json`, served as JSON) has `display: standalone`, the
-  name "Peachy Acres", portrait orientation, terracotta `theme_color` and `background_color`
+  name "Peachy Acres", either orientation (LAYOUT-2), terracotta `theme_color` and `background_color`
   (#c4552f), and 192 and 512 pixel icons including a maskable one. `id` and `start_url` are `/`.
   *Why:* iOS identifies the installed app by them; changing either makes a new app.
 - **FE-2** `index.html` sets `viewport-fit=cover`, no pinch zoom, the theme colour, the Apple
@@ -23,8 +23,6 @@ worker, talking to the server, build stamps, and the test gotchas. How screens l
   says iPhone/iPad/iPod), with the app icon above the headline as decoration. The game doesn't
   mount, so no API requests are made. Installed means `display-mode: standalone` or Safari's
   `navigator.standalone`. Desktops are never gated; only localhost skips the gate.
-- **FE-4** Sideways on a touch phone, the rotate prompt covers everything, and goes away upright.
-  It never shows on desktops.
 - **FE-5** (device) Opened from the Home Screen: no Safari bars, nothing under the Dynamic Island
   or home indicator, no accidental zoom, and the game reaches the bottom of the screen with no
   strip under the footer (FE-21).
@@ -32,6 +30,8 @@ worker, talking to the server, build stamps, and the test gotchas. How screens l
   `scripts/make-icons.py` (the maskable one shrinks the peach to 75%); launch images for each
   iPhone size are in `public/launch/`. Keep file names and sizes. iOS keeps an old Home Screen
   icon until the app is removed and added again.
+
+(FE-4 is retired: sideways phones were asked to turn back. LAYOUT-2 replaces it.)
 
 ## The page is locked
 
@@ -41,7 +41,7 @@ worker, talking to the server, build stamps, and the test gotchas. How screens l
   *Why:* iOS rubber-banded the whole game with only `overscroll-behavior` set.
 - **FE-8** The app shell and the install page are pinned to the web view's four edges
   (`fixed inset-0`) and never get a height of their own (no `dvh`, `vh` or chain of percentage
-  heights). Wide screens get a phone-width column in the middle, with a farm behind it (SHELL-23).
+  heights). Anywhere but on an upright phone the game is in a scaled frame, with a farm behind it (LAYOUT-1, SHELL-23).
   *Why:* sizing the shell to the screen made it taller than the installed web view and cut off
   the bottom. The page grows instead (FE-21), and the shell follows it.
 - **FE-21** In the installed app (`display-mode` standalone or fullscreen), `html` has
@@ -50,9 +50,9 @@ worker, talking to the server, build stamps, and the test gotchas. How screens l
   on the user's phone) and leaves a strip at the bottom, unless the page is as tall as the screen
   (WebKit 301108, issue 001). `100lvh` is only the cap: plain `100lvh` could scroll the page.
 - **FE-9** In the installed app, `html` and `body` are terracotta (`--color-peach-600`); browser
-  tabs and desktops keep cream, which wide screens cover with a farm (SHELL-23).
+  tabs and desktops keep cream, which a farm covers around the frame (SHELL-23).
   *Why:* if iOS still leaves a strip under the web view (FE-21, issue 001), it matches the top.
-- **FE-10** Safe areas come from `env(safe-area-inset-*)`, never hard-coded: the strip or the
+- **FE-10** Safe areas come from `env(safe-area-inset-*)`, never hard-coded, through `--safe-top` and `--safe-bottom` (0 inside a frame, [layouts.md](../ux/layouts.md)): the strip or the
   scrim behind the clock is the top inset's height (SHELL-16), and the footer bar sits above the bottom one (SHELL-4).
 - **FE-11** Every control is at least 44 × 44 points (solitaire's overlapped cards aside, SOLI-3); no hover-only interactions; text inputs use
   at least 16 px text (so iOS doesn't zoom on focus); no text selection on game UI.

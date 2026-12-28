@@ -112,10 +112,10 @@ export default function TugOfWar({ paused, score, onScore, onOver }: MiniGamePro
           </span>
         </span>
       </Top>
-      <div role="status" aria-live="polite" className="pointer-events-none absolute inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+9.5rem)]">
+      <div role="status" aria-live="polite" className="pointer-events-none absolute inset-x-4 bottom-[calc(var(--safe-bottom,env(safe-area-inset-bottom))+9.5rem)]">
         <Shout className={fighting && fight.pulling ? "!text-[#ffd76a]" : ""}>{fighting ? (fight.pulling ? "Let go!" : "Hold to reel") : SAYS[phase]}</Shout>
       </div>
-      <div className="pointer-events-none absolute inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] flex flex-col gap-2 rounded-2xl bg-card/90 p-3 text-sm font-semibold shadow-md">
+      <div className="pointer-events-none absolute inset-x-4 bottom-[calc(var(--safe-bottom,env(safe-area-inset-bottom))+1.5rem)] flex flex-col gap-2 rounded-2xl bg-card/90 p-3 text-sm font-semibold shadow-md">
         <span className="flex justify-between">
           <span>Line</span>
           <span className={hot ? "text-red-700" : "text-bark/70"}>{hot ? "About to snap!" : "Holding"}</span>

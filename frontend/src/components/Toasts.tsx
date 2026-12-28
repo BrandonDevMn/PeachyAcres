@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import type { Looks } from "@shared/types";
 import { createPortal } from "react-dom";
+import { useHost } from "../frame";
 import AvatarHead from "./AvatarHead";
 
 // All app toasts share this presentation and queue through App. One shows at a time for two seconds;
@@ -25,6 +26,7 @@ export const TOAST_MS = 2000;
 export const TOAST_SAYS_MS = 3500;
 
 export default function Toasts({ toast, onDone }: { toast: (Toast & { id: number }) | null; onDone: () => void }) {
+  const host = useHost();
   useEffect(() => {
     if (!toast) return;
     const timer = window.setTimeout(onDone, toast.says ? TOAST_SAYS_MS : TOAST_MS);
@@ -36,7 +38,7 @@ export default function Toasts({ toast, onDone }: { toast: (Toast & { id: number
     <div
       aria-live="polite"
       data-testid="toasts"
-      className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.5rem)] z-50 flex justify-center px-4"
+      className="pointer-events-none fixed inset-x-0 top-[calc(var(--safe-top,env(safe-area-inset-top))+0.5rem)] z-50 flex justify-center px-4"
     >
       {toast && (
         <p
@@ -64,6 +66,6 @@ export default function Toasts({ toast, onDone }: { toast: (Toast & { id: number
         </p>
       )}
     </div>,
-    document.body,
+    host,
   );
 }

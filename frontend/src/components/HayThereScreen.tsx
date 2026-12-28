@@ -1,3 +1,4 @@
+import { scaleOf } from "../frame";
 import { peachies } from "@shared/money";
 import { balance } from "@shared/balance";
 import { goldFor } from "@shared/hay-there";
@@ -190,7 +191,7 @@ export default function HayThereScreen({ farmer, stats, onItems, onStats, onToas
     let before: number | null = null;
     let owed = 0;
     const tick = (at: number) => {
-      const width = Math.round((el.clientWidth || WIDTH) * Math.min(3, window.devicePixelRatio || 1));
+      const width = Math.round((el.clientWidth || WIDTH) * Math.min(3, (window.devicePixelRatio || 1) * scaleOf(el)));
       if (el.width !== width) {
         el.width = width;
         el.height = Math.round((width * HEIGHT) / WIDTH);
@@ -250,7 +251,7 @@ export default function HayThereScreen({ farmer, stats, onItems, onStats, onToas
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative overflow-hidden rounded-2xl shadow-sm">
+      <div className="relative mx-auto w-full max-w-[var(--sky-wide,none)] overflow-hidden rounded-2xl shadow-sm">
         <div
           role="button"
           tabIndex={0}

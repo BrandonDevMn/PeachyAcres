@@ -287,6 +287,22 @@ export const FARM_BANNERS = {
   updater: "/farm/updater-banner.webp",
 } as const;
 
+/** LAYOUT-5: how far across a banner to look when the horizontal layout shows only a part of it, in percent; the middle if it isn't here.
+ *  Optional: a new banner works without. Claude's picks. */
+export const BANNER_FOCUS: Readonly<Record<string, number>> = {
+  "/farm/todos-banner.webp": 49,
+  "/farm/bag-banner.webp": 44,
+  "/farm/fishe-dex-banner.webp": 34,
+  "/farm/farm-profile-banner.webp": 27,
+  "/farm/plots-banner.webp": 38,
+  "/farm/barns-banner.webp": 28,
+  "/farm/dogs-banner.webp": 8,
+  "/farm/mailbox-banner.webp": 30,
+  "/farm/calendar-banner.webp": 80,
+  "/farm/sleep-banner.webp": 48,
+  "/farm/updater-banner.webp": 23,
+};
+
 /** The town pages' location banners (SHELL-16), by page: the inside of each place. */
 export const TOWN_BANNERS = {
   gill: "/town/town-gill.webp",

@@ -85,7 +85,7 @@ export default function ToolCard({
               </div>
               {message && <p role="status" className="text-sm font-semibold text-peach-600">{message}</p>}
               {mine.length > 0 ? (
-                <div className="max-h-[55vh] overflow-y-auto p-1">
+                <div className="max-h-[calc(55*var(--vh,1vh))] overflow-y-auto p-1">
                   <ToolRows named label={kind === "armor" ? "Your armor" : "Your tools"} tools={mine} busy={busy} onPick={(t) => void pick(t, close)} />
                 </div>
               ) : (

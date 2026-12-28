@@ -54,6 +54,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | --- | ------ | ------------ |
 | [ux/design-system.md](ux/design-system.md) | DS | Palette, type, pixel pictures, motion, sheets, toasts, rows, can't-act states, loading, accessibility |
 | [ux/app-shell.md](ux/app-shell.md) | SHELL | Pages and parents, top bar, footer, the launcher, moving between pages |
+| [ux/layouts.md](ux/layouts.md) | LAYOUT | The vertical and horizontal layouts on any screen, the Layout setting, and what a new page must (not) do for them |
 | [ux/todos.md](ux/todos.md) | TODO | Todos, where the game opens: the rows, their order, what each button does |
 | [ux/onboarding.md](ux/onboarding.md) | ONBOARD | The welcome, the setup steps |
 | [ux/inventory.md](ux/inventory.md) | INV | The one inventory every place uses: chips, search, sort, the Sell filter, an item's card and its tabs, picking and how many |

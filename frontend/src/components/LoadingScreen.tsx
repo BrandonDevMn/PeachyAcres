@@ -4,7 +4,7 @@ export default function LoadingScreen() {
   return (
     <div
       data-testid="loading-screen"
-      className="fixed inset-0 z-30 flex flex-col items-center bg-peach-600 pt-[calc(42vh-56px)] text-white"
+      className="fixed inset-0 z-30 flex flex-col items-center bg-peach-600 pt-[calc(42*var(--vh,1vh)-56px)] text-white"
     >
       <img src="/icon-512.png" alt="" width={112} height={112} className="h-28 w-28 rounded-[22%] shadow-lg" />
       <h1 className="mt-5 text-2xl font-bold">Peachy Acres</h1>

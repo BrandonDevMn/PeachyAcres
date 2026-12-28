@@ -1,3 +1,4 @@
+import { scaleOf } from "../frame";
 import type { Fruit } from "../cart/game";
 import { DASH_PICTURES } from "../icons";
 import { type Box, CRATE, GOAL, HAY_RADIUS, LEVEL, seenAt } from "./level";
@@ -79,7 +80,7 @@ export class Painter {
   private fit(): boolean {
     const { clientWidth, clientHeight } = this.canvas;
     if (!clientWidth || !clientHeight) return false;
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (window.devicePixelRatio || 1) * scaleOf(this.canvas);
     const by = Math.max(1, Math.round((clientWidth * dpr) / ACROSS));
     const wide = Math.round((clientWidth * dpr) / by);
     const high = Math.round((clientHeight * dpr) / by);

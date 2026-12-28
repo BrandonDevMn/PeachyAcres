@@ -96,10 +96,9 @@ import { CharacterCard, FarmCard } from "./components/ProfileCards";
 import TodosScreen from "./components/TodosScreen";
 import SettingsScreen from "./components/SettingsScreen";
 import AppShell, { type LauncherSection, type LauncherTile, type MenuBar } from "./components/AppShell";
-import Backdrop from "./components/Backdrop";
 import InstallGate from "./components/InstallGate";
 import OfflineScreen from "./components/OfflineScreen";
-import RotatePrompt from "./components/RotatePrompt";
+import Frame from "./components/Frame";
 import SignInScreen from "./components/SignInScreen";
 import RoomScreen from "./components/rooms/RoomScreen";
 import { useRoomNews } from "./rooms/live";
@@ -148,12 +147,12 @@ export default function App() {
     hostname: window.location.hostname,
   });
 
-  return (
-    <>
-      <RotatePrompt />
-      {!gated && <Backdrop />}
-      {gated ? <InstallGate /> : <Game />}
-    </>
+  return gated ? (
+    <InstallGate />
+  ) : (
+    <Frame>
+      <Game />
+    </Frame>
   );
 }
 

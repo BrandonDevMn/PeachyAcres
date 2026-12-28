@@ -162,9 +162,9 @@ export default function PeachyBoy({ label, shell, rules, held, onSelect, leaving
 
   return (
     <FullScreen label={label} closer={false} onClose={() => latest.current.start()}>
-      <div className="flex h-full touch-none select-none flex-col bg-[#24140f] pt-[env(safe-area-inset-top)]" onContextMenu={(e) => e.preventDefault()}>
+      <div className="flex h-full touch-none select-none flex-col bg-[#24140f] pt-[var(--safe-top,env(safe-area-inset-top))]" onContextMenu={(e) => e.preventDefault()}>
         <div className="relative min-h-0 flex-1 overflow-hidden">{children}</div>
-        <div role="group" aria-label="Buttons" className="mt-2 grid h-[45%] max-h-[420px] min-h-[250px] shrink-0 grid-cols-2 grid-rows-[minmax(0,1fr)_auto] rounded-t-2xl pb-[calc(env(safe-area-inset-bottom)+0.5rem)]" style={{ backgroundColor: shell }}>
+        <div role="group" aria-label="Buttons" className="mt-2 grid h-[45%] max-h-[420px] min-h-[250px] shrink-0 grid-cols-2 grid-rows-[minmax(0,1fr)_auto] rounded-t-2xl pb-[calc(var(--safe-bottom,env(safe-area-inset-bottom))+0.5rem)]" style={{ backgroundColor: shell }}>
           <div data-testid="d-pad" className="relative" {...feels((x, y) => directions(...from(cross.current, x, y)))}>
             <div ref={cross} aria-hidden="true" className="absolute inset-0 m-auto h-[156px] w-[156px]">
               <i className={`absolute inset-x-0 inset-y-[52px] rounded-xl bg-cream ${INK}`} />

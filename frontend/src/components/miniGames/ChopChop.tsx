@@ -130,7 +130,7 @@ export default function ChopChop({ paused, score, items, onScore, onOver }: Mini
           onContextMenu={(e) => e.preventDefault()}
           className={`absolute inset-y-0 flex w-1/2 touch-none items-end justify-center active:transform-none ${side === "left" ? "left-0" : "right-0"}`}
         >
-          <span aria-hidden="true" className="mb-[calc(env(safe-area-inset-bottom)+0.75rem)] flex h-14 w-14 items-center justify-center rounded-full bg-card/90 text-2xl font-bold text-peach-600 shadow-md">
+          <span aria-hidden="true" className="mb-[calc(var(--safe-bottom,env(safe-area-inset-bottom))+0.75rem)] flex h-14 w-14 items-center justify-center rounded-full bg-card/90 text-2xl font-bold text-peach-600 shadow-md">
             {side === "left" ? "‹" : "›"}
           </span>
         </button>

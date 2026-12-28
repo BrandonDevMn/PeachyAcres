@@ -57,7 +57,7 @@ describe("AC-2: setup", () => {
     expect(within(screen.getByRole("group", { name: "Avatar" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Body", "Hair", "Beard"]);
     const action = screen.getByTestId("setup-action");
     expect(action.className).toContain("sticky");
-    expect(action.className).toContain("bottom-[calc(-1*(env(safe-area-inset-bottom)+1rem))]"); // flush with the screen's bottom
+    expect(action.className).toContain("bottom-[calc(-1*(var(--safe-bottom,env(safe-area-inset-bottom))+1rem))]"); // flush with the screen's bottom
     expect(within(action).getByRole("button", { name: "Start farming" })).toBeInTheDocument();
   });
 

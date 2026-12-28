@@ -1,3 +1,4 @@
+import { scaleOf } from "../../frame";
 import { balance } from "@shared/balance";
 import { type KeyboardEvent, type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
 import { type CarromAim, type CarromMove, type CarromPlay, TEAM_NAMES, type Team, colorOf, foul, leftOf, shotOf, winnerOf } from "../../carrom/game";
@@ -138,7 +139,7 @@ export default function CarromScreen({ room, view, onDone }: GameScreenProps) {
   const aimOf = (e: PointerEvent) => {
     const dx = from.current!.x - e.clientX;
     const dy = from.current!.y - e.clientY;
-    const long = Math.hypot(dx, dy);
+    const long = Math.hypot(dx, dy) / scaleOf(e.currentTarget as Element);
     return long < NO_DRAG ? null : { angle: Math.atan2(dy, dx) + (mySide * Math.PI) / 2, power: Math.min(1, long / FULL_DRAG) };
   };
   const down = (e: PointerEvent) => {
@@ -194,7 +195,7 @@ export default function CarromScreen({ room, view, onDone }: GameScreenProps) {
         onPointerMove={drags}
         onPointerUp={(e) => up(e, true)}
         onPointerCancel={(e) => up(e, false)}
-        className="absolute inset-0 flex touch-none select-none flex-col gap-2 bg-[#7a4524] bg-cover bg-center pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-[calc(env(safe-area-inset-bottom)+0.75rem)]"
+        className="absolute inset-0 flex touch-none select-none flex-col gap-2 bg-[#7a4524] bg-cover bg-center pt-[calc(var(--safe-top,env(safe-area-inset-top))+0.5rem)] pb-[calc(var(--safe-bottom,env(safe-area-inset-bottom))+0.75rem)]"
         style={{ backgroundImage: `url(${CHESS_PICTURES.table})` }}
       >
         <div className="flex gap-2 px-3">

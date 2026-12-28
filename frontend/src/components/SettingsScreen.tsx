@@ -7,6 +7,7 @@ import { rememberFarmer } from "../offline";
 import { restart } from "../pwa/restart";
 import { setOn, useSwitch } from "../switches";
 import ConfirmDialog from "./ConfirmDialog";
+import LayoutSetting from "./LayoutSetting";
 import MenuItemRow from "./MenuItemRow";
 import SettingSwitch from "./SettingSwitch";
 
@@ -63,6 +64,7 @@ export default function SettingsScreen({
       {/* ACCOUNT-9: This phone, About, then Account. */}
       <h2 className="font-rounded text-lg font-bold">This phone</h2>
       <SettingSwitch id="awake" name="Keep the screen awake" about={able ? "While the game is open. Uses more battery." : "This phone can't do this."} on={able && awake} disabled={!able} onChange={(on) => { setAwake(on); setAwakeShown(on); }} />
+      <LayoutSetting />
       <SettingSwitch id="calm" name="Reduce motion" about="Less movement: short fades instead of slides." on={still} onChange={(on) => setOn("calm", on)} />
       <SettingSwitch id="sounds" name="Sounds" about="When you fish, mine, forage, swing a sword or roll dice." on={sounds} onChange={(on) => setOn("sounds", on)} />
       <SettingSwitch id="music" name="Music" about="A farm tune in the background." on={music} onChange={(on) => setOn("music", on)} />

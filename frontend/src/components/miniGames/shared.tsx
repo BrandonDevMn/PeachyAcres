@@ -44,7 +44,7 @@ export const Behind = ({ src }: { src: string }) => <img src={src} alt="" dragga
 
 /** The top of a game: beside the close button, under the clock. */
 export const Top = ({ children }: { children: ReactNode }) => (
-  <div className="pointer-events-none absolute left-4 right-18 top-[calc(env(safe-area-inset-top)+0.75rem)] flex min-h-11 flex-col justify-center rounded-2xl bg-card/90 px-3 py-1.5 text-sm font-semibold shadow-md">{children}</div>
+  <div className="pointer-events-none absolute left-4 right-18 top-[calc(var(--safe-top,env(safe-area-inset-top))+0.75rem)] flex min-h-11 flex-col justify-center rounded-2xl bg-card/90 px-3 py-1.5 text-sm font-semibold shadow-md">{children}</div>
 );
 
 export const Bar = ({ label, share, color = "bg-peach-600", children }: { label: string; share: number; color?: string; children?: ReactNode }) => (

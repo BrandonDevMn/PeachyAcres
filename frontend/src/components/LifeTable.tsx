@@ -1,6 +1,7 @@
 import { balance } from "@shared/balance";
 import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { InTall, useHost } from "../frame";
 import { readPhone, writePhone } from "../phoneStore";
 import Sheet from "./Sheet";
 
@@ -88,6 +89,7 @@ export default function LifeTable({ players, onExit }: { players: Players; onExi
   const [table, setTable] = useState(() => readTable(players) ?? newTable(players, M.tableLifeStart[players]));
   const [asking, setAsking] = useState(false);
   const exit = useRef<HTMLButtonElement>(null);
+  const host = useHost(true); // LAYOUT-6
 
   useEffect(() => writePhone(tableKey(players), table), [players, table]);
 
@@ -110,12 +112,13 @@ export default function LifeTable({ players, onExit }: { players: Players; onExi
 
   const middle = "min-h-11 min-w-20 rounded-full px-4 font-semibold";
   return createPortal(
+    <InTall.Provider value>
     // As high as a pop-up and drawn before it, so Reset's pop-up is on top.
     <div
       role="dialog"
       aria-modal="true"
       aria-label={`Life Counter, ${players} players`}
-      className="fixed inset-0 z-40 mx-auto max-w-[440px] bg-bark px-1.5 pt-[calc(env(safe-area-inset-top)+0.375rem)] pb-[calc(env(safe-area-inset-bottom)+0.375rem)]"
+      className="fixed inset-0 z-40 mx-auto max-w-[var(--strip,440px)] bg-bark px-1.5 pt-[calc(var(--safe-top,env(safe-area-inset-top))+0.375rem)] pb-[calc(var(--safe-bottom,env(safe-area-inset-bottom))+0.375rem)]"
     >
       <div className={`relative grid h-full grid-rows-2 gap-2 ${players === 4 ? "grid-cols-2" : ""}`}>
         {SEATS[players].map(({ turn, color }, i) => (
@@ -143,8 +146,9 @@ export default function LifeTable({ players, onExit }: { players: Players; onExi
           onCancel={() => setAsking(false)}
         />
       )}
-    </div>,
-    document.body,
+    </div>
+    </InTall.Provider>,
+    host,
   );
 }
 

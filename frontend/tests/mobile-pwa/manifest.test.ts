@@ -31,8 +31,8 @@ describe("FE-1: web app manifest", () => {
     expect(manifest.id).toBe("/");
   });
 
-  it("asks for portrait", () => {
-    expect(manifest.orientation).toBe("portrait");
+  it("may be turned either way (LAYOUT-2)", () => {
+    expect(manifest.orientation).toBe("any");
   });
 
   it("uses the warm peach and cream colors", () => {

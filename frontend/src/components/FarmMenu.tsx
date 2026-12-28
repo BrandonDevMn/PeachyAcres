@@ -1,3 +1,4 @@
+import { scaleOf } from "../frame";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 import type { LauncherSection, LauncherTile } from "./AppShell";
 
@@ -74,7 +75,7 @@ export default function FarmMenu({ open, sections, recent, onClose }: {
     },
     onPointerMove: (e: PointerEvent) => {
       if (from.current === null) return;
-      const down = Math.max(0, e.clientY - from.current);
+      const down = Math.max(0, (e.clientY - from.current) / scaleOf(e.currentTarget));
       setDragged(down);
       if (down <= 4) return;
       try {
@@ -98,7 +99,7 @@ export default function FarmMenu({ open, sections, recent, onClose }: {
         role="dialog"
         aria-label="The Crossroads"
         style={open && dragged > 0 ? { transform: `translateY(${dragged}px)`, transition: "none" } : undefined}
-        className={`menu-sheet absolute inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top)+3rem)] flex flex-col rounded-t-[2rem] bg-cream shadow-xl ring-1 ring-peach-600/30 ${open ? "menu-sheet-open" : ""}`}
+        className={`menu-sheet absolute inset-x-0 bottom-0 top-[calc(var(--safe-top,env(safe-area-inset-top))+3rem)] flex flex-col rounded-t-[2rem] bg-cream shadow-xl ring-1 ring-peach-600/30 ${open ? "menu-sheet-open" : ""}`}
       >
         <div data-testid="menu-top" className="shrink-0 touch-none px-5 pb-3 pt-2" {...drag}>
           <div aria-hidden="true" className="mx-auto mb-2 h-1.5 w-14 rounded-full bg-peach-600/50" />

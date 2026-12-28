@@ -89,7 +89,7 @@ export default function SetupScreen({
       {below}
       {refusal && !showing && <p role="alert" className="text-sm font-semibold text-red-700">{refusal}</p>}
       {/* ONBOARD-5: always reachable. */}
-      <div data-testid="setup-action" className="sticky bottom-[calc(-1*(env(safe-area-inset-bottom)+1rem))] -mx-4 w-[calc(100%+2rem)] bg-cream px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-2">
+      <div data-testid="setup-action" className="sticky bottom-[calc(-1*(var(--safe-bottom,env(safe-area-inset-bottom))+1rem))] -mx-4 w-[calc(100%+2rem)] bg-cream px-4 pb-[calc(var(--safe-bottom,env(safe-area-inset-bottom))+1.25rem)] pt-2">
         <button
           type="button"
           disabled={busy || !name || (pictures && !icon) || refusal !== null}

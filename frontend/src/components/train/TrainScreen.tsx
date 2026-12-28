@@ -82,7 +82,7 @@ export default function TrainScreen({ room, view, onDone }: GameScreenProps) {
     <FullScreen label="Mexican Train" closer={false} onClose={() => (looking ? setLooking(null) : over ? onDone() : setAsking(true))}>
       <div
         data-testid="mexican-train"
-        className="absolute inset-0 flex select-none flex-col gap-1.5 overflow-hidden bg-[#7a4524] bg-cover bg-center px-2.5 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-[calc(env(safe-area-inset-bottom)+0.5rem)]"
+        className="absolute inset-0 flex select-none flex-col gap-1.5 overflow-hidden bg-[#7a4524] bg-cover bg-center px-2.5 pt-[calc(var(--safe-top,env(safe-area-inset-top))+0.5rem)] pb-[calc(var(--safe-bottom,env(safe-area-inset-bottom))+0.5rem)]"
         style={{ backgroundImage: `url(${CHESS_PICTURES.table})` }}
       >
         <div className="flex items-center gap-2">

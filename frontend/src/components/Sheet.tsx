@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useHost } from "../frame";
 
 // The shared centered pop-up (docs/ux/design-system.md DS-10). Escape and a tap outside close it.
 // It is drawn at the end of the document: a page's slide-in animation would pin it to the page.
@@ -31,6 +32,7 @@ export default function Sheet({
   children: (close: () => void) => ReactNode;
 }) {
   const [closing, setClosing] = useState(false);
+  const host = useHost(over);
 
   const close = useCallback(() => setClosing(true), []);
 
@@ -54,7 +56,7 @@ export default function Sheet({
     <div
       data-testid="dialog-backdrop"
       onClick={(e) => !stay && e.target === e.currentTarget && close()}
-      className={`sheet-backdrop fixed inset-0 ${over ? "z-[60]" : "z-40"} flex items-center justify-center bg-black/40 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-[calc(env(safe-area-inset-bottom)+0.75rem)] ${closing ? "closing" : ""}`}
+      className={`sheet-backdrop fixed inset-0 ${over ? "z-[60]" : "z-40"} flex items-center justify-center bg-black/40 px-4 pt-[calc(var(--safe-top,env(safe-area-inset-top))+0.75rem)] pb-[calc(var(--safe-bottom,env(safe-area-inset-bottom))+0.75rem)] ${closing ? "closing" : ""}`}
     >
       <div
         role="dialog"
@@ -65,6 +67,6 @@ export default function Sheet({
         {children(close)}
       </div>
     </div>,
-    document.body,
+    host,
   );
 }

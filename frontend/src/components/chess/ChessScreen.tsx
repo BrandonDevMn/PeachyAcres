@@ -1,3 +1,4 @@
+import { scaleOf } from "../../frame";
 import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
 import { CHESS, type ChessPlay, PROMOTIONS, sideOfSeat } from "../../chess/game";
 import { type Promotion, type Side, type Step, inCheck, kindOf, kingAt, other, sideOf, squareName, steps } from "../../chess/rules";
@@ -109,7 +110,8 @@ export default function ChessScreen({ room, view, onDone }: GameScreenProps) {
   const drags = (e: PointerEvent) => {
     const d = down.current;
     if (!d || d.id !== e.pointerId || !myTurn || promoting || sideOf(now.board[d.at]!) !== mySide || e.buttons === 0) return;
-    const [dx, dy] = [e.clientX - d.x, e.clientY - d.y];
+    const scale = scaleOf(board.current);
+    const [dx, dy] = [(e.clientX - d.x) / scale, (e.clientY - d.y) / scale];
     if (!d.moved && Math.hypot(dx, dy) < TAP) return;
     d.moved = true;
     setPicked(null);
@@ -146,7 +148,7 @@ export default function ChessScreen({ room, view, onDone }: GameScreenProps) {
         onPointerMove={drags}
         onPointerUp={(e) => drop(e, true)}
         onPointerCancel={(e) => drop(e, false)}
-        className="absolute inset-0 flex touch-none select-none flex-col gap-2 bg-[#7a4524] bg-cover bg-center pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-[calc(env(safe-area-inset-bottom)+0.75rem)]"
+        className="absolute inset-0 flex touch-none select-none flex-col gap-2 bg-[#7a4524] bg-cover bg-center pt-[calc(var(--safe-top,env(safe-area-inset-top))+0.5rem)] pb-[calc(var(--safe-bottom,env(safe-area-inset-bottom))+0.75rem)]"
         style={{ backgroundImage: `url(${CHESS_PICTURES.table})` }}
       >
         <div className="flex min-h-0 flex-1 flex-col justify-center gap-2">
@@ -154,7 +156,7 @@ export default function ChessScreen({ room, view, onDone }: GameScreenProps) {
             <Strip seat={seatOf(play.seats[other(below)])} side={other(below)} me={me} play={play} view={view} />
           </div>
           <div className="flex min-h-0 shrink items-center justify-center px-1">
-            <div ref={board} role="group" aria-label="Board" className="grid aspect-square w-full max-w-[min(100%,calc(100dvh-20rem))] grid-cols-8 grid-rows-8 rounded-sm shadow-[0_0_0_4px_#4a2414,0_4px_14px_4px_rgba(0,0,0,0.45)]">
+            <div ref={board} role="group" aria-label="Board" className="grid aspect-square w-full max-w-[min(100%,calc(100*var(--vh,1dvh)-20rem))] grid-cols-8 grid-rows-8 rounded-sm shadow-[0_0_0_4px_#4a2414,0_4px_14px_4px_rgba(0,0,0,0.45)]">
               {Array.from({ length: 64 }, (_, i) => {
                 const at = seen(i);
                 const piece = now.board[at]!;

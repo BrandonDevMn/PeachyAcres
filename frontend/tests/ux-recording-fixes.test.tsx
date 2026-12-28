@@ -52,9 +52,9 @@ describe("DS-11: toasts at the top", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
     const region = screen.getByTestId("toasts");
-    expect(region.className).toContain("top-[calc(env(safe-area-inset-top)+0.5rem)] z-50");
+    expect(region.className).toContain("top-[calc(var(--safe-top,env(safe-area-inset-top))+0.5rem)] z-50");
     expect(region.className).not.toMatch(/bottom-/);
-    expect(region.parentElement).toBe(document.body);
+    expect(screen.getByTestId("stage-main").lastElementChild).toContainElement(region); // LAYOUT-4
     expect(screen.getByRole("banner").compareDocumentPosition(region)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 });

@@ -28,7 +28,7 @@ export default function CharacterScreen({
       save={(name) => saveCharacter(name, look)}
       onDone={onDone}
       onOffline={onOffline}
-      below={<OutfitEditor label="Avatar" sections={BODY} look={look} onChange={(part) => setLook((now) => ({ ...now, ...part }))} sticky="top-[calc(env(safe-area-inset-top)+0.5rem)]" />}
+      below={<OutfitEditor label="Avatar" sections={BODY} look={look} onChange={(part) => setLook((now) => ({ ...now, ...part }))} sticky="top-[calc(var(--safe-top,env(safe-area-inset-top))+0.5rem)]" />}
     >
       {onBack && (
         <button type="button" onClick={onBack} className="min-h-11 min-w-11 self-start rounded-xl px-2 font-semibold text-peach-600 active:bg-peach-100">

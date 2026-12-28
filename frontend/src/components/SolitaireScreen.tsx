@@ -1,3 +1,4 @@
+import { scaleOf } from "../frame";
 import type { InventoryItem } from "@shared/items";
 import { peachies } from "@shared/money";
 import { type CSSProperties, type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -329,8 +330,9 @@ export default function SolitaireScreen({ farmer, onItems }: { farmer: string; o
     onPointerMove: (e: PointerEvent<HTMLElement>) => {
       const p = press.current;
       if (!p || p.pointer !== e.pointerId) return;
-      const x = e.clientX - p.x;
-      const y = e.clientY - p.y;
+      const scale = scaleOf(e.currentTarget);
+      const x = (e.clientX - p.x) / scale;
+      const y = (e.clientY - p.y) / scale;
       if (!p.dragging) {
         if (Math.hypot(x, y) < DRAG_FROM) return;
         p.dragging = true;

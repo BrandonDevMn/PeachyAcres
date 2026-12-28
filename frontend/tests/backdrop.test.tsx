@@ -4,25 +4,22 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Month } from "@shared/types";
 import App from "../src/App";
-import Backdrop, { ROOMY_QUERY } from "../src/components/Backdrop";
+import Backdrop from "../src/components/Backdrop";
 import { Night } from "../src/components/SleepNight";
 import { BACKDROPS, OFFLINE_PICTURES, PRELOAD_IMAGES } from "../src/icons";
+import { viewFor } from "../src/frame";
 import { showSeason } from "../src/season";
 
 // Covers docs/ux/app-shell.md SHELL-23 to SHELL-25, docs/ux/art.md ART-3 and docs/ux/sleep.md SLEEPUI-5.
 
-const window_ = (roomy: boolean) =>
-  vi.stubGlobal("matchMedia", (q: string) => ({ matches: roomy && q === ROOMY_QUERY, media: q, addEventListener() {}, removeEventListener() {} }));
-const picture = () => screen.queryByTestId("backdrop")?.querySelector("img") ?? null;
+const picture = () => screen.queryAllByTestId("backdrop")[0]?.querySelector("img") ?? null;
 
 beforeEach(() => {
   window.localStorage.clear();
-  window_(true);
 });
 
 describe("SHELL-23: the farm behind the game", () => {
-  it("needs 700 by 601 points, fills the window, and is only decoration", () => {
-    expect(ROOMY_QUERY).toBe("(min-width: 700px) and (min-height: 601px)");
+  it("fills the window, and is only decoration", () => {
     render(<Backdrop />);
     const box = screen.getByTestId("backdrop");
     expect(box).toHaveAttribute("aria-hidden", "true");
@@ -59,10 +56,11 @@ describe("SHELL-24: the season's own picture", () => {
   });
 });
 
-describe("SHELL-25: phones never download it", () => {
-  it("a smaller screen has no picture to ask for", () => {
-    window_(false);
-    render(<Backdrop />);
+describe("SHELL-25: an upright phone never downloads it", () => {
+  it("the game fills that screen, so there's no picture to ask for", () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+    render(<App />);
+    expect(viewFor({ width: 440, height: 956, safe: { top: 62, right: 0, bottom: 34, left: 0 } }, "auto").main).toBeNull();
     expect(screen.queryByTestId("backdrop")).toBeNull();
   });
 
@@ -84,7 +82,7 @@ describe("ART-3: the files", () => {
 
 it("SLEEPUI-5: the night covers the game's strip, not the farm beside it", () => {
   render(<Night />);
-  expect(screen.getByTestId("night")).toHaveClass("fixed", "inset-0", "mx-auto", "max-w-[440px]");
+  expect(screen.getByTestId("night")).toHaveClass("fixed", "inset-0", "mx-auto", "max-w-[var(--strip,440px)]");
 });
 
 it("SHELL-24: signed in, the farm behind the game is the farmer's season", async () => {
@@ -93,6 +91,7 @@ it("SHELL-24: signed in, the farm behind the game is the farmer's season", async
     "/api/v1/me/farm": { farm: { name: "Wren Farm", iconId: "cottage" } },
   };
   vi.stubGlobal("fetch", vi.fn(async (url: string) => Response.json(answers[url] ?? { ok: true, db: true })));
+  Object.assign(window, { innerWidth: 1180, innerHeight: 820 });
   render(<App />);
   expect(picture()).toHaveAttribute("src", "/backdrops/sprong.webp");
   await waitFor(() => expect(picture()).toHaveAttribute("src", "/backdrops/fumble.webp"));

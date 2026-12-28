@@ -32,7 +32,7 @@ function PicturePopup({ title, pictures, current, onSave, onClosed }: { title: s
       {(close) => (
         <div className="flex flex-col gap-4">
           <h2 id="edit-picture-title" className="font-rounded text-xl font-bold">{title}</h2>
-          <ul aria-label="Pictures" className={`grid max-h-[55vh] gap-3 overflow-y-auto p-1.5 ${few ? "grid-cols-2" : "grid-cols-4"}`}>
+          <ul aria-label="Pictures" className={`grid max-h-[calc(55*var(--vh,1vh))] gap-3 overflow-y-auto p-1.5 ${few ? "grid-cols-2" : "grid-cols-4"}`}>
             {pictures.map(({ id, label, src }) => (
               <li key={id}>
                 <button

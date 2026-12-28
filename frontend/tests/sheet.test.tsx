@@ -20,7 +20,7 @@ describe("DS-21: a pop-up never leaves the screen", () => {
   it("is as tall as the space inside the safe areas at most, and scrolls", () => {
     render(<Sheet labelledBy="t" onClosed={() => {}}>{() => <h2 id="t">Hello</h2>}</Sheet>);
     expect(screen.getByRole("dialog")).toHaveClass("max-h-full", "overflow-y-auto", "flex-col");
-    expect(screen.getByTestId("dialog-backdrop").className).toMatch(/pt-\[calc\(env\(safe-area-inset-top\).*pb-\[calc\(env\(safe-area-inset-bottom\)/);
+    expect(screen.getByTestId("dialog-backdrop").className).toMatch(/pt-\[calc\(var\(--safe-top,env\(safe-area-inset-top\)\).*pb-\[calc\(var\(--safe-bottom,env\(safe-area-inset-bottom\)\)/);
   });
 
   it("a long list gives way and scrolls by itself, so the title and the buttons stay", () => {

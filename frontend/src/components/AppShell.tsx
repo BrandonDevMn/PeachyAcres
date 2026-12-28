@@ -1,7 +1,8 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { FARM_MENU_PICTURE, itemIcon, monthIcon, statIcon } from "../icons";
+import { BANNER_FOCUS, FARM_MENU_PICTURE, itemIcon, monthIcon, statIcon } from "../icons";
 import { MONTH_NAMES, spokenDate } from "../calendar";
 import type { GameDate, PlayerStats, Stat } from "@shared/types";
+import { useView } from "../frame";
 import FarmMenu from "./FarmMenu";
 import { HeroBanner } from "./Hero";
 import type { Sum } from "../math";
@@ -12,8 +13,8 @@ import MathButton from "./MathButton";
 // The game's frame, docs/ux/app-shell.md: a one-row top bar (Back on deep pages, the name), the
 // content, and a footer (energy, health, the launcher button, Peachies and the level, the date). The launcher
 // (FarmMenu) slides up over the page, behind the footer. The top pads itself with the safe area (a terracotta strip,
-// so the iPhone's white status bar stays readable) and the footer with the home indicator's. On
-// wide screens the game stays a phone-width column.
+// so the iPhone's white status bar stays readable) and the footer with the home indicator's. In the horizontal
+// layout (docs/ux/layouts.md LAYOUT-5) the picture, the stats and the button are a panel on the left of the same page.
 
 /** One tile of the launcher (SHELL-14). */
 export interface LauncherTile {
@@ -139,6 +140,9 @@ export default function AppShell({
   /** docs/ux/design-system.md: no small title (the welcome has its own wordmark). */
   bare?: boolean;
 }) {
+  const view = useView();
+  /** LAYOUT-5: the page's picture stands on its left. */
+  const beside = view.layout === "horizontal" && !!menu;
   const [launcherOpen, setLauncherOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
@@ -158,7 +162,7 @@ export default function AppShell({
     const safe = strip.offsetHeight;
     // Only while the picture still covers it: further down it would show between the rows.
     behindRef.current?.classList.toggle("invisible", main.scrollTop > 20);
-    if (hero) {
+    if (hero && !beside) {
       // Nothing for the first part of the picture, then more and more, and solid just as the picture is gone.
       const gone = Math.max(1, (heroRef.current?.offsetHeight ?? 0) - safe);
       strip.style.opacity = `${Math.min(1, Math.max(0, (main.scrollTop / gone - 0.35) / 0.65))}`;
@@ -247,8 +251,8 @@ export default function AppShell({
   const backSpot = (menu?.back || !menu?.math) && <div className="flex w-20 shrink-0 items-center">{backButton}</div>;
 
   const pageHeader = menu && (
-    <header data-testid="page-header" className={`relative flex shrink-0 flex-col pb-3 ${hero ? "gap-1" : "gap-3"}`}>
-      {hero && (
+    <header data-testid="page-header" className={`relative flex shrink-0 flex-col pb-3 ${hero ? "gap-1" : "gap-3"} ${beside && hero ? "pt-2" : ""}`}>
+      {hero && !beside && (
         <>
           <div ref={heroRef} className="-mx-3">
             <HeroBanner src={menu.bannerSrc!} alt={menu.bannerAlt ?? menu.name} curved={menu.curved}>
@@ -264,7 +268,7 @@ export default function AppShell({
         {helpButtons}
       </div>
       {/* SHELL-16: a page with no scene of its own yet shows its picture on a card. */}
-      {!hero && menu.bannerSrc && (
+      {!hero && !beside && menu.bannerSrc && (
         <div data-testid="location-banner" className="relative h-[120px] shrink-0 overflow-hidden rounded-2xl bg-peach-100 shadow-sm ring-1 ring-peach-100">
           <img key={menu.bannerSrc} decoding="sync" src={menu.bannerSrc} alt={menu.bannerAlt ?? menu.name} width={256} height={120} className="absolute inset-0 h-full w-full object-contain p-3" />
         </div>
@@ -272,25 +276,52 @@ export default function AppShell({
     </header>
   );
 
-  const solidBar = !!menu && (!!menu.solidBar || !launcher);
+  const solidBar = !!menu && (!!menu.solidBar || !launcher || beside);
   // SHELL-4: the last thing on a page can scroll clear of the bar: its height, the button standing up out of it, and 20 points.
   const clearOfBar = "pb-[calc(max(0.5rem,env(safe-area-inset-bottom))+5.25rem)]";
 
   // SHELL-22: nothing to scroll or bounce. A window too short for even the smallest tank still scrolls.
   const still = !!menu?.still;
-  const scrolling = still ? "flex touch-manipulation flex-col overflow-hidden [@media(max-height:520px)]:overflow-y-auto" : "overflow-x-hidden overflow-y-auto";
+  const scrolling = still && beside ? "flex touch-manipulation flex-col overflow-x-hidden overflow-y-auto" : still ? "flex touch-manipulation flex-col overflow-hidden [@media(max-height:520px)]:overflow-y-auto" : "overflow-x-hidden overflow-y-auto";
 
   // The shell is pinned to the web view's edges and never given its own height (docs/tech/frontend.md FE-8).
   return (
-    <div className="fixed inset-0 mx-auto flex w-full max-w-[440px] flex-col bg-cream text-bark shadow-xl">
-      <div className="relative flex min-h-0 flex-1 flex-col">
+    <div className={`fixed inset-0 mx-auto flex w-full bg-cream text-bark shadow-xl ${beside ? "beside flex-row" : "flex-col"} ${menu ? "max-w-[var(--strip,440px)]" : "max-w-[440px]"}`}>
+      {beside && (
+        <div data-testid="scene" className="relative w-64 shrink-0 overflow-hidden bg-peach-600">
+          {hero ? (
+            <img key={menu.bannerSrc} data-testid="scene-picture" decoding="sync" src={menu.bannerSrc} alt={menu.bannerAlt ?? menu.name} className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: `${BANNER_FOCUS[menu.bannerSrc!] ?? 50}% 50%` }} />
+          ) : (
+            <img key={menu.bannerSrc ?? menu.hereSrc} data-testid="scene-picture" src={menu.bannerSrc ?? menu.hereSrc} alt="" width={160} height={160} className="absolute inset-0 m-auto h-40 w-40 rounded-3xl" />
+          )}
+          {/* Whoever stands in the picture is as big as on a phone, in the middle. */}
+          {menu.inBanner && <div className="absolute bottom-19 left-1/2 aspect-[3/1] w-[430px] -translate-x-1/2">{menu.inBanner}</div>}
+          {!menu.noBar && (
+            <div data-testid="stats-row" className="scene-hud absolute inset-x-1.5 top-2 flex min-h-11 items-center rounded-full bg-card px-1.5 shadow-[0_4px_18px_rgb(52_36_28/0.25)]">
+              {energyStat}
+              {healthStat}
+              {goldStat}
+              {dateStat}
+            </div>
+          )}
+          {launcher && (
+            <div className="absolute inset-x-0 bottom-2.5 flex justify-center">
+              <button type="button" aria-label={isOpen ? "Close The Crossroads" : "Open The Crossroads"} aria-expanded={isOpen} onClick={() => setLauncherOpen((o) => !o)} className="flex h-14 items-center gap-2 rounded-2xl bg-peach-600 pl-2 pr-3 font-rounded text-sm font-bold text-white shadow-md ring-2 ring-card active:bg-peach-500">
+                <img key={isOpen ? "menu" : "here"} data-testid="launcher-picture" src={isOpen ? FARM_MENU_PICTURE : (menu.hereSrc ?? FARM_MENU_PICTURE)} alt="" width={40} height={40} decoding="sync" className="h-10 w-10 rounded-lg" />
+                <span aria-hidden="true">The Crossroads</span>
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
         <header
           role={menu ? "presentation" : undefined}
           className={hero ? "pointer-events-none absolute inset-x-0 top-0 z-20" : !menu && !bare ? "border-b border-bark/10 bg-cream" : undefined}
         >
           {/* SHELL-16: over a picture, a fixed dark fade keeps the white clock readable, until the solid strip takes over. */}
-          {hero && <div data-testid="status-scrim" aria-hidden="true" className="status-scrim absolute inset-x-0 top-0 h-[env(safe-area-inset-top)]" />}
-          <div ref={stripRef} data-testid="status-strip" className="relative h-[env(safe-area-inset-top)] shrink-0 bg-peach-600" />
+          {hero && <div data-testid="status-scrim" aria-hidden="true" className="status-scrim absolute inset-x-0 top-0 h-[var(--safe-top,env(safe-area-inset-top))]" />}
+          <div ref={stripRef} data-testid="status-strip" className="relative h-[var(--safe-top,env(safe-area-inset-top))] shrink-0 bg-peach-600" />
           {!menu && !bare && (
             <div className="flex min-h-11 items-center justify-center gap-2 px-4">
               <h1 className="font-rounded text-xl font-bold">Peachy Acres</h1>
@@ -301,11 +332,11 @@ export default function AppShell({
         <div className="relative flex min-h-0 flex-1 flex-col">
           {/* SHELL-16: what shows above the picture when iOS bounces the page at its top. Behind the page, since iOS draws
               nothing placed above a scroller's start. */}
-          {hero && !still && <div ref={behindRef} data-testid="behind-picture" aria-hidden="true" className="absolute inset-x-0 top-0 h-36 bg-peach-600" />}
+          {hero && !still && !beside && <div ref={behindRef} data-testid="behind-picture" aria-hidden="true" className="absolute inset-x-0 top-0 h-36 bg-peach-600" />}
           <main
             ref={mainRef}
             onScroll={onScroll}
-            className={`relative min-h-0 flex-1 ${scrolling} overscroll-contain p-3 ${hero ? "pt-0" : ""} ${!menu || menu.noBar ? "pb-[calc(env(safe-area-inset-bottom)+1rem)]" : solidBar ? "pb-6" : clearOfBar}`}
+            className={`relative min-h-0 flex-1 ${scrolling} overscroll-contain p-3 ${hero ? "pt-0" : ""} ${!menu || menu.noBar ? "pb-[calc(var(--safe-bottom,env(safe-area-inset-bottom))+1rem)]" : solidBar ? "pb-6" : clearOfBar}`}
           >
             {pageHeader}
             {children}
@@ -316,7 +347,7 @@ export default function AppShell({
               data-testid="small-title"
               aria-hidden={!titleGone}
               inert={!titleGone}
-              className={`small-title absolute inset-x-0 z-10 flex min-h-11 items-center gap-1 border-b border-bark/10 bg-cream px-3 py-0.5 ${hero ? "top-[env(safe-area-inset-top)]" : "top-0"} ${titleGone ? "opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
+              className={`small-title absolute inset-x-0 z-10 flex min-h-11 items-center gap-1 border-b border-bark/10 bg-cream px-3 py-0.5 ${hero ? "top-[var(--safe-top,env(safe-area-inset-top))]" : "top-0"} ${titleGone ? "opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
             >
               {backSpot}
               <p className="min-w-0 flex-1 truncate text-center font-rounded font-bold">{menu.name}</p>
@@ -324,13 +355,13 @@ export default function AppShell({
             </div>
           )}
           {/* DS-11: toasts drop in under the status bar, whatever the page has there. */}
-          {overlay && <div className={`pointer-events-none absolute inset-x-0 z-30 ${hero ? "top-[env(safe-area-inset-top)]" : "top-0"}`}>{overlay}</div>}
+          {overlay && <div className={`pointer-events-none absolute inset-x-0 z-30 ${hero ? "top-[var(--safe-top,env(safe-area-inset-top))]" : "top-0"}`}>{overlay}</div>}
         </div>
 
         {launcher && <FarmMenu open={isOpen} sections={launcher} recent={menu.recent ?? []} onClose={() => setLauncherOpen(false)} />}
       </div>
 
-      {menu && !menu.noBar && (
+      {menu && !menu.noBar && !beside && (
         // SHELL-4: energy and health, the launcher button, Peachies over the level, and the date.
         <footer data-testid="footer" className={`z-40 px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1 ${solidBar ? "relative bg-cream" : "pointer-events-none absolute inset-x-0 bottom-0"}`}>
           <div
