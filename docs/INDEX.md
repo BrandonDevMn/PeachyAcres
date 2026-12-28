@@ -34,6 +34,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/golf.md](design/golf.md) | GOLF | Golf, a room's first game: shots, scores, four courses a season, what the colored edges mean, villagers' aim, its screen |
 | [design/chess.md](design/chess.md) | CHESS | Chess in a room: a minute a move, how it ends, villagers, its screen |
 | [design/peachy-cart.md](design/peachy-cart.md) | CART | Peachy Cart in a room: the race, driving, villagers, how it ends, how it's drawn |
+| [design/peachy-dash.md](design/peachy-dash.md) | DASH | Peachy Dash in a room: the level, running and jumping, dangers, checkpoints, villagers, ghosts |
 | [design/carrom.md](design/carrom.md) | CARROM | Carrom in a room: teams and colors, covering the queen, fouls, how it's won, the shot, its screen |
 | [design/poker.md](design/poker.md) | POKER | Texas Hold'em in a room: blinds, betting, side pots, what's hidden, villagers, its screen |
 | [design/community.md](design/community.md) | COMM | Bonnie's weekly goal, giving, ranks and medals, the Mailbox |

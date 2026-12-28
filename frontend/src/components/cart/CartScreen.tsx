@@ -8,10 +8,11 @@ import { balance } from "@shared/balance";
 import { CART_PICTURES } from "../../icons";
 import { calm } from "../../motion";
 import type { GameScreenProps } from "../../rooms/games";
+import { clockText, placeText } from "../../rooms/race";
 import { useFrames } from "../miniGames/shared";
 import PeachyBoy, { nothingHeld } from "../peachyBoy/PeachyBoy";
-import { AskToLeave, LeaveButton, Panel, Portrait, shortName } from "../rooms/gameUi";
-import { mainButton } from "../rooms/ui";
+import RaceResults from "../rooms/RaceResults";
+import { AskToLeave, shortName } from "../rooms/gameUi";
 
 // Peachy Cart on the Peachy Boy, docs/design/peachy-cart.md (CART-15 to CART-18). `Race` drives, `Painter` draws, the room carries.
 
@@ -22,13 +23,6 @@ const HUD_SECONDS = 0.1;
 const AGAIN_SECONDS = 1;
 /** The nearest carts have names over them. */
 const NEAR = 0.1;
-
-export const clockText = (ms: number, digits: 1 | 2 = 2): string => {
-  const least = digits === 1 ? 100 : 10;
-  const n = Math.floor(Math.max(0, ms) / least) * least;
-  return `${Math.floor(n / 60_000)}:${((n % 60_000) / 1000).toFixed(digits).padStart(digits + 3, "0")}`;
-};
-export const placeText = (n: number): string => `${n}${["st", "nd", "rd"][n - 1] ?? "th"}`;
 
 const outlined = "[text-shadow:0_2px_0_#34241c,2px_0_0_#34241c,-2px_0_0_#34241c,0_-2px_0_#34241c]";
 const PATH = `M${LINE.map((p) => `${Math.round(p.x)} ${Math.round(p.y)}`).join("L")}Z`;
@@ -107,38 +101,8 @@ export default function CartScreen({ room, view, onDone }: GameScreenProps) {
   });
 
   const seatOf = (id: string) => state.seats.find((s) => s.id === id);
-  const faceOf = (id: string) => CART_PICTURES.faces[state.picks[id] as Fruit];
   const board = over || hud.done;
-  const places = board ? placesOf(play, over ? undefined : farOf) : [];
-  const mine = places.find((p) => p.seat === me);
-  const title = !mine || mine.ms === null ? (over ? "Time's up" : "Finished!") : mine.place === 1 ? "You won!" : `You came ${placeText(mine.place)}`;
   const big = /^(\d|Go!)$/.test(hud.say);
-
-  const results = (
-    <Panel title={title}>
-      <ol aria-label="Results" className="mt-3 flex flex-col gap-1.5 text-left">
-        {places.map(({ seat, place, ms }) => {
-          const who = seatOf(seat);
-          return (
-            <li key={seat} className={`flex items-center gap-3 rounded-xl px-2 py-1 ${seat === me ? "bg-peach-100" : ""}`}>
-              <span className="w-5 text-center font-bold tabular-nums">{ms === null && !over ? "" : place}</span>
-              {who ? <Portrait seat={who} badge={faceOf(seat)} className="h-9 w-9 shrink-0" /> : <img src={faceOf(seat)} alt="" className="h-9 w-9 shrink-0" />}
-              <span className="min-w-0 flex-1 truncate font-semibold">{who ? shortName(who, me) : "Left"}</span>
-              <span className="text-sm tabular-nums">{ms !== null ? clockText(ms) : over ? "Didn't finish" : "Racing"}</span>
-            </li>
-          );
-        })}
-      </ol>
-      {over ? (
-        <button type="button" onClick={onDone} className={`${mainButton} mt-4`}>
-          Back to the room
-        </button>
-      ) : (
-        <p className="mt-4 text-sm">{lost ? "Reconnecting to the host's phone…" : "Waiting for the others."}</p>
-      )}
-      {!over && <Waiting room={room} hosting={hosting} />}
-    </Panel>
-  );
 
   return (
     <PeachyBoy
@@ -148,7 +112,7 @@ export default function CartScreen({ room, view, onDone }: GameScreenProps) {
       note="The race goes on."
       held={held}
       onSelect={() => setFar((was) => !was)}
-      cover={board ? { shown: results, onClose: () => over && onDone() } : null}
+      cover={board ? { shown: <RaceResults room={room} view={view} onDone={onDone} play={play} farOf={farOf} faceOf={(id) => CART_PICTURES.faces[state.picks[id] as Fruit]} />, onClose: () => over && onDone() } : null}
       leaving={(stay) => <AskToLeave room={room} hosting={hosting} onStay={stay} rest="The others race on." />}
     >
       <canvas ref={canvas} data-testid="track" className="absolute inset-0 h-full w-full [image-rendering:pixelated]" />
@@ -186,16 +150,6 @@ export default function CartScreen({ room, view, onDone }: GameScreenProps) {
         ))}
       </svg>
     </PeachyBoy>
-  );
-}
-
-function Waiting({ room, hosting }: Pick<GameScreenProps, "room"> & { hosting: boolean }) {
-  const [asking, setAsking] = useState(false);
-  return (
-    <div className="mt-2">
-      <LeaveButton onClick={() => setAsking(true)} />
-      {asking && <AskToLeave room={room} hosting={hosting} onStay={() => setAsking(false)} rest="The others race on." />}
-    </div>
   );
 }
 

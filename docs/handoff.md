@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-28 (after change 204). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-28 (after change 205). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -282,9 +282,14 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Change 204 shipped: Peachy Cart (CART), a race for 2 to 8 in rooms, the first game where everyone plays at once (ROOM-28, ROOM-29), on the Peachy Boy (PBOY), which later
   games can use. The user's 13 pictures are in. No API change or migration. Claude's picks to revisit: the track's shape, all of `balance.cart` but the laps, and the random grid.
   In simulated races Lola wins about half against seven others.
+- Change 205 shipped: Peachy Dash (DASH), a side-scrolling race for 2 to 8 in rooms, on the Peachy Boy, with one level. The user chose the checkpoints, the length, the
+  fruits with legs, the pound, no pickups, the dangers, the setting and the 30 seconds, one by one. Their 21 pictures are in. No API change or migration. Claude's picks to
+  revisit: the level's layout, all of `balance.dash` but `finishSeconds`, and that beetles and crows can be squashed by any landing.
 
 ## Waiting on the user
 
+- **From change 205**, on the phone: a race against 7 villagers (DASH-24: is it smooth, does the jump feel right?), with a screenshot. Are 30 seconds after the first finish
+  enough when a mistake costs up to 15? With a second phone: do the ghosts glide?
 - **From change 204**, on the phone: a race against 7 villagers (CART-19: is it smooth?), with a screenshot of the race and of the results; does holding A while sliding on the
   D-pad ever select, zoom or scroll (PBOY-7)? Is Lola too hard or too easy? With a second phone on the same Wi-Fi: a whole race, and one phone closed and opened again halfway.
 - **From changes 199 to 203**, on the phone: a whole game of carrom, with a screenshot (is it clear which color is yours, and when to cover the queen?); a hole of golf in each season (do the colored edges read well, is

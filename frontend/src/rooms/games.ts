@@ -9,6 +9,8 @@ import GolfScreen from "../components/golf/GolfScreen";
 import PokerScreen from "../components/poker/PokerScreen";
 import { GOLF } from "../golf/game";
 import { POKER } from "../poker/game";
+import { DASH } from "../dash/game";
+import DashScreen from "../components/dash/DashScreen";
 import type { AnyGame, Room, RoomView } from "./room";
 
 // Every live game, docs/design/rooms.md (ROOM-22): its rules and its screen. A new one is one more entry here.
@@ -26,4 +28,5 @@ export const GAMES: Readonly<Record<string, { rules: AnyGame; Screen: ComponentT
   chess: { rules: CHESS, Screen: ChessScreen },
   poker: { rules: POKER, Screen: PokerScreen },
   "peachy-cart": { rules: CART, Screen: CartScreen },
+  "peachy-dash": { rules: DASH, Screen: DashScreen },
 };

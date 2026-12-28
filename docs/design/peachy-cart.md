@@ -1,7 +1,7 @@
 # Peachy Cart
 
-Rule prefix: `CART` · Numbers: `balance.cart` · Code: `frontend/src/cart/` (`track.ts` the loop, `drive.ts` driving, `game.ts` the rules, `race.ts` one phone's
-part of a race, `paint.ts` drawing), `components/cart/CartScreen.tsx`; its buttons are the [Peachy Boy](../ux/peachy-boy.md) · Pictures: `CART_PICTURES`,
+Rule prefix: `CART` · Numbers: `balance.cart` · Code: `frontend/src/cart/` (`track.ts` the loop, `drive.ts` driving, `game.ts` the rules, with what every race
+shares in `rooms/race.ts`, `race.ts` one phone's part of a race, `paint.ts` drawing), `components/cart/CartScreen.tsx`, `components/rooms/RaceResults.tsx`; its buttons are the [Peachy Boy](../ux/peachy-boy.md) · Pictures: `CART_PICTURES`,
 written by `make-peachy-cart.py`
 
 Fruit in crate carts race around a peach orchard, in a [room](rooms.md). The idea, the art, 3 laps, easy driving and soft bumps are the user's (2026-12-28); the

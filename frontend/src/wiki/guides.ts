@@ -1091,7 +1091,7 @@ export const GUIDES: readonly WikiPage[] = [
         lines: [
           "Rooms are in [[place:lola]], on the Rooms tab. They're free and just for fun: nothing is spent, and nothing is won.",
           `Create a room and you're its host. Add people from town, ask friends in, or both: a room holds ${B.rooms.maxPlayers}. The host picks the game, and can kick anyone.`,
-          "The games are [[how:golf]], [[how:chess]], [[how:carrom]], [[how:poker]] and [[how:peachy-cart]]. When a game takes fewer than are in the room, the host picks who plays, and the rest watch.",
+          "The games are [[how:golf]], [[how:chess]], [[how:carrom]], [[how:poker]], [[how:peachy-cart]] and [[how:peachy-dash]]. When a game takes fewer than are in the room, the host picks who plays, and the rest watch.",
           "You can be in one room at a time. When the host leaves, it closes for everyone.",
         ],
       },
@@ -1100,7 +1100,7 @@ export const GUIDES: readonly WikiPage[] = [
         lines: [
           `The host taps Show code, and friends type it on their Rooms tab. It lets people in for ${B.rooms.inviteMinutes} minutes, or until the game starts. Everyone needs the same version of Peachy Acres.`,
           "Your phones talk straight to each other. Some networks don't allow that: the same Wi-Fi works best.",
-          `If your game closes, open the Rooms tab and tap Go back. Until then your turns pass quickly, but in chess you get the whole time, and in Peachy Cart your cart stands still. A room lasts up to ${B.rooms.roomHours} hours.`,
+          `If your game closes, open the Rooms tab and tap Go back. Until then your turns pass quickly, but in chess you get the whole time, in Peachy Cart your cart stands still, and in Peachy Dash you go on from your last checkpoint. A room lasts up to ${B.rooms.roomHours} hours.`,
         ],
       },
     ],
@@ -1305,6 +1305,39 @@ export const GUIDES: readonly WikiPage[] = [
       },
       { title: "Villagers", lines: ["[[person:lola]] is the fastest of them. Nobody is quite as fast as you can be."] },
       { title: "If your game closes", lines: ["Your cart stands still and the clock runs on. Open the Rooms tab and tap Go back to drive on from there."] },
+    ],
+    { facts: [{ label: "Where", value: "[[place:lola]]" }] },
+  ),
+  guide(
+    "peachy-dash",
+    GAMES,
+    "Peachy Dash",
+    "Run and jump across the farm hills",
+    menuIcon("peachy-dash"),
+    [
+      {
+        lines: [
+          `Peachy Dash is raced in a [[how:rooms|room]], by ${B.rooms.minPlayers} to ${B.rooms.maxPlayers}, all at once. Run right to the arch: the lowest time wins. It takes about a minute without a mistake.`,
+          "The others are see-through. Nobody can touch anybody, and what you squash or break is only gone for you.",
+          `Once somebody has finished, the others have ${B.dash.finishSeconds} seconds. No race lasts longer than ${B.dash.raceSeconds / 60} minutes.`,
+        ],
+      },
+      {
+        title: "Moving",
+        lines: [
+          "Left and right run, and you get faster the longer you keep going. A jumps, higher the longer you hold it.",
+          "B in the air slams you down. It breaks crates, and there may be a way under them.",
+        ],
+      },
+      {
+        title: "Dangers",
+        lines: [
+          "Beetles and crows hurt you, but land on one and it's squashed, and you bounce. Hold A to bounce higher.",
+          "Rolling hay bales and thorns always hurt. So does falling down a pit.",
+          "Hurt, you go back to your last checkpoint. There are three. For a moment nothing can hurt you there, and everything is back as it was.",
+        ],
+      },
+      { title: "Villagers", lines: ["[[person:lola]] is the fastest of them. Everyone slips now and then."] },
     ],
     { facts: [{ label: "Where", value: "[[place:lola]]" }] },
   ),

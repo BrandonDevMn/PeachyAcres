@@ -64,6 +64,7 @@ export const MENU_ICONS = [
   "chess", // docs/design/chess.md
   "carrom", // docs/design/carrom.md
   "poker", // docs/design/poker.md
+  "peachy-dash", // docs/design/peachy-dash.md
   "peachy-cart", // docs/design/peachy-cart.md
   "rooms", // docs/design/rooms.md
   // docs/design/dogs.md.
@@ -371,11 +372,18 @@ export const POKER_PICTURES = {
 } as const;
 
 /** Peachy Cart (docs/design/peachy-cart.md), written by scripts/make-peachy-cart.py: six angles of each cart in a row, its face for the picker, and the orchard. */
-const cartPicture = (kind: "cart" | "face") => {
-  const at = (fruit: string) => table(`cart/${kind}-${fruit}`);
+const fruitPictures = (path: string) => {
+  const at = (fruit: string) => table(`${path}-${fruit}`);
   return { peach: at("peach"), blueberry: at("blueberry"), lemon: at("lemon"), plum: at("plum"), cherry: at("cherry"), watermelon: at("watermelon"), coconut: at("coconut"), blackberry: at("blackberry") };
 };
-export const CART_PICTURES = { carts: cartPicture("cart"), faces: cartPicture("face"), tree: table("cart/tree"), sky: table("cart/sky"), grass: table("cart/grass"), dirt: table("cart/dirt") };
+export const CART_PICTURES = { carts: fruitPictures("cart/cart"), faces: fruitPictures("cart/face"), tree: table("cart/tree"), sky: table("cart/sky"), grass: table("cart/grass"), dirt: table("cart/dirt") };
+
+/** Peachy Dash (docs/design/peachy-dash.md), written by scripts/make-peachy-dash.py: six poses of each runner in a row, three of the beetle and the crow. */
+export const DASH_PICTURES = {
+  runners: fruitPictures("dash/run"),
+  faces: fruitPictures("dash/face"),
+  things: { beetle: table("dash/beetle"), crow: table("dash/crow"), hay: table("dash/hay"), thorns: table("dash/thorns"), crate: table("dash/crate"), platform: table("dash/platform"), finish: table("dash/finish"), flagDown: table("dash/flag-down"), flagUp: table("dash/flag-up"), grass: table("dash/grass"), dirt: table("dash/dirt"), far: table("dash/far"), near: table("dash/near") },
+};
 
 /** The aquarium's tank, its full-screen one and a bubble (docs/ux/aquarium.md), written by scripts/make-aquarium.py. */
 export const AQUARIUM_PICTURES = { tank: "/aquarium/tank.webp", tall: "/aquarium/tank-tall.webp", bubble: "/aquarium/bubble.webp" } as const;

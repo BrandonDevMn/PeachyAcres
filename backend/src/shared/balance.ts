@@ -752,6 +752,41 @@ export const balance = {
     /** ROOM-28: how many times a second a phone says where its cart is. Claude's pick. */
     sends: 15,
   },
+  /** docs/design/peachy-dash.md. Distances are in the level's own units: a runner is 16 wide and 26 tall. */
+  dash: {
+    /** Before Go. Claude's pick, as in Peachy Cart. */
+    countSeconds: 3,
+    /** Running: a second's distance at first and at full speed, how fast each is reached, and how fast one stops. Claude's picks, approved with the game (2026-12-28), to the villagers. */
+    walkSpeed: 85,
+    topSpeed: 155,
+    quick: 460,
+    slow: 48,
+    stop: 620,
+    /** Jumping: up, what's left of it when A is let go early, and what pulls down. */
+    jump: 345,
+    cut: 130,
+    gravity: 950,
+    /** How late after an edge, and how early before landing, A still jumps. */
+    late: 0.08,
+    early: 0.12,
+    /** Off a squashed beetle or crow, and holding A. */
+    bounce: 230,
+    highBounce: 330,
+    /** The ground pound: a stop in the air, the way down, and a stop on the ground. */
+    poundWait: 0.14,
+    poundSpeed: 460,
+    poundStop: 0.16,
+    /** Being hurt, until you're at the checkpoint, and how long nothing can hurt you there. */
+    hurtSeconds: 0.9,
+    safeSeconds: 1,
+    /** DASH-19: villagers' full speed, a share of everyone's, and how often a danger catches them. Who is which is golf's. Claude's picks. */
+    villagers: { best: { pace: 0.94, slips: 0.04 }, fair: { pace: 0.88, slips: 0.06 }, easy: { pace: 0.82, slips: 0.1 } },
+    /** DASH-7: for the others once somebody has finished. The user's (2026-12-28). The longest a race lasts is Claude's pick. */
+    finishSeconds: 30,
+    raceSeconds: 300,
+    /** ROOM-28. Claude's pick. */
+    sends: 15,
+  },
   /** docs/design/chess.md. */
   chess: {
     /** For each move. The user's (2026-12-26). */
